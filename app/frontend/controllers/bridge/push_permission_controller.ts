@@ -5,24 +5,31 @@ import { pushGrant, type PushGrant } from "../../lib/native_bridge"
 export default class extends BridgeComponent {
   static component = "push-permission"
   static targets = ["button", "status"]
-  static values = { url: String, granted: String, denied: String, failed: String }
+  static values = { url: String, granted: String, denied: String, failed: String, askOnce: Boolean }
 
+  declare readonly hasButtonTarget: boolean
   declare readonly buttonTarget: HTMLButtonElement
   declare readonly statusTarget: HTMLElement
   declare readonly urlValue: string
   declare readonly grantedValue: string
   declare readonly deniedValue: string
   declare readonly failedValue: string
+  declare readonly askOnceValue: boolean
 
   connect(): void {
     super.connect()
-    this.element.hidden = false
+    if (this.askOnceValue) this.ask({ once: true })
+    else this.element.hidden = false
   }
 
   request(): void {
     this.buttonTarget.disabled = true
     this.statusTarget.textContent = ""
-    this.send("request", {}, (message: BridgeMessage) => this.register(pushGrant(message.data)))
+    this.ask({})
+  }
+
+  private ask(data: { once?: boolean }): void {
+    this.send("request", data, (message: BridgeMessage) => this.register(pushGrant(message.data)))
   }
 
   private async register(grant: PushGrant | null): Promise<void> {
@@ -37,6 +44,7 @@ export default class extends BridgeComponent {
   }
 
   private finish(message: string): void {
+    if (!this.hasButtonTarget) return
     this.buttonTarget.disabled = false
     this.statusTarget.textContent = message
   }

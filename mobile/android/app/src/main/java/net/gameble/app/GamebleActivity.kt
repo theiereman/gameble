@@ -207,11 +207,19 @@ abstract class GamebleActivity : HotwireActivity() {
         finish()
     }
 
-    fun requestPush(grant: (String?) -> Unit) {
+    fun requestPush(onlyFirstTime: Boolean, grant: (String?) -> Unit) {
         pendingGrant = grant
         val needsPermission = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
-        if (needsPermission) notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS) else fetchPushToken()
+        val pushPreferences = getSharedPreferences(PUSH_PREFERENCES, MODE_PRIVATE)
+        when {
+            !needsPermission -> fetchPushToken()
+            onlyFirstTime && pushPreferences.getBoolean(PERMISSION_ASKED, false) -> finishGrant(null)
+            else -> {
+                pushPreferences.edit().putBoolean(PERMISSION_ASKED, true).apply()
+                notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+        }
     }
 
     private fun fetchPushToken() {
@@ -243,5 +251,7 @@ abstract class GamebleActivity : HotwireActivity() {
     private companion object {
         const val SCREEN_SHOWN = "window.dispatchEvent(new CustomEvent('gameble:screen-shown'))"
         const val CAPSULES_PATH = "/booster"
+        const val PUSH_PREFERENCES = "push"
+        const val PERMISSION_ASKED = "permission_asked"
     }
 }

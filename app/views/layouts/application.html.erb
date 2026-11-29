@@ -24,5 +24,6 @@
     <%= player_stream_tag %>
     <%= render "shell/market_status" if current_player && !back_office_page? %>
     <% if hotwire_native_app? %><div hidden data-controller="bridge--haptics bridge--sheet bridge--screen bridge--pull-to-refresh" data-bridge--screen-label-value="<%= native_screen_label %>"></div><% end %>
+    <% if hotwire_native_app? && current_player && session[PushDevicesController::SESSION_KEY].blank? %><div hidden <%= tag.attributes(data: { controller: "bridge--push-permission", bridge__push_permission_url_value: push_devices_path, bridge__push_permission_ask_once_value: true }) %>></div><% end %>
   </body>
 </html>

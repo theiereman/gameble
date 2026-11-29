@@ -170,6 +170,20 @@ class HotwireNativeTest < ActionDispatch::IntegrationTest
     assert_select "[data-controller='bridge--push-permission']", 0
   end
 
+  test "the app asks for notifications on its own until this session has registered the device; a browser never does" do
+    asking = "div[hidden][data-controller='bridge--push-permission'][data-bridge--push-permission-ask-once-value=true][data-bridge--push-permission-url-value='/en/native/push-devices']"
+
+    get home_path(locale: :en), headers: { "User-Agent" => APP }
+    assert_select asking
+
+    get home_path(locale: :en)
+    assert_select "[data-controller='bridge--push-permission']", 0
+
+    post push_devices_path(locale: :en), params: { platform: "google", token: "fcm-token" }, headers: { "User-Agent" => APP }
+    get home_path(locale: :en), headers: { "User-Agent" => APP }
+    assert_select asking, 0
+  end
+
   test "in the app, the sign-in hands over to the system browser instead of offering its buttons" do
     delete session_path
     get sign_in_path(locale: :fr), headers: { "User-Agent" => APP }

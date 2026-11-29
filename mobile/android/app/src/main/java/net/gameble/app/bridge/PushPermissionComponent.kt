@@ -14,10 +14,14 @@ class PushPermissionComponent(name: String, private val delegate: BridgeDelegate
         if (message.event != "request") return
         val activity = delegate.destination.fragment.activity as? GamebleActivity ?: return
 
-        activity.requestPush { token ->
+        val onlyFirstTime = message.data<Request>()?.once == true
+        activity.requestPush(onlyFirstTime) { token ->
             if (token != null) replyTo("request", Grant(token = token, platform = "google")) else replyTo("request", Refusal())
         }
     }
+
+    @Serializable
+    data class Request(val once: Boolean = false)
 
     @Serializable
     data class Grant(val token: String, val platform: String)
