@@ -131,6 +131,9 @@ export default class extends Controller<HTMLElement> {
         this.setStatus(outcome.message)
         this.codeTarget.focus()
         break
+      case "continueAt":
+        window.location.assign(outcome.url)
+        break
       case "failed":
         this.reportKey(outcome.message)
         break

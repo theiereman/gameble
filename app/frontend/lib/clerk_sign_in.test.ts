@@ -26,7 +26,9 @@ function buildFake(overrides: { session?: unknown } = {}) {
     client: { signIn, signUp },
     signOut: vi.fn(async () => undefined),
     setActive: vi.fn(async () => undefined),
-    handleRedirectCallback: vi.fn(async () => undefined),
+    handleRedirectCallback: vi.fn(
+      async (_params: unknown, _navigate: (to: string) => Promise<unknown>): Promise<unknown> => undefined,
+    ),
   }
   return { clerk, signIn, signUp, driver: new ClerkSignIn(clerk as unknown as ClerkLike, config) }
 }
@@ -96,6 +98,36 @@ describe("completeRedirect", () => {
 
   it("fails when no session results", async () => {
     const { driver } = buildFake()
+    expect(await driver.completeRedirect()).toEqual({ kind: "failed", message: "generic" })
+  })
+
+  it("signs in at once when Clerk already holds a session on the way back from a hosted step", async () => {
+    const { clerk, driver } = buildFake({ session: { id: "sess_1" } })
+    expect(await driver.completeRedirect()).toEqual({ kind: "signedIn" })
+    expect(clerk.handleRedirectCallback).not.toHaveBeenCalled()
+  })
+
+  it("continues on Clerk's hosted page a step the screen cannot finish, returning to the callback", async () => {
+    const { clerk, driver } = buildFake()
+    clerk.handleRedirectCallback.mockImplementation(
+      async (_params: unknown, navigate: (to: string) => Promise<unknown>) => {
+        await navigate("https://accounts.example.test/sign-up#/protect-check")
+      },
+    )
+    const outcome = await driver.completeRedirect()
+    expect(outcome.kind).toBe("continueAt")
+    const url = new URL((outcome as { url: string }).url)
+    expect(url.origin + url.pathname + url.hash).toBe("https://accounts.example.test/sign-up#/protect-check")
+    expect(url.searchParams.get("redirect_url")).toBe(config.callbackUrl)
+  })
+
+  it("fails when Clerk only sends the visitor back to the callback", async () => {
+    const { clerk, driver } = buildFake()
+    clerk.handleRedirectCallback.mockImplementation(
+      async (_params: unknown, navigate: (to: string) => Promise<unknown>) => {
+        await navigate(config.callbackUrl)
+      },
+    )
     expect(await driver.completeRedirect()).toEqual({ kind: "failed", message: "generic" })
   })
 

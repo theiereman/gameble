@@ -49,7 +49,7 @@ export interface ClerkLike {
       signInFallbackRedirectUrl: string
       signUpFallbackRedirectUrl: string
     },
-    navigate: () => Promise<unknown>,
+    navigate: (to: string) => Promise<unknown>,
   ): Promise<unknown>
 }
 
@@ -61,6 +61,7 @@ export interface SignInConfig {
 export type Outcome =
   | { kind: "signedIn" }
   | { kind: "redirecting" }
+  | { kind: "continueAt"; url: string }
   | { kind: "codeSent"; message: MessageKey }
   | { kind: "emailStep" }
   | { kind: "failed"; message: MessageKey }
@@ -143,7 +144,9 @@ export class ClerkSignIn {
 
   async completeRedirect(): Promise<Outcome> {
     return this.attempt(async () => {
+      if (this.clerk.session) return { kind: "signedIn" }
       const { callbackUrl, completeUrl } = this.config
+      let nextStep: string | null = null
       await this.clerk.handleRedirectCallback(
         {
           signInUrl: callbackUrl,
@@ -151,9 +154,13 @@ export class ClerkSignIn {
           signInFallbackRedirectUrl: completeUrl,
           signUpFallbackRedirectUrl: completeUrl,
         },
-        async () => undefined,
+        async (to) => {
+          nextStep = to
+        },
       )
       if (this.clerk.session) return { kind: "signedIn" }
+      const hostedStep = nextStep && this.hostedStepUrl(nextStep)
+      if (hostedStep) return { kind: "continueAt", url: hostedStep }
       console.error("Clerk returned without a session")
       return { kind: "failed", message: "generic" }
     })
@@ -199,6 +206,20 @@ export class ClerkSignIn {
     this.step = "email"
     this.flow = "signIn"
     return { kind: "emailStep" }
+  }
+
+  // A step our screen has no form for (a bot check, a missing field) is finished on Clerk's hosted pages, which come back here.
+  private hostedStepUrl(step: string): string | null {
+    let url: URL
+    try {
+      url = new URL(step)
+    } catch {
+      return null
+    }
+    const callback = new URL(this.config.callbackUrl)
+    if (url.protocol !== "https:" || (url.origin === callback.origin && url.pathname === callback.pathname)) return null
+    url.searchParams.set("redirect_url", this.config.callbackUrl)
+    return url.toString()
   }
 
   private requireClient(): NonNullable<ClerkLike["client"]> {
