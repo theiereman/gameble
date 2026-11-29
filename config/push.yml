@@ -7,5 +7,5 @@ shared:
     topic: <%= ENV.fetch("APNS_TOPIC", "net.gameble.app") %>
     connect_to_development_server: <%= ENV["APNS_DEVELOPMENT"] == "on" %>
   google:
-    encryption_key: <%= ENV["FCM_SERVICE_ACCOUNT"]&.dump %>
+    encryption_key: <%= KamalEnv.fetch("FCM_SERVICE_ACCOUNT")&.dump %>
     project_id: <%= ENV["FCM_PROJECT_ID"] %>
