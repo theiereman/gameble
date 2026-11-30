@@ -31,7 +31,7 @@ class Game::TradeSuggestionsTest < ActiveSupport::TestCase
     Accounts::Player.create!(steam_id: "7656119796099#{number.to_s.rjust(4, "0")}").tap { befriend(it, at:) }
   end
 
-  def goal(*card_season_ids, name: "Mes favoris #{SecureRandom.hex(2)}")
+  def goal(*card_season_ids, name: "Mes favoris #{SecureRandom.hex(8)}")
     card_ids = padded_to_three(Catalog::CardSeason.where(id: card_season_ids).pluck(:card_id))
     Game::AddGoal.new.call(player: @player, custom_set: create_custom_set(@player, name:, card_ids:).token).value!
   end
