@@ -31,7 +31,9 @@ class DeckEditor
 
   def in_deck?(entry) = deck_refs.include?(entry.ref)
 
-  def drawn_at_first?(entry, position) = position < FIRST_PAGE || in_deck?(entry)
+  def on_first_page?(position) = position < FIRST_PAGE
+
+  def drawn_at_first?(entry, position) = on_first_page?(position) || in_deck?(entry)
 
   def entries_for(refs)
     wanted = Game::Market::EntrustableCopies.resolve(refs).values & owned_card_seasons

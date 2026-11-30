@@ -1,6 +1,6 @@
 <%# locals: (editor:, entry:, entry_counter:) %>
 <% in_deck = editor.in_deck?(entry) %>
-<li class="deck-entry">
+<%= tag.li class: "deck-entry", hidden: !editor.on_first_page?(entry_counter) do %>
   <%= tag.button type: "button", class: "deck-entry__toggle", tabindex: entry_counter.zero? ? 0 : -1,
         aria: { pressed: in_deck.to_s, disabled: (true unless entry.available?),
                 label: [ deck_entry_label(entry), (t("decks.editor.strings.in_deck_suffix") if in_deck) ].join },
@@ -12,4 +12,4 @@
       <span class="deck-entry__action" data-deck-collection-target="action"><%= in_deck ? t("decks.editor.strings.in_deck") : t("decks.editor.strings.add") %></span>
     <% end %>
   <% end %>
-</li>
+<% end %>

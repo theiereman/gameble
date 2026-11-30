@@ -37,7 +37,10 @@ module DeckEditorHelper
   def deck_stat_tier(value) = (value / 10).clamp(0, 9)
 
   def deck_entry_label(entry)
-    [ entry.title, SeasonMarkComponent.label(entry.season_number), deck_entry_detail(entry) ].join(", ")
+    @deck_entry_label_tails ||= {}
+    tail = @deck_entry_label_tails[[ entry.season_number, entry.availability, entry.trump_stat ]] ||=
+      [ SeasonMarkComponent.label(entry.season_number), deck_entry_detail(entry) ].join(", ")
+    "#{entry.title}, #{tail}"
   end
 
   def deck_entry_detail(entry)
