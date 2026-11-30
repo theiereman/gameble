@@ -143,7 +143,7 @@
 
 :root[data-native-bar] :is(.bell__panel, .player-menu) {
   top: calc(var(--topbar-height) + var(--space-3));
-  right: var(--space-3);
+  right: calc(var(--space-3) + env(safe-area-inset-right, 0px));
   margin: 0;
   position-anchor: auto;
   position-area: none;

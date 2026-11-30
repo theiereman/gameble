@@ -444,7 +444,7 @@ gameble is an open-source passion project, and the game its author wants to play
 - **Look and behaviour** follow `DESIGN.md` and `EXPERIENCE.md`. The back-office is outside them: plain functional style, behaviour unchanged, designed later.
 - **Reduced motion:** an in-app "Animations réduites" setting follows the system preference by default. When on, it also stops the LIVE ticker and every looping or blinking effect. Signed-out visitors get the same switch on the landing (CAP-24).
 - **Bots:** edge bot protection from day one; trades are limited to friends.
-- **Platforms:** responsive desktop and phone web. Phones are portrait only, with no landscape layout and no overlay; the installed web app is locked to portrait by its manifest. On every size the interface is never scaled: pages scroll and reflow by width. Native store apps must remain possible later.
+- **Platforms:** responsive desktop and phone web. Phones turn freely, with no orientation lock and no overlay. Held sideways, a screen takes the layout of its width, and the duel has its own landscape layout. On every size the interface is never scaled: pages scroll and reflow by width. Native store apps must remain possible later.
 - **Tone and naming** follow `brotherhood-tone.md`; the world follows `lore.md`. Both derive from GitHub issue #57, which is the reference on the lore.
 
 ## Non-goals

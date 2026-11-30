@@ -9,6 +9,7 @@ import android.view.View
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.TextView
+import androidx.core.graphics.Insets
 import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
 import androidx.interpolator.view.animation.FastOutSlowInInterpolator
@@ -67,7 +68,7 @@ class TopBarView @JvmOverloads constructor(context: Context, attrs: AttributeSet
         menu.setOnClickListener { onMenu() }
     }
 
-    fun applyStatusInset(top: Int) = updatePadding(top = top)
+    fun clearSystemBars(bars: Insets) = updatePadding(left = bars.left, top = bars.top, right = bars.right)
 
     fun show(left: Left) {
         home.isVisible = left is Left.Home

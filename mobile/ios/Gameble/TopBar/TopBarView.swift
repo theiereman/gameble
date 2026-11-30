@@ -139,11 +139,11 @@ final class TopBarView: UIView {
         back.accessibilityTraits = .button
 
         NSLayoutConstraint.activate([
-            home.leadingAnchor.constraint(equalTo: content.leadingAnchor, constant: Self.sideMargin),
+            home.leadingAnchor.constraint(equalTo: content.safeAreaLayoutGuide.leadingAnchor, constant: Self.sideMargin),
             home.centerYAnchor.constraint(equalTo: content.centerYAnchor),
             home.heightAnchor.constraint(equalToConstant: 30),
             home.widthAnchor.constraint(equalTo: home.heightAnchor, multiplier: 37.0 / 50.0),
-            back.leadingAnchor.constraint(equalTo: content.leadingAnchor, constant: Self.sideMargin),
+            back.leadingAnchor.constraint(equalTo: content.safeAreaLayoutGuide.leadingAnchor, constant: Self.sideMargin),
             back.centerYAnchor.constraint(equalTo: content.centerYAnchor),
             arrow.leadingAnchor.constraint(equalTo: back.leadingAnchor, constant: 10),
             arrow.centerYAnchor.constraint(equalTo: back.centerYAnchor),
@@ -202,7 +202,7 @@ final class TopBarView: UIView {
         content.addSubview(right)
 
         NSLayoutConstraint.activate([
-            right.trailingAnchor.constraint(equalTo: content.trailingAnchor, constant: -Self.sideMargin),
+            right.trailingAnchor.constraint(equalTo: content.safeAreaLayoutGuide.trailingAnchor, constant: -Self.sideMargin),
             right.centerYAnchor.constraint(equalTo: content.centerYAnchor),
             back.trailingAnchor.constraint(lessThanOrEqualTo: right.leadingAnchor, constant: -8),
             row.leadingAnchor.constraint(equalTo: capsules.leadingAnchor, constant: 8),

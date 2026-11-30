@@ -101,6 +101,10 @@
     height: calc(100dvh - 7rem);
   }
 
+  :root[data-native-bar] .duel-live:has(> .duel-deck):not([hidden]) {
+    height: calc(100dvh - 7rem - var(--topbar-height));
+  }
+
   .duel-deck {
     min-height: 0;
     gap: var(--space-3);

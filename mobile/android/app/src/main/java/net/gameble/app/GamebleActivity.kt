@@ -2,7 +2,6 @@ package net.gameble.app
 
 import android.Manifest
 import android.content.pm.PackageManager
-import android.content.res.Configuration
 import android.os.Build
 import android.os.Bundle
 import android.view.View
@@ -37,13 +36,7 @@ abstract class GamebleActivity : HotwireActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         drawBehindDarkSystemBars()
-        keepPortraitOnPhones()
         super.onCreate(savedInstanceState)
-    }
-
-    override fun onConfigurationChanged(newConfig: Configuration) {
-        super.onConfigurationChanged(newConfig)
-        keepPortraitOnPhones()
     }
 
     abstract fun openDestination(path: String)
@@ -236,7 +229,7 @@ abstract class GamebleActivity : HotwireActivity() {
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.screens)) { view, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
             view.setPadding(bars.left, bars.top, bars.right, if (tabsShown) 0 else bars.bottom)
-            topBar?.applyStatusInset(bars.top)
+            topBar?.clearSystemBars(bars)
             pullBeam?.updateLayoutParams<ViewGroup.MarginLayoutParams> {
                 topMargin = bars.top + resources.getDimensionPixelSize(R.dimen.top_bar_height)
             }

@@ -261,7 +261,10 @@ a.top-bar__home {
   position: fixed;
   inset: auto;
   top: calc(var(--topbar-height) + var(--space-3));
-  right: max(var(--space-gutter-phone), calc((100vw - var(--space-content-max)) / 2 + var(--space-gutter-desktop)));
+  right: max(
+    calc(var(--space-gutter-phone) + env(safe-area-inset-right, 0px)),
+    calc((100vw - var(--space-content-max)) / 2 + var(--space-gutter-desktop))
+  );
   min-width: 220px;
   max-width: calc(100vw - 2 * var(--space-gutter-phone));
   margin: 0;
