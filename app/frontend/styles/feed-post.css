@@ -292,12 +292,7 @@
   }
 
   .feed__entry .feed__reactions {
-    justify-content: flex-start;
     margin: var(--space-3) 0 calc(-1 * var(--space-2));
-  }
-
-  .feed__entry .feed__reaction-add {
-    margin-left: auto;
   }
 }
 
