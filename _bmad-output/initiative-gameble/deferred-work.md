@@ -806,16 +806,7 @@
 - The buy-order form does not say which editions an order covers or why its minimum is what it is. On Wizard101 the form shows the goal's edition (S5, Rare) on the left, yet asks "Au moins 13", the Common minimum, because an order covers every published edition of the card and the lowest rarity sets the floor (`Market::OrdersController#load_terms`, `Catalog::PublishedCardRarities`). The author read it as a broken minimum. Make it clear on the form, for a new and an existing order: which editions and rarities the order reaches, which one its price can buy at the price typed, and why the floor is that rarity's minimum; the "rarities reached" line removed earlier after the author's feedback hid exactly this, so the fix must stay short. Author: "c'est vraiment pas clair cette partie il faudra l'améliorer".
 - source_plan: `_bmad-output/initiative-gameble/plan-long-lists-pages.md`
   summary: A `rel=next` link opened as HTML (new tab, middle-click, Hotwire Native tap) shows page N alone; `/inventory/sets` HTML drops `page`; a worn title listed on page 1 is missing from page N.
-  evidence: same fallback as `decks/_pages` and `markets/_pages`; the automatic load through `next-page` is unaffected. Native: `^/(en|fr)/me/sheets/` would open page 2 of the titles as a new modal sheet.
-- source_plan: `_bmad-output/initiative-gameble/plan-trade-picker-local-index.md`
-  summary: Trade picker matrix rows without a test — a live refresh replacing the index while filters and lines stay, a stored draft or prefill line far down the stash, failed faces keeping their placeholder — and acceptance 2's line card sits on the first picker page.
-  evidence: `test/system/trade_board_test.rb:123-157` uses `cards[9]`; no test morphs a board that carries an index.
-- source_plan: `_bmad-output/initiative-gameble/plan-trade-picker-local-index.md`
-  summary: Sending a prefilled suggestion board unchanged, then Back, lands on `/en/trades` instead of the plain board.
-  evidence: `test/system/trade_suggestion_boards_test.rb:88` fails deterministically on f765b0a0, before the trade picker lot.
-- source_plan: `_bmad-output/initiative-gameble/plan-deck-editor-local-index.md`
-  summary: Deck recommendations recompute at once after an add or remove, but from the coverage of the last save, then again a round-trip later.
-  evidence: `recommendedRefs` reads `state.coverage`, set only by `saved()`; computing coverage in the browser from the slots' percentiles would make it exact.
+  evidence: same fallback as `decks/_pages` and `markets/_pages`; the automatic load through `next-page` is unaffected. Accepted as is by the author (2026-11-30). Native: `^/(en|fr)/me/sheets/` would open page 2 of the titles as a new modal sheet.
 - source_plan: `_bmad-output/initiative-gameble/plan-deck-editor-local-index.md`
   summary: The deck editor's sort options keep `?sort=` hrefs the server ignores; middle-click opens the default order.
   evidence: `DeckEditorHelper#deck_sort_links`; `DecksController` no longer reads `sort`.
