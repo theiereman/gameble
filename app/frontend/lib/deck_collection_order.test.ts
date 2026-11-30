@@ -34,6 +34,11 @@ describe("sortRefs", () => {
     expect(sortRefs(entries, order, "release-low")).toEqual(["b:1", "d:1", "e:1", "a:1", "c:1"])
     expect(sortRefs(entries, order, "release-high")).toEqual(["a:1", "e:1", "b:1", "d:1", "c:1"])
   })
+
+  it("breaks a tie with the most popular card first", () => {
+    const popular = { ...entries, "d:1": { ...ranked(10), percentiles: { ...ranked(10).percentiles, popularity: 70 } } }
+    expect(sortRefs(popular, order, "release-low")).toEqual(["d:1", "b:1", "e:1", "a:1", "c:1"])
+  })
 })
 
 describe("visibleRefs", () => {

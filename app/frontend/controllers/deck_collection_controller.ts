@@ -21,6 +21,7 @@ export default class DeckCollectionController extends Controller<HTMLElement> {
     "entryTemplate",
     "list",
     "more",
+    "total",
     "pick",
     "recommendations",
     "recommended",
@@ -45,10 +46,13 @@ export default class DeckCollectionController extends Controller<HTMLElement> {
   declare readonly recommendationsTarget: HTMLElement
   declare readonly hasMoreTarget: boolean
   declare readonly moreTarget: HTMLElement
+  declare readonly hasTotalTarget: boolean
+  declare readonly totalTarget: HTMLElement
   declare readonly facesUrlValue: string
 
   private readonly faces = new Map<string, HTMLTemplateElement>()
   private readonly requestedFaces = new Set<string>()
+  private readonly unansweredFaces = new Set<string>()
   private ahead: readonly string[] = []
   private shownCount = 0
   private lastShown: Element | null = null
@@ -86,11 +90,14 @@ export default class DeckCollectionController extends Controller<HTMLElement> {
       if (current) writeText(this.element.querySelector(".sort__current"), option.textContent ?? "")
     }
     if (this.hasEmptyTarget) writeHidden(this.emptyTarget, view.matches > 0)
+    if (this.hasTotalTarget) writeText(this.totalTarget, String(view.matches))
     if (this.hasMoreTarget) writeHidden(this.moreTarget, view.ahead.length === 0)
     for (const radio of this.trumpTargets) writeChecked(radio, radio.value === view.trump)
     this.ahead = view.ahead
     this.watchTheEnd(shownItems.at(-1) ?? null, view.shown.length)
-    this.askFaces(this.facelessShown())
+    const faceless = this.facelessShown()
+    for (const ref of this.unansweredFaces) if (!faceless.includes(ref)) this.unansweredFaces.delete(ref)
+    this.askFaces(faceless)
   }
 
   focusActive(): void {
@@ -202,7 +209,9 @@ export default class DeckCollectionController extends Controller<HTMLElement> {
 
   private askFaces(refs: readonly string[]): void {
     if (!this.facesUrlValue) return
-    const missing = [...new Set(refs)].filter((ref) => ref && !this.faces.has(ref) && !this.requestedFaces.has(ref))
+    const missing = [...new Set(refs)].filter(
+      (ref) => ref && !this.faces.has(ref) && !this.requestedFaces.has(ref) && !this.unansweredFaces.has(ref),
+    )
     for (let from = 0; from < missing.length; from += FACES_PER_REQUEST)
       this.fetchFaces(missing.slice(from, from + FACES_PER_REQUEST))
   }
@@ -219,7 +228,10 @@ export default class DeckCollectionController extends Controller<HTMLElement> {
   private placeFaces(html: string, asked: readonly string[]): void {
     for (const face of serverTemplate(html).content.querySelectorAll("template"))
       this.faces.set(face.dataset.ref ?? "", face)
-    for (const ref of asked) this.requestedFaces.delete(ref)
+    for (const ref of asked) {
+      this.requestedFaces.delete(ref)
+      if (!this.faces.has(ref)) this.unansweredFaces.add(ref)
+    }
     for (const entry of [...this.entryTargets, ...this.pickTargets]) this.putFace(entry)
   }
 

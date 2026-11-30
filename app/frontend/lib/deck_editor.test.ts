@@ -366,6 +366,9 @@ describe("paging the collection", () => {
     expect(collectionView(state).ahead).toEqual([])
 
     expect(shown(sortBy(state, "release-low"))).toBe(24)
+    expect(collectionView(sortBy(state, "release-low")).shown).toContain(
+      collectionView(sortBy(state, "release-low")).active,
+    )
     expect(shown(filterBy(state, "rating"))).toBe(0)
   })
 })
@@ -411,6 +414,26 @@ describe("recommendations", () => {
     expect(recommendedRefs(chooseGap(base, "release-low"))).toEqual([])
     expect(recommendedRefs(searchFor(base, "a"))).toEqual([])
     expect(recommendedRefs(filterBy(base, "release"))).toEqual([])
+  })
+
+  it("prefers well-known cards, leaves obscure ones to a deck lacking nothing else, and stops at twelve", () => {
+    const known = entry("known:1", {
+      percentiles: { popularity: 70, rating: 50, release: 50, discovery: 50, circulation: 50 },
+    })
+    const obscure = entry("obscure:1", {
+      percentiles: { popularity: 10, rating: 50, release: 90, discovery: 50, circulation: 50 },
+    })
+    const lacking = (calls: string[], entries = [obscure, known]) =>
+      recommendedRefs(start({ token: null, url: null, name: "", slots: [], entries, coverage: calls.map(gap) }))
+
+    expect(lacking(["release-high", "popularity-low"])).toEqual(["known:1"])
+    expect(lacking(["popularity-low"])).toEqual(["obscure:1", "known:1"])
+    const many = Array.from({ length: 20 }, (_, index) =>
+      entry(`g${index}:1`, {
+        percentiles: { popularity: 80, rating: 50, release: 50, discovery: 50, circulation: 50 },
+      }),
+    )
+    expect(lacking(["rating-high"], many)).toHaveLength(12)
   })
 
   it("recommends nothing once the deck is full", () => {

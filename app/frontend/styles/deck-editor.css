@@ -290,8 +290,7 @@ button.deck-slot:focus-visible {
 }
 
 .deck-recommendations[hidden],
-.deck-collection__empty[hidden],
-.deck-collection__more[hidden] {
+.deck-collection__empty[hidden] {
   display: none;
 }
 
@@ -319,11 +318,6 @@ button.deck-slot:focus-visible {
 
 .deck-collection__tools .sort {
   margin-left: auto;
-}
-
-.deck-collection__more {
-  display: flex;
-  justify-content: center;
 }
 
 /* ---- The delete dialog ---- */

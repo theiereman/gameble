@@ -4,7 +4,6 @@ import type { DeckState } from "./deck_editor"
 const RECOMMENDED = 12
 const KNOWN_FROM = 60
 
-/* The cards to try next, shown only while the collection is not narrowed: for each call the deck lacks, the strongest well-known cards, taken in turn. */
 export function recommendedRefs(state: DeckState): string[] {
   const narrowed = state.sort !== BY_POPULARITY || state.trump !== ALL_TRUMPS || state.query !== ""
   if (narrowed || !state.slots.includes(null)) return []

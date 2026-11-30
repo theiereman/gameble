@@ -150,6 +150,11 @@ const filteredOrder = (state: DeckState): string[] =>
 
 const visibleOrder = (state: DeckState): string[] => filteredOrder(state).slice(0, state.shown)
 
+function withActiveShown(state: DeckState): DeckState {
+  const visible = visibleOrder(state)
+  return state.active !== null && visible.includes(state.active) ? state : { ...state, active: visible[0] ?? null }
+}
+
 function noticed(state: DeckState, notice: Notice): DeckState {
   return { ...state, notice, noticeCount: state.noticeCount + 1 }
 }
@@ -176,7 +181,7 @@ function take(state: DeckState, slot: number): DeckState {
 export function choose(state: DeckState, ref: string): DeckState {
   const entry = state.entries[ref]
   if (!entry) return state
-  const active = { ...state, active: ref }
+  const active = visibleOrder(state).includes(ref) ? { ...state, active: ref } : state
   const slot = state.slots.indexOf(ref)
   if (slot !== -1) return take(active, slot + 1)
   if (entry.availability !== "available") return noticed(active, { kind: "unavailable", reason: entry.availability })
@@ -200,18 +205,16 @@ export function rename(state: DeckState, typed: string): DeckState {
 }
 
 export function sortBy(state: DeckState, sort: string): DeckState {
-  return sort === state.sort ? state : { ...state, sort, shown: PAGE_SIZE }
+  return sort === state.sort ? state : withActiveShown({ ...state, sort, shown: PAGE_SIZE })
 }
 
 export function chooseGap(state: DeckState, call: string): DeckState {
-  return noticed({ ...state, sort: call, shown: PAGE_SIZE }, { kind: "sorted", call })
+  return noticed(withActiveShown({ ...state, sort: call, shown: PAGE_SIZE }), { kind: "sorted", call })
 }
 
 export function filterBy(state: DeckState, trump: string): DeckState {
   if (trump === state.trump) return state
-  const next = { ...state, trump, shown: PAGE_SIZE }
-  const visible = visibleOrder(next)
-  return state.active !== null && visible.includes(state.active) ? next : { ...next, active: visible[0] ?? null }
+  return withActiveShown({ ...state, trump, shown: PAGE_SIZE })
 }
 
 export function searchFor(state: DeckState, typed: string): DeckState {

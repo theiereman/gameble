@@ -5,7 +5,7 @@
     <h2 class="deck-collection__heading"><%= t("decks.editor.recommendations") %></h2>
     <ul class="deck-collection__list" data-deck-collection-target="recommended"></ul>
   </div>
-  <h2 id="deck-collection-heading" class="deck-collection__heading"><%= t("decks.editor.collection") %> · <%= editor.entries.size %></h2>
+  <h2 id="deck-collection-heading" class="deck-collection__heading"><%= t("decks.editor.collection") %> · <span data-deck-collection-target="total"><%= editor.entries.size %></span></h2>
   <% if editor.entries.empty? %>
     <p class="deck-collection__empty"><%= t("decks.editor.empty_collection") %></p>
   <% else %>
@@ -31,8 +31,8 @@
     </ul>
     <template data-deck-collection-target="entryTemplate"><%= render "decks/entry", editor:, entry: nil %></template>
     <p class="deck-collection__empty" hidden data-deck-collection-target="empty"><%= t("decks.editor.no_match") %></p>
-    <div class="deck-collection__more" data-deck-collection-target="more" data-action="click->deck-collection#more">
-      <%= render ButtonComponent.new(variant: :link) do %><%= t("decks.editor.more") %><% end %>
+    <div class="list-more" data-deck-collection-target="more" data-action="click->deck-collection#more">
+      <%= render ButtonComponent.new(variant: :link) do %><%= t("layouts.list_more.more") %><% end %>
     </div>
   <% end %>
 </section>

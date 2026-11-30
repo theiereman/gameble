@@ -88,7 +88,7 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
     assert_select "#{LIST} .deck-entry__toggle[data-ref='#{ref_of(cards.first)}'][aria-pressed=true]"
     assert_equal 1, css_select("#{LIST} .deck-entry__toggle[tabindex='0']").size
     assert_select "#deck-collection-heading", /· #{DeckEditor::FIRST_PAGE + 1}\z/
-    assert_select ".deck-collection__more"
+    assert_select ".list-more[data-deck-collection-target=more]", "Load more"
 
     assert_equal cards.map { ref_of(it) }, index["cards"].map(&:first)
     assert_equal Game::DuelStat::STATS.map(&:to_s), index["stats"]

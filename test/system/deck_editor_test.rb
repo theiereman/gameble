@@ -183,7 +183,7 @@ class DeckEditorTest < ApplicationSystemTestCase
     assert_selector "#{LIST} .deck-entry:not([hidden])", count: 28
     assert_selector "#{LIST} .deck-entry:not([hidden]) .deck-card", count: 28
     assert_no_selector "#{LIST} .deck-entry__blank"
-    assert_no_selector ".deck-collection__more"
+    assert_no_selector "[data-deck-collection-target=more]"
     assert_selector "#{LIST} .deck-entry__toggle[tabindex='0']", count: 1
     assert_match(/\AGame 13, S\d+, Trump · Popularity\z/, entry(@cards.last)["aria-label"])
 
