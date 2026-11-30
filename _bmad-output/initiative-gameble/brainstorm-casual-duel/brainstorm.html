@@ -1,0 +1,1202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Le Face-à-face</title>
+<style>
+:root {
+  --bg: #0b0a14;
+  --bg-2: #12101f;
+  --panel: #17142b;
+  --panel-2: #1f1b3a;
+  --line: #342f5e;
+  --ink: #f4f0e6;
+  --dim: #b3aed0;
+  --p1: #4de8ff;
+  --p1-deep: #0f4a57;
+  --p2: #ff6fd8;
+  --p2-deep: #5a1a4c;
+  --gold: #ffd23f;
+  --red: #ff5468;
+  --green: #5cff9d;
+  --amber: #ffa13d;
+  --mono: ui-monospace, "SFMono-Regular", "JetBrains Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(1200px 600px at 50% -10%, #2a1f55 0%, transparent 60%),
+    radial-gradient(900px 500px at 100% 40%, #1a0f2e 0%, transparent 60%),
+    var(--bg);
+  color: var(--ink);
+  font: 16px/1.55 var(--sans);
+  overflow-x: clip;
+}
+body::after {
+  content: "";
+  position: fixed; inset: 0;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(to bottom, rgba(0,0,0,.22) 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.55) 100%);
+  z-index: 50;
+}
+main { max-width: 1000px; margin: 0 auto; padding: 0 16px 64px; }
+a { color: var(--p1); }
+h1, h2, h3, .mono { font-family: var(--mono); }
+h2 { font-size: clamp(1.5rem, 6vw, 2.6rem); line-height: 1.1; margin: 0 0 .4rem; letter-spacing: .02em; text-transform: uppercase;
+  text-shadow: 2px 0 var(--p2), -2px 0 var(--p1); overflow-wrap: anywhere; }
+h3 { font-size: 1.05rem; margin: 0 0 .5rem; letter-spacing: .04em; text-transform: uppercase; }
+p { margin: 0 0 .8rem; }
+.lede { color: var(--dim); max-width: 62ch; }
+q { quotes: "\201C" "\201D"; font-style: italic; }
+
+/* ---------- shared atoms ---------- */
+.tag { display: inline-block; font: 700 .68rem/1 var(--mono); letter-spacing: .08em; padding: .28rem .45rem; border-radius: 3px; vertical-align: middle; white-space: nowrap; }
+.tag.p1 { background: var(--p1); color: #04181d; }
+.tag.p2 { background: var(--p2); color: #2a0622; }
+.tag.both { background: var(--ink); color: var(--bg); }
+.kind { font: 600 .66rem/1 var(--mono); letter-spacing: .1em; color: var(--dim); text-transform: uppercase; margin-left: .35rem; }
+.stamp { display: inline-block; font: 800 .7rem/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; padding: .3rem .5rem; border: 2px solid currentColor; border-radius: 3px; transform: rotate(-3deg); white-space: nowrap; }
+.stamp.kept { color: var(--green); }
+.stamp.dropped { color: var(--red); }
+.stamp.parked { color: var(--amber); }
+.stamp.open { color: var(--p1); }
+.stamp.lead { color: var(--gold); }
+.move { border-left: 4px solid var(--line); background: var(--panel); padding: .7rem .85rem; border-radius: 0 6px 6px 0; margin: 0 0 .6rem; }
+.move.p1 { border-left-color: var(--p1); }
+.move.p2 { border-left-color: var(--p2); }
+.move.dec { border-left-color: var(--gold); background: linear-gradient(90deg, rgba(255,210,63,.09), var(--panel) 40%); }
+.move p { margin: .35rem 0 0; }
+.move .head { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; }
+.move .head .stamp { margin-left: auto; }
+.struck { text-decoration: line-through; text-decoration-thickness: 2px; text-decoration-color: var(--red); color: var(--dim); }
+
+.stage { padding: 72px 0 8px; position: relative; }
+.stage-no { font: 700 .78rem/1 var(--mono); letter-spacing: .25em; color: var(--gold); text-transform: uppercase; margin-bottom: .6rem; display: flex; align-items: center; gap: .6rem; }
+.stage-no::after { content: ""; flex: 1; height: 2px; background: repeating-linear-gradient(90deg, var(--gold) 0 6px, transparent 6px 12px); opacity: .5; }
+
+/* ---------- title screen ---------- */
+.title { min-height: 92vh; display: flex; flex-direction: column; justify-content: center; padding: 48px 0 24px; text-align: center; }
+.title .kicker { font: 600 .78rem/1.4 var(--mono); letter-spacing: .3em; color: var(--dim); text-transform: uppercase; }
+.title h1 { font-size: clamp(2.3rem, 11vw, 6rem); line-height: .95; margin: .8rem 0 1rem; letter-spacing: -.01em;
+  text-shadow: 3px 0 var(--p2), -3px 0 var(--p1), 0 0 28px rgba(255,210,63,.35); color: var(--gold); overflow-wrap: anywhere; }
+.title .sub { font-size: clamp(1rem, 3.6vw, 1.25rem); max-width: 40ch; margin: 0 auto 2rem; color: var(--ink); }
+.press { font: 800 clamp(.9rem, 3.5vw, 1.1rem)/1 var(--mono); letter-spacing: .3em; color: var(--ink); text-decoration: none; display: inline-block; padding: .9rem 1.2rem; border: 2px solid var(--ink); border-radius: 4px; animation: blink 1.1s steps(2, start) infinite; margin: 0 auto; }
+@keyframes blink { to { visibility: hidden; } }
+
+.versus { display: grid; grid-template-columns: 1fr auto 1fr; gap: 12px; align-items: stretch; margin: 2.2rem 0 1.4rem; text-align: left; }
+.fighter { background: var(--panel); border: 2px solid var(--line); border-radius: 8px; padding: 14px; min-width: 0; }
+.fighter.p1 { border-color: var(--p1); box-shadow: 0 0 22px rgba(77,232,255,.18) inset; }
+.fighter.p2 { border-color: var(--p2); box-shadow: 0 0 22px rgba(255,111,216,.18) inset; }
+.fighter .who { font: 800 1.1rem/1.1 var(--mono); }
+.fighter.p1 .who { color: var(--p1); }
+.fighter.p2 .who { color: var(--p2); }
+.fighter .role { color: var(--dim); font-size: .85rem; margin: .2rem 0 .6rem; }
+.fighter .big { font: 800 2.2rem/1 var(--mono); }
+.fighter dl { display: grid; grid-template-columns: 1fr auto; gap: .15rem .6rem; margin: .6rem 0 0; font: .78rem/1.3 var(--mono); color: var(--dim); }
+.fighter dd { margin: 0; color: var(--ink); text-align: right; }
+.vs { align-self: center; font: 900 clamp(1.4rem, 6vw, 2.4rem)/1 var(--mono); color: var(--gold); text-shadow: 0 0 14px rgba(255,210,63,.6); }
+@media (max-width: 560px) {
+  .versus { grid-template-columns: 1fr; }
+  .vs { justify-self: center; }
+}
+
+.cart { background: linear-gradient(180deg, #2b2650, #1b1836); border: 2px solid var(--line); border-radius: 10px 10px 4px 4px; padding: 16px; text-align: left; position: relative; }
+.cart::before { content: ""; position: absolute; left: 24px; right: 24px; top: -8px; height: 8px; background: repeating-linear-gradient(90deg, #4a4480 0 10px, #2b2650 10px 14px); border-radius: 3px 3px 0 0; }
+.cart .label { font: 700 .72rem/1 var(--mono); letter-spacing: .2em; color: var(--gold); text-transform: uppercase; margin-bottom: .5rem; }
+.rules { display: flex; flex-wrap: wrap; gap: .5rem; margin: .7rem 0 0; padding: 0; list-style: none; }
+.rules li { font: .8rem/1.2 var(--mono); padding: .4rem .6rem; border: 1px dashed var(--line); border-radius: 4px; }
+.rules li.lifted { border-color: var(--red); }
+.rules li.lifted small { display: block; color: var(--red); font-size: .7rem; margin-top: .2rem; }
+
+/* session tape */
+.tape { margin: 1.6rem 0 0; text-align: left; }
+.tape-strip { display: flex; flex-wrap: wrap; gap: 3px; padding: 10px; background: #07060e; border: 1px solid var(--line); border-radius: 6px; }
+.tape-strip i { width: 10px; height: 16px; border-radius: 1px; display: block; }
+.tape-strip i.U { background: var(--p1); }
+.tape-strip i.C { background: var(--p2); }
+.tape-strip i.D { background: var(--gold); box-shadow: 0 0 6px rgba(255,210,63,.7); }
+.tape-strip i.N { background: var(--ink); opacity: .6; }
+.tape-strip i.T { width: 4px; background: transparent; border-left: 2px solid var(--green); height: 16px; margin: 0 3px; }
+.legend { display: flex; flex-wrap: wrap; gap: .4rem 1rem; font: .74rem/1.3 var(--mono); color: var(--dim); margin-top: .5rem; }
+.legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: .35rem; vertical-align: -1px; border-radius: 1px; }
+.legend .l-u::before { background: var(--p1); }
+.legend .l-c::before { background: var(--p2); }
+.legend .l-d::before { background: var(--gold); }
+.legend .l-n::before { background: var(--ink); opacity: .6; }
+.legend .l-t::before { width: 2px; background: var(--green); }
+
+nav.select { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr)); gap: 6px; margin-top: 1.4rem; }
+nav.select a { font: 700 .72rem/1.2 var(--mono); letter-spacing: .06em; text-transform: uppercase; text-decoration: none; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: .55rem .6rem; text-align: left; }
+nav.select a b { color: var(--gold); display: block; font-size: .64rem; letter-spacing: .2em; }
+nav.select a:hover, nav.select a:focus-visible { border-color: var(--gold); outline: none; }
+
+/* ---------- round 0: the complaint ---------- */
+.hud-noise { position: relative; background: #07060e; border: 1px solid var(--line); border-radius: 8px; padding: 14px; overflow: hidden; margin: 1rem 0; }
+.hud-noise .noise { font: .72rem/1.25 var(--mono); color: #5d587f; word-break: break-all; user-select: none; }
+.hud-noise .over { position: absolute; inset: 0; display: grid; place-items: center; padding: 16px; text-align: center; }
+.hud-noise .over strong { font: 900 clamp(1rem, 4.5vw, 1.6rem)/1.2 var(--mono); color: var(--red); background: rgba(7,6,14,.85); padding: .6rem .9rem; border: 2px solid var(--red); transform: rotate(-2deg); }
+.triple { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 10px; }
+
+/* ---------- stage 1: persona journey ---------- */
+.persona { display: grid; grid-template-columns: minmax(0, 200px) 1fr; gap: 16px; background: var(--panel); border: 2px solid var(--p1); border-radius: 10px; padding: 16px; margin: 1rem 0 1.6rem; }
+.avatar { aspect-ratio: 3/4; border-radius: 6px; background: var(--p1-deep); display: grid; place-items: center; position: relative; overflow: hidden; }
+.avatar svg { width: 70%; height: auto; image-rendering: pixelated; }
+.avatar .nm { position: absolute; bottom: 0; left: 0; right: 0; background: rgba(0,0,0,.55); text-align: center; font: 800 .9rem/1.8 var(--mono); letter-spacing: .2em; color: var(--p1); }
+.statsheet { display: grid; grid-template-columns: auto 1fr; gap: .35rem .9rem; font: .85rem/1.35 var(--mono); margin: 0; }
+.statsheet dt { color: var(--dim); text-transform: uppercase; font-size: .72rem; letter-spacing: .1em; padding-top: .15rem; }
+.statsheet dd { margin: 0; }
+.meter { display: inline-flex; gap: 2px; vertical-align: middle; margin-left: .4rem; }
+.meter i { width: 8px; height: 10px; background: var(--line); display: block; }
+.meter i.on { background: var(--p1); }
+@media (max-width: 560px) { .persona { grid-template-columns: 1fr; } .avatar { max-width: 180px; } }
+
+.map { list-style: none; margin: 0; padding: 0 0 0 30px; position: relative; }
+.map::before { content: ""; position: absolute; left: 11px; top: 8px; bottom: 8px; border-left: 3px dotted var(--line); }
+.map > li { position: relative; margin: 0 0 1rem; }
+.map > li::before { content: ""; position: absolute; left: -26px; top: 12px; width: 14px; height: 14px; background: var(--bg); border: 3px solid var(--gold); transform: rotate(45deg); }
+.map > li.over::before { border-color: var(--red); background: var(--red); }
+.map > li.up::before { border-color: var(--green); background: var(--green); }
+.map .lvl { font: 700 .7rem/1 var(--mono); letter-spacing: .2em; color: var(--gold); text-transform: uppercase; margin-bottom: .4rem; }
+.map .lvl .stamp { margin-left: .5rem; font-size: .62rem; }
+.reply { margin-left: 18px; position: relative; }
+.reply::before { content: "↳"; position: absolute; left: -18px; top: .6rem; color: var(--dim); font-family: var(--mono); }
+
+/* ---------- stage 2: cartridges ---------- */
+.shelf { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 14px; margin-top: 1.2rem; }
+.cartridge { position: relative; background: var(--c, #333); color: #fff; border-radius: 10px 10px 4px 4px; padding: 10px 10px 14px; box-shadow: 0 6px 0 rgba(0,0,0,.45); min-width: 0; }
+.cartridge::before { content: ""; display: block; height: 10px; margin: -2px 14px 8px; background: repeating-linear-gradient(90deg, rgba(0,0,0,.35) 0 6px, transparent 6px 10px); border-radius: 2px; }
+.cartridge .face { background: #f4f0e6; color: #15132a; border-radius: 4px; padding: 10px; min-height: 100%; }
+.cartridge .face h3 { font-size: .95rem; margin-bottom: .3rem; color: #15132a; }
+.cartridge .face p { font-size: .85rem; line-height: 1.4; margin: 0 0 .5rem; }
+.cartridge .face .tag { font-size: .6rem; }
+.cartridge .sticker { position: absolute; top: 4px; right: -6px; transform: rotate(8deg); font: 900 .62rem/1 var(--mono); letter-spacing: .08em; padding: .35rem .45rem; border-radius: 3px; background: var(--s, var(--green)); color: #111; box-shadow: 0 2px 0 rgba(0,0,0,.4); }
+.cartridge.reject { filter: grayscale(.85); opacity: .78; }
+.cartridge.reject .face { text-decoration: none; }
+
+/* ---------- stage 3: anatomy ---------- */
+.anatomy { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: 10px; counter-reset: step; margin: 1rem 0 1.6rem; }
+.anatomy .step { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px; position: relative; }
+.anatomy .step::before { counter-increment: step; content: counter(step); position: absolute; top: -10px; left: 10px; background: var(--gold); color: #111; font: 900 .8rem/1 var(--mono); padding: .25rem .45rem; border-radius: 3px; }
+.anatomy .step h3 { margin-top: .4rem; font-size: .85rem; }
+.anatomy .step p { font-size: .85rem; color: var(--dim); margin: 0; }
+
+.gamecard { width: 150px; max-width: 100%; aspect-ratio: 5/7; border-radius: 10px; padding: 8px; background: linear-gradient(160deg, #3a2f7a, #1a1538); border: 3px solid var(--gold); display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 0 24px rgba(255,210,63,.25); }
+.gamecard .art { flex: 1; margin: 6px 0; border-radius: 6px; background:
+   linear-gradient(180deg, transparent 55%, rgba(0,0,0,.5)),
+   repeating-linear-gradient(45deg, #ff8a3d 0 8px, #ff6a2b 8px 16px); }
+.gamecard .nm { font: 800 .78rem/1.1 var(--mono); }
+.gamecard .nums { display: flex; justify-content: space-between; font: 900 1.2rem/1 var(--mono); }
+.gamecard .nums .a { color: var(--red); }
+.gamecard .nums .d { color: var(--p1); }
+.gamecard .nums small { display: block; font-size: .5rem; letter-spacing: .1em; color: var(--dim); }
+.derive { display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin: 1rem 0; }
+.derive ul { margin: 0; padding: 0; list-style: none; font: .9rem/1.45 var(--mono); }
+.derive li { padding: .3rem 0; border-bottom: 1px dashed var(--line); }
+.derive li:last-child { border: 0; }
+@media (max-width: 520px) { .derive { grid-template-columns: 1fr; justify-items: center; } }
+
+.ev { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 10px; margin: 1rem 0; }
+.ev .shot { background: #07060e; border: 1px solid var(--line); border-radius: 8px; padding: 12px; font-family: var(--mono); }
+.ev .shot .odds { font-size: 1.5rem; font-weight: 900; }
+.ev .bar { height: 10px; background: var(--line); border-radius: 2px; margin: .5rem 0 .2rem; overflow: hidden; }
+.ev .bar i { display: block; height: 100%; background: var(--gold); }
+.ev .shot small { color: var(--dim); }
+
+.genres { display: flex; flex-wrap: wrap; gap: 6px; position: relative; padding: 14px; background: var(--panel); border-radius: 8px; border: 1px solid var(--line); margin: 1rem 0; }
+.genres span { font: .75rem/1.2 var(--mono); padding: .35rem .5rem; border: 1px solid var(--line); border-radius: 3px; color: var(--dim); }
+.genres .too-deep { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
+.genres .too-deep b { font: 900 clamp(1.1rem, 5vw, 1.8rem)/1 var(--mono); color: var(--red); border: 3px solid var(--red); padding: .4rem .8rem; transform: rotate(-6deg); background: rgba(11,10,20,.82); letter-spacing: .1em; }
+
+.gauge-war { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 12px; margin: 1rem 0; }
+.gauge { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px; }
+.gauge .g-bar { height: 16px; border: 2px solid var(--ink); border-radius: 3px; padding: 2px; margin: .4rem 0 .8rem; }
+.gauge .g-bar i { display: block; height: 100%; background: repeating-linear-gradient(90deg, var(--gc) 0 10px, transparent 10px 12px); }
+.gauge ol { margin: 0; padding-left: 1.2rem; font-size: .86rem; }
+.gauge ol li { margin-bottom: .3rem; }
+
+/* ---------- stage 4: SCAMPER ---------- */
+.scamper { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 12px; margin-top: 1rem; }
+.letter { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px; display: grid; grid-template-columns: 56px 1fr; gap: 12px; min-width: 0; }
+.letter .key { width: 56px; height: 56px; display: grid; place-items: center; font: 900 1.8rem/1 var(--mono); color: #111; background: var(--gold); border-radius: 6px; box-shadow: 0 5px 0 #a8820f; }
+.letter h3 { font-size: .85rem; margin-bottom: .4rem; }
+.letter ul { margin: 0; padding: 0; list-style: none; font-size: .86rem; }
+.letter li { margin-bottom: .45rem; }
+.letter li .tag { font-size: .56rem; margin-right: .3rem; }
+.unlock { margin: 1.4rem 0 0; border: 2px solid var(--red); border-radius: 8px; padding: 14px; background: repeating-linear-gradient(-45deg, rgba(255,84,104,.08) 0 12px, transparent 12px 24px); }
+.unlock .head { font: 900 .9rem/1.2 var(--mono); color: var(--red); letter-spacing: .15em; text-transform: uppercase; margin-bottom: .5rem; }
+
+/* ---------- bonus: sensory ---------- */
+.film { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 8px; margin: 1rem 0; padding: 10px; background: #050409; border-radius: 6px; border-top: 6px dotted #2a2640; border-bottom: 6px dotted #2a2640; }
+.frame { background: var(--panel); border-radius: 4px; padding: 10px; min-height: 150px; display: flex; flex-direction: column; }
+.frame .scr { height: 60px; border-radius: 3px; margin-bottom: .5rem; display: grid; place-items: center; font: 900 1rem/1 var(--mono); position: relative; overflow: hidden; background: #0a0912; }
+.frame p { font-size: .8rem; color: var(--dim); margin: 0; }
+.frame .t { font: 700 .66rem/1 var(--mono); color: var(--gold); letter-spacing: .1em; margin-bottom: .35rem; }
+.scr.f-pct { color: var(--gold); }
+.scr.f-spin { color: var(--gold); animation: spinpct 1.2s steps(6) infinite; }
+@keyframes spinpct { 0%{transform:translateY(0)} 50%{transform:translateY(-3px)} 100%{transform:translateY(0)} }
+.scr.f-slow { color: var(--p1); letter-spacing: .4em; }
+.scr.f-silence { color: #3b3756; }
+.scr.f-impact { color: #fff; background: #fff1; text-shadow: 3px 0 var(--red), -3px 0 var(--p1); animation: glitch 1.6s steps(1) infinite; }
+.scr.f-miss { color: var(--dim); }
+@keyframes glitch {
+  0%, 70%, 100% { transform: none; clip-path: none; }
+  72% { transform: translate(-4px, 1px); clip-path: inset(10% 0 55% 0); }
+  76% { transform: translate(5px, -1px); clip-path: inset(50% 0 15% 0); }
+  80% { transform: translate(-2px, 0); }
+}
+.rest { display: grid; grid-template-columns: minmax(0, 300px) 1fr; gap: 18px; align-items: center; margin: 1.2rem 0; }
+.phone { border: 3px solid #4a4480; border-radius: 22px; padding: 14px 10px; background: #07060e; aspect-ratio: 9/16; max-width: 220px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; }
+.phone .life { height: 10px; border-radius: 2px; background: var(--line); overflow: hidden; }
+.phone .life i { display: block; height: 100%; }
+.phone .row { display: flex; justify-content: center; gap: 6px; }
+.phone .row b { width: 34px; aspect-ratio: 5/7; border-radius: 4px; display: block; }
+.phone .them { opacity: .4; }
+.phone .them b { background: var(--p2-deep); border: 1px solid var(--p2); }
+.phone .us b { background: var(--p1-deep); border: 1px solid var(--p1); box-shadow: 0 0 10px rgba(77,232,255,.5); }
+@media (max-width: 560px) { .rest { grid-template-columns: 1fr; } }
+
+/* ---------- bonus: emotion orchestra ---------- */
+.desk { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 12px; margin-top: 1rem; }
+.channel { background: linear-gradient(180deg, #1e1a38, #121024); border: 1px solid var(--line); border-radius: 10px; padding: 12px; display: grid; grid-template-columns: 48px 1fr; gap: 12px; }
+.channel .strip { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.channel .strip .name { font: 900 .78rem/1 var(--mono); letter-spacing: .15em; writing-mode: vertical-rl; transform: rotate(180deg); color: var(--chc); }
+.vu { display: flex; flex-direction: column-reverse; gap: 2px; }
+.vu i { width: 22px; height: 6px; background: #2a2645; display: block; }
+.vu i.lit { background: var(--chc); box-shadow: 0 0 6px var(--chc); animation: vu 1.4s ease-in-out infinite alternate; }
+.vu i.lit:nth-child(3n) { animation-delay: .3s; }
+.vu i.lit:nth-child(3n+1) { animation-delay: .6s; }
+@keyframes vu { from { opacity: 1; } to { opacity: .35; } }
+.channel h3 { color: var(--chc); }
+.channel ul { list-style: none; margin: 0; padding: 0; font-size: .85rem; }
+.channel li { margin-bottom: .55rem; }
+.mute { display: inline-block; font: 900 .6rem/1 var(--mono); padding: .25rem .35rem; border-radius: 2px; background: var(--red); color: #111; margin-right: .3rem; }
+.solo { display: inline-block; font: 900 .6rem/1 var(--mono); padding: .25rem .35rem; border-radius: 2px; background: var(--green); color: #111; margin-right: .3rem; }
+.idle { display: inline-block; font: 900 .6rem/1 var(--mono); padding: .25rem .35rem; border-radius: 2px; background: var(--line); color: var(--ink); margin-right: .3rem; }
+
+/* ---------- bonus: worst idea flip cards ---------- */
+.flips { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 12px; margin-top: 1rem; perspective: 1000px; }
+.flip { all: unset; display: block; cursor: pointer; text-align: left; }
+.flip:focus-visible .inner { outline: 2px solid var(--gold); outline-offset: 3px; }
+.flip .inner { display: grid; transition: transform .6s cubic-bezier(.3,1.4,.5,1); transform-style: preserve-3d; border-radius: 8px; }
+.flip[aria-pressed="true"] .inner { transform: rotateY(180deg); }
+.flip .side { grid-area: 1 / 1; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 8px; padding: 14px; min-height: 150px; display: flex; flex-direction: column; gap: .4rem; }
+.flip .bad { background: #1d0710; border: 2px solid var(--red); }
+.flip .bad .w { font: 900 .7rem/1 var(--mono); letter-spacing: .2em; color: var(--red); }
+.flip .bad p { font: 700 1rem/1.35 var(--mono); color: #ffd7dc; text-shadow: 2px 0 rgba(255,84,104,.6), -2px 0 rgba(77,232,255,.35); margin: 0; }
+.flip .good { background: #06180f; border: 2px solid var(--green); transform: rotateY(180deg); }
+.flip .good .w { font: 900 .7rem/1 var(--mono); letter-spacing: .2em; color: var(--green); }
+.flip .good p { margin: 0; font-size: .92rem; }
+.flip .hint { margin-top: auto; font: .68rem/1 var(--mono); color: var(--dim); letter-spacing: .1em; }
+.flip.vetoed .good { background: #1b1406; border-color: var(--amber); }
+.flip.vetoed .good .w { color: var(--amber); }
+
+/* ---------- convergence ---------- */
+.inventory { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 10px; margin: 1rem 0 1.6rem; }
+.slot { background: var(--panel); border: 2px solid var(--line); border-radius: 8px; padding: 12px; position: relative; }
+.slot .k { font: 900 1.6rem/1 var(--mono); color: var(--gold); }
+.slot h3 { font-size: .82rem; margin: .4rem 0 .3rem; }
+.slot p { font-size: .82rem; color: var(--dim); margin: 0 0 .5rem; }
+.slot.ok { border-color: rgba(92,255,157,.55); }
+.slot.mixed { border-color: rgba(255,161,61,.6); }
+.qa { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 12px; margin: 1rem 0; }
+
+.pivot { list-style: none; margin: 1rem 0; padding: 0; display: grid; gap: 8px; }
+.pivot li { display: grid; grid-template-columns: 34px 1fr; gap: 10px; align-items: start; }
+.pivot .n { width: 34px; height: 34px; display: grid; place-items: center; font: 900 .85rem/1 var(--mono); border-radius: 50%; border: 2px solid var(--gold); color: var(--gold); }
+.pivot .move { margin: 0; }
+
+.patch { background: #050409; border: 1px solid var(--line); border-radius: 8px; padding: 14px; font: .85rem/1.5 var(--mono); margin: 1rem 0; }
+.patch .ver { color: var(--gold); font-weight: 800; letter-spacing: .1em; margin-bottom: .6rem; }
+.patch .entry { padding: .55rem 0; border-top: 1px dashed var(--line); }
+.patch .entry:first-of-type { border-top: 0; }
+.patch .minus { color: var(--red); display: block; padding-left: 1.4em; text-indent: -1.4em; }
+.patch .minus::before { content: "−  "; }
+.patch .plus { color: var(--green); display: block; padding-left: 1.4em; text-indent: -1.4em; }
+.patch .plus::before { content: "+  "; }
+.patch .why { color: var(--dim); display: block; padding-left: 1.4em; font-size: .78rem; }
+
+/* ---------- finale ---------- */
+.finale { padding-top: 96px; }
+.finale .boss { text-align: center; margin-bottom: 1.6rem; }
+.finale .boss .warn { display: inline-block; font: 900 clamp(.9rem, 4vw, 1.2rem)/1 var(--mono); letter-spacing: .35em; color: var(--red); padding: .6rem 1rem; border-top: 3px solid var(--red); border-bottom: 3px solid var(--red); animation: blink 1.4s steps(2, start) infinite; }
+.finale h2 { font-size: clamp(2rem, 10vw, 4.4rem); color: var(--gold); text-align: center; margin-top: 1rem; }
+.core { background: linear-gradient(180deg, #221d47, #141127); border: 3px solid var(--gold); border-radius: 14px; padding: 18px; box-shadow: 0 0 40px rgba(255,210,63,.18); }
+.core-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 12px; margin-top: .8rem; }
+.core-grid div { background: rgba(0,0,0,.25); border-radius: 8px; padding: 10px 12px; }
+.core-grid h3 { font-size: .78rem; color: var(--gold); }
+.core-grid p { font-size: .88rem; margin: 0; }
+
+.arena { margin: 1.6rem 0; background: #07060e; border: 2px solid var(--line); border-radius: 14px; padding: 14px; position: relative; overflow: hidden; }
+.arena .lbl { font: 700 .7rem/1 var(--mono); letter-spacing: .2em; color: var(--dim); text-transform: uppercase; display: flex; justify-content: space-between; gap: .5rem; flex-wrap: wrap; }
+.lifebar { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: center; font: 800 .8rem/1 var(--mono); margin: .6rem 0; }
+.lifebar .track { height: 16px; background: #221f3b; border-radius: 3px; overflow: hidden; position: relative; }
+.lifebar .fill { height: 100%; transition: width .5s cubic-bezier(.2,.9,.3,1.2); }
+.lifebar.them .fill { background: var(--p2); }
+.lifebar.us .fill { background: var(--p1); }
+.lifebar .ghost { position: absolute; top: 0; height: 100%; background: rgba(255,255,255,.75); width: 0; right: auto; }
+.targets { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; margin: 1rem 0; }
+.target { all: unset; cursor: pointer; width: 132px; max-width: 44%; border-radius: 10px; padding: 8px; background: linear-gradient(160deg, var(--p2-deep), #1a0e25); border: 2px solid var(--p2); text-align: center; position: relative; transition: transform .15s; }
+.target:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+.target .tn, .target .td, .target .cross { display: block; }
+.target .tn { font: 800 .78rem/1.2 var(--mono); }
+.target .td { font: .66rem/1.2 var(--mono); color: var(--dim); margin-top: .15rem; }
+.target .cross { margin: .5rem auto 0; width: 100%; border-top: 1px dashed rgba(255,255,255,.2); padding-top: .45rem; font: 900 .9rem/1.2 var(--mono); color: var(--gold); opacity: 0; transition: opacity .2s; }
+.target .cross .dmg { color: var(--p2); display: block; font-size: .8rem; }
+.target .cross .ko { display: inline-block; margin-top: .3rem; font-size: .62rem; background: var(--red); color: #111; padding: .2rem .35rem; border-radius: 2px; }
+.target[aria-pressed="true"] { transform: translateY(-4px); box-shadow: 0 0 0 2px var(--gold), 0 0 24px rgba(255,210,63,.4); }
+.target[aria-pressed="true"] .cross { opacity: 1; }
+.target.bounce { animation: bounce .5s cubic-bezier(.3,1.6,.5,1); }
+@keyframes bounce { 0%{transform:translateY(-4px)} 30%{transform:translateY(-18px) rotate(-4deg)} 60%{transform:translateY(2px) rotate(2deg)} 100%{transform:translateY(-4px)} }
+.target.dead { filter: grayscale(1) brightness(.5); pointer-events: none; }
+.shooter { display: flex; justify-content: center; margin: .4rem 0; }
+.shooter .gamecard { width: 104px; }
+.roll { height: 34px; margin: .8rem 0; position: relative; border: 2px solid var(--ink); border-radius: 4px; overflow: hidden; background: #1d0710; }
+.roll .hit { position: absolute; top: 0; bottom: 0; left: 0; background: repeating-linear-gradient(90deg, rgba(92,255,157,.55) 0 6px, rgba(92,255,157,.35) 6px 12px); width: 0; transition: width .3s; }
+.roll .needle { position: absolute; top: -2px; bottom: -2px; width: 4px; background: var(--gold); box-shadow: 0 0 10px var(--gold); left: 0; transform: translateX(-2px); }
+.roll .read { position: absolute; inset: 0; display: grid; place-items: center; font: 900 .9rem/1 var(--mono); letter-spacing: .1em; text-shadow: 0 1px 3px #000; pointer-events: none; }
+.controls { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.btn { all: unset; display: inline-block; cursor: pointer; font: 900 1rem/1 var(--mono); letter-spacing: .2em; padding: .9rem 1.4rem; border-radius: 6px; background: var(--red); color: #111; box-shadow: 0 5px 0 #8f1d2b; text-transform: uppercase; }
+.btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #8f1d2b; }
+.btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+.btn[disabled] { opacity: .4; cursor: not-allowed; }
+.btn.ghost { background: transparent; color: var(--ink); box-shadow: none; border: 2px solid var(--line); font-size: .75rem; padding: .75rem 1rem; }
+.float { position: absolute; left: 50%; top: 38%; transform: translate(-50%, 0); font: 900 clamp(2rem, 12vw, 4rem)/1 var(--mono); pointer-events: none; opacity: 0; z-index: 3; }
+.float.go { animation: floatup 1.3s ease-out forwards; }
+@keyframes floatup { 0%{opacity:0; transform:translate(-50%, 20px) scale(.6)} 15%{opacity:1; transform:translate(-50%, 0) scale(1.25)} 100%{opacity:0; transform:translate(-50%, -60px) scale(1)} }
+.koBadge { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; z-index: 4; opacity: 0; }
+.koBadge b { font: 900 clamp(3rem, 18vw, 7rem)/1 var(--mono); color: var(--gold); text-shadow: 5px 0 var(--red), -5px 0 var(--p1), 0 0 40px rgba(255,210,63,.6); transform: rotate(-8deg) scale(3); }
+.arena.ko .koBadge { opacity: 1; }
+.arena.ko .koBadge b { animation: slam .45s cubic-bezier(.2,1.6,.4,1) forwards; }
+@keyframes slam { to { transform: rotate(-8deg) scale(1); } }
+.arena.hush::before { content: "· silence ·"; position: absolute; inset: 0; display: grid; place-items: center; background: rgba(0,0,0,.6); font: 700 .8rem/1 var(--mono); letter-spacing: .5em; color: var(--dim); z-index: 2; }
+.arena.slow { transform: scale(1.015); transition: transform 1.4s ease-in; }
+.arena.impact { animation: shake .45s linear, flash .45s linear; }
+.arena.impact::after { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(255,255,255,.12) 0 2px, transparent 2px 5px); animation: glitch2 .45s steps(1); }
+@keyframes shake { 0%,100%{transform:none} 15%{transform:translate(-7px,3px)} 30%{transform:translate(6px,-4px)} 45%{transform:translate(-4px,-2px)} 60%{transform:translate(4px,3px)} 75%{transform:translate(-2px,1px)} }
+@keyframes flash { 0%{box-shadow: inset 0 0 0 999px rgba(255,255,255,.35)} 30%{box-shadow: inset 0 0 0 999px rgba(255,84,104,.15)} 100%{box-shadow:none} }
+@keyframes glitch2 { 0%{clip-path: inset(0 0 70% 0); transform: translateX(-8px)} 25%{clip-path: inset(40% 0 30% 0); transform: translateX(10px)} 50%{clip-path: inset(70% 0 5% 0); transform: translateX(-5px)} 75%{clip-path: inset(10% 0 60% 0); transform: translateX(4px)} 100%{clip-path: inset(0); transform:none} }
+.caption { font-size: .78rem; color: var(--dim); text-align: center; margin: .6rem 0 0; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.doors { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 14px; margin: 1.6rem 0; }
+.door { background: linear-gradient(180deg, #1d1940, #0f0d1f); border: 3px solid var(--dc); border-radius: 80px 80px 8px 8px; padding: 26px 16px 16px; position: relative; box-shadow: 0 0 30px color-mix(in srgb, var(--dc) 22%, transparent); min-width: 0; }
+.door .num { width: 46px; height: 46px; margin: 0 auto .6rem; display: grid; place-items: center; border-radius: 50%; border: 3px solid var(--dc); color: var(--dc); font: 900 1.3rem/1 var(--mono); }
+.door h3 { text-align: center; color: var(--dc); font-size: 1rem; }
+.door .for { text-align: center; color: var(--dim); font-size: .8rem; margin-bottom: .8rem; }
+.door ul { margin: 0; padding-left: 1.1rem; font-size: .86rem; }
+.door li { margin-bottom: .35rem; }
+.door .knob { position: absolute; right: 14px; top: 50%; width: 10px; height: 10px; border-radius: 50%; background: var(--dc); opacity: .7; }
+.pot { display: flex; justify-content: center; align-items: center; gap: 8px; margin: .3rem 0 .8rem; font: 800 .7rem/1 var(--mono); color: var(--gold); }
+.pot b { width: 26px; aspect-ratio: 5/7; border-radius: 3px; border: 2px solid var(--gold); background: #3a2f10; display: block; }
+
+.shelf2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 10px; margin: 1rem 0; }
+.shelf2 > div { border: 2px dashed var(--line); border-radius: 8px; padding: 12px; }
+.shelf2 h3 { font-size: .8rem; }
+.shelf2 p { font-size: .85rem; color: var(--dim); margin: .3rem 0 0; }
+
+.trophies { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 10px; margin: 1rem 0; }
+.trophy { text-align: center; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 10px; }
+.trophy .ic { font: 900 1.6rem/1 var(--mono); color: var(--gold); margin-bottom: .4rem; }
+.trophy h3 { font-size: .8rem; }
+.trophy p { font-size: .82rem; color: var(--dim); margin: 0; }
+
+footer { text-align: center; padding: 64px 16px 48px; font: .78rem/1.6 var(--mono); color: var(--dim); }
+footer .go { font: 900 clamp(1.4rem, 7vw, 2.4rem)/1 var(--mono); color: var(--ink); letter-spacing: .15em; margin-bottom: .8rem; }
+footer .go span { color: var(--gold); animation: blink 1.1s steps(2, start) infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001s !important; animation-iteration-count: 1 !important; transition-duration: .001s !important; scroll-behavior: auto !important; }
+  .press, .finale .boss .warn, footer .go span { animation: none !important; }
+}
+</style>
+</head>
+<body>
+<main>
+
+<!-- ================= TITLE SCREEN ================= -->
+<header class="title" id="top">
+  <div class="kicker">gameble · brainstorm archive · 30 Nov 2026</div>
+  <h1>LE FACE-<br>À-FACE</h1>
+  <p class="sub">The duel, torn down and rebuilt for collectors who open capsules instead of scrolling TikTok, not for gamers.</p>
+  <a class="press" href="#round-0">PRESS START</a>
+
+  <div class="versus" aria-label="The two players of the session">
+    <div class="fighter p1">
+      <div class="who">P1 · AUTHOR</div>
+      <div class="role">The person who makes gameble. Brings the itch, makes every call.</div>
+      <div class="big">100<small style="font-size:.9rem;color:var(--dim)"> moves</small></div>
+      <dl>
+        <dt>ideas</dt><dd>46</dd>
+        <dt>decisions</dt><dd>29</dd>
+        <dt>insights</dt><dd>13</dd>
+        <dt>questions</dt><dd>8</dd>
+        <dt>directions</dt><dd>4</dd>
+      </dl>
+    </div>
+    <div class="vs">VS</div>
+    <div class="fighter p2">
+      <div class="who">P2 · COACH</div>
+      <div class="role">The facilitator. Throws ideas, picks techniques, names tensions.</div>
+      <div class="big">83<small style="font-size:.9rem;color:var(--dim)"> moves</small></div>
+      <dl>
+        <dt>ideas</dt><dd>73</dd>
+        <dt>insights</dt><dd>8</dd>
+        <dt>questions</dt><dd>2</dd>
+      </dl>
+    </div>
+  </div>
+
+  <div class="cart">
+    <div class="label">Cartridge · the brief</div>
+    <p style="margin:0"><strong>Topic:</strong> redesign the duel from the ground up so collectors who are not gamers want to play it.<br>
+    <strong>Win condition:</strong> a short list of duel formats worth forging next.</p>
+    <ul class="rules">
+      <li class="lifted"><span class="struck">nothing changes hands</span><small>lifted mid-session for staked duels</small></li>
+      <li>no PiCoin minted</li>
+      <li>every card is a Steam game</li>
+      <li>phone first</li>
+    </ul>
+  </div>
+
+  <div class="tape">
+    <div class="tape-strip" id="tape" role="img" aria-label="All 196 entries of the session in order, coloured by who made them"></div>
+    <div class="legend">
+      <span class="l-u">author move</span><span class="l-d">author decision</span><span class="l-c">coach move</span><span class="l-n">joint marker</span><span class="l-t">new technique</span>
+    </div>
+  </div>
+
+  <nav class="select" aria-label="Stage select">
+    <a href="#round-0"><b>Round 0</b>The complaint</a>
+    <a href="#persona"><b>Stage 1</b>Persona Journey</a>
+    <a href="#cross"><b>Stage 2</b>Cross-Pollination</a>
+    <a href="#one"><b>Stage 3</b>One Feature Only</a>
+    <a href="#scamper"><b>Stage 4</b>SCAMPER</a>
+    <a href="#sensory"><b>Bonus 1</b>Sensory Exploration</a>
+    <a href="#emotion"><b>Bonus 2</b>Emotion Orchestra</a>
+    <a href="#worst"><b>Bonus 3</b>Worst Possible Idea</a>
+    <a href="#converge"><b>Stage 5</b>Convergence</a>
+    <a href="#final"><b>Final boss</b>The direction</a>
+  </nav>
+</header>
+
+<!-- ================= ROUND 0 ================= -->
+<section class="stage" id="round-0">
+  <div class="stage-no">Round 0 · insert coin</div>
+  <h2>Even the author didn't want to play</h2>
+  <p class="lede">The session opened on a confession: the old duel looked like a pro-gamer cockpit for an audience of collectors. Too many numbers, too many directions, nobody sure whose turn it was.</p>
+  <div class="hud-noise" aria-hidden="true">
+    <div class="noise">POP▲87 POP▼13 RATE▲64 RATE▼36 AGE▲91 AGE▼09 REV▲42 REV▼58 PLAY▲77 PLAY▼23 CALL? CALL? CALL? T1 T2 T3 T4 T5 ROUND 2/5 P? P? POP▲87 POP▼13 RATE▲64 RATE▼36 AGE▲91 AGE▼09 REV▲42 REV▼58 PLAY▲77 PLAY▼23 CALL? CALL? CALL? T1 T2 T3 T4 T5 ROUND 2/5 P? P? POP▲87 POP▼13 RATE▲64 RATE▼36 AGE▲91 AGE▼09 REV▲42 REV▼58 PLAY▲77 PLAY▼23 CALL? CALL? CALL? T1 T2 T3 T4 T5 ROUND 2/5 P? P? POP▲87 POP▼13 RATE▲64 RATE▼36 AGE▲91 AGE▼09 REV▲42 REV▼58 PLAY▲77 PLAY▼23 CALL? CALL? CALL?</div>
+    <div class="over"><strong>WHOSE TURN IS IT?</strong></div>
+  </div>
+  <div class="triple">
+    <div class="move p1"><div class="head"><span class="tag p1">P1 AUTHOR</span><span class="kind">direction</span></div>
+      <p>Building a deck is extremely complex and abstract: nobody knows which stats to aim for or what makes a good deck. Default decks may be an answer.</p></div>
+    <div class="move p1"><div class="head"><span class="tag p1">P1 AUTHOR</span><span class="kind">direction</span></div>
+      <p>In a duel even the author can't tell whose turn it is, whose cards are whose, what each stat means. Too much information. Strip it down.</p></div>
+    <div class="move p1"><div class="head"><span class="tag p1">P1 AUTHOR</span><span class="kind">direction</span></div>
+      <p>Rules may change from the ground up: fewer rounds, fewer cards. The interface feels "pro gamer" while most players are collectors.</p></div>
+  </div>
+</section>
+
+<!-- ================= STAGE 1: PERSONA JOURNEY ================= -->
+<section class="stage" id="persona">
+  <div class="stage-no">Stage 1 · Persona Journey</div>
+  <h2>Player select: Camille</h2>
+  <p class="lede">Before any mechanic, one player. The author drew her; every idea after this was checked against her.</p>
+
+  <div class="persona">
+    <div class="avatar" aria-hidden="true">
+      <svg viewBox="0 0 12 14" shape-rendering="crispEdges">
+        <rect x="3" y="1" width="6" height="2" fill="#2a1b10"/>
+        <rect x="2" y="2" width="8" height="3" fill="#2a1b10"/>
+        <rect x="3" y="3" width="6" height="5" fill="#f0c9a0"/>
+        <rect x="2" y="3" width="1" height="5" fill="#2a1b10"/>
+        <rect x="9" y="3" width="1" height="5" fill="#2a1b10"/>
+        <rect x="4" y="5" width="1" height="1" fill="#15132a"/>
+        <rect x="7" y="5" width="1" height="1" fill="#15132a"/>
+        <rect x="5" y="7" width="2" height="1" fill="#c2655a"/>
+        <rect x="2" y="9" width="8" height="5" fill="#4de8ff"/>
+        <rect x="5" y="9" width="2" height="1" fill="#f0c9a0"/>
+        <rect x="7" y="10" width="2" height="3" fill="#15132a"/>
+        <rect x="7" y="10" width="2" height="1" fill="#ffd23f"/>
+      </svg>
+      <div class="nm">CAMILLE</div>
+    </div>
+    <div>
+      <dl class="statsheet">
+        <dt>Class</dt><dd>Collector, not gamer</dd>
+        <dt>Opens gameble for</dt><dd>the dopamine of a Légendaire</dd>
+        <dt>Instead of</dt><dd>TikTok, to pass time</dd>
+        <dt>Wish to engage more</dt><dd>none<span class="meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></dd>
+        <dt>Interest in lore</dt><dd>none<span class="meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></dd>
+        <dt>Wants a card because</dt><dd>it is beautiful, or the game recalls an old gaming memory<span class="meter" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span></dd>
+        <dt>Target depth</dt><dd>as simple as opening a capsule, as deep as the market, and still understandable</dd>
+      </dl>
+    </div>
+  </div>
+
+  <ol class="map">
+    <li class="up">
+      <div class="lvl">Level 1 · the ask</div>
+      <div class="move p1"><div class="head"><span class="tag p1">P1 AUTHOR</span><span class="kind">idea</span></div>
+        <p>Very visual, never a dashboard of hundreds of stats. Minimum friction to start; the player does a few fun actions. And the juice stays whatever the outcome: animations make the duel alive.</p></div>
+    </li>
+    <li>
+      <div class="lvl">Level 2 · the capsule duel</div>
+      <div class="move p2"><div class="head"><span class="tag p2">P2 COACH</span><span class="kind">idea</span></div>
+        <p>Reuse the capsule-opening ritual and its rarity burst: three rounds, one gesture each, under a minute. Stats become pictograms in plain words (heart = most loved, hourglass = oldest, crowd = most famous). Choose a pictogram, flip both cards, a win bursts like a Légendaire.</p></div>
+      <div class="move p1 reply"><div class="head"><span class="tag p1">P1 AUTHOR</span><span class="kind">idea</span></div>
+        <p>A loss must show the opponent truly deserved it, never pure luck.</p></div>
+    </li>
+    <li>
+      <div class="lvl">Level 3 · what makes a defeat attractive?<span class="stamp lead">lead only</span></div>
+      <div class="move p2"><div class="head"><span class="tag p2">P2 COACH</span><span class="kind">idea</span></div>
+        <p>Defeat as discovery: the loss ends on the winning card, big, with <q>Ajouter à mes objectifs</q> or <q>Commander</q>.</p></div>
+      <div class="move p1 reply"><div class="head"><span class="tag p1">P1 AUTHOR</span><span class="kind">insight</span></div>
+        <p>A lead, but losing to a stronger card doesn't make a casual player want it. Beauty and nostalgia do.</p></div>
+    </li>
+    <li class="over">
+      <div class="lvl">Level 4 · trivia<span class="stamp dropped">game over</span></div>
+      <div class="move p2"><div class="head"><span class="tag p2">P2 COACH</span><span class="kind">idea</span></div>
+        <p>Each reveal tells one fun fact from Steam data: <q>Half-Life : 98 % des joueurs l'adorent</q>.</p></div>
+      <div class="move p1 reply"><div class="head"><span class="tag p1">P1 AUTHOR</span><span class="kind">insight</span></div>
+        <p>It would soon go round in circles and be ignored by every player.</p></div>
+    </li>
+    <li class="up">
+      <div class="lvl">Level 5 · the clash<span class="stamp kept">1UP</span></div>
+      <div class="move p2"><div class="head"><span class="tag p2">P2 COACH</span><span class="kind">idea</span></div>
+        <p>Both cards fly in and collide; the winner pushes the loser off the table; a tug-of-war bar shows by how much. Then: nostalgia as the engine, each card's art full screen before a round. The duel stages the games, not the numbers.</p></div>
+      <div class="move dec reply"><div class="head"><span class="tag p1">P1 AUTHOR</span><span class="kind">decision</span></div>
+        <p>The clash and a staged fight are essential.</p></div>
+    </li>
+    <li>
+      <div class="lvl">Level 6 · where skill lives</div>
+      <div class="move p1"><div class="head"><span class="tag p1">P1 AUTHOR</span><span class="kind">ideas</span></div>
+        <p>Skill is choosing which card to send at the right moment. A card that plays on several grounds at once is a clever play. Doing the totally unexpected when the opponent thought they had an easy win. And today's duels leave too little room for random events.</p></div>
+      <div class="move p2 reply"><div class="head"><span class="tag p2">P2 COACH</span><span class="kind">ideas</span></div>
+        <p>Arenas instead of stats (<q>L'Arène des classiques</q>: the oldest wins; <q>Le Stade</q>: the most famous wins). Once per duel, a <q>Coup de théâtre</q> flips the arena to its opposite after both cards are down.</p></div>
+    </li>
+    <li class="up">
+      <div class="lvl">Level 7 · the Fallout moment<span class="stamp kept">the seed of everything</span></div>
+      <div class="move p1"><div class="head"><span class="tag p1">P1 AUTHOR</span><span class="kind">idea</span></div>
+        <p>Fallout-style targeting (VATS): each target shows its percent chance to hit. When a long shot lands, the dopamine is extreme.</p></div>
+      <div class="move p2 reply"><div class="head"><span class="tag p2">P2 COACH</span><span class="kind">idea</span></div>
+        <p>Shown odds instead of hidden stats: <q>72 % de chances</q>. The odds come from the two cards' stats, so a good deck raises your odds but never guarantees, and the underdog always has a chance.</p></div>
+      <div class="move p1 reply"><div class="head"><span class="tag p1">P1 AUTHOR</span><span class="kind">insight</span></div>
+        <p>But a card is inanimate: there is no obvious target or weak spot to aim at.</p></div>
+      <div class="move p2 reply"><div class="head"><span class="tag p2">P2 COACH</span><span class="kind">idea</span></div>
+        <p>Cards become fighters with a genre class and rock-paper-scissors matchups, or keep the odds per arena or per card. (The real answer arrived in Stage 3: <em>the targets are the opponent's cards</em>.)</p></div>
+    </li>
+  </ol>
+</section>
+
+<!-- ================= STAGE 2: CROSS-POLLINATION ================= -->
+<section class="stage" id="cross">
+  <div class="stage-no">Stage 2 · Cross-Pollination</div>
+  <h2>The cartridge shelf</h2>
+  <p class="lede">The author doesn't play mobile games and asked for examples. These are the games the session plugged in, and what each one gave up.</p>
+  <div class="shelf">
+    <div class="cartridge" style="--c:#2f6fb3"><span class="sticker" style="--s:var(--gold)">THE REFERENCE</span><div class="face">
+      <h3>Clash Royale</h3><p>Deep yet easy to play in portrait. Gave the energy gauge (a Légendaire costs more), and drag-to-play with one thumb.</p>
+      <span class="tag p1">P1</span> <span class="tag p2">P2</span></div></div>
+    <div class="cartridge" style="--c:#b3332f"><span class="sticker" style="--s:var(--gold)">JUICE BENCHMARK</span><div class="face">
+      <h3>Balatro</h3><p>"The perfect example of feel and dopamine, nothing better." A cascading score with sound and shake, but dosed, less extreme than Balatro.</p>
+      <span class="tag p1">P1</span> <span class="tag p2">P2</span></div></div>
+    <div class="cartridge" style="--c:#c48a1a"><span class="sticker">BORROWED</span><div class="face">
+      <h3>Hearthstone</h3><p>Every card on one screen with simple numbers, detail on demand, attack by dragging one card onto another. Later: attack over defence overflows into the player's life.</p>
+      <span class="tag p1">P1</span></div></div>
+    <div class="cartridge" style="--c:#3d8a4a"><span class="sticker">CORE</span><div class="face">
+      <h3>Fallout (VATS)</h3><p>A shown chance to hit on each target. It survived every rewrite and ended as the only luck in the duel.</p>
+      <span class="tag p1">P1</span></div></div>
+    <div class="cartridge" style="--c:#4f4f60"><span class="sticker">BORROWED</span><div class="face">
+      <h3>chess.com</h3><p>One or two controls, everything doable one-handed. Plus portrait: a vertical game feels more casual than turning the phone.</p>
+      <span class="tag p1">P1</span></div></div>
+    <div class="cartridge" style="--c:#556b2f"><span class="sticker">BORROWED</span><div class="face">
+      <h3>Call of Duty loadouts</h3><p>Default loadouts first, customisable once the player understands the game. (Plugged in during SCAMPER.)</p>
+      <span class="tag p1">P1</span></div></div>
+    <div class="cartridge" style="--c:#2c5a6b"><span class="sticker">BORROWED</span><div class="face">
+      <h3>XCOM</h3><p>Knowing the shot is lethal makes the roll tenser. The last-minute argument for showing damage.</p>
+      <span class="tag p2">P2</span></div></div>
+    <div class="cartridge" style="--c:#6a3d8a"><span class="sticker" style="--s:var(--amber)">MAYBE</span><div class="face">
+      <h3>Reigns</h3><p>The single swipe. Maybe unfit here; worth digging.</p>
+      <span class="tag p1">P1</span></div></div>
+    <div class="cartridge reject" style="--c:#555"><span class="sticker" style="--s:var(--red)">EJECTED</span><div class="face">
+      <h3>La Bataille (War)</h3><p>Pure luck, no choice. Boring.</p>
+      <span class="tag p1">P1</span></div></div>
+    <div class="cartridge reject" style="--c:#555"><span class="sticker" style="--s:var(--red)">EJECTED</span><div class="face">
+      <h3>Wordle</h3><p>One daily puzzle. Doesn't fit.</p>
+      <span class="tag p1">P1</span></div></div>
+  </div>
+  <div class="move dec" style="margin-top:1.2rem"><div class="head"><span class="tag p1">P1 AUTHOR</span><span class="kind">direction</span></div>
+    <p>This new mechanic changes the duel: detail the core mechanic before thinking about the explosion of juice.</p></div>
+</section>
+
+<!-- ================= STAGE 3: ONE FEATURE ONLY ================= -->
+<section class="stage" id="one">
+  <div class="stage-no">Stage 3 · One Feature Only</div>
+  <h2>One round, under the microscope</h2>
+  <p class="lede">Everything else switched off. Only the round mattered: what you hold, what you hit, what it costs.</p>
+
+  <div class="anatomy">
+    <div class="step"><h3>Hold 4</h3><p>A hand of four cards. <span class="tag p1">P1</span></p></div>
+    <div class="step"><h3>Lay one, forever</h3><p>A laid card can never be reused, so when to lay it is the skill. <span class="tag p1">P1</span></p></div>
+    <div class="step"><h3>Aim at a card</h3><p>The opponent's laid cards are the targets: Fallout targeting with cards as limbs. <span class="tag p2">P2</span></p></div>
+    <div class="step"><h3>See the odds</h3><p><q>Percer : 64 %</q>, computed attack against defence. The roll is the climax. <span class="tag p2">P2</span></p></div>
+    <div class="step"><h3>Overflow</h3><p>Attack above the defence spills into the opposing player's life. <span class="tag p1">P1</span></p></div>
+    <div class="step"><h3>Life bars</h3><p>Two bars say whose turn it is and who leads, at a glance. <span class="tag p2">P2</span></p></div>
+  </div>
+
+  <div class="derive">
+    <div class="gamecard" aria-hidden="true">
+      <div class="nm">A Steam game</div>
+      <div class="art"></div>
+      <div class="nums"><span class="a"><small>ATTAQUE</small>7</span><span class="d"><small>DÉFENSE</small>4</span></div>
+    </div>
+    <div>
+      <h3>Two numbers, read off Steam <span class="tag p2">P2</span></h3>
+      <ul>
+        <li><b style="color:var(--red)">ATTAQUE 1–10</b> ← popularity: the game makes noise</li>
+        <li><b style="color:var(--p1)">DÉFENSE 1–10</b> ← rating: a loved game holds</li>
+        <li><b style="color:var(--gold)">Endurance</b> ← age: classics last</li>
+        <li><b>Cost in a deck</b> ← strength: one star or three solid games <span class="tag p1">P1</span></li>
+      </ul>
+      <p class="caption" style="text-align:left">Illustrative numbers. The rule the author added later: the stats must truly match the cards; a famous game must read as famous.</p>
+    </div>
+  </div>
+
+  <h3 style="margin-top:1.4rem">Risk pays more</h3>
+  <div class="ev">
+    <div class="shot"><div class="odds" style="color:var(--green)">80 % · 2 dégâts</div><div class="bar"><i style="width:80%"></i></div><small>expected ≈ 1.6 · the easy shot barely scratches</small></div>
+    <div class="shot"><div class="odds" style="color:var(--red)">20 % · 8 dégâts</div><div class="bar"><i style="width:20%"></i></div><small>expected ≈ 1.6 · the long shot that can end it</small></div>
+  </div>
+  <div class="move p1"><div class="head"><span class="tag p1">P1 AUTHOR</span><span class="kind">idea</span></div>
+    <p>A missed 20 % shot costs the opponent no life; an easy shot that lands costs very little.</p></div>
+  <div class="move p2 reply"><div class="head"><span class="tag p2">P2 COACH</span><span class="kind">idea</span></div>
+    <p>Same expected damage, so the choice is temperament and situation. And when the opponent is low, the long shot that can finish them becomes the <q>Coup de grâce</q>, a built-in climax.</p></div>
+
+  <h3 style="margin-top:1.4rem">Eight abilities, one verdict</h3>
+  <div class="genres">
+    <span>Action · Charge</span><span>Stratégie · Tactique</span><span>RPG · Soin</span><span>Puzzle · Ruse</span><span>Horreur · Effroi</span><span>Sport &amp; Course · Vitesse</span><span>Simulation · Endurance</span><span>Indé · Surprise</span>
+    <div class="too-deep"><b>TOO DEEP</b></div>
+  </div>
+  <div class="move dec"><div class="head"><span class="tag p1">P1 AUTHOR</span><span class="kind">decision</span><span class="stamp dropped">dropped</span></div>
+    <p>Genre abilities are too deep for the duel the author wants, and they lose the Fallout-style probability the author liked.</p></div>
+
+  <h3 style="margin-top:1.4rem">Gauge wars</h3>
+  <div class="gauge-war">
+    <div class="gauge" style="--gc:var(--p1)">
+      <h3 style="color:var(--p1)">Energy gauge</h3>
+      <div class="g-bar"><i style="width:55%"></i></div>
+      <ol>
+        <li><span class="tag p2">P2</span> Cards cost energy by rarity; the skill is when to drop the big card.</li>
+        <li><span class="tag p1">P1</span> "A great idea."</li>
+        <li><span class="tag p1">P1</span> …but it's hard to fit into this round.</li>
+        <li><span class="tag p2">P2</span> With single-use cards, the cards are already the scarce resource.</li>
+        <li><span class="tag p1">P1</span> Convergence: no gauge at all. Then corrected: <b>the energy gauge is not ruled out.</b> <span class="stamp open">open</span></li>
+      </ol>
+    </div>
+    <div class="gauge" style="--gc:var(--p2)">
+      <h3 style="color:var(--p2)">Comeback gauge</h3>
+      <div class="g-bar"><i style="width:30%"></i></div>
+      <ol>
+        <li><span class="tag p2">P2</span> Fills when you lose a round; full, it unlocks one coup de théâtre. A defeat now charges something.</li>
+        <li><span class="tag p1">P1</span> "A good lead."</li>
+        <li><span class="tag p2">P2</span> On a rematch, the loser starts half full.</li>
+        <li><span class="tag p1">P1</span> No: it always starts the same. A head start would feel too easy and unfair.</li>
+        <li><span class="tag p1">P1</span> Convergence: left out of the duel, kept in case the duel turns out too simple. <span class="stamp parked">parked</span></li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="move dec"><div class="head"><span class="tag p1">P1 AUTHOR</span><span class="kind">decision</span><span class="stamp kept">locked</span></div>
+    <p>A duel lasts 3 minutes at most. Play quickly and chain a rematch with the friend sitting right next to you.</p></div>
+  <div class="move p2 reply"><div class="head"><span class="tag p2">P2 COACH</span><span class="kind">idea</span></div>
+    <p>Couch duel: two phones in the same room start at once (a code or a QR on one screen), no friend search, no waiting. Rematch in one tap with the same decks.</p></div>
+  <p class="caption" style="text-align:left">The damage debate also began here: <q>never show damage</q>, <q>maybe show nothing at all</q>, <q>show the percentage, still never the damage</q>. See how it ended in the <a href="#patch">patch notes</a>.</p>
+</section>
+
+<!-- ================= STAGE 4: SCAMPER ================= -->
+<section class="stage" id="scamper">
+  <div class="stage-no">Stage 4 · SCAMPER on the current duel</div>
+  <h2>Seven keys on the old duel</h2>
+  <p class="lede">The existing duel, run through seven verbs. The ideas are sorted under the key they pull.</p>
+  <div class="scamper">
+    <div class="letter"><div class="key">S</div><div>
+      <h3>Substitute · decks for loadouts</h3>
+      <ul>
+        <li><span class="tag p1">P1</span>Default decks like Call of Duty's default loadouts, customisable once the player understands the game.</li>
+        <li><span class="tag p2">P2</span>Filled from the player's own collection and refreshed as it grows: <q>Les stars</q>, <q>Les cultes</q>, <q>L'équilibré</q>. Zero setup.</li>
+        <li><span class="tag p2">P2</span>Customising is one swap at a time, never an empty 12-slot editor.</li>
+      </ul></div></div>
+    <div class="letter"><div class="key">C</div><div>
+      <h3>Combine · with the rest of gameble</h3>
+      <ul>
+        <li><span class="tag p1">P1</span>Merge with Le Chattomètre. <span class="tag p2">P2</span>Every landed shot under 30 % counts as luck on the same ranking as the luckiest openers.</li>
+        <li><span class="tag p1">P1</span>Merge with the profile: reputation within the Brotherhood. <span class="tag p2">P2</span><q>Plus beau coup</q>, the lowest-odds finisher, e.g. <q>12 % contre Hugo</q>.</li>
+        <li><span class="tag p1">P1</span>Merge with trades: the winner imposes a trade. <span class="tag p2">P2</span>Softer: the winner may propose one the loser can refuse.</li>
+      </ul></div></div>
+    <div class="letter"><div class="key">A</div><div>
+      <h3>Adapt · to ten seconds</h3>
+      <ul>
+        <li><span class="tag p1">P1</span>A 10-second duel, under huge pressure: both choose fast at the same moment.</li>
+        <li><span class="tag p2">P2</span><q>Duel éclair</q>: one card each, one shot, one reveal, for a small bet or a tie.</li>
+        <li><span class="tag p2">P2</span>Reflex multiplier: a 3-2-1 countdown; a pick in the first second rolls a small chance of a x2 boost. <span class="tag p1">P1</span>Rare: card knowledge stays the main lever.</li>
+      </ul></div></div>
+    <div class="letter"><div class="key">M</div><div>
+      <h3>Modify · the sting of losing</h3>
+      <ul>
+        <li><span class="tag p1">P1</span>A <q>seum</q> gauge the loser earns to spend later… "a bit overpowered."</li>
+        <li><span class="tag p2">P2</span>Tamed: carries over only to the next duel against the same friend, one small boost, never a reversal.</li>
+        <li><span class="tag p1">P1</span>Per friendship: after losing several duels to a friend, challenge them with a Légendaire at stake and spend the whole gauge for better odds. <span class="stamp kept">kept</span></li>
+      </ul></div></div>
+    <div class="letter"><div class="key">P</div><div>
+      <h3>Put to other use · settling a trade</h3>
+      <ul>
+        <li><span class="tag p1">P1</span>Duel instead of accept or refuse on a trade proposal.</li>
+        <li><span class="tag p2">P2</span><q>Quitte ou double</q>: the receiver presses DUEL; a win takes the proposer's cards for nothing, a loss gives the receiver's cards for nothing. The stakes are exactly the trade.</li>
+        <li><span class="tag p2">P2</span>Equal stakes, side by side as the pot; alt-linked accounts can't stake against each other; the winner's card arrives with the capsule burst.</li>
+      </ul></div></div>
+    <div class="letter"><div class="key">E</div><div>
+      <h3>Eliminate · what made it random</h3>
+      <ul>
+        <li><span class="tag p1">P1</span>Hidden calls and five stats with two directions: gone. Players choose almost at random, and the caller usually holds the better card anyway.</li>
+        <li><span class="tag p1">P1</span>No random deck draw: it would never set apart a player who learns from one who plays at random.</li>
+        <li><span class="tag p1">P1</span>The stats shown must match the cards and make sense.</li>
+      </ul></div></div>
+    <div class="letter"><div class="key">R</div><div>
+      <h3>Reverse · who picks your card</h3>
+      <ul>
+        <li><span class="tag p1">P1</span>The opponent chooses the card you play: a fun mechanic.</li>
+        <li><span class="tag p2">P2</span>"I cut, you choose": the attacker shows two cards, the defender picks which attacks.</li>
+        <li><span class="tag p1">P1</span>Too convoluted. <span class="stamp dropped">rejected</span></li>
+      </ul></div></div>
+  </div>
+  <div class="unlock">
+    <div class="head">▲ Constraint lifted</div>
+    <div class="move p2"><div class="head"><span class="tag p2">P2 COACH</span><span class="kind">question</span></div>
+      <p>Two ideas now stake or move cards between players. Is "nothing changes hands in a duel" still a hard constraint?</p></div>
+    <div class="move dec"><div class="head"><span class="tag p1">P1 AUTHOR</span><span class="kind">decision</span></div>
+      <p>Duels with stakes are wanted; both players must accept the staked challenge. Today a collection has no stake: once a player owns a Légendaire it's theirs for good.</p></div>
+  </div>
+</section>
+
+<!-- ================= BONUS 1: SENSORY ================= -->
+<section class="stage" id="sensory">
+  <div class="stage-no">Bonus 1 · Sensory Exploration</div>
+  <h2>The impact, frame by frame</h2>
+  <p class="lede">Batch one was spent at about 105 ideas, and the author asked for another round before converging. This one was about staging: how a single shot should feel in the hand.</p>
+  <div class="film">
+    <div class="frame"><div class="scr f-pct">64 %</div><div class="t">01 · TOUCH</div><p>The percentage appears only once a card and a target are touched. <span class="tag p2">P2</span></p></div>
+    <div class="frame"><div class="scr f-spin">?? %</div><div class="t">02 · SPIN</div><p>The percentage spins like a roulette before landing on hit or miss. <span class="tag p2">P2</span></p></div>
+    <div class="frame"><div class="scr f-slow">S L O W</div><div class="t">03 · SLOW MOTION</div><p>A short vibration and slow motion just before the reveal, stretching near the threshold. <span class="tag p1">P1</span> <span class="tag p2">P2</span></p></div>
+    <div class="frame"><div class="scr f-silence">· · ·</div><div class="t">04 · SILENCE</div><p>Cut the sound just before the impact to make it heavier. <span class="tag p1">P1</span></p></div>
+    <div class="frame"><div class="scr f-impact">IMPACT</div><div class="t">05 · CRT GLITCH</div><p>Screen glitches at the impact, as in the capsule opening, so the hit feels hard. <span class="tag p1">P1</span></p></div>
+    <div class="frame"><div class="scr f-miss">thud ↩</div><div class="t">05b · THE MISS</div><p>A dull thud and the card bouncing back, never silence. A miss still has juice. <span class="tag p2">P2</span></p></div>
+  </div>
+  <div class="rest">
+    <div class="phone" aria-label="Wireframe of the resting screen">
+      <div class="life"><i style="width:60%;background:var(--p2)"></i></div>
+      <div class="row them"><b></b><b></b><b></b></div>
+      <div style="flex:1"></div>
+      <div class="row us"><b></b><b></b><b></b></div>
+      <div class="life"><i style="width:85%;background:var(--p1)"></i></div>
+    </div>
+    <div>
+      <h3>The resting screen</h3>
+      <div class="move p1"><div class="head"><span class="tag p1">P1 AUTHOR</span><span class="kind">idea</span></div>
+        <p>Only each player's life bar and the cards on the field, face to face.</p></div>
+      <div class="move p2 reply"><div class="head"><span class="tag p2">P2 COACH</span><span class="kind">idea</span></div>
+        <p>Whose turn reads from the board itself: the active side lights up, the other dims. No turn label, and no number on screen but the life.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= BONUS 2: EMOTION ORCHESTRA ================= -->
+<section class="stage" id="emotion">
+  <div class="stage-no">Bonus 2 · Emotion Orchestra</div>
+  <h2>The mixing desk</h2>
+  <p class="lede">The author named three feelings a duel produces. The coach brought instruments for each, and the author muted some of them.</p>
+  <div class="desk">
+    <div class="channel" style="--chc:var(--red)">
+      <div class="strip"><div class="vu" aria-hidden="true"><i class="lit"></i><i class="lit"></i><i class="lit"></i><i class="lit"></i><i class="lit"></i><i class="lit"></i><i class="lit"></i><i class="lit"></i><i></i></div><div class="name">RAGE</div></div>
+      <div>
+        <h3>Rage</h3>
+        <div class="move p1"><div class="head"><span class="tag p1">P1</span><span class="kind">insight</span></div><p>Missing a 90 % shot, or being one-shot by an opponent's 1 % shot.</p></div>
+        <ul>
+          <li><span class="mute">MUTE</span><span class="tag p2">P2</span> Odds bounded between 10 % and 90 %.</li>
+          <li><span class="mute">MUTE</span><span class="tag p2">P2</span> No one-shot from full life: a hit takes at most half the bar.</li>
+          <li><span class="idle">IDLE</span><span class="tag p2">P2</span> Streak smoothing: a hidden nudge after two missed likely shots. Not taken up.</li>
+          <li><span class="solo">SOLO</span><span class="tag p1">P1</span> <b>Keep miracles. A 1 % shot may land and one-shot.</b></li>
+        </ul>
+      </div>
+    </div>
+    <div class="channel" style="--chc:var(--green)">
+      <div class="strip"><div class="vu" aria-hidden="true"><i class="lit"></i><i class="lit"></i><i class="lit"></i><i class="lit"></i><i class="lit"></i><i class="lit"></i><i class="lit"></i><i class="lit"></i><i class="lit"></i></div><div class="name">JOY</div></div>
+      <div>
+        <h3>Joy</h3>
+        <div class="move p1"><div class="head"><span class="tag p1">P1</span><span class="kind">insight</span></div><p>Being at 1 life and still winning.</p></div>
+        <ul>
+          <li><span class="solo">ON</span><span class="tag p2">P2</span> The last stand: at 1 life the screen shifts (red edge, heartbeat haptic, music drops), so the comeback reads as an event before it happens.</li>
+          <li><span class="solo">ON</span><span class="tag p2">P2</span> It leaves a mark: <q>Victoire à 1 PV</q>, and the profile keeps the best comeback beside the best shot.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="channel" style="--chc:var(--amber)">
+      <div class="strip"><div class="vu" aria-hidden="true"><i class="lit"></i><i class="lit"></i><i class="lit"></i><i class="lit"></i><i class="lit"></i><i class="lit"></i><i></i><i></i><i></i></div><div class="name">FEAR</div></div>
+      <div>
+        <h3>Fear</h3>
+        <div class="move p1"><div class="head"><span class="tag p1">P1</span><span class="kind">insight</span></div><p>Losing the Légendaire one staked.</p></div>
+        <ul>
+          <li><span class="solo">ON</span><span class="tag p2">P2</span> Protected cards: favourites marked never stakeable, so the fear stays a chosen thrill.</li>
+          <li><span class="solo">ON</span><span class="tag p2">P2</span> Before accepting a stake, both see each loadout's strength side by side. Nobody stakes blind.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= BONUS 3: WORST POSSIBLE IDEA ================= -->
+<section class="stage" id="worst">
+  <div class="stage-no">Bonus 3 · Worst Possible Idea</div>
+  <h2>Corrupted save file</h2>
+  <p class="lede">The author wrote the five worst ways stakes could go. The coach flipped each one into a guard. Tap a card to flip it.</p>
+  <div class="flips">
+    <button class="flip" type="button" aria-pressed="false"><span class="inner">
+      <span class="side bad"><span class="w">WORST · P1 AUTHOR</span><p>Better odds when you stake a Commune against a Légendaire.</p><span class="hint">tap to flip ↻</span></span>
+      <span class="side good"><span class="w">FLIP · P2 COACH</span><p>Stakes of equal rarity only, so a Commune never fishes for a Légendaire.</p></span>
+    </span></button>
+    <button class="flip" type="button" aria-pressed="false"><span class="inner">
+      <span class="side bad"><span class="w">WORST · P1 AUTHOR</span><p>Totally random odds.</p><span class="hint">tap to flip ↻</span></span>
+      <span class="side good"><span class="w">FLIP · P2 COACH</span><p>Odds always derive from the two cards' stats, shown and explainable. Chance, never arbitrariness.</p></span>
+    </span></button>
+    <button class="flip" type="button" aria-pressed="false"><span class="inner">
+      <span class="side bad"><span class="w">WORST · P1 AUTHOR</span><p>A broken deck that never loses.</p><span class="hint">tap to flip ↻</span></span>
+      <span class="side good"><span class="w">FLIP · P2 COACH</span><p>A loadout budget plus the 1 % miracle floor: no deck is unbeatable.</p></span>
+    </span></button>
+    <button class="flip" type="button" aria-pressed="false"><span class="inner">
+      <span class="side bad"><span class="w">WORST · P1 AUTHOR</span><p>A duel launched without the other being able to refuse.</p><span class="hint">tap to flip ↻</span></span>
+      <span class="side good"><span class="w">FLIP · P2 COACH</span><p>Every staked duel needs explicit acceptance on both sides; refusal is free and silent.</p></span>
+    </span></button>
+    <button class="flip vetoed" type="button" aria-pressed="false"><span class="inner">
+      <span class="side bad"><span class="w">WORST · P1 AUTHOR</span><p>Chaining duels against someone and taking all their cards, no way to stop the massacre.</p><span class="hint">tap to flip ↻</span></span>
+      <span class="side good"><span class="w">FLIP · P2 COACH → VETOED BY P1</span><p><span class="struck">One staked duel per pair per day, and a cooldown after a loss.</span></p><p><b>No cap.</b> A staked duel can always be refused; refusal is the protection.</p></span>
+    </span></button>
+  </div>
+</section>
+
+<!-- ================= STAGE 5: CONVERGENCE ================= -->
+<section class="stage" id="converge">
+  <div class="stage-no">Stage 5 · Convergence</div>
+  <h2>Inventory check</h2>
+  <p class="lede">The coach grouped everything into eight clusters. The author kept almost all of them and parked one gauge.</p>
+  <div class="inventory">
+    <div class="slot ok"><div class="k">A</div><h3>Core fight</h3><p>4-card hand, attack and defence from Steam, attack a card on the board, shown chance, risk pays more, overflow, life bars, 3 min, miracles.</p><span class="stamp kept">reshaped below</span></div>
+    <div class="slot ok"><div class="k">B</div><h3>Loadouts</h3><p>Default from the collection, swap-by-swap, strong cards cost more, stats that make sense.</p><span class="stamp kept">accepted</span></div>
+    <div class="slot ok"><div class="k">C</div><h3>Staging &amp; juice</h3><p>Vibration, slow motion, silence, CRT glitch, the miss thud.</p><span class="stamp kept">accepted</span></div>
+    <div class="slot ok"><div class="k">D</div><h3>Readable portrait screen</h3><p>Life bars and cards face to face; the active side lights up.</p><span class="stamp kept">accepted</span></div>
+    <div class="slot mixed"><div class="k">E</div><h3>Comeback &amp; seum</h3><p>Seum gauge per friendship stays; the comeback gauge leaves the duel.</p><span class="stamp parked">split</span></div>
+    <div class="slot ok"><div class="k">F</div><h3>Stakes</h3><p>Accepted by both, equal rarity, protected cards, alt guard.</p><span class="stamp kept">accepted</span></div>
+    <div class="slot mixed"><div class="k">G</div><h3>Flash format</h3><p>Le Duel éclair, accepted as a cluster, then kept for later.</p><span class="stamp parked">later</span></div>
+    <div class="slot ok"><div class="k">H</div><h3>Reputation</h3><p>Le Chattomètre, best shot, best comeback.</p><span class="stamp kept">accepted</span></div>
+  </div>
+
+  <h3>Two worries, two answers</h3>
+  <div class="qa">
+    <div>
+      <div class="move p1"><div class="head"><span class="tag p1">P1 AUTHOR</span><span class="kind">question</span></div>
+        <p>Are single-use cards a good idea? With a hand of 4, the attacks may not be enough to kill.</p></div>
+      <div class="move p2 reply"><div class="head"><span class="tag p2">P2 COACH</span><span class="kind">idea</span></div>
+        <p>A bounded duel: a loadout of 8, a hand of 4 refilled after each card; when both have played all 8, the higher life wins. (Alternative offered: cards stay on the board and attack each turn, Hearthstone-style.)</p></div>
+      <div class="move dec reply"><div class="head"><span class="tag p1">P1 AUTHOR</span><span class="kind">decision</span></div>
+        <p>Bounded duel chosen, but a duel without a K.-O. must be rare: only a very poor player fails to kill.</p></div>
+      <div class="move p2 reply"><div class="head"><span class="tag p2">P2 COACH</span><span class="kind">idea</span></div>
+        <p>Tune life against damage so a loadout's expected damage is well above the opponent's life (about 1.5x). To check by simulation.</p></div>
+    </div>
+    <div>
+      <div class="move p1"><div class="head"><span class="tag p1">P1 AUTHOR</span><span class="kind">question</span></div>
+        <p>Could players confuse the chance to hit with a share of the card's damage?</p></div>
+      <div class="move p2 reply"><div class="head"><span class="tag p2">P2 COACH</span><span class="kind">idea</span></div>
+        <p>Wording and shape keep them apart: <q>Touche : 64 %</q> on a crosshair over the target; damage only ever as <q>−8</q> on the life bar.</p></div>
+    </div>
+  </div>
+
+  <h3 style="margin-top:1.6rem">The plot twist: where does the duel live?</h3>
+  <ol class="pivot">
+    <li><span class="n">1</span><div class="move p1"><div class="head"><span class="tag p1">P1 AUTHOR</span><span class="kind">insight</span></div><p>Duels become a way to settle a disagreement over a trade. They are no longer a main mechanic of the game.</p></div></li>
+    <li><span class="n">2</span><div class="move p2"><div class="head"><span class="tag p2">P2 COACH</span><span class="kind">insight</span></div><p>The through-line: quitte ou double, stakes accepted by both, the seum gauge per friendship and the friend on the couch are one idea, a friendly showdown over cards two friends both want.</p></div></li>
+    <li><span class="n">3</span><div class="move p1"><div class="head"><span class="tag p1">P1 AUTHOR</span><span class="kind">insight</span></div><p>But that leaves out the try-hards who want to climb a ladder: they master their deck and play the season's meta.</p></div></li>
+    <li><span class="n">4</span><div class="move p2"><div class="head"><span class="tag p2">P2 COACH</span><span class="kind">idea</span></div><p>One game, two doors: the same Face-à-face for the casual door and a competitive one. Ranked dampens luck through the long run; a season meta boosts a theme each season.</p></div></li>
+    <li><span class="n">5</span><div class="move dec"><div class="head"><span class="tag p1">P1 AUTHOR</span><span class="kind">decisions</span></div><p>No designed season meta: it must emerge from the players alone. One single duel format, no separate casual and ranked rules. Chance stays integral to every duel, but a good player must be able to reduce it as much as possible.</p></div></li>
+    <li><span class="n">6</span><div class="move p2"><div class="head"><span class="tag p2">P2 COACH</span><span class="kind">ideas</span></div><p>Skill lowers variance through choice of target: card order, which card to sacrifice as a defender, saving the strong card for the low-defence target. A good player plays 75 % shots, a poor one 40 %. Six to eight shots per duel let luck even out while a single miracle still lands.</p></div></li>
+    <li><span class="n">7</span><div class="move p1"><div class="head"><span class="tag p1">P1 AUTHOR</span><span class="kind">question</span></div><p>Reconsidering: could damage be shown after all?</p></div></li>
+    <li><span class="n">8</span><div class="move p2"><div class="head"><span class="tag p2">P2 COACH</span><span class="kind">insight</span></div><p>Hidden damage fights "a good player reduces chance": without it, nobody can read lethal or weigh a safe shot against a risky one, so skill can't show. One source of chance only: <q>Touche 35 % · 9 dégâts · K.-O.</q></p></div></li>
+  </ol>
+
+  <div class="patch" id="patch">
+    <div class="ver">PATCH NOTES · what got overwritten</div>
+    <div class="entry"><span class="minus">Damage is never shown before the attack.</span><span class="plus">Damage is fixed and shown before the shot; the hit roll is the only chance in a duel.</span><span class="why">P1, the last word of the session. The distinct shapes stay: chance on the crosshair, damage as "−9" in the opposing bar's colour, a K.-O. badge when lethal.</span></div>
+    <div class="entry"><span class="minus">No gauge inside a duel, neither comeback nor energy.</span><span class="plus">Only the comeback gauge is out; the energy gauge stays open.</span><span class="why">P1 correction, minutes later.</span></div>
+    <div class="entry"><span class="minus">Nothing changes hands in a duel.</span><span class="plus">Staked duels are wanted, accepted by both players.</span><span class="why">P1, during SCAMPER. Guarded by alt signals and free refusal.</span></div>
+    <div class="entry"><span class="minus">Odds bounded between 10 % and 90 %; no one-shot from full life.</span><span class="plus">Miracles kept: a 1 % shot may land and one-shot.</span><span class="why">P1, during Emotion Orchestra.</span></div>
+    <div class="entry"><span class="minus">One staked duel per pair per day, cooldown after a loss.</span><span class="plus">No cap: refusal is the protection.</span><span class="why">P1, during Worst Possible Idea.</span></div>
+    <div class="entry"><span class="minus">The loser's comeback gauge starts half full on a rematch.</span><span class="plus">It always starts the same.</span><span class="why">P1: a head start would feel too easy and unfair.</span></div>
+    <div class="entry"><span class="minus">Each season boosts a theme for the ladder.</span><span class="plus">The meta emerges from the players alone.</span><span class="why">P1, at convergence.</span></div>
+    <div class="entry"><span class="minus">The trade duel as the direction; the stakeless duel and the flash duel secondary.</span><span class="plus">One duel game, three doors: friends, trades, ranked.</span><span class="why">After P1 named the try-hards the trade framing left out.</span></div>
+  </div>
+</section>
+
+<!-- ================= FINALE ================= -->
+<section class="stage finale" id="final">
+  <div class="boss">
+    <span class="warn">WARNING · FINAL DIRECTION</span>
+    <h2>One duel.<br>Three doors.</h2>
+  </div>
+
+  <div class="core">
+    <div class="label mono" style="font-weight:800;letter-spacing:.2em;color:var(--gold);font-size:.78rem">THE GAME · LE FACE-À-FACE</div>
+    <p style="margin:.4rem 0 0">A bounded duel of three minutes at most, one ruleset for everyone. The only luck is a hit chance you can see; everything else is your choice.</p>
+    <div class="core-grid">
+      <div><h3>Bounded</h3><p>Loadout of 8, hand of 4 refilled. K.-O. is the normal ending; if every card is played, the higher life wins.</p></div>
+      <div><h3>Two numbers</h3><p>ATTAQUE and DÉFENSE from Steam data, printed big, and they must read true: a famous game reads as famous.</p></div>
+      <div><h3>One luck</h3><p>Aim at an opposing card: <q>Touche 35 %</q> on a crosshair. Damage fixed and shown, a K.-O. badge when lethal. Miracles stay possible.</p></div>
+      <div><h3>Skill keeps the odds high</h3><p>Card order, the right sacrifice, the strong card saved for the soft target. Six to eight shots, so luck evens out.</p></div>
+      <div><h3>Staged impact</h3><p>Vibration, slow motion, silence, CRT glitches. A miss thuds and bounces back.</p></div>
+      <div><h3>Readable, one thumb</h3><p>Portrait. Life bars and cards face to face; the active side lights up. No number but the life until you aim.</p></div>
+      <div><h3>Loadouts</h3><p>Default from your collection (<q>Les stars</q>, <q>Les cultes</q>, <q>L'équilibré</q>), then custom, one swap at a time. Strong cards cost more.</p></div>
+    </div>
+  </div>
+
+  <div class="arena" id="arena">
+    <div class="lbl"><span>Practice range · take the shot</span><span>illustrative numbers</span></div>
+    <div class="lifebar them"><span style="color:var(--p2)">THEM</span><div class="track"><div class="fill" id="themFill" style="width:45%"></div></div><span id="themHp">9 PV</span></div>
+    <div class="targets" role="group" aria-label="Choose a target">
+      <button class="target" type="button" data-chance="80" data-dmg="3" aria-pressed="false">
+        <span class="tn">La star</span><span class="td">ATK 8 · DEF 3</span>
+        <span class="cross">⌖ Touche 80 %<span class="dmg">3 dégâts</span></span>
+      </button>
+      <button class="target" type="button" data-chance="35" data-dmg="9" aria-pressed="false">
+        <span class="tn">Le culte</span><span class="td">ATK 3 · DEF 9</span>
+        <span class="cross">⌖ Touche 35 %<span class="dmg">9 dégâts</span><span class="ko">K.-O.</span></span>
+      </button>
+    </div>
+    <div class="roll" aria-hidden="true"><div class="hit" id="hitZone"></div><div class="needle" id="needle"></div><div class="read" id="readout">pick a target</div></div>
+    <div class="shooter"><div class="gamecard" aria-hidden="true"><div class="nm">Your card</div><div class="art"></div><div class="nums"><span class="a"><small>ATK</small>7</span><span class="d"><small>DEF</small>4</span></div></div></div>
+    <div class="lifebar us"><span style="color:var(--p1)">YOU</span><div class="track"><div class="fill" style="width:70%"></div></div><span>14 PV</span></div>
+    <div class="controls">
+      <button class="btn" id="fire" type="button" disabled>Fire</button>
+      <button class="btn ghost" id="reset" type="button">Reset</button>
+      <button class="btn ghost" id="sound" type="button" aria-pressed="false">Sound: off</button>
+    </div>
+    <div class="float" id="float"></div>
+    <div class="koBadge"><b>K.-O.</b></div>
+    <p class="sr" id="live" aria-live="polite"></p>
+  </div>
+  <p class="caption">Silence, a spinning needle, slow motion near the line, then the hit or the thud. The damage was on the card before you fired.</p>
+
+  <h3 style="margin-top:2rem;text-align:center">Three doors into the same game</h3>
+  <div class="doors">
+    <div class="door" style="--dc:var(--p1)"><span class="knob"></span>
+      <div class="num">1</div><h3>Friends &amp; the couch</h3><div class="for">for Camille and whoever sits next to her</div>
+      <ul>
+        <li>Two phones in one room: a code or a QR, no search, no wait.</li>
+        <li>Rematch in one tap with the same decks.</li>
+        <li>Default loadouts: zero setup.</li>
+      </ul>
+    </div>
+    <div class="door" style="--dc:var(--gold)"><span class="knob"></span>
+      <div class="num">2</div><h3>The trade duel</h3><div class="for">for a disagreement over cards two friends both want</div>
+      <div class="pot" aria-hidden="true"><b></b> POT <b></b></div>
+      <ul>
+        <li><q>Quitte ou double</q> on a trade: the receiver presses DUEL instead of accept or refuse.</li>
+        <li>Stakes accepted by both, equal rarity, shown as the pot all duel long.</li>
+        <li>Protected cards, strength side by side, alt-linked accounts barred, refusal free and silent.</li>
+        <li>A <q>seum</q> gauge per friendship, spent once for better odds after a losing streak.</li>
+        <li>The winner's new card arrives with the capsule burst.</li>
+      </ul>
+    </div>
+    <div class="door" style="--dc:var(--p2)"><span class="knob"></span>
+      <div class="num">3</div><h3>The ranked ladder</h3><div class="for">for the try-hards who master their deck</div>
+      <ul>
+        <li>Same rules; custom loadouts reach full potential.</li>
+        <li>The long run rewards skill over a season; a single duel keeps its surprise.</li>
+        <li>The meta emerges from the players, never steered by the game.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Trophies the duel feeds</h3>
+  <div class="trophies">
+    <div class="trophy"><div class="ic">12 %</div><h3>Plus beau coup</h3><p>The lowest-odds hit that finished a duel, on the profile for friends to see.</p></div>
+    <div class="trophy"><div class="ic">1 PV</div><h3>Victoire à 1 PV</h3><p>The best comeback, kept beside the best shot.</p></div>
+    <div class="trophy"><div class="ic">&lt;30 %</div><h3>Le Chattomètre</h3><p>Every landed long shot counts as luck, on the same ranking as the luckiest openers.</p></div>
+  </div>
+
+  <h3>Left on the shelf</h3>
+  <div class="shelf2">
+    <div><h3>Le Duel éclair <span class="stamp parked">parked</span></h3><p>One card, one shot, ten seconds, with the reflex multiplier.</p></div>
+    <div><h3>Comeback gauge <span class="stamp parked">parked</span></h3><p>Back on the table if the duel turns out too simple.</p></div>
+    <div><h3>Energy gauge <span class="stamp open">open</span></h3><p>Liked from the start, never ruled out.</p></div>
+    <div><h3>Life vs damage <span class="stamp open">to simulate</span></h3><p>Expected damage about 1.5x the opponent's life, so the K.-O. is the normal ending.</p></div>
+  </div>
+</section>
+
+</main>
+<footer>
+  <div class="go">CONTINUE?<span>_</span></div>
+  <div>Next: forge Le Face-à-face with Le Duel à enjeu as its layer.</div>
+  <div>196 entries · 100 by the author · 83 by the coach · 13 joint markers · session complete 30 Nov 2026, 16:49</div>
+  <div><a href="#top">↑ back to title</a></div>
+</footer>
+
+<script>
+(function () {
+  var seq = "UUUNTUUUUUCUCCUUUCCCUDUCUUUUCCUCCUCCTUUUUDDUUCCCUDUUTUUUUCCDUCCUUUCCCCCDCCUCCDUCCDDUCCTDDDUDUCCUUCCUCCUUCCDUUCDUCCCUUCCUUCTDNTUUUCCUCCTUCCCDUCCUCCTUUUUUCCCCCDTCCUUCCCDDCDDDNDUCCCUCCCNDDDCCCDCUCCDC";
+  var techniques = ["Persona Journey", "Cross-Pollination", "One Feature Only", "SCAMPER", "Batch one spent", "Sensory Exploration", "Emotion Orchestra", "Worst Possible Idea", "Convergence"];
+  var names = { U: "author", D: "author decision", C: "coach", N: "joint" };
+  var tape = document.getElementById("tape"), t = 0;
+  for (var i = 0; i < seq.length; i++) {
+    var el = document.createElement("i");
+    el.className = seq[i];
+    el.title = seq[i] === "T" ? techniques[t++] : "#" + (i + 1) + " · " + names[seq[i]];
+    tape.appendChild(el);
+  }
+
+  document.querySelectorAll(".flip").forEach(function (b) {
+    b.addEventListener("click", function () {
+      b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") === "true" ? "false" : "true");
+    });
+  });
+
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var arena = document.getElementById("arena"), fire = document.getElementById("fire"),
+      needle = document.getElementById("needle"), hitZone = document.getElementById("hitZone"),
+      readout = document.getElementById("readout"), themFill = document.getElementById("themFill"),
+      themHp = document.getElementById("themHp"), floatEl = document.getElementById("float"),
+      live = document.getElementById("live"), soundBtn = document.getElementById("sound");
+  var MAX = 20, START = 9, hp = START, busy = false, selected = null, soundOn = false, ctx = null;
+
+  function beep(freq, dur, type, vol) {
+    if (!soundOn) return;
+    try {
+      ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+      var o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = type || "square"; o.frequency.value = freq;
+      g.gain.setValueAtTime(vol || 0.06, ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + dur);
+      o.connect(g).connect(ctx.destination); o.start(); o.stop(ctx.currentTime + dur);
+    } catch (e) {}
+  }
+  function crunch() {
+    if (!soundOn) return;
+    try {
+      ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+      var len = Math.floor(ctx.sampleRate * 0.35), buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
+      for (var k = 0; k < len; k++) d[k] = (Math.random() * 2 - 1) * Math.pow(1 - k / len, 2);
+      var s = ctx.createBufferSource(), g = ctx.createGain(); g.gain.value = 0.25;
+      s.buffer = buf; s.connect(g).connect(ctx.destination); s.start();
+    } catch (e) {}
+    beep(70, 0.4, "sine", 0.3);
+  }
+
+  function setNeedle(v) { needle.style.left = v + "%"; }
+  function renderHp() { themFill.style.width = (hp / MAX * 100) + "%"; themHp.textContent = hp + " PV"; }
+
+  document.querySelectorAll(".target").forEach(function (b) {
+    b.addEventListener("click", function () {
+      if (busy) return;
+      document.querySelectorAll(".target").forEach(function (o) { o.setAttribute("aria-pressed", "false"); });
+      b.setAttribute("aria-pressed", "true");
+      selected = b;
+      hitZone.style.width = b.dataset.chance + "%";
+      var lethal = +b.dataset.dmg >= hp;
+      b.querySelector(".ko") && (b.querySelector(".ko").style.display = lethal ? "inline-block" : "none");
+      readout.textContent = "Touche " + b.dataset.chance + " % · " + b.dataset.dmg + " dégâts" + (lethal ? " · K.-O." : "");
+      fire.disabled = hp <= 0;
+      beep(660, 0.05);
+    });
+  });
+
+  soundBtn.addEventListener("click", function () {
+    soundOn = !soundOn;
+    soundBtn.setAttribute("aria-pressed", String(soundOn));
+    soundBtn.textContent = "Sound: " + (soundOn ? "on" : "off");
+  });
+
+  fire.addEventListener("click", function () {
+    if (busy || !selected || hp <= 0) return;
+    busy = true; fire.disabled = true;
+    var chance = +selected.dataset.chance, dmg = +selected.dataset.dmg;
+    var roll = Math.random() * 100, hit = roll < chance;
+    readout.textContent = "";
+    arena.classList.add("hush");
+    var steps = reduced ? 3 : 14, delay = reduced ? 60 : 55, n = 0;
+    setTimeout(function () {
+      arena.classList.remove("hush");
+      if (!reduced) arena.classList.add("slow");
+      (function spin() {
+        n++;
+        var last = n >= steps;
+        var v = last ? roll : Math.random() * 100;
+        needle.style.transition = "left " + Math.min(delay, 400) + "ms ease-out";
+        setNeedle(v);
+        if (!last) beep(1200 - n * 40, 0.03, "square", 0.03);
+        delay = delay * (reduced ? 1 : 1.18);
+        if (!last) return setTimeout(spin, delay);
+        setTimeout(function () { land(hit, dmg); }, reduced ? 100 : 500);
+      })();
+    }, reduced ? 150 : 700);
+  });
+
+  function land(hit, dmg) {
+    arena.classList.remove("slow");
+    floatEl.classList.remove("go"); void floatEl.offsetWidth;
+    if (hit) {
+      hp = Math.max(0, hp - dmg);
+      if (!reduced) { arena.classList.remove("impact"); void arena.offsetWidth; arena.classList.add("impact"); }
+      if (navigator.vibrate) navigator.vibrate([40, 30, 80]);
+      crunch();
+      floatEl.textContent = "−" + dmg; floatEl.style.color = "var(--p2)";
+      readout.textContent = "HIT";
+      renderHp();
+      live.textContent = "Hit. " + dmg + " damage. Opponent at " + hp + " life.";
+      if (hp <= 0) {
+        arena.classList.add("ko");
+        document.querySelectorAll(".target").forEach(function (o) { o.classList.add("dead"); });
+        live.textContent += " K.-O.";
+      }
+    } else {
+      selected.classList.remove("bounce"); void selected.offsetWidth; selected.classList.add("bounce");
+      beep(90, 0.25, "triangle", 0.25);
+      floatEl.textContent = "MISS"; floatEl.style.color = "var(--dim)";
+      readout.textContent = "thud";
+      live.textContent = "Miss.";
+    }
+    floatEl.classList.add("go");
+    busy = false;
+    fire.disabled = hp <= 0;
+    if (hp > 0 && selected) {
+      var lethal = +selected.dataset.dmg >= hp;
+      var ko = selected.querySelector(".ko"); if (ko) ko.style.display = lethal ? "inline-block" : "none";
+    }
+  }
+
+  document.getElementById("reset").addEventListener("click", function () {
+    if (busy) return;
+    hp = START; renderHp();
+    arena.classList.remove("ko", "impact");
+    document.querySelectorAll(".target").forEach(function (o) { o.classList.remove("dead", "bounce"); o.setAttribute("aria-pressed", "false"); });
+    selected = null; fire.disabled = true; hitZone.style.width = "0"; needle.style.transition = "none"; setNeedle(0);
+    readout.textContent = "pick a target"; live.textContent = "";
+  });
+})();
+</script>
+</body>
+</html>
