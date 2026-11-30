@@ -1,0 +1,4 @@
+<%# locals: (titles:, active:) %>
+<% titles.each do |title| %>
+  <%= render "own_profiles/title_choice", label: profile_title_text(title), value: "#{title.rank}:#{title.kind}:#{title.key}", worn: title == active %>
+<% end %>

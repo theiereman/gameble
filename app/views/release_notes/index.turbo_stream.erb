@@ -1,0 +1,2 @@
+<%= turbo_stream.append "release-note-entries", partial: "release_notes/entry", collection: @release_notes, as: :note %>
+<%= turbo_stream.replace "release-note-pages", partial: "release_notes/pages", locals: { pagy: @pagy } %>

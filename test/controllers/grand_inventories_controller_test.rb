@@ -202,4 +202,57 @@ class GrandInventoriesControllerTest < ActionDispatch::IntegrationTest
 
     assert_select "turbo-stream[target=collection-slots] .grand-inventory-slot__pioneer .supporter-badge", 1
   end
+
+  # 32 studios of a discovered card (complete) then 3 of a card to discover (closest), keyed studio-00 to studio-34.
+  def insert_studios
+    season, cards = published_cards(2)
+    Game::FirstDiscovery.create!(card_season_id: cards[0], player_id: @player.id, discovered_at: 1.hour.ago)
+    35.times do |index|
+      key = format("studio-%02d", index)
+      insert_set([ cards[index < 32 ? 0 : 1] ], {}, kind: "studio", key:, params: { "studio" => key }, season:)
+    end
+  end
+
+  def set_keys(selector) = css_select(selector).map { URI(it["href"]).path.split("/").last }
+
+  test "the full sets list sends its first page and a link to the next, while the preview and the complete count read every set" do
+    insert_studios
+
+    get grand_inventory_path(locale: :en, seasons: "current", page: 2)
+
+    assert_select ".grand-inventory__label", "Fully discovered · 32"
+    assert_equal %w[studio-00 studio-01 studio-32 studio-33 studio-34], set_keys(".grand-inventory__sets-preview a.grand-inventory__set-row")
+    assert_equal (0...30).map { format("studio-%02d", it) }, set_keys("#grand-inventory-set-rows a.grand-inventory__set-row")
+    assert_select "#grand-inventory-sets-all[hidden][data-controller=next-page]"
+    assert_select "#grand-inventory-sets-pages[data-next-page-target=pages] a[rel=next][data-turbo-stream][href=?]",
+      grand_inventory_sets_path(locale: :en, seasons: "current", page: 2), "Load more"
+  end
+
+  test "the next page of the sets list answers as a Turbo Stream: its rows appended in the scope, then the link removed" do
+    insert_studios
+
+    get grand_inventory_sets_path(locale: :en, seasons: "current", page: 2), headers: STREAM
+
+    assert_response :success
+    assert_equal Mime[:turbo_stream], response.media_type
+    rows = "turbo-stream[action=append][target=grand-inventory-set-rows] template a.grand-inventory__set-row"
+    assert_equal %w[studio-30 studio-31 studio-32 studio-33 studio-34], set_keys(rows)
+    assert css_select(rows).all? { it["href"].include?("seasons=current") }
+    assert_select "turbo-stream[action=replace][target=grand-inventory-sets-pages] template nav#grand-inventory-sets-pages[hidden]"
+    assert_select "a[rel=next]", false
+  end
+
+  test "a sets page past the end answers the last page, one that is not a number the first; the screen's address leads back to the sets tab" do
+    insert_studios
+
+    get grand_inventory_sets_path(locale: :en, page: 99), headers: STREAM
+    assert_equal 5, set_keys("turbo-stream[target=grand-inventory-set-rows] template a").size
+
+    get grand_inventory_sets_path(locale: :en, page: "x"), headers: STREAM
+    assert_equal 30, set_keys("turbo-stream[target=grand-inventory-set-rows] template a").size
+    assert_select "turbo-stream[target=grand-inventory-sets-pages] template a[rel=next][href=?]", grand_inventory_sets_path(locale: :en, page: 2)
+
+    get grand_inventory_sets_path(locale: :en, seasons: "current", page: 2)
+    assert_redirected_to grand_inventory_path(locale: :en, seasons: "current", view: "sets")
+  end
 end

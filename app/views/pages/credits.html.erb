@@ -40,14 +40,16 @@
   <% end %>
 
   <% if @donors.any? %>
-    <%= render PanelComponent.new(tag: :section, class: "legal__section", aria: { label: t(".donors.label") }) do %>
+    <%= render PanelComponent.new(tag: :section, class: "legal__section", aria: { label: t(".donors.label") },
+      data: { controller: "next-page", action: "focusout->next-page#focusLeft" }) do %>
       <h2 class="legal__heading"><%= t(".donors.title") %></h2>
       <p class="credits__intro"><%= t(".donors.thanks") %></p>
-      <ul class="legal__list credits__list">
-        <% @donors.each do |name| %>
-          <li class="credits__donor"><%= name %></li>
-        <% end %>
+      <ul id="credits-donors" class="legal__list credits__list">
+        <%= render partial: "pages/donor", collection: @donors, as: :name %>
       </ul>
+      <% if @donors_pagy %>
+        <%= render "pages/donor_pages", pagy: @donors_pagy %>
+      <% end %>
     <% end %>
   <% end %>
 </article>

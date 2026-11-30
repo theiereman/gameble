@@ -59,6 +59,29 @@ class ReleaseNotesHistoryTest < ActionDispatch::IntegrationTest
     assert_select "p.release-note-log__empty", "Aucune note de version pour l'instant."
   end
 
+  test "the history sends its first page of notes and a link to the next, which answers its notes as a Turbo Stream" do
+    35.times { write_release_note("v1.0.#{it}") }
+    run_release("v1.0.34")
+    sign_in(@player)
+    versions = ->(selector) { css_select("#{selector} .release-note-kicker__version").map(&:text) }
+
+    get release_notes_path(locale: :en, page: "x")
+
+    assert_equal (5..34).map { "v1.0.#{it}" }.reverse, versions.("#release-note-entries")
+    assert_select ".release-note-log[data-controller=next-page] #release-note-pages[data-next-page-target=pages] a[rel=next][data-turbo-stream][href=?]",
+      release_notes_path(locale: :en, page: 2), "Load more"
+
+    get release_notes_path(locale: :en, page: 2), headers: { "Accept" => "text/vnd.turbo-stream.html" }
+
+    assert_equal Mime[:turbo_stream], response.media_type
+    assert_equal %w[v1.0.4 v1.0.3 v1.0.2 v1.0.1 v1.0.0], versions.("turbo-stream[action=append][target=release-note-entries] template")
+    assert_select "turbo-stream[action=replace][target=release-note-pages] template nav#release-note-pages[hidden]"
+
+    get release_notes_path(locale: :en, page: 99), headers: { "Accept" => "text/vnd.turbo-stream.html" }
+
+    assert_equal 5, versions.("turbo-stream[target=release-note-entries] template").size
+  end
+
   test "a visitor is sent to the landing" do
     get release_notes_path(locale: :fr)
 

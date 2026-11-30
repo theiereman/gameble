@@ -1,4 +1,6 @@
 class OwnProfileSheetsController < ApplicationController
+  include TitleSheetLoading
+
   layout "sheet"
 
   def show
@@ -8,11 +10,6 @@ class OwnProfileSheetsController < ApplicationController
   end
 
   private
-    def load_title_sheet
-      @titles = Game::ProfileTitles.call(current_player)
-      @owner_title = Game::ActiveProfileTitle.call(current_player, titles: @titles)
-    end
-
     def load_avatar_sheet
       @avatars = Game::AvatarShelf.call(current_player)
     end

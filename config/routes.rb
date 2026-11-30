@@ -99,6 +99,7 @@ Rails.application.routes.draw do
     get "library/sets" => "library#sets", as: :library_sets
     # The Brotherhood's collection, open without an account; seasons=current narrows it to the published season.
     get "inventory" => "grand_inventories#show", as: :grand_inventory
+    get "inventory/sets" => "grand_inventories#sets", as: :grand_inventory_sets
     # The sets a player gathers themselves, by token; the editor's games
     # arrive page by page in a frame, searched and filtered.
     get "library/custom-sets/games" => "custom_sets#games", as: :custom_set_games

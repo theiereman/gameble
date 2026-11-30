@@ -2731,6 +2731,7 @@ en:
       closest: Closest
       done: Discovered
       all: See all
+      pages_label: More sets
       progress:
         zero: "%{found} cards discovered of %{total}"
         one: "%{found} card discovered of %{total}"
@@ -3257,6 +3258,8 @@ en:
         with friends and join the Brotherhood in its search for lost games. Free to
         play.
       title: Gameble
+    list_more:
+      more: Load more
   library:
     album:
       search:
@@ -4356,6 +4359,7 @@ en:
         writing_and_ideas: Writing and ideas
       donors:
         label: Donors
+        pages_label: More donors
         thanks: Thank you to everyone who supported Gameble on Tipeee.
         title: Donors
       hearthstone:
@@ -5008,6 +5012,7 @@ en:
         heading: Profile title
         intro: Your title shows on your profile, in the activity feed and in your trades.
         none: No title
+        pages_label: More titles
   picoin_amount:
     accessible: "%{amount} PiCoins"
   purchase_confirmation:
@@ -5442,6 +5447,7 @@ en:
     all: "All release notes"
     index:
       empty: "No release notes yet."
+      pages_label: Older release notes
       title: "Release notes"
     credited: "%{change} (thanks %{people})"
     close: "Close the release notes"

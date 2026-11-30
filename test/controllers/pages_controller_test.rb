@@ -732,6 +732,29 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     assert_select "a.legal__link[href=?]", "/fr/credits", "Crédits"
   end
 
+  test "the credits send their first page of donors and a link to the next, whose last page answers as a Turbo Stream, even past the end; the markdown keeps every donor" do
+    35.times { Accounts::AddCreditDonor.new.call(staff: accounts_players(:administrator), name: format("Donor %02d", it)).value! }
+    donors = ->(selector) { css_select("#{selector} .credits__donor").map(&:text) }
+
+    get credits_path(locale: :en, page: "x")
+
+    assert_equal (0...30).map { format("Donor %02d", it) }, donors.("#credits-donors")
+    assert_select "section[data-controller=next-page] #credits-donor-pages[data-next-page-target=pages] a[rel=next][data-turbo-stream][href=?]",
+      credits_path(locale: :en, page: 2), "Load more"
+
+    get credits_path(locale: :en, page: 99), headers: { "Accept" => "text/vnd.turbo-stream.html" }
+
+    assert_equal Mime[:turbo_stream], response.media_type
+    assert_equal (30...35).map { format("Donor %02d", it) }, donors.("turbo-stream[action=append][target=credits-donors] template")
+    assert_select "turbo-stream[action=replace][target=credits-donor-pages] template nav#credits-donor-pages[hidden]"
+
+    get credits_path(locale: :en), headers: { "Accept" => "text/markdown" }
+
+    assert_equal "text/markdown; charset=utf-8", response.headers["Content-Type"]
+    (0...35).each { assert_includes response.body, format("Donor %02d", it) }
+    assert_not_includes response.body, "Load more"
+  end
+
   test "the configured contact is a mailto link, and the host's name and address are shown" do
     configure_legal(contact_email: "contact@example.test", host_name: "Example Hosting", host_address: "1 rue de l'Exemple, 75000 Paris")
 

@@ -1,6 +1,7 @@
 class PagesController < ApplicationController
   include SeasonAllocationGate
   include MarkdownNegotiation
+  include ListPages
 
   negotiates_markdown only: %i[home legal how_it_works credits]
   before_action :lead_to_season_allocation, only: :home
@@ -43,8 +44,13 @@ class PagesController < ApplicationController
 
   def credits
     authorize :page, :show?
-    @donors = Accounts::CreditDonors.names
-    render_markdown if markdown_requested?
+    donors = Accounts::CreditDonors.names
+    if markdown_requested?
+      @donors = donors
+      render_markdown
+    else
+      @donors_pagy, @donors = list_page(donors)
+    end
   end
 
   private

@@ -1,0 +1,11 @@
+<% if @sheet == "title" %>
+  <% continued = @listed_titles[@titles_pagy.offset - 1].rank if @titles_pagy.offset.positive? %>
+  <% @title_rows.group_by(&:rank).each do |rank, group| %>
+    <% if rank == continued %>
+      <%= turbo_stream.append "me-title-rank-#{rank}", partial: "own_profiles/title_choices", locals: { titles: group, active: @owner_title } %>
+    <% else %>
+      <%= turbo_stream.append "me-title-ranks", partial: "own_profiles/title_ranks", locals: { titles: group, active: @owner_title } %>
+    <% end %>
+  <% end %>
+  <%= turbo_stream.replace "me-title-pages", partial: "own_profiles/title_pages", locals: { pagy: @titles_pagy } %>
+<% end %>

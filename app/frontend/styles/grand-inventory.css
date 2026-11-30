@@ -178,7 +178,8 @@
   gap: var(--space-3);
 }
 
-.grand-inventory__sets-preview {
+.grand-inventory__sets-preview,
+.grand-inventory__sets-all {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
@@ -346,7 +347,7 @@
   }
 
   .grand-inventory__views .grand-inventory__sets-all[hidden] {
-    display: block;
+    display: flex;
   }
 
   .grand-inventory__sets.panel {

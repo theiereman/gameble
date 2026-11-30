@@ -1,9 +1,12 @@
 require "test_helper"
+require_relative "../support/game_sets"
 require_relative "../support/steam_sign_in"
 
 class OwnProfileSheetsControllerTest < ActionDispatch::IntegrationTest
+  include GameSets
   include SteamSignIn
 
+  STREAM = { "Accept" => "text/vnd.turbo-stream.html" }.freeze
   APP = "Gameble Android; Hotwire Native Android; Turbo Native Android; bridge-components: [sign-in share haptics]".freeze
 
   setup { sign_in(accounts_players(:player)) }
@@ -52,5 +55,79 @@ class OwnProfileSheetsControllerTest < ActionDispatch::IntegrationTest
     patch personalization_title_path(locale: :en), params: { title: "" }
 
     assert_redirected_to me_path(locale: :en)
+  end
+
+  # One title per rank given, on studios keyed studio-00 onwards, in that order.
+  def earn_titles(ranks)
+    season, cards = published_cards(1)
+    player = accounts_players(:player)
+    ranks.each_with_index do |tier, index|
+      key = format("studio-%02d", index)
+      set_id = insert_set([ cards.first ], {}, kind: "studio", key:, params: { "studio" => key }, season:)
+      Game::SetTier.insert_all!([ { player_id: player.id, set_id:, tier:, reached_by: "trade", reached_at: Time.current } ])
+    end
+  end
+
+  def wear(key) = Game::ChooseProfileTitle.new.call(player: accounts_players(:player), rank: "novice", kind: "studio", key:).value!
+
+  def chosen_values(selector = "") = css_select("#{selector} input[name=title]").map { it["value"] }
+
+  def novices(range) = range.map { format("novice:studio:studio-%02d", it) }
+
+  test "the titles sheet sends its first page, each rank headed once, and a link to the next; Me's sheet does too" do
+    earn_titles([ "master", "master", *Array.new(33, "novice") ])
+
+    get me_sheet_path(:title, locale: :en, page: "x")
+
+    assert_equal %w[Master Novice], css_select(".me-sheet__heading").map(&:text)
+    assert_equal [ "master:studio:studio-00", "master:studio:studio-01", *novices(2...30) ], chosen_values
+    assert_select "#me-title-pages[data-next-page-target=pages] a[rel=next][data-turbo-stream][href=?]", me_sheet_path(:title, locale: :en, page: 2), "Load more"
+
+    get me_path(locale: :en, page: 2)
+
+    assert_equal 30, chosen_values("#me-title-sheet").size
+    assert_select "#me-title-sheet [data-controller=next-page] #me-title-pages a[rel=next][href=?]", me_sheet_path(:title, locale: :en, page: 2)
+  end
+
+  test "the next titles page continues its rank without a new heading, then removes the link" do
+    earn_titles([ "master", "master", *Array.new(33, "novice") ])
+
+    get me_sheet_path(:title, locale: :en, page: 2), headers: STREAM
+
+    assert_response :success
+    assert_equal Mime[:turbo_stream], response.media_type
+    assert_equal novices(30...35), chosen_values("turbo-stream[action=append][target=me-title-rank-novice] template")
+    assert_select "turbo-stream[target=me-title-ranks]", false
+    assert_select "turbo-stream template .me-sheet__heading", false
+    assert_select "turbo-stream[action=replace][target=me-title-pages] template nav#me-title-pages[hidden]"
+    assert_select "a[rel=next]", false
+  end
+
+  test "a titles page that starts a rank brings its heading; a page past the end answers the last one" do
+    earn_titles([ *Array.new(30, "master"), *Array.new(5, "novice") ])
+
+    get me_sheet_path(:title, locale: :en, page: 9), headers: STREAM
+
+    assert_select "turbo-stream[target=me-title-rank-novice]", false
+    assert_select "turbo-stream[action=append][target=me-title-ranks] template" do
+      assert_select ".me-sheet__heading", "Novice"
+      assert_select "ul#me-title-rank-novice input[name=title]", 5
+    end
+  end
+
+  test "a worn title past the first page shows on its own after no title, kept and current, and no page repeats it" do
+    earn_titles(Array.new(35, "novice"))
+    wear("studio-34")
+
+    get me_sheet_path(:title, locale: :en)
+
+    assert_equal [ "No title", "Novice · studio-34" ], css_select(".me-sheet > ul.me-choices button.filter-chip").map { it.text.strip }
+    assert_select "button[type=button][aria-current=true][data-action='bottom-sheet#close']", count: 1, text: "Novice · studio-34"
+    assert_equal novices(0...30), chosen_values("#me-title-ranks")
+
+    get me_sheet_path(:title, locale: :en, page: 2), headers: STREAM
+
+    assert_equal novices(30...34), chosen_values("turbo-stream[target=me-title-rank-novice] template")
+    assert_select "turbo-stream template [aria-current]", false
   end
 end

@@ -1,0 +1,3 @@
+<% seasons = grand_inventory_seasons(@inventory) %>
+<%= turbo_stream.append "grand-inventory-set-rows", partial: "grand_inventories/set_row", collection: @set_rows, as: :set_row, locals: { seasons: } %>
+<%= turbo_stream.replace "grand-inventory-sets-pages", partial: "grand_inventories/sets_pages", locals: { pagy: @sets_pagy, seasons: } %>

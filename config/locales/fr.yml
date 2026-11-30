@@ -60,6 +60,8 @@ fr:
       title: "Gameble"
       application_name: "Gameble"
       description: "Chaque carte est un jeu Steam. Ouvrez des capsules, complétez des sets, échangez avec vos amis et rejoignez la Confrérie à la recherche des jeux perdus. Gratuit."
+    list_more:
+      more: "Charger plus"
   sign_in_methods:
     create:
       added: "La connexion est ajoutée à votre compte."
@@ -104,6 +106,7 @@ fr:
     all: "Toutes les notes de version"
     index:
       empty: "Aucune note de version pour l'instant."
+      pages_label: "Notes de version plus anciennes"
       title: "Notes de version"
     credited: "%{change} (merci %{people})"
     close: "Fermer les notes de version"
@@ -449,6 +452,7 @@ fr:
         inspired: "La structure des dos de cartes ornementaux : cadre, médaillon et coins."
       donors:
         label: "Donateurs"
+        pages_label: "Autres donateurs"
         title: "Donateurs"
         thanks: "Merci à toutes celles et ceux qui ont soutenu Gameble sur Tipeee."
       contributors:
@@ -2012,6 +2016,7 @@ fr:
         heading: "Titre de profil"
         intro: "Votre titre s'affiche sur votre profil, dans le fil d'activité et dans vos échanges."
         none: "Aucun titre"
+        pages_label: "Autres titres"
         empty: "Aucun titre pour l'instant. Atteignez un palier d'un set, ou complétez-le, pour en gagner un."
   own_profiles:
     avatar_sheet:
@@ -3528,6 +3533,7 @@ fr:
       closest: "Les plus proches"
       done: "Découvert"
       all: "Tout voir"
+      pages_label: "Autres sets"
       progress:
         zero: "%{found} carte découverte sur %{total}"
         one: "%{found} carte découverte sur %{total}"

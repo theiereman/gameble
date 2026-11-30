@@ -140,6 +140,10 @@
   min-width: 0;
 }
 
+.me-sheet__ranks {
+  display: contents;
+}
+
 .me-sheet__intro {
   margin: 0;
   color: var(--color-text);

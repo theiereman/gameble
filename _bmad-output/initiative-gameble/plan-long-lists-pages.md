@@ -57,12 +57,12 @@ context:
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `grand_inventories_controller.rb`, `_sets.html.erb` (+ stream branch), JS/CSS only if the revealed list needs it -- paged full sets list, preview and count unchanged
-- [ ] `own_profile_sheets_controller.rb`, `own_profiles_controller.rb`, `_title_sheet.html.erb`, `_title_choice.html.erb` (+ stream) -- paged titles, worn title on its own, headings once
-- [ ] `release_notes_controller.rb`, `release_notes/index.html.erb` (+ stream) -- paged notes
-- [ ] `pages_controller.rb#credits`, `credits.html.erb` (+ stream) -- paged donors in HTML, all in Markdown
-- [ ] `config/locales/en.yml`, `fr.yml` -- links labels, both files
-- [ ] Tests: rewrite those affected; cover every matrix row in controller tests; a system test scrolling the phone sets tab to page 2
+- [x] `grand_inventories_controller.rb`, `_sets.html.erb` (+ stream branch), JS/CSS only if the revealed list needs it -- paged full sets list, preview and count unchanged
+- [x] `own_profile_sheets_controller.rb`, `own_profiles_controller.rb`, `_title_sheet.html.erb`, `_title_choice.html.erb` (+ stream) -- paged titles, worn title on its own, headings once
+- [x] `release_notes_controller.rb`, `release_notes/index.html.erb` (+ stream) -- paged notes
+- [x] `pages_controller.rb#credits`, `credits.html.erb` (+ stream) -- paged donors in HTML, all in Markdown
+- [x] `config/locales/en.yml`, `fr.yml` -- links labels, both files
+- [x] Tests: rewrite those affected; cover every matrix row in controller tests; a system test scrolling the phone sets tab to page 2
 
 **Acceptance Criteria:**
 - Given a season with 300 sets, when the player opens the grand inventory, then the full sets list sends one page and the rest load on scroll, while the preview and the complete count are unchanged.

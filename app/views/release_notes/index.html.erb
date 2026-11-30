@@ -4,23 +4,13 @@
 <% content_for :phone_back do %>
   <%= phone_back_link t("shell.tabs.hub"), home_path %>
 <% end %>
-<div class="release-note-log page page--reading">
+<div class="release-note-log page page--reading" data-controller="next-page" data-action="focusout->next-page#focusLeft">
   <h1 class="visually-hidden"><%= t(".title") %></h1>
   <% if @release_notes.any? %>
-    <ol class="release-note-log__list">
-      <% @release_notes.each do |note| %>
-        <li>
-          <%= render PanelComponent.new(tag: :article, brackets: true, class: "release-note-log__panel", aria: { labelledby: "release-note-#{note.token}" }) do %>
-            <div class="release-note-dialog__head">
-              <%= render "release_notes/kicker", note:, version_only: true %>
-            </div>
-            <div class="release-note-log__screen">
-              <%= render ReleaseNoteComponent.of(note, title_id: "release-note-#{note.token}") %>
-            </div>
-          <% end %>
-        </li>
-      <% end %>
+    <ol id="release-note-entries" class="release-note-log__list">
+      <%= render partial: "release_notes/entry", collection: @release_notes, as: :note %>
     </ol>
+    <%= render "release_notes/pages", pagy: @pagy %>
   <% else %>
     <p class="release-note-log__empty"><%= t(".empty") %></p>
   <% end %>

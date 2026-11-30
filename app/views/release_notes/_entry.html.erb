@@ -1,0 +1,11 @@
+<%# locals: (note:) %>
+<li>
+  <%= render PanelComponent.new(tag: :article, brackets: true, class: "release-note-log__panel", aria: { labelledby: "release-note-#{note.token}" }) do %>
+    <div class="release-note-dialog__head">
+      <%= render "release_notes/kicker", note:, version_only: true %>
+    </div>
+    <div class="release-note-log__screen">
+      <%= render ReleaseNoteComponent.of(note, title_id: "release-note-#{note.token}") %>
+    </div>
+  <% end %>
+</li>

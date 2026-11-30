@@ -1,0 +1,3 @@
+<%# locals: (pagy:) %>
+<%= render "layouts/list_more", id: "credits-donor-pages", label: t("pages.credits.donors.pages_label"),
+  href: (credits_path(page: pagy.next) if pagy.next) %>

@@ -1,6 +1,7 @@
 class GrandInventoriesController < ApplicationController
   include PublicRead
   include GrandInventoryGrid
+  include ListPages
 
   VIEWS = %w[cards pioneers sets].freeze
 
@@ -19,12 +20,21 @@ class GrandInventoriesController < ApplicationController
       format.html do
         @view = VIEWS.include?(params[:view]) ? params[:view] : VIEWS.first
         load_pace
-        load_set_rows
+        load_set_rows(1)
         load_set_filter(@filters)
         @pioneer_boards = helpers.pioneer_boards(@inventory.scope, current_player)
         load_supporters(@latest&.player, *@pioneer_boards.flat_map { it.rows.map(&:player) })
       end
       format.turbo_stream { load_supporters }
+    end
+  end
+
+  def sets
+    authorize :page, :show?
+    @inventory = Game::GrandInventory.new(seasons: inventory_scope(params), season: Catalog::PublishedSeason.call)
+    respond_to do |format|
+      format.turbo_stream { load_set_rows }
+      format.html { redirect_to grand_inventory_path(seasons: helpers.grand_inventory_seasons(@inventory), view: "sets") }
     end
   end
 
@@ -52,12 +62,13 @@ class GrandInventoriesController < ApplicationController
       @latest = @inventory.latest_discovery
     end
 
-    def load_set_rows
+    def load_set_rows(page = params[:page])
       progresses = @inventory.set_progresses
       sets = Catalog::SetsById.call(progresses.map(&:set_id))
       rows = progresses.filter_map { SetRow.new(set: sets[it.set_id], progress: it) if sets.key?(it.set_id) }
       complete, open = rows.partition { it.progress.complete? }
       @complete_sets = complete.sort_by { [ -it.progress.completed_at.to_r, it.set.id ] }
       @closest_sets = open.sort_by { [ it.progress.missing, -it.progress.found.fdiv(it.progress.total), it.set.id ] }
+      @sets_pagy, @set_rows = list_page(@complete_sets + @closest_sets, page)
     end
 end

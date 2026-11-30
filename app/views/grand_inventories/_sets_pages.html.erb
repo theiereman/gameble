@@ -1,0 +1,3 @@
+<%# locals: (pagy:, seasons:) %>
+<%= render "layouts/list_more", id: "grand-inventory-sets-pages", label: t("grand_inventories.sets.pages_label"),
+  href: (grand_inventory_sets_path(seasons:, page: pagy.next) if pagy.next) %>

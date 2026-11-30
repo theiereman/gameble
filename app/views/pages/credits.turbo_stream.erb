@@ -1,0 +1,2 @@
+<%= turbo_stream.append "credits-donors", partial: "pages/donor", collection: @donors, as: :name %>
+<%= turbo_stream.replace "credits-donor-pages", partial: "pages/donor_pages", locals: { pagy: @donors_pagy } %>

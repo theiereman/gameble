@@ -1,0 +1,3 @@
+<%# locals: (pagy:) %>
+<%= render "layouts/list_more", id: "release-note-pages", label: t("release_notes.index.pages_label"),
+  href: (release_notes_path(page: pagy.next) if pagy.next) %>

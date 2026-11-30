@@ -1,0 +1,8 @@
+<%# locals: (id:, href:, label:) %>
+<% if href %>
+  <nav id="<%= id %>" class="list-more" aria-label="<%= label %>" data-next-page-target="pages">
+    <%= render ButtonComponent.new(variant: :link, href:, rel: :next, data: { turbo_prefetch: false, turbo_stream: true }) do %><%= t("layouts.list_more.more") %><% end %>
+  </nav>
+<% else %>
+  <nav id="<%= id %>" hidden></nav>
+<% end %>
