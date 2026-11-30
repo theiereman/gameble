@@ -1,10 +1,5 @@
 <% @sections.each do |section| %>
-  <% if section.opens %>
-    <%= turbo_stream.before "my-sales-pages", partial: "market/my_sales/group",
-          locals: { group: section.group, rows: section.rows, following: section.following, focus_heading: false, suspended: @suspended } %>
-  <% else %>
-    <%= turbo_stream.append "my-sales-#{section.group}-rows", partial: "market/my_sales/rows",
-          locals: { rows: section.rows, following: section.following, suspended: @suspended } %>
-  <% end %>
+  <%= turbo_stream.append "my-sales-#{section.group}-rows", partial: "market/my_sales/rows",
+        locals: { rows: section.rows, following: section.following, suspended: @suspended } if section.rows.any? %>
 <% end %>
 <%= turbo_stream.replace "my-sales-pages", partial: "market/row_pages", locals: { pagy: @pagy, id: "my-sales-pages" } %>

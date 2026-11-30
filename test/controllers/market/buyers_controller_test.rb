@@ -180,7 +180,7 @@ class Market::BuyersControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "a page past the end or not a number gives the last or the first page, never an error" do
+  test "a page past the end appends nothing and a page not a number gives the first, never an error" do
     %i[common_card_one uncommon_card_one rare_card_one].each do |name|
       hold(@player, catalog_card_seasons(name).id)
       want_by_goal(catalog_card_seasons(name), accounts_players(:moderator))
@@ -190,7 +190,7 @@ class Market::BuyersControllerTest < ActionDispatch::IntegrationTest
     with_row_page_size(2) do
       get market_buyers_path(locale: :en, page: 99), headers: ROW_PAGE_STREAM
       assert_response :success
-      assert_select "turbo-stream[action=append][target=wanted-tiles] .wanted-panel__tile", 1
+      assert_select "turbo-stream[action=append][target=wanted-tiles] .wanted-panel__tile", 0
 
       get market_buyers_path(locale: :en, page: "nonsense")
       assert_response :success

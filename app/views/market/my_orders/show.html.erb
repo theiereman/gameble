@@ -4,8 +4,9 @@
   <% if @orders.in_progress.empty? && @orders.recent.empty? %>
     <%= render EmptyStateComponent.new(line: t(".empty")) %>
   <% else %>
-    <% @sections.each_with_index do |section, index| %>
-      <%= render "market/my_orders/group", group: section.group, rows: section.rows, focus_heading: @placed.nil? && index.zero? %>
+    <% heading = @sections.find { it.rows.any? } %>
+    <% @sections.each do |section| %>
+      <%= render "market/my_orders/group", group: section.group, rows: section.rows, focus_heading: @placed.nil? && section == heading %>
     <% end %>
   <% end %>
   <%= render "market/row_pages", pagy: @pagy, id: "my-orders-pages" %>

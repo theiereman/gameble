@@ -525,7 +525,7 @@ class Market::OrdersControllerTest < ActionDispatch::IntegrationTest
 
       get form_page(99), headers: ROW_PAGE_STREAM
       assert_response :success
-      assert_select "turbo-stream[action=append][target=order-listings] .order-listing", 1
+      assert_select "turbo-stream[action=append][target=order-listings] .order-listing", 0
 
       get new_market_card_order_path(locale: :en, slug: "tin-soldier", page: "nonsense")
       assert_select "#order-listings .order-listing", 2

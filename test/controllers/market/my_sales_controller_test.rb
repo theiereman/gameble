@@ -180,7 +180,7 @@ class Market::MySalesControllerTest < ActionDispatch::IntegrationTest
 
   def row_tokens(selector) = css_select("#{selector} [data-row-token]").map { it["data-row-token"] }
 
-  test "three hundred-odd sales in progress send one page of rows while the summary counts them all, the rest and the empty ended group coming on scroll" do
+  test "more sales in progress than a page send one page of rows while the summary counts them all, the empty ended group saying so from the first page" do
     open = Array.new(31) { |index| listing!(seller: @seller, card_season: @common, hours: index + 1) }
     sign_in(@seller)
 
@@ -188,7 +188,8 @@ class Market::MySalesControllerTest < ActionDispatch::IntegrationTest
 
     assert_select ".market-summary__lead", "31 sales in progress, no bid yet."
     assert_equal open.first(30).map(&:token), row_tokens("#my-sales-in-progress-rows")
-    assert_select "#my-sales-ended-heading", false
+    assert_select "#my-sales-ended-heading", "FINISHED"
+    assert_select ".market-rows__empty", "No finished sale."
     assert_select "#my-sales-pages[data-next-page-target=pages] a[rel=next][data-turbo-stream][href=?]", market_my_sales_path(locale: :en, page: 2), "Load more"
     assert_select "[data-controller~=row-focus][data-controller~=next-page][data-action~='focusout->next-page#focusLeft']"
     assert_select "dialog#cancel-#{open[29].token} input[name=landing][value=?]", open[30].token
@@ -199,9 +200,7 @@ class Market::MySalesControllerTest < ActionDispatch::IntegrationTest
     get market_my_sales_path(locale: :en, page: 2), headers: ROW_PAGE_STREAM
     assert_equal Mime[:turbo_stream], response.media_type
     assert_equal [ open.last.token ], row_tokens("turbo-stream[action=append][target=my-sales-in-progress-rows]")
-    assert_select "turbo-stream[action=before][target=my-sales-pages] #my-sales-ended-heading", "FINISHED"
-    assert_select "turbo-stream[action=before][target=my-sales-pages] .market-rows__empty", "No finished sale."
-    assert_select "#my-sales-in-progress-heading", false
+    assert_select "turbo-stream .market-rows__heading, turbo-stream .market-rows__empty", false
     assert_select ".market-summary", false
     assert_select "turbo-stream[action=replace][target=my-sales-pages] nav[hidden]"
     assert_no_match(/rel="next"/, response.body)
@@ -216,22 +215,21 @@ class Market::MySalesControllerTest < ActionDispatch::IntegrationTest
       sales
       assert_select ".market-summary__lead", "3 sales in progress, no bid yet."
       assert_equal open.first(2).map(&:token), row_tokens("#my-sales-in-progress-rows")
-      assert_select "#my-sales-ended-heading", false
+      assert_select "#my-sales-ended-rows > *", false
 
       get market_my_sales_path(locale: :en, page: 2), headers: ROW_PAGE_STREAM
       assert_equal [ open.last.token ], row_tokens("turbo-stream[action=append][target=my-sales-in-progress-rows]")
-      assert_equal [ ended.first.token ], row_tokens("turbo-stream[action=before][target=my-sales-pages] #my-sales-ended-rows")
-      assert_select "turbo-stream[action=before] #my-sales-ended-heading", 1
+      assert_equal [ ended.first.token ], row_tokens("turbo-stream[action=append][target=my-sales-ended-rows]")
+      assert_select "turbo-stream .market-rows__heading", false
       assert_select "turbo-stream[action=replace][target=my-sales-pages] a[rel=next][href=?]", market_my_sales_path(locale: :en, page: 3)
 
       get market_my_sales_path(locale: :en, page: 3), headers: ROW_PAGE_STREAM
       assert_equal [ ended.last.token ], row_tokens("turbo-stream[action=append][target=my-sales-ended-rows]")
-      assert_select "turbo-stream[action=before]", false
-      assert_select "#my-sales-ended-heading", false
+      assert_select "turbo-stream .market-rows__heading", false
 
       get market_my_sales_path(locale: :en, page: 99), headers: ROW_PAGE_STREAM
       assert_response :success
-      assert_equal [ ended.last.token ], row_tokens("turbo-stream[action=append][target=my-sales-ended-rows]")
+      assert_select "turbo-stream[action=append]", false
 
       sales(page: "nonsense")
       assert_response :success

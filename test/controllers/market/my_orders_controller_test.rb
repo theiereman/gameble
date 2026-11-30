@@ -163,7 +163,8 @@ class Market::MyOrdersControllerTest < ActionDispatch::IntegrationTest
 
     get market_my_orders_path(locale: :en)
 
-    assert_select "#my-orders-in-progress-heading", false
+    assert_select "#my-orders-in-progress-rows > *", false
+    assert_select "#my-orders-in-progress-heading[data-row-focus-target]", false
     assert_select "#my-orders-recent-heading[data-row-focus-target=heading]", "RECENTLY ENDED"
     assert_select ".empty-state__line", text: "You have placed no order.", count: 0
   end
@@ -204,29 +205,28 @@ class Market::MyOrdersControllerTest < ActionDispatch::IntegrationTest
       get market_my_orders_path(locale: :en)
       assert_equal open.first(2).map(&:token), row_tokens("#my-orders-in-progress-rows")
       assert_select "#my-orders-in-progress-heading[data-row-focus-target=heading]", "IN PROGRESS"
-      assert_select "#my-orders-recent-heading", false
+      assert_select "#my-orders-recent-heading:not([data-row-focus-target])", "RECENTLY ENDED"
+      assert_select "#my-orders-recent-rows > *", false
       assert_select "#my-orders-pages[data-next-page-target=pages] a[rel=next][data-turbo-stream][href=?]", market_my_orders_path(locale: :en, page: 2), "Load more"
       assert_select "[data-controller~=row-focus][data-controller~=next-page]"
 
       get market_my_orders_path(locale: :en, page: 2), headers: ROW_PAGE_STREAM
       assert_equal Mime[:turbo_stream], response.media_type
       assert_equal [ open.last.token ], row_tokens("turbo-stream[action=append][target=my-orders-in-progress-rows]")
-      assert_select "turbo-stream[action=before][target=my-orders-pages] #my-orders-recent-heading", "RECENTLY ENDED"
-      assert_select "turbo-stream[action=before][target=my-orders-pages] #my-orders-recent-heading[data-row-focus-target]", false
-      assert_equal [ recent.first.token ], row_tokens("turbo-stream[action=before][target=my-orders-pages] #my-orders-recent-rows")
-      assert_select "#my-orders-in-progress-heading", false
+      assert_equal [ recent.first.token ], row_tokens("turbo-stream[action=append][target=my-orders-recent-rows]")
+      assert_select "turbo-stream .market-rows__heading", false
       assert_select "turbo-stream[action=replace][target=my-orders-pages] a[rel=next][href=?]", market_my_orders_path(locale: :en, page: 3)
 
       get market_my_orders_path(locale: :en, page: 3), headers: ROW_PAGE_STREAM
       assert_equal [ recent.last.token ], row_tokens("turbo-stream[action=append][target=my-orders-recent-rows]")
-      assert_select "turbo-stream[action=before]", false
-      assert_select "#my-orders-recent-heading", false
+      assert_select "turbo-stream .market-rows__heading", false
       assert_select "turbo-stream[action=replace][target=my-orders-pages] nav[hidden]"
       assert_no_match(/rel="next"/, response.body)
 
       get market_my_orders_path(locale: :en, page: 99), headers: ROW_PAGE_STREAM
       assert_response :success
-      assert_equal [ recent.last.token ], row_tokens("turbo-stream[action=append][target=my-orders-recent-rows]")
+      assert_select "turbo-stream[action=append]", false
+      assert_select "turbo-stream[action=replace][target=my-orders-pages] nav[hidden]"
 
       get market_my_orders_path(locale: :en, page: "nonsense")
       assert_response :success
