@@ -3,7 +3,7 @@ module DeckEditorHelper
     "deck-name" => { rename: :rename },
     "deck-coverage" => { gap: :chooseGap },
     "deck-slots" => { remove: :removeSlot },
-    "deck-collection" => { choose: :choose, move: :move }
+    "deck-collection" => { choose: :choose, move: :move, sort: :sortBy, filter: :filterBy, more: :more, search: :search }
   }.freeze
 
   def deck_editor_root_data(editor)
@@ -21,6 +21,16 @@ module DeckEditorHelper
       moves_text: deck_moves_text(entry), moves_sentence: deck_moves_sentence(entry) }
   end
 
+  def deck_collection_index(editor)
+    kinds = {}
+    cards = editor.entries.map do |entry|
+      kind = kinds[[ deck_entry_tail(entry), entry.availability, entry.trump_stat.to_s ]] ||= kinds.size
+      moves = entry.moves.empty? ? [] : [ deck_moves_text(entry), deck_moves_sentence(entry) ]
+      [ entry.ref, entry.title, kind, *Game::DuelStat::STATS.map { entry.percentiles[it] }, *moves ]
+    end
+    { stats: Game::DuelStat::STATS, kinds: kinds.keys, cards: }
+  end
+
   StatBar = Data.define(:stat, :value, :tier, :trump)
 
   def deck_entry_bars(entry)
@@ -35,11 +45,12 @@ module DeckEditorHelper
 
   def deck_stat_tier(value) = (value / 10).clamp(0, 9)
 
-  def deck_entry_label(entry)
-    @deck_entry_label_tails ||= {}
-    tail = @deck_entry_label_tails[[ entry.season_number, entry.availability, entry.trump_stat ]] ||=
+  def deck_entry_label(entry) = "#{entry.title}, #{deck_entry_tail(entry)}"
+
+  def deck_entry_tail(entry)
+    @deck_entry_tails ||= {}
+    @deck_entry_tails[[ entry.season_number, entry.availability, entry.trump_stat ]] ||=
       [ SeasonMarkComponent.label(entry.season_number), deck_entry_detail(entry) ].join(", ")
-    "#{entry.title}, #{tail}"
   end
 
   def deck_entry_detail(entry)
@@ -85,8 +96,8 @@ module DeckEditorHelper
     [ [ t("decks.editor.sort.by_title"), "title" ], *calls ]
   end
 
-  def deck_sort_links(current)
-    deck_sort_options.map { |label, key| { label:, href: "#{request.path}?sort=#{key}", current: key == current } }
+  def deck_sort_links
+    deck_sort_options.map { |label, key| { label:, href: "#{request.path}?sort=#{key}", current: key == "popularity-high" } }
   end
 
   def deck_trump_options

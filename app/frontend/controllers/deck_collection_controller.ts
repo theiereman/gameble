@@ -1,60 +1,100 @@
 import { Controller } from "@hotwired/stimulus"
-import { SEARCH_PAUSE_MS } from "../lib/collection_filters"
-import type { CollectionView, DeckStrings } from "../lib/deck_editor"
-import { writeAttribute, writeFlag, writeText, writeValue } from "../lib/dom_writes"
+import { PAGE_SIZE, type CollectionView, type DeckStrings, type Entry } from "../lib/deck_editor"
+import { writeAttribute, writeChecked, writeFlag, writeHidden, writeText } from "../lib/dom_writes"
 import { columnsOf } from "../lib/grid_keys"
+import { NEAR_END_MARGIN } from "../lib/next_page"
 import { serverTemplate } from "../lib/server_html"
-import { Debounce } from "../lib/set_search"
+import { cloneFirstElement } from "../lib/templates"
 
 export type MoveIntent = { key: string; columns: number }
+
+type Role = "entry" | "pick"
+
+const FACES_PER_REQUEST = PAGE_SIZE * 2
 
 const sortOf = (option: HTMLAnchorElement): string => new URL(option.href).searchParams.get("sort") ?? ""
 
 export default class DeckCollectionController extends Controller<HTMLElement> {
-  static targets = ["entry", "form", "pick", "recommendations", "sort", "sortOption"]
+  static targets = [
+    "empty",
+    "entry",
+    "entryTemplate",
+    "list",
+    "more",
+    "pick",
+    "recommendations",
+    "recommended",
+    "sortOption",
+    "trump",
+  ]
+  static values = { facesUrl: String }
 
   declare readonly entryTargets: HTMLElement[]
-  declare readonly pickTargets: HTMLElement[]
-  declare readonly hasFormTarget: boolean
-  declare readonly formTarget: HTMLFormElement
-  declare readonly hasSortTarget: boolean
-  declare readonly sortTarget: HTMLInputElement
+  declare readonly hasEntryTemplateTarget: boolean
+  declare readonly entryTemplateTarget: HTMLTemplateElement
+  declare readonly hasListTarget: boolean
+  declare readonly listTarget: HTMLElement
   declare readonly sortOptionTargets: HTMLAnchorElement[]
+  declare readonly trumpTargets: HTMLInputElement[]
+  declare readonly hasEmptyTarget: boolean
+  declare readonly emptyTarget: HTMLElement
+  declare readonly pickTargets: HTMLElement[]
+  declare readonly hasRecommendedTarget: boolean
+  declare readonly recommendedTarget: HTMLElement
   declare readonly hasRecommendationsTarget: boolean
   declare readonly recommendationsTarget: HTMLElement
+  declare readonly hasMoreTarget: boolean
+  declare readonly moreTarget: HTMLElement
+  declare readonly facesUrlValue: string
 
-  private readonly typing = new Debounce(SEARCH_PAUSE_MS)
+  private readonly faces = new Map<string, HTMLTemplateElement>()
+  private readonly requestedFaces = new Set<string>()
+  private ahead: readonly string[] = []
+  private shownCount = 0
+  private lastShown: Element | null = null
+  private nearEnd?: IntersectionObserver
+  private atEnd?: IntersectionObserver
 
   disconnect(): void {
-    this.typing.cancel()
+    this.nearEnd?.disconnect()
+    this.atEnd?.disconnect()
+    this.nearEnd = undefined
+    this.atEnd = undefined
+    this.lastShown = null
+    this.shownCount = 0
   }
 
-  render({ inDeck, active }: CollectionView, strings: DeckStrings): void {
-    for (const entry of this.entryTargets) writeAttribute(entry, "tabindex", entry.dataset.ref === active ? "0" : "-1")
-    for (const entry of [...this.entryTargets, ...this.pickTargets]) {
-      const held = inDeck.has(entry.dataset.ref ?? "")
-      writeAttribute(entry, "aria-pressed", String(held))
-      writeAttribute(entry, "aria-label", `${entry.dataset.label ?? ""}${held ? strings.inDeckSuffix : ""}`)
-      writeText(entry.querySelector(".deck-entry__action"), held ? strings.inDeck : strings.add)
+  render(view: CollectionView, strings: DeckStrings): void {
+    const shownItems = this.reorder(view)
+    this.showRecommended(view)
+    const shown = new Set(view.shown)
+    for (const entry of this.entryTargets) {
+      const ref = entry.dataset.ref ?? ""
+      writeHidden(entry.closest("li"), !shown.has(ref))
+      writeAttribute(entry, "tabindex", ref === view.active ? "0" : "-1")
     }
-  }
-
-  order(): string[] {
-    return this.entryTargets.map((entry) => entry.dataset.ref ?? "")
+    for (const entry of [...this.entryTargets, ...this.pickTargets]) {
+      const ref = entry.dataset.ref ?? ""
+      const inDeck = view.inDeck.has(ref)
+      writeAttribute(entry, "aria-pressed", String(inDeck))
+      writeAttribute(entry, "aria-label", `${view.entries[ref]?.label ?? ""}${inDeck ? strings.inDeckSuffix : ""}`)
+      writeText(entry.querySelector(".deck-entry__action"), inDeck ? strings.inDeck : strings.add)
+    }
+    for (const option of this.sortOptionTargets) {
+      const current = sortOf(option) === view.sort
+      writeFlag(option, "aria-current", current)
+      if (current) writeText(this.element.querySelector(".sort__current"), option.textContent ?? "")
+    }
+    if (this.hasEmptyTarget) writeHidden(this.emptyTarget, view.matches > 0)
+    if (this.hasMoreTarget) writeHidden(this.moreTarget, view.ahead.length === 0)
+    for (const radio of this.trumpTargets) writeChecked(radio, radio.value === view.trump)
+    this.ahead = view.ahead
+    this.watchTheEnd(shownItems.at(-1) ?? null, view.shown.length)
+    this.askFaces(this.facelessShown())
   }
 
   focusActive(): void {
     this.entryTargets.find((entry) => entry.getAttribute("tabindex") === "0")?.focus()
-  }
-
-  aim(url: string): void {
-    if (this.hasFormTarget) writeAttribute(this.formTarget, "action", url)
-  }
-
-  placeRecommendations(html: string): void {
-    if (!this.hasRecommendationsTarget || this.recommendationsTarget.hasAttribute("data-narrowed")) return
-    const fresh = serverTemplate(html).content.firstElementChild
-    if (fresh) this.recommendationsTarget.replaceWith(fresh)
   }
 
   choose(event: Event): void {
@@ -63,12 +103,11 @@ export default class DeckCollectionController extends Controller<HTMLElement> {
   }
 
   search(event: Event): void {
-    if ((event as InputEvent).isComposing) return
-    this.typing.call(() => this.submit())
+    this.dispatch("search", { detail: { query: (event.currentTarget as HTMLInputElement).value } })
   }
 
-  filter(): void {
-    this.submit()
+  more(event: Event): void {
+    if (event.target instanceof Element && event.target.closest("button")) this.dispatch("more")
   }
 
   sort(event: Event): void {
@@ -79,18 +118,12 @@ export default class DeckCollectionController extends Controller<HTMLElement> {
       menu.open = false
       menu.querySelector("summary")?.focus()
     }
-    this.sortBy(sortOf(option))
+    this.dispatch("sort", { detail: { sort: sortOf(option) } })
   }
 
-  sortBy(sort: string): void {
-    if (!this.hasSortTarget) return
-    writeValue(this.sortTarget, sort)
-    for (const option of this.sortOptionTargets) {
-      const current = sortOf(option) === sort
-      writeFlag(option, "aria-current", current)
-      if (current) writeText(this.element.querySelector(".sort__current"), option.textContent ?? "")
-    }
-    this.submit()
+  filter(event: Event): void {
+    const radio = event.currentTarget as HTMLInputElement
+    if (radio.checked) this.dispatch("filter", { detail: { trump: radio.value } })
   }
 
   keydown(event: KeyboardEvent): void {
@@ -100,14 +133,115 @@ export default class DeckCollectionController extends Controller<HTMLElement> {
     if (sent.defaultPrevented) event.preventDefault()
   }
 
-  private submit(): void {
-    this.typing.cancel()
-    if (this.hasFormTarget) this.formTarget.requestSubmit()
+  private drawn(entry: Entry | undefined, role: Role): HTMLLIElement | null {
+    if (!entry || !this.hasEntryTemplateTarget) return null
+    const item = cloneFirstElement<HTMLLIElement>(this.entryTemplateTarget)
+    const button = item?.querySelector<HTMLElement>(".deck-entry__toggle")
+    if (!item || !button) return null
+    button.dataset.ref = entry.ref
+    button.dataset.deckCollectionTarget = role
+    if (role === "pick") writeAttribute(button, "tabindex", "0")
+    writeFlag(button, "aria-disabled", entry.availability !== "available")
+    writeHidden(item.querySelector(".deck-entry__reserved"), entry.availability !== "reserved")
+    writeHidden(item.querySelector(".deck-entry__action"), entry.availability !== "available")
+    this.putFace(button)
+    return item
+  }
+
+  private reorder({ shown, entries }: CollectionView): HTMLLIElement[] {
+    if (!this.hasListTarget) return []
+    const items = new Map(this.entryTargets.map((entry) => [entry.dataset.ref ?? "", entry.closest("li")]))
+    const wanted = shown.flatMap((ref) => {
+      const item = items.get(ref) ?? this.drawn(entries[ref], "entry")
+      return item ? [item] : []
+    })
+    const current = Array.from(this.listTarget.children)
+    if (!wanted.every((item, index) => current[index] === item)) this.listTarget.prepend(...wanted)
+    return wanted
+  }
+
+  private showRecommended({ recommended, entries }: CollectionView): void {
+    if (!this.hasRecommendedTarget) return
+    if (this.hasRecommendationsTarget) writeHidden(this.recommendationsTarget, recommended.length === 0)
+    const shown = this.pickTargets.map((pick) => pick.dataset.ref ?? "")
+    if (shown.join() === recommended.join()) return
+    const kept = new Map(this.pickTargets.map((pick) => [pick.dataset.ref ?? "", pick.closest("li")]))
+    const items = recommended.flatMap((ref) => {
+      const item = kept.get(ref) ?? this.drawn(entries[ref], "pick")
+      return item ? [item] : []
+    })
+    this.recommendedTarget.replaceChildren(...items)
+  }
+
+  private watchTheEnd(last: Element | null, shownCount: number): void {
+    this.nearEnd ??= new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) this.askFaces(this.ahead)
+      },
+      { rootMargin: NEAR_END_MARGIN },
+    )
+    if (last !== this.lastShown) {
+      if (this.lastShown) this.nearEnd.unobserve(this.lastShown)
+      if (last) this.nearEnd.observe(last)
+      this.lastShown = last
+    }
+    if (!this.hasMoreTarget || shownCount === this.shownCount) return
+    this.shownCount = shownCount
+    this.atEnd ??= new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) this.dispatch("more")
+    })
+    this.atEnd.unobserve(this.moreTarget)
+    this.atEnd.observe(this.moreTarget)
+  }
+
+  private facelessShown(): string[] {
+    return [...this.entryTargets, ...this.pickTargets]
+      .filter((entry) => !entry.closest("li")?.hidden && entry.querySelector(".deck-entry__blank"))
+      .map((entry) => entry.dataset.ref ?? "")
+  }
+
+  private askFaces(refs: readonly string[]): void {
+    if (!this.facesUrlValue) return
+    const missing = [...new Set(refs)].filter((ref) => ref && !this.faces.has(ref) && !this.requestedFaces.has(ref))
+    for (let from = 0; from < missing.length; from += FACES_PER_REQUEST)
+      this.fetchFaces(missing.slice(from, from + FACES_PER_REQUEST))
+  }
+
+  private fetchFaces(refs: readonly string[]): void {
+    for (const ref of refs) this.requestedFaces.add(ref)
+    const query = new URLSearchParams(refs.map((ref) => ["refs[]", ref]))
+    void fetch(`${this.facesUrlValue}?${query}`, { headers: { Accept: "text/html" } })
+      .then((response) => (response.ok ? response.text() : ""))
+      .catch(() => "")
+      .then((html) => this.placeFaces(html, refs))
+  }
+
+  private placeFaces(html: string, asked: readonly string[]): void {
+    for (const face of serverTemplate(html).content.querySelectorAll("template"))
+      this.faces.set(face.dataset.ref ?? "", face)
+    for (const ref of asked) this.requestedFaces.delete(ref)
+    for (const entry of [...this.entryTargets, ...this.pickTargets]) this.putFace(entry)
+  }
+
+  private putFace(entry: HTMLElement): void {
+    const blank = entry.querySelector(".deck-entry__blank")
+    const face = blank ? this.faceOf(entry.dataset.ref ?? "") : null
+    if (blank && face) blank.replaceWith(face)
+  }
+
+  private faceOf(ref: string): Node | null {
+    const fetched = this.faces.get(ref)
+    if (fetched) return fetched.content.cloneNode(true)
+    const drawn = [...this.entryTargets, ...this.pickTargets]
+      .find((entry) => entry.dataset.ref === ref && entry.querySelector(".deck-card"))
+      ?.querySelector(".deck-card")
+    return drawn?.cloneNode(true) ?? null
   }
 
   private firstRowTops(): number[] {
     const tops: number[] = []
     for (const entry of this.entryTargets) {
+      if (entry.closest("li")?.hidden) continue
       tops.push(entry.offsetTop)
       if (entry.offsetTop !== tops[0]) break
     }

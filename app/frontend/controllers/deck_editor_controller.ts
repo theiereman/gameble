@@ -1,6 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 import { csrfToken } from "../lib/booster_page"
 import type { Intent } from "../lib/screen"
+import { entriesFromIndex } from "../lib/deck_collection_index"
 import {
   activateFirst,
   choose,
@@ -8,8 +9,8 @@ import {
   collectionView,
   countOf,
   failed,
+  filterBy,
   focusAfterRemoval,
-  loaded,
   move,
   nextToSend,
   noticeText,
@@ -19,6 +20,9 @@ import {
   requestFor,
   saved,
   slotsView,
+  searchFor,
+  showMore,
+  sortBy,
   start,
   SLOT_COUNT,
   type Availability,
@@ -41,16 +45,26 @@ function entryFrom(element: HTMLElement): Entry {
     ref: data.ref ?? "",
     game: data.game ?? "",
     title: data.title ?? "",
+    label: data.label ?? "",
     availability: (data.availability ?? "available") as Availability,
+    percentiles: {},
+    trump: "",
     movesText: data.movesText ?? "",
     movesSentence: data.movesSentence ?? "",
   }
 }
 
+function parsedIndex(element: HTMLElement | null): unknown {
+  try {
+    return JSON.parse(element?.textContent ?? "null")
+  } catch {
+    return null
+  }
+}
+
 export default class DeckEditorController extends Controller<HTMLElement> {
   static targets = [
-    "entry",
-    "list",
+    "index",
     "slot",
     "summaryName",
     "count",
@@ -64,6 +78,8 @@ export default class DeckEditorController extends Controller<HTMLElement> {
   static values = { token: String, name: String, createUrl: String, deckUrl: String, strings: Object, coverage: Array }
   static outlets = ["deck-name", "deck-coverage", "deck-slots", "deck-collection"]
 
+  declare readonly hasIndexTarget: boolean
+  declare readonly indexTarget: HTMLElement
   declare readonly slotTargets: HTMLElement[]
   declare readonly summaryNameTarget: HTMLElement
   declare readonly countTarget: HTMLElement
@@ -93,38 +109,23 @@ export default class DeckEditorController extends Controller<HTMLElement> {
   private flushing = false
   private hasSaved = false
   private leaveTo: string | null = null
-  private readonly arrived = new Set<HTMLElement>()
-  private restarted = false
-  private arrivalQueued = false
 
   connect(): void {
-    const filled = this.slotTargets.filter((slot) => slot.dataset.ref)
     this.state = start({
       token: this.tokenValue,
       url: this.deckUrlValue,
       name: this.nameValue,
       slots: this.slotTargets.map((slot) => slot.dataset.ref || null),
-      entries: filled.map(entryFrom),
+      entries: entriesFromIndex(parsedIndex(this.hasIndexTarget ? this.indexTarget : null)),
+      slotted: this.slotTargets.filter((slot) => slot.dataset.ref).map(entryFrom),
       coverage: this.coverageValue,
     })
     this.announced = 0
-    this.restarted = true
-    this.takeArrivals()
     this.render()
   }
 
   disconnect(): void {
     this.state = undefined
-  }
-
-  entryTargetConnected(entry: HTMLElement): void {
-    this.arrived.add(entry)
-    this.queueArrivals()
-  }
-
-  listTargetConnected(): void {
-    this.restarted = true
-    this.queueArrivals()
   }
 
   deckNameOutletConnected(): void {
@@ -140,14 +141,12 @@ export default class DeckEditorController extends Controller<HTMLElement> {
   }
 
   deckCollectionOutletConnected(): void {
-    this.restarted = true
-    this.takeArrivals()
     this.render()
   }
 
   choose({ detail: { ref } }: Intent<{ ref: string }>): void {
     if (!this.state) return
-    this.apply(loaded(choose(this.state, ref), [], this.order()))
+    this.apply(choose(this.state, ref))
     this.flush()
   }
 
@@ -156,7 +155,7 @@ export default class DeckEditorController extends Controller<HTMLElement> {
     const next = removeSlot(this.state, slot)
     if (next === this.state) return
     const focus = focusAfterRemoval(next, slot)
-    this.apply(focus === null ? activateFirst(next, this.order()) : next)
+    this.apply(focus === null ? activateFirst(next) : next)
     if (focus === null) this.collection()?.focusActive()
     else this.slots()?.focusSlot(focus)
     this.flush()
@@ -171,12 +170,29 @@ export default class DeckEditorController extends Controller<HTMLElement> {
   chooseGap({ detail: { call } }: Intent<{ call: string }>): void {
     if (!this.state) return
     this.apply(chooseGap(this.state, call))
-    this.collection()?.sortBy(call)
+  }
+
+  search({ detail: { query } }: Intent<{ query: string }>): void {
+    if (this.state) this.apply(searchFor(this.state, query))
+  }
+
+  more(): void {
+    if (this.state) this.apply(showMore(this.state))
+  }
+
+  sortBy({ detail: { sort } }: Intent<{ sort: string }>): void {
+    if (!this.state) return
+    this.apply(sortBy(this.state, sort))
+  }
+
+  filterBy({ detail: { trump } }: Intent<{ trump: string }>): void {
+    if (!this.state) return
+    this.apply(filterBy(this.state, trump))
   }
 
   move(event: Intent<MoveIntent>): void {
     if (!this.state) return
-    const next = move(this.state, this.order(), event.detail.key, event.detail.columns)
+    const next = move(this.state, event.detail.key, event.detail.columns)
     if (next === this.state) return
     event.preventDefault()
     this.apply(next)
@@ -210,36 +226,12 @@ export default class DeckEditorController extends Controller<HTMLElement> {
         this.apply(
           result.kind === "saved" ? saved(this.state, result.body) : refused(this.state, result.code, result.message),
         )
-        if (result.kind === "saved" && typeof result.body.recommendations === "string")
-          this.collection()?.placeRecommendations(result.body.recommendations)
         if (wasNew && this.state.url) window.history.replaceState(window.history.state, "", this.state.url)
       }
     } finally {
       this.flushing = false
       if (this.leaveTo && this.state?.pending.length === 0) window.Turbo.visit(this.leaveTo)
     }
-  }
-
-  private queueArrivals(): void {
-    if (this.arrivalQueued) return
-    this.arrivalQueued = true
-    queueMicrotask(() => {
-      this.arrivalQueued = false
-      this.takeArrivals()
-    })
-  }
-
-  private takeArrivals(): void {
-    if (!this.state || (this.arrived.size === 0 && !this.restarted)) return
-    const order = this.order()
-    const next = loaded(this.state, Array.from(this.arrived, entryFrom), order)
-    this.arrived.clear()
-    this.apply(this.restarted ? activateFirst(next, order) : next)
-    this.restarted = false
-  }
-
-  private order(): string[] {
-    return this.collection()?.order() ?? []
   }
 
   private apply(next: DeckState): void {
@@ -257,7 +249,6 @@ export default class DeckEditorController extends Controller<HTMLElement> {
     if (state.coverage) this.coverage()?.render(state.coverage)
     this.slots()?.render(slotsView(state, strings))
     this.collection()?.render(collectionView(state), strings)
-    if (state.url) this.collection()?.aim(state.url)
     writeText(this.summaryNameTarget, state.name)
     writeText(this.countTarget, `${count} / ${SLOT_COUNT}`)
     writeText(this.countHiddenTarget, t(strings.countHidden, { count }))

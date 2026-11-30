@@ -15,6 +15,10 @@
   min-width: 0;
 }
 
+.deck-entry[hidden] {
+  display: none;
+}
+
 .deck-entry__toggle {
   display: flex;
   flex-direction: column;
@@ -54,6 +58,13 @@
   display: block;
   aspect-ratio: 460 / 215;
   overflow: hidden;
+  background: var(--color-panel-sunken);
+}
+
+/* A card whose face has not arrived yet holds the place of the grid card (card.css: height 1.5 × width). */
+.deck-entry__blank {
+  display: block;
+  aspect-ratio: 2 / 3;
   background: var(--color-panel-sunken);
 }
 

@@ -6,7 +6,7 @@
   <%= phone_back_link t("shell.tabs.duels"), duels_path %>
 <% end %>
 <% if @editor %>
-  <%= render "decks/editor", editor: @editor, pagy: @pagy, entries: @entries %>
+  <%= render "decks/editor", editor: @editor %>
 <% else %>
   <section class="deck-editor" aria-labelledby="deck-editor-heading">
     <h1 id="deck-editor-heading" class="visually-hidden"><%= t("decks.editor.title") %></h1>

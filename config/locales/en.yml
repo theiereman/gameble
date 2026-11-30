@@ -1865,10 +1865,8 @@ en:
           rating: share of positive reviews
           release: release date
       recommendations: Recommendations
+      more: Show more cards
       no_match: No card matches.
-      pages:
-        label: More of your cards
-        next: Load more
       search:
         label: Search your cards
         placeholder: Search a card…

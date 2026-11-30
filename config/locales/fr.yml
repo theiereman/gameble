@@ -4760,10 +4760,8 @@ fr:
           discovery: "rapidité de découverte par la communauté"
           circulation: "nombre de joueurs qui la possèdent"
       recommendations: "Recommandations"
+      more: "Voir plus de cartes"
       no_match: "Aucune carte ne correspond."
-      pages:
-        label: "Autres cartes"
-        next: "Charger plus"
       search:
         label: "Rechercher dans vos cartes"
         placeholder: "Rechercher une carte…"

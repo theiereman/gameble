@@ -1,10 +1,13 @@
+import { ALL_TRUMPS, BY_POPULARITY, sortRefs, visibleRefs, type Percentiles } from "./deck_collection_order"
 import { coverageOf, type CoverageCell } from "./deck_editor_answers"
+import { recommendedRefs } from "./deck_recommendations"
 import { nextIndex } from "./grid_keys"
 import { t, type Template, type Vars } from "./i18n"
 
 export type { CoverageCell } from "./deck_editor_answers"
 
 export const SLOT_COUNT = 12
+export const PAGE_SIZE = 24
 
 export type Availability = "available" | "unranked" | "reserved"
 
@@ -12,7 +15,10 @@ export type Entry = {
   ref: string
   game: string
   title: string
+  label: string
   availability: Availability
+  percentiles: Percentiles
+  trump: string
   movesText: string
   movesSentence: string
 }
@@ -37,6 +43,11 @@ export type DeckState = {
   savedName: string
   slots: readonly (string | null)[]
   entries: Readonly<Record<string, Entry>>
+  order: readonly string[]
+  sort: string
+  trump: string
+  query: string
+  shown: number
   coverage: readonly CoverageCell[] | null
   pending: readonly Change[]
   active: string | null
@@ -78,7 +89,17 @@ export type DeckStrings = {
 
 export type SlotView = { ref: string; label: string; moves: string } | null
 
-export type CollectionView = { inDeck: ReadonlySet<string>; active: string | null }
+export type CollectionView = {
+  sort: string
+  trump: string
+  shown: readonly string[]
+  ahead: readonly string[]
+  matches: number
+  recommended: readonly string[]
+  inDeck: ReadonlySet<string>
+  active: string | null
+  entries: Readonly<Record<string, Entry>>
+}
 
 export type Request = { url: string; method: "POST" | "PATCH" | "DELETE"; body: Record<string, string | null> }
 
@@ -90,13 +111,14 @@ type Start = {
   name: string
   slots: readonly (string | null)[]
   entries: readonly Entry[]
+  slotted?: readonly Entry[]
   coverage?: unknown
 }
 
 const byRef = (entries: readonly Entry[]): Record<string, Entry> =>
   Object.fromEntries(entries.map((entry) => [entry.ref, entry]))
 
-export function start({ token, url, name, slots, entries, coverage }: Start): DeckState {
+export function start({ token, url, name, slots, entries, slotted = [], coverage }: Start): DeckState {
   const filled = Array.from({ length: SLOT_COUNT }, (_, index) => slots[index] || null)
   return {
     token: token || null,
@@ -104,10 +126,15 @@ export function start({ token, url, name, slots, entries, coverage }: Start): De
     name,
     savedName: name,
     slots: filled,
-    entries: byRef(entries),
+    entries: { ...byRef(slotted), ...byRef(entries) },
+    order: entries.map((entry) => entry.ref),
+    sort: BY_POPULARITY,
+    trump: ALL_TRUMPS,
+    query: "",
+    shown: PAGE_SIZE,
     coverage: coverageOf(coverage),
     pending: [],
-    active: null,
+    active: entries[0]?.ref ?? null,
     notice: null,
     noticeCount: 0,
     nameRefusal: null,
@@ -116,11 +143,12 @@ export function start({ token, url, name, slots, entries, coverage }: Start): De
 
 export const countOf = (state: DeckState): number => state.slots.filter((ref) => ref !== null).length
 
-export function loaded(state: DeckState, entries: readonly Entry[], order: readonly string[]): DeckState {
-  const known = entries.length > 0 ? { ...state.entries, ...byRef(entries) } : state.entries
-  const active = state.active !== null && order.includes(state.active) ? state.active : (order[0] ?? null)
-  return known === state.entries && active === state.active ? state : { ...state, entries: known, active }
-}
+const sortedOrder = (state: DeckState): string[] => sortRefs(state.entries, state.order, state.sort)
+
+const filteredOrder = (state: DeckState): string[] =>
+  visibleRefs(state.entries, sortedOrder(state), state.trump, state.query)
+
+const visibleOrder = (state: DeckState): string[] => filteredOrder(state).slice(0, state.shown)
 
 function noticed(state: DeckState, notice: Notice): DeckState {
   return { ...state, notice, noticeCount: state.noticeCount + 1 }
@@ -171,8 +199,31 @@ export function rename(state: DeckState, typed: string): DeckState {
   return { ...state, name, nameRefusal: null, pending: queued(state, { kind: "rename", name }) }
 }
 
+export function sortBy(state: DeckState, sort: string): DeckState {
+  return sort === state.sort ? state : { ...state, sort, shown: PAGE_SIZE }
+}
+
 export function chooseGap(state: DeckState, call: string): DeckState {
-  return noticed(state, { kind: "sorted", call })
+  return noticed({ ...state, sort: call, shown: PAGE_SIZE }, { kind: "sorted", call })
+}
+
+export function filterBy(state: DeckState, trump: string): DeckState {
+  if (trump === state.trump) return state
+  const next = { ...state, trump, shown: PAGE_SIZE }
+  const visible = visibleOrder(next)
+  return state.active !== null && visible.includes(state.active) ? next : { ...next, active: visible[0] ?? null }
+}
+
+export function searchFor(state: DeckState, typed: string): DeckState {
+  const query = typed.trim()
+  if (query === state.query) return state
+  const next = { ...state, query, shown: PAGE_SIZE }
+  const first = visibleOrder(next)[0] ?? null
+  return { ...next, active: first }
+}
+
+export function showMore(state: DeckState): DeckState {
+  return { ...state, shown: state.shown + PAGE_SIZE }
 }
 
 export function nextToSend(state: DeckState): Change | null {
@@ -243,7 +294,8 @@ export function refused(state: DeckState, code: string, message: string): DeckSt
   return noticed({ ...state, pending: rest, slots: reverted(state.slots, head) }, { kind: "refused", message })
 }
 
-export function move(state: DeckState, order: readonly string[], key: string, columns: number): DeckState {
+export function move(state: DeckState, key: string, columns: number): DeckState {
+  const order = visibleOrder(state)
   const index = state.active === null ? -1 : order.indexOf(state.active)
   if (index === -1) return state
   const next = nextIndex(key, index, order.length, columns)
@@ -251,8 +303,8 @@ export function move(state: DeckState, order: readonly string[], key: string, co
   return { ...state, active: order[next] ?? state.active }
 }
 
-export function activateFirst(state: DeckState, order: readonly string[]): DeckState {
-  const first = order[0] ?? null
+export function activateFirst(state: DeckState): DeckState {
+  const first = visibleOrder(state)[0] ?? null
   return first === state.active ? state : { ...state, active: first }
 }
 
@@ -274,7 +326,18 @@ export function slotsView(state: DeckState, strings: DeckStrings): SlotView[] {
 }
 
 export function collectionView(state: DeckState): CollectionView {
-  return { inDeck: new Set(state.slots.filter((ref): ref is string => ref !== null)), active: state.active }
+  const filtered = filteredOrder(state)
+  return {
+    sort: state.sort,
+    trump: state.trump,
+    shown: filtered.slice(0, state.shown),
+    ahead: filtered.slice(state.shown, state.shown + PAGE_SIZE),
+    matches: filtered.length,
+    recommended: recommendedRefs(state),
+    inDeck: new Set(state.slots.filter((ref): ref is string => ref !== null)),
+    active: state.active,
+    entries: state.entries,
+  }
 }
 
 export function noticeText(state: DeckState, strings: DeckStrings): string {

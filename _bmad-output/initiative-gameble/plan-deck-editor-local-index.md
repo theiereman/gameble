@@ -57,10 +57,10 @@ context:
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] Server: `DeckEditor`, `DecksController`, `DeckCardsController`, routes, policy, helper, `views/decks/*` -- first page HTML, index, faces endpoint back, paging/narrowing code removed
-- [ ] Client: `lib/deck_editor.ts`, `lib/deck_collection_order.ts`, `lib/deck_recommendations.ts`, `deck_{editor,collection}_controller.ts` -- index-driven state, template instantiation, faces ahead of scroll
-- [ ] `config/locales/en.yml`, `fr.yml` -- strings for client-built labels, both files
-- [ ] Tests listed in the Code Map
+- [x] Server: `DeckEditor`, `DecksController`, `DeckCardsController`, routes, policy, helper, `views/decks/*` -- first page HTML, index, faces endpoint back, paging/narrowing code removed
+- [x] Client: `lib/deck_editor.ts`, `lib/deck_collection_order.ts`, `lib/deck_recommendations.ts`, `deck_{editor,collection}_controller.ts` -- index-driven state, template instantiation, faces ahead of scroll
+- [x] `config/locales/en.yml`, `fr.yml` -- strings for client-built labels, both files
+- [x] Tests listed in the Code Map
 
 **Acceptance Criteria:**
 - Given 1,500 cards, when the player types a search, picks a trump or a sort, then the list changes with no network request.

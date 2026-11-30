@@ -1,9 +1,0 @@
-<%# locals: (editor:) %>
-<% picks = editor.recommendations %>
-<%= tag.div id: "deck-recommendations", class: "deck-recommendations", hidden: picks.empty?,
-      data: { deck_collection_target: "recommendations", narrowed: (true if editor.narrowed?) } do %>
-  <h2 class="deck-collection__heading"><%= t("decks.editor.recommendations") %></h2>
-  <ul class="deck-collection__list">
-    <%= render partial: "decks/entry", collection: picks, as: :entry, locals: { editor:, pick: true } %>
-  </ul>
-<% end %>
