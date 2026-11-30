@@ -105,17 +105,19 @@ class TradeBoardTest < ApplicationSystemTestCase
   test "a counter whose card lies far down a large collection keeps its line, and the picker filters and pages it without asking the server" do
     _season, cards = published_cards(80)
     hold_all(@hugo, cards)
+    far = cards[60]
+    Game::Holding.where(player_id: @hugo.id, card_season_id: far).update_all(quantity: 3)
     open_market!(first_opened_at: 1.day.ago)
-    Game::Market::EditionPrice.create!(card_season_id: cards[9], average: 7_300, sales_used: 5)
-    trade = Game::ProposeTrade.new.call(player: @lea, recipient: @hugo, offer: { @depths => 1 }, request: { cards[9] => 1 }).value!
+    Game::Market::EditionPrice.create!(card_season_id: far, average: 7_300, sales_used: 5)
+    trade = Game::ProposeTrade.new.call(player: @lea, recipient: @hugo, offer: { @depths => 1 }, request: { far => 1 }).value!
     sign_in_hugo
     visit counter_trade_path(token: trade.token, locale: :en)
 
     within(".trade-side--own.trade-side--editing") do
-      assert_selector ".trade-card .card", text: /Seed 9/i
-      assert_selector ".trade-card__remove[aria-label='Remove Seed 9']"
+      assert_selector ".trade-card .card", text: /Seed 60/i
+      assert_selector ".trade-card__remove[aria-label='Remove Seed 60']"
+      assert_selector ".stepper[aria-label='Copies of Seed 60'][aria-valuenow='1'][aria-valuemax='3']"
       assert_selector ".trade-card__price", text: "7,300"
-      assert_no_selector ".stepper"
     end
 
     find(".trade-side--own .trade-add").click
@@ -123,9 +125,9 @@ class TradeBoardTest < ApplicationSystemTestCase
     before = trade_requests
     within(".trade-picker") do
       assert_selector ".trade-pick", minimum: 36
-      find("input[type=search]").set("Seed 9")
+      find("input[type=search]").set("Seed 60")
       assert_selector ".trade-pick", count: 1
-      assert_selector ".trade-pick__toggle[aria-label^='Seed 9,'][aria-pressed='true']"
+      assert_selector ".trade-pick__toggle[aria-label^='Seed 60,'][aria-pressed='true']"
       assert_selector ".trade-pick__price", text: "7,300"
       click_on "Clear filters"
       assert_selector ".trade-pick", minimum: 36
@@ -136,6 +138,30 @@ class TradeBoardTest < ApplicationSystemTestCase
       assert_no_selector ".trade-pick__face--pending"
     end
     assert_equal before, trade_requests
+  end
+
+  test "a stored draft whose card lies far down a large collection comes back with its title, maximum and price" do
+    season, cards = published_cards(80)
+    far = cards[60]
+    hold_all(@hugo, cards)
+    Game::Holding.where(player_id: @hugo.id, card_season_id: far).update_all(quantity: 3)
+    open_market!(first_opened_at: 1.day.ago)
+    Game::Market::EditionPrice.create!(card_season_id: far, average: 7_300, sales_used: 5)
+    far_key = "#{Catalog::CardSeason.joins(:card).where(id: far).pick("catalog_cards.slug")}--s#{season.number}"
+    draft = { give: [ { key: far_key, quantity: 2 } ] }
+    sign_in_hugo
+    visit new_trade_path(locale: :en, friend: @lea.token)
+    assert_selector ".trade-side--own .trade-add"
+
+    execute_script("localStorage.setItem(arguments[0], arguments[1])", "gameble:trade-draft:#{@hugo.token}:#{@lea.token}", draft.to_json)
+    page.refresh
+
+    within(".trade-side--own") do
+      assert_selector ".trade-card .card", text: /Seed 60/i
+      assert_selector ".trade-card__remove[aria-label='Remove Seed 60']"
+      assert_selector ".stepper[aria-label='Copies of Seed 60'][aria-valuenow='2'][aria-valuemax='3']"
+      assert_selector ".trade-card__price", text: "7,300"
+    end
   end
 
   test "a board a live refresh turns to the player's turn counters the friend's terms in place" do

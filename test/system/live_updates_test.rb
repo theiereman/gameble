@@ -169,6 +169,67 @@ class LiveUpdatesTest < ApplicationSystemTestCase
     assert not_reloaded?
   end
 
+  test "a board caught up after a counter-proposal ends picks from the collection the update brought, its typed filter kept" do
+    [ @lea, @max ].each { befriend(@hugo, it) }
+    soldier = catalog_card_seasons(:common_card_one).id
+    crown = catalog_card_seasons(:legendary_card_one).id
+    Game::Holding.create!(player_id: @hugo.id, card_season_id: @portal, quantity: 2, reserved: 0)
+    Game::Holding.create!(player_id: @hugo.id, card_season_id: soldier, quantity: 1, reserved: 0)
+    Game::Holding.create!(player_id: @hugo.id, card_season_id: catalog_card_seasons(:uncommon_card_one).id, quantity: 1, reserved: 0)
+    Game::Holding.create!(player_id: @lea.id, card_season_id: @depths, quantity: 1, reserved: 0)
+    Game::Holding.create!(player_id: @max.id, card_season_id: crown, quantity: 1, reserved: 0)
+    to_max = Game::ProposeTrade.new.call(player: @hugo, recipient: @max, offer: { soldier => 1 }, request: { crown => 1 }).value!
+    trade = Game::ProposeTrade.new.call(player: @lea, recipient: @hugo, offer: { @depths => 1 }, request: { @portal => 1 }).value!
+    deliver
+
+    sign_in @hugo
+    visit trade_path(token: trade.token, locale: :en)
+    listening
+    page.execute_script("addEventListener('gameble:trades-updated', () => { document.body.dataset.signal = 'seen' })")
+    within(".trade-board") { click_on "Counter" }
+    find(".trade-side--own .trade-add").click
+    within(".trade-picker") do
+      assert_selector ".trade-pick__toggle[aria-label^='Tin Soldier,']"
+      assert_no_selector ".trade-pick__toggle[aria-label^='Golden Crown,']"
+      find(".trade-pick__toggle[aria-label^='Green Hills,']").click
+      click_on "Place", exact: true
+    end
+    assert_selector ".trade-side--own.trade-side--editing .trade-card__remove[aria-label='Remove Green Hills']"
+    find(".trade-side--own .trade-add").click
+    within(".trade-picker") do
+      find("input[type=search]").set("Golden")
+      assert_selector ".trade-picker__empty[data-reason=unmatched]"
+      click_on "Cancel"
+    end
+    assert_no_selector ".trade-picker", visible: true
+
+    Game::AcceptTrade.new.call(player: @max, trade_id: to_max.id, revision: Game::Trade.find(to_max.id).revision).value!
+    deliver
+    assert_selector "body[data-signal=seen]"
+    assert_selector ".trade-side--own.trade-side--editing .trade-card__remove[aria-label='Remove Green Hills']"
+    assert_no_selector ".trade-row .trade-chip--lime"
+
+    click_on "Discard the changes"
+    within("#trade-undo-dialog") { click_on "Discard the changes" }
+    assert_selector ".trade-row .trade-chip--lime", text: /DONE/i
+    assert_no_selector ".trade-side--editing"
+    assert not_reloaded?
+
+    within(".trade-board") { click_on "Counter" }
+    assert_selector ".trade-side--own.trade-side--editing .trade-card__remove[aria-label='Remove Portal']"
+    assert_no_selector ".trade-side--own.trade-side--editing .trade-card__remove[aria-label='Remove Green Hills']"
+    find(".trade-side--own .trade-add").click
+    within(".trade-picker") do
+      assert_field "trade-picker-search", with: "Golden"
+      assert_selector ".trade-pick", count: 1
+      assert_selector ".trade-pick__toggle[aria-label^='Golden Crown,']"
+      click_on "Clear filters"
+      assert_selector ".trade-pick", count: 3
+      assert_selector ".trade-pick__toggle[aria-label^='Green Hills,']"
+      assert_no_selector ".trade-pick__toggle[aria-label^='Tin Soldier,']"
+    end
+  end
+
   test "a public player's opening moves the other browsers' gauge at the next tick and tops their feed, without a reload" do
     Game::SumWeeklyGoalJob.new.perform
     sign_in @max

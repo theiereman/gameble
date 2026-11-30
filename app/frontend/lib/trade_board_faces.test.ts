@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest"
+import { describe, expect, it, vi } from "vitest"
 import {
   PICKER_PAGE,
   batches,
@@ -241,4 +241,45 @@ describe("faceLoader", () => {
     loader.request(["a"])
     expect(calls).toHaveLength(1)
   })
+})
+
+describe("faceLoader over fetchFaces", () => {
+  const face = { "a--s1": "<div>A</div>" }
+
+  it.each([
+    ["a fetch that fails", () => Promise.reject(new TypeError("Failed to fetch"))],
+    ["an answer that is not OK", () => Promise.resolve(json(503, { faces: face }))],
+  ])(
+    "hands the board nothing after %s, so the placeholder stays, and asks again on a later request",
+    async (_, failing) => {
+      const answers = [failing, () => Promise.resolve(json(200, { faces: face }))]
+      const urls: string[] = []
+      const send = ((url: string) => {
+        urls.push(url)
+        return answers[urls.length - 1]()
+      }) as typeof fetch
+      const done: unknown[] = []
+      const seen: Readonly<Record<string, string>>[] = []
+      const loader = faceLoader({
+        known: new Set<string>(),
+        batch: PICKER_PAGE,
+        attempts: 1,
+        load: async (keys) => {
+          const faces = await fetchFaces({ url: facesUrl("/en/trades/faces", keys), fetch: send })
+          done.push(faces)
+          return faces
+        },
+        onFaces: (arrived) => seen.push(arrived),
+      })
+
+      loader.request(["a--s1"])
+      await vi.waitFor(() => expect(done).toEqual([null]))
+      await settled()
+      expect(seen).toEqual([])
+
+      loader.request(["a--s1"])
+      await vi.waitFor(() => expect(seen).toEqual([face]))
+      expect(urls).toEqual(["/en/trades/faces?keys%5B%5D=a--s1", "/en/trades/faces?keys%5B%5D=a--s1"])
+    },
+  )
 })

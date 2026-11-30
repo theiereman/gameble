@@ -1,5 +1,6 @@
 require "application_system_test_case"
 require_relative "../support/custom_sets"
+require_relative "../support/game_sets"
 require_relative "../support/holdings"
 require_relative "../support/steam_sign_in"
 
@@ -7,6 +8,7 @@ require_relative "../support/steam_sign_in"
 # or send makes it the friend's stored draft at the friend's plain address.
 class TradeSuggestionBoardsTest < ApplicationSystemTestCase
   include CustomSets
+  include GameSets
   include Holdings
   include SteamSignIn
 
@@ -120,5 +122,20 @@ class TradeSuggestionBoardsTest < ApplicationSystemTestCase
       assert_selector ".trade-card__remove[aria-label='Remove Blue Depths']"
       assert_no_selector ".trade-card__remove[aria-label='Remove Green Hills']"
     end
+  end
+
+  test "a prefilled board whose card lies far down the friend's large collection keeps its line" do
+    season, cards = published_cards(80)
+    hold_all(@lea, cards, quantity: 2)
+    far_key = "#{Catalog::CardSeason.joins(:card).where(id: cards[60]).pick("catalog_cards.slug")}--s#{season.number}"
+    sign_in @hugo
+
+    visit new_trade_path(locale: :en, friend: @lea.token, take: [ far_key ])
+
+    within(".trade-side--friend") do
+      assert_selector ".trade-card .card", text: /Seed 60/i
+      assert_selector ".trade-card__remove[aria-label='Remove Seed 60']"
+    end
+    assert_selector "button[type=submit]:not([disabled])", text: /Send the proposal/i
   end
 end
