@@ -58,7 +58,7 @@ The top grade of each service (CAP-22, `brotherhood-titles.md`) needs one achiev
 
 ## Duel achievements (release 1.4)
 
-Withheld during the duels alpha (author, 2026-11-20): built, neither granted nor listed; they return with the duels beta (spec CAP-42).
+Withheld during the duels alpha (author, 2026-11-20); granted from the duels beta on, counting only duels finished from the beta, with no backfill for alpha duels (author, 2026-11-30; spec CAP-42).
 
 Chosen by the author on 2026-11-14 from a proposed list; their French and English titles were approved by the author on 2026-11-14 (French in `EXPERIENCE.md`, Achievement titles and conditions, 24 to 33). They read finished duels (CAP-41); a duel counts once it ends, automatic moves included, except where the condition says otherwise.
 

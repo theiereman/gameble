@@ -1,6 +1,6 @@
 # Duel rules
 
-Rules of the Top Trump duel (CAP-39 to CAP-43). Source: `../forge-decks-and-matches/forge-decks-and-matches.md`, GitHub #352. Release 1.4 ships live duels between friends; ranked and deferred duels come later (end of this file).
+Rules of the Top Trump duel (CAP-39 to CAP-43). Source: `../forge-decks-and-matches/forge-decks-and-matches.md`, GitHub #352. Release 1.4 ships live duels between friends as an alpha; the duels beta adds deferred duels and the rewards on the same rules; ranked duels come later (end of this file).
 
 ## Stats
 
@@ -31,7 +31,7 @@ Rules of the Top Trump duel (CAP-39 to CAP-43). Source: `../forge-decks-and-matc
 ## Starting a duel
 
 - A player challenges a friend who is online, from the duels screen or the friend's profile, with one of their complete decks. The friend has 60 seconds to accept and pick one of their complete decks, or refuses; otherwise the challenge lapses.
-- A player has one duel in progress at a time.
+- A player has one live duel in progress at a time, beside any number of deferred duels.
 - A private player cannot duel, as they cannot trade (CAP-8); their friends see duels closed while the profile is private.
 
 ## A duel
@@ -58,10 +58,17 @@ Checked by simulation on 2026-11-14 (`../forge-decks-and-matches/simulation-2026
 - A banned or deleted player's duel in progress finishes by automatic play.
 - An automatic move between equal choices takes the larger distance of the exact value from the median, then the stat order of the Stats table, then the lower card number.
 
-## Reward and record (alpha)
+## Deferred duels (beta, CAP-52)
 
-- During the alpha a duel gives nothing material: no capsule, achievement or card back, and no stake in PiCoins or cards. The first-win duel capsule (3 cards at the daily bonus odds, CAP-16, only if the game played none of the winner's moves), the duel achievements and the Duelliste back are withheld until the beta (CAP-42).
-- The player's own Duels screen shows wins, losses and draws against players under the rules in force; the public profile shows none. Practice duels never count.
+- A player challenges a friend, online or not, with a complete deck, and chooses 1, 2 or 3 days per move. The challenge stays open 48 hours: unless the friend accepts with a complete deck and the first call is made within them, it is cancelled with no result or reward.
+- The duel plays the rounds above unchanged; only the time per move differs. Past a move's deadline the game plays it as on a live timeout. The 60-second reconnection does not apply.
+- The player is told when it is their turn, by the bell and a push notification, and reminded once when 2 hours remain on their move.
+
+## Reward and record
+
+- No stake in PiCoins or cards, ever. During the alpha (release 1.4) a duel gave nothing material.
+- From the beta, a player's first win of the UTC day against a player, live or deferred, gives a duel capsule (3 cards at the daily bonus odds, CAP-16), only if the game played none of the winner's moves; the day is the UTC day the duel ends. The duel achievements and the Duelliste back (`achievements.md`) are granted from finished duels; alpha duels never count toward them.
+- The player's own Duels screen and, from the beta, their public profile show wins, losses and draws against players under the rules in force. Practice duels never count.
 - Every change to these rules raises the rules version stored on each duel (CAP-51).
 - Decks and duel history are in the player's export (CAP-14) and deleted with the account; an opponent's history then reads "anonyme".
 
@@ -74,4 +81,4 @@ Checked by simulation on 2026-11-14 (`../forge-decks-and-matches/simulation-2026
 ## Later
 
 - **Ranked duels (CAP-43):** a ranked queue among non-friends; the number of players waiting is shown; 20 seconds to confirm a match. A duel is unrated against a friend or after 2 meetings with the same opponent in 7 days. An Elo-style rating from 1,000, shown after 10 ranked duels with one in the last 14 days, reset at each new catalog season with each season's final rank kept on the profile, on its own screen with the Flukeometer's visibility rules and layout.
-- **Deferred duels:** the same rounds, each move with a deadline, as chess.com's daily games. A challenge with no first move within 48 hours is cancelled, with no result, capsule or rating change; after a move's deadline the game plays it. Three challenges expired in a row withdraw a player from open matching until they rejoin it.
+- **Open matching (with CAP-43):** three challenges expired in a row withdraw a player from open matching until they rejoin it.
