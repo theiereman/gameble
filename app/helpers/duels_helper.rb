@@ -57,6 +57,15 @@ module DuelsHelper
 
   def duel_stat_names(stats) = stats.map { t("duel_stats.names.#{it}") }.join(", ")
 
+  def duel_tutorial_steps
+    {
+      stats: { number: Game::DuelStat::STATS.size, names: duel_stat_names(Game::DuelStat::STATS) },
+      deck: { cards: Game::Deck::SLOTS.size, hand: Game::DuelRules::HAND_SIZE },
+      call: {},
+      answer: { rounds: Game::DuelRules::ROUNDS }
+    }
+  end
+
   def duel_points(margin) = number_with_precision(margin.abs, precision: 1, strip_insignificant_zeros: true)
 
   def duel_signed_margin(margin) = "#{MARGIN_SIGNS[margin <=> 0]}#{duel_points(margin)}"

@@ -2218,18 +2218,18 @@ en:
       details: Detailed rules
       heading: How a duel works
       steps:
-        call:
-          text: "Pick a card from your hand and a stat that should win you the round given your opponent's available cards. Careful: a stat cannot be used twice, so weigh it well."
-          title: Make the right choice
-        challenge:
-          text: "Challenge a friend with one of your custom decks. During the game your cards are face up, but your hand stays hidden."
-          title: Challenge a friend
-        deck:
-          text: Pick 12 cards you own. Make sure your deck is balanced enough to win the 5 rounds.
-          title: Build a deck
-        win:
-          text: "When it is your opponent's turn, try to guess which stat they picked from their card, so you can answer as well as possible and win in the dark."
+        answer:
+          text: "On your opponent's turn, guess their stat and direction from their card, then answer with the card in your hand that would beat it. The better percentile wins the round. After %{rounds} rounds, the higher score wins."
           title: Answer in the dark!
+        call:
+          text: "On your turn, pick a card from your hand, a stat and a direction, highest or lowest. Your card turns face up, but your call stays hidden. Each stat is called only once per duel: keep your trumps for the right moment."
+          title: Call a stat
+        deck:
+          text: "Build a deck of %{cards} cards you own, then challenge a friend. Both decks are face up. Only your hand of %{hand} cards stays hidden, and you draw a card after each round."
+          title: Your deck, your hand
+        stats:
+          text: "Every card is measured on %{number} stats: %{names}. Each stat is a percentile from 0 to 100, the share of cards this one beats. A card is strong when a stat is very high or very low: that is its trump."
+          title: Every card has its stats
   errors:
     accounts:
       invalid_feedback: "Write your feedback in 1000 characters at most."

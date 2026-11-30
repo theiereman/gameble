@@ -1,0 +1,9 @@
+<svg class="duel-tutorial__svg" viewBox="0 0 160 100" aria-hidden="true" focusable="false">
+  <% [ [ 24, [ 44, 20, 52, 36, 12 ], "t-card--hot" ], [ 90, [ 18, 50, 28, 8, 46 ], nil ] ].each do |x, lengths, hot| %>
+    <rect class="<%= class_names("t-card", hot) %>" x="<%= x %>" y="10" width="60" height="80" />
+    <% lengths.each_with_index do |length, index| %>
+      <rect class="t-bar t-bar--track" x="<%= x + 6 %>" y="<%= 30 + index * 11 %>" width="48" height="5" />
+      <rect class="t-bar t-bar--accent" x="<%= x + 6 %>" y="<%= 30 + index * 11 %>" width="<%= length * 48 / 56 %>" height="5" />
+    <% end %>
+  <% end %>
+</svg>

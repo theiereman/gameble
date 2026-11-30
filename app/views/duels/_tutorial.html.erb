@@ -5,14 +5,14 @@
   </button>
   <h2 id="duel-tutorial-heading" class="duel-tutorial__heading"><%= t("duels.tutorial.heading") %></h2>
   <ol class="duel-tutorial__steps">
-    <% %w[deck challenge call win].each_with_index do |step, index| %>
+    <% duel_tutorial_steps.each_with_index do |(step, numbers), index| %>
       <li class="duel-tutorial__step">
         <div class="duel-tutorial__art">
           <%= render "duels/tutorial/#{step}" %>
           <span class="duel-tutorial__number" aria-hidden="true"><%= index + 1 %></span>
         </div>
         <h3 class="duel-tutorial__title"><%= t("duels.tutorial.steps.#{step}.title") %></h3>
-        <p class="duel-tutorial__text"><%= t("duels.tutorial.steps.#{step}.text") %></p>
+        <p class="duel-tutorial__text"><%= t("duels.tutorial.steps.#{step}.text", **numbers) %></p>
       </li>
     <% end %>
   </ol>

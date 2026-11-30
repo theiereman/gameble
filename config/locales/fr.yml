@@ -4938,18 +4938,18 @@ fr:
       details: "Fonctionnement détaillé"
       heading: "Comment fonctionne un duel"
       steps:
+        stats:
+          title: "Chaque carte a ses stats"
+          text: "Chaque carte est mesurée sur %{number} stats : %{names}. Chaque stat est un centile de 0 à 100, la part des cartes que celle-ci bat. Une carte est forte quand une stat est très haute ou très basse : c'est son atout."
         deck:
-          title: "Composez un deck"
-          text: "Choisissez 12 cartes que vous possédez. Veillez à ce que votre deck soit équilibré pour gagner les 5 manches."
-        challenge:
-          title: "Défiez un ami"
-          text: "Défiez un ami avec un de vos decks personnalisés. Lors de la partie, vos cartes sont visibles, mais votre main reste cachée."
+          title: "Votre deck, votre main"
+          text: "Composez un deck de %{cards} cartes que vous possédez, puis défiez un ami. Les deux decks sont visibles. Seule votre main de %{hand} cartes reste cachée, et vous piochez une carte après chaque manche."
         call:
-          title: "Faites le bon choix"
-          text: "Choisissez une carte de votre main ainsi qu'une statistique qui vous permettra de remporter la manche selon les cartes disponibles de votre adversaire. Attention, une statistique ne peut pas être réutilisée deux fois, donc jaugez bien."
-        win:
+          title: "Annoncez une stat"
+          text: "À votre tour, choisissez une carte de votre main, une stat et un sens, le plus haut ou le plus bas. Votre carte se retourne, mais votre annonce reste cachée. Chaque stat ne s'annonce qu'une fois par duel : gardez vos atouts pour le bon moment."
+        answer:
           title: "Répondez à l'aveugle !"
-          text: "Lorsque c'est le tour de votre adversaire, essayez de deviner quelle statistique il a choisie selon sa carte, afin d'y répondre le mieux possible et de gagner à l'aveugle."
+          text: "Au tour de votre adversaire, devinez sa stat et son sens d'après sa carte, puis répondez avec la carte de votre main qui le battrait. Le meilleur centile gagne la manche. Après %{rounds} manches, le plus haut score gagne."
     challenge:
       button: "Défier"
       button_in_duel: "Défier en duel"

@@ -411,6 +411,10 @@ class DuelsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".duel-record .duel-record__figure", 3
     assert_select ".duel-record a", 0
     assert_select ".duel-tutorial a.button.button--link[href='/en/how-it-works#how-it-works-duels']", "Detailed rules"
+    assert_equal [ "Every card has its stats", "Your deck, your hand", "Call a stat", "Answer in the dark!" ], css_select(".duel-tutorial__title").map(&:text)
+    assert_select ".duel-tutorial__text", /Every card is measured on 5 stats: Popularity, /
+    assert_select ".duel-tutorial__text", /Build a deck of 12 cards .* your hand of 3 cards/
+    assert_select ".duel-tutorial__text", /After 10 rounds, the higher score wins/
     assert_select "h2#duel-history-heading", "Recent duels"
     names = css_select(".duel-history__row .visually-hidden").map(&:text)
     assert_equal [ "Loss against Hugo, 4 to 6", "Win against Hugo, 6 to 4" ], names
