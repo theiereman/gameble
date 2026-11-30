@@ -804,12 +804,18 @@
 ## URGENT, next session: the author, testing v1.4.1-rc.1 (2026-11-25)
 
 - The buy-order form does not say which editions an order covers or why its minimum is what it is. On Wizard101 the form shows the goal's edition (S5, Rare) on the left, yet asks "Au moins 13", the Common minimum, because an order covers every published edition of the card and the lowest rarity sets the floor (`Market::OrdersController#load_terms`, `Catalog::PublishedCardRarities`). The author read it as a broken minimum. Make it clear on the form, for a new and an existing order: which editions and rarities the order reaches, which one its price can buy at the price typed, and why the floor is that rarity's minimum; the "rarities reached" line removed earlier after the author's feedback hid exactly this, so the fix must stay short. Author: "c'est vraiment pas clair cette partie il faudra l'améliorer".
-- source_plan: `_bmad-output/initiative-gameble/plan-deck-editor-collection-pages.md`
-  summary: Market rows load page by page with next-page — buyers, my orders, my sales, my bids and the order form's available listings — with summaries, badges and empty switches still counted over the full set.
-  evidence: Split from the infinite-pagination plan for size (~2,600 tokens). The author decided the wanted choices table and a listing's bid history stay unpaged (bounded by the player's selection; replaced whole on every bid).
-- source_plan: `_bmad-output/initiative-gameble/plan-deck-editor-collection-pages.md`
-  summary: The grand inventory's full sets list, the profile titles sheet, release notes and credit donors load page by page with next-page.
-  evidence: Split from the infinite-pagination plan for size. The author decided no friends list is paged (roster, trade friend chooser, duels online list) and the trades rail stays unpaged. Credits' Markdown export keeps the full donor list.
-- source_plan: `_bmad-output/initiative-gameble/plan-deck-editor-collection-pages.md`
-  summary: The trade picker loads each side's stash page by page with next-page, its search, rarity, compare, genre and goal filters run on the server, and placed, counter, prefill and draft lines keep their title, price and maximum whatever page is loaded.
-  evidence: Split from the deck editor pagination plan for size (~2,200 tokens with both). Findings: `trades_helper.rb` BoardPick :14 / picks :245 / chips :227 / initial lines :258; client paging `PICKER_PAGE` in `lib/trade_board.ts`; lines read stash `<li>`s in `initialLines`, `sideViewOf` (`trade_board_views.ts:52`), `priceFor` (`trade_board_controller.ts:105`); precedent `market/sales/new.turbo_stream.erb`.
+- source_plan: `_bmad-output/initiative-gameble/plan-long-lists-pages.md`
+  summary: A `rel=next` link opened as HTML (new tab, middle-click, Hotwire Native tap) shows page N alone; `/inventory/sets` HTML drops `page`; a worn title listed on page 1 is missing from page N.
+  evidence: same fallback as `decks/_pages` and `markets/_pages`; the automatic load through `next-page` is unaffected. Native: `^/(en|fr)/me/sheets/` would open page 2 of the titles as a new modal sheet.
+- source_plan: `_bmad-output/initiative-gameble/plan-trade-picker-local-index.md`
+  summary: Trade picker matrix rows without a test — a live refresh replacing the index while filters and lines stay, a stored draft or prefill line far down the stash, failed faces keeping their placeholder — and acceptance 2's line card sits on the first picker page.
+  evidence: `test/system/trade_board_test.rb:123-157` uses `cards[9]`; no test morphs a board that carries an index.
+- source_plan: `_bmad-output/initiative-gameble/plan-trade-picker-local-index.md`
+  summary: Sending a prefilled suggestion board unchanged, then Back, lands on `/en/trades` instead of the plain board.
+  evidence: `test/system/trade_suggestion_boards_test.rb:88` fails deterministically on f765b0a0, before the trade picker lot.
+- source_plan: `_bmad-output/initiative-gameble/plan-deck-editor-local-index.md`
+  summary: Deck recommendations recompute at once after an add or remove, but from the coverage of the last save, then again a round-trip later.
+  evidence: `recommendedRefs` reads `state.coverage`, set only by `saved()`; computing coverage in the browser from the slots' percentiles would make it exact.
+- source_plan: `_bmad-output/initiative-gameble/plan-deck-editor-local-index.md`
+  summary: The deck editor's sort options keep `?sort=` hrefs the server ignores; middle-click opens the default order.
+  evidence: `DeckEditorHelper#deck_sort_links`; `DecksController` no longer reads `sort`.

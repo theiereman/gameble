@@ -3,13 +3,13 @@ title: 'Sets, titles, release notes and donors load page by page'
 type: 'feature'
 ticket: ''
 created: '2026-11-30'
-status: 'in-progress'
+status: 'built'
 baseline_revision: 'f7dd593e226157a4ae89b704cf6eb841869d1ced'
 route: 'full'
 route_source: 'auto'
-review: ''
-review_source: ''
-lenses_ran: []
+review: 'quick'
+review_source: 'pinned'
+lenses_ran: ['quick']
 review_loop_iteration: 0
 context:
   - '{project-root}/AGENTS.md'
@@ -71,6 +71,20 @@ context:
 ## Design Notes
 
 Page size 30 rows. Every list here is already a Ruby Array (sorted in Ruby) except donors (SQL order): slice with pagy `:offset`.
+
+## Review Triage Log
+
+Pass 1 (quick): high 0, medium 2, low 1, false 0, maybe-false 0.
+
+| Finding | Verdict | Route | Evidence |
+|---|---|---|---|
+| `layouts/_list_more` duplicates `market/_row_pages` and `.list-more` duplicates the market and deck load-more classes | medium | patch | Same nav, link and hidden fallback; `market/_row_pages` now renders `layouts/_list_more`, `market.rows.more` dropped. |
+| The titles sheet on Me scrolls inside `.bottom-sheet__body`, so the next page loads only once the link is truly visible | medium | patch | `next_page_controller.ts` observed with the window as root; it now takes the nearest `.bottom-sheet__body` as root. |
+| `rel=next` links opened as HTML (new tab, Hotwire Native tap) show page N alone; `/inventory/sets` HTML drops `page`; a worn title on page 1 is missing from page N | low | defer | Same fallback as `decks/_pages` and `markets/_pages`; the automatic load is unaffected. |
+
+## Implementation Notes
+
+Integrated as 5ee0d0fe (constant scope fixed in `TitleSheetLoading`), review patches d0a8b14f. Controller and system tests of the lot green; full suite 6893 runs green.
 
 ## Verification
 

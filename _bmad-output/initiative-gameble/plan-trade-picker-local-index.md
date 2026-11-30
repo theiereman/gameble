@@ -3,13 +3,13 @@ title: 'The trade picker draws its stash from a compact index'
 type: 'feature'
 ticket: ''
 created: '2026-11-30'
-status: 'in-progress'
+status: 'built'
 baseline_revision: 'b7e8d08c22a9e7eed44b51736702a5c06ab31d9a'
 route: 'full'
 route_source: 'auto'
-review: ''
-review_source: ''
-lenses_ran: []
+review: 'quick'
+review_source: 'pinned'
+lenses_ran: ['quick']
 review_loop_iteration: 0
 context:
   - '{project-root}/AGENTS.md'
@@ -63,6 +63,21 @@ context:
 **Acceptance Criteria:**
 - Given 1,500 cards a side, when the board opens to edit, then no stash `<li>` is sent beyond those shown and filtering makes no request.
 - Given a counter-proposal whose cards are far down the stash, when the board opens, then every line keeps its title, maximum and price.
+
+## Review Triage Log
+
+Pass 1 (quick): high 1, medium 1, low 2, false 0, maybe-false 0.
+
+| Finding | Verdict | Route | Evidence |
+|---|---|---|---|
+| A board the player can counter no longer sends the index, so Counter became a page load instead of opening in place | high | intent_gap → patch | The matrix row "no index on the read-only board" collided with the author's rule that every click feels local. Author asked for the most consistent solution (2026-11-30): boards the player can counter send the index again (~12 KB gzipped a side at 1,500 cards); boards awaiting the friend send none. `_board.html.erb` back to `if editor`, the in-place test restored. |
+| The read-only GET computes the whole editor without rendering it | medium | bad_plan → resolved | Moot once the counterable board renders the index again. |
+| Matrix rows without a test: live refresh with an index, stored draft or prefill line off screen, failed faces keep their placeholder | low | defer | Logged in deferred-work. |
+| Acceptance 2's line card sits on the first picker page | low | defer | Logged in deferred-work; lines read the index whatever is drawn. |
+
+## Implementation Notes
+
+Integrated as 5ff56ea1, review patch 8e72a488. Measured at 1,500 cards a side: new-trade HTML 376 KB (38 KB gzipped), each side's index 156 KB (12 KB gzipped), down from ~3 MB of stash HTML. `trade_suggestion_boards_test.rb:88` fails the same way on the commit before this lot: pre-existing, logged in deferred-work.
 
 ## Verification
 

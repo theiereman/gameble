@@ -3,13 +3,13 @@ title: 'Market lists load their rows page by page'
 type: 'feature'
 ticket: ''
 created: '2026-11-30'
-status: 'in-progress'
+status: 'built'
 baseline_revision: 'f7dd593e226157a4ae89b704cf6eb841869d1ced'
 route: 'full'
 route_source: 'auto'
-review: ''
-review_source: ''
-lenses_ran: []
+review: 'quick'
+review_source: 'pinned'
+lenses_ran: ['quick']
 review_loop_iteration: 0
 context:
   - '{project-root}/AGENTS.md'
@@ -73,6 +73,21 @@ context:
 ## Design Notes
 
 Page size 30 rows. Where the screen already builds the full Array in Ruby for its summary or sort (buyers, my orders, my bids), slice it with pagy `:offset`; where the order lives in SQL (my sales open group, order form) a SQL offset is fine as long as summaries keep their own count.
+
+## Review Triage Log
+
+Pass 1 (quick): high 1, medium 1, low 2, false 0, maybe-false 0.
+
+| Finding | Verdict | Route | Evidence |
+|---|---|---|---|
+| Groups lose rows and a heading, or repeat a heading with duplicate ids, when the group boundary moves between page loads (bids and orders end on their own) | high | patch | `MarketRowPage` decided `opens` from the offset alone. Every group now renders from page 1 with its list (hidden by CSS until it holds a row), and stream pages only append to `…-<group>-rows`. |
+| A stream page past the end re-sends the last page, appending its rows again | medium | patch | `row_page` returns no row for a stream asking past the last page. |
+| Test name claims "three hundred-odd" sales for 31 | low | patch | Renamed. |
+| Order form nav borrows `.market-screen__pages` | low | patch | Fixed by the shared `layouts/_list_more` (`.list-more`). |
+
+## Implementation Notes
+
+Integrated as ca489716 (a block-local variable fixed in a test), review patches f765b0a0. Deviation kept: screens answer a stream only when `page` is present, because a Turbo form redirect still prefers a stream. "My sales" still loads every open listing per page before slicing.
 
 ## Verification
 

@@ -3,13 +3,13 @@ title: 'The deck editor narrows its collection locally, from a compact index'
 type: 'feature'
 ticket: ''
 created: '2026-11-30'
-status: 'in-progress'
+status: 'built'
 baseline_revision: 'b7e8d08c22a9e7eed44b51736702a5c06ab31d9a'
 route: 'full'
 route_source: 'auto'
-review: ''
-review_source: ''
-lenses_ran: []
+review: 'quick'
+review_source: 'pinned'
+lenses_ran: ['quick']
 review_loop_iteration: 0
 context:
   - '{project-root}/AGENTS.md'
@@ -65,6 +65,25 @@ context:
 **Acceptance Criteria:**
 - Given 1,500 cards, when the player types a search, picks a trump or a sort, then the list changes with no network request.
 - Given 1,500 cards, when the editor opens, then the HTML stays ≲ 250 KB and the index ≤ 60 KB gzipped.
+
+## Review Triage Log
+
+Pass 1 (quick): high 1, medium 3, low 3, false 0, maybe-false 0.
+
+| Finding | Verdict | Route | Evidence |
+|---|---|---|---|
+| After a sort, a gap or choosing a recommendation, the keyboard stop can sit on a hidden or undrawn card, leaving the grid unreachable by keyboard | high | patch | `sortBy`, `chooseGap`, `filterBy` keep the active card only while shown (`withActiveShown`); `choose` moves it only to a shown card. |
+| A face the server does not answer is asked again on every keystroke, sort or filter | medium | patch | Unanswered refs wait until they leave and come back on screen. |
+| Recommendation cases of the dropped Ruby test not ported (well-known first, obscure last, cap of twelve, ties to the most popular) | medium | patch | Added to `deck_editor.test.ts` and `deck_collection_order.test.ts`. |
+| The collection count no longer follows the search or trump | medium | patch | `total` target written from `matches`. |
+| A second load-more pattern and label (`.deck-collection__more`, "Show more cards") | low | patch | Uses `.list-more` and `layouts.list_more.more`. |
+| Recommendations recompute at once but from the coverage of the last save | low | defer | Same as before paging; coverage comes from the server. Logged. |
+| Sort options keep `?sort=` hrefs the server ignores | low | defer | Only middle-click is affected. Logged. |
+| Behaviour comment in `deck_recommendations.ts` | low | patch | Removed. |
+
+## Implementation Notes
+
+Integrated as 7412a00b (a test matched an uppercase chip case-sensitively), review patch d931e159. Measured at 1,500 cards: HTML 231 KB (25 KB gzipped), index 82 KB (10 KB gzipped). Recommendations computed in the browser (author, 2026-11-30).
 
 ## Verification
 
