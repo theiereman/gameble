@@ -5,13 +5,13 @@
     <ul class="me-choices">
       <%= render "own_profiles/title_choice", label: t("personalizations.show.profile_title.none"), value: "", worn: active.nil? %>
       <% if apart %>
-        <%= render "own_profiles/title_choices", titles: [ apart ], active: %>
+        <%= render "own_profiles/title_choices", titles: [ apart ], active: active %>
       <% end %>
     </ul>
     <div id="me-title-ranks" class="me-sheet__ranks">
-      <%= render "own_profiles/title_ranks", titles: rows, active: %>
+      <%= render "own_profiles/title_ranks", titles: rows, active: active %>
     </div>
-    <%= render "own_profiles/title_pages", pagy: %>
+    <%= render "own_profiles/title_pages", pagy: pagy %>
     <% if pagy.count.zero? %>
       <p class="me-sheet__note"><%= t("personalizations.show.profile_title.empty") %></p>
     <% end %>

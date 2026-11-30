@@ -4,7 +4,7 @@
   <% if listings.any? %>
     <p class="order-form__lead"><%= t("market.orders.new.auctions") %></p>
     <ul id="order-listings" class="order-listings">
-      <%= render "market/orders/listings", listings: %>
+      <%= render "market/orders/listings", listings: listings %>
     </ul>
     <%= render "market/row_pages", pagy:, id: "order-listing-pages" %>
   <% elsif archive_offers.any? %>
