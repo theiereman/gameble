@@ -5,7 +5,7 @@ module Accounts
     def call(staff:, version:, state: "draft", **texts)
       version = step validate_version(version)
       texts = step validate_texts(texts)
-      step require_complete_if_ready(state, texts)
+      step require_complete_if_published(state, texts)
 
       transaction do
         note = ReleaseNote.create_with(**texts, state:).find_or_create_by!(version: version.to_s)

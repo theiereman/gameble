@@ -73,6 +73,29 @@ class Accounts::ReleaseNotesTest < ActiveSupport::TestCase
     assert_nil live.("v1.3.0-rc.2")
   end
 
+  test "a quiet note joins the history and settles its release, but the hub keeps the ready note before it" do
+    ready("v1.3.0")
+    quiet = create(version: "v1.3.1", state: "quiet", **complete).value!
+    running = version("v1.3.1")
+
+    assert_equal %w[v1.3.1 v1.3.0], Accounts::ReleaseNotes.published(running:).map(&:version)
+    assert_equal "v1.3.0", Accounts::ReleaseNotes.live(running:).version
+    assert_nil Accounts::ReleaseNotes.missing(running:)
+    assert_equal :incomplete_release_note, create(version: "v1.3.2", state: "quiet", **complete(body_en: "")).failure
+    assert_predicate quiet, :quiet?
+  end
+
+  test "a note being prepared is no one's to choose, and finishes once, as a draft" do
+    note = create(state: "preparing", **complete).value!
+    finish = ->(texts) { Accounts::FinishReleaseNotePreparation.new.call(staff: @administrator, release_note: note, texts:) }
+    assert_equal :invalid_release_note_state,
+      Accounts::ChangeReleaseNoteState.new.call(staff: @administrator, release_note: note, state: "preparing").failure
+
+    assert_predicate finish.(complete(title_fr: "x" * 81)).value!, :draft?
+    assert_equal "Titre", note.reload.title_fr
+    assert_equal :release_note_not_preparing, finish.(complete).failure
+  end
+
   test "a player sees the live note once; a new account sees it too" do
     note = ready("v1.3.0")
     running = version("v1.3.0")

@@ -8,7 +8,7 @@ module Accounts
 
       transaction do
         note.lock!
-        step require_complete_if_ready(note.state, texts)
+        step require_complete_if_published(note.state, texts)
         note.update!(texts)
         step publish_change(ReleaseNoteEdited.new(data: { release_note_id: note.id, staff_id: staff.id }))
         note

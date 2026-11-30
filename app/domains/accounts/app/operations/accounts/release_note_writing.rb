@@ -11,8 +11,8 @@ module Accounts
       release_note.is_a?(ReleaseNote) && release_note.persisted? ? Success(release_note) : Failure(:release_note_not_found)
     end
 
-    def require_complete_if_ready(state, texts)
-      state.to_s != "ready" || ReleaseNote.complete?(texts) ? Success(state) : Failure(:incomplete_release_note)
+    def require_complete_if_published(state, texts)
+      ReleaseNote::PUBLISHED_STATES.exclude?(state.to_s) || ReleaseNote.complete?(texts) ? Success(state) : Failure(:incomplete_release_note)
     end
 
     def publish_change(event)

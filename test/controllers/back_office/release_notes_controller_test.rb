@@ -2,6 +2,7 @@ require "test_helper"
 require_relative "../../support/hidden_back_office"
 require_relative "../../support/steam_sign_in"
 require_relative "../../support/running_release"
+require_relative "../../support/claude_writer_stubs"
 
 module BackOffice
   # The release notes of the back-office, administrators only: one per
@@ -11,6 +12,8 @@ module BackOffice
     include HiddenBackOffice
     include SteamSignIn
     include RunningRelease
+    include ClaudeWriterStubs
+    include ActiveJob::TestHelper
 
     setup do
       @administrator = accounts_players(:administrator)
@@ -50,7 +53,26 @@ module BackOffice
       assert_includes response.body, newer.token
     end
 
+    test "with Claude, writing a note leaves it to a job to prepare and comes back to the list" do
+      with_anthropic_key
+      stub_github(tags: %w[v1.3.0-rc.2 v1.2.1], range: "v1.2.1...v1.3.0-rc.2", subjects: [ "feat(booster): a capsule opens at once" ])
+      sign_in(@administrator)
+
+      post back_office_release_notes_path(locale: :fr), params: { version: "v1.3.0" }
+
+      note = Accounts::ReleaseNotes.by_version("v1.3.0")
+      assert_redirected_to "/fr/back-office/release-notes"
+      assert_predicate note, :preparing?
+      assert_equal "## Nouveautés\n- A capsule opens at once", note.body_fr
+      assert_enqueued_with(job: PrepareReleaseNoteJob, args: [ @administrator, note.token ])
+      assert_match(/Claude condense les commits de v1.3.0/, flash[:notice])
+      follow_redirect!
+      assert_select "[data-release-note-version='v1.3.0'][data-release-note-state=preparing]", /Claude la prépare/
+      assert_select "turbo-cable-stream-source[signed-stream-name]"
+    end
+
     test "writing a note drafts it from the release's commits and opens its editor" do
+      without_anthropic_key
       stub_github(tags: %w[v1.3.0-rc.2 v1.2.1], range: "v1.2.1...v1.3.0-rc.2", subjects: [ "feat(booster): a capsule opens at once", "docs: notes" ])
       sign_in(@administrator)
 

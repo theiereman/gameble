@@ -5,12 +5,14 @@ module Accounts
     TITLE_LENGTH = 80
     BODY_LENGTH = 1500
     TEXTS = %i[title_fr title_en body_fr body_en].freeze
+    PUBLISHED_STATES = %w[ready quiet].freeze
+    CHOSEN_STATES = %w[draft ready quiet skipped].freeze
 
     has_secure_token :token, length: 24
 
     has_many :reads, class_name: "Accounts::ReleaseNoteRead", inverse_of: :release_note, dependent: nil
 
-    enum :state, { draft: "draft", ready: "ready", skipped: "skipped" }, validate: true
+    enum :state, { preparing: "preparing", draft: "draft", ready: "ready", quiet: "quiet", skipped: "skipped" }, validate: true
 
     def self.stream_name
       "Accounts::ReleaseNotes"

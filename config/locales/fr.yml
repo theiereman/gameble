@@ -780,6 +780,7 @@ fr:
       create:
         created: "La note est créée, préremplie avec %{features} nouveautés et %{fixes} corrections tirées des commits entre %{since} et %{head}. Réécrivez-les pour les joueurs."
         created_blank: "La note est créée. GitHub n'a pas donné les commits de la version : écrivez-la de zéro."
+        preparing: "Claude condense les commits de %{version} et les traduit : la note s'affiche ici en brouillon à relire d'ici une minute. Si Claude n'y arrive pas, le brouillon part des commits."
         skipped: "%{version} n'a pas besoin de note : le rappel a disparu."
       edit:
         body: Texte
@@ -787,7 +788,9 @@ fr:
         heading: "La note de %{version}"
         intro:
           draft: "Un brouillon : les joueurs ne voient rien. Marquez-la prête une fois écrite dans les deux langues."
+          preparing: "Claude prépare encore cette note : ce que vous écrivez maintenant peut être remplacé quand il aura fini."
           ready: "Prête : les joueurs la voient une fois, sur le hub, dès que la production tourne cette version ou une suivante sans note à elle. Jamais sur une version candidate."
+          quiet: "Dans l'historique seulement : les joueurs la trouvent parmi les notes de version dès que la production tourne cette version, mais le hub ne la montre pas."
           skipped: "Cette version n'a pas besoin de note : les joueurs ne voient rien pour elle."
         locales:
           en: English
@@ -800,6 +803,7 @@ fr:
         title: Titre
         to_draft: "Repasser en brouillon"
         to_ready: "Marquer prête"
+        to_quiet: "Historique seulement, pas sur le hub"
         to_skipped: "Pas de note pour cette version"
       index:
         create: "Écrire la note"
@@ -818,7 +822,9 @@ fr:
         states:
           draft: Brouillon
           live: "Affichée"
+          preparing: "Claude la prépare"
           ready: "Prête"
+          quiet: "Historique seulement"
           skipped: "Sans note"
         untitled: "Sans titre"
         version: Version
@@ -827,6 +833,7 @@ fr:
       states_changed:
         draft: "La note de %{version} repasse en brouillon."
         ready: "La note de %{version} est prête."
+        quiet: "La note de %{version} rejoint l'historique sans s'afficher sur le hub."
         skipped: "%{version} n'a pas besoin de note."
     duels:
       no_value: "—"
@@ -5351,6 +5358,7 @@ fr:
       invalid_feedback: "Écrivez votre feedback en 1000 caractères au plus."
       unknown_feature: "Cette fonctionnalité n'est pas ouverte aux feedbacks."
       incomplete_release_note: "Une note prête a besoin de son titre et de son texte dans les deux langues."
+      release_note_not_preparing: "Cette note n'est plus en préparation."
       invalid_release_note: "Un titre fait 80 caractères au plus, un texte 1500."
       invalid_release_note_state: "Cet état n'existe pas."
       invalid_release_version: "Écrivez la version sous la forme vMAJEUR.MINEUR.CORRECTIF, comme v1.3.0."

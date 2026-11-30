@@ -365,6 +365,7 @@ en:
       create:
         created: "The note is created, prefilled with %{features} new features and %{fixes} fixes from the commits between %{since} and %{head}. Rewrite them for players."
         created_blank: "The note is created. GitHub did not give the release's commits: write it from scratch."
+        preparing: "Claude is condensing the commits of %{version} and translating them: the note shows here as a draft to check within a minute. If Claude cannot, the draft starts from the commits."
         skipped: "%{version} needs no note: the reminder is gone."
       edit:
         body: Text
@@ -372,7 +373,9 @@ en:
         heading: "The note of %{version}"
         intro:
           draft: "A draft: players see nothing. Mark it ready once it is written in both languages."
+          preparing: "Claude is still preparing this note: what you write now may be replaced when it finishes."
           ready: "Ready: players see it once, on the hub, as soon as production runs this release or a later one without its own note. Never on a release candidate."
+          quiet: "In the history only: players find it among the release notes once production runs this release, but the hub does not show it."
           skipped: "This release needs no note: players see nothing for it."
         locales:
           en: English
@@ -385,6 +388,7 @@ en:
         title: Title
         to_draft: "Back to draft"
         to_ready: "Mark ready"
+        to_quiet: "History only, not on the hub"
         to_skipped: "No note for this release"
       index:
         create: "Write the note"
@@ -402,7 +406,9 @@ en:
         states:
           draft: Draft
           live: "Shown now"
+          preparing: "Claude prepares it"
           ready: "Ready"
+          quiet: "History only"
           skipped: "No note"
         untitled: "Untitled"
         version: Version
@@ -411,6 +417,7 @@ en:
       states_changed:
         draft: "The note of %{version} is back to draft."
         ready: "The note of %{version} is ready."
+        quiet: "The note of %{version} joins the history without showing on the hub."
         skipped: "%{version} needs no note."
     duels:
       no_value: "—"
@@ -2234,6 +2241,7 @@ en:
       invalid_feedback: "Write your feedback in 1000 characters at most."
       unknown_feature: "That feature is not open to feedback."
       incomplete_release_note: "A ready note needs its title and its text in both languages."
+      release_note_not_preparing: "This note is no longer being prepared."
       invalid_release_note: "A title holds 80 characters at most, a text 1500."
       invalid_release_note_state: "That state does not exist."
       invalid_release_version: "Write the version as vMAJOR.MINOR.PATCH, like v1.3.0."

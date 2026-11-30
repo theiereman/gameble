@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_30_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_30_140001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -157,7 +157,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_120000) do
     t.index ["token"], name: "index_accounts_release_notes_on_token", unique: true
     t.index ["version"], name: "index_accounts_release_notes_on_version", unique: true
     t.check_constraint "char_length(title_fr::text) <= 80 AND char_length(title_en::text) <= 80 AND char_length(body_fr) <= 1500 AND char_length(body_en) <= 1500", name: "accounts_release_notes_length_check"
-    t.check_constraint "state::text = 'draft'::text OR state::text = 'ready'::text OR state::text = 'skipped'::text", name: "accounts_release_notes_state_check"
+    t.check_constraint "state::text = 'preparing'::text OR state::text = 'draft'::text OR state::text = 'ready'::text OR state::text = 'quiet'::text OR state::text = 'skipped'::text", name: "accounts_release_notes_state_check"
     t.check_constraint "version::text ~ '^v[0-9]+\\.[0-9]+\\.[0-9]+$'::text", name: "accounts_release_notes_version_check"
   end
 

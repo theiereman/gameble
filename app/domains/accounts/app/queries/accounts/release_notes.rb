@@ -17,15 +17,16 @@ module Accounts
     end
 
     # The note production shows now: the newest ready one written for the running release or one before it.
+    # A quiet note never shows on the hub; it only joins the history.
     def self.live(running:)
-      published(running:).first
+      published(running:).find(&:ready?)
     end
 
-    # Every ready note written for the running release or one before it, newest first.
+    # Every ready or quiet note written for the running release or one before it, newest first.
     def self.published(running:)
       return [] unless running
 
-      ReleaseNote.ready.select { it.release_version <= running }.sort_by(&:release_version).reverse
+      ReleaseNote.where(state: ReleaseNote::PUBLISHED_STATES).select { it.release_version <= running }.sort_by(&:release_version).reverse
     end
 
     def self.unseen_by(player, running:)
@@ -33,9 +34,9 @@ module Accounts
       note if note && player && !ReleaseNoteRead.exists?(release_note_id: note.id, player_id: player.id)
     end
 
-    # The running release when no note was made ready for it nor marked as needing none.
+    # The running release when no note was published for it nor marked as needing none.
     def self.missing(running:)
-      running if running && !ReleaseNote.where(version: running.to_s, state: %w[ready skipped]).exists?
+      running if running && !ReleaseNote.where(version: running.to_s, state: [ *ReleaseNote::PUBLISHED_STATES, "skipped" ]).exists?
     end
   end
 end

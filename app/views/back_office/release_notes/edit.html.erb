@@ -53,7 +53,7 @@
   <section class="stack" aria-labelledby="release-note-state-heading">
     <h2 id="release-note-state-heading"><%= t(".state_heading") %></h2>
     <p class="announcement-editor__actions">
-      <% (Accounts::ReleaseNote.states.keys - [ @release_note.state ]).each do |state| %>
+      <% (Accounts::ReleaseNote::CHOSEN_STATES - [ @release_note.state ]).each do |state| %>
         <%= render ButtonComponent.new(variant: state == "ready" ? :primary : :secondary, size: :small, method: :post,
               href: state_back_office_release_note_path(token: @release_note.token), params: { state: }) do %><%= t(".to_#{state}") %><% end %>
       <% end %>

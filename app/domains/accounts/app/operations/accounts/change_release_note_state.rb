@@ -8,7 +8,7 @@ module Accounts
 
       transaction do
         note.lock!
-        step require_complete_if_ready(state, note.texts)
+        step require_complete_if_published(state, note.texts)
         note.update!(state:)
         step publish_change(ReleaseNoteStateChanged.new(data: { release_note_id: note.id, staff_id: staff.id, state: }))
         note
@@ -18,7 +18,7 @@ module Accounts
     private
 
     def require_state(state)
-      ReleaseNote.states.key?(state.to_s) ? Success(state.to_s) : Failure(:invalid_release_note_state)
+      ReleaseNote::CHOSEN_STATES.include?(state.to_s) ? Success(state.to_s) : Failure(:invalid_release_note_state)
     end
   end
 end

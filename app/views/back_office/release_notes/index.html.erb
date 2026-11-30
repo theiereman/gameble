@@ -1,5 +1,7 @@
 <% content_for :back_button, true %>
 
+<%= turbo_stream_from BackOffice::ReleaseNotesController::LIST_STREAM %>
+
 <div class="stack">
   <h1><%= t(".heading") %></h1>
 

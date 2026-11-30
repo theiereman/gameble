@@ -3,6 +3,7 @@ module BackOffice
     PREVIEW_ID = "release-note-preview".freeze
     ASSISTANT_STATUS_ID = "release-note-assistant-status".freeze
     REVIEW_ID = "release-note-review".freeze
+    LIST_STREAM = "back-office-release-notes".freeze
 
     rate_limit to: 30, within: 1.minute, only: %i[create save state], name: "save"
     rate_limit to: 240, within: 1.minute, only: :preview, name: "preview"
@@ -93,12 +94,20 @@ module BackOffice
 
       def create_draft
         changes = Accounts::ReleaseVersion.parse(params[:version])&.then { Accounts::GithubReleaseChanges.for(it) }
+        return create_preparing(changes) if changes.present? && Accounts::ClaudeWriter.available?
+
         result = Accounts::CreateReleaseNote.new.call(staff: current_player, version: params[:version], **draft_texts(changes))
         if result.success?
           redirect_to edit_back_office_release_note_path(token: result.value!.token), notice: prefill_notice(changes), status: :see_other
         else
           redirect_refused Accounts::CreateReleaseNote, result, back_office_release_notes_path
         end
+      end
+
+      def create_preparing(changes)
+        result = Accounts::CreateReleaseNote.new.call(staff: current_player, version: params[:version], state: "preparing", **draft_texts(changes))
+        PrepareReleaseNoteJob.perform_later(current_player, result.value!.token) if result.success?
+        respond(result, Accounts::CreateReleaseNote, t("back_office.release_notes.create.preparing", version: params[:version]))
       end
 
       def draft_texts(changes)
