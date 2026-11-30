@@ -5,6 +5,7 @@ module TradesHelper
   CARD_KEY = /\A(.+)--s(\d{1,9})\z/
   PICKER_CHIPS = { friend: %w[duplicates missing shared], own: %w[duplicates missing available] }.freeze
   BOARD_CHILDREN = %w[trade-board-send].freeze
+  PICK_ROW = %i[key title rarity genre goals owned reserved max copies other_copies label tag available price decks].freeze
   BOARD_ACTIONS = {
     "trade-board-side" => { add: :openPicker, remove: :removeLine, quantity: :setLineQuantity },
     "trade-board-picker" => { toggle: :togglePick, quantity: :setPickQuantity, filter: :setFilter,
@@ -224,6 +225,16 @@ module TradesHelper
     trade_pick_text(:available, count) { t("trade_board.available", count:) }
   end
 
+  def trade_picker_index(side, picks)
+    rows = picks.map { trade_pick_row(it) }
+    tag.script(ERB::Util.json_escape(JSON.generate(rows)).html_safe, type: "application/json", data: { trade_board_target: "index", side: })
+  end
+
+  def trade_price_templates
+    prices = { priced: Game::Market::EditionPrices::Price.new(average: 0, sales_used: 0), none: Game::Market::EditionPrices::NO_SALE }
+    safe_join(prices.map { |sale, price| tag.template(trade_card_price(price), data: { trade_board_target: "price", sale: }) })
+  end
+
   def trade_picker_extra_offers(editor)
     editor.slice(:friend, :own).transform_values do |board_side|
       picks = board_side[:picks]
@@ -240,6 +251,31 @@ module TradesHelper
   private
     def trade_pick_text(kind, value)
       (@trade_pick_texts ||= {})[[ kind, value ]] ||= yield
+    end
+
+    def trade_pick_row(pick)
+      view = pick.view
+      [ pick.key, view.title, view.rarity, view.genre, trade_pick_goals(pick), pick.owned, pick.reserved, pick.max, pick.copies, pick.other_copies,
+        trade_pick_label(pick), trade_pick_tag(pick), trade_pick_available(pick), trade_pick_price(pick.price), trade_pick_decks(pick) ]
+    end
+
+    def trade_pick_tag(pick)
+      if pick.decked? then t("decks.holding.tag")
+      elsif pick.reserved.positive? then trade_pick_reserved(pick)
+      end
+    end
+
+    def trade_pick_price(price)
+      return if price.nil?
+      return [] if price.no_sale?
+
+      trade_pick_text(:price_row, price.average) { [ picoins(price.average), picoins_label(price.average) ] }
+    end
+
+    def trade_pick_decks(pick)
+      return unless pick.decked?
+
+      [ deck_holding_names(pick.decks), deck_removal_dialog_id(deck_removal_ref(pick.view)), t("decks.holding.remove_label", card: pick.view.title) ]
     end
 
     def trade_board_side(side, held:, other_held:, picks:, prices:, received:, decks: {})

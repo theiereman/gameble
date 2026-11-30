@@ -3,6 +3,7 @@ require_relative "../support/steam_sign_in"
 require_relative "../support/counting_rate_limit"
 require_relative "../support/decks"
 require_relative "../support/market"
+require_relative "../support/trade_picker_index"
 
 # A copy a deck blocks, on the screens that count free copies: its owner sees which decks hold it and frees it there,
 # through one form that takes the edition out of every deck; a friend sees the copy as absent and cannot ask for it.
@@ -11,6 +12,7 @@ class DeckBlockedCopiesTest < ActionDispatch::IntegrationTest
   include CountingRateLimit
   include Decks
   include MarketSettings
+  include TradePickerIndex
 
   def sign_in_origin = "/fr"
 
@@ -43,12 +45,8 @@ class DeckBlockedCopiesTest < ActionDispatch::IntegrationTest
     get new_trade_path(locale: :fr, friend: @friend.token)
 
     assert_response :success
-    assert_select ".trade-pick[data-side='friend'][data-key='#{key_of(lone)}'][data-max='0']" do
-      assert_select ".trade-pick__toggle[aria-disabled='true']"
-      assert_select ".trade-pick__reserved", 0
-      assert_select ".deck-holding", 0
-    end
-    assert_select ".trade-pick[data-side='friend'][data-key='#{key_of(pair)}'][data-max='1'][data-copies='1']"
+    assert_equal [ 0, nil, nil ], picker_card(:friend, key_of(lone)).values_at(:max, :tag, :decks)
+    assert_equal [ 1, 1 ], picker_card(:friend, key_of(pair)).values_at(:max, :copies)
     assert_no_match(/Vieux briscards/, response.body)
 
     assert_no_difference -> { Game::Trade.count } do
@@ -66,13 +64,14 @@ class DeckBlockedCopiesTest < ActionDispatch::IntegrationTest
 
     get new_trade_path(locale: :fr, friend: @friend.token)
 
-    assert_select ".trade-pick[data-side='own'][data-key='#{key_of(card)}'][data-max='0']" do
-      assert_select ".trade-pick__reserved", "Dans un deck"
-      assert_select ".trade-pick__toggle[aria-label*=?]", "dans un deck : Vieux briscards, Nouveaux venus"
-      assert_no_match(/réservé ailleurs/, css_select(".trade-pick__toggle").sole["aria-label"])
-      assert_select ".deck-holding__names", "Dans : Vieux briscards, Nouveaux venus"
-      assert_select "button[data-controller='dialog-opener'][data-dialog-opener-dialog-value=?][aria-label=?]", dialog_id(card),
-        "Retirer Portal des decks", text: "Retirer des decks"
+    pick = picker_card(:own, key_of(card))
+    assert_equal [ 0, "Dans un deck" ], pick.values_at(:max, :tag)
+    assert_includes pick[:label], "dans un deck : Vieux briscards, Nouveaux venus"
+    assert_no_match(/réservé ailleurs/, pick[:label])
+    assert_equal [ "Dans : Vieux briscards, Nouveaux venus", dialog_id(card), "Retirer Portal des decks" ], pick[:decks]
+    assert_select "template[data-trade-board-picker-target='pickTemplate'] .trade-pick__foot .deck-holding" do
+      assert_select ".deck-holding__names"
+      assert_select "button[data-controller='dialog-opener'][data-dialog-opener-dialog-value]", text: "Retirer des decks"
     end
     assert_select "dialog#trade-picker ##{dialog_id(card)}, form#trade-draft-form ##{dialog_id(card)}", 0
     assert_select "dialog##{dialog_id(card)}[data-controller='dialog']" do
@@ -85,19 +84,17 @@ class DeckBlockedCopiesTest < ActionDispatch::IntegrationTest
     assert_no_match(/data-[a-z-]*id="\d+"/, response.body)
   end
 
-  test "on a trade the friend proposed, the player's board names the decks of their decked card" do
+  test "on a trade the friend proposed, the player's counter board names the decks of their decked card" do
     card = ranked_cards(@player, 1, quantity: 2, titles: [ "Portal" ]).sole
     put_in(deck(@player, "Vieux briscards"), card)
     trade = Game::ProposeTrade.new.call(player: @friend, recipient: @player, offer: {}, request: { card => 1 }).value!
     sign_in(@player)
 
-    get trade_path(locale: :fr, token: trade.token)
+    get counter_trade_path(locale: :fr, token: trade.token)
 
     assert_response :success
-    assert_select ".trade-pick[data-side='own'][data-key='#{key_of(card)}'][data-max='1']" do
-      assert_select ".trade-pick__reserved", "Dans un deck"
-      assert_select ".deck-holding__names", "Dans : Vieux briscards"
-    end
+    pick = picker_card(:own, key_of(card))
+    assert_equal [ 1, "Dans un deck", "Dans : Vieux briscards" ], [ *pick.values_at(:max, :tag), pick[:decks].first ]
     assert_select "dialog#trade-picker ##{dialog_id(card)}", 0
     assert_select "dialog##{dialog_id(card)} input[name=ref][value=?]", ref_of(card)
   end

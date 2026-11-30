@@ -74,11 +74,11 @@
       <ul class="trade-picker__grid" aria-labelledby="trade-picker-title" data-trade-board-picker-target="grid"
           data-action="keydown->trade-board-picker#keydown" hidden></ul>
       <div class="trade-picker__more" aria-hidden="true" data-trade-board-picker-target="more" hidden></div>
-      <ul class="trade-picker__stash" data-trade-board-picker-target="stash" hidden>
-        <% editor.slice(:friend, :own).each do |side, board_side| %>
-          <%= render partial: "trades/pick", collection: board_side[:picks], as: :pick, locals: { side: } %>
-        <% end %>
-      </ul>
+      <% editor.slice(:friend, :own).each do |side, board_side| %>
+        <%= trade_picker_index(side, board_side[:picks]) %>
+      <% end %>
+      <template data-trade-board-picker-target="pickTemplate"><%= render "trades/pick" %></template>
+      <%= trade_price_templates if editor[:priced] %>
     </div>
     <p class="trade-picker__refusal" role="alert"><span data-trade-board-picker-target="refusal" hidden><b><%= t("trade_board.limit_title") %></b> · <%= t("trade_board.limit_text") %></span></p>
     <div class="trade-picker__actions">

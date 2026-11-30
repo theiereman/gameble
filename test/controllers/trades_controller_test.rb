@@ -4,6 +4,7 @@ require_relative "../support/steam_sign_in"
 require_relative "../support/holdings"
 require_relative "../support/custom_sets"
 require_relative "../support/game_sets"
+require_relative "../support/trade_picker_index"
 
 class TradesControllerTest < ActionDispatch::IntegrationTest
   include Holdings
@@ -11,6 +12,7 @@ class TradesControllerTest < ActionDispatch::IntegrationTest
   include GameSets
   include CountingRateLimit
   include SteamSignIn
+  include TradePickerIndex
 
   def sign_in_origin = "/fr"
 
@@ -443,11 +445,7 @@ class TradesControllerTest < ActionDispatch::IntegrationTest
     assert_equal 0, holding(@bob, @depths).reserved
   end
 
-  def board_cards(side)
-    css_select(".trade-picker [data-trade-board-target='card'][data-side='#{side}']").map do |card|
-      [ card["data-key"], *%w[owned reserved max copies other-copies].map { card["data-#{it}"].to_i } ]
-    end
-  end
+  def board_cards(side) = picker_index(side).map { it.values_at(:key, :owned, :reserved, :max, :copies, :other_copies) }
 
   def board_lines = css_select("[data-trade-board-target='line']").map { [ it["data-side"], it["data-key"], it["data-quantity"].to_i ] }
 
@@ -492,8 +490,9 @@ class TradesControllerTest < ActionDispatch::IntegrationTest
     end
     assert_equal [ [ "tin-soldier--s1", 1, 0, 1, 1, 3 ], [ "portal--s1", 3, 1, 2, 2, 0 ] ], board_cards(:own)
     assert_equal [ [ "tin-soldier--s1", 3, 0, 3, 3, 1 ], [ "blue-depths--s1", 2, 0, 2, 2, 0 ] ], board_cards(:friend)
-    assert_select ".trade-pick[data-side='own'][data-key='portal--s1'] .trade-pick__toggle[aria-pressed='false'][aria-label=?]",
-      "Portal, 3 exemplaires, 1 réservé ailleurs"
+    assert_equal "Portal, 3 exemplaires, 1 réservé ailleurs", picker_card(:own, "portal--s1")[:label]
+    assert_select ".trade-pick", 1, "the picker sends one empty item to draw its cards from"
+    assert_select "template[data-trade-board-picker-target='pickTemplate'] .trade-pick .trade-pick__toggle[aria-pressed='false']:not([aria-label])"
     assert_select ".trade-pick .card", 0, "no card of the picker carries its face"
 
     assert_equal [ [ "friend", "blue-depths--s1", 1 ], [ "own", "portal--s1", 2 ] ], board_lines
@@ -506,6 +505,29 @@ class TradesControllerTest < ActionDispatch::IntegrationTest
     assert_equal({ "zero" => "0 carte", "one" => "%{count} carte", "other" => "%{count} cartes" }, strings.fetch("cards"))
     assert_equal "Retirer %{title}", strings.fetch("remove")
     assert_no_match(/style=|card_season_id|trade[_-]id|name="[^"]*(?:trade|_id)[^"]*"[^>]*\svalue="#{trade.id}"/, board.to_html)
+  end
+
+  test "the counter board sends each side's whole collection as an index and draws no picker card; the read-only board sends no index" do
+    _season, cards = published_cards(TradesHelper::FACES_PER_REQUEST + 4)
+    hold_all(@alice, cards)
+    trade = propose(@bob, @alice, offer: { @depths => 1 }, request: { cards.last => 1 })
+    sign_in @alice
+
+    get trade_path(token: trade.token, locale: :fr)
+    assert_response :success
+    assert_select "script[data-trade-board-target=index]", 0
+    assert_select "#trade-picker", 0
+
+    get counter_trade_path(token: trade.token, locale: :fr)
+    assert_response :success
+    own = picker_index(:own)
+    assert_equal cards.size + 2, own.size
+    assert_equal [ "blue-depths--s1" ], picker_index(:friend).map { it[:key] }
+    line = board_lines.find { it.first == "own" }
+    assert_includes own.map { it[:key] }, line.second
+    assert_select ".trade-side--own.trade-side--editing li[data-key=?] .trade-card__remove[aria-label^='Retirer Seed']", line.second
+    assert_select ".trade-pick", 1, "only the item every picker card is drawn from"
+    assert_no_match(/card_season_id|"id"/, css_select("script[data-trade-board-target=index]").map(&:text).join)
   end
 
   def get_faces(keys)
@@ -569,7 +591,8 @@ class TradesControllerTest < ActionDispatch::IntegrationTest
 
     get new_trade_path(friend: @bob.token, locale: :fr)
     assert_response :success
-    assert_select ".trade-pick__toggle[aria-label$=?]", "Objectif 1", minimum: 1
+    labels = (picker_index(:friend) + picker_index(:own)).map { it[:label] }
+    assert labels.any? { it.end_with?("Objectif 1") }
 
     get counter_trade_path(token: trade.token, locale: :fr)
     assert_response :success
@@ -703,8 +726,7 @@ class TradesControllerTest < ActionDispatch::IntegrationTest
     assert_select "template[data-trade-board-target='face']", 0
     assert_equal [ "blue-depths--s1" ], board_cards(:friend).map(&:first)
     assert_equal [ [ "tin-soldier--s1", 0 ], [ "portal--s1", 3 ] ], board_cards(:own).map { it.values_at(0, 3) }
-    assert_select ".trade-pick[data-key='tin-soldier--s1'] .trade-pick__card--unavailable .trade-pick__toggle[aria-disabled='true']"
-    assert_select ".trade-pick[data-key='tin-soldier--s1'] .trade-pick__reserved", "Réservée"
+    assert_equal [ 0, "Réservée" ], picker_card(:own, "tin-soldier--s1").values_at(:max, :tag)
   end
 
   test "the draft board wires every child action and outlet from its root, and carries no style" do
@@ -781,10 +803,9 @@ class TradesControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ token ], chips.call(:own, :goal)
     assert_select "#trade-picker-filter-sheet fieldset[data-for=own] legend", "Objectifs"
     assert_select "#trade-picker-filter-sheet fieldset[data-for=own] legend", "Genre"
-    cards = css_select(".trade-picker [data-trade-board-target='card']").to_h { [ it["data-key"], it.attributes.slice("data-genre", "data-goals").transform_values(&:value) ] }
-    assert_equal({ "data-genre" => "puzzle", "data-goals" => token }, cards.fetch("portal--s1"))
-    assert_equal({ "data-genre" => "horror", "data-goals" => token }, cards.fetch("blue-depths--s1"))
-    assert_equal({ "data-goals" => "" }, cards.fetch("tin-soldier--s1"))
+    assert_equal [ "puzzle", token ], picker_card(:own, "portal--s1").values_at(:genre, :goals)
+    assert_equal [ "horror", token ], picker_card(:friend, "blue-depths--s1").values_at(:genre, :goals)
+    assert_equal [ nil, "" ], picker_card(:own, "tin-soldier--s1").values_at(:genre, :goals)
   end
 
   test "a draft for someone who is not a friend is refused and leads back to the trades" do

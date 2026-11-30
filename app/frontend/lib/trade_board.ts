@@ -131,6 +131,7 @@ export type EmptyReason = "none" | "reserved" | "unmatched"
 export type PickerView = Readonly<{
   side: Side
   shownKeys: readonly string[]
+  aheadKeys: readonly string[]
   activeKey: string | null
   hasMore: boolean
   matches: number
@@ -305,6 +306,7 @@ export function pickerView(state: BoardState): PickerView | null {
   return {
     side: picker.side,
     shownKeys: visible.slice(0, picker.shown).map((card) => card.key),
+    aheadKeys: visible.slice(picker.shown, nextPage(picker.shown)).map((card) => card.key),
     activeKey: picker.activeKey,
     hasMore: picker.shown < visible.length,
     matches: visible.length,

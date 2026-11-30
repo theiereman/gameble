@@ -1,9 +1,11 @@
 require "application_system_test_case"
+require_relative "../support/game_sets"
 require_relative "../support/market"
 require_relative "../support/steam_sign_in"
 
 class TradeBoardTest < ApplicationSystemTestCase
   include ActiveJob::TestHelper
+  include GameSets
   include MarketSettings
   include SteamSignIn
 
@@ -89,6 +91,51 @@ class TradeBoardTest < ApplicationSystemTestCase
       assert_selector ".trade-pick", count: 2
       assert_no_selector ".filter-row__pastille .filter-row__count", visible: true
     end
+  end
+
+  def trade_requests
+    evaluate_script(<<~JS)
+      performance.getEntriesByType("resource")
+        .map((entry) => new URL(entry.name).pathname)
+        .filter((path) => path.includes("/trades") && !path.endsWith("/trades/faces"))
+        .length
+    JS
+  end
+
+  test "a counter whose card lies far down a large collection keeps its line, and the picker filters and pages it without asking the server" do
+    _season, cards = published_cards(80)
+    hold_all(@hugo, cards)
+    open_market!(first_opened_at: 1.day.ago)
+    Game::Market::EditionPrice.create!(card_season_id: cards[9], average: 7_300, sales_used: 5)
+    trade = Game::ProposeTrade.new.call(player: @lea, recipient: @hugo, offer: { @depths => 1 }, request: { cards[9] => 1 }).value!
+    sign_in_hugo
+    visit counter_trade_path(token: trade.token, locale: :en)
+
+    within(".trade-side--own.trade-side--editing") do
+      assert_selector ".trade-card .card", text: /Seed 9/i
+      assert_selector ".trade-card__remove[aria-label='Remove Seed 9']"
+      assert_selector ".trade-card__price", text: "7,300"
+      assert_no_selector ".stepper"
+    end
+
+    find(".trade-side--own .trade-add").click
+    execute_script("performance.setResourceTimingBufferSize(100000)")
+    before = trade_requests
+    within(".trade-picker") do
+      assert_selector ".trade-pick", minimum: 36
+      find("input[type=search]").set("Seed 9")
+      assert_selector ".trade-pick", count: 1
+      assert_selector ".trade-pick__toggle[aria-label^='Seed 9,'][aria-pressed='true']"
+      assert_selector ".trade-pick__price", text: "7,300"
+      click_on "Clear filters"
+      assert_selector ".trade-pick", minimum: 36
+      execute_script("document.querySelector('.trade-picker__body').scrollTop = 1e6")
+      assert_selector ".trade-pick", minimum: 72
+      execute_script("document.querySelector('.trade-picker__body').scrollTop = 1e6")
+      assert_selector ".trade-pick", count: 81
+      assert_no_selector ".trade-pick__face--pending"
+    end
+    assert_equal before, trade_requests
   end
 
   test "a board a live refresh turns to the player's turn counters the friend's terms in place" do

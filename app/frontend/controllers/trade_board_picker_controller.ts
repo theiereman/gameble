@@ -12,8 +12,9 @@ import {
 } from "../lib/stepper"
 import { Debounce } from "../lib/set_search"
 import { columnsOf, type Chip, type EmptyReason, type Side, type SideFilter } from "../lib/trade_board"
+import { drawPick, type IndexedCard } from "../lib/trade_board_markup"
 import { cloneContent } from "../lib/templates"
-import type { FaceFor } from "./trade_board_side_controller"
+import type { FaceFor, PriceFor } from "./trade_board_side_controller"
 
 export type PickView = {
   key: string
@@ -26,6 +27,7 @@ export type PickView = {
 export type PickerScreen = {
   side: Side
   picks: readonly PickView[]
+  ahead: readonly string[]
   hasMore: boolean
   hasCards: boolean
   empty: EmptyReason | null
@@ -39,6 +41,12 @@ export type PickerScreen = {
 
 export type MoveIntent = { key: string; columns: number }
 
+export type PickSource = {
+  faceFor: FaceFor
+  priceFor: PriceFor
+  cardFor: (key: string) => IndexedCard | undefined
+}
+
 const checkedFor = (boxes: readonly HTMLInputElement[], side: string | undefined): string[] =>
   boxes.filter((box) => box.checked && box.dataset.for === side).map((box) => box.value)
 
@@ -47,9 +55,8 @@ const TOGGLE = ".trade-pick__toggle"
 
 export default class TradeBoardPickerController extends Controller<HTMLDialogElement> {
   static targets = [
-    "pick",
     "grid",
-    "stash",
+    "pickTemplate",
     "body",
     "more",
     "filters",
@@ -69,9 +76,8 @@ export default class TradeBoardPickerController extends Controller<HTMLDialogEle
     "stepperTemplate",
   ]
 
-  declare readonly pickTargets: HTMLLIElement[]
   declare readonly gridTarget: HTMLUListElement
-  declare readonly stashTarget: HTMLUListElement
+  declare readonly pickTemplateTarget: HTMLTemplateElement
   declare readonly bodyTarget: HTMLElement
   declare readonly moreTarget: HTMLElement
   declare readonly filtersTarget: HTMLElement
@@ -93,19 +99,9 @@ export default class TradeBoardPickerController extends Controller<HTMLDialogEle
   private observer?: IntersectionObserver
   private readonly typing = new Debounce(SEARCH_PAUSE_MS)
   private observedShown = 0
-
-  // Idiomorph matches siblings in quadratic time: thousands of held cards are swapped, not morphed.
-  private readonly replaceStash = (event: Event): void => {
-    const stash = event.target
-    const incoming = (event as CustomEvent<{ newElement?: Node }>).detail?.newElement
-    if (!(stash instanceof HTMLElement) || stash.dataset.tradeBoardPickerTarget !== "stash") return
-    if (!(incoming instanceof HTMLElement)) return
-    event.preventDefault()
-    stash.replaceChildren(...Array.from(document.importNode(incoming, true).childNodes))
-  }
+  private readonly drawn = new WeakMap<IndexedCard, HTMLLIElement>()
 
   connect(): void {
-    this.element.addEventListener("turbo:before-morph-element", this.replaceStash)
     this.observer = new IntersectionObserver(
       (entries) => {
         if (entries.some((entry) => entry.isIntersecting)) this.dispatch("more")
@@ -116,20 +112,19 @@ export default class TradeBoardPickerController extends Controller<HTMLDialogEle
 
   disconnect(): void {
     this.typing.cancel()
-    this.element.removeEventListener("turbo:before-morph-element", this.replaceStash)
     this.observer?.disconnect()
     this.observer = undefined
     if (this.element.open) this.element.close()
   }
 
-  render(view: PickerScreen | null, faceFor: FaceFor): void {
+  render(view: PickerScreen | null, source: PickSource): void {
     if (!view) {
       this.hide()
       return
     }
     this.element.dataset.side = view.side
     this.reflectFilters(view)
-    this.reflectPicks(view, faceFor)
+    this.reflectPicks(view, source)
     for (const empty of this.emptyTargets) empty.hidden = empty.dataset.reason !== view.empty
     this.refusalTarget.hidden = !view.refused
     writeText(this.countTarget, view.count)
@@ -244,23 +239,27 @@ export default class TradeBoardPickerController extends Controller<HTMLDialogEle
     this.clearTarget.hidden = !filtering
   }
 
-  private reflectPicks({ side, picks }: PickerScreen, faceFor: FaceFor): void {
+  private reflectPicks({ side, picks }: PickerScreen, source: PickSource): void {
     const grid = this.gridTarget
-    const items = new Map(
-      this.pickTargets.filter((item) => item.dataset.side === side).map((item) => [item.dataset.key ?? "", item]),
-    )
     const shown = new Set<Element>()
     for (const pick of picks) {
-      const item = items.get(pick.key)
+      const item = this.itemFor(side, pick.key, source)
       if (!item) continue
-      this.reflectPick(item, pick, faceFor)
+      this.reflectPick(item, pick, source.faceFor)
       const current = grid.children[shown.size]
       if (current !== item) grid.insertBefore(item, current ?? null)
       shown.add(item)
     }
-    const left = Array.from(grid.children).filter((item) => !shown.has(item))
-    if (left.length > 0) this.stashTarget.append(...left)
+    for (const item of Array.from(grid.children)) if (!shown.has(item)) item.remove()
     grid.hidden = shown.size === 0
+  }
+
+  private itemFor(side: Side, key: string, { cardFor, priceFor }: PickSource): HTMLLIElement | null {
+    const card = cardFor(key)
+    if (!card) return null
+    const item = this.drawn.get(card) ?? drawPick(this.pickTemplateTarget, side, card, priceFor(key))
+    if (item) this.drawn.set(card, item)
+    return item
   }
 
   private reflectPick(

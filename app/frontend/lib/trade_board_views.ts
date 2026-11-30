@@ -88,6 +88,7 @@ export function pickerScreenOf(state: BoardState, strings: BoardStrings): Picker
   return {
     side: view.side,
     picks,
+    ahead: view.aheadKeys,
     hasMore: view.hasMore,
     hasCards: view.hasCards,
     empty: view.empty,

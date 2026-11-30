@@ -39,19 +39,19 @@ import {
 } from "../lib/trade_board"
 import { forgetDraft, readDraft, saveDraft } from "../lib/trade_board_draft"
 import { faceLoader, facesUrl, fetchFaces, type FaceLoader } from "../lib/trade_board_faces"
-import { cardFrom, lineFrom } from "../lib/trade_board_markup"
+import { indexFrom, lineFrom, priceNode, type IndexedCard } from "../lib/trade_board_markup"
 import { swapStage, type SwapStage } from "../lib/trade_board_swap_stage"
 import { pickerScreenOf, sideViewOf, type BoardStrings } from "../lib/trade_board_views"
 import type TradeBoardPickerController from "./trade_board_picker_controller"
-import type { MoveIntent } from "./trade_board_picker_controller"
+import type { MoveIntent, PickSource } from "./trade_board_picker_controller"
 import type TradeBoardSendController from "./trade_board_send_controller"
 import type TradeBoardSideController from "./trade_board_side_controller"
-import type { SideIntent } from "./trade_board_side_controller"
+import type { PriceFor, SideIntent } from "./trade_board_side_controller"
 
 type SideFocus = { side: Side; key: string | null; preventScroll?: boolean }
 
 export class TradeBoardController extends Controller<HTMLElement> {
-  static targets = ["card", "line", "face", "heading", "editButton", "undoDialog"]
+  static targets = ["index", "price", "line", "face", "heading", "editButton", "undoDialog"]
   static values = {
     editing: Boolean,
     focus: String,
@@ -67,7 +67,8 @@ export class TradeBoardController extends Controller<HTMLElement> {
   }
   static outlets = ["trade-board-side", "trade-board-picker", "trade-board-send"]
 
-  declare readonly cardTargets: HTMLElement[]
+  declare readonly indexTargets: HTMLElement[]
+  declare readonly priceTargets: HTMLTemplateElement[]
   declare readonly lineTargets: HTMLElement[]
   declare readonly faceTargets: HTMLTemplateElement[]
   declare readonly hasHeadingTarget: boolean
@@ -96,16 +97,16 @@ export class TradeBoardController extends Controller<HTMLElement> {
   private swap!: SwapStage
   private faces = new Map<string, HTMLTemplateElement>()
   private loader!: FaceLoader
+  private index: BySide<ReadonlyMap<string, IndexedCard>> = bySide(() => new Map())
 
   private readonly faceFor = (key: string): DocumentFragment | null => {
     const template = this.faces.get(key)
     return template ? cloneContent(template) : null
   }
 
-  private readonly priceFor = (key: string): Node | null =>
-    this.element
-      .querySelector(`[data-trade-board-target~="card"][data-key="${CSS.escape(key)}"] .average-price`)
-      ?.cloneNode(true) ?? null
+  private priceFor(side: Side): PriceFor {
+    return (key) => priceNode(this.priceTargets, this.index[side].get(key)?.price ?? null)
+  }
 
   private readonly beforeCache = (): void => {
     if (this.state) this.apply(closePicker(this.state))
@@ -167,7 +168,7 @@ export class TradeBoardController extends Controller<HTMLElement> {
   }
 
   edit(event: Event): void {
-    if (opensElsewhere(event) || !this.state) return
+    if (opensElsewhere(event) || !this.state || !this.indexed) return
     event.preventDefault()
     this.apply(edit(this.state), () => this.focusSide({ side: "own", key: null }))
     this.replaceUrl(this.counterUrlValue)
@@ -268,8 +269,9 @@ export class TradeBoardController extends Controller<HTMLElement> {
 
   private startFromMarkup(filters?: BySide<PickerFilters>): BoardState {
     const catalogue = bySide((side) =>
-      this.cardTargets.filter((card) => card.dataset.side === side).map((card) => cardFrom(card.dataset)),
+      indexFrom(this.indexTargets.find((index) => index.dataset.side === side)?.textContent),
     )
+    this.index = bySide((side) => new Map(catalogue[side].map((card) => [card.key, card])))
     const received = bySide((side) =>
       this.lineTargets.filter((line) => line.dataset.side === side).map((line) => lineFrom(line.dataset)),
     )
@@ -310,7 +312,7 @@ export class TradeBoardController extends Controller<HTMLElement> {
     const state = this.state
     if (!state) return
     const key = this.storedDraftKey
-    if (key) {
+    if (key && this.indexed) {
       if (changed(state)) saveDraft(key, draftSides(state))
       else forgetDraft(key)
     }
@@ -323,6 +325,10 @@ export class TradeBoardController extends Controller<HTMLElement> {
     this.state = adopted(this.state)
     for (const line of this.lineTargets) line.remove()
     this.replaceUrl(this.boardUrlValue)
+  }
+
+  private get indexed(): boolean {
+    return this.indexTargets.length > 0
   }
 
   private get storedDraftKey(): string {
@@ -339,14 +345,22 @@ export class TradeBoardController extends Controller<HTMLElement> {
   }
 
   private renderSide(state: BoardState, outlet: TradeBoardSideController): void {
-    outlet.render(sideViewOf(state, outlet.side, this.stringsValue), this.faceFor, this.priceFor)
+    outlet.render(sideViewOf(state, outlet.side, this.stringsValue), this.faceFor, this.priceFor(outlet.side))
     this.requestFaces(state.lines[outlet.side].map((line) => line.key))
   }
 
   private renderPicker(state: BoardState, outlet: TradeBoardPickerController): void {
     const screen = pickerScreenOf(state, this.stringsValue)
-    outlet.render(screen, this.faceFor)
-    if (screen) this.requestFaces(screen.picks.map((pick) => pick.key))
+    const side = screen?.side ?? "own"
+    const source: PickSource = {
+      faceFor: this.faceFor,
+      priceFor: this.priceFor(side),
+      cardFor: (key) => this.index[side].get(key),
+    }
+    outlet.render(screen, source)
+    if (!screen) return
+    this.requestFaces(screen.picks.map((pick) => pick.key))
+    this.requestFaces(screen.ahead)
   }
 
   private focusSide({ side, key, preventScroll = false }: SideFocus): void {
