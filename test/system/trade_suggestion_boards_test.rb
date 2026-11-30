@@ -85,7 +85,7 @@ class TradeSuggestionBoardsTest < ApplicationSystemTestCase
     assert_no_selector ".trade-suggestions"
   end
 
-  test "sending the prefilled board unchanged proposes the suggested cards, and Back lands on an empty plain board" do
+  test "sending the prefilled board unchanged proposes the suggested cards, and Back leaves the trade for the trades screen" do
     sign_in @hugo
 
     open_suggestion
@@ -99,9 +99,7 @@ class TradeSuggestionBoardsTest < ApplicationSystemTestCase
     eventually("the sent draft is forgotten") { lea_draft.nil? }
 
     page.go_back
-    assert_current_path plain_board_path
-    assert_selector ".trade-side--friend.trade-side--editing"
-    assert_no_selector ".trade-side--friend .trade-card__remove"
+    assert_current_path trades_path(locale: :en)
     assert_nil lea_draft
   end
 
