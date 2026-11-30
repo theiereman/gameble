@@ -4,7 +4,8 @@ require_relative "../support/decks"
 
 # The deck editor: a new deck is created by its first change, every change saves at once, a second edition of a game
 # and a thirteenth card are refused, a slot's button takes its card out, a deleted deck frees its copies and lands on Duels,
-# a coverage gap sorts the collection, the search narrows it and a page of cards shows more on request.
+# a coverage gap sorts the collection, the search narrows it, the next page loads on scroll, and a deck card on no
+# loaded page still shows in its slot.
 class DeckEditorTest < ApplicationSystemTestCase
   include SteamSignIn
   include Decks
@@ -169,22 +170,57 @@ class DeckEditorTest < ApplicationSystemTestCase
     eventually("the gap should keep the focus") { page.evaluate_script("document.activeElement.closest('[data-call]')?.dataset.call") == "release-low" }
   end
 
-  test "the search narrows the collection by title, and the rest of a long collection shows on request" do
+  test "the rest of a long collection loads on scroll, and the search narrows it by title on the server" do
     extra = ranked_cards(@player, 14, titles: Array.new(14) { format("Extra %02d", it + 1) })
     sign_in(@player)
     visit deck_path(locale: :en, token: Game::CreateDeck.new.call(player: @player).value!.token)
 
-    assert_selector "#{LIST} .deck-entry:not([hidden])", count: 24
-    assert_selector "[data-deck-collection-target='recommended'] .deck-entry", count: 12
-    click_on "Show more cards"
-    assert_selector "#{LIST} .deck-entry:not([hidden])", count: 28
-    assert_selector "#{LIST} .deck-entry:not([hidden]) .deck-card", count: 28
-    assert_no_selector ".deck-collection__more:not([hidden])"
+    assert_selector "#deck-recommendations .deck-entry", count: 12
+    assert_selector "#deck-collection-total", exact_text: "28"
+    page.execute_script("window.scrollTo(0, document.body.scrollHeight)")
+    assert_selector "#{LIST} .deck-entry", count: 28
+    assert_selector "#{LIST} .deck-entry .deck-card", count: 28
+    assert_no_selector "#deck-collection-pages a[rel=next]", visible: :all
+    assert_selector "#{LIST} .deck-entry__toggle[tabindex='0']", count: 1
 
     fill_in "deck-search", with: "extra 01"
-    assert_selector "#{LIST} .deck-entry:not([hidden])", count: 1
+    assert_selector "#{LIST} .deck-entry", count: 1
+    assert_selector "#deck-collection-total", exact_text: "1"
+    assert_selector "#{LIST} .deck-entry__toggle[tabindex='0'][data-ref='#{ref_of(extra.first)}']"
+    assert_no_selector "#deck-recommendations"
     fill_in "deck-search", with: "zzzz"
     assert_selector ".deck-collection__empty", text: "No card matches."
-    assert_equal 14, extra.size
+    fill_in "deck-search", with: ""
+    assert_selector "#deck-recommendations .deck-entry", count: 12
+    assert_selector "#{LIST} .deck-entry", count: 24
+  end
+
+  test "a deck card on no loaded page shows in its slot, refuses another edition of its game, and comes back when its removal is refused" do
+    ranked_cards(@player, 60, titles: Array.new(60) { format("Zeta %02d", it) })
+    Game::Holding.where(player_id: @player.id).pluck(:card_season_id).each { set_percentiles(it) }
+    set_percentiles(@cards.first, popularity: 1)
+    deck = Game::CreateDeck.new.call(player: @player).value!
+    Game::AddCardToDeck.new.call(player: @player, token: deck.token, card_season_id: @cards.first).value!
+    sign_in(@player)
+    visit deck_path(locale: :en, token: deck.token)
+
+    assert_selector ".deck-slots__slot:first-child .deck-slot__card .deck-card[data-title='Game 01']"
+    assert_no_selector ".deck-entry__toggle[data-ref='#{ref_of(@cards.first)}']", visible: :all
+    entry(@second_edition).click
+    assert_status "This game is already in the deck."
+
+    find(".deck-slots__slot:first-child button.deck-slot").click
+    find(".deck-slot__remove button[aria-label='Remove Game 01 from the deck']").click
+    assert_status "Game 01 removed, 0 of 12"
+    eventually("the card should be taken out") { Game::DeckCard.count.zero? }
+
+    Game::AddCardToDeck.new.call(player: @player, token: deck.token, card_season_id: @cards.first).value!
+    visit deck_path(locale: :en, token: deck.token)
+    assert_selector ".deck-slots__slot:first-child .deck-slot__card .deck-card[data-title='Game 01']"
+    Game::DeleteDeck.new.call(player: @player, token: deck.token).value!
+    find(".deck-slots__slot:first-child button.deck-slot").click
+    find(".deck-slot__remove button[aria-label='Remove Game 01 from the deck']").click
+    assert_selector ".deck-editor__count", text: "1 / 12"
+    assert_selector ".deck-slots__slot:first-child .deck-slot__card .deck-card[data-title='Game 01']"
   end
 end

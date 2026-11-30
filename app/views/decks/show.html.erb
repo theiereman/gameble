@@ -5,4 +5,4 @@
 <% content_for :phone_back do %>
   <%= phone_back_link t("shell.tabs.duels"), duels_path %>
 <% end %>
-<%= render "decks/editor", editor: @editor %>
+<%= render "decks/editor", editor: @editor, pagy: @pagy, entries: @entries %>

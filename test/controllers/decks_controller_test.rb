@@ -3,18 +3,31 @@ require_relative "../support/steam_sign_in"
 require_relative "../support/counting_rate_limit"
 require_relative "../support/decks"
 
-# The deck editor's addresses: the editor of a new deck and of a deck by its token, the JSON saves of each change with
-# their refusals, the deletion, the owner alone let in, and sixty changes a minute.
+# The deck editor's addresses: the editor of a new deck and of a deck by its token, its collection page by page, sorted,
+# filtered and searched, the JSON saves of each change with their refusals and recommendations, the deletion, the owner
+# alone let in, and sixty changes a minute.
 class DecksControllerTest < ActionDispatch::IntegrationTest
   include SteamSignIn
   include CountingRateLimit
   include Decks
+
+  LIST = "#deck-collection-entries".freeze
 
   setup do
     @player = accounts_players(:player)
   end
 
   def json = { as: :json }
+
+  def stream = { headers: { "Accept" => "text/vnd.turbo-stream.html" } }
+
+  def listed_refs = css_select("#{LIST} .deck-entry__toggle").map { it["data-ref"] }
+
+  def next_link = css_select("#deck-collection-pages a[rel=next]").first&.[]("href")
+
+  def next_page = next_link.then { [ URI(it).path, Rack::Utils.parse_query(URI(it).query) ] }
+
+  def recommendations_of(html) = Nokogiri::HTML5.fragment(html).at_css("#deck-recommendations")
 
   def create_deck(name: nil, player: @player) = Game::CreateDeck.new.call(player:, name:).value!
 
@@ -45,38 +58,117 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
     end
 
     assert_response :success
-    titles = css_select(".deck-entry__toggle .card__title").map(&:text)
+    titles = css_select("#{LIST} .deck-entry__toggle .card__title").map(&:text)
     assert_equal [ "Alone in the Dark", "Myst", "Quake", "Seed 0" ], titles
-    assert_select ".deck-entry__toggle[aria-disabled=true]", 2
-    assert_select ".deck-entry__toggle[data-ref='#{ref_of(ranked.first)}'][aria-pressed=false]"
-    assert_select ".deck-entry__reserved", "Réservée"
-    assert_select ".deck-card__detail", "Stats lundi"
+    assert_select "#deck-collection-total", "4"
+    assert_select "#{LIST} .deck-entry__toggle[aria-disabled=true]", 2
+    assert_select "#{LIST} .deck-entry__toggle[data-ref='#{ref_of(ranked.first)}'][aria-pressed=false]"
+    assert_select "#{LIST} .deck-entry__reserved", "Réservée"
+    assert_select "#{LIST} .deck-card__detail", "Stats lundi"
     assert_select ".deck-slots__slot .deck-slot--empty", 12
     assert_select ".deck-editor__delete[hidden]"
-    assert_select "[data-deck-editor-target=entry][data-ref]", 4
+    assert_select "#{LIST} [data-deck-editor-target=entry][data-ref]", 4
+    assert_select "#deck-recommendations:not([hidden]):not([data-narrowed]) .deck-entry__toggle[data-deck-collection-target=pick]"
+    assert_select "#deck-recommendations .deck-entry__toggle[aria-disabled]", 0
+    assert_select "#deck-collection-pages a", 0
     assert_select "meta[name=turbo-cache-control][content=no-cache]"
     assert_no_match(/data-[a-z-]*id="\d+"/, response.body)
   end
 
-  test "the editor draws and shows its first page alone; the others come hidden, their faces by their refs, the player's own cards only" do
-    ranked_cards(@player, DeckEditor::FIRST_PAGE + 1)
-    _season, (stranger,) = published_cards(1)
-    get deck_card_faces_path(locale: :en)
-    assert_redirected_to home_path(locale: :en)
+  test "the editor draws one page of the collection with a link to the next, which streams the rest with each card's state" do
+    cards = ranked_cards(@player, DeckEditor::PAGE_SIZE + 1)
+    cards.each_with_index { |card, index| set_percentiles(card, popularity: 90 - index) }
+    deck = create_deck
+    Game::AddCardToDeck.new.call(player: @player, token: deck.token, card_season_id: cards.first).value!
     sign_in(@player)
 
-    get new_deck_path(locale: :en)
-    entries = css_select(".deck-entry__toggle")
-    faceless = entries.reject { it.at_css(".deck-card") }.map { it["data-ref"] }
-    assert_equal DeckEditor::FIRST_PAGE + 1, entries.size
-    assert_equal 1, faceless.size
-    assert_equal faceless, css_select(".deck-entry[hidden] .deck-entry__toggle").map { it["data-ref"] }
+    get deck_path(locale: :en, token: deck.token)
+    first_page = listed_refs
+    assert_equal cards.first(DeckEditor::PAGE_SIZE).map { ref_of(it) }, first_page
+    assert_select "#{LIST} .deck-entry__toggle[data-ref='#{ref_of(cards.first)}'][aria-pressed=true]"
+    assert_equal 1, css_select("#{LIST} .deck-entry__toggle[tabindex='0']").size
+    assert_equal DeckEditor::PAGE_SIZE, css_select("#{LIST} .deck-entry__toggle .deck-card").size
+    assert_select "#deck-collection-total", (DeckEditor::PAGE_SIZE + 1).to_s
+    assert_select "turbo-frame#deck-collection-results[data-controller=next-page] nav#deck-collection-pages[data-next-page-target=pages]"
+    assert_equal [ deck_path(locale: :en, token: deck.token), { "page" => "2" } ], next_page
 
-    get deck_card_faces_path(locale: :en), params: { refs: [ *faceless, ref_of(stranger) ] }
+    get next_link, **stream
     assert_response :success
-    assert_select "template[data-ref]", 1
-    assert_select "template[data-ref='#{faceless.sole}']"
-    assert_includes response.body, "card__title"
+    assert_equal "text/vnd.turbo-stream.html", response.media_type
+    assert_select "turbo-stream[action=append][target=deck-collection-entries] template .deck-entry__toggle", 1
+    last = css_select("turbo-stream[action=append] .deck-entry__toggle").sole
+    assert_equal [ ref_of(cards.last), "-1", "false" ], [ last["data-ref"], last["tabindex"], last["aria-pressed"] ]
+    assert last.at_css(".deck-card")
+    assert_select "turbo-stream[action=update][target=deck-collection-total] template", (DeckEditor::PAGE_SIZE + 1).to_s
+    assert_select "turbo-stream[action=replace][target=deck-collection-pages] template nav#deck-collection-pages[hidden]"
+    assert_select "turbo-stream[action=replace] a[rel=next]", 0
+  end
+
+  test "a deck card on no loaded page still fills its slot with its card, title, game and moves" do
+    cards = ranked_cards(@player, DeckEditor::PAGE_SIZE + 1, titles: Array.new(DeckEditor::PAGE_SIZE + 1) { format("Game %02d", it) })
+    cards.each { set_percentiles(it) }
+    set_percentiles(cards.last, popularity: 1, weekly: { popularity: 20 })
+    deck = create_deck
+    Game::AddCardToDeck.new.call(player: @player, token: deck.token, card_season_id: cards.last).value!
+    sign_in(@player)
+
+    get deck_path(locale: :en, token: deck.token)
+
+    assert_not_includes listed_refs, ref_of(cards.last)
+    slot = css_select(".deck-slots__slot").first
+    assert_equal [ ref_of(cards.last), "Game 24", "▼ Pop.", "available" ], [ slot["data-ref"], slot["data-title"], slot["data-moves-text"], slot["data-availability"] ]
+    assert slot["data-game"].present?
+    assert_select ".deck-slots__slot:first-child .deck-slot__card .deck-card .card__title", "Game 24"
+  end
+
+  test "the collection narrows by sort, trump and search, keeps them in the next link, and recommends nothing narrowed" do
+    titles = Array.new(DeckEditor::PAGE_SIZE + 2) { format("Game %02d", it) }
+    cards = ranked_cards(@player, titles.size, titles:)
+    cards.each_with_index { |card, index| set_percentiles(card, release: index + 1, popularity: 80) }
+    sign_in(@player)
+
+    get new_deck_path(locale: :en), params: { sort: "release-low" }, headers: { "Turbo-Frame" => "deck-collection-results" }
+    assert_response :success
+    assert_equal ref_of(cards.first), listed_refs.first
+    assert_select ".deck-collection .sort__option[aria-current=true]", "Oldest"
+    assert_select "input[type=hidden][name=sort][value='release-low']"
+    assert_select "turbo-frame#deck-collection-results turbo-stream[action=update][target=deck-collection-total] template", titles.size.to_s
+    assert_select "turbo-frame#deck-collection-results turbo-stream[action=replace][target=deck-recommendations] template #deck-recommendations[hidden][data-narrowed]"
+    assert_equal [ new_deck_path(locale: :en), { "sort" => "release-low", "page" => "2" } ], next_page
+
+    get new_deck_path(locale: :en), params: { q: "game 0", trump: "release", sort: "release-high" }
+    assert_equal cards.first(11).reverse.map { ref_of(it) }, listed_refs
+    assert_select "#deck-collection-total", "11"
+    assert_select "input.filter-chip__box[name=trump][value=release][checked]"
+    assert_select "#deck-search[value='game 0'][maxlength='#{Catalog::CollectionGrid::MAX_QUERY}']"
+    assert_select "#deck-recommendations[hidden][data-narrowed]"
+    assert_select "#deck-collection-pages[hidden] a", 0
+
+    get new_deck_path(locale: :en), params: { q: "nothing like it" }
+    assert_select "#deck-collection-total", "0"
+    assert_select ".deck-collection__empty", "No card matches."
+  end
+
+  test "bad paging and narrowing answer a page, never an error" do
+    ranked_cards(@player, DeckEditor::PAGE_SIZE + 1)
+    sign_in(@player)
+
+    get new_deck_path(locale: :en), params: { page: 999 }
+    assert_response :success
+    assert_equal 1, listed_refs.size
+    assert_select "#deck-collection-pages a", 0
+
+    [ { page: "-3" }, { page: "x" }, { sort: "nowhere", trump: "nothing" }, { "trump" => [ "release" ], "sort" => { "a" => "b" } } ].each do |params|
+      get(new_deck_path(locale: :en), params:)
+      assert_response :success, params.inspect
+      assert_equal DeckEditor::PAGE_SIZE, listed_refs.size, params.inspect
+      assert_select ".deck-collection .sort__option[aria-current=true]", "Most popular"
+      assert_select "input.filter-chip__box[name=trump][value=all][checked]"
+    end
+
+    get new_deck_path(locale: :en), params: { q: "x" * 500 }
+    assert_response :success
+    assert_equal Catalog::CollectionGrid::MAX_QUERY, css_select("#deck-search").sole["value"].size
   end
 
   test "an edition whose only copy another deck blocks can still be chosen" do
@@ -87,7 +179,7 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
 
     get new_deck_path(locale: :en)
 
-    assert_select ".deck-entry__toggle[data-ref='#{ref_of(card)}']:not([aria-disabled])[aria-pressed=false]" do
+    assert_select "#{LIST} .deck-entry__toggle[data-ref='#{ref_of(card)}']:not([aria-disabled])[aria-pressed=false]" do
       assert_select ".deck-entry__action", "Add"
       assert_select ".deck-entry__reserved", 0
     end
@@ -103,7 +195,7 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select ".deck-slots__slot:first-child .deck-slot__remove button[aria-label=?]", "Remove Quake from the deck"
-    assert_select ".deck-entry__toggle[aria-pressed=true][aria-label=?]", "Quake, S#{Catalog::Season.maximum(:number)}, Trump · #{trump_of(card)}, in the deck"
+    assert_select "#{LIST} .deck-entry__toggle[aria-pressed=true][aria-label=?]", "Quake, S#{Catalog::Season.maximum(:number)}, Trump · #{trump_of(card)}, in the deck"
     assert_select "#deck-name[value=?]", "Vieux briscards"
     assert_select ".deck-editor__delete:not([hidden])"
     assert_select "form.delete-deck__form[action=?]", deck_path(locale: :en, token: deck.token)
@@ -137,6 +229,8 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
     assert_select ".deck-collection .sort__option", 11
     assert_select ".deck-collection .sort__option[aria-current=true]", "La plus populaire"
     assert_select ".deck-collection .sort__option[href=?]", "#{deck_path(locale: :fr, token: deck.token)}?sort=release-low", text: "La plus ancienne"
+    assert_select "form.deck-collection__tools[method=get][action=?][data-turbo-frame=deck-collection-results]", deck_path(locale: :fr, token: deck.token)
+    assert_select "turbo-frame#deck-collection-results[data-turbo-action]", 0
     assert_select "fieldset.deck-collection__trumps legend.visually-hidden", "Atout"
     assert_equal %w[Toutes Popularité Note Sortie Découverte Circulation], css_select(".deck-collection__trumps .filter-chip__text").map(&:text)
     assert_select "input.filter-chip__box[type=radio][name=trump][value=all][checked]"
@@ -147,16 +241,15 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
     end
     assert_select ".deck-slots__slot:nth-child(2) .deck-slot__moves", ""
     assert_select ".deck-slots__slot:nth-child(2) .deck-slot__remove button[aria-label=?]", "Retirer Myst du deck"
-    entry = css_select(".deck-entry__toggle[data-ref='#{ref_of(moved)}']").sole
-    assert_equal({ "popularity" => 62.0, "rating" => 50.0, "release" => 30.0, "discovery" => 50.0, "circulation" => 50.0 }, JSON.parse(entry["data-percentiles"]))
-    assert_equal [ "release", "▲ Pop. ▼ Sortie" ], [ entry["data-trump"], entry["data-moves-text"] ]
+    entry = css_select("#{LIST} .deck-entry__toggle[data-ref='#{ref_of(moved)}']").sole
+    assert_equal [ "Quake", "▲ Pop. ▼ Sortie" ], [ entry["data-title"], entry["data-moves-text"] ]
+    assert_equal [ ref_of(moved), "Quake", "▲ Pop. ▼ Sortie" ], css_select(".deck-slots__slot").first.then { [ it["data-ref"], it["data-title"], it["data-moves-text"] ] }
     assert Game::DuelStat.where(card_season_id: unranked).where.not(trump_stat: nil).exists?
-    unranked_entry = css_select(".deck-entry__toggle[data-ref='#{ref_of(unranked)}']").sole
-    assert_equal [ Game::DuelStat::STATS.to_h { [ it.to_s, nil ] }, "" ], [ JSON.parse(unranked_entry["data-percentiles"]), unranked_entry["data-trump"] ]
+    assert_equal "unranked", css_select("#{LIST} .deck-entry__toggle[data-ref='#{ref_of(unranked)}']").sole["data-availability"]
     assert_select "[style]", 0
   end
 
-  test "with three decks and no slot bought the new editor says so and shows no editor" do
+  test "with three decks and no slot bought the new editor says so and shows no editor, yet a loaded collection still streams its pages" do
     3.times { create_deck }
     sign_in(@player)
 
@@ -164,6 +257,11 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
 
     assert_select ".deck-editor__notice", "Cinq decks au plus : supprimez-en un pour en créer un autre."
     assert_select "#deck-editor", 0
+
+    ranked_cards(@player, DeckEditor::PAGE_SIZE + 1)
+    get new_deck_path(locale: :fr, page: 2), **stream
+    assert_response :success
+    assert_select "turbo-stream[action=append][target=deck-collection-entries] template .deck-entry__toggle", 1
   end
 
   test "each change saves in JSON: a deck created with its address, renamed, a card added then taken out, with the deck's coverage" do
@@ -179,16 +277,38 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
     assert_equal({ "name" => "Vieux" }, response.parsed_body)
 
     post deck_cards_path(locale: :en, token: deck.token), params: { ref: ref_of(card) }, **json
-    assert_equal({ "slot" => 1, "count" => 1 }, response.parsed_body.except("coverage"))
+    assert_equal({ "slot" => 1, "count" => 1 }, response.parsed_body.except("coverage", "recommendations"))
     coverage = response.parsed_body["coverage"]
     assert_equal 10, coverage.size
     assert_equal [ { "call" => "popularity-high", "best" => 95, "gap" => false, "many" => false }, { "call" => "popularity-low", "best" => 5, "gap" => true, "many" => false },
       { "call" => "rating-high", "best" => 50, "gap" => true, "many" => false } ], coverage.first(3)
 
     delete deck_cards_path(locale: :en, token: deck.token), params: { ref: ref_of(card) }, **json
-    assert_equal({ "slot" => 1, "count" => 0 }, response.parsed_body.except("coverage"))
+    assert_equal({ "slot" => 1, "count" => 0 }, response.parsed_body.except("coverage", "recommendations"))
     assert response.parsed_body["coverage"].all? { it["best"].nil? && it["gap"] }
     assert_equal 0, reserved_of(@player, card)
+  end
+
+  test "each saved card change answers the recommendations for the deck as it now is, none once it is full" do
+    cards = ranked_cards(@player, 13)
+    cards.each { set_percentiles(it, popularity: 80) }
+    deck = create_deck
+    cards.first(11).each { Game::AddCardToDeck.new.call(player: @player, token: deck.token, card_season_id: it).value! }
+    sign_in(@player)
+
+    picked = -> { recommendations_of(response.parsed_body["recommendations"]).css(".deck-entry__toggle[data-deck-collection-target=pick]").map { it["data-ref"] }.sort }
+
+    delete deck_cards_path(locale: :en, token: deck.token), params: { ref: ref_of(cards.first) }, **json
+    assert_nil recommendations_of(response.parsed_body["recommendations"])["hidden"]
+    assert_equal [ cards.first, *cards.last(2) ].map { ref_of(it) }.sort, picked.call
+
+    post deck_cards_path(locale: :en, token: deck.token), params: { ref: ref_of(cards.first) }, **json
+    assert_equal cards.last(2).map { ref_of(it) }.sort, picked.call
+
+    post deck_cards_path(locale: :en, token: deck.token), params: { ref: ref_of(cards.second_to_last) }, **json
+    recommended = recommendations_of(response.parsed_body["recommendations"])
+    assert recommended.key?("hidden")
+    assert_empty recommended.css(".deck-entry")
   end
 
   test "a refused change answers 422 with its code and message in the page's language" do

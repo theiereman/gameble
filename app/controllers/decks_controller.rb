@@ -1,5 +1,6 @@
 class DecksController < ApplicationController
   include DeckChanges
+  include Pagy::Method
 
   limit_deck_changes only: %i[create update]
   throttle_player to: 60, only: :destroy, path: -> { new_deck_path }, alert: "decks.throttled"
@@ -7,12 +8,18 @@ class DecksController < ApplicationController
   def new
     authorize :deck, :new?, policy_class: DeckPolicy
     @room_left = Game::PlayerDecks.room_left?(current_player)
-    @editor = DeckEditor.new(current_player, deck: nil, locale: I18n.locale) if @room_left
+    respond_to do |format|
+      format.html { load_editor(nil) if @room_left }
+      format.turbo_stream { load_editor(nil) }
+    end
   end
 
   def show
-    deck = owned_deck(:show?)
-    @editor = DeckEditor.new(current_player, deck:, locale: I18n.locale)
+    load_editor(owned_deck(:show?))
+    respond_to do |format|
+      format.html
+      format.turbo_stream
+    end
   end
 
   def create
@@ -38,4 +45,11 @@ class DecksController < ApplicationController
     flash[:deck_deleted] = true
     redirect_to duels_path, status: :see_other
   end
+
+  private
+    def load_editor(deck)
+      @editor = DeckEditor.new(current_player, deck:, locale: I18n.locale, sort: params[:sort], trump: params[:trump], query: params[:q])
+      last = [ @editor.shown.size.ceildiv(DeckEditor::PAGE_SIZE), 1 ].max
+      @pagy, @entries = pagy(:offset, @editor.shown, limit: DeckEditor::PAGE_SIZE, page: params[:page].to_s.to_i.clamp(1, last))
+    end
 end

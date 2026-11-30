@@ -15,10 +15,6 @@
   min-width: 0;
 }
 
-.deck-entry[hidden] {
-  display: none;
-}
-
 .deck-entry__toggle {
   display: flex;
   flex-direction: column;

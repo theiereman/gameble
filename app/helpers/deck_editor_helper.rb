@@ -3,7 +3,7 @@ module DeckEditorHelper
     "deck-name" => { rename: :rename },
     "deck-coverage" => { gap: :chooseGap },
     "deck-slots" => { remove: :removeSlot },
-    "deck-collection" => { choose: :choose, move: :move, sort: :sortBy, filter: :filterBy, more: :more, search: :search }
+    "deck-collection" => { choose: :choose, move: :move }
   }.freeze
 
   def deck_editor_root_data(editor)
@@ -16,9 +16,8 @@ module DeckEditorHelper
       .merge(screen_outlets("deck-editor", DECK_EDITOR_ACTIONS.keys))
   end
 
-  def deck_entry_data(editor, entry)
-    { ref: entry.ref, game: entry.game, title: entry.title, image: entry.image_url, availability: entry.availability,
-      label: deck_entry_label(entry), percentiles: entry.percentiles, trump: entry.trump_stat.to_s,
+  def deck_entry_data(entry)
+    { ref: entry.ref, game: entry.game, title: entry.title, availability: entry.availability, label: deck_entry_label(entry),
       moves_text: deck_moves_text(entry), moves_sentence: deck_moves_sentence(entry) }
   end
 
@@ -86,8 +85,8 @@ module DeckEditorHelper
     [ [ t("decks.editor.sort.by_title"), "title" ], *calls ]
   end
 
-  def deck_sort_links
-    deck_sort_options.map { |label, key| { label:, href: "#{request.path}?sort=#{key}", current: key == "popularity-high" } }
+  def deck_sort_links(current)
+    deck_sort_options.map { |label, key| { label:, href: "#{request.path}?sort=#{key}", current: key == current } }
   end
 
   def deck_trump_options

@@ -290,8 +290,7 @@ button.deck-slot:focus-visible {
 }
 
 .deck-recommendations[hidden],
-.deck-collection__empty[hidden],
-.deck-collection__more[hidden] {
+.deck-collection__pages[hidden] {
   display: none;
 }
 
@@ -321,7 +320,11 @@ button.deck-slot:focus-visible {
   margin-left: auto;
 }
 
-.deck-collection__more {
+.deck-collection__results {
+  display: contents;
+}
+
+.deck-collection__pages {
   display: flex;
   justify-content: center;
 }

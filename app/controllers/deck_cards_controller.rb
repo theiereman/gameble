@@ -3,13 +3,6 @@ class DeckCardsController < ApplicationController
 
   limit_deck_changes only: %i[create destroy]
 
-  def index
-    authorize :deck, :card_faces?, policy_class: DeckPolicy
-    refs = params.permit(refs: []).fetch(:refs, []).first(DeckEditor::FIRST_PAGE * 2)
-    @entries = DeckEditor.new(current_player, deck: nil, locale: I18n.locale).entries_for(refs)
-    render layout: false
-  end
-
   def create
     change(Game::AddCardToDeck)
   end
@@ -27,7 +20,9 @@ class DeckCardsController < ApplicationController
 
       result = operation.new.call(player: current_player, token: params[:token], card_season_id:)
       answer_change(result, operation) do |placed|
-        { slot: placed.slot, count: placed.count, coverage: helpers.deck_coverage_json(Game::DeckCoverage.new(deck)) }
+        editor = DeckEditor.new(current_player, deck:, locale: I18n.locale)
+        { slot: placed.slot, count: placed.count, coverage: helpers.deck_coverage_json(editor.coverage),
+          recommendations: render_to_string(partial: "decks/recommendations", locals: { editor: }, formats: [ :html ]) }
       end
     end
 end

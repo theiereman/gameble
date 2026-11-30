@@ -3,13 +3,13 @@
   <h2 id="deck-slots-heading" class="visually-hidden"><%= t("decks.editor.slots") %></h2>
   <ol class="deck-slots__list">
     <% editor.slots.each do |entry| %>
-      <li class="deck-slots__slot" data-deck-slots-target="slot" data-deck-editor-target="slot" data-ref="<%= entry&.ref %>">
+      <%= tag.li class: "deck-slots__slot", data: { deck_slots_target: "slot", deck_editor_target: "slot", **(entry ? deck_entry_data(entry) : { ref: "" }) } do %>
         <% if entry %>
           <%= render "decks/filled_slot", entry: entry %>
         <% else %>
           <%= render "decks/empty_slot" %>
         <% end %>
-      </li>
+      <% end %>
     <% end %>
   </ol>
   <template data-deck-slots-target="filledTemplate"><%= render "decks/filled_slot", entry: nil %></template>

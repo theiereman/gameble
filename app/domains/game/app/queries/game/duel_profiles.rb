@@ -22,8 +22,12 @@ module Game
       def amount = to - from
     end
 
+    STAT_COLUMNS = DuelStat::STATS.flat_map { %W[#{it}_value #{it}_percentile #{it}_median_distance #{it}_weekly_percentile] }.freeze
+
     def self.call(card_season_ids)
-      DuelStat.where(card_season_id: card_season_ids).to_h { [ it.card_season_id, profile(it) ] }
+      DuelStat.where(card_season_id: card_season_ids)
+        .pluck(:card_season_id, :trump_stat, :trump_direction, :computed_at, *STAT_COLUMNS)
+        .to_h { |card_season_id, trump_stat, trump_direction, computed_at, *values| [ card_season_id, profile(card_season_id, trump_stat, trump_direction, computed_at, values) ] }
     end
 
     def self.weekly_changes
@@ -37,13 +41,11 @@ module Game
         end
     end
 
-    def self.profile(row)
-      stats = DuelStat::STATS.map do |name|
-        Stat.new(name:, value: row[:"#{name}_value"], percentile: row[:"#{name}_percentile"],
-          median_distance: row[:"#{name}_median_distance"], weekly_percentile: row[:"#{name}_weekly_percentile"])
+    def self.profile(card_season_id, trump_stat, trump_direction, computed_at, values)
+      stats = DuelStat::STATS.zip(values.each_slice(4)).map do |name, (value, percentile, median_distance, weekly_percentile)|
+        Stat.new(name:, value:, percentile:, median_distance:, weekly_percentile:)
       end
-      Profile.new(card_season_id: row.card_season_id, stats:, trump_stat: row.trump_stat.to_sym,
-        trump_direction: row.trump_direction, computed_at: row.computed_at)
+      Profile.new(card_season_id:, stats:, trump_stat: trump_stat.to_sym, trump_direction:, computed_at:)
     end
     private_class_method :profile
   end

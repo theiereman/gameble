@@ -1,15 +1,15 @@
-<%# locals: (editor:, entry:, entry_counter:) %>
+<%# locals: (editor:, entry:, entry_counter: 0, lead: false, pick: false) %>
 <% in_deck = editor.in_deck?(entry) %>
-<%= tag.li class: "deck-entry", hidden: !editor.on_first_page?(entry_counter) do %>
-  <%= tag.button type: "button", class: "deck-entry__toggle", tabindex: entry_counter.zero? ? 0 : -1,
+<%= tag.li class: "deck-entry" do %>
+  <%= tag.button type: "button", class: "deck-entry__toggle", tabindex: pick || (lead && entry_counter.zero?) ? 0 : -1,
         aria: { pressed: in_deck.to_s, disabled: (true unless entry.available?),
                 label: [ deck_entry_label(entry), (t("decks.editor.strings.in_deck_suffix") if in_deck) ].join },
-        data: { deck_collection_target: "entry", deck_editor_target: "entry", action: "deck-collection#choose", **deck_entry_data(editor, entry) } do %>
-    <%= render("decks/card", entry:) if editor.drawn_at_first?(entry, entry_counter) %>
+        data: { deck_collection_target: pick ? "pick" : "entry", deck_editor_target: "entry", action: "deck-collection#choose", **deck_entry_data(entry) } do %>
+    <%= render "decks/card", entry: %>
     <% if entry.availability == :reserved %>
       <span class="deck-entry__reserved"><%= t("trades.side.reserved", count: 1) %></span>
     <% elsif entry.available? %>
-      <span class="deck-entry__action" data-deck-collection-target="action"><%= in_deck ? t("decks.editor.strings.in_deck") : t("decks.editor.strings.add") %></span>
+      <span class="deck-entry__action"><%= in_deck ? t("decks.editor.strings.in_deck") : t("decks.editor.strings.add") %></span>
     <% end %>
   <% end %>
 <% end %>

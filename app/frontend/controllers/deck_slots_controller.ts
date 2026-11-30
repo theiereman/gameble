@@ -14,6 +14,7 @@ export default class DeckSlotsController extends Controller<HTMLElement> {
   declare readonly emptyTemplateTarget: HTMLTemplateElement
 
   private dragged = false
+  private readonly faces = new Map<string, Element>()
 
   render(view: readonly SlotView[]): void {
     this.slotTargets.forEach((slot, index) => {
@@ -21,6 +22,7 @@ export default class DeckSlotsController extends Controller<HTMLElement> {
       if ((slot.dataset.ref ?? "") === (wanted?.ref ?? "") && slot.firstElementChild) return
       const filling = wanted ? this.filled(wanted) : cloneFirstElement(this.emptyTemplateTarget)
       if (!filling) return
+      this.keepFace(slot)
       slot.replaceChildren(filling)
       writeData(slot, "ref", wanted?.ref ?? "")
     })
@@ -159,9 +161,12 @@ export default class DeckSlotsController extends Controller<HTMLElement> {
 
   private cardOf(ref: string): Node[] {
     const editor = this.element.closest(".deck-editor")
-    const source = editor?.querySelector(
-      `[data-deck-collection-target~="list"] [data-ref="${CSS.escape(ref)}"] .deck-card`,
-    )
+    const source = editor?.querySelector(`[data-ref="${CSS.escape(ref)}"] .deck-card`) ?? this.faces.get(ref)
     return source ? [source.cloneNode(true)] : []
+  }
+
+  private keepFace(slot: HTMLElement): void {
+    const face = slot.querySelector(".deck-card")
+    if (slot.dataset.ref && face) this.faces.set(slot.dataset.ref, face)
   }
 }

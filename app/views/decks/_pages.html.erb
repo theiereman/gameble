@@ -1,0 +1,8 @@
+<%# locals: (pagy:) %>
+<% if pagy.page < pagy.last %>
+  <nav id="deck-collection-pages" class="deck-collection__pages" aria-label="<%= t("decks.editor.pages.label") %>" data-next-page-target="pages">
+    <%= render ButtonComponent.new(variant: :link, href: pagy.page_url(pagy.page + 1), rel: :next, data: { turbo_prefetch: false, turbo_stream: true }) do %><%= t("decks.editor.pages.next") %><% end %>
+  </nav>
+<% else %>
+  <nav id="deck-collection-pages" class="deck-collection__pages" hidden></nav>
+<% end %>

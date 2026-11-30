@@ -1,4 +1,4 @@
-<%# locals: (editor:) %>
+<%# locals: (editor:, pagy:, entries:) %>
 <% deck = editor.deck %>
 <%= tag.section id: "deck-editor", class: "deck-editor page page--wide", aria: { labelledby: "deck-editor-heading" }, data: deck_editor_root_data(editor) do %>
   <h1 id="deck-editor-heading" class="visually-hidden"><%= t("decks.editor.title") %></h1>
@@ -47,7 +47,7 @@
     </div>
   <% end %>
   <p class="deck-editor__status" role="status" data-deck-editor-target="status"></p>
-  <%= render "decks/collection", editor: editor %>
+  <%= render "decks/collection", editor:, pagy:, entries: %>
   <div class="deck-editor__delete" data-deck-editor-target="deleteArea" <%= "hidden" unless deck %>>
     <%= render ButtonComponent.new(variant: :danger, opens: "delete-deck") do %><%= t("decks.editor.delete") %><% end %>
   </div>

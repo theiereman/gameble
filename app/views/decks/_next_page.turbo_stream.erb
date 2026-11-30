@@ -1,0 +1,4 @@
+<%# locals: (editor:, pagy:, entries:) %>
+<%= turbo_stream.append "deck-collection-entries", partial: "decks/entry", collection: entries, as: :entry, locals: { editor: } %>
+<%= turbo_stream.update "deck-collection-total", pagy.count.to_s %>
+<%= turbo_stream.replace "deck-collection-pages", partial: "decks/pages", locals: { pagy: } %>

@@ -1,7 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 import { csrfToken } from "../lib/booster_page"
 import type { Intent } from "../lib/screen"
-import type { Percentiles } from "../lib/deck_collection_order"
 import {
   activateFirst,
   choose,
@@ -9,8 +8,8 @@ import {
   collectionView,
   countOf,
   failed,
-  filterBy,
   focusAfterRemoval,
+  loaded,
   move,
   nextToSend,
   noticeText,
@@ -20,9 +19,6 @@ import {
   requestFor,
   saved,
   slotsView,
-  searchFor,
-  showMore,
-  sortBy,
   start,
   SLOT_COUNT,
   type Availability,
@@ -39,25 +35,13 @@ import type DeckCoverageController from "./deck_coverage_controller"
 import type DeckNameController from "./deck_name_controller"
 import type DeckSlotsController from "./deck_slots_controller"
 
-function percentilesFrom(json: string | undefined): Percentiles {
-  try {
-    const parsed: unknown = JSON.parse(json ?? "{}")
-    return typeof parsed === "object" && parsed !== null ? (parsed as Percentiles) : {}
-  } catch {
-    return {}
-  }
-}
-
 function entryFrom(element: HTMLElement): Entry {
   const data = element.dataset
   return {
     ref: data.ref ?? "",
     game: data.game ?? "",
     title: data.title ?? "",
-    image: data.image ?? "",
     availability: (data.availability ?? "available") as Availability,
-    percentiles: percentilesFrom(data.percentiles),
-    trump: data.trump ?? "",
     movesText: data.movesText ?? "",
     movesSentence: data.movesSentence ?? "",
   }
@@ -66,6 +50,7 @@ function entryFrom(element: HTMLElement): Entry {
 export default class DeckEditorController extends Controller<HTMLElement> {
   static targets = [
     "entry",
+    "list",
     "slot",
     "summaryName",
     "count",
@@ -79,7 +64,6 @@ export default class DeckEditorController extends Controller<HTMLElement> {
   static values = { token: String, name: String, createUrl: String, deckUrl: String, strings: Object, coverage: Array }
   static outlets = ["deck-name", "deck-coverage", "deck-slots", "deck-collection"]
 
-  declare readonly entryTargets: HTMLElement[]
   declare readonly slotTargets: HTMLElement[]
   declare readonly summaryNameTarget: HTMLElement
   declare readonly countTarget: HTMLElement
@@ -109,22 +93,38 @@ export default class DeckEditorController extends Controller<HTMLElement> {
   private flushing = false
   private hasSaved = false
   private leaveTo: string | null = null
+  private readonly arrived = new Set<HTMLElement>()
+  private restarted = false
+  private arrivalQueued = false
 
   connect(): void {
+    const filled = this.slotTargets.filter((slot) => slot.dataset.ref)
     this.state = start({
       token: this.tokenValue,
       url: this.deckUrlValue,
       name: this.nameValue,
       slots: this.slotTargets.map((slot) => slot.dataset.ref || null),
-      entries: this.entryTargets.map(entryFrom),
+      entries: filled.map(entryFrom),
       coverage: this.coverageValue,
     })
     this.announced = 0
+    this.restarted = true
+    this.takeArrivals()
     this.render()
   }
 
   disconnect(): void {
     this.state = undefined
+  }
+
+  entryTargetConnected(entry: HTMLElement): void {
+    this.arrived.add(entry)
+    this.queueArrivals()
+  }
+
+  listTargetConnected(): void {
+    this.restarted = true
+    this.queueArrivals()
   }
 
   deckNameOutletConnected(): void {
@@ -140,12 +140,14 @@ export default class DeckEditorController extends Controller<HTMLElement> {
   }
 
   deckCollectionOutletConnected(): void {
+    this.restarted = true
+    this.takeArrivals()
     this.render()
   }
 
   choose({ detail: { ref } }: Intent<{ ref: string }>): void {
     if (!this.state) return
-    this.apply(choose(this.state, ref))
+    this.apply(loaded(choose(this.state, ref), [], this.order()))
     this.flush()
   }
 
@@ -154,7 +156,7 @@ export default class DeckEditorController extends Controller<HTMLElement> {
     const next = removeSlot(this.state, slot)
     if (next === this.state) return
     const focus = focusAfterRemoval(next, slot)
-    this.apply(focus === null ? activateFirst(next) : next)
+    this.apply(focus === null ? activateFirst(next, this.order()) : next)
     if (focus === null) this.collection()?.focusActive()
     else this.slots()?.focusSlot(focus)
     this.flush()
@@ -169,29 +171,12 @@ export default class DeckEditorController extends Controller<HTMLElement> {
   chooseGap({ detail: { call } }: Intent<{ call: string }>): void {
     if (!this.state) return
     this.apply(chooseGap(this.state, call))
-  }
-
-  search({ detail: { query } }: Intent<{ query: string }>): void {
-    if (this.state) this.apply(searchFor(this.state, query))
-  }
-
-  more(): void {
-    if (this.state) this.apply(showMore(this.state))
-  }
-
-  sortBy({ detail: { sort } }: Intent<{ sort: string }>): void {
-    if (!this.state) return
-    this.apply(sortBy(this.state, sort))
-  }
-
-  filterBy({ detail: { trump } }: Intent<{ trump: string }>): void {
-    if (!this.state) return
-    this.apply(filterBy(this.state, trump))
+    this.collection()?.sortBy(call)
   }
 
   move(event: Intent<MoveIntent>): void {
     if (!this.state) return
-    const next = move(this.state, event.detail.key, event.detail.columns)
+    const next = move(this.state, this.order(), event.detail.key, event.detail.columns)
     if (next === this.state) return
     event.preventDefault()
     this.apply(next)
@@ -225,12 +210,36 @@ export default class DeckEditorController extends Controller<HTMLElement> {
         this.apply(
           result.kind === "saved" ? saved(this.state, result.body) : refused(this.state, result.code, result.message),
         )
+        if (result.kind === "saved" && typeof result.body.recommendations === "string")
+          this.collection()?.placeRecommendations(result.body.recommendations)
         if (wasNew && this.state.url) window.history.replaceState(window.history.state, "", this.state.url)
       }
     } finally {
       this.flushing = false
       if (this.leaveTo && this.state?.pending.length === 0) window.Turbo.visit(this.leaveTo)
     }
+  }
+
+  private queueArrivals(): void {
+    if (this.arrivalQueued) return
+    this.arrivalQueued = true
+    queueMicrotask(() => {
+      this.arrivalQueued = false
+      this.takeArrivals()
+    })
+  }
+
+  private takeArrivals(): void {
+    if (!this.state || (this.arrived.size === 0 && !this.restarted)) return
+    const order = this.order()
+    const next = loaded(this.state, Array.from(this.arrived, entryFrom), order)
+    this.arrived.clear()
+    this.apply(this.restarted ? activateFirst(next, order) : next)
+    this.restarted = false
+  }
+
+  private order(): string[] {
+    return this.collection()?.order() ?? []
   }
 
   private apply(next: DeckState): void {
@@ -248,6 +257,7 @@ export default class DeckEditorController extends Controller<HTMLElement> {
     if (state.coverage) this.coverage()?.render(state.coverage)
     this.slots()?.render(slotsView(state, strings))
     this.collection()?.render(collectionView(state), strings)
+    if (state.url) this.collection()?.aim(state.url)
     writeText(this.summaryNameTarget, state.name)
     writeText(this.countTarget, `${count} / ${SLOT_COUNT}`)
     writeText(this.countHiddenTarget, t(strings.countHidden, { count }))
