@@ -1,6 +1,6 @@
 /* The booster's phone tray, actions and card zoom, and every loop stopped under reduced motion. Imported after booster-layouts.css. */
 
-/* The tray: "Carte n / N", then one 44 × 60 slot per card. */
+/* The tray: "Carte n / N", then one slot per card, 44 × 60 at most, narrower on a narrow phone. */
 .booster-tray {
   grid-area: 3 / 1;
   display: flex;
@@ -33,6 +33,7 @@
 
 .booster-tray__slots {
   display: flex;
+  min-width: 0;
   gap: 6px;
   margin: 0;
   padding: 0;
@@ -41,13 +42,15 @@
 
 .booster-tray__item {
   display: block;
+  width: 44px;
+  min-width: 0;
 }
 
 .booster-tray__slot {
   position: relative;
   display: block;
-  width: 44px;
-  height: 60px;
+  width: 100%;
+  aspect-ratio: 44 / 60;
   margin: 0;
   padding: 0;
   border: 0;
@@ -73,8 +76,8 @@
 
 .booster-tray__cover {
   display: block;
-  width: 44px;
-  height: 60px;
+  width: 100%;
+  height: 100%;
   image-rendering: pixelated;
 }
 

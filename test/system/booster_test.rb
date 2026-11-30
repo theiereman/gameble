@@ -537,6 +537,22 @@ class BoosterTest < ApplicationSystemTestCase
     assert_focus phone_hit(1)
   end
 
+  test "on a narrow phone the tray's slots shrink to keep the count and every slot on screen" do
+    resize_to(320, 700)
+    open_screen(card_ids(:common_card_one, :uncommon_card_one, :rare_card_one, :portal_one, :common_card_one), more: true)
+    open_canister
+    assert_pile(5)
+
+    left, right, width = evaluate_script(<<~JS)
+      [document.querySelector(".booster-tray__count").getBoundingClientRect().left,
+       document.querySelector(".booster-tray__item:last-child").getBoundingClientRect().right,
+       document.documentElement.clientWidth]
+    JS
+    assert_operator left, :>=, 0
+    assert_operator right, :<=, width
+    assert_operator find(".booster-tray__slot", match: :first).native.size.width, :<, 44
+  end
+
   test "on a phone: a pile of large cards, one at a time, each revealed then stored by Store or a tap, the focus following" do
     on_phone
     open_screen(card_ids(:common_card_one, :uncommon_card_one, :rare_card_one, :portal_one, :common_card_one), more: true)
