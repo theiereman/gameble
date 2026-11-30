@@ -79,7 +79,8 @@ class MarketAnnonceSystemTest < ApplicationSystemTestCase
     annonce
     assert_selector "#listing-outcome-heading", text: "AUCTION ENDED"
     assert_no_text "Your PiCoins were returned."
-    assert_selector ".market-history__line--bid", count: 3
+    assert_selector ".market-history__line--bid", count: 2
+    assert_selector ".market-history__line--covered", count: 1, text: "keeps the lead over"
     assert_selector ".market-history__leading", count: 0
   end
 end
