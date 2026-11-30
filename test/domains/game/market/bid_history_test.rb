@@ -127,4 +127,15 @@ class Game::Market::BidHistoryTest < ActiveSupport::TestCase
     covered = history.find { it.kind == :covered }
     assert_equal [ @second, @first ], [ covered.player, covered.leader ]
   end
+
+  test "a covered bid still reads as covered once the auction is settled" do
+    bid(@first, 400)
+    bid(@second, 300)
+    @listing.update_columns(ends_at: 1.minute.ago)
+    Game::Market::CloseAuction.new.call(player: @seller, listing_id: @listing.id)
+
+    lines = history
+    assert_equal %i[covered bid created], lines.map(&:kind)
+    assert_equal [ @second, @first ], [ lines.first.player, lines.first.leader ]
+  end
 end

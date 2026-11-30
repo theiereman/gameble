@@ -6,7 +6,7 @@ module Game
       end
 
       COLUMNS = %i[id player_id price_after outcome extended_until created_at].freeze
-      TOOK_THE_LEAD = %w[leading outbid].freeze
+      TOOK_THE_LEAD = %w[leading outbid won lost].freeze
 
       def self.call(token:, viewer:)
         listing = Listing.where(token: token.to_s).select(:id, :seller_id, :status, :leader_id, :created_at).first

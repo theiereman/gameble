@@ -18,7 +18,7 @@ module Game
       def self.close_out(listing_id:, winner_id:)
         own = where(listing_id:)
         own.where(player_id: winner_id, outcome: "leading").update_all(outcome: "won")
-        own.where.not(player_id: winner_id).where(outcome: %w[leading outbid beaten]).update_all(outcome: "lost")
+        own.where.not(player_id: winner_id).where(outcome: %w[leading outbid]).update_all(outcome: "lost")
       end
     end
   end

@@ -41,7 +41,7 @@ module Game
         LedgerEntry.where(listing_id: listing.id, player_id: seller.id, kind: %w[sale commission]).sum(:available_delta)
       end
 
-      def self.lost?(listing, viewer) = !viewer.nil? && Bid.where(listing_id: listing.id, player_id: viewer.id, outcome: "lost").exists?
+      def self.lost?(listing, viewer) = !viewer.nil? && Bid.where(listing_id: listing.id, player_id: viewer.id, outcome: %w[lost beaten]).exists?
 
       private_class_method :outcome, :sold, :surplus_of, :received_by, :lost?
     end

@@ -76,6 +76,15 @@ class Game::Market::ListingOutcomeTest < ActiveSupport::TestCase
     assert_equal [ :lost, @winner, 31_500 ], [ result.kind, result.winner, result.price ]
   end
 
+  test "a bidder whose only bid the leader's maximum covered reads that they lost" do
+    bid(@winner, 40_000)
+    bid(@loser, 30_000)
+    @listing.update_columns(ends_at: 1.minute.ago)
+    Game::Market::CloseAuction.new.call(player: @seller, listing_id: @listing.id)
+
+    assert_equal :lost, outcome(@loser).kind
+  end
+
   test "a visitor and any other player read the neutral outcome" do
     sell_to_winner
 
