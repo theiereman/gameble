@@ -507,16 +507,19 @@ class TradesControllerTest < ActionDispatch::IntegrationTest
     assert_no_match(/style=|card_season_id|trade[_-]id|name="[^"]*(?:trade|_id)[^"]*"[^>]*\svalue="#{trade.id}"/, board.to_html)
   end
 
-  test "the counter board sends each side's whole collection as an index and draws no picker card; the read-only board sends no index" do
+  test "a board the player can counter sends each side's whole collection as an index, drawing no picker card; a board awaiting the friend sends none" do
     _season, cards = published_cards(TradesHelper::FACES_PER_REQUEST + 4)
     hold_all(@alice, cards)
     trade = propose(@bob, @alice, offer: { @depths => 1 }, request: { cards.last => 1 })
-    sign_in @alice
-
+    sign_in @bob
     get trade_path(token: trade.token, locale: :fr)
     assert_response :success
     assert_select "script[data-trade-board-target=index]", 0
     assert_select "#trade-picker", 0
+
+    sign_in @alice
+    get trade_path(token: trade.token, locale: :fr)
+    assert_equal 2, css_select("script[data-trade-board-target=index]").size
 
     get counter_trade_path(token: trade.token, locale: :fr)
     assert_response :success

@@ -284,13 +284,12 @@ class TradesTest < ApplicationSystemTestCase
     assert_signed_out
     sign_in @lea
     visit trade_path(token: trade.token, locale: :en)
-    assert_no_selector "#trade-picker", visible: :all
+    page.execute_script("window.stayedOnPage = true")
     within(".trade-board") { click_on "Counter" }
     assert_selector ".trade-side--editing", count: 2
     assert_selector ".trade-board .trade-chip--accent", text: /EDITING/i
     assert_current_path counter_trade_path(token: trade.token, locale: :en)
     assert_selector ".trade-side--own .trade-add:focus"
-    page.execute_script("window.stayedOnPage = true")
 
     click_on "Discard the changes"
     assert_no_selector ".trade-side--editing"
@@ -312,7 +311,7 @@ class TradesTest < ApplicationSystemTestCase
     within(".trade-side--own") { assert_selector ".card", text: /Blue Depths/i }
     assert_selector ".trade-board .trade-chip--alert", text: /YOUR TURN/i
     assert_empty draft_entries
-    assert page.evaluate_script("window.stayedOnPage === true"), "the counter-proposal closed and reopened in place"
+    assert page.evaluate_script("window.stayedOnPage === true"), "the counter-proposal opened and closed in place"
 
     within(".trade-board") { click_on "Counter" }
     find(".trade-side--own .trade-card__remove[aria-label='Remove Blue Depths']").click
