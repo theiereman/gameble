@@ -278,6 +278,8 @@ class TradesTest < ApplicationSystemTestCase
     assert_equal [ [ "offer", @portal, 2 ], [ "request", @depths, 1 ] ], trade.items.order(:side).map { [ it.side, it.card_season_id, it.quantity ] }
 
     find(".toast .toast__close").click
+    page.go_back
+    assert_current_path home_path(locale: :en)
     sign_out
     assert_signed_out
     sign_in @lea
