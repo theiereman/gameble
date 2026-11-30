@@ -3020,7 +3020,6 @@ fr:
         end: "Fin"
         maximum: "Mon maximum"
         price: "Prix"
-      more: "Charger plus"
       pages_label: "Lignes suivantes"
       relever: "RELEVER"
       status:

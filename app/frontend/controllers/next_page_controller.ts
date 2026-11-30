@@ -47,7 +47,7 @@ export default class extends Controller<HTMLElement> {
       (entries) => {
         for (const entry of entries) if (entry.isIntersecting) this.approached(entry.target)
       },
-      { rootMargin: NEAR_END_MARGIN },
+      { root: this.element.closest(".bottom-sheet__body"), rootMargin: NEAR_END_MARGIN },
     )
     return this.observer
   }
