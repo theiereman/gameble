@@ -8,6 +8,7 @@ import {
   chooseGap,
   collectionView,
   countOf,
+  deckCoverage,
   failed,
   filterBy,
   focusAfterRemoval,
@@ -75,7 +76,15 @@ export default class DeckEditorController extends Controller<HTMLElement> {
     "deleteForm",
     "deleteTitle",
   ]
-  static values = { token: String, name: String, createUrl: String, deckUrl: String, strings: Object, coverage: Array }
+  static values = {
+    token: String,
+    name: String,
+    createUrl: String,
+    deckUrl: String,
+    strings: Object,
+    coverage: Array,
+    coverageRules: Object,
+  }
   static outlets = ["deck-name", "deck-coverage", "deck-slots", "deck-collection"]
 
   declare readonly hasIndexTarget: boolean
@@ -95,6 +104,7 @@ export default class DeckEditorController extends Controller<HTMLElement> {
   declare readonly deckUrlValue: string
   declare readonly stringsValue: DeckStrings
   declare readonly coverageValue: unknown
+  declare readonly coverageRulesValue: unknown
   declare readonly hasDeckNameOutlet: boolean
   declare readonly deckNameOutlet: DeckNameController
   declare readonly hasDeckCoverageOutlet: boolean
@@ -119,6 +129,7 @@ export default class DeckEditorController extends Controller<HTMLElement> {
       entries: entriesFromIndex(parsedIndex(this.hasIndexTarget ? this.indexTarget : null)),
       slotted: this.slotTargets.filter((slot) => slot.dataset.ref).map(entryFrom),
       coverage: this.coverageValue,
+      coverageRules: this.coverageRulesValue,
     })
     this.announced = 0
     this.render()
@@ -246,7 +257,8 @@ export default class DeckEditorController extends Controller<HTMLElement> {
     const strings = this.stringsValue
     const count = countOf(state)
     this.deckName()?.render({ name: state.name, refusal: state.nameRefusal })
-    if (state.coverage) this.coverage()?.render(state.coverage)
+    const coverage = deckCoverage(state)
+    if (coverage) this.coverage()?.render(coverage)
     this.slots()?.render(slotsView(state, strings))
     this.collection()?.render(collectionView(state), strings)
     writeText(this.summaryNameTarget, state.name)

@@ -12,7 +12,8 @@ module DeckEditorHelper
       deck_editor_token_value: deck&.token.to_s, deck_editor_name_value: deck&.name.to_s,
       deck_editor_create_url_value: decks_path, deck_editor_deck_url_value: deck ? deck_path(token: deck.token) : "",
       deck_editor_strings_value: deck_editor_strings,
-      deck_editor_coverage_value: deck_coverage_json(editor.coverage) }
+      deck_editor_coverage_value: deck_coverage_json(editor.coverage),
+      deck_editor_coverage_rules_value: { gapBelow: Game::DeckCoverage::GAP_BELOW, goodFrom: Game::DeckCoverage::GOOD_FROM, manyAt: Game::DeckCoverage::MANY_AT } }
       .merge(screen_outlets("deck-editor", DECK_EDITOR_ACTIONS.keys))
   end
 

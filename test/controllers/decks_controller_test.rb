@@ -196,6 +196,8 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
     get deck_path(locale: :fr, token: deck.token)
 
     assert_select "meta[name=turbo-cache-control][content=no-cache]"
+    rules = { "gapBelow" => Game::DeckCoverage::GAP_BELOW, "goodFrom" => Game::DeckCoverage::GOOD_FROM, "manyAt" => Game::DeckCoverage::MANY_AT }
+    assert_equal rules, JSON.parse(css_select("[data-controller=deck-editor]").sole["data-deck-editor-coverage-rules-value"])
     assert_select ".deck-coverage__group--advantages .deck-coverage__line", 10
     assert_select ".deck-coverage__group--advantages .deck-coverage__line:not([hidden])", 0
     assert_select ".deck-coverage__group--advantages .deck-coverage__none:not([hidden])", "Aucun pour l'instant"
@@ -241,7 +243,7 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
     assert_select "#deck-editor", 0
   end
 
-  test "each change saves in JSON: a deck created with its address, renamed, a card added then taken out, with the deck's coverage" do
+  test "each change saves in JSON: a deck created with its address, renamed, a card added then taken out, the page computing the coverage" do
     card = ranked_cards(@player, 1).sole
     set_percentiles(card, popularity: 95)
     sign_in(@player)
@@ -254,15 +256,10 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
     assert_equal({ "name" => "Vieux" }, response.parsed_body)
 
     post deck_cards_path(locale: :en, token: deck.token), params: { ref: ref_of(card) }, **json
-    assert_equal({ "slot" => 1, "count" => 1 }, response.parsed_body.except("coverage"))
-    coverage = response.parsed_body["coverage"]
-    assert_equal 10, coverage.size
-    assert_equal [ { "call" => "popularity-high", "best" => 95, "gap" => false, "many" => false }, { "call" => "popularity-low", "best" => 5, "gap" => true, "many" => false },
-      { "call" => "rating-high", "best" => 50, "gap" => true, "many" => false } ], coverage.first(3)
+    assert_equal({ "slot" => 1, "count" => 1 }, response.parsed_body)
 
     delete deck_cards_path(locale: :en, token: deck.token), params: { ref: ref_of(card) }, **json
-    assert_equal({ "slot" => 1, "count" => 0 }, response.parsed_body.except("coverage"))
-    assert response.parsed_body["coverage"].all? { it["best"].nil? && it["gap"] }
+    assert_equal({ "slot" => 1, "count" => 0 }, response.parsed_body)
     assert_equal 0, reserved_of(@player, card)
   end
 

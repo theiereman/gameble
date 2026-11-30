@@ -436,6 +436,29 @@ describe("recommendations", () => {
     expect(lacking(["rating-high"], many)).toHaveLength(12)
   })
 
+  it("follows the deck's coverage as soon as a card is placed, before its save comes back", () => {
+    const entries = [
+      withRelease("old:1", 2),
+      withRelease("older:1", 1),
+      withRelease("new:1", 99),
+      withRelease("newer:1", 98),
+    ]
+    const base = start({
+      token: "T".repeat(24),
+      url: "/en/duels/decks/T",
+      name: "x",
+      slots: [],
+      entries,
+      coverage: [gap("release-high"), gap("release-low")],
+      coverageRules: { gapBelow: 90, goodFrom: 75, manyAt: 3 },
+    })
+
+    expect(recommendedRefs(base)).toEqual(["new:1", "older:1", "newer:1", "old:1"])
+    const placed = choose(base, "new:1")
+    expect(placed.pending).toHaveLength(1)
+    expect(recommendedRefs(placed)).toEqual(["older:1", "old:1", "newer:1"])
+  })
+
   it("recommends nothing once the deck is full", () => {
     const entries = Array.from({ length: 13 }, (_, index) => withRelease(`g${index}:1`, 50))
     const full = start({

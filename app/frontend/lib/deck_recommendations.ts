@@ -1,5 +1,5 @@
 import { ALL_TRUMPS, BY_POPULARITY, callValue, sortRefs } from "./deck_collection_order"
-import type { DeckState } from "./deck_editor"
+import { deckCoverage, type DeckState } from "./deck_editor"
 
 const RECOMMENDED = 12
 const KNOWN_FROM = 60
@@ -13,9 +13,10 @@ export function recommendedRefs(state: DeckState): string[] {
     const entry = state.entries[ref]
     return entry?.availability === "available" && !placed.includes(ref) && !games.has(entry.game)
   })
-  const gaps = (state.coverage ?? []).filter((cell) => cell.gap).map((cell) => cell.call)
+  const coverage = deckCoverage(state) ?? []
+  const gaps = coverage.filter((cell) => cell.gap).map((cell) => cell.call)
   const known = gaps.filter((call) => call !== "popularity-low")
-  const calls = known.length ? known : gaps.length ? gaps : (state.coverage ?? []).map((cell) => cell.call)
+  const calls = known.length ? known : gaps.length ? gaps : coverage.map((cell) => cell.call)
   const popularity = (ref: string): number => callValue(state.entries[ref]?.percentiles ?? {}, BY_POPULARITY) ?? 0
   const queues = calls.map((call) => {
     const ranked = sortRefs(state.entries, open, call).filter(

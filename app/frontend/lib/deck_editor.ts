@@ -1,4 +1,5 @@
 import { ALL_TRUMPS, BY_POPULARITY, sortRefs, visibleRefs, type Percentiles } from "./deck_collection_order"
+import { coverageOfCards, coverageRulesOf, type CoverageRules } from "./deck_coverage"
 import { coverageOf, type CoverageCell } from "./deck_editor_answers"
 import { recommendedRefs } from "./deck_recommendations"
 import { nextIndex } from "./grid_keys"
@@ -49,6 +50,7 @@ export type DeckState = {
   query: string
   shown: number
   coverage: readonly CoverageCell[] | null
+  coverageRules: CoverageRules | null
   pending: readonly Change[]
   active: string | null
   notice: Notice | null
@@ -63,7 +65,6 @@ export type Saved = {
   slot?: number
   count?: number
   slots?: unknown
-  coverage?: unknown
 }
 
 export type DeckStrings = {
@@ -113,12 +114,13 @@ type Start = {
   entries: readonly Entry[]
   slotted?: readonly Entry[]
   coverage?: unknown
+  coverageRules?: unknown
 }
 
 const byRef = (entries: readonly Entry[]): Record<string, Entry> =>
   Object.fromEntries(entries.map((entry) => [entry.ref, entry]))
 
-export function start({ token, url, name, slots, entries, slotted = [], coverage }: Start): DeckState {
+export function start({ token, url, name, slots, entries, slotted = [], coverage, coverageRules }: Start): DeckState {
   const filled = Array.from({ length: SLOT_COUNT }, (_, index) => slots[index] || null)
   return {
     token: token || null,
@@ -133,6 +135,7 @@ export function start({ token, url, name, slots, entries, slotted = [], coverage
     query: "",
     shown: PAGE_SIZE,
     coverage: coverageOf(coverage),
+    coverageRules: coverageRulesOf(coverageRules),
     pending: [],
     active: entries[0]?.ref ?? null,
     notice: null,
@@ -142,6 +145,19 @@ export function start({ token, url, name, slots, entries, slotted = [], coverage
 }
 
 export const countOf = (state: DeckState): number => state.slots.filter((ref) => ref !== null).length
+
+export function deckCoverage(state: DeckState): readonly CoverageCell[] | null {
+  if (!state.coverage || !state.coverageRules) return state.coverage
+  const cards = state.slots.flatMap((ref) => {
+    const entry = ref === null ? undefined : state.entries[ref]
+    return entry ? [entry.percentiles] : []
+  })
+  return coverageOfCards(
+    state.coverage.map((cell) => cell.call),
+    cards,
+    state.coverageRules,
+  )
+}
 
 const sortedOrder = (state: DeckState): string[] => sortRefs(state.entries, state.order, state.sort)
 
@@ -246,7 +262,7 @@ const renamedLater = (pending: readonly Change[]): boolean =>
 export function saved(state: DeckState, body: Saved): DeckState {
   const [head, ...rest] = state.pending
   if (!head) return state
-  const next = { ...state, pending: rest, coverage: coverageOf(body.coverage) ?? state.coverage }
+  const next = { ...state, pending: rest }
   if (head.kind === "add") return { ...next, slots: placedAt(state.slots, head.ref, body.slot) }
   if (head.kind === "remove") return next
   const savedName = body.name ?? state.savedName
