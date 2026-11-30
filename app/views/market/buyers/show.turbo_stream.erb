@@ -1,0 +1,4 @@
+<%= turbo_stream.append "wanted-tiles" do %>
+  <%= render "market/buyers/tiles", copies: @shown_copies, cards: @wanted_cards, held: @held_copies %>
+<% end %>
+<%= turbo_stream.replace "wanted-pages", partial: "market/row_pages", locals: { pagy: @pagy, id: "wanted-pages" } %>

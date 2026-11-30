@@ -1,6 +1,7 @@
 module Market
   class OrdersController < ApplicationController
     include GoalMarksLoading
+    include Market::RowPages
 
     BACK_FROM = %w[my_orders card].freeze
 
@@ -9,7 +10,13 @@ module Market
     def new
       authorize %i[market order], :new?
       load_card
-      load_terms
+      if next_rows?
+        load_listings
+        render formats: :turbo_stream
+      else
+        load_terms
+        render formats: :html
+      end
     end
 
     def create
@@ -45,7 +52,7 @@ module Market
         rarities = Catalog::PublishedCardRarities.call([ @detail.card_id ])[@detail.card_id].presence || Game::Market::SettingsRules::RARITIES
         @minimums = rarities.index_with { @settings.minimum_price(it) }
         @available = Game::Market::Balance.call(current_player).available
-        @listings = Game::Market::CardListings.call(@detail.card_id, locale: I18n.locale)
+        load_listings
         @archive_offers = @listings.empty? ? Game::Market::ArchiveOffers.for_card(settings: @settings, card_id: @detail.card_id, locale: I18n.locale) : []
         @buyable = @settings.open
         @caps = Game::Market::ArchiveCaps.call(player: current_player, settings: @settings)
@@ -57,6 +64,11 @@ module Market
         @chain = chain_params
       end
 
+      def load_listings
+        @listings = Game::Market::CardListings.call(@detail.card_id, locale: I18n.locale)
+        @listing_pagy, @shown_listings = row_page(@listings, path: new_market_card_order_path(slug: params[:slug].to_s))
+      end
+
       def order_screen_path
         new_market_card_order_path(slug: params[:slug].to_s, **%i[from goal of].index_with { params[it].to_s }.compact_blank)
       end
@@ -66,7 +78,7 @@ module Market
         @price_text = params[:price].to_s
         @refusal_code = code == :order_already_open && @running.nil? ? :market_busy : code
         @refusal = operation.failure_message(@refusal_code, **refusal_values(@refusal_code))
-        render :new, status: :unprocessable_content
+        render :new, formats: :html, status: :unprocessable_content
       end
 
       def chain_params

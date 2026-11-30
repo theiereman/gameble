@@ -58,13 +58,13 @@ context:
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `market/buyers_controller.rb`, `buyers/show.html.erb` (+ stream) -- paged buyers, filters kept, badge on the full set
-- [ ] `market/my_orders_controller.rb`, `player_orders.rb` (tiebreak), views (+ stream) -- groups paged in sequence
-- [ ] `market/my_sales_controller.rb`, `seller_listings.rb` or the controller, views (+ stream) -- summary on the full set, landing fallback
-- [ ] `market/my_bids_controller.rb`, `bidder_listings.rb` (tiebreaks), views (+ stream)
-- [ ] `market/orders_controller.rb`, `orders/_available.html.erb` (+ stream) -- archive switch on the full set
-- [ ] `config/locales/en.yml`, `fr.yml` -- links labels, both files
-- [ ] Tests: rewrite those affected; cover every matrix row per screen in controller tests; one system test scrolling the buyers list to page 2
+- [x] `market/buyers_controller.rb`, `buyers/show.html.erb` (+ stream) -- paged buyers, filters kept, badge on the full set
+- [x] `market/my_orders_controller.rb`, `player_orders.rb` (tiebreak), views (+ stream) -- groups paged in sequence
+- [x] `market/my_sales_controller.rb`, `seller_listings.rb` or the controller, views (+ stream) -- summary on the full set, landing fallback
+- [x] `market/my_bids_controller.rb`, `bidder_listings.rb` (tiebreaks), views (+ stream)
+- [x] `market/orders_controller.rb`, `orders/_available.html.erb` (+ stream) -- archive switch on the full set
+- [x] `config/locales/en.yml`, `fr.yml` -- links labels, both files
+- [x] Tests: rewrite those affected; cover every matrix row per screen in controller tests; one system test scrolling the buyers list to page 2
 
 **Acceptance Criteria:**
 - Given a player with 300 open listings, when they open my sales, then one page of rows arrives, the summary counts 300, and the rest load on scroll.

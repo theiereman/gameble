@@ -5,6 +5,7 @@ require_relative "../../support/market_auctions"
 require_relative "../../support/counting_rate_limit"
 require_relative "../../support/market_listings"
 require_relative "../../support/market_orders"
+require_relative "../../support/market_row_pages"
 require_relative "../../support/custom_sets"
 require_relative "../../support/game_sets"
 require_relative "../../support/singleton_stub"
@@ -17,6 +18,7 @@ class Market::OrdersControllerTest < ActionDispatch::IntegrationTest
   include GameSets
   include MarketListings
   include MarketOrders
+  include MarketRowPages
   include MarketAuctions
   include MarketSettings
   include SingletonStub
@@ -388,7 +390,7 @@ class Market::OrdersControllerTest < ActionDispatch::IntegrationTest
     assert_select ".order-archive a.button[href=?][data-turbo-frame=archive-purchase][data-action='purchase-dialog#open'][aria-label=?]",
       new_market_archive_purchase_path(locale: :fr, slug: "blue-depths", number: 1),
       "Acheter aux Archives, Profondeurs bleues Rare saison 1, 500 PiCoins", text: "ACHETER · 500"
-    assert_select ".order-form[data-controller=purchase-dialog] dialog#archive-purchase-dialog"
+    assert_select ".order-form[data-controller~=purchase-dialog] dialog#archive-purchase-dialog"
   end
 
   test "an Archive offer carries no cap line under the week's limit, then the next Monday" do
@@ -498,5 +500,41 @@ class Market::OrdersControllerTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to market_my_orders_path(locale: :en)
     assert_equal Game::Market::Order.last.token, flash[:placed_order]
+  end
+
+  def form_page(page) = new_market_card_order_path(locale: :en, slug: "tin-soldier", page:)
+
+  test "the open listings arrive a page at a time, the next link going back to the form even from a refused post" do
+    listings = Array.new(3) do |index|
+      listing!(seller: accounts_players(:moderator), card_season: catalog_card_seasons(:common_card_one), hours: index + 1)
+    end
+    sign_in(@player)
+
+    with_row_page_size(2) do
+      open_form
+      assert_select "#order-listings .order-listing", 2
+      assert_select "#order-listing-pages[data-next-page-target=pages] a[rel=next][data-turbo-stream][href=?]", form_page(2), "Load more"
+      assert_select ".order-form[data-controller~=next-page][data-action~='focusout->next-page#focusLeft']"
+      assert_select ".order-archive", 0
+
+      get form_page(2), headers: ROW_PAGE_STREAM
+      assert_equal Mime[:turbo_stream], response.media_type
+      assert_select "turbo-stream[action=append][target=order-listings] .order-listing", 1
+      assert_select "turbo-stream[action=append][target=order-listings] a[href=?]", market_listing_path(locale: :en, token: listings.last.token)
+      assert_select "turbo-stream[action=replace][target=order-listing-pages] nav[hidden]"
+
+      get form_page(99), headers: ROW_PAGE_STREAM
+      assert_response :success
+      assert_select "turbo-stream[action=append][target=order-listings] .order-listing", 1
+
+      get new_market_card_order_path(locale: :en, slug: "tin-soldier", page: "nonsense")
+      assert_select "#order-listings .order-listing", 2
+
+      post market_card_orders_path(locale: :en, slug: "tin-soldier"), params: { price: "1", settings_token: @settings.token },
+        headers: { "Accept" => "text/vnd.turbo-stream.html, text/html, application/xhtml+xml" }
+      assert_response :unprocessable_content
+      assert_equal "text/html", response.media_type
+      assert_select "#order-listing-pages a[rel=next][href=?]", form_page(2)
+    end
   end
 end

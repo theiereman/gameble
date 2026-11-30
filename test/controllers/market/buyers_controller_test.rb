@@ -3,12 +3,16 @@ require_relative "../../support/holdings"
 require_relative "../../support/market"
 require_relative "../../support/market_auctions"
 require_relative "../../support/market_orders"
+require_relative "../../support/market_row_pages"
+require_relative "../../support/second_season"
 require_relative "../../support/steam_sign_in"
 
 class Market::BuyersControllerTest < ActionDispatch::IntegrationTest
   include Holdings
   include MarketAuctions
   include MarketOrders
+  include MarketRowPages
+  include SecondSeason
   include MarketSettings
   include SteamSignIn
 
@@ -119,5 +123,79 @@ class Market::BuyersControllerTest < ActionDispatch::IntegrationTest
     assert_select ".wanted-panel__tile", false
     assert_select ".wanted-panel__foot", false
     assert_select ".market-screen__chips .market-screen__badge", false
+  end
+
+  def tile_refs(selector = ".wanted-panel__tile") = css_select(selector).map { Rack::Utils.parse_query(URI(it["href"]).query)["ref"] }
+
+  test "the list arrives a page at a time behind a next link, each next page appending its tiles once, the badge counting every buy order" do
+    ordered = %i[common_card_one uncommon_card_one rare_card_one].map { catalog_card_seasons(it) }
+    goals = %i[portal_one legendary_card_one].map { catalog_card_seasons(it) }
+    cards = ordered + goals
+    cards.each { hold(@player, it.id) }
+    ordered.each { place(accounts_players(:administrator), it, 100) }
+    goals.each { want_by_goal(it, accounts_players(:moderator)) }
+    sign_in(@player)
+
+    with_row_page_size(2) do
+      get market_buyers_path(locale: :en)
+      assert_select "#wanted-tiles .wanted-panel__tile", 2
+      assert_select ".market-screen__chips .tabs__tab--current .visually-hidden", "3 with a buy order"
+      assert_select "#wanted-pages[data-next-page-target=pages] a.button--link[rel=next][data-turbo-stream][href=?]",
+        market_buyers_path(locale: :en, page: 2), "Load more"
+      assert_select "[data-controller~=next-page][data-action~='focusout->next-page#focusLeft']"
+      shown = tile_refs
+
+      get market_buyers_path(locale: :en, page: 2), headers: ROW_PAGE_STREAM
+      assert_equal Mime[:turbo_stream], response.media_type
+      assert_select "turbo-stream[action=append][target=wanted-tiles] .wanted-panel__tile", 2
+      assert_select "turbo-stream[action=replace][target=wanted-pages] a[rel=next][href=?]", market_buyers_path(locale: :en, page: 3)
+      shown += tile_refs
+
+      get market_buyers_path(locale: :en, page: 3), headers: ROW_PAGE_STREAM
+      assert_select "turbo-stream[action=append][target=wanted-tiles] .wanted-panel__tile", 1
+      assert_select "turbo-stream[action=replace][target=wanted-pages] nav[hidden]"
+      assert_no_match(/rel="next"/, response.body)
+      shown += tile_refs
+      assert_equal cards.map { ref(it) }.sort, shown.sort
+    end
+  end
+
+  test "the next link keeps both filters" do
+    season, = publish_second_season(@player, held: [])
+    hold(@player, @common.id)
+    hold(@player, Catalog::CardSeason.find_by!(card_id: @common.card_id, season_id: season.id).id)
+    hold(@player, @rare.id)
+    want_by_goal(@common, accounts_players(:moderator))
+    want_by_goal(@rare, accounts_players(:moderator))
+    sign_in(@player)
+
+    with_row_page_size(1) do
+      get market_buyers_path(locale: :en, kind: "goals", rarity: "common")
+      assert_select ".wanted-panel__tile", 1
+      assert_select "#wanted-pages a[rel=next][href^='/en/market/buyers?'][href*='kind=goals'][href*='rarity=common'][href*='page=2']"
+
+      get market_buyers_path(locale: :en, kind: "goals", rarity: "common", page: 2), headers: ROW_PAGE_STREAM
+      assert_select "turbo-stream[action=append][target=wanted-tiles] .wanted-panel__tile", 1
+      assert_select "turbo-stream[action=replace][target=wanted-pages] a[rel=next]", false
+    end
+  end
+
+  test "a page past the end or not a number gives the last or the first page, never an error" do
+    %i[common_card_one uncommon_card_one rare_card_one].each do |name|
+      hold(@player, catalog_card_seasons(name).id)
+      want_by_goal(catalog_card_seasons(name), accounts_players(:moderator))
+    end
+    sign_in(@player)
+
+    with_row_page_size(2) do
+      get market_buyers_path(locale: :en, page: 99), headers: ROW_PAGE_STREAM
+      assert_response :success
+      assert_select "turbo-stream[action=append][target=wanted-tiles] .wanted-panel__tile", 1
+
+      get market_buyers_path(locale: :en, page: "nonsense")
+      assert_response :success
+      assert_select "#wanted-tiles .wanted-panel__tile", 2
+      assert_select "#wanted-pages a[rel=next][href=?]", market_buyers_path(locale: :en, page: 2)
+    end
   end
 end

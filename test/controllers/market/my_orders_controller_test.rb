@@ -5,12 +5,14 @@ require_relative "../../support/holdings"
 require_relative "../../support/market_auctions"
 require_relative "../../support/market_listings"
 require_relative "../../support/market_orders"
+require_relative "../../support/market_row_pages"
 
 class Market::MyOrdersControllerTest < ActionDispatch::IntegrationTest
   include Holdings
   include MarketAuctions
   include MarketListings
   include MarketOrders
+  include MarketRowPages
   include MarketSettings
   include SteamSignIn
 
@@ -186,5 +188,75 @@ class Market::MyOrdersControllerTest < ActionDispatch::IntegrationTest
     follow_redirect!
 
     assert_select ".order-result__words", text: "communes"
+  end
+
+  def row_tokens(selector) = css_select("#{selector} [data-row-token]").map { it["data-row-token"] }
+
+  test "orders arrive a page at a time, every one once, the in-progress ones first and the ended ones under their single heading" do
+    @seller = Accounts::Player.create!(persona_name: "Ada")
+    open = %i[common_card_one uncommon_card_one rare_card_one].each_with_index.map do |name, index|
+      order!(@player, catalog_card_seasons(name), 100, expires_at: (index + 1).days.from_now)
+    end
+    recent = [ ended!(catalog_card_seasons(:portal_one), "expired", 1.hour.ago), ended!(catalog_card_seasons(:legendary_card_one), "cancelled", 2.hours.ago) ]
+    sign_in(@player)
+
+    with_row_page_size(2) do
+      get market_my_orders_path(locale: :en)
+      assert_equal open.first(2).map(&:token), row_tokens("#my-orders-in-progress-rows")
+      assert_select "#my-orders-in-progress-heading[data-row-focus-target=heading]", "IN PROGRESS"
+      assert_select "#my-orders-recent-heading", false
+      assert_select "#my-orders-pages[data-next-page-target=pages] a[rel=next][data-turbo-stream][href=?]", market_my_orders_path(locale: :en, page: 2), "Load more"
+      assert_select "[data-controller~=row-focus][data-controller~=next-page]"
+
+      get market_my_orders_path(locale: :en, page: 2), headers: ROW_PAGE_STREAM
+      assert_equal Mime[:turbo_stream], response.media_type
+      assert_equal [ open.last.token ], row_tokens("turbo-stream[action=append][target=my-orders-in-progress-rows]")
+      assert_select "turbo-stream[action=before][target=my-orders-pages] #my-orders-recent-heading", "RECENTLY ENDED"
+      assert_select "turbo-stream[action=before][target=my-orders-pages] #my-orders-recent-heading[data-row-focus-target]", false
+      assert_equal [ recent.first.token ], row_tokens("turbo-stream[action=before][target=my-orders-pages] #my-orders-recent-rows")
+      assert_select "#my-orders-in-progress-heading", false
+      assert_select "turbo-stream[action=replace][target=my-orders-pages] a[rel=next][href=?]", market_my_orders_path(locale: :en, page: 3)
+
+      get market_my_orders_path(locale: :en, page: 3), headers: ROW_PAGE_STREAM
+      assert_equal [ recent.last.token ], row_tokens("turbo-stream[action=append][target=my-orders-recent-rows]")
+      assert_select "turbo-stream[action=before]", false
+      assert_select "#my-orders-recent-heading", false
+      assert_select "turbo-stream[action=replace][target=my-orders-pages] nav[hidden]"
+      assert_no_match(/rel="next"/, response.body)
+
+      get market_my_orders_path(locale: :en, page: 99), headers: ROW_PAGE_STREAM
+      assert_response :success
+      assert_equal [ recent.last.token ], row_tokens("turbo-stream[action=append][target=my-orders-recent-rows]")
+
+      get market_my_orders_path(locale: :en, page: "nonsense")
+      assert_response :success
+      assert_equal open.first(2).map(&:token), row_tokens("#my-orders-in-progress-rows")
+    end
+  end
+
+  test "the redirect a Turbo form follows here, still asking for a stream, gets the whole screen" do
+    sign_in(@player)
+    post market_card_orders_path(locale: :en, slug: "tin-soldier"), params: { price: "100", settings_token: @settings.token }
+
+    get market_my_orders_path(locale: :en), headers: { "Accept" => "text/vnd.turbo-stream.html, text/html, application/xhtml+xml" }
+
+    assert_equal "text/html", response.media_type
+    assert_select "#order-result-heading", "ORDER PLACED ON Tin Soldier"
+  end
+
+  test "orders that ended at the same moment keep one order from page to page" do
+    @seller = Accounts::Player.create!(persona_name: "Ada")
+    at = 1.hour.ago
+    tokens = %i[common_card_one uncommon_card_one rare_card_one].map { ended!(catalog_card_seasons(it), "expired", at).token }
+    sign_in(@player)
+
+    with_row_page_size(2) do
+      get market_my_orders_path(locale: :en)
+      shown = row_tokens("#my-orders-recent-rows")
+      get market_my_orders_path(locale: :en, page: 2), headers: ROW_PAGE_STREAM
+      shown += row_tokens("turbo-stream[action=append][target=my-orders-recent-rows]")
+
+      assert_equal tokens.sort.reverse, shown
+    end
   end
 end

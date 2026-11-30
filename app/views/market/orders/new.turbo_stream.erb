@@ -1,0 +1,4 @@
+<%= turbo_stream.append "order-listings" do %>
+  <%= render "market/orders/listings", listings: @shown_listings %>
+<% end %>
+<%= turbo_stream.replace "order-listing-pages", partial: "market/row_pages", locals: { pagy: @listing_pagy, id: "order-listing-pages" } %>

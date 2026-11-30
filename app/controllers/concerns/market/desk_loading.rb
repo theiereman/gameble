@@ -14,7 +14,7 @@ module Market
       end
 
       def load_wanted_copies
-        @wanted_copies = Game::Market::WantedCopies.call(current_player)
+        @wanted_copies ||= Game::Market::WantedCopies.call(current_player)
       end
 
       def load_shop_panel

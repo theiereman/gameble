@@ -1,0 +1,8 @@
+<% @sections.each do |section| %>
+  <% if section.opens %>
+    <%= turbo_stream.before "my-bids-pages", partial: "market/my_bids/group", locals: { group: section.group, rows: section.rows, suspended: @suspended } %>
+  <% else %>
+    <%= turbo_stream.append "my-bids-#{section.group}-rows", partial: "market/my_bids/rows", locals: { rows: section.rows, suspended: @suspended } %>
+  <% end %>
+<% end %>
+<%= turbo_stream.replace "my-bids-pages", partial: "market/row_pages", locals: { pagy: @pagy, id: "my-bids-pages" } %>

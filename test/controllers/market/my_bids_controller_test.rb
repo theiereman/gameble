@@ -5,12 +5,14 @@ require_relative "../../support/market"
 require_relative "../../support/market_listings"
 require_relative "../../support/market_auctions"
 require_relative "../../support/market_bidding"
+require_relative "../../support/market_row_pages"
 
 class Market::MyBidsControllerTest < ActionDispatch::IntegrationTest
   include Holdings
   include MarketAuctions
   include MarketBidding
   include MarketListings
+  include MarketRowPages
   include MarketSettings
   include SteamSignIn
 
@@ -153,5 +155,73 @@ class Market::MyBidsControllerTest < ActionDispatch::IntegrationTest
 
     assert_select "#market-suspended-banner", 1
     assert_select ".market-row__title[data-row-token=?][href=?]", outbid.token, market_listing_path(locale: :en, token: outbid.token)
+  end
+
+  def row_tokens(selector) = css_select("#{selector} [data-row-token]").map { it["data-row-token"] }
+
+  def bid_on!(listing, outcome) = Game::Market::Bid.create!(listing:, player: @bidder, maximum: 25_000, price_after: 1_300, outcome:)
+
+  test "bids arrive a page at a time, the summary counting every outbid one, the finished group opening under its own heading" do
+    open = Array.new(3) { |index| listing!(seller: @seller, card_season: @common, hours: index + 1).tap { bid_on!(it, "outbid") } }
+    ended = [ 1, 2 ].map { listing!(seller: @seller, card_season: @rare, status: "unsold", ends_at: it.hours.ago).tap { bid_on!(it, "lost") } }
+    sign_in(@bidder)
+
+    with_row_page_size(2) do
+      bids
+      assert_select ".market-summary__lead", "3 outbid offers."
+      assert_equal open.first(2).map(&:token), row_tokens("#my-bids-in-progress-rows")
+      assert_select "#my-bids-recent-heading", false
+      assert_select "#my-bids-pages[data-next-page-target=pages] a[rel=next][data-turbo-stream][href=?]", market_my_bids_path(locale: :en, page: 2), "Load more"
+      assert_select "[data-controller~=next-page][data-action~='focusout->next-page#focusLeft']"
+
+      get market_my_bids_path(locale: :en, page: 2), headers: ROW_PAGE_STREAM
+      assert_equal Mime[:turbo_stream], response.media_type
+      assert_equal [ open.last.token ], row_tokens("turbo-stream[action=append][target=my-bids-in-progress-rows]")
+      assert_select "turbo-stream[action=before][target=my-bids-pages] #my-bids-recent-heading", "FINISHED RECENTLY"
+      assert_equal [ ended.first.token ], row_tokens("turbo-stream[action=before][target=my-bids-pages] #my-bids-recent-rows")
+      assert_select ".market-summary", false
+      assert_select "turbo-stream[action=replace][target=my-bids-pages] a[rel=next][href=?]", market_my_bids_path(locale: :en, page: 3)
+
+      get market_my_bids_path(locale: :en, page: 3), headers: ROW_PAGE_STREAM
+      assert_equal [ ended.last.token ], row_tokens("turbo-stream[action=append][target=my-bids-recent-rows]")
+      assert_select "turbo-stream[action=before]", false
+      assert_no_match(/rel="next"/, response.body)
+
+      get market_my_bids_path(locale: :en, page: 99), headers: ROW_PAGE_STREAM
+      assert_response :success
+      assert_equal [ ended.last.token ], row_tokens("turbo-stream[action=append][target=my-bids-recent-rows]")
+
+      bids(page: "nonsense")
+      assert_response :success
+      assert_equal open.first(2).map(&:token), row_tokens("#my-bids-in-progress-rows")
+    end
+  end
+
+  test "a player with bids in progress only reads the empty finished group on the last page" do
+    open = Array.new(3) { |index| listing!(seller: @seller, card_season: @common, hours: index + 1).tap { bid_on!(it, "outbid") } }
+    sign_in(@bidder)
+
+    with_row_page_size(2) do
+      bids
+      assert_select "#my-bids-recent-heading", false
+
+      get market_my_bids_path(locale: :en, page: 2), headers: ROW_PAGE_STREAM
+      assert_equal [ open.last.token ], row_tokens("turbo-stream[action=append][target=my-bids-in-progress-rows]")
+      assert_select "turbo-stream[action=before][target=my-bids-pages] .market-rows__empty", "No bid finished recently."
+    end
+  end
+
+  test "auctions ending at the same moment keep one order from page to page" do
+    ends_at = 3.hours.from_now
+    open = Array.new(3) { listing!(seller: @seller, card_season: @common, ends_at:).tap { bid_on!(it, "outbid") } }
+    sign_in(@bidder)
+
+    with_row_page_size(2) do
+      bids
+      shown = row_tokens("#my-bids-in-progress-rows")
+      get market_my_bids_path(locale: :en, page: 2), headers: ROW_PAGE_STREAM
+      shown += row_tokens("turbo-stream[action=append][target=my-bids-in-progress-rows]")
+      assert_equal open.map(&:token).sort, shown
+    end
   end
 end

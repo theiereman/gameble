@@ -1,19 +1,24 @@
 module Market
   class BuyersController < ApplicationController
     include Market::DeskLoading
+    include Market::RowPages
 
     KINDS = %w[all orders goals].freeze
 
     def show
       authorize %i[market buyer], :show?
-      @suspended = Game::Market::MarketState.call.suspended?
-      load_desk
+      load_wanted_copies
       @kind = params[:kind].presence_in(KINDS) || "all"
       @rarities = Game::Market::SettingsRules::RARITIES.select { |rarity| @wanted_copies.any? { it.rarity == rarity } }
       @rarity = @rarities.find { it.to_s == params[:rarity] }
-      @shown_copies = shown_copies
+      @pagy, @shown_copies = row_page(shown_copies, path: market_buyers_path, query: { kind: (@kind unless @kind == "all"), rarity: @rarity.to_s })
       @wanted_cards = Catalog::CardViews.call(@shown_copies.map(&:card_season_id), locale: I18n.locale)
       @held_copies = held_copies
+      return render(formats: :turbo_stream) if next_rows?
+
+      @suspended = Game::Market::MarketState.call.suspended?
+      load_desk
+      render formats: :html
     end
 
     private

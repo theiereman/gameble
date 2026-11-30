@@ -15,7 +15,7 @@ module Game
         cards = Catalog::CardViews.call(listings.map(&:card_season_id), locale:)
         rows = listings.filter_map { row(it, cards[it.card_season_id], maxima.fetch(it.id), player:, now:) }
         open, ended = rows.partition { it.ended_at.nil? }
-        Groups.new(in_progress: open.sort_by(&:ends_at), recent: ended.sort_by(&:ended_at).reverse)
+        Groups.new(in_progress: open.sort_by { [ it.ends_at, it.token ] }, recent: ended.sort_by { [ it.ended_at, it.token ] }.reverse)
       end
 
       def self.row(listing, card, maximum, player:, now:)

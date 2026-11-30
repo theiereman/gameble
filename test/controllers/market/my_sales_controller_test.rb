@@ -3,10 +3,12 @@ require_relative "../../support/steam_sign_in"
 require_relative "../../support/holdings"
 require_relative "../../support/market"
 require_relative "../../support/market_listings"
+require_relative "../../support/market_row_pages"
 
 class Market::MySalesControllerTest < ActionDispatch::IntegrationTest
   include Holdings
   include MarketListings
+  include MarketRowPages
   include MarketSettings
   include SteamSignIn
 
@@ -174,5 +176,79 @@ class Market::MySalesControllerTest < ActionDispatch::IntegrationTest
     sales
 
     assert_select "#market-suspended-banner", false
+  end
+
+  def row_tokens(selector) = css_select("#{selector} [data-row-token]").map { it["data-row-token"] }
+
+  test "three hundred-odd sales in progress send one page of rows while the summary counts them all, the rest and the empty ended group coming on scroll" do
+    open = Array.new(31) { |index| listing!(seller: @seller, card_season: @common, hours: index + 1) }
+    sign_in(@seller)
+
+    sales
+
+    assert_select ".market-summary__lead", "31 sales in progress, no bid yet."
+    assert_equal open.first(30).map(&:token), row_tokens("#my-sales-in-progress-rows")
+    assert_select "#my-sales-ended-heading", false
+    assert_select "#my-sales-pages[data-next-page-target=pages] a[rel=next][data-turbo-stream][href=?]", market_my_sales_path(locale: :en, page: 2), "Load more"
+    assert_select "[data-controller~=row-focus][data-controller~=next-page][data-action~='focusout->next-page#focusLeft']"
+    assert_select "dialog#cancel-#{open[29].token} input[name=landing][value=?]", open[30].token
+
+    sales(page: 2)
+    assert_response :success
+
+    get market_my_sales_path(locale: :en, page: 2), headers: ROW_PAGE_STREAM
+    assert_equal Mime[:turbo_stream], response.media_type
+    assert_equal [ open.last.token ], row_tokens("turbo-stream[action=append][target=my-sales-in-progress-rows]")
+    assert_select "turbo-stream[action=before][target=my-sales-pages] #my-sales-ended-heading", "FINISHED"
+    assert_select "turbo-stream[action=before][target=my-sales-pages] .market-rows__empty", "No finished sale."
+    assert_select "#my-sales-in-progress-heading", false
+    assert_select ".market-summary", false
+    assert_select "turbo-stream[action=replace][target=my-sales-pages] nav[hidden]"
+    assert_no_match(/rel="next"/, response.body)
+  end
+
+  test "a page ending inside the in-progress group leaves the ended one to the next page, which starts it under its own heading" do
+    open = Array.new(3) { |index| listing!(seller: @seller, card_season: @common, hours: index + 1) }
+    ended = [ listing!(seller: @seller, card_season: @rare, status: "unsold", ends_at: 1.hour.ago), listing!(seller: @seller, card_season: @rare, status: "unsold", ends_at: 2.hours.ago) ]
+    sign_in(@seller)
+
+    with_row_page_size(2) do
+      sales
+      assert_select ".market-summary__lead", "3 sales in progress, no bid yet."
+      assert_equal open.first(2).map(&:token), row_tokens("#my-sales-in-progress-rows")
+      assert_select "#my-sales-ended-heading", false
+
+      get market_my_sales_path(locale: :en, page: 2), headers: ROW_PAGE_STREAM
+      assert_equal [ open.last.token ], row_tokens("turbo-stream[action=append][target=my-sales-in-progress-rows]")
+      assert_equal [ ended.first.token ], row_tokens("turbo-stream[action=before][target=my-sales-pages] #my-sales-ended-rows")
+      assert_select "turbo-stream[action=before] #my-sales-ended-heading", 1
+      assert_select "turbo-stream[action=replace][target=my-sales-pages] a[rel=next][href=?]", market_my_sales_path(locale: :en, page: 3)
+
+      get market_my_sales_path(locale: :en, page: 3), headers: ROW_PAGE_STREAM
+      assert_equal [ ended.last.token ], row_tokens("turbo-stream[action=append][target=my-sales-ended-rows]")
+      assert_select "turbo-stream[action=before]", false
+      assert_select "#my-sales-ended-heading", false
+
+      get market_my_sales_path(locale: :en, page: 99), headers: ROW_PAGE_STREAM
+      assert_response :success
+      assert_equal [ ended.last.token ], row_tokens("turbo-stream[action=append][target=my-sales-ended-rows]")
+
+      sales(page: "nonsense")
+      assert_response :success
+      assert_equal open.first(2).map(&:token), row_tokens("#my-sales-in-progress-rows")
+    end
+  end
+
+  test "a landing on a row not loaded yet is still written, the in-progress heading there for the focus to fall back on" do
+    open = Array.new(3) { |index| listing!(seller: @seller, card_season: @common, hours: index + 1) }
+    sign_in(@seller)
+
+    with_row_page_size(2) do
+      sales(landing: open.last.token)
+    end
+
+    assert_select "[data-row-focus-landing-value=?]", open.last.token
+    assert_select "[data-row-token=?]", open.last.token, false
+    assert_select "#my-sales-in-progress-heading[data-row-focus-target=heading]"
   end
 end

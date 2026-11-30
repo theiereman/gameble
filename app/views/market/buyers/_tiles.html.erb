@@ -1,0 +1,23 @@
+<%# locals: (copies:, cards:, held:) %>
+<% copies.each do |copy| %>
+  <% card = cards[copy.card_season_id] %>
+  <% next unless card %>
+  <% mark = wanted_tile_mark(held.fetch(card.card_id, 0)) %>
+  <li class="listing-tile">
+    <%= link_to new_market_card_sale_path(slug: card.id, ref: copy.ref),
+          class: class_names("listing-tile__link", "wanted-panel__tile", "wanted-panel__tile--order": copy.order),
+          aria: { label: wanted_tile_label(copy, card, mark) } do %>
+      <span class="listing-tile__card" aria-hidden="true"><%= render CardComponent.new(card:, size: :grid, tilt: false) %></span>
+      <span class="listing-tile__facts" aria-hidden="true">
+        <span class="wanted-panel__kind"><%= t(copy.order ? "market.buyers.show.kind_order" : "market.buyers.show.kind_goal") %></span>
+        <% if copy.order %>
+          <span class="listing-tile__line wanted-panel__order">
+            <%= render PicoinAmountComponent.new(amount: copy.order.price, compact: true, class: "listing-tile__price") %>
+          </span>
+        <% end %>
+        <span class="listing-tile__line wanted-panel__seekers"><%= t("markets.wanted.seekers", count: copy.seekers) %></span>
+        <span class="listing-tile__line"><%= listing_tile_ownership(mark) %></span>
+      </span>
+    <% end %>
+  </li>
+<% end %>

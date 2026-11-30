@@ -1,33 +1,13 @@
-<%# locals: (group:, heading:, empty:, rows:, focus_heading:, suspended:) %>
+<%# locals: (group:, rows:, following:, focus_heading:, suspended:) %>
+<% ended = group == "ended" %>
 <section class="market-rows" aria-labelledby="my-sales-<%= group %>-heading">
-  <%= tag.h2 heading, id: "my-sales-#{group}-heading", class: "market-rows__heading", tabindex: -1,
-        data: { row_focus_target: ("heading" if focus_heading) }.compact %>
+  <%= tag.h2 ended ? t("market.my_sales.groups.ended.heading") : t("market.my_sales.groups.in_progress.heading"), id: "my-sales-#{group}-heading",
+        class: "market-rows__heading", tabindex: -1, data: { row_focus_target: ("heading" if focus_heading) }.compact %>
   <% if rows.empty? %>
-    <p class="market-rows__empty"><%= empty %></p>
+    <p class="market-rows__empty"><%= ended ? t("market.my_sales.groups.ended.empty") : t("market.my_sales.groups.in_progress.empty") %></p>
   <% else %>
-    <ul class="market-rows__list">
-      <% rows.each_with_index do |row, index| %>
-        <%= render MarketRowComponent.new(card: row.card, href: market_listing_path(token: row.token), token: row.token,
-              status: sale_status_label(row.status), tone: sale_status_tone(row.status), facts: sale_row_facts(row)) do |component| %>
-          <% if row.status == "sold" %>
-            <% component.with_note { sale_received_line(row) } %>
-          <% elsif row.status == "unsold" %>
-            <% component.with_note { t("market.my_sales.no_bid_note") } %>
-          <% end %>
-          <% if row.can_cancel %>
-            <% component.with_action do %>
-              <%= render ButtonComponent.new(variant: :secondary, size: :small, opens: cancel_dialog_id(row.token),
-                    aria_label: t("market.my_sales.cancel_name", card: row.card.title)) do %><%= t("market.my_sales.cancel") %><% end %>
-              <%= render "market/cancellations/dialog", token: row.token, card: row.card, return_to: "sales", landing: rows[index + 1]&.token.to_s %>
-            <% end %>
-          <% elsif row.relist %>
-            <% component.with_action do %>
-              <%= render ButtonComponent.new(variant: :primary, size: :small, href: relist_sale_path(row.relist),
-                    disabled: suspended, describedby: ("market-suspended-banner" if suspended), aria_label: t("market.my_sales.relist_name", card: row.card.title)) do %><%= t("market.my_sales.relist") %><% end %>
-            <% end %>
-          <% end %>
-        <% end %>
-      <% end %>
+    <ul id="my-sales-<%= group %>-rows" class="market-rows__list">
+      <%= render "market/my_sales/rows", rows:, following:, suspended: %>
     </ul>
   <% end %>
 </section>

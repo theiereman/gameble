@@ -1,0 +1,8 @@
+<%# locals: (pagy:, id:) %>
+<% if pagy.next %>
+  <nav id="<%= id %>" class="market-screen__pages" aria-label="<%= t("market.rows.pages_label") %>" data-next-page-target="pages">
+    <%= render ButtonComponent.new(variant: :link, href: pagy.page_url(:next), rel: :next, data: { turbo_prefetch: false, turbo_stream: true }) do %><%= t("market.rows.more") %><% end %>
+  </nav>
+<% else %>
+  <nav id="<%= id %>" hidden></nav>
+<% end %>

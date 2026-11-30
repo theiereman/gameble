@@ -4,7 +4,7 @@
 <% content_for :screen_title, t(".heading") %>
 <% content_for :back_button, true %>
 <% content_for :phone_back do %><%= phone_back_link back_label, back_path, data: order_back_data(@from) %><% end %>
-<%= tag.section class: "order-form page page--regular", aria: { labelledby: "order-form-heading" }, data: { controller: "purchase-dialog" } do %>
+<%= tag.section class: "order-form page page--regular", aria: { labelledby: "order-form-heading" }, data: { controller: "purchase-dialog next-page", action: "focusout->next-page#focusLeft" } do %>
   <% chain_line = flash[:order_chain] %>
   <% if chain_line %>
     <p id="order-chain-result" class="order-form__chain"><%= chain_line %></p>
@@ -18,7 +18,7 @@
   <div class="order-form__columns">
     <div class="order-form__side">
       <div class="order-form__card"><%= render CardComponent.new(card:, size: :l) %></div>
-      <%= render "available", card:, listings: @listings, archive_offers: @archive_offers, buyable: @buyable, caps: @caps %>
+      <%= render "available", card:, listings: @shown_listings, pagy: @listing_pagy, archive_offers: @archive_offers, buyable: @buyable, caps: @caps %>
     </div>
     <%= render PanelComponent.new(tag: :section, class: "order-form__panel", aria: { labelledby: "order-form-yours" }) do %>
       <h2 id="order-form-yours" class="order-form__kicker"><%= t(".yours") %></h2>
