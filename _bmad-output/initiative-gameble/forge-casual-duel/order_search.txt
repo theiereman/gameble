@@ -1,0 +1,6 @@
+
+== per-deck search, life 13 +1, 96 decks, start shields_first, instinct order shields_first
+  random         planner 0.548
+  start          planner 0.607
+  per_deck_rule  planner 0.661
+  searched       planner 0.714

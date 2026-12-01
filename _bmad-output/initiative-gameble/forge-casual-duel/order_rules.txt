@@ -1,0 +1,18 @@
+
+== life 13 +1: planner (order rule) vs instinct (random order)
+  random           planner 0.663
+  shields_first    planner 0.755
+  hitters_first    planner 0.621
+  hitters_last     planner 0.676
+  strongest_first  planner 0.745
+  weakest_first    planner 0.588
+  tanks_first      planner 0.722
+
+== life 11 +2: planner (order rule) vs instinct (random order)
+  random           planner 0.653
+  shields_first    planner 0.761
+  hitters_first    planner 0.624
+  hitters_last     planner 0.656
+  strongest_first  planner 0.750
+  weakest_first    planner 0.556
+  tanks_first      planner 0.724

@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Casual duel forge</title>
+<style>
+  :root {
+    --bg: #f6f1e7; --paper: #fffdf8; --ink: #2a2520; --muted: #6f655a; --line: #e2d8c8;
+    --wax: #8e1f1f; --wax-dark: #5e1212; --wax-light: #b8473f; --ok: #2f6b3a; --kill: #8e1f1f; --weak: #9a6a12;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #17140f; --paper: #211d17; --ink: #ece4d6; --muted: #a89c8b; --line: #3a332a;
+      --ok: #7fbf8a; --kill: #e0837a; --weak: #e0b25a;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 Georgia, "Iowan Old Style", serif; }
+  main { max-width: 880px; margin: 0 auto; padding: 40px 16px 64px; }
+  header { display: grid; grid-template-columns: 1fr auto; gap: 24px; align-items: center; margin-bottom: 32px; }
+  h1 { font-size: 2rem; line-height: 1.15; margin: 0 0 8px; }
+  h2 { font-size: 1.25rem; margin: 40px 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .meta { color: var(--muted); font-size: 0.9rem; margin: 0; }
+  .lede { font-size: 1.1rem; margin: 12px 0 0; }
+  .seal { width: 170px; height: 170px; transform: rotate(-8deg); filter: drop-shadow(0 3px 4px rgba(0,0,0,.25)); }
+  .panel { background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: 16px 20px; }
+  ul { margin: 0; padding-left: 20px; }
+  li { margin: 6px 0; }
+  .figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+  .figure { background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; }
+  .figure b { display: block; font-size: 1.6rem; line-height: 1.1; }
+  .figure span { color: var(--muted); font-size: 0.85rem; }
+  .tag { display: inline-block; font: 700 0.7rem/1 ui-monospace, monospace; letter-spacing: .06em; padding: 3px 6px; border-radius: 3px; margin-right: 6px; vertical-align: 2px; color: var(--paper); }
+  .tag.kill { background: var(--kill); }
+  .tag.weak { background: var(--weak); }
+  .tag.lock { background: var(--ok); }
+  table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: normal; font-size: 0.85rem; }
+  .personas { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }
+  .persona { background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; font-size: 0.92rem; }
+  .persona .who { font-weight: bold; }
+  .persona .role { color: var(--muted); font-size: 0.82rem; }
+  .persona q { display: block; margin-top: 4px; font-style: italic; }
+  footer { margin-top: 48px; color: var(--muted); font-size: 0.85rem; }
+  code { font: 0.88em ui-monospace, monospace; }
+  @media (max-width: 560px) {
+    header { grid-template-columns: 1fr; }
+    .seal { width: 130px; height: 130px; justify-self: center; }
+    th:nth-child(3), td:nth-child(3) { display: none; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <p class="meta">BMad forge · 2026-12-01 · initiative gameble</p>
+      <h1>Casual duel redesign</h1>
+      <p class="lede">One duel game, one ruleset, between friends: aim a card at one of three targets, see the odds, take the shot. Stakes in cards are optional, accepted by both, and nothing is ever bought.</p>
+      <p class="meta">Goal: test, then improve. Stakes and the formula were attacked first, then every open question was taken to a decision. Out of the brainstorm's three doors, two survive.</p>
+    </div>
+    <svg class="seal" viewBox="0 0 200 200" role="img" aria-label="Wax seal: Hardened">
+      <defs>
+        <radialGradient id="wax" cx="40%" cy="35%" r="70%">
+          <stop offset="0" stop-color="#b8473f"/>
+          <stop offset=".6" stop-color="#8e1f1f"/>
+          <stop offset="1" stop-color="#5e1212"/>
+        </radialGradient>
+        <path id="ring" d="M100,100 m-66,0 a66,66 0 1,1 132,0 a66,66 0 1,1 -132,0"/>
+      </defs>
+      <g fill="url(#wax)">
+        <circle cx="100" cy="100" r="88"/>
+        <circle cx="100" cy="12" r="12"/><circle cx="162" cy="38" r="12"/><circle cx="188" cy="100" r="12"/><circle cx="162" cy="162" r="12"/>
+        <circle cx="100" cy="188" r="12"/><circle cx="38" cy="162" r="12"/><circle cx="12" cy="100" r="12"/><circle cx="38" cy="38" r="12"/>
+      </g>
+      <circle cx="100" cy="100" r="80" fill="none" stroke="#5e1212" stroke-width="3" opacity=".7"/>
+      <circle cx="100" cy="100" r="54" fill="none" stroke="#5e1212" stroke-width="2" opacity=".6"/>
+      <text font-family="Georgia, serif" font-size="11" letter-spacing="2.5" fill="#f3d9c9" opacity=".9">
+        <textPath href="#ring">FORGED · CASUAL DUEL · GAMEBLE · 2026 ·</textPath>
+      </text>
+      <g fill="#f8e6da" stroke="#5e1212" stroke-width="1.5">
+        <path d="M80 62 l40 40 l-5 5 l-40 -40z"/>
+        <path d="M120 62 l-40 40 l5 5 l40 -40z"/>
+      </g>
+      <rect x="40" y="112" width="120" height="26" fill="#5e1212" opacity=".85"/>
+      <text x="100" y="131" text-anchor="middle" font-family="Georgia, serif" font-weight="bold" font-size="16" letter-spacing="2" fill="#fff3ea">HARDENED</text>
+    </svg>
+  </header>
+
+  <h2>What the simulations say</h2>
+  <div class="figures">
+    <div class="figure"><b>60 → 71 %</b><span>a planning player against an instinct player: shot choice, then an order rule per deck, then each deck tuned</span></div>
+    <div class="figure"><b>49–51 %</b><span>the first shooter, who starts with 1 more life</span></div>
+    <div class="figure"><b>~40 %</b><span>a 150-card newcomer against a veteran, under the deck budget</span></div>
+    <div class="figure"><b>69–75 %</b><span>duels ending in a KO in instinct play, 8–9 shots</span></div>
+    <div class="figure"><b>2–3 %</b><span>draws; stakes go back</span></div>
+  </div>
+  <p class="meta">96,000 duels per matchup, budget-equal decks, lives 10–15 (<code>study.py</code>, <code>order_sim.py</code> and their outputs). The queue order turned out to be the main skill lever: shields first against a random order wins 75–77 %. ATQ and DEF deciles checked against the production catalog (12,434 cards).</p>
+
+  <h2>Locked decisions</h2>
+  <div class="panel">
+    <ul>
+      <li><span class="tag lock">CORE</span>Chance is part of the game: one ruleset for every duel, staked or not, with an honest roll and base odds touched as little as possible.</li>
+      <li><span class="tag lock">LOOP</span>The shooter aims a hand card at one of the opponent's first 3 hand cards. Chance ATQ/(ATQ+DEF), shown with the damage and a K.-O. badge. A hit destroys the target and the overflow hits life. The shooter's card is spent either way.</li>
+      <li><span class="tag lock">CARDS</span>ATQ = the decile of the review count, DEF = the decile of the % positive, both frozen per edition and printed with the raw Steam figures.</li>
+      <li><span class="tag lock">DECK</span>8 cards in an ordered queue (the opponent's hidden), hand of 4, no random draw. Budget = sum of ATQ+DEF. Up to 5 decks, 3 created by the game (Les stars, Les cultes, L'équilibré) with their shields first, all editable. A deck never blocks a copy.</li>
+      <li><span class="tag lock">END</span>A player out of cards is exposed. With no KO, the higher life wins; equal life is a rare draw. Life 11 or 12, with 1 more for the first shooter.</li>
+      <li><span class="tag lock">DOORS</span>Friends only, live (8 s per shot, 3 min) or deferred (the beta's rules). Entry from the DUELS tab, a friend's profile and a received trade (double-or-nothing). No ranked ladder; a head-to-head record per friendship instead.</li>
+      <li><span class="tag lock">STAKES</span>Optional, cards only, any pot both accept. It is shown side by side with rarity, Prix moyen and deck strength. Refusal is free.</li>
+      <li><span class="tag lock">SEUM</span>A visible handicap per friendship: three staked losses fill it, then it is spent on one shot for +20 points of chance.</li>
+      <li><span class="tag lock">REWARDS</span>The duel capsule for the first win of the day, whatever the duel. Achievements and the Duelliste back redefined. No PiCoin minted, ever.</li>
+      <li><span class="tag lock">SOLO</span>One strong practice bot that plays as the simulations' planner, its deck in the best order for it (about 66 %). It counts for nothing.</li>
+      <li><span class="tag lock">SPEC</span><code>bmad-spec</code> rewrites the duel rules and folds the on-hold beta work into them. It lifts the "nothing changes hands" constraints. The tag becomes BETA.</li>
+    </ul>
+  </div>
+
+  <h2>Rejected, and why</h2>
+  <table>
+    <thead><tr><th>Option</th><th>Why it died</th><th>Evidence</th></tr></thead>
+    <tbody>
+      <tr><td><span class="tag kill">KILLED</span>Parry loop (the defender picks the blocker)</td><td>No more skill than the front row. The KO collapses and the first attacker loses.</td><td>planner 64 %, KO &lt; 32 %, first 41–43 %</td></tr>
+      <tr><td><span class="tag kill">KILLED</span>Targets that survive a hit</td><td>The instinct shot is always the best one, so skill vanishes.</td><td>planner 58 %</td></tr>
+      <tr><td><span class="tag kill">KILLED</span>A 1 % one-shot from full life</td><td>Impossible under overflow. The miracle becomes taking down a star.</td><td>KO shot always &gt; 50 %</td></tr>
+      <tr><td><span class="tag kill">KILLED</span>DEF from the Steam label</td><td>Half the catalog shares one label.</td><td>54 % "Very positive"</td></tr>
+      <tr><td><span class="tag kill">KILLED</span>ATQ on a log scale</td><td>Two thirds of the cards at 1–2, so newcomer duels have no KO.</td><td>median 1,644 reviews</td></tr>
+      <tr><td><span class="tag kill">KILLED</span>Front row of 2 or 4</td><td>2 limits the choices. With 4, an easy target is always there.</td><td>4: planner 58 %, first 55 %</td></tr>
+      <tr><td><span class="tag kill">KILLED</span>A life bonus for the second shooter</td><td>With shields-first decks the second shooter already leads.</td><td>first 41–47 %</td></tr>
+      <tr><td><span class="tag kill">KILLED</span>Energy gauge</td><td>Single use, the queue and the budget already price a strong card. A card you cannot play is friction.</td><td>—</td></tr>
+      <tr><td><span class="tag kill">KILLED</span>Equal-rarity stakes</td><td>Meaningless on a mixed trade side. Legibility replaces the ban.</td><td>—</td></tr>
+      <tr><td><span class="tag kill">KILLED</span>A couch QR open to non-friends</td><td>Friendship stays the gate, as for trades. It also avoids opening a second sale counter.</td><td>—</td></tr>
+      <tr><td><span class="tag kill">KILLED</span>Ranked ladder now</td><td>36 players would mostly see a waiting screen. Parked on the same ruleset.</td><td>2026-11-14 count</td></tr>
+      <tr><td><span class="tag kill">KILLED</span>Two bot levels, duels inside ÉCHANGES, deck copy blocks</td><td>Simplicity. It would bury the bot and the badge. Copy blocks add rules to trades, the market and entrusting.</td><td>—</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Weak points that survived</h2>
+  <div class="panel">
+    <ul>
+      <li><span class="tag weak">WEAK</span>Legal risk stays low without real money, but a grey market selling cards for cash remains possible, as with trades. Accepted. Not legal advice.</li>
+      <li><span class="tag weak">WEAK</span>Collusion between two friends earns each one a duel capsule a day. Accepted, and capsules per friend pair are measured after launch.</li>
+      <li><span class="tag weak">WEAK</span>A newcomer with no friends meets only a strong bot. Accepted: their win rate is measured and the bot is tuned if needed, with no second level.</li>
+      <li><span class="tag weak">WEAK</span>Between good players a duel runs 10–11 shots and the KO drops to 54–60 %. The 8 s timer keeps even 16 shots within 3 minutes.</li>
+      <li><span class="tag weak">WEAK</span>The planner's weights were tuned on random orders, so the figures may still move a little.</li>
+    </ul>
+  </div>
+
+  <h2>Who pressure-tested it</h2>
+  <div class="personas">
+    <div class="persona"><div class="who">🗡️ Grumbal</div><div class="role">The Adversary</div><q>Two friends trade wins, and each takes a capsule home every day.</q></div>
+    <div class="persona"><div class="who">📏 Level</div><div class="role">Claim Checker</div><q>70 % against whom? Against random play, that means a shallow game.</q></div>
+    <div class="persona"><div class="who">🔍 Boundary</div><div class="role">Edge-Case Hunter</div><q>Equal rarity means nothing on a trade side of four mixed cards.</q></div>
+    <div class="persona"><div class="who">🎲 Wildcard</div><div class="role">Option Generator</div><q>Opened the variants that were then simulated.</q></div>
+    <div class="persona"><div class="who">⏱️ Killjoy</div><div class="role">Loop Stopper</div><q>What carries over is carried. Rewrite the rules, do not reopen the beta.</q></div>
+    <div class="persona"><div class="who">✂️ Splinter</div><div class="role">Consensus Challenger</div><q>A pillar that is no longer one does not earn a tab.</q></div>
+    <div class="persona"><div class="who">🛠️ Dana</div><div class="role">The Pragmatist</div><q>The simulations already wrote two bots.</q></div>
+    <div class="persona"><div class="who">📋 John</div><div class="role">Product Manager</div><q>Double-or-nothing happens when the friend answers, hours later.</q></div>
+    <div class="persona"><div class="who">📊 Mary</div><div class="role">Business Analyst</div><q>An empty ranked queue does more harm than no ranking.</q></div>
+    <div class="persona"><div class="who">🎨 Sally</div><div class="role">UX Designer</div><q>At a party you scan and go, or the urge is gone.</q></div>
+    <div class="persona"><div class="who">🏛️ Winston</div><div class="role">System Architect</div><q>Self-refreshing decks would block your best cards without you doing anything.</q></div>
+    <div class="persona"><div class="who">🎮 Camille</div><div class="role">The brainstorm's casual player</div><q>If I hold a card I cannot play, I close the app.</q></div>
+    <div class="persona"><div class="who">🎧 Nadia</div><div class="role">TCG Discord moderator</div><q>The first to lose their best card on a 3 % shot posts "rigged".</q></div>
+    <div class="persona"><div class="who">♟️ Hugo</div><div class="role">Club chess player</div><q>At equal collection, or you measure the collection, not the player.</q></div>
+    <div class="persona"><div class="who">🧠 Léa</div><div class="role">Behavioural economist</div><q>Friends bet because they think they are better, or for the banter.</q></div>
+    <div class="persona"><div class="who">👩‍👦 Sophie</div><div class="role">Mother of a 13-year-old</div><q>Refusal only protects someone who understands what they accept.</q></div>
+    <div class="persona"><div class="who">⛳ Malik</div><div class="role">Amateur golfer</div><q>A handicap nobody calls cheating, because everybody sees it.</q></div>
+    <div class="persona"><div class="who">🃏 Bastien</div><div class="role">Hearthstone player</div><q>A very good player sits around 60–65 %, and nobody calls it luck.</q></div>
+    <div class="persona"><div class="who">📱 Théo</div><div class="role">Clash Royale player</div><q>In the parry loop I play on every exchange.</q></div>
+    <div class="persona"><div class="who">🎴 Inès</div><div class="role">Board game designer</div><q>The queue makes order a decision taken before the game.</q></div>
+    <div class="persona"><div class="who">🏆 Yanis</div><div class="role">Season 1 veteran, three Légendaires</div><q>I want an edge, not an automatic win.</q></div>
+    <div class="persona"><div class="who">🎮 Lucas</div><div class="role">3,000 hours on Steam</div><q>Steam already gives the defence: "Very positive".</q></div>
+    <div class="persona"><div class="who">🚇 Élodie</div><div class="role">Plays on the metro</div><q>Do not let me lose because I was in a tunnel.</q></div>
+    <div class="persona"><div class="who">🕵️ Victor</div><div class="role">Card-trading Discord moderator</div><q>A stake without friendship is a sale counter.</q></div>
+    <div class="persona"><div class="who">🏆 Rémi</div><div class="role">Clash Royale ladder player</div><q>Beating my mate brings me back, not the Elo.</q></div>
+    <div class="persona"><div class="who">🎁 Paul</div><div class="role">Opens his capsules with coffee</div><q>One more capsule a day is a reason to challenge a mate.</q></div>
+    <div class="persona"><div class="who">🆕 Nathan</div><div class="role">Signed up yesterday, no friends yet</div><q>Without a solo door I will never see the tab.</q></div>
+    <div class="persona"><div class="who">📱 Margaux</div><div class="role">Mostly opens CAPSULE and SETS</div><q>A badge I cannot find is worse than a tab I ignore.</q></div>
+    <div class="persona"><div class="who">🗃️ Sébastien</div><div class="role">3,000 cards, trades daily</div><q>Selling a card must never break my deck.</q></div>
+    <div class="persona"><div class="who">📝 Aurélie</div><div class="role">Spec writer</div><q>Lift the old constraints explicitly, or a builder will apply them.</q></div>
+  </div>
+
+  <footer>
+    Forged idea: <code>forge-casual-duel.md</code> · full log: <code>.memlog.md</code> · simulations: <code>duel_sim.py</code>, <code>front_sim.py</code>, <code>parry_sim.py</code>, <code>rollout_sim.py</code>, <code>study.py</code>.
+  </footer>
+</main>
+</body>
+</html>

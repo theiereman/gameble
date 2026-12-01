@@ -1,0 +1,68 @@
+
+### loadouts budget, front 2: planner params (0.5, 1.0, 1.5) (top3 [(0.659, (0.5, 1.0, 1.5)), (0.658625, (0.25, 0.5, 1.5)), (0.654375, (0.5, 1.5, 1.5))])
+life 10 +0 | planner 0.631 inst>rnd 0.743 | first I 0.570 P 0.547 | KO I 0.86 P 0.68 | shots I 6.4 P 9.7 | draw P 0.027 | KO<20% P 0.000
+life 10 +1 | planner 0.639 inst>rnd 0.740 | first I 0.519 P 0.507 | KO I 0.83 P 0.64 | shots I 6.7 P 10.0 | draw P 0.022 | KO<20% P 0.000
+life 11 +0 | planner 0.640 inst>rnd 0.735 | first I 0.558 P 0.538 | KO I 0.81 P 0.61 | shots I 6.9 P 10.2 | draw P 0.029 | KO<20% P 0.000
+life 11 +1 | planner 0.644 inst>rnd 0.731 | first I 0.505 P 0.503 | KO I 0.78 P 0.57 | shots I 7.2 P 10.5 | draw P 0.023 | KO<20% P 0.000
+life 12 +0 | planner 0.645 inst>rnd 0.728 | first I 0.546 P 0.533 | KO I 0.75 P 0.54 | shots I 7.4 P 10.6 | draw P 0.030 | KO<20% P 0.000
+life 12 +1 | planner 0.647 inst>rnd 0.722 | first I 0.497 P 0.495 | KO I 0.72 P 0.51 | shots I 7.7 P 10.8 | draw P 0.024 | KO<20% P 0.000
+life 13 +0 | planner 0.645 inst>rnd 0.721 | first I 0.535 P 0.528 | KO I 0.69 P 0.48 | shots I 8.0 P 10.9 | draw P 0.032 | KO<20% P 0.000
+life 13 +1 | planner 0.646 inst>rnd 0.719 | first I 0.488 P 0.494 | KO I 0.66 P 0.45 | shots I 8.3 P 11.0 | draw P 0.026 | KO<20% P 0.000
+life 14 +0 | planner 0.646 inst>rnd 0.714 | first I 0.529 P 0.525 | KO I 0.62 P 0.43 | shots I 8.5 P 11.1 | draw P 0.031 | KO<20% P 0.000
+life 14 +1 | planner 0.648 inst>rnd 0.713 | first I 0.488 P 0.490 | KO I 0.59 P 0.40 | shots I 8.8 P 11.2 | draw P 0.026 | KO<20% P 0.000
+life 15 +0 | planner 0.647 inst>rnd 0.711 | first I 0.530 P 0.520 | KO I 0.56 P 0.37 | shots I 8.9 P 11.3 | draw P 0.032 | KO<20% P 0.000
+life 15 +1 | planner 0.647 inst>rnd 0.708 | first I 0.487 P 0.491 | KO I 0.52 P 0.34 | shots I 9.2 P 11.3 | draw P 0.027 | KO<20% P 0.000
+
+### loadouts budget, front 3: planner params (0.25, 0.5, 1.5) (top3 [(0.6645, (0.25, 0.5, 1.5)), (0.662375, (0.5, 1.0, 1.5)), (0.660875, (0.5, 0.5, 1.5))])
+life 10 +0 | planner 0.627 inst>rnd 0.817 | first I 0.616 P 0.585 | KO I 0.92 P 0.76 | shots I 5.4 P 8.4 | draw P 0.021 | KO<20% P 0.000
+life 10 +1 | planner 0.638 inst>rnd 0.816 | first I 0.562 P 0.542 | KO I 0.90 P 0.73 | shots I 5.6 P 8.8 | draw P 0.020 | KO<20% P 0.000
+life 10 +2 | planner 0.644 inst>rnd 0.807 | first I 0.503 P 0.499 | KO I 0.88 P 0.69 | shots I 5.9 P 9.2 | draw P 0.021 | KO<20% P 0.000
+life 11 +0 | planner 0.639 inst>rnd 0.810 | first I 0.597 P 0.571 | KO I 0.88 P 0.70 | shots I 5.9 P 9.0 | draw P 0.024 | KO<20% P 0.000
+life 11 +1 | planner 0.645 inst>rnd 0.808 | first I 0.539 P 0.529 | KO I 0.86 P 0.66 | shots I 6.2 P 9.4 | draw P 0.022 | KO<20% P 0.000
+life 11 +2 | planner 0.653 inst>rnd 0.796 | first I 0.483 P 0.492 | KO I 0.84 P 0.62 | shots I 6.5 P 9.7 | draw P 0.023 | KO<20% P 0.000
+life 12 +0 | planner 0.647 inst>rnd 0.800 | first I 0.583 P 0.563 | KO I 0.83 P 0.63 | shots I 6.4 P 9.6 | draw P 0.026 | KO<20% P 0.000
+life 12 +1 | planner 0.657 inst>rnd 0.796 | first I 0.523 P 0.520 | KO I 0.81 P 0.59 | shots I 6.7 P 9.9 | draw P 0.024 | KO<20% P 0.000
+life 12 +2 | planner 0.660 inst>rnd 0.788 | first I 0.465 P 0.482 | KO I 0.78 P 0.56 | shots I 7.1 P 10.2 | draw P 0.025 | KO<20% P 0.000
+life 13 +0 | planner 0.656 inst>rnd 0.793 | first I 0.569 P 0.554 | KO I 0.78 P 0.56 | shots I 7.0 P 10.1 | draw P 0.027 | KO<20% P 0.000
+life 13 +1 | planner 0.661 inst>rnd 0.790 | first I 0.513 P 0.517 | KO I 0.75 P 0.53 | shots I 7.3 P 10.3 | draw P 0.026 | KO<20% P 0.000
+life 13 +2 | planner 0.664 inst>rnd 0.786 | first I 0.457 P 0.482 | KO I 0.72 P 0.49 | shots I 7.6 P 10.5 | draw P 0.025 | KO<20% P 0.000
+life 14 +0 | planner 0.661 inst>rnd 0.785 | first I 0.557 P 0.548 | KO I 0.72 P 0.50 | shots I 7.6 P 10.5 | draw P 0.029 | KO<20% P 0.000
+life 14 +1 | planner 0.665 inst>rnd 0.782 | first I 0.506 P 0.511 | KO I 0.68 P 0.46 | shots I 7.9 P 10.6 | draw P 0.027 | KO<20% P 0.000
+life 14 +2 | planner 0.661 inst>rnd 0.776 | first I 0.452 P 0.478 | KO I 0.65 P 0.43 | shots I 8.2 P 10.8 | draw P 0.026 | KO<20% P 0.000
+life 15 +0 | planner 0.660 inst>rnd 0.780 | first I 0.551 P 0.547 | KO I 0.65 P 0.43 | shots I 8.2 P 10.7 | draw P 0.030 | KO<20% P 0.000
+life 15 +1 | planner 0.661 inst>rnd 0.778 | first I 0.499 P 0.511 | KO I 0.62 P 0.40 | shots I 8.4 P 10.9 | draw P 0.028 | KO<20% P 0.000
+life 15 +2 | planner 0.667 inst>rnd 0.772 | first I 0.452 P 0.477 | KO I 0.58 P 0.37 | shots I 8.7 P 11.0 | draw P 0.028 | KO<20% P 0.000
+
+### loadouts random, front 2: planner params (0.25, 0.5, 1.5) (top3 [(0.645875, (0.25, 0.5, 1.5)), (0.634875, (0.25, 0.5, 1.0)), (0.6265, (0.25, 0, 1.5))])
+life 10 +0 | planner 0.619 inst>rnd 0.707 | first I 0.558 P 0.545 | KO I 0.87 P 0.71 | shots I 6.2 P 9.1 | draw P 0.024 | KO<20% P 0.000
+life 10 +1 | planner 0.625 inst>rnd 0.701 | first I 0.517 P 0.510 | KO I 0.85 P 0.69 | shots I 6.5 P 9.5 | draw P 0.021 | KO<20% P 0.000
+life 11 +0 | planner 0.625 inst>rnd 0.697 | first I 0.547 P 0.534 | KO I 0.83 P 0.65 | shots I 6.7 P 9.6 | draw P 0.027 | KO<20% P 0.000
+life 11 +1 | planner 0.631 inst>rnd 0.694 | first I 0.503 P 0.504 | KO I 0.80 P 0.62 | shots I 7.0 P 9.9 | draw P 0.023 | KO<20% P 0.000
+life 12 +0 | planner 0.632 inst>rnd 0.692 | first I 0.536 P 0.533 | KO I 0.77 P 0.59 | shots I 7.2 P 10.1 | draw P 0.027 | KO<20% P 0.000
+life 12 +1 | planner 0.633 inst>rnd 0.689 | first I 0.495 P 0.498 | KO I 0.75 P 0.56 | shots I 7.5 P 10.3 | draw P 0.024 | KO<20% P 0.000
+life 13 +0 | planner 0.631 inst>rnd 0.688 | first I 0.531 P 0.525 | KO I 0.72 P 0.53 | shots I 7.7 P 10.4 | draw P 0.029 | KO<20% P 0.000
+life 13 +1 | planner 0.632 inst>rnd 0.682 | first I 0.490 P 0.494 | KO I 0.69 P 0.51 | shots I 8.0 P 10.6 | draw P 0.025 | KO<20% P 0.000
+life 14 +0 | planner 0.633 inst>rnd 0.680 | first I 0.523 P 0.526 | KO I 0.66 P 0.48 | shots I 8.2 P 10.7 | draw P 0.029 | KO<20% P 0.000
+life 14 +1 | planner 0.633 inst>rnd 0.679 | first I 0.484 P 0.497 | KO I 0.63 P 0.45 | shots I 8.5 P 10.8 | draw P 0.024 | KO<20% P 0.000
+life 15 +0 | planner 0.631 inst>rnd 0.681 | first I 0.522 P 0.524 | KO I 0.60 P 0.43 | shots I 8.7 P 10.9 | draw P 0.030 | KO<20% P 0.000
+life 15 +1 | planner 0.633 inst>rnd 0.677 | first I 0.483 P 0.492 | KO I 0.57 P 0.40 | shots I 8.9 P 11.0 | draw P 0.026 | KO<20% P 0.000
+
+### loadouts random, front 3: planner params (0.5, 0.5, 1.5) (top3 [(0.64025, (0.5, 0.5, 1.5)), (0.633, (0.5, 1.5, 1.5)), (0.632, (0.25, 1.0, 1.5))])
+life 10 +0 | planner 0.603 inst>rnd 0.773 | first I 0.593 P 0.560 | KO I 0.92 P 0.77 | shots I 5.3 P 8.6 | draw P 0.021 | KO<20% P 0.000
+life 10 +1 | planner 0.614 inst>rnd 0.769 | first I 0.547 P 0.525 | KO I 0.91 P 0.74 | shots I 5.6 P 9.0 | draw P 0.016 | KO<20% P 0.000
+life 10 +2 | planner 0.619 inst>rnd 0.764 | first I 0.500 P 0.496 | KO I 0.89 P 0.71 | shots I 5.8 P 9.4 | draw P 0.017 | KO<20% P 0.000
+life 11 +0 | planner 0.610 inst>rnd 0.762 | first I 0.577 P 0.548 | KO I 0.89 P 0.71 | shots I 5.7 P 9.2 | draw P 0.022 | KO<20% P 0.000
+life 11 +1 | planner 0.619 inst>rnd 0.761 | first I 0.529 P 0.515 | KO I 0.87 P 0.67 | shots I 6.0 P 9.5 | draw P 0.018 | KO<20% P 0.000
+life 11 +2 | planner 0.622 inst>rnd 0.756 | first I 0.480 P 0.485 | KO I 0.85 P 0.65 | shots I 6.3 P 9.8 | draw P 0.018 | KO<20% P 0.000
+life 12 +0 | planner 0.618 inst>rnd 0.757 | first I 0.562 P 0.541 | KO I 0.85 P 0.65 | shots I 6.2 P 9.7 | draw P 0.024 | KO<20% P 0.000
+life 12 +1 | planner 0.623 inst>rnd 0.752 | first I 0.514 P 0.509 | KO I 0.82 P 0.61 | shots I 6.6 P 10.0 | draw P 0.020 | KO<20% P 0.000
+life 12 +2 | planner 0.628 inst>rnd 0.746 | first I 0.471 P 0.481 | KO I 0.80 P 0.58 | shots I 6.9 P 10.3 | draw P 0.021 | KO<20% P 0.000
+life 13 +0 | planner 0.624 inst>rnd 0.750 | first I 0.552 P 0.536 | KO I 0.80 P 0.59 | shots I 6.8 P 10.2 | draw P 0.026 | KO<20% P 0.000
+life 13 +1 | planner 0.627 inst>rnd 0.744 | first I 0.506 P 0.502 | KO I 0.77 P 0.55 | shots I 7.1 P 10.4 | draw P 0.021 | KO<20% P 0.000
+life 13 +2 | planner 0.628 inst>rnd 0.740 | first I 0.462 P 0.482 | KO I 0.75 P 0.52 | shots I 7.4 P 10.6 | draw P 0.022 | KO<20% P 0.000
+life 14 +0 | planner 0.627 inst>rnd 0.742 | first I 0.548 P 0.530 | KO I 0.75 P 0.53 | shots I 7.4 P 10.5 | draw P 0.027 | KO<20% P 0.000
+life 14 +1 | planner 0.630 inst>rnd 0.737 | first I 0.503 P 0.500 | KO I 0.72 P 0.50 | shots I 7.7 P 10.7 | draw P 0.022 | KO<20% P 0.000
+life 14 +2 | planner 0.628 inst>rnd 0.734 | first I 0.460 P 0.476 | KO I 0.68 P 0.47 | shots I 7.9 P 10.9 | draw P 0.022 | KO<20% P 0.000
+life 15 +0 | planner 0.629 inst>rnd 0.737 | first I 0.541 P 0.529 | KO I 0.69 P 0.47 | shots I 7.9 P 10.8 | draw P 0.028 | KO<20% P 0.000
+life 15 +1 | planner 0.629 inst>rnd 0.736 | first I 0.500 P 0.502 | KO I 0.65 P 0.44 | shots I 8.2 P 11.0 | draw P 0.022 | KO<20% P 0.000
+life 15 +2 | planner 0.628 inst>rnd 0.729 | first I 0.464 P 0.478 | KO I 0.62 P 0.42 | shots I 8.4 P 11.1 | draw P 0.022 | KO<20% P 0.000

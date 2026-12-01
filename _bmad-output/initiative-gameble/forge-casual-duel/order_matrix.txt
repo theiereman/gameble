@@ -1,0 +1,12 @@
+
+== life 13 +1, best rule shields_first
+  planner/rule vs instinct/rule    win 0.604 first 0.426 KO 0.50 shots 10.0
+  planner/rule vs instinct/random  win 0.754 first 0.467 KO 0.64 shots 8.7
+  instinct mirror, both rule       win 0.501 first 0.409 KO 0.56 shots 9.3
+  planner mirror, both rule        win 0.502 first 0.429 KO 0.42 shots 11.1
+
+== life 11 +2, best rule shields_first
+  planner/rule vs instinct/rule    win 0.601 first 0.388 KO 0.60 shots 9.6
+  planner/rule vs instinct/random  win 0.763 first 0.439 KO 0.73 shots 7.9
+  instinct mirror, both rule       win 0.501 first 0.369 KO 0.66 shots 8.7
+  planner mirror, both rule        win 0.498 first 0.405 KO 0.51 shots 10.8
