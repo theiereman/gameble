@@ -6,6 +6,7 @@
         <%= tag.form action: market_buyers_path, method: :get, class: "segmented", role: "group", aria: { label: t(".kinds_label") },
               data: { turbo_frame: "market-tab", turbo_action: "advance" } do %>
           <%= hidden_field_tag :rarity, @rarity, id: nil if @rarity %>
+          <%= hidden_field_tag :copies, @least_copies, id: nil if @least_copies %>
           <% Market::BuyersController::KINDS.each do |kind| %>
             <%= tag.button t(".kinds.#{kind}"), type: :submit, class: "segmented__option", name: "kind", value: kind, aria: { pressed: (kind == @kind).to_s } %>
           <% end %>
@@ -14,10 +15,22 @@
           <%= tag.form action: market_buyers_path, method: :get, class: "segmented", role: "group", aria: { label: t(".rarities_label") },
                 data: { turbo_frame: "market-tab", turbo_action: "advance" } do %>
             <%= hidden_field_tag :kind, @kind, id: nil unless @kind == "all" %>
+            <%= hidden_field_tag :copies, @least_copies, id: nil if @least_copies %>
             <%= tag.button t(".all_rarities"), type: :submit, class: "segmented__option", name: "rarity", value: "", aria: { pressed: @rarity.nil?.to_s } %>
             <% @rarities.each do |rarity| %>
               <%= tag.button CardStrings.new.rarity_name(rarity), type: :submit, class: "segmented__option", name: "rarity", value: rarity,
                     aria: { pressed: (rarity == @rarity).to_s } %>
+            <% end %>
+          <% end %>
+        <% end %>
+        <% if @wanted_copies.any? { it.copies >= Market::BuyersController::LEAST_COPIES.first } %>
+          <%= tag.form action: market_buyers_path, method: :get, class: "segmented", role: "group", aria: { label: t(".copies_label") },
+                data: { turbo_frame: "market-tab", turbo_action: "advance" } do %>
+            <%= hidden_field_tag :kind, @kind, id: nil unless @kind == "all" %>
+            <%= hidden_field_tag :rarity, @rarity, id: nil if @rarity %>
+            <%= tag.button t(".all_copies"), type: :submit, class: "segmented__option", name: "copies", value: "", aria: { pressed: @least_copies.nil?.to_s } %>
+            <% Market::BuyersController::LEAST_COPIES.each do |least| %>
+              <%= tag.button t(".least_copies", number: least), type: :submit, class: "segmented__option", name: "copies", value: least, aria: { pressed: (least == @least_copies).to_s } %>
             <% end %>
           <% end %>
         <% end %>

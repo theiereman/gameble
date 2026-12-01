@@ -3802,6 +3802,9 @@ en:
           goals: Goals
         rarities_label: Rarity
         all_rarities: All
+        copies_label: Copies
+        all_copies: All
+        least_copies: "%{number}+"
         kind_order: BUY ORDER
         kind_goal: GOAL
         none_filtered: None of your wanted cards matches these filters.

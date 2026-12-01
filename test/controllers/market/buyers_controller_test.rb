@@ -113,6 +113,41 @@ class Market::BuyersControllerTest < ActionDispatch::IntegrationTest
     assert_select ".wanted-panel__tile", 2
   end
 
+  test "the copies filter keeps the editions held twice or three times or more, the other filters keeping it" do
+    hold(@player, @rare.id, 3)
+    hold(@player, @common.id, 2)
+    uncommon = catalog_card_seasons(:uncommon_card_one)
+    hold(@player, uncommon.id)
+    [ @rare, @common, uncommon ].each { want_by_goal(it, accounts_players(:moderator)) }
+    sign_in(@player)
+
+    get market_buyers_path(locale: :en)
+    assert_select ".wanted-panel__filters button[name=copies][aria-pressed=true]", "All"
+    assert_equal [ ref(@common), ref(uncommon), ref(@rare) ].sort, tile_refs.sort
+
+    get market_buyers_path(locale: :en, copies: "2")
+    assert_equal [ ref(@common), ref(@rare) ].sort, tile_refs.sort
+    assert_select "form:has(button[name=kind]) input[type=hidden][name=copies][value='2']"
+    assert_select "form:has(button[name=rarity]) input[type=hidden][name=copies][value='2']"
+
+    get market_buyers_path(locale: :en, copies: "3", rarity: "rare")
+    assert_equal [ ref(@rare) ], tile_refs
+    assert_select "form:has(button[name=copies]) input[type=hidden][name=rarity][value=rare]"
+
+    get market_buyers_path(locale: :en, copies: "7")
+    assert_equal 3, tile_refs.size
+  end
+
+  test "the copies filter stays hidden while every wanted edition is held once" do
+    hold(@player, @common.id)
+    want_by_goal(@common, accounts_players(:moderator))
+    sign_in(@player)
+
+    get market_buyers_path(locale: :en)
+
+    assert_select ".wanted-panel__filters button[name=copies]", false
+  end
+
   test "with no wanted copy the tab draws its empty line and no see-all link" do
     hold(@player, @common.id)
     sign_in(@player)
