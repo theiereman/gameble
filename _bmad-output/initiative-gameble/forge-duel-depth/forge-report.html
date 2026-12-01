@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Duel depth forge</title>
+<style>
+  :root {
+    --bg: #f6f1e7; --paper: #fffdf8; --ink: #2a2520; --muted: #6f655a; --line: #e2d8c8;
+    --wax: #8e1f1f; --wax-dark: #5e1212; --wax-light: #b8473f; --ok: #2f6b3a; --kill: #8e1f1f; --weak: #9a6a12;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #17140f; --paper: #211d17; --ink: #ece4d6; --muted: #a89c8b; --line: #3a332a;
+      --ok: #7fbf8a; --kill: #e0837a; --weak: #e0b25a;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 Georgia, "Iowan Old Style", serif; }
+  main { max-width: 880px; margin: 0 auto; padding: 40px 16px 64px; }
+  header { display: grid; grid-template-columns: 1fr auto; gap: 24px; align-items: center; margin-bottom: 32px; }
+  h1 { font-size: 2rem; line-height: 1.15; margin: 0 0 8px; }
+  h2 { font-size: 1.25rem; margin: 40px 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .meta { color: var(--muted); font-size: 0.9rem; margin: 0; }
+  .lede { font-size: 1.1rem; margin: 12px 0 0; }
+  .seal { width: 170px; height: 170px; transform: rotate(-8deg); filter: drop-shadow(0 3px 4px rgba(0,0,0,.25)); }
+  .panel { background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: 16px 20px; }
+  ul { margin: 0; padding-left: 20px; }
+  li { margin: 6px 0; }
+  .figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+  .figure { background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; }
+  .figure b { display: block; font-size: 1.6rem; line-height: 1.1; }
+  .figure span { color: var(--muted); font-size: 0.85rem; }
+  .tag { display: inline-block; font: 700 0.7rem/1 ui-monospace, monospace; letter-spacing: .06em; padding: 3px 6px; border-radius: 3px; margin-right: 6px; vertical-align: 2px; color: var(--paper); }
+  .tag.kill { background: var(--kill); }
+  .tag.weak { background: var(--weak); }
+  .tag.lock { background: var(--ok); }
+  table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: normal; font-size: 0.85rem; }
+  .personas { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }
+  .persona { background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; font-size: 0.92rem; }
+  .persona .who { font-weight: bold; }
+  .persona .role { color: var(--muted); font-size: 0.82rem; }
+  .persona q { display: block; margin-top: 4px; font-style: italic; }
+  footer { margin-top: 48px; color: var(--muted); font-size: 0.85rem; }
+  code { font: 0.88em ui-monospace, monospace; }
+  @media (max-width: 560px) {
+    header { grid-template-columns: 1fr; }
+    .seal { width: 130px; height: 130px; justify-self: center; }
+    th:nth-child(3), td:nth-child(3) { display: none; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <p class="meta">BMad forge · 2026-12-01 · initiative gameble</p>
+      <h1>Duel depth on real decks</h1>
+      <p class="lede">A missed shot now has a price: the target strikes back for its ATQ minus the shooting card's DEF, shown before the shot like the odds. On real collections it brings skill back above 60 % without touching the honest hit chance.</p>
+      <p class="meta">Goal: make it better. On production collections the casual duel's skill had fallen to 50–56 %, because decks built at their best polarise into walls and cannons and the obvious shot is almost always right. Every candidate was simulated on real decks, at the end between two players who think and want to win.</p>
+    </div>
+    <svg class="seal" viewBox="0 0 200 200" role="img" aria-label="Wax seal: Hardened">
+      <defs>
+        <radialGradient id="wax" cx="40%" cy="35%" r="70%">
+          <stop offset="0" stop-color="#b8473f"/>
+          <stop offset=".6" stop-color="#8e1f1f"/>
+          <stop offset="1" stop-color="#5e1212"/>
+        </radialGradient>
+        <path id="ring" d="M100,100 m-66,0 a66,66 0 1,1 132,0 a66,66 0 1,1 -132,0"/>
+      </defs>
+      <g fill="url(#wax)">
+        <circle cx="100" cy="100" r="88"/>
+        <circle cx="100" cy="12" r="12"/><circle cx="162" cy="38" r="12"/><circle cx="188" cy="100" r="12"/><circle cx="162" cy="162" r="12"/>
+        <circle cx="100" cy="188" r="12"/><circle cx="38" cy="162" r="12"/><circle cx="12" cy="100" r="12"/><circle cx="38" cy="38" r="12"/>
+      </g>
+      <circle cx="100" cy="100" r="80" fill="none" stroke="#5e1212" stroke-width="3" opacity=".7"/>
+      <circle cx="100" cy="100" r="54" fill="none" stroke="#5e1212" stroke-width="2" opacity=".6"/>
+      <text font-family="Georgia, serif" font-size="11" letter-spacing="2.5" fill="#f3d9c9" opacity=".9">
+        <textPath href="#ring">FORGED · DUEL DEPTH · GAMEBLE · 2026 ·</textPath>
+      </text>
+      <g fill="#f8e6da" stroke="#5e1212" stroke-width="1.5">
+        <path d="M70 92 l30 -30 l5 5 l-30 30z"/>
+        <path d="M130 92 l-30 -30 l-5 5 l30 30z"/>
+        <path d="M96 58 l8 0 l-4 -8z"/>
+      </g>
+      <rect x="40" y="112" width="120" height="26" fill="#5e1212" opacity=".85"/>
+      <text x="100" y="131" text-anchor="middle" font-family="Georgia, serif" font-weight="bold" font-size="16" letter-spacing="2" fill="#fff3ea">HARDENED</text>
+    </svg>
+  </header>
+
+  <h2>What was locked</h2>
+  <div class="panel">
+    <ul>
+      <li><span class="tag lock">LOCK</span><b>Damped riposte.</b> A miss costs the shooter max(0, target ATQ − shooting card DEF) life, the mirror of a hit's damage. The target shows "Raté : −3" before the shot, and "Raté : K.-O." when it would end the duel.</li>
+      <li><span class="tag lock">LOCK</span><b>Life 12 / 10.</b> The first shooter starts with 12, the second with 10.</li>
+      <li><span class="tag lock">LOCK</span><b>Budget 120, and a collection gives no strength in a duel.</b> A newcomer meets a veteran on equal terms; the collection brings choice (which cards, which order, what to stake), and the veteran's edge is skill.</li>
+      <li><span class="tag lock">LOCK</span><b>Game-made decks stay shields first.</b> A high-DEF card that shoots and misses takes little riposte.</li>
+      <li><span class="tag lock">LOCK</span><b>Simulate players who think.</b> The feel is measured between two rollout planners; skill against an instinct that avoids a "Raté : K.-O." shot.</li>
+    </ul>
+  </div>
+
+  <h2>What the simulations say</h2>
+  <div class="figures">
+    <div class="figure"><b>62.6 %</b><span>a thinking player against a safe instinct (55.6 % before)</span></div>
+    <div class="figure"><b>50.9 %</b><span>the first shooter, at 12 / 10 life</span></div>
+    <div class="figure"><b>58 %</b><span>duels ending in a KO, 10.1 shots on average</span></div>
+    <div class="figure"><b>1 in 7</b><span>duels lost on one's own riposte, accepted</span></div>
+    <div class="figure"><b>50.8 %</b><span>a 150-pull newcomer against a veteran</span></div>
+    <div class="figure"><b>48–52.5 %</b><span>the three recipes against each other</span></div>
+  </div>
+  <p class="meta">Production catalog and real collections (18 veterans, 300 simulated newcomers), decks built at their best within the budget, 3,600 duels per figure (<code>riposte_ko_sim.py</code>, <code>skip_sim.py</code>, <code>verify_sim.py</code>). Order now weighs only 2–3 points: the skill lives in the shot.</p>
+
+  <h2>What was rejected, and why</h2>
+  <table>
+    <tr><th>Candidate</th><th>Why it fell</th><th>Key figure</th></tr>
+    <tr><td><span class="tag kill">KILL</span>Numbers only: convex cost, cost by the larger value</td><td>Extremes stay efficient or decks go flat; the obvious shot stays right</td><td>skill 50–58 %</td></tr>
+    <tr><td><span class="tag kill">KILL</span>Full riposte (the target's whole ATQ)</td><td>Locked, then broken by players who think: every front card has ATQ 10, each shot is a coin toss on one's own life</td><td>74 % of duels lost on one's own riposte</td></tr>
+    <tr><td><span class="tag kill">KILL</span>Riposte that leaves 1 life</td><td>Bounded risk, little to weigh</td><td>skill 56.5–57 %</td></tr>
+    <tr><td><span class="tag kill">KILL</span>Half riposte</td><td>Too soft to change the shot</td><td>skill 54–58 %</td></tr>
+    <tr><td><span class="tag kill">KILL</span>Shooter moves to its own front</td><td>Duels run past 3 minutes, KOs collapse</td><td>13.5–15 shots</td></tr>
+    <tr><td><span class="tag kill">KILL</span>Riposte destroys the next front card</td><td>No deaths on one's own miss, but rare KOs and a first-shooter edge</td><td>KO 32–51 %, first 53–55 %</td></tr>
+    <tr><td><span class="tag kill">KILL</span>Lose a turn on a miss (XCOM)</td><td>Rare KOs and the first shooter keeps the edge, on every miss or only on a stronger target</td><td>first 53.5–57 %, KO 25–33 %</td></tr>
+    <tr><td><span class="tag kill">KILL</span>Strongest first as default order</td><td>Locked under the full riposte, reversed under the damped one</td><td>47–49 % against shields first</td></tr>
+  </table>
+
+  <h2>Weak points that survived</h2>
+  <div class="panel">
+    <ul>
+      <li><span class="tag weak">OPEN</span>Whether players find the riposte fair and fun is measured only on simulated players; the beta must check it, starting with the share of duels lost on one's own riposte.</li>
+      <li><span class="tag weak">OPEN</span>On timeout the game plays the safe instinct shot, never one showing "Raté : K.-O." when another exists.</li>
+      <li><span class="tag weak">OPEN</span>The figures come from a planner playing 32 endings per option; strong human play may land elsewhere.</li>
+      <li><span class="tag weak">NOTE</span>A thinking player who orders a deck differently from what the opponent expects gains 2–3 points by surprise.</li>
+    </ul>
+  </div>
+
+  <h2>Who pressure-tested it</h2>
+  <div class="personas">
+    <div class="persona"><div class="who">📏 Level</div><div class="role">Claim checker</div><q>Decide where skill should live before changing the rules.</q></div>
+    <div class="persona"><div class="who">🃏 Kenji</div><div class="role">Marvel Snap since launch</div><q>Your duel has no opponent in the decision: the target never reacts.</q></div>
+    <div class="persona"><div class="who">🎨 Sally</div><div class="role">UX designer</div><q>One rule in both directions is what makes it readable.</q></div>
+    <div class="persona"><div class="who">🎯 Hélène</div><div class="role">Finished XCOM 2 on Legend</div><q>In XCOM a miss costs a turn, not necessarily the game.</q></div>
+    <div class="persona"><div class="who">🏆 Yanis</div><div class="role">Season 1 veteran, three Légendaires</div><q>So my 6,000 cards do nothing in a duel?</q></div>
+    <div class="persona"><div class="who">📋 John</div><div class="role">Product manager</div><q>A newcomer crushed by old collections does not come back.</q></div>
+    <div class="persona"><div class="who">🔍 Boundary</div><div class="role">Edge-case hunter</div><q>Does the player see it, or find out by dying?</q></div>
+    <div class="persona"><div class="who">🎥 Nora</div><div class="role">Twitch streamer</div><q>Dying on your own riposte is the clip, if the screen announced it.</q></div>
+    <div class="persona"><div class="who">📊 Mary</div><div class="role">Business analyst</div><q>A lever hidden in the queue is felt by no one; one in the shot, every turn.</q></div>
+    <div class="persona"><div class="who">🧱 Théo</div><div class="role">Builds Hearthstone decks on paper</div><q>The default should match what a beginner would do.</q></div>
+  </div>
+
+  <footer>
+    Forged idea: <code>forge-duel-depth.md</code> · full log: <code>.memlog.md</code> · simulations: <code>variants_sim.py</code>, <code>tune_sim.py</code>, <code>order_riposte_sim.py</code>, <code>riposte_ko_sim.py</code>, <code>skip_sim.py</code>, <code>verify_sim.py</code> and their outputs.
+  </footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,8 @@
+  none     life 14/12 | two thinkers: first 0.536 KO 0.28 own-riposte KO 0.00 draw 0.028 shots 11.4 | thinker vs safe instinct 0.593
+  none     life 12/10 | two thinkers: first 0.546 KO 0.36 own-riposte KO 0.00 draw 0.030 shots 11.3 | thinker vs safe instinct 0.583
+  skip     life 14/12 | two thinkers: first 0.566 KO 0.24 own-riposte KO 0.00 draw 0.024 shots 11.3 | thinker vs safe instinct 0.590
+  skip     life 12/10 | two thinkers: first 0.568 KO 0.33 own-riposte KO 0.00 draw 0.025 shots 11.1 | thinker vs safe instinct 0.586
+  skip_if  life 14/12 | two thinkers: first 0.563 KO 0.25 own-riposte KO 0.00 draw 0.026 shots 11.4 | thinker vs safe instinct 0.611
+  skip_if  life 12/10 | two thinkers: first 0.535 KO 0.33 own-riposte KO 0.00 draw 0.029 shots 11.2 | thinker vs safe instinct 0.621
+  overflow life 10/8 | two thinkers: first 0.525 KO 0.72 own-riposte KO 0.23 draw 0.019 shots 9.1 | thinker vs safe instinct 0.627
+  overflow life 9/7 | two thinkers: first 0.527 KO 0.78 own-riposte KO 0.27 draw 0.022 shots 8.5 | thinker vs safe instinct 0.629

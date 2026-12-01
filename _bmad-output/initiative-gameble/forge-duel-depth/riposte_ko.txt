@@ -1,0 +1,9 @@
+  full     life 14/12 | two thinkers: first 0.484 KO 0.98 own-riposte KO 0.74 draw 0.002 shots 5.1 | thinker vs safe instinct 0.575
+  spare    life 14/12 | two thinkers: first 0.467 KO 0.92 own-riposte KO 0.00 draw 0.033 shots 8.9 | thinker vs safe instinct 0.570
+  spare    life 12/10 | two thinkers: first 0.477 KO 0.94 own-riposte KO 0.00 draw 0.032 shots 8.4 | thinker vs safe instinct 0.565
+  spare    life 10/8 | two thinkers: first 0.473 KO 0.95 own-riposte KO 0.00 draw 0.029 shots 7.7 | thinker vs safe instinct 0.568
+  overflow life 14/12 | two thinkers: first 0.512 KO 0.44 own-riposte KO 0.08 draw 0.023 shots 10.7 | thinker vs safe instinct 0.607
+  overflow life 12/10 | two thinkers: first 0.509 KO 0.58 own-riposte KO 0.14 draw 0.018 shots 10.1 | thinker vs safe instinct 0.626
+  card     life 14/12 | two thinkers: first 0.550 KO 0.32 own-riposte KO 0.00 draw 0.028 shots 11.2 | thinker vs safe instinct 0.593
+  card     life 12/10 | two thinkers: first 0.553 KO 0.39 own-riposte KO 0.00 draw 0.029 shots 11.0 | thinker vs safe instinct 0.605
+  card     life 10/8 | two thinkers: first 0.531 KO 0.51 own-riposte KO 0.00 draw 0.025 shots 10.7 | thinker vs safe instinct 0.599

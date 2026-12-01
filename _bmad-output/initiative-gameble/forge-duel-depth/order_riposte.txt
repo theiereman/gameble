@@ -1,0 +1,22 @@
+Order rule against shields first (both équilibre, instinct mirror):
+  random           0.444
+  shields_first    0.505
+  hitters_first    0.327
+  hitters_last     0.489
+  strongest_first  0.535
+  weakest_first    0.410
+  tanks_first      0.501
+Recipe against recipe (both shields first; row wins):
+  stars      stars 0.511 cultes 0.477 equilibre 0.478
+  cultes     stars 0.512 cultes 0.500 equilibre 0.505
+  equilibre  stars 0.519 cultes 0.491 equilibre 0.505
+Against shields first, per recipe (same recipe both sides, 24,000 duels):
+  stars      strongest first 0.506 tanks first 0.497
+  cultes     strongest first 0.568 tanks first 0.493
+  equilibre  strongest first 0.538 tanks first 0.497
+Shields in 8 against a 4-shield deck (both strongest first, instinct mirror, 24,000 duels):
+  0 shields, 8 hitters | mean ATQ 9.5 DEF 5.5 | wins 0.375
+  2 shields, 6 hitters | mean ATQ 8.2 DEF 6.8 | wins 0.444
+  4 shields, 4 hitters | mean ATQ 7.1 DEF 7.9 | wins 0.501
+  6 shields, 2 hitters | mean ATQ 6.1 DEF 8.9 | wins 0.497
+  8 shields, 0 hitters | mean ATQ 4.9 DEF 10.0 | wins 0.414

@@ -1,0 +1,12 @@
+  budget 104 riposte full life 12/11 | skill 0.614 | first 0.479 KO 0.93 (riposte 0.39) draw 0.008 shots 7.5 | newcomer vs veteran 0.490
+  budget 104 riposte full life 14/13 | skill 0.593 | first 0.464 KO 0.85 (riposte 0.34) draw 0.011 shots 8.3 | newcomer vs veteran 0.493
+  budget 104 riposte full life 16/15 | skill 0.609 | first 0.467 KO 0.75 (riposte 0.29) draw 0.016 shots 8.9 | newcomer vs veteran 0.494
+  budget 104 riposte half life 12/11 | skill 0.544 | first 0.475 KO 0.86 (riposte 0.26) draw 0.012 shots 8.3 | newcomer vs veteran 0.492
+  budget 104 riposte half life 14/13 | skill 0.559 | first 0.473 KO 0.76 (riposte 0.22) draw 0.018 shots 9.2 | newcomer vs veteran 0.490
+  budget 104 riposte half life 16/15 | skill 0.571 | first 0.462 KO 0.61 (riposte 0.17) draw 0.019 shots 9.9 | newcomer vs veteran 0.493
+  budget 120 riposte full life 12/11 | skill 0.608 | first 0.466 KO 0.95 (riposte 0.53) draw 0.006 shots 7.2 | newcomer vs veteran 0.509
+  budget 120 riposte full life 14/13 | skill 0.618 | first 0.464 KO 0.90 (riposte 0.47) draw 0.007 shots 8.0 | newcomer vs veteran 0.512
+  budget 120 riposte full life 16/15 | skill 0.617 | first 0.465 KO 0.83 (riposte 0.42) draw 0.011 shots 8.5 | newcomer vs veteran 0.501
+  budget 120 riposte half life 12/11 | skill 0.585 | first 0.471 KO 0.86 (riposte 0.29) draw 0.013 shots 8.7 | newcomer vs veteran 0.520
+  budget 120 riposte half life 14/13 | skill 0.565 | first 0.460 KO 0.76 (riposte 0.23) draw 0.017 shots 9.4 | newcomer vs veteran 0.521
+  budget 120 riposte half life 16/15 | skill 0.572 | first 0.453 KO 0.65 (riposte 0.18) draw 0.020 shots 10.0 | newcomer vs veteran 0.516
