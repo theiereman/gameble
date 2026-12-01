@@ -66,10 +66,27 @@ class ExchangesControllerTest < ActionDispatch::IntegrationTest
       assert_response :success
       assert_equal [ "page", nil ], subtabs.pluck("aria-current"), path
       assert_select "turbo-frame#market-tab nav.exchanges-tabs", 0, path
-      assert_select "nav.exchanges-tabs[data-exchanges-tabs-current-value=market][data-exchanges-tabs-kept-value=market]", 1, path
+      assert_select "nav.exchanges-tabs[data-exchanges-tabs-current-value=market]", 1, path
       assert_select ".tab-bar a.tab-bar__tab[href='/fr/exchanges'][aria-current=page]", 1, path
     end
     assert_select "h1#market-screen-heading[tabindex='-1']"
+  end
+
+  test "only the sub-tabs' own screens keep the sub-tab, so a screen opened from a notification leaves the trades tab where it was" do
+    open_market!(first_opened_at: 1.day.ago)
+    Game::KeepExchangesTab.new.call(player: @player, tab: "friends").value!
+    sign_in(@player)
+    keeping = "nav.exchanges-tabs[data-exchanges-tabs-kept-value=friends]"
+
+    [ market_path(locale: :fr), trades_path(locale: :fr) ].each do |path|
+      get path
+      assert_select keeping, 1, path
+    end
+    [ market_path(locale: :fr, wanted: "1"), market_my_sales_path(locale: :fr), market_my_bids_path(locale: :fr), new_trade_path(locale: :fr) ].each do |path|
+      get path
+      assert_select "nav.exchanges-tabs", 1, path
+      assert_select "nav.exchanges-tabs[data-exchanges-tabs-kept-value]", 0, path
+    end
   end
 
   test "the market's teaser carries the bar too, for a player" do

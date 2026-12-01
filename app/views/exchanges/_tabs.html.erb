@@ -1,8 +1,8 @@
-<%# locals: (current:) %>
+<%# locals: (current:, keep: false) %>
 <% if current_player %>
   <%= tag.nav class: "exchanges-tabs", aria: { label: t("exchanges.tabs.label") },
         data: { controller: "exchanges-tabs", exchanges_tabs_url_value: exchanges_tab_path, exchanges_tabs_current_value: current,
-                exchanges_tabs_kept_value: kept_exchanges_tab } do %>
+                exchanges_tabs_kept_value: (kept_exchanges_tab if keep) } do %>
     <ul class="exchanges-tabs__list">
       <li class="exchanges-tabs__item">
         <%= link_to market_path, class: "exchanges-tabs__tab", aria: { current: ("page" if current == :market) },

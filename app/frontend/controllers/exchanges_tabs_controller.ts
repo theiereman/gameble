@@ -8,6 +8,7 @@ export default class extends Controller<HTMLElement> {
   declare readonly urlValue: string
   declare readonly currentValue: string
   declare readonly keptValue: string
+  declare readonly hasKeptValue: boolean
 
   connect(): void {
     if (document.documentElement.hasAttribute("data-turbo-preview")) return
@@ -16,7 +17,7 @@ export default class extends Controller<HTMLElement> {
       switchedTab = false
       document.querySelector<HTMLElement>("#main h1")?.focus()
     }
-    if (this.currentValue !== this.keptValue) this.keep()
+    if (this.hasKeptValue && this.currentValue !== this.keptValue) this.keep()
   }
 
   follow(event: Event): void {
