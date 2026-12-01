@@ -1,0 +1,5 @@
+  budget  88, first shooter 12 life: best weights (0, 1.0, 0.5) | planner vs instinct: veterans 0.497, newcomers 0.522
+  budget 104, first shooter 12 life: best weights (0, 0.5, 1.0) | planner vs instinct: veterans 0.545, newcomers 0.563
+  budget 120, first shooter 12 life: best weights (0.1, 1.5, 1.5) | planner vs instinct: veterans 0.582, newcomers 0.572
+  budget 160, first shooter 12 life: best weights (0, 1.0, 0.5) | planner vs instinct: veterans 0.523, newcomers 0.530
+  budget 160, first shooter 9 life: best weights (0.1, 0.5, 1.0) | planner vs instinct: veterans 0.528, newcomers 0.527

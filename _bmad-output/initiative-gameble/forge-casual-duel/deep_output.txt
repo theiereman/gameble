@@ -1,0 +1,6 @@
+  average random decks (forge), first shooter 12 life: rollout planner vs instinct 0.585 (12000 duels)
+  real decks, budget 88, first shooter 12 life: rollout planner vs instinct 0.525 (12000 duels)
+  real decks, budget 104, first shooter 12 life: rollout planner vs instinct 0.554 (12000 duels)
+  real decks, budget 120, first shooter 12 life: rollout planner vs instinct 0.555 (12000 duels)
+  real decks, budget 160, first shooter 12 life: rollout planner vs instinct 0.505 (12000 duels)
+  real decks, budget 160, first shooter 9 life: rollout planner vs instinct 0.498 (12000 duels)

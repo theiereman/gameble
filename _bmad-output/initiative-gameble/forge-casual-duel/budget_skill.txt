@@ -1,0 +1,7 @@
+  budget 160, first shooter 9 life | veterans: planner vs instinct 0.523 | newcomers: planner vs instinct 0.504
+  budget 160, first shooter 12 life | veterans: planner vs instinct 0.524 | newcomers: planner vs instinct 0.504
+  budget 140, first shooter 12 life | veterans: planner vs instinct 0.503 | newcomers: planner vs instinct 0.500
+  budget 120, first shooter 12 life | veterans: planner vs instinct 0.529 | newcomers: planner vs instinct 0.501
+  budget 104, first shooter 12 life | veterans: planner vs instinct 0.455 | newcomers: planner vs instinct 0.468
+  budget  96, first shooter 12 life | veterans: planner vs instinct 0.405 | newcomers: planner vs instinct 0.445
+  budget  88, first shooter 12 life | veterans: planner vs instinct 0.331 | newcomers: planner vs instinct 0.415

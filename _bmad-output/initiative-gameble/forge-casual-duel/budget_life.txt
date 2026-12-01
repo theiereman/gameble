@@ -1,0 +1,36 @@
+
+== first shooter 7 life, second 6, budget 160
+  newcomer vs veteran, both planners: 0.391
+  newcomer vs veteran, both instinct: 0.392
+  veteran mirror: first 0.504 KO 0.84 draw 0.028 shots 10.6
+  newcomer mirror: first 0.483 KO 0.85 draw 0.018 shots 10.5
+
+== first shooter 8 life, second 7, budget 160
+  newcomer vs veteran, both planners: 0.390
+  newcomer vs veteran, both instinct: 0.399
+  veteran mirror: first 0.504 KO 0.84 draw 0.028 shots 10.6
+  newcomer mirror: first 0.477 KO 0.82 draw 0.019 shots 10.6
+
+== first shooter 9 life, second 8, budget 160
+  newcomer vs veteran, both planners: 0.398
+  newcomer vs veteran, both instinct: 0.403
+  veteran mirror: first 0.504 KO 0.84 draw 0.028 shots 10.6
+  newcomer mirror: first 0.476 KO 0.78 draw 0.019 shots 10.7
+
+== first shooter 10 life, second 9, budget 160
+  newcomer vs veteran, both planners: 0.398
+  newcomer vs veteran, both instinct: 0.401
+  veteran mirror: first 0.504 KO 0.84 draw 0.028 shots 10.6
+  newcomer mirror: first 0.471 KO 0.70 draw 0.019 shots 10.8
+
+== first shooter 11 life, second 10, budget 160
+  newcomer vs veteran, both planners: 0.391
+  newcomer vs veteran, both instinct: 0.411
+  veteran mirror: first 0.502 KO 0.68 draw 0.030 shots 10.7
+  newcomer mirror: first 0.469 KO 0.61 draw 0.018 shots 10.9
+
+== first shooter 12 life, second 11, budget 160
+  newcomer vs veteran, both planners: 0.398
+  newcomer vs veteran, both instinct: 0.404
+  veteran mirror: first 0.503 KO 0.48 draw 0.031 shots 10.9
+  newcomer mirror: first 0.473 KO 0.54 draw 0.019 shots 11.0

@@ -1,0 +1,11 @@
+veterans: 18 collections of 2159+ editions; newcomers: 300 of 150 pulls
+  budget  70 | newcomer vs veteran, both planners 0.523 | newcomer vs veteran, both instinct 0.502 | a veteran deck [(1, 10), (1, 9), (1, 5), (10, 1), (1, 1), (10, 1), (10, 1), (7, 1)] cost 70
+  budget  80 | newcomer vs veteran, both planners 0.518 | newcomer vs veteran, both instinct 0.471 | a veteran deck [(1, 10), (1, 10), (1, 8), (1, 5), (10, 1), (10, 1), (10, 1), (9, 1)] cost 80
+  budget  88 | newcomer vs veteran, both planners 0.494 | newcomer vs veteran, both instinct 0.451 | a veteran deck [(1, 10), (1, 10), (1, 10), (1, 10), (10, 1), (10, 1), (10, 1), (10, 1)] cost 88
+  budget  96 | newcomer vs veteran, both planners 0.506 | newcomer vs veteran, both instinct 0.473 | a veteran deck [(1, 10), (1, 10), (4, 10), (3, 10), (10, 4), (10, 1), (10, 1), (10, 1)] cost 96
+  budget 104 | newcomer vs veteran, both planners 0.519 | newcomer vs veteran, both instinct 0.487 | a veteran deck [(1, 10), (5, 10), (3, 10), (5, 10), (10, 4), (10, 4), (10, 1), (10, 1)] cost 104
+  budget 112 | newcomer vs veteran, both planners 0.516 | newcomer vs veteran, both instinct 0.511 | a veteran deck [(5, 10), (3, 10), (6, 10), (5, 10), (10, 7), (10, 4), (10, 1), (10, 1)] cost 112
+  budget 120 | newcomer vs veteran, both planners 0.507 | newcomer vs veteran, both instinct 0.529 | a veteran deck [(4, 10), (5, 10), (6, 10), (5, 10), (10, 8), (10, 7), (10, 4), (10, 1)] cost 120
+  budget 130 | newcomer vs veteran, both planners 0.504 | newcomer vs veteran, both instinct 0.512 | a veteran deck [(7, 10), (6, 10), (6, 10), (5, 10), (10, 8), (10, 7), (10, 7), (10, 4)] cost 130
+  budget 140 | newcomer vs veteran, both planners 0.493 | newcomer vs veteran, both instinct 0.479 | a veteran deck [(8, 10), (8, 10), (10, 10), (6, 10), (6, 10), (10, 8), (10, 7), (10, 7)] cost 140
+  budget 160 | newcomer vs veteran, both planners 0.397 | newcomer vs veteran, both instinct 0.402 | a veteran deck [(10, 10), (9, 10), (10, 10), (9, 10), (9, 10), (10, 10), (10, 10), (10, 9)] cost 156
