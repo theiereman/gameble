@@ -19,6 +19,7 @@ sources:
   - ../forge-market-economy/forge-market-economy.md
   - ../forge-decks-and-matches/forge-decks-and-matches.md
   - ../forge-casual-duel/forge-casual-duel.md
+  - ../forge-duel-depth/forge-duel-depth.md
   - ../forge-market-volume/forge-market-volume.md
 ---
 
@@ -336,10 +337,10 @@ gameble is an open-source passion project, and the game its author wants to play
   - **intent:** Two friends duel live in under 3 minutes, taking shown odds knowingly, so a loss feels deserved and a long shot that lands feels earned.
   - **success:**
     - A player challenges an online friend with a deck, from Duels or the friend's profile; the friend has 60 seconds to accept with a deck of theirs, or refuses. One live duel in progress per player, beside any number of deferred duels (CAP-52); duels are between friends only, and a private player cannot duel (CAP-8).
-    - Each turn the shooter aims one hand card at one of the opponent's three front cards, seeing the hit chance, the damage and a K.-O. badge first; a hit destroys the target and its overflow hits life; the shooter's card is spent (`duel-rules.md`).
-    - The duel ends at 0 life, else when both players have no card left, on the higher life; equal life is a draw.
+    - Each turn the shooter aims one hand card at one of the opponent's three front cards, seeing the hit chance, the damage, the riposte and any K.-O. badge first; a hit destroys the target and its overflow hits life; a miss lets the target strike back at the shooter's life for its ATQ minus the shooting card's DEF; the shooter's card is spent (`duel-rules.md`).
+    - The duel ends at 0 life, the shooter's own riposte included, else when both players have no card left, on the higher life; equal life is a draw.
     - Decks, card values and seum are frozen at the duel's start.
-    - 8 seconds per shot; on timeout the game plays the instinct shot. A disconnected player has 60 seconds to return while the duel waits, then the game plays their shots until they return. No duel is won by forfeit.
+    - 8 seconds per shot; on timeout the game plays the safe instinct shot, never one that a riposte would lose when another exists. A disconnected player has 60 seconds to return while the duel waits, then the game plays their shots until they return. No duel is won by forfeit.
 - **CAP-42**
   - **intent:** A player is rewarded for winning duels and sees how they fare, against everyone and against each friend.
   - **success:**
@@ -415,7 +416,7 @@ gameble is an open-source passion project, and the game its author wants to play
   - **success:**
     - Duels carry a BETA tag on the DUELS tab and menu item, and a BETA banner on the Duels screen and the duel screen says games are analysed to balance the rules; the Duels screen and every duel result offer "Envoyer un feedback".
     - Each duel records its rules version, whether it was live or deferred, and whether it was staked.
-    - A back-office page reads, per rules version: duels finished, the first shooter's win rate, KO and draw shares, average shots, the share of automatic moves, the staked share, long shots under 30 % that landed, players' win rate against the bot and duel capsules per friend pair; practice duels have their own table and never count in the others.
+    - A back-office page reads, per rules version: duels finished, the first shooter's win rate, KO and draw shares, average shots, the share of automatic moves, the staked share, long shots under 30 % that landed, the share of duels lost on the shooter's own riposte, players' win rate against the bot and duel capsules per friend pair; practice duels have their own table and never count in the others.
 - **CAP-52**
   - **intent:** Two friends duel at their own pace, without being online together.
   - **success:**
@@ -443,7 +444,7 @@ gameble is an open-source passion project, and the game its author wants to play
 - **Before the market opens (legal):** the terms of use forbid real-money trading of cards and PiCoins, and the draw odds are published.
 - **An alpha, not a switch:** duels ship to every player labelled ALPHA, then BETA with the redesigned duel; no feature is hidden behind a runtime switch (author, 2026-11-20).
 - **Duels move cards only through stakes:** cards change hands in a duel only through a stake both friends accepted (CAP-53), with no stamp or commission; duels never move or mint PiCoins, and the duel capsule is their only minted reward (CAP-42).
-- **Honest odds:** the hit chance shown in a duel is the true chance, with no bounds, hidden smoothing or help; balance is tuned through life, the front row, the budget and the card numbers, never the roll (`duel-rules.md`).
+- **Honest odds:** the hit chance shown in a duel is the true chance, with no bounds, hidden smoothing or help; balance is tuned through life, the front row, the budget, the riposte and the card numbers, never the roll (`duel-rules.md`).
 - **Neutral PiCoin spending:** PiCoins buy cards that already exist (market, orders, Archives) and capacity slots (CAP-49), never capsules or new cards, a duel advantage, trade capacity or cosmetics, which stay earned through achievements.
 - **Friend trades stay free:** no stamp, commission, floor or levy, ever.
 - **Money integrity:** entrustment is the only way PiCoins are created; only the stamp, the commission, PiCoins spent on Archive cards and slots (CAP-48, CAP-49) and a deleted account's balance destroy them. Every PiCoin movement is kept in a permanent record that balances can be rebuilt from. PiCoin amounts are integers. The 100-6-Tron is the Mint in code, since "bank" means the capsule reserve.
@@ -514,7 +515,7 @@ For market volume: the market's weekly share of cards changing hands, sales / (s
 
 For the duels alpha (release 1.4): the author reads the back-office page of CAP-51 and the duel feedback; if one deck recipe dominates live duels or practice, the rules change and the rules version is raised. No threshold is set; the author decides on that reading (author, 2026-11-20).
 
-For the duels beta: 30 days after it ships, at least 5 different players have each finished 5 duels against players, live or deferred, practice excluded (author, 2026-11-30); and the back-office page of CAP-51 shows the first shooter winning 48–52 % and draws near the simulated 2–3 %, else life is tuned and the rules version raised (forge, 2026-12-01).
+For the duels beta: 30 days after it ships, at least 5 different players have each finished 5 duels against players, live or deferred, practice excluded (author, 2026-11-30); and the back-office page of CAP-51 shows the first shooter winning 48–52 % and draws near the simulated 2 %, else life is tuned and the rules version raised (forge, 2026-12-01); the share of duels lost on the shooter's own riposte, simulated at about 1 in 7, is read with the duel feedback to judge whether the riposte feels fair.
 
 ## Assumptions
 
@@ -538,11 +539,11 @@ For the duels beta: 30 days after it ships, at least 5 different players have ea
 - The 3 game-created decks take the 3 free deck slots; a new deck can start from a game recipe, so a player who deleted every deck can still build one (CAP-40).
 - In a staked challenge the challenger's side is reserved when sent, the friend's when accepted (CAP-53).
 - A full seum gauge can be spent in any duel against that friend, staked or not (CAP-54).
+- On timeout the game plays the safe instinct shot: never one showing "Raté : K.-O." when another exists, then the highest chance, the most damage, the smallest riposte (CAP-41).
 
 ## Open Questions
 
-- **Deck budget (CAP-40):** on production collections a newcomer wins about 50 % at any budget up to 140 and 40 % with no cap, where veteran decks fill with 10/10 cards and overflow vanishes; the budget, life and seat compensation wait on the next question.
-- **Skill on real decks (CAP-41):** with decks built at their best from real collections, the simulated planner beats instinct only 50–58 % (target 60–70 %, measured on random decks); a rollout planner confirms it (52.5–55.5 % with a budget, 50 % without, 2026-12-01): the duel needs a design change, back to the forge, before the budget, life and seat compensation are set.
+- **Riposte feel (CAP-41):** whether players find the riposte fair and fun is measured only on simulated players, about 1 duel in 7 lost on one's own riposte; the beta reads that share with the duel feedback (CAP-51).
 - **Duel rating (CAP-43, parked):** the Elo factor and any rating floor are not set.
 - **Card backs (CAP-20):** beyond one back per theme or hall of fame set at its back tier and the achievement backs of `achievements.md`, which goal and event backs ship, and does every successful weekly goal grant one?
 - **Preview image (CAP-9):** do Steam's terms allow its store art in a derived, stored image? The author checks before it ships.

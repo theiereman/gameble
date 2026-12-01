@@ -1,6 +1,6 @@
 # Duel rules
 
-Rules of the duel (CAP-39 to CAP-43, CAP-50 to CAP-54). Source: `../forge-casual-duel/forge-casual-duel.md` (author, 2026-12-01), which replaced the Top Trump rules of release 1.4's alpha. Alpha duels keep their history under their rules version. Simulations: `../forge-casual-duel/` (`study.py`, `order_sim.py` and their outputs).
+Rules of the duel (CAP-39 to CAP-43, CAP-50 to CAP-54). Sources: `../forge-casual-duel/forge-casual-duel.md` (author, 2026-12-01), which replaced the Top Trump rules of release 1.4's alpha, and `../forge-duel-depth/forge-duel-depth.md` (author, 2026-12-01), which added the riposte and set the budget and life on real collections. Alpha duels keep their history under their rules version. Simulations: `../forge-casual-duel/` and `../forge-duel-depth/` (scripts and their outputs).
 
 ## Cards
 
@@ -11,12 +11,12 @@ Rules of the duel (CAP-39 to CAP-43, CAP-50 to CAP-54). Source: `../forge-casual
 
 ## Decks
 
-- A deck is 8 cards the player owns, in an ordered queue; a game appears at most once in it. Its total cost, a card costing ATQ + DEF, stays within the budget, set so a veteran's 8 best cards do not fit. The budget value comes from simulation, targeting a 150-card newcomer winning about 40 % against a veteran at equal skill.
+- A deck is 8 cards the player owns, in an ordered queue; a game appears at most once in it. Its total cost, a card costing ATQ + DEF, stays within the budget of **120**, so a veteran's 8 best cards do not fit. A collection brings choice (which cards, which order, what to stake), not strength: a 150-card newcomer wins about 50 % against a veteran at equal skill, and a veteran's edge is skill. With no budget, decks fill with 10/10 cards and skill falls to about 52 %.
 - The game creates three decks from the collection, in the three free slots: **Les stars** (attack), **Les cultes** (defence) and **L'équilibré**, each ordered shields first (highest DEF at the head of the queue). It rebuilds them when a challenge starts, until the player edits them. Like any deck they can be renamed, edited and deleted.
 - Up to 5 named decks; decks 4 and 5 are bought (CAP-49). A new deck starts from one of the three game recipes or a copy of an existing deck, never empty.
 - A deck is edited one change at a time: swap a card for one that keeps the deck within budget, or move a card in the queue.
 - A deck never blocks a copy: the trade, sale and entrust screens and the market tag a card in a deck and name its decks, so the player sees it will change a deck before trading it, without taking it out first. A card that leaves the collection is replaced in its deck by the player's best card that fits the budget, and the player is told at their next challenge.
-- Shields first is the default order because order is the strongest skill lever: against a random order a shields-first deck wins 75-77 % (`order_sim.py`); given to everyone, the order becomes a step of skill rather than a hidden trick.
+- Shields first is the default order: a high-DEF card that shoots and misses takes little riposte, and shields first beats strongest first (highest ATQ + DEF at the head) 51-53 %. Order weighs only 2-3 points; the skill lives in the shot.
 
 ## Starting a duel
 
@@ -27,23 +27,25 @@ Rules of the duel (CAP-39 to CAP-43, CAP-50 to CAP-54). Source: `../forge-casual
 
 ## A duel
 
-- The first shooter is drawn at random. The second shooter starts with 11 life, the first with 12.
+- The first shooter is drawn at random. The first shooter starts with 12 life, the second with 10.
 - Each player draws a hand of 4 from the head of their queue. The hand keeps queue order: its first 3 cards are the **front row**, the 4th waits behind. A player sees their own queue; of the opponent's they see only the count. No draw is random.
-- **A turn is one shot.** The shooter drags one of their hand cards onto one of the opponent's front cards. Before the shot the target shows the hit chance, ATQ / (ATQ + DEF), the life damage, max(0, ATQ − DEF), and a K.-O. badge when the damage would end the duel.
-- A hit destroys the target and its damage hits the opponent's life. A miss leaves the target. Either way the shooter's card is spent.
+- **A turn is one shot.** The shooter drags one of their hand cards onto one of the opponent's front cards. Before the shot the target shows the hit chance, ATQ / (ATQ + DEF), the life damage, max(0, ATQ − DEF), and a K.-O. badge when the damage would end the duel; and below them the riposte, max(0, target ATQ − shooting card DEF) ("Raté : −3"), in the colour of the shooter's own life bar, with a "Raté : K.-O." badge when it would end the duel.
+- A hit destroys the target and its damage hits the opponent's life. A miss leaves the target, which strikes back: the riposte hits the shooter's life, the mirror of a hit's damage. Either way the shooter's card is spent.
 - A card leaving a hand lets the cards behind move up; the next queue card enters behind. The shooter's hand refills at the end of the turn, the target's at once.
-- **Exposed:** a player with no card left in hand or queue is exposed: each shot at them hits life for the shooter's full ATQ, at 100 %. A player with no card in hand skips their turn.
-- The duel ends at 0 life (KO). When both players have no card left, the higher life wins; equal life is a draw.
+- **Exposed:** a player with no card left in hand or queue is exposed: each shot at them hits life for the shooter's full ATQ, at 100 %, so it carries no riposte. A player with no card in hand skips their turn.
+- The duel ends at 0 life (KO), the shooter's own riposte included. When both players have no card left, the higher life wins; equal life is a draw.
 - **The hit roll is the only chance in a duel, and it is honest:** the chance shown is the true chance, with no bounds, smoothing or help. On a 1-10 scale it runs from 9 % to 91 %.
-- A KO shot always has more than 50 % chance (overflow needs ATQ above DEF) or hits an exposed player; the long-shot miracle is taking down the opponent's best card.
+- A KO by a hit always has more than 50 % chance (overflow needs ATQ above DEF) or hits an exposed player; the long-shot miracle is taking down the opponent's best card.
 - Card values, decks and seum are frozen at the duel's start; a trade, sale or deck edit never changes a duel in progress.
 
-Checked by simulation on 2026-12-01 (96,000 duels per matchup, budget decks shields first): a planning player beats an instinct player (who always takes the highest shown chance) about 60 % by shot choice, 66 % by picking an order rule per deck and 71 % by tuning each deck's order; equal players about 50 %; the first shooter 49 %; KO 69 % in instinct play and 54 % between planners, for 8.6 and 10.7 shots; draws 2-3 %. These figures come from decks of average random cards. On real collections, decks built at their best polarise into walls (ATQ 1, DEF 10) and cannons (ATQ 10, DEF 1), and the same planner, retuned, beats instinct only 50–58 % (`budget_sim.py`, 2026-12-01): open in the spec. Rejected on the evidence above: the defender picking the blocker (KO collapses, first attacker 41-43 %), targets that survive a hit (the instinct shot is always best), a front row of 2 or 4, an energy gauge, a life bonus for the second shooter.
+Checked by simulation on 2026-12-01 on the production catalog and real collections, decks built at their best within the budget, between two thinking players (each plays 32 endings of every option and keeps the shot that wins most, never seeing the hidden queue), 3,600 duels per figure: a thinking player beats a safe instinct (who never takes a shot showing "Raté : K.-O." when another exists, then the highest chance) 62.6 %; KO 58 %, 10.1 shots, draws 1.8 %; the first shooter 50.9 %; about 1 duel in 7 is lost on the shooter's own riposte; the three recipes within 48-52.5 % of each other; a newcomer against a veteran 50.8 %. Without the riposte, real decks polarise into walls (ATQ 1, DEF 10) and cannons (ATQ 10, DEF 1), the obvious shot is almost always right and skill falls to 50-58 %.
+
+Rejected on that evidence: card costs alone (convex cost, cost by the larger value; skill 50-58 %); a riposte of the target's whole ATQ (74 % of duels lost on one's own riposte); a riposte that leaves 1 life (skill 57 %); a half riposte (skill 54-58 %); a riposte that destroys the shooter's next front card (KO 32-51 %, first shooter 53-55 %); losing a turn on a miss (first shooter 53.5-57 %, KO 25-33 %); the shooting card staying in play (13.5-15 shots); strongest first as default order. Rejected before, on random decks: the defender picking the blocker, targets that survive a hit, a front row of 2 or 4, an energy gauge, a life bonus for the second shooter.
 
 ## Time and absence
 
 - Live: 8 seconds per shot; impact staging lasts 3 seconds at most, so the longest duel (16 shots) fits 3 minutes.
-- On timeout the game plays the instinct shot: the highest chance, then the most damage, then the shooter card and the target nearest the front.
+- On timeout the game plays the safe instinct shot: never one showing "Raté : K.-O." when another exists, then the highest chance, the most damage, the smallest riposte, then the shooter card and the target nearest the front.
 - A disconnected live player has 60 seconds to return while the duel waits; then the game plays each of their shots as on timeout until they return. No duel is won by forfeit.
 - Deferred: past a move's deadline the game plays it as on a live timeout. The player is told it is their turn by the bell and a push notification, and reminded once when 2 hours remain. Opening the duel first plays out the friend's last shot.
 - A banned or deleted player's duel in progress finishes by automatic play; a stake goes to the winner as in any duel.
@@ -77,7 +79,7 @@ Checked by simulation on 2026-12-01 (96,000 duels per matchup, budget decks shie
 ## Practice duel (CAP-50)
 
 - Against one bot, under the rules above, with no timer; it counts for nothing.
-- The bot plays as the planning player of the simulations: it reads the board and both front rows, never the player's queue. Its deck is drawn from the current catalog within the budget and ordered by the best order rule for that deck (about 66 % against an instinct player).
+- The bot plays as the thinking player of the simulations: it reads the board and both front rows, never the player's queue, and beats a safe instinct about 62 %. Its deck is drawn from the current catalog within the budget and ordered by the best order rule for that deck.
 
 ## Later
 
