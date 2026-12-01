@@ -82,11 +82,13 @@ class MainActivity : GamebleActivity() {
     }
 
     private fun showTab(index: Int, location: String?) {
-        bottomNavigation.selectTab(index)
+        // Hotwire answers a reselection of the shown tab by clearing it, a second clear that also popped the tab's root.
+        if (tabs.indexOf(bottomNavigation.currentTab) != index) bottomNavigation.selectTab(index)
         bottomNavigation.view.post {
             val navigator = delegate.currentNavigator ?: return@post
             val visit = { if (location != null) navigator.route(location) }
-            if (navigator.isAtStartDestination()) visit() else navigator.clearAll(visit)
+            // clearAll calls back before the popped screens leave, and a visit routed then is lost with them.
+            if (navigator.isAtStartDestination()) visit() else navigator.clearAll { bottomNavigation.view.post { visit() } }
         }
     }
 
