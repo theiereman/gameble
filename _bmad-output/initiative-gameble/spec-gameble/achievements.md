@@ -56,11 +56,11 @@ The top grade of each service (CAP-22, `brotherhood-titles.md`) needs one achiev
 |---|---|---|---|
 | Prospecting Targets Exceeded (FR: Objectifs de prospection dépassés) | community | Finish a week first on the pioneer ranking, frozen at the week's end like the Chattomètre's employee of the week | |
 
-## Duel achievements (release 1.4)
+## Duel achievements
 
-Withheld during the duels alpha (author, 2026-11-20); granted from the duels beta on, counting only duels finished from the beta, with no backfill for alpha duels (author, 2026-11-30; spec CAP-42).
+Withheld during the duels alpha (author, 2026-11-20); granted on the redesigned duel of the beta, counting only duels finished under its rules, with no backfill for alpha duels (author, 2026-11-30 and 2026-12-01; spec CAP-42). Four conditions were redefined for the new game, titles unchanged (author, 2026-12-01).
 
-Chosen by the author on 2026-11-14 from a proposed list; their French and English titles were approved by the author on 2026-11-14 (French in `EXPERIENCE.md`, Achievement titles and conditions, 24 to 33). They read finished duels (CAP-41); a duel counts once it ends, automatic moves included, except where the condition says otherwise.
+Chosen by the author on 2026-11-14 from a proposed list; their French and English titles were approved by the author on 2026-11-14 (French in `EXPERIENCE.md`, Achievement titles and conditions, 24 to 33). They read finished duels (CAP-41, `duel-rules.md`), practice excluded; a duel counts once it ends, automatic moves included, except where the condition says otherwise.
 
 | Title | Type | Condition | Back |
 |---|---|---|---|
@@ -69,10 +69,10 @@ Chosen by the author on 2026-11-14 from a proposed list; their French and Englis
 | Dominant Position | duel | Win 10 duels | |
 | Abuse of Dominant Position | duel | Win 50 duels | yes |
 | De Facto Monopoly | duel | Win 100 duels | |
-| Valuation Error | duel | Win a round with a Commune card against a Légendaire card | |
-| Merger by Absorption | duel | Win a duel 10 – 0 | |
-| Settled at the Margin | duel | Win a duel whose tied score went to the margin | |
+| Valuation Error | duel | Destroy a Légendaire card with a Commune card | |
+| Merger by Absorption | duel | Win a duel by KO without losing a card | |
+| Settled at the Margin | duel | Win a duel with 1 life left | |
 | Client Base Diversification | duel | Duel 5 different friends | |
-| Certified Versatility | duel | Win at least one round with each of the five stats, over any number of duels | |
+| Certified Versatility | duel | Win a duel with each of the three decks the game creates (Les stars, Les cultes, L'équilibré), over any number of duels | |
 
-The 50-win achievement, Abuse of Dominant Position, unlocks the "Duelliste" card back, designed in `DESIGN.md`. A round won by an automatic move does not count for Valuation Error or Certified Versatility.
+The 50-win achievement, Abuse of Dominant Position, unlocks the "Duelliste" card back, designed in `DESIGN.md`. A card destroyed by an automatic shot does not count for Valuation Error, and a win in which the game played one of the winner's moves does not count for Certified Versatility.

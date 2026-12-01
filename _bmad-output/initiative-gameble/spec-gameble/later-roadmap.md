@@ -34,11 +34,10 @@ The market and its economy are now CAP-29 to CAP-38 of the spec, with their rule
 - **Secret achievements (#66):** achievements whose title and condition stay hidden until earned, some opening hidden branches, explored once active goals (CAP-28) ship; sensitive ones private by default.
 - **Targeted capsules (#64):** capsules aimed at a goal, to explore in their own issue.
 - **Feed reactions:** reacting to or commenting on a friend's pull or repost.
-- **Knowledge battles** (parked idea, unscheduled; detail in the brief addendum): three-round matches on themes drawn from Steam data, played with cards picked from a random hand. Release 1.4's Top Trump duel (CAP-41) already plays on Steam data with decks; a themed round could become a duel variant. Card stakes stay out (spec non-goals).
+- **Knowledge battles** (parked idea, unscheduled; detail in the brief addendum): three-round matches on themes drawn from Steam data, played with cards picked from a random hand. The duel (CAP-41) already plays on Steam data with decks; a themed round could become a duel variant.
 - **Daily Pixel (#62):** a daily solo puzzle, guessing a game from a pixelated cover that sharpens with each wrong answer, rewarded with a themed capsule. It needs no deck; planned after release 1.4.
-- **Living duel stats:** stats drawn from the Brotherhood's activity (entrusted copies, reactions and reposts, custom-set picks, trades, a card's duel win rate) were too sparse on 2026-11-14 (36 players). Remeasure at each new catalog season; a dense enough one may replace a Steam stat (`duel-rules.md`).
-- **Ranked duels (CAP-43, `duel-rules.md`):** after the duels beta (deferred duels, CAP-52), a ranked queue among non-friends with an Elo rating.
-- **Duel extras:** decks shown on the profile, more than two players at once (#352). The solo practice duel is CAP-50.
+- **Ranked duels (CAP-43, `duel-rules.md`):** parked until the player count can fill a queue: a ranked queue among non-friends with an Elo rating, on the same duel rules; seum may feed matchmaking.
+- **Duel extras:** decks shown on the profile, more than two players at once (#352). Parked by the casual duel brainstorm (2026-11-30): a comeback gauge, only if the duel turns out too simple; a flash duel (one card each, one shot, about 10 seconds); arenas. The solo practice duel is CAP-50.
 - **Past-season capsules for PiCoins (author, 2026-11-19):** "a very good idea", to forge on its own; it touches season carryover, and its price must exceed the contents' entrustment value.
 - **Delisted games:** manual curation, since the store API returns little for them.
 - **Native apps:** App Store and Play Store. Store review may object to third-party art and random rewards, and iOS sign-in rules may apply. Reassess then.

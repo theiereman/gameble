@@ -18,6 +18,7 @@ sources:
   - ../brief-gameble/addendum.md
   - ../forge-market-economy/forge-market-economy.md
   - ../forge-decks-and-matches/forge-decks-and-matches.md
+  - ../forge-casual-duel/forge-casual-duel.md
   - ../forge-market-volume/forge-market-volume.md
 ---
 
@@ -81,8 +82,8 @@ gameble is an open-source passion project, and the game its author wants to play
 - **CAP-7**
   - **intent:** A player sees a card's face at a glance and can open its detail view to see the game and its credits.
   - **success:**
-    - The card face shows the title, publisher, cover, genre (its main theme), release year, rarity (shape and name) and card number, and no stats.
-    - The detail view also shows the card's duel profile and trump (CAP-39).
+    - The card face shows the title, publisher, cover, genre (its main theme), release year, rarity (shape and name), card number, and its ATQ and DEF (CAP-39).
+    - The detail view also shows the card's ATQ and DEF with the raw Steam figures (CAP-39).
     - The card number is the card's number within its season, without a total ("S1 · #4 215").
     - The detail view shows the title, publisher, rarity, genre, release year, short description, minted season, sets, card number, copies owned, the editions owned grouped by rarity (folded beyond a few lines), and a link to the game's Steam store page.
     - Card text appears in the player's UI language. The description appears only in the detail view, not on the card.
@@ -318,39 +319,40 @@ gameble is an open-source passion project, and the game its author wants to play
     - Each public chart, this one and the edition chart of CAP-34, appears only once an administrator publishes it from the back-office; there is no automatic threshold. Staff see it before, marked as such. With nothing published, the page does not exist for players.
     - Every chart has a readable table of what it draws, and its figures follow the chart rules of `market-economy.md`.
 - **CAP-39**
-  - **intent:** A player sees what makes each card strong in a duel, and how that moves with what the Brotherhood does.
+  - **intent:** A player sees what makes each card strong in a duel, in two numbers drawn from Steam.
   - **success:**
-    - Every card has five stats, each a percentile: popularity, rating, release, discovery and circulation, as defined in `duel-rules.md`. Rarity is not one.
-    - The stats are computed when release 1.4 is deployed and when a season is published, then every Monday at 00:00 UTC, and hold until the next computation.
-    - A card's trump is its most extreme stat, in either direction.
-    - The detail view shows the five stats and the trump; the card face is unchanged.
-    - Each Monday a feed entry tells the cards whose stats moved most.
+    - Every card has ATQ 1–10, the decile of its edition's review count in its season catalog, and DEF 1–10, the decile of its % positive (`duel-rules.md`). Rarity is not one of them.
+    - They are computed when a season is published and never move for the edition.
+    - The card shows ATQ and DEF, and its detail shows them with the raw Steam figures.
+    - An edition without a review count has no ATQ and cannot enter a deck.
 - **CAP-40**
-  - **intent:** A player builds decks from their collection to duel with.
+  - **intent:** A player duels at once with decks built from their collection, and tunes them if they want.
   - **success:**
-    - A player has 3 named decks for free, up to 5 with slots bought with PiCoins (CAP-49), each of exactly 12 cards they own, a game at most once whatever its edition, with no rarity or theme constraint; a shorter deck is a draft and cannot duel.
-    - A card in one or more decks blocks one copy of its edition, which cannot be traded, listed or entrusted until the card leaves every deck; those screens name the decks.
-    - The editor sorts and filters the collection by stat and trump, and shows each deck card's change since the previous week.
+    - A deck is 8 cards the player owns in an ordered queue, a game at most once, within the budget of `duel-rules.md`.
+    - The game creates three decks in the three free slots, Les stars, Les cultes and L'équilibré, shields first, and rebuilds them at each challenge until the player edits them; like any deck they can be renamed, edited and deleted. Decks 4 and 5 are bought (CAP-49).
+    - Any deck is edited one change at a time, a swap within budget or a move in the queue; a new deck starts from one of the three game recipes or a copy of an existing deck, never empty.
+    - A deck never blocks a copy: the trade, sale and entrust screens and the market tag a card in a deck and name its decks; a card that leaves the collection is replaced by the best card that fits the budget, and the player is told at their next challenge.
 - **CAP-41**
-  - **intent:** Two friends duel live with their decks, Top Trump style, and each round is a real read of the other.
+  - **intent:** Two friends duel live in under 3 minutes, taking shown odds knowingly, so a loss feels deserved and a long shot that lands feels earned.
   - **success:**
-    - A player challenges an online friend with a complete deck; the friend has 60 seconds to accept with a complete deck of theirs, or refuses. One live duel in progress per player, beside any number of deferred duels (CAP-52); a private player cannot duel (CAP-8).
-    - Both decks are visible to both players for the whole duel, played cards struck out; hands of 3 stay hidden.
-    - Ten rounds, calls alternating from a random first caller, who also calls the last round; each player calls each of the five stats once: the caller locks a card and a stat with its direction, the card turns face up, the answerer picks a card without knowing the call, then all is revealed.
-    - A round won scores one point; nothing is captured and no deck changes. Ties follow `duel-rules.md`.
-    - Decks and stat values are frozen at the duel's start.
-    - 60 seconds to call and 45 to answer, 60 to reconnect; past them the game plays the move. No duel is won by forfeit.
+    - A player challenges an online friend with a deck, from Duels or the friend's profile; the friend has 60 seconds to accept with a deck of theirs, or refuses. One live duel in progress per player, beside any number of deferred duels (CAP-52); duels are between friends only, and a private player cannot duel (CAP-8).
+    - Each turn the shooter aims one hand card at one of the opponent's three front cards, seeing the hit chance, the damage and a K.-O. badge first; a hit destroys the target and its overflow hits life; the shooter's card is spent (`duel-rules.md`).
+    - The duel ends at 0 life, else when both players have no card left, on the higher life; equal life is a draw.
+    - Decks, card values and seum are frozen at the duel's start.
+    - 8 seconds per shot; on timeout the game plays the instinct shot. A disconnected player has 60 seconds to return while the duel waits, then the game plays their shots until they return. No duel is won by forfeit.
 - **CAP-42**
-  - **intent:** A player is rewarded for winning duels and sees how they fare.
+  - **intent:** A player is rewarded for winning duels and sees how they fare, against everyone and against each friend.
   - **success:**
-    - During the alpha (release 1.4) a duel gave nothing material; the rewards below come with the duels beta (author, 2026-11-20).
-    - A player's first win of the UTC day against a player, live or deferred, gives a duel capsule of 3 cards at the daily bonus odds (CAP-16), only if the game played none of the winner's moves; practice never gives one.
-    - The ten duel achievements of `achievements.md` are granted, the 50-win one unlocking the Duelliste back; they count only duels finished from the beta on, and no backfill grants them for alpha duels (author, 2026-11-30).
-    - The player's own Duels screen and their public profile show their wins, losses and draws against players, counting only duels played under the rules in force; practice duels never count (author, 2026-11-30).
+    - A player's first win of the UTC day, in any duel, staked or not, live or deferred, gives a duel capsule of 3 cards at the daily bonus odds (CAP-16), only if the game played none of the winner's moves; practice never gives one.
+    - The ten duel achievements of `achievements.md` are granted on the redesigned duel, the 50-win one unlocking the Duelliste back; alpha duels never count and no backfill grants them.
+    - The player's own Duels screen and their public profile show their wins, losses and draws against players under the rules in force; practice never counts.
+    - Each friendship shows its head-to-head, every finished duel against that friend, staked or not, on the friend's profile and when challenging, beside the seum gauge (CAP-54).
+    - Hits under 30 % that land feed Le Chattomètre; the profile shows the player's Plus beau coup (the lowest-odds hit they landed) and their wins at 1 life (Victoire à 1 PV).
 - **CAP-43**
-  - **intent:** Players compare their skill at duels against players who are not their friends (after release 1.4).
+  - **intent:** Players compare their skill at duels against players who are not their friends (parked).
   - **success:**
-    - A ranked queue matches players who are not friends; a duel against a friend, or a third meeting with the same opponent within 7 days, is unrated.
+    - Parked until the player count can fill a queue; it runs on the duel rules of CAP-41, and seum (CAP-54) may then feed matchmaking.
+    - A ranked queue matches players who are not friends; a third meeting with the same opponent within 7 days is unrated.
     - An Elo-style rating starting at 1,000; a player appears in the ranking after 10 ranked duels, with one in the last 14 days.
     - The rating resets at each new catalog season; the profile keeps each season's final rank.
     - The ranking follows the Flukeometer's visibility rules and layout, on its own screen.
@@ -403,41 +405,54 @@ gameble is an open-source passion project, and the game its author wants to play
     - At a free limit the player is offered the next slot in context ("6th goal: X PiCoins"), never in the shop; buying it performs the action the limit blocked.
     - A slot price follows `market-economy.md`.
 - **CAP-50**
-  - **intent:** A player tries a deck and a strategy alone, at any time, against a bot that is worth beating.
+  - **intent:** A player learns the duel alone, at any time, against a bot that is worth beating.
   - **success:**
-    - From Duels, a player with a complete deck starts a practice duel against the bot under the live duel's rules, with 30 minutes per move; it counts for nothing.
-    - The bot reads both open decks and the shown card and plays for the margin, as a skilled player does.
-    - Each practice duel deals the bot a named archetype deck, changing from one practice duel to the next: coverage, single stat (one per stat), two stats, trump sort or random. The screen names it ("Le bot joue un deck Popularité").
+    - From Duels, a player starts a practice duel against the bot under the rules of CAP-41, with no timer; it counts for nothing.
+    - The bot plays as the planning player of the simulations, never reading the player's queue (`duel-rules.md`).
+    - Its deck is drawn from the current catalog within the budget, in the best order rule for that deck.
 - **CAP-51**
-  - **intent:** The author learns from the alpha whether the duel is fun and which decks hold, to change the rules.
+  - **intent:** The author learns from the beta whether the duel is fun and fair, to tune it.
   - **success:**
-    - Duels carry an ALPHA tag on the DUELS tab and menu item, and an ALPHA banner on the Duels screen and the duel screen says games are analysed to balance the rules; the Duels screen and every duel result offer "Envoyer un feedback".
-    - Each duel records the rules version it was played under, and a practice duel the bot's archetype.
-    - From the duels beta, the tag and banner read BETA, and each duel also records whether it was live or deferred.
-    - A back-office page reads, per rules version: duels finished, the first caller's win rate, the share decided on the margin, the share of automatic moves, the stats called and the win rate by deck recipe for live duels; practice duels have their own table, by the bot's archetype, and never count in the recipe win rates (author, 2026-11-20).
+    - Duels carry a BETA tag on the DUELS tab and menu item, and a BETA banner on the Duels screen and the duel screen says games are analysed to balance the rules; the Duels screen and every duel result offer "Envoyer un feedback".
+    - Each duel records its rules version, whether it was live or deferred, and whether it was staked.
+    - A back-office page reads, per rules version: duels finished, the first shooter's win rate, KO and draw shares, average shots, the share of automatic moves, the staked share, long shots under 30 % that landed, players' win rate against the bot and duel capsules per friend pair; practice duels have their own table and never count in the others.
 - **CAP-52**
   - **intent:** Two friends duel at their own pace, without being online together.
   - **success:**
-    - A player challenges a reachable friend, online or not, to a deferred duel with a complete deck, choosing 1, 2 or 3 days per move (author, 2026-11-30); a private player cannot duel (CAP-8).
-    - The duel plays CAP-41's ten rounds under the same rules, decks and values frozen at its start; only the time per move differs.
-    - A challenge with no first move within 48 hours is cancelled, with no result or reward.
+    - A player challenges a friend, online or not, to a deferred duel with a deck, choosing 1, 2 or 3 days per move; a private player cannot duel (CAP-8).
+    - The duel plays CAP-41's shots under the same rules, staked or not; only the time per move differs.
+    - A challenge with no first shot within 48 hours is cancelled, with no result or reward.
     - Past a move's deadline the game plays it as on a live timeout; no duel is won by forfeit.
-    - A player has any number of deferred duels in progress at once, beside one live duel (author, 2026-11-30), and is told when it is their turn by the bell and a push notification, and reminded once when 2 hours remain (author, 2026-11-30).
+    - A player has any number of deferred duels in progress at once, beside one live duel, and is told when it is their turn by the bell and a push notification, and reminded once when 2 hours remain. Opening the duel first plays out the friend's last shot.
+- **CAP-53**
+  - **intent:** Two friends settle a disagreement over cards, or bet for the thrill, by staking cards on a duel both chose.
+  - **success:**
+    - A challenge may carry a stake composed like a trade proposal: the challenger picks both sides, up to 4 different cards each, at least one on each side, cards only; any pot both accept is allowed.
+    - Before accepting, both see the two stakes side by side with rarity and Prix moyen, and both decks' ATQ and DEF; both accept explicitly, and refusing is free and silent. No cap, no cooldown.
+    - Staked copies are reserved like trade offers and locked until the duel ends; the winner takes the pot, a draw returns each stake; no stamp or commission.
+    - A received trade proposal offers DUEL: double-or-nothing with the trade's two sides as the pot (`duel-rules.md`); if the proposer refuses the duel, the trade proposal stays open.
+    - Accounts the back-office ties together cannot stake against each other.
+- **CAP-54**
+  - **intent:** A player who keeps losing staked duels to a friend gets a visible handicap against that friend.
+  - **success:**
+    - One notch per staked duel lost to that friend, full at 3; a full gauge is spent whole on one shot against that friend for 20 more points of hit chance, never above 100 %. Winning a staked duel against that friend empties it, spent or not.
+    - The friend sees the gauge before accepting a challenge.
 ## Constraints
 
 - **No real money**, anywhere: no purchases, no ads, no cash-out. PiCoins are never purchasable or withdrawable, and nothing touching capsules, PiCoins or auctions is ever sold.
 - **Before the market opens (legal):** the terms of use forbid real-money trading of cards and PiCoins, and the draw odds are published.
-- **An alpha, not a switch:** duels ship to every player labelled ALPHA, then BETA; no feature is hidden behind a runtime switch (author, 2026-11-20).
-- **Duels move nothing between players:** no card or PiCoin changes hands in a duel and duels never mint PiCoins; the duel capsule is their only material reward, given from the beta on (CAP-42).
+- **An alpha, not a switch:** duels ship to every player labelled ALPHA, then BETA with the redesigned duel; no feature is hidden behind a runtime switch (author, 2026-11-20).
+- **Duels move cards only through stakes:** cards change hands in a duel only through a stake both friends accepted (CAP-53), with no stamp or commission; duels never move or mint PiCoins, and the duel capsule is their only minted reward (CAP-42).
+- **Honest odds:** the hit chance shown in a duel is the true chance, with no bounds, hidden smoothing or help; balance is tuned through life, the front row, the budget and the card numbers, never the roll (`duel-rules.md`).
 - **Neutral PiCoin spending:** PiCoins buy cards that already exist (market, orders, Archives) and capacity slots (CAP-49), never capsules or new cards, a duel advantage, trade capacity or cosmetics, which stay earned through achievements.
 - **Friend trades stay free:** no stamp, commission, floor or levy, ever.
 - **Money integrity:** entrustment is the only way PiCoins are created; only the stamp, the commission, PiCoins spent on Archive cards and slots (CAP-48, CAP-49) and a deleted account's balance destroy them. Every PiCoin movement is kept in a permanent record that balances can be rebuilt from. PiCoin amounts are integers. The 100-6-Tron is the Mint in code, since "bank" means the capsule reserve.
-- **Market and personal data:** the export (CAP-14) includes a player's PiCoin history, listings and bids, buy orders and sales to orders, Archive purchases and bought slots, and their decks and duel history. Deleting the account erases the name from the bid history and destroys its balance, and the money record stays without identity.
+- **Market and personal data:** the export (CAP-14) includes a player's PiCoin history, listings and bids, buy orders and sales to orders, Archive purchases and bought slots, and their decks, duel history and stakes. Deleting the account erases the name from the bid history and destroys its balance, and the money record stays without identity.
 - **French and English UI**, both complete at launch. Card text is available in every UI language. The English copy is translated by AI from the French. All repo text (code, comments, docs) is in English.
-- **Launch scope:** CAP-20, CAP-22 and CAP-23 are built after the public launch; every other capability up to CAP-26 is live at launch. CAP-23 is live before the second season is published in production. Release 1.1.0 ships CAP-27, CAP-28 and the 2026-10-30 changes to CAP-6, CAP-9, CAP-17 and CAP-20; the trade suggestions of CAP-11 may follow in a later release. CAP-29 to CAP-38 are the market release, built after that (V2). Release 1.4 ships CAP-39 to CAP-42, CAP-50 and CAP-51 as an open alpha: live duels between friends and the practice duel; the duels beta then ships CAP-52 and CAP-42's rewards on the same rules, and CAP-43 comes after it (author, 2026-11-30). CAP-44 to CAP-49 (market volume) come after; their release order is set when the work is sliced.
+- **Launch scope:** CAP-20, CAP-22 and CAP-23 are built after the public launch; every other capability up to CAP-26 is live at launch. CAP-23 is live before the second season is published in production. Release 1.1.0 ships CAP-27, CAP-28 and the 2026-10-30 changes to CAP-6, CAP-9, CAP-17 and CAP-20; the trade suggestions of CAP-11 may follow in a later release. CAP-29 to CAP-38 are the market release, built after that (V2). Release 1.4 shipped the Top Trump duel as an open alpha. The duels beta replaces it with the redesigned duel: CAP-39 to CAP-42 and CAP-50 to CAP-54 (author, 2026-12-01); CAP-43 is parked. CAP-44 to CAP-49 (market volume) come after; their release order is set when the work is sliced.
 - **Landing ship conditions:** CAP-24 and CAP-25 go live only once the lore text exists in French and English (`lore.md`), the pioneer (CAP-13) is built, the repository is public with a license file, the roadmap's milestones are created from the initiative's epics and curated by staff in the back-office, and the app uses JetBrains Mono.
 - **Steam profile data:** only the persona name is stored, as personal data covered by export, deletion and reports, and, for a player with a Steam identity, the catalog games of their library (CAP-27), covered by export and by account deletion.
-- **Player-facing words:** the interface says "capsule" for pack (French and English), "réserve" for bank and "mission hebdo" / "weekly mission" for the weekly goal, so "objectif" / "goal" names only a player's goals (CAP-28) (author, 2026-10-30), and keeps "carte" / "card" (in the lore, an archive card: `lore.md`). The spec, the code, the database, stored events and URLs keep pack, bank and weekly goal. The market's words are in `market-economy.md`; a player "confie" / "entrusts" a card (author, 2026-11-09). The interface never says "Top Trumps", a trademark; the spec's "Top Trump duel" is a working name.
+- **Player-facing words:** the interface says "capsule" for pack (French and English), "réserve" for bank and "mission hebdo" / "weekly mission" for the weekly goal, so "objectif" / "goal" names only a player's goals (CAP-28) (author, 2026-10-30), and keeps "carte" / "card" (in the lore, an archive card: `lore.md`). The spec, the code, the database, stored events and URLs keep pack, bank and weekly goal. The market's words are in `market-economy.md`; a player "confie" / "entrusts" a card (author, 2026-11-09). The interface never says "Top Trumps", a trademark; "Top Trump duel" names release 1.4's alpha rules only.
 - **Cards are only pulled, traded or bought on the market.** Owning a game on Steam never grants its card.
 - **Card copies:** a player can own several copies of a card. Copies are counted per card and season, so each keeps the rarity and season it was minted with, and a V2 market needs no migration. The minted season is the copy's edition. Draws give only the published season's cards; earlier editions change hands by trade or on the market.
 - **Forkable engine:** the game engine (packs, rarity tiers, collection, trades, goals, feed) is independent of the catalog source. Steam is one adapter.
@@ -453,20 +468,20 @@ gameble is an open-source passion project, and the game its author wants to play
 - **Legal:** the notice that gameble has no affiliation with Steam or Valve, the ownership notice (in substance: « Toutes les illustrations appartiennent aux éditeurs des jeux et à leurs artistes, que nous respectons. »), the terms of use and the privacy notice live on a legal page reached from "Mentions légales" (profile, public page footer and landing footer; author, 2026-10-20).
 - **Look and behaviour** follow `DESIGN.md` and `EXPERIENCE.md`. The back-office is outside them: plain functional style, behaviour unchanged, designed later.
 - **Reduced motion:** an in-app "Animations réduites" setting follows the system preference by default. When on, it also stops the LIVE ticker and every looping or blinking effect. Signed-out visitors get the same switch on the landing (CAP-24).
-- **Bots:** edge bot protection from day one; trades are limited to friends.
+- **Bots:** edge bot protection from day one; trades and duels are limited to friends.
 - **Platforms:** responsive desktop and phone web. Phones turn freely, with no orientation lock and no overlay. Held sideways, a screen takes the layout of its width, and the duel has its own landscape layout. On every size the interface is never scaled: pages scroll and reflow by width. Native store apps must remain possible later.
 - **Tone and naming** follow `brotherhood-tone.md`; the world follows `lore.md`. Both derive from GitHub issue #57, which is the reference on the lore.
 
 ## Non-goals
 
-- Battle modes other than the Top Trump duel (CAP-41): card or PiCoin stakes, captured cards, more than two players. The duels beta has no ranked queue or open matching (CAP-43) and changes no stat or scoring rule (author, 2026-11-30). Knowledge questions and Daily Pixel are later (`later-roadmap.md`).
+- Battle modes other than the duel of CAP-41: PiCoin stakes, duels with non-friends, more than two players, an energy or comeback gauge, genre abilities. No ranked queue or open matching (CAP-43, parked). Knowledge questions and Daily Pixel are later (`later-roadmap.md`).
 - A guide or tutorial.
 - Bulk pack opening.
 - Any input at opening that improves the odds (later).
 - Live trades with both players connected (later).
 - Gifts: giving cards with nothing in return.
 - A discussion window on trades, or any free-text message between players (later, see `later-roadmap.md`).
-- Card marks: favourite, to trade, personal categories (later).
+- Card marks: favourite, to trade, personal categories (later), including a mark that keeps a card out of stakes: refusing is the protection (CAP-53).
 - Comments on feed events (later).
 - Sign-in methods other than Steam.
 - Catalogs other than Steam.
@@ -484,7 +499,7 @@ gameble is an open-source passion project, and the game its author wants to play
 - Secret achievements (later, `later-roadmap.md`).
 - A market that absorbs every duplicate: unwanted Commons go to the Archives.
 - Orders that bid on auctions, or one order per edition.
-- Promoting the market to a main tab as a volume lever; the tab question belongs to the duel navigation work.
+- Promoting the market to a main tab as a volume lever; the DUELS tab keeps the fifth tab (author, 2026-12-01).
 - Capsules for PiCoins (past-season capsules are later, `later-roadmap.md`).
 - Seekers' names on a wanted card.
 - Custom sets seen by other players, and a Brotherhood sets page to publish and adopt them (later, `later-roadmap.md`).
@@ -499,7 +514,7 @@ For market volume: the market's weekly share of cards changing hands, sales / (s
 
 For the duels alpha (release 1.4): the author reads the back-office page of CAP-51 and the duel feedback; if one deck recipe dominates live duels or practice, the rules change and the rules version is raised. No threshold is set; the author decides on that reading (author, 2026-11-20).
 
-For the duels beta: 30 days after it ships, at least 5 different players have each finished 5 duels against players, live or deferred, practice excluded (author, 2026-11-30).
+For the duels beta: 30 days after it ships, at least 5 different players have each finished 5 duels against players, live or deferred, practice excluded (author, 2026-11-30); and the back-office page of CAP-51 shows the first shooter winning 48–52 % and draws near the simulated 2–3 %, else life is tuned and the rules version raised (forge, 2026-12-01).
 
 ## Assumptions
 
@@ -519,14 +534,16 @@ For the duels beta: 30 days after it ships, at least 5 different players have ea
 - Every player's goals feed the wanted count, private players' and goals on custom sets included, since only a count shows (CAP-44; author kept it against the abuse review, 2026-11-20).
 - An order whose price reaches no rarity's minimum is refused (CAP-46).
 - A bought slot is kept for good (CAP-49).
-- Deferred duels are between friends only; open matching, and the withdrawal after three expired challenges, belong to CAP-43 (CAP-52).
-- A deferred challenge is cancelled unless the friend accepts with a deck and the first call is made within 48 hours of the challenge (CAP-52).
-- The 60-second reconnection applies to live duels only; a deferred duel has only its move deadlines (CAP-52).
+- A deferred challenge is cancelled unless the friend accepts with a deck and the first shot is made within 48 hours of the challenge (CAP-52).
+- The 3 game-created decks take the 3 free deck slots; a new deck can start from a game recipe, so a player who deleted every deck can still build one (CAP-40).
+- In a staked challenge the challenger's side is reserved when sent, the friend's when accepted (CAP-53).
+- A full seum gauge can be spent in any duel against that friend, staked or not (CAP-54).
 
 ## Open Questions
 
-- **Duel rating (CAP-43):** the Elo factor and any rating floor are not set; the ranked queue's matching window at today's player count is untested.
-- **Live duel load (CAP-41):** how often two friends are online at once, and how a newcomer's thin collection fares, are what release 1.4 tests.
+- **Deck budget (CAP-40):** on production collections a newcomer wins about 50 % at any budget up to 140 and 40 % with no cap, where veteran decks fill with 10/10 cards and overflow vanishes; the budget, life and seat compensation wait on the next question.
+- **Skill on real decks (CAP-41):** with decks built at their best from real collections, the simulated planner beats instinct only 50–58 % (target 60–70 %, measured on random decks); a rollout planner confirms it (52.5–55.5 % with a budget, 50 % without, 2026-12-01): the duel needs a design change, back to the forge, before the budget, life and seat compensation are set.
+- **Duel rating (CAP-43, parked):** the Elo factor and any rating floor are not set.
 - **Card backs (CAP-20):** beyond one back per theme or hall of fame set at its back tier and the achievement backs of `achievements.md`, which goal and event backs ship, and does every successful weekly goal grant one?
 - **Preview image (CAP-9):** do Steam's terms allow its store art in a derived, stored image? The author checks before it ships.
 - **Shared cards and visibility (CAP-8, CAP-9):** `EXPERIENCE.md` assumes a shared card page of a friends-only or private profile shows "not available". Should a share link work for those players? Since 2026-10-03 the shared page shows the card only, with no owner, so it no longer reveals a profile.
