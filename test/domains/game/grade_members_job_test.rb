@@ -1,10 +1,12 @@
 require "test_helper"
 require_relative "../../support/service_grades"
 require_relative "../../support/singleton_stub"
+require_relative "../../support/rake_tasks"
 
 class Game::GradeMembersJobTest < ActiveSupport::TestCase
   include ServiceGrades
   include SingletonStub
+  include RakeTasks
 
   setup do
     @member = accounts_players(:player)
@@ -23,6 +25,10 @@ class Game::GradeMembersJobTest < ActiveSupport::TestCase
     Game::PlayerState.where(player_id: player.id).update_all(worn_service: worn)
   end
 
+  def reorganisations = Game::FeedEntry.where(kind: "reorganisation")
+
+  def announced_promotions = Game::FeedEntry.where(kind: "promotion").count + Game::PromotionNotice.count
+
   test "a member at the median of a service with 14 days of service is graded 2 and wears it, announced once" do
     Game::GradeMembersJob.perform_now
 
@@ -30,7 +36,7 @@ class Game::GradeMembersJobTest < ActiveSupport::TestCase
     assert_equal "archives", worn_of(@member)
     assert_empty grades_of(@idle)
     assert_nil worn_of(@idle)
-    assert_equal [ { player_id: @member.id, grades: { "archives" => 2 } } ], game_events(@member, Game::MemberGraded).map(&:data)
+    assert_equal [ { player_id: @member.id, grades: { "archives" => 2 }, retroactive: true } ], game_events(@member, Game::MemberGraded).map(&:data)
     assert_equal 20, Game::ServiceThreshold.count
     assert_equal [ 1 ], Game::ServiceThreshold.distinct.pluck(:value)
   end
@@ -78,7 +84,7 @@ class Game::GradeMembersJobTest < ActiveSupport::TestCase
     assert_equal({ "archives" => 3, "exchanges" => 4 }, grades_of(@member))
   end
 
-  test "a member whose grading fails is reported and the others are still graded" do
+  test "a member whose grading fails is reported, the others are still graded, and the first run stays silent for them the next night" do
     complete_sets(@idle, 1)
     claim_days(@idle, 13, last: 1.day.ago.utc.to_date)
     earned = Game::Services.method(:earned_grades)
@@ -90,5 +96,80 @@ class Game::GradeMembersJobTest < ActiveSupport::TestCase
 
     assert_equal({ "archives" => 2 }, grades_of(@member))
     assert_empty grades_of(@idle)
+    assert_empty reorganisations
+
+    Game::GradeMembersJob.perform_now
+
+    assert_equal({ "archives" => 2 }, grades_of(@idle))
+    assert_equal [ true ], game_events(@idle, Game::MemberGraded).map { it.data[:retroactive] }
+    assert_equal 0, announced_promotions
+    assert_equal 1, reorganisations.count
+  end
+
+  test "the first run grades every member retroactively, announces no promotion and posts the one reorganisation" do
+    claim_days(@idle, 89, last: 1.day.ago.utc.to_date)
+    complete_sets(@idle, 3)
+
+    Game::GradeMembersJob.perform_now
+
+    assert_equal({ "archives" => 4 }, grades_of(@idle))
+    assert_equal({ "archives" => 2 }, grades_of(@member))
+    assert_equal 0, announced_promotions
+    assert_equal 1, reorganisations.count
+    assert_nil reorganisations.sole.player_id
+  end
+
+  test "a run after the reorganisation is not retroactive and posts no second reorganisation" do
+    Game::GradeMembersJob.perform_now
+    claim_days(@idle, 13, last: 1.day.ago.utc.to_date)
+    complete_sets(@idle, 1)
+
+    Game::GradeMembersJob.perform_now
+
+    assert_equal [ { player_id: @idle.id, grades: { "archives" => 2 } } ], game_events(@idle, Game::MemberGraded).map(&:data)
+    assert_equal 1, Game::PromotionNotice.where(player_id: @idle.id).count
+    assert_empty Game::FeedEntry.where(kind: "promotion")
+    assert_equal 1, reorganisations.count
+  end
+
+  test "a first run with no active member still posts the reorganisation" do
+    Game::DailyBonusClaim.delete_all
+
+    Game::GradeMembersJob.perform_now
+
+    assert_empty Game::ServiceGrade.all
+    assert_equal 1, reorganisations.count
+  end
+
+  test "a first run that fails before grading everyone posts no reorganisation, so the next run is still retroactive" do
+    stub_singleton(Game::Services, :thresholds, ->(*) { raise "thresholds failed" }) do
+      assert_raises(RuntimeError) { Game::GradeMembersJob.perform_now }
+    end
+    assert_empty reorganisations
+
+    Game::GradeMembersJob.perform_now
+
+    assert_equal [ true ], game_events(@member, Game::MemberGraded).map { it.data[:retroactive] }
+    assert_equal 0, announced_promotions
+    assert_equal 1, reorganisations.count
+  end
+
+  test "the reorganisation is announced once" do
+    Game::AnnounceReorganisation.new.call.value!
+
+    assert_equal :already_announced, Game::AnnounceReorganisation.new.call.failure
+    assert_equal 1, reorganisations.count
+  end
+
+  test "the first deploy's task grades the members and announces the reorganisation once; a second run changes nothing" do
+    task = rake_task("game:grade_members_first_run")
+    out, = capture_io { task.execute }
+    again, = capture_io { task.execute }
+
+    assert_equal({ "archives" => 2 }, grades_of(@member))
+    assert_equal 1, game_events(@member, Game::MemberGraded).size
+    assert_equal 1, reorganisations.count
+    assert_match(/1 member\(s\) hold a grade, the reorganisation announced/, out)
+    assert_match(/already announced/, again)
   end
 end

@@ -15,6 +15,7 @@ module BellHelper
       *items.market.filter_map { bell_market_line(it) },
       *items.orders.map { bell_order_line(it) },
       (bell_wanted_line(items.wanted) if items.wanted),
+      *items.promotions.map { bell_promotion_line(it) },
       (bell_daily_line(items.daily) if items.daily),
       bell_goal_line(items.goal)
     ].compact
@@ -83,6 +84,12 @@ module BellHelper
   def bell_wanted_line(wanted)
     BellLine.new(key: "#{Game::BellRead::GROUPED_WANTED_KEY}:#{wanted.newest_at.utc.iso8601(6)}", path: nil, href: market_path(wanted: "1"),
       sentence: t("shell.bell.market.wanted_grouped", count: wanted.count, card: wanted.card), action: t("shell.bell.see"), read: wanted.seen)
+  end
+
+  def bell_promotion_line(promotion)
+    path = brother_path(token: promotion.player_token)
+    BellLine.new(key: "promotion:#{promotion.service}:#{promotion.grade}", path:, href: path,
+      sentence: t("shell.bell.promotion", post: t("titles.#{promotion.service}.#{promotion.grade}")), action: t("shell.bell.see"))
   end
 
   def bell_reaction_subject(subject)

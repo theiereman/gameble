@@ -18,6 +18,7 @@ module Game
         FeedEntry.where(player_id: player.id).or(FeedEntry.where(partner_id: player.id)).delete_all
         DailyBonusClaim.where(player_id: player.id).delete_all
         ServiceGrade.where(player_id: player.id).delete_all
+        PromotionNotice.where(player_id: player.id).delete_all
         GoalReward.where(player_id: player.id).delete_all
         FirstDiscovery.where(player_id: player.id).update_all(pack_id: nil, updated_at: Time.current)
         SetTier.where(player_id: player.id).delete_all

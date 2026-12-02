@@ -7,8 +7,8 @@ module Game
     ReachedTier = Data.define(:season_number, :kind, :key, :tier, :reached_by, :reached_at)
     Discovery = Data.define(:card_season_id, :discovered_at)
     SetRef = Data.define(:season_number, :kind, :key)
-    Entry = Data.define(:kind, :card_season_id, :occurred_at, :set, :tier, :set_count) do
-      def initialize(kind:, card_season_id:, occurred_at:, set: nil, tier: nil, set_count: nil) = super
+    Entry = Data.define(:kind, :card_season_id, :occurred_at, :set, :tier, :set_count, :service, :grade) do
+      def initialize(kind:, card_season_id:, occurred_at:, set: nil, tier: nil, set_count: nil, service: nil, grade: nil) = super
     end
     ReactionRow = Data.define(:kind, :entry_token, :entry_kind, :reacted_at)
     Unlock = Data.define(:achievement, :unlocked_at)
@@ -111,13 +111,13 @@ module Game
 
     def self.feed_entries(player)
       rows = FeedEntry.where(player_id: player.id).or(FeedEntry.where(partner_id: player.id)).order(:occurred_at, :id)
-        .pluck(:kind, :player_id, :card_season_id, :partner_card_season_id, :occurred_at, :set_id, :tier, :set_count)
+        .pluck(:kind, :player_id, :card_season_id, :partner_card_season_id, :occurred_at, :set_id, :tier, :set_count, :service, :grade)
       sets = set_refs(rows.filter_map { it[5] })
-      rows.map do |kind, player_id, card_season_id, partner_card_season_id, occurred_at, set_id, tier, set_count|
+      rows.map do |kind, player_id, card_season_id, partner_card_season_id, occurred_at, set_id, tier, set_count, service, grade|
         if set_id
           Entry.new(kind:, card_season_id: nil, occurred_at:, set: sets[set_id], tier:, set_count:)
         else
-          Entry.new(kind:, card_season_id: player_id == player.id ? card_season_id : partner_card_season_id, occurred_at:)
+          Entry.new(kind:, card_season_id: player_id == player.id ? card_season_id : partner_card_season_id, occurred_at:, service:, grade:)
         end
       end
     end

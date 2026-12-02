@@ -162,6 +162,23 @@ class BellsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#{FRAME} li[data-bell-key='#{grouped}'][data-bell-read=true]"
   end
 
+  test "a promotion to grade 2 of the last 7 days is a line to the member's own profile, newest first, before the daily capsule" do
+    Game::PromotionNotice.create!(player_id: @hugo.id, service: "archives", grade: 2, created_at: 2.days.ago)
+    Game::PromotionNotice.create!(player_id: @hugo.id, service: "strategy", grade: 2, created_at: 1.day.ago)
+    Game::PromotionNotice.create!(player_id: @hugo.id, service: "bourse", grade: 2, created_at: 8.days.ago)
+    Game::PromotionNotice.create!(player_id: @max.id, service: "exchanges", grade: 2)
+    sign_in(@hugo)
+
+    get_bell(locale: :fr)
+
+    assert_equal [ "promotion:strategy:2", "promotion:archives:2", "daily:#{Time.current.utc.to_date.iso8601}" ],
+      line_keys.grep(/\A(promotion|daily):/)
+    assert_select "#{FRAME} li[data-bell-path='/fr/brothers/#{@hugo.token}'] a[href='/fr/brothers/#{@hugo.token}']",
+      text: /La Direction a le plaisir de vous affecter au poste de Archiviste junior\.\s+Voir/
+    get_bell
+    assert_select "#{FRAME} li a", text: /Management is pleased to assign you to the post of Junior Strategist\.\s+See/
+  end
+
   test "a visit outside a frame is sent home" do
     sign_in(@hugo)
 

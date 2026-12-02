@@ -2457,6 +2457,7 @@ en:
       unknown_direction: Unknown direction.
       unknown_reaction: That reaction does not exist.
       unknown_reason: The duel stats know no such reason to be computed.
+      already_announced: The reorganisation of services is already announced.
       unknown_season: You did not earn this card back in that season.
       unknown_player: This invitation link is not valid.
       amounts_changed: The amounts changed while you were choosing. They are drawn again below; check them and validate once more.
@@ -2558,6 +2559,8 @@ en:
         zero: No new entries in the feed.
       discovered_html: "%{card}, found by %{name} for the first time in the community"
       duel_stats: The cards' standing has moved.
+      promoted_html: "%{name} has been promoted to %{post}."
+      reorganisation: Management has carried out a reorganisation of services.
       duel_stats_fell_html: "%{card}, %{stat} down, from %{from} to %{to}"
       duel_stats_rose_html: "%{card}, %{stat} up, from %{from} to %{to}"
       duel_stats_stats:
@@ -2583,6 +2586,8 @@ en:
         reposted: Reposted
         bought_html: Bought for %{amount}
         duel_stats: Duel
+        promotion: Promotion
+        reorganisation: Management
         set_reached:
           complete: Completes the set
           metal_html: Reaches %{tier}
@@ -5517,6 +5522,7 @@ en:
       answer: Answer
       collect: Collect
       daily: Your daily capsule is ready.
+      promotion: Management is pleased to assign you to the post of %{post}.
       duel_finished: "Duel against %{name} finished: %{outcome}, %{score} to %{other_score}."
       duel_outcome:
         draw: draw

@@ -187,6 +187,8 @@ class PlayerExport
       if entry.kind == "set"
         set = entry.set && { season: entry.set.season_number, kind: entry.set.kind, key: entry.set.key }
         { kind: entry.kind, set:, tier: entry.tier, count: entry.set_count, occurredAt: time(entry.occurred_at) }
+      elsif entry.kind == "promotion"
+        { kind: entry.kind, service: entry.service, grade: entry.grade, occurredAt: time(entry.occurred_at) }
       else
         { kind: entry.kind, card: card(entry.card_season_id), occurredAt: time(entry.occurred_at) }
       end

@@ -142,8 +142,8 @@ class FeedsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "each kind of entry but the sets, the verdict and the duel stats has its filter" do
-    assert_equal Game::FeedEntry::KINDS - %w[set verdict duel_stats], FeedsController::FILTERS.values
+  test "each kind of entry but the sets, the verdict, the duel stats and the Direction's announcements has its filter" do
+    assert_equal Game::FeedEntry::KINDS - %w[set verdict duel_stats promotion reorganisation], FeedsController::FILTERS.values
   end
 
   test "pulls shows the pulls under the chosen filter and keeps the tab" do
@@ -887,5 +887,32 @@ class FeedsControllerTest < ActionDispatch::IntegrationTest
 
     get feed_path(locale: :en, filter: "pulls")
     assert_select ".feed__entry--duel-stats", false
+  end
+
+  test "a visitor reads a promotion and the reorganisation of services, with no card, no reactions and no byline for the Direction" do
+    Game::FeedEntry.record_reorganisation(now: 2.hours.ago)
+    Game::FeedEntry.record_promotion(player_id: @player.id, service: "archives", grade: 3, now: 1.hour.ago)
+
+    get feed_path(locale: :fr)
+
+    assert_response :success
+    assert_select ".feed__entry:nth-child(1)" do
+      assert_select ".feed__headline-kicker", "Promotion"
+      assert_select ".feed__headline-title", "Archiviste"
+      assert_select ".feed__sentence", /Hugo.* a été promu au poste de Archiviste\./
+      assert_select ".feed__byline a[href=?]", brother_path(locale: :fr, token: @player.token)
+    end
+    assert_select ".feed__entry:nth-child(2)" do
+      assert_select ".feed__headline-kicker", "La Direction"
+      assert_select ".feed__sentence", "La Direction a procédé à une réorganisation des services."
+      assert_select ".feed__byline", false
+    end
+    assert_select ".feed__entry .feed__thumb, .feed__entry .reactions", false
+
+    get feed_path(locale: :en)
+
+    assert_select ".feed__sentence", /Hugo.* has been promoted to Archivist\./
+    assert_select ".feed__entry .feed__headline-kicker", "Management"
+    assert_select ".feed__sentence", "Management has carried out a reorganisation of services."
   end
 end

@@ -53,6 +53,17 @@ namespace :game do
     end
   end
 
+  desc "Runs Game::GradeMembersJob now when the reorganisation of services is not yet announced: grades every member without announcing any promotion, then announces the reorganisation; idempotent"
+  task grade_members_first_run: :environment do
+    if Game::FeedEntry.reorganised?
+      puts "game:grade_members_first_run: the reorganisation is already announced; the nightly run grades the members"
+    else
+      Game::GradeMembersJob.perform_now
+      outcome = Game::FeedEntry.reorganised? ? "the reorganisation announced" : "a member failed, so the next run stays silent and announces the reorganisation"
+      puts "game:grade_members_first_run: #{Game::ServiceGrade.distinct.count(:player_id)} member(s) hold a grade, #{outcome}"
+    end
+  end
+
   desc "Creates the first, closed market settings version if there is none; idempotent"
   task create_first_market_settings: :environment do
     Game::Market::CreateFirstSettings.new.call.value!

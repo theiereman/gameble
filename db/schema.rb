@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_02_120001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_02_130002) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -666,7 +666,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_120001) do
     t.bigint "listing_id"
     t.jsonb "moves"
     t.bigint "order_id"
+    t.string "service"
+    t.integer "grade", limit: 2
     t.index ["kind", "notable", "occurred_at"], name: "index_game_feed_entries_on_kind_and_notable_and_occurred_at"
+    t.index ["kind"], name: "index_game_feed_entries_one_reorganisation", unique: true, where: "((kind)::text = 'reorganisation'::text)"
     t.index ["listing_id"], name: "index_game_feed_entries_one_sale_per_listing", unique: true, where: "((kind)::text = 'sale'::text)"
     t.index ["notable", "occurred_at", "id"], name: "index_game_feed_entries_on_notable_and_occurred_at_and_id"
     t.index ["occurred_at"], name: "index_game_feed_entries_one_duel_stats_per_week", unique: true, where: "((kind)::text = 'duel_stats'::text)"
@@ -678,13 +681,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_120001) do
     t.index ["player_id"], name: "index_game_feed_entries_on_player_id"
     t.index ["token"], name: "index_game_feed_entries_on_token", unique: true
     t.index ["trade_id"], name: "index_game_feed_entries_on_trade_id", unique: true, where: "(trade_id IS NOT NULL)"
-    t.check_constraint "(kind::text = 'duel_stats'::text) = (player_id IS NULL) AND (kind::text = 'duel_stats'::text) = (moves IS NOT NULL)", name: "game_feed_entries_duel_stats_check"
+    t.check_constraint "(kind::text = 'duel_stats'::text OR kind::text = 'reorganisation'::text) = (player_id IS NULL) AND (kind::text = 'duel_stats'::text) = (moves IS NOT NULL)", name: "game_feed_entries_duel_stats_check"
+    t.check_constraint "(kind::text = 'promotion'::text) = (service IS NOT NULL AND grade IS NOT NULL)", name: "game_feed_entries_promotion_check"
     t.check_constraint "(kind::text = 'pull'::text OR kind::text = 'discovery'::text) = (pack_id IS NOT NULL AND \"position\" IS NOT NULL)", name: "game_feed_entries_pack_check"
     t.check_constraint "(kind::text = 'sale'::text) = (listing_id IS NOT NULL OR order_id IS NOT NULL) AND (listing_id IS NULL OR order_id IS NULL)", name: "game_feed_entries_sale_reference_check"
-    t.check_constraint "(kind::text = 'set'::text) = (set_id IS NOT NULL AND tier IS NOT NULL AND set_count IS NOT NULL) AND (kind::text = 'set'::text OR kind::text = 'verdict'::text OR kind::text = 'duel_stats'::text) = (card_season_id IS NULL) AND (kind::text = 'set'::text OR kind::text = 'verdict'::text OR kind::text = 'duel_stats'::text) = (rarity IS NULL)", name: "game_feed_entries_set_check"
+    t.check_constraint "(kind::text = 'set'::text) = (set_id IS NOT NULL AND tier IS NOT NULL AND set_count IS NOT NULL) AND (kind::text = 'set'::text OR kind::text = 'verdict'::text OR kind::text = 'duel_stats'::text OR kind::text = 'promotion'::text OR kind::text = 'reorganisation'::text) = (card_season_id IS NULL) AND (kind::text = 'set'::text OR kind::text = 'verdict'::text OR kind::text = 'duel_stats'::text OR kind::text = 'promotion'::text OR kind::text = 'reorganisation'::text) = (rarity IS NULL)", name: "game_feed_entries_set_check"
     t.check_constraint "(kind::text = 'trade'::text) = (trade_id IS NOT NULL AND partner_id IS NOT NULL AND partner_card_season_id IS NOT NULL)", name: "game_feed_entries_trade_check"
     t.check_constraint "(tier IS NULL OR tier::text = 'bronze'::text OR tier::text = 'silver'::text OR tier::text = 'gold'::text OR tier::text = 'novice'::text OR tier::text = 'apprentice'::text OR tier::text = 'adept'::text OR tier::text = 'expert'::text OR tier::text = 'master'::text OR tier::text = 'complete'::text) AND (set_count IS NULL OR set_count > 0)", name: "game_feed_entries_tier_check"
-    t.check_constraint "kind::text = 'pull'::text OR kind::text = 'discovery'::text OR kind::text = 'trade'::text OR kind::text = 'repost'::text OR kind::text = 'set'::text OR kind::text = 'verdict'::text OR kind::text = 'sale'::text OR kind::text = 'duel_stats'::text", name: "game_feed_entries_kind_check"
+    t.check_constraint "kind::text = 'pull'::text OR kind::text = 'discovery'::text OR kind::text = 'trade'::text OR kind::text = 'repost'::text OR kind::text = 'set'::text OR kind::text = 'verdict'::text OR kind::text = 'sale'::text OR kind::text = 'duel_stats'::text OR kind::text = 'promotion'::text OR kind::text = 'reorganisation'::text", name: "game_feed_entries_kind_check"
     t.check_constraint "rarity >= 1 AND rarity <= 5", name: "game_feed_entries_rarity_check"
   end
 
@@ -1197,6 +1201,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_120001) do
     t.index ["visited_id"], name: "index_game_profile_visits_on_visited_id"
   end
 
+  create_table "game_promotion_notices", force: :cascade do |t|
+    t.bigint "player_id", null: false
+    t.string "service", null: false
+    t.integer "grade", limit: 2, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["player_id", "service", "grade"], name: "index_game_promotion_notices_one_per_grade", unique: true
+    t.check_constraint "grade >= 2 AND grade <= 5", name: "game_promotion_notices_grade_check"
+    t.check_constraint "service::text = 'archives'::text OR service::text = 'bourse'::text OR service::text = 'exchanges'::text OR service::text = 'exploration'::text OR service::text = 'strategy'::text", name: "game_promotion_notices_service_check"
+  end
+
   create_table "game_reaction_notices", force: :cascade do |t|
     t.bigint "feed_entry_id", null: false
     t.bigint "reactor_id", null: false
@@ -1492,6 +1507,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_120001) do
   add_foreign_key "game_player_states", "accounts_players", column: "player_id"
   add_foreign_key "game_profile_visits", "accounts_players", column: "viewer_id"
   add_foreign_key "game_profile_visits", "accounts_players", column: "visited_id"
+  add_foreign_key "game_promotion_notices", "accounts_players", column: "player_id"
   add_foreign_key "game_reaction_notices", "accounts_players", column: "reactor_id"
   add_foreign_key "game_reaction_notices", "game_feed_entries", column: "feed_entry_id", on_delete: :cascade
   add_foreign_key "game_service_grades", "accounts_players", column: "player_id"

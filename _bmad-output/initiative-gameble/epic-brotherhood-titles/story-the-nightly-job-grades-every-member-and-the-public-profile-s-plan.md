@@ -23,6 +23,8 @@ deferred:
     location: >-
       config/recurring.yml, app/domains/game/app/jobs/game/grade_members_job.rb
     severity: medium (unverified)
+    settled: >-
+      2026-12-02, by the promotions story: the job stays retroactive (silent) until the Direction's reorganisation feed entry exists, posts that entry once after a first run that graded every member, and the deploy's entrypoint runs that first run (game:grade_members_first_run) before the server starts.
 ---
 
 <intent-contract>

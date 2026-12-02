@@ -288,4 +288,12 @@ class PlayerExportTest < ActiveSupport::TestCase
     assert_equal "gameble-export-2026-10-14.json", export.filename
     assert_equal "gameble-export-2026-10-15.json", PlayerExport.new(@player, locale: :en, now: Time.utc(2026, 10, 15, 0, 5)).filename
   end
+
+  test "a promotion entry names its service and grade" do
+    Game::FeedEntry.record_promotion(player_id: @player.id, service: "archives", grade: 3, now: Time.utc(2026, 12, 2, 1))
+
+    promotion = export.to_h[:feedEntries].find { it[:kind] == "promotion" }
+
+    assert_equal({ kind: "promotion", service: "archives", grade: 3, occurredAt: "2026-12-02T01:00:00Z" }, promotion)
+  end
 end

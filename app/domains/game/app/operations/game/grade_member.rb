@@ -1,25 +1,26 @@
 module Game
   class GradeMember < Operation
-    def call(player:, grades:)
+    def call(player:, grades:, retroactive: false)
       player = step require_player(player)
 
       transaction do
         step lock_bank(player)
         stored = ServiceGrade.where(player_id: player.id).pluck(:service, :grade).to_h
         raised = grades.select { |service, grade| grade > stored.fetch(service, 1) }
-        step promote(player, raised, stored.merge(raised)) unless raised.empty?
+        step promote(player, raised, stored.merge(raised), retroactive) unless raised.empty?
         raised
       end
     end
 
     private
 
-    def promote(player, raised, grades)
+    def promote(player, raised, grades, retroactive)
       now = Time.current
       ServiceGrade.upsert_all(raised.map { |service, grade| { player_id: player.id, service:, grade:, created_at: now, updated_at: now } },
         unique_by: [ :player_id, :service ], on_duplicate: Arel.sql("grade = GREATEST(game_service_grades.grade, EXCLUDED.grade), updated_at = EXCLUDED.updated_at"))
       wear(player, grades, now)
-      publish(MemberGraded.new(data: { player_id: player.id, grades: raised }), stream_name: stream_name(player.id))
+      data = { player_id: player.id, grades: raised }
+      publish(MemberGraded.new(data: retroactive ? data.merge(retroactive: true) : data), stream_name: stream_name(player.id))
     end
 
     def wear(player, grades, now)

@@ -5,7 +5,7 @@ module Game
     NOTABLE_TIER = 4
     DISCOVERY_TIER = 3
 
-    KINDS = %w[pull discovery trade repost set verdict sale duel_stats].freeze
+    KINDS = %w[pull discovery trade repost set verdict sale duel_stats promotion reorganisation].freeze
 
     RECORD_COMPLETION_SQL = <<~SQL.squish.freeze
       WITH reached AS (
@@ -85,6 +85,17 @@ module Game
     def self.record_duel_stats(moves:, week_start:, now:)
       row = { kind: "duel_stats", moves:, notable: true, occurred_at: week_start.to_time(:utc), created_at: now, updated_at: now }
       insert_all([ row ], unique_by: :index_game_feed_entries_one_duel_stats_per_week, record_timestamps: false)
+    end
+
+    def self.record_promotion(player_id:, service:, grade:, now:)
+      create!(kind: "promotion", player_id:, service:, grade:, notable: true, occurred_at: now, created_at: now, updated_at: now)
+    end
+
+    def self.reorganised? = exists?(kind: "reorganisation")
+
+    def self.record_reorganisation(now:)
+      row = { kind: "reorganisation", notable: true, occurred_at: now, created_at: now, updated_at: now }
+      insert_all([ row ], unique_by: :index_game_feed_entries_one_reorganisation, record_timestamps: false)
     end
 
     def self.record_sale(buyer_id:, card_season_id:, price:, settings:, at:, listing_id: nil, order_id: nil)

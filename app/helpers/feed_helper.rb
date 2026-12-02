@@ -5,7 +5,9 @@ module FeedHelper
     return feed_set_sentence(item, set, links:, titles:) if item.entry.kind == "set"
     return feed_verdict_sentence(item, links:, titles:) if item.entry.kind == "verdict"
     return t("feeds.show.duel_stats") if item.entry.kind == "duel_stats"
+    return t("feeds.show.reorganisation") if item.entry.kind == "reorganisation"
     return feed_sale_sentence(item, card, links:, titles:, viewer:) if item.entry.kind == "sale"
+    return feed_promotion_sentence(item, links:, titles:) if item.entry.kind == "promotion"
 
     words = { name: feed_name(item.player, item.player_title, links:, titles:, supporter: item.player_supporter), card: feed_game(card, links:) }
     case item.entry.kind
@@ -71,6 +73,8 @@ module FeedHelper
     when "set" then [ feed_set_kicker(item.entry), SetLabel.for(set) ]
     when "verdict" then [ t("feeds.show.headline.verdict"), feed_register_link(t("feeds.show.headline.verdict_title")) ]
     when "duel_stats" then [ t("feeds.show.headline.duel_stats"), t("feeds.show.duel_stats") ]
+    when "promotion" then [ t("feeds.show.headline.promotion"), feed_post(item.entry) ]
+    when "reorganisation" then [ t("feeds.show.headline.reorganisation"), t("feeds.show.reorganisation") ]
     when "trade"
       partner = feed_name(item.partner, nil, links: true, titles: false, supporter: item.partner_supporter)
       [ t("feeds.show.headline.traded_html", partner:), t("feeds.show.headline.trade_html", card: feed_game(card, links: true), partner_card: feed_game(partner_card, links: true)) ]
@@ -130,6 +134,12 @@ module FeedHelper
     words = { card:, stat: t("feeds.show.duel_stats_stats.#{move.stat}"), from: move.from.round, to: move.to.round }
     move.rose? ? t("feeds.show.duel_stats_rose_html", **words) : t("feeds.show.duel_stats_fell_html", **words)
   end
+
+  def feed_promotion_sentence(item, links:, titles:)
+    t("feeds.show.promoted_html", name: feed_name(item.player, item.player_title, links:, titles:, supporter: item.player_supporter), post: feed_post(item.entry))
+  end
+
+  def feed_post(entry) = t("titles.#{entry.service}.#{entry.grade}")
 
   def feed_tier_name(tier)
     t("feeds.show.tiers.#{tier}")

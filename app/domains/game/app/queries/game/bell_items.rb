@@ -9,7 +9,8 @@ module Game
     ReactionLine = Data.define(:token, :name, :others, :count, :noticed_at, :kinds, :subject)
     ReactionSubject = Data.define(:card, :partner_card, :set)
     DuelLine = Data.define(:token, :opponent, :kind, :outcome, :score, :other_score, :ended_at)
-    Result = Data.define(:trades, :updates, :invitations, :reactions, :market, :orders, :wanted, :daily, :goal, :duels)
+    PromotionLine = Data.define(:service, :grade, :player_token)
+    Result = Data.define(:trades, :updates, :invitations, :reactions, :market, :orders, :wanted, :promotions, :daily, :goal, :duels)
     FINISHED_FOR = 7.days
 
     def self.call(player, now: Time.current, locale: I18n.locale)
@@ -28,6 +29,7 @@ module Game
         market: Market::MarketNotices.call(player:, locale:),
         orders: Market::OrderNoticeLines.call(player:, locale:),
         wanted: Market::GroupedWanted.call(player:, locale:),
+        promotions: promotions(player, now),
         daily: daily(player, now),
         goal: goal(player, now),
         duels: duels.map { duel_line(it, senders) }
@@ -84,6 +86,12 @@ module Game
       end
     end
     private_class_method :reaction_lines
+
+    def self.promotions(player, now)
+      PromotionNotice.where(player_id: player.id, created_at: (now - FINISHED_FOR)..).order(created_at: :desc, id: :desc).limit(PER_KIND)
+        .pluck(:service, :grade).map { |service, grade| PromotionLine.new(service:, grade:, player_token: player.token) }
+    end
+    private_class_method :promotions
 
     def self.daily(player, now)
       day = DailyBonusClaim.day_of(now)
