@@ -14,12 +14,12 @@ class PublicProfilesController < ApplicationController
     return render(partial: "public_profiles/fortune", locals: { owner: @owner, fortune: @fortune }) if fortune_tab_request?
 
     load_profile(@owner)
-    @owner_title = Game::ActiveProfileTitle.call(@owner)
+    @owner_title = Game::WornTitle.call(@owner)
     load_relation
   end
 
   def summary
-    @owner_title = Game::ActiveProfileTitle.call(@owner)
+    @owner_title = Game::WornTitle.call(@owner)
     @fortune = Game::FortuneStanding.call(@owner, period: :week)
     @rarities = Game::HeldGames.by_rarity(@owner)
     load_relation

@@ -2188,6 +2188,32 @@ fr:
       text: "Votre profil n'affiche plus de titre."
       title: "Titre retiré"
     title: "%{rank} · %{set}"
+  titles:
+    archives:
+      '2': Archiviste junior
+      '3': Archiviste
+      '4': Archiviste senior
+      '5': Responsable des Archives
+    bourse:
+      '2': Comptable junior
+      '3': Comptable
+      '4': Comptable senior
+      '5': Responsable de la Bourse
+    exchanges:
+      '2': Spécialiste des échanges junior
+      '3': Spécialiste des échanges
+      '4': Spécialiste des échanges senior
+      '5': Responsable des échanges
+    exploration:
+      '2': Cartographe junior
+      '3': Cartographe
+      '4': Cartographe senior
+      '5': Responsable de l'Exploration
+    strategy:
+      '2': Stratège junior
+      '3': Stratège
+      '4': Stratège senior
+      '5': Responsable de la Stratégie
   public_profiles:
     supporter_badge: "VIP"
     supporter_tooltip: "A fait un don sur Tipeee"

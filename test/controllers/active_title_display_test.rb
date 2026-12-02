@@ -2,14 +2,17 @@ require "test_helper"
 require_relative "../support/active_titles"
 require_relative "../support/game_packs"
 require_relative "../support/holdings"
+require_relative "../support/service_grades"
 require_relative "../support/steam_sign_in"
 
 # The title a player wears shows beside their name on the profile screens,
-# in the feed and on both sides of a trade, always through the one markup.
+# in the feed and on both sides of a trade, always through the one markup;
+# visitors of a public profile see the member's worn post.
 class ActiveTitleDisplayTest < ActionDispatch::IntegrationTest
   include ActiveTitles
   include GamePacks
   include Holdings
+  include ServiceGrades
   include SteamSignIn
 
   FRENCH_TEXT = "Adepte · Valve".freeze
@@ -38,29 +41,37 @@ class ActiveTitleDisplayTest < ActionDispatch::IntegrationTest
     Game::ProposeTrade.new.call(player: @bob, recipient: @alice, offer: { depths => 1 }, request: { portal => 1 }).value!
   end
 
-  test "a public profile shows the title in English and in French, and none for a player who wears none" do
-    earn_title(@bob)
+  test "a public profile and its card show the worn post in English and in French, and none for a member without one" do
+    claim_days(@bob, 14)
+    complete_sets(@bob, 1)
+    claim_days(@alice, 1)
+    Game::GradeMembersJob.perform_now
 
     get brother_path(locale: :en, token: @bob.token)
-    assert_equal [ ACTIVE_TITLE_TEXT ], shown(".profile-band .profile-title")
+    assert_equal [ "Junior Archivist" ], shown(".profile-band .profile-title")
 
     get brother_path(locale: :fr, token: @bob.token)
-    assert_equal [ FRENCH_TEXT ], shown(".profile-band .profile-title")
+    assert_equal [ "Archiviste junior" ], shown(".profile-band .profile-title")
+
+    get brother_summary_path(locale: :fr, token: @bob.token)
+    assert_equal [ "Archiviste junior" ], shown(".player-card .profile-title")
 
     get brother_path(locale: :en, token: @alice.token)
     assert_empty shown
   end
 
-  test "a title the player earned but did not choose shows nothing, and neither does one no longer earned" do
-    earn_title(@bob, equip: false)
+  test "a visitor sees no chosen set title, and no post of a member with no daily bonus in 30 days" do
+    earn_title(@bob)
 
     get brother_path(locale: :en, token: @bob.token)
     assert_empty shown
 
-    earn_title(@alice)
-    Game::SetTier.where(player_id: @alice.id).delete_all
+    claim_days(@bob, 14, last: 31.days.ago.utc.to_date)
+    complete_sets(@bob, 1)
+    Game::GradeMembersJob.perform_now(now: 31.days.ago)
+    assert Game::ServiceGrade.exists?(player_id: @bob.id)
 
-    get brother_path(locale: :en, token: @alice.token)
+    get brother_path(locale: :en, token: @bob.token)
     assert_empty shown
   end
 

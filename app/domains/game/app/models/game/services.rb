@@ -1,0 +1,47 @@
+module Game
+  module Services
+    KEYS = %w[archives bourse exchanges exploration strategy].freeze
+
+    Grade = Data.define(:grade, :percentile, :days_of_service)
+
+    GRADES = [
+      Grade.new(2, 0.50r, 14),
+      Grade.new(3, 0.75r, 30),
+      Grade.new(4, 0.90r, 90),
+      Grade.new(5, 0.97r, 180)
+    ].freeze
+
+    # shortcut: grade 5 also needs the service's top feat, which nothing tracks yet; lift the cap once top feats are earned.
+    HIGHEST_AWARDED = 4
+
+    def self.thresholds(figures_by_service)
+      figures_by_service.to_h do |service, figures|
+        sorted = figures.sort
+        [ service, GRADES.to_h { [ it.grade, [ percentile(sorted, it.percentile), 1 ].max ] } ]
+      end
+    end
+
+    def self.earned_grades(measure, thresholds)
+      KEYS.each_with_object({}) do |service, earned|
+        reached = GRADES.select { |grade| reaches?(measure, service, grade, thresholds) }.map(&:grade).max
+        earned[service] = [ reached, HIGHEST_AWARDED ].min if reached
+      end
+    end
+
+    def self.worn(grades, current)
+      best = grades.values.max
+      return current if best.nil? || grades[current] == best
+
+      KEYS.find { grades[it] == best }
+    end
+
+    def self.percentile(sorted, fraction)
+      sorted.empty? ? 0 : sorted[(fraction * sorted.size).ceil - 1]
+    end
+
+    def self.reaches?(measure, service, grade, thresholds)
+      measure.figures.fetch(service) >= thresholds.fetch(service).fetch(grade.grade) && measure.days_of_service >= grade.days_of_service
+    end
+    private_class_method :percentile, :reaches?
+  end
+end

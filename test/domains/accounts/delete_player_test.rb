@@ -273,6 +273,14 @@ class Accounts::DeletePlayerTest < ActiveSupport::TestCase
     assert_equal 0, Game::Pack.where(player_id: @player.id).count
   end
 
+  test "the account's service grades go with it" do
+    Game::ServiceGrade.create!(player_id: @player.id, service: "archives", grade: 2)
+
+    delete.value!
+
+    assert_not Game::ServiceGrade.exists?(player_id: @player.id)
+  end
+
   test "Game releases only a saved player" do
     assert_equal Dry::Monads::Failure(:player_required), Game::ReleasePlayer.new.call(player: nil)
     assert_equal Dry::Monads::Failure(:player_required), Game::ReleasePlayer.new.call(player: Accounts::Player.new)

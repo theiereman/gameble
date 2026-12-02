@@ -210,19 +210,19 @@ class OwnProfilesControllerTest < ActionDispatch::IntegrationTest
     assert_select ".profile-stage a[href$='/me/showcase'], [data-controller=stage-order]", false
   end
 
-  test "a visitor of the owner's profile sees the same name, title and showcase order, with no opener, back or sheet" do
+  test "a visitor of the owner's profile sees the same name and showcase order, with no opener, back or sheet" do
     earn_valve_titles
     Game::ChooseProfileTitle.new.call(player: @player, rank: "adept", kind: "studio", key: "valve").value!
     choose(:portal_one, :common_card_one)
     Game::MoveShowcaseCard.new.call(player: @player, card_season_id: catalog_card_seasons(:common_card_one).id, direction: "earlier").value!
     sign_in(@player)
     get me_path(locale: :en)
-    mine = [ css_select("h1#profile-heading").text, css_select(".profile-band__title").text, stage_slugs.first(2) ]
+    mine = [ css_select("h1#profile-heading").text, stage_slugs.first(2) ]
 
     sign_in(accounts_players(:moderator))
     get brother_path(locale: :en, token: @player.token)
 
-    assert_equal mine, [ css_select("h1#profile-heading").text, css_select(".profile-band__title").text, stage_slugs.first(2) ]
+    assert_equal mine, [ css_select("h1#profile-heading").text, stage_slugs.first(2) ]
     assert_equal %w[tin-soldier portal], stage_slugs.first(2)
     assert_select ".me-opener, .me-back-opener, dialog.bottom-sheet, .back-picker, template[data-me-target]", false
     assert_select "[data-controller~=me]", false

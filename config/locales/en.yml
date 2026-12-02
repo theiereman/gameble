@@ -5155,6 +5155,32 @@ en:
       text: Your profile no longer shows a title.
       title: Title removed
     title: "%{rank} · %{set}"
+  titles:
+    archives:
+      '2': Junior Archivist
+      '3': Archivist
+      '4': Senior Archivist
+      '5': Head of the Archives
+    bourse:
+      '2': Junior Accountant
+      '3': Accountant
+      '4': Senior Accountant
+      '5': Head of the Exchange
+    exchanges:
+      '2': Junior Trade Specialist
+      '3': Trade Specialist
+      '4': Senior Trade Specialist
+      '5': Head of Trades
+    exploration:
+      '2': Junior Cartographer
+      '3': Cartographer
+      '4': Senior Cartographer
+      '5': Head of Exploration
+    strategy:
+      '2': Junior Strategist
+      '3': Strategist
+      '4': Senior Strategist
+      '5': Head of Strategy
   public_profiles:
     supporter_badge: VIP
     supporter_tooltip: Donated on Tipeee

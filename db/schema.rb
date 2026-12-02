@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_30_140001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_02_120001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -1182,9 +1182,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_140001) do
     t.datetime "discord_member_at"
     t.datetime "discord_checked_at"
     t.datetime "supporter_at"
+    t.string "worn_service"
     t.index ["player_id"], name: "index_game_player_states_on_player_id", unique: true
     t.check_constraint "(active_title_kind IS NULL) = (active_title_key IS NULL) AND (active_title_key IS NULL) = (active_title_rank IS NULL)", name: "game_player_states_active_title_whole_check"
     t.check_constraint "exchanges_tab::text = 'friends'::text OR exchanges_tab::text = 'market'::text", name: "game_player_states_exchanges_tab_check"
+    t.check_constraint "worn_service::text = 'archives'::text OR worn_service::text = 'bourse'::text OR worn_service::text = 'exchanges'::text OR worn_service::text = 'exploration'::text OR worn_service::text = 'strategy'::text", name: "game_player_states_worn_service_check"
   end
 
   create_table "game_profile_visits", force: :cascade do |t|
@@ -1202,6 +1204,30 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_140001) do
     t.datetime "updated_at", null: false
     t.index ["feed_entry_id", "reactor_id"], name: "index_game_reaction_notices_on_feed_entry_id_and_reactor_id", unique: true
     t.index ["reactor_id"], name: "index_game_reaction_notices_on_reactor_id"
+  end
+
+  create_table "game_service_grades", force: :cascade do |t|
+    t.bigint "player_id", null: false
+    t.string "service", null: false
+    t.integer "grade", limit: 2, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["player_id", "service"], name: "index_game_service_grades_on_player_id_and_service", unique: true
+    t.check_constraint "grade >= 2 AND grade <= 5", name: "game_service_grades_grade_check"
+    t.check_constraint "service::text = 'archives'::text OR service::text = 'bourse'::text OR service::text = 'exchanges'::text OR service::text = 'exploration'::text OR service::text = 'strategy'::text", name: "game_service_grades_service_check"
+  end
+
+  create_table "game_service_thresholds", force: :cascade do |t|
+    t.string "service", null: false
+    t.integer "grade", limit: 2, null: false
+    t.bigint "value", null: false
+    t.date "computed_on", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["service", "grade"], name: "index_game_service_thresholds_on_service_and_grade", unique: true
+    t.check_constraint "grade >= 2 AND grade <= 5", name: "game_service_thresholds_grade_check"
+    t.check_constraint "service::text = 'archives'::text OR service::text = 'bourse'::text OR service::text = 'exchanges'::text OR service::text = 'exploration'::text OR service::text = 'strategy'::text", name: "game_service_thresholds_service_check"
+    t.check_constraint "value >= 1", name: "game_service_thresholds_value_check"
   end
 
   create_table "game_set_tiers", force: :cascade do |t|
@@ -1468,6 +1494,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_140001) do
   add_foreign_key "game_profile_visits", "accounts_players", column: "visited_id"
   add_foreign_key "game_reaction_notices", "accounts_players", column: "reactor_id"
   add_foreign_key "game_reaction_notices", "game_feed_entries", column: "feed_entry_id", on_delete: :cascade
+  add_foreign_key "game_service_grades", "accounts_players", column: "player_id"
   add_foreign_key "game_set_tiers", "accounts_players", column: "player_id"
   add_foreign_key "game_set_tiers", "game_packs", column: "pack_id", on_delete: :cascade
   add_foreign_key "game_showcase_entries", "accounts_players", column: "player_id"

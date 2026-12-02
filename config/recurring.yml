@@ -110,6 +110,12 @@ refresh_alt_signals: &refresh_alt_signals
   queue: default
   schedule: every day at 12:40am
 
+# Each service's thresholds float with the active members; every member's grades are raised to match, never lowered.
+grade_members: &grade_members
+  class: Game::GradeMembersJob
+  queue: default
+  schedule: every day at 1am
+
 # Every card's duel profile is recomputed as the week starts.
 compute_duel_stats: &compute_duel_stats
   class: Game::ComputeDuelStatsJob
@@ -128,6 +134,7 @@ development:
   check_market_health: *check_market_health
   reconcile_wallets: *reconcile_wallets
   refresh_alt_signals: *refresh_alt_signals
+  grade_members: *grade_members
   sum_archive_stocks: *sum_archive_stocks
   open_archive_auctions: *open_archive_auctions
   publish_weekly_verdict: *publish_weekly_verdict
@@ -148,6 +155,7 @@ production:
   check_market_health: *check_market_health
   reconcile_wallets: *reconcile_wallets
   refresh_alt_signals: *refresh_alt_signals
+  grade_members: *grade_members
   sum_archive_stocks: *sum_archive_stocks
   open_archive_auctions: *open_archive_auctions
   publish_weekly_verdict: *publish_weekly_verdict
