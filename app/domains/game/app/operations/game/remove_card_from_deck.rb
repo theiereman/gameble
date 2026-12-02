@@ -13,6 +13,7 @@ module Game
         next Placed.new(slot: nil, count: cards.size) if card.nil?
 
         DeckCard.where(id: card.id).delete_all
+        deck.update!(edited_at: Time.current) if deck.edited_at.nil?
         step deck_published(DeckCardRemoved, player, deck, card_season_id:)
         Placed.new(slot: card.slot, count: cards.size - 1)
       end

@@ -1,5 +1,5 @@
 namespace :game do
-  desc "For every player: alpha decks deleted, their reservations released, the three game decks created; it deletes every deck with no recipe and creates game decks only for a player left with no deck: run it once at deploy"
+  desc "For every player: alpha decks deleted, their reservations released, the three game decks created once with their eight cards; it deletes every deck with no recipe and creates game decks only for a player left with no deck: run it once at deploy"
   task replace_alpha_decks: :environment do
     skipped = []
     failed = []

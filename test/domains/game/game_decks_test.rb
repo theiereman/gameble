@@ -17,6 +17,7 @@ class Game::GameDecksTest < ActiveSupport::TestCase
   def recipes(player = @player) = Game::Deck.where(player_id: player.id).order(:id).pluck(:recipe)
 
   test "creating them makes stars, cults and balanced once, with one event" do
+    ranked_cards(@player, 8)
     assert_difference -> { game_events(@player, Game::GameDecksCreated).size }, 1 do
       Game::CreateGameDecks.new.call(player: @player).value!
     end
@@ -27,13 +28,14 @@ class Game::GameDecksTest < ActiveSupport::TestCase
     assert_equal 1, game_events(@player, Game::GameDecksCreated).size
   end
 
-  test "a new player has them" do
+  test "a new player with no collection to field a deck has none" do
     Game::Handlers::PlayerRegistered.call(Accounts::PlayerRegistered.new(data: { player_id: accounts_players(:moderator).id }))
 
-    assert_equal %w[stars cults balanced], recipes(accounts_players(:moderator))
+    assert_empty recipes(accounts_players(:moderator))
   end
 
-  test "the step releases the alpha reservations, deletes the alpha decks and creates the game decks, once" do
+  test "the step releases the alpha reservations, deletes the alpha decks and creates the game decks with their cards, once" do
+    ranked_cards(@player, 8)
     card = ranked_cards(@player, 1).sole
     Game::Holding.where(player_id: @player.id, card_season_id: card).update_all(reserved: 1)
     deck = Game::Deck.create!(player_id: @player.id, name: "Old")
@@ -44,9 +46,11 @@ class Game::GameDecksTest < ActiveSupport::TestCase
     assert_equal 0, reserved_of(@player, card)
     assert_equal %w[stars cults balanced], recipes
     assert_equal 0, Game::DeckCard.count { it.deck_id == deck.id }
+    assert_equal [ 8 ] * 3, Game::Deck.where(player_id: @player.id).map { Game::DeckCard.where(deck_id: it.id).count }
   end
 
   test "the rake task runs the step for every player and reports what it skipped" do
+    ranked_cards(@player, 8)
     card = ranked_cards(@player, 1).sole
     Game::Holding.where(player_id: @player.id, card_season_id: card).update_all(reserved: 0)
     deck = Game::Deck.create!(player_id: @player.id, name: "Old")
@@ -76,12 +80,33 @@ class Game::GameDecksTest < ActiveSupport::TestCase
     assert_not Game::EffectiveDeck.complete?(places)
   end
 
-  test "a game deck is built from the collection" do
+  test "a game deck stores its eight cards once and keeps them when the collection grows" do
     ranked_cards(@player, 8)
     Game::CreateGameDecks.new.call(player: @player).value!
+    deck = Game::Deck.find_by!(player_id: @player.id, recipe: "stars")
+    stored = Game::DeckCard.where(deck_id: deck.id).order(:slot).pluck(:card_season_id)
+    ranked_cards(@player, 3)
 
-    places = Game::EffectiveDeck.for(Game::Deck.find_by!(player_id: @player.id, recipe: "stars"), Game::OwnedCandidates.call(@player))
+    places = Game::EffectiveDeck.for(deck, Game::OwnedCandidates.call(@player))
 
-    assert Game::EffectiveDeck.complete?(places)
+    assert_equal 8, stored.size
+    assert_equal stored, places
+  end
+
+  test "a player whose collection cannot field a deck gets none" do
+    Game::Holding.where(player_id: @player.id).update_all(quantity: 0)
+
+    assert_not Game::CreateGameDecks.new.call(player: @player).value!
+    assert_empty recipes
+  end
+
+  test "editing a game deck takes its game label away" do
+    ranked_cards(@player, 8)
+    Game::CreateGameDecks.new.call(player: @player).value!
+    deck = Game::Deck.find_by!(player_id: @player.id, recipe: "stars")
+
+    Game::RemoveCardFromDeck.new.call(player: @player, token: deck.token, card_season_id: Game::DeckCard.where(deck_id: deck.id).pick(:card_season_id)).value!
+
+    assert_not_nil deck.reload.edited_at
   end
 end

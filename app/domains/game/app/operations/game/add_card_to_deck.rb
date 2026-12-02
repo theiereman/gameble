@@ -20,6 +20,7 @@ module Game
         step room_in(cards)
         slot = (Deck::SLOTS.to_a - cards.map(&:slot)).first
         DeckCard.create!(deck_id: deck.id, card_season_id:, card_id:, slot:)
+        deck.update!(edited_at: Time.current) if deck.edited_at.nil?
         step deck_published(DeckCardAdded, player, deck, card_season_id:)
         Placed.new(slot:, count: cards.size + 1)
       end
