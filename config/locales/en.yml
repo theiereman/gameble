@@ -2093,6 +2093,7 @@ en:
       no_friends: None of your friends can receive a challenge right now. A friend must have a page open and not be in a duel.
       received:
         accept: Accept
+        double_or_nothing: "%{name} offers double or nothing on your trade."
         cards: "%{name}'s 8 cards"
         refuse: Refuse
         text: "%{name} challenges you to a duel. Answer within 60 seconds."
@@ -2393,6 +2394,8 @@ en:
       already_in_duel: You already have a duel or a challenge waiting.
       challenge_over: This challenge is over.
       stake_unavailable: This stake is not available right now.
+      in_duel: This trade is waiting on a duel. It reopens if the duel does not start.
+      open_request: Both sides of a trade need cards to play it as a duel.
       deck_not_ready: "A draft cannot play: it needs 8 cards."
       not_your_move: This move is no longer yours to play.
       not_due: This move still has time.
@@ -5743,6 +5746,8 @@ en:
       cancel: Cancel the proposal
       counter: Counter
       decline: Decline
+      duel: Duel
+      duel_label: Offer %{name} double or nothing in a duel
       send: Send the proposal
       send_counter: Send the counter-proposal
       undo: Discard the changes

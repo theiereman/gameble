@@ -14,6 +14,7 @@ module Game
         step current_terms_seen(trade, revision)
         now = Time.current
         step closable(trade, now)
+        step EndTradeChallenge.new.call(player:, trade:)
         offer = side_of(trade, "offer")
         release(offer, TradeLocks.holdings(trade.proposer_id, offer.keys), now)
         trade.update!(status: self.class::STATUS, closed_at: now)

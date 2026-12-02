@@ -3,9 +3,11 @@ class TradesController < ApplicationController
   include TradeProposals
   include GoalMarksLoading
 
+  DOUBLE_OR_NOTHING_DAYS = 2
+
   helper_method :goal_marks
 
-  throttle_player to: 20, only: %i[create counter accept decline cancel], path: -> { trades_path }, alert: "trades.throttled"
+  throttle_player to: 20, only: %i[create counter accept decline cancel duel], path: -> { trades_path }, alert: "trades.throttled"
   rate_limit to: 120, within: 1.minute, only: :faces, name: "faces",
     by: -> { current_player&.id || request.remote_ip },
     with: -> { head :too_many_requests }
@@ -124,6 +126,16 @@ class TradesController < ApplicationController
     end
   end
 
+  def duel
+    authorize :trade, :duel?
+    trade = find_trade!
+
+    result = Game::ChallengeFromTrade.new.call(player: current_player, trade_id: trade.id, days: duel_days(trade.friend))
+    return redirect_after(trade, result) { } if result.failure?
+
+    redirect_to duel_path(token: result.value!.token), status: :see_other
+  end
+
   def cancel
     authorize :trade, :cancel?
     trade = find_trade!
@@ -135,6 +147,8 @@ class TradesController < ApplicationController
   end
 
   private
+    def duel_days(friend) = Game::ReachableFriends.call(current_player).include?(friend) ? nil : DOUBLE_OR_NOTHING_DAYS
+
     def requested_face_keys
       keys = params[:keys]
       keys.is_a?(Array) ? keys.grep(String).first(TradesHelper::FACES_PER_REQUEST) : []

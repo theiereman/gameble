@@ -9,6 +9,7 @@ module Game
 
     def lock_duel(duel)
       TradeLocks.players(*DuelSeat.where(duel_id: duel.id).where.not(player_id: nil).pluck(:player_id))
+      Trade.lock.find(duel.trade_id) if duel.trade_id
       locked = Duel.lock.find(duel.id)
       seats = DuelSeat.where(duel_id: duel.id).order(:id).lock.to_a
       [ locked, seats.index_by { it.role.to_sym } ]
@@ -49,6 +50,7 @@ module Game
 
     def duel_published(event, player, duel, seats)
       data = { duel_id: duel.id, challenger_id: seats[:challenger].player_id, opponent_id: seats[:opponent].player_id }
+      data[:trade_id] = duel.trade_id if duel.trade_id
       DuelNotice.follow(duel, seats)
       publish(event.new(data:), stream_name: stream_name(player.id))
     end

@@ -4,7 +4,7 @@ module Game
 
     has_secure_token :token, length: 24
 
-    STATUSES = %w[open cancelled declined accepted expired].freeze
+    STATUSES = %w[open cancelled declined accepted expired duelled].freeze
     LIFETIME = 7.days
 
     has_many :items, class_name: "Game::TradeItem", inverse_of: :trade, dependent: nil

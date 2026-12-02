@@ -49,6 +49,9 @@
           <% else %>
             <%= render ButtonComponent.new(href: accept_trade_path(token: trade.token), method: :post, params: { revision: trade.revision }) do %><%= t("trades.actions.accept") %><% end %>
           <% end %>
+          <% unless trade.friend_side.empty? || trade.own_side.empty? || Game::Market::TiedAccounts.call(current_player).include?(trade.friend.id) %>
+            <%= render ButtonComponent.new(variant: :secondary, href: duel_trade_path(token: trade.token), method: :post, aria_label: t("trades.actions.duel_label", name: friend_name(trade.friend))) do %><%= t("trades.actions.duel") %><% end %>
+          <% end %>
           <span class="trade-board__action" data-trade-board-target="editButton" data-action="click->trade-board#edit">
             <%= render ButtonComponent.new(variant: :secondary, href: counter_trade_path(token: trade.token)) do %><%= t("trades.actions.counter") %><% end %>
           </span>

@@ -264,6 +264,7 @@ Rails.application.routes.draw do
         post :accept
         post :decline
         post :cancel
+        post :duel
       end
     end
     post "trades/:token/seen" => "trade_seens#create", as: :trade_seen,

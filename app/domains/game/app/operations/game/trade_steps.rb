@@ -61,6 +61,10 @@ module Game
       trade.open? ? Success() : Failure(:trade_not_open)
     end
 
+    def free_of_duel(trade)
+      Duel.exists?(trade_id: trade.id, state: DuelClock::CHALLENGE_STATES) ? Failure(:in_duel) : Success()
+    end
+
     def current_terms(trade, revision)
       trade.revision == revision ? Success() : Failure(:trade_changed)
     end

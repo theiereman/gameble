@@ -248,4 +248,32 @@ class LiveDuelTest < ApplicationSystemTestCase
     end
     assert_equal [ "cancelled", 0 ], [ Game::Duel.sole.state, Game::Holding.where(player_id: [ @lea.id, @hugo.id ]).sum(:reserved) ]
   end
+
+  test "a trade played double or nothing reaches the proposer as a challenge and closes when the duel starts" do
+    mine = Game::Holding.create!(player_id: @lea.id, card_season_id: catalog_card_seasons(:portal_one).id, quantity: 2)
+    theirs = Game::Holding.create!(player_id: @hugo.id, card_season_id: catalog_card_seasons(:rare_card_one).id, quantity: 1)
+    trade = Game::ProposeTrade.new.call(player: @hugo, recipient: @lea, offer: { theirs.card_season_id => 1 }, request: { mine.card_season_id => 1 }).value!
+    open_duels_for(@hugo)
+    as(@lea) do
+      sign_in_browser(@lea.steam_id)
+      visit trade_path(token: trade.token, locale: :en)
+      click_button "Duel"
+      assert_selector ".duel-sheet__waiting", text: "Waiting for Hugo"
+    end
+    push_streams
+
+    as(@hugo) do
+      wait_for_dialog_to_finish_opening("#challenge-received-dialog")
+      assert_selector "#challenge-received-title", text: /lea offers double or nothing on your trade\./i
+      find_button("Accept").execute_script("this.click()")
+      assert_selector ".duel-sheet__waiting", text: "You accepted"
+    end
+    push_streams
+
+    as(@lea) do
+      click_button "LAUNCH THE DUEL"
+      assert_selector "#duel-board"
+    end
+    assert_equal [ "active", "duelled", 2 ], [ Game::Duel.sole.state, trade.reload.status, Game::Holding.where(player_id: [ @lea.id, @hugo.id ]).sum(:reserved) ]
+  end
 end

@@ -24,15 +24,25 @@ module Game
     def accept_stake(duel, seats, player, deck)
       now = Time.current
       mine = DuelStake.where(duel_id: duel.id, side: "opponent")
+      step(duel.trade_id ? offer_still_held(duel, now) : reserve_own_side(mine, player, now))
+      mine.update_all(reserved_at: now, updated_at: now)
+      duel.update!(state: "accepted", opponent_cards: snapshot(deck), move_number: next_move(duel), move_deadline_at: duel.deferred? ? duel.move_deadline_at : now + DuelClock::LAUNCH)
+      seats[:opponent].update!(deck_token: deck.deck_token)
+      Success()
+    end
+
+    def reserve_own_side(mine, player, now)
       lines = mine.order(:card_season_id).to_h { [ it.card_season_id, it.quantity ] }
       holdings = TradeLocks.holdings(player.id, lines.keys)
       return Failure(:stake_unavailable) if enough_copies(lines, holdings).failure?
 
       reserve(lines, holdings, now)
-      mine.update_all(reserved_at: now, updated_at: now)
-      duel.update!(state: "accepted", opponent_cards: snapshot(deck), move_number: next_move(duel), move_deadline_at: duel.deferred? ? duel.move_deadline_at : now + DuelClock::LAUNCH)
-      seats[:opponent].update!(deck_token: deck.deck_token)
       Success()
+    end
+
+    def offer_still_held(duel, now)
+      trade = Trade.find(duel.trade_id)
+      trade.open? && trade.revision == duel.trade_revision && !trade.expired?(now) ? Success() : Failure(:trade_changed)
     end
   end
 end

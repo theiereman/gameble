@@ -11,6 +11,7 @@ module Game
         duel, seats = lock_duel(duel)
         step launchable(duel, seats, player, move_number)
         start(duel, seats, first)
+        Trade.find(duel.trade_id).update!(status: "duelled", closed_at: Time.current) if duel.trade_id
         step duel_published(DuelChallengeAccepted, player, duel, seats)
         duel
       end

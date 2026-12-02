@@ -22,6 +22,7 @@ module Game
     def cancel(player, partner)
       now = Time.current
       trades = lock_open_trades(player, partner)
+      trades.each { step EndTradeChallenge.new.call(player:, trade: it) }
       release_offers(trades, now)
       Trade.where(id: trades.map(&:id)).update_all(status: "cancelled", closed_at: now, updated_at: now)
       trades

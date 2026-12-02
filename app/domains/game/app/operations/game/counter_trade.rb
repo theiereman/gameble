@@ -14,6 +14,7 @@ module Game
         trade = lock_trade(trade)
         step turn(trade, player, :recipient_id)
         step still_open(trade)
+        step free_of_duel(trade)
         step current_terms(trade, revision)
         now = Time.current
         step not_expired(trade, now)

@@ -112,9 +112,10 @@ module PlayerStream
       data = event.data
       seats = { "challenger" => data[:challenger_id], "opponent" => data[:opponent_id] }
       seats = seats.slice("opponent") if event.is_a?(Game::DuelChallengeRefused)
-      seats.filter_map do |role, player_id|
+      notices = seats.filter_map do |role, player_id|
         { player_id:, topic: "duels", duel_id: data[:duel_id], kind: DUEL_KINDS.fetch(event.class), role: } if player_id
       end
+      notices + (data[:trade_id] ? seats.values.compact.map { trades_notice(it) } : [])
     end
 
     def trades_notice(player_id) = { player_id:, topic: "trades" }

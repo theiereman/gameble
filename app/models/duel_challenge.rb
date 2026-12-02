@@ -25,6 +25,8 @@ class DuelChallenge
 
   def staked? = lines.values.any?(&:any?)
 
+  def double_or_nothing? = @duel.trade_id.present?
+
   def accepted? = @duel.state == "accepted"
 
   def mine_staked = entries(@seat.role)
