@@ -1,0 +1,105 @@
+# tickets.toml — the epic's agreed children, in build order. tickets.py reads it.
+
+[[entry]]
+id = 1
+type = "story"
+title = "The version-2 rules engine"
+description = "Writes the pure DuelRules.for(version) for version 2 (values, hands of 4 with a front row of 3, refills, chance, damage, riposte, exposed, skipped turns, the end, the count of passed turns) with one apply(state, shot) and a replay, and the figures and badges for every hand-and-target pair."
+verify = "Property tests and the worked cases of duel-rules.md: chances from 17 % to 91 %, a KO by a hit always above 50 % or on an exposed player, a duel lost on the shooter's own riposte, a draw on equal life."
+covers = ["R1"]
+after = ["49.4"]
+hitl = false
+risk = "medium"
+
+[[entry]]
+id = 2
+type = "story"
+title = "Version-2 duel tables, and version-1 duels ended"
+description = "Adds the game_duels columns (mode backfilled from practice, shot_days, lives, shooter, ending), game_duel_shots, mode on seats with partial indexes per mode built concurrently, per-version checks NOT VALID, wraps the alpha engine as DuelRules.for(1), and adds the deploy task step that ends every open version-1 duel with no result while the deadline jobs skip version 1."
+verify = "Migration and check tests, a finished version-1 duel still rendering in the history, and the task test ending a challenged and an active version-1 duel with no result or capsule."
+covers = ["R2", "R10"]
+after = [1]
+hitl = false
+risk = "high"
+references = ["review — _bmad-output/initiative-gameble/architecture-gameble/reviews/review-reality-duel-beta.md, H1 and H2"]
+
+[[entry]]
+id = 3
+type = "story"
+title = "Practice against the thinking bot"
+description = "Builds StartPracticeDuel (the player's deck through EffectiveDeck, the bot's through DeckBuilder), Shoot with the server roll and the shot token, DuelView, DuelPlanner on the duel_bots queue with PlayBotShot and the bot's deadline, and the face-to-face board (L1 lives, hands, front rows, journal, exposed, result) with aiming through the card details' VISER and TIRER SUR."
+verify = "A system test plays a practice duel to its end on the phone and the desktop by taps and keyboard, and a seeded test shows the planner beating a safe-instinct player clearly."
+covers = ["R3", "R4", "R5"]
+after = [2]
+hitl = false
+risk = "high"
+references = ["design — _bmad-output/initiative-gameble/ux-gameble/mockups/key-duel-variants.html, A2, B1, L1"]
+unknown = "The planner's cost per shot on the duel_bots worker; measured here."
+
+[[entry]]
+id = 4
+type = "story"
+title = "Drag to aim, and the impact"
+description = "Adds drag aiming (a reticle under the finger joined to the shooting card by a dashed line, \"T −5 / R −2\" on each target, the full sentence and the K.-O. and Raté : K.-O. badges in the banner) and the impact staged in at most 3 s, with reduced motion honoured."
+verify = "A system test shoots by drag on the phone and by keyboard on the desktop, and a tap on a card opens its details and never shoots."
+covers = ["R5"]
+after = [3]
+hitl = false
+risk = "medium"
+references = ["design — _bmad-output/initiative-gameble/ux-gameble/mockups/key-duel-variants.html, B1"]
+
+[[entry]]
+id = 5
+type = "story"
+title = "Live challenges between friends"
+description = "Builds the live ChallengeFriend, AcceptChallenge, RefuseChallenge (silent), CancelChallenge and LapseChallenge on reachable friends, each seat's snapshot written by the operation that commits it, the first shooter drawn at random, one stream per seat, the Défier un ami sheet and the Challenge received dialog with the challenger's 8 cards sorted by cost."
+verify = "A two-browser system test challenges, accepts and plays a few shots; a refusal changes nothing the challenger sees; a deck edited after sending does not change the duel."
+covers = ["R3", "R6"]
+after = [3]
+hitl = false
+risk = "high"
+
+[[entry]]
+id = 6
+type = "story"
+title = "The live clock and absence"
+description = "Sets 8 s plus 3 s per shot, PassTurn with \"Tour passé · n / 3\" and the third pass losing, the presence lease on live seats only, the 60 s wait with no turn passed then ForfeitByAbsence, the deadline jobs and the sweep, the connection banners, and the results VICTOIRE PAR ABANDON and Défaite : temps écoulé."
+verify = "Job tests cover a shot racing its deadline and a lost job caught by the sweep; a system test disconnects a player, brings them back within 60 s, then lets another lose after 60 s."
+covers = ["R7"]
+after = [5]
+hitl = false
+risk = "high"
+unknown = "Solid Cable's load with a lease renewed every 2 s per live seat."
+
+[[entry]]
+id = 7
+type = "story"
+title = "Banned and deleted players lose their duels"
+description = "Adds EndDuelsOfRemovedPlayer to the ban handler and ReleasePlayer, ending every unfinished duel of the player at once with ending removed, nulling a deleted seat's player so the history reads anonyme; the stake part comes with epic 52."
+verify = "Handler tests ban and delete a player mid-duel and find the duel finished, the opponent the winner and the history anonymous."
+covers = ["R8"]
+after = [6]
+hitl = false
+risk = "medium"
+
+[[entry]]
+id = 8
+type = "story"
+title = "The Duels screen"
+description = "Rebuilds Duels on the new duel: À VOUS DE JOUER, EN DIRECT with Défier, the practice entry and the history of finished version-2 duels (replayed) and version-1 duels, on the phone and the desktop."
+verify = "A system test opens Duels with a live duel to resume, a finished duel of each version and the practice entry, on both widths."
+covers = ["R9"]
+after = [5]
+hitl = false
+risk = "medium"
+
+[[entry]]
+id = 9
+type = "story"
+title = "Refactor sweep"
+description = "Cleans up what the epic's build records and deferred review findings name, scope set when it starts."
+verify = "bin/ci, npm run test:js, zeitwerk:check and the touched system tests pass."
+covers = []
+after = [1, 2, 3, 4, 5, 6, 7, 8]
+hitl = false
+risk = "low"
