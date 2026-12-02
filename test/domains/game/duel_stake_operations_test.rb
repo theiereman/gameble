@@ -85,10 +85,10 @@ class Game::DuelStakeOperationsTest < ActiveSupport::TestCase
     assert_equal 2, reserved(@lea_holding)
   end
 
-  test "a staked challenge lapsed by the friend's release frees the challenger's copies" do
+  test "a staked challenge lapsed by the friend's removal frees the challenger's copies" do
     send_staked.value!
 
-    Game::ReleaseDuelSeats.new.call(player: @hugo)
+    Game::LoseByRemoval.new.call(player: @hugo)
 
     assert_equal 0, reserved(@lea_holding)
   end

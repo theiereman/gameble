@@ -4740,7 +4740,7 @@ fr:
         cost: "Coût %{cost}"
         advance_named: "Avancer %{card}"
         retreat_named: "Reculer %{card}"
-        delete_title: "Supprimer le deck « %{deck} » ?"
+        delete_title: "Supprimer le deck « %{deck} » ?"
         place_filled: "%{card}, place %{position}"
         place_empty: "Place %{position}, vide"
         entry: "%{card}, %{season}, coût %{cost}"
@@ -4921,7 +4921,7 @@ fr:
       card_details: "Carte"
       details_stats: "ATQ %{attack} · DEF %{defence}"
       ending:
-        absence_loss: "Défaite : temps écoulé"
+        absence_loss: "Défaite : temps écoulé"
         absence_win: "VICTOIRE PAR ABANDON"
         ko: "K.-O. !"
         life: "Plus de cartes, décidé aux PV"
@@ -4944,7 +4944,7 @@ fr:
         shot: "%{name} : %{card} sur %{target}, %{percent} % : %{outcome}"
       life: "%{life} PV"
       life_spoken: "%{life} points de vie sur %{max}"
-      opponent_away: "%{name} a perdu la connexion : le duel l'attend."
+      opponent_away: "%{name} a perdu la connexion : le duel l'attend."
       opponent_deck: "Deck tiré du catalogue"
       out_of_reach: "Hors de portée"
       outcome:
