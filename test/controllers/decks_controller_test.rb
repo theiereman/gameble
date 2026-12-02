@@ -64,19 +64,16 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
     assert_select "#{LIST} .deck-entry__toggle[aria-disabled=true]", 2
     assert_select "#{LIST} .deck-entry__toggle[data-ref='#{ref_of(ranked.first)}'][aria-pressed=false]"
     assert_select "#{LIST} .deck-entry__reserved", "Réservée"
-    assert_select "#{LIST} .deck-card__detail", "Stats lundi"
+    assert_select "#{LIST} .deck-card__detail", "Sans valeurs de duel"
     assert_select ".deck-slots__slot .deck-slot--empty", 12
     assert_select ".deck-editor__delete[hidden]"
     assert_equal 4, index["cards"].size
-    assert_select ".deck-recommendations[hidden] [data-deck-collection-target=recommended]:empty"
     assert_select "meta[name=turbo-cache-control][content=no-cache]"
     assert_no_match(/data-[a-z-]*id="\d+"/, response.body)
   end
 
   test "the editor draws its first page of cards with their faces and indexes the whole collection, compact and with no database id" do
     cards = ranked_cards(@player, DeckEditor::FIRST_PAGE + 1, titles: Array.new(DeckEditor::FIRST_PAGE + 1) { format("Game %02d", it) })
-    cards.each_with_index { |card, index| set_percentiles(card, popularity: 90 - index) }
-    set_percentiles(cards.last, popularity: 2, weekly: { popularity: 20 })
     deck = create_deck
     Game::AddCardToDeck.new.call(player: @player, token: deck.token, card_season_id: cards.first).value!
     sign_in(@player)
@@ -91,16 +88,14 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
     assert_select ".list-more[data-deck-collection-target=more]", "Load more"
 
     assert_equal cards.map { ref_of(it) }, index["cards"].map(&:first)
-    assert_equal Game::DuelStat::STATS.map(&:to_s), index["stats"]
+    assert_equal [], index["stats"]
     last = indexed(cards.last)
     assert_equal [ ref_of(cards.last), "Game #{DeckEditor::FIRST_PAGE}" ], last.first(2)
-    assert_equal [ "S#{Catalog::Season.maximum(:number)}, Trump · #{trump_of(cards.last)}", "available", "popularity" ], kind_of(last)
-    assert_equal [ 2.0, 50.0, 50.0, 50.0, 50.0 ], last[3, 5]
-    assert_equal "▼ Pop.", last[8]
-    assert_equal 8, indexed(cards.second).size
+    assert_equal [ "S#{Catalog::Season.maximum(:number)}", "available", "" ], kind_of(last)
+    assert_equal 3, indexed(cards.second).size
     assert_equal 1, index["kinds"].size
     index["cards"].each do |row|
-      assert(row.drop(3).all? { it.nil? || it.is_a?(Float) || it.is_a?(String) }, "a row carries only its ref, texts and percentiles")
+      assert(row.drop(3).all? { it.nil? || it.is_a?(Float) || it.is_a?(String) }, "a row carries only its ref, title and kind")
       assert_kind_of Integer, row[2]
     end
     assert_operator index_json.bytesize / cards.size, :<, 100
@@ -136,10 +131,8 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "a deck card on no loaded page still fills its slot with its card, title, game and moves" do
+  test "a deck card on no loaded page still fills its slot with its card, title and game" do
     cards = ranked_cards(@player, DeckEditor::FIRST_PAGE + 1, titles: Array.new(DeckEditor::FIRST_PAGE + 1) { format("Game %02d", it) })
-    cards.each { set_percentiles(it) }
-    set_percentiles(cards.last, popularity: 1, weekly: { popularity: 20 })
     deck = create_deck
     Game::AddCardToDeck.new.call(player: @player, token: deck.token, card_season_id: cards.last).value!
     sign_in(@player)
@@ -148,7 +141,7 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
 
     assert_not_includes listed_refs, ref_of(cards.last)
     slot = css_select(".deck-slots__slot").first
-    assert_equal [ ref_of(cards.last), "Game 24", "▼ Pop.", "available" ], [ slot["data-ref"], slot["data-title"], slot["data-moves-text"], slot["data-availability"] ]
+    assert_equal [ ref_of(cards.last), "Game 24", "available" ], [ slot["data-ref"], slot["data-title"], slot["data-availability"] ]
     assert slot["data-game"].present?
     assert_select ".deck-slots__slot:first-child .deck-slot__card .deck-card .card__title", "Game 24"
   end
@@ -177,59 +170,27 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select ".deck-slots__slot:first-child .deck-slot__remove button[aria-label=?]", "Remove Quake from the deck"
-    assert_select "#{LIST} .deck-entry__toggle[aria-pressed=true][aria-label=?]", "Quake, S#{Catalog::Season.maximum(:number)}, Trump · #{trump_of(card)}, in the deck"
+    assert_select "#{LIST} .deck-entry__toggle[aria-pressed=true][aria-label=?]", "Quake, S#{Catalog::Season.maximum(:number)}, in the deck"
     assert_select "#deck-name[value=?]", "Vieux briscards"
     assert_select ".deck-editor__delete:not([hidden])"
     assert_select "form.delete-deck__form[action=?]", deck_path(locale: :en, token: deck.token)
   end
 
-  test "the editor draws the deck's coverage, the sort and trump choices, and under each deck card the stats that moved since Monday" do
+  test "the editor draws no coverage, sort or trump choice, and names an edition with no duel values" do
     _season, (unranked,) = published_cards(1)
     hold(@player, unranked)
-    moved, steady = ranked_cards(@player, 2, titles: [ "Quake", "Myst" ])
-    set_percentiles(moved, popularity: 62, release: 30, weekly: { popularity: 55, release: 40 })
-    set_percentiles(steady, popularity: 95, weekly: { popularity: 99.1 })
+    card = ranked_cards(@player, 1, titles: [ "Quake" ]).sole
     deck = create_deck
-    [ moved, steady ].each { Game::AddCardToDeck.new.call(player: @player, token: deck.token, card_season_id: it).value! }
+    Game::AddCardToDeck.new.call(player: @player, token: deck.token, card_season_id: card).value!
     sign_in(@player)
 
     get deck_path(locale: :fr, token: deck.token)
 
     assert_select "meta[name=turbo-cache-control][content=no-cache]"
-    rules = { "gapBelow" => Game::DeckCoverage::GAP_BELOW, "goodFrom" => Game::DeckCoverage::GOOD_FROM, "manyAt" => Game::DeckCoverage::MANY_AT }
-    assert_equal rules, JSON.parse(css_select("[data-controller=deck-editor]").sole["data-deck-editor-coverage-rules-value"])
-    assert_select ".deck-coverage__group--advantages .deck-coverage__line", 10
-    assert_select ".deck-coverage__group--advantages .deck-coverage__line:not([hidden])", 0
-    assert_select ".deck-coverage__group--advantages .deck-coverage__none:not([hidden])", "Aucun pour l'instant"
-    assert_select ".deck-coverage__group--drawbacks .deck-coverage__line[data-call=popularity-high][hidden]"
-    assert_select ".deck-coverage__group--drawbacks .deck-coverage__line[data-call=release-low]:not([hidden])" do
-      assert_select "button.deck-coverage__gap[aria-label=?]", "Manque de cartes anciennes, trier la collection", text: "Sortie ancienne"
-    end
+    assert_select ".deck-coverage, .deck-editor__legend, .deck-collection__trumps, .deck-collection .sort__button, .stat-bars", 0
     assert_select "input.deck-collection__search[type=search][aria-label=?]", "Rechercher dans vos cartes"
-    assert_select ".deck-entry .stat-bars .stat-bars__row", minimum: 5
-    assert_select "select", 0
-    assert_select ".deck-collection .sort__button", /\ATri : La plus populaire\z/
-    assert_select ".deck-collection .sort__current", "La plus populaire"
-    assert_select ".deck-collection .sort__option", 11
-    assert_select ".deck-collection .sort__option[aria-current=true]", "La plus populaire"
-    assert_select ".deck-collection .sort__option[href=?]", "#{deck_path(locale: :fr, token: deck.token)}?sort=release-low", text: "La plus ancienne"
-    assert_select "fieldset.deck-collection__trumps legend.visually-hidden", "Atout"
-    assert_equal %w[Toutes Popularité Note Sortie Découverte Circulation], css_select(".deck-collection__trumps .filter-chip__text").map(&:text)
-    assert_select "input.filter-chip__box[type=radio][name=trump][value=all][checked]"
-    assert_select ".deck-slots__slot:first-child" do
-      assert_select ".deck-slot__moves[aria-hidden=true]", "▲ Pop. ▼ Sortie"
-      assert_select ".deck-slot__remove button[aria-label=?]",
-        "Retirer Quake du deck. Popularité en hausse\u202F: 62, contre 55 lundi dernier. Sortie en baisse\u202F: 30, contre 40 lundi dernier"
-    end
-    assert_select ".deck-slots__slot:nth-child(2) .deck-slot__moves", ""
-    assert_select ".deck-slots__slot:nth-child(2) .deck-slot__remove button[aria-label=?]", "Retirer Myst du deck"
-    assert_equal [ "Quake", 62.0, 30.0, "▲ Pop. ▼ Sortie" ], indexed(moved).values_at(1, 3, 5, 8)
-    assert_equal "release", kind_of(indexed(moved)).last
-    assert_match(/\APopularité en hausse/, indexed(moved)[9])
-    assert_equal [ ref_of(moved), "Quake", "▲ Pop. ▼ Sortie" ], css_select(".deck-slots__slot").first.then { [ it["data-ref"], it["data-title"], it["data-moves-text"] ] }
-    assert Game::DuelStat.where(card_season_id: unranked).where.not(trump_stat: nil).exists?
-    assert_equal [ "S#{ref_of(unranked).split(":").last}, Stats lundi", "unranked", "" ], kind_of(indexed(unranked))
-    assert_equal Array.new(5), indexed(unranked)[3, 5]
+    assert_select ".deck-slots__slot:first-child .deck-slot__remove button[aria-label=?]", "Retirer Quake du deck"
+    assert_equal [ "S#{ref_of(unranked).split(":").last}, Sans valeurs de duel", "unranked", "" ], kind_of(indexed(unranked))
     assert_select "[style]", 0
   end
 
@@ -243,9 +204,8 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
     assert_select "#deck-editor", 0
   end
 
-  test "each change saves in JSON: a deck created with its address, renamed, a card added then taken out, the page computing the coverage" do
+  test "each change saves in JSON: a deck created with its address, renamed, a card added then taken out" do
     card = ranked_cards(@player, 1).sole
-    set_percentiles(card, popularity: 95)
     sign_in(@player)
 
     post decks_path(locale: :en), params: { name: nil }, **json
@@ -375,9 +335,4 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
       end
     end
   end
-
-  private
-    def trump_of(card_season_id)
-      I18n.t("duel_stats.names.#{Game::DuelProfiles.call([ card_season_id ]).fetch(card_season_id).trump_stat}", locale: :en)
-    end
 end

@@ -7,8 +7,7 @@ module Game
       clock = duel.clock
       return unless clock.open? && (mover = Accounts::PlayerById.call(clock.mover_seat&.player_id))
 
-      operation = duel.state == "challenged" ? LapseChallenge : PlayAutomaticMove
-      operation.new.call(player: mover, token:, move_number: duel.move_number)
+      LapseChallenge.new.call(player: mover, token:, move_number: duel.move_number) if duel.state == "challenged"
     end
   end
 end

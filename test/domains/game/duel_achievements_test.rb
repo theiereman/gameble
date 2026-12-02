@@ -147,7 +147,7 @@ class Game::DuelAchievementsTest < ActiveSupport::TestCase
   end
 
   test "the rounds won with each of the five stats count once per stat, in any duel" do
-    stats = Game::DuelStat::STATS.map(&:to_s)
+    stats = Game::DuelRules::STATS.map(&:to_s)
     finished_duel(rounds: stats.first(3).map { { stat: it } })
     finished_duel(rounds: [ { stat: stats.first }, { stat: stats[3] }, { stat: stats[4], winner: "opponent" } ])
 

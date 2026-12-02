@@ -82,11 +82,6 @@ module Game
       insert_all([ row ], unique_by: :index_game_feed_entries_one_verdict_per_week, record_timestamps: false)
     end
 
-    def self.record_duel_stats(moves:, week_start:, now:)
-      row = { kind: "duel_stats", moves:, notable: true, occurred_at: week_start.to_time(:utc), created_at: now, updated_at: now }
-      insert_all([ row ], unique_by: :index_game_feed_entries_one_duel_stats_per_week, record_timestamps: false)
-    end
-
     def self.record_sale(buyer_id:, card_season_id:, price:, settings:, at:, listing_id: nil, order_id: nil)
       rarity = Catalog::Rarity::TIERS.key(Catalog::CardSeason.where(id: card_season_id).pick(:rarity)&.to_sym)
       return unless rarity && notable_sale?(rarity, price, settings)

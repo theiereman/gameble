@@ -3,7 +3,7 @@ require_relative "../support/steam_sign_in"
 require_relative "../support/live_duels"
 
 # Léa wins one duel against Hugo and loses another: her profile's activity shows no duel figure, her Duels screen shows
-# the record and the two last duels, a row opens its result, and the rules link opens the duels section of How it works.
+# the record and the two last duels, and a row opens its result.
 class DuelRecordSystemTest < ApplicationSystemTestCase
   include SteamSignIn
   include LiveDuels
@@ -23,14 +23,10 @@ class DuelRecordSystemTest < ApplicationSystemTestCase
 
   teardown { resize_to(*SCREEN_SIZE) }
 
-  def rate_deck_of(player, percentile)
-    Game::DeckCard.where(deck_id: Game::Deck.where(player_id: player.id).select(:id)).pluck(:card_season_id)
-      .each { set_percentiles(it, **Game::DuelStat::STATS.index_with { percentile }) }
-  end
-
-  def play_a_duel
+  def play_a_duel(result)
     duel = start_duel(@lea, @hugo)
     10.times { play_round(duel) }
+    duel.reload.update!(result:, challenger_score: result == "challenger" ? 6 : 4, opponent_score: result == "challenger" ? 4 : 6)
     duel
   end
 
@@ -38,13 +34,9 @@ class DuelRecordSystemTest < ApplicationSystemTestCase
 
   def top_of(selector) = evaluate_script("document.querySelector(#{selector.to_json}).getBoundingClientRect().top")
 
-  test "the profile leaves the duels out, the Duels screen shows a win and a loss, a row opens its result and the rules link opens the duels section" do
-    rate_deck_of(@lea, 100)
-    rate_deck_of(@hugo, 50)
-    won = play_a_duel
-    rate_deck_of(@lea, 50)
-    rate_deck_of(@hugo, 100)
-    lost = play_a_duel
+  test "the profile leaves the duels out, the Duels screen shows a win and a loss, a row opens its result" do
+    won = play_a_duel("challenger")
+    lost = play_a_duel("opponent")
     sign_in_browser(@lea.steam_id)
 
     visit me_path(locale: :en)
@@ -65,13 +57,5 @@ class DuelRecordSystemTest < ApplicationSystemTestCase
     assert_selector "#duel-result-heading", text: /Win against Hugo/
     assert_current_path duel_path(locale: :en, token: won.token)
     assert_no_selector "a[href='#{duel_path(locale: :en, token: lost.token)}']"
-
-    visit duels_path(locale: :en)
-    find(".duel-tutorial .hub-fold").click
-    click_link "Detailed rules"
-    assert_current_path "/en/how-it-works"
-    assert_equal "how-it-works-duels", URI(current_url).fragment
-    assert_selector "#how-it-works-duels", text: /duels/i
-    assert_text "Each player holds a hand of #{Game::DuelRules::HAND_SIZE} cards"
   end
 end

@@ -106,11 +106,6 @@ class HowItWorksTest < ActionDispatch::IntegrationTest
   def assert_duel_numbers(locale)
     assert_select "#how-it-works-duels"
     assert_select ".how-it-works__duel-decks", /\b#{Game::Deck::SLOTS.size}\b.*\b#{Game::Capacity::FREE[:deck]}\b.*\b#{Game::Capacity::CEILING[:deck]}\b/m
-    assert_select ".how-it-works__duel-stats", /\b#{Game::DuelStat::STATS.size}\b/
-    Game::DuelStat::STATS.each { assert_select ".how-it-works__duel-stats", /#{Regexp.escape(I18n.t("duel_stats.names.#{it}", locale:))}/ }
-    assert_select ".how-it-works__duel-round", /\b#{Game::DuelRules::ROUNDS}\b.*\b#{Game::DuelRules::HAND_SIZE}\b/m
-    clock = Game::DuelClock
-    assert_select ".how-it-works__duel-timers", /\b#{clock::ACCEPT.to_i}\b.*\b#{clock::CALL.to_i}\b.*\b#{clock::ANSWER.to_i}\b.*\b#{clock::ABSENCE.to_i}\b/m
     assert_select ".how-it-works__duel-capsule", 0
     assert_select "#how-it-works-duels ~ table.how-it-works__odds, table.how-it-works__odds[data-odds=duel]", 0
   end

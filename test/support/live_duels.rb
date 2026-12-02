@@ -1,9 +1,11 @@
 require_relative "decks"
+require_relative "duels"
 
-# Builds duels in the database through their operations: two friends with a complete deck each, a challenge accepted,
-# and rounds played by the moves the rules would play automatically.
+# Builds alpha duels in the database from their models: two friends with a complete deck each, an active duel between
+# them, and rounds played by fixed moves.
 module LiveDuels
   include Decks
+  include Duels
 
   LETTERS = ("A".."L").to_a.freeze
 
@@ -33,37 +35,41 @@ module LiveDuels
     end
   end
 
-  def deck_token_of(player) = Game::Deck.where(player_id: player.id).order(:created_at, :id).first.token
-
-  # A challenge from `challenger` accepted by `opponent`, each with their first deck; the active duel.
+  # An active alpha duel between the two players, each with their first deck's cards as frozen cards; the duel.
   def start_duel(challenger, opponent)
-    duel = Game::ChallengeFriend.new.call(player: challenger, friend: opponent, deck_token: deck_token_of(challenger)).value!
-    Game::AcceptChallenge.new.call(player: opponent, token: duel.token, deck_token: deck_token_of(opponent), move_number: duel.move_number)
-      .value!
+    duel = active_duel(challenger: frozen_deck_of(challenger), opponent: frozen_deck_of(opponent))
+    duel.save!
+    { "challenger" => challenger, "opponent" => opponent }.each do |role, player|
+      Game::DuelSeat.create!(duel:, role:, player_id: player.id, status: "seated")
+    end
+    duel
+  end
+
+  def frozen_deck_of(player)
+    deck = Game::Deck.where(player_id: player.id).order(:created_at, :id).first
+    Game::DeckCard.where(deck_id: deck.id).order(:slot).pluck(:card_season_id).each_with_index.map { |id, index| duel_card(id, number: index + 1) }
   end
 
   def rules_of(duel) = Game::DuelRules.new(duel, duel.rounds.to_a)
 
-  def seat_player(duel, role) = Accounts::Player.find(duel.seats.find { it.role == role.to_s }.player_id)
-
-  def position_of(rules, role, card) = rules.deck(role).index(card) + 1
-
-  # Locks the next round's call as the rules would call it automatically; the duel.
-  def call_round(duel)
+  # Plays the next round with the caller's first card in hand, the first stat it has left and the answerer's first card
+  # in hand, and finishes the duel after the tenth; the duel.
+  def play_round(duel)
     duel = Game::Duel.find(duel.id)
     rules = rules_of(duel)
-    call = rules.automatic_call
-    Game::CallRound.new.call(player: seat_player(duel, rules.caller), token: duel.token, move_number: duel.move_number,
-      card: position_of(rules, rules.caller, call.card), stat: call.stat, direction: call.direction).value!
+    lock_call(duel, rules.hand(rules.caller).first.card_season_id, rules.stats_left(rules.caller).first, :high).save!
+    duel.reload
+    answer_call(duel, rules_of(duel).hand(rules_of(duel).answerer).first.card_season_id).save!
+    settle(Game::Duel.find(duel.id))
   end
 
-  # Answers the locked call as the rules would answer it automatically; the duel.
-  def answer_round(duel)
-    duel = Game::Duel.find(duel.id)
+  def settle(duel)
     rules = rules_of(duel)
-    Game::AnswerRound.new.call(player: seat_player(duel, rules.answerer), token: duel.token, move_number: duel.move_number,
-      card: position_of(rules, rules.answerer, rules.automatic_answer)).value!
+    totals = { challenger_score: rules.scores[:challenger], opponent_score: rules.scores[:opponent],
+      challenger_margin: rules.margins[:challenger], opponent_margin: rules.margins[:opponent], move_number: duel.move_number + 1 }
+    finish = rules.finished? ? { state: "finished", result: rules.result.to_s, ended_at: Time.current } : {}
+    duel.update!(**totals, **finish)
+    duel.seats.each { it.update!(status: "left") } if rules.finished?
+    duel
   end
-
-  def play_round(duel) = answer_round(call_round(duel))
 end

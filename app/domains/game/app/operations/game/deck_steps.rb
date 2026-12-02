@@ -40,7 +40,7 @@ module Game
     end
 
     def ranked(card_season_id)
-      DuelProfiles.call([ card_season_id ])[card_season_id]&.ranked? ? Success() : Failure(:not_yet_ranked)
+      Catalog::CardSeason.where(id: card_season_id).where.not(duel_attack: nil).exists? ? Success() : Failure(:not_yet_ranked)
     end
 
     def game_not_in(cards, card_id)

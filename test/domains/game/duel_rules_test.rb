@@ -2,16 +2,18 @@ require "test_helper"
 require_relative "../../support/duels"
 
 # The rules of a duel, read from its row and its rounds alone: who calls, what each hand holds and which stats each
-# player has left, who takes a round and the duel, and the moves the game plays for a player out of time.
+# player has left, and who takes a round and the duel.
 class Game::DuelRulesTest < ActiveSupport::TestCase
   include Duels
 
   def rules(duel) = Game::DuelRules.new(duel, duel.rounds.to_a)
 
-  # The automatic opening call of a challenger whose deck is at 50 but the cards given; card, stat and direction.
-  def automatic_call(given = {})
-    call = rules(active_duel(challenger: deck_with(1001, given))).automatic_call
-    [ call.card.card_season_id, call.stat, call.direction ]
+  # Plays the next round with the caller's first card in hand on the first stat it has left, answered by the answerer's
+  # first card in hand.
+  def play_round(duel)
+    rules = rules(duel)
+    lock_call(duel, rules.hand(rules.caller).first.card_season_id, rules.stats_left(rules.caller).first, :high)
+    answer_call(duel, rules(duel).hand(rules(duel).answerer).first.card_season_id)
   end
 
   def outcome(caller_card, answer_card, stat, direction)
@@ -81,7 +83,7 @@ class Game::DuelRulesTest < ActiveSupport::TestCase
 
   test "the tenth round is played with open hands: each deck less its nine played cards" do
     duel = active_duel
-    9.times { play_automatic_round(duel) }
+    9.times { play_round(duel) }
     played = rules(duel)
 
     assert_equal [ 10, :challenger, false ], [ played.round, played.caller, played.finished? ]
@@ -189,62 +191,13 @@ class Game::DuelRulesTest < ActiveSupport::TestCase
     assert_equal [ 10, :challenger, 10 ], [ rules(duel).round, rules(duel).result, rules(duel).played_rounds.size ]
   end
 
-  test "an automatic call takes the strongest card and stat, then the larger median distance, the stat order, the earlier card" do
-    strongest = automatic_call(9 => { rating: 85 }, 10 => { popularity: 90 }, 11 => { release: 9 })
-    assert_equal [ 1012, :release, :low ], strongest
-
-    farther = automatic_call(9 => { popularity: 90 }, 10 => { rating: 90, distances: { rating: 45.0 } })
-    assert_equal [ 1011, :rating, :high ], farther
-
-    stat_order = automatic_call(9 => { circulation: 90 }, 10 => { rating: 90 })
-    assert_equal [ 1011, :rating, :high ], stat_order
-
-    earlier = automatic_call(10 => { release: 10 }, 11 => { release: 10 })
-    assert_equal [ 1011, :release, :low ], earlier
-
-    assert_equal [ 1010, :popularity, :high ], automatic_call
-  end
-
-  test "an automatic call never takes a stat its caller has called" do
-    duel = active_duel(challenger: deck_with(1001, 9 => { popularity: 99, rating: 80 }))
-    lock_call(duel, 1012, :popularity, :high)
-    answer_call(duel, 2012)
-    lock_call(duel, 2011, :rating, :high)
-    answer_call(duel, 1011)
-
-    call = rules(duel).automatic_call
-    assert_equal [ 3, [ 1008, 1009, 1010 ] ], [ rules(duel).round, ids(rules(duel).hand(:challenger)) ]
-    assert_equal [ 1010, :rating, :high ], [ call.card.card_season_id, call.stat, call.direction ]
-  end
-
-  test "an automatic answer guesses the shown card's most extreme stat and side, then plays the hand card strongest there" do
-    duel = active_duel(challenger: deck_with(1001, 9 => { popularity: 60, release: 10 }),
-      opponent: deck_with(2001, 9 => { release: 40 }, 10 => { release: 5, popularity: 0 }, 11 => { popularity: 99, release: 70 }))
-    lock_call(duel, 1010, :popularity, :high)
-
-    assert_equal 2011, rules(duel).automatic_answer.card_season_id
-  end
-
-  test "an automatic answer leaves out the stats its caller has called, then breaks a tie by median distance and deck order" do
-    duel = active_duel(challenger: deck_with(1001, 9 => { rating: 80, release: 1 }),
-      opponent: deck_with(2001, 7 => { rating: 85 }, 8 => { rating: 85, distances: { rating: 40.0 } }, 9 => { rating: 85, distances: { rating: 40.0 } }))
-    lock_call(duel, 1012, :release, :low)
-    answer_call(duel, 2012)
-    lock_call(duel, 2011, :popularity, :high)
-    answer_call(duel, 1011)
-    lock_call(duel, 1010, :circulation, :high)
-
-    assert_equal [ 2008, 2009, 2010 ], ids(rules(duel).hand(:opponent))
-    assert_equal 2009, rules(duel).automatic_answer.card_season_id
-  end
-
   test "the rules read nothing from the database" do
     duel = active_duel
 
     assert_no_queries do
-      play_automatic_round(duel)
+      play_round(duel)
       played = rules(duel)
-      [ played.scores, played.margins, played.played_rounds, played.hand(:opponent), played.automatic_call ]
+      [ played.scores, played.margins, played.played_rounds, played.hand(:opponent) ]
     end
   end
 end

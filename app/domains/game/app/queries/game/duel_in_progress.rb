@@ -1,7 +1,9 @@
 module Game
   module DuelInProgress
     def self.call(player)
-      seat = HeldSeats.call(player).seated
+      return if player.nil?
+
+      seat = DuelSeat.includes(:duel).find_by(player_id: player.id, status: "seated")
       seat if seat&.duel&.state == "active"
     end
 

@@ -57,8 +57,6 @@ class QueueConfigTest < ActiveSupport::TestCase
   end
 
   test "the duel pushes are served first by the default worker, polling every tenth of a second, with no worker of their own" do
-    assert_equal "duels", DuelStreamJob.new.queue_name
-
     %w[development test production].each do |env|
       workers = load_config("queue.yml").fetch(env).fetch("workers")
 

@@ -56,7 +56,7 @@ class Game::DuelViewTest < ActiveSupport::TestCase
     revealed = rules.revealed
     { mine: role, theirs: other }.each do |side, owner|
       called = revealed.select { it.caller == owner.to_s }.map { it.stat.to_sym }
-      assert_equal Game::DuelStat::STATS - called, seen.public_send(side).stats_left
+      assert_equal Game::DuelRules::STATS - called, seen.public_send(side).stats_left
       assert_equal rules.scores.fetch(owner), seen.public_send(side).score
       assert_equal rules.margins.fetch(owner), seen.public_send(side).margin
     end
@@ -92,11 +92,11 @@ class Game::DuelViewTest < ActiveSupport::TestCase
     duel_seats.each { assert_seat_view(duel, it) }
 
     10.times do
-      call = Game::DuelRules.new(duel, duel.rounds.to_a).automatic_call
-      lock_call(duel, call.card.card_season_id, call.stat, call.direction)
+      rules = Game::DuelRules.new(duel, duel.rounds.to_a)
+      lock_call(duel, rules.hand(rules.caller).first.card_season_id, rules.stats_left(rules.caller).first, :high)
       duel_seats.each { assert_seat_view(duel, it) }
 
-      answer_call(duel, Game::DuelRules.new(duel, duel.rounds.to_a).automatic_answer.card_season_id)
+      answer_call(duel, Game::DuelRules.new(duel, duel.rounds.to_a).hand(Game::DuelRules.new(duel, duel.rounds.to_a).answerer).first.card_season_id)
       duel_seats.each { assert_seat_view(duel, it) }
     end
 
@@ -134,7 +134,7 @@ class Game::DuelViewTest < ActiveSupport::TestCase
         assert_equal [ state.to_sym, nil, nil, nil, nil, [], [] ],
           [ seen.state, seen.round, seen.caller, seen.current_call, seen.result, seen.hand, seen.rounds ]
         [ seen.mine, seen.theirs ].each do |side|
-          assert_equal [ [], [], 0, 0, Game::DuelStat::STATS ], [ side.deck, side.played, side.score, side.margin, side.stats_left ]
+          assert_equal [ [], [], 0, 0, Game::DuelRules::STATS ], [ side.deck, side.played, side.score, side.margin, side.stats_left ]
         end
         leaves(seen) { |path, leaf| assert_not_includes 1001..2012, leaf, "#{path.join(".")} names a card" if leaf.is_a?(Integer) }
       end

@@ -80,15 +80,9 @@ reconcile_wallets: &reconcile_wallets
   queue: default
   schedule: every day at 12:10am
 
-# A move whose deadline job was lost, or whose mover left the duel screen, is still played within seconds.
+# A challenge whose deadline job was lost still lapses within seconds.
 sweep_duel_deadlines: &sweep_duel_deadlines
   class: Game::SweepDuelDeadlinesJob
-  queue: duels
-  schedule: every 10 seconds
-
-# A seat whose lease has lapsed is shown to the other player as disconnected, with the time left to return.
-sweep_duel_absence: &sweep_duel_absence
-  class: DuelAbsenceJob
   queue: duels
   schedule: every 10 seconds
 
@@ -110,13 +104,6 @@ refresh_alt_signals: &refresh_alt_signals
   queue: default
   schedule: every day at 12:40am
 
-# Every card's duel profile is recomputed as the week starts.
-compute_duel_stats: &compute_duel_stats
-  class: Game::ComputeDuelStatsJob
-  queue: default
-  args: [ "weekly" ]
-  schedule: every monday at midnight UTC
-
 development:
   recover_stalled_imports: *recover_stalled_imports
   sum_weekly_goal: *sum_weekly_goal
@@ -133,9 +120,7 @@ development:
   publish_weekly_verdict: *publish_weekly_verdict
   apply_retention: *apply_retention
   sync_steam_libraries: *sync_steam_libraries
-  compute_duel_stats: *compute_duel_stats
   sweep_duel_deadlines: *sweep_duel_deadlines
-  sweep_duel_absence: *sweep_duel_absence
 
 production:
   recover_stalled_imports: *recover_stalled_imports
@@ -153,9 +138,7 @@ production:
   publish_weekly_verdict: *publish_weekly_verdict
   apply_retention: *apply_retention
   sync_steam_libraries: *sync_steam_libraries
-  compute_duel_stats: *compute_duel_stats
   sweep_duel_deadlines: *sweep_duel_deadlines
-  sweep_duel_absence: *sweep_duel_absence
   clear_solid_queue_finished_jobs:
     command: "SolidQueue::Job.clear_finished_in_batches(sleep_between_batches: 0.3)"
     schedule: every hour at minute 12

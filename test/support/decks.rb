@@ -1,14 +1,10 @@
 require_relative "game_sets"
 require_relative "holdings"
 
-# Builds what a deck takes: editions a player holds, pulled once and ranked by the duel stats, and second editions of
-# their games in a later season.
+# Builds what a deck takes: editions a player holds, given duel values, and second editions of their games in a later season.
 module Decks
   include GameSets
   include Holdings
-
-  # A value for each stat a test gives a percentile and the computation left without one.
-  STAT_VALUES = { popularity: 1, rating: 50, release: Date.new(2000, 1, 1), discovery: Time.utc(2026, 1, 1), circulation: 1 }.freeze
 
   # `count` editions of a new published season, held by `player` and ranked; their card-season ids.
   def ranked_cards(player, count, quantity: 1, titles: nil)
@@ -29,27 +25,9 @@ module Decks
     Catalog::CardSeason.insert_all!(rows, returning: :id).rows.flatten
   end
 
-  # Pulls each card-season once and computes the duel stats again.
-  def rank(card_season_ids, player: accounts_players(:administrator))
-    card_season_ids.each do |card_season_id|
-      Game::FirstDiscovery.create!(card_season_id:, player_id: player.id, discovered_at: 1.day.ago) unless Game::FirstDiscovery.exists?(card_season_id:)
-    end
-    Game::ComputeDuelStats.new.call(reason: "first").value!
-  end
-
-  # Sets a ranked card-season's five percentiles, 50 unless given and none for a stat given nil, its trump the most
-  # extreme of them; `weekly` sets last Monday's. Call it after the last `rank`, which computes them all again.
-  def set_percentiles(card_season_id, weekly: {}, **given)
-    percentiles = Game::DuelStat::STATS.index_with { given.fetch(it, 50) }
-    trump, extreme = percentiles.compact.max_by { |_, percentile| (percentile - 50).abs }
-    row = Game::DuelStat.find_by!(card_season_id:)
-    columns = percentiles.to_h do |stat, percentile|
-      value = row[:"#{stat}_value"] || STAT_VALUES.fetch(stat) unless percentile.nil?
-      [ stat, { value:, percentile:, median_distance: percentile && (percentile - 50).abs.to_f, weekly_percentile: weekly[stat] } ]
-    end
-    Game::DuelStat.where(card_season_id:).update_all(
-      columns.flat_map { |stat, fields| fields.map { |field, value| [ :"#{stat}_#{field}", value ] } }.to_h
-        .merge(trump_stat: trump.to_s, trump_direction: extreme >= 50 ? "high" : "low"))
+  # Gives each card-season the duel values an edition with a review count has.
+  def rank(card_season_ids)
+    Catalog::CardSeason.where(id: card_season_ids).update_all(review_count: 1_000, duel_attack: 5, duel_defence: 3)
   end
 
   def card_of(card_season_id) = Catalog::CardSeason.where(id: card_season_id).pick(:card_id)

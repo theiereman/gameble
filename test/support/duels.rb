@@ -7,7 +7,7 @@ module Duels
   # A card at 50 on each stat unless given, with no value on a stat given nil; its median distances follow its
   # percentiles unless given.
   def duel_card(card_season_id, number: 1, values: {}, distances: {}, **percentiles)
-    stats = Game::DuelStat::STATS.index_with do |stat|
+    stats = Game::DuelRules::STATS.index_with do |stat|
       percentile = percentiles.fetch(stat, 50)
       next Game::DuelCard::Stat.new(value: nil, percentile: nil, median_distance: nil) if percentile.nil?
 
@@ -20,7 +20,7 @@ module Duels
   # Twelve cards numbered from `first_id` in their fixed order, their percentiles spread from 0 to 100.
   def duel_deck(first_id)
     Array.new(12) do |index|
-      percentiles = Game::DuelStat::STATS.each_with_index.to_h { |stat, place| [ stat, (first_id + (index * 37) + (place * 23)) % 101 ] }
+      percentiles = Game::DuelRules::STATS.each_with_index.to_h { |stat, place| [ stat, (first_id + (index * 37) + (place * 23)) % 101 ] }
       duel_card(first_id + index, number: index + 1, **percentiles)
     end
   end
@@ -53,13 +53,6 @@ module Duels
     round.assign_attributes(answer_card_season_id: card_season_id, answer_value: answer_card.to_snapshot.dig("stats", round.stat, "value"),
       answer_automatic: automatic, answered_at: Time.current, winner: winner&.to_s, decided_on_value: outcome.decided_on_value)
     round
-  end
-
-  # Plays the next round as the game does when both players run out of time.
-  def play_automatic_round(duel)
-    call = Game::DuelRules.new(duel, duel.rounds.to_a).automatic_call
-    lock_call(duel, call.card.card_season_id, call.stat, call.direction, automatic: true)
-    answer_call(duel, Game::DuelRules.new(duel, duel.rounds.to_a).automatic_answer.card_season_id, automatic: true)
   end
 
   def ids(cards) = cards.map(&:card_season_id)

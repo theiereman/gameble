@@ -51,7 +51,7 @@ module Game
 
     def self.notable(kind:, players:)
       entries = players ? FeedEntry.where(player_id: players).or(FeedEntry.where(partner_id: players)) : FeedEntry.all
-      (kind ? entries.where(kind:) : entries).where(notable: true)
+      (kind ? entries.where(kind:) : entries).where(notable: true).where.not(kind: "duel_stats")
     end
     private_class_method :notable
 
@@ -116,8 +116,6 @@ module Game
     private_class_method :visible
 
     def self.owner_shown?(entry, shown)
-      return entry.kind == "duel_stats" if entry.player_id.nil?
-
       shown[[ entry.player_id, entry.kind == "sale" ]]
     end
     private_class_method :owner_shown?

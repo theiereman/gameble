@@ -33,7 +33,7 @@ module Game
       duel.move_deadline_at if DuelClock.new(duel, []).open?
     end
 
-    def self.empty_side(role) = Side.new(role:, deck: [], played: [], score: 0, margin: BigDecimal(0), stats_left: DuelStat::STATS)
+    def self.empty_side(role) = Side.new(role:, deck: [], played: [], score: 0, margin: BigDecimal(0), stats_left: DuelRules::STATS)
 
     def self.side(rules, role)
       Side.new(role:, deck: rules.deck(role), played: rules.played(role), score: rules.scores.fetch(role),

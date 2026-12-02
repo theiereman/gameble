@@ -5,10 +5,8 @@ import { entriesFromIndex } from "../lib/deck_collection_index"
 import {
   activateFirst,
   choose,
-  chooseGap,
   collectionView,
   countOf,
-  deckCoverage,
   failed,
   filterBy,
   focusAfterRemoval,
@@ -36,7 +34,6 @@ import { writeAttribute, writeHidden, writeText } from "../lib/dom_writes"
 import { t } from "../lib/i18n"
 import type DeckCollectionController from "./deck_collection_controller"
 import type { MoveIntent } from "./deck_collection_controller"
-import type DeckCoverageController from "./deck_coverage_controller"
 import type DeckNameController from "./deck_name_controller"
 import type DeckSlotsController from "./deck_slots_controller"
 
@@ -82,10 +79,8 @@ export default class DeckEditorController extends Controller<HTMLElement> {
     createUrl: String,
     deckUrl: String,
     strings: Object,
-    coverage: Array,
-    coverageRules: Object,
   }
-  static outlets = ["deck-name", "deck-coverage", "deck-slots", "deck-collection"]
+  static outlets = ["deck-name", "deck-slots", "deck-collection"]
 
   declare readonly hasIndexTarget: boolean
   declare readonly indexTarget: HTMLElement
@@ -103,12 +98,8 @@ export default class DeckEditorController extends Controller<HTMLElement> {
   declare readonly createUrlValue: string
   declare readonly deckUrlValue: string
   declare readonly stringsValue: DeckStrings
-  declare readonly coverageValue: unknown
-  declare readonly coverageRulesValue: unknown
   declare readonly hasDeckNameOutlet: boolean
   declare readonly deckNameOutlet: DeckNameController
-  declare readonly hasDeckCoverageOutlet: boolean
-  declare readonly deckCoverageOutlet: DeckCoverageController
   declare readonly hasDeckSlotsOutlet: boolean
   declare readonly deckSlotsOutlet: DeckSlotsController
   declare readonly hasDeckCollectionOutlet: boolean
@@ -128,8 +119,6 @@ export default class DeckEditorController extends Controller<HTMLElement> {
       slots: this.slotTargets.map((slot) => slot.dataset.ref || null),
       entries: entriesFromIndex(parsedIndex(this.hasIndexTarget ? this.indexTarget : null)),
       slotted: this.slotTargets.filter((slot) => slot.dataset.ref).map(entryFrom),
-      coverage: this.coverageValue,
-      coverageRules: this.coverageRulesValue,
     })
     this.announced = 0
     this.render()
@@ -140,10 +129,6 @@ export default class DeckEditorController extends Controller<HTMLElement> {
   }
 
   deckNameOutletConnected(): void {
-    this.render()
-  }
-
-  deckCoverageOutletConnected(): void {
     this.render()
   }
 
@@ -176,11 +161,6 @@ export default class DeckEditorController extends Controller<HTMLElement> {
     if (!this.state) return
     this.apply(rename(this.state, name))
     this.flush()
-  }
-
-  chooseGap({ detail: { call } }: Intent<{ call: string }>): void {
-    if (!this.state) return
-    this.apply(chooseGap(this.state, call))
   }
 
   search({ detail: { query } }: Intent<{ query: string }>): void {
@@ -257,8 +237,6 @@ export default class DeckEditorController extends Controller<HTMLElement> {
     const strings = this.stringsValue
     const count = countOf(state)
     this.deckName()?.render({ name: state.name, refusal: state.nameRefusal })
-    const coverage = deckCoverage(state)
-    if (coverage) this.coverage()?.render(coverage)
     this.slots()?.render(slotsView(state, strings))
     this.collection()?.render(collectionView(state), strings)
     writeText(this.summaryNameTarget, state.name)
@@ -295,10 +273,6 @@ export default class DeckEditorController extends Controller<HTMLElement> {
 
   private deckName(): DeckNameController | null {
     return this.hasDeckNameOutlet ? this.deckNameOutlet : null
-  }
-
-  private coverage(): DeckCoverageController | null {
-    return this.hasDeckCoverageOutlet ? this.deckCoverageOutlet : null
   }
 
   private slots(): DeckSlotsController | null {

@@ -80,7 +80,6 @@ class PlayerStreamTest < ActiveSupport::TestCase
                      { player_id: @bob.id, topic: "duels", duel_id: 1, kind:, role: "opponent" } ],
         PlayerStream.notices(type.new(data:)), type.name
     end
-    assert_empty PlayerStream.notices(Game::DuelRoundCalled.new(data: { duel_id: 1, number: 1 }))
   end
 
   test "an ignored invitation tells its recipient alone, so the sender never learns of it" do

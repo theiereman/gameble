@@ -30,8 +30,6 @@ Rails.configuration.to_prepare do
   event_store.subscribe(Game::Handlers::PackOpenedFeed, to: [ Game::PackOpened ])
   event_store.subscribe(Game::Handlers::CardRepostedFeed, to: [ Game::CardReposted ])
   event_store.subscribe(Game::Handlers::WeeklyVerdictFeed, to: [ Game::WeeklyVerdictReached ])
-  # Each Monday's duel stats run tells the feed which cards' standing moved most.
-  event_store.subscribe(Game::Handlers::DuelStatsFeed, to: [ Game::DuelStatsComputed ])
   event_store.subscribe(Game::Handlers::TradeAccepted, to: [ Game::TradeAccepted ])
   event_store.subscribe(Game::Handlers::GoalsReached, to: Game::Handlers::GoalsReached::EVENTS)
   # Each player an event names has their wanted rows rebuilt by a job once it commits, never within the request.
@@ -56,7 +54,6 @@ Rails.configuration.to_prepare do
   event_store.subscribe(PlayerStream, to: PlayerStream::EVENTS)
   event_store.subscribe(ListingStream, to: ListingStream::EVENTS)
   event_store.subscribe(ArchiveStream, to: ArchiveStream::EVENTS)
-  event_store.subscribe(DuelStream, to: DuelStream::EVENTS)
   event_store.subscribe(PushNotices, to: PushNotices::EVENTS)
   # Every market line of the bell that is not a wanted card also reaches the player's phone.
   event_store.subscribe(MarketPushNotice, to: MarketPushNotice::EVENTS)

@@ -93,17 +93,11 @@ class Game::DeckCardOperationsTest < ActiveSupport::TestCase
     assert add(held).success?
   end
 
-  test "an edition with no duel stats, or with no discovery value yet, is refused" do
-    _season, (undiscovered,) = published_cards(1)
-    hold(@player, undiscovered)
-    rank([])
+  test "an edition with no duel values is refused" do
     _season, (unranked,) = published_cards(1)
     hold(@player, unranked)
 
-    assert_nil Game::DuelProfiles.call([ unranked ])[unranked]
-    assert_not Game::DuelProfiles.call([ undiscovered ]).fetch(undiscovered).stats.find { it.name == :discovery }.value?
     assert_refused(:not_yet_ranked) { add(unranked) }
-    assert_refused(:not_yet_ranked) { add(undiscovered) }
   end
 
   test "a second edition of a game already in the deck is refused" do

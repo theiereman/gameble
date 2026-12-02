@@ -419,39 +419,6 @@ en:
         ready: "The note of %{version} is ready."
         quiet: "The note of %{version} joins the history without showing on the hub."
         skipped: "%{version} needs no note."
-    duels:
-      no_value: "—"
-      show:
-        columns:
-          bot_archetype: "Bot archetype"
-          bot_wins: "Bot wins"
-          calls: "Calls"
-          decided_on_margin: "Decided on the margin"
-          decks: "Decks played"
-          direction: "Direction"
-          finished: "Duels finished"
-          first_caller_wins: "First caller wins"
-          forfeited: "Forfeited"
-          recipe: "Recipe"
-          stat: "Stat"
-          win_rate: "Win rate"
-          wins: "Wins"
-          with_automatic_move: "With an automatic move"
-        heading: "How duels play"
-        intro: "The finished duels of one rules version. A forfeited duel counts as finished and as forfeited, and in no rate and no stat called; every rate is a share of the duels played out (the recipe win rate, of the decks they dealt), and a draw is never a win."
-        live:
-          empty: "No live duel has finished under these rules."
-          figures_caption: "Live duels finished under these rules"
-          heading: "Live duels"
-          recipes_heading: "Win rate by deck recipe"
-          stats_heading: "Stats called in live duels"
-        practice:
-          caption: "Practice duels by bot archetype"
-          empty: "No practice duel has finished under these rules."
-          heading: "Practice duels"
-          stats_heading: "Stats called in practice duels"
-        version_label: "Rules version"
-        version_submit: "Show"
     feedbacks:
       index:
         count:
@@ -1864,61 +1831,10 @@ en:
     throttled: Too many changes in a minute. Try again in a moment.
     editor:
       collection: All your cards
-      legend:
-        bars: "Bars: rank among all cards, 0 to 99"
-        heading: Legend
-        moves: "▲ ▼ Stat up or down this week"
-        stats:
-          circulation: how many players own the card
-          discovery: how early the community found the card
-          popularity: number of reviews on Steam
-          rating: share of positive reviews
-          release: release date
-      recommendations: Recommendations
       no_match: No card matches.
       search:
         label: Search your cards
         placeholder: Search a card…
-      coverage:
-        advantages: Advantages
-        cards:
-          circulation:
-            high: widespread cards
-            low: hard-to-find cards
-          discovery:
-            high: cards found early
-            low: cards found late
-          popularity:
-            high: popular cards
-            low: obscure cards
-          rating:
-            high: well-rated cards
-            low: poorly rated cards
-          release:
-            high: recent cards
-            low: old cards
-        drawbacks: Missing
-        qualifiers:
-          circulation:
-            high: high
-            low: low
-          discovery:
-            high: early
-            low: late
-          popularity:
-            high: high
-            low: low
-          rating:
-            high: high
-            low: low
-          release:
-            high: recent
-            low: old
-        gap_label: "Lacks %{cards}, sort the collection"
-        lacking: Lacks %{cards}
-        many: Lots of %{cards}
-        no_advantage: None yet
-        none: Nothing missing
       delete: Delete the deck
       delete_dialog:
         cancel: Cancel
@@ -1931,22 +1847,11 @@ en:
         open: Details
         page: Full card page
         title: Card details
-      moves:
-        down: "%{stat} down: %{to}, against %{from} last Monday"
-        up: "%{stat} up: %{to}, against %{from} last Monday"
       name_label: Deck name
-      no_stats: Stats on Monday
+      no_stats: No duel values
       save: Save
       slots: Slots
-      sort:
-        by_title: By title
-        label: Sort
-        prefix: 'Sort:'
       title: Deck
-      trump: "%{trump} · %{stat}"
-      trump_filter:
-        all: All
-        label: Trump
       strings:
         add: Add
         added: "%{card} added, %{count} of 12"
@@ -2048,17 +1953,6 @@ en:
   duels:
     alpha: ALPHA
     alpha_warning: "Careful: this mode is in alpha. It may contain bugs and balance problems. Your games are analysed to balance the rules."
-    archetypes:
-      coverage: "coverage"
-      popularity: "popularity"
-      rating: "rating"
-      release: "release"
-      discovery: "discovery"
-      circulation: "circulation"
-      two_stats: "two-stat"
-      trumps: "trump"
-      random: "random"
-      other: "other"
     feedback: Send feedback
     board:
       forfeit:
@@ -2139,22 +2033,6 @@ en:
         call: Your call
         their_answer_html: "%{name} is answering…"
         their_call_html: "%{name} is calling…"
-    challenge:
-      button: "Challenge"
-      button_in_duel: "Challenge to a duel"
-      in_duel: "In a duel"
-      label: "Challenge %{name}"
-      label_in_duel: "Challenge %{name} to a duel"
-    clock:
-      seconds: "%{seconds} s"
-      spoken: "%{seconds} seconds"
-      warning: 10 seconds left
-      you: You
-    connection:
-      other_lost: "%{name}'s connection lost… %{seconds} s"
-      other_lost_spoken: "%{name}'s connection is lost. Their moves will be played automatically after a minute."
-      own_lost: "Connection lost… %{seconds} s"
-      own_lost_spoken: "Your connection is lost."
     decks:
       complete:
         one: ", %{count} card"
@@ -2166,30 +2044,8 @@ en:
       new: New deck
     history:
       heading: Recent duels
-    lobby:
-      accept: Accept
-      challenge: Challenge
-      deck: Your deck
-      friend: Friend
-      in_progress_html: "Duel in progress against %{name}."
-      practice: "Train against the bot"
-      practice_hint: "Training only: it counts for nothing."
-      received_html: "%{name} challenges you to a duel."
-      resume: Resume
-      resume_label: "Resume the duel against %{name}"
-      waiting_html: "Waiting for %{name}'s answer…"
-    online:
-      add_friends: "Add friends"
-      heading: "Online · %{count}"
-      no_friends: "Add friends to challenge them."
-      none: "No friend is online right now."
     play:
       title: Duel
-    received:
-      cancelled: "%{name} cancelled their challenge."
-      lapsed: "%{name}'s challenge has expired."
-      refuse: Refuse
-      refused: Challenge refused.
     record:
       draws_html:
         one: "%{figure} draw"
@@ -2207,38 +2063,8 @@ en:
       wins_html:
         one: "%{figure} win"
         other: "%{figure} wins"
-    sheet:
-      cancel: Cancel
-      deck_cards: "%{count} / %{total}"
-      gone: "%{name} is no longer available."
-      in_duel: "%{name}, in a duel"
-      no_deck: You need a complete 12-card deck to challenge.
-      open: Challenge a friend
-      outcome:
-        accepted: "%{name} accepted."
-        lapsed: "%{name} did not answer."
-        no_deck: "%{name} has no complete deck."
-        refused: "%{name} declined."
-      title: Challenge a friend
     show:
       title: Duels
-    throttled: Too many moves in a minute. Try again in a moment.
-    tutorial:
-      details: Detailed rules
-      heading: How a duel works
-      steps:
-        answer:
-          text: "On your opponent's turn, guess their stat and direction from their card, then answer with the card in your hand that would beat it. The better percentile wins the round. After %{rounds} rounds, the higher score wins."
-          title: Answer in the dark!
-        call:
-          text: "On your turn, pick a card from your hand, a stat and a direction, highest or lowest. Your card turns face up, but your call stays hidden. Each stat is called only once per duel: keep your trumps for the right moment."
-          title: Call a stat
-        deck:
-          text: "Build a deck of %{cards} cards you own, then challenge a friend. Both decks are face up. Only your hand of %{hand} cards stays hidden, and you draw a card after each round."
-          title: Your deck, your hand
-        stats:
-          text: "Every card is measured on %{number} stats: %{names}. Each stat is a percentile from 0 to 100, the share of cards this one beats. A card is strong when a stat is very high or very low: that is its trump."
-          title: Every card has its stats
   errors:
     accounts:
       invalid_feedback: "Write your feedback in 1000 characters at most."
@@ -2370,7 +2196,7 @@ en:
       deck_name_too_long: 24 characters at most.
       deck_name_taken: You already have a deck with this name.
       deck_not_found: This deck cannot be found.
-      not_yet_ranked: This card gets its stats on Monday.
+      not_yet_ranked: This card has no duel values yet.
       deck_full: The deck is full.
       game_already_in_deck: This game is already in the deck.
       no_free_copy: All your copies of this card are reserved.
@@ -2560,15 +2386,6 @@ en:
         other: "%{count} new entries in the feed."
         zero: No new entries in the feed.
       discovered_html: "%{card}, found by %{name} for the first time in the community"
-      duel_stats: The cards' standing has moved.
-      duel_stats_fell_html: "%{card}, %{stat} down, from %{from} to %{to}"
-      duel_stats_rose_html: "%{card}, %{stat} up, from %{from} to %{to}"
-      duel_stats_stats:
-        circulation: circulation
-        discovery: discovery
-        popularity: popularity
-        rating: rating
-        release: release
       empty: Nothing here yet.
       empty_filter: Nothing in this filter yet.
       filters:
@@ -2585,7 +2402,6 @@ en:
         pulled: Pulled
         reposted: Reposted
         bought_html: Bought for %{amount}
-        duel_stats: Duel
         set_reached:
           complete: Completes the set
           metal_html: Reaches %{tier}
@@ -4527,10 +4343,6 @@ en:
         title: The daily capsule
       duels:
         decks: 'A deck holds exactly %{cards} cards you own, a game at most once, and you can keep %{free} decks, up to %{ceiling} with bought slots. A card in a deck blocks one copy of its edition: that copy cannot be traded, sold or entrusted until you take the card out of every deck that holds it. Your other copies stay free.'
-        round: 'A duel is %{rounds} rounds. Both decks are face up; only which cards are in a hand stays hidden. Each player holds a hand of %{hand} cards, which serves both to call and to answer, and draws one card after each round. The caller locks a card from their hand, a stat and a direction; their card turns face up while the call stays hidden. The other player answers with a card from their hand. The better percentile in the called direction wins the round; equal percentiles compare the exact value; if those are equal too, nobody scores. Each player calls each stat once.'
-        stats: 'Every card is measured on %{number} stats: %{names}. Each is a percentile, the share of the ranked cards the card beats, computed when a season is published and every Monday at midnight UTC. A card''s trump is its most extreme stat, in either direction.'
-        ties: 'One point per round won; the higher score wins the duel. Equal scores go to the larger margin, the percentile points by which a player''s won rounds were won. Still equal, the duel is a draw.'
-        timers: 'You have %{accept} seconds to accept a challenge, %{call} seconds to call and %{answer} seconds to answer. When time is up, or %{absence} seconds after a player''s connection drops, the game plays their move for them: a caller''s strongest card on its most extreme stat among those left, an answerer''s card strongest on the shown card''s most extreme stat. Moves played that way are marked in the duel, and no duel is won by forfeit.'
         title: Duels
       goal:
         counts: Every capsule opened counts toward it, and so does every completed

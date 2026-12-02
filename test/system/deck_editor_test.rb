@@ -4,8 +4,7 @@ require_relative "../support/decks"
 
 # The deck editor: a new deck is created by its first change, every change saves at once, a second edition of a game
 # and a thirteenth card are refused, a slot's button takes its card out, a deleted deck frees its copies and lands on Duels,
-# a coverage gap sorts the collection, the search, a trump and a sort narrow or order it in the page, the next cards draw
-# on scroll, and a deck card on no drawn page still shows in its slot.
+# the search narrows the collection in the page, the next cards draw on scroll, and a deck card on no drawn page still shows in its slot.
 class DeckEditorTest < ApplicationSystemTestCase
   include SteamSignIn
   include Decks
@@ -151,68 +150,31 @@ class DeckEditorTest < ApplicationSystemTestCase
     assert_focused(ref_of(@cards.second))
   end
 
-  test "a gap in the coverage sorts the collection by its call, and a card that moved shows its arrow" do
-    [ *@cards, @second_edition ].each { set_percentiles(it) }
-    set_percentiles(@cards.first, popularity: 62, weekly: { popularity: 55 })
-    oldest = @cards[5]
-    set_percentiles(oldest, release: 3)
-    deck = Game::CreateDeck.new.call(player: @player).value!
-    @cards.first(3).each { Game::AddCardToDeck.new.call(player: @player, token: deck.token, card_season_id: it).value! }
-    sign_in(@player)
-    visit deck_path(locale: :en, token: deck.token)
-
-    assert_selector ".deck-slots__slot:first-child .deck-slot__moves", text: "▲ Pop."
-    find(".deck-coverage__line[data-call='release-low'] .deck-coverage__gap").click
-    assert_status "Collection sorted: Oldest"
-    assert_selector "#{LIST} > li:first-child .deck-entry__toggle[data-ref='#{ref_of(oldest)}']"
-    assert_selector ".deck-collection .sort__current", text: /\AOldest\z/i
-    assert_selector ".deck-collection .sort__option[aria-current='true']", text: "Oldest", visible: :all
-    eventually("the gap should keep the focus") { page.evaluate_script("document.activeElement.closest('[data-call]')?.dataset.call") == "release-low" }
-  end
-
-  test "the rest of a long collection draws on scroll with its faces, and the search, a trump and a sort narrow or order it at once" do
+  test "the rest of a long collection draws on scroll with its faces, and the search narrows it at once" do
     extra = ranked_cards(@player, 14, titles: Array.new(14) { format("Extra %02d", it + 1) })
-    Game::Holding.where(player_id: @player.id).pluck(:card_season_id).each { set_percentiles(it) }
-    set_percentiles(extra.last, release: 3)
     sign_in(@player)
     visit deck_path(locale: :en, token: Game::CreateDeck.new.call(player: @player).value!.token)
 
     assert_selector "#{LIST} .deck-entry:not([hidden])", count: 24
-    assert_selector "[data-deck-collection-target='recommended'] .deck-entry .deck-card", count: 12
     page.execute_script("window.scrollTo(0, document.body.scrollHeight)")
     assert_selector "#{LIST} .deck-entry:not([hidden])", count: 28
     assert_selector "#{LIST} .deck-entry:not([hidden]) .deck-card", count: 28
     assert_no_selector "#{LIST} .deck-entry__blank"
     assert_no_selector "[data-deck-collection-target=more]"
     assert_selector "#{LIST} .deck-entry__toggle[tabindex='0']", count: 1
-    assert_match(/\AGame 13, S\d+, Trump · Popularity\z/, entry(@cards.last)["aria-label"])
+    assert_match(/\AGame 13, S\d+\z/, entry(@cards.last)["aria-label"])
 
     fill_in "deck-search", with: "extra 01"
     assert_selector "#{LIST} .deck-entry:not([hidden])", count: 1
     assert_selector "#{LIST} .deck-entry__toggle[tabindex='0'][data-ref='#{ref_of(extra.first)}']"
-    assert_no_selector ".deck-recommendations"
     fill_in "deck-search", with: "zzzz"
     assert_selector ".deck-collection__empty", text: "No card matches."
     fill_in "deck-search", with: ""
-    assert_selector "[data-deck-collection-target='recommended'] .deck-entry", count: 12
     assert_selector "#{LIST} .deck-entry:not([hidden])", count: 24
-
-    find(".deck-collection__trumps .filter-chip", text: /\ARelease\z/i).click
-    assert_selector "#{LIST} .deck-entry:not([hidden])", count: 1
-    assert_selector "#{LIST} .deck-entry:not([hidden]) .deck-entry__toggle[data-ref='#{ref_of(extra.last)}']"
-    find(".deck-collection__trumps .filter-chip", text: /\AAll\z/i).click
-    assert_selector "#{LIST} .deck-entry:not([hidden])", count: 24
-
-    find(".deck-collection .sort__button").click
-    find(".deck-collection .sort__option", text: "Oldest").click
-    assert_selector "#{LIST} > li:first-child .deck-entry__toggle[data-ref='#{ref_of(extra.last)}']"
-    assert_selector ".deck-collection .sort__current", text: /\AOldest\z/i
   end
 
   test "a deck card on no loaded page shows in its slot, refuses another edition of its game, and comes back when its removal is refused" do
-    ranked_cards(@player, 60, titles: Array.new(60) { format("Zeta %02d", it) })
-    Game::Holding.where(player_id: @player.id).pluck(:card_season_id).each { set_percentiles(it) }
-    set_percentiles(@cards.first, popularity: 1)
+    ranked_cards(@player, 60, titles: Array.new(60) { format("Aaa %02d", it) })
     deck = Game::CreateDeck.new.call(player: @player).value!
     Game::AddCardToDeck.new.call(player: @player, token: deck.token, card_season_id: @cards.first).value!
     sign_in(@player)
@@ -220,6 +182,10 @@ class DeckEditorTest < ApplicationSystemTestCase
 
     assert_selector ".deck-slots__slot:first-child .deck-slot__card .deck-card[data-title='Game 01']"
     assert_no_selector ".deck-entry__toggle[data-ref='#{ref_of(@cards.first)}']", visible: :all
+    [ 48, 72, 74 ].each do |drawn|
+      page.execute_script("window.scrollTo(0, document.body.scrollHeight)")
+      assert_selector "#{LIST} .deck-entry:not([hidden])", count: drawn
+    end
     entry(@second_edition).click
     assert_status "This game is already in the deck."
 

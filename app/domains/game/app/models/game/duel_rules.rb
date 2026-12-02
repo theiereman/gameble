@@ -1,6 +1,8 @@
 module Game
   class DuelRules
     VERSION = 1
+    STATS = %i[popularity rating release discovery circulation].freeze
+    DIRECTIONS = %i[high low].freeze
     ROLES = %i[challenger opponent].freeze
     ROUNDS = 10
     HAND_SIZE = 3
@@ -85,7 +87,7 @@ module Game
     end
 
     def stats_left(role)
-      DuelStat::STATS - revealed.select { it.caller.to_sym == role }.map { it.stat.to_sym }
+      STATS - revealed.select { it.caller.to_sym == role }.map { it.stat.to_sym }
     end
 
     def played_rounds
@@ -120,24 +122,5 @@ module Game
       end
       :draw
     end
-
-    def automatic_call
-      role = caller
-      calls = hand(role).product(stats_left(role)).map { |card, stat| Call.new(card:, stat:, direction: side(card, stat)) }
-      calls.max_by { [ *preference(it.card, it.stat, it.direction), -DuelStat::STATS.index(it.stat), -deck(role).index(it.card) ] }
-    end
-
-    def automatic_answer
-      shown = card(caller, pending.caller_card_season_id)
-      stat = stats_left(caller).max_by { [ *preference(shown, it, side(shown, it)), -DuelStat::STATS.index(it) ] }
-      direction = side(shown, stat)
-      hand(answerer).max_by { [ *preference(it, stat, direction), -deck(answerer).index(it) ] }
-    end
-
-    private
-
-    def side(card, stat) = (card.stat(stat).percentile || 50) >= 50 ? :high : :low
-
-    def preference(card, stat, direction) = [ self.class.strength(card, stat, direction), card.stat(stat).median_distance || -1 ]
   end
 end
