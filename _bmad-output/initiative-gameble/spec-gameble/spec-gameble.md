@@ -322,7 +322,7 @@ gameble is an open-source passion project, and the game its author wants to play
 - **CAP-39**
   - **intent:** A player sees what makes each card strong in a duel, in two numbers drawn from Steam.
   - **success:**
-    - Every card has ATQ 1–10, the decile of its edition's review count in its season catalog, and DEF 1–10, the decile of its % positive (`duel-rules.md`). Rarity is not one of them.
+    - Every card has ATQ 1–10, the decile of its edition's review count in its season catalog, and DEF 1–5, the decile of its % positive halved and rounded up (`duel-rules.md`). Rarity is not one of them.
     - They are computed when a season is published and never move for the edition.
     - The card shows ATQ and DEF, and its detail shows them with the raw Steam figures.
     - An edition without a review count has no ATQ and cannot enter a deck.
