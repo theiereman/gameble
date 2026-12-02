@@ -176,7 +176,7 @@ fr:
           one: "%{card}, une carte que vous voulez, est en vente."
           other: "%{count} cartes que vous cherchez sont en vente."
       daily: "Votre capsule du jour est prête."
-      promotion: "La Direction a le plaisir de vous affecter au poste de %{post}."
+      promotion: "La Direction a le plaisir de vous affecter au poste %{post_after_de}."
       mission: "Mission de la semaine : ouvrir %{target} capsules ensemble."
       mission_reached: "La mission de la semaine est accomplie : %{target} capsules ouvertes ensemble."
       mission_reward: "La mission hebdo est accomplie : une capsule rare vous attend."
@@ -2176,6 +2176,9 @@ fr:
       text: "%{name} est maintenant votre portrait."
       title: "Avatar changé"
   profile_titles:
+    after_de:
+      elided: "d'%{post}"
+      plain: "de %{post}"
     chosen:
       title: "Titre équipé"
     ranks:
@@ -2619,7 +2622,7 @@ fr:
       verdict_register: "Voir le classement"
       verdict_tag: "Verdict"
       duel_stats: "Le cours des cartes a bougé."
-      promoted_html: "%{name} a été promu au poste de %{post}."
+      promoted_html: "%{name} a été promu au poste %{post_after_de}."
       reorganisation: "La Direction a procédé à une réorganisation des services."
       duel_stats_rose_html: "%{card}, %{stat} en hausse, de %{from} à %{to}"
       duel_stats_fell_html: "%{card}, %{stat} en baisse, de %{from} à %{to}"

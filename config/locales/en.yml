@@ -5147,6 +5147,9 @@ en:
       text: "%{name} is now your portrait."
       title: Avatar changed
   profile_titles:
+    after_de:
+      elided: of %{post}
+      plain: of %{post}
     chosen:
       title: Title equipped
     ranks:

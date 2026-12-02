@@ -174,7 +174,7 @@ class BellsControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ "promotion:strategy:2", "promotion:archives:2", "daily:#{Time.current.utc.to_date.iso8601}" ],
       line_keys.grep(/\A(promotion|daily):/)
     assert_select "#{FRAME} li[data-bell-path='/fr/brothers/#{@hugo.token}'] a[href='/fr/brothers/#{@hugo.token}']",
-      text: /La Direction a le plaisir de vous affecter au poste de Archiviste junior\.\s+Voir/
+      text: /La Direction a le plaisir de vous affecter au poste d'Archiviste junior\.\s+Voir/
     get_bell
     assert_select "#{FRAME} li a", text: /Management is pleased to assign you to the post of Junior Strategist\.\s+See/
   end

@@ -136,7 +136,7 @@ module FeedHelper
   end
 
   def feed_promotion_sentence(item, links:, titles:)
-    t("feeds.show.promoted_html", name: feed_name(item.player, item.player_title, links:, titles:, supporter: item.player_supporter), post: feed_post(item.entry))
+    t("feeds.show.promoted_html", name: feed_name(item.player, item.player_title, links:, titles:, supporter: item.player_supporter), post: feed_post(item.entry), post_after_de: post_after_de(feed_post(item.entry)))
   end
 
   def feed_post(entry) = t("titles.#{entry.service}.#{entry.grade}")

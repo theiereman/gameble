@@ -89,7 +89,12 @@ module BellHelper
   def bell_promotion_line(promotion)
     path = brother_path(token: promotion.player_token)
     BellLine.new(key: "promotion:#{promotion.service}:#{promotion.grade}", path:, href: path,
-      sentence: t("shell.bell.promotion", post: t("titles.#{promotion.service}.#{promotion.grade}")), action: t("shell.bell.see"))
+      sentence: bell_promotion_sentence(promotion), action: t("shell.bell.see"))
+  end
+
+  def bell_promotion_sentence(promotion)
+    post = t("titles.#{promotion.service}.#{promotion.grade}")
+    t("shell.bell.promotion", post:, post_after_de: post_after_de(post))
   end
 
   def bell_reaction_subject(subject)

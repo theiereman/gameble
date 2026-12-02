@@ -899,7 +899,7 @@ class FeedsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".feed__entry:nth-child(1)" do
       assert_select ".feed__headline-kicker", "Promotion"
       assert_select ".feed__headline-title", "Archiviste"
-      assert_select ".feed__sentence", /Hugo.* a été promu au poste de Archiviste\./
+      assert_select ".feed__sentence", /Hugo.* a été promu au poste d'Archiviste\./
       assert_select ".feed__byline a[href=?]", brother_path(locale: :fr, token: @player.token)
     end
     assert_select ".feed__entry:nth-child(2)" do

@@ -19,4 +19,11 @@ class ProfileTitlesHelperTest < ActionView::TestCase
       assert_equal "Complétiste · Valve", profile_title_text(title("complete"))
     end
   end
+
+  test "de elides before a post starting with a vowel" do
+    I18n.with_locale(:fr) do
+      assert_equal "d'Archiviste", post_after_de("Archiviste")
+      assert_equal "de Comptable", post_after_de("Comptable")
+    end
+  end
 end
