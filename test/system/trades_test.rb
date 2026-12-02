@@ -1,11 +1,9 @@
 require "application_system_test_case"
 require_relative "../support/steam_sign_in"
 require_relative "../support/holdings"
-require_relative "../support/active_titles"
 
 class TradesTest < ApplicationSystemTestCase
   include Holdings
-  include ActiveTitles
   include SteamSignIn
 
   setup do

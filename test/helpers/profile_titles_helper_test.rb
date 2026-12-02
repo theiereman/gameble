@@ -1,22 +1,19 @@
 require "test_helper"
 
 class ProfileTitlesHelperTest < ActionView::TestCase
-  def title(rank, kind: "studio", params: { "studio" => "Valve" })
-    Game::ProfileTitles::Title.new(kind:, key: "valve", params:, rank:, season_number: 1)
-  end
-
-  test "a title names its rank and its set in English" do
+  test "a post and a staff title read alone in English" do
     I18n.with_locale(:en) do
-      assert_equal "Adept · Valve", profile_title_text(title("adept"))
-      assert_equal "Completionist · Valve", profile_title_text(title("complete"))
+      assert_equal "Junior Archivist", profile_title_text(Game::WornTitle::Post.new("archives", 2))
+      assert_equal "Archives Curator", profile_title_text(Game::WornTitle::Staff.new("administrator"))
+      assert_equal "Officer", profile_title_text(Game::WornTitle::Staff.new("moderator"))
     end
   end
 
-  test "a title names its rank and its set in French" do
+  test "a post and a staff title read alone in French" do
     I18n.with_locale(:fr) do
-      assert_equal "Adepte · Valve", profile_title_text(title("adept"))
-      assert_equal "Maître · Valve", profile_title_text(title("master"))
-      assert_equal "Complétiste · Valve", profile_title_text(title("complete"))
+      assert_equal "Responsable de la Bourse", profile_title_text(Game::WornTitle::Post.new("bourse", 5))
+      assert_equal "Conservateur des Archives", profile_title_text(Game::WornTitle::Staff.new("administrator"))
+      assert_equal "Officier", profile_title_text(Game::WornTitle::Staff.new("moderator"))
     end
   end
 

@@ -30,4 +30,71 @@ class Game::WornTitleTest < ActiveSupport::TestCase
 
     assert_equal [ @member.id ], Game::WornTitle.for_players([ @member, other ]).keys
   end
+
+  def display(player, value) = Game::PlayerState.where(player_id: player.id).update_all(title_display: value)
+
+  test "a member who chose no title wears none, and still holds their post" do
+    claim_days(@member, 1)
+    display(@member, "none")
+
+    assert_nil Game::WornTitle.call(@member)
+    assert_equal Game::WornTitle::Post.new("archives", 3), Game::WornTitle.post(@member)
+  end
+
+  test "a staff member who chose the staff title wears it, even with no claim in 30 days" do
+    moderator = accounts_players(:moderator)
+    display(moderator, "staff")
+
+    assert_equal Game::WornTitle::Staff.new("moderator"), Game::WornTitle.call(moderator)
+    assert_nil Game::WornTitle.post(moderator)
+  end
+
+  test "a staff member with an active post who chose the staff title wears the staff title, and still holds the post" do
+    moderator = accounts_players(:moderator)
+    claim_days(moderator, 1)
+    Game::ServiceGrade.create!(player_id: moderator.id, service: "exchanges", grade: 4)
+    Game::PlayerState.where(player_id: moderator.id).update_all(worn_service: "exchanges")
+    display(moderator, "staff")
+
+    assert_equal Game::WornTitle::Staff.new("moderator"), Game::WornTitle.call(moderator)
+    assert_equal Game::WornTitle::Post.new("exchanges", 4), Game::WornTitle.post(moderator)
+  end
+
+  test "a banned staff member who chose the staff title no longer wears it" do
+    moderator = accounts_players(:moderator)
+    display(moderator, "staff")
+    moderator.update!(banned_at: Time.current)
+
+    assert_nil Game::WornTitle.call(moderator)
+  end
+
+  test "a former staff member who chose the staff title falls back to their post" do
+    claim_days(@member, 1)
+    display(@member, "staff")
+
+    assert_equal Game::WornTitle::Post.new("archives", 3), Game::WornTitle.call(@member)
+  end
+
+  test "a player with no state row wears nothing" do
+    Game::PlayerState.where(player_id: @member.id).delete_all
+
+    assert_nil Game::WornTitle.call(@member)
+    assert_nil Game::WornTitle.post(@member)
+  end
+
+  test "the titles of several players come from one query" do
+    claim_days(@member, 1)
+    administrator = accounts_players(:administrator)
+    moderator = accounts_players(:moderator)
+    display(administrator, "staff")
+    queries = 0
+    count = ->(*, payload) { queries += 1 unless payload[:name] == "SCHEMA" }
+
+    titles = ActiveSupport::Notifications.subscribed(count, "sql.active_record") do
+      Game::WornTitle.for_players([ @member, administrator, moderator ])
+    end
+
+    assert_equal 1, queries
+    assert_equal({ @member.id => Game::WornTitle::Post.new("archives", 3), administrator.id => Game::WornTitle::Staff.new("administrator") }, titles)
+  end
 end

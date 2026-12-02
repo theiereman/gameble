@@ -1,6 +1,9 @@
 module Game
   class PlayerState < ApplicationRecord
     self.table_name = "game_player_states"
+    self.ignored_columns += %w[active_title_kind active_title_key active_title_rank]
+
+    TITLE_DISPLAYS = %w[post none staff].freeze
 
     def self.count_goals_completed(counts_by_player)
       counts_by_player.each do |player_id, count|

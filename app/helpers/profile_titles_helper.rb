@@ -1,8 +1,6 @@
 module ProfileTitlesHelper
   def profile_title_text(title)
-    return t("titles.#{title.service}.#{title.grade}") if title.is_a?(Game::WornTitle::Post)
-
-    t("profile_titles.title", rank: t("profile_titles.ranks.#{title.rank}"), set: SetLabel.for(title))
+    title.is_a?(Game::WornTitle::Staff) ? t("titles.staff.#{title.role}") : t("titles.#{title.service}.#{title.grade}")
   end
 
   def post_after_de(post)

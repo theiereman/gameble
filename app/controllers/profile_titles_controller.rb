@@ -3,14 +3,13 @@ class ProfileTitlesController < ApplicationController
 
   def update
     authorize :profile_title, :update?
-    rank, kind, key = params[:title].to_s.split(":", 3)
-    result = Game::ChooseProfileTitle.new.call(player: current_player, rank:, kind:, key:)
+    result = Game::ChooseTitleDisplay.new.call(player: current_player, display: params[:title].to_s)
 
     if result.success?
       announce(result.value!)
       refresh_or_redirect_to me_path, status: :see_other
     else
-      personalization_refused(Game::ChooseProfileTitle.failure_message(result.failure), code: result.failure.to_s)
+      personalization_refused(Game::ChooseTitleDisplay.failure_message(result.failure), code: result.failure.to_s)
     end
   end
 

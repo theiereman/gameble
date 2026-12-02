@@ -5,9 +5,9 @@ require_relative "../support/holdings"
 require_relative "../support/service_grades"
 require_relative "../support/steam_sign_in"
 
-# The title a player wears shows beside their name on the profile screens,
-# in the feed and on both sides of a trade, always through the one markup;
-# visitors of a public profile see the member's worn post.
+# The post or staff title a player wears shows beside their name on the
+# profile screens, in the settings, in the feed and on both sides of a trade,
+# always through the one markup.
 class ActiveTitleDisplayTest < ActionDispatch::IntegrationTest
   include ActiveTitles
   include GamePacks
@@ -15,7 +15,7 @@ class ActiveTitleDisplayTest < ActionDispatch::IntegrationTest
   include ServiceGrades
   include SteamSignIn
 
-  FRENCH_TEXT = "Adepte · Valve".freeze
+  FRENCH_TEXT = "Archiviste junior".freeze
 
   setup do
     @alice = accounts_players(:player)
@@ -60,12 +60,7 @@ class ActiveTitleDisplayTest < ActionDispatch::IntegrationTest
     assert_empty shown
   end
 
-  test "a visitor sees no chosen set title, and no post of a member with no daily bonus in 30 days" do
-    earn_title(@bob)
-
-    get brother_path(locale: :en, token: @bob.token)
-    assert_empty shown
-
+  test "a member with no daily bonus in 30 days shows no post" do
     claim_days(@bob, 14, last: 31.days.ago.utc.to_date)
     complete_sets(@bob, 1)
     Game::GradeMembersJob.perform_now(now: 31.days.ago)
@@ -75,8 +70,22 @@ class ActiveTitleDisplayTest < ActionDispatch::IntegrationTest
     assert_empty shown
   end
 
-  test "the settings show the signed-in player's own title" do
-    earn_title(@alice)
+  test "a player holding only set tiers shows no title anywhere" do
+    Game::SetTier.insert_all!([ { player_id: @bob.id, set_id: catalog_sets(:valve_one).id, tier: "silver", reached_by: "trade", reached_at: Time.current } ])
+    open_epic(@bob)
+    propose_trade
+    sign_in(@alice)
+
+    get friend_profile_path(locale: :en, token: @bob.token)
+    assert_empty shown
+    get feed_path(locale: :en)
+    assert_empty shown
+    get trades_path(locale: :en)
+    assert_empty shown
+  end
+
+  test "the settings show the signed-in player's own post" do
+    wear_post(@alice)
     sign_in(@alice)
 
     get settings_path(locale: :en)
@@ -84,8 +93,8 @@ class ActiveTitleDisplayTest < ActionDispatch::IntegrationTest
     assert_equal [ ACTIVE_TITLE_TEXT ], shown(".settings-summary .profile-title")
   end
 
-  test "a friend's profile frame shows their title" do
-    earn_title(@bob)
+  test "a friend's profile frame shows their post" do
+    wear_post(@bob)
     sign_in(@alice)
 
     get friend_profile_path(locale: :fr, token: @bob.token)
@@ -93,8 +102,8 @@ class ActiveTitleDisplayTest < ActionDispatch::IntegrationTest
     assert_equal [ FRENCH_TEXT ], shown(".friend-profile__head .profile-title")
   end
 
-  test "a feed line shows the title of the player it names, in English and in French" do
-    earn_title(@alice)
+  test "a feed line shows the post of the player it names, in English and in French" do
+    wear_post(@alice)
     open_epic(@alice)
     open_epic(@bob)
 
@@ -105,10 +114,19 @@ class ActiveTitleDisplayTest < ActionDispatch::IntegrationTest
     assert_equal [ FRENCH_TEXT ], shown(".feed__sentence .profile-title").uniq
   end
 
-  test "the feed reads the tiers of all the players it names in one query" do
-    [ @alice, @bob ].each { earn_title(it) && open_epic(it) }
+  test "a feed line shows the staff title a moderator chose" do
+    Game::ChooseTitleDisplay.new.call(player: @bob, display: "staff").value!
+    open_epic(@bob)
+
+    get feed_path(locale: :fr)
+
+    assert_equal [ "Officier" ], shown(".feed__sentence .profile-title").uniq
+  end
+
+  test "the feed reads the titles of all the players it names in one query" do
+    [ @alice, @bob ].each { wear_post(it) && open_epic(it) }
     queries = []
-    count = ->(*, payload) { queries << payload[:sql] if payload[:name] == "Game::ProfileTitles" }
+    count = ->(*, payload) { queries << payload[:sql] if payload[:sql].include?("title_display") }
 
     ActiveSupport::Notifications.subscribed(count, "sql.active_record") { get feed_path(locale: :en) }
 
@@ -116,9 +134,9 @@ class ActiveTitleDisplayTest < ActionDispatch::IntegrationTest
     assert_equal [ ACTIVE_TITLE_TEXT ], shown(".feed__sentence .profile-title").uniq
   end
 
-  test "a trade shows the friend's title on their side and the signed-in player's on their own" do
-    earn_title(@alice)
-    earn_title(@bob)
+  test "a trade shows the friend's post on their side and the signed-in player's on their own" do
+    wear_post(@alice)
+    wear_post(@bob)
     propose_trade
     sign_in(@alice)
 
@@ -129,7 +147,7 @@ class ActiveTitleDisplayTest < ActionDispatch::IntegrationTest
   end
 
   test "a trade side shows no title for a player who wears none" do
-    earn_title(@alice)
+    wear_post(@alice)
     propose_trade
     sign_in(@alice)
 

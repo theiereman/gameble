@@ -81,7 +81,7 @@ module Game
     private_class_method :prices
 
     def self.titled(items)
-      titles = ActiveProfileTitle.for_players(items.flat_map { [ it.player, it.partner ] }.compact.uniq)
+      titles = WornTitle.for_players(items.flat_map { [ it.player, it.partner ] }.compact.uniq)
       supported(priced(items)).map { it.with(player_title: (titles[it.player.id] if it.player), partner_title: (titles[it.partner.id] if it.partner)) }
     end
     private_class_method :titled

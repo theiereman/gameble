@@ -16,7 +16,7 @@ class SettingsController < ApplicationController
     @asks_to_go_private = flash[:confirm_private].present?
     @deletion_note = Game::Market::DeletionNote.call(player: current_player)
     @card_count = Game::CollectionSummary.call(current_player).distinct_cards
-    @active_title = Game::ActiveProfileTitle.call(current_player)
+    @active_title = Game::WornTitle.call(current_player)
     @identities = Accounts::IdentitiesOf.call(current_player)
     steam_linked = @identities.any? { it.provider == "steam" }
     @name_editable = !steam_linked

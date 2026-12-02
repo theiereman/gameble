@@ -1,11 +1,9 @@
 require "test_helper"
-require_relative "../support/catalog_seeds"
-require_relative "../support/game_sets"
+require_relative "../support/active_titles"
 require_relative "../support/steam_sign_in"
 
 class OwnProfilesControllerTest < ActionDispatch::IntegrationTest
-  include CatalogSeeds
-  include GameSets
+  include ActiveTitles
   include SteamSignIn
 
   setup do
@@ -18,12 +16,6 @@ class OwnProfilesControllerTest < ActionDispatch::IntegrationTest
       Game::Holding.create!(player_id: @player.id, card_season_id: id, quantity: 1)
       Game::AddToShowcase.new.call(player: @player, card_season_id: id).value!
     end
-  end
-
-  def earn_valve_titles
-    season, cards = published_cards(5)
-    set_id = insert_set(cards, { novice: 1, adept: 3, complete: 5 }, kind: "studio", key: "valve", params: { "studio" => "Valve" }, season:)
-    Game::SetTier.insert_all!(%w[novice adept].map { |tier| { player_id: @player.id, set_id:, tier:, reached_by: "trade", reached_at: Time.current } })
   end
 
   def written_statements(&request)
@@ -92,7 +84,7 @@ class OwnProfilesControllerTest < ActionDispatch::IntegrationTest
     assert_select "[style]", false
   end
 
-  test "the settings are one tap away in the header menu, no link leads to a former Me screen, and with no title earned the title sheet offers only no title and says how to earn one" do
+  test "the settings are one tap away in the header menu, no link leads to a former Me screen, and with no post the title sheet offers no choice and says how to earn one" do
     sign_in(@player)
 
     get me_path(locale: :en)
@@ -100,9 +92,8 @@ class OwnProfilesControllerTest < ActionDispatch::IntegrationTest
     assert_select "#player-menu a[href='/en/settings']", 1
     assert_select "main a[href='/en/personalization']", false
     assert_select "main a[href^='https://buymeacoffee.com']", false
-    assert_select "#me-title-sheet button.filter-chip", 1
-    assert_select "#me-title-sheet button.filter-chip[aria-current=true]", "No title"
-    assert_select "#me-title-sheet .me-sheet__note", /Reach a tier of a set/
+    assert_select "#me-title-sheet button.filter-chip", 0
+    assert_select "#me-title-sheet .me-sheet__note", "No post yet. Rise in a service to earn one."
   end
 
   test "no tab leads to the profile any more, and its phone header is the top-level one" do
@@ -128,36 +119,63 @@ class OwnProfilesControllerTest < ActionDispatch::IntegrationTest
     assert_equal "RPG", rpg.at_css(".me-opener__value").text
   end
 
-  test "the title sheet offers no title, then the earned titles grouped by rank, the worn one current, each a form" do
-    earn_valve_titles
-    Game::ChooseProfileTitle.new.call(player: @player, rank: "adept", kind: "studio", key: "valve").value!
+  test "the title sheet offers the member's post, worn and current, then no title as a form" do
+    wear_post(@player)
     sign_in(@player)
 
     get me_path(locale: :fr)
 
-    assert_select ".profile-band .profile-band__title", "Adepte · Valve"
-    assert_select ".me-customize a[href='#me-title-sheet'] .me-opener__value.profile-title", "Adepte · Valve"
-    assert_select "#me-title-sheet .me-sheet__intro", "Votre titre s'affiche sur votre profil, dans le fil d'activité et dans vos échanges."
-    assert_equal [ "Adepte", "Novice" ], css_select("#me-title-sheet .me-sheet__heading").map(&:text)
-    assert_equal [ "Aucun titre", "Adepte · Valve", "Novice · Valve" ], css_select("#me-title-sheet button.filter-chip").map { it.text.strip }
-    assert_equal [ "", "novice:studio:valve" ], css_select("#me-title-sheet form input[name=title]").map { it["value"] }
-    assert_select "#me-title-sheet form[action='/fr/personalization/title'] input[name=_method][value=patch]", 2
+    assert_select ".profile-band .profile-band__title", "Archiviste junior"
+    assert_select ".me-customize a[href='#me-title-sheet'] .me-opener__value.profile-title", "Archiviste junior"
+    assert_select "#me-title-sheet .me-sheet__intro", "Votre poste s'affiche sur votre profil, dans le fil d'activité et dans vos échanges."
+    assert_equal [ "Mon poste : Archiviste junior", "Aucun titre" ], css_select("#me-title-sheet button.filter-chip").map { it.text.strip }
+    assert_equal [ "none" ], css_select("#me-title-sheet form input[name=title]").map { it["value"] }
+    assert_select "#me-title-sheet form[action='/fr/personalization/title'] input[name=_method][value=patch]", 1
     assert_select "#me-title-sheet button[aria-current=true]", 1
-    assert_select "#me-title-sheet button[type=button][aria-current=true][data-action='bottom-sheet#close']", "Adepte · Valve"
+    assert_select "#me-title-sheet button[type=button][aria-current=true][data-action='bottom-sheet#close']", "Mon poste : Archiviste junior"
     assert_select "#me-title-sheet form button[aria-current]", false
     assert_select "#me-title-sheet .me-sheet__note", false
   end
 
+  test "a staff member's title sheet adds their staff title, and a staff member with no post also reads the no post line" do
+    moderator = accounts_players(:moderator)
+    sign_in(moderator)
+
+    get me_path(locale: :en)
+
+    assert_equal [ "No title", "Officer" ], css_select("#me-title-sheet button.filter-chip").map { it.text.strip }
+    assert_select "#me-title-sheet button[type=button][aria-current=true]", "No title"
+    assert_select "#me-title-sheet form input[name=title][value=staff]", 1
+    assert_select "#me-title-sheet .me-sheet__note", "No post yet. Rise in a service to earn one."
+  end
+
+  test "a staff member with a post who wears the staff title is offered all three, the staff title current, on Me and on the sheet's own page" do
+    moderator = accounts_players(:moderator)
+    wear_post(moderator)
+    Game::ChooseTitleDisplay.new.call(player: moderator, display: "staff").value!
+    sign_in(moderator)
+
+    [ me_path(locale: :en), me_sheet_path(:title, locale: :en) ].each do |path|
+      get path
+
+      assert_equal [ "My post: Junior Archivist", "No title", "Officer" ], css_select("#me-title-sheet button.filter-chip").map { it.text.strip }
+      assert_select "#me-title-sheet button[type=button][aria-current=true]", count: 1, text: "Officer"
+      assert_equal %w[post none], css_select("#me-title-sheet form input[name=title]").map { it["value"] }
+      assert_select "#me-title-sheet .me-sheet__note", false
+    end
+  end
+
   test "a chosen title comes back on Me with its toast and the focus on the title" do
-    earn_valve_titles
+    wear_post(@player)
+    Game::ChooseTitleDisplay.new.call(player: @player, display: "none").value!
     sign_in(@player)
 
-    patch personalization_title_path(locale: :en), params: { title: "adept:studio:valve" }
+    patch personalization_title_path(locale: :en), params: { title: "post" }
 
     assert_redirected_to me_path(locale: :en)
     follow_redirect!
     assert_select ".toast", /Title equipped/
-    assert_select "a[href='#me-title-sheet'][autofocus] .me-opener__value", "Adept · Valve"
+    assert_select "a[href='#me-title-sheet'][autofocus] .me-opener__value", ACTIVE_TITLE_TEXT
     assert_select "[autofocus]", 1
   end
 
@@ -210,19 +228,19 @@ class OwnProfilesControllerTest < ActionDispatch::IntegrationTest
     assert_select ".profile-stage a[href$='/me/showcase'], [data-controller=stage-order]", false
   end
 
-  test "a visitor of the owner's profile sees the same name and showcase order, with no opener, back or sheet" do
-    earn_valve_titles
-    Game::ChooseProfileTitle.new.call(player: @player, rank: "adept", kind: "studio", key: "valve").value!
+  test "a visitor of the owner's profile sees the same name, title and showcase order, with no opener, back or sheet" do
+    wear_post(@player)
     choose(:portal_one, :common_card_one)
     Game::MoveShowcaseCard.new.call(player: @player, card_season_id: catalog_card_seasons(:common_card_one).id, direction: "earlier").value!
     sign_in(@player)
     get me_path(locale: :en)
-    mine = [ css_select("h1#profile-heading").text, stage_slugs.first(2) ]
+    mine = [ css_select("h1#profile-heading").text, css_select(".profile-band__title").text, stage_slugs.first(2) ]
 
     sign_in(accounts_players(:moderator))
     get brother_path(locale: :en, token: @player.token)
 
-    assert_equal mine, [ css_select("h1#profile-heading").text, stage_slugs.first(2) ]
+    assert_equal mine, [ css_select("h1#profile-heading").text, css_select(".profile-band__title").text, stage_slugs.first(2) ]
+    assert_equal ACTIVE_TITLE_TEXT, mine[1]
     assert_equal %w[tin-soldier portal], stage_slugs.first(2)
     assert_select ".me-opener, .me-back-opener, dialog.bottom-sheet, .back-picker, template[data-me-target]", false
     assert_select "[data-controller~=me]", false

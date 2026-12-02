@@ -155,16 +155,7 @@ module FeedHelper
     safe_join([ shown, (feed_rank(title) if titles) ].compact, " ")
   end
 
-  def feed_rank(title)
-    return unless title
-
-    rank = tag.span(class: "feed__rank-name") do
-      safe_join([ (rank_mark(title.rank, class: "feed__rank-mark") if rank_tier?(title.rank)), t("profile_titles.ranks.#{title.rank}") ].compact)
-    end
-    tag.span(class: [ "profile-title", "feed__rank", "feed__rank--#{title.rank}" ]) do
-      safe_join([ rank, tag.span("·", class: "feed__rank-dot"), tag.span(SetLabel.for(title), class: "feed__rank-set") ], " ")
-    end
-  end
+  def feed_rank(title) = active_title_tag(title, class_name: "feed__rank")
 
   def feed_game(card, links:)
     return tag.strong(card.title) unless links

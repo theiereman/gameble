@@ -1,13 +1,15 @@
-# Gives a player an earned profile title and, optionally, makes it their
-# active one: the Adept rank of the fixture Valve studio set.
+require_relative "service_grades"
+
+# Makes a player wear a post: a daily bonus claimed today, a grade in a
+# service, and that service worn.
 module ActiveTitles
-  ACTIVE_TITLE_TEXT = "Adept · Valve".freeze
+  include ServiceGrades
 
-  def earn_title(player, equip: true)
-    set_id = valve_set_id
-    Game::SetTier.insert_all!([ { player_id: player.id, set_id:, tier: "silver", reached_by: "trade", reached_at: Time.current } ])
-    Game::ChooseProfileTitle.new.call(player:, rank: "adept", kind: "studio", key: "valve").value! if equip
+  ACTIVE_TITLE_TEXT = "Junior Archivist".freeze
+
+  def wear_post(player, service: "archives", grade: 2)
+    claim_days(player, 1)
+    Game::ServiceGrade.insert_all!([ { player_id: player.id, service:, grade: } ])
+    Game::PlayerState.upsert({ player_id: player.id, worn_service: service }, unique_by: :player_id)
   end
-
-  def valve_set_id = catalog_sets(:valve_one).id
 end

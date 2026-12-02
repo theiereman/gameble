@@ -1,6 +1,5 @@
 require "application_system_test_case"
-require_relative "../support/catalog_seeds"
-require_relative "../support/game_sets"
+require_relative "../support/active_titles"
 require_relative "../support/steam_sign_in"
 
 # The Me page: the player's own profile, its title and card back each changed
@@ -8,8 +7,7 @@ require_relative "../support/steam_sign_in"
 # its own screen and reordered by dragging the cards of its stage, by mouse
 # or by a held touch, the result shown at once.
 class MePageTest < ApplicationSystemTestCase
-  include CatalogSeeds
-  include GameSets
+  include ActiveTitles
   include SteamSignIn
 
   PHONE = [ 390, 844 ].freeze
@@ -55,12 +53,6 @@ class MePageTest < ApplicationSystemTestCase
       Game::Holding.create!(player_id: @player.id, card_season_id: card.id, quantity: 1)
       Game::AddToShowcase.new.call(player: @player, card_season_id: card.id).value!
     end
-  end
-
-  def earn_titles
-    season, cards = published_cards(5)
-    set_id = insert_set(cards, { novice: 1, adept: 3, complete: 5 }, kind: "studio", key: "valve", params: { "studio" => "Valve" }, season:)
-    Game::SetTier.insert_all!(%w[novice adept].map { |tier| { player_id: @player.id, set_id:, tier:, reached_by: "trade", reached_at: Time.current } })
   end
 
   SLOT = ".profile-stage__slot[data-stage-order-target=slot]"
@@ -189,24 +181,25 @@ class MePageTest < ApplicationSystemTestCase
     assert_equal [ first, second ], Game::ChosenShowcase.call(@player).map { Catalog::CardViews.call([ it ], locale: :en)[it].title }
   end
 
-  test "a title chosen in its sheet shows in the band with its toast, and no title removes it" do
-    earn_titles
+  test "no title chosen in its sheet empties the band with its toast, and the post brings it back" do
+    wear_post(@player)
     sign_in_to_me
-    assert_selector "#{TITLE_OPENER} .me-opener__value", text: "Choose a title"
+    assert_selector ".profile-band .profile-band__title", text: ACTIVE_TITLE_TEXT
 
     open_sheet(TITLE_OPENER, "me-title-sheet")
-    within("#me-title-sheet") { click_on "Adept · Valve" }
-
-    assert_selector ".toast", text: "TITLE EQUIPPED"
-    assert_selector ".profile-band .profile-band__title", text: "Adept · Valve"
-    assert_no_selector "dialog#me-title-sheet", visible: true
-
-    open_sheet(TITLE_OPENER, "me-title-sheet")
-    assert_selector "#me-title-sheet button[aria-current=true]", text: /\AAdept · Valve\z/i
     within("#me-title-sheet") { click_on "No title" }
 
     assert_selector ".toast", text: "TITLE REMOVED"
+    assert_no_selector ".profile-band .profile-band__title"
     assert_selector "#{TITLE_OPENER} .me-opener__value", text: "Choose a title"
+    assert_no_selector "dialog#me-title-sheet", visible: true
+
+    open_sheet(TITLE_OPENER, "me-title-sheet")
+    assert_selector "#me-title-sheet button[aria-current=true]", text: /\ANo title\z/i
+    within("#me-title-sheet") { click_on "My post: #{ACTIVE_TITLE_TEXT}" }
+
+    assert_selector ".toast", text: "TITLE EQUIPPED"
+    assert_selector ".profile-band .profile-band__title", text: ACTIVE_TITLE_TEXT
   end
 
   test "a back equipped in its sheet shows in the band's preview at once, the page kept, and stays in the preview once the page is restored from the cache by Back, equipping going on from there" do

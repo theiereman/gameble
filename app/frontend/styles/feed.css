@@ -151,68 +151,19 @@
   font: var(--font-body);
 }
 
-/* A worn title: the rank's mark and name in its colour, a square dot, the set. */
+/* A worn title beside the name, cut short on a narrow line. */
 .feed__rank {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
+  display: inline-block;
   margin-left: var(--space-1);
   color: var(--color-muted);
   font: var(--font-label);
   letter-spacing: var(--tracking-label);
   text-transform: uppercase;
   max-width: 100%;
-  white-space: nowrap;
-  vertical-align: 1px;
-}
-
-.feed__rank-set {
-  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-
-.feed__rank-name {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  color: var(--feed-rank);
-}
-
-.feed__rank-dot {
-  font-size: 0;
-}
-
-.feed__rank-dot::before {
-  content: "";
-  display: block;
-  width: 4px;
-  height: 4px;
-  background: var(--color-line);
-}
-
-.feed__rank--novice {
-  --feed-rank: var(--color-rarity-commune);
-}
-
-.feed__rank--apprentice {
-  --feed-rank: var(--color-rarity-peu-commune);
-}
-
-.feed__rank--adept {
-  --feed-rank: var(--color-rarity-rare);
-}
-
-.feed__rank--expert {
-  --feed-rank: var(--color-rarity-epique);
-}
-
-.feed__rank--master {
-  --feed-rank: var(--color-gold);
-}
-
-.feed__rank--complete {
-  --feed-rank: var(--color-lime);
+  white-space: nowrap;
+  vertical-align: bottom;
 }
 
 .feed__sentence strong,

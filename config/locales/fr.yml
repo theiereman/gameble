@@ -2022,10 +2022,10 @@ fr:
       fraction: "%{count} sur %{total}"
       profile_title:
         heading: "Titre de profil"
-        intro: "Votre titre s'affiche sur votre profil, dans le fil d'activité et dans vos échanges."
+        intro: "Votre poste s'affiche sur votre profil, dans le fil d'activité et dans vos échanges."
         none: "Aucun titre"
-        pages_label: "Autres titres"
-        empty: "Aucun titre pour l'instant. Atteignez un palier d'un set, ou complétez-le, pour en gagner un."
+        post: "Mon poste : %{post}"
+        no_post: "Aucun poste pour l'instant. Montez en grade dans un service pour en obtenir un."
   own_profiles:
     avatar_sheet:
       heading: "Avatar"
@@ -2181,17 +2181,9 @@ fr:
       plain: "de %{post}"
     chosen:
       title: "Titre équipé"
-    ranks:
-      adept: Adepte
-      apprentice: Apprenti
-      complete: Complétiste
-      expert: Expert
-      master: Maître
-      novice: Novice
     removed:
       text: "Votre profil n'affiche plus de titre."
       title: "Titre retiré"
-    title: "%{rank} · %{set}"
   titles:
     archives:
       '2': Archiviste junior
@@ -2213,6 +2205,9 @@ fr:
       '3': Cartographe
       '4': Cartographe senior
       '5': Responsable de l'Exploration
+    staff:
+      administrator: "Conservateur des Archives"
+      moderator: "Officier"
     strategy:
       '2': Stratège junior
       '3': Stratège
@@ -5563,7 +5558,8 @@ fr:
       too_many_games: "50 JEUX AU PLUS · Retirez un jeu pour en ajouter un autre."
       too_many_sets: "10 SETS AU PLUS · Retirez un set pour en créer un autre."
       showcase_full: "Vitrine pleine : retirez une carte pour en ajouter une autre."
-      title_not_earned: "Vous n'avez pas gagné ce titre."
+      not_staff: "Seule l'équipe peut porter un titre d'équipe."
+      unknown_title: "Ce titre n'existe pas."
       back_locked: "Ce dos de carte est encore verrouillé."
       avatar_locked: "Cet avatar est encore verrouillé."
       unknown_avatar: "Cet avatar n'existe pas."

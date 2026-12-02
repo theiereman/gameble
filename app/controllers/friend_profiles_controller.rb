@@ -8,7 +8,7 @@ class FriendProfilesController < ApplicationController
     end
 
     @presence = Game::FriendsPresence.of(@owner)
-    @owner_title = Game::ActiveProfileTitle.call(@owner)
+    @owner_title = Game::WornTitle.call(@owner)
     @trades_closed = :own_profile_private unless Game::Visibility.open_to_friends?(current_player)
     @open_trade_count = Game::OpenTradeCountsByFriend.call(current_player).fetch(@owner.id, 0)
     @distinct_cards = Game::HeldGames.count(@owner)
