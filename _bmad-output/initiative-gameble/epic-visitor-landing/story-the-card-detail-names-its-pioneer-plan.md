@@ -3,7 +3,7 @@ title: 'The card detail names its pioneer'
 type: 'feature'
 ticket: '13'
 created: '2026-10-21'
-status: 'built'
+status: done
 baseline_revision: '8e8d585f3f1224526e2a84aaec1883d9dd195c13'
 route: 'full'
 route_source: 'auto'

@@ -3,7 +3,7 @@ title: 'The all cards grid loads its next page on scroll'
 type: 'feature'
 ticket: 15
 created: '2026-10-24'
-status: 'built'
+status: done
 baseline_revision: '8dcacbf74d26517c0b7a5f4eb95dbb3ea42e003f'
 route: 'full'
 route_source: 'auto'

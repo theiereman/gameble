@@ -3,7 +3,7 @@ title: 'Buy order screen shows the card, drops its noise, and reprices an open o
 type: 'feature'
 ticket: ''
 created: '2026-11-25'
-status: 'built'
+status: done
 baseline_revision: 'e56f996d1a3796150f7e8b15440024a4ec3b6d2c'
 route: 'full'
 route_source: 'auto'

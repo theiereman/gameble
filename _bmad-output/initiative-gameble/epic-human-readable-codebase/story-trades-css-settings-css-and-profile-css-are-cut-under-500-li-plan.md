@@ -3,7 +3,7 @@ title: 'trades.css, settings.css and profile.css are cut under 500 lines'
 type: 'refactor'
 ticket: '24'
 created: '2026-10-27'
-status: 'built'
+status: done
 baseline_revision: '8893d6e8'
 route: 'oneshot'
 route_source: 'auto'

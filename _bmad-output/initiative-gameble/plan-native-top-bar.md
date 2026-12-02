@@ -3,7 +3,7 @@ title: 'Native top bar for the iOS and Android apps'
 type: 'feature'
 ticket: ''
 created: '2026-11-06'
-status: 'built'
+status: done
 baseline_revision: '91c7c81e07290cd1fb4b7940cffa294b7bb07adf'
 route: 'full'
 route_source: 'auto'

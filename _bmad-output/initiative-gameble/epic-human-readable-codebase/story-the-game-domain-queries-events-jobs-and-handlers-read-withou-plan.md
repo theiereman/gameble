@@ -3,7 +3,7 @@ title: 'The game domain: queries, events, jobs and handlers read without comment
 type: 'refactor'
 ticket: 5
 created: '2026-10-27'
-status: 'built'
+status: done
 baseline_revision: '0db736ce'
 route: 'full'
 route_source: 'auto'

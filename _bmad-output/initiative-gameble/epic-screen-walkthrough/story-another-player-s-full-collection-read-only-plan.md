@@ -3,7 +3,7 @@ title: 'Another player''s full collection, read-only'
 type: 'feature'
 ticket: '7'
 created: '2026-10-22'
-status: 'built'
+status: done
 baseline_revision: '9598184bf26f445fb2206e61a180a71c1feec8e9'
 route: 'full'
 route_source: 'auto'

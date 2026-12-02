@@ -3,7 +3,7 @@ title: 'A feed entry is rebuilt for balance and legible parts'
 type: 'feature'
 ticket: '32'
 created: '2026-10-26'
-status: 'built'
+status: done
 baseline_revision: 'a07c0b6492aad72454a5d2911bc8b4cd032d17d5'
 route: 'full'
 route_source: 'auto'

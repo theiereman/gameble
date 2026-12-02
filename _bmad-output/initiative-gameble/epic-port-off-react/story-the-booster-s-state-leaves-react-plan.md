@@ -3,7 +3,7 @@ title: "The booster's state leaves React"
 type: 'refactor'
 ticket: '2'
 created: '2026-10-26'
-status: 'built'
+status: done
 baseline_revision: 'd00573be8fc5ecc224a5c85b171dcae8af31eb7e'
 route: 'full'
 route_source: 'auto'

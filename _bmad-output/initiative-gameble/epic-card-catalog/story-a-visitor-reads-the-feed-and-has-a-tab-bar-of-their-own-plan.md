@@ -3,7 +3,7 @@ title: 'A visitor reads the feed and has a tab bar of their own'
 type: 'feature'
 ticket: 9
 created: '2026-10-20'
-status: 'built'
+status: done
 baseline_revision: '222a91c41b7a323e6953b0838709ad11c06d19c9'
 route: 'full'
 route_source: 'auto'

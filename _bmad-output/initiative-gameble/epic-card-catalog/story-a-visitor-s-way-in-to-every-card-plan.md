@@ -3,7 +3,7 @@ title: "A visitor's way in to every card"
 type: 'feature'
 ticket: 5
 created: '2026-10-20'
-status: 'built'
+status: done
 baseline_revision: 'd87874b691b53cac4b30219b93ea52d7b860bb2b'
 route: 'full'
 route_source: 'auto'

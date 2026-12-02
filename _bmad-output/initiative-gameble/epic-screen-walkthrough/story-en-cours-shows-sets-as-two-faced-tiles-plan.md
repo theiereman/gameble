@@ -3,7 +3,7 @@ title: 'EN COURS shows sets as two-faced tiles'
 type: 'feature'
 ticket: '34'
 created: '2026-10-26'
-status: 'built'
+status: done
 baseline_revision: '12e9f09cb3f5325240e607365ed209b016fb4402'
 route: 'full'
 route_source: 'auto'

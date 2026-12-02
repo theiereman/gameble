@@ -3,7 +3,7 @@ title: 'booster.css and booster-layouts.css are cut under 500 lines'
 type: 'refactor'
 ticket: '22'
 created: '2026-10-27'
-status: 'built'
+status: done
 baseline_revision: '0db736ce'
 route: 'oneshot'
 route_source: 'auto'

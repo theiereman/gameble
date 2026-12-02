@@ -3,7 +3,7 @@ title: 'A card not owned shows its face in the grid'
 type: 'feature'
 ticket: 2
 created: '2026-10-20'
-status: 'built'
+status: done
 baseline_revision: 'c3fd99438ce45f5723b393ed8be055d400697201'
 route: 'full'
 route_source: 'auto'

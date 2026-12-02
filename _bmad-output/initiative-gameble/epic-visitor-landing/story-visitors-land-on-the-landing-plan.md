@@ -3,7 +3,7 @@ title: 'Visitors land on the landing'
 type: 'feature'
 ticket: '15'
 created: '2026-10-22'
-status: 'built'
+status: done
 baseline_revision: '8cd2a530e557d62038cfd2cec01a2f68429a8110'
 route: 'oneshot'
 route_source: 'auto'

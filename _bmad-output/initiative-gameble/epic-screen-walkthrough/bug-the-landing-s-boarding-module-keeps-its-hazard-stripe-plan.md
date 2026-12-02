@@ -3,7 +3,7 @@ title: "The landing's boarding module keeps its hazard stripe"
 type: 'bugfix' # feature | bugfix | refactor | chore
 ticket: '12' # the entry id from the ticket tree, or the story file's stem when the entry has no id; empty outside it
 created: '2026-10-25'
-status: 'built'
+status: done
 baseline_revision: '9ec8aeb2f7bf1a6c773285d98ede884bb63f0144' # the commit the work starts from, set before any code change
 route: 'oneshot' # oneshot | full — set by step-02
 route_source: 'pinned' # pinned | auto — set with route by step-02

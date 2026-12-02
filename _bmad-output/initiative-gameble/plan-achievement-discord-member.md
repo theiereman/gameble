@@ -3,7 +3,7 @@ title: 'An achievement for joining the gameble Discord, checked by a bot'
 type: 'feature'
 ticket: ''
 created: '2026-11-16'
-status: 'built'
+status: done
 baseline_revision: '35c3e6b8835320a660ca5c59ba1c7b4881d32553'
 route: 'full'
 route_source: 'auto'

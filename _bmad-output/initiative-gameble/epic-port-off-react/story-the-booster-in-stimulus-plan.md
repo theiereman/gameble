@@ -3,7 +3,7 @@ title: 'The booster in Stimulus'
 type: 'refactor'
 ticket: '3'
 created: '2026-10-26'
-status: 'built'
+status: done
 baseline_revision: '626e1fea619aaa9056d537b30f45222a544b1aaa'
 route: 'full'
 route_source: 'auto'

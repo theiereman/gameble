@@ -3,7 +3,7 @@ title: 'Prevent backfills from recreating rows for deleted accounts'
 type: 'bugfix'
 ticket: ''
 created: '2026-10-14'
-status: 'built'
+status: done
 baseline_revision: '703461af681624b8a41f7749eb33c15dd5b74417'
 route: 'oneshot'
 route_source: 'auto'

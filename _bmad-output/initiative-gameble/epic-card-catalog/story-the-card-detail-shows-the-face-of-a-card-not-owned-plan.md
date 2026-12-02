@@ -3,7 +3,7 @@ title: 'The card detail shows the face of a card not owned'
 type: 'feature'
 ticket: 3
 created: '2026-10-20'
-status: 'built'
+status: done
 baseline_revision: '3dfbe28a193dfc9d68641485ea063975fccbe8ae'
 route: 'full'
 route_source: 'auto'

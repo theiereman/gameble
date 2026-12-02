@@ -3,7 +3,7 @@ title: 'The landing shows the season and the weekly goal'
 type: 'feature'
 ticket: '5'
 created: '2026-10-22'
-status: 'built'
+status: done
 baseline_revision: 'c940aa7ff17cb1e53edeb87ca19b885cde10d5ab'
 route: 'full'
 route_source: 'auto'

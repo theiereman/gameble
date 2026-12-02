@@ -3,7 +3,7 @@ title: 'Achievements for viewing other players profiles and for being visited'
 type: 'feature'
 ticket: ''
 created: '2026-11-16'
-status: 'built'
+status: done
 baseline_revision: 'f52152da042e182e074d8bedd24a2769b385fc1a'
 route: 'full'
 route_source: 'auto'

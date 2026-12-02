@@ -3,7 +3,7 @@ title: 'The rarity legend shows copies and stays current after an opening'
 type: 'bugfix'
 ticket: ''
 created: '2026-11-09'
-status: 'built'
+status: done
 baseline_revision: '2d352fb9b4a18dcac15e93ca6752a7f7ce5600d8'
 route: 'full'
 route_source: 'auto'

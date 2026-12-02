@@ -3,7 +3,7 @@ title: 'Archive shop loses its noise, the showcase shows 2 or 5 cards, and wante
 type: 'feature'
 ticket: ''
 created: '2026-11-25'
-status: 'built'
+status: done
 baseline_revision: 'cc8a229475025ac746877cc901ec8972b1e6de17'
 route: 'full'
 route_source: 'auto'

@@ -3,7 +3,7 @@ title: 'A code-contribution achievement the author grants from the back office'
 type: 'feature'
 ticket: ''
 created: '2026-11-16'
-status: 'built'
+status: done
 baseline_revision: 'fd5b3df20764746a9f457dca184ccbb58ed1d892'
 route: 'full'
 route_source: 'auto'

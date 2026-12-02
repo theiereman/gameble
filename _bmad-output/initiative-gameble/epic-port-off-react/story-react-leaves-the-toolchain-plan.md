@@ -3,7 +3,7 @@ title: 'React leaves the toolchain'
 type: 'chore'
 ticket: '4'
 created: '2026-10-26'
-status: 'built'
+status: done
 baseline_revision: '753912c05633dbf70f0c031480d8192c4aa36fd6'
 route: 'oneshot'
 route_source: 'auto'

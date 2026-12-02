@@ -3,7 +3,7 @@ title: 'The friendship action on a profile'
 type: 'feature'
 ticket: 6
 created: '2026-10-21'
-status: 'built'
+status: done
 baseline_revision: 'ba180afc3bff9c8df6cd7972c18d3697e1868a09'
 route: 'full'
 route_source: 'auto'

@@ -3,7 +3,7 @@ title: 'The weekly mission target follows what the community did the week before
 type: 'feature'
 ticket: ''
 created: '2026-11-13'
-status: 'built'
+status: done
 baseline_revision: '13f81b2371d2a27fcc61f00a6569748bd83a9e71'
 route: 'oneshot'
 route_source: 'auto'

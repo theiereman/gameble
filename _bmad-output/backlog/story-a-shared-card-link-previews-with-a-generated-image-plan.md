@@ -3,7 +3,7 @@ title: 'A shared card link previews with a generated image'
 type: 'feature'
 ticket: 'story-a-shared-card-link-previews-with-a-generated-image'
 created: '2026-10-30'
-status: 'built'
+status: done
 baseline_revision: '0a00ddafa1f61c609855cfc57c276e75b64c3758'
 route: 'full'
 route_source: 'auto'

@@ -3,7 +3,7 @@ title: "A visitor's collection entry suggests sets to discover"
 type: 'feature'
 ticket: 7
 created: '2026-10-20'
-status: 'built'
+status: done
 baseline_revision: '78423faff04bc35e30dc1d458192c753d73e992e'
 route: 'oneshot'
 route_source: 'auto'

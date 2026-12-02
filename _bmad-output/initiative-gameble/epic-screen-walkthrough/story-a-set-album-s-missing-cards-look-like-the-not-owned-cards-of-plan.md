@@ -3,7 +3,7 @@ title: "A set album's missing cards look like the not-owned cards of the catalog
 type: 'feature'
 ticket: 24
 created: '2026-10-24'
-status: 'built'
+status: done
 baseline_revision: '8dcacbf74d26517c0b7a5f4eb95dbb3ea42e003f'
 route: 'oneshot'
 route_source: 'auto'

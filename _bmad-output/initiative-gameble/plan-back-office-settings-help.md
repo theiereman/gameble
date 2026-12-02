@@ -3,7 +3,7 @@ title: 'Back-office market settings explain themselves behind an info button'
 type: 'feature'
 ticket: ''
 created: '2026-11-25'
-status: 'built'
+status: done
 baseline_revision: 'c34297c0d8a94eb5084a48eb113d4c5e9aec3b1d'
 route: 'full'
 route_source: 'auto'

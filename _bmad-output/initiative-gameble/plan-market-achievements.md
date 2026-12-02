@@ -3,7 +3,7 @@ title: 'Market achievements, the hardest unlocking a suited avatar'
 type: 'feature'
 ticket: ''
 created: '2026-11-13'
-status: 'built'
+status: done
 baseline_revision: '555207ecfc5b167822845cb4256cd3f980f4c8bb'
 route: 'full'
 route_source: 'auto'

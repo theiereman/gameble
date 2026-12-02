@@ -3,7 +3,7 @@ title: 'Only full set completions reach the activity feed'
 type: 'feature'
 ticket: ''
 created: '2026-11-17'
-status: 'built'
+status: done
 baseline_revision: 'e34e9da053bab30c763b4facac7ff9a0ed2a9370'
 route: 'oneshot'
 route_source: 'auto'

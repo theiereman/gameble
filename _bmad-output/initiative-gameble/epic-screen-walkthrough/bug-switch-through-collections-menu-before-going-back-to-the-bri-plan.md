@@ -3,7 +3,7 @@ title: 'Switch through collections menu before going back to the bridge'
 type: 'bugfix'
 ticket: '11'
 created: '2026-10-22'
-status: 'built'
+status: done
 baseline_revision: '792160528fa061b4f132a7839ab5923b05effb1a'
 route: 'oneshot'
 route_source: 'auto'

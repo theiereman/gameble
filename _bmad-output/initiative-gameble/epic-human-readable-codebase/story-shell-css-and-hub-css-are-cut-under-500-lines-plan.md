@@ -3,7 +3,7 @@ title: 'shell.css and hub.css are cut under 500 lines'
 type: 'refactor'
 ticket: '21'
 created: '2026-10-27'
-status: 'built'
+status: done
 baseline_revision: '8893d6e8'
 route: 'oneshot'
 route_source: 'auto'

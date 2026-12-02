@@ -3,7 +3,7 @@ title: 'The trade board in Stimulus'
 type: 'refactor'
 ticket: '1'
 created: '2026-10-26'
-status: 'built'
+status: done
 baseline_revision: 'f2096c5b0daef0ab646a36b07ab05dc752052743'
 route: 'full'
 route_source: 'auto'

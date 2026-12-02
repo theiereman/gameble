@@ -3,7 +3,7 @@ title: 'Profile and settings use the width of a large screen'
 type: 'feature'
 ticket: 30
 created: '2026-10-25'
-status: 'built'
+status: done
 baseline_revision: '27b677d308e8106cc52d312bb30f36340222094b'
 route: 'oneshot'
 route_source: 'pinned'

@@ -3,7 +3,7 @@ title: 'An administrator curates the theme list in the back-office before publis
 type: 'feature'
 ticket: '2'
 created: '2026-10-22'
-status: 'built'
+status: done
 baseline_revision: 'cef5431088da85201a9c6e6c0463875abd7812af'
 route: 'full'
 route_source: 'auto'

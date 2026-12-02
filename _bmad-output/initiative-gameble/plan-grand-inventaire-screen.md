@@ -3,7 +3,7 @@ title: 'Le Grand Inventaire: the screen'
 type: 'feature'
 ticket: ''
 created: '2026-11-19'
-status: 'built'
+status: done
 baseline_revision: '6039d4a701321e163bea6cd4b18be6aa3e3d754b'
 route: 'oneshot'
 route_source: 'pinned'

@@ -3,7 +3,7 @@ title: 'A visitor browses every card with no ownership data'
 type: 'feature'
 ticket: 4
 created: '2026-10-20'
-status: 'built'
+status: done
 baseline_revision: '76ba9e33bbf475e3311a28c4344fa02606fac5bc'
 route: 'full'
 route_source: 'auto'

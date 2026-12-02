@@ -3,7 +3,7 @@ title: 'The full roadmap page'
 type: 'feature'
 ticket: '12'
 created: '2026-10-22'
-status: 'built'
+status: done
 baseline_revision: 'd49fccb518fd6a5aebc3d8de7e367b0030dee4d8'
 route: 'full'
 route_source: 'auto'

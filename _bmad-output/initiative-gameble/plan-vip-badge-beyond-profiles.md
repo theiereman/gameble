@@ -3,7 +3,7 @@ title: 'The VIP badge follows supporters into the feed, the rankings, duels and 
 type: 'feature'
 ticket: ''
 created: '2026-11-25'
-status: 'built'
+status: done
 baseline_revision: '522edc7f8a71d6d2ec9885219065e75becc44f33'
 route: 'full'
 route_source: 'auto'

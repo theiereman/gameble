@@ -3,7 +3,7 @@ title: 'The lamp finds the lost games'
 type: 'feature'
 ticket: '4'
 created: '2026-10-22'
-status: 'built'
+status: done
 baseline_revision: '6550584e5b04c17003d8c7fd0a3eb3de080cac64'
 route: 'full'
 route_source: 'auto'

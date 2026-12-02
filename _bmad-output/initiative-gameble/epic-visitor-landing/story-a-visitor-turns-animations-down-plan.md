@@ -3,7 +3,7 @@ title: 'A visitor turns animations down'
 type: 'feature'
 ticket: '9'
 created: '2026-10-22'
-status: 'built'
+status: done
 route: 'oneshot'
 route_source: 'auto'
 context:

@@ -3,7 +3,7 @@ title: 'The public profile lists every started set'
 type: 'bugfix'
 ticket: 18
 created: '2026-10-24'
-status: 'built'
+status: done
 baseline_revision: '8dcacbf74d26517c0b7a5f4eb95dbb3ea42e003f'
 route: 'oneshot'
 route_source: 'auto'

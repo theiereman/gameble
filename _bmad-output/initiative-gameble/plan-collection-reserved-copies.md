@@ -3,7 +3,7 @@ title: 'A copy for sale or in a trade stays owned but stops counting as a duplic
 type: 'feature'
 ticket: ''
 created: '2026-11-14'
-status: 'built'
+status: done
 baseline_revision: 'bb7197a96ecdbf386c690ae6b223f201070868c9'
 route: 'full'
 route_source: 'auto'

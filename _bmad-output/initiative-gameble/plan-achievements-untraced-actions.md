@@ -3,7 +3,7 @@ title: 'Achievements for actions that leave no trace today: goals, avatar, repo 
 type: 'feature'
 ticket: ''
 created: '2026-11-16'
-status: 'built'
+status: done
 baseline_revision: '4bf9ec319e670e92a16953bd41604882a4fc98c2'
 route: 'full'
 route_source: 'auto'

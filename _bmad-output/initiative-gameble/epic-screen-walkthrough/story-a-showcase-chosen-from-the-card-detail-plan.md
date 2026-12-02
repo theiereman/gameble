@@ -3,7 +3,7 @@ title: 'A showcase chosen from the card detail'
 type: 'feature'
 ticket: 4
 created: '2026-10-20'
-status: 'built'
+status: done
 baseline_revision: 'b5b07dfce867b3cfacb62f87adb7cd514fdf4319'
 route: 'full'
 route_source: 'auto'

@@ -3,7 +3,7 @@ title: 'The owner orders the showcase'
 type: 'feature'
 ticket: 5
 created: '2026-10-20'
-status: 'built'
+status: done
 baseline_revision: '63c56fa8d0a93cccf246d07ea823c8f32a6bfea2'
 route: 'full'
 route_source: 'auto'

@@ -3,7 +3,7 @@ title: 'The steam domain reads without comments'
 type: 'refactor'
 ticket: 7
 created: '2026-10-27'
-status: 'built'
+status: done
 baseline_revision: '0db736cef2e6faec03eafd03c30d9acdce90fff1'
 route: 'oneshot'
 route_source: 'auto'

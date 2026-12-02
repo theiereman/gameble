@@ -3,7 +3,7 @@ title: 'The set tiles turn with an iris and EN COURS loads six at a time'
 type: 'feature'
 ticket: '36'
 created: '2026-10-27'
-status: 'built'
+status: done
 baseline_revision: 'ee4c06208fee7593fe1c3811016a1229ed954699'
 route: 'full'
 route_source: 'auto'

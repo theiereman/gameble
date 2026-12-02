@@ -3,7 +3,7 @@ title: 'landing.css is cut under 500 lines'
 type: 'refactor'
 ticket: '20'
 created: '2026-10-27'
-status: 'built'
+status: done
 baseline_revision: '18466900cf365e4353f63ae82117f209c30cd405'
 route: 'oneshot'
 route_source: 'auto'

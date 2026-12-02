@@ -3,7 +3,7 @@ title: 'The friends screen uses the width of a large screen and gives the friend
 type: 'feature'
 ticket: 28
 created: '2026-10-25'
-status: 'built'
+status: done
 baseline_revision: '9ec8aeb2f7bf1a6c773285d98ede884bb63f0144'
 route: 'oneshot'
 route_source: 'pinned'

@@ -3,7 +3,7 @@ title: 'A visitor reaches only the landing, the catalog and the shared pages'
 type: 'feature'
 ticket: 8
 created: '2026-10-20'
-status: 'built'
+status: done
 baseline_revision: '63c56fa8d0a93cccf246d07ea823c8f32a6bfea2'
 route: 'full'
 route_source: 'auto'

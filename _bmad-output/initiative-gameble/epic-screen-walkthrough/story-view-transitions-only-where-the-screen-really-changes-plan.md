@@ -3,7 +3,7 @@ title: 'View transitions only where the screen really changes'
 type: 'feature'
 ticket: '27'
 created: '2026-10-25'
-status: 'built'
+status: done
 baseline_revision: '9ec8aeb2f7bf1a6c773285d98ede884bb63f0144'
 route: 'oneshot'
 route_source: 'pinned'

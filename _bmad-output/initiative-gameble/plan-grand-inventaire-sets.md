@@ -2,7 +2,7 @@
 title: 'Le Grand Inventaire: Set de la Confrérie'
 type: 'feature'
 created: '2026-11-19'
-status: 'built'
+status: done
 route: 'oneshot'
 review: 'none'
 ---

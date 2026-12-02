@@ -3,7 +3,7 @@ title: 'The public card page leads to the landing'
 type: 'feature'
 ticket: '16'
 created: '2026-10-22'
-status: 'built'
+status: done
 baseline_revision: 'c0978c38ea4df5ea6d7c1453ba55a9ed0d2f492b'
 route: 'oneshot'
 route_source: 'auto'

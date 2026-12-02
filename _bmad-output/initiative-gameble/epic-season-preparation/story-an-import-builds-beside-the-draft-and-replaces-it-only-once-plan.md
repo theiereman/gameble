@@ -3,7 +3,7 @@ title: 'An import builds beside the draft and replaces it only once validated'
 type: 'feature'
 ticket: '1'
 created: '2026-10-21'
-status: 'built'
+status: done
 baseline_revision: 'b8027876a054eb41e276b9a2d2fc73ab161c1ad5'
 route: 'full'
 route_source: 'auto'

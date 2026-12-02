@@ -3,7 +3,7 @@ title: 'Cards drift over the landing'
 type: 'feature'
 ticket: '8'
 created: '2026-10-22'
-status: 'built'
+status: done
 baseline_revision: '465efe23d464e8812c985856b8a9c43018295c06'
 route: 'full'
 route_source: 'auto'

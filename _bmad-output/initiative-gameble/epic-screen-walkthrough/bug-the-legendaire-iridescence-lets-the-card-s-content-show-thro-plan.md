@@ -3,7 +3,7 @@ title: 'The Légendaire iridescence lets the card’s content show through'
 type: 'bugfix'
 ticket: 10
 created: '2026-10-21'
-status: 'built'
+status: done
 baseline_revision: 'ba180afc3bff9c8df6cd7972c18d3697e1868a09'
 route: 'oneshot'
 route_source: 'auto'

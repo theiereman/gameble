@@ -3,7 +3,7 @@ title: 'A wave of achievements read from data the game already keeps'
 type: 'feature'
 ticket: ''
 created: '2026-11-16'
-status: 'built'
+status: done
 baseline_revision: 'e86edd9bfe178b920986050a6e1c16cb087a471d'
 route: 'full'
 route_source: 'auto'

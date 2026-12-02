@@ -3,7 +3,7 @@ title: 'Market rarity deferred fixes'
 type: 'bugfix'
 ticket: ''
 created: '2026-11-24'
-status: 'built'
+status: done
 baseline_revision: 'e7b85ad767f9768959fb7fe2a9c23f825157d668'
 route: 'full'
 route_source: 'auto'

@@ -3,7 +3,7 @@ title: 'Name each published season in French and English'
 type: 'feature'
 ticket: ''
 created: '2026-11-15'
-status: 'built'
+status: done
 baseline_revision: '4505ac530e82caca0bc3d8c59e9f7105a3a2cb5d'
 route: 'full'
 route_source: 'auto'

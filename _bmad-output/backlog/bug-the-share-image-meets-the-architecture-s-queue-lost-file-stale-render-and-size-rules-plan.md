@@ -3,7 +3,7 @@ title: "The share image meets the architecture's queue, lost-file, stale-render 
 type: 'bugfix'
 ticket: 'bug-the-share-image-meets-the-architecture-s-queue-lost-file-stale-render-and-size-rules'
 created: '2026-10-30'
-status: 'built'
+status: done
 baseline_revision: '50fb6fbd7c8a0381571b82baf3be5e51fdc14340'
 route: 'full'
 route_source: 'auto'

@@ -3,7 +3,7 @@ title: "The card detail's Steam and share buttons sit on the card information's 
 type: 'bugfix'
 ticket: '17'
 created: '2026-10-25'
-status: 'built'
+status: done
 baseline_revision: '9ec8aeb2f7bf1a6c773285d98ede884bb63f0144'
 route: 'oneshot'
 route_source: 'pinned'

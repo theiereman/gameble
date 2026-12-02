@@ -3,7 +3,7 @@ title: "The public profile's card count capped at its total, and staff see a ban
 type: 'bugfix'
 ticket: 9
 created: '2026-10-22'
-status: 'built'
+status: done
 baseline_revision: 'd30be8384935e7671fac9473ac6323dbfc2a0ab5'
 route: 'oneshot'
 route_source: 'auto'

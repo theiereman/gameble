@@ -3,7 +3,7 @@ title: 'Every set behind one advanced search screen, no more "Load more"'
 type: 'feature'
 ticket: ''
 created: '2026-11-09'
-status: 'built'
+status: done
 baseline_revision: 'aa4e3e263df49d96e85847c3c4f98fbe1ef26f91'
 route: 'full'
 route_source: 'auto'

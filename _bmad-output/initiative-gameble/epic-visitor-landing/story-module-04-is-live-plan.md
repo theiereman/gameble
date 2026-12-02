@@ -3,7 +3,7 @@ title: 'Module 04 is live'
 type: 'feature'
 ticket: '6'
 created: '2026-10-22'
-status: 'built'
+status: done
 baseline_revision: '90bed9fa201125dfedb3026f0e75a9a77b86aebf'
 route: 'oneshot'
 route_source: 'auto'

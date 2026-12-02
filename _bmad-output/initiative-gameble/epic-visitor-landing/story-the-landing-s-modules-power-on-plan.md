@@ -3,7 +3,7 @@ title: 'The landing''s modules power on'
 type: 'feature'
 ticket: '7'
 created: '2026-10-22'
-status: 'built'
+status: done
 baseline_revision: '008fdd19dfa55efa670706d71dc66e429145497e'
 route: 'full'
 route_source: 'auto'

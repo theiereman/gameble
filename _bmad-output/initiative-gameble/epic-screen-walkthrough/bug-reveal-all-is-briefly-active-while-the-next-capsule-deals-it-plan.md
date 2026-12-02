@@ -3,7 +3,7 @@ title: 'REVEAL ALL is briefly active while the next capsule deals its cards'
 type: 'bugfix'
 ticket: 21
 created: '2026-10-24'
-status: 'built'
+status: done
 baseline_revision: '8dcacbf74d26517c0b7a5f4eb95dbb3ea42e003f'
 route: 'oneshot'
 route_source: 'auto'

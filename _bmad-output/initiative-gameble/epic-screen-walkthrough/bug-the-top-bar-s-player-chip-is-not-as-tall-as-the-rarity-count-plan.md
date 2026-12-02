@@ -3,7 +3,7 @@ title: "The top bar's player chip is not as tall as the rarity counter and the c
 type: 'bugfix'
 ticket: '20'
 created: '2026-10-24'
-status: 'built'
+status: done
 baseline_revision: '8dcacbf74d26517c0b7a5f4eb95dbb3ea42e003f'
 route: 'oneshot'
 route_source: 'auto'

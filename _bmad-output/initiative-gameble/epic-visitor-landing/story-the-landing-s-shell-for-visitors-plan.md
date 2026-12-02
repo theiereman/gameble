@@ -3,7 +3,7 @@ title: "The landing's shell for visitors"
 type: 'feature'
 ticket: '2'
 created: '2026-10-20'
-status: 'built'
+status: done
 baseline_revision: 'f33dd4ecb35324a3e637d8f1776f4a23b722925e'
 route: 'full'
 route_source: 'auto'

@@ -3,7 +3,7 @@ title: 'The collection entry shows the completed sets'
 type: 'feature'
 ticket: '35'
 created: '2026-10-26'
-status: 'built'
+status: done
 baseline_revision: '265918abdc707729df0f203bdd666200204a7aac'
 route: 'full'
 route_source: 'auto'

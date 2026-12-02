@@ -3,7 +3,7 @@ title: 'The landing found by search engines'
 type: 'feature'
 ticket: '18'
 created: '2026-10-22'
-status: 'built'
+status: done
 baseline_revision: 'c0978c38'
 route: 'oneshot'
 route_source: 'auto'
