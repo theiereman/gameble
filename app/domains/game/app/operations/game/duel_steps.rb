@@ -49,6 +49,7 @@ module Game
 
     def duel_published(event, player, duel, seats)
       data = { duel_id: duel.id, challenger_id: seats[:challenger].player_id, opponent_id: seats[:opponent].player_id }
+      DuelNotice.follow(duel, seats)
       publish(event.new(data:), stream_name: stream_name(player.id))
     end
   end

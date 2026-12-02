@@ -37,11 +37,19 @@ module BellHelper
     if duel.kind == :resume
       BellLine.new(key: "duel-resume:#{duel.token}", path:, href: path, sentence: t("shell.bell.duel_resume", name: duel_plain_name(duel.opponent)),
         action: t("shell.bell.resume"), lasting: true, dom_id: "bell-duel-resume")
+    elsif duel.noticed_at && duel.kind != :finished
+      bell_duel_notice_line(duel, path)
     else
       BellLine.new(key: "duel:#{duel.token}", path:, href: path, action: t("shell.bell.see"),
         sentence: t("shell.bell.duel_finished", name: duel_plain_name(duel.opponent), outcome: t("shell.bell.duel_outcome.#{duel.outcome}"),
           score: duel.score, other_score: duel.other_score))
     end
+  end
+
+  def bell_duel_notice_line(duel, path)
+    BellLine.new(key: "duel-notice:#{duel.token}:#{duel.kind.to_s.dasherize}:#{duel.noticed_at.utc.iso8601(6)}", path:, href: path,
+      sentence: t("shell.bell.duel_#{duel.kind}", name: duel_plain_name(duel.opponent)),
+      action: t(duel.kind == :lapsed ? "shell.bell.see" : "shell.bell.answer"))
   end
 
   def bell_invitation_line(invitation)

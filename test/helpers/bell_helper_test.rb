@@ -159,7 +159,7 @@ class BellHelperTest < ActionView::TestCase
   TOKEN = "a" * 24
 
   def duel_line(kind:, outcome: nil, score: 0, other_score: 0)
-    Game::BellItems::DuelLine.new(token: TOKEN, opponent: accounts_players(:moderator), kind:, outcome:, score:, other_score:, ended_at: nil)
+    Game::BellItems::DuelLine.new(token: TOKEN, opponent: accounts_players(:moderator), kind:, outcome:, score:, other_score:, ended_at: nil, noticed_at: nil)
   end
 
   test "a duel in progress is a lasting resume line to the duel, in both languages" do

@@ -5449,11 +5449,15 @@ en:
       collect: Collect
       daily: Your daily capsule is ready.
       duel_finished: "Duel against %{name} finished: %{outcome}, %{score} to %{other_score}."
+      duel_lapsed: "Your challenge to %{name} lapsed: it was not started in time."
       duel_outcome:
         draw: draw
         loss: defeat
         win: victory
+      duel_received: "%{name} challenges you to a deferred duel."
       duel_resume: "Your duel against %{name} awaits your return."
+      duel_to_launch: "%{name} accepted your challenge. Start the duel."
+      duel_your_shot: "%{name} has shot. It is your turn."
       empty: Nothing new for now.
       invitation: "%{name} invites you to be friends."
       label:

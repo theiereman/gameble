@@ -184,6 +184,10 @@ fr:
       resume: "Reprendre"
       collect: "Récupérer"
       duel_resume: "Votre duel contre %{name} attend votre retour."
+      duel_received: "%{name} vous défie en duel différé."
+      duel_to_launch: "%{name} a accepté votre défi. Lancez le duel."
+      duel_your_shot: "%{name} a tiré. C'est à vous de jouer."
+      duel_lapsed: "Votre défi à %{name} a expiré : il n'a pas été lancé à temps."
       duel_finished: "Duel contre %{name} terminé : %{outcome}, %{score} à %{other_score}."
       duel_outcome:
         win: "victoire"
