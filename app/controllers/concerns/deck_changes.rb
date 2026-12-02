@@ -11,11 +11,9 @@ module DeckChanges
   private
     def owned_deck(query)
       deck = Game::DeckByToken.call(params[:token])
-      return authorize(deck || :deck, query, policy_class: DeckPolicy) if deck || current_player.nil?
-      raise ActiveRecord::RecordNotFound unless request.format.json?
+      raise ActiveRecord::RecordNotFound if deck.nil? && current_player
 
-      authorize(:deck, :create?, policy_class: DeckPolicy)
-      nil
+      authorize(deck || :deck, query, policy_class: DeckPolicy)
     end
 
     def answer_change(result, operation)

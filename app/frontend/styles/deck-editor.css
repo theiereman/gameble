@@ -1,15 +1,4 @@
-/* ---- The deck editor: the name, save state and count; one panel holding the
-   eight slots beside the list of what the deck still misses, stuck to the top
-   on desktop while the collection scrolls; then the collection. ---- */
-
-.deck-editor__notice {
-  margin: 0;
-  padding: var(--space-5);
-  background: var(--color-panel);
-  box-shadow: var(--panel-border);
-  color: var(--color-text);
-  font: var(--font-body);
-}
+/* ---- The deck editor: the name, the budget with its status and undo, the queue of eight, then the collection ---- */
 
 .deck-editor__head {
   display: flex;
@@ -19,43 +8,24 @@
   gap: var(--space-4);
 }
 
-.deck-editor__summary {
-  display: flex;
-  align-items: center;
-  gap: var(--space-4);
-  margin: 0;
-  min-height: var(--space-touch-min);
-}
-
-.deck-editor__save {
-  color: var(--color-muted);
-  font: var(--font-body-small);
-  letter-spacing: var(--tracking-body-small);
-}
-
-.deck-editor__save[data-state="saved"] {
-  color: var(--color-lime);
-}
-
-.deck-editor__save[data-state="failed"] {
-  color: var(--color-danger-text);
-}
-
-.deck-editor__count {
-  flex: none;
-  padding: var(--space-1) var(--space-3);
-  box-shadow: inset 0 0 0 1px var(--color-line-deep);
-  color: var(--color-text-bright);
-  font: var(--font-number);
-  letter-spacing: var(--tracking-number);
-}
-
 .deck-editor__name {
   display: flex;
   flex: 1 1 280px;
   flex-direction: column;
   gap: var(--space-2);
   max-width: 480px;
+}
+
+.deck-editor__tag {
+  margin: 0;
+  padding: var(--space-1) var(--space-3);
+  box-shadow: inset 0 0 0 1px var(--color-line-deep);
+  color: var(--color-muted);
+  font: var(--font-label);
+}
+
+.deck-editor__tag[hidden] {
+  display: none;
 }
 
 .deck-editor__label {
@@ -98,20 +68,8 @@
   display: none;
 }
 
-.deck-editor__status {
-  min-height: 1lh;
-  margin: 0;
-  color: var(--color-muted);
-  font: var(--font-body-small);
-  letter-spacing: var(--tracking-body-small);
-}
-
 .deck-editor__delete {
   display: flex;
-}
-
-.deck-editor__delete[hidden] {
-  display: none;
 }
 
 .deck-editor__deck {
@@ -120,99 +78,203 @@
   gap: var(--space-5);
 }
 
-/* ---- Slots: four columns of three, each a card with its stat bars over it ---- */
-
-.deck-slots__list {
+.deck-budget {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--space-3);
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+}
+
+.deck-budget__figure {
+  margin: 0;
+  color: var(--color-text-bright);
+  font: var(--font-number);
+  letter-spacing: var(--tracking-number);
+}
+
+.deck-budget__bar {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  width: 100%;
+  height: 8px;
+  appearance: none;
+  border: 0;
+  background: var(--color-panel-raised);
+  box-shadow: inset 0 0 0 1px var(--color-line-deep);
+}
+
+.deck-budget__bar::-webkit-progress-bar {
+  background: var(--color-panel-raised);
+}
+
+.deck-budget__bar::-webkit-progress-value {
+  background: var(--color-accent);
+}
+
+.deck-budget__bar::-moz-progress-bar {
+  background: var(--color-accent);
+}
+
+.deck-budget__status {
+  grid-row: 1;
+  grid-column: 1;
+  justify-self: end;
+  margin: 0;
+  color: var(--color-muted);
+  font: var(--font-body-small);
+  letter-spacing: var(--tracking-body-small);
+}
+
+.deck-budget > span {
+  grid-row: 1;
+  grid-column: 2;
+}
+
+.deck-queue {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: var(--space-1) var(--space-2);
+}
+
+.deck-queue__front {
+  grid-column: 1 / 4;
+  margin: 0;
+  border-bottom: 2px solid var(--color-accent);
+  color: var(--color-accent);
+  font: var(--font-kicker);
+  letter-spacing: var(--tracking-kicker);
+  text-align: center;
+}
+
+.deck-queue__list {
+  display: contents;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.deck-slots__slot {
-  display: flex;
-  align-items: flex-start;
-  min-width: 0;
-}
-
-.deck-slot {
-  display: block;
-  width: 100%;
-  padding: 0;
-  background: none;
-  border: 0;
-  color: var(--color-text-max);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.deck-slot--empty {
-  aspect-ratio: 2 / 3;
-  box-shadow: none;
-  outline: 1px dashed var(--color-dim);
-  outline-offset: -1px;
-  cursor: default;
-}
-
-.deck-slot__filled {
+.deck-queue__place {
   position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
-  width: 100%;
   min-width: 0;
 }
 
-.deck-slot__moves {
-  color: var(--color-text);
-  font: var(--font-card-meta);
-  letter-spacing: var(--tracking-card-meta);
+.deck-place {
+  display: block;
+  min-height: 80px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  color: inherit;
+  cursor: grab;
+  touch-action: manipulation;
+  user-select: none;
 }
 
-.deck-slot__moves:empty {
+.deck-place[data-ref=""] {
+  min-height: 110px;
+  box-shadow: inset 0 0 0 2px var(--color-line-deep);
+  background: var(--color-panel-sunken);
+  border-radius: 0;
+  cursor: pointer;
+}
+
+.deck-place[aria-pressed="true"] {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.deck-place__face {
+  display: block;
+}
+
+.deck-place__number {
+  color: var(--color-muted);
+  font: var(--font-label);
+  text-align: center;
+}
+
+.deck-place__after {
+  position: absolute;
+  inset: auto 0 var(--space-6);
+  color: var(--color-text);
+  font: var(--font-label);
+  text-align: center;
+  pointer-events: none;
+}
+
+.deck-place__after[hidden] {
   display: none;
 }
 
-.deck-slot__filled[data-dragging] .deck-slot {
-  opacity: 0.3;
+.deck-queue__place[data-dragging] {
+  opacity: 0.4;
 }
 
-.deck-slot__actions {
-  flex-direction: column;
-  gap: var(--space-3);
+.deck-queue__place[data-preview="too_expensive"] .deck-place__face,
+.deck-queue__place[data-preview="game_in_deck"] .deck-place__face {
+  opacity: 0.4;
+}
+
+.deck-queue__place[data-drop="before"]::before,
+.deck-queue__place[data-drop="after"]::after {
+  content: "";
   position: absolute;
-  inset: 0 0 auto;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--color-accent);
+}
+
+.deck-queue__place[data-drop="before"]::before {
+  left: calc(var(--space-1) * -1);
+}
+
+.deck-queue__place[data-drop="after"]::after {
+  right: calc(var(--space-1) * -1);
+}
+
+.deck-moves {
+  display: flex;
+  gap: var(--space-3);
+}
+
+.deck-moves[hidden] {
+  display: none;
+}
+
+.deck-moves > span {
+  display: flex;
+  flex: 1;
+}
+
+.deck-moves .button {
+  flex: 1;
+  min-height: var(--space-touch-min);
+}
+
+.deck-face {
+  display: block;
+}
+
+.deck-ghost {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 100;
+  pointer-events: none;
+  scale: 1.05;
+  filter: drop-shadow(0 8px 12px rgb(0 0 0 / 0.5));
+}
+
+.deck-collection__head {
   display: flex;
   align-items: center;
-  justify-content: center;
-  aspect-ratio: 2 / 3;
-  background: color-mix(in srgb, var(--color-panel-sunken) 72%, transparent);
-}
-
-.deck-slot__actions[hidden] {
-  display: none;
-}
-
-button.deck-slot:hover {
-  box-shadow: inset 0 0 0 1px var(--color-accent);
-}
-
-button.deck-slot:focus-visible {
-  outline: 0;
-  box-shadow:
-    var(--focus-ring-gap),
-    inset 0 0 0 var(--space-unit) var(--color-accent);
-}
-
-/* ---- Collection: the recommendations, the tools, then the tiles (deck-entry.css) ---- */
-
-.deck-collection {
-  display: flex;
-  flex-direction: column;
+  justify-content: space-between;
   gap: var(--space-4);
+  margin-bottom: var(--space-4);
 }
 
 .deck-collection__heading {
@@ -223,101 +285,63 @@ button.deck-slot:focus-visible {
   text-transform: uppercase;
 }
 
+.deck-collection__page {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: var(--space-3) var(--space-2);
+}
+
+.deck-collection__page > turbo-frame,
+.deck-collection__list {
+  display: contents;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.deck-collection__sorts,
+.deck-collection__empty,
+.deck-collection__more {
+  grid-column: 1 / -1;
+}
+
 .deck-collection__empty {
   margin: 0;
-  color: var(--color-text);
+  color: var(--color-muted);
   font: var(--font-body);
 }
 
-.deck-editor__side {
-  align-self: stretch;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-7);
+.deck-entry {
   min-width: 0;
 }
 
-.deck-editor__legend {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-  margin-top: auto;
-  padding-top: var(--space-6);
-  border-top: 1px solid var(--color-line);
-  color: var(--color-muted);
-  font: var(--font-body-small);
-  letter-spacing: var(--tracking-body-small);
-}
-
-.deck-editor__legend-heading {
-  margin: 0;
-  color: var(--color-accent);
-  font: var(--font-kicker);
-  letter-spacing: var(--tracking-kicker);
-  text-transform: uppercase;
-}
-
-.deck-editor__legend-line {
-  margin: 0;
-}
-
-.deck-editor__legend-stats {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  margin: 0;
-}
-
-.deck-editor__legend-stat {
-  display: flex;
-  gap: var(--space-4);
-}
-
-.deck-editor__legend-stat dt {
-  flex: none;
-  min-width: 60px;
-  color: var(--color-text);
-}
-
-.deck-editor__legend-stat dd {
-  margin: 0;
-}
-
-.deck-recommendations {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-}
-
-.deck-recommendations[hidden],
-.deck-collection__empty[hidden] {
+.deck-entry[hidden] {
   display: none;
 }
 
-.deck-collection__tools {
+.deck-entry__button {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-3);
-}
-
-.deck-collection__search {
-  flex: 1 1 220px;
-  max-width: 360px;
-}
-
-.deck-collection__trumps {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  min-width: 0;
-  margin: 0;
+  flex-direction: column;
+  gap: var(--space-1);
+  width: 100%;
   padding: 0;
+  background: transparent;
   border: 0;
+  color: inherit;
+  cursor: grab;
+  touch-action: manipulation;
+  user-select: none;
 }
 
-.deck-collection__tools .sort {
-  margin-left: auto;
+.deck-entry__cost {
+  color: var(--color-muted);
+  font: var(--font-label);
+  text-align: center;
+}
+
+.deck-entry__button:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
 }
 
 /* ---- The delete dialog ---- */
@@ -340,21 +364,14 @@ button.deck-slot:focus-visible {
   gap: var(--space-4);
 }
 
-@media (min-width: 1180px) {
-  .deck-editor__deck {
-    display: grid;
-    grid-template-columns: minmax(0, 3fr) minmax(240px, 1fr);
-    align-items: start;
+@media (max-width: 719px) {
+  .deck-queue,
+  .deck-collection__page {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 
-@media (max-width: 719px) {
-  .deck-slots__list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .deck-collection__tools .sort {
-    flex-basis: 100%;
-    margin-left: 0;
-  }
+.deck-collection__more > * {
+  grid-column: 1 / -1;
+  justify-self: center;
 }

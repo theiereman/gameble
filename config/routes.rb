@@ -109,13 +109,12 @@ Rails.application.routes.draw do
     get "duels" => "duels#show", as: :duels
     # What a player writes about a feature staff asked them to test.
     resource :feedback, only: %i[new create]
-    # The faces of collection cards the deck editor shows after its first page, by their refs.
-    get "duels/decks/cards" => "deck_cards#index", as: :deck_card_faces
-    # A player's decks, by token: a new deck's editor writes nothing until its first change; each change saves at once.
+    # A player's decks, by token: each change in the editor saves at once; the collection arrives page by page.
     resources :decks, path: "duels/decks", only: %i[new create show update destroy], param: :token,
       constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
-    post "duels/decks/:token/cards" => "deck_cards#create", as: :deck_cards, constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
-    delete "duels/decks/:token/cards" => "deck_cards#destroy", constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
+    get "duels/decks/:token/collection" => "deck_collections#show", as: :deck_collection, constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
+    patch "duels/decks/:token/swap" => "deck_places#swap", as: :deck_swap, constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
+    patch "duels/decks/:token/move" => "deck_places#move", as: :deck_move, constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
     # A practice duel against the bot, then a duel by its token: its board, each shot and each passed turn.
     post "duels/practice" => "duel_practices#create", as: :duel_practice
     get "duels/:token" => "duels#play", as: :duel, constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }

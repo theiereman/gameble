@@ -1,0 +1,16 @@
+<%= turbo_frame_tag(@number == 1 ? "deck-collection" : "deck-collection-page-#{@number}", class: "deck-collection__page") do %>
+  <% if @number == 1 %>
+    <div class="deck-collection__sorts"><%= render "decks/sorts", deck: @editor.deck, sort: @sort, dir: @dir %></div>
+  <% end %>
+  <% if @page.entries.empty? && @number == 1 %>
+    <p class="deck-collection__empty"><%= t("decks.editor.empty_collection") %></p>
+  <% end %>
+  <ul class="deck-collection__list">
+    <%= render partial: "decks/entry", collection: @page.entries, as: :entry, locals: { first: @number == 1 } %>
+  </ul>
+  <% if @page.more %>
+    <%= turbo_frame_tag "deck-collection-page-#{@number + 1}", class: "deck-collection__more" do %>
+      <%= render ButtonComponent.new(variant: :link, href: deck_collection_path(token: @editor.deck.token, sort: @sort, dir: @dir, page: @number + 1)) do %><%= t("layouts.list_more.more") %><% end %>
+    <% end %>
+  <% end %>
+<% end %>

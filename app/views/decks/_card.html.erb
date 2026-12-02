@@ -1,7 +1,0 @@
-<%# locals: (entry:) %>
-<span class="deck-card" data-url="<%= card_season_path(slug: entry.card.id, number: entry.card.season_number) %>" data-title="<%= entry.title %>">
-  <%= render CardComponent.new(card: entry.card, size: :grid, tilt: false) %>
-  <% if (detail = deck_entry_detail(entry)) %>
-    <span class="deck-card__overlay"><span class="deck-card__detail"><%= detail %></span></span>
-  <% end %>
-</span>

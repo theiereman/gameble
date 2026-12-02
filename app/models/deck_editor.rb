@@ -1,9 +1,9 @@
 class DeckEditor
-  Entry = Data.define(:ref, :game, :title, :season_number, :availability, :card) do
-    def available? = availability == :available
-  end
+  Entry = Data.define(:ref, :game, :title, :season_number, :cost, :card)
 
-  FIRST_PAGE = 24
+  PAGE_SIZE = 24
+  SORTS = %w[attack defence cost].freeze
+  DIRECTIONS = %w[desc asc].freeze
 
   attr_reader :deck
 
@@ -13,53 +13,46 @@ class DeckEditor
     @locale = locale
   end
 
-  def entries
-    @entries ||= by_card_season.values.sort_by { [ it.title.downcase, it.season_number ] }
+  def places
+    @places ||= begin
+      entries = entries_of(place_ids.compact)
+      place_ids.map { entries[it] }
+    end
   end
 
-  def first_page = entries.first(FIRST_PAGE)
+  def count = places.compact.size
 
-  def entries_for(refs)
-    wanted = Game::Market::EntrustableCopies.resolve(refs).values & owned_card_seasons
-    entries_by_card_season(wanted).values
+  def cost = places.compact.sum(&:cost)
+
+  def made_by_game? = deck.recipe.present? && deck.edited_at.nil?
+
+  def collection_size = candidates.size
+
+  def page(number, sort:, dir:)
+    sorted = sorted(sort, dir)
+    slice = sorted.slice((number - 1) * PAGE_SIZE, PAGE_SIZE) || []
+    entries = entries_of(slice.map(&:card_season_id))
+    Page.new(entries: slice.map { entries[it.card_season_id] }, more: sorted.size > number * PAGE_SIZE)
   end
 
-  def slots
-    Game::Deck::SLOTS.map { by_card_season[slotted[it]] }
-  end
-
-  def count = slotted.size
-
-  def in_deck?(entry) = deck_refs.include?(entry.ref)
+  Page = Data.define(:entries, :more)
 
   private
-    def held = @held ||= Game::HeldCopies.call(@player)
+    def candidates = @candidates ||= Game::OwnedCandidates.call(@player)
 
-    def slotted = @slotted ||= Game::DeckSlots.call(@deck)
+    def place_ids = @place_ids ||= Game::EffectiveDeck.for(deck, candidates)
 
-    def deck_refs = @deck_refs ||= slotted.values.filter_map { by_card_season[it]&.ref }.to_set
-
-    def owned_card_seasons = held.keys | slotted.values
-
-    def by_card_season = @by_card_season ||= entries_by_card_season(owned_card_seasons)
-
-    def entries_by_card_season(card_season_ids)
-      views = Catalog::CardViews.call(card_season_ids, locale: @locale)
-      views.to_h { |card_season_id, view| [ card_season_id, entry(card_season_id, view) ] }
+    def sorted(sort, dir)
+      sort = "attack" unless SORTS.include?(sort)
+      sign = dir == "asc" ? 1 : -1
+      candidates.sort_by { [ sign * (sort == "cost" ? it.cost : it.public_send(sort)), it.card_season_id ] }
     end
 
-    def entry(card_season_id, view)
-      Entry.new(ref: Game::Market::EntrustableCopies.ref(view.id, view.season_number), game: view.id, title: view.title,
-        season_number: view.season_number, availability: availability(card_season_id, view), card: view)
-    end
-
-    def availability(card_season_id, view)
-      if slotted.value?(card_season_id)
-        :available
-      elsif view.attack.nil?
-        :unranked
-      else
-        :available
+    def entries_of(card_season_ids)
+      costs = candidates.to_h { [ it.card_season_id, it.cost ] }
+      Catalog::CardViews.call(card_season_ids, locale: @locale).to_h do |id, view|
+        ref = Game::Market::EntrustableCopies.ref(view.id, view.season_number)
+        [ id, Entry.new(ref:, game: view.id, title: view.title, season_number: view.season_number, cost: costs.fetch(id), card: view) ]
       end
     end
 end

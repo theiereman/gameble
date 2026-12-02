@@ -1,10 +1,10 @@
 class DeckPolicy < ApplicationPolicy
   def new? = player?
-  def card_faces? = player?
   def create? = player?
 
   def show? = owner?
   def update? = owner?
+  def collection? = owner?
   def destroy? = owner?
 
   private

@@ -2,207 +2,115 @@ require "application_system_test_case"
 require_relative "../support/steam_sign_in"
 require_relative "../support/decks"
 
-# The deck editor: every change saves at once, a second edition of a game
-# and a thirteenth card are refused, a slot's button takes its card out, a deleted deck frees its copies and lands on Duels,
-# the search narrows the collection in the page, the next cards draw on scroll, and a deck card on no drawn page still shows in its slot.
+# The deck editor: a card swapped in by two taps, by drag and by keyboard, a move by drag and by the bar, a swap past the
+# budget refused, ANNULER sending the inverse change, and a game deck losing its tag on its first change.
 class DeckEditorTest < ApplicationSystemTestCase
   include SteamSignIn
   include Decks
 
-  LIST = "[data-deck-collection-target='list']".freeze
-
   setup do
     @player = accounts_players(:player)
-    @cards = ranked_cards(@player, 13, titles: Array.new(13) { format("Game %02d", it + 1) })
-    @second_edition = second_editions([ @cards.first ]).sole
-    hold(@player, @second_edition)
-    rank([ @second_edition ])
+    @cards = ranked_cards(@player, 10, titles: Array.new(10) { format("Game %02d", it + 1) })
+    @deck = Game::CreateDeck.new.call(player: @player).value!
+    @cards.first(3).each_with_index { |card, index| Game::SwapDeckCard.new.call(player: @player, token: @deck.token, slot: index + 1, card_season_id: card).value! }
+    sign_in_browser(@player.steam_id)
   end
 
-  def sign_in(player)
-    sign_in_browser(player.steam_id)
+  def open_editor(deck = @deck, locale: :en) = visit(deck_path(locale:, token: deck.token))
+
+  def place(position) = find(".deck-queue__place:nth-child(#{position}) .deck-place")
+
+  def entry(card_season_id) = find(".deck-entry__button[data-ref='#{ref_of(card_season_id)}']")
+
+  def stored = Game::DeckCard.where(deck_id: @deck.id).order(:slot).pluck(:slot, :card_season_id)
+
+  def drag(from, to)
+    page.driver.browser.action.move_to(from.native).click_and_hold.move_by(12, 12).move_to(to.native).release.perform
   end
 
-  def visit_new_deck = visit(deck_path(locale: :en, token: Game::CreateDeck.new.call(player: @player).value!.token))
+  test "two taps swap a card, the status line says so and ANNULER sends the inverse change" do
+    open_editor
+    assert_selector ".deck-entry__button", count: 10
+    assert_selector ".deck-budget__figure", text: "Cost 24 / 90"
 
-  def entry(card_season_id) = find("#{LIST} .deck-entry__toggle[data-ref='#{ref_of(card_season_id)}']")
+    place(1).click
+    assert_selector ".deck-place[aria-pressed=true]", count: 1
+    assert_no_selector ".deck-entry__button[data-ref='#{ref_of(@cards.second)}']"
+    entry(@cards.fourth).click
 
-  def assert_focused(ref)
-    eventually("#{ref} should have the focus") { page.evaluate_script("document.activeElement.dataset.ref") == ref }
+    assert_selector ".deck-budget__status", text: "Game 04 replaces Game 01, cost 24 of 90"
+    assert_selector ".deck-queue__place:first-child .card__title", text: /Game 04/i
+    eventually("the swap should be saved") { stored.first == [ 1, @cards.fourth ] }
+
+    click_on "UNDO"
+    assert_selector ".deck-budget__status", text: "Change undone."
+    assert_selector ".deck-queue__place:first-child .card__title", text: /Game 01/i
+    eventually("the swap should be undone") { stored.first == [ 1, @cards.first ] }
+    assert_button "UNDO", disabled: true
   end
 
-  def assert_status(text) = assert_selector(".deck-editor__status", text:)
+  test "a collection card dragged onto a place takes it, and a queue card dragged onto another moves" do
+    Catalog::CardSeason.where(id: @cards.first(2)).update_all(duel_attack: 10, duel_defence: 5)
+    open_editor
+    assert_selector ".deck-budget__figure", text: "Cost 38 / 90"
 
-  test "a player fills a deck, names it, is refused a second edition and a ninth card, empties a slot and deletes the deck" do
-    sign_in(@player)
-    visit_new_deck
+    drag(entry(@cards.fourth), place(2))
+    assert_selector ".deck-budget__status", text: "Game 04 replaces Game 02, cost 31 of 90"
+    eventually("the swap should be saved") { stored.second == [ 2, @cards.fourth ] }
 
-    @cards.first(8).each_with_index do |card, index|
-      entry(card).click
-      assert_status "Game #{format("%02d", index + 1)} added, #{index + 1} of 8"
-    end
-    assert_selector ".deck-editor__count", text: "8 / 8"
-    eventually("the eight cards should be saved") { Game::DeckCard.count == 8 }
-    deck = Game::Deck.sole
-    assert_current_path deck_path(locale: :en, token: deck.token)
-    assert_equal 0, reserved_of(@player, @cards.first)
-
-    fill_in "Deck name", with: "Vieux briscards"
-    find("#deck-name").send_keys(:tab)
-    assert_selector ".deck-editor__summary-name", text: "Vieux briscards", visible: :all
-    eventually("the name should be saved") { deck.reload.name == "Vieux briscards" }
-
-    entry(@second_edition).click
-    assert_status "This game is already in the deck."
-    entry(@cards.last).click
-    assert_status "The deck is full."
-    assert_selector "#{LIST} .deck-entry__toggle[data-ref='#{ref_of(@cards.last)}'][aria-pressed=false]"
-
-    find(".deck-slots__slot:first-child button.deck-slot").click
-    assert_selector ".deck-slot__remove button", count: 1
-    find("#deck-search").click
-    assert_no_selector ".deck-slot__remove button"
-    find(".deck-slots__slot:first-child button.deck-slot").click
-    find(".deck-slot__remove button[aria-label='Remove Game 01 from the deck']").click
-    assert_selector ".deck-slots__slot:first-child .deck-slot--empty"
-    assert_selector ".deck-editor__count", text: "7 / 8"
-    eventually("the next filled slot should take the focus") { page.evaluate_script("document.activeElement.closest('li')?.dataset.ref") == ref_of(@cards.second) }
-    eventually("the card should be taken out") { Game::DeckCard.count == 7 }
-    assert_equal 0, reserved_of(@player, @cards.first)
-
-    click_on "Delete the deck"
-    within("#delete-deck") do
-      assert_selector "#delete-deck-title", text: /\Adelete the deck "vieux briscards"\?\z/i
-      click_on "Delete"
-    end
-
-    assert_current_path duels_path(locale: :en)
-    assert_text "Deck deleted."
-    assert_no_selector ".deck-row"
-    eventually("the deck list's heading should have the focus") { page.evaluate_script("document.activeElement.id") == "duel-decks-heading" }
-
-    visit_new_deck
-    assert_no_selector "#{LIST} .deck-entry__reserved"
-    assert_no_selector "#{LIST} .deck-entry__toggle[aria-disabled=true]"
-    assert_selector "#{LIST} .deck-entry__toggle[aria-pressed=false]", count: 14
-    assert_equal 0, Game::Holding.where(player_id: @player.id).sum(:reserved)
+    drag(place(1), place(3))
+    assert_selector ".deck-budget__status", text: "Game 01 moves to place 3"
+    assert_selector ".deck-queue__place:nth-child(3) .card__title", text: /Game 01/i
+    eventually("the move should be saved") { stored.map(&:last) == [ @cards.fourth, @cards.third, @cards.first ] }
   end
 
-  test "a card dragged out of the deck is taken out, and one dropped back inside stays" do
-    deck = Game::CreateDeck.new.call(player: @player).value!
-    @cards.first(2).each { Game::AddCardToDeck.new.call(player: @player, token: deck.token, card_season_id: it).value! }
-    sign_in(@player)
-    visit deck_path(locale: :en, token: deck.token)
+  test "a card too dear for the budget is refused with its reason and nothing is saved" do
+    cards = @cards
+    Catalog::CardSeason.where(id: cards.first(7) + [ cards[7] ]).update_all(duel_attack: 10, duel_defence: 5)
+    Catalog::CardSeason.where(id: cards[4..6]).update_all(duel_attack: 5, duel_defence: 3)
+    cards.first(7).each_with_index { |card, index| Game::SwapDeckCard.new.call(player: @player, token: @deck.token, slot: index + 1, card_season_id: card).value! }
+    open_editor
+    assert_selector ".deck-budget__figure", text: "Cost 84 / 90"
 
-    first_slot = find(".deck-slots__slot:first-child button.deck-slot")
-    page.driver.browser.action.move_to(first_slot.native).click_and_hold.move_to(find(".deck-slots__slot:nth-child(2) button.deck-slot").native).release.perform
-    assert_selector ".deck-editor__count", text: "2 / 8"
+    drag(entry(cards[7]), place(5))
 
-    page.driver.browser.action.move_to(first_slot.native).click_and_hold.move_to(find("#deck-search").native).release.perform
-    assert_selector ".deck-editor__count", text: "1 / 8"
-    eventually("the card should be taken out") { Game::DeckCard.count == 1 }
+    assert_selector ".deck-budget__status", text: "Too expensive"
+    assert_equal cards.first(7), stored.map(&:last)
   end
 
-  test "a card of the deck opens its details sheet from the button revealed by a click" do
-    deck = Game::CreateDeck.new.call(player: @player).value!
-    Game::AddCardToDeck.new.call(player: @player, token: deck.token, card_season_id: @cards.first).value!
-    sign_in(@player)
-    visit deck_path(locale: :en, token: deck.token)
+  test "the keyboard moves the selected card by the bar and swaps with the arrow keys and Enter" do
+    open_editor
+    place(2).send_keys(:enter)
+    assert_selector ".deck-place[aria-pressed=true]", count: 1
+    find("[aria-label='Move Game 02 forward']").send_keys(:enter)
 
-    find(".deck-slots__slot:first-child button.deck-slot").click
-    click_on "Details"
+    assert_selector ".deck-budget__status", text: "Game 02 moves to place 1"
+    eventually("the move should be saved") { stored.first == [ 1, @cards.second ] }
 
-    within("#deck-card-info") do
-      assert_selector ".deck-info__name", text: "Game 01"
-      assert_selector ".deck-info__card .deck-card"
-      assert_link "Full card page", href: /\/cards\/.+\/seasons\/\d+/
-    end
-  end
-
-  test "the save button waits for the changes on their way, then goes back to Duels" do
-    sign_in(@player)
-    visit_new_deck
-
-    entry(@cards.first).click
-    click_on "Save"
-
-    assert_current_path duels_path(locale: :en)
-    assert_equal 1, Game::DeckCard.count
-  end
-
-  test "the collection is one tab stop moved by the arrow keys; a card added or taken out keeps the focus" do
-    sign_in(@player)
-    visit_new_deck
-
-    assert_selector "#{LIST} .deck-entry__toggle[tabindex='0']", count: 1
-    entry(@cards.first).send_keys(:right)
-    assert_focused(ref_of(@second_edition))
-    page.send_keys(:right)
-    assert_focused(ref_of(@cards.second))
-    assert_selector "#{LIST} .deck-entry__toggle[tabindex='0']", count: 1
-
+    assert_selector "[aria-label='Move Game 02 forward'][aria-disabled=true]"
+    entry(@cards.fourth).send_keys(:right)
     page.send_keys(:enter)
-    assert_status "Game 02 added, 1 of 8"
-    assert_selector "#{LIST} .deck-entry__toggle[data-ref='#{ref_of(@cards.second)}'][aria-pressed=true]"
-    assert_focused(ref_of(@cards.second))
-    assert_match(/, in the deck\z/, entry(@cards.second)["aria-label"])
-
-    page.send_keys(:enter)
-    assert_status "Game 02 removed, 0 of 8"
-    assert_focused(ref_of(@cards.second))
+    assert_selector ".deck-budget__status", text: "replaces Game 02"
+    eventually("the swap should be saved") { stored.first.last != @cards.second }
   end
 
-  test "the rest of a long collection draws on scroll with its faces, and the search narrows it at once" do
-    extra = ranked_cards(@player, 14, titles: Array.new(14) { format("Extra %02d", it + 1) })
-    sign_in(@player)
-    visit deck_path(locale: :en, token: Game::CreateDeck.new.call(player: @player).value!.token)
+  test "a game deck says it was made by the game until its first change" do
+    Game::Deck.where(player_id: @player.id).delete_all
+    ranked_cards(@player, 8)
+    Game::CreateGameDecks.new.call(player: @player).value!
+    deck = Game::Deck.where(player_id: @player.id).order(:id).first
+    @deck = deck
+    open_editor(deck, locale: :fr)
+    assert_text "Créé par le jeu"
 
-    assert_selector "#{LIST} .deck-entry:not([hidden])", count: 24
-    page.execute_script("window.scrollTo(0, document.body.scrollHeight)")
-    assert_selector "#{LIST} .deck-entry:not([hidden])", count: 28
-    assert_selector "#{LIST} .deck-entry:not([hidden]) .deck-card", count: 28
-    assert_no_selector "#{LIST} .deck-entry__blank"
-    assert_no_selector "[data-deck-collection-target=more]"
-    assert_selector "#{LIST} .deck-entry__toggle[tabindex='0']", count: 1
-    assert_match(/\AGame 13, S\d+\z/, entry(@cards.last)["aria-label"])
+    place(1).click
+    first = find(".deck-entry__button", match: :first)
+    first.click
+    assert_no_text "Créé par le jeu"
+    eventually("the first change should be saved") { deck.reload.edited_at.present? }
 
-    fill_in "deck-search", with: "extra 01"
-    assert_selector "#{LIST} .deck-entry:not([hidden])", count: 1
-    assert_selector "#{LIST} .deck-entry__toggle[tabindex='0'][data-ref='#{ref_of(extra.first)}']"
-    fill_in "deck-search", with: "zzzz"
-    assert_selector ".deck-collection__empty", text: "No card matches."
-    fill_in "deck-search", with: ""
-    assert_selector "#{LIST} .deck-entry:not([hidden])", count: 24
-  end
-
-  test "a deck card on no loaded page shows in its slot, refuses another edition of its game, and comes back when its removal is refused" do
-    ranked_cards(@player, 60, titles: Array.new(60) { format("Aaa %02d", it) })
-    deck = Game::CreateDeck.new.call(player: @player).value!
-    Game::AddCardToDeck.new.call(player: @player, token: deck.token, card_season_id: @cards.first).value!
-    sign_in(@player)
-    visit deck_path(locale: :en, token: deck.token)
-
-    assert_selector ".deck-slots__slot:first-child .deck-slot__card .deck-card[data-title='Game 01']"
-    assert_no_selector ".deck-entry__toggle[data-ref='#{ref_of(@cards.first)}']", visible: :all
-    [ 48, 72, 74 ].each do |drawn|
-      page.execute_script("window.scrollTo(0, document.body.scrollHeight)")
-      assert_selector "#{LIST} .deck-entry:not([hidden])", count: drawn
-    end
-    entry(@second_edition).click
-    assert_status "This game is already in the deck."
-
-    find(".deck-slots__slot:first-child button.deck-slot").click
-    find(".deck-slot__remove button[aria-label='Remove Game 01 from the deck']").click
-    assert_status "Game 01 removed, 0 of 8"
-    eventually("the card should be taken out") { Game::DeckCard.count.zero? }
-
-    Game::AddCardToDeck.new.call(player: @player, token: deck.token, card_season_id: @cards.first).value!
-    visit deck_path(locale: :en, token: deck.token)
-    assert_selector ".deck-slots__slot:first-child .deck-slot__card .deck-card[data-title='Game 01']"
-    Game::DeleteDeck.new.call(player: @player, token: deck.token).value!
-    find(".deck-slots__slot:first-child button.deck-slot").click
-    find(".deck-slot__remove button[aria-label='Remove Game 01 from the deck']").click
-    assert_selector ".deck-editor__count", text: "1 / 8"
-    assert_selector ".deck-slots__slot:first-child .deck-slot__card .deck-card[data-title='Game 01']"
+    visit duels_path(locale: :fr)
+    assert_selector ".deck-row", count: 3
+    assert_selector ".deck-row", text: "Créé par le jeu", count: 2
   end
 end

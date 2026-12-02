@@ -3,37 +3,43 @@
 <%= tag.section id: "deck-editor", class: "deck-editor page page--wide", aria: { labelledby: "deck-editor-heading" }, data: deck_editor_root_data(editor) do %>
   <h1 id="deck-editor-heading" class="visually-hidden"><%= t("decks.editor.title") %></h1>
   <div class="deck-editor__head">
-    <div class="deck-editor__name" data-controller="deck-name">
+    <div class="deck-editor__name">
       <label for="deck-name" class="deck-editor__label"><%= t("decks.editor.name_label") %></label>
-      <%= text_field_tag :name, deck&.name, id: "deck-name", class: "deck-editor__input", autocomplete: "off", spellcheck: false,
-            autofocus: flash[:slot_bought] == "deck",
+      <%= text_field_tag :name, deck.name, id: "deck-name", class: "deck-editor__input", autocomplete: "off", spellcheck: false,
             aria: { describedby: "deck-name-refusal" },
-            data: { deck_name_target: "input", action: "change->deck-name#commit keydown.enter->deck-name#commit" } %>
-      <p id="deck-name-refusal" class="deck-editor__refusal" data-deck-name-target="refusal"></p>
+            data: { deck_editor_target: "name", action: "change->deck-editor#rename keydown.enter->deck-editor#rename" } %>
+      <p id="deck-name-refusal" class="deck-editor__refusal" data-deck-editor-target="refusal"></p>
     </div>
-    <p class="deck-editor__summary">
-      <span class="deck-editor__summary-name visually-hidden" data-deck-editor-target="summaryName"><%= deck&.name %></span>
-      <span class="deck-editor__save" aria-hidden="true" data-deck-editor-target="saveState"></span>
-      <span class="deck-editor__finish" data-action="click->deck-editor#finish"><%= render(ButtonComponent.new(href: duels_path)) { t("decks.editor.save") } %></span>
-      <span class="deck-editor__count" aria-hidden="true" data-deck-editor-target="count"><%= editor.count %> / <%= Game::Deck::SLOTS.size %></span>
-      <span class="visually-hidden" data-deck-editor-target="countHidden"><%= t("decks.editor.strings.count_hidden", count: editor.count) %></span>
-    </p>
+    <p class="deck-editor__tag" data-deck-editor-target="gameTag" <%= "hidden" unless editor.made_by_game? %>><%= t("decks.editor.made_by_game") %></p>
   </div>
   <%= render PanelComponent.new(class: "deck-editor__deck") do %>
-    <%= render "decks/slots", editor: editor %>
-  <% end %>
-  <%= render BottomSheetComponent.new(id: "deck-card-info", title: t("decks.editor.info.title")) do %>
-    <div class="deck-info">
-      <p class="deck-info__name"></p>
-      <div class="deck-info__card"></div>
-      <dl class="deck-info__stats"></dl>
-      <%= render(ButtonComponent.new(href: "#")) { t("decks.editor.info.page") } %>
+    <div class="deck-budget">
+      <p class="deck-budget__figure" data-deck-editor-target="budget"><%= t("decks.editor.strings.budget", cost: editor.cost) %></p>
+      <progress class="deck-budget__bar" max="<%= Game::DeckBuilder::BUDGET %>" value="<%= editor.cost %>" aria-hidden="true" data-deck-editor-target="bar"></progress>
+      <p class="deck-budget__status" role="status" data-deck-editor-target="status"><%= t("decks.editor.strings.incomplete", count: editor.count) if editor.count < Game::Deck::SLOTS.size %></p>
+      <span data-deck-editor-target="undo" data-action="click->deck-editor#undo"><%= render(ButtonComponent.new(variant: :secondary, size: :small, disabled: true)) { t("decks.editor.undo") } %></span>
+    </div>
+    <div class="deck-queue">
+      <p class="deck-queue__front" aria-hidden="true"><%= t("decks.editor.front") %></p>
+      <ol class="deck-queue__list" aria-label="<%= t("decks.editor.queue") %>">
+        <% editor.places.each_with_index do |entry, index| %>
+          <%= render "decks/place", entry:, position: index + 1 %>
+        <% end %>
+      </ol>
+    </div>
+    <div class="deck-moves" hidden data-deck-editor-target="moves">
+      <span data-deck-editor-target="advance" data-action="click->deck-editor#advance"><%= render(ButtonComponent.new(variant: :secondary)) { t("decks.editor.advance") } %></span>
+      <span data-deck-editor-target="retreat" data-action="click->deck-editor#retreat"><%= render(ButtonComponent.new(variant: :secondary)) { t("decks.editor.retreat") } %></span>
     </div>
   <% end %>
-  <p class="deck-editor__status" role="status" data-deck-editor-target="status"></p>
-  <%= render "decks/collection", editor: editor %>
-  <div class="deck-editor__delete" data-deck-editor-target="deleteArea" <%= "hidden" unless deck %>>
+  <section class="deck-collection" aria-labelledby="deck-collection-heading">
+    <div class="deck-collection__head">
+      <h2 id="deck-collection-heading" class="deck-collection__heading"><%= t("decks.editor.collection") %> · <%= editor.collection_size %></h2>
+    </div>
+    <turbo-frame id="deck-collection" class="deck-collection__page" src="<%= deck_collection_path(token: deck.token) %>"></turbo-frame>
+  </section>
+  <div class="deck-editor__delete">
     <%= render ButtonComponent.new(variant: :danger, opens: "delete-deck") do %><%= t("decks.editor.delete") %><% end %>
   </div>
-  <%= render "decks/delete_dialog", deck: deck %>
+  <%= render "decks/delete_dialog", deck: %>
 <% end %>
