@@ -3,7 +3,7 @@ title: 'The trade picker draws its stash from a compact index'
 type: 'feature'
 ticket: ''
 created: '2026-11-30'
-status: 'built'
+status: 'done'
 baseline_revision: 'b7e8d08c22a9e7eed44b51736702a5c06ab31d9a'
 route: 'full'
 route_source: 'auto'
@@ -72,12 +72,12 @@ Pass 1 (quick): high 1, medium 1, low 2, false 0, maybe-false 0.
 |---|---|---|---|
 | A board the player can counter no longer sends the index, so Counter became a page load instead of opening in place | high | intent_gap → patch | The matrix row "no index on the read-only board" collided with the author's rule that every click feels local. Author asked for the most consistent solution (2026-11-30): boards the player can counter send the index again (~12 KB gzipped a side at 1,500 cards); boards awaiting the friend send none. `_board.html.erb` back to `if editor`, the in-place test restored. |
 | The read-only GET computes the whole editor without rendering it | medium | bad_plan → resolved | Moot once the counterable board renders the index again. |
-| Matrix rows without a test: live refresh with an index, stored draft or prefill line off screen, failed faces keep their placeholder | low | defer | Logged in deferred-work. |
-| Acceptance 2's line card sits on the first picker page | low | defer | Logged in deferred-work; lines read the index whatever is drawn. |
+| Matrix rows without a test: live refresh with an index, stored draft or prefill line off screen, failed faces keep their placeholder | low | defer → resolved | Covered by 1f32f894 (live refresh, stored draft and prefill off screen, failed faces keep their placeholder). |
+| Acceptance 2's line card sits on the first picker page | low | defer → resolved | Covered by 1f32f894: the counter, draft and prefill tests place their line card far down a large collection. |
 
 ## Implementation Notes
 
-Integrated as 5ff56ea1, review patch 8e72a488. Measured at 1,500 cards a side: new-trade HTML 376 KB (38 KB gzipped), each side's index 156 KB (12 KB gzipped), down from ~3 MB of stash HTML. `trade_suggestion_boards_test.rb:88` fails the same way on the commit before this lot: pre-existing, logged in deferred-work.
+Integrated as 5ff56ea1, review patch 8e72a488. Measured at 1,500 cards a side: new-trade HTML 376 KB (38 KB gzipped), each side's index 156 KB (12 KB gzipped), down from ~3 MB of stash HTML. `trade_suggestion_boards_test.rb:88` failed the same way on the commit before this lot; it passes since 64d98ecc.
 
 ## Verification
 
@@ -89,3 +89,5 @@ Integrated as 5ff56ea1, review patch 8e72a488. Measured at 1,500 cards a side: n
 
 **Manual checks:**
 - Throwaway 1,500-cards-a-side system test: HTML size and gzipped index size before and after.
+
+**Closed 2026-12-02:** the six trade system test files (22 runs), `trade_suggestion_boards_test.rb` (5 runs) and the trade board vitest files (93 tests) pass on `develop` at d9876fbf.
