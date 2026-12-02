@@ -2034,6 +2034,9 @@ en:
       heading: Recent duels
     play:
       title: Duel
+    practice:
+      button: Practice against the bot
+      no_deck: You need a deck of 8 cards with attack and defence to practise.
     record:
       draws_html:
         one: "%{figure} draw"
@@ -2051,6 +2054,60 @@ en:
       wins_html:
         one: "%{figure} win"
         other: "%{figure} wins"
+    shooting:
+      aim: AIM
+      aiming: "Aiming: %{card}"
+      back_to_duels: Back to Duels
+      badges:
+        ko: K.O.
+        riposte_ko: "Miss: K.O."
+      banner:
+        their_turn: "%{name} is aiming…"
+        your_turn: Your shot
+      bot: Bot
+      cancel: CANCEL
+      card_details: Card
+      details_stats: "ATK %{attack} · DEF %{defence}"
+      ending:
+        absence: Lost by absence
+        ko: K.O.!
+        life: Out of cards, decided on life
+        own_riposte_ko: K.O. on riposte
+        removed: Opponent removed from the game
+      exposed: Exposed
+      exposed_target: the exposed side
+      face_label: "%{title}, ATK %{attack}, DEF %{defence}, %{side}"
+      figures: "%{title}: %{percent}% · Hit −%{damage} · Miss −%{riposte}"
+      figures_exposed: "%{title}: 100% · −%{damage} HP"
+      figures_short: "%{percent}% · H −%{damage} / M −%{riposte}"
+      figures_short_exposed: "100% · −%{damage} HP"
+      final_lives: "Final life: %{mine} – %{theirs}"
+      journal:
+        heading: Journal
+        pass: "%{name} passes"
+        shot: "%{name}: %{card} on %{target}, %{percent}%: %{outcome}"
+      life: "%{life} HP"
+      life_spoken: "%{life} hit points out of %{max}"
+      opponent_deck: Deck drawn from the catalog
+      out_of_reach: Out of reach
+      outcome:
+        hit: "Hit! −%{damage}"
+        hit_destroyed: Hit, card destroyed
+        miss: Miss
+        miss_riposte: "Miss · riposte −%{riposte}"
+      pass: Pass the turn
+      practice_counts_nothing: "Practice: counts for nothing."
+      queue_count: "Queue: %{count}"
+      queue_empty: "Queue: empty"
+      queue_titles: "Queue: %{titles}"
+      shoot: SHOOT
+      shoot_at: "SHOOT AT %{card}"
+      sides:
+        mine: your side
+        theirs: their side
+      stats: "ATK %{attack} · DEF %{defence}"
+      you: You
+      you_exposed: You are exposed.
     show:
       title: Duels
   errors:
@@ -2233,6 +2290,10 @@ en:
       duel_in_progress: You already have a duel in progress.
       own_duels_closed: Your duels are closed while your profile is private.
       friend_duels_closed: Duels closed while this profile is private.
+      deck_incomplete: You need a deck of 8 cards with attack and defence.
+      target_not_in_front: This card is not in the front row.
+      nothing_to_pass: You have no card to pass with.
+      duel_over: This duel is over.
       duel_not_found: That duel could not be found.
       invalid_move: That move could not be read. Reload the page.
       not_allowed: That is not yours to do in this trade.

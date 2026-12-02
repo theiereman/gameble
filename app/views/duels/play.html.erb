@@ -6,10 +6,15 @@
 <% content_for :no_tab_bar, true %>
 <section class="duel page page--regular" aria-labelledby="duel-heading">
   <h1 id="duel-heading" class="visually-hidden"><%= t(".title") %></h1>
-  <%= render "duels/alpha" %>
-  <% if @screen.finished? %>
-    <%= render "duels/result", screen: @screen %>
+  <% if @board %>
+    <%= turbo_stream_from(*DuelStream.streamables(@board.view.stream_key), channel: DuelSeatChannel) %>
+    <%= render "duels/board", board: @board %>
   <% else %>
-    <p class="duel-board__line"><%= t("duels.board.ended") %></p>
+    <%= render "duels/alpha" %>
+    <% if @screen&.finished? %>
+      <%= render "duels/result", screen: @screen %>
+    <% else %>
+      <p class="duel-board__line"><%= t("duels.board.ended") %></p>
+    <% end %>
   <% end %>
 </section>

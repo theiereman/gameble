@@ -116,8 +116,11 @@ Rails.application.routes.draw do
       constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
     post "duels/decks/:token/cards" => "deck_cards#create", as: :deck_cards, constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
     delete "duels/decks/:token/cards" => "deck_cards#destroy", constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
-    # A finished duel by its token.
+    # A practice duel against the bot, then a duel by its token: its board, each shot and each passed turn.
+    post "duels/practice" => "duel_practices#create", as: :duel_practice
     get "duels/:token" => "duels#play", as: :duel, constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
+    post "duels/:token/shots" => "duel_shots#create", as: :duel_shots, constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
+    post "duels/:token/passes" => "duel_passes#create", as: :duel_passes, constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
     # A player's goals, each named by its set: a kind and key, or a custom
     # set's token, never a position.
     post "library/goals" => "goals#create", as: :library_goals

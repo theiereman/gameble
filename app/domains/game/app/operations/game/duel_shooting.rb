@@ -1,0 +1,82 @@
+module Game
+  # What every shot of a version-2 duel does, whoever shoots: the engine applies it, a row records it, the duel moves on.
+  module DuelShooting
+    include DuelSteps
+
+    BOT_DELAY = 1.second
+    BOT_ROLE = :opponent
+
+    private
+
+    def engine = DuelRules::V2
+
+    def shooting_duel(duel, seats, move_number)
+      return Failure(:duel_over) unless duel.state == "active" && duel.shooting?
+
+      duel.move_number == move_number ? Success() : Failure(:not_your_move)
+    end
+
+    def seat_role(seats, player) = seats.find { |_role, seat| seat.player_id == player.id }&.first
+
+    def drawn_shot(state, role, card, target)
+      foe = engine.other(role)
+      attacker = state.hand(role).include?(card) && state.card(role, card)
+      defender = target.is_a?(Integer) && state.front_row(foe).include?(target) && state.card(foe, target)
+      roll = SecureRandom.random_number(engine.hit_range(attacker, defender)) if attacker && defender
+      engine::Shot.new(shooter: role, card:, target:, roll:, seum: false)
+    end
+
+    def play(duel, seats, shot, token: nil)
+      state = duel.engine_state
+      after = step apply(state, shot)
+      row = duel.shots.create!(row_attributes(state, after, shot, token, number: next_move(duel)))
+      duel.update!(duel_attributes(duel, after))
+      closing = after.over?
+      leave(seats) if closing
+      step shot_published(closing ? DuelFinished : DuelShotPlayed, duel, seats)
+      release_deleted(seats) if closing
+      enqueue_bot(duel) if bot_to_shoot?(duel, after)
+      row
+    end
+
+    def shot_published(event, duel, seats)
+      data = { duel_id: duel.id, challenger_id: seats[:challenger].player_id, opponent_id: seats[:opponent].player_id }
+      publish(event.new(data:), stream_name: Operation.stream_name(seats[:challenger].player_id))
+    end
+
+    def apply(state, shot)
+      Success(engine.apply(state, shot))
+    rescue engine::IllegalShot => error
+      Failure(error.code)
+    end
+
+    def row_attributes(state, after, shot, token, number:)
+      base = { number:, shooter: shot.shooter.to_s, token:, challenger_life_after: life(after, :challenger),
+        opponent_life_after: life(after, :opponent), passed: shot.pass? }
+      return base if shot.pass?
+
+      attacker = state.card(shot.shooter, shot.card)
+      target = shot.target && state.card(engine.other(shot.shooter), shot.target)
+      base.merge(card_index: shot.card, target_index: shot.target, attack: attacker.attack, defence: target&.defence, roll: shot.roll,
+        seum: shot.seum, hit: after.last.hit, damage: after.last.damage, riposte: after.last.riposte)
+    end
+
+    def duel_attributes(duel, after)
+      moved = { challenger_life: life(after, :challenger), opponent_life: life(after, :opponent), shooter: after.shooter.to_s,
+        move_number: next_move(duel), move_deadline_at: (Time.current + BOT_DELAY if bot_to_shoot?(duel, after)) }
+      return moved unless after.over?
+
+      moved.merge(state: "finished", ending: after.ending.to_s, result: after.winner.to_s, ended_at: Time.current)
+    end
+
+    def life(state, role) = [ state.lives.fetch(role), 0 ].max
+
+    def bot_to_shoot?(duel, after) = duel.practice? && !after.over? && after.shooter == BOT_ROLE
+
+    def enqueue_bot(duel)
+      token = duel.token
+      move_number = duel.move_number
+      ActiveRecord.after_all_transactions_commit { DuelBotJob.set(wait: BOT_DELAY).perform_later(token, move_number) }
+    end
+  end
+end

@@ -7,6 +7,7 @@
   <%= render "duels/alpha", feedback: true %>
   <div class="duels__grid">
     <div class="duels__main">
+      <%= render "duels/practice", ready: @practice_ready %>
       <%= render "duels/decks", decks: @decks, landing: @landing %>
       <%= render "duels/record", record: @history.record %>
       <%= render "duels/history", rows: @history.rows %>

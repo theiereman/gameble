@@ -1348,5 +1348,4 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     get card_path(locale: :en, slug: "portal")
     assert_select ".card-detail__market", false
   end
-
 end

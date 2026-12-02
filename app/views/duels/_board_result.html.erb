@@ -1,0 +1,12 @@
+<%# locals: (board:, name:) %>
+<section id="duel-result" class="duel-result" data-outcome="<%= board.outcome %>" aria-labelledby="duel-result-heading">
+  <h2 id="duel-result-heading" class="duel-result__heading" tabindex="-1">
+    <span class="duel-result__verdict"><%= t("duels.board.verdict.#{board.outcome}") %></span>
+    <span class="duel-result__versus"><%= t("duels.board.versus_html", name:) %></span>
+  </h2>
+  <%= render PanelComponent.new(class: "duel-result__score") do %>
+    <p class="duel-result__margin"><%= t("duels.shooting.final_lives", mine: board.mine.life, theirs: board.theirs.life) %></p>
+    <% if board.practice %><p class="duel-result__margin"><%= t("duels.shooting.practice_counts_nothing") %></p><% end %>
+  <% end %>
+  <%= render ButtonComponent.new(variant: :link, href: duels_path) do %><%= t("duels.shooting.back_to_duels") %><% end %>
+</section>

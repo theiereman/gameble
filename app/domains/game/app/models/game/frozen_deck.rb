@@ -1,0 +1,31 @@
+module Game
+  # The eight cards a duel freezes for a player: the places of their most recently updated complete deck.
+  module FrozenDeck
+    extend Dry::Monads[:result]
+
+    SIZE = Deck::SLOTS.size
+    Frozen = Data.define(:deck_token, :card_season_ids, :cards)
+
+    def self.for(player)
+      candidates = OwnedCandidates.call(player)
+      by_recency(player).each do |deck|
+        places = EffectiveDeck.for(deck, candidates)
+        next unless EffectiveDeck.complete?(places)
+
+        return Success(Frozen.new(deck_token: deck.token, card_season_ids: places, cards: values(places, candidates)))
+      end
+      Failure(:deck_incomplete)
+    end
+
+    def self.by_recency(player)
+      Deck.where(player_id: player.id).left_joins(:cards).group("game_decks.id")
+        .order(Arel.sql("GREATEST(game_decks.updated_at, MAX(game_deck_cards.updated_at)) DESC NULLS LAST"), id: :desc)
+    end
+
+    def self.values(places, candidates)
+      by_id = candidates.index_by(&:card_season_id)
+      places.map { DuelRules::V2::Card.new(attack: by_id.fetch(it).attack, defence: by_id.fetch(it).defence) }
+    end
+    private_class_method :values, :by_recency
+  end
+end

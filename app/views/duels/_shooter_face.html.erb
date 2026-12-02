@@ -1,0 +1,10 @@
+<%# locals: (face:, side:, front:) %>
+<%= tag.button type: :button, class: "duel-card", aria: { label: duel_face_label(face, side) },
+      data: { duel_target: "face", side:, index: face.index, front:, action: "duel#tap" } do %>
+  <% if face.card %>
+    <span class="duel-card__art" aria-hidden="true"><%= render CardComponent.new(card: face.card, size: :grid, tilt: false) %></span>
+  <% end %>
+  <span class="duel-card__stats" aria-hidden="true"><%= t("duels.shooting.stats", attack: face.attack, defence: face.defence) %></span>
+  <% if side == :theirs && !front %><span class="duel-card__reach" aria-hidden="true"><%= t("duels.shooting.out_of_reach") %></span><% end %>
+  <span class="duel-card__figure" data-duel-target="figure" hidden></span>
+<% end %>

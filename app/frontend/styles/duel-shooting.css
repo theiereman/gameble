@@ -1,0 +1,241 @@
+/* ---- The board of a shooting duel: the other side across the top, yours at the foot, the banner between them. ---- */
+
+.duel-practice {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.duel-table {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.duel-table__head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-4);
+}
+
+.duel-table__name {
+  margin: 0;
+  color: var(--color-text-bright);
+  font: var(--font-body-large);
+}
+
+.duel-table__note,
+.duel-side__queue {
+  margin: 0;
+  color: var(--color-muted);
+  font: var(--font-body-small);
+}
+
+.duel-side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.duel-life {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+}
+
+.duel-life__name {
+  color: var(--color-text);
+  font: var(--font-body-small);
+}
+
+.duel-life__value {
+  color: var(--color-text-bright);
+  font: var(--font-body-large);
+}
+
+.duel-life__bar {
+  grid-column: 1 / -1;
+  width: 100%;
+  height: var(--space-3);
+  accent-color: var(--color-lime);
+}
+
+.duel-hand {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.duel-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  padding: var(--space-2);
+  border: 1px solid var(--color-line);
+  background: var(--color-panel);
+  color: var(--color-text);
+  font: var(--font-body-small);
+  cursor: pointer;
+}
+
+.duel-card[data-shooter] {
+  border-color: var(--color-gold);
+  transform: translateY(calc(var(--space-3) * -1));
+}
+
+.duel-card[data-targetable] {
+  border-color: var(--color-accent);
+}
+
+.duel-card[data-locked] {
+  border-color: var(--color-gold);
+  background: var(--color-panel-raised);
+}
+
+.duel-card__art {
+  display: block;
+  width: 100%;
+  pointer-events: none;
+}
+
+.duel-card__reach {
+  color: var(--color-dim);
+}
+
+.duel-card__figure {
+  color: var(--color-gold);
+  text-align: center;
+}
+
+.duel-exposed {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-4);
+  border: 1px dashed var(--color-alert);
+  background: var(--color-panel-sunken);
+  color: var(--color-alert);
+  font: var(--font-body);
+}
+
+button.duel-exposed {
+  cursor: pointer;
+}
+
+.duel-exposed[data-locked],
+.duel-exposed[data-targetable] {
+  border-style: solid;
+}
+
+.duel-banner {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-top: 1px solid var(--color-line);
+  border-bottom: 1px solid var(--color-line);
+  color: var(--color-text-bright);
+  font: var(--font-body);
+}
+
+.duel-banner--exposed {
+  color: var(--color-alert);
+}
+
+.duel-banner[data-impact="hit"] {
+  animation: duel-banner-hit calc(900ms * var(--motion)) ease-out both;
+}
+
+.duel-banner[data-impact="miss"] {
+  animation: duel-banner-miss calc(900ms * var(--motion)) ease-out both;
+}
+
+@keyframes duel-banner-hit {
+  0% {
+    background: var(--color-primary);
+    color: var(--color-on-accent);
+  }
+
+  100% {
+    background: transparent;
+  }
+}
+
+@keyframes duel-banner-miss {
+  0% {
+    background: var(--color-danger-bg);
+    color: var(--color-danger-text);
+  }
+
+  100% {
+    background: transparent;
+  }
+}
+
+.duel-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.duel-shoot {
+  display: flex;
+  gap: var(--space-3);
+}
+
+.duel-shoot[hidden] {
+  display: none;
+}
+
+.duel-journal {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.duel-journal__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.duel-journal__entry {
+  color: var(--color-text);
+  font: var(--font-body-small);
+}
+
+.duel-journal__entry[data-mine="true"] {
+  color: var(--color-text-bright);
+}
+
+.duel-details {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.duel-details__title {
+  margin: 0;
+  color: var(--color-text-bright);
+  font: var(--font-body-large);
+}
+
+.duel-details__stats {
+  margin: 0;
+  color: var(--color-text);
+  font: var(--font-body);
+}

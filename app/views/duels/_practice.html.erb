@@ -1,0 +1,9 @@
+<%# locals: (ready:) %>
+<div class="duel-practice">
+  <% if ready %>
+    <%= render ButtonComponent.new(variant: :secondary, href: duel_practice_path, method: :post) do %><%= t("duels.practice.button") %><% end %>
+  <% else %>
+    <%= render ButtonComponent.new(variant: :secondary, disabled: true, describedby: "duel-practice-reason") do %><%= t("duels.practice.button") %><% end %>
+    <p id="duel-practice-reason" class="duel-lobby__line duel-lobby__line--muted"><%= t("duels.practice.no_deck") %></p>
+  <% end %>
+</div>

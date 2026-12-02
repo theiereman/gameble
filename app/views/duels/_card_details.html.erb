@@ -1,0 +1,15 @@
+<%# locals: (board:, name:) %>
+<% { mine: board.mine, theirs: board.theirs }.each do |side, current| %>
+  <% (side == :mine ? current.hand + current.queue : current.hand).each do |face| %>
+    <template data-duel-target="details" data-side="<%= side %>" data-index="<%= face.index %>">
+      <div class="duel-details">
+        <% if face.card %><div class="duel-details__card"><%= render CardComponent.new(card: face.card, size: :l, tilt: false) %></div><% end %>
+        <p class="duel-details__title"><%= duel_face_title(face) %></p>
+        <p class="duel-details__stats"><%= t("duels.shooting.details_stats", attack: face.attack, defence: face.defence) %></p>
+        <% if side == :mine && board.my_turn? && current.hand.include?(face) %>
+          <button type="button" class="button button--primary" data-action="duel#aim" data-duel-card-param="<%= face.index %>"><%= t("duels.shooting.aim") %></button>
+        <% end %>
+      </div>
+    </template>
+  <% end %>
+<% end %>

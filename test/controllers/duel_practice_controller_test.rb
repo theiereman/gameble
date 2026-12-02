@@ -1,0 +1,139 @@
+require "test_helper"
+require_relative "../support/steam_sign_in"
+require_relative "../support/shooting_duels"
+
+# The practice button, the board of a shooting duel, its shot and pass forms, and what no page of it may hold.
+class DuelPracticeControllerTest < ActionDispatch::IntegrationTest
+  include SteamSignIn
+  include ShootingDuels
+  include ActiveJob::TestHelper
+
+  HIDDEN_TITLES = %w[Foe-E Foe-F Foe-G Foe-H].freeze
+
+  setup do
+    @lea = accounts_players(:player)
+    shooting_deck(@lea)
+  end
+
+  def ready_duel
+    duel = start_practice(@lea)
+    foes = ranked_cards(@lea, 8, titles: %w[Foe-A Foe-B Foe-C Foe-D] + HIDDEN_TITLES)
+    duel.update!(opponent_cards: foes.map { { card_season_id: it, attack: 5, defence: 3 } })
+    rig(duel, challenger: Array.new(8) { [ 5, 3 ] }, opponent: Array.new(8) { [ 5, 3 ] })
+  end
+
+  test "the Duels screen offers practice with a deck, and the reason without one" do
+    sign_in(@lea)
+    get duels_path(locale: :en)
+    assert_select "form[action='#{duel_practice_path(locale: :en)}'] button", "Practice against the bot"
+
+    Game::DeckCard.of_player(@lea.id).delete_all
+    get duels_path(locale: :en)
+    assert_select ".duel-practice button[disabled]", "Practice against the bot"
+    assert_select "#duel-practice-reason"
+  end
+
+  test "starting practice opens the board against the bot with the catalog line and no timer" do
+    sign_in(@lea)
+
+    post duel_practice_path(locale: :en)
+
+    duel = Game::Duel.practice.sole
+    assert_redirected_to duel_path(token: duel.token, locale: :en)
+    follow_redirect!
+    assert_select "#duel-board .duel-table__name", "Bot"
+    assert_select ".duel-table__note", "Deck drawn from the catalog"
+    assert_select "[data-controller=duel][data-duel-move-number-value='0']"
+    assert_select "turbo-cable-stream-source[channel=DuelSeatChannel]"
+    assert_no_match(/\d+ s\b|countdown/, css_select("#duel-board").to_s)
+  end
+
+  test "without a usable deck the start is refused on the Duels screen" do
+    sign_in(accounts_players(:moderator))
+
+    post duel_practice_path(locale: :en)
+
+    assert_redirected_to duels_path(locale: :en)
+    assert_equal Game::StartPracticeDuel.failure_message(:deck_incomplete), flash[:alert]
+  end
+
+  test "on its shot the board holds every pair's figures and the aiming forms" do
+    sign_in(@lea)
+    duel = ready_duel
+
+    get duel_path(token: duel.token, locale: :en)
+
+    assert_select "ul[data-duel-target=options] li", 12
+    assert_select "li[data-card='0'][data-target='1'][data-short='63% · H −2 / M −2']"
+    assert_select "form[action='#{duel_shots_path(token: duel.token, locale: :en)}'] input[name=shot_token]"
+    assert_select "template[data-duel-target=details][data-side=mine] button[data-action='duel#aim']", 4
+    assert_select "template[data-duel-target=details][data-side=theirs] button", 0
+  end
+
+  test "a shot goes to its form and the page shows its outcome in the banner and the journal" do
+    sign_in(@lea)
+    duel = ready_duel
+
+    post duel_shots_path(token: duel.token, locale: :en), params: { move_number: 0, card: 0, target: 1, shot_token: "tap-1" }
+    follow_redirect!
+
+    assert_response :success
+    assert_equal 1, duel.reload.shots.count
+    assert_select ".duel-journal__entry", 1
+    assert_select "#duel-banner", /Bot is aiming…/
+    post duel_shots_path(token: duel.token, locale: :en), params: { move_number: 0, card: 0, target: 1, shot_token: "tap-1" }
+    assert_equal 1, duel.reload.shots.count
+    assert_nil flash[:alert]
+  end
+
+  test "a stale shot is refused with a message and the board is shown again" do
+    sign_in(@lea)
+    duel = ready_duel
+
+    post duel_shots_path(token: duel.token, locale: :en), params: { move_number: 9, card: 0, target: 1 }
+
+    assert_redirected_to duel_path(token: duel.token, locale: :en)
+    assert_equal Game::Shoot.failure_message(:not_your_move), flash[:alert]
+    assert_empty duel.reload.shots
+  end
+
+  test "a pass is written" do
+    sign_in(@lea)
+    duel = ready_duel
+
+    post duel_passes_path(token: duel.token, locale: :en), params: { move_number: 0 }
+
+    assert_equal [ true, "opponent" ], [ duel.reload.shots.sole.passed, duel.shooter ]
+  end
+
+  test "a player without a seat is refused every page and form" do
+    duel = ready_duel
+    sign_in(accounts_players(:moderator))
+
+    get duel_path(token: duel.token, locale: :en)
+    assert_response :forbidden
+    post duel_shots_path(token: duel.token, locale: :en), params: { move_number: 0, card: 0, target: 1 }
+    assert_response :forbidden
+    post duel_passes_path(token: duel.token, locale: :en), params: { move_number: 0 }
+    assert_response :forbidden
+    assert_empty duel.reload.shots
+  end
+
+  test "no page, stream message or id of a duel holds the other queue's order or a database id" do
+    sign_in(@lea)
+    duel = ready_duel
+    get duel_path(token: duel.token, locale: :en)
+    page = response.body
+
+    HIDDEN_TITLES.each { assert_not_includes page, it }
+    %w[Foe-A Foe-B Foe-C Foe-D].each { assert_includes page, it }
+    assert_not_includes page, seat_of(duel, :opponent).stream_key
+    assert_no_match(/duel-\d|data-(?:duel|seat|card-season)-id/, page)
+
+    seat = seat_of(duel, :challenger)
+    I18n.with_locale(:en) do
+      message = ApplicationController.render(partial: "duels/board", locals: { board: DuelBoard.new(duel.reload, seat, locale: :en) })
+      HIDDEN_TITLES.each { assert_not_includes message, it }
+    end
+  end
+end

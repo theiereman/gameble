@@ -1,0 +1,7 @@
+<%# locals: (side:, name:) %>
+<p class="duel-life" data-role="<%= side.role %>">
+  <span class="duel-life__name"><%= name %></span>
+  <span class="visually-hidden"><%= t("duels.shooting.life_spoken", life: side.life, max: side.max_life) %></span>
+  <span class="duel-life__value" aria-hidden="true"><%= t("duels.shooting.life", life: side.life) %></span>
+  <%= tag.progress class: "duel-life__bar", max: side.max_life, value: side.life, aria: { hidden: true } %>
+</p>

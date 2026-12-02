@@ -260,5 +260,4 @@ class DuelsControllerTest < ActionDispatch::IntegrationTest
     names = css_select(".duel-history__name").map { [ it.at_css(".player-name").text, it.at_css(".supporter-badge.supporter-badge--compact").present? ] }
     assert_equal [ [ "Lea", false ], [ "Hugo", true ] ], names
   end
-
 end

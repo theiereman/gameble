@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_02_130002) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_02_140000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -557,7 +557,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_130002) do
     t.index ["player_id"], name: "index_game_duel_seats_on_player_id_invited_live", unique: true, where: "(((status)::text = 'invited'::text) AND ((mode)::text = 'live'::text))"
     t.index ["player_id"], name: "index_game_duel_seats_on_player_id_seated_live", unique: true, where: "(((status)::text = 'seated'::text) AND ((mode)::text = 'live'::text))"
     t.index ["player_id"], name: "index_game_duel_seats_on_player_id_seated_practice", unique: true, where: "(((status)::text = 'seated'::text) AND ((mode)::text = 'practice'::text))"
-    t.index ["player_id"], name: "index_game_duel_seats_on_seated_player_id", unique: true, where: "((status)::text = 'seated'::text)"
     t.index ["stream_key"], name: "index_game_duel_seats_on_stream_key", unique: true
     t.check_constraint "mode::text = ANY (ARRAY['live'::character varying::text, 'deferred'::character varying::text, 'practice'::character varying::text])", name: "game_duel_seats_mode_check"
     t.check_constraint "player_id IS NOT NULL OR status::text = 'left'::text", name: "game_duel_seats_player_check"
