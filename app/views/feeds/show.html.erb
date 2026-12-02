@@ -26,6 +26,7 @@
     <% end %>
   </div>
   <%= render "feeds/types_sheet", filter: @filter, tab: @tab %>
+  <%= render "service_stars/sheet" %>
   <% if @no_friends %>
     <%= render PanelComponent.new(class: "feed__no-friends") do %>
       <p class="feed__no-friends-text"><%= t(".no_friends") %></p>

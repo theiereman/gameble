@@ -55,6 +55,7 @@ class ActiveTitleDisplayTest < ActionDispatch::IntegrationTest
 
     get brother_summary_path(locale: :fr, token: @bob.token)
     assert_equal [ "Archiviste junior" ], shown(".player-card .profile-title")
+    assert_select ".player-card a.profile-title[href=?]", brother_services_path(locale: :fr, token: @bob.token)
 
     get brother_path(locale: :en, token: @alice.token)
     assert_empty shown
@@ -100,6 +101,10 @@ class ActiveTitleDisplayTest < ActionDispatch::IntegrationTest
     get friend_profile_path(locale: :fr, token: @bob.token)
 
     assert_equal [ FRENCH_TEXT ], shown(".friend-profile__head .profile-title")
+    assert_select ".friend-profile__head a.profile-title[href=?]", brother_services_path(locale: :fr, token: @bob.token)
+
+    get friends_path(locale: :fr)
+    assert_select "dialog#service-star-sheet", 1
   end
 
   test "a feed line shows the post of the player it names, in English and in French" do
@@ -155,5 +160,49 @@ class ActiveTitleDisplayTest < ActionDispatch::IntegrationTest
 
     assert_empty shown(".trade-side--friend .profile-title")
     assert_equal [ ACTIVE_TITLE_TEXT ], shown(".trade-side--own:not(.trade-side--editing) .profile-title")
+  end
+
+  test "a trade's titles open the stars, except a private friend's, which stays plain text" do
+    wear_post(@alice)
+    wear_post(@bob)
+    propose_trade
+    sign_in(@alice)
+
+    get trades_path(locale: :en)
+    assert_select ".trade-side--friend a.profile-title[href=?]", brother_services_path(locale: :en, token: @bob.token)
+    assert_select ".trade-side--own a.profile-title[href=?]", brother_services_path(locale: :en, token: @alice.token)
+    assert_select "dialog#service-star-sheet turbo-frame#service-star", 1
+
+    @bob.update!(visibility: "private")
+    get trades_path(locale: :en)
+    assert_select ".trade-side--friend span.profile-title", ACTIVE_TITLE_TEXT
+    assert_select ".trade-side--friend a.profile-title", false
+    get brother_services_path(locale: :en, token: @bob.token)
+    assert_response :not_found
+  end
+
+  test "a feed line's title opens the star in the feed's sheet, and a profile's band title in the profile's" do
+    wear_post(@alice)
+    open_epic(@alice)
+
+    get feed_path(locale: :en)
+    assert_select ".feed__sentence a.profile-title[data-bottom-sheet-opens=service-star-sheet][href=?]", brother_services_path(locale: :en, token: @alice.token)
+    assert_select "dialog#service-star-sheet", 1
+
+    get brother_path(locale: :en, token: @alice.token)
+    assert_select ".profile-band a.profile-title[href=?]", brother_services_path(locale: :en, token: @alice.token)
+    assert_select "dialog#service-star-sheet", 1
+  end
+
+  test "the settings and the Me title opener keep their title as plain text" do
+    wear_post(@alice)
+    sign_in(@alice)
+
+    get settings_path(locale: :en)
+    assert_select ".settings-summary a.profile-title", false
+
+    get me_path(locale: :en)
+    assert_select ".me-opener a.profile-title, .me-opener .profile-title--link", false
+    assert_select ".profile-band a.profile-title", 1
   end
 end

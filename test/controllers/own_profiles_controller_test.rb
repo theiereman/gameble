@@ -242,7 +242,7 @@ class OwnProfilesControllerTest < ActionDispatch::IntegrationTest
     assert_equal mine, [ css_select("h1#profile-heading").text, css_select(".profile-band__title").text, stage_slugs.first(2) ]
     assert_equal ACTIVE_TITLE_TEXT, mine[1]
     assert_equal %w[tin-soldier portal], stage_slugs.first(2)
-    assert_select ".me-opener, .me-back-opener, dialog.bottom-sheet, .back-picker, template[data-me-target]", false
+    assert_select ".me-opener, .me-back-opener, dialog.bottom-sheet:not(#service-star-sheet), .back-picker, template[data-me-target]", false
     assert_select "[data-controller~=me]", false
   end
 

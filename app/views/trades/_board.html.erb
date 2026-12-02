@@ -29,13 +29,13 @@
         <% end %>
       </p>
     </header>
-    <%= render "trades/side", side: :friend, label: friend_label, lines: friend_lines, title: trade.friend_title, cards:, prices:, possessed: (local_assigns[:own_held] if trade.open?), trade_token: trade.token, read_only: editor.present?,
+    <%= render "trades/side", side: :friend, label: friend_label, lines: friend_lines, title: trade.friend_title, star: (trade.friend if Game::Visibility.visible?(current_player, trade.friend)), cards:, prices:, possessed: (local_assigns[:own_held] if trade.open?), trade_token: trade.token, read_only: editor.present?,
           received: editor.present?, empty_label: (trade_empty_side_label(:friend, trade.friend) if trade.open?) %>
     <% if editor %>
       <%= render "trades/edit_side", side: :friend, label: friend_label, lines: editor[:friend][:lines], drawn: editing, form: form_id, priced: editor[:priced] %>
     <% end %>
     <%= render "trades/board_middle", message: trade_message(trade), edit_message: (trade_message(trade, editing: true) if editor) %>
-    <%= render "trades/side", side: :own, label: own_label, lines: own_lines, title: trade.own_title, cards:, prices:, fresh:, held: (local_assigns[:own_held] if trade.open?), trade_token: trade.token,
+    <%= render "trades/side", side: :own, label: own_label, lines: own_lines, title: trade.own_title, star: current_player, cards:, prices:, fresh:, held: (local_assigns[:own_held] if trade.open?), trade_token: trade.token,
           read_only: editor.present?, received: editor.present?, empty_label: (trade_empty_side_label(:own, trade.friend) if trade.open?) %>
     <% if editor %>
       <%= render "trades/edit_side", side: :own, label: own_label, lines: editor[:own][:lines], drawn: editing, form: form_id, priced: editor[:priced],

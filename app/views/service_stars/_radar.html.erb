@@ -1,0 +1,19 @@
+<%# locals: (star:) %>
+<svg class="service-star__radar" viewBox="-70 -6 440 312" role="img" aria-label="<%= service_star_sentence(star) %>">
+  <% radar_rings.each do |points| %>
+    <polygon points="<%= points %>" class="service-star__ring"/>
+  <% end %>
+  <% star.rows.each_with_index do |row, index| %>
+    <% x, y = radar_point(index, 100) %>
+    <line x1="<%= ServiceStarsHelper::RADAR_CENTRE %>" y1="<%= ServiceStarsHelper::RADAR_CENTRE %>" x2="<%= x %>" y2="<%= y %>"
+          class="<%= class_names("service-star__axis", "service-star__axis--worn": row.service == star.worn_service) %>"/>
+  <% end %>
+  <polygon points="<%= radar_polygon(star.rows.map(&:percentile)) %>" class="service-star__shape"/>
+  <% star.rows.each_with_index do |row, index| %>
+    <% worn = row.service == star.worn_service %>
+    <% x, y = radar_point(index, row.percentile) %>
+    <rect x="<%= (x - 4).round(1) %>" y="<%= (y - 4).round(1) %>" width="8" height="8" class="<%= class_names("service-star__dot", "service-star__dot--worn": worn) %>"/>
+    <% label = radar_label(index) %>
+    <text x="<%= label.x %>" y="<%= label.y %>" text-anchor="<%= label.anchor %>" class="<%= class_names("service-star__label", "service-star__label--worn": worn) %>"><%= t("service_stars.services.#{row.service}") %></text>
+  <% end %>
+</svg>

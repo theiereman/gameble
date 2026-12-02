@@ -41,6 +41,30 @@ class Game::GradeMembersJobTest < ActiveSupport::TestCase
     assert_equal [ 1 ], Game::ServiceThreshold.distinct.pluck(:value)
   end
 
+  def standings = Game::ServiceStanding.order(:player_id, :service).pluck(:player_id, :service, :figure, :percentile)
+
+  test "each active member's standing in every service is written, then replaced on the next run" do
+    Game::GradeMembersJob.perform_now
+
+    assert_equal Game::Services::KEYS.flat_map { |service| [ [ @member.id, service ], [ @idle.id, service ] ] }.sort, standings.map { it.first(2) }.sort
+    assert_equal [ [ 1, 50 ], [ 0, 0 ] ], [ @member, @idle ].map { |player| Game::ServiceStanding.where(player_id: player.id, service: "archives").pick(:figure, :percentile) }
+
+    complete_sets(@idle, 2)
+    Game::GradeMembersJob.perform_now
+
+    assert_equal [ [ 1, 0 ], [ 2, 50 ] ], [ @member, @idle ].map { |player| Game::ServiceStanding.where(player_id: player.id, service: "archives").pick(:figure, :percentile) }
+    assert_equal 10, Game::ServiceStanding.count
+  end
+
+  test "a member who is no longer active loses their standings on the next run" do
+    Game::GradeMembersJob.perform_now
+    Game::DailyBonusClaim.where(player_id: @idle.id).delete_all
+
+    Game::GradeMembersJob.perform_now
+
+    assert_equal [ @member.id ], Game::ServiceStanding.distinct.pluck(:player_id)
+  end
+
   test "a second run with no new activity changes no grade and announces nothing" do
     Game::GradeMembersJob.perform_now
     stamped = Game::ServiceGrade.pluck(:id, :updated_at)

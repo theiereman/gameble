@@ -1,0 +1,3 @@
+<%= render BottomSheetComponent.new(id: ServiceStarsHelper::SERVICE_STAR_SHEET_ID, title: t("service_stars.kicker")) do %>
+  <%= turbo_frame_tag "service-star", class: "service-star__frame", data: { bottom_sheet_target: "frame", action: "turbo:frame-load->bottom-sheet#arrive" } %>
+<% end %>

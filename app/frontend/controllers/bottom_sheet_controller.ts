@@ -8,6 +8,7 @@ const FOCUSABLE =
   "a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex='-1'])"
 const DRAG_PROPERTY = "--sheet-drag"
 const OPENED_HERE = "bottomSheetOpenedHere"
+const ARRIVAL = "[data-bottom-sheet-arrival]"
 
 type Drag = { pointerId: number; startY: number }
 
@@ -18,11 +19,13 @@ function isPlainClick(event: MouseEvent): boolean {
 }
 
 export default class extends Controller<HTMLDialogElement> {
-  static targets = ["panel", "body", "close"]
+  static targets = ["panel", "body", "close", "frame"]
 
   declare readonly panelTarget: HTMLElement
   declare readonly bodyTarget: HTMLElement
   declare readonly closeTarget: HTMLButtonElement
+  declare readonly frameTarget: HTMLElement
+  declare readonly hasFrameTarget: boolean
 
   private drag: Drag | undefined
 
@@ -65,6 +68,11 @@ export default class extends Controller<HTMLDialogElement> {
     openDialog(this.element, opener)
     dispatchGameble("gameble:sheet-shown", { shown: true })
     this.focusFirstChoice()
+    if (this.hasFrameTarget) this.loadFrame(opener.href)
+  }
+
+  arrive(): void {
+    if (this.element.open) this.focusArrival()
   }
 
   close(): void {
@@ -118,6 +126,18 @@ export default class extends Controller<HTMLDialogElement> {
   private focusFirstChoice(): void {
     const firstChoice = this.focusablesIn(this.bodyTarget)[0] ?? this.closeTarget
     firstChoice.focus()
+  }
+
+  private loadFrame(href: string): void {
+    if (this.frameTarget.getAttribute("src") === href) {
+      this.focusArrival()
+    } else {
+      this.frameTarget.setAttribute("src", href)
+    }
+  }
+
+  private focusArrival(): void {
+    this.bodyTarget.querySelector<HTMLElement>(ARRIVAL)?.focus()
   }
 
   private focusables(): HTMLElement[] {

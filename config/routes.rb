@@ -158,6 +158,8 @@ Rails.application.routes.draw do
       constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
     get "brothers/:token/summary" => "public_profiles#summary", as: :brother_summary,
       constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
+    get "brothers/:token/services" => "service_stars#show", as: :brother_services,
+      constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
     get "brothers/:token/library" => "public_profiles#collection", as: :brother_collection,
       constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
     get "brothers/:token/library/:kind/:key" => "public_profiles#set", as: :brother_set,

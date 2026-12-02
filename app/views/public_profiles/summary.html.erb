@@ -7,7 +7,7 @@
       <%= player_avatar(@owner, class_name: "player-card__avatar") %>
       <div class="player-card__who">
         <h2 id="player-card-name-<%= @owner.token %>" class="player-card__name"><%= title %></h2>
-        <%= active_title_tag(@owner_title, class_name: "player-card__title") %>
+        <%= active_title_tag(@owner_title, class_name: "player-card__title", star: @owner) %>
         <%= render "public_profiles/action", owner: @owner, title:, relation: @relation %>
       </div>
     </div>

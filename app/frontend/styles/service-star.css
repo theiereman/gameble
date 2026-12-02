@@ -1,0 +1,163 @@
+/* ---- Service star: the sheet a title chip opens, a radar of the five
+   services and their table, the worn service in gold ---- */
+
+.service-star__frame {
+  display: block;
+}
+
+.service-star__frame[busy] > * {
+  visibility: hidden;
+}
+
+.service-star {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.service-star__heading {
+  margin: 0;
+  color: var(--color-text-max);
+  font: var(--font-showcase-name);
+  letter-spacing: var(--tracking-showcase-name);
+}
+
+.service-star__heading:focus {
+  outline: none;
+}
+
+.service-star__heading:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.service-star__service,
+.service-star__unmeasured {
+  margin: 0;
+  color: var(--color-muted);
+  font: var(--font-body);
+}
+
+.service-star__radar {
+  display: block;
+  width: min(100%, 18.75rem);
+  margin: var(--space-3) auto var(--space-2);
+}
+
+.service-star__ring {
+  fill: none;
+  stroke: var(--color-line-soft);
+  stroke-width: 1;
+}
+
+.service-star__axis {
+  stroke: var(--color-line-soft);
+  stroke-width: 1;
+}
+
+.service-star__axis--worn {
+  stroke: var(--color-gold);
+}
+
+.service-star__shape {
+  fill: var(--color-accent);
+  fill-opacity: 0.22;
+  stroke: var(--color-accent);
+  stroke-width: 2;
+  stroke-linejoin: miter;
+}
+
+.service-star__dot {
+  fill: var(--color-accent);
+}
+
+.service-star__dot--worn {
+  fill: var(--color-gold);
+}
+
+.service-star__label {
+  fill: var(--color-muted);
+  font: var(--font-body);
+}
+
+.service-star__label--worn {
+  fill: var(--color-gold);
+  font-weight: var(--font-weight-bold);
+}
+
+.service-star__table {
+  width: 100%;
+  border-collapse: collapse;
+  border-top: 1px solid var(--color-line-soft);
+}
+
+.service-star__head th {
+  padding: 0;
+}
+
+.service-star__row > * {
+  padding: var(--space-3) var(--space-4) var(--space-2) 0;
+  text-align: left;
+  vertical-align: top;
+}
+
+.service-star__bar > td {
+  --gauge-segment-height: var(--space-2);
+
+  padding: 0 0 var(--space-3);
+  border-bottom: 1px solid var(--color-line-soft);
+}
+
+.service-star__row > :last-child {
+  padding-right: 0;
+}
+
+.service-star__name {
+  color: var(--color-accent);
+  font: var(--font-body-small);
+}
+
+.service-star__post {
+  color: var(--color-text-max);
+  font: var(--font-body-small);
+}
+
+.service-star__post--none {
+  color: var(--color-muted);
+  font-weight: var(--font-weight-regular);
+}
+
+.service-star__row--worn .service-star__name,
+.service-star__row--worn .service-star__post {
+  color: var(--color-gold);
+}
+
+.service-star__figure {
+  color: var(--color-muted);
+  font: var(--font-body-small);
+  font-weight: var(--font-weight-regular);
+}
+
+.service-star__share {
+  color: var(--color-text);
+  font: var(--font-body-small);
+  white-space: nowrap;
+}
+
+.service-star__row--worn .gauge__segment--lit {
+  background: var(--color-gold);
+}
+
+@media (max-width: 719px) {
+  .service-star__heading {
+    font: var(--font-showcase-name-phone);
+  }
+
+  .service-star__row > * {
+    padding-right: var(--space-3);
+  }
+
+  .service-star__share {
+    white-space: normal;
+  }
+}

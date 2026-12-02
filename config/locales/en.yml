@@ -5333,6 +5333,47 @@ en:
         achievements: Achievements
         backs: Card backs
         heading: Unlocked in season %{number}
+  service_stars:
+    figures:
+      archives:
+        one: "%{figure} set completed"
+        other: "%{figure} sets completed"
+      bourse:
+        one: "%{figure} PiCoin of turnover"
+        other: "%{figure} PiCoins of turnover"
+      exchanges:
+        one: "%{figure} trade"
+        other: "%{figure} trades"
+      exploration:
+        one: "%{figure} discovery"
+        other: "%{figure} discoveries"
+      strategy:
+        one: "%{figure} duel"
+        other: "%{figure} duels"
+    kicker: Post in the Brotherhood
+    no_post: No post
+    open: "%{title}, see %{name}'s services"
+    radar_part: "%{service}: top %{share}%"
+    service_of:
+      archives: Archives service
+      bourse: Exchange service
+      exchanges: Trades service
+      exploration: Exploration service
+      strategy: Strategy service
+    services:
+      archives: Archives
+      bourse: Exchange
+      exchanges: Trades
+      exploration: Exploration
+      strategy: Strategy
+    table:
+      caption: The Brotherhood's five services
+      figure: Figure
+      post: Post
+      service: Service
+      share: Standing
+    top: top %{share}%
+    unmeasured: Not measured yet.
   sessions:
     banned:
       contest_html: To contest this decision, write to %{contact}.

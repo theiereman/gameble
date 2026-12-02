@@ -22,6 +22,7 @@
         <%= render ButtonComponent.new(variant: :link, href: fortune_register_path) do %><%= t("landings.show.live.open_register") %><% end %>
         <%= render ButtonComponent.new(variant: :link, href: grand_inventory_path) do %><%= t("landings.show.live.grand_inventory.open") %><% end %>
       </p>
+      <%= render "service_stars/sheet" %>
       <template data-live-feed-preview-target="source"><%= turbo_stream_from(*LiveStream.feed_streamables) %></template>
     <% end %>
     <%= render PanelComponent.new(brackets: true, class: "landing-season") do %>

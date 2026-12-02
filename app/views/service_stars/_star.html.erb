@@ -1,0 +1,36 @@
+<%# locals: (star:) %>
+<div class="service-star">
+  <h2 class="service-star__heading" tabindex="-1" data-bottom-sheet-arrival><%= service_star_heading(star) %></h2>
+  <% if star.worn_service %>
+    <p class="service-star__service"><%= t("service_stars.service_of.#{star.worn_service}") %></p>
+  <% end %>
+  <% if star.measured? %>
+    <%= render "service_stars/radar", star: %>
+    <table class="service-star__table">
+      <caption class="visually-hidden"><%= t("service_stars.table.caption") %></caption>
+      <thead class="service-star__head">
+        <tr>
+          <% %w[service post figure share].each do |header| %>
+            <th scope="col"><span class="visually-hidden"><%= t("service_stars.table.#{header}") %></span></th>
+          <% end %>
+        </tr>
+      </thead>
+      <tbody>
+        <% star.rows.each do |row| %>
+          <% worn = row.service == star.worn_service %>
+          <tr class="<%= class_names("service-star__row", "service-star__row--worn": worn) %>">
+            <th scope="row" class="service-star__name"><%= t("service_stars.services.#{row.service}") %></th>
+            <td class="<%= class_names("service-star__post", "service-star__post--none": row.grade.nil?) %>"><%= service_star_post(row) %></td>
+            <td class="service-star__figure"><%= service_star_figure(row) %></td>
+            <td class="service-star__share"><%= service_star_share(row) %></td>
+          </tr>
+          <tr class="<%= class_names("service-star__bar", "service-star__row--worn": worn) %>" aria-hidden="true">
+            <td colspan="4"><%= render GaugeComponent.new(lit: GaugeComponent.lit(row.percentile, 100)) %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% else %>
+    <p class="service-star__unmeasured"><%= t("service_stars.unmeasured") %></p>
+  <% end %>
+</div>

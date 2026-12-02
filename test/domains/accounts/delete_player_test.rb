@@ -282,12 +282,14 @@ class Accounts::DeletePlayerTest < ActiveSupport::TestCase
     assert_equal 0, Game::Pack.where(player_id: @player.id).count
   end
 
-  test "the account's service grades go with it" do
+  test "the account's service grades and standings go with it" do
     Game::ServiceGrade.create!(player_id: @player.id, service: "archives", grade: 2)
+    Game::ServiceStanding.create!(player_id: @player.id, service: "archives", figure: 3, percentile: 50)
 
     delete.value!
 
     assert_not Game::ServiceGrade.exists?(player_id: @player.id)
+    assert_not Game::ServiceStanding.exists?(player_id: @player.id)
   end
 
   test "Game releases only a saved player" do

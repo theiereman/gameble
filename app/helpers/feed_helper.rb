@@ -119,7 +119,10 @@ module FeedHelper
 
   def feed_sale_buyer(item, links:, titles:, viewer:)
     buyer = render(PlayerNameComponent.new(player: item.player, viewer:, linked: links, supporters: (Set[item.player.id] if item.player_supporter)))
-    titles ? safe_join([ buyer, feed_rank(item.player_title) ].compact, " ") : buyer
+    return buyer unless titles
+
+    star = item.player if links && Game::Visibility.visible?(viewer, item.player)
+    safe_join([ buyer, feed_rank(item.player_title, star:) ].compact, " ")
   end
 
   def feed_verdict_sentence(item, links:, titles:)
@@ -152,10 +155,10 @@ module FeedHelper
     else tag.strong(name)
     end
     shown = tag.span(safe_join([ shown, supporter_badge_tag(compact: true) ], " "), class: "player-name-group") if supporter && name
-    safe_join([ shown, (feed_rank(title) if titles) ].compact, " ")
+    safe_join([ shown, (feed_rank(title, star: (player if links)) if titles) ].compact, " ")
   end
 
-  def feed_rank(title) = active_title_tag(title, class_name: "feed__rank")
+  def feed_rank(title, star:) = active_title_tag(title, class_name: "feed__rank", star:)
 
   def feed_game(card, links:)
     return tag.strong(card.title) unless links

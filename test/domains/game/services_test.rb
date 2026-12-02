@@ -21,6 +21,15 @@ class Game::ServicesTest < ActiveSupport::TestCase
     assert_equal({ 2 => 1, 3 => 1, 4 => 1, 5 => 1 }, Game::Services.thresholds("strategy" => []).fetch("strategy"))
   end
 
+  test "a percentile counts the members strictly below, so ties share one and a lone member stands at 0" do
+    assert_equal [ 0, 0, 50, 75 ], Game::Services.percentiles([ 0, 0, 3, 7 ])
+    assert_equal [ 75, 0, 50, 0 ], Game::Services.percentiles([ 7, 0, 3, 0 ])
+    assert_equal [ 0, 0, 0 ], Game::Services.percentiles([ 5, 5, 5 ])
+    assert_equal [ 0 ], Game::Services.percentiles([ 12 ])
+    assert_equal [], Game::Services.percentiles([])
+    assert_equal 99, Game::Services.percentiles((1..100).to_a).max
+  end
+
   test "a grade needs both the figure and the days of service" do
     archives = { 2 => 10, 3 => 20, 4 => 30, 5 => 40 }
 

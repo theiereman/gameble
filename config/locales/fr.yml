@@ -2454,6 +2454,52 @@ fr:
       legendary_signal: "Signal légendaire"
   season_mark:
     title: "Saison %{season}"
+  service_stars:
+    figures:
+      archives:
+        zero: "%{figure} set complété"
+        one: "%{figure} set complété"
+        other: "%{figure} sets complétés"
+      bourse:
+        zero: "%{figure} PiCoin de chiffre d'affaires"
+        one: "%{figure} PiCoin de chiffre d'affaires"
+        other: "%{figure} PiCoins de chiffre d'affaires"
+      exchanges:
+        zero: "%{figure} échange"
+        one: "%{figure} échange"
+        other: "%{figure} échanges"
+      exploration:
+        zero: "%{figure} découverte"
+        one: "%{figure} découverte"
+        other: "%{figure} découvertes"
+      strategy:
+        zero: "%{figure} duel"
+        one: "%{figure} duel"
+        other: "%{figure} duels"
+    kicker: "Poste dans la Confrérie"
+    no_post: "Aucun poste"
+    open: "%{title}, voir les services de %{name}"
+    radar_part: "%{service}\u202F: top %{share}\u202F%"
+    service_of:
+      archives: "Service des Archives"
+      bourse: "Service de la Bourse"
+      exchanges: "Service des Échanges"
+      exploration: "Service de l'Exploration"
+      strategy: "Service de la Stratégie"
+    services:
+      archives: "Archives"
+      bourse: "Bourse"
+      exchanges: "Échanges"
+      exploration: "Exploration"
+      strategy: "Stratégie"
+    table:
+      caption: "Les cinq services de la Confrérie"
+      figure: "Relevé"
+      post: "Poste"
+      service: "Service"
+      share: "Rang"
+    top: "top %{share}\u202F%"
+    unmeasured: "Pas encore de relevé pour ce membre."
   settings:
     show:
       notifications:

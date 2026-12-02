@@ -68,7 +68,8 @@ class FortuneRegistersControllerTest < ActionDispatch::IntegrationTest
       assert_select ".player-row__luck .player-row__share-value", "100%"
     end
     assert_select "dialog#player-card-#{@player.token} turbo-frame[src=?][loading=lazy]", brother_summary_path(locale: :en, token: @player.token)
-    assert_select "dialog.modal", 1
+    assert_select "dialog.modal:not(#service-star-sheet)", 1
+    assert_select "dialog#service-star-sheet", 1
     assert_select "[style]", false
   end
 

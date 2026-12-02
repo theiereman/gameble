@@ -10,6 +10,7 @@ module Game
 
       everyone_graded = measures.map { graded?(it, players, thresholds, retroactive) }.all?
       AnnounceReorganisation.new.call if retroactive && everyone_graded
+      ComputeServiceStandings.new.call(measures:).value!
     end
 
     private

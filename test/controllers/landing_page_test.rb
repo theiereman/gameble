@@ -199,6 +199,7 @@ class LandingPageTest < ActionDispatch::IntegrationTest
     assert_select "main .landing-live__links a.button--link[href=?] + a.button--link[href=?]:last-child",
       fortune_register_path(locale: :fr), grand_inventory_path(locale: :fr), "Voir le Grand Inventaire"
     assert_select "main .landing-live__links button", false
+    assert_select "main dialog#service-star-sheet", 1
     assert_select "body > footer.landing-footer" do
       assert_select "a[href='/fr/how-it-works']", "Comment ça marche"
       assert_select "a[href='/fr/legal']", "Mentions légales"

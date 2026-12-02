@@ -1,9 +1,11 @@
 require "test_helper"
+require_relative "../support/active_titles"
 require_relative "../support/market"
 require_relative "../support/market_feed"
 require_relative "../support/steam_sign_in"
 
 class FeedSalesTest < ActionDispatch::IntegrationTest
+  include ActiveTitles
   include MarketFeed
   include MarketSettings
   include SteamSignIn
@@ -50,6 +52,19 @@ class FeedSalesTest < ActionDispatch::IntegrationTest
     assert_select ".feed__entry", 1
     assert_select ".feed__sentence a.player-name--linked", 0
     assert_select ".feed__sentence .player-name", text: "Sam"
+  end
+
+  test "the buyer's title opens their star only for a viewer allowed on the profile" do
+    wear_post(@buyer)
+    Game::ChooseTitleDisplay.new.call(player: @buyer, display: "post").value!
+
+    get feed_path(locale: :en)
+    assert_select ".feed__sentence a.profile-title", ACTIVE_TITLE_TEXT
+
+    @buyer.update!(visibility: "private")
+    get feed_path(locale: :en)
+    assert_select ".feed__sentence span.profile-title", ACTIVE_TITLE_TEXT
+    assert_select ".feed__entry a.profile-title", false
   end
 
   test "a banned buyer's sale is gone" do

@@ -35,6 +35,7 @@ class AccountsControllerTest < ActionDispatch::IntegrationTest
     "game_holdings" => { fr: [ "votre collection" ], en: [ "your collection" ] },
     "game_showcase_entries" => { fr: [ "votre vitrine" ], en: [ "your showcase" ] },
     "game_service_grades" => { fr: [ "votre profil et son lien" ], en: [ "your profile and its link" ] },
+    "game_service_standings" => { fr: [ "votre profil et son lien" ], en: [ "your profile and its link" ] },
     "game_promotion_notices" => { fr: [ "votre profil et son lien" ], en: [ "your profile and its link" ] },
     "game_set_tiers" => { fr: [ "vos paliers de sets" ], en: [ "your set tiers" ] },
     "game_custom_sets" => { fr: [ "vos sets perso" ], en: [ "your custom sets" ] },

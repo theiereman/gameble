@@ -26,6 +26,11 @@ module Game
       end
     end
 
+    def self.percentiles(figures)
+      sorted = figures.sort
+      figures.map { |figure| 100 * sorted.bsearch_index { it >= figure } / figures.size }
+    end
+
     def self.earned_grades(measure, thresholds)
       KEYS.each_with_object({}) do |service, earned|
         reached = GRADES.select { |grade| reaches?(measure, service, grade, thresholds) }.map(&:grade).max

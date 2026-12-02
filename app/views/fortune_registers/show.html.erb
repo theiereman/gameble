@@ -76,6 +76,7 @@
     <% @rows.select(&:shown).each do |row| %>
       <%= render "fortune_registers/player_dialog", player: row.player %>
     <% end %>
+    <%= render "service_stars/sheet" if @rows.any?(&:shown) %>
     <%= render "library/pages", pagy: @pagy, empty: false, label: t(".pages_label") %>
   <% end %>
 </section>

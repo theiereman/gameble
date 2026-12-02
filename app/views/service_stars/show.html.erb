@@ -1,0 +1,7 @@
+<% content_for :title, t("service_stars.kicker") %>
+<% content_for :head do %><meta name="robots" content="noindex"><% end %>
+<%= render BottomSheetComponent.new(id: "service-star-page", title: t("service_stars.kicker"), page: true) do %>
+  <%= turbo_frame_tag "service-star", class: "service-star__frame" do %>
+    <%= render "service_stars/star", star: @star %>
+  <% end %>
+<% end %>
