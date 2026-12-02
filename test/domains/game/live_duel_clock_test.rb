@@ -1,14 +1,17 @@
 require "test_helper"
 require_relative "../../support/shooting_duels"
+require_relative "../../support/live_duels"
 
 # A live shot not played in 8 seconds is passed, the third pass loses, and a player who left is waited for 60 seconds.
 class Game::LiveDuelClockTest < ActiveSupport::TestCase
   include ShootingDuels
+  include LiveDuels
 
   setup do
     travel_to Time.zone.now.change(usec: 0)
     @lea = accounts_players(:player)
     shooting_deck(@lea)
+    add_a_card_of_each_other_tier(Catalog::PublishedSeason.call)
     @duel = start_practice(@lea)
     @duel.update!(mode: "live", move_deadline_at: 8.seconds.from_now, started_at: Time.current)
     @duel.seats.each { it.update!(mode: "live") }

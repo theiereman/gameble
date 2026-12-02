@@ -16,6 +16,7 @@ class Game::DeferredDuelTest < ActiveSupport::TestCase
     shooting_deck(@hugo, name: "Hugo deck")
     befriend(@lea, @hugo)
     @hugo.update_columns(reachable_until: nil)
+    add_a_card_of_each_other_tier(Catalog::PublishedSeason.call)
   end
 
   def challenge(days = 2) = Game::ChallengeFriend.new.call(player: @lea, friend_token: @hugo.token, days:)
