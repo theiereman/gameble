@@ -23,10 +23,12 @@ class PlayerStreamJob < ApplicationJob
         pending: (pending_for(player) if invitations_changed || rewards_changed),
         achievements: own.filter_map { it[:achievement] }.uniq,
         card_backs: own.filter_map { it[:card_back] }.uniq,
-        signals: topics.map { "#{it}-updated" }
+        signals: topics.map { "#{it}-updated" },
+        received_changed: own.any? { it[:kind] && it[:role] == "opponent" },
+        visit: accepted_duel_token(own)
       }
       outbid_listings = own.filter_map { it[:outbid_listing_id] }.uniq
-      I18n.available_locales.each { broadcast(player, it, locals.merge(outbid_lines: outbid_lines(player, it, outbid_listings), player:)) }
+      I18n.available_locales.each { broadcast(player, it, locals.merge(outbid_lines: outbid_lines(player, it, outbid_listings), player:, received: received(player, locals, it))) }
     end
   end
 
@@ -41,6 +43,13 @@ class PlayerStreamJob < ApplicationJob
 
     Game::Market::MarketNotices.outbid(player:, listing_ids:, locale:)
   end
+
+  def accepted_duel_token(own)
+    accepted = own.find { it[:kind] == "accepted" && it[:role] == "challenger" }
+    Game::Duel.where(id: accepted[:duel_id]).pick(:token) if accepted
+  end
+
+  def received(player, locals, locale) = (DuelChallenge.received(player, locale:) if locals[:received_changed])
 
   def reachable?(player)
     player.present? && !player.removed?

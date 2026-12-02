@@ -1,0 +1,26 @@
+<%# locals: (sheet:, ready:) %>
+<div class="duel-practice">
+  <% if ready %>
+    <%= tag.a(t("duels.challenge.button"), **bottom_sheet_opener("challenge-friend-sheet"), class: "button button--secondary") %>
+    <%= render BottomSheetComponent.new(id: "challenge-friend-sheet", title: t("duels.challenge.sheet_title")) do %>
+      <% if sheet.friends.empty? %>
+        <p class="duel-sheet__reason"><%= t("duels.challenge.no_friends") %></p>
+      <% else %>
+        <ul class="duel-online__list">
+          <% sheet.friends.each do |friend| %>
+            <li class="duel-online__row">
+              <span class="duel-choice">
+                <%= player_avatar(friend, class_name: "duel-choice__avatar") %>
+                <span class="duel-choice__text"><%= friend_name(friend) %></span>
+              </span>
+              <%= render ButtonComponent.new(size: :small, href: duel_challenges_path, method: :post, params: { friend_token: friend.token }) do %><%= t("duels.challenge.send") %><% end %>
+            </li>
+          <% end %>
+        </ul>
+      <% end %>
+    <% end %>
+  <% else %>
+    <%= render ButtonComponent.new(variant: :secondary, disabled: true, describedby: "duel-challenge-reason") do %><%= t("duels.challenge.button") %><% end %>
+    <p id="duel-challenge-reason" class="duel-lobby__line duel-lobby__line--muted"><%= t("duels.challenge.no_deck") %></p>
+  <% end %>
+</div>

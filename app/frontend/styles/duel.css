@@ -153,3 +153,27 @@
 .duel-sheet__waiting[hidden] {
   display: none;
 }
+
+.duel-challenge__cards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.duel-challenge__card {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  color: var(--color-text);
+  font: var(--font-body);
+}
+
+.duel-challenge__stats {
+  color: var(--color-muted);
+  font: var(--font-label);
+  letter-spacing: var(--tracking-label);
+}

@@ -2026,6 +2026,21 @@ en:
         call: Your call
         their_answer_html: "%{name} is answering…"
         their_call_html: "%{name} is calling…"
+    challenge:
+      button: Challenge a friend
+      cancel: Cancel the challenge
+      invited: "%{name} challenged you."
+      no_deck: You need a deck of 8 cards with attack and defence to challenge a friend.
+      no_friends: None of your friends can receive a challenge right now. A friend must have a page open and not be in a duel.
+      received:
+        accept: Accept
+        cards: "%{name}'s 8 cards"
+        refuse: Refuse
+        text: "%{name} challenges you to a duel. Answer within 60 seconds."
+        title: Challenge received
+      send: CHALLENGE
+      sheet_title: Challenge a friend
+      waiting: "Waiting for %{name} to answer…"
     decks:
       cost: Cost %{cost} / %{budget}
       cost_spoken: ", cost %{cost} of %{budget}"
@@ -2293,6 +2308,9 @@ en:
       not_a_friend: This player is not one of your friends.
       friend_busy: This friend is already in a duel or has a challenge waiting.
       friend_unavailable: This friend is not online right now.
+      friend_unreachable: This friend cannot receive a challenge right now.
+      already_in_duel: You already have a duel or a challenge waiting.
+      challenge_over: This challenge is over.
       deck_not_ready: "A draft cannot play: it needs 8 cards."
       not_your_move: This move is no longer yours to play.
       not_due: This move still has time.

@@ -9,6 +9,16 @@ class DuelPolicy < ApplicationPolicy
 
   def pass? = seated?
 
+  def challenge? = player?
+
+  def accept? = role == "opponent"
+
+  def refuse? = role == "opponent"
+
+  def cancel? = role == "challenger"
+
   private
+    def role = record.is_a?(Game::Duel) && player ? record.seat_of(player)&.role : nil
+
     def seated? = player? && record.is_a?(Game::Duel) && record.seats.any? { it.player_id == player.id }
 end

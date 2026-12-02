@@ -76,9 +76,10 @@ class PlayerStreamTest < ActiveSupport::TestCase
     assert_equal kinds.keys, PlayerStream::DUEL_EVENTS
     kinds.each do |type, kind|
       assert_includes PlayerStream::EVENTS, type
-      assert_equal [ { player_id: @alice.id, topic: "duels", duel_id: 1, kind:, role: "challenger" },
-                     { player_id: @bob.id, topic: "duels", duel_id: 1, kind:, role: "opponent" } ],
-        PlayerStream.notices(type.new(data:)), type.name
+      both = [ { player_id: @alice.id, topic: "duels", duel_id: 1, kind:, role: "challenger" },
+               { player_id: @bob.id, topic: "duels", duel_id: 1, kind:, role: "opponent" } ]
+      expected = type == Game::DuelChallengeRefused ? both.drop(1) : both
+      assert_equal expected, PlayerStream.notices(type.new(data:)), type.name
     end
   end
 

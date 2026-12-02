@@ -1,0 +1,143 @@
+require "application_system_test_case"
+require_relative "../support/steam_sign_in"
+require_relative "../support/live_duels"
+require_relative "../support/shooting_duels"
+
+# Two browsers, two friends: one challenges from the Duels screen, the other answers in the dialog over the screen
+# they are on, and the accepted duel opens on both boards.
+class LiveDuelTest < ApplicationSystemTestCase
+  include ActiveJob::TestHelper
+  include SteamSignIn
+  include LiveDuels
+  include ShootingDuels
+
+  PHONE = [ 390, 844 ].freeze
+
+  setup do
+    @lea = accounts_players(:player)
+    @hugo = accounts_players(:moderator)
+    @lea.update!(persona_name: "Lea")
+    @hugo.update!(persona_name: "Hugo")
+    shooting_deck(@lea, name: "Lea deck")
+    shooting_deck(@hugo, name: "Hugo deck")
+    befriend(@lea, @hugo)
+  end
+
+  def sessions = { @lea => "lea", @hugo => "hugo" }
+
+  def as(player, &)
+    using_session(sessions.fetch(player)) do
+      resize_to(*PHONE)
+      block_given? ? yield : nil
+    end
+  end
+
+  def open_duels_for(*players)
+    players.each do |player|
+      as(player) do
+        sign_in_browser(player.steam_id)
+        visit duels_path(locale: :en)
+        assert_selector "turbo-cable-stream-source[connected]", visible: :all, match: :first
+      end
+    end
+  end
+
+  def push_streams = perform_enqueued_jobs(only: [ PlayerStreamJob, DuelStreamJob ])
+
+  def await_seat_streams
+    [ @lea, @hugo ].each { |player| as(player) { assert_selector "turbo-cable-stream-source[channel=DuelSeatChannel][connected]", visible: :all } }
+  end
+
+  def challenge_hugo
+    as(@lea) do
+      click_on "Challenge a friend"
+      wait_for_dialog_to_finish_opening("#challenge-friend-sheet")
+      within("#challenge-friend-sheet") { click_button "CHALLENGE" }
+      assert_selector ".duel-sheet__waiting", text: "Waiting for Hugo"
+      assert_selector "turbo-cable-stream-source[connected]", visible: :all, match: :first
+    end
+    push_streams
+  end
+
+  def shoot_from(player)
+    as(player) do
+      assert_selector "#duel-banner", text: "Your shot"
+      find(".duel-side--mine .duel-card[data-side=mine]", match: :first).click
+      wait_for_dialog_to_finish_opening("#duel-card-sheet")
+      click_button "AIM"
+      assert_selector "#duel-banner", text: "Aiming:"
+      find(".duel-side--theirs .duel-card[data-front=true]", match: :first).click
+      click_button(text: /SHOOT AT/)
+    end
+  end
+
+  test "a challenge is sent, shown over the friend's screen with the cards by cost, accepted, and the shots play on both boards" do
+    open_duels_for(@lea, @hugo)
+    challenge_hugo
+
+    as(@hugo) do
+      assert_selector "#challenge-received dialog[open] .modal__title", text: /challenge received/i
+      assert_selector ".duel-challenge__card", count: 8
+      assert_no_text "Lea deck"
+      wait_for_dialog_to_finish_opening("#challenge-received-dialog")
+      click_button "Accept"
+      assert_selector "#duel-board"
+    end
+    push_streams
+    as(@lea) { assert_selector "#duel-board" }
+    await_seat_streams
+
+    duel = Game::Duel.sole
+    assert_equal "active", duel.state
+    order = [ duel.shooter == "challenger" ? @lea : @hugo ]
+    order << (order.first == @lea ? @hugo : @lea)
+    shoot_from(order.first)
+    eventually("the first shot is written") { duel.reload.shots.count == 1 }
+    push_streams
+    shoot_from(order.last)
+    eventually("the second shot is written") { duel.reload.shots.count == 2 }
+  end
+
+  test "a deck edited once the duel is accepted changes nothing on either board" do
+    open_duels_for(@lea, @hugo)
+    challenge_hugo
+    as(@hugo) do
+      assert_selector "#challenge-received dialog[open]"
+      wait_for_dialog_to_finish_opening("#challenge-received-dialog")
+      click_button "Accept"
+      assert_selector "#duel-board"
+    end
+    push_streams
+    as(@lea) { assert_selector "#duel-board" }
+    await_seat_streams
+
+    Game::DeckCard.of_player(@lea.id).delete_all
+    Game::DeckCard.of_player(@hugo.id).delete_all
+
+    [ @lea, @hugo ].each do |player|
+      as(player) do
+        visit duel_path(token: Game::Duel.sole.token, locale: :en)
+        assert_selector ".duel-side--mine .duel-card", minimum: 4
+      end
+    end
+  end
+
+  test "a refusal closes the friend's dialog and leaves the challenger's page and duel as they were" do
+    open_duels_for(@lea, @hugo)
+    challenge_hugo
+    duel = Game::Duel.sole
+    as(@hugo) { assert_selector "#challenge-received dialog[open]" }
+    pushed_before = ActionCable.server.pubsub.broadcasts(PlayerStream.name(@lea, :en)).size
+
+    as(@hugo) do
+      wait_for_dialog_to_finish_opening("#challenge-received-dialog")
+      click_button "Refuse"
+    end
+    push_streams
+
+    as(@hugo) { assert_no_selector "#challenge-received dialog" }
+    as(@lea) { assert_selector ".duel-sheet__waiting", text: "Waiting for Hugo" }
+    assert_equal pushed_before, ActionCable.server.pubsub.broadcasts(PlayerStream.name(@lea, :en)).size
+    assert_equal [ "challenged", 0 ], [ duel.reload.state, duel.move_number ]
+  end
+end

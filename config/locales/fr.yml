@@ -4822,6 +4822,21 @@ fr:
     feedback: "Envoyer un feedback"
     show:
       title: "Duels"
+    challenge:
+      button: "Défier un ami"
+      cancel: "Annuler le défi"
+      invited: "%{name} vous a défié."
+      no_deck: "Il vous faut un deck de 8 cartes avec attaque et défense pour défier un ami."
+      no_friends: "Aucun de vos amis ne peut recevoir un défi pour l'instant. Un ami doit avoir une page ouverte et ne pas être en duel."
+      received:
+        accept: "Accepter"
+        cards: "Les 8 cartes de %{name}"
+        refuse: "Refuser"
+        text: "%{name} vous défie en duel. Répondez dans les 60 secondes."
+        title: "Défi reçu"
+      send: "DÉFIER"
+      sheet_title: "Défier un ami"
+      waiting: "En attente de la réponse de %{name}…"
     decks:
       heading: "Mes decks"
       count: "%{count} / %{max}"
@@ -5347,6 +5362,9 @@ fr:
       not_a_friend: "Ce joueur ne fait pas partie de vos amis."
       friend_busy: "Cet ami est déjà en duel ou a déjà un défi en attente."
       friend_unavailable: "Cet ami n'est pas en ligne pour l'instant."
+      friend_unreachable: "Cet ami ne peut pas recevoir de défi pour l'instant."
+      already_in_duel: "Vous avez déjà un duel ou un défi en attente."
+      challenge_over: "Ce défi est terminé."
       deck_not_ready: "Un brouillon ne peut pas jouer : il lui faut 8 cartes."
       not_your_move: "Ce coup ne vous revient plus."
       not_due: "Ce coup a encore du temps."

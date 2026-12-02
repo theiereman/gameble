@@ -216,6 +216,10 @@ module ShellHelper
     shell_invitations_waiting + shell_achievements_unclaimed
   end
 
+  def shell_received_challenge
+    @shell_received_challenge ||= DuelChallenge.received(current_player, locale: I18n.locale)
+  end
+
   def player_stream_tag
     return if current_player.nil? || back_office_page?
 

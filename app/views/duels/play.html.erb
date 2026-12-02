@@ -9,6 +9,8 @@
   <% if @board %>
     <%= turbo_stream_from(*DuelStream.streamables(@board.view.stream_key), channel: DuelSeatChannel) %>
     <%= render "duels/board", board: @board %>
+  <% elsif @challenge %>
+    <%= render "duels/challenge_waiting", challenge: @challenge %>
   <% else %>
     <%= render "duels/alpha" %>
     <% if @screen&.finished? %>

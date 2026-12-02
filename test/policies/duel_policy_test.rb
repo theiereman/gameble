@@ -37,4 +37,17 @@ class DuelPolicyTest < ActiveSupport::TestCase
     assert policy_for(:player).practice?
     assert_not policy_for(:visitor).practice?
   end
+
+  test "any player may send a challenge, and only the invited seat answers it and only the challenger cancels it" do
+    duel = Game::Duel.create!
+    Game::DuelSeat.create!(duel:, role: "challenger", player_id: accounts_players(:player).id, status: "seated")
+    Game::DuelSeat.create!(duel:, role: "opponent", player_id: accounts_players(:moderator).id, status: "invited")
+    duel = Game::DuelByToken.call(duel.token)
+
+    assert policy_for(:player).challenge?
+    assert_not policy_for(:visitor).challenge?
+    assert [ policy_for(:moderator, duel).accept?, policy_for(:moderator, duel).refuse?, policy_for(:player, duel).cancel? ].all?
+    assert_not [ policy_for(:player, duel).accept?, policy_for(:player, duel).refuse?, policy_for(:moderator, duel).cancel? ].any?
+    assert_not [ policy_for(:administrator, duel).accept?, policy_for(:visitor, duel).refuse?, policy_for(:administrator, duel).cancel?, policy_for(:player).cancel? ].any?
+  end
 end

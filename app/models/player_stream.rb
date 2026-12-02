@@ -110,7 +110,9 @@ module PlayerStream
 
     def duel_notices(event)
       data = event.data
-      { "challenger" => data[:challenger_id], "opponent" => data[:opponent_id] }.filter_map do |role, player_id|
+      seats = { "challenger" => data[:challenger_id], "opponent" => data[:opponent_id] }
+      seats = seats.slice("opponent") if event.is_a?(Game::DuelChallengeRefused)
+      seats.filter_map do |role, player_id|
         { player_id:, topic: "duels", duel_id: data[:duel_id], kind: DUEL_KINDS.fetch(event.class), role: } if player_id
       end
     end

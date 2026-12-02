@@ -31,15 +31,11 @@ module Game
     end
 
     def frozen_duel(first, mine, theirs)
-      lives = { first => engine::FIRST_LIFE, engine.other(first) => engine::SECOND_LIFE }
+      lives = lives_for(first)
       { state: "active", rules_version: engine::VERSION, mode: "practice", started_at: Time.current, first_caller: first.to_s,
         shooter: first.to_s, challenger_life: lives[:challenger], opponent_life: lives[:opponent],
         move_deadline_at: (Time.current + BOT_DELAY if first == BOT_ROLE),
         challenger_cards: snapshot(mine), opponent_cards: snapshot(theirs) }
-    end
-
-    def snapshot(deck)
-      deck.card_season_ids.zip(deck.cards).map { |id, card| { card_season_id: id, attack: card.attack, defence: card.defence } }
     end
   end
 end

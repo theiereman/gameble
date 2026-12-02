@@ -4,6 +4,7 @@ class DuelsController < ApplicationController
     @decks = DeckList.new(current_player, locale: I18n.locale)
     @history = DuelHistory.new(current_player)
     @practice_ready = Game::FrozenDeck.for(current_player).success?
+    @challenge = DuelChallengeSheet.new(current_player)
     @landing = flash[:deck_deleted] ? "" : nil
   end
 
@@ -12,6 +13,9 @@ class DuelsController < ApplicationController
     seat = duel.seat_of(current_player)
     if duel.shooting?
       @board = DuelBoard.new(duel, seat, locale: I18n.locale) if duel.started?
+      return redirect_to duels_path if duel.state == "challenged" && seat.status == "left"
+
+      @challenge = DuelChallenge.new(duel, seat, locale: I18n.locale) if duel.state == "challenged"
     else
       @screen = DuelScreen.new(duel, seat, locale: I18n.locale)
     end

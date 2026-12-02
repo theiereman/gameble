@@ -42,3 +42,9 @@
 <% signals.each do |signal| %>
   <%= turbo_stream_action_tag "gameble-event", event: signal %>
 <% end %>
+<% if received_changed %>
+  <%= turbo_stream.update "challenge-received", partial: "duels/challenge_received", locals: { challenge: received } %>
+<% end %>
+<% if visit %>
+  <%= turbo_stream_action_tag "gameble-visit", location: duel_path(token: visit, locale: I18n.locale) %>
+<% end %>

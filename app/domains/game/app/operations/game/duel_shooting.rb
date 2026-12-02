@@ -10,6 +10,12 @@ module Game
 
     def engine = DuelRules::V2
 
+    def lives_for(first) = { first => engine::FIRST_LIFE, engine.other(first) => engine::SECOND_LIFE }
+
+    def snapshot(deck)
+      deck.card_season_ids.zip(deck.cards).map { |id, card| { card_season_id: id, attack: card.attack, defence: card.defence } }
+    end
+
     def shooting_duel(duel, seats, move_number)
       return Failure(:duel_over) unless duel.state == "active" && duel.shooting?
 
