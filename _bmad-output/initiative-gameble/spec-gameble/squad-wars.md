@@ -29,7 +29,7 @@ Referenced by CAP-55, CAP-56, CAP-58. Source: `../forge-social-1-5/forge-social-
 
 - **Tiebreak:** a war always has a winner; a tie is broken by standard capsules opened, then market fees paid.
 - **War duels:** during the war, members of the two opposing squads may challenge each other without being friends. Rules are `duel-rules.md`'s otherwise. An unanswered challenge starts no duel and counts nothing; a duel lost by absence counts. A war duel counts only if it ends before the war ends; the game warns when a challenge is sent too late to finish in time. A war duel between non-friends carries no stake.
-- **Reward:** one war capsule in the special reserve (CAP-4), drawn like the weekly goal reward: 5 cards, at least one Épique or better (author, 2026-12-02) for every member of the winning squad's roster, active or not. The losing squad gets nothing.
+- **Reward:** one war capsule in the special reserve (CAP-4), 3 cards at the weekly goal reward's odds, at least one Épique or better (author, 2026-12-02) for every member of the winning squad's roster, active or not. The losing squad gets nothing.
 
 ## Words
 

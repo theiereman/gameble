@@ -455,7 +455,7 @@ gameble is an open-source passion project, and the game its author wants to play
     - Every Monday the Brotherhood pairs squads with at least 2 active members two by two for a week; a squad cannot refuse and risks nothing. The roster is frozen at pairing.
     - The war is won on most of three fronts, each a raw counter against the opponent's: duels won against the opposing squad, standard capsules opened, PiCoins paid in market fees; a tie is broken by capsules, then fees (`squad-wars.md`).
     - During the war the two squads' members may duel each other without being friends, with no stake between non-friends; an unanswered challenge counts nothing, and only duels ended before the war ends count.
-    - Every member of the winning roster gets one war capsule in the special reserve, drawn like the weekly goal reward (5 cards, at least one Épique or better); the loser gets nothing.
+    - Every member of the winning roster gets one war capsule in the special reserve, 3 cards at the weekly goal reward's odds, at least one Épique or better; the loser gets nothing.
 - **CAP-57**
   - **intent:** Two friends talk about a trade while it is open, without sending new cards to ask a question.
   - **success:**

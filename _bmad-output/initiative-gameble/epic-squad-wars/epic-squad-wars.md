@@ -29,7 +29,7 @@ For the players: a reason to open capsules, trade on the market and duel a stran
 - R3 — The war screen and the Pont's GUERRE panel show the two squads side by side, each front's two figures, the countdown and each member's table, and say plainly when a squad has no opponent or too few active members. (CAP-56; EXPERIENCE.md, Escouade et guerre; mockup key-social-variants)
 - R4 — During the war a member challenges a member of the opposing roster without being friends, live or deferred, with no stake between non-friends, an unanswered challenge starting no duel and counting nothing, a challenge lapsing at the war's end, and a warning when a challenge is sent too late to finish. (CAP-56, CAP-41, CAP-52, CAP-53; AD-75)
 - R5 — A war settles after its end plus five minutes: most fronts wins, ties broken by capsules then fees, and as a last resort by the older squad; the record (Palmarès) of wars won shows on the squad page and each member hears the result in the bell. (CAP-56; squad-wars.md, Wars; AD-74)
-- R6 — Each member of the winning roster who is still on it gets one war capsule in the special reserve, once; the capsule is a pack kind with its own violet tower origin, five cards with at least one Épique or better like the weekly reward pack, and can be opened. (CAP-56, CAP-4, CAP-16; AD-76)
+- R6 — Each member of the winning roster who is still on it gets one war capsule in the special reserve, once; the capsule is a pack kind with its own violet tower origin, three cards at the weekly reward pack's odds with at least one Épique or better, and can be opened. (CAP-56, CAP-4, CAP-16; AD-76)
 - R7 — The Direction's words for the pairing and the victory are approved by the author. (CAP-56, CAP-13; brotherhood-tone.md)
 - R8 — A player's war roster rows with `left_at` and their war capsules are in the data export; roster rows stay on account deletion naming the anonymised player. (CAP-14; AD-72)
 
@@ -39,7 +39,7 @@ For the players: a reason to open capsules, trade on the market and duel a stran
 2. During the war, a member challenges an opposing member who is not a friend; the duel, finished before the end, adds to the Duels front, and the same challenge unanswered counts nothing.
 3. The war screen and the Pont's panel show the three fronts for both squads from the same figures, with the per-member counters.
 4. When the war settles, the winning roster receives one war capsule each, the loser nothing, a rerun grants nothing twice, and the squad page's record counts the war.
-5. A war capsule opens through the booster screen with its violet tower and five cards, one of them Épique or better.
+5. A war capsule opens through the booster screen with its violet tower and three cards, one of them Épique or better.
 6. An export of a roster member lists the war and the capsule, and a deleted account leaves its roster row anonymised.
 
 ## Boundaries
@@ -67,6 +67,6 @@ The pairing job, the war's figures, the war screens, war duels, settlement, the 
 - Decision: the tracer bullet is entry 1, a pair of squads paired and a frozen roster; entries 2, 9 and 11 then run in separate lanes; the gates (4), the lapse and stake rule (10) and the challenge screen (12, after the war screen 3) follow the figures; settlement (5) needs the figures, the lapse rule and the kind, and the capsule handler is entry 6.
 - Decision: the too-late warning of the challenge sheet is computed from the duel's move deadlines (AD-56) against the war's end; the author confirms the rule in review (assumption, entry 12).
 - Open question: Direction copy for the pairing and the victory is not approved (entry 7, hitl).
-- Assumption (author to confirm): a war level on all three fronts goes to the older squad; the war capsule is drawn like the weekly reward pack (author, 2026-12-02); pairing avoids last week's opponent (architecture Deferred).
+- Assumption (author to confirm): a war level on all three fronts goes to the older squad; the war capsule holds 3 cards at the weekly reward pack's odds (author, 2026-12-02); pairing avoids last week's opponent (architecture Deferred).
 - Unknown: `Game::ActiveMembers.as_of` is defined once for the job titles and this epic (AD-73): if entry 47.1 did not build it, entry 1 builds it for both.
 - Risk: a farming pattern between two accounts on opposing squads has no signal today; revisit with the back-office if it shows (architecture Deferred).
