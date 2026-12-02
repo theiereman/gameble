@@ -3,7 +3,7 @@ title: 'The web layer''s Ruby reads without comments'
 type: 'refactor'
 ticket: 8
 created: '2026-10-27'
-status: 'ready-for-dev'
+status: 'done'
 baseline_revision: '18466900cf365e4353f63ae82117f209c30cd405'
 route: 'full'
 route_source: 'auto'
