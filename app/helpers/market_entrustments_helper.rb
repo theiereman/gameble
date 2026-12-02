@@ -23,10 +23,10 @@ module MarketEntrustmentsHelper
       seekers: wanted&.seekers.to_i }
   end
 
-  def entrust_cell_label(copy, wanted: nil)
+  def entrust_cell_label(copy, wanted: nil, decks: nil)
     [ copy.title, t("catalog.rarity.#{copy.rarity}"), t("market.entrustments.new.season", number: copy.season_number),
       picoins_label(copy.value), t("market.entrustments.new.free", count: copy.free),
-      (t("market.sales.new.wanted_words", count: wanted.seekers) if wanted) ].compact.join(", ")
+      (t("market.sales.new.wanted_words", count: wanted.seekers) if wanted), (deck_holding_words(decks) if decks) ].compact.join(", ")
   end
 
   # Title, season, copies and value of the first copies a cap left out.

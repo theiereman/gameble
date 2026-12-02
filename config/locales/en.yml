@@ -1887,6 +1887,8 @@ en:
       names: 'In: %{decks}'
       tag: In a deck
       words: 'in a deck: %{decks}'
+      hole: 'Leaves a gap in: %{decks}'
+      hole_words: 'leaves a gap in: %{decks}'
   duel_stats:
     dated: Values of %{date}
     directions:

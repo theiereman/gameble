@@ -4759,6 +4759,8 @@ fr:
       tag: "Dans un deck"
       names: "Dans : %{decks}"
       words: "dans un deck : %{decks}"
+      hole: "Laisse un trou dans : %{decks}"
+      hole_words: "laisse un trou dans : %{decks}"
   duel_stats:
     heading: "Duel"
     trump: "Atout"

@@ -76,7 +76,7 @@ class DeckBlockedCopiesTest < ActionDispatch::IntegrationTest
     assert_equal [ 2, "Dans un deck", names("Vieux briscards") ], [ *pick.values_at(:max, :tag), pick[:decks] ]
   end
 
-  test "the entrust grid offers a decked edition and says nothing of decks" do
+  test "the entrust grid offers a decked edition and names its decks" do
     open_market!
     card, free = ranked_cards(@player, 2, titles: [ "Portal", "Hades" ])
     put_in(deck(@player, "Vieux briscards"), card)
@@ -84,9 +84,9 @@ class DeckBlockedCopiesTest < ActionDispatch::IntegrationTest
 
     get new_market_entrustment_path(locale: :fr, filter: { query: "" })
 
-    assert_select ".entrust-cell[data-ref='#{ref_of(card)}']"
+    assert_select ".entrust-cell[data-ref='#{ref_of(card)}'] .deck-holding__names", /Vieux briscards/
     assert_select ".entrust-cell[data-ref='#{ref_of(free)}']"
-    assert_select ".deck-holding", false
+    assert_select ".entrust-cell[data-ref='#{ref_of(free)}'] .deck-holding__names", false
   end
 
   test "the sale grid shows a decked edition as free to choose, with its decks named and no removal" do

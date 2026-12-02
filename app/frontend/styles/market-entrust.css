@@ -283,3 +283,7 @@
 .entrust-grid__step[hidden] {
   display: none;
 }
+
+.entrust-cell__tag {
+  align-self: flex-start;
+}

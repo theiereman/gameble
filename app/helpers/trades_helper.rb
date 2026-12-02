@@ -14,7 +14,7 @@ module TradesHelper
 
   BoardPick = Data.define(:key, :view, :owned, :reserved, :max, :copies, :other_copies, :price, :decks) do
     def unavailable? = max < 1
-    def decked? = decks.any?
+    def decked? = decks.decked?
   end
   BoardLine = Data.define(:pick, :quantity) do
     def key = pick.key
@@ -284,7 +284,7 @@ module TradesHelper
       by_id = views.to_h do |id, view|
         row = held.fetch(id)
         [ id, BoardPick.new(key: trade_card_key(view), view:, owned: row.quantity, reserved: side == :own ? row.reserved : 0,
-          max: trade_card_limit(side, row), copies: copies[view.id], other_copies: other_copies[view.id], price: prices[id], decks: decks.fetch(id, [])) ]
+          max: trade_card_limit(side, row), copies: copies[view.id], other_copies: other_copies[view.id], price: prices[id], decks: decks.fetch(id, Game::DeckTags::NONE)) ]
       end
       { picks: by_id.values, lines: trade_board_initial_lines(received, by_id) }
     end
