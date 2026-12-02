@@ -4,6 +4,7 @@ key: ""
 type: epic
 title: "Staff find their way around the back-office"
 parent: initiative-gameble
+status: done
 covers: []
 after: []
 assignee: ""
@@ -42,6 +43,7 @@ The back-office's navigation, layout and moderation and administration screens. 
 ## Notes
 
 - Decision (2026-10-14): the epic is added as an envelope, built after the public launch, and detailed in a dedicated session with the author before inception (author).
+- Decision (2026-12-02, author): closed without inception; the back-office was reworked by later stories outside this envelope.
 - Open question: which pages and which pains come first (the moderation pages, the import runs and seasons, the dashboard, the job queue).
 - Open question: whether the back-office keeps the space terminal look of the game or gets a plainer, denser look of its own.
 - Open question: whether the moderation pages must work on a phone.
