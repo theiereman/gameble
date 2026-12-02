@@ -2074,12 +2074,14 @@ en:
       send: CHALLENGE
       sheet_title: Challenge a friend
       stake:
-        accepted_by: "%{name} accepted. Waiting for the duel to start…"
+        accepted_by: "%{name} accepted with this deck. Start the duel or withdraw."
+        launch: LAUNCH THE DUEL
         mine_legend: Cards you stake
         open: Challenge with a stake
         send: CHALLENGE WITH A STAKE
         theirs: "%{name}'s stake"
         theirs_legend: "Cards you ask %{name} to stake"
+        withdraw: Withdraw the challenge
         yours: Your stake
         you_accepted: "You accepted. %{name} will start the duel."
       waiting: "Waiting for %{name} to answer…"

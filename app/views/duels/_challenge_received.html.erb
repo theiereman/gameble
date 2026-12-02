@@ -9,14 +9,7 @@
         <p id="challenge-received-title" class="modal__title"><%= t("duels.challenge.received.title") %></p>
       </div>
       <p id="challenge-received-text" class="duel-sheet__line"><%= t("duels.challenge.received.text", name:) %></p>
-      <ul class="duel-challenge__cards" aria-label="<%= t("duels.challenge.received.cards", name:) %>">
-        <% challenge.theirs.each do |face| %>
-          <li class="duel-challenge__card">
-            <span class="duel-challenge__title"><%= duel_face_title(face) %></span>
-            <span class="duel-challenge__stats"><%= t("duels.shooting.stats", attack: face.attack, defence: face.defence) %></span>
-          </li>
-        <% end %>
-      </ul>
+      <%= render "duels/challenge_cards", challenge:, name: name %>
       <% if challenge.staked? %>
         <div class="duel-stake">
           <%= render "duels/stake_side", label: t("duels.challenge.stake.theirs", name:), entries: challenge.theirs_staked %>

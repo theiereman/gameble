@@ -202,4 +202,50 @@ class LiveDuelTest < ApplicationSystemTestCase
     end
     assert_equal [ "lapsed", 0 ], [ duel.reload.state, mine.reload.reserved ]
   end
+
+  def stake_and_accept
+    Game::Holding.create!(player_id: @lea.id, card_season_id: catalog_card_seasons(:portal_one).id, quantity: 2)
+    Game::Holding.create!(player_id: @hugo.id, card_season_id: catalog_card_seasons(:rare_card_one).id, quantity: 1)
+    open_duels_for(@lea, @hugo)
+    as(@lea) do
+      click_on "Challenge a friend"
+      wait_for_dialog_to_finish_opening("#challenge-friend-sheet")
+      within("#challenge-friend-sheet") do
+        find("summary", text: "Challenge with a stake").click
+        all("input[type=number]").first.set("2")
+        all("input[type=number]").last.set("1")
+        click_button "CHALLENGE WITH A STAKE"
+      end
+      assert_selector ".duel-sheet__waiting", text: "Waiting for Hugo"
+    end
+    push_streams
+    as(@hugo) do
+      wait_for_dialog_to_finish_opening("#challenge-received-dialog")
+      find_button("Accept").execute_script("this.click()")
+      assert_selector ".duel-sheet__waiting", text: "You accepted"
+    end
+    push_streams
+  end
+
+  test "the challenger sees the accepted deck's cards and launches the staked duel" do
+    stake_and_accept
+
+    as(@lea) do
+      assert_selector ".duel-challenge__card", count: 8
+      click_button "LAUNCH THE DUEL"
+      assert_selector "#duel-board"
+    end
+    assert_equal "active", Game::Duel.sole.state
+    assert_equal 3, Game::Holding.where(player_id: [ @lea.id, @hugo.id ]).sum(:reserved)
+  end
+
+  test "the challenger withdraws an accepted staked challenge and both sides are released" do
+    stake_and_accept
+
+    as(@lea) do
+      click_button "Withdraw the challenge"
+      assert_no_selector ".duel-challenge__card"
+    end
+    assert_equal [ "cancelled", 0 ], [ Game::Duel.sole.state, Game::Holding.where(player_id: [ @lea.id, @hugo.id ]).sum(:reserved) ]
+  end
 end

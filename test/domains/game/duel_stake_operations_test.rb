@@ -98,7 +98,7 @@ class Game::DuelStakeOperationsTest < ActiveSupport::TestCase
 
     accepted = answer(Game::AcceptChallenge, duel).value!
 
-    assert_equal [ "accepted", 1, 60.seconds.from_now ], [ accepted.state, accepted.move_number, accepted.move_deadline_at ]
+    assert_equal [ "accepted", 1, 30.seconds.from_now ], [ accepted.state, accepted.move_number, accepted.move_deadline_at ]
     assert_equal [ 2, 1 ], [ reserved(@lea_holding), reserved(@hugo_holding) ]
     assert_equal 1, Rails.configuration.event_store.read.of_type([ Game::DuelStakeAccepted ]).count
   end
@@ -114,7 +114,7 @@ class Game::DuelStakeOperationsTest < ActiveSupport::TestCase
   test "a cancel, a lapse and a refusal then lapse release every reserved copy once" do
     cancelled = send_staked.value!
     accepted = answer(Game::AcceptChallenge, cancelled).value!
-    answer(Game::CancelChallenge, accepted, player: @lea).value!
+    answer(Game::WithdrawChallenge, accepted, player: @lea).value!
     assert_equal [ 0, 0, "cancelled" ], [ reserved(@lea_holding), reserved(@hugo_holding), accepted.reload.state ]
 
     lapsed = send_staked.value!
@@ -153,5 +153,33 @@ class Game::DuelStakeOperationsTest < ActiveSupport::TestCase
     reserved = Game::ReservedCopies.call(@lea, card_ids: [ catalog_card_seasons(:portal_one).card_id ])
 
     assert_equal [ 0, 2, 0 ], reserved.values.sole.to_h.values
+  end
+
+  test "the challenger launches an accepted staked duel and both sides stay reserved" do
+    duel = answer(Game::AcceptChallenge, send_staked.value!).value!
+
+    launched = answer(Game::LaunchDuel, duel, player: @lea).value!
+
+    assert_equal [ "active", 8, 8 ], [ launched.state, launched.snapshot(:challenger).size, launched.snapshot(:opponent).size ]
+    assert_equal [ 2, 1 ], [ reserved(@lea_holding), reserved(@hugo_holding) ]
+    assert_equal Dry::Monads::Failure(:challenge_over), answer(Game::LaunchDuel, duel, player: @lea)
+    assert_equal Dry::Monads::Failure(:challenge_over), answer(Game::AcceptChallenge, duel)
+  end
+
+  test "only the challenger launches or withdraws, and not once the launch window has passed" do
+    duel = answer(Game::AcceptChallenge, send_staked.value!).value!
+
+    assert_equal Dry::Monads::Failure(:not_your_move), answer(Game::LaunchDuel, duel, player: @hugo)
+    assert_equal Dry::Monads::Failure(:not_your_move), answer(Game::WithdrawChallenge, duel, player: @hugo)
+    travel 31.seconds
+    assert_equal Dry::Monads::Failure(:challenge_over), answer(Game::LaunchDuel, duel, player: @lea)
+  end
+
+  test "a launch against a friend who is no longer one releases both sides" do
+    duel = answer(Game::AcceptChallenge, send_staked.value!).value!
+    Game::Friendship.delete_all
+
+    assert_equal Dry::Monads::Failure(:stake_unavailable), answer(Game::LaunchDuel, duel, player: @lea)
+    assert_equal [ "cancelled", 0, 0 ], [ duel.reload.state, reserved(@lea_holding), reserved(@hugo_holding) ]
   end
 end

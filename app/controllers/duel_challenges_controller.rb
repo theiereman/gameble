@@ -36,6 +36,22 @@ class DuelChallengesController < ApplicationController
     redirect_to duels_path, status: :see_other
   end
 
+  def launch
+    duel = challenged(:launch?)
+    result = Game::LaunchDuel.new.call(player: current_player, token: duel.token, move_number: move_number)
+    return failed(Game::LaunchDuel, result, duels_path) if result.failure?
+
+    redirect_to duel_path(token: duel.token), status: :see_other
+  end
+
+  def withdraw
+    duel = challenged(:withdraw?)
+    result = Game::WithdrawChallenge.new.call(player: current_player, token: duel.token, move_number: move_number)
+    return failed(Game::WithdrawChallenge, result, duel_path(token: duel.token)) if result.failure?
+
+    redirect_to duels_path, status: :see_other
+  end
+
   private
     def staked_sides
       friend = Accounts::PlayerByToken.call(params[:friend_token])

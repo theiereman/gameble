@@ -13,6 +13,15 @@ module Game
 
     def invited?(seats, player) = seats[:opponent].player_id == player.id && seats[:opponent].status == "invited"
 
+    def start(duel, seats, first, deck: nil)
+      lives = lives_for(first)
+      duel.update!(state: "active", started_at: Time.current, first_caller: first.to_s, shooter: first.to_s, challenger_life: lives[:challenger],
+        opponent_life: lives[:opponent], move_number: next_move(duel), move_deadline_at: duel.mode == "live" ? Time.current + DuelClock::SHOT : duel.move_deadline_at)
+      duel.update!(opponent_cards: snapshot(deck)) if deck
+      seats[:opponent].update!(status: "seated", deck_token: deck&.deck_token || seats[:opponent].deck_token)
+      enqueue_deadline(duel) if duel.move_deadline_at
+    end
+
     def lapse_enqueued(duel)
       enqueue_deadline(duel)
     end

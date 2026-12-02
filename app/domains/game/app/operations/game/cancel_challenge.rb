@@ -9,7 +9,7 @@ module Game
       transaction do
         duel, seats = lock_duel(duel)
         step(seats[:challenger].player_id == player.id && duel.move_number == move_number ? Success() : Failure(:not_your_move))
-        step end_challenge("cancelled", DuelChallengeCancelled, player, duel, seats)
+        step end_challenge("cancelled", DuelChallengeCancelled, player, duel, seats, open: %w[challenged])
         duel
       end
     end

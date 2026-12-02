@@ -17,6 +17,10 @@ class DuelPolicy < ApplicationPolicy
 
   def cancel? = role == "challenger"
 
+  def launch? = role == "challenger"
+
+  def withdraw? = role == "challenger"
+
   private
     def role = record.is_a?(Game::Duel) && player ? record.seat_of(player)&.role : nil
 
