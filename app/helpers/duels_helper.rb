@@ -71,10 +71,6 @@ module DuelsHelper
     total.zero? ? 0 : (record.wins * 100.0 / total).round
   end
 
-  def duel_result_line(row)
-    t("duels.board.result.#{row.outcome}_html", name: duel_player_name(row.opponent), score: row.score, other_score: row.other_score)
-  end
-
   def duel_result_line_spoken(row)
     t("duels.board.result_spoken.#{row.outcome}", name: duel_plain_name(row.opponent), score: row.score, other_score: row.other_score)
   end

@@ -56,6 +56,4 @@ module DuelBoardHelper
   def duel_clock_text(seconds) = format("%02d:%02d", seconds / 60, seconds % 60)
 
   def duel_opponent_name(board) = board.bot? ? t("duels.shooting.bot") : duel_plain_name(board.opponent)
-
-  def duel_life_percent(side) = (100.0 * side.life / side.max_life).round
 end

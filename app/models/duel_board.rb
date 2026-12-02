@@ -38,9 +38,5 @@ class DuelBoard
 
   def seconds_left = deadline && [ (deadline - Time.current).ceil, 0 ].max
 
-  def option_for(card, target) = options.find { it.card == card.index && it.target == target&.index }
-
   def targets = exposed?(theirs) ? [ nil ] : front(theirs)
-
-  def options_by_pair = options.index_by { [ it.card, it.target ] }
 end
