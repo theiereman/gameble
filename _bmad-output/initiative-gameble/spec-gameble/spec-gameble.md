@@ -340,7 +340,7 @@ gameble is an open-source passion project, and the game its author wants to play
     - Each turn the shooter aims one hand card at one of the opponent's three front cards, seeing the hit chance, the damage, the riposte and any K.-O. badge first; a hit destroys the target and its overflow hits life; a miss lets the target strike back at the shooter's life for its ATQ minus the shooting card's DEF; the shooter's card is spent (`duel-rules.md`).
     - The duel ends at 0 life, the shooter's own riposte included, else when both players have no card left, on the higher life; equal life is a draw.
     - Decks, card values and seum are frozen at the duel's start.
-    - 8 seconds per shot; a shot not played in time is passed. A player who passes two turns in a row, or stays disconnected 60 seconds while the duel waits, loses the duel; the game never plays for a player (author, 2026-12-02).
+    - 8 seconds per shot; a shot not played in time is passed. A player loses the duel at their third passed turn, or after 60 seconds disconnected, the duel waiting for them and passing none of their turns meanwhile; the game never plays for a player (author, 2026-12-02).
 - **CAP-42**
   - **intent:** A player is rewarded for winning duels and sees how they fare, against everyone and against each friend.
   - **success:**
@@ -539,7 +539,7 @@ For the duels beta: 30 days after it ships, at least 5 different players have ea
 - The 3 game-created decks take the 3 free deck slots; a new deck can start from a game recipe, so a player who deleted every deck can still build one (CAP-40).
 - In a staked challenge the challenger's side is reserved when sent, the friend's when accepted (CAP-53).
 - A full seum gauge can be spent in any duel against that friend, staked or not (CAP-54).
-- A live shot not played in 8 seconds is passed; two passes in a row or 60 seconds disconnected lose the duel; a deferred deadline missed loses it; the game never plays for a player (CAP-41, CAP-52).
+- A live shot not played in 8 seconds is passed; a third passed turn or 60 seconds disconnected lose the duel; a deferred deadline missed loses it; the game never plays for a player (CAP-41, CAP-52).
 
 ## Open Questions
 

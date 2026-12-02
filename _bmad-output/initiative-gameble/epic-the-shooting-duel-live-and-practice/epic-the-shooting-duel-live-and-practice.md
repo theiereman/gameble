@@ -16,7 +16,7 @@ estimate_basis: ""
 
 ## Description
 
-Two friends duel live under rules version 2: a face-to-face board, a drag that spawns a reticle to shoot, the honest hit roll drawn by the server, ripostes, exposed players, the 8 s clock with 3 s of impact, a turn passed at 8 s, and the loss by absence after two passes in a row or 60 s disconnected; the game never plays for a player. Practice pits the player against a bot that thinks. Each deck is frozen when its player commits. The Top Trump rounds leave; alpha duels still open are cancelled at the deploy.
+Two friends duel live under rules version 2: a face-to-face board, a drag that spawns a reticle to shoot, the honest hit roll drawn by the server, ripostes, exposed players, the 8 s clock with 3 s of impact, a turn passed at 8 s, and the loss by absence at the third passed turn or after 60 s disconnected; the game never plays for a player. Practice pits the player against a bot that thinks. Each deck is frozen when its player commits. The Top Trump rounds leave; alpha duels still open are cancelled at the deploy.
 
 ## Outcome
 
@@ -30,7 +30,7 @@ Completed at this epic's inception from the references below.
 
 1. A practice duel against the bot, with a game deck, plays to its end on the phone and the desktop; the bot beats a safe-instinct player clearly over seeded runs.
 2. Two friends play a live duel: each sees the chance, damage and riposte before shooting, never the other's queue order (checked in every page, broadcast and export), and the result matches a replay of the stored shots.
-3. A shooter who waits 8 s passes their turn and is warned; a second pass in a row loses the duel; a player who closes the page has 60 s before losing it; the game never plays for a player.
+3. A shooter who waits 8 s passes their turn and is warned; the third passed turn loses the duel; a player who closes the page has 60 s, with no turn passed, before losing it; the game never plays for a player.
 4. A deck edited after its player sent or accepted the challenge does not change that duel.
 5. The deploy step cancels every version-1 duel still open with no result, and version-1 duels stay readable in the history.
 

@@ -47,7 +47,7 @@ Rejected on that evidence: DEF 1-10 (walls at the front, see Cards); DEF costing
 
 - Live: 8 seconds per shot; impact staging lasts 3 seconds at most, so the longest duel (16 shots) fits 3 minutes.
 - A live shot not played within 8 seconds is passed: the shooter's cards stay where they are and the turn goes to the opponent (author, 2026-12-02).
-- A live player loses the duel when they pass two turns in a row, or stay disconnected 60 seconds, the duel waiting for them meanwhile (author, 2026-12-02). The game never plays for a player.
+- A live player loses the duel at their third passed turn in the duel, in a row or not; a turn skipped with no card in hand is not a passed turn. A disconnected player's turns are never passed: the duel waits 60 seconds for them, and they lose if they are not back (author, 2026-12-02). The game never plays for a player.
 - Deferred: a player who lets a shot's deadline pass loses the duel (author, 2026-12-02). The player is told it is their turn by the bell and a push notification, and reminded once when 2 hours remain. Opening the duel first plays out the friend's last shot.
 - A banned or deleted player loses their duels in progress at once: a stake goes to the opponent, who takes back their own, with no capsule (author, 2026-12-02). A duel lost by absence settles its stake as any other.
 
