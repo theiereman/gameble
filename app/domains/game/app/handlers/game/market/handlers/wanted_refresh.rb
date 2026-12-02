@@ -5,6 +5,7 @@ module Game
         PLAYERS = {
           Game::PackOpened => [ :player_id ],
           Game::TradeAccepted => [ :proposer_id, :recipient_id ],
+          Game::DuelFinished => [ :challenger_id, :opponent_id ],
           Game::Market::AuctionSold => [ :seller_id, :winner_id ],
           Game::Market::OrderServed => [ :buyer_id, :seller_id ],
           Game::Market::WantedChoicesApplied => ->(data) { Game::Market::WantedChoicesApplied.player_ids(data) + Game::Market::ConvertedOrders.owner_ids(data) },

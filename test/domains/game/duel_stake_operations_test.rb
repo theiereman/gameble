@@ -182,4 +182,96 @@ class Game::DuelStakeOperationsTest < ActiveSupport::TestCase
     assert_equal Dry::Monads::Failure(:stake_unavailable), answer(Game::LaunchDuel, duel, player: @lea)
     assert_equal [ "cancelled", 0, 0 ], [ duel.reload.state, reserved(@lea_holding), reserved(@hugo_holding) ]
   end
+
+  def launched_duel = answer(Game::LaunchDuel, answer(Game::AcceptChallenge, send_staked.value!).value!, player: @lea).value!
+
+  def copies(player, card_season_id) = Game::Holding.where(player_id: player.id, card_season_id:).pick(:quantity, :reserved)
+
+  test "the winner of a staked duel takes the loser's side and frees their own" do
+    duel = launched_duel
+    total = Game::Holding.sum(:quantity)
+
+    Game::LoseByRemoval.new.call(player: @hugo)
+
+    assert_equal "challenger", duel.reload.result
+    assert_equal [ [ 3, 0 ], [ 1, 0 ], [ 0, 0 ], [ 1, 0 ] ], [ copies(@lea, @mine), copies(@lea, @theirs), copies(@hugo, @mine), copies(@hugo, @theirs) ].map { it || [ 0, 0 ] }
+    assert_equal total, Game::Holding.sum(:quantity)
+    assert_empty Game::DuelStake.reserved
+  end
+
+  test "the loser of a staked duel gives the winner the pot" do
+    launched_duel
+
+    Game::LoseByRemoval.new.call(player: @lea)
+
+    assert_equal [ [ 1, 0 ], [ 0, 0 ], [ 2, 0 ], [ 2, 0 ] ], [ copies(@lea, @mine), copies(@lea, @theirs), copies(@hugo, @mine), copies(@hugo, @theirs) ].map { it || [ 0, 0 ] }
+  end
+
+  def settling_operation
+    Class.new(Game::Operation) do
+      include Game::DuelShooting
+
+      def call(player:, duel:, seats:, winner:) = transaction { settle_stakes(duel, seats, winner) }
+    end
+  end
+
+  def settle(duel, winner)
+    settling_operation.new.call(player: @lea, duel:, seats: duel.seats.index_by { it.role.to_sym }, winner:)
+  end
+
+  def state_of_copies = [ copies(@lea, @mine), copies(@lea, @theirs), copies(@hugo, @mine), copies(@hugo, @theirs) ].map { it || [ 0, 0 ] }
+
+  test "a draw returns each stake and settling again changes nothing" do
+    duel = launched_duel
+
+    2.times { assert_predicate settle(duel, :draw), :success? }
+
+    assert_equal [ [ 3, 0 ], [ 0, 0 ], [ 0, 0 ], [ 2, 0 ] ], state_of_copies
+  end
+
+  test "settling twice after a win pays once" do
+    duel = launched_duel
+
+    2.times { assert_predicate settle(duel, :challenger), :success? }
+
+    assert_equal [ [ 3, 0 ], [ 1, 0 ], [ 0, 0 ], [ 1, 0 ] ], state_of_copies
+  end
+
+  test "a loser's short holding pays nothing, frees the reservation and creates no card" do
+    duel = answer(Game::LaunchDuel, answer(Game::AcceptChallenge, send_staked(stake({ @mine => 2 }, { @theirs => 2 })).value!).value!, player: @lea).value!
+    @hugo_holding.update_columns(quantity: 1, reserved: 1)
+
+    assert_predicate settle(duel, :challenger), :success?
+
+    assert_equal [ [ 3, 0 ], [ 0, 0 ], [ 0, 0 ], [ 1, 0 ] ], state_of_copies
+  end
+
+  test "a loser's missing holding pays nothing and does not block the end" do
+    duel = launched_duel
+    @hugo_holding.destroy!
+
+    assert_predicate settle(duel, :challenger), :success?
+
+    assert_equal [ [ 3, 0 ], [ 0, 0 ], [ 0, 0 ], [ 0, 0 ] ], state_of_copies
+    assert_empty Game::DuelStake.reserved
+  end
+
+  test "a loser's copies reserved elsewhere stay reserved after the pot moves" do
+    duel = launched_duel
+    @hugo_holding.update_columns(quantity: 3, reserved: 2)
+
+    assert_predicate settle(duel, :challenger), :success?
+
+    assert_equal [ [ 2, 1 ], 1 ], [ copies(@hugo, @theirs), copies(@lea, @theirs).first ]
+  end
+
+  test "a pot whose winner has no seat player frees the loser's side" do
+    duel = launched_duel
+    duel.seats.find_by!(role: "challenger").update!(player_id: nil, status: "left")
+
+    assert_predicate settle(duel, :challenger), :success?
+
+    assert_equal [ 2, 0 ], copies(@hugo, @theirs)
+    assert_empty Game::DuelStake.reserved
+  end
 end

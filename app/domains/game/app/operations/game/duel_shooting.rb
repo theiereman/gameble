@@ -2,6 +2,7 @@ module Game
   # What every shot of a version-2 duel does, whoever shoots: the engine applies it, a row records it, the duel moves on.
   module DuelShooting
     include DuelSteps
+    include DuelPot
 
     BOT_DELAY = 1.second
     BOT_ROLE = :opponent
@@ -50,6 +51,7 @@ module Game
       attributes = duel_attributes(duel, after, shot)
       attributes[:capsule] = DuelCapsule.award(duel, seats, after, attributes[:ended_at]) if closing
       duel.update!(attributes)
+      step settle_stakes(duel, seats, after.winner) if closing
       leave(seats) if closing
       step shot_published(closing ? DuelFinished : DuelShotPlayed, duel, seats)
       release_deleted(seats) if closing

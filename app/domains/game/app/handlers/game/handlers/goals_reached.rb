@@ -4,6 +4,7 @@ module Game
       PLAYERS = {
         Game::PackOpened => [ :player_id ],
         Game::TradeAccepted => [ :proposer_id, :recipient_id ],
+        Game::DuelFinished => [ :challenger_id, :opponent_id ],
         Game::CustomSetEdited => [ :player_id ],
         Game::Market::AuctionSold => [ :winner_id ],
         Game::Market::OrderServed => [ :buyer_id ],
