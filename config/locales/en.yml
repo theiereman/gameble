@@ -5097,6 +5097,7 @@ en:
       profile_title:
         heading: Profile title
         intro: Your post shows on your profile, in the activity feed and in your trades.
+        dormant_post: Your post is currently suspended for inactivity. Management invites you to claim your daily bonus to resume it.
         no_post: No post yet. Rise in a service to earn one.
         none: No title
         post: 'My post: %{post}'

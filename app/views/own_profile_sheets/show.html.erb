@@ -1,7 +1,7 @@
 <% case @sheet %>
 <% when "title" %>
   <% content_for :title, t("personalizations.show.profile_title.heading") %>
-  <%= render "own_profiles/title_sheet", active: @owner_title, post: @owner_post, page: true %>
+  <%= render "own_profiles/title_sheet", active: @owner_title, post: @owner_post, dormant: @owner_dormant, page: true %>
 <% when "avatar" %>
   <% content_for :title, t("own_profiles.avatar_sheet.heading") %>
   <%= render "own_profiles/avatar_sheet", shelf: @avatars, page: true %>

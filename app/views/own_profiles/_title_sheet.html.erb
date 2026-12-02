@@ -1,4 +1,4 @@
-<%# locals: (active:, post:, page: false) %>
+<%# locals: (active:, post:, dormant:, page: false) %>
 <%= render BottomSheetComponent.new(id: "me-title-sheet", title: t("personalizations.show.profile_title.heading"), wide: true, page:) do %>
   <div class="me-sheet">
     <p class="me-sheet__intro"><%= t("personalizations.show.profile_title.intro") %></p>
@@ -14,7 +14,7 @@
       </ul>
     <% end %>
     <% unless post %>
-      <p class="me-sheet__note"><%= t("personalizations.show.profile_title.no_post") %></p>
+      <p class="me-sheet__note"><%= t("personalizations.show.profile_title.#{dormant ? "dormant_post" : "no_post"}") %></p>
     <% end %>
   </div>
 <% end %>

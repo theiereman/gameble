@@ -2026,6 +2026,7 @@ fr:
         intro: "Votre poste s'affiche sur votre profil, dans le fil d'activité et dans vos échanges."
         none: "Aucun titre"
         post: "Mon poste : %{post}"
+        dormant_post: "Votre poste est actuellement suspendu pour inactivité. La Direction vous invite à récupérer votre bonus quotidien pour le retrouver."
         no_post: "Aucun poste pour l'instant. Montez en grade dans un service pour en obtenir un."
   own_metrics:
     career:

@@ -137,6 +137,18 @@ class OwnProfilesControllerTest < ActionDispatch::IntegrationTest
     assert_select "#me-title-sheet .me-sheet__note", false
   end
 
+  test "a member who holds a grade but has gone inactive reads the suspended post line, in both languages" do
+    wear_post(@player)
+    Game::DailyBonusClaim.where(player_id: @player.id).update_all(day: 40.days.ago.utc.to_date)
+    sign_in(@player)
+
+    get me_path(locale: :en)
+    assert_select "#me-title-sheet .me-sheet__note", "Your post is currently suspended for inactivity. Management invites you to claim your daily bonus to resume it."
+
+    get me_path(locale: :fr)
+    assert_select "#me-title-sheet .me-sheet__note", /suspendu pour inactivité/
+  end
+
   test "a staff member's title sheet adds their staff title, and a staff member with no post also reads the no post line" do
     moderator = accounts_players(:moderator)
     sign_in(moderator)

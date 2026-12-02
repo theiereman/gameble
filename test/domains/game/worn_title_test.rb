@@ -23,6 +23,11 @@ class Game::WornTitleTest < ActiveSupport::TestCase
     assert Game::ServiceGrade.exists?(player_id: @member.id)
   end
 
+  test "a member is dormant when a grade is stored for them, whether or not they are active" do
+    assert Game::WornTitle.dormant?(@member)
+    assert_not Game::WornTitle.dormant?(accounts_players(:moderator))
+  end
+
   test "a member with no grade row shows no post" do
     other = accounts_players(:moderator)
     claim_days(other, 1)

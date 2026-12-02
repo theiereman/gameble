@@ -7,7 +7,7 @@
   <% @card_backs.reject(&:locked?).each do |row| %>
     <template data-me-target="back" data-key="<%= row.key %>"><%= render "own_profiles/back_look", back: row.back %></template>
   <% end %>
-  <%= render "own_profiles/title_sheet", active: @owner_title, post: @owner_post %>
+  <%= render "own_profiles/title_sheet", active: @owner_title, post: @owner_post, dormant: @owner_dormant %>
   <%= render "own_profiles/avatar_sheet", shelf: @avatars %>
   <%= render "own_profiles/back_sheet", shelf: @card_backs, chosen: flash[:chosen_back] %>
 <% end %>

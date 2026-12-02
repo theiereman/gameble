@@ -23,6 +23,8 @@ module Game
       held_title(*held) unless held.empty?
     end
 
+    def self.dormant?(player) = ServiceGrade.exists?(player_id: player.id)
+
     def self.worn(player, display, *held)
       if display == "staff" && Accounts::Player.acting_staff?(player) then Staff.new(player.role)
       elsif display != "none" then held_title(*held)
