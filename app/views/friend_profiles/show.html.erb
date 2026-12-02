@@ -11,6 +11,7 @@
         <%= active_title_tag(@owner_title, class_name: "friend-profile__title") %>
         <p class="friend-profile__presence"><%= render "friends/presence", presence: @presence %></p>
         <p class="friend-profile__count"><%= t("public_profiles.show.distinct_cards", count: @distinct_cards) %></p>
+        <p class="friend-profile__count"><%= head_to_head_line(@head_to_head, @owner) %></p>
       </div>
     </div>
     <div class="friend-profile__actions">

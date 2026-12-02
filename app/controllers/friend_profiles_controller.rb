@@ -11,6 +11,7 @@ class FriendProfilesController < ApplicationController
     @owner_title = Game::ActiveProfileTitle.call(@owner)
     @trades_closed = :own_profile_private unless Game::Visibility.open_to_friends?(current_player)
     @open_trade_count = Game::OpenTradeCountsByFriend.call(current_player).fetch(@owner.id, 0)
+    @head_to_head = Game::DuelRecord.against(current_player, [ @owner ]).fetch(@owner.id)
     @distinct_cards = Game::HeldGames.count(@owner)
   end
 end

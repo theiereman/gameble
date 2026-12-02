@@ -58,6 +58,10 @@ module DuelsHelper
     t("duels.record.#{kind}_html", count:, figure: tag.span(count, class: "duel-record__figure"))
   end
 
+  def head_to_head_line(record, friend)
+    t("duels.record.head_to_head", mine: record.wins, theirs: record.losses, name: friend_name(friend))
+  end
+
   def duel_win_rate(record)
     total = record.wins + record.losses + record.draws
     total.zero? ? 0 : (record.wins * 100.0 / total).round

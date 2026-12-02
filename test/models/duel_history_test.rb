@@ -11,6 +11,7 @@ class DuelHistoryTest < ActiveSupport::TestCase
 
   def finish_duel(opponent, rules_version: Game::DuelRules::VERSION)
     duel = active_duel
+    duel.assign_attributes(challenger_life: 3, opponent_life: 3, shooter: "challenger", ending: "life") if rules_version == 2
     duel.update!(state: "finished", result: "challenger", ended_at: Time.current, challenger_score: 6, opponent_score: 4,
       rules_version:)
     { "challenger" => @lea, "opponent" => opponent }.each do |role, player|
@@ -37,7 +38,7 @@ class DuelHistoryTest < ActiveSupport::TestCase
   end
 
   test "the record and the rows leave out duels played under older rules" do
-    current = finish_duel(@hugo)
+    current = finish_duel(@hugo, rules_version: Game::DuelRules::V2::VERSION)
     finish_duel(@hugo, rules_version: Game::DuelRules::VERSION - 1)
     history = DuelHistory.new(@lea)
 

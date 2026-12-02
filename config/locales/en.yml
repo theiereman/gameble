@@ -2115,6 +2115,7 @@ en:
       draws_html:
         one: "%{figure} draw"
         other: "%{figure} draws"
+      head_to_head: "You %{mine} – %{theirs} %{name}"
       kinds:
         draws: Draws
         losses: Losses
@@ -5160,6 +5161,7 @@ en:
         placing: "Place %{position} of %{count}"
       stats:
         activity: Activity
+        duels: Duels
         first_discoveries: First discoveries
         packs_opened: Capsules opened
         rarities: Rarities

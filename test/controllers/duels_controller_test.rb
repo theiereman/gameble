@@ -186,7 +186,7 @@ class DuelsControllerTest < ActionDispatch::IntegrationTest
 
     get duels_path(locale: :en)
 
-    assert_select ".duel-record .duel-record__line", "Duels: 1 win, 1 loss, 0 draws"
+    assert_select ".duel-record .duel-record__line", "Duels: 0 wins, 0 losses, 0 draws"
     assert_select ".duel-record .duel-record__figure", 3
     assert_select ".duel-record a", 0
     assert_select "h2#duel-history-heading", "Recent duels"
@@ -197,7 +197,7 @@ class DuelsControllerTest < ActionDispatch::IntegrationTest
 
     get duels_path(locale: :fr)
 
-    assert_select ".duel-record__line", "Duels : 1 victoire, 1 défaite, 0 égalité"
+    assert_select ".duel-record__line", "Duels : 0 victoire, 0 défaite, 0 égalité"
     assert_select ".duel-history__row .visually-hidden", "Défaite contre Hugo, 4 à 6"
   end
 

@@ -94,7 +94,7 @@ class PublicProfilesControllerTest < ActionDispatch::IntegrationTest
     assert_equal 11, rarities.sum { it.last.to_i }
     assert_select ".profile-stats__grid--rarities .profile-figure--rarity-5 svg.profile-figure__icon"
     assert_equal [ [ "Capsules opened", "2" ], [ "First discoveries", "1" ], [ "Trades concluded", "1" ] ],
-      figures(".profile-stats__grid:not(.profile-stats__grid--rarities)")
+      figures(".profile-stats__grid:not(.profile-stats__grid--rarities):not(.profile-stats__grid--duels)")
 
     assert_equal [ "Showcase", "Fortune", "Achievements", "Sets" ], css_select("h2").map(&:text)
     assert_select ".profile-section:has(#profile-achievements-heading) .achievements__head .visually-hidden", "5 achievements earned out of #{Game::Achievements.offered.size}"
@@ -531,7 +531,7 @@ class PublicProfilesControllerTest < ActionDispatch::IntegrationTest
     get brother_path(locale: :en, token: @owner.token)
 
     assert_equal [ "Capsules opened", "First discoveries", "Trades concluded" ],
-      figures(".profile-stats__grid:not(.profile-stats__grid--rarities)").map(&:first)
+      figures(".profile-stats__grid:not(.profile-stats__grid--rarities):not(.profile-stats__grid--duels)").map(&:first)
     assert_no_match(/Duel wins|Duel losses|Duel draws/, response.body)
   end
 
@@ -648,9 +648,9 @@ class PublicProfilesControllerTest < ActionDispatch::IntegrationTest
     assert_select ".profile-band__since", "Membre depuis mars 2026"
     assert_equal [ [ "Cartes", "0/#{card_total(season)}" ], [ "Sets complets", "0" ], [ "Succès", "0/#{Game::Achievements.offered.size}" ] ], keys
     assert_select "section.profile-stats[aria-label=Statistiques]"
-    assert_equal [ "Raretés", "Activité" ], css_select(".profile-stats__kicker").map(&:text)
+    assert_equal [ "Raretés", "Activité", "Duels" ], css_select(".profile-stats__kicker").map(&:text)
     assert_equal [ "Capsules ouvertes", "Premières découvertes", "Échanges conclus" ],
-      figures(".profile-stats__grid:not(.profile-stats__grid--rarities)").map(&:first)
+      figures(".profile-stats__grid:not(.profile-stats__grid--rarities):not(.profile-stats__grid--duels)").map(&:first)
     assert_equal [ "Fortune", "Succès", "Sets" ], css_select("h2").map(&:text)
     assert_select ".profile-section:has(#profile-achievements-heading) .achievements__head .visually-hidden", "0 succès obtenu sur #{Game::Achievements.offered.size}"
     assert_select ".profile-section__aside", "0 set entamé"
@@ -740,14 +740,14 @@ class PublicProfilesControllerTest < ActionDispatch::IntegrationTest
     # the owner's earned titles and their chosen one; the owner's avatar; the owner's fortune;
     # the owner's best cards on the stage and their faces; whether the owner
     # is a supporter.
-    assert_request_queries(22) { get brother_path(locale: :en, token: @owner.token) }
+    assert_request_queries(23) { get brother_path(locale: :en, token: @owner.token) }
     assert_response :success
     assert_select ".profile-sets .set-tile", minimum: 1
 
     hold_started_sets(season)
     open_packs(season, 3)
     %w[first_epic first_trade boosters_10 first_repost].each { unlock(it, 1.hour.ago) }
-    assert_request_queries(22) { get brother_path(locale: :en, token: @owner.token) }
+    assert_request_queries(23) { get brother_path(locale: :en, token: @owner.token) }
     assert_select ".profile-sets .set-tile", 5
     assert_select ".profile-achievements .achievement", 4
 
@@ -756,18 +756,18 @@ class PublicProfilesControllerTest < ActionDispatch::IntegrationTest
     # next pack, games per tier, rarity legend and its copies), the tab bar's trades and
     # invitations waiting, the viewer's friendship and invitations with the owner,
     # and the viewer's avatar beside the owner's.
-    assert_request_queries(38) { get brother_path(locale: :en, token: @owner.token) }
+    assert_request_queries(39) { get brother_path(locale: :en, token: @owner.token) }
 
     # The chosen cards' views, however many.
     held = Game::Holding.where(player_id: @owner.id).limit(Game::ChosenShowcase::SIZE).pluck(:card_season_id)
     held.each { Game::AddToShowcase.new.call(player: @owner, card_season_id: it).value! }
-    assert_request_queries(37) { get brother_path(locale: :en, token: @owner.token) }
+    assert_request_queries(38) { get brother_path(locale: :en, token: @owner.token) }
     assert_select ".profile-stage .card", held.size
     assert_response :success
 
     # The owner's edit link and drag hooks cost nothing more.
     sign_in(@owner)
-    assert_request_queries(33) { get brother_path(locale: :en, token: @owner.token) }
+    assert_request_queries(34) { get brother_path(locale: :en, token: @owner.token) }
     assert_select "[data-stage-order-target=slot]", held.size
   end
 

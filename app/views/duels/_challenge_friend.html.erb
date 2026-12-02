@@ -12,6 +12,7 @@
               <span class="duel-choice">
                 <%= player_avatar(friend, class_name: "duel-choice__avatar") %>
                 <span class="duel-choice__text"><%= friend_name(friend) %></span>
+                <span class="duel-choice__text"><%= head_to_head_line(sheet.head_to_head.fetch(friend.id), friend) %></span>
               </span>
               <%= render ButtonComponent.new(size: :small, href: duel_challenges_path, method: :post, params: { friend_token: friend.token }) do %><%= t("duels.challenge.send") %><% end %>
               <details class="duel-stake-form">

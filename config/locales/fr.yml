@@ -2190,6 +2190,7 @@ fr:
         title: "Statistiques"
         rarities: "Raretés"
         activity: "Activité"
+        duels: "Duels"
         packs_opened: "Capsules ouvertes"
         first_discoveries: "Premières découvertes"
         trades_concluded: "Échanges conclus"
@@ -4911,6 +4912,7 @@ fr:
         losses: "Défaites"
         draws: "Égalités"
       rate: "%{percent} % de victoires"
+      head_to_head: "Vous %{mine} – %{theirs} %{name}"
       line_html: "Duels : %{wins}, %{losses}, %{draws}"
       wins_html:
         zero: "%{figure} victoire"

@@ -30,6 +30,15 @@ class DuelRecordSystemTest < ApplicationSystemTestCase
     duel
   end
 
+  def finish_beta_duels(wins:, losses:)
+    Array.new(wins, "challenger").push(*Array.new(losses, "opponent")).each do |result|
+      duel = start_duel(@lea, @hugo)
+      duel.seats.update_all(status: "left")
+      duel.update!(state: "finished", result:, ended_at: Time.current, challenger_score: 6, opponent_score: 4,
+        rules_version: Game::DuelRules::V2::VERSION, challenger_life: 3, opponent_life: 3, shooter: "challenger", ending: "life")
+    end
+  end
+
   def left_of(selector) = evaluate_script("document.querySelector(#{selector.to_json}).getBoundingClientRect().left")
 
   def top_of(selector) = evaluate_script("document.querySelector(#{selector.to_json}).getBoundingClientRect().top")
@@ -44,7 +53,7 @@ class DuelRecordSystemTest < ApplicationSystemTestCase
     assert_no_selector ".profile-figure", text: /Duel/i
 
     visit duels_path(locale: :en)
-    assert_selector ".duel-record__line", text: "Duels: 1 win, 1 loss, 0 draws", visible: :all
+    assert_selector ".duel-record__line", text: "Duels: 0 wins, 0 losses, 0 draws", visible: :all
     assert_selector ".duel-history__row", count: 2
     assert_selector ".duel-history__item:first-child", text: "Loss against Hugo"
     assert_operator top_of(".duel-history"), :>, top_of(".duel-record")
@@ -57,5 +66,17 @@ class DuelRecordSystemTest < ApplicationSystemTestCase
     assert_selector "#duel-result-heading", text: /Win against Hugo/
     assert_current_path duel_path(locale: :en, token: won.token)
     assert_no_selector "a[href='#{duel_path(locale: :en, token: lost.token)}']"
+  end
+
+  test "a friend's profile reads the head-to-head, and the public profile the record" do
+    finish_beta_duels(wins: 7, losses: 4)
+    sign_in_browser(@lea.steam_id)
+
+    visit friend_profile_path(locale: :en, token: @hugo.token)
+    assert_selector ".friend-profile__count", text: /You 7 – 4 Hugo/i
+
+    visit brother_path(locale: :en, token: @hugo.token)
+    assert_selector ".profile-figure", text: /Wins\s*4/i
+    assert_selector ".profile-figure", text: /Losses\s*7/i
   end
 end

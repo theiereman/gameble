@@ -8,6 +8,8 @@ class DuelChallengeSheet
 
   def friends = @friends ||= Game::ReachableFriends.call(@player)
 
+  def head_to_head = @head_to_head ||= Game::DuelRecord.against(@player, friends)
+
   def deferred_friends = @deferred_friends ||= Game::FriendsOf.call(@player).select { Game::Visibility.open_to_friends?(it) }
 
   def own_picks(friend) = picks(own, cards(friend), free: true)

@@ -12,10 +12,11 @@ class Game::DuelRecordTest < ActiveSupport::TestCase
   end
 
   def finished_duel(challenger: @lea, opponent: @hugo, result: "challenger", scores: [ 6, 4 ], ended_at: Time.current,
-    rules_version: Game::DuelRules::VERSION)
+    rules_version: Game::DuelRules::V2::VERSION, mode: "live")
     duel = active_duel
     duel.assign_attributes(state: "finished", result:, ended_at:, challenger_score: scores.first, opponent_score: scores.last,
-      rules_version:)
+      rules_version:, mode:)
+    duel.assign_attributes(challenger_life: 3, opponent_life: 3, shooter: "challenger", ending: "life") if rules_version == 2
     duel.save!
     { "challenger" => challenger, "opponent" => opponent }.each do |role, player|
       Game::DuelSeat.create!(duel:, role:, player_id: player&.id, status: "left")
@@ -51,13 +52,30 @@ class Game::DuelRecordTest < ActiveSupport::TestCase
     assert_queries_count(0) { assert_equal Game::DuelRecord::NONE, Game::DuelRecord.call(nil) }
   end
 
-  test "a duel played under older rules counts in neither the record nor the last results" do
-    current = finished_duel
-    finished_duel(result: "opponent", scores: [ 4, 6 ], rules_version: Game::DuelRules::VERSION - 1)
+  test "an alpha duel counts in neither the record nor the head-to-head, a later rules version counts like the beta" do
+    finished_duel
+    finished_duel(result: "opponent", scores: [ 4, 6 ], rules_version: Game::DuelRules::VERSION)
 
     assert_equal Game::DuelRecord::Record.new(wins: 1, losses: 0, draws: 0), Game::DuelRecord.call(@lea)
     assert_equal Game::DuelRecord::Record.new(wins: 0, losses: 1, draws: 0), Game::DuelRecord.call(@hugo)
-    assert_equal [ current.token ], Game::RecentDuels.call(@lea).map(&:token)
+    assert_equal Game::DuelRecord::Record.new(wins: 1, losses: 0, draws: 0), Game::DuelRecord.against(@lea, [ @hugo ]).fetch(@hugo.id)
+  end
+
+  test "the head-to-head counts the duels against each opponent from the player's seat, in one query" do
+    finished_duel
+    finished_duel
+    finished_duel(challenger: @hugo, opponent: @lea, result: "challenger")
+    finished_duel(result: "draw", scores: [ 5, 5 ])
+    finished_duel(challenger: @lea, opponent: @third, result: "opponent")
+
+    banned = accounts_players(:banned)
+    against = nil
+    assert_queries_count(1) { against = Game::DuelRecord.against(@lea, [ @hugo, @third, banned ]) }
+
+    assert_equal Game::DuelRecord::Record.new(wins: 2, losses: 1, draws: 1), against.fetch(@hugo.id)
+    assert_equal Game::DuelRecord::Record.new(wins: 0, losses: 1, draws: 0), against.fetch(@third.id)
+    assert_equal Game::DuelRecord::NONE, against.fetch(banned.id)
+    assert_empty Game::DuelRecord.against(nil, [ @hugo ])
   end
 
   test "the last ten results, the newest first, each with the player's own score and the opponent" do

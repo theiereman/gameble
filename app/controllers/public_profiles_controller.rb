@@ -14,6 +14,7 @@ class PublicProfilesController < ApplicationController
     return render(partial: "public_profiles/fortune", locals: { owner: @owner, fortune: @fortune }) if fortune_tab_request?
 
     load_profile(@owner)
+    @duel_record = Game::DuelRecord.call(@owner)
     @owner_title = Game::ActiveProfileTitle.call(@owner)
     load_relation
   end
