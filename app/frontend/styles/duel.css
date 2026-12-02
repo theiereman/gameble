@@ -131,6 +131,46 @@
   font: var(--font-body);
 }
 
+.duel-stake-form {
+  flex-basis: 100%;
+  color: var(--color-muted);
+  font: var(--font-label);
+}
+
+.duel-stake-form summary {
+  cursor: pointer;
+}
+
+.duel-stake-form form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+
+.duel-stake-form__side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--color-line);
+  border-radius: var(--rounded);
+}
+
+.duel-stake-form__line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  color: var(--color-text);
+  font: var(--font-body);
+}
+
+.duel-stake-form__line input {
+  width: 4rem;
+}
+
 .duel-online__note {
   color: var(--color-muted);
   font: var(--font-label);

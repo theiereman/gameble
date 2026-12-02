@@ -14,7 +14,7 @@ module Game
         staked = DuelStake.exists?(duel_id: duel.id)
         staked ? step(accept_stake(duel, seats, player, deck)) : start(duel, seats, first, deck:)
         step duel_published(staked ? DuelStakeAccepted : DuelChallengeAccepted, player, duel, seats)
-        lapse_enqueued(duel) if staked
+        enqueue_deadline(duel) if staked
         duel
       end
     end

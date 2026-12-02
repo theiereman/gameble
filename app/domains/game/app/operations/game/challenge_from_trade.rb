@@ -20,7 +20,7 @@ module Game
         duel = open_challenge(player, friend, deck, days, trade_id: trade.id, trade_revision: trade.revision)
         stake_both_sides(duel, request, offer, holdings)
         step duel_published(DuelChallengeSent, player, duel, duel.seats.index_by { it.role.to_sym })
-        lapse_enqueued(duel)
+        enqueue_deadline(duel)
         duel
       end
     end

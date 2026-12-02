@@ -22,9 +22,5 @@ module Game
       hold_seum(duel, seats)
       enqueue_deadline(duel) if duel.move_deadline_at
     end
-
-    def lapse_enqueued(duel)
-      enqueue_deadline(duel)
-    end
   end
 end
