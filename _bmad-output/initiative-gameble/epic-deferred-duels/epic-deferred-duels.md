@@ -24,7 +24,12 @@ Friends who are rarely online together finish duels over days; the signal is def
 
 ## Requirements
 
-Completed at this epic's inception from the references below.
+- R1 (CAP-52) — A deferred challenge goes to any friend open to friends, online or not, at 1, 2 or 3 days per shot; a player holds any number of deferred duels beside one live duel. (duel-rules.md, Starting a duel; AD-55)
+- R2 (CAP-52) — Accept, launch and the first shot fit in 48 hours from the challenge or it lapses with no result; afterwards a missed shot deadline loses the duel. (duel-rules.md, Time and absence; AD-56)
+- R3 (CAP-52) — One bell line per player and deferred duel, replaced as the duel moves, hidden through the bell's read keys; it replaces the alpha's duel line for deferred duels. (AD-69; EXPERIENCE.md, Turn notice)
+- R4 (CAP-52) — Device pushes for a deferred duel's challenge, acceptance, turn, lapse and finish, and one reminder 2 hours before a shot's deadline; none for a live duel and none to a challenger on a refusal. (duel-rules.md, Time and absence; AD-44, AD-56, AD-69)
+- R5 (CAP-52) — Opening a deferred duel plays out the friend's shots the player has not seen. (AD-56)
+- R6 (CAP-52) — Duels lists deferred duels under DIFFÉRÉ and in À VOUS DE JOUER, the Deferred duels screen opens with "◀ DUELS", and the DUELS tab counts the duels waiting on the player. (EXPERIENCE.md, Deferred duels, Duels screen)
 
 ## Done when
 
@@ -48,6 +53,7 @@ Deferred mode on top of epic 50's duel: deadlines, notices, pushes and the Defer
 
 ## Notes
 
+- Decision (2026-12-02): entry 1 is the tracer bullet, a deferred duel challenged, played over days and finished with time travel in tests.
 - Decision (2026-12-02, author): the duel beta is built directly on `develop`; no release leaves `develop` until the five beta epics (49 to 53) are done, and a fix in between ships from a branch cut from the last tag.
 - Decision (2026-12-02, author): the beta ships in the 1.4 line (release 1.4.x), in AD-70's order.
 - Waits on epic 50 because: a deferred duel is the same duel with other deadlines.

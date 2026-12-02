@@ -1,0 +1,89 @@
+# tickets.toml — the epic's agreed children, in build order. tickets.py reads it.
+
+[[entry]]
+id = 1
+type = "story"
+title = "Stakes on a challenge, reserved and released"
+description = "Adds game_duel_stakes, the stake composer reused from the trade composer on the Défier un ami sheet, the challenger's reservation at sending and the friend's at AcceptChallenge from free copies (:stake_unavailable), ReleaseStakes on cancel, refusal lapse and lapse, the stakes side by side in Challenge received, and the \"En jeu\" share in ReservedCopies."
+verify = "A two-browser system test sends a staked challenge, sees both sides on the received dialog, and lets it lapse; every holding's reserved equals its live reservations before and after."
+covers = ["R1", "R2"]
+after = ["50.5"]
+hitl = false
+risk = "high"
+
+[[entry]]
+id = 2
+type = "story"
+title = "The staked launch step"
+description = "Adds the accepted state: the challenger sees the friend's 8 cards sorted by cost and LANCER LE DUEL or withdraws within 30 s live or the 48 hours deferred, LaunchDuel rechecks friendship, privacy and ties, and a lapse or withdrawal releases both sides."
+verify = "A system test launches a staked live duel, withdraws another, and lets a third lapse at 30 s, with both sides released."
+covers = ["R3"]
+after = [1, "51.1"]
+hitl = false
+risk = "medium"
+
+[[entry]]
+id = 3
+type = "story"
+title = "Settling the pot"
+description = "The finishing operation of a staked duel moves the loser's side to the winner through MoveHoldings with the trade receipt's steps (season, allocation, set tiers, showcase), releases the winner's side, returns both on a draw, joins the wanted refresh, and the result plays the capsule-opening burst for the pot."
+verify = "A system test wins a staked duel and finds the pot in the collection with the burst; tests settle a loss, a draw and a win by absence, and the wanted table refreshes for both players."
+covers = ["R4"]
+after = [2, "50.6"]
+hitl = false
+risk = "high"
+
+[[entry]]
+id = 4
+type = "story"
+title = "Stakes when a player leaves"
+description = "Settles a banned or deleted player's staked duel at once in EndDuelsOfRemovedPlayer before ReleasePlayer deletes holdings, ends staked challenges on unfriending, going private and removal through ReleaseStakes, and deletes stakes, seum rows and duel notices with the account."
+verify = "Handler tests delete a staked loser mid-duel and find the pot with the winner, and unfriend during a staked challenge and find both sides released."
+covers = ["R5"]
+after = [3, "50.7"]
+hitl = false
+risk = "high"
+
+[[entry]]
+id = 5
+type = "story"
+title = "Double-or-nothing"
+description = "Adds DUEL on a received trade proposal through ChallengeFromTrade (the request as the challenger's side, the offer as the friend's, the proposal stored), locks the trade (:in_duel on accept and counter, cancel or expiry ending the challenge), moves the offer's reservation to the stake on acceptance (:trade_changed otherwise), and closes the trade as duelled at launch."
+verify = "A system test plays a trade double-or-nothing to a win; tests counter, cancel and expire the trade under a pending challenge and find reserved equal to live reservations, and a refusal leaves the trade open."
+covers = ["R6"]
+after = [3]
+hitl = false
+risk = "high"
+
+[[entry]]
+id = 6
+type = "story"
+title = "Tied accounts and stakes"
+description = "Refuses a staked challenge, double-or-nothing, acceptance or launch between tied accounts with :stake_unavailable and a neutral message, keeps every screen identical for a tied pair, and feeds settled stakes to RefreshAltSignals as one-way transfers."
+verify = "Tests refuse each operation for a tied pair with the neutral reason, and a settled stake appears in the alt signals."
+covers = ["R7"]
+after = [5]
+hitl = true
+risk = "medium"
+
+[[entry]]
+id = 7
+type = "story"
+title = "The seum gauge"
+description = "Adds game_duel_seum with held_by, the seat taking a full free gauge at commit, Shoot(seum: true) spending it for +20 points under the lock, a finish freeing holds then raising the loser and emptying the winner, and the gauge shown in Défier, Challenge received and on the board as \"82 % (+20)\"."
+verify = "Tests lose three staked duels to a friend, spend the gauge in one of two parallel duels and find it unavailable in the other, and a staked win empties it; a system test spends seum on the board."
+covers = ["R8"]
+after = [3]
+hitl = false
+risk = "medium"
+
+[[entry]]
+id = 8
+type = "story"
+title = "Refactor sweep"
+description = "Cleans up what the epic's build records and deferred review findings name, scope set when it starts."
+verify = "bin/ci, npm run test:js, zeitwerk:check and the touched system tests pass."
+covers = []
+after = [1, 2, 3, 4, 5, 6, 7]
+hitl = false
+risk = "low"

@@ -1,0 +1,56 @@
+# tickets.toml — the epic's agreed children, in build order. tickets.py reads it.
+
+[[entry]]
+id = 1
+type = "story"
+title = "Deferred challenges and their deadlines"
+description = "Adds the DIFFÉRÉ choice with 1, 2 or 3 days per shot to the Défier un ami sheet and ChallengeFriend, unlimited deferred seats, the 48-hour start window lapsing with no result, shot_days deadlines after the first shot and ForfeitByAbsence on a missed one, with DuelDeadlineJob and the sweep covering days-long deadlines."
+verify = "A system test with time travel challenges an offline friend, plays a shot a day to the end, and lets another duel lapse at 48 hours and a third be lost on a missed deadline."
+covers = ["R1", "R2"]
+after = ["50.6"]
+hitl = false
+risk = "medium"
+
+[[entry]]
+id = 2
+type = "story"
+title = "Deferred duels on the Duels screen"
+description = "Lists deferred duels under DIFFÉRÉ and in À VOUS DE JOUER, opens the Deferred duels screen with ◀ DUELS, counts the duels waiting on the player on the DUELS tab, and plays out the friend's unseen shots first through seen_move_number."
+verify = "A system test opens a deferred duel after the friend's shot, watches it played out, and sees the tab count fall to zero."
+covers = ["R5", "R6"]
+after = [1, "50.8"]
+hitl = false
+risk = "medium"
+
+[[entry]]
+id = 3
+type = "story"
+title = "Deferred duel notices in the bell"
+description = "Adds game_duel_notices, one line per player and deferred duel written by the duel operations in their transaction (challenge received, your shot, staked challenge to launch, lapsed for its sender, finished), hidden through MarkBellRead keys, in place of DuelLine for deferred duels."
+verify = "Query and system tests show one line that follows the duel's state, hides once read, and never appears for a refusal on the challenger's side."
+covers = ["R3"]
+after = [1]
+hitl = false
+risk = "medium"
+
+[[entry]]
+id = 4
+type = "story"
+title = "Pushes and the two-hour reminder"
+description = "Maps the deferred duel events to device pushes in the web-layer subscriber through AfterCommitBatch, adds DuelReminderJob running RemindDuelShot (which rechecks move_number, writes the notice and publishes DuelShotReminded), and sends nothing for a live duel or to a challenger on a refusal."
+verify = "Subscriber and job tests push after commit only, remind once at 2 hours, skip a reminder for a shot already played, and push nothing for live duels."
+covers = ["R4"]
+after = [3]
+hitl = false
+risk = "medium"
+
+[[entry]]
+id = 5
+type = "story"
+title = "Refactor sweep"
+description = "Cleans up what the epic's build records and deferred review findings name, scope set when it starts."
+verify = "bin/ci, npm run test:js, zeitwerk:check and the touched system tests pass."
+covers = []
+after = [1, 2, 3, 4]
+hitl = false
+risk = "low"

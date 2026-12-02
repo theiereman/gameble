@@ -1,0 +1,100 @@
+# tickets.toml — the epic's agreed children, in build order. tickets.py reads it.
+
+[[entry]]
+id = 1
+type = "story"
+title = "The duel capsule returns"
+description = "Grants the duel capsule in the finishing operation for the winner's first win of the UTC day, a win by absence included, never for practice or a removed opponent, and shows the result's capsule and refusal lines."
+verify = "Tests grant one capsule a day, one on a win by absence, none on practice or a removed opponent; a system test reads CAPSULE DE DUEL GAGNÉE on a result."
+covers = ["R1"]
+after = ["50.6", "50.7"]
+hitl = false
+risk = "medium"
+
+[[entry]]
+id = 2
+type = "story"
+title = "The record and the head-to-head"
+description = "Adds the record since the beta (rules_version >= 2) to Duels and the public profile, the head-to-head on the friend's profile and the challenge sheet, and Plus beau coup and Victoire à 1 PV on the profile, as queries over finished duels and shots."
+verify = "Query tests count across two rules versions and exclude practice and alpha duels; a system test reads Vous 7 – 4 Léo on a friend's profile."
+covers = ["R2"]
+after = ["50.8"]
+hitl = false
+risk = "medium"
+
+[[entry]]
+id = 3
+type = "story"
+title = "Duel achievements and the Duelliste back"
+description = "Restates each kept duel achievement of achievements.md on version-2 shots in AchievementProgress (retiring the ones the shooting duel cannot express), reads Polyvalence certifiée from the seat's recipe, puts the Duelliste back and GrantAchievementsJob's DuelFinished subscription back, and backfills nothing from alpha duels."
+verify = "Achievement tests grant each kept achievement from seeded version-2 duels and none from version-1 duels; the back picker shows Duelliste once earned."
+covers = ["R3"]
+after = ["50.6"]
+hitl = true
+risk = "medium"
+
+[[entry]]
+id = 4
+type = "story"
+title = "The back-office duel page per rules version"
+description = "Rebuilds the back-office duel page on the new tables per rules version: shots per duel, KO and own-riposte KO shares, first-shooter wins, passed turns and losses by absence, staked share, long shots under 30 % that landed, capsules per friend pair, practice apart."
+verify = "A query test computes each figure on seeded duels of two versions, and a system test opens the page as staff."
+covers = ["R4"]
+after = ["50.6", "52.3"]
+hitl = false
+risk = "low"
+
+[[entry]]
+id = 5
+type = "story"
+title = "Decks, duels and stakes in the export"
+description = "Adds decks, finished duels with their shots and stakes to the data export, the opponent unnamed, and an unfinished duel as the player's own DuelView."
+verify = "An export test finds no opponent queue order for a duel in progress and every finished shot listed."
+covers = ["R5"]
+after = ["49.5", "52.3"]
+hitl = false
+risk = "low"
+
+[[entry]]
+id = 6
+type = "story"
+title = "BÊTA in place of ALPHA"
+description = "Replaces the ALPHA tag and banner with BÊTA on the DUELS tab, menu 04 and the duel screens in both locales, keeping the feedback link."
+verify = "A system test reads BÊTA on the tab and the Duels banner in French and English."
+covers = ["R6"]
+after = ["50.8"]
+hitl = false
+risk = "low"
+
+[[entry]]
+id = 7
+type = "story"
+title = "Refactor sweep"
+description = "Cleans up what the epic's build records and deferred review findings name, scope set when it starts."
+verify = "bin/ci, npm run test:js, zeitwerk:check and the touched system tests pass."
+covers = []
+after = [1, 2, 3, 4, 5, 6]
+hitl = false
+risk = "low"
+
+[[entry]]
+id = 8
+type = "story"
+title = "The author ships the duel beta"
+description = "Assembles the whole deploy step in AD-70's order from 49.8 and 50.2, rehearses it on a restored copy of production data, writes the decks announcement and release notes, runs the full system suite once in CI, and the author publishes release 1.4.x and validates the checks afterwards."
+verify = "The rehearsal's report is clean, CI is green, and production serves the beta with no deck reservation left and no version-1 duel open."
+covers = ["R7"]
+after = [7, "49.9", "50.9", "51.5", "52.8"]
+hitl = true
+risk = "high"
+
+[[entry]]
+id = 9
+type = "story"
+title = "The contract release after the beta"
+description = "Drops what the alpha left once no deployed code reads it: game_duel_stats, game_duels.practice, bot_archetype, forfeited_by, the old seat indexes, the duel_stats feed rows' kind with its checks and index, and the removed job classes."
+verify = "Migrations run on a copy of production data, strong_migrations passes, and the schema regenerated from migrations matches."
+covers = ["R7"]
+after = [8]
+hitl = true
+risk = "medium"

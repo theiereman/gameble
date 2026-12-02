@@ -24,7 +24,14 @@ Friends put cards at stake and settle a disputed trade by a duel, and a loser co
 
 ## Requirements
 
-Completed at this epic's inception from the references below.
+- R1 (CAP-53) — A challenge may carry a stake composed like a trade proposal: up to 4 card-seasons per side with quantities, at least one on each side, cards only; both sides shown with rarity and Prix moyen. (duel-rules.md, Stakes; AD-67)
+- R2 (CAP-53) — The challenger's side is reserved at sending, the friend's at accepting from free copies; staked copies show "En jeu"; every end before the start releases what was reserved. (AD-67)
+- R3 (CAP-53) — A staked challenge accepted shows the challenger the friend's 8 cards, never their order; the challenger launches or withdraws within 30 s live or the 48 hours deferred, and the launch rechecks friendship, privacy and ties. (duel-rules.md, Stakes; EXPERIENCE.md, Challenge accepted)
+- R4 (CAP-53) — The winner takes the pot with the capsule-opening burst, a draw returns each side, through the same receipt a trade runs. (AD-67)
+- R5 (CAP-53) — A banned or deleted player's staked duel settles at once, their side to the opponent; unfriending or going private ends a staked challenge and releases it. (duel-rules.md, Time and absence; AD-14, AD-46, AD-67)
+- R6 (CAP-53, CAP-11) — DUEL on a received trade proposal plays it double-or-nothing: the trade is locked at its proposal while the challenge is open, closes at launch, and stays open after a refusal or a lapse. (duel-rules.md, Stakes; EXPERIENCE.md, Double-or-nothing)
+- R7 (CAP-53) — Tied accounts cannot stake against each other; the refusal names no tie and no screen differs; settled stakes feed the alt signals. (AD-63, AD-67)
+- R8 (CAP-54) — A seum gauge per player against each friend fills one notch per staked loss to them, up to 3; a full gauge, held by one duel at a time, is spent on one played shot for +20 points; a staked win against that friend empties it; both gauges show when challenging and accepting. (duel-rules.md, Seum; AD-68)
 
 ## Done when
 
@@ -49,6 +56,8 @@ Stakes, double-or-nothing and seum on `Game` duels, holdings and trades. Not the
 
 ## Notes
 
+- Decision (2026-12-02): entry 1 is the tracer bullet, a staked live challenge reserved and released; settlement follows in entry 3 once the launch step exists.
+- Decision (2026-12-02): entries 5 and 6 run after 3, one after the other, since both change ChallengeFriend and the challenge sheet.
 - Decision (2026-12-02, author): the duel beta is built directly on `develop`; no release leaves `develop` until the five beta epics (49 to 53) are done, and a fix in between ships from a branch cut from the last tag.
 - Decision (2026-12-02, author): the beta ships in the 1.4 line (release 1.4.x), in AD-70's order.
 - Waits on epic 50 because: a stake settles in the finishing operation.
