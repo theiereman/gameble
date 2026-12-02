@@ -3,7 +3,7 @@ title: 'Phones rotate freely: the native apps unlock landscape, the page clears 
 type: 'feature'
 ticket: ''
 created: '2026-11-30'
-status: 'built'
+status: 'done'
 baseline_revision: '9475fc4d09270c3ebf69256254bd678a10063d64'
 route: 'oneshot'
 route_source: 'auto'
