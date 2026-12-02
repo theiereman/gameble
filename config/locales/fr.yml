@@ -4853,8 +4853,8 @@ fr:
         zero: "EN ATTENTE · %{count}"
         one: "EN ATTENTE · %{count}"
         other: "EN ATTENTE · %{count}"
-    alpha: "ALPHA"
-    alpha_warning: "Attention, ce mode est en alpha. Il peut contenir des bugs et des problèmes d'équilibrage. Vos parties sont analysées pour équilibrer les règles."
+    beta: "BÊTA"
+    beta_warning: "Attention, ce mode est en bêta. Il peut contenir des bugs et des problèmes d'équilibrage. Vos parties sont analysées pour équilibrer les règles."
     feedback: "Envoyer un feedback"
     show:
       title: "Duels"

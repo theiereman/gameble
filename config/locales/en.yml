@@ -1975,8 +1975,8 @@ en:
       waiting:
         one: WAITING · %{count}
         other: WAITING · %{count}
-    alpha: ALPHA
-    alpha_warning: "Careful: this mode is in alpha. It may contain bugs and balance problems. Your games are analysed to balance the rules."
+    beta: BETA
+    beta_warning: "Careful: this mode is in beta. It may contain bugs and balance problems. Your games are analysed to balance the rules."
     feedback: Send feedback
     board:
       forfeit:

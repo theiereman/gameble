@@ -9,7 +9,7 @@
           <% if key == :booster %>
             <%= render "shell/tab_capsules_badge", bank: shell_bank %>
           <% elsif key == :duels %>
-            <span class="alpha-tag alpha-tag--compact tab-bar__alpha"><%= t("duels.alpha") %></span>
+            <span class="beta-tag beta-tag--compact tab-bar__beta"><%= t("duels.beta") %></span>
             <span id="tab-duels-badge" class="stream-slot"><%= render("shell/tab_duels_badge", count: shell_duels_in_progress) %></span>
           <% elsif key == :trades %>
             <span id="tab-trades-badge" class="stream-slot"><%= render("shell/tab_trades_badge", waiting: shell_trades_waiting, outbid: shell_outbid_count) %></span>

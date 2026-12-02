@@ -2,9 +2,9 @@ require "application_system_test_case"
 require_relative "../support/steam_sign_in"
 require_relative "../support/live_duels"
 
-# Duels are open to every player as an alpha: the DUELS tab and menu 04 carry the ALPHA tag, the Duels banner says the
+# Duels are open to every player as a beta: the DUELS tab and menu 04 carry the BETA tag, the Duels banner says the
 # games are analysed, and a friend's public profile shows no duel figure.
-class DuelsAlphaTest < ApplicationSystemTestCase
+class DuelsBetaTest < ApplicationSystemTestCase
   include SteamSignIn
   include LiveDuels
 
@@ -22,19 +22,19 @@ class DuelsAlphaTest < ApplicationSystemTestCase
     sign_in_browser(player.steam_id)
   end
 
-  test "the DUELS tab and menu 04 show ALPHA, the banner says the games are analysed, a friend's profile has no duel figure" do
+  test "the DUELS tab and menu 04 show BETA, the banner says the games are analysed, a friend's profile has no duel figure" do
     sign_in(@player)
 
-    within(".hub-menu a.menu-item[href='/en/duels']") { assert_selector ".alpha-tag", text: "ALPHA" }
+    within(".hub-menu a.menu-item[href='/en/duels']") { assert_selector ".beta-tag", text: "BETA" }
 
     resize_to(*PHONE)
     within(".tab-bar a.tab-bar__tab[href='/en/duels']") do
       assert_selector ".tab-bar__label", exact_text: "DUELS"
-      assert_selector ".alpha-tag", text: "ALPHA"
+      assert_selector ".beta-tag", text: "BETA"
     end
 
     find(".tab-bar a.tab-bar__tab[href='/en/duels']").click
-    assert_selector ".alpha-banner__warning", text: /Your games are analysed to balance the rules\.\z/
+    assert_selector ".beta-banner__warning", text: /Your games are analysed to balance the rules\.\z/
 
     visit brother_path(locale: :en, token: @friend.token)
     assert_selector ".profile-figure", text: /Capsules opened/i

@@ -229,7 +229,7 @@ html:has(body > .ticker) {
 }
 
 /* Below the current tab's 3px accent bar, so the tag is never cut by it. */
-.tab-bar__alpha {
+.tab-bar__beta {
   position: absolute;
   top: var(--space-2);
   left: 0;

@@ -1,0 +1,6 @@
+<%# locals: (feedback: false) %>
+<aside class="beta-banner" aria-label="<%= t("duels.beta") %>">
+  <span class="beta-tag"><%= t("duels.beta") %></span>
+  <p class="beta-banner__warning"><%= t("duels.beta_warning") %></p>
+  <% if feedback %><%= render "duels/feedback_link" %><% end %>
+</aside>

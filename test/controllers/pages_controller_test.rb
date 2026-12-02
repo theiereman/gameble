@@ -194,10 +194,10 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
       assert_select ".menu-item__badge, .visually-hidden", 0
     end
     assert_select ".hub-menu a.menu-item[href='/fr/exchanges']", 0
-    # 05: the duels, tagged alpha, with no badge.
+    # 05: the duels, tagged beta, with no badge.
     assert_select ".hub-menu a.menu-item[href='/fr/duels'][aria-keyshortcuts='5'][data-hub-menu-target=item][data-turbo-prefetch=false]" do
       assert_select ".menu-item__label", "Duels"
-      assert_select ".alpha-tag", "ALPHA"
+      assert_select ".beta-tag", "BÊTA"
       assert_select ".menu-item__badge, .visually-hidden", 0
     end
     # 06: the activity feed.

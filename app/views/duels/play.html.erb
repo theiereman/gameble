@@ -19,7 +19,7 @@
   <% elsif @challenge %>
     <%= render "duels/challenge_waiting", challenge: @challenge %>
   <% else %>
-    <%= render "duels/alpha" %>
+    <%= render "duels/beta" %>
     <% if @screen&.finished? %>
       <%= render "duels/result", screen: @screen %>
     <% else %>

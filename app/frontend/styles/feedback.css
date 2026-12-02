@@ -1,6 +1,6 @@
-/* ---- The alpha warning of a feature under test, and the feedback form and list. ---- */
+/* ---- The beta warning of a feature under test, and the feedback form and list. ---- */
 
-.alpha-banner {
+.beta-banner {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -10,14 +10,14 @@
   box-shadow: inset 0 0 0 2px var(--color-gold);
 }
 
-.alpha-banner__warning {
+.beta-banner__warning {
   flex: 1 1 16rem;
   margin: 0;
   color: var(--color-text-bright);
   font: var(--font-body-small);
 }
 
-.alpha-tag {
+.beta-tag {
   display: inline-block;
   padding: var(--space-1) var(--space-3);
   background: var(--color-gold);
@@ -27,7 +27,7 @@
 }
 
 /* No tracking, so the tag fits a tab at 360px. */
-.alpha-tag--compact {
+.beta-tag--compact {
   padding: 0 var(--space-1);
   font: var(--font-button-sm);
   letter-spacing: 0;

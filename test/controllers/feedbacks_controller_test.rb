@@ -54,13 +54,22 @@ class FeedbacksControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "the duels screen shows the alpha tag and the feedback button" do
+  test "the duels screen shows the beta tag and the feedback button" do
     sign_in(@player)
 
     get duels_path(locale: :en)
 
-    assert_select ".alpha-banner .alpha-tag", "ALPHA"
-    assert_select ".alpha-banner", text: /may contain bugs and balance problems/
-    assert_select ".alpha-banner a[href=?]", "/en/feedback/new?feature=duels", text: "Send feedback"
+    assert_select ".beta-banner .beta-tag", "BETA"
+    assert_select ".beta-banner", text: /may contain bugs and balance problems/
+    assert_select ".beta-banner a[href=?]", "/en/feedback/new?feature=duels", text: "Send feedback"
+  end
+
+  test "the duels screen shows the beta tag in French" do
+    sign_in(@player)
+
+    get duels_path(locale: :fr)
+
+    assert_select ".beta-banner .beta-tag", "BÊTA"
+    assert_select ".beta-banner", text: /ce mode est en bêta/
   end
 end

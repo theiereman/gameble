@@ -1,6 +1,6 @@
 /* ---- The duel on a phone turned sideways: the desktop layout (duel-desktop.css) squeezed into a window a few
    hundred pixels high. The page never scrolls: the header is one line, each deck is a list that scrolls inside its
-   column, and everything that only explains (hints, headings, the alpha warning, the past rounds) is left out. ---- */
+   column, and everything that only explains (hints, headings, the beta warning, the past rounds) is left out. ---- */
 
 @media (orientation: landscape) and (max-height: 540px) and (max-width: 1179px) {
   body:has(.duel-board) .top-bar,
@@ -20,7 +20,7 @@
     gap: var(--space-3);
   }
 
-  .alpha-banner {
+  .beta-banner {
     position: absolute;
     top: calc(var(--duel-header-height) / 2 + var(--space-3));
     right: var(--space-4);
@@ -31,7 +31,7 @@
     box-shadow: none;
   }
 
-  .alpha-banner__warning,
+  .beta-banner__warning,
   .duel-header__hint,
   .duel-board__heading,
   .duel-table__caption,
