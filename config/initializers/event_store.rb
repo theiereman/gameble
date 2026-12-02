@@ -58,6 +58,8 @@ Rails.configuration.to_prepare do
   event_store.subscribe(ListingStream, to: ListingStream::EVENTS)
   event_store.subscribe(ArchiveStream, to: ArchiveStream::EVENTS)
   event_store.subscribe(PushNotices, to: PushNotices::EVENTS)
+  # A deferred duel's challenge, turn, reminder and end reach the player's phone; a live duel's never do.
+  event_store.subscribe(DuelPushNotice, to: DuelPushNotice::EVENTS)
   # Every market line of the bell that is not a wanted card also reaches the player's phone.
   event_store.subscribe(MarketPushNotice, to: MarketPushNotice::EVENTS)
   # A player whose standard reserve has filled up again hears of it once, on their phone.

@@ -110,6 +110,14 @@ module Game
       move_number = duel.move_number
       at = duel.move_deadline_at + DuelClock::JOB_DELAY
       ActiveRecord.after_all_transactions_commit { DuelDeadlineJob.set(wait_until: at).perform_later(token, move_number) }
+      enqueue_reminder(duel) if duel.deferred? && duel.state == "active"
+    end
+
+    def enqueue_reminder(duel)
+      token = duel.token
+      move_number = duel.move_number
+      at = duel.move_deadline_at - DuelClock::REMINDER
+      ActiveRecord.after_all_transactions_commit { DuelReminderJob.set(wait_until: at).perform_later(token, move_number) }
     end
 
     def enqueue_bot(duel)

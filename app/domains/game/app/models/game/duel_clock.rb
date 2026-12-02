@@ -6,6 +6,7 @@ module Game
     LAUNCH = 30.seconds
     DEFERRED_START = 48.hours
     DEFERRED_SHOT_DAYS = (1..3).freeze
+    REMINDER = 2.hours
     SHOT = 8.seconds
     STAGING = 3.seconds
     LEASE = 5.seconds

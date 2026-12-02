@@ -3,7 +3,7 @@ module Game
   class DuelNotice < ApplicationRecord
     self.table_name = "game_duel_notices"
 
-    KINDS = %w[received your_shot to_launch lapsed finished].freeze
+    KINDS = %w[received your_shot reminder to_launch lapsed finished].freeze
 
     belongs_to :duel, class_name: "Game::Duel"
 
@@ -22,6 +22,11 @@ module Game
           where(player_id: seat.player_id, duel_id: duel.id).delete_all
         end
       end
+    end
+
+    def self.remind(duel, seats)
+      seat = seats.fetch(duel.shooter.to_sym)
+      upsert({ player_id: seat.player_id, duel_id: duel.id, kind: "reminder", noticed_at: Time.current }, unique_by: %i[player_id duel_id])
     end
 
     def self.wanted_kinds(duel, seats)

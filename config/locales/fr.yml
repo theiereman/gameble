@@ -10,6 +10,24 @@ fr:
     card_wanted:
       body: "%{card}, qui manque à vos objectifs, est au marché."
       title: "Une carte voulue est en vente"
+    duel_accepted:
+      body: "%{name} a accepté votre duel différé."
+      title: "Duel accepté"
+    duel_finished:
+      body: "Votre duel contre %{name} est terminé."
+      title: "Duel terminé"
+    duel_lapsed:
+      body: "%{name} n'a pas lancé votre duel différé à temps."
+      title: "Défi expiré"
+    duel_received:
+      body: "%{name} vous défie en duel différé."
+      title: "Duel différé"
+    duel_reminder:
+      body: "Votre tir contre %{name} doit être joué dans les 2 heures."
+      title: "Plus que deux heures"
+    duel_your_shot:
+      body: "%{name} a tiré. C'est à vous de jouer."
+      title: "À vous de jouer"
     invitation_sent:
       body: "%{name} veut devenir votre ami."
       title: "Demande d'ami"
@@ -183,6 +201,7 @@ fr:
       see: "Voir"
       resume: "Reprendre"
       collect: "Récupérer"
+      duel_reminder: "Plus que deux heures pour répondre au tir de %{name}."
       duel_resume: "Votre duel contre %{name} attend votre retour."
       duel_received: "%{name} vous défie en duel différé."
       duel_to_launch: "%{name} a accepté votre défi. Lancez le duel."

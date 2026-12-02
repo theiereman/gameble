@@ -9,6 +9,24 @@ en:
     card_wanted:
       body: "%{card}, missing from your goals, is on the market."
       title: A card you want is on sale
+    duel_accepted:
+      body: "%{name} accepted your deferred duel."
+      title: "Duel accepted"
+    duel_finished:
+      body: "Your duel against %{name} is finished."
+      title: "Duel finished"
+    duel_lapsed:
+      body: "%{name} did not start your deferred duel in time."
+      title: "Challenge lapsed"
+    duel_received:
+      body: "%{name} challenges you to a deferred duel."
+      title: "Deferred duel"
+    duel_reminder:
+      body: "Your shot against %{name} must be played within 2 hours."
+      title: "Two hours left"
+    duel_your_shot:
+      body: "%{name} has shot. It is your turn."
+      title: "Your turn"
     invitation_sent:
       body: "%{name} wants to be your friend."
       title: Friend request
@@ -5455,6 +5473,7 @@ en:
         loss: defeat
         win: victory
       duel_received: "%{name} challenges you to a deferred duel."
+      duel_reminder: "Two hours left to answer %{name}'s shot."
       duel_resume: "Your duel against %{name} awaits your return."
       duel_to_launch: "%{name} accepted your challenge. Start the duel."
       duel_your_shot: "%{name} has shot. It is your turn."
