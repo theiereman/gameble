@@ -67,4 +67,4 @@ Squads, their screens, connections, the crest, the name check and the report sub
 - Decision: the squad page, the founding sheet and the Annuaire are built to `docs/design-system.md` for 320 px and 200 %-text states and checked by a system test; every action an entry adds has a Pundit policy and a test that a non-permitted player is refused; every new failure code has `errors.<domain>.<code>` in `en.yml` and `fr.yml` by hand.
 - Open question: the privacy notice's Anthropic entry, in English and French, and its deletion text (entry 13, hitl); the name check does not wait on it, the release entry does.
 - Open question: the eight pixel icons of the crest and the six shapes and patterns are drawn by the build from the pixel-art set (entry 11); the author approves them (entry 5).
-- Assumption (author to confirm): a leader invites only their own friends; squadmates see each other's wealth and holdings as friends do (architecture Deferred).
+- Decision: confirmed by the author on 2026-12-02: a leader invites only their own friends; squadmates see each other's wealth and holdings as friends do (architecture Deferred).

@@ -67,6 +67,6 @@ The pairing job, the war's figures, the war screens, war duels, settlement, the 
 - Decision: the tracer bullet is entry 1, a pair of squads paired and a frozen roster; entries 2, 9 and 11 then run in separate lanes; the gates (4), the lapse and stake rule (10) and the challenge screen (12, after the war screen 3) follow the figures; settlement (5) needs the figures, the lapse rule and the kind, and the capsule handler is entry 6.
 - Decision: the too-late warning of the challenge sheet is computed from the duel's move deadlines (AD-56) against the war's end; the author confirms the rule in review (assumption, entry 12).
 - Open question: Direction copy for the pairing and the victory is not approved (entry 7, hitl).
-- Assumption (author to confirm): a war level on all three fronts goes to the older squad; the war capsule holds 3 cards at the weekly reward pack's odds (author, 2026-12-02); pairing avoids last week's opponent (architecture Deferred).
+- Decision: confirmed by the author on 2026-12-02: a war level on all three fronts goes to the older squad, a case not expected; the war capsule holds 3 cards at the weekly reward pack's odds (author, 2026-12-02); pairing avoids last week's opponent (architecture Deferred).
 - Unknown: `Game::ActiveMembers.as_of` is defined once for the job titles and this epic (AD-73): if entry 47.1 did not build it, entry 1 builds it for both.
 - Risk: a farming pattern between two accounts on opposing squads has no signal today; revisit with the back-office if it shows (architecture Deferred).

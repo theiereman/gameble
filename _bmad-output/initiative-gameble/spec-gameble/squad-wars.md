@@ -47,11 +47,13 @@ Interface: Escouade / Squad, Guerre / War, Chef d'escouade / Squad leader, Front
 
 - At about 33 members, squads of 5 give six or seven at most; whether enough form to pair each week is untested and read through the success signal (author, 2026-12-02).
 
-## Assumed by the architecture, awaiting the author
+## Confirmed by the author (2026-12-02)
 
-- A war level on fronts, capsules and fees goes to the older squad.
+- A war always has a winner; a war level on fronts, capsules and fees goes to the older squad, a case the author does not expect.
 - Squadmates see each other's wealth and holdings as friends do.
-- A leader invites only their own friends.
+- A leader invites only their own friends; a removed player returns only through a new invitation.
+- A removed member's figures still count for their side, who loses the capsule; a deleted account's figures leave with it.
+- The war capsule holds 3 cards at the weekly goal reward's odds with at least one Épique or better; a member who left before settlement gets none.
 - Pairing is a seeded shuffle that avoids last week's opponent; an odd squad sits out.
 - First settings: 1 h cooldown between squad changes, 3 renames a day, 10 pending invitations, 500 messages per trade thread, 15 min before a pending name check counts as unchecked.
 - Built after the duel beta and the job titles' service measures.

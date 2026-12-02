@@ -59,4 +59,4 @@ The trade thread, its bell line, reports of messages, its export and erasure, an
 - Decision: no device push for a message in this release (AD-78); a later epic decides.
 - Unknown: whether docs/design-system.md needs a row for the staff-only slot in the top bar; settled in entry 5, no author gate.
 - Decision: epic-squads entry 9 owns the `ExportOf` and `ReleasePlayer` change and entry 4 the `BellItems` change, so entries 2 and 4 here add a step of their own after them.
-- Assumption (author to confirm): at most 500 messages per thread (architecture Deferred).
+- Decision: confirmed by the author on 2026-12-02: at most 500 messages per thread (architecture Deferred).
