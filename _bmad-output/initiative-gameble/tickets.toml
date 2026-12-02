@@ -371,3 +371,43 @@ release = "1.5.0"
 slug = "epic-brotherhood-titles"
 title = "The Brotherhood names its members"
 covers = ["CAP-22", "CAP-13", "CAP-17", "CAP-23"]
+
+[[epic]]
+id = 49
+release = "1.4.x"
+slug = "epic-duel-values-and-decks-of-8"
+title = "Duel values on every card and decks of 8"
+covers = ["CAP-39", "CAP-40", "CAP-49", "CAP-7"]
+after = []
+
+[[epic]]
+id = 50
+release = "1.4.x"
+slug = "epic-the-shooting-duel-live-and-practice"
+title = "The shooting duel, live and against the bot"
+covers = ["CAP-41", "CAP-50"]
+after = [{ epic = 49, needs = "EffectiveDeck, DeckBuilder, game decks, incomplete decks and the card-season ATQ and DEF columns" }]
+
+[[epic]]
+id = 51
+release = "1.4.x"
+slug = "epic-deferred-duels"
+title = "Deferred duels"
+covers = ["CAP-52"]
+after = [{ epic = 50, needs = "the version-2 duel, its operations, DuelView, the clock jobs and seat modes" }]
+
+[[epic]]
+id = 52
+release = "1.4.x"
+slug = "epic-stakes-double-or-nothing-and-seum"
+title = "Stakes, double-or-nothing and seum"
+covers = ["CAP-53", "CAP-54", "CAP-11"]
+after = [{ epic = 50, needs = "the version-2 duel, commit-time snapshots and the finishing operation" }, { epic = 51, needs = "deferred challenges and their 48 hours" }]
+
+[[epic]]
+id = 53
+release = "1.4.x"
+slug = "epic-duel-beta-rewards-record-and-release"
+title = "The duel beta's rewards, record and release"
+covers = ["CAP-42", "CAP-51", "CAP-17", "CAP-20", "CAP-14"]
+after = [{ epic = 49, needs = "the deck and value deploy step" }, { epic = 50, needs = "finished duels, shots and the version-1 cancellation" }, { epic = 51, needs = "deferred duels" }, { epic = 52, needs = "stakes and the removed-player settlement" }]

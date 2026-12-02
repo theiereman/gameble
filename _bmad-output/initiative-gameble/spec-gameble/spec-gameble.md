@@ -340,11 +340,11 @@ gameble is an open-source passion project, and the game its author wants to play
     - Each turn the shooter aims one hand card at one of the opponent's three front cards, seeing the hit chance, the damage, the riposte and any K.-O. badge first; a hit destroys the target and its overflow hits life; a miss lets the target strike back at the shooter's life for its ATQ minus the shooting card's DEF; the shooter's card is spent (`duel-rules.md`).
     - The duel ends at 0 life, the shooter's own riposte included, else when both players have no card left, on the higher life; equal life is a draw.
     - Decks, card values and seum are frozen at the duel's start.
-    - 8 seconds per shot; on timeout the game plays the safe instinct shot, never one that a riposte would lose when another exists. A disconnected player has 60 seconds to return while the duel waits, then the game plays their shots until they return. No duel is won by forfeit.
+    - 8 seconds per shot; a shot not played in time is passed. A player who passes two turns in a row, or stays disconnected 60 seconds while the duel waits, loses the duel; the game never plays for a player (author, 2026-12-02).
 - **CAP-42**
   - **intent:** A player is rewarded for winning duels and sees how they fare, against everyone and against each friend.
   - **success:**
-    - A player's first win of the UTC day, in any duel, staked or not, live or deferred, gives a duel capsule of 3 cards at the daily bonus odds (CAP-16), only if the game played none of the winner's moves; practice never gives one.
+    - A player's first win of the UTC day, in any duel, staked or not, live or deferred, a win by the opponent's absence included, gives a duel capsule of 3 cards at the daily bonus odds (CAP-16); a win over a banned or deleted player and practice never give one.
     - The ten duel achievements of `achievements.md` are granted on the redesigned duel, the 50-win one unlocking the Duelliste back; alpha duels never count and no backfill grants them.
     - The player's own Duels screen and their public profile show their wins, losses and draws against players since the beta, whatever later tuning changes; practice never counts.
     - Each friendship shows its head-to-head, every finished duel against that friend, staked or not, on the friend's profile and when challenging, beside the seum gauge (CAP-54).
@@ -416,14 +416,14 @@ gameble is an open-source passion project, and the game its author wants to play
   - **success:**
     - Duels carry a BETA tag on the DUELS tab and menu item, and a BETA banner on the Duels screen and the duel screen says games are analysed to balance the rules; the Duels screen and every duel result offer "Envoyer un feedback".
     - Each duel records its rules version, whether it was live or deferred, and whether it was staked.
-    - A back-office page reads, per rules version: duels finished, the first shooter's win rate, KO and draw shares, average shots, the share of automatic moves, the staked share, long shots under 30 % that landed, the share of duels lost on the shooter's own riposte, players' win rate against the bot and duel capsules per friend pair; practice duels have their own table and never count in the others.
+    - A back-office page reads, per rules version: duels finished, the first shooter's win rate, KO and draw shares, average shots, the share of passed turns and of duels lost by absence, the staked share, long shots under 30 % that landed, the share of duels lost on the shooter's own riposte, players' win rate against the bot and duel capsules per friend pair; practice duels have their own table and never count in the others.
 - **CAP-52**
   - **intent:** Two friends duel at their own pace, without being online together.
   - **success:**
     - A player challenges a friend, online or not, to a deferred duel with a deck, choosing 1, 2 or 3 days per move; a private player cannot duel (CAP-8).
     - The duel plays CAP-41's shots under the same rules, staked or not; only the time per move differs.
     - A challenge with no first shot within 48 hours is cancelled, with no result or reward.
-    - Past a move's deadline the game plays it as on a live timeout; no duel is won by forfeit.
+    - A player who lets a shot's deadline pass loses the duel (author, 2026-12-02).
     - A player has any number of deferred duels in progress at once, beside one live duel, and is told when it is their turn by the bell and a push notification, and reminded once when 2 hours remain. Opening the duel first plays out the friend's last shot.
 - **CAP-53**
   - **intent:** Two friends settle a disagreement over cards, or bet for the thrill, by staking cards on a duel both chose.
@@ -539,7 +539,7 @@ For the duels beta: 30 days after it ships, at least 5 different players have ea
 - The 3 game-created decks take the 3 free deck slots; a new deck can start from a game recipe, so a player who deleted every deck can still build one (CAP-40).
 - In a staked challenge the challenger's side is reserved when sent, the friend's when accepted (CAP-53).
 - A full seum gauge can be spent in any duel against that friend, staked or not (CAP-54).
-- On timeout the game plays the safe instinct shot: never one showing "Raté : K.-O." when another exists, then the highest chance, the most damage, the smallest riposte (CAP-41).
+- A live shot not played in 8 seconds is passed; two passes in a row or 60 seconds disconnected lose the duel; a deferred deadline missed loses it; the game never plays for a player (CAP-41, CAP-52).
 
 ## Open Questions
 

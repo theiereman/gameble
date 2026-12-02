@@ -60,7 +60,7 @@ The top grade of each service (CAP-22, `brotherhood-titles.md`) needs one achiev
 
 Withheld during the duels alpha (author, 2026-11-20); granted on the redesigned duel of the beta, counting only duels finished under its rules, with no backfill for alpha duels (author, 2026-11-30 and 2026-12-01; spec CAP-42). Four conditions were redefined for the new game, titles unchanged (author, 2026-12-01).
 
-Chosen by the author on 2026-11-14 from a proposed list; their French and English titles were approved by the author on 2026-11-14 (French in `EXPERIENCE.md`, Achievement titles and conditions, 24 to 33). They read finished duels (CAP-41, `duel-rules.md`), practice excluded; a duel counts once it ends, automatic moves included, except where the condition says otherwise.
+Chosen by the author on 2026-11-14 from a proposed list; their French and English titles were approved by the author on 2026-11-14 (French in `EXPERIENCE.md`, Achievement titles and conditions, 24 to 33). They read finished duels (CAP-41, `duel-rules.md`), practice excluded; a duel counts once it ends, a win by the opponent's absence included (author, 2026-12-02).
 
 | Title | Type | Condition | Back |
 |---|---|---|---|
@@ -75,4 +75,4 @@ Chosen by the author on 2026-11-14 from a proposed list; their French and Englis
 | Client Base Diversification | duel | Duel 5 different friends | |
 | Certified Versatility | duel | Win a duel with each of the three decks the game creates (Les stars, Les cultes, L'équilibré), over any number of duels | |
 
-The 50-win achievement, Abuse of Dominant Position, unlocks the "Duelliste" card back, designed in `DESIGN.md`. A card destroyed by an automatic shot does not count for Valuation Error, and a win in which the game played one of the winner's moves does not count for Certified Versatility.
+The 50-win achievement, Abuse of Dominant Position, unlocks the "Duelliste" card back, designed in `DESIGN.md`. A passed turn destroys nothing.

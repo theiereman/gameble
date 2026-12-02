@@ -46,10 +46,10 @@ Rejected on that evidence: DEF 1-10 (walls at the front, see Cards); DEF costing
 ## Time and absence
 
 - Live: 8 seconds per shot; impact staging lasts 3 seconds at most, so the longest duel (16 shots) fits 3 minutes.
-- On timeout the game plays the safe instinct shot: never one showing "Raté : K.-O." when another exists, then the highest chance, the most damage, the smallest riposte, then the shooter card and the target nearest the front.
-- A disconnected live player has 60 seconds to return while the duel waits; then the game plays each of their shots as on timeout until they return. No duel is won by forfeit.
-- Deferred: past a move's deadline the game plays it as on a live timeout. The player is told it is their turn by the bell and a push notification, and reminded once when 2 hours remain. Opening the duel first plays out the friend's last shot.
-- A banned player's duel in progress finishes by automatic play, its stake settled as in any duel. A deleted player's staked duel ends at the deletion: their stake goes to the opponent, who takes back their own, with no capsule (author, 2026-12-02); an unstaked one finishes by automatic play.
+- A live shot not played within 8 seconds is passed: the shooter's cards stay where they are and the turn goes to the opponent (author, 2026-12-02).
+- A live player loses the duel when they pass two turns in a row, or stay disconnected 60 seconds, the duel waiting for them meanwhile (author, 2026-12-02). The game never plays for a player.
+- Deferred: a player who lets a shot's deadline pass loses the duel (author, 2026-12-02). The player is told it is their turn by the bell and a push notification, and reminded once when 2 hours remain. Opening the duel first plays out the friend's last shot.
+- A banned or deleted player loses their duels in progress at once: a stake goes to the opponent, who takes back their own, with no capsule (author, 2026-12-02). A duel lost by absence settles its stake as any other.
 
 ## Stakes (CAP-53)
 
@@ -64,13 +64,13 @@ Rejected on that evidence: DEF 1-10 (walls at the front, see Cards); DEF costing
 ## Seum (CAP-54)
 
 - Per friendship, each player has a seum gauge against the other: one notch per staked duel lost to that friend, full at 3.
-- A full gauge is spent whole on one shot in any duel against that friend, adding 20 points to its hit chance, never above 100 %. Only the player spends it: a shot the game plays for them never does. Notches stay until spent, or until the player wins a staked duel against that friend, which empties the gauge.
+- A full gauge is spent whole on one shot in any duel against that friend, adding 20 points to its hit chance, never above 100 %. Only the player spends it, on a shot they play. Notches stay until spent, or until the player wins a staked duel against that friend, which empties the gauge.
 - The friend sees the gauge when challenged, before accepting.
 - A full reversal was rejected as too strong; a visible handicap is accepted because everybody sees it.
 
 ## Reward and record
 
-- A player's first win of the UTC day gives a duel capsule (3 cards at the daily bonus odds, CAP-16), whatever the duel, staked or not, live or deferred, only if the game played none of the winner's moves; practice never gives one. The day is the UTC day the duel ends. Two friends trading wins earn one capsule each a day; accepted, and watched (CAP-51).
+- A player's first win of the UTC day gives a duel capsule (3 cards at the daily bonus odds, CAP-16), whatever the duel, staked or not, live or deferred, a win by the opponent's absence included (author, 2026-12-02); a win over a banned or deleted player and practice never give one. The day is the UTC day the duel ends. Two friends trading wins earn one capsule each a day; accepted, and watched (CAP-51).
 - Duel achievements and the Duelliste back (`achievements.md`) read finished duels under these rules; alpha duels never count.
 - The player's Duels screen and public profile show wins, losses and draws against players since the beta, whatever later tuning changes (author, 2026-12-02). Each friendship shows its head-to-head ("Vous 7 – 4 Léo"), counting duels since the beta, on the friend's profile and when challenging, beside the seum gauge. Practice never counts.
 - The profile shows the player's Plus beau coup (the lowest-odds hit they landed) and their wins at 1 life (Victoire à 1 PV).

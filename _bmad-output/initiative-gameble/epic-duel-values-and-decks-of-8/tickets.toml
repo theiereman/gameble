@@ -1,0 +1,107 @@
+# tickets.toml — the epic's agreed children, in build order. tickets.py reads it.
+
+[[entry]]
+id = 1
+type = "story"
+title = "ATQ and DEF are computed at publication and shown on every card face"
+description = "Adds duel_attack and duel_defence to catalog_card_seasons with their checks, computes them in one pure Catalog::DuelDeciles called by PublishSeason, adds a task that fills every published season, and shows them on CardComponent (A2) and the card detail with the raw figures."
+verify = "Unit tests of the deciles (ties at the middle rank, DEF halved and rounded up), a publication filling the columns, and a system test reading ATQ and DEF on a card face and \"—\" on an edition with no review count."
+covers = ["R1", "R2"]
+after = []
+hitl = false
+risk = "medium"
+references = ["design — _bmad-output/initiative-gameble/ux-gameble/mockups/key-duel-variants.html, A2"]
+
+[[entry]]
+id = 2
+type = "story"
+title = "The Top Trump play and the duel stats leave develop"
+description = "Removes every reader of game_duel_stats (ComputeDuelStats, its job, the SeasonPublished subscriber, the recurring entries, the boot task in bin/docker-entrypoint, the duel_stats feed handler and items, the editor arrows, Achievements' DuelStat::STATS), the round play (CallRound, AnswerRound, ForfeitDuel, the practice bot's archetypes) and the DÉFIER and practice entry points, moving the version-1 stat names into the alpha rules so finished version-1 duels stay readable."
+verify = "The boot and docker_entrypoint tests pass without the task, a grep finds no DuelStat reader in app/, a finished version-1 duel's history renders, and packwerk and ReadOnlyRequestsTest pass."
+covers = ["R9"]
+after = []
+hitl = false
+risk = "high"
+references = ["review — _bmad-output/initiative-gameble/architecture-gameble/reviews/review-reality-duel-beta.md, M5"]
+unknown = "About 40 app and test files; the builder may split the stats from the round play."
+
+[[entry]]
+id = 3
+type = "story"
+title = "Decks reserve nothing"
+description = "Removes the deck share from ReservedCopies, HeldCopies, TradeSteps#requestable, TradesHelper#reserved_elsewhere, CardDetailsHelper, DeckedEditions, DeckEditor#decked_elsewhere and DeckSteps, drops RemoveFromDecks and its controller, and adds the task step that lowers reserved by 1 per decked edition where reserved >= 1 and reports the rows it skips."
+verify = "A test requests a decked edition's last copy in a trade and sells it to an order with reserved unchanged, and the task test lowers a fixture's deck share once and reports a holding already at 0."
+covers = ["R7"]
+after = [2]
+hitl = false
+risk = "high"
+references = ["review — _bmad-output/initiative-gameble/architecture-gameble/reviews/review-reality-duel-beta.md, C1 and H5"]
+
+[[entry]]
+id = 4
+type = "story"
+title = "Decks of 8 and the three game decks"
+description = "Adds recipe and edited_at to game_decks and the 1-to-8 slot check NOT VALID, writes the pure DeckBuilder (knapsack per recipe, shields first, ties by card-season id) and Game::EffectiveDeck, creates the three game deck rows in the PlayerRegistered handler and in the task step that deletes alpha decks, and makes LastUsedDeck treat a missing deck as none."
+verify = "Property tests show the same collection always giving the same three decks, each within 90 and with no game twice, and fewer than 8 eligible games giving none; the task test deletes a fixture's alpha decks and creates three game deck rows."
+covers = ["R3", "R4"]
+after = [1, 3]
+hitl = false
+risk = "high"
+unknown = "DeckBuilder's cost on the largest collection, measured here (architecture Deferred)."
+
+[[entry]]
+id = 5
+type = "story"
+title = "The deck list"
+description = "Rebuilds the deck list on EffectiveDeck: Coût n / 90, the 8 thumbnails with their values, Créé par le jeu, the No deck state, + NOUVEAU DECK from a recipe or a copy under the deck limit (Slot purchase past the free slots), rename with a numeric suffix on a taken name, and delete."
+verify = "A system test lists the three game decks, creates a copy named \"Les stars 2\", renames and deletes it, and opens Slot purchase past the limit."
+covers = ["R5"]
+after = [4]
+hitl = false
+risk = "medium"
+
+[[entry]]
+id = 6
+type = "story"
+title = "The deck editor"
+description = "Replaces the 12-slot editor with C1: drag to reorder as the vitrine does, drag from the collection to swap, two-tap swap, the budget bar and status line, ANNULER sending the inverse change, through SwapDeckCard and MoveDeckCard; the first change to a game deck writes its cards and sets edited_at."
+verify = "A system test swaps and reorders by drag, by two taps and by keyboard, is refused past 90, undoes with ANNULER, and sees Créé par le jeu leave after the first change."
+covers = ["R6"]
+after = [5]
+hitl = false
+risk = "high"
+references = ["design — _bmad-output/initiative-gameble/ux-gameble/mockups/key-duel-variants.html, C1"]
+
+[[entry]]
+id = 7
+type = "story"
+title = "Cards leaving decks, and the Deck tag"
+description = "Reads every deck through EffectiveDeck so a missing edition gives way to another owned edition of the game within budget or an empty place, shows À compléter · n / 8 and the empty place filled like any swap, and tags decked copies DECK, Dans : <decks> and Laisse un trou dans <decks> in the trade picker, Confier, Mettre en vente and the player's listings."
+verify = "A system test trades away a deck's last copy of a game after reading Laisse un trou, finds the deck incomplete and fills it; a second trade with another edition owned shows the deck still complete."
+covers = ["R7", "R8"]
+after = [6]
+hitl = false
+risk = "medium"
+
+[[entry]]
+id = 8
+type = "story"
+title = "The deck and value deploy step, rehearsed"
+description = "Assembles the deck and value parts of the beta deploy task in AD-70's order (deck share released, alpha decks deleted, game deck rows created, every season's values computed), one player per transaction under the bank lock, and rehearses it on a restored copy of production data after a read-only count in production of decked editions with reserved below 1."
+verify = "The rehearsal's report shows no unexplained skipped row and no holding left with a deck reservation, and the count is recorded in the ticket."
+covers = ["R10"]
+after = [4, 7]
+hitl = true
+risk = "medium"
+references = ["architecture — _bmad-output/initiative-gameble/architecture-gameble/architecture-gameble.md, AD-70"]
+
+[[entry]]
+id = 9
+type = "story"
+title = "Refactor sweep"
+description = "Cleans up what the epic's build records and deferred review findings name, scope set when it starts."
+verify = "bin/ci, npm run test:js, zeitwerk:check and the touched system tests pass."
+covers = []
+after = [1, 2, 3, 4, 5, 6, 7, 8]
+hitl = false
+risk = "low"
