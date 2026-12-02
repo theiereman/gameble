@@ -53,6 +53,7 @@ class PlayerExport
       supporterGrantedAt: time(game.markers.supporter_at),
       decks: game.decks.map { { name: it.name, cards: it.card_season_ids.filter_map { card(it) } } },
       duels:,
+      ongoingDuels: ongoing_duels,
       wallet: { available: game.market.wallet.available, committed: game.market.wallet.committed },
       picoinEntries: game.market.entries.map { picoin_entry(it) },
       listings: game.market.listings.map { listing(it) },
@@ -115,8 +116,41 @@ class PlayerExport
     def duels
       game.duels.map do |duel|
         { endedAt: time(duel.ended_at), score: duel.score, opponentScore: duel.opponent_score, result: duel.result,
-          rounds: duel.rounds.map { duel_round(it) } }
+          rounds: duel.rounds.map { duel_round(it) }, rulesVersion: duel.rules_version, mode: duel.mode, ending: duel.ending,
+          shots: duel.shots.map { duel_shot(it) }, stakes: duel_stakes(duel.stakes) }
       end
+    end
+
+    def duel_shot(shot)
+      { number: shot.number, byYou: shot.by_you, passed: shot.passed, card: card(shot.card_season_id), target: card(shot.target_card_season_id),
+        attack: shot.attack, defence: shot.defence, seum: shot.seum, roll: shot.roll, hit: shot.hit, damage: shot.damage, riposte: shot.riposte,
+        yourLife: shot.your_life, opponentLife: shot.opponent_life }
+    end
+
+    def duel_stakes(stakes)
+      stakes.map { { byYou: it.by_you, card: card(it.card_season_id), quantity: it.quantity } }
+    end
+
+    def ongoing_duels
+      game.ongoing_duels.map do |ongoing|
+        view = ongoing.view
+        { yourTurn: view.my_turn?, shotsPlayed: view.last_shot_number, you: ongoing_side(view.mine, ongoing, :mine),
+          opponent: ongoing_side(view.theirs, ongoing, :theirs), journal: view.journal.map { ongoing_entry(it, ongoing) }, stakes: duel_stakes(ongoing.stakes) }
+      end
+    end
+
+    def ongoing_side(side, ongoing, key)
+      face = ->(it) { { card: card(ongoing.cards.fetch([ key, it.index ])), attack: it.attack, defence: it.defence } }
+      { life: side.life, passes: side.passes, hand: side.hand.map(&face), waiting: side.queue_count, queue: side.queue.map(&face) }
+    end
+
+    def ongoing_entry(entry, ongoing)
+      return { number: entry.number, byYou: entry.mine, passed: true, yourLife: entry.mine_life, opponentLife: entry.theirs_life } if entry.pass
+
+      by, against = entry.mine ? %i[mine theirs] : %i[theirs mine]
+      { number: entry.number, byYou: entry.mine, passed: false, card: card(ongoing.cards.fetch([ by, entry.card.index ])),
+        target: entry.target && card(ongoing.cards.fetch([ against, entry.target.index ])), chancePercent: entry.chance_percent, hit: entry.hit,
+        damage: entry.damage, riposte: entry.riposte, yourLife: entry.mine_life, opponentLife: entry.theirs_life }
     end
 
     def duel_round(round)

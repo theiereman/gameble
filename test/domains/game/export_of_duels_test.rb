@@ -48,7 +48,7 @@ class Game::ExportOfDuelsTest < ActiveSupport::TestCase
     json = export(@lea).to_h.fetch(:duels).to_json
     duel = export(@lea).to_h.fetch(:duels).sole
 
-    assert_equal %i[endedAt score opponentScore result rounds], duel.keys
+    assert_equal %i[endedAt score opponentScore result rounds rulesVersion mode ending shots stakes], duel.keys
     assert_equal %i[number calledByYou card opponentCard stat direction value opponentValue outcome playedAutomatically opponentPlayedAutomatically],
       duel[:rounds].first.keys
     [ "Hugo", @hugo.token, @hugo.steam_id, finished.token ].compact.each { assert_not_includes json, it }
