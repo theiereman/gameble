@@ -1829,6 +1829,11 @@ en:
       balanced: Balanced
       cults: Cults
       stars: Stars
+    start:
+      copies: Copy a deck
+      copy: Copy %{name}
+      recipes: Start from a recipe
+      title: New deck
     throttled: Too many changes in a minute. Try again in a moment.
     editor:
       collection: All your cards
@@ -2022,14 +2027,16 @@ en:
         their_answer_html: "%{name} is answering…"
         their_call_html: "%{name} is calling…"
     decks:
-      complete:
-        one: ", %{count} card"
-        other: ", %{count} cards"
+      cost: Cost %{cost} / %{budget}
+      cost_spoken: ", cost %{cost} of %{budget}"
       count: "%{count} / %{max}"
-      draft: ", draft, %{count} of %{total}"
+      draft: ", incomplete, %{count} of %{total}"
       heading: My decks
       heading_spoken: My decks, %{count} of %{max}
+      incomplete: To complete · %{count} / %{total}
+      made_by_game: Made by the game
       new: New deck
+      no_deck: You need 8 different games with duel values, within a cost of 90, to build a deck.
     history:
       heading: Recent duels
     play:
@@ -2240,6 +2247,7 @@ en:
       deck_name_required: Name the deck.
       deck_name_too_long: 24 characters at most.
       deck_name_taken: You already have a deck with this name.
+      no_deck: No deck of 8 cards can be built from this.
       deck_not_found: This deck cannot be found.
       not_yet_ranked: This card has no duel values yet.
       deck_full: The deck is full.

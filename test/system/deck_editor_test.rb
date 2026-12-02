@@ -2,7 +2,7 @@ require "application_system_test_case"
 require_relative "../support/steam_sign_in"
 require_relative "../support/decks"
 
-# The deck editor: a new deck is created by its first change, every change saves at once, a second edition of a game
+# The deck editor: every change saves at once, a second edition of a game
 # and a thirteenth card are refused, a slot's button takes its card out, a deleted deck frees its copies and lands on Duels,
 # the search narrows the collection in the page, the next cards draw on scroll, and a deck card on no drawn page still shows in its slot.
 class DeckEditorTest < ApplicationSystemTestCase
@@ -23,6 +23,8 @@ class DeckEditorTest < ApplicationSystemTestCase
     sign_in_browser(player.steam_id)
   end
 
+  def visit_new_deck = visit(deck_path(locale: :en, token: Game::CreateDeck.new.call(player: @player).value!.token))
+
   def entry(card_season_id) = find("#{LIST} .deck-entry__toggle[data-ref='#{ref_of(card_season_id)}']")
 
   def assert_focused(ref)
@@ -33,7 +35,7 @@ class DeckEditorTest < ApplicationSystemTestCase
 
   test "a player fills a deck, names it, is refused a second edition and a ninth card, empties a slot and deletes the deck" do
     sign_in(@player)
-    visit new_deck_path(locale: :en)
+    visit_new_deck
 
     @cards.first(8).each_with_index do |card, index|
       entry(card).click
@@ -79,7 +81,7 @@ class DeckEditorTest < ApplicationSystemTestCase
     assert_no_selector ".deck-row"
     eventually("the deck list's heading should have the focus") { page.evaluate_script("document.activeElement.id") == "duel-decks-heading" }
 
-    visit new_deck_path(locale: :en)
+    visit_new_deck
     assert_no_selector "#{LIST} .deck-entry__reserved"
     assert_no_selector "#{LIST} .deck-entry__toggle[aria-disabled=true]"
     assert_selector "#{LIST} .deck-entry__toggle[aria-pressed=false]", count: 14
@@ -119,7 +121,7 @@ class DeckEditorTest < ApplicationSystemTestCase
 
   test "the save button waits for the changes on their way, then goes back to Duels" do
     sign_in(@player)
-    visit new_deck_path(locale: :en)
+    visit_new_deck
 
     entry(@cards.first).click
     click_on "Save"
@@ -130,7 +132,7 @@ class DeckEditorTest < ApplicationSystemTestCase
 
   test "the collection is one tab stop moved by the arrow keys; a card added or taken out keeps the focus" do
     sign_in(@player)
-    visit new_deck_path(locale: :en)
+    visit_new_deck
 
     assert_selector "#{LIST} .deck-entry__toggle[tabindex='0']", count: 1
     entry(@cards.first).send_keys(:right)

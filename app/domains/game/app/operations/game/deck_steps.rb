@@ -15,10 +15,18 @@ module Game
       end
     end
 
-    def deck_name_free(player, name, except: nil)
-      taken = Deck.where(player_id: player.id).named(name)
-      taken = taken.where.not(id: except.id) if except
-      taken.exists? ? Failure(:deck_name_taken) : Success()
+    def free_deck_name(player, name, except: nil)
+      others = Deck.where(player_id: player.id)
+      others = others.where.not(id: except.id) if except
+      taken = others.pluck(Arel.sql("lower(name)")).to_set
+      return name unless taken.include?(name.downcase)
+
+      (2..).lazy.map { |number| suffixed(name, number) }.find { !taken.include?(it.downcase) }
+    end
+
+    def suffixed(name, number)
+      suffix = " #{number}"
+      "#{name.first(Deck::NAME_LIMIT - suffix.length).rstrip}#{suffix}"
     end
 
     def locked_deck(player, token)

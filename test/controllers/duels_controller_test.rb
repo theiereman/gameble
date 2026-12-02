@@ -7,7 +7,7 @@ require_relative "../support/market"
 require_relative "../support/supporters"
 
 # GET /:locale/duels: the DUELS tab's root, the challenge block above the player's decks in creation order, each a link
-# to its editor with its twelve covers, and the way to a new deck while fewer than five. GET /:locale/duels/:token: a
+# to its editor with its eight thumbnails, and the way to a new deck while fewer than five. GET /:locale/duels/:token: a
 # duel's board, for the players holding its seats only.
 class DuelsControllerTest < ActionDispatch::IntegrationTest
   include SteamSignIn
@@ -55,42 +55,42 @@ class DuelsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".duel-decks[data-row-focus-landing-value]", 0
   end
 
-  test "the decks in creation order, a full one and a draft, each named, its covers hidden and lazy, the empty slots dashed" do
-    ids = published_cards(8).last
-    full = create_deck("Vieux briscards")
-    draft = create_deck("Brouillon")
-    fill(full, ids)
-    fill(draft, ids.first(5))
+  test "the decks in creation order, a game deck and an incomplete edited one, each named with its cost, thumbnails and note" do
+    ids = ranked_cards(@player, 8)
+    I18n.with_locale(:fr) { Game::CreateGameDecks.new.call(player: @player).value! }
+    game = Game::Deck.find_by!(player_id: @player.id, recipe: "stars")
     sign_in(@player)
+    get duels_path(locale: :fr)
+    assert_equal 3, rows.size
+    assert_equal [ "Les stars", "Les cultes", "L'équilibré" ], rows.map { it.at_css(".deck-row__name").text }
+    assert_equal "/fr/duels/decks/#{game.token}", rows.first["href"]
+    assert_equal ", coût 64 sur 90", rows.first.at_css(".deck-row__head > .visually-hidden").text
+    assert_equal "Coût 64 / 90", rows.first.at_css(".deck-row__cost[aria-hidden=true]").text
+    assert_equal "Créé par le jeu", rows.first.at_css(".deck-row__note[aria-hidden=true]").text.strip
+    assert_equal 8, rows.first.css("img.deck-row__art[alt=''][loading=lazy]").size
+    assert_equal 8, rows.first.css(".deck-row__stat--attack").size
+    assert_select "#duel-decks-heading [aria-hidden=true]", "Mes decks · 3 / 3"
+
+    Game::Deck.where(player_id: @player.id).delete_all
+    draft = create_deck("Brouillon")
+    fill(draft, ids.first(5))
+    draft.update!(edited_at: Time.current)
 
     get duels_path(locale: :fr)
 
-    assert_select "#duel-decks-heading [aria-hidden=true]", "Mes decks · 2 / 3"
-    assert_equal [ "/fr/duels/decks/#{full.token}", "/fr/duels/decks/#{draft.token}" ], rows.pluck("href")
-    assert_equal [ "Vieux briscards, 8 cartes", "Brouillon, brouillon, 5 sur 8" ],
-      rows.map { |row| row.css(".deck-row__name, .deck-row__head > .visually-hidden").map(&:text).join }
-    assert_equal [ nil, "5 / 8" ], rows.map { it.at_css(".deck-row__count[aria-hidden=true]")&.text }
-    rows.each do |row|
-      assert row.at_css(".deck-row__covers[aria-hidden=true]")
-      assert_equal 8, row.css(".deck-row__cover").size
-    end
-    assert_equal 8, rows.first.css("img.deck-row__art[alt=''][loading=lazy]").size
-    assert_equal [ 5, 3 ], [ rows.last.css("img.deck-row__art").size, rows.last.css(".deck-row__cover--empty").size ]
+    assert_equal ", coût 40 sur 90, à compléter, 5 sur 8", rows.sole.at_css(".deck-row__head > .visually-hidden").text
+    assert_equal "À compléter · 5 / 8", rows.sole.at_css(".deck-row__note").text.strip
+    assert_equal [ 5, 3 ], [ rows.sole.css("img.deck-row__art").size, rows.sole.css(".deck-row__cover--empty").size ]
     assert_select "a.deck-new[href='/fr/duels/decks/new']", 1
   end
 
-  test "a filled slot whose card cannot be shown is drawn as an empty cell, still counted" do
-    ids = published_cards(8).last
-    fill(create_deck("Vieux briscards"), ids)
-    Catalog::CardSeason.where(id: ids.first).update_all(rarity: nil)
+  test "fewer than eight ranked games: the list says no deck can be built" do
+    ranked_cards(@player, 3)
     sign_in(@player)
 
     get duels_path(locale: :en)
 
-    row = rows.sole
-    assert_equal [ 7, 1 ], [ row.css("img.deck-row__art").size, row.css(".deck-row__cover--empty").size ]
-    assert_empty row.css("img:not([src])")
-    assert_nil row.at_css(".deck-row__count")
+    assert_select ".duel-decks__none", /8 different games/
   end
 
   test "three decks and no slot bought: no way to a fourth, the line that says so instead" do

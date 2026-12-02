@@ -15,6 +15,12 @@ module Game
     BUDGET = DuelRules::V2::BUDGET
     SCALE = 100 # the second key weighs less than any step of the first
 
+    # True when a deck exists at all: 8 distinct games whose cheapest editions fit the budget together.
+    def self.fieldable?(candidates)
+      cheapest = candidates.group_by(&:card_id).values.map { |editions| editions.map(&:cost).min }
+      cheapest.size >= SIZE && cheapest.sort.first(SIZE).sum <= BUDGET
+    end
+
     def self.call(recipe, candidates)
       score = SCORES.fetch(recipe.to_s)
       games = candidates.sort_by(&:card_season_id).group_by(&:card_id).values

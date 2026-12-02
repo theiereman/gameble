@@ -1,13 +1,13 @@
 class DecksController < ApplicationController
   include DeckChanges
 
-  limit_deck_changes only: %i[create update]
-  throttle_player to: 60, only: :destroy, path: -> { new_deck_path }, alert: "decks.throttled"
+  limit_deck_changes only: :update
+  throttle_player to: 60, only: %i[create destroy], path: -> { new_deck_path }, alert: "decks.throttled"
 
   def new
     authorize :deck, :new?, policy_class: DeckPolicy
     @room_left = Game::PlayerDecks.room_left?(current_player)
-    @editor = DeckEditor.new(current_player, deck: nil, locale: I18n.locale) if @room_left
+    @decks = DeckList.new(current_player, locale: I18n.locale)
   end
 
   def show
@@ -17,10 +17,10 @@ class DecksController < ApplicationController
 
   def create
     authorize :deck, :create?, policy_class: DeckPolicy
-    result = Game::CreateDeck.new.call(player: current_player, name: params[:name])
-    answer_change(result, Game::CreateDeck) do |deck|
-      { token: deck.token, url: deck_path(token: deck.token), name: deck.name }
-    end
+    result = Game::CreateDeck.new.call(player: current_player, recipe: params[:recipe].presence, copy: params[:copy].presence)
+    return redirect_refused(Game::CreateDeck, result, new_deck_path) if result.failure?
+
+    redirect_to deck_path(token: result.value!.token), status: :see_other
   end
 
   def update

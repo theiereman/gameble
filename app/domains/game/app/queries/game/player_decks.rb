@@ -1,6 +1,6 @@
 module Game
   module PlayerDecks
-    Listed = Data.define(:token, :name, :slots)
+    Listed = Data.define(:token, :name, :places, :made_by_game, :cost)
 
     def self.count(player)
       player ? Deck.where(player_id: player.id).count : 0
@@ -8,13 +8,17 @@ module Game
 
     def self.room_left?(player) = count(player) < Capacity.limit(player, :deck)
 
+    def self.fieldable?(player) = player ? DeckBuilder.fieldable?(OwnedCandidates.call(player)) : false
+
     def self.listing(player)
       return [] if player.nil?
 
-      decks = Deck.where(player_id: player.id).order(:created_at, :id).pluck(:id, :token, :name)
-      slots = DeckCard.where(deck_id: decks.map(&:first)).order(:slot).pluck(:deck_id, :slot, :card_season_id)
-        .group_by(&:first).transform_values { |rows| rows.to_h { |_, slot, card_season_id| [ slot, card_season_id ] } }
-      decks.map { |id, token, name| Listed.new(token:, name:, slots: slots.fetch(id, {})) }
+      candidates = OwnedCandidates.call(player)
+      costs = candidates.to_h { [ it.card_season_id, it.cost ] }
+      Deck.where(player_id: player.id).order(:created_at, :id).map do |deck|
+        places = EffectiveDeck.for(deck, candidates)
+        Listed.new(token: deck.token, name: deck.name, places:, made_by_game: deck.recipe.present? && deck.edited_at.nil?, cost: places.compact.sum { costs.fetch(it) })
+      end
     end
   end
 end

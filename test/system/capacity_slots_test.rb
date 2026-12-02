@@ -5,7 +5,7 @@ require_relative "../support/market"
 require_relative "../support/market_auctions"
 
 # A player at a free limit buys the next slot where they meet it: the goal button marks the set as the new goal, and
-# + NEW DECK opens the new deck's editor.
+# + NEW DECK opens the start picker.
 class CapacitySlotsTest < ApplicationSystemTestCase
   include GameSets
   include MarketAuctions
@@ -46,7 +46,7 @@ class CapacitySlotsTest < ApplicationSystemTestCase
     assert_selector "#goals .goals__count", text: "6 / 6"
   end
 
-  test "a player with three decks buys the fourth slot and lands in the new deck's editor" do
+  test "a player with three decks buys the fourth slot and lands on the start picker" do
     3.times { |index| Game::CreateDeck.new.call(player: @player, name: "Deck #{index + 1}").value! }
     sign_in
 
@@ -57,8 +57,7 @@ class CapacitySlotsTest < ApplicationSystemTestCase
       click_on "BUY · 1,000"
     end
 
-    assert_selector "#deck-editor"
-    eventually("the deck name should have the focus") { page.evaluate_script("document.activeElement?.id") == "deck-name" }
+    assert_selector ".deck-start"
     assert_equal 4, Game::Capacity.limit(@player, :deck)
   end
 end

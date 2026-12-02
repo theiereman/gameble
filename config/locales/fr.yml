@@ -4697,9 +4697,14 @@ fr:
   decks:
     deleted: "Deck supprimé."
     game:
-      balanced: "Équilibré"
-      cults: "Cultes"
-      stars: "Étoiles"
+      balanced: "L'équilibré"
+      cults: "Les cultes"
+      stars: "Les stars"
+    start:
+      title: "Nouveau deck"
+      recipes: "Partir d'une recette"
+      copies: "Copier un deck"
+      copy: "Copier %{name}"
     throttled: "Trop de changements en une minute. Réessayez dans un instant."
     editor:
       title: "Deck"
@@ -4822,11 +4827,12 @@ fr:
       count: "%{count} / %{max}"
       heading_spoken: "Mes decks, %{count} sur %{max}"
       new: "Nouveau deck"
-      complete:
-        zero: ", %{count} carte"
-        one: ", %{count} carte"
-        other: ", %{count} cartes"
-      draft: ", brouillon, %{count} sur %{total}"
+      draft: ", à compléter, %{count} sur %{total}"
+      cost: "Coût %{cost} / %{budget}"
+      cost_spoken: ", coût %{cost} sur %{budget}"
+      incomplete: "À compléter · %{count} / %{total}"
+      made_by_game: "Créé par le jeu"
+      no_deck: "Il faut 8 jeux différents avec des valeurs de duel, pour un coût de 90 au plus, afin de composer un deck."
     history:
       heading: "Derniers duels"
     record:
@@ -5359,6 +5365,7 @@ fr:
       deck_name_required: "Donnez un nom au deck."
       deck_name_too_long: "24 caractères au plus."
       deck_name_taken: "Vous avez déjà un deck de ce nom."
+      no_deck: "Aucun deck de 8 cartes ne peut être composé avec cela."
       deck_not_found: "Ce deck est introuvable."
       not_yet_ranked: "Cette carte n'a pas encore de valeurs de duel."
       deck_full: "Le deck est complet."

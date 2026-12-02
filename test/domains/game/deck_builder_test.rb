@@ -11,6 +11,13 @@ class Game::DeckBuilderTest < ActiveSupport::TestCase
 
   def cost(candidates, ids) = candidates.select { ids.include?(it.card_season_id) }.sum(&:cost)
 
+  test "a collection is fieldable with 8 games whose cheapest editions fit the budget" do
+    assert_not Game::DeckBuilder.fieldable?(Array.new(7) { candidate(it + 1, it + 1, 1, 1) })
+    assert_not Game::DeckBuilder.fieldable?(Array.new(8) { candidate(it + 1, it + 1, 10, 5) })
+    assert Game::DeckBuilder.fieldable?(Array.new(8) { candidate(it + 1, it + 1, 10, 1) })
+    assert Game::DeckBuilder.fieldable?(Array.new(8) { candidate(it + 1, it + 1, 10, 5) } + Array.new(8) { candidate(it + 20, it + 1, 1, 1) })
+  end
+
   test "the same collection in any order gives the same decks, within budget, with no game twice" do
     candidates = collection(60)
 

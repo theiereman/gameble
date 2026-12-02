@@ -12,7 +12,7 @@ class Game::DeckOperationsTest < ActiveSupport::TestCase
     @player = accounts_players(:player)
   end
 
-  def create(name: nil, player: @player) = Game::CreateDeck.new.call(player:, name:)
+  def create(name: nil, recipe: nil, copy: nil, player: @player) = Game::CreateDeck.new.call(player:, name:, recipe:, copy:)
 
   def rename(token, name, player: @player) = Game::RenameDeck.new.call(player:, token:, name:)
 
@@ -45,9 +45,43 @@ class Game::DeckOperationsTest < ActiveSupport::TestCase
     assert create(name: "é" * 24).success?
 
     assert_refused(:deck_name_too_long) { create(name: "a" * 25) }
-    assert_refused(:deck_name_taken) { create(name: "VIEUX BRISCARDS") }
     assert_refused(:deck_name_required) { create(name: 42) }
     assert create(name: "Vieux briscards", player: accounts_players(:moderator)).success?
+  end
+
+  test "a taken name, in any case, gets the lowest free number, the base cut to stay within the limit" do
+    Game::CapacitySlot.create!(player_id: @player.id, kind: "deck", bought: 2)
+    create(name: "Vieux").value!
+
+    assert_equal "VIEUX 2", create(name: "VIEUX").value!.name
+    assert_equal "vieux 3", create(name: "vieux").value!.name
+    long = "é" * 24
+    create(name: long).value!
+    assert_equal "#{"é" * 22} 2", create(name: long).value!.name
+  end
+
+  test "a recipe stocks a deck with its built eight and the game's name, a copy keeps the source's places, both edited and with one event" do
+    Game::CapacitySlot.create!(player_id: @player.id, kind: "deck", bought: 2)
+    ranked_cards(@player, 8)
+
+    stars = create(recipe: "stars").value!
+    copy = create(copy: stars.token).value!
+
+    assert_equal [ "Stars", "Stars 2" ], [ stars.name, copy.name ]
+    assert_equal [ nil, nil ], [ stars.recipe, copy.recipe ]
+    assert_not_nil stars.edited_at
+    assert_equal 8, Game::DeckCard.where(deck_id: stars.id).count
+    assert_equal Game::DeckCard.where(deck_id: stars.id).order(:slot).pluck(:slot, :card_season_id), Game::DeckCard.where(deck_id: copy.id).order(:slot).pluck(:slot, :card_season_id)
+    assert_equal 2, game_events(@player, Game::DeckCreated).size
+  end
+
+  test "a recipe with no deck to build, a copy of an empty deck and a foreign copy are refused" do
+    ranked_cards(@player, 3)
+    empty = create.value!
+
+    assert_refused(:no_deck) { create(recipe: "stars") }
+    assert_refused(:no_deck) { create(copy: empty.token) }
+    assert_refused(:deck_not_found) { create(copy: "1" * 24) }
   end
 
   test "a fourth deck is refused at the free limit" do
@@ -67,9 +101,9 @@ class Game::DeckOperationsTest < ActiveSupport::TestCase
     assert_equal [ { player_id: @player.id, deck_id: deck.id } ], game_events(@player, Game::DeckRenamed).map(&:data)
     assert_refused(:deck_name_required) { rename(deck.token, "") }
     assert_refused(:deck_name_too_long) { rename(deck.token, "a" * 25) }
-    assert_refused(:deck_name_taken) { rename(deck.token, "CONFIDENTIELS") }
+    assert_equal "CONFIDENTIELS 2", rename(deck.token, "CONFIDENTIELS").value!.name
     assert_refused(:deck_not_found) { rename(other.token, "Autre", player: accounts_players(:moderator)) }
-    assert_equal "vieux", deck.reload.name
+    assert_equal "CONFIDENTIELS 2", deck.reload.name
   end
 
   test "a deletion drops the deck and its cards, leaves reserved alone, and writes one event" do

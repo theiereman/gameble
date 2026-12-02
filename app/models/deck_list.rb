@@ -1,7 +1,7 @@
 class DeckList
-  Cover = Data.define(:image_url)
+  Thumb = Data.define(:image_url, :attack, :defence)
 
-  Row = Data.define(:token, :name, :count, :covers) do
+  Row = Data.define(:token, :name, :count, :cost, :made_by_game, :thumbs) do
     def complete? = count == Game::Deck::SLOTS.size
   end
 
@@ -12,7 +12,7 @@ class DeckList
 
   def rows
     @rows ||= begin
-      views = Catalog::CardViews.call(decks.flat_map { it.slots.values }, locale: @locale)
+      views = Catalog::CardViews.call(decks.flat_map { it.places.compact }, locale: @locale)
       decks.map { |deck| row(deck, views) }
     end
   end
@@ -23,13 +23,15 @@ class DeckList
 
   def room_left? = count < limit
 
+  def fieldable? = @fieldable ||= Game::PlayerDecks.fieldable?(@player)
+
   def slot_offer = Game::SlotOffer.call(:deck, limit:, used: count)
 
   private
     def decks = @decks ||= Game::PlayerDecks.listing(@player)
 
     def row(deck, views)
-      covers = Game::Deck::SLOTS.map { |slot| views[deck.slots[slot]]&.image_url&.then { Cover.new(image_url: it) } }
-      Row.new(token: deck.token, name: deck.name, count: deck.slots.size, covers:)
+      thumbs = deck.places.map { |id| views[id]&.then { Thumb.new(image_url: it.image_url, attack: it.attack, defence: it.defence) } }
+      Row.new(token: deck.token, name: deck.name, count: deck.places.compact.size, cost: deck.cost, made_by_game: deck.made_by_game, thumbs:)
     end
 end

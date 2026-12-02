@@ -2,6 +2,7 @@ require "application_system_test_case"
 require_relative "../support/steam_sign_in"
 require_relative "../support/market"
 require_relative "../support/live_duels"
+require_relative "../support/decks"
 
 # The DUELS tab and the trades tab's two sub-tabs, at phone width: Duels lists the player's decks and opens their
 # editor, the trades tab opens the sub-tab last used, a visitor keeps two tabs; on desktop, menus 03 to 05 and no sub-tab bar.
@@ -9,6 +10,7 @@ class DuelsTest < ApplicationSystemTestCase
   include SteamSignIn
   include MarketSettings
   include LiveDuels
+  include Decks
 
   PHONE = [ 390, 844 ].freeze
 
@@ -42,6 +44,39 @@ class DuelsTest < ApplicationSystemTestCase
     assert_current_path deck_path(locale: :en, token: first.token)
     assert_selector ".top-bar__phone-back", text: "DUELS"
     assert_selector ".tab-bar a.tab-bar__tab[aria-current=true]", text: "DUELS"
+  end
+
+  test "the deck list shows the game decks, a copy is made, renamed and deleted, and a fourth deck goes through the slot purchase" do
+    open_market!(first_opened_at: 1.day.ago)
+    ranked_cards(@player, 8)
+    I18n.with_locale(:fr) { Game::CreateGameDecks.new.call(player: @player).value! }
+    Game::CapacitySlot.create!(player_id: @player.id, kind: "deck", bought: 1)
+    sign_in(@player)
+
+    visit duels_path(locale: :fr)
+    assert_equal [ "Les stars", "Les cultes", "L'équilibré" ], all(".deck-row__name").map(&:text)
+    assert_selector ".deck-row__note", text: "Créé par le jeu", count: 3
+    assert_selector ".deck-row__cost", text: "Coût 64 / 90", count: 3
+
+    find("a.deck-new").click
+    click_on "Copier Les stars"
+    assert_selector "#deck-name[value='Les stars 2']"
+    fill_in "Nom du deck", with: "Mon deck"
+    find("#deck-name").send_keys(:tab)
+    eventually("the copy should be renamed") { Game::Deck.exists?(name: "Mon deck") }
+
+    visit duels_path(locale: :fr)
+    assert_selector ".deck-row__name", text: "Mon deck"
+    find("a.deck-row", text: "Mon deck").click
+    click_on "Supprimer le deck"
+    within("#delete-deck") { click_on "Supprimer" }
+    assert_current_path duels_path(locale: :fr)
+    assert_no_selector ".deck-row__name", text: "Mon deck"
+
+    Game::CapacitySlot.where(player_id: @player.id, kind: "deck").delete_all
+    visit duels_path(locale: :fr)
+    find("a.deck-new").click
+    assert_selector "dialog#slot-purchase-dialog"
   end
 
   test "on a phone, the trades tab opens the market, listed first, then between friends once the player used it" do

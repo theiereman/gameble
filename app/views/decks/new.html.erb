@@ -1,15 +1,34 @@
-<% turbo_exempts_page_from_cache %>
-<% content_for :title, t("decks.editor.title") %>
-<% content_for :screen_title, t("decks.editor.title") %>
+<% content_for :title, t("decks.start.title") %>
+<% content_for :screen_title, t("decks.start.title") %>
 <% content_for :back_button, true %>
 <% content_for :phone_back do %>
   <%= phone_back_link t("shell.tabs.duels"), duels_path %>
 <% end %>
-<% if @editor %>
-  <%= render "decks/editor", editor: @editor %>
-<% else %>
-  <section class="deck-editor" aria-labelledby="deck-editor-heading">
-    <h1 id="deck-editor-heading" class="visually-hidden"><%= t("decks.editor.title") %></h1>
-    <p class="deck-editor__notice"><%= Game::CreateDeck.failure_message(:too_many_decks) %></p>
-  </section>
-<% end %>
+<section class="deck-start page page--regular" aria-labelledby="deck-start-heading">
+  <h1 id="deck-start-heading" class="visually-hidden"><%= t("decks.start.title") %></h1>
+  <% if @room_left %>
+    <% fieldable = @decks.fieldable? %>
+    <% blocked = !fieldable || @decks.rows.any? { it.count.zero? } %>
+    <p id="deck-start-reason" class="deck-start__reason"><%= t("duels.decks.no_deck") if blocked %></p>
+    <%= render PanelComponent.new(tag: :section, class: "deck-start__panel", aria: { labelledby: "deck-start-recipes" }) do %>
+      <h2 id="deck-start-recipes" class="deck-start__heading"><%= t("decks.start.recipes") %></h2>
+      <ul class="deck-start__list">
+        <% Game::Deck::RECIPES.each do |recipe| %>
+          <li><%= render ButtonComponent.new(variant: :secondary, **start_button(decks_path, { recipe: }, enabled: fieldable)) do %><%= t("decks.game.#{recipe}") %><% end %></li>
+        <% end %>
+      </ul>
+    <% end %>
+    <% if @decks.rows.any? %>
+      <%= render PanelComponent.new(tag: :section, class: "deck-start__panel", aria: { labelledby: "deck-start-copies" }) do %>
+        <h2 id="deck-start-copies" class="deck-start__heading"><%= t("decks.start.copies") %></h2>
+        <ul class="deck-start__list">
+          <% @decks.rows.each do |row| %>
+            <li><%= render ButtonComponent.new(variant: :secondary, **start_button(decks_path, { copy: row.token }, enabled: row.count.positive?)) do %><%= t("decks.start.copy", name: row.name) %><% end %></li>
+          <% end %>
+        </ul>
+      <% end %>
+    <% end %>
+  <% else %>
+    <p class="deck-start__reason"><%= Game::CreateDeck.failure_message(:too_many_decks) %></p>
+  <% end %>
+</section>

@@ -51,10 +51,11 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
     Game::Holding.where(player_id: @player.id, card_season_id: traded).update_all(reserved: 1)
     _season, (unranked,) = published_cards(1)
     hold(@player, unranked)
+    deck = create_deck
     sign_in(@player)
 
     assert_no_difference -> { Game::Deck.count } do
-      get new_deck_path(locale: :fr)
+      get deck_path(locale: :fr, token: deck.token)
     end
 
     assert_response :success
@@ -65,7 +66,7 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
     assert_select "#{LIST} .deck-entry__toggle[data-ref='#{ref_of(ranked.first)}'][aria-pressed=false]"
     assert_select "#{LIST} .deck-card__detail", "Sans valeurs de duel"
     assert_select ".deck-slots__slot .deck-slot--empty", 8
-    assert_select ".deck-editor__delete[hidden]"
+    assert_select ".deck-editor__delete:not([hidden])"
     assert_equal 4, index["cards"].size
     assert_select "meta[name=turbo-cache-control][content=no-cache]"
     assert_no_match(/data-[a-z-]*id="\d+"/, response.body)
@@ -151,7 +152,7 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
     assert_equal 0, reserved_of(@player, card)
     sign_in(@player)
 
-    get new_deck_path(locale: :en)
+    get deck_path(locale: :en, token: create_deck.token)
 
     assert_select "#{LIST} .deck-entry__toggle[data-ref='#{ref_of(card)}']:not([aria-disabled])[aria-pressed=false]" do
       assert_select ".deck-entry__action", "Add"
@@ -192,24 +193,77 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
     assert_select "[style]", 0
   end
 
-  test "with three decks and no slot bought the new editor says so and shows no editor" do
+  test "with three decks and no slot bought the picker says so and offers nothing" do
     3.times { create_deck }
     sign_in(@player)
 
     get new_deck_path(locale: :fr)
 
-    assert_select ".deck-editor__notice", "Cinq decks au plus : supprimez-en un pour en créer un autre."
-    assert_select "#deck-editor", 0
+    assert_select ".deck-start__reason", text: I18n.t("errors.game.too_many_decks", locale: :fr)
+    assert_select ".deck-start__list", 0
   end
 
-  test "each change saves in JSON: a deck created with its address, renamed, a card added then taken out" do
+  test "the picker offers the three recipes and a copy of each deck, and a recipe creates a stocked deck and opens its editor" do
+    ranked_cards(@player, 8)
+    Game::CapacitySlot.create!(player_id: @player.id, kind: "deck", bought: 2)
+    I18n.with_locale(:fr) { Game::CreateGameDecks.new.call(player: @player).value! }
+    sign_in(@player)
+
+    get new_deck_path(locale: :fr)
+
+    assert_select "form[action=?] button", decks_path(locale: :fr), minimum: 6
+    assert_select "button[aria-disabled=true]", 0
+
+    assert_difference -> { Game::Deck.count }, 1 do
+      post decks_path(locale: :fr), params: { recipe: "stars" }
+    end
+    deck = Game::Deck.find_by!(name: "Les stars 2")
+    assert_redirected_to deck_path(locale: :fr, token: deck.token)
+    assert_equal 8, Game::DeckCard.where(deck_id: deck.id).count
+    assert_nil deck.recipe
+    assert_not_nil deck.edited_at
+  end
+
+  test "a copy keeps the source's cards and name suffixed; a foreign token and an empty source are refused" do
+    ranked_cards(@player, 8)
+    Game::CapacitySlot.create!(player_id: @player.id, kind: "deck", bought: 2)
+    source = Game::CreateGameDecks.new.call(player: @player).value!.then { Game::Deck.where(player_id: @player.id).find_by!(recipe: "stars") }
+    foreign = create_deck(player: accounts_players(:moderator))
+    sign_in(@player)
+
+    post decks_path(locale: :en), params: { copy: source.token }
+    copy = Game::Deck.find_by!(name: "Stars 2")
+    assert_redirected_to deck_path(locale: :en, token: copy.token)
+    assert_equal Game::EffectiveDeck.for(source, Game::OwnedCandidates.call(@player)).compact.sort, Game::DeckCard.where(deck_id: copy.id).pluck(:card_season_id).sort
+
+    post decks_path(locale: :en), params: { copy: foreign.token }
+    assert_redirected_to new_deck_path(locale: :en)
+    assert_equal "This deck cannot be found.", flash[:alert]
+
+    Game::Holding.where(player_id: @player.id).update_all(quantity: 0)
+    post decks_path(locale: :en), params: { copy: source.token }
+    assert_equal "No deck of 8 cards can be built from this.", flash[:alert]
+  end
+
+  test "with fewer than eight ranked games the picker disables the recipes and says why, and a recipe is refused" do
+    ranked_cards(@player, 3)
+    sign_in(@player)
+
+    get new_deck_path(locale: :en)
+
+    assert_select "button[aria-disabled=true][aria-describedby=deck-start-reason]", 3
+    assert_select "#deck-start-reason", /8 different games/
+    assert_no_difference -> { Game::Deck.count } do
+      post decks_path(locale: :en), params: { recipe: "stars" }
+    end
+    assert_redirected_to new_deck_path(locale: :en)
+  end
+
+  test "each change saves in JSON: renamed, a card added then taken out" do
     card = ranked_cards(@player, 1).sole
     sign_in(@player)
 
-    post decks_path(locale: :en), params: { name: nil }, **json
-    deck = Game::Deck.sole
-    assert_equal({ "token" => deck.token, "url" => deck_path(locale: :en, token: deck.token), "name" => "Deck 1" }, response.parsed_body)
-
+    deck = create_deck
     patch deck_path(locale: :en, token: deck.token), params: { name: "Vieux" }, **json
     assert_equal({ "name" => "Vieux" }, response.parsed_body)
 
@@ -238,7 +292,7 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
     assert_refusal(:unprocessable_content, "game_already_in_deck", "This game is already in the deck.")
 
     patch deck_path(locale: :fr, token: deck.token), params: { name: "confidentiels" }, **json
-    assert_refusal(:unprocessable_content, "deck_name_taken", "Vous avez déjà un deck de ce nom.")
+    assert_equal({ "name" => "confidentiels 2" }, response.parsed_body)
 
     post deck_cards_path(locale: :en, token: deck.token), params: { ref: "nowhere:9" }, **json
     assert_refusal(:unprocessable_content, "card_not_owned", "You do not own this card.")

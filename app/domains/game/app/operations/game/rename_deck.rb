@@ -11,8 +11,7 @@ module Game
         deck = step locked_deck(player, token)
         next deck if deck.name == name
 
-        step deck_name_free(player, name, except: deck)
-        deck.update!(name:)
+        deck.update!(name: free_deck_name(player, name, except: deck))
         step deck_published(DeckRenamed, player, deck)
         deck
       end
