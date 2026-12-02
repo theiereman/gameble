@@ -1,15 +1,13 @@
 require "test_helper"
 require_relative "../support/steam_sign_in"
-require_relative "../support/counting_rate_limit"
 require_relative "../support/decks"
 require_relative "../support/market"
 require_relative "../support/trade_picker_index"
 
-# A copy a deck blocks, on the screens that count free copies: its owner sees which decks hold it and frees it there,
-# through one form that takes the edition out of every deck; a friend sees the copy as absent and cannot ask for it.
+# A copy a deck holds, on the screens that count free copies: a deck reserves nothing, so the copy is offered, asked for,
+# sold and entrusted like any other, and its owner still sees which decks hold it.
 class DeckBlockedCopiesTest < ActionDispatch::IntegrationTest
   include SteamSignIn
-  include CountingRateLimit
   include Decks
   include MarketSettings
   include TradePickerIndex
@@ -31,57 +29,38 @@ class DeckBlockedCopiesTest < ActionDispatch::IntegrationTest
     Game::AddCardToDeck.new.call(player:, token: deck.token, card_season_id:).value!
   end
 
+  def names(decks) = I18n.t("decks.holding.names", locale: :fr, decks:)
+
   def key_of(card_season_id) = ref_of(card_season_id).sub(":", "--s")
 
-  def dialog_id(card_season_id) = "deck-removal-#{key_of(card_season_id)}"
-
-  test "a friend's deck-blocked copy is unavailable in the picker, with no tag nor deck name, and cannot be asked for" do
-    lone, pair = ranked_cards(@friend, 2, titles: [ "Portal", "Hades" ])
-    Game::Holding.where(player_id: @friend.id, card_season_id: pair).update_all(quantity: 2)
-    their_deck = deck(@friend, "Vieux briscards")
-    [ lone, pair ].each { put_in(their_deck, it, player: @friend) }
+  test "a friend's decked last copy is offered in the picker, with no tag nor deck name, and can be asked for" do
+    lone = ranked_cards(@friend, 1, titles: [ "Portal" ]).sole
+    put_in(deck(@friend, "Vieux briscards"), lone, player: @friend)
     sign_in(@player)
 
     get new_trade_path(locale: :fr, friend: @friend.token)
 
     assert_response :success
-    assert_equal [ 0, nil, nil ], picker_card(:friend, key_of(lone)).values_at(:max, :tag, :decks)
-    assert_equal [ 1, 1 ], picker_card(:friend, key_of(pair)).values_at(:max, :copies)
+    assert_equal [ 1, nil, nil ], picker_card(:friend, key_of(lone)).values_at(:max, :tag, :decks)
     assert_no_match(/Vieux briscards/, response.body)
 
-    assert_no_difference -> { Game::Trade.count } do
+    assert_difference -> { Game::Trade.count }, 1 do
       post trades_path(locale: :fr), params: { friend: @friend.token, take: { key_of(lone) => "1" } }
     end
-    assert_equal Game::Operation.failure_message(:request_exceeds_holdings, locale: :fr), flash[:alert]
   end
 
-  test "the owner's picker tags a decked card, names its decks and opens its removal dialog" do
+  test "the owner's picker names the decks of a decked card, which stays offerable, and has no removal" do
     card = ranked_cards(@player, 1, titles: [ "Portal" ]).sole
-    first = deck(@player, "Vieux briscards")
-    second = deck(@player, "Nouveaux venus")
-    [ first, second ].each { put_in(it, card) }
+    [ deck(@player, "Vieux briscards"), deck(@player, "Nouveaux venus") ].each { put_in(it, card) }
     sign_in(@player)
 
     get new_trade_path(locale: :fr, friend: @friend.token)
 
     pick = picker_card(:own, key_of(card))
-    assert_equal [ 0, "Dans un deck" ], pick.values_at(:max, :tag)
-    assert_includes pick[:label], "dans un deck : Vieux briscards, Nouveaux venus"
-    assert_no_match(/réservé ailleurs/, pick[:label])
-    assert_equal [ "Dans : Vieux briscards, Nouveaux venus", dialog_id(card), "Retirer Portal des decks" ], pick[:decks]
-    assert_select "template[data-trade-board-picker-target='pickTemplate'] .trade-pick__foot .deck-holding" do
-      assert_select ".deck-holding__names"
-      assert_select "button[data-controller='dialog-opener'][data-dialog-opener-dialog-value]", text: "Retirer des decks"
-    end
-    assert_select "dialog#trade-picker ##{dialog_id(card)}, form#trade-draft-form ##{dialog_id(card)}", 0
-    assert_select "dialog##{dialog_id(card)}[data-controller='dialog']" do
-      assert_select ".modal__title", "Retirer Portal de 2 decks ?"
-      assert_select "form[action=?][method=post][data-turbo=false]", deck_removals_path(locale: :fr) do
-        assert_select "input[type=hidden][name=ref][value=?]", ref_of(card)
-        assert_select "button[type=submit]", "Retirer"
-      end
-    end
-    assert_no_match(/data-[a-z-]*id="\d+"/, response.body)
+    assert_equal [ 1, "Dans un deck", names("Vieux briscards, Nouveaux venus") ], [ *pick.values_at(:max, :tag), pick[:decks] ]
+    assert_includes pick[:label], I18n.t("decks.holding.words", locale: :fr, decks: "Vieux briscards, Nouveaux venus")
+    assert_select "template[data-trade-board-picker-target='pickTemplate'] .trade-pick__foot .deck-holding .deck-holding__names"
+    assert_select "dialog[id^=deck-removal], .deck-holding button", false
   end
 
   test "on a trade the friend proposed, the player's counter board names the decks of their decked card" do
@@ -94,49 +73,10 @@ class DeckBlockedCopiesTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     pick = picker_card(:own, key_of(card))
-    assert_equal [ 1, "Dans un deck", "Dans : Vieux briscards" ], [ *pick.values_at(:max, :tag), pick[:decks].first ]
-    assert_select "dialog#trade-picker ##{dialog_id(card)}", 0
-    assert_select "dialog##{dialog_id(card)} input[name=ref][value=?]", ref_of(card)
+    assert_equal [ 2, "Dans un deck", names("Vieux briscards") ], [ *pick.values_at(:max, :tag), pick[:decks] ]
   end
 
-  test "removing frees the copy from every deck and returns to the screen it came from" do
-    card = ranked_cards(@player, 1, titles: [ "Portal" ]).sole
-    decks = [ deck(@player, "Vieux briscards"), deck(@player, "Nouveaux venus") ]
-    decks.each { put_in(it, card) }
-    sign_in(@player)
-    back = new_trade_path(locale: :fr, friend: @friend.token)
-
-    post deck_removals_path(locale: :fr), params: { ref: ref_of(card) }, headers: { "Referer" => "http://www.example.com#{back}" }
-
-    assert_redirected_to "http://www.example.com#{back}"
-    assert_response :see_other
-    assert_equal "Portal n'est plus dans aucun deck.", flash[:notice]
-    assert_equal 0, reserved_of(@player, card)
-    assert_equal 0, Game::DeckCard.where(deck_id: decks.map(&:id)).count
-  end
-
-  test "an unknown ref is refused with a toast, and a visitor is sent to sign in" do
-    post deck_removals_path(locale: :fr), params: { ref: "portal:1" }
-    assert_redirected_to home_path(locale: :fr)
-
-    sign_in(@player)
-    post deck_removals_path(locale: :fr), params: { ref: "nothing-here:9" }
-    assert_redirected_to new_deck_path(locale: :fr)
-    assert_equal Game::RemoveFromDecks.failure_message(:card_not_owned, locale: :fr), flash[:alert]
-  end
-
-  test "sixty removals a minute, then a refusal" do
-    sign_in(@player)
-    with_counting_rate_limit(DeckRemovalsController) do
-      60.times { post deck_removals_path(locale: :fr), params: { ref: "nothing-here:9" } }
-      post deck_removals_path(locale: :fr), params: { ref: "nothing-here:9" }
-    end
-
-    assert_redirected_to new_deck_path(locale: :fr)
-    assert_equal I18n.t("decks.removal.throttled", locale: :fr), flash[:alert]
-  end
-
-  test "the entrust grid leaves out an edition every copy of which a deck holds, and says nothing of decks" do
+  test "the entrust grid offers a decked edition and says nothing of decks" do
     open_market!
     card, free = ranked_cards(@player, 2, titles: [ "Portal", "Hades" ])
     put_in(deck(@player, "Vieux briscards"), card)
@@ -144,24 +84,12 @@ class DeckBlockedCopiesTest < ActionDispatch::IntegrationTest
 
     get new_market_entrustment_path(locale: :fr, filter: { query: "" })
 
-    assert_select ".entrust-cell", 1
-    assert_select ".entrust-cell[data-ref='#{ref_of(card)}']", false
+    assert_select ".entrust-cell[data-ref='#{ref_of(card)}']"
     assert_select ".entrust-cell[data-ref='#{ref_of(free)}']"
     assert_select ".deck-holding", false
   end
 
-  test "a card page whose only edition a deck blocks offers nothing to tick" do
-    open_market!
-    card = ranked_cards(@player, 1, titles: [ "Portal" ]).sole
-    put_in(deck(@player, "Vieux briscards"), card)
-    sign_in(@player)
-
-    get new_market_card_entrustment_path(locale: :fr, slug: ref_of(card).split(":").first)
-
-    assert_select ".entrust-cell", false
-  end
-
-  test "the sale grid shows a decked edition as not to be chosen, and lists its removal beside the grid" do
+  test "the sale grid shows a decked edition as free to choose, with its decks named and no removal" do
     open_market!
     card = ranked_cards(@player, 1, titles: [ "Portal" ]).sole
     put_in(deck(@player, "Vieux briscards"), card)
@@ -169,54 +97,11 @@ class DeckBlockedCopiesTest < ActionDispatch::IntegrationTest
 
     get new_market_sale_path(locale: :fr)
 
-    assert_select "#listing-form input[name=ref][value='']"
-    assert_select ".sale-cell[data-ref='#{ref_of(card)}'][aria-disabled='true'][aria-selected='false'][aria-label*=?]",
-      "dans un deck : Vieux briscards" do
-      assert_select ".sale-cell__reserved", "Dans un deck"
-      assert_select ".sale-cell__decks", "Dans : Vieux briscards"
+    assert_select ".sale-cell[data-ref='#{ref_of(card)}'][aria-disabled]", false
+    assert_select ".sale-cell[data-ref='#{ref_of(card)}']" do
+      assert_select ".sale-cell__decks", names("Vieux briscards")
       assert_select "button", 0
     end
-    assert_select "#sale-decked .sale-decked" do
-      assert_select ".sale-decked__title", "Portal · S#{ref_of(card).split(":").last}"
-      assert_select "button[data-dialog-opener-dialog-value=?]", dialog_id(card)
-    end
-    assert_select "form#listing-form ##{dialog_id(card)}", 0
-    assert_select "dialog##{dialog_id(card)}"
-  end
-
-  test "a decked edition on the next page joins the list beside the grid through the page's stream" do
-    open_market!
-    cards = ranked_cards(@player, 61)
-    last = cards.last
-    Catalog::CardText.where(card_id: card_of(last)).update_all(title: "Zork")
-    put_in(deck(@player, "Vieux briscards"), last)
-    sign_in(@player)
-
-    get new_market_sale_path(locale: :fr)
-    assert_select "#sale-cells > .sale-cell", 60
-    assert_select "#sale-decked .sale-decked", 0
-
-    get new_market_sale_path(locale: :fr, page: 2), headers: { "Accept" => "text/vnd.turbo-stream.html" }
-    assert_select "turbo-stream[action=append][target=sale-cells] template .sale-cell[data-ref=?]", ref_of(last)
-    assert_select "turbo-stream[action=append][target=sale-decked] template .sale-decked .sale-decked__title", /\AZork/
-  end
-
-  test "a forged sale or entrustment of a copy a deck blocks is refused and moves nothing" do
-    settings = open_market!
-    Game::Market::Ledger.post(Game::Market::Mint.credit(player_id: @player.id, amount: 1_000_000, settings_id: settings.id))
-    card = ranked_cards(@player, 1, titles: [ "Portal" ]).sole
-    put_in(deck(@player, "Vieux briscards"), card)
-    sign_in(@player)
-
-    assert_no_difference [ -> { Game::Market::Listing.count }, -> { Game::Market::LedgerEntry.count }, -> { Game::Holding.sum(:reserved) },
-                           -> { Game::Holding.sum(:quantity) } ] do
-      post market_sales_path(locale: :fr), params: { settings: settings.token, ref: ref_of(card), starting_price: "1000000",
-        duration_hours: settings.duration_short_hours.to_s }
-      assert_response :unprocessable_content
-
-      post market_entrustments_path(locale: :fr), params: { settings: settings.token, selection: "#{ref_of(card)}=1" }
-      assert_response :unprocessable_content
-    end
-    assert_equal 1, reserved_of(@player, card)
+    assert_select "#sale-decked, dialog[id^=deck-removal]", false
   end
 end

@@ -1,6 +1,6 @@
 module Game
   module Market
-    # What a player can entrust: every unreserved copy (a copy a deck holds is not offered) of an edition that has a rarity, with what the Brotherhood pays for it,
+    # What a player can entrust: every unreserved copy of an edition that has a rarity, with what the Brotherhood pays for it,
     # most valuable first, then by season, title and ref.
     module EntrustableCopies
       Copy = Data.define(:ref, :title, :rarity, :season_number, :free, :owned, :value, :card)

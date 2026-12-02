@@ -72,7 +72,7 @@ class Game::DeckOperationsTest < ActiveSupport::TestCase
     assert_equal "vieux", deck.reload.name
   end
 
-  test "a deletion drops the deck and its cards, frees only the copies no other deck holds, and writes one event" do
+  test "a deletion drops the deck and its cards, leaves reserved alone, and writes one event" do
     alone, shared, last = ranked_cards(@player, 3)
     deck = create.value!
     other = create.value!
@@ -83,7 +83,7 @@ class Game::DeckOperationsTest < ActiveSupport::TestCase
 
     assert_not Game::Deck.exists?(deck.id)
     assert_equal [ shared ], Game::DeckCard.pluck(:card_season_id)
-    assert_equal [ 0, 1, 0 ], [ alone, shared, last ].map { reserved_of(@player, it) }
+    assert_equal [ 0, 0, 0 ], [ alone, shared, last ].map { reserved_of(@player, it) }
     assert_equal [ { player_id: @player.id, deck_id: deck.id } ], game_events(@player, Game::DeckDeleted).map(&:data)
   end
 

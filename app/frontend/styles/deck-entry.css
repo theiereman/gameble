@@ -68,8 +68,7 @@
   background: var(--color-panel-sunken);
 }
 
-.deck-entry__action,
-.deck-entry__reserved {
+.deck-entry__action {
   align-self: flex-start;
   color: var(--color-accent);
   font: var(--font-label);

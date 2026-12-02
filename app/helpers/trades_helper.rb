@@ -15,7 +15,6 @@ module TradesHelper
   BoardPick = Data.define(:key, :view, :owned, :reserved, :max, :copies, :other_copies, :price, :decks) do
     def unavailable? = max < 1
     def decked? = decks.any?
-    def reserved_elsewhere = reserved - (decked? ? 1 : 0)
   end
   BoardLine = Data.define(:pick, :quantity) do
     def key = pick.key
@@ -121,7 +120,7 @@ module TradesHelper
   def trade_card_limit(side, held_copy)
     return 0 unless held_copy
 
-    side == :own ? held_copy.free : held_copy.offerable
+    side == :own ? held_copy.free : held_copy.quantity
   end
 
   def trade_card_key(view)
@@ -171,8 +170,7 @@ module TradesHelper
       friend: trade_board_side(:friend, held: friend_held, other_held: own_held, picks:, prices:, received: friend_lines),
       own: trade_board_side(:own, held: own_held, other_held: friend_held, picks:, prices:, received: own_lines, decks:),
       faces: (friend_lines + own_lines).filter_map { picks[it.card_season_id] }.uniq,
-      priced: prices.any?,
-      decks:, deck_views: picks.slice(*decks.keys)
+      priced: prices.any?
     }
   end
 
@@ -203,7 +201,7 @@ module TradesHelper
   def trade_pick_label(pick)
     goals = goal_marks.goals_for(pick.view.card_id)
     [ t("trade_board.card_label", title: pick.view.title, owned: trade_pick_text(:owned, pick.owned) { t("trade_board.owned", count: pick.owned) }),
-      (trade_pick_text(:reserved_elsewhere, pick.reserved_elsewhere) { t("trade_board.reserved_elsewhere", count: pick.reserved_elsewhere) } if pick.reserved_elsewhere.positive?),
+      (trade_pick_text(:reserved_elsewhere, pick.reserved) { t("trade_board.reserved_elsewhere", count: pick.reserved) } if pick.reserved.positive?),
       (deck_holding_words(pick.decks) if pick.decked?),
       (t("trade_board.unavailable") if pick.unavailable?),
       (trade_pick_text(:goals, goals.map(&:goal_id)) { goal_card_words(goals) } if goals.any?),
@@ -275,11 +273,11 @@ module TradesHelper
     def trade_pick_decks(pick)
       return unless pick.decked?
 
-      [ deck_holding_names(pick.decks), deck_removal_dialog_id(deck_removal_ref(pick.view)), t("decks.holding.remove_label", card: pick.view.title) ]
+      deck_holding_names(pick.decks)
     end
 
     def trade_board_side(side, held:, other_held:, picks:, prices:, received:, decks: {})
-      copies = trade_game_copies(held, picks, count: side == :own ? :free : :offerable)
+      copies = trade_game_copies(held, picks, count: side == :own ? :free : :quantity)
       other_copies = trade_game_copies(other_held, picks, count: :quantity)
       views = held.keys.filter_map { |id| picks[id] && [ id, picks[id] ] }
       views.sort_by! { |_, view| [ view.season_number, view.number ? 0 : 1, view.number.to_i, view.title ] }

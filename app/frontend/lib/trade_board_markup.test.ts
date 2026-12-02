@@ -18,7 +18,7 @@ const ROW = [
   "Reserved ×1",
   "2 available",
   ["8,100", "8,100 PiCoins"],
-  ["In: Old guard", "deck-removal-portal--s1", "Remove Portal from decks"],
+  "In: Old guard",
 ]
 
 const PORTAL: IndexedCard = {
@@ -36,7 +36,7 @@ const PORTAL: IndexedCard = {
   tag: "Reserved ×1",
   available: "2 available",
   price: ["8,100", "8,100 PiCoins"],
-  decks: ["In: Old guard", "deck-removal-portal--s1", "Remove Portal from decks"],
+  decks: "In: Old guard",
 }
 
 const PICK = serverTemplate(`
@@ -52,7 +52,6 @@ const PICK = serverTemplate(`
       <span class="trade-pick__available"></span>
       <div class="deck-holding trade-pick__decks">
         <span class="deck-holding__names"></span>
-        <button type="button" data-controller="dialog-opener" data-dialog-opener-dialog-value="deck-removal-" aria-label="Remove  from decks">Remove from decks</button>
       </div>
     </div>
   </li>
@@ -142,9 +141,6 @@ describe("drawPick", () => {
     expect(item.querySelector(".trade-pick__price .picoin-amount__figure")!.textContent).toBe("8,100")
     expect(item.querySelector(".trade-pick__available")!.textContent).toBe("2 available")
     expect(item.querySelector(".deck-holding__names")!.textContent).toBe("In: Old guard")
-    const opener = item.querySelector("[data-controller=dialog-opener]")!
-    expect(opener.getAttribute("data-dialog-opener-dialog-value")).toBe("deck-removal-portal--s1")
-    expect(opener.getAttribute("aria-label")).toBe("Remove Portal from decks")
   })
 
   it("drops the tag, the price and the deck block a card does not have, and marks one with none to give", () => {

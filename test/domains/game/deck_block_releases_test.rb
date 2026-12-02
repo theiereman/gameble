@@ -3,9 +3,9 @@ require_relative "../../support/decks"
 require_relative "../../support/market"
 require_relative "../../support/market_auctions"
 
-# A trade or a listing releases only the copies it reserved: when it ends, the copy a deck blocks stays reserved and
-# the deck keeps its card, whether the trade is declined, cancelled, expired or dropped as its proposer goes private,
-# and whether the listing is cancelled or sold.
+# A deck reserves nothing: a trade or a listing reserves and releases its own copies, and the deck keeps its card
+# whether the trade is declined, cancelled, expired or dropped as its proposer goes private, and whether the listing is
+# cancelled or sold.
 class Game::DeckBlockReleasesTest < ActiveSupport::TestCase
   include Decks
   include MarketAuctions
@@ -27,7 +27,7 @@ class Game::DeckBlockReleasesTest < ActiveSupport::TestCase
   def revision(trade) = Game::Trade.find(trade.id).revision
 
   def assert_deck_block_kept
-    assert_equal 1, reserved_of(@player, @card)
+    assert_equal 0, reserved_of(@player, @card)
     assert_equal({ 1 => @card }, Game::DeckSlots.call(@deck))
   end
 
@@ -39,19 +39,23 @@ class Game::DeckBlockReleasesTest < ActiveSupport::TestCase
       duration_hours: settings.duration_short_hours, settings_token: settings.token).value!
   end
 
-  test "a trade may offer the copy no deck blocks, never both" do
-    assert_equal :insufficient_copies,
-      Game::ProposeTrade.new.call(player: @player, recipient: @friend, offer: { @card => 2 }, request: { @wanted => 1 }).failure
+  test "a trade may offer every copy, the decked one too" do
+    assert Game::ProposeTrade.new.call(player: @player, recipient: @friend, offer: { @card => 2 }, request: { @wanted => 1 }).success?
 
-    propose
     assert_equal 2, reserved_of(@player, @card)
   end
 
-  test "a friend may ask for every copy but the one a deck blocks" do
+  test "a friend may ask for every copy, the decked one too" do
     ask = ->(copies) { Game::ProposeTrade.new.call(player: @friend, recipient: @player, offer: { @wanted => 1 }, request: { @card => copies }) }
 
-    assert_equal :request_exceeds_holdings, ask.(2).failure
-    assert ask.(1).success?
+    assert_equal :request_exceeds_holdings, ask.(3).failure
+    assert ask.(2).success?
+  end
+
+  test "a decked last copy is asked for" do
+    Game::Holding.where(player_id: @player.id, card_season_id: @card).update_all(quantity: 1)
+
+    assert Game::ProposeTrade.new.call(player: @friend, recipient: @player, offer: { @wanted => 1 }, request: { @card => 1 }).success?
   end
 
   test "the asker's own deck of the edition takes nothing from what they may ask for" do
@@ -95,7 +99,7 @@ class Game::DeckBlockReleasesTest < ActiveSupport::TestCase
 
   test "a cancelled listing frees only its copy" do
     listing = list
-    assert_equal 2, reserved_of(@player, @card)
+    assert_equal 1, reserved_of(@player, @card)
 
     assert Game::Market::CancelListing.new.call(player: @player, listing_id: listing.id).success?
 

@@ -37,8 +37,6 @@ class DeckEditor
 
     def slotted = @slotted ||= Game::DeckSlots.call(@deck)
 
-    def decked_elsewhere = @decked_elsewhere ||= Game::DeckedEditions.call(@player, except: @deck)
-
     def deck_refs = @deck_refs ||= slotted.values.filter_map { by_card_season[it]&.ref }.to_set
 
     def owned_card_seasons = held.keys | slotted.values
@@ -60,8 +58,6 @@ class DeckEditor
         :available
       elsif view.attack.nil?
         :unranked
-      elsif (held[card_season_id]&.free || 0) < 1 && !decked_elsewhere.include?(card_season_id)
-        :reserved
       else
         :available
       end

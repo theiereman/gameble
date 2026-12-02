@@ -5,14 +5,12 @@ import type { Line, Side, TradeCard } from "./trade_board"
 
 export type PriceRow = readonly [figure: string, label: string] | readonly []
 
-export type DecksRow = readonly [names: string, dialog: string, removeLabel: string]
-
 export type IndexedCard = TradeCard & {
   label: string
   tag: string
   available: string
   price: PriceRow | null
-  decks: DecksRow | null
+  decks: string | null
 }
 
 const number = (value: unknown): number => Number(value ?? 0) || 0
@@ -26,11 +24,6 @@ function priceFrom(value: unknown): PriceRow | null {
   if (!Array.isArray(value)) return null
   const pair = texts(value, 2)
   return pair ? [pair[0], pair[1]] : []
-}
-
-function decksFrom(value: unknown): DecksRow | null {
-  const parts = texts(value, 3)
-  return parts ? [parts[0], parts[1], parts[2]] : null
 }
 
 export function cardFrom(row: unknown): IndexedCard | null {
@@ -67,7 +60,7 @@ export function cardFrom(row: unknown): IndexedCard | null {
     tag: text(tag),
     available: text(available),
     price: priceFrom(price),
-    decks: decksFrom(decks),
+    decks: text(decks) || null,
   }
 }
 
@@ -129,11 +122,7 @@ export function drawPick(
   if (!card.decks) {
     holding?.remove()
   } else if (holding) {
-    const [names, dialog, removeLabel] = card.decks
-    fill(holding, ".deck-holding__names", names)
-    const opener = holding.querySelector("[data-dialog-opener-dialog-value]")
-    opener?.setAttribute("data-dialog-opener-dialog-value", dialog)
-    opener?.setAttribute("aria-label", removeLabel)
+    fill(holding, ".deck-holding__names", card.decks)
   }
   return item
 }

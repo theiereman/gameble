@@ -10,9 +10,6 @@
     <% else %>
       <span class="deck-entry__blank"></span>
     <% end %>
-    <% if entry.nil? || entry.availability == :reserved %>
-      <span class="deck-entry__reserved"><%= t("trades.side.reserved", count: 1) %></span>
-    <% end %>
     <% if entry.nil? || entry.available? %>
       <span class="deck-entry__action"><%= in_deck ? t("decks.editor.strings.in_deck") : t("decks.editor.strings.add") %></span>
     <% end %>

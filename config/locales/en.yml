@@ -1478,9 +1478,6 @@ en:
     copies_reserved: "%{copies}, including %{reserved}"
     reserved:
       and: " and "
-      in_deck:
-        one: "%{count} in a deck"
-        other: "%{count} in decks"
       in_trade:
         one: "%{count} in a trade"
         other: "%{count} in trade"
@@ -1871,21 +1868,8 @@ en:
         sorted: "Collection sorted: %{call}"
     holding:
       names: 'In: %{decks}'
-      remove: Remove from decks
-      remove_label: Remove %{card} from its decks
       tag: In a deck
       words: 'in a deck: %{decks}'
-    removal:
-      cancel: Cancel
-      close: Close
-      confirm: Remove
-      done: "%{card} is in no deck any more."
-      text: A complete deck becomes a draft again.
-      throttled: Too many removals in a minute. Try again in a moment.
-      title:
-        one: Remove %{card} from %{count} deck?
-        other: Remove %{card} from %{count} decks?
-        zero: Remove %{card} from its decks?
   duel_stats:
     dated: Values of %{date}
     directions:
@@ -2199,7 +2183,6 @@ en:
       not_yet_ranked: This card has no duel values yet.
       deck_full: The deck is full.
       game_already_in_deck: This game is already in the deck.
-      no_free_copy: All your copies of this card are reserved.
       card_not_showcased: This card is not in your showcase.
       custom_set_not_found: That set does not exist or is not yours.
       goal_set_complete: This set is already complete.
@@ -3230,9 +3213,6 @@ en:
       past_the_end: 'No more cards here: the grid ends on an earlier page. Go back
         to the last page.'
       reserved:
-        in_deck:
-          one: In a deck
-          other: "%{count} in decks"
         in_trade:
           one: "%{count} in a trade"
           other: "%{count} in trade"

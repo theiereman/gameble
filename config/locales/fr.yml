@@ -1865,10 +1865,6 @@ fr:
       past_the_end: "Plus aucune carte ici : la grille s'arrête sur une page précédente. Revenez à la dernière page."
       new: "Nouveau"
       reserved:
-        in_deck:
-          zero: "Dans un deck"
-          one: "Dans un deck"
-          other: "%{count} dans des decks"
         on_sale:
           zero: "%{count} en vente"
           one: "%{count} en vente"
@@ -4745,19 +4741,6 @@ fr:
       tag: "Dans un deck"
       names: "Dans : %{decks}"
       words: "dans un deck : %{decks}"
-      remove: "Retirer des decks"
-      remove_label: "Retirer %{card} des decks"
-    removal:
-      title:
-        zero: "Retirer %{card} des decks ?"
-        one: "Retirer %{card} de %{count} deck ?"
-        other: "Retirer %{card} de %{count} decks ?"
-      text: "Un deck complet redevient un brouillon."
-      confirm: "Retirer"
-      cancel: "Annuler"
-      close: "Fermer"
-      done: "%{card} n'est plus dans aucun deck."
-      throttled: "Trop de retraits en une minute. Réessayez dans un instant."
   duel_stats:
     heading: "Duel"
     trump: "Atout"
@@ -5017,10 +5000,6 @@ fr:
     copies_reserved: "%{copies}, dont %{reserved}"
     reserved:
       and: " et "
-      in_deck:
-        zero: "%{count} dans un deck"
-        one: "%{count} dans un deck"
-        other: "%{count} dans des decks"
       on_sale:
         zero: "%{count} en vente"
         one: "%{count} en vente"
@@ -5319,7 +5298,6 @@ fr:
       not_yet_ranked: "Cette carte n'a pas encore de valeurs de duel."
       deck_full: "Le deck est complet."
       game_already_in_deck: "Ce jeu est déjà dans le deck."
-      no_free_copy: "Toutes vos copies de cette carte sont réservées."
       already_reposted: "Vous avez déjà reposté cette carte aujourd'hui. Réessayez demain."
       repost_limit_reached: "Vous avez beaucoup reposté depuis une heure. Réessayez plus tard."
       card_already_showcased: "Cette carte est déjà dans votre vitrine."

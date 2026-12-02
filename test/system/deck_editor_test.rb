@@ -43,7 +43,7 @@ class DeckEditorTest < ApplicationSystemTestCase
     eventually("the twelve cards should be saved") { Game::DeckCard.count == 12 }
     deck = Game::Deck.sole
     assert_current_path deck_path(locale: :en, token: deck.token)
-    assert_equal 1, reserved_of(@player, @cards.first)
+    assert_equal 0, reserved_of(@player, @cards.first)
 
     fill_in "Deck name", with: "Vieux briscards"
     find("#deck-name").send_keys(:tab)

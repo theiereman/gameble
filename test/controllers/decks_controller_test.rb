@@ -47,8 +47,8 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
 
   test "a player's editor lists each owned edition with its trump, or why it cannot enter, and writes nothing" do
     ranked = ranked_cards(@player, 2, titles: [ "Quake", "Alone in the Dark" ])
-    reserved = ranked_cards(@player, 1, titles: [ "Myst" ]).sole
-    Game::Holding.where(player_id: @player.id, card_season_id: reserved).update_all(reserved: 1)
+    traded = ranked_cards(@player, 1, titles: [ "Myst" ]).sole
+    Game::Holding.where(player_id: @player.id, card_season_id: traded).update_all(reserved: 1)
     _season, (unranked,) = published_cards(1)
     hold(@player, unranked)
     sign_in(@player)
@@ -61,9 +61,8 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
     titles = css_select("#{LIST} .deck-entry__toggle .card__title").map(&:text)
     assert_equal [ "Alone in the Dark", "Myst", "Quake", "Seed 0" ], titles
     assert_select "#deck-collection-heading", /· 4\z/
-    assert_select "#{LIST} .deck-entry__toggle[aria-disabled=true]", 2
+    assert_select "#{LIST} .deck-entry__toggle[aria-disabled=true]", 1
     assert_select "#{LIST} .deck-entry__toggle[data-ref='#{ref_of(ranked.first)}'][aria-pressed=false]"
-    assert_select "#{LIST} .deck-entry__reserved", "Réservée"
     assert_select "#{LIST} .deck-card__detail", "Sans valeurs de duel"
     assert_select ".deck-slots__slot .deck-slot--empty", 12
     assert_select ".deck-editor__delete[hidden]"
@@ -146,17 +145,16 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
     assert_select ".deck-slots__slot:first-child .deck-slot__card .deck-card .card__title", "Game 24"
   end
 
-  test "an edition whose only copy another deck blocks can still be chosen" do
+  test "an edition another deck holds can still be chosen" do
     card = ranked_cards(@player, 1).sole
     Game::AddCardToDeck.new.call(player: @player, token: create_deck.token, card_season_id: card).value!
-    assert_equal 1, reserved_of(@player, card)
+    assert_equal 0, reserved_of(@player, card)
     sign_in(@player)
 
     get new_deck_path(locale: :en)
 
     assert_select "#{LIST} .deck-entry__toggle[data-ref='#{ref_of(card)}']:not([aria-disabled])[aria-pressed=false]" do
       assert_select ".deck-entry__action", "Add"
-      assert_select ".deck-entry__reserved", 0
     end
   end
 

@@ -3,8 +3,7 @@ require_relative "../../support/game_packs"
 require_relative "../../support/decks"
 
 # Adding a card to a deck and taking it out: the lowest free slot, one edition of a game per deck, twelve cards, an
-# owned and ranked edition with a free copy; a copy is reserved when its edition enters the player's first deck and
-# freed when it leaves the last. A change already made writes nothing, so a save sent twice is harmless.
+# owned and ranked edition; a deck reserves nothing. A change already made writes nothing, so a save sent twice is harmless.
 class Game::DeckCardOperationsTest < ActiveSupport::TestCase
   include GamePacks
   include Decks
@@ -30,32 +29,29 @@ class Game::DeckCardOperationsTest < ActiveSupport::TestCase
     end
   end
 
-  test "a first deck entry takes slot 1, reserves a copy and writes one event; adding it again writes nothing" do
+  test "a first deck entry takes slot 1, reserves nothing and writes one event; adding it again writes nothing" do
     card = ranked_cards(@player, 1).sole
 
     placed = add(card).value!
 
     assert_equal [ 1, 1 ], [ placed.slot, placed.count ]
     assert_equal({ 1 => card }, slots)
-    assert_equal 1, reserved_of(@player, card)
+    assert_equal 0, reserved_of(@player, card)
     assert_equal [ { player_id: @player.id, deck_id: @deck.id, card_season_id: card } ], game_events(@player, Game::DeckCardAdded).map(&:data)
     assert_no_difference -> { writes } do
       assert_equal 1, add(card).value!.slot
     end
   end
 
-  test "an edition in a second deck keeps one copy reserved until it leaves the last" do
+  test "an edition in two decks, added and taken out, never changes reserved" do
     card = ranked_cards(@player, 1).sole
     other = second_deck
     add(card).value!
 
     add(card, deck: other).value!
-    assert_equal 1, reserved_of(@player, card)
-
     remove(card).value!
-    assert_equal 1, reserved_of(@player, card)
-
     remove(card, deck: other).value!
+
     assert_equal 0, reserved_of(@player, card)
     assert_equal 2, game_events(@player, Game::DeckCardRemoved).size
   end
@@ -72,15 +68,14 @@ class Game::DeckCardOperationsTest < ActiveSupport::TestCase
     end
   end
 
-  test "a copy reserved by a trade or a listing cannot enter a deck; one a deck already blocks can enter another" do
-    traded, decked = ranked_cards(@player, 2)
+  test "a copy reserved by a trade or a listing enters a deck, and deleting the deck leaves reserved as it was" do
+    traded = ranked_cards(@player, 1).sole
     Game::Holding.where(player_id: @player.id, card_season_id: traded).update_all(reserved: 1)
-    add(decked).value!
-    other = second_deck
 
-    assert_refused(:no_free_copy) { add(traded, deck: other) }
-    assert add(decked, deck: other).success?
-    assert_equal 1, reserved_of(@player, decked)
+    assert add(traded).success?
+    Game::DeleteDeck.new.call(player: @player, token: @deck.token).value!
+
+    assert_equal 1, reserved_of(@player, traded)
   end
 
   test "an edition the player does not own, or no longer holds, is refused" do
@@ -118,22 +113,22 @@ class Game::DeckCardOperationsTest < ActiveSupport::TestCase
     assert_refused(:deck_full) { add(cards.last) }
   end
 
-  test "an add, a removal and a deletion lock the bank, then the deck and its cards, then the holdings" do
+  test "an add, a removal and a deletion lock the bank, then the deck; an add then locks its cards and the holding" do
     card = ranked_cards(@player, 1).sole
     changes = [ -> { add(card).value! }, -> { remove(card).value! }, -> { add(card).value! },
       -> { Game::DeleteDeck.new.call(player: @player, token: @deck.token).value! } ]
 
-    changes.each do |change|
+    adds = changes.map do |change|
       statements = recorded_sql(&change)
-      advisory = statements.index { it.include?("pg_advisory_xact_lock") }
-      deck = statements.index { it.include?(%(FROM "game_decks")) && it.include?("FOR UPDATE") }
-      cards = statements.index { it.include?(%(FROM "game_deck_cards")) && it.include?("FOR UPDATE") }
-      holdings = statements.index { it.include?(%(FROM "game_holdings")) && it.include?("FOR UPDATE") }
+      locked = ->(table) { statements.index { it.include?(%(FROM "#{table}")) && it.include?("FOR UPDATE") } }
 
-      assert_operator advisory, :<, deck
-      assert_operator deck, :<, cards
-      assert_operator cards, :<, holdings
+      assert_operator statements.index { it.include?("pg_advisory_xact_lock") }, :<, locked.("game_decks")
+      [ locked.("game_decks"), locked.("game_deck_cards"), locked.("game_holdings") ]
     end
+
+    deck, cards, holdings = adds.first
+    assert_operator deck, :<, cards
+    assert_operator cards, :<, holdings
   end
 
   private

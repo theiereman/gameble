@@ -1,4 +1,12 @@
 namespace :game do
+  desc "Lowers reserved by one for every edition a player's decks hold, once per player and edition, and lists the holdings already at 0; NOT idempotent: run it once, before anything deletes decks"
+  task release_deck_reservations: :environment do
+    skipped = Game::ReleaseDeckReservations.call
+    skipped.each { puts "game:release_deck_reservations: player #{it.player_id}, card season #{it.card_season_id}: reserved was already 0, left as is" }
+
+    puts "game:release_deck_reservations: done, #{skipped.size} holding(s) skipped"
+  end
+
   desc "Runs Game::HealBanksJob now: ten packs for players who never had one, short banks topped up to ten, all packs available at once, unopened packs of an earlier season redrawn in the published one; idempotent"
   task top_up_banks: :environment do
     abort "game:top_up_banks heals development data only" if Rails.env.production?

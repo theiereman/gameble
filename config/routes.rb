@@ -109,8 +109,6 @@ Rails.application.routes.draw do
     get "duels" => "duels#show", as: :duels
     # What a player writes about a feature staff asked them to test.
     resource :feedback, only: %i[new create]
-    # Takes an edition out of every deck of the player, from the trade, sale and entrust screens.
-    post "duels/decks/removals" => "deck_removals#create", as: :deck_removals
     # The faces of collection cards the deck editor shows after its first page, by their refs.
     get "duels/decks/cards" => "deck_cards#index", as: :deck_card_faces
     # A player's decks, by token: a new deck's editor writes nothing until its first change; each change saves at once.

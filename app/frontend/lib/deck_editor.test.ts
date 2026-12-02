@@ -43,7 +43,6 @@ const STRINGS: DeckStrings = {
   saveStateSaved: "Saved",
   saveStateSaving: "Saving…",
   notYetRanked: "This card gets its stats on Monday.",
-  noFreeCopy: "All your copies of this card are reserved.",
   sorted: "Collection sorted: %{call}",
   calls: { "release-low": "Oldest", "popularity-high": "Most popular" },
 }
@@ -111,12 +110,11 @@ describe("choose", () => {
     expect(noticeText(state, STRINGS)).toBe("The deck is full.")
   })
 
-  it("refuses an edition with no stats or no free copy, saying why", () => {
-    const entries = [entry("a:1", { availability: "unranked" }), entry("b:1", { availability: "reserved" })]
+  it("refuses an edition with no stats, saying why", () => {
+    const entries = [entry("a:1", { availability: "unranked" })]
 
     expect(noticeText(choose(fresh(entries), "a:1"), STRINGS)).toBe("This card gets its stats on Monday.")
-    expect(noticeText(choose(fresh(entries), "b:1"), STRINGS)).toBe("All your copies of this card are reserved.")
-    expect(choose(fresh(entries), "b:1").pending).toEqual([])
+    expect(choose(fresh(entries), "a:1").pending).toEqual([])
   })
 
   it("makes the chosen card the collection's tab stop", () => {
@@ -177,20 +175,16 @@ describe("saving", () => {
   })
 
   it("takes back a refused card and says why", () => {
-    const state = refused(
-      choose(saved_deck(), "game-0:1"),
-      "no_free_copy",
-      "All your copies of this card are reserved.",
-    )
+    const state = refused(choose(saved_deck(), "game-0:1"), "deck_full", "The deck is full.")
 
     expect(state.slots[0]).toBeNull()
     expect(state.pending).toEqual([])
-    expect(noticeText(state, STRINGS)).toBe("All your copies of this card are reserved.")
+    expect(noticeText(state, STRINGS)).toBe("The deck is full.")
   })
 
   it("moves a saved card to the slot the server gave it, after an earlier card was refused", () => {
     let state = choose(choose(saved_deck(), "game-0:1"), "game-1:1")
-    state = refused(state, "no_free_copy", "All your copies of this card are reserved.")
+    state = refused(state, "deck_full", "The deck is full.")
     state = choose(state, "game-2:1")
     expect(state.slots.slice(0, 2)).toEqual(["game-2:1", "game-1:1"])
 
@@ -385,7 +379,7 @@ describe("recommendations", () => {
       withRelease("b:1", 5),
       withRelease("c:1", 60),
       withRelease("a:2", 98, "a"),
-      entry("d:1", { availability: "reserved", percentiles: { release: 100 } }),
+      entry("d:1", { availability: "unranked", percentiles: { release: 100 } }),
     ]
     const base = start({
       token: "T".repeat(24),

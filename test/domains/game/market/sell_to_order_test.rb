@@ -49,6 +49,16 @@ class Game::Market::SellToOrderTest < ActiveSupport::TestCase
     assert_equal code, result.failure
   end
 
+  test "a card held in a deck sells, and its reserved count does not move" do
+    deck = Game::CreateDeck.new.call(player: @seller).value!
+    rank([ @card.id ])
+    Game::AddCardToDeck.new.call(player: @seller, token: deck.token, card_season_id: @card.id).value!
+
+    assert_no_difference -> { Game::Holding.sum(:reserved) } do
+      assert sell.success?
+    end
+  end
+
   test "a sale serves the order, moves the copy and settles both wallets in one post" do
     destroyed = Game::Market::ReconcileWallets.call.destroyed
 
@@ -92,7 +102,7 @@ class Game::Market::SellToOrderTest < ActiveSupport::TestCase
     assert_equal 1_000, @order.reload.average_after_sale
   end
 
-  test "one free copy is sold beside copies reserved by a deck, a trade offer and a listing, whose reservations stay" do
+  test "one free copy is sold beside copies reserved by a trade offer and a listing, whose reservations stay, a deck holding the card" do
     friend = accounts_players(:administrator)
     common = catalog_card_seasons(:common_card_one)
     Game::Holding.where(player_id: @seller.id, card_season_id: @card.id).update_all(quantity: 4)
@@ -103,11 +113,11 @@ class Game::Market::SellToOrderTest < ActiveSupport::TestCase
     Game::AddCardToDeck.new.call(player: @seller, token: deck.token, card_season_id: @card.id).value!
     Game::ProposeTrade.new.call(player: @seller, recipient: friend, offer: { @card.id => 1 }, request: { common.id => 1 }).value!
     Game::Market::ListCard.new.call(player: @seller, card_season_id: @card.id, starting_price: 1_000, duration_hours: 24, settings_token: @settings.token).value!
-    assert_equal [ 4, 3 ], copies(@seller)
+    assert_equal [ 4, 2 ], copies(@seller)
 
     assert sell.success?
 
-    assert_equal [ 3, 3 ], copies(@seller)
+    assert_equal [ 3, 2 ], copies(@seller)
   end
 
   test "a sale into a full window drops the oldest sale and counts the order's price" do

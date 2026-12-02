@@ -39,10 +39,7 @@ module DeckEditorHelper
   end
 
   def deck_entry_detail(entry)
-    case entry.availability
-    when :unranked then t("decks.editor.no_stats")
-    when :reserved then t("trades.side.reserved", count: 1)
-    end
+    t("decks.editor.no_stats") if entry.availability == :unranked
   end
 
   def deck_slot_label(entry) = t("decks.editor.strings.remove_slot", card: entry&.title)
@@ -50,7 +47,6 @@ module DeckEditorHelper
   private
     def deck_editor_strings
       screen_strings("decks.editor.strings").merge(
-        notYetRanked: Game::AddCardToDeck.failure_message(:not_yet_ranked),
-        noFreeCopy: Game::AddCardToDeck.failure_message(:no_free_copy))
+        notYetRanked: Game::AddCardToDeck.failure_message(:not_yet_ranked))
     end
 end

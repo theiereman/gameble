@@ -149,7 +149,6 @@ export default class DeckCollectionController extends Controller<HTMLElement> {
     button.dataset.deckCollectionTarget = role
     if (role === "pick") writeAttribute(button, "tabindex", "0")
     writeFlag(button, "aria-disabled", entry.availability !== "available")
-    writeHidden(item.querySelector(".deck-entry__reserved"), entry.availability !== "reserved")
     writeHidden(item.querySelector(".deck-entry__action"), entry.availability !== "available")
     this.putFace(button)
     return item
