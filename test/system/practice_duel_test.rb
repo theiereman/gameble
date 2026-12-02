@@ -79,6 +79,60 @@ class PracticeDuelTest < ApplicationSystemTestCase
     assert_operator duel.shots.where(shooter: "opponent").count, :>=, 1
   end
 
+  def hand_card = find(".duel-side--mine .duel-card[data-side=mine]", match: :first)
+
+  def front_target = find(".duel-side--theirs .duel-card[data-front=true]", match: :first)
+
+  def pointer = page.driver.browser.action
+
+  test "on a phone, dragging a hand card onto a target locks it with its figures and releasing shoots" do
+    resize_to(*PHONE)
+    duel = start_and_rig
+    wait_for_my_shot_or_the_end
+
+    pointer.click_and_hold(hand_card.native).move_to(front_target.native).perform
+    assert_selector ".duel-aim:not([hidden]) .duel-aim__reticle"
+    assert_selector ".duel-card[data-locked] .duel-figure__chance", text: /\d+%/
+    assert_selector ".duel-card[data-locked] .duel-figure__hit", text: /T −\d+/
+    assert_selector ".duel-card[data-locked] .duel-figure__miss", text: /R −\d+/
+    assert_selector "#duel-banner", text: /\d+% · Hit −\d+ · Miss −\d+/
+    pointer.release.perform
+
+    eventually("the shot is written") { duel.reload.shots.count == 1 }
+  end
+
+  test "a drag released off any target, or a tap, shoots nothing" do
+    resize_to(*PHONE)
+    duel = start_and_rig
+    wait_for_my_shot_or_the_end
+
+    pointer.click_and_hold(hand_card.native).move_to(find("#duel-banner").native).perform
+    assert_selector ".duel-aim:not([hidden]) .duel-aim__reticle"
+    assert_no_selector ".duel-card[data-locked]"
+    pointer.release.perform
+    assert_selector ".duel-aim[hidden]", visible: :all
+    assert_selector "#duel-banner", text: "Your shot"
+
+    front_target.click
+    wait_for_dialog_to_finish_opening("#duel-card-sheet")
+    assert_no_selector ".duel-aim:not([hidden])"
+    assert_equal 0, duel.reload.shots.count
+  end
+
+  test "Escape in the middle of a drag leaves the aim, opens no details and shoots nothing" do
+    resize_to(*PHONE)
+    duel = start_and_rig
+    wait_for_my_shot_or_the_end
+
+    pointer.click_and_hold(hand_card.native).move_to(front_target.native).perform
+    assert_selector ".duel-card[data-locked]"
+    page.send_keys(:escape)
+    pointer.release.perform
+    assert_selector ".duel-aim[hidden]", visible: :all
+    assert_no_selector "#duel-card-sheet[open]"
+    assert_equal 0, duel.reload.shots.count
+  end
+
   test "on a desktop, the keyboard aims and shoots, and Escape leaves the aim" do
     duel = start_and_rig
 

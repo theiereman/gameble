@@ -4881,10 +4881,13 @@ fr:
       exposed: "À découvert"
       exposed_target: "le côté à découvert"
       face_label: "%{title}, ATQ %{attack}, DEF %{defence}, %{side}"
+      figure:
+        chance: "%{percent} %"
+        exposed_hit: "−%{damage} PV"
+        hit: "T −%{damage}"
+        miss: "R −%{riposte}"
       figures: "%{title} : %{percent} % · Touché −%{damage} · Raté −%{riposte}"
       figures_exposed: "%{title} : 100 % · −%{damage} PV"
-      figures_short: "%{percent} % · T −%{damage} / R −%{riposte}"
-      figures_short_exposed: "100 % · −%{damage} PV"
       final_lives: "PV finaux : %{mine} – %{theirs}"
       journal:
         heading: "Journal"

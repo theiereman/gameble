@@ -2084,10 +2084,13 @@ en:
       exposed: Exposed
       exposed_target: the exposed side
       face_label: "%{title}, ATK %{attack}, DEF %{defence}, %{side}"
+      figure:
+        chance: "%{percent}%"
+        exposed_hit: "−%{damage} HP"
+        hit: "T −%{damage}"
+        miss: "R −%{riposte}"
       figures: "%{title}: %{percent}% · Hit −%{damage} · Miss −%{riposte}"
       figures_exposed: "%{title}: 100% · −%{damage} HP"
-      figures_short: "%{percent}% · H −%{damage} / M −%{riposte}"
-      figures_short_exposed: "100% · −%{damage} HP"
       final_lives: "Final life: %{mine} – %{theirs}"
       journal:
         heading: Journal

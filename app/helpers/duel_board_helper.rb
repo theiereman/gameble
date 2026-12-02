@@ -15,11 +15,7 @@ module DuelBoardHelper
     t("duels.shooting.figures", title:, percent: figures.chance_percent, damage: figures.damage, riposte: figures.riposte) + duel_badges(figures)
   end
 
-  def duel_figures_short(figures)
-    return t("duels.shooting.figures_short_exposed", damage: figures.damage) + duel_badges(figures) if figures.badges.include?(:exposed)
-
-    t("duels.shooting.figures_short", percent: figures.chance_percent, damage: figures.damage, riposte: figures.riposte) + duel_badges(figures)
-  end
+  def duel_card_actions = "click->duel-card#click pointerdown->duel-card#down pointermove->duel-card#move pointerup->duel-card#up pointercancel->duel-card#abort"
 
   def duel_shot_outcome(entry)
     return t("duels.shooting.outcome.hit_destroyed") if entry.hit && entry.damage.zero?

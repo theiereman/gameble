@@ -138,6 +138,8 @@
 @import "../styles/duel.css";
 @import "../styles/duel-board.css";
 @import "../styles/duel-shooting.css";
+@import "../styles/duel-aiming.css";
+@import "../styles/duel-impact.css";
 @import "../styles/duel-desktop.css";
 @import "../styles/duel-landscape.css";
 @import "../styles/duel-motion.css";

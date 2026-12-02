@@ -89,7 +89,7 @@
 
 .duel-card[data-shooter] {
   border-color: var(--color-gold);
-  transform: translateY(calc(var(--space-3) * -1));
+  transform: translateY(calc(var(--space-4) * -1));
 }
 
 .duel-card[data-targetable] {
@@ -104,16 +104,12 @@
 .duel-card__art {
   display: block;
   width: 100%;
+  container-type: inline-size;
   pointer-events: none;
 }
 
 .duel-card__reach {
   color: var(--color-dim);
-}
-
-.duel-card__figure {
-  color: var(--color-gold);
-  text-align: center;
 }
 
 .duel-exposed {

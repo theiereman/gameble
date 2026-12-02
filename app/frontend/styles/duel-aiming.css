@@ -1,0 +1,139 @@
+/* ---- Aiming a shot on the duel board: the figures over every target, the badges, and the reticle with the dashed
+   line that joins it to the dragged card. Every duration is scaled by --motion (see duel-motion.css). ---- */
+
+.duel-card[data-duel-card-draggable-value="true"] {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.duel-card[data-shooter] {
+  outline: 2px solid var(--color-accent);
+}
+
+.duel-card[data-locked],
+.duel-exposed[data-locked] {
+  outline: 2px solid var(--color-text-max);
+}
+
+.duel-exposed {
+  position: relative;
+}
+
+.duel-card__figure {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  background: color-mix(in srgb, var(--color-panel-sunken) 92%, transparent);
+  font: var(--font-label);
+  pointer-events: none;
+}
+
+.duel-card__figure[hidden] {
+  display: none;
+}
+
+.duel-figure__chance {
+  color: var(--color-text-max);
+  font: var(--font-number);
+}
+
+.duel-figure__hit {
+  color: var(--color-lime);
+}
+
+.duel-figure__miss {
+  color: var(--color-alert);
+}
+
+.duel-figure__badge {
+  padding: 0 var(--space-2);
+  background: var(--color-gold);
+  color: var(--color-on-gold);
+  font: var(--font-label);
+  text-align: center;
+}
+
+.duel-figure__badge[data-badge="riposte_ko"] {
+  background: var(--color-alert);
+  color: var(--color-on-alert);
+}
+
+.duel-aim {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+}
+
+.duel-aim[hidden] {
+  display: none;
+}
+
+.duel-aim__line {
+  position: absolute;
+  left: var(--x0);
+  top: var(--y0);
+  width: var(--len);
+  border-top: 3px dashed var(--color-text-max);
+  filter: drop-shadow(0 0 1px var(--color-outline)) drop-shadow(0 0 1px var(--color-outline));
+  transform: rotate(var(--angle)) scaleX(1);
+  transform-origin: 0 0;
+}
+
+.duel-aim[data-retracting] .duel-aim__line {
+  transform: rotate(var(--angle)) scaleX(0);
+  transition: transform calc(150ms * var(--motion)) ease-in;
+}
+
+.duel-aim[data-sweeping] .duel-aim__line {
+  animation: duel-draw calc(300ms * var(--motion)) ease-out both;
+}
+
+.duel-aim__reticle {
+  position: absolute;
+  left: 0;
+  top: 0;
+  box-sizing: border-box;
+  width: 40px;
+  height: 40px;
+  margin: -20px 0 0 -20px;
+  border: 2px solid var(--color-text-max);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 2px var(--color-outline),
+    inset 0 0 0 2px var(--color-outline);
+  background:
+    linear-gradient(var(--color-text-max), var(--color-text-max)) center / 2px 16px no-repeat,
+    linear-gradient(var(--color-text-max), var(--color-text-max)) center / 16px 2px no-repeat;
+  transform: translate(var(--x), var(--y));
+}
+
+.duel-aim[data-locked] .duel-aim__reticle {
+  background-color: color-mix(in srgb, var(--color-text-max) 35%, transparent);
+  transition: transform calc(80ms * var(--motion)) ease-out;
+}
+
+.duel-aim[data-retracting] .duel-aim__reticle {
+  opacity: 0;
+  transition: opacity calc(150ms * var(--motion));
+}
+
+.duel-aim[data-sweeping] .duel-aim__reticle {
+  display: none;
+}
+
+@keyframes duel-draw {
+  from {
+    transform: rotate(var(--angle)) scaleX(0);
+  }
+
+  to {
+    transform: rotate(var(--angle)) scaleX(1);
+  }
+}

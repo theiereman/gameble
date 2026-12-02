@@ -1,6 +1,92 @@
 // @vitest-environment happy-dom
 import { describe, expect, it } from "vitest"
-import { aimWith, canShoot, choose, EXPOSED, idle, incomingMoveNumber, isAiming, isStale, targetField } from "./duel"
+import {
+  aimWith,
+  canShoot,
+  choose,
+  EXPOSED,
+  IMPACT_CAP,
+  idle,
+  impactPlan,
+  incomingMoveNumber,
+  isAiming,
+  isDrag,
+  isStale,
+  planDuration,
+  shotOf,
+  sideHit,
+  targetAt,
+  targetField,
+  type Shot,
+} from "./duel"
+
+describe("dragging", () => {
+  it("is a drag only past the slop", () => {
+    expect(isDrag({ x: 0, y: 0 }, { x: 3, y: 3 })).toBe(false)
+    expect(isDrag({ x: 0, y: 0 }, { x: 0, y: 12 })).toBe(true)
+  })
+
+  it("finds the target under the pointer, or none", () => {
+    const boxes = [
+      { token: "0", left: 0, top: 0, right: 50, bottom: 80 },
+      { token: "2", left: 60, top: 0, right: 110, bottom: 80 },
+    ]
+    expect(targetAt(boxes, { x: 70, y: 10 })).toBe("2")
+    expect(targetAt(boxes, { x: 55, y: 10 })).toBeNull()
+  })
+})
+
+describe("the impact", () => {
+  const shot = (over: Partial<Shot>): Shot => ({
+    byMe: true,
+    card: "1",
+    target: "0",
+    hit: true,
+    damage: 3,
+    riposte: 0,
+    mineLife: 20,
+    theirsLife: 18,
+    ...over,
+  })
+
+  it("never lasts past its cap, for any shot", () => {
+    for (const byMe of [true, false]) {
+      for (const hit of [true, false]) {
+        expect(planDuration(impactPlan(shot({ byMe, hit, riposte: 2 }), false))).toBeLessThanOrEqual(IMPACT_CAP)
+      }
+    }
+  })
+
+  it("is empty for reduced motion", () => {
+    expect(impactPlan(shot({}), true)).toEqual([])
+  })
+
+  it("starts with the opponent's line, and names the side that was hit", () => {
+    expect(impactPlan(shot({ byMe: false }), false)[0]?.name).toBe("line")
+    expect(impactPlan(shot({}), false)[0]?.name).toBe("slide")
+    expect(sideHit(shot({}))).toBe("theirs")
+    expect(sideHit(shot({ hit: false }))).toBe("mine")
+    expect(sideHit(shot({ byMe: false }))).toBe("mine")
+    expect(sideHit(shot({ byMe: false, hit: false }))).toBe("theirs")
+  })
+
+  it("reads the shot of a stream's board", () => {
+    const stream = document.createElement("turbo-stream")
+    stream.innerHTML =
+      '<template><span data-shot data-by-me="false" data-card="2" data-target="x" data-hit="false" data-damage="0" data-riposte="4" data-mine-life="9" data-theirs-life="20"></span></template>'
+    expect(shotOf(stream)).toEqual({
+      byMe: false,
+      card: "2",
+      target: "x",
+      hit: false,
+      damage: 0,
+      riposte: 4,
+      mineLife: 9,
+      theirsLife: 20,
+    })
+    expect(shotOf(document.createElement("turbo-stream"))).toBeNull()
+  })
+})
 
 describe("aiming", () => {
   it("starts idle and aims with a hand card", () => {
