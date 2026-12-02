@@ -3,7 +3,7 @@ title: 'A player builds a deck of twelve cards in the deck editor'
 type: 'feature'
 ticket: '3'
 created: '2026-11-15'
-status: 'built'
+status: done
 baseline_revision: 'ad7a35b8a96e5df49b121f8cebc741ef6f17828b'
 route: 'full'
 route_source: 'auto'

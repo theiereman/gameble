@@ -3,7 +3,7 @@ title: 'The profile and the Duels screen show the player''s record and last duel
 type: 'feature'
 ticket: '2'
 created: '2026-11-17'
-status: 'built'
+status: done
 baseline_revision: '5f7eca4580f96c82d65a812f2887051e70a14a88'
 route: 'oneshot'
 route_source: 'auto'

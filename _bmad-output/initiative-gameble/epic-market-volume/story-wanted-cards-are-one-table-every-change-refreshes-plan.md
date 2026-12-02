@@ -3,7 +3,7 @@ title: 'Wanted cards are one table every change refreshes'
 type: 'feature'
 ticket: '6'
 created: '2026-11-23'
-status: 'built'
+status: done
 baseline_revision: 'aceca1111d28e6145851d4601812da721b63c03b'
 route: 'full'
 route_source: 'auto'

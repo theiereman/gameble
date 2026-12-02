@@ -3,7 +3,7 @@ title: 'The DUELS tab, the Duels screen with the player''s decks, and ÉCHANGES 
 type: 'feature'
 ticket: '2'
 created: '2026-11-15'
-status: 'built'
+status: done
 baseline_revision: '50909e25e483d9462db146b5967be2c7375f63b0'
 route: 'full'
 route_source: 'auto'

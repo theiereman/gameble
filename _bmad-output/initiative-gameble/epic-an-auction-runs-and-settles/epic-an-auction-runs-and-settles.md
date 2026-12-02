@@ -4,6 +4,7 @@ key: ""
 type: epic
 title: "An auction runs and settles"
 parent: initiative-gameble
+status: done
 covers: ["CAP-30", "CAP-31", "CAP-32", "CAP-33"]
 after: []
 assignee: ""

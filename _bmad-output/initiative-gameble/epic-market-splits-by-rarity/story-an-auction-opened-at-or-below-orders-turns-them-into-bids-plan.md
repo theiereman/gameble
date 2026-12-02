@@ -3,7 +3,7 @@ title: 'An auction opened at or below orders turns them into bids'
 type: 'feature'
 ticket: '2'
 created: '2026-11-24'
-status: 'built'
+status: done
 baseline_revision: '250e4a7d330b32419ad77f69fa1c39ff6d43132c'
 route: 'full'
 route_source: 'auto'

@@ -3,7 +3,7 @@ title: 'Only a reachable friend can be challenged, from Duels or the friend''s r
 type: 'feature'
 ticket: '3'
 created: '2026-11-16'
-status: 'built'
+status: done
 baseline_revision: '933281009805ca526b2f7b6a788ea8d6fc61bfe4'
 route: 'full'
 route_source: 'auto'

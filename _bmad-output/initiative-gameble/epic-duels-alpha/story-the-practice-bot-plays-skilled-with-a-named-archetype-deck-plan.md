@@ -3,7 +3,7 @@ title: 'The practice bot plays skilled with a named archetype deck'
 type: 'feature'
 ticket: '4'
 created: '2026-11-20'
-status: 'built'
+status: done
 baseline_revision: '6ef4f5df7967f31a1f1d81407bfe64d94a20c50a'
 route: 'full'
 route_source: 'auto'

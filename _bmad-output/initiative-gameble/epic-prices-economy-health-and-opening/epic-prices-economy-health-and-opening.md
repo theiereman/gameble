@@ -4,6 +4,7 @@ key: ""
 type: epic
 title: "Prices, economy health and opening"
 parent: initiative-gameble
+status: done
 covers: ["CAP-34", "CAP-36", "CAP-37"]
 after: []
 assignee: ""

@@ -3,7 +3,7 @@ title: 'A player at a free limit buys the next slot in context'
 type: 'feature'
 ticket: '17'
 created: '2026-11-23'
-status: 'built'
+status: done
 baseline_revision: 'ba6499b9e169301aed8ca8cdc493c1bea3fd0fab'
 route: 'full'
 route_source: 'auto'

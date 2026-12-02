@@ -3,7 +3,7 @@ title: 'Ten duel achievements and the Duelliste card back'
 type: 'feature'
 ticket: '3'
 created: '2026-11-17'
-status: 'built'
+status: done
 baseline_revision: '940317c64aa1a7d9c787a2f3e62497f71f7d07f9'
 route: 'full'
 route_source: 'auto'

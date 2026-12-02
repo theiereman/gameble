@@ -3,7 +3,7 @@ title: 'Orders expire, and MES ORDRES keeps what ended'
 type: 'feature'
 ticket: '9'
 created: '2026-11-23'
-status: 'built'
+status: done
 baseline_revision: '49a314d71e43bb9a9b6ab1da32c40a4fbd458d4e'
 route: 'full'
 route_source: 'auto'

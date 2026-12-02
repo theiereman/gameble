@@ -4,6 +4,7 @@ key: ""
 type: epic
 title: "Market volume"
 parent: initiative-gameble
+status: done
 covers: ["CAP-44", "CAP-45", "CAP-46", "CAP-47", "CAP-48", "CAP-49", "CAP-27", "CAP-28", "CAP-37", "CAP-40"]
 after: []
 assignee: ""

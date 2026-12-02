@@ -3,7 +3,7 @@ title: 'The back-office health page explains the economy in plain words'
 type: 'feature'
 ticket: '5'
 created: '2026-11-10'
-status: 'built'
+status: done
 baseline_revision: '24beb5709830e77166d8cc9167727d33f5bacbd5'
 route: 'full'
 route_source: 'auto'

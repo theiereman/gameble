@@ -3,7 +3,7 @@ title: 'Duels are open to every player, labelled ALPHA, with no switch'
 type: 'feature'
 ticket: '1'
 created: '2026-11-20'
-status: 'built'
+status: done
 baseline_revision: 'a78e7c11f4d5844bdf45f34129b521c7ae0b2f42'
 route: 'full'
 route_source: 'auto'

@@ -3,7 +3,7 @@ title: 'Confier sets wanted copies apart and the wanted table applies them'
 type: 'feature'
 ticket: '14'
 created: '2026-11-23'
-status: 'built'
+status: done
 baseline_revision: '1ea4cd74d47ae7f724d226f1021af409f3c152f9'
 route: 'full'
 route_source: 'auto'

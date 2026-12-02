@@ -3,7 +3,7 @@ title: "A banned, deleted or newly private player's duel finishes, and their nam
 type: 'feature'
 ticket: '8'
 created: '2026-11-17'
-status: 'built'
+status: done
 baseline_revision: '4bf2fd3ba9d44e3ded6c7b53d43aecf72b95a3e6'
 route: 'full'
 route_source: 'auto'

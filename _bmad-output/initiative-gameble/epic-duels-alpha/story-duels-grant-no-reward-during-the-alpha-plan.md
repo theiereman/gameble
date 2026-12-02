@@ -3,7 +3,7 @@ title: 'Duels grant no reward during the alpha'
 type: 'feature'
 ticket: '2'
 created: '2026-11-20'
-status: 'built'
+status: done
 baseline_revision: '57da342f8d2c7b14fdc965142c41efb1f9bcd3b5'
 route: 'oneshot'
 route_source: 'auto'

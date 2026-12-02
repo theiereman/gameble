@@ -3,7 +3,7 @@ title: 'ÉCHANGES opens on the market, friend traders keep their place, and the 
 type: 'feature'
 ticket: '3'
 created: '2026-11-20'
-status: 'built'
+status: done
 baseline_revision: '9daccbb6353b8a3397c5801df7edb849bba7a5dc'
 route: 'full'
 route_source: 'auto'

@@ -3,7 +3,7 @@ title: 'The order form shows what is for sale now and the order already placed'
 type: 'feature'
 ticket: '11'
 created: '2026-11-23'
-status: 'built'
+status: done
 baseline_revision: 'e9b9ce00730742e6bbf9bb9ab89b734b2c5bf4e6'
 route: 'full'
 route_source: 'auto'

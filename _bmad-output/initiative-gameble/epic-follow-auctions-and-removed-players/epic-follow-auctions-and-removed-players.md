@@ -4,6 +4,7 @@ key: ""
 type: epic
 title: "Following one's auctions, and removed players"
 parent: initiative-gameble
+status: done
 covers: ["CAP-31", "CAP-33"]
 after: []
 assignee: ""

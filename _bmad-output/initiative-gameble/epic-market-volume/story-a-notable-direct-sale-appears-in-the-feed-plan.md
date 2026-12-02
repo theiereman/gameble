@@ -3,7 +3,7 @@ title: 'A notable direct sale appears in the feed'
 type: 'feature'
 ticket: '10'
 created: '2026-11-23'
-status: 'built'
+status: done
 baseline_revision: '49a314d71e43bb9a9b6ab1da32c40a4fbd458d4e'
 route: 'full'
 route_source: 'auto'

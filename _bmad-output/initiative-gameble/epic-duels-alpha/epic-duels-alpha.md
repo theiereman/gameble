@@ -4,6 +4,7 @@ key: ""
 type: epic
 title: "Duels open to every player as an alpha that tests the rules"
 parent: initiative-gameble
+status: done
 covers: ["CAP-42", "CAP-50", "CAP-51"]
 after: []
 assignee: ""

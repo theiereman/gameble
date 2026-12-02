@@ -3,7 +3,7 @@ title: 'ÉDITIONS, the Annonce and Mettre en vente show the average price'
 type: 'feature'
 ticket: '3'
 created: '2026-11-10'
-status: 'built'
+status: done
 baseline_revision: '3391a5dfad379884a7060791b614ced305b93eba'
 route: 'full'
 route_source: 'auto'

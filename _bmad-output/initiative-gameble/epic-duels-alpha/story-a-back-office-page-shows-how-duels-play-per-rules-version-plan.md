@@ -3,7 +3,7 @@ title: 'A back-office page shows how duels play, per rules version'
 type: 'feature'
 ticket: '6'
 created: '2026-11-20'
-status: 'built'
+status: done
 baseline_revision: 'ba9cee48117fecaa2935090dc51b49c9de558054'
 route: 'full'
 route_source: 'auto'

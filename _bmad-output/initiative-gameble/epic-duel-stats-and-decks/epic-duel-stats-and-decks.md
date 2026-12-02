@@ -4,6 +4,7 @@ key: ""
 type: epic
 title: "Duel stats and decks"
 parent: initiative-gameble
+status: done
 covers: ["CAP-39", "CAP-40"]
 after: []
 assignee: ""

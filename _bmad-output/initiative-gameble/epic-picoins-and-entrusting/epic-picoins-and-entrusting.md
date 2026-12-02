@@ -4,6 +4,7 @@ key: ""
 type: epic
 title: "PiCoins and entrusting"
 parent: initiative-gameble
+status: done
 covers: ["CAP-29", "CAP-35"]
 after: []
 assignee: ""

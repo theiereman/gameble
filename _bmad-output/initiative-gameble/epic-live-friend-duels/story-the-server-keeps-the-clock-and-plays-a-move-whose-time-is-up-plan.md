@@ -3,7 +3,7 @@ title: 'The server keeps the clock and plays a move whose time is up'
 type: 'feature'
 ticket: '6'
 created: '2026-11-16'
-status: 'built'
+status: done
 baseline_revision: 'c7988f21'
 route: 'full'
 route_source: 'auto'

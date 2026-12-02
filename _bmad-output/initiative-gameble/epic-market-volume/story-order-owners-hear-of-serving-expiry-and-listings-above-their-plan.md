@@ -3,7 +3,7 @@ title: 'Order owners hear of serving, expiry and listings above their price'
 type: 'feature'
 ticket: '12'
 created: '2026-11-23'
-status: 'built'
+status: done
 baseline_revision: 'f824bca0c6ffc6e0b8e3c39b4780ae5bd394784d'
 route: 'full'
 route_source: 'auto'

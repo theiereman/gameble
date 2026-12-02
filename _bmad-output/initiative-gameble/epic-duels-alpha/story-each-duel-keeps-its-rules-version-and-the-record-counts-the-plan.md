@@ -3,7 +3,7 @@ title: 'Each duel keeps its rules version, and the record counts the rules in fo
 type: 'feature'
 ticket: '5'
 created: '2026-11-20'
-status: 'built'
+status: done
 baseline_revision: 'face9ca4b85a7ecb88de5c499a70ca115157a0c4'
 route: 'oneshot'
 route_source: 'auto'

@@ -3,7 +3,7 @@ title: 'The settings, orders and notices carry the rarity rules'
 type: 'feature'
 ticket: '1'
 created: '2026-11-24'
-status: 'built'
+status: done
 baseline_revision: '3aabe79241f8eb4d66eba6bd3663fafee9c416f7'
 route: 'oneshot'
 route_source: 'auto'

@@ -3,7 +3,7 @@ title: 'The phone duel screen calls, answers and reveals each round as designed'
 type: 'feature'
 ticket: '5'
 created: '2026-11-17'
-status: 'built'
+status: done
 baseline_revision: '1ec34832767fb89d1dca5f31dc16acd995657aba'
 route: 'full'
 route_source: 'auto'

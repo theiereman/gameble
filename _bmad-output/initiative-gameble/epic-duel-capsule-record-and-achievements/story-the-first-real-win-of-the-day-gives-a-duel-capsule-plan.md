@@ -3,7 +3,7 @@ title: 'The first real win of the day gives a duel capsule'
 type: 'feature'
 ticket: '1'
 created: '2026-11-17'
-status: 'built'
+status: done
 baseline_revision: '852d5a6f006c857f9f9fe2acbe331c4e1b8a4e4d'
 route: 'full'
 route_source: 'auto'

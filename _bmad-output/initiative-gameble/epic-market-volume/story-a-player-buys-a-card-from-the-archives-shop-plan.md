@@ -3,7 +3,7 @@ title: "A player buys a card from the Archives' shop"
 type: 'feature'
 ticket: '15'
 created: '2026-11-23'
-status: 'built'
+status: done
 baseline_revision: '6a3d65a734bc1a388ed551ce8667599d4dc37448'
 route: 'full'
 route_source: 'auto'

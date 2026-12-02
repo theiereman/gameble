@@ -3,7 +3,7 @@ title: 'The Archive shop caps what one player buys above Uncommon'
 type: 'feature'
 ticket: '4'
 created: '2026-11-24'
-status: 'built'
+status: done
 baseline_revision: '0bc2147aaa15b41986f04d4ba73460935f4b4598'
 route: 'full'
 route_source: 'auto'

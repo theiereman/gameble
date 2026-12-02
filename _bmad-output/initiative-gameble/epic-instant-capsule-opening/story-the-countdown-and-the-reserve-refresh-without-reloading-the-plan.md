@@ -3,7 +3,7 @@ title: 'The countdown and the reserve refresh without reloading the screen'
 type: 'feature'
 ticket: '5'
 created: '2026-11-06'
-status: 'built'
+status: done
 baseline_revision: 'ee136f34d9990bda775d5500c2e4a8934d5eb4ef'
 route: 'full'
 route_source: 'auto'

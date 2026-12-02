@@ -4,6 +4,7 @@ key: ""
 type: epic
 title: "The market splits by rarity"
 parent: initiative-gameble
+status: done
 covers: ["CAP-30", "CAP-45", "CAP-46", "CAP-47", "CAP-48"]
 after: []
 assignee: ""

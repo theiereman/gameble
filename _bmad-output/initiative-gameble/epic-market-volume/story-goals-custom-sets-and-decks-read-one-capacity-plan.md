@@ -3,7 +3,7 @@ title: 'Goals, custom sets and decks read one capacity'
 type: 'feature'
 ticket: '4'
 created: '2026-11-20'
-status: 'built'
+status: done
 baseline_revision: '392e76600b0e8b71c66729156a27a3323e2ffb7e'
 route: 'full'
 route_source: 'auto'

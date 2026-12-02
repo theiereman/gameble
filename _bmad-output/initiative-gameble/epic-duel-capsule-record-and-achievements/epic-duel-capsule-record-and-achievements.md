@@ -4,6 +4,7 @@ key: ""
 type: epic
 title: "Duel capsule, record and achievements"
 parent: initiative-gameble
+status: done
 covers: ["CAP-42", "CAP-17", "CAP-20"]
 after: []
 assignee: ""

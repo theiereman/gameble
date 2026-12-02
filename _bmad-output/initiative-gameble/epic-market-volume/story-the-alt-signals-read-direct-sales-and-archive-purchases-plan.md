@@ -3,7 +3,7 @@ title: 'The alt signals read direct sales and Archive purchases'
 type: 'feature'
 ticket: '19'
 created: '2026-11-23'
-status: 'built'
+status: done
 baseline_revision: 'ba6499b9e169301aed8ca8cdc493c1bea3fd0fab'
 route: 'oneshot'
 route_source: 'auto'

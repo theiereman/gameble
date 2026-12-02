@@ -4,6 +4,7 @@ key: ""
 type: epic
 title: "Live duels between friends"
 parent: initiative-gameble
+status: done
 covers: ["CAP-41"]
 after: []
 assignee: ""

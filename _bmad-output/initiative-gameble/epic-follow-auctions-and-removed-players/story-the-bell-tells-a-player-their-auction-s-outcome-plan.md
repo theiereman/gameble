@@ -3,7 +3,7 @@ title: 'The bell tells a player their auction''s outcome'
 type: 'feature'
 ticket: '4'
 created: '2026-11-10'
-status: 'built'
+status: done
 baseline_revision: 'beb2dc7ad2776ec1418d585483a850bd471a923c'
 route: 'full'
 route_source: 'auto'

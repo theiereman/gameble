@@ -3,7 +3,7 @@ title: 'The wanted refresh after an event runs in a job'
 type: 'refactor'
 ticket: '22'
 created: '2026-11-23'
-status: 'built'
+status: done
 baseline_revision: '6a3d65a734bc1a388ed551ce8667599d4dc37448'
 route: 'oneshot'
 route_source: 'auto'

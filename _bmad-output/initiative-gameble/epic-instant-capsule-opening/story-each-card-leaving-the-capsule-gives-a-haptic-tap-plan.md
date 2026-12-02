@@ -3,7 +3,7 @@ title: 'Each card leaving the capsule gives a haptic tap'
 type: 'feature'
 ticket: '1'
 created: '2026-11-06'
-status: 'built'
+status: done
 baseline_revision: '784255beddc20bfbf44c8fb1ba733652d164fd36'
 route: 'oneshot'
 route_source: 'auto'

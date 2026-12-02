@@ -10,7 +10,7 @@ assignee: ""
 risk: medium
 estimate: ""
 estimate_basis: ""
-status: in-progress
+status: done
 ---
 
 # Instant capsule opening

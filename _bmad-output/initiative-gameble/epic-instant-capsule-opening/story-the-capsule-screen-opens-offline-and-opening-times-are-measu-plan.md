@@ -3,7 +3,7 @@ title: 'The capsule screen opens offline and opening times are measured'
 type: 'feature'
 ticket: '6'
 created: '2026-11-06'
-status: 'built'
+status: done
 baseline_revision: 'a63698ffa59630869d5a367e7d1c418827d8a7bd'
 route: 'full'
 route_source: 'auto'

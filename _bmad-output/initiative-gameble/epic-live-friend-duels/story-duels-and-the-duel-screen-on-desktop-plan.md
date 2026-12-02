@@ -3,7 +3,7 @@ title: 'Duels and the duel screen on desktop'
 type: 'feature'
 ticket: 9
 created: '2026-11-17'
-status: 'built'
+status: done
 baseline_revision: '940317c64aa1a7d9c787a2f3e62497f71f7d07f9'
 route: 'oneshot'
 route_source: 'auto'

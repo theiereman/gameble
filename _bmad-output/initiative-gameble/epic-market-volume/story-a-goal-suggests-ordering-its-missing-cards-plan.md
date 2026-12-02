@@ -3,7 +3,7 @@ title: 'A goal suggests ordering its missing cards'
 type: 'feature'
 ticket: '18'
 created: '2026-11-23'
-status: 'built'
+status: done
 baseline_revision: 'ca6b31826d4b0b587bdf0832c56156932256dcc9'
 route: 'full'
 route_source: 'auto'

@@ -3,7 +3,7 @@ title: 'The capsule screen carries the next capsule of each reserve and opening 
 type: 'feature'
 ticket: '2'
 created: '2026-11-06'
-status: 'built'
+status: done
 baseline_revision: '44fbaf5ceeec4dec47cbbee4618b66309777959b'
 route: 'full'
 route_source: 'auto'

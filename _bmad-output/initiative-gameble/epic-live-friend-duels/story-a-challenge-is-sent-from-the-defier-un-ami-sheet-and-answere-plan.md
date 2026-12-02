@@ -3,7 +3,7 @@ title: 'A challenge is sent from the Défier un ami sheet and answered from a di
 type: 'feature'
 ticket: '4'
 created: '2026-11-16'
-status: 'built'
+status: done
 baseline_revision: '36b2bf677515b784b40912ff14fd80faf7b84c91'
 route: 'full'
 route_source: 'auto'

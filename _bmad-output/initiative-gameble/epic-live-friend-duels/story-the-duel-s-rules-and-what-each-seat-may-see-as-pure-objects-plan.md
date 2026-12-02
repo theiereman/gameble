@@ -3,7 +3,7 @@ title: "The duel's rules and what each seat may see, as pure objects over the du
 type: 'feature'
 ticket: '1'
 created: '2026-11-16'
-status: 'built'
+status: done
 baseline_revision: 'ae8b7b6be8607bee5b39ca472c56e4b0e339321c'
 route: 'full'
 route_source: 'auto'

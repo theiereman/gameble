@@ -3,7 +3,7 @@ title: 'An administrator prices the Archive cards and the slots'
 type: 'feature'
 ticket: '3'
 created: '2026-11-20'
-status: 'built'
+status: done
 baseline_revision: 'ae21a36542b1522663c28af4746692cb72a736d6'
 route: 'full'
 route_source: 'auto'

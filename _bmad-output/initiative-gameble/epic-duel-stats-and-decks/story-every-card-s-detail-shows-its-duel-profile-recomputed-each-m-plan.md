@@ -3,7 +3,7 @@ title: "Every card's detail shows its duel profile, recomputed each Monday"
 type: 'feature'
 ticket: '1'
 created: '2026-11-15'
-status: 'built'
+status: done
 baseline_revision: 'a41c6f968404a070d7aa45ccbce57ce8be091f87'
 route: 'full'
 route_source: 'auto'

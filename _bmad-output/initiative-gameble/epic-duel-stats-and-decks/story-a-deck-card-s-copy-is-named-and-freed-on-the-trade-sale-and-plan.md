@@ -3,7 +3,7 @@ title: "A deck card's copy is named and freed on the trade, sale and entrust scr
 type: 'feature'
 ticket: '5'
 created: '2026-11-15'
-status: 'built'
+status: done
 baseline_revision: '50909e25e483d9462db146b5967be2c7375f63b0'
 route: 'full'
 route_source: 'auto'

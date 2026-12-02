@@ -3,7 +3,7 @@ title: 'Each card of a trade shows its edition''s average price'
 type: 'feature'
 ticket: '12'
 created: '2026-11-13'
-status: 'built'
+status: done
 baseline_revision: '368858f7d5f39b076e0f593c17d8d0e5a61e4a5e'
 route: 'full'
 route_source: 'auto'

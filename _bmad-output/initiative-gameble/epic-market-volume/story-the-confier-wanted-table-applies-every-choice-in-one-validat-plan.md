@@ -3,7 +3,7 @@ title: 'The Confier wanted table applies every choice in one validation'
 type: 'feature'
 ticket: '8'
 created: '2026-11-20'
-status: 'built'
+status: done
 baseline_revision: '91affd6fc8768c4ce6a5e48b59fed8f365baba81'
 route: 'full'
 route_source: 'auto'

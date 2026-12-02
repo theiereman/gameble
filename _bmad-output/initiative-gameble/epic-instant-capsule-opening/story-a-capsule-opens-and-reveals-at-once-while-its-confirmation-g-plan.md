@@ -3,7 +3,7 @@ title: 'A capsule opens and reveals at once while its confirmation goes in the b
 type: 'feature'
 ticket: '3'
 created: '2026-11-06'
-status: 'built'
+status: done
 baseline_revision: '8a628d2e611b7d4e5357c4521a592432924abc47'
 route: 'full'
 route_source: 'auto'

@@ -3,7 +3,7 @@ title: 'A holder sells a copy to the best order from Mettre en vente'
 type: 'feature'
 ticket: '7'
 created: '2026-11-20'
-status: 'built'
+status: done
 baseline_revision: 'fac0d398540a60ca63e072e65229750acf062210'
 route: 'full'
 route_source: 'auto'

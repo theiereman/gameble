@@ -3,7 +3,7 @@ title: 'The alt-signal refresh writes tied accounts'
 type: 'feature'
 ticket: '5'
 created: '2026-11-20'
-status: 'built'
+status: done
 baseline_revision: '392e76600b0e8b71c66729156a27a3323e2ffb7e'
 route: 'oneshot'
 route_source: 'auto'

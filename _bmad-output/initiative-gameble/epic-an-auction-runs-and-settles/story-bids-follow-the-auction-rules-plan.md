@@ -3,7 +3,7 @@ title: 'Bids follow the auction rules'
 type: 'feature'
 ticket: '4'
 created: '2026-11-10'
-status: 'built'
+status: done
 baseline_revision: '579532637b130be63c1c49b044afb9ff5190069e'
 route: 'full'
 route_source: 'auto'

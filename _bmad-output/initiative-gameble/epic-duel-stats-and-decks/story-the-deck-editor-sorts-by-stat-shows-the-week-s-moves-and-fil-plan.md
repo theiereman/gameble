@@ -3,7 +3,7 @@ title: "The deck editor sorts by stat, shows the week's moves and fills the gaps
 type: 'feature'
 ticket: '4'
 created: '2026-11-15'
-status: 'built'
+status: done
 baseline_revision: 'd067ac33c9fe8e021e76eb4749421f0e066a70db'
 route: 'full'
 route_source: 'auto'

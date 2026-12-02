@@ -3,7 +3,7 @@ title: 'Two friends play a whole duel to its result on a plain duel screen'
 type: 'feature'
 ticket: '2'
 created: '2026-11-16'
-status: 'built'
+status: done
 baseline_revision: 'f33c0fd43a0cc4fd12570480d2314b95f54cbb95'
 route: 'full'
 route_source: 'auto'

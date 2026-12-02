@@ -3,7 +3,7 @@ title: 'Each night writes the economy''s daily snapshot'
 type: 'feature'
 ticket: '2'
 created: '2026-11-10'
-status: 'built'
+status: done
 baseline_revision: '24beb5709830e77166d8cc9167727d33f5bacbd5'
 route: 'full'
 route_source: 'auto'

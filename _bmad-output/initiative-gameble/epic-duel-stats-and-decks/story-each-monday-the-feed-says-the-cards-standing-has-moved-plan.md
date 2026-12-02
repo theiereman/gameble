@@ -3,7 +3,7 @@ title: "Each Monday the feed says the cards' standing has moved"
 type: 'feature'
 ticket: '6'
 created: '2026-11-15'
-status: 'built'
+status: done
 baseline_revision: 'ad7a35b8a96e5df49b121f8cebc741ef6f17828b'
 route: 'full'
 route_source: 'auto'

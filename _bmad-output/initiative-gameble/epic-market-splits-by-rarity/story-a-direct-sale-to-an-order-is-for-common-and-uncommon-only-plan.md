@@ -3,7 +3,7 @@ title: 'A direct sale to an order is for Common and Uncommon only'
 type: 'feature'
 ticket: '3'
 created: '2026-11-24'
-status: 'built'
+status: done
 baseline_revision: '69c8facca0a457bbdf9b62786e2acb335aaf63d1'
 route: 'full'
 route_source: 'auto'

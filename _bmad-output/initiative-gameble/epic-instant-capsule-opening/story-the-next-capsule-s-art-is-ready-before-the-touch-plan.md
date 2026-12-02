@@ -3,7 +3,7 @@ title: 'The next capsule''s art is ready before the touch'
 type: 'feature'
 ticket: '4'
 created: '2026-11-06'
-status: 'built'
+status: done
 baseline_revision: '1c20fb523ae4ce15b9a822f7098852f186d04128'
 route: 'full'
 route_source: 'auto'

@@ -4,6 +4,7 @@ key: ""
 type: epic
 title: "Economy charts"
 parent: initiative-gameble
+status: done
 covers: ["CAP-34", "CAP-36", "CAP-38"]
 after: []
 assignee: ""
