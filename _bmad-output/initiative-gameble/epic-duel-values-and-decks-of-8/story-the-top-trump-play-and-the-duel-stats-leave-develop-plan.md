@@ -35,3 +35,15 @@ deferred: []
 ## Implementation Notes
 
 (append-only)
+
+## Review Triage Log
+
+### 2026-12-02 — Review pass
+- findings: 10 — no patch now, all deferred to the story that owns them
+  - `[defer]` active version-1 duels stay active, with badge, bell line and dead resume link — story 50.2 ends every open version-1 duel at deploy.
+  - `[defer]` removed player's active duel keeps the player id — same step, plus the removed-players story (50.7).
+  - `[defer]` no test of `ReleaseDuelSeats` and `LapseChallenge` through player removal — 50.7, when v2 seats return.
+  - `[defer]` queued Solid Queue rows naming removed jobs (`DuelAbsenceJob`, `DuelStreamJob`, `PracticeBotJob`, `ComputeDuelStatsJob`) — deploy step 49.8 must clear them before the new code runs.
+  - `[defer]` dead `DuelClock` constants, unused duel events, dead CSS selectors and orphaned locale keys — sweeps 49.9 and 50.9.
+  - `[defer]` persisted `duel_stats` feed rows and removed event types in the event store — contract release.
+  - `[accept]` thin coverage of finished version-1 duel pages — covered by controller and screen tests.
