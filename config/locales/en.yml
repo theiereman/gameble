@@ -2055,6 +2055,13 @@ en:
     challenge:
       button: Challenge a friend
       cancel: Cancel the challenge
+      deferred:
+        days:
+          one: "1 day per shot"
+          other: "%{count} days per shot"
+        days_label: Days per shot
+        heading: Deferred
+        send: SEND
       invited: "%{name} challenged you."
       no_deck: You need a deck of 8 cards with attack and defence to challenge a friend.
       no_friends: None of your friends can receive a challenge right now. A friend must have a page open and not be in a duel.
@@ -2346,6 +2353,7 @@ en:
       no_pack_available: Your reserve is empty. The next capsule is on its way.
       no_season: No season of cards is open yet. Come back later for the daily capsule.
       not_a_friend: This player is not one of your friends.
+      invalid_days: A deferred duel allows 1, 2 or 3 days per shot.
       friend_busy: This friend is already in a duel or has a challenge waiting.
       friend_unavailable: This friend is not online right now.
       friend_unreachable: This friend cannot receive a challenge right now.

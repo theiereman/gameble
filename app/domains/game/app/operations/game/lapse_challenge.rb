@@ -7,7 +7,8 @@ module Game
 
       transaction do
         duel, seats = lock_duel(duel)
-        step due(DuelClock::CHALLENGE_STATES, duel, seats, move_number)
+        step due(DuelClock::LAPSABLE, duel, seats, move_number)
+        step(DuelClock.new(duel, seats.values).action(Time.current) == :lapse ? Success() : Failure(:not_due))
         step lapse(player, duel, seats)
         duel
       end

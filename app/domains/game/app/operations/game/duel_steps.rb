@@ -25,11 +25,11 @@ module Game
       seats.each_value { it.update!(player_id: nil) if deleted.include?(it.player_id) }
     end
 
-    def end_challenge(state, event, player, duel, seats)
-      return Failure(:not_your_move) unless DuelClock::CHALLENGE_STATES.include?(duel.state)
+    def end_challenge(state, event, player, duel, seats, open: DuelClock::CHALLENGE_STATES)
+      return Failure(:not_your_move) unless open.include?(duel.state)
 
       ReleaseStakes.new.call(player:, duel:)
-      duel.update!(state:, ended_at: Time.current, move_number: next_move(duel))
+      duel.update!(state:, ended_at: Time.current, move_number: next_move(duel), started_at: nil, first_caller: nil)
       close_seats(event, player, duel, seats)
     end
 
@@ -40,7 +40,7 @@ module Game
       published
     end
 
-    def lapse(player, duel, seats) = end_challenge("lapsed", DuelChallengeLapsed, player, duel, seats)
+    def lapse(player, duel, seats) = end_challenge("lapsed", DuelChallengeLapsed, player, duel, seats, open: DuelClock::LAPSABLE)
 
     def due(state, duel, seats, move_number)
       current = Array(state).include?(duel.state) && duel.move_number == move_number && DuelClock.new(duel, seats.values).due?(Time.current)

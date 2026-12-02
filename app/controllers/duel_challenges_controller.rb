@@ -6,7 +6,7 @@ class DuelChallengesController < ApplicationController
     stake = staked_sides
     return failed(Game::ChallengeFriend, stake, duels_path) if stake.failure?
 
-    result = Game::ChallengeFriend.new.call(player: current_player, friend_token: params[:friend_token], stake: stake.value!)
+    result = Game::ChallengeFriend.new.call(player: current_player, friend_token: params[:friend_token], stake: stake.value!, days: params[:days].presence && Integer(params[:days].to_s, exception: false).to_i)
     return failed(Game::ChallengeFriend, result, duels_path) if result.failure?
 
     redirect_to duel_path(token: result.value!.token), status: :see_other

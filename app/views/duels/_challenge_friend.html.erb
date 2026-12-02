@@ -36,6 +36,24 @@
           <% end %>
         </ul>
       <% end %>
+      <% if sheet.deferred_friends.any? %>
+        <h3 class="duel-sheet__reason"><%= t("duels.challenge.deferred.heading") %></h3>
+        <ul class="duel-online__list">
+          <% sheet.deferred_friends.each do |friend| %>
+            <li class="duel-online__row">
+              <span class="duel-choice">
+                <%= player_avatar(friend, class_name: "duel-choice__avatar") %>
+                <span class="duel-choice__text"><%= friend_name(friend) %></span>
+              </span>
+              <%= form_with url: duel_challenges_path, method: :post do |form| %>
+                <%= form.hidden_field :friend_token, value: friend.token %>
+                <%= form.select :days, Game::DuelClock::DEFERRED_SHOT_DAYS.map { [ t("duels.challenge.deferred.days", count: it), it ] }, {}, "aria-label": t("duels.challenge.deferred.days_label") %>
+                <%= render ButtonComponent.new(size: :small, type: :submit) do %><%= t("duels.challenge.deferred.send") %><% end %>
+              <% end %>
+            </li>
+          <% end %>
+        </ul>
+      <% end %>
     <% end %>
   <% else %>
     <%= render ButtonComponent.new(variant: :secondary, disabled: true, describedby: "duel-challenge-reason") do %><%= t("duels.challenge.button") %><% end %>

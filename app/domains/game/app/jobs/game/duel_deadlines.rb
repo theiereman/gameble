@@ -25,7 +25,7 @@ module Game
 
     def self.requeue(duel, clock)
       at = clock.deadline
-      return unless duel.state == "active" && clock.live? && at && at > Time.current
+      return unless duel.state == "active" && !duel.practice? && at && at > Time.current
 
       DuelDeadlineJob.set(wait_until: at + DuelClock::JOB_DELAY).perform_later(duel.token, duel.move_number)
     end

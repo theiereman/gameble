@@ -30,7 +30,7 @@ module Game
 
       reserve(lines, holdings, now)
       mine.update_all(reserved_at: now, updated_at: now)
-      duel.update!(state: "accepted", opponent_cards: snapshot(deck), move_number: next_move(duel), move_deadline_at: now + DuelClock::ACCEPT)
+      duel.update!(state: "accepted", opponent_cards: snapshot(deck), move_number: next_move(duel), move_deadline_at: duel.deferred? ? duel.move_deadline_at : now + DuelClock::ACCEPT)
       seats[:opponent].update!(deck_token: deck.deck_token)
       Success()
     end
@@ -38,7 +38,7 @@ module Game
     def start(duel, seats, deck, first)
       lives = lives_for(first)
       duel.update!(state: "active", started_at: Time.current, first_caller: first.to_s, shooter: first.to_s, challenger_life: lives[:challenger],
-        opponent_life: lives[:opponent], opponent_cards: snapshot(deck), move_number: next_move(duel), move_deadline_at: (Time.current + DuelClock::SHOT if duel.mode == "live"))
+        opponent_life: lives[:opponent], opponent_cards: snapshot(deck), move_number: next_move(duel), move_deadline_at: duel.mode == "live" ? Time.current + DuelClock::SHOT : duel.move_deadline_at)
       seats[:opponent].update!(status: "seated", deck_token: deck.deck_token)
       enqueue_deadline(duel) if duel.move_deadline_at
     end

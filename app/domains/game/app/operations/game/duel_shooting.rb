@@ -85,6 +85,8 @@ module Game
       return if after.over?
       return Time.current + BOT_DELAY if bot_to_shoot?(duel, after)
 
+      return Time.current + duel.shot_days.days if duel.mode == "deferred"
+
       Time.current + DuelClock::SHOT + (shot && !shot.pass? ? DuelClock::STAGING : 0.seconds) if duel.mode == "live"
     end
 

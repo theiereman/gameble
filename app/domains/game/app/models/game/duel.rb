@@ -13,6 +13,8 @@ module Game
 
     def started? = state == "active" || state == "finished"
 
+    def deferred? = mode == "deferred"
+
     def practice? = mode == "practice"
 
     def shooting? = rules_version == DuelRules::V2::VERSION

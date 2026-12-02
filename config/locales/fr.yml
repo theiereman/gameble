@@ -4851,6 +4851,14 @@ fr:
     challenge:
       button: "Défier un ami"
       cancel: "Annuler le défi"
+      deferred:
+        days:
+          one: "1 jour par tir"
+          other: "%{count} jours par tir"
+          zero: "0 jour par tir"
+        days_label: "Jours par tir"
+        heading: "DIFFÉRÉ"
+        send: "ENVOYER"
       invited: "%{name} vous a défié."
       no_deck: "Il vous faut un deck de 8 cartes avec attaque et défense pour défier un ami."
       no_friends: "Aucun de vos amis ne peut recevoir un défi pour l'instant. Un ami doit avoir une page ouverte et ne pas être en duel."
@@ -5405,6 +5413,7 @@ fr:
       unknown_player: "Ce lien d'invitation n'est pas valide."
       already_friends: "Vous êtes déjà amis."
       not_a_friend: "Ce joueur ne fait pas partie de vos amis."
+      invalid_days: "Un duel différé laisse 1, 2 ou 3 jours par tir."
       friend_busy: "Cet ami est déjà en duel ou a déjà un défi en attente."
       friend_unavailable: "Cet ami n'est pas en ligne pour l'instant."
       friend_unreachable: "Cet ami ne peut pas recevoir de défi pour l'instant."
