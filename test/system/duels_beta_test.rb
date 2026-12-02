@@ -36,6 +36,9 @@ class DuelsBetaTest < ApplicationSystemTestCase
     find(".tab-bar a.tab-bar__tab[href='/en/duels']").click
     assert_selector ".beta-banner__warning", text: /Your games are analysed to balance the rules\.\z/
 
+    visit duels_path(locale: :fr)
+    assert_selector ".beta-banner .beta-tag", text: "BÊTA"
+
     visit brother_path(locale: :en, token: @friend.token)
     assert_selector ".profile-figure", text: /Capsules opened/i
     assert_no_selector ".profile-figure", text: /Duel/i
