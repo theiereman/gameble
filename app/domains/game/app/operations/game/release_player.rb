@@ -6,6 +6,7 @@ module Game
       transaction do
         step DropFriendsAndTrades.new.call(player:)
         BankLock.acquire(player.id)
+        step LoseByRemoval.new.call(player:)
         step ReleaseDuelSeats.new.call(player:)
         Market::Notice.where(player_id: player.id).delete_all
         Market::AltSignal.where(account_id: player.id).or(Market::AltSignal.where(other_account_id: player.id)).delete_all

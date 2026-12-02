@@ -37,9 +37,9 @@ module Game
 
     def engine_state
       state = DuelRules::V2.replay(engine_start, engine_shots)
-      return state if state.over? || ending != "absence"
+      return state if state.over? || !%w[absence removed].include?(ending)
 
-      DuelRules::V2.lose(state, DuelRules::V2.other(result.to_sym), :absence)
+      DuelRules::V2.lose(state, DuelRules::V2.other(result.to_sym), ending.to_sym)
     end
 
     private
