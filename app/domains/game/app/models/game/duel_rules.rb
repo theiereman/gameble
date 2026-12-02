@@ -15,6 +15,8 @@ module Game
 
     NO_POINT = Outcome.new(winner: nil, decided_on_value: false, margin: BigDecimal(0))
 
+    def self.for(version) = { VERSION => self, V2::VERSION => V2 }.fetch(version)
+
     def self.other(role) = role.to_sym == :challenger ? :opponent : :challenger
 
     def self.caller(round, first_caller)
