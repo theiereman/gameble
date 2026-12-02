@@ -47,12 +47,28 @@ class Game::ServiceStarTest < ActiveSupport::TestCase
     assert_equal [ nil, nil, nil, nil, 1 ], star.rows.map(&:seat_season)
   end
 
-  test "a seat of an earlier season is no longer shown" do
+  test "a seat of an earlier season is no longer shown once the next season is awarded, and stays while it is not" do
     wear_post(@member, grade: 3)
     Game::ServiceSeat.create!(service: "strategy", season_number: 1, player_id: @member.id)
     Catalog::Season.create!(status: :published, number: 2, published_at: Time.current)
 
+    assert_equal [ nil, nil, nil, nil, 1 ], Game::ServiceStar.for(@member, @stranger).rows.map(&:seat_season)
+
+    Game::ServiceSeat.create!(service: "strategy", season_number: 2)
+
     assert_equal [ nil ], Game::ServiceStar.for(@member, @stranger).rows.map(&:seat_season).uniq
+  end
+
+  test "the stored worn service is carried apart from the title shown" do
+    wear_post(@member, grade: 3)
+    stand(@member, Game::Services::KEYS.index_with { [ 4, 10 ] })
+    Game::PlayerState.where(player_id: @member.id).update_all(title_display: "none")
+
+    star = Game::ServiceStar.for(@member, @member)
+
+    assert_nil star.title
+    assert_nil star.worn_service
+    assert_equal "archives", star.post_service
   end
 
   test "a member never measured has rows without figures and is not measured" do

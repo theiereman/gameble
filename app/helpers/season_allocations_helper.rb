@@ -4,8 +4,8 @@ module SeasonAllocationsHelper
   end
 
   def allocation_seat_holder(member)
-    return t("season_allocations.show.committee.vacant") unless member.player
+    return t("season_allocations.show.committee.vacant") unless member.held
 
-    Accounts::PersonaName.clean(member.player.persona_name) || t("feeds.show.nameless")
+    (Accounts::PersonaName.clean(member.player.persona_name) if member.player) || t("feeds.show.nameless")
   end
 end

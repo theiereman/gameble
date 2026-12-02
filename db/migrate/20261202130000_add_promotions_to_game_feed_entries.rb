@@ -1,6 +1,3 @@
-# A member's promotion to grade 3 or more is a feed entry naming the service
-# and grade, a promotion to grade 2 a notice in the member's bell alone, and
-# the Direction's one reorganisation of services a feed entry by no player.
 class AddPromotionsToGameFeedEntries < ActiveRecord::Migration[8.1]
   SERVICES = "service = 'archives' OR service = 'bourse' OR service = 'exchanges' OR service = 'exploration' OR service = 'strategy'".freeze
 

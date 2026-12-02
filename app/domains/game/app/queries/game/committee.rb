@@ -1,13 +1,16 @@
 module Game
   module Committee
-    Member = Data.define(:service, :player)
+    Member = Data.define(:service, :player, :held)
 
-    def self.call(season_number)
+    def self.call(season_number, viewer:)
       holders = ServiceSeat.where(season_number:).pluck(:service, :player_id).to_h
       return [] if holders.empty?
 
-      players = Accounts::Player.in_good_standing.where(id: holders.values.compact).index_by(&:id)
-      Services::KEYS.map { Member.new(service: it, player: players[holders[it]]) }
+      players = Accounts::Player.where(id: holders.values.compact).index_by(&:id)
+      Services::KEYS.map do |service|
+        player = players[holders[service]]
+        Member.new(service:, player: (player if Visibility.visible?(viewer, player)), held: !holders[service].nil?)
+      end
     end
   end
 end

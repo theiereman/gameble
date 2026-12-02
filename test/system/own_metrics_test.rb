@@ -1,14 +1,15 @@
 require "application_system_test_case"
 require_relative "../support/active_titles"
+require_relative "../support/market"
 require_relative "../support/steam_sign_in"
 
-# The owner's own-metrics panel on their profile: drawn by the browser from
-# server-rendered HTML, on a desktop and on a phone.
 class OwnMetricsTest < ApplicationSystemTestCase
   include ActiveTitles
+  include MarketSettings
   include SteamSignIn
 
   PHONE = [ 390, 844 ].freeze
+  NARROW_PHONE = [ 320, 700 ].freeze
 
   setup do
     @owner = accounts_players(:player)
@@ -38,6 +39,25 @@ class OwnMetricsTest < ApplicationSystemTestCase
 
   def box(selector) = evaluate_script("(() => { const r = document.querySelector(#{selector.to_json}).getBoundingClientRect(); return [r.width, r.height]; })()")
 
+  def assert_box_larger_than(selector, width:, height:)
+    eventually("#{selector} should be drawn at least #{width} by #{height}") { box(selector).then { |drawn_width, drawn_height| drawn_width > width && drawn_height > height } }
+  end
+
+  def assert_no_overflow(selector)
+    eventually("#{selector} should not overflow") { !evaluate_script("document.querySelector(#{selector.to_json}).scrollWidth > document.querySelector(#{selector.to_json}).clientWidth") }
+    eventually("the page should not scroll sideways") { !evaluate_script("document.documentElement.scrollWidth > window.innerWidth") }
+  end
+
+  def race_in_bourse(owner_turnover:, rival_turnover:)
+    rival = accounts_players(:moderator)
+    [ @owner, rival ].each { Game::ServiceGrade.create!(player_id: it.id, service: "bourse", grade: 3) }
+    Game::PlayerState.where(player_id: @owner.id).update_all(worn_service: "bourse")
+    settings = open_market!
+    { @owner => owner_turnover, rival => rival_turnover }.each do |player, amount|
+      Game::Market::LedgerEntry.create!(player_id: player.id, kind: "sale", available_delta: amount, settings_id: settings.id, created_at: 1.hour.ago)
+    end
+  end
+
   test "the owner reads the career, the gauges with their rise, the mutation and the evolution on Moi" do
     visit me_path(locale: :fr)
 
@@ -50,13 +70,9 @@ class OwnMetricsTest < ApplicationSystemTestCase
       assert_selector ".own-metrics__big--text", text: "Bourse"
       assert_selector ".own-metrics__marks li", text: "promotion, Archiviste"
     end
-    width, height = box(".own-metrics__gauge")
-    assert_operator width, :>, 100
-    assert_operator height, :>, 20
-    width, height = box(".own-metrics__chart")
-    assert_operator width, :>, 100
-    assert_operator height, :>, 50
-    assert_equal 0, evaluate_script("document.querySelectorAll('.own-metrics [style]').length")
+    assert_box_larger_than ".own-metrics__gauge", width: 100, height: 20
+    assert_box_larger_than ".own-metrics__chart", width: 100, height: 50
+    assert_no_selector ".own-metrics [style]", visible: :all
   end
 
   test "on a phone the cards stack in one column and nothing overflows the screen" do
@@ -65,10 +81,8 @@ class OwnMetricsTest < ApplicationSystemTestCase
     visit me_path(locale: :fr)
 
     assert_selector ".own-metrics__card", count: 3
-    columns = evaluate_script("getComputedStyle(document.querySelector('.own-metrics__cards')).gridTemplateColumns.split(' ').length")
-    assert_equal 1, columns
-    assert_equal false, evaluate_script("document.documentElement.scrollWidth > window.innerWidth")
-    assert_equal false, evaluate_script("document.querySelector('.own-metrics').scrollWidth > document.querySelector('.own-metrics').clientWidth")
+    eventually("the cards should stack in one column") { evaluate_script("getComputedStyle(document.querySelector('.own-metrics__cards')).gridTemplateColumns.split(' ').length") == 1 }
+    assert_no_overflow ".own-metrics"
   end
 
   test "the race card lists the number one and the owner with their bars on a desktop" do
@@ -80,10 +94,8 @@ class OwnMetricsTest < ApplicationSystemTestCase
       assert_selector ".own-metrics__racer--me .own-metrics__racer-name", text: "Vous"
       assert_selector ".own-metrics__status", text: "Bo a 2 sets complétés d'avance sur vous."
     end
-    width, height = box(".own-metrics__racer--me .own-metrics__bar")
-    assert_operator width, :>, 50
-    assert_operator height, :>, 2
-    assert_equal 0, evaluate_script("document.querySelectorAll('.own-metrics__race [style]').length")
+    assert_box_larger_than ".own-metrics__racer--me .own-metrics__bar", width: 50, height: 2
+    assert_no_selector ".own-metrics__race [style]", visible: :all
   end
 
   test "on a phone the race rows put the bar under the name and nothing overflows" do
@@ -92,10 +104,30 @@ class OwnMetricsTest < ApplicationSystemTestCase
     visit me_path(locale: :fr)
 
     assert_selector ".own-metrics__racer", count: 2
-    below = evaluate_script("(() => { const row = document.querySelector('.own-metrics__racer'); return row.querySelector('.own-metrics__bar').getBoundingClientRect().top >= row.querySelector('.own-metrics__racer-name').getBoundingClientRect().bottom; })()")
-    assert below
-    assert_equal false, evaluate_script("document.documentElement.scrollWidth > window.innerWidth")
-    assert_equal false, evaluate_script("document.querySelector('.own-metrics__race').scrollWidth > document.querySelector('.own-metrics__race').clientWidth")
+    eventually("the bar should sit under the name") do
+      evaluate_script("(() => { const row = document.querySelector('.own-metrics__racer'); return row.querySelector('.own-metrics__bar').getBoundingClientRect().top >= row.querySelector('.own-metrics__racer-name').getBoundingClientRect().bottom; })()")
+    end
+    assert_no_overflow ".own-metrics__race"
+  end
+
+  test "at 320 pixels a long turnover figure wraps under the name and neither overflows nor crushes it" do
+    race_in_bourse(owner_turnover: 987_654_321, rival_turnover: 1_234_567_890)
+    resize_to(*NARROW_PHONE)
+
+    visit me_path(locale: :fr)
+
+    assert_selector ".own-metrics__racer-figure", text: "PiCoins", count: 2
+    eventually("each figure should sit inside its row and under the name") do
+      evaluate_script(<<~JS)
+        [...document.querySelectorAll('.own-metrics__racer')].every((row) => {
+          const box = row.getBoundingClientRect();
+          const figure = row.querySelector('.own-metrics__racer-figure').getBoundingClientRect();
+          const name = row.querySelector('.own-metrics__racer-name').getBoundingClientRect();
+          return figure.right <= box.right + 0.5 && figure.left >= box.left && figure.top >= name.bottom && name.width > 80;
+        })
+      JS
+    end
+    assert_no_overflow ".own-metrics__race"
   end
 
   test "a visitor on the owner's public page sees no indicators" do

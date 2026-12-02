@@ -45,7 +45,7 @@ class ActiveTitleDisplayTest < ActionDispatch::IntegrationTest
     claim_days(@bob, 14)
     complete_sets(@bob, 1)
     claim_days(@alice, 1)
-    Game::GradeMembersJob.perform_now
+    grade_members
 
     get brother_path(locale: :en, token: @bob.token)
     assert_equal [ "Junior Archivist" ], shown(".profile-band .profile-title")
@@ -64,7 +64,7 @@ class ActiveTitleDisplayTest < ActionDispatch::IntegrationTest
   test "a member with no daily bonus in 30 days shows no post" do
     claim_days(@bob, 14, last: 31.days.ago.utc.to_date)
     complete_sets(@bob, 1)
-    Game::GradeMembersJob.perform_now(now: 31.days.ago)
+    grade_members(now: 31.days.ago)
     assert Game::ServiceGrade.exists?(player_id: @bob.id)
 
     get brother_path(locale: :en, token: @bob.token)

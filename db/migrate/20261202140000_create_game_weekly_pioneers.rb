@@ -1,5 +1,3 @@
-# Each closed week's first player on the pioneer ranking, frozen on the
-# Monday after so a later ban does not reshuffle it.
 class CreateGameWeeklyPioneers < ActiveRecord::Migration[8.1]
   def change
     create_table :game_weekly_pioneers do |t|

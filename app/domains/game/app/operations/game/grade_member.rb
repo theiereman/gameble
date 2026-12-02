@@ -7,7 +7,7 @@ module Game
         step lock_bank(player)
         stored = ServiceGrade.where(player_id: player.id).pluck(:service, :grade).to_h
         raised = grades.select { |service, grade| grade > stored.fetch(service, 1) }
-        step promote(player, raised, stored.merge(raised), retroactive) unless raised.empty?
+        step promote(player, raised, stored.merge(raised), retroactive || stored.empty?) unless raised.empty?
         raised
       end
     end

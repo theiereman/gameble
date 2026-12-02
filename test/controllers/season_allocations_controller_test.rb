@@ -212,13 +212,32 @@ class SeasonAllocationsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#allocation-committee-heading", "Comité de direction, saison 2"
     assert_select "section[aria-labelledby=allocation-received-heading] ~ section[aria-labelledby=allocation-committee-heading]"
     rows = css_select("[aria-labelledby=allocation-committee-heading] .allocation-row").map { it.text.squish }
-    assert_equal [ "Max · Direction des Archives", "Poste vacant · Direction de la Bourse", "Joueur sans nom · Direction des échanges",
+    assert_equal [ "Max · Direction des Archives", "Joueur sans nom · Direction de la Bourse", "Joueur sans nom · Direction des échanges",
       "Poste vacant · Direction de l'Exploration", "Poste vacant · Direction de la Stratégie" ], rows
 
     get season_allocation_path(locale: :en)
 
     assert_select "#allocation-committee-heading", "Executive Committee, season 2"
     assert_select "[aria-labelledby=allocation-committee-heading] .allocation-row", text: "Vacant post · Director of Strategy"
+  end
+
+  test "a holder whose profile the member cannot see reads nameless, a public or befriended one by name, and the seat is never vacant" do
+    private_holder = accounts_players(:moderator)
+    private_holder.update!(persona_name: "Max", visibility: "private")
+    friend = accounts_players(:administrator)
+    friend.update!(persona_name: "Ada", visibility: "friends_only")
+    low, high = [ @player.id, friend.id ].minmax
+    Game::Friendship.create!(low_player_id: low, high_player_id: high)
+    Game::ServiceSeat.insert_all!(Game::Services::KEYS.map { { service: it, season_number: 2 } })
+    Game::ServiceSeat.where(service: "archives").update_all(player_id: private_holder.id)
+    Game::ServiceSeat.where(service: "bourse").update_all(player_id: friend.id)
+    sign_in(@player)
+
+    get season_allocation_path(locale: :fr)
+
+    rows = css_select("[aria-labelledby=allocation-committee-heading] .allocation-row").map { it.text.squish }
+    assert_equal [ "Joueur sans nom · Direction des Archives", "Ada · Direction de la Bourse" ], rows.first(2)
+    assert_no_match(/Max/, response.body)
   end
 
   test "the Executive Committee section is omitted while the new season has no seats" do

@@ -57,11 +57,22 @@ namespace :game do
   task grade_members_first_run: :environment do
     if Game::FeedEntry.reorganised?
       puts "game:grade_members_first_run: the reorganisation is already announced; the nightly run grades the members"
+    elsif Game::GradeMembersJob.perform_now == :below_cohort
+      puts "game:grade_members_first_run: fewer than #{Game::Services::MINIMUM_COHORT} active members; the nightly run grades them once the cohort is reached"
+    elsif Game::FeedEntry.reorganised?
+      puts "game:grade_members_first_run: #{Game::ServiceGrade.distinct.count(:player_id)} member(s) hold a grade, the reorganisation announced"
     else
-      Game::GradeMembersJob.perform_now
-      outcome = Game::FeedEntry.reorganised? ? "the reorganisation announced" : "a member failed, so the next run stays silent and announces the reorganisation"
-      puts "game:grade_members_first_run: #{Game::ServiceGrade.distinct.count(:player_id)} member(s) hold a grade, #{outcome}"
+      abort "game:grade_members_first_run: grading did not complete for every member (failures reported to the error tracker); fix them and rerun"
     end
+  end
+
+  desc "Runs Game::BackfillWeeklyPioneers now: the first of the pioneer ranking named for every past week still unnamed, granting the achievement; idempotent, and a failure is reported without stopping the boot"
+  task backfill_weekly_pioneers: :environment do
+    named = Game::BackfillWeeklyPioneers.new.call.value!
+    puts "game:backfill_weekly_pioneers: #{named} week(s) named"
+  rescue StandardError => error
+    Rails.error.report(error)
+    puts "game:backfill_weekly_pioneers: failed (reported to the error tracker); the next boot names the weeks still missing"
   end
 
   desc "Creates the first, closed market settings version if there is none; idempotent"

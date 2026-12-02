@@ -336,6 +336,60 @@ class OwnMetricsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".own-metrics__race .own-metrics__status", "À égalité avec Bo, mais vous passez devant au plus ancien dernier relevé."
   end
 
+  test "a racer whose profile the owner cannot see is nameless, with the figure and the gap still shown" do
+    measure
+    other = rival(:moderator, "Bo", sets: 5)
+    other.update!(visibility: "private")
+    count_sets(@owner, 3)
+    sign_in(@owner)
+
+    get me_path(locale: :fr)
+
+    assert_select ".own-metrics__racer:nth-child(1) .own-metrics__racer-name", "Joueur sans nom"
+    assert_select ".own-metrics__racer:nth-child(1) .own-metrics__racer-figure", "5 sets complétés"
+    assert_select ".own-metrics__race .own-metrics__status", "Joueur sans nom a 2 sets complétés d'avance sur vous."
+    assert_no_match(/Bo\b/, css_select(".own-metrics__race").to_s)
+  end
+
+  def lapse_bonus
+    Game::DailyBonusClaim.where(player_id: @owner.id).update_all(day: 40.days.ago.utc.to_date)
+  end
+
+  test "a member whose post is suspended reads it in the career area and that the race is out of reach for that reason" do
+    measure
+    rival(:moderator, "Bo", sets: 5)
+    count_sets(@owner, 4)
+    lapse_bonus
+    sign_in(@owner)
+
+    get me_path(locale: :fr)
+
+    assert_select ".own-metrics__career .own-metrics__note", /Votre poste est actuellement suspendu pour inactivité/
+    assert_select ".own-metrics__race .own-metrics__note", /Votre poste est suspendu pour inactivité/
+    assert_select ".own-metrics__race .own-metrics__note", text: /Vous n'êtes pas encore en course/, count: 0
+    assert_select ".own-metrics__racer", 1
+  end
+
+  test "an active member's career area carries no suspension line" do
+    measure
+    sign_in(@owner)
+
+    get me_path(locale: :fr)
+
+    assert_select ".own-metrics__career .own-metrics__note", false
+  end
+
+  test "the focus stays the stored worn service for a member who chose no title" do
+    measure(service: "archives", grade: 3)
+    Game::ServiceStanding.where(player_id: @owner.id, service: "bourse").update_all(percentile: 95)
+    Game::PlayerState.where(player_id: @owner.id).update_all(title_display: "none")
+    sign_in(@owner)
+
+    get me_path(locale: :fr)
+
+    assert_select ".own-metrics__grade", /Service des Archives, grade 3 sur 5/
+  end
+
   test "at grade 5 the race still shows, without next conditions" do
     measure(grade: 5, figure: 900)
     count_sets(@owner, 2)
@@ -345,7 +399,7 @@ class OwnMetricsControllerTest < ActionDispatch::IntegrationTest
 
     assert_select ".own-metrics__next", false
     assert_select ".own-metrics__race .own-metrics__racer--me", 1
-    assert_select ".own-metrics__race .own-metrics__status", "Vous êtes seul en course."
+    assert_select ".own-metrics__race .own-metrics__status", "Aucun autre membre n'est en course."
   end
 
   test "the race shows on the owner's own public page and never to others" do

@@ -1,6 +1,3 @@
-# Each service's floating thresholds, recomputed every night among active
-# members, and each member's grade per service, a high-water mark that only
-# rises. A member wears the post of one service.
 class CreateGameServiceGrades < ActiveRecord::Migration[8.1]
   SERVICES = "service = 'archives' OR service = 'bourse' OR service = 'exchanges' OR service = 'exploration' OR service = 'strategy'".freeze
 

@@ -1,17 +1,23 @@
 require "test_helper"
 require_relative "../../support/service_grades"
 require_relative "../../support/catalog_seeds"
+require_relative "../../support/singleton_stub"
 
 class Game::AwardSeatsTest < ActiveSupport::TestCase
   include ActiveJob::TestHelper
   include ServiceGrades
   include CatalogSeeds
+  include SingletonStub
+
+  NOON = Time.utc(2026, 12, 9, 12)
 
   setup do
+    travel_to NOON
     @a = accounts_players(:player)
     @b = accounts_players(:moderator)
     @c = accounts_players(:administrator)
     @first = catalog_seasons(:one)
+    @first.update_columns(published_at: NOON - 1.week)
     @second = Catalog::Season.create!(status: :published, number: 2, published_at: 1.hour.ago)
   end
 
@@ -113,6 +119,26 @@ class Game::AwardSeatsTest < ActiveSupport::TestCase
 
     assert_equal @a.id, seated(1).fetch("archives")
     assert_empty Game::SeatNotice.all
+  end
+
+  test "the job tries again after a deadlock and awards the season once it goes through" do
+    candidate(@a, "archives")
+    complete_sets_at(@a, 1)
+    attempts = 0
+    flaky = Game::AwardSeats.method(:new)
+    failing_once = -> do
+      attempts += 1
+      attempts == 1 ? Class.new { def call(**) = raise(ActiveRecord::Deadlocked) }.new : flaky.call
+    end
+
+    stub_singleton(Game::AwardSeats, :new, failing_once) do
+      Game::AwardSeatsJob.perform_now(@second.id)
+      assert_enqueued_jobs 1, only: Game::AwardSeatsJob
+      assert_empty Game::ServiceSeat.all
+      perform_enqueued_jobs(only: Game::AwardSeatsJob)
+    end
+
+    assert_equal @a.id, seated(2).fetch("archives")
   end
 
   test "the job awards the season it is given" do

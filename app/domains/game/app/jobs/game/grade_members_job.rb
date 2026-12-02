@@ -2,18 +2,26 @@ module Game
   class GradeMembersJob < ActiveJob::Base
     queue_as :default
 
-    def perform(now: Time.current)
-      retroactive = !FeedEntry.reorganised?
+    def perform(now: Time.current, minimum_cohort: Services::MINIMUM_COHORT)
       measures = ServiceMeasures.call(now:)
+      return below_cohort(measures.size, minimum_cohort) if measures.size < minimum_cohort
+
+      announced = FeedEntry.reorganised?
       thresholds = ComputeServiceThresholds.new.call(measures:, now:).value!
       players = Accounts::Player.where(id: measures.map(&:player_id)).index_by(&:id)
 
-      everyone_graded = measures.map { graded?(it, players, thresholds, retroactive) }.all?
-      AnnounceReorganisation.new.call if retroactive && everyone_graded
+      failed = measures.reject { graded?(it, players, thresholds, !announced) }
+      AnnounceReorganisation.new.call if !announced && failed.empty? && ServiceGrade.exists?
       ComputeServiceStandings.new.call(measures:).value!
+      failed.empty? ? :graded : :incomplete
     end
 
     private
+
+    def below_cohort(active, minimum_cohort)
+      Rails.logger.info("Game::GradeMembersJob: #{active} active member(s), under the cohort of #{minimum_cohort}; nobody graded")
+      :below_cohort
+    end
 
     def graded?(measure, players, thresholds, retroactive)
       grades = Services.earned_grades(measure, thresholds)

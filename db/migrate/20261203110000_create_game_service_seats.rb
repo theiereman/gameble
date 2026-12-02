@@ -1,6 +1,3 @@
-# Each season's Executive Committee, one seat per service and season with no
-# holder when vacant; a notice for each holder who lost every seat; and
-# Management's nomination feed entry, which names the season and no player.
 class CreateGameServiceSeats < ActiveRecord::Migration[8.1]
   SERVICES = "service = 'archives' OR service = 'bourse' OR service = 'exchanges' OR service = 'exploration' OR service = 'strategy'".freeze
 

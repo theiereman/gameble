@@ -18,7 +18,7 @@ class ServiceTitlesTest < ApplicationSystemTestCase
     claim_days(member, 14)
     complete_sets(member, 2)
     claim_days(accounts_players(:administrator), 1)
-    Game::GradeMembersJob.perform_now
+    grade_members
     member
   end
 
@@ -34,8 +34,8 @@ class ServiceTitlesTest < ApplicationSystemTestCase
       assert_selector ".service-star__service", text: "Service des Archives"
       assert_selector "svg.service-star__radar"
       assert_selector ".service-star__row", count: 5
-      shares = Game::ServiceStar.for(member, nil).rows.map { "top #{100 - it.percentile}\u202F%" }
-      assert_equal shares, all(".service-star__share").map(&:text)
+      shares = [ "top 50\u202F%", "top 100\u202F%", "top 100\u202F%", "top 100\u202F%", "top 100\u202F%" ]
+      eventually("the shares should read #{shares}") { all(".service-star__share").map(&:text) == shares }
     end
     assert_focused "#{SHEET} .service-star__heading"
   end
@@ -46,7 +46,7 @@ class ServiceTitlesTest < ApplicationSystemTestCase
     claim_days(member, 14)
     complete_sets(member, 1)
 
-    Game::GradeMembersJob.perform_now
+    grade_members
     visit brother_path(locale: :fr, token: member.token)
 
     assert_selector ".profile-band .profile-title", text: "Archiviste junior"

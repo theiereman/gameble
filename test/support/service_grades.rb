@@ -1,7 +1,5 @@
 require_relative "game_packs"
 
-# Builds the figures the services measure straight into the tables: days of
-# daily bonus claimed up to a given day, and sets completed.
 module ServiceGrades
   include GamePacks
 
@@ -9,6 +7,8 @@ module ServiceGrades
     pack = create_pack(player, kind: :bonus)
     Game::DailyBonusClaim.insert_all!(Array.new(count) { { player_id: player.id, day: last - it, pack_id: pack.id } })
   end
+
+  def grade_members(**options) = Game::GradeMembersJob.perform_now(minimum_cohort: 1, **options)
 
   def complete_sets(player, count)
     Game::SetTier.insert_all!(Array.new(count) do |index|

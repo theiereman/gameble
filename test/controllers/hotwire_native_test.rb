@@ -199,8 +199,8 @@ class HotwireNativeTest < ActionDispatch::IntegrationTest
       assert_equal [ ".*" ], rules.first.fetch("patterns"), name
       assert_equal "replace", rules.first.dig("properties", "query_string_presentation"), name
       %w[/fr/feed /en/library /fr/brothers/someone /en/trades].each { assert pulls_to_refresh?(rules, it), "#{name} #{it}" }
-      %w[/fr/booster /en/booster /fr/me/sheets/title /en/feed/types].each { assert_not pulls_to_refresh?(rules, it), "#{name} #{it}" }
-      %w[/fr/me/sheets/title /en/feed/types /fr/cards/portal/seasons/1/holders].each do |sheet_path|
+      %w[/fr/booster /en/booster /fr/me/sheets/title /en/feed/types /en/brothers/someone/services].each { assert_not pulls_to_refresh?(rules, it), "#{name} #{it}" }
+      %w[/fr/me/sheets/title /en/feed/types /fr/cards/portal/seasons/1/holders /fr/brothers/someone/services].each do |sheet_path|
         rule = rules.reverse.find { |candidate| candidate["patterns"].any? { Regexp.new(it).match?(sheet_path) } }
         assert_equal "modal", rule.dig("properties", "context"), "#{name} #{sheet_path}"
       end

@@ -2025,7 +2025,7 @@ fr:
         heading: "Titre de profil"
         intro: "Votre poste s'affiche sur votre profil, dans le fil d'activité et dans vos échanges."
         none: "Aucun titre"
-        post: "Mon poste : %{post}"
+        post: "Mon poste\u202F: %{post}"
         dormant_post: "Votre poste est actuellement suspendu pour inactivité. La Direction vous invite à récupérer votre bonus quotidien pour le retrouver."
         no_post: "Aucun poste pour l'instant. Montez en grade dans un service pour en obtenir un."
   own_metrics:
@@ -2078,10 +2078,11 @@ fr:
       title: "Prochain échelon"
     race:
       ahead: "%{name} a %{gap} d'avance sur vous."
-      alone: "Vous êtes seul en course."
+      alone: "Aucun autre membre n'est en course."
       basis: "Chiffres de la saison, membres du grade 3 et plus dans ce service."
       behind: "%{name} est à %{gap} derrière vous."
       closing: "Clôture à la publication de la saison %{number}."
+      dormant: "Votre poste est suspendu pour inactivité\u202F: vous êtes hors course tant que vous ne récupérez pas votre bonus quotidien."
       ineligible: "Le siège de ce service se dispute à partir du grade 3."
       outside: "Vous n'êtes pas encore en course : rien n'est compté pour vous dans ce service cette saison."
       rank: "Rang %{rank}"
@@ -2090,7 +2091,7 @@ fr:
       title: "Course au Comité, %{service}"
       vacant: "Personne n'est encore en course : le siège est à prendre."
       you: "Vous"
-    rise: "▲ %{rise} en %{weeks} semaines"
+    rise_html: '<span aria-hidden="true">▲</span> %{rise} en %{weeks} semaines'
     status:
       met: "Condition remplie"
       missing: "En cours, il en manque %{missing}"
@@ -2554,13 +2555,13 @@ fr:
         other: "%{figure} duels"
     kicker: "Poste dans la Confrérie"
     no_post: "Aucun poste"
-    open: "%{title}, voir les services de %{name}"
+    open: "%{title}, voir les services du membre %{name}"
     radar_part: "%{service}\u202F: top %{share}\u202F%"
     seat: "Comité de direction, saison %{number}"
     service_of:
       archives: "Service des Archives"
       bourse: "Service de la Bourse"
-      exchanges: "Service des Échanges"
+      exchanges: "Service des échanges"
       exploration: "Service de l'Exploration"
       strategy: "Service de la Stratégie"
     services:

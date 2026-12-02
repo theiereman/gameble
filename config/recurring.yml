@@ -116,13 +116,11 @@ refresh_alt_signals: &refresh_alt_signals
   queue: default
   schedule: every day at 12:40am
 
-# Each service's thresholds float with the active members; every member's grades are raised to match, never lowered.
 grade_members: &grade_members
   class: Game::GradeMembersJob
   queue: default
   schedule: every day at 1am
 
-# The night's standings and thresholds are kept by week, as the history of the members' indicators.
 snapshot_standings: &snapshot_standings
   class: Game::SnapshotStandingsJob
   queue: default

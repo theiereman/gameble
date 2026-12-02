@@ -29,7 +29,7 @@ module OwnMetricsHelper
   end
 
   def metrics_rise(rise)
-    t("own_metrics.rise", rise: number_with_delimiter(rise), weeks: Game::OwnMetrics::Conditions::RISE_WEEKS) if rise&.positive?
+    t("own_metrics.rise_html", rise: number_with_delimiter(rise), weeks: Game::OwnMetrics::Conditions::RISE_WEEKS) if rise&.positive?
   end
 
   def metrics_condition_partial(condition) = "public_profiles/metrics_#{condition.class.name.demodulize.underscore}"
@@ -61,7 +61,7 @@ module OwnMetricsHelper
   def race_name(entry)
     return t("own_metrics.race.you") if entry.me
 
-    Accounts::PersonaName.clean(entry.player.persona_name) || t("feeds.show.nameless")
+    (Accounts::PersonaName.clean(entry.player.persona_name) if entry.shown) || t("feeds.show.nameless")
   end
 
   def race_amount(service, amount) = t("service_stars.figures.#{service}", count: amount, figure: number_with_delimiter(amount))

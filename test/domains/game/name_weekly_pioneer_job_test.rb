@@ -1,11 +1,13 @@
 require "test_helper"
 require_relative "../../support/game_sets"
 require_relative "../../support/game_packs"
+require_relative "../../support/singleton_stub"
 
 class Game::NameWeeklyPioneerJobTest < ActiveSupport::TestCase
   include ActiveJob::TestHelper
   include GameSets
   include GamePacks
+  include SingletonStub
 
   MONDAY = Time.utc(2026, 11, 16, 0, 5)
   LAST_WEEK = Date.new(2026, 11, 9)
@@ -57,6 +59,19 @@ class Game::NameWeeklyPioneerJobTest < ActiveSupport::TestCase
     name_pioneer
 
     assert_equal [ [ next_one.id, LAST_WEEK ] ], pioneers
+  end
+
+  test "a winner banned between the ranking and the naming is passed over for the next one in the ranking" do
+    first, next_one = player(1), player(2)
+    discover(first, @cards[0, 3], at: Time.utc(2026, 11, 12))
+    discover(next_one, @cards[3], at: Time.utc(2026, 11, 12))
+    lookup = Accounts::PlayerById.method(:call)
+    banned_first = ->(id) { lookup.call(id).tap { it.banned_at = MONDAY if it.id == first.id } }
+
+    stub_singleton(Accounts::PlayerById, :call, banned_first) { name_pioneer }
+
+    assert_equal [ [ next_one.id, LAST_WEEK ] ], pioneers
+    assert unlocked?(next_one)
   end
 
   test "this week's discoveries do not count for last week, and a week without any names nobody" do

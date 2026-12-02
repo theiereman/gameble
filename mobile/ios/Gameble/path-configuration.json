@@ -23,7 +23,8 @@
       "patterns": [
         "^/(en|fr)/me/sheets/",
         "^/(en|fr)/feed/types",
-        "^/(en|fr)/cards/[^/]+/seasons/\\d+/holders"
+        "^/(en|fr)/cards/[^/]+/seasons/\\d+/holders",
+        "^/(en|fr)/brothers/[^/]+/services"
       ],
       "properties": {
         "context": "modal",

@@ -48,9 +48,7 @@ class Game::SeatRaceTest < ActiveSupport::TestCase
 
   def standing(player, service) = race.fetch(service).find { it.player_id == player.id }
 
-  test "counts each service's figure inside the window by its own timestamp" do
-    seat_candidate(@member, *Game::Services::KEYS)
-    seat_candidate(@other)
+  def record_history
     inside = @to - 2.days
     complete_set(@member, at: @from)
     complete_set(@member, at: inside)
@@ -73,6 +71,13 @@ class Game::SeatRaceTest < ActiveSupport::TestCase
     finish_duel(@member, at: inside, practice: true)
     finish_duel(@member, at: @from - 1.day)
     lapse_duel(@member, at: inside)
+  end
+
+  test "counts each service's figure inside the window by its own timestamp" do
+    seat_candidate(@member, *Game::Services::KEYS)
+    seat_candidate(@other)
+    inside = @to - 2.days
+    record_history
 
     figures = Game::Services::KEYS.to_h { [ it, standing(@member, it)&.figure ] }
 
@@ -129,5 +134,27 @@ class Game::SeatRaceTest < ActiveSupport::TestCase
 
     assert_equal [ first_of_tie.id, second_of_tie.id, @member.id, lone.id ], race.fetch("archives").map(&:player_id)
     assert_equal [ 2, 2, 2, 1 ], race.fetch("archives").map(&:figure)
+  end
+
+  test "a service filter reads only that service's branch and equals its entry of the full race" do
+    seat_candidate(@member, *Game::Services::KEYS)
+    seat_candidate(@other, "exchanges")
+    record_history
+    full = race
+
+    Game::Services::KEYS.each do |service|
+      assert_equal full.slice(service), Game::SeatRace.call(from: @from, to: @to, service:), service
+    end
+    assert_equal [ "exchanges" ], Game::SeatRace.call(from: @from, to: @to, service: "exchanges").keys
+  end
+
+  test "the seat race and the service measures count the same figures from the same history" do
+    seat_candidate(@member, *Game::Services::KEYS)
+    record_history
+
+    measured = Game::ServiceMeasures.call(now: @to).find { it.player_id == @member.id }.figures
+    raced = Game::SeatRace.call(from: nil, to: @to + 1.second).transform_values { it.find { |standing| standing.player_id == @member.id }&.figure }
+
+    assert_equal measured, raced
   end
 end

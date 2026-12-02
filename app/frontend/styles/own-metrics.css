@@ -223,7 +223,7 @@
 }
 
 .own-metrics__status::before {
-  content: "\25CC";
+  content: "\25CC" / "";
   margin-inline-end: var(--space-2);
 }
 
@@ -232,7 +232,7 @@
 }
 
 .own-metrics__card--met .own-metrics__status::before {
-  content: "\2713";
+  content: "\2713" / "";
 }
 
 .own-metrics__gauge,
@@ -388,12 +388,18 @@
   }
 
   .own-metrics__racer {
-    grid-template-columns: var(--space-6) minmax(0, 1fr) auto;
+    grid-template-columns: var(--space-6) minmax(0, 1fr);
+  }
+
+  .own-metrics__racer-figure {
+    grid-column: 2;
+    grid-row: 2;
+    white-space: normal;
   }
 
   .own-metrics__bar {
     grid-column: 1 / -1;
-    grid-row: 2;
+    grid-row: 3;
   }
 
   .own-metrics__big {

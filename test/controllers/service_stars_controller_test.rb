@@ -2,8 +2,6 @@ require "test_helper"
 require_relative "../support/active_titles"
 require_relative "../support/steam_sign_in"
 
-# A member's service star, opened from their title: the profile's visibility
-# decides who reads it.
 class ServiceStarsControllerTest < ActionDispatch::IntegrationTest
   include ActiveTitles
   include SteamSignIn
@@ -22,7 +20,7 @@ class ServiceStarsControllerTest < ActionDispatch::IntegrationTest
     claim_days(@owner, 14)
     complete_sets(@owner, 2)
     claim_days(@other, 1)
-    Game::GradeMembersJob.perform_now
+    grade_members
   end
 
   test "a public member's star reads their post, its service, a radar and a row per service, for a signed-out visitor" do
@@ -152,6 +150,18 @@ class ServiceStarsControllerTest < ActionDispatch::IntegrationTest
 
     assert_select "turbo-frame#service-star .service-star"
     assert_select "section.sheet-page", 1
+    assert_select "link[rel=stylesheet]", false
+  end
+
+  test "a frame request for an unavailable star answers its unavailable text inside the frame, with no layout" do
+    @owner.update!(visibility: "private")
+
+    get star_path(locale: :en), headers: { "Turbo-Frame" => "service-star" }
+
+    assert_response :not_found
+    assert_select "turbo-frame#service-star .service-star__heading", "Profile not available"
+    assert_select "turbo-frame#service-star .service-star__unmeasured"
+    assert_select "section.sheet-page", false
     assert_select "link[rel=stylesheet]", false
   end
 

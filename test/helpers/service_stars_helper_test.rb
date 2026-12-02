@@ -5,7 +5,7 @@ class ServiceStarsHelperTest < ActionView::TestCase
 
   def star(percentiles)
     rows = Game::Services::KEYS.zip(percentiles).map { |service, percentile| Game::ServiceStar::Row.new(service, nil, 0, percentile, nil) }
-    Game::ServiceStar::Star.new(nil, nil, rows)
+    Game::ServiceStar::Star.new(nil, nil, nil, false, rows)
   end
 
   test "a branch at 0 % sits on the centre, at 100 % on the outer ring, archives at the top then clockwise" do

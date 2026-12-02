@@ -18,7 +18,7 @@ module Game
       Recap.new(season_number: published.number, ended_season_number: ended_number,
         earned: earned_tiers(player, ended_number), achievements: achievements(player, ended, published),
         backs: CardBacksEarnedIn.call(player, ended, before: published.published_at), received: received_tiers(player, published, state),
-        committee: Committee.call(published.number))
+        committee: Committee.call(published.number, viewer: player))
     end
 
     def self.earned_tiers(player, ended_number)

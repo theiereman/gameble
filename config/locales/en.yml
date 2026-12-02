@@ -5009,6 +5009,7 @@ en:
       basis: Season figures, members of grade 3 or more in this service.
       behind: "%{name} is %{gap} behind you."
       closing: Closes when season %{number} is published.
+      dormant: "Your post is suspended for inactivity, so you are out of the race until you claim your daily bonus again."
       ineligible: The seat of this service is contested from grade 3.
       outside: "You are not in the race yet: nothing counted for you in this service this season."
       rank: Rank %{rank}
@@ -5017,7 +5018,7 @@ en:
       title: Race for the Executive Committee, %{service}
       vacant: "Nobody is in the race yet: the seat is up for grabs."
       you: You
-    rise: "▲ %{rise} in %{weeks} weeks"
+    rise_html: '<span aria-hidden="true">▲</span> %{rise} in %{weeks} weeks'
     status:
       met: Condition met
       missing: "In progress, %{missing} to go"

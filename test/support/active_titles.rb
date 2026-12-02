@@ -1,7 +1,5 @@
 require_relative "service_grades"
 
-# Makes a player wear a post: a daily bonus claimed today, a grade in a
-# service, and that service worn.
 module ActiveTitles
   include ServiceGrades
 

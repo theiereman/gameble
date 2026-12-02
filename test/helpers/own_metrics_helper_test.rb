@@ -38,7 +38,7 @@ class OwnMetricsHelperTest < ActionView::TestCase
     assert_nil metrics_gauge(100, 50, 200, -5).rise_from
     assert_nil metrics_rise(nil)
     assert_nil metrics_rise(-5)
-    assert_equal "▲ 40 in 4 weeks", I18n.with_locale(:en) { metrics_rise(40) }
+    assert_equal '<span aria-hidden="true">▲</span> 40 in 4 weeks', I18n.with_locale(:en) { metrics_rise(40) }
   end
 
   test "tick labels run toward the middle so they stay inside the gauge" do
@@ -51,7 +51,7 @@ class OwnMetricsHelperTest < ActionView::TestCase
   end
 
   test "the career track is five grades then the seat, with the current one and the seat's state" do
-    metrics = Game::OwnMetrics::Metrics.new(service: "exploration", grade: 3, seat_held: true, next_grade: 4, conditions: [], mutation: nil, race: nil, evolution: nil)
+    metrics = Game::OwnMetrics::Metrics.new(service: "exploration", grade: 3, seat_held: true, next_grade: 4, conditions: [], mutation: nil, race: nil, evolution: nil, dormant: false)
 
     steps = metrics_steps(metrics)
 
@@ -60,13 +60,13 @@ class OwnMetricsHelperTest < ActionView::TestCase
   end
 
   test "the seat step is still to win when the seat is not held" do
-    metrics = Game::OwnMetrics::Metrics.new(service: "exploration", grade: 1, seat_held: false, next_grade: 2, conditions: [], mutation: nil, race: nil, evolution: nil)
+    metrics = Game::OwnMetrics::Metrics.new(service: "exploration", grade: 1, seat_held: false, next_grade: 2, conditions: [], mutation: nil, race: nil, evolution: nil, dormant: false)
 
     assert_equal %i[current upcoming upcoming upcoming upcoming seat], metrics_steps(metrics).map(&:state)
   end
 
   test "the current post is the seat when held, else the grade's post, else none" do
-    base = { service: "bourse", seat_held: false, next_grade: 2, conditions: [], mutation: nil, race: nil, evolution: nil }
+    base = { service: "bourse", seat_held: false, next_grade: 2, conditions: [], mutation: nil, race: nil, evolution: nil, dormant: false }
 
     I18n.with_locale(:en) do
       assert_equal "No post", metrics_post(Game::OwnMetrics::Metrics.new(grade: 1, **base))
@@ -130,7 +130,7 @@ class OwnMetricsHelperTest < ActionView::TestCase
     assert_equal "Evolution of your position by service: Archives: top 50% then top 40%.", I18n.with_locale(:en) { evolution_sentence(chart) }
   end
 
-  def racer(rank, figure, name: "Ada", me: false) = Game::OwnMetrics::Race::Entry.new(rank, Accounts::Player.new(persona_name: name), figure, me)
+  def racer(rank, figure, name: "Ada", me: false, shown: true) = Game::OwnMetrics::Race::Entry.new(rank, Accounts::Player.new(persona_name: name), figure, me, shown)
 
   def race(entries, state: :running, ahead: nil, behind: nil) = Game::OwnMetrics::Race.new("archives", 2, state, entries, ahead, behind)
 
@@ -139,6 +139,15 @@ class OwnMetricsHelperTest < ActionView::TestCase
       assert_equal "Ada", race_name(racer(1, 5))
       assert_equal "Nameless player", race_name(racer(1, 5, name: " "))
       assert_equal "You", race_name(racer(1, 5, me: true))
+    end
+  end
+
+  test "a racer whose profile the owner cannot see is nameless, and the gap lines still say how far" do
+    entries = [ racer(1, 412, name: "Ada", shown: false), racer(2, 328, me: true) ]
+
+    I18n.with_locale(:en) do
+      assert_equal "Nameless player", race_name(entries.first)
+      assert_equal [ "Nameless player is 84 sets completed ahead of you." ], race_gap_lines(race(entries, ahead: 84))
     end
   end
 
@@ -169,6 +178,7 @@ class OwnMetricsHelperTest < ActionView::TestCase
 
   test "only a running race has gap lines" do
     assert_empty race_gap_lines(race([ racer(1, 3) ], state: :outside))
+    assert_empty race_gap_lines(race([ racer(1, 3) ], state: :dormant))
     assert_empty race_gap_lines(race([], state: :vacant))
   end
 end

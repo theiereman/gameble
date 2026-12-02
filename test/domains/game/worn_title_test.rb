@@ -100,12 +100,12 @@ class Game::WornTitleTest < ActiveSupport::TestCase
     assert_equal Game::WornTitle::Seat.new("bourse"), Game::WornTitle.post(@member)
   end
 
-  test "only the seats of the latest published season are worn, so a new season not yet awarded ends the previous holder's seat" do
+  test "the seats of the latest awarded season are worn: a new season not yet awarded keeps the previous holder's seat until its seats are written" do
     claim_days(@member, 1)
     seat(@member, "archives")
     Catalog::Season.create!(status: :published, number: 2, published_at: Time.current)
 
-    assert_equal Game::WornTitle::Post.new("archives", 3), Game::WornTitle.call(@member)
+    assert_equal Game::WornTitle::Seat.new("archives"), Game::WornTitle.call(@member)
 
     Game::ServiceSeat.create!(service: "archives", season_number: 2)
 

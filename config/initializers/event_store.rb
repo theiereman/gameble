@@ -32,7 +32,6 @@ Rails.configuration.to_prepare do
   event_store.subscribe(Game::Handlers::WeeklyVerdictFeed, to: [ Game::WeeklyVerdictReached ])
   # Each Monday's duel stats run tells the feed which cards' standing moved most.
   event_store.subscribe(Game::Handlers::DuelStatsFeed, to: [ Game::DuelStatsComputed ])
-  # A promotion to grade 3 or more goes to the feed, one to grade 2 to the member's bell alone; the first run's grades to neither.
   event_store.subscribe(Game::Handlers::Promotions, to: [ Game::MemberGraded ])
   event_store.subscribe(Game::Handlers::ReorganisationFeed, to: [ Game::ServicesReorganised ])
   event_store.subscribe(Game::Handlers::Nominations, to: [ Game::SeatsAwarded ])

@@ -3,11 +3,12 @@ module Game
     Post = Data.define(:service, :grade)
     Seat = Data.define(:service)
     Staff = Data.define(:role)
+    Held = Data.define(:title, :post, :service)
 
     CURRENT_SEAT = <<~SQL.squish.freeze
       (SELECT game_service_seats.service FROM game_service_seats
         WHERE game_service_seats.player_id = game_player_states.player_id
-          AND game_service_seats.season_number = (SELECT MAX(number) FROM catalog_seasons WHERE status = 'published')
+          AND game_service_seats.season_number = (SELECT MAX(season_number) FROM game_service_seats)
         ORDER BY array_position(ARRAY[%<services>s]::varchar[], game_service_seats.service) LIMIT 1)
     SQL
 
@@ -21,6 +22,14 @@ module Game
     def self.post(player, now: Time.current)
       _, _, *held = rows([ player ], now).first
       held_title(*held) unless held.empty?
+    end
+
+    def self.held(player, now: Time.current)
+      row = rows([ player ], now).first
+      return Held.new(nil, nil, nil) unless row
+
+      _, display, service, *held = row
+      Held.new(worn(player, display, service, *held), held_title(service, *held), service)
     end
 
     def self.dormant?(player) = ServiceGrade.exists?(player_id: player.id)

@@ -11,6 +11,9 @@
     <% end %>
   </ol>
   <p class="own-metrics__post"><%= metrics_post(metrics) %></p>
+  <% if metrics.dormant %>
+    <p class="own-metrics__note"><%= t("personalizations.show.profile_title.dormant_post") %></p>
+  <% end %>
   <p class="own-metrics__grade"><%= t("own_metrics.career.grade", service: t("service_stars.service_of.#{metrics.service}"), grade: metrics.grade, total: Game::Services::GRADES.last.grade) %></p>
   <p class="own-metrics__progress">
     <% if metrics.highest? %>

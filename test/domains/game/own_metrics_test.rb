@@ -8,6 +8,8 @@ class Game::OwnMetricsTest < ActiveSupport::TestCase
   THIS_WEEK = Date.new(2026, 12, 7)
 
   setup do
+    travel_to NOW
+    catalog_seasons(:one).update_columns(published_at: NOW - 10.days)
     @member = accounts_players(:player)
     Game::Services::KEYS.each do |service|
       Game::Services::GRADES.each { |grade| Game::ServiceThreshold.create!(service:, grade: grade.grade, value: 100 * grade.grade, computed_on: THIS_WEEK) }
@@ -61,6 +63,43 @@ class Game::OwnMetricsTest < ActiveSupport::TestCase
 
     wear_post(@member, service: "strategy", grade: 2)
     assert_equal [ "strategy", 2 ], metrics.then { [ it.service, it.grade ] }
+  end
+
+  def display(value) = Game::PlayerState.where(player_id: @member.id).update_all(title_display: value)
+
+  test "the focus is the stored worn service when the member chose no title" do
+    wear_post(@member, service: "archives", grade: 2)
+    stand("archives" => [ 5, 20 ], "bourse" => [ 50, 90 ])
+    display("none")
+
+    assert_equal [ "archives", 2 ], metrics.then { [ it.service, it.grade ] }
+  end
+
+  test "the focus is the stored worn service when the member wears the staff title" do
+    @member.update!(role: "moderator")
+    wear_post(@member, service: "archives", grade: 2)
+    stand("archives" => [ 5, 20 ], "bourse" => [ 50, 90 ])
+    display("staff")
+
+    assert_equal [ "archives", 2 ], metrics.then { [ it.service, it.grade ] }
+  end
+
+  test "the focus is the stored worn service when the daily bonus has lapsed, and the post reads as suspended" do
+    Game::ServiceGrade.insert_all!([ { player_id: @member.id, service: "archives", grade: 3 } ])
+    Game::PlayerState.upsert({ player_id: @member.id, worn_service: "archives" }, unique_by: :player_id)
+    claim_days(@member, 1, last: Game::DailyBonusClaim.day_of(NOW) - 40)
+    stand("archives" => [ 5, 20 ], "bourse" => [ 50, 90 ])
+
+    result = metrics
+
+    assert_equal [ "archives", 3, true ], [ result.service, result.grade, result.dormant ]
+  end
+
+  test "an active member is not dormant" do
+    wear_post(@member, service: "archives", grade: 2)
+    stand("archives" => [ 5, 20 ])
+
+    assert_not metrics.dormant
   end
 
   test "a member with no grade has conditions for grade 2 and no mutation" do
@@ -199,7 +238,6 @@ class Game::OwnMetricsTest < ActiveSupport::TestCase
     wear_post(@member, service: "archives", grade:)
     count_sets(@member, sets)
     stand("archives" => [ sets, 50 ])
-    catalog_seasons(:one).update_columns(published_at: NOW - 10.days)
     metrics.race
   end
 
@@ -273,6 +311,41 @@ class Game::OwnMetricsTest < ActiveSupport::TestCase
     race = metrics.race
 
     assert_equal [ :vacant, [] ], [ race.state, race.entries ]
+  end
+
+  test "a racer whose profile the owner cannot see is not shown, a friend's or a public one is" do
+    hidden = rival(:moderator, sets: 5)
+    hidden.update!(visibility: "private")
+    friend = rival(:administrator, sets: 2)
+    friend.update!(visibility: "friends_only")
+    low, high = [ @member.id, friend.id ].minmax
+    Game::Friendship.create!(low_player_id: low, high_player_id: high)
+
+    race = race_of(sets: 3)
+
+    assert_equal [ [ hidden.id, false ], [ @member.id, true ], [ friend.id, true ] ], race.entries.map { [ it.player.id, it.shown ] }
+  end
+
+  test "a member whose post is suspended is out of the race for that reason, with the number one still shown" do
+    leader = rival(:moderator, sets: 5)
+    Game::ServiceGrade.insert_all!([ { player_id: @member.id, service: "archives", grade: 3 } ])
+    Game::PlayerState.upsert({ player_id: @member.id, worn_service: "archives" }, unique_by: :player_id)
+    claim_days(@member, 1, last: Game::DailyBonusClaim.day_of(NOW) - 40)
+    count_sets(@member, 4)
+    stand("archives" => [ 4, 50 ])
+
+    race = metrics.race
+
+    assert_equal [ :dormant, [ [ 1, leader.id, 5, false ] ] ], [ race.state, shown(race) ]
+  end
+
+  test "a member whose post is suspended reads that, not a vacant seat, when nobody counts in the service" do
+    Game::ServiceGrade.insert_all!([ { player_id: @member.id, service: "archives", grade: 3 } ])
+    Game::PlayerState.upsert({ player_id: @member.id, worn_service: "archives" }, unique_by: :player_id)
+    claim_days(@member, 1, last: Game::DailyBonusClaim.day_of(NOW) - 40)
+    stand("archives" => [ 4, 50 ])
+
+    assert_equal [ :dormant, [] ], [ metrics.race.state, metrics.race.entries ]
   end
 
   test "a member with nothing counted this season is outside and sees only the number one" do

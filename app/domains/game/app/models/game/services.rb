@@ -11,6 +11,9 @@ module Game
       Grade.new(5, 0.97r, 180)
     ].freeze
 
+    SEATED_GRADE = 3
+    MINIMUM_COHORT = 20
+
     FEATS = {
       "archives" => "boosters_5000",
       "bourse" => "insider_trading",
