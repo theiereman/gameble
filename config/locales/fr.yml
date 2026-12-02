@@ -4832,7 +4832,16 @@ fr:
       answer: "RÉPONDRE"
       cancel: "ANNULER"
       challenged_by: "%{name} vous défie en duel."
+      deferred:
+        zero: "DIFFÉRÉ · %{count}"
+        one: "DIFFÉRÉ · %{count}"
+        other: "DIFFÉRÉ · %{count}"
+      deferred_challenged: "%{name} vous défie en duel différé. %{left} pour répondre."
+      deferred_move: "À vous de jouer contre %{name}. Il reste %{left}."
+      deferred_waiting: "En attente de %{name}. Il reste %{left}."
       in_progress: "Duel en cours contre %{name}"
+      open: "OUVRIR"
+      play: "JOUER"
       resume: "REPRENDRE"
       resume_spoken: "Reprendre le duel contre %{name}"
       to_play:
@@ -4931,6 +4940,9 @@ fr:
       bot: "Bot"
       cancel: "ANNULER"
       card_details: "Carte"
+      continue: "CONTINUER"
+      deferred_due: "À jouer avant l’échéance. Il reste %{left}."
+      deferred_tag: "DIFFÉRÉ"
       details_stats: "ATQ %{attack} · DEF %{defence}"
       ending:
         absence_loss: "Défaite : temps écoulé"
@@ -4976,6 +4988,7 @@ fr:
         theirs: "son côté"
       stats: "ATQ %{attack} · DEF %{defence}"
       turn_passed: "Tour passé · %{count} / %{max}"
+      unseen_heading: "PENDANT VOTRE ABSENCE"
       you: "Vous"
       you_exposed: "Vous êtes à découvert."
     play:

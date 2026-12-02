@@ -9,6 +9,8 @@ class DuelPolicy < ApplicationPolicy
 
   def pass? = seated?
 
+  def see? = seated?
+
   def challenge? = player?
 
   def accept? = role == "opponent"

@@ -3,7 +3,7 @@ module Game
     def self.call(player)
       return if player.nil?
 
-      seat = DuelSeat.includes(:duel).where.not(mode: "practice").find_by(player_id: player.id, status: "seated")
+      seat = DuelSeat.includes(:duel).where(mode: "live").find_by(player_id: player.id, status: "seated")
       seat if seat&.duel&.state == "active"
     end
 

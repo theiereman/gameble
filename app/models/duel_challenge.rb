@@ -17,6 +17,10 @@ class DuelChallenge
     @view = Game::DuelView.for(duel, seat, locale:)
   end
 
+  def deferred? = @duel.deferred?
+
+  def shot_days = @duel.shot_days
+
   def challenger? = @seat.role == "challenger"
 
   def staked? = lines.values.any?(&:any?)

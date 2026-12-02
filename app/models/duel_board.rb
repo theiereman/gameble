@@ -18,6 +18,12 @@ class DuelBoard
     @opponent = other&.player_id && Accounts::PlayerById.call(other.player_id)
   end
 
+  def deferred? = @duel.deferred?
+
+  def due_at = @duel.move_deadline_at
+
+  def unseen = @unseen ||= deferred? ? journal.reverse.select { !it.mine && it.number > @seat.seen_move_number } : []
+
   def capsule = (@duel.capsule.to_sym if outcome == :win && @duel.capsule)
 
   def bot? = opponent&.bot?

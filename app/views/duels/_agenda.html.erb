@@ -1,5 +1,5 @@
 <%# locals: (agenda:) %>
-<% if agenda.to_play.any? %>
+<% if agenda.to_play? %>
   <%= render PanelComponent.new(tag: :section, class: "duel-agenda", aria: { labelledby: "duel-to-play-heading" }) do %>
     <h2 id="duel-to-play-heading" class="duel-lobby__heading"><%= t("duels.agenda.to_play", count: agenda.to_play_count) %></h2>
     <ul class="duel-online__list">
@@ -13,6 +13,25 @@
         <li class="duel-online__row">
           <span class="duel-choice"><span class="duel-choice__text"><%= t("duels.agenda.challenged_by", name: friend_name(agenda.received.opponent)) %></span></span>
           <%= render ButtonComponent.new(size: :small, href: duel_path(token: agenda.received.token)) do %><%= t("duels.agenda.answer") %><% end %>
+        </li>
+      <% end %>
+      <% agenda.deferred_to_play.each do |entry| %>
+        <li class="duel-online__row">
+          <span class="duel-choice"><span class="duel-choice__text"><%= t(entry.state == "active" ? "duels.agenda.deferred_move" : "duels.agenda.deferred_challenged", name: friend_name(entry.opponent), left: distance_of_time_in_words(Time.current, entry.due_at)) %></span></span>
+          <%= render ButtonComponent.new(size: :small, href: duel_path(token: entry.token)) do %><%= t(entry.state == "active" ? "duels.agenda.play" : "duels.agenda.answer") %><% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+<% end %>
+<% if agenda.deferred_waiting.any? %>
+  <%= render PanelComponent.new(tag: :section, class: "duel-agenda", aria: { labelledby: "duel-deferred-heading" }) do %>
+    <h2 id="duel-deferred-heading" class="duel-lobby__heading"><%= t("duels.agenda.deferred", count: agenda.deferred_waiting.size) %></h2>
+    <ul class="duel-online__list">
+      <% agenda.deferred_waiting.each do |entry| %>
+        <li class="duel-online__row">
+          <span class="duel-choice"><span class="duel-choice__text"><%= t("duels.agenda.deferred_waiting", name: friend_name(entry.opponent), left: distance_of_time_in_words(Time.current, entry.due_at)) %></span></span>
+          <%= render ButtonComponent.new(size: :small, variant: :secondary, href: duel_path(token: entry.token)) do %><%= t("duels.agenda.open") %><% end %>
         </li>
       <% end %>
     </ul>

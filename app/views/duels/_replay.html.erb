@@ -1,0 +1,11 @@
+<%# locals: (board:) %>
+<% name = duel_opponent_name(board) %>
+<section class="duel-journal" aria-labelledby="duel-replay-heading">
+  <h2 id="duel-replay-heading" class="duel-lobby__heading"><%= t("duels.shooting.unseen_heading") %></h2>
+  <ol class="duel-journal__list">
+    <% board.unseen.each do |entry| %>
+      <li class="duel-journal__entry" data-mine="false"><%= duel_entry_line(entry, name) %></li>
+    <% end %>
+  </ol>
+  <%= render ButtonComponent.new(href: duel_seen_path(token: board.token), method: :post) do %><%= t("duels.shooting.continue") %><% end %>
+</section>

@@ -1,5 +1,6 @@
 class DuelsAgenda
   Entry = Data.define(:token, :move_number, :opponent)
+  DeferredEntry = Data.define(:token, :opponent, :state, :due_at)
 
   def initialize(player)
     @player = player
@@ -11,11 +12,24 @@ class DuelsAgenda
 
   def sent = @sent ||= entry(Game::PendingChallenge.sent(@player))
 
-  def to_play = [ resume, received ].compact
+  def deferred_to_play = deferred.first
 
-  def to_play_count = to_play.size
+  def deferred_waiting = deferred.last
+
+  def to_play_count = [ resume, received ].compact.size + deferred_to_play.size
+
+  def to_play? = to_play_count.positive?
 
   private
+    def deferred
+      @deferred ||= Game::DeferredDuels.for(@player).partition { Game::DeferredDuels.waiting?(it, @player) }.map { |duels| duels.map { deferred_entry(it) } }
+    end
+
+    def deferred_entry(duel)
+      other = duel.seats.find { it.player_id != @player.id }
+      DeferredEntry.new(token: duel.token, opponent: other&.player_id && Accounts::PlayerById.call(other.player_id), state: duel.state, due_at: duel.move_deadline_at)
+    end
+
     def live_duel_in_progress
       seat = Game::DuelInProgress.call(@player)
       seat&.duel if seat&.duel&.rules_version == Game::DuelRules::V2::VERSION

@@ -1958,7 +1958,15 @@ en:
       answer: ANSWER
       cancel: CANCEL
       challenged_by: "%{name} challenges you to a duel."
+      deferred:
+        one: DEFERRED · %{count}
+        other: DEFERRED · %{count}
+      deferred_challenged: "%{name} challenges you to a deferred duel. %{left} to answer."
+      deferred_move: "Your move against %{name}. %{left} left."
+      deferred_waiting: "Waiting for %{name}. %{left} left."
       in_progress: "Duel in progress against %{name}"
+      open: OPEN
+      play: PLAY
       resume: RESUME
       resume_spoken: "Resume the duel against %{name}"
       to_play:
@@ -2133,6 +2141,9 @@ en:
       bot: Bot
       cancel: CANCEL
       card_details: Card
+      continue: CONTINUE
+      deferred_due: "Play before the deadline. %{left} left."
+      deferred_tag: DEFERRED
       details_stats: "ATK %{attack} · DEF %{defence}"
       ending:
         absence_loss: "Defeat: time's up"
@@ -2178,6 +2189,7 @@ en:
         theirs: their side
       stats: "ATK %{attack} · DEF %{defence}"
       turn_passed: "Turn passed · %{count} / %{max}"
+      unseen_heading: WHILE YOU WERE AWAY
       you: You
       you_exposed: You are exposed.
     show:

@@ -7,6 +7,7 @@
      data-action="keydown.esc@window->duel#cancel turbo:before-stream-render@document->duel#beforeStream duel-card:tap->duel#tap duel-card:drag->duel#drag">
   <header class="duel-table__head">
     <h2 class="duel-table__name"><%= name %></h2>
+    <% if board.deferred? %><p class="duel-table__note"><%= t("duels.shooting.deferred_tag") %> · <%= t("duels.shooting.deferred_due", left: distance_of_time_in_words(Time.current, board.due_at)) %></p><% end %>
     <% if board.practice %><p class="duel-table__note"><%= t("duels.shooting.opponent_deck") %></p><% end %>
   </header>
 

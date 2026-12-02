@@ -199,7 +199,7 @@ module ShellHelper
   def shell_duels_in_progress
     return @shell_duels_in_progress if defined?(@shell_duels_in_progress)
 
-    @shell_duels_in_progress = Game::DuelInProgress.count(current_player)
+    @shell_duels_in_progress = Game::DuelInProgress.count(current_player) + Game::DeferredDuels.waiting_count(current_player)
   end
 
   def shell_achievements_unclaimed

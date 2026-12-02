@@ -13,5 +13,10 @@
     <%= render ButtonComponent.new(variant: :secondary, href: cancel_duel_challenge_path(token: challenge.token), method: :post, params: { move_number: challenge.move_number }) do %><%= t("duels.challenge.cancel") %><% end %>
   <% else %>
     <p class="duel-board__line" role="status"><%= t("duels.challenge.invited", name:) %></p>
+    <% if challenge.deferred? %>
+      <p class="duel-board__line"><%= t("duels.challenge.deferred.days", count: challenge.shot_days) %></p>
+      <%= render ButtonComponent.new(href: accept_duel_challenge_path(token: challenge.token), method: :post, params: { move_number: challenge.move_number }) do %><%= t("duels.challenge.received.accept") %><% end %>
+      <%= render ButtonComponent.new(variant: :secondary, href: refuse_duel_challenge_path(token: challenge.token), method: :post, params: { move_number: challenge.move_number }) do %><%= t("duels.challenge.received.refuse") %><% end %>
+    <% end %>
   <% end %>
 </div>
