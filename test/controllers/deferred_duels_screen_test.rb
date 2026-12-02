@@ -61,7 +61,7 @@ class DeferredDuelsScreenTest < ActionDispatch::IntegrationTest
     shoot(@hugo, duel, card: first_option.card, target: first_option.target)
     sign_in(@lea)
 
-    assert_equal 1, Game::DeferredDuels.waiting_count(@lea)
+    assert_equal 1, DuelsAgenda.new(@lea).deferred_to_play.size
     get duel_path(locale: :en, token: duel.token)
     assert_select "#duel-replay-heading", "WHILE YOU WERE AWAY"
     assert_select "#duel-board", false

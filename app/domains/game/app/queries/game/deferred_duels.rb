@@ -9,10 +9,6 @@ module Game
       Duel.includes(:seats).where(id: seats, state: OPEN).where("move_deadline_at > ?", Time.current).order(:move_deadline_at).to_a
     end
 
-    def self.waiting_on(player) = self.for(player).select { waiting?(it, player) }
-
-    def self.waiting_count(player) = waiting_on(player).size
-
     def self.waiting?(duel, player)
       role = duel.seat_of(player).role
       case duel.state

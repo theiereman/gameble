@@ -3,8 +3,6 @@ module Game
   class DuelNotice < ApplicationRecord
     self.table_name = "game_duel_notices"
 
-    KINDS = %w[received your_shot reminder to_launch lapsed finished].freeze
-
     belongs_to :duel, class_name: "Game::Duel"
 
     def self.follow(duel, seats)
@@ -17,7 +15,7 @@ module Game
 
         kind = wanted[seat.role]
         if kind
-          upsert({ player_id: seat.player_id, duel_id: duel.id, kind:, noticed_at: now }, unique_by: %i[player_id duel_id])
+          write(seat.player_id, duel, kind, now)
         else
           where(player_id: seat.player_id, duel_id: duel.id).delete_all
         end
@@ -26,8 +24,13 @@ module Game
 
     def self.remind(duel, seats)
       seat = seats.fetch(duel.shooter.to_sym)
-      upsert({ player_id: seat.player_id, duel_id: duel.id, kind: "reminder", noticed_at: Time.current }, unique_by: %i[player_id duel_id])
+      write(seat.player_id, duel, "reminder", Time.current)
     end
+
+    def self.write(player_id, duel, kind, noticed_at)
+      upsert({ player_id:, duel_id: duel.id, kind:, noticed_at: }, unique_by: %i[player_id duel_id])
+    end
+    private_class_method :write
 
     def self.wanted_kinds(duel, seats)
       case duel.state
