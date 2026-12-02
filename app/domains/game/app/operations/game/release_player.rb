@@ -4,9 +4,11 @@ module Game
       player = step require_account(player)
 
       transaction do
+        TradeLocks.players(*LoseByRemoval.counterpart_ids(player))
         step DropFriendsAndTrades.new.call(player:)
-        BankLock.acquire(player.id)
+        stake_ids = own_stake_ids(player)
         step LoseByRemoval.new.call(player:)
+        DuelStake.where(id: stake_ids).delete_all
         step ReleaseDuelSeats.new.call(player:)
         DuelNotice.where(player_id: player.id).delete_all
         Market::Notice.where(player_id: player.id).delete_all
@@ -38,6 +40,13 @@ module Game
         PlayerState.where(player_id: player.id).delete_all
         player
       end
+    end
+
+    private
+
+    def own_stake_ids(player)
+      DuelStake.joins(duel: :seats).where("game_duel_seats.role = game_duel_stakes.side")
+        .where(game_duel_seats: { player_id: player.id }).pluck(:id)
     end
   end
 end

@@ -274,4 +274,50 @@ class Game::DuelStakeOperationsTest < ActiveSupport::TestCase
     assert_equal [ 2, 0 ], copies(@hugo, @theirs)
     assert_empty Game::DuelStake.reserved
   end
+
+  test "unfriending ends a challenged staked challenge and releases the challenger" do
+    challenged = send_staked.value!
+
+    Game::RemoveFriend.new.call(player: @hugo, friend: @lea).value!
+
+    assert_equal [ "lapsed", 0 ], [ challenged.reload.state, reserved(@lea_holding) ]
+    assert_empty Game::DuelStake.reserved
+  end
+
+  test "unfriending ends an accepted staked challenge and releases both sides" do
+    accepted = answer(Game::AcceptChallenge, send_staked.value!).value!
+
+    Game::RemoveFriend.new.call(player: @lea, friend: @hugo).value!
+
+    assert_equal [ "lapsed", 0, 0 ], [ accepted.reload.state, reserved(@lea_holding), reserved(@hugo_holding) ]
+    assert_empty Game::DuelStake.reserved
+  end
+
+  test "unfriending leaves a started staked duel on" do
+    duel = launched_duel
+
+    Game::RemoveFriend.new.call(player: @hugo, friend: @lea).value!
+
+    assert_equal [ "active", 2, 1 ], [ duel.reload.state, reserved(@lea_holding), reserved(@hugo_holding) ]
+  end
+
+  test "going private ends the player's staked challenges once" do
+    duel = send_staked.value!
+    event = Struct.new(:data).new({ player_id: @hugo.id, visibility: "private" })
+
+    2.times { Game::Handlers::VisibilityChanged.call(event) }
+
+    assert_equal [ "lapsed", 0 ], [ duel.reload.state, reserved(@lea_holding) ]
+  end
+
+  test "deleting a staked loser mid-duel gives the pot to the winner and deletes their stakes" do
+    duel = launched_duel
+    @lea.update!(deleted_at: Time.current, steam_id: nil)
+
+    Game::ReleasePlayer.new.call(player: @lea).value!
+
+    assert_equal [ "removed", "opponent" ], [ duel.reload.ending, duel.result ]
+    assert_equal %w[opponent], Game::DuelStake.where(duel_id: duel.id).pluck(:side)
+    assert_equal [ [ 0, 0 ], [ 0, 0 ], [ 2, 0 ], [ 2, 0 ] ], state_of_copies
+  end
 end

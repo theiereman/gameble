@@ -7,6 +7,7 @@ module Game
       transaction do
         TradeLocks.players(player.id, friend.id)
         step unfriend(player, friend)
+        step EndChallengesOf.new.call(player:, partner: friend)
         cancelled = step CancelOpenTrades.new.call(player:, partner: friend)
         step publish(FriendRemoved.new(data: { player_id: player.id, friend_id: friend.id, trade_ids: cancelled.map(&:id) }),
           stream_name: stream_name(player.id))
