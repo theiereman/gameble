@@ -38,6 +38,20 @@ class OwnMetricsControllerTest < ActionDispatch::IntegrationTest
     statements
   end
 
+  def count_sets(player, count)
+    first = Game::SetTier.count + 900_000
+    Game::SetTier.insert_all!(Array.new(count) { { player_id: player.id, set_id: first + it, tier: "complete", reached_by: "trade", reached_at: 1.hour.ago } })
+  end
+
+  def rival(name, persona, sets:)
+    player = accounts_players(name)
+    player.update_columns(persona_name: persona)
+    claim_days(player, 1)
+    Game::ServiceGrade.create!(player_id: player.id, service: "archives", grade: 3)
+    count_sets(player, sets)
+    player
+  end
+
   def panel = css_select(".own-metrics").first
 
   test "the owner's Moi shows the career, the next grade's two gauges, the mutation and the evolution" do
@@ -227,5 +241,131 @@ class OwnMetricsControllerTest < ActionDispatch::IntegrationTest
 
     assert_empty written_statements { get me_path(locale: :fr) }
     assert_empty written_statements { get brother_path(locale: :fr, token: @owner.token) }
+  end
+
+  test "the owner reads the race for the seat: the number one, themselves and the member behind, with the gaps" do
+    measure
+    rival(:moderator, "Bo", sets: 5)
+    rival(:administrator, "Cy", sets: 2)
+    count_sets(@owner, 3)
+    sign_in(@owner)
+
+    get me_path(locale: :fr)
+
+    assert_response :success
+    assert_select ".own-metrics__race .own-metrics__kicker", "Course au Comité, Archives"
+    assert_select ".own-metrics__race .own-metrics__note", text: /Clôture à la publication de la saison 2\./
+    assert_select ".own-metrics__racer", 3
+    assert_select ".own-metrics__racer:nth-child(1) .own-metrics__racer-name", "Bo"
+    assert_select ".own-metrics__racer:nth-child(1) .visually-hidden", "Rang 1"
+    assert_select ".own-metrics__racer:nth-child(1) .own-metrics__racer-figure", "5 sets complétés"
+    assert_select ".own-metrics__racer--me .own-metrics__racer-name", "Vous"
+    assert_select ".own-metrics__racer--me .own-metrics__bar-fill[width='60.0']"
+    assert_select ".own-metrics__racer .own-metrics__bar[aria-hidden=true]", 3
+    assert_select ".own-metrics__race .own-metrics__status", "Bo a 2 sets complétés d'avance sur vous."
+    assert_select ".own-metrics__race .own-metrics__status", "Cy est à 1 set complété derrière vous."
+    assert_select ".own-metrics__race [style]", false
+    assert_select ".own-metrics__race a", false
+    assert_select ".own-metrics__card", 3
+  end
+
+  test "the race carries no database id and no token of another member" do
+    measure
+    other = rival(:moderator, "Bo", sets: 5)
+    count_sets(@owner, 3)
+    sign_in(@owner)
+
+    get me_path(locale: :en)
+
+    html = css_select(".own-metrics__race").to_s
+    assert_no_match(/#{@owner.id}\b|#{other.id}\b|#{other.token}/, html)
+    assert_select ".own-metrics__race .own-metrics__kicker", "Race for the Executive Committee, Archives"
+  end
+
+  test "below grade 3 the race says the seat is contested from grade 3 and lists nobody" do
+    measure(grade: 2)
+    sign_in(@owner)
+
+    get me_path(locale: :fr)
+
+    assert_select ".own-metrics__race .own-metrics__note", "Le siège de ce service se dispute à partir du grade 3."
+    assert_select ".own-metrics__racer", false
+  end
+
+  test "with nobody in the race the seat is up for grabs" do
+    measure
+    sign_in(@owner)
+
+    get me_path(locale: :fr)
+
+    assert_select ".own-metrics__race .own-metrics__note", "Personne n'est encore en course\u202f: le siège est à prendre."
+    assert_select ".own-metrics__racer", false
+  end
+
+  test "a member with nothing counted sees the number one and that they are not in the race" do
+    measure
+    rival(:moderator, "Bo", sets: 5)
+    sign_in(@owner)
+
+    get me_path(locale: :fr)
+
+    assert_select ".own-metrics__racer", 1
+    assert_select ".own-metrics__race .own-metrics__note", /Vous n'êtes pas encore en course/
+    assert_select ".own-metrics__race .own-metrics__status", false
+  end
+
+  test "a member level with the number one reads who wins the tie instead of a gap" do
+    measure
+    rival(:moderator, "Bo", sets: 3)
+    count_sets(@owner, 3)
+    sign_in(@owner)
+
+    get me_path(locale: :fr)
+
+    assert_select ".own-metrics__race .own-metrics__status", "À égalité avec Bo, qui passe devant au plus ancien dernier relevé."
+  end
+
+  test "a member level with the member behind reads that they win the tie" do
+    measure
+    count_sets(@owner, 3)
+    rival(:moderator, "Bo", sets: 3)
+    sign_in(@owner)
+
+    get me_path(locale: :fr)
+
+    assert_select ".own-metrics__race .own-metrics__status", "À égalité avec Bo, mais vous passez devant au plus ancien dernier relevé."
+  end
+
+  test "at grade 5 the race still shows, without next conditions" do
+    measure(grade: 5, figure: 900)
+    count_sets(@owner, 2)
+    sign_in(@owner)
+
+    get me_path(locale: :fr)
+
+    assert_select ".own-metrics__next", false
+    assert_select ".own-metrics__race .own-metrics__racer--me", 1
+    assert_select ".own-metrics__race .own-metrics__status", "Vous êtes seul en course."
+  end
+
+  test "the race shows on the owner's own public page and never to others" do
+    measure
+    count_sets(@owner, 3)
+    sign_in(@owner)
+    get brother_path(locale: :fr, token: @owner.token)
+    assert_select ".own-metrics__race", 1
+
+    sign_in(@other)
+    get brother_path(locale: :fr, token: @owner.token)
+    assert_select ".own-metrics__race", false
+  end
+
+  test "a GET of Moi with a race in progress writes nothing" do
+    measure
+    rival(:moderator, "Bo", sets: 5)
+    count_sets(@owner, 3)
+    sign_in(@owner)
+
+    assert_empty written_statements { get me_path(locale: :fr) }
   end
 end

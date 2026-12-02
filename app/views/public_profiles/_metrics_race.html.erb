@@ -1,0 +1,19 @@
+<%# locals: (race:) %>
+<section class="own-metrics__race" aria-labelledby="own-metrics-race-heading">
+  <h3 class="own-metrics__kicker" id="own-metrics-race-heading"><%= t("own_metrics.race.title", service: t("service_stars.services.#{race.service}")) %></h3>
+  <p class="own-metrics__note"><%= t("own_metrics.race.closing", number: race.closing_season) %></p>
+  <% if race.entries.any? %>
+    <ul class="own-metrics__racers">
+      <% race.entries.each do |entry| %>
+        <%= render "public_profiles/metrics_racer", entry:, race: %>
+      <% end %>
+    </ul>
+    <p class="own-metrics__note"><%= t("own_metrics.race.basis") %></p>
+  <% end %>
+  <% if race.state != :running %>
+    <p class="own-metrics__note"><%= t("own_metrics.race.#{race.state}") %></p>
+  <% end %>
+  <% race_gap_lines(race).each do |line| %>
+    <p class="own-metrics__status"><%= line %></p>
+  <% end %>
+</section>

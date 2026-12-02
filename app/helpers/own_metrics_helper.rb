@@ -7,6 +7,7 @@ module OwnMetricsHelper
   EVOLUTION_PADDING = 12
   EVOLUTION_GRID = [ 0, 25, 50, 75, 99 ].freeze
   MARK_RADIUS = 5
+  RACE_BAR_WIDTH = 100
 
   Gauge = Data.define(:fill, :current, :target, :rise_from, :rise_width)
   Tick = Data.define(:x, :label_x, :anchor, :text)
@@ -57,6 +58,24 @@ module OwnMetricsHelper
     t("own_metrics.mutation.progress", figure: service_star_figure(mutation), threshold: number_with_delimiter(mutation.threshold), grade: mutation.grade)
   end
 
+  def race_name(entry)
+    return t("own_metrics.race.you") if entry.me
+
+    Accounts::PersonaName.clean(entry.player.persona_name) || t("feeds.show.nameless")
+  end
+
+  def race_amount(service, amount) = t("service_stars.figures.#{service}", count: amount, figure: number_with_delimiter(amount))
+
+  def race_bar_width(race, entry) = (RACE_BAR_WIDTH * entry.figure / race.entries.first.figure.to_f).round(1)
+
+  def race_gap_lines(race)
+    return [] unless race.state == :running
+    return [ t("own_metrics.race.alone") ] if race.entries.one?
+
+    [ (race_gap_line(:ahead, race, race.entries.first, race.ahead_gap) if race.ahead_gap),
+      (race_gap_line(:behind, race, race.entries.last, race.behind_gap) if race.behind_gap) ].compact
+  end
+
   def evolution_lines(chart, focus_service)
     count = chart.weeks.size
     lines = chart.series.map do |service, percentiles|
@@ -98,6 +117,12 @@ module OwnMetricsHelper
   end
 
   private
+
+  def race_gap_line(key, race, entry, gap)
+    return t("own_metrics.race.tied_#{key}", name: race_name(entry)) if gap.zero?
+
+    t("own_metrics.race.#{key}", name: race_name(entry), gap: race_amount(race.service, gap))
+  end
 
   def gauge_tick(x, amount)
     anchor = x > GAUGE_WIDTH / 2 ? "end" : "start"

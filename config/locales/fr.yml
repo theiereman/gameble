@@ -2075,6 +2075,20 @@ fr:
       title: "Mutation possible"
     next:
       title: "Prochain échelon"
+    race:
+      ahead: "%{name} a %{gap} d'avance sur vous."
+      alone: "Vous êtes seul en course."
+      basis: "Chiffres de la saison, membres du grade 3 et plus dans ce service."
+      behind: "%{name} est à %{gap} derrière vous."
+      closing: "Clôture à la publication de la saison %{number}."
+      ineligible: "Le siège de ce service se dispute à partir du grade 3."
+      outside: "Vous n'êtes pas encore en course : rien n'est compté pour vous dans ce service cette saison."
+      rank: "Rang %{rank}"
+      tied_ahead: "À égalité avec %{name}, qui passe devant au plus ancien dernier relevé."
+      tied_behind: "À égalité avec %{name}, mais vous passez devant au plus ancien dernier relevé."
+      title: "Course au Comité, %{service}"
+      vacant: "Personne n'est encore en course : le siège est à prendre."
+      you: "Vous"
     rise: "▲ %{rise} en %{weeks} semaines"
     status:
       met: "Condition remplie"

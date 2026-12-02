@@ -5003,6 +5003,20 @@ en:
       title: Possible mutation
     next:
       title: Next grade
+    race:
+      ahead: "%{name} is %{gap} ahead of you."
+      alone: You are alone in the race.
+      basis: Season figures, members of grade 3 or more in this service.
+      behind: "%{name} is %{gap} behind you."
+      closing: Closes when season %{number} is published.
+      ineligible: The seat of this service is contested from grade 3.
+      outside: "You are not in the race yet: nothing counted for you in this service this season."
+      rank: Rank %{rank}
+      tied_ahead: "Level with %{name}, who is ahead on the older last count."
+      tied_behind: "Level with %{name}, but you are ahead on the older last count."
+      title: Race for the Executive Committee, %{service}
+      vacant: "Nobody is in the race yet: the seat is up for grabs."
+      you: You
     rise: "▲ %{rise} in %{weeks} weeks"
     status:
       met: Condition met

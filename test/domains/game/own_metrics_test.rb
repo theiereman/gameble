@@ -181,4 +181,143 @@ class Game::OwnMetricsTest < ActiveSupport::TestCase
     assert_empty evolution.marks
     assert_not evolution.points?
   end
+
+  def rival(name, sets: 0, at: NOW - 3.days, grade: 3)
+    player = accounts_players(name)
+    claim_days(player, 1, last: Game::DailyBonusClaim.day_of(NOW))
+    Game::ServiceGrade.create!(player_id: player.id, service: "archives", grade:)
+    count_sets(player, sets, at:)
+    player
+  end
+
+  def count_sets(player, count, at: NOW - 3.days)
+    first = Game::SetTier.count + 900_000
+    Game::SetTier.insert_all!(Array.new(count) { { player_id: player.id, set_id: first + it, tier: "complete", reached_by: "trade", reached_at: at } })
+  end
+
+  def race_of(sets:, grade: 3)
+    wear_post(@member, service: "archives", grade:)
+    count_sets(@member, sets)
+    stand("archives" => [ sets, 50 ])
+    catalog_seasons(:one).update_columns(published_at: NOW - 10.days)
+    metrics.race
+  end
+
+  def shown(race) = race.entries.map { [ it.rank, it.player.id, it.figure, it.me ] }
+
+  test "a member in the middle sees the number one, themselves and the member behind, with both gaps" do
+    leader = rival(:moderator, sets: 5)
+    behind = rival(:administrator, sets: 2)
+
+    race = race_of(sets: 3)
+
+    assert_equal [ "archives", 2, :running, 2, 1 ], [ race.service, race.closing_season, race.state, race.ahead_gap, race.behind_gap ]
+    assert_equal [ [ 1, leader.id, 5, false ], [ 2, @member.id, 3, true ], [ 3, behind.id, 2, false ] ], shown(race)
+  end
+
+  test "the number one has no ahead gap and sees the member behind" do
+    behind = rival(:moderator, sets: 1)
+
+    race = race_of(sets: 4)
+
+    assert_equal [ [ 1, @member.id, 4, true ], [ 2, behind.id, 1, false ] ], shown(race)
+    assert_nil race.ahead_gap
+    assert_equal 3, race.behind_gap
+  end
+
+  test "the last member sees the number one and themselves, with no member behind" do
+    leader = rival(:moderator, sets: 6)
+    rival(:administrator, sets: 4)
+
+    race = race_of(sets: 1)
+
+    assert_equal [ [ 1, leader.id, 6, false ], [ 3, @member.id, 1, true ] ], shown(race)
+    assert_equal [ 5, nil ], [ race.ahead_gap, race.behind_gap ]
+  end
+
+  test "a member alone in the race is the only entry" do
+    race = race_of(sets: 2)
+
+    assert_equal [ [ 1, @member.id, 2, true ] ], shown(race)
+    assert_equal [ nil, nil ], [ race.ahead_gap, race.behind_gap ]
+  end
+
+  test "a tie is ranked as the seat race ranks it, with a gap of zero" do
+    earlier = rival(:moderator, sets: 3, at: NOW - 5.days)
+
+    race = race_of(sets: 3)
+
+    assert_equal [ [ 1, earlier.id, 3, false ], [ 2, @member.id, 3, true ] ], shown(race)
+    assert_equal 0, race.ahead_gap
+  end
+
+  test "below grade 3 the race is ineligible and the seat race is not read" do
+    rival(:moderator, sets: 5)
+
+    race = race_of(sets: 3, grade: 2)
+
+    assert_equal [ :ineligible, [] ], [ race.state, race.entries ]
+    assert_equal [ nil, nil ], [ race.ahead_gap, race.behind_gap ]
+  end
+
+  test "a member with no grade in the focus service is ineligible" do
+    stand("archives" => [ 3, 50 ])
+
+    assert_equal :ineligible, metrics.race.state
+  end
+
+  test "with nobody in the race the seat is vacant" do
+    wear_post(@member, service: "archives", grade: 3)
+    stand("archives" => [ 0, 50 ])
+
+    race = metrics.race
+
+    assert_equal [ :vacant, [] ], [ race.state, race.entries ]
+  end
+
+  test "a member with nothing counted this season is outside and sees only the number one" do
+    leader = rival(:moderator, sets: 5)
+
+    race = race_of(sets: 0)
+
+    assert_equal :outside, race.state
+    assert_equal [ [ 1, leader.id, 5, false ] ], shown(race)
+    assert_equal [ nil, nil ], [ race.ahead_gap, race.behind_gap ]
+  end
+
+  test "an event before the latest publication counts for nothing" do
+    leader = rival(:moderator, sets: 2)
+    count_sets(leader, 9, at: NOW - 11.days)
+
+    race = race_of(sets: 1)
+
+    assert_equal [ [ 1, leader.id, 2, false ], [ 2, @member.id, 1, true ] ], shown(race)
+  end
+
+  test "the race closes at the season after the latest published one, and before any publication the window is open" do
+    Catalog::Season.update_all(status: "draft")
+    wear_post(@member, service: "archives", grade: 3)
+    count_sets(@member, 2, at: NOW - 400.days)
+    stand("archives" => [ 2, 50 ])
+
+    race = metrics.race
+
+    assert_equal [ 1, [ [ 1, @member.id, 2, true ] ] ], [ race.closing_season, shown(race) ]
+  end
+
+  test "the race shown is what the award seats at that same instant" do
+    rival(:moderator, sets: 5)
+    rival(:administrator, sets: 2)
+    race = race_of(sets: 3)
+    from = catalog_seasons(:one).published_at
+
+    season = Catalog::Season.create!(status: :published, number: race.closing_season, published_at: NOW)
+    seats = Game::AwardSeats.new.call(season:).value!
+    standings = Game::SeatRace.call(from:, to: NOW).fetch("archives")
+
+    assert_equal race.entries.first.player.id, seats.fetch("archives")
+    assert_equal standings.map(&:player_id).first(3), race.entries.map { it.player.id }
+    assert_equal [ standings[0].figure - standings[1].figure, standings[1].figure - standings[2].figure ], [ race.ahead_gap, race.behind_gap ]
+    assert_equal standings.values_at(0, 1, 2).map(&:figure), race.entries.map(&:figure)
+  end
 end

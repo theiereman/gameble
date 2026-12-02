@@ -30,6 +30,7 @@
 
 .own-metrics__career,
 .own-metrics__next,
+.own-metrics__race,
 .own-metrics__evolution {
   display: grid;
   gap: var(--space-3);
@@ -122,7 +123,8 @@
   gap: var(--space-5);
 }
 
-.own-metrics__card {
+.own-metrics__card,
+.own-metrics__race {
   display: grid;
   align-content: start;
   gap: var(--space-3);
@@ -130,6 +132,60 @@
   padding: var(--space-5);
   border: 1px solid var(--color-line-soft);
   background: var(--color-panel-sunken);
+}
+
+.own-metrics__racers {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.own-metrics__racer {
+  display: grid;
+  grid-template-columns: var(--space-6) minmax(0, 12rem) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3) var(--space-5);
+  color: var(--color-text);
+  font: var(--font-body-small);
+}
+
+.own-metrics__racer--me {
+  color: var(--color-gold);
+  font-weight: var(--font-weight-bold);
+}
+
+.own-metrics__rank {
+  color: var(--color-muted);
+  font: var(--font-label);
+}
+
+.own-metrics__racer-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.own-metrics__racer-figure {
+  white-space: nowrap;
+}
+
+.own-metrics__bar {
+  display: block;
+  width: 100%;
+  height: var(--space-3);
+}
+
+.own-metrics__bar-track {
+  fill: var(--color-line-soft);
+}
+
+.own-metrics__bar-fill {
+  fill: var(--color-accent);
+}
+
+.own-metrics__racer--me .own-metrics__bar-fill {
+  fill: var(--color-gold);
 }
 
 .own-metrics__card-title {
@@ -329,6 +385,15 @@
 
   .own-metrics__cards {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .own-metrics__racer {
+    grid-template-columns: var(--space-6) minmax(0, 1fr) auto;
+  }
+
+  .own-metrics__bar {
+    grid-column: 1 / -1;
+    grid-row: 2;
   }
 
   .own-metrics__big {

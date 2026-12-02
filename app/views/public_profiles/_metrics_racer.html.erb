@@ -1,0 +1,11 @@
+<%# locals: (entry:, race:) %>
+<li class="<%= class_names("own-metrics__racer", "own-metrics__racer--me": entry.me) %>">
+  <span class="own-metrics__rank" aria-hidden="true"><%= entry.rank %></span>
+  <span class="visually-hidden"><%= t("own_metrics.race.rank", rank: entry.rank) %></span>
+  <span class="own-metrics__racer-name"><%= race_name(entry) %></span>
+  <svg class="own-metrics__bar" viewBox="0 0 <%= OwnMetricsHelper::RACE_BAR_WIDTH %> 4" preserveAspectRatio="none" aria-hidden="true">
+    <rect class="own-metrics__bar-track" width="<%= OwnMetricsHelper::RACE_BAR_WIDTH %>" height="4"></rect>
+    <rect class="own-metrics__bar-fill" width="<%= race_bar_width(race, entry) %>" height="4"></rect>
+  </svg>
+  <span class="own-metrics__racer-figure"><%= race_amount(race.service, entry.figure) %></span>
+</li>

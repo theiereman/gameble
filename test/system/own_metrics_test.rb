@@ -22,7 +22,18 @@ class OwnMetricsTest < ApplicationSystemTestCase
     Game::ServiceThresholdSnapshot.create!(week_start: week - 28, service: "archives", grade: 4, value: 360)
     Game::ServiceThresholdSnapshot.create!(week_start: week, service: "archives", grade: 4, value: 400)
     Game::PromotionNotice.create!(player_id: @owner.id, service: "archives", grade: 3, created_at: Time.current)
+    enter_race
     sign_in_browser(@owner.steam_id, locale: :fr)
+  end
+
+  def enter_race
+    rival = accounts_players(:moderator)
+    rival.update_columns(persona_name: "Bo")
+    claim_days(rival, 1)
+    Game::ServiceGrade.create!(player_id: rival.id, service: "archives", grade: 3)
+    { rival => 5, @owner => 3 }.each do |player, count|
+      Game::SetTier.insert_all!(Array.new(count) { { player_id: player.id, set_id: 900_000 + player.id * 10 + it, tier: "complete", reached_by: "trade", reached_at: 1.hour.ago } })
+    end
   end
 
   def box(selector) = evaluate_script("(() => { const r = document.querySelector(#{selector.to_json}).getBoundingClientRect(); return [r.width, r.height]; })()")
@@ -60,14 +71,42 @@ class OwnMetricsTest < ApplicationSystemTestCase
     assert_equal false, evaluate_script("document.querySelector('.own-metrics').scrollWidth > document.querySelector('.own-metrics').clientWidth")
   end
 
+  test "the race card lists the number one and the owner with their bars on a desktop" do
+    visit me_path(locale: :fr)
+
+    within(".own-metrics__race") do
+      assert_selector ".own-metrics__kicker", text: "COURSE AU COMITÉ, ARCHIVES"
+      assert_selector ".own-metrics__racer", count: 2
+      assert_selector ".own-metrics__racer--me .own-metrics__racer-name", text: "Vous"
+      assert_selector ".own-metrics__status", text: "Bo a 2 sets complétés d'avance sur vous."
+    end
+    width, height = box(".own-metrics__racer--me .own-metrics__bar")
+    assert_operator width, :>, 50
+    assert_operator height, :>, 2
+    assert_equal 0, evaluate_script("document.querySelectorAll('.own-metrics__race [style]').length")
+  end
+
+  test "on a phone the race rows put the bar under the name and nothing overflows" do
+    resize_to(*PHONE)
+
+    visit me_path(locale: :fr)
+
+    assert_selector ".own-metrics__racer", count: 2
+    below = evaluate_script("(() => { const row = document.querySelector('.own-metrics__racer'); return row.querySelector('.own-metrics__bar').getBoundingClientRect().top >= row.querySelector('.own-metrics__racer-name').getBoundingClientRect().bottom; })()")
+    assert below
+    assert_equal false, evaluate_script("document.documentElement.scrollWidth > window.innerWidth")
+    assert_equal false, evaluate_script("document.querySelector('.own-metrics__race').scrollWidth > document.querySelector('.own-metrics__race').clientWidth")
+  end
+
   test "a visitor on the owner's public page sees no indicators" do
     visit brother_path(locale: :fr, token: @owner.token)
     assert_selector ".own-metrics"
 
-    page.driver.browser.manage.delete_all_cookies
-    visit brother_path(locale: :fr, token: @owner.token)
+    Capybara.using_session("visitor") do
+      visit brother_path(locale: :fr, token: @owner.token)
 
-    assert_selector ".profile"
-    assert_no_selector ".own-metrics"
+      assert_selector ".profile"
+      assert_no_selector ".own-metrics"
+    end
   end
 end

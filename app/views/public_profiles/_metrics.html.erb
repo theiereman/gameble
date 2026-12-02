@@ -17,6 +17,7 @@
         </div>
       </section>
     <% end %>
+    <%= render "public_profiles/metrics_race", race: metrics.race %>
     <%= render "public_profiles/metrics_evolution", chart: metrics.evolution, focus: metrics.service %>
   <% else %>
     <%= render EmptyStateComponent.new(line: t("own_metrics.unmeasured")) %>

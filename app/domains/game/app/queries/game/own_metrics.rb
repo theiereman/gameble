@@ -1,6 +1,6 @@
 module Game
   module OwnMetrics
-    Metrics = Data.define(:service, :grade, :seat_held, :next_grade, :conditions, :mutation, :evolution) do
+    Metrics = Data.define(:service, :grade, :seat_held, :next_grade, :conditions, :mutation, :race, :evolution) do
       def highest? = next_grade.nil?
 
       def conditions_met = conditions.count(&:met?)
@@ -16,6 +16,7 @@ module Game
       Metrics.new(service: focus.service, grade:, seat_held: !focus.seat_season.nil?, next_grade:,
         conditions: next_grade ? Conditions.for(player, focus, next_grade, now:) : [],
         mutation: (Mutation.nearest(star.rows, focus, next_grade) if next_grade && focus.grade),
+        race: Race.for(player, focus, now:),
         evolution: Evolution.for(player, now:))
     end
 
