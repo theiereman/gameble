@@ -7,7 +7,7 @@ module Game
     SQL
 
     def self.call(now)
-      candidates = Duel.where(OPEN).where(DEADLINE_PASSED, now:, lapsed_lease: now - DuelClock::ABSENCE).includes(:seats, :rounds)
+      candidates = Duel.where.not(rules_version: DuelRules::VERSION).where(OPEN).where(DEADLINE_PASSED, now:, lapsed_lease: now - DuelClock::ABSENCE).includes(:seats, :rounds)
       candidates.select { it.clock.due?(now) }.map(&:token)
     end
   end

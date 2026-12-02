@@ -83,4 +83,13 @@ namespace :game do
 
     puts "game:backfill_exchanges_tabs: #{players} player(s) now open the exchanges on the friends tab"
   end
+
+  desc "Ends every open version-1 duel with no result and no capsule: a challenge lapses, a duel under way is cancelled; idempotent"
+  task end_version_one_duels: :environment do
+    open = Game::Duel.where(rules_version: Game::DuelRules::VERSION, state: %w[challenged active]).pluck(:token)
+    failed = open.reject { Game::EndVersionOneDuel.new.call(token: it).success? }
+    abort "game:end_version_one_duels: could not end #{failed.join(", ")}; fix them and rerun" if failed.any?
+
+    puts "game:end_version_one_duels: #{open.size} open version-1 duel(s) ended"
+  end
 end

@@ -1,7 +1,7 @@
 require "test_helper"
 require_relative "../../support/live_duels"
 
-# A challenge nobody answered lapses at its deadline; an alpha duel already under way is left as it is.
+# A version-2 challenge nobody answered lapses at its deadline; a version-1 duel and a duel under way are left as they are.
 class Game::DuelDeadlinesTest < ActiveSupport::TestCase
   include LiveDuels
 
@@ -14,7 +14,7 @@ class Game::DuelDeadlinesTest < ActiveSupport::TestCase
   end
 
   def challenge
-    duel = Game::Duel.create!(state: "challenged", move_number: 0, move_deadline_at: 60.seconds.from_now)
+    duel = Game::Duel.create!(state: "challenged", rules_version: 2, move_number: 0, move_deadline_at: 60.seconds.from_now)
     Game::DuelSeat.create!(duel:, role: "challenger", player_id: @lea.id, status: "seated")
     Game::DuelSeat.create!(duel:, role: "opponent", player_id: @hugo.id, status: "invited")
     duel
@@ -54,5 +54,17 @@ class Game::DuelDeadlinesTest < ActiveSupport::TestCase
     Game::SweepDuelDeadlinesJob.perform_now
 
     assert_equal [ "active", 0, 0 ], [ active.reload.state, active.move_number, active.rounds.count ]
+  end
+
+  test "the job and the sweep leave an overdue version-1 challenge as it is" do
+    duel = challenge
+    duel.update_columns(rules_version: Game::DuelRules::VERSION)
+    travel 63.seconds
+
+    Game::DuelDeadlineJob.perform_now(duel.token, 0)
+    Game::SweepDuelDeadlinesJob.perform_now
+
+    assert_empty Game::DuelsDue.call(Time.current)
+    assert_equal [ "challenged", 0 ], [ duel.reload.state, duel.move_number ]
   end
 end
