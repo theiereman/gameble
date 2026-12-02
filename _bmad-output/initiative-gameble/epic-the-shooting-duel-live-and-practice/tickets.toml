@@ -7,7 +7,7 @@ title = "The version-2 rules engine"
 description = "Writes the pure DuelRules.for(version) for version 2 (values, hands of 4 with a front row of 3, refills, chance, damage, riposte, exposed, skipped turns, the end, the count of passed turns) with one apply(state, shot) and a replay, and the figures and badges for every hand-and-target pair."
 verify = "Property tests and the worked cases of duel-rules.md: chances from 17 % to 91 %, a KO by a hit always above 50 % or on an exposed player, a duel lost on the shooter's own riposte, a draw on equal life."
 covers = ["R1"]
-after = ["49.4"]
+after = []
 hitl = false
 risk = "medium"
 
