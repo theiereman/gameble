@@ -8,5 +8,6 @@
     <p class="duel-result__margin"><%= t("duels.shooting.final_lives", mine: board.mine.life, theirs: board.theirs.life) %></p>
     <% if board.practice %><p class="duel-result__margin"><%= t("duels.shooting.practice_counts_nothing") %></p><% end %>
   <% end %>
+  <div id="duel-capsule-line"><%= render "duels/capsule", capsule: board.capsule if board.capsule %></div>
   <%= render ButtonComponent.new(variant: :link, href: duels_path) do %><%= t("duels.shooting.back_to_duels") %><% end %>
 </section>

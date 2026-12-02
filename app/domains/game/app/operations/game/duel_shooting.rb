@@ -46,8 +46,10 @@ module Game
     end
 
     def conclude(duel, seats, after, shot = nil)
-      duel.update!(duel_attributes(duel, after, shot))
       closing = after.over?
+      attributes = duel_attributes(duel, after, shot)
+      attributes[:capsule] = DuelCapsule.award(duel, seats, after, attributes[:ended_at]) if closing
+      duel.update!(attributes)
       leave(seats) if closing
       step shot_published(closing ? DuelFinished : DuelShotPlayed, duel, seats)
       release_deleted(seats) if closing

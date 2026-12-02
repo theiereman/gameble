@@ -5002,6 +5002,9 @@ fr:
       bot_archetype: "Le bot joue un deck %{archetype}"
       hidden_call: "Annonce cachée"
       called_status: "%{name} a annoncé. Sa carte : %{card}."
+      capsule:
+        granted: "CAPSULE DE DUEL GAGNÉE"
+        already_won_today: "Capsule de duel déjà gagnée aujourd'hui."
       card_name: "%{title}, %{year}"
       table: "Table"
       previous: "Manche précédente"

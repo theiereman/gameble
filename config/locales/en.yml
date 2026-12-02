@@ -1987,6 +1987,9 @@ en:
       bot_archetype: "The bot plays a %{archetype} deck"
       call: Call
       called_status: "%{name} has called. Their card: %{card}."
+      capsule:
+        already_won_today: Duel capsule already won today.
+        granted: DUEL CAPSULE WON
       card_name: "%{title}, %{year}"
       decided_on_margin: "Decided on margin: %{margin} percentile points"
       decided_on_value: decided on the exact value

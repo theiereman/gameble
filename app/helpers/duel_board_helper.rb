@@ -41,7 +41,7 @@ module DuelBoardHelper
   end
 
   def duel_ending_line(board)
-    key = board.ending == "absence" ? "absence_#{board.outcome}" : board.ending
+    key = board.ending == :absence ? "absence_#{board.outcome}" : board.ending
     t("duels.shooting.ending.#{key}")
   end
 

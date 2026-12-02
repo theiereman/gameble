@@ -18,6 +18,8 @@ class DuelBoard
     @opponent = other&.player_id && Accounts::PlayerById.call(other.player_id)
   end
 
+  def capsule = (@duel.capsule.to_sym if outcome == :win && @duel.capsule)
+
   def bot? = opponent&.bot?
 
   def exposed?(side) = side.hand.empty?
