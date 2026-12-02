@@ -15,6 +15,7 @@ module Game
       Played = Data.define(:hit, :damage, :riposte)
       Figures = Data.define(:card, :target, :chance, :damage, :riposte, :badges) do
         def chance_percent = (chance * 100).round
+        def seum_chance_percent = ([ chance + Rational(SEUM_POINTS, 100), 1 ].min * 100).round
       end
 
       Shot = Data.define(:shooter, :card, :target, :roll, :seum) do

@@ -3,6 +3,7 @@ module Game
   module DuelShooting
     include DuelSteps
     include DuelPot
+    include DuelSeumGauges
 
     BOT_DELAY = 1.second
     BOT_ROLE = :opponent
@@ -30,18 +31,19 @@ module Game
 
     def seat_role(seats, player) = seats.find { |_role, seat| seat.player_id == player.id }&.first
 
-    def drawn_shot(state, role, card, target)
+    def drawn_shot(state, role, card, target, seum: false)
       foe = engine.other(role)
       attacker = state.hand(role).include?(card) && state.card(role, card)
       defender = target.is_a?(Integer) && state.front_row(foe).include?(target) && state.card(foe, target)
       roll = SecureRandom.random_number(engine.hit_range(attacker, defender)) if attacker && defender
-      engine::Shot.new(shooter: role, card:, target:, roll:, seum: false)
+      engine::Shot.new(shooter: role, card:, target:, roll:, seum: seum && !roll.nil?)
     end
 
     def play(duel, seats, shot, token: nil)
       state = duel.engine_state
       after = step apply(state, shot)
       row = duel.shots.create!(row_attributes(state, after, shot, token, number: next_move(duel)))
+      spend_seum(duel, seats.fetch(shot.shooter)) if shot.seum
       conclude(duel, seats, after, shot)
       row
     end
@@ -52,6 +54,7 @@ module Game
       attributes[:capsule] = DuelCapsule.award(duel, seats, after, attributes[:ended_at]) if closing
       duel.update!(attributes)
       step settle_stakes(duel, seats, after.winner) if closing
+      step settle_seum(duel, seats, after.winner) if closing
       leave(seats) if closing
       step shot_published(closing ? DuelFinished : DuelShotPlayed, duel, seats)
       release_deleted(seats) if closing

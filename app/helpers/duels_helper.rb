@@ -62,6 +62,10 @@ module DuelsHelper
     t("duels.record.head_to_head", mine: record.wins, theirs: record.losses, name: friend_name(friend))
   end
 
+  def seum_line(gauge, friend)
+    t("duels.seum.line", mine: gauge.mine, theirs: gauge.theirs, name: friend_name(friend))
+  end
+
   def duel_win_rate(record)
     total = record.wins + record.losses + record.draws
     total.zero? ? 0 : (record.wins * 100.0 / total).round

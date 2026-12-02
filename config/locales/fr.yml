@@ -4235,7 +4235,7 @@ fr:
       title: "Supprimer mon compte"
       close: "Fermer"
       market_html: "Votre solde de %{balance} PiCoins est détruit sans remboursement une fois vos annonces en cours retirées, vos offres libérées et vos ordres d'achat en cours retirés."
-      note: "Seront effacés définitivement : votre identifiant Steam, vos modes de connexion (et, chez Clerk, l'utilisateur qui détient votre adresse e-mail), les téléphones où vont vos notifications, votre nom, votre profil et son lien, l'heure de votre dernière visite, votre dernier export de données, les annonces que vous avez fermées, les notes de version que vous avez vues et votre dernière activité, votre collection, votre vitrine, vos paliers de sets, vos sets perso, vos decks, vos emplacements achetés, vos objectifs, vos succès, vos dos de carte débloqués et votre dos de carte actif, vos capsules, ouvertes ou non, vos scores de chance, vos bonus du jour et vos récompenses de la mission hebdo, vos amis, vos invitations, votre code ami, vos feedbacks, vos visites de profils, la dernière ouverture de chacun de vos échanges, les notifications que vous avez lues, vos réactions aux entrées du fil et vos entrées du fil d'activité : tirages, découvertes, reposts, achats annoncés dans le fil et tous les échanges qui vous nomment. Vos échanges en cours seront annulés."
+      note: "Seront effacés définitivement : votre identifiant Steam, vos modes de connexion (et, chez Clerk, l'utilisateur qui détient votre adresse e-mail), les téléphones où vont vos notifications, votre nom, votre profil et son lien, l'heure de votre dernière visite, votre dernier export de données, les annonces que vous avez fermées, les notes de version que vous avez vues et votre dernière activité, votre collection, votre vitrine, vos paliers de sets, vos sets perso, vos decks, vos emplacements achetés, vos objectifs, vos succès, vos dos de carte débloqués et votre dos de carte actif, vos capsules, ouvertes ou non, vos scores de chance, vos bonus du jour et vos récompenses de la mission hebdo, vos amis, vos invitations, votre code ami, vos jauges de seum, vos feedbacks, vos visites de profils, la dernière ouverture de chacun de vos échanges, les notifications que vous avez lues, vos réactions aux entrées du fil et vos entrées du fil d'activité : tirages, découvertes, reposts, achats annoncés dans le fil et tous les échanges qui vous nomment. Vos échanges en cours seront annulés."
       kept: "Restent, sans votre identifiant Steam ni votre nom : vos échanges passés, vos duels passés, vos premières découvertes, vos contributions à la mission hebdo, votre historique du marché (annonces, enchères, ordres d'achat et ventes à des ordres, cartes confiées, achats aux Archives, avis et mouvements de PiCoins, votre portefeuille vidé), les signalements, l'historique de modération, les signaux de comptes alternatifs, les versions des réglages du marché et les publications des graphes, et le journal des actions du jeu. Cette action est irréversible."
       word: "SUPPRIMER"
       label: "Tapez %{word} pour confirmer"
@@ -4985,7 +4985,10 @@ fr:
     practice:
       button: "S'entraîner contre le bot"
       no_deck: "Il vous faut un deck de 8 cartes avec attaque et défense pour vous entraîner."
+    seum:
+      line: "Seum : vous %{mine}/3 · %{name} %{theirs}/3"
     shooting:
+      spend_seum: "Dépenser mon seum (+20 points)"
       aim: "VISER"
       aiming: "Visée : %{card}"
       back_to_duels: "Retour aux duels"
@@ -5014,6 +5017,7 @@ fr:
       face_label: "%{title}, ATQ %{attack}, DEF %{defence}, %{side}"
       figure:
         chance: "%{percent} %"
+        chance_seum: "%{percent} % (+20)"
         exposed_hit: "−%{damage} PV"
         hit: "T −%{damage}"
         miss: "R −%{riposte}"
@@ -5497,6 +5501,7 @@ fr:
       open_request: "Les deux côtés d'un échange doivent contenir des cartes pour le jouer en duel."
       deck_not_ready: "Un brouillon ne peut pas jouer : il lui faut 8 cartes."
       not_your_move: "Ce coup ne vous revient plus."
+      seum_unavailable: "Votre seum n'est pas disponible pour ce coup."
       not_due: "Ce coup a encore du temps."
       stat_already_called: "Vous avez déjà annoncé cette caractéristique."
       card_not_in_hand: "Cette carte n'est pas dans votre main."

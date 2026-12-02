@@ -2,7 +2,7 @@ module Game
   # The only way a duel reaches a player, a page, a stream or the bot: what one seat may see. The other queue's order
   # stays on the server: only the hand of the other side is shown, with the count of what waits behind it.
   class DuelView < Data.define(:token, :stream_key, :state, :practice, :move_number, :role, :shooter, :mine, :theirs, :options, :journal,
-    :outcome, :ending, :last_shot_number, :deadline, :away_until)
+    :outcome, :ending, :last_shot_number, :deadline, :away_until, :seum_ready)
     Face = Data.define(:index, :attack, :defence, :card)
     Side = Data.define(:role, :life, :max_life, :passes, :hand, :queue, :queue_count)
     Entry = Data.define(:number, :mine, :pass, :card, :target, :hit, :chance_percent, :damage, :riposte, :mine_life, :theirs_life)
@@ -21,17 +21,17 @@ module Game
       face = ->(of, index) { snapshot_face(duel.snapshot(of), index, cards) }
       of(state:, role:, face:, token: duel.token, stream_key: seat.stream_key, status: duel.state.to_sym, practice: duel.practice?,
         move_number: duel.move_number, first_shooter: duel.first_caller.to_sym, shots:, result: duel.result,
-        deadline: clock_deadline(duel), away_until: duel.clock.away_until(DuelRules::V2.other(role)))
+        deadline: clock_deadline(duel), away_until: duel.clock.away_until(DuelRules::V2.other(role)), seum_ready: seat.seum_ready)
     end
 
     def self.of(state:, role:, face:, first_shooter: :challenger, token: nil, stream_key: nil, status: :active, practice: false,
-      move_number: 0, shots: [], result: nil, deadline: nil, away_until: nil)
+      move_number: 0, shots: [], result: nil, deadline: nil, away_until: nil, seum_ready: false)
       foe = DuelRules::V2.other(role)
       new(token:, stream_key:, state: status, practice:, move_number:, role:, shooter: state.shooter,
         mine: side(state, role, first_shooter, face, queue: true), theirs: side(state, foe, first_shooter, face, queue: false),
         options: state.over? || state.shooter != role ? [] : DuelRules::V2.figures(state, role),
         journal: shots.reverse.map { entry(it, role, face) }, outcome: outcome(result, role), ending: state.ending, last_shot_number: shots.size,
-        deadline:, away_until:)
+        deadline:, away_until:, seum_ready:)
     end
 
     def self.side(state, role, first_shooter, face, queue:)

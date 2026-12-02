@@ -48,6 +48,7 @@ class AccountsControllerTest < ActionDispatch::IntegrationTest
     "game_goal_rewards" => { fr: [ "vos récompenses de la mission hebdo" ], en: [ "your weekly mission rewards" ] },
     "game_friendships" => { fr: [ "vos amis" ], en: [ "your friends" ] },
     "game_invitations" => { fr: [ "vos invitations" ], en: [ "your invitations" ] },
+    "game_duel_seum" => { fr: [ "vos jauges de seum" ], en: [ "your seum gauges" ] },
     "game_friend_codes" => { fr: [ "votre code ami" ], en: [ "your friend code" ] },
     "game_feed_entries" => { fr: [ "vos entrées du fil d'activité\u202F: tirages, découvertes, reposts, achats annoncés dans le fil et tous les échanges qui vous nomment" ],
                              en: [ "your activity feed entries: pulls, discoveries, reposts, purchases announced in the feed and every trade that names you" ] },

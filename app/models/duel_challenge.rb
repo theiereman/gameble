@@ -33,6 +33,8 @@ class DuelChallenge
 
   def theirs_staked = entries(challenger? ? "opponent" : "challenger")
 
+  def seum = other && Game::SeumGauges.between(@seat.player_id, [ other.id ]).fetch(other.id)
+
   def other
     return @other if defined?(@other)
 

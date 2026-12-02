@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_03_110004) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_03_120001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -561,6 +561,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_110004) do
     t.datetime "updated_at", null: false
     t.string "mode", default: "live", null: false
     t.integer "seen_move_number", default: 0, null: false
+    t.boolean "seum_ready", default: false, null: false
     t.index ["duel_id", "role"], name: "index_game_duel_seats_on_duel_id_and_role", unique: true
     t.index ["player_id"], name: "index_game_duel_seats_on_player_id"
     t.index ["player_id"], name: "index_game_duel_seats_on_player_id_invited_live", unique: true, where: "(((status)::text = 'invited'::text) AND ((mode)::text = 'live'::text))"
@@ -572,6 +573,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_110004) do
     t.check_constraint "role::text = 'challenger'::text OR role::text = 'opponent'::text", name: "game_duel_seats_role_check"
     t.check_constraint "role::text = 'opponent'::text OR status::text <> 'invited'::text", name: "game_duel_seats_invited_check"
     t.check_constraint "status::text = 'invited'::text OR status::text = 'seated'::text OR status::text = 'left'::text", name: "game_duel_seats_status_check"
+  end
+
+  create_table "game_duel_seum", force: :cascade do |t|
+    t.bigint "player_id", null: false
+    t.bigint "opponent_id", null: false
+    t.bigint "held_by_id"
+    t.integer "notches", limit: 2, default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["held_by_id"], name: "index_game_duel_seum_on_held_by_id"
+    t.index ["opponent_id"], name: "index_game_duel_seum_on_opponent_id"
+    t.index ["player_id", "opponent_id"], name: "index_game_duel_seum_on_player_id_and_opponent_id", unique: true
+    t.check_constraint "notches >= 0 AND notches <= 3", name: "game_duel_seum_notches_check"
+    t.check_constraint "player_id <> opponent_id", name: "game_duel_seum_pair_check"
   end
 
   create_table "game_duel_shots", force: :cascade do |t|
@@ -1480,6 +1495,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_110004) do
   add_foreign_key "game_duel_rounds", "game_duels", column: "duel_id"
   add_foreign_key "game_duel_seats", "accounts_players", column: "player_id"
   add_foreign_key "game_duel_seats", "game_duels", column: "duel_id"
+  add_foreign_key "game_duel_seum", "accounts_players", column: "opponent_id"
+  add_foreign_key "game_duel_seum", "accounts_players", column: "player_id"
+  add_foreign_key "game_duel_seum", "game_duels", column: "held_by_id"
   add_foreign_key "game_duel_shots", "game_duels", column: "duel_id"
   add_foreign_key "game_duel_stakes", "catalog_card_seasons", column: "card_season_id"
   add_foreign_key "game_duel_stakes", "game_duels", column: "duel_id"

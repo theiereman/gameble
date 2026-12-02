@@ -19,6 +19,7 @@ module Game
         opponent_life: lives[:opponent], move_number: next_move(duel), move_deadline_at: duel.mode == "live" ? Time.current + DuelClock::SHOT : duel.move_deadline_at)
       duel.update!(opponent_cards: snapshot(deck)) if deck
       seats[:opponent].update!(status: "seated", deck_token: deck&.deck_token || seats[:opponent].deck_token)
+      hold_seum(duel, seats)
       enqueue_deadline(duel) if duel.move_deadline_at
     end
 

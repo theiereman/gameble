@@ -3,7 +3,7 @@
 class DuelBoard
   attr_reader :view
 
-  delegate :mine, :theirs, :options, :journal, :token, :practice, :move_number, :outcome, :ending, :my_turn?, :over?, :deadline, :away_until, to: :view
+  delegate :mine, :theirs, :options, :journal, :token, :practice, :move_number, :outcome, :ending, :my_turn?, :over?, :deadline, :away_until, :seum_ready, to: :view
 
   def initialize(duel, seat, locale:)
     @duel = duel

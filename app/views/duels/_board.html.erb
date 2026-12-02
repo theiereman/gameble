@@ -77,6 +77,9 @@
         <%= form.hidden_field :shot_token, value: board.shot_token %>
         <%= form.hidden_field :card, value: "", data: { duel_target: "card" } %>
         <%= form.hidden_field :target, value: "", data: { duel_target: "target" } %>
+        <% if board.seum_ready %>
+          <label class="duel-shoot__seum"><%= check_box_tag :seum, "1" %> <%= t("duels.shooting.spend_seum") %></label>
+        <% end %>
         <button type="submit" class="button button--primary" data-duel-target="shoot" data-rest="<%= t("duels.shooting.shoot") %>" disabled><%= t("duels.shooting.shoot") %></button>
         <button type="button" class="button button--secondary" data-action="duel#cancel"><%= t("duels.shooting.cancel") %></button>
       <% end %>

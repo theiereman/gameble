@@ -1,6 +1,7 @@
 <%# locals: (figures:) %>
 <% exposed = figures.badges.include?(:exposed) %>
 <span class="duel-figure__chance"><%= t("duels.shooting.figure.chance", percent: figures.chance_percent) %></span>
+<% unless exposed %><span class="duel-figure__chance duel-figure__chance--seum"><%= t("duels.shooting.figure.chance_seum", percent: figures.seum_chance_percent) %></span><% end %>
 <span class="duel-figure__hit"><%= exposed ? t("duels.shooting.figure.exposed_hit", damage: figures.damage) : t("duels.shooting.figure.hit", damage: figures.damage) %></span>
 <% unless exposed %><span class="duel-figure__miss"><%= t("duels.shooting.figure.miss", riposte: figures.riposte) %></span><% end %>
 <% figures.badges.excluding(:exposed).each do |badge| %><span class="duel-figure__badge" data-badge="<%= badge %>"><%= t("duels.shooting.badges.#{badge}") %></span><% end %>

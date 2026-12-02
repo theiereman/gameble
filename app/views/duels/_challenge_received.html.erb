@@ -10,6 +10,7 @@
       </div>
       <p id="challenge-received-text" class="duel-sheet__line"><%= t("duels.challenge.received.text", name:) %></p>
       <%= render "duels/challenge_cards", challenge:, name: name %>
+      <% if challenge.other %><p class="duel-sheet__line"><%= seum_line(challenge.seum, challenge.other) %></p><% end %>
       <% if challenge.staked? %>
         <div class="duel-stake">
           <%= render "duels/stake_side", label: t("duels.challenge.stake.theirs", name:), entries: challenge.theirs_staked %>

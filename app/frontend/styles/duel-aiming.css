@@ -43,6 +43,18 @@
   font: var(--font-number);
 }
 
+.duel-figure__chance--seum {
+  display: none;
+}
+
+.duel-table:has(.duel-shoot__seum input:checked) .duel-figure__chance--seum {
+  display: inline;
+}
+
+.duel-table:has(.duel-shoot__seum input:checked) .duel-figure__chance:not(.duel-figure__chance--seum) {
+  display: none;
+}
+
 .duel-figure__hit {
   color: var(--color-lime);
 }
