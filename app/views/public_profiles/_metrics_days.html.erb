@@ -1,0 +1,9 @@
+<%# locals: (condition:, metrics:) %>
+<% title = t("own_metrics.days.title") %>
+<%= tag.article class: class_names("own-metrics__card", "own-metrics__card--met": condition.met?) do %>
+  <h4 class="own-metrics__card-title"><%= title %></h4>
+  <p class="own-metrics__big"><%= number_with_delimiter(condition.days) %><small class="own-metrics__of">/<%= condition.floor %></small></p>
+  <%= render "public_profiles/metrics_gauge", label: title, value: condition.days, current: condition.current_floor, target: condition.floor, rise: nil %>
+  <p class="own-metrics__note"><%= t("own_metrics.days.note") %></p>
+  <p class="own-metrics__status"><%= metrics_status(condition) %></p>
+<% end %>

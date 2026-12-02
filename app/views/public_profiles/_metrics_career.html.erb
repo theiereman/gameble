@@ -1,0 +1,22 @@
+<%# locals: (metrics:) %>
+<section class="own-metrics__career" aria-labelledby="own-metrics-career-heading">
+  <h3 class="own-metrics__kicker" id="own-metrics-career-heading"><%= t("own_metrics.career.title") %></h3>
+  <ol class="own-metrics__track">
+    <% metrics_steps(metrics).each do |step| %>
+      <li class="<%= class_names("own-metrics__step", "own-metrics__step--#{step.state}") %>">
+        <span class="own-metrics__gem" aria-hidden="true"></span>
+        <span class="own-metrics__step-label" aria-hidden="true"><%= step.label %></span>
+        <span class="visually-hidden"><%= step.spoken %></span>
+      </li>
+    <% end %>
+  </ol>
+  <p class="own-metrics__post"><%= metrics_post(metrics) %></p>
+  <p class="own-metrics__grade"><%= t("own_metrics.career.grade", service: t("service_stars.service_of.#{metrics.service}"), grade: metrics.grade, total: Game::Services::GRADES.last.grade) %></p>
+  <p class="own-metrics__progress">
+    <% if metrics.highest? %>
+      <%= t("own_metrics.career.highest") %>
+    <% else %>
+      <%= t("own_metrics.career.conditions", count: metrics.conditions_met, total: metrics.conditions.size, post: metrics_next_post(metrics)) %>
+    <% end %>
+  </p>
+</section>

@@ -4956,6 +4956,60 @@ en:
         title: Terms of use
       title: Legal notice and privacy
       updated: 'Last updated: 23 November 2026'
+  own_metrics:
+    career:
+      conditions:
+        one: "%{count} of %{total} condition met to become %{post}."
+        other: "%{count} of %{total} conditions met to become %{post}."
+      grade: "%{service}, grade %{grade} of %{total}"
+      highest: You hold the highest grade of this service.
+      seat_label: Seat
+      step:
+        current: "Grade %{grade}, current grade"
+        reached: "Grade %{grade}, reached"
+        seat: Seat on the Executive Committee, still to win
+        seat_held: Seat on the Executive Committee, held
+        upcoming: "Grade %{grade}, still to reach"
+      title: Career
+    days:
+      note: Fixed threshold, one day per daily bonus claimed.
+      title: Days of service
+    evolution:
+      caption: Position among active members, the best at the top.
+      empty: The evolution appears after the first weekly update.
+      feat: "top feat earned, %{name}"
+      legend:
+        feat: Top feat
+        promotion: Promotion
+      promotion: "promotion, %{post}"
+      sentence: "Evolution of your position by service: %{parts}."
+      sentence_part: "%{service}: top %{first}% then top %{last}%"
+      title: Evolution, last %{weeks} weeks
+      week_of: Week of %{date}
+    feat:
+      earned: Earned on %{date}.
+      pending: Not earned yet.
+    figure:
+      archives: Sets completed
+      bourse: Exchange turnover
+      exchanges: Trades concluded
+      exploration: Pioneer discoveries
+      strategy: Duels played
+    fresh: Updated overnight
+    gauge_text: "%{value} of %{target} required"
+    mutation:
+      note: Reaching grade %{grade} in this service would move you there.
+      progress: "%{figure} of %{threshold} for grade %{grade}"
+      title: Possible mutation
+    next:
+      title: Next grade
+    rise: "▲ %{rise} in %{weeks} weeks"
+    status:
+      met: Condition met
+      missing: "In progress, %{missing} to go"
+    threshold: "Grade %{grade} threshold: %{value}"
+    title: My indicators
+    unmeasured: "Not measured yet: claim your daily bonus and your indicators appear after the overnight update."
   own_profiles:
     avatar_sheet:
       heading: Avatar

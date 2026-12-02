@@ -19,6 +19,7 @@ module Game
         DailyBonusClaim.where(player_id: player.id).delete_all
         ServiceGrade.where(player_id: player.id).delete_all
         ServiceStanding.where(player_id: player.id).delete_all
+        ServiceSnapshot.where(player_id: player.id).delete_all
         PromotionNotice.where(player_id: player.id).delete_all
         ServiceSeat.where(player_id: player.id).update_all(player_id: nil, updated_at: Time.current)
         SeatNotice.where(player_id: player.id).delete_all

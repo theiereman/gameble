@@ -765,9 +765,10 @@ class PublicProfilesControllerTest < ActionDispatch::IntegrationTest
     assert_select ".profile-stage .card", held.size
     assert_response :success
 
-    # The owner's edit link and drag hooks cost nothing more.
+    # The owner's edit link and drag hooks cost nothing more; their own indicators
+    # read the grades, the standings, the published season and the seats.
     sign_in(@owner)
-    assert_request_queries(31) { get brother_path(locale: :en, token: @owner.token) }
+    assert_request_queries(35) { get brother_path(locale: :en, token: @owner.token) }
     assert_select "[data-stage-order-target=slot]", held.size
   end
 

@@ -2027,6 +2027,61 @@ fr:
         none: "Aucun titre"
         post: "Mon poste : %{post}"
         no_post: "Aucun poste pour l'instant. Montez en grade dans un service pour en obtenir un."
+  own_metrics:
+    career:
+      conditions:
+        zero: "Aucune condition sur %{total} remplie pour devenir %{post}."
+        one: "%{count} condition sur %{total} remplie pour devenir %{post}."
+        other: "%{count} conditions sur %{total} remplies pour devenir %{post}."
+      grade: "%{service}, grade %{grade} sur %{total}"
+      highest: "Vous avez atteint le plus haut grade de ce service."
+      seat_label: "Siège"
+      step:
+        current: "Grade %{grade}, grade actuel"
+        reached: "Grade %{grade}, atteint"
+        seat: "Siège au Comité de direction, à gagner"
+        seat_held: "Siège au Comité de direction, détenu"
+        upcoming: "Grade %{grade}, à atteindre"
+      title: "Carrière"
+    days:
+      note: "Seuil fixe, un jour par bonus quotidien réclamé."
+      title: "Jours de service"
+    evolution:
+      caption: "Position parmi les membres actifs, la meilleure en haut."
+      empty: "L'évolution apparaît après la première mise à jour hebdomadaire."
+      feat: "haut fait obtenu, %{name}"
+      legend:
+        feat: "Haut fait"
+        promotion: "Promotion"
+      promotion: "promotion, %{post}"
+      sentence: "Évolution de votre position par service\u202F: %{parts}."
+      sentence_part: "%{service}\u202F: top %{first}\u202F% puis top %{last}\u202F%"
+      title: "Évolution, %{weeks} dernières semaines"
+      week_of: "Semaine du %{date}"
+    feat:
+      earned: "Obtenu le %{date}."
+      pending: "Pas encore obtenu."
+    figure:
+      archives: "Sets complétés"
+      bourse: "Chiffre d'affaires de la Bourse"
+      exchanges: "Échanges conclus"
+      exploration: "Découvertes de pionnier"
+      strategy: "Duels disputés"
+    fresh: "Mis à jour cette nuit"
+    gauge_text: "%{value} sur %{target} requis"
+    mutation:
+      note: "Atteindre le grade %{grade} dans ce service vous y ferait muter."
+      progress: "%{figure} sur %{threshold} pour le grade %{grade}"
+      title: "Mutation possible"
+    next:
+      title: "Prochain échelon"
+    rise: "▲ %{rise} en %{weeks} semaines"
+    status:
+      met: "Condition remplie"
+      missing: "En cours, il en manque %{missing}"
+    threshold: "Seuil du grade %{grade}\u202F: %{value}"
+    title: "Mes indicateurs"
+    unmeasured: "Pas encore mesuré\u202F: réclamez votre bonus quotidien, vos indicateurs apparaissent après la mise à jour de la nuit."
   own_profiles:
     avatar_sheet:
       heading: "Avatar"

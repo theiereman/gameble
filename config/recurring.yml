@@ -122,6 +122,12 @@ grade_members: &grade_members
   queue: default
   schedule: every day at 1am
 
+# The night's standings and thresholds are kept by week, as the history of the members' indicators.
+snapshot_standings: &snapshot_standings
+  class: Game::SnapshotStandingsJob
+  queue: default
+  schedule: every monday at 2am
+
 # Every card's duel profile is recomputed as the week starts.
 compute_duel_stats: &compute_duel_stats
   class: Game::ComputeDuelStatsJob
@@ -141,6 +147,7 @@ development:
   reconcile_wallets: *reconcile_wallets
   refresh_alt_signals: *refresh_alt_signals
   grade_members: *grade_members
+  snapshot_standings: *snapshot_standings
   sum_archive_stocks: *sum_archive_stocks
   open_archive_auctions: *open_archive_auctions
   publish_weekly_verdict: *publish_weekly_verdict
@@ -163,6 +170,7 @@ production:
   reconcile_wallets: *reconcile_wallets
   refresh_alt_signals: *refresh_alt_signals
   grade_members: *grade_members
+  snapshot_standings: *snapshot_standings
   sum_archive_stocks: *sum_archive_stocks
   open_archive_auctions: *open_archive_auctions
   publish_weekly_verdict: *publish_weekly_verdict

@@ -282,14 +282,18 @@ class Accounts::DeletePlayerTest < ActiveSupport::TestCase
     assert_equal 0, Game::Pack.where(player_id: @player.id).count
   end
 
-  test "the account's service grades and standings go with it" do
+  test "the account's service grades, standings and weekly snapshots go with it" do
     Game::ServiceGrade.create!(player_id: @player.id, service: "archives", grade: 2)
     Game::ServiceStanding.create!(player_id: @player.id, service: "archives", figure: 3, percentile: 50)
+    Game::ServiceSnapshot.create!(player_id: @player.id, service: "archives", figure: 3, percentile: 50, week_start: Date.new(2026, 11, 30))
+    Game::ServiceSnapshot.create!(player_id: @other.id, service: "archives", figure: 3, percentile: 50, week_start: Date.new(2026, 11, 30))
 
     delete.value!
 
     assert_not Game::ServiceGrade.exists?(player_id: @player.id)
     assert_not Game::ServiceStanding.exists?(player_id: @player.id)
+    assert_not Game::ServiceSnapshot.exists?(player_id: @player.id)
+    assert Game::ServiceSnapshot.exists?(player_id: @other.id)
   end
 
   test "the account's seats become vacant, their rows kept, and its seat notices go; another holder keeps theirs" do

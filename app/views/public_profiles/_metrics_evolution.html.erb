@@ -1,0 +1,52 @@
+<%# locals: (chart:, focus:) %>
+<section class="own-metrics__evolution" aria-labelledby="own-metrics-evolution-heading">
+  <h3 class="own-metrics__kicker" id="own-metrics-evolution-heading"><%= t("own_metrics.evolution.title", weeks: Game::OwnMetrics::Evolution::WEEKS) %></h3>
+  <% if chart.points? %>
+    <p class="own-metrics__note"><%= t("own_metrics.evolution.caption") %></p>
+    <svg class="own-metrics__chart" viewBox="0 0 <%= OwnMetricsHelper::EVOLUTION_WIDTH %> <%= OwnMetricsHelper::EVOLUTION_HEIGHT %>" role="img" aria-label="<%= evolution_sentence(chart) %>">
+      <% evolution_grid.each do |y| %>
+        <line class="own-metrics__grid" x1="<%= OwnMetricsHelper::EVOLUTION_PADDING %>" x2="<%= OwnMetricsHelper::EVOLUTION_WIDTH - OwnMetricsHelper::EVOLUTION_PADDING %>" y1="<%= y %>" y2="<%= y %>"/>
+      <% end %>
+      <% lines = evolution_lines(chart, focus) %>
+      <% lines.each do |line| %>
+        <% line_class = class_names("own-metrics__line", "own-metrics__line--#{line.service}", "own-metrics__line--focus": line.focus) %>
+        <% line.runs.each do |points| %>
+          <polyline class="<%= line_class %>" points="<%= points %>"/>
+        <% end %>
+        <% line.dots.each do |x, y| %>
+          <rect class="<%= class_names("own-metrics__dot", "own-metrics__dot--focus": line.focus) %>" x="<%= (x - 2).round(1) %>" y="<%= (y - 2).round(1) %>" width="4" height="4"/>
+        <% end %>
+      <% end %>
+      <% chart.marks.each do |mark| %>
+        <polygon class="<%= class_names("own-metrics__mark", "own-metrics__mark--#{mark.kind}") %>" points="<%= evolution_mark(mark, chart).points %>"/>
+      <% end %>
+    </svg>
+    <ul class="own-metrics__legend">
+      <% lines.reverse.each do |line| %>
+        <li class="<%= class_names("own-metrics__legend-item", "own-metrics__legend-item--focus": line.focus) %>">
+          <svg class="own-metrics__swatch" viewBox="0 0 24 4" aria-hidden="true" focusable="false">
+            <line class="<%= class_names("own-metrics__line", "own-metrics__line--#{line.service}", "own-metrics__line--focus": line.focus) %>" x1="0" x2="24" y1="2" y2="2"/>
+          </svg>
+          <%= t("service_stars.services.#{line.service}") %>
+        </li>
+      <% end %>
+      <% [ :promotion, :feat ].each do |kind| %>
+        <li class="own-metrics__legend-item">
+          <svg class="own-metrics__swatch own-metrics__swatch--mark" viewBox="-6 -6 12 12" aria-hidden="true" focusable="false">
+            <polygon class="<%= class_names("own-metrics__mark", "own-metrics__mark--#{kind}") %>" points="<%= evolution_glyph(kind) %>"/>
+          </svg>
+          <%= t("own_metrics.evolution.legend.#{kind}") %>
+        </li>
+      <% end %>
+    </ul>
+    <% if chart.marks.any? %>
+      <ul class="own-metrics__marks">
+        <% chart.marks.each do |mark| %>
+          <li><%= evolution_mark(mark, chart).text %></li>
+        <% end %>
+      </ul>
+    <% end %>
+  <% else %>
+    <%= render EmptyStateComponent.new(line: t("own_metrics.evolution.empty")) %>
+  <% end %>
+</section>

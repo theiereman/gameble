@@ -1,0 +1,12 @@
+<%# locals: (condition:, metrics:) %>
+<% title = t("own_metrics.figure.#{condition.service}") %>
+<%= tag.article class: class_names("own-metrics__card", "own-metrics__card--met": condition.met?) do %>
+  <h4 class="own-metrics__card-title"><%= title %></h4>
+  <p class="own-metrics__big"><%= number_with_delimiter(condition.figure) %></p>
+  <%= render "public_profiles/metrics_gauge", label: title, value: condition.figure, current: condition.current_threshold, target: condition.next_threshold, rise: condition.rise %>
+  <p class="own-metrics__note">
+    <%= t("own_metrics.threshold", grade: metrics.next_grade, value: number_with_delimiter(condition.next_threshold)) %>
+    <% if (rise = metrics_rise(condition.rise)) %><span class="own-metrics__rise"><%= rise %></span><% end %>
+  </p>
+  <p class="own-metrics__status"><%= metrics_status(condition) %></p>
+<% end %>

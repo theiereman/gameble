@@ -1,4 +1,4 @@
-<%# locals: (owner:, title:, season:, summary:, card_total:, achievements:, rarities:, activity:, started_sets:, started_set_count:, showcase:, stage: [], relation:, context:, goals: [], owner_title: nil, fortune: nil, editing: false, worn_back: nil) %>
+<%# locals: (owner:, title:, season:, summary:, card_total:, achievements:, rarities:, activity:, started_sets:, started_set_count:, showcase:, stage: [], relation:, context:, goals: [], owner_title: nil, fortune: nil, editing: false, worn_back: nil, show_metrics: false, metrics: nil) %>
 <% owned = current_player.present? && current_player == owner %>
 <section class="profile" aria-labelledby="profile-heading">
   <%= render "public_profiles/summary", owner:, title:, season:, summary:, card_total:, achievements:, relation:, owner_title:, editing: editing %>
@@ -6,6 +6,7 @@
   <% if editing %>
     <%= render "own_profiles/customize", owner_title:, worn_back: worn_back %>
   <% end %>
+  <%= render "public_profiles/metrics", metrics: metrics if show_metrics %>
   <% if season.nil? %>
     <%= render PanelComponent.new(tag: :p, class: "profile__no-season") do %><%= t("public_profiles.show.no_season") %><% end %>
     <%= render "public_profiles/achievements", achievements:, editing: true if editing %>

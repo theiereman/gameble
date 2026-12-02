@@ -1,0 +1,7 @@
+<%# locals: (mutation:) %>
+<article class="own-metrics__card">
+  <h4 class="own-metrics__card-title"><%= t("own_metrics.mutation.title") %></h4>
+  <p class="own-metrics__big own-metrics__big--text"><%= t("service_stars.services.#{mutation.service}") %></p>
+  <p class="own-metrics__note"><%= t("own_metrics.mutation.note", grade: mutation.grade) %></p>
+  <p class="own-metrics__status"><%= metrics_mutation_progress(mutation) %></p>
+</article>

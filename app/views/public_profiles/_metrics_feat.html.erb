@@ -1,0 +1,10 @@
+<%# locals: (condition:, metrics:) %>
+<%= tag.article class: class_names("own-metrics__card", "own-metrics__card--met": condition.met?) do %>
+  <h4 class="own-metrics__card-title"><%= t("achievements.names.#{condition.achievement}") %></h4>
+  <p class="own-metrics__note"><%= t("achievements.conditions.#{condition.achievement}") %></p>
+  <p class="own-metrics__big" aria-hidden="true"><%= condition.met? ? "✓" : "–" %></p>
+  <p class="own-metrics__note">
+    <%= condition.met? ? t("own_metrics.feat.earned", date: metrics_day(condition.earned_on)) : t("own_metrics.feat.pending") %>
+  </p>
+  <p class="own-metrics__status"><%= metrics_status(condition) %></p>
+<% end %>

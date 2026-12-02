@@ -1,0 +1,17 @@
+<%# locals: (label:, value:, current:, target:, rise:) %>
+<% gauge = metrics_gauge(value, current, target, rise) %>
+<% width = OwnMetricsHelper::GAUGE_WIDTH %>
+<svg class="own-metrics__gauge" viewBox="0 0 <%= width %> 48" role="meter" focusable="false" aria-label="<%= label %>" aria-valuemin="0"
+     aria-valuemax="<%= [ value, target ].max %>" aria-valuenow="<%= value %>" aria-valuetext="<%= metrics_gauge_text(value, target) %>">
+  <rect class="own-metrics__gauge-track" x="0" y="16" width="<%= width %>" height="10"/>
+  <rect class="own-metrics__gauge-fill" x="0" y="16" width="<%= gauge.fill %>" height="10"/>
+  <% if gauge.rise_from %>
+    <rect class="own-metrics__gauge-rise" x="<%= gauge.rise_from %>" y="16" width="<%= gauge.rise_width %>" height="10"/>
+  <% end %>
+  <% if gauge.current %>
+    <line class="own-metrics__tick" x1="<%= gauge.current.x %>" x2="<%= gauge.current.x %>" y1="13" y2="29"/>
+    <text class="own-metrics__tick-label" x="<%= gauge.current.label_x %>" y="43" text-anchor="<%= gauge.current.anchor %>"><%= gauge.current.text %></text>
+  <% end %>
+  <line class="own-metrics__tick own-metrics__tick--next" x1="<%= gauge.target.x %>" x2="<%= gauge.target.x %>" y1="13" y2="29"/>
+  <text class="own-metrics__tick-label own-metrics__tick-label--next" x="<%= gauge.target.label_x %>" y="10" text-anchor="<%= gauge.target.anchor %>"><%= gauge.target.text %></text>
+</svg>

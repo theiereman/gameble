@@ -36,6 +36,7 @@ class AccountsControllerTest < ActionDispatch::IntegrationTest
     "game_showcase_entries" => { fr: [ "votre vitrine" ], en: [ "your showcase" ] },
     "game_service_grades" => { fr: [ "votre profil et son lien" ], en: [ "your profile and its link" ] },
     "game_service_standings" => { fr: [ "votre profil et son lien" ], en: [ "your profile and its link" ] },
+    "game_service_snapshots" => { fr: [ "votre profil et son lien" ], en: [ "your profile and its link" ] },
     "game_promotion_notices" => { fr: [ "votre profil et son lien" ], en: [ "your profile and its link" ] },
     "game_service_seats" => { fr: [ "votre profil et son lien" ], en: [ "your profile and its link" ] },
     "game_seat_notices" => { fr: [ "votre profil et son lien" ], en: [ "your profile and its link" ] },

@@ -1,0 +1,342 @@
+/* ---- Own metrics: the owner's career track, the conditions of the next
+   grade as gauges, the nearest mutation and the 12-week evolution ---- */
+
+.own-metrics {
+  display: grid;
+  gap: var(--space-7);
+}
+
+.own-metrics__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.own-metrics__kicker {
+  margin: 0;
+  color: var(--color-accent);
+  font: var(--font-kicker);
+  letter-spacing: var(--tracking-kicker);
+  text-transform: uppercase;
+}
+
+.own-metrics__fresh {
+  color: var(--color-muted);
+  font: var(--font-label);
+  letter-spacing: var(--tracking-label);
+}
+
+.own-metrics__career,
+.own-metrics__next,
+.own-metrics__evolution {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.own-metrics__track {
+  display: flex;
+  margin: var(--space-5) 0 var(--space-3);
+  padding: 0;
+  list-style: none;
+}
+
+.own-metrics__step {
+  position: relative;
+  display: grid;
+  flex: 1;
+  justify-items: center;
+  gap: var(--space-3);
+}
+
+.own-metrics__step + .own-metrics__step::before {
+  content: "";
+  position: absolute;
+  top: var(--space-4);
+  right: 50%;
+  left: -50%;
+  border-top: var(--space-1) solid var(--color-line);
+}
+
+.own-metrics__gem {
+  position: relative;
+  z-index: 1;
+  box-sizing: border-box;
+  width: var(--space-6);
+  height: var(--space-6);
+  margin: var(--space-2) 0;
+  border: var(--space-1) solid var(--color-line);
+  background: var(--color-panel-raised);
+  transform: rotate(45deg);
+}
+
+.own-metrics__step--reached .own-metrics__gem {
+  border-color: var(--color-accent);
+  background: var(--color-line);
+}
+
+.own-metrics__step--current .own-metrics__gem {
+  border-color: var(--color-gold);
+  background: var(--color-gold);
+  box-shadow: 0 0 0 var(--space-2) var(--color-line-soft);
+}
+
+.own-metrics__step--seat .own-metrics__gem {
+  border: var(--space-1) dashed var(--color-gold);
+  background: transparent;
+}
+
+.own-metrics__step--seat_held .own-metrics__gem {
+  border-color: var(--color-gold);
+  background: var(--color-gold);
+}
+
+.own-metrics__step-label {
+  color: var(--color-muted);
+  font: var(--font-label);
+}
+
+.own-metrics__step--current .own-metrics__step-label,
+.own-metrics__step--seat_held .own-metrics__step-label {
+  color: var(--color-gold);
+}
+
+.own-metrics__post {
+  margin: 0;
+  color: var(--color-text-max);
+  font: var(--font-body-large);
+}
+
+.own-metrics__grade,
+.own-metrics__progress,
+.own-metrics__note {
+  margin: 0;
+  color: var(--color-muted);
+  font: var(--font-body);
+}
+
+.own-metrics__cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: var(--space-5);
+}
+
+.own-metrics__card {
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-5);
+  border: 1px solid var(--color-line-soft);
+  background: var(--color-panel-sunken);
+}
+
+.own-metrics__card-title {
+  margin: 0;
+  color: var(--color-text);
+  font: var(--font-body-small);
+}
+
+.own-metrics__big {
+  margin: 0;
+  color: var(--color-text-max);
+  font: var(--font-showcase-name);
+  letter-spacing: var(--tracking-showcase-name);
+}
+
+.own-metrics__big--text {
+  color: var(--color-gold);
+}
+
+.own-metrics__of {
+  color: var(--color-muted);
+  font: var(--font-body);
+}
+
+.own-metrics__rise {
+  color: var(--color-gold);
+  font-weight: var(--font-weight-bold);
+  white-space: nowrap;
+}
+
+.own-metrics__status {
+  margin: 0;
+  color: var(--color-accent);
+  font: var(--font-body-small);
+}
+
+.own-metrics__status::before {
+  content: "\25CC";
+  margin-inline-end: var(--space-2);
+}
+
+.own-metrics__card--met .own-metrics__status {
+  color: var(--color-lime);
+}
+
+.own-metrics__card--met .own-metrics__status::before {
+  content: "\2713";
+}
+
+.own-metrics__gauge,
+.own-metrics__chart {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.own-metrics__gauge-track {
+  fill: var(--color-line-soft);
+}
+
+.own-metrics__gauge-fill {
+  fill: var(--color-accent);
+}
+
+.own-metrics__card--met .own-metrics__gauge-fill {
+  fill: var(--color-lime);
+}
+
+.own-metrics__gauge-rise {
+  fill: var(--color-gold);
+  fill-opacity: 0.4;
+  stroke: var(--color-gold);
+  stroke-dasharray: 2 2;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.own-metrics__tick {
+  stroke: var(--color-muted);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+
+.own-metrics__tick--next {
+  stroke: var(--color-gold);
+}
+
+.own-metrics__tick-label {
+  fill: var(--color-muted);
+  font: var(--font-label);
+}
+
+.own-metrics__tick-label--next {
+  fill: var(--color-gold);
+}
+
+.own-metrics__grid {
+  stroke: var(--color-line-soft);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.own-metrics__line {
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.own-metrics__line--bourse {
+  stroke-dasharray: 8 4;
+}
+
+.own-metrics__line--exchanges {
+  stroke-dasharray: 2 4;
+}
+
+.own-metrics__line--exploration {
+  stroke-dasharray: 10 3 2 3;
+}
+
+.own-metrics__line--strategy {
+  stroke-dasharray: 1 3;
+}
+
+.own-metrics__line--focus {
+  stroke: var(--color-gold);
+  stroke-dasharray: none;
+  stroke-width: 4;
+}
+
+.own-metrics__dot {
+  fill: var(--color-accent);
+}
+
+.own-metrics__dot--focus {
+  fill: var(--color-gold);
+}
+
+.own-metrics__mark {
+  stroke: var(--color-ground);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.own-metrics__mark--promotion {
+  fill: var(--color-accent-hi);
+}
+
+.own-metrics__mark--feat {
+  fill: var(--color-text-max);
+}
+
+.own-metrics__legend,
+.own-metrics__marks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  margin: 0;
+  padding: 0;
+  color: var(--color-muted);
+  font: var(--font-body-small);
+  list-style: none;
+}
+
+.own-metrics__legend-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.own-metrics__legend-item--focus {
+  color: var(--color-gold);
+}
+
+.own-metrics__swatch {
+  width: var(--space-7);
+  height: var(--space-3);
+}
+
+.own-metrics__swatch--mark {
+  width: var(--space-5);
+  height: var(--space-5);
+}
+
+.own-metrics__marks {
+  display: grid;
+  gap: var(--space-2);
+  font-weight: var(--font-weight-regular);
+}
+
+@media (max-width: 719px) {
+  .own-metrics {
+    gap: var(--space-6);
+  }
+
+  .own-metrics__cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .own-metrics__big {
+    font: var(--font-showcase-name-phone);
+  }
+
+  .own-metrics__kicker {
+    font: var(--font-kicker-phone);
+    letter-spacing: var(--tracking-kicker-phone);
+  }
+}

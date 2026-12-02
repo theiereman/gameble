@@ -5,6 +5,7 @@ class PublicProfilesController < ApplicationController
   include SetAlbumLoading
   include ProfileLoading
   include FortunePeriod
+  include OwnMetricsLoading
 
   before_action :authorize_page
   before_action :load_owner
@@ -14,6 +15,7 @@ class PublicProfilesController < ApplicationController
     return render(partial: "public_profiles/fortune", locals: { owner: @owner, fortune: @fortune }) if fortune_tab_request?
 
     load_profile(@owner)
+    load_own_metrics(@owner)
     @owner_title = Game::WornTitle.call(@owner)
     load_relation
   end

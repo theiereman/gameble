@@ -1,0 +1,24 @@
+<%# locals: (metrics:) %>
+<%= render PanelComponent.new(tag: :section, class: "own-metrics", aria: { labelledby: "own-metrics-heading" }) do %>
+  <header class="own-metrics__head">
+    <h2 class="own-metrics__kicker" id="own-metrics-heading"><%= t("own_metrics.title") %></h2>
+    <span class="own-metrics__fresh"><%= t("own_metrics.fresh") %></span>
+  </header>
+  <% if metrics %>
+    <%= render "public_profiles/metrics_career", metrics: %>
+    <% unless metrics.highest? %>
+      <section class="own-metrics__next" aria-labelledby="own-metrics-next-heading">
+        <h3 class="own-metrics__kicker" id="own-metrics-next-heading"><%= t("own_metrics.next.title") %></h3>
+        <div class="own-metrics__cards">
+          <% metrics.conditions.each do |condition| %>
+            <%= render metrics_condition_partial(condition), condition:, metrics: %>
+          <% end %>
+          <%= render "public_profiles/metrics_mutation", mutation: metrics.mutation if metrics.mutation %>
+        </div>
+      </section>
+    <% end %>
+    <%= render "public_profiles/metrics_evolution", chart: metrics.evolution, focus: metrics.service %>
+  <% else %>
+    <%= render EmptyStateComponent.new(line: t("own_metrics.unmeasured")) %>
+  <% end %>
+<% end %>

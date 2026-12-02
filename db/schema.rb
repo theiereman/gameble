@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_03_110001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_03_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -1257,6 +1257,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_110001) do
     t.check_constraint "service::text = 'archives'::text OR service::text = 'bourse'::text OR service::text = 'exchanges'::text OR service::text = 'exploration'::text OR service::text = 'strategy'::text", name: "game_service_seats_service_check"
   end
 
+  create_table "game_service_snapshots", force: :cascade do |t|
+    t.date "week_start", null: false
+    t.bigint "player_id", null: false
+    t.string "service", null: false
+    t.bigint "figure", null: false
+    t.integer "percentile", limit: 2, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["player_id", "week_start", "service"], name: "idx_on_player_id_week_start_service_ba821dc4bb", unique: true
+    t.index ["week_start"], name: "index_game_service_snapshots_on_week_start"
+    t.check_constraint "figure >= 0", name: "game_service_snapshots_figure_check"
+    t.check_constraint "percentile >= 0 AND percentile <= 99", name: "game_service_snapshots_percentile_check"
+    t.check_constraint "service::text = 'archives'::text OR service::text = 'bourse'::text OR service::text = 'exchanges'::text OR service::text = 'exploration'::text OR service::text = 'strategy'::text", name: "game_service_snapshots_service_check"
+  end
+
   create_table "game_service_standings", force: :cascade do |t|
     t.bigint "player_id", null: false
     t.string "service", null: false
@@ -1268,6 +1283,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_110001) do
     t.check_constraint "figure >= 0", name: "game_service_standings_figure_check"
     t.check_constraint "percentile >= 0 AND percentile <= 99", name: "game_service_standings_percentile_check"
     t.check_constraint "service::text = 'archives'::text OR service::text = 'bourse'::text OR service::text = 'exchanges'::text OR service::text = 'exploration'::text OR service::text = 'strategy'::text", name: "game_service_standings_service_check"
+  end
+
+  create_table "game_service_threshold_snapshots", force: :cascade do |t|
+    t.date "week_start", null: false
+    t.string "service", null: false
+    t.integer "grade", limit: 2, null: false
+    t.bigint "value", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["week_start", "service", "grade"], name: "idx_on_week_start_service_grade_52821bf10f", unique: true
+    t.check_constraint "grade >= 2 AND grade <= 5", name: "game_service_threshold_snapshots_grade_check"
+    t.check_constraint "service::text = 'archives'::text OR service::text = 'bourse'::text OR service::text = 'exchanges'::text OR service::text = 'exploration'::text OR service::text = 'strategy'::text", name: "game_service_threshold_snapshots_service_check"
+    t.check_constraint "value >= 1", name: "game_service_threshold_snapshots_value_check"
   end
 
   create_table "game_service_thresholds", force: :cascade do |t|
@@ -1560,6 +1588,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_110001) do
   add_foreign_key "game_seat_notices", "accounts_players", column: "player_id"
   add_foreign_key "game_service_grades", "accounts_players", column: "player_id"
   add_foreign_key "game_service_seats", "accounts_players", column: "player_id"
+  add_foreign_key "game_service_snapshots", "accounts_players", column: "player_id"
   add_foreign_key "game_service_standings", "accounts_players", column: "player_id"
   add_foreign_key "game_set_tiers", "accounts_players", column: "player_id"
   add_foreign_key "game_set_tiers", "game_packs", column: "pack_id", on_delete: :cascade
