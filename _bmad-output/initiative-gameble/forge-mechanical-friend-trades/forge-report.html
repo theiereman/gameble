@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Échanges mécaniques entre amis</title>
+<style>
+:root { --bg:#f6f1e7; --ink:#2b2418; --muted:#6d6252; --line:#d8cdb8; --seal:#8f1d1d; --card:#fffaf0; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#1d1a15; --ink:#ece4d4; --muted:#a99d88; --line:#3a342a; --seal:#c0392b; --card:#25211b; } }
+:root[data-theme="dark"] { --bg:#1d1a15; --ink:#ece4d4; --muted:#a99d88; --line:#3a342a; --seal:#c0392b; --card:#25211b; }
+body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.55 Georgia, serif; }
+main { max-width:760px; margin:0 auto; padding:32px 16px 64px; }
+header { display:flex; gap:24px; align-items:center; flex-wrap:wrap; border-bottom:2px solid var(--line); padding-bottom:20px; }
+header h1 { margin:0; font-size:1.6rem; }
+header p { margin:4px 0 0; color:var(--muted); }
+h2 { font-size:1.1rem; text-transform:uppercase; letter-spacing:.06em; margin-top:32px; border-bottom:1px solid var(--line); padding-bottom:4px; }
+ul { padding-left:20px; } li { margin:6px 0; }
+table { width:100%; border-collapse:collapse; } td, th { text-align:left; vertical-align:top; padding:6px 8px; border-bottom:1px solid var(--line); }
+.cast { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:10px; padding:0; list-style:none; }
+.cast li { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:10px; margin:0; }
+.cast b { display:block; } .cast span { color:var(--muted); font-size:.9rem; }
+svg { flex:none; }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <svg width="150" height="150" viewBox="0 0 150 150" role="img" aria-label="Sceau : KILLED">
+    <circle cx="75" cy="75" r="68" fill="var(--seal)" opacity=".92"/>
+    <circle cx="75" cy="75" r="56" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2" stroke-dasharray="4 4"/>
+    <text x="75" y="70" text-anchor="middle" fill="#fff" font-family="Georgia, serif" font-size="24" font-weight="bold" letter-spacing="2">KILLED</text>
+    <text x="75" y="92" text-anchor="middle" fill="#fff" font-family="Georgia, serif" font-size="10">2026-11-24</text>
+  </svg>
+  <div>
+    <p>Certificat de décès d'une idée</p>
+    <h1>Limiter les échanges mécaniques entre amis</h1>
+    <p><strong>Cause du décès :</strong> une fois les filtres conservés, les suggestions n'apportent plus que la trouvaille sans effort, qui est aussi la dopamine à garder. Les limiter coupe le bon sans ralentir la progression.</p>
+  </div>
+</header>
+
+<h2>Issue</h2>
+<p>Les échanges et les suggestions restent tels qu'ils sont aujourd'hui (auteur, 2026-11-24).</p>
+
+<h2>Ce qui a été établi</h2>
+<ul>
+  <li><strong>Le dommage visé :</strong> on progresse trop vite pour l'effort fourni, et chiner (par le jeu et le marché) perd son intérêt. Il ne s'agit pas d'abord de l'absence de conversation.</li>
+  <li><strong>Verrou :</strong> le 4 contre 4 manuel avec les filtres du sélecteur, ami par ami, reste. C'est du chiner.</li>
+  <li><strong>Ce qu'apporte la suggestion en plus des filtres :</strong> elle fait le tour des amis à ta place et arrive sans être demandée, avec les mêmes cartes.</li>
+  <li><strong>L'exploit des objectifs</strong> (changer d'objectif ou créer un set perso pour pêcher des suggestions) ne rapporte rien que les filtres ne donnent déjà.</li>
+</ul>
+
+<h2>Rejeté</h2>
+<table>
+  <tr><th>Option</th><th>Pourquoi</th></tr>
+  <tr><td>Plafond ou coût par jour</td><td>Punit les vrais amis qui finissent leurs sets autant que les profiteurs.</td></tr>
+  <tr><td>Plafond par ami</td><td>Pousse à ajouter plus d'amis.</td></tr>
+  <tr><td>Règle sur le contenu (doublons ou carte qui compte)</td><td>Un échange de doublons et un échange pour finir un set contiennent les mêmes cartes.</td></tr>
+  <tr><td>Suggestions livrées une fois par jour, figées</td><td>Gain de vitesse faible, car les filtres font le même travail.</td></tr>
+  <tr><td>Suggestion qui nomme le détenteur sans préparer le lot</td><td>Ajoute un peu d'effort sans changer le débit.</td></tr>
+</table>
+
+<h2>Ce qui reste fragile (ce que tu risques de perdre en ne changeant rien)</h2>
+<ul>
+  <li>Des amitiés créées pour échanger, sans lien réel, continuent d'exister. Ce n'est pas mesuré (95 amitiés pour environ 38 joueurs).</li>
+  <li>Le marché reste un petit canal face aux échanges (environ 50 ventes contre 1 100 cartes échangées par semaine).</li>
+  <li>Chiner reste faible tant que les doublons abondent.</li>
+  <li>La part des 1 100 cartes hebdomadaires qui vient des suggestions est inconnue, car le signal n'a jamais été enregistré.</li>
+</ul>
+
+<h2>Suites</h2>
+<ul>
+  <li><strong>À forger à part :</strong> le flux de capsules (environ 200 cartes par jour et par joueur actif), source probable des doublons abondants et de la progression trop rapide.</li>
+  <li><strong>Ligne périmée de la spec :</strong> CAP-11 dit encore qu'une suggestion est « envoyée telle quelle ». Le bouton d'envoi a été retiré le 2026-11-02.</li>
+</ul>
+
+<h2>Ont mis l'idée à l'épreuve</h2>
+<ul class="cast">
+  <li><b>🕵️ John — PM</b><span>« Montre-moi la victime. »</span></li>
+  <li><b>📊 Mary — analyste</b><span>A exigé une preuve des amitiés de façade.</span></li>
+  <li><b>🎨 Sally — UX</b><span>La dopamine vient de la trouvaille, pas de la vitesse.</span></li>
+  <li><b>🏗️ Winston — architecte</b><span>A fait le compte de ce que la suggestion apporte de plus que les filtres.</span></li>
+  <li><b>🎮 Inès — joueuse (inventée)</b><span>Le 4 contre 4, c'est comme ça qu'elle finit ses sets.</span></li>
+  <li><b>😏 Bastien — joueur malin (inventé)</b><span>Un plafond par ami lui donne envie de collectionner les amis.</span></li>
+  <li><b>🎲 Marc — game designer gacha (inventé)</b><span>Les filtres rendent l'exploit des objectifs inutile.</span></li>
+</ul>
+</main>
+</body>
+</html>

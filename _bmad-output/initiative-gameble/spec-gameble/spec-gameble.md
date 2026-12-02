@@ -124,7 +124,7 @@ gameble is an open-source passion project, and the game its author wants to play
     - For the missing cards of a player's active goals (CAP-28), the game lists the friends who hold a spare copy: a copy beyond their first of that game, not reserved in an open trade.
     - At most 3 suggestions at a time, one per friend, each grouping the cards that friend spares for the player's goals. Mutual suggestions come first (the friend spares a card the player's goals miss, and the player spares one the friend's goals miss), then the friend bringing the most cards (author, 2026-10-31).
     - A suggestion places the friend's cards, up to 4: those of the player's lowest-numbered goals first, then the rarest. A mutual one also places every spare of the player that the friend's game-set goals miss, up to 4; a friend's custom sets never count (author, 2026-10-31 and 2026-11-01).
-    - A suggestion is sent as it stands, or opened to change either side before sending; once sent it runs under the rules above. A suggestion cannot be dismissed (author, 2026-10-31).
+    - A suggestion is never sent as it stands: it opens the trade board prefilled, where the player can change either side before sending; once sent it runs under the rules above (author, 2026-11-02). A suggestion cannot be dismissed (author, 2026-10-31).
     - A private player is never suggested and sees no suggestions; suggestions name friends only. The Brotherhood presents itself as the go-between (`brotherhood-tone.md`).
 - **CAP-12**
   - **intent:** The Brotherhood has a weekly shared goal that every player's pack openings advance, and trades to a lesser degree.
