@@ -1,7 +1,7 @@
 <%# locals: (sheet:, ready:) %>
 <div class="duel-practice">
   <% if ready %>
-    <%= tag.a(t("duels.challenge.button"), **bottom_sheet_opener("challenge-friend-sheet"), class: "button button--secondary") %>
+    <%= tag.a(t("duels.challenge.button"), **bottom_sheet_opener("challenge-friend-sheet"), class: "button") %>
     <%= render BottomSheetComponent.new(id: "challenge-friend-sheet", title: t("duels.challenge.sheet_title")) do %>
       <% if sheet.friends.empty? %>
         <p class="duel-sheet__reason"><%= t("duels.challenge.no_friends") %></p>

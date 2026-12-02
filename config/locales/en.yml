@@ -1944,6 +1944,19 @@ en:
         low: Older than %{percent} of cards
   duels:
   duels:
+    agenda:
+      answer: ANSWER
+      cancel: CANCEL
+      challenged_by: "%{name} challenges you to a duel."
+      in_progress: "Duel in progress against %{name}"
+      resume: RESUME
+      resume_spoken: "Resume the duel against %{name}"
+      to_play:
+        one: YOUR MOVE · %{count}
+        other: YOUR MOVE · %{count}
+      waiting:
+        one: WAITING · %{count}
+        other: WAITING · %{count}
     alpha: ALPHA
     alpha_warning: "Careful: this mode is in alpha. It may contain bugs and balance problems. Your games are analysed to balance the rules."
     feedback: Send feedback

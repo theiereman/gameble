@@ -201,6 +201,48 @@ class DuelsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".duel-history__row .visually-hidden", "Défaite contre Hugo, 4 à 6"
   end
 
+  test "the last results hold finished duels of both rules versions, newest first" do
+    old = finished_duel("challenger", ended_at: 2.hours.ago)
+    friend = accounts_players(:moderator)
+    befriend(@player, friend)
+    complete_deck(@player, "Mine")
+    complete_deck(friend, "Theirs")
+    current = Game::ChallengeFriend.new.call(player: @player, friend_token: friend.token).value!
+    Game::AcceptChallenge.new.call(player: friend, token: current.token, move_number: current.move_number)
+    current.reload.update!(state: "finished", result: "challenger", ending: "life", ended_at: 1.hour.ago, challenger_score: 3, opponent_score: 1)
+    sign_in(@player)
+
+    get duels_path(locale: :en)
+
+    assert_equal [ "/en/duels/#{current.token}", "/en/duels/#{old.token}" ], css_select(".duel-history__row").map { it["href"] }
+  end
+
+  test "a challenge received is answered from À VOUS DE JOUER, a challenge sent waits and cancels from EN ATTENTE, a duel in progress resumes" do
+    friend = accounts_players(:moderator)
+    befriend(@player, friend)
+    complete_deck(@player, "Mine")
+    complete_deck(friend, "Theirs")
+    duel = Game::ChallengeFriend.new.call(player: @player, friend_token: friend.token).value!
+
+    sign_in(@player)
+    get duels_path(locale: :en)
+    assert_select "h2#duel-waiting-heading", "WAITING · 1"
+    assert_select "#duel-to-play-heading", 0
+    assert_select "form[action='/en/duels/#{duel.token}/cancel'] button, form[action='/en/duels/#{duel.token}/cancel'] input[type=submit]"
+
+    delete session_path(locale: :en) rescue nil
+    sign_in(friend)
+    get duels_path(locale: :en)
+    assert_select "h2#duel-to-play-heading", "YOUR MOVE · 1"
+    assert_select "a[href='/en/duels/#{duel.token}']", text: "ANSWER"
+
+    Game::AcceptChallenge.new.call(player: friend, token: duel.token, move_number: duel.move_number)
+    get duels_path(locale: :en)
+    assert_select "h2#duel-to-play-heading", "YOUR MOVE · 1"
+    assert_select "a[href='/en/duels/#{duel.token}']", text: "RESUME"
+    assert_select "h2#duel-waiting-heading", 0
+  end
+
   test "no duel: a zero record and no recent duels group" do
     sign_in(@player)
 

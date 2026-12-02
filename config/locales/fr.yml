@@ -4817,6 +4817,21 @@ fr:
         other: "%{number} joueurs"
   duels:
   duels:
+    agenda:
+      answer: "RÉPONDRE"
+      cancel: "ANNULER"
+      challenged_by: "%{name} vous défie en duel."
+      in_progress: "Duel en cours contre %{name}"
+      resume: "REPRENDRE"
+      resume_spoken: "Reprendre le duel contre %{name}"
+      to_play:
+        zero: "À VOUS DE JOUER · %{count}"
+        one: "À VOUS DE JOUER · %{count}"
+        other: "À VOUS DE JOUER · %{count}"
+      waiting:
+        zero: "EN ATTENTE · %{count}"
+        one: "EN ATTENTE · %{count}"
+        other: "EN ATTENTE · %{count}"
     alpha: "ALPHA"
     alpha_warning: "Attention, ce mode est en alpha. Il peut contenir des bugs et des problèmes d'équilibrage. Vos parties sont analysées pour équilibrer les règles."
     feedback: "Envoyer un feedback"

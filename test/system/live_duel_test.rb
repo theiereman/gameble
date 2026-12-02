@@ -140,4 +140,35 @@ class LiveDuelTest < ApplicationSystemTestCase
     assert_equal pushed_before, ActionCable.server.pubsub.broadcasts(PlayerStream.name(@lea, :en)).size
     assert_equal [ "challenged", 0 ], [ duel.reload.state, duel.move_number ]
   end
+
+  test "the Duels screen lists the challenge sent as waiting, then the live duel to resume, on a phone and a desktop" do
+    open_duels_for(@lea, @hugo)
+    challenge_hugo
+    as(@lea) do
+      visit duels_path(locale: :en)
+      assert_selector "#duel-waiting-heading", text: "WAITING · 1"
+      assert_button "CANCEL"
+    end
+    as(@hugo) do
+      visit duels_path(locale: :en)
+      assert_selector "#duel-to-play-heading", text: "YOUR MOVE · 1"
+      assert_link "ANSWER", visible: :all
+      wait_for_dialog_to_finish_opening("#challenge-received-dialog")
+      click_button "Accept"
+      assert_selector "#duel-board"
+    end
+    push_streams
+
+    [ @lea, @hugo ].each do |player|
+      as(player) do
+        visit duels_path(locale: :en)
+        assert_selector "#duel-to-play-heading", text: "YOUR MOVE · 1"
+        assert_link "RESUME"
+        assert_no_selector "#duel-waiting-heading"
+        resize_to(1400, 900)
+        assert_link "RESUME"
+        resize_to(*PHONE)
+      end
+    end
+  end
 end
