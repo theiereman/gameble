@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_30_140001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_02_100001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -214,9 +214,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_140001) do
     t.integer "prestige_score_version", limit: 2
     t.integer "review_count"
     t.string "main_theme"
+    t.integer "duel_attack"
+    t.integer "duel_defence"
     t.index ["card_id", "season_id"], name: "index_catalog_card_seasons_on_card_id_and_season_id", unique: true
     t.index ["season_id", "number"], name: "index_catalog_card_seasons_on_season_id_and_number", unique: true
     t.index ["season_id"], name: "index_catalog_card_seasons_on_season_id"
+    t.check_constraint "(duel_attack IS NULL) = (duel_defence IS NULL) AND (duel_attack IS NULL OR review_count IS NOT NULL)", name: "catalog_card_seasons_duel_values_with_review_count"
+    t.check_constraint "duel_attack >= 1 AND duel_attack <= 10", name: "catalog_card_seasons_duel_attack_range"
+    t.check_constraint "duel_defence >= 1 AND duel_defence <= 5", name: "catalog_card_seasons_duel_defence_range"
     t.check_constraint "number > 0", name: "catalog_card_seasons_number_check"
     t.check_constraint "rarity >= 1 AND rarity <= 5", name: "catalog_card_seasons_rarity_check"
     t.check_constraint "rarity IS NULL OR number IS NOT NULL", name: "catalog_card_seasons_rarity_requires_number_check"

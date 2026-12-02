@@ -110,7 +110,12 @@ module Catalog
           CardSeason.where(id: pairs.map { |row, _| row.id }).update_all(rarity:, updated_at: now)
         end
       write_main_themes(card_seasons, now)
+      write_duel_values(card_seasons, now)
       Success()
+    end
+
+    def write_duel_values(card_seasons, now)
+      CardSeason.write_duel_values(DuelDeciles.call(card_seasons), now)
     end
 
     def write_main_themes(card_seasons, now)

@@ -28,6 +28,19 @@ class CardComponentTest < ViewComponent::TestCase
     end
   end
 
+  test "every size draws attack left and defence right, a dash when absent" do
+    %i[s m l xl grid].each do |size|
+      render_card(card(attack: 7, defence: 4), size:)
+      assert_selector ".card__art > .card__duel .card__duel-value:first-child", text: "ATK 7"
+      assert_selector ".card__art > .card__duel .card__duel-value:last-child", text: "DEF 4"
+      render_card(size:)
+      assert_selector ".card__duel-value", text: "ATK —"
+      assert_selector ".card__duel-value", text: "DEF —"
+    end
+    render_card(card(attack: 7, defence: 4), locale: :fr)
+    assert_selector ".card__duel-value", text: "ATQ 7"
+  end
+
   test "the publisher shows from m up and on grid, never on s" do
     render_card(size: :s)
     assert_no_selector ".card__publisher"

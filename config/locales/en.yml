@@ -1595,8 +1595,11 @@ en:
       title: Trade for this card
   cards:
     face:
+      attack: ATK
+      defence: DEF
       image_missing: Image unavailable
       loading: Loading
+      no_duel_values: "—"
     show:
       booster: Capsule
       grid: Grid

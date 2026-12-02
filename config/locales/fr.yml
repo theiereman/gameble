@@ -5253,8 +5253,11 @@ fr:
       public_page: "Voir la page publique"
   cards:
     face:
+      attack: "ATQ"
+      defence: "DEF"
       image_missing: "Image indisponible"
       loading: "Chargement"
+      no_duel_values: "—"
     show:
       invitation: "Ouvrez des capsules, complétez des sets, échangez avec vos amis."
       pitch_title: "Vos jeux Steam, en cartes à collectionner."

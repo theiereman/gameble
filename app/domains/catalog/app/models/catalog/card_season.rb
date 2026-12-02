@@ -1,7 +1,7 @@
 module Catalog
   class CardSeason < ApplicationRecord
     self.table_name = "catalog_card_seasons"
-    SEASON_DATA = %w[prestige_score prestige_score_version rating review_count rarity number main_theme].freeze
+    SEASON_DATA = %w[prestige_score prestige_score_version rating review_count rarity number main_theme duel_attack duel_defence].freeze
     REVIEW_COUNTS = 1..2_147_483_647
 
     attr_readonly :card_id, :season_id
@@ -18,6 +18,12 @@ module Catalog
     validates :review_count, numericality: { only_integer: true, in: REVIEW_COUNTS }, allow_nil: true
     validate :season_data_frozen_once_published
     before_destroy :refuse_destroy_once_published
+
+    def self.write_duel_values(values, now)
+      values.group_by { |_id, pair| pair }.each do |(duel_attack, duel_defence), rows|
+        where(id: rows.map(&:first)).update_all(duel_attack:, duel_defence:, updated_at: now)
+      end
+    end
 
     private
 

@@ -12,4 +12,14 @@ namespace :catalog do
       end
     end
   end
+
+  desc "Writes the duel values of every published season (Catalog::DuelDeciles); idempotent"
+  task duel_values: :environment do
+    Catalog::Season.published.order(:number).each do |season|
+      values = Catalog::DuelDeciles.call(Catalog::SeasonRows.call(season.id))
+      unfilled = Catalog::CardSeason.where(id: values.keys, duel_attack: nil).ids
+      Catalog::CardSeason.write_duel_values(values.slice(*unfilled), Time.current)
+      puts "catalog:duel_values: season #{season.number} filled"
+    end
+  end
 end

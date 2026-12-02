@@ -161,6 +161,15 @@ class Catalog::PublishSeasonTest < ActiveSupport::TestCase
     }, tiers)
   end
 
+  test "publishing writes each card-season's duel values within range" do
+    season = seed_sets_draft
+
+    assert publish(season.number).success?
+
+    values = Catalog::CardSeason.where(season_id: season.id).pluck(:duel_attack, :duel_defence)
+    assert values.all? { |attack, defence| (1..10).cover?(attack) && (1..5).cover?(defence) }
+  end
+
   test "publishing gives each card-season its first genre as main theme, none without genre" do
     season = seed_sets_draft
 

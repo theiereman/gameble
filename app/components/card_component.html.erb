@@ -18,6 +18,10 @@
           <span class="card__loader-text"><%= t("cards.face.loading") %></span>
         </span>
       <% end %>
+      <span class="card__duel">
+        <span class="card__duel-value"><%= t("cards.face.attack") %> <%= card.attack || t("cards.face.no_duel_values") %></span>
+        <span class="card__duel-value"><%= t("cards.face.defence") %> <%= card.defence || t("cards.face.no_duel_values") %></span>
+      </span>
     </span>
     <span class="card__line">
       <% if genre %>

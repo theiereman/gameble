@@ -21,6 +21,16 @@ class Catalog::CardViewsTest < ActiveSupport::TestCase
     assert_equal "Golden Crown", Catalog::CardViews.call([ legendary.id ], locale: "en").fetch(legendary.id).title
   end
 
+  test "the duel values of a card-season, nil before it has any" do
+    portal, common = catalog_card_seasons(:portal_one), catalog_card_seasons(:common_card_one)
+    Catalog::CardSeason.where(id: portal.id).update_all(review_count: 5_000, duel_attack: 9, duel_defence: 4)
+
+    views = Catalog::CardViews.call([ portal.id, common.id ], locale: :en)
+
+    assert_equal [ 9, 4 ], views.fetch(portal.id).then { [ it.attack, it.defence ] }
+    assert_equal [ nil, nil ], views.fetch(common.id).then { [ it.attack, it.defence ] }
+  end
+
   test "the number of each card-season, and its main theme as genre, nil without one" do
     portal, common = catalog_card_seasons(:portal_one), catalog_card_seasons(:common_card_one)
     with_main_theme(portal, "puzzle")

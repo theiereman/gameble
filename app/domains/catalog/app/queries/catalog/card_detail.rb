@@ -11,7 +11,8 @@ module Catalog
       "catalog_cards.publisher", "catalog_cards.store_url", "catalog_cards.release_date",
       "catalog_seasons.number", "catalog_card_seasons.rarity", "catalog_cards.image_url",
       "catalog_seasons.number = #{LATEST}", "catalog_card_seasons.number", CardViews::GENRE,
-      "catalog_card_seasons.review_count", "catalog_card_seasons.rating", "catalog_card_seasons.card_id"
+      "catalog_card_seasons.review_count", "catalog_card_seasons.rating", "catalog_card_seasons.card_id",
+      "catalog_card_seasons.duel_attack", "catalog_card_seasons.duel_defence"
     ].freeze
 
     def self.call(slug:, locale:, season_number: nil)
@@ -19,9 +20,9 @@ module Catalog
       return if row.nil?
 
       id, slug, title, description, publisher, store_url, release_date, season_number, rarity, image_url, current,
-        number, genre, review_count, rating, card_id = row
+        number, genre, review_count, rating, card_id, attack, defence = row
       view = CardView.new(id: slug, title:, publisher:, year: release_date.year, season_number:,
-        rarity:, image_url:, number:, genre:, card_id:)
+        rarity:, image_url:, number:, genre:, card_id:, attack:, defence:)
       steam_reviews = review_count && SteamReviews.new(count: review_count, positive_percent: rating)
       Detail.new(view:, short_description: description.presence, publisher:, store_url:, steam_reviews:,
         sets: sets(id, main_theme: genre), card_season_id: id, card_id:, current_season: current)
