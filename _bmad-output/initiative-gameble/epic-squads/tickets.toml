@@ -1,0 +1,160 @@
+# tickets.toml — the epic's agreed children, in build order. tickets.py reads it.
+
+[[entry]]
+id = 1
+type = "story"
+title = "One read concept answers who counts as a friend, and CI refuses the rest"
+description = "Game::Connections (connected?, among, ids_for, kind, since, scope) replaces every direct read of friendships behind a gate or a list, Game::FriendshipBetween stays the row test, and script/check_friendship_references joins bin/ci and the workflow. No squad exists yet, so no behaviour changes; the friendship tests gain the squadmate case as a stub. The duel gates (ChallengeFriend, ChallengeFromTrade, AcceptChallenge, LaunchDuel, ReachableFriends) ask Connections directly; Game::DuelEligibility is built by the war entry that wraps them."
+verify = "Every site named in AD-71 except DuelEligibility asks Connections; a unit test per site still passes on friends only; the script passes on the tree and fails on a file that reads Friendship or game_friendships outside its allowed list."
+covers = ["R1"]
+after = ["50.5", "51.1", "52.2", "52.5"]
+hitl = false
+risk = "high"
+unknown = "The duel gates come from epics 50 to 52; if their friend check is not behind one question yet, this entry moves it."
+
+[[entry]]
+id = 2
+type = "story"
+title = "Squads exist: a player founds, joins, leaves and hands over a public squad"
+description = "Through the tables and operations only: game_squads (the serial sequence, the name key and its rules, the name_review columns, the crest keys with the one crest constant and its default crest), game_squad_members, game_player_states.squad_changed_at, CreateSquad, JoinSquad for public squads (:squad_dissolved, :squad_full, :already_in_squad, :profile_private, :squad_cooldown), LeaveSquad (dissolving when the last member leaves), HandOverSquadLeadership, their events, the one-hour change cooldown and the rate limits, a Pundit policy per action, and the squad fixtures every later entry reuses: a public squad of four, a full squad, a private squad, a dissolved squad, their members, a banned and a private-profile player, and daily-bonus claims for active members."
+verify = "Operation tests for every success and every failure code (full, already in a squad, cooldown, not leader, dissolved, profile private); each new failure code has errors.game.<code> in en.yml and fr.yml and i18n-tasks passes; each policy refuses a player it does not permit."
+covers = ["R2"]
+after = [1]
+hitl = false
+risk = "high"
+
+[[entry]]
+id = 11
+type = "story"
+title = "The squad page, the founding sheet and the Annuaire shell"
+description = "Tracer through the screens, built from docs/design-system.md: the squad page at its three addresses (MEMBRES with the member list, PALMARÈS with its empty state, RÉGLAGES with the hand-over and the leave), the founding sheet (name field, visibility segmented, CRÉER), REJOINDRE on the squad page, the Annuaire route with its empty state, the Escouade entry in the player menu, Game::Squads::DisplayName (returns the squad's name; entry 7 adds its hidden branch), CrestComponent (decorative, every size, one class per palette entry, no style attribute) drawing the pieces of the crest constant exported by script/pixel_art/export.mjs, and the design-system rows for the crest and for tabs as links with aria-current (the current row names aria-selected). Its 320 px and 200 %-text states are built to docs/design-system.md."
+verify = "A system test founds a squad, a second player joins in one click from the squad page, the leader hands over then leaves; the page answers 404 for a dissolved squad's token; a viewer outside the squad sees a friends-only member's row with no profile link; the page reads at 320 px and at 200 % text, the window size restored; docs/design-system.md has the crest and tab rows."
+covers = ["R2", "R5"]
+after = [2]
+hitl = false
+risk = "high"
+unknown = "The shapes, patterns and icons are art the build proposes; entry 5 has the author approve them."
+
+[[entry]]
+id = 3
+type = "story"
+title = "Squadmates are friends"
+description = "Connections reads the squad: squadmates see each other's profile, trade, appear in trade suggestions and online status, and the Amis screen gains its squad section (its no-squad line links to the Annuaire route and its squad line to the squad page, both from entry 11). A squadmate who is no friend has no RETIRER in the Friend profile dialog. RemoveFriend cancels the pair's open trades and pending challenges only when Connections.connected? is false after the row is deleted, and the remove-friend dialog counts the same way. PlayerStream adds a friends notice for every concerned player on each squad event, the events carrying the squad token and the concerned player ids."
+verify = "A squadmate trades with, sees and is suggested to another without a friendship row; the Amis screen lists squadmates apart and a player who is both appears once as a squadmate; unfriending a squadmate cancels nothing and the dialog says so; a squad event reaches each concerned player's friends topic."
+covers = ["R4"]
+after = [2, 11]
+hitl = false
+risk = "high"
+
+[[entry]]
+id = 12
+type = "story"
+title = "Everything the squad allowed ends when a member parts"
+description = "Game::Squads::Departure, run by LeaveSquad, RemoveFromSquad and RemovePlayerFromSquad, cancels the open trades and the pending challenges (challenged and accepted; an active duel finishes) no connection still allows, freeing reserved copies and stakes through CancelChallenge, WithdrawChallenge and ReleaseStakes, its partners read from the player's own rows under bank locks in ascending id. RemovePlayerFromSquad (successor by earliest joined_at, else the squad dissolves) is one more step of DropFriendsAndTrades and of the visibility handler, and the sweep behind game:drop_friends_and_trades gains game_squad_members in players_with_ties. Game::Squads::SweepJob is created here with ReconcileMembers (it evicts private, banned or deleted members) and scheduled hourly in both blocks of config/recurring.yml; entries 4 and 7 add steps to it."
+verify = "Leaving cancels only the trades no friendship allows and frees their copies and stakes; a banned leader hands the squad to the earliest member; a join racing going private is evicted by the sweep; the job runs from both recurring blocks; a deletion through ReleasePlayer leaves no membership."
+covers = ["R4", "R2"]
+after = [3, "52.1", "52.4"]
+hitl = false
+risk = "high"
+
+[[entry]]
+id = 4
+type = "story"
+title = "A private squad, invitations, removal and the squad's bell lines"
+description = "The game_squad_invitations and game_squad_exclusions tables, SetSquadVisibility, InviteToSquad (the leader's own friends by a real friendship row, 10 pending, 7 days), AnswerSquadInvitation, RemoveFromSquad with its exclusion row, JoinSquad gaining :squad_private and :removed_from_squad, invitation expiry as a step of SweepJob, and the game_squad_notices table with the bell lines for an invitation, a removal and a hidden name, in the bell's union and hidden through MarkBellRead keys. This entry owns the BellItems and MarkBellRead change that the war and thread entries extend."
+verify = "A private squad refuses JoinSquad; an invited friend joins; a removed player is refused until a new invitation clears the exclusion; a pending invitation turns void when the squad fills; the bell shows each line once; each new failure code has errors.game.<code> in en.yml and fr.yml; each policy refuses a player it does not permit."
+covers = ["R3", "R8"]
+after = [12]
+hitl = false
+risk = "medium"
+
+[[entry]]
+id = 13
+type = "story"
+title = "The privacy notice names Anthropic as processor of squad names"
+description = "hitl: the author writes, in English and French, the notice's entry naming Anthropic as the processor of squad names and its deletion text, on the legal page reached from Mentions légales."
+verify = "The legal page shows the entry and the deletion text in both languages; i18n-tasks passes."
+covers = ["R6"]
+after = []
+hitl = true
+risk = "low"
+unknown = "The wording is the author's; the name-check entry does not wait on it, the release entry does."
+
+[[entry]]
+id = 5
+type = "story"
+title = "The leader draws the crest"
+description = "SetSquadCrest and the builder screen. Colours are one class or custom property per palette entry; the editor is one root Stimulus controller holding its state module app/frontend/lib/crest.ts, which swaps classes or sets custom properties on server-rendered template pieces, with no markup built in script and no style attribute. hitl: the author approves the pieces (six shapes, six patterns, the palette, eight pixel icons)."
+verify = "SetSquadCrest refuses a key outside the constant and a player who is not the leader; a system test draws a crest and reads it on the squad page; the crest's HTML has no style attribute; npm run test:js covers the state module."
+covers = ["R5"]
+after = [11]
+hitl = true
+risk = "medium"
+unknown = "The shapes, patterns and icons are art the build proposes; the author chooses."
+
+[[entry]]
+id = 14
+type = "story"
+title = "The crest shows beside usernames"
+description = "Game::Squads::CrestsOf feeds PlayerNameComponent so a profile, the feed and the rankings show the small crest, and the profile its squad line, with no query per player; it draws the default crest until the author approves the pieces."
+verify = "A system test reads the small crest on a profile and on a feed entry; a feed page of 25 entries runs one crest query."
+covers = ["R5"]
+after = [11]
+hitl = false
+risk = "medium"
+
+[[entry]]
+id = 6
+type = "story"
+title = "The directory of public squads"
+description = "The Annuaire list on the reading role: public, undissolved squads with free seats first then most wars won, each name through DisplayName, Complète on a full squad, the already-in-a-squad line and the private-profile line for a player who cannot join, and REJOINDRE on each row with a free seat."
+verify = "A system test lists a full and a free public squad in the right order, hides a private one, joins from the list, and shows the already-in-a-squad line to a member; each action has a Pundit policy."
+covers = ["R5"]
+after = [11]
+hitl = false
+risk = "low"
+
+[[entry]]
+id = 7
+type = "story"
+title = "Claude screens every squad name, and a suspicious one is hidden"
+description = "RenameSquad (3 a day), Accounts::NameScreener beside ClaudeWriter, CheckSquadNameJob after commit, RecordNameReview guarded by the name key, the hidden branch of DisplayName with its neutral label and locale key, ConfirmNameFlag and DismissNameFlag, the SweepJob steps that mark stale pending names unchecked and retry them, and the handlers of SquadNameReviewed, SquadNameConfirmed and SquadNameDismissed that write the leader's name_hidden notice (hidden for review, then refused)."
+verify = "With the client stubbed: ok shows the name, suspicious hides it from everyone but the leader and writes the leader's name_hidden bell line, a failure or timeout leaves it visible as unchecked, a result for an old name is ignored after a rename; ConfirmNameFlag and DismissNameFlag refuse a name key the staff did not see (:name_changed); each new failure code has errors.game.<code> in en.yml and fr.yml."
+covers = ["R6"]
+after = [3, 4, 11]
+hitl = false
+risk = "high"
+unknown = "The model, timeout and retries are constants of NameScreener (MODEL, TIMEOUT, MAX_RETRIES: claude-haiku-5-5, 10 s, 2), as ClaudeWriter's are; the neutral label's wording is an assumption in EXPERIENCE.md."
+
+[[entry]]
+id = 8
+type = "story"
+title = "A report names its subject, a squad name can be reported, and staff read reports per subject"
+description = "accounts_reports gains subject_kind, subject_token and subject_text, all set by the server; Game::Squads::NameForReport resolves the squad and its leader; the two partial unique indexes replace the old one, dropped as the last expand migration, and a second migration validates the subject_kind check (it runs after the deploy, from the release entry); ReportPlayer, DismissReports, BanPlayer, PurgeReports and the report dialog work per subject and Accounts::PlayerReported is published. Accounts::HandleReports(subject_kind:, subject_token:) is the step ConfirmNameFlag and DismissNameFlag call. Accounts::PendingReports replaces ReportQueue.players, and the back-office reports page and the dashboard count read the subject columns, one row per subject."
+verify = "A player reports a squad name and, the same day, the leader's profile: both are stored; a reporter cannot name the text or the player; DismissReports handles one subject only; confirming or dismissing a reported name closes its open reports in the same transaction; the back-office page shows a squad-name report with its text as reported and one row per subject; the check is validated and the old unique index is gone; the migrations are safe under strong_migrations."
+covers = ["R7"]
+after = [7]
+hitl = false
+risk = "high"
+
+[[entry]]
+id = 9
+type = "story"
+title = "Squads in the export and in an account deletion"
+description = "Game::ExportOf and ReleasePlayer take their squad steps here: PlayerExport adds the squad (name, crest, role, joined_at), the invitations and the reports a player filed with their text; ReleasePlayer removes the player from their squad and deletes their invitations on either side, their exclusions and their squad notices. This entry owns the ExportOf and ReleasePlayer change that the war roster, the war capsule and the thread entries extend, each as a step of its own."
+verify = "An export of a squad member lists the squad and role; deleting a leader hands the squad over or dissolves it and leaves no invitation or notice of theirs."
+covers = ["R8"]
+after = [4, 8]
+hitl = false
+risk = "medium"
+
+[[entry]]
+id = 10
+type = "story"
+title = "Refactor sweep"
+description = "Cleanup only, scope set when it starts from the build records and the review findings deferred during the epic."
+verify = "bin/ci, npm run test:js, bin/rails zeitwerk:check and the touched system tests are green."
+covers = []
+after = [1, 2, 11, 3, 12, 4, 13, 5, 14, 6, 7, 8, 9]
+hitl = false
+risk = "low"

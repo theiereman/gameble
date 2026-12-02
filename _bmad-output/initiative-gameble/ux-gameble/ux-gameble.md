@@ -2,7 +2,7 @@
 title: "UX: gameble"
 status: final
 created: 2026-10-01
-updated: '2026-10-15'
+updated: '2026-12-02'
 sources:
   - ../spec-gameble/spec-gameble.md
   - ../brief-gameble/brief-gameble.md
@@ -16,6 +16,10 @@ sources:
 ## Changes this run asks of the spec
 
 Decisions taken during the UX work that change the product contract. They reach the spec through `bmad-spec`. Ordered by capability, then by the spec file they touch.
+
+### Social 1.5 (2026-12-02)
+
+Squads and wars (CAP-55, CAP-56), trade threads (CAP-57) and the staff queue (CAP-58), mocks in `mockups/key-social-variants.html`. Reaching the spec: a squad name is 3 to 24 characters, unique game-wide ignoring case; the war capsule is a special-reserve origin of its own, violet with a tower; a leader passes the role before leaving, and a lone leader leaving ends the squad; a squad invitation lapses after 7 days like a trade proposal (unconfirmed); the Direction's copy for pairing and victory is not written; no push notification for squad, war and message lines.
 
 ### Market volume (2026-11-20)
 

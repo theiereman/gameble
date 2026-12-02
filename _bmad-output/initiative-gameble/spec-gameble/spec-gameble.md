@@ -9,6 +9,7 @@ companions:
   - lore.md
   - market-economy.md
   - duel-rules.md
+  - squad-wars.md
   - ../ux-gameble/DESIGN.md
   - ../ux-gameble/EXPERIENCE.md
   - ../ux-gameble/ux-gameble.md
@@ -21,6 +22,7 @@ sources:
   - ../forge-casual-duel/forge-casual-duel.md
   - ../forge-duel-depth/forge-duel-depth.md
   - ../forge-market-volume/forge-market-volume.md
+  - ../forge-social-1-5/forge-social-1-5.md
 ---
 
 > **Canonical contract.** This SPEC and the files in `companions:` are the complete, preservation-validated contract for what to build, test, and validate. Source documents listed in frontmatter are for traceability — consult them only if you need narrative rationale or prose color this contract intentionally omits.
@@ -438,6 +440,34 @@ gameble is an open-source passion project, and the game its author wants to play
   - **success:**
     - One notch per staked duel lost to that friend, full at 3; a full gauge is spent whole on one shot against that friend for 20 more points of hit chance, never above 100 %. Winning a staked duel against that friend empties it, spent or not.
     - The friend sees the gauge before accepting a challenge.
+- **CAP-55**
+  - **intent:** Players band together in a small squad inside the Brotherhood, with a name and a crest others recognize.
+  - **success:**
+    - A player founds or joins a squad of at most 5; a player belongs to one squad at most. A public squad is joined in one click while a seat is free; a private one only on its leader's invitation. A private-profile player cannot join, and going private leaves the squad (CAP-8).
+    - The founder is the squad leader, the only member who removes another; the leader can hand the role over. The leader title shows only in the squad interface, never beside or instead of the CAP-22 post.
+    - The leader sets a free name and a crest composed from supplied pieces, with no upload; the crest shows beside members' usernames on the profile, in the feed and in wars, and on the squad page with the record of wars won (`squad-wars.md`).
+    - Every name is checked through the Claude API when set: a suspicious name is hidden until staff confirm or dismiss it; if the check fails the name stays visible and waits for staff (CAP-58). Players can report a squad name as they report a username (CAP-15).
+    - Squad members count as friends of each other while in the squad, for visibility, trades and duels, with no friend request; the friends tab lists them in their own section.
+    - Members see each member's war counters, so the squad can spot idle members.
+- **CAP-56**
+  - **intent:** Squads fight a weekly war against another squad for a reward, on figures every member can read.
+  - **success:**
+    - Every Monday the Brotherhood pairs squads with at least 2 active members two by two for a week; a squad cannot refuse and risks nothing. The roster is frozen at pairing.
+    - The war is won on most of three fronts, each a raw counter against the opponent's: duels won against the opposing squad, standard capsules opened, PiCoins paid in market fees; a tie is broken by capsules, then fees (`squad-wars.md`).
+    - During the war the two squads' members may duel each other without being friends, with no stake between non-friends; an unanswered challenge counts nothing, and only duels ended before the war ends count.
+    - Every member of the winning roster gets one war capsule in the special reserve, drawn like the weekly goal reward (5 cards, at least one Épique or better); the loser gets nothing.
+- **CAP-57**
+  - **intent:** Two friends talk about a trade while it is open, without sending new cards to ask a question.
+  - **success:**
+    - Each trade has a thread where either player writes free text at any time; it is writable while the trade is open and stays readable, closed, once the trade is accepted, declined, cancelled or expired.
+    - A new message arrives live and shows as unread on the bell; messages are rate-limited.
+    - A player reports a message as they report a player (CAP-15), and the report carries the message; there is no automatic check.
+    - The thread is the base later chats build on (`later-roadmap.md`).
+- **CAP-58**
+  - **intent:** Staff see what awaits their decision while playing, without opening the back-office.
+  - **success:**
+    - A staff account's top bar shows one count of items awaiting a human decision: squad names flagged by Claude or reported, username and profile reports, trade message reports.
+    - From its list, staff confirm or dismiss a squad name in one action; every other item opens its back-office page.
 ## Constraints
 
 - **No real money**, anywhere: no purchases, no ads, no cash-out. PiCoins are never purchasable or withdrawable, and nothing touching capsules, PiCoins or auctions is ever sold.
@@ -448,10 +478,11 @@ gameble is an open-source passion project, and the game its author wants to play
 - **Neutral PiCoin spending:** PiCoins buy cards that already exist (market, orders, Archives) and capacity slots (CAP-49), never capsules or new cards, a duel advantage, trade capacity or cosmetics, which stay earned through achievements.
 - **Friend trades stay free:** no stamp, commission, floor or levy, ever.
 - **Money integrity:** entrustment is the only way PiCoins are created; only the stamp, the commission, PiCoins spent on Archive cards and slots (CAP-48, CAP-49) and a deleted account's balance destroy them. Every PiCoin movement is kept in a permanent record that balances can be rebuilt from. PiCoin amounts are integers. The 100-6-Tron is the Mint in code, since "bank" means the capsule reserve.
-- **Market and personal data:** the export (CAP-14) includes a player's PiCoin history, listings and bids, buy orders and sales to orders, Archive purchases and bought slots, and their decks, duel history and stakes. Deleting the account erases the name from the bid history and destroys its balance, and the money record stays without identity.
+- **Market and personal data:** the export (CAP-14) includes a player's PiCoin history, listings and bids, buy orders and sales to orders, Archive purchases and bought slots, their decks, duel history and stakes, their squad and their trade messages. Deleting the account erases the name from the bid history and destroys its balance, and the money record stays without identity.
 - **French and English UI**, both complete at launch. Card text is available in every UI language. The English copy is translated by AI from the French. All repo text (code, comments, docs) is in English.
-- **Launch scope:** CAP-20, CAP-22 and CAP-23 are built after the public launch; every other capability up to CAP-26 is live at launch. CAP-23 is live before the second season is published in production. Release 1.1.0 ships CAP-27, CAP-28 and the 2026-10-30 changes to CAP-6, CAP-9, CAP-17 and CAP-20; the trade suggestions of CAP-11 may follow in a later release. CAP-29 to CAP-38 are the market release, built after that (V2). Release 1.4 shipped the Top Trump duel as an open alpha. The duels beta replaces it with the redesigned duel: CAP-39 to CAP-42 and CAP-50 to CAP-54 (author, 2026-12-01); CAP-43 is parked. CAP-44 to CAP-49 (market volume) come after; their release order is set when the work is sliced.
+- **Launch scope:** CAP-20, CAP-22 and CAP-23 are built after the public launch; every other capability up to CAP-26 is live at launch. CAP-23 is live before the second season is published in production. Release 1.1.0 ships CAP-27, CAP-28 and the 2026-10-30 changes to CAP-6, CAP-9, CAP-17 and CAP-20; the trade suggestions of CAP-11 may follow in a later release. CAP-29 to CAP-38 are the market release, built after that (V2). Release 1.4 shipped the Top Trump duel as an open alpha. The duels beta replaces it with the redesigned duel: CAP-39 to CAP-42 and CAP-50 to CAP-54 (author, 2026-12-01); CAP-43 is parked. CAP-44 to CAP-49 (market volume) come after; their release order is set when the work is sliced. Release 1.5 (social) ships CAP-55 to CAP-58.
 - **Landing ship conditions:** CAP-24 and CAP-25 go live only once the lore text exists in French and English (`lore.md`), the pioneer (CAP-13) is built, the repository is public with a license file, the roadmap's milestones are created from the initiative's epics and curated by staff in the back-office, and the app uses JetBrains Mono.
+- **Player-written text:** squad names and trade messages are covered by reports (CAP-15), export and erasure with the account (CAP-14), bans and rate limits.
 - **Steam profile data:** only the persona name is stored, as personal data covered by export, deletion and reports, and, for a player with a Steam identity, the catalog games of their library (CAP-27), covered by export and by account deletion.
 - **Player-facing words:** the interface says "capsule" for pack (French and English), "réserve" for bank and "mission hebdo" / "weekly mission" for the weekly goal, so "objectif" / "goal" names only a player's goals (CAP-28) (author, 2026-10-30), and keeps "carte" / "card" (in the lore, an archive card: `lore.md`). The spec, the code, the database, stored events and URLs keep pack, bank and weekly goal. The market's words are in `market-economy.md`; a player "confie" / "entrusts" a card (author, 2026-11-09). The interface never says "Top Trumps", a trademark; "Top Trump duel" names release 1.4's alpha rules only.
 - **Cards are only pulled, traded or bought on the market.** Owning a game on Steam never grants its card.
@@ -466,28 +497,28 @@ gameble is an open-source passion project, and the game its author wants to play
 - **Pack opening:** p95 latency < 200 ms.
 - **Catalog source:** the Steam Web API (keyed, batched), read only by offline import scripts that copy the data into gameble's database, except a player's own library, read by a background job for their Steam library set (CAP-27); the keyless store API is not used. Play never depends on a live Steam API call, and a card keeps its data if Steam changes or removes the game.
 - **Images:** loaded from Steam's CDN, never copied, except the shared link's preview image (CAP-9), rendered from the Steam art and stored by gameble. In the browser, at display time, the vertical cover is cropped to the card's art box, pixelated at 2 CSS px per image pixel and reduced to about 32 colours, with no dithering. The publisher is shown on the card; the ownership notice is on the legal page. There is no fallback art.
-- **Legal:** the notice that gameble has no affiliation with Steam or Valve, the ownership notice (in substance: « Toutes les illustrations appartiennent aux éditeurs des jeux et à leurs artistes, que nous respectons. »), the terms of use and the privacy notice live on a legal page reached from "Mentions légales" (profile, public page footer and landing footer; author, 2026-10-20).
+- **Legal:** the notice that gameble has no affiliation with Steam or Valve, the ownership notice (in substance: « Toutes les illustrations appartiennent aux éditeurs des jeux et à leurs artistes, que nous respectons. »), the terms of use and the privacy notice, which names Anthropic as processor of squad names (CAP-55), live on a legal page reached from "Mentions légales" (profile, public page footer and landing footer; author, 2026-10-20).
 - **Look and behaviour** follow `DESIGN.md` and `EXPERIENCE.md`. The back-office is outside them: plain functional style, behaviour unchanged, designed later.
 - **Reduced motion:** an in-app "Animations réduites" setting follows the system preference by default. When on, it also stops the LIVE ticker and every looping or blinking effect. Signed-out visitors get the same switch on the landing (CAP-24).
-- **Bots:** edge bot protection from day one; trades and duels are limited to friends.
+- **Bots:** edge bot protection from day one; trades and duels are limited to friends and squadmates (CAP-55), except war duels between opposing squads (CAP-56).
 - **Platforms:** responsive desktop and phone web. Phones turn freely, with no orientation lock and no overlay. Held sideways, a screen takes the layout of its width, and the duel has its own landscape layout. On every size the interface is never scaled: pages scroll and reflow by width. Native store apps must remain possible later.
 - **Tone and naming** follow `brotherhood-tone.md`; the world follows `lore.md`. Both derive from GitHub issue #57, which is the reference on the lore.
 
 ## Non-goals
 
-- Battle modes other than the duel of CAP-41: PiCoin stakes, duels with non-friends, more than two players, an energy or comeback gauge, genre abilities. No ranked queue or open matching (CAP-43, parked). Knowledge questions and Daily Pixel are later (`later-roadmap.md`).
+- Battle modes other than the duel of CAP-41: PiCoin stakes, duels with non-friends outside a squad war (CAP-56), more than two players, an energy or comeback gauge, genre abilities. No ranked queue or open matching (CAP-43, parked). Knowledge questions and Daily Pixel are later (`later-roadmap.md`).
 - A guide or tutorial.
 - Bulk pack opening.
 - Any input at opening that improves the odds (later).
 - Live trades with both players connected (later).
 - Gifts: giving cards with nothing in return.
-- A discussion window on trades, or any free-text message between players (later, see `later-roadmap.md`).
+- Free-text messages between players outside a trade thread (CAP-57): squad discussions, a squad's shared goal, direct messages (later, `later-roadmap.md`).
 - Card marks: favourite, to trade, personal categories (later), including a mark that keeps a card out of stakes: refusing is the protection (CAP-53).
 - Comments on feed events (later).
 - Sign-in methods other than Steam.
 - Catalogs other than Steam.
 - Back-office features beyond moderation and the market economy (CAP-35 to CAP-38); set creation is V3.
-- Guilds.
+- Squads larger than 5, leagues of all squads, squad-to-squad challenges, stakes on a war, and uploaded crest images (`squad-wars.md`).
 - Numbered or otherwise unique individual copies of a card.
 - Destroying cards: an entrusted card stays in the Archives.
 - Automatic economy regulation, balance decay and welcome bonuses.
@@ -517,6 +548,8 @@ For the duels alpha (release 1.4): the author reads the back-office page of CAP-
 
 For the duels beta: 30 days after it ships, at least 5 different players have each finished 5 duels against players, live or deferred, practice excluded (author, 2026-11-30); and the back-office page of CAP-51 shows the first shooter winning 48–52 % and draws near the simulated 2 %, else life is tuned and the rules version raised (forge, 2026-12-01); the share of duels lost on the shooter's own riposte, simulated at about 1 in 7, is read with the duel feedback to judge whether the riposte feels fair.
 
+For squads (release 1.5): four weeks after it ships, the author reads how many squads were paired each week and how many war duels were played; no threshold is set, the author decides on that reading.
+
 ## Assumptions
 
 - Per-card draw odds are those in `catalog-and-rarity.md` and are tuned in playtests.
@@ -539,6 +572,11 @@ For the duels beta: 30 days after it ships, at least 5 different players have ea
 - The 3 game-created decks take the 3 free deck slots; a new deck can start from a game recipe, so a player who deleted every deck can still build one (CAP-40).
 - In a staked challenge the challenger's side is reserved when sent, the friend's when accepted (CAP-53).
 - A full seum gauge can be spent in any duel against that friend, staked or not (CAP-54).
+- A private-profile player cannot join a squad, and going private leaves it; a squad without 2 active members (a bonus claimed in the last 30 days) or without an opponent skips the week (CAP-55, CAP-56).
+- Squadmates count as friends wherever friendship gates an action (visibility, trades, duels, trade suggestions, online status) while both are in the squad, with no friendship record; when one leaves or is removed, open trades and pending challenges only the squad allowed are cancelled and reserved copies freed, as going private does, and a duel in progress finishes (CAP-55).
+- The opposing squad and the directory see a friends-only member's username, crest and war counters only, with no profile link (CAP-55).
+- Pairing runs Monday 00:00 UTC, as the Archives shop (CAP-56).
+- A war duel between non-friends carries no stake; between friends it may be staked as usual (CAP-56).
 - A live shot not played in 8 seconds is passed; a third passed turn or 60 seconds disconnected lose the duel; a deferred deadline missed loses it; the game never plays for a player (CAP-41, CAP-52).
 
 ## Open Questions

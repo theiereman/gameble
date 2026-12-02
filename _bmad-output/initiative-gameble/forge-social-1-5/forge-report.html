@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Forge report: Social for release 1.5</title>
+<style>
+:root{--bg:#f4efe4;--ink:#2a2420;--mute:#6f655b;--wax:#1f5c3a;--wax2:#2e7d50;--line:#d8cdb8;--card:#fffaf0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 Georgia,serif}
+main{max-width:920px;margin:auto;padding:40px 24px 80px}
+header{display:flex;gap:32px;align-items:center;flex-wrap:wrap;border-bottom:2px solid var(--ink);padding-bottom:24px}
+h1{font-size:34px;line-height:1.15;margin:0}h2{font-size:20px;margin:36px 0 10px;border-bottom:1px solid var(--line);padding-bottom:4px}
+.kick{font:700 12px/1 ui-monospace,monospace;letter-spacing:3px;text-transform:uppercase;color:var(--wax)}
+.lead{color:var(--mute);margin:8px 0 0;max-width:560px}
+ul{padding-left:20px}li{margin:4px 0}
+table{border-collapse:collapse;width:100%;font-size:14px;background:var(--card)}th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}th{background:#efe5d2}
+.cast{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.p{background:var(--card);border:1px solid var(--line);padding:12px 14px}.p b{display:block}.p i{color:var(--mute);font-size:13px}
+.kill li::marker{content:"✕  ";color:#9c1f1f}.weak li::marker{content:"⚠  ";color:#a86b00}
+svg.seal{flex:none;filter:drop-shadow(0 6px 8px rgba(10,50,25,.35))}
+</style></head><body><main>
+<header>
+<svg class="seal" width="170" height="170" viewBox="0 0 170 170" aria-label="Hardened seal">
+<path d="M85 6c10 0 14 8 23 10s17-4 24 3 1 15 5 23 13 11 13 21-8 14-10 23 4 17-3 24-15 1-23 5-11 13-21 13-14-8-23-10-17 4-24-3-1-15-5-23S6 95 6 85s8-14 10-23-4-17 3-24 15-1 23-5S75 6 85 6z" fill="var(--wax)"/>
+<circle cx="85" cy="85" r="56" fill="none" stroke="var(--wax2)" stroke-width="3"/>
+<circle cx="85" cy="85" r="48" fill="none" stroke="#e8f2ec" stroke-width="1" stroke-dasharray="3 4"/>
+<text x="85" y="80" text-anchor="middle" fill="#f4efe4" font-family="ui-monospace,monospace" font-size="17" font-weight="700" letter-spacing="2">HARDENED</text>
+<text x="85" y="100" text-anchor="middle" fill="#cfe5d7" font-family="Georgia,serif" font-size="11">gameble · 1.5</text>
+<text x="85" y="116" text-anchor="middle" fill="#cfe5d7" font-family="Georgia,serif" font-size="10">2026-12-02</text>
+</svg>
+<div><div class="kick">Forge report · initiative-gameble</div>
+<h1>Social for release 1.5: squads at war</h1>
+<p class="lead">The roadmap's four lines held up as squads of five that the Brotherhood pairs into a weekly war on three raw fronts, a leader as the dedicated status, a composed crest, and a free-text thread on trades. Squad discussions are set aside.</p></div>
+</header>
+
+<h2>Locked decisions</h2>
+<table>
+<tr><th>Branch</th><th>Decision</th></tr>
+<tr><td>What a squad is</td><td>A targeted action group inside the Brotherhood; at most 5 members; one per player; public (free join) or private (leader's invitation).</td></tr>
+<tr><td>Status</td><td>The founder is the single Chef d'escouade, the only one who removes; the role can be handed over.</td></tr>
+<tr><td>War format</td><td>Automatic pairing every Monday, two squads, one week, no refusal, no stake; at least 2 active members to be paired; roster frozen at pairing.</td></tr>
+<tr><td>Scoring</td><td>Three raw fronts: duels won against the opponent, standard capsules opened, PiCoins paid in market fees. Most fronts wins; ties broken by capsules then fees.</td></tr>
+<tr><td>War duels</td><td>Open to non-friends between opposing squads; an unanswered challenge counts nothing; counts only if finished before the war ends.</td></tr>
+<tr><td>Reward</td><td>One war capsule for every member of the winner; per-member stats let the squad remove idle members.</td></tr>
+<tr><td>Identity</td><td>Free name, reportable, checked by Claude (hidden if suspicious, visible and queued if the check fails); crest composed from supplied pixel pieces.</td></tr>
+<tr><td>Staff</td><td>One in-game indicator for every queue awaiting a human decision.</td></tr>
+<tr><td>Trade threads</td><td>Free text attached to a trade between friends, manual reports only, the foundation for later chats.</td></tr>
+<tr><td>Words</td><td>Escouade, Guerre, Chef d'escouade, Fronts, Palmarès; jargon only in the Direction's voice.</td></tr>
+</table>
+
+<h2>Rejected, and why</h2>
+<ul class="kill">
+<li>Unbounded squads on raw totals: the biggest squad snowballs; per-member averages: too abstract.</li>
+<li>A league of all squads, and squad-to-squad challenges: a strong squad would refuse forever.</li>
+<li>A trades front: a trade counts equally for both sides, so it can never be won.</li>
+<li>Market action counts (free to inflate) and market purchases (too little volume).</li>
+<li>Counting special capsules: an unbounded reserve rewards hoarding, not presence.</li>
+<li>The game playing an absent player's duel; drawn wars.</li>
+<li>Rewards only for contributors; applications to public squads.</li>
+<li>Uploaded crest images; Guilde and Clan as interface words.</li>
+<li>Preset trade messages, and a note per proposal.</li>
+</ul>
+
+<h2>Weak points that survived</h2>
+<ul class="weak">
+<li>About 33 members: squads of five give six or seven at most; whether enough form to pair weekly is untested.</li>
+<li>A squad weak at duels can still ignore every challenge and give up the Duels front.</li>
+<li>Rich squads win the Marché front, accepted by the author.</li>
+<li>Squad discussions and the squad's shared goal have no form yet.</li>
+<li>Duels change for everyone: a missed move deadline loses; to be carried into the duel rules.</li>
+<li>No Direction copy is approved.</li>
+</ul>
+
+<h2>Who pressure-tested it</h2>
+<div class="cast">
+<div class="p"><b>📋 John, Product Manager</b><i>"What job does the player hire the group for?"</i></div>
+<div class="p"><b>🏗️ Winston, System Architect</b><i>Head-to-head against a league; reusing duel timeouts and the activity rule.</i></div>
+<div class="p"><b>🎨 Sally, UX Designer</b><i>Fronts read at a glance; a crest from pieces, not uploads.</i></div>
+<div class="p"><b>📊 Mary, Business Analyst</b><i>Market fees as the one front that cannot be faked for free.</i></div>
+<div class="p"><b>🔒 Vex, Security Engineer</b><i>Player text and images need moderation; private profiles cannot play.</i></div>
+<div class="p"><b>😤 Grumbal, The Adversary</b><i>Snowballs, duel farms, refusals, hoarding, late joiners.</i></div>
+<div class="p"><b>🧑‍🚀 Inès, three-week player</b><i>"What do I gain the first week?"</i></div>
+<div class="p"><b>🎰 Karim, heavy player</b><i>"It is not a squad war, it is a war for Karim."</i></div>
+<div class="p"><b>⚔️ Léa, squad leader</b><i>"I know who to beat this week."</i></div>
+<div class="p"><b>🛋️ Hugo, passive member</b> · <b>🧾 Benoît, thrifty player</b> · <b>🏢 La Direction</b><i>Free riders, pay-to-win, and the satire's voice.</i></div>
+</div>
+</main></body></html>

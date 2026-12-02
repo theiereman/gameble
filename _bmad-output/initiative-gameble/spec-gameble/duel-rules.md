@@ -21,7 +21,7 @@ Rules of the duel (CAP-39 to CAP-43, CAP-50 to CAP-54). Sources: `../forge-casua
 
 ## Starting a duel
 
-- Duels are between friends only; a private player cannot duel (CAP-8).
+- Duels are between friends only, except war duels between two opposing squads during their war, which carry no stake between non-friends (`squad-wars.md`, CAP-56); a private player cannot duel (CAP-8).
 - **Live:** a player challenges an online friend with one of their decks; the friend has 60 seconds to accept with a deck of theirs, or refuses. One live duel in progress at a time, beside any number of deferred duels. Two friends in the same room duel live.
 - **Deferred:** a player challenges a friend, online or not, choosing 1, 2 or 3 days per move. Unless the friend accepts with a deck and the first shot is made within 48 hours, the challenge is cancelled with no result or reward.
 - A challenge may carry a stake (Stakes, below). Each player's deck is frozen as a copy when they send or accept the challenge (author, 2026-12-02): the deck the other player was shown is the deck they meet.

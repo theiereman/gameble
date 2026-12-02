@@ -1,0 +1,137 @@
+# tickets.toml — the epic's agreed children, in build order. tickets.py reads it.
+
+[[entry]]
+id = 1
+type = "story"
+title = "The Monday job pairs squads and freezes their rosters"
+description = "Tracer through every layer: the rounds, wars, sides, roster rows and sit-out tables, WeeklyWarsJob hourly in both blocks of config/recurring.yml under a week-level advisory lock, StartRound (active members through Game::ActiveMembers.as_of, seeded shuffle, last week's opponent avoided, odd squad sits out), PairWar one transaction per pair, the FIRST_WAR_MONDAY constant (the release entry sets its value), CurrentWar, the war_started notice with its bell line, and the squad page's current opponent or the reason there is none."
+verify = "Job tests with fixtures pair eight eligible squads, sit out the odd one, skip the deploy week, rerun to the same result, and survive one failing pair; a squad of two active members with one inactive is ineligible."
+covers = ["R1"]
+after = ["54.4", "47.1"]
+hitl = false
+risk = "high"
+unknown = "Game::ActiveMembers.as_of is defined once for the job titles and this epic (AD-73): if entry 47.1 did not build it, this entry builds it for both (a bonus claimed in the 30 days before the time; banned, deleted and bot accounts excluded; exact at the 30-day edge) and 47.1's measures call it."
+
+[[entry]]
+id = 9
+type = "story"
+title = "A member who leaves or joins during the war"
+description = "A step of Departure sets left_at on the leaver's roster row while now < ends_at (the figures they produced still count for the side), and the squad page's mid-war variants: the Exclure and Quitter dialogs name the lost war capsule only for a member on the frozen roster while the war runs, and a member who joined after pairing reads the line that they play next Monday's war."
+verify = "A member who leaves mid-war keeps their figures and gets left_at; a removal does the same; the dialogs name the lost capsule only when the member is on the frozen roster and the war runs; a late joiner reads the next-war line."
+covers = ["R1"]
+after = [1, "54.12"]
+hitl = false
+risk = "medium"
+
+[[entry]]
+id = 2
+type = "story"
+title = "The fronts are read from the game's own records"
+description = "game_duels.squad_war_id as an expand migration with its partial index in its own migration, created concurrently; Game::Squads::WarFigures reads the three fronts and each member's counters from duels carrying the war reference (seats and result, ended in the window), regular packs opened and stamp and commission ledger entries, with the two other partial indexes added concurrently; a deleted account's figures are excluded."
+verify = "A fixture war with known duels carrying the war reference, capsules and fees gives the exact figures per side and per member; a special capsule, a draw, a lapsed challenge, a duel ending after the window and a deleted player's rows count for nobody."
+covers = ["R2"]
+after = [1]
+hitl = false
+risk = "high"
+unknown = "The column is added after the version-1 duels are ended in production (AD-70 step 2, held by epic 50, which epic 54 waits on)."
+
+[[entry]]
+id = 3
+type = "story"
+title = "The war screen and the Pont's war panel"
+description = "The war screen with two squads side by side, the three fronts, the countdown and each member's table with VOTRE ESCOUADE and ADVERSAIRES (switched by a segmented control on the phone), the GUERRE panel on the Pont with its link, the empty and sit-out states in the Direction-neutral wording of EXPERIENCE.md, and the squad page's MEMBRES counters (DUELS, CAPSULES, MARCHÉ; 0 outside a war) reading the same WarFigures member grouping, all built from docs/design-system.md and the approved mockup, with the design-system rows for the two-sided front row and the member counters table."
+verify = "System tests read a running war, a settling war, a squad with no opponent and one without enough active members; the Pont's counts equal the war screen's and the squad page's counters equal them; a viewer outside the squad sees MEMBRES with no counters; an ADVERSAIRES row of a friends-only player shows no link and no profile data; the screens read at 320 px and at 200 % text, the window size restored; docs/design-system.md has the two rows."
+covers = ["R3"]
+after = [2, "54.6"]
+hitl = false
+risk = "medium"
+
+[[entry]]
+id = 4
+type = "story"
+title = "Opposing squad members can challenge each other"
+description = "Game::DuelEligibility (connected through Connections.connected?, or on opposing rosters of a war whose window holds the time with neither roster row left_at) and Game::Squads::WarBetween; ChallengeFriend, ChallengeFromTrade, AcceptChallenge, LaunchDuel and ReachableFriends switch to it at their own step with their own time, ChallengeFriend sets squad_war_id from WarBetween and the reference is copied, never re-derived, ReachableFriends lists the opposing roster, and a player has at most one pending war challenge to the same opponent."
+verify = "A non-friend on the opposing roster challenges and accepts; the same pair is refused outside the war, after its end and once one has left the roster; two friends on opposing squads duel as friends with the reference set; a second pending war challenge to the same opponent is refused with :war_challenge_pending; each new failure code has errors.game.<code> in en.yml and fr.yml; each policy refuses a player it does not permit."
+covers = ["R4"]
+after = [2, 9, "52.4"]
+hitl = false
+risk = "high"
+
+[[entry]]
+id = 10
+type = "story"
+title = "A war challenge lapses, and no stake is allowed between non-friends"
+description = "A challenge carrying the war reference lapses at the war's ends_at through LapseChallenge in SweepDuelDeadlinesJob and when either roster row gets left_at (Departure lapses each pending challenge naming the leaver whose pair no connection allows, releasing stakes), an unanswered one starts no duel and counts nothing, a war duel carries no stake unless the two players are connected, and a stake with a reference holds only while they stay connected (ReleaseStakes otherwise)."
+verify = "A challenge unanswered counts nothing and lapses at the war's end; leaving the roster lapses it and frees its stakes; a staked war duel between non-connected players is refused; a staked duel that loses its connection ends through ReleaseStakes."
+covers = ["R4"]
+after = [4]
+hitl = false
+risk = "high"
+
+[[entry]]
+id = 12
+type = "story"
+title = "A player challenges an opponent from the war screen"
+description = "DÉFIER on an ADVERSAIRES row opens Défier un ami titled Défier <name> (live if the opponent is online, else deferred), the week's head-to-head (Vous 1 – 0 Max) as its own query, Défi envoyé until the challenge would have lapsed and Duel en cours for a busy opponent, the sheet with no AJOUTER UNE MISE and no seum gauge between non-friends, no new challenge once the war has ended and awaits settlement, and the too-late line above the action of Défier un ami and Challenge received when the duel's move deadlines (AD-56) cannot finish before the war's end, DÉFIER staying enabled."
+verify = "A non-friend row shows DÉFIER, then Défi envoyé until the lapse, and Duel en cours for a busy opponent; the sheet has no stake and no seum between non-friends and keeps both between friends; a settling war offers no challenge; the too-late line shows when the shot deadlines cannot finish before the end and not otherwise; the sheet reads at 320 px and at 200 % text in a system test, the window size restored."
+covers = ["R4"]
+after = [3, 4, 10]
+hitl = false
+risk = "medium"
+unknown = "The too-late rule is an assumption in EXPERIENCE.md: it is computed from the duel's move deadlines (AD-56) against the war's end, and the author confirms it in review."
+
+[[entry]]
+id = 11
+type = "story"
+title = "The war pack kind"
+description = "The war pack kind everywhere one lists kinds: the Pack enum, the kind check and the card-count check replaced NOT VALID then validated, game_fortunes.war_packs with its replaced check, Reserve special, Fortune::PACK_COLUMNS, LuckOdds::EXPECTATIONS, DrawOdds::WAR and the profile odds view, and the violet tower origin art exported by script/pixel_art/export.mjs with its token; a war capsule holds five cards, at least one Épique or better, drawn as the weekly reward pack is, and waits in the special reserve."
+verify = "A test opens one pack of every Pack.kinds value; a system test opens a fixture war capsule through the booster screen and sees the violet tower and five cards with one Épique or better; the kind checks are validated and the old ones dropped; node script/pixel_art/export.mjs --check passes."
+covers = ["R6"]
+after = [1]
+hitl = false
+risk = "high"
+
+[[entry]]
+id = 5
+type = "story"
+title = "A war settles, and the record shows it"
+description = "SettleWar locks the two squads then the war and stores each side's figures, the winner and what decided it (fronts, capsules, fees, age); WeeklyWarsJob runs it first for every running war past its end plus the grace; the squad page's PALMARÈS shows the record; each member gets the war_result bell line. The settlement waits five minutes after the war's end and counts only duels that ended before it. It needs the war pack kind migrations (entry 11) deployed first, since a settlement enqueues the capsule grants."
+verify = "A fixture war settles once with the right winner for each tiebreak, a rerun does nothing, a duel ending by absence after the end counts for nobody, and the squad page counts the war."
+covers = ["R5"]
+after = [2, 10, 11]
+hitl = false
+risk = "high"
+
+[[entry]]
+id = 6
+type = "story"
+title = "The winners receive a war capsule"
+description = "The handler of SquadWarSettled enqueues after commit one GrantWarCapsule job per winning roster member; under the player's bank lock then the roster row it skips a member with left_at, a banned or deleted player or an existing capsule_pack_id, draws five cards as the weekly reward pack is drawn from the season published at grant time, creates the pack, sets capsule_pack_id and publishes WarCapsuleGranted; an unopened war capsule is redrawn by HealBanksJob at a later publication like the other special packs. Game::ExportOf adds the player's roster rows with left_at and their war capsules; roster rows stay on an account deletion and name the anonymised player."
+verify = "Each winner with no left_at gets exactly one war capsule, a rerun, a left member and a banned member get none; an unopened war capsule is redrawn at the next season publication; an export of a roster member lists the war and the capsule; a deleted account leaves its roster row anonymised."
+covers = ["R6", "R8"]
+after = [5, 11, "54.9"]
+hitl = false
+risk = "high"
+
+[[entry]]
+id = 7
+type = "story"
+title = "The Direction speaks for the pairing and the victory"
+description = "hitl: the author approves the Direction's French and English lines for a pairing and a win, then they replace the neutral wording in the bell lines and the war screen."
+verify = "The approved lines appear in the bell and on the war screen in both languages; i18n-tasks passes."
+covers = ["R7"]
+after = [3, 5]
+hitl = true
+risk = "low"
+unknown = "No Direction copy is approved yet."
+
+[[entry]]
+id = 8
+type = "story"
+title = "Refactor sweep"
+description = "Cleanup only, scope set when it starts from the build records and the review findings deferred during the epic."
+verify = "bin/ci, npm run test:js, bin/rails zeitwerk:check and the touched system tests are green."
+covers = []
+after = [1, 9, 2, 3, 4, 10, 12, 11, 5, 6, 7]
+hitl = false
+risk = "low"
