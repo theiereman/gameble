@@ -223,6 +223,10 @@ Run the drill once a month, after any change to the backup, and before a Postgre
 
 Administrators open Mission Control Jobs at `/back-office/jobs` (linked from the back-office). A moderator is refused (403); anyone not staff gets 404.
 
+### Chart cache
+
+Each published chart is served at `/<locale>/charts/<kind>/<version>` with `Cache-Control: max-age=31536000, public, immutable` and no cookie; a new snapshot changes the version. A Cloudflare Cache Rule on the staging and production zones makes `/*/charts/*` eligible for cache and respects the origin's headers, so a second request answers `cf-cache-status: HIT` without reaching Rails. Without the rule the fragments are cached only by browsers and `Rails.cache`.
+
 ### Clerk
 
 Sign-in goes through Clerk, which proves who signs in; the app keeps its own session. Two Clerk instances exist:
