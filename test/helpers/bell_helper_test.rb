@@ -150,7 +150,7 @@ class BellHelperTest < ActionView::TestCase
 
   test "the market slot shows the listing lines, then the order lines, then the grouped wanted line, before the daily capsule" do
     items = Game::BellItems::Result.new(trades: [], updates: [], invitations: [], reactions: [], market: [ market_notice ],
-      orders: [ order_notice(kind: :order_expired) ], wanted: grouped(count: 2), promotions: [], daily: nil, duels: [],
+      orders: [ order_notice(kind: :order_expired) ], wanted: grouped(count: 2), promotions: [], seat_losses: [], daily: nil, duels: [],
       goal: Game::BellItems::GoalLine.new(week_start: Date.new(2026, 11, 9), reward_ready: false, target: 10, reached: false))
 
     assert_equal [ "market", "order", "wanted", "mission" ], bell_lines(items).map { it.key.split(":").first }

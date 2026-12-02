@@ -2461,6 +2461,7 @@ en:
       unknown_reaction: That reaction does not exist.
       unknown_reason: The duel stats know no such reason to be computed.
       already_announced: The reorganisation of services is already announced.
+      already_awarded: The Executive Committee of this season is already named.
       unknown_season: You did not earn this card back in that season.
       unknown_player: This invitation link is not valid.
       amounts_changed: The amounts changed while you were choosing. They are drawn again below; check them and validate once more.
@@ -2564,6 +2565,7 @@ en:
       duel_stats: The cards' standing has moved.
       promoted_html: "%{name} has been promoted to %{post}."
       reorganisation: Management has carried out a reorganisation of services.
+      nomination: Management is pleased to announce the Executive Committee for season %{number}.
       duel_stats_fell_html: "%{card}, %{stat} down, from %{from} to %{to}"
       duel_stats_rose_html: "%{card}, %{stat} up, from %{from} to %{to}"
       duel_stats_stats:
@@ -5164,21 +5166,25 @@ en:
       '3': Archivist
       '4': Senior Archivist
       '5': Head of the Archives
+      seat: Director of the Archives
     bourse:
       '2': Junior Accountant
       '3': Accountant
       '4': Senior Accountant
       '5': Head of the Exchange
+      seat: Director of the Exchange
     exchanges:
       '2': Junior Trade Specialist
       '3': Trade Specialist
       '4': Senior Trade Specialist
       '5': Head of Trades
+      seat: Director of Trades
     exploration:
       '2': Junior Cartographer
       '3': Cartographer
       '4': Senior Cartographer
       '5': Head of Exploration
+      seat: Director of Exploration
     staff:
       administrator: Archives Curator
       moderator: Officer
@@ -5187,6 +5193,7 @@ en:
       '3': Strategist
       '4': Senior Strategist
       '5': Head of Strategy
+      seat: Director of Strategy
   public_profiles:
     supporter_badge: VIP
     supporter_tooltip: Donated on Tipeee
@@ -5319,6 +5326,9 @@ en:
       failed: Could not continue. Try again.
       throttled: Too many attempts. Wait a moment and try again.
     show:
+      committee:
+        heading: Executive Committee, season %{number}
+        vacant: Vacant post
       continue: Continue
       earned:
         heading: Earned in season %{number}
@@ -5565,6 +5575,7 @@ en:
       collect: Collect
       daily: Your daily capsule is ready.
       promotion: Management is pleased to assign you to the post of %{post}.
+      seat_lost: Thank you for your outstanding contribution. You return to your post.
       duel_finished: "Duel against %{name} finished: %{outcome}, %{score} to %{other_score}."
       duel_outcome:
         draw: draw

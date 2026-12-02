@@ -10,7 +10,8 @@ module Game
     ReactionSubject = Data.define(:card, :partner_card, :set)
     DuelLine = Data.define(:token, :opponent, :kind, :outcome, :score, :other_score, :ended_at)
     PromotionLine = Data.define(:service, :grade, :player_token)
-    Result = Data.define(:trades, :updates, :invitations, :reactions, :market, :orders, :wanted, :promotions, :daily, :goal, :duels)
+    SeatLossLine = Data.define(:season_number, :player_token)
+    Result = Data.define(:trades, :updates, :invitations, :reactions, :market, :orders, :wanted, :promotions, :seat_losses, :daily, :goal, :duels)
     FINISHED_FOR = 7.days
 
     def self.call(player, now: Time.current, locale: I18n.locale)
@@ -30,6 +31,7 @@ module Game
         orders: Market::OrderNoticeLines.call(player:, locale:),
         wanted: Market::GroupedWanted.call(player:, locale:),
         promotions: promotions(player, now),
+        seat_losses: seat_losses(player, now),
         daily: daily(player, now),
         goal: goal(player, now),
         duels: duels.map { duel_line(it, senders) }
@@ -92,6 +94,12 @@ module Game
         .pluck(:service, :grade).map { |service, grade| PromotionLine.new(service:, grade:, player_token: player.token) }
     end
     private_class_method :promotions
+
+    def self.seat_losses(player, now)
+      SeatNotice.where(player_id: player.id, created_at: (now - FINISHED_FOR)..).order(created_at: :desc, id: :desc).limit(PER_KIND)
+        .pluck(:season_number).map { SeatLossLine.new(season_number: it, player_token: player.token) }
+    end
+    private_class_method :seat_losses
 
     def self.daily(player, now)
       day = DailyBonusClaim.day_of(now)

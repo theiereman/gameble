@@ -25,6 +25,18 @@ class ProfileTitlesHelperTest < ActionView::TestCase
     end
   end
 
+  test "a seat reads as its Direction, in gold" do
+    I18n.with_locale(:fr) do
+      assert_equal "Direction de l'Exploration", profile_title_text(Game::WornTitle::Seat.new("exploration"))
+      assert_dom_equal '<span class="profile-title feed__rank profile-title--seat">Direction des Archives</span>',
+        active_title_tag(Game::WornTitle::Seat.new("archives"), class_name: "feed__rank")
+    end
+    I18n.with_locale(:en) do
+      assert_equal "Director of the Exchange", profile_title_text(Game::WornTitle::Seat.new("bourse"))
+      assert_dom_equal '<span class="profile-title">Junior Archivist</span>', active_title_tag(Game::WornTitle::Post.new("archives", 2))
+    end
+  end
+
   test "de elides before a post starting with a vowel" do
     I18n.with_locale(:fr) do
       assert_equal "d'Archiviste", post_after_de("Archiviste")

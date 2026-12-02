@@ -82,11 +82,55 @@ class Game::WornTitleTest < ActiveSupport::TestCase
     assert_nil Game::WornTitle.post(@member)
   end
 
+  def seat(player, service, season_number: 1)
+    Game::ServiceSeat.create!(service:, season_number:, player_id: player.id)
+  end
+
+  test "a holder of a current seat wears the seat in place of their post, and their post choice is the seat" do
+    claim_days(@member, 1)
+    seat(@member, "strategy")
+    seat(@member, "bourse")
+
+    assert_equal Game::WornTitle::Seat.new("bourse"), Game::WornTitle.call(@member)
+    assert_equal Game::WornTitle::Seat.new("bourse"), Game::WornTitle.post(@member)
+  end
+
+  test "only the seats of the latest published season are worn, so a new season not yet awarded ends the previous holder's seat" do
+    claim_days(@member, 1)
+    seat(@member, "archives")
+    Catalog::Season.create!(status: :published, number: 2, published_at: Time.current)
+
+    assert_equal Game::WornTitle::Post.new("archives", 3), Game::WornTitle.call(@member)
+
+    Game::ServiceSeat.create!(service: "archives", season_number: 2)
+
+    assert_equal Game::WornTitle::Post.new("archives", 3), Game::WornTitle.call(@member)
+  end
+
+  test "a holder who chose no title wears none, a staff holder who chose the staff title wears it, an inactive holder wears nothing" do
+    moderator = accounts_players(:moderator)
+    claim_days(moderator, 1)
+    seat(moderator, "exchanges")
+    seat(@member, "archives")
+    display(moderator, "staff")
+    claim_days(@member, 1, last: 31.days.ago.utc.to_date)
+
+    assert_equal Game::WornTitle::Staff.new("moderator"), Game::WornTitle.call(moderator)
+    assert_nil Game::WornTitle.call(@member)
+
+    display(moderator, "none")
+
+    assert_nil Game::WornTitle.call(moderator)
+    assert_equal Game::WornTitle::Seat.new("exchanges"), Game::WornTitle.post(moderator)
+  end
+
   test "the titles of several players come from one query" do
     claim_days(@member, 1)
     administrator = accounts_players(:administrator)
     moderator = accounts_players(:moderator)
     display(administrator, "staff")
+    claim_days(moderator, 1)
+    seat(moderator, "exploration")
     queries = 0
     count = ->(*, payload) { queries += 1 unless payload[:name] == "SCHEMA" }
 
@@ -95,6 +139,7 @@ class Game::WornTitleTest < ActiveSupport::TestCase
     end
 
     assert_equal 1, queries
-    assert_equal({ @member.id => Game::WornTitle::Post.new("archives", 3), administrator.id => Game::WornTitle::Staff.new("administrator") }, titles)
+    assert_equal({ @member.id => Game::WornTitle::Post.new("archives", 3), administrator.id => Game::WornTitle::Staff.new("administrator"),
+      moderator.id => Game::WornTitle::Seat.new("exploration") }, titles)
   end
 end

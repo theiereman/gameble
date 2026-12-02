@@ -195,4 +195,38 @@ class SeasonAllocationsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".allocation-row [class*='season']", 0
     assert_select ".allocation-row", text: /\bseasons?\b/i, count: 0
   end
+
+  test "the Executive Committee of the new season closes the screen, each service's holder or a vacant post, in both locales" do
+    holder = accounts_players(:moderator)
+    holder.update!(persona_name: "Max")
+    nameless = accounts_players(:administrator)
+    Game::ServiceSeat.insert_all!(Game::Services::KEYS.map { { service: it, season_number: 2 } })
+    Game::ServiceSeat.where(service: "archives").update_all(player_id: holder.id)
+    Game::ServiceSeat.where(service: "exchanges").update_all(player_id: nameless.id)
+    Game::ServiceSeat.where(service: "bourse").update_all(player_id: accounts_players(:banned).id)
+    Game::ServiceSeat.create!(service: "strategy", season_number: 1, player_id: holder.id)
+    sign_in(@player)
+
+    get season_allocation_path(locale: :fr)
+
+    assert_select "#allocation-committee-heading", "Comité de direction, saison 2"
+    assert_select "section[aria-labelledby=allocation-received-heading] ~ section[aria-labelledby=allocation-committee-heading]"
+    rows = css_select("[aria-labelledby=allocation-committee-heading] .allocation-row").map { it.text.squish }
+    assert_equal [ "Max · Direction des Archives", "Poste vacant · Direction de la Bourse", "Joueur sans nom · Direction des échanges",
+      "Poste vacant · Direction de l'Exploration", "Poste vacant · Direction de la Stratégie" ], rows
+
+    get season_allocation_path(locale: :en)
+
+    assert_select "#allocation-committee-heading", "Executive Committee, season 2"
+    assert_select "[aria-labelledby=allocation-committee-heading] .allocation-row", text: "Vacant post · Director of Strategy"
+  end
+
+  test "the Executive Committee section is omitted while the new season has no seats" do
+    Game::ServiceSeat.create!(service: "archives", season_number: 1, player_id: @player.id)
+    sign_in(@player)
+
+    get season_allocation_path(locale: :fr)
+
+    assert_select "#allocation-committee-heading", 0
+  end
 end

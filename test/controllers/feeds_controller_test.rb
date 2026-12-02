@@ -143,7 +143,7 @@ class FeedsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "each kind of entry but the sets, the verdict, the duel stats and the Direction's announcements has its filter" do
-    assert_equal Game::FeedEntry::KINDS - %w[set verdict duel_stats promotion reorganisation], FeedsController::FILTERS.values
+    assert_equal Game::FeedEntry::KINDS - %w[set verdict duel_stats promotion reorganisation nomination], FeedsController::FILTERS.values
   end
 
   test "pulls shows the pulls under the chosen filter and keeps the tab" do
@@ -914,5 +914,24 @@ class FeedsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".feed__sentence", /Hugo.* has been promoted to Archivist\./
     assert_select ".feed__entry .feed__headline-kicker", "Management"
     assert_select ".feed__sentence", "Management has carried out a reorganisation of services."
+  end
+
+  test "a visitor reads Management's nomination of the Executive Committee once, under the kicker of Management, with no byline" do
+    Game::FeedEntry.record_nomination(season_number: 2, now: 1.hour.ago)
+
+    get feed_path(locale: :fr)
+
+    assert_response :success
+    assert_select ".feed__entry", 1
+    assert_select ".feed__entry" do
+      assert_select ".feed__headline-kicker", "La Direction"
+      assert_select ".feed__sentence", "La Direction a le plaisir d'annoncer la composition du Comité de direction pour la saison 2."
+      assert_select ".feed__byline, .feed__thumb, .reactions", false
+    end
+
+    get feed_path(locale: :en)
+
+    assert_select ".feed__entry .feed__headline-kicker", "Management"
+    assert_select ".feed__sentence", "Management is pleased to announce the Executive Committee for season 2."
   end
 end

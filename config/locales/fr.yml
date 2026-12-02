@@ -177,6 +177,7 @@ fr:
           other: "%{count} cartes que vous cherchez sont en vente."
       daily: "Votre capsule du jour est prête."
       promotion: "La Direction a le plaisir de vous affecter au poste %{post_after_de}."
+      seat_lost: "Nous vous remercions pour votre contribution exceptionnelle. Vous retrouvez votre poste."
       mission: "Mission de la semaine : ouvrir %{target} capsules ensemble."
       mission_reached: "La mission de la semaine est accomplie : %{target} capsules ouvertes ensemble."
       mission_reward: "La mission hebdo est accomplie : une capsule rare vous attend."
@@ -2190,21 +2191,25 @@ fr:
       '3': Archiviste
       '4': Archiviste senior
       '5': Responsable des Archives
+      seat: Direction des Archives
     bourse:
       '2': Comptable junior
       '3': Comptable
       '4': Comptable senior
       '5': Responsable de la Bourse
+      seat: Direction de la Bourse
     exchanges:
       '2': Spécialiste des échanges junior
       '3': Spécialiste des échanges
       '4': Spécialiste des échanges senior
       '5': Responsable des échanges
+      seat: Direction des échanges
     exploration:
       '2': Cartographe junior
       '3': Cartographe
       '4': Cartographe senior
       '5': Responsable de l'Exploration
+      seat: Direction de l'Exploration
     staff:
       administrator: "Conservateur des Archives"
       moderator: "Officier"
@@ -2213,6 +2218,7 @@ fr:
       '3': Stratège
       '4': Stratège senior
       '5': Responsable de la Stratégie
+      seat: Direction de la Stratégie
   public_profiles:
     supporter_badge: "VIP"
     supporter_tooltip: "A fait un don sur Tipeee"
@@ -2665,6 +2671,7 @@ fr:
       duel_stats: "Le cours des cartes a bougé."
       promoted_html: "%{name} a été promu au poste %{post_after_de}."
       reorganisation: "La Direction a procédé à une réorganisation des services."
+      nomination: "La Direction a le plaisir d'annoncer la composition du Comité de direction pour la saison %{number}."
       duel_stats_rose_html: "%{card}, %{stat} en hausse, de %{from} à %{to}"
       duel_stats_fell_html: "%{card}, %{stat} en baisse, de %{from} à %{to}"
       duel_stats_stats:
@@ -5378,6 +5385,9 @@ fr:
         heading: "Vos paliers dans la saison suivante"
         note: "Reçus d'office dans la saison %{number}, sans célébration."
         tiers: "Reçus d'office"
+      committee:
+        heading: "Comité de direction, saison %{number}"
+        vacant: "Poste vacant"
   sessions:
     create:
       welcome: "Bienvenue sur Gameble. Vos capsules vous attendent."
@@ -5521,6 +5531,7 @@ fr:
       unknown_reaction: "Cette réaction n'existe pas."
       unknown_reason: "Les stats de duel ne connaissent pas ce motif de calcul."
       already_announced: "La réorganisation des services est déjà annoncée."
+      already_awarded: "Le Comité de direction de cette saison est déjà nommé."
       entry_not_found: "Cette entrée du fil est introuvable."
       player_required: "Connectez-vous avec un compte actif pour faire cela."
       invalid_time: "L'heure envoyée n'a pas pu être lue. Rechargez la page."

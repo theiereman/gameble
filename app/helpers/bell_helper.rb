@@ -16,6 +16,7 @@ module BellHelper
       *items.orders.map { bell_order_line(it) },
       (bell_wanted_line(items.wanted) if items.wanted),
       *items.promotions.map { bell_promotion_line(it) },
+      *items.seat_losses.map { bell_seat_loss_line(it) },
       (bell_daily_line(items.daily) if items.daily),
       bell_goal_line(items.goal)
     ].compact
@@ -90,6 +91,11 @@ module BellHelper
     path = brother_path(token: promotion.player_token)
     BellLine.new(key: "promotion:#{promotion.service}:#{promotion.grade}", path:, href: path,
       sentence: bell_promotion_sentence(promotion), action: t("shell.bell.see"))
+  end
+
+  def bell_seat_loss_line(loss)
+    path = brother_path(token: loss.player_token)
+    BellLine.new(key: "seat:#{loss.season_number}", path:, href: path, sentence: t("shell.bell.seat_lost"), action: t("shell.bell.see"))
   end
 
   def bell_promotion_sentence(promotion)

@@ -20,6 +20,8 @@ module Game
         ServiceGrade.where(player_id: player.id).delete_all
         ServiceStanding.where(player_id: player.id).delete_all
         PromotionNotice.where(player_id: player.id).delete_all
+        ServiceSeat.where(player_id: player.id).update_all(player_id: nil, updated_at: Time.current)
+        SeatNotice.where(player_id: player.id).delete_all
         GoalReward.where(player_id: player.id).delete_all
         FirstDiscovery.where(player_id: player.id).update_all(pack_id: nil, updated_at: Time.current)
         SetTier.where(player_id: player.id).delete_all

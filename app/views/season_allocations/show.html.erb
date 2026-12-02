@@ -19,5 +19,16 @@
       <%= render "season_allocations/tiers", label: t("season_allocations.show.received.tiers"), tiers: @recap.received %>
     <% end %>
   <% end %>
+  <% if @recap.committee.any? %>
+    <%= render "season_allocations/section", id: "committee", heading: t("season_allocations.show.committee.heading", number: @recap.season_number) do %>
+      <ul class="allocation-list">
+        <% @recap.committee.each do |member| %>
+          <li class="allocation-row">
+            <span class="allocation-row__name"><b><%= allocation_seat_holder(member) %></b> · <%= t("titles.#{member.service}.seat") %></span>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
+  <% end %>
   <%= button_to t(".continue"), season_allocation_path, method: :post, class: "button button--primary", form: { class: "allocation__go" } %>
 </section>

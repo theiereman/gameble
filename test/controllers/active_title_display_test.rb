@@ -205,4 +205,21 @@ class ActiveTitleDisplayTest < ActionDispatch::IntegrationTest
     assert_select ".me-opener a.profile-title, .me-opener .profile-title--link", false
     assert_select ".profile-band a.profile-title", 1
   end
+
+  test "a holder of a seat shows their seat in gold on their profile, in the feed and on a trade" do
+    wear_post(@bob)
+    Game::ServiceSeat.create!(service: "archives", season_number: 1, player_id: @bob.id)
+    open_epic(@bob)
+    propose_trade
+    sign_in(@alice)
+
+    get brother_path(locale: :fr, token: @bob.token)
+    assert_equal [ "Direction des Archives" ], shown(".profile-band .profile-title--seat")
+
+    get feed_path(locale: :fr)
+    assert_equal [ "Direction des Archives" ], shown(".feed__sentence .profile-title--seat").uniq
+
+    get trades_path(locale: :en)
+    assert_equal [ "Director of the Archives" ], shown(".trade-side--friend:not(.trade-side--editing) .profile-title--seat")
+  end
 end

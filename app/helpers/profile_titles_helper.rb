@@ -1,6 +1,10 @@
 module ProfileTitlesHelper
   def profile_title_text(title)
-    title.is_a?(Game::WornTitle::Staff) ? t("titles.staff.#{title.role}") : t("titles.#{title.service}.#{title.grade}")
+    case title
+    when Game::WornTitle::Staff then t("titles.staff.#{title.role}")
+    when Game::WornTitle::Seat then t("titles.#{title.service}.seat")
+    else t("titles.#{title.service}.#{title.grade}")
+    end
   end
 
   def post_after_de(post)
@@ -9,11 +13,13 @@ module ProfileTitlesHelper
 
   def active_title_tag(title, class_name: nil, star: nil)
     return unless title
-    return tag.span(profile_title_text(title), class: class_names("profile-title", class_name)) unless star
+
+    classes = class_names("profile-title", class_name, "profile-title--seat": title.is_a?(Game::WornTitle::Seat))
+    return tag.span(profile_title_text(title), class: classes) unless star
 
     text = profile_title_text(title)
     sheet = ServiceStarsHelper::SERVICE_STAR_SHEET_ID unless hotwire_native_app?
-    link_to text, brother_services_path(token: star.token), class: class_names("profile-title", "profile-title--link", class_name),
+    link_to text, brother_services_path(token: star.token), class: class_names(classes, "profile-title--link"),
       aria: { haspopup: ("dialog" if sheet), label: t("service_stars.open", title: text, name: public_profile_title(star)) },
       data: { bottom_sheet_opens: sheet, turbo_prefetch: false }
   end

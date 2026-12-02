@@ -7,7 +7,7 @@ module FeedItems
     cards = Catalog::CardViews.call(entries.flat_map { card_season_ids(it.entry) }, locale:)
     sets = Catalog::SetsById.call(entries.filter_map { it.entry.set_id })
     entries.filter_map do |item|
-      next [ item, nil, nil, nil ] if item.entry.kind.in?(%w[verdict promotion reorganisation])
+      next [ item, nil, nil, nil ] if item.entry.kind.in?(%w[verdict promotion reorganisation nomination])
       next duel_stats_item(item, cards) if item.entry.kind == "duel_stats"
       next if item.entry.kind == "sale" && item.price.nil?
 

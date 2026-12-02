@@ -4,7 +4,7 @@
 <% verdict = item.entry.kind == "verdict" %>
 <% sale = item.entry.kind == "sale" %>
 <% duel = item.entry.kind == "duel_stats" %>
-<% announcement = item.entry.kind.in?(%w[promotion reorganisation]) %>
+<% announcement = item.entry.kind.in?(%w[promotion reorganisation nomination]) %>
 <% viewer = local_assigns.key?(:viewer) ? local_assigns[:viewer] : current_player %>
 <% target = local_assigns[:target]&.id == item.entry.id %>
 <% post = local_assigns.fetch(:post, false) %>

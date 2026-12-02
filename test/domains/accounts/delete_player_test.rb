@@ -292,6 +292,18 @@ class Accounts::DeletePlayerTest < ActiveSupport::TestCase
     assert_not Game::ServiceStanding.exists?(player_id: @player.id)
   end
 
+  test "the account's seats become vacant, their rows kept, and its seat notices go; another holder keeps theirs" do
+    Game::ServiceSeat.create!(service: "archives", season_number: 2, player_id: @player.id)
+    Game::ServiceSeat.create!(service: "bourse", season_number: 2, player_id: @other.id)
+    Game::SeatNotice.create!(player_id: @player.id, season_number: 2)
+    Game::SeatNotice.create!(player_id: @other.id, season_number: 2)
+
+    delete.value!
+
+    assert_equal({ "archives" => nil, "bourse" => @other.id }, Game::ServiceSeat.pluck(:service, :player_id).to_h)
+    assert_equal [ @other.id ], Game::SeatNotice.pluck(:player_id)
+  end
+
   test "Game releases only a saved player" do
     assert_equal Dry::Monads::Failure(:player_required), Game::ReleasePlayer.new.call(player: nil)
     assert_equal Dry::Monads::Failure(:player_required), Game::ReleasePlayer.new.call(player: Accounts::Player.new)

@@ -116,7 +116,7 @@ module Game
     private_class_method :visible
 
     def self.owner_shown?(entry, shown)
-      return entry.kind.in?(%w[duel_stats reorganisation]) if entry.player_id.nil?
+      return entry.kind.in?(%w[duel_stats reorganisation nomination]) if entry.player_id.nil?
 
       shown[[ entry.player_id, entry.kind == "sale" ]]
     end

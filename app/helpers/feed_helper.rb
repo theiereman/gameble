@@ -6,6 +6,7 @@ module FeedHelper
     return feed_verdict_sentence(item, links:, titles:) if item.entry.kind == "verdict"
     return t("feeds.show.duel_stats") if item.entry.kind == "duel_stats"
     return t("feeds.show.reorganisation") if item.entry.kind == "reorganisation"
+    return t("feeds.show.nomination", number: item.entry.season_number) if item.entry.kind == "nomination"
     return feed_sale_sentence(item, card, links:, titles:, viewer:) if item.entry.kind == "sale"
     return feed_promotion_sentence(item, links:, titles:) if item.entry.kind == "promotion"
 
@@ -75,6 +76,7 @@ module FeedHelper
     when "duel_stats" then [ t("feeds.show.headline.duel_stats"), t("feeds.show.duel_stats") ]
     when "promotion" then [ t("feeds.show.headline.promotion"), feed_post(item.entry) ]
     when "reorganisation" then [ t("feeds.show.headline.reorganisation"), t("feeds.show.reorganisation") ]
+    when "nomination" then [ t("feeds.show.headline.reorganisation"), t("feeds.show.nomination", number: item.entry.season_number) ]
     when "trade"
       partner = feed_name(item.partner, nil, links: true, titles: false, supporter: item.partner_supporter)
       [ t("feeds.show.headline.traded_html", partner:), t("feeds.show.headline.trade_html", card: feed_game(card, links: true), partner_card: feed_game(partner_card, links: true)) ]
