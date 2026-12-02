@@ -3,7 +3,7 @@
 class DuelBoard
   attr_reader :view
 
-  delegate :mine, :theirs, :options, :journal, :token, :practice, :move_number, :outcome, :ending, :my_turn?, :over?, to: :view
+  delegate :mine, :theirs, :options, :journal, :token, :practice, :move_number, :outcome, :ending, :my_turn?, :over?, :deadline, :away_until, to: :view
 
   def initialize(duel, seat, locale:)
     @duel = duel
@@ -27,6 +27,8 @@ class DuelBoard
   def shot_token = @shot_token ||= SecureRandom.base58(Game::DuelShot::TOKEN_LENGTH)
 
   def last_entry = journal.first
+
+  def seconds_left = deadline && [ (deadline - Time.current).ceil, 0 ].max
 
   def option_for(card, target) = options.find { it.card == card.index && it.target == target&.index }
 

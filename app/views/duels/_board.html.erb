@@ -30,6 +30,12 @@
   <p id="duel-banner" class="duel-banner" role="status" aria-live="polite" data-duel-target="banner"
      data-impact="<%= board.last_entry && !board.last_entry.pass ? (board.last_entry.hit ? "hit" : "miss") : "none" %>"><%= duel_banner(board) %></p>
 
+  <% if board.seconds_left && !board.over? %>
+    <p class="duel-clock" data-controller="countdown" data-countdown-seconds-value="<%= board.seconds_left %>" data-countdown-refresh-value="false"
+       aria-hidden="true"><span data-countdown-target="clock"><%= duel_clock_text(board.seconds_left) %></span></p>
+  <% end %>
+  <% if board.away_until && !board.over? %><p class="duel-banner duel-banner--away" role="status"><%= t("duels.shooting.opponent_away", name:) %></p><% end %>
+
   <% if board.last_entry && !board.last_entry.pass %>
     <%= tag.span hidden: true, data: { shot: "", by_me: board.last_entry.mine, card: board.last_entry.card.index, target: board.last_entry.target&.index || "x",
           hit: board.last_entry.hit, damage: board.last_entry.damage, riposte: board.last_entry.riposte,

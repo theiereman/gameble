@@ -35,10 +35,25 @@ module DuelBoardHelper
 
   def duel_banner(board)
     name = duel_opponent_name(board)
-    return t("duels.shooting.ending.#{board.ending}") if board.over?
+    return duel_ending_line(board) if board.over?
     turn = board.my_turn? ? t("duels.shooting.banner.your_turn") : t("duels.shooting.banner.their_turn", name:)
-    board.last_entry ? "#{duel_entry_line(board.last_entry, name)} · #{turn}" : turn
+    board.last_entry ? "#{duel_last_line(board, name)} · #{turn}" : turn
   end
+
+  def duel_ending_line(board)
+    key = board.ending == "absence" ? "absence_#{board.outcome}" : board.ending
+    t("duels.shooting.ending.#{key}")
+  end
+
+  def duel_last_line(board, name)
+    entry = board.last_entry
+    return duel_entry_line(entry, name) unless entry.pass
+
+    side = entry.mine ? board.mine : board.theirs
+    t("duels.shooting.turn_passed", count: side.passes, max: Game::DuelRules::V2::MAX_PASSES)
+  end
+
+  def duel_clock_text(seconds) = format("%02d:%02d", seconds / 60, seconds % 60)
 
   def duel_opponent_name(board) = board.bot? ? t("duels.shooting.bot") : duel_plain_name(board.opponent)
 

@@ -41,8 +41,8 @@ module Game
 
     def lapse(player, duel, seats) = end_challenge("lapsed", DuelChallengeLapsed, player, duel, seats)
 
-    def due(state, duel, seats, move_number, rules = nil)
-      current = duel.state == state && duel.move_number == move_number && DuelClock.new(duel, seats.values, rules).due?(Time.current)
+    def due(state, duel, seats, move_number)
+      current = duel.state == state && duel.move_number == move_number && DuelClock.new(duel, seats.values).due?(Time.current)
       current ? Success() : Failure(:not_due)
     end
 

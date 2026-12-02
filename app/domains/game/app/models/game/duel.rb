@@ -22,7 +22,7 @@ module Game
 
     def rules = DuelRules.new(self, rounds.to_a)
 
-    def clock = DuelClock.new(self, seats, rules)
+    def clock = DuelClock.new(self, seats)
 
     def seat_of(player) = player && seats.find { it.player_id == player.id }
 
@@ -35,7 +35,12 @@ module Game
 
     def engine_shots = shots.map { shot_of(it) }
 
-    def engine_state = DuelRules::V2.replay(engine_start, engine_shots)
+    def engine_state
+      state = DuelRules::V2.replay(engine_start, engine_shots)
+      return state if state.over? || ending != "absence"
+
+      DuelRules::V2.lose(state, DuelRules::V2.other(result.to_sym), :absence)
+    end
 
     private
 

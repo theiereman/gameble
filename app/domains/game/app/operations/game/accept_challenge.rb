@@ -21,8 +21,9 @@ module Game
     def start(duel, seats, deck, first)
       lives = lives_for(first)
       duel.update!(state: "active", started_at: Time.current, first_caller: first.to_s, shooter: first.to_s, challenger_life: lives[:challenger],
-        opponent_life: lives[:opponent], opponent_cards: snapshot(deck), move_number: next_move(duel), move_deadline_at: nil)
+        opponent_life: lives[:opponent], opponent_cards: snapshot(deck), move_number: next_move(duel), move_deadline_at: (Time.current + DuelClock::SHOT if duel.mode == "live"))
       seats[:opponent].update!(status: "seated", deck_token: deck.deck_token)
+      enqueue_deadline(duel) if duel.move_deadline_at
     end
   end
 end

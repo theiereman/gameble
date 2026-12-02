@@ -22,6 +22,11 @@ module Game
       duel.move_number == move_number ? Success() : Failure(:not_your_move)
     end
 
+    def open_duel(token)
+      duel = Duel.find_by(token:)
+      duel&.shooting? ? Success(duel) : Failure(:duel_not_found)
+    end
+
     def seat_role(seats, player) = seats.find { |_role, seat| seat.player_id == player.id }&.first
 
     def drawn_shot(state, role, card, target)
@@ -36,14 +41,21 @@ module Game
       state = duel.engine_state
       after = step apply(state, shot)
       row = duel.shots.create!(row_attributes(state, after, shot, token, number: next_move(duel)))
-      duel.update!(duel_attributes(duel, after))
+      conclude(duel, seats, after, shot)
+      row
+    end
+
+    def conclude(duel, seats, after, shot = nil)
+      duel.update!(duel_attributes(duel, after, shot))
       closing = after.over?
       leave(seats) if closing
       step shot_published(closing ? DuelFinished : DuelShotPlayed, duel, seats)
       release_deleted(seats) if closing
       enqueue_bot(duel) if bot_to_shoot?(duel, after)
-      row
+      enqueue_deadline(duel) if duel.move_deadline_at && !bot_to_shoot?(duel, after)
     end
+
+    def overdue(duel, seats, action) = DuelClock.new(duel, seats.values).action(Time.current) == action ? Success() : Failure(:not_due)
 
     def shot_published(event, duel, seats)
       data = { duel_id: duel.id, challenger_id: seats[:challenger].player_id, opponent_id: seats[:opponent].player_id }
@@ -67,9 +79,16 @@ module Game
         seum: shot.seum, hit: after.last.hit, damage: after.last.damage, riposte: after.last.riposte)
     end
 
-    def duel_attributes(duel, after)
+    def next_deadline(duel, after, shot)
+      return if after.over?
+      return Time.current + BOT_DELAY if bot_to_shoot?(duel, after)
+
+      Time.current + DuelClock::SHOT + (shot && !shot.pass? ? DuelClock::STAGING : 0.seconds) if duel.mode == "live"
+    end
+
+    def duel_attributes(duel, after, shot)
       moved = { challenger_life: life(after, :challenger), opponent_life: life(after, :opponent), shooter: after.shooter.to_s,
-        move_number: next_move(duel), move_deadline_at: (Time.current + BOT_DELAY if bot_to_shoot?(duel, after)) }
+        move_number: next_move(duel), move_deadline_at: next_deadline(duel, after, shot) }
       return moved unless after.over?
 
       moved.merge(state: "finished", ending: after.ending.to_s, result: after.winner.to_s, ended_at: Time.current)
@@ -78,6 +97,13 @@ module Game
     def life(state, role) = [ state.lives.fetch(role), 0 ].max
 
     def bot_to_shoot?(duel, after) = duel.practice? && !after.over? && after.shooter == BOT_ROLE
+
+    def enqueue_deadline(duel)
+      token = duel.token
+      move_number = duel.move_number
+      at = duel.move_deadline_at + DuelClock::JOB_DELAY
+      ActiveRecord.after_all_transactions_commit { DuelDeadlineJob.set(wait_until: at).perform_later(token, move_number) }
+    end
 
     def enqueue_bot(duel)
       token = duel.token

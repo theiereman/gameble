@@ -2109,7 +2109,8 @@ en:
       card_details: Card
       details_stats: "ATK %{attack} · DEF %{defence}"
       ending:
-        absence: Lost by absence
+        absence_loss: "Defeat: time's up"
+        absence_win: "VICTORY BY FORFEIT"
         ko: K.O.!
         life: Out of cards, decided on life
         own_riposte_ko: K.O. on riposte
@@ -2131,6 +2132,7 @@ en:
         shot: "%{name}: %{card} on %{target}, %{percent}%: %{outcome}"
       life: "%{life} HP"
       life_spoken: "%{life} hit points out of %{max}"
+      opponent_away: "%{name} lost the connection: the duel waits for them."
       opponent_deck: Deck drawn from the catalog
       out_of_reach: Out of reach
       outcome:
@@ -2149,6 +2151,7 @@ en:
         mine: your side
         theirs: their side
       stats: "ATK %{attack} · DEF %{defence}"
+      turn_passed: "Turn passed · %{count} / %{max}"
       you: You
       you_exposed: You are exposed.
     show:
