@@ -26,7 +26,7 @@ class Game::ReservedCopiesTest < ActiveSupport::TestCase
       rarity: one.rarity, number: one.number } ], returning: :id).rows.flatten.sole
   end
 
-  def set_apart(on_sale:, in_trade:) = Game::ReservedCopies::Reserved.new(on_sale:, in_trade:)
+  def set_apart(on_sale:, in_trade:) = Game::ReservedCopies::Reserved.new(on_sale:, at_stake: 0, in_trade:)
 
   def reserved(card_ids = [ @portal ]) = Game::ReservedCopies.call(@player, card_ids:)
 

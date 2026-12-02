@@ -8,7 +8,7 @@ module Game
     end
 
     def lock_duel(duel)
-      TradeLocks.players(*Accounts::Player.in_good_standing.where(id: DuelSeat.where(duel_id: duel.id).select(:player_id)).ids)
+      TradeLocks.players(*DuelSeat.where(duel_id: duel.id).where.not(player_id: nil).pluck(:player_id))
       locked = Duel.lock.find(duel.id)
       seats = DuelSeat.where(duel_id: duel.id).order(:id).lock.to_a
       [ locked, seats.index_by { it.role.to_sym } ]
@@ -26,8 +26,9 @@ module Game
     end
 
     def end_challenge(state, event, player, duel, seats)
-      return Failure(:not_your_move) unless duel.state == "challenged"
+      return Failure(:not_your_move) unless DuelClock::CHALLENGE_STATES.include?(duel.state)
 
+      ReleaseStakes.new.call(player:, duel:)
       duel.update!(state:, ended_at: Time.current, move_number: next_move(duel))
       close_seats(event, player, duel, seats)
     end
@@ -42,7 +43,7 @@ module Game
     def lapse(player, duel, seats) = end_challenge("lapsed", DuelChallengeLapsed, player, duel, seats)
 
     def due(state, duel, seats, move_number)
-      current = duel.state == state && duel.move_number == move_number && DuelClock.new(duel, seats.values).due?(Time.current)
+      current = Array(state).include?(duel.state) && duel.move_number == move_number && DuelClock.new(duel, seats.values).due?(Time.current)
       current ? Success() : Failure(:not_due)
     end
 

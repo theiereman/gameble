@@ -1,7 +1,12 @@
 class DuelChallengesController < ApplicationController
+  include TradeProposals
+
   def create
     authorize :duel, :challenge?, policy_class: DuelPolicy
-    result = Game::ChallengeFriend.new.call(player: current_player, friend_token: params[:friend_token])
+    stake = staked_sides
+    return failed(Game::ChallengeFriend, stake, duels_path) if stake.failure?
+
+    result = Game::ChallengeFriend.new.call(player: current_player, friend_token: params[:friend_token], stake: stake.value!)
     return failed(Game::ChallengeFriend, result, duels_path) if result.failure?
 
     redirect_to duel_path(token: result.value!.token), status: :see_other
@@ -32,6 +37,13 @@ class DuelChallengesController < ApplicationController
   end
 
   private
+    def staked_sides
+      friend = Accounts::PlayerByToken.call(params[:friend_token])
+      return Dry::Monads::Success(nil) unless friend && (params.key?(:give) || params.key?(:take))
+
+      sent_sides(friend)
+    end
+
     def challenged(action) = authorize(Game::DuelByToken.call(params[:token]) || :duel, action, policy_class: DuelPolicy)
 
     def move_number = Integer(params[:move_number], exception: false)

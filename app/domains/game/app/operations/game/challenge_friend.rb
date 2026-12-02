@@ -1,16 +1,20 @@
 module Game
   class ChallengeFriend < Operation
     include DuelChallenging
+    include TradeSteps
 
-    def call(player:, friend_token:)
+    def call(player:, friend_token:, stake: nil)
       player = step require_player(player)
       friend = step befriended(player, Accounts::PlayerByToken.call(friend_token))
+      offer, request = step stake_lines(stake)
 
       transaction do
         TradeLocks.players(player.id, friend.id)
         step free(player, friend)
         deck = step FrozenDeck.for(player)
+        holdings = step stakeable(player, friend, offer, request)
         duel = open_challenge(player, friend, deck)
+        stake_both_sides(duel, offer, request, holdings)
         step duel_published(DuelChallengeSent, player, duel, duel.seats.index_by { it.role.to_sym })
         lapse_enqueued(duel)
         duel
@@ -28,6 +32,33 @@ module Game
       return Failure(:friend_busy) if live_seat?(friend)
 
       ReachableFriends.call(player).include?(friend) ? Success() : Failure(:friend_unreachable)
+    end
+
+    def stake_lines(stake)
+      return Success([]) unless stake
+
+      offer = normalise(stake[:offer], :invalid_offer, fewest: 1)
+      request = normalise(stake[:request], :invalid_request, fewest: 1)
+      offer.bind { |lines| request.bind { |other| known_cards(other).fmap { [ lines, other ] } } }
+    end
+
+    def stakeable(player, friend, offer, request)
+      return Success(nil) unless offer
+      return Failure(:stake_unavailable) if Market::TiedAccounts.call(player).include?(friend.id)
+
+      holdings = TradeLocks.holdings(player.id, offer.keys)
+      requestable(request, friend.id).bind { enough_copies(offer, holdings) }.fmap { holdings }
+    end
+
+    def stake_both_sides(duel, offer, request, holdings)
+      return unless offer
+
+      now = Time.current
+      rows = { "challenger" => [ offer, now ], "opponent" => [ request, nil ] }.flat_map do |side, (lines, reserved_at)|
+        lines.map { |card_season_id, quantity| { duel_id: duel.id, side:, card_season_id:, quantity:, reserved_at:, created_at: now, updated_at: now } }
+      end
+      DuelStake.insert_all!(rows)
+      reserve(offer, holdings, now)
     end
 
     def live_seat?(player) = DuelSeat.exists?(player_id: player.id, mode: "live", status: %w[seated invited])

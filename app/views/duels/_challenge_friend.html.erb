@@ -14,6 +14,24 @@
                 <span class="duel-choice__text"><%= friend_name(friend) %></span>
               </span>
               <%= render ButtonComponent.new(size: :small, href: duel_challenges_path, method: :post, params: { friend_token: friend.token }) do %><%= t("duels.challenge.send") %><% end %>
+              <details class="duel-stake-form">
+                <summary><%= t("duels.challenge.stake.open") %></summary>
+                <%= form_with url: duel_challenges_path, method: :post do |form| %>
+                  <%= form.hidden_field :friend_token, value: friend.token %>
+                  <% { give: [ "mine", sheet.own_picks(friend) ], take: [ "theirs", sheet.friend_picks(friend) ] }.each do |field, (side, picks)| %>
+                    <fieldset class="duel-stake-form__side">
+                      <legend><%= t("duels.challenge.stake.#{side}_legend", name: friend_name(friend)) %></legend>
+                      <% picks.each do |pick| %>
+                        <label class="duel-stake-form__line">
+                          <span><%= pick.title %></span>
+                          <%= number_field_tag "#{field}[#{pick.key}]", nil, min: 0, max: pick.max, placeholder: 0 %>
+                        </label>
+                      <% end %>
+                    </fieldset>
+                  <% end %>
+                  <%= render ButtonComponent.new(size: :small, type: :submit) do %><%= t("duels.challenge.stake.send") %><% end %>
+                <% end %>
+              </details>
             </li>
           <% end %>
         </ul>

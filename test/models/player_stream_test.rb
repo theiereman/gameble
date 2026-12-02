@@ -70,7 +70,8 @@ class PlayerStreamTest < ActiveSupport::TestCase
 
   test "every end of a challenge and of a duel tells both players' Duels screens what happened to whom; a round tells no one" do
     data = { duel_id: 1, challenger_id: @alice.id, opponent_id: @bob.id }
-    kinds = { Game::DuelChallengeSent => "sent", Game::DuelChallengeAccepted => "accepted", Game::DuelChallengeLapsed => "lapsed",
+    kinds = { Game::DuelChallengeSent => "sent", Game::DuelChallengeAccepted => "accepted", Game::DuelStakeAccepted => "accepted",
+              Game::DuelChallengeLapsed => "lapsed",
               Game::DuelChallengeRefused => "refused", Game::DuelChallengeCancelled => "cancelled", Game::DuelFinished => "finished" }
 
     assert_equal kinds.keys, PlayerStream::DUEL_EVENTS

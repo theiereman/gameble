@@ -1478,6 +1478,9 @@ en:
     copies_reserved: "%{copies}, including %{reserved}"
     reserved:
       and: " and "
+      at_stake:
+        one: "%{count} at stake"
+        other: "%{count} at stake"
       in_trade:
         one: "%{count} in a trade"
         other: "%{count} in trade"
@@ -2058,6 +2061,15 @@ en:
         title: Challenge received
       send: CHALLENGE
       sheet_title: Challenge a friend
+      stake:
+        accepted_by: "%{name} accepted. Waiting for the duel to start…"
+        mine_legend: Cards you stake
+        open: Challenge with a stake
+        send: CHALLENGE WITH A STAKE
+        theirs: "%{name}'s stake"
+        theirs_legend: "Cards you ask %{name} to stake"
+        yours: Your stake
+        you_accepted: "You accepted. %{name} will start the duel."
       waiting: "Waiting for %{name} to answer…"
     decks:
       cost: Cost %{cost} / %{budget}
@@ -2334,6 +2346,7 @@ en:
       friend_unreachable: This friend cannot receive a challenge right now.
       already_in_duel: You already have a duel or a challenge waiting.
       challenge_over: This challenge is over.
+      stake_unavailable: This stake is not available right now.
       deck_not_ready: "A draft cannot play: it needs 8 cards."
       not_your_move: This move is no longer yours to play.
       not_due: This move still has time.
@@ -3330,6 +3343,9 @@ en:
       past_the_end: 'No more cards here: the grid ends on an earlier page. Go back
         to the last page.'
       reserved:
+        at_stake:
+          one: "%{count} at stake"
+          other: "%{count} at stake"
         in_trade:
           one: "%{count} in a trade"
           other: "%{count} in trade"

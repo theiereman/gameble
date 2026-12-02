@@ -1,7 +1,12 @@
 <%# locals: (challenge:) %>
 <div class="duel-sheet__waiting" data-controller="live-refresh" data-live-refresh-signal-value="duels-updated">
   <% name = friend_name(challenge.other) %>
-  <% if challenge.challenger? %>
+  <% if challenge.accepted? %>
+    <p class="duel-board__line" role="status"><%= t(challenge.challenger? ? "duels.challenge.stake.accepted_by" : "duels.challenge.stake.you_accepted", name:) %></p>
+    <% if challenge.challenger? %>
+      <%= render ButtonComponent.new(variant: :secondary, href: cancel_duel_challenge_path(token: challenge.token), method: :post, params: { move_number: challenge.move_number }) do %><%= t("duels.challenge.cancel") %><% end %>
+    <% end %>
+  <% elsif challenge.challenger? %>
     <p class="duel-board__line" role="status"><%= t("duels.challenge.waiting", name:) %></p>
     <%= render ButtonComponent.new(variant: :secondary, href: cancel_duel_challenge_path(token: challenge.token), method: :post, params: { move_number: challenge.move_number }) do %><%= t("duels.challenge.cancel") %><% end %>
   <% else %>

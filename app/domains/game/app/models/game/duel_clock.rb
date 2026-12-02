@@ -1,5 +1,6 @@
 module Game
   class DuelClock
+    CHALLENGE_STATES = %w[challenged accepted].freeze
     ACCEPT = 60.seconds
     SHOT = 8.seconds
     STAGING = 3.seconds
@@ -12,9 +13,11 @@ module Game
       @seats = seats
     end
 
-    def open? = %w[challenged active].include?(@duel.state)
+    def open? = CHALLENGE_STATES.include?(@duel.state) || @duel.state == "active"
 
-    def mover = @duel.state == "challenged" ? :opponent : @duel.shooter.to_sym
+    def mover = challenge? ? :opponent : @duel.shooter.to_sym
+
+    def challenge? = CHALLENGE_STATES.include?(@duel.state)
 
     def mover_seat = seat_of(mover)
 
@@ -38,7 +41,7 @@ module Game
 
     def action(now)
       return unless due?(now)
-      return :lapse if @duel.state == "challenged"
+      return :lapse if challenge?
       return unless live?
 
       present?(mover_seat, now) ? :pass : :forfeit

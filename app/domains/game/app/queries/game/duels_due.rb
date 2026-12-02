@@ -1,7 +1,7 @@
 module Game
   module DuelsDue
     BOT_GRACE = 5.seconds
-    OPEN = "state IN ('challenged', 'active')".freeze
+    OPEN = "state IN ('challenged', 'accepted', 'active')".freeze
 
     def self.call(now)
       candidates = Duel.where.not(rules_version: DuelRules::VERSION).where.not(mode: "practice").where(OPEN)

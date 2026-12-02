@@ -1865,6 +1865,10 @@ fr:
       past_the_end: "Plus aucune carte ici : la grille s'arrête sur une page précédente. Revenez à la dernière page."
       new: "Nouveau"
       reserved:
+        at_stake:
+          zero: "%{count} en jeu"
+          one: "%{count} en jeu"
+          other: "%{count} en jeu"
         on_sale:
           zero: "%{count} en vente"
           one: "%{count} en vente"
@@ -4856,6 +4860,15 @@ fr:
         title: "Défi reçu"
       send: "DÉFIER"
       sheet_title: "Défier un ami"
+      stake:
+        accepted_by: "%{name} a accepté. En attente du lancement du duel…"
+        mine_legend: "Cartes que vous mettez en jeu"
+        open: "Défier avec une mise"
+        send: "DÉFIER AVEC UNE MISE"
+        theirs: "Mise de %{name}"
+        theirs_legend: "Cartes que vous demandez à %{name} de mettre en jeu"
+        yours: "Votre mise"
+        you_accepted: "Vous avez accepté. %{name} lancera le duel."
       waiting: "En attente de la réponse de %{name}…"
     decks:
       heading: "Mes decks"
@@ -5108,6 +5121,10 @@ fr:
     copies_reserved: "%{copies}, dont %{reserved}"
     reserved:
       and: " et "
+      at_stake:
+        zero: "%{count} en jeu"
+        one: "%{count} en jeu"
+        other: "%{count} en jeu"
       on_sale:
         zero: "%{count} en vente"
         one: "%{count} en vente"
@@ -5388,6 +5405,7 @@ fr:
       friend_unreachable: "Cet ami ne peut pas recevoir de défi pour l'instant."
       already_in_duel: "Vous avez déjà un duel ou un défi en attente."
       challenge_over: "Ce défi est terminé."
+      stake_unavailable: "Cette mise n'est pas disponible pour l'instant."
       deck_not_ready: "Un brouillon ne peut pas jouer : il lui faut 8 cartes."
       not_your_move: "Ce coup ne vous revient plus."
       not_due: "Ce coup a encore du temps."

@@ -79,6 +79,7 @@ module CardDetailsHelper
     return held if reserved.nil?
 
     reasons = [ (t("card_details.reserved.on_sale", count: reserved.on_sale) if reserved.on_sale.positive?),
+      (t("card_details.reserved.at_stake", count: reserved.at_stake) if reserved.at_stake.positive?),
       (t("card_details.reserved.in_trade", count: reserved.in_trade) if reserved.in_trade.positive?) ].compact
     t("card_details.copies_reserved", copies: held, reserved: reasons.to_sentence(two_words_connector: t("card_details.reserved.and")))
   end

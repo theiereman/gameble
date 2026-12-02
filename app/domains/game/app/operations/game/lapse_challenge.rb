@@ -7,7 +7,7 @@ module Game
 
       transaction do
         duel, seats = lock_duel(duel)
-        step due("challenged", duel, seats, move_number)
+        step due(DuelClock::CHALLENGE_STATES, duel, seats, move_number)
         step lapse(player, duel, seats)
         duel
       end

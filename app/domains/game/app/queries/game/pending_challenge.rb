@@ -1,14 +1,14 @@
 module Game
   module PendingChallenge
-    def self.sent(player) = find(player, "seated", "challenger")
+    def self.sent(player) = find(player, "seated", "challenger", DuelClock::CHALLENGE_STATES)
 
-    def self.received(player) = find(player, "invited", "opponent")
+    def self.received(player) = find(player, "invited", "opponent", "challenged")
 
-    def self.find(player, status, role)
+    def self.find(player, status, role, states)
       return if player.nil?
 
       seats = DuelSeat.where(player_id: player.id, mode: "live", status:, role:).select(:duel_id)
-      Duel.includes(:seats).where(id: seats, state: "challenged", rules_version: DuelRules::V2::VERSION)
+      Duel.includes(:seats).where(id: seats, state: states, rules_version: DuelRules::V2::VERSION)
         .where("move_deadline_at > ?", Time.current).first
     end
     private_class_method :find

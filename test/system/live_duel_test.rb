@@ -171,4 +171,35 @@ class LiveDuelTest < ApplicationSystemTestCase
       end
     end
   end
+
+  test "a staked challenge shows both stakes on the friend's dialog and gives the copies back when it lapses" do
+    mine = Game::Holding.create!(player_id: @lea.id, card_season_id: catalog_card_seasons(:portal_one).id, quantity: 2)
+    Game::Holding.create!(player_id: @hugo.id, card_season_id: catalog_card_seasons(:rare_card_one).id, quantity: 1)
+    open_duels_for(@lea, @hugo)
+
+    as(@lea) do
+      click_on "Challenge a friend"
+      wait_for_dialog_to_finish_opening("#challenge-friend-sheet")
+      within("#challenge-friend-sheet") do
+        find("summary", text: "Challenge with a stake").click
+        all("input[type=number]").first.set("2")
+        all("input[type=number]").last.set("1")
+        click_button "CHALLENGE WITH A STAKE"
+      end
+      assert_selector ".duel-sheet__waiting", text: "Waiting for Hugo"
+    end
+    push_streams
+
+    as(@hugo) do
+      assert_selector "#challenge-received dialog[open] .duel-stake__side", count: 2
+      assert_selector ".duel-stake__quantity", text: "×2"
+    end
+    assert_equal 2, mine.reload.reserved
+
+    duel = Game::Duel.sole
+    travel_to 61.seconds.from_now do
+      Game::DuelDeadlineJob.perform_now(duel.token, 0)
+    end
+    assert_equal [ "lapsed", 0 ], [ duel.reload.state, mine.reload.reserved ]
+  end
 end

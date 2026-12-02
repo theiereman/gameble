@@ -6,6 +6,7 @@ module Game
 
     has_many :seats, class_name: "Game::DuelSeat", inverse_of: :duel, dependent: nil
     has_many :rounds, -> { order(:number) }, class_name: "Game::DuelRound", inverse_of: :duel, dependent: nil
+    has_many :stakes, class_name: "Game::DuelStake", inverse_of: :duel, dependent: nil
     has_many :shots, -> { order(:number) }, class_name: "Game::DuelShot", inverse_of: :duel, dependent: nil
 
     scope :practice, -> { where(mode: "practice") }
