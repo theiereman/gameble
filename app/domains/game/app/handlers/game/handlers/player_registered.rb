@@ -6,6 +6,7 @@ module Game
         FillBank.new.call(player:).value!
         CreatePlayerState.new.call(player:).value!
         CreateFriendCode.new.call(player:).value!
+        CreateGameDecks.new.call(player:).value!
       end
     end
   end

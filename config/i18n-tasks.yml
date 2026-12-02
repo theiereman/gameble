@@ -19,6 +19,7 @@ search:
 # Accounts::SignIn.failure_key, Game::Operation), which the static search cannot see.
 ignore_unused:
   - "booster.canister_kind.*"
+  - "decks.game.*"
   - "charts.*.words.*"
   - "errors.*"
   - "shell.bell.market.*"

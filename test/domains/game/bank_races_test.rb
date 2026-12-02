@@ -50,6 +50,7 @@ class Game::BankRacesTest < ActiveSupport::TestCase
     [ Game::GoalReward, Game::DailyBonusClaim, Game::Holding, Game::FeedEntry, Game::WeeklyContribution, Game::Fortune, Game::SetTier, Game::Pack ].each do |model|
       model.where(player_id: players).delete_all
     end
+    Game::Deck.where(player_id: @created).delete_all
     Game::PlayerState.where(player_id: @created).delete_all
     Game::FriendCode.where(player_id: @created).delete_all
     Accounts::Identity.where(player_id: @created).delete_all

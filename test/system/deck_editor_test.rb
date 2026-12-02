@@ -31,16 +31,16 @@ class DeckEditorTest < ApplicationSystemTestCase
 
   def assert_status(text) = assert_selector(".deck-editor__status", text:)
 
-  test "a player fills a deck, names it, is refused a second edition and a thirteenth card, empties a slot and deletes the deck" do
+  test "a player fills a deck, names it, is refused a second edition and a ninth card, empties a slot and deletes the deck" do
     sign_in(@player)
     visit new_deck_path(locale: :en)
 
-    @cards.first(12).each_with_index do |card, index|
+    @cards.first(8).each_with_index do |card, index|
       entry(card).click
-      assert_status "Game #{format("%02d", index + 1)} added, #{index + 1} of 12"
+      assert_status "Game #{format("%02d", index + 1)} added, #{index + 1} of 8"
     end
-    assert_selector ".deck-editor__count", text: "12 / 12"
-    eventually("the twelve cards should be saved") { Game::DeckCard.count == 12 }
+    assert_selector ".deck-editor__count", text: "8 / 8"
+    eventually("the eight cards should be saved") { Game::DeckCard.count == 8 }
     deck = Game::Deck.sole
     assert_current_path deck_path(locale: :en, token: deck.token)
     assert_equal 0, reserved_of(@player, @cards.first)
@@ -63,9 +63,9 @@ class DeckEditorTest < ApplicationSystemTestCase
     find(".deck-slots__slot:first-child button.deck-slot").click
     find(".deck-slot__remove button[aria-label='Remove Game 01 from the deck']").click
     assert_selector ".deck-slots__slot:first-child .deck-slot--empty"
-    assert_selector ".deck-editor__count", text: "11 / 12"
+    assert_selector ".deck-editor__count", text: "7 / 8"
     eventually("the next filled slot should take the focus") { page.evaluate_script("document.activeElement.closest('li')?.dataset.ref") == ref_of(@cards.second) }
-    eventually("the card should be taken out") { Game::DeckCard.count == 11 }
+    eventually("the card should be taken out") { Game::DeckCard.count == 7 }
     assert_equal 0, reserved_of(@player, @cards.first)
 
     click_on "Delete the deck"
@@ -94,10 +94,10 @@ class DeckEditorTest < ApplicationSystemTestCase
 
     first_slot = find(".deck-slots__slot:first-child button.deck-slot")
     page.driver.browser.action.move_to(first_slot.native).click_and_hold.move_to(find(".deck-slots__slot:nth-child(2) button.deck-slot").native).release.perform
-    assert_selector ".deck-editor__count", text: "2 / 12"
+    assert_selector ".deck-editor__count", text: "2 / 8"
 
     page.driver.browser.action.move_to(first_slot.native).click_and_hold.move_to(find("#deck-search").native).release.perform
-    assert_selector ".deck-editor__count", text: "1 / 12"
+    assert_selector ".deck-editor__count", text: "1 / 8"
     eventually("the card should be taken out") { Game::DeckCard.count == 1 }
   end
 
@@ -140,13 +140,13 @@ class DeckEditorTest < ApplicationSystemTestCase
     assert_selector "#{LIST} .deck-entry__toggle[tabindex='0']", count: 1
 
     page.send_keys(:enter)
-    assert_status "Game 02 added, 1 of 12"
+    assert_status "Game 02 added, 1 of 8"
     assert_selector "#{LIST} .deck-entry__toggle[data-ref='#{ref_of(@cards.second)}'][aria-pressed=true]"
     assert_focused(ref_of(@cards.second))
     assert_match(/, in the deck\z/, entry(@cards.second)["aria-label"])
 
     page.send_keys(:enter)
-    assert_status "Game 02 removed, 0 of 12"
+    assert_status "Game 02 removed, 0 of 8"
     assert_focused(ref_of(@cards.second))
   end
 
@@ -191,7 +191,7 @@ class DeckEditorTest < ApplicationSystemTestCase
 
     find(".deck-slots__slot:first-child button.deck-slot").click
     find(".deck-slot__remove button[aria-label='Remove Game 01 from the deck']").click
-    assert_status "Game 01 removed, 0 of 12"
+    assert_status "Game 01 removed, 0 of 8"
     eventually("the card should be taken out") { Game::DeckCard.count.zero? }
 
     Game::AddCardToDeck.new.call(player: @player, token: deck.token, card_season_id: @cards.first).value!
@@ -200,7 +200,7 @@ class DeckEditorTest < ApplicationSystemTestCase
     Game::DeleteDeck.new.call(player: @player, token: deck.token).value!
     find(".deck-slots__slot:first-child button.deck-slot").click
     find(".deck-slot__remove button[aria-label='Remove Game 01 from the deck']").click
-    assert_selector ".deck-editor__count", text: "1 / 12"
+    assert_selector ".deck-editor__count", text: "1 / 8"
     assert_selector ".deck-slots__slot:first-child .deck-slot__card .deck-card[data-title='Game 01']"
   end
 end

@@ -1,10 +1,16 @@
 namespace :game do
-  desc "Lowers reserved by one for every edition a player's decks hold, once per player and edition, and lists the holdings already at 0; NOT idempotent: run it once, before anything deletes decks"
-  task release_deck_reservations: :environment do
-    skipped = Game::ReleaseDeckReservations.call
-    skipped.each { puts "game:release_deck_reservations: player #{it.player_id}, card season #{it.card_season_id}: reserved was already 0, left as is" }
+  desc "For every player: alpha decks deleted, their reservations released, the three game decks created; it deletes every deck with no recipe and creates game decks only for a player left with no deck: run it once at deploy"
+  task replace_alpha_decks: :environment do
+    skipped = []
+    failed = []
+    Accounts::Player.where(deleted_at: nil).order(:id).find_each do |player|
+      result = Game::ReplaceAlphaDecks.new.call(player:)
+      result.success? ? skipped.concat(result.value!) : failed << player.id
+    end
+    skipped.each { puts "game:replace_alpha_decks: player #{it.player_id}, card season #{it.card_season_id}: reserved was already 0, left as is" }
+    abort "game:replace_alpha_decks: could not replace the decks of player(s) #{failed.join(", ")}; fix them and rerun" if failed.any?
 
-    puts "game:release_deck_reservations: done, #{skipped.size} holding(s) skipped"
+    puts "game:replace_alpha_decks: done, #{skipped.size} holding(s) skipped"
   end
 
   desc "Runs Game::HealBanksJob now: ten packs for players who never had one, short banks topped up to ten, all packs available at once, unopened packs of an earlier season redrawn in the published one; idempotent"

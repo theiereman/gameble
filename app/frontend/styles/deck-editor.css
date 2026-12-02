@@ -1,5 +1,5 @@
 /* ---- The deck editor: the name, save state and count; one panel holding the
-   twelve slots beside the list of what the deck still misses, stuck to the top
+   eight slots beside the list of what the deck still misses, stuck to the top
    on desktop while the collection scrolls; then the collection. ---- */
 
 .deck-editor__notice {

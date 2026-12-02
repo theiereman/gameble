@@ -56,31 +56,31 @@ class DuelsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "the decks in creation order, a full one and a draft, each named, its covers hidden and lazy, the empty slots dashed" do
-    ids = published_cards(12).last
+    ids = published_cards(8).last
     full = create_deck("Vieux briscards")
     draft = create_deck("Brouillon")
     fill(full, ids)
-    fill(draft, ids.first(9))
+    fill(draft, ids.first(5))
     sign_in(@player)
 
     get duels_path(locale: :fr)
 
     assert_select "#duel-decks-heading [aria-hidden=true]", "Mes decks · 2 / 3"
     assert_equal [ "/fr/duels/decks/#{full.token}", "/fr/duels/decks/#{draft.token}" ], rows.pluck("href")
-    assert_equal [ "Vieux briscards, 12 cartes", "Brouillon, brouillon, 9 sur 12" ],
+    assert_equal [ "Vieux briscards, 8 cartes", "Brouillon, brouillon, 5 sur 8" ],
       rows.map { |row| row.css(".deck-row__name, .deck-row__head > .visually-hidden").map(&:text).join }
-    assert_equal [ nil, "9 / 12" ], rows.map { it.at_css(".deck-row__count[aria-hidden=true]")&.text }
+    assert_equal [ nil, "5 / 8" ], rows.map { it.at_css(".deck-row__count[aria-hidden=true]")&.text }
     rows.each do |row|
       assert row.at_css(".deck-row__covers[aria-hidden=true]")
-      assert_equal 12, row.css(".deck-row__cover").size
+      assert_equal 8, row.css(".deck-row__cover").size
     end
-    assert_equal 12, rows.first.css("img.deck-row__art[alt=''][loading=lazy]").size
-    assert_equal [ 9, 3 ], [ rows.last.css("img.deck-row__art").size, rows.last.css(".deck-row__cover--empty").size ]
+    assert_equal 8, rows.first.css("img.deck-row__art[alt=''][loading=lazy]").size
+    assert_equal [ 5, 3 ], [ rows.last.css("img.deck-row__art").size, rows.last.css(".deck-row__cover--empty").size ]
     assert_select "a.deck-new[href='/fr/duels/decks/new']", 1
   end
 
   test "a filled slot whose card cannot be shown is drawn as an empty cell, still counted" do
-    ids = published_cards(12).last
+    ids = published_cards(8).last
     fill(create_deck("Vieux briscards"), ids)
     Catalog::CardSeason.where(id: ids.first).update_all(rarity: nil)
     sign_in(@player)
@@ -88,7 +88,7 @@ class DuelsControllerTest < ActionDispatch::IntegrationTest
     get duels_path(locale: :en)
 
     row = rows.sole
-    assert_equal [ 11, 1 ], [ row.css("img.deck-row__art").size, row.css(".deck-row__cover--empty").size ]
+    assert_equal [ 7, 1 ], [ row.css("img.deck-row__art").size, row.css(".deck-row__cover--empty").size ]
     assert_empty row.css("img:not([src])")
     assert_nil row.at_css(".deck-row__count")
   end

@@ -21,9 +21,15 @@ module LiveDuels
     ids = ranked_cards(player, 12, titles: LETTERS.map { "#{prefix} card #{it}" })
     add_a_card_of_each_other_tier(Catalog::CardSeason.find(ids.first).season)
     deck = Game::CreateDeck.new.call(player:, name: "#{prefix} deck").value!
+    allow_version_one_decks
     ids.each.with_index(1) { |card_season_id, slot| Game::DeckCard.create!(deck:, slot:, card_season_id:, card_id: card_of(card_season_id)) }
     Game::Holding.where(player_id: player.id, card_season_id: ids).update_all(reserved: 1)
     deck
+  end
+
+  # A version-1 deck holds twelve cards; the eight-slot check of version 2 goes within the test's transaction.
+  def allow_version_one_decks
+    Game::DeckCard.connection.execute("ALTER TABLE game_deck_cards DROP CONSTRAINT IF EXISTS game_deck_cards_eight_slots_check")
   end
 
   # The decks' season holds only Commune cards: a card of each other tier lets a capsule be drawn from it.

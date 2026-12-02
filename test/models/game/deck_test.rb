@@ -25,12 +25,12 @@ class Game::DeckTest < ActiveSupport::TestCase
     assert Game::Deck.create!(player_id: accounts_players(:moderator).id, name: "Vieux briscards").persisted?
   end
 
-  test "a slot is 1 to 12, holds one card, and a game is in a deck once" do
+  test "a slot is 1 to 8, holds one card, and a game is in a deck once" do
     refused(ActiveRecord::CheckViolation) { insert_card(slot: 0) }
-    refused(ActiveRecord::CheckViolation) { insert_card(slot: 13) }
-    insert_card(slot: 12)
+    refused(ActiveRecord::CheckViolation) { insert_card(slot: 9) }
+    insert_card(slot: 8)
 
-    refused(ActiveRecord::RecordNotUnique) { insert_card(card_season: catalog_card_seasons(:common_card_one), slot: 12) }
+    refused(ActiveRecord::RecordNotUnique) { insert_card(card_season: catalog_card_seasons(:common_card_one), slot: 8) }
     refused(ActiveRecord::RecordNotUnique) { insert_card(slot: 3) }
   end
 

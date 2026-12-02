@@ -46,6 +46,13 @@ module Game
       cards.size < Deck::SLOTS.size ? Success() : Failure(:deck_full)
     end
 
+    def insert_game_decks(player)
+      return Success(false) if Deck.where(player_id: player.id).exists?
+
+      Deck::RECIPES.each { |recipe| Deck.create!(player_id: player.id, name: I18n.t("decks.game.#{recipe}"), recipe:) }
+      Success(true)
+    end
+
     def deck_published(event, player, deck, **data)
       publish(event.new(data: { player_id: player.id, deck_id: deck.id, **data }), stream_name: stream_name(player.id))
     end

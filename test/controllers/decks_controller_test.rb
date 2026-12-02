@@ -64,7 +64,7 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
     assert_select "#{LIST} .deck-entry__toggle[aria-disabled=true]", 1
     assert_select "#{LIST} .deck-entry__toggle[data-ref='#{ref_of(ranked.first)}'][aria-pressed=false]"
     assert_select "#{LIST} .deck-card__detail", "Sans valeurs de duel"
-    assert_select ".deck-slots__slot .deck-slot--empty", 12
+    assert_select ".deck-slots__slot .deck-slot--empty", 8
     assert_select ".deck-editor__delete[hidden]"
     assert_equal 4, index["cards"].size
     assert_select "meta[name=turbo-cache-control][content=no-cache]"

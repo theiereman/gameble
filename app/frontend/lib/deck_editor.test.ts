@@ -102,11 +102,11 @@ describe("choose", () => {
   })
 
   it("refuses a thirteenth card", () => {
-    const full = games.slice(0, 12).reduce((state, game) => choose(state, game.ref), saved_deck())
-    const state = choose(full, "game-12:1")
+    const full = games.slice(0, 8).reduce((state, game) => choose(state, game.ref), saved_deck())
+    const state = choose(full, "game-8:1")
 
-    expect(countOf(state)).toBe(12)
-    expect(state.pending).toHaveLength(12)
+    expect(countOf(state)).toBe(8)
+    expect(state.pending).toHaveLength(8)
     expect(noticeText(state, STRINGS)).toBe("The deck is full.")
   })
 
@@ -274,7 +274,7 @@ describe("views", () => {
       moves: "",
     })
     expect(view.slice(1).every((slot) => slot === null)).toBe(true)
-    expect(view).toHaveLength(12)
+    expect(view).toHaveLength(8)
   })
 })
 

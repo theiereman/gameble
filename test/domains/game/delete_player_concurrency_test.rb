@@ -32,6 +32,7 @@ class Game::DeletePlayerConcurrencyTest < ActiveSupport::TestCase
     Game::FirstDiscovery.where(player_id: created).delete_all
     [ Game::FeedEntry, Game::DailyBonusClaim, Game::GoalReward, Game::SetTier, Game::Pack, Game::Holding,
       Game::WeeklyContribution, Game::Fortune ].each { |model| model.where(player_id: players).delete_all }
+    Game::Deck.where(player_id: created).delete_all
     [ Game::FriendCode, Game::PlayerState ].each { |model| model.where(player_id: created).delete_all }
     connection = ActiveRecord::Base.connection
     streams = players.map { |id| Game::Operation.stream_name(id) } + created.map { |id| "Accounts::Player$#{id}" }

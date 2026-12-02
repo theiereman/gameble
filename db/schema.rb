@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_02_120004) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_02_130002) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -496,15 +496,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_120004) do
     t.check_constraint "slot >= 1 AND slot <= 12", name: "game_deck_cards_slot_check"
   end
 
+  add_check_constraint "game_deck_cards", "slot >= 1 AND slot <= 8", name: "game_deck_cards_eight_slots_check", validate: false
+
   create_table "game_decks", force: :cascade do |t|
     t.bigint "player_id", null: false
     t.string "token", null: false
     t.string "name", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "recipe"
+    t.datetime "edited_at"
     t.index "player_id, lower((name)::text)", name: "index_game_decks_on_player_id_and_lower_name", unique: true
     t.index ["token"], name: "index_game_decks_on_token", unique: true
     t.check_constraint "char_length(name::text) >= 1 AND char_length(name::text) <= 24", name: "game_decks_name_check"
+    t.check_constraint "recipe IS NULL OR (recipe::text = ANY (ARRAY['stars'::character varying::text, 'cults'::character varying::text, 'balanced'::character varying::text]))", name: "game_decks_recipe_check"
   end
 
   create_table "game_duel_rounds", force: :cascade do |t|
@@ -554,7 +559,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_120004) do
     t.index ["player_id"], name: "index_game_duel_seats_on_player_id_seated_practice", unique: true, where: "(((status)::text = 'seated'::text) AND ((mode)::text = 'practice'::text))"
     t.index ["player_id"], name: "index_game_duel_seats_on_seated_player_id", unique: true, where: "((status)::text = 'seated'::text)"
     t.index ["stream_key"], name: "index_game_duel_seats_on_stream_key", unique: true
-    t.check_constraint "mode::text = ANY (ARRAY['live'::character varying, 'deferred'::character varying, 'practice'::character varying]::text[])", name: "game_duel_seats_mode_check"
+    t.check_constraint "mode::text = ANY (ARRAY['live'::character varying::text, 'deferred'::character varying::text, 'practice'::character varying::text])", name: "game_duel_seats_mode_check"
     t.check_constraint "player_id IS NOT NULL OR status::text = 'left'::text", name: "game_duel_seats_player_check"
     t.check_constraint "role::text = 'challenger'::text OR role::text = 'opponent'::text", name: "game_duel_seats_role_check"
     t.check_constraint "role::text = 'opponent'::text OR status::text <> 'invited'::text", name: "game_duel_seats_invited_check"
@@ -585,7 +590,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_120004) do
     t.check_constraint "NOT passed OR card_index IS NULL AND target_index IS NULL AND attack IS NULL AND defence IS NULL AND NOT seum AND roll IS NULL AND hit IS NULL AND damage IS NULL AND riposte IS NULL", name: "game_duel_shots_pass_check"
     t.check_constraint "number >= 1 AND challenger_life_after >= 0 AND opponent_life_after >= 0", name: "game_duel_shots_counts_check"
     t.check_constraint "passed OR card_index IS NOT NULL AND attack IS NOT NULL AND hit IS NOT NULL AND damage IS NOT NULL AND riposte IS NOT NULL", name: "game_duel_shots_shot_check"
-    t.check_constraint "shooter::text = ANY (ARRAY['challenger'::character varying, 'opponent'::character varying]::text[])", name: "game_duel_shots_shooter_check"
+    t.check_constraint "shooter::text = ANY (ARRAY['challenger'::character varying::text, 'opponent'::character varying::text])", name: "game_duel_shots_shooter_check"
   end
 
   create_table "game_duel_stats", force: :cascade do |t|
@@ -668,9 +673,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_120004) do
     t.check_constraint "(state::text = 'challenged'::text OR state::text = 'active'::text) = (ended_at IS NULL)", name: "game_duels_ended_check"
     t.check_constraint "(state::text = 'finished'::text) = (result IS NOT NULL)", name: "game_duels_finished_check"
     t.check_constraint "NOT rules_version = 1 OR challenger_life IS NULL AND opponent_life IS NULL AND shooter IS NULL AND ending IS NULL AND shot_days IS NULL", name: "game_duels_version_1_check"
-    t.check_constraint "NOT rules_version = 1 OR state::text = 'cancelled'::text OR (state::text = ANY (ARRAY['active'::character varying, 'finished'::character varying]::text[])) = (started_at IS NOT NULL AND first_caller IS NOT NULL AND challenger_cards IS NOT NULL AND opponent_cards IS NOT NULL AND challenger_draw_order IS NOT NULL AND opponent_draw_order IS NOT NULL)", name: "game_duels_started_v1_check"
-    t.check_constraint "NOT rules_version = 2 OR state::text <> 'refused'::text AND (ending IS NOT NULL) = (state::text = 'finished'::text) AND ((state::text <> ALL (ARRAY['active'::character varying, 'finished'::character varying]::text[])) OR challenger_life IS NOT NULL AND opponent_life IS NOT NULL) AND (state::text <> 'active'::text OR shooter IS NOT NULL) AND (ending IS NULL OR (ending::text = ANY (ARRAY['ko'::character varying, 'own_riposte_ko'::character varying, 'life'::character varying, 'absence'::character varying, 'removed'::character varying]::text[]))) AND (shooter IS NULL OR (shooter::text = ANY (ARRAY['challenger'::character varying, 'opponent'::character varying]::text[]))) AND (mode::text = 'deferred'::text) = (shot_days IS NOT NULL) AND (shot_days IS NULL OR shot_days >= 1 AND shot_days <= 3) AND NOT practice AND bot_archetype IS NULL AND forfeited_by IS NULL", name: "game_duels_version_2_check"
-    t.check_constraint "NOT rules_version = 2 OR state::text = 'cancelled'::text OR (state::text = ANY (ARRAY['active'::character varying, 'finished'::character varying]::text[])) = (started_at IS NOT NULL AND first_caller IS NOT NULL)", name: "game_duels_started_v2_check"
+    t.check_constraint "NOT rules_version = 1 OR state::text = 'cancelled'::text OR (state::text = ANY (ARRAY['active'::character varying::text, 'finished'::character varying::text])) = (started_at IS NOT NULL AND first_caller IS NOT NULL AND challenger_cards IS NOT NULL AND opponent_cards IS NOT NULL AND challenger_draw_order IS NOT NULL AND opponent_draw_order IS NOT NULL)", name: "game_duels_started_v1_check"
+    t.check_constraint "NOT rules_version = 2 OR state::text <> 'refused'::text AND (ending IS NOT NULL) = (state::text = 'finished'::text) AND ((state::text <> ALL (ARRAY['active'::character varying::text, 'finished'::character varying::text])) OR challenger_life IS NOT NULL AND opponent_life IS NOT NULL) AND (state::text <> 'active'::text OR shooter IS NOT NULL) AND (ending IS NULL OR (ending::text = ANY (ARRAY['ko'::character varying::text, 'own_riposte_ko'::character varying::text, 'life'::character varying::text, 'absence'::character varying::text, 'removed'::character varying::text]))) AND (shooter IS NULL OR (shooter::text = ANY (ARRAY['challenger'::character varying::text, 'opponent'::character varying::text]))) AND (mode::text = 'deferred'::text) = (shot_days IS NOT NULL) AND (shot_days IS NULL OR shot_days >= 1 AND shot_days <= 3) AND NOT practice AND bot_archetype IS NULL AND forfeited_by IS NULL", name: "game_duels_version_2_check"
+    t.check_constraint "NOT rules_version = 2 OR state::text = 'cancelled'::text OR (state::text = ANY (ARRAY['active'::character varying::text, 'finished'::character varying::text])) = (started_at IS NOT NULL AND first_caller IS NOT NULL)", name: "game_duels_started_v2_check"
     t.check_constraint "bot_archetype IS NULL OR bot_archetype::text = 'coverage'::text OR bot_archetype::text = 'popularity'::text OR bot_archetype::text = 'rating'::text OR bot_archetype::text = 'release'::text OR bot_archetype::text = 'discovery'::text OR bot_archetype::text = 'circulation'::text OR bot_archetype::text = 'two_stats'::text OR bot_archetype::text = 'trumps'::text OR bot_archetype::text = 'random'::text", name: "game_duels_bot_archetype_check"
     t.check_constraint "capsule IS NULL OR state::text = 'finished'::text", name: "game_duels_capsule_finished_check"
     t.check_constraint "capsule::text = 'granted'::text OR capsule::text = 'automatic_move'::text OR capsule::text = 'already_won_today'::text", name: "game_duels_capsule_check"
@@ -678,7 +683,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_120004) do
     t.check_constraint "challenger_score >= 0 AND challenger_score <= 10 AND opponent_score >= 0 AND opponent_score <= 10 AND (challenger_score + opponent_score) <= 10", name: "game_duels_scores_check"
     t.check_constraint "first_caller::text = 'challenger'::text OR first_caller::text = 'opponent'::text", name: "game_duels_first_caller_check"
     t.check_constraint "forfeited_by IS NULL OR state::text = 'finished'::text AND (forfeited_by::text = 'challenger'::text OR forfeited_by::text = 'opponent'::text)", name: "game_duels_forfeited_by_check"
-    t.check_constraint "mode::text = ANY (ARRAY['live'::character varying, 'deferred'::character varying, 'practice'::character varying]::text[])", name: "game_duels_mode_check"
+    t.check_constraint "mode::text = ANY (ARRAY['live'::character varying::text, 'deferred'::character varying::text, 'practice'::character varying::text])", name: "game_duels_mode_check"
     t.check_constraint "move_number >= 0", name: "game_duels_move_number_check"
     t.check_constraint "result::text = 'challenger'::text OR result::text = 'opponent'::text OR result::text = 'draw'::text", name: "game_duels_result_check"
     t.check_constraint "state::text = 'challenged'::text OR state::text = 'cancelled'::text OR state::text = 'refused'::text OR state::text = 'lapsed'::text OR state::text = 'active'::text OR state::text = 'finished'::text", name: "game_duels_state_check"

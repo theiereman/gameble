@@ -1825,6 +1825,10 @@ en:
     - December
   decks:
     deleted: Deck deleted.
+    game:
+      balanced: Balanced
+      cults: Cults
+      stars: Stars
     throttled: Too many changes in a minute. Try again in a moment.
     editor:
       collection: All your cards
@@ -1851,15 +1855,15 @@ en:
       title: Deck
       strings:
         add: Add
-        added: "%{card} added, %{count} of 12"
-        count_hidden: "%{count} of 12"
+        added: "%{card} added, %{count} of 8"
+        count_hidden: "%{count} of 8"
         delete_title: Delete the deck "%{deck}"?
         full: The deck is full.
         in_deck: In the deck
         in_deck_suffix: ", in the deck"
         remove: Remove
         remove_slot: Remove %{card} from the deck
-        removed: "%{card} removed, %{count} of 12"
+        removed: "%{card} removed, %{count} of 8"
         same_game: This game is already in the deck.
         save_failed: Could not save, try again.
         save_state_failed: Not saved
@@ -2221,7 +2225,7 @@ en:
       not_a_friend: This player is not one of your friends.
       friend_busy: This friend is already in a duel or has a challenge waiting.
       friend_unavailable: This friend is not online right now.
-      deck_not_ready: "A draft cannot play: it needs 12 cards."
+      deck_not_ready: "A draft cannot play: it needs 8 cards."
       not_your_move: This move is no longer yours to play.
       not_due: This move still has time.
       stat_already_called: You have already called this stat.

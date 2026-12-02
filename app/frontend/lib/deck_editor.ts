@@ -7,7 +7,7 @@ import { t, type Template, type Vars } from "./i18n"
 
 export type { CoverageCell } from "./deck_editor_answers"
 
-export const SLOT_COUNT = 12
+export const SLOT_COUNT = 8
 export const PAGE_SIZE = 24
 
 export type Availability = "available" | "unranked"

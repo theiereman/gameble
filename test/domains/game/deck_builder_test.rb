@@ -1,0 +1,60 @@
+require "test_helper"
+require "benchmark"
+
+class Game::DeckBuilderTest < ActiveSupport::TestCase
+  def candidate(*values) = Game::DeckBuilder::Candidate.new(*values)
+
+  def collection(size, seed: 1)
+    random = Random.new(seed)
+    Array.new(size) { |index| candidate(index + 1, index / 2 + 1, random.rand(1..10), random.rand(1..5)) }
+  end
+
+  def cost(candidates, ids) = candidates.select { ids.include?(it.card_season_id) }.sum(&:cost)
+
+  test "the same collection in any order gives the same decks, within budget, with no game twice" do
+    candidates = collection(60)
+
+    Game::Deck::RECIPES.each do |recipe|
+      ids = Game::DeckBuilder.call(recipe, candidates)
+      5.times { |seed| assert_equal ids, Game::DeckBuilder.call(recipe, candidates.shuffle(random: Random.new(seed))) }
+      assert_equal 8, ids.size
+      assert_operator cost(candidates, ids), :<=, Game::DuelRules::V2::BUDGET
+      assert_equal 8, candidates.select { ids.include?(it.card_season_id) }.map(&:card_id).uniq.size
+    end
+  end
+
+  test "the shields come first, strongest defence first" do
+    candidates = collection(40, seed: 7)
+    ids = Game::DeckBuilder.call("stars", candidates)
+    defences = ids.map { |id| candidates.find { it.card_season_id == id }.defence }
+
+    assert_equal defences.sort.reverse, defences
+  end
+
+  test "stars take attack, cults take defence" do
+    candidates = [ candidate(1, 1, 10, 1), candidate(2, 2, 1, 5) ] +
+      (3..10).map { candidate(it, it, 5, 3) }
+
+    assert_includes Game::DeckBuilder.call("stars", candidates), 1
+    assert_includes Game::DeckBuilder.call("cults", candidates), 2
+  end
+
+  test "an edition that does not fit leaves room for a cheaper edition of its game" do
+    candidates = (1..7).map { candidate(it, it, 10, 2) } + [ candidate(8, 8, 10, 5), candidate(9, 8, 1, 1) ]
+
+    assert_includes Game::DeckBuilder.call("balanced", candidates), 9
+  end
+
+  test "fewer than 8 games, or none within the budget, builds nothing" do
+    assert_equal [], Game::DeckBuilder.call("stars", collection(14).first(14).select { it.card_id <= 7 })
+    assert_equal [], Game::DeckBuilder.call("stars", (1..8).map { candidate(it, it, 10, 5) })
+  end
+
+  test "a 2,000-game collection is built in a blink" do
+    candidates = (1..2000).map { candidate(it, it, 1 + it % 10, 1 + it % 5) }
+    elapsed = Benchmark.realtime { Game::DeckBuilder.call("balanced", candidates) }
+    puts "DeckBuilder 2,000 games: #{(elapsed * 1000).round} ms"
+
+    assert_operator elapsed, :<, 5
+  end
+end

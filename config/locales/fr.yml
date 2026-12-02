@@ -4696,6 +4696,10 @@ fr:
     new_tab: "(nouvel onglet)"
   decks:
     deleted: "Deck supprimé."
+    game:
+      balanced: "Équilibré"
+      cults: "Cultes"
+      stars: "Étoiles"
     throttled: "Trop de changements en une minute. Réessayez dans un instant."
     editor:
       title: "Deck"
@@ -4726,9 +4730,9 @@ fr:
         in_deck_suffix: ", dans le deck"
         remove: Retirer
         remove_slot: "Retirer %{card} du deck"
-        added: "%{card} ajoutée, %{count} sur 12"
-        removed: "%{card} retirée, %{count} sur 12"
-        count_hidden: "%{count} sur 12"
+        added: "%{card} ajoutée, %{count} sur 8"
+        removed: "%{card} retirée, %{count} sur 8"
+        count_hidden: "%{count} sur 8"
         delete_title: "Supprimer le deck « %{deck} » ?"
         full: "Le deck est complet."
         same_game: "Ce jeu est déjà dans le deck."
@@ -5277,7 +5281,7 @@ fr:
       not_a_friend: "Ce joueur ne fait pas partie de vos amis."
       friend_busy: "Cet ami est déjà en duel ou a déjà un défi en attente."
       friend_unavailable: "Cet ami n'est pas en ligne pour l'instant."
-      deck_not_ready: "Un brouillon ne peut pas jouer : il lui faut 12 cartes."
+      deck_not_ready: "Un brouillon ne peut pas jouer : il lui faut 8 cartes."
       not_your_move: "Ce coup ne vous revient plus."
       not_due: "Ce coup a encore du temps."
       stat_already_called: "Vous avez déjà annoncé cette caractéristique."

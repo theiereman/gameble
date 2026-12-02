@@ -2,7 +2,7 @@ require "test_helper"
 require_relative "../../support/game_packs"
 require_relative "../../support/decks"
 
-# Adding a card to a deck and taking it out: the lowest free slot, one edition of a game per deck, twelve cards, an
+# Adding a card to a deck and taking it out: the lowest free slot, one edition of a game per deck, eight cards, an
 # owned and ranked edition; a deck reserves nothing. A change already made writes nothing, so a save sent twice is harmless.
 class Game::DeckCardOperationsTest < ActiveSupport::TestCase
   include GamePacks
@@ -105,11 +105,11 @@ class Game::DeckCardOperationsTest < ActiveSupport::TestCase
     assert_refused(:game_already_in_deck) { add(second) }
   end
 
-  test "a thirteenth card is refused" do
-    cards = ranked_cards(@player, 13)
-    cards.first(12).each { add(it).value! }
+  test "a ninth card is refused" do
+    cards = ranked_cards(@player, 9)
+    cards.first(8).each { add(it).value! }
 
-    assert_equal (1..12).to_a, slots.keys
+    assert_equal (1..8).to_a, slots.keys
     assert_refused(:deck_full) { add(cards.last) }
   end
 
