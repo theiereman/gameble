@@ -9,6 +9,13 @@ module Game
       end
     end
 
+    def self.game_decks_created?(player_id) = where(player_id:).where.not(game_decks_created_at: nil).exists?
+
+    def self.mark_game_decks_created(player_id)
+      insert({ player_id: }, unique_by: :player_id)
+      where(player_id:).update_all(game_decks_created_at: Time.current)
+    end
+
     def self.markers_at_published_season
       published = Catalog::PublishedSeason.call&.number
       { allocation_received_season: published, allocation_seen_season: published }

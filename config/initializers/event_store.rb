@@ -36,6 +36,8 @@ Rails.configuration.to_prepare do
   event_store.subscribe(Game::Market::Handlers::WantedRefresh, to: Game::Market::Handlers::WantedRefresh::EVENTS)
   event_store.subscribe(Game::Handlers::SetTierFeed, to: Game::Handlers::SetTierFeed::EVENTS)
   event_store.subscribe(Game::Handlers::Achievements, to: Game::Handlers::Achievements::EVENTS.keys)
+  # A first deck of eight fieldable games is built by a job once the commit that gave the cards lands.
+  event_store.subscribe(Game::Handlers::GameDecks, to: Game::Handlers::GameDecks::EVENTS.keys)
   event_store.subscribe(Game::Handlers::CardBacks, to: Game::Handlers::CardBacks::EVENTS.keys)
   event_store.subscribe(Game::Handlers::SaleFeed, to: [ Game::Market::AuctionSold, Game::Market::OrderServed, Game::Market::WantedChoicesApplied ])
   event_store.subscribe(Game::Market::Handlers::OutbidNotices, to: [ Game::Market::BidPlaced ])

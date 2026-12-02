@@ -55,19 +55,25 @@ module Game
     end
 
     def insert_game_decks(player)
-      return Success(false) if Deck.where(player_id: player.id).exists?
+      return Success(false) if PlayerState.game_decks_created?(player.id)
+      decks = Deck.where(player_id: player.id)
+      if decks.where.not(recipe: nil).exists?
+        PlayerState.mark_game_decks_created(player.id)
+        return Success(false)
+      end
+      return Success(false) if decks.exists?
 
       candidates = OwnedCandidates.call(player)
-      by_id = candidates.index_by(&:card_season_id)
-      made = Deck::RECIPES.map do |recipe|
-        ids = DeckBuilder.call(recipe, candidates)
-        next false if ids.empty?
+      return Success(false) unless DeckBuilder.fieldable?(candidates)
 
+      by_id = candidates.index_by(&:card_season_id)
+      Deck::RECIPES.each do |recipe|
+        ids = DeckBuilder.call(recipe, candidates)
         deck = Deck.create!(player_id: player.id, name: I18n.t("decks.game.#{recipe}"), recipe:)
         ids.each_with_index { |id, index| DeckCard.create!(deck_id: deck.id, card_season_id: id, card_id: by_id.fetch(id).card_id, slot: index + 1) }
-        true
       end
-      Success(made.any?)
+      PlayerState.mark_game_decks_created(player.id)
+      Success(true)
     end
 
     def deck_published(event, player, deck, **data)

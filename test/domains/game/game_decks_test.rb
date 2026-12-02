@@ -8,6 +8,7 @@ class Game::GameDecksTest < ActiveSupport::TestCase
   include Decks
   include GamePacks
   include RakeTasks
+  include ActiveJob::TestHelper
 
   setup do
     @player = accounts_players(:player)
@@ -108,5 +109,51 @@ class Game::GameDecksTest < ActiveSupport::TestCase
     Game::RemoveCardFromDeck.new.call(player: @player, token: deck.token, card_season_id: Game::DeckCard.where(deck_id: deck.id).pick(:card_season_id)).value!
 
     assert_not_nil deck.reload.edited_at
+  end
+
+  def opened_a_pack(player = @player) = Game::Handlers::GameDecks.call(Game::PackOpened.new(data: { player_id: player.id, pack_id: 0 }))
+
+  def settle_jobs = perform_enqueued_jobs { yield }
+
+  test "a player who comes to own eight fieldable games gets the three decks once, even after deleting them" do
+    Game::PlayerState.insert({ player_id: @player.id }, unique_by: :player_id)
+    Game::Holding.where(player_id: @player.id).update_all(quantity: 0)
+    ranked_cards(@player, 7)
+    settle_jobs { opened_a_pack }
+    assert_empty recipes
+
+    ranked_cards(@player, 1)
+    settle_jobs { opened_a_pack }
+    assert_equal %w[stars cults balanced], recipes
+    assert_not_nil Game::PlayerState.find_by!(player_id: @player.id).game_decks_created_at
+
+    ranked_cards(@player, 8)
+    settle_jobs { opened_a_pack }
+    assert_equal 1, game_events(@player, Game::GameDecksCreated).size
+
+    Game::Deck.where(player_id: @player.id).delete_all
+    ranked_cards(@player, 8)
+    assert_no_enqueued_jobs { opened_a_pack }
+    assert_empty recipes
+  end
+
+  test "the deploy step marks the player so the decks are not made again" do
+    Game::PlayerState.insert({ player_id: @player.id }, unique_by: :player_id)
+    ranked_cards(@player, 8)
+    Game::ReplaceAlphaDecks.new.call(player: @player).value!
+    Game::Deck.where(player_id: @player.id).delete_all
+
+    assert_not Game::CreateGameDecks.new.call(player: @player).value!
+    assert_empty recipes
+  end
+
+  test "a player still holding alpha decks is not marked, so the deploy step still creates the game decks" do
+    ranked_cards(@player, 8)
+    Game::Deck.create!(player_id: @player.id, name: "Old")
+
+    assert_not Game::CreateGameDecks.new.call(player: @player).value!
+    Game::ReplaceAlphaDecks.new.call(player: @player).value!
+
+    assert_equal %w[stars cults balanced], recipes
   end
 end
