@@ -1,8 +1,8 @@
 require "test_helper"
 
 class Game::ServicesTest < ActiveSupport::TestCase
-  def measure(days_of_service, **figures)
-    Game::ServiceMeasures::Measure.new(player_id: 1, figures: Game::Services::KEYS.index_with { figures.fetch(it.to_sym, 0) }, days_of_service:)
+  def measure(days_of_service, feats: [], **figures)
+    Game::ServiceMeasures::Measure.new(player_id: 1, figures: Game::Services::KEYS.index_with { figures.fetch(it.to_sym, 0) }, days_of_service:, feats:)
   end
 
   def thresholds(**by_service)
@@ -31,8 +31,24 @@ class Game::ServicesTest < ActiveSupport::TestCase
     assert_equal({}, Game::Services.earned_grades(measure(200, archives: 9), thresholds(archives:)))
   end
 
-  test "a zero figure earns nothing, and no grade above 4 is earned" do
+  test "a zero figure earns nothing, and grade 5 needs the service's top feat besides the figure and the days" do
+    archives = { 2 => 10, 3 => 20, 4 => 30, 5 => 40 }
+
     assert_equal({ "exchanges" => 4 }, Game::Services.earned_grades(measure(400, exchanges: 5), thresholds))
+    assert_equal({ "exchanges" => 5 }, Game::Services.earned_grades(measure(400, exchanges: 5, feats: [ "exchanges" ]), thresholds))
+    assert_equal({ "archives" => 4 }, Game::Services.earned_grades(measure(400, archives: 40, feats: [ "exchanges" ]), thresholds(archives:)))
+    assert_equal({ "archives" => 4 }, Game::Services.earned_grades(measure(400, archives: 30, feats: [ "archives" ]), thresholds(archives:)))
+    assert_equal({ "archives" => 4 }, Game::Services.earned_grades(measure(179, archives: 40, feats: [ "archives" ]), thresholds(archives:)))
+  end
+
+  test "strategy stops at 4, its top feat being a duel achievement nobody is granted" do
+    assert_not_includes Game::Achievements.offered_keys, Game::Services::FEATS.fetch("strategy")
+    assert_equal({ "strategy" => 4 }, Game::Services.earned_grades(measure(400, strategy: 100), thresholds))
+  end
+
+  test "each service's top feat is an achievement of the catalogue" do
+    assert_equal Game::Services::KEYS, Game::Services::FEATS.keys
+    assert Game::Services::FEATS.values.all? { Game::Achievements.find(it) }
   end
 
   test "the worn service changes only for a strictly higher grade, the first service in order among equals" do

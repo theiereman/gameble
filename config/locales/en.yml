@@ -196,6 +196,7 @@ en:
       profile_visits_50: Get 50 visits on your profile
       profile_visits_100: Get 100 visits on your profile
       valuation_error: Win a round with a Common card against a Legendary card
+      prospecting_targets_exceeded: Finish a week first on the pioneer ranking
     names:
       abuse_of_dominant_position: Abuse of Dominant Position
       boosters_10: Probation Period Completed
@@ -280,6 +281,7 @@ en:
       profile_visits_50: Notable Footfall
       profile_visits_100: Place of Interest
       valuation_error: Valuation Error
+      prospecting_targets_exceeded: Prospecting Targets Exceeded
     show:
       earned_label: Achievements earned
       groups:

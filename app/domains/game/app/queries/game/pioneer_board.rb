@@ -42,8 +42,10 @@ module Game
     end
 
     def self.of_period(period, now)
+      monday = now.utc.beginning_of_week(:monday)
       case period
-      when :week then FirstDiscovery.where(discovered_at: now.utc.beginning_of_week(:monday)..)
+      when :week then FirstDiscovery.where(discovered_at: monday..)
+      when :last_week then FirstDiscovery.where(discovered_at: (monday - 1.week)...monday)
       when :season then credited(:current)
       when :total then credited(:all)
       else raise ArgumentError, "unknown period #{period.inspect}"

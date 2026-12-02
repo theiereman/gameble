@@ -62,6 +62,12 @@ publish_weekly_verdict: &publish_weekly_verdict
   queue: default
   schedule: every monday at 12:05am
 
+# Last week's first pioneer is frozen once the week has closed.
+name_weekly_pioneer: &name_weekly_pioneer
+  class: Game::NameWeeklyPioneerJob
+  queue: default
+  schedule: every monday at 12:05am
+
 # Personal data is kept no longer than the privacy notice says.
 apply_retention: &apply_retention
   class: Accounts::ApplyRetentionJob
@@ -138,6 +144,7 @@ development:
   sum_archive_stocks: *sum_archive_stocks
   open_archive_auctions: *open_archive_auctions
   publish_weekly_verdict: *publish_weekly_verdict
+  name_weekly_pioneer: *name_weekly_pioneer
   apply_retention: *apply_retention
   sync_steam_libraries: *sync_steam_libraries
   compute_duel_stats: *compute_duel_stats
@@ -159,6 +166,7 @@ production:
   sum_archive_stocks: *sum_archive_stocks
   open_archive_auctions: *open_archive_auctions
   publish_weekly_verdict: *publish_weekly_verdict
+  name_weekly_pioneer: *name_weekly_pioneer
   apply_retention: *apply_retention
   sync_steam_libraries: *sync_steam_libraries
   compute_duel_stats: *compute_duel_stats

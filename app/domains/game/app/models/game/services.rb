@@ -11,8 +11,13 @@ module Game
       Grade.new(5, 0.97r, 180)
     ].freeze
 
-    # shortcut: grade 5 also needs the service's top feat, which nothing tracks yet; lift the cap once top feats are earned.
-    HIGHEST_AWARDED = 4
+    FEATS = {
+      "archives" => "boosters_5000",
+      "bourse" => "insider_trading",
+      "exchanges" => "friends_25",
+      "exploration" => "prospecting_targets_exceeded",
+      "strategy" => "de_facto_monopoly"
+    }.freeze
 
     def self.thresholds(figures_by_service)
       figures_by_service.to_h do |service, figures|
@@ -24,7 +29,7 @@ module Game
     def self.earned_grades(measure, thresholds)
       KEYS.each_with_object({}) do |service, earned|
         reached = GRADES.select { |grade| reaches?(measure, service, grade, thresholds) }.map(&:grade).max
-        earned[service] = [ reached, HIGHEST_AWARDED ].min if reached
+        earned[service] = reached if reached
       end
     end
 
@@ -40,7 +45,8 @@ module Game
     end
 
     def self.reaches?(measure, service, grade, thresholds)
-      measure.figures.fetch(service) >= thresholds.fetch(service).fetch(grade.grade) && measure.days_of_service >= grade.days_of_service
+      measure.figures.fetch(service) >= thresholds.fetch(service).fetch(grade.grade) && measure.days_of_service >= grade.days_of_service &&
+        (grade != GRADES.last || measure.feats.include?(service))
     end
     private_class_method :percentile, :reaches?
   end

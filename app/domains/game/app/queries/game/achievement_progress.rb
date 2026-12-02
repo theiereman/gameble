@@ -194,6 +194,7 @@ module Game
 
     CARDS_ENTRUSTED_SQL = "SELECT COALESCE(SUM(quantity), 0) FROM game_market_archive_deposits WHERE player_id = :player_id".freeze
     VERDICTS_WON_SQL = "SELECT COUNT(*) FROM game_feed_entries WHERE player_id = :player_id AND kind = 'verdict'".freeze
+    PIONEER_WEEKS_WON_SQL = "SELECT COUNT(*) FROM game_weekly_pioneers WHERE player_id = :player_id".freeze
 
     def self.week_run_sql(luck)
       longest_run_sql(<<~SQL.squish)
@@ -257,6 +258,7 @@ module Game
       showcase_cleared_after_full: SHOWCASE_CLEARED_AFTER_FULL_SQL,
       cards_entrusted: CARDS_ENTRUSTED_SQL,
       verdicts_won: VERDICTS_WON_SQL,
+      pioneer_weeks_won: PIONEER_WEEKS_WON_SQL,
       lucky_week_streak: week_run_sql("> 0"),
       unlucky_week_streak: week_run_sql("< 0"),
       largest_custom_set: LARGEST_CUSTOM_SET_SQL,

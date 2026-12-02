@@ -50,7 +50,7 @@ class Game::DuelAchievementsTest < ActiveSupport::TestCase
       [ :certified_versatility, :distinct_stats_won, 5 ]
     ]
 
-    assert_equal expected, Game::Achievements::CATALOGUE.last(10).map { [ it.key, it.metric, it.threshold ] }
+    assert_equal expected, Game::Achievements::CATALOGUE.select(&:duel?).map { [ it.key, it.metric, it.threshold ] }
     assert expected.all? { Game::AchievementProgress::METRICS.include?(it[1]) }
   end
 

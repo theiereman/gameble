@@ -154,6 +154,21 @@ class Game::GradeMembersJobTest < ActiveSupport::TestCase
     assert_equal 1, reorganisations.count
   end
 
+  test "a member at the top of a service with 180 days stays at 4 until its top feat, then reaches 5 the next night, in the feed" do
+    claim_days(@member, 166, last: 14.days.ago.utc.to_date)
+
+    Game::GradeMembersJob.perform_now
+
+    assert_equal({ "archives" => 4 }, grades_of(@member))
+
+    Game::AchievementUnlock.create!(player_id: @member.id, achievement: "boosters_5000", unlocked_at: Time.current)
+    Game::GradeMembersJob.perform_now
+
+    assert_equal({ "archives" => 5 }, grades_of(@member))
+    assert_equal [ { player_id: @member.id, grades: { "archives" => 5 } } ], game_events(@member, Game::MemberGraded).reject { it.data[:retroactive] }.map(&:data)
+    assert_equal [ [ @member.id, 5 ] ], Game::FeedEntry.where(kind: "promotion").pluck(:player_id, :grade)
+  end
+
   test "the reorganisation is announced once" do
     Game::AnnounceReorganisation.new.call.value!
 

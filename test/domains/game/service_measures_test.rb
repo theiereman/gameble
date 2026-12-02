@@ -29,6 +29,10 @@ class Game::ServiceMeasuresTest < ActiveSupport::TestCase
     seat(duel, player)
   end
 
+  def unlock(player, achievement, claimed_at: nil)
+    Game::AchievementUnlock.create!(player_id: player.id, achievement:, unlocked_at: Time.current, claimed_at:)
+  end
+
   def seat(duel, player)
     Game::DuelSeat.create!(duel_id: duel.id, role: "challenger", player_id: player.id, status: "left")
   end
@@ -53,6 +57,19 @@ class Game::ServiceMeasuresTest < ActiveSupport::TestCase
 
     assert_equal({ "archives" => 2, "bourse" => 147, "exchanges" => 2, "exploration" => 1, "strategy" => 1 }, measure.figures)
     assert_equal 3, measure.days_of_service
+    assert_empty measure.feats
+  end
+
+  test "reads which services' top feats a member has unlocked, claimed or not, and nothing else" do
+    claim_days(@member, 1)
+    claim_days(@other, 1)
+    unlock(@member, "prospecting_targets_exceeded")
+    unlock(@member, "boosters_5000", claimed_at: Time.current)
+    unlock(@member, "boosters_1000")
+    unlock(@other, "friends_25")
+
+    assert_equal [ "archives", "exploration" ], figures_of(@member).feats
+    assert_equal [ "exchanges" ], figures_of(@other).feats
   end
 
   test "only members not banned, not deleted, not bots and with a claim in the last 30 days are measured" do

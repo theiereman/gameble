@@ -93,6 +93,15 @@ class Accounts::DeletePlayerTest < ActiveSupport::TestCase
     assert_equal [ "Theirs" ], Accounts::Feedback.pluck(:message)
   end
 
+  test "the weeks a player was named first pioneer go with the account; another player's stay" do
+    Game::WeeklyPioneer.create!(player_id: @player.id, week_start: Date.new(2026, 11, 2))
+    Game::WeeklyPioneer.create!(player_id: @other.id, week_start: Date.new(2026, 11, 9))
+
+    assert delete.success?
+
+    assert_equal [ @other.id ], Game::WeeklyPioneer.pluck(:player_id)
+  end
+
   test "the identity rows go with the account; another player keeps theirs" do
     Accounts::Identity.create!(player: @player, provider: "google", uid: "g-1")
     other_rows = Accounts::Identity.where(player_id: @other.id).count

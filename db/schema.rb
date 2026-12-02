@@ -1341,6 +1341,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_150001) do
     t.check_constraint "target > 0 AND total >= 0", name: "game_weekly_goals_figures_check"
   end
 
+  create_table "game_weekly_pioneers", force: :cascade do |t|
+    t.date "week_start", null: false
+    t.bigint "player_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["player_id"], name: "index_game_weekly_pioneers_on_player_id"
+    t.index ["week_start"], name: "index_game_weekly_pioneers_on_week_start", unique: true
+  end
+
   create_table "steam_apps", force: :cascade do |t|
     t.bigint "appid", null: false
     t.string "name", null: false
@@ -1526,6 +1535,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_150001) do
   add_foreign_key "game_trades", "accounts_players", column: "proposer_id"
   add_foreign_key "game_trades", "accounts_players", column: "recipient_id"
   add_foreign_key "game_weekly_contributions", "accounts_players", column: "player_id"
+  add_foreign_key "game_weekly_pioneers", "accounts_players", column: "player_id"
   add_foreign_key "steam_apps", "steam_import_runs", column: "details_run_id"
   add_foreign_key "steam_apps", "steam_import_runs", column: "import_run_id"
   add_foreign_key "steam_apps", "steam_import_runs", column: "reviewed_run_id"
