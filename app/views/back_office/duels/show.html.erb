@@ -1,0 +1,31 @@
+<% content_for :back_button, true %>
+
+<div class="stack">
+  <h1><%= t(".heading") %></h1>
+
+  <%= render PanelComponent.new(tag: :p) do %>
+    <%= t(".intro") %>
+  <% end %>
+
+  <%= form_with url: back_office_duels_path, method: :get, class: "ledger-search" do %>
+    <label for="duel-version"><%= t(".version_label") %></label>
+    <%= select_tag :version, options_for_select(@versions, @version), id: "duel-version", class: "ledger-search__field" %>
+    <%= render ButtonComponent.new(variant: :secondary, type: :submit) do %><%= t(".version_submit") %><% end %>
+  <% end %>
+
+  <% { live: @report.live, practice: @report.practice }.each do |scope, figures| %>
+    <section class="stack" aria-labelledby="duels-<%= scope %>">
+      <h2 id="duels-<%= scope %>"><%= t(".#{scope}.heading") %></h2>
+      <% if figures.finished.zero? %>
+        <%= render PanelComponent.new(tag: :p, quiet: true, data: { duel_empty: scope }) do %><%= t(".#{scope}.empty") %><% end %>
+      <% else %>
+        <%= render "back_office/duels/figures", scope:, figures: %>
+      <% end %>
+    </section>
+  <% end %>
+
+  <section class="stack" aria-labelledby="duels-pairs">
+    <h2 id="duels-pairs"><%= t(".pairs.heading") %></h2>
+    <p data-duel-pairs><%= t(".pairs.summary", pairs: @report.pairs.pairs, capsules: @report.pairs.capsules, most: @report.pairs.most_capsules) %></p>
+  </section>
+</div>

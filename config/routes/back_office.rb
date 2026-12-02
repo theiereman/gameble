@@ -77,6 +77,9 @@ scope "back-office", module: :back_office, as: :back_office do
     constraints: { kind: /reactor|rarity_prices|edition_sales/ }
 
 
+  # How duels play, staff only: the finished duels of one rules version, practice apart.
+  resource :duels, only: :show
+
   # The card preview, both renderers side by side, administrators only.
   resources :cards, only: :index
 

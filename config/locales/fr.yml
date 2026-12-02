@@ -854,6 +854,36 @@ fr:
         ready: "La note de %{version} est prête."
         quiet: "La note de %{version} rejoint l'historique sans s'afficher sur le hub."
         skipped: "%{version} n'a pas besoin de note."
+    duels:
+      no_value: "—"
+      show:
+        columns:
+          absence_losses: "Perdus par absence"
+          draws: "Égalités"
+          finished: "Duels terminés"
+          first_shooter_wins: "Victoires du premier tireur"
+          ko: "Finis par un KO"
+          long_shots: "Tirs longs réussis"
+          own_riposte_ko: "Finis par la propre riposte du perdant"
+          passed_turns: "Tours passés par duel"
+          shots_per_duel: "Tirs par duel"
+          staked: "Avec mise"
+        heading: "Comment se jouent les duels"
+        intro: "Les duels terminés d'une version des règles. Chaque part est calculée sur les duels terminés ; un tir long a moins de 30 % de chances de toucher."
+        live:
+          caption: "Duels contre des joueurs, en direct ou en différé"
+          empty: "Aucun duel contre un joueur n'est terminé sous ces règles."
+          heading: "Duels contre des joueurs"
+        long_shots_value: "%{landed} sur %{total}"
+        pairs:
+          heading: "Capsules par paire d'amis"
+          summary: "%{pairs} paires ont joué ; %{capsules} capsules de duel ont été accordées, au plus %{most} à une même paire."
+        practice:
+          caption: "Duels d'entraînement contre le bot"
+          empty: "Aucun duel d'entraînement n'est terminé sous ces règles."
+          heading: "Duels d'entraînement"
+        version_label: "Version des règles"
+        version_submit: "Afficher"
     feedbacks:
       index:
         count:

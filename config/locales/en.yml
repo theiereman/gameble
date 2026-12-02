@@ -437,6 +437,36 @@ en:
         ready: "The note of %{version} is ready."
         quiet: "The note of %{version} joins the history without showing on the hub."
         skipped: "%{version} needs no note."
+    duels:
+      no_value: "—"
+      show:
+        columns:
+          absence_losses: "Lost by absence"
+          draws: "Draws"
+          finished: "Duels finished"
+          first_shooter_wins: "First shooter wins"
+          ko: "Ended by a KO"
+          long_shots: "Long shots landed"
+          own_riposte_ko: "Ended by the loser's own riposte"
+          passed_turns: "Passed turns per duel"
+          shots_per_duel: "Shots per duel"
+          staked: "Staked"
+        heading: "How duels play"
+        intro: "The finished duels of one rules version. Every share is of the duels finished; a long shot is one under 30 % to land."
+        live:
+          caption: "Duels against players, live or deferred"
+          empty: "No duel against a player has finished under these rules."
+          heading: "Duels against players"
+        long_shots_value: "%{landed} of %{total}"
+        pairs:
+          heading: "Capsules per friend pair"
+          summary: "%{pairs} pairs have played; %{capsules} duel capsules were granted, at most %{most} to one pair."
+        practice:
+          caption: "Practice duels against the bot"
+          empty: "No practice duel has finished under these rules."
+          heading: "Practice duels"
+        version_label: "Rules version"
+        version_submit: "Show"
     feedbacks:
       index:
         count:

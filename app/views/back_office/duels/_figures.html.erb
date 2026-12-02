@@ -1,0 +1,28 @@
+<%# locals: (scope:, figures:) %>
+<% played = figures.finished %>
+<div class="ledger-scroll">
+  <table class="ledger">
+    <caption class="visually-hidden"><%= t("back_office.duels.show.#{scope}.caption") %></caption>
+    <thead>
+      <tr>
+        <% %i[finished shots_per_duel ko own_riposte_ko first_shooter_wins draws passed_turns absence_losses staked long_shots].each do |column| %>
+          <th scope="col"><%= t("back_office.duels.show.columns.#{column}") %></th>
+        <% end %>
+      </tr>
+    </thead>
+    <tbody>
+      <tr data-duel-figures="<%= scope %>">
+        <td data-duel-figure="finished"><%= played %></td>
+        <td data-duel-figure="shots_per_duel"><%= duel_average(figures.shots, played) %></td>
+        <td data-duel-figure="ko"><%= duel_share(figures.ko, played) %></td>
+        <td data-duel-figure="own_riposte_ko"><%= duel_share(figures.own_riposte_ko, played) %></td>
+        <td data-duel-figure="first_shooter_wins"><%= duel_share(figures.first_shooter_wins, played) %></td>
+        <td data-duel-figure="draws"><%= duel_share(figures.draws, played) %></td>
+        <td data-duel-figure="passed_turns"><%= duel_average(figures.passed_turns, played) %></td>
+        <td data-duel-figure="absence_losses"><%= duel_share(figures.absence_losses, played) %></td>
+        <td data-duel-figure="staked"><%= duel_share(figures.staked, played) %></td>
+        <td data-duel-figure="long_shots"><%= t("back_office.duels.show.long_shots_value", landed: figures.long_shots_landed, total: figures.long_shots) %></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
