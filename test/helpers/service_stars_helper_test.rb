@@ -4,7 +4,7 @@ class ServiceStarsHelperTest < ActionView::TestCase
   include ProfileTitlesHelper
 
   def star(percentiles)
-    rows = Game::Services::KEYS.zip(percentiles).map { |service, percentile| Game::ServiceStar::Row.new(service, nil, 0, percentile) }
+    rows = Game::Services::KEYS.zip(percentiles).map { |service, percentile| Game::ServiceStar::Row.new(service, nil, 0, percentile, nil) }
     Game::ServiceStar::Star.new(nil, nil, rows)
   end
 

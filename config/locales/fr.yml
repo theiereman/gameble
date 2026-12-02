@@ -2486,6 +2486,7 @@ fr:
     no_post: "Aucun poste"
     open: "%{title}, voir les services de %{name}"
     radar_part: "%{service}\u202F: top %{share}\u202F%"
+    seat: "Comité de direction, saison %{number}"
     service_of:
       archives: "Service des Archives"
       bourse: "Service de la Bourse"

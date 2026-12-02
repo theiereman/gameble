@@ -5364,6 +5364,7 @@ en:
     no_post: No post
     open: "%{title}, see %{name}'s services"
     radar_part: "%{service}: top %{share}%"
+    seat: Executive Committee, season %{number}
     service_of:
       archives: Archives service
       bourse: Exchange service

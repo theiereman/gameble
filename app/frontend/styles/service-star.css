@@ -122,6 +122,11 @@
   font: var(--font-body-small);
 }
 
+.service-star__seat {
+  display: block;
+  color: var(--color-muted);
+}
+
 .service-star__post--none {
   color: var(--color-muted);
   font-weight: var(--font-weight-regular);

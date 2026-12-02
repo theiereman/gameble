@@ -30,9 +30,29 @@ class Game::ServiceStarTest < ActiveSupport::TestCase
     assert_equal "archives", star.worn_service
     assert star.measured?
     assert_equal Game::Services::KEYS, star.rows.map(&:service)
-    assert_equal Game::ServiceStar::Row.new("archives", 3, 7, 75), star.rows.first
-    assert_equal Game::ServiceStar::Row.new("exchanges", 2, 4, 10), star.rows[2]
-    assert_equal Game::ServiceStar::Row.new("bourse", nil, 4, 10), star.rows[1]
+    assert_equal Game::ServiceStar::Row.new("archives", 3, 7, 75, nil), star.rows.first
+    assert_equal Game::ServiceStar::Row.new("exchanges", 2, 4, 10, nil), star.rows[2]
+    assert_equal Game::ServiceStar::Row.new("bourse", nil, 4, 10, nil), star.rows[1]
+  end
+
+  test "a seat of the latest published season shows on its service's row and the seat's branch is the worn one" do
+    wear_post(@member, grade: 3)
+    stand(@member, Game::Services::KEYS.index_with { [ 4, 10 ] })
+    Game::ServiceSeat.create!(service: "strategy", season_number: 1, player_id: @member.id)
+
+    star = Game::ServiceStar.for(@member, @stranger)
+
+    assert_equal Game::WornTitle::Seat.new("strategy"), star.title
+    assert_equal "strategy", star.worn_service
+    assert_equal [ nil, nil, nil, nil, 1 ], star.rows.map(&:seat_season)
+  end
+
+  test "a seat of an earlier season is no longer shown" do
+    wear_post(@member, grade: 3)
+    Game::ServiceSeat.create!(service: "strategy", season_number: 1, player_id: @member.id)
+    Catalog::Season.create!(status: :published, number: 2, published_at: Time.current)
+
+    assert_equal [ nil ], Game::ServiceStar.for(@member, @stranger).rows.map(&:seat_season).uniq
   end
 
   test "a member never measured has rows without figures and is not measured" do

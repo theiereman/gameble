@@ -51,6 +51,24 @@ class ServiceStarsControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ "Archives", "Exchange", "Trades", "Exploration", "Strategy" ], rows.map(&:first)
   end
 
+  test "a seat shows in place of the post on its service's row, with its season, in both languages" do
+    graded_by_the_job
+    Game::ServiceSeat.create!(service: "archives", season_number: 1, player_id: @owner.id)
+
+    get star_path(locale: :en)
+
+    assert_select ".service-star__heading", "Director of the Archives"
+    assert_select ".service-star__row--worn .service-star__post .profile-title--seat", "Director of the Archives"
+    assert_select ".service-star__row--worn .service-star__seat", "Executive Committee, season 1"
+    assert_select ".service-star__seat", 1
+    assert_select ".service-star__post .profile-title--link", 0
+    assert_select ".service-star__post svg", 0
+
+    get star_path(locale: :fr)
+
+    assert_select ".service-star__row--worn .service-star__seat", "Comité de direction, saison 1"
+  end
+
   test "a figure reads in words, singular or plural" do
     graded_by_the_job
     Game::ServiceStanding.where(player_id: @owner.id, service: "exchanges").update_all(figure: 1)
