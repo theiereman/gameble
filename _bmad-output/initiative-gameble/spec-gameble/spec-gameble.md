@@ -348,7 +348,7 @@ gameble is an open-source passion project, and the game its author wants to play
     - The ten duel achievements of `achievements.md` are granted on the redesigned duel, the 50-win one unlocking the Duelliste back; alpha duels never count and no backfill grants them.
     - The player's own Duels screen and their public profile show their wins, losses and draws against players under the rules in force; practice never counts.
     - Each friendship shows its head-to-head, every finished duel against that friend, staked or not, on the friend's profile and when challenging, beside the seum gauge (CAP-54).
-    - Hits under 30 % that land feed Le Chattomètre; the profile shows the player's Plus beau coup (the lowest-odds hit they landed) and their wins at 1 life (Victoire à 1 PV).
+    - The profile shows the player's Plus beau coup (the lowest-odds hit they landed) and their wins at 1 life (Victoire à 1 PV).
 - **CAP-43**
   - **intent:** Players compare their skill at duels against players who are not their friends (parked).
   - **success:**

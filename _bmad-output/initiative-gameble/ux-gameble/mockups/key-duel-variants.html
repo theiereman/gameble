@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Duel bêta — variantes à départager</title>
+<style>
+/* Illustrates DESIGN.md: Colors (Duel life), Card face (Duel values), Duels (Duel board, Duel aiming,
+   Duel seum, Deck editor); EXPERIENCE.md: Duels (Duel board, Aiming, Deck editor). Variants for the
+   author to pick (2026-12-02). The spines win on conflict; numbers follow duel-rules.md. */
+:root {
+  --ground: #0b0f15; --panel: #121a24; --sunken: #0e141b; --raised: #1b2838; --steam: #171a21;
+  --line: #2a475e; --line-deep: #2a6f9a; --accent: #66c0f4; --text: #c7d5e0; --text-max: #fff;
+  --muted: #8f98a0; --dim: #5d6b78; --outline: #06090d; --gold: #f4c542; --on-gold: #120d05;
+  --alert: #e8833a; --on-alert: #1d0f03; --lime: #a4d007; --danger-text: #ffb39a; --seum: #9ec3e6;
+  --r-commune: #8f98a0; --r-peu: #3fcf8e; --r-rare: #66c0f4; --r-epique: #b47cff; --r-leg: #f4c542;
+  --mono: "JetBrains Mono", ui-monospace, "DejaVu Sans Mono", monospace;
+}
+* { box-sizing: border-box; }
+body { margin: 0; padding: 24px; background: #05070a; color: var(--text); font: 400 14px/21px var(--mono); }
+h1 { font-size: 20px; margin: 0 0 4px; color: var(--text-max); }
+.intro { color: var(--muted); font-size: 12px; margin: 0 0 24px; max-width: 900px; }
+.board { background: var(--ground); border: 1px solid var(--line); padding: 20px; margin-bottom: 32px; }
+.board > h2 { margin: 0 0 2px; font-size: 15px; color: var(--text-max); letter-spacing: 1px; }
+.board > p { margin: 0 0 16px; color: var(--muted); font-size: 12px; }
+.variants { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; }
+.variant > h3 { margin: 0 0 8px; font-size: 12px; color: var(--gold); letter-spacing: 1px; }
+.variant > .note { margin: 8px 0 0; color: var(--muted); font-size: 11px; line-height: 16px; max-width: 320px; }
+.row { display: flex; gap: 8px; align-items: flex-end; }
+.lbl { font: 700 11px/14px var(--mono); letter-spacing: .5px; color: var(--muted); }
+
+/* ---- Card face, scaled from --w (card-s 112, card-m 160, a 320 px hand gives 64) ---- */
+.card { --w: 112px; --f: max(2px, calc(var(--w) * .027)); position: relative; width: var(--w); height: calc(var(--w) * 1.5);
+  flex: none; padding: var(--f); background: var(--rc); box-shadow: 0 0 0 2px var(--outline), inset 2px 2px 0 rgba(255,255,255,.35), inset -2px -2px 0 rgba(0,0,0,.35);
+  display: flex; flex-direction: column; gap: 2px; }
+.card .band { background: var(--panel); padding: 2px 3px; color: var(--text-max); font: 700 max(7px, calc(var(--w) * .075))/1.1 var(--mono);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 2px 0 var(--outline); }
+.card .art { position: relative; flex: 1; overflow: hidden; background: var(--art); }
+.card .art::before { content: ""; position: absolute; inset: 0; opacity: .35;
+  background: repeating-linear-gradient(90deg, rgba(0,0,0,.4) 0 6px, transparent 6px 12px), repeating-linear-gradient(0deg, rgba(255,255,255,.15) 0 6px, transparent 6px 12px); }
+.card .rar { background: var(--raised); color: var(--muted); padding: 1px 3px; font: 700 max(7px, calc(var(--w) * .07))/1.3 var(--mono); white-space: nowrap; overflow: hidden; }
+.card .rar i { color: var(--rc); font-style: normal; }
+.r-commune { --rc: var(--r-commune); } .r-peu { --rc: var(--r-peu); } .r-rare { --rc: var(--r-rare); }
+.r-epique { --rc: var(--r-epique); } .r-leg { --rc: var(--r-leg); }
+/* the dark veil at the art's foot; the stats sit where it reaches 92 % */
+.card .veil { position: absolute; left: 0; right: 0; bottom: 0; height: 58%;
+  background: linear-gradient(to bottom, rgba(14,20,27,0) 0, rgba(14,20,27,.3) 25%, rgba(14,20,27,.92) 55%); }
+.stats { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 4px 3px; color: var(--text-max); font-family: var(--mono); }
+.stats b { font-weight: 700; } .stats small { color: var(--muted); font-weight: 700; }
+/* A1: one band "ATQ 7 · DEF 4" */
+.v1 .stats { text-align: center; font-size: max(9px, calc(var(--w) * .1)); white-space: nowrap; }
+.v1 .stats small { font-size: inherit; }
+/* A2: ATQ at the left, DEF at the right, label over a large digit */
+.v2 .stats { display: flex; justify-content: space-between; align-items: flex-end; }
+.v2 .stats span { display: flex; flex-direction: column; line-height: 1; }
+.v2 .stats span:last-child { align-items: flex-end; }
+.v2 .stats small { font-size: max(7px, calc(var(--w) * .065)); letter-spacing: .5px; }
+.v2 .stats b { font-size: max(13px, calc(var(--w) * .17)); }
+/* A3: two corner pills */
+.v3 .stats { display: flex; justify-content: space-between; padding: 0 3px 3px; }
+.v3 .stats span { background: var(--sunken); box-shadow: inset 0 0 0 1px var(--line-deep); padding: 1px 3px; line-height: 1; display: flex; align-items: baseline; gap: 2px; }
+.v3 .stats small { font-size: max(7px, calc(var(--w) * .06)); }
+.v3 .stats b { font-size: max(12px, calc(var(--w) * .15)); }
+.cost { text-align: center; margin-top: 4px; font: 700 11px/14px var(--mono); color: var(--muted); }
+
+/* ---- Phone frame and duel board ---- */
+.phone { position: relative; width: 320px; height: 568px; background: var(--ground); box-shadow: 0 0 0 8px #1d232c, 0 0 0 9px var(--line); border-radius: 4px; overflow: hidden; --me: var(--lime); --foe: var(--danger-text); }
+.phone.l2 { --me: var(--accent); --foe: var(--alert); }
+.phone.tall { height: auto; min-height: 568px; padding-bottom: 12px; }
+.hdr { height: 30px; display: flex; align-items: center; gap: 8px; padding: 0 16px; background: var(--steam); }
+.tag { font: 700 10px/16px var(--mono); padding: 0 5px; background: var(--gold); color: var(--on-gold); letter-spacing: .5px; }
+.side { background: var(--panel); padding: 8px 16px; }
+.life { display: flex; align-items: center; gap: 8px; }
+.life .who { font: 700 11px var(--mono); color: var(--muted); width: 38px; }
+.life .pv { font: 700 22px/26px var(--mono); color: var(--c); min-width: 64px; }
+.life .bar { flex: 1; height: 8px; background: var(--raised); box-shadow: inset 0 0 0 1px var(--line-deep); }
+.life .bar i { display: block; height: 100%; background: var(--c); }
+.foe { --c: var(--foe); } .me { --c: var(--me); }
+.hand { display: flex; gap: 8px; margin: 8px 0 4px; align-items: flex-start; }
+.hand .slot { position: relative; }
+.hand .slot.fourth { margin-left: 8px; }
+.foe .slot.fourth .art::after { content: ""; position: absolute; inset: 0; background: rgba(14,20,27,.6); }
+.oor { font: 700 9px/11px var(--mono); color: var(--muted); text-align: center; margin-top: 3px; width: 64px; }
+.lift { transform: translateY(-12px); box-shadow: 0 0 0 2px var(--accent), 0 10px 16px rgba(0,0,0,.6); }
+.banner { background: var(--sunken); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 6px 16px; color: var(--text-max); font: 400 12px/17px var(--mono); min-height: 44px; }
+.banner .t { color: var(--foe); } .banner .r { color: var(--me); }
+.meta { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; }
+.ring { width: 32px; height: 32px; border-radius: 50%; border: 3px solid var(--text); border-right-color: var(--raised); display: grid; place-items: center; font: 700 11px var(--mono); color: var(--text-max); }
+.chip { font: 700 11px/26px var(--mono); padding: 0 8px; color: var(--seum); box-shadow: inset 0 0 0 1px var(--seum); }
+.file { padding: 6px 16px; font: 700 12px/18px var(--mono); color: var(--muted); display: flex; gap: 6px; align-items: center; }
+.thumb { width: 18px; height: 27px; background: var(--art); box-shadow: 0 0 0 1px var(--outline), inset 0 0 0 1px var(--rc); }
+/* aiming overlay on a target */
+.aim { position: absolute; left: 0; right: 0; bottom: 0; top: 28%; background: rgba(14,20,27,.92); display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 1px; text-align: center; }
+.aim .p { font: 700 14px/16px var(--mono); color: var(--text-max); }
+.aim .t, .aim .r { font: 700 9px/11px var(--mono); white-space: nowrap; }
+.aim .t { color: var(--foe); } .aim .r { color: var(--me); }
+.big .aim .p { font-size: 18px; line-height: 22px; } .big .aim .t, .big .aim .r { font-size: 11px; line-height: 14px; }
+.pill { font: 700 8px/12px var(--mono); padding: 0 3px; margin-top: 1px; white-space: nowrap; }
+.big .pill { font-size: 10px; line-height: 14px; }
+.pill.ko { background: var(--gold); color: var(--on-gold); }
+.pill.rko { background: var(--alert); color: var(--on-alert); }
+.locked { box-shadow: 0 0 0 2px var(--outline), 0 0 0 4px var(--text-max) !important; }
+svg.aimline { position: absolute; inset: 0; pointer-events: none; overflow: visible; }
+
+/* ---- Deck editor ---- */
+.ed { padding: 10px 16px; }
+.ed h4 { margin: 0 0 6px; font: 700 11px var(--mono); letter-spacing: 1.5px; color: var(--muted); }
+.budget { display: flex; justify-content: space-between; align-items: baseline; }
+.budget b { font: 700 18px var(--mono); color: var(--text-max); }
+.gauge { height: 8px; background: var(--raised); box-shadow: inset 0 0 0 1px var(--line-deep); margin: 4px 0 10px; }
+.gauge i { display: block; height: 100%; width: 95.5%; background: var(--accent); }
+.q { display: grid; grid-template-columns: repeat(4, 64px); gap: 14px 8px; position: relative; }
+.q .place { font: 700 10px/12px var(--mono); color: var(--muted); margin-bottom: 2px; }
+.front { position: absolute; top: -12px; left: 0; width: calc(64px * 3 + 16px); border-top: 2px solid var(--accent); font: 700 10px/12px var(--mono); letter-spacing: 1.5px; color: var(--accent); }
+.front span { position: relative; top: -14px; background: var(--ground); padding-right: 4px; }
+.qrow { display: flex; gap: 8px; overflow-x: auto; padding: 14px 0 8px; position: relative; scrollbar-color: var(--line) var(--sunken); }
+.insert { width: 3px; background: var(--accent); align-self: stretch; margin: 12px -2px 0; flex: none; }
+.ghost { position: absolute; transform: rotate(3deg) scale(1.05); box-shadow: 0 12px 28px rgba(0,0,0,.8); z-index: 3; }
+.gap-slot { width: 64px; height: 96px; outline: 1px dashed var(--dim); outline-offset: -1px; flex: none; }
+.tabs { display: flex; gap: 4px; margin: 12px 0 8px; }
+.tabs span { font: 700 11px/32px var(--mono); padding: 0 10px; color: var(--muted); box-shadow: inset 0 0 0 1px var(--line); }
+.tabs span.on { color: var(--text-max); box-shadow: inset 0 0 0 2px var(--accent); }
+.coll { display: grid; grid-template-columns: repeat(4, 64px); gap: 10px 8px; }
+.refused .art::after { content: ""; position: absolute; inset: 0; background: rgba(14,20,27,.7); }
+.why { font: 700 10px/12px var(--mono); color: var(--text); text-align: center; margin-top: 2px; }
+.status { display: flex; justify-content: space-between; align-items: center; margin: 10px 0 0; font: 700 11px/16px var(--mono); color: var(--text); }
+.btn2 { font: 700 11px/44px var(--mono); padding: 0 10px; color: var(--accent); box-shadow: inset 0 0 0 1px var(--line-deep); }
+
+/* ---- Desktop ---- */
+.desk-wrap { width: 600px; height: 380px; overflow: hidden; border: 1px solid var(--line); }
+.desk { position: relative; width: 960px; transform: scale(.625); transform-origin: 0 0; display: grid; grid-template-columns: 1fr 280px; gap: 16px; padding: 16px; background: var(--ground); --me: var(--lime); --foe: var(--danger-text); }
+.desk .side { padding: 12px 20px; }
+.desk .hand { gap: 12px; }
+.journal { background: var(--panel); padding: 14px; font: 700 12px/18px var(--mono); }
+.journal h4 { margin: 0 0 8px; letter-spacing: 1.5px; color: var(--muted); font-size: 11px; }
+.journal p { margin: 0 0 8px; color: var(--text); } .journal p.auto { color: var(--muted); }
+</style>
+</head>
+<body>
+<h1>Duel bêta — variantes à départager</h1>
+<p class="intro">Maquettes de travail du 2026-12-02, à choisir avant de figer DESIGN.md. Chiffres calculés avec les formules de duel-rules.md : Quake ATQ 7 · DEF 4 vise Portal 2 (ATQ 10 · DEF 5 : 58 %, Touché −2, Raté −6), Half-Life (ATQ 6 · DEF 4 : 64 %, −3, −2) et Doom (ATQ 4 · DEF 2 : 78 %, −5, 0). Léa a 6 PV, Hugo 5 PV : Doom est un K.-O., Portal 2 un « Raté : K.-O. ». Les spines l'emportent en cas de conflit.</p>
+
+<section class="board">
+  <h2>A — ATQ et DEF sur la face de carte</h2>
+  <p>Toutes les faces (CAP-7). Chaque variante à card-m (160 px), card-s (112 px), dans une main de quatre à 320 px (64 px) et en tuile d'éditeur avec son coût.</p>
+  <div class="variants">
+    <div class="variant"><h3>A1 · Bandeau unique</h3><div data-a="v1"></div><p class="note">Une ligne « ATQ 7 · DEF 4 » centrée sur le dégradé. Calme, mais elle ne tient pas à 64 px : la main n'y montre que « 7 · 4 », sans dire lequel est l'ATQ.</p></div>
+    <div class="variant"><h3>A2 · Gauche / droite, gros chiffres</h3><div data-a="v2"></div><p class="note">Étiquette au-dessus d'un gros chiffre, ATQ à gauche, DEF à droite. Se lit le mieux à 64 px ; les étiquettes passent à 7 px.</p></div>
+    <div class="variant"><h3>A3 · Pastilles en coin</h3><div data-a="v3"></div><p class="note">Deux pastilles cadrées dans les coins. Très lisible, mais masque plus d'illustration et ressemble à un badge.</p></div>
+  </div>
+</section>
+
+<section class="board">
+  <h2>B — Plateau de duel en visée, 320 × 568</h2>
+  <p>Léa glisse Quake ; la mire est verrouillée sur Doom, en haut de la carte pour ne pas cacher la chance (au centre, comme l'écrit DESIGN.md, elle la masque). B1 : les cibles gardent leur place (64 px) avec des chiffres compacts, le bandeau donne le détail. B2 : en visée, les trois cartes du front de Hugo se partagent la ligne (92 px) et sa 4ᵉ disparaît. L1 / L2 : les deux paires de couleurs de PV, sur B1.</p>
+  <div class="variants">
+    <div class="variant"><h3>B1 · L1 lime / danger-text</h3><div data-b="b1"></div><p class="note">Touché et Raté passent à 9 px sur 64 px : en dessous du label (11 px) de DESIGN.md.</p></div>
+    <div class="variant"><h3>B1 · L2 bleu accent / orange alert</h3><div data-b="b1 l2"></div><p class="note">Le bleu accent sert déjà aux liens et à la carte levée ; l'orange alert au chrono sous 3 s.</p></div>
+    <div class="variant"><h3>B2 · Front élargi · L1</h3><div data-b="b2"></div><p class="note">Textes au label (11 px), badges lisibles ; le plateau bouge au début de chaque visée.</p></div>
+  </div>
+</section>
+
+<section class="board">
+  <h2>C — Éditeur de deck à 320 px</h2>
+  <p>Celeste est glissée de la 6ᵉ à la 2ᵉ place : barre d'insertion, les autres décalées. Dessous, la collection triée par ATQ ; Portal 2 coûterait trop (seule son illustration s'assombrit).</p>
+  <div class="variants">
+    <div class="variant"><h3>C1 · File en grille 4 × 2</h3><div data-c="c1"></div><p class="note">Les 8 visibles d'un coup ; le front se lit sur la première ligne.</p></div>
+    <div class="variant"><h3>C2 · File en une ligne qui défile</h3><div data-c="c2"></div><p class="note">L'ordre se lit de gauche à droite comme en duel, mais la fin de file est hors écran pendant un glissé.</p></div>
+  </div>
+</section>
+
+<section class="board">
+  <h2>D — Plateau sur ordinateur, colonne de 960 px (réduite ici à 62 %)</h2>
+  <p>Même face-à-face, cartes à card-s, JOURNAL dans une colonne de 280 px à droite. Variantes A2 et L1.</p>
+  <div class="desk-wrap"><div class="desk" id="desk"></div></div>
+</section>
+
+<script>
+const C = {
+  "Quake": [7, 4, "rare", "FPS", "#7a3b1f", "#2b1208"], "Celeste": [4, 4, "peu", "Plateforme", "#c2477a", "#3a1640"],
+  "Cave Story": [2, 2, "commune", "Metroidvania", "#3f7fbf", "#13283f"], "Terraria": [8, 2, "rare", "Bac à sable", "#4f9a3a", "#1d3812"],
+  "Portal 2": [10, 5, "epique", "Puzzle", "#e7e9ea", "#3b6b8c"], "Half-Life": [6, 4, "rare", "FPS", "#e58a2a", "#3d2208"],
+  "Doom": [4, 2, "peu", "FPS", "#b0281e", "#2a0a06"], "Hades": [9, 5, "epique", "Rogue-lite", "#d8452c", "#2b0b16"],
+  "Hollow Knight": [9, 5, "leg", "Metroidvania", "#c9d4e6", "#1c2333"], "Stardew Valley": [8, 5, "rare", "Gestion", "#8cc63f", "#2f5a2a"],
+  "Braid": [5, 5, "peu", "Puzzle", "#e8b04b", "#3d2a12"], "FTL": [6, 5, "rare", "Stratégie", "#6a5acd", "#16123a"]
+};
+const RAR = { commune: "Commune", peu: "Peu commune", rare: "Rare", epique: "Épique", leg: "Légendaire" };
+const stats = (a, d, v, w) => v === "v1" ? (w < 100 ? `<b>${a}</b> <small>·</small> <b>${d}</b>` : `<small>ATQ</small> <b>${a}</b> <small>·</small> <small>DEF</small> <b>${d}</b>`)
+  : `<span><small>ATQ</small><b>${a}</b></span><span><small>DEF</small><b>${d}</b></span>`;
+function card(name, w, v = "v2", extra = "", inner = "") {
+  const [a, d, r, , c1, c2] = C[name];
+  return `<div class="card r-${r} ${v} ${extra}" style="--w:${w}px;--art:linear-gradient(160deg,${c1},${c2})" aria-label="${name}, ATQ ${a}, DEF ${d}">
+    <div class="band">${name}</div><div class="art"><div class="veil"></div><div class="stats">${stats(a, d, v, w)}</div>${inner}</div>
+    <div class="rar"><i>◆</i> ${w >= 100 ? RAR[r] : ""}</div></div>`;
+}
+const thumb = (n) => { const [, , r, , c1, c2] = C[n]; return `<span class="thumb r-${r}" style="--art:linear-gradient(160deg,${c1},${c2})"></span>`; };
+
+document.querySelectorAll("[data-a]").forEach((el) => {
+  const v = el.dataset.a;
+  el.innerHTML = `<div class="row">${card("Quake", 160, v)}${card("Portal 2", 112, v)}</div>
+    <div class="lbl" style="margin:14px 0 6px">Main à 320 px</div>
+    <div class="row">${["Quake", "Celeste", "Cave Story", "Terraria"].map((n) => card(n, 64, v)).join("")}</div>
+    <div class="lbl" style="margin:14px 0 6px">Tuile d'éditeur</div>
+    <div class="row">${["Hades", "Braid"].map((n) => `<div>${card(n, 64, v)}<div class="cost">Coût ${C[n][0] + C[n][1]}</div></div>`).join("")}</div>`;
+});
+
+const T = { "Portal 2": ["58 %", "Touché −2", "Raté −6", "rko"], "Half-Life": ["64 %", "Touché −3", "Raté −2", ""], "Doom": ["78 %", "Touché −5", "Raté 0", "ko"] };
+function target(n, w, big) {
+  const [p, t, r, b] = T[n];
+  const badge = b === "ko" ? `<span class="pill ko">K.-O.</span>` : b === "rko" ? `<span class="pill rko">Raté : K.-O.</span>` : "";
+  return `<div class="slot ${big ? "big" : ""}" ${n === "Doom" ? "data-to" : ""}>${card(n, w, "v2", n === "Doom" ? "locked" : "", `<div class="aim"><span class="p">${p}</span><span class="t">${t}</span><span class="r">${r}</span>${badge}</div>`)}</div>`;
+}
+document.querySelectorAll("[data-b]").forEach((el) => {
+  const wide = el.dataset.b.includes("b2"), l2 = el.dataset.b.includes("l2");
+  const foeHand = wide ? ["Portal 2", "Half-Life", "Doom"].map((n) => target(n, 90, true)).join("")
+    : ["Portal 2", "Half-Life", "Doom"].map((n) => target(n, 64)).join("") + `<div class="slot fourth">${card("Hades", 64)}<div class="oor">Hors de portée</div></div>`;
+  el.innerHTML = `<div class="phone ${l2 ? "l2" : ""}">
+    <div class="hdr"><span class="lbl">Hugo</span><span class="tag">BÊTA</span></div>
+    <div class="side foe"><div class="life"><span class="who">Hugo</span><span class="pv">5 PV</span><span class="bar"><i style="width:24%"></i></span></div>
+      <div class="lbl" style="margin-top:4px">File : 2</div><div class="hand">${foeHand}</div></div>
+    <div class="banner">Doom : 78 % · <span class="t">Touché −5 : K.-O.</span> · <span class="r">Raté 0</span></div>
+    <div class="side me"><div class="hand">
+      <div class="slot" data-from>${card("Quake", 64, "v2", "lift")}</div><div class="slot">${card("Celeste", 64)}</div>
+      <div class="slot">${card("Cave Story", 64)}</div><div class="slot fourth" style="--x:0">${card("Terraria", 64)}</div></div>
+      <div class="life"><span class="who">Vous</span><span class="pv">6 PV</span><span class="bar"><i style="width:27%"></i></span></div>
+      <div class="meta"><span class="chip">SEUM +20</span><span class="lbl">À vous de tirer</span><span class="ring">5 s</span></div></div>
+    <div class="file">FILE · 3 ${["Hollow Knight", "Braid", "FTL"].map(thumb).join("")}</div>
+  </div>`;
+});
+
+const queue = ["Hollow Knight", "Hades", "Stardew Valley", "Quake", "Half-Life", "Celeste", "Terraria", "Doom"];
+document.querySelectorAll("[data-c]").forEach((el) => {
+  const grid = el.dataset.c === "c1";
+  const tile = (n, i) => `<div><div class="place">${i}</div>${card(n, 64)}</div>`;
+  const shown = queue.filter((n) => n !== "Celeste");
+  const items = [tile(shown[0], 1), grid ? `<div><div class="place">2</div><div class="gap-slot"></div></div>` : `<span class="insert"></span>`]
+    .concat(shown.slice(1).map((n, i) => tile(n, i + (grid ? 3 : 2))));
+  el.innerHTML = `<div class="phone tall"><div class="hdr"><span class="lbl">◀ DUELS</span><span class="tag">BÊTA</span></div><div class="ed">
+    <h4>LES CULTES</h4>
+    <div class="budget"><span class="lbl">COÛT</span><b>86 / 90</b></div><div class="gauge"><i></i></div>
+    ${grid ? `<div class="q" style="margin-top:36px"><div class="front"><span>FRONT</span></div>${items.join("")}
+      <div class="ghost" style="left:44px;top:30px">${card("Celeste", 64, "v2", "lift")}</div></div>`
+      : `<div style="position:relative;margin-top:22px"><div class="front" style="top:0"><span>FRONT</span></div><div class="qrow">${items.join("")}</div>
+      <div class="ghost" style="left:58px;top:36px">${card("Celeste", 64, "v2", "lift")}</div></div>`}
+    <div class="status"><span>Celeste passe en 2ᵉ place</span><span class="btn2">ANNULER</span></div>
+    <div class="tabs"><span class="on">ATQ ▼</span><span>DEF</span><span>COÛT</span></div>
+    <div class="coll">
+      <div class="refused">${card("Portal 2", 64)}<div class="cost">Coût 15</div><div class="why">Trop cher</div></div>
+      <div>${card("FTL", 64)}<div class="cost">Coût 11</div></div>
+      <div>${card("Braid", 64)}<div class="cost">Coût 10</div></div>
+      <div>${card("Cave Story", 64)}<div class="cost">Coût 4</div></div>
+    </div></div></div>`;
+});
+
+document.getElementById("desk").innerHTML = `<div>
+  <div class="hdr"><span class="lbl">Hugo</span><span class="tag">BÊTA</span></div>
+  <div class="side foe"><div class="life"><span class="who">Hugo</span><span class="pv">5 PV</span><span class="bar"><i style="width:24%"></i></span><span class="lbl">File : 2</span></div>
+    <div class="hand" style="justify-content:center">${["Portal 2", "Half-Life", "Doom"].map((n) => target(n, 112, true)).join("")}<div class="slot fourth">${card("Hades", 112)}<div class="oor" style="width:112px">Hors de portée</div></div></div></div>
+  <div class="banner">Doom : 78 % · <span class="t">Touché −5 : K.-O.</span> · <span class="r">Raté 0</span></div>
+  <div class="side me"><div class="hand" style="justify-content:center"><div class="slot" data-from>${card("Quake", 112, "v2", "lift")}</div>${["Celeste", "Cave Story"].map((n) => card(n, 112)).join("")}<div class="slot fourth">${card("Terraria", 112)}</div></div>
+    <div class="life"><span class="who">Vous</span><span class="pv">6 PV</span><span class="bar"><i style="width:27%"></i></span><span class="chip">SEUM +20</span><span class="ring">5 s</span></div></div>
+  <div class="file">FILE · 3 ${["Hollow Knight", "Braid", "FTL"].map(thumb).join("")}</div></div>
+  <div class="journal"><h4>JOURNAL</h4><p>Tir 12 · Hugo tire avec Hades sur Celeste : raté, riposte −1. Hugo 5.</p>
+  <p>Tir 11 · Vous tirez avec Terraria sur Half-Life : touché, −3. Hugo 6… </p><p class="auto">Tir 10 · Coup joué automatiquement.</p></div>`;
+
+// dashed line from the dragged card to the reticle over the locked target
+function lines() {
+  document.querySelectorAll(".phone, .desk").forEach((root) => {
+    const from = root.querySelector("[data-from] .card"), to = root.querySelector("[data-to] .card");
+    if (!from || !to) return;
+    root.querySelector("svg.aimline")?.remove();
+    const s = root.getBoundingClientRect(), k = root.classList.contains("desk") ? .625 : 1;
+    const c = (el) => { const r = el.getBoundingClientRect(); return [(r.left + r.width / 2 - s.left) / k, (r.top + r.height / 2 - s.top) / k]; };
+    const [x1, y1] = c(from), r = to.getBoundingClientRect(), x2 = (r.left + r.width / 2 - s.left) / k, y2 = (r.top + r.height * .13 - s.top) / k;
+    root.insertAdjacentHTML("beforeend", `<svg class="aimline"><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#06090d" stroke-width="7"/>
+      <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#fff" stroke-width="3" stroke-dasharray="8 6"/>
+      <circle cx="${x2}" cy="${y2}" r="13" fill="none" stroke="#06090d" stroke-width="6"/><circle cx="${x2}" cy="${y2}" r="13" fill="none" stroke="#fff" stroke-width="2"/>
+      <path d="M${x2 - 18} ${y2}h10M${x2 + 8} ${y2}h10M${x2} ${y2 - 18}v10M${x2} ${y2 + 8}v10" stroke="#fff" stroke-width="2"/></svg>`);
+  });
+}
+window.addEventListener("load", lines);
+</script>
+</body>
+</html>

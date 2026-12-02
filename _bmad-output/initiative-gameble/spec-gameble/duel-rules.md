@@ -55,7 +55,7 @@ Rejected on that evidence: DEF 1-10 (walls at the front, see Cards); DEF costing
 
 - A stake is optional. A challenge may carry one, composed like a trade proposal (CAP-11): the challenger picks both sides, up to 4 different cards per side, at least one card on each side, cards only, never PiCoins. Any pot both players accept is allowed, however lopsided.
 - Before accepting, both players see the two stakes side by side with each card's rarity and Prix moyen, and both decks' ATQ and DEF.
-- Both players accept explicitly; refusal is free and silent. There is no daily cap and no cooldown.
+- Both players accept explicitly; refusal is free and silent: the challenger cannot tell it from no answer. Once the friend accepts with a deck, the challenger sees that deck's 8 cards with their ATQ and DEF, never their order, and starts the duel or withdraws: within 30 seconds live, within the challenge's 48 hours deferred. There is no daily cap and no cooldown.
 - The challenger's staked copies are reserved when the challenge is sent, the friend's when they accept, as trade offers are reserved; a staked copy is a free copy and stays locked until the duel ends.
 - The winner takes the pot, with the capsule-opening burst. A draw returns each stake. A staked duel pays no stamp or commission.
 - **Double-or-nothing:** a player who receives a trade proposal can press DUEL instead of accepting or declining. This challenges the proposer with the trade's two sides as the pot: the receiver who wins takes the proposer's side and keeps their own; the receiver who loses gives their own side. The proposer accepts or refuses; refused, the trade proposal stays open; the trade closes when the duel starts.
@@ -64,7 +64,7 @@ Rejected on that evidence: DEF 1-10 (walls at the front, see Cards); DEF costing
 ## Seum (CAP-54)
 
 - Per friendship, each player has a seum gauge against the other: one notch per staked duel lost to that friend, full at 3.
-- A full gauge is spent whole on one shot in any duel against that friend, adding 20 points to its hit chance, never above 100 %. Notches stay until spent, or until the player wins a staked duel against that friend, which empties the gauge.
+- A full gauge is spent whole on one shot in any duel against that friend, adding 20 points to its hit chance, never above 100 %. Only the player spends it: a shot the game plays for them never does. Notches stay until spent, or until the player wins a staked duel against that friend, which empties the gauge.
 - The friend sees the gauge when challenged, before accepting.
 - A full reversal was rejected as too strong; a visible handicap is accepted because everybody sees it.
 
@@ -72,8 +72,8 @@ Rejected on that evidence: DEF 1-10 (walls at the front, see Cards); DEF costing
 
 - A player's first win of the UTC day gives a duel capsule (3 cards at the daily bonus odds, CAP-16), whatever the duel, staked or not, live or deferred, only if the game played none of the winner's moves; practice never gives one. The day is the UTC day the duel ends. Two friends trading wins earn one capsule each a day; accepted, and watched (CAP-51).
 - Duel achievements and the Duelliste back (`achievements.md`) read finished duels under these rules; alpha duels never count.
-- The player's Duels screen and public profile show wins, losses and draws against players under the rules in force. Each friendship shows its head-to-head ("Toi 7 – 4 Léo") on the friend's profile and when challenging, beside the seum gauge. Practice never counts.
-- Hits under 30 % that land feed Le Chattomètre; the profile shows the player's Plus beau coup (the lowest-odds hit they landed) and their wins at 1 life (Victoire à 1 PV).
+- The player's Duels screen and public profile show wins, losses and draws against players under the rules in force. Each friendship shows its head-to-head ("Vous 7 – 4 Léo"), counting duels under the rules in force, on the friend's profile and when challenging, beside the seum gauge. Practice never counts.
+- The profile shows the player's Plus beau coup (the lowest-odds hit they landed) and their wins at 1 life (Victoire à 1 PV).
 - Every change to these rules raises the rules version stored on each duel (CAP-51).
 - Decks, duel history and stakes are in the player's export (CAP-14) and deleted with the account; an opponent's history then reads "anonyme".
 
