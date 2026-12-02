@@ -332,7 +332,7 @@ gameble is an open-source passion project, and the game its author wants to play
     - A deck is 8 cards the player owns in an ordered queue, a game at most once, within the budget of `duel-rules.md`.
     - The game creates three decks in the three free slots, Les stars, Les cultes and L'équilibré, shields first, and rebuilds them at each challenge until the player edits them; like any deck they can be renamed, edited and deleted. Decks 4 and 5 are bought (CAP-49).
     - Any deck is edited one change at a time, a swap within budget or a move in the queue; a new deck starts from one of the three game recipes or a copy of an existing deck, never empty.
-    - A deck never blocks a copy: the trade, sale and entrust screens and the market tag a card in a deck and name its decks; a card that leaves the collection is replaced by the best card that fits the budget, and the player is told at their next challenge.
+    - A deck never blocks a copy: the trade, sale and entrust screens and the market tag a card in a deck and name its decks; a card that leaves the collection leaves its edited decks, replaced by another edition of the same game when the player owns one within budget, else leaving an empty place the player fills before that deck can duel.
 - **CAP-41**
   - **intent:** Two friends duel live in under 3 minutes, taking shown odds knowingly, so a loss feels deserved and a long shot that lands feels earned.
   - **success:**
@@ -346,7 +346,7 @@ gameble is an open-source passion project, and the game its author wants to play
   - **success:**
     - A player's first win of the UTC day, in any duel, staked or not, live or deferred, gives a duel capsule of 3 cards at the daily bonus odds (CAP-16), only if the game played none of the winner's moves; practice never gives one.
     - The ten duel achievements of `achievements.md` are granted on the redesigned duel, the 50-win one unlocking the Duelliste back; alpha duels never count and no backfill grants them.
-    - The player's own Duels screen and their public profile show their wins, losses and draws against players under the rules in force; practice never counts.
+    - The player's own Duels screen and their public profile show their wins, losses and draws against players since the beta, whatever later tuning changes; practice never counts.
     - Each friendship shows its head-to-head, every finished duel against that friend, staked or not, on the friend's profile and when challenging, beside the seum gauge (CAP-54).
     - The profile shows the player's Plus beau coup (the lowest-odds hit they landed) and their wins at 1 life (Victoire à 1 PV).
 - **CAP-43**

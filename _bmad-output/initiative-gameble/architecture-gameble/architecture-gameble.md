@@ -4,11 +4,11 @@ type: architecture-spine
 purpose: build-substrate
 altitude: initiative
 paradigm: 'modular monolith with an operations layer'
-scope: 'gameble as a whole: one Rails application, its four domains, its web layer, the Steam import, the deployment, the market release, the duels release and market volume.'
+scope: 'gameble as a whole: one Rails application, its four domains, its web layer, the Steam import, the deployment, the market release, the duels release, market volume and the duel beta.'
 status: final
 created: '2026-10-02'
-updated: '2026-11-23'
-binds: [CAP-1, CAP-2, CAP-3, CAP-4, CAP-5, CAP-6, CAP-7, CAP-8, CAP-9, CAP-10, CAP-11, CAP-12, CAP-13, CAP-14, CAP-15, CAP-16, CAP-17, CAP-18, CAP-19, CAP-20, CAP-21, CAP-22, CAP-23, CAP-25, CAP-27, CAP-28, CAP-29, CAP-30, CAP-31, CAP-32, CAP-33, CAP-34, CAP-35, CAP-36, CAP-37, CAP-38, CAP-39, CAP-40, CAP-41, CAP-42, CAP-44, CAP-45, CAP-46, CAP-47, CAP-48, CAP-49]
+updated: '2026-12-02'
+binds: [CAP-1, CAP-2, CAP-3, CAP-4, CAP-5, CAP-6, CAP-7, CAP-8, CAP-9, CAP-10, CAP-11, CAP-12, CAP-13, CAP-14, CAP-15, CAP-16, CAP-17, CAP-18, CAP-19, CAP-20, CAP-21, CAP-22, CAP-23, CAP-25, CAP-27, CAP-28, CAP-29, CAP-30, CAP-31, CAP-32, CAP-33, CAP-34, CAP-35, CAP-36, CAP-37, CAP-38, CAP-39, CAP-40, CAP-41, CAP-42, CAP-44, CAP-45, CAP-46, CAP-47, CAP-48, CAP-49, CAP-50, CAP-51, CAP-52, CAP-53, CAP-54]
 sources:
   - ../spec-gameble/spec-gameble.md
   - ../spec-gameble/market-economy.md
@@ -34,7 +34,7 @@ A **modular monolith with an operations layer**: one Rails application, four dom
 | `Catalog` | `app/domains/catalog` | Cards, card texts per locale, the theme list, seasons, a card's rarity and number for a season, sets and their tiers, the share preview images, the roadmap's milestones and their stories |
 | `Steam` | `app/domains/steam` | Steam API client, import jobs, raw Steam data, import runs, sign-in verification |
 | `Accounts` | `app/domains/accounts` | Players, staff roles, last seen, reachability, profile visibility, preferences, bans, reports, data controls |
-| `Game` | `app/domains/game` | Pack bank, owned cards, trades, invitations, friendships, set tiers reached, custom sets and the Steam library set, active goals, card backs, profile titles, menu themes, weekly goal, daily bonus, achievements, feed, presence activity, the market and its PiCoins (`Game::Market`), decks, duel stats, duels and their records, events and their handlers |
+| `Game` | `app/domains/game` | Pack bank, owned cards, trades, invitations, friendships, set tiers reached, custom sets and the Steam library set, active goals, card backs, profile titles, menu themes, weekly goal, daily bonus, achievements, feed, presence activity, the market and its PiCoins (`Game::Market`), decks, duels with their stakes, seum and notices, and their records, events and their handlers |
 | Web layer | `app/` | Controllers, policies, view components, Stimulus controllers and the screen modules behind them, jobs that chain several domains (`app/jobs`), back-office, legal page |
 | Image filter | `app/frontend/lib/card_art` | The card-art worker and renderer, on the `pixelcrush` npm package |
 
@@ -154,7 +154,7 @@ graph TD
   - Every operation that raises a player's quantities (`Game::OpenPack`, `Game::AcceptTrade` for both players, and a market settlement for the winner, AD-45) reads the published season once, right after its bank locks, and passes it to the receipt, the draw (`Game::DrawPool` for that season), the tier pass and its response. It then receives each player's pending allocation as a step of its own transaction, before any credit, so it celebrates only the tiers it crosses itself; the allocation's event precedes the caller's. The received season is checked under the bank lock, so concurrent operations receive once.
   - The allocation is received and seen apart. While the player's last seen season is below the published one and they hold a card-season of an earlier season, the hub and the booster page redirect to the allocation screen (a GET that writes nothing, AD-11, reading this check from the primary); the screen's POST receives the allocation if still pending and marks it seen, a housekeeping write that publishes nothing.
   - A handler runs in that transaction, never publishes an event, and writes only rows of that player or new rows: a feed entry, a weekly contribution, an achievement, a card back unlock, the player's latest activity. Unique rows are inserted with `ON CONFLICT DO NOTHING`; a duplicate never fails the operation.
-  - Lock order inside a transaction: each player's advisory lock (`Game::BankLock`) in ascending player id, then trade rows in ascending id, then market listings in ascending id, then a duel row, then its seats, then decks and their cards, then holdings in ascending player then card-season, then buy orders in ascending id (AD-58), then Archive stock rows in ascending card-season (AD-60), then the players' `game_player_states` rows, then the player's capacity rows (AD-62), custom sets and their games, then the edition price rows in ascending card-season, then market wallets in ascending player id. Holdings and player states are both taken under the bank lock, so either may come first. A duel operation takes the bank locks of both seated players first, a removed player's skipped; `Game::Market::Ledger.post` runs once per transaction, last.
+  - Lock order inside a transaction: each player's advisory lock (`Game::BankLock`) in ascending player id, then trade rows in ascending id, then market listings in ascending id, then a duel row, then its seats and stakes, then seum rows, then decks and their cards, then holdings in ascending player then card-season, then buy orders in ascending id (AD-58), then Archive stock rows in ascending card-season (AD-60), then the players' `game_player_states` rows, then the player's capacity rows (AD-62), custom sets and their games, then the edition price rows in ascending card-season, then market wallets in ascending player id. Holdings and player states are both taken under the bank lock, so either may come first. A duel operation takes the bank locks of both seated players first, a removed player's skipped; `Game::Market::Ledger.post` runs once per transaction, last.
   - Totals across players (the gauge) are summed by one periodic job.
   - State tables are the truth; events are not replayed to rebuild them.
   - Events carry identifiers only. Deleting an account anonymises the player record.
@@ -192,8 +192,8 @@ graph TD
   - The session is an encrypted cookie holding only the player id. Each request reloads the player and checks the ban.
   - Every controller action has a Pundit policy; a signed-out player is refused with `sign_in_required`. Every `Game` operation acts for one player given as input; work over many players is a job running that operation once per player, or an `ApplicationOperation` that writes only rows belonging to no player.
   - Roles: signed-out visitor, player, moderator, administrator.
-  - Profile visibility is public, friends only or private, stored in `Accounts`. The profile policy and AD-13's visibility questions combine it with `Game`'s friendship query. Setting it to private publishes `Accounts::VisibilityChanged`; `Game` handles it by cancelling the player's open trades and releasing their reservations under AD-10's lock order (bank locks of both players in ascending id, taken before any trade row), (it writes no duel row: an open challenge to or from them lapses, since `AcceptChallenge` asks `open_to_friends?`, and a duel already started finishes), and `PlayerStream` tells the partners, as it does for a deletion.
-  - Deleting an account publishes `Accounts::PlayerDeleted`; `Game` handles it by cancelling open trades, releasing reservations and dropping friendships, invitations, set tiers, card back unlocks, custom sets with their games (the Steam library list included), active goals, decks and its private key; it writes no duel row: a duel in progress finishes by automatic play (AD-56), the finishing move nulls a deleted seat's player, and the handler nulls the player on seats of duels already finished, so the opponent's history reads "anonyme". First discoveries keep their player, so the card's first discoverer reads as anonymous (AD-49). AD-46 takes the player out of the market. A ban hides the player everywhere through AD-13. The data export is assembled in the web layer from `Accounts` and `Game` queries, custom sets, the Steam library list, active goals, decks and duel history included.
+  - Profile visibility is public, friends only or private, stored in `Accounts`. The profile policy and AD-13's visibility questions combine it with `Game`'s friendship query. Setting it to private publishes `Accounts::VisibilityChanged`; `Game` handles it by cancelling the player's open trades and releasing their reservations under AD-10's lock order (bank locks of both players in ascending id, taken before any trade row), (an open challenge to or from them ends through `LapseChallenge`, releasing its stakes (AD-67), and a duel already started finishes), and `PlayerStream` tells the partners, as it does for a deletion.
+  - Deleting an account publishes `Accounts::PlayerDeleted`; `Game` handles it by cancelling open trades, releasing reservations and dropping friendships, invitations, set tiers, card back unlocks, custom sets with their games (the Steam library list included), active goals, decks, duel seum rows and notices and its private key; before deleting holdings it settles the player's staked duels and ends their staked challenges (AD-67); it writes no other duel row: a duel in progress finishes by automatic play (AD-56), the finishing move nulls a deleted seat's player, and the handler nulls the player on seats of duels already finished, so the opponent's history reads "anonyme". First discoveries keep their player, so the card's first discoverer reads as anonymous (AD-49). AD-46 takes the player out of the market. A ban hides the player everywhere through AD-13. The data export is assembled in the web layer from `Accounts` and `Game` queries, custom sets, the Steam library list, active goals, decks and duel history included.
 
 ### AD-15 — No internal id in a URL `[ADOPTED]`
 
@@ -596,7 +596,7 @@ graph TD
   - `CloseAuction` reads seller and leader without a lock, takes their bank locks, locks the listing, reads `now` and rechecks that it is open, due and has that leader; otherwise it does nothing and the next run retries. Removal is read after the bank locks, for both `banned_at` and `deleted_at`.
   - With no leader, the listing becomes `unsold` and the reservation is released. A removed seller makes it `withdrawn`, releasing the leader's maximum. A removed leader's maximum is released and the listing becomes `unsold`.
   - The settlement step reads the published season, receives the winner's allocation, moves one copy with its `reserved`, records set tiers with `reached_by: "trade"`, removes unheld showcase entries and refreshes the edition price (AD-47). It returns entries rather than posting them: `purchase`, `release` of the maximum less the price when there is a surplus, `sale` and `commission`. The caller makes the single `Ledger.post` and publishes one `Game::Market::AuctionSold`.
-  - A step that moves a copy names what it releases: only a listing's settlement releases its one reserved copy. A direct sale, an Archive purchase and every step of `ApplyWantedChoices` move a free copy and release nothing; a test sells one free copy beside a deck block, a trade offer and an open listing on the same edition and finds `reserved` unchanged.
+  - A step that moves a copy names what it releases: only a listing's settlement releases its one reserved copy. A direct sale, an Archive purchase and every step of `ApplyWantedChoices` move a free copy and release nothing; a test sells one free copy beside a stake, a trade offer and an open listing on the same edition and finds `reserved` unchanged.
   - Steps publish nothing. A composed operation publishes one summary event after all its writes: `ApplyWantedChoices` publishes `Game::Market::WantedChoicesApplied` (its sales with order, buyer, card-season and price; its listings; its entrusted cards), `Game::BuySlot` publishes `Game::SlotBought` (the kind, and the goal it added). Their handlers do for each part what the part's own event triggers, writing rows in ascending player id, then key.
   - A relist is a new listing with a new stamp.
   - Event consumers:
@@ -705,76 +705,86 @@ graph TD
   - Tests: the configuration modules in Vitest (happy-dom has no canvas), the queries and the snapshot operation in Ruby, the economy page's policy for a visitor, a player and staff, and one system test of the publication switch.
 - **Costs:** `game_market_listings` gains `average_after_sale`; the settings gain the day-of-income targets if `market-economy.md`'s targets are not yet stored values; the `--color-chart-minted` and `--color-chart-destroyed` tokens join `DESIGN.md`.
 
-### AD-52 — A deck blocks one copy through `reserved`
+### AD-52 — Decks are queues of 8 that reserve nothing
 
 - **Binds:** CAP-40, CAP-49
-- **Prevents:** a deck card traded, listed or entrusted; a second formula for free copies; a trade or market release freeing a deck block; a copy refused for a second deck.
-- **Amended 2026-11-20:** the deck limit reads `Game::Capacity` (AD-62); a deck card cannot be sold to an order.
+- **Prevents:** a deck over budget or with a game twice; a deck blocking a trade, sale or entrustment; a deck read one way on a screen and another in a duel; a game deck that reshuffles with no collection change; two formulas for a deck's cost or for "leaves a gap".
+- **Amended 2026-12-02 (duel beta):** supersedes the alpha's 12-slot decks, their `reserved` block, `RemoveFromDecks` and `DeckCoverage`.
 - **Rule:**
-  - Decks live in `Game`: `game_decks` (token, player, name of 1 to 24 characters; at most `Game::Capacity.limit(player, :deck)` per player, AD-62) and `game_deck_cards` (deck, card-season, the card-season's card, slot from 1 to 12), unique on deck and slot and on deck and card, so a game appears once whatever its edition. Database checks hold these limits. A deck and its contents are seen only by its owner.
-  - An edition in at least one of the player's decks holds exactly 1 of that holding's `reserved` (AD-6), whatever the number of decks. The deck operations, under the player's bank lock, raise it when the edition enters the player's first deck and lower it when it leaves the last. An edition already in another deck needs no free copy; any other needs one (`Failure(:no_free_copy)`). An edition whose stats row has no discovery value cannot enter a deck (`Failure(:not_yet_ranked)`, AD-53).
-  - `Game::ReservedCopies` splits `reserved` into in a deck (1 when the edition is in a deck), on sale and in trade, as it derives "En vente" from listings. Trade and market releases subtract only what they reserved, so they never free a deck block; going private leaves decks untouched. A friend's trade picker never offers a deck-blocked copy. Spare copies (free copies beyond one per game) come from one function, used by trade suggestions and the market desk alike.
-  - `Game::DecksHolding` names the player's decks that hold an edition, for the trade, sale, order sale and entrust screens; `Game::RemoveFromDecks` takes an edition out of all of them. One object, `Game::DeckCoverage`, gives the coverage strip and "COMPLÉTER LES MANQUES".
-  - Each editor change is one operation; a deck edit never changes a challenge or duel already under way (AD-54).
-- **Costs:** `Game::ReservedCopies` gains the in-deck share; the spare counts of the market desk and of suggestions move to one function; `Game::Deck::PER_PLAYER` and `PlayerDecks.room_left?` read `Game::Capacity`.
+  - Decks live in `Game`: `game_decks` (token, player, name of 1 to 24 characters, `recipe` (`stars`, `cults`, `balanced`) or none, `edited_at`) and `game_deck_cards` (deck, card-season, the card-season's card, slot 1 to 8 in queue order), unique on deck and slot and on deck and card. At most `Game::Capacity.limit(player, :deck)` decks (AD-62). A deck is seen only by its owner.
+  - A card costs ATQ + DEF (AD-53); a deck's cost is the sum; `DuelRules.for(version).budget` is the only budget every operation and screen reads. An edit past it fails (`:over_budget`); an edition with no ATQ never enters a deck (`:no_duel_values`).
+  - A deck reserves nothing: AD-6's `reserved` never counts deck membership, and every free copy can be traded, sold, ordered away or entrusted.
+  - A game deck is a `game_decks` row with a recipe, no `edited_at` and no card rows: its cards are what `Game::DeckBuilder` builds from the current collection. `DeckBuilder`, one pure object, builds a recipe's 8 cards within the budget (Les stars ATQ first, Les cultes DEF first, L'équilibré both), each game once, shields first, ties broken by card-season id so the same collection always gives the same deck. With fewer than 8 eligible games it builds nothing and the deck is incomplete. The three game deck rows are created once per player: by the beta's deploy step (AD-70) for existing players and by the `PlayerRegistered` handler for new ones; a deleted game deck never comes back. A new deck's start and the practice bot's deck call the same builder. The names are stored in the player's locale at creation; a created deck whose name is taken gets " 2", " 3".
+  - `Game::EffectiveDeck.for(deck, holdings)` is the only way to read a deck's cards: a game deck through `DeckBuilder`; an edited deck as stored, each edition no longer owned replaced by another owned edition of the same game when the deck stays within budget (the lowest card-season id first), else an empty place. A deck with an empty place is incomplete. The deck list, the editor, the Deck tag, the challenge sheets, practice and every operation that snapshots a deck read it; nothing reads `game_deck_cards` raw.
+  - The Deck tag names the decks holding an edition (`Game::DecksHolding`); its "leaves a gap" warning is `EffectiveDeck.for(deck, holdings less that copy)` coming out incomplete.
+  - The editor's changes are operations under the player's bank lock: `SwapDeckCard(deck, slot, card_season)`, `MoveDeckCard(deck, from, to)`, `RenameDeck`, `CreateDeck(start: recipe or deck)`, `DeleteDeck`; each saves at once and publishes one event. The first change to a game deck first writes `EffectiveDeck`'s 8 cards, then applies the change and sets `edited_at`. A swap into an empty place is a swap. "ANNULER" sends the inverse change as a normal swap or move.
+  - A deck is frozen for a duel when its player commits it (AD-54); an edit after that changes nothing for that duel.
+- **Costs:** every reader of the alpha's deck share goes in the beta release (`ReservedCopies`, `HeldCopies`, `TradeSteps#requestable`, `TradesHelper#reserved_elsewhere` and the other readers that subtract a decked copy), with a test that a decked edition's last copy can be requested in a trade and sold to an order with `reserved` unchanged; `game_decks` gains `recipe` and `edited_at`; the slot check becomes 1 to 8, added `NOT VALID` and validated after the deploy step; `LastUsedDeck` treats a missing deck as none. `DeckBuilder` runs three knapsacks per deck list render and per commit: measured on the largest collection before the release (Deferred).
 
-### AD-53 — Duel stats are one stored table
+### AD-53 — ATQ and DEF are catalog columns frozen at publication
 
-- **Binds:** CAP-39, CAP-40, CAP-41
-- **Prevents:** a stat computed one way on the card and another in a duel; percentiles computed per request; a duel reading values that moved; two computations at once; arrows and the feed comparing with different weeks.
+- **Binds:** CAP-7, CAP-39, CAP-40
+- **Prevents:** a value computed one way on a card face and another in a duel; values that move after publication; a card face needing a query per card; the deciles computed in two places.
+- **Amended 2026-12-02 (duel beta):** supersedes `game_duel_stats`, its weekly computation, the editor's arrows and the Monday feed entry.
 - **Rule:**
-  - `game_duel_stats` holds one row per card-season with a rarity of every published regular season: for each of the five stats of `duel-rules.md` its exact value, its percentile (midrank, one decimal) and its distance from the median, the trump, the percentiles of the last weekly run, and `computed_at`. Tribute and unrated card-seasons have no row.
-  - `Game::ComputeDuelStats`, an `ApplicationOperation` run by `Game::ComputeDuelStatsJob` one at a time, replaces every row in one transaction and publishes `Game::DuelStatsComputed` with its reason (first, season, weekly). It runs as a data step of the 1.4 deploy when the table is empty, from the `Catalog::SeasonPublished` handler (which enqueues the job after commit), and every Monday 00:00 UTC from `config/recurring.yml`. Only the first and the weekly runs rotate the last weekly percentiles.
-  - Popularity and release read `Catalog`; rating reads `Catalog`'s whole percent, the review count breaking an equal percent (author, 2026-11-14); discovery ranks the season's editions in `game_first_discoveries` by their stored time; circulation counts distinct holders with a positive quantity, the Archives excluded, ranked among the held editions of its tier and season.
-  - An edition nobody had pulled at the last run has a row with no discovery or circulation value until the next run, so it cannot enter a deck (author, 2026-11-14); the editor shows it with "Stats lundi".
-  - The card detail, the deck editor, the duel snapshot and the automatic moves read this table through one query; nothing else computes a percentile. The editor's arrows compare with the last weekly percentiles. The feed handler (AD-13) makes the Monday entry from a weekly `DuelStatsComputed`.
-- **Costs:** the feed entry gets a kind `duel_stats` with no player (`player_id` made nullable for that kind, expand/contract), the moved cards stored on the entry, one entry per week by unique index, and the feed queries taught the kind.
+  - `catalog_card_seasons` holds `duel_attack` (1 to 10) and `duel_defence` (1 to 5), null together when the edition has no `review_count`, held by checks. `Catalog::PublishSeason` writes them in its transaction from the season's card-seasons: ATQ is the decile of `review_count`, DEF the decile of `rating` (Steam % positive) halved and rounded up, equal values sharing the decile of their middle rank. One pure object, `Catalog::DuelDeciles`, computes both; nothing else does.
+  - They never change once written: a later season gives its own editions their own values; a republication recomputes nothing that is set.
+  - Every card face, the card detail, the deck editor, the duel snapshots and the bots read these columns with the card-season. An edition with none shows "—".
+- **Costs:** the deploy step computes every published season's values (AD-70); `game_duel_stats`, `ComputeDuelStats`, its recurring entries in both blocks, the `game:compute_first_duel_stats` call in `bin/docker-entrypoint`, `DuelStatsComputed` and the `duel_stats` feed kind go in AD-70's order.
 
-### AD-54 — A duel is a frozen state the server holds
+### AD-54 — A duel is frozen decks and a list of shots
 
-- **Binds:** CAP-41, CAP-42
-- **Prevents:** a duel changed by a trade, a deck edit or a recomputation; a move played twice, late or out of turn; rules computed in two places; the other player's hand, call or draw order reaching a client; two duels at once; a friend kept busy by challenges; a duel left unfinished by a removed player.
+- **Binds:** CAP-41, CAP-42, CAP-50, CAP-52
+- **Prevents:** a deck shown to the other player then changed; a shot played twice, late or out of turn; rules computed in two places or changed under a duel in progress; the other queue's order reaching a client; a hit roll chosen by a client; a board and a history that disagree.
+- **Amended 2026-12-02 (duel beta):** rules version 2 replaces the Top Trump rounds; version-1 duels and their `game_duel_rounds` stay, read-only, for their history.
 - **Rule:**
-  - `game_duels` holds the token, the state (`challenged`, `cancelled`, `refused`, `lapsed`, `active`, `finished`), both decks' snapshot, both draw orders, the first caller, `move_number`, `move_deadline_at`, the scores, the margins, the result and the times. `game_duel_seats` holds one row per seat: the duel, challenger or opponent, the player id (nulled once a deleted player's duel has finished), the deck token, the seat's stream key (AD-55), `present_until`, and a status (`invited`, `seated`, `left`). `game_duel_rounds` holds one row per played round: caller, both card-seasons, stat, direction, both values, outcome, and which moves were automatic.
-  - A player has at most one `seated` seat and at most one `invited` seat, each held by a partial unique index. `ChallengeFriend` seats the challenger and invites the friend, refusing a friend already seated or invited (`Failure(:friend_busy)`) and a draft deck (`:deck_not_ready`); `AcceptChallenge` seats the friend; every end of a challenge or duel sets the seats `left`. The last used deck is read from the player's latest seat.
-  - `AcceptChallenge` re-checks that both decks are complete and owned (else the challenge lapses, `:deck_not_ready`), copies both 12-card decks with every value, percentile and median distance of AD-53 into the duel in a fixed order (season, then card number), and draws a draw order per deck and the first caller with `SecureRandom`, in one transaction. After that a duel reads nothing from decks, holdings or `game_duel_stats`.
-  - Every move is an operation: `ChallengeFriend`, `CancelChallenge`, `AcceptChallenge`, `RefuseChallenge`, `LapseChallenge`, `CallRound`, `AnswerRound`, `PlayAutomaticMove`. Each locks as AD-10 says, checks the state, `move_number` and whose move it is, refuses anything else (`Failure(:not_your_move)`, `:stat_already_called`, `:card_not_in_hand`), raises `move_number`, and publishes one event; the answer of round 10 finishes the duel and publishes `Game::DuelFinished` in place of its round event. Only `ChallengeFriend` and `AcceptChallenge` check friendship and `open_to_friends?` (AD-13); later moves act for a seat, whose player may since have been unfriended, made private, banned or deleted.
-  - One pure object, `Game::DuelRules`, holds the rules: the call order A B A B A B A B B A, each stat once per player, the hand from the draw order and the played cards, the round outcome, ties, the margin and the automatic move. Operations and tests use it; the client computes nothing.
-  - `Game::DuelView.for(duel, seat)` is the only way a duel becomes what a player sees: the seat's hand and locked call, the other's card once called, played cards, scores, margins, and calls left counted from revealed rounds only; the decks in their fixed order. It never holds the other seat's hand, an unrevealed call or a draw order, and in state `challenged` nothing of the challenger's deck. Pages and broadcasts render from it alone, read the primary, and a policy refuses a viewer who holds no seat. Duels and results are seen only by their two players; opponent names go through AD-49's component.
-  - A practice duel (CAP-50) is a duel with `practice` true against the player's bot (`Game::PracticeBot`, one private `Accounts` player per human), started by `StartPracticeDuel` with no challenge; its move clock is 30 minutes (AD-56). A pure object computes the bot's call and answer from `DuelRules` and `DuelView.for` the bot's seat, never from the human's hand, call or draw order, and plays for the margin. Its deck is one archetype of `duel-rules.md`, built from the catalog at the duel's start; the archetype is stored on the duel (`bot_archetype`).
-  - `game_duels.rules_version` holds the version of `DuelRules` a duel is played under, a constant raised with any rule change and set at the start; every read that compares duels (the record, the back-office page) filters or groups by it.
-- **Costs:** `Game::Fortune` gains a `duel_packs` column and `LuckOdds` the duel kind (the Flukeometer counts duel capsules, author, 2026-11-14); `Game::Reserve::KINDS` and the kind and size checks on `game_packs` gain `duel`.
+  - `game_duels` keeps its token, seats (AD-55), `rules_version` and lifecycle: `challenged`, `accepted` (a staked challenge waiting for launch, AD-67), `cancelled`, `lapsed`, `active`, `finished`, and `refused` for version 1 only. It gains `mode` (`live`, `deferred`, `practice`, backfilled from `practice`), `shot_days`, `challenger_life`, `opponent_life`, `shooter` and `ending` (`ko`, `own_riposte_ko`, `life`, `removed`); `first_caller` holds the first shooter and `challenger_cards` and `opponent_cards` the snapshots. Its checks hold per `rules_version`.
+  - Each seat's snapshot is written by the operation that commits that seat: `ChallengeFriend` and `ChallengeFromTrade` the challenger's, `AcceptChallenge` the friend's, `StartPracticeDuel` both. A snapshot is `EffectiveDeck`'s 8 cards in queue order with each card-season's ATQ, DEF, rarity and card, and the seat stores the game deck's recipe when the deck was an unedited game deck. An incomplete deck cannot commit (`:deck_incomplete`). `AcceptChallenge` (unstaked) or `LaunchDuel` (staked) only draws the first shooter with `SecureRandom` and sets the first deadline. After its snapshot a seat reads nothing from decks, holdings or the catalog.
+  - `game_duel_shots` holds one row per shot: number (the `move_number` it was played at, unique per duel), shooter, the shooting card's queue index, the target's queue index or none (exposed), the shooter's ATQ and the target's DEF, `seum`, the roll, hit, damage, riposte, both lives after, `automatic` and the client's shot token (unique per duel). The roll is `SecureRandom.random_number(100 × (ATQ + DEF))` drawn by the server when the shot is played, a hit when it is below 100 × ATQ, plus 20 × (ATQ + DEF) with seum; an exposed target is hit with no roll. Nothing smooths or bounds it.
+  - `Game::DuelRules.for(rules_version)` returns the rules a duel was started under; a published version's values never change. Version 1 is the alpha engine, kept for history views; version 2 and later are the shooting rules of `duel-rules.md`, each a set of values (lives 22 and 21, budget 90, seum 20 points, hand 4, front row 3, the times of AD-56). One pure function, `apply(state, shot)`, serves both the replay that `DuelView` reads and `Shoot`, which writes only what it returns; the stored lives and shooter serve lists and records. `DuelRules.safe_shot(state)` is the automatic shot: never one showing "Raté : K.-O." when another exists, then the highest chance, the most damage, the smallest riposte, then the card and target nearest the front; it never spends seum. Any change to a rule or a value is a new version.
+  - Every move is an operation: `ChallengeFriend`, `ChallengeFromTrade`, `CancelChallenge`, `AcceptChallenge`, `RefuseChallenge`, `LaunchDuel`, `WithdrawChallenge`, `LapseChallenge`, `Shoot(seat, move_number, card_index, target, seum:, token:)`, `PlayAutomaticShot`, `StartPracticeDuel`, `PlayBotShot(move_number, choice)`. Each locks as AD-10 says, checks the state, `move_number` and the seat to act, refuses anything else (`:not_your_move`, `:card_not_in_hand`, `:target_not_in_front`, `:no_seum`), raises `move_number` and publishes one event; the shot that ends the duel publishes `Game::DuelFinished` instead. `Shoot` succeeds while `move_number` matches, whatever the clock; a repeat with a recorded token returns that shot as success. `ChallengeFriend`, `ChallengeFromTrade`, `AcceptChallenge` and `LaunchDuel` check friendship and `open_to_friends?` (AD-13). No duel is won by forfeit: `ForfeitDuel` goes.
+  - `Game::DuelView.for(duel, seat)` is the only way a duel reaches a player, pages, broadcasts and the export alike: both hands face up, the seat's own queue in order, the other queue's count only, lives, the journal, the seum available, and for each pair of the seat's hand card and target the chance, damage, riposte and badges from `DuelRules`, so the browser computes nothing. Before the start it gives the other seat's snapshot only, sorted by cost then title then card-season token, never its order, its deck's name or recipe. Duel pages and the seat channel read the primary; a policy refuses a viewer with no seat.
+  - A practice duel is against the player's bot (`Game::PracticeBot`, one private `Accounts` player per human). `Game::DuelPlanner`, pure, picks the bot's shot by playing 32 endings of every option from `DuelView.for` the bot's seat, never seeing the human's queue; it runs in a job on its own `duel_bots` queue, outside any transaction, and `PlayBotShot(move_number, choice)` then locks, rechecks and applies.
+- **Costs:** `game_duel_shots`, the new `game_duels` columns, per-version checks added `NOT VALID` then validated; the alpha's `DuelRules` becomes `DuelRules.for(1)`; `CallRound`, `AnswerRound`, `ForfeitDuel`, `PracticeBotJob`'s rounds, `DeckArchetypes`, `bot_archetype` and `practice` retire in AD-70's order; a `duel_bots` worker of one thread in `config/queue.yml`.
 
 ### AD-55 — Reachable friends and one stream per seat
 
-- **Binds:** CAP-21, CAP-41
-- **Prevents:** a challenge sent to a friend with no page open; a secret pushed to the wrong player; a present player marked absent by a late unsubscribe; two answers to "can I challenge this friend".
+- **Binds:** CAP-21, CAP-41, CAP-52
+- **Prevents:** a live challenge sent to a friend with no page open; a secret pushed to the wrong player; a deferred duel blocking a live one; a deferred seat played automatically because its page closed.
+- **Amended 2026-12-02 (duel beta):** seats carry the mode; deferred seats keep no lease and are not limited.
 - **Rule:**
-  - Whether a player can receive a challenge is `reachable_until` on their `Accounts` row: `PlayerStreamChannel`, subscribed on every page (AD-13), sets it 45 s ahead on subscribe and every 30 s while subscribed (`periodically`), through `Accounts::NoteReachable`, a housekeeping write with no event. Unsubscribing clears nothing; reachability lapses. One query, `Game::ReachableFriends`, feeds every "DÉFIER" and `ChallengeFriend`. "Online" elsewhere still reads `last_seen_at` (AD-24).
-  - A challenge, its cancellation, refusal, lapse and acceptance reach both players on their private streams (AD-13).
-  - Each seat has its own Turbo Stream, named by the seat's opaque random key and the locale, subscribed only by that seat's player. After commit, a job on the `duels` queue renders `DuelView.for(duel, seat)` for each seat and pushes it to that seat's stream only; no stream is shared by the two players. Each view carries `move_number` and the screen drops an older one. Every page load renders the same view, so a reload or reconnection shows the current state.
-  - Presence on the duel screen is a lease: the seat stream's channel sets `present_until` 20 s ahead on subscribe and every 10 s while subscribed, a housekeeping write with no event; unsubscribing changes nothing. A seat is absent once its lease has lapsed.
+  - Whether a player can receive a live challenge is `reachable_until` on their `Accounts` row, set by `PlayerStreamChannel` through `Accounts::NoteReachable` (45 s ahead, every 30 s), a housekeeping write with no event. One query, `Game::ReachableFriends`, feeds every live "DÉFIER" and a live `ChallengeFriend`. A deferred challenge goes to any friend `open_to_friends?`.
+  - A challenge, its cancellation, acceptance, launch, withdrawal and lapse reach both players on their private streams (AD-13). A refusal changes nothing the challenger's seat can observe: no `move_number`, no broadcast, no notice.
+  - Each seat has its own Turbo Stream, named by the seat's opaque random key and the locale, subscribed only by that seat's player. After commit, a job on the `duels` queue renders `DuelView.for(duel, seat)` for each seat and pushes it to that seat's stream only. Each view carries `move_number` and the screen drops an older one. A reload renders the same view.
+  - `game_duel_seats` gains `mode`, copied from the duel. Presence is a lease on live seats only: the seat channel sets `present_until` 5 s ahead and renews it every 2 s while subscribed `[ASSUMPTION]`, a housekeeping write; `NoteDuelPresence` skips other seats and the clock reads no lease off a live seat.
+  - A player has at most one live seat seated and one invited, and one practice seat seated, each held by a partial unique index on `mode`; deferred seats are not limited. `busy?`, `seated?`, `HeldSeats`, `DuelInProgress` and `ReachableFriends` read live seats only.
+- **Costs:** the new partial indexes built concurrently, the old global ones dropped after.
 
 ### AD-56 — The server keeps the clock
 
-- **Binds:** CAP-41, CAP-42
-- **Prevents:** a move waiting forever; a time trusted from the client; an automatic move played over a real one or after the player came back; one deadline column for two seats.
+- **Binds:** CAP-41, CAP-42, CAP-52
+- **Prevents:** a shot waiting forever; a time trusted from the client; an automatic shot over a real one; an absent live player played before their 60 s; a deferred challenge with two endings; a lost deadline or bot job.
+- **Amended 2026-12-02 (duel beta):** the beta's times and the deferred deadlines.
 - **Rule:**
-  - The duel row stores `move_deadline_at` for the move awaited: 60 s to accept, 60 s to call, 45 s to answer. A practice duel gives 30 minutes per move. A seat's reconnection deadline is its `present_until` plus 60 s. The move's effective deadline is the earlier of the two for the seat that must act. The countdown on screen reads the stored times.
-  - An operation that sets a deadline enqueues after commit `Game::DuelDeadlineJob`, on the `duels` queue, for the deadline plus 2 s, with the duel token and the `move_number`. Only this job and `Game::SweepDuelDeadlinesJob` (every 10 s, in both blocks of `config/recurring.yml`) run `PlayAutomaticMove` or `LapseChallenge`, which act only when, under the duel lock, the `move_number` still matches and the effective deadline has passed.
-  - A move handed to a seat already past its reconnection deadline gets a deadline of now. Bans, deletions and going private write no duel row: a removed player's lease simply lapses.
-  - An automatic move is marked on its round.
-- **Costs:** a `duels` queue with its own worker in `config/queue.yml`.
+  - The duel row stores `move_deadline_at` for the move awaited. Live: 60 s to accept, 30 s for a staked launch, and per shot 8 s plus 3 s of impact staging from the previous shot's commit. Deferred: 48 hours from the challenge for accept, launch and the first shot together, then `shot_days` per shot. Practice: the bot's shot is due 1 s after staging; the human has no clock.
+  - A live seat whose lease is current acts by `move_deadline_at`. Once its lease lapses, the duel waits: its deadline becomes the later of `move_deadline_at` and `present_until` plus 60 s; past that, each of its shots is played at its deadline until the lease is back.
+  - Past a deadline, `LapseChallenge` ends any challenge with no shot yet, deferred included (`lapsed`, no result, no reward, both stakes released, AD-67); otherwise `PlayAutomaticShot` plays `safe_shot`.
+  - An operation that sets a deadline enqueues after commit `Game::DuelDeadlineJob` on the `duels` queue for the deadline plus 2 s, with the token and `move_number`; a deferred shot also enqueues `Game::DuelReminderJob` for 2 hours before it, which runs `Game::RemindDuelShot`, a housekeeping operation that rechecks `move_number`, writes the notice (AD-69) and publishes `Game::DuelShotReminded`. Only these jobs and `Game::SweepDuelDeadlinesJob` (every 10 s, both blocks of `config/recurring.yml`) act on deadlines, under the duel lock, when `move_number` still matches and the deadline has passed. The sweep also catches a lost job, the bot's included; jobs skip a version-1 duel.
+  - A banned or deleted player's seat has a deadline of now; the ban and deletion handlers enqueue a `DuelDeadlineJob` for each of the player's unfinished duels after commit. Their staked duels follow AD-67.
+  - Opening a deferred duel plays out the friend's last shot first: the view marks the shots the seat has not seen (`seen_move_number`).
+- **Costs:** `game_duel_seats` gains `seen_move_number`; `DuelClock`, `DuelsDue` and `DuelDeadlines.settle` learn `accepted`, the deferred first deadline and modes.
 
-### AD-57 — Duel records and the alpha's measurement read the duel tables
+### AD-57 — Rewards, records and measurement read the duel tables
 
-- **Binds:** CAP-17, CAP-20, CAP-42, CAP-51
-- **Prevents:** a reward handed out during the alpha; a record that mixes rules versions or counts practice; measurement figures computed two ways.
+- **Binds:** CAP-14, CAP-17, CAP-20, CAP-42, CAP-51
+- **Prevents:** a capsule earned twice a day or by automatic play; a record reset by a tuning change or counting practice; a head-to-head stored apart from the duels it counts; an opponent's hidden cards in an export.
+- **Amended 2026-12-02 (duel beta):** rewards and achievements turn on from rules version 2.
 - **Rule:**
-  - During the alpha the finishing move grants nothing and `GrantAchievementsJob` does not follow `Game::DuelFinished`. The `duel` pack kind (AD-7), `game_fortunes.duel_packs`, the unique index on player and `duel_day` and the duel achievement keys stay in the schema, unused, for the beta (author, 2026-11-20).
-  - Wins, losses, draws and the history read finished non-practice duels, their seats and rounds, at the current `rules_version`; they show on the player's own Duels screen only.
-  - The back-office duel page (CAP-51) reads the duel tables directly, per `rules_version`, live duels apart from practice duels, which feed only their table by `bot_archetype`; at the alpha's volume no stored figures are needed (unlike AD-51).
-  - The export lists the player's decks and duels with scores and rounds, the opponent unnamed.
+  - The finishing operation grants the winner's duel capsule (the `duel` pack kind, AD-7) when the duel is not practice, none of the winner's shots is automatic, the ending is not `removed` and the winner has no duel pack for that UTC day (the unique index on player and `duel_day`); it stores `capsule`.
+  - Records count duels since the beta, `rules_version >= 2`, whatever the tuning (author, 2026-12-02): wins, losses and draws, the head-to-head between two players, Plus beau coup (the lowest effective chance among a player's hits, seum included) and wins at 1 life are queries over finished non-practice duels and their shots, on the reading role; nothing stores them. "Staked" is read from `game_duel_stakes`.
+  - Duel achievements read the same duels and shots through `AchievementProgress` (AD-37): each kept key is restated on shots, or retired; Certified Versatility reads the recipe stored on the seat.
+  - The back-office duel page (CAP-51) reads the same tables per `rules_version`: shots per duel, KO and own-riposte KO shares, first-shooter wins, automatic shots, practice apart.
+  - The export lists the player's decks, finished duels with their shots, and stakes, the opponent unnamed; an unfinished duel appears as `DuelView.for` the player's seat. A deleted player's seat keeps its shots with no player.
 
 ### AD-58 — A buy order holds its price until it ends
 
@@ -825,7 +835,7 @@ graph TD
 - **Rule:**
   - `game_market_wanted` holds one row per player, `catalog_cards` id and reason (`goal` or `order`), unique on the three, and for `order` the order's reachable rarities (`rarities`, a `smallint[]` of tier integers written only from `Order.reaching`, null for `goal`) `[ASSUMPTION: stored so a count by edition needs no join to orders and settings]`.
   - Only `Game::Market::RefreshWanted.call(player)` writes it: it replaces the player's rows from `Game::GoalNeeds(player)`'s missing games and the player's open orders, writes none for a banned or deleted player, and publishes nothing. It runs only while its player's bank lock is held (it asserts the lock and never takes one) and inserts with `ON CONFLICT DO NOTHING`. A test refuses any other writer, as AD-41's does for the ledger.
-  - The handler of every event that changes a player's goals, custom sets, holdings or orders enqueues after commit `Game::Market::RefreshWantedJob` for each player concerned (one job per player, deduplicated while one is pending), which runs `RebuildWanted` for that player; the table may lag a commit by the queue's delay, never a pack opening's request time (author, 2026-11-20, POST /packs p95): `PackOpened`, `TradeAccepted` and `AuctionSold` (both players), `OrderServed` (both), `WantedChoicesApplied` (the seller and each buyer), `CardsEntrusted`, `ArchivePurchased`, `GoalAdded`, `GoalRemoved`, `SlotBought` with a goal, `CustomSetEdited`, `CustomSetDeleted`, `OrderPlaced`, `OrderCancelled`, `OrderExpired` and `OrderWithdrawn`.
+  - The handler of every event that changes a player's goals, custom sets, holdings or orders enqueues after commit `Game::Market::RefreshWantedJob` for each player concerned (one job per player, deduplicated while one is pending), which runs `RebuildWanted` for that player; the table may lag a commit by the queue's delay, never a pack opening's request time (author, 2026-11-20, POST /packs p95): `PackOpened`, `TradeAccepted` and `AuctionSold` (both players), `OrderServed` (both), `WantedChoicesApplied` (the seller and each buyer), `CardsEntrusted`, `ArchivePurchased`, `GoalAdded`, `GoalRemoved`, `SlotBought` with a goal, `CustomSetEdited`, `CustomSetDeleted`, `OrderPlaced`, `OrderCancelled`, `OrderExpired`, `OrderWithdrawn` and a staked `DuelFinished` (both players, AD-67).
   - `Game::Market::RebuildWanted(player:)`, an `ApplicationOperation`, takes the bank lock, calls `RefreshWanted` and publishes nothing, a housekeeping write (AD-10). `Catalog::SeasonPublished`'s handler enqueues after commit `Game::Market::RebuildAllWantedJob` (queue `default`), which runs it for every player not removed, one per transaction, as `HealBanksJob` runs its operations (AD-7); the release runs the same job as a data step of its deploy. `Accounts::PlayerUnbanned`'s `Game` handler enqueues after commit `Game::Market::RebuildWantedJob`, which runs it for that player.
   - A test compares `game_market_wanted` with a fresh `RefreshWanted` after every path that changes goals without `GoalRemoved`: goal completion, the season's goal removal and the custom set cascade.
   - Two queries read it, both skipping banned and deleted players and the given player, and both counting a `goal` row at every rarity and an `order` row at its `rarities` only: `WantingPlayers(card_season, except:)`, for the wanted notices' handler only, and `WantedCounts(card_ids, except: viewer)`, the distinct players per card and rarity. Pages get counts only; the player's own rows (the VOULUE tag, the market's wanted filter and its count) are read for their owner alone.
@@ -850,7 +860,7 @@ graph TD
 - **Prevents:** an alt's order shown to its main account as the price to beat; a tie computed two ways; a tie shown to a player; an Archive round trip between alts going unseen; staff data naming a deleted account.
 - **Rule:**
   - `RefreshAltSignals` also replaces `game_market_tied_accounts` in its transaction (AD-48): one row per pair and signal, the lower account id first (checked), with the facts behind it. A pair is tied when a pair signal names it: one-way trades, sales outside price and minimum-price sales, the ties `bids_on_tied_seller` already reads. Served orders join the sale signals before the ties are computed; `archive_purchase_of_tied_deposit` and `order_sale_to_tied_buyer` read ties and make none. The refresh drops deleted accounts (`without_deleted_accounts`), and `ReleasePlayer` deletes a deleted account's rows (AD-46).
-  - The rows are staff data, never shown or named to a player. Server-side, `Game::Market::BestVisibleOrder(card, viewer)` reads them: the order form's best other order on the game, open, placed more than an hour ago, its owner neither banned nor deleted nor the viewer nor tied to the viewer; it returns a price only `[ASSUMPTION: the hour is a constant of the query, as the signal thresholds are of AltSignals]`.
+  - The rows are staff data, never shown or named to a player. Server-side, the stake operations refuse a tied pair with a reason that names no tie (AD-67), and `Game::Market::BestVisibleOrder(card, viewer)` reads them: the order form's best other order on the game, open, placed more than an hour ago, its owner neither banned nor deleted nor the viewer nor tied to the viewer; it returns a price only `[ASSUMPTION: the hour is a constant of the query, as the signal thresholds are of AltSignals]`.
   - A new signal, `archive_purchase_of_tied_deposit`: an Archive purchase within `MARKET_WINDOW_DAYS` of an edition whose deposit row of an account tied to the buyer was updated within the same window `[ASSUMPTION: a deposit row's updated_at is its last entrustment, the only time stored per player and edition]`.
   - The sale signals read served orders as sales beside sold listings, and a direct sale to an order of an account tied to the seller is the signal `order_sale_to_tied_buyer` `[ASSUMPTION: the signal's name and its reading of served orders; the decisions name only the Archive signal]`.
 - **Costs:** `AltSignals::SIGNALS`, which `AltSignal` validates against, gains the two signals, each with its label in both locales.
@@ -889,11 +899,58 @@ graph TD
   - No database id appears in the dialog or the metrics (AD-15).
 - **Costs:** snapshot copy each Monday by `Game::SnapshotStandingsJob`; the 12-week series has no point before the first snapshot.
 
+### AD-67 — A stake is a reservation the finish settles
+
+- **Binds:** CAP-53, CAP-11
+- **Prevents:** a staked card traded or sold during the duel; a pot paid twice, one way or not at all; a stake left reserved after its challenge ended; a refusal the challenger can see; a double-or-nothing duel and its trade both settling; a tie shown to a player.
+- **Rule:**
+  - `game_duel_stakes` holds one row per staked card-season and side: duel, side, card-season, quantity, at most 4 card-seasons per side and at least 1 on each, as an AD-8 proposal side (author, 2026-12-02). Cards only; no ledger entry, stamp or commission.
+  - `ChallengeFriend` with a stake reserves the challenger's side as AD-8 reserves an offer; `AcceptChallenge` reserves the friend's side from free copies (`quantity - reserved`) under both bank locks (AD-10), else fails `:stake_unavailable` and changes nothing. A staked `AcceptChallenge` moves the duel to `accepted`; `LaunchDuel` rechecks friendship, `open_to_friends?` and ties, then starts it; `WithdrawChallenge` ends it.
+  - Every end before the start (cancel, withdraw, lapse, unfriending, going private, a tie, a deletion) runs one step, `ReleaseStakes`, which releases what each side has reserved.
+  - A refusal is silent: `RefuseChallenge` stores `refused_at` on the friend's seat and publishes an event only the friend's surfaces hear; at the deadline `LapseChallenge` ends it `lapsed`. Nothing the challenger reads differs from no answer.
+  - The operation that finishes a staked duel moves the loser's side to the winner through `MoveHoldings`, with what a trade receipt runs (the published season, the pending allocation, set tiers with `reached_by: "trade"`, unheld showcase entries removed), and releases the winner's side; a draw releases both. `DuelFinished` joins AD-61's wanted-refresh events for both players. The pot is not in the feed `[ASSUMPTION]`.
+  - A deleted player's staked duel settles at deletion, before `ReleasePlayer` deletes holdings: the deleted side goes to the opponent, the opponent's side is released, the duel finishes with ending `removed` and no capsule (author, 2026-12-02); a staked challenge not started ends through `ReleaseStakes`. A banned player's duel plays out and settles as any other.
+  - Double-or-nothing: `ChallengeFromTrade(trade)`, by the player who received the current proposal, stakes its request as the challenger's side and its offer as the friend's, stores the trade and the proposal on the duel, and fails `:open_request` when a side is empty. The offer stays reserved by the trade; `AcceptChallenge` locks the trade row before the duel, fails `:trade_changed` unless the trade is open at the stored proposal, and moves that reservation to the stake. While the challenge is open, `AcceptTrade` and `CounterTrade` fail `:in_duel`, and cancelling or expiring the trade ends the challenge. `LaunchDuel` closes the trade (`duelled`); a refusal or a lapse leaves the trade open at its terms.
+  - Accounts tied in `game_market_tied_accounts` (AD-63) cannot stake against each other: a staked `ChallengeFriend`, `ChallengeFromTrade`, `AcceptChallenge` or `LaunchDuel` fails `:stake_unavailable`, a reason that names no tie; screens do not differ by tie. Settled stakes feed `RefreshAltSignals` as one-way transfers `[ASSUMPTION]`.
+- **Costs:** `Game::ReservedCopies` gains the at-stake share ("En jeu"); `game_trades` gains the status `duelled`; `ReleasePlayer` deletes stakes after settling.
+
+### AD-68 — Seum is a gauge per friend that one duel holds at a time
+
+- **Binds:** CAP-54
+- **Prevents:** one full gauge spent in two duels; seum spent by the game; a gauge read in two places.
+- **Rule:**
+  - `game_duel_seum` holds one row per player and opponent (directed): `notches` 0 to 3 and `held_by`, a duel or none. The finishing operation of a staked duel first frees this duel's holds, then raises the loser's notches against the winner by 1, capped at 3, and empties the winner's against the loser.
+  - When a seat commits (AD-54) against a friend with a full gauge that no duel holds, the seat takes it: `held_by` is set and the seat's `seum_ready` is true. `Shoot(seum: true)` requires `seum_ready`, clears it and sets the gauge to 0 and free, in the shot's transaction; an automatic or bot shot never spends it. A duel that ends with it unspent, or never starts, frees the gauge, still full.
+  - Seum rows are locked after the seats in AD-10's order. Rows stay when a friendship ends `[ASSUMPTION]`; `ReleasePlayer` deletes the rows naming the player on either side.
+- **Costs:** the table; `seum_ready` on seats; `seum` on shots.
+
+### AD-69 — Deferred duels tell the player through notices
+
+- **Binds:** CAP-52
+- **Prevents:** a deferred turn the player never hears of; a bell holding one line per shot; a push sent before commit; a refusal reaching the challenger.
+- **Rule:**
+  - `game_duel_notices` holds at most one line per player and deferred duel (unique), replaced as the duel moves: challenge received, your shot, the 2-hour reminder, staked challenge to launch, challenge lapsed for its sender, duel finished. The operations write it in their transaction; the bell hides it through `MarkBellRead` keys like every bell line. It replaces `DuelLine` for deferred duels; a live duel keeps its resume line.
+  - Device pushes follow AD-44's path: the web-layer subscriber hears the deferred duel's events (sent, accepted, shot, `DuelShotReminded`, lapsed, finished) and adds the push to an `AfterCommitBatch`. A refusal sends nothing to the challenger. A live duel sends no push.
+  - The DUELS tab count is one query over À VOUS DE JOUER's rows.
+- **Costs:** a notice kind in the bell's union and the subscriber's map; `ReleasePlayer` deletes the player's notices.
+
+### AD-70 — The duel beta ships in one order
+
+- **Binds:** CAP-39, CAP-40, CAP-41, CAP-42
+- **Prevents:** decked copies reserved forever; old code and new code each changing `reserved`; an alpha duel left with no engine; a check or index dropped before its rows; a queued job naming a removed class.
+- **Rule:**
+  - Before the deploy, a read-only count in production of decked editions whose holding has `reserved < 1`.
+  - 1. Expand migrations: the new columns and tables of AD-52 to AD-69, per-version and slot checks `NOT VALID`, new indexes concurrently, the `duel_bots` queue.
+  - 2. A data step before the new code takes traffic, as AD-37's backfill, one player per transaction under the bank lock: every version-1 duel not ended becomes `lapsed` (challenged) or `cancelled` (active), with no result or reward and its seats `left`; `reserved` drops by 1 for each edition in the player's alpha decks (`WHERE reserved >= 1`, rows skipped reported), then the alpha decks are deleted and the three game deck rows created; then, once, every published season's ATQ and DEF and the deletion of `duel_stats` feed entries.
+  - 3. The new code, with the removed job classes kept as no-ops for one release and an announcement that decks were replaced; then the checks validated.
+  - 4. A later release contracts: `game_duel_stats`, `practice`, `bot_archetype`, `forfeited_by`, the old seat indexes, the `duel_stats` feed kind and its checks and index.
+- **Costs:** two releases; the step's report read before validating.
+
 ## Consistency Conventions
 
 | Concern | Convention |
 | --- | --- |
-| Unfinished features | A feature ships to every player, labelled (ALPHA) while it is tested; there is no runtime feature switch. A release that must not show a feature does not merge it. |
+| Unfinished features | A feature ships to every player, labelled (ALPHA or BÊTA) while it is tested; there is no runtime feature switch. A release that must not show a feature does not merge it. |
 | Naming: tables | Prefixed by pack: `catalog_cards`, `game_holdings`, `accounts_players`, `steam_apps`. |
 | Naming: operations | `Pack::VerbNoun`: `Game::OpenPack`, `Game::AcceptTrade`, `Catalog::PublishSeason`. |
 | Naming: events | `Pack::NounVerbed`, past tense: `Game::PackOpened`, `Game::SetCompleted`, `Accounts::PlayerDeleted`. |
@@ -1052,17 +1109,17 @@ gameble/
 | CAP-4 Packs | `Game`, booster screen | AD-3, AD-6, AD-7, AD-16, AD-23, AD-30, AD-31 |
 | CAP-5 Reveal | booster screen, image filter | AD-7, AD-16, AD-17, AD-23, AD-27, AD-30, AD-31 |
 | CAP-6 Collection and sets | `Game` (holdings, set tiers), `Catalog` (sets, theme list) | AD-5, AD-6, AD-10, AD-11, AD-26, AD-35 |
-| CAP-7 Card face and detail | web layer, `Catalog`, `Game` (editions owned) | AD-5, AD-11, AD-15, AD-16, AD-18 |
+| CAP-7 Card face and detail | web layer, `Catalog`, `Game` (editions owned) | AD-5, AD-11, AD-15, AD-16, AD-18, AD-53 |
 | CAP-8 Profile and visibility | web layer, `Accounts`, `Game` | AD-8, AD-11, AD-13, AD-14, AD-15, AD-24 |
 | CAP-9 Share link | web layer, `Catalog` (preview image) | AD-15, AD-17, AD-21, AD-39 |
 | CAP-10 Friends and invitations | `Game` | AD-3, AD-8, AD-13, AD-15 |
-| CAP-11 Trades and suggestions | `Game`, trade board screen | AD-6, AD-8, AD-13, AD-16, AD-30, AD-31, AD-38 |
+| CAP-11 Trades and suggestions | `Game`, trade board screen | AD-6, AD-8, AD-13, AD-16, AD-30, AD-31, AD-38, AD-67 |
 | CAP-12 Weekly goal | `Game` | AD-7, AD-9, AD-10, AD-13 |
 | CAP-13 Feed and Friends tab | `Game` | AD-10, AD-11, AD-13, AD-14, AD-42, AD-45, AD-49 |
-| CAP-14 Data controls | `Accounts`, `Game` (by event), web layer (export) | AD-10, AD-13, AD-14 |
+| CAP-14 Data controls | `Accounts`, `Game` (by event), web layer (export) | AD-10, AD-13, AD-14, AD-57, AD-67 |
 | CAP-15 Reports and moderation | `Accounts`, back-office | AD-14 |
 | CAP-16 Daily bonus | `Game` | AD-7, AD-9 |
-| CAP-17 Achievements | `Game`, booster screen (reveal mode) | AD-9, AD-10, AD-25, AD-37 |
+| CAP-17 Achievements | `Game`, booster screen (reveal mode) | AD-9, AD-10, AD-25, AD-37, AD-57 |
 | CAP-18 Signed-out visit | web layer, `Game` | AD-11, AD-14 |
 | CAP-19 Repost | `Game` | AD-3, AD-10, AD-13 |
 | CAP-20 Card backs | `Game`, booster screen | AD-9, AD-10, AD-16, AD-25, AD-30 |
@@ -1082,18 +1139,21 @@ gameble/
 | CAP-36 Indicators and alerts | back-office, `Game::Market` | AD-18, AD-40, AD-41, AD-42, AD-48, AD-50, AD-51 |
 | CAP-37 Alt-account signals | back-office, `Game::Market` | AD-40, AD-48, AD-59, AD-60, AD-63 |
 | CAP-38 Economy page | web layer, back-office, `Game::Market` | AD-11, AD-14, AD-16, AD-18, AD-40, AD-47, AD-48, AD-51 |
-| CAP-39 Duel stats | `Game` (duel stats), card detail, feed | AD-5, AD-10, AD-13, AD-53 |
-| CAP-40 Decks | `Game` (decks, holdings), deck editor | AD-6, AD-10, AD-15, AD-52, AD-53, AD-62 |
-| CAP-41 Live duels | `Game` (duels), `Accounts` (reachability), duel screens | AD-10, AD-13, AD-14, AD-15, AD-30, AD-49, AD-54, AD-55, AD-56 |
-| CAP-42 Duel record (alpha) | `Game` (duels) | AD-54, AD-57 |
+| CAP-39 Duel values | `Catalog` (card-season columns), every card face, card detail | AD-5, AD-53, AD-70 |
+| CAP-40 Decks | `Game` (decks), deck editor, Deck tag | AD-10, AD-15, AD-52, AD-53, AD-62, AD-70 |
+| CAP-41 Live duels | `Game` (duels), `Accounts` (reachability), duel screens | AD-10, AD-13, AD-14, AD-15, AD-30, AD-49, AD-54, AD-55, AD-56, AD-70 |
+| CAP-42 Duel rewards and record | `Game` (duels), packs, achievements, profile | AD-7, AD-37, AD-54, AD-57 |
 | CAP-44 Wanted cards | `Game::Market` (wanted table), market, card detail, bell | AD-10, AD-11, AD-35, AD-44, AD-46, AD-61 |
 | CAP-45 Selling wanted cards from Confier | `Game::Market`, Confier wanted table | AD-40, AD-41, AD-43, AD-59, AD-61 |
 | CAP-46 Buy orders | `Game::Market`, order form, recurring job | AD-10, AD-40, AD-41, AD-42, AD-46, AD-50, AD-58, AD-63 |
 | CAP-47 Direct sale to an order | `Game::Market`, listing form, Confier wanted table | AD-10, AD-41, AD-44, AD-45, AD-47, AD-49, AD-59 |
 | CAP-48 Archive shop | `Game::Market`, shop screen, market search | AD-10, AD-41, AD-42, AD-43, AD-45, AD-60, AD-63 |
 | CAP-49 Capacity slots | `Game` (capacity), `Game::Market::Ledger` | AD-35, AD-41, AD-42, AD-52, AD-62 |
-| CAP-50 Practice duel | `Game` (duels) | AD-54, AD-56 |
-| CAP-51 Alpha measurement | `Game` (duels), back-office | AD-54, AD-57 |
+| CAP-50 Practice duel | `Game` (duels, bot planner, `duels` queue) | AD-52, AD-54, AD-56 |
+| CAP-51 Duel measurement | `Game` (duels), back-office | AD-54, AD-57 |
+| CAP-52 Deferred duels | `Game` (duels, notices), bell, device push | AD-44, AD-54, AD-55, AD-56, AD-69 |
+| CAP-53 Stakes and double-or-nothing | `Game` (duels, holdings, trades) | AD-6, AD-8, AD-10, AD-54, AD-63, AD-67 |
+| CAP-54 Seum | `Game` (duels) | AD-54, AD-68 |
 | Legal page | web layer | AD-18 |
 
 ## Deferred
@@ -1127,6 +1187,9 @@ gameble/
 - **Ledger partitioning:** decide when the entries table passes 50 million rows.
 - **Later economy charts:** an edition compared with the game's other editions, market volume, the week's largest rises and falls with sparklines, a player's collection value over time and their own PiCoin flows, and a Lorenz curve in the back-office. Market-wide ones extend `EconomySeries` and the snapshot. Per-player ones need per-player daily rows, and a rule for cards with no sale, designed in an update run before they are built.
 - **Native apps:** a later version. Seasons after the first are carried by AD-5's holding rule and CAP-23's allocation.
-- **Ranked and deferred duels (CAP-43, `duel-rules.md` › Later):** designed in an update run after 1.4 is tested; AD-54's operations and AD-56's deadlines are their starting point.
+- **Ranked duels (CAP-43, `duel-rules.md` › Later):** parked until the player count can fill a queue; AD-54's rules and AD-56's clock are their starting point.
+- **Duel tuning after the beta:** lives, budget, the seum bonus and the times are values of a `DuelRules` version (AD-54); a change is a new version, and AD-57's page measures it.
+- **Deck building cost:** `DeckBuilder`'s three knapsacks per deck list render and per commit (AD-52), measured on the largest collection before the beta ships; precomputing game decks on a holdings change is the fallback.
+- **Seat lease timing:** 5 s ahead every 2 s (AD-55) is a first setting; revisit once Solid Cable's load with live duels is measured.
 - **Live duel load:** Solid Cable and one scheduled job per deadline until measured otherwise; AD-12 makes a dedicated backend a configuration change.
 - **Pioneer (`later-roadmap.md`):** `game_first_discoveries` already keeps the discovering player per card-season through a deletion (AD-14), so the feature needs no migration; the web layer composes the card detail with that player's name through AD-49's component.

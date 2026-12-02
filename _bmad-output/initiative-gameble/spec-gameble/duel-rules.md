@@ -16,7 +16,7 @@ Rules of the duel (CAP-39 to CAP-43, CAP-50 to CAP-54). Sources: `../forge-casua
 - The game creates three decks from the collection, in the three free slots: **Les stars** (attack), **Les cultes** (defence) and **L'équilibré**, each ordered shields first (highest DEF at the head of the queue). It rebuilds them when a challenge starts, until the player edits them. Like any deck they can be renamed, edited and deleted.
 - Up to 5 named decks; decks 4 and 5 are bought (CAP-49). A new deck starts from one of the three game recipes or a copy of an existing deck, never empty.
 - A deck is edited one change at a time: swap a card for one that keeps the deck within budget, or move a card in the queue.
-- A deck never blocks a copy: the trade, sale and entrust screens and the market tag a card in a deck and name its decks, so the player sees it will change a deck before trading it, without taking it out first. A card that leaves the collection is replaced in its deck by the player's best card that fits the budget, and the player is told at their next challenge.
+- A deck never blocks a copy: the trade, sale and entrust screens and the market tag a card in a deck and name its decks, so the player sees it will change a deck before trading it, without taking it out first. A card that leaves the collection leaves its edited decks: when the player still owns another edition of that game, it takes the card's place if the deck stays within budget; otherwise the deck has an empty place and cannot duel until the player fills it (author, 2026-12-02). A game deck the player has not edited is rebuilt at the next challenge.
 - Shields first is the default order: a high-DEF card that shoots and misses takes little riposte, and shields first beats strongest first (highest ATQ + DEF at the head) 51-53 %. Order weighs only 2-3 points; the skill lives in the shot (measured with DEF 1-10).
 
 ## Starting a duel
@@ -24,7 +24,7 @@ Rules of the duel (CAP-39 to CAP-43, CAP-50 to CAP-54). Sources: `../forge-casua
 - Duels are between friends only; a private player cannot duel (CAP-8).
 - **Live:** a player challenges an online friend with one of their decks; the friend has 60 seconds to accept with a deck of theirs, or refuses. One live duel in progress at a time, beside any number of deferred duels. Two friends in the same room duel live.
 - **Deferred:** a player challenges a friend, online or not, choosing 1, 2 or 3 days per move. Unless the friend accepts with a deck and the first shot is made within 48 hours, the challenge is cancelled with no result or reward.
-- A challenge may carry a stake (Stakes, below). Both decks are frozen as copies when the duel starts.
+- A challenge may carry a stake (Stakes, below). Each player's deck is frozen as a copy when they send or accept the challenge (author, 2026-12-02): the deck the other player was shown is the deck they meet.
 
 ## A duel
 
@@ -37,7 +37,7 @@ Rules of the duel (CAP-39 to CAP-43, CAP-50 to CAP-54). Sources: `../forge-casua
 - The duel ends at 0 life (KO), the shooter's own riposte included. When both players have no card left, the higher life wins; equal life is a draw.
 - **The hit roll is the only chance in a duel, and it is honest:** the chance shown is the true chance, with no bounds, smoothing or help. With ATQ 1-10 against DEF 1-5 it runs from 17 % to 91 %.
 - A KO by a hit always has more than 50 % chance (overflow needs ATQ above DEF) or hits an exposed player; the long-shot miracle is taking down the opponent's best card.
-- Card values, decks and seum are frozen at the duel's start; a trade, sale or deck edit never changes a duel in progress.
+- Card values, decks and seum are frozen when each player commits to the duel; a trade, sale or deck edit never changes a duel in progress.
 
 Checked by simulation on 2026-12-02 on the production catalog and real collections (the 18 largest, 120 newcomers of 150 cards), decks built at their best within the budget, between two thinking players (each plays 32 endings of every option and keeps the shot that wins most, never seeing the hidden queue), three runs of 1,200 to 2,400 duels: a thinking player beats a safe instinct (who never takes a shot showing "Raté : K.-O." when another exists, then the highest chance) 59.6 %, about the skill edge of the best players in card games with chance (55-65 %); the first 6 shots hit 61 % and 88 % of hits cost life; KO 75 %, 9.4 shots, draws 2 %; the first shooter 49.9 %; about 1 duel in 7 is lost on the shooter's own riposte; a newcomer against a veteran 48 %. With DEF 1-5 the first shot is an edge: equal life gives the first shooter 47-48 %, one life less for the second 50 %, three less 57 %. Without the riposte, real decks polarise into walls and cannons, the obvious shot is almost always right and skill falls to 50-58 %.
 
@@ -49,11 +49,11 @@ Rejected on that evidence: DEF 1-10 (walls at the front, see Cards); DEF costing
 - On timeout the game plays the safe instinct shot: never one showing "Raté : K.-O." when another exists, then the highest chance, the most damage, the smallest riposte, then the shooter card and the target nearest the front.
 - A disconnected live player has 60 seconds to return while the duel waits; then the game plays each of their shots as on timeout until they return. No duel is won by forfeit.
 - Deferred: past a move's deadline the game plays it as on a live timeout. The player is told it is their turn by the bell and a push notification, and reminded once when 2 hours remain. Opening the duel first plays out the friend's last shot.
-- A banned or deleted player's duel in progress finishes by automatic play; a stake goes to the winner as in any duel.
+- A banned player's duel in progress finishes by automatic play, its stake settled as in any duel. A deleted player's staked duel ends at the deletion: their stake goes to the opponent, who takes back their own, with no capsule (author, 2026-12-02); an unstaked one finishes by automatic play.
 
 ## Stakes (CAP-53)
 
-- A stake is optional. A challenge may carry one, composed like a trade proposal (CAP-11): the challenger picks both sides, up to 4 different cards per side, at least one card on each side, cards only, never PiCoins. Any pot both players accept is allowed, however lopsided.
+- A stake is optional. A challenge may carry one, composed like a trade proposal (CAP-11): the challenger picks both sides, up to 4 different cards per side, each with a quantity as in a trade (author, 2026-12-02), at least one card on each side, cards only, never PiCoins. Any pot both players accept is allowed, however lopsided.
 - Before accepting, both players see the two stakes side by side with each card's rarity and Prix moyen, and both decks' ATQ and DEF.
 - Both players accept explicitly; refusal is free and silent: the challenger cannot tell it from no answer. Once the friend accepts with a deck, the challenger sees that deck's 8 cards with their ATQ and DEF, never their order, and starts the duel or withdraws: within 30 seconds live, within the challenge's 48 hours deferred. There is no daily cap and no cooldown.
 - The challenger's staked copies are reserved when the challenge is sent, the friend's when they accept, as trade offers are reserved; a staked copy is a free copy and stays locked until the duel ends.
@@ -72,7 +72,7 @@ Rejected on that evidence: DEF 1-10 (walls at the front, see Cards); DEF costing
 
 - A player's first win of the UTC day gives a duel capsule (3 cards at the daily bonus odds, CAP-16), whatever the duel, staked or not, live or deferred, only if the game played none of the winner's moves; practice never gives one. The day is the UTC day the duel ends. Two friends trading wins earn one capsule each a day; accepted, and watched (CAP-51).
 - Duel achievements and the Duelliste back (`achievements.md`) read finished duels under these rules; alpha duels never count.
-- The player's Duels screen and public profile show wins, losses and draws against players under the rules in force. Each friendship shows its head-to-head ("Vous 7 – 4 Léo"), counting duels under the rules in force, on the friend's profile and when challenging, beside the seum gauge. Practice never counts.
+- The player's Duels screen and public profile show wins, losses and draws against players since the beta, whatever later tuning changes (author, 2026-12-02). Each friendship shows its head-to-head ("Vous 7 – 4 Léo"), counting duels since the beta, on the friend's profile and when challenging, beside the seum gauge. Practice never counts.
 - The profile shows the player's Plus beau coup (the lowest-odds hit they landed) and their wins at 1 life (Victoire à 1 PV).
 - Every change to these rules raises the rules version stored on each duel (CAP-51).
 - Decks, duel history and stakes are in the player's export (CAP-14) and deleted with the account; an opponent's history then reads "anonyme".
