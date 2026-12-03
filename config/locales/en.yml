@@ -2242,6 +2242,7 @@ en:
       queue_titles: "Queue: %{titles}"
       result:
         best: Best shot
+        final_lives: Final life
         kicker: End of the duel
         lives_after: HP after the shot
         replay: PLAY AGAIN

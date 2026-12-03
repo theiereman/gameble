@@ -1,7 +1,7 @@
 <%# locals: (board:, name:) %>
 <% best = board.best_shot %>
 <section id="duel-result" class="duel-result duel-result--board" data-outcome="<%= board.outcome %>" data-duel-target="result" aria-labelledby="duel-result-heading">
-  <div class="duel-result__head">
+  <%= render PanelComponent.new(tag: :header, brackets: true, class: "duel-result__head") do %>
     <div class="duel-result__title">
       <p class="duel-result__kicker"><%= t("duels.shooting.result.kicker") %></p>
       <h2 id="duel-result-heading" class="duel-result__heading" tabindex="-1">
@@ -10,20 +10,21 @@
       </h2>
       <p class="duel-result__how"><%= duel_ending_line(board) %></p>
     </div>
+    <div class="duel-result__final">
+      <p class="duel-result__kicker"><%= t("duels.shooting.result.final_lives") %></p>
+      <p class="duel-result__lives">
+        <span class="visually-hidden"><%= t("duels.shooting.final_lives", mine: board.mine.life, theirs: board.theirs.life) %></span>
+        <span class="duel-result__life" data-owner="mine" aria-hidden="true"><small><%= t("duels.shooting.you") %></small><%= t("duels.shooting.life", life: [ board.mine.life, 0 ].max) %></span>
+        <span class="duel-result__dash" aria-hidden="true">–</span>
+        <span class="duel-result__life" data-owner="theirs" aria-hidden="true"><small><%= name %></small><%= t("duels.shooting.life", life: [ board.theirs.life, 0 ].max) %></span>
+      </p>
+      <% if board.practice %><p class="duel-result__margin"><%= t("duels.shooting.practice_counts_nothing") %></p><% end %>
+    </div>
     <div class="duel-result__actions">
       <% if board.practice %><%= render ButtonComponent.new(href: duel_practice_path, method: :post) do %><%= t("duels.shooting.result.replay") %><% end %><% end %>
       <%= render ButtonComponent.new(variant: :link, href: duels_path) do %><%= t("duels.shooting.back_to_duels") %><% end %>
       <%= render "duels/feedback_link" %>
     </div>
-  </div>
-  <%= render PanelComponent.new(class: "duel-result__score") do %>
-    <p class="duel-result__lives">
-      <span class="visually-hidden"><%= t("duels.shooting.final_lives", mine: board.mine.life, theirs: board.theirs.life) %></span>
-      <span class="duel-result__life" data-owner="mine" aria-hidden="true"><small><%= t("duels.shooting.you") %></small><%= t("duels.shooting.life", life: [ board.mine.life, 0 ].max) %></span>
-      <span class="duel-result__dash" aria-hidden="true">–</span>
-      <span class="duel-result__life" data-owner="theirs" aria-hidden="true"><small><%= name %></small><%= t("duels.shooting.life", life: [ board.theirs.life, 0 ].max) %></span>
-    </p>
-    <% if board.practice %><p class="duel-result__margin"><%= t("duels.shooting.practice_counts_nothing") %></p><% end %>
   <% end %>
   <div id="duel-capsule-line"><%= render "duels/capsule", capsule: board.capsule if board.capsule %></div>
   <% if board.shots.any? %>

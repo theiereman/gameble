@@ -2,7 +2,8 @@
    two lanes, the player's on the left in lime and the other side's on the right in salmon. ---- */
 
 .duel-result__head,
-.duel-result__title {
+.duel-result__title,
+.duel-result__final {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -10,8 +11,38 @@
 }
 
 .duel-result__head {
-  gap: var(--space-4);
+  --result-ink: var(--color-text-bright);
+
+  gap: var(--space-5);
   width: 100%;
+  padding: var(--space-6) var(--space-5);
+  background:
+    repeating-linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--result-ink) 7%, transparent) 0 12px,
+      transparent 12px 24px
+    ),
+    var(--color-panel);
+  box-shadow:
+    inset 0 6px 0 var(--result-ink),
+    inset 0 0 0 2px color-mix(in srgb, var(--result-ink) 45%, var(--color-line-soft)),
+    0 var(--space-2) 0 var(--color-outline);
+}
+
+.duel-result[data-outcome="win"] .duel-result__head {
+  --result-ink: var(--color-gold);
+}
+
+.duel-result[data-outcome="loss"] .duel-result__head {
+  --result-ink: var(--color-danger-text);
+}
+
+.duel-result__head .duel-result__verdict {
+  font: var(--font-banner);
+}
+
+.duel-result__final .duel-result__lives {
+  font: var(--font-count-large);
 }
 
 .duel-result__details {
@@ -67,37 +98,19 @@
   text-align: left;
 }
 
-.duel-tally__bar {
-  display: block;
-  width: 100%;
-  height: 6px;
-  margin-top: 2px;
-  appearance: none;
-  border: 0;
-  background: var(--color-panel-raised);
+.duel-tally__gauge {
+  margin-top: var(--space-1);
 }
 
-.duel-tally__value[data-owner="mine"] > .duel-tally__bar {
+.duel-tally__value[data-owner="mine"] > .duel-tally__gauge {
   direction: rtl;
 }
 
-.duel-tally__bar::-webkit-progress-bar {
-  background: var(--color-panel-raised);
-}
-
-[data-owner="mine"] > .duel-tally__bar::-webkit-progress-value {
+.duel-tally__value[data-owner="mine"] .gauge__segment--lit {
   background: var(--color-lime);
 }
 
-[data-owner="theirs"] > .duel-tally__bar::-webkit-progress-value {
-  background: var(--color-danger-text);
-}
-
-[data-owner="mine"] > .duel-tally__bar::-moz-progress-bar {
-  background: var(--color-lime);
-}
-
-[data-owner="theirs"] > .duel-tally__bar::-moz-progress-bar {
+.duel-tally__value[data-owner="theirs"] .gauge__segment--lit {
   background: var(--color-danger-text);
 }
 
@@ -163,9 +176,16 @@
   }
 
   .duel-result__head {
-    flex-direction: row;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    padding: var(--space-6) var(--space-7);
+  }
+
+  .duel-result__head .duel-result__actions {
+    flex-direction: column;
     align-items: flex-end;
-    justify-content: space-between;
+    justify-self: end;
   }
 
   .duel-result__head .duel-result__title,
@@ -179,6 +199,11 @@
     grid-template-columns: minmax(280px, 360px) minmax(0, 1fr);
     align-items: start;
     gap: var(--space-6);
+  }
+
+  .duel-result__details > .duel-tally {
+    position: sticky;
+    top: var(--space-5);
   }
 
   .duel-result__lanes {
@@ -198,6 +223,7 @@
   .duel-result__shot-list {
     display: grid;
     grid-template-columns: 1fr 1fr;
+    grid-auto-flow: row dense;
     gap: var(--space-3) var(--space-4);
   }
 

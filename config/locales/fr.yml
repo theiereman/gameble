@@ -5066,6 +5066,7 @@ fr:
       queue_titles: "File : %{titles}"
       result:
         best: "Plus beau coup"
+        final_lives: "PV finaux"
         kicker: "Fin du duel"
         lives_after: "PV après le tir"
         replay: "REJOUER"

@@ -20,12 +20,12 @@
         <tr>
           <td class="duel-tally__value" data-owner="mine" data-ahead="<%= ours > yours %>">
             <%= percent ? t("duels.shooting.figure.chance", percent: ours) : ours %>
-            <progress class="duel-tally__bar" max="<%= top %>" value="<%= ours %>" aria-hidden="true"></progress>
+            <%= render GaugeComponent.new(lit: GaugeComponent.lit(ours, top), class: "duel-tally__gauge") %>
           </td>
           <th scope="row" class="duel-tally__label"><%= t("duels.shooting.result.tally.#{key}") %></th>
           <td class="duel-tally__value" data-owner="theirs" data-ahead="<%= yours > ours %>">
             <%= percent ? t("duels.shooting.figure.chance", percent: yours) : yours %>
-            <progress class="duel-tally__bar" max="<%= top %>" value="<%= yours %>" aria-hidden="true"></progress>
+            <%= render GaugeComponent.new(lit: GaugeComponent.lit(yours, top), class: "duel-tally__gauge") %>
           </td>
         </tr>
       <% end %>
