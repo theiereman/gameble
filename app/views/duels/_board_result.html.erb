@@ -31,7 +31,7 @@
   <div class="duel-result__details">
     <%= render "duels/result_tally", board:, name: %>
     <section class="duel-result__shots" aria-labelledby="duel-result-shots-heading">
-      <h3 id="duel-result-shots-heading" class="duel-result__kicker"><%= t("duels.shooting.result.shots") %></h3>
+      <h3 id="duel-result-shots-heading" class="visually-hidden"><%= t("duels.shooting.result.shots") %></h3>
       <p class="duel-result__lanes" aria-hidden="true"><span data-owner="mine"><%= t("duels.shooting.you") %></span><span data-owner="theirs"><%= name %></span></p>
       <ol class="duel-result__shot-list">
         <% board.shots.each_with_index do |entry, position| %>
