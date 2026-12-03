@@ -22,8 +22,8 @@
     </div>
     <div class="duel-result__actions">
       <% if board.practice %><%= render ButtonComponent.new(href: duel_practice_path, method: :post) do %><%= t("duels.shooting.result.replay") %><% end %><% end %>
-      <%= render ButtonComponent.new(variant: :link, href: duels_path) do %><%= t("duels.shooting.back_to_duels") %><% end %>
-      <%= render "duels/feedback_link" %>
+      <%= render ButtonComponent.new(variant: board.practice ? :secondary : :primary, href: duels_path) do %><%= t("duels.shooting.back_to_duels") %><% end %>
+      <%= render ButtonComponent.new(variant: :secondary, href: new_feedback_path(feature: "duels")) do %><%= t("duels.feedback") %><% end %>
     </div>
   <% end %>
   <div id="duel-capsule-line"><%= render "duels/capsule", capsule: board.capsule if board.capsule %></div>

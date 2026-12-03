@@ -99,6 +99,7 @@
 }
 
 .duel-tally__gauge {
+  grid-template-columns: repeat(10, 1fr);
   margin-top: var(--space-1);
 }
 
@@ -183,9 +184,14 @@
   }
 
   .duel-result__head .duel-result__actions {
-    flex-direction: column;
-    align-items: flex-end;
+    display: grid;
+    grid-template-columns: minmax(220px, max-content);
+    gap: var(--space-3);
     justify-self: end;
+  }
+
+  .duel-result__head .duel-result__actions :is(form, .button) {
+    width: 100%;
   }
 
   .duel-result__head .duel-result__title,
