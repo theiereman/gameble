@@ -50,8 +50,9 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
     assert_select ".deck-queue__place", 8
     assert_select ".deck-queue__place:first-child .deck-place[data-ref=?][aria-label=?]", ref_of(cards.first), "Quake, place 1"
     assert_select ".deck-queue__place:nth-child(2) .deck-place[data-ref=''][aria-label=?]", "Place 2, empty"
-    assert_select ".deck-budget__figure", "Cost 8 / 90 · 82 left"
-    assert_select ".deck-budget__status", "To complete · 1 / 8"
+    assert_select ".deck-credits__figure", "82"
+    assert_select ".deck-credits__spent", "left · cost 8 / 90"
+    assert_select ".deck-formation__status", "To complete · 1 / 8"
     assert_select "#deck-name[value=?]", "Vieux briscards"
     assert_select ".deck-editor__tag[hidden]", 1
     assert_select "turbo-frame#collection-results:not([src]) .deck-entry__button", 2
@@ -71,7 +72,7 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
 
     assert_select ".deck-editor__tag:not([hidden])", "Créé par le jeu"
     assert_select ".deck-place[data-ref='']", 0
-    assert_select ".deck-budget__figure", /\ACoût \d+ \/ 90 · reste \d+\z/
+    assert_select ".deck-credits__spent", /\Arestants · coût \d+ \/ 90\z/
   end
 
   test "the collection comes page by page, sorted, each edition with its cost and no database id, for its owner only" do

@@ -1,0 +1,153 @@
+/* ---- Below the deck editor's sheet: the spread of ATK, DEF and cost as stacked blocks, a hovered card in lime
+   and the card it would take out outlined in red; and the stamps on collection cards that cannot go in. ---- */
+
+.deck-spread {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.deck-spread > h2 {
+  margin: 0;
+}
+
+.deck-spread__charts {
+  display: grid;
+  gap: var(--space-6);
+}
+
+@media (min-width: 720px) {
+  .deck-spread__charts {
+    grid-template-columns: 10fr 5fr 14fr;
+  }
+}
+
+.deck-hist {
+  --hist-colour: var(--color-alert);
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.deck-hist[data-spread="defence"] {
+  --hist-colour: var(--color-accent);
+}
+
+.deck-hist[data-spread="cost"] {
+  --hist-colour: var(--color-gold);
+}
+
+.deck-hist__caption {
+  color: var(--hist-colour);
+  font: var(--font-label);
+  letter-spacing: var(--tracking-label);
+}
+
+.deck-hist__bins {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  border-bottom: 2px solid var(--color-line);
+}
+
+/* The bin stacks its blocks from the bottom: the value under them, the count over them. */
+.deck-hist__bin {
+  display: flex;
+  flex: 1;
+  flex-direction: column-reverse;
+  gap: 2px;
+  min-width: 0;
+  text-align: center;
+}
+
+.deck-hist__label {
+  order: -1;
+  color: var(--color-muted);
+  font: var(--font-label);
+}
+
+.deck-hist__count {
+  order: 1;
+  min-height: 1em;
+  color: var(--color-text-max);
+  font: var(--font-label);
+}
+
+.deck-hist__cell {
+  height: 10px;
+}
+
+.deck-hist__cell[data-state="on"] {
+  background: var(--hist-colour);
+  box-shadow: inset 0 2px 0 0 rgb(255 255 255 / 0.3);
+}
+
+.deck-hist__cell[data-state="add"],
+.deck-spread__legend > [data-cell="add"]::before {
+  background: var(--color-lime);
+}
+
+.deck-hist__cell[data-state="gone"] {
+  box-shadow: inset 0 0 0 2px var(--color-live-red-hi);
+}
+
+.deck-spread__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+  color: var(--color-muted);
+  font: var(--font-label);
+  letter-spacing: var(--tracking-label);
+}
+
+.deck-spread__legend > span::before {
+  content: "";
+  display: inline-block;
+  margin-right: var(--space-2);
+  width: 10px;
+  height: 10px;
+  vertical-align: -1px;
+  border: 0;
+}
+
+.deck-spread__legend > [data-cell="gone"]::before {
+  box-shadow: inset 0 0 0 2px var(--color-live-red-hi);
+}
+
+/* A collection card that cannot go in stays in sight, greyed, under a stamp that says why. */
+.deck-entry {
+  position: relative;
+}
+
+.deck-entry[data-refusal] .deck-face .card {
+  filter: grayscale(0.9) brightness(0.5);
+}
+
+.deck-entry__stamp {
+  position: absolute;
+  top: 40%;
+  right: var(--space-3);
+  left: var(--space-3);
+  padding: var(--space-1) 0;
+  background: var(--color-danger-bg);
+  box-shadow: inset 0 0 0 2px var(--color-live-red-hi);
+  color: var(--color-danger-text);
+  font: var(--font-label);
+  letter-spacing: var(--tracking-label);
+  text-align: center;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+.deck-entry__stamp:empty {
+  display: none;
+}
+
+.deck-entry[data-refusal="game_in_deck"] .deck-entry__stamp {
+  background: var(--color-panel-sunken);
+  box-shadow: inset 0 0 0 2px var(--color-muted);
+  color: var(--color-text);
+}

@@ -1,5 +1,5 @@
 class DeckEditor
-  Entry = Data.define(:ref, :game, :title, :season_number, :cost, :card)
+  Entry = Data.define(:ref, :game, :title, :season_number, :cost, :attack, :defence, :rarity, :card)
 
   PAGE_SIZE = 24
   SORTS = %w[attack defence cost].freeze
@@ -24,6 +24,8 @@ class DeckEditor
   def count = places.compact.size
 
   def cost = places.compact.sum(&:cost)
+
+  def averages = @averages ||= Catalog::DuelAverages.call
 
   def made_by_game? = deck.recipe.present? && deck.edited_at.nil?
 
@@ -75,7 +77,8 @@ class DeckEditor
       costs = candidates.to_h { [ it.card_season_id, it.cost ] }
       Catalog::CardViews.call(card_season_ids, locale: @locale).to_h do |id, view|
         ref = Game::Market::EntrustableCopies.ref(view.id, view.season_number)
-        [ id, Entry.new(ref:, game: view.id, title: view.title, season_number: view.season_number, cost: costs.fetch(id), card: view) ]
+        [ id, Entry.new(ref:, game: view.id, title: view.title, season_number: view.season_number, cost: costs.fetch(id),
+          attack: view.attack, defence: view.defence, rarity: view.rarity, card: view) ]
       end
     end
 end

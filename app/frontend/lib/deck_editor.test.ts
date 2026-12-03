@@ -1,7 +1,15 @@
 import { describe, expect, it } from "vitest"
 import { costAfter, costOf, placesOf, refusalFor, type Card, type Places } from "./deck_editor"
 
-const card = (ref: string, game: string, cost: number): Card => ({ ref, game, title: ref, cost })
+const card = (ref: string, game: string, cost: number): Card => ({
+  ref,
+  game,
+  title: ref,
+  cost,
+  attack: cost,
+  defence: 0,
+  rarity: "common",
+})
 const doom = card("doom:1", "doom", 80)
 const quake = card("quake:1", "quake", 8)
 const quakeLater = card("quake:2", "quake", 9)

@@ -1,0 +1,43 @@
+<%# locals: (editor:) %>
+<% deck = editor.deck %>
+<%= render PanelComponent.new(tag: :section, class: "deck-sheet", aria: { labelledby: "deck-sheet-heading" }) do %>
+  <h2 id="deck-sheet-heading" class="deck-editor__label"><%= t("decks.editor.sheet") %></h2>
+  <div class="deck-editor__name">
+    <label for="deck-name" class="visually-hidden"><%= t("decks.editor.name_label") %></label>
+    <%= text_field_tag :name, deck.name, id: "deck-name", class: "deck-sheet__name", autocomplete: "off", spellcheck: false,
+          aria: { describedby: "deck-name-refusal" },
+          data: { deck_editor_target: "name", action: "change->deck-editor#rename keydown.enter->deck-editor#rename" } %>
+    <p id="deck-name-refusal" class="deck-editor__refusal" data-deck-editor-target="refusal"></p>
+  </div>
+  <p class="deck-sheet__sub">
+    <span data-sheet="count"><%= t("decks.editor.strings.cards", count: editor.count) %></span>
+    <span class="deck-editor__tag" data-deck-editor-target="gameTag" <%= "hidden" unless editor.made_by_game? %>><%= t("decks.editor.made_by_game") %></span>
+  </p>
+  <svg class="deck-radar" viewBox="-40 -28 400 370" role="img" aria-labelledby="deck-radar-title">
+    <title id="deck-radar-title"><%= t("decks.editor.radar.title") %></title>
+    <% DeckEditorHelper::RADAR_RINGS.each do |level| %><polygon class="deck-radar__ring" points="<%= deck_radar_points(level) %>"></polygon><% end %>
+    <% DeckEditorHelper::RADAR_AXES.each_index do |axis| %><line class="deck-radar__spoke" x1="160" y1="160" x2="<%= deck_radar_point(axis, 1).first %>" y2="<%= deck_radar_point(axis, 1).last %>"></line><% end %>
+    <polygon class="deck-radar__average" data-radar="average" points=""></polygon>
+    <polygon class="deck-radar__deck" data-radar="deck" points=""></polygon>
+    <polygon class="deck-radar__preview" data-radar="preview" points=""></polygon>
+    <% DeckEditorHelper::RADAR_AXES.each_with_index do |axis, index| %>
+      <% x, y = deck_radar_point(index, 1.2) %>
+      <text class="deck-radar__label" x="<%= x %>" y="<%= y %>"><tspan x="<%= x %>"><%= t("decks.editor.radar.#{axis}") %></tspan><tspan class="deck-radar__value" x="<%= x %>" dy="1.2em" data-radar-value="<%= axis %>"></tspan></text>
+    <% end %>
+  </svg>
+  <p class="deck-sheet__legend" aria-hidden="true">
+    <span data-line="deck"><%= t("decks.editor.radar.deck") %></span>
+    <span data-line="average"><%= t("decks.editor.radar.average") %></span>
+    <span data-line="preview"><%= t("decks.editor.radar.preview") %></span>
+  </p>
+  <ul class="deck-sheet__scores">
+    <% DeckEditorHelper::METRICS.each do |metric| %>
+      <li class="deck-sheet__score" data-metric="<%= metric %>">
+        <span class="deck-sheet__metric"><%= t("decks.editor.metrics.#{metric}") %></span>
+        <%= render GaugeComponent.new(lit: 0, segments: DeckEditorHelper::METRIC_SEGMENTS, class: "deck-sheet__gauge") %>
+        <b class="deck-sheet__value" data-metric-value></b>
+        <span class="deck-sheet__delta" data-metric-delta></span>
+      </li>
+    <% end %>
+  </ul>
+<% end %>

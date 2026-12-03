@@ -2,6 +2,9 @@ import { Controller } from "@hotwired/stimulus"
 import { csrfToken } from "../lib/booster_page"
 import {
   SIZE,
+  cardData,
+  cardOf,
+  entryLook,
   costAfter,
   costOf,
   placesOf,
@@ -12,20 +15,24 @@ import {
   type Undo,
 } from "../lib/deck_editor"
 import { DeckDrag } from "../lib/deck_drag"
+import { clearMarks, markLanding } from "../lib/deck_place_marks"
+import { DeckSheet, type Preview } from "../lib/deck_sheet"
+import { landingOf, type Reference } from "../lib/deck_stats"
 import { sendChange } from "../lib/deck_editor_save"
-import { writeAttribute, writeHidden, writeText, writeValue } from "../lib/dom_writes"
+import {
+  writeAttribute,
+  writeData,
+  writeDisabled,
+  writeHidden,
+  writeText,
+  writeValue,
+  writeWrappedButton,
+} from "../lib/dom_writes"
 import { columnsOf, nextIndex } from "../lib/grid_keys"
 import { t, type Vars } from "../lib/i18n"
 import "../lib/turbo"
 
 type Strings = Record<string, string>
-
-const cardOf = (button: HTMLElement): Card => ({
-  ref: button.dataset.ref ?? "",
-  game: button.dataset.game ?? "",
-  title: button.dataset.title ?? "",
-  cost: Number(button.dataset.cost),
-})
 
 export default class extends Controller<HTMLElement> {
   static targets = [
@@ -34,8 +41,6 @@ export default class extends Controller<HTMLElement> {
     "name",
     "refusal",
     "gameTag",
-    "budget",
-    "bar",
     "status",
     "undo",
     "moves",
@@ -43,15 +48,21 @@ export default class extends Controller<HTMLElement> {
     "retreat",
     "deleteTitle",
   ]
-  static values = { deckUrl: String, swapUrl: String, moveUrl: String, name: String, budget: Number, strings: Object }
+  static values = {
+    deckUrl: String,
+    swapUrl: String,
+    moveUrl: String,
+    name: String,
+    budget: Number,
+    reference: Object,
+    strings: Object,
+  }
 
   declare readonly placeTargets: HTMLElement[]
   declare readonly entryTargets: HTMLElement[]
   declare readonly nameTarget: HTMLInputElement
   declare readonly refusalTarget: HTMLElement
   declare readonly gameTagTarget: HTMLElement
-  declare readonly budgetTarget: HTMLElement
-  declare readonly barTarget: HTMLProgressElement
   declare readonly statusTarget: HTMLElement
   declare readonly undoTarget: HTMLElement
   declare readonly movesTarget: HTMLElement
@@ -64,12 +75,15 @@ export default class extends Controller<HTMLElement> {
   declare readonly moveUrlValue: string
   declare readonly nameValue: string
   declare readonly budgetValue: number
+  declare readonly referenceValue: Reference
   declare readonly stringsValue: Strings
 
   private places: Places = []
   private readonly cards = new Map<string, Card>()
   private readonly faces = new Map<string, HTMLElement>()
   private selected: number | null = null
+  private hovered: Card | null = null
+  private sheet: DeckSheet | null = null
   private undoing: Undo | null = null
   private busy = false
   private message = ""
@@ -87,6 +101,7 @@ export default class extends Controller<HTMLElement> {
     this.placeTargets.forEach((place) => this.learn(this.button(place)))
     this.places = this.placeTargets.map((place) => this.known(this.button(place).dataset.ref))
     this.drag.connect()
+    this.sheet = new DeckSheet(this.element, this.referenceValue, this.budgetValue, this.stringsValue)
     this.render()
   }
 
@@ -110,8 +125,19 @@ export default class extends Controller<HTMLElement> {
     const button = event.currentTarget as HTMLElement
     const index = this.indexOf(button)
     if (index !== -1) return this.select(this.selected === index ? null : index)
-    if (this.selected === null) return window.Turbo.visit(button.dataset.url ?? "")
-    void this.swap(this.selected, cardOf(button))
+    const landing = landingOf(this.places, this.selected)
+    if (landing === null) return window.Turbo.visit(button.dataset.url ?? "")
+    void this.swap(landing, cardOf(button))
+  }
+
+  hover(event: Event): void {
+    this.hovered = cardOf(event.currentTarget as HTMLElement)
+    this.render()
+  }
+
+  unhover(): void {
+    this.hovered = null
+    this.render()
   }
 
   clear(): void {
@@ -267,36 +293,26 @@ export default class extends Controller<HTMLElement> {
   private render(): void {
     const strings = this.stringsValue
     this.placeTargets.forEach((place, index) => this.renderPlace(place, index))
-    const cost = costOf(this.places)
     const count = this.places.filter((card) => card).length
-    writeText(this.budgetTarget, t(strings.budget ?? "", { cost, left: this.budgetValue - cost }))
-    this.barTarget.value = cost
+    this.sheet?.show(this.places, this.preview())
     writeText(this.statusTarget, this.message || (count < SIZE ? t(strings.incomplete ?? "", { count }) : ""))
-    this.setDisabled(this.undoTarget, this.undoing === null, true)
+    writeDisabled(this.undoTarget.querySelector("button"), this.undoing === null)
     const selected = this.selected
     writeHidden(this.movesTarget, selected === null || !this.places[selected])
     if (selected !== null) this.renderMoves(selected)
   }
 
+  private preview(): Preview | null {
+    const card = this.hovered
+    const index = landingOf(this.places, this.selected)
+    if (!card || index === null || refusalFor(this.places, index, card, Infinity)) return null
+    return { index, card }
+  }
+
   private renderMoves(selected: number): void {
     const card = this.places[selected]?.title ?? ""
-    this.setDisabled(this.advanceTarget, selected === 0, false)
-    this.setDisabled(this.retreatTarget, selected === SIZE - 1, false)
-    this.labelled(this.advanceTarget, t(this.stringsValue.advanceNamed ?? "", { card }))
-    this.labelled(this.retreatTarget, t(this.stringsValue.retreatNamed ?? "", { card }))
-  }
-
-  private labelled(wrapper: HTMLElement, label: string): void {
-    const button = wrapper.querySelector("button")
-    if (button) writeAttribute(button, "aria-label", label)
-  }
-
-  private setDisabled(wrapper: HTMLElement, disabled: boolean, native: boolean): void {
-    const button = wrapper.querySelector("button")
-    if (!button) return
-    if (native) button.disabled = disabled
-    else if (disabled) writeAttribute(button, "aria-disabled", "true")
-    else button.removeAttribute("aria-disabled")
+    writeWrappedButton(this.advanceTarget, selected === 0, t(this.stringsValue.advanceNamed ?? "", { card }))
+    writeWrappedButton(this.retreatTarget, selected === SIZE - 1, t(this.stringsValue.retreatNamed ?? "", { card }))
   }
 
   private renderPlace(place: HTMLElement, index: number): void {
@@ -305,12 +321,7 @@ export default class extends Controller<HTMLElement> {
     const slot = button.querySelector<HTMLElement>(".deck-place__face")!
     if ((button.dataset.ref ?? "") !== (card?.ref ?? "")) {
       slot.replaceChildren(...(card && this.faces.has(card.ref) ? [this.faces.get(card.ref)!.cloneNode(true)] : []))
-      Object.assign(button.dataset, {
-        ref: card?.ref ?? "",
-        game: card?.game ?? "",
-        cost: String(card?.cost ?? ""),
-        title: card?.title ?? "",
-      })
+      Object.assign(button.dataset, cardData(card))
     }
     const label = card ? this.stringsValue.placeFilled : this.stringsValue.placeEmpty
     writeAttribute(button, "aria-label", t(label ?? "", { card: card?.title ?? "", position: index + 1 }))
@@ -319,27 +330,29 @@ export default class extends Controller<HTMLElement> {
 
   private restyleEntries(): void {
     this.entryTargets.forEach((entry) => this.restyleEntry(entry))
-    const stop = this.entryTargets.find((entry) => entry.tabIndex === 0)
-    if (!stop || stop.closest("li")?.hidden) this.rove(this.entryTargets.find((entry) => !entry.closest("li")?.hidden))
   }
 
   private restyleEntry(button: HTMLElement): void {
     const strings = this.stringsValue
     const card = cardOf(button)
-    const selected = this.selected
-    const season = button.dataset.season ?? ""
-    const target = selected === null ? null : (this.places[selected] ?? null)
-    const same = target?.ref === card.ref
-    const hidden = selected !== null && (same || refusalFor(this.places, selected, card, this.budgetValue) !== null)
-    writeHidden(button.closest("li"), hidden)
+    const { landing, target, refusal, over } = entryLook(this.places, this.selected, card, this.budgetValue)
+    const entry = button.closest("li")!
+    writeData(entry, "refusal", refusal)
+    const stamp =
+      refusal === "too_expensive"
+        ? t(strings.tooExpensiveBy ?? "", { over })
+        : refusal
+          ? (strings.gameInDeck ?? "")
+          : ""
+    writeText(entry.querySelector(".deck-entry__stamp"), stamp)
     const label =
-      selected === null
-        ? t(strings.entry ?? "", { card: card.title, season, cost: card.cost })
+      landing === null
+        ? t(strings.entry ?? "", { card: card.title, season: button.dataset.season ?? "", cost: card.cost })
         : t((target ? strings.replace : strings.fill) ?? "", {
             card: card.title,
             out: target?.title ?? "",
-            position: (selected ?? 0) + 1,
-            total: costAfter(this.places, selected ?? 0, card),
+            position: landing + 1,
+            total: costAfter(this.places, landing, card),
           })
     writeAttribute(button, "aria-label", label)
   }
@@ -358,18 +371,7 @@ export default class extends Controller<HTMLElement> {
       this.placeTargets[from]!.dataset.dragging = ""
       return face
     }
-    const card = cardOf(button)
-    this.placeTargets.forEach((place, index) => {
-      const reason = refusalFor(this.places, index, card, this.budgetValue)
-      place.dataset.preview = reason ?? "fits"
-      writeText(
-        place.querySelector(".deck-place__after"),
-        reason
-          ? (this.stringsValue[reason === "game_in_deck" ? "gameInDeck" : "tooExpensive"] ?? "")
-          : t(this.stringsValue.cost ?? "", { cost: costAfter(this.places, index, card) }),
-      )
-      writeHidden(place.querySelector(".deck-place__after"), false)
-    })
+    markLanding(this.placeTargets, this.places, cardOf(button), this.budgetValue, this.stringsValue)
     return face
   }
 
@@ -389,11 +391,6 @@ export default class extends Controller<HTMLElement> {
   }
 
   private clearMarks(): void {
-    for (const place of this.placeTargets) {
-      delete place.dataset.dragging
-      delete place.dataset.drop
-      delete place.dataset.preview
-      writeHidden(place.querySelector(".deck-place__after"), true)
-    }
+    clearMarks(this.placeTargets)
   }
 }

@@ -1891,7 +1891,44 @@ en:
       name_label: Deck name
       made_by_game: Made by the game
       undo: UNDO
-      front: FRONT
+      sheet: Deck sheet
+      formation: Line-up · as it enters a duel
+      credits: Credits
+      power: Power
+      power_hint: sum of ATK
+      pips_key: 1 bar = 1 credit · colour = the card's rarity
+      pips_limit: "past 90: refused"
+      zones:
+        front: Front
+        front_hint: targeted, and shoot
+        hand: Hand
+        hand_hint: shoots, out of reach
+        reserve: Reserve
+        reserve_hint: comes into the hand, in order, when a card leaves
+      radar:
+        title: The deck's profile against the average deck
+        attack: ATK
+        defence: DEF
+        hit: HIT
+        front: FRONT
+        damage: DAMAGE
+        deck: Your deck
+        average: Average deck
+        preview: With the hovered card
+      metrics:
+        attack: Average ATK
+        defence: Average DEF
+        hit: Hit chance
+        dodge: Front's dodge
+        damage: Damage on a hit
+        riposte: Riposte taken
+      spread:
+        heading: Spread
+        attack: "ATK %{from} → %{to}"
+        defence: "DEF %{from} → %{to}"
+        cost: "Cost %{from} → %{to}"
+        added: hovered card
+        removed: taken out
       queue: The deck, in order
       advance: ◀ ADVANCE
       retreat: RETREAT ▶
@@ -1913,7 +1950,19 @@ en:
         confirm: Delete
         text: The cards stay in your collection.
       strings:
-        budget: "Cost %{cost} / 90 · %{left} left"
+        budget: "left · cost %{cost} / 90"
+        budget_left: "%{left} left"
+        budget_add: "+%{cost} · %{left} left"
+        budget_replace: "Replaces %{out} · %{left} left"
+        budget_over: "%{over} over: too expensive"
+        too_expensive_by: "Too expensive · +%{over}"
+        percent: "%{value}%"
+        decimal_separator: "."
+        points: "%{value} pts"
+        cards:
+          one: "%{count} card of 8"
+          other: "%{count} cards of 8"
+          zero: "No card yet"
         cost: "Cost %{cost}"
         advance_named: Move %{card} forward
         retreat_named: Move %{card} back
