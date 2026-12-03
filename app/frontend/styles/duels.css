@@ -27,6 +27,10 @@
   align-items: stretch;
 }
 
+.duels__actions .duel-practice .button {
+  width: 100%;
+}
+
 .duel-sheet-host {
   display: contents;
 }
