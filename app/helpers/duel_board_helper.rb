@@ -33,17 +33,19 @@ module DuelBoardHelper
       percent: entry.chance_percent, outcome: duel_shot_outcome(entry))
   end
 
-  def duel_log_card(face, value, out:)
-    art = face.card ? tag.img(src: face.card.image_url, alt: "", loading: "lazy", width: 92, height: 43, class: "duel-log__art") : tag.span(class: "duel-log__art")
-    tag.span(class: "duel-log__card", data: { out: }) do
-      safe_join([ art, tag.span(duel_face_title(face), class: "duel-log__title"), tag.span(value, class: "duel-log__value") ])
+  def duel_log_card(face, stamp: nil)
+    face_art = face.card ? render(CardComponent.new(card: face.card, size: :grid, tilt: false)) : tag.span(duel_face_title(face), class: "duel-log__blank")
+    tag.span(class: "duel-log__card", data: { out: stamp.present? }) { safe_join([ face_art, duel_log_stamp(stamp) ].compact) }
+  end
+
+  def duel_log_life(stamp: nil)
+    tag.span(class: "duel-log__card duel-log__card--life") do
+      safe_join([ tag.span(t("duels.shooting.journal.exposed_short"), class: "duel-log__blank"), duel_log_stamp(stamp) ].compact)
     end
   end
 
-  def duel_log_life
-    tag.span(class: "duel-log__card duel-log__card--life") do
-      safe_join([ tag.span(t("duels.shooting.journal.exposed_short"), class: "duel-log__art"), tag.span(t("duels.shooting.exposed_target"), class: "duel-log__title") ])
-    end
+  def duel_log_stamp(stamp)
+    tag.span(t("duels.shooting.figure.#{stamp}_word"), class: "duel-log__stamp", data: { stamp: }) if stamp
   end
 
   def duel_log_loss(entry)
