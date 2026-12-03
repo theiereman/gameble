@@ -1876,33 +1876,32 @@ en:
     - December
   decks:
     deleted: Deck deleted.
+    saved: Deck saved.
     game:
       balanced: Balanced
       cults: Cults
       stars: Stars
-    start:
-      copies: Copy a deck
-      copy: Copy %{name}
-      recipes: Start from a recipe
-      title: New deck
     throttled: Too many changes in a minute. Try again in a moment.
     editor:
       title: Deck
       name_label: Deck name
       made_by_game: Made by the game
-      undo: Undo
-      undo_label: Undo the last change
+      save: Save
+      cancel: Cancel
+      add: Add
       remove: Remove
-      unselect: Cancel the choice
       sheet: Deck sheet
       formation: Line-up · as it enters a duel
-      credits: Credits
       figures: Key figures
       loading_more: Loading the next cards
       zones:
         front: Front
         support: Support
         reserve: Reserve
+      zone_tips:
+        front: Can be targeted, and they shoot
+        support: Shoots, cannot be targeted
+        reserve: Comes into play in order when a card leaves
       radar:
         title: The deck's profile against the average deck
         deck: Your deck
@@ -1944,25 +1943,18 @@ en:
         percent: "%{value}%"
         decimal_separator: "."
         points: "%{value} pts"
-        cost: "Cost %{cost}"
         advance_named: Move %{card} forward
         retreat_named: Move %{card} back
         delete_title: Delete the deck "%{deck}"?
         place_filled: "%{card}, place %{position}"
         place_empty: "Place %{position}, empty"
         entry: "%{card}, %{season}, cost %{cost}"
-        replace: "Replace %{out} with %{card}, cost %{total} of 90"
-        fill: "Put %{card} in place %{position}, cost %{total} of 90"
-        too_expensive: Too expensive
         game_in_deck: Already in the deck
-        swapped: "%{card} replaces %{out}, cost %{total} of 90"
         filled: "%{card} takes place %{position}, cost %{total} of 90"
         emptied: "Place %{position} emptied, cost %{total} of 90"
         moved: "%{card} moves to place %{position}"
-        undone: Change undone.
-        save_failed: Could not save, try again.
-        incomplete: "To complete · %{count} / 8"
-        complete: "Complete · %{count} / 8"
+        full: The deck is full.
+        leave_unsaved: Leave without saving? Your changes will be lost.
     holding:
       names: 'In: %{decks}'
       tag: In a deck

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import type { Card } from "./deck_editor"
-import { averageStats, landingOf, statsOf, withCard } from "./deck_stats"
+import { averageStats, statsOf, withCard } from "./deck_stats"
 
 const card = (ref: string, attack: number, defence: number): Card => ({
   ref,
@@ -30,11 +30,8 @@ describe("deck stats", () => {
     expect(averageStats(reference).defence).toBe(3)
   })
 
-  it("lands a card on the chosen place, else the first empty one", () => {
+  it("puts a hovered card in a place to preview the deck with it", () => {
     const full = [card("a", 1, 1), card("b", 1, 1)]
-    expect(landingOf([full[0]!, null, null], null)).toBe(1)
-    expect(landingOf(full, null)).toBeNull()
-    expect(landingOf(full, 0)).toBe(0)
     expect(withCard(full, 1, card("c", 2, 2))[1]?.ref).toBe("c")
   })
 })

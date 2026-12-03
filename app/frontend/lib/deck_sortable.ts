@@ -1,0 +1,131 @@
+import Sortable from "sortablejs"
+import { dispatchGameble } from "./events"
+import { TOUCH_HOLD_MS } from "./showcase_order"
+
+type SortableEvent = Sortable.SortableEvent
+
+export type SortHost = {
+  lifted(): void
+  accepts(item: HTMLElement): boolean
+  insert(item: HTMLElement, index: number): void
+  reorder(from: number, to: number): void
+  remove(index: number): void
+}
+
+const FILLED = "[data-filled]"
+
+// The fallback drag follows the pointer on every device, where the browser's own drag would leave touch and tests out.
+const SHARED: Sortable.Options = {
+  animation: 150,
+  forceFallback: true,
+  fallbackOnBody: true,
+  fallbackTolerance: 4,
+  delay: TOUCH_HOLD_MS,
+  delayOnTouchOnly: true,
+  filter: ".deck-actions",
+  preventOnFilter: false,
+  ghostClass: "deck-drag-ghost",
+  fallbackClass: "deck-drag-float",
+}
+
+const filledBefore = (item: HTMLElement): number => {
+  let count = 0
+  for (let at = item.previousElementSibling; at; at = at.previousElementSibling) if (at.matches(FILLED)) count++
+  return count
+}
+
+function pointOf(event: SortableEvent): { x: number; y: number } | null {
+  const original = (event as SortableEvent & { originalEvent?: Event }).originalEvent
+  if (!original) return null
+  const point = "changedTouches" in original ? (original as TouchEvent).changedTouches[0] : (original as MouseEvent)
+  return point ? { x: point.clientX, y: point.clientY } : null
+}
+
+// The line-up and the collection pages as Sortable lists: a collection card is copied into the line-up, where the other
+// cards shift to show where it lands; the line-up reorders; a line-up card dropped on the collection leaves the deck.
+export class DeckSortable {
+  private formation?: Sortable
+  private readonly pages = new Map<HTMLElement, Sortable>()
+  private touch = false
+  private swallow = false
+
+  constructor(
+    private readonly root: HTMLElement,
+    private readonly host: SortHost,
+  ) {}
+
+  connect(queue: HTMLElement): void {
+    this.root.addEventListener("pointerdown", this.notePointer, true)
+    this.formation = Sortable.create(queue, {
+      ...SHARED,
+      group: { name: "deck", put: (_to, _from, item) => this.host.accepts(item) },
+      draggable: FILLED,
+      onStart: () => this.start(),
+      onAdd: (event) => this.add(event),
+      onEnd: (event) => this.endInFormation(event),
+    })
+  }
+
+  disconnect(): void {
+    this.root.removeEventListener("pointerdown", this.notePointer, true)
+    this.formation?.destroy()
+    this.pages.forEach((sortable) => sortable.destroy())
+    this.pages.clear()
+  }
+
+  attach(list: HTMLElement): void {
+    this.pages.set(
+      list,
+      Sortable.create(list, {
+        ...SHARED,
+        group: { name: "deck", pull: "clone", put: false },
+        sort: false,
+        draggable: ".deck-entry",
+        onStart: () => this.start(),
+        onEnd: () => this.end(),
+      }),
+    )
+  }
+
+  detach(list: HTMLElement): void {
+    this.pages.get(list)?.destroy()
+    this.pages.delete(list)
+  }
+
+  consumeClick(): boolean {
+    const swallowed = this.swallow
+    this.swallow = false
+    return swallowed
+  }
+
+  private notePointer = (event: PointerEvent): void => {
+    this.touch = event.pointerType === "touch"
+  }
+
+  private start(): void {
+    this.host.lifted()
+    if (this.touch) dispatchGameble("gameble:touch-held", { held: true })
+  }
+
+  private end(): void {
+    if (this.touch) dispatchGameble("gameble:touch-held", { held: false })
+    this.swallow = true
+    window.setTimeout(() => (this.swallow = false), 0)
+  }
+
+  private add(event: SortableEvent): void {
+    const index = filledBefore(event.item)
+    event.clone.replaceWith(event.item)
+    this.host.insert(event.item, index)
+  }
+
+  private endInFormation(event: SortableEvent): void {
+    this.end()
+    if (event.from !== event.to) return
+    const from = event.oldIndex ?? 0
+    const point = pointOf(event)
+    const target = point && document.elementFromPoint(point.x, point.y)
+    if (target?.closest(".deck-collection")) this.host.remove(from)
+    else this.host.reorder(from, filledBefore(event.item))
+  }
+}

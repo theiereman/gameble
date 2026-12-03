@@ -1,8 +1,18 @@
 module Game
   module DeckSteps
     Placed = Data.define(:slot, :count)
+    DEFAULT_NAME = "Deck %d".freeze
 
     private
+
+    def room_left(player)
+      Deck.where(player_id: player.id).count < Capacity.limit(player, :deck) ? Success() : Failure(:too_many_decks)
+    end
+
+    def default_name(player)
+      used = Deck.where(player_id: player.id).pluck(Arel.sql("lower(name)")).to_set
+      format(DEFAULT_NAME, (1..).find { !used.include?(format(DEFAULT_NAME, it).downcase) })
+    end
 
     def clean_deck_name(name)
       name = VisibleName.call(name)
@@ -66,14 +76,6 @@ module Game
         DeckCard.create!(deck_id: deck.id, card_season_id:, card_id: by_id.fetch(card_season_id).card_id, slot: index + 1) if card_season_id
       end
       deck.update!(edited_at: Time.current) if deck.edited_at.nil?
-    end
-
-    def place_number(slot)
-      slot.is_a?(Integer) && Deck::SLOTS.cover?(slot) ? Success() : Failure(:place_not_found)
-    end
-
-    def within_budget(kept, incoming)
-      kept.sum(&:cost) + incoming.cost <= DeckBuilder::BUDGET ? Success() : Failure(:over_budget)
     end
 
     def insert_game_decks(player)

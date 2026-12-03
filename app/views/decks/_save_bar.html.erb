@@ -1,0 +1,18 @@
+<%# locals: (editor:, refusal:) %>
+<% deck = editor.deck %>
+<%= form_with url: deck ? deck_path(token: deck.token) : decks_path, method: deck ? :patch : :post, class: "deck-save",
+      data: { action: "submit->deck-editor#leave" } do %>
+  <label for="deck-name" class="visually-hidden"><%= t("decks.editor.name_label") %></label>
+  <%= text_field_tag :name, editor.name, id: "deck-name", class: "deck-save__name", autocomplete: "off", spellcheck: false,
+        placeholder: t("decks.editor.name_label"), aria: { describedby: "deck-save-refusal" },
+        data: { deck_editor_target: "name", action: "input->deck-editor#retitle" } %>
+  <% editor.places.each do |entry| %>
+    <%= hidden_field_tag "places[]", entry&.ref, id: nil, data: { deck_editor_target: "placeField" } %>
+  <% end %>
+  <div class="deck-save__actions">
+    <span data-deck-editor-target="save"><%= render ButtonComponent.new(type: :submit, describedby: "deck-save-over deck-save-refusal") do %><%= t("decks.editor.save") %><% end %></span>
+    <span data-action="click->deck-editor#leave"><%= render ButtonComponent.new(variant: :secondary, href: duels_path) do %><%= t("decks.editor.cancel") %><% end %></span>
+  </div>
+  <p id="deck-save-over" class="deck-editor__refusal" data-deck-editor-target="over" hidden><%= Game::SaveDeck.failure_message(:over_budget) %></p>
+  <p id="deck-save-refusal" class="deck-editor__refusal" role="alert"><%= refusal %></p>
+<% end %>

@@ -192,7 +192,7 @@ class SlotPurchasesControllerTest < ActionDispatch::IntegrationTest
     assert_select "dialog#custom-set-editor[open] input#custom-set-name[autofocus]"
   end
 
-  test "a deck slot bought opens the start picker" do
+  test "a deck slot bought opens the editor on a new deck" do
     3.times { |index| Game::CreateDeck.new.call(player: @player, name: "Deck #{index}").value! }
     sign_in(@player)
 
@@ -200,7 +200,7 @@ class SlotPurchasesControllerTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to "/fr/duels/decks/new"
     follow_redirect!
-    assert_select ".deck-start"
+    assert_select "#deck-editor form.deck-save[action='/fr/duels/decks']"
   end
 
   test "the eleventh post of a minute is throttled" do

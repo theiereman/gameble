@@ -1,14 +1,9 @@
 <%# locals: (editor:) %>
-<% deck = editor.deck %>
 <%= render PanelComponent.new(tag: :section, class: "deck-sheet", aria: { labelledby: "deck-sheet-heading" }) do %>
   <h2 id="deck-sheet-heading" class="deck-editor__label"><%= t("decks.editor.sheet") %></h2>
   <div class="deck-editor__name">
-    <label for="deck-name" class="visually-hidden"><%= t("decks.editor.name_label") %></label>
-    <%= text_field_tag :name, deck.name, id: "deck-name", class: "deck-sheet__name", autocomplete: "off", spellcheck: false,
-          aria: { describedby: "deck-name-refusal" },
-          data: { deck_editor_target: "name", action: "change->deck-editor#rename keydown.enter->deck-editor#rename" } %>
-    <p id="deck-name-refusal" class="deck-editor__refusal" data-deck-editor-target="refusal"></p>
-    <p class="deck-editor__tag" data-deck-editor-target="gameTag" <%= "hidden" unless editor.made_by_game? %>><%= t("decks.editor.made_by_game") %></p>
+    <p class="deck-sheet__name" data-deck-editor-target="title"><%= editor.name %></p>
+    <p class="deck-editor__tag" <%= "hidden" unless editor.made_by_game? %>><%= t("decks.editor.made_by_game") %></p>
   </div>
   <svg class="deck-radar" viewBox="0 0 384 288" role="img" aria-labelledby="deck-radar-title">
     <title id="deck-radar-title"><%= t("decks.editor.radar.title") %></title>

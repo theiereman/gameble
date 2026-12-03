@@ -7,27 +7,31 @@ class DeckEditor
 
   attr_reader :deck
 
-  def initialize(player, deck:, locale:, rarities: [], genres: [], query: "")
+  def initialize(player, deck:, locale:, name: nil, draft: nil, query: "")
     @player = player
     @deck = deck
     @locale = locale
-    @asked = { rarities:, genres:, query: }
+    @name = name
+    @draft = draft
+    @asked = { rarities: [], genres: [], query: }
   end
 
+  def name = @name || deck&.name.to_s
+
+  # The cards packed from place 1, the empty places after them.
   def places
     @places ||= begin
       entries = entries_of(place_ids.compact)
-      place_ids.map { entries[it] }
+      held = place_ids.filter_map { entries[it] }
+      held + [ nil ] * (Game::Deck::SLOTS.size - held.size)
     end
   end
-
-  def count = places.compact.size
 
   def cost = places.compact.sum(&:cost)
 
   def averages = @averages ||= Catalog::DuelAverages.call
 
-  def made_by_game? = deck.recipe.present? && deck.edited_at.nil?
+  def made_by_game? = deck.present? && deck.recipe.present? && deck.edited_at.nil?
 
   def collection_size = shown.size
 
@@ -40,9 +44,9 @@ class DeckEditor
 
   def query = @asked[:query]
 
-  def filtered? = grid.present? && (query.present? || grid.chosen_rarities.any? || grid.chosen_genres.any?)
+  def filtered? = grid.present? && query.present?
 
-  def filters = { q: query, rarity: grid&.chosen_rarities, genre: grid&.chosen_genres }.compact_blank
+  def filters = { q: query }.compact_blank
 
   def page(number, sort:, dir:)
     sorted = sorted(sort, dir)
@@ -56,7 +60,14 @@ class DeckEditor
   private
     def candidates = @candidates ||= Game::OwnedCandidates.call(@player)
 
-    def place_ids = @place_ids ||= Game::EffectiveDeck.for(deck, candidates)
+    def place_ids
+      @place_ids ||= if @draft
+        owned = candidates.to_set(&:card_season_id)
+        @draft.select { owned.include?(it) }
+      else
+        deck ? Game::EffectiveDeck.for(deck, candidates) : []
+      end
+    end
 
     def shown
       @shown ||= if filtered?

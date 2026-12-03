@@ -57,7 +57,7 @@ class CapacitySlotsTest < ApplicationSystemTestCase
       click_on "BUY · 1,000"
     end
 
-    assert_selector ".deck-start"
+    assert_selector "#deck-editor .deck-save"
     assert_equal 4, Game::Capacity.limit(@player, :deck)
   end
 end

@@ -2,7 +2,7 @@ require "application_system_test_case"
 require_relative "../support/steam_sign_in"
 require_relative "../support/decks"
 
-# A trade that takes a deck's last copy of a game leaves the deck incomplete, as the trade picker said; another edition of the game keeps it whole.
+# A trade that takes a deck's last copy of a game leaves the deck short of a card, as the trade picker said; another edition of the game keeps it whole.
 class DeckTagTest < ApplicationSystemTestCase
   include SteamSignIn
   include Decks
@@ -14,7 +14,7 @@ class DeckTagTest < ApplicationSystemTestCase
     Game::Friendship.create!(low_player_id: low, high_player_id: high)
     @cards = ranked_cards(@player, 9, titles: Array.new(9) { format("Game %02d", it + 1) })
     @deck = Game::CreateDeck.new.call(player: @player, name: "Vieux briscards").value!
-    @cards.first(8).each_with_index { |card, index| Game::SwapDeckCard.new.call(player: @player, token: @deck.token, slot: index + 1, card_season_id: card).value! }
+    Game::SaveDeck.new.call(player: @player, token: @deck.token, name: @deck.name, places: @cards.first(8)).value!
     @taken = @cards.first
     sign_in_browser(@player.steam_id)
   end
@@ -25,7 +25,7 @@ class DeckTagTest < ApplicationSystemTestCase
     Game::AcceptTrade.new.call(player: @player, trade_id: trade.id, revision: Game::Trade.find(trade.id).revision).value!
   end
 
-  test "the picker warns of the hole, the trade leaves the deck incomplete and a swap fills it" do
+  test "the picker warns of the hole, the trade leaves the deck a card short and an added card fills it" do
     visit new_trade_path(locale: :en, friend: @friend.token)
     find(".trade-side--own .trade-add").click
     within(".trade-picker") do
@@ -34,12 +34,12 @@ class DeckTagTest < ApplicationSystemTestCase
 
     take_from_player(@taken)
     visit deck_path(locale: :en, token: @deck.token)
-    assert_selector ".deck-formation__count", text: "To complete · 7 / 8"
+    assert_selector ".deck-queue__place[data-filled]", count: 7
 
     spare = (@cards - Game::DeckCard.where(deck_id: @deck.id).pluck(:card_season_id)).first
-    find(".deck-queue__place .deck-place[aria-label*='empty']", match: :first).click
     find(".deck-entry__button[data-ref='#{ref_of(spare)}']").click
-    assert_selector ".deck-formation__count", text: "Complete · 8 / 8"
+    within("[data-selected]") { click_on "Add" }
+    assert_selector ".deck-queue__place[data-filled]", count: 8
   end
 
   test "another owned edition of the game keeps the deck complete after the trade" do
@@ -57,6 +57,6 @@ class DeckTagTest < ApplicationSystemTestCase
     take_from_player(@taken)
     visit deck_path(locale: :en, token: @deck.token)
     assert_selector ".deck-queue__place", count: 8
-    assert_selector ".deck-formation__count", text: "Complete · 8 / 8"
+    assert_selector ".deck-queue__place[data-filled]", count: 8
   end
 end

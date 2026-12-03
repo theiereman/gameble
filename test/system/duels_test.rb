@@ -46,7 +46,7 @@ class DuelsTest < ApplicationSystemTestCase
     assert_selector ".tab-bar a.tab-bar__tab[aria-current=true]", text: "DUELS"
   end
 
-  test "the deck list shows the game decks, a copy is made, renamed and deleted, and a fourth deck goes through the slot purchase" do
+  test "the deck list shows the game decks, a new deck is built, named, saved and deleted, and a fourth deck goes through the slot purchase" do
     open_market!(first_opened_at: 1.day.ago)
     ranked_cards(@player, 8)
     I18n.with_locale(:fr) { Game::CreateGameDecks.new.call(player: @player).value! }
@@ -59,13 +59,16 @@ class DuelsTest < ApplicationSystemTestCase
     assert_selector ".deck-row__cost", text: "64 / 90 CRÉDITS", count: 3
 
     find("a.deck-new").click
-    click_on "Copier Les stars"
-    assert_selector "#deck-name[value='Les stars 2']"
+    assert_selector ".deck-queue__place:not([data-filled])", count: 8
+    assert_no_selector "#delete-deck", visible: :all
     fill_in "Nom du deck", with: "Mon deck"
-    find("#deck-name").send_keys(:tab)
-    eventually("the copy should be renamed") { Game::Deck.exists?(name: "Mon deck") }
+    find(".deck-entry__button", match: :first).click
+    click_on "Ajouter"
+    assert_selector ".deck-queue__place[data-filled]", count: 1
+    click_on "Enregistrer"
 
-    visit duels_path(locale: :fr)
+    assert_current_path duels_path(locale: :fr)
+    assert_selector ".toast", text: "Deck enregistré."
     assert_selector ".deck-row__name", text: "MON DECK"
     find("a.deck-row", text: "MON DECK").click
     click_on "Supprimer le deck"

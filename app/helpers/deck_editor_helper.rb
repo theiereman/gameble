@@ -7,30 +7,22 @@ module DeckEditorHelper
   RADAR_CENTRE = [ 192, 144 ].freeze
   RADAR_LABEL_LEVEL = 1.1
   SPREADS = { attack: 1..10, defence: 1..5, cost: 2..15 }.freeze
-  MAX_COST = SPREADS[:cost].last
   SKELETONS = 8
   ZONES = %w[front support reserve].freeze
-  UNDO_ICON = Rails.root.join("app/frontend/images/lucide/undo-2.svg").read.strip.freeze
 
-  def deck_editor_root_data(editor)
-    deck = editor.deck
-    { controller: "deck-editor", action: "keydown.esc->deck-editor#clear", deck_editor_deck_url_value: deck_path(token: deck.token), deck_editor_swap_url_value: deck_swap_path(token: deck.token),
-      deck_editor_move_url_value: deck_move_path(token: deck.token), deck_editor_name_value: deck.name,
+  def deck_editor_root_data(editor, unsaved:)
+    { controller: "deck-editor", action: "keydown.esc->deck-editor#clear click@document->deck-editor#outside",
       deck_editor_budget_value: Game::DeckBuilder::BUDGET, deck_editor_reference_value: editor.averages.to_h.to_json,
-      deck_editor_strings_value: screen_strings("decks.editor.strings") }
+      deck_editor_strings_value: screen_strings("decks.editor.strings"), deck_editor_unsaved_value: unsaved }
+  end
+
+  def deck_credits_figure(editor)
+    figure = safe_join([ tag.b(editor.cost, data: { sheet: "spent" }), " / #{Game::DeckBuilder::BUDGET}" ])
+    t("duels.decks.credits_html", figure:)
   end
 
   def deck_place_label(entry, position)
     entry ? t("decks.editor.strings.place_filled", card: entry.title, position:) : t("decks.editor.strings.place_empty", position:)
-  end
-
-  def deck_completion(count)
-    count < Game::Deck::SLOTS.size ? t("decks.editor.strings.incomplete", count:) : t("decks.editor.strings.complete", count:)
-  end
-
-  def undo_icon
-    attributes = tag.attributes(class: "deck-formation__undo-icon", aria: { hidden: true }, focusable: false)
-    UNDO_ICON.sub("<svg ", "<svg #{attributes} ").html_safe
   end
 
   def deck_stat_tier(value) = (value / 10).clamp(0, 9)

@@ -2,7 +2,7 @@ require "test_helper"
 require_relative "../../support/game_packs"
 require_relative "../../support/decks"
 
-# Creating, renaming and deleting a player's decks: as many as their capacity, a name of 1 to 24 characters unique to the player
+# Creating and deleting a player's decks: as many as their capacity, a name of 1 to 24 characters unique to the player
 # whatever its case; each change writes one event, a refusal or a change already made writes nothing.
 class Game::DeckOperationsTest < ActiveSupport::TestCase
   include GamePacks
@@ -13,8 +13,6 @@ class Game::DeckOperationsTest < ActiveSupport::TestCase
   end
 
   def create(name: nil, recipe: nil, copy: nil, player: @player) = Game::CreateDeck.new.call(player:, name:, recipe:, copy:)
-
-  def rename(token, name, player: @player) = Game::RenameDeck.new.call(player:, token:, name:)
 
   def delete(token, player: @player) = Game::DeleteDeck.new.call(player:, token:)
 
@@ -90,22 +88,6 @@ class Game::DeckOperationsTest < ActiveSupport::TestCase
     assert_refused(:too_many_decks) { create }
   end
 
-  test "a rename writes the new name and one event; the same name writes nothing; a refused name leaves the saved one" do
-    deck = create(name: "Vieux").value!
-    other = create(name: "Confidentiels").value!
-
-    assert_no_difference -> { writes } do
-      assert_equal "Vieux", rename(deck.token, " Vieux ").value!.name
-    end
-    assert_equal "vieux", rename(deck.token, "vieux").value!.name
-    assert_equal [ { player_id: @player.id, deck_id: deck.id } ], game_events(@player, Game::DeckRenamed).map(&:data)
-    assert_refused(:deck_name_required) { rename(deck.token, "") }
-    assert_refused(:deck_name_too_long) { rename(deck.token, "a" * 25) }
-    assert_equal "CONFIDENTIELS 2", rename(deck.token, "CONFIDENTIELS").value!.name
-    assert_refused(:deck_not_found) { rename(other.token, "Autre", player: accounts_players(:moderator)) }
-    assert_equal "CONFIDENTIELS 2", deck.reload.name
-  end
-
   test "a deletion drops the deck and its cards, leaves reserved alone, and writes one event" do
     alone, shared, last = ranked_cards(@player, 3)
     deck = create.value!
@@ -136,7 +118,7 @@ class Game::DeckOperationsTest < ActiveSupport::TestCase
 
     [ nil, Accounts::Player.new, accounts_players(:banned), deleted ].each do |player|
       assert_refused(:player_required) { create(player:) }
-      assert_refused(:player_required) { rename(token, "Autre", player:) }
+      assert_refused(:player_required) { Game::SaveDeck.new.call(player:, token:, name: "Autre", places: [ nil ] * 8) }
       assert_refused(:player_required) { add(token, card_season_id, player:) }
       assert_refused(:player_required) { Game::RemoveCardFromDeck.new.call(player:, token:, card_season_id:) }
       assert_refused(:player_required) { delete(token, player:) }

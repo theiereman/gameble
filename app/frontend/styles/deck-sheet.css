@@ -1,16 +1,9 @@
 /* ---- The deck editor's sheet: the name, the radar against the average deck, the key figures and the spread; beside
-   it the credits as one pip per credit grouped by card, and the line-up in its zones. A hovered card shows in lime what
-   it would add and in red what it would take out. ---- */
+   it the line-up in its zones under the credits spent. A hovered card shows in lime what it would add and in red what
+   it would take out. ---- */
 
 .deck-editor__hero {
   display: grid;
-  gap: var(--space-7);
-  min-width: 0;
-}
-
-.deck-editor__side {
-  display: flex;
-  flex-direction: column;
   gap: var(--space-7);
   min-width: 0;
 }
@@ -29,21 +22,13 @@
 }
 
 .deck-sheet__name {
-  box-sizing: border-box;
-  width: 100%;
   min-height: var(--space-touch-min);
-  padding: 0;
-  background: transparent;
-  border: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
   color: var(--color-text-max);
   font: var(--font-public-title);
   letter-spacing: var(--tracking-banner-small);
   text-transform: uppercase;
-}
-
-.deck-sheet__name:focus-visible {
-  outline: 0;
-  box-shadow: 0 2px 0 0 var(--color-accent);
 }
 
 .deck-radar {
@@ -238,125 +223,12 @@
   color: var(--color-danger-text);
 }
 
-/* The credits: the spend over the budget, then one pip per credit, grouped by card under its place number. */
-.deck-credits__head {
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-5);
-}
-
-.deck-credits :is(p, h2) {
-  margin: 0;
-}
-
-.deck-credits__figure {
-  color: var(--color-muted);
-  font: 400 2rem / 1 var(--font-family-vt323);
-}
-
-.deck-credits__figure > b {
-  color: var(--color-gold);
-  font-weight: 400;
-}
-
-.deck-credits__figure > b[data-tone="preview"] {
-  color: var(--color-lime);
-}
-
-.deck-credits__figure > b[data-tone="over"] {
-  color: var(--color-live-red-hi);
-}
-
-.deck-runs {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-3);
-  margin-top: var(--space-4);
-}
-
-.deck-run {
-  --run-colour: var(--color-accent);
-
-  display: flex;
-  flex: var(--run-units, 1) 1 calc((var(--run-units, 1) - 1) * 2px);
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-2);
-  min-width: 0;
-}
-
-.deck-run[hidden],
-.deck-run__pip[hidden] {
-  display: none;
-}
-
-.deck-run__pips {
-  display: flex;
-  align-self: stretch;
-  gap: 2px;
-}
-
-.deck-run__pip {
-  display: block;
-  flex: 1 1 0;
-  min-width: 0;
-  height: 20px;
-  background: var(--color-line-soft);
-}
-
-.deck-run[data-state="card"] .deck-run__pip {
-  background: var(--run-colour);
-  box-shadow: inset 0 3px 0 0 rgb(255 255 255 / 0.3);
-}
-
-.deck-run[data-rarity="common"] {
-  --run-colour: var(--color-rarity-commune);
-}
-
-.deck-run[data-rarity="uncommon"] {
-  --run-colour: var(--color-rarity-peu-commune);
-}
-
-.deck-run[data-rarity="rare"] {
-  --run-colour: var(--color-rarity-rare);
-}
-
-.deck-run[data-rarity="epic"] {
-  --run-colour: var(--color-rarity-epique);
-}
-
-.deck-run[data-rarity="legendary"] {
-  --run-colour: var(--color-rarity-legendaire);
-}
-
-.deck-run:is([data-state="preview"], [data-state="over"]) .deck-run__pip {
-  background: var(--color-lime);
-}
-
-.deck-run .deck-run__pip[data-over] {
-  background: var(--color-live-red-hi);
-}
-
-.deck-run__number {
-  min-height: 12px;
-  color: var(--color-text);
-  font: var(--font-label);
-}
-
-.deck-run[data-state="preview"] .deck-run__number {
-  color: var(--color-lime);
-}
-
-.deck-run[data-state="over"] .deck-run__number {
-  color: var(--color-danger-text);
-}
-
 /* The line-up: Front over places 1 to 3, Support over place 4, Reserve over 5 to 8, each a bracket over its cards. */
 .deck-formation {
   display: flex;
-  flex: 1;
   flex-direction: column;
   gap: var(--space-5);
+  min-width: 0;
 }
 
 .deck-formation__head {
@@ -370,9 +242,33 @@
   margin: 0;
 }
 
+.deck-formation__credits {
+  color: var(--color-muted);
+  font: var(--font-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.deck-formation__credits > b {
+  color: var(--color-gold);
+  font: 400 2rem / 1 var(--font-family-vt323);
+  letter-spacing: normal;
+}
+
+.deck-formation__credits[data-tone="preview"] > b {
+  color: var(--color-lime);
+}
+
+.deck-formation__credits[data-tone="over"],
+.deck-formation__credits[data-tone="over"] > b {
+  color: var(--color-live-red-hi);
+}
+
 .deck-queue {
   display: grid;
+  flex: 1;
   grid-template-rows: repeat(4, auto);
+  align-content: center;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--space-5) var(--space-grid-gap-columns);
 }
@@ -389,6 +285,10 @@
   line-height: 16px;
   letter-spacing: var(--tracking-kicker);
   text-transform: uppercase;
+}
+
+.deck-queue__zone-name {
+  outline-offset: 2px;
 }
 
 .deck-queue__zone::before,
@@ -426,31 +326,64 @@
   margin-top: var(--space-4);
 }
 
-.deck-queue__place:nth-child(-n + 4) {
+.deck-queue__list > :nth-child(-n + 4) {
   grid-row: 1;
 }
 
-.deck-queue__place:nth-child(n + 5) {
+.deck-queue__list > :nth-child(n + 5) {
   grid-row: 3;
 }
 
-.deck-formation__bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: var(--space-5);
-  min-height: var(--space-button-height-sm);
-  margin-top: auto;
+/* Once, as the editor opens: the radar grows from its centre, the gauges fill and the spread rises, a row after another. */
+.deck-editor[data-opening] .deck-radar__deck {
+  transform-box: view-box;
+  transform-origin: 192px 144px;
+  animation: deck-grow 480ms var(--ease-out) both;
 }
 
-.deck-formation__bar > [hidden] {
-  display: none;
+.deck-editor[data-opening] .deck-figures__base {
+  animation: deck-fill 400ms var(--ease-out) both;
 }
 
-.deck-formation__undo-icon {
-  width: 14px;
-  height: 14px;
-  margin-right: var(--space-3);
-  vertical-align: -2px;
+.deck-editor[data-opening] .deck-figures__row:nth-child(2) .deck-figures__base {
+  animation-delay: 40ms;
+}
+
+.deck-editor[data-opening] .deck-figures__row:nth-child(3) .deck-figures__base {
+  animation-delay: 80ms;
+}
+
+.deck-editor[data-opening] .deck-figures__row:nth-child(4) .deck-figures__base {
+  animation-delay: 120ms;
+}
+
+.deck-editor[data-opening] .deck-hist__cells {
+  transform-origin: bottom;
+  animation: deck-rise 400ms var(--ease-out) both;
+}
+
+.deck-editor[data-opening] .deck-hist[data-spread="defence"] .deck-hist__cells {
+  animation-delay: 60ms;
+}
+
+.deck-editor[data-opening] .deck-hist[data-spread="cost"] .deck-hist__cells {
+  animation-delay: 120ms;
+}
+
+@keyframes deck-grow {
+  from {
+    scale: 0;
+  }
+}
+
+@keyframes deck-fill {
+  from {
+    width: 0;
+  }
+}
+
+@keyframes deck-rise {
+  from {
+    scale: 1 0;
+  }
 }

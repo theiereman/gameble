@@ -1,9 +1,4 @@
 module DuelsHelper
-  # A start choice posts to create; one the player cannot take stays a button that reads its reason.
-  def start_button(path, params, enabled:)
-    enabled ? { href: path, method: :post, params: } : { aria_disabled: true, describedby: "deck-start-reason" }
-  end
-
   def duel_player_name(player, supporters: nil)
     return tag.span(t("player_name.anonymous"), class: "player-name player-name--anonymous") if player.nil?
 

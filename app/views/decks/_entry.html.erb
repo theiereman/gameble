@@ -1,11 +1,10 @@
 <%# locals: (entry:, entry_counter: 0, first: false) %>
 <li class="deck-entry">
   <%= tag.button type: "button", class: "deck-entry__button", tabindex: (first && entry_counter.zero? ? 0 : -1),
-        aria: { label: t("decks.editor.strings.entry", card: entry.title, season: SeasonMarkComponent.label(entry.season_number), cost: entry.cost) },
+        aria: { pressed: "false", label: t("decks.editor.strings.entry", card: entry.title, season: SeasonMarkComponent.label(entry.season_number), cost: entry.cost) },
         data: { deck_editor_target: "entry", ref: entry.ref, game: entry.game, cost: entry.cost, title: entry.title,
                 attack: entry.attack, defence: entry.defence, rarity: entry.rarity,
-                season: SeasonMarkComponent.label(entry.season_number), url: card_season_path(slug: entry.card.id, number: entry.card.season_number),
-                action: "pointerdown->deck-editor#press click->deck-editor#pick keydown->deck-editor#entryKey focusin->deck-editor#focusEntry focusin->deck-editor#hover " \
+                action: "click->deck-editor#pick keydown->deck-editor#entryKey focusin->deck-editor#focusEntry focusin->deck-editor#hover " \
                   "mouseenter->deck-editor#hover mouseleave->deck-editor#unhover focusout->deck-editor#unhover" } do %>
     <%= render "decks/face", entry: %>
   <% end %>

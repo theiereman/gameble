@@ -1,7 +1,8 @@
-import { SIZE, type Card, type Places } from "./deck_editor"
+import { type Card, type Places } from "./deck_editor"
 import { averageStats, statsOf, withCard, type Metric, type Reference, type Spread, type Stats } from "./deck_stats"
 import { writeAttribute, writeData, writeHidden, writeText } from "./dom_writes"
 import { t, type Template } from "./i18n"
+import { motionReduced } from "./motion"
 
 export type Preview = { index: number; card: Card }
 
@@ -31,6 +32,11 @@ const share = (value: number, max: number): number => (max > 0 ? Math.min(Math.m
 
 const percent = (level: number): string => `${(level * 100).toFixed(1)}%`
 
+const COUNT_MS = 500
+const OPENING_MS = 600
+
+const easeOut = (progress: number): number => 1 - (1 - progress) ** 3
+
 // The same geometry as deck_radar_point on the server: axis 0 straight up, the others clockwise.
 export function radarPoints(stats: Stats, scales: Record<Metric, Scale>): string {
   return RADAR.map((metric, axis) => {
@@ -44,6 +50,8 @@ export function radarPoints(stats: Stats, scales: Record<Metric, Scale>): string
 export class DeckSheet {
   private readonly scales: Record<Metric, Scale>
   private readonly average: Stats
+  private counted = 1
+  private shown: [Places, Preview | null] = [[], null]
 
   constructor(
     private readonly root: HTMLElement,
@@ -58,14 +66,27 @@ export class DeckSheet {
   }
 
   show(places: Places, preview: Preview | null): void {
+    this.shown = [places, preview]
     const now = statsOf(places, this.reference)
     const after = preview ? statsOf(withCard(places, preview.index, preview.card), this.reference) : null
     this.radar(now, after)
     this.figures(now, after)
-    this.credits(places, after ?? now, preview)
+    this.credits(after ?? now, preview)
     this.spread(now, after)
-    const count = t((now.count === SIZE ? this.strings.complete : this.strings.incomplete) ?? "", { count: now.count })
-    writeText(this.one('[data-sheet="complete"]'), count)
+  }
+
+  // Once, as the editor opens: the stylesheet grows the shapes while the figures count up to their values.
+  intro(): void {
+    if (motionReduced()) return
+    writeData(this.root, "opening", "")
+    window.setTimeout(() => writeData(this.root, "opening", null), OPENING_MS)
+    const start = performance.now()
+    const tick = (now: number): void => {
+      this.counted = easeOut(Math.min((now - start) / COUNT_MS, 1))
+      this.show(...this.shown)
+      if (this.counted < 1) window.requestAnimationFrame(tick)
+    }
+    tick(start)
   }
 
   private radar(now: Stats, after: Stats | null): void {
@@ -94,25 +115,10 @@ export class DeckSheet {
     }
   }
 
-  private credits(places: Places, shown: Stats, preview: Preview | null): void {
-    const over = Math.max(shown.cost - this.budget, 0)
-    const spent = this.one('[data-sheet="spent"]')!
-    writeText(spent, String(shown.cost))
-    writeAttribute(spent, "data-tone", over ? "over" : preview ? "preview" : "")
-    const runs = this.root.querySelectorAll<HTMLElement>("[data-run]")
-    runs.forEach((run, index) => {
-      const free = run.dataset.run === "free"
-      const card = free ? null : index === preview?.index ? preview.card : (places[index] ?? null)
-      const units = free ? Math.max(this.budget - shown.cost, 0) : (card?.cost ?? 0)
-      writeHidden(run, units === 0)
-      run.style.setProperty("--run-units", String(units))
-      writeData(run, "rarity", card?.rarity ?? null)
-      writeData(run, "state", free ? "free" : index === preview?.index ? (over ? "over" : "preview") : "card")
-      run.querySelectorAll<HTMLElement>(".deck-run__pip").forEach((pip, unit) => {
-        writeHidden(pip, unit >= units)
-        writeData(pip, "over", index === preview?.index && unit >= units - over ? "" : null)
-      })
-    })
+  private credits(shown: Stats, preview: Preview | null): void {
+    writeText(this.one('[data-sheet="spent"]'), String(Math.round(shown.cost * this.counted)))
+    const tone = shown.cost > this.budget ? "over" : preview ? "preview" : ""
+    writeAttribute(this.one('[data-sheet="credits"]')!, "data-tone", tone)
   }
 
   private spread(now: Stats, after: Stats | null): void {
@@ -147,7 +153,8 @@ export class DeckSheet {
   }
 
   private format(value: number, inPercent: boolean): string {
-    return inPercent ? t(this.strings.percent ?? "", { value: Math.round(value * 100) }) : this.decimal(value)
+    const counted = value * this.counted
+    return inPercent ? t(this.strings.percent ?? "", { value: Math.round(counted * 100) }) : this.decimal(counted)
   }
 
   private decimal(value: number): string {

@@ -67,10 +67,3 @@ export function averageStats(reference: Reference): Stats {
 export function withCard(places: Places, index: number, card: Card): Places {
   return places.map((held, at) => (at === index ? card : held))
 }
-
-// Where a card from the collection would go: the chosen place, else the first empty one.
-export function landingOf(places: Places, selected: number | null): number | null {
-  if (selected !== null) return selected
-  const empty = places.indexOf(null)
-  return empty === -1 ? null : empty
-}

@@ -1,51 +1,36 @@
-<%# locals: (editor:) %>
+<%# locals: (editor:, refusal: nil) %>
 <% deck = editor.deck %>
-<%= tag.section id: "deck-editor", class: "deck-editor page page--wide", aria: { labelledby: "deck-editor-heading" }, data: deck_editor_root_data(editor) do %>
+<%= tag.section id: "deck-editor", class: "deck-editor page page--wide", aria: { labelledby: "deck-editor-heading" }, data: deck_editor_root_data(editor, unsaved: refusal.present?) do %>
   <h1 id="deck-editor-heading" class="visually-hidden"><%= t("decks.editor.title") %></h1>
+  <%= render "decks/save_bar", editor:, refusal: %>
   <div class="deck-editor__hero">
-    <%= render("decks/sheet", editor:) %>
-    <div class="deck-editor__side">
-      <%= render("decks/credits", editor:) %>
-      <%= render PanelComponent.new(tag: :section, class: "deck-formation", aria: { labelledby: "deck-formation-heading" }) do %>
-        <div class="deck-formation__head">
-          <h2 id="deck-formation-heading" class="deck-editor__label"><%= t("decks.editor.formation") %></h2>
-          <p class="deck-editor__tag deck-formation__count" data-sheet="complete"><%= deck_completion(editor.count) %></p>
-        </div>
-        <div class="deck-queue">
-          <% DeckEditorHelper::ZONES.each do |zone| %>
-            <p class="deck-queue__zone" data-zone="<%= zone %>" aria-hidden="true"><%= t("decks.editor.zones.#{zone}") %></p>
-          <% end %>
-          <ol class="deck-queue__list" aria-label="<%= t("decks.editor.queue") %>">
-            <% editor.places.each_with_index do |entry, index| %>
-              <%= render "decks/place", entry:, position: index + 1 %>
-            <% end %>
-          </ol>
-        </div>
-        <p class="deck-formation__status visually-hidden" role="status" data-deck-editor-target="status"></p>
-        <div class="deck-formation__bar">
-          <div class="deck-moves" hidden data-deck-editor-target="moves">
-            <span data-deck-editor-target="advance" data-action="click->deck-editor#advance"><%= render(ButtonComponent.new(variant: :secondary, size: :small)) { t("decks.editor.advance") } %></span>
-            <span data-deck-editor-target="retreat" data-action="click->deck-editor#retreat"><%= render(ButtonComponent.new(variant: :secondary, size: :small)) { t("decks.editor.retreat") } %></span>
-            <span data-action="click->deck-editor#remove"><%= render(ButtonComponent.new(variant: :danger, size: :small)) { t("decks.editor.remove") } %></span>
-          </div>
-          <span hidden data-deck-editor-target="unselect" data-action="click->deck-editor#clear"><%= render(ButtonComponent.new(variant: :link)) { t("decks.editor.unselect") } %></span>
-          <span class="deck-formation__undo" data-deck-editor-target="undo" data-action="click->deck-editor#undo" data-tip="<%= t("decks.editor.undo_label") %>">
-            <%= render(ButtonComponent.new(variant: :secondary, size: :small, disabled: true, aria_label: t("decks.editor.undo_label"))) do %><%= undo_icon %><%= t("decks.editor.undo") %><% end %>
-          </span>
-        </div>
-      <% end %>
-    </div>
+    <%= render "decks/sheet", editor: %>
+    <%= render "decks/formation", editor: %>
   </div>
   <section class="deck-collection" aria-labelledby="deck-collection-heading">
     <% if editor.grid %>
-      <%= render "library/filters", filters: editor.grid, state_choices: [], states: [], states_asked: false, query: editor.query, filter_row: true,
-            id: "deck-filters", url: deck_collection_path(token: deck.token), clear_path: deck_path(token: deck.token), results_count: editor.collection_size %>
+      <%= render "library/filters", filters: editor.grid, state_choices: [], states: [], states_asked: false, query: editor.query, search_only: true,
+            id: "deck-filters", url: deck_collection_path, clear_path: deck ? deck_path(token: deck.token) : new_deck_path, results_count: editor.collection_size %>
     <% end %>
     <%= render "decks/collection", editor:, page: editor.page(1, sort: DeckEditor::SORTS.first, dir: DeckEditor::DIRECTIONS.first), number: 1,
           sort: DeckEditor::SORTS.first, dir: DeckEditor::DIRECTIONS.first %>
   </section>
-  <div class="deck-editor__delete">
-    <%= render ButtonComponent.new(variant: :danger, opens: "delete-deck") do %><%= t("decks.editor.delete") %><% end %>
-  </div>
-  <%= render("decks/delete_dialog", deck:) %>
+  <% if deck %>
+    <div class="deck-editor__delete">
+      <%= render ButtonComponent.new(variant: :danger, opens: "delete-deck") do %><%= t("decks.editor.delete") %><% end %>
+    </div>
+    <%= render "decks/delete_dialog", deck: %>
+  <% end %>
+  <template data-deck-editor-target="placeActions">
+    <span class="deck-actions">
+      <span data-deck-move="advance" data-action="click->deck-editor#advance"><%= render(ButtonComponent.new(variant: :secondary, size: :small)) { t("decks.editor.advance") } %></span>
+      <span data-deck-move="retreat" data-action="click->deck-editor#retreat"><%= render(ButtonComponent.new(variant: :secondary, size: :small)) { t("decks.editor.retreat") } %></span>
+      <span data-action="click->deck-editor#remove"><%= render(ButtonComponent.new(variant: :danger, size: :small)) { t("decks.editor.remove") } %></span>
+    </span>
+  </template>
+  <template data-deck-editor-target="entryActions">
+    <span class="deck-actions">
+      <span data-action="click->deck-editor#add"><%= render(ButtonComponent.new(size: :small)) { t("decks.editor.add") } %></span>
+    </span>
+  </template>
 <% end %>

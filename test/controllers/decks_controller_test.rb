@@ -3,8 +3,8 @@ require_relative "../support/steam_sign_in"
 require_relative "../support/counting_rate_limit"
 require_relative "../support/decks"
 
-# The deck editor's addresses: the editor of a deck by its token, its collection page by page, the JSON saves of each
-# change (rename, swap, move) with their refusals, the deletion, the owner alone let in, and sixty changes a minute.
+# The deck editor's addresses: the editor of a deck by its token or of a new deck, the collection page by page, the save
+# of the name and the eight places at once with its refusals, the deletion, the owner alone let in, and sixty saves a minute.
 class DecksControllerTest < ActionDispatch::IntegrationTest
   include SteamSignIn
   include CountingRateLimit
@@ -22,9 +22,13 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
 
   def create_deck(name: nil, player: @player) = Game::CreateDeck.new.call(player:, name:).value!
 
-  def assert_refusal(status, code, message)
-    assert_response status
-    assert_equal({ "error" => { "code" => code, "message" => message } }, response.parsed_body)
+  def places(*card_season_ids) = card_season_ids.map { ref_of(it) } + [ "" ] * (8 - card_season_ids.size)
+
+  def stored(deck) = Game::DeckCard.where(deck_id: deck.id).order(:slot).pluck(:card_season_id)
+
+  def save_deck(name: "Deck", cards: [])
+    deck = create_deck(name:)
+    Game::SaveDeck.new.call(player: @player, token: deck.token, name:, places: cards + [ nil ] * (8 - cards.size)).value!
   end
 
   test "a visitor is sent to sign in, and refused a save" do
@@ -38,8 +42,7 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
 
   test "a deck's editor shows its eight places, the budget and the name, and writes nothing" do
     cards = ranked_cards(@player, 2, titles: [ "Quake", "Doom" ])
-    deck = create_deck(name: "Vieux briscards")
-    Game::SwapDeckCard.new.call(player: @player, token: deck.token, slot: 1, card_season_id: cards.first).value!
+    deck = save_deck(name: "Vieux briscards", cards: [ cards.first ])
     sign_in(@player)
 
     assert_no_difference -> { Game::Deck.count + Game::DeckCard.count } do
@@ -50,12 +53,20 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
     assert_select ".deck-queue__place", 8
     assert_select ".deck-queue__place:first-child .deck-place[data-ref=?][aria-label=?]", ref_of(cards.first), "Quake, place 1"
     assert_select ".deck-queue__place:nth-child(2) .deck-place[data-ref=''][aria-label=?]", "Place 2, empty"
-    assert_select ".deck-credits__figure", "8 / 90"
-    assert_select ".deck-formation__count", "To complete · 1 / 8"
-    assert_select "#deck-name[value=?]", "Vieux briscards"
+    assert_select ".deck-formation__credits", "8 / 90 credits"
+    assert_select ".deck-formation__count, .deck-credits, .deck-run, .deck-formation__undo", 0
+    assert_select "form.deck-save[action=?] #deck-name[value=?]", deck_path(locale: :en, token: deck.token), "Vieux briscards"
+    assert_select "form.deck-save input[type=hidden][name='places[]']", 8
+    assert_select "form.deck-save input[name='places[]'][value=?]", ref_of(cards.first)
+    assert_select "form.deck-save a.button[href=?]", duels_path(locale: :en), "Cancel"
+    assert_select ".deck-sheet__name", "Vieux briscards"
+    assert_select ".deck-queue__zone-name[data-tip=?]", "Can be targeted, and they shoot"
+    assert_select "#deck-zone-tip-support", "Shoots, cannot be targeted"
     assert_select ".deck-editor__tag[hidden]", 1
+    assert_select "#delete-deck", 1
     assert_select "turbo-frame#collection-results:not([src]) .deck-entry__button", 2
-    assert_select "form#deck-filters[action=?] input[name=q]", deck_collection_path(locale: :en, token: deck.token)
+    assert_select "form#deck-filters[action=?] input[name=q]", deck_collection_path(locale: :en)
+    assert_select "form#deck-filters .filter-row", 0
     assert_select "meta[name=turbo-cache-control][content=no-cache]"
     assert_select "[style]", 0
     assert_no_match(/data-[a-z-]*id="\d+"/, response.body)
@@ -71,50 +82,47 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
 
     assert_select ".deck-editor__tag:not([hidden])", "Créé par le jeu"
     assert_select ".deck-place[data-ref='']", 0
-    assert_select ".deck-credits__figure", /\A\d+ \/ 90\z/
+    assert_select ".deck-formation__credits", /\A\d+ \/ 90 crédits\z/
   end
 
-  test "the collection comes page by page, sorted, each edition with its cost and no database id, for its owner only" do
+  test "the collection comes page by page, sorted, each edition with its cost and no database id, for a player only" do
     cards = ranked_cards(@player, DeckEditor::PAGE_SIZE + 1)
     Catalog::CardSeason.where(id: cards.last).update_all(duel_attack: 9, duel_defence: 5)
-    deck = create_deck
+    get deck_collection_path(locale: :en), headers: FRAME
+    assert_redirected_to home_path(locale: :en)
     sign_in(@player)
 
-    get deck_collection_path(locale: :en, token: deck.token)
-    assert_redirected_to deck_path(locale: :en, token: deck.token)
+    get deck_collection_path(locale: :en)
+    assert_redirected_to duels_path(locale: :en)
 
-    get deck_collection_path(locale: :en, token: deck.token), headers: FRAME
+    get deck_collection_path(locale: :en), headers: FRAME
     assert_response :success
     assert_equal DeckEditor::PAGE_SIZE, collection_refs.size
     assert_equal ref_of(cards.last), collection_refs.first
     assert_select ".deck-entry__button[data-ref=?][data-cost='14']", ref_of(cards.last)
     assert_select ".deck-face__cost", { text: "COST 14", count: 1 }
-    assert_select "turbo-frame.deck-collection__more[loading=lazy][src=?]", deck_collection_path(locale: :en, token: deck.token, sort: "attack", dir: "desc", page: 2)
+    assert_select "turbo-frame.deck-collection__more[loading=lazy][src=?]", deck_collection_path(locale: :en, sort: "attack", dir: "desc", page: 2)
     assert_select ".deck-entry__button[tabindex='0']", 1
     assert_select ".sort__option[aria-current=true]", "Attack, high first"
     assert_no_match(/data-[a-z-]*id="\d+"/, response.body)
 
-    get deck_collection_path(locale: :en, token: deck.token, page: 2, sort: "cost", dir: "asc"), headers: { "Turbo-Frame" => "deck-collection-page-2" }
+    get deck_collection_path(locale: :en, page: 2, sort: "cost", dir: "asc"), headers: { "Turbo-Frame" => "deck-collection-page-2" }
     assert_equal 1, collection_refs.size
     assert_select ".deck-collection__more", 0
-
-    get deck_collection_path(locale: :en, token: create_deck(player: accounts_players(:moderator)).token), headers: FRAME
-    assert_response :forbidden
   end
 
   test "a search narrows the collection and its count, and the sorts keep it" do
     quake, = ranked_cards(@player, 2, titles: [ "Quake", "Doom" ])
-    deck = create_deck
     sign_in(@player)
 
-    get deck_collection_path(locale: :en, token: deck.token, q: "quA", sort: "cost", dir: "asc"), headers: FRAME
+    get deck_collection_path(locale: :en, q: "quA", sort: "cost", dir: "asc"), headers: FRAME
 
     assert_equal [ ref_of(quake) ], collection_refs
     assert_select ".deck-collection__heading", "All your cards · 1"
     assert_select "input[type=hidden][form=deck-filters][name=sort][value=cost]"
-    assert_select ".sort__option[href=?]", deck_collection_path(locale: :en, token: deck.token, sort: "defence", dir: "desc", q: "quA")
+    assert_select ".sort__option[href=?]", deck_collection_path(locale: :en, sort: "defence", dir: "desc", q: "quA")
 
-    get deck_collection_path(locale: :en, token: deck.token, q: "nothing like it"), headers: FRAME
+    get deck_collection_path(locale: :en, q: "nothing like it"), headers: FRAME
     assert_empty collection_refs
     assert_select ".deck-collection__empty", "Nothing matches these filters."
   end
@@ -123,133 +131,111 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
     _season, (unranked,) = published_cards(1)
     hold(@player, unranked)
     card = ranked_cards(@player, 1).sole
-    deck = create_deck
     sign_in(@player)
 
-    get deck_collection_path(locale: :en, token: deck.token), headers: FRAME
+    get deck_collection_path(locale: :en), headers: FRAME
 
     assert_equal [ ref_of(card) ], collection_refs
   end
 
-  test "with three decks and no slot bought the picker says so and offers nothing" do
+  test "with three decks and no slot bought a new deck is refused back on Duels" do
     3.times { create_deck }
     sign_in(@player)
 
     get new_deck_path(locale: :fr)
 
-    assert_select ".deck-start__reason", text: I18n.t("errors.game.too_many_decks", locale: :fr)
-    assert_select ".deck-start__list", 0
+    assert_redirected_to duels_path(locale: :fr)
+    assert_equal I18n.t("errors.game.too_many_decks", locale: :fr), flash[:alert]
   end
 
-  test "the picker offers the three recipes and a copy of each deck, and a recipe creates a stocked deck and opens its editor" do
-    ranked_cards(@player, 8)
-    Game::CapacitySlot.create!(player_id: @player.id, kind: "deck", bought: 2)
-    I18n.with_locale(:fr) { Game::CreateGameDecks.new.call(player: @player).value! }
-    sign_in(@player)
-
-    get new_deck_path(locale: :fr)
-
-    assert_select "form[action=?] button", decks_path(locale: :fr), minimum: 6
-    assert_select "button[aria-disabled=true]", 0
-
-    assert_difference -> { Game::Deck.count }, 1 do
-      post decks_path(locale: :fr), params: { recipe: "stars" }
-    end
-    deck = Game::Deck.find_by!(name: "Les stars 2")
-    assert_redirected_to deck_path(locale: :fr, token: deck.token)
-    assert_equal 8, Game::DeckCard.where(deck_id: deck.id).count
-    assert_nil deck.recipe
-    assert_not_nil deck.edited_at
-  end
-
-  test "a copy keeps the source's cards and name suffixed; a foreign token and an empty source are refused" do
-    ranked_cards(@player, 8)
-    Game::CapacitySlot.create!(player_id: @player.id, kind: "deck", bought: 2)
-    source = Game::CreateGameDecks.new.call(player: @player).value!.then { Game::Deck.where(player_id: @player.id).find_by!(recipe: "stars") }
-    foreign = create_deck(player: accounts_players(:moderator))
-    sign_in(@player)
-
-    post decks_path(locale: :en), params: { copy: source.token }
-    copy = Game::Deck.find_by!(name: "Stars 2")
-    assert_redirected_to deck_path(locale: :en, token: copy.token)
-    assert_equal Game::EffectiveDeck.for(source, Game::OwnedCandidates.call(@player)).compact.sort, Game::DeckCard.where(deck_id: copy.id).pluck(:card_season_id).sort
-
-    post decks_path(locale: :en), params: { copy: foreign.token }
-    assert_redirected_to new_deck_path(locale: :en)
-    assert_equal "This deck cannot be found.", flash[:alert]
-
-    Game::Holding.where(player_id: @player.id).update_all(quantity: 0)
-    post decks_path(locale: :en), params: { copy: source.token }
-    assert_equal "No deck of 8 cards can be built from this.", flash[:alert]
-  end
-
-  test "with fewer than eight ranked games the picker disables the recipes and says why, and a recipe is refused" do
-    ranked_cards(@player, 3)
-    sign_in(@player)
-
-    get new_deck_path(locale: :en)
-
-    assert_select "button[aria-disabled=true][aria-describedby=deck-start-reason]", 3
-    assert_select "#deck-start-reason", /8 different games/
-    assert_no_difference -> { Game::Deck.count } do
-      post decks_path(locale: :en), params: { recipe: "stars" }
-    end
-    assert_redirected_to new_deck_path(locale: :en)
-  end
-
-  test "each change saves in JSON: renamed, a card put in a place, moved, then taken out" do
+  test "a new deck opens the editor empty and writes nothing; its save creates the deck and lands on Duels" do
     cards = ranked_cards(@player, 2)
     sign_in(@player)
 
-    deck = create_deck
-    patch deck_path(locale: :en, token: deck.token), params: { name: "Vieux" }, **json
-    assert_equal({ "name" => "Vieux" }, response.parsed_body)
+    assert_no_difference -> { Game::Deck.count + Game::DeckCard.count } do
+      get new_deck_path(locale: :en)
+    end
+    assert_response :success
+    assert_select "form.deck-save[action=?][method=post] #deck-name[value='']", decks_path(locale: :en)
+    assert_select ".deck-queue__place[data-filled]", 0
+    assert_select ".deck-formation__credits", "0 / 90 credits"
+    assert_select "#delete-deck, .deck-editor__delete", 0
+    assert_select "[style]", 0
 
-    patch deck_swap_path(locale: :en, token: deck.token), params: { slot: 1, ref: ref_of(cards.first) }, **json
-    assert_equal [ ref_of(cards.first) ] + [ nil ] * 7, response.parsed_body["places"]
-
-    patch deck_swap_path(locale: :en, token: deck.token), params: { slot: 2, ref: ref_of(cards.second) }, **json
-    patch deck_move_path(locale: :en, token: deck.token), params: { from: 2, to: 1 }, **json
-    assert_equal [ ref_of(cards.second), ref_of(cards.first) ] + [ nil ] * 6, response.parsed_body["places"]
-
-    patch deck_swap_path(locale: :en, token: deck.token), params: { slot: 1, ref: "" }, **json
-    assert_equal [ nil, ref_of(cards.first) ] + [ nil ] * 6, response.parsed_body["places"]
-    assert_equal 0, reserved_of(@player, cards.first)
+    assert_difference -> { Game::Deck.count }, 1 do
+      post decks_path(locale: :en), params: { name: "Vieux", places: places(cards.second, cards.first) }
+    end
+    assert_redirected_to duels_path(locale: :en)
+    assert_response :see_other
+    assert_equal "Deck saved.", flash[:notice]
+    assert_equal [ cards.second, cards.first ], stored(Game::Deck.find_by!(name: "Vieux"))
   end
 
-  test "a refused change answers 422 with its code and message in the page's language" do
+  test "a save writes the name and the places in order and lands on Duels; an unchanged save writes nothing" do
+    cards = ranked_cards(@player, 2)
+    deck = save_deck(name: "Vieux", cards: [ cards.first ])
+    sign_in(@player)
+
+    patch deck_path(locale: :fr, token: deck.token), params: { name: "Nouveaux", places: places(cards.second, cards.first) }
+
+    assert_redirected_to duels_path(locale: :fr)
+    assert_equal "Deck enregistré.", flash[:notice]
+    assert_equal [ "Nouveaux", [ cards.second, cards.first ] ], [ deck.reload.name, stored(deck) ]
+
+    assert_no_difference -> { Rails.configuration.event_store.read.count } do
+      patch deck_path(locale: :fr, token: deck.token), params: { name: "Nouveaux", places: places(cards.second, cards.first) }
+    end
+    assert_redirected_to duels_path(locale: :fr)
+  end
+
+  test "a refused save shows the editor again with its reason and the draft as sent, and writes nothing" do
     first = ranked_cards(@player, 1).sole
     second = second_editions([ first ]).sole
     hold(@player, second)
     rank([ second ])
-    deck = create_deck(name: "Vieux")
-    create_deck(name: "Confidentiels")
-    Game::SwapDeckCard.new.call(player: @player, token: deck.token, slot: 1, card_season_id: first).value!
+    deck = save_deck(name: "Vieux")
     sign_in(@player)
 
-    patch deck_swap_path(locale: :fr, token: deck.token), params: { slot: 2, ref: ref_of(second) }, **json
-    assert_refusal(:unprocessable_content, "game_already_in_deck", "Ce jeu est déjà dans le deck.")
+    assert_no_difference -> { Game::DeckCard.count + Rails.configuration.event_store.read.count } do
+      patch deck_path(locale: :fr, token: deck.token), params: { name: "Brouillon", places: places(first, second) }
+    end
 
-    patch deck_swap_path(locale: :en, token: deck.token), params: { slot: 2, ref: ref_of(second) }, **json
-    assert_refusal(:unprocessable_content, "game_already_in_deck", "This game is already in the deck.")
+    assert_response :unprocessable_content
+    assert_select "#deck-save-refusal", "Ce jeu est déjà dans le deck."
+    assert_select "#deck-name[value=?]", "Brouillon"
+    assert_select ".deck-sheet__name", "Brouillon"
+    assert_select "form.deck-save input[name='places[]'][value=?]", ref_of(first)
+    assert_select "#deck-editor[data-deck-editor-unsaved-value=true]"
+    assert_equal "Vieux", deck.reload.name
 
-    patch deck_swap_path(locale: :en, token: deck.token), params: { slot: 9, ref: ref_of(second) }, **json
-    assert_refusal(:unprocessable_content, "place_not_found", "This place does not exist.")
+    patch deck_path(locale: :en, token: deck.token), params: { name: "", places: places }
+    assert_select "#deck-save-refusal", "Name the deck."
 
-    patch deck_move_path(locale: :en, token: deck.token), params: { from: 1, to: 0 }, **json
-    assert_refusal(:unprocessable_content, "place_not_found", "This place does not exist.")
+    patch deck_path(locale: :en, token: deck.token), params: { name: "Vieux", places: [ "nowhere:9" ] + [ "" ] * 7 }
+    assert_select "#deck-save-refusal", "You do not own this card."
 
-    patch deck_path(locale: :fr, token: deck.token), params: { name: "confidentiels" }, **json
-    assert_equal({ "name" => "confidentiels 2" }, response.parsed_body)
+    patch deck_path(locale: :en, token: deck.token), params: { name: "Vieux", places: places.first(7) }
+    assert_select "#deck-save-refusal", "This place does not exist."
+  end
 
-    patch deck_swap_path(locale: :en, token: deck.token), params: { slot: 2, ref: "nowhere:9" }, **json
-    assert_refusal(:unprocessable_content, "card_not_owned", "You do not own this card.")
+  test "over the budget the save is refused with the budget's reason" do
+    cards = ranked_cards(@player, 7)
+    Catalog::CardSeason.where(id: cards).update_all(duel_attack: 10, duel_defence: 5)
+    deck = save_deck
+    sign_in(@player)
+
+    patch deck_path(locale: :en, token: deck.token), params: { name: "Deck", places: places(*cards) }
+
+    assert_response :unprocessable_content
+    assert_select "#deck-save-refusal", "Too expensive for the budget of 90."
+    assert_select "#deck-save-over[hidden]", "Too expensive for the budget of 90."
+    assert_empty stored(deck)
   end
 
   test "a token no deck holds is not found" do
     sign_in(@player)
 
-    patch deck_path(locale: :en, token: "1" * 24), params: { name: "Vieux" }, **json
+    patch deck_path(locale: :en, token: "1" * 24), params: { name: "Vieux", places: places }
     assert_response :not_found
 
     get deck_path(locale: :en, token: "1" * 24)
@@ -263,18 +249,9 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
     get deck_path(locale: :en, token: deck.token)
     assert_response :forbidden
 
-    patch deck_path(locale: :en, token: deck.token), params: { name: "Mien" }, **json
+    patch deck_path(locale: :en, token: deck.token), params: { name: "Mien", places: places }
     assert_response :forbidden
-    assert_equal "forbidden", response.parsed_body.dig("error", "code")
-
-    patch deck_swap_path(locale: :en, token: deck.token), params: { slot: 1, ref: "portal:1" }, **json
-    assert_response :forbidden
-
-    patch deck_move_path(locale: :en, token: deck.token), params: { from: 1, to: 2 }, **json
-    assert_response :forbidden
-
-    get deck_collection_path(locale: :en, token: deck.token), headers: FRAME
-    assert_response :forbidden
+    assert_equal deck.name, deck.reload.name
 
     delete deck_path(locale: :en, token: deck.token)
     assert_response :forbidden
@@ -314,28 +291,18 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "changes to a deck and to its cards share sixty a minute, the sixty-first answered 429 in JSON" do
-    card = ranked_cards(@player, 1).sole
+  test "saves share sixty a minute, the sixty-first sent back to Duels" do
     deck = create_deck
     sign_in(@player)
-    throttled = "Trop de changements en une minute. Réessayez dans un instant."
 
     with_counting_rate_limit(DecksController) do
-      with_counting_rate_limit(DeckPlacesController) do
-        30.times { |index| patch deck_path(locale: :fr, token: deck.token), params: { name: "Nom #{index}" }, **json }
-        15.times do
-          patch deck_swap_path(locale: :fr, token: deck.token), params: { slot: 1, ref: ref_of(card) }, **json
-          patch deck_swap_path(locale: :fr, token: deck.token), params: { slot: 1, ref: "" }, **json
-        end
-        assert_response :success
+      60.times { |index| patch deck_path(locale: :fr, token: deck.token), params: { name: "Nom #{index}", places: places } }
+      assert_redirected_to duels_path(locale: :fr)
 
-        patch deck_move_path(locale: :fr, token: deck.token), params: { from: 1, to: 2 }, **json
-        assert_refusal(:too_many_requests, "throttled", throttled)
-        patch deck_path(locale: :fr, token: deck.token), params: { name: "Trop" }, **json
-        assert_refusal(:too_many_requests, "throttled", throttled)
-        assert_equal "Nom 29", deck.reload.name
-        assert_equal 0, Game::DeckCard.count
-      end
+      patch deck_path(locale: :fr, token: deck.token), params: { name: "Trop", places: places }
+      assert_redirected_to duels_path(locale: :fr)
+      assert_equal "Trop de changements en une minute. Réessayez dans un instant.", flash[:alert]
+      assert_equal "Nom 59", deck.reload.name
     end
   end
 end

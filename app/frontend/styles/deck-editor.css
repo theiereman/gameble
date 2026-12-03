@@ -1,4 +1,38 @@
-/* ---- The deck editor: the queue of eight, the collection below it, and the delete dialog ---- */
+/* ---- The deck editor: the save bar, the queue of eight, the collection below it, and the delete dialog ---- */
+
+.deck-save {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.deck-save__name {
+  box-sizing: border-box;
+  flex: 1 1 280px;
+  min-width: 0;
+  min-height: var(--space-touch-min);
+  padding: 0 var(--space-4);
+  background: var(--color-panel-sunken);
+  border: 0;
+  box-shadow: inset 0 0 0 2px var(--color-line-deep);
+  color: var(--color-text-max);
+  font: var(--font-body);
+}
+
+.deck-save__name:focus-visible {
+  outline: 0;
+  box-shadow: inset 0 0 0 2px var(--color-accent);
+}
+
+.deck-save__actions {
+  display: flex;
+  gap: var(--space-4);
+}
+
+.deck-save > .deck-editor__refusal {
+  flex-basis: 100%;
+}
 
 .deck-editor__name {
   display: flex;
@@ -50,6 +84,16 @@
   margin: 0;
   padding: 0;
   list-style: none;
+  counter-reset: place;
+}
+
+.deck-queue__list > * {
+  counter-increment: place;
+}
+
+/* A collection card dragged in takes a place: the last empty one steps out so eight places stay in sight. */
+.deck-queue__list:has(> .deck-entry) > .deck-queue__place:last-child {
+  display: none;
 }
 
 .deck-queue__place {
@@ -80,11 +124,6 @@
   cursor: pointer;
 }
 
-.deck-place[aria-pressed="true"] {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
-}
-
 .deck-place__face {
   display: block;
 }
@@ -95,54 +134,44 @@
   text-align: center;
 }
 
-.deck-place__after {
+.deck-place__number::before {
+  content: counter(place);
+}
+
+/* The chosen card darkens and carries its actions on its face. */
+:is(.deck-queue__place, .deck-entry)[data-selected] .deck-face .card {
+  filter: brightness(0.35);
+}
+
+.deck-actions {
   position: absolute;
-  inset: auto 0 var(--space-6);
-  color: var(--color-text);
-  font: var(--font-label);
-  text-align: center;
-  pointer-events: none;
-}
-
-.deck-place__after[hidden] {
-  display: none;
-}
-
-.deck-queue__place[data-dragging] {
-  opacity: 0.4;
-}
-
-.deck-queue__place[data-preview="too_expensive"] .deck-place__face,
-.deck-queue__place[data-preview="game_in_deck"] .deck-place__face {
-  opacity: 0.4;
-}
-
-.deck-queue__place[data-drop="before"]::before,
-.deck-queue__place[data-drop="after"]::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 2px;
-  background: var(--color-accent);
-}
-
-.deck-queue__place[data-drop="before"]::before {
-  left: calc(var(--space-grid-gap-columns) / -2);
-}
-
-.deck-queue__place[data-drop="after"]::after {
-  right: calc(var(--space-grid-gap-columns) / -2);
-}
-
-.deck-moves {
+  inset: 0 0 auto;
+  z-index: 2;
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-2);
+  aspect-ratio: 2 / 3;
+  padding: var(--space-3);
 }
 
-.deck-moves[hidden] {
-  display: none;
+.deck-actions .button {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding-inline: var(--space-1);
+  white-space: normal;
+}
+
+/* While dragging, the card's place shows where it will land and a lifted copy follows the pointer. */
+.deck-drag-ghost {
+  opacity: 0.4;
+}
+
+.deck-drag-float {
+  z-index: 100;
+  pointer-events: none;
+  filter: drop-shadow(0 8px 12px var(--color-outline));
 }
 
 .deck-face {
@@ -176,16 +205,6 @@
   .deck-face__cost-label {
     display: none;
   }
-}
-
-.deck-ghost {
-  position: fixed;
-  top: 0;
-  left: 0;
-  z-index: 100;
-  pointer-events: none;
-  scale: 1.05;
-  filter: drop-shadow(0 8px 12px rgb(0 0 0 / 0.5));
 }
 
 .deck-collection {

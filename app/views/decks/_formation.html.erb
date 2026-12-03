@@ -1,0 +1,21 @@
+<%# locals: (editor:) %>
+<%= render PanelComponent.new(tag: :section, class: "deck-formation", aria: { labelledby: "deck-formation-heading" }) do %>
+  <div class="deck-formation__head">
+    <h2 id="deck-formation-heading" class="deck-editor__label"><%= t("decks.editor.formation") %></h2>
+    <p class="deck-formation__credits" data-sheet="credits"><%= deck_credits_figure(editor) %></p>
+  </div>
+  <div class="deck-queue">
+    <% DeckEditorHelper::ZONES.each do |zone| %>
+      <p class="deck-queue__zone" data-zone="<%= zone %>">
+        <span class="deck-queue__zone-name" tabindex="0" data-tip="<%= t("decks.editor.zone_tips.#{zone}") %>" aria-describedby="deck-zone-tip-<%= zone %>"><%= t("decks.editor.zones.#{zone}") %></span>
+        <span id="deck-zone-tip-<%= zone %>" class="visually-hidden"><%= t("decks.editor.zone_tips.#{zone}") %></span>
+      </p>
+    <% end %>
+    <ol class="deck-queue__list" aria-label="<%= t("decks.editor.queue") %>" data-deck-editor-target="queue">
+      <% editor.places.each_with_index do |entry, index| %>
+        <%= render "decks/place", entry:, position: index + 1 %>
+      <% end %>
+    </ol>
+  </div>
+  <p class="deck-formation__status visually-hidden" role="status" data-deck-editor-target="status"></p>
+<% end %>
