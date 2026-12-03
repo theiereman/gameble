@@ -132,8 +132,8 @@ export default class extends Controller<HTMLElement> {
         await this.play(shot, layer, plate)
         await render(stream)
         const board = document.getElementById("duel-board")
-        if (board) settle(board, before, layer)
         closeLayer(layer, LAYER_LINGER_MS)
+        if (board) await settle(board, before, layer)
       })
       return this.playing
     }

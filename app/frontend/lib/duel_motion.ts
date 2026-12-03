@@ -27,14 +27,15 @@ export function rectsOf(board: ParentNode): Map<string, Place> {
 
 // The new board's hand settles from where the old one stood: a card that moved slides and lands squashed, a card that
 // joins the hand from the queue springs in and lands in a puff of dust, a card that comes into reach lights up.
-export function settle(board: HTMLElement, before: ReadonlyMap<string, Place>, layer: Layer | null): void {
+export function settle(board: HTMLElement, before: ReadonlyMap<string, Place>, layer: Layer | null): Promise<void> {
+  const landing: Animation[] = []
   let moved = 0
   for (const card of board.querySelectorAll<HTMLElement>(".duel-card[data-side][data-index]")) {
     const side = card.dataset.side ?? ""
     const old = before.get(`${side}:${card.dataset.index}`)
     const now = card.getBoundingClientRect()
     if (!old) {
-      enter(card, side === "mine", board, layer)
+      landing.push(enter(card, side === "mine", board, layer))
       continue
     }
     const dx = old.box.left - now.left
@@ -42,7 +43,7 @@ export function settle(board: HTMLElement, before: ReadonlyMap<string, Place>, l
     if (!old.front && card.dataset.front === "true") light(card)
     if (dx === 0 && dy === 0) continue
     const back = dx > 0 ? 6 : -6
-    card.animate(
+    const slide = card.animate(
       [
         { transform: `translate(${dx}px, ${dy}px)` },
         { transform: `translate(${-back}px, 0px) scale(1.04, .96)`, offset: 0.7 },
@@ -50,14 +51,16 @@ export function settle(board: HTMLElement, before: ReadonlyMap<string, Place>, l
       ],
       { duration: 240, delay: moved * SLIDE_GAP_MS, easing: THROW, fill: "both" },
     )
+    landing.push(slide)
     moved++
   }
+  return Promise.all(landing.map((animation) => animation.finished.catch(() => undefined))).then(() => undefined)
 }
 
-function enter(card: HTMLElement, mine: boolean, board: HTMLElement, layer: Layer | null): void {
+function enter(card: HTMLElement, mine: boolean, board: HTMLElement, layer: Layer | null): Animation {
   const from = mine ? ENTRY_PX : -ENTRY_PX
   const turn = mine ? 6 : -6
-  card.animate(
+  const entry = card.animate(
     [
       { opacity: 0, transform: `translate(0px, ${from}px) rotate(${turn}deg)` },
       { opacity: 1, transform: `translate(0px, ${-from / 11}px) rotate(${-turn / 3}deg)`, offset: 0.7 },
@@ -71,6 +74,7 @@ function enter(card: HTMLElement, mine: boolean, board: HTMLElement, layer: Laye
     const box = card.getBoundingClientRect()
     dust(layer, { x: box.left + box.width / 2, y: mine ? box.bottom : box.top }, box.width / 2)
   }, 380)
+  return entry
 }
 
 function light(card: HTMLElement): void {

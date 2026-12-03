@@ -186,19 +186,30 @@
   );
 }
 
+.duel-juice__rays {
+  display: none;
+}
+
 .duel-juice__ko-word {
   position: relative;
   margin: 0;
-  color: var(--color-gold);
-  font: 400 9.375rem / 1 var(--font-family-vt323);
-  letter-spacing: 4px;
+  padding: 0 var(--space-6);
+  border: 10px solid currentcolor;
+  box-shadow:
+    inset 0 0 0 4px var(--color-outline),
+    inset 0 0 0 8px currentcolor;
+  color: var(--color-live-red-hi);
+  font: 400 8.75rem / 1 var(--font-family-vt323);
+  letter-spacing: 6px;
   white-space: nowrap;
-  text-shadow:
-    6px 0 var(--color-outline),
-    -6px 0 var(--color-outline),
-    0 6px var(--color-outline),
-    0 -6px var(--color-outline),
-    6px 6px var(--color-rarity-legendaire-lo);
+  rotate: -12deg;
+  mask-image: repeating-linear-gradient(
+    115deg,
+    rgb(0 0 0) 0 14px,
+    rgb(0 0 0 / 0.78) 14px 18px,
+    rgb(0 0 0) 18px 31px,
+    rgb(0 0 0 / 0.86) 31px 34px
+  );
 }
 
 .duel-juice__ko-line {

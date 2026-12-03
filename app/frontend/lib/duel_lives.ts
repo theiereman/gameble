@@ -125,12 +125,12 @@ export function knockout(layer: Layer, board: HTMLElement, owner: string): void 
     animate(
       overlay?.querySelector(".duel-juice__ko-word"),
       stepped([
-        { opacity: 0, transform: "scale(3)" },
-        { opacity: 1, transform: "scale(.85)", offset: 0.3 },
-        { opacity: 1, transform: "scale(1.12)", offset: 0.6 },
+        { opacity: 0, transform: "scale(2.6)" },
+        { opacity: 1, transform: "scale(.9)", offset: 0.45 },
+        { opacity: 1, transform: "scale(1.04) translate(2px, 1px)", offset: 0.7 },
         { opacity: 1, transform: "scale(1)" },
       ]),
-      { duration: 200 },
+      { duration: 220 },
     )
     const rays = overlay?.querySelector(".duel-juice__rays")
     animate(rays, stepped([{ opacity: 0 }, { opacity: 0.5, offset: 0.5 }, { opacity: 1 }]), { duration: 200 })
