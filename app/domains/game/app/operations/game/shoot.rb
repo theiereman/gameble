@@ -13,7 +13,7 @@ module Game
 
         step shooting_duel(duel, seats, move_number)
         role = step seated_role(seats, player, duel)
-        step seum_available(duel, seats.fetch(role)) if seum
+        step seum_available(seats.fetch(role)) if seum
         play(duel, seats, drawn_shot(duel.engine_state, role, card, target, seum:), token: shot_token.presence)
       end
     end

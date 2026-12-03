@@ -20,6 +20,7 @@ class Game::DuelSeumTest < ActiveSupport::TestCase
     @theirs = catalog_card_seasons(:rare_card_one).id
     hold(@lea, @mine, 30)
     hold(@hugo, @theirs, 30)
+    add_a_card_of_each_other_tier(Catalog::PublishedSeason.call)
   end
 
   def started_duel
@@ -37,6 +38,26 @@ class Game::DuelSeumTest < ActiveSupport::TestCase
       started_duel
       lose(@lea)
     end
+  end
+
+  def rigged(duel) = rig(duel, challenger: Array.new(8) { [ 5, 3 ] }, opponent: Array.new(8) { [ 5, 3 ] })
+
+  def offered_seum?(duel) = Game::DuelView.for(duel.reload, seat_of(duel, :challenger)).seum_ready
+
+  def pass_turn(player, duel) = Game::PassTurn.new.call(player:, token: duel.token, move_number: duel.reload.move_number).value!
+
+  def held_card(duel) = duel.reload.engine_state.hand(:challenger).first
+
+  def held_target(duel) = duel.reload.engine_state.front_row(:opponent).first
+
+  def win_against_hugo(duel) = pass_out(duel, loser: @hugo, winner: @lea, first: "opponent")
+
+  def lose_to_hugo(duel) = pass_out(duel, loser: @lea, winner: @hugo, first: "challenger")
+
+  def pass_out(duel, loser:, winner:, first:)
+    duel = rig(duel, challenger: Array.new(8) { [ 5, 3 ] }, opponent: Array.new(8) { [ 5, 3 ] }, first:)
+    [ loser, winner, loser, winner, loser ].each { pass_turn(it, duel) }
+    assert_equal "finished", duel.reload.state
   end
 
   test "three staked losses to a friend fill the gauge and a staked win empties it" do
@@ -91,6 +112,54 @@ class Game::DuelSeumTest < ActiveSupport::TestCase
     lose(@hugo)
 
     assert_equal [ 0, nil ], [ gauge(@lea, @hugo).notches, gauge(@lea, @hugo).held_by_id ]
+  end
+
+  test "a staked win elsewhere empties the gauge, and the duel holding it still spends it once" do
+    fill_lea_gauge
+    held = rigged(started_duel(days: 1))
+    win_against_hugo(started_duel)
+
+    assert_equal [ 0, held.id ], [ gauge(@lea, @hugo).notches, gauge(@lea, @hugo).held_by_id ]
+    assert offered_seum?(held)
+    assert shoot(@lea, held, card: 0, target: 0, seum: true).value!.seum
+    assert_not offered_seum?(held)
+    pass_turn(@hugo, held)
+    assert_equal Dry::Monads::Failure(:seum_unavailable), shoot(@lea, held, card: held_card(held), target: held_target(held), seum: true)
+  end
+
+  test "spending a held seum keeps the notches earned after the gauge was emptied" do
+    fill_lea_gauge
+    held = rigged(started_duel(days: 1))
+    win_against_hugo(started_duel)
+    lose_to_hugo(started_duel)
+    shoot(@lea, held, card: 0, target: 0, seum: true).value!
+
+    assert_equal [ 1, nil ], [ gauge(@lea, @hugo).notches, gauge(@lea, @hugo).held_by_id ]
+  end
+
+  test "a gauge refilled while still held goes to no other duel, and the held spend empties it" do
+    fill_lea_gauge
+    held = rigged(started_duel(days: 1))
+    win_against_hugo(started_duel)
+    3.times { lose_to_hugo(started_duel) }
+    other = started_duel
+
+    assert_not offered_seum?(other)
+    assert_equal Dry::Monads::Failure(:seum_unavailable), shoot(@lea, other, card: 0, target: 0, seum: true)
+    shoot(@lea, held, card: 0, target: 0, seum: true).value!
+    assert_equal [ 0, nil ], [ gauge(@lea, @hugo).notches, gauge(@lea, @hugo).held_by_id ]
+  end
+
+  test "an emptied gauge stays empty when the duel holding it ends without spending it" do
+    fill_lea_gauge
+    held = started_duel(days: 1)
+    win_against_hugo(started_duel)
+
+    assert_not offered_seum?(started_duel(days: 1))
+    win_against_hugo(held)
+
+    assert_equal [ 0, nil ], [ gauge(@lea, @hugo).notches, gauge(@lea, @hugo).held_by_id ]
+    assert_not offered_seum?(started_duel)
   end
 
   test "the seum chance adds twenty points and stops at a hundred" do

@@ -12,13 +12,12 @@ module Game
       end
     end
 
-    def seum_available(duel, seat)
-      full = seat.seum_ready && DuelSeum.lock.find_by(player_id: seat.player_id, held_by_id: duel.id, notches: DuelSeum::FULL)
-      full ? Success() : Failure(:seum_unavailable)
-    end
+    def seum_available(seat) = seat.seum_ready ? Success() : Failure(:seum_unavailable)
 
     def spend_seum(duel, seat)
-      DuelSeum.lock.find_by!(player_id: seat.player_id, held_by_id: duel.id).update!(notches: 0, held_by_id: nil)
+      gauge = DuelSeum.lock.find_by!(player_id: seat.player_id, held_by_id: duel.id)
+      gauge.notches = 0 if gauge.notches == DuelSeum::FULL
+      gauge.update!(held_by_id: nil)
       seat.update!(seum_ready: false)
     end
 
