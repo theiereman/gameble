@@ -1,5 +1,5 @@
 class ButtonComponent < ViewComponent::Base
-  VARIANTS = %i[primary secondary danger link].freeze
+  VARIANTS = %i[primary secondary danger beta link].freeze
   SIZES = %i[default small].freeze
 
   def initialize(variant: :primary, href: nil, type: :button, method: nil, params: {}, turbo: true, confirm: nil,

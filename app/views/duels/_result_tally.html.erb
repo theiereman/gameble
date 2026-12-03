@@ -4,6 +4,7 @@
 <%= render PanelComponent.new(tag: :section, class: "duel-tally", aria: { labelledby: "duel-tally-heading" }) do %>
   <h3 id="duel-tally-heading" class="duel-result__kicker"><%= t("duels.shooting.result.tally.heading") %></h3>
   <table class="duel-tally__table">
+    <colgroup><col><col class="duel-tally__middle"><col></colgroup>
     <thead>
       <tr>
         <th scope="col" class="duel-tally__side" data-owner="mine"><%= t("duels.shooting.you") %></th>

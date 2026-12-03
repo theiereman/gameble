@@ -63,6 +63,17 @@
   color: var(--color-on-alert);
 }
 
+/* The feedback of a feature under test, in the beta banner's gold. */
+.button--beta {
+  background: var(--color-gold);
+  color: var(--color-on-gold);
+}
+
+.button--beta:hover {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
 /* A link, written for the eye: accent text underlined, and a chevron when it goes somewhere. */
 .button--link {
   gap: var(--space-1);
