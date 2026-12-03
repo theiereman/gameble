@@ -1,3 +1,4 @@
+# PostgreSQL stores `column IN (...)` on a varchar column in a form that db/schema.rb does not round-trip.
 class CreateGameDuelStakes < ActiveRecord::Migration[8.1]
   def change
     create_table :game_duel_stakes do |t|
@@ -9,7 +10,7 @@ class CreateGameDuelStakes < ActiveRecord::Migration[8.1]
       t.timestamps
 
       t.index [ :duel_id, :side, :card_season_id ], unique: true
-      t.check_constraint "side IN ('challenger', 'opponent')", name: "game_duel_stakes_side_check"
+      t.check_constraint "(side::text = 'challenger'::text OR side::text = 'opponent'::text)", name: "game_duel_stakes_side_check"
       t.check_constraint "quantity > 0", name: "game_duel_stakes_quantity_check"
     end
   end

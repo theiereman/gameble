@@ -1,3 +1,4 @@
+# PostgreSQL stores `column IN (...)` on a varchar column in a form that db/schema.rb does not round-trip.
 class AddVersion2ColumnsToDuels < ActiveRecord::Migration[8.1]
   V1 = "rules_version = 1".freeze
   V2 = "rules_version = 2".freeze
@@ -58,7 +59,7 @@ class AddVersion2ColumnsToDuels < ActiveRecord::Migration[8.1]
     end
     add_index :game_duel_shots, %i[duel_id number], unique: true
     add_index :game_duel_shots, %i[duel_id token], unique: true, where: "token IS NOT NULL"
-    add_check_constraint :game_duel_shots, "shooter IN ('challenger', 'opponent')", name: "game_duel_shots_shooter_check"
+    add_check_constraint :game_duel_shots, "(shooter::text = 'challenger'::text OR shooter::text = 'opponent'::text)", name: "game_duel_shots_shooter_check"
     add_check_constraint :game_duel_shots, "number >= 1 AND challenger_life_after >= 0 AND opponent_life_after >= 0", name: "game_duel_shots_counts_check"
     add_check_constraint :game_duel_shots, "NOT passed OR (card_index IS NULL AND target_index IS NULL AND attack IS NULL AND defence IS NULL AND " \
       "NOT seum AND roll IS NULL AND hit IS NULL AND damage IS NULL AND riposte IS NULL)", name: "game_duel_shots_pass_check"
@@ -68,30 +69,30 @@ class AddVersion2ColumnsToDuels < ActiveRecord::Migration[8.1]
   end
 
   def add_duel_checks
-    add_check_constraint :game_duels, "mode IN (#{quoted(MODES)})", name: "game_duels_mode_check", validate: false
+    add_check_constraint :game_duels, "(#{one_of(:mode, MODES)})", name: "game_duels_mode_check", validate: false
     add_check_constraint :game_duels, "NOT (#{V1}) OR (challenger_life IS NULL AND opponent_life IS NULL AND shooter IS NULL AND " \
       "ending IS NULL AND shot_days IS NULL)", name: "game_duels_version_1_check", validate: false
     add_check_constraint :game_duels, "NOT (#{V2}) OR (state <> 'refused' AND (ending IS NOT NULL) = (state = 'finished') AND " \
-      "(state NOT IN ('active', 'finished') OR (challenger_life IS NOT NULL AND opponent_life IS NOT NULL)) AND " \
-      "(state <> 'active' OR shooter IS NOT NULL) AND (ending IS NULL OR ending IN (#{quoted(ENDINGS)})) AND " \
-      "(shooter IS NULL OR shooter IN ('challenger', 'opponent')) AND " \
+      "((state::text <> 'active'::text AND state::text <> 'finished'::text) OR (challenger_life IS NOT NULL AND opponent_life IS NOT NULL)) AND " \
+      "(state <> 'active' OR shooter IS NOT NULL) AND (ending IS NULL OR (#{one_of(:ending, ENDINGS)})) AND " \
+      "(shooter IS NULL OR (shooter::text = 'challenger'::text OR shooter::text = 'opponent'::text)) AND " \
       "(mode = 'deferred') = (shot_days IS NOT NULL) AND (shot_days IS NULL OR shot_days BETWEEN 1 AND 3) AND " \
       "NOT practice AND bot_archetype IS NULL AND forfeited_by IS NULL)", name: "game_duels_version_2_check", validate: false
   end
 
   def add_seat_checks
-    add_check_constraint :game_duel_seats, "mode IN (#{quoted(MODES)})", name: "game_duel_seats_mode_check", validate: false
+    add_check_constraint :game_duel_seats, "(#{one_of(:mode, MODES)})", name: "game_duel_seats_mode_check", validate: false
   end
 
   def replace_started_check
     add_check_constraint :game_duels, "NOT (#{V1}) OR state = 'cancelled' OR #{started_check_v1}", name: "game_duels_started_v1_check", validate: false
-    add_check_constraint :game_duels, "NOT (#{V2}) OR state = 'cancelled' OR (state IN ('active', 'finished')) = (started_at IS NOT NULL AND first_caller IS NOT NULL)",
+    add_check_constraint :game_duels, "NOT (#{V2}) OR state = 'cancelled' OR ((state::text = 'active'::text OR state::text = 'finished'::text)) = (started_at IS NOT NULL AND first_caller IS NOT NULL)",
       name: "game_duels_started_v2_check", validate: false
     remove_check_constraint :game_duels, name: "game_duels_started_check"
   end
 
   def started_check_v1
-    "(state IN ('active', 'finished')) = (started_at IS NOT NULL AND first_caller IS NOT NULL AND challenger_cards IS NOT NULL AND " \
+    "((state::text = 'active'::text OR state::text = 'finished'::text)) = (started_at IS NOT NULL AND first_caller IS NOT NULL AND challenger_cards IS NOT NULL AND " \
       "opponent_cards IS NOT NULL AND challenger_draw_order IS NOT NULL AND opponent_draw_order IS NOT NULL)"
   end
 
@@ -99,5 +100,5 @@ class AddVersion2ColumnsToDuels < ActiveRecord::Migration[8.1]
     execute "ALTER TABLE game_duels RENAME CONSTRAINT game_duels_started_check_old TO game_duels_started_check"
   end
 
-  def quoted(values) = values.map { connection.quote(it) }.join(", ")
+  def one_of(column, values) = values.map { "#{column}::text = #{connection.quote(it)}::text" }.join(" OR ")
 end
