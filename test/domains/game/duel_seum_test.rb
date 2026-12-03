@@ -116,7 +116,7 @@ class Game::DuelSeumTest < ActiveSupport::TestCase
 
   test "a staked win elsewhere empties the gauge, and the duel holding it still spends it once" do
     fill_lea_gauge
-    held = rigged(started_duel(days: 1))
+    held = rigged(started_duel)
     win_against_hugo(started_duel)
 
     assert_equal [ 0, held.id ], [ gauge(@lea, @hugo).notches, gauge(@lea, @hugo).held_by_id ]
@@ -129,7 +129,7 @@ class Game::DuelSeumTest < ActiveSupport::TestCase
 
   test "spending a held seum keeps the notches earned after the gauge was emptied" do
     fill_lea_gauge
-    held = rigged(started_duel(days: 1))
+    held = rigged(started_duel)
     win_against_hugo(started_duel)
     lose_to_hugo(started_duel)
     shoot(@lea, held, card: 0, target: 0, seum: true).value!
@@ -139,7 +139,7 @@ class Game::DuelSeumTest < ActiveSupport::TestCase
 
   test "a gauge refilled while still held goes to no other duel, and the held spend empties it" do
     fill_lea_gauge
-    held = rigged(started_duel(days: 1))
+    held = rigged(started_duel)
     win_against_hugo(started_duel)
     3.times { lose_to_hugo(started_duel) }
     other = started_duel
@@ -152,10 +152,10 @@ class Game::DuelSeumTest < ActiveSupport::TestCase
 
   test "an emptied gauge stays empty when the duel holding it ends without spending it" do
     fill_lea_gauge
-    held = started_duel(days: 1)
+    held = started_duel
     win_against_hugo(started_duel)
 
-    assert_not offered_seum?(started_duel(days: 1))
+    assert_not offered_seum?(started_duel)
     win_against_hugo(held)
 
     assert_equal [ 0, nil ], [ gauge(@lea, @hugo).notches, gauge(@lea, @hugo).held_by_id ]
