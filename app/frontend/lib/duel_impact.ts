@@ -6,6 +6,7 @@ import {
   brackets,
   burst,
   dissolve,
+  eject,
   dust,
   flash,
   glitch,
@@ -170,7 +171,7 @@ function strike(stage: Stage, shot: Shot, beats: Beats, shooter: HTMLElement, ta
     })
     slam(stage.banner, shot.said, beats.koAt === null ? "miss" : "ko", true)
   })
-  if (shot.riposte <= 0) return at(beats.landAt + 270, () => dissolve(shooter, LIFT))
+  if (shot.riposte <= 0) return at(beats.landAt + 200, () => eject(layer, shooter))
   const ko = beats.koAt !== null
   at(beats.riposteAt - 220, () => {
     const home = lifePoint(board, self)
@@ -189,7 +190,7 @@ function strike(stage: Stage, shot: Shot, beats: Beats, shooter: HTMLElement, ta
     drain(board, self, lifeAfter(shot, self), 0, ko ? 40 : 60)
   })
   if (ko) return at(beats.koAt ?? beats.riposteAt, () => knockout(layer, board, self))
-  at(beats.riposteAt + 300, () => dissolve(shooter, LIFT))
+  at(beats.riposteAt, () => eject(layer, shooter))
 }
 
 type Landing = {

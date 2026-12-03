@@ -257,6 +257,43 @@ export function dissolve(card: HTMLElement, base: string): void {
   })
 }
 
+// A spent card is knocked off the table like a card thrown out of a capsule: squashed by the blow, it flies up and
+// away, spinning, and falls off the screen.
+export function eject(layer: Layer, card: HTMLElement): void {
+  const [flier] = parts(layer, "ejected")
+  if (!flier) return
+  const box = card.getBoundingClientRect()
+  const away = box.left + box.width / 2 < window.innerWidth / 2 ? -1 : 1
+  const drop = window.innerHeight - box.top + box.height
+  cover(flier, box)
+  flier.replaceChildren(likeness(card))
+  animate(card, [{ opacity: 0 }, { opacity: 0 }], { duration: 1 })
+  puffs(layer, { x: box.left + box.width / 2, y: box.top + box.height / 2 })
+  const at = (x: number, y: number, turn: number, sx: number, sy = sx) =>
+    `translate(${Math.round(x)}px, ${Math.round(y)}px) rotate(${turn}deg) scale(${sx}, ${sy})`
+  animate(
+    flier,
+    [
+      { opacity: 1, transform: at(0, 0, 0, 1) },
+      { opacity: 1, transform: at(0, 8, away * -4, 1.16, 0.82), offset: 0.12, easing: "cubic-bezier(.2,.9,.4,1)" },
+      {
+        opacity: 1,
+        transform: at(away * 150, -180, away * 40, 1.14),
+        offset: 0.42,
+        easing: "cubic-bezier(.6,0,.9,.5)",
+      },
+      {
+        opacity: 1,
+        transform: at(away * 330, -110, away * 190, 1.04),
+        offset: 0.62,
+        easing: "cubic-bezier(.5,0,.9,.6)",
+      },
+      { opacity: 1, transform: at(away * 560, drop, away * 430, 0.9) },
+    ],
+    { duration: 820, fill: "none" },
+  )
+}
+
 export function bolt(layer: Layer, from: Point, to: Point, owner: string): void {
   const middle = { x: (from.x + to.x) / 2 + 60, y: (from.y + to.y) / 2 - 30 }
   const at = (point: Point) => `translate(${point.x}px, ${point.y}px)`

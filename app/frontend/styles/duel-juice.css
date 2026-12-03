@@ -30,6 +30,7 @@
 }
 
 .duel-juice__trail,
+.duel-juice__ejected,
 .duel-juice__shard,
 .duel-juice__chip,
 .duel-juice__puff,
@@ -47,6 +48,15 @@
   width: var(--w);
   height: var(--h);
   border: 3px solid var(--color-accent-hi);
+}
+
+.duel-juice__ejected {
+  width: var(--w);
+  height: var(--h);
+}
+
+.duel-juice__ejected > .duel-card {
+  height: 100%;
 }
 
 .duel-juice__shard {
