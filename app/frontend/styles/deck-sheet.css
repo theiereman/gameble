@@ -268,7 +268,7 @@
   display: grid;
   flex: 1;
   grid-template-rows: repeat(4, auto);
-  align-content: center;
+  align-content: start;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--space-5) var(--space-grid-gap-columns);
 }
