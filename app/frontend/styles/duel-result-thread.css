@@ -1,0 +1,339 @@
+/* ---- The finished duel shot by shot: both lives as a stepped chart above one column per shot, its cards, its
+   chance, who lost what and both lives after it. The start sits in an axis column of its own. ---- */
+
+.duel-thread__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-5);
+  margin-bottom: var(--space-5);
+}
+
+.duel-thread__heading {
+  margin: 0;
+  color: var(--color-accent);
+  font: var(--font-kicker);
+  letter-spacing: var(--tracking-kicker);
+  text-transform: uppercase;
+}
+
+.duel-thread__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-6);
+  margin: 0;
+  color: var(--color-muted);
+  font: var(--font-label);
+  letter-spacing: var(--tracking-label);
+}
+
+.duel-thread__legend > span {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.duel-thread__legend i {
+  display: block;
+  width: 22px;
+  border-top: 3px solid var(--color-lime);
+}
+
+.duel-thread__legend [data-owner="theirs"] i {
+  border-top-style: dashed;
+  border-top-color: var(--color-danger-text);
+}
+
+.duel-thread__legend [data-owner="best"] i {
+  width: var(--space-4);
+  height: var(--space-4);
+  border: 0;
+  background: color-mix(in srgb, var(--color-gold) 12%, var(--color-panel));
+  box-shadow: inset 0 0 0 2px var(--color-gold);
+}
+
+.duel-thread__scroll {
+  overflow-x: auto;
+}
+
+.duel-thread__grid {
+  --thread-axis: 72px;
+  --thread-column-min: 64px;
+  --thread-most-shots: 16;
+
+  display: grid;
+  grid-template-columns: var(--thread-axis) minmax(0, 1fr);
+  grid-template-rows: 184px repeat(4, auto);
+  min-width: calc(var(--thread-axis) + var(--thread-most-shots) * var(--thread-column-min));
+}
+
+.duel-thread__axis,
+.duel-thread__chart {
+  display: block;
+  grid-row: 1;
+  width: 100%;
+  height: 100%;
+}
+
+.duel-thread__axis {
+  grid-column: 1;
+}
+
+.duel-thread__chart {
+  grid-column: 2;
+}
+
+.duel-thread__level,
+.duel-thread__edge,
+.duel-thread__band,
+.duel-thread__line {
+  vector-effect: non-scaling-stroke;
+}
+
+.duel-thread__level {
+  stroke: var(--color-line-soft);
+  stroke-dasharray: 2 4;
+  stroke-width: 1;
+}
+
+.duel-thread__level[data-base="true"] {
+  stroke: var(--color-line);
+  stroke-dasharray: none;
+  stroke-width: 2;
+}
+
+.duel-thread__level-label {
+  fill: var(--color-muted);
+  font: var(--font-kicker-phone);
+}
+
+.duel-thread__edge {
+  stroke: var(--color-line-soft);
+  stroke-width: 1;
+  opacity: 0.5;
+}
+
+.duel-thread__band {
+  fill: color-mix(in srgb, var(--color-gold) 12%, var(--color-panel));
+  stroke: var(--color-rarity-legendaire-lo);
+  stroke-width: 2;
+}
+
+.duel-thread__line {
+  fill: none;
+  stroke: var(--color-lime);
+  stroke-linejoin: miter;
+  stroke-width: 3;
+}
+
+.duel-thread__line[data-owner="theirs"] {
+  stroke: var(--color-danger-text);
+  stroke-dasharray: 9 5;
+}
+
+.duel-thread__start,
+.duel-thread__shots {
+  display: grid;
+  grid-row: 2 / span 4;
+  grid-template-rows: subgrid;
+  margin-top: var(--space-3);
+  box-shadow: inset 0 2px 0 0 var(--color-line);
+}
+
+.duel-thread__shots {
+  grid-column: 2;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  margin-bottom: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.duel-thread__shot {
+  display: grid;
+  grid-row: span 4;
+  grid-template-rows: subgrid;
+  justify-items: center;
+  min-width: 0;
+  padding: 0 var(--space-3);
+  box-shadow: inset 1px 0 0 0 var(--color-line-soft);
+  text-align: center;
+}
+
+.duel-thread__shot[data-best="true"] {
+  background: color-mix(in srgb, var(--color-gold) 6%, var(--color-panel));
+  box-shadow: inset 0 0 0 2px var(--color-rarity-legendaire-lo);
+}
+
+.duel-thread__number {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: 60px;
+}
+
+.duel-thread__number b {
+  color: var(--color-text-max);
+  font: 400 1.625rem / 1.375rem var(--font-family-vt323);
+}
+
+.duel-thread__number small {
+  max-width: 100%;
+  overflow: hidden;
+  font: var(--font-kicker-phone);
+  letter-spacing: var(--tracking-label);
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.duel-thread__shot[data-mine="true"] .duel-thread__number {
+  box-shadow: inset 0 -3px 0 0 var(--color-lime);
+  color: var(--color-lime);
+}
+
+.duel-thread__shot[data-mine="false"] .duel-thread__number {
+  box-shadow: inset 0 -3px 0 0 var(--color-danger-text);
+  color: var(--color-danger-text);
+}
+
+.duel-thread__cards {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  padding-top: var(--space-5);
+}
+
+.duel-thread__cards > .duel-log__card,
+.duel-thread__exposed {
+  width: min(100%, 80px);
+}
+
+.duel-thread__cards .duel-log__stamp {
+  font-size: 1rem;
+}
+
+.duel-thread__arrow {
+  color: var(--color-dim);
+  font: var(--font-label);
+}
+
+.duel-thread__exposed {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  aspect-ratio: 5 / 7;
+  background: repeating-linear-gradient(-45deg, var(--color-panel-sunken) 0 4px, var(--color-ground) 4px 8px);
+  box-shadow: inset 0 0 0 2px var(--color-danger-text);
+}
+
+.duel-thread__exposed b {
+  color: var(--color-text-max);
+  font: 400 1.875rem / 1.625rem var(--font-family-vt323);
+}
+
+.duel-thread__exposed small {
+  color: var(--color-danger-text);
+  font: var(--font-kicker-phone);
+  text-transform: uppercase;
+}
+
+.duel-thread__figures {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  padding: var(--space-5) 0;
+}
+
+.duel-thread__chance {
+  color: var(--color-text-max);
+  font: 400 1.5rem / 1.25rem var(--font-family-vt323);
+}
+
+.duel-thread__loss {
+  max-width: 100%;
+  font-size: 0.75rem;
+}
+
+.duel-thread__riposte {
+  margin-top: calc(-1 * var(--space-2));
+  color: var(--color-muted);
+  font: var(--font-kicker-phone);
+  text-transform: uppercase;
+}
+
+.duel-thread__best {
+  padding: var(--space-1) var(--space-2);
+  background: color-mix(in srgb, var(--color-gold) 12%, var(--color-panel));
+  box-shadow: inset 0 0 0 2px var(--color-gold);
+  color: var(--color-gold);
+  font: var(--font-kicker-phone);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.duel-thread__lives {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 84px;
+  box-shadow: inset 0 2px 0 0 var(--color-line-soft);
+}
+
+.duel-thread__lives > span {
+  overflow: hidden;
+  color: var(--color-muted);
+  font: var(--font-body-small);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.duel-thread__lives > [data-owner="mine"][data-drop="true"] {
+  color: var(--color-lime);
+}
+
+.duel-thread__lives > [data-owner="theirs"][data-drop="true"] {
+  color: var(--color-danger-text);
+}
+
+.duel-thread__start {
+  grid-column: 1;
+  color: var(--color-muted);
+  font: var(--font-kicker-phone);
+  text-transform: uppercase;
+}
+
+.duel-thread__start .duel-thread__number {
+  align-items: flex-start;
+}
+
+.duel-thread__start .duel-thread__cards {
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0;
+  color: var(--color-dim);
+}
+
+.duel-thread__start .duel-thread__lives > [data-owner="mine"] {
+  color: var(--color-lime);
+}
+
+.duel-thread__start .duel-thread__lives > [data-owner="theirs"] {
+  color: var(--color-danger-text);
+}
+
+.duel-thread__start .duel-thread__lives b {
+  color: var(--color-text-max);
+}

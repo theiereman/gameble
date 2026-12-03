@@ -1,252 +1,411 @@
-/* ---- The end of a shooting duel on the board: the verdict beside the actions, the duel in numbers, and the shots in
-   two lanes, the player's on the left in lime and the other side's on the right in salmon. ---- */
+/* ---- The end of a shooting duel on the board: a band with the verdict, the final lives and the actions; the capsule
+   line; the duel shot by shot, a stepped chart of both lives over one column per shot; three tally tiles. ---- */
 
-.duel-result__head,
+.duel-table:has(> #duel-result) > :is(.duel-table__surface, .duel-journal) {
+  display: none;
+}
+
+.duel-result--board {
+  --result-ink: var(--color-muted);
+
+  align-items: stretch;
+  gap: var(--space-7);
+  width: 100%;
+  text-align: left;
+}
+
+.duel-result--board[data-outcome="win"] {
+  --result-ink: var(--color-gold);
+}
+
+.duel-result--board[data-outcome="loss"] {
+  --result-ink: var(--color-danger-text);
+}
+
+.duel-result--board[data-practice="true"] {
+  --result-ink: var(--color-accent);
+}
+
+.duel-result--board > div:empty {
+  display: none;
+}
+
+/* ---- The head band ---- */
+
+.duel-result__head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-6);
+  padding: var(--space-7) var(--space-8);
+  text-align: center;
+}
+
+.duel-result__head::before,
+.duel-result__head::after {
+  border-color: var(--result-ink);
+}
+
 .duel-result__title,
 .duel-result__final {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: var(--space-3);
+  min-width: 0;
 }
 
-.duel-result__head {
-  --result-ink: var(--color-text-bright);
+.duel-result__kicker {
+  margin: 0;
+  color: var(--result-ink);
+  font: var(--font-kicker);
+  letter-spacing: var(--tracking-kicker);
+  text-transform: uppercase;
+}
 
+.duel-result__final .duel-result__kicker {
+  color: var(--color-muted);
+}
+
+.duel-result--board .duel-result__heading {
+  flex-flow: row wrap;
+  align-items: baseline;
+  justify-content: center;
   gap: var(--space-5);
-  width: 100%;
-  padding: var(--space-6) var(--space-5);
-  background:
-    repeating-linear-gradient(
-      135deg,
-      color-mix(in srgb, var(--result-ink) 7%, transparent) 0 12px,
-      transparent 12px 24px
-    ),
-    var(--color-panel);
-  box-shadow:
-    inset 0 6px 0 var(--result-ink),
-    inset 0 0 0 2px color-mix(in srgb, var(--result-ink) 45%, var(--color-line-soft)),
-    0 var(--space-2) 0 var(--color-outline);
 }
 
-.duel-result[data-outcome="win"] .duel-result__head {
-  --result-ink: var(--color-gold);
+.duel-result--board .duel-result__verdict {
+  color: var(--color-text-bright);
+  font: var(--font-banner);
+  letter-spacing: var(--tracking-banner);
+  white-space: nowrap;
 }
 
-.duel-result[data-outcome="loss"] .duel-result__head {
-  --result-ink: var(--color-danger-text);
+.duel-result--board[data-outcome="win"] .duel-result__verdict {
+  color: var(--color-gold);
+  text-shadow: 3px 3px 0 var(--color-rarity-legendaire-lo);
 }
 
-.duel-result__head .duel-result__verdict {
+.duel-result--board[data-outcome="loss"] .duel-result__verdict {
+  color: var(--color-danger-text);
+  text-shadow: 3px 3px 0 var(--color-live-red-deep);
+}
+
+.duel-result--board .duel-result__versus {
+  color: var(--color-muted);
+  font: var(--font-body-small);
+  white-space: nowrap;
+}
+
+.duel-result__how {
+  margin: 0;
+  color: var(--result-ink);
+  font: var(--font-label);
+  letter-spacing: var(--tracking-kicker);
+  text-transform: uppercase;
+}
+
+.duel-result__lives {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: var(--space-4);
+  margin: 0;
   font: var(--font-banner);
 }
 
-.duel-result__final .duel-result__lives {
-  font: var(--font-count-large);
+.duel-result__lives small {
+  max-width: 10ch;
+  overflow: hidden;
+  color: var(--color-muted);
+  font: var(--font-label);
+  letter-spacing: var(--tracking-label);
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
 }
 
-.duel-result__details {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-5);
-  width: 100%;
+.duel-result__life[data-owner="mine"] {
+  color: var(--color-lime);
 }
 
-.duel-tally {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
+.duel-result__life[data-owner="theirs"] {
+  color: var(--color-danger-text);
 }
 
-.duel-tally__table {
-  width: 100%;
-  table-layout: fixed;
-  border-collapse: collapse;
+.duel-result__dash {
+  color: var(--color-line);
+}
+
+.duel-result__practice {
+  margin: 0;
+  padding: var(--space-1) var(--space-4);
+  background: var(--color-panel-sunken);
+  box-shadow: inset 0 0 0 2px var(--color-dim);
+  color: var(--color-text);
   font: var(--font-label);
   letter-spacing: var(--tracking-label);
 }
 
-.duel-tally__table :is(th, td) {
-  padding: var(--space-1) var(--space-2);
+.duel-result__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
 }
 
-.duel-tally__side {
+/* ---- The capsule line ---- */
+
+.duel-capsule,
+.duel-capsule-spent {
+  padding: 0;
+}
+
+.duel-capsule {
+  box-shadow: inset 0 0 0 2px var(--color-capsule-duel);
+}
+
+.duel-capsule__link,
+.duel-capsule-spent {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  min-height: 64px;
+  padding: var(--space-4) var(--space-6);
+}
+
+.duel-capsule__link {
+  color: var(--color-capsule-duel);
   font: var(--font-label);
-  text-transform: uppercase;
+  letter-spacing: var(--tracking-kicker);
+  text-decoration: none;
 }
 
-.duel-tally__middle {
-  width: 8.5em;
+.duel-capsule__link:hover {
+  background: color-mix(in srgb, var(--color-capsule-duel) 10%, var(--color-panel));
+}
+
+.duel-capsule__text {
+  flex: 1;
+}
+
+.duel-capsule__icon,
+.duel-capsule__chevron {
+  flex: none;
+}
+
+.duel-capsule-spent .duel-capsule__icon {
+  filter: grayscale(1);
+  opacity: 0.5;
+}
+
+.duel-capsule__none {
+  margin: 0;
+  color: var(--color-muted);
+  font: var(--font-label);
+  letter-spacing: var(--tracking-label);
+}
+
+/* ---- The tally ---- */
+
+.duel-tally {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: var(--space-7);
 }
 
 .duel-tally__label {
+  margin: 0 0 var(--space-4);
+  color: var(--color-accent);
+  font: var(--font-kicker);
+  letter-spacing: var(--tracking-kicker);
+  text-transform: uppercase;
+}
+
+.duel-tally__row {
+  display: grid;
+  grid-template-columns: 72px 88px minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-1) var(--space-4);
+}
+
+.duel-tally__row + .duel-tally__row {
+  margin-top: var(--space-4);
+}
+
+.duel-tally__who {
+  overflow: hidden;
   color: var(--color-muted);
-  font-weight: inherit;
+  font: var(--font-label);
+  letter-spacing: var(--tracking-label);
+  text-overflow: ellipsis;
+  text-transform: uppercase;
   white-space: nowrap;
 }
 
 .duel-tally__value {
   color: var(--color-text);
+  font: 400 2rem / 1.75rem var(--font-family-vt323);
 }
 
-.duel-tally__value[data-ahead="true"] {
-  color: var(--color-text-max);
+.duel-tally__row[data-owner="mine"][data-ahead="true"] .duel-tally__value {
+  color: var(--color-lime);
 }
 
-.duel-tally__value[data-owner="mine"] {
-  text-align: right;
-}
-
-.duel-tally__value[data-owner="theirs"] {
-  text-align: left;
+.duel-tally__row[data-owner="theirs"][data-ahead="true"] .duel-tally__value {
+  color: var(--color-danger-text);
 }
 
 .duel-tally__gauge {
   grid-template-columns: none;
   grid-auto-columns: 1fr;
   grid-auto-flow: column;
-  margin-top: var(--space-1);
 }
 
-.duel-tally__value[data-owner="mine"] > .duel-tally__gauge {
-  direction: rtl;
-}
-
-.duel-tally__value[data-owner="mine"] .gauge__segment--lit {
+.duel-tally__row[data-owner="mine"] .gauge__segment--lit {
   background: var(--color-lime);
 }
 
-.duel-tally__value[data-owner="theirs"] .gauge__segment--lit {
+.duel-tally__row[data-owner="theirs"] .gauge__segment--lit {
   background: var(--color-danger-text);
 }
 
-:is(.duel-tally__side, .duel-result__lanes > span, .duel-result__shot-life)[data-owner="mine"] {
-  color: var(--color-lime);
-}
-
-:is(.duel-tally__side, .duel-result__lanes > span, .duel-result__shot-life)[data-owner="theirs"] {
-  color: var(--color-danger-text);
-}
-
-.duel-result__lanes {
-  display: none;
-}
-
-.duel-result__shot {
-  background: color-mix(in srgb, var(--color-lime) 7%, var(--color-panel-sunken));
-}
-
-.duel-result__shot[data-mine="false"] {
-  border-left: 0;
-  border-right: 3px solid var(--color-danger-text);
-  background: color-mix(in srgb, var(--color-danger-text) 9%, var(--color-panel-sunken));
-}
-
-.duel-result__shot-number small {
-  display: block;
-  overflow: hidden;
-  font: var(--font-label);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.duel-result__shot[data-mine="true"] .duel-result__shot-number small {
-  color: var(--color-lime);
-}
-
-.duel-result__shot[data-mine="false"] .duel-result__shot-number small {
-  color: var(--color-danger-text);
-}
-
-.duel-result__shot-number {
-  width: auto;
-  min-width: 20px;
-  max-width: 72px;
-}
-
-.duel-result__shot-outcome {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 2px;
-}
-
-.duel-result__shot-outcome small {
+.duel-tally__sub {
+  grid-column: 2 / -1;
   color: var(--color-muted);
-  font: var(--font-label);
+  font: var(--font-kicker-phone);
+}
+
+/* ---- The verdict slams in, a defeat shudders, the blocks arrive one after the other, then the shots ---- */
+
+.duel-result--board .duel-result__verdict {
+  animation: duel-verdict calc(200ms * var(--motion)) steps(1, end) both;
+}
+
+.duel-result--board[data-outcome="loss"] .duel-result__verdict {
+  animation:
+    duel-verdict calc(200ms * var(--motion)) steps(1, end) both,
+    duel-shudder calc(240ms * var(--motion)) calc(220ms * var(--motion)) steps(1, end);
+}
+
+.duel-result--board > :not(.duel-result__head),
+.duel-result--board .duel-result__actions,
+.duel-thread__shot {
+  animation: duel-arrive calc(160ms * var(--motion)) steps(1, end) both;
+  animation-delay: calc(240ms * var(--motion));
+}
+
+.duel-result--board .duel-result__actions {
+  animation-delay: calc(280ms * var(--motion));
+}
+
+.duel-result--board > #duel-capsule-line {
+  animation-delay: calc(380ms * var(--motion));
+}
+
+.duel-result--board > .duel-thread {
+  animation-delay: calc(440ms * var(--motion));
+}
+
+.duel-result--board > .duel-tally {
+  animation-delay: calc(520ms * var(--motion));
+}
+
+.duel-thread__shot {
+  animation-delay: calc((480ms + var(--shot-delay, 0ms)) * var(--motion));
+}
+
+.duel-thread__shot:nth-child(n + 2) {
+  --shot-delay: 30ms;
+}
+
+.duel-thread__shot:nth-child(n + 4) {
+  --shot-delay: 90ms;
+}
+
+.duel-thread__shot:nth-child(n + 7) {
+  --shot-delay: 180ms;
+}
+
+.duel-thread__shot:nth-child(n + 11) {
+  --shot-delay: 300ms;
+}
+
+@keyframes duel-verdict {
+  0% {
+    opacity: 0;
+    transform: scale(3);
+  }
+
+  30% {
+    opacity: 1;
+    transform: scale(0.85);
+  }
+
+  60% {
+    transform: scale(1.12);
+  }
+
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes duel-shudder {
+  0%,
+  50% {
+    translate: -6px 0;
+  }
+
+  25%,
+  75% {
+    translate: 6px 0;
+  }
+
+  100% {
+    translate: 0 0;
+  }
+}
+
+@keyframes duel-arrive {
+  0% {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  50% {
+    opacity: 0.6;
+    transform: translateY(3px);
+  }
+
+  100% {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 @media (min-width: 1180px) {
+  .duel-table.duel:has(> .duel-result--board) {
+    max-width: calc(var(--page-width-wide) - 2 * var(--space-gutter-desktop));
+  }
+
   .duel-table.duel > .duel-result {
     max-width: none;
   }
 
   .duel-result__head {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) 260px max-content;
+    gap: var(--space-8);
     align-items: center;
-    padding: var(--space-6) var(--space-7);
-  }
-
-  .duel-result__head .duel-result__actions {
-    display: grid;
-    grid-template-columns: minmax(220px, max-content);
-    gap: var(--space-3);
-    justify-self: end;
-  }
-
-  .duel-result__head .duel-result__actions :is(form, .button) {
-    width: 100%;
-  }
-
-  .duel-result__head .duel-result__title,
-  .duel-result__head .duel-result__heading {
-    align-items: flex-start;
+    padding: var(--space-7) var(--space-8);
     text-align: left;
   }
 
-  .duel-result__details {
-    display: grid;
-    grid-template-columns: minmax(320px, 400px) minmax(0, 1fr);
-    align-items: start;
-    gap: var(--space-6);
-  }
-
-  .duel-result__details > .duel-tally {
-    position: sticky;
-    top: var(--space-5);
-  }
-
-  .duel-result__lanes {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: var(--space-4);
-    margin: 0;
-    font: var(--font-label);
-    letter-spacing: var(--tracking-kicker);
-    text-transform: uppercase;
-  }
-
-  .duel-result__lanes > [data-owner="theirs"] {
-    text-align: right;
-  }
-
-  .duel-result__shot-list {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    grid-auto-flow: row dense;
-    gap: var(--space-3) var(--space-4);
-  }
-
-  .duel-result__shot[data-mine="true"] {
-    grid-column: 1;
-  }
-
-  .duel-result__shot[data-mine="false"] {
-    grid-column: 2;
-  }
-
-  .duel-result__shot-what > .duel-log {
-    max-width: none;
+  .duel-result__title,
+  .duel-result--board .duel-result__heading {
+    align-items: flex-start;
+    justify-content: flex-start;
   }
 }

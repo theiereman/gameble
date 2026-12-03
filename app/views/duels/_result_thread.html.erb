@@ -1,0 +1,69 @@
+<%# locals: (board:, name:) %>
+<% shots = board.shots %>
+<% best = board.best_shot %>
+<% chart = board.life_chart %>
+<%= render PanelComponent.new(tag: :section, class: "duel-thread", aria: { labelledby: "duel-thread-heading" }) do %>
+  <div class="duel-thread__head">
+    <h3 id="duel-thread-heading" class="duel-thread__heading"><%= t("duels.shooting.result.thread", count: shots.size) %></h3>
+    <p class="duel-thread__legend" aria-hidden="true">
+      <span data-owner="mine"><i></i><%= t("duels.shooting.result.legend.mine") %></span>
+      <span data-owner="theirs"><i></i><%= t("duels.shooting.result.legend.theirs", name:) %></span>
+      <% if best %><span data-owner="best"><i></i><%= t("duels.shooting.result.best") %></span><% end %>
+    </p>
+  </div>
+  <div class="duel-thread__scroll" role="group" tabindex="0" aria-labelledby="duel-thread-heading">
+    <div class="duel-thread__grid">
+      <svg class="duel-thread__axis" viewBox="<%= chart.axis_view_box %>" aria-hidden="true" focusable="false">
+        <% chart.levels.each do |level| %>
+          <line class="duel-thread__level" data-base="<%= level.life.zero? %>" x1="0" y1="<%= level.y %>" x2="<%= DuelLifeChart::AXIS_WIDTH %>" y2="<%= level.y %>"></line>
+          <text class="duel-thread__level-label" x="4" y="<%= level.y %>" dy="-5"><%= t("duels.shooting.life", life: level.life) %></text>
+        <% end %>
+        <path class="duel-thread__line" data-owner="theirs" d="<%= chart.start_path(:theirs) %>"></path>
+        <path class="duel-thread__line" data-owner="mine" d="<%= chart.start_path(:mine) %>"></path>
+      </svg>
+      <svg class="duel-thread__chart" viewBox="<%= chart.view_box %>" preserveAspectRatio="none" role="img" aria-label="<%= duel_chart_spoken(board, name) %>">
+        <% if best %><rect class="duel-thread__band" x="<%= chart.band_x(shots.index(best)) %>" y="1" width="<%= chart.band_width %>" height="<%= DuelLifeChart::HEIGHT - 2 %>"></rect><% end %>
+        <% chart.column_edges.each do |x| %><line class="duel-thread__edge" x1="<%= x %>" y1="0" x2="<%= x %>" y2="<%= DuelLifeChart::HEIGHT %>"></line><% end %>
+        <% chart.levels.each do |level| %><line class="duel-thread__level" data-base="<%= level.life.zero? %>" x1="0" y1="<%= level.y %>" x2="<%= chart.width %>" y2="<%= level.y %>"></line><% end %>
+        <path class="duel-thread__line" data-owner="theirs" d="<%= chart.path(:theirs) %>"></path>
+        <path class="duel-thread__line" data-owner="mine" d="<%= chart.path(:mine) %>"></path>
+      </svg>
+      <div class="duel-thread__start" aria-hidden="true">
+        <span class="duel-thread__number"><small><%= t("duels.shooting.result.start") %></small></span>
+        <span class="duel-thread__cards"><span><%= t("duels.shooting.result.shooter") %></span><span>▾</span><span><%= t("duels.shooting.result.target") %></span></span>
+        <span class="duel-thread__figures"></span>
+        <span class="duel-thread__lives">
+          <span data-owner="mine"><%= t("duels.shooting.you") %> <b><%= chart.start(:mine) %></b></span>
+          <span data-owner="theirs"><%= name %> <b><%= chart.start(:theirs) %></b></span>
+        </span>
+      </div>
+      <ol class="duel-thread__shots">
+        <% shots.each_with_index do |entry, index| %>
+          <li class="duel-thread__shot" data-mine="<%= entry.mine %>" data-best="<%= entry == best %>">
+            <span class="visually-hidden"><%= duel_shot_spoken(entry, name) %></span>
+            <span class="duel-thread__number" aria-hidden="true"><b><%= format("%02d", index + 1) %></b><small><%= entry.mine ? t("duels.shooting.you") : name %></small></span>
+            <span class="duel-thread__cards" aria-hidden="true">
+              <%= duel_log_card(entry.card, stamp: (:miss unless entry.hit)) %>
+              <span class="duel-thread__arrow">▾</span>
+              <% if entry.target %>
+                <%= duel_log_card(entry.target, stamp: (:hit if entry.hit)) %>
+              <% else %>
+                <span class="duel-thread__exposed"><b><%= t("duels.shooting.journal.exposed_short") %></b><small><%= t("duels.shooting.exposed") %></small></span>
+              <% end %>
+            </span>
+            <span class="duel-thread__figures" aria-hidden="true">
+              <span class="duel-thread__chance"><%= t("duels.shooting.figure.chance", percent: entry.chance_percent) %></span>
+              <%= duel_result_loss(entry, name) %>
+              <% if !entry.hit && entry.riposte.positive? %><span class="duel-thread__riposte"><%= t("duels.shooting.result.riposte") %></span><% end %>
+              <% if entry == best %><span class="duel-thread__best"><%= t("duels.shooting.result.best") %></span><% end %>
+            </span>
+            <span class="duel-thread__lives" aria-hidden="true">
+              <span data-owner="mine" data-drop="<%= duel_shot_drop?(entry, :mine) %>"><%= t("duels.shooting.life", life: [ entry.mine_life, 0 ].max) %></span>
+              <span data-owner="theirs" data-drop="<%= duel_shot_drop?(entry, :theirs) %>"><%= t("duels.shooting.life", life: [ entry.theirs_life, 0 ].max) %></span>
+            </span>
+          </li>
+        <% end %>
+      </ol>
+    </div>
+  </div>
+<% end %>

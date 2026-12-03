@@ -1,35 +1,20 @@
 <%# locals: (board:, name:) %>
-<% mine = board.tally(mine: true) %>
-<% theirs = board.tally(mine: false) %>
-<%= render PanelComponent.new(tag: :section, class: "duel-tally", aria: { labelledby: "duel-tally-heading" }) do %>
-  <h3 id="duel-tally-heading" class="duel-result__kicker"><%= t("duels.shooting.result.tally.heading") %></h3>
-  <table class="duel-tally__table">
-    <colgroup><col><col class="duel-tally__middle"><col></colgroup>
-    <thead>
-      <tr>
-        <th scope="col" class="duel-tally__side" data-owner="mine"><%= t("duels.shooting.you") %></th>
-        <td></td>
-        <th scope="col" class="duel-tally__side" data-owner="theirs"><%= name %></th>
-      </tr>
-    </thead>
-    <tbody>
-      <% [ [ :shots, :shots ], [ :hits, :hits ], [ :accuracy, :accuracy_percent ], [ :average_chance, :average_chance_percent ], [ :damage, :damage_dealt ] ].each do |key, field| %>
-        <% ours = mine.public_send(field) %>
-        <% yours = theirs.public_send(field) %>
-        <% percent = field.to_s.end_with?("percent") %>
-        <% top = percent ? 100 : [ ours, yours, 1 ].max %>
-        <tr>
-          <td class="duel-tally__value" data-owner="mine" data-ahead="<%= ours > yours %>">
-            <%= percent ? t("duels.shooting.figure.chance", percent: ours) : ours %>
-            <%= render GaugeComponent.new(lit: GaugeComponent.lit(ours, top, segments: 10), segments: 10, class: "duel-tally__gauge") %>
-          </td>
-          <th scope="row" class="duel-tally__label"><%= t("duels.shooting.result.tally.#{key}") %></th>
-          <td class="duel-tally__value" data-owner="theirs" data-ahead="<%= yours > ours %>">
-            <%= percent ? t("duels.shooting.figure.chance", percent: yours) : yours %>
-            <%= render GaugeComponent.new(lit: GaugeComponent.lit(yours, top, segments: 10), segments: 10, class: "duel-tally__gauge") %>
-          </td>
-        </tr>
+<section class="duel-tally" aria-labelledby="duel-tally-heading">
+  <h3 id="duel-tally-heading" class="visually-hidden"><%= t("duels.shooting.result.tally.heading") %></h3>
+  <% duel_tally_figures(board).each do |key, sides| %>
+    <% label = t("duels.shooting.result.tally.#{key}") %>
+    <%= render PanelComponent.new(class: "duel-tally__tile") do %>
+      <h4 class="duel-tally__label"><%= label %></h4>
+      <p class="visually-hidden"><%= t("duels.shooting.result.tally.spoken", label:, mine: sides[:mine].value, name:, theirs: sides[:theirs].value) %></p>
+      <% sides.each do |owner, figure| %>
+        <% other = sides.except(owner).values.first %>
+        <div class="duel-tally__row" data-owner="<%= owner %>" data-ahead="<%= figure.score > other.score %>" aria-hidden="true">
+          <span class="duel-tally__who"><%= owner == :mine ? t("duels.shooting.you") : name %></span>
+          <b class="duel-tally__value"><%= figure.value %></b>
+          <%= render GaugeComponent.new(lit: GaugeComponent.lit(figure.score, figure.top, segments: 10), segments: 10, class: "duel-tally__gauge") %>
+          <small class="duel-tally__sub"><%= figure.sub %></small>
+        </div>
       <% end %>
-    </tbody>
-  </table>
-<% end %>
+    <% end %>
+  <% end %>
+</section>

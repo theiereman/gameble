@@ -2296,18 +2296,34 @@ en:
       queue_titles: "Queue: %{titles}"
       result:
         best: Best shot
+        chart_spoken: "Life over the shots: you from %{mine_start} to %{mine_end}, %{name} from %{theirs_start} to %{theirs_end}."
         final_lives: Final life
         kicker: End of the duel
-        lives_after: HP after the shot
+        legend:
+          mine: Your HP
+          theirs: "%{name}'s HP"
+        lives_after: "HP after the shot: you %{mine}, %{name} %{theirs}."
         replay: PLAY AGAIN
-        shots: Shots
+        riposte: riposte
+        shooter: Shooter
+        start: Start
+        target: target
         tally:
-          accuracy: Accuracy
           average_chance: Average chance
           damage: HP taken off
           heading: The duel in numbers
           hits: Hits
-          shots: Shots
+          hits_share: "%{percent}% of shots"
+          hits_value: "%{hits} / %{shots}"
+          per_shot: per shot
+          riposte:
+            zero: none on riposte
+            one: "including %{count} on riposte"
+            other: "including %{count} on riposte"
+          spoken: "%{label}: you %{mine}, %{name} %{theirs}"
+        thread:
+          one: "The duel shot by shot · %{count} shot"
+          other: "The duel shot by shot · %{count} shots"
       shoot: SHOOT
       shoot_at: "SHOOT AT %{card}"
       sides:

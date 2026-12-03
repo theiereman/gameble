@@ -163,4 +163,36 @@ class DuelPracticeControllerTest < ActionDispatch::IntegrationTest
       HIDDEN_TITLES.each { assert_not_includes message, it }
     end
   end
+
+  def play_until_over(duel)
+    20.times do
+      duel.reload
+      break if duel.state == "finished"
+
+      state = duel.engine_state
+      if state.shooter == :challenger
+        shoot(@lea, duel, card: state.hand(:challenger).first, target: state.front_row(:opponent).first)
+      else
+        Game::PlayBotShot.new.call(token: duel.token, move_number: duel.move_number)
+      end
+    end
+  end
+
+  test "a finished duel reads its verdict, both lives over one column per shot, its best shot and three tally tiles" do
+    duel = start_practice(@lea)
+    rig(duel, challenger: Array.new(8) { [ 10, 0 ] }, opponent: Array.new(8) { [ 10, 0 ] })
+    play_until_over(duel)
+    sign_in(@lea)
+
+    get duel_path(token: duel.token, locale: :en)
+
+    assert_select "#duel-result-heading .duel-result__verdict", "VICTORY!"
+    assert_select "#duel-result .duel-thread__shot", duel.shots.where(passed: false).count
+    assert_select "#duel-result svg.duel-thread__chart path.duel-thread__line", 2
+    assert_select "#duel-result .duel-thread__shot[data-best=true] .duel-thread__best", "Best shot"
+    assert_select "#duel-result .duel-tally__tile", 3
+    assert_equal [ "Hits", "Average chance", "HP taken off" ], css_select(".duel-tally__label").map { it.text.strip }
+    assert_select ".duel-tally__row[data-owner=mine] .duel-tally__value", text: %r{\A(\d+) / \1\z}
+    assert_select "#duel-result a.button--danger[href='#{duels_path(locale: :en)}']", "Leave"
+  end
 end

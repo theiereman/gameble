@@ -3,9 +3,13 @@
   <%= render PanelComponent.new(class: "duel-capsule") do %>
     <%= link_to booster_path, class: "duel-capsule__link" do %>
       <%= pixel_icon("canister-small-duel", class: "duel-capsule__icon") %>
-      <span><%= t("duels.board.capsule.granted") %></span>
+      <span class="duel-capsule__text"><%= t("duels.board.capsule.granted") %></span>
+      <%= chevron_icon(class: "duel-capsule__chevron") %>
     <% end %>
   <% end %>
 <% else %>
-  <p class="duel-capsule__none"><%= t("duels.board.capsule.#{capsule}") %></p>
+  <%= render PanelComponent.new(quiet: true, class: "duel-capsule-spent") do %>
+    <%= pixel_icon("canister-small-duel", class: "duel-capsule__icon") %>
+    <p class="duel-capsule__none"><%= t("duels.board.capsule.#{capsule}") %></p>
+  <% end %>
 <% end %>

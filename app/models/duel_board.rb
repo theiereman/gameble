@@ -2,7 +2,7 @@
 # the shot the page may send.
 class DuelBoard
   Incoming = Data.define(:chance_percent, :seum_chance_percent, :damage, :riposte, :badges)
-  Tally = Data.define(:shots, :hits, :accuracy_percent, :average_chance_percent, :damage_dealt)
+  Tally = Data.define(:shots, :hits, :accuracy_percent, :average_chance_percent, :damage_dealt, :riposte_dealt)
   DANGER_SHARE = 4
 
   attr_reader :view
@@ -52,12 +52,15 @@ class DuelBoard
 
   def best_shot = shots.select { it.mine && it.hit }.min_by(&:chance_percent)
 
+  def life_chart = @life_chart ||= DuelLifeChart.new(shots, mine: mine.max_life, theirs: theirs.max_life)
+
   # A side deals damage with its hits and with the ripostes of the other side's misses.
   def tally(mine:)
     own, other = shots.partition { it.mine == mine }
     hits = own.select(&:hit)
+    riposte = other.reject(&:hit).sum(&:riposte)
     Tally.new(shots: own.size, hits: hits.size, accuracy_percent: percent_of(hits.size, own.size),
-      average_chance_percent: percent_of(own.sum(&:chance_percent), own.size * 100), damage_dealt: hits.sum(&:damage) + other.reject(&:hit).sum(&:riposte))
+      average_chance_percent: percent_of(own.sum(&:chance_percent), own.size * 100), damage_dealt: hits.sum(&:damage) + riposte, riposte_dealt: riposte)
   end
 
   # The figures the other side's last shot carried at its target, read from the lives before it.
