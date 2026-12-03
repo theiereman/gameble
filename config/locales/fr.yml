@@ -5041,8 +5041,10 @@ fr:
       figures_exposed: "%{title} : 100 % · −%{damage} PV"
       final_lives: "PV finaux : %{mine} – %{theirs}"
       journal:
+        exposed_short: "PV"
         heading: "Journal"
         pass: "%{name} passe"
+        pass_word: "PASSE"
         shot: "%{name} : %{card} sur %{target}, %{percent} % : %{outcome}"
       juice:
         at_zero: "%{name} à 0 PV"

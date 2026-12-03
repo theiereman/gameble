@@ -33,6 +33,26 @@ module DuelBoardHelper
       percent: entry.chance_percent, outcome: duel_shot_outcome(entry))
   end
 
+  def duel_log_row(entry)
+    tag.span(class: "duel-log", aria: { hidden: true }) do
+      next tag.span(t("duels.shooting.journal.pass_word"), class: "duel-log__word") if entry.pass
+
+      safe_join([ duel_log_matchup(entry), tag.span(t("duels.shooting.figure.chance", percent: entry.chance_percent), class: "duel-log__chance"),
+        tag.span(t(entry.hit ? "duels.shooting.figure.hit_word" : "duels.shooting.figure.miss_word"), class: "duel-log__word"), duel_log_loss(entry) ])
+    end
+  end
+
+  def duel_log_matchup(entry)
+    target = entry.target ? "#{t("cards.face.defence")} #{entry.target.defence}" : t("duels.shooting.journal.exposed_short")
+    tag.span("#{t("cards.face.attack")} #{entry.card.attack} ▸ #{target}", class: "duel-log__matchup")
+  end
+
+  def duel_log_loss(entry)
+    amount = entry.hit ? entry.damage : entry.riposte
+    owner = entry.hit == entry.mine ? "theirs" : "mine"
+    tag.span(class: "duel-plate__loss duel-log__loss", data: { owner:, zero: amount.zero? }) { safe_join([ tag.i(class: "duel-plate__swatch"), "−#{amount}" ]) }
+  end
+
   def duel_banner(board)
     name = duel_opponent_name(board)
     return duel_ending_line(board) if board.over?

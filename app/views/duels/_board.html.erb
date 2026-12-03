@@ -97,7 +97,10 @@
     <h3 id="duel-journal-heading" class="duel-lobby__heading"><%= t("duels.shooting.journal.heading") %></h3>
     <ol class="duel-journal__list">
       <% board.journal.each do |entry| %>
-        <li class="duel-journal__entry" data-mine="<%= entry.mine %>"><%= duel_entry_line(entry, name) %></li>
+        <li class="duel-journal__entry" data-mine="<%= entry.mine %>">
+          <span class="duel-journal__spoken"><%= duel_entry_line(entry, name) %></span>
+          <%= duel_log_row(entry) %>
+        </li>
       <% end %>
     </ol>
   </section>

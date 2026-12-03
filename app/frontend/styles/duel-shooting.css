@@ -284,12 +284,42 @@ button.duel-exposed {
 }
 
 .duel-journal__entry {
+  padding: var(--space-1) 0 var(--space-1) var(--space-3);
+  border-left: 3px solid var(--color-danger-text);
   color: var(--color-text);
-  font: var(--font-body-small);
 }
 
 .duel-journal__entry[data-mine="true"] {
+  border-left-color: var(--color-lime);
   color: var(--color-text-bright);
+}
+
+.duel-journal__spoken {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.duel-log {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  align-items: center;
+  gap: var(--space-3);
+  font: var(--font-label);
+  letter-spacing: var(--tracking-label);
+  white-space: nowrap;
+}
+
+.duel-log__chance {
+  color: var(--color-muted);
+  text-align: right;
+}
+
+.duel-log__word {
+  text-transform: uppercase;
 }
 
 .duel-details {

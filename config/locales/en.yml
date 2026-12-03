@@ -2217,8 +2217,10 @@ en:
       figures_exposed: "%{title}: 100% · −%{damage} HP"
       final_lives: "Final life: %{mine} – %{theirs}"
       journal:
+        exposed_short: HP
         heading: Journal
         pass: "%{name} passes"
+        pass_word: PASS
         shot: "%{name}: %{card} on %{target}, %{percent}%: %{outcome}"
       juice:
         at_zero: "%{name} at 0 HP"

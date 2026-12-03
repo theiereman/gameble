@@ -63,8 +63,4 @@
   .duel-journal .duel-journal__list {
     gap: var(--space-3);
   }
-
-  .duel-journal .duel-journal__entry[data-mine="false"] {
-    color: var(--color-danger-text);
-  }
 }
