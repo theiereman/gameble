@@ -127,7 +127,7 @@
     var(--reticle-tick) 100% 100% / 12px 2px no-repeat,
     var(--reticle-tick) 100% 100% / 2px 12px no-repeat;
   filter: drop-shadow(0 0 1px var(--color-outline)) drop-shadow(0 0 1px var(--color-outline));
-  transform: translate(var(--x), var(--y));
+  translate: var(--x) var(--y);
   transition: scale calc(80ms * var(--motion)) steps(2);
 }
 
