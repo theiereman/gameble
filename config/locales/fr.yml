@@ -5002,7 +5002,7 @@ fr:
       spend_seum: "Dépenser mon seum (+20 points)"
       aim: "VISER"
       aiming: "Visée : %{card}"
-      back_to_duels: "Retour aux duels"
+      quit: "Quitter"
       badges:
         ko: "K.-O."
         riposte_ko: "Raté : K.-O."
@@ -5094,7 +5094,6 @@ fr:
       heading: "En ligne · %{count}"
       none: "Aucun ami en ligne pour l'instant."
     play:
-      quit: "Quitter"
       title: "Duel"
     board:
       forfeit:
