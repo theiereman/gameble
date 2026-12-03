@@ -10,7 +10,7 @@
 
 @media (min-width: 1180px) {
   .deck-editor__hero {
-    grid-template-columns: minmax(0, 475px) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 400px) minmax(0, 1fr);
   }
 }
 
@@ -143,10 +143,10 @@
 .deck-figures__row {
   display: grid;
   flex: 1 1 0;
-  grid-template-columns: minmax(0, 1fr) 112px 72px 56px;
+  grid-template-columns: 140px minmax(0, 1fr) 52px 44px;
   align-content: center;
   align-items: baseline;
-  column-gap: var(--space-5);
+  column-gap: var(--space-3);
   min-height: 48px;
   color: var(--color-text);
   font: var(--font-label);

@@ -116,7 +116,9 @@ export class DeckSortable {
   }
 
   private trackRemoval = (event: Event): void => {
-    this.root.toggleAttribute("data-removing", overOf(event, ".deck-collection"))
+    const removing = overOf(event, ".deck-collection")
+    this.root.toggleAttribute("data-removing", removing)
+    document.querySelector(".deck-drag-float")?.toggleAttribute("data-removing", removing)
   }
 
   private start(): void {

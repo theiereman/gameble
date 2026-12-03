@@ -117,15 +117,26 @@
 }
 
 .deck-place[data-ref=""] {
-  min-height: 110px;
-  box-shadow: inset 0 0 0 2px var(--color-line-deep);
-  background: var(--color-panel-sunken);
-  border-radius: 0;
   cursor: pointer;
 }
 
 .deck-place__face {
   display: block;
+}
+
+/* An empty place keeps a card's size: a face at the card's ratio, then the room of the cost under it. */
+.deck-place[data-ref=""] .deck-place__face {
+  aspect-ratio: 2 / 3;
+  box-shadow: inset 0 0 0 2px var(--color-line-deep);
+  background: var(--color-panel-sunken);
+}
+
+.deck-place[data-ref=""]::after {
+  content: "\a0";
+  display: block;
+  margin-top: var(--space-3);
+  padding-block: var(--space-1);
+  font: var(--font-number);
 }
 
 .deck-place__number {
@@ -172,6 +183,43 @@
   z-index: 100;
   pointer-events: none;
   filter: drop-shadow(0 8px 12px var(--color-outline));
+}
+
+/* Over the collection, the lifted card darkens under a thick red cross: dropping it takes it out of the deck. */
+.deck-drag-float[data-removing] .deck-place__face {
+  position: relative;
+}
+
+.deck-drag-float[data-removing] .deck-place__face::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: var(--modal-scrim);
+}
+
+.deck-drag-float[data-removing] .deck-place__face::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 2;
+  width: 60%;
+  aspect-ratio: 1;
+  background:
+    linear-gradient(
+      45deg,
+      transparent calc(50% - 7px),
+      var(--color-live-red-hi) calc(50% - 7px) calc(50% + 7px),
+      transparent calc(50% + 7px)
+    ),
+    linear-gradient(
+      -45deg,
+      transparent calc(50% - 7px),
+      var(--color-live-red-hi) calc(50% - 7px) calc(50% + 7px),
+      transparent calc(50% + 7px)
+    );
+  transform: translate(-50%, -50%);
 }
 
 .deck-face {
