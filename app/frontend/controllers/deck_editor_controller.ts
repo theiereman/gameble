@@ -180,7 +180,8 @@ export default class extends Controller<HTMLElement> {
   retitle(): void {
     const name = this.nameTarget.value
     writeText(this.titleTarget, name)
-    if (this.hasDeleteTitleTarget) writeText(this.deleteTitleTarget, t(this.stringsValue.deleteTitle ?? "", { deck: name }))
+    if (this.hasDeleteTitleTarget)
+      writeText(this.deleteTitleTarget, t(this.stringsValue.deleteTitle ?? "", { deck: name }))
   }
 
   leave(): void {
@@ -288,7 +289,9 @@ export default class extends Controller<HTMLElement> {
     if (from === null || to < 0 || to >= this.formation.length) return
     this.selection = { place: to }
     this.reorder(from, to)
-    this.placeTargets[to]!.querySelector<HTMLElement>(`[data-deck-move="${step < 0 ? "advance" : "retreat"}"] button`)?.focus()
+    this.placeTargets[to]!.querySelector<HTMLElement>(
+      `[data-deck-move="${step < 0 ? "advance" : "retreat"}"] button`,
+    )?.focus()
   }
 
   private select(selection: Selection): void {
@@ -336,7 +339,8 @@ export default class extends Controller<HTMLElement> {
   private renderSelection(): void {
     const chosen = this.selection
     const place = this.chosenPlace()
-    const host = place !== null ? this.placeTargets[place]! : chosen && "entry" in chosen ? chosen.entry.closest("li") : null
+    const host =
+      place !== null ? this.placeTargets[place]! : chosen && "entry" in chosen ? chosen.entry.closest("li") : null
     if (host !== this.actionsHost) {
       this.actionsHost?.querySelector(".deck-actions")?.remove()
       if (this.actionsHost) delete this.actionsHost.dataset.selected
@@ -347,7 +351,11 @@ export default class extends Controller<HTMLElement> {
     }
     if (place !== null && host) this.renderMoves(host, place)
     if (chosen && "entry" in chosen && host) {
-      writeFlag(host.querySelector(".deck-actions button")!, "aria-disabled", addRefusal(this.formation, cardOf(chosen.entry)) !== null)
+      writeFlag(
+        host.querySelector(".deck-actions button")!,
+        "aria-disabled",
+        addRefusal(this.formation, cardOf(chosen.entry)) !== null,
+      )
     }
   }
 
@@ -357,7 +365,11 @@ export default class extends Controller<HTMLElement> {
     const retreat = host.querySelector<HTMLElement>('[data-deck-move="retreat"]')
     if (advance) writeWrappedButton(advance, place === 0, t(this.stringsValue.advanceNamed ?? "", { card }))
     if (retreat)
-      writeWrappedButton(retreat, place === this.formation.length - 1, t(this.stringsValue.retreatNamed ?? "", { card }))
+      writeWrappedButton(
+        retreat,
+        place === this.formation.length - 1,
+        t(this.stringsValue.retreatNamed ?? "", { card }),
+      )
   }
 
   private restyleEntry(button: HTMLElement): void {
@@ -365,7 +377,12 @@ export default class extends Controller<HTMLElement> {
     const { refusal, over } = entryLook(this.formation, cardOf(button), this.budgetValue)
     const entry = button.closest("li")!
     writeData(entry, "refusal", refusal)
-    const stamp = refusal === "too_expensive" ? t(strings.tooExpensiveBy ?? "", { over }) : refusal ? (strings.gameInDeck ?? "") : ""
+    const stamp =
+      refusal === "too_expensive"
+        ? t(strings.tooExpensiveBy ?? "", { over })
+        : refusal
+          ? (strings.gameInDeck ?? "")
+          : ""
     writeText(entry.querySelector(".deck-entry__stamp"), stamp)
     const chosen = this.selection
     writeAttribute(button, "aria-pressed", String(chosen !== null && "entry" in chosen && chosen.entry === button))

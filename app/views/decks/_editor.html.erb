@@ -2,10 +2,10 @@
 <% deck = editor.deck %>
 <%= tag.section id: "deck-editor", class: "deck-editor page page--wide", aria: { labelledby: "deck-editor-heading" }, data: deck_editor_root_data(editor, unsaved: refusal.present?) do %>
   <h1 id="deck-editor-heading" class="visually-hidden"><%= t("decks.editor.title") %></h1>
-  <%= render "decks/save_bar", editor:, refusal: %>
+  <%= render("decks/save_bar", editor:, refusal:) %>
   <div class="deck-editor__hero">
-    <%= render "decks/sheet", editor: %>
-    <%= render "decks/formation", editor: %>
+    <%= render("decks/sheet", editor:) %>
+    <%= render("decks/formation", editor:) %>
   </div>
   <section class="deck-collection" aria-labelledby="deck-collection-heading">
     <% if editor.grid %>
@@ -19,7 +19,7 @@
     <div class="deck-editor__delete">
       <%= render ButtonComponent.new(variant: :danger, opens: "delete-deck") do %><%= t("decks.editor.delete") %><% end %>
     </div>
-    <%= render "decks/delete_dialog", deck: %>
+    <%= render("decks/delete_dialog", deck:) %>
   <% end %>
   <template data-deck-editor-target="placeActions">
     <span class="deck-actions">
