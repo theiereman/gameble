@@ -34,12 +34,12 @@ class DeckTagTest < ApplicationSystemTestCase
 
     take_from_player(@taken)
     visit deck_path(locale: :en, token: @deck.token)
-    assert_selector ".deck-formation__status", text: "To complete · 7 / 8"
+    assert_selector ".deck-formation__count", text: "To complete · 7 / 8"
 
     spare = (@cards - Game::DeckCard.where(deck_id: @deck.id).pluck(:card_season_id)).first
     find(".deck-queue__place .deck-place[aria-label*='empty']", match: :first).click
     find(".deck-entry__button[data-ref='#{ref_of(spare)}']").click
-    assert_no_selector ".deck-formation__status", text: "To complete"
+    assert_selector ".deck-formation__count", text: "Complete · 8 / 8"
   end
 
   test "another owned edition of the game keeps the deck complete after the trade" do
@@ -57,6 +57,6 @@ class DeckTagTest < ApplicationSystemTestCase
     take_from_player(@taken)
     visit deck_path(locale: :en, token: @deck.token)
     assert_selector ".deck-queue__place", count: 8
-    assert_no_selector ".deck-formation__status", text: "To complete"
+    assert_selector ".deck-formation__count", text: "Complete · 8 / 8"
   end
 end

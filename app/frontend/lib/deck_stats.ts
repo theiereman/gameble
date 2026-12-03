@@ -8,13 +8,11 @@ export type Spread = "attack" | "defence" | "cost"
 
 export const SPREADS: Record<Spread, readonly [number, number]> = { attack: [1, 10], defence: [1, 5], cost: [2, 15] }
 
-export type Metric = "attack" | "defence" | "hit" | "dodge" | "damage" | "riposte"
+export type Metric = "hit" | "damage" | "dodge" | "riposte" | "defence"
 
 export type Stats = Record<Metric, number> & {
   count: number
   cost: number
-  power: number
-  frontDefence: number
   spread: Record<Spread, number[]>
 }
 
@@ -31,22 +29,20 @@ function spreadOf(cards: readonly Card[], spread: Spread): number[] {
   return bins
 }
 
-// The figures of the duel rules against the average card: a hit at ATK / (ATK + DEF), the damage ATK − DEF and the
-// riposte of a miss the target's ATK − the shooter's DEF, neither below zero.
+// The figures of the duel rules against the average card: a hit at ATK / (ATK + DEF) dealing ATK − DEF, and a miss
+// answered by a riposte of the target's ATK − the shooter's DEF, neither below zero; each weighed by its chance.
 export function statsOf(places: Places, reference: Reference): Stats {
   const cards = places.filter((card): card is Card => card !== null)
   const front = places.slice(0, FRONT).filter((card): card is Card => card !== null)
+  const hitOf = (card: Card): number => card.attack / (card.attack + reference.defence)
   return {
     count: cards.length,
     cost: cards.reduce((sum, card) => sum + card.cost, 0),
-    power: cards.reduce((sum, card) => sum + card.attack, 0),
-    attack: average(cards, (card) => card.attack),
     defence: average(cards, (card) => card.defence),
-    hit: average(cards, (card) => card.attack / (card.attack + reference.defence)),
+    hit: average(cards, hitOf),
+    damage: average(cards, (card) => hitOf(card) * Math.max(card.attack - reference.defence, 0)),
     dodge: average(front, (card) => card.defence / (reference.attack + card.defence)),
-    frontDefence: average(front, (card) => card.defence),
-    damage: average(cards, (card) => Math.max(card.attack - reference.defence, 0)),
-    riposte: average(cards, (card) => Math.max(reference.attack - card.defence, 0)),
+    riposte: average(cards, (card) => (1 - hitOf(card)) * Math.max(reference.attack - card.defence, 0)),
     spread: { attack: spreadOf(cards, "attack"), defence: spreadOf(cards, "defence"), cost: spreadOf(cards, "cost") },
   }
 }

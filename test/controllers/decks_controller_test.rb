@@ -50,9 +50,8 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
     assert_select ".deck-queue__place", 8
     assert_select ".deck-queue__place:first-child .deck-place[data-ref=?][aria-label=?]", ref_of(cards.first), "Quake, place 1"
     assert_select ".deck-queue__place:nth-child(2) .deck-place[data-ref=''][aria-label=?]", "Place 2, empty"
-    assert_select ".deck-credits__figure", "82"
-    assert_select ".deck-credits__spent", "left · cost 8 / 90"
-    assert_select ".deck-formation__status", "To complete · 1 / 8"
+    assert_select ".deck-credits__figure", "8 / 90"
+    assert_select ".deck-formation__count", "To complete · 1 / 8"
     assert_select "#deck-name[value=?]", "Vieux briscards"
     assert_select ".deck-editor__tag[hidden]", 1
     assert_select "turbo-frame#collection-results:not([src]) .deck-entry__button", 2
@@ -72,7 +71,7 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
 
     assert_select ".deck-editor__tag:not([hidden])", "Créé par le jeu"
     assert_select ".deck-place[data-ref='']", 0
-    assert_select ".deck-credits__spent", /\Arestants · coût \d+ \/ 90\z/
+    assert_select ".deck-credits__figure", /\A\d+ \/ 90\z/
   end
 
   test "the collection comes page by page, sorted, each edition with its cost and no database id, for its owner only" do
@@ -90,9 +89,9 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
     assert_equal ref_of(cards.last), collection_refs.first
     assert_select ".deck-entry__button[data-ref=?][data-cost='14']", ref_of(cards.last)
     assert_select ".deck-face__cost", { text: "COST 14", count: 1 }
-    assert_select ".deck-collection__more a[href=?]", deck_collection_path(locale: :en, token: deck.token, sort: "attack", dir: "desc", page: 2)
+    assert_select "turbo-frame.deck-collection__more[loading=lazy][src=?]", deck_collection_path(locale: :en, token: deck.token, sort: "attack", dir: "desc", page: 2)
     assert_select ".deck-entry__button[tabindex='0']", 1
-    assert_select ".sort__option[aria-current=true]", "ATQ, high first"
+    assert_select ".sort__option[aria-current=true]", "Attack, high first"
     assert_no_match(/data-[a-z-]*id="\d+"/, response.body)
 
     get deck_collection_path(locale: :en, token: deck.token, page: 2, sort: "cost", dir: "asc"), headers: { "Turbo-Frame" => "deck-collection-page-2" }

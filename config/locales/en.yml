@@ -1890,45 +1890,35 @@ en:
       title: Deck
       name_label: Deck name
       made_by_game: Made by the game
-      undo: UNDO
+      undo: Undo
+      undo_label: Undo the last change
+      remove: Remove
+      unselect: Cancel the choice
       sheet: Deck sheet
       formation: Line-up · as it enters a duel
       credits: Credits
-      power: Power
-      power_hint: sum of ATK
-      pips_key: 1 bar = 1 credit · colour = the card's rarity
-      pips_limit: "past 90: refused"
+      figures: Key figures
+      loading_more: Loading the next cards
       zones:
         front: Front
-        front_hint: targeted, and shoot
-        hand: Backup
-        hand_hint: shoots, can't be targeted
+        support: Support
         reserve: Reserve
-        reserve_hint: comes into play, in order, when a card leaves
       radar:
         title: The deck's profile against the average deck
-        attack: ATK
-        defence: DEF
-        hit: HIT
-        front: FRONT
-        damage: DAMAGE
         deck: Your deck
         average: Average deck
         preview: With the hovered card
       metrics:
-        attack: Average ATK
-        defence: Average DEF
         hit: Hit chance
-        dodge: Front's dodge
-        damage: Damage on a hit
+        damage: Average damage
+        dodge: Dodge chance
         riposte: Riposte taken
+        defence: Defence
       spread:
         heading: Spread
-        attack: "ATK %{from} → %{to}"
-        defence: "DEF %{from} → %{to}"
-        cost: "Cost %{from} → %{to}"
-        added: hovered card
-        removed: taken out
+        attack: Attack
+        defence: Defence
+        cost: Cost
       queue: The deck, in order
       advance: ◀ ADVANCE
       retreat: RETREAT ▶
@@ -1937,12 +1927,12 @@ en:
       empty_collection: No card in your collection yet.
       sort_prefix: Sort
       sorts_label: Sort the collection
-      sort_attack_desc: ATQ, high first
-      sort_attack_asc: ATQ, low first
-      sort_defence_desc: DEF, high first
-      sort_defence_asc: DEF, low first
-      sort_cost_desc: COST, high first
-      sort_cost_asc: COST, low first
+      sort_attack_desc: Attack, high first
+      sort_attack_asc: Attack, low first
+      sort_defence_desc: Defence, high first
+      sort_defence_asc: Defence, low first
+      sort_cost_desc: Cost, high first
+      sort_cost_asc: Cost, low first
       delete: Delete the deck
       delete_dialog:
         cancel: Cancel
@@ -1950,19 +1940,10 @@ en:
         confirm: Delete
         text: The cards stay in your collection.
       strings:
-        budget: "left · cost %{cost} / 90"
-        budget_left: "%{left} left"
-        budget_add: "+%{cost} · %{left} left"
-        budget_replace: "Replaces %{out} · %{left} left"
-        budget_over: "%{over} over: too expensive"
         too_expensive_by: "Too expensive · +%{over}"
         percent: "%{value}%"
         decimal_separator: "."
         points: "%{value} pts"
-        cards:
-          one: "%{count} card of 8"
-          other: "%{count} cards of 8"
-          zero: "No card yet"
         cost: "Cost %{cost}"
         advance_named: Move %{card} forward
         retreat_named: Move %{card} back
@@ -1981,6 +1962,7 @@ en:
         undone: Change undone.
         save_failed: Could not save, try again.
         incomplete: "To complete · %{count} / 8"
+        complete: "Complete · %{count} / 8"
     holding:
       names: 'In: %{decks}'
       tag: In a deck

@@ -1,34 +1,35 @@
-/* ---- Below the deck editor's sheet: the spread of ATK, DEF and cost as stacked blocks, a hovered card in lime
-   and the card it would take out outlined in red; and the stamps on collection cards that cannot go in. ---- */
+/* ---- Inside the deck editor's sheet, under the key figures: the spread of attack, defence and cost as stacked
+   blocks, only the values the deck holds, a hovered card in lime and the card it would take out outlined in red; and
+   the stamps on collection cards that cannot go in. ---- */
 
 .deck-spread {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
-}
-
-.deck-spread > h2 {
-  margin: 0;
+  padding-top: var(--space-5);
+  box-shadow: inset 0 1px 0 0 var(--color-line);
 }
 
 .deck-spread__charts {
-  display: grid;
-  gap: var(--space-6);
-}
-
-@media (min-width: 720px) {
-  .deck-spread__charts {
-    grid-template-columns: 10fr 5fr 14fr;
-  }
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-8);
 }
 
 .deck-hist {
   --hist-colour: var(--color-alert);
 
   display: flex;
+  flex: var(--bins, 1) 1 0;
   flex-direction: column;
   gap: var(--space-3);
+  min-width: 0;
   margin: 0;
+}
+
+.deck-hist[hidden],
+.deck-hist__bin[hidden] {
+  display: none;
 }
 
 .deck-hist[data-spread="defence"] {
@@ -42,79 +43,53 @@
 .deck-hist__caption {
   color: var(--hist-colour);
   font: var(--font-label);
-  letter-spacing: var(--tracking-label);
+  letter-spacing: var(--tracking-kicker);
+  text-transform: uppercase;
 }
 
 .deck-hist__bins {
   display: flex;
-  align-items: flex-end;
-  gap: 4px;
-  border-bottom: 2px solid var(--color-line);
+  gap: var(--space-2);
 }
 
-/* The bin stacks its blocks from the bottom: the value under them, the count over them. */
 .deck-hist__bin {
   display: flex;
-  flex: 1;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.deck-hist__cells {
+  display: flex;
   flex-direction: column-reverse;
   gap: 2px;
-  min-width: 0;
-  text-align: center;
-}
-
-.deck-hist__label {
-  order: -1;
-  color: var(--color-muted);
-  font: var(--font-label);
-}
-
-.deck-hist__count {
-  order: 1;
-  min-height: 1em;
-  color: var(--color-text-max);
-  font: var(--font-label);
 }
 
 .deck-hist__cell {
-  height: 10px;
+  height: var(--space-3);
+  background: var(--color-line-soft);
 }
 
 .deck-hist__cell[data-state="on"] {
   background: var(--hist-colour);
-  box-shadow: inset 0 2px 0 0 rgb(255 255 255 / 0.3);
 }
 
-.deck-hist__cell[data-state="add"],
-.deck-spread__legend > [data-cell="add"]::before {
+.deck-hist__cell[data-state="add"] {
   background: var(--color-lime);
 }
 
 .deck-hist__cell[data-state="gone"] {
-  box-shadow: inset 0 0 0 2px var(--color-live-red-hi);
+  box-shadow: inset 0 0 0 1px var(--color-live-red-hi);
 }
 
-.deck-spread__legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2) var(--space-4);
-  margin: 0;
+.deck-hist__label {
+  padding-top: var(--space-1);
+  box-shadow: inset 0 1px 0 0 var(--color-line);
   color: var(--color-muted);
   font: var(--font-label);
-  letter-spacing: var(--tracking-label);
-}
-
-.deck-spread__legend > span::before {
-  content: "";
-  display: inline-block;
-  margin-right: var(--space-2);
-  width: 10px;
-  height: 10px;
-  vertical-align: -1px;
-  border: 0;
-}
-
-.deck-spread__legend > [data-cell="gone"]::before {
-  box-shadow: inset 0 0 0 2px var(--color-live-red-hi);
+  text-align: center;
 }
 
 /* A collection card that cannot go in stays in sight, greyed, under a stamp that says why. */

@@ -1,17 +1,20 @@
 <%# locals: (editor:) %>
 <% budget = Game::DeckBuilder::BUDGET %>
 <%= render PanelComponent.new(tag: :section, class: "deck-credits", aria: { labelledby: "deck-credits-heading" }) do %>
-  <div class="deck-credits__left">
+  <div class="deck-credits__head">
     <h2 id="deck-credits-heading" class="deck-editor__label"><%= t("decks.editor.credits") %></h2>
-    <p class="deck-credits__figure" data-sheet="left"><%= budget - editor.cost %></p>
-    <p class="deck-credits__spent" data-sheet="spent"><%= t("decks.editor.strings.budget", cost: editor.cost) %></p>
+    <p class="deck-credits__figure"><b data-sheet="spent"><%= editor.cost %></b> / <%= budget %></p>
   </div>
-  <p class="deck-credits__tag" data-sheet="budget-tag" data-tone="now"><%= t("decks.editor.strings.budget_left", left: budget - editor.cost) %></p>
-  <div class="deck-credits__power">
-    <h3 class="deck-editor__label"><%= t("decks.editor.power") %></h3>
-    <p class="deck-credits__power-figure" data-sheet="power"><%= editor.places.compact.sum(&:attack) %></p>
-    <p class="deck-credits__spent"><%= t("decks.editor.power_hint") %> <span class="deck-sheet__delta" data-sheet="power-delta"></span></p>
+  <div class="deck-runs" aria-hidden="true">
+    <% Game::Deck::SLOTS.each do |slot| %>
+      <span class="deck-run" data-run="<%= slot %>" hidden>
+        <span class="deck-run__pips"><% DeckEditorHelper::MAX_COST.times do %><i class="deck-run__pip"></i><% end %></span>
+        <span class="deck-run__number"><%= slot %></span>
+      </span>
+    <% end %>
+    <span class="deck-run" data-run="free">
+      <span class="deck-run__pips"><% budget.times do %><i class="deck-run__pip"></i><% end %></span>
+      <span class="deck-run__number"></span>
+    </span>
   </div>
-  <p class="deck-pips" aria-hidden="true"><% DeckEditorHelper::PIPS.times do %><span class="deck-pips__pip"></span><% end %></p>
-  <p class="deck-pips__key" aria-hidden="true"><span><%= t("decks.editor.pips_key") %></span><span><%= t("decks.editor.pips_limit") %></span></p>
 <% end %>

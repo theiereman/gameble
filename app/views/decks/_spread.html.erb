@@ -1,14 +1,13 @@
-<%= render PanelComponent.new(tag: :section, class: "deck-spread", aria: { labelledby: "deck-spread-heading" }) do %>
-  <h2 id="deck-spread-heading" class="deck-editor__label"><%= t("decks.editor.spread.heading") %></h2>
+<section class="deck-spread" aria-labelledby="deck-spread-heading">
+  <h3 id="deck-spread-heading" class="deck-editor__label"><%= t("decks.editor.spread.heading") %></h3>
   <div class="deck-spread__charts" aria-hidden="true">
     <% DeckEditorHelper::SPREADS.each do |stat, range| %>
-      <figure class="deck-hist" data-spread="<%= stat %>">
-        <figcaption class="deck-hist__caption"><%= t("decks.editor.spread.#{stat}", from: range.first, to: range.last) %></figcaption>
+      <figure class="deck-hist" data-spread="<%= stat %>" hidden>
+        <figcaption class="deck-hist__caption"><%= t("decks.editor.spread.#{stat}") %></figcaption>
         <div class="deck-hist__bins">
           <% range.each do |value| %>
-            <span class="deck-hist__bin">
-              <span class="deck-hist__count"></span>
-              <% Game::Deck::SLOTS.size.times do %><span class="deck-hist__cell"></span><% end %>
+            <span class="deck-hist__bin" hidden>
+              <span class="deck-hist__cells"><% Game::Deck::SLOTS.size.times do %><span class="deck-hist__cell"></span><% end %></span>
               <span class="deck-hist__label"><%= value %></span>
             </span>
           <% end %>
@@ -16,5 +15,4 @@
       </figure>
     <% end %>
   </div>
-  <p class="deck-spread__legend" aria-hidden="true"><span data-cell="add"><%= t("decks.editor.spread.added") %></span><span data-cell="gone"><%= t("decks.editor.spread.removed") %></span></p>
-<% end %>
+</section>

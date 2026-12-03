@@ -44,6 +44,7 @@ export default class extends Controller<HTMLElement> {
     "status",
     "undo",
     "moves",
+    "unselect",
     "advance",
     "retreat",
     "deleteTitle",
@@ -66,6 +67,7 @@ export default class extends Controller<HTMLElement> {
   declare readonly statusTarget: HTMLElement
   declare readonly undoTarget: HTMLElement
   declare readonly movesTarget: HTMLElement
+  declare readonly unselectTarget: HTMLElement
   declare readonly advanceTarget: HTMLElement
   declare readonly retreatTarget: HTMLElement
   declare readonly hasDeleteTitleTarget: boolean
@@ -93,7 +95,7 @@ export default class extends Controller<HTMLElement> {
     lift: (button) => this.lift(button),
     over: (button, index) => this.over(button, index),
     drop: (button, index) => void this.drop(button, index),
-    end: () => this.clearMarks(),
+    end: () => clearMarks(this.placeTargets),
   })
 
   connect(): void {
@@ -142,6 +144,10 @@ export default class extends Controller<HTMLElement> {
 
   clear(): void {
     if (this.selected !== null) this.select(null)
+  }
+
+  remove(): void {
+    if (this.selected !== null && this.places[this.selected] && !this.busy) void this.swap(this.selected, null)
   }
 
   advance(): void {
@@ -291,13 +297,12 @@ export default class extends Controller<HTMLElement> {
   }
 
   private render(): void {
-    const strings = this.stringsValue
     this.placeTargets.forEach((place, index) => this.renderPlace(place, index))
-    const count = this.places.filter((card) => card).length
     this.sheet?.show(this.places, this.preview())
-    writeText(this.statusTarget, this.message || (count < SIZE ? t(strings.incomplete ?? "", { count }) : ""))
+    writeText(this.statusTarget, this.message)
     writeDisabled(this.undoTarget.querySelector("button"), this.undoing === null)
     const selected = this.selected
+    writeHidden(this.unselectTarget, selected === null)
     writeHidden(this.movesTarget, selected === null || !this.places[selected])
     if (selected !== null) this.renderMoves(selected)
   }
@@ -388,9 +393,5 @@ export default class extends Controller<HTMLElement> {
     const from = this.indexOf(button)
     if (from === -1) await this.swap(index, cardOf(button))
     else if (from !== index) await this.move(from, index)
-  }
-
-  private clearMarks(): void {
-    clearMarks(this.placeTargets)
   }
 }

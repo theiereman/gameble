@@ -16,8 +16,10 @@
     <%= render partial: "decks/entry", collection: page.entries, as: :entry, locals: { first: number == 1 } %>
   </ul>
   <% if page.more %>
-    <%= turbo_frame_tag "deck-collection-page-#{number + 1}", class: "deck-collection__more" do %>
-      <%= render ButtonComponent.new(variant: :link, href: deck_collection_path(token: editor.deck.token, sort:, dir:, page: number + 1, **editor.filters)) do %><%= t("layouts.list_more.more") %><% end %>
+    <%= turbo_frame_tag "deck-collection-page-#{number + 1}", src: deck_collection_path(token: editor.deck.token, sort:, dir:, page: number + 1, **editor.filters),
+          loading: :lazy, class: "deck-collection__more" do %>
+      <p class="visually-hidden" role="status"><%= t("decks.editor.loading_more") %></p>
+      <% DeckEditorHelper::SKELETONS.times do %><span class="deck-collection__skeleton" aria-hidden="true"></span><% end %>
     <% end %>
   <% end %>
 <% end %>
