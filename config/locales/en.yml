@@ -2150,6 +2150,7 @@ en:
       heading: Online · %{count}
       none: No friend online right now.
     play:
+      quit: Leave
       title: Duel
     practice:
       button: Practice against the bot

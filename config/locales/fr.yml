@@ -5094,6 +5094,7 @@ fr:
       heading: "En ligne · %{count}"
       none: "Aucun ami en ligne pour l'instant."
     play:
+      quit: "Quitter"
       title: "Duel"
     board:
       forfeit:
