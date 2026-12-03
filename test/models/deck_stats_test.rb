@@ -10,7 +10,7 @@ class DeckStatsTest < ActiveSupport::TestCase
     stats = DeckStats.of(places, Reference.new(attack: 4, defence: 2))
 
     assert_in_delta (0.8 + 0.5 + 4.0 / 6) / 3, stats.hit
-    assert_in_delta (6 + 0 + 2) / 3.0, stats.damage
+    assert_in_delta (0.8 * 6 + 0.5 * 0 + 4.0 / 6 * 2) / 3, stats.damage
     assert_in_delta (2.0 / 6 + 0.5) / 2, stats.dodge
     assert_in_delta 10 / 3.0, stats.defence
   end
