@@ -6,7 +6,7 @@
 <% sets_offered = set_filter.present? && set_filter[:kinds].any? %>
 <% counts = collection_filter_counts(filters:, states:, states_asked:, goals: goals_chosen, price:) %>
 <% count = counts.values.sum %>
-<%= form_with url: request.path, method: :get, class: "filters", html: { role: "search" }, data: {
+<%= form_with url: local_assigns.fetch(:url) { request.path }, method: :get, class: "filters", html: { role: "search", id: local_assigns[:id] }, data: {
   controller: "collection-filters", turbo_frame: "collection-results",
   action: "input->collection-filters#typed compositionend->collection-filters#typed change->collection-filters#changed " \
     "submit->collection-filters#submitted turbo:frame-load->collection-filters#setsLoaded turbo:frame-load@document->collection-filters#resultsLoaded"

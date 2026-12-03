@@ -10,7 +10,7 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
   include CountingRateLimit
   include Decks
 
-  FRAME = { "Turbo-Frame" => "deck-collection" }.freeze
+  FRAME = { "Turbo-Frame" => "collection-results" }.freeze
 
   setup do
     @player = accounts_players(:player)
@@ -50,11 +50,12 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
     assert_select ".deck-queue__place", 8
     assert_select ".deck-queue__place:first-child .deck-place[data-ref=?][aria-label=?]", ref_of(cards.first), "Quake, place 1"
     assert_select ".deck-queue__place:nth-child(2) .deck-place[data-ref=''][aria-label=?]", "Place 2, empty"
-    assert_select ".deck-budget__figure", "Cost 8 / 90"
+    assert_select ".deck-budget__figure", "Cost 8 / 90 · 82 left"
     assert_select ".deck-budget__status", "To complete · 1 / 8"
     assert_select "#deck-name[value=?]", "Vieux briscards"
     assert_select ".deck-editor__tag[hidden]", 1
-    assert_select "turbo-frame#deck-collection[src=?]", deck_collection_path(locale: :en, token: deck.token)
+    assert_select "turbo-frame#collection-results:not([src]) .deck-entry__button", 2
+    assert_select "form#deck-filters[action=?] input[name=q]", deck_collection_path(locale: :en, token: deck.token)
     assert_select "meta[name=turbo-cache-control][content=no-cache]"
     assert_select "[style]", 0
     assert_no_match(/data-[a-z-]*id="\d+"/, response.body)
@@ -70,7 +71,7 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
 
     assert_select ".deck-editor__tag:not([hidden])", "Créé par le jeu"
     assert_select ".deck-place[data-ref='']", 0
-    assert_select ".deck-budget__figure", /\ACoût \d+ \/ 90\z/
+    assert_select ".deck-budget__figure", /\ACoût \d+ \/ 90 · reste \d+\z/
   end
 
   test "the collection comes page by page, sorted, each edition with its cost and no database id, for its owner only" do
@@ -87,7 +88,7 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
     assert_equal DeckEditor::PAGE_SIZE, collection_refs.size
     assert_equal ref_of(cards.last), collection_refs.first
     assert_select ".deck-entry__button[data-ref=?][data-cost='14']", ref_of(cards.last)
-    assert_select ".deck-entry__cost", { text: "Cost 14", count: 1 }
+    assert_select ".deck-face__cost", { text: "COST 14", count: 1 }
     assert_select ".deck-collection__more a[href=?]", deck_collection_path(locale: :en, token: deck.token, sort: "attack", dir: "desc", page: 2)
     assert_select ".deck-entry__button[tabindex='0']", 1
     assert_select ".sort__option[aria-current=true]", "ATQ, high first"
@@ -99,6 +100,23 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
 
     get deck_collection_path(locale: :en, token: create_deck(player: accounts_players(:moderator)).token), headers: FRAME
     assert_response :forbidden
+  end
+
+  test "a search narrows the collection and its count, and the sorts keep it" do
+    quake, = ranked_cards(@player, 2, titles: [ "Quake", "Doom" ])
+    deck = create_deck
+    sign_in(@player)
+
+    get deck_collection_path(locale: :en, token: deck.token, q: "quA", sort: "cost", dir: "asc"), headers: FRAME
+
+    assert_equal [ ref_of(quake) ], collection_refs
+    assert_select ".deck-collection__heading", "All your cards · 1"
+    assert_select "input[type=hidden][form=deck-filters][name=sort][value=cost]"
+    assert_select ".sort__option[href=?]", deck_collection_path(locale: :en, token: deck.token, sort: "defence", dir: "desc", q: "quA")
+
+    get deck_collection_path(locale: :en, token: deck.token, q: "nothing like it"), headers: FRAME
+    assert_empty collection_refs
+    assert_select ".deck-collection__empty", "Nothing matches these filters."
   end
 
   test "an edition with no duel values never enters the collection" do

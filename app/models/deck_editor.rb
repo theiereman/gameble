@@ -7,10 +7,11 @@ class DeckEditor
 
   attr_reader :deck
 
-  def initialize(player, deck:, locale:)
+  def initialize(player, deck:, locale:, rarities: [], genres: [], query: "")
     @player = player
     @deck = deck
     @locale = locale
+    @asked = { rarities:, genres:, query: }
   end
 
   def places
@@ -26,7 +27,20 @@ class DeckEditor
 
   def made_by_game? = deck.recipe.present? && deck.edited_at.nil?
 
-  def collection_size = candidates.size
+  def collection_size = shown.size
+
+  def grid
+    return @grid if defined?(@grid)
+
+    season = Catalog::PublishedSeason.call
+    @grid = season && Catalog::CollectionGrid.call(season:, cards: Catalog::CardSeason.where(id: candidates.map(&:card_season_id)), locale: @locale, **@asked)
+  end
+
+  def query = @asked[:query]
+
+  def filtered? = grid.present? && (query.present? || grid.chosen_rarities.any? || grid.chosen_genres.any?)
+
+  def filters = { q: query, rarity: grid&.chosen_rarities, genre: grid&.chosen_genres }.compact_blank
 
   def page(number, sort:, dir:)
     sorted = sorted(sort, dir)
@@ -42,10 +56,19 @@ class DeckEditor
 
     def place_ids = @place_ids ||= Game::EffectiveDeck.for(deck, candidates)
 
+    def shown
+      @shown ||= if filtered?
+        ids = grid.card_seasons.pluck(:id).to_set
+        candidates.select { ids.include?(it.card_season_id) }
+      else
+        candidates
+      end
+    end
+
     def sorted(sort, dir)
       sort = "attack" unless SORTS.include?(sort)
       sign = dir == "asc" ? 1 : -1
-      candidates.sort_by { [ sign * (sort == "cost" ? it.cost : it.public_send(sort)), it.card_season_id ] }
+      shown.sort_by { [ sign * (sort == "cost" ? it.cost : it.public_send(sort)), it.card_season_id ] }
     end
 
     def entries_of(card_season_ids)

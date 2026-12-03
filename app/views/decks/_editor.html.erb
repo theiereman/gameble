@@ -14,7 +14,7 @@
   </div>
   <%= render PanelComponent.new(class: "deck-editor__deck") do %>
     <div class="deck-budget">
-      <p class="deck-budget__figure" data-deck-editor-target="budget"><%= t("decks.editor.strings.budget", cost: editor.cost) %></p>
+      <p class="deck-budget__figure" data-deck-editor-target="budget"><%= t("decks.editor.strings.budget", cost: editor.cost, left: Game::DeckBuilder::BUDGET - editor.cost) %></p>
       <progress class="deck-budget__bar" max="<%= Game::DeckBuilder::BUDGET %>" value="<%= editor.cost %>" aria-hidden="true" data-deck-editor-target="bar"></progress>
       <p class="deck-budget__status" role="status" data-deck-editor-target="status"><%= t("decks.editor.strings.incomplete", count: editor.count) if editor.count < Game::Deck::SLOTS.size %></p>
       <span data-deck-editor-target="undo" data-action="click->deck-editor#undo"><%= render(ButtonComponent.new(variant: :secondary, size: :small, disabled: true)) { t("decks.editor.undo") } %></span>
@@ -33,10 +33,12 @@
     </div>
   <% end %>
   <section class="deck-collection" aria-labelledby="deck-collection-heading">
-    <div class="deck-collection__head">
-      <h2 id="deck-collection-heading" class="deck-collection__heading"><%= t("decks.editor.collection") %> · <%= editor.collection_size %></h2>
-    </div>
-    <turbo-frame id="deck-collection" class="deck-collection__page" src="<%= deck_collection_path(token: deck.token) %>"></turbo-frame>
+    <% if editor.grid %>
+      <%= render "library/filters", filters: editor.grid, state_choices: [], states: [], states_asked: false, query: editor.query, filter_row: true,
+            id: "deck-filters", url: deck_collection_path(token: deck.token), clear_path: deck_path(token: deck.token), results_count: editor.collection_size %>
+    <% end %>
+    <%= render "decks/collection", editor:, page: editor.page(1, sort: DeckEditor::SORTS.first, dir: DeckEditor::DIRECTIONS.first), number: 1,
+          sort: DeckEditor::SORTS.first, dir: DeckEditor::DIRECTIONS.first %>
   </section>
   <div class="deck-editor__delete">
     <%= render ButtonComponent.new(variant: :danger, opens: "delete-deck") do %><%= t("decks.editor.delete") %><% end %>

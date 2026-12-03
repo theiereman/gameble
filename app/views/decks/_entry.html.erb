@@ -6,6 +6,5 @@
                 season: SeasonMarkComponent.label(entry.season_number), url: card_season_path(slug: entry.card.id, number: entry.card.season_number),
                 action: "pointerdown->deck-editor#press click->deck-editor#pick keydown->deck-editor#entryKey focusin->deck-editor#focusEntry" } do %>
     <%= render "decks/face", entry: %>
-    <span class="deck-entry__cost"><%= t("decks.editor.strings.cost", cost: entry.cost) %></span>
   <% end %>
 </li>

@@ -1,0 +1,23 @@
+<%# locals: (editor:, page:, number:, sort:, dir:) %>
+<%= turbo_frame_tag(number == 1 ? "collection-results" : "deck-collection-page-#{number}", class: "deck-collection__page") do %>
+  <% if number == 1 %>
+    <p id="collection-results-status" class="visually-hidden" role="status"><%= t("library.grid.result", count: editor.collection_size) %></p>
+    <div class="deck-collection__head">
+      <h2 id="deck-collection-heading" class="deck-collection__heading"><%= t("decks.editor.collection") %> · <%= editor.collection_size %></h2>
+      <%= render "decks/sorts", deck: editor.deck, sort:, dir:, filters: editor.filters %>
+    </div>
+    <%= hidden_field_tag :sort, sort, id: nil, form: "deck-filters" %>
+    <%= hidden_field_tag :dir, dir, id: nil, form: "deck-filters" %>
+    <% if page.entries.empty? %>
+      <p class="deck-collection__empty"><%= editor.filtered? ? t("library.grid.empty") : t("decks.editor.empty_collection") %></p>
+    <% end %>
+  <% end %>
+  <ul class="deck-collection__list">
+    <%= render partial: "decks/entry", collection: page.entries, as: :entry, locals: { first: number == 1 } %>
+  </ul>
+  <% if page.more %>
+    <%= turbo_frame_tag "deck-collection-page-#{number + 1}", class: "deck-collection__more" do %>
+      <%= render ButtonComponent.new(variant: :link, href: deck_collection_path(token: editor.deck.token, sort:, dir:, page: number + 1, **editor.filters)) do %><%= t("layouts.list_more.more") %><% end %>
+    <% end %>
+  <% end %>
+<% end %>

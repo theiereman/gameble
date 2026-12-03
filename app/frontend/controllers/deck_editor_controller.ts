@@ -269,7 +269,7 @@ export default class extends Controller<HTMLElement> {
     this.placeTargets.forEach((place, index) => this.renderPlace(place, index))
     const cost = costOf(this.places)
     const count = this.places.filter((card) => card).length
-    writeText(this.budgetTarget, t(strings.budget ?? "", { cost }))
+    writeText(this.budgetTarget, t(strings.budget ?? "", { cost, left: this.budgetValue - cost }))
     this.barTarget.value = cost
     writeText(this.statusTarget, this.message || (count < SIZE ? t(strings.incomplete ?? "", { count }) : ""))
     this.setDisabled(this.undoTarget, this.undoing === null, true)
