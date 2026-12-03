@@ -45,7 +45,9 @@ export function openLayer(template: HTMLTemplateElement): Layer | null {
 
 export function closeLayer(layer: Layer, ms: number): void {
   for (const part of layer.root.querySelectorAll(".duel-juice__dim, .duel-juice__ko")) {
-    animate(part, stepped([{ opacity: 1 }, { opacity: 0.5 }, { opacity: 0 }]), { duration: 150 })
+    const shown = Number(getComputedStyle(part).opacity)
+    if (shown > 0)
+      animate(part, stepped([{ opacity: shown }, { opacity: shown / 2 }, { opacity: 0 }]), { duration: 150 })
   }
   window.setTimeout(() => {
     layer.sparks.clear()

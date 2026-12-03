@@ -108,7 +108,7 @@ export function knockout(layer: Layer, board: HTMLElement, owner: string): void 
     ]),
     { duration: 400, delay: 160, fill: "none" },
   )
-  const box = board.getBoundingClientRect()
+  const box = (board.querySelector(".duel-table__surface") ?? board).getBoundingClientRect()
   const centre = { x: box.left + box.width / 2, y: Math.min(box.top + box.height / 2, window.innerHeight / 2) }
   const [dim] = parts(layer, "dim")
   const [overlay] = parts(layer, "ko")

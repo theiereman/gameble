@@ -18,6 +18,12 @@
   margin-inline: auto;
 }
 
+.duel-table__surface {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
 .duel-table__head {
   display: flex;
   align-items: baseline;

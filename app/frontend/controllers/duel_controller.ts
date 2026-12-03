@@ -30,7 +30,7 @@ import type DuelReticleController from "./duel_reticle_controller"
 type StreamDetail = { newStream: Element; render: (stream: Element) => Promise<void> | void }
 
 const LAYER_LINGER_MS = 1600
-let boardStreamed = false
+let boardsStreaming = 0
 
 export default class extends Controller<HTMLElement> {
   static targets = ["banner", "options", "form", "card", "target", "shoot", "details", "sheetBody", "juice", "result"]
@@ -64,8 +64,8 @@ export default class extends Controller<HTMLElement> {
 
   connect(): void {
     this.resting = this.bannerTarget.textContent ?? ""
-    const entering = !boardStreamed
-    boardStreamed = false
+    const entering = boardsStreaming === 0
+    boardsStreaming = Math.max(0, boardsStreaming - 1)
     if (motionReduced()) return
     if (entering) this.element.setAttribute("data-entering", "")
     if (this.hasResultTarget && this.hasJuiceTarget) celebrate(this.resultTarget, this.juiceTarget)
@@ -117,7 +117,7 @@ export default class extends Controller<HTMLElement> {
     const detail = (event as CustomEvent<StreamDetail>).detail
     const incoming = incomingMoveNumber(detail.newStream)
     if (incoming !== null && isStale(this.moveNumberValue, incoming)) return event.preventDefault()
-    if (detail.newStream.getAttribute("target") === "duel-board") boardStreamed = true
+    if (detail.newStream.getAttribute("target") === "duel-board") boardsStreaming++
     const shot = shotOf(detail.newStream)
     const content = detail.newStream.querySelector("template")?.content
     const juice = content?.querySelector<HTMLTemplateElement>("template[data-duel-target=juice]")

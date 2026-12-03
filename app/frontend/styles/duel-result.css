@@ -158,7 +158,7 @@
 
 /* The result on the duel board takes the place of the table: the verdict slams in, the lives and the shots follow one
    after the other, a defeat shudders and greys. */
-.duel-table:has(> #duel-result) > :is(.duel-side, .duel-midline, .duel-journal, .duel-banner) {
+.duel-table:has(> #duel-result) > :is(.duel-table__surface, .duel-journal) {
   display: none;
 }
 

@@ -153,7 +153,7 @@ function strike(stage: Stage, shot: Shot, beats: Beats, shooter: HTMLElement, ta
     shake(board, big ? 14 : 10, 460)
     ring(layer, 0, contact, "white", 0, 5)
     if (big) {
-      band(layer, board.getBoundingClientRect(), contact.y)
+      band(layer, (board.querySelector(".duel-table__surface") ?? board).getBoundingClientRect(), contact.y)
       glitch(layer, board)
     }
   })
