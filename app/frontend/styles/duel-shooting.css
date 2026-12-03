@@ -8,9 +8,14 @@
 }
 
 .duel-table {
+  --duel-chrome-height: 400px;
+
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
+  width: 100%;
+  max-width: max(var(--space-phone-column-max), calc((100dvh - var(--duel-chrome-height)) * 4 / 3));
+  margin-inline: auto;
 }
 
 .duel-table__head {

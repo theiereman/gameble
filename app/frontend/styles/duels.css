@@ -373,10 +373,6 @@
   .duels__grid {
     grid-template-columns: 360px minmax(0, 1fr);
   }
-
-  .deck-row__covers {
-    grid-template-columns: repeat(8, minmax(0, 1fr));
-  }
 }
 
 .deck-start {

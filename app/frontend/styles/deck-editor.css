@@ -147,7 +147,10 @@
 }
 
 .deck-queue__list {
-  display: contents;
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  row-gap: var(--space-3);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -257,6 +260,7 @@
 
 .deck-face {
   display: block;
+  container-type: inline-size;
 }
 
 .deck-ghost {
