@@ -1,0 +1,23 @@
+<%# locals: (side:, owner:, draggable:) %>
+<% mine = owner == :mine %>
+<% front = side.hand.first(Game::DuelRules::V2::FRONT_ROW) %>
+<% backup = side.hand[Game::DuelRules::V2::FRONT_ROW] %>
+<div class="duel-lineup">
+  <div class="duel-lineup__front">
+    <p class="duel-zone" data-owner="<%= owner %>"><%= mine ? t("duels.shooting.lineup.front_mine") : t("duels.shooting.lineup.front_theirs") %></p>
+    <ul class="duel-hand">
+      <% front.each do |face| %>
+        <li class="duel-hand__slot"><%= render "duels/shooter_face", face:, side: owner, front: true, draggable: %></li>
+      <% end %>
+    </ul>
+  </div>
+  <div class="duel-lineup__backup">
+    <p class="duel-zone duel-zone--backup"><%= t("duels.shooting.lineup.backup") %></p>
+    <% if backup %>
+      <div class="duel-hand__slot duel-hand__slot--backup"><%= render "duels/shooter_face", face: backup, side: owner, front: mine, draggable: %></div>
+      <p class="duel-lineup__caption"><%= mine ? t("duels.shooting.lineup.backup_mine") : t("duels.shooting.lineup.backup_theirs") %></p>
+    <% else %>
+      <p class="duel-lineup__empty"><%= t("duels.shooting.lineup.empty") %></p>
+    <% end %>
+  </div>
+</div>

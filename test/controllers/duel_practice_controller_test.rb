@@ -72,6 +72,20 @@ class DuelPracticeControllerTest < ActionDispatch::IntegrationTest
     assert_select "template[data-duel-target=details][data-side=theirs] button", 0
   end
 
+  test "each side shows its front of three and its fourth card apart as the backup" do
+    sign_in(@lea)
+    duel = ready_duel
+
+    get duel_path(token: duel.token, locale: :en)
+
+    assert_select ".duel-side--theirs .duel-lineup__front .duel-card[data-front=true]", 3
+    assert_select ".duel-side--theirs .duel-hand__slot--backup .duel-card[data-front=false]", 1
+    assert_select ".duel-side--theirs .duel-lineup__caption", "Under cover, can't be targeted"
+    assert_select ".duel-side--mine .duel-hand__slot--backup .duel-card[data-front=true]", 1
+    assert_select ".duel-side--mine .duel-lineup__caption", "Can shoot, can't be targeted"
+    assert_select ".duel-lineup__empty", 0
+  end
+
   test "a shot goes to its form and the page shows its outcome in the banner and the journal" do
     sign_in(@lea)
     duel = ready_duel

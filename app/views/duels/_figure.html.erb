@@ -2,9 +2,9 @@
 <% exposed = figures.badges.include?(:exposed) %>
 <span class="duel-plate__chance">
   <span class="duel-figure__chance"><%= t("duels.shooting.figure.chance", percent: figures.chance_percent) %></span>
-  <% if figures.seum_chance_percent && !exposed %><span class="duel-figure__chance duel-figure__chance--seum"><%= t("duels.shooting.figure.chance", percent: figures.seum_chance_percent) %><small><%= t("duels.shooting.figure.seum_bonus") %></small></span><% end %>
   <span class="duel-plate__label"><%= t("duels.shooting.figure.chance_label") %></span>
 </span>
+<% if figures.seum_chance_percent && !exposed %><span class="duel-figure__chance duel-figure__chance--seum"><%= t("duels.shooting.figure.chance", percent: figures.seum_chance_percent) %> <small><%= t("duels.shooting.figure.seum_bonus") %></small></span><% end %>
 <%= duel_plate_row("duel-figure__hit", t("duels.shooting.figure.hit_word"), hit_name, hit_owner, figures.damage) %>
 <% unless exposed %><%= duel_plate_row("duel-figure__miss", t("duels.shooting.figure.miss_word"), miss_name, miss_owner, figures.riposte) %><% end %>
 <% badges = figures.badges.excluding(:exposed) %>

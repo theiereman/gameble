@@ -2,7 +2,6 @@
    the right, each a list, the table and the call between them. The reveal and the result keep the phone column. ---- */
 
 @media (min-width: 1180px) {
-  .duel.page,
   .duel-board {
     max-width: none;
   }

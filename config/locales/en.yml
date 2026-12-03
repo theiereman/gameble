@@ -1901,10 +1901,10 @@ en:
       zones:
         front: Front
         front_hint: targeted, and shoot
-        hand: Hand
-        hand_hint: shoots, out of reach
+        hand: Backup
+        hand_hint: shoots, can't be targeted
         reserve: Reserve
-        reserve_hint: comes into the hand, in order, when a card leaves
+        reserve_hint: comes into play, in order, when a card leaves
       radar:
         title: The deck's profile against the average deck
         attack: ATK
@@ -2100,7 +2100,7 @@ en:
       directions_lowercase: false
       ended: This challenge has ended.
       hint:
-        answer: "Play one card from your hand. You do not know which stat it will be judged on."
+        answer: "Play one of your cards. You do not know which stat it will be judged on."
         call: "Pick a card, then press the side of the stat you call. Your friend will not see the stat."
       margin: margin
       margin_spoken:
@@ -2291,9 +2291,17 @@ en:
         at_zero: "%{name} at 0 HP"
       life: "%{life} HP"
       life_spoken: "%{life} hit points out of %{max}"
+      lineup:
+        backup: Backup
+        backup_mine: Can shoot, can't be targeted
+        backup_theirs: Under cover, can't be targeted
+        empty: Empty
+        front_mine: Front
+        front_theirs: Front · in range
+        mine_heading: Your shooters · Front + backup
+      live_tag: LIVE
       opponent_away: "%{name} lost the connection: the duel waits for them."
       opponent_deck: Deck drawn from the catalog
-      out_of_reach: Out of reach
       outcome:
         hit: "Hit! −%{damage}"
         hit_destroyed: Hit, card destroyed
@@ -2326,6 +2334,7 @@ en:
       stats: "ATK %{attack} · DEF %{defence}"
       turn_passed: "Turn passed · %{count} / %{max}"
       unseen_heading: WHILE YOU WERE AWAY
+      versus: vs
       you: You
       you_exposed: You are exposed.
     show:
@@ -2517,7 +2526,7 @@ en:
       seum_unavailable: Your seum is not available for this shot.
       not_due: This move still has time.
       stat_already_called: You have already called this stat.
-      card_not_in_hand: This card is not in your hand.
+      card_not_in_hand: This card is not in play.
       duel_in_progress: You already have a duel in progress.
       own_duels_closed: Your duels are closed while your profile is private.
       friend_duels_closed: Duels closed while this profile is private.

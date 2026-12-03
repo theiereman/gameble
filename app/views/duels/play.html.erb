@@ -5,7 +5,7 @@
 <% content_for :no_back, true %>
 <% content_for :no_tab_bar, true %>
 <% content_for :phone_back do %><%= phone_back_link t("shell.screens.duels"), duels_path, every_width: true %><% end %>
-<section class="duel page page--regular" aria-labelledby="duel-heading">
+<section class="duel page page--wide" aria-labelledby="duel-heading">
   <h1 id="duel-heading" class="visually-hidden"><%= t(".title") %></h1>
   <% if @board %>
     <%= turbo_stream_from(*DuelStream.streamables(@board.view.stream_key), channel: DuelSeatChannel) %>

@@ -4781,10 +4781,10 @@ fr:
       zones:
         front: "Front"
         front_hint: "ciblables, et tirent"
-        hand: "Main"
-        hand_hint: "tire, hors d'atteinte"
+        hand: "En renfort"
+        hand_hint: "tire, ne peut pas être visée"
         reserve: "Réserve"
-        reserve_hint: "monte en main, dans l'ordre, quand une carte part"
+        reserve_hint: "entre en jeu, dans l'ordre, quand une carte part"
       radar:
         title: "Profil du deck comparé au deck moyen"
         attack: "ATQ"
@@ -5116,9 +5116,17 @@ fr:
         at_zero: "%{name} à 0 PV"
       life: "%{life} PV"
       life_spoken: "%{life} points de vie sur %{max}"
+      lineup:
+        backup: "En renfort"
+        backup_mine: "Peut tirer, ne peut pas être visée"
+        backup_theirs: "À l’abri, ne peut pas être visée"
+        empty: "Vide"
+        front_mine: "Front"
+        front_theirs: "Front · à portée de tir"
+        mine_heading: "Vos tireurs · Front + renfort"
+      live_tag: "EN DIRECT"
       opponent_away: "%{name} a perdu la connexion : le duel l'attend."
       opponent_deck: "Deck tiré du catalogue"
-      out_of_reach: "Hors de portée"
       outcome:
         hit: "Touché ! −%{damage}"
         hit_destroyed: "Touché, carte détruite"
@@ -5151,6 +5159,7 @@ fr:
       stats: "ATQ %{attack} · DEF %{defence}"
       turn_passed: "Tour passé · %{count} / %{max}"
       unseen_heading: "PENDANT VOTRE ABSENCE"
+      versus: "contre"
       you: "Vous"
       you_exposed: "Vous êtes à découvert."
     online:
@@ -5199,7 +5208,7 @@ fr:
         to_play: "À jouer"
       hint:
         call: "Choisissez une carte, puis appuyez sur le côté de la stat que vous annoncez. Votre adversaire ne verra pas la stat."
-        answer: "Jouez une carte de votre main. Vous ne savez pas sur quelle stat elle sera jugée."
+        answer: "Jouez une de vos cartes. Vous ne savez pas sur quelle stat elle sera jugée."
       played: "Joué"
       next: "Suivante"
       directions_lowercase: true
@@ -5588,7 +5597,7 @@ fr:
       seum_unavailable: "Votre seum n'est pas disponible pour ce coup."
       not_due: "Ce coup a encore du temps."
       stat_already_called: "Vous avez déjà annoncé cette caractéristique."
-      card_not_in_hand: "Cette carte n'est pas dans votre main."
+      card_not_in_hand: "Cette carte n'est pas en jeu."
       duel_in_progress: "Vous avez déjà un duel en cours."
       own_duels_closed: "Vos duels sont fermés tant que votre profil est privé."
       friend_duels_closed: "Duels fermés tant que ce profil est privé."

@@ -1,5 +1,6 @@
-/* ---- Aiming a shot on the duel board: the figures over every target, the badges, and the reticle with the dashed
-   line that joins it to the dragged card. Every duration is scaled by --motion (see duel-motion.css). ---- */
+/* ---- Aiming a shot on the duel board: the plate of figures under every target, the badges, and the reticle with
+   the dashed line that joins it to the dragged card. On the player's turn the other side keeps room for the plates,
+   so the board does not move when they drop in. Every duration is scaled by --motion (see duel-motion.css). ---- */
 
 .duel-card[data-duel-card-draggable-value="true"] {
   touch-action: none;
@@ -8,38 +9,46 @@
   -webkit-touch-callout: none;
 }
 
-.duel-card[data-shooter] {
-  outline: 2px solid var(--color-accent);
-}
-
 .duel-card[data-locked],
 .duel-exposed[data-locked] {
-  outline: 2px solid var(--color-text-max);
+  outline: 3px solid var(--color-gold);
+  outline-offset: var(--space-3);
 }
 
 .duel-exposed {
   position: relative;
 }
 
+.duel-table[data-turn="mine"] .duel-side--theirs .duel-lineup {
+  padding-bottom: 120px;
+}
+
 .duel-card__figure {
   position: absolute;
-  right: var(--space-1);
-  bottom: var(--space-1);
-  left: var(--space-1);
+  top: calc(100% + var(--space-4));
+  right: 0;
+  left: 0;
   z-index: 4;
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
-  padding: 6px;
-  background: color-mix(in srgb, var(--color-panel-sunken) 95%, transparent);
-  box-shadow: inset 0 2px 0 0 var(--color-line);
+  gap: var(--space-2);
+  padding: var(--space-3);
+  background: var(--color-panel-sunken);
+  box-shadow: inset 0 0 0 2px var(--color-line);
   text-align: left;
   pointer-events: none;
 }
 
 .duel-card[data-locked] .duel-card__figure {
-  background: color-mix(in srgb, var(--color-panel-raised) 97%, transparent);
-  box-shadow: inset 0 2px 0 0 var(--color-text-max);
+  box-shadow: inset 0 0 0 2px var(--color-gold);
+}
+
+.duel-side--mine .duel-card__figure {
+  top: auto;
+  right: var(--space-1);
+  bottom: var(--space-1);
+  left: var(--space-1);
+  background: color-mix(in srgb, var(--color-panel-sunken) 95%, transparent);
 }
 
 .duel-exposed .duel-card__figure {
@@ -53,36 +62,34 @@
 .duel-plate__chance {
   display: flex;
   align-items: baseline;
-  gap: 5px;
+  gap: var(--space-3);
 }
 
 .duel-figure__chance {
-  color: var(--color-text-max);
-  font: var(--font-number);
-  font-size: 1.375rem;
-  line-height: 1.5rem;
-}
-
-.duel-figure__chance small {
-  margin-left: 5px;
-  color: var(--color-capsule-duel);
-  font: var(--font-label);
+  color: var(--color-gold);
+  font: var(--font-showcase-name);
+  line-height: 1;
 }
 
 .duel-figure__chance--seum {
-  display: none;
+  color: var(--color-alert);
+  font: var(--font-label);
+}
+
+.duel-figure__chance small {
+  font: inherit;
 }
 
 .duel-table:has(.duel-shoot__seum input:checked) .duel-figure__chance--seum {
-  display: inline;
+  color: var(--color-gold);
 }
 
 .duel-table:has(.duel-shoot__seum input:checked) .duel-figure__chance:not(.duel-figure__chance--seum) {
-  display: none;
+  color: var(--color-dim);
+  text-decoration: line-through;
 }
 
 .duel-plate__label {
-  margin-left: auto;
   color: var(--color-muted);
   font: var(--font-label);
   font-size: 0.625rem;
@@ -109,19 +116,11 @@
 .duel-plate__loss {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: var(--space-2);
   overflow: hidden;
+  color: var(--color-text-max);
   font: var(--font-label);
-  font-size: 0.875rem;
   text-overflow: ellipsis;
-}
-
-.duel-plate__loss[data-owner="mine"] {
-  color: var(--color-lime);
-}
-
-.duel-plate__loss[data-owner="theirs"] {
-  color: var(--color-danger-text);
 }
 
 .duel-plate__loss[data-zero="true"] {
@@ -132,8 +131,12 @@
   flex: none;
   width: 8px;
   height: 8px;
-  background: currentColor;
+  background: var(--color-lime);
   box-shadow: 0 0 0 1px var(--color-outline);
+}
+
+.duel-plate__loss[data-owner="theirs"] .duel-plate__swatch {
+  background: var(--color-danger-text);
 }
 
 .duel-plate__pills {

@@ -7,27 +7,29 @@
      data-duel-duel-reticle-outlet=".duel-aim"
      data-action="keydown.esc@window->duel#cancel turbo:before-stream-render@document->duel#beforeStream duel-card:tap->duel#tap duel-card:drag->duel#drag">
   <header class="duel-table__head">
+    <p class="duel-table__vs"><%= t("duels.shooting.versus") %></p>
     <h2 class="duel-table__name"><%= name %></h2>
-    <% if board.deferred? %><p class="duel-table__note"><%= t("duels.shooting.deferred_tag") %> · <%= t("duels.shooting.deferred_due", left: distance_of_time_in_words(Time.current, board.due_at)) %></p><% end %>
+    <% if board.deferred? %>
+      <p class="duel-table__tag"><%= t("duels.shooting.deferred_tag") %></p>
+      <p class="duel-table__note"><%= t("duels.shooting.deferred_due", left: distance_of_time_in_words(Time.current, board.due_at)) %></p>
+    <% elsif !board.practice %>
+      <p class="duel-table__tag"><%= t("duels.shooting.live_tag") %></p>
+    <% end %>
     <% if board.practice %><p class="duel-table__note"><%= t("duels.shooting.opponent_deck") %></p><% end %>
   </header>
 
   <div class="duel-table__surface">
     <section class="duel-side duel-side--theirs" aria-label="<%= t("duels.shooting.sides.theirs") %>">
       <%= render "duels/side_life", side: board.theirs, name:, owner: :theirs %>
-      <p class="duel-side__queue"><%= t("duels.shooting.queue_count", count: board.theirs.queue_count) %></p>
       <% if board.exposed?(board.theirs) %>
         <button type="button" class="duel-exposed" data-controller="duel-card" data-side="theirs" data-index="x" data-front="true" data-action="<%= duel_card_actions %>">
           <span class="duel-exposed__label"><%= t("duels.shooting.exposed") %></span>
           <span class="duel-card__figure" data-duel-card-target="figure" hidden></span>
         </button>
       <% else %>
-        <ul class="duel-hand">
-          <% board.theirs.hand.each_with_index do |face, position| %>
-            <li class="duel-hand__slot"><%= render "duels/shooter_face", face:, side: :theirs, front: position < Game::DuelRules::V2::FRONT_ROW, draggable: false %></li>
-          <% end %>
-        </ul>
+        <%= render "duels/lineup", side: board.theirs, owner: :theirs, draggable: false %>
       <% end %>
+      <p class="duel-side__queue"><%= t("duels.shooting.queue_count", count: board.theirs.queue_count) %></p>
     </section>
 
     <div class="duel-midline">
@@ -49,11 +51,8 @@
       <% if board.exposed?(board.mine) %>
         <p class="duel-exposed duel-exposed--mine" data-side="mine" data-index="x"><span class="duel-exposed__label"><%= t("duels.shooting.exposed") %></span></p>
       <% else %>
-        <ul class="duel-hand">
-          <% board.mine.hand.each do |face| %>
-            <li class="duel-hand__slot"><%= render "duels/shooter_face", face:, side: :mine, front: true, draggable: board.my_turn? %></li>
-          <% end %>
-        </ul>
+        <p class="duel-side__heading"><%= t("duels.shooting.lineup.mine_heading") %></p>
+        <%= render "duels/lineup", side: board.mine, owner: :mine, draggable: board.my_turn? %>
       <% end %>
       <%= render "duels/side_life", side: board.mine, name: t("duels.shooting.you"), owner: :mine %>
       <p class="duel-side__queue">
@@ -71,8 +70,8 @@
                 shoot: t("duels.shooting.shoot_at", card: target ? duel_face_title(target) : t("duels.shooting.exposed_target")) } do %><%= render "duels/figure", figures:, hit_name: name, hit_owner: :theirs, miss_name: t("duels.shooting.you"), miss_owner: :mine %><% end %>
         <% end %>
       </ul>
-      <div class="duel-actions">
-        <%= form_with url: duel_shots_path(token: board.token), class: "duel-shoot dock", data: { duel_target: "form" }, hidden: true do |form| %>
+      <div class="duel-actions dock">
+        <%= form_with url: duel_shots_path(token: board.token), class: "duel-shoot", data: { duel_target: "form" }, hidden: true do |form| %>
           <%= form.hidden_field :move_number, value: view.move_number %>
           <%= form.hidden_field :shot_token, value: board.shot_token %>
           <%= form.hidden_field :card, value: "", data: { duel_target: "card" } %>
@@ -80,8 +79,8 @@
           <% if board.seum_ready %>
             <label class="duel-shoot__seum"><%= check_box_tag :seum, "1" %> <%= t("duels.shooting.spend_seum") %></label>
           <% end %>
+          <button type="button" class="button button--secondary duel-shoot__cancel" data-action="duel#cancel"><%= t("duels.shooting.cancel") %></button>
           <button type="submit" class="button button--primary" data-duel-target="shoot" data-rest="<%= t("duels.shooting.shoot") %>" disabled><%= t("duels.shooting.shoot") %></button>
-          <button type="button" class="button button--secondary" data-action="duel#cancel"><%= t("duels.shooting.cancel") %></button>
         <% end %>
         <%= form_with url: duel_passes_path(token: board.token), class: "duel-pass" do |form| %>
           <%= form.hidden_field :move_number, value: view.move_number %>

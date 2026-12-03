@@ -26,14 +26,35 @@
 
 .duel-table__head {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
-  gap: var(--space-4);
+  gap: var(--space-3) var(--space-5);
+}
+
+.duel-table__vs {
+  margin: 0;
+  color: var(--color-muted);
+  font: var(--font-screen-title);
+  text-transform: uppercase;
 }
 
 .duel-table__name {
   margin: 0;
-  color: var(--color-text-bright);
-  font: var(--font-body-large);
+  color: var(--color-text-max);
+  font: var(--font-showcase-name);
+  letter-spacing: var(--space-unit);
+  text-transform: uppercase;
+}
+
+.duel-table__tag {
+  align-self: center;
+  margin: 0;
+  padding: var(--space-1) var(--space-3);
+  box-shadow: inset 0 0 0 1px var(--color-line-deep);
+  color: var(--color-accent-hi);
+  font: var(--font-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
 }
 
 .duel-table__note,
@@ -52,9 +73,10 @@
 .duel-life {
   --life-colour: var(--color-lime);
 
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: var(--space-4);
+  gap: var(--space-5);
   margin: 0;
 }
 
@@ -62,47 +84,48 @@
   --life-colour: var(--color-danger-text);
 }
 
+.duel-table:has(> .duel-danger) .duel-life[data-owner="mine"] {
+  --life-colour: var(--color-live-red-hi);
+}
+
 .duel-life__name {
-  flex: none;
   min-width: 44px;
-  color: var(--color-text);
+  color: var(--color-text-max);
   font: var(--font-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
 }
 
 .duel-life__value {
-  flex: none;
-  min-width: 96px;
+  min-width: 84px;
   color: var(--life-colour);
-  font: var(--font-count-large-phone);
+  font: var(--font-showcase-name);
+  line-height: 1;
   text-align: right;
+  white-space: nowrap;
 }
 
 .duel-life__bar {
   display: flex;
-  flex: 1;
-  gap: 2px;
-  height: 10px;
-  padding: 1px;
-  background: var(--color-panel-raised);
-  box-shadow: inset 0 0 0 1px var(--color-line-deep);
+  gap: var(--space-1);
+  height: 18px;
+  padding: var(--space-1);
+  background: var(--color-outline);
 }
 
 .duel-life__segment {
-  flex: 1;
+  flex: 1 1 0;
+  min-width: 0;
   background: var(--life-colour);
 }
 
 .duel-life__segment[data-off] {
-  background: transparent;
+  background: var(--color-line-soft);
 }
 
-.duel-hand {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--space-3);
-  margin: 0;
-  padding: 0;
-  list-style: none;
+.duel-life__segment[data-threat] {
+  background: repeating-linear-gradient(-45deg, var(--life-colour) 0 3px, var(--color-outline) 3px 6px);
+  box-shadow: inset 0 0 0 1px var(--color-text-max);
 }
 
 .duel-card {
@@ -112,26 +135,20 @@
   align-items: center;
   gap: var(--space-2);
   width: 100%;
-  padding: var(--space-2);
-  border: 1px solid var(--color-line);
-  background: var(--color-panel);
+  padding: 0;
+  border: 0;
+  background: none;
   color: var(--color-text);
   font: var(--font-body-small);
   cursor: pointer;
 }
 
 .duel-card[data-shooter] {
-  border-color: var(--color-gold);
   transform: translateY(calc(var(--space-4) * -1));
 }
 
 .duel-card[data-targetable] {
-  border-color: var(--color-accent);
-}
-
-.duel-card[data-locked] {
-  border-color: var(--color-gold);
-  background: var(--color-panel-raised);
+  cursor: crosshair;
 }
 
 .duel-card__art {
@@ -139,20 +156,6 @@
   width: 100%;
   container-type: inline-size;
   pointer-events: none;
-}
-
-.duel-card[data-side="theirs"][data-front="false"] {
-  border-style: dashed;
-  cursor: default;
-}
-
-.duel-card[data-side="theirs"][data-front="false"] .duel-card__art {
-  opacity: 0.45;
-  filter: grayscale(1);
-}
-
-.duel-card__reach {
-  color: var(--color-dim);
 }
 
 .duel-exposed {
@@ -180,13 +183,11 @@ button.duel-exposed {
 .duel-midline {
   display: flex;
   align-items: center;
-  gap: var(--space-4);
+  gap: var(--space-6);
   min-height: 56px;
-  padding: var(--space-2) var(--space-4);
+  padding: var(--space-4) var(--space-6);
   background: var(--color-panel-sunken);
-  box-shadow:
-    inset 0 1px 0 var(--color-line),
-    inset 0 -1px 0 var(--color-line);
+  box-shadow: inset 0 0 0 2px var(--color-line-soft);
 }
 
 .duel-banner {
@@ -197,7 +198,7 @@ button.duel-exposed {
 
 .duel-midline > .duel-banner {
   flex: 1;
-  text-align: center;
+  min-width: 0;
 }
 
 .duel-banner[data-tone] {
@@ -252,20 +253,47 @@ button.duel-exposed {
   }
 }
 
+/* The dock: the seum box on its own row, then Pass at the left and Cancel and Shoot at the right. The shoot form
+   lays its controls straight into the dock's rows. */
 .duel-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-4);
+  gap: var(--space-4) var(--space-5);
 }
 
 .duel-shoot {
-  display: flex;
-  gap: var(--space-3);
+  display: contents;
 }
 
 .duel-shoot[hidden] {
   display: none;
+}
+
+.duel-shoot__seum {
+  display: flex;
+  flex-basis: 100%;
+  align-items: center;
+  gap: var(--space-3);
+  order: -1;
+  color: var(--color-alert);
+  font: var(--font-body-small);
+  cursor: pointer;
+}
+
+.duel-shoot__seum input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--color-alert);
+}
+
+.duel-pass {
+  order: -1;
+}
+
+.duel-shoot__cancel {
+  margin-left: auto;
 }
 
 .duel-journal {

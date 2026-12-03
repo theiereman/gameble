@@ -6,6 +6,5 @@
   <% else %>
     <span class="duel-card__stats" aria-hidden="true"><%= t("duels.shooting.stats", attack: face.attack, defence: face.defence) %></span>
   <% end %>
-  <% if side == :theirs && !front %><span class="duel-card__reach" aria-hidden="true"><%= t("duels.shooting.out_of_reach") %></span><% end %>
   <span class="duel-card__figure" data-duel-card-target="figure" hidden></span>
 <% end %>

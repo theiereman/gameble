@@ -1,15 +1,15 @@
 /* ---- The shooting duel on a desktop window: one game table holding the other side's mat across the top, the banner
-   between, the player's mat at the foot, and the journal in a column at its right. On a phone the board stays one
-   column with the journal below. ---- */
+   between, the player's mat at the foot, and the journal in a column at its right, all within the page's width. On
+   a phone the board stays one column with the journal below. ---- */
 
 @media (min-width: 1180px) {
   .duel-table.duel {
     display: grid;
-    grid-template-columns: minmax(0, 960px) 280px;
+    grid-template-columns: minmax(0, 1fr) 296px;
     grid-template-rows: auto 1fr;
-    gap: var(--space-4) var(--space-6);
+    gap: var(--space-5) var(--space-7);
     align-items: start;
-    max-width: calc(960px + 280px + var(--space-6));
+    max-width: none;
   }
 
   .duel-table.duel > .duel-table__head,
@@ -22,30 +22,35 @@
   }
 
   .duel-table__surface {
-    gap: var(--space-3);
-    padding: var(--space-3);
+    gap: var(--space-4);
+    padding: var(--space-4);
     background: var(--color-ground);
     box-shadow:
       inset 0 0 0 2px var(--color-line-soft),
-      0 var(--space-2) 0 0 var(--color-outline);
+      0 var(--space-3) 0 0 var(--color-outline);
   }
 
   .duel-table__surface > .duel-side {
     align-items: center;
-    padding: var(--space-4) var(--space-5);
+    gap: var(--space-5);
+    padding: var(--space-6) var(--space-7);
     background:
-      radial-gradient(color-mix(in srgb, var(--color-line-soft) 60%, transparent) 1px, transparent 1px) 0 0 / 8px 8px,
+      radial-gradient(color-mix(in srgb, var(--color-line) 55%, transparent) 1px, transparent 1px) 0 0 / 8px 8px,
       var(--color-panel);
-    box-shadow: inset 0 0 0 2px var(--color-line-soft);
+    box-shadow: inset 0 0 0 2px var(--color-line);
   }
 
   .duel-table__surface > .duel-side > * {
-    width: min(100%, 616px);
+    width: min(100%, 688px);
   }
 
-  .duel-side--theirs > .duel-side__queue {
-    margin-top: calc(-1 * var(--space-3));
-    text-align: right;
+  .duel-life__name {
+    min-width: 112px;
+  }
+
+  .duel-clock-ring__dial {
+    width: 48px;
+    height: 48px;
   }
 
   .duel-table.duel > .duel-journal {
@@ -54,13 +59,62 @@
     align-self: stretch;
     gap: var(--space-4);
     contain: size;
-    padding: var(--space-5);
+    padding: var(--space-6) var(--space-7);
     overflow-y: auto;
     background: var(--color-panel);
-    box-shadow: inset 0 0 0 2px var(--color-line-soft);
+    box-shadow: inset 0 0 0 2px var(--color-line);
   }
 
   .duel-journal .duel-journal__list {
     gap: var(--space-3);
   }
+}
+
+/* ---- A deferred duel's replay: the shots played while the player was away, the lives they left, then Continue. ---- */
+
+.duel-replay {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  width: 100%;
+  max-width: var(--page-width-reading);
+  margin-inline: auto;
+  padding: var(--space-5) var(--space-6);
+  background:
+    radial-gradient(color-mix(in srgb, var(--color-line) 55%, transparent) 1px, transparent 1px) 0 0 / 8px 8px,
+    var(--color-panel);
+  box-shadow: inset 0 0 0 2px var(--color-line);
+}
+
+.duel-replay__heading {
+  margin: 0;
+  color: var(--color-gold);
+  font: var(--font-kicker);
+  letter-spacing: var(--tracking-kicker);
+  text-transform: uppercase;
+}
+
+.duel-replay__entry {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  padding: var(--space-4);
+  background: var(--color-panel-sunken);
+}
+
+.duel-replay__entry > .duel-log {
+  flex: none;
+  width: min(40%, 200px);
+}
+
+.duel-replay__line {
+  flex: 1;
+  min-width: 0;
+  color: var(--color-text-bright);
+  font: var(--font-body);
+}
+
+.duel-replay__foot {
+  display: flex;
+  justify-content: flex-end;
 }

@@ -1,11 +1,24 @@
 <%# locals: (board:) %>
 <% name = duel_opponent_name(board) %>
-<section class="duel-journal" aria-labelledby="duel-replay-heading">
-  <h2 id="duel-replay-heading" class="duel-lobby__heading"><%= t("duels.shooting.unseen_heading") %></h2>
+<section class="duel-replay" aria-labelledby="duel-replay-heading">
+  <header class="duel-table__head">
+    <p class="duel-table__vs"><%= t("duels.shooting.versus") %></p>
+    <p class="duel-table__name"><%= name %></p>
+    <p class="duel-table__tag"><%= t("duels.shooting.deferred_tag") %></p>
+    <p class="duel-table__note"><%= t("duels.shooting.deferred_due", left: distance_of_time_in_words(Time.current, board.due_at)) %></p>
+  </header>
+  <h2 id="duel-replay-heading" class="duel-replay__heading"><%= t("duels.shooting.unseen_heading") %></h2>
   <ol class="duel-journal__list">
     <% board.unseen.each do |entry| %>
-      <li class="duel-journal__entry" data-mine="false"><%= duel_entry_line(entry, name) %></li>
+      <li class="duel-journal__entry duel-replay__entry" data-mine="false">
+        <%= render "duels/journal_entry", entry: %>
+        <span class="duel-replay__line"><%= duel_entry_line(entry, name) %></span>
+      </li>
     <% end %>
   </ol>
-  <%= render ButtonComponent.new(href: duel_seen_path(token: board.token), method: :post) do %><%= t("duels.shooting.continue") %><% end %>
+  <%= render "duels/side_life", side: board.theirs, name:, owner: :theirs %>
+  <%= render "duels/side_life", side: board.mine, name: t("duels.shooting.you"), owner: :mine %>
+  <div class="duel-replay__foot">
+    <%= render ButtonComponent.new(href: duel_seen_path(token: board.token), method: :post) do %><%= t("duels.shooting.continue") %><% end %>
+  </div>
 </section>

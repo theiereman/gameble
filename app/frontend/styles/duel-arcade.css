@@ -1,5 +1,5 @@
 /* ---- The duel board's arcade feel at rest and while aiming: the board deals itself in, the shooter springs up with a
-   blinking halo, the figures drop onto the targets, threatened life blinks, the clock ring runs down, and the edges of
+   blinking halo, the figures drop under the targets, the clock ring runs down, and the edges of
    the screen glow red when the player is almost dead. Durations are scaled by --motion; the looping motions stop
    under reduced motion (end of this file). ---- */
 
@@ -30,11 +30,6 @@
 
 .duel-hand__slot:nth-child(3) .duel-card__figure {
   animation-delay: calc(80ms * var(--motion));
-}
-
-.duel-life__segment[data-threat] {
-  box-shadow: inset 0 0 0 1px var(--color-text-max);
-  animation: duel-threat 420ms steps(1, end) infinite;
 }
 
 .duel-aim:not([hidden], [data-sweeping]) .duel-aim__reticle {
@@ -107,7 +102,7 @@
 
 /* The turn clock: a ring that runs down over the turn, orange and thumping on the last seconds. */
 .duel-clock-ring {
-  --clock-colour: var(--color-text);
+  --clock-colour: var(--color-lime);
 
   display: flex;
   flex: none;
@@ -117,7 +112,7 @@
 }
 
 .duel-table[data-turn="theirs"] .duel-clock-ring {
-  --clock-colour: var(--color-muted);
+  --clock-colour: var(--color-danger-text);
 }
 
 .duel-clock-ring[data-alert] {
@@ -227,12 +222,6 @@
 
   100% {
     transform: none;
-  }
-}
-
-@keyframes duel-threat {
-  50% {
-    background: var(--color-text-max);
   }
 }
 
