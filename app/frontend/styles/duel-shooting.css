@@ -14,7 +14,7 @@
   flex-direction: column;
   gap: var(--space-4);
   width: 100%;
-  max-width: max(var(--space-phone-column-max), calc((100dvh - var(--duel-chrome-height)) * 4 / 3));
+  max-width: clamp(var(--space-phone-column-max), calc((100dvh - var(--duel-chrome-height)) * 4 / 3), 600px);
   margin-inline: auto;
 }
 
@@ -111,6 +111,16 @@
   width: 100%;
   container-type: inline-size;
   pointer-events: none;
+}
+
+.duel-card[data-side="theirs"][data-front="false"] {
+  border-style: dashed;
+  cursor: default;
+}
+
+.duel-card[data-side="theirs"][data-front="false"] .duel-card__art {
+  opacity: 0.45;
+  filter: grayscale(1);
 }
 
 .duel-card__reach {

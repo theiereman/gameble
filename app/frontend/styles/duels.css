@@ -162,27 +162,23 @@
   font: var(--font-body);
 }
 
-.deck-row__stat {
+.deck-row__duel {
   position: absolute;
-  bottom: 0;
-  padding: 0 var(--space-1);
-  background: var(--color-panel-sunken);
-  color: var(--color-text-bright);
-  font: var(--font-number);
-  letter-spacing: var(--tracking-number);
-}
-
-.deck-row__stat--attack {
-  left: 0;
-}
-
-.deck-row__stat--defence {
   right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  justify-content: space-between;
+  padding: var(--space-2) var(--space-1) 0;
+  background: linear-gradient(to bottom, transparent, rgb(0 0 0 / 0.8));
+  color: var(--color-text-max);
+  font: var(--font-card-meta);
+  letter-spacing: var(--tracking-card-meta);
 }
 
 .deck-row__covers {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 72px));
   gap: var(--space-2);
 }
 

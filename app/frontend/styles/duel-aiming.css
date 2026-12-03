@@ -108,27 +108,43 @@
 }
 
 .duel-aim__reticle {
+  --reticle-tick: linear-gradient(var(--reticle-colour), var(--reticle-colour));
+  --reticle-colour: var(--color-accent);
+
   position: absolute;
   left: 0;
   top: 0;
-  box-sizing: border-box;
   width: 40px;
   height: 40px;
   margin: -20px 0 0 -20px;
-  border: 2px solid var(--color-text-max);
-  border-radius: 50%;
-  box-shadow:
-    0 0 0 2px var(--color-outline),
-    inset 0 0 0 2px var(--color-outline);
   background:
-    linear-gradient(var(--color-text-max), var(--color-text-max)) center / 2px 16px no-repeat,
-    linear-gradient(var(--color-text-max), var(--color-text-max)) center / 16px 2px no-repeat;
+    var(--reticle-tick) 0 0 / 12px 2px no-repeat,
+    var(--reticle-tick) 0 0 / 2px 12px no-repeat,
+    var(--reticle-tick) 100% 0 / 12px 2px no-repeat,
+    var(--reticle-tick) 100% 0 / 2px 12px no-repeat,
+    var(--reticle-tick) 0 100% / 12px 2px no-repeat,
+    var(--reticle-tick) 0 100% / 2px 12px no-repeat,
+    var(--reticle-tick) 100% 100% / 12px 2px no-repeat,
+    var(--reticle-tick) 100% 100% / 2px 12px no-repeat;
+  filter: drop-shadow(0 0 1px var(--color-outline)) drop-shadow(0 0 1px var(--color-outline));
   transform: translate(var(--x), var(--y));
+  transition: scale calc(80ms * var(--motion)) steps(2);
+}
+
+.duel-aim__reticle::after {
+  content: "";
+  position: absolute;
+  top: calc(50% - 2px);
+  left: calc(50% - 2px);
+  width: 4px;
+  height: 4px;
+  background: var(--color-accent-hi);
 }
 
 .duel-aim[data-locked] .duel-aim__reticle {
-  background-color: color-mix(in srgb, var(--color-text-max) 35%, transparent);
-  transition: transform calc(80ms * var(--motion)) ease-out;
+  --reticle-colour: var(--color-gold);
+
+  scale: 0.7;
 }
 
 .duel-aim[data-retracting] .duel-aim__reticle {

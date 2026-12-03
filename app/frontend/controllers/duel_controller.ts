@@ -85,10 +85,7 @@ export default class extends Controller<HTMLElement> {
     this.render()
     if (phase === "end") return this.drop()
     const from = this.centreOf("mine", index)
-    const box = hit === null ? null : this.targetBoxes().find((each) => each.token === hit)
-    if (from && this.hasDuelReticleOutlet) {
-      this.duelReticleOutlet.follow(from, at, box ? { x: (box.left + box.right) / 2, y: box.top } : null)
-    }
+    if (from && this.hasDuelReticleOutlet) this.duelReticleOutlet.follow(from, at, hit !== null)
   }
 
   aim(event: Event & { params: { card: number } }): void {

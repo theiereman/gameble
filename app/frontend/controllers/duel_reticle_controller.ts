@@ -7,11 +7,10 @@ const RETRACT_MS = 150
 export default class extends Controller<HTMLElement> {
   private hiding = 0
 
-  follow(from: Point, at: Point, snapped: Point | null): void {
+  follow(from: Point, at: Point, locked: boolean): void {
     window.clearTimeout(this.hiding)
-    const end = snapped ?? at
-    this.place(from, end)
-    this.element.toggleAttribute("data-locked", snapped !== null)
+    this.place(from, at)
+    this.element.toggleAttribute("data-locked", locked)
     this.element.removeAttribute("data-retracting")
     this.element.hidden = false
   }

@@ -88,6 +88,17 @@ class DuelPracticeControllerTest < ActionDispatch::IntegrationTest
     assert_nil flash[:alert]
   end
 
+  test "a shot sent from the board answers with the new board, marked with the shot so its impact can play" do
+    sign_in(@lea)
+    duel = ready_duel
+
+    post duel_shots_path(token: duel.token, locale: :en), params: { move_number: 0, card: 0, target: 1, shot_token: "tap-1" }, as: :turbo_stream
+
+    assert_response :success
+    assert_equal Mime[:turbo_stream], response.media_type
+    assert_select "turbo-stream[action=replace][target=duel-board] template [data-shot][data-by-me=true][data-card='0'][data-target='1']"
+  end
+
   test "a stale shot is refused with a message and the board is shown again" do
     sign_in(@lea)
     duel = ready_duel

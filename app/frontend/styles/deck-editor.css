@@ -132,7 +132,7 @@
 
 .deck-queue {
   display: grid;
-  grid-template-columns: repeat(8, minmax(0, 1fr));
+  grid-template-columns: repeat(8, minmax(0, var(--card-s-width)));
   gap: var(--space-1) var(--space-2);
 }
 
@@ -291,7 +291,7 @@
 
 .deck-collection__page {
   display: grid;
-  grid-template-columns: repeat(8, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(var(--card-s-width), 1fr));
   gap: var(--space-3) var(--space-2);
 }
 
@@ -369,8 +369,7 @@
 }
 
 @media (max-width: 719px) {
-  .deck-queue,
-  .deck-collection__page {
+  .deck-queue {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }

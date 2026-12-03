@@ -10,8 +10,10 @@
       <% if thumb %>
         <span class="deck-row__cover">
           <%= tag.img src: thumb.image_url, alt: "", loading: "lazy", width: 92, height: 43, class: "deck-row__art" %>
-          <span class="deck-row__stat deck-row__stat--attack"><%= thumb.attack %></span>
-          <span class="deck-row__stat deck-row__stat--defence"><%= thumb.defence %></span>
+          <span class="deck-row__duel">
+            <span><%= t("cards.face.attack") %> <%= thumb.attack %></span>
+            <span><%= t("cards.face.defence") %> <%= thumb.defence %></span>
+          </span>
         </span>
       <% else %>
         <span class="deck-row__cover deck-row__cover--empty"></span>

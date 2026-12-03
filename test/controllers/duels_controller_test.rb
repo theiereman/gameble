@@ -68,7 +68,8 @@ class DuelsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "Coût 64 / 90", rows.first.at_css(".deck-row__cost[aria-hidden=true]").text
     assert_equal "Créé par le jeu", rows.first.at_css(".deck-row__note[aria-hidden=true]").text.strip
     assert_equal 8, rows.first.css("img.deck-row__art[alt=''][loading=lazy]").size
-    assert_equal 8, rows.first.css(".deck-row__stat--attack").size
+    assert_equal 8, rows.first.css(".deck-row__duel").size
+    assert_match(/\AATQ \d+\z/, rows.first.at_css(".deck-row__duel > span").text)
     assert_select "#duel-decks-heading [aria-hidden=true]", "Mes decks · 3 / 3"
 
     Game::Deck.where(player_id: @player.id).delete_all
