@@ -98,8 +98,8 @@
     <ol class="duel-journal__list">
       <% board.journal.each do |entry| %>
         <li class="duel-journal__entry" data-mine="<%= entry.mine %>">
-          <span class="duel-journal__spoken"><%= duel_entry_line(entry, name) %></span>
-          <%= duel_log_row(entry) %>
+          <span class="visually-hidden"><%= duel_entry_line(entry, name) %></span>
+          <%= render "duels/journal_entry", entry: %>
         </li>
       <% end %>
     </ol>

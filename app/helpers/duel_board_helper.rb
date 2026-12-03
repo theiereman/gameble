@@ -33,18 +33,17 @@ module DuelBoardHelper
       percent: entry.chance_percent, outcome: duel_shot_outcome(entry))
   end
 
-  def duel_log_row(entry)
-    tag.span(class: "duel-log", aria: { hidden: true }) do
-      next tag.span(t("duels.shooting.journal.pass_word"), class: "duel-log__word") if entry.pass
-
-      safe_join([ duel_log_matchup(entry), tag.span(t("duels.shooting.figure.chance", percent: entry.chance_percent), class: "duel-log__chance"),
-        tag.span(t(entry.hit ? "duels.shooting.figure.hit_word" : "duels.shooting.figure.miss_word"), class: "duel-log__word"), duel_log_loss(entry) ])
+  def duel_log_card(face, value, out:)
+    art = face.card ? tag.img(src: face.card.image_url, alt: "", loading: "lazy", width: 92, height: 43, class: "duel-log__art") : tag.span(class: "duel-log__art")
+    tag.span(class: "duel-log__card", data: { out: }) do
+      safe_join([ art, tag.span(duel_face_title(face), class: "duel-log__title"), tag.span(value, class: "duel-log__value") ])
     end
   end
 
-  def duel_log_matchup(entry)
-    target = entry.target ? "#{t("cards.face.defence")} #{entry.target.defence}" : t("duels.shooting.journal.exposed_short")
-    tag.span("#{t("cards.face.attack")} #{entry.card.attack} ▸ #{target}", class: "duel-log__matchup")
+  def duel_log_life
+    tag.span(class: "duel-log__card duel-log__card--life") do
+      safe_join([ tag.span(t("duels.shooting.journal.exposed_short"), class: "duel-log__art"), tag.span(t("duels.shooting.exposed_target"), class: "duel-log__title") ])
+    end
   end
 
   def duel_log_loss(entry)
@@ -91,7 +90,6 @@ module DuelBoardHelper
 
   def duel_zero_name(board, name) = board.outcome == :win ? name : t("duels.shooting.you")
 
-  def duel_shot_word(entry) = entry.hit ? t("duels.shooting.result.hit") : t("duels.shooting.result.miss")
 
   def duel_opponent_name(board) = board.bot? ? t("duels.shooting.bot") : duel_plain_name(board.opponent)
 end

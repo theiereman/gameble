@@ -5065,12 +5065,9 @@ fr:
       queue_titles: "File : %{titles}"
       result:
         best: "Plus beau coup"
-        hit: "Touché"
         kicker: "Fin du duel"
         lives: "%{mine} – %{theirs}"
-        miss: "Raté"
         replay: "REJOUER"
-        shot_line: "%{name} · %{card} · %{percent} %"
         shots: "Les tirs"
       shoot: "TIRER"
       shoot_at: "TIRER SUR %{card}"

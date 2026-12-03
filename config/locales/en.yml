@@ -2241,12 +2241,9 @@ en:
       queue_titles: "Queue: %{titles}"
       result:
         best: Best shot
-        hit: Hit
         kicker: End of the duel
         lives: "%{mine} – %{theirs}"
-        miss: Miss
         replay: PLAY AGAIN
-        shot_line: "%{name} · %{card} · %{percent}%"
         shots: Shots
       shoot: SHOOT
       shoot_at: "SHOOT AT %{card}"

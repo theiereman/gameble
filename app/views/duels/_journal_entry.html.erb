@@ -1,0 +1,17 @@
+<%# locals: (entry:) %>
+<span class="duel-log" aria-hidden="true">
+  <% if entry.pass %>
+    <span class="duel-log__verdict"><span class="duel-log__word"><%= t("duels.shooting.journal.pass_word") %></span></span>
+  <% else %>
+    <span class="duel-log__duel">
+      <%= duel_log_card(entry.card, "#{t("cards.face.attack")} #{entry.card.attack}", out: !entry.hit) %>
+      <span class="duel-log__arrow">▸</span>
+      <%= entry.target ? duel_log_card(entry.target, "#{t("cards.face.defence")} #{entry.target.defence}", out: entry.hit) : duel_log_life %>
+    </span>
+    <span class="duel-log__verdict" data-hit="<%= entry.hit %>">
+      <span class="duel-log__word"><%= t(entry.hit ? "duels.shooting.figure.hit_word" : "duels.shooting.figure.miss_word") %></span>
+      <span class="duel-log__chance"><%= t("duels.shooting.figure.chance", percent: entry.chance_percent) %></span>
+      <%= duel_log_loss(entry) %>
+    </span>
+  <% end %>
+</span>

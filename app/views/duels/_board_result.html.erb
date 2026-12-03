@@ -25,10 +25,11 @@
           <li class="duel-result__shot" data-mine="<%= entry.mine %>" data-hit="<%= entry.hit %>">
             <span class="duel-result__shot-number"><%= position + 1 %></span>
             <span class="duel-result__shot-what">
-              <%= t("duels.shooting.result.shot_line", name: entry.mine ? t("duels.shooting.you") : name, card: duel_face_title(entry.card), percent: entry.chance_percent) %>
+              <span class="visually-hidden"><%= duel_entry_line(entry, name) %></span>
+              <%= render "duels/journal_entry", entry: %>
               <% if entry == best %><span class="duel-result__best"><%= t("duels.shooting.result.best") %></span><% end %>
             </span>
-            <span class="duel-result__shot-outcome"><b><%= duel_shot_word(entry) %></b><%= t("duels.shooting.result.lives", mine: entry.mine_life, theirs: entry.theirs_life) %></span>
+            <span class="duel-result__shot-outcome"><%= t("duels.shooting.result.lives", mine: entry.mine_life, theirs: entry.theirs_life) %></span>
           </li>
         <% end %>
       </ol>
