@@ -180,8 +180,13 @@ button.duel-exposed {
   border-style: solid;
 }
 
+.duel-presence {
+  display: contents;
+}
+
 .duel-midline {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-6);
   min-height: 56px;
@@ -217,6 +222,10 @@ button.duel-exposed {
 .duel-banner--exposed {
   padding: var(--space-3) var(--space-4);
   text-align: center;
+}
+
+.duel-midline .duel-banner--away {
+  flex-basis: 100%;
 }
 
 .duel-banner--exposed {

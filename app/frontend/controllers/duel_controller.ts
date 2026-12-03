@@ -9,6 +9,7 @@ import {
   idle,
   incomingMoveNumber,
   isAiming,
+  isPresence,
   isStale,
   PLAY_CAP,
   shotOf,
@@ -115,6 +116,11 @@ export default class extends Controller<HTMLElement> {
 
   beforeStream(event: Event): void {
     const detail = (event as CustomEvent<StreamDetail>).detail
+    const render = detail.render
+    if (isPresence(detail.newStream)) {
+      detail.render = (stream) => this.playing.then(() => render(stream))
+      return
+    }
     const incoming = incomingMoveNumber(detail.newStream)
     if (incoming !== null && isStale(this.moveNumberValue, incoming)) return event.preventDefault()
     if (detail.newStream.getAttribute("target") === "duel-board") boardsStreaming++
@@ -123,7 +129,6 @@ export default class extends Controller<HTMLElement> {
     const juice = content?.querySelector<HTMLTemplateElement>("template[data-duel-target=juice]")
     if (!shot || !juice || motionReduced()) return
     const plate = content?.querySelector<HTMLTemplateElement>("template[data-duel-target=incoming]")?.content ?? null
-    const render = detail.render
     detail.render = (stream) => {
       this.playing = this.playing.then(async () => {
         const layer = this.element.isConnected ? openLayer(juice) : null

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_03_120001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_03_130001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -562,6 +562,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_120001) do
     t.string "mode", default: "live", null: false
     t.integer "seen_move_number", default: 0, null: false
     t.boolean "seum_ready", default: false, null: false
+    t.boolean "away_noted", default: false, null: false
     t.index ["duel_id", "role"], name: "index_game_duel_seats_on_duel_id_and_role", unique: true
     t.index ["player_id"], name: "index_game_duel_seats_on_player_id"
     t.index ["player_id"], name: "index_game_duel_seats_on_player_id_invited_live", unique: true, where: "(((status)::text = 'invited'::text) AND ((mode)::text = 'live'::text))"
@@ -707,6 +708,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_120001) do
     t.string "ending"
     t.bigint "trade_id"
     t.string "trade_revision"
+    t.integer "clock_restarted_move"
     t.index ["move_deadline_at"], name: "index_game_duels_on_open_move_deadline_at", where: "(((state)::text = 'challenged'::text) OR ((state)::text = 'accepted'::text) OR ((state)::text = 'active'::text))"
     t.index ["token"], name: "index_game_duels_on_token", unique: true
     t.index ["trade_id"], name: "index_game_duels_on_trade_id", where: "(trade_id IS NOT NULL)"

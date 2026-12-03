@@ -101,6 +101,42 @@ class LiveDuelTest < ApplicationSystemTestCase
     eventually("the second shot is written") { duel.reload.shots.count == 2 }
   end
 
+  def pushed_until(message, &condition)
+    page.document.synchronize(15, errors: [ Capybara::ExpectationNotMet ]) do
+      push_streams
+      raise Capybara::ExpectationNotMet, message unless condition.call
+    end
+  end
+
+  test "a shooter who leaves and comes back updates the other board and its clock without a reload" do
+    open_duels_for(@lea, @hugo)
+    challenge_hugo
+    as(@hugo) do
+      assert_selector "#challenge-received dialog[open]"
+      wait_for_dialog_to_finish_opening("#challenge-received-dialog")
+      click_button "Accept"
+      assert_selector "#duel-board"
+    end
+    push_streams
+    as(@lea) { assert_selector "#duel-board" }
+    await_seat_streams
+    duel = Game::Duel.sole
+    leaver, watcher = duel.shooter == "challenger" ? [ @lea, @hugo ] : [ @hugo, @lea ]
+
+    as(leaver) do
+      execute_script("window.Turbo.visit(arguments[0])", duels_path(locale: :en))
+      assert_no_selector "#duel-board"
+    end
+    as(watcher) do
+      pushed_until("the departure should show") { has_css?(".duel-banner--away", wait: 0) && has_css?(".duel-clock", text: /0(0:[1-5]\d|1:00)/, wait: 0) }
+    end
+
+    as(leaver) { visit duel_path(token: duel.token, locale: :en) }
+    as(watcher) do
+      pushed_until("the return should show") { has_no_css?(".duel-banner--away", wait: 0) && has_css?(".duel-clock", text: /00:(0\d|1[01])/, wait: 0) }
+    end
+  end
+
   test "a deck edited once the duel is accepted changes nothing on either board" do
     open_duels_for(@lea, @hugo)
     challenge_hugo

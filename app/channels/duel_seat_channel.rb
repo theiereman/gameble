@@ -9,7 +9,7 @@ class DuelSeatChannel < Turbo::StreamsChannel
     end
   end
 
-  periodically(every: 2.seconds) { note_presence }
+  periodically(every: Game::DuelClock::HEARTBEAT) { note_presence }
 
   private
 

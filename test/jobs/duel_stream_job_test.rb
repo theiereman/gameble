@@ -30,6 +30,21 @@ class DuelStreamJobTest < ActiveJob::TestCase
     assert_empty broadcasts_to(:opponent, :en)
   end
 
+  test "a change of presence replaces the board and the clock of the human seat" do
+    @duel.update!(mode: "live", started_at: Time.current, move_deadline_at: 8.seconds.from_now)
+    @duel.seats.each { it.update!(mode: "live") }
+
+    assert_enqueued_with(job: DuelStreamJob, args: [ @duel.id, { presence: true } ]) do
+      Game::NoteDuelPresence.new.call(stream_key: seat_of(@duel, :challenger).stream_key)
+    end
+    DuelStreamJob.perform_now(@duel.id, presence: true)
+
+    board, presence = broadcasts_to(:challenger, :en)
+    assert_includes board, "target=\\\"duel-board\\\""
+    assert_includes presence, "target=\\\"duel-presence\\\""
+    assert_includes presence, "data-countdown-seconds-value"
+  end
+
   test "the job skips a duel that is not a started shooting duel" do
     old = Game::Duel.create!(state: "challenged")
 

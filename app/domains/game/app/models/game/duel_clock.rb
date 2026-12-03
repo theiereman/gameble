@@ -9,6 +9,7 @@ module Game
     SHOT = 8.seconds
     STAGING = 3.seconds
     LEASE = 5.seconds
+    HEARTBEAT = 2.seconds
     JOB_DELAY = 2.seconds
     ABSENCE = 60.seconds
 
@@ -36,6 +37,12 @@ module Game
       absence_deadline(seat) if @duel.state == "active" && live? && seat && !present?(seat, now)
     end
 
+    def deadline_on_return(seat, now)
+      return [ @duel.move_deadline_at, now + SHOT ].max unless @duel.clock_restarted_move == @duel.move_number
+
+      now + [ @duel.move_deadline_at - gone_by(seat), 0 ].max
+    end
+
     def deadline(now = Time.current)
       at = @duel.move_deadline_at
       return at if at.nil? || @duel.state != "active" || !live? || present?(mover_seat, now)
@@ -57,6 +64,8 @@ module Game
     private
 
     def seat_of(role) = @seats.find { it.role == role.to_s }
+
+    def gone_by(seat) = seat.present_until - LEASE + HEARTBEAT
 
     def absence_deadline(seat) = (seat.present_until || @duel.started_at || @duel.move_deadline_at) + ABSENCE
   end

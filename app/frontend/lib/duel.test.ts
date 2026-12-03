@@ -11,6 +11,7 @@ import {
   incomingMoveNumber,
   isAiming,
   isDrag,
+  isPresence,
   isStale,
   knockedOut,
   SETTLE_MS,
@@ -145,5 +146,13 @@ describe("stale boards", () => {
     stream.append(serverTemplate('<div id="duel-board" data-duel-move-number-value="7"></div>'))
     expect(incomingMoveNumber(stream)).toBe(7)
     expect(incomingMoveNumber(document.createElement("turbo-stream"))).toBeNull()
+  })
+
+  it("tells a presence stream from a board stream", () => {
+    const stream = document.createElement("turbo-stream")
+    stream.setAttribute("target", "duel-board")
+    expect(isPresence(stream)).toBe(false)
+    stream.setAttribute("target", "duel-presence")
+    expect(isPresence(stream)).toBe(true)
   })
 })

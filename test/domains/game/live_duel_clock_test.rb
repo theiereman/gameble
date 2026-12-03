@@ -6,6 +6,7 @@ require_relative "../../support/live_duels"
 class Game::LiveDuelClockTest < ActiveSupport::TestCase
   include ShootingDuels
   include LiveDuels
+  include ActiveJob::TestHelper
 
   setup do
     travel_to Time.zone.now.change(usec: 0)
@@ -24,6 +25,17 @@ class Game::LiveDuelClockTest < ActiveSupport::TestCase
   def present(role, until_at = 1.hour.from_now) = seat_of(@duel, role).update!(present_until: until_at)
 
   def settle(move_number = @duel.reload.move_number) = Game::DuelDeadlineJob.perform_now(@duel.token, move_number)
+
+  def beat(role) = Game::NoteDuelPresence.new.call(stream_key: seat_of(@duel, role).stream_key)
+
+  def come_back(role, after: 20.seconds)
+    travel after
+    beat(role)
+  end
+
+  def seconds_on_the_clock = (@duel.reload.move_deadline_at - Time.current).round
+
+  def presence_changes = Rails.configuration.event_store.read.of_type(Game::DuelPresenceChanged).count
 
   test "a shot not played in time is passed: the cards stay, the turn goes over and the clock restarts" do
     travel 11.seconds
@@ -85,6 +97,92 @@ class Game::LiveDuelClockTest < ActiveSupport::TestCase
     travel 8.seconds
     settle
     assert_equal [ "opponent", 1 ], [ @duel.reload.shooter, @duel.shots.count ]
+  end
+
+  test "a reconnect loop gets one fresh clock, then resumes what was left until the turn is passed" do
+    present(:challenger, 5.seconds.from_now)
+
+    left = Array.new(5) do
+      come_back(:challenger)
+      seconds_on_the_clock
+    end
+
+    assert_equal [ 8, 6, 4, 2, 0 ], left
+    assert_equal 0, @duel.shots.count
+    settle
+    assert_equal [ "opponent", 1, true ], [ @duel.reload.shooter, @duel.shots.count, @duel.shots.last.passed ]
+  end
+
+  test "a second return resumes the time left when the player went away, the time spent connected deducted" do
+    present(:challenger, 5.seconds.from_now)
+    come_back(:challenger)
+    travel 2.seconds
+    beat(:challenger)
+
+    come_back(:challenger)
+
+    assert_equal 4, seconds_on_the_clock
+    assert_enqueued_with(job: Game::DuelDeadlineJob, at: @duel.move_deadline_at + Game::DuelClock::JOB_DELAY)
+  end
+
+  test "a player who stays away after resuming is still waited 60 seconds, then loses" do
+    present(:challenger, 5.seconds.from_now)
+    2.times { come_back(:challenger) }
+
+    travel 64.seconds
+    settle
+    assert_equal "active", @duel.reload.state
+    travel 2.seconds
+    settle
+
+    assert_equal [ "finished", "absence", "opponent" ], [ @duel.reload.state, @duel.ending, @duel.result ]
+  end
+
+  test "the next turn gets its own single restart" do
+    present(:challenger, 5.seconds.from_now)
+    2.times { come_back(:challenger) }
+    shoot(@lea, @duel, card: 0, target: 0)
+    present(:opponent, 5.seconds.from_now)
+
+    left = Array.new(2) do
+      come_back(:opponent)
+      seconds_on_the_clock
+    end
+
+    assert_equal [ 8, 6 ], left
+  end
+
+  test "the player who is not shooting leaves the clock alone" do
+    present(:opponent, 5.seconds.from_now)
+
+    assert_no_changes -> { @duel.reload.move_deadline_at } do
+      come_back(:opponent, after: 6.seconds)
+    end
+    assert_nil @duel.clock_restarted_move
+  end
+
+  test "a departure noticed by the other seat and the return are each published once" do
+    present(:challenger, 5.seconds.from_now)
+    beat(:opponent)
+    assert_equal 0, presence_changes
+
+    travel 6.seconds
+    2.times { beat(:opponent) }
+    assert_equal 1, presence_changes
+
+    2.times { beat(:challenger) }
+    assert_equal 2, presence_changes
+  end
+
+  test "a deferred duel's clock and screens ignore presence" do
+    @duel.update!(mode: "deferred", shot_days: 1, move_deadline_at: 1.day.from_now)
+    @duel.seats.each { it.update!(mode: "deferred", present_until: nil) }
+
+    assert_no_changes -> { @duel.reload.move_deadline_at } do
+      beat(:challenger)
+      come_back(:challenger)
+    end
+    assert_equal 0, presence_changes
   end
 
   test "the sweep catches a lost job" do

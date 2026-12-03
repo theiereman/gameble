@@ -38,6 +38,10 @@ export function incomingMoveNumber(stream: Element): number | null {
   return value === undefined ? null : Number(value)
 }
 
+export function isPresence(stream: Element): boolean {
+  return stream.getAttribute("target") === "duel-presence"
+}
+
 export type Point = { x: number; y: number }
 
 export type Box = { token: string; left: number; top: number; right: number; bottom: number }

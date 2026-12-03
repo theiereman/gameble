@@ -1,0 +1,6 @@
+<%# locals: (board:) %>
+<% name = duel_opponent_name(board) %>
+<div id="duel-presence" class="duel-presence">
+  <% if board.seconds_left && !board.over? %><%= render("duels/clock", board:, name:) %><% end %>
+  <% if board.away_until && !board.over? %><p class="duel-banner duel-banner--away" role="status"><%= t("duels.shooting.opponent_away", name:) %></p><% end %>
+</div>

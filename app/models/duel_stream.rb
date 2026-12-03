@@ -1,15 +1,21 @@
 # Each seat of a shooting duel has its own stream, named by the seat's key and the locale; a job renders the seat's
-# board once a shot commits.
+# board once a shot or a change of presence commits.
 module DuelStream
-  EVENTS = [ Game::PracticeDuelStarted, Game::DuelChallengeAccepted, Game::DuelShotPlayed, Game::DuelFinished ].freeze
+  EVENTS = [ Game::PracticeDuelStarted, Game::DuelChallengeAccepted, Game::DuelShotPlayed, Game::DuelFinished,
+    Game::DuelPresenceChanged ].freeze
 
   BATCH = AfterCommitBatch.new(:duel_stream_batches) { |duel_ids| duel_ids.uniq.each { DuelStreamJob.perform_later(it) } }
+
+  PRESENCE_BATCH = AfterCommitBatch.new(:duel_presence_batches) { |duel_ids| duel_ids.uniq.each { DuelStreamJob.perform_later(it, presence: true) } }
 
   class << self
     def streamables(stream_key, locale = I18n.locale) = [ "duel", stream_key.to_s, locale.to_s ]
 
     def name(stream_key, locale) = streamables(stream_key, locale).join(":")
 
-    def call(event) = BATCH.add([ event.data.fetch(:duel_id) ])
+    def call(event)
+      batch = event.is_a?(Game::DuelPresenceChanged) ? PRESENCE_BATCH : BATCH
+      batch.add([ event.data.fetch(:duel_id) ])
+    end
   end
 end
