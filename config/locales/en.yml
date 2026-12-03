@@ -5586,6 +5586,7 @@ en:
       answer: Answer
       collect: Collect
       daily: Your daily capsule is ready.
+      duel_ended: "Duel against %{name} finished: %{outcome}."
       duel_finished: "Duel against %{name} finished: %{outcome}, %{score} to %{other_score}."
       duel_lapsed: "Your challenge to %{name} lapsed: it was not started in time."
       duel_outcome:

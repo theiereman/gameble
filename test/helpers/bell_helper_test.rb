@@ -173,6 +173,14 @@ class BellHelperTest < ActionView::TestCase
     end
   end
 
+  test "a finished shooting duel names the outcome and no score, in both languages" do
+    accounts_players(:moderator).update_columns(persona_name: "Hugo")
+    line = duel_line(kind: :finished, outcome: :win, score: nil, other_score: nil)
+
+    assert_equal "Duel against Hugo finished: victory.", bell_duel_line(line).sentence
+    I18n.with_locale(:fr) { assert_equal "Duel contre Hugo terminé\u202f: victoire.", bell_duel_line(line).sentence }
+  end
+
   test "a finished duel is a result line with the player's score first, in both languages" do
     accounts_players(:moderator).update_columns(persona_name: "Hugo")
     win = bell_duel_line(duel_line(kind: :finished, outcome: :win, score: 6, other_score: 4))

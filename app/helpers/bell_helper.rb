@@ -41,8 +41,8 @@ module BellHelper
       bell_duel_notice_line(duel, path)
     else
       BellLine.new(key: "duel:#{duel.token}", path:, href: path, action: t("shell.bell.see"),
-        sentence: t("shell.bell.duel_finished", name: duel_plain_name(duel.opponent), outcome: t("shell.bell.duel_outcome.#{duel.outcome}"),
-          score: duel.score, other_score: duel.other_score))
+        sentence: t(duel.score ? "shell.bell.duel_finished" : "shell.bell.duel_ended", name: duel_plain_name(duel.opponent),
+          outcome: t("shell.bell.duel_outcome.#{duel.outcome}"), score: duel.score, other_score: duel.other_score))
     end
   end
 

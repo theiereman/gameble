@@ -211,6 +211,7 @@ fr:
       duel_received: "%{name} vous défie en duel différé."
       duel_your_shot: "%{name} a tiré. C'est à vous de jouer."
       duel_lapsed: "Votre défi à %{name} a expiré : il n'a pas été lancé à temps."
+      duel_ended: "Duel contre %{name} terminé : %{outcome}."
       duel_finished: "Duel contre %{name} terminé : %{outcome}, %{score} à %{other_score}."
       duel_outcome:
         win: "victoire"

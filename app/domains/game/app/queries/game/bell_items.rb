@@ -53,7 +53,7 @@ module Game
     def self.duel_line(seat, senders)
       duel = seat.duel
       finished = duel.state == "finished"
-      scores = finished ? [ duel.challenger_score, duel.opponent_score ] : [ 0, 0 ]
+      scores = duel.shooting? ? [ nil, nil ] : [ duel.challenger_score, duel.opponent_score ]
       scores = scores.reverse if seat.role == "opponent"
       outcome = { seat.role => :win, "draw" => :draw }.fetch(duel.result, :loss) if finished
       noticed = seat[:notice_kind]
