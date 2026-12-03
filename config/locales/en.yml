@@ -2094,12 +2094,22 @@ en:
         days:
           one: "1 day per shot"
           other: "%{count} days per shot"
-        days_label: Days per shot
-        heading: Deferred
-        send: SEND
+        days_label: Time per shot
+        days_short:
+          one: "1 day"
+          other: "%{count} days"
+        no_friends: None of your friends can receive a challenge.
+      deck_incomplete: Incomplete deck
+      deck_legend: Your deck
+      friend_legend: Friend
       invited: "%{name} challenged you."
       no_deck: You need a deck of 8 cards with attack and defence to challenge a friend.
+      mode:
+        deferred: DEFERRED
+        label: Duel type
+        live: LIVE
       no_friends: None of your friends can receive a challenge right now. A friend must have a page open and not be in a duel.
+      online: Online
       received:
         accept: Accept
         double_or_nothing: "%{name} offers double or nothing on your trade."
@@ -2113,8 +2123,7 @@ en:
         accepted_by: "%{name} accepted with this deck. Start the duel or withdraw."
         launch: LAUNCH THE DUEL
         mine_legend: Cards you stake
-        open: Challenge with a stake
-        send: CHALLENGE WITH A STAKE
+        open: Add a stake
         theirs: "%{name}'s stake"
         theirs_legend: "Cards you ask %{name} to stake"
         withdraw: Withdraw the challenge
@@ -2134,6 +2143,11 @@ en:
       no_deck: You need 8 different games with duel values, within a cost of 90, to build a deck.
     history:
       heading: Recent duels
+    online:
+      challenge: CHALLENGE
+      challenge_spoken: Challenge %{name}
+      heading: Online · %{count}
+      none: No friend online right now.
     play:
       title: Duel
     practice:
@@ -2191,8 +2205,8 @@ en:
         chance: "%{percent}%"
         chance_seum: "%{percent}% (+20)"
         exposed_hit: "−%{damage} HP"
-        hit: "T −%{damage}"
-        miss: "R −%{riposte}"
+        hit: "Hit −%{damage}"
+        miss: "Miss −%{riposte}"
       figures: "%{title}: %{percent}% · Hit −%{damage} · Miss −%{riposte}"
       figures_exposed: "%{title}: 100% · −%{damage} HP"
       final_lives: "Final life: %{mine} – %{theirs}"

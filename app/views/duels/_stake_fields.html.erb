@@ -1,0 +1,14 @@
+<%# locals: (sheet:, friend:) %>
+<%= turbo_frame_tag "duel-stake-#{friend.token}" do %>
+  <% { give: [ "mine", sheet.own_picks(friend) ], take: [ "theirs", sheet.friend_picks(friend) ] }.each do |field, (side, picks)| %>
+    <fieldset class="duel-stake-form__side">
+      <legend><%= t("duels.challenge.stake.#{side}_legend", name: friend_name(friend)) %></legend>
+      <% picks.each do |pick| %>
+        <label class="duel-stake-form__line">
+          <span><%= pick.title %></span>
+          <%= number_field_tag "stakes[#{friend.token}][#{field}][#{pick.key}]", nil, min: 0, max: pick.max, placeholder: 0 %>
+        </label>
+      <% end %>
+    </fieldset>
+  <% end %>
+<% end %>

@@ -141,7 +141,7 @@
   cursor: pointer;
 }
 
-.duel-stake-form form {
+.duel-stake-form turbo-frame {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
@@ -216,4 +216,101 @@
   color: var(--color-muted);
   font: var(--font-label);
   letter-spacing: var(--tracking-label);
+}
+
+/* ---- The challenge sheet: live or deferred, the friend, their head-to-head and stake, the deck, then the challenge ---- */
+
+.duel-challenge {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.duel-challenge__days,
+.duel-challenge__group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.duel-challenge__legend {
+  margin: 0 0 var(--space-2);
+  padding: 0;
+  color: var(--color-accent);
+  font: var(--font-kicker);
+  letter-spacing: var(--tracking-kicker);
+  text-transform: uppercase;
+}
+
+.duel-challenge__friends {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.duel-challenge__friend {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  box-shadow: inset 0 0 0 1px var(--color-line);
+}
+
+.duel-challenge__friend:has(input:checked) {
+  box-shadow: inset 0 0 0 2px var(--color-accent);
+}
+
+.duel-challenge__about {
+  display: none;
+}
+
+.duel-challenge__friend:has(input:checked) .duel-challenge__about {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.duel-challenge__line {
+  margin: 0;
+  color: var(--color-text);
+  font: var(--font-body-small);
+}
+
+.duel-challenge__online {
+  margin-left: auto;
+  color: var(--color-lime);
+  font: var(--font-label);
+  letter-spacing: var(--tracking-label);
+}
+
+.duel-challenge__deck {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--color-text);
+  font: var(--font-body);
+  cursor: pointer;
+}
+
+.duel-challenge__deck:has(input:disabled) {
+  color: var(--color-dim);
+  cursor: not-allowed;
+}
+
+.duel-challenge__deck-cost {
+  margin-left: auto;
+  color: var(--color-muted);
+  font: var(--font-label);
+}
+
+.duel-challenge:has(input[name="mode"][value="live"]:checked) .duel-challenge__days,
+.duel-challenge:has(input[name="mode"][value="live"]:checked) .duel-challenge__friend[data-reachable="false"],
+.duel-challenge:has(input[name="mode"][value="deferred"]:checked) .duel-challenge__live-only {
+  display: none;
 }

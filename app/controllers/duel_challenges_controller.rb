@@ -6,7 +6,8 @@ class DuelChallengesController < ApplicationController
     stake = staked_sides
     return failed(Game::ChallengeFriend, stake, duels_path) if stake.failure?
 
-    result = Game::ChallengeFriend.new.call(player: current_player, friend_token: params[:friend_token], stake: stake.value!, days: params[:days].presence && Integer(params[:days].to_s, exception: false).to_i)
+    result = Game::ChallengeFriend.new.call(player: current_player, friend_token: params[:friend_token], stake: stake.value!, days: shot_days,
+      deck_token: params[:deck_token].presence)
     return failed(Game::ChallengeFriend, result, duels_path) if result.failure?
 
     redirect_to duel_path(token: result.value!.token), status: :see_other
@@ -55,9 +56,19 @@ class DuelChallengesController < ApplicationController
   private
     def staked_sides
       friend = Accounts::PlayerByToken.call(params[:friend_token])
-      return Dry::Monads::Success(nil) unless friend && (params.key?(:give) || params.key?(:take))
+      fields = stake_fields
+      return Dry::Monads::Success(nil) unless friend && (fields.key?(:give) || fields.key?(:take))
 
-      sent_sides(friend)
+      sent_sides(friend, fields).bind { |sides| Dry::Monads::Success(sides.values.all?(&:empty?) ? nil : sides) }
+    end
+
+    # The sheet names each friend's stake fields after them, so only the chosen friend's count.
+    def stake_fields = params.dig(:stakes, params[:friend_token].to_s) || params
+
+    def shot_days
+      return if params[:mode] == "live" || params[:days].blank?
+
+      Integer(params[:days].to_s, exception: false).to_i
     end
 
     def challenged(action) = authorize(Game::DuelByToken.call(params[:token]) || :duel, action, policy_class: DuelPolicy)

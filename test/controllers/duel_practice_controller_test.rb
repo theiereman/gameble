@@ -65,8 +65,8 @@ class DuelPracticeControllerTest < ActionDispatch::IntegrationTest
 
     assert_select "ul[data-duel-target=options] li", 12
     assert_select "li[data-card='0'][data-target='1'] .duel-figure__chance", "63%"
-    assert_select "li[data-card='0'][data-target='1'] .duel-figure__hit", "T −2"
-    assert_select "li[data-card='0'][data-target='1'] .duel-figure__miss", "R −2"
+    assert_select "li[data-card='0'][data-target='1'] .duel-figure__hit", "Hit −2"
+    assert_select "li[data-card='0'][data-target='1'] .duel-figure__miss", "Miss −2"
     assert_select "form[action='#{duel_shots_path(token: duel.token, locale: :en)}'] input[name=shot_token]"
     assert_select "template[data-duel-target=details][data-side=mine] button[data-action='duel#aim']", 4
     assert_select "template[data-duel-target=details][data-side=theirs] button", 0

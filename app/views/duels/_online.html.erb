@@ -1,0 +1,21 @@
+<%# locals: (sheet:) %>
+<%= render PanelComponent.new(tag: :section, class: "duel-online", aria: { labelledby: "duel-online-heading" }) do %>
+  <h2 id="duel-online-heading" class="duel-decks__heading"><%= t("duels.online.heading", count: sheet.online.size) %></h2>
+  <% if sheet.online.empty? %>
+    <p class="duel-online__note"><%= t("duels.online.none") %></p>
+  <% else %>
+    <ul class="duel-online__list">
+      <% sheet.online.each do |friend| %>
+        <li class="duel-online__row">
+          <span class="duel-choice">
+            <%= player_avatar(friend, class_name: "duel-choice__avatar") %>
+            <span class="duel-choice__text"><%= friend_name(friend) %></span>
+          </span>
+          <%= tag.a(t("duels.online.challenge"), class: "button button--secondary button--small",
+                **bottom_sheet_opener("challenge-friend-sheet").deep_merge(aria: { label: t("duels.online.challenge_spoken", name: friend_name(friend)) },
+                  data: { controller: "challenge-pick", action: "challenge-pick#pick", challenge_pick_friend_param: friend.token })) %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+<% end %>

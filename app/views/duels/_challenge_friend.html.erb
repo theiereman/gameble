@@ -1,64 +1,62 @@
-<%# locals: (sheet:, ready:) %>
+<%# locals: (sheet:) %>
 <div class="duel-practice">
-  <% if ready %>
-    <%= tag.a(t("duels.challenge.button"), **bottom_sheet_opener("challenge-friend-sheet"), class: "button") %>
+  <% if sheet.ready? %>
+    <%= tag.a(t("duels.challenge.button"), **bottom_sheet_opener("challenge-friend-sheet"), class: "button button--primary") %>
     <%= render BottomSheetComponent.new(id: "challenge-friend-sheet", title: t("duels.challenge.sheet_title")) do %>
-      <% if sheet.friends.empty? %>
-        <p class="duel-sheet__reason"><%= t("duels.challenge.no_friends") %></p>
-      <% else %>
-        <ul class="duel-online__list">
-          <% sheet.friends.each do |friend| %>
-            <li class="duel-online__row">
-              <span class="duel-choice">
-                <%= player_avatar(friend, class_name: "duel-choice__avatar") %>
-                <span class="duel-choice__text"><%= friend_name(friend) %></span>
-                <span class="duel-choice__text"><%= head_to_head_line(sheet.head_to_head.fetch(friend.id), friend) %></span>
-                <span class="duel-choice__text"><%= seum_line(sheet.seum.fetch(friend.id), friend) %></span>
-              </span>
-              <%= render ButtonComponent.new(size: :small, href: duel_challenges_path, method: :post, params: { friend_token: friend.token }) do %><%= t("duels.challenge.send") %><% end %>
-              <details class="duel-stake-form">
-                <summary><%= t("duels.challenge.stake.open") %></summary>
-                <%= form_with url: duel_challenges_path, method: :post do |form| %>
-                  <%= form.hidden_field :friend_token, value: friend.token %>
-                  <% { give: [ "mine", sheet.own_picks(friend) ], take: [ "theirs", sheet.friend_picks(friend) ] }.each do |field, (side, picks)| %>
-                    <fieldset class="duel-stake-form__side">
-                      <legend><%= t("duels.challenge.stake.#{side}_legend", name: friend_name(friend)) %></legend>
-                      <% picks.each do |pick| %>
-                        <label class="duel-stake-form__line">
-                          <span><%= pick.title %></span>
-                          <%= number_field_tag "#{field}[#{pick.key}]", nil, min: 0, max: pick.max, placeholder: 0 %>
-                        </label>
-                      <% end %>
-                    </fieldset>
-                  <% end %>
-                  <%= render ButtonComponent.new(size: :small, type: :submit) do %><%= t("duels.challenge.stake.send") %><% end %>
-                <% end %>
-              </details>
-            </li>
+      <%= form_with url: duel_challenges_path, method: :post, class: "duel-challenge" do %>
+        <%= render SegmentedComponent.new(name: "mode", label: t("duels.challenge.mode.label"), options: [
+              { value: "live", label: t("duels.challenge.mode.live"), checked: true },
+              { value: "deferred", label: t("duels.challenge.mode.deferred") }
+            ]) %>
+        <div class="duel-challenge__days">
+          <p class="duel-challenge__legend" aria-hidden="true"><%= t("duels.challenge.deferred.days_label") %></p>
+          <%= render SegmentedComponent.new(name: "days", label: t("duels.challenge.deferred.days_label"),
+                options: Game::DuelClock::DEFERRED_SHOT_DAYS.map { { value: it, label: t("duels.challenge.deferred.days_short", count: it), checked: it == 1 } }) %>
+        </div>
+        <fieldset class="duel-challenge__group">
+          <legend class="duel-challenge__legend"><%= t("duels.challenge.friend_legend") %></legend>
+          <% if sheet.friends.empty? %>
+            <p class="duel-sheet__reason"><%= t("duels.challenge.deferred.no_friends") %></p>
+          <% elsif sheet.online.empty? %>
+            <p class="duel-sheet__reason duel-challenge__live-only"><%= t("duels.challenge.no_friends") %></p>
           <% end %>
-        </ul>
-      <% end %>
-      <% if sheet.deferred_friends.any? %>
-        <h3 class="duel-sheet__reason"><%= t("duels.challenge.deferred.heading") %></h3>
-        <ul class="duel-online__list">
-          <% sheet.deferred_friends.each do |friend| %>
-            <li class="duel-online__row">
-              <span class="duel-choice">
-                <%= player_avatar(friend, class_name: "duel-choice__avatar") %>
-                <span class="duel-choice__text"><%= friend_name(friend) %></span>
-              </span>
-              <%= form_with url: duel_challenges_path, method: :post do |form| %>
-                <%= form.hidden_field :friend_token, value: friend.token %>
-                <%= form.select :days, Game::DuelClock::DEFERRED_SHOT_DAYS.map { [ t("duels.challenge.deferred.days", count: it), it ] }, {}, "aria-label": t("duels.challenge.deferred.days_label") %>
-                <%= render ButtonComponent.new(size: :small, type: :submit) do %><%= t("duels.challenge.deferred.send") %><% end %>
-              <% end %>
-            </li>
+          <ul class="duel-challenge__friends">
+            <% sheet.friends.each do |friend| %>
+              <li class="duel-challenge__friend" data-reachable="<%= sheet.reachable?(friend) %>">
+                <label class="duel-choice">
+                  <%= radio_button_tag :friend_token, friend.token, false, id: "challenge-friend-#{friend.token}", required: true %>
+                  <%= player_avatar(friend, class_name: "duel-choice__avatar") %>
+                  <span class="duel-choice__text"><%= friend_name(friend) %></span>
+                  <% if sheet.reachable?(friend) %><span class="duel-challenge__online"><%= t("duels.challenge.online") %></span><% end %>
+                </label>
+                <div class="duel-challenge__about">
+                  <% record = sheet.head_to_head.fetch(friend.id) %>
+                  <% unless record == Game::DuelRecord::NONE %><p class="duel-challenge__line"><%= head_to_head_line(record, friend) %></p><% end %>
+                  <p class="duel-challenge__line"><%= seum_line(sheet.seum.fetch(friend.id), friend) %></p>
+                  <details class="duel-stake-form">
+                    <summary><%= t("duels.challenge.stake.open") %></summary>
+                    <%= turbo_frame_tag "duel-stake-#{friend.token}", src: duel_stake_path(friend_token: friend.token), loading: :lazy %>
+                  </details>
+                </div>
+              </li>
+            <% end %>
+          </ul>
+        </fieldset>
+        <fieldset class="duel-challenge__group">
+          <legend class="duel-challenge__legend"><%= t("duels.challenge.deck_legend") %></legend>
+          <% sheet.decks.each do |deck| %>
+            <label class="duel-challenge__deck">
+              <%= radio_button_tag :deck_token, deck.token, deck.token == sheet.deck_token, id: "challenge-deck-#{deck.token}", disabled: !deck.complete? %>
+              <span class="duel-challenge__deck-name"><%= deck.name %></span>
+              <span class="duel-challenge__deck-cost"><%= deck.complete? ? t("duels.decks.cost", cost: deck.cost, budget: Game::DeckBuilder::BUDGET) : t("duels.challenge.deck_incomplete") %></span>
+            </label>
           <% end %>
-        </ul>
+        </fieldset>
+        <%= render ButtonComponent.new(type: :submit) do %><%= t("duels.challenge.send") %><% end %>
       <% end %>
     <% end %>
   <% else %>
-    <%= render ButtonComponent.new(variant: :secondary, disabled: true, describedby: "duel-challenge-reason") do %><%= t("duels.challenge.button") %><% end %>
+    <%= render ButtonComponent.new(disabled: true, describedby: "duel-challenge-reason") do %><%= t("duels.challenge.button") %><% end %>
     <p id="duel-challenge-reason" class="duel-lobby__line duel-lobby__line--muted"><%= t("duels.challenge.no_deck") %></p>
   <% end %>
 </div>

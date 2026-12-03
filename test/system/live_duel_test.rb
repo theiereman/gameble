@@ -52,7 +52,10 @@ class LiveDuelTest < ApplicationSystemTestCase
     as(@lea) do
       click_on "Challenge a friend"
       wait_for_dialog_to_finish_opening("#challenge-friend-sheet")
-      within("#challenge-friend-sheet") { click_button "CHALLENGE" }
+      within("#challenge-friend-sheet") do
+        choose "challenge-friend-#{@hugo.token}"
+        click_button "CHALLENGE"
+      end
       assert_selector ".duel-sheet__waiting", text: "Waiting for Hugo"
       assert_selector "turbo-cable-stream-source[connected]", visible: :all, match: :first
     end
@@ -181,10 +184,12 @@ class LiveDuelTest < ApplicationSystemTestCase
       click_on "Challenge a friend"
       wait_for_dialog_to_finish_opening("#challenge-friend-sheet")
       within("#challenge-friend-sheet") do
-        find("summary", text: "Challenge with a stake").click
-        all("input[type=number]").first.set("2")
-        all("input[type=number]").last.set("1")
-        click_button "CHALLENGE WITH A STAKE"
+        choose "challenge-friend-#{@hugo.token}"
+        find("summary", text: "Add a stake").click
+        assert_selector "#duel-stake-#{@hugo.token} input[type=number]", minimum: 2
+        all("#duel-stake-#{@hugo.token} input[type=number]").first.set("2")
+        all("#duel-stake-#{@hugo.token} input[type=number]").last.set("1")
+        click_button "CHALLENGE"
       end
       assert_selector ".duel-sheet__waiting", text: "Waiting for Hugo"
     end
@@ -211,10 +216,12 @@ class LiveDuelTest < ApplicationSystemTestCase
       click_on "Challenge a friend"
       wait_for_dialog_to_finish_opening("#challenge-friend-sheet")
       within("#challenge-friend-sheet") do
-        find("summary", text: "Challenge with a stake").click
-        all("input[type=number]").first.set("2")
-        all("input[type=number]").last.set("1")
-        click_button "CHALLENGE WITH A STAKE"
+        choose "challenge-friend-#{@hugo.token}"
+        find("summary", text: "Add a stake").click
+        assert_selector "#duel-stake-#{@hugo.token} input[type=number]", minimum: 2
+        all("#duel-stake-#{@hugo.token} input[type=number]").first.set("2")
+        all("#duel-stake-#{@hugo.token} input[type=number]").last.set("1")
+        click_button "CHALLENGE"
       end
       assert_selector ".duel-sheet__waiting", text: "Waiting for Hugo"
     end

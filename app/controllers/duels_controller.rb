@@ -3,9 +3,8 @@ class DuelsController < ApplicationController
     authorize :duel, :show?
     @decks = DeckList.new(current_player, locale: I18n.locale)
     @history = DuelHistory.new(current_player)
-    @practice_ready = Game::FrozenDeck.for(current_player).success?
     @agenda = DuelsAgenda.new(current_player)
-    @challenge = DuelChallengeSheet.new(current_player, locale: I18n.locale)
+    @challenge = DuelChallengeSheet.new(current_player, decks: @decks, locale: I18n.locale)
     @landing = flash[:deck_deleted] ? "" : nil
   end
 

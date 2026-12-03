@@ -55,6 +55,12 @@
   display: none;
 }
 
+.duel-figure__hit,
+.duel-figure__miss {
+  font: var(--font-body-small);
+  font-weight: 700;
+}
+
 .duel-figure__hit {
   color: var(--color-lime);
 }

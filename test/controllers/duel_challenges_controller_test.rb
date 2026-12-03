@@ -19,16 +19,57 @@ class DuelChallengesControllerTest < ActionDispatch::IntegrationTest
 
   def challenge = Game::ChallengeFriend.new.call(player: @lea, friend_token: @hugo.token).value!
 
-  test "the Duels screen offers DEFIER for each reachable friend and none for a friend with no page open" do
+  test "the sheet lists every friend who can duel, marks the reachable ones online and offers the player's complete decks" do
     sign_in(@lea)
     get duels_path(locale: :en)
     assert_select "#challenge-friend-sheet form[action='#{duel_challenges_path(locale: :en)}'] input[name=friend_token][value='#{@hugo.token}']"
-    assert_select "#challenge-friend-sheet button", text: "CHALLENGE"
+    assert_select "#challenge-friend-sheet .duel-challenge__friend[data-reachable=true]", 1
+    assert_select "#challenge-friend-sheet input[name=mode][value=live][checked]"
+    assert_select "#challenge-friend-sheet input[name=days][value='1'][checked]"
+    assert_select "#challenge-friend-sheet input[name=deck_token][checked]", 1
+    assert_select "#challenge-friend-sheet button[type=submit]", text: "CHALLENGE"
+    assert_select "#duel-online-heading", "Online · 1"
 
     @hugo.update_columns(reachable_until: 1.minute.ago)
     get duels_path(locale: :en)
-    assert_select "#challenge-friend-sheet button", text: "CHALLENGE", count: 0
-    assert_select "#challenge-friend-sheet .duel-sheet__reason"
+    assert_select "#challenge-friend-sheet .duel-challenge__friend[data-reachable=false] input[value='#{@hugo.token}']"
+    assert_select "#challenge-friend-sheet .duel-challenge__live-only"
+    assert_select ".duel-online__note", "No friend online right now."
+  end
+
+  test "a live challenge ignores the days the sheet still sends, and a deferred one keeps them" do
+    sign_in(@lea)
+
+    post duel_challenges_path(locale: :en), params: { mode: "live", days: "2", friend_token: @hugo.token }
+    assert_equal [ "live", nil ], Game::Duel.sole.then { [ it.mode, it.shot_days ] }
+
+    Game::CancelChallenge.new.call(player: @lea, token: Game::Duel.sole.token, move_number: 0).value!
+    post duel_challenges_path(locale: :en), params: { mode: "deferred", days: "2", friend_token: @hugo.token }
+    assert_equal 2, Game::Duel.find_by!(mode: "deferred").shot_days
+  end
+
+  test "the challenge freezes the deck the player chose, not the latest one" do
+    chosen = Game::Deck.find_by!(player_id: @lea.id, name: "Lea secret deck")
+    shooting_deck(@lea, name: "Lea newer deck")
+    sign_in(@lea)
+
+    post duel_challenges_path(locale: :en), params: { mode: "live", friend_token: @hugo.token, deck_token: chosen.token }
+
+    assert_equal chosen.token, Game::DuelSeat.find_by!(role: "challenger").deck_token
+  end
+
+  test "the stake fields of one friend load on their own, and only the chosen friend's stake counts" do
+    view = Catalog::CardViews.call([ catalog_card_seasons(:portal_one).id ], locale: :en)
+    Game::Holding.create!(player_id: @lea.id, card_season_id: catalog_card_seasons(:portal_one).id, quantity: 2)
+    Game::Holding.create!(player_id: @hugo.id, card_season_id: catalog_card_seasons(:rare_card_one).id, quantity: 1)
+    sign_in(@lea)
+
+    get duel_stake_path(friend_token: @hugo.token, locale: :en)
+    key = "#{view.values.first.id}--s#{view.values.first.season_number}"
+    assert_select "turbo-frame#duel-stake-#{@hugo.token} input[name='stakes[#{@hugo.token}][give][#{key}]'][max='2']"
+
+    post duel_challenges_path(locale: :en), params: { mode: "live", friend_token: @hugo.token, stakes: { "someone-else" => { give: { key => "2" } }, @hugo.token => { give: { key => "" } } } }
+    assert_empty Game::Duel.sole.stakes
   end
 
   test "sending opens the waiting page with its cancel button" do
@@ -163,10 +204,10 @@ class DuelChallengesControllerTest < ActionDispatch::IntegrationTest
     sign_in(@lea)
 
     get duels_path(locale: :en)
-    assert_select "#challenge-friend-sheet details input[name='give[#{view[mine.id].id}--s#{view[mine.id].season_number}]']"
+    assert_select "#challenge-friend-sheet details turbo-frame#duel-stake-#{@hugo.token}[loading=lazy][src='#{duel_stake_path(friend_token: @hugo.token, locale: :en)}']"
 
-    post duel_challenges_path(locale: :en), params: { friend_token: @hugo.token, give: { "#{view[mine.id].id}--s#{view[mine.id].season_number}" => "2" },
-      take: { "#{view[theirs.id].id}--s#{view[theirs.id].season_number}" => "1" } }
+    post duel_challenges_path(locale: :en), params: { mode: "live", friend_token: @hugo.token, stakes: { @hugo.token => {
+      give: { "#{view[mine.id].id}--s#{view[mine.id].season_number}" => "2" }, take: { "#{view[theirs.id].id}--s#{view[theirs.id].season_number}" => "1" } } } }
 
     assert_equal 2, Game::Holding.find_by(player_id: @lea.id, card_season_id: mine.id).reserved
     sign_in(@hugo)

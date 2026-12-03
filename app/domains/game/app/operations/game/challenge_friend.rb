@@ -3,7 +3,7 @@ module Game
     include DuelChallenging
     include TradeSteps
 
-    def call(player:, friend_token:, stake: nil, days: nil)
+    def call(player:, friend_token:, stake: nil, days: nil, deck_token: nil)
       player = step require_player(player)
       step shot_days(days)
       friend = step befriended(player, Accounts::PlayerByToken.call(friend_token))
@@ -12,7 +12,7 @@ module Game
       transaction do
         TradeLocks.players(player.id, friend.id)
         step free(player, friend, days)
-        deck = step FrozenDeck.for(player)
+        deck = step FrozenDeck.for(player, deck_token:)
         holdings = step stakeable(player, friend, offer, request)
         duel = open_challenge(player, friend, deck, days)
         stake_both_sides(duel, offer, request, holdings)

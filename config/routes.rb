@@ -122,6 +122,8 @@ Rails.application.routes.draw do
     post "duels/:token/seen" => "duel_seens#create", as: :duel_seen, constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
     post "duels/:token/passes" => "duel_passes#create", as: :duel_passes, constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
     post "duels/challenges" => "duel_challenges#create", as: :duel_challenges
+    # The cards a challenger can stake against one friend, loaded into the challenge sheet when its stake opens.
+    get "duels/stakes/:friend_token" => "duel_stakes#show", as: :duel_stake, constraints: { friend_token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
     post "duels/:token/accept" => "duel_challenges#accept", as: :accept_duel_challenge, constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
     post "duels/:token/refuse" => "duel_challenges#decline", as: :refuse_duel_challenge, constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
     post "duels/:token/cancel" => "duel_challenges#cancel", as: :cancel_duel_challenge, constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }

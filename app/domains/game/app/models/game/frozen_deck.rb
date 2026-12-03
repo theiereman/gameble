@@ -1,14 +1,16 @@
 module Game
-  # The eight cards a duel freezes for a player: the places of their most recently updated complete deck.
+  # The eight cards a duel freezes for a player: the places of the deck they chose, else of their most recently updated complete deck.
   module FrozenDeck
     extend Dry::Monads[:result]
 
     SIZE = Deck::SLOTS.size
     Frozen = Data.define(:deck_token, :card_season_ids, :cards)
 
-    def self.for(player)
+    def self.for(player, deck_token: nil)
       candidates = OwnedCandidates.call(player)
-      by_recency(player).each do |deck|
+      decks = by_recency(player)
+      decks = decks.where(token: deck_token.to_s) if deck_token
+      decks.each do |deck|
         places = EffectiveDeck.for(deck, candidates)
         next unless EffectiveDeck.complete?(places)
 

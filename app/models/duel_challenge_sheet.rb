@@ -1,18 +1,27 @@
 class DuelChallengeSheet
   Pick = Data.define(:key, :title, :max)
 
-  def initialize(player, locale: I18n.locale)
+  def initialize(player, decks: nil, locale: I18n.locale)
     @player = player
+    @decks = decks
     @locale = locale
   end
 
-  def friends = @friends ||= Game::ReachableFriends.call(@player)
+  def friends = @friends ||= Game::FriendsOf.call(@player).select { Game::Visibility.open_to_friends?(it) }
+
+  def online = @online ||= Game::ReachableFriends.call(@player)
+
+  def reachable?(friend) = online.include?(friend)
 
   def head_to_head = @head_to_head ||= Game::DuelRecord.against(@player, friends)
 
   def seum = @seum ||= Game::SeumGauges.between(@player.id, friends.map(&:id))
 
-  def deferred_friends = @deferred_friends ||= Game::FriendsOf.call(@player).select { Game::Visibility.open_to_friends?(it) }
+  def decks = @decks.rows
+
+  def deck_token = (@deck_token ||= [ Game::FrozenDeck.for(@player).value_or(nil)&.deck_token ]).first
+
+  def ready? = deck_token.present?
 
   def own_picks(friend) = picks(own, cards(friend), free: true)
 
