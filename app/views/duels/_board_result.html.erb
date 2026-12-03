@@ -1,13 +1,42 @@
 <%# locals: (board:, name:) %>
-<section id="duel-result" class="duel-result" data-outcome="<%= board.outcome %>" aria-labelledby="duel-result-heading">
+<% best = board.best_shot %>
+<section id="duel-result" class="duel-result duel-result--board" data-outcome="<%= board.outcome %>" data-duel-target="result" aria-labelledby="duel-result-heading">
+  <p class="duel-result__kicker"><%= t("duels.shooting.result.kicker") %></p>
   <h2 id="duel-result-heading" class="duel-result__heading" tabindex="-1">
     <span class="duel-result__verdict"><%= t("duels.board.verdict.#{board.outcome}") %></span>
     <span class="duel-result__versus"><%= t("duels.board.versus_html", name:) %></span>
   </h2>
+  <p class="duel-result__how"><%= duel_ending_line(board) %></p>
   <%= render PanelComponent.new(class: "duel-result__score") do %>
-    <p class="duel-result__margin"><%= t("duels.shooting.final_lives", mine: board.mine.life, theirs: board.theirs.life) %></p>
+    <p class="duel-result__lives">
+      <span class="visually-hidden"><%= t("duels.shooting.final_lives", mine: board.mine.life, theirs: board.theirs.life) %></span>
+      <span class="duel-result__life" data-owner="mine" aria-hidden="true"><small><%= t("duels.shooting.you") %></small><%= t("duels.shooting.life", life: [ board.mine.life, 0 ].max) %></span>
+      <span class="duel-result__dash" aria-hidden="true">–</span>
+      <span class="duel-result__life" data-owner="theirs" aria-hidden="true"><small><%= name %></small><%= t("duels.shooting.life", life: [ board.theirs.life, 0 ].max) %></span>
+    </p>
     <% if board.practice %><p class="duel-result__margin"><%= t("duels.shooting.practice_counts_nothing") %></p><% end %>
   <% end %>
   <div id="duel-capsule-line"><%= render "duels/capsule", capsule: board.capsule if board.capsule %></div>
-  <%= render ButtonComponent.new(variant: :link, href: duels_path) do %><%= t("duels.shooting.back_to_duels") %><% end %>
+  <% if board.shots.any? %>
+    <section class="duel-result__shots" aria-labelledby="duel-result-shots-heading">
+      <h3 id="duel-result-shots-heading" class="duel-result__kicker"><%= t("duels.shooting.result.shots") %></h3>
+      <ol class="duel-result__shot-list">
+        <% board.shots.each_with_index do |entry, position| %>
+          <li class="duel-result__shot" data-mine="<%= entry.mine %>" data-hit="<%= entry.hit %>">
+            <span class="duel-result__shot-number"><%= position + 1 %></span>
+            <span class="duel-result__shot-what">
+              <%= t("duels.shooting.result.shot_line", name: entry.mine ? t("duels.shooting.you") : name, card: duel_face_title(entry.card), percent: entry.chance_percent) %>
+              <% if entry == best %><span class="duel-result__best"><%= t("duels.shooting.result.best") %></span><% end %>
+            </span>
+            <span class="duel-result__shot-outcome"><b><%= duel_shot_word(entry) %></b><%= t("duels.shooting.result.lives", mine: entry.mine_life, theirs: entry.theirs_life) %></span>
+          </li>
+        <% end %>
+      </ol>
+    </section>
+  <% end %>
+  <div class="duel-result__actions">
+    <% if board.practice %><%= render ButtonComponent.new(href: duel_practice_path, method: :post) do %><%= t("duels.shooting.result.replay") %><% end %><% end %>
+    <%= render ButtonComponent.new(variant: :link, href: duels_path) do %><%= t("duels.shooting.back_to_duels") %><% end %>
+    <%= render "duels/feedback_link" %>
+  </div>
 </section>
