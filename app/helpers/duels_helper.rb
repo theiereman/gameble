@@ -66,9 +66,30 @@ module DuelsHelper
     t("duels.seum.line", mine: gauge.mine, theirs: gauge.theirs, name: friend_name(friend))
   end
 
+  def duel_record_total(record) = record.wins + record.losses + record.draws
+
   def duel_win_rate(record)
-    total = record.wins + record.losses + record.draws
+    total = duel_record_total(record)
     total.zero? ? 0 : (record.wins * 100.0 / total).round
+  end
+
+  RECORD_SEGMENTS = 60
+
+  # The record's thin bar: each segment the outcome it stands for, shared out by largest remainder.
+  def duel_record_segments(record)
+    total = duel_record_total(record)
+    return [ :none ] * RECORD_SEGMENTS if total.zero?
+
+    shares = { wins: record.wins, losses: record.losses, draws: record.draws }.transform_values { it * RECORD_SEGMENTS.quo(total) }
+    sizes = shares.transform_values(&:floor)
+    ranked = shares.each_with_index.sort_by { |(_, share), index| [ -(share % 1), index ] }.map(&:first)
+    ranked.first(RECORD_SEGMENTS - sizes.values.sum).each { |kind, _| sizes[kind] += 1 }
+    sizes.flat_map { |kind, size| [ kind ] * size }
+  end
+
+  def deck_row_stats(stats)
+    { hit: number_to_percentage(stats.hit * 100, precision: 0), damage: number_with_precision(stats.damage, precision: 1),
+      dodge: number_to_percentage(stats.dodge * 100, precision: 0), defence: number_with_precision(stats.defence, precision: 1) }
   end
 
   def duel_result_line_spoken(row)

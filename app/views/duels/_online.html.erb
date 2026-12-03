@@ -1,6 +1,6 @@
 <%# locals: (sheet:) %>
 <%= render PanelComponent.new(tag: :section, class: "duel-online", aria: { labelledby: "duel-online-heading" }) do %>
-  <h2 id="duel-online-heading" class="duel-decks__heading"><%= t("duels.online.heading", count: sheet.online.size) %></h2>
+  <h2 id="duel-online-heading" class="duel-lobby__heading"><%= t("duels.online.heading", count: sheet.online.size) %></h2>
   <% if sheet.online.empty? %>
     <p class="duel-online__note"><%= t("duels.online.none") %></p>
   <% else %>

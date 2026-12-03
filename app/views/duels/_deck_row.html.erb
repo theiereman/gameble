@@ -1,15 +1,27 @@
 <%# locals: (row:) %>
 <% slots = Game::Deck::SLOTS.size %>
-<%= link_to deck_path(token: row.token), class: "deck-row" do %>
-  <span class="deck-row__head">
-    <span class="deck-row__name"><%= row.name %></span><span class="visually-hidden"><%= t("duels.decks.cost_spoken", cost: row.cost, budget: Game::DeckBuilder::BUDGET) %><%= t("duels.decks.draft", count: row.count, total: slots) unless row.complete? %></span>
-    <span class="deck-row__cost" aria-hidden="true"><%= t("duels.decks.cost", cost: row.cost, budget: Game::DeckBuilder::BUDGET) %></span>
+<% stats = deck_row_stats(row.stats) %>
+<%= link_to deck_path(token: row.token), class: class_names("deck-row", "deck-row--incomplete": !row.complete?) do %>
+  <span class="deck-row__info">
+    <span class="deck-row__head">
+      <span class="deck-row__name"><%= row.name %></span><span class="visually-hidden"><%= t("duels.decks.cost_spoken", cost: row.cost, budget: Game::DeckBuilder::BUDGET) %><%= t("duels.decks.draft", count: row.count, total: slots) unless row.complete? %></span>
+      <span class="deck-row__cost" aria-hidden="true"><%= t("duels.decks.credits_html", figure: tag.b("#{row.cost} / #{Game::DeckBuilder::BUDGET}", class: "deck-row__credits")) %></span>
+    </span>
+    <% if !row.complete? || row.made_by_game %>
+      <span class="deck-row__note" aria-hidden="true"><%= row.complete? ? t("duels.decks.made_by_game") : t("duels.decks.incomplete", count: row.count, total: slots) %></span>
+    <% end %>
+    <span class="deck-row__stats" aria-hidden="true">
+      <% stats.each do |stat, value| %>
+        <span class="deck-row__stat"><span><%= t("duels.decks.stats.#{stat}") %></span><b class="deck-row__stat-value"><%= value %></b></span>
+      <% end %>
+    </span>
+    <span class="visually-hidden"><%= t("duels.decks.stats_spoken", **stats) %></span>
   </span>
   <span class="deck-row__covers" aria-hidden="true">
     <% row.thumbs.each do |thumb| %>
       <% if thumb %>
-        <span class="deck-row__cover">
-          <%= tag.img src: thumb.image_url, alt: "", loading: "lazy", width: 92, height: 43, class: "deck-row__art" %>
+        <span class="deck-row__cover" data-rarity="<%= thumb.rarity %>">
+          <span class="deck-row__window"><%= tag.img src: thumb.image_url, alt: "", loading: "lazy", width: 92, height: 43, class: "deck-row__art" %></span>
           <span class="deck-row__duel">
             <span><%= t("cards.face.attack") %> <%= thumb.attack %></span>
             <span><%= t("cards.face.defence") %> <%= thumb.defence %></span>
@@ -19,8 +31,5 @@
         <span class="deck-row__cover deck-row__cover--empty"></span>
       <% end %>
     <% end %>
-  </span>
-  <span class="deck-row__note" aria-hidden="true">
-    <%= row.complete? ? (t("duels.decks.made_by_game") if row.made_by_game) : t("duels.decks.incomplete", count: row.count, total: slots) %>
   </span>
 <% end %>

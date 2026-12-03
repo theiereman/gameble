@@ -5016,13 +5016,29 @@ fr:
       draft: ", à compléter, %{count} sur %{total}"
       cost: "Coût %{cost} / %{budget}"
       cost_spoken: ", coût %{cost} sur %{budget}"
+      credits_html: "%{figure} crédits"
       incomplete: "À compléter · %{count} / %{total}"
       made_by_game: "Créé par le jeu"
       no_deck: "Il faut 8 jeux différents avec des valeurs de duel, pour un coût de 90 au plus, afin de composer un deck."
+      stats:
+        hit: "Chance de toucher"
+        damage: "Dégâts moyens"
+        dodge: "Chance d'esquiver"
+        defence: "Défense"
+      stats_spoken: ", chance de toucher %{hit}, dégâts moyens %{damage}, chance d'esquiver %{dodge}, défense %{defence}"
     history:
       heading: "Derniers duels"
+      outcomes:
+        win: "Victoire"
+        loss: "Défaite"
+        draw: "Égalité"
     record:
-      label: "Record de duels"
+      label: "Bilan des duels"
+      played:
+        zero: "duel joué"
+        one: "duel joué"
+        other: "duels joués"
+      won: "de victoires"
       kinds:
         wins: "Victoires"
         losses: "Défaites"

@@ -55,7 +55,7 @@ class DuelsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".duel-decks[data-row-focus-landing-value]", 0
   end
 
-  test "the decks in creation order, a game deck and an incomplete edited one, each named with its cost, thumbnails and note" do
+  test "the decks in creation order, a game deck and an incomplete edited one, each named with its credits, figures, cards and note" do
     ids = ranked_cards(@player, 8)
     I18n.with_locale(:fr) { Game::CreateGameDecks.new.call(player: @player).value! }
     game = Game::Deck.find_by!(player_id: @player.id, recipe: "stars")
@@ -65,8 +65,15 @@ class DuelsControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ "Les stars", "Les cultes", "L'équilibré" ], rows.map { it.at_css(".deck-row__name").text }
     assert_equal "/fr/duels/decks/#{game.token}", rows.first["href"]
     assert_equal ", coût 64 sur 90", rows.first.at_css(".deck-row__head > .visually-hidden").text
-    assert_equal "Coût 64 / 90", rows.first.at_css(".deck-row__cost[aria-hidden=true]").text
+    assert_equal "64 / 90 crédits", rows.first.at_css(".deck-row__cost[aria-hidden=true]").text
+    assert_equal "64 / 90", rows.first.at_css(".deck-row__credits").text
     assert_equal "Créé par le jeu", rows.first.at_css(".deck-row__note[aria-hidden=true]").text.strip
+    assert_equal [ "Chance de toucher", "Dégâts moyens", "Chance d'esquiver", "Défense" ],
+      rows.first.css(".deck-row__stats[aria-hidden=true] .deck-row__stat > span").map(&:text)
+    assert_match(/\A, chance de toucher \d+\u00A0%, dégâts moyens \d+,\d, chance d'esquiver \d+\u00A0%, défense \d+,\d\z/,
+      rows.first.at_css(".deck-row__info > .visually-hidden").text)
+    assert_not rows.first.classes.include?("deck-row--incomplete")
+    assert_equal 8, rows.first.css(".deck-row__cover[data-rarity]").size
     assert_equal 8, rows.first.css("img.deck-row__art[alt=''][loading=lazy]").size
     assert_equal 8, rows.first.css(".deck-row__duel").size
     assert_match(/\AATQ \d+\z/, rows.first.at_css(".deck-row__duel > span").text)
@@ -81,6 +88,7 @@ class DuelsControllerTest < ActionDispatch::IntegrationTest
 
     assert_equal ", coût 40 sur 90, à compléter, 5 sur 8", rows.sole.at_css(".deck-row__head > .visually-hidden").text
     assert_equal "À compléter · 5 / 8", rows.sole.at_css(".deck-row__note").text.strip
+    assert_includes rows.sole.classes, "deck-row--incomplete"
     assert_equal [ 5, 3 ], [ rows.sole.css("img.deck-row__art").size, rows.sole.css(".deck-row__cover--empty").size ]
     assert_select "a.deck-new[href='/fr/duels/decks/new']", 1
   end
@@ -187,8 +195,11 @@ class DuelsControllerTest < ActionDispatch::IntegrationTest
 
     get duels_path(locale: :en)
 
+    assert_select "h2#duel-record-heading", "Duel summary"
     assert_select ".duel-record .duel-record__line", "Duels: 0 wins, 0 losses, 0 draws"
     assert_select ".duel-record .duel-record__figure", 3
+    assert_equal %w[0 0%], css_select(".duel-record__body[aria-hidden=true] .duel-record__big").map(&:text)
+    assert_select ".duel-record__segment[data-kind=none]", DuelsHelper::RECORD_SEGMENTS
     assert_select ".duel-record a", 0
     assert_select "h2#duel-history-heading", "Recent duels"
     names = css_select(".duel-history__row .visually-hidden").map(&:text)

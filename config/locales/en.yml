@@ -2184,6 +2184,7 @@ en:
       cost: Cost %{cost} / %{budget}
       cost_spoken: ", cost %{cost} of %{budget}"
       count: "%{count} / %{max}"
+      credits_html: "%{figure} credits"
       draft: ", incomplete, %{count} of %{total}"
       heading: My decks
       heading_spoken: My decks, %{count} of %{max}
@@ -2191,8 +2192,18 @@ en:
       made_by_game: Made by the game
       new: New deck
       no_deck: You need 8 different games with duel values, within a cost of 90, to build a deck.
+      stats:
+        damage: Average damage
+        defence: Defence
+        dodge: Dodge chance
+        hit: Hit chance
+      stats_spoken: ", hit chance %{hit}, average damage %{damage}, dodge chance %{dodge}, defence %{defence}"
     history:
       heading: Recent duels
+      outcomes:
+        draw: Draw
+        loss: Loss
+        win: Win
     online:
       challenge: CHALLENGE
       challenge_spoken: Challenge %{name}
@@ -2212,15 +2223,19 @@ en:
         draws: Draws
         losses: Losses
         wins: Wins
-      label: Duel record
+      label: Duel summary
       line_html: "Duels: %{wins}, %{losses}, %{draws}"
       losses_html:
         one: "%{figure} loss"
         other: "%{figure} losses"
+      played:
+        one: duel played
+        other: duels played
       rate: "%{percent}% won"
       wins_html:
         one: "%{figure} win"
         other: "%{figure} wins"
+      won: won
     seum:
       line: "Seum: you %{mine}/3 · %{name} %{theirs}/3"
     shooting:

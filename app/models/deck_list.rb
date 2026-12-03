@@ -1,7 +1,7 @@
 class DeckList
-  Thumb = Data.define(:image_url, :attack, :defence)
+  Thumb = Data.define(:image_url, :attack, :defence, :rarity)
 
-  Row = Data.define(:token, :name, :count, :cost, :made_by_game, :thumbs) do
+  Row = Data.define(:token, :name, :count, :cost, :made_by_game, :thumbs, :stats) do
     def complete? = count == Game::Deck::SLOTS.size
   end
 
@@ -13,7 +13,8 @@ class DeckList
   def rows
     @rows ||= begin
       views = Catalog::CardViews.call(decks.flat_map { it.places.compact }, locale: @locale)
-      decks.map { |deck| row(deck, views) }
+      averages = Catalog::DuelAverages.call if decks.any?
+      decks.map { |deck| row(deck, views, averages) }
     end
   end
 
@@ -30,8 +31,9 @@ class DeckList
   private
     def decks = @decks ||= Game::PlayerDecks.listing(@player)
 
-    def row(deck, views)
-      thumbs = deck.places.map { |id| views[id]&.then { Thumb.new(image_url: it.image_url, attack: it.attack, defence: it.defence) } }
-      Row.new(token: deck.token, name: deck.name, count: deck.places.compact.size, cost: deck.cost, made_by_game: deck.made_by_game, thumbs:)
+    def row(deck, views, averages)
+      thumbs = deck.places.map { |id| views[id]&.then { Thumb.new(image_url: it.image_url, attack: it.attack, defence: it.defence, rarity: it.rarity) } }
+      Row.new(token: deck.token, name: deck.name, count: deck.places.compact.size, cost: deck.cost, made_by_game: deck.made_by_game, thumbs:,
+        stats: DeckStats.of(thumbs, averages))
     end
 end

@@ -1,6 +1,6 @@
-/* ---- The Duels screen: a side column (challenge, friends online) beside the
-   main column (the player's decks as tiles with a visible "New deck" tile, the
-   record as figures and a win-rate bar, the last duels as coloured tiles). ---- */
+/* ---- The Duels screen: the record across the top, then a side column (what waits on the player, the two ways
+   to start a duel, friends online) beside the main column (the decks, each a row of its figures and its eight
+   cards, then the last duels). ---- */
 
 .duels__grid {
   display: grid;
@@ -17,13 +17,35 @@
   min-width: 0;
 }
 
+.duels__actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.duels__actions .duel-practice {
+  align-items: stretch;
+}
+
 .duel-sheet-host {
   display: contents;
 }
 
-.duel-decks,
-.duel-online,
-.duel-lobby {
+.duel-agenda {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.duel-agenda--to-play {
+  box-shadow: inset 0 0 0 2px var(--color-gold);
+}
+
+.duel-lobby__heading--gold {
+  color: var(--color-gold);
+}
+
+.duel-decks {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
@@ -53,9 +75,10 @@
 }
 
 .duel-decks__list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: var(--space-4);
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -73,27 +96,41 @@
   font: var(--font-body);
 }
 
-.deck-row,
-.deck-new {
+/* ---- A deck: its name, credits and four figures, then its eight cards in two rows of four ---- */
+
+.deck-row {
+  --deck-row-tint: var(--color-panel-sunken);
+  --deck-row-border: var(--color-line-soft);
+  --deck-row-rule: var(--color-line-soft);
+  --deck-row-hover: var(--color-accent);
+  --deck-row-slot-a: var(--color-panel-sunken);
+  --deck-row-slot-b: var(--color-ground);
+  --deck-row-slot-border: var(--color-line);
+
   flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5) var(--space-7);
   min-width: 0;
-  min-height: var(--space-touch-min);
-  padding: var(--space-4);
-  box-sizing: border-box;
+  padding: var(--space-5) var(--space-6);
+  background: var(--deck-row-tint);
+  box-shadow: inset 0 0 0 2px var(--deck-row-border);
   color: var(--color-text);
   text-decoration: none;
 }
 
-.deck-row {
-  background: var(--color-panel);
-  box-shadow: var(--panel-border);
+.deck-row--incomplete {
+  --deck-row-tint: color-mix(in srgb, var(--color-gold) 8%, var(--color-ground));
+  --deck-row-border: var(--color-gold);
+  --deck-row-rule: color-mix(in srgb, var(--color-gold) 30%, var(--color-ground));
+  --deck-row-hover: var(--color-rarity-legendaire-hi);
+  --deck-row-slot-a: color-mix(in srgb, var(--color-gold) 14%, var(--color-ground));
+  --deck-row-slot-b: var(--deck-row-tint);
+  --deck-row-slot-border: var(--color-rarity-legendaire-lo);
 }
 
 .deck-row:hover {
-  box-shadow: inset 0 0 0 2px var(--color-accent);
+  box-shadow: inset 0 0 0 2px var(--deck-row-hover);
 }
 
 .deck-row:focus-visible,
@@ -104,96 +141,151 @@
     inset 0 0 0 var(--space-unit) var(--color-accent);
 }
 
-.deck-new {
-  align-items: center;
-  justify-content: center;
-  background: var(--color-panel-sunken);
-  outline: 2px dashed var(--color-accent);
-  outline-offset: calc(-1 * var(--space-2));
-  color: var(--color-accent);
+/* Side by side, the cards stretch to the figures' height; stacked, each keeps its capsule's shape. */
+@container (min-width: 640px) {
+  .deck-row {
+    grid-template-columns: 272px minmax(0, 1fr);
+  }
+
+  .deck-row .deck-row__window {
+    aspect-ratio: auto;
+  }
 }
 
-.deck-new:hover {
-  background: var(--color-panel-raised);
-  color: var(--color-accent-hi);
+.deck-row__info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+  min-width: 0;
 }
 
-.deck-new__plus {
-  font: var(--font-count-large-phone);
+.deck-row__head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-width: 100%;
+}
+
+.deck-row__name {
+  overflow: hidden;
+  color: var(--color-text-max);
+  font: var(--font-showcase-name);
+  letter-spacing: var(--tracking-showcase-name);
   line-height: 1;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
 }
 
-.deck-new__label {
+.deck-row__cost {
+  color: var(--color-muted);
   font: var(--font-label);
   letter-spacing: var(--tracking-label);
   text-transform: uppercase;
 }
 
-.deck-row__head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
-  min-height: var(--space-7);
-}
-
-.deck-row__name {
-  min-width: 0;
-  overflow: hidden;
-  color: var(--color-text-bright);
-  font: var(--font-label);
-  letter-spacing: var(--tracking-label);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.deck-row__cost {
-  flex: none;
-  padding: var(--space-1) var(--space-3);
-  box-shadow: inset 0 0 0 1px var(--color-line-deep);
-  color: var(--color-text-bright);
-  font: var(--font-number);
-  letter-spacing: var(--tracking-number);
+.deck-row__credits {
+  margin-right: var(--space-2);
+  color: var(--color-gold);
+  font: var(--font-showcase-name);
+  letter-spacing: var(--tracking-showcase-name);
+  line-height: 1;
 }
 
 .deck-row__note {
-  min-height: var(--space-5);
+  padding: var(--space-1) var(--space-3);
+  box-shadow: inset 0 0 0 1px var(--color-line-deep);
   color: var(--color-muted);
-  font: var(--font-body);
+  font: var(--font-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
 }
 
-.deck-row__duel {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
+.deck-row--incomplete .deck-row__note {
+  background: var(--deck-row-slot-a);
+  box-shadow: inset 0 0 0 2px var(--color-gold);
+  color: var(--color-gold);
+}
+
+.deck-row__stats {
   display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: 100%;
+  padding-top: var(--space-4);
+  box-shadow: 0 -2px 0 0 var(--deck-row-rule);
+}
+
+.deck-row__stat {
+  display: flex;
+  align-items: baseline;
   justify-content: space-between;
-  padding: var(--space-2) var(--space-1) 0;
-  background: linear-gradient(to bottom, transparent, rgb(0 0 0 / 0.8));
+  gap: var(--space-4);
+  color: var(--color-muted);
+  font: var(--font-label);
+  letter-spacing: var(--tracking-label);
+}
+
+.deck-row__stat-value {
   color: var(--color-text-max);
-  font: var(--font-card-meta);
-  letter-spacing: var(--tracking-card-meta);
+  font: var(--font-card-title-m);
 }
 
 .deck-row__covers {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 72px));
-  gap: var(--space-2);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
+  gap: var(--space-4) var(--space-3);
+  align-self: stretch;
 }
 
 .deck-row__cover {
-  position: relative;
-  aspect-ratio: 460 / 215;
-  overflow: hidden;
-  background: var(--color-panel-sunken);
-  box-shadow: inset 0 0 0 1px var(--color-line);
+  --cover-rarity: var(--color-rarity-commune);
+
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: var(--space-unit);
+  background: var(--cover-rarity);
+  box-shadow:
+    0 0 0 2px var(--color-outline),
+    var(--card-face-bevel);
+}
+
+.deck-row__cover[data-rarity="uncommon"] {
+  --cover-rarity: var(--color-rarity-peu-commune);
+}
+
+.deck-row__cover[data-rarity="rare"] {
+  --cover-rarity: var(--color-rarity-rare);
+}
+
+.deck-row__cover[data-rarity="epic"] {
+  --cover-rarity: var(--color-rarity-epique);
+}
+
+.deck-row__cover[data-rarity="legendary"] {
+  --cover-rarity: var(--color-rarity-legendaire);
 }
 
 .deck-row__cover--empty {
-  box-shadow: none;
-  outline: 1px dashed var(--color-dim);
-  outline-offset: -1px;
+  min-height: calc(var(--space-8) * 2);
+  background: repeating-linear-gradient(
+    var(--hazard-stripe-angle),
+    var(--deck-row-slot-a) 0 var(--space-2),
+    var(--deck-row-slot-b) var(--space-2) var(--space-3)
+  );
+  box-shadow: inset 0 0 0 2px var(--deck-row-slot-border);
+}
+
+.deck-row__window {
+  position: relative;
+  flex: 1;
+  aspect-ratio: 460 / 215;
+  min-height: var(--space-8);
+  overflow: hidden;
+  background: var(--color-panel-sunken);
 }
 
 .deck-row__art {
@@ -204,165 +296,52 @@
   object-fit: cover;
 }
 
-/* ---- The record: three figures, the win-rate bar ---- */
-
-.duel-record,
-.duel-history {
+.deck-row__duel {
   display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-}
-
-.duel-record {
-  align-items: stretch;
-}
-
-.duel-record__stats {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-4);
-  width: 100%;
-  margin: 0;
-}
-
-.duel-record__stat {
-  --kind-colour: var(--color-muted);
-
-  display: flex;
-  flex-direction: column-reverse;
-  align-items: flex-start;
-  gap: var(--space-1);
-  padding: var(--space-3) var(--space-4);
-  background: var(--color-panel-sunken);
-  box-shadow: inset 0 2px 0 var(--kind-colour);
-}
-
-.duel-record__stat[data-kind="wins"] {
-  --kind-colour: var(--color-lime);
-}
-
-.duel-record__stat[data-kind="losses"] {
-  --kind-colour: var(--color-alert);
-}
-
-.duel-record__count {
-  margin: 0;
-  color: var(--kind-colour);
-  font: var(--font-count-large-phone);
-  letter-spacing: var(--tracking-count-large);
-}
-
-.duel-record__kind {
-  color: var(--color-muted);
-  font: var(--font-label);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
-}
-
-.duel-record__figure {
-  color: var(--color-text-max);
-}
-
-.duel-record__rate {
-  display: flex;
-  align-items: center;
-  gap: var(--space-4);
-  width: 100%;
-}
-
-.duel-record__bar {
-  flex: 1;
-  height: 12px;
-  border: 0;
-  background: var(--color-panel-raised);
-  box-shadow: inset 0 0 0 1px var(--color-line-deep);
-  color: var(--color-lime);
-  -webkit-appearance: none;
-  appearance: none;
-}
-
-.duel-record__bar::-webkit-progress-bar {
-  background: var(--color-panel-raised);
-}
-
-.duel-record__bar::-webkit-progress-value {
-  background: var(--color-lime);
-}
-
-.duel-record__bar::-moz-progress-bar {
-  background: var(--color-lime);
-}
-
-.duel-record__percent {
-  flex: none;
-  color: var(--color-text-bright);
-  font: var(--font-label);
-  letter-spacing: var(--tracking-label);
-}
-
-/* ---- The last duels: one coloured tile each, its score and opponent ---- */
-
-.duel-history__list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  justify-content: space-between;
   gap: var(--space-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.duel-history__row {
-  display: block;
-  height: 100%;
-  color: var(--color-text);
-  text-decoration: none;
-}
-
-.duel-history__face {
-  --outcome-colour: var(--color-muted);
-
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  min-height: var(--space-touch-min);
-  padding: var(--space-2) var(--space-3);
-  box-sizing: border-box;
-  height: 100%;
-  background: var(--color-panel-sunken);
-  box-shadow: inset 3px 0 0 var(--outcome-colour);
-}
-
-.duel-history__face[data-outcome="win"] {
-  --outcome-colour: var(--color-lime);
-}
-
-.duel-history__face[data-outcome="loss"] {
-  --outcome-colour: var(--color-alert);
-}
-
-.duel-history__score {
-  color: var(--outcome-colour);
-  font: var(--font-number);
-  letter-spacing: var(--tracking-number);
-}
-
-.duel-history__name {
-  overflow: hidden;
-  color: var(--color-text);
-  font: var(--font-body-small);
-  text-overflow: ellipsis;
+  padding: var(--space-1) var(--space-2);
+  background: var(--color-panel);
+  color: var(--color-text-max);
+  font: var(--font-card-meta-xl);
+  letter-spacing: var(--tracking-card-meta-xl);
   white-space: nowrap;
 }
 
-.duel-history__row:hover .duel-history__face {
-  background: var(--color-panel-raised);
+/* ---- The way to a new deck ---- */
+
+.deck-new {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  min-height: calc(var(--space-touch-min) + var(--space-7));
+  padding: var(--space-4);
+  background: repeating-linear-gradient(
+    var(--hazard-stripe-angle),
+    var(--color-panel-sunken) 0 var(--space-2),
+    var(--color-ground) var(--space-2) var(--space-3)
+  );
+  box-shadow: var(--control-border);
+  color: var(--color-accent);
+  text-decoration: none;
 }
 
-.duel-history__row:focus-visible {
-  outline: 0;
-  box-shadow:
-    var(--focus-ring-gap),
-    inset 0 0 0 var(--space-unit) var(--color-accent);
+.deck-new:hover {
+  box-shadow: inset 0 0 0 2px var(--color-accent);
+  color: var(--color-accent-hi);
+}
+
+.deck-new__plus {
+  font: var(--font-banner-small);
+  line-height: 1;
+}
+
+.deck-new__label {
+  font: var(--font-label);
+  letter-spacing: var(--tracking-kicker);
+  text-transform: uppercase;
 }
 
 @media (min-width: 1180px) {

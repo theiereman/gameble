@@ -1,0 +1,232 @@
+/* ---- The Duels record: the duels played and the win rate as big figures, then the wins, losses and draws over
+   a thin bar shared out between them ---- */
+
+.duel-record {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.duel-record__heading {
+  padding-bottom: var(--space-4);
+  box-shadow: 0 2px 0 0 var(--color-line-soft);
+}
+
+.duel-record__body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-6) var(--space-8);
+}
+
+.duel-record__total {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding-right: var(--space-8);
+  box-shadow: 2px 0 0 0 var(--color-line-soft);
+}
+
+.duel-record__big {
+  color: var(--color-text-max);
+  font: var(--font-banner);
+  letter-spacing: var(--tracking-banner);
+  line-height: 0.8;
+  text-shadow: 3px 3px 0 var(--color-line);
+}
+
+.duel-record__big--rate {
+  color: var(--color-gold);
+  text-shadow: 3px 3px 0 var(--color-rarity-legendaire-lo);
+}
+
+.duel-record__unit {
+  margin-left: var(--space-3);
+  font: var(--font-showcase-name);
+  letter-spacing: var(--tracking-showcase-name);
+}
+
+.duel-record__caption,
+.duel-record__kind {
+  color: var(--color-muted);
+  font: var(--font-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.duel-record__split {
+  display: flex;
+  flex: 1 1 20rem;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-width: 560px;
+}
+
+.duel-record__stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4) var(--space-8);
+  margin: 0;
+}
+
+.duel-record__stat {
+  --kind-colour: var(--color-muted);
+  --kind-figure: var(--color-text);
+
+  display: flex;
+  flex-direction: column-reverse;
+  gap: var(--space-3);
+}
+
+.duel-record__stat[data-kind="wins"],
+.duel-record__segment[data-kind="wins"] {
+  --kind-colour: var(--color-lime);
+  --kind-figure: var(--color-lime);
+}
+
+.duel-record__stat[data-kind="losses"],
+.duel-record__segment[data-kind="losses"] {
+  --kind-colour: var(--color-live-red-hi);
+  --kind-figure: var(--color-danger-text);
+}
+
+.duel-record__count {
+  margin: 0;
+  color: var(--kind-figure);
+  font: var(--font-banner-small);
+  letter-spacing: var(--tracking-banner-small);
+  line-height: 0.8;
+}
+
+.duel-record__kind {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.duel-record__kind::before {
+  content: "";
+  width: var(--space-3);
+  height: var(--space-3);
+  background: var(--kind-colour);
+}
+
+.duel-record__figure {
+  color: var(--color-text-max);
+}
+
+.duel-record__ratio {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  height: var(--space-3);
+}
+
+.duel-record__segment {
+  --kind-colour: var(--color-muted);
+
+  background: var(--kind-colour);
+}
+
+.duel-record__segment[data-kind="none"] {
+  --kind-colour: var(--color-line-soft);
+}
+
+/* A gap where one outcome hands over to the next. */
+.duel-record__segment[data-kind="wins"] + .duel-record__segment:not([data-kind="wins"]),
+.duel-record__segment[data-kind="losses"] + .duel-record__segment[data-kind="draws"] {
+  box-shadow: inset var(--space-1) 0 0 var(--color-panel);
+}
+
+/* ---- The last duels: the score in its outcome's colour, the opponent, the outcome stamped ---- */
+
+.duel-history {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.duel-history__list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.duel-history__item + .duel-history__item {
+  box-shadow: 0 -1px 0 0 var(--color-line-soft);
+}
+
+.duel-history__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  min-height: var(--space-plus-row-height);
+  padding: 0 var(--space-3);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.duel-history__row:hover {
+  background: var(--color-panel-sunken);
+  color: var(--color-text-max);
+}
+
+.duel-history__row:focus-visible {
+  outline: 0;
+  box-shadow:
+    var(--focus-ring-gap),
+    inset 0 0 0 var(--space-unit) var(--color-accent);
+}
+
+.duel-history__face {
+  --outcome-colour: var(--color-text);
+  --outcome-ground: var(--color-panel-sunken);
+  --outcome-border: var(--color-muted);
+
+  display: grid;
+  flex: 1;
+  grid-template-columns: 72px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-5);
+  min-width: 0;
+}
+
+.duel-history__face[data-outcome="win"] {
+  --outcome-colour: var(--color-lime);
+  --outcome-ground: color-mix(in srgb, var(--color-lime) 10%, var(--color-ground));
+  --outcome-border: var(--color-lime);
+}
+
+.duel-history__face[data-outcome="loss"] {
+  --outcome-colour: var(--color-danger-text);
+  --outcome-ground: var(--color-danger-bg);
+  --outcome-border: var(--color-live-red-hi);
+}
+
+.duel-history__score {
+  color: var(--outcome-colour);
+  font: var(--font-banner-small);
+  line-height: 1;
+}
+
+.duel-history__name {
+  overflow: hidden;
+  color: var(--color-text-max);
+  font: var(--font-card-title-l);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.duel-history__stamp {
+  padding: var(--space-1) var(--space-3);
+  background: var(--outcome-ground);
+  box-shadow: inset 0 0 0 2px var(--outcome-border);
+  color: var(--outcome-colour);
+  font: var(--font-card-meta);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  white-space: nowrap;
+}

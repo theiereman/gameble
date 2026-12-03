@@ -35,11 +35,11 @@ class DuelsTest < ApplicationSystemTestCase
     assert_current_path duels_path(locale: :en)
     assert_selector "h2#duel-decks-heading", text: "MY DECKS · 2 / 3"
     assert_selector ".deck-row__name", count: 2
-    assert_equal [ "Vieux briscards", "Brouillon" ], all(".deck-row__name").map(&:text)
+    assert_equal [ "VIEUX BRISCARDS", "BROUILLON" ], all(".deck-row__name").map(&:text)
     assert_selector "a.deck-new", text: "NEW DECK"
     assert_selector ".tab-bar a.tab-bar__tab[aria-current=page]", text: "DUELS"
 
-    find("a.deck-row", text: "Vieux briscards").click
+    find("a.deck-row", text: "VIEUX BRISCARDS").click
 
     assert_current_path deck_path(locale: :en, token: first.token)
     assert_selector ".top-bar__phone-back", text: "DUELS"
@@ -54,9 +54,9 @@ class DuelsTest < ApplicationSystemTestCase
     sign_in(@player)
 
     visit duels_path(locale: :fr)
-    assert_equal [ "Les stars", "Les cultes", "L'équilibré" ], all(".deck-row__name").map(&:text)
-    assert_selector ".deck-row__note", text: "Créé par le jeu", count: 3
-    assert_selector ".deck-row__cost", text: "Coût 64 / 90", count: 3
+    assert_equal [ "LES STARS", "LES CULTES", "L'ÉQUILIBRÉ" ], all(".deck-row__name").map(&:text)
+    assert_selector ".deck-row__note", text: "CRÉÉ PAR LE JEU", count: 3
+    assert_selector ".deck-row__cost", text: "64 / 90 CRÉDITS", count: 3
 
     find("a.deck-new").click
     click_on "Copier Les stars"
@@ -66,12 +66,12 @@ class DuelsTest < ApplicationSystemTestCase
     eventually("the copy should be renamed") { Game::Deck.exists?(name: "Mon deck") }
 
     visit duels_path(locale: :fr)
-    assert_selector ".deck-row__name", text: "Mon deck"
-    find("a.deck-row", text: "Mon deck").click
+    assert_selector ".deck-row__name", text: "MON DECK"
+    find("a.deck-row", text: "MON DECK").click
     click_on "Supprimer le deck"
     within("#delete-deck") { click_on "Supprimer" }
     assert_current_path duels_path(locale: :fr)
-    assert_no_selector ".deck-row__name", text: "Mon deck"
+    assert_no_selector ".deck-row__name", text: "MON DECK"
 
     Game::CapacitySlot.where(player_id: @player.id, kind: "deck").delete_all
     visit duels_path(locale: :fr)

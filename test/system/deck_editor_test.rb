@@ -111,6 +111,6 @@ class DeckEditorTest < ApplicationSystemTestCase
 
     visit duels_path(locale: :fr)
     assert_selector ".deck-row", count: 3
-    assert_selector ".deck-row", text: "Créé par le jeu", count: 2
+    assert_selector ".deck-row", text: "CRÉÉ PAR LE JEU", count: 2
   end
 end

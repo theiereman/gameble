@@ -115,7 +115,6 @@
   display: flex;
   flex-direction: column;
   align-self: stretch;
-  gap: var(--space-3);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -127,8 +126,13 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
+  padding-block: var(--space-2);
   color: var(--color-text);
   font: var(--font-body);
+}
+
+.duel-online__row + .duel-online__row {
+  box-shadow: 0 -1px 0 0 var(--color-line-soft);
 }
 
 .duel-stake-form {

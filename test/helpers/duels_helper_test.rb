@@ -37,4 +37,20 @@ class DuelsHelperTest < ActionView::TestCase
     assert_equal "Oldest", duel_direction_inline(:release, :low)
     I18n.with_locale(:fr) { assert_equal "la plus ancienne", duel_direction_inline(:release, :low) }
   end
+
+  test "the record's bar shares every segment out by largest remainder, and stays an empty track with no duel" do
+    segments = duel_record_segments(Game::DuelRecord::Record.new(wins: 14, losses: 9, draws: 2))
+
+    assert_equal RECORD_SEGMENTS, segments.size
+    assert_equal({ wins: 34, losses: 21, draws: 5 }, segments.tally)
+    assert_equal %i[wins losses draws], segments.uniq
+    assert_equal [ :none ] * RECORD_SEGMENTS, duel_record_segments(Game::DuelRecord::Record.new(wins: 0, losses: 0, draws: 0))
+  end
+
+  test "a deck's figures read as the deck editor's, in the locale's numbers" do
+    stats = DeckStats.new(hit: 0.5649, damage: 3.25, dodge: 0.4, defence: 2.0)
+
+    assert_equal({ hit: "56%", damage: "3.3", dodge: "40%", defence: "2.0" }, deck_row_stats(stats))
+    I18n.with_locale(:fr) { assert_equal "3,3", deck_row_stats(stats)[:damage] }
+  end
 end
