@@ -1887,7 +1887,6 @@ en:
       name_label: Deck name
       made_by_game: Made by the game
       save: Save
-      cancel: Cancel
       add: Add
       remove: Remove
       drop_to_remove: Drop here to take it out of the deck

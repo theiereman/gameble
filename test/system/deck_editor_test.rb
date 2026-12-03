@@ -93,7 +93,7 @@ class DeckEditorTest < ApplicationSystemTestCase
     assert_button "Save", disabled: true
   end
 
-  test "leaving with unsaved changes asks first; Cancel throws them away without asking" do
+  test "leaving with unsaved changes asks first, and leaving anyway keeps the deck as it was" do
     open_editor
     fill_in "Deck name", with: "Brouillon"
     assert_selector ".deck-sheet__name", text: /Brouillon/i
@@ -101,7 +101,7 @@ class DeckEditorTest < ApplicationSystemTestCase
     dismiss_confirm("Leave without saving? Your changes will be lost.") { execute_script("Turbo.visit('#{duels_path(locale: :en)}')") }
     assert_current_path deck_path(locale: :en, token: @deck.token)
 
-    click_on "Cancel"
+    accept_confirm("Leave without saving? Your changes will be lost.") { execute_script("Turbo.visit('#{duels_path(locale: :en)}')") }
     assert_current_path duels_path(locale: :en)
     assert_equal "Vieux", @deck.reload.name
   end

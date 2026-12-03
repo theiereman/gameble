@@ -4839,7 +4839,6 @@ fr:
       name_label: "Nom du deck"
       made_by_game: "Créé par le jeu"
       save: "Enregistrer"
-      cancel: "Annuler"
       add: "Ajouter"
       remove: "Retirer"
       drop_to_remove: "Lâchez ici pour la retirer du deck"

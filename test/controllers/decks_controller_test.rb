@@ -58,7 +58,7 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
     assert_select "form.deck-save[action=?] #deck-name[value=?]", deck_path(locale: :en, token: deck.token), "Vieux briscards"
     assert_select "form.deck-save input[type=hidden][name='places[]']", 8
     assert_select "form.deck-save input[name='places[]'][value=?]", ref_of(cards.first)
-    assert_select "form.deck-save a.button[href=?]", duels_path(locale: :en), "Cancel"
+    assert_select "form.deck-save a.button", 0
     assert_select ".deck-sheet__name", "Vieux briscards"
     assert_select ".deck-queue__zone-name[data-tip=?]", "Can be targeted, and they shoot"
     assert_select "#deck-zone-tip-support", "Shoots, cannot be targeted"
