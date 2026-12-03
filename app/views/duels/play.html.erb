@@ -4,7 +4,7 @@
 <% content_for :back_button, true %>
 <% content_for :no_back, true %>
 <% content_for :no_tab_bar, true %>
-<% content_for :phone_back do %><%= phone_back_link t(".quit"), duels_path, every_width: true %><% end %>
+<% content_for :phone_back do %><%= phone_back_link t(".quit"), duels_path, every_width: true, leaving: true %><% end %>
 <section class="duel page page--regular" aria-labelledby="duel-heading">
   <h1 id="duel-heading" class="visually-hidden"><%= t(".title") %></h1>
   <% if @board %>
