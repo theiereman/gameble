@@ -144,7 +144,7 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
     assert_select "form.deck-save[action=?][method=post] #deck-name[value='']", decks_path(locale: :en)
     assert_select ".deck-queue__place[data-filled]", 0
     assert_select ".deck-formation__credits", "0 / 90 credits"
-    assert_select "#delete-deck, .deck-editor__delete", 0
+    assert_select "#delete-deck, [data-dialog-opener-dialog-value=delete-deck]", 0
     assert_select "[style]", 0
 
     assert_difference -> { Game::Deck.count }, 1 do

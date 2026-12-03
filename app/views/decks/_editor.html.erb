@@ -13,9 +13,6 @@
           sort: DeckEditor::SORTS.first, dir: DeckEditor::DIRECTIONS.first %>
   </section>
   <% if deck %>
-    <div class="deck-editor__delete">
-      <%= render ButtonComponent.new(variant: :danger, opens: "delete-deck") do %><%= t("decks.editor.delete") %><% end %>
-    </div>
     <%= render("decks/delete_dialog", deck:) %>
   <% end %>
   <template data-deck-editor-target="placeActions">

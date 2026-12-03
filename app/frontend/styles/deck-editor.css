@@ -71,10 +71,6 @@
   display: none;
 }
 
-.deck-editor__delete {
-  display: flex;
-}
-
 .deck-queue__list {
   display: grid;
   grid-row: 2 / 5;

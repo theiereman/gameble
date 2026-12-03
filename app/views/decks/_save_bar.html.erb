@@ -12,6 +12,9 @@
   <div class="deck-save__actions">
     <span data-deck-editor-target="save"><%= render ButtonComponent.new(type: :submit, describedby: "deck-save-over deck-save-refusal") do %><%= t("decks.editor.save") %><% end %></span>
     <span data-action="click->deck-editor#leave"><%= render ButtonComponent.new(variant: :secondary, href: duels_path) do %><%= t("decks.editor.cancel") %><% end %></span>
+    <% if deck %>
+      <%= render ButtonComponent.new(variant: :secondary, opens: "delete-deck") do %><%= t("decks.editor.delete") %><% end %>
+    <% end %>
   </div>
   <p id="deck-save-over" class="deck-editor__refusal" data-deck-editor-target="over" hidden><%= Game::SaveDeck.failure_message(:over_budget) %></p>
   <p id="deck-save-refusal" class="deck-editor__refusal" role="alert"><%= refusal %></p>
