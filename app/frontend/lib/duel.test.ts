@@ -19,6 +19,7 @@ import {
   targetField,
   type Shot,
 } from "./duel"
+import { serverTemplate } from "./server_html"
 
 describe("dragging", () => {
   it("is a drag only past the slop", () => {
@@ -72,8 +73,11 @@ describe("the impact", () => {
 
   it("reads the shot of a stream's board", () => {
     const stream = document.createElement("turbo-stream")
-    stream.innerHTML =
-      '<template><span data-shot data-by-me="false" data-card="2" data-target="x" data-hit="false" data-damage="0" data-riposte="4" data-mine-life="9" data-theirs-life="20"></span></template>'
+    stream.append(
+      serverTemplate(
+        '<span data-shot data-by-me="false" data-card="2" data-target="x" data-hit="false" data-damage="0" data-riposte="4" data-mine-life="9" data-theirs-life="20"></span>',
+      ),
+    )
     expect(shotOf(stream)).toEqual({
       byMe: false,
       card: "2",
@@ -120,7 +124,7 @@ describe("stale boards", () => {
 
   it("reads the move number of a stream's board", () => {
     const stream = document.createElement("turbo-stream")
-    stream.innerHTML = '<template><div id="duel-board" data-duel-move-number-value="7"></div></template>'
+    stream.append(serverTemplate('<div id="duel-board" data-duel-move-number-value="7"></div>'))
     expect(incomingMoveNumber(stream)).toBe(7)
     expect(incomingMoveNumber(document.createElement("turbo-stream"))).toBeNull()
   })
