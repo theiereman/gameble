@@ -12,11 +12,24 @@ module Game
       sides = DuelStake::SIDES.to_h { |side| [ side, stakes.select { it.side == side }.to_h { [ it.card_season_id, it.quantity ] } ] }
       now = Time.current
       owners = seats.transform_values(&:player_id)
-      if winner == :draw || owners[winner].nil? then sides.each_key { release_side(owners, sides, it, now) }
+      reopened = settle_trade(duel, winner, now)
+      if winner == :draw || owners[winner].nil? then (reopened ? %w[challenger] : sides.keys).each { release_side(owners, sides, it, now) }
       else step award_pot(owners, sides, winner.to_s, now)
       end
       DuelStake.where(id: stakes.map(&:id)).update_all(reserved_at: nil, updated_at: now)
       Success()
+    end
+
+    def settle_trade(duel, winner, now)
+      trade = duel.trade_id && Trade.find_by(id: duel.trade_id, status: "duelled", closed_at: nil)
+      return false unless trade
+
+      if winner == :draw && Friendship.exists?(low_player_id: trade.low_player_id, high_player_id: trade.high_player_id)
+        trade.update!(status: "open", expires_at: now + Trade::LIFETIME)
+      else
+        trade.update!(status: winner == :draw ? "cancelled" : "duelled", closed_at: now)
+      end
+      trade.open?
     end
 
     def award_pot(owners, sides, winner_side, now)

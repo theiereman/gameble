@@ -9,4 +9,7 @@ class TradePolicy < ApplicationPolicy
   def decline? = player?
   def cancel? = player?
   def duel? = player?
+  def accept_duel? = player?
+  def refuse_duel? = player?
+  def withdraw_duel? = player?
 end

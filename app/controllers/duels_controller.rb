@@ -4,7 +4,8 @@ class DuelsController < ApplicationController
     @decks = DeckList.new(current_player, locale: I18n.locale)
     @history = DuelHistory.new(current_player)
     @agenda = DuelsAgenda.new(current_player)
-    @challenge = DuelChallengeSheet.new(current_player, decks: @decks, locale: I18n.locale)
+    @challenge = DuelChallengeSheet.new(current_player, decks: @decks)
+    @waiting = DuelChallenge.sent(current_player, flash[:challenge_sent], locale: I18n.locale)
     @landing = flash[:deck_deleted] ? "" : nil
   end
 

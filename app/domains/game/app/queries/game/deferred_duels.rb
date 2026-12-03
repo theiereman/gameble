@@ -13,7 +13,6 @@ module Game
       role = duel.seat_of(player).role
       case duel.state
       when "challenged" then role == "opponent"
-      when "accepted" then role == "challenger"
       else duel.shooter == role
       end
     end

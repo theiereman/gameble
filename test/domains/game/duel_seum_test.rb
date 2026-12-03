@@ -22,10 +22,10 @@ class Game::DuelSeumTest < ActiveSupport::TestCase
     hold(@hugo, @theirs, 30)
   end
 
-  def started_duel(days: nil)
-    duel = Game::ChallengeFriend.new.call(player: @lea, friend_token: @hugo.token, stake: { offer: { @mine => 1 }, request: { @theirs => 1 } }, days:).value!
-    duel = Game::AcceptChallenge.new.call(player: @hugo, token: duel.token, move_number: duel.move_number).value!
-    Game::LaunchDuel.new.call(player: @lea, token: duel.token, move_number: duel.move_number, first: :challenger).value!
+  def started_duel
+    trade = Game::ProposeTrade.new.call(player: @hugo, recipient: @lea, offer: { @theirs => 1 }, request: { @mine => 1 }).value!
+    duel = Game::ChallengeFromTrade.new.call(player: @lea, trade_id: trade.id, days: 1).value!
+    Game::AcceptChallenge.new.call(player: @hugo, token: duel.token, move_number: duel.move_number, first: :challenger).value!
   end
 
   def lose(player) = Game::LoseByRemoval.new.call(player:).value!
@@ -70,7 +70,7 @@ class Game::DuelSeumTest < ActiveSupport::TestCase
   test "a full gauge is held by one duel, spent in it for twenty points, and unavailable in the other" do
     fill_lea_gauge
     first = rig(started_duel, challenger: Array.new(8) { [ 5, 3 ] }, opponent: Array.new(8) { [ 5, 3 ] })
-    second = started_duel(days: 1)
+    second = started_duel
 
     assert_equal [ true, false ], [ seat_of(first, :challenger).seum_ready, seat_of(second, :challenger).seum_ready ]
     assert_equal first.id, gauge(@lea, @hugo).held_by_id

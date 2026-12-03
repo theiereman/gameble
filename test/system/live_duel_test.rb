@@ -56,7 +56,7 @@ class LiveDuelTest < ApplicationSystemTestCase
         choose "challenge-friend-#{@hugo.token}"
         click_button "CHALLENGE"
       end
-      assert_selector ".duel-sheet__waiting", text: "Waiting for Hugo"
+      assert_selector "#challenge-sent", text: "Waiting for Hugo"
       assert_selector "turbo-cable-stream-source[connected]", visible: :all, match: :first
     end
     push_streams
@@ -139,7 +139,7 @@ class LiveDuelTest < ApplicationSystemTestCase
     push_streams
 
     as(@hugo) { assert_no_selector "#challenge-received dialog" }
-    as(@lea) { assert_selector ".duel-sheet__waiting", text: "Waiting for Hugo" }
+    as(@lea) { assert_selector "#challenge-sent", text: "Waiting for Hugo" }
     assert_equal pushed_before, ActionCable.server.pubsub.broadcasts(PlayerStream.name(@lea, :en)).size
     assert_equal [ "challenged", 0 ], [ duel.reload.state, duel.move_number ]
   end
@@ -175,112 +175,84 @@ class LiveDuelTest < ApplicationSystemTestCase
     end
   end
 
-  test "a staked challenge shows both stakes on the friend's dialog and gives the copies back when it lapses" do
-    mine = Game::Holding.create!(player_id: @lea.id, card_season_id: catalog_card_seasons(:portal_one).id, quantity: 2)
-    Game::Holding.create!(player_id: @hugo.id, card_season_id: catalog_card_seasons(:rare_card_one).id, quantity: 1)
+  test "the waiting sheet says the friend did not accept once the challenge lapses, and opens the form again" do
     open_duels_for(@lea, @hugo)
-
-    as(@lea) do
-      click_on "Challenge a friend"
-      wait_for_dialog_to_finish_opening("#challenge-friend-sheet")
-      within("#challenge-friend-sheet") do
-        choose "challenge-friend-#{@hugo.token}"
-        find("summary", text: "Add a stake").click
-        assert_selector "#duel-stake-#{@hugo.token} input[type=number]", minimum: 2
-        all("#duel-stake-#{@hugo.token} input[type=number]").first.set("2")
-        all("#duel-stake-#{@hugo.token} input[type=number]").last.set("1")
-        click_button "CHALLENGE"
-      end
-      assert_selector ".duel-sheet__waiting", text: "Waiting for Hugo"
-    end
-    push_streams
-
-    as(@hugo) do
-      assert_selector "#challenge-received dialog[open] .duel-stake__side", count: 2
-      assert_selector ".duel-stake__quantity", text: "×2"
-    end
-    assert_equal 2, mine.reload.reserved
-
+    challenge_hugo
     duel = Game::Duel.sole
+
     travel_to 61.seconds.from_now do
       Game::DuelDeadlineJob.perform_now(duel.token, 0)
     end
-    assert_equal [ "lapsed", 0 ], [ duel.reload.state, mine.reload.reserved ]
+    push_streams
+
+    as(@lea) do
+      assert_selector "#challenge-sent", text: "Hugo did not accept the challenge."
+      click_button "Challenge someone else"
+      within("#challenge-friend-sheet") { assert_button "CHALLENGE" }
+    end
+    assert_equal "lapsed", duel.reload.state
   end
 
-  def stake_and_accept
-    Game::Holding.create!(player_id: @lea.id, card_season_id: catalog_card_seasons(:portal_one).id, quantity: 2)
-    Game::Holding.create!(player_id: @hugo.id, card_season_id: catalog_card_seasons(:rare_card_one).id, quantity: 1)
+  test "closing the sheet of a live challenge cancels it" do
     open_duels_for(@lea, @hugo)
-    as(@lea) do
-      click_on "Challenge a friend"
-      wait_for_dialog_to_finish_opening("#challenge-friend-sheet")
-      within("#challenge-friend-sheet") do
-        choose "challenge-friend-#{@hugo.token}"
-        find("summary", text: "Add a stake").click
-        assert_selector "#duel-stake-#{@hugo.token} input[type=number]", minimum: 2
-        all("#duel-stake-#{@hugo.token} input[type=number]").first.set("2")
-        all("#duel-stake-#{@hugo.token} input[type=number]").last.set("1")
-        click_button "CHALLENGE"
-      end
-      assert_selector ".duel-sheet__waiting", text: "Waiting for Hugo"
-    end
-    push_streams
-    as(@hugo) do
-      wait_for_dialog_to_finish_opening("#challenge-received-dialog")
-      find_button("Accept").execute_script("this.click()")
-      assert_selector ".duel-sheet__waiting", text: "You accepted"
-    end
-    push_streams
-  end
-
-  test "the challenger sees the accepted deck's cards and launches the staked duel" do
-    stake_and_accept
+    challenge_hugo
+    duel = Game::Duel.sole
 
     as(@lea) do
-      assert_selector ".duel-challenge__card", count: 8
-      click_button "LAUNCH THE DUEL"
-      assert_selector "#duel-board"
+      within("#challenge-friend-sheet") { find(".modal__close").click }
+      assert_no_selector "#challenge-friend-sheet[open]"
     end
-    assert_equal "active", Game::Duel.sole.state
-    assert_equal 3, Game::Holding.where(player_id: [ @lea.id, @hugo.id ]).sum(:reserved)
+
+    eventually("the challenge is cancelled") { duel.reload.state == "cancelled" }
   end
 
-  test "the challenger withdraws an accepted staked challenge and both sides are released" do
-    stake_and_accept
-
-    as(@lea) do
-      click_button "Withdraw the challenge"
-      assert_no_selector ".duel-challenge__card"
-    end
-    assert_equal [ "cancelled", 0 ], [ Game::Duel.sole.state, Game::Holding.where(player_id: [ @lea.id, @hugo.id ]).sum(:reserved) ]
-  end
-
-  test "a trade played double or nothing reaches the proposer as a challenge and closes when the duel starts" do
+  test "a trade played as a duel: proposed by its receiver, accepted by its proposer, locked while the duel runs" do
     mine = Game::Holding.create!(player_id: @lea.id, card_season_id: catalog_card_seasons(:portal_one).id, quantity: 2)
     theirs = Game::Holding.create!(player_id: @hugo.id, card_season_id: catalog_card_seasons(:rare_card_one).id, quantity: 1)
     trade = Game::ProposeTrade.new.call(player: @hugo, recipient: @lea, offer: { theirs.card_season_id => 1 }, request: { mine.card_season_id => 1 }).value!
-    open_duels_for(@hugo)
+
     as(@lea) do
       sign_in_browser(@lea.steam_id)
       visit trade_path(token: trade.token, locale: :en)
-      click_button "Duel"
-      assert_selector ".duel-sheet__waiting", text: "Waiting for Hugo"
+      click_button "Propose a duel"
+      wait_for_dialog_to_finish_opening("#trade-duel-sheet")
+      within("#trade-duel-sheet") do
+        assert_selector ".modal__title", text: "Propose a duel to Hugo"
+        assert_selector "input[name=mode][value=live][disabled]", visible: :all
+        click_button "Propose the duel"
+      end
+      assert_selector ".trade-duel", text: "Duel proposed to Hugo"
+      assert_button "Withdraw the duel"
     end
-    push_streams
 
     as(@hugo) do
-      wait_for_dialog_to_finish_opening("#challenge-received-dialog")
-      assert_selector "#challenge-received-title", text: /lea offers double or nothing on your trade\./i
-      find_button("Accept").execute_script("this.click()")
-      assert_selector ".duel-sheet__waiting", text: "You accepted"
+      sign_in_browser(@hugo.steam_id)
+      visit trade_path(token: trade.token, locale: :en)
+      assert_selector ".trade-duel", text: "Duel proposed by Lea"
+      click_button "Accept the duel"
+      assert_selector ".trade-duel", text: "Duel in progress against Lea"
+      assert_selector ".trade-card__stake", text: "AT STAKE", minimum: 2
+      assert_no_button "Cancel the proposal"
     end
-    push_streams
 
-    as(@lea) do
-      click_button "LAUNCH THE DUEL"
-      assert_selector "#duel-board"
+    duel = Game::Duel.sole
+    assert_equal [ "active", "deferred", "duelled", 2 ], [ duel.state, duel.mode, trade.reload.status, Game::Holding.where(player_id: [ @lea.id, @hugo.id ]).sum(:reserved) ]
+  end
+
+  test "refusing a trade's duel hands the trade back to its receiver" do
+    mine = Game::Holding.create!(player_id: @lea.id, card_season_id: catalog_card_seasons(:portal_one).id, quantity: 2)
+    theirs = Game::Holding.create!(player_id: @hugo.id, card_season_id: catalog_card_seasons(:rare_card_one).id, quantity: 1)
+    trade = Game::ProposeTrade.new.call(player: @hugo, recipient: @lea, offer: { theirs.card_season_id => 1 }, request: { mine.card_season_id => 1 }).value!
+    Game::ChallengeFromTrade.new.call(player: @lea, trade_id: trade.id, days: 2).value!
+
+    as(@hugo) do
+      sign_in_browser(@hugo.steam_id)
+      visit trade_path(token: trade.token, locale: :en)
+      click_button "Refuse the duel"
+      assert_no_selector ".trade-duel"
+      assert_text "Waiting for Lea's answer."
     end
-    assert_equal [ "active", "duelled", 2 ], [ Game::Duel.sole.state, trade.reload.status, Game::Holding.where(player_id: [ @lea.id, @hugo.id ]).sum(:reserved) ]
+
+    assert_equal [ "cancelled", "open", 0 ], [ Game::Duel.sole.state, trade.reload.status, mine.reload.reserved ]
   end
 end

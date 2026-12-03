@@ -1,0 +1,14 @@
+<%# locals: (sheet:, friend:, checked:) %>
+<li class="duel-challenge__friend" data-reachable="<%= sheet.reachable?(friend) %>">
+  <label class="duel-choice">
+    <%= radio_button_tag :friend_token, friend.token, checked, id: "challenge-friend-#{friend.token}", required: true %>
+    <%= player_avatar(friend, class_name: "duel-choice__avatar") %>
+    <span class="duel-choice__text"><%= friend_name(friend) %></span>
+    <% if sheet.reachable?(friend) %><span class="duel-challenge__online"><%= t("duels.challenge.online") %></span><% end %>
+  </label>
+  <div class="duel-challenge__about">
+    <% record = sheet.head_to_head.fetch(friend.id) %>
+    <% unless record == Game::DuelRecord::NONE %><p class="duel-challenge__line"><%= head_to_head_line(record, friend) %></p><% end %>
+    <p class="duel-challenge__line"><%= seum_line(sheet.seum.fetch(friend.id), friend) %></p>
+  </div>
+</li>

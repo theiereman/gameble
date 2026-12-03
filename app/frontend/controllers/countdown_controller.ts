@@ -14,6 +14,7 @@ export default class extends Controller<HTMLElement> {
     refreshUrl: String,
     hours: Boolean,
     total: Number,
+    draining: Boolean,
   }
   static targets = ["clock", "segment"]
 
@@ -22,6 +23,7 @@ export default class extends Controller<HTMLElement> {
   declare readonly refreshUrlValue: string
   declare readonly hoursValue: boolean
   declare readonly totalValue: number
+  declare readonly drainingValue: boolean
   declare readonly clockTargets: HTMLElement[]
   declare readonly segmentTargets: HTMLElement[]
 
@@ -110,7 +112,8 @@ export default class extends Controller<HTMLElement> {
   private show(seconds: number): void {
     const clock = this.hoursValue ? formatDailyClock(seconds) : formatClock(seconds)
     this.clockTargets.forEach((target) => (target.textContent = clock))
-    const lit = litSegments(this.totalValue - seconds, this.totalValue, this.segmentTargets.length)
+    const shown = this.drainingValue ? seconds : this.totalValue - seconds
+    const lit = litSegments(shown, this.totalValue, this.segmentTargets.length)
     this.segmentTargets.forEach((segment, index) => segment.classList.toggle("gauge__segment--lit", index < lit))
   }
 

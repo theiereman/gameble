@@ -46,7 +46,7 @@ class PlayerStreamJob < ApplicationJob
 
   def accepted_duel_token(own)
     accepted = own.find { it[:kind] == "accepted" && it[:role] == "challenger" }
-    Game::Duel.where(id: accepted[:duel_id]).pick(:token) if accepted
+    Game::Duel.where(id: accepted[:duel_id], mode: "live").pick(:token) if accepted
   end
 
   def received(player, locals, locale) = (DuelChallenge.received(player, locale:) if locals[:received_changed])

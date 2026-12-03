@@ -58,30 +58,57 @@ class DuelChallengesControllerTest < ActionDispatch::IntegrationTest
     assert_equal chosen.token, Game::DuelSeat.find_by!(role: "challenger").deck_token
   end
 
-  test "the stake fields of one friend load on their own, and only the chosen friend's stake counts" do
-    view = Catalog::CardViews.call([ catalog_card_seasons(:portal_one).id ], locale: :en)
-    Game::Holding.create!(player_id: @lea.id, card_season_id: catalog_card_seasons(:portal_one).id, quantity: 2)
-    Game::Holding.create!(player_id: @hugo.id, card_season_id: catalog_card_seasons(:rare_card_one).id, quantity: 1)
+  test "sending reopens the Duels screen with the challenge waiting in its sheet, recalling the friend and the deck" do
     sign_in(@lea)
 
-    get duel_stake_path(friend_token: @hugo.token, locale: :en)
-    key = "#{view.values.first.id}--s#{view.values.first.season_number}"
-    assert_select "turbo-frame#duel-stake-#{@hugo.token} input[name='stakes[#{@hugo.token}][give][#{key}]'][max='2']"
-
-    post duel_challenges_path(locale: :en), params: { mode: "live", friend_token: @hugo.token, stakes: { "someone-else" => { give: { key => "2" } }, @hugo.token => { give: { key => "" } } } }
-    assert_empty Game::Duel.sole.stakes
-  end
-
-  test "sending opens the waiting page with its cancel button" do
-    sign_in(@lea)
-
-    post duel_challenges_path(locale: :en), params: { friend_token: @hugo.token }
+    post duel_challenges_path(locale: :en), params: { mode: "live", friend_token: @hugo.token }
 
     duel = Game::Duel.sole
-    assert_redirected_to duel_path(token: duel.token, locale: :en)
+    assert_redirected_to duels_path(locale: :en)
     follow_redirect!
-    assert_select ".duel-sheet__waiting [role=status]", /Waiting for/
-    assert_select "form[action='#{cancel_duel_challenge_path(token: duel.token, locale: :en)}'] input[name=move_number][value='0']"
+    assert_select "dialog#challenge-friend-sheet[open] turbo-frame#challenge-sent[data-url='#{duel_challenge_path(token: duel.token, locale: :en)}']"
+    assert_select "#challenge-sent .duel-sent__deck", "Lea secret deck"
+    assert_select "#challenge-sent [role=status]", /Waiting for/
+    assert_select "#challenge-sent [data-countdown-total-value='60']"
+    assert_select "#challenge-sent form[action='#{cancel_duel_challenge_path(token: duel.token, locale: :en)}'] input[name=move_number][value='0']"
+    assert_select "#challenge-friend-sheet form.duel-challenge[hidden]"
+  end
+
+  test "a deferred challenge waits two days in the sheet, and a live one still pending reopens it on the next visit" do
+    sign_in(@lea)
+
+    post duel_challenges_path(locale: :en), params: { mode: "deferred", days: "2", friend_token: @hugo.token }
+    follow_redirect!
+    assert_select "#challenge-sent .duel-sent__time", "2 days"
+    assert_select "#challenge-sent [data-countdown-total-value]", 0
+    get duels_path(locale: :en)
+    assert_select "dialog#challenge-friend-sheet[open]", 0
+
+    post duel_challenges_path(locale: :en), params: { mode: "live", friend_token: @hugo.token }
+    get duels_path(locale: :en)
+    assert_select "dialog#challenge-friend-sheet[open] #challenge-sent [role=status]", /Waiting for/
+  end
+
+  test "the waiting frame follows the answer: accepted, then not accepted once refused and lapsed, and only for the challenger" do
+    duel = challenge
+    sign_in(@hugo)
+    get duel_challenge_path(token: duel.token, locale: :en)
+    assert_response :forbidden
+
+    sign_in(@lea)
+    Game::AcceptChallenge.new.call(player: @hugo, token: duel.token, move_number: 0).value!
+    get duel_challenge_path(token: duel.token, locale: :en)
+    assert_select "turbo-frame#challenge-sent [role=status]", /accepted the challenge/
+    assert_select "turbo-frame#challenge-sent a[href='#{duel_path(token: duel.token, locale: :en)}']", "Join the duel"
+
+    refused = Game::ChallengeFriend.new.call(player: @lea, friend_token: @hugo.token, days: 1).value!
+    Game::RefuseChallenge.new.call(player: @hugo, token: refused.token, move_number: 0).value!
+    get duel_challenge_path(token: refused.token, locale: :en)
+    assert_select "turbo-frame#challenge-sent [role=status]", /Waiting for/
+    refused.update_columns(state: "lapsed")
+    get duel_challenge_path(token: refused.token, locale: :en)
+    assert_select "turbo-frame#challenge-sent [role=status]", /did not accept/
+    assert_select "turbo-frame#challenge-sent [data-action='click->challenge-sheet#again']"
   end
 
   test "a refused send goes back to the Duels screen with the reason" do
@@ -193,35 +220,5 @@ class DuelChallengesControllerTest < ActionDispatch::IntegrationTest
     post cancel_duel_challenge_path(token: duel.token, locale: :en), params: { move_number: 0 }
     assert_response :forbidden
     assert_equal "challenged", duel.reload.state
-  end
-
-  test "a staked send reserves the stake, and the friend's dialog shows both sides with rarity and price" do
-    mine = catalog_card_seasons(:portal_one)
-    theirs = catalog_card_seasons(:rare_card_one)
-    Game::Holding.create!(player_id: @lea.id, card_season_id: mine.id, quantity: 2)
-    Game::Holding.create!(player_id: @hugo.id, card_season_id: theirs.id, quantity: 1)
-    view = Catalog::CardViews.call([ mine.id, theirs.id ], locale: :en)
-    sign_in(@lea)
-
-    get duels_path(locale: :en)
-    assert_select "#challenge-friend-sheet details turbo-frame#duel-stake-#{@hugo.token}[loading=lazy][src='#{duel_stake_path(friend_token: @hugo.token, locale: :en)}']"
-
-    post duel_challenges_path(locale: :en), params: { mode: "live", friend_token: @hugo.token, stakes: { @hugo.token => {
-      give: { "#{view[mine.id].id}--s#{view[mine.id].season_number}" => "2" }, take: { "#{view[theirs.id].id}--s#{view[theirs.id].season_number}" => "1" } } } }
-
-    assert_equal 2, Game::Holding.find_by(player_id: @lea.id, card_season_id: mine.id).reserved
-    sign_in(@hugo)
-    get friends_path(locale: :en)
-    assert_select "#challenge-received .duel-stake__side", 2
-    assert_select "#challenge-received .duel-stake__quantity", text: "×2"
-  end
-
-  test "a staked send with an empty side goes back with the reason and writes nothing" do
-    sign_in(@lea)
-
-    post duel_challenges_path(locale: :en), params: { friend_token: @hugo.token, give: { "none--s1" => "1" } }
-
-    assert_redirected_to duels_path(locale: :en)
-    assert_equal 0, Game::Duel.count
   end
 end

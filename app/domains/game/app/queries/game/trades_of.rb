@@ -5,8 +5,13 @@ module Game
 
     Line = Data.define(:card_season_id, :quantity)
 
-    Row = Data.define(:id, :token, :friend, :friend_title, :own_title, :state, :outcome, :friend_side, :own_side, :expires_at, :ended_at, :revision) do
-      def open? = %i[yours theirs].include?(state)
+    OPEN_STATES = %i[yours theirs duel_received duel_sent in_duel].freeze
+
+    Row = Data.define(:id, :token, :friend, :friend_title, :own_title, :state, :outcome, :friend_side, :own_side, :expires_at, :ended_at, :revision,
+      :duel) do
+      def open? = OPEN_STATES.include?(state)
+      def waiting_on_you? = state == :yours || state == :duel_received || (state == :in_duel && duel&.your_turn)
+      def duel_proposable? = state == :yours && duel.nil? && friend_side.any? && own_side.any?
       def card_season_ids = (friend_side + own_side).map(&:card_season_id).uniq
     end
 
@@ -19,14 +24,11 @@ module Game
       return Result.new(yours: [], theirs: [], recent: []) unless player
 
       since = now - RECENT
-      trades = of(player).where("status = 'open' OR closed_at >= ?", since).to_a
+      trades = of(player).where("closed_at IS NULL OR closed_at >= ?", since).to_a
       rows = rows(player, trades, now)
       recent = rows.reject(&:open?).select { |row| row.ended_at >= since }.sort_by { |row| [ -row.ended_at.to_f, -row.id ] }
-      Result.new(
-        yours: rows.select { |row| row.state == :yours }.sort_by { |row| [ row.expires_at, row.id ] },
-        theirs: rows.select { |row| row.state == :theirs }.sort_by { |row| [ row.expires_at, row.id ] },
-        recent: recent.first(RECENT_LIMIT)
-      )
+      yours, theirs = rows.select(&:open?).sort_by { |row| [ row.expires_at, row.id ] }.partition(&:waiting_on_you?)
+      Result.new(yours:, theirs:, recent: recent.first(RECENT_LIMIT))
     end
 
     def self.find(player, token, now: Time.current)
@@ -47,6 +49,7 @@ module Game
       others = trades.map { |trade| other_id(trade, player) }.uniq
       friends = Accounts::Player.where(id: others, banned_at: nil).index_by(&:id)
       titles = ActiveProfileTitle.for_players([ player, *friends.values ])
+      duels = TradeDuels.for(player, trades)
 
       trades.filter_map do |trade|
         friend = friends[other_id(trade, player)]
@@ -56,10 +59,11 @@ module Game
         offer = lines.fetch("offer", [])
         request = lines.fetch("request", [])
         proposer = trade.proposer_id == player.id
-        state, outcome, ended_at = state_of(trade, player, now)
+        duel = duels[trade.id]
+        state, outcome, ended_at = state_of(trade, player, now, duel)
         Row.new(id: trade.id, token: trade.token, friend:, friend_title: titles[friend.id], own_title: titles[player.id], state:, outcome:,
           friend_side: proposer ? request : offer, own_side: proposer ? offer : request,
-          expires_at: trade.expires_at, ended_at:, revision: trade.revision)
+          expires_at: trade.expires_at, ended_at:, revision: trade.revision, duel:)
       end
     end
     private_class_method :rows
@@ -69,11 +73,14 @@ module Game
     end
     private_class_method :other_id
 
-    def self.state_of(trade, player, now)
+    def self.state_of(trade, player, now, duel)
       if trade.open?
         return [ :closed, "expired", trade.expires_at ] if trade.expired?(now)
+        return [ duel.by_you ? :duel_sent : :duel_received, nil, nil ] if duel&.proposed?
 
         [ trade.recipient_id == player.id ? :yours : :theirs, nil, nil ]
+      elsif trade.status == "duelled"
+        trade.closed_at ? [ :duelled, duel&.outcome == :won ? "won" : "lost", trade.closed_at ] : [ :in_duel, nil, nil ]
       elsif trade.status == "accepted"
         [ :concluded, "accepted", trade.closed_at ]
       else

@@ -35,7 +35,6 @@ module Game
     def self.wanted_kinds(duel, seats)
       case duel.state
       when "challenged" then seats[:opponent].status == "invited" ? { "opponent" => "received" } : {}
-      when "accepted" then { "challenger" => "to_launch" }
       when "active" then { duel.shooter => "your_shot" }
       when "lapsed" then { "challenger" => "lapsed" }
       when "finished" then { "challenger" => "finished", "opponent" => "finished" }

@@ -3,7 +3,6 @@ module Game
     CHALLENGE_STATES = %w[challenged accepted].freeze
     LAPSABLE = (CHALLENGE_STATES + %w[active]).freeze
     ACCEPT = 60.seconds
-    LAUNCH = 30.seconds
     DEFERRED_START = 48.hours
     DEFERRED_SHOT_DAYS = (1..3).freeze
     REMINDER = 2.hours

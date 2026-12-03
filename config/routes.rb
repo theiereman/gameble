@@ -122,13 +122,11 @@ Rails.application.routes.draw do
     post "duels/:token/seen" => "duel_seens#create", as: :duel_seen, constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
     post "duels/:token/passes" => "duel_passes#create", as: :duel_passes, constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
     post "duels/challenges" => "duel_challenges#create", as: :duel_challenges
-    # The cards a challenger can stake against one friend, loaded into the challenge sheet when its stake opens.
-    get "duels/stakes/:friend_token" => "duel_stakes#show", as: :duel_stake, constraints: { friend_token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
+    # A sent challenge as its waiting sheet shows it, reloaded as the friend answers.
+    get "duels/:token/challenge" => "duel_challenges#show", as: :duel_challenge, constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
     post "duels/:token/accept" => "duel_challenges#accept", as: :accept_duel_challenge, constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
     post "duels/:token/refuse" => "duel_challenges#decline", as: :refuse_duel_challenge, constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
     post "duels/:token/cancel" => "duel_challenges#cancel", as: :cancel_duel_challenge, constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
-    post "duels/:token/launch" => "duel_challenges#launch", as: :launch_duel, constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
-    post "duels/:token/withdraw" => "duel_challenges#withdraw", as: :withdraw_duel, constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
     # A player's goals, each named by its set: a kind and key, or a custom
     # set's token, never a position.
     post "library/goals" => "goals#create", as: :library_goals
@@ -267,6 +265,9 @@ Rails.application.routes.draw do
         post :decline
         post :cancel
         post :duel
+        post "duel/accept", action: :accept_duel, as: :accept_duel
+        post "duel/refuse", action: :refuse_duel, as: :refuse_duel
+        post "duel/withdraw", action: :withdraw_duel, as: :withdraw_duel
       end
     end
     post "trades/:token/seen" => "trade_seens#create", as: :trade_seen,

@@ -64,7 +64,7 @@ class DuelsControllerTest < ActionDispatch::IntegrationTest
     assert_equal 3, rows.size
     assert_equal [ "Les stars", "Les cultes", "L'équilibré" ], rows.map { it.at_css(".deck-row__name").text }
     assert_equal "/fr/duels/decks/#{game.token}", rows.first["href"]
-    assert_equal ", coût 64 sur 90", rows.first.at_css(".deck-row__head > .visually-hidden").text
+    assert_equal ", 64 crédits sur 90", rows.first.at_css(".deck-row__head > .visually-hidden").text
     assert_equal "64 / 90 crédits", rows.first.at_css(".deck-row__cost[aria-hidden=true]").text
     assert_equal "64 / 90", rows.first.at_css(".deck-row__credits").text
     assert_equal "Créé par le jeu", rows.first.at_css(".deck-row__note[aria-hidden=true]").text.strip

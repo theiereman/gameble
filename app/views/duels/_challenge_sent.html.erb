@@ -1,0 +1,60 @@
+<%# locals: (challenge:, deck:) %>
+<% name = friend_name(challenge.other) %>
+<% seconds = challenge.seconds_left %>
+<%= turbo_frame_tag "challenge-sent", target: "_top", class: "duel-sent",
+      data: { challenge_sheet_target: "frame", url: duel_challenge_path(token: challenge.token) } do %>
+  <dl class="duel-sent__recap">
+    <div class="duel-sent__fact">
+      <dt class="duel-challenge__legend"><%= t("duels.challenge.friend_legend") %></dt>
+      <dd class="duel-sent__value"><%= player_avatar(challenge.other, class_name: "duel-choice__avatar") if challenge.other %><%= name %></dd>
+    </div>
+    <div class="duel-sent__fact">
+      <dt class="duel-challenge__legend"><%= t("duels.challenge.deck_legend") %></dt>
+      <dd class="duel-sent__value">
+        <b class="duel-sent__deck"><%= deck&.name %></b>
+        <% if deck %><span class="duel-sent__hint"><%= t("duels.decks.cost", cost: deck.cost, budget: Game::DeckBuilder::BUDGET) %></span><% end %>
+      </dd>
+    </div>
+    <div class="duel-sent__fact">
+      <dt class="duel-challenge__legend"><%= t("duels.challenge.mode.label") %></dt>
+      <dd class="duel-sent__value">
+        <span class="<%= class_names("duel-sent__mode", "duel-sent__mode--live": !challenge.deferred?) %>"><%= t(challenge.deferred? ? "duels.challenge.mode.deferred" : "duels.challenge.mode.live") %></span>
+        <% if challenge.deferred? %><span class="duel-sent__hint"><%= t("duels.challenge.deferred.days", count: challenge.shot_days) %></span><% end %>
+      </dd>
+    </div>
+  </dl>
+  <% if challenge.pending? %>
+    <div class="duel-sent__wait">
+      <p class="duel-sent__line" role="status"><%= t("duels.challenge.waiting", name:) %></p>
+      <% if challenge.deferred? %>
+        <p class="duel-sent__clock">
+          <b class="duel-sent__time duel-sent__time--calm"><%= t("duels.challenge.deferred.days_short", count: (seconds / 1.day.to_f).ceil) %></b>
+          <span class="duel-sent__caption"><%= t("duels.challenge.sent.to_answer") %></span>
+        </p>
+      <% else %>
+        <div class="duel-sent__clock" data-controller="countdown" data-countdown-seconds-value="<%= seconds %>" data-countdown-refresh-value="false"
+             data-countdown-total-value="<%= Game::DuelClock::ACCEPT.to_i %>" data-countdown-draining-value="true">
+          <b class="duel-sent__time" data-countdown-target="clock"><%= format_remaining(seconds) %></b>
+          <span class="duel-sent__caption"><%= t("duels.challenge.sent.to_answer") %></span>
+          <%= render GaugeComponent.new(lit: GaugeComponent.lit(seconds, Game::DuelClock::ACCEPT.to_i, segments: 12), segments: 12,
+                class: "duel-sent__gauge", segment_data: { countdown_target: "segment" }) %>
+        </div>
+      <% end %>
+    </div>
+    <%= tag.span class: "duel-sent__cancel", data: ({ challenge_sheet_target: "cancel" } unless challenge.deferred?) do %>
+      <%= render ButtonComponent.new(variant: :secondary, href: cancel_duel_challenge_path(token: challenge.token), method: :post, params: { move_number: challenge.move_number }) do %><%= t("duels.challenge.cancel") %><% end %>
+    <% end %>
+  <% elsif challenge.started? %>
+    <p class="duel-sent__line" role="status"><%= t("duels.challenge.sent.accepted", name:) %></p>
+    <% if challenge.deferred? %>
+      <span hidden data-challenge-sheet-target="done"></span>
+    <% else %>
+      <%= render ButtonComponent.new(href: duel_path(token: challenge.token)) do %><%= t("duels.challenge.sent.join") %><% end %>
+    <% end %>
+  <% else %>
+    <p class="duel-sent__line" role="status"><%= t("duels.challenge.sent.not_accepted", name:) %></p>
+    <span class="duel-sent__again" data-action="click->challenge-sheet#again">
+      <%= render ButtonComponent.new do %><%= t("duels.challenge.sent.again") %><% end %>
+    </span>
+  <% end %>
+<% end %>

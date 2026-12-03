@@ -6,20 +6,14 @@
     <%= render PanelComponent.new(brackets: true, class: "modal__panel") do %>
       <span class="modal__handle" aria-hidden="true"></span>
       <div class="modal__head">
-        <p id="challenge-received-title" class="modal__title"><%= challenge.double_or_nothing? ? t("duels.challenge.received.double_or_nothing", name:) : t("duels.challenge.received.title") %></p>
+        <p id="challenge-received-title" class="modal__title"><%= t("duels.challenge.received.title") %></p>
       </div>
       <p id="challenge-received-text" class="duel-sheet__line"><%= t("duels.challenge.received.text", name:) %></p>
       <%= render "duels/challenge_cards", challenge:, name: name %>
       <% if challenge.other %><p class="duel-sheet__line"><%= seum_line(challenge.seum, challenge.other) %></p><% end %>
-      <% if challenge.staked? %>
-        <div class="duel-stake">
-          <%= render "duels/stake_side", label: t("duels.challenge.stake.theirs", name:), entries: challenge.theirs_staked %>
-          <%= render "duels/stake_side", label: t("duels.challenge.stake.yours"), entries: challenge.mine_staked %>
-        </div>
-      <% end %>
       <div class="duel-dialog__form">
         <%= render ButtonComponent.new(href: accept_duel_challenge_path(token: challenge.token), method: :post, params: { move_number: challenge.move_number }) do %><%= t("duels.challenge.received.accept") %><% end %>
-        <%= render ButtonComponent.new(variant: :secondary, href: refuse_duel_challenge_path(token: challenge.token), method: :post, params: { move_number: challenge.move_number }) do %><%= t("duels.challenge.received.refuse") %><% end %>
+        <%= render ButtonComponent.new(variant: :danger, href: refuse_duel_challenge_path(token: challenge.token), method: :post, params: { move_number: challenge.move_number }) do %><%= t("duels.challenge.received.refuse") %><% end %>
       </div>
     <% end %>
   </dialog>

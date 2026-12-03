@@ -66,6 +66,7 @@ module Game
 
     def shot_published(event, duel, seats)
       data = { duel_id: duel.id, challenger_id: seats[:challenger].player_id, opponent_id: seats[:opponent].player_id }
+      data[:trade_id] = duel.trade_id if duel.trade_id
       DuelNotice.follow(duel, seats)
       publish(event.new(data:), stream_name: Operation.stream_name(seats[:challenger].player_id))
     end

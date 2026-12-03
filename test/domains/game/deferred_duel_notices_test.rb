@@ -48,15 +48,6 @@ class Game::DeferredDuelNoticesTest < ActiveSupport::TestCase
     assert_empty lines(@lea)
   end
 
-  test "a staked acceptance tells the challenger to launch" do
-    Game::DuelNotice.where(duel_id: @duel.id).delete_all
-    @duel.update!(state: "accepted")
-    Game::DuelNotice.follow(@duel, @duel.seats.index_by { it.role.to_sym })
-
-    assert_equal [ :to_launch ], lines(@lea).map(&:kind)
-    assert_empty lines(@hugo)
-  end
-
   test "a lapsed challenge tells its sender, and a read line is hidden through its key" do
     travel 49.hours
     Game::SweepDuelDeadlinesJob.perform_now

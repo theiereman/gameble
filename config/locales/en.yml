@@ -2144,27 +2144,22 @@ en:
       online: Online
       received:
         accept: Accept
-        double_or_nothing: "%{name} offers double or nothing on your trade."
         cards: "%{name}'s 8 cards"
         refuse: Refuse
         text: "%{name} challenges you to a duel. Answer within 60 seconds."
         title: Challenge received
       send: CHALLENGE
+      sent:
+        accepted: "%{name} accepted the challenge."
+        again: Challenge someone else
+        join: Join the duel
+        not_accepted: "%{name} did not accept the challenge."
+        to_answer: to answer
       sheet_title: Challenge a friend
-      stake:
-        accepted_by: "%{name} accepted with this deck. Start the duel or withdraw."
-        launch: LAUNCH THE DUEL
-        mine_legend: Cards you stake
-        open: Add a stake
-        theirs: "%{name}'s stake"
-        theirs_legend: "Cards you ask %{name} to stake"
-        withdraw: Withdraw the challenge
-        yours: Your stake
-        you_accepted: "You accepted. %{name} will start the duel."
       waiting: "Waiting for %{name} to answer…"
     decks:
-      cost: Cost %{cost} / %{budget}
-      cost_spoken: ", cost %{cost} of %{budget}"
+      cost: "%{cost} / %{budget} credits"
+      cost_spoken: ", %{cost} credits of %{budget}"
       count: "%{count} / %{max}"
       credits_html: "%{figure} credits"
       draft: ", incomplete, %{count} of %{total}"
@@ -2519,6 +2514,7 @@ en:
       stake_unavailable: This stake is not available right now.
       in_duel: This trade is waiting on a duel. It reopens if the duel does not start.
       open_request: Both sides of a trade need cards to play it as a duel.
+      duel_played: 'This trade was already played as a duel: it cannot be played a second time.'
       deck_not_ready: "A draft cannot play: it needs 8 cards."
       not_your_move: This move is no longer yours to play.
       seum_unavailable: Your seum is not available for this shot.
@@ -5602,7 +5598,6 @@ en:
       duel_received: "%{name} challenges you to a deferred duel."
       duel_reminder: "Two hours left to answer %{name}'s shot."
       duel_resume: "Your duel against %{name} awaits your return."
-      duel_to_launch: "%{name} accepted your challenge. Start the duel."
       duel_your_shot: "%{name} has shot. It is your turn."
       empty: Nothing new for now.
       invitation: "%{name} invites you to be friends."
@@ -5870,8 +5865,7 @@ en:
       cancel: Cancel the proposal
       counter: Counter
       decline: Decline
-      duel: Duel
-      duel_label: Offer %{name} double or nothing in a duel
+      duel: Propose a duel
       send: Send the proposal
       send_counter: Send the counter-proposal
       undo: Discard the changes
@@ -5889,6 +5883,13 @@ en:
     board:
       choose: Choose the cards on each side.
       closed: Trade closed.
+      duelled: Trade settled in a duel.
+      locked:
+        one: The card is locked until the end of the duel. The trade can no longer be changed or cancelled.
+        other: All %{count} cards are locked until the end of the duel. The trade can no longer be changed or cancelled.
+      winner_takes:
+        one: The winner takes the card.
+        other: The winner takes all %{count} cards.
       concluded: Trade done.
       days:
         one: "%{count} d"
@@ -5910,6 +5911,12 @@ en:
     chip:
       closed: Closed
       concluded: Done
+      duel_received: Duel?
+      duel_sent: Waiting
+      duelled:
+        lost: Lost
+        won: Won
+      in_duel: In a duel
       draft: Draft
       editing: Editing
       theirs: Waiting
@@ -5924,6 +5931,48 @@ en:
       trade_with: Trade with %{name}
     closed:
       settings: SETTINGS
+    duel:
+      actions:
+        accept: Accept the duel
+        board: See the duel board
+        change_deck: Change
+        play: Play
+        propose: Propose the duel
+        refuse: Refuse the duel
+        replay: Watch the duel again
+        withdraw: Withdraw the duel
+      deck_sheet_title: Accept %{name}'s duel
+      deferred:
+        one: Deferred duel · %{count} day per shot
+        other: Deferred duel · %{count} days per shot
+      draw_rule: 'Draw: the trade stays open'
+      draw_theirs: 'The bet is off: nobody loses a card. Your offer is waiting for %{name}''s answer again.'
+      draw_yours: 'The bet is off: nobody loses a card. %{name}''s offer is open again, your turn to answer.'
+      final_lives: 'Final lives: you %{mine}, %{name} %{theirs}'
+      left: "%{time} left to shoot"
+      lives: 'Lives: you %{mine}, %{name} %{theirs}'
+      offer:
+        one: "%{name} offers to play this trade as a duel instead of accepting it. Each side stakes its own cards; the winner takes the card."
+        other: "%{name} offers to play this trade as a duel instead of accepting it. Each side stakes its own cards; the winner takes all %{count} cards."
+      outcome:
+        draw: Draw against %{name}
+        lost: Defeat against %{name}
+        won: Victory against %{name}
+      over: End of the duel
+      proposed_by: Duel proposed by %{name}
+      proposed_to: Duel proposed to %{name}
+      refuse_note: 'Refusing the duel hands the trade back to %{name}: they can still accept it, counter it or decline it.'
+      running: Duel in progress against %{name}
+      settled:
+        lost: "%{name} wins the bet: your cards join their collection, and they keep their own."
+        won: 'You win the bet: %{name}''s cards join your collection and you keep your own.'
+      sheet_title: Propose a duel to %{name}
+      shot: Shot %{number}
+      their_turn: "%{name}'s turn"
+      waiting: Waiting for %{name}'s answer. If they accept, the deferred duel starts and the trade settles at its end.
+      withdraw_note: "%{name}'s offer comes back as it was: you can accept it, counter it or decline it."
+      your_deck: You will play with your deck %{deck}.
+      your_turn: Your turn
     declined:
       text: Your answer was sent to %{name}.
       title: Trade declined
@@ -5942,7 +5991,14 @@ en:
       cancelled: cancelled %{age}
       declined: declined %{age}
       expired: expired %{age}
+      lost: lost in a duel %{age}
+      won: won in a duel %{age}
     row:
+      duel_proposed:
+        one: duel proposed · expires in %{count} d
+        other: duel proposed · expires in %{count} d
+      duel_their_turn: duel · %{name}'s turn
+      duel_your_turn: duel · your turn
       expires:
         one: expires in %{count} d
         other: expires in %{count} d
@@ -5972,6 +6028,13 @@ en:
         other: "%{count} reserved"
       you_give: You give
       you_received: You received
+      friend_stake: "%{name}'s stake"
+      your_stake: Your stake
+      you_won: You won
+      you_keep: You keep
+      friend_keeps: "%{name} keeps"
+      you_lost: You lost
+      at_stake: At stake
       yours_to_choose: Yours to choose
     suggestions:
       card: "%{title} (%{goals})"

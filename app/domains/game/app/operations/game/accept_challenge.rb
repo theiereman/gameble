@@ -3,46 +3,33 @@ module Game
     include DuelChallenging
     include TradeSteps
 
-    def call(player:, token:, move_number:, first: engine::ROLES[SecureRandom.random_number(engine::ROLES.size)])
+    def call(player:, token:, move_number:, deck_token: nil, first: engine::ROLES[SecureRandom.random_number(engine::ROLES.size)])
       player = step require_player(player)
       duel = step seated_duel(player, token)
 
       transaction do
         duel, seats = lock_duel(duel)
         step answerable(duel, seats, player, move_number)
-        deck = step FrozenDeck.for(player)
-        staked = DuelStake.exists?(duel_id: duel.id)
-        staked ? step(accept_stake(duel, seats, player, deck)) : start(duel, seats, first, deck:)
-        step duel_published(staked ? DuelStakeAccepted : DuelChallengeAccepted, player, duel, seats)
-        enqueue_deadline(duel) if staked
+        deck = step FrozenDeck.for(player, deck_token:)
+        step stake_trade(duel, seats, player) if duel.trade_id
+        start(duel, seats, first, deck:)
+        step duel_published(DuelChallengeAccepted, player, duel, seats)
         duel
       end
     end
 
     private
 
-    def accept_stake(duel, seats, player, deck)
-      now = Time.current
-      mine = DuelStake.where(duel_id: duel.id, side: "opponent")
-      step(duel.trade_id ? offer_still_held(duel, now) : reserve_own_side(mine, player, now))
-      mine.update_all(reserved_at: now, updated_at: now)
-      duel.update!(state: "accepted", opponent_cards: snapshot(deck), move_number: next_move(duel), move_deadline_at: duel.deferred? ? duel.move_deadline_at : now + DuelClock::LAUNCH)
-      seats[:opponent].update!(deck_token: deck.deck_token)
-      Success()
-    end
+    def stake_trade(duel, seats, player)
+      return Failure(:stake_unavailable) if Market::TiedAccounts.call(player).include?(seats[:challenger].player_id)
 
-    def reserve_own_side(mine, player, now)
-      lines = mine.order(:card_season_id).to_h { [ it.card_season_id, it.quantity ] }
-      holdings = TradeLocks.holdings(player.id, lines.keys)
-      return Failure(:stake_unavailable) if enough_copies(lines, holdings).failure?
-
-      reserve(lines, holdings, now)
-      Success()
-    end
-
-    def offer_still_held(duel, now)
       trade = Trade.find(duel.trade_id)
-      trade.open? && trade.revision == duel.trade_revision && !trade.expired?(now) ? Success() : Failure(:trade_changed)
+      now = Time.current
+      return Failure(:trade_changed) unless trade.open? && trade.revision == duel.trade_revision && !trade.expired?(now)
+
+      DuelStake.where(duel_id: duel.id, side: "opponent").update_all(reserved_at: now, updated_at: now)
+      trade.update!(status: "duelled")
+      Success()
     end
   end
 end

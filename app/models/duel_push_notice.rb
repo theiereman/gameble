@@ -1,5 +1,5 @@
 module DuelPushNotice
-  EVENTS = [ Game::DuelChallengeSent, Game::DuelChallengeAccepted, Game::DuelStakeAccepted, Game::DuelShotPlayed, Game::DuelShotReminded,
+  EVENTS = [ Game::DuelChallengeSent, Game::DuelChallengeAccepted, Game::DuelShotPlayed, Game::DuelShotReminded,
     Game::DuelChallengeLapsed, Game::DuelFinished ].freeze
 
   class << self
@@ -14,7 +14,7 @@ module DuelPushNotice
       seats = duel.seats.index_by(&:role)
       case event
       when Game::DuelChallengeSent then to(seats, "opponent", "duel_received")
-      when Game::DuelChallengeAccepted, Game::DuelStakeAccepted then to(seats, "challenger", "duel_accepted")
+      when Game::DuelChallengeAccepted then to(seats, "challenger", "duel_accepted")
       when Game::DuelShotPlayed then to(seats, duel.shooter, "duel_your_shot")
       when Game::DuelShotReminded then to(seats, duel.shooter, "duel_reminder")
       when Game::DuelChallengeLapsed then to(seats, "challenger", "duel_lapsed")
