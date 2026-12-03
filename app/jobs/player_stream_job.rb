@@ -20,6 +20,7 @@ class PlayerStreamJob < ApplicationJob
         balance: (Game::Market::Balance.call(player) if own.any? { it[:balance] }),
         outbid: (Game::Market::OutbidCount.call(player) if exchanges_changed),
         duels_active: (Game::DuelInProgress.badge(player) if topics.include?("duels")),
+        bank: (Game::BankSummary.reserve(player) if own.any? { it[:capsules] }),
         pending: (pending_for(player) if invitations_changed || rewards_changed),
         achievements: own.filter_map { it[:achievement] }.uniq,
         card_backs: own.filter_map { it[:card_back] }.uniq,

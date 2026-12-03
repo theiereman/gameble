@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { describe, expect, it } from "vitest"
 import {
+  STREAM_BANK_ACTION,
   STREAM_EVENT_ACTION,
   STREAM_FOCUS_ACTION,
   STREAM_RELOAD_ACTION,
@@ -72,6 +73,23 @@ describe("the gameble-event stream action", () => {
     action.call(streamElement({}))
 
     expect(seen).toEqual([])
+  })
+})
+
+describe("the gameble-bank stream action", () => {
+  it("raises the bank change with the server's figures and forgets cached pages", () => {
+    const target = new EventTarget()
+    const seen: unknown[] = []
+    let cleared = 0
+    target.addEventListener("gameble:bank-changed", (event) => seen.push((event as CustomEvent).detail))
+    const turbo = { StreamActions: {} as Record<string, StreamAction>, cache: { clear: () => void cleared++ } }
+    registerStreamActions(turbo, target)
+
+    turbo.StreamActions[STREAM_BANK_ACTION]?.call(streamElement({ bank: '{"available":2,"special":1}' }))
+    turbo.StreamActions[STREAM_BANK_ACTION]?.call(streamElement({}))
+
+    expect(seen).toEqual([{ available: 2, special: 1 }])
+    expect(cleared).toBe(1)
   })
 })
 

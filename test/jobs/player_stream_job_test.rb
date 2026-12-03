@@ -118,6 +118,22 @@ class PlayerStreamJobTest < ActiveSupport::TestCase
     end
   end
 
+  test "a capsule notice sends the bank's figures to the capsule counters, with the bank signal" do
+    PlayerStreamJob.perform_now([ { player_id: @hugo.id, topic: "bank", capsules: true } ])
+
+    english = received(@hugo, :en)
+    figures = JSON.parse(streams(english, "gameble-bank").sole["bank"])
+    assert_equal Game::BankSummary.reserve(@hugo).values_at(:available, :special), figures.values_at("available", "special")
+    assert_equal [ "bank-updated" ], streams(english, "gameble-event").map { it["event"] }
+    assert_empty streams(english, "update")
+  end
+
+  test "a bank notice without capsules, as a bonus collected elsewhere, sends the signal alone" do
+    PlayerStreamJob.perform_now([ { player_id: @hugo.id, topic: "bank" } ])
+
+    assert_empty streams(received(@hugo, :en), "gameble-bank")
+  end
+
   test "a market notice sends the market signal once and the trades badges" do
     PlayerStreamJob.perform_now([ { player_id: @hugo.id, topic: "market" }, { player_id: @hugo.id, topic: "market" } ])
 

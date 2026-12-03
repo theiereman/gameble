@@ -10,6 +10,9 @@
   <%= turbo_stream.update "tab-duels-badge", partial: "shell/tab_duels_badge", locals: { count: duels_active } %>
   <%= turbo_stream.update "menu-duels-badge", partial: "pages/menu_duels_badge", locals: { count: duels_active } %>
 <% end %>
+<% if bank %>
+  <%= turbo_stream_action_tag "gameble-bank", bank: bank_changed_json(bank) %>
+<% end %>
 <% unless invitations.nil? %>
   <%= turbo_stream.update "player-menu-invitations-badge", partial: "pages/menu_invitations_badge", locals: { invitations: } %>
 <% end %>

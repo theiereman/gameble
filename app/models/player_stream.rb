@@ -17,9 +17,10 @@ module PlayerStream
     Game::DuelChallengeRefused => "refused", Game::DuelChallengeCancelled => "cancelled", Game::DuelFinished => "finished"
   }.freeze
   DUEL_EVENTS = DUEL_KINDS.keys.freeze
+  DUEL_TURN_EVENTS = [ Game::DuelShotPlayed, Game::DuelShotReminded ].freeze
   EVENTS = (TRADE_EVENTS + SEEN_EVENTS + INVITATION_EVENTS + FRIENDSHIP_EVENTS +
     [ Game::AchievementUnlocked, Game::AchievementClaimed, Game::CardBackUnlocked, Game::DailyBonusCollected ] + BALANCE_EVENTS + MARKET_EVENTS +
-    DUEL_EVENTS).freeze
+    DUEL_EVENTS + DUEL_TURN_EVENTS).freeze
   CUT_OFF_EVENTS = [ Accounts::PlayerDeleted, Accounts::PlayerBanned ].freeze
   PRIVACY_EVENTS = [ Accounts::VisibilityChanged ].freeze
 
@@ -54,8 +55,12 @@ module PlayerStream
         [ data[:proposer_id], data[:recipient_id] ].map { trades_notice(it) }
       when *SEEN_EVENTS
         [ trades_notice(data[:player_id]) ]
+      when Game::DuelFinished
+        duel_notices(event) + capsule_notices(data)
       when *DUEL_EVENTS
         duel_notices(event)
+      when *DUEL_TURN_EVENTS
+        turn_notices(event)
       when Game::InvitationAccepted
         [ friends_notice(data[:sender_id]).merge(friend_id: data[:recipient_id]), friends_notice(data[:recipient_id]) ]
       when Game::InvitationSent, Game::InvitationCancelled
@@ -117,6 +122,25 @@ module PlayerStream
       end
       notices + (data[:trade_id] ? seats.values.compact.map { trades_notice(it) } : [])
     end
+
+    def turn_notices(event)
+      duel = duel_of(event.data)
+      return [] unless duel&.deferred?
+
+      roles = event.is_a?(Game::DuelShotReminded) ? [ duel.shooter ] : %w[challenger opponent]
+      event.data.values_at(*roles.map { :"#{it}_id" }).compact.map { duels_notice(it) }
+    end
+
+    def capsule_notices(data)
+      duel = duel_of(data)
+      return [] unless duel&.capsule == Game::DuelCapsule::GRANTED
+
+      [ { player_id: data[:"#{duel.result}_id"], topic: "bank", capsules: true } ]
+    end
+
+    def duel_of(data) = Game::DuelsById.call([ data[:duel_id] ]).first
+
+    def duels_notice(player_id) = { player_id:, topic: "duels" }
 
     def trades_notice(player_id) = { player_id:, topic: "trades" }
 
