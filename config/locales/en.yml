@@ -5557,6 +5557,11 @@ en:
       features: "New"
       fixes: "Fixes"
   shell:
+    confirm_dialog:
+      title: Please confirm
+      confirm: Confirm
+      cancel: Cancel
+      close: Close
     release_reminder:
       label: "Release notes reminder"
       message: "Production runs %{version} and players have no note for it."

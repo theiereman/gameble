@@ -20,6 +20,7 @@
 
     <%= render "shell/tab_bar" unless back_office_page? || content_for?(:public_page) || content_for?(:no_tab_bar) || hotwire_native_app? %>
     <%= render "shell/toasts" %>
+    <%= render "shell/confirm_dialog" %>
     <%= player_stream_tag %>
     <% if current_player && !back_office_page? %><div id="challenge-received"><%= render "duels/challenge_received", challenge: shell_received_challenge %></div><% end %>
     <%= render "shell/market_status" if current_player && !back_office_page? %>

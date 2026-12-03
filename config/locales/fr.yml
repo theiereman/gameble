@@ -135,6 +135,11 @@ fr:
       features: "Nouveautés"
       fixes: "Corrections"
   shell:
+    confirm_dialog:
+      title: "Confirmation"
+      confirm: "Confirmer"
+      cancel: "Annuler"
+      close: "Fermer"
     release_reminder:
       label: "Rappel des notes de version"
       message: "La production tourne %{version} et les joueurs n'ont aucune note pour elle."

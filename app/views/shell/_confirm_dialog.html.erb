@@ -1,0 +1,19 @@
+<dialog id="confirm-dialog" class="modal" aria-labelledby="confirm-dialog-title" aria-describedby="confirm-dialog-text"
+        data-controller="dialog" data-action="click->dialog#closeOnScrim">
+  <%= render PanelComponent.new(brackets: true, class: "modal__panel") do %>
+    <span class="modal__handle" aria-hidden="true"></span>
+    <div class="modal__head">
+      <p id="confirm-dialog-title" class="modal__title"><%= t("shell.confirm_dialog.title") %></p>
+      <button type="button" class="modal__close" aria-label="<%= t("shell.confirm_dialog.close") %>" data-action="dialog#close">
+        <%= pixel_icon("close", class: "modal__close-icon") %>
+      </button>
+    </div>
+    <form method="dialog" class="confirm-dialog">
+      <p id="confirm-dialog-text" class="confirm-dialog__text" data-confirm-message></p>
+      <div class="confirm-dialog__actions">
+        <%= tag.button t("shell.confirm_dialog.confirm"), type: :submit, value: "confirm", class: "button button--primary" %>
+        <%= tag.button t("shell.confirm_dialog.cancel"), type: :submit, value: "cancel", class: "button button--secondary" %>
+      </div>
+    </form>
+  <% end %>
+</dialog>

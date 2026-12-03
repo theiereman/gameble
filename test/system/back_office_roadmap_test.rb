@@ -56,13 +56,11 @@ class BackOfficeRoadmapTest < ApplicationSystemTestCase
     within(milestone_row("new-1")) { assert_selector "button[disabled]", text: /move the milestone up/i }
 
     within(own_fields(milestone_row(@beta.token))) { fill_in "English wording", with: "Beta renamed" }
-    within(story_row(@story.token)) do
-      dismiss_confirm { click_on "Remove the story" }
-    end
+    within(story_row(@story.token)) { click_on "Remove the story" }
+    within("#confirm-dialog") { click_on "Cancel" }
     assert_selector "[data-roadmap-row=story][data-key='#{@story.token}']"
-    within(story_row(@story.token)) do
-      accept_confirm { click_on "Remove the story" }
-    end
+    within(story_row(@story.token)) { click_on "Remove the story" }
+    within("#confirm-dialog") { click_on "Confirm" }
     assert_no_selector "[data-roadmap-row=story][data-key='#{@story.token}']"
     assert_equal 1, Catalog::RoadmapStory.count
 

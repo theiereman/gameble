@@ -292,3 +292,23 @@ a.button--link::after {
   display: flex;
   justify-content: center;
 }
+
+/* The one confirmation the app asks before an action: the question, then Confirm beside Cancel. */
+.confirm-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  margin: 0;
+}
+
+.confirm-dialog__text {
+  margin: 0;
+  color: var(--color-text);
+  font: var(--font-body);
+}
+
+.confirm-dialog__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}

@@ -1,3 +1,6 @@
+import { holdBack, releaseBack } from "./back_hold"
+import { askConfirmation } from "./confirm_dialog"
+
 // Asks before a page with unsaved changes is left: closing or reloading the tab, a Turbo visit, or the browser's Back.
 export class LeaveGuard {
   private leaving = false
@@ -11,13 +14,13 @@ export class LeaveGuard {
   connect(): void {
     window.addEventListener("beforeunload", this.warnUnload)
     document.addEventListener("turbo:before-visit", this.warnVisit)
-    window.addEventListener("popstate", this.warnBack, true)
+    holdBack(this.warnBack)
   }
 
   disconnect(): void {
     window.removeEventListener("beforeunload", this.warnUnload)
     document.removeEventListener("turbo:before-visit", this.warnVisit)
-    window.removeEventListener("popstate", this.warnBack, true)
+    releaseBack(this.warnBack)
   }
 
   release(): void {
@@ -43,20 +46,31 @@ export class LeaveGuard {
 
   private warnVisit = (event: Event): void => {
     if (!this.pending()) return
-    if (window.confirm(this.message())) this.leaving = true
-    else event.preventDefault()
+    event.preventDefault()
+    const { url } = (event as CustomEvent<{ url: string }>).detail
+    void askConfirmation(this.message()).then((leave) => {
+      if (!leave) return
+      this.leaving = true
+      window.Turbo.visit(url)
+    })
   }
 
-  // Back first lands on the stop pushed at the first change; a capturing listener runs before Turbo's own.
-  private warnBack = (event: PopStateEvent): void => {
-    if (!this.backStop) return
+  // Back first lands on the stop pushed at the first change; the stop goes back up while the player answers.
+  private warnBack = (): boolean => {
+    if (!this.backStop) return false
     this.backStop = false
-    event.stopImmediatePropagation()
-    if (this.pending() && !window.confirm(this.message())) {
-      this.changed()
-      return
+    if (!this.pending()) {
+      this.leaving = true
+      history.back()
+      return true
     }
-    this.leaving = true
-    history.back()
+    this.changed()
+    void askConfirmation(this.message()).then((leave) => {
+      if (!leave) return
+      this.leaving = true
+      this.backStop = false
+      history.go(-2)
+    })
+    return true
   }
 }

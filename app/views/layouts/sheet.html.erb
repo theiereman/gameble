@@ -9,6 +9,7 @@
       <%= yield %>
     </main>
     <%= render "shell/toasts" %>
+    <%= render "shell/confirm_dialog" %>
     <% if hotwire_native_app? %><div hidden data-controller="bridge--haptics"></div><% end %>
   </body>
 </html>
