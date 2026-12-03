@@ -1896,6 +1896,7 @@ en:
       advance: ◀ ADVANCE
       retreat: RETREAT ▶
       collection: All your cards
+      cost: COST
       empty_collection: No card in your collection yet.
       sort_prefix: Sort
       sorts_label: Sort the collection
@@ -1912,7 +1913,7 @@ en:
         confirm: Delete
         text: The cards stay in your collection.
       strings:
-        budget: "Cost %{cost} / 90"
+        budget: "Cost %{cost} / 90 · %{left} left"
         cost: "Cost %{cost}"
         advance_named: Move %{card} forward
         retreat_named: Move %{card} back
@@ -2242,9 +2243,16 @@ en:
       result:
         best: Best shot
         kicker: End of the duel
-        lives: "%{mine} – %{theirs}"
+        lives_after: HP after the shot
         replay: PLAY AGAIN
         shots: Shots
+        tally:
+          accuracy: Accuracy
+          average_chance: Average chance
+          damage: HP taken off
+          heading: The duel in numbers
+          hits: Hits
+          shots: Shots
       shoot: SHOOT
       shoot_at: "SHOOT AT %{card}"
       sides:

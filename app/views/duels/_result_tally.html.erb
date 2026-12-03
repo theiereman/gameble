@@ -1,0 +1,34 @@
+<%# locals: (board:, name:) %>
+<% mine = board.tally(mine: true) %>
+<% theirs = board.tally(mine: false) %>
+<%= render PanelComponent.new(tag: :section, class: "duel-tally", aria: { labelledby: "duel-tally-heading" }) do %>
+  <h3 id="duel-tally-heading" class="duel-result__kicker"><%= t("duels.shooting.result.tally.heading") %></h3>
+  <table class="duel-tally__table">
+    <thead>
+      <tr>
+        <th scope="col" class="duel-tally__side" data-owner="mine"><%= t("duels.shooting.you") %></th>
+        <td></td>
+        <th scope="col" class="duel-tally__side" data-owner="theirs"><%= name %></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% [ [ :shots, :shots ], [ :hits, :hits ], [ :accuracy, :accuracy_percent ], [ :average_chance, :average_chance_percent ], [ :damage, :damage_dealt ] ].each do |key, field| %>
+        <% ours = mine.public_send(field) %>
+        <% yours = theirs.public_send(field) %>
+        <% percent = field.to_s.end_with?("percent") %>
+        <% top = percent ? 100 : [ ours, yours, 1 ].max %>
+        <tr>
+          <td class="duel-tally__value" data-owner="mine" data-ahead="<%= ours > yours %>">
+            <%= percent ? t("duels.shooting.figure.chance", percent: ours) : ours %>
+            <progress class="duel-tally__bar" max="<%= top %>" value="<%= ours %>" aria-hidden="true"></progress>
+          </td>
+          <th scope="row" class="duel-tally__label"><%= t("duels.shooting.result.tally.#{key}") %></th>
+          <td class="duel-tally__value" data-owner="theirs" data-ahead="<%= yours > ours %>">
+            <%= percent ? t("duels.shooting.figure.chance", percent: yours) : yours %>
+            <progress class="duel-tally__bar" max="<%= top %>" value="<%= yours %>" aria-hidden="true"></progress>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>

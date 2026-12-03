@@ -4776,6 +4776,7 @@ fr:
       advance: "◀ AVANCER"
       retreat: "RECULER ▶"
       collection: "Toutes vos cartes"
+      cost: "COÛT"
       empty_collection: "Aucune carte dans votre collection pour l'instant."
       sort_prefix: "Tri"
       sorts_label: "Trier la collection"
@@ -4792,7 +4793,7 @@ fr:
         cancel: "Annuler"
         close: "Fermer"
       strings:
-        budget: "Coût %{cost} / 90"
+        budget: "Coût %{cost} / 90 · reste %{left}"
         cost: "Coût %{cost}"
         advance_named: "Avancer %{card}"
         retreat_named: "Reculer %{card}"
@@ -5066,9 +5067,16 @@ fr:
       result:
         best: "Plus beau coup"
         kicker: "Fin du duel"
-        lives: "%{mine} – %{theirs}"
+        lives_after: "PV après le tir"
         replay: "REJOUER"
         shots: "Les tirs"
+        tally:
+          accuracy: "Précision"
+          average_chance: "Chance moyenne"
+          damage: "PV retirés"
+          heading: "Le duel en chiffres"
+          hits: "Touchés"
+          shots: "Tirs"
       shoot: "TIRER"
       shoot_at: "TIRER SUR %{card}"
       sides:

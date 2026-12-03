@@ -2,6 +2,7 @@
 # the shot the page may send.
 class DuelBoard
   Incoming = Data.define(:chance_percent, :seum_chance_percent, :damage, :riposte, :badges)
+  Tally = Data.define(:shots, :hits, :accuracy_percent, :average_chance_percent, :damage_dealt)
   DANGER_SHARE = 4
 
   attr_reader :view
@@ -51,6 +52,14 @@ class DuelBoard
 
   def best_shot = shots.select { it.mine && it.hit }.min_by(&:chance_percent)
 
+  # A side deals damage with its hits and with the ripostes of the other side's misses.
+  def tally(mine:)
+    own, other = shots.partition { it.mine == mine }
+    hits = own.select(&:hit)
+    Tally.new(shots: own.size, hits: hits.size, accuracy_percent: percent_of(hits.size, own.size),
+      average_chance_percent: percent_of(own.sum(&:chance_percent), own.size * 100), damage_dealt: hits.sum(&:damage) + other.reject(&:hit).sum(&:riposte))
+  end
+
   # The figures the other side's last shot carried at its target, read from the lives before it.
   def incoming
     entry = last_entry
@@ -63,4 +72,7 @@ class DuelBoard
     badges = [ (:ko if damage.positive? && damage >= mine_before), (:riposte_ko if riposte.positive? && riposte >= theirs_before) ].compact
     Incoming.new(chance_percent: entry.chance_percent, seum_chance_percent: nil, damage:, riposte:, badges:)
   end
+
+  private
+    def percent_of(part, whole) = whole.zero? ? 0 : (100.0 * part / whole).round
 end

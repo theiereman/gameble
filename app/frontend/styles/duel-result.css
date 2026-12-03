@@ -292,7 +292,8 @@
     duel-shudder calc(240ms * var(--motion)) calc(220ms * var(--motion)) steps(1, end);
 }
 
-.duel-result--board > :not(.duel-result__heading),
+.duel-result--board > :not(.duel-result__head),
+.duel-result--board .duel-result__actions,
 .duel-result__shot {
   animation: duel-arrive calc(160ms * var(--motion)) steps(1, end) both;
   animation-delay: calc(240ms * var(--motion));
@@ -306,7 +307,7 @@
   animation-delay: calc(380ms * var(--motion));
 }
 
-.duel-result--board > .duel-result__shots {
+.duel-result--board > .duel-result__details {
   animation-delay: calc(440ms * var(--motion));
 }
 
@@ -334,8 +335,8 @@
   --shot-delay: 200ms;
 }
 
-.duel-result--board > .duel-result__actions {
-  animation-delay: calc(520ms * var(--motion));
+.duel-result--board .duel-result__actions {
+  animation-delay: calc(280ms * var(--motion));
 }
 
 @keyframes duel-verdict {
