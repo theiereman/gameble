@@ -64,9 +64,12 @@ module TradesHelper
       yours: trade_side_title(row.own_side, cards, open: row.open?))
   end
 
+  CHIP_TONES = { yours: "alert", theirs: "accent", concluded: "lime", closed: "muted", duel_received: "alert", duel_sent: "accent", in_duel: "accent" }.freeze
+
   def trade_chip(row)
-    tone = { yours: "alert", theirs: "accent", concluded: "lime", closed: "muted" }.fetch(row.state)
-    [ tone, t("trades.chip.#{row.state}") ]
+    return [ row.outcome == "won" ? "lime" : "muted", t("trades.chip.duelled.#{row.outcome}") ] if row.state == :duelled
+
+    [ CHIP_TONES.fetch(row.state), t("trades.chip.#{row.state}") ]
   end
 
   def trade_answer_unseen?(row)
@@ -95,6 +98,8 @@ module TradesHelper
     case row.state
     when :concluded then [ t("trades.side.friend_received", name:), t("trades.side.you_received") ]
     when :closed then [ t("trades.side.friend_offered", name:), t("trades.side.you_give") ]
+    when :duel_received, :duel_sent, :in_duel then [ t("trades.side.friend_stake", name:), t("trades.side.your_stake") ]
+    when :duelled then trade_duelled_labels(row, name)
     else [ t("trades.side.friend_gives", name:), t("trades.side.you_give") ]
     end
   end
@@ -107,8 +112,10 @@ module TradesHelper
     return t("trades.board.editing") if editing
 
     name = friend_name(row.friend)
+    count = trade_stake_count(row)
     { yours: t("trades.board.yours", name:), theirs: t("trades.board.theirs", name:),
-      concluded: t("trades.board.concluded"), closed: t("trades.board.closed") }.fetch(row.state)
+      concluded: t("trades.board.concluded"), closed: t("trades.board.closed"), duel_received: t("trades.board.winner_takes", count:),
+      duel_sent: t("trades.board.winner_takes", count:), in_duel: t("trades.board.locked", count:), duelled: t("trades.board.duelled") }.fetch(row.state)
   end
 
   def trade_side_count(lines)

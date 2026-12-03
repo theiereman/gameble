@@ -1,0 +1,8 @@
+<%# locals: (trade:, sheet:) %>
+<%= render BottomSheetComponent.new(id: "trade-duel-deck-sheet", title: t("trades.duel.deck_sheet_title", name: friend_name(trade.friend))) do %>
+  <%= form_with url: accept_duel_trade_path(token: trade.token), method: :post, class: "duel-challenge" do %>
+    <%= hidden_field_tag :move_number, trade.duel.move_number, id: nil %>
+    <%= render "duels/challenge_decks", sheet:, id_prefix: "trade-duel-deck" %>
+    <%= render ButtonComponent.new(type: :submit) do %><%= t("trades.duel.actions.accept") %><% end %>
+  <% end %>
+<% end %>

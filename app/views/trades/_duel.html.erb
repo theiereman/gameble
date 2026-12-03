@@ -1,0 +1,35 @@
+<%# locals: (trade:) %>
+<% duel = trade.duel %>
+<% name = friend_name(trade.friend) %>
+<section class="<%= class_names("trade-duel", "trade-duel--live": duel.active?) %>" aria-labelledby="trade-duel-heading">
+  <% if duel.proposed? %>
+    <h3 id="trade-duel-heading" class="trade-duel__kicker"><%= t(duel.by_you ? "trades.duel.proposed_to" : "trades.duel.proposed_by", name:) %></h3>
+    <p class="trade-duel__text">
+      <%= duel.by_you ? t("trades.duel.waiting", name:) : t("trades.duel.offer", name:, count: trade_stake_count(trade)) %>
+    </p>
+    <ul class="trade-duel__facts">
+      <li class="trade-duel__fact"><%= t("trades.duel.deferred", count: duel.shot_days) %></li>
+      <li class="trade-duel__fact"><%= t("trades.duel.draw_rule") %></li>
+    </ul>
+  <% elsif duel.active? %>
+    <h3 id="trade-duel-heading" class="trade-duel__kicker"><%= t("trades.duel.running", name:) %></h3>
+    <p class="trade-duel__turn"><%= duel.your_turn ? t("trades.duel.your_turn") : t("trades.duel.their_turn", name:) %></p>
+    <ul class="trade-duel__facts">
+      <li class="trade-duel__fact"><%= t("trades.duel.left", time: trade_duel_time_left(duel)) %></li>
+      <li class="trade-duel__fact"><%= t("trades.duel.shot", number: duel.shots + 1) %></li>
+      <li class="trade-duel__fact"><%= t("trades.duel.deferred", count: duel.shot_days) %></li>
+    </ul>
+    <p class="trade-duel__lives"><%= t("trades.duel.lives", mine: duel.your_life, theirs: duel.their_life, name:) %></p>
+  <% else %>
+    <h3 id="trade-duel-heading" class="trade-duel__kicker"><%= t("trades.duel.over") %></h3>
+    <p class="trade-duel__turn"><%= t("trades.duel.outcome.#{duel.outcome}", name:) %></p>
+    <p class="trade-duel__lives"><%= t("trades.duel.final_lives", mine: duel.your_life, theirs: duel.their_life, name:) %></p>
+    <p class="trade-duel__text">
+      <% if duel.draw? %>
+        <%= trade.state == :yours ? t("trades.duel.draw_yours", name:) : t("trades.duel.draw_theirs", name:) %>
+      <% else %>
+        <%= t("trades.duel.settled.#{duel.outcome}", name:) %>
+      <% end %>
+    </p>
+  <% end %>
+</section>

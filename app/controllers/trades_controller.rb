@@ -3,11 +3,10 @@ class TradesController < ApplicationController
   include TradeProposals
   include GoalMarksLoading
 
-  DOUBLE_OR_NOTHING_DAYS = 2
-
   helper_method :goal_marks
 
-  throttle_player to: 20, only: %i[create counter accept decline cancel duel], path: -> { trades_path }, alert: "trades.throttled"
+  throttle_player to: 20, only: %i[create counter accept decline cancel duel accept_duel refuse_duel withdraw_duel], path: -> { trades_path },
+    alert: "trades.throttled"
   rate_limit to: 120, within: 1.minute, only: :faces, name: "faces",
     by: -> { current_player&.id || request.remote_ip },
     with: -> { head :too_many_requests }
@@ -130,11 +129,16 @@ class TradesController < ApplicationController
     authorize :trade, :duel?
     trade = find_trade!
 
-    result = Game::ChallengeFromTrade.new.call(player: current_player, trade_id: trade.id, days: duel_days(trade.friend))
-    return redirect_after(trade, result) { } if result.failure?
-
-    redirect_to duel_path(token: result.value!.token), status: :see_other
+    result = Game::ChallengeFromTrade.new.call(player: current_player, trade_id: trade.id, days: Integer(params[:days].to_s, exception: false),
+      deck_token: params[:deck_token].presence)
+    redirect_after(trade, result) { }
   end
+
+  def accept_duel = answer_duel(:accept_duel?, Game::AcceptChallenge, deck_token: params[:deck_token].presence)
+
+  def refuse_duel = answer_duel(:refuse_duel?, Game::RefuseChallenge)
+
+  def withdraw_duel = answer_duel(:withdraw_duel?, Game::CancelChallenge)
 
   def cancel
     authorize :trade, :cancel?
@@ -147,7 +151,14 @@ class TradesController < ApplicationController
   end
 
   private
-    def duel_days(friend) = Game::ReachableFriends.call(current_player).include?(friend) ? nil : DOUBLE_OR_NOTHING_DAYS
+    def answer_duel(action, operation, **options)
+      authorize :trade, action
+      trade = find_trade!
+      duel = trade.duel or raise ActiveRecord::RecordNotFound
+
+      result = operation.new.call(player: current_player, token: duel.token, move_number: Integer(params[:move_number], exception: false), **options)
+      redirect_after(trade, result) { }
+    end
 
     def requested_face_keys
       keys = params[:keys]
@@ -197,21 +208,26 @@ class TradesController < ApplicationController
 
     def load_board(trade)
       @cards = card_views(trade)
+      @duel_sheet = duel_sheet(trade) if trade&.duel_proposable? || trade&.state == :duel_received
       case trade&.state
       when :yours then load_holdings(trade.friend)
-      when :theirs
+      when :theirs, :duel_received, :duel_sent
         @own_cards = Game::HeldCopies.call(current_player)
         @friend_cards = Game::HeldCopies.call(trade.friend)
       when :concluded
         received = trade.friend_side.map(&:card_season_id)
         @new_cards = Game::CollectionSlots.call(current_player, received).select { |_, slot| slot.new }.keys
-      when :closed
+      when :closed, :duelled
         if befriended?(trade.friend)
           @trades_closed = helpers.trades_refusal(trade.friend)
           @trade_again = @trades_closed.nil?
         end
       end
       load_prices
+    end
+
+    def duel_sheet(trade)
+      DuelChallengeSheet.new(current_player, decks: DeckList.new(current_player, locale: I18n.locale), friends: [ trade.friend ])
     end
 
     def load_holdings(friend)

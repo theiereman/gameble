@@ -40,6 +40,9 @@
             <%= tag.span (copies ? t("trades.side.already_owned", count: copies) : t("trades.side.new")),
                   class: class_names("trade-card__new", "trade-card__owned": copies) %>
           <% end %>
+          <% if local_assigns[:at_stake] %>
+            <span class="trade-card__new trade-card__stake"><%= t("trades.side.at_stake") %></span>
+          <% end %>
           <% if fresh.include?(line.card_season_id) %>
             <span class="trade-card__new"><%= t("trades.side.new") %></span>
           <% end %>

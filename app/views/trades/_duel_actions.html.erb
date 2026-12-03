@@ -1,0 +1,39 @@
+<%# locals: (trade:, duel_sheet:, trade_again:) %>
+<% duel = trade.duel %>
+<% name = friend_name(trade.friend) %>
+<% case trade.state %>
+<% when :duel_received %>
+  <% deck = duel_sheet&.decks&.find { it.token == duel_sheet.deck_token } %>
+  <div class="trade-board__pair">
+    <%= render ButtonComponent.new(href: accept_duel_trade_path(token: trade.token), method: :post, params: { move_number: duel.move_number, deck_token: deck&.token }.compact) do %><%= t("trades.duel.actions.accept") %><% end %>
+    <%= render ButtonComponent.new(variant: :danger, href: refuse_duel_trade_path(token: trade.token), method: :post, params: { move_number: duel.move_number }) do %><%= t("trades.duel.actions.refuse") %><% end %>
+  </div>
+  <div class="trade-board__pair">
+    <%= render ButtonComponent.new(variant: :secondary, href: cancel_trade_path(token: trade.token), method: :post) do %><%= t("trades.actions.cancel") %><% end %>
+  </div>
+  <% if deck %>
+    <p class="trade-board__open">
+      <%= t("trades.duel.your_deck", deck: deck.name) %>
+      <%= render ButtonComponent.new(variant: :link, size: :small, opens: "trade-duel-deck-sheet") do %><%= t("trades.duel.actions.change_deck") %><% end %>
+    </p>
+  <% end %>
+  <p class="trade-board__open"><%= t("trades.duel.refuse_note", name:) %></p>
+<% when :duel_sent %>
+  <div class="trade-board__pair">
+    <%= render ButtonComponent.new(variant: :secondary, href: withdraw_duel_trade_path(token: trade.token), method: :post, params: { move_number: duel.move_number }) do %><%= t("trades.duel.actions.withdraw") %><% end %>
+  </div>
+  <p class="trade-board__open"><%= t("trades.duel.withdraw_note", name:) %></p>
+<% when :in_duel %>
+  <div class="trade-board__pair">
+    <%= render ButtonComponent.new(variant: duel.your_turn ? :primary : :secondary, href: duel_path(token: duel.token)) do %><%= t(duel.your_turn ? "trades.duel.actions.play" : "trades.duel.actions.board") %><% end %>
+  </div>
+<% when :duelled %>
+  <div class="trade-board__pair">
+    <% if duel %>
+      <%= render ButtonComponent.new(variant: :secondary, href: duel_path(token: duel.token)) do %><%= t("trades.duel.actions.replay") %><% end %>
+    <% end %>
+    <% if trade_again %>
+      <%= render ButtonComponent.new(href: new_trade_path(friend: trade.friend.token)) do %><%= t("trades.actions.again", name:) %><% end %>
+    <% end %>
+  </div>
+<% end %>

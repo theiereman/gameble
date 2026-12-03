@@ -24,7 +24,7 @@
               <span class="trade-row__name"><%= friend_name(row.friend) %></span>
               <span class="trade-row__what"><%= trade_what_for_what(row, cards) %></span>
               <span class="trade-row__when">
-                <%= row.open? ? t("trades.row.expires", count: trade_days_left(row)) : trade_outcome_age(row) %>
+                <%= trade_row_when(row) %>
               </span>
             </span>
             <span class="trade-chip trade-chip--<%= tone %>"><%= chip %></span>

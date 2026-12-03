@@ -1,0 +1,76 @@
+/* ---- A trade played as a duel: its four answers in two pairs, the duel's strip under the header, the cards at stake ---- */
+
+.trade-board__pair {
+  display: flex;
+  flex-basis: 100%;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3) var(--space-5);
+}
+
+.trade-board__duel .button {
+  background: none;
+  box-shadow: inset 0 0 0 2px var(--color-gold);
+  color: var(--color-gold);
+}
+
+.trade-board__duel .button:hover {
+  background: var(--color-gold);
+  color: var(--color-on-gold);
+}
+
+.trade-duel {
+  display: flex;
+  flex-basis: 100%;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  box-shadow: inset 0 0 0 2px var(--color-gold);
+}
+
+.trade-duel__kicker {
+  margin: 0;
+  color: var(--color-gold);
+  font: var(--font-kicker);
+  letter-spacing: var(--tracking-kicker);
+  text-transform: uppercase;
+}
+
+.trade-duel__turn {
+  margin: 0;
+  color: var(--color-text-max);
+  font: var(--font-number);
+}
+
+.trade-duel__text {
+  margin: 0;
+  color: var(--color-text);
+  font: var(--font-body);
+}
+
+.trade-duel__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.trade-duel__fact {
+  color: var(--color-muted);
+  font: var(--font-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.trade-duel__lives {
+  margin: 0;
+  color: var(--color-text-bright);
+  font: var(--font-body-small);
+}
+
+.trade-card__stake {
+  background: var(--color-gold);
+  color: var(--color-on-gold);
+}
