@@ -334,13 +334,12 @@
   gap: var(--space-grid-gap-rows) var(--space-grid-gap-columns);
 }
 
-/* While a search, a filter or a sort loads, the last cards fade rather than jump. */
+/* While a sort loads, the last cards fade rather than jump. */
 .deck-collection__page[busy] {
   opacity: 0.4;
   transition: opacity 120ms linear;
 }
 
-.deck-collection__page > turbo-frame,
 .deck-collection__list {
   display: contents;
   margin: 0;
@@ -352,36 +351,8 @@
   grid-column: 1 / -1;
 }
 
-/* The next page loads as it scrolls into view: until then it holds a row of placeholder cards, then its own cards. */
-.deck-collection__more {
-  display: contents;
-}
-
-.deck-collection__more:has(> .deck-collection__skeleton) {
-  display: grid;
+.deck-collection__page > .list-more {
   grid-column: 1 / -1;
-  grid-template-columns: subgrid;
-  row-gap: var(--space-grid-gap-rows);
-}
-
-.deck-collection__skeleton {
-  display: block;
-  aspect-ratio: 2 / 3;
-  background: var(--color-panel-sunken);
-  box-shadow: inset 0 0 0 2px var(--color-line-soft);
-  animation: deck-skeleton 1.4s ease-in-out infinite;
-}
-
-@keyframes deck-skeleton {
-  50% {
-    opacity: 0.45;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .deck-collection__skeleton {
-    animation: none;
-  }
 }
 
 .deck-collection__empty {

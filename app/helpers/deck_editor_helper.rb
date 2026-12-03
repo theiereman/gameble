@@ -7,7 +7,6 @@ module DeckEditorHelper
   RADAR_CENTRE = [ 192, 144 ].freeze
   RADAR_LABEL_LEVEL = 1.1
   SPREADS = { attack: 1..10, defence: 1..5, cost: 2..15 }.freeze
-  SKELETONS = 8
   ZONES = %w[front support reserve].freeze
 
   def deck_editor_root_data(editor, unsaved:)

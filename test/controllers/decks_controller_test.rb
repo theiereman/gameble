@@ -100,14 +100,16 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
     assert_equal ref_of(cards.last), collection_refs.first
     assert_select ".deck-entry__button[data-ref=?][data-cost='14']", ref_of(cards.last)
     assert_select ".deck-face__cost", { text: "COST 14", count: 1 }
-    assert_select "turbo-frame.deck-collection__more[loading=lazy][src=?]", deck_collection_path(locale: :en, sort: "attack", dir: "desc", page: 2)
+    assert_select "turbo-frame#collection-results[data-controller=next-page] #deck-collection-pages[data-next-page-target=pages] a[rel=next][href=?]",
+      deck_collection_path(locale: :en, sort: "attack", dir: "desc", page: 2)
     assert_select ".deck-entry__button[tabindex='0']", 1
     assert_select ".sort__option[aria-current=true]", "Attack, high first"
     assert_no_match(/data-[a-z-]*id="\d+"/, response.body)
 
-    get deck_collection_path(locale: :en, page: 2, sort: "cost", dir: "asc"), headers: { "Turbo-Frame" => "deck-collection-page-2" }
+    get deck_collection_path(locale: :en, page: 2, sort: "cost", dir: "asc"), as: :turbo_stream
     assert_equal 1, collection_refs.size
-    assert_select ".deck-collection__more", 0
+    assert_select "turbo-stream[action=append][target=deck-collection-entries]", 1
+    assert_select "turbo-stream[action=replace][target=deck-collection-pages] template nav#deck-collection-pages[hidden]", 1
   end
 
   test "an edition with no duel values never enters the collection" do

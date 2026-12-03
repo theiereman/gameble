@@ -4846,7 +4846,7 @@ fr:
       sheet: "Fiche du deck"
       formation: "Formation · telle qu'elle entre en duel"
       figures: "Chiffres clés"
-      loading_more: "Chargement des cartes suivantes"
+      pages_label: "Pages de vos cartes"
       zones:
         front: "Front"
         support: "En renfort"
