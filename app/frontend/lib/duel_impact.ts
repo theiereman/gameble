@@ -159,19 +159,15 @@ function strike(stage: Stage, shot: Shot, beats: Beats, shooter: HTMLElement, ta
     }
   })
   if (shot.hit) return land(stage, shot, beats, { shooter, target, exposed, big, foe, HIT, RECOIL, contact, aim }, at)
-  const MID = `translate(${Math.round(dx * 0.4)}px, ${Math.round(dy * 0.4)}px) rotate(${-tilt * 1.2}deg)`
+  at(beats.hitAt, () => eject(layer, shooter))
   at(beats.landAt, () => {
     animate(target, stepped([0, -6, 6, -6, 6, 0].map((x, n) => ({ transform: `translateX(${x}px)`, offset: n / 5 }))), {
       duration: 200,
       fill: "none",
     })
-    animate(shooter, [{ transform: HIT }, { transform: MID, offset: 0.5 }, { transform: LIFT }], {
-      duration: 240,
-      easing: "cubic-bezier(.15, .7, .3, 1)",
-    })
     slam(stage.banner, shot.said, beats.koAt === null ? "miss" : "ko", true)
   })
-  if (shot.riposte <= 0) return at(beats.landAt + 200, () => eject(layer, shooter))
+  if (shot.riposte <= 0) return
   const ko = beats.koAt !== null
   at(beats.riposteAt - 220, () => {
     const home = lifePoint(board, self)
@@ -189,8 +185,7 @@ function strike(stage: Stage, shot: Shot, beats: Beats, shooter: HTMLElement, ta
     pop(layer, board, self, shot.riposte)
     drain(board, self, lifeAfter(shot, self), 0, ko ? 40 : 60)
   })
-  if (ko) return at(beats.koAt ?? beats.riposteAt, () => knockout(layer, board, self))
-  at(beats.riposteAt, () => eject(layer, shooter))
+  if (ko) at(beats.koAt ?? beats.riposteAt, () => knockout(layer, board, self))
 }
 
 type Landing = {
