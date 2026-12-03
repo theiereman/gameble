@@ -21,7 +21,7 @@
               <% end %>
             </ul>
           </fieldset>
-          <%= render "duels/challenge_decks", sheet: %>
+          <%= render("duels/challenge_decks", sheet:) %>
           <%= render "duels/challenge_days", live_allowed: true %>
           <%= render ButtonComponent.new(type: :submit) do %><%= t("duels.challenge.send") %><% end %>
         <% end %>

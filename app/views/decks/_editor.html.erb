@@ -3,9 +3,9 @@
 <%= tag.section id: "deck-editor", class: "deck-editor page page--wide", aria: { labelledby: "deck-editor-heading" }, data: deck_editor_root_data(editor) do %>
   <h1 id="deck-editor-heading" class="visually-hidden"><%= t("decks.editor.title") %></h1>
   <div class="deck-editor__hero">
-    <%= render "decks/sheet", editor: %>
+    <%= render("decks/sheet", editor:) %>
     <div class="deck-editor__side">
-      <%= render "decks/credits", editor: %>
+      <%= render("decks/credits", editor:) %>
       <%= render PanelComponent.new(tag: :section, class: "deck-formation", aria: { labelledby: "deck-formation-heading" }) do %>
         <div class="deck-formation__head">
           <h2 id="deck-formation-heading" class="deck-editor__label"><%= t("decks.editor.formation") %></h2>
@@ -47,5 +47,5 @@
   <div class="deck-editor__delete">
     <%= render ButtonComponent.new(variant: :danger, opens: "delete-deck") do %><%= t("decks.editor.delete") %><% end %>
   </div>
-  <%= render "decks/delete_dialog", deck: %>
+  <%= render("decks/delete_dialog", deck:) %>
 <% end %>

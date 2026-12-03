@@ -29,7 +29,7 @@
   <% end %>
   <div id="duel-capsule-line"><%= render "duels/capsule", capsule: board.capsule if board.capsule %></div>
   <% if board.shots.any? %>
-    <%= render "duels/result_thread", board:, name: %>
-    <%= render "duels/result_tally", board:, name: %>
+    <%= render("duels/result_thread", board:, name:) %>
+    <%= render("duels/result_tally", board:, name:) %>
   <% end %>
 </section>
