@@ -99,7 +99,10 @@
 }
 
 .duel-tally__gauge {
-  grid-template-columns: repeat(10, 1fr);
+  grid-template-columns: none;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  min-width: 120px;
   margin-top: var(--space-1);
 }
 
