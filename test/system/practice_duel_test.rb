@@ -93,8 +93,8 @@ class PracticeDuelTest < ApplicationSystemTestCase
     pointer.click_and_hold(hand_card.native).move_to(front_target.native).perform
     assert_selector ".duel-aim:not([hidden]) .duel-aim__reticle"
     assert_selector ".duel-card[data-locked] .duel-figure__chance", text: /\d+%/
-    assert_selector ".duel-card[data-locked] .duel-figure__hit", text: /Hit −\d+/
-    assert_selector ".duel-card[data-locked] .duel-figure__miss", text: /Miss −\d+/
+    assert_selector ".duel-card[data-locked] .duel-figure__hit", text: /Hit Bot (−\d+|0)/i
+    assert_selector ".duel-card[data-locked] .duel-figure__miss", text: /Miss You (−\d+|0)/i
     assert_selector "#duel-banner", text: /\d+% · Hit −\d+ · Miss −\d+/
     pointer.release.perform
 

@@ -2,8 +2,9 @@
 <% view = board.view %>
 <% name = duel_opponent_name(board) %>
 <div id="duel-board" class="duel-table duel" data-controller="duel" data-duel-move-number-value="<%= view.move_number %>"
+     data-turn="<%= duel_turn(board) %>"
      data-duel-sheet-value="duel-card-sheet" data-duel-duel-card-outlet="[data-controller~=duel-card]"
-     data-duel-duel-reticle-outlet=".duel-aim" data-duel-duel-impact-outlet=".duel-float"
+     data-duel-duel-reticle-outlet=".duel-aim"
      data-action="keydown.esc@window->duel#cancel turbo:before-stream-render@document->duel#beforeStream duel-card:tap->duel#tap duel-card:drag->duel#drag">
   <header class="duel-table__head">
     <h2 class="duel-table__name"><%= name %></h2>
@@ -28,19 +29,17 @@
     <% end %>
   </section>
 
-  <p id="duel-banner" class="duel-banner" role="status" aria-live="polite" data-duel-target="banner"
-     data-impact="<%= board.last_entry && !board.last_entry.pass ? (board.last_entry.hit ? "hit" : "miss") : "none" %>"><%= duel_banner(board) %></p>
-
-  <% if board.seconds_left && !board.over? %>
-    <p class="duel-clock" data-controller="countdown" data-countdown-seconds-value="<%= board.seconds_left %>" data-countdown-refresh-value="false"
-       aria-hidden="true"><span data-countdown-target="clock"><%= duel_clock_text(board.seconds_left) %></span></p>
-  <% end %>
+  <div class="duel-midline">
+    <p id="duel-banner" class="duel-banner" role="status" aria-live="polite" data-duel-target="banner"
+       data-impact="<%= board.last_entry && !board.last_entry.pass ? (board.last_entry.hit ? "hit" : "miss") : "none" %>"><%= duel_banner(board) %></p>
+    <% if board.seconds_left && !board.over? %><%= render("duels/clock", board:, name:) %><% end %>
+  </div>
   <% if board.away_until && !board.over? %><p class="duel-banner duel-banner--away" role="status"><%= t("duels.shooting.opponent_away", name:) %></p><% end %>
 
   <% if board.last_entry && !board.last_entry.pass %>
     <%= tag.span hidden: true, data: { shot: "", by_me: board.last_entry.mine, card: board.last_entry.card.index, target: board.last_entry.target&.index || "x",
           hit: board.last_entry.hit, damage: board.last_entry.damage, riposte: board.last_entry.riposte,
-          mine_life: board.last_entry.mine_life, theirs_life: board.last_entry.theirs_life } %>
+          mine_life: board.last_entry.mine_life, theirs_life: board.last_entry.theirs_life, said: duel_shot_outcome(board.last_entry) } %>
   <% end %>
 
   <% if board.exposed?(board.mine) && !board.over? %><p class="duel-banner duel-banner--exposed"><%= t("duels.shooting.you_exposed") %></p><% end %>
@@ -66,9 +65,9 @@
       <% board.options.each do |figures| %>
         <% card = board.mine.hand.find { it.index == figures.card } %>
         <% target = board.theirs.hand.find { it.index == figures.target } %>
-        <%= tag.li data: { card: figures.card, target: figures.target || "x",
+        <%= tag.li data: { card: figures.card, target: figures.target || "x", damage: figures.damage, riposte: figures.riposte,
               line: duel_figures_line(duel_face_title(card), figures), aiming: t("duels.shooting.aiming", card: duel_face_title(card)),
-              shoot: t("duels.shooting.shoot_at", card: target ? duel_face_title(target) : t("duels.shooting.exposed_target")) } do %><%= render "duels/figure", figures: %><% end %>
+              shoot: t("duels.shooting.shoot_at", card: target ? duel_face_title(target) : t("duels.shooting.exposed_target")) } do %><%= render "duels/figure", figures:, hit_name: name, hit_owner: :theirs, miss_name: t("duels.shooting.you"), miss_owner: :mine %><% end %>
       <% end %>
     </ul>
     <div class="duel-actions">
@@ -105,7 +104,8 @@
     <span class="duel-aim__line"></span>
     <span class="duel-aim__reticle"></span>
   </div>
-  <span class="duel-float" data-controller="duel-impact" aria-hidden="true" hidden></span>
+  <% if board.in_danger? %><span class="duel-danger" aria-hidden="true"></span><% end %>
+  <%= render("duels/juice", board:, name:) %>
 
   <%= render BottomSheetComponent.new(id: "duel-card-sheet", title: t("duels.shooting.card_details")) do %>
     <div data-duel-target="sheetBody"></div>

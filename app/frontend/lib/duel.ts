@@ -64,13 +64,14 @@ export type Shot = {
   riposte: number
   mineLife: number
   theirsLife: number
+  said: string
 }
 
 export function shotOf(stream: Element): Shot | null {
   const template = stream.querySelector("template")
   const mark = template?.content.querySelector<HTMLElement>("[data-shot]")
   if (!mark) return null
-  const { byMe, card, target, hit, damage, riposte, mineLife, theirsLife } = mark.dataset
+  const { byMe, card, target, hit, damage, riposte, mineLife, theirsLife, said } = mark.dataset
   return {
     byMe: byMe === "true",
     card: card ?? "",
@@ -80,38 +81,55 @@ export function shotOf(stream: Element): Shot | null {
     riposte: Number(riposte),
     mineLife: Number(mineLife),
     theirsLife: Number(theirsLife),
+    said: said ?? "",
   }
 }
 
-export type StepName = "line" | "slide" | "flash" | "fade" | "shake" | "riposte" | "drain"
-
-export type Step = { name: StepName; ms: number }
-
 export const IMPACT_CAP = 3000
 export const SETTLE_MS = 300
+export const PLAY_CAP = IMPACT_CAP - SETTLE_MS
 
-const STEP_MS: Record<StepName, number> = {
-  line: 300,
-  slide: 300,
-  flash: 120,
-  fade: 400,
-  shake: 300,
-  riposte: 400,
-  drain: 500,
+// When each beat of a shot lands, in ms from the start of its impact. The other side's shot is first aimed in front
+// of the player; a K.O. charges longer, holds the impact longer and keeps its banner up until the result.
+export type Beats = {
+  aim: number
+  charge: number
+  dash: number
+  hitAt: number
+  landAt: number
+  riposteAt: number
+  koAt: number | null
+  end: number
 }
 
-export function impactPlan(shot: Shot, reduced: boolean): Step[] {
-  if (reduced) return []
-  const names: StepName[] = shot.byMe ? [] : ["line"]
-  names.push("slide")
-  if (shot.hit) names.push("flash", "fade")
-  else names.push("shake", ...(shot.riposte > 0 ? (["riposte"] as const) : []))
-  if (shot.hit ? shot.damage > 0 : shot.riposte > 0) names.push("drain")
-  return names.map((name) => ({ name, ms: STEP_MS[name] }))
+const OPPONENT_AIM_MS = 790
+const RIPOSTE_FLIGHT_MS = 220
+
+export function impactBeats(shot: Shot): Beats {
+  const aim = shot.byMe ? 0 : OPPONENT_AIM_MS
+  const ko = knockedOut(shot)
+  const big = ko && shot.hit
+  const charge = big ? 420 : 110
+  const dash = big ? 140 : 160
+  const hitAt = aim + charge + dash
+  const landAt = hitAt + (shot.hit ? (big ? 160 : 90) : 60)
+  const riposteAt = hitAt + 240 + RIPOSTE_FLIGHT_MS
+  const koAt = ko ? (shot.hit ? landAt : riposteAt + 30) : null
+  const rest = shot.hit ? landAt + 600 : shot.riposte > 0 ? riposteAt + 500 : landAt + 470
+  return {
+    aim,
+    charge,
+    dash,
+    hitAt,
+    landAt,
+    riposteAt,
+    koAt,
+    end: Math.min(koAt === null ? rest : koAt + 1500, PLAY_CAP),
+  }
 }
 
-export function planDuration(plan: readonly Step[]): number {
-  return plan.reduce((total, step) => total + step.ms, 0) + SETTLE_MS
+export function knockedOut(shot: Shot): boolean {
+  return (shot.hit ? shot.damage : shot.riposte) > 0 && lifeAfter(shot, sideHit(shot)) <= 0
 }
 
 export type SideName = "mine" | "theirs"

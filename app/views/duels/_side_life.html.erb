@@ -2,6 +2,6 @@
 <p class="duel-life" data-role="<%= side.role %>" data-owner="<%= owner %>">
   <span class="duel-life__name"><%= name %></span>
   <span class="visually-hidden"><%= t("duels.shooting.life_spoken", life: side.life, max: side.max_life) %></span>
-  <span class="duel-life__value" aria-hidden="true"><%= t("duels.shooting.life", life: side.life) %></span>
-  <%= tag.progress class: "duel-life__bar", max: side.max_life, value: side.life, aria: { hidden: true } %>
+  <span class="duel-life__bar" aria-hidden="true"><% side.max_life.times do |segment| %><%= tag.i class: "duel-life__segment", data: { off: (true if segment >= side.life) } %><% end %></span>
+  <span class="duel-life__value" aria-hidden="true"><%= t("duels.shooting.life", life: [ side.life, 0 ].max) %></span>
 </p>

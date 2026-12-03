@@ -7,12 +7,13 @@ import {
   EXPOSED,
   IMPACT_CAP,
   idle,
-  impactPlan,
+  impactBeats,
   incomingMoveNumber,
   isAiming,
   isDrag,
   isStale,
-  planDuration,
+  knockedOut,
+  SETTLE_MS,
   shotOf,
   sideHit,
   targetAt,
@@ -47,24 +48,40 @@ describe("the impact", () => {
     riposte: 0,
     mineLife: 20,
     theirsLife: 18,
+    said: "",
     ...over,
   })
 
   it("never lasts past its cap, for any shot", () => {
     for (const byMe of [true, false]) {
       for (const hit of [true, false]) {
-        expect(planDuration(impactPlan(shot({ byMe, hit, riposte: 2 }), false))).toBeLessThanOrEqual(IMPACT_CAP)
+        for (const life of [0, 5]) {
+          const beats = impactBeats(shot({ byMe, hit, riposte: 2, mineLife: life, theirsLife: life }))
+          expect(beats.end + SETTLE_MS).toBeLessThanOrEqual(IMPACT_CAP)
+        }
       }
     }
   })
 
-  it("is empty for reduced motion", () => {
-    expect(impactPlan(shot({}), true)).toEqual([])
+  it("aims the other side's shot first, and lands every beat in order", () => {
+    expect(impactBeats(shot({})).aim).toBe(0)
+    const theirs = impactBeats(shot({ byMe: false, hit: false, riposte: 2 }))
+    expect(theirs.aim).toBeGreaterThan(0)
+    expect(theirs.hitAt).toBeLessThan(theirs.landAt)
+    expect(theirs.landAt).toBeLessThan(theirs.riposteAt)
+    expect(theirs.riposteAt).toBeLessThan(theirs.end)
   })
 
-  it("starts with the opponent's line, and names the side that was hit", () => {
-    expect(impactPlan(shot({ byMe: false }), false)[0]?.name).toBe("line")
-    expect(impactPlan(shot({}), false)[0]?.name).toBe("slide")
+  it("knocks out only when the side hit falls to zero", () => {
+    expect(knockedOut(shot({ theirsLife: 0 }))).toBe(true)
+    expect(knockedOut(shot({}))).toBe(false)
+    expect(knockedOut(shot({ hit: false, riposte: 3, mineLife: 0 }))).toBe(true)
+    expect(knockedOut(shot({ hit: false, riposte: 0, mineLife: 0 }))).toBe(false)
+    expect(impactBeats(shot({ theirsLife: 0 })).koAt).not.toBeNull()
+    expect(impactBeats(shot({})).koAt).toBeNull()
+  })
+
+  it("names the side that was hit", () => {
     expect(sideHit(shot({}))).toBe("theirs")
     expect(sideHit(shot({ hit: false }))).toBe("mine")
     expect(sideHit(shot({ byMe: false }))).toBe("mine")
@@ -75,7 +92,7 @@ describe("the impact", () => {
     const stream = document.createElement("turbo-stream")
     stream.append(
       serverTemplate(
-        '<span data-shot data-by-me="false" data-card="2" data-target="x" data-hit="false" data-damage="0" data-riposte="4" data-mine-life="9" data-theirs-life="20"></span>',
+        '<span data-shot data-by-me="false" data-card="2" data-target="x" data-hit="false" data-damage="0" data-riposte="4" data-mine-life="9" data-theirs-life="20" data-said="Miss · riposte −4"></span>',
       ),
     )
     expect(shotOf(stream)).toEqual({
@@ -87,6 +104,7 @@ describe("the impact", () => {
       riposte: 4,
       mineLife: 9,
       theirsLife: 20,
+      said: "Miss · riposte −4",
     })
     expect(shotOf(document.createElement("turbo-stream"))).toBeNull()
   })

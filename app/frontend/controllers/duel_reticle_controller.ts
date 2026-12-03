@@ -18,6 +18,7 @@ export default class extends Controller<HTMLElement> {
   retract(): void {
     window.clearTimeout(this.hiding)
     if (this.element.hidden) return
+    this.element.removeAttribute("data-sweeping")
     this.element.setAttribute("data-retracting", "")
     this.hiding = window.setTimeout(() => this.hide(), motionReduced() ? 0 : RETRACT_MS)
   }
@@ -25,21 +26,15 @@ export default class extends Controller<HTMLElement> {
   hide(): void {
     window.clearTimeout(this.hiding)
     this.element.hidden = true
-    this.element.removeAttribute("data-retracting")
-    this.element.removeAttribute("data-locked")
+    for (const name of ["data-retracting", "data-locked", "data-sweeping"]) this.element.removeAttribute(name)
   }
 
-  sweep(from: Point, to: Point, ms: number): Promise<void> {
+  sweep(from: Point, to: Point): void {
+    window.clearTimeout(this.hiding)
     this.place(from, to)
+    this.element.removeAttribute("data-retracting")
     this.element.setAttribute("data-sweeping", "")
     this.element.hidden = false
-    return new Promise((resolve) => {
-      window.setTimeout(() => {
-        this.element.removeAttribute("data-sweeping")
-        this.hide()
-        resolve()
-      }, ms)
-    })
   }
 
   private place(from: Point, to: Point): void {

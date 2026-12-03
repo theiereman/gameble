@@ -1,0 +1,266 @@
+/* ---- The impact of a shot: the layer cloned over the window while a shot plays, with its trails, shards, rings,
+   pixels, numbers, flash and the K.O. banner. Script places each part with --x, --y, --w and --h; every part starts
+   hidden and only its animation shows it. ---- */
+
+.duel-card[data-flying] {
+  z-index: 40;
+}
+
+.duel-card[data-charge] {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 4px;
+}
+
+.duel-card[data-foe] {
+  outline: 2px solid var(--color-danger-text);
+  outline-offset: 4px;
+}
+
+.duel-juice {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.duel-juice > *,
+.duel-juice__ko > * {
+  opacity: 0;
+}
+
+.duel-juice__trail,
+.duel-juice__shard,
+.duel-juice__chip,
+.duel-juice__puff,
+.duel-juice__ring,
+.duel-juice__bolt,
+.duel-juice__brackets,
+.duel-juice__band,
+.duel-juice__number {
+  position: absolute;
+  left: var(--x, 0);
+  top: var(--y, 0);
+}
+
+.duel-juice__trail {
+  width: var(--w);
+  height: var(--h);
+  border: 3px solid var(--color-accent-hi);
+}
+
+.duel-juice__shard {
+  width: var(--w);
+  height: var(--h);
+  clip-path: var(--cut);
+  transform-origin: var(--origin);
+}
+
+.duel-juice__shard > .duel-card {
+  width: 100%;
+  height: 100%;
+}
+
+.duel-juice__chip {
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  background: var(--color-gold);
+}
+
+.duel-juice__chip:nth-of-type(even) {
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  background: var(--color-rarity-legendaire-hi);
+}
+
+.duel-juice__puff {
+  width: 28px;
+  height: 28px;
+  margin: -14px 0 0 -14px;
+  background: var(--color-publisher);
+}
+
+.duel-juice__ring {
+  width: 28px;
+  height: 28px;
+  margin: -14px 0 0 -14px;
+  border: 4px solid var(--color-text-max);
+}
+
+.duel-juice__ring[data-tone="grey"] {
+  border-color: var(--color-muted);
+}
+
+.duel-juice__ring[data-tone="gold"] {
+  border-color: var(--color-gold);
+}
+
+.duel-juice__bolt {
+  left: 0;
+  top: 0;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  background: var(--color-lime);
+  box-shadow: 0 0 0 2px var(--color-outline);
+}
+
+.duel-juice__bolt + .duel-juice__bolt {
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+}
+
+.duel-juice__bolt[data-owner="theirs"] {
+  background: var(--color-danger-text);
+}
+
+.duel-juice__brackets {
+  --tick: linear-gradient(var(--bracket-colour), var(--bracket-colour));
+  --bracket-colour: var(--color-text-max);
+
+  width: calc(var(--w) + 10px);
+  height: calc(var(--h) + 10px);
+  margin: -5px 0 0 -5px;
+  background:
+    var(--tick) 0 0 / 18px 3px no-repeat,
+    var(--tick) 0 0 / 3px 18px no-repeat,
+    var(--tick) 100% 0 / 18px 3px no-repeat,
+    var(--tick) 100% 0 / 3px 18px no-repeat,
+    var(--tick) 0 100% / 18px 3px no-repeat,
+    var(--tick) 0 100% / 3px 18px no-repeat,
+    var(--tick) 100% 100% / 18px 3px no-repeat,
+    var(--tick) 100% 100% / 3px 18px no-repeat;
+  filter: drop-shadow(0 0 1px var(--color-outline));
+}
+
+.duel-juice__brackets[data-tone="theirs"] {
+  --bracket-colour: var(--color-danger-text);
+}
+
+.duel-juice__sparks {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 1;
+  image-rendering: pixelated;
+}
+
+.duel-juice__dim {
+  position: absolute;
+  inset: 0;
+  background: var(--color-backdrop);
+}
+
+.duel-juice__band {
+  width: var(--w);
+  height: 12px;
+  background: var(--color-rarity-legendaire-hi);
+}
+
+.duel-juice__ko {
+  position: absolute;
+  left: var(--x, 50%);
+  top: var(--y, 50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  translate: -50% -50%;
+}
+
+.duel-juice__rays {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 760px;
+  height: 760px;
+  margin: -380px 0 0 -380px;
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    color-mix(in srgb, var(--color-gold) 30%, transparent) 0 8deg,
+    transparent 8deg 30deg
+  );
+}
+
+.duel-juice__ko-word {
+  position: relative;
+  margin: 0;
+  color: var(--color-gold);
+  font: 400 9.375rem / 1 var(--font-family-vt323);
+  letter-spacing: 4px;
+  white-space: nowrap;
+  text-shadow:
+    6px 0 var(--color-outline),
+    -6px 0 var(--color-outline),
+    0 6px var(--color-outline),
+    0 -6px var(--color-outline),
+    6px 6px var(--color-rarity-legendaire-lo);
+}
+
+.duel-juice__ko-line {
+  position: relative;
+  margin: 0;
+  color: var(--color-rarity-legendaire-hi);
+  font: var(--font-label);
+  letter-spacing: var(--tracking-kicker);
+  text-transform: uppercase;
+}
+
+.duel-juice__number {
+  font: 700 2.125rem / 1 var(--font-family-jetbrains-mono);
+  text-shadow:
+    3px 0 var(--color-outline),
+    -3px 0 var(--color-outline),
+    0 3px var(--color-outline),
+    0 -3px var(--color-outline),
+    3px 3px var(--color-outline),
+    -3px -3px var(--color-outline),
+    3px -3px var(--color-outline),
+    -3px 3px var(--color-outline);
+}
+
+.duel-juice__number[data-owner="mine"] {
+  color: var(--color-lime);
+}
+
+.duel-juice__number[data-owner="theirs"] {
+  color: var(--color-danger-text);
+}
+
+.duel-juice__flash {
+  position: absolute;
+  inset: 0;
+  background: var(--color-text-max);
+}
+
+.duel-juice__flash[data-tone="cream"] {
+  background: var(--color-rarity-legendaire-hi);
+}
+
+.duel-juice__scan {
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(0deg, rgb(0 0 0 / 55%) 0 2px, transparent 2px 4px),
+    linear-gradient(90deg, rgb(255 0 60 / 12%), transparent 30%, transparent 70%, rgb(0 200 255 / 12%));
+}
+
+.duel-juice__tear {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 37%;
+  height: 14px;
+  border-top: 2px solid rgb(255 255 255 / 35%);
+  background: color-mix(in srgb, var(--color-accent) 18%, transparent);
+  opacity: 0;
+}
+
+.duel-juice__tear + .duel-juice__tear {
+  top: 63%;
+  height: 22px;
+}

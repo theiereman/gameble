@@ -1,6 +1,9 @@
 # What the board of a shooting duel shows one seat: the view the seat may see, the other player's name, and a token for
 # the shot the page may send.
 class DuelBoard
+  Incoming = Data.define(:chance_percent, :seum_chance_percent, :damage, :riposte, :badges)
+  DANGER_SHARE = 4
+
   attr_reader :view
 
   delegate :mine, :theirs, :options, :journal, :token, :practice, :move_number, :outcome, :ending, :my_turn?, :over?, :deadline, :away_until, :seum_ready, to: :view
@@ -39,4 +42,25 @@ class DuelBoard
   def seconds_left = deadline && [ (deadline - Time.current).ceil, 0 ].max
 
   def targets = exposed?(theirs) ? [ nil ] : front(theirs)
+
+  def clock_total = seconds_left && [ seconds_left, Game::DuelClock::SHOT.to_i ].max
+
+  def in_danger? = !over? && mine.life.positive? && mine.life * DANGER_SHARE <= mine.max_life
+
+  def shots = journal.reject(&:pass).reverse
+
+  def best_shot = shots.select { it.mine && it.hit }.min_by(&:chance_percent)
+
+  # The figures the other side's last shot carried at its target, read from the lives before it.
+  def incoming
+    entry = last_entry
+    return unless entry && !entry.pass && !entry.mine && entry.target
+
+    damage = Game::DuelRules::V2.hit_damage(entry.card, entry.target)
+    riposte = Game::DuelRules::V2.miss_riposte(entry.card, entry.target)
+    mine_before = entry.mine_life + (entry.hit ? entry.damage : 0)
+    theirs_before = entry.theirs_life + (entry.hit ? 0 : entry.riposte)
+    badges = [ (:ko if damage.positive? && damage >= mine_before), (:riposte_ko if riposte.positive? && riposte >= theirs_before) ].compact
+    Incoming.new(chance_percent: entry.chance_percent, seum_chance_percent: nil, damage:, riposte:, badges:)
+  end
 end

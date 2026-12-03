@@ -1,0 +1,388 @@
+/* ---- The duel board's arcade feel at rest and while aiming: the board deals itself in, the shooter springs up with a
+   blinking halo, the figures drop onto the targets, threatened life blinks, the clock ring runs down, and the edges of
+   the screen glow red when the player is almost dead. Durations are scaled by --motion; the looping motions stop
+   under reduced motion (end of this file). ---- */
+
+.duel-card {
+  transition: transform calc(140ms * var(--motion)) cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.duel-card[data-shooter]::after {
+  content: "";
+  position: absolute;
+  inset: -12px;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-accent) 55%, transparent);
+  pointer-events: none;
+  animation: duel-halo 480ms steps(1, end) infinite;
+}
+
+.duel-card[data-locked] {
+  animation: duel-lock calc(160ms * var(--motion)) steps(1, end);
+}
+
+.duel-card__figure:not([hidden]) {
+  animation: duel-plate-in calc(160ms * var(--motion)) steps(1, end) both;
+}
+
+.duel-hand__slot:nth-child(2) .duel-card__figure {
+  animation-delay: calc(40ms * var(--motion));
+}
+
+.duel-hand__slot:nth-child(3) .duel-card__figure {
+  animation-delay: calc(80ms * var(--motion));
+}
+
+.duel-life__segment[data-threat] {
+  box-shadow: inset 0 0 0 1px var(--color-text-max);
+  animation: duel-threat 420ms steps(1, end) infinite;
+}
+
+.duel-aim:not([hidden], [data-sweeping]) .duel-aim__reticle {
+  animation: duel-reticle-in calc(120ms * var(--motion)) steps(3, end);
+}
+
+/* The seum: its box pops, and the chances on the targets flick to their boosted value. */
+.duel-shoot__seum:has(input:checked) {
+  color: var(--color-capsule-duel);
+  animation: duel-seum calc(200ms * var(--motion)) steps(3, end);
+}
+
+.duel-table:has(.duel-shoot__seum input:checked) .duel-figure__chance--seum,
+.duel-table:has(.duel-shoot__seum input:not(:checked)) .duel-figure__chance:not(.duel-figure__chance--seum) {
+  animation: duel-flick calc(160ms * var(--motion)) steps(1, end);
+}
+
+/* While the other side aims: a block cursor after the banner, and a slow scan over their front row. */
+.duel-table[data-turn="theirs"] .duel-midline > .duel-banner::after {
+  content: "";
+  display: inline-block;
+  width: 0.5em;
+  height: 1em;
+  margin-left: var(--space-1);
+  vertical-align: text-bottom;
+  background: currentColor;
+  animation: duel-blink 960ms steps(1, end) infinite;
+}
+
+.duel-table[data-turn="theirs"] .duel-side--theirs .duel-card[data-front="true"]:not([data-foe]) {
+  animation: duel-scan 1800ms steps(1, end) infinite;
+}
+
+.duel-table[data-turn="theirs"] .duel-side--theirs .duel-hand__slot:nth-child(2) .duel-card {
+  animation-delay: 600ms;
+}
+
+.duel-table[data-turn="theirs"] .duel-side--theirs .duel-hand__slot:nth-child(3) .duel-card {
+  animation-delay: 1200ms;
+}
+
+/* The board deals itself in when the duel opens. */
+.duel-table[data-entering] .duel-side--theirs .duel-hand__slot {
+  animation: duel-deal-down calc(260ms * var(--motion)) cubic-bezier(0.15, 0.7, 0.3, 1) both;
+}
+
+.duel-table[data-entering] .duel-side--mine .duel-hand__slot {
+  animation: duel-deal-up calc(260ms * var(--motion)) cubic-bezier(0.15, 0.7, 0.3, 1) both;
+}
+
+.duel-table[data-entering] .duel-hand__slot:nth-child(2) {
+  animation-delay: calc(40ms * var(--motion));
+}
+
+.duel-table[data-entering] .duel-hand__slot:nth-child(3) {
+  animation-delay: calc(80ms * var(--motion));
+}
+
+.duel-table[data-entering] .duel-hand__slot:nth-child(4) {
+  animation-delay: calc(120ms * var(--motion));
+}
+
+.duel-table[data-entering] .duel-life__bar {
+  animation: duel-fill calc(360ms * var(--motion)) calc(160ms * var(--motion)) steps(8, end) both;
+}
+
+.duel-table[data-entering] .duel-midline {
+  animation: duel-slam calc(160ms * var(--motion)) calc(200ms * var(--motion)) steps(1, end) both;
+}
+
+/* The turn clock: a ring that runs down over the turn, orange and thumping on the last seconds. */
+.duel-clock-ring {
+  --clock-colour: var(--color-text);
+
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--clock-colour);
+}
+
+.duel-table[data-turn="theirs"] .duel-clock-ring {
+  --clock-colour: var(--color-muted);
+}
+
+.duel-clock-ring[data-alert] {
+  --clock-colour: var(--color-alert);
+}
+
+.duel-clock-ring__who {
+  font: var(--font-label);
+  font-size: 0.625rem;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.duel-clock-ring__dial {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+}
+
+.duel-clock-ring__dial svg {
+  position: absolute;
+  inset: 0;
+  rotate: -90deg;
+}
+
+.duel-clock-ring__track,
+.duel-clock-ring__arc {
+  fill: none;
+  stroke-width: 3;
+}
+
+.duel-clock-ring__track {
+  stroke: var(--color-panel-raised);
+}
+
+.duel-clock-ring__arc {
+  stroke: currentColor;
+  stroke-dasharray: 100;
+  animation: duel-clock-run var(--clock-total, 8s) linear calc(-1 * var(--clock-elapsed, 0s)) forwards;
+}
+
+.duel-clock-ring__seconds {
+  position: relative;
+  font: var(--font-label);
+  white-space: nowrap;
+}
+
+/* Almost dead: the edges of the screen glow red. */
+.duel-danger {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  box-shadow:
+    inset 0 0 0 4px color-mix(in srgb, var(--color-live-red-hi) 70%, transparent),
+    inset 0 0 64px 12px color-mix(in srgb, var(--color-live-red) 70%, transparent);
+  pointer-events: none;
+  animation: duel-danger 1200ms steps(1, end) infinite;
+}
+
+.duel-table:has(> #duel-result) .duel-danger {
+  display: none;
+}
+
+@keyframes duel-halo {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  50% {
+    opacity: 0.35;
+    transform: scale(1.04);
+  }
+}
+
+@keyframes duel-lock {
+  0% {
+    translate: 0 -3px;
+  }
+
+  33% {
+    translate: 0 1px;
+  }
+
+  66% {
+    translate: 0 0;
+  }
+}
+
+@keyframes duel-plate-in {
+  0% {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+
+  40% {
+    opacity: 1;
+    transform: translateY(3px);
+  }
+
+  70% {
+    transform: translateY(-1px);
+  }
+
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes duel-threat {
+  50% {
+    background: var(--color-text-max);
+  }
+}
+
+@keyframes duel-reticle-in {
+  from {
+    transform: scale(1.8) rotate(45deg);
+  }
+
+  to {
+    transform: none;
+  }
+}
+
+@keyframes duel-march {
+  to {
+    background-position: 10px 0;
+  }
+}
+
+@keyframes duel-seum {
+  0% {
+    transform: scale(1.25);
+  }
+
+  50% {
+    transform: scale(0.92);
+  }
+}
+
+@keyframes duel-flick {
+  0% {
+    opacity: 0;
+  }
+
+  50% {
+    color: var(--color-capsule-duel);
+  }
+}
+
+@keyframes duel-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes duel-scan {
+  0% {
+    outline: 2px solid color-mix(in srgb, var(--color-danger-text) 45%, transparent);
+    outline-offset: 4px;
+  }
+
+  12% {
+    outline: none;
+  }
+}
+
+@keyframes duel-deal-down {
+  0% {
+    opacity: 0;
+    transform: translateY(-90px) rotate(-6deg);
+  }
+
+  70% {
+    opacity: 1;
+    transform: translateY(8px) rotate(2deg);
+  }
+
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes duel-deal-up {
+  0% {
+    opacity: 0;
+    transform: translateY(90px) rotate(6deg);
+  }
+
+  70% {
+    opacity: 1;
+    transform: translateY(-8px) rotate(-2deg);
+  }
+
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes duel-fill {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes duel-slam {
+  0% {
+    transform: scale(1.6, 0.4);
+  }
+
+  33% {
+    transform: scale(0.9, 1.2);
+  }
+
+  66% {
+    transform: scale(1.05, 0.95);
+  }
+
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes duel-clock-run {
+  from {
+    stroke-dashoffset: 0;
+  }
+
+  to {
+    stroke-dashoffset: 100;
+  }
+}
+
+@keyframes duel-danger {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+html[data-motion="reduced"] .duel :is(.duel-card, .duel-life__segment, .duel-aim__line, .duel-danger),
+html[data-motion="reduced"] .duel .duel-card::after,
+html[data-motion="reduced"] .duel .duel-banner::after {
+  animation: none;
+}
+
+html[data-motion="reduced"] .duel .duel-clock-ring__arc {
+  animation-timing-function: steps(8, end);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-motion="full"]) .duel :is(.duel-card, .duel-life__segment, .duel-aim__line, .duel-danger),
+  html:not([data-motion="full"]) .duel .duel-card::after,
+  html:not([data-motion="full"]) .duel .duel-banner::after {
+    animation: none;
+  }
+
+  html:not([data-motion="full"]) .duel .duel-clock-ring__arc {
+    animation-timing-function: steps(8, end);
+  }
+}

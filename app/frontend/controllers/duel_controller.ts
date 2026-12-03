@@ -7,32 +7,35 @@ import {
   canShoot,
   choose,
   idle,
-  IMPACT_CAP,
-  impactPlan,
   incomingMoveNumber,
   isAiming,
   isStale,
-  SETTLE_MS,
+  PLAY_CAP,
   shotOf,
   targetAt,
   targetField,
   type Aim,
   type Point,
   type Shot,
-  type Step,
 } from "../lib/duel"
+import { playImpact } from "../lib/duel_impact"
+import { closeLayer, openLayer, type Layer } from "../lib/duel_juice"
+import { calm, threaten } from "../lib/duel_lives"
 import { cardOf, centre, rectsOf, settle } from "../lib/duel_motion"
+import { celebrate, swapBanner } from "../lib/duel_reveal"
 import type DuelCardController from "./duel_card_controller"
 import type { CardRef, DragDetail } from "./duel_card_controller"
-import type DuelImpactController from "./duel_impact_controller"
 import type DuelReticleController from "./duel_reticle_controller"
 
 type StreamDetail = { newStream: Element; render: (stream: Element) => Promise<void> | void }
 
+const LAYER_LINGER_MS = 1600
+let boardStreamed = false
+
 export default class extends Controller<HTMLElement> {
-  static targets = ["banner", "options", "form", "card", "target", "shoot", "details", "sheetBody"]
+  static targets = ["banner", "options", "form", "card", "target", "shoot", "details", "sheetBody", "juice", "result"]
   static values = { moveNumber: Number, sheet: String }
-  static outlets = ["duel-card", "duel-reticle", "duel-impact"]
+  static outlets = ["duel-card", "duel-reticle"]
 
   declare readonly bannerTarget: HTMLElement
   declare readonly hasOptionsTarget: boolean
@@ -49,8 +52,10 @@ export default class extends Controller<HTMLElement> {
   declare readonly duelCardOutlets: DuelCardController[]
   declare readonly hasDuelReticleOutlet: boolean
   declare readonly duelReticleOutlet: DuelReticleController
-  declare readonly hasDuelImpactOutlet: boolean
-  declare readonly duelImpactOutlet: DuelImpactController
+  declare readonly hasJuiceTarget: boolean
+  declare readonly juiceTarget: HTMLTemplateElement
+  declare readonly hasResultTarget: boolean
+  declare readonly resultTarget: HTMLElement
 
   private aiming: Aim = idle
   private dragging = false
@@ -59,6 +64,11 @@ export default class extends Controller<HTMLElement> {
 
   connect(): void {
     this.resting = this.bannerTarget.textContent ?? ""
+    const entering = !boardStreamed
+    boardStreamed = false
+    if (motionReduced()) return
+    if (entering) this.element.setAttribute("data-entering", "")
+    if (this.hasResultTarget && this.hasJuiceTarget) celebrate(this.resultTarget, this.juiceTarget)
   }
 
   tap(event: CustomEvent<CardRef>): void {
@@ -107,39 +117,57 @@ export default class extends Controller<HTMLElement> {
     const detail = (event as CustomEvent<StreamDetail>).detail
     const incoming = incomingMoveNumber(detail.newStream)
     if (incoming !== null && isStale(this.moveNumberValue, incoming)) return event.preventDefault()
+    if (detail.newStream.getAttribute("target") === "duel-board") boardStreamed = true
     const shot = shotOf(detail.newStream)
-    const plan = shot ? impactPlan(shot, motionReduced()) : []
-    if (!shot || plan.length === 0 || !this.hasDuelImpactOutlet) return
+    const content = detail.newStream.querySelector("template")?.content
+    const juice = content?.querySelector<HTMLTemplateElement>("template[data-duel-target=juice]")
+    if (!shot || !juice || motionReduced()) return
+    const plate = content?.querySelector<HTMLTemplateElement>("template[data-duel-target=incoming]")?.content ?? null
     const render = detail.render
     detail.render = (stream) => {
       this.playing = this.playing.then(async () => {
-        if (!this.element.isConnected) return void (await render(stream))
+        const layer = this.element.isConnected ? openLayer(juice) : null
+        if (!layer) return void (await render(stream))
         const before = rectsOf(this.element)
-        await this.play(shot, plan)
+        await this.play(shot, layer, plate)
         await render(stream)
-        settle(document, before)
+        const board = document.getElementById("duel-board")
+        if (board) settle(board, before, layer)
+        closeLayer(layer, LAYER_LINGER_MS)
       })
       return this.playing
     }
   }
 
-  private async play(shot: Shot, plan: readonly Step[]): Promise<void> {
-    const sweep = plan.find((step) => step.name === "line")
-    const from = this.centreOf(shot.byMe ? "mine" : "theirs", shot.card)
-    const to = this.centreOf(shot.byMe ? "theirs" : "mine", shot.target)
-    const steps = plan.filter((step) => step.name !== "line")
-    const staged = async (): Promise<void> => {
-      if (sweep && from && to && this.hasDuelReticleOutlet) await this.duelReticleOutlet.sweep(from, to, sweep.ms)
-      await this.duelImpactOutlet.play(shot, steps)
+  private async play(shot: Shot, layer: Layer, incoming: DocumentFragment | null): Promise<void> {
+    const reticle = this.hasDuelReticleOutlet ? this.duelReticleOutlet : null
+    const stage = {
+      board: this.element,
+      banner: this.bannerTarget,
+      layer,
+      incoming,
+      sweep: (from: Point, to: Point) => reticle?.sweep(from, to),
+      retract: () => reticle?.retract(),
     }
-    await Promise.race([staged(), new Promise((resolve) => window.setTimeout(resolve, IMPACT_CAP - SETTLE_MS))])
+    await Promise.race([playImpact(stage, shot), new Promise((resolve) => window.setTimeout(resolve, PLAY_CAP))])
     for (const animation of this.element.getAnimations({ subtree: true })) animation.cancel()
   }
 
   private drop(): void {
     if (!canShoot(this.aiming)) return this.cancel()
     this.formTarget.requestSubmit()
-    if (this.hasDuelReticleOutlet) this.duelReticleOutlet.hide()
+    this.formTarget.hidden = true
+    if (this.hasDuelReticleOutlet) this.duelReticleOutlet.retract()
+    for (const card of this.duelCardOutlets) {
+      const { side, index } = card.ref
+      card.show({
+        shooter: side === "mine" && index === this.aiming.card,
+        targetable: false,
+        locked: false,
+        figure: null,
+      })
+    }
+    calm(this.element)
   }
 
   private centreOf(side: string, index: string): Point | null {
@@ -173,7 +201,8 @@ export default class extends Controller<HTMLElement> {
   private render(): void {
     const { card, target } = this.aiming
     for (const each of this.duelCardOutlets) this.renderCard(each)
-    this.bannerTarget.textContent = this.bannerText()
+    swapBanner(this.bannerTarget, this.bannerText())
+    this.renderThreat()
     if (!this.hasFormTarget) return
     this.formTarget.hidden = !isAiming(this.aiming) || this.dragging
     this.cardTarget.value = card ?? ""
@@ -195,6 +224,13 @@ export default class extends Controller<HTMLElement> {
       locked: targetable && index === this.aiming.target,
       figure: shown ? Array.from(shown.children, (part) => part.cloneNode(true)) : null,
     })
+  }
+
+  private renderThreat(): void {
+    const { card, target } = this.aiming
+    const chosen = card !== null && target !== null ? this.option(card, target) : null
+    threaten(this.element, "theirs", Number(chosen?.dataset.damage ?? 0))
+    threaten(this.element, "mine", Number(chosen?.dataset.riposte ?? 0))
   }
 
   private bannerText(): string {

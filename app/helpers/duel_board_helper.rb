@@ -53,7 +53,25 @@ module DuelBoardHelper
     t("duels.shooting.turn_passed", count: side.passes, max: Game::DuelRules::V2::MAX_PASSES)
   end
 
-  def duel_clock_text(seconds) = format("%02d:%02d", seconds / 60, seconds % 60)
+  def duel_plate_row(kind, word, name, owner, amount)
+    loss = amount.positive? ? t("duels.shooting.figure.loss", name:, amount:) : t("duels.shooting.figure.no_loss", name:)
+    tag.span(class: [ kind, "duel-plate__row" ]) do
+      safe_join([ tag.span(word, class: "duel-plate__word"), " ",
+        tag.span(class: "duel-plate__loss", data: { owner:, zero: amount.zero? }) { safe_join([ tag.i(class: "duel-plate__swatch"), loss ]) } ])
+    end
+  end
+
+  def duel_turn(board)
+    return "none" if board.over?
+
+    board.my_turn? ? "mine" : "theirs"
+  end
+
+  def duel_clock_seconds(seconds) = t("duels.shooting.clock.seconds", seconds:)
+
+  def duel_zero_name(board, name) = board.outcome == :win ? name : t("duels.shooting.you")
+
+  def duel_shot_word(entry) = entry.hit ? t("duels.shooting.result.hit") : t("duels.shooting.result.miss")
 
   def duel_opponent_name(board) = board.bot? ? t("duels.shooting.bot") : duel_plain_name(board.opponent)
 end

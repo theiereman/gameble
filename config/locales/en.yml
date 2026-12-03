@@ -2201,12 +2201,18 @@ en:
       exposed: Exposed
       exposed_target: the exposed side
       face_label: "%{title}, ATK %{attack}, DEF %{defence}, %{side}"
+      clock:
+        seconds: "%{seconds} s"
+        theirs: "%{name} plays"
+        yours: Your shot
       figure:
         chance: "%{percent}%"
-        chance_seum: "%{percent}% (+20)"
-        exposed_hit: "−%{damage} HP"
-        hit: "Hit −%{damage}"
-        miss: "Miss −%{riposte}"
+        chance_label: chance
+        hit_word: Hit
+        loss: "%{name} −%{amount}"
+        miss_word: Miss
+        no_loss: "%{name} 0"
+        seum_bonus: "(+20)"
       figures: "%{title}: %{percent}% · Hit −%{damage} · Miss −%{riposte}"
       figures_exposed: "%{title}: 100% · −%{damage} HP"
       final_lives: "Final life: %{mine} – %{theirs}"
@@ -2214,6 +2220,8 @@ en:
         heading: Journal
         pass: "%{name} passes"
         shot: "%{name}: %{card} on %{target}, %{percent}%: %{outcome}"
+      juice:
+        at_zero: "%{name} at 0 HP"
       life: "%{life} HP"
       life_spoken: "%{life} hit points out of %{max}"
       opponent_away: "%{name} lost the connection: the duel waits for them."
@@ -2229,6 +2237,15 @@ en:
       queue_count: "Queue: %{count}"
       queue_empty: "Queue: empty"
       queue_titles: "Queue: %{titles}"
+      result:
+        best: Best shot
+        hit: Hit
+        kicker: End of the duel
+        lives: "%{mine} – %{theirs}"
+        miss: Miss
+        replay: PLAY AGAIN
+        shot_line: "%{name} · %{card} · %{percent}%"
+        shots: Shots
       shoot: SHOOT
       shoot_at: "SHOOT AT %{card}"
       sides:
