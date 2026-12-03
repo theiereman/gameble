@@ -139,14 +139,38 @@
   font: var(--font-number);
 }
 
+/* Each place wears its zone's colour, as the brackets above: Front, then Support, then Reserve. */
+.deck-queue__list > * {
+  --zone-colour: var(--color-muted);
+}
+
+.deck-queue__list > :nth-child(-n + 3) {
+  --zone-colour: var(--color-danger-text);
+}
+
+.deck-queue__list > :nth-child(4) {
+  --zone-colour: var(--color-accent-hi);
+}
+
+/* The place number in its zone's colour between two short rails, as the brackets above; dimmed under an empty place. */
 .deck-place__number {
-  color: var(--color-muted);
-  font: var(--font-label);
-  text-align: center;
+  --rail: linear-gradient(var(--zone-colour), var(--zone-colour));
+
+  display: flex;
+  justify-content: center;
+  background:
+    var(--rail) calc(50% - 30px) 50% / 16px 2px no-repeat,
+    var(--rail) calc(50% + 30px) 50% / 16px 2px no-repeat;
+  color: var(--zone-colour);
+  font: 400 1.5rem / 1 var(--font-family-vt323);
 }
 
 .deck-place__number::before {
   content: counter(place);
+}
+
+.deck-place[data-ref=""] + .deck-place__number {
+  opacity: 0.55;
 }
 
 /* The chosen card darkens and carries its actions on its face. */
