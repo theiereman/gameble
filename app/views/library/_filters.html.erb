@@ -19,8 +19,7 @@
     <%= search_field_tag "q", query, id: "collection-search", class: "filters__search-field", autocomplete: "off", maxlength: Catalog::CollectionGrid::MAX_QUERY,
       placeholder: local_assigns.fetch(:search_placeholder) { t("library.filters.search.placeholder") }, data: { collection_filters_target: "search" } %>
   </div>
-  <% if local_assigns[:search_only] %>
-  <% elsif local_assigns.fetch(:filter_row, false) %>
+  <% if local_assigns.fetch(:filter_row, false) %>
     <%= render "library/filter_row", filters:, state_choices:, states:, goals:, goals_chosen:, set_filter:, sets_offered:, counts:, results_count:, price:, state_filter: %>
   <% else %>
     <details class="filters__zone" <%= "open" if count.positive? %>>

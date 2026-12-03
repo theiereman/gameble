@@ -34,12 +34,19 @@ const filledBefore = (item: HTMLElement): number => {
   return count
 }
 
-function pointOf(event: SortableEvent): { x: number; y: number } | null {
-  const original = (event as SortableEvent & { originalEvent?: Event }).originalEvent
+function pointOf(original: Event | undefined): { x: number; y: number } | null {
   if (!original) return null
   const point = "changedTouches" in original ? (original as TouchEvent).changedTouches[0] : (original as MouseEvent)
   return point ? { x: point.clientX, y: point.clientY } : null
 }
+
+function overOf(original: Event | undefined, selector: string): boolean {
+  const point = pointOf(original)
+  return Boolean(point && document.elementFromPoint(point.x, point.y)?.closest(selector))
+}
+
+const originalOf = (event: SortableEvent): Event | undefined =>
+  (event as SortableEvent & { originalEvent?: Event }).originalEvent
 
 // The line-up and the collection pages as Sortable lists: a collection card is copied into the line-up, where the other
 // cards shift to show where it lands; the line-up reorders; a line-up card dropped on the collection leaves the deck.
@@ -60,7 +67,7 @@ export class DeckSortable {
       ...SHARED,
       group: { name: "deck", put: (_to, _from, item) => this.host.accepts(item) },
       draggable: FILLED,
-      onStart: () => this.start(),
+      onStart: () => this.startLifting(),
       onAdd: (event) => this.add(event),
       onEnd: (event) => this.endInFormation(event),
     })
@@ -102,12 +109,25 @@ export class DeckSortable {
     this.touch = event.pointerType === "touch"
   }
 
+  private startLifting(): void {
+    this.start()
+    document.addEventListener("pointermove", this.trackRemoval)
+    document.addEventListener("touchmove", this.trackRemoval)
+  }
+
+  private trackRemoval = (event: Event): void => {
+    this.root.toggleAttribute("data-removing", overOf(event, ".deck-collection"))
+  }
+
   private start(): void {
     this.host.lifted()
     if (this.touch) dispatchGameble("gameble:touch-held", { held: true })
   }
 
   private end(): void {
+    document.removeEventListener("pointermove", this.trackRemoval)
+    document.removeEventListener("touchmove", this.trackRemoval)
+    this.root.removeAttribute("data-removing")
     if (this.touch) dispatchGameble("gameble:touch-held", { held: false })
     this.swallow = true
     window.setTimeout(() => (this.swallow = false), 0)
@@ -116,16 +136,14 @@ export class DeckSortable {
   private add(event: SortableEvent): void {
     const index = filledBefore(event.item)
     event.clone.replaceWith(event.item)
-    this.host.insert(event.item, index)
+    if (overOf(originalOf(event), ".deck-formation")) this.host.insert(event.item, index)
   }
 
   private endInFormation(event: SortableEvent): void {
     this.end()
     if (event.from !== event.to) return
     const from = event.oldIndex ?? 0
-    const point = pointOf(event)
-    const target = point && document.elementFromPoint(point.x, point.y)
-    if (target?.closest(".deck-collection")) this.host.remove(from)
+    if (overOf(originalOf(event), ".deck-collection")) this.host.remove(from)
     else this.host.reorder(from, filledBefore(event.item))
   }
 }

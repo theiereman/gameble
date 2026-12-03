@@ -4842,6 +4842,7 @@ fr:
       cancel: "Annuler"
       add: "Ajouter"
       remove: "Retirer"
+      drop_to_remove: "Lâchez ici pour la retirer du deck"
       sheet: "Fiche du deck"
       formation: "Formation · telle qu'elle entre en duel"
       figures: "Chiffres clés"

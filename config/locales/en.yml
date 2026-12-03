@@ -1890,6 +1890,7 @@ en:
       cancel: Cancel
       add: Add
       remove: Remove
+      drop_to_remove: Drop here to take it out of the deck
       sheet: Deck sheet
       formation: Line-up · as it enters a duel
       figures: Key figures

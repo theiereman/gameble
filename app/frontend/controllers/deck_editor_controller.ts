@@ -27,6 +27,7 @@ import {
 } from "../lib/dom_writes"
 import { columnsOf, nextIndex } from "../lib/grid_keys"
 import { t, type Vars } from "../lib/i18n"
+import { LeaveGuard } from "../lib/leave_guard"
 
 type Strings = Record<string, string>
 
@@ -71,7 +72,10 @@ export default class extends Controller<HTMLElement> {
 
   private formation: Formation = []
   private loaded = ""
-  private leaving = false
+  private readonly guard = new LeaveGuard(
+    () => this.unsavedValue || this.draft() !== this.loaded,
+    () => this.stringsValue.leaveUnsaved ?? "",
+  )
   private selection: Selection = null
   private actionsHost: HTMLElement | null = null
   private hovered: Card | null = null
@@ -92,16 +96,14 @@ export default class extends Controller<HTMLElement> {
     this.loaded = this.draft()
     this.sortable.connect(this.queueTarget)
     this.sheet = new DeckSheet(this.element, this.referenceValue, this.budgetValue, this.stringsValue)
-    window.addEventListener("beforeunload", this.warnUnload)
-    document.addEventListener("turbo:before-visit", this.warnVisit)
+    this.guard.connect()
     this.render()
     this.sheet.intro()
   }
 
   disconnect(): void {
     this.sortable.disconnect()
-    window.removeEventListener("beforeunload", this.warnUnload)
-    document.removeEventListener("turbo:before-visit", this.warnVisit)
+    this.guard.disconnect()
   }
 
   collectionListTargetConnected(list: HTMLElement): void {
@@ -180,12 +182,13 @@ export default class extends Controller<HTMLElement> {
   retitle(): void {
     const name = this.nameTarget.value
     writeText(this.titleTarget, name)
+    this.guard.changed()
     if (this.hasDeleteTitleTarget)
       writeText(this.deleteTitleTarget, t(this.stringsValue.deleteTitle ?? "", { deck: name }))
   }
 
   leave(): void {
-    this.leaving = true
+    this.guard.release()
   }
 
   entryKey(event: KeyboardEvent): void {
@@ -208,22 +211,6 @@ export default class extends Controller<HTMLElement> {
 
   focusEntry(event: FocusEvent): void {
     this.rove(event.currentTarget as HTMLElement)
-  }
-
-  private warnUnload = (event: BeforeUnloadEvent): void => {
-    if (!this.unsaved()) return
-    event.preventDefault()
-    event.returnValue = ""
-  }
-
-  private warnVisit = (event: Event): void => {
-    if (!this.unsaved()) return
-    if (window.confirm(this.stringsValue.leaveUnsaved ?? "")) this.leaving = true
-    else event.preventDefault()
-  }
-
-  private unsaved(): boolean {
-    return !this.leaving && (this.unsavedValue || this.draft() !== this.loaded)
   }
 
   private draft(): string {
@@ -306,6 +293,7 @@ export default class extends Controller<HTMLElement> {
 
   private render(): void {
     const places = placesOf(this.formation)
+    this.guard.changed()
     this.placeTargets.forEach((place, index) => this.renderPlace(place, index, places[index] ?? null))
     this.placeFieldTargets.forEach((field, index) => writeValue(field, places[index]?.ref ?? ""))
     this.sheet?.show(places, this.preview())

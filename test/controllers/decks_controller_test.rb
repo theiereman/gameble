@@ -65,8 +65,7 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
     assert_select ".deck-editor__tag[hidden]", 1
     assert_select "#delete-deck", 1
     assert_select "turbo-frame#collection-results:not([src]) .deck-entry__button", 2
-    assert_select "form#deck-filters[action=?] input[name=q]", deck_collection_path(locale: :en)
-    assert_select "form#deck-filters .filter-row", 0
+    assert_select "form[role=search]", 0
     assert_select "meta[name=turbo-cache-control][content=no-cache]"
     assert_select "[style]", 0
     assert_no_match(/data-[a-z-]*id="\d+"/, response.body)
@@ -109,22 +108,6 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
     get deck_collection_path(locale: :en, page: 2, sort: "cost", dir: "asc"), headers: { "Turbo-Frame" => "deck-collection-page-2" }
     assert_equal 1, collection_refs.size
     assert_select ".deck-collection__more", 0
-  end
-
-  test "a search narrows the collection and its count, and the sorts keep it" do
-    quake, = ranked_cards(@player, 2, titles: [ "Quake", "Doom" ])
-    sign_in(@player)
-
-    get deck_collection_path(locale: :en, q: "quA", sort: "cost", dir: "asc"), headers: FRAME
-
-    assert_equal [ ref_of(quake) ], collection_refs
-    assert_select ".deck-collection__heading", "All your cards · 1"
-    assert_select "input[type=hidden][form=deck-filters][name=sort][value=cost]"
-    assert_select ".sort__option[href=?]", deck_collection_path(locale: :en, sort: "defence", dir: "desc", q: "quA")
-
-    get deck_collection_path(locale: :en, q: "nothing like it"), headers: FRAME
-    assert_empty collection_refs
-    assert_select ".deck-collection__empty", "Nothing matches these filters."
   end
 
   test "an edition with no duel values never enters the collection" do

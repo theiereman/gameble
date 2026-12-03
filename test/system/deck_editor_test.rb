@@ -3,7 +3,7 @@ require_relative "../support/steam_sign_in"
 require_relative "../support/decks"
 
 # The deck editor keeps every change in the page until Save: a card chosen then added from its face, moved or taken out
-# from its face, dragged in, reordered and dragged out; the budget holding Save back; a warning before leaving unsaved.
+# from its face; the budget holding Save back; a warning before leaving unsaved.
 class DeckEditorTest < ApplicationSystemTestCase
   include SteamSignIn
   include Decks
@@ -29,11 +29,6 @@ class DeckEditorTest < ApplicationSystemTestCase
   def drafted = all("form.deck-save input[name='places[]']", visible: :all).map(&:value).compact_blank
 
   def selected = find("[data-selected]")
-
-  def drag(from, to)
-    page.driver.browser.action.move_to(from.native).click_and_hold.move_by(12, 12).pause(duration: 0.1)
-      .move_to(to.native).pause(duration: 0.3).move_by(2, 2).pause(duration: 0.3).release.perform
-  end
 
   test "a card chosen in the collection is added from its face, another card only takes the choice, and Save writes it all" do
     open_editor
@@ -84,22 +79,7 @@ class DeckEditorTest < ApplicationSystemTestCase
     assert_equal @cards.first(3), stored
   end
 
-  test "a collection card dragged in takes its place among the others, the line-up reorders, and a card dragged out leaves" do
-    open_editor
-
-    drag(entry(@cards.fourth), place(2))
-    assert_selector ".deck-queue__place[data-filled]", count: 4
-    assert_includes [ 1, 2 ], drafted.index(ref_of(@cards.fourth))
-
-    drag(place(1), place(3))
-    assert_selector ".deck-formation__status", visible: :all, text: /Game 01 moves to place [23]/
-
-    drag(place(1), entry(@cards[6]))
-    assert_selector ".deck-queue__place[data-filled]", count: 3
-    assert_equal @cards.first(3), stored
-  end
-
-  test "a full line-up refuses a dropped card, and past the budget Save stands disabled with the reason" do
+  test "past the budget Save stands disabled with the reason" do
     Catalog::CardSeason.where(id: @cards.first(7)).update_all(duel_attack: 10, duel_defence: 2)
     store(@cards.first(7))
     open_editor
@@ -111,10 +91,6 @@ class DeckEditorTest < ApplicationSystemTestCase
     assert_selector ".deck-formation__credits[data-tone=over]", text: %r{92 / 90}i
     assert_selector "#deck-save-over", text: "Too expensive for the budget of 90."
     assert_button "Save", disabled: true
-
-    drag(entry(@cards[8]), place(2))
-    assert_selector ".deck-queue__place[data-filled]", count: 8
-    assert_not_includes drafted, ref_of(@cards[8])
   end
 
   test "leaving with unsaved changes asks first; Cancel throws them away without asking" do

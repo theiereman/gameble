@@ -8,10 +8,7 @@
     <%= render("decks/formation", editor:) %>
   </div>
   <section class="deck-collection" aria-labelledby="deck-collection-heading">
-    <% if editor.grid %>
-      <%= render "library/filters", filters: editor.grid, state_choices: [], states: [], states_asked: false, query: editor.query, search_only: true,
-            id: "deck-filters", url: deck_collection_path, clear_path: deck ? deck_path(token: deck.token) : new_deck_path, results_count: editor.collection_size %>
-    <% end %>
+    <p class="deck-collection__drop" aria-hidden="true"><%= t("decks.editor.drop_to_remove") %></p>
     <%= render "decks/collection", editor:, page: editor.page(1, sort: DeckEditor::SORTS.first, dir: DeckEditor::DIRECTIONS.first), number: 1,
           sort: DeckEditor::SORTS.first, dir: DeckEditor::DIRECTIONS.first %>
   </section>

@@ -1,4 +1,4 @@
-<%# locals: (sort:, dir:, filters:) %>
+<%# locals: (sort:, dir:) %>
 <%= render SortComponent.new(prefix: t("decks.editor.sort_prefix"), label: t("decks.editor.sorts_label"),
       options: DeckEditor::SORTS.product(DeckEditor::DIRECTIONS).map { |by, way|
-        { label: t("decks.editor.sort_#{by}_#{way}"), href: deck_collection_path(sort: by, dir: way, **filters), current: by == sort && way == dir } }) %>
+        { label: t("decks.editor.sort_#{by}_#{way}"), href: deck_collection_path(sort: by, dir: way), current: by == sort && way == dir } }) %>
