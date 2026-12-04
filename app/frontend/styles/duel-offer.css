@@ -1,0 +1,337 @@
+/* ---- A sent challenge waits in the same sheet: what was sent, then the answer and its clock ---- */
+
+.duel-challenge-sheet,
+.duel-sent {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.duel-sent[hidden],
+.duel-challenge[hidden] {
+  display: none;
+}
+
+.duel-sent__recap {
+  margin: 0;
+  box-shadow: inset 0 0 0 2px var(--color-line-soft);
+}
+
+.duel-sent__fact {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: var(--space-plus-row-height);
+  padding: var(--space-3) var(--space-4);
+}
+
+.duel-sent__fact + .duel-sent__fact {
+  box-shadow: inset 0 2px 0 var(--color-line-soft);
+}
+
+.duel-sent__fact .duel-challenge__legend {
+  flex: none;
+  margin: 0;
+}
+
+.duel-sent__value {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2) var(--space-3);
+  margin: 0;
+  color: var(--color-text-max);
+  font: var(--font-card-title-l);
+  text-align: right;
+}
+
+.duel-sent__value .duel-choice__avatar {
+  width: var(--space-8);
+  height: var(--space-8);
+}
+
+.duel-sent__deck {
+  font: var(--font-card-title-xl);
+  text-transform: uppercase;
+}
+
+.duel-sent__hint {
+  margin: 0;
+  color: var(--color-muted);
+  font: var(--font-card-meta);
+}
+
+.duel-sent__mode {
+  padding: var(--space-1) var(--space-2);
+  box-shadow: inset 0 0 0 1px var(--color-line-deep);
+  color: var(--color-accent-hi);
+  font: var(--font-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.duel-sent__mode--live {
+  box-shadow: inset 0 0 0 1px var(--color-lime);
+  color: var(--color-lime);
+}
+
+.duel-sent__wait {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-6) var(--space-5);
+  background: var(--color-panel-sunken);
+  box-shadow: inset 0 0 0 2px var(--color-accent);
+  text-align: center;
+}
+
+.duel-sent__line {
+  margin: 0;
+  color: var(--color-text-bright);
+  font: var(--font-body);
+}
+
+.duel-sent__line b,
+.duel-offer__line b {
+  color: var(--color-text-max);
+}
+
+.duel-sent__line--ended {
+  padding: var(--space-6) var(--space-5);
+  background: var(--color-panel-sunken);
+  box-shadow: inset 0 0 0 2px var(--color-dim);
+  text-align: center;
+}
+
+.duel-sent__clock {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.duel-sent__time {
+  color: var(--color-gold);
+  font: var(--font-banner);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.duel-sent__time--calm {
+  color: var(--color-text-max);
+  font: var(--font-banner-small);
+}
+
+.duel-sent__caption {
+  color: var(--color-muted);
+  font: var(--font-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.gauge.duel-sent__gauge {
+  grid-template-columns: repeat(12, 1fr);
+  align-self: stretch;
+}
+
+.duel-sent__gauge .gauge__segment--lit {
+  background: var(--color-gold);
+}
+
+.duel-sent__cancel,
+.duel-sent__again,
+.duel-sent__cancel form,
+.duel-sent__cancel .button,
+.duel-sent__again .button,
+.duel-sent .button {
+  width: 100%;
+}
+
+.duel-sent__cancel form {
+  display: flex;
+}
+
+/* ---- A challenge received: who and how long, their eight cards, then Refuse beside Accept ---- */
+
+.modal__panel.duel-offer {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 2 * var(--space-8));
+  box-shadow:
+    inset 0 0 0 2px var(--color-gold),
+    var(--overlay-shadow);
+}
+
+.duel-offer .modal__handle {
+  background: var(--color-gold);
+}
+
+.duel-offer__head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-bottom: var(--space-3);
+  box-shadow: 0 2px 0 var(--color-line-soft);
+}
+
+.duel-offer__body,
+.duel-offer--page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.duel-offer__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding-block: var(--space-4);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.duel-offer--page {
+  box-shadow: inset 0 0 0 2px var(--color-gold);
+}
+
+.duel-offer__terms {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.duel-offer__summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.duel-offer__avatar {
+  flex: none;
+  width: var(--space-touch-min);
+  height: var(--space-touch-min);
+}
+
+.duel-offer__text {
+  flex: 1;
+  min-width: 0;
+}
+
+.duel-offer__line {
+  margin: 0;
+  color: var(--color-text-bright);
+  font: var(--font-body-small);
+}
+
+.duel-offer__summary .duel-sent__clock {
+  align-items: flex-end;
+}
+
+.duel-offer__summary .duel-sent__time {
+  font: var(--font-banner-small);
+  line-height: 1;
+}
+
+.duel-offer__heading {
+  margin: 0;
+  padding-top: var(--space-4);
+  box-shadow: 0 -1px 0 var(--color-line-soft);
+  color: var(--color-accent);
+  font: var(--font-kicker);
+  letter-spacing: var(--tracking-kicker);
+  text-transform: uppercase;
+}
+
+.duel-challenge__cards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.duel-challenge__card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.duel-challenge__thumb {
+  --thumb-rarity: var(--color-rarity-commune);
+
+  flex: none;
+  width: calc(var(--space-8) * 2);
+  padding: var(--space-unit);
+  background: var(--thumb-rarity);
+  box-shadow: 0 0 0 1px var(--color-outline);
+  aspect-ratio: 460 / 215;
+}
+
+.duel-challenge__thumb[data-rarity="uncommon"] {
+  --thumb-rarity: var(--color-rarity-peu-commune);
+}
+
+.duel-challenge__thumb[data-rarity="rare"] {
+  --thumb-rarity: var(--color-rarity-rare);
+}
+
+.duel-challenge__thumb[data-rarity="epic"] {
+  --thumb-rarity: var(--color-rarity-epique);
+}
+
+.duel-challenge__thumb[data-rarity="legendary"] {
+  --thumb-rarity: var(--color-rarity-legendaire);
+}
+
+.duel-challenge__art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.duel-challenge__title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--color-text-max);
+  font: var(--font-card-meta-xl);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.duel-challenge__stats {
+  color: var(--color-text);
+  font: var(--font-card-meta);
+  white-space: nowrap;
+}
+
+/* Accept leads the markup so it takes the dialog's focus; the row is reversed to put Refuse on the left. */
+.duel-offer__answer {
+  flex: none;
+  display: flex;
+  flex-direction: row-reverse;
+  gap: var(--space-4);
+  padding-top: var(--space-4);
+  box-shadow: 0 -2px 0 var(--color-line-soft);
+}
+
+.duel-offer__answer form {
+  display: flex;
+  flex: 1;
+}
+
+.duel-offer__answer form:first-child {
+  flex: 2;
+}
+
+.duel-offer__answer .button {
+  width: 100%;
+  min-height: calc(var(--space-touch-min) + var(--space-2));
+}

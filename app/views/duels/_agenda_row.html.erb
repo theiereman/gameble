@@ -1,8 +1,11 @@
-<%# locals: (opponent:, line:) %>
+<%# locals: (opponent:, line:, detail: nil) %>
 <li class="duel-online__row">
   <span class="duel-choice">
     <%= player_avatar(opponent, class_name: "duel-choice__avatar") %>
-    <span class="duel-choice__text"><%= line %></span>
+    <span class="duel-choice__text">
+      <span><%= line %></span>
+      <% if detail %><small class="duel-choice__detail"><%= detail %></small><% end %>
+    </span>
   </span>
   <%= yield %>
 </li>

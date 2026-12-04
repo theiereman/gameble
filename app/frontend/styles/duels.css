@@ -45,7 +45,7 @@
   box-shadow: inset 0 0 0 2px var(--color-gold);
 }
 
-.duel-lobby__heading--gold {
+.duel-lobby__heading.duel-lobby__heading--gold {
   color: var(--color-gold);
 }
 

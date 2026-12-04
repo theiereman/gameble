@@ -47,6 +47,7 @@ ignore_unused:
   - "number.*"
   # Date and time formats and names, read by I18n.l.
   - "date.*"
+  - "datetime.distance_in_words.*"
   - "time.*"
   # Hall of fame set names, looked up by a hall of fame set's key (SetLabel).
   - "catalog.hall_of_fame.*"

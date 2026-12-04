@@ -1,6 +1,11 @@
 class DecksController < ApplicationController
   throttle_player to: 60, only: %i[create update destroy], path: -> { duels_path }, alert: "decks.throttled"
 
+  def index
+    authorize :deck, :index?, policy_class: DeckPolicy
+    @decks = DeckList.new(current_player, locale: I18n.locale)
+  end
+
   def new
     authorize :deck, :new?, policy_class: DeckPolicy
     return redirect_to(duels_path, alert: Game::SaveDeck.failure_message(:too_many_decks)) unless Game::PlayerDecks.room_left?(current_player)

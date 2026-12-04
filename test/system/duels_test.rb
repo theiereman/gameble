@@ -24,7 +24,7 @@ class DuelsTest < ApplicationSystemTestCase
 
   def tab(name) = find(".tab-bar a.tab-bar__tab", text: name.upcase)
 
-  test "on a phone, DUELS lists the decks and opens one's editor, which leads back to Duels" do
+  test "on a phone, DUELS leads to My decks, where a deck opens its editor, which leads back to Duels" do
     first = Game::CreateDeck.new.call(player: @player, name: "Vieux briscards").value!
     Game::CreateDeck.new.call(player: @player, name: "Brouillon").value!
     sign_in(@player)
@@ -33,11 +33,16 @@ class DuelsTest < ApplicationSystemTestCase
     tab("Duels").click
 
     assert_current_path duels_path(locale: :en)
-    assert_selector "h2#duel-decks-heading", text: "MY DECKS · 2 / 3"
+    assert_no_selector ".deck-row"
+    assert_selector ".tab-bar a.tab-bar__tab[aria-current=page]", text: "DUELS"
+    find("a.duel-decks-link", text: "MY DECKS · 2 / 3").click
+
+    assert_current_path decks_path(locale: :en)
+    assert_selector "h2#duel-decks-heading", text: "2 / 3"
     assert_selector ".deck-row__name", count: 2
     assert_equal [ "VIEUX BRISCARDS", "BROUILLON" ], all(".deck-row__name").map(&:text)
     assert_selector "a.deck-new", text: "NEW DECK"
-    assert_selector ".tab-bar a.tab-bar__tab[aria-current=page]", text: "DUELS"
+    assert_selector ".tab-bar a.tab-bar__tab[aria-current=true]", text: "DUELS"
 
     find("a.deck-row", text: "VIEUX BRISCARDS").click
 

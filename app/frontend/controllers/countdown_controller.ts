@@ -15,6 +15,7 @@ export default class extends Controller<HTMLElement> {
     hours: Boolean,
     total: Number,
     draining: Boolean,
+    bare: Boolean,
   }
   static targets = ["clock", "segment"]
 
@@ -24,6 +25,7 @@ export default class extends Controller<HTMLElement> {
   declare readonly hoursValue: boolean
   declare readonly totalValue: number
   declare readonly drainingValue: boolean
+  declare readonly bareValue: boolean
   declare readonly clockTargets: HTMLElement[]
   declare readonly segmentTargets: HTMLElement[]
 
@@ -110,7 +112,8 @@ export default class extends Controller<HTMLElement> {
   }
 
   private show(seconds: number): void {
-    const clock = this.hoursValue ? formatDailyClock(seconds) : formatClock(seconds)
+    const format = this.hoursValue ? formatDailyClock : formatClock
+    const clock = this.bareValue ? String(seconds) : format(seconds)
     this.clockTargets.forEach((target) => (target.textContent = clock))
     const shown = this.drainingValue ? seconds : this.totalValue - seconds
     const lit = litSegments(shown, this.totalValue, this.segmentTargets.length)

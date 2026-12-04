@@ -1,7 +1,10 @@
-<%# locals: (challenge:, name:) %>
-<ul class="duel-challenge__cards" aria-label="<%= t("duels.challenge.received.cards", name:) %>">
+<%# locals: (challenge:, labelledby:) %>
+<ul class="duel-challenge__cards" aria-labelledby="<%= labelledby %>">
   <% challenge.theirs.each do |face| %>
     <li class="duel-challenge__card">
+      <span class="duel-challenge__thumb" data-rarity="<%= face.card&.rarity %>" aria-hidden="true">
+        <% if face.card&.image_url %><%= tag.img src: face.card.image_url, alt: "", loading: "lazy", width: 92, height: 43, class: "duel-challenge__art" %><% end %>
+      </span>
       <span class="duel-challenge__title"><%= duel_face_title(face) %></span>
       <span class="duel-challenge__stats"><%= t("duels.shooting.stats", attack: face.attack, defence: face.defence) %></span>
     </li>

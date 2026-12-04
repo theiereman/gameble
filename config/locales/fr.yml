@@ -5011,14 +5011,16 @@ fr:
     agenda:
       answer: "RÉPONDRE"
       cancel: "ANNULER"
-      challenged_by: "%{name} vous défie en duel."
+      challenged_by_html: "<b>%{name}</b> vous défie en duel."
+      deferred_challenged_html: "<b>%{name}</b> vous défie en duel différé."
+      deferred_move_html: "À vous de jouer contre <b>%{name}</b>."
+      deferred_waiting_html: "En attente de <b>%{name}</b>."
+      time_left: "Il reste %{left}"
+      time_to_answer: "%{left} pour répondre"
       deferred:
         zero: "DIFFÉRÉ · %{count}"
         one: "DIFFÉRÉ · %{count}"
         other: "DIFFÉRÉ · %{count}"
-      deferred_challenged: "%{name} vous défie en duel différé. %{left} pour répondre."
-      deferred_move: "À vous de jouer contre %{name}. Il reste %{left}."
-      deferred_waiting: "En attente de %{name}. Il reste %{left}."
       in_progress: "Duel en cours contre %{name}"
       open: "OUVRIR"
       play: "JOUER"
@@ -5062,11 +5064,20 @@ fr:
         live: "EN DIRECT"
       no_friends: "Aucun de vos amis ne peut recevoir un défi pour l'instant. Un ami doit avoir une page ouverte et ne pas être en duel."
       online: "En ligne"
+      offline: "Hors ligne"
+      deferred_only: "En différé seulement"
+      seconds: "s"
       received:
         accept: "Accepter"
         cards: "Les 8 cartes de %{name}"
         refuse: "Refuser"
-        text: "%{name} vous défie en duel. Répondez dans les 60 secondes."
+        text_html: "<b>%{name}</b> vous défie en duel. Répondez dans les 60 secondes."
+        deferred_text_html: "<b>%{name}</b> vous défie en duel différé. %{left} pour répondre."
+        seconds_remaining: "restantes"
+        days_remaining:
+          zero: "restant"
+          one: "restant"
+          other: "restants"
         title: "Défi reçu"
       send: "DÉFIER"
       sent:
@@ -5074,14 +5085,19 @@ fr:
         accepted: "%{name} a accepté le défi."
         join: "Rejoindre le duel"
         not_accepted: "%{name} n'a pas accepté le défi."
+        lapsed: "%{name} n'a pas répondu à temps."
         again: "Défier quelqu'un d'autre"
       sheet_title: "Défier un ami"
-      waiting: "En attente de la réponse de %{name}…"
+      waiting_html: "En attente de la réponse de <b>%{name}</b>…"
     decks:
       heading: "Mes decks"
       count: "%{count} / %{max}"
       heading_spoken: "Mes decks, %{count} sur %{max}"
       new: "Nouveau deck"
+      to_complete:
+        zero: "%{count} à compléter"
+        one: "%{count} à compléter"
+        other: "%{count} à compléter"
       draft: ", à compléter, %{count} sur %{total}"
       cost: "%{cost} / %{budget} crédits"
       cost_spoken: ", %{cost} crédits sur %{budget}"
@@ -5132,6 +5148,8 @@ fr:
       no_deck: "Il vous faut un deck de 8 cartes avec attaque et défense pour vous entraîner."
     seum:
       line: "Seum : vous %{mine}/3 · %{name} %{theirs}/3"
+      label: "Seum"
+      you: "vous"
     shooting:
       spend_seum: "Dépenser mon seum (+20 points)"
       aim: "VISER"
@@ -5524,6 +5542,53 @@ fr:
       format:
         delimiter: ""
         format: "%n\u00A0%"
+  datetime:
+    distance_in_words:
+      half_a_minute: "une demi-minute"
+      less_than_x_seconds:
+        zero: "moins d'une seconde"
+        one: "moins d'une seconde"
+        other: "moins de %{count} secondes"
+      x_seconds:
+        zero: "%{count} seconde"
+        one: "%{count} seconde"
+        other: "%{count} secondes"
+      less_than_x_minutes:
+        zero: "moins d'une minute"
+        one: "moins d'une minute"
+        other: "moins de %{count} minutes"
+      x_minutes:
+        zero: "%{count} minute"
+        one: "%{count} minute"
+        other: "%{count} minutes"
+      about_x_hours:
+        zero: "environ %{count} heure"
+        one: "environ %{count} heure"
+        other: "environ %{count} heures"
+      x_days:
+        zero: "%{count} jour"
+        one: "%{count} jour"
+        other: "%{count} jours"
+      about_x_months:
+        zero: "environ %{count} mois"
+        one: "environ %{count} mois"
+        other: "environ %{count} mois"
+      x_months:
+        zero: "%{count} mois"
+        one: "%{count} mois"
+        other: "%{count} mois"
+      about_x_years:
+        zero: "environ %{count} an"
+        one: "environ %{count} an"
+        other: "environ %{count} ans"
+      over_x_years:
+        zero: "plus de %{count} an"
+        one: "plus de %{count} an"
+        other: "plus de %{count} ans"
+      almost_x_years:
+        zero: "presque %{count} an"
+        one: "presque %{count} an"
+        other: "presque %{count} ans"
   date:
     formats:
       chart_day: "%-d %b"

@@ -33,6 +33,8 @@ class DuelChallenge
 
   def started? = @duel.started?
 
+  def lapsed? = @duel.state == "lapsed"
+
   def seconds_left(now = Time.current) = [ (@duel.move_deadline_at - now).ceil, 0 ].max
 
   def seum = other && Game::SeumGauges.between(@seat.player_id, [ other.id ]).fetch(other.id)

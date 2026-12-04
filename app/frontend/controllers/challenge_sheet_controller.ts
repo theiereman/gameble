@@ -5,9 +5,10 @@ import "../lib/turbo"
 type FrameElement = HTMLElement & { reload(): void }
 
 export default class extends Controller<HTMLElement> {
-  static targets = ["form", "frame", "cancel", "done"]
+  static targets = ["form", "frame", "cancel", "done", "friend"]
 
   declare readonly formTarget: HTMLFormElement
+  declare readonly friendTargets: HTMLInputElement[]
   declare readonly frameTarget: FrameElement
   declare readonly hasFrameTarget: boolean
   declare readonly cancelTarget: HTMLElement
@@ -17,7 +18,7 @@ export default class extends Controller<HTMLElement> {
   private stopListening?: () => void
 
   private readonly closed = (): void => {
-    if (window.Turbo.navigator.currentVisit !== undefined || !this.element.isConnected) return
+    if (this.dialog?.open || window.Turbo.navigator.currentVisit !== undefined || !this.element.isConnected) return
     if (this.hasCancelTarget) this.cancelTarget.querySelector("form")?.requestSubmit()
     else this.again()
   }
@@ -36,6 +37,14 @@ export default class extends Controller<HTMLElement> {
 
   doneTargetConnected(): void {
     this.dialog?.close()
+  }
+
+  mode(): void {
+    const live = this.formTarget.querySelector<HTMLInputElement>('input[name="mode"]:checked')?.value === "live"
+    for (const friend of this.friendTargets) {
+      friend.disabled = live && friend.dataset.reachable !== "true"
+      if (friend.disabled) friend.checked = false
+    }
   }
 
   again(): void {

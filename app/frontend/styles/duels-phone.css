@@ -1,0 +1,146 @@
+/* ---- The Duels screen on a phone: the decks leave for their own screen behind one button, and each row of
+   what waits keeps its avatar, its words and its action on one line. ---- */
+
+.duel-choice__detail {
+  color: var(--color-muted);
+  font: var(--font-card-meta);
+}
+
+.duel-choice__text b {
+  color: var(--color-text-max);
+}
+
+.duel-decks-link {
+  display: none;
+}
+
+@media (max-width: 719px) {
+  .duels .duel-decks {
+    display: none;
+  }
+
+  .duel-decks-link {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-4);
+    min-height: calc(var(--space-touch-min) + var(--space-4));
+    padding: var(--space-3) var(--space-4);
+    background: var(--color-panel);
+    box-shadow: inset 0 0 0 2px var(--color-line);
+    color: var(--color-text-max);
+    text-decoration: none;
+  }
+
+  .duel-decks-link:focus-visible {
+    outline: 0;
+    box-shadow:
+      var(--focus-ring-gap),
+      inset 0 0 0 var(--space-unit) var(--color-accent);
+  }
+
+  .duel-decks-link__title {
+    flex: 1;
+    font: var(--font-card-title-xl);
+    text-transform: uppercase;
+  }
+
+  .duel-decks-link__note {
+    padding: var(--space-1) var(--space-3);
+    background: color-mix(in srgb, var(--color-gold) 14%, var(--color-ground));
+    box-shadow: inset 0 0 0 2px var(--color-gold);
+    color: var(--color-gold);
+    font: var(--font-card-meta);
+    text-transform: uppercase;
+  }
+
+  .duel-decks-link__chevron {
+    flex: none;
+    width: var(--space-5);
+    height: var(--space-5);
+    color: var(--color-accent);
+  }
+
+  .duels__actions .button {
+    min-height: calc(var(--space-touch-min) + var(--space-2));
+  }
+
+  .duels .duel-online__row {
+    flex-wrap: nowrap;
+    gap: var(--space-4);
+    min-height: var(--space-plus-row-height);
+    padding-block: var(--space-3);
+  }
+
+  .duels .duel-online__row .duel-choice {
+    flex: 1;
+    gap: var(--space-4);
+    min-width: 0;
+    font: var(--font-body-small);
+  }
+
+  .duels .duel-online__row .duel-choice__avatar {
+    width: var(--space-8);
+    height: var(--space-8);
+  }
+
+  .duels .duel-online:not(.duel-agenda) .duel-choice__avatar {
+    box-shadow: 3px 3px 0 var(--color-lime);
+  }
+
+  .duels .beta-banner {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .duels .beta-banner .button {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+
+  .duels .duel-record__heading {
+    color: var(--color-text-max);
+    font: var(--font-showcase-name-phone);
+  }
+
+  .duels .duel-record__total {
+    padding-right: 0;
+    box-shadow: none;
+  }
+
+  .duels .duel-record__stats {
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+
+  .duels .duel-record__stat {
+    flex-direction: column;
+  }
+
+  .decks-screen .duel-decks {
+    padding: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  .decks-screen .duel-decks__head {
+    justify-content: flex-end;
+  }
+
+  .decks-screen .deck-row {
+    padding: var(--space-4) var(--space-3);
+  }
+
+  .decks-screen .deck-row__duel {
+    gap: 0;
+    padding-inline: var(--space-1);
+    font: var(--font-card-title-s);
+    letter-spacing: 0;
+  }
+
+  .decks-screen .duel-decks__heading {
+    color: var(--color-muted);
+  }
+}

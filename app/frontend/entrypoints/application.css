@@ -140,6 +140,9 @@
 @import "../styles/duels.css";
 @import "../styles/duels-record.css";
 @import "../styles/duel.css";
+@import "../styles/duel-challenge.css";
+@import "../styles/duel-offer.css";
+@import "../styles/duels-phone.css";
 @import "../styles/duel-board.css";
 @import "../styles/duel-shooting.css";
 @import "../styles/duel-lineup.css";

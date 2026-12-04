@@ -20,6 +20,8 @@ class DeckList
 
   def count = decks.size
 
+  def incomplete_count = rows.count { !it.complete? }
+
   def limit = @limit ||= Game::Capacity.limit(@player, :deck)
 
   def room_left? = count < limit

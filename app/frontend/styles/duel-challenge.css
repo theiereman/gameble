@@ -1,0 +1,247 @@
+/* ---- The challenge sheet: the friend and their head-to-head, the deck, live or deferred. ---- */
+
+.bottom-sheet:has(.duel-challenge-sheet) .modal__title,
+.duel-offer__title {
+  margin: 0;
+  color: var(--color-text-max);
+  font: var(--font-showcase-name);
+  text-transform: uppercase;
+}
+
+.duel-challenge {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.duel-challenge__days,
+.duel-challenge__group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.duel-challenge__legend {
+  margin: 0 0 var(--space-2);
+  padding: 0;
+  color: var(--color-accent);
+  font: var(--font-kicker);
+  letter-spacing: var(--tracking-kicker);
+  text-transform: uppercase;
+}
+
+.duel-challenge__legend--mode {
+  margin-bottom: calc(-1 * var(--space-3));
+}
+
+.duel-challenge .segmented {
+  display: flex;
+}
+
+.duel-challenge .segmented__option {
+  flex-basis: 0;
+  min-height: var(--space-touch-min);
+}
+
+.duel-challenge__friends {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.duel-challenge__friend,
+.duel-challenge__deck {
+  box-shadow: inset 0 0 0 2px var(--color-line-soft);
+}
+
+.duel-challenge__friend:has(input:checked),
+.duel-challenge__deck:has(input:checked) {
+  background: var(--color-panel-sunken);
+  box-shadow: inset 0 0 0 2px var(--color-accent);
+}
+
+.duel-challenge__friend .duel-choice,
+.duel-challenge__deck {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: calc(var(--space-touch-min) + var(--space-2));
+  padding: var(--space-2) var(--space-4);
+  cursor: pointer;
+}
+
+.duel-challenge__friend .duel-choice__avatar {
+  width: var(--space-8);
+  height: var(--space-8);
+}
+
+.duel-challenge__friend[data-reachable="true"] .duel-choice__avatar {
+  box-shadow: 3px 3px 0 var(--color-lime);
+}
+
+.duel-challenge__friend .duel-choice__text {
+  flex: 1;
+  color: var(--color-text-max);
+  font: var(--font-card-title-l);
+}
+
+.duel-pick {
+  flex: none;
+  display: grid;
+  place-content: center;
+  width: var(--space-5);
+  height: var(--space-5);
+  margin: 0;
+  appearance: none;
+  box-shadow: inset 0 0 0 2px var(--color-dim);
+  cursor: inherit;
+}
+
+.duel-pick:checked {
+  background: var(--color-accent);
+  box-shadow: none;
+}
+
+.duel-pick:checked::after {
+  content: "✓";
+  color: var(--color-on-accent);
+  font: var(--font-card-meta-xl);
+}
+
+.duel-pick:disabled {
+  opacity: 0.5;
+}
+
+.duel-pick:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.duel-challenge__online,
+.duel-challenge__offline {
+  padding: var(--space-1) var(--space-2);
+  box-shadow: inset 0 0 0 1px var(--color-lime);
+  color: var(--color-lime);
+  font: var(--font-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.duel-challenge__offline {
+  box-shadow: inset 0 0 0 1px var(--color-dim);
+  color: var(--color-muted);
+}
+
+.duel-challenge__deferred-only {
+  display: none;
+  max-width: 12ch;
+  color: var(--color-muted);
+  font: var(--font-card-meta);
+  text-align: right;
+}
+
+.duel-challenge__about {
+  display: none;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+  padding: 0 var(--space-4) var(--space-4) calc(var(--space-5) + var(--space-4) * 2);
+}
+
+.duel-challenge__friend:has(input:checked) .duel-challenge__about {
+  display: flex;
+}
+
+.duel-challenge__about .duel-seum {
+  margin-left: auto;
+}
+
+.duel-challenge__line {
+  margin: 0;
+  color: var(--color-text);
+  font: var(--font-label);
+}
+
+.duel-seum {
+  margin: 0;
+  color: var(--color-text);
+  font: var(--font-label);
+}
+
+.duel-seum__figures {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.gauge.duel-seum__gauge {
+  width: max-content;
+  grid-template-columns: repeat(3, var(--space-3));
+}
+
+.duel-seum__gauge .gauge__segment {
+  height: var(--space-4);
+}
+
+.duel-seum__gauge .gauge__segment--lit {
+  background: var(--color-alert);
+}
+
+.duel-challenge__deck-name {
+  flex: 1;
+  min-width: 0;
+  color: var(--color-text-max);
+  font: var(--font-card-title-xl);
+  text-transform: uppercase;
+}
+
+.duel-challenge__deck-cost {
+  color: var(--color-muted);
+  font: var(--font-card-meta);
+  text-align: right;
+}
+
+.duel-challenge__deck:has(input:disabled) {
+  cursor: not-allowed;
+}
+
+.duel-challenge__deck:has(input:disabled) .duel-challenge__deck-name {
+  color: var(--color-disabled-text);
+}
+
+.duel-challenge:has(input[name="mode"][value="live"]:checked) .duel-challenge__days,
+.duel-challenge:has(input[name="mode"][value="deferred"]:checked) .duel-challenge__live-only {
+  display: none;
+}
+
+.duel-challenge:has(input[name="mode"][value="live"]:checked) .duel-challenge__friend[data-reachable="false"] {
+  .duel-choice {
+    cursor: not-allowed;
+  }
+
+  .duel-choice__text {
+    color: var(--color-disabled-text);
+  }
+
+  .duel-choice__avatar {
+    opacity: 0.45;
+  }
+
+  .duel-challenge__offline {
+    display: none;
+  }
+
+  .duel-challenge__deferred-only {
+    display: block;
+  }
+}

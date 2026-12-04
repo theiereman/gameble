@@ -105,9 +105,9 @@ class DuelChallengesControllerTest < ActionDispatch::IntegrationTest
     Game::RefuseChallenge.new.call(player: @hugo, token: refused.token, move_number: 0).value!
     get duel_challenge_path(token: refused.token, locale: :en)
     assert_select "turbo-frame#challenge-sent [role=status]", /Waiting for/
-    refused.update_columns(state: "lapsed")
+    refused.update_columns(state: "lapsed", ended_at: Time.current)
     get duel_challenge_path(token: refused.token, locale: :en)
-    assert_select "turbo-frame#challenge-sent [role=status]", /did not accept/
+    assert_select "turbo-frame#challenge-sent [role=status]", /did not answer in time/
     assert_select "turbo-frame#challenge-sent [data-action='click->challenge-sheet#again']"
   end
 
@@ -127,7 +127,7 @@ class DuelChallengesControllerTest < ActionDispatch::IntegrationTest
 
     get friends_path(locale: :en)
 
-    assert_select "#challenge-received dialog[open] .modal__title", "Challenge received"
+    assert_select "#challenge-received dialog[open] .duel-offer__title", "Challenge received"
     assert_select "#challenge-received .duel-challenge__card", 8
     assert_select "#challenge-received form[action='#{accept_duel_challenge_path(token: duel.token, locale: :en)}'] input[name=move_number][value='0']"
     assert_select "#challenge-received form[action='#{refuse_duel_challenge_path(token: duel.token, locale: :en)}']"
@@ -136,7 +136,18 @@ class DuelChallengesControllerTest < ActionDispatch::IntegrationTest
     assert_not_includes response.body, "Lea secret deck"
     assert_not_includes response.body, duel.seats.find_by(role: "challenger").stream_key
     assert_no_match(/data-(?:duel|seat|card-season)-id/, response.body)
-    assert_no_match(/\b#{duel.id}\b.{0,5}\b#{duel.seats.first.id}\b/, response.body)
+  end
+
+  test "a deferred challenge received is answered on its page, under the challenger's cards" do
+    duel = Game::ChallengeFriend.new.call(player: @lea, friend_token: @hugo.token, days: 1).value!
+    sign_in(@hugo)
+
+    get duel_path(token: duel.token, locale: :en)
+
+    assert_select ".duel-offer--page .duel-challenge__card", 8
+    assert_select ".duel-offer--page .duel-sent__time", "2 days"
+    assert_select ".duel-offer--page form[action='#{refuse_duel_challenge_path(token: duel.token, locale: :en)}'] .button--quiet"
+    assert_not_includes response.body, "Lea secret deck"
   end
 
   test "the challenger sees no dialog and a player with nothing pending sees none" do

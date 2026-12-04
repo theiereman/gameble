@@ -1,0 +1,11 @@
+<% turbo_exempts_page_from_cache %>
+<% content_for :title, t("duels.decks.heading") %>
+<% content_for :screen_title, t("duels.decks.heading") %>
+<% content_for :back_button, true %>
+<% content_for :phone_back do %>
+  <%= phone_back_link t("shell.tabs.duels"), duels_path %>
+<% end %>
+<section class="decks-screen page page--regular" aria-labelledby="decks-screen-heading">
+  <h1 id="decks-screen-heading" class="visually-hidden"><%= t("duels.decks.heading") %></h1>
+  <%= render "duels/decks", decks: @decks, landing: nil, titled: false %>
+</section>

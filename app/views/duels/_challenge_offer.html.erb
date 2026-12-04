@@ -1,0 +1,34 @@
+<%# locals: (challenge:, prefix:) %>
+<% name = friend_name(challenge.other) %>
+<% seconds = challenge.seconds_left %>
+<% days = (seconds / 1.day.to_f).ceil %>
+<%= tag.div class: "duel-offer__terms", data: ({ controller: "countdown", countdown_seconds_value: seconds, countdown_refresh_value: false,
+      countdown_total_value: Game::DuelClock::ACCEPT.to_i, countdown_draining_value: true, countdown_bare_value: true } unless challenge.deferred?) do %>
+  <div class="duel-offer__summary">
+    <% if challenge.other %><%= player_avatar(challenge.other, class_name: "duel-offer__avatar") %><% end %>
+    <div class="duel-offer__text">
+      <% if challenge.deferred? %>
+        <p id="<%= prefix %>-text" class="duel-offer__line"><%= t("duels.challenge.received.deferred_text_html", name:, left: t("duels.challenge.deferred.days_short", count: days)) %></p>
+        <p class="duel-sent__hint"><%= t("duels.challenge.deferred.days", count: challenge.shot_days) %></p>
+      <% else %>
+        <p id="<%= prefix %>-text" class="duel-offer__line"><%= t("duels.challenge.received.text_html", name:) %></p>
+      <% end %>
+    </div>
+    <p class="duel-sent__clock">
+      <% if challenge.deferred? %>
+        <b class="duel-sent__time duel-sent__time--calm"><%= t("duels.challenge.deferred.days_short", count: days) %></b>
+        <span class="duel-sent__caption"><%= t("duels.challenge.received.days_remaining", count: days) %></span>
+      <% else %>
+        <b class="duel-sent__time"><span data-countdown-target="clock"><%= seconds %></span> <%= t("duels.challenge.seconds") %></b>
+        <span class="duel-sent__caption"><%= t("duels.challenge.received.seconds_remaining") %></span>
+      <% end %>
+    </p>
+  </div>
+  <% unless challenge.deferred? %>
+    <%= render GaugeComponent.new(lit: GaugeComponent.lit(seconds, Game::DuelClock::ACCEPT.to_i, segments: 12), segments: 12,
+          class: "duel-sent__gauge", segment_data: { countdown_target: "segment" }) %>
+  <% end %>
+<% end %>
+<h3 id="<%= prefix %>-cards" class="duel-offer__heading"><%= t("duels.challenge.received.cards", name:) %></h3>
+<% if challenge.other %><%= render "duels/seum", gauge: challenge.seum, friend: challenge.other, named: true %><% end %>
+<%= render "duels/challenge_cards", challenge:, labelledby: "#{prefix}-cards" %>

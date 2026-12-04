@@ -112,7 +112,7 @@ Rails.application.routes.draw do
     # A player's decks, by token: the editor keeps its changes until Save sends the name and the eight places at once;
     # the player's cards arrive in it page by page.
     get "duels/decks/collection" => "deck_collections#show", as: :deck_collection
-    resources :decks, path: "duels/decks", only: %i[new create show update destroy], param: :token,
+    resources :decks, path: "duels/decks", only: %i[index new create show update destroy], param: :token,
       constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
     # A practice duel against the bot, then a duel by its token: its board, each shot and each passed turn.
     post "duels/practice" => "duel_practices#create", as: :duel_practice

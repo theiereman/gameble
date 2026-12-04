@@ -33,7 +33,7 @@ class ChallengeStreamJobTest < ActiveSupport::TestCase
     %i[en fr].each do |locale|
       dialog = dialog_in(pushed(@hugo, locale))
       assert_equal 8, dialog.css(".duel-challenge__card").size
-      assert_equal I18n.t("duels.challenge.received.title", locale:), dialog.at_css(".modal__title").text
+      assert_equal I18n.t("duels.challenge.received.title", locale:), dialog.at_css(".duel-offer__title").text
       assert_not_includes dialog.to_html, "Lea secret deck"
       assert_empty pushed(@lea, locale).css("turbo-stream[target='challenge-received']")
     end

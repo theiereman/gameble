@@ -1830,6 +1830,42 @@ en:
     create:
       collected: A capsule joins your reserve. The next one will be ready on %{time}.
       throttled: Too many attempts in a minute. Try again in a moment.
+  datetime:
+    distance_in_words:
+      half_a_minute: half a minute
+      less_than_x_seconds:
+        one: "less than 1 second"
+        other: "less than %{count} seconds"
+      x_seconds:
+        one: "%{count} second"
+        other: "%{count} seconds"
+      less_than_x_minutes:
+        one: "less than a minute"
+        other: "less than %{count} minutes"
+      x_minutes:
+        one: "%{count} minute"
+        other: "%{count} minutes"
+      about_x_hours:
+        one: "about %{count} hour"
+        other: "about %{count} hours"
+      x_days:
+        one: "%{count} day"
+        other: "%{count} days"
+      about_x_months:
+        one: "about %{count} month"
+        other: "about %{count} months"
+      x_months:
+        one: "%{count} month"
+        other: "%{count} months"
+      about_x_years:
+        one: "about %{count} year"
+        other: "about %{count} years"
+      over_x_years:
+        one: "over %{count} year"
+        other: "over %{count} years"
+      almost_x_years:
+        one: "almost %{count} year"
+        other: "almost %{count} years"
   date:
     abbr_month_names:
     -
@@ -2034,13 +2070,15 @@ en:
     agenda:
       answer: ANSWER
       cancel: CANCEL
-      challenged_by: "%{name} challenges you to a duel."
+      challenged_by_html: "<b>%{name}</b> challenges you to a duel."
+      deferred_challenged_html: "<b>%{name}</b> challenges you to a deferred duel."
+      deferred_move_html: "Your move against <b>%{name}</b>."
+      deferred_waiting_html: "Waiting for <b>%{name}</b>."
+      time_left: "%{left} left"
+      time_to_answer: "%{left} to answer"
       deferred:
         one: DEFERRED · %{count}
         other: DEFERRED · %{count}
-      deferred_challenged: "%{name} challenges you to a deferred duel. %{left} to answer."
-      deferred_move: "Your move against %{name}. %{left} left."
-      deferred_waiting: "Waiting for %{name}. %{left} left."
       in_progress: "Duel in progress against %{name}"
       open: OPEN
       play: PLAY
@@ -2139,11 +2177,19 @@ en:
         live: LIVE
       no_friends: None of your friends can receive a challenge right now. A friend must have a page open and not be in a duel.
       online: Online
+      offline: "Offline"
+      deferred_only: "Deferred only"
+      seconds: "s"
       received:
         accept: Accept
         cards: "%{name}'s 8 cards"
         refuse: Refuse
-        text: "%{name} challenges you to a duel. Answer within 60 seconds."
+        text_html: "<b>%{name}</b> challenges you to a duel. Answer within 60 seconds."
+        deferred_text_html: "<b>%{name}</b> challenges you to a deferred duel. %{left} to answer."
+        seconds_remaining: "left"
+        days_remaining:
+          one: "left"
+          other: "left"
         title: Challenge received
       send: CHALLENGE
       sent:
@@ -2151,9 +2197,10 @@ en:
         again: Challenge someone else
         join: Join the duel
         not_accepted: "%{name} did not accept the challenge."
+        lapsed: "%{name} did not answer in time."
         to_answer: to answer
       sheet_title: Challenge a friend
-      waiting: "Waiting for %{name} to answer…"
+      waiting_html: "Waiting for <b>%{name}</b> to answer…"
     decks:
       cost: "%{cost} / %{budget} credits"
       cost_spoken: ", %{cost} credits of %{budget}"
@@ -2165,6 +2212,9 @@ en:
       incomplete: To complete · %{count} / %{total}
       made_by_game: Made by the game
       new: New deck
+      to_complete:
+        one: "%{count} to complete"
+        other: "%{count} to complete"
       no_deck: You need 8 different games with duel values, within a cost of 90, to build a deck.
       stats:
         damage: Average damage
@@ -2212,6 +2262,8 @@ en:
       won: won
     seum:
       line: "Seum: you %{mine}/3 · %{name} %{theirs}/3"
+      label: "Seum"
+      you: "you"
     shooting:
       aim: AIM
       spend_seum: Spend my seum (+20 points)

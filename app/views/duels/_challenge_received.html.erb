@@ -1,20 +1,15 @@
 <%# locals: (challenge:) %>
 <% if challenge %>
-  <% name = friend_name(challenge.other) %>
-  <dialog id="challenge-received-dialog" class="modal" open aria-labelledby="challenge-received-title" aria-describedby="challenge-received-text"
+  <dialog id="challenge-received-dialog" class="modal duel-offer-dialog" open aria-labelledby="challenge-received-title" aria-describedby="challenge-received-text"
           data-controller="dialog">
-    <%= render PanelComponent.new(brackets: true, class: "modal__panel") do %>
+    <%= render PanelComponent.new(brackets: true, class: "modal__panel duel-offer") do %>
       <span class="modal__handle" aria-hidden="true"></span>
-      <div class="modal__head">
-        <p id="challenge-received-title" class="modal__title"><%= t("duels.challenge.received.title") %></p>
+      <div class="duel-offer__head">
+        <p id="challenge-received-title" class="duel-offer__title"><%= t("duels.challenge.received.title") %></p>
+        <%= render "duels/challenge_mode", challenge: %>
       </div>
-      <p id="challenge-received-text" class="duel-sheet__line"><%= t("duels.challenge.received.text", name:) %></p>
-      <%= render "duels/challenge_cards", challenge:, name: name %>
-      <% if challenge.other %><p class="duel-sheet__line"><%= seum_line(challenge.seum, challenge.other) %></p><% end %>
-      <div class="duel-dialog__form">
-        <%= render ButtonComponent.new(href: accept_duel_challenge_path(token: challenge.token), method: :post, params: { move_number: challenge.move_number }) do %><%= t("duels.challenge.received.accept") %><% end %>
-        <%= render ButtonComponent.new(variant: :danger, href: refuse_duel_challenge_path(token: challenge.token), method: :post, params: { move_number: challenge.move_number }) do %><%= t("duels.challenge.received.refuse") %><% end %>
-      </div>
+      <div class="duel-offer__body"><%= render "duels/challenge_offer", challenge:, prefix: "challenge-received" %></div>
+      <%= render "duels/challenge_answer", challenge: %>
     <% end %>
   </dialog>
 <% end %>

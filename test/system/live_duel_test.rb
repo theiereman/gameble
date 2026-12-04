@@ -79,7 +79,7 @@ class LiveDuelTest < ApplicationSystemTestCase
     challenge_hugo
 
     as(@hugo) do
-      assert_selector "#challenge-received dialog[open] .modal__title", text: /challenge received/i
+      assert_selector "#challenge-received dialog[open] .duel-offer__title", text: /challenge received/i
       assert_selector ".duel-challenge__card", count: 8
       assert_no_text "Lea deck"
       wait_for_dialog_to_finish_opening("#challenge-received-dialog")
@@ -211,7 +211,7 @@ class LiveDuelTest < ApplicationSystemTestCase
     end
   end
 
-  test "the waiting sheet says the friend did not accept once the challenge lapses, and opens the form again" do
+  test "the waiting sheet says the friend did not answer in time once the challenge lapses, and opens the form again" do
     open_duels_for(@lea, @hugo)
     challenge_hugo
     duel = Game::Duel.sole
@@ -222,7 +222,7 @@ class LiveDuelTest < ApplicationSystemTestCase
     push_streams
 
     as(@lea) do
-      assert_selector "#challenge-sent", text: "Hugo did not accept the challenge."
+      assert_selector "#challenge-sent", text: "Hugo did not answer in time."
       click_button "Challenge someone else"
       within("#challenge-friend-sheet") { assert_button "CHALLENGE" }
     end

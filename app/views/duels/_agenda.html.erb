@@ -9,14 +9,17 @@
         <% end %>
       <% end %>
       <% if agenda.received %>
-        <%= render "duels/agenda_row", opponent: agenda.received.opponent, line: t("duels.agenda.challenged_by", name: friend_name(agenda.received.opponent)) do %>
+        <%= render "duels/agenda_row", opponent: agenda.received.opponent, line: t("duels.agenda.challenged_by_html", name: friend_name(agenda.received.opponent)), detail: t("duels.challenge.mode.live") do %>
           <%= render ButtonComponent.new(size: :small, href: duel_path(token: agenda.received.token)) do %><%= t("duels.agenda.answer") %><% end %>
         <% end %>
       <% end %>
       <% agenda.deferred_to_play.each do |entry| %>
+        <% moving = entry.state == "active" %>
+        <% left = distance_of_time_in_words(Time.current, entry.due_at) %>
         <%= render "duels/agenda_row", opponent: entry.opponent,
-              line: t(entry.state == "active" ? "duels.agenda.deferred_move" : "duels.agenda.deferred_challenged", name: friend_name(entry.opponent), left: distance_of_time_in_words(Time.current, entry.due_at)) do %>
-          <%= render ButtonComponent.new(size: :small, href: duel_path(token: entry.token)) do %><%= t(entry.state == "active" ? "duels.agenda.play" : "duels.agenda.answer") %><% end %>
+              line: t(moving ? "duels.agenda.deferred_move_html" : "duels.agenda.deferred_challenged_html", name: friend_name(entry.opponent)),
+              detail: t(moving ? "duels.agenda.time_left" : "duels.agenda.time_to_answer", left:) do %>
+          <%= render ButtonComponent.new(size: :small, href: duel_path(token: entry.token)) do %><%= t(moving ? "duels.agenda.play" : "duels.agenda.answer") %><% end %>
         <% end %>
       <% end %>
     </ul>

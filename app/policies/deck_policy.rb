@@ -1,4 +1,5 @@
 class DeckPolicy < ApplicationPolicy
+  def index? = player?
   def new? = player?
   def create? = player?
   def collection? = player?

@@ -86,11 +86,51 @@ class DuelsControllerTest < ActionDispatch::IntegrationTest
 
     get duels_path(locale: :fr)
 
-    assert_equal ", coût 40 sur 90, à compléter, 5 sur 8", rows.sole.at_css(".deck-row__head > .visually-hidden").text
+    assert_equal ", 40 crédits sur 90, à compléter, 5 sur 8", rows.sole.at_css(".deck-row__head > .visually-hidden").text
     assert_equal "À compléter · 5 / 8", rows.sole.at_css(".deck-row__note").text.strip
     assert_includes rows.sole.classes, "deck-row--incomplete"
     assert_equal [ 5, 3 ], [ rows.sole.css("img.deck-row__art").size, rows.sole.css(".deck-row__cover--empty").size ]
     assert_select "a.deck-new[href='/fr/duels/decks/new']", 1
+  end
+
+  test "the way to My decks carries the count and the decks left to complete, and opens them on their own screen" do
+    create_deck("Brouillon")
+    sign_in(@player)
+
+    get duels_path(locale: :fr)
+
+    assert_select ".duels__actions a.duel-decks-link[href='/fr/duels/decks']" do
+      assert_select ".duel-decks-link__title", "Mes decks · 1 / 3"
+      assert_select ".duel-decks-link__note", "1 à compléter"
+    end
+
+    get decks_path(locale: :fr)
+
+    assert_response :success
+    assert_select ".top-bar__title", "Mes decks"
+    assert_select ".top-bar__phone-back[href='/fr/duels']"
+    assert_select "#duel-decks-heading [aria-hidden=true]", "1 / 3"
+    assert_equal [ "Brouillon" ], rows.map { it.at_css(".deck-row__name").text }
+    assert_select "a.deck-new[href='/fr/duels/decks/new']", 1
+  end
+
+  test "a visitor has no decks screen" do
+    get decks_path(locale: :en)
+
+    assert_redirected_to home_path(locale: :en)
+  end
+
+  test "a deferred duel waiting in French reads the time left" do
+    hugo = accounts_players(:moderator)
+    befriend(@player, hugo)
+    complete_deck(@player, "Mine")
+    complete_deck(hugo, "Theirs")
+    Game::ChallengeFriend.new.call(player: @player, friend_token: hugo.token, days: 2).value!
+    sign_in(@player)
+
+    get duels_path(locale: :fr)
+
+    assert_select ".duel-choice__detail", "Il reste 2 jours"
   end
 
   test "fewer than eight ranked games: the list says no deck can be built" do
