@@ -8,6 +8,9 @@
     <% DeckEditorHelper::ZONES.each do |zone| %>
       <p class="deck-queue__zone" data-zone="<%= zone %>">
         <span class="deck-queue__zone-name" tabindex="0" data-tip="<%= t("decks.editor.zone_tips.#{zone}") %>" aria-describedby="deck-zone-tip-<%= zone %>"><%= t("decks.editor.zones.#{zone}") %></span>
+        <% if zone == "front" %>
+          <span class="deck-queue__backup" tabindex="0" data-tip="<%= t("decks.editor.zone_tips.support") %>" aria-describedby="deck-zone-tip-support"><%= t("decks.editor.backup_place") %></span>
+        <% end %>
         <span id="deck-zone-tip-<%= zone %>" class="visually-hidden"><%= t("decks.editor.zone_tips.#{zone}") %></span>
       </p>
     <% end %>

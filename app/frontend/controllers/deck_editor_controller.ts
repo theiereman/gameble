@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
+import { writeDock, writeMoves, type Chosen } from "../lib/deck_dock"
 import {
   addRefusal,
   cardData,
@@ -23,7 +24,6 @@ import {
   writeHidden,
   writeText,
   writeValue,
-  writeWrappedButton,
 } from "../lib/dom_writes"
 import { columnsOf, nextIndex } from "../lib/grid_keys"
 import { t, type Vars } from "../lib/i18n"
@@ -49,6 +49,7 @@ export default class extends Controller<HTMLElement> {
     "deleteTitle",
     "placeActions",
     "entryActions",
+    "dock",
   ]
   static values = { budget: Number, reference: Object, strings: Object, unsaved: Boolean }
 
@@ -65,6 +66,7 @@ export default class extends Controller<HTMLElement> {
   declare readonly deleteTitleTarget: HTMLElement
   declare readonly placeActionsTarget: HTMLTemplateElement
   declare readonly entryActionsTarget: HTMLTemplateElement
+  declare readonly dockTarget: HTMLElement
   declare readonly budgetValue: number
   declare readonly referenceValue: Reference
   declare readonly stringsValue: Strings
@@ -121,6 +123,12 @@ export default class extends Controller<HTMLElement> {
       this.rove(this.entryTargets.find((entry) => !entry.hidden))
   }
 
+  entryTargetDisconnected(button: HTMLElement): void {
+    const chosen = this.selection
+    if (chosen && "entry" in chosen && chosen.entry === button && !button.isConnected && this.element.isConnected)
+      this.select(null)
+  }
+
   pick(event: Event): void {
     if (this.sortable.consumeClick()) return
     const button = event.currentTarget as HTMLElement
@@ -134,14 +142,15 @@ export default class extends Controller<HTMLElement> {
 
   outside(event: Event): void {
     const target = event.target as Node
-    if (!this.actionsHost || !target.isConnected || this.actionsHost.contains(target)) return
+    if (!this.actionsHost || !target.isConnected) return
+    if (this.actionsHost.contains(target) || this.dockTarget.contains(target)) return
     this.select(null)
   }
 
   clear(): void {
     const host = this.actionsHost
     if (!host) return
-    const refocus = host.contains(document.activeElement)
+    const refocus = host.contains(document.activeElement) || this.dockTarget.contains(document.activeElement)
     this.select(null)
     if (refocus) host.querySelector<HTMLElement>(".deck-place, .deck-entry__button")?.focus()
   }
@@ -276,13 +285,14 @@ export default class extends Controller<HTMLElement> {
     if (from === null || to < 0 || to >= this.formation.length) return
     this.selection = { place: to }
     this.reorder(from, to)
-    this.placeTargets[to]!.querySelector<HTMLElement>(
-      `[data-deck-move="${step < 0 ? "advance" : "retreat"}"] button`,
-    )?.focus()
+    // The face's actions or the dock's, whichever this width shows: focusing a hidden button does nothing.
+    const move = `[data-deck-move="${step < 0 ? "advance" : "retreat"}"] button`
+    for (const host of [this.placeTargets[to]!, this.dockTarget]) host.querySelector<HTMLElement>(move)?.focus()
   }
 
   private select(selection: Selection): void {
     this.selection = selection
+    if (!selection) this.hovered = null
     this.render()
   }
 
@@ -305,19 +315,27 @@ export default class extends Controller<HTMLElement> {
     this.entryTargets.forEach((entry) => this.restyleEntry(entry))
   }
 
-  private preview(): Preview | null {
-    const card = this.hovered
+  private chosenCard(): Card | null {
+    return this.selection && "entry" in this.selection ? cardOf(this.selection.entry) : null
+  }
+
+  private preview(card = this.hovered ?? this.chosenCard()): Preview | null {
     if (!card || addRefusal(this.formation, card)) return null
     return { index: this.formation.length, card }
   }
 
   private renderPlace(place: HTMLElement, index: number, card: Card | null): void {
     const button = this.button(place)
-    if ((button.dataset.ref ?? "") !== (card?.ref ?? "")) {
-      const face = card ? this.faces.get(card.ref) : undefined
+    const next = this.preview(this.chosenCard())
+    const ghost = next?.index === index ? next.card : null
+    const drawn = (card ?? ghost)?.ref ?? ""
+    if ((button.dataset.face ?? button.dataset.ref ?? "") !== drawn) {
+      const face = this.faces.get(drawn)
       button.querySelector(".deck-place__face")!.replaceChildren(...(face ? [face.cloneNode(true)] : []))
-      Object.assign(button.dataset, cardData(card))
+      button.dataset.face = drawn
     }
+    if ((button.dataset.ref ?? "") !== (card?.ref ?? "")) Object.assign(button.dataset, cardData(card))
+    writeData(place, "ghost", ghost ? "" : null)
     writeData(place, "filled", card ? "" : null)
     const label = card ? this.stringsValue.placeFilled : this.stringsValue.placeEmpty
     writeAttribute(button, "aria-label", t(label ?? "", { card: card?.title ?? "", position: index + 1 }))
@@ -337,7 +355,8 @@ export default class extends Controller<HTMLElement> {
       if (host) host.dataset.selected = ""
       this.actionsHost = host
     }
-    if (place !== null && host) this.renderMoves(host, place)
+    if (place !== null && host) writeMoves(host, this.formation, place, this.stringsValue)
+    writeDock(this.dockTarget, this.formation, this.dockChoice(), this.budgetValue, this.stringsValue)
     if (chosen && "entry" in chosen && host) {
       writeFlag(
         host.querySelector(".deck-actions button")!,
@@ -347,17 +366,11 @@ export default class extends Controller<HTMLElement> {
     }
   }
 
-  private renderMoves(host: HTMLElement, place: number): void {
-    const card = this.formation[place]?.title ?? ""
-    const advance = host.querySelector<HTMLElement>('[data-deck-move="advance"]')
-    const retreat = host.querySelector<HTMLElement>('[data-deck-move="retreat"]')
-    if (advance) writeWrappedButton(advance, place === 0, t(this.stringsValue.advanceNamed ?? "", { card }))
-    if (retreat)
-      writeWrappedButton(
-        retreat,
-        place === this.formation.length - 1,
-        t(this.stringsValue.retreatNamed ?? "", { card }),
-      )
+  private dockChoice(): Chosen {
+    const place = this.chosenPlace()
+    if (place !== null) return { place }
+    const card = this.chosenCard()
+    return card && { card }
   }
 
   private restyleEntry(button: HTMLElement): void {

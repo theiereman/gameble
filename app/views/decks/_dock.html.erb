@@ -1,0 +1,23 @@
+<%# The phone's actions on the chosen card; a wider screen carries them on the card's face. %>
+<%= tag.div class: "deck-dock", hidden: true, data: { deck_editor_target: "dock" } do %>
+  <p class="deck-dock__line" data-dock-line></p>
+  <ul class="deck-dock__figures" data-dock="entry">
+    <% DeckEditorHelper::METRICS.each do |metric| %>
+      <li class="deck-dock__figure" data-metric="<%= metric %>">
+        <span><%= t("decks.editor.metrics.#{metric}") %></span>
+        <b data-metric-value></b>
+        <span class="deck-figures__delta" data-metric-delta></span>
+      </li>
+    <% end %>
+  </ul>
+  <div class="deck-dock__actions" data-dock="entry">
+    <span data-action="click->deck-editor#clear"><%= render(ButtonComponent.new(variant: :secondary)) { t("decks.editor.cancel") } %></span>
+    <span data-dock-add data-action="click->deck-editor#add"><%= render(ButtonComponent.new) { t("decks.editor.add") } %></span>
+  </div>
+  <div class="deck-dock__actions" data-dock="place">
+    <span data-deck-move="advance" data-action="click->deck-editor#advance"><%= render(ButtonComponent.new(variant: :secondary)) { t("decks.editor.advance") } %></span>
+    <span data-deck-move="retreat" data-action="click->deck-editor#retreat"><%= render(ButtonComponent.new(variant: :secondary)) { t("decks.editor.retreat") } %></span>
+    <span data-action="click->deck-editor#clear"><%= render(ButtonComponent.new(variant: :secondary)) { t("decks.editor.cancel") } %></span>
+    <span data-action="click->deck-editor#remove"><%= render(ButtonComponent.new(variant: :danger)) { t("decks.editor.remove") } %></span>
+  </div>
+<% end %>

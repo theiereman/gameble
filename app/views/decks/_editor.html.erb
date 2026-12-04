@@ -12,6 +12,7 @@
     <%= render "decks/collection", editor:, page: editor.page(1, sort: DeckEditor::SORTS.first, dir: DeckEditor::DIRECTIONS.first), number: 1,
           sort: DeckEditor::SORTS.first, dir: DeckEditor::DIRECTIONS.first %>
   </section>
+  <%= render "decks/dock" %>
   <% if deck %>
     <%= render("decks/delete_dialog", deck:) %>
   <% end %>

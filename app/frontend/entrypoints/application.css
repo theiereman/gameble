@@ -133,6 +133,7 @@
 @import "../styles/deck-editor.css";
 @import "../styles/deck-sheet.css";
 @import "../styles/deck-spread.css";
+@import "../styles/deck-editor-phone.css";
 @import "../styles/stat-bars.css";
 @import "../styles/deck-card.css";
 @import "../styles/duels.css";

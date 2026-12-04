@@ -79,6 +79,28 @@ class DeckEditorTest < ApplicationSystemTestCase
     assert_equal @cards.first(3), stored
   end
 
+  test "on a phone the chosen card shows its coming place and its actions sit in a dock at the bottom" do
+    resize_to(390, 844)
+    open_editor
+
+    entry(@cards.fourth).click
+    assert_selector ".deck-queue__place:nth-child(4)[data-ghost] .card__title", text: /Game 04/i
+    assert_no_selector ".deck-entry .deck-actions"
+    within(".deck-dock") do
+      assert_text "Game 04 · cost 8 · place 4"
+      click_on "Add"
+    end
+    assert_selector ".deck-queue__place[data-filled]", count: 4
+    assert_no_selector ".deck-dock"
+
+    place(4).click
+    within(".deck-dock") { find("[aria-label='Move Game 04 forward']").click }
+    assert_selector ".deck-queue__place:nth-child(3)[data-selected] .card__title", text: /Game 04/i
+    within(".deck-dock") { click_on "Remove" }
+    assert_selector ".deck-queue__place[data-filled]", count: 3
+    assert_equal @cards.first(3), stored
+  end
+
   test "past the budget Save stands disabled with the reason" do
     Catalog::CardSeason.where(id: @cards.first(7)).update_all(duel_attack: 10, duel_defence: 2)
     store(@cards.first(7))

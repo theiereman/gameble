@@ -46,7 +46,7 @@ export function radarPoints(stats: Stats, scales: Record<Metric, Scale>): string
   }).join(" ")
 }
 
-// Draws a deck's figures on the editor's sheet and credits, and what a hovered card would change in them.
+// Draws a deck's figures on the editor's sheet, dock and credits, and what a previewed card would change in them.
 export class DeckSheet {
   private readonly scales: Record<Metric, Scale>
   private readonly average: Stats
@@ -105,11 +105,13 @@ export class DeckSheet {
       const { max, better, percent: inPercent } = this.scales[metric]
       const before = share(now[metric], max)
       const shown = share((after ?? now)[metric], max)
-      const gauge = row.querySelector<HTMLElement>(".deck-figures__gauge")!
-      gauge.style.setProperty("--gauge-base", percent(Math.min(before, shown)))
-      gauge.style.setProperty("--gauge-change", percent(Math.abs(shown - before)))
-      gauge.style.setProperty("--gauge-average", percent(share(this.average[metric], max)))
-      writeData(gauge, "change", shown > before ? "add" : shown < before ? "lose" : null)
+      const gauge = row.querySelector<HTMLElement>(".deck-figures__gauge")
+      if (gauge) {
+        gauge.style.setProperty("--gauge-base", percent(Math.min(before, shown)))
+        gauge.style.setProperty("--gauge-change", percent(Math.abs(shown - before)))
+        gauge.style.setProperty("--gauge-average", percent(share(this.average[metric], max)))
+        writeData(gauge, "change", shown > before ? "add" : shown < before ? "lose" : null)
+      }
       writeText(row.querySelector("[data-metric-value]"), this.format((after ?? now)[metric], inPercent))
       this.delta(row.querySelector("[data-metric-delta]"), after ? after[metric] - now[metric] : 0, better, inPercent)
     }

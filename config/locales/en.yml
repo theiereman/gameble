@@ -1887,6 +1887,9 @@ en:
       name_label: Deck name
       made_by_game: Made by the game
       save: Save
+      cancel: Cancel
+      backup_place: "· place 4 is the backup"
+      empty_place: Empty
       add: Add
       remove: Remove
       drop_to_remove: Drop here to take it out of the deck
@@ -1906,7 +1909,7 @@ en:
         title: The deck's profile against the average deck
         deck: Your deck
         average: Average deck
-        preview: With the hovered card
+        preview: With the chosen card
       metrics:
         hit: Hit chance
         damage: Average damage
@@ -1948,6 +1951,8 @@ en:
         delete_title: Delete the deck "%{deck}"?
         place_filled: "%{card}, place %{position}"
         place_empty: "Place %{position}, empty"
+        dock_card: "%{card} · cost %{cost} · %{outcome}"
+        dock_position: place %{position}
         entry: "%{card}, %{season}, cost %{cost}"
         game_in_deck: Already in the deck
         filled: "%{card} takes place %{position}, cost %{total} of 90"
