@@ -191,6 +191,11 @@ class DuelPracticeControllerTest < ActionDispatch::IntegrationTest
     assert_select "#duel-result svg.duel-thread__chart path.duel-thread__line", 2
     assert_select "#duel-result .duel-thread__shot[data-best=true] .duel-thread__best", "Best shot"
     assert_select "#duel-result .duel-tally__tile", 3
+    assert_select ".duel-result__tag", "Practice"
+    assert_select ".duel-result__versus strong", "Bot"
+    assert_select ".duel-thread__shot .duel-thread__foe", duel.shots.where(passed: false).count
+    assert_select ".duel-thread__shot .duel-thread__after", "After the shot"
+    assert_select ".duel-thread__shot .duel-thread__lives [data-owner=theirs] .duel-thread__owner", "Bot"
     assert_equal [ "Hits", "Average chance", "HP taken off" ], css_select(".duel-tally__label").map { it.text.strip }
     assert_select ".duel-tally__row[data-owner=mine] .duel-tally__value", text: %r{\A(\d+) / \1\z}
     assert_select "#duel-result a.button--danger[href='#{duels_path(locale: :en)}']", "Leave"

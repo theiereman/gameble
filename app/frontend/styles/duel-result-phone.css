@@ -1,0 +1,401 @@
+/* ---- A finished shooting duel on a phone: the verdict band stacked, a short chart of both lives, the shots as a
+   vertical list in a panel of their own, then the tally. The same markup as the desktop's columns, reflowed. ---- */
+
+.duel-result__tag,
+.duel-result__beta,
+.duel-thread__foe,
+.duel-thread__after,
+.duel-thread__owner {
+  display: none;
+}
+
+.duel-result__versus strong {
+  font-weight: inherit;
+}
+
+@media (max-width: 719px) {
+  .duel-table:has(> #duel-result) > .duel-table__head {
+    display: none;
+  }
+
+  .duel-result--board {
+    gap: var(--space-3);
+  }
+
+  .duel-result__tag {
+    display: block;
+    align-self: flex-end;
+    margin: 0;
+    padding: var(--space-1) var(--space-3);
+    box-shadow: inset 0 0 0 1px var(--color-line-deep);
+    color: var(--color-accent-hi);
+    font: var(--font-kicker-phone);
+    text-transform: uppercase;
+  }
+
+  /* ---- The head band ---- */
+
+  .duel-result__head {
+    gap: var(--space-3);
+    margin: var(--space-2) var(--space-2) var(--space-1);
+    padding: var(--space-5) var(--space-4);
+  }
+
+  .duel-result--board .duel-result__heading {
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .duel-result--board .duel-result__verdict,
+  .duel-result__lives {
+    font: 400 3.75rem / 3.25rem var(--font-family-vt323);
+  }
+
+  .duel-result--board .duel-result__versus {
+    font: var(--font-body);
+  }
+
+  .duel-result__final {
+    margin-top: var(--space-3);
+  }
+
+  .duel-result__actions {
+    flex-direction: column;
+    align-self: stretch;
+    align-items: stretch;
+    gap: var(--space-3);
+    margin-top: var(--space-3);
+  }
+
+  .duel-result__actions > *,
+  .duel-result__actions .button {
+    justify-content: center;
+    width: 100%;
+  }
+
+  .duel-result__versus strong {
+    color: var(--color-text-max);
+  }
+
+  .duel-result__actions .button--danger {
+    background: var(--color-live-red-hi);
+    color: var(--color-ground);
+  }
+
+  .duel-result__actions .button--beta {
+    gap: var(--space-3);
+    background: var(--color-panel);
+    box-shadow: inset 0 0 0 2px var(--color-gold);
+    color: var(--color-gold);
+  }
+
+  .duel-result__beta {
+    display: inline;
+    padding: 0 var(--space-2);
+    background: var(--color-gold);
+    color: var(--color-on-gold);
+    font: 400 1.125rem / 1.25rem var(--font-family-vt323);
+  }
+
+  /* ---- The chart panel ---- */
+
+  .duel-result--board > .duel-thread {
+    padding: var(--space-4) var(--space-3);
+  }
+
+  .duel-thread__head {
+    flex-direction: column;
+    gap: var(--space-3);
+    margin-bottom: var(--space-3);
+  }
+
+  .duel-thread__legend {
+    gap: var(--space-2) var(--space-4);
+    font: var(--font-kicker-phone);
+  }
+
+  .duel-thread__scroll {
+    overflow: visible;
+  }
+
+  .duel-thread__grid {
+    --thread-axis: 36px;
+
+    grid-template-rows: 150px auto auto;
+    min-width: 0;
+  }
+
+  .duel-thread__start .duel-thread__cards,
+  .duel-thread__start .duel-thread__figures {
+    display: none;
+  }
+
+  .duel-thread__start {
+    display: flex;
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-top: 0;
+    padding-top: var(--space-2);
+    box-shadow: inset 0 1px 0 0 var(--color-line-soft);
+    text-transform: none;
+  }
+
+  .duel-thread__start .duel-thread__number,
+  .duel-thread__start .duel-thread__lives {
+    display: contents;
+  }
+
+  .duel-thread__start small,
+  .duel-thread__start .duel-thread__lives > span {
+    font: var(--font-label);
+    text-transform: none;
+  }
+
+  .duel-thread__start .duel-thread__lives b {
+    color: inherit;
+    font-weight: inherit;
+  }
+
+  /* ---- The shots, a second panel: the border above them is the gap between the two ---- */
+
+  .duel-thread__shots {
+    display: flex;
+    flex-direction: column;
+    grid-column: 1 / -1;
+    grid-row: 3;
+    gap: var(--space-4);
+    margin: var(--space-4) calc(-1 * var(--space-3)) calc(-1 * var(--space-4));
+    padding: var(--space-4) var(--space-3);
+    border-top: var(--space-3) solid var(--color-ground);
+    background: var(--color-panel);
+    box-shadow:
+      inset 0 0 0 2px var(--color-line),
+      0 -2px 0 0 var(--color-line);
+  }
+
+  .duel-thread__shot {
+    --shot-owner: var(--color-danger-text);
+
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
+    box-shadow: inset 3px 0 0 0 var(--shot-owner);
+    text-align: left;
+  }
+
+  .duel-thread__shot[data-mine="true"] {
+    --shot-owner: var(--color-lime);
+  }
+
+  .duel-thread__shot[data-best="true"] {
+    box-shadow:
+      inset 3px 0 0 0 var(--shot-owner),
+      inset 0 0 0 2px var(--color-rarity-legendaire-lo);
+  }
+
+  .duel-thread__shot[data-mine] .duel-thread__number {
+    position: relative;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: var(--space-2);
+    min-height: 0;
+    box-shadow: none;
+    color: var(--color-text-max);
+  }
+
+  .duel-thread__shot .duel-thread__number b {
+    color: var(--shot-owner);
+    font: var(--font-label);
+  }
+
+  .duel-thread__shot .duel-thread__number b::before {
+    content: "#";
+  }
+
+  .duel-thread__shot .duel-thread__number small,
+  .duel-thread__shot .duel-thread__foe {
+    max-width: 40%;
+    overflow: hidden;
+    font: var(--font-label);
+    text-overflow: ellipsis;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .duel-thread__shot .duel-thread__foe {
+    position: absolute;
+    left: calc(50% + var(--space-4));
+    display: block;
+  }
+
+  /* ---- A shot's cards, cut down to the title, a strip of art and the two duel values ---- */
+
+  .duel-thread__shot .duel-thread__cards {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--space-4) minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-3);
+    padding-top: 0;
+  }
+
+  .duel-thread__shot .duel-thread__cards > .duel-log__card,
+  .duel-thread__shot .duel-thread__exposed {
+    width: 100%;
+  }
+
+  .duel-thread__arrow {
+    justify-self: center;
+    rotate: -90deg;
+  }
+
+  .duel-thread__cards .card.card--grid {
+    --card-frame: 3px;
+    --card-padding: 0px;
+    --card-art-height: 52px;
+
+    height: auto;
+    box-shadow: none;
+  }
+
+  .duel-thread__cards .card .card__body {
+    gap: 0;
+    height: auto;
+  }
+
+  .duel-thread__cards .card .card__band {
+    flex: none;
+    height: var(--space-5);
+    padding: 0 var(--space-2);
+    box-shadow: none;
+  }
+
+  .duel-thread__cards .card .card__title {
+    -webkit-line-clamp: 1;
+    line-clamp: 1;
+    font: var(--font-kicker-phone);
+  }
+
+  .duel-thread__cards .card .card__publisher,
+  .duel-thread__cards .card .card__line,
+  .duel-thread__cards .card .card__effects,
+  .duel-thread__cards .card .card__art::before,
+  .duel-thread__cards .card .card__art::after {
+    display: none;
+  }
+
+  .duel-thread__cards .card .card__art {
+    margin-bottom: var(--space-5);
+  }
+
+  .duel-thread__cards .card .card__duel {
+    top: 100%;
+    bottom: auto;
+    align-items: center;
+    height: var(--space-5);
+    padding: 0 var(--space-2);
+    background: var(--color-panel);
+    font: var(--font-kicker-phone);
+  }
+
+  .duel-thread__cards .duel-log__stamp {
+    padding: 0 var(--space-2);
+    border-width: 2px;
+    background: var(--color-ground);
+    font: var(--font-body-small);
+  }
+
+  .duel-thread__cards .duel-log__stamp[data-stamp="hit"] {
+    color: var(--color-lime);
+  }
+
+  .duel-thread__shot .duel-thread__exposed {
+    align-self: stretch;
+    aspect-ratio: auto;
+    background: var(--color-panel-sunken);
+  }
+
+  /* ---- What the shot cost, and both lives after it ---- */
+
+  .duel-thread__shot .duel-thread__figures {
+    flex-flow: row wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+    padding: 0;
+  }
+
+  .duel-thread__shot .duel-fil__loss {
+    color: var(--color-danger-text);
+    font: var(--font-label);
+  }
+
+  .duel-thread__shot .duel-fil__loss[data-owner="mine"] {
+    color: var(--color-lime);
+  }
+
+  .duel-thread__shot .duel-fil__loss[data-zero="true"] {
+    color: var(--color-muted);
+  }
+
+  .duel-thread__shot .duel-fil__loss[data-zero="true"] .duel-plate__swatch {
+    background: var(--color-muted);
+  }
+
+  .duel-thread__riposte {
+    margin-top: 0;
+  }
+
+  .duel-thread__shot .duel-thread__lives {
+    flex-direction: row;
+    justify-content: space-between;
+    gap: var(--space-3);
+    min-height: 0;
+    padding-top: var(--space-2);
+    box-shadow: inset 0 1px 0 0 var(--color-line-soft);
+  }
+
+  .duel-thread__shot .duel-thread__lives > span {
+    min-width: 0;
+    font: var(--font-label);
+    font-weight: 400;
+  }
+
+  .duel-thread__shot .duel-thread__lives > [data-drop="true"] {
+    font-weight: 700;
+  }
+
+  .duel-thread__shot .duel-thread__after {
+    display: block;
+    flex: none;
+  }
+
+  .duel-thread__owner {
+    display: inline;
+  }
+
+  /* ---- The tally ---- */
+
+  .duel-tally {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+  }
+
+  .duel-tally__tile {
+    padding: var(--space-4) var(--space-3);
+  }
+
+  .duel-tally__label {
+    margin-bottom: 0;
+  }
+
+  .duel-tally__row,
+  .duel-tally__row + .duel-tally__row {
+    grid-template-columns: 64px 76px minmax(0, 1fr);
+    column-gap: var(--space-3);
+    margin-top: var(--space-3);
+  }
+}

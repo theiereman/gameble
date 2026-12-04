@@ -5181,10 +5181,12 @@ fr:
         miss_riposte: "Raté · riposte −%{riposte}"
       pass: "Passer le tour"
       practice_counts_nothing: "Entraînement : ne compte pour rien."
+      practice_tag: "Entraînement"
       queue_count: "File : %{count}"
       queue_empty: "File : vide"
       queue_titles: "File : %{titles}"
       result:
+        after_shot: "Après le tir"
         best: "Plus beau coup"
         chart_spoken: "Les PV au fil des tirs : vous de %{mine_start} à %{mine_end}, %{name} de %{theirs_start} à %{theirs_end}."
         final_lives: "PV finaux"

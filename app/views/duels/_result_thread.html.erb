@@ -1,6 +1,7 @@
 <%# locals: (board:, name:) %>
 <% shots = board.shots %>
 <% best = board.best_shot %>
+<% you = t("duels.shooting.you") %>
 <% chart = board.life_chart %>
 <%= render PanelComponent.new(tag: :section, class: "duel-thread", aria: { labelledby: "duel-thread-heading" }) do %>
   <div class="duel-thread__head">
@@ -13,7 +14,7 @@
   </div>
   <div class="duel-thread__scroll" role="group" tabindex="0" aria-labelledby="duel-thread-heading">
     <div class="duel-thread__grid">
-      <svg class="duel-thread__axis" viewBox="<%= chart.axis_view_box %>" aria-hidden="true" focusable="false">
+      <svg class="duel-thread__axis" viewBox="<%= chart.axis_view_box %>" preserveAspectRatio="xMinYMid slice" aria-hidden="true" focusable="false">
         <% chart.levels.each do |level| %>
           <line class="duel-thread__level" data-base="<%= level.life.zero? %>" x1="0" y1="<%= level.y %>" x2="<%= DuelLifeChart::AXIS_WIDTH %>" y2="<%= level.y %>"></line>
           <text class="duel-thread__level-label" x="4" y="<%= level.y %>" dy="-5"><%= t("duels.shooting.life", life: level.life) %></text>
@@ -41,7 +42,8 @@
         <% shots.each_with_index do |entry, index| %>
           <li class="duel-thread__shot" data-mine="<%= entry.mine %>" data-best="<%= entry == best %>">
             <span class="visually-hidden"><%= duel_shot_spoken(entry, name) %></span>
-            <span class="duel-thread__number" aria-hidden="true"><b><%= format("%02d", index + 1) %></b><small><%= entry.mine ? t("duels.shooting.you") : name %></small></span>
+            <% shooter, foe = [ you, name ].rotate(entry.mine ? 0 : 1) %>
+            <span class="duel-thread__number" aria-hidden="true"><b><%= format("%02d", index + 1) %></b><small><%= shooter %></small><span class="duel-thread__foe"><%= foe %></span></span>
             <span class="duel-thread__cards" aria-hidden="true">
               <%= duel_log_card(entry.card, stamp: (:miss unless entry.hit)) %>
               <span class="duel-thread__arrow">▾</span>
@@ -58,8 +60,10 @@
               <% if entry == best %><span class="duel-thread__best"><%= t("duels.shooting.result.best") %></span><% end %>
             </span>
             <span class="duel-thread__lives" aria-hidden="true">
-              <span data-owner="mine" data-drop="<%= duel_shot_drop?(entry, :mine) %>"><%= t("duels.shooting.life", life: [ entry.mine_life, 0 ].max) %></span>
-              <span data-owner="theirs" data-drop="<%= duel_shot_drop?(entry, :theirs) %>"><%= t("duels.shooting.life", life: [ entry.theirs_life, 0 ].max) %></span>
+              <span class="duel-thread__after"><%= t("duels.shooting.result.after_shot") %></span>
+              <% { mine: [ you, entry.mine_life ], theirs: [ name, entry.theirs_life ] }.each do |owner, (who, life)| %>
+                <span data-owner="<%= owner %>" data-drop="<%= duel_shot_drop?(entry, owner) %>"><span class="duel-thread__owner"><%= who %></span> <%= t("duels.shooting.life", life: [ life, 0 ].max) %></span>
+              <% end %>
             </span>
           </li>
         <% end %>

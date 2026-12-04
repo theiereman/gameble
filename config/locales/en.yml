@@ -2278,10 +2278,12 @@ en:
         miss_riposte: "Miss · riposte −%{riposte}"
       pass: Pass the turn
       practice_counts_nothing: "Practice: counts for nothing."
+      practice_tag: Practice
       queue_count: "Queue: %{count}"
       queue_empty: "Queue: empty"
       queue_titles: "Queue: %{titles}"
       result:
+        after_shot: After the shot
         best: Best shot
         chart_spoken: "Life over the shots: you from %{mine_start} to %{mine_end}, %{name} from %{theirs_start} to %{theirs_end}."
         final_lives: Final life
