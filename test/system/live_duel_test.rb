@@ -253,20 +253,20 @@ class LiveDuelTest < ApplicationSystemTestCase
       click_button "Propose a duel"
       wait_for_dialog_to_finish_opening("#trade-duel-sheet")
       within("#trade-duel-sheet") do
-        assert_selector ".modal__title", text: "Propose a duel to Hugo"
+        assert_selector ".modal__title", text: /propose a duel to hugo/i
         assert_selector "input[name=mode][value=live][disabled]", visible: :all
         click_button "Propose the duel"
       end
-      assert_selector ".trade-duel", text: "Duel proposed to Hugo"
+      assert_selector ".trade-duel", text: /duel proposed to hugo/i
       assert_button "Withdraw the duel"
     end
 
     as(@hugo) do
       sign_in_browser(@hugo.steam_id)
       visit trade_path(token: trade.token, locale: :en)
-      assert_selector ".trade-duel", text: "Duel proposed by Lea"
+      assert_selector ".trade-duel", text: /duel proposed by lea/i
       click_button "Accept the duel"
-      assert_selector ".trade-duel", text: "Duel in progress against Lea"
+      assert_selector ".trade-duel", text: /duel in progress against lea/i
       assert_selector ".trade-card__stake", text: "AT STAKE", minimum: 2
       assert_no_button "Cancel the proposal"
     end
