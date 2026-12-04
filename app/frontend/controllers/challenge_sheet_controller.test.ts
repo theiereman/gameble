@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { Application } from "@hotwired/stimulus"
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
+import { serverTemplate } from "../lib/server_html"
 import ChallengeSheetController from "./challenge_sheet_controller"
 
 const markup = `
@@ -22,7 +23,7 @@ describe("challenge sheet mode", () => {
   let application: Application
 
   beforeEach(async () => {
-    document.body.innerHTML = markup
+    document.body.replaceChildren(serverTemplate(markup).content)
     application = Application.start()
     application.register("challenge-sheet", ChallengeSheetController)
     await Promise.resolve()
