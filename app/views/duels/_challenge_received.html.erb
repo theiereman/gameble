@@ -6,10 +6,10 @@
       <span class="modal__handle" aria-hidden="true"></span>
       <div class="duel-offer__head">
         <p id="challenge-received-title" class="duel-offer__title"><%= t("duels.challenge.received.title") %></p>
-        <%= render "duels/challenge_mode", challenge: %>
+        <%= render("duels/challenge_mode", challenge:) %>
       </div>
       <div class="duel-offer__body"><%= render "duels/challenge_offer", challenge:, prefix: "challenge-received" %></div>
-      <%= render "duels/challenge_answer", challenge: %>
+      <%= render("duels/challenge_answer", challenge:) %>
     <% end %>
   </dialog>
 <% end %>

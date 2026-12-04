@@ -4934,7 +4934,7 @@ fr:
         emptied: "Place %{position} libérée, coût %{total} sur 90"
         moved: "%{card} passe en place %{position}"
         full: "Le deck est complet."
-        leave_unsaved: "Quitter sans enregistrer ? Vos modifications seront perdues."
+        leave_unsaved: "Quitter sans enregistrer ? Vos modifications seront perdues."
     holding:
       tag: "Dans un deck"
       names: "Dans : %{decks}"
@@ -5248,13 +5248,13 @@ fr:
       result:
         after_shot: "Après le tir"
         best: "Plus beau coup"
-        chart_spoken: "Les PV au fil des tirs : vous de %{mine_start} à %{mine_end}, %{name} de %{theirs_start} à %{theirs_end}."
+        chart_spoken: "Les PV au fil des tirs : vous de %{mine_start} à %{mine_end}, %{name} de %{theirs_start} à %{theirs_end}."
         final_lives: "PV finaux"
         kicker: "Fin du duel"
         legend:
           mine: "Vos PV"
           theirs: "PV de %{name}"
-        lives_after: "PV après le tir : vous %{mine}, %{name} %{theirs}."
+        lives_after: "PV après le tir : vous %{mine}, %{name} %{theirs}."
         replay: "REJOUER"
         riposte: "riposte"
         shooter: "Tireur"
@@ -5272,7 +5272,7 @@ fr:
             zero: "aucun en riposte"
             one: "dont %{count} en riposte"
             other: "dont %{count} en riposte"
-          spoken: "%{label} : vous %{mine}, %{name} %{theirs}"
+          spoken: "%{label} : vous %{mine}, %{name} %{theirs}"
         thread:
           zero: "Le fil du duel · %{count} tir"
           one: "Le fil du duel · %{count} tir"
@@ -5766,7 +5766,7 @@ fr:
       stake_unavailable: "Cette mise n'est pas disponible pour l'instant."
       in_duel: "Cet échange attend un duel. Il se rouvre si le duel ne commence pas."
       open_request: "Les deux côtés d'un échange doivent contenir des cartes pour le jouer en duel."
-      duel_played: "Cet échange a déjà été joué en duel : il ne peut plus l'être une seconde fois."
+      duel_played: "Cet échange a déjà été joué en duel : il ne peut plus l'être une seconde fois."
       deck_not_ready: "Un brouillon ne peut pas jouer : il lui faut 8 cartes."
       not_your_move: "Ce coup ne vous revient plus."
       seum_unavailable: "Votre seum n'est pas disponible pour ce coup."

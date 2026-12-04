@@ -42,7 +42,7 @@ class DuelStreamJobTest < ActiveJob::TestCase
     board, presence = broadcasts_to(:challenger, :en)
     assert_includes board, "target=\\\"duel-board\\\""
     assert_includes presence, "target=\\\"duel-presence\\\""
-    assert_includes presence, "data-countdown-seconds-value"
+    assert_includes presence, "data-duel-clock-seconds-value"
   end
 
   test "the job skips a duel that is not a started shooting duel" do
