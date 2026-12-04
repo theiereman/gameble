@@ -4,7 +4,18 @@ import { ClerkSignIn, type ClerkLike, type MessageKey, type Messages, type Outco
 type Mode = "start" | "callback"
 
 export default class extends Controller<HTMLElement> {
-  static targets = ["provider", "email", "code", "emailStep", "codeStep", "error", "status", "form"]
+  static targets = [
+    "provider",
+    "email",
+    "code",
+    "emailStep",
+    "codeStep",
+    "passwordStep",
+    "passwordEmail",
+    "error",
+    "status",
+    "form",
+  ]
   static values = {
     publishableKey: String,
     mode: { type: String, default: "start" },
@@ -18,6 +29,8 @@ export default class extends Controller<HTMLElement> {
   declare readonly codeTarget: HTMLInputElement
   declare readonly emailStepTarget: HTMLElement
   declare readonly codeStepTarget: HTMLElement
+  declare readonly passwordStepTarget: HTMLElement
+  declare readonly passwordEmailTarget: HTMLInputElement
   declare readonly errorTarget: HTMLElement
   declare readonly statusTarget: HTMLElement
   declare readonly formTarget: HTMLFormElement
@@ -25,6 +38,7 @@ export default class extends Controller<HTMLElement> {
   declare readonly hasStatusTarget: boolean
   declare readonly hasEmailStepTarget: boolean
   declare readonly hasCodeStepTarget: boolean
+  declare readonly hasPasswordStepTarget: boolean
   declare readonly publishableKeyValue: string
   declare readonly modeValue: Mode
   declare readonly callbackUrlValue: string
@@ -67,6 +81,22 @@ export default class extends Controller<HTMLElement> {
   async verifyCode(event: Event): Promise<void> {
     event.preventDefault()
     await this.run((signIn) => signIn.verifyCode(this.codeTarget.value))
+  }
+
+  usePassword(event: Event): void {
+    event.preventDefault()
+    if (!this.signIn || this.busy) return
+    this.signIn.usePassword()
+    this.passwordEmailTarget.value = this.emailTarget.value
+    this.showStep("password")
+    this.report("")
+    this.passwordEmailTarget.focus()
+  }
+
+  async signInWithPassword(event: Event): Promise<void> {
+    event.preventDefault()
+    const fields = new FormData(event.currentTarget as HTMLFormElement)
+    await this.run((signIn) => signIn.signInWithPassword(String(fields.get("email")), String(fields.get("password"))))
   }
 
   back(event: Event): void {
@@ -142,9 +172,10 @@ export default class extends Controller<HTMLElement> {
     }
   }
 
-  private showStep(step: "email" | "code"): void {
+  private showStep(step: "email" | "code" | "password"): void {
     if (this.hasEmailStepTarget) this.emailStepTarget.hidden = step !== "email"
     if (this.hasCodeStepTarget) this.codeStepTarget.hidden = step !== "code"
+    if (this.hasPasswordStepTarget) this.passwordStepTarget.hidden = step !== "password"
   }
 
   private setBusy(busy: boolean): void {

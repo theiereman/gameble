@@ -218,6 +218,46 @@ describe("email code", () => {
   })
 })
 
+describe("password", () => {
+  it("signs in with an email and a password", async () => {
+    const { clerk, signIn, driver } = buildFake()
+    signIn.create.mockResolvedValue({ status: "complete", createdSessionId: "sess_3" })
+    driver.usePassword()
+    expect(driver.currentStep).toBe("password")
+    expect(await driver.signInWithPassword(" review@b.test ", "secret")).toEqual({ kind: "signedIn" })
+    expect(signIn.create).toHaveBeenCalledWith({ identifier: "review@b.test", password: "secret" })
+    expect(clerk.setActive).toHaveBeenCalledWith({ session: "sess_3" })
+  })
+
+  it("says the same thing for a wrong password and an unknown address", async () => {
+    const { signIn, driver } = buildFake()
+    signIn.create.mockRejectedValueOnce(clerkError("form_password_incorrect"))
+    expect(await driver.signInWithPassword("a@b.test", "nope")).toEqual({
+      kind: "failed",
+      message: "passwordIncorrect",
+    })
+    signIn.create.mockRejectedValueOnce(clerkError("form_identifier_not_found"))
+    expect(await driver.signInWithPassword("x@b.test", "nope")).toEqual({
+      kind: "failed",
+      message: "passwordIncorrect",
+    })
+  })
+
+  it("refuses empty fields without calling Clerk", async () => {
+    const { signIn, driver } = buildFake()
+    expect(await driver.signInWithPassword(" ", "secret")).toEqual({ kind: "failed", message: "invalidEmail" })
+    expect(await driver.signInWithPassword("a@b.test", "")).toEqual({ kind: "failed", message: "passwordIncorrect" })
+    expect(signIn.create).not.toHaveBeenCalled()
+  })
+
+  it("does not activate a session when Clerk asks for another step", async () => {
+    const { clerk, signIn, driver } = buildFake()
+    signIn.create.mockResolvedValue({ status: "needs_second_factor", createdSessionId: null })
+    expect(await driver.signInWithPassword("a@b.test", "secret")).toEqual({ kind: "failed", message: "generic" })
+    expect(clerk.setActive).not.toHaveBeenCalled()
+  })
+})
+
 describe("messageKeyForError", () => {
   it("maps known codes and never leaks raw text", () => {
     expect(messageKeyForError(clerkError("form_code_incorrect"))).toBe("codeIncorrect")

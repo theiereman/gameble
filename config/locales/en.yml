@@ -5604,6 +5604,7 @@ en:
         captcha: The security check did not complete. Try again.
         code_expired: That code expired. Ask for a new one.
         code_incorrect: That code is not right. Check it and try again.
+        password_incorrect: That email and password do not match.
         code_sent: We sent you a code. Enter it below.
         generic: The sign-in did not go through. Try again.
         invalid_email: That email address does not look right.
@@ -5611,8 +5612,12 @@ en:
         network: The sign-in service could not be reached. Check your connection and try again.
         signing_in: Signing you in…
         too_many_requests: Too many attempts. Wait a moment, then try again.
+      password_label: Password
       retry: Back to the sign-in screen
       send_code: Send me a code
+      sign_in: Sign in
+      use_code: Use an email code
+      use_password: Sign in with a password
       verify: Confirm
     providers:
       apple: Apple
