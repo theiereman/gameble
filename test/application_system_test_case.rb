@@ -15,10 +15,11 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   parallelize(workers: 2)
 
   # Headless Chrome. CHROME_BIN points at another Chrome-compatible browser, such as Chromium locally.
-  # The browser window size. One browser serves every test of a worker, so a
-  # test that resizes the window (a phone layout) is followed by one that
-  # finds the hub's menu hidden unless the size is restored: the teardown
-  # below restores it for every test.
+  # The browser window size. One browser serves every test of a worker, and
+  # each named session keeps its own browser across tests, so a test that
+  # resizes a window (a phone layout) is followed by one that finds the hub's
+  # menu or the trade board laid out for a phone unless the size is
+  # restored: the teardown below restores it in every session the test used.
   SCREEN_SIZE = [ 1400, 1400 ].freeze
 
   driven_by :selenium, using: :headless_chrome, screen_size: SCREEN_SIZE do |options|
@@ -37,6 +38,12 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
 
   teardown do
     resize_to(*SCREEN_SIZE)
+    @named_sessions.to_a.each { |name| using_session(name) { resize_to(*SCREEN_SIZE) } }
+  end
+
+  def using_session(name, &)
+    (@named_sessions ||= Set.new) << name
+    super
   end
 
   def resize_to(width, height)
