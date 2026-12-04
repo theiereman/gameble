@@ -33,7 +33,8 @@
         <%= render ButtonComponent.new(variant: :link, href: booster_path) do %><%= t(".empty_action") %><% end %>
       <% end %>
     <% else %>
-      <%= form_with url: market_sales_path, id: "listing-form", class: "market-sale__form",
+      <%# The sell-to-order button posts elsewhere: a per-action token would be refused there. %>
+      <%= form_with url: market_sales_path, id: "listing-form", class: "market-sale__form", authenticity_token: form_authenticity_token,
             data: { turbo: false, layout: "wide", chosen: @chosen_ref.present?.to_s, step: (@chosen_ref ? "2" : "1"),
                     **sale_root_data(open: @open, basis_points: @settings.commission_basis_points, increment: @settings.increment_basis_points, available: @available) } do %>
         <%= hidden_field_tag :settings, @settings.token, id: nil %>

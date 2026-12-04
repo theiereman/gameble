@@ -753,6 +753,22 @@ class Market::SalesControllerTest < ActionDispatch::IntegrationTest
     assert_select ".market-outcome__body", text: /Green Hills is sold to a buy order. You receive 810/
   end
 
+  test "the sell-to-order button posts the listing form's token to its own address under forgery protection" do
+    hold(@player, @uncommon.id, 1)
+    order = buyer_order
+    sign_in(@player)
+    ActionController::Base.allow_forgery_protection = true
+
+    get new_market_sale_path(locale: :en, ref: ref(@uncommon))
+    token = css_select("form#listing-form input[name=authenticity_token]").first["value"]
+    post_order_sale(order, authenticity_token: token)
+
+    assert_response :see_other
+    assert_equal "served", order.reload.status
+  ensure
+    ActionController::Base.allow_forgery_protection = false
+  end
+
   test "a better order placed meanwhile is refused inline: the banner redraws it with its sentence and nothing moves" do
     hold(@player, @uncommon.id, 1)
     seen = buyer_order
