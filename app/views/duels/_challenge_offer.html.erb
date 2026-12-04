@@ -29,6 +29,10 @@
           class: "duel-sent__gauge", segment_data: { countdown_target: "segment" }) %>
   <% end %>
 <% end %>
+<%= form_with url: accept_duel_challenge_path(token: challenge.token), method: :post, id: "#{prefix}-accept", class: "duel-challenge" do %>
+  <%= hidden_field_tag :move_number, challenge.move_number, id: nil %>
+  <%= render "duels/challenge_decks", sheet: challenge.deck_sheet, id_prefix: "#{prefix}-deck" %>
+<% end %>
 <h3 id="<%= prefix %>-cards" class="duel-offer__heading"><%= t("duels.challenge.received.cards", name:) %></h3>
 <% if challenge.other %><%= render "duels/seum", gauge: challenge.seum, friend: challenge.other, named: true %><% end %>
 <%= render "duels/challenge_cards", challenge:, labelledby: "#{prefix}-cards" %>

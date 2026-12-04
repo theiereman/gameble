@@ -1,5 +1,5 @@
 <%# locals: (screen:, card:, called: [], direction: nil, spent: []) %>
 <span class="duel-face deck-card" aria-hidden="true">
-  <%= render CardComponent.new(card: screen.card_view(card), size: :grid, tilt: false) %>
+  <%= render CardComponent.new(card: screen.card_view(card), size: :grid, tilt: false, duel: true) %>
   <span class="deck-card__overlay"><%= render "decks/stat_bars", bars: duel_card_bars(card), called:, direction:, spent: %></span>
 </span>

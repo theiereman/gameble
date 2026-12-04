@@ -1,2 +1,2 @@
 <%# locals: (entry:) %>
-<span class="deck-face"><%= render CardComponent.new(card: entry.card, size: :grid, tilt: false) %><span class="deck-face__cost"><span class="deck-face__cost-label"><%= t("decks.editor.cost") %></span> <b class="deck-face__cost-figure"><%= entry.cost %></b></span></span>
+<span class="deck-face"><%= render CardComponent.new(card: entry.card, size: :grid, tilt: false, duel: true) %><span class="deck-face__cost"><span class="deck-face__cost-label"><%= t("decks.editor.cost") %></span> <b class="deck-face__cost-figure"><%= entry.cost %></b></span></span>

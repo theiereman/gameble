@@ -22,7 +22,7 @@ class CardComponent < ViewComponent::Base
 
   GLITTER_SEED_SEASON_STRIDE = 1_000_000
 
-  def initialize(card:, size: :m, booster: false, owned: true, goals: [], tilt: true, loader: false)
+  def initialize(card:, size: :m, booster: false, owned: true, goals: [], tilt: true, loader: false, duel: false)
     raise ArgumentError, "unknown card size: #{size.inspect}" unless SIZES.include?(size)
 
     @card = card
@@ -32,10 +32,11 @@ class CardComponent < ViewComponent::Base
     @goals = goals
     @tilt = tilt
     @loader = loader
+    @duel = duel
   end
 
   private
-    attr_reader :card, :size, :booster, :owned, :goals, :loader
+    attr_reader :card, :size, :booster, :owned, :goals, :loader, :duel
 
     def tilted? = owned && @tilt
 

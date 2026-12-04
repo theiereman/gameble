@@ -2,7 +2,7 @@ require "test_helper"
 require_relative "../../support/shooting_duels"
 require_relative "../../support/live_duels"
 
-# A live shot not played in 8 seconds is passed, the third pass loses, and a player who left is waited for 60 seconds.
+# A live shot not played in 30 seconds is passed, the third pass loses, and a player who left is waited for 60 seconds.
 class Game::LiveDuelClockTest < ActiveSupport::TestCase
   include ShootingDuels
   include LiveDuels
@@ -14,10 +14,10 @@ class Game::LiveDuelClockTest < ActiveSupport::TestCase
     shooting_deck(@lea)
     add_a_card_of_each_other_tier(Catalog::PublishedSeason.call)
     @duel = start_practice(@lea)
-    @duel.update!(mode: "live", move_deadline_at: 8.seconds.from_now, started_at: Time.current)
+    @duel.update!(mode: "live", move_deadline_at: 30.seconds.from_now, started_at: Time.current)
     @duel.seats.each { it.update!(mode: "live") }
     rig(@duel, challenger: Array.new(8) { [ 5, 3 ] }, opponent: Array.new(8) { [ 5, 3 ] })
-    @duel.update!(move_deadline_at: 8.seconds.from_now)
+    @duel.update!(move_deadline_at: 30.seconds.from_now)
     present(:challenger)
     present(:opponent)
   end
@@ -38,13 +38,13 @@ class Game::LiveDuelClockTest < ActiveSupport::TestCase
   def presence_changes = Rails.configuration.event_store.read.of_type(Game::DuelPresenceChanged).count
 
   test "a shot not played in time is passed: the cards stay, the turn goes over and the clock restarts" do
-    travel 11.seconds
+    travel 33.seconds
 
     settle
 
     @duel.reload
     assert_equal [ "opponent", 1, true ], [ @duel.shooter, @duel.move_number, @duel.shots.last.passed ]
-    assert_equal 8, (@duel.move_deadline_at - Time.current).round
+    assert_equal 30, (@duel.move_deadline_at - Time.current).round
     assert_equal 1, Game::DuelView.for(@duel, seat_of(@duel, :challenger)).mine.passes
   end
 
@@ -61,7 +61,7 @@ class Game::LiveDuelClockTest < ActiveSupport::TestCase
 
   test "the third passed turn loses by absence" do
     5.times do
-      travel 11.seconds
+      travel 33.seconds
       settle
     end
 
@@ -94,7 +94,7 @@ class Game::LiveDuelClockTest < ActiveSupport::TestCase
     settle
 
     assert_equal [ "active", 0 ], [ @duel.reload.state, @duel.shots.count ]
-    travel 8.seconds
+    travel 30.seconds
     settle
     assert_equal [ "opponent", 1 ], [ @duel.reload.shooter, @duel.shots.count ]
   end
@@ -102,12 +102,12 @@ class Game::LiveDuelClockTest < ActiveSupport::TestCase
   test "a reconnect loop gets one fresh clock, then resumes what was left until the turn is passed" do
     present(:challenger, 5.seconds.from_now)
 
-    left = Array.new(5) do
+    left = Array.new(16) do
       come_back(:challenger)
       seconds_on_the_clock
     end
 
-    assert_equal [ 8, 6, 4, 2, 0 ], left
+    assert_equal 30.step(0, -2).to_a, left
     assert_equal 0, @duel.shots.count
     settle
     assert_equal [ "opponent", 1, true ], [ @duel.reload.shooter, @duel.shots.count, @duel.shots.last.passed ]
@@ -121,7 +121,7 @@ class Game::LiveDuelClockTest < ActiveSupport::TestCase
 
     come_back(:challenger)
 
-    assert_equal 4, seconds_on_the_clock
+    assert_equal 26, seconds_on_the_clock
     assert_enqueued_with(job: Game::DuelDeadlineJob, at: @duel.move_deadline_at + Game::DuelClock::JOB_DELAY)
   end
 
@@ -149,7 +149,7 @@ class Game::LiveDuelClockTest < ActiveSupport::TestCase
       seconds_on_the_clock
     end
 
-    assert_equal [ 8, 6 ], left
+    assert_equal [ 30, 28 ], left
   end
 
   test "the player who is not shooting leaves the clock alone" do
@@ -186,7 +186,7 @@ class Game::LiveDuelClockTest < ActiveSupport::TestCase
   end
 
   test "the sweep catches a lost job" do
-    travel 11.seconds
+    travel 33.seconds
     assert_includes Game::DuelsDue.call(Time.current), @duel.token
 
     Game::SweepDuelDeadlinesJob.perform_now

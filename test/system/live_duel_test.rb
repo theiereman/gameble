@@ -131,7 +131,7 @@ class LiveDuelTest < ApplicationSystemTestCase
 
     as(leaver) { visit duel_path(token: duel.token, locale: :en) }
     as(watcher) do
-      pushed_until("the return should show") { has_no_css?(".duel-banner--away", wait: 0) && has_css?(".duel-clock-ring__seconds", text: /\A(\d|1[01]) s\z/, wait: 0) }
+      pushed_until("the return should show") { has_no_css?(".duel-banner--away", wait: 0) && has_css?(".duel-clock-ring__seconds", text: /\A([12]?\d|3[0-3]) s\z/, wait: 0) }
     end
   end
 

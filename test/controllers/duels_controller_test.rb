@@ -243,14 +243,14 @@ class DuelsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".duel-record a", 0
     assert_select "h2#duel-history-heading", "Recent duels"
     names = css_select(".duel-history__row .visually-hidden").map(&:text)
-    assert_equal [ "Loss against Hugo, 4 to 6", "Win against Hugo, 6 to 4" ], names
+    assert_equal [ "Loss against Hugo", "Win against Hugo" ], names
     assert_equal [ "/en/duels/#{lost.token}", "/en/duels/#{won.token}" ], css_select(".duel-history__row").map { it["href"] }
     assert_select "[style]", 0
 
     get duels_path(locale: :fr)
 
     assert_select ".duel-record__line", "Duels : 0 victoire, 0 défaite, 0 égalité"
-    assert_select ".duel-history__row .visually-hidden", "Défaite contre Hugo, 4 à 6"
+    assert_select ".duel-history__row .visually-hidden", "Défaite contre Hugo"
   end
 
   test "the last results hold finished duels of both rules versions, newest first" do
@@ -313,7 +313,7 @@ class DuelsControllerTest < ActionDispatch::IntegrationTest
     get duels_path(locale: :en)
 
     assert_select ".duel-history__row", 10
-    assert_select ".duel-history__row .visually-hidden", text: "Win against An anonymous player, 6 to 4", count: 10
+    assert_select ".duel-history__row .visually-hidden", text: "Win against An anonymous player", count: 10
     assert_select ".duel-history__row [aria-hidden=true] .player-name--anonymous", 10
   end
 

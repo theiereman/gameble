@@ -312,7 +312,7 @@
   white-space: nowrap;
 }
 
-/* Accept leads the markup so it takes the dialog's focus; the row is reversed to put Refuse on the left. */
+/* Accept leads the row's markup; the row is reversed to put Refuse on the left. */
 .duel-offer__answer {
   flex: none;
   display: flex;
@@ -327,7 +327,7 @@
   flex: 1;
 }
 
-.duel-offer__answer form:first-child {
+.duel-offer__answer > .button {
   flex: 2;
 }
 

@@ -70,6 +70,95 @@
   }
 }
 
+/* ---- Under a 1440p window's height the mats tighten and the cards shrink with the window, so no shot needs a scroll. ---- */
+
+@media (min-width: 1180px) and (max-height: 1260px) {
+  .duel.page {
+    padding-block: var(--space-3);
+  }
+
+  .duel-table.duel {
+    gap: var(--space-3) var(--space-7);
+  }
+
+  .duel-table__surface {
+    gap: var(--space-2);
+    padding: var(--space-2);
+  }
+
+  .duel-table__surface .duel-side {
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-6);
+  }
+
+  .duel-table__surface .duel-side > .duel-lineup {
+    width: min(100%, 688px, max(300px, calc((100dvh - 500px) * 1.5)));
+  }
+
+  .duel-midline {
+    min-height: 40px;
+    padding-block: var(--space-1);
+  }
+
+  .duel-table__surface .duel-side__heading,
+  .duel-table__surface .duel-lineup__caption,
+  .duel-table__surface .duel-queue__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .duel-table__surface .duel-queue__card {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding-block: var(--space-1);
+  }
+
+  .duel-table__surface .duel-queue__title {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .duel-table__surface .duel-queue__stats {
+    gap: var(--space-3);
+  }
+
+  .duel-table__surface .duel-queue__stat {
+    flex-direction: row;
+    align-items: baseline;
+    gap: var(--space-1);
+  }
+}
+
+/* On a laptop the life bar and the cards to come move beside the line-up, so the cards keep a readable size. */
+@media (min-width: 1180px) and (max-height: 899px) {
+  .duel-table__surface .duel-side {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-content: center;
+    column-gap: var(--space-6);
+  }
+
+  .duel-table__surface .duel-side > * {
+    grid-column: 2;
+    width: 100%;
+  }
+
+  .duel-table__surface .duel-side > .duel-lineup,
+  .duel-table__surface .duel-side > .duel-exposed {
+    grid-column: 1;
+    grid-row: 1 / span 3;
+    width: clamp(300px, calc((100dvh - 330px) * 1.35), 520px);
+  }
+
+  .duel-table__surface .duel-queue__list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 /* ---- A deferred duel's replay: the shots played while the player was away, the lives they left, then Continue. ---- */
 
 .duel-replay {

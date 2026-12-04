@@ -810,3 +810,6 @@
 - source_plan: `_bmad-output/initiative-gameble/plan-deck-editor-local-index.md`
   summary: The deck editor's sort options keep `?sort=` hrefs the server ignores; middle-click opens the default order.
   evidence: `DeckEditorHelper#deck_sort_links`; `DecksController` no longer reads `sort`.
+- source_plan: `_bmad-output/initiative-gameble/plan-duel-first-feedback.md`
+  summary: The spec and duel rules still say a live shot lasts 8 seconds; it is now 30.
+  evidence: spec-gameble.md and duel-rules.md name 8 seconds, and duel-rules.md derives a 3-minute longest duel from it.

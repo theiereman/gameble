@@ -188,7 +188,7 @@
 
   display: grid;
   flex: 1;
-  grid-template-columns: 72px minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--space-5);
   min-width: 0;
@@ -204,12 +204,6 @@
   --outcome-colour: var(--color-danger-text);
   --outcome-ground: var(--color-danger-bg);
   --outcome-border: var(--color-live-red-hi);
-}
-
-.duel-history__score {
-  color: var(--outcome-colour);
-  font: var(--font-banner-small);
-  line-height: 1;
 }
 
 .duel-history__name {

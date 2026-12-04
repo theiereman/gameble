@@ -9,7 +9,7 @@
         <%= render("duels/challenge_mode", challenge:) %>
       </div>
       <div class="duel-offer__body"><%= render "duels/challenge_offer", challenge:, prefix: "challenge-received" %></div>
-      <%= render("duels/challenge_answer", challenge:) %>
+      <%= render("duels/challenge_answer", challenge:, prefix: "challenge-received") %>
     <% end %>
   </dialog>
 <% end %>

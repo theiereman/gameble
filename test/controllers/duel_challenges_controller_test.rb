@@ -129,7 +129,9 @@ class DuelChallengesControllerTest < ActionDispatch::IntegrationTest
 
     assert_select "#challenge-received dialog[open] .duel-offer__title", "Challenge received"
     assert_select "#challenge-received .duel-challenge__card", 8
-    assert_select "#challenge-received form[action='#{accept_duel_challenge_path(token: duel.token, locale: :en)}'] input[name=move_number][value='0']"
+    assert_select "#challenge-received form#challenge-received-accept[action='#{accept_duel_challenge_path(token: duel.token, locale: :en)}'] input[name=move_number][value='0']"
+    assert_select "#challenge-received-accept input[name=deck_token][checked]", 1
+    assert_select "#challenge-received .duel-offer__answer button[type=submit][form=challenge-received-accept]", "Accept"
     assert_select "#challenge-received form[action='#{refuse_duel_challenge_path(token: duel.token, locale: :en)}']"
     stats = css_select(".duel-challenge__stats").map { it.text.scan(/\d+/).map(&:to_i).sum }
     assert_equal stats.sort, stats
@@ -159,6 +161,19 @@ class DuelChallengesControllerTest < ActionDispatch::IntegrationTest
     sign_in(accounts_players(:administrator))
     get duels_path(locale: :en)
     assert_select "#challenge-received dialog", 0
+  end
+
+  test "the challenged player's chosen deck is the one the duel freezes, not their latest" do
+    chosen = Game::Deck.where(player_id: @hugo.id).sole
+    travel 1.minute
+    latest = Game::Deck.create!(player_id: @hugo.id, name: "Latest")
+    Game::DeckCard.where(deck_id: chosen.id).order(:slot).each { Game::DeckCard.create!(deck: latest, slot: it.slot, card_season_id: it.card_season_id, card_id: it.card_id) }
+    duel = challenge
+    sign_in(@hugo)
+
+    post accept_duel_challenge_path(token: duel.token, locale: :en), params: { move_number: 0, deck_token: chosen.token }
+
+    assert_equal chosen.token, duel.reload.seats.find { it.role == "opponent" }.deck_token
   end
 
   test "accepting opens the board for the friend, and the challenger's page then shows it too" do

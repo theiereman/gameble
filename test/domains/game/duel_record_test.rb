@@ -24,7 +24,7 @@ class Game::DuelRecordTest < ActiveSupport::TestCase
     duel
   end
 
-  def detail(result) = result.to_h.values_at(:outcome, :score, :other_score, :opponent_id)
+  def detail(result) = result.to_h.values_at(:outcome, :opponent_id)
 
   test "wins, losses and draws are counted from the player's own seat, in one query" do
     finished_duel(result: "challenger")
@@ -78,7 +78,7 @@ class Game::DuelRecordTest < ActiveSupport::TestCase
     assert_empty Game::DuelRecord.against(nil, [ @hugo ])
   end
 
-  test "the last ten results, the newest first, each with the player's own score and the opponent" do
+  test "the last ten results, the newest first, each with the player's own outcome and the opponent" do
     12.times { |index| finished_duel(scores: [ 6, index % 5 ], ended_at: (20 - index).hours.ago) }
     lost = finished_duel(challenger: @hugo, opponent: @lea, result: "challenger", scores: [ 7, 3 ], ended_at: 1.minute.ago)
     drawn = finished_duel(result: "draw", scores: [ 5, 5 ], ended_at: 30.seconds.ago)
@@ -87,9 +87,9 @@ class Game::DuelRecordTest < ActiveSupport::TestCase
 
     assert_equal 10, results.size
     assert_equal [ drawn.token, lost.token ], results.first(2).map(&:token)
-    assert_equal [ :draw, 5, 5, @hugo.id ], detail(results.first)
-    assert_equal [ :loss, 3, 7, @hugo.id ], detail(results.second)
-    assert_equal [ :win, 6, 1, @hugo.id ], detail(results.third)
+    assert_equal [ :draw, @hugo.id ], detail(results.first)
+    assert_equal [ :loss, @hugo.id ], detail(results.second)
+    assert_equal [ :win, @hugo.id ], detail(results.third)
     assert_equal 10, results.map(&:token).uniq.size
   end
 

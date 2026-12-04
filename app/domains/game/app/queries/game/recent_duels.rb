@@ -2,7 +2,7 @@ module Game
   module RecentDuels
     LIMIT = 10
 
-    Result = Data.define(:token, :outcome, :score, :other_score, :opponent_id)
+    Result = Data.define(:token, :outcome, :opponent_id)
 
     def self.call(player, limit: LIMIT)
       return [] if player.nil?
@@ -16,8 +16,7 @@ module Game
     def self.result_of(seat)
       duel = seat.duel
       other = duel.seats.find { it.role != seat.role }
-      Result.new(token: duel.token, outcome: outcome_of(duel.result, seat.role), score: duel.public_send(:"#{seat.role}_score"),
-        other_score: duel.public_send(:"#{other.role}_score"), opponent_id: other.player_id)
+      Result.new(token: duel.token, outcome: outcome_of(duel.result, seat.role), opponent_id: other.player_id)
     end
 
     def self.outcome_of(result, role)

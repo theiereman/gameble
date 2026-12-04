@@ -3,7 +3,7 @@ class ButtonComponent < ViewComponent::Base
   SIZES = %i[default small].freeze
 
   def initialize(variant: :primary, href: nil, type: :button, method: nil, params: {}, turbo: true, confirm: nil,
-    size: :default, icon: nil, disabled: false, opens: nil, aria_label: nil, describedby: nil, rel: nil, name: nil, value: nil, aria_disabled: false, formaction: nil, turbo_frame: nil, data: {})
+    size: :default, icon: nil, disabled: false, opens: nil, aria_label: nil, describedby: nil, rel: nil, name: nil, value: nil, aria_disabled: false, formaction: nil, form: nil, turbo_frame: nil, data: {})
     raise ArgumentError, "unknown button variant: #{variant.inspect}" unless VARIANTS.include?(variant)
     raise ArgumentError, "unknown button size: #{size.inspect}" unless SIZES.include?(size)
     raise ArgumentError, "a form button needs an href" if method && href.nil?
@@ -11,6 +11,7 @@ class ButtonComponent < ViewComponent::Base
     raise ArgumentError, "a dialog opener is a plain button" if opens && (href || disabled)
     raise ArgumentError, "only a plain or submit button carries a name and a value" if (name || value) && (href || method || opens)
     raise ArgumentError, "only a submit button carries a form action" if formaction && type != :submit
+    raise ArgumentError, "only a submit button names its form" if form && type != :submit
     raise ArgumentError, "only a link carries data" if data.any? && (href.nil? || method) && !disabled
     raise ArgumentError, "only a plain or submit button can be aria-disabled" if aria_disabled && (href || method || opens || disabled)
 
@@ -32,6 +33,7 @@ class ButtonComponent < ViewComponent::Base
     @value = value
     @aria_disabled = aria_disabled
     @formaction = formaction
+    @form = form
     @turbo_frame = turbo_frame
     @data = data
   end
@@ -52,7 +54,7 @@ class ButtonComponent < ViewComponent::Base
         data: { controller: "dialog-opener", action: "dialog-opener#open", dialog_opener_dialog_value: @opens } }
     end
 
-    def field_options = { name: @name, value: @value, formaction: @formaction }.compact
+    def field_options = { name: @name, value: @value, formaction: @formaction, form: @form }.compact
 
     def aria_options
       aria = { label: @aria_label, describedby: @describedby, disabled: (true if @aria_disabled) }.compact

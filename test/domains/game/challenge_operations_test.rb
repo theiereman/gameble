@@ -94,7 +94,7 @@ class Game::ChallengeOperationsTest < ActiveSupport::TestCase
   test "accepting freezes the friend's deck, draws the first shooter and opens both seats" do
     accepted = answer(Game::AcceptChallenge, challenge).value!
 
-    assert_equal [ "active", 1, 8 ], [ accepted.state, accepted.move_number, (accepted.move_deadline_at - Time.current).round ]
+    assert_equal [ "active", 1, 30 ], [ accepted.state, accepted.move_number, (accepted.move_deadline_at - Time.current).round ]
     assert_includes %w[challenger opponent], accepted.shooter
     assert_equal accepted.shooter, accepted.first_caller
     assert_equal [ 21, 22 ], [ accepted.challenger_life, accepted.opponent_life ].sort

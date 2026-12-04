@@ -29,6 +29,11 @@ class DuelChallenge
 
   def deck_token = @seat.deck_token
 
+  def deck_sheet
+    player = Accounts::PlayerById.call(@seat.player_id)
+    DuelChallengeSheet.new(player, decks: DeckList.new(player, locale: @locale))
+  end
+
   def pending? = @duel.state == "challenged"
 
   def started? = @duel.started?

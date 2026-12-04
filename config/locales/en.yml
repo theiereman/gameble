@@ -2224,6 +2224,10 @@ en:
       stats_spoken: ", hit chance %{hit}, average damage %{damage}, dodge chance %{dodge}, defence %{defence}"
     history:
       heading: Recent duels
+      spoken:
+        draw: "Draw with %{name}"
+        loss: "Loss against %{name}"
+        win: "Win against %{name}"
       outcomes:
         draw: Draw
         loss: Loss

@@ -5113,6 +5113,10 @@ fr:
       stats_spoken: ", chance de toucher %{hit}, dégâts moyens %{damage}, chance d'esquiver %{dodge}, défense %{defence}"
     history:
       heading: "Derniers duels"
+      spoken:
+        draw: "Égalité avec %{name}"
+        loss: "Défaite contre %{name}"
+        win: "Victoire contre %{name}"
       outcomes:
         win: "Victoire"
         loss: "Défaite"

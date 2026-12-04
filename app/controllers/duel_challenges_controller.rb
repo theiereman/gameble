@@ -18,7 +18,8 @@ class DuelChallengesController < ApplicationController
 
   def accept
     duel = challenged(:accept?)
-    result = Game::AcceptChallenge.new.call(player: current_player, token: duel.token, move_number: move_number)
+    result = Game::AcceptChallenge.new.call(player: current_player, token: duel.token, move_number: move_number,
+      deck_token: params[:deck_token].presence)
     return failed(Game::AcceptChallenge, result, duels_path) if result.failure?
 
     redirect_to duel_path(token: duel.token), status: :see_other
