@@ -209,7 +209,7 @@
     inset 0 0 0 4px var(--color-outline),
     inset 0 0 0 8px currentcolor;
   color: var(--color-live-red-hi);
-  font: 400 8.75rem / 1 var(--font-family-vt323);
+  font: 400 min(8.75rem, 19vw) / 1 var(--font-family-vt323);
   letter-spacing: 6px;
   white-space: nowrap;
   rotate: -12deg;
