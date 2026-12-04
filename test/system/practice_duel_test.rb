@@ -84,6 +84,11 @@ class PracticeDuelTest < ApplicationSystemTestCase
 
     assert_nothing_counted(duel)
     assert_operator duel.shots.where(shooter: "opponent").count, :>=, 1
+    assert_no_selector ".duel-thread .card__line"
+    assert_operator evaluate_script("document.querySelector('.duel-thread').getBoundingClientRect().top"), :>,
+      evaluate_script("document.querySelector('.duel-tally').getBoundingClientRect().bottom")
+    find(".duel-thread__head").click
+    assert_no_selector ".duel-thread__shot"
   end
 
   test "on a phone, the board fits the screen with its own header and no top bar" do

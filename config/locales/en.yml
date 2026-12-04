@@ -2357,7 +2357,7 @@ en:
         one: "Queue: %{count} card"
         other: "Queue: %{count} cards"
       queue_empty: "Queue: empty"
-      queue_titles: "Queue: %{titles}"
+      queue_next: "Next in, in order"
       result:
         after_shot: After the shot
         best: Best shot

@@ -48,10 +48,7 @@
           <%= render "duels/lineup", side: board.mine, owner: :mine, draggable: board.my_turn? %>
         <% end %>
         <%= render "duels/side_life", side: board.mine, name: t("duels.shooting.you"), owner: :mine %>
-        <p class="duel-side__queue">
-          <span class="duel-wide-only"><%= board.mine.queue.empty? ? t("duels.shooting.queue_empty") : t("duels.shooting.queue_titles", titles: board.mine.queue.map { duel_face_title(it) }.to_sentence(words_connector: ", ", last_word_connector: ", ", two_words_connector: ", ")) %></span>
-          <span class="duel-phone-only"><%= t("duels.shooting.queue_count", count: board.mine.queue_count) %></span>
-        </p>
+        <%= render "duels/queue", queue: board.mine.queue %>
       </section>
 
       <% if board.my_turn? %>

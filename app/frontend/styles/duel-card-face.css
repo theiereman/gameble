@@ -1,0 +1,52 @@
+/* ---- A card in a duel: the footer lines go to the art, and each duel value takes a lower corner, its name over a
+   large figure, in the colour the deck's spread gives it. ---- */
+
+:where(.duel-card, .duel-log__card, .deck-face, .duel-face) .card.card--grid {
+  --card-art-height: round(
+    down,
+    calc(var(--card-height) - var(--card-inset) - var(--card-gap) - var(--card-band-height)),
+    2px
+  );
+}
+
+:is(.duel-card, .duel-log__card, .deck-face, .duel-face) .card__line {
+  display: none;
+}
+
+:is(.duel-card, .duel-log__card, .deck-face, .duel-face) .card__duel {
+  padding-top: var(--space-8);
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    rgb(0 0 0 / 0.08) 15%,
+    rgb(0 0 0 / 0.22) 30%,
+    rgb(0 0 0 / 0.42) 45%,
+    rgb(0 0 0 / 0.62) 60%,
+    rgb(0 0 0 / 0.78) 75%,
+    rgb(0 0 0 / 0.9)
+  );
+}
+
+:is(.duel-card, .duel-log__card, .deck-face, .duel-face) .card__duel-value {
+  --value-colour: var(--color-alert);
+
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  color: var(--value-colour);
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.9);
+}
+
+:is(.duel-card, .duel-log__card, .deck-face, .duel-face) .card__duel-value--defence {
+  --value-colour: var(--color-accent);
+
+  align-items: flex-end;
+}
+
+:is(.duel-card, .duel-log__card, .deck-face, .duel-face) .card__duel-label {
+  font-size: 0.5rem;
+}
+
+:is(.duel-card, .duel-log__card, .deck-face, .duel-face) .card__duel-number {
+  font: 400 clamp(1.25rem, calc(var(--card-width) * 0.3), 2.25rem) / 0.9 var(--font-family-vt323);
+}

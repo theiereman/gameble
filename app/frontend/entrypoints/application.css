@@ -146,6 +146,7 @@
 @import "../styles/duel-board.css";
 @import "../styles/duel-shooting.css";
 @import "../styles/duel-lineup.css";
+@import "../styles/duel-queue.css";
 @import "../styles/duel-aiming.css";
 @import "../styles/duel-juice.css";
 @import "../styles/duel-arcade.css";
@@ -162,6 +163,7 @@
 @import "../styles/live-strip.css";
 @import "../styles/card-trade.css";
 @import "../styles/card.css";
+@import "../styles/duel-card-face.css";
 @import "../styles/card-loader.css";
 @import "../styles/card-tilt-effects.css";
 @import "../styles/card-rarity-effects.css";

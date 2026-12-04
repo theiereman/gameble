@@ -1,0 +1,84 @@
+/* ---- The player's cards still to come, in the order they arrive: each one's two duel values, in the cards' colours. */
+
+.duel-queue__label {
+  margin: 0 0 var(--space-2);
+  color: var(--color-muted);
+  font: var(--font-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.duel-queue__list {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.duel-queue__card {
+  min-width: 0;
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-panel-sunken);
+  box-shadow: inset 0 0 0 2px var(--color-line);
+}
+
+.duel-queue__title {
+  display: block;
+  overflow: hidden;
+  color: var(--color-text);
+  font: var(--font-card-meta);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.duel-queue__stats {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.duel-queue__stat {
+  --value-colour: var(--color-alert);
+
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  color: var(--value-colour);
+}
+
+.duel-queue__stat[data-stat="defence"] {
+  --value-colour: var(--color-accent);
+
+  align-items: flex-end;
+}
+
+.duel-queue__stat small {
+  font: var(--font-card-meta);
+}
+
+.duel-queue__stat b {
+  font: 400 1.5rem / 0.9 var(--font-family-vt323);
+}
+
+@media (max-width: 719px) {
+  .duel .duel-side__queue.duel-queue {
+    text-align: left;
+  }
+
+  .duel-queue__label {
+    margin-bottom: var(--space-1);
+  }
+
+  .duel-queue__title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+
+  .duel-queue__card {
+    position: relative;
+  }
+}

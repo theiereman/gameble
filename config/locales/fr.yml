@@ -5244,7 +5244,7 @@ fr:
         one: "File : %{count} carte"
         other: "File : %{count} cartes"
       queue_empty: "File : vide"
-      queue_titles: "File : %{titles}"
+      queue_next: "Prochaines arrivées"
       result:
         after_shot: "Après le tir"
         best: "Plus beau coup"

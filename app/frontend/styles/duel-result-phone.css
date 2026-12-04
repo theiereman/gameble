@@ -5,8 +5,15 @@
 .duel-result__beta,
 .duel-thread__foe,
 .duel-thread__after,
-.duel-thread__owner {
+.duel-thread__owner,
+.duel-thread__chevron {
   display: none;
+}
+
+@media (min-width: 720px) {
+  .duel-thread__head {
+    pointer-events: none;
+  }
 }
 
 .duel-result__versus strong {
@@ -101,13 +108,33 @@
   /* ---- The chart panel ---- */
 
   .duel-result--board > .duel-thread {
+    order: 1;
     padding: var(--space-4) var(--space-3);
   }
 
   .duel-thread__head {
+    position: relative;
     flex-direction: column;
     gap: var(--space-3);
+    min-height: 44px;
+    padding-right: var(--space-6);
+    cursor: pointer;
+  }
+
+  .duel-thread__fold[open] > .duel-thread__head {
     margin-bottom: var(--space-3);
+  }
+
+  .duel-thread__chevron {
+    position: absolute;
+    top: var(--space-2);
+    right: 0;
+    display: block;
+    rotate: 90deg;
+  }
+
+  .duel-thread__fold[open] .duel-thread__chevron {
+    rotate: -90deg;
   }
 
   .duel-thread__legend {
@@ -289,14 +316,14 @@
   }
 
   .duel-thread__cards .card .card__art {
-    margin-bottom: var(--space-5);
+    margin-bottom: 36px;
   }
 
   .duel-thread__cards .card .card__duel {
     top: 100%;
     bottom: auto;
     align-items: center;
-    height: var(--space-5);
+    height: 36px;
     padding: 0 var(--space-2);
     background: var(--color-panel);
     font: var(--font-kicker-phone);

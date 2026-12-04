@@ -233,6 +233,16 @@
     white-space: nowrap;
   }
 
+  .deck-queue .deck-face .card__duel-value {
+    flex-direction: row;
+    align-items: baseline;
+    gap: var(--space-1);
+  }
+
+  .deck-queue .deck-face .card__duel-number {
+    font-size: 1.375rem;
+  }
+
   .deck-queue .deck-face__cost {
     position: absolute;
     right: 0;

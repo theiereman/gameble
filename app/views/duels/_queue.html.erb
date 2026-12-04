@@ -1,0 +1,19 @@
+<%# locals: (queue:) %>
+<% if queue.empty? %>
+  <p class="duel-side__queue"><%= t("duels.shooting.queue_empty") %></p>
+<% else %>
+  <div class="duel-side__queue duel-queue">
+    <p id="duel-queue-label" class="duel-queue__label"><%= t("duels.shooting.queue_next") %></p>
+    <ol class="duel-queue__list" aria-labelledby="duel-queue-label">
+      <% queue.each do |face| %>
+        <li class="duel-queue__card">
+          <span class="duel-queue__title"><%= duel_face_title(face) %></span>
+          <span class="duel-queue__stats">
+            <span class="duel-queue__stat" data-stat="attack"><small><%= t("cards.face.attack") %></small> <b><%= face.attack %></b></span>
+            <span class="duel-queue__stat" data-stat="defence"><small><%= t("cards.face.defence") %></small> <b><%= face.defence %></b></span>
+          </span>
+        </li>
+      <% end %>
+    </ol>
+  </div>
+<% end %>

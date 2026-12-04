@@ -167,11 +167,6 @@
     font-size: 1rem;
   }
 
-  .duel .duel-card .card__duel {
-    font-size: 0.5625rem;
-    white-space: nowrap;
-  }
-
   .duel .duel-side__queue {
     font: var(--font-card-meta);
     text-align: right;

@@ -19,8 +19,8 @@
         </span>
       <% end %>
       <span class="card__duel">
-        <span class="card__duel-value"><%= t("cards.face.attack") %> <%= card.attack || t("cards.face.no_duel_values") %></span>
-        <span class="card__duel-value"><%= t("cards.face.defence") %> <%= card.defence || t("cards.face.no_duel_values") %></span>
+        <span class="card__duel-value card__duel-value--attack"><span class="card__duel-label"><%= t("cards.face.attack") %></span> <span class="card__duel-number"><%= card.attack || t("cards.face.no_duel_values") %></span></span>
+        <span class="card__duel-value card__duel-value--defence"><span class="card__duel-label"><%= t("cards.face.defence") %></span> <span class="card__duel-number"><%= card.defence || t("cards.face.no_duel_values") %></span></span>
       </span>
     </span>
     <span class="card__line">
