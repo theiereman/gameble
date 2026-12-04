@@ -3,7 +3,7 @@ module Game
     def self.call(player, now: Time.current)
       return 0 unless player
 
-      relation(player, now:).count + duels_offered(player, now:).count
+      relation(player, now:).or(duels_offered(player, now:)).count
     end
 
     def self.relation(player, now: Time.current)
