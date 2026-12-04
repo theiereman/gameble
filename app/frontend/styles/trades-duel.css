@@ -70,6 +70,15 @@
   font: var(--font-body-small);
 }
 
+.trade-chip--gold {
+  background: var(--color-gold-ground);
+  color: var(--color-gold);
+}
+
+.trade-board__message b {
+  font-weight: inherit;
+}
+
 .trade-card__stake {
   background: var(--color-gold);
   color: var(--color-on-gold);

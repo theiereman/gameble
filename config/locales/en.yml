@@ -5892,9 +5892,9 @@ en:
       locked:
         one: The card is locked until the end of the duel. The trade can no longer be changed or cancelled.
         other: All %{count} cards are locked until the end of the duel. The trade can no longer be changed or cancelled.
-      winner_takes:
-        one: The winner takes the card.
-        other: The winner takes all %{count} cards.
+      winner_takes_html:
+        one: The winner takes <b>the card</b>.
+        other: The winner takes <b>all %{count} cards</b>.
       concluded: Trade done.
       days:
         one: "%{count} d"
@@ -5902,6 +5902,7 @@ en:
       editing: Change what you give and what you ask for, then send it back.
       expires_html: Expires in %{days}
       heading: Trade with %{name}
+      shown_heading_html: "<span>Trade with</span> %{name}"
       open_help: 'Leave this side empty: %{name} will choose what they want in return.'
       open_request: "%{name} lets you choose. Take what you want from their collection,
         then send it back."
@@ -5916,7 +5917,7 @@ en:
     chip:
       closed: Closed
       concluded: Done
-      duel_received: Duel?
+      duel_received: Duel offered
       duel_sent: Waiting
       duelled:
         lost: Lost
@@ -5954,15 +5955,29 @@ en:
       draw_theirs: 'The bet is off: nobody loses a card. Your offer is waiting for %{name}''s answer again.'
       draw_yours: 'The bet is off: nobody loses a card. %{name}''s offer is open again, your turn to answer.'
       final_lives: 'Final lives: you %{mine}, %{name} %{theirs}'
-      left: "%{time} left to shoot"
+      left_html: "%{time} left to shoot"
+      hours_left:
+        one: "%{count} h"
+        other: "%{count} h"
+      minutes_left:
+        one: "%{count} min"
+        other: "%{count} min"
       lives: 'Lives: you %{mine}, %{name} %{theirs}'
-      offer:
+      offer_html:
         one: "%{name} offers to play this trade as a duel instead of accepting it. Each side stakes its own cards; the winner takes the card."
         other: "%{name} offers to play this trade as a duel instead of accepting it. Each side stakes its own cards; the winner takes all %{count} cards."
-      outcome:
-        draw: Draw against %{name}
-        lost: Defeat against %{name}
-        won: Victory against %{name}
+      verdict:
+        draw: Draw
+        lost: Defeat
+        won: Victory
+      against_html: against %{name}
+      you: You
+      life_caption: Lives
+      final_life_caption: Final lives
+      pace_html: Deferred duel · %{days} per shot
+      deck_fact_html: "Your deck: %{deck}"
+      seum: Seum
+      versus_mark: VS
       over: End of the duel
       proposed_by: Duel proposed by %{name}
       proposed_to: Duel proposed to %{name}
@@ -5974,9 +5989,9 @@ en:
       sheet_title: Propose a duel to %{name}
       shot: Shot %{number}
       their_turn: "%{name}'s turn"
-      waiting: Waiting for %{name}'s answer. If they accept, the deferred duel starts and the trade settles at its end.
+      waiting_html: Waiting for %{name}'s answer. If they accept, the deferred duel starts and the trade settles at its end.
       withdraw_note: "%{name}'s offer comes back as it was: you can accept it, counter it or decline it."
-      your_deck: You will play with your deck %{deck}.
+      your_deck_html: You will play with your deck %{deck}.
       your_turn: Your turn
     declined:
       text: Your answer was sent to %{name}.

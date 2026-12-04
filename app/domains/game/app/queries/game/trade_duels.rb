@@ -3,7 +3,7 @@ module Game
   module TradeDuels
     SHOWN_STATES = %w[challenged active finished].freeze
 
-    Duelled = Data.define(:token, :move_number, :state, :by_you, :shot_days, :your_turn, :deadline, :your_life, :their_life, :shots, :outcome) do
+    Duelled = Data.define(:token, :move_number, :state, :by_you, :deck_token, :shot_days, :your_turn, :deadline, :your_life, :their_life, :shots, :outcome) do
       def proposed? = state == "challenged"
       def active? = state == "active"
       def finished? = state == "finished"
@@ -16,14 +16,15 @@ module Game
 
       duels = Duel.includes(:seats).where(trade_id: ids, state: SHOWN_STATES).order(:id).to_a.index_by(&:trade_id)
       shots = DuelShot.where(duel_id: duels.values.map(&:id)).group(:duel_id).count
-      duels.transform_values { |duel| seen(duel, duel.seat_of(player)&.role, shots.fetch(duel.id, 0)) }.compact
+      duels.transform_values { |duel| seen(duel, duel.seat_of(player), shots.fetch(duel.id, 0)) }.compact
     end
 
-    def self.seen(duel, role, shots)
-      return unless role
+    def self.seen(duel, seat, shots)
+      return unless seat
 
+      role = seat.role
       other = DuelRules::V2.other(role.to_sym).to_s
-      Duelled.new(token: duel.token, move_number: duel.move_number, state: duel.state, by_you: role == "challenger", shot_days: duel.shot_days,
+      Duelled.new(token: duel.token, move_number: duel.move_number, state: duel.state, by_you: role == "challenger", deck_token: seat.deck_token, shot_days: duel.shot_days,
         your_turn: duel.shooter == role, deadline: duel.move_deadline_at, your_life: duel[:"#{role}_life"], their_life: duel[:"#{other}_life"],
         shots:, outcome: outcome(duel, role))
     end

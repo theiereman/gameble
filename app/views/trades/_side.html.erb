@@ -6,7 +6,7 @@
 <% linked = local_assigns[:trade_token].present? %>
 <% strings = CardStrings.new %>
 <% blank = lines.empty? && local_assigns[:empty_label].present? %>
-<div class="<%= class_names("trade-side", "trade-side--#{side}", "trade-board__read-only": local_assigns[:read_only]) %>">
+<div class="<%= class_names("trade-side", "trade-side--#{side}", "trade-side--staked": local_assigns[:staked], "trade-board__read-only": local_assigns[:read_only]) %>">
   <p class="trade-side__header">
     <span class="trade-side__label"><%= label %></span>
     <% unless blank %><span class="trade-side__count"><%= trade_side_count(lines) %></span><% end %>
@@ -35,8 +35,9 @@
               <span class="visually-hidden"><%= t("trades.side.copies_label") %></span>×<%= line.quantity %><% if owned %>/<%= owned %><span class="visually-hidden"> <%= t("trades.side.of_collection", total: owned) %></span><% end %>
             </span>
           <% end %>
-          <% if possessed %>
-            <% copies = possessed[line.card_season_id]&.quantity %>
+          <% copies = possessed && possessed[line.card_season_id]&.quantity %>
+          <% if possessed && (copies || !local_assigns[:gained]) %>
+            <% copies = nil if local_assigns[:gained] && copies <= line.quantity %>
             <%= tag.span (copies ? t("trades.side.already_owned", count: copies) : t("trades.side.new")),
                   class: class_names("trade-card__new", "trade-card__owned": copies) %>
           <% end %>

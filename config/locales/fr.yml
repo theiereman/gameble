@@ -4138,7 +4138,7 @@ fr:
     chip:
       yours: "À vous"
       theirs: "En attente"
-      duel_received: "Duel ?"
+      duel_received: "Duel proposé"
       duel_sent: "En attente"
       in_duel: "En duel"
       duelled:
@@ -4153,7 +4153,7 @@ fr:
       declined: "refusé %{age}"
       cancelled: "annulé %{age}"
       expired: "expiré %{age}"
-      won: "gagné en duel %{age}"
+      won: "remporté en duel %{age}"
       lost: "perdu en duel %{age}"
     age:
       now: "à l'instant"
@@ -4171,6 +4171,7 @@ fr:
         other: "il y a %{count} j"
     board:
       heading: "Échange avec %{name}"
+      shown_heading_html: "<span>Échange avec</span> %{name}"
       expires_html: "Expire dans %{days}"
       days:
         zero: "%{count} j"
@@ -4180,10 +4181,10 @@ fr:
       theirs: "En attente de la réponse de %{name}."
       concluded: "Échange conclu."
       closed: "Échange clos."
-      winner_takes:
-        zero: "Le gagnant emporte les %{count} cartes."
-        one: "Le gagnant emporte la carte."
-        other: "Le gagnant emporte les %{count} cartes."
+      winner_takes_html:
+        zero: "Le gagnant emporte les <b>%{count} cartes</b>."
+        one: "Le gagnant emporte <b>la carte</b>."
+        other: "Le gagnant emporte les <b>%{count} cartes</b>."
       locked:
         zero: "Les %{count} cartes sont bloquées jusqu'à la fin du duel. L'échange ne peut plus être modifié ni annulé."
         one: "La carte est bloquée jusqu'à la fin du duel. L'échange ne peut plus être modifié ni annulé."
@@ -4238,34 +4239,50 @@ fr:
     duel:
       proposed_by: "Duel proposé par %{name}"
       proposed_to: "Duel proposé à %{name}"
-      offer:
+      offer_html:
         zero: "%{name} propose de jouer cet échange en duel au lieu de l'accepter. Chacun mise son côté de l'échange, le gagnant emporte les %{count} cartes."
         one: "%{name} propose de jouer cet échange en duel au lieu de l'accepter. Chacun mise son côté de l'échange, le gagnant emporte la carte."
         other: "%{name} propose de jouer cet échange en duel au lieu de l'accepter. Chacun mise son côté de l'échange, le gagnant emporte les %{count} cartes."
-      waiting: "En attente de la réponse de %{name}. S'il accepte, le duel différé commence et l'échange se règle à sa fin."
+      waiting_html: "En attente de la réponse de %{name}. S'il accepte, le duel différé commence et l'échange se règle à sa fin."
       deferred:
         zero: "Duel différé · %{count} jour par tir"
         one: "Duel différé · %{count} jour par tir"
         other: "Duel différé · %{count} jours par tir"
-      draw_rule: "Égalité : l'échange reste ouvert"
+      draw_rule: "Égalité : l'échange reste ouvert"
       running: "Duel en cours contre %{name}"
       your_turn: "À vous de jouer"
       their_turn: "Au tour de %{name}"
-      left: "Il reste %{time} pour tirer"
+      left_html: "Il reste %{time} pour tirer"
+      hours_left:
+        zero: "%{count} h"
+        one: "%{count} h"
+        other: "%{count} h"
+      minutes_left:
+        zero: "%{count} min"
+        one: "%{count} min"
+        other: "%{count} min"
       shot: "Tir %{number}"
-      lives: "PV : vous %{mine}, %{name} %{theirs}"
+      lives: "PV : vous %{mine}, %{name} %{theirs}"
       over: "Fin du duel"
-      outcome:
-        won: "Victoire contre %{name}"
-        lost: "Défaite contre %{name}"
-        draw: "Égalité contre %{name}"
-      final_lives: "PV finaux : vous %{mine}, %{name} %{theirs}"
+      verdict:
+        won: "Victoire"
+        lost: "Défaite"
+        draw: "Égalité"
+      against_html: "contre %{name}"
+      you: "Vous"
+      life_caption: "PV"
+      final_life_caption: "PV finaux"
+      pace_html: "Duel différé · %{days} par tir"
+      deck_fact_html: "Votre deck : %{deck}"
+      seum: "Seum"
+      versus_mark: "VS"
+      final_lives: "PV finaux : vous %{mine}, %{name} %{theirs}"
       draw_yours: "Le pari est annulé : personne ne perd de carte. L'offre de %{name} est de nouveau ouverte, à vous de répondre."
       draw_theirs: "Le pari est annulé : personne ne perd de carte. Votre offre attend de nouveau la réponse de %{name}."
       settled:
         won: "Vous remportez le pari : les cartes de %{name} rejoignent votre collection et vous gardez les vôtres."
         lost: "%{name} remporte le pari : vos cartes rejoignent sa collection, et %{name} garde les siennes."
-      your_deck: "Vous jouerez avec votre deck %{deck}."
+      your_deck_html: "Vous jouerez avec votre deck %{deck}."
       refuse_note: "Refuser le duel rend l'échange à %{name} : il peut toujours l'accepter, contre-proposer ou refuser."
       withdraw_note: "L'offre de %{name} revient telle quelle : vous pourrez l'accepter, contre-proposer ou refuser."
       sheet_title: "Proposer un duel à %{name}"

@@ -36,7 +36,8 @@ class TradeDuelsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".trade-board__duel button[aria-haspopup=dialog][data-dialog-opener-dialog-value=trade-duel-sheet]", "Propose a duel"
     assert_select "#trade-duel-sheet .modal__title", "Propose a duel to Hugo"
     assert_select "#trade-duel-sheet form[action='#{duel_trade_path(token: @trade.token, locale: :en)}']" do
-      assert_select "input[name=friend_token][value='#{@hugo.token}'][checked]"
+      assert_select ".trade-duel-friend__name", "Hugo"
+      assert_select ".trade-duel-friend__notch", 2 * Game::DuelSeum::FULL
       assert_select "input[name=deck_token][checked]", 1
       assert_select "input[name=mode][value=live][disabled]"
       assert_select "input[name=mode][value=deferred][checked]"
@@ -57,6 +58,8 @@ class TradeDuelsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".trade-duel__kicker", "Duel proposed to Hugo"
     assert_select "form[action='#{withdraw_duel_trade_path(token: @trade.token, locale: :en)}'] input[name=move_number][value='0']"
     assert_select "form[action='#{accept_trade_path(token: @trade.token, locale: :en)}']", 0
+    assert_select ".trade-duel__fact", "Your deck: Lea deck"
+    assert_select ".trade-board__message", "Waiting for Hugo's answer."
     assert_select "#trade-duel-sheet", 0
   end
 
@@ -89,7 +92,9 @@ class TradeDuelsControllerTest < ActionDispatch::IntegrationTest
     follow_redirect!
     assert_select ".trade-duel__kicker", "Duel in progress against Lea"
     assert_select ".trade-card__stake", minimum: 2
-    assert_select "a[href='#{duel_path(token: duel.token, locale: :en)}']"
+    assert_select ".trade-duel__fact b", /\A(24|48) h\z/
+    assert_select ".trade-duel__score .trade-duel__life", 2
+    assert_select "a.button--link[href='#{duel_path(token: duel.token, locale: :en)}']", "See the duel board"
     assert_select "form[action='#{cancel_trade_path(token: @trade.token, locale: :en)}']", 0
   end
 
@@ -131,7 +136,9 @@ class TradeDuelsControllerTest < ActionDispatch::IntegrationTest
     get trade_path(token: @trade.token, locale: :en)
 
     assert_select ".trade-chip", "Won"
-    assert_select ".trade-duel__turn", /\AVictory against/
-    assert_select "a[href='#{duel_path(token: duel.token, locale: :en)}']", "Watch the duel again"
+    assert_select ".trade-duel__turn", /\AVictory\s+against Hugo/
+    assert_select "a.button--link[href='#{duel_path(token: duel.token, locale: :en)}']", "Watch the duel again"
+    assert_select ".trade-side--friend .trade-card__new", "New"
+    assert_select ".trade-side--own .trade-card__new", 0
   end
 end

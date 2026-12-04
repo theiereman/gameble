@@ -13,7 +13,13 @@ module TradeDuelsHelper
     end
   end
 
-  def trade_duel_time_left(duel) = distance_of_time_in_words(Time.current, duel.deadline)
+  def trade_duel_time_left(duel, now: Time.current)
+    seconds = [ duel.deadline - now, 0 ].max
+    if seconds > 2.days then t("trades.board.days", count: (seconds / 1.day).ceil)
+    elsif seconds > 1.hour then t("trades.duel.hours_left", count: (seconds / 1.hour).ceil)
+    else t("trades.duel.minutes_left", count: [ (seconds / 1.minute).ceil, 1 ].max)
+    end
+  end
 
   def trade_stake_count(row) = (row.friend_side + row.own_side).sum(&:quantity)
 end

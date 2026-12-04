@@ -208,7 +208,7 @@ class TradesController < ApplicationController
 
     def load_board(trade)
       @cards = card_views(trade)
-      @duel_sheet = duel_sheet(trade) if trade&.duel_proposable? || trade&.state == :duel_received
+      @duel_sheet = duel_sheet(trade) if trade&.duel_proposable? || %i[duel_received duel_sent].include?(trade&.state)
       case trade&.state
       when :yours then load_holdings(trade.friend)
       when :theirs, :duel_received, :duel_sent
@@ -218,6 +218,7 @@ class TradesController < ApplicationController
         received = trade.friend_side.map(&:card_season_id)
         @new_cards = Game::CollectionSlots.call(current_player, received).select { |_, slot| slot.new }.keys
       when :closed, :duelled
+        @own_cards = Game::HeldCopies.call(current_player) if trade.outcome == "won"
         if befriended?(trade.friend)
           @trades_closed = helpers.trades_refusal(trade.friend)
           @trade_again = @trades_closed.nil?

@@ -1,0 +1,494 @@
+/* ---- The shown trade on a phone: bare header and boxed sides, the duel's banner and its states, a two-column dock ---- */
+
+@media (min-width: 720px) {
+  .trade-board.trade-board--shown .trade-board__phone-only {
+    display: none;
+  }
+}
+
+@media (max-width: 719px) {
+  .trade-board.trade-board--shown {
+    padding: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  .trade-board--shown::before,
+  .trade-board--shown::after {
+    display: none;
+  }
+
+  .trade-board--shown .trade-board__form {
+    row-gap: var(--space-3);
+  }
+
+  .trade-board--shown .trade-board__header {
+    row-gap: var(--space-3);
+  }
+
+  .trade-board--shown .trade-board__avatar {
+    display: none;
+  }
+
+  .trade-board--shown .trade-board__title {
+    flex: 1;
+    min-width: 0;
+    font: var(--font-showcase-name);
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
+  }
+
+  /* The heading takes focus from script as the board opens. */
+  .trade-board--shown .trade-board__title:focus-visible {
+    box-shadow: none;
+  }
+
+  .trade-board--shown .trade-board__title span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .trade-board--shown .trade-board__expiry {
+    flex-basis: 100%;
+    justify-content: flex-end;
+    margin: 0;
+    font: var(--font-body-small);
+  }
+
+  .trade-board__pace {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .trade-board__pace b {
+    color: var(--color-gold);
+  }
+
+  .trade-board__pace-icon {
+    width: 14px;
+    height: 14px;
+  }
+
+  .trade-board--shown .trade-side {
+    gap: var(--space-4);
+    padding: var(--space-4) var(--space-3);
+  }
+
+  .trade-board--shown .trade-side:not(.trade-side--editing) .trade-side__cards {
+    gap: var(--space-5) var(--space-8);
+  }
+
+  .trade-board--shown .trade-side--staked {
+    box-shadow: inset 0 0 0 2px var(--color-gold-deep);
+  }
+
+  .trade-side--staked .trade-side__header {
+    color: var(--color-gold);
+  }
+
+  .trade-board--shown .trade-card__stake {
+    background: var(--color-gold-ground);
+    box-shadow: inset 0 0 0 2px var(--color-gold);
+    color: var(--color-gold);
+  }
+
+  .trade-board--shown .trade-board__middle {
+    flex-flow: row wrap;
+    gap: var(--space-4);
+    min-height: var(--space-button-height-phone);
+    padding: var(--space-2) var(--space-3);
+  }
+
+  .trade-board--shown .trade-board__message {
+    flex: 0 1 auto;
+    min-width: 0;
+    font: var(--font-body-small);
+    font-weight: var(--font-weight-regular);
+  }
+
+  .trade-board--shown .trade-board__message b {
+    color: var(--color-gold);
+    font-weight: var(--font-weight-bold);
+  }
+
+  .trade-board--shown .trade-board__error {
+    flex-basis: 100%;
+  }
+
+  .trade-board--shown .trade-board__middle--staked .trade-board__swap,
+  .trade-board--shown .trade-board__middle--duelled .trade-board__swap {
+    display: none;
+  }
+
+  .trade-board__versus {
+    margin: 0;
+    color: var(--color-gold);
+    font: var(--font-public-title-phone);
+    text-shadow: 3px 3px var(--color-gold-deep);
+  }
+
+  .trade-board__swords {
+    width: 40px;
+    height: 40px;
+    color: var(--color-gold);
+  }
+
+  /* The banner */
+  .trade-board--shown .trade-duel {
+    gap: var(--space-4);
+    padding: var(--space-4);
+    background: var(--color-duel-ground);
+  }
+
+  .trade-board--shown .trade-duel--won {
+    background: var(--color-duel-won-ground);
+  }
+
+  .trade-board--shown .trade-duel--draw,
+  .trade-board--shown .trade-duel--lost {
+    background: var(--color-panel-sunken);
+    box-shadow: inset 0 0 0 2px var(--color-muted);
+  }
+
+  .trade-duel__top {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+  }
+
+  .trade-duel__swords {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    color: var(--color-gold);
+  }
+
+  .trade-duel--draw .trade-duel__kicker,
+  .trade-duel--lost .trade-duel__kicker {
+    color: var(--color-muted);
+  }
+
+  .trade-board--shown .trade-duel__text {
+    font: var(--font-body-small);
+    font-weight: var(--font-weight-regular);
+  }
+
+  .trade-board--shown .trade-duel--received .trade-duel__text,
+  .trade-board--shown .trade-duel--won .trade-duel__text {
+    color: var(--color-duel-text);
+  }
+
+  .trade-duel__text b {
+    color: var(--color-text-max);
+  }
+
+  .trade-board--shown .trade-duel__fact {
+    color: var(--color-text);
+    font: var(--font-body-small);
+    font-weight: var(--font-weight-regular);
+    letter-spacing: normal;
+    text-transform: none;
+  }
+
+  .trade-duel__fact b {
+    color: var(--color-text-max);
+  }
+
+  .trade-duel--live .trade-duel__turn,
+  .trade-duel--live .trade-duel__facts {
+    justify-content: center;
+    text-align: center;
+  }
+
+  .trade-board--shown .trade-duel__turn {
+    font: var(--font-showcase-name);
+  }
+
+  .trade-board--shown .trade-duel__lives {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .trade-duel__verdict {
+    display: block;
+    color: var(--color-gold);
+    font: var(--font-banner);
+    text-align: center;
+    text-shadow: 3px 3px var(--color-gold-deep);
+    text-transform: uppercase;
+  }
+
+  .trade-duel--draw .trade-duel__verdict,
+  .trade-duel--lost .trade-duel__verdict {
+    color: var(--color-text);
+    text-shadow: 3px 3px var(--color-line);
+  }
+
+  .trade-duel__against {
+    display: block;
+    color: var(--color-muted);
+    font: var(--font-menu);
+    text-align: center;
+  }
+
+  .trade-duel__against b {
+    color: var(--color-text-max);
+  }
+
+  .trade-duel__score {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .trade-duel__caption,
+  .trade-duel__who {
+    margin: 0;
+    color: var(--color-muted);
+    font: var(--font-label);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+  }
+
+  .trade-duel__tally {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: center;
+    gap: var(--space-4);
+    margin: 0;
+    font: var(--font-public-title-phone);
+  }
+
+  .trade-duel__life--mine {
+    color: var(--color-lime);
+  }
+
+  .trade-duel__life--theirs {
+    color: var(--color-danger-text);
+  }
+
+  .trade-duel__dash {
+    color: var(--color-line);
+  }
+
+  .trade-duel__play {
+    display: grid;
+  }
+
+  /* The dock */
+  .trade-board--shown .trade-board__actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
+    margin: 0 calc(-1 * var(--space-3));
+    padding: var(--space-4);
+    background: var(--color-steam-bar);
+    box-shadow: inset 0 0 0 2px var(--color-line);
+  }
+
+  .trade-board--shown .trade-board__actions:not(:has(*)) {
+    display: none;
+  }
+
+  .trade-board--shown .trade-board__pair {
+    display: contents;
+  }
+
+  .trade-board--shown .trade-board__actions .button {
+    justify-content: center;
+    gap: var(--space-2);
+    padding-inline: var(--space-2);
+    font: var(--font-button-sm);
+    letter-spacing: normal;
+    text-align: center;
+  }
+
+  .trade-board__actions > .button,
+  .trade-board__actions > form > .button,
+  .trade-board__actions > form > .trade-board__action .button,
+  .trade-board__pair > .button:only-child,
+  .trade-board__pair > form:only-child > .button,
+  .trade-board__pair > .trade-board__action:only-child .button,
+  .trade-board__pair:has(> .button--link) > .button,
+  .trade-board__pair:has(> .trade-board__open) .button,
+  .trade-board__actions .trades-closed,
+  .trade-board__actions .trade-board__open,
+  .trade-board__actions .trade-board__reason {
+    grid-column: 1 / -1;
+  }
+
+  .trade-board__actions .button--link {
+    justify-self: center;
+  }
+
+  .trade-board__open b {
+    color: var(--color-text-max);
+  }
+
+  .trade-board--shown .trade-board__actions .button__icon {
+    flex: none;
+    width: 16px;
+    height: 16px;
+  }
+
+  .trade-board--shown .trade-board__duel .button {
+    background: var(--color-gold-ground);
+  }
+
+  .trade-board.trade-board--shown .trade-board__wide-only {
+    display: none;
+  }
+
+  /* The sheet that proposes the duel */
+  #trade-duel-sheet .modal__title {
+    color: var(--color-text-max);
+    font: var(--font-showcase-name-phone);
+    letter-spacing: normal;
+    text-transform: uppercase;
+  }
+
+  .trade-duel-form .duel-challenge__deck {
+    min-height: var(--space-button-height-lg);
+    padding: var(--space-2) var(--space-4);
+    box-shadow: inset 0 0 0 2px var(--color-line-soft);
+  }
+
+  .trade-duel-form .duel-challenge__deck:has(:checked) {
+    background: var(--color-panel-sunken);
+    box-shadow: inset 0 0 0 2px var(--color-accent);
+  }
+
+  .trade-duel-form .duel-challenge__deck input {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    appearance: none;
+    box-shadow: inset 0 0 0 2px var(--color-dim);
+  }
+
+  .trade-duel-form .duel-challenge__deck input:checked {
+    background: var(--color-accent);
+    box-shadow:
+      inset 0 0 0 2px var(--color-accent),
+      inset 0 0 0 5px var(--color-panel-sunken);
+  }
+
+  .trade-duel-form .duel-challenge__deck input:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  .trade-duel-form .duel-challenge__deck-name {
+    min-width: 0;
+    font: var(--font-card-title-xl);
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
+  }
+
+  .trade-duel-form .segmented {
+    display: flex;
+  }
+
+  .trade-duel-form .segmented__option {
+    flex: 1 1 0;
+    gap: var(--space-3);
+    min-height: var(--space-touch-min);
+  }
+
+  .trade-duel-form input[value="deferred"] + .segmented__label::before {
+    content: "";
+    display: inline-block;
+    width: 10px;
+    height: 12px;
+    margin-right: var(--space-3);
+    background: currentcolor;
+    mask: url("../images/pixel/lock.svg") center / contain no-repeat;
+    vertical-align: -1px;
+  }
+}
+
+/* The friend of a duel proposed from a trade is fixed: their record and both seum gauges */
+.trade-duel-form__mode {
+  margin-bottom: calc(-1 * var(--space-3));
+}
+
+.trade-duel-friend {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background: var(--color-panel-sunken);
+  box-shadow: inset 0 0 0 2px var(--color-accent);
+}
+
+.trade-duel-friend__who,
+.trade-duel-friend__facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
+  margin: 0;
+}
+
+.trade-duel-friend__facts {
+  justify-content: space-between;
+  color: var(--color-text);
+  font: var(--font-body-small);
+}
+
+.trade-duel-friend__avatar {
+  flex: none;
+  width: 40px;
+  height: 40px;
+}
+
+.trade-duel-friend__name {
+  flex: 1;
+  min-width: 0;
+  color: var(--color-text-max);
+  font: var(--font-number);
+  overflow-wrap: anywhere;
+}
+
+.trade-duel-friend__online {
+  padding: var(--space-1) var(--space-3);
+  box-shadow: inset 0 0 0 1px var(--color-lime);
+  color: var(--color-lime);
+  font: var(--font-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.trade-duel-friend__seum {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-left: auto;
+}
+
+.trade-duel-friend__gauge {
+  display: inline-flex;
+  gap: var(--space-1);
+}
+
+.trade-duel-friend__notch {
+  width: 8px;
+  height: 12px;
+  background: var(--color-line-soft);
+}
+
+.trade-duel-friend__notch--full {
+  background: var(--color-alert);
+}

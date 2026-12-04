@@ -10,19 +10,23 @@
 <% data = trade_board_root_data(focus: local_assigns.fetch(:focus, ""), editing:, editor:, forget: local_assigns[:forget],
           swap: local_assigns[:swap] && trade.state == :concluded, draft_key: (trade_counter_key(current_player, trade) if editor),
           counter_url: (counter_trade_path(token: trade.token) if editor), board_url: (trade_path(token: trade.token) if editor)) %>
-<%= render PanelComponent.new(tag: :section, brackets: true, id: "trade-board", class: class_names("trade-board", "trade-board--editing": editing),
+<%= render PanelComponent.new(tag: :section, brackets: true, id: "trade-board", class: class_names("trade-board", "trade-board--shown", "trade-board--editing": editing),
       aria: { labelledby: "trade-board-heading" }, data: data.merge(editing: (true if editing))) do %>
   <div class="trade-board__form">
     <header class="trade-board__header">
       <%= player_avatar(trade.friend, class_name: "trade-board__avatar") %>
-      <h2 id="trade-board-heading" class="trade-board__title" tabindex="-1" data-trade-board-target="heading"><%= t("trades.board.heading", name: friend_name(trade.friend)) %></h2>
+      <h2 id="trade-board-heading" class="trade-board__title" tabindex="-1" data-trade-board-target="heading"><%= t("trades.board.shown_heading_html", name: friend_name(trade.friend)) %></h2>
       <%= tag.span chip, class: class_names("trade-chip", "trade-chip--#{tone}", "trade-board__read-only": editor) %>
       <% if editor %>
         <span class="trade-chip trade-chip--accent trade-board__edit-only"><%= t("trades.chip.editing") %></span>
       <% end %>
       <p class="trade-board__expiry">
         <% if trade.state == :in_duel %>
-          <%= t("trades.duel.deferred", count: trade.duel.shot_days) %>
+          <span class="trade-board__wide-only"><%= t("trades.duel.deferred", count: trade.duel.shot_days) %></span>
+          <span class="trade-board__phone-only trade-board__pace">
+            <%= pixel_icon("tab-duels", class: "trade-board__pace-icon") %>
+            <span><%= t("trades.duel.pace_html", days: tag.b(t("trades.board.days", count: trade.duel.shot_days))) %></span>
+          </span>
         <% elsif trade.open? %>
           <%= pixel_icon("hourglass", class: "trade-board__hourglass") %>
           <%= t("trades.board.expires_html", days: tag.b(t("trades.board.days", count: trade_days_left(trade)))) %>
@@ -31,17 +35,19 @@
         <% end %>
       </p>
       <% if trade.duel && (trade.duel.finished? || !%i[yours theirs].include?(trade.state)) %>
-        <%= render "trades/duel", trade: %>
+        <%= render "trades/duel", trade:, duel_sheet: local_assigns[:duel_sheet] %>
       <% end %>
     </header>
     <% at_stake = trade.state == :in_duel %>
-    <%= render "trades/side", side: :friend, label: friend_label, lines: friend_lines, title: trade.friend_title, cards:, prices:, possessed: (local_assigns[:own_held] if trade.open? && !at_stake), trade_token: trade.token, read_only: editor.present?,
+    <% staked = %i[duel_received duel_sent in_duel].include?(trade.state) %>
+    <% won = trade.state == :duelled && trade.outcome == "won" %>
+    <%= render "trades/side", side: :friend, label: friend_label, lines: friend_lines, title: trade.friend_title, cards:, prices:, possessed: (local_assigns[:own_held] if (trade.open? && !at_stake) || won), gained: won, staked:, trade_token: trade.token, read_only: editor.present?,
           received: editor.present?, empty_label: (trade_empty_side_label(:friend, trade.friend) if trade.open?), at_stake: %>
     <% if editor %>
       <%= render "trades/edit_side", side: :friend, label: friend_label, lines: editor[:friend][:lines], drawn: editing, form: form_id, priced: editor[:priced] %>
     <% end %>
-    <%= render "trades/board_middle", message: trade_message(trade), edit_message: (trade_message(trade, editing: true) if editor) %>
-    <%= render "trades/side", side: :own, label: own_label, lines: own_lines, title: trade.own_title, cards:, prices:, fresh:, held: (local_assigns[:own_held] if trade.open? && !at_stake), trade_token: trade.token,
+    <%= render "trades/board_middle", message: trade_message(trade), phone_message: trade_phone_message(trade), staked:, duelled: trade.state == :duelled, edit_message: (trade_message(trade, editing: true) if editor) %>
+    <%= render "trades/side", side: :own, label: own_label, lines: own_lines, title: trade.own_title, cards:, prices:, fresh:, held: (local_assigns[:own_held] if trade.open? && !at_stake), staked:, trade_token: trade.token,
           read_only: editor.present?, received: editor.present?, empty_label: (trade_empty_side_label(:own, trade.friend) if trade.open?), at_stake: %>
     <% if editor %>
       <%= render "trades/edit_side", side: :own, label: own_label, lines: editor[:own][:lines], drawn: editing, form: form_id, priced: editor[:priced],
@@ -63,7 +69,7 @@
               <%= render ButtonComponent.new(variant: :secondary, href: counter_trade_path(token: trade.token)) do %><%= t("trades.actions.counter") %><% end %>
             </span>
             <% if trade.duel_proposable? && local_assigns[:duel_sheet]&.ready? && !Game::Market::TiedAccounts.call(current_player).include?(trade.friend.id) %>
-              <span class="trade-board__duel">
+              <span class="trade-board__duel trade-board__action">
                 <%= render ButtonComponent.new(variant: :secondary, opens: "trade-duel-sheet", icon: "tab-duels") do %><%= t("trades.actions.duel") %><% end %>
               </span>
             <% end %>

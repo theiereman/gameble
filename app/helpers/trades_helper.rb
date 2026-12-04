@@ -64,7 +64,7 @@ module TradesHelper
       yours: trade_side_title(row.own_side, cards, open: row.open?))
   end
 
-  CHIP_TONES = { yours: "alert", theirs: "accent", concluded: "lime", closed: "muted", duel_received: "alert", duel_sent: "accent", in_duel: "accent" }.freeze
+  CHIP_TONES = { yours: "alert", theirs: "accent", concluded: "lime", closed: "muted", duel_received: "gold", duel_sent: "accent", in_duel: "gold" }.freeze
 
   def trade_chip(row)
     return [ row.outcome == "won" ? "lime" : "muted", t("trades.chip.duelled.#{row.outcome}") ] if row.state == :duelled
@@ -112,11 +112,21 @@ module TradesHelper
     return t("trades.board.editing") if editing
 
     name = friend_name(row.friend)
-    count = trade_stake_count(row)
     { yours: t("trades.board.yours", name:), theirs: t("trades.board.theirs", name:),
-      concluded: t("trades.board.concluded"), closed: t("trades.board.closed"), duel_received: t("trades.board.winner_takes", count:),
-      duel_sent: t("trades.board.winner_takes", count:), in_duel: t("trades.board.locked", count:), duelled: t("trades.board.duelled") }.fetch(row.state)
+      concluded: t("trades.board.concluded"), closed: t("trades.board.closed"), duel_received: trade_winner_takes(row),
+      duel_sent: trade_winner_takes(row), in_duel: trade_locked(row), duelled: t("trades.board.duelled") }.fetch(row.state)
   end
+
+  def trade_phone_message(row)
+    case row.state
+    when :duel_sent then t("trades.board.theirs", name: friend_name(row.friend))
+    when :in_duel then trade_winner_takes(row)
+    end
+  end
+
+  def trade_winner_takes(row) = t("trades.board.winner_takes_html", count: trade_stake_count(row))
+
+  def trade_locked(row) = t("trades.board.locked", count: trade_stake_count(row))
 
   def trade_side_count(lines)
     copies = lines.sum(&:quantity)
