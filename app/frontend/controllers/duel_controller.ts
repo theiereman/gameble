@@ -1,6 +1,4 @@
 import { Controller } from "@hotwired/stimulus"
-import { openDialog } from "../lib/dialog"
-import { dispatchGameble } from "../lib/events"
 import { motionReduced } from "../lib/motion"
 import {
   aimWith,
@@ -13,6 +11,7 @@ import {
   isStale,
   PLAY_CAP,
   shotOf,
+  tapOn,
   targetAt,
   targetField,
   type Aim,
@@ -34,8 +33,8 @@ const LAYER_LINGER_MS = 1600
 let boardsStreaming = 0
 
 export default class extends Controller<HTMLElement> {
-  static targets = ["banner", "options", "form", "card", "target", "shoot", "details", "sheetBody", "juice", "result"]
-  static values = { moveNumber: Number, sheet: String }
+  static targets = ["banner", "options", "form", "card", "target", "shoot", "preview", "juice", "result"]
+  static values = { moveNumber: Number }
   static outlets = ["duel-card", "duel-reticle"]
 
   declare readonly bannerTarget: HTMLElement
@@ -46,10 +45,9 @@ export default class extends Controller<HTMLElement> {
   declare readonly cardTarget: HTMLInputElement
   declare readonly targetTarget: HTMLInputElement
   declare readonly shootTarget: HTMLButtonElement
-  declare readonly detailsTargets: HTMLTemplateElement[]
-  declare readonly sheetBodyTarget: HTMLElement
+  declare readonly hasPreviewTarget: boolean
+  declare readonly previewTarget: HTMLElement
   declare readonly moveNumberValue: number
-  declare readonly sheetValue: string
   declare readonly duelCardOutlets: DuelCardController[]
   declare readonly hasDuelReticleOutlet: boolean
   declare readonly duelReticleOutlet: DuelReticleController
@@ -60,11 +58,12 @@ export default class extends Controller<HTMLElement> {
 
   private aiming: Aim = idle
   private dragging = false
-  private resting = ""
+  private resting: Node[] = []
+  private said: string | null = null
   private playing: Promise<void> = Promise.resolve()
 
   connect(): void {
-    this.resting = this.bannerTarget.textContent ?? ""
+    this.resting = Array.from(this.bannerTarget.childNodes)
     const entering = boardsStreaming === 0
     boardsStreaming = Math.max(0, boardsStreaming - 1)
     if (motionReduced()) return
@@ -73,22 +72,19 @@ export default class extends Controller<HTMLElement> {
   }
 
   tap(event: CustomEvent<CardRef>): void {
-    const { side, index, front } = event.detail
-    if (isAiming(this.aiming) && side === "theirs" && front) {
-      this.aiming = choose(this.aiming, index)
-      this.render()
-    } else if (isAiming(this.aiming) && side === "mine") {
-      this.aiming = aimWith(index)
-      this.render()
-    } else {
-      this.openDetails(event.target as HTMLElement, side, index)
-    }
+    if (!this.hasFormTarget) return
+    const next = tapOn(this.aiming, event.detail)
+    if (next === this.aiming) return
+    if (!isAiming(next)) return this.cancel()
+    this.aiming = next
+    this.render()
+    // Where the stylesheet offers no Shoot button, picking a target is the shot.
+    if (canShoot(next) && getComputedStyle(this.shootTarget).display === "none") this.drop()
   }
 
   drag(event: CustomEvent<DragDetail>): void {
     const { phase, index, x, y } = event.detail
     if (phase === "cancel") return this.cancel()
-    if (!this.dragging) this.sheet()?.close()
     this.dragging = phase === "move"
     const at = { x, y }
     const hit = targetAt(this.targetBoxes(), at)
@@ -97,12 +93,6 @@ export default class extends Controller<HTMLElement> {
     if (phase === "end") return this.drop()
     const from = this.centreOf("mine", index)
     if (from && this.hasDuelReticleOutlet) this.duelReticleOutlet.follow(from, at, hit !== null)
-  }
-
-  aim(event: Event & { params: { card: number } }): void {
-    this.sheet()?.close()
-    this.aiming = aimWith(String(event.params.card))
-    this.render()
   }
 
   cancel(): void {
@@ -161,7 +151,8 @@ export default class extends Controller<HTMLElement> {
   private drop(): void {
     if (!canShoot(this.aiming)) return this.cancel()
     this.formTarget.requestSubmit()
-    this.formTarget.hidden = true
+    this.formTarget.removeAttribute("data-aiming")
+    this.renderPreview(null)
     if (this.hasDuelReticleOutlet) this.duelReticleOutlet.retract()
     for (const card of this.duelCardOutlets) {
       const { side, index } = card.ref
@@ -184,20 +175,6 @@ export default class extends Controller<HTMLElement> {
     return this.duelCardOutlets.filter((card) => card.ref.side === "theirs" && card.ref.front).map((card) => card.box())
   }
 
-  private sheet(): HTMLDialogElement | null {
-    return document.getElementById(this.sheetValue) as HTMLDialogElement | null
-  }
-
-  private openDetails(opener: HTMLElement, side: string, index: string): void {
-    const template = this.detailsTargets.find((each) => each.dataset.side === side && each.dataset.index === index)
-    const sheet = this.sheet()
-    if (!template || !sheet) return
-    this.sheetBodyTarget.replaceChildren(template.content.cloneNode(true))
-    openDialog(sheet, opener)
-    dispatchGameble("gameble:sheet-shown", { shown: true })
-    this.sheetBodyTarget.querySelector<HTMLElement>("button")?.focus()
-  }
-
   private option(card: string, target: string): HTMLElement | null {
     if (!this.hasOptionsTarget) return null
     return this.optionsTarget.querySelector<HTMLElement>(`li[data-card="${card}"][data-target="${target}"]`)
@@ -206,16 +183,17 @@ export default class extends Controller<HTMLElement> {
   private render(): void {
     const { card, target } = this.aiming
     for (const each of this.duelCardOutlets) this.renderCard(each)
-    swapBanner(this.bannerTarget, this.bannerText())
+    this.renderBanner()
     this.renderThreat()
     if (!this.hasFormTarget) return
-    this.formTarget.hidden = !isAiming(this.aiming) || this.dragging
+    this.formTarget.toggleAttribute("data-aiming", isAiming(this.aiming) && !this.dragging)
     this.cardTarget.value = card ?? ""
     this.targetTarget.value = targetField(target)
     this.shootTarget.disabled = !canShoot(this.aiming)
     const chosen = card !== null && target !== null ? this.option(card, target) : null
     this.shootTarget.textContent =
       chosen?.dataset.shoot ?? this.shootTarget.dataset.rest ?? this.shootTarget.textContent
+    this.renderPreview(chosen)
   }
 
   private renderCard(each: DuelCardController): void {
@@ -227,7 +205,11 @@ export default class extends Controller<HTMLElement> {
       shooter: aimed && side === "mine" && index === this.aiming.card,
       targetable,
       locked: targetable && index === this.aiming.target,
-      figure: shown ? Array.from(shown.children, (part) => part.cloneNode(true)) : null,
+      figure: shown
+        ? Array.from(shown.children)
+            .filter((part) => !(part instanceof HTMLTemplateElement))
+            .map((part) => part.cloneNode(true))
+        : null,
     })
   }
 
@@ -238,12 +220,28 @@ export default class extends Controller<HTMLElement> {
     threaten(this.element, "mine", Number(chosen?.dataset.riposte ?? 0))
   }
 
-  private bannerText(): string {
+  private renderPreview(chosen: HTMLElement | null): void {
+    if (!this.hasPreviewTarget) return
+    const preview = chosen?.querySelector<HTMLTemplateElement>("template[data-preview]")
+    this.previewTarget.replaceChildren(...(preview ? [preview.content.cloneNode(true)] : []))
+    this.previewTarget.hidden = !preview
+    this.element.toggleAttribute("data-previewing", !!preview)
+  }
+
+  private renderBanner(): void {
+    const text = this.bannerText()
+    if (text === this.said) return
+    this.said = text
+    swapBanner(this.bannerTarget, text === null ? this.resting : [text])
+  }
+
+  // Null stands for the banner as the server rendered it.
+  private bannerText(): string | null {
     const { card, target } = this.aiming
-    if (card === null) return this.resting
+    if (card === null) return null
     const chosen = target === null ? null : this.option(card, target)
-    if (chosen) return chosen.dataset.line ?? this.resting
+    if (chosen) return chosen.dataset.line ?? null
     const any = this.hasOptionsTarget ? this.optionsTarget.querySelector<HTMLElement>(`li[data-card="${card}"]`) : null
-    return any?.dataset.aiming ?? this.resting
+    return any?.dataset.aiming ?? null
   }
 }

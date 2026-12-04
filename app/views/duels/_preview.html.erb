@@ -1,0 +1,16 @@
+<%# locals: (board:, figures:, name:) %>
+<% exposed = figures.badges.include?(:exposed) %>
+<span class="duel-preview__odds">
+  <span class="duel-preview__chance"><%= t("duels.shooting.figure.chance", percent: figures.chance_percent) %></span>
+  <% if board.seum_ready && !exposed %><span class="duel-preview__chance duel-preview__chance--seum"><%= t("duels.shooting.figure.chance", percent: figures.seum_chance_percent) %></span><% end %>
+</span>
+<% outcomes = [ [ :hit, name, :theirs, board.theirs.life, figures.damage, :ko ] ] %>
+<% outcomes << [ :miss, t("duels.shooting.you"), :mine, board.mine.life, figures.riposte, :riposte_ko ] unless exposed %>
+<% outcomes.each do |kind, who, owner, life, loss, knockout| %>
+  <span class="duel-preview__outcome" data-owner="<%= owner %>">
+    <span class="duel-preview__word"><%= t("duels.shooting.figure.#{kind}_word") %></span>
+    <span class="duel-preview__who"><%= who %></span>
+    <span class="duel-preview__life"><%= life %> → <%= [ life - loss, 0 ].max %></span>
+    <% if figures.badges.include?(knockout) %><span class="duel-figure__badge" data-badge="<%= knockout %>"><%= t("duels.shooting.badges.ko") %></span><% end %>
+  </span>
+<% end %>

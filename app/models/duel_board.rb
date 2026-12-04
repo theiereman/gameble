@@ -48,6 +48,14 @@ class DuelBoard
 
   def in_danger? = !over? && mine.life.positive? && mine.life * DANGER_SHARE <= mine.max_life
 
+  # What the middle of the board puts forward while nothing is aimed.
+  def spotlight
+    return :exposed if my_turn? && exposed?(theirs)
+    return :danger if in_danger?
+
+    last_entry&.hit && last_entry.damage.positive? ? :impact : :rest
+  end
+
   def shots = journal.reject(&:pass).reverse
 
   def best_shot = shots.select { it.mine && it.hit }.min_by(&:chance_percent)

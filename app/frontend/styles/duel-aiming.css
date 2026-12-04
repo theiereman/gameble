@@ -19,8 +19,10 @@
   position: relative;
 }
 
-.duel-table[data-turn="mine"] .duel-side--theirs .duel-lineup {
-  padding-bottom: 120px;
+@media (min-width: 720px) {
+  .duel-table[data-turn="mine"] .duel-side--theirs .duel-lineup {
+    padding-bottom: 120px;
+  }
 }
 
 .duel-card__figure {

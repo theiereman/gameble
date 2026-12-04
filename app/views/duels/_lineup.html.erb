@@ -4,7 +4,14 @@
 <% backup = side.hand[Game::DuelRules::V2::FRONT_ROW] %>
 <div class="duel-lineup">
   <div class="duel-lineup__front">
-    <p class="duel-zone" data-owner="<%= owner %>"><%= mine ? t("duels.shooting.lineup.front_mine") : t("duels.shooting.lineup.front_theirs") %></p>
+    <p class="duel-zone" data-owner="<%= owner %>">
+      <% if mine %>
+        <span class="duel-wide-only"><%= t("duels.shooting.lineup.front_mine") %></span>
+        <span class="duel-phone-only"><%= t("duels.shooting.lineup.front_mine_phone") %></span>
+      <% else %>
+        <%= t("duels.shooting.lineup.front_theirs") %>
+      <% end %>
+    </p>
     <ul class="duel-hand">
       <% front.each do |face| %>
         <li class="duel-hand__slot"><%= render "duels/shooter_face", face:, side: owner, front: true, draggable: %></li>

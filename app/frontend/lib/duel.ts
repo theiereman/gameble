@@ -22,6 +22,12 @@ export function canShoot(aim: Aim): boolean {
   return aim.card !== null && aim.target !== null
 }
 
+// A tap picks a shooter, lets it go when tapped again, and aims it at a front card or at the exposed side.
+export function tapOn(aim: Aim, tapped: { side: string; index: string; front: boolean }): Aim {
+  if (tapped.side === "mine") return aim.card === tapped.index ? idle : aimWith(tapped.index)
+  return tapped.front ? choose(aim, tapped.index) : aim
+}
+
 export function targetField(target: string | null): string {
   return target === null || target === EXPOSED ? "" : target
 }

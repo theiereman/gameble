@@ -30,7 +30,7 @@
       0 var(--space-3) 0 0 var(--color-outline);
   }
 
-  .duel-table__surface > .duel-side {
+  .duel-table__surface .duel-side {
     align-items: center;
     gap: var(--space-5);
     padding: var(--space-6) var(--space-7);
@@ -40,7 +40,7 @@
     box-shadow: inset 0 0 0 2px var(--color-line);
   }
 
-  .duel-table__surface > .duel-side > * {
+  .duel-table__surface .duel-side > * {
     width: min(100%, 688px);
   }
 
@@ -117,4 +117,35 @@
 .duel-replay__foot {
   display: flex;
   justify-content: flex-end;
+}
+
+@media (max-width: 719px) {
+  /* ---- The shots missed in a deferred duel ---- */
+
+  .duel-replay {
+    padding: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  .duel-replay__entry {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-3);
+    background: var(--color-panel);
+  }
+
+  .duel-replay__entry > .duel-log {
+    width: auto;
+  }
+
+  .duel-replay__foot {
+    flex-direction: column;
+    margin-top: auto;
+  }
+
+  .duel-replay__foot .button {
+    width: 100%;
+    min-height: 48px;
+  }
 }

@@ -5152,7 +5152,6 @@ fr:
       you: "vous"
     shooting:
       spend_seum: "Dépenser mon seum (+20 points)"
-      aim: "VISER"
       aiming: "Visée : %{card}"
       quit: "Quitter"
       badges:
@@ -5163,11 +5162,28 @@ fr:
         your_turn: "À vous de tirer"
       bot: "Bot"
       cancel: "ANNULER"
-      card_details: "Carte"
+      context:
+        danger: Un tir raté peut vous coûter le duel.
+        drag_hint: Glissez une carte sur une cible.
+        mine:
+          destroyed: 'Vous avez touché : une carte détruite.'
+          hit: 'Vous avez touché : %{name} perd %{amount} PV.'
+          impact: Touché ! %{name} perd %{amount} PV.
+          missed: Vous avez raté.
+          passed: Vous avez passé votre tour.
+          riposte: 'Vous avez raté : vous perdez %{amount} PV.'
+        no_card: '%{name} n’a plus de carte.'
+        sure_hit: 'Visez le côté à découvert : touché à coup sûr.'
+        theirs:
+          destroyed: '%{name} a touché : une carte détruite.'
+          hit: '%{name} a touché : vous perdez %{amount} PV.'
+          impact: Touché ! Vous perdez %{amount} PV.
+          missed: '%{name} a raté.'
+          passed: '%{name} a passé son tour.'
+          riposte: '%{name} a raté : il perd %{amount} PV.'
       continue: "CONTINUER"
       deferred_due: "À jouer avant l’échéance. Il reste %{left}."
       deferred_tag: "DIFFÉRÉ"
-      details_stats: "ATQ %{attack} · DEF %{defence}"
       ending:
         absence_loss: "Défaite : temps écoulé"
         absence_win: "VICTOIRE PAR ABANDON"
@@ -5209,6 +5225,7 @@ fr:
         backup_theirs: "À l’abri, ne peut pas être visée"
         empty: "Vide"
         front_mine: "Front"
+        front_mine_phone: "Vos tireurs · front"
         front_theirs: "Front · à portée de tir"
         mine_heading: "Vos tireurs · Front + renfort"
       live_tag: "EN DIRECT"
@@ -5219,10 +5236,13 @@ fr:
         hit_destroyed: "Touché, carte détruite"
         miss: "Raté"
         miss_riposte: "Raté · riposte −%{riposte}"
-      pass: "Passer le tour"
+      pass: "Passer le tour · %{used}/%{max}"
       practice_counts_nothing: "Entraînement : ne compte pour rien."
       practice_tag: "Entraînement"
-      queue_count: "File : %{count}"
+      queue_count:
+        zero: "File : %{count} carte"
+        one: "File : %{count} carte"
+        other: "File : %{count} cartes"
       queue_empty: "File : vide"
       queue_titles: "File : %{titles}"
       result:
@@ -5257,6 +5277,7 @@ fr:
           zero: "Le fil du duel · %{count} tir"
           one: "Le fil du duel · %{count} tir"
           other: "Le fil du duel · %{count} tirs"
+      seum_toggle: "Seum +%{points}"
       shoot: "TIRER"
       shoot_at: "TIRER SUR %{card}"
       sides:

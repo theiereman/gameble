@@ -36,7 +36,7 @@ export function lifePoint(board: ParentNode, owner: string): Point | null {
 
 export function drain(board: ParentNode, owner: string, to: number, at: number, per: number): void {
   const all = segments(board, owner)
-  const value = lifeOf(board, owner)?.querySelector(".duel-life__value")
+  const figures = lifeOf(board, owner)?.querySelectorAll("[data-life]") ?? []
   const from = standing(board, owner)
   for (let left = from - 1, beat = 0; left >= Math.max(to, 0); left--, beat++) {
     const segment = all[left]
@@ -53,7 +53,7 @@ export function drain(board: ParentNode, owner: string, to: number, at: number, 
             fill: "none",
           },
         )
-        if (value) value.textContent = (value.textContent ?? "").replace(/\d+/, String(left))
+        for (const figure of figures) figure.textContent = (figure.textContent ?? "").replace(/\d+/, String(left))
       },
       at + beat * per,
     )

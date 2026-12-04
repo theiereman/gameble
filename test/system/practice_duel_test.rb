@@ -2,7 +2,7 @@ require "application_system_test_case"
 require_relative "../support/steam_sign_in"
 require_relative "../support/shooting_duels"
 
-# A practice duel played to its end against the bot: on a phone by taps, on a desktop by the keyboard.
+# A practice duel played to its end against the bot: on a phone by taps and drags, on a desktop by the keyboard.
 class PracticeDuelTest < ApplicationSystemTestCase
   include ActiveJob::TestHelper
   include SteamSignIn
@@ -21,11 +21,22 @@ class PracticeDuelTest < ApplicationSystemTestCase
   def start_and_rig
     visit duels_path(locale: :en)
     click_on "Practice against the bot"
-    assert_selector "#duel-board .duel-table__name", text: "Bot"
+    assert_selector "#duel-board .duel-table__name", text: /bot/i
     assert_selector ".duel-table__note", text: "Deck drawn from the catalog"
     duel = rig(Game::Duel.practice.sole, challenger: Array.new(8) { STRONG }, opponent: Array.new(8) { WEAK })
     visit duel_path(token: duel.token, locale: :en)
     duel
+  end
+
+  def hand_card = find(".duel-side--mine .duel-card[data-side=mine]", match: :first)
+
+  def front_target = find(".duel-side--theirs .duel-card[data-front=true]", match: :first)
+
+  def pointer = page.driver.browser.action
+
+  def resize_to_viewport(width, height)
+    resize_to(width, height)
+    resize_to(width, 2 * height - evaluate_script("window.innerHeight"))
   end
 
   def answer_the_bot
@@ -35,7 +46,7 @@ class PracticeDuelTest < ApplicationSystemTestCase
 
   def wait_for_my_shot_or_the_end
     eventually("my shot or the result") do
-      page.has_css?("#duel-result", wait: 0) || page.has_css?("#duel-banner", text: "Your shot", wait: 0)
+      page.has_css?("#duel-result", wait: 0) || page.has_css?("#duel-banner", text: /Your shot/i, wait: 0)
     end
   end
 
@@ -47,7 +58,7 @@ class PracticeDuelTest < ApplicationSystemTestCase
       break if page.has_css?("#duel-result", wait: 0)
 
       shoot.call
-      eventually("the shot is written") { page.has_css?("#duel-result", wait: 0) || page.has_css?("#duel-banner", text: "Bot is aiming", wait: 0) }
+      eventually("the shot is written") { page.has_css?("#duel-result", wait: 0) || page.has_css?("#duel-banner", text: /Bot is aiming/i, wait: 0) }
       answer_the_bot
     end
     assert_selector "#duel-result", wait: 10
@@ -60,48 +71,52 @@ class PracticeDuelTest < ApplicationSystemTestCase
     assert_equal "finished", duel.reload.state
   end
 
-  test "on a phone, taps aim and shoot: the card's details, AIM, a target, SHOOT AT, the bot answers, to the end" do
+  test "on a phone, a tap picks the shooter and a tap on a target fires at once, the bot answers, to the end" do
     resize_to(*PHONE)
     duel = start_and_rig
 
     play_until_over do
-      first_hand = find(".duel-side--mine .duel-card[data-side=mine]", match: :first)
-      first_hand.click
-      wait_for_dialog_to_finish_opening("#duel-card-sheet")
-      click_button "AIM"
+      hand_card.click
       assert_selector "#duel-banner", text: "Aiming:"
-      find(".duel-side--theirs .duel-card[data-front=true]", match: :first).click
-      assert_selector "#duel-banner", text: /\d+% · Hit −\d+ · Miss −\d+/
-      click_button(text: /SHOOT AT/)
+      assert_no_button "SHOOT"
+      front_target.click
     end
 
     assert_nothing_counted(duel)
     assert_operator duel.shots.where(shooter: "opponent").count, :>=, 1
   end
 
-  def hand_card = find(".duel-side--mine .duel-card[data-side=mine]", match: :first)
+  test "on a phone, the board fits the screen with its own header and no top bar" do
+    resize_to_viewport(*PHONE)
+    start_and_rig
+    wait_for_my_shot_or_the_end
 
-  def front_target = find(".duel-side--theirs .duel-card[data-front=true]", match: :first)
+    assert_no_selector ".top-bar"
+    assert_selector ".duel-table__back"
+    assert_no_selector ".duel-journal"
+    eventually("the board fits without scrolling") do
+      page.evaluate_script("document.documentElement.scrollWidth <= window.innerWidth && document.documentElement.scrollHeight <= window.innerHeight")
+    end
+  end
 
-  def pointer = page.driver.browser.action
-
-  test "on a phone, dragging a hand card onto a target locks it with its figures and releasing shoots" do
+  test "on a phone, dragging a hand card onto a target previews the shot at the top and releasing shoots" do
     resize_to(*PHONE)
     duel = start_and_rig
     wait_for_my_shot_or_the_end
 
     pointer.click_and_hold(hand_card.native).move_to(front_target.native).perform
     assert_selector ".duel-aim:not([hidden]) .duel-aim__reticle"
-    assert_selector ".duel-card[data-locked] .duel-figure__chance", text: /\d+%/
-    assert_selector ".duel-card[data-locked] .duel-figure__hit", text: /Hit Bot (−\d+|0)/i
-    assert_selector ".duel-card[data-locked] .duel-figure__miss", text: /Miss You (−\d+|0)/i
-    assert_selector "#duel-banner", text: /\d+% · Hit −\d+ · Miss −\d+/
+    assert_selector ".duel-card[data-locked]"
+    assert_selector ".duel-preview .duel-preview__chance", text: /\d+%/
+    assert_selector ".duel-preview__outcome[data-owner=theirs]", text: /Hit\s+Bot\s+\d+ → \d+/i
+    assert_selector ".duel-preview__outcome[data-owner=mine]", text: /Miss\s+You\s+\d+ → \d+/i
+    assert_no_selector ".duel-card__figure"
     pointer.release.perform
 
     eventually("the shot is written") { duel.reload.shots.count == 1 }
   end
 
-  test "a drag released off any target, or a tap, shoots nothing" do
+  test "a drag released off any target, or a shooter tapped twice, shoots nothing" do
     resize_to(*PHONE)
     duel = start_and_rig
     wait_for_my_shot_or_the_end
@@ -111,15 +126,17 @@ class PracticeDuelTest < ApplicationSystemTestCase
     assert_no_selector ".duel-card[data-locked]"
     pointer.release.perform
     assert_selector ".duel-aim[hidden]", visible: :all
-    assert_selector "#duel-banner", text: "Your shot"
+    assert_selector "#duel-banner", text: /Your shot/i
 
     front_target.click
-    wait_for_dialog_to_finish_opening("#duel-card-sheet")
-    assert_no_selector ".duel-aim:not([hidden])"
+    hand_card.click
+    assert_selector ".duel-card[data-shooter]"
+    hand_card.click
+    assert_no_selector ".duel-card[data-shooter]"
     assert_equal 0, duel.reload.shots.count
   end
 
-  test "Escape in the middle of a drag leaves the aim, opens no details and shoots nothing" do
+  test "Escape in the middle of a drag leaves the aim and shoots nothing" do
     resize_to(*PHONE)
     duel = start_and_rig
     wait_for_my_shot_or_the_end
@@ -129,7 +146,7 @@ class PracticeDuelTest < ApplicationSystemTestCase
     page.send_keys(:escape)
     pointer.release.perform
     assert_selector ".duel-aim[hidden]", visible: :all
-    assert_no_selector "#duel-card-sheet[open]"
+    assert_no_selector ".duel-preview"
     assert_equal 0, duel.reload.shots.count
   end
 
@@ -137,14 +154,12 @@ class PracticeDuelTest < ApplicationSystemTestCase
     duel = start_and_rig
 
     play_until_over do
-      find(".duel-side--mine .duel-card[data-side=mine]", match: :first).send_keys(:enter)
-      find("#duel-card-sheet button", text: "AIM").send_keys(:enter)
+      hand_card.send_keys(:enter)
       assert_selector "#duel-banner", text: "Aiming:"
       page.send_keys(:escape)
-      assert_selector ".duel-shoot[hidden]", visible: :all
-      find(".duel-side--mine .duel-card[data-side=mine]", match: :first).send_keys(:enter)
-      find("#duel-card-sheet button", text: "AIM").send_keys(:enter)
-      find(".duel-side--theirs .duel-card[data-front=true]", match: :first).send_keys(:enter)
+      assert_no_button "CANCEL"
+      hand_card.send_keys(:enter)
+      front_target.send_keys(:enter)
       find("button", text: /SHOOT AT/).send_keys(:enter)
     end
 

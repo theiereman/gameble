@@ -275,10 +275,6 @@ button.duel-exposed {
   display: contents;
 }
 
-.duel-shoot[hidden] {
-  display: none;
-}
-
 .duel-shoot__seum {
   display: flex;
   flex-basis: 100%;
@@ -423,23 +419,4 @@ button.duel-exposed {
 
 .duel-log__chance {
   color: var(--color-muted);
-}
-
-.duel-details {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-4);
-}
-
-.duel-details__title {
-  margin: 0;
-  color: var(--color-text-bright);
-  font: var(--font-body-large);
-}
-
-.duel-details__stats {
-  margin: 0;
-  color: var(--color-text);
-  font: var(--font-body);
 }

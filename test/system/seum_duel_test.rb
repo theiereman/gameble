@@ -28,13 +28,12 @@ class SeumDuelTest < ApplicationSystemTestCase
     sign_in_browser(@lea.steam_id)
     visit duel_path(token: duel.token, locale: :en)
 
-    find(".duel-side--mine .duel-card[data-side=mine]", match: :first).click
-    wait_for_dialog_to_finish_opening("#duel-card-sheet")
-    click_button "AIM"
-    find(".duel-side--theirs .duel-card[data-front=true]", match: :first).click
-    check "Spend my seum (+20 points)"
-    assert_selector ".duel-card[data-locked] .duel-figure__chance--seum", text: /\d+% \(\+20\)/
-    click_button(text: /SHOOT AT/)
+    find(".duel-shoot__seum", text: /Seum \+20/i).click
+    shooter = find(".duel-side--mine .duel-card[data-side=mine]", match: :first)
+    target = find(".duel-side--theirs .duel-card[data-front=true]", match: :first)
+    page.driver.browser.action.click_and_hold(shooter.native).move_to(target.native).perform
+    assert_selector ".duel-preview__chance--seum", text: /\d+%/
+    page.driver.browser.action.release.perform
 
     eventually("the seum is spent") { duel.shots.reload.last&.seum }
     assert_equal 0, Game::DuelSeum.find_by(player_id: @lea.id).notches

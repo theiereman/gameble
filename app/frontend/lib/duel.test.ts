@@ -19,9 +19,26 @@ import {
   sideHit,
   targetAt,
   targetField,
+  tapOn,
   type Shot,
 } from "./duel"
 import { serverTemplate } from "./server_html"
+
+describe("tapping", () => {
+  const own = { side: "mine", index: "1", front: true }
+  const foe = { side: "theirs", index: "2", front: true }
+
+  it("picks a shooter, then lets it go on a second tap", () => {
+    expect(tapOn(idle, own)).toEqual(aimWith("1"))
+    expect(tapOn(aimWith("1"), own)).toBe(idle)
+  })
+
+  it("aims the shooter at a front card, never at a covered one or without a shooter", () => {
+    expect(tapOn(aimWith("1"), foe)).toEqual(choose(aimWith("1"), "2"))
+    expect(tapOn(aimWith("1"), { ...foe, front: false })).toEqual(aimWith("1"))
+    expect(tapOn(idle, foe)).toEqual(idle)
+  })
+})
 
 describe("dragging", () => {
   it("is a drag only past the slop", () => {

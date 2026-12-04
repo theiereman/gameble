@@ -4,9 +4,8 @@ import { animate, burst, closeLayer, flash, GOLD, openLayer, ring, stepped } fro
 const CELEBRATION_MS = 1800
 const POT_COLOURS = [...GOLD, "#66c0f4"]
 
-export function swapBanner(banner: HTMLElement, text: string): void {
-  if (banner.textContent === text) return
-  banner.textContent = text
+export function swapBanner(banner: HTMLElement, content: readonly (Node | string)[]): void {
+  banner.replaceChildren(...content)
   banner.removeAttribute("data-tone")
   if (motionReduced()) return
   animate(

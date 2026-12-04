@@ -1,0 +1,23 @@
+<%# locals: (board:, name:) %>
+<% entry = board.last_entry %>
+<% spotlight = board.spotlight %>
+<span class="duel-context" data-spotlight="<%= spotlight %>" data-by-me="<%= entry&.mine %>">
+  <% case spotlight %>
+  <% when :exposed %>
+    <span class="duel-context__last"><%= t("duels.shooting.context.no_card", name:) %></span>
+    <span class="duel-context__figure"><%= t("duels.shooting.figure.chance", percent: 100) %></span>
+    <span class="duel-context__say"><%= t("duels.shooting.context.sure_hit") %></span>
+  <% when :danger %>
+    <% if entry %><span class="duel-context__last"><%= duel_simple_line(entry, name) %></span><% end %>
+    <span class="duel-context__figure"><%= t("duels.shooting.life", life: board.mine.life) %></span>
+    <% if board.my_turn? %><span class="duel-context__say"><%= t("duels.shooting.context.danger") %></span><% end %>
+  <% when :impact %>
+    <span class="duel-context__who"><%= duel_face_title(entry.card) %> ▸ <%= duel_target_title(entry) %></span>
+    <span class="duel-context__figure" aria-hidden="true">−<%= entry.damage %></span>
+    <span class="duel-context__say"><%= duel_impact_line(entry, name) %></span>
+  <% else %>
+    <% if entry %><span class="duel-context__last"><%= duel_simple_line(entry, name) %></span><% end %>
+  <% end %>
+  <span class="duel-context__turn"><%= duel_turn_line(board, name) %></span>
+  <% if spotlight == :rest && board.my_turn? %><span class="duel-context__hint"><%= t("duels.shooting.context.drag_hint") %></span><% end %>
+</span>

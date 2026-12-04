@@ -1,0 +1,479 @@
+/* ---- The shooting duel board on a phone: its own header in place of the top bar, the other side pinned at the top,
+   yours at the foot, and between them a gap that says what just happened in large. While a target is aimed the
+   figures take the top of the screen, where the dragging hand hides nothing. ---- */
+
+.duel-phone-only,
+.duel-table__back,
+.duel-context,
+.duel-preview,
+.duel-shoot__notches {
+  display: none;
+}
+
+.duel-own,
+.duel-replay__lives {
+  display: contents;
+}
+
+@media (min-width: 720px) {
+  .duel-shoot:not([data-aiming]) > * {
+    display: none;
+  }
+}
+
+@media (max-width: 719px) {
+  .duel .duel-wide-only,
+  .duel-table.duel > .duel-journal {
+    display: none;
+  }
+
+  .duel .duel-phone-only {
+    display: inline;
+  }
+
+  body:has(#duel-board:not([data-turn="none"]), .duel-replay) .top-bar {
+    display: none;
+  }
+
+  body:has(#duel-board:not([data-turn="none"]), .duel-replay) .main {
+    padding: max(var(--space-3), env(safe-area-inset-top, 0px)) var(--space-3)
+      max(var(--space-3), env(safe-area-inset-bottom, 0px));
+  }
+
+  .duel-table:not([data-turn="none"]),
+  .duel-replay {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    max-width: none;
+    min-height: calc(
+      100dvh - max(var(--space-3), env(safe-area-inset-top, 0px)) -
+        max(var(--space-3), env(safe-area-inset-bottom, 0px))
+    );
+  }
+
+  /* ---- Header ---- */
+
+  .duel-table:not([data-turn="none"]) .duel-table__back,
+  .duel-replay .duel-table__back {
+    display: inline-flex;
+    justify-content: center;
+    width: 44px;
+    min-height: 44px;
+    padding: 0;
+  }
+
+  :root[data-native-bar] .duel .duel-table__back {
+    display: none;
+  }
+
+  .duel-table:not([data-turn="none"]) .duel-table__head,
+  .duel-replay .duel-table__head {
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+    min-height: 44px;
+  }
+
+  .duel-table:has(.duel-clock-ring) .duel-table__head {
+    padding-right: 64px;
+  }
+
+  .duel-table:not([data-turn="none"]) .duel-table__vs {
+    display: none;
+  }
+
+  .duel-replay .duel-table__vs {
+    font: var(--font-body-large);
+  }
+
+  .duel-table:not([data-turn="none"]) .duel-table__name,
+  .duel-replay .duel-table__name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .duel-table__note {
+    flex-basis: 100%;
+    order: 1;
+  }
+
+  .duel-table:not([data-turn="none"]) .duel-table__surface {
+    flex: 1;
+    gap: var(--space-3);
+  }
+
+  /* ---- The two sides ---- */
+
+  .duel-table:not([data-turn="none"]) :is(.duel-side--theirs, .duel-own),
+  .duel-replay__lives {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-3);
+    background: var(--color-panel);
+    box-shadow: inset 0 0 0 2px var(--color-line);
+  }
+
+  .duel-table:not([data-turn="none"]) .duel-side--mine {
+    display: contents;
+  }
+
+  .duel-table:not([data-turn="none"]) .duel-own :is(.duel-lineup, .duel-exposed) {
+    order: 1;
+  }
+
+  .duel-table:not([data-turn="none"]) .duel-own .duel-side__queue {
+    order: 2;
+  }
+
+  .duel-table:not([data-turn="none"]) .duel-own .duel-actions {
+    order: 3;
+  }
+
+  .duel-table:not([data-turn="none"]) .duel-own .duel-life {
+    order: 4;
+  }
+
+  .duel-table:not([data-turn="none"]) :is(.duel-side__heading, .duel-lineup__caption, .duel-card__figure) {
+    display: none;
+  }
+
+  .duel .duel-life {
+    grid-template-columns: 64px minmax(0, 1fr) 62px;
+    gap: var(--space-3);
+  }
+
+  .duel .duel-life__name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .duel .duel-life__value {
+    min-width: 0;
+  }
+
+  .duel .duel-life__bar {
+    height: 14px;
+  }
+
+  .duel-life__value small {
+    color: var(--color-muted);
+    font-size: 1rem;
+  }
+
+  .duel .duel-card .card__duel {
+    font-size: 0.5625rem;
+    white-space: nowrap;
+  }
+
+  .duel .duel-side__queue {
+    font: var(--font-card-meta);
+    text-align: right;
+  }
+
+  .duel-table:not([data-turn="none"]) .duel-exposed {
+    justify-content: center;
+    min-height: 120px;
+    border: 2px solid var(--color-live-red-hi);
+    color: var(--color-live-red-hi);
+    font: var(--font-showcase-name);
+    text-transform: uppercase;
+  }
+
+  .duel-table[data-turn="mine"] button.duel-exposed {
+    outline: 3px solid var(--color-gold);
+    outline-offset: var(--space-2);
+  }
+
+  /* ---- The gap ---- */
+
+  .duel-table:not([data-turn="none"]) .duel-midline {
+    flex: 1;
+    flex-flow: column nowrap;
+    justify-content: center;
+    gap: var(--space-3);
+    min-height: 96px;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+    text-align: center;
+    animation: none;
+  }
+
+  .duel-table:not([data-turn="none"]) .duel-midline > .duel-banner {
+    flex: 0 1 auto;
+  }
+
+  .duel-table:not([data-turn="none"]) .duel-banner__line,
+  .duel-table[data-turn="theirs"] .duel-midline > .duel-banner::after {
+    display: none;
+  }
+
+  .duel-table:not([data-turn="none"]) .duel-banner[data-impact] {
+    animation: none;
+  }
+
+  .duel-table[data-previewing] .duel-midline {
+    visibility: hidden;
+  }
+
+  .duel-context {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .duel-context__last,
+  .duel-context__say {
+    max-width: 300px;
+    color: var(--color-text);
+    font: var(--font-body-small);
+    font-weight: var(--font-weight-regular);
+  }
+
+  .duel-context__who {
+    color: var(--color-danger-text);
+    font: var(--font-body-small);
+    text-transform: uppercase;
+  }
+
+  .duel-context[data-by-me="true"] .duel-context__who {
+    color: var(--color-accent-hi);
+  }
+
+  .duel-context__figure {
+    color: var(--color-live-red-hi);
+    font: 400 5rem / 0.85 var(--font-family-vt323);
+    white-space: nowrap;
+  }
+
+  .duel-context[data-spotlight="impact"] .duel-context__figure {
+    font-size: 7rem;
+  }
+
+  .duel-context[data-spotlight="impact"][data-by-me="true"] .duel-context__figure {
+    color: var(--color-lime);
+  }
+
+  .duel-context[data-spotlight="exposed"] .duel-context__figure {
+    color: var(--color-gold);
+  }
+
+  .duel-context[data-spotlight="impact"] .duel-context__say {
+    color: var(--color-text-max);
+    font: var(--font-body-large);
+  }
+
+  .duel-context__turn {
+    color: var(--color-text-max);
+    font: 400 2.25rem / 1 var(--font-family-vt323);
+    text-transform: uppercase;
+  }
+
+  .duel-table[data-turn="theirs"] .duel-context__turn {
+    color: var(--color-danger-text);
+  }
+
+  .duel-context__hint {
+    color: var(--color-muted);
+    font: var(--font-card-meta);
+    font-weight: var(--font-weight-regular);
+  }
+
+  /* ---- The clock, in the header ---- */
+
+  .duel-table:not([data-turn="none"]) .duel-clock-ring {
+    position: absolute;
+    top: 0;
+    right: 0;
+    z-index: 49;
+    justify-content: center;
+    height: 44px;
+    visibility: visible;
+  }
+
+  .duel-table:not([data-turn="none"]) .duel-clock-ring :is(.duel-clock-ring__who, svg) {
+    display: none;
+  }
+
+  .duel-table:not([data-turn="none"]) .duel-clock-ring__dial {
+    width: auto;
+    min-width: 48px;
+    height: auto;
+    padding: var(--space-2) var(--space-3);
+    box-shadow: inset 0 0 0 2px currentcolor;
+  }
+
+  .duel-clock-ring__seconds {
+    color: var(--color-text-max);
+  }
+
+  .duel-table[data-previewing] .duel-clock-ring {
+    top: 72px;
+    right: auto;
+    left: 0;
+    width: 108px;
+    height: 28px;
+  }
+
+  /* ---- The aimed shot, over the header and the other side's life ---- */
+
+  .duel-preview {
+    position: absolute;
+    top: calc(-1 * var(--space-3));
+    right: calc(-1 * var(--space-3));
+    left: calc(-1 * var(--space-3));
+    z-index: 48;
+    display: grid;
+    grid-template-columns: 116px repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+    height: 120px;
+    padding: var(--space-3);
+    background: var(--color-ground);
+    box-shadow: 0 2px 0 var(--color-accent);
+    pointer-events: none;
+  }
+
+  .duel-preview[hidden] {
+    display: none;
+  }
+
+  .duel-preview__odds,
+  .duel-preview__outcome {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-1);
+    min-width: 0;
+  }
+
+  .duel-preview__odds {
+    padding-bottom: var(--space-7);
+  }
+
+  .duel-preview__chance {
+    color: var(--color-gold);
+    font: 400 3.5rem / 0.9 var(--font-family-vt323);
+    white-space: nowrap;
+  }
+
+  .duel-preview__chance--seum,
+  .duel-table:has(.duel-shoot__seum input:checked) .duel-preview__chance:not(.duel-preview__chance--seum) {
+    display: none;
+  }
+
+  .duel-table:has(.duel-shoot__seum input:checked) .duel-preview__chance--seum {
+    display: inline;
+    color: var(--color-alert);
+  }
+
+  .duel-preview__outcome {
+    --outcome-colour: var(--color-lime);
+
+    background: var(--color-panel-sunken);
+    box-shadow: inset 0 0 0 2px var(--color-line);
+    color: var(--outcome-colour);
+  }
+
+  .duel-preview__outcome[data-owner="theirs"] {
+    --outcome-colour: var(--color-danger-text);
+  }
+
+  .duel-preview__word {
+    color: var(--color-muted);
+    font: var(--font-label);
+    text-transform: uppercase;
+  }
+
+  .duel-preview__who {
+    max-width: 100%;
+    overflow: hidden;
+    font: var(--font-label);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .duel-preview__life {
+    font: var(--font-showcase-name);
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  /* ---- Your actions: the seum switch beside a quiet pass ---- */
+
+  .duel-table:not([data-turn="none"]) .duel-actions {
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: var(--space-3);
+  }
+
+  .duel-actions .duel-shoot .button {
+    display: none;
+  }
+
+  .duel-actions .duel-shoot__seum {
+    position: relative;
+    flex: 1;
+    justify-content: center;
+    min-height: 48px;
+    margin: 0;
+    box-shadow: inset 0 0 0 2px var(--color-alert);
+    color: var(--color-alert);
+    font: var(--font-label);
+    text-transform: uppercase;
+  }
+
+  .duel-actions .duel-shoot__seum input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .duel-actions .duel-shoot__seum:has(input:checked) {
+    background: var(--color-alert);
+    color: var(--color-on-alert);
+  }
+
+  .duel-actions .duel-shoot__seum:has(input:focus-visible) {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  .duel-shoot__notches {
+    display: flex;
+    gap: var(--space-1);
+  }
+
+  .duel-shoot__notches i {
+    width: 8px;
+    height: 12px;
+    background: currentcolor;
+  }
+
+  .duel-actions .duel-pass {
+    flex: 1;
+    order: 0;
+  }
+
+  .duel-actions .duel-pass .button {
+    justify-content: center;
+    width: 100%;
+    min-height: 48px;
+    box-shadow: inset 0 0 0 2px var(--color-dim);
+    color: var(--color-text);
+    font: var(--font-label);
+    text-decoration: none;
+    text-transform: uppercase;
+  }
+}

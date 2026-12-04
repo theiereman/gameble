@@ -29,7 +29,7 @@ module DuelBoardHelper
     shooter = entry.mine ? t("duels.shooting.you") : name
     return t("duels.shooting.journal.pass", name: shooter) if entry.pass
 
-    t("duels.shooting.journal.shot", name: shooter, card: duel_face_title(entry.card), target: entry.target ? duel_face_title(entry.target) : t("duels.shooting.exposed_target"),
+    t("duels.shooting.journal.shot", name: shooter, card: duel_face_title(entry.card), target: duel_target_title(entry),
       percent: entry.chance_percent, outcome: duel_shot_outcome(entry))
   end
 
@@ -57,9 +57,28 @@ module DuelBoardHelper
   def duel_banner(board)
     name = duel_opponent_name(board)
     return duel_ending_line(board) if board.over?
-    turn = board.my_turn? ? t("duels.shooting.banner.your_turn") : t("duels.shooting.banner.their_turn", name:)
+    turn = duel_turn_line(board, name)
     board.last_entry ? "#{duel_last_line(board, name)} · #{turn}" : turn
   end
+
+  def duel_turn_line(board, name) = board.my_turn? ? t("duels.shooting.banner.your_turn") : t("duels.shooting.banner.their_turn", name:)
+
+  def duel_simple_line(entry, name)
+    t("duels.shooting.context.#{duel_entry_side(entry)}.#{duel_entry_kind(entry)}", name:, amount: entry.hit ? entry.damage : entry.riposte)
+  end
+
+  def duel_impact_line(entry, name) = t("duels.shooting.context.#{duel_entry_side(entry)}.impact", name:, amount: entry.damage)
+
+  def duel_entry_side(entry) = entry.mine ? :mine : :theirs
+
+  def duel_entry_kind(entry)
+    return :passed if entry.pass
+    return entry.damage.positive? ? :hit : :destroyed if entry.hit
+
+    entry.riposte.positive? ? :riposte : :missed
+  end
+
+  def duel_target_title(entry) = entry.target ? duel_face_title(entry.target) : t("duels.shooting.exposed_target")
 
   def duel_ending_line(board)
     key = board.ending == :absence ? "absence_#{board.outcome}" : board.ending

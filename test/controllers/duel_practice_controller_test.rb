@@ -68,22 +68,30 @@ class DuelPracticeControllerTest < ActionDispatch::IntegrationTest
     assert_select "li[data-card='0'][data-target='1'] .duel-figure__hit", "Hit Bot −2"
     assert_select "li[data-card='0'][data-target='1'] .duel-figure__miss", "Miss You −2"
     assert_select "form[action='#{duel_shots_path(token: duel.token, locale: :en)}'] input[name=shot_token]"
-    assert_select "template[data-duel-target=details][data-side=mine] button[data-action='duel#aim']", 4
-    assert_select "template[data-duel-target=details][data-side=theirs] button", 0
+    assert_select "li[data-card='0'][data-target='1'] template[data-preview] .duel-preview__chance", "63%"
+    assert_select "li[data-card='0'][data-target='1'] template[data-preview] .duel-preview__outcome[data-owner=theirs] .duel-preview__life", "21 → 19"
+    assert_select "li[data-card='0'][data-target='1'] template[data-preview] .duel-preview__outcome[data-owner=mine] .duel-preview__life", "22 → 20"
+    assert_select ".duel-preview[data-duel-target=preview][hidden]"
+    assert_select ".duel-pass button", "Pass the turn · 0/3"
+    assert_select "#duel-card-sheet", 0
   end
 
-  test "each side shows its front of three and its fourth card apart as the backup" do
+  test "the middle of the board says what to do, then warns a player almost dead" do
     sign_in(@lea)
     duel = ready_duel
 
     get duel_path(token: duel.token, locale: :en)
 
-    assert_select ".duel-side--theirs .duel-lineup__front .duel-card[data-front=true]", 3
-    assert_select ".duel-side--theirs .duel-hand__slot--backup .duel-card[data-front=false]", 1
-    assert_select ".duel-side--theirs .duel-lineup__caption", "Under cover, can't be targeted"
-    assert_select ".duel-side--mine .duel-hand__slot--backup .duel-card[data-front=true]", 1
-    assert_select ".duel-side--mine .duel-lineup__caption", "Can shoot, can't be targeted"
-    assert_select ".duel-lineup__empty", 0
+    assert_select ".duel-context[data-spotlight=rest] .duel-context__turn", "Your shot"
+    assert_select ".duel-context__hint", "Drag a card onto a target."
+
+    rig(duel, challenger: Array.new(8) { [ 0, 3 ] }, opponent: Array.new(8) { [ 20, 3 ] })
+    shoot(@lea, duel, card: 0, target: 0)
+    get duel_path(token: duel.token, locale: :en)
+
+    assert_select ".duel-context[data-spotlight=danger] .duel-context__figure", "5 HP"
+    assert_select ".duel-context__last", "You missed: you lose 17 HP."
+    assert_select ".duel-context__turn", "Bot is aiming…"
   end
 
   test "a shot goes to its form and the page shows its outcome in the banner and the journal" do
@@ -124,13 +132,15 @@ class DuelPracticeControllerTest < ActionDispatch::IntegrationTest
     assert_empty duel.reload.shots
   end
 
-  test "a pass is written" do
+  test "a pass is written and told in the middle of the board" do
     sign_in(@lea)
     duel = ready_duel
 
     post duel_passes_path(token: duel.token, locale: :en), params: { move_number: 0 }
 
     assert_equal [ true, "opponent" ], [ duel.reload.shots.sole.passed, duel.shooter ]
+    follow_redirect!
+    assert_select ".duel-context__last", "You passed your turn."
   end
 
   test "a player without a seat is refused every page and form" do

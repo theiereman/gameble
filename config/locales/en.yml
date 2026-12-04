@@ -2265,7 +2265,6 @@ en:
       label: "Seum"
       you: "you"
     shooting:
-      aim: AIM
       spend_seum: Spend my seum (+20 points)
       aiming: "Aiming: %{card}"
       quit: Leave
@@ -2277,11 +2276,28 @@ en:
         your_turn: Your shot
       bot: Bot
       cancel: CANCEL
-      card_details: Card
+      context:
+        danger: A missed shot can cost you the duel.
+        drag_hint: Drag a card onto a target.
+        mine:
+          destroyed: 'You hit: a card is destroyed.'
+          hit: 'You hit: %{name} loses %{amount} HP.'
+          impact: Hit! %{name} loses %{amount} HP.
+          missed: You missed.
+          passed: You passed your turn.
+          riposte: 'You missed: you lose %{amount} HP.'
+        no_card: '%{name} has no card left.'
+        sure_hit: 'Aim at the exposed side: a sure hit.'
+        theirs:
+          destroyed: '%{name} hit: a card is destroyed.'
+          hit: '%{name} hit: you lose %{amount} HP.'
+          impact: Hit! You lose %{amount} HP.
+          missed: '%{name} missed.'
+          passed: '%{name} passed their turn.'
+          riposte: '%{name} missed and loses %{amount} HP.'
       continue: CONTINUE
       deferred_due: "Play before the deadline. %{left} left."
       deferred_tag: DEFERRED
-      details_stats: "ATK %{attack} · DEF %{defence}"
       ending:
         absence_loss: "Defeat: time's up"
         absence_win: "VICTORY BY FORFEIT"
@@ -2323,6 +2339,7 @@ en:
         backup_theirs: Under cover, can't be targeted
         empty: Empty
         front_mine: Front
+        front_mine_phone: "Your shooters · front"
         front_theirs: Front · in range
         mine_heading: Your shooters · Front + backup
       live_tag: LIVE
@@ -2333,10 +2350,12 @@ en:
         hit_destroyed: Hit, card destroyed
         miss: Miss
         miss_riposte: "Miss · riposte −%{riposte}"
-      pass: Pass the turn
+      pass: "Pass the turn · %{used}/%{max}"
       practice_counts_nothing: "Practice: counts for nothing."
       practice_tag: Practice
-      queue_count: "Queue: %{count}"
+      queue_count:
+        one: "Queue: %{count} card"
+        other: "Queue: %{count} cards"
       queue_empty: "Queue: empty"
       queue_titles: "Queue: %{titles}"
       result:
@@ -2370,6 +2389,7 @@ en:
         thread:
           one: "The duel shot by shot · %{count} shot"
           other: "The duel shot by shot · %{count} shots"
+      seum_toggle: "Seum +%{points}"
       shoot: SHOOT
       shoot_at: "SHOOT AT %{card}"
       sides:

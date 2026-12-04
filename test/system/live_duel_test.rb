@@ -64,13 +64,11 @@ class LiveDuelTest < ApplicationSystemTestCase
 
   def shoot_from(player)
     as(player) do
-      assert_selector "#duel-banner", text: "Your shot"
+      assert_selector "#duel-banner", text: /Your shot/i
+      eventually("the hand has settled") { evaluate_script("[...document.querySelectorAll('.duel-card')].every((card) => card.getAnimations().length === 0)") }
       find(".duel-side--mine .duel-card[data-side=mine]", match: :first).click
-      wait_for_dialog_to_finish_opening("#duel-card-sheet")
-      click_button "AIM"
       assert_selector "#duel-banner", text: "Aiming:"
       find(".duel-side--theirs .duel-card[data-front=true]", match: :first).click
-      click_button(text: /SHOOT AT/)
     end
   end
 
