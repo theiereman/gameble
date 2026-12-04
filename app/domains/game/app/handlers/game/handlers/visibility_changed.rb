@@ -6,8 +6,8 @@ module Game
 
         player = Accounts::PlayerById.call(event.data.fetch(:player_id))
         TradeLocks.players(*LoseByRemoval.counterpart_ids(player))
-        CancelOpenTrades.new.call(player:).value!
         EndChallengesOf.new.call(player:).value!
+        CancelOpenTrades.new.call(player:).value!
       end
     end
   end
