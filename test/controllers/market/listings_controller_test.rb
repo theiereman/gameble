@@ -235,7 +235,7 @@ class Market::ListingsControllerTest < ActionDispatch::IntegrationTest
 
   test "the seller and a visitor read no bid dialog" do
     annonce
-    assert_select "dialog", false
+    assert_select "dialog:not(#confirm-dialog)", false
 
     sign_in(@seller)
     annonce

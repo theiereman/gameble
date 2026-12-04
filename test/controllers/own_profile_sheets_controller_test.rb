@@ -17,7 +17,7 @@ class OwnProfileSheetsControllerTest < ActionDispatch::IntegrationTest
 
       assert_response :ok
       assert_select "body.sheet-body section##{id}.sheet-page h1.modal__title"
-      assert_select "dialog", 0
+      assert_select "dialog:not(#confirm-dialog)", 0
       assert_select "header.top-bar", 0
     end
   end

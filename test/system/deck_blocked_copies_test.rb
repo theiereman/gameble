@@ -1,10 +1,12 @@
 require "application_system_test_case"
 require_relative "../support/market"
 require_relative "../support/steam_sign_in"
+require_relative "../support/decks"
 
 class DeckBlockedCopiesSystemTest < ApplicationSystemTestCase
   include MarketSettings
   include SteamSignIn
+  include Decks
 
   setup do
     @hugo = accounts_players(:player)
@@ -15,6 +17,7 @@ class DeckBlockedCopiesSystemTest < ApplicationSystemTestCase
     @portal = catalog_card_seasons(:portal_one)
     Game::Holding.create!(player_id: @hugo.id, card_season_id: @portal.id, quantity: 1, reserved: 0)
     Game::Holding.create!(player_id: @lea.id, card_season_id: catalog_card_seasons(:rare_card_one).id, quantity: 1, reserved: 0)
+    rank([ @portal.id ])
     deck = Game::Deck.create!(player_id: @hugo.id, name: "Vieux briscards")
     Game::DeckCard.create!(deck_id: deck.id, card_season_id: @portal.id, card_id: @portal.card_id, slot: 1)
   end

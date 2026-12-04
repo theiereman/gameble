@@ -413,7 +413,7 @@ class CustomSetsControllerTest < ActionDispatch::IntegrationTest
     assert_select "title", "My Steam library · Collection · Gameble"
     assert_select "h1#set-album-heading", "My Steam library"
     assert_select "#set-album-goal form[action='/en/library/goals']"
-    assert_select "[data-dialog-opener-dialog-value], dialog", false
+    assert_select "[data-dialog-opener-dialog-value], dialog:not(#confirm-dialog)", false
 
     get custom_set_path(locale: :fr, token: library.token)
     assert_select "h1#set-album-heading", "Ma bibliothèque Steam"

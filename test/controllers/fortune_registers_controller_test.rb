@@ -68,7 +68,7 @@ class FortuneRegistersControllerTest < ActionDispatch::IntegrationTest
       assert_select ".player-row__luck .player-row__share-value", "100%"
     end
     assert_select "dialog#player-card-#{@player.token} turbo-frame[src=?][loading=lazy]", brother_summary_path(locale: :en, token: @player.token)
-    assert_select "dialog.modal", 1
+    assert_select "dialog.modal:not(#confirm-dialog)", 1
     assert_select "[style]", false
   end
 
@@ -124,7 +124,7 @@ class FortuneRegistersControllerTest < ActionDispatch::IntegrationTest
 
     assert_select ".player-row__name--hidden", "Private member"
     assert_select ".player-row__rarity dd", text: "–", count: 5
-    assert_select "dialog.modal", false
+    assert_select "dialog.modal:not(#confirm-dialog)", false
 
     sign_in(friend)
     get fortune_register_path(locale: :en)

@@ -126,12 +126,12 @@ class LiveDuelTest < ApplicationSystemTestCase
       assert_no_selector "#duel-board"
     end
     as(watcher) do
-      pushed_until("the departure should show") { has_css?(".duel-banner--away", wait: 0) && has_css?(".duel-clock", text: /0(0:[1-5]\d|1:00)/, wait: 0) }
+      pushed_until("the departure should show") { has_css?(".duel-banner--away", wait: 0) && has_css?(".duel-clock-ring__seconds", text: /\A([1-5]\d|60) s\z/, wait: 0) }
     end
 
     as(leaver) { visit duel_path(token: duel.token, locale: :en) }
     as(watcher) do
-      pushed_until("the return should show") { has_no_css?(".duel-banner--away", wait: 0) && has_css?(".duel-clock", text: /00:(0\d|1[01])/, wait: 0) }
+      pushed_until("the return should show") { has_no_css?(".duel-banner--away", wait: 0) && has_css?(".duel-clock-ring__seconds", text: /\A(\d|1[01]) s\z/, wait: 0) }
     end
   end
 
