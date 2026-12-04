@@ -3055,6 +3055,8 @@ en:
       label: See the collection
       named: See %{name}'s collection
     friend_row:
+      challenge: "Challenge"
+      challenge_name: "Challenge %{name}"
       collection: Collection
       collection_of: See the collection of %{name}
       see_profile_of: See the profile of %{name}

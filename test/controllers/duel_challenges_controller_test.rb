@@ -37,6 +37,25 @@ class DuelChallengesControllerTest < ActionDispatch::IntegrationTest
     assert_select ".duel-online__note", "No friend online right now."
   end
 
+  test "a friend's challenge button opens the sheet on them, live when they are online and deferred otherwise" do
+    sign_in(@lea)
+    get friends_path(locale: :en)
+    assert_select ".friends__friend a[href=?]", duels_path(friend: @hugo.token, locale: :en), "Challenge"
+
+    { 1.hour.from_now => "live", 1.minute.ago => "deferred" }.each do |reachable_until, mode|
+      @hugo.update_columns(reachable_until:)
+      get duels_path(friend: @hugo.token, locale: :en)
+      assert_redirected_to duels_path(locale: :en)
+      follow_redirect!
+      assert_select "#challenge-friend-sheet[open]"
+      assert_select "#challenge-friend-sheet input[name=friend_token][value='#{@hugo.token}'][checked]:not([disabled])"
+      assert_select "#challenge-friend-sheet input[name=mode][value=#{mode}][checked]"
+    end
+
+    get duels_path(locale: :en)
+    assert_select "#challenge-friend-sheet[open]", 0
+  end
+
   test "a live challenge ignores the days the sheet still sends, and a deferred one keeps them" do
     sign_in(@lea)
 

@@ -1,8 +1,8 @@
-<%# locals: (live_allowed:) %>
+<%# locals: (live_allowed:, live_checked: live_allowed) %>
 <p class="duel-challenge__legend duel-challenge__legend--mode" aria-hidden="true"><%= t("duels.challenge.mode.label") %></p>
 <%= render SegmentedComponent.new(name: "mode", label: t("duels.challenge.mode.label"), options: [
-      { value: "live", label: t("duels.challenge.mode.live"), checked: live_allowed, disabled: !live_allowed },
-      { value: "deferred", label: t("duels.challenge.mode.deferred"), checked: !live_allowed }
+      { value: "live", label: t("duels.challenge.mode.live"), checked: live_checked, disabled: !live_allowed },
+      { value: "deferred", label: t("duels.challenge.mode.deferred"), checked: !live_checked }
     ]) %>
 <div class="duel-challenge__days">
   <p class="duel-challenge__legend" aria-hidden="true"><%= t("duels.challenge.deferred.days_label") %></p>

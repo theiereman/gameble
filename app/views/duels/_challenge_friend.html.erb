@@ -1,8 +1,10 @@
 <%# locals: (sheet:, waiting: nil) %>
+<% picked = sheet.picked_friend %>
+<% live = picked.nil? || sheet.reachable?(picked) %>
 <div class="duel-practice">
   <% if sheet.ready? %>
     <%= tag.a(t("duels.challenge.button"), **bottom_sheet_opener("challenge-friend-sheet"), class: "button button--primary") %>
-    <%= render BottomSheetComponent.new(id: "challenge-friend-sheet", title: t("duels.challenge.sheet_title"), open: waiting.present?) do %>
+    <%= render BottomSheetComponent.new(id: "challenge-friend-sheet", title: t("duels.challenge.sheet_title"), open: waiting.present? || picked.present?) do %>
       <div class="duel-challenge-sheet" data-controller="challenge-sheet">
         <% if waiting %>
           <%= render "duels/challenge_sent", challenge: waiting, deck: sheet.decks.find { it.token == waiting.deck_token } %>
@@ -17,13 +19,13 @@
               <p class="duel-sheet__reason duel-challenge__live-only"><%= t("duels.challenge.no_friends") %></p>
             <% end %>
             <ul class="duel-challenge__friends">
-              <% sheet.friends.partition { sheet.reachable?(it) }.flatten(1).each do |friend| %>
-                <%= render "duels/challenge_friend_choice", sheet:, friend:, checked: false, live: true %>
+              <% [ *picked, *sheet.friends.partition { sheet.reachable?(it) }.flatten(1) ].uniq.each do |friend| %>
+                <%= render "duels/challenge_friend_choice", sheet:, friend:, checked: friend == picked, live: %>
               <% end %>
             </ul>
           </fieldset>
           <%= render("duels/challenge_decks", sheet:) %>
-          <%= render "duels/challenge_days", live_allowed: true %>
+          <%= render "duels/challenge_days", live_allowed: true, live_checked: live %>
           <%= render ButtonComponent.new(type: :submit) do %><%= t("duels.challenge.send") %><% end %>
         <% end %>
       </div>

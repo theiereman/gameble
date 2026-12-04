@@ -1,13 +1,16 @@
 class DuelChallengeSheet
-  def initialize(player, decks: nil, friends: nil)
+  def initialize(player, decks: nil, friends: nil, picked: nil)
     @player = player
     @decks = decks
     @friends = friends
+    @picked = picked
   end
 
   def friends = @friends ||= Game::FriendsOf.call(@player).select { Game::Visibility.open_to_friends?(it) }
 
   def online = @online ||= Game::ReachableFriends.call(@player)
+
+  def picked_friend = @picked && friends.find { it.token == @picked }
 
   def reachable?(friend) = online.include?(friend)
 

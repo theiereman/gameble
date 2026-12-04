@@ -1,10 +1,15 @@
 class DuelsController < ApplicationController
   def show
     authorize :duel, :show?
+    if params[:friend].present?
+      flash[:challenge_friend] = params[:friend].to_s.first(64)
+      return redirect_to duels_path
+    end
+
     @decks = DeckList.new(current_player, locale: I18n.locale)
     @history = DuelHistory.new(current_player)
     @agenda = DuelsAgenda.new(current_player)
-    @challenge = DuelChallengeSheet.new(current_player, decks: @decks)
+    @challenge = DuelChallengeSheet.new(current_player, decks: @decks, picked: flash[:challenge_friend])
     @waiting = DuelChallenge.sent(current_player, flash[:challenge_sent], locale: I18n.locale)
     @landing = flash[:deck_deleted] ? "" : nil
   end
