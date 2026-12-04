@@ -98,7 +98,7 @@
       <% board.journal.each do |entry| %>
         <li class="duel-journal__entry" data-mine="<%= entry.mine %>">
           <span class="visually-hidden"><%= duel_entry_line(entry, name) %></span>
-          <%= render "duels/journal_entry", entry: %>
+          <%= render "duels/journal_entry", entry:, name: %>
         </li>
       <% end %>
     </ol>

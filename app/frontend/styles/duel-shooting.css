@@ -328,6 +328,19 @@ button.duel-exposed {
   gap: var(--space-2);
 }
 
+.duel-log__names {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-6);
+}
+
+.duel-log__name {
+  overflow: hidden;
+  font: var(--font-card-meta);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .duel-log__duel {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);

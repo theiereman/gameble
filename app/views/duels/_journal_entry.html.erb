@@ -1,5 +1,10 @@
-<%# locals: (entry:) %>
+<%# locals: (entry:, name:) %>
+<% shooter, target_owner = [ t("duels.shooting.you"), name ].rotate(entry.mine ? 0 : 1) %>
 <span class="duel-log" aria-hidden="true">
+  <span class="duel-log__names">
+    <span class="duel-log__name"><b>#<%= entry.number %></b> <%= shooter %></span>
+    <% unless entry.pass %><span class="duel-log__name"><%= target_owner %></span><% end %>
+  </span>
   <% if entry.pass %>
     <span class="duel-log__verdict"><span class="duel-log__word"><%= t("duels.shooting.journal.pass_word") %></span></span>
   <% else %>
