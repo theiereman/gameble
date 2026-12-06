@@ -3348,6 +3348,7 @@ fr:
       search_label: "Rechercher un jeu"
       search_placeholder: "Rechercher un jeu"
       groups:
+        mine: "Vos cartes"
         season: "Saison"
       season_chip: "Saison %{number}"
       no_match: "Aucune annonce ne correspond à ces filtres."
@@ -3385,36 +3386,13 @@ fr:
           one: "%{number} annonce en cours."
           other: "%{number} annonces en cours."
         available: "DISPONIBLE"
-        committed:
-          zero: "Aucun PiCoin engagé dans vos offres"
-          one: "%{amount} engagé dans vos offres"
-          other: "%{amount} engagés dans vos offres"
         purse_label: "Vos PiCoins"
       exchange:
+        circulation: "en circulation"
         title: "LA BOURSE DE LA CONFRÉRIE"
-        window: "ce que coûte une carte, en PiCoins · 90 j"
         open: "VOIR LA BOURSE"
-        empty: "Les premiers cours paraissent au lendemain des premières ventes."
       mine:
-        label: "Votre activité sur le marché"
-        outbid:
-          zero: "offre dépassée"
-          one: "offre dépassée"
-          other: "offres dépassées"
-        leading:
-          zero: "enchère en tête"
-          one: "enchère en tête"
-          other: "enchères en tête"
-        selling:
-          zero: "vente en cours"
-          one: "vente en cours"
-          other: "ventes en cours"
-        with_offers:
-          zero: "aucune offre pour l'instant"
-          one: "dont %{number} avec une offre"
-          other: "dont %{number} avec une offre"
         raise: "RELEVER"
-        see: "VOIR"
     show:
       kicker: "Chantier"
       heading: "La Confrérie construit le marché"

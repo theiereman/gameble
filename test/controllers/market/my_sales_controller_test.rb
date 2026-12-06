@@ -57,7 +57,7 @@ class Market::MySalesControllerTest < ActionDispatch::IntegrationTest
 
     sales
 
-    assert_select "#my-sales-in-progress-heading[tabindex='-1']", "IN PROGRESS"
+    assert_select "#my-sales-in-progress-heading[tabindex='-1']", /\AIN PROGRESS\s+1\z/
     assert_select "#my-sales-ended-heading[tabindex='-1']", "FINISHED"
     assert_select "section[aria-labelledby=my-sales-in-progress-heading] .market-row", 1
     assert_select "section[aria-labelledby=my-sales-ended-heading] .market-row", 1

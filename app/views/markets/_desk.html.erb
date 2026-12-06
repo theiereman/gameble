@@ -1,21 +1,11 @@
-<%# locals: (pulse:, desk:, suspended:) %>
+<%# locals: (desk:, suspended:) %>
 <header class="market-desk">
   <h1 id="market-screen-heading" class="visually-hidden" tabindex="-1"><%= t("markets.screen.heading") %></h1>
   <% if desk %>
     <div class="market-desk__purse" role="group" aria-label="<%= t("markets.screen.desk.purse_label") %>">
       <p class="market-desk__label"><%= t("markets.screen.desk.available") %></p>
-      <%= render PicoinAmountComponent.new(amount: desk.balance.available, size: :large, class: "market-desk__available") %>
+      <%= render PicoinAmountComponent.new(amount: desk.available, size: :large, class: "market-desk__available") %>
     </div>
   <% end %>
-  <div class="market-desk__summary">
-    <% unless suspended %>
-      <p class="market-desk__status">
-        <%= t("markets.screen.desk.listings", count: pulse.open, number: number_with_delimiter(pulse.open)) %>
-      </p>
-    <% end %>
-    <% if desk %>
-      <p class="market-desk__committed"><%= t("markets.screen.desk.committed", count: desk.balance.committed, amount: picoins(desk.balance.committed)) %></p>
-    <% end %>
-  </div>
   <%= render "markets/actions", suspended: %>
 </header>

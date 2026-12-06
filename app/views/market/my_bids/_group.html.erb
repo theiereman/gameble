@@ -1,8 +1,9 @@
-<%# locals: (group:, rows:, empty:, suspended:) %>
+<%# locals: (group:, rows:, empty:, suspended:, count:) %>
 <% recent = group == "recent" %>
 <section class="market-rows" aria-labelledby="my-bids-<%= group %>-heading">
-  <%= tag.h2 recent ? t("market.my_bids.groups.recent.heading") : t("market.my_bids.groups.in_progress.heading"), id: "my-bids-#{group}-heading",
-        class: "market-rows__heading", tabindex: -1 %>
+  <%= tag.h2 id: "my-bids-#{group}-heading", class: "market-rows__heading", tabindex: -1 do %>
+    <% if recent %><%= t("market.my_bids.groups.recent.heading") %><% else %><%= t("market.my_bids.groups.in_progress.heading") %> <span class="market-rows__count"><%= number_with_delimiter(count) %></span><% end %>
+  <% end %>
   <% if empty %>
     <p class="market-rows__empty"><%= recent ? t("market.my_bids.groups.recent.empty") : t("market.my_bids.groups.in_progress.empty") %></p>
   <% end %>

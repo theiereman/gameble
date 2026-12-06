@@ -4387,6 +4387,7 @@ en:
     filters:
       clear_search: CLEAR THE SEARCH
       groups:
+        mine: Your cards
         season: Season
       hide_mine: Hide my sales
       wanted: Wanted cards
@@ -4401,10 +4402,6 @@ en:
       chips_label: Market sections
       desk:
         available: AVAILABLE
-        committed:
-          one: "%{amount} committed to your bids"
-          other: "%{amount} committed to your bids"
-          zero: No PiCoins committed to your bids
         listings:
           one: "%{number} listing open."
           other: "%{number} listings open."
@@ -4414,34 +4411,15 @@ en:
       entrust: ENTRUST CARDS
       entrust_short: ENTRUST
       exchange:
-        empty: The first prices show the day after the first sales.
+        circulation: in circulation
         open: SEE THE EXCHANGE
         title: THE BROTHERHOOD'S EXCHANGE
-        window: what a card costs, in PiCoins · 90 d
       found_heading: LISTINGS FOUND
       heading: Market
       list_label: Listings
       listings: LISTINGS
       mine:
-        label: Your market activity
-        leading:
-          one: leading bid
-          other: leading bids
-          zero: leading bids
-        outbid:
-          one: outbid offer
-          other: outbid offers
-          zero: outbid offers
         raise: RAISE
-        see: SEE
-        selling:
-          one: sale in progress
-          other: sales in progress
-          zero: sales in progress
-        with_offers:
-          one: "%{number} with a bid"
-          other: "%{number} with a bid"
-          zero: no bid yet
       more: Load more
       pages_label: More listings
       sell: PUT UP FOR SALE

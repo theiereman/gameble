@@ -213,7 +213,7 @@ class MarketsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#market-suspended-banner", false
   end
 
-  test "a player's counter holds the purse and the way to their bids and sales, with the outbid count first" do
+  test "a player's counter holds their available PiCoins and the ways to sell, and nothing more" do
     open_for_good
     player = accounts_players(:player)
     fund!(player, 12_000)
@@ -224,18 +224,8 @@ class MarketsControllerTest < ActionDispatch::IntegrationTest
 
     assert_select ".market-desk h1#market-screen-heading", "Market"
     assert_select ".market-desk__available .picoin-amount__figure", "12,000"
-    assert_select ".market-mine a.market-mine__item[data-turbo-frame=market-tab][data-action='market-tab#reveal'][href=?]", market_my_bids_path(locale: :en), 2
-    assert_select ".market-mine a.market-mine__item[href=?]", market_my_sales_path(locale: :en), /1\s+sale in progress/
-    assert_select ".market-mine__item--alert", false
-  end
-
-  test "a player with nothing on the market yet sees the same three counters at zero" do
-    open_for_good
-    sign_in(accounts_players(:player))
-
-    get market_path(locale: :en)
-
-    assert_select ".market-mine .market-mine__count", count: 3, text: "0"
+    assert_select ".market-desk .market-screen__actions a", 2
+    assert_select ".market-desk p", count: 1
   end
 
   test "the listings ending within the hour get a row of their own above the rest" do

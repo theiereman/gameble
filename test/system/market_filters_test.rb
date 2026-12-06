@@ -93,14 +93,18 @@ class MarketFiltersSystemTest < ApplicationSystemTestCase
     visit market_path(locale: :en)
     assert_selector ".listing-tile", count: 4
 
+    open_filter_sheet(:more)
     find(".market-filters__mine", text: /hide my sales/i).click
     assert_selector ".listing-tile", count: 1
     assert_checked_field "hide_mine", visible: :all
+    close_filter_sheet(:more)
+    assert_selector "#{pastille(:more)} .filter-row__count", text: "1"
 
     choose_sort "Price, low to high"
     assert_selector ".sort__current", text: /\APrice, low to high\z/i
     assert_selector ".listing-tile", count: 1
 
+    open_filter_sheet(:more)
     find(".market-filters__mine", text: /hide my sales/i).click
     assert_selector ".listing-tile", count: 4
   end
@@ -119,6 +123,7 @@ class MarketFiltersSystemTest < ApplicationSystemTestCase
     assert_selector ".listing-tile__mark--owned", text: /owned ×1/i
     assert_selector ".listing-tile__mark--wanted", count: 1
 
+    open_filter_sheet(:more)
     find(".market-filters__wanted", text: /wanted cards 1/i).click
     assert_selector ".listing-tile", count: 1
     assert_selector ".listing-tile a[aria-label$=', wanted']"

@@ -14,7 +14,7 @@
     <span class="market-summary__lead"><%= t(".summary.selling", count: selling, number: number_with_delimiter(selling)) %><% if selling.positive? %><%= t(".summary.with_offers", count: with_offers, number: number_with_delimiter(with_offers)) %><% end %></span>
   </p>
   <% @sections.each_with_index do |section, index| %>
-    <%= render "market/my_sales/group", group: section.group, rows: section.rows, following: section.following, empty: section.empty, focus_heading: index.zero?, suspended: @suspended %>
+    <%= render "market/my_sales/group", group: section.group, rows: section.rows, following: section.following, empty: section.empty, focus_heading: index.zero?, suspended: @suspended, count: selling %>
   <% end %>
 <% end %>
 <%= render "market/row_pages", pagy: @pagy, id: "my-sales-pages" %>
