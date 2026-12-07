@@ -78,7 +78,7 @@ class OwnProfilesControllerTest < ActionDispatch::IntegrationTest
     end
     assert_select ".profile-band .button, .profile-band .me-opener", false
     assert_select "header.profile-band + section.profile-stage h2#profile-stage-heading", "Showcase"
-    assert_select ".profile-stage__rarity + a.button.button--secondary.button--small[href='/en/me/showcase']", "Edit the showcase"
+    assert_select ".profile-stage__actions [data-stage-flip-target=button] + a.button.button--secondary.button--small[href='/en/me/showcase']", "Edit the showcase"
     assert_select ".profile-stage a.button svg.pixel-icon.button__icon"
     assert_select "#showcase, .profile-showcase", false
     assert_select ".me-showcase-opener, #me-showcase-sheet", false

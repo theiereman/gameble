@@ -19,6 +19,15 @@ module CardBacksHelper
     image_tag vite_asset_path("images/pixel/#{back.asset}-#{size}.png"), alt: "", class: "back-picker__image"
   end
 
+  def stage_back_url(back) = vite_asset_path("images/pixel/#{back.asset}-xl.png")
+
+  def stage_back_name(back) = t("public_profiles.show.stage.back", name: card_back_name(back))
+
+  def stage_back_image(back, named:)
+    image_tag stage_back_url(back), alt: (named ? stage_back_name(back) : ""), width: 120, height: 180, class: "profile-stage__back-image",
+      data: { me_target: "stageBack" }
+  end
+
   def card_back_picture(back)
     tag.picture(class: "back-picker__picture") do
       safe_join([

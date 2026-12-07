@@ -5391,7 +5391,9 @@ en:
       showcase:
         title: Showcase
       stage:
+        back: "Card back: %{name}"
         edit: Edit the showcase
+        flip: Turn the cards over
         move_failed: The new order could not be saved.
         moved: "%{title} is now in place %{position} of %{count}."
         placing: "Place %{position} of %{count}"

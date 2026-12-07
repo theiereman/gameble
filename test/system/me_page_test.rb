@@ -65,6 +65,8 @@ class MePageTest < ApplicationSystemTestCase
 
   SLOT = ".profile-stage__slot[data-stage-order-target=slot]"
 
+  FLIP = "button[data-stage-flip-target=button]"
+
   def slot_titles = all(SLOT, visible: :all, minimum: 2).map { it[:"data-title"] }
 
   def assert_hand_dealt
@@ -207,6 +209,30 @@ class MePageTest < ApplicationSystemTestCase
 
     assert_selector ".toast", text: "TITLE REMOVED"
     assert_selector "#{TITLE_OPENER} .me-opener__value", text: "Choose a title"
+  end
+
+  test "the flip button turns the stage's cards over to the back the player wears, a back equipped then showing there at once, and turns them face up again" do
+    choose_two_cards
+    Game::CardBackUnlock.record(@player.id, "set-theme-rpg", Time.current)
+    sign_in_to_me
+    assert_selector ".profile-stage__slot .card-link:not([inert])", count: 2
+
+    find(FLIP).click
+
+    assert_selector ".profile-stage[data-flipped] #{FLIP}[aria-pressed=true]", text: /turn the cards over/i
+    assert_selector ".profile-stage__slot .card-link[inert]", count: 2, visible: :all
+    assert_selector ".profile-stage__back img[alt='Card back: Standard'][src*='back-standard-xl']"
+
+    open_sheet("a.me-back-opener", "me-back-sheet")
+    find("[data-key='set-theme-rpg'] .back-picker__back").click
+    assert_selector ".profile-stage__back img[alt='Card back: RPG'][src*='back-theme-rpg-xl']", visible: :all
+    send_keys :escape
+    assert_no_selector "dialog#me-back-sheet[open]"
+
+    find(FLIP).click
+
+    assert_selector ".profile-stage:not([data-flipped]) #{FLIP}[aria-pressed=false]"
+    assert_selector ".profile-stage__slot .card-link:not([inert])", count: 2
   end
 
   test "a back equipped in its sheet shows in the band's preview at once, the page kept, and stays in the preview once the page is restored from the cache by Back, equipping going on from there" do

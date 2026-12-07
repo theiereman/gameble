@@ -2285,7 +2285,9 @@ fr:
       showcase:
         title: "Vitrine"
       stage:
+        back: "Dos de carte : %{name}"
         edit: "Modifier la vitrine"
+        flip: "Retourner les cartes"
         moved: "%{title} est maintenant à la place %{position} sur %{count}."
         move_failed: "Le nouvel ordre n'a pas pu être enregistré."
         placing: "Place %{position} sur %{count}"

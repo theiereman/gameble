@@ -3,10 +3,10 @@
 <%= tag.div class: "me page page--regular", data: { controller: "me", me_back_value: worn.key, action: "back-picker:equipped->me#wear menu-theme-picker:chosen->me#wearTheme" } do %>
   <%= render "public_profiles/profile", owner: current_player, title: public_profile_title(current_player), season: @season, summary: @summary, card_total: @card_total,
     achievements: @achievements, rarities: @rarities, activity: @activity, started_sets: @started_sets, started_set_count: @started_set_count, goals: @goals,
-    showcase: @showcase, stage: @stage, relation: nil, owner_title: @owner_title, fortune: @fortune, context: { from: "me" }, editing: true, worn_back: worn,
+    showcase: @showcase, stage: @stage, relation: nil, owner_title: @owner_title, fortune: @fortune, context: { from: "me" }, editing: true, worn_back: worn, stage_back: worn.back,
     name_editable: @name_editable %>
   <% @card_backs.reject(&:locked?).each do |row| %>
-    <template data-me-target="back" data-key="<%= row.key %>"><%= render "own_profiles/back_look", back: row.back %></template>
+    <%= tag.template data: { me_target: "back", key: row.key, stage_image: stage_back_url(row.back), stage_name: stage_back_name(row.back) } do %><%= render "own_profiles/back_look", back: row.back %><% end %>
   <% end %>
   <%= render "own_profiles/title_sheet", rows: @title_rows, pagy: @titles_pagy, active: @owner_title, apart: @apart_title %>
   <%= render "own_profiles/avatar_sheet", shelf: @avatars, supporter: @supporter, animated: @avatar_animated, open: flash[:avatar_sheet].present? %>

@@ -1162,6 +1162,20 @@ const ICONS = {
       "c.......",
     ],
   },
+  // The showcase's flip button: a card between two arrows that turn around it (17 × 9, text colour).
+  "flip-card": {
+    grid: [
+      "..c...ccccc.....c",
+      "..cc..c...c.....c",
+      "ccccc.c...c.....c",
+      "c.cc..c...c.....c",
+      "c.c...c...c...c.c",
+      "c.....c...c..cc.c",
+      "c.....c...c.ccccc",
+      "c.....c...c..cc..",
+      "c.....ccccc...c..",
+    ],
+  },
   // Phone tab bar (11 × 11).
   "tab-hub": {
     grid: [
@@ -1927,6 +1941,7 @@ const DESCRIPTIONS = {
   "avatar-owl.svg": "Avatar: the owl, brown with ear tufts and round yellow eyes, 16 × 16",
   ...Object.fromEntries(Object.entries(AVATAR_ANIMATIONS).map(([key, { look }]) => [`avatar-${key}-animated.svg`, `Avatar in motion, for a VIP player: ${look}, 16 × 16`])),
   "pencil.svg": "✎ pencil on the player's own portrait, choose an avatar, 8 × 8 (text colour)",
+  "flip-card.svg": "The showcase's flip button: a card between two arrows that turn around it, 17 × 9 (text colour)",
   "capsule-standard.svg": "The merged counter's standard capsule: a blue pill, 7 × 11",
   "capsule-special.svg": "The merged counter's special capsule: a lime pill with a spark, 7 × 11",
   "tab-hub.svg": "Phone tab bar icon: PONT (text colour)",

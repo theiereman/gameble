@@ -1,11 +1,11 @@
-<%# locals: (cards:, context:, chosen: 0, owned: false) %>
+<%# locals: (cards:, context:, back:, chosen: 0, owned: false) %>
 <% strings = CardStrings.new %>
 <% top = cards.first %>
 <% tier = Catalog::Rarity::TIERS.key(top.rarity.to_sym) %>
 <% sortable = owned && chosen > 1 %>
 <% order = { controller: "stage-order", stage_order_announcement_value: t("public_profiles.show.stage.moved"),
               stage_order_failed_value: t("public_profiles.show.stage.move_failed"), stage_order_placing_value: t("public_profiles.show.stage.placing") } if sortable %>
-<%= tag.section class: [ "profile-stage", "profile-stage--#{cards.size}" ], aria: { labelledby: "profile-stage-heading" } do %>
+<%= tag.section class: [ "profile-stage", "profile-stage--#{cards.size}" ], aria: { labelledby: "profile-stage-heading" }, data: { controller: "stage-flip" } do %>
   <h2 id="profile-stage-heading" class="visually-hidden"><%= t("public_profiles.show.showcase.title") %></h2>
   <%= tag.div class: "profile-stage__floor", data: order do %>
     <span class="profile-stage__rays" aria-hidden="true"><%= card_rays(top.rarity) %></span>
@@ -17,6 +17,7 @@
           <%= link_to_card_detail(card, strings:, context:) do %>
             <%= render CardComponent.new(card:, size: :grid) %>
           <% end %>
+          <span class="profile-stage__back"><%= stage_back_image(back, named: index.zero?) %></span>
         <% end %>
       <% end %>
     <% end %>
@@ -30,7 +31,12 @@
     <%= pixel_icon("rarity-#{tier}", class: "profile-stage__rarity-icon") %>
     <span><%= [ t("catalog.rarity.#{top.rarity}"), top.number_label ].join(" · ") %></span>
   </p>
-  <% if owned %>
-    <%= render ButtonComponent.new(variant: :secondary, size: :small, icon: "pencil", href: edit_showcase_path) do %><%= t("public_profiles.show.stage.edit") %><% end %>
-  <% end %>
+  <div class="profile-stage__actions">
+    <button type="button" class="button button--secondary button--small" aria-pressed="false" data-stage-flip-target="button" data-action="stage-flip#turn">
+      <%= pixel_icon("flip-card", class: "button__icon") %><span class="button__label"><%= t("public_profiles.show.stage.flip") %></span>
+    </button>
+    <% if owned %>
+      <%= render ButtonComponent.new(variant: :secondary, size: :small, icon: "pencil", href: edit_showcase_path) do %><%= t("public_profiles.show.stage.edit") %><% end %>
+    <% end %>
+  </div>
 <% end %>

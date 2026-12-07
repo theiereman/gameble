@@ -1,8 +1,8 @@
-<%# locals: (owner:, title:, season:, summary:, card_total:, achievements:, rarities:, activity:, started_sets:, started_set_count:, showcase:, stage: [], relation:, context:, goals: [], owner_title: nil, fortune: nil, editing: false, worn_back: nil, duel_record: nil, name_editable: false) %>
+<%# locals: (owner:, title:, season:, summary:, card_total:, achievements:, rarities:, activity:, started_sets:, started_set_count:, showcase:, stage: [], relation:, context:, goals: [], owner_title: nil, fortune: nil, editing: false, worn_back: nil, stage_back: nil, duel_record: nil, name_editable: false) %>
 <% owned = current_player.present? && current_player == owner %>
 <section class="profile" aria-labelledby="profile-heading">
   <%= render "public_profiles/summary", owner:, title:, season:, summary:, card_total:, achievements:, relation:, owner_title:, editing: editing, name_editable: %>
-  <%= render "public_profiles/stage", cards: stage, chosen: showcase.size, context:, owned: owned if stage.any? %>
+  <%= render "public_profiles/stage", cards: stage, chosen: showcase.size, context:, owned: owned, back: stage_back if stage.any? %>
   <% if editing %>
     <%= render "own_profiles/customize", owner_title:, worn_back: worn_back %>
   <% end %>
