@@ -179,10 +179,10 @@
 }
 
 .booster-celebration [data-tier="folded"] {
-  --celebration-tier: var(--color-accent);
+  --celebration-tier: var(--color-rarity-rare);
   --celebration-on: var(--color-on-accent);
-  --celebration-light: #d2efff;
-  --celebration-dark: #2a6f9a;
+  --celebration-light: var(--color-rarity-rare-hi);
+  --celebration-dark: var(--color-rarity-rare-lo);
 }
 
 .booster-celebration__banner {

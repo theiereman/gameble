@@ -3,13 +3,13 @@ title: 'The stylesheet of the 43 themes, generated from the set backs'
 type: 'feature'
 ticket: '2'
 created: '2026-12-07'
-status: 'in-review'
+status: 'built'
 baseline_revision: '36d750380185f2b00e1f0513ecf34c5efbc95f0b'
 route: 'full'
 route_source: 'pinned'
-review: ''
-review_source: ''
-lenses_ran: []
+review: 'quick'
+review_source: 'pinned'
+lenses_ran: ['quick']
 review_loop_iteration: 0
 context: []
 ---
@@ -84,6 +84,14 @@ context: []
 - The generated stylesheet has 372 lines.
 - The refusal was tried on the module with a darkened back colour (the vitest suite does the same); the command line was tried by hand for `--check` on an up to date, a stale and a missing file, a second export, and `--out` without a path.
 - The vitest suite's assertions were tried once with a throwaway node script over the same module; the new test file was type-checked alone with the project's compiler options.
+
+## Review Triage Log
+
+### 2026-12-07 — Review pass (one quick lens over the epic's four stories, after integration)
+- verdicts: 2 findings — high 0, medium 1, low 1, false 0, maybe-false 0
+- findings:
+  - `[medium]` `[defer]` Six themes outside the 18 exceptions take an accent that is an interface colour: souls_like, fps and shoot_em_up the alert orange, third_person_shooter, survival and post_apocalyptic the bronze tier colour; war's accent, as horror's, is the danger text colour. The table matches the list the author approved — for the author's review of the themes on real screens.
+  - `[low]` `[patch]` A tile carrying one theme inside a root carrying another, and the default tile inside a themed root, had no rendered test — the picker's system test now reads the sample's computed colour on the default and horror tiles while rpg is worn.
 
 ## Design Notes
 

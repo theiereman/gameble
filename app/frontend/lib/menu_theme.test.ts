@@ -10,7 +10,10 @@ function rootTheme(): string | null {
 }
 
 function pageNames(theme: string): void {
-  document.head.innerHTML = `<meta name="menu-theme" content="${theme}">`
+  const meta = document.createElement("meta")
+  meta.name = "menu-theme"
+  meta.content = theme
+  document.head.replaceChildren(meta)
 }
 
 function pageTheme(): string | null | undefined {
@@ -70,7 +73,7 @@ describe("the active menu theme on the root element", () => {
 
   it("is removed by a rendered page that names no theme at all", () => {
     dispatchGameble("gameble:menu-theme-chosen", { theme: "rpg" })
-    document.head.innerHTML = ""
+    document.head.replaceChildren()
 
     turboRenders()
 

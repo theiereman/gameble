@@ -31,9 +31,6 @@ const OTHER_USES_OF_A_THEMED_COLOUR: Record<string, Record<string, string[]>> = 
     "lib/booster_sparks.ts": ["#66c0f4"],
     "lib/duel_reveal.ts": ["#66c0f4"],
   },
-  "the folded tier's celebration": {
-    "styles/booster-effects.css": ["#2a6f9a"],
-  },
 }
 
 const sources: Record<string, string> = import.meta.glob(

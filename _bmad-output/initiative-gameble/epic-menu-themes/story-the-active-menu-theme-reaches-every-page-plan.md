@@ -3,13 +3,13 @@ title: 'The active menu theme reaches every page'
 type: 'feature'
 ticket: '1'
 created: '2026-12-07'
-status: 'in-review'
+status: 'built'
 baseline_revision: 'e1f83f9fd68ee91e4b0a6619fe73cf9ea0ebefbc'
 route: 'full'
 route_source: 'auto'
-review: ''
-review_source: ''
-lenses_ran: []
+review: 'quick'
+review_source: 'pinned'
+lenses_ran: ['quick']
 review_loop_iteration: 0
 context: []
 ---
@@ -85,6 +85,14 @@ context: []
 ## Plan Change Log
 
 ## Review Triage Log
+
+### 2026-12-07 — Review pass (one quick lens over the epic's four stories, after integration)
+- verdicts: 4 findings — high 1, medium 1, low 2, false 0, maybe-false 0
+- findings:
+  - `[high]` `[patch]` `menu_theme.test.ts` built the page's meta with `innerHTML`, which `script/check_markup_apis` refuses, so `bin/ci` failed — the meta is now built with DOM calls.
+  - `[medium]` `[patch]` Two page query counts (`library_goal_suggestions_test.rb`, `library_controller_test.rb`) missed the active menu theme's read; found by the full suite — raised by one.
+  - `[low]` `[patch]` The account deletion dialog naming the active menu theme had no test — the phrase is asserted in both locales in `accounts_controller_test.rb`.
+  - `[low]` `[defer]` The active theme's read also runs on every Turbo frame answer, since the frame layout renders the head; one indexed read, kept. For the sweep: skip it where a frame answer is never promoted to a page.
 
 ## Design Notes
 

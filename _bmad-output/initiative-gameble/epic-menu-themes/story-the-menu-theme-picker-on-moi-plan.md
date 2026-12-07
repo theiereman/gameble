@@ -3,13 +3,13 @@ title: 'The menu theme picker on Moi'
 type: 'feature'
 ticket: '3'
 created: '2026-12-07'
-status: 'in-review'
+status: 'built'
 baseline_revision: '023936228acc5f096ba01c8404aaa13700158e3a'
 route: 'full'
 route_source: 'auto'
-review: ''
-review_source: ''
-lenses_ran: []
+review: 'quick'
+review_source: 'pinned'
+lenses_ran: ['quick']
 review_loop_iteration: 0
 context: ['{project-root}/docs/design-system.md']
 ---
@@ -92,6 +92,13 @@ context: ['{project-root}/docs/design-system.md']
 ## Plan Change Log
 
 ## Review Triage Log
+
+### 2026-12-07 — Review pass (one quick lens over the epic's four stories, after integration)
+- verdicts: 3 findings — high 0, medium 0, low 3, false 0, maybe-false 0
+- findings:
+  - `[low]` `[defer]` No test shows the network failure sentence landing in the tile, nor Space choosing a theme — for the sweep.
+  - `[low]` `[defer]` The Moi screen reads the active theme twice and the set back progress twice (once per shelf) — for the sweep: one progress read over both shelves, the shelf taking the helper's active theme.
+  - `[low]` `[reject]` The 43 small back images load with the closed sheet — as the back sheet's do; lazy loading would make them appear late when the sheet opens.
 
 ## Design Notes
 

@@ -56,9 +56,19 @@ class MenuThemePickerTest < ApplicationSystemTestCase
 
   def stored_theme = Game::PlayerState.where(player_id: @player.id).pick(:active_menu_theme)
 
-  def primary_of(theme)
+  def colour_of(theme, token)
     rule = Rails.root.join(STYLESHEET).read[/^\[data-menu-theme="#{theme}"\] \{.*?^\}/m]
-    "rgb(#{rule[/--color-primary: #(\h{6});/, 1].scan(/../).map(&:hex).join(", ")})"
+    "rgb(#{rule[/#{token}: #(\h{6});/, 1].scan(/../).map(&:hex).join(", ")})"
+  end
+
+  def primary_of(theme) = colour_of(theme, "--color-primary")
+
+  def assert_sample_of(theme)
+    expected = colour_of(theme, "--color-accent")
+    sample = "#{SHEET} [data-key=#{theme}] .menu-theme-picker__kicker"
+    eventually("the #{theme} tile's sample should be drawn in #{expected}, its own accent") do
+      evaluate_script("getComputedStyle(document.querySelector(#{sample.to_json})).color") == expected
+    end
   end
 
   def assert_primary_button_of(theme)
@@ -97,6 +107,8 @@ class MenuThemePickerTest < ApplicationSystemTestCase
     assert_selector "#{radio("default")}[aria-checked=false]", text: /choose/i
     assert_selector "#{SHEET} p[role=status]", text: "Menu theme applied. Your menus now wear the colours of RPG.", visible: :all
     assert_wearing "rpg", "RPG"
+    assert_sample_of "default"
+    assert_sample_of "horror"
     assert evaluate_script("window.stayedOnPage")
     assert_no_selector "#toasts .toast"
     assert_equal "rpg", stored_theme

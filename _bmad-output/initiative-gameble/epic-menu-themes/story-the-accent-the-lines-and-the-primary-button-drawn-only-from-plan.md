@@ -3,13 +3,13 @@ title: 'The accent, the lines and the primary button drawn only from their token
 type: 'refactor'
 ticket: '6'
 created: '2026-12-07'
-status: 'in-review'
+status: 'built'
 baseline_revision: 'e1f83f9fd68ee91e4b0a6619fe73cf9ea0ebefbc'
 route: 'full'
 route_source: 'pinned'
-review: ''
-review_source: ''
-lenses_ran: []
+review: 'quick'
+review_source: 'pinned'
+lenses_ran: ['quick']
 review_loop_iteration: 0
 context: []
 ---
@@ -66,6 +66,15 @@ context: []
 - Files touched: the four of the task list and this plan.
 - The scan found far fewer raw literals than the entry feared: every accent, line and primary button colour outside `tokens.css` already went through its token; the only ones left are the five allowlisted uses.
 - The test's logic was tried once with a throwaway node script over the same files: it finds exactly the five allowlisted pairs and the thirteen tokens.
+
+## Review Triage Log
+
+### 2026-12-07 — Review pass (one quick lens over the epic's four stories, after integration)
+- verdicts: 3 findings — high 0, medium 1, low 2, false 0, maybe-false 0
+- findings:
+  - `[medium]` `[patch]` The folded tier's celebration took `--color-accent`, so a theme would recolour a tier colour — it now reads the rare rarity's three tokens, the same colours as before; its literal left the test's allowlist.
+  - `[low]` `[defer]` The deck stat bars' middle band and the hub's standard capsule count badge are drawn with the accent and follow the theme — for the author's review of the themes on real screens.
+  - `[low]` `[reject]` "Each computed colour is the one before the change" has no rendered test — each token now holds a `var()` of the literal it replaced; a rendered comparison would cost more than the risk.
 
 ## Design Notes
 

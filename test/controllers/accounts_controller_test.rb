@@ -31,7 +31,7 @@ class AccountsControllerTest < ActionDispatch::IntegrationTest
     "accounts_identities" => { fr: [ "vos modes de connexion" ], en: [ "your sign-in methods" ] },
     "accounts_feedbacks" => { fr: [ "vos feedbacks" ], en: [ "your feedback" ] },
     "accounts_push_devices" => { fr: [ "les téléphones où vont vos notifications" ], en: [ "the phones your notifications go to" ] },
-    "game_player_states" => { fr: [ "votre dernière activité" ], en: [ "your latest activity" ] },
+    "game_player_states" => { fr: [ "votre dernière activité", "votre thème de menu actif" ], en: [ "your latest activity", "your active menu theme" ] },
     "game_holdings" => { fr: [ "votre collection" ], en: [ "your collection" ] },
     "game_showcase_entries" => { fr: [ "votre vitrine" ], en: [ "your showcase" ] },
     "game_set_tiers" => { fr: [ "vos paliers de sets" ], en: [ "your set tiers" ] },
