@@ -7,6 +7,7 @@ import { registerControllers } from "stimulus-vite-helpers"
 
 import { askConfirmation } from "../lib/confirm_dialog"
 import { keepLocaleOnReturn } from "../lib/locale_return"
+import { keepMenuThemeOnEveryPage } from "../lib/menu_theme"
 import { keepBoosterOfflineForPlayer } from "../lib/offline_booster"
 import { registerStreamActions } from "../lib/stream_actions"
 import { connectControllersInLinearTime } from "../lib/stimulus_outlets"
@@ -16,6 +17,7 @@ registerStreamActions(window.Turbo)
 window.Turbo.config.forms.confirm = askConfirmation
 rememberTimeZone()
 keepLocaleOnReturn()
+keepMenuThemeOnEveryPage()
 keepBoosterOfflineForPlayer()
 
 connectControllersInLinearTime()

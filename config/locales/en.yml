@@ -90,7 +90,7 @@ en:
       note: 'Erased for good: your Steam id, your sign-in methods (and, at Clerk, the user that holds your email address), the phones your notifications go to, your name, your profile and its link,
         the time of your last visit, your last data export, the announcements you closed, the release notes you saw and your latest activity,
         your collection, your showcase, your set tiers, your custom sets, your decks, your bought slots, your goals, your achievements, your
-        card back unlocks and your active card back, your capsules, opened or not, your luck scores, your daily bonuses and your weekly mission rewards,
+        card back unlocks, your active card back and your active menu theme, your capsules, opened or not, your luck scores, your daily bonuses and your weekly mission rewards,
         your friends, your invitations, your friend code, your seum gauges, your feedback, your profile visits, when you last opened each of your trades, the notifications you read, your reactions to feed entries and your activity feed
         entries: pulls, discoveries, reposts, purchases announced in the feed and every trade that names you. Your
         open trades will be cancelled.'
@@ -2520,6 +2520,7 @@ en:
       already_reposted: You reposted this card today. Try again tomorrow.
       already_sent: Invitation already sent.
       back_locked: This card back is still locked.
+      theme_locked: This menu theme is still locked.
       avatar_locked: This avatar is still locked.
       unknown_avatar: This avatar does not exist.
       unknown_link: This link does not exist.
@@ -2644,6 +2645,7 @@ en:
       unknown_reaction: That reaction does not exist.
       unknown_reason: The duel stats know no such reason to be computed.
       unknown_season: You did not earn this card back in that season.
+      unknown_theme: That menu theme does not exist.
       unknown_player: This invitation link is not valid.
       amounts_changed: The amounts changed while you were choosing. They are drawn again below; check them and validate once more.
       empty_batch: Choose at least one copy to entrust.
@@ -4884,7 +4886,7 @@ en:
         deletion: When you delete your account, your Steam id, your sign-in methods (and, at Clerk, the user that holds your email address, which is deleted there too), your profile name,
           the time of your last visit, your last data export, the announcements you closed, the release notes you saw, your latest activity,
           your collection, your showcase, your set tiers, your custom sets, your decks, your bought slots, your Steam library list, your goals, your achievements, your
-          card back unlocks and your choice of active card back, your capsules, your luck scores, your daily bonuses, your weekly mission rewards, your friendships,
+          card back unlocks, your choice of active card back and of active menu theme, your capsules, your luck scores, your daily bonuses, your weekly mission rewards, your friendships,
           your invitations, your friend code, your feedback, your profile visits, when you last opened each trade, the notifications you read, your activity feed entries and your reactions are erased,
           your open trades are cancelled and your profile disappears. What also concerns
           other players, the community or moderation (past trades, first discoveries,
@@ -5011,7 +5013,7 @@ en:
             a day while the sync is on, the games of your Steam library;
         stored:
           activity: 'your game activity: card collection, showcase, set tiers, custom sets, goals and the number you reached, whether you opened the source code and support links, whether the author granted you the code contribution achievement, whether and when your linked Discord account was found in the gameble server, the profile visits you made and received (who and when, at most one an hour per profile), achievements,
-            card back unlocks and active card back, capsules, daily bonuses, weekly
+            card back unlocks, active card back and active menu theme, capsules, daily bonuses, weekly
             mission rewards, trades, friendships, invitations, friend code, activity feed
             entries, your reactions to feed entries and latest activity;'
           identities: 'your sign-in methods: Steam, Apple, Discord, Google or an email code, each
@@ -5097,7 +5099,7 @@ en:
           that does so may be suspended.'
         title: Terms of use
       title: Legal notice and privacy
-      updated: 'Last updated: 23 November 2026'
+      updated: 'Last updated: 7 December 2026'
   own_profiles:
     avatar_sheet:
       heading: Avatar
@@ -5168,6 +5170,9 @@ en:
           one: unlocked
           other: unlocked
       fraction: "%{count} of %{total}"
+      menu_theme:
+        chosen: Menu theme applied. Your menus now wear the colours of %{name}.
+        default_chosen: Menu theme removed. Your menus are back to their original colours.
       profile_title:
         empty: No title yet. Reach a tier of a set, or complete it, to earn one.
         heading: Profile title

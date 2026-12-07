@@ -11,7 +11,7 @@ class PlayerExportTest < ActiveSupport::TestCase
   include FeedReactions
 
   SECTIONS = %i[exportedAt profile identities collection showcase packs dailyBonusDays goalRewardWeeks weeklyContributions setTiers
-    firstDiscoveries feedEntries feedReactions achievements cardBacks friends pendingInvitations trades customSets steamLibrary goals goalsCompleted profilesViewed profileVisitsReceived linksOpened codeContributionGrantedAt discordMemberAt supporterGrantedAt decks duels ongoingDuels wallet picoinEntries listings bids buyOrders salesToOrders archivePurchases boughtSlots reportsFiled reportsReceived
+    firstDiscoveries feedEntries feedReactions achievements cardBacks menuTheme friends pendingInvitations trades customSets steamLibrary goals goalsCompleted profilesViewed profileVisitsReceived linksOpened codeContributionGrantedAt discordMemberAt supporterGrantedAt decks duels ongoingDuels wallet picoinEntries listings bids buyOrders salesToOrders archivePurchases boughtSlots reportsFiled reportsReceived
     moderationDecisions].freeze
   COUNTING_KEYS = %i[season quantity position openings count received sent available committed goalsCompleted profilesViewed profileVisitsReceived availableDelta committedDelta startingPrice
     currentPrice finalPrice durationHours maximum priceAfter price bought number score opponentScore value opponentValue].freeze
@@ -146,6 +146,7 @@ class PlayerExportTest < ActiveSupport::TestCase
     assert_equal({ count: 0 }, hash[:friends])
     assert_equal({ received: 0, sent: 0 }, hash[:pendingInvitations])
     assert_equal({ active: "standard", activeSeason: nil, unlocked: [] }, hash[:cardBacks])
+    assert_equal "default", hash[:menuTheme]
     assert_nil hash[:steamLibrary]
     assert_no_database_id(hash)
   end
@@ -231,6 +232,18 @@ class PlayerExportTest < ActiveSupport::TestCase
     hash = export.to_h
 
     assert_equal({ active: "set-theme-rpg", activeSeason: nil, unlocked: [ { back: "set-theme-rpg", unlockedAt: "2026-10-10T08:00:00Z" } ] }, hash[:cardBacks])
+  end
+
+  test "the export names the active menu theme while its theme set is complete" do
+    set_id = Catalog::Set.insert_all!([ { season_id: catalog_seasons(:one).id, kind: "theme", key: "rpg", params: { "theme" => "rpg" } } ], returning: :id).rows.flatten.sole
+    Game::SetTier.create!(player_id: @player.id, set_id:, tier: "complete", reached_by: "trade", reached_at: Time.current)
+    Game::ChooseMenuTheme.new.call(player: @player, theme: "rpg").value!
+
+    assert_equal "rpg", export.to_h[:menuTheme]
+
+    Game::SetTier.where(player_id: @player.id).delete_all
+
+    assert_equal "default", export.to_h[:menuTheme]
   end
 
   test "one player's export holds none of another's cards, packs, name, token or code" do

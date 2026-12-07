@@ -37,6 +37,8 @@ export type TopBarPanel = "bell" | "menu"
 
 export type TopBarPanelDetail = { panel: TopBarPanel | null }
 
+export type MenuThemeChosenDetail = { theme: string | null }
+
 export interface GamebleEventMap {
   "gameble:toast": ToastDetail
   "gameble:tier-revealed": TierRevealedDetail
@@ -59,6 +61,7 @@ export interface GamebleEventMap {
   "gameble:screen-shown": null
   "gameble:booster-changed": null
   "gameble:top-bar-panel": TopBarPanelDetail
+  "gameble:menu-theme-chosen": MenuThemeChosenDetail
 }
 
 export type GamebleEventName = keyof GamebleEventMap

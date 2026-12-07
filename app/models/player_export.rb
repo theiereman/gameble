@@ -36,6 +36,7 @@ class PlayerExport
       feedReactions: game.reactions.map { { reaction: it.kind, entry: it.entry_token, entryKind: it.entry_kind, reactedAt: time(it.reacted_at) } },
       achievements: game.unlocks.map { { achievement: it.achievement, unlockedAt: time(it.unlocked_at) } },
       cardBacks: card_backs,
+      menuTheme: game.menu_theme || Game::MenuThemes::DEFAULT,
       friends: { count: game.friend_count },
       pendingInvitations: { received: game.invitations.received, sent: game.invitations.sent },
       trades:,

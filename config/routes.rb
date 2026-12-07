@@ -206,6 +206,7 @@ Rails.application.routes.draw do
     patch "personalization/title" => "profile_titles#update", as: :personalization_title
     patch "personalization/avatar" => "profile_avatars#update", as: :personalization_avatar
     patch "personalization/back" => "card_backs#update", as: :personalization_back
+    patch "personalization/theme" => "menu_themes#update", as: :personalization_theme
     # The profile visibility row of the settings.
     patch "settings/visibility" => "settings#visibility", as: :settings_visibility
     # The rarity aura row of the settings.

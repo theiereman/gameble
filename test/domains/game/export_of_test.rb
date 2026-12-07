@@ -26,6 +26,7 @@ class Game::ExportOfTest < ActiveSupport::TestCase
       assert_empty export.public_send(it), it
     end
     assert_equal 0, export.friend_count
+    assert_nil export.menu_theme
     assert_equal [ 0, 0 ], [ export.invitations.received, export.invitations.sent ]
     assert_empty export.card_season_ids
     assert_equal [ 0, 0 ], [ export.market.wallet.available, export.market.wallet.committed ]

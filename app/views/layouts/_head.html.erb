@@ -1,6 +1,7 @@
 <title><%= content_for(:title) || t("layouts.application.title") %></title>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#171a21">
+<meta name="menu-theme" content="<%= active_menu_theme %>">
 <% unless motion_reduced? || hotwire_native_app? %>
   <meta name="view-transition" content="same-origin">
 <% end %>
