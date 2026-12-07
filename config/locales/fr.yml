@@ -2054,10 +2054,6 @@ fr:
           other: "débloqués"
         default: "Bleu d'origine"
         choose: "Choisir"
-        sample:
-          heading: "En cours"
-          choice: "Tous"
-          action: "Ouvrir"
         locked: "Verrouillé. %{condition}."
         progress:
           shown: "Set %{set} · %{held}/%{total} cartes"

@@ -1,8 +1,9 @@
 /*
  * The menu theme picker: a grid of tiles, each wearing its own theme through
  * data-menu-theme, so its frame, its sample and its cue take that theme's
- * colours from the ordinary tokens: the sample shows the accent as text and
- * as a fill, the lines as its frame, and the primary button. The checked tile is framed by its accent
+ * colours from the ordinary tokens: the sample is two swatches, the accent
+ * and the primary button, framed by the theme's lines; the name is the
+ * tile's only text beside its state. The checked tile is framed by its accent
  * and shows the "ACTIF" chip in place of the "Choisir" cue.
  */
 
@@ -51,10 +52,8 @@
 
 .menu-theme-picker__sample {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-3);
-  padding: var(--space-3);
+  gap: var(--space-2);
+  padding: var(--space-2);
   background: var(--color-ground);
   box-shadow: var(--panel-border);
 }
@@ -63,34 +62,18 @@
   opacity: 0.45;
 }
 
-.menu-theme-picker__swatches {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
+.menu-theme-picker__accent,
+.menu-theme-picker__button {
+  flex: 1;
+  height: var(--space-7);
 }
 
-.menu-theme-picker__kicker {
-  color: var(--color-accent);
-  font: var(--font-kicker);
-  letter-spacing: var(--tracking-kicker);
-  text-transform: uppercase;
-}
-
-.menu-theme-picker__fill,
-.menu-theme-picker__call {
-  padding: var(--space-1) var(--space-3);
-  font: var(--font-card-meta);
-  letter-spacing: var(--tracking-card-meta);
-}
-
-.menu-theme-picker__fill {
+.menu-theme-picker__accent {
   background: var(--color-accent);
-  color: var(--color-on-accent);
 }
 
-.menu-theme-picker__call {
+.menu-theme-picker__button {
   background: var(--color-primary);
-  color: var(--color-on-lime);
 }
 
 .menu-theme-picker__name {

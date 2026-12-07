@@ -117,15 +117,14 @@ class OwnProfilesControllerTest < ActionDispatch::IntegrationTest
     assert_select "[data-menu-theme=default][data-key=default][data-name='Original blue'] form[action='/en/personalization/theme']" do
       assert_select "input[name=theme][value='']", 1
       assert_select "button[type=submit][role=radio][aria-checked=true] .menu-theme-picker__name", "Original blue"
-      assert_select ".menu-theme-picker__sample[aria-hidden=true] .menu-theme-picker__kicker", "In progress"
+      assert_select ".menu-theme-picker__sample[aria-hidden=true]", ""
       assert_select ".menu-theme-picker__state .back-picker__chip--active", /Active/
       assert_select ".menu-theme-picker__state .menu-theme-picker__choose", "Choose"
     end
     assert_select "[data-menu-theme=rpg][data-key=rpg] > button[type=button][role=radio][aria-checked=false][aria-disabled=true][data-action='menu-theme-picker#explain']" do
       assert_select ".menu-theme-picker__name", "RPG"
       assert_select ".menu-theme-picker__sample[aria-hidden=true] img", 0
-      assert_select ".menu-theme-picker__sample .menu-theme-picker__fill", "All"
-      assert_select ".menu-theme-picker__sample .menu-theme-picker__call", "Open"
+      assert_select ".menu-theme-picker__sample > .menu-theme-picker__accent + .menu-theme-picker__button", 1
       assert_select ".menu-theme-picker__progress[aria-hidden=true]", "Set not in the current season"
       assert_select ".menu-theme-picker__state .visually-hidden", "Locked. Set not in the current season."
       assert_select "[data-menu-theme-picker-target=note][hidden]", "Complete the RPG set at 100% to unlock this theme."

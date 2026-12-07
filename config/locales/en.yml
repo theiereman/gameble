@@ -5186,10 +5186,6 @@ en:
           spoken:
             one: "%{set} set, %{held} of %{total} cards"
             other: "%{set} set, %{held} of %{total} cards"
-        sample:
-          action: Open
-          choice: All
-          heading: In progress
         unlocked:
           one: unlocked
           other: unlocked

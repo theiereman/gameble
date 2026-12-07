@@ -11,23 +11,26 @@ import {
   tokenColours,
 } from "../../../script/menu_themes/themes.mjs"
 
-const HARMONIES = [120, 150, 180]
+const HARMONIES = [30, 60, 90, 120, 150, 180]
 const A_DEGREE_LOST_TO_ROUNDING = 1.5
+const DEGREES_THAT_LOOK_ALIKE = 25
 const INTERFACE_COLOURS = ["--color-alert", "--color-danger-text", "--color-lime"]
 
 const tokens = tokenColours(tokensCss)
 const back = (key: string) => THEME_BACKS.find((candidate) => candidate.key === key)!
-const colours = (key: string) => themeColours(back(key), tokens)
-const hues = (key: string) => themeHues(back(key), tokens)
+const allHues = themeHues(THEME_BACKS, tokens)
+const hues = (key: string) => allHues[key]
+const colours = (key: string) => themeColours(hues(key), tokens)
 const hueOf = (colour: string) => oklch(colour).hue
 const keys = THEME_BACKS.map(({ key }) => key)
 
 describe("the colours of a menu theme", () => {
   it("come from the 43 theme set backs", () => {
     expect(THEME_BACKS).toHaveLength(43)
+    expect(Object.keys(allHues)).toEqual(keys)
   })
 
-  it("set the button on a triad, a split complement or the complement of the accent", () => {
+  it("set the accent and the button on a harmony of each other", () => {
     for (const key of keys) {
       const apart = degreesApart(hues(key).accent, hues(key).button)
 
@@ -38,14 +41,26 @@ describe("the colours of a menu theme", () => {
     }
   })
 
-  it("give the accent the hue of the back's primary colour, and the button a triad of it by default", () => {
+  it("give one of the two the hue of a colour of the back", () => {
+    for (const key of keys) {
+      const ofTheBack = [back(key).primary, back(key).secondary].map(hueOf)
+      const worn = [hues(key).accent, hues(key).button]
+
+      expect(
+        worn.some((hue) => ofTheBack.some((backHue) => degreesApart(hue, backHue) < 0.001)),
+        key,
+      ).toBe(true)
+    }
+  })
+
+  it("give the accent the hue of the back's primary colour, and the button a triad of it, to the first theme of a back", () => {
     expect(hues("roguelike").accent).toBeCloseTo(hueOf(back("roguelike").primary))
     expect(degreesApart(hues("roguelike").accent, hues("roguelike").button)).toBeCloseTo(120)
   })
 
-  it("follow the back's other colour to the harmony it stands near", () => {
-    expect(degreesApart(hues("rpg").accent, hues("rpg").button)).toBeCloseTo(150)
-    expect(degreesApart(hues("rpg").button, hueOf(back("rpg").secondary))).toBeLessThan(30)
+  it("follow the back's other colour to the harmony it stands nearest", () => {
+    expect(degreesApart(hues("cyberpunk").accent, hues("cyberpunk").button)).toBeCloseTo(180)
+    expect(degreesApart(hues("cyberpunk").button, hueOf(back("cyberpunk").secondary))).toBeLessThan(30)
   })
 
   it("take the hue of the back's other colour where its primary is a grey", () => {
@@ -64,12 +79,32 @@ describe("the colours of a menu theme", () => {
     }
   })
 
+  it("give no two themes the same look, even those whose backs share both colours", () => {
+    expect(back("souls_like")).toMatchObject({ primary: back("fps").primary, secondary: back("fps").secondary })
+    for (const key of keys) {
+      for (const other of keys.slice(keys.indexOf(key) + 1)) {
+        const apart = [
+          degreesApart(hues(key).accent, hues(other).accent),
+          degreesApart(hues(key).button, hues(other).button),
+        ]
+
+        expect(Math.max(...apart), `${key} and ${other}`).toBeGreaterThanOrEqual(DEGREES_THAT_LOOK_ALIKE)
+      }
+    }
+  })
+
+  it("leave the earlier themes as they are when a theme is added after them", () => {
+    expect(themeHues(THEME_BACKS.slice(0, 10), tokens)).toEqual(
+      Object.fromEntries(keys.slice(0, 10).map((key) => [key, hues(key)])),
+    )
+  })
+
   it("keep the lightness of the original accent and button, whatever the hue", () => {
     for (const key of keys) {
       for (const token of ["--color-accent", "--color-accent-hi", "--color-accent-press", "--color-primary"]) {
         expect(oklch(colours(key)[token]).lightness, `${key} ${token}`).toBeCloseTo(oklch(tokens[token]).lightness, 1)
       }
-      expect(Math.abs(hueOf(colours(key)["--color-accent"]) - hues(key).accent), key).toBeLessThan(
+      expect(degreesApart(hueOf(colours(key)["--color-accent"]), hues(key).accent), key).toBeLessThan(
         A_DEGREE_LOST_TO_ROUNDING,
       )
     }
@@ -85,18 +120,16 @@ describe("the colours of a menu theme", () => {
     }
   })
 
-  it("draw the RPG theme in a violet accent and an amber button", () => {
-    expect(colours("rpg")).toEqual({
-      "--color-accent": "#c2a4f2",
-      "--color-accent-hi": "#e2d2fe",
-      "--color-accent-press": "#d4bcfd",
-      "--color-primary": "#b49000",
-      "--color-primary-hover": "#d1a900",
+  it("draw the Souls-like theme in a turquoise accent and an orange button", () => {
+    expect(colours("souls_like")).toMatchObject({
+      "--color-accent": "#5acdae",
+      "--color-primary": "#e27103",
+      "--color-primary-hover": "#fe8b33",
     })
   })
 
   it("pass the contrast floor for every theme", () => {
-    expect(THEME_BACKS.flatMap((themeBack) => contrastFailures(themeBack, tokens))).toEqual([])
+    expect(keys.flatMap((key) => contrastFailures(key, hues(key), tokens))).toEqual([])
   })
 })
 

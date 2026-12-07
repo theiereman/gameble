@@ -4,9 +4,11 @@ export const THEME_BACKS = SET_BACK_DESIGNS.filter((design) => design.kind === "
 
 const GREY_CHROMA = 0.04
 const TRIAD_THEN_SPLIT_COMPLEMENT_THEN_COMPLEMENT = [120, -120, 150, -150, 180]
+const SQUARE_THEN_RECTANGLE_THEN_ANALOGOUS = [90, -90, 60, -60, 30, -30]
 const DEGREES_FROM_A_HARMONY_WITHIN_WHICH_THE_OTHER_BACK_COLOUR_PICKS_IT = 30
 const INTERFACE_COLOURS_NO_ACCENT_RESEMBLES = ["--color-alert", "--color-danger-text", "--color-lime"]
 const DEGREES_OF_HUE_THAT_RESEMBLE = 20
+const DEGREES_OF_HUE_THAT_LOOK_ALIKE = 25
 const HOVER_LIGHTNESS_GAIN = 0.08
 
 const LINE_GROUND = "--color-ground"
@@ -121,30 +123,55 @@ export function tokenColours(tokensCss) {
 }
 
 function harmoniesOf(hue, otherBackColour) {
-  const harmonies = TRIAD_THEN_SPLIT_COMPLEMENT_THEN_COMPLEMENT.map((degrees) => turned(hue, degrees))
-  if (otherBackColour.chroma < GREY_CHROMA) return harmonies
-
-  const picked = harmonies.find(
-    (harmony) =>
-      degreesApart(harmony, otherBackColour.hue) < DEGREES_FROM_A_HARMONY_WITHIN_WHICH_THE_OTHER_BACK_COLOUR_PICKS_IT,
+  const [contrasting, closer] = [TRIAD_THEN_SPLIT_COMPLEMENT_THEN_COMPLEMENT, SQUARE_THEN_RECTANGLE_THEN_ANALOGOUS].map(
+    (harmonies) => harmonies.map((degrees) => turned(hue, degrees)),
   )
-  return picked === undefined ? harmonies : [picked, ...harmonies.filter((harmony) => harmony !== picked)]
+  if (otherBackColour.chroma < GREY_CHROMA) return [...contrasting, ...closer]
+
+  const nearest = contrasting.toSorted(
+    (a, b) => degreesApart(a, otherBackColour.hue) - degreesApart(b, otherBackColour.hue),
+  )[0]
+  const followed =
+    degreesApart(nearest, otherBackColour.hue) < DEGREES_FROM_A_HARMONY_WITHIN_WHICH_THE_OTHER_BACK_COLOUR_PICKS_IT
+  return [
+    ...(followed ? [nearest] : []),
+    ...contrasting.filter((harmony) => !followed || harmony !== nearest),
+    ...closer,
+  ]
 }
 
-export function themeHues(back, tokens) {
-  const [primary, secondary] = [back.primary, back.secondary].map(oklch)
-  const [ofTheBack, otherBackColour] = primary.chroma >= GREY_CHROMA ? [primary, secondary] : [secondary, primary]
+function schemesOf(back) {
+  const backColours = [back.primary, back.secondary].map(oklch)
+  return backColours.flatMap((ofTheBack, at) => {
+    if (ofTheBack.chroma < GREY_CHROMA) return []
+
+    const harmonies = harmoniesOf(ofTheBack.hue, backColours[1 - at])
+    return [
+      ...harmonies.map((harmony) => ({ accent: ofTheBack.hue, button: harmony })),
+      ...harmonies.map((harmony) => ({ accent: harmony, button: ofTheBack.hue })),
+    ]
+  })
+}
+
+const lookAlike = (scheme, other) =>
+  ["accent", "button"].every((part) => degreesApart(scheme[part], other[part]) < DEGREES_OF_HUE_THAT_LOOK_ALIKE)
+
+export function themeHues(backs, tokens) {
   const reserved = INTERFACE_COLOURS_NO_ACCENT_RESEMBLES.map((token) => oklch(tokens[token]).hue)
   const resembles = (hue) => reserved.some((taken) => degreesApart(hue, taken) < DEGREES_OF_HUE_THAT_RESEMBLE)
-  const harmonies = harmoniesOf(ofTheBack.hue, otherBackColour)
-
-  if (resembles(ofTheBack.hue))
-    return { accent: harmonies.find((harmony) => !resembles(harmony)), button: ofTheBack.hue }
-  return { accent: ofTheBack.hue, button: harmonies[0] }
+  const hues = {}
+  for (const back of backs) {
+    const worn = Object.values(hues)
+    const scheme = schemesOf(back).find(
+      (candidate) => !resembles(candidate.accent) && !worn.some((other) => lookAlike(candidate, other)),
+    )
+    if (!scheme) throw new Error(`${back.key}: every scheme of its back looks like another theme's`)
+    hues[back.key] = scheme
+  }
+  return hues
 }
 
-export function themeColours(back, tokens) {
-  const hues = themeHues(back, tokens)
+export function themeColours(hues, tokens) {
   const shade = (token, hue) => ({ ...oklch(tokens[token]), hue })
   const button = shade("--color-primary", hues.button)
   return {
@@ -156,25 +183,17 @@ export function themeColours(back, tokens) {
   }
 }
 
-function themedColours(back, tokens) {
-  const colours = themeColours(back, tokens)
+export function contrastFailures(key, hues, tokens) {
+  const colours = themeColours(hues, tokens)
   const lines = Object.entries(LINE_PERCENT_OF_ACCENT).map(([line, percent]) => [
     line,
     mix(colours["--color-accent"], percent / 100, tokens[LINE_GROUND]),
   ])
-  return { ...tokens, ...colours, ...Object.fromEntries(lines) }
-}
-
-function contrasts(back, tokens) {
-  const themed = themedColours(back, tokens)
+  const themed = { ...tokens, ...colours, ...Object.fromEntries(lines) }
   return TEXT_ON_FILL_PAIRS.map(([text, fill]) => ({
     ratio: contrast(themed[text], themed[fill]),
-    pair: `${back.key}: ${text} ${themed[text]} on ${fill} ${themed[fill]}`,
+    pair: `${key}: ${text} ${themed[text]} on ${fill} ${themed[fill]}`,
   }))
-}
-
-export function contrastFailures(back, tokens) {
-  return contrasts(back, tokens)
     .filter(({ ratio }) => ratio < CONTRAST_FLOOR)
     .map(({ pair, ratio }) => `${pair} is ${ratio.toFixed(2)}:1, under ${CONTRAST_FLOOR}:1`)
 }
@@ -199,7 +218,8 @@ export function menuThemesStylesheet(backs, tokensCss) {
   const unread = THEMED_TOKENS.filter((token) => !tokens[token])
   if (unread.length) throw new Error(`tokens.css states no six-digit colour for ${unread.join(", ")}`)
 
-  const failures = backs.flatMap((back) => contrastFailures(back, tokens))
+  const hues = themeHues(backs, tokens)
+  const failures = backs.flatMap(({ key }) => contrastFailures(key, hues[key], tokens))
   if (failures.length) throw Object.assign(new Error(failures.join("\n")), { failures })
 
   const lines = Object.entries(LINE_PERCENT_OF_ACCENT).map(([line, percent]) => [
@@ -209,7 +229,7 @@ export function menuThemesStylesheet(backs, tokensCss) {
   return [
     HEADER,
     rule("[data-menu-theme]", { ...Object.fromEntries(lines), ...tokensBuiltOnAThemedToken(tokensCss) }),
-    ...backs.map((back) => rule(`[data-menu-theme="${back.key}"]`, themeColours(back, tokens))),
+    ...backs.map((back) => rule(`[data-menu-theme="${back.key}"]`, themeColours(hues[back.key], tokens))),
     rule('[data-menu-theme="default"]', Object.fromEntries(THEMED_TOKENS.map((token) => [token, tokens[token]]))),
   ].join("\n")
 }
