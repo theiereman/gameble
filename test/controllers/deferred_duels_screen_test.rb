@@ -71,4 +71,25 @@ class DeferredDuelsScreenTest < ActionDispatch::IntegrationTest
     assert_select "#duel-board"
     assert_select "#duel-replay-heading", false
   end
+
+  test "a deferred duel that has ended still opens, without a time left to play" do
+    duel = accepted
+    first_option_lea = Game::DuelView.for(duel.reload, seat_of(duel, :challenger)).options.first
+    shoot(@lea, duel, card: first_option_lea.card, target: first_option_lea.target)
+    first_option = Game::DuelView.for(duel.reload, seat_of(duel, :opponent)).options.first
+    shoot(@hugo, duel, card: first_option.card, target: first_option.target)
+    duel.update_columns(state: "finished", ending: "life", result: "opponent", ended_at: Time.current, move_deadline_at: nil)
+    sign_in(@lea)
+
+    get duel_path(locale: :en, token: duel.token)
+    assert_response :success
+    assert_select "#duel-replay-heading"
+    assert_select ".duel-table__tag", "DEFERRED"
+    assert_select ".duel-table__note", false
+
+    post duel_seen_path(locale: :en, token: duel.token)
+    get duel_path(locale: :en, token: duel.token)
+    assert_response :success
+    assert_select ".duel-table__note", false
+  end
 end

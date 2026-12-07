@@ -7,7 +7,7 @@
   <%= content_tag name_tag, name, class: "duel-table__name" %>
   <% if board.deferred? %>
     <p class="duel-table__tag"><%= t("duels.shooting.deferred_tag") %></p>
-    <p class="duel-table__note"><%= t("duels.shooting.deferred_due", left: distance_of_time_in_words(Time.current, board.due_at)) %></p>
+    <% if board.due_at %><p class="duel-table__note"><%= t("duels.shooting.deferred_due", left: distance_of_time_in_words(Time.current, board.due_at)) %></p><% end %>
   <% elsif !board.practice %>
     <p class="duel-table__tag"><%= t("duels.shooting.live_tag") %></p>
   <% end %>
