@@ -36,7 +36,7 @@ The line of CAP-22 (spec) on menu themes, as replaced by the author's decisions 
   - the grey of secondary text: city_builder, war;
   - a silver close to running text: medieval, idle.
 - R5 (CAP-22): the primary button takes the back colour the accent does not use, and keeps the dark text it has today. Two exceptions:
-  - the seven dark blue and red themes of R4 use a lighter shade of their primary colour, #4096cb and #df6964, on which the dark text reaches 5.6:1;
+  - the seven dark blue and red themes of R4 use a lighter shade of their primary colour, #4096cb and #df6964, on which the button's dark text reaches at least 5.4:1;
   - city_builder, war, medieval and idle keep the original green button: a grey or silver button reads as disabled.
 - R6 (CAP-22): themes whose backs share colours look the same (the 43 backs have 16 primary colours). This is accepted; the picker tells them apart by the back and the name.
 - R7 (CAP-22): every theme meets the contrast floor of `DESIGN.md`, Colors: the accent as text on each ground of the interface, the text on an accent fill and the text on the primary button reach 4.5:1. An automated check runs over the whole catalogue of themes.
@@ -77,6 +77,14 @@ The catalogue of menu themes in `Game`, the read of which themes a player has un
 - Assumption: themes are static; none is animated.
 - Assumption: the picker is the sheet drawn on the mockup board "Sélecteur, sur Moi", opened from the Moi screen beside the card back.
 - Assumption: the back office keeps the original colours.
-- Open question: the hover and pressed shades of each theme's accent and primary button are not drawn; they must pass R7 too.
+- Open question: the hover and pressed shades of each theme's accent and primary button are not drawn. The export script derives them by one rule and refuses a shade under R7; the author judges them in entry 4.
 - Open question: on the horror theme the red button may read as a destructive action, and its accent is the colour of danger button text. Judged on the real screens when the theme is applied.
 - Open question: the mockup draws 9 of the 43 themes on a schematic screen; the others, and the duel and market screens, are first seen at build time.
+- Decision (2026-12-07, author): the themes' colours are a generated stylesheet, derived from the two colours of each set back by an export script with a check mode, as the pixel art is. The script's exceptions table is the one constant AD-25 asks for; no second catalogue of colours exists in Ruby.
+- Decision (2026-12-07): breakdown in six entries. Entry 1 is the tracer bullet: the choice, the column and the root attribute, proven end to end with the stylesheet by entry 3's system test. Entries 1 and 6 run side by side; entry 2 waits on 6, entry 3 on 1 and 2, the author's review (4) on 3, the sweep (5) on all.
+- Decision (2026-12-07): the contract entries 1, 2 and 3 share: an element carrying `data-menu-theme="<theme key>"` takes that theme's colours; the root element carries it for the active theme and carries nothing for the default; `data-menu-theme="default"` restores the original colours on the picker's tile; the picker dispatches `gameble:menu-theme-chosen` and the chrome listener of entry 1 sets the root attribute.
+- Assumption: the control border colour follows the accent with the panel lines.
+- Assumption: the standard capsule's blue, the particle colours and the chart series are not the accent and keep their colours; the author settles it in entry 4.
+- Assumption: the active menu theme is in the player's data export and in the notices that name the active card back.
+- Open question: in the native apps the picker's sheet is its own document; entry 1 keeps the root attribute in step with each rendered page, which is not tried in the apps yet.
+- Decision (2026-12-07, author): the breakdown is approved as written, and the epic keeps release 1.2.0 in the initiative's breakdown; the label does not matter.

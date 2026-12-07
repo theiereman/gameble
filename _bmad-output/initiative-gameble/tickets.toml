@@ -174,14 +174,6 @@ covers = ["CAP-20", "CAP-22"]
 after = [{ epic = 9, needs = "the back catalogue, the unlock rows and the active back (9.1), the unlocks (9.2) and the set backs drawn (9.3)" }, { epic = 24, needs = "the profile titles read from the tier rows (24.1)" }, { epic = 10, needs = "the profile and settings screen (10.4) the page sits beside" }]
 
 [[epic]]
-id = 25
-release = "1.2.0"
-slug = "epic-menu-themes"
-title = "Menu themes"
-covers = ["CAP-22"]
-after = [{ epic = 26, needs = "the Personalization page and its section pattern" }, { epic = 13, needs = "the set completion rows" }]
-
-[[epic]]
 id = 22
 release = "1.2.0"
 slug = "epic-exotic-cards"
@@ -435,3 +427,11 @@ slug = "epic-trade-threads-and-the-staff-queue"
 title = "Trade threads and the staff queue"
 covers = ["CAP-57", "CAP-58", "CAP-15", "CAP-14", "CAP-13", "CAP-10"]
 after = [{ epic = 54, needs = "the report subject (entry 8) and the name review states with ConfirmNameFlag and DismissNameFlag (entry 7)" }, { epic = 55, needs = "the war and its sweep, which the release entry assembles" }]
+
+[[epic]]
+id = 25
+release = "1.2.0"
+slug = "epic-menu-themes"
+title = "Menu themes"
+covers = ["CAP-22"]
+after = [{ epic = 9, needs = "the back catalogue's theme keys and the two colours of each set back (9.3)" }, { epic = 13, needs = "the complete set-tier rows (13.5)" }, { epic = 26, needs = "the back picker's tiles and its refusal (26.2)" }, { epic = 33, needs = "the Moi screen's customize panel and its bottom sheets (33.12)" }]
