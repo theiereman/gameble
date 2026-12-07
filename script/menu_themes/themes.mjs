@@ -1,5 +1,5 @@
 import { SET_BACK_DESIGNS } from "../pixel_art/set_back_designs.mjs"
-import { contrast, degreesApart, displayable, hex, oklch, turned } from "./oklch.mjs"
+import { contrast, degreesApart, displayable, hex, mostVividChroma, oklch, turned } from "./oklch.mjs"
 
 export { degreesApart, oklch }
 
@@ -7,10 +7,14 @@ export const THEME_BACKS = SET_BACK_DESIGNS.filter((design) => design.kind === "
 
 const GREY_CHROMA = 0.04
 const TRIAD_THEN_SPLIT_COMPLEMENT_THEN_COMPLEMENT = [120, -120, 150, -150, 180]
-const SQUARE_THEN_RECTANGLE_THEN_ANALOGOUS = [90, -90, 60, -60, 30, -30]
+const SQUARE_THEN_RECTANGLE = [90, -90, 60, -60]
+const DEGREES_A_SCHEME_DRIFTS_FROM_ITS_BACK = [0, 25, -25, 50, -50, 75, -75, 100, -100, 125, -125, 150, -150, 175]
 const DEGREES_FROM_A_HARMONY_WITHIN_WHICH_THE_OTHER_BACK_COLOUR_PICKS_IT = 30
 const DEGREES_OF_HUE_THAT_LOOK_ALIKE = 25
 const HUES_THAT_TURN_MUSTARD_AT_THE_LIGHTNESS_OF_THE_BUTTON = { from: 75, to: 119 }
+const HUES_THAT_TURN_BROWN_WHEN_DARK = { from: 25, to: 125 }
+const CHROMA_FROM_WHICH_A_COLOUR_IS_VIVID = 0.04
+const MOST_A_COLOUR_GAINS_IN_CHROMA = 1.3
 const HOVER_LIGHTNESS_GAIN = 0.08
 
 const ACCENT = "--color-accent"
@@ -72,8 +76,8 @@ export function tokenColours(tokensCss) {
 }
 
 function harmoniesOf(hue, otherBackColour) {
-  const [contrasting, closer] = [TRIAD_THEN_SPLIT_COMPLEMENT_THEN_COMPLEMENT, SQUARE_THEN_RECTANGLE_THEN_ANALOGOUS].map(
-    (harmonies) => harmonies.map((degrees) => turned(hue, degrees)),
+  const [contrasting, closer] = [TRIAD_THEN_SPLIT_COMPLEMENT_THEN_COMPLEMENT, SQUARE_THEN_RECTANGLE].map((harmonies) =>
+    harmonies.map((degrees) => turned(hue, degrees)),
   )
   if (otherBackColour.chroma < GREY_CHROMA) return [...contrasting, ...closer]
 
@@ -91,31 +95,46 @@ function harmoniesOf(hue, otherBackColour) {
 
 function schemesOf(back) {
   const backColours = [back.primary, back.secondary].map(oklch)
-  return backColours.flatMap((ofTheBack, at) => {
-    if (ofTheBack.chroma < GREY_CHROMA) return []
+  return DEGREES_A_SCHEME_DRIFTS_FROM_ITS_BACK.flatMap((drift) =>
+    backColours.flatMap((ofTheBack, at) => {
+      if (ofTheBack.chroma < GREY_CHROMA) return []
 
-    const harmonies = harmoniesOf(ofTheBack.hue, backColours[1 - at])
-    return [
-      ...harmonies.map((harmony) => ({ accent: ofTheBack.hue, button: harmony })),
-      ...harmonies.map((harmony) => ({ accent: harmony, button: ofTheBack.hue })),
-    ]
-  })
+      const hue = turned(ofTheBack.hue, drift)
+      const harmonies = harmoniesOf(hue, backColours[1 - at])
+      return [
+        ...harmonies.map((harmony) => ({ accent: hue, button: harmony })),
+        ...harmonies.map((harmony) => ({ accent: harmony, button: hue })),
+      ]
+    }),
+  )
 }
 
 const lookAlike = (scheme, other) =>
   ["accent", "button"].every((part) => degreesApart(scheme[part], other[part]) < DEGREES_OF_HUE_THAT_LOOK_ALIKE)
 
-export function themeHues(backs) {
-  const mustard = (hue) =>
-    hue > HUES_THAT_TURN_MUSTARD_AT_THE_LIGHTNESS_OF_THE_BUTTON.from &&
-    hue < HUES_THAT_TURN_MUSTARD_AT_THE_LIGHTNESS_OF_THE_BUTTON.to
+const within = (hue, hues) => hue > hues.from && hue < hues.to
+
+function dull(scheme, tokens) {
+  const wheel = wheelOfTheTheme(scheme)
+  const turnedHue = (token) => turnedColour(token, tokens, wheel).hue
+  return (
+    [scheme.accent, turnedHue("--color-panel"), turnedHue("--color-line")].some((hue) =>
+      within(hue, HUES_THAT_TURN_BROWN_WHEN_DARK),
+    ) ||
+    [scheme.button, turnedHue("--color-alert")].some((hue) =>
+      within(hue, HUES_THAT_TURN_MUSTARD_AT_THE_LIGHTNESS_OF_THE_BUTTON),
+    )
+  )
+}
+
+export function themeHues(backs, tokens) {
   const hues = {}
   for (const back of backs) {
     const worn = Object.values(hues)
     const scheme = schemesOf(back).find(
-      (candidate) => !mustard(candidate.button) && !worn.some((other) => lookAlike(candidate, other)),
+      (candidate) => !dull(candidate, tokens) && !worn.some((other) => lookAlike(candidate, other)),
     )
-    if (!scheme) throw new Error(`${back.key}: every scheme of its back looks like another theme's`)
+    if (!scheme) throw new Error(`${back.key}: every scheme of its back is dull or looks like another theme's`)
     hues[back.key] = scheme
   }
   return hues
@@ -158,8 +177,18 @@ function turnedColour(token, tokens, wheel) {
 
   const colour = oklch(tokens[token])
   const place = placeOnTheWheel(colour.hue, wheelOfTheTokens(tokens))
-  return { ...colour, hue: turned(wheel[place.from] + place.share * wheel[place.along], 0) }
+  const hue = turned(wheel[place.from] + place.share * wheel[place.along], 0)
+  if (!vivid(colour)) return { ...colour, hue }
+
+  const shareOfTheMostVivid = colour.chroma / mostVividChroma(colour)
+  const chroma = Math.min(
+    shareOfTheMostVivid * mostVividChroma({ ...colour, hue }),
+    colour.chroma * MOST_A_COLOUR_GAINS_IN_CHROMA,
+  )
+  return { ...colour, hue, chroma }
 }
+
+const vivid = (colour) => colour.chroma >= CHROMA_FROM_WHICH_A_COLOUR_IS_VIVID
 
 export function themeColours(hues, tokens) {
   const wheel = wheelOfTheTheme(hues)
@@ -205,16 +234,20 @@ export function menuThemesStylesheet(backs, tokensCss) {
   const unread = [ACCENT, BUTTON, BUTTON_HOVER, ...GROUNDS].filter((token) => !tokens[token])
   if (unread.length) throw new Error(`tokens.css states no six-digit colour for ${unread.join(", ")}`)
 
-  const hues = themeHues(backs)
+  const hues = themeHues(backs, tokens)
   const failures = backs.flatMap(({ key }) => contrastFailures(key, hues[key], tokens))
   if (failures.length) throw Object.assign(new Error(failures.join("\n")), { failures })
 
   const themed = themedTokens(tokens)
   const wheels = backs.map(({ key }) => wheelOfTheTheme(hues[key]))
-  const tooVividSomewhere = themed.filter(
-    (token) => token === BUTTON_HOVER || wheels.some((wheel) => !displayable(turnedColour(token, tokens, wheel))),
+  const fittedByTheScript = themed.filter((token) => token === BUTTON_HOVER || vivid(oklch(tokens[token])))
+  const turnedByTheBrowser = themed.filter((token) => !fittedByTheScript.includes(token))
+  const unshown = turnedByTheBrowser.filter((token) =>
+    wheels.some((wheel) => !displayable(turnedColour(token, tokens, wheel))),
   )
-  const turnedByTheBrowser = themed.filter((token) => !tooVividSomewhere.includes(token))
+  if (unshown.length)
+    throw new Error(`no screen shows ${unshown.join(", ")} at every hue; lower the chroma a colour is vivid from`)
+
   const wheelOf = (wheel) => Object.fromEntries(Object.keys(WHEEL).map((part) => [WHEEL[part], wheel[part]]))
   return [
     HEADER,
@@ -225,7 +258,7 @@ export function menuThemesStylesheet(backs, tokensCss) {
     ...backs.map((back, at) =>
       rule(`[data-menu-theme="${back.key}"]`, {
         ...wheelOf(wheels[at]),
-        ...only(themeColours(hues[back.key], tokens), tooVividSomewhere),
+        ...only(themeColours(hues[back.key], tokens), fittedByTheScript),
       }),
     ),
     rule('[data-menu-theme="default"]', only(tokens, themed)),

@@ -39,6 +39,8 @@ function linearRgb({ lightness, chroma, hue }) {
 
 export const displayable = (colour) => linearRgb(colour).every((channel) => channel >= -0.0005 && channel <= 1.0005)
 
+const CHROMA_NO_SCREEN_SHOWS = 0.5
+
 function mostVividDisplayable(colour) {
   if (displayable(colour)) return colour
 
@@ -50,6 +52,8 @@ function mostVividDisplayable(colour) {
   }
   return { ...colour, chroma: displayed }
 }
+
+export const mostVividChroma = (colour) => mostVividDisplayable({ ...colour, chroma: CHROMA_NO_SCREEN_SHOWS }).chroma
 
 export const hex = (colour) =>
   hexOf(linearRgb(mostVividDisplayable(colour)).map((channel) => encoded(Math.min(1, Math.max(0, channel)))))
