@@ -8,17 +8,17 @@ import {
   oklch,
   themeColours,
   themeHues,
+  themedTokens,
   tokenColours,
 } from "../../../script/menu_themes/themes.mjs"
 
 const HARMONIES = [30, 60, 90, 120, 150, 180]
 const A_DEGREE_LOST_TO_ROUNDING = 1.5
 const DEGREES_THAT_LOOK_ALIKE = 25
-const INTERFACE_COLOURS = ["--color-alert", "--color-danger-text", "--color-lime"]
 
 const tokens = tokenColours(tokensCss)
 const back = (key: string) => THEME_BACKS.find((candidate) => candidate.key === key)!
-const allHues = themeHues(THEME_BACKS, tokens)
+const allHues = themeHues(THEME_BACKS)
 const hues = (key: string) => allHues[key]
 const colours = (key: string) => themeColours(hues(key), tokens)
 const hueOf = (colour: string) => oklch(colour).hue
@@ -68,17 +68,6 @@ describe("the colours of a menu theme", () => {
     expect(hues("medieval").accent).toBeCloseTo(hueOf(back("medieval").secondary))
   })
 
-  it("put the back's hue on the button where it resembles an alert, a danger or a success, and never give such an accent", () => {
-    for (const key of ["souls_like", "horror", "farming"]) {
-      expect(hues(key).button, key).toBeCloseTo(hueOf(back(key).primary))
-    }
-    for (const key of keys) {
-      for (const token of INTERFACE_COLOURS) {
-        expect(degreesApart(hues(key).accent, hueOf(tokens[token])), `${key} and ${token}`).toBeGreaterThanOrEqual(20)
-      }
-    }
-  })
-
   it("give no button a yellow, which turns mustard at the button's lightness", () => {
     for (const key of keys) {
       expect(hues(key).button <= 75 || hues(key).button >= 119, `${key}: ${hues(key).button}`).toBe(true)
@@ -100,19 +89,47 @@ describe("the colours of a menu theme", () => {
   })
 
   it("leave the earlier themes as they are when a theme is added after them", () => {
-    expect(themeHues(THEME_BACKS.slice(0, 10), tokens)).toEqual(
+    expect(themeHues(THEME_BACKS.slice(0, 10))).toEqual(
       Object.fromEntries(keys.slice(0, 10).map((key) => [key, hues(key)])),
     )
   })
 
-  it("keep the lightness of the original accent and button, whatever the hue", () => {
+  it("turn every colour of the interface with the theme, at its own lightness, and leave the rarities and the goals alone", () => {
+    const turned = Object.keys(colours("rpg"))
+
+    expect(turned).toEqual(themedTokens(tokens))
+    expect(turned).toEqual(
+      expect.arrayContaining(["--color-lime", "--color-gold", "--color-alert", "--color-text", "--color-panel"]),
+    )
+    expect(turned.filter((token) => /rarity|iridescence|legendaire|goal/.test(token))).toEqual([])
+    expect(turned).not.toContain("--color-text-max")
     for (const key of keys) {
-      for (const token of ["--color-accent", "--color-accent-hi", "--color-accent-press", "--color-primary"]) {
+      for (const token of turned.filter((name) => name !== "--color-primary-hover")) {
         expect(oklch(colours(key)[token]).lightness, `${key} ${token}`).toBeCloseTo(oklch(tokens[token]).lightness, 1)
       }
+    }
+  })
+
+  it("give the accent and the button the hues of the scheme, the success green following the button", () => {
+    for (const key of keys) {
       expect(degreesApart(hueOf(colours(key)["--color-accent"]), hues(key).accent), key).toBeLessThan(
         A_DEGREE_LOST_TO_ROUNDING,
       )
+      expect(degreesApart(hueOf(colours(key)["--color-primary"]), hues(key).button), key).toBeLessThan(
+        A_DEGREE_LOST_TO_ROUNDING,
+      )
+      expect(degreesApart(hueOf(colours(key)["--color-lime"]), hues(key).button), key).toBeLessThan(6)
+    }
+  })
+
+  it("keep every other colour between the accent and the button, in the order the tokens have them", () => {
+    for (const key of keys) {
+      const [alert, gold] = ["--color-alert", "--color-gold"].map((token) => hueOf(colours(key)[token]))
+
+      for (const hue of [alert, gold]) {
+        expect(degreesApart(hue, hues(key).accent), key).toBeGreaterThan(20)
+        expect(degreesApart(hue, hues(key).button), key).toBeGreaterThan(10)
+      }
     }
   })
 
@@ -126,11 +143,12 @@ describe("the colours of a menu theme", () => {
     }
   })
 
-  it("draw the Souls-like theme in a turquoise accent and an orange button", () => {
+  it("draw the Souls-like theme in an orange accent and a turquoise button", () => {
     expect(colours("souls_like")).toMatchObject({
-      "--color-accent": "#5acdae",
-      "--color-primary": "#e27103",
-      "--color-primary-hover": "#fe8b33",
+      "--color-accent": "#eea06e",
+      "--color-primary": "#00ae8d",
+      "--color-primary-hover": "#00caa5",
+      "--color-lime": "#00dbb9",
     })
   })
 
@@ -141,16 +159,23 @@ describe("the colours of a menu theme", () => {
 
 describe("the menu themes' stylesheet", () => {
   const stylesheet = menuThemesStylesheet(THEME_BACKS, tokensCss)
+  const shared = stylesheet.slice(stylesheet.indexOf("[data-menu-theme] {"), stylesheet.indexOf('[data-menu-theme="'))
+  const ruleOf = (key: string) => stylesheet.match(new RegExp(`\\[data-menu-theme="${key}"\\] \\{[^}]*\\}`))![0]
 
-  it("has one rule per theme, on any element carrying the attribute", () => {
-    for (const { key } of THEME_BACKS) expect(stylesheet).toContain(`\n[data-menu-theme="${key}"] {`)
+  it("has one rule per theme, on any element carrying the attribute, stating where the theme turns the colour wheel", () => {
+    for (const key of keys) {
+      expect(ruleOf(key), key).toContain(`--menu-theme-accent-hue: ${Math.round(hues(key).accent * 10) / 10};`)
+      expect(ruleOf(key), key).toContain(`--menu-theme-button-hue: ${Math.round(hues(key).button * 10) / 10};`)
+    }
   })
 
-  it("derives the lines from the accent and restates the tokens built on them, before any theme's rule", () => {
-    const shared = stylesheet.slice(stylesheet.indexOf("[data-menu-theme] {"), stylesheet.indexOf('[data-menu-theme="'))
+  it("lets the browser turn the colours every hue can show, and restates the tokens built on a turned colour, before any theme's rule", () => {
+    const panel = oklch(tokens["--color-panel"])
 
-    expect(shared).toContain("--color-line: color-mix(in srgb, var(--color-accent) 32%, var(--color-ground));")
-    expect(shared.indexOf("--color-ground:")).toBeLessThan(shared.indexOf("--color-line:"))
+    expect(shared).toContain(
+      `--color-panel: oklch(${(panel.lightness * 100).toFixed(2)}% ${panel.chroma.toFixed(4)} calc(`,
+    )
+    expect(shared).toContain("--color-accent: oklch(")
     for (const token of [
       "--top-bar-rule",
       "--ticker-rule",
@@ -161,56 +186,42 @@ describe("the menu themes' stylesheet", () => {
       expect(shared).toContain(tokensCss.match(new RegExp(`${token}: .*;`))![0])
     }
     expect(shared).toContain(tokensCss.match(/--release-note-scanline: .*;/)![0])
+    expect(shared).toContain("--color-chart-threshold: var(--color-alert);")
   })
 
-  it("restores every original colour on the default theme, after the rule that derives the lines", () => {
-    const restored = stylesheet.slice(stylesheet.indexOf('[data-menu-theme="default"] {'))
-
-    for (const token of [
-      "--color-accent",
-      "--color-accent-hi",
-      "--color-accent-press",
-      "--color-primary",
-      "--color-primary-hover",
-      "--color-line",
-      "--color-line-soft",
-      "--color-line-deep",
-      "--color-backdrop",
-      "--color-ground",
-      "--color-steam-bar",
-      "--color-panel",
-      "--color-panel-sunken",
-      "--color-panel-raised",
-      "--color-input",
-    ]) {
-      expect(restored).toContain(`${token}: ${tokens[token]};`)
-    }
-    expect(stylesheet.indexOf('[data-menu-theme="default"] {')).toBeGreaterThan(
-      stylesheet.indexOf("[data-menu-theme] {"),
-    )
-  })
-
-  it("gives the grounds and the panels the accent's hue, at the lightness and the vividness they have in the tokens", () => {
-    const shared = stylesheet.slice(stylesheet.indexOf("[data-menu-theme] {"), stylesheet.indexOf('[data-menu-theme="'))
-    const panel = oklch(tokens["--color-panel"])
-
-    expect(shared).toContain(
-      `--color-panel: oklch(${(panel.lightness * 100).toFixed(2)}% ${panel.chroma.toFixed(4)} var(--menu-theme-hue));`,
-    )
+  it("states in each theme's rule the colours too vivid for some hue, as the script fitted them", () => {
+    expect(shared).not.toMatch(/--color-(primary|primary-hover|lime|gold|alert):/)
     for (const key of keys) {
-      expect(stylesheet, key).toContain(`--menu-theme-hue: ${Math.round(hues(key).accent)};\n}\n\n[data-menu-theme="`)
+      for (const token of [
+        "--color-primary",
+        "--color-primary-hover",
+        "--color-lime",
+        "--color-gold",
+        "--color-alert",
+      ]) {
+        expect(ruleOf(key), `${key} ${token}`).toMatch(new RegExp(`${token}: #[0-9a-f]{3,6};`))
+      }
     }
   })
 
-  it("never changes the text colours of an accent fill and of the button", () => {
-    expect(stylesheet).not.toMatch(/--color-(on-accent|on-lime|text|text-bright|muted):/)
+  it("restores every original colour on the default theme, after every other rule", () => {
+    const restored = ruleOf("default")
+
+    for (const token of themedTokens(tokens)) expect(restored, token).toMatch(new RegExp(`${token}: #[0-9a-f]{3,6};`))
+    expect(restored).toContain(`--color-accent: ${tokens["--color-accent"]};`)
+    expect(restored).toContain(`--color-panel: ${tokens["--color-panel"]};`)
+    expect(stylesheet.trimEnd().endsWith(restored)).toBe(true)
+  })
+
+  it("never states a rarity, an iridescence or a goal colour", () => {
+    expect(stylesheet).not.toMatch(/--color-(rarity|iridescence|goal|plate-legendaire)[\w-]*:/)
   })
 
   it("refuses a theme under the floor, naming the theme and the pair", () => {
-    const whiteOnTheButton = tokensCss.replace(/--color-on-lime: #[0-9a-f]{6};/, "--color-on-lime: #ffffff;")
+    const darkTextOnTheGrounds = tokensCss.replace(/--color-muted: #[0-9a-f]{6};/, "--color-muted: #4a5560;")
 
-    expect(() => menuThemesStylesheet([back("souls_like")], whiteOnTheButton)).toThrow(
-      "souls_like: --color-on-lime #ffffff on --color-primary #e27103 is 3.18:1, under 4.5:1",
+    expect(() => menuThemesStylesheet([back("souls_like")], darkTextOnTheGrounds)).toThrow(
+      /souls_like: --color-muted #[0-9a-f]{6} on --color-panel-raised #[0-9a-f]{6} is \d\.\d\d:1, under 4\.5:1/,
     )
   })
 })

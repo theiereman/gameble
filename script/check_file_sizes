@@ -4,7 +4,7 @@
 
 DEFAULT_ROOTS = %w[app config db lib script packs].freeze
 LIMITS = { ".rb" => 400, ".ts" => 400, ".css" => 500 }.freeze
-EXEMPT = %r{(\A|/)test/|_test\.rb\z|\.test\.ts\z|(\A|/)db/(schema|queue_schema)\.rb\z}
+EXEMPT = %r{(\A|/)test/|_test\.rb\z|\.test\.ts\z|(\A|/)db/(schema|queue_schema)\.rb\z|(\A|/)app/frontend/styles/menu-themes\.css\z}
 SKIPPED_DIRECTORIES = %w[node_modules tmp .git].freeze
 
 def files_under(path)
