@@ -7,7 +7,7 @@ paradigm: 'modular monolith with an operations layer'
 scope: 'gameble as a whole: one Rails application, its four domains, its web layer, the Steam import, the deployment, the market release, the duels release, market volume, the duel beta and the social release.'
 status: final
 created: '2026-10-02'
-updated: '2026-12-02'
+updated: '2026-12-07'
 binds: [CAP-1, CAP-2, CAP-3, CAP-4, CAP-5, CAP-6, CAP-7, CAP-8, CAP-9, CAP-10, CAP-11, CAP-12, CAP-13, CAP-14, CAP-15, CAP-16, CAP-17, CAP-18, CAP-19, CAP-20, CAP-21, CAP-22, CAP-23, CAP-25, CAP-27, CAP-28, CAP-29, CAP-30, CAP-31, CAP-32, CAP-33, CAP-34, CAP-35, CAP-36, CAP-37, CAP-38, CAP-39, CAP-40, CAP-41, CAP-42, CAP-44, CAP-45, CAP-46, CAP-47, CAP-48, CAP-49, CAP-50, CAP-51, CAP-52, CAP-53, CAP-54, CAP-55, CAP-56, CAP-57, CAP-58]
 sources:
   - ../spec-gameble/spec-gameble.md
@@ -305,9 +305,10 @@ graph TD
 - **Binds:** CAP-20, CAP-22, CAP-23
 - **Prevents:** two catalogues of backs; unlocks granted from several places; a back or a title duplicated per season.
 - **Amended 2026-11-23:** profile titles leave this decision: they are job titles on stored grades (AD-64). Menu themes and the active theme stay as written.
+- **Amended 2026-12-07:** a menu theme per theme set, held on that set's `complete` row, replaces the themes held on counts of 3, 10 and 25 complete sets (author).
 - **Rule:**
   - The back catalogue is one constant in `Game`: each back has a key, an exported asset file and an unlock rule. Adding a back is a commit. A set's back unlocks on that set's back tier, once: in each season, the first of the set's tiers whose required count is at least half its distinct cards (`gold` in seasons published before the table). The seasons it was earned in are read from the player's rows of that tier of that set, and the active back records the season whose mark it wears.
-  - Menu themes (CAP-22) are read from the player's set-tier rows, not stored as unlocks: a theme when the player's distinct set kinds and keys with a `complete` row reach its count. The active menu theme is a column of `game_player_states`; a theme's accent colours are one constant in code, contrast checked. Profile titles are AD-64's.
+  - Menu themes (CAP-22) are read from the player's set-tier rows, not stored as unlocks: one theme per theme key of the back catalogue, held when the player has a `complete` row for a set of kind `theme` and that key, in any season. The active menu theme is a column of `game_player_states`, read as the default theme when its theme is not held, as the active back is. A theme's colours (accent and primary button, with their hover and pressed shades) are one constant in code keyed by theme key, derived from the two colours of the set's back and contrast checked by a test over every key; panel lines derive from the accent in the stylesheet. The layout names the active theme on the root element; server HTML carries no colour. Profile titles are AD-64's.
   - Unlocks are rows per player and back, unique. The active back is a column of the player's `game_player_states` row. Every account has `standard`.
   - Unlocks are granted only by `Game` handlers on events (AD-10), and by one administrator operation run from the console that grants a back to a group of players, one player per transaction.
   - An unlock is announced by the opening's response (AD-23) or the private stream (AD-13).

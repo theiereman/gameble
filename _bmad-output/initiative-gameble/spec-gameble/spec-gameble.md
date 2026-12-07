@@ -196,7 +196,7 @@ gameble is an open-source passion project, and the game its author wants to play
   - **intent:** A player can see which of their friends are around.
   - **success:** Friends see each other's status: online, current activity, or last seen. A private friend (CAP-8) shows "profil privé" instead, and never counts among those online. The friends menu item shows how many friends are online.
 - **CAP-22**
-  - **intent:** A player wears a job title that marks the place their long-term investment and feats have earned them in the Brotherhood's hierarchy, and dresses their menus with a rare theme.
+  - **intent:** A player wears a job title that marks the place their long-term investment and feats have earned them in the Brotherhood's hierarchy, and dresses their menus in the colours of a theme set they completed.
   - **success:**
     - Five services (Archives, Bourse, Échanges, Exploration, Stratégie) each measure one activity and give five grades; grades 2 to 5 and a seat per service carry a job title, from "Cartographe junior" to "Responsable de l'Exploration" and "Direction de l'Exploration" (`brotherhood-titles.md`, author, 2026-11-23).
     - A grade needs a percentile of the service's activity among active members and a floor of days of service; the top grade also needs the service's feat. Thresholds float with the population and a grade never drops.
@@ -204,7 +204,7 @@ gameble is an open-source passion project, and the game its author wants to play
     - At each season publication, each service's number one over the season that ended, from grade 3, takes the service's seat on the Comité de direction until the next publication.
     - Staff wear "Conservateur des Archives" (administrator) or "Officier" (moderator), or their post. Titles carry no grammatical agreement and the Brotherhood never addresses a player by one.
     - The title shows alone on the profile, in the feed and in trades; the player may hide it. Clicking it opens the service star: percentile, post and figure per service, visible as the profile is (CAP-8). The player alone sees the next grade's conditions and their performance metrics.
-    - Completing 3, 10 and 25 sets, of any kind, unlocks a menu theme each: an accent colour applied to the interface, with contrast checked. Only the player sees it.
+    - Completing a theme set at 100 % unlocks that set's menu theme: the accent colour, the panel lines and the primary button take the colours of the set's card back, with contrast checked. Hall of fame sets have none. The player picks one active theme; only the player sees it (author, 2026-12-07).
 - **CAP-23**
   - **intent:** When a new season is published, a returning player receives the Brotherhood's seasonal allocation: the tiers they reached in the season that ended, the card backs and achievements they unlocked in it, and their tiers in the next season.
   - **success:**

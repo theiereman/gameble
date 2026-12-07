@@ -72,7 +72,7 @@ The catalogue of menu themes in `Game`, the read of which themes a player has un
 - Decision (2026-12-07, author): R3 to R6 as written: the accent rule and its 18 exceptions, the panel lines following the accent, the primary button in the back's other colour with its two exceptions, identical-looking themes accepted, no theme for hall of fame sets.
 - Source conflict: the spec line of CAP-22 and the rule of AD-25 still state the 3, 10 and 25 counts.
 - Decision (2026-12-07, author): R1 and R2 win.
-- Unknown: the spec line and AD-25 are not amended yet; both are, to R1 and R2, before inception. `DESIGN.md` and `EXPERIENCE.md` (Menu theme picker) are updated from the mockup at the same time.
+- Decision (2026-12-07, author): the spec line of CAP-22, AD-25, and the Menu theme picker entries of `DESIGN.md` and `EXPERIENCE.md` were amended to R1 to R9 the same day.
 - Assumption: a set completed in any season unlocks its theme, and the theme stays unlocked afterwards.
 - Assumption: themes are static; none is animated.
 - Assumption: the picker is the sheet drawn on the mockup board "Sélecteur, sur Moi", opened from the Moi screen beside the card back.
