@@ -1,5 +1,5 @@
 export type Colours = Record<string, string>
-export type Scheme = { ground: number; tint: number; accent: number; button: number }
+export type Scheme = { accent: number; tint: number; button: number }
 
 export const THEME_KEYS: string[]
 export const THEME_SCHEMES: Record<string, Scheme>

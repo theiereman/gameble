@@ -15,8 +15,11 @@ import {
 const A_DEGREE_LOST_TO_ROUNDING = 1.5
 const DEGREES_THAT_LOOK_ALIKE = 25
 const DEGREES_THAT_ARE_NEIGHBOURS = 40
-const GROUNDS_APART = { degrees: 30, tint: 0.6 }
+const TINTS_APART = 0.6
 const YELLOWS = { from: 85, to: 110 }
+const ACCENT_FAMILY = ["--color-ground", "--color-panel", "--color-panel-raised", "--color-text", "--color-accent-hi"]
+const LINES = ["--color-line", "--color-line-soft", "--color-line-deep"]
+const BUTTON_FAMILY = ["--color-lime", "--color-gold", "--color-alert", "--color-live-red", "--color-danger-text"]
 
 const tokens = tokenColours(tokensCss)
 const keys = THEME_KEYS
@@ -24,8 +27,10 @@ const scheme = (key: string) => THEME_SCHEMES[key]
 const colours = (key: string) => themeColours(scheme(key), tokens)
 const hueOf = (colour: string) => oklch(colour).hue
 const lightnessOf = (colour: string) => oklch(colour).lightness
+const chromaOf = (colour: string) => oklch(colour).chroma
+const ahead = (hue: number, of: number) => (hue - of + 360) % 360
 const pairs = keys.flatMap((key, at) => keys.slice(at + 1).map((other) => [key, other]))
-const apart = (part: "ground" | "accent" | "button", key: string, other: string) =>
+const apart = (part: "accent" | "button", key: string, other: string) =>
   degreesApart(scheme(key)[part], scheme(other)[part])
 const yellow = (hue: number) => hue >= YELLOWS.from && hue <= YELLOWS.to
 
@@ -43,20 +48,43 @@ describe("the colours of a menu theme", () => {
     }
   })
 
-  it("set on different grounds two themes whose accents and buttons are neighbours", () => {
+  it("tint differently the grounds of two themes whose accents and buttons are neighbours", () => {
     for (const [key, other] of pairs) {
       if (Math.max(apart("accent", key, other), apart("button", key, other)) >= DEGREES_THAT_ARE_NEIGHBOURS) continue
 
-      const groundsApart =
-        apart("ground", key, other) >= GROUNDS_APART.degrees ||
-        Math.abs(scheme(key).tint - scheme(other).tint) >= GROUNDS_APART.tint
-      expect(groundsApart, `${key} and ${other}`).toBe(true)
+      expect(Math.abs(scheme(key).tint - scheme(other).tint), `${key} and ${other}`).toBeGreaterThanOrEqual(TINTS_APART)
     }
   })
 
-  it("keep the accent and the button of a theme 30 degrees apart", () => {
+  it("turn the accent's family as one piece: grounds, lines and texts stay around the accent as they do in the tokens", () => {
     for (const key of keys) {
-      expect(degreesApart(scheme(key).accent, scheme(key).button), key).toBeGreaterThanOrEqual(30)
+      for (const token of [...ACCENT_FAMILY, ...LINES].filter((name) => chromaOf(colours(key)[name]) > 0.01)) {
+        const fromTheAccent = ahead(hueOf(colours(key)[token]), scheme(key).accent)
+        const inTheTokens = ahead(hueOf(tokens[token]), hueOf(tokens["--color-accent"]))
+
+        expect(degreesApart(fromTheAccent, inTheTokens), `${key} ${token}`).toBeLessThan(12)
+        expect(lightnessOf(colours(key)[token]), `${key} ${token}`).toBeCloseTo(lightnessOf(tokens[token]), 1)
+      }
+    }
+  })
+
+  it("turn the button's family as one piece: success, gold, alert and danger follow the button as they do in the tokens", () => {
+    for (const key of keys) {
+      for (const token of BUTTON_FAMILY) {
+        const fromTheButton = ahead(hueOf(colours(key)[token]), scheme(key).button)
+        const inTheTokens = ahead(hueOf(tokens[token]), hueOf(tokens["--color-primary"]))
+
+        expect(degreesApart(fromTheButton, inTheTokens), `${key} ${token}`).toBeLessThan(6)
+      }
+    }
+  })
+
+  it("keep the button's family off the accent: no signal colour takes the accent's hue", () => {
+    for (const key of keys) {
+      const buttonAheadOfTheAccent = ahead(scheme(key).button, scheme(key).accent)
+
+      expect(buttonAheadOfTheAccent, key).toBeGreaterThanOrEqual(125)
+      expect(buttonAheadOfTheAccent, key).toBeLessThanOrEqual(335)
     }
   })
 
@@ -64,40 +92,31 @@ describe("the colours of a menu theme", () => {
     const yellowAccents = keys.filter((key) => yellow(scheme(key).accent))
     const yellowButtons = keys.filter((key) => yellow(scheme(key).button))
 
-    expect(yellowAccents.length).toBeGreaterThanOrEqual(5)
+    expect(yellowAccents.length).toBeGreaterThanOrEqual(3)
     expect(yellowButtons.length).toBeGreaterThanOrEqual(5)
     for (const key of yellowAccents) expect(lightnessOf(colours(key)["--color-accent"]), key).toBeGreaterThan(0.86)
     for (const key of yellowButtons) expect(lightnessOf(colours(key)["--color-primary"]), key).toBeGreaterThan(0.8)
   })
 
   it("lighten no colour that is not near yellow, and no dark colour", () => {
-    expect(lightnessOf(colours("metroidvania")["--color-accent"])).toBeCloseTo(lightnessOf(tokens["--color-accent"]), 2)
-    expect(lightnessOf(colours("metroidvania")["--color-primary"])).toBeCloseTo(
-      lightnessOf(tokens["--color-primary"]),
-      2,
-    )
+    expect(lightnessOf(colours("fighting")["--color-accent"])).toBeCloseTo(lightnessOf(tokens["--color-accent"]), 2)
+    expect(lightnessOf(colours("fighting")["--color-primary"])).toBeCloseTo(lightnessOf(tokens["--color-primary"]), 2)
     for (const key of keys) {
       expect(lightnessOf(colours(key)["--color-on-lime"]), key).toBeCloseTo(lightnessOf(tokens["--color-on-lime"]), 1)
     }
   })
 
-  it("give the grounds, the lines and the texts the hue of the scheme's ground, at their own lightness", () => {
-    for (const key of keys.filter((candidate) => scheme(candidate).tint >= 1)) {
-      for (const token of ["--color-panel", "--color-panel-raised", "--color-line", "--color-text"]) {
-        expect(degreesApart(hueOf(colours(key)[token]), scheme(key).ground), `${key} ${token}`).toBeLessThan(8)
-        expect(lightnessOf(colours(key)[token]), `${key} ${token}`).toBeCloseTo(lightnessOf(tokens[token]), 1)
-      }
-    }
-  })
-
-  it("tint the grounds as much as the scheme says: a pale scheme is nearly grey, a deep one clearly coloured", () => {
-    const chromaOfThePanel = (key: string) => oklch(colours(key)["--color-panel"]).chroma
-    const original = oklch(tokens["--color-panel"]).chroma
+  it("tint the grounds as much as the scheme says, and leave the lines a dim shade of the accent whatever the tint", () => {
+    const original = chromaOf(tokens["--color-panel"])
 
     expect(scheme("horror").tint).toBeLessThan(0.5)
-    expect(chromaOfThePanel("horror")).toBeLessThan(original * 0.5)
-    expect(scheme("cyberpunk").tint).toBeGreaterThanOrEqual(2)
-    expect(chromaOfThePanel("cyberpunk")).toBeGreaterThan(original * 1.7)
+    expect(chromaOf(colours("horror")["--color-panel"])).toBeLessThan(original * 0.5)
+    expect(scheme("fighting").tint).toBeGreaterThan(1.8)
+    expect(chromaOf(colours("fighting")["--color-panel"])).toBeGreaterThan(original * 1.7)
+    for (const key of keys) {
+      expect(chromaOf(colours(key)["--color-line-deep"]), key).toBeGreaterThan(0.06)
+      expect(chromaOf(colours(key)["--color-line"]), key).toBeGreaterThan(0.03)
+    }
   })
 
   it("turn every colour of the interface with the theme, and leave the rarities and the goals alone", () => {
@@ -111,7 +130,7 @@ describe("the colours of a menu theme", () => {
     expect(turned).not.toContain("--color-text-max")
   })
 
-  it("give the accent and the button the hues of the scheme, the success green following the button", () => {
+  it("give the accent and the button the hues of the scheme", () => {
     for (const key of keys) {
       expect(degreesApart(hueOf(colours(key)["--color-accent"]), scheme(key).accent), key).toBeLessThan(
         A_DEGREE_LOST_TO_ROUNDING,
@@ -119,14 +138,13 @@ describe("the colours of a menu theme", () => {
       expect(degreesApart(hueOf(colours(key)["--color-primary"]), scheme(key).button), key).toBeLessThan(
         A_DEGREE_LOST_TO_ROUNDING,
       )
-      expect(degreesApart(hueOf(colours(key)["--color-lime"]), scheme(key).button), key).toBeLessThan(6)
     }
   })
 
   it("make a vivid colour as vivid as its new hue allows, by at most a third more", () => {
-    const vividness = (key: string, token: string) => oklch(colours(key)[token]).chroma / oklch(tokens[token]).chroma
+    const vividness = (key: string, token: string) => chromaOf(colours(key)[token]) / chromaOf(tokens[token])
 
-    expect(vividness("rhythm", "--color-accent")).toBeGreaterThan(1.1)
+    expect(vividness("deckbuilder", "--color-accent")).toBeGreaterThan(1.1)
     for (const key of keys) {
       for (const token of ["--color-accent", "--color-primary", "--color-lime"]) {
         expect(vividness(key, token), `${key} ${token}`).toBeLessThan(1.32)
@@ -144,13 +162,14 @@ describe("the colours of a menu theme", () => {
     }
   })
 
-  it("draw the Souls-like theme in an ember orange accent and a red button on ash grounds", () => {
+  it("draw the Souls-like theme in ember orange on ash grounds, with bronze lines and a red button", () => {
     expect(colours("souls_like")).toMatchObject({
-      "--color-accent": "#f59e51",
-      "--color-primary": "#fe4b4b",
-      "--color-primary-hover": "#ff837c",
-      "--color-lime": "#ff9e9c",
-      "--color-panel": "#18191e",
+      "--color-accent": "#f59d5e",
+      "--color-primary": "#fe485a",
+      "--color-primary-hover": "#ff8285",
+      "--color-lime": "#ff9da1",
+      "--color-panel": "#1c1915",
+      "--color-line-deep": "#925926",
     })
   })
 
