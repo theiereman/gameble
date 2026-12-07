@@ -1,5 +1,6 @@
 /* Application stylesheet, served by Vite. Values come from the tokens, never raw. */
 @import "../styles/tokens.css";
+@import "../styles/menu-themes.css";
 @import "../styles/fonts.css";
 @import "../styles/shell.css";
 @import "../styles/shell-top-bar.css";
