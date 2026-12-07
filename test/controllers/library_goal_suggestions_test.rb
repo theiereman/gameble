@@ -177,8 +177,9 @@ class LibraryGoalSuggestionsTest < ActionDispatch::IntegrationTest
     # avatar; the player's own sets, read once with their Steam library set,
     # and goals; the goal and custom set capacities; with no goal, the sets suggested, their standings and the
     # themes' names; the market settings in force; and the player's duels
-    # in progress for the tab bar; the Grand Inventaire tile's found and total.
-    assert_equal 30, suggested_forty
+    # in progress for the tab bar; the Grand Inventaire tile's found and total;
+    # the active menu theme.
+    assert_equal 31, suggested_forty
 
     add(kind: "theme", key: "theme-1")
     one = count_queries { get library_path(locale: :en) }

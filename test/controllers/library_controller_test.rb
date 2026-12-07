@@ -1230,9 +1230,9 @@ class LibraryControllerTest < ActionDispatch::IntegrationTest
     forty = count_queries { get_in_progress }
     assert_equal 6, tiles.size
     assert_equal three, forty
-    # Player lookup, season; the standings, the sets named, their cards and
+    # Player lookup, the active menu theme, season; the standings, the sets named, their cards and
     # the faces of those shown; the themes' names; the player's goals.
-    assert_equal 8, forty
+    assert_equal 9, forty
     link = see_all.sole
     assert_equal [ "See all", "See all, sets in progress", "/en/library/sets?state%5B%5D=in_progress" ], [ link.text.squish, link["aria-label"], link["href"] ]
     assert_select "a.button--secondary, .set-more", false
