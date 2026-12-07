@@ -1,4 +1,4 @@
-<%# locals: (owner:, title:, season:, summary:, card_total:, achievements:, relation:, owner_title: nil, editing: false) %>
+<%# locals: (owner:, title:, season:, summary:, card_total:, achievements:, relation:, owner_title: nil, editing: false, name_editable: false) %>
 <%= render PanelComponent.new(tag: :header, brackets: true, class: "profile-band") do %>
   <div class="profile-band__who">
     <% if editing %>
@@ -16,6 +16,11 @@
       <div class="profile-band__name-row">
         <%= content_tag :h1, title, id: "profile-heading", class: "profile-band__name" %>
         <%= supporter_badge(owner) %>
+        <% if name_editable %>
+          <%= tag.a(**bottom_sheet_opener("me-name-sheet", page: me_sheet_path(:name)).deep_merge(aria: { label: t("own_profiles.show.change_name") }), class: "profile-band__name-edit") do %>
+            <%= pixel_icon("pencil", class: "profile-band__avatar-pencil") %>
+          <% end %>
+        <% end %>
       </div>
       <%= active_title_tag(owner_title, class_name: "profile-band__title") %>
       <%= render "public_profiles/action", owner:, title:, relation: relation unless editing %>

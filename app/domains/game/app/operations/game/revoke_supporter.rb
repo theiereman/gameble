@@ -14,7 +14,7 @@ module Game
         player.lock!("FOR NO KEY UPDATE")
         staff = Accounts::Player.lock("FOR SHARE").find_by(id: staff.id)
         step permitted(staff, player)
-        PlayerState.where(player_id: player.id).update_all(supporter_at: nil, updated_at: now)
+        PlayerState.where(player_id: player.id).update_all(supporter_at: nil, avatar_animated: false, updated_at: now)
         step publish(SupporterRevoked.new(data: { player_id: player.id, staff_id: staff.id }), stream_name: stream_name(player.id))
         player
       end

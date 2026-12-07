@@ -22,6 +22,15 @@ class Game::RevokeSupporterTest < ActiveSupport::TestCase
     assert Game::SupporterStatus.call(@player)
   end
 
+  test "removing the badge turns the avatar's animation off" do
+    grant
+    Game::SetAvatarAnimation.new.call(player: @player, animated: true).value!
+
+    revoke.value!
+
+    assert_not Game::AnimatedAvatar.call(@player)
+  end
+
   test "a player without the badge is refused" do
     assert_no_difference -> { events } do
       assert_equal :supporter_not_granted, revoke.failure

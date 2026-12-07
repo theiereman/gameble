@@ -2072,6 +2072,24 @@ fr:
         pages_label: "Autres titres"
         empty: "Aucun titre pour l'instant. Atteignez un palier d'un set, ou complétez-le, pour en gagner un."
   own_profiles:
+    avatar_animation:
+      become_supporter: "(devenir VIP sur Tipeee, nouvel onglet)"
+      hint: "Votre avatar s'anime partout où il apparaît, pour vous comme pour les autres joueurs."
+      label: "Avatar animé"
+      "off": "Désactivé"
+      "on": "Activé"
+      reserved: "Réservé aux membres VIP : devenez VIP pour animer votre avatar."
+    avatar_preview:
+      hint: "Aperçu aux tailles réelles du jeu."
+      size: "%{size} px"
+    name_sheet:
+      heading: "Pseudo"
+      intro: "Le nom que les autres joueurs voient sur votre profil, dans le fil et dans les échanges."
+      limit:
+        zero: "%{count} caractère au plus."
+        one: "%{count} caractère au plus."
+        other: "%{count} caractères au plus."
+      save: "Enregistrer"
     avatar_sheet:
       heading: "Avatar"
       intro: "Votre portrait sur votre profil, dans les échanges et à côté de votre nom."
@@ -2087,6 +2105,7 @@ fr:
       title_label: "Titre"
       all_achievements: "Tout voir"
       change_avatar: "Changer d'avatar"
+      change_name: "Changer de pseudo"
   average_price:
     basis:
       zero: "Fondé sur %{count} vente"
@@ -2514,9 +2533,6 @@ fr:
       session:
         label: "Session"
         sign_out: "Se déconnecter"
-      name:
-        label: "Nom"
-        save: "Enregistrer"
       sign_ins:
         label: "Connexions"
         link_steam: "Lier Steam"
@@ -5833,6 +5849,7 @@ fr:
       back_locked: "Ce dos de carte est encore verrouillé."
       theme_locked: "Ce thème de menu est encore verrouillé."
       avatar_locked: "Cet avatar est encore verrouillé."
+      supporter_required: "Les avatars animés sont réservés aux joueurs VIP."
       unknown_avatar: "Cet avatar n'existe pas."
       unknown_link: "Ce lien n'existe pas."
       profile_not_found: "Ce profil est introuvable."

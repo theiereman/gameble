@@ -7,6 +7,8 @@ module Game
 
       def icon = "avatar-#{key.dasherize}"
 
+      def animated_icon = "#{icon}-animated"
+
       def default? = key == DEFAULT
 
       def free? = achievement.nil? && !administrator_only

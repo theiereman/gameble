@@ -1,0 +1,22 @@
+<%# locals: (supporter:, animated:) %>
+<div class="me-animation">
+  <div class="me-animation__text">
+    <p class="me-animation__label">
+      <span id="me-animation-label"><%= t(".label") %></span>
+      <%= supporter_badge_tag(compact: true) %>
+    </p>
+    <p id="me-animation-hint" class="me-animation__hint"><%= t(supporter ? ".hint" : ".reserved") %></p>
+  </div>
+  <% if supporter %>
+    <%= form_with url: personalization_avatar_animation_path, method: :patch, class: "me-animation__form" do %>
+      <div class="segmented" role="group" aria-labelledby="me-animation-label" aria-describedby="me-animation-hint">
+        <% { "on" => true, "off" => false }.each do |choice, value| %>
+          <%= tag.button t(".#{choice}"), type: :submit, name: "animated", value: choice, class: "segmented__option", aria: { pressed: (animated == value).to_s } %>
+        <% end %>
+      </div>
+    <% end %>
+  <% else %>
+    <%= donation_link_to safe_join([ pixel_icon("lock", class: "me-animation__lock"), t(".off") ]), class: "button button--secondary me-animation__locked",
+          hint: t(".become_supporter"), aria: { describedby: "me-animation-label me-animation-hint" } %>
+  <% end %>
+</div>

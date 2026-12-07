@@ -2522,6 +2522,7 @@ en:
       back_locked: This card back is still locked.
       theme_locked: This menu theme is still locked.
       avatar_locked: This avatar is still locked.
+      supporter_required: Animated avatars are for VIP players.
       unknown_avatar: This avatar does not exist.
       unknown_link: This link does not exist.
       profile_not_found: That profile could not be found.
@@ -5101,14 +5102,32 @@ en:
       title: Legal notice and privacy
       updated: 'Last updated: 7 December 2026'
   own_profiles:
+    avatar_animation:
+      become_supporter: "(become VIP on Tipeee, new tab)"
+      hint: Your avatar moves wherever it appears, for you and for the other players.
+      label: Animated avatar
+      'off': 'Off'
+      'on': 'On'
+      reserved: 'For VIP players only: become VIP to bring your avatar to life.'
+    avatar_preview:
+      hint: Shown at the sizes the game draws it.
+      size: "%{size} px"
     avatar_sheet:
       heading: Avatar
       intro: Your portrait on your profile, in trades and beside your name.
       unlock: 'Achievement: %{achievement}'
       worn: Worn
+    name_sheet:
+      heading: Name
+      intro: The name the other players see on your profile, in the feed and in trades.
+      limit:
+        one: "%{count} character at most."
+        other: "%{count} characters at most."
+      save: Save
     show:
       all_achievements: See all
       change_avatar: Change avatar
+      change_name: Change name
       card_back: Card back · only you
       change: Change
       choose_title: Choose a title
@@ -5546,9 +5565,6 @@ en:
       session:
         label: Session
         sign_out: Sign out
-      name:
-        label: Name
-        save: Save
       sign_ins:
         label: Sign-ins
         link_steam: Link Steam

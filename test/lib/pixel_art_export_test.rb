@@ -72,6 +72,28 @@ class PixelArtExportTest < ActiveSupport::TestCase
     AVATAR_COLOURS.each { |colour| assert_equal [ 16, 16 ], png_size("avatar-#{colour}.png"), colour }
   end
 
+  test "every avatar has a moving twin: the still drawing, then overlays shown in turn by a stepped loop" do
+    stills = PIXEL_DIR.glob("avatar-*.svg").reject { it.basename.to_s.end_with?("-animated.svg") }
+    assert_equal 21, stills.size
+
+    stills.each do |still|
+      moving = PIXEL_DIR.join(still.basename.to_s.sub(".svg", "-animated.svg")).read
+      drawing = still.read[/<svg[^>]*>(.*)<\/svg>/m, 1]
+
+      assert moving.include?("#{drawing}<g class=\"avatar-frame\""), still.basename.to_s
+      frames = moving.scan(/<g class="avatar-frame" visibility="(\w+)"><path.*?<animate attributeName="visibility" calcMode="discrete" dur="[\d.]+s" repeatCount="indefinite" values="([^"]+)" keyTimes="([^"]+)"\/><\/g>/)
+      assert_equal moving.scan("<g ").size, frames.size
+      frames.each do |initial, values, key_times|
+        times = key_times.split(";").map(&:to_f)
+        assert_equal initial, values.split(";").first
+        assert_equal values.split(";").size, times.size
+        assert_equal 0, times.first
+        assert_equal times.sort.uniq, times
+        assert_operator times.last, :<, 1
+      end
+    end
+  end
+
   test "the top bar's sweep strip holds the rest frame and 22 sweep frames, and rests on the wordmark" do
     sweep = PIXEL_DIR.join("wordmark-sweep.svg").read
     base, frames = sweep.split('<g class="wordmark-sweep__frames">')

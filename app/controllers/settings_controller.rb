@@ -19,7 +19,6 @@ class SettingsController < ApplicationController
     @active_title = Game::ActiveProfileTitle.call(current_player)
     @identities = Accounts::IdentitiesOf.call(current_player)
     steam_linked = @identities.any? { it.provider == "steam" }
-    @name_editable = !steam_linked
     @library_sync = current_player.steam_library_sync if steam_linked
     @library_synced_at = Game::LibrarySyncedAt.call(current_player) if steam_linked
     @asks_to_turn_library_off = flash[:confirm_library_off].present?
@@ -65,17 +64,6 @@ class SettingsController < ApplicationController
     respond_to do |format|
       format.turbo_stream { render turbo_stream: turbo_stream.append("toasts", html: ToastComponent.new(message:, tone:).render_in(view_context)) }
       format.html { redirect_to settings_path, tone => message, status: :see_other }
-    end
-  end
-
-  def name
-    authorize :settings, :name?
-
-    result = Accounts::ChangePersonaName.new.call(player: current_player, name: params[:name])
-    if result.success?
-      redirect_to settings_path, status: :see_other
-    else
-      redirect_refused Accounts::ChangePersonaName, result, settings_path
     end
   end
 

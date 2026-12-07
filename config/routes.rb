@@ -205,14 +205,14 @@ Rails.application.routes.draw do
     get "personalization", to: redirect("/%{locale}/me", status: 301), as: :personalization
     patch "personalization/title" => "profile_titles#update", as: :personalization_title
     patch "personalization/avatar" => "profile_avatars#update", as: :personalization_avatar
+    patch "personalization/avatar-animation" => "avatar_animations#update", as: :personalization_avatar_animation
+    patch "personalization/name" => "profile_names#update", as: :personalization_name
     patch "personalization/back" => "card_backs#update", as: :personalization_back
     patch "personalization/theme" => "menu_themes#update", as: :personalization_theme
     # The profile visibility row of the settings.
     patch "settings/visibility" => "settings#visibility", as: :settings_visibility
     # The rarity aura row of the settings.
     patch "settings/rarity-aura" => "settings#rarity_aura", as: :settings_rarity_aura
-    # The name row of the settings, for a player whose name does not come from Steam.
-    patch "settings/name" => "settings#name", as: :settings_name
     # The Steam library sync row of the settings, for a player with a Steam identity.
     patch "settings/steam-library" => "settings#steam_library", as: :settings_steam_library
     post "settings/steam-library/sync" => "settings#sync_steam_library", as: :settings_steam_library_sync
@@ -280,7 +280,7 @@ Rails.application.routes.draw do
     # The notes of the running release on their own, which the app opens as a native sheet over the hub.
     get "me/sheets/release-note" => "release_note_sheets#show", as: :release_note_sheet
     # One of the profile's choice sheets on its own, which the app opens as a native sheet.
-    get "me/sheets/:sheet" => "own_profile_sheets#show", as: :me_sheet, constraints: { sheet: /title|avatar|back|theme/ }
+    get "me/sheets/:sheet" => "own_profile_sheets#show", as: :me_sheet, constraints: { sheet: /title|avatar|name|back|theme/ }
     # Trades, friends and the feed once shared one screen here; its links lead to the friends.
     get "social", to: redirect("/%{locale}/friends"), as: :social
     get "more", to: redirect("/%{locale}/me", status: 301), as: :more

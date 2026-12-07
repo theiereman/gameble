@@ -1,22 +1,22 @@
 module AvatarsHelper
   def player_avatar(player, class_name:)
-    pixel_icon(avatar_of(player).icon, class: class_name)
+    pixel_icon(portrait_of(player).icon, class: class_name)
   end
 
   def preload_avatars(players)
-    missing = players.compact.reject { known_avatars.key?(it.id) }
-    known_avatars.merge!(Game::ActiveAvatar.for_players(missing)) unless missing.empty?
+    missing = players.compact.reject { known_portraits.key?(it.id) }
+    known_portraits.merge!(Game::ActiveAvatar.portraits(missing)) unless missing.empty?
   end
 
   private
-    def avatar_of(player)
-      return Game::Avatars.default if player.nil?
+    def portrait_of(player)
+      return Game::ActiveAvatar::Portrait.new(avatar: Game::Avatars.default, animated: false) if player.nil?
 
       preload_avatars([ player ])
-      known_avatars.fetch(player.id)
+      known_portraits.fetch(player.id)
     end
 
-    def known_avatars
-      @known_avatars ||= {}
+    def known_portraits
+      @known_portraits ||= {}
     end
 end

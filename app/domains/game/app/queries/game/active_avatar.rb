@@ -1,15 +1,25 @@
 module Game
   module ActiveAvatar
+    Portrait = Data.define(:avatar, :animated) do
+      def icon = animated ? avatar.animated_icon : avatar.icon
+    end
+
     def self.call(player)
       for_players([ player ]).fetch(player.id)
     end
 
     def self.for_players(players)
+      portraits(players).transform_values(&:avatar)
+    end
+
+    def self.portraits(players)
       ids = players.map(&:id).uniq
-      chosen = PlayerState.where(player_id: ids).where.not(active_avatar: nil).pluck(:player_id, :active_avatar)
-        .to_h.transform_values { Avatars.find(it) }.compact
+      dressed = PlayerState.where(player_id: ids).merge(PlayerState.where.not(active_avatar: nil).or(PlayerState.where(avatar_animated: true)))
+        .pluck(:player_id, :active_avatar, :avatar_animated)
+      chosen = dressed.to_h { |id, key, _| [ id, Avatars.find(key) ] }.compact
+      animated = dressed.select(&:last).to_set(&:first)
       administrators = administrators_among(chosen.select { |_, avatar| avatar.administrator_only }.keys)
-      ids.index_with { |id| wearable(chosen[id], administrator: administrators.include?(id)) }
+      ids.index_with { |id| Portrait.new(avatar: wearable(chosen[id], administrator: administrators.include?(id)), animated: animated.include?(id)) }
     end
 
     def self.administrators_among(ids)

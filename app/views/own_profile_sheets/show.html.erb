@@ -4,7 +4,10 @@
   <%= render "own_profiles/title_sheet", rows: @title_rows, pagy: @titles_pagy, active: @owner_title, apart: @apart_title, page: true %>
 <% when "avatar" %>
   <% content_for :title, t("own_profiles.avatar_sheet.heading") %>
-  <%= render "own_profiles/avatar_sheet", shelf: @avatars, page: true %>
+  <%= render "own_profiles/avatar_sheet", shelf: @avatars, supporter: @supporter, animated: @avatar_animated, page: true %>
+<% when "name" %>
+  <% content_for :title, t("own_profiles.name_sheet.heading") %>
+  <%= render "own_profiles/name_sheet", player: current_player, page: true %>
 <% when "back" %>
   <% content_for :title, t("personalizations.show.card_back.heading") %>
   <%= render "own_profiles/back_sheet", shelf: @card_backs, page: true %>
