@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // Exports the menu themes' stylesheet, app/frontend/styles/menu-themes.css,
-// from the two colours of each theme set's back
-// (script/pixel_art/set_back_designs.mjs) and the original colours of
-// tokens.css. The rules that turn a back into a theme are in themes.mjs.
+// from the colour scheme of each theme set (script/menu_themes/schemes.mjs)
+// and the original colours of tokens.css. The rules that turn a scheme into
+// a theme's colours are in themes.mjs.
 //
 //   node script/menu_themes/export.mjs           # writes the stylesheet when it changed
 //   node script/menu_themes/export.mjs --check   # exits 1 when the stylesheet differs
@@ -14,7 +14,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs"
 import { dirname, join, relative, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import * as prettier from "prettier"
-import { THEME_BACKS, menuThemesStylesheet } from "./themes.mjs"
+import { THEME_KEYS, THEME_SCHEMES, menuThemesStylesheet } from "./themes.mjs"
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "../..")
 const SHEET = join(root, "app/frontend/styles/menu-themes.css")
@@ -31,10 +31,10 @@ const shown = relative(root, out).startsWith("..") ? out : relative(root, out)
 
 function stylesheet() {
   try {
-    return menuThemesStylesheet(THEME_BACKS, readFileSync(TOKENS, "utf8"))
+    return menuThemesStylesheet(THEME_KEYS, THEME_SCHEMES, readFileSync(TOKENS, "utf8"))
   } catch (error) {
     if (!error.failures) throw error
-    console.error(`${error.message}\nNothing written: change the back's colours or the theme's entry in script/menu_themes/themes.mjs.`)
+    console.error(`${error.message}\nNothing written: change the theme's scheme in script/menu_themes/schemes.mjs.`)
     process.exit(1)
   }
 }
@@ -47,8 +47,8 @@ if (args.includes("--check")) {
     console.error(`differs: ${shown}\nRun node script/menu_themes/export.mjs and commit the result.`)
     process.exit(1)
   }
-  console.log(`${THEME_BACKS.length} menu themes up to date`)
+  console.log(`${THEME_KEYS.length} menu themes up to date`)
 } else {
   if (!upToDate) writeFileSync(out, css)
-  console.log(`${THEME_BACKS.length} menu themes in ${shown} (${upToDate ? "unchanged" : "written"})`)
+  console.log(`${THEME_KEYS.length} menu themes in ${shown} (${upToDate ? "unchanged" : "written"})`)
 }
