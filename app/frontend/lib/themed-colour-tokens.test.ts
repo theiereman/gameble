@@ -11,6 +11,13 @@ const THEMED_TOKENS = [
   "--color-line-deep",
   "--color-primary",
   "--color-primary-hover",
+  "--color-backdrop",
+  "--color-ground",
+  "--color-steam-bar",
+  "--color-panel",
+  "--color-panel-sunken",
+  "--color-panel-raised",
+  "--color-input",
 ]
 
 const OTHER_TOKENS_OF_A_THEMED_COLOUR = [
@@ -23,9 +30,9 @@ const OTHER_TOKENS_OF_A_THEMED_COLOUR = [
 const SHEETS_THAT_SET_THE_TOKENS = ["styles/tokens.css", "styles/menu-themes.css"]
 
 const OTHER_USES_OF_A_THEMED_COLOUR: Record<string, Record<string, string[]>> = {
-  "the standard capsule's blue": {
+  "the standard capsule's blue and its ink": {
     "lib/booster_capsule_timeline.ts": ["#66c0f4"],
-    "styles/booster-capsule.css": ["#66c0f4"],
+    "styles/booster-capsule.css": ["#1b2838", "#66c0f4"],
   },
   "particles and sparks": {
     "lib/booster_sparks.ts": ["#66c0f4"],

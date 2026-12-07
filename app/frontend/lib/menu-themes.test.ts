@@ -79,6 +79,12 @@ describe("the colours of a menu theme", () => {
     }
   })
 
+  it("give no button a yellow, which turns mustard at the button's lightness", () => {
+    for (const key of keys) {
+      expect(hues(key).button <= 75 || hues(key).button >= 119, `${key}: ${hues(key).button}`).toBe(true)
+    }
+  })
+
   it("give no two themes the same look, even those whose backs share both colours", () => {
     expect(back("souls_like")).toMatchObject({ primary: back("fps").primary, secondary: back("fps").secondary })
     for (const key of keys) {
@@ -144,6 +150,7 @@ describe("the menu themes' stylesheet", () => {
     const shared = stylesheet.slice(stylesheet.indexOf("[data-menu-theme] {"), stylesheet.indexOf('[data-menu-theme="'))
 
     expect(shared).toContain("--color-line: color-mix(in srgb, var(--color-accent) 32%, var(--color-ground));")
+    expect(shared.indexOf("--color-ground:")).toBeLessThan(shared.indexOf("--color-line:"))
     for (const token of [
       "--top-bar-rule",
       "--ticker-rule",
@@ -168,6 +175,13 @@ describe("the menu themes' stylesheet", () => {
       "--color-line",
       "--color-line-soft",
       "--color-line-deep",
+      "--color-backdrop",
+      "--color-ground",
+      "--color-steam-bar",
+      "--color-panel",
+      "--color-panel-sunken",
+      "--color-panel-raised",
+      "--color-input",
     ]) {
       expect(restored).toContain(`${token}: ${tokens[token]};`)
     }
@@ -176,8 +190,20 @@ describe("the menu themes' stylesheet", () => {
     )
   })
 
+  it("gives the grounds and the panels the accent's hue, at the lightness and the vividness they have in the tokens", () => {
+    const shared = stylesheet.slice(stylesheet.indexOf("[data-menu-theme] {"), stylesheet.indexOf('[data-menu-theme="'))
+    const panel = oklch(tokens["--color-panel"])
+
+    expect(shared).toContain(
+      `--color-panel: oklch(${(panel.lightness * 100).toFixed(2)}% ${panel.chroma.toFixed(4)} var(--menu-theme-hue));`,
+    )
+    for (const key of keys) {
+      expect(stylesheet, key).toContain(`--menu-theme-hue: ${Math.round(hues(key).accent)};\n}\n\n[data-menu-theme="`)
+    }
+  })
+
   it("never changes the text colours of an accent fill and of the button", () => {
-    expect(stylesheet).not.toMatch(/--color-on-(accent|lime):/)
+    expect(stylesheet).not.toMatch(/--color-(on-accent|on-lime|text|text-bright|muted):/)
   })
 
   it("refuses a theme under the floor, naming the theme and the pair", () => {

@@ -28,9 +28,9 @@ The line of CAP-22 (spec) on menu themes, as replaced by the author's decisions 
 
 - R1 (CAP-22): each of the 43 theme sets has one menu theme, named after the set. Hall of fame sets have none. The original colours are the default theme; every account has it.
 - R2 (CAP-22): a menu theme unlocks when the player completes its theme set at 100%. It is read from the player's completed sets, not stored as an unlock (AD-25).
-- R3 (CAP-22): a theme sets the accent colour, the panel lines, which follow the accent, and the primary button. Rarity colours, tier colours, the picoin gold and the green that marks a success or an owned card never change.
+- R3 (CAP-22): a theme sets the accent colour, the panel lines, which follow the accent, the primary button, and the grounds and panels, which take the accent's hue at the lightness and the vividness they have in the original colours. Rarity colours, tier colours, the picoin gold and the green that marks a success or an owned card never change.
 - R4 (CAP-22): a theme is a colour scheme built on the hue of its set's back. The accent takes the hue of the back's primary colour, or of its other colour where the primary is a grey, and keeps the lightness and the vividness of the original accent blue, as do its hover and pressed shades. Where the back's hue resembles the alert orange, the danger red or the success green, the accent takes the harmony of R5 and the button wears the back's hue.
-- R5 (CAP-22): the primary button takes a harmony of the accent's hue: a triad by default, or the split complement or the complement the back's other colour stands near. It keeps the lightness and the vividness of the original green button and its dark text, and lightens on hover.
+- R5 (CAP-22): the primary button takes a harmony of the accent's hue: a triad by default, or the split complement or the complement the back's other colour stands near. It keeps the lightness and the vividness of the original green button and its dark text, and lightens on hover. It never takes a yellow, which turns mustard at that lightness.
 - R6 (CAP-22): no two themes look the same, even those whose backs share both colours. Themes take their scheme in the catalogue's order: each takes the first scheme of its back that no earlier theme wears, so a theme added at the end changes none before it. The schemes of a back are, in order: its primary colour's hue as accent with each harmony as button, the same with the roles exchanged, then the same from its other colour; the harmonies are the triad, the split complement and the complement, then the square, the rectangle and the analogous hues.
 - R7 (CAP-22): every theme meets the contrast floor of `DESIGN.md`, Colors: the accent as text on each ground of the interface, the text on an accent fill and the text on the primary button reach 4.5:1. An automated check runs over the whole catalogue of themes.
 - R8 (CAP-22): the player picks one active theme from the Moi screen, in a sheet built like the card back's. Each theme shows two swatches, its accent and its primary button, framed by its lines, then its name, the tile's only title, and "ACTIF", "Choisir" or, for a locked theme, the set's progress. A locked theme stays focusable and states its condition.
@@ -46,7 +46,7 @@ The line of CAP-22 (spec) on menu themes, as replaced by the author's decisions 
 
 ## Boundaries
 
-The catalogue of menu themes in `Game`, the read of which themes a player has unlocked, the active theme, its picker and its application to the interface. Not profile titles (epic-profile-titles), not card backs or their art (epic-card-backs), not themes for hall of fame, franchise, studio or custom sets, not a theme shown to another player, not a change to rarity, tier or state colours, not tinted grounds or panels, not animated themes.
+The catalogue of menu themes in `Game`, the read of which themes a player has unlocked, the active theme, its picker and its application to the interface. Not profile titles (epic-profile-titles), not card backs or their art (epic-card-backs), not themes for hall of fame, franchise, studio or custom sets, not a theme shown to another player, not a change to rarity, tier or state colours, not animated themes.
 
 ## References
 
@@ -90,3 +90,5 @@ The catalogue of menu themes in `Game`, the read of which themes a player has un
 - Open question: a button in a dark yellow reads as mustard (rpg, mystery, puzzle, anime, visual_novel, adult), and a yellow accent as khaki (comedy, medieval); the author judges them on the real screens.
 - Decision (2026-12-07, author): too many themes were identical; R6 no longer accepts look-alikes. Two themes look alike when both their accents and their buttons stand within 25 degrees of hue.
 - Decision (2026-12-07, author): the tile's sample carries no words, so that it is not read as the theme's title.
+- Decision (2026-12-07, author): a theme also tints the grounds and the panels, not only their borders; "not tinted grounds or panels" leaves the Boundaries. The capsule's ink keeps its colour.
+- Decision (2026-12-07, author): the mustard button of the RPG theme stands out; no button takes a hue between 75 and 119 degrees.
