@@ -147,6 +147,13 @@ openings counts...). `Game::Achievements` lists them,
 **Card back.** The cosmetic back of a pack. Only the standard one exists today.
 `Game::CardBacks`.
 
+**Menu theme.** The colours of the interface a player chooses on Me: the
+original ones, or one per theme set, unlocked by completing that set. A theme
+turns every colour but the card rarities and the goals' colours.
+`Game::MenuThemes` lists them, `Game::ChooseMenuTheme` stores the choice on
+the player's row, and `script/menu_themes/` generates their stylesheet from
+one scheme per theme.
+
 **First session guarantee.** The rule that a new player's first ten packs
 contain at least one rare or better. `Game::FirstSessionGuarantee`.
 

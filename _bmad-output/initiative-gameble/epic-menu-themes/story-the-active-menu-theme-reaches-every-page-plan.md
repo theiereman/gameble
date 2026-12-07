@@ -3,7 +3,7 @@ title: 'The active menu theme reaches every page'
 type: 'feature'
 ticket: '1'
 created: '2026-12-07'
-status: 'built'
+status: done
 baseline_revision: 'e1f83f9fd68ee91e4b0a6619fe73cf9ea0ebefbc'
 route: 'full'
 route_source: 'auto'

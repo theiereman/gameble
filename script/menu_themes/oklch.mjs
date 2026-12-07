@@ -37,7 +37,7 @@ function linearRgb({ lightness, chroma, hue }) {
   ]
 }
 
-export const displayable = (colour) => linearRgb(colour).every((channel) => channel >= -0.0005 && channel <= 1.0005)
+const displayable = (colour) => linearRgb(colour).every((channel) => channel >= -0.0005 && channel <= 1.0005)
 
 const CHROMA_NO_SCREEN_SHOWS = 0.5
 

@@ -3,7 +3,7 @@ title: 'The menu theme picker on Moi'
 type: 'feature'
 ticket: '3'
 created: '2026-12-07'
-status: 'built'
+status: done
 baseline_revision: '023936228acc5f096ba01c8404aaa13700158e3a'
 route: 'full'
 route_source: 'auto'

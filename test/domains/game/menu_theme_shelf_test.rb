@@ -60,6 +60,15 @@ class Game::MenuThemeShelfTest < ActiveSupport::TestCase
     assert_equal [ 1, 4 ], [ progress.held, progress.total ]
   end
 
+  test "handed every set's progress, the shelf is the one it reads alone" do
+    members = [ catalog_card_seasons(:common_card_one).id, *unheld_cards(3) ]
+    insert_set(members, { bronze: 1, complete: 4 }, key: "rpg")
+    complete("horror")
+    Game::Holding.create!(player_id: @player.id, card_season_id: members.first, quantity: 1)
+
+    assert_equal shelf, Game::MenuThemeShelf.call(@player, progress: Game::SetBackProgress.call(@player))
+  end
+
   test "a locked theme whose set is not in the published season has no progress" do
     insert_set([], { complete: 4 }, key: "horror", season: Catalog::Season.create!(status: :draft, number: 2))
 

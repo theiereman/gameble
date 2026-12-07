@@ -813,3 +813,9 @@
 - source_plan: `_bmad-output/initiative-gameble/plan-duel-first-feedback.md`
   summary: The spec and duel rules still say a live shot lasts 8 seconds; it is now 30.
   evidence: spec-gameble.md and duel-rules.md name 8 seconds, and duel-rules.md derives a 3-minute longest duel from it.
+- source_plan: `_bmad-output/initiative-gameble/epic-menu-themes/story-refactor-sweep-plan.md`
+  summary: Without script, choosing a menu theme redirects to Me with the theme sheet closed, where the card back's sheet reopens on the back just chosen.
+  evidence: `MenuThemesController#chosen` sets no flash, while `own_profiles/_back_sheet` reopens from `flash[:chosen_back]`; new behaviour, left out of the cleanup sweep.
+- source_plan: `_bmad-output/initiative-gameble/epic-menu-themes/story-refactor-sweep-plan.md`
+  summary: The menu theme picker was never tried in the native apps, where its sheet is its own document.
+  evidence: the root's `data-menu-theme` is kept in step with each rendered page and with the `gameble:menu-theme-chosen` event; whether the page under a native modal sheet takes the new colours is unverified. Settle it on a device, with the native release checklist.

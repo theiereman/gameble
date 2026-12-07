@@ -3,7 +3,7 @@ title: 'The stylesheet of the 43 themes, generated from the set backs'
 type: 'feature'
 ticket: '2'
 created: '2026-12-07'
-status: 'built'
+status: done
 baseline_revision: '36d750380185f2b00e1f0513ecf34c5efbc95f0b'
 route: 'full'
 route_source: 'pinned'

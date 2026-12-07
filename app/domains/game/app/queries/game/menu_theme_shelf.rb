@@ -6,11 +6,12 @@ module Game
       def default? = key == MenuThemes::DEFAULT
     end
 
-    def self.call(player)
+    def self.call(player, progress: nil)
       held = MenuThemes.held(player)
       active = MenuThemes.active(player) || MenuThemes::DEFAULT
       states = [ MenuThemes::DEFAULT, *MenuThemes::KEYS ].index_with { state(it, active:, held:) }
-      progress = SetBackProgress.call(player, states.select { |_, state| state == :locked }.keys.map { back_key(it) })
+      locked = states.select { |_, state| state == :locked }.keys.map { back_key(it) }
+      progress = (progress || SetBackProgress.call(player, locked)).slice(*locked)
 
       states.map { |key, state| Row.new(key:, state:, progress: progress[back_key(key)]) }
     end

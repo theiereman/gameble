@@ -12,7 +12,7 @@ module Game
       def choosable_season? = seasons.size > 1
     end
 
-    def self.call(player)
+    def self.call(player, progress: nil)
       active, active_season = CardBacks.active_with_season(player)
       unlocks = CardBackUnlock.where(player_id: player.id).pluck(:back, :unlocked_at).to_h
       earned = EarnedSetBacks.rows(player)
@@ -20,7 +20,8 @@ module Game
       tiers = latest_tiers(earned)
       backs = offered_backs
       states = backs.to_h { [ it.key, state(it, active:, unlocked: unlocks) ] }
-      progress = SetBackProgress.call(player, states.select { |_, state| state == :locked }.keys)
+      locked = states.select { |_, state| state == :locked }.keys
+      progress = (progress || SetBackProgress.call(player, locked)).slice(*locked)
 
       backs.map do |back|
         state = states.fetch(back.key)

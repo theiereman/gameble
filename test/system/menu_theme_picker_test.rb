@@ -169,6 +169,28 @@ class MenuThemePickerTest < ApplicationSystemTestCase
     assert_nil stored_theme
   end
 
+  test "Space chooses the focused theme, and a choice the network loses says so in its tile, the active theme kept" do
+    complete("rpg")
+    sign_in_to_me
+    open_sheet
+    failure = "The menu theme could not be applied. Try again."
+
+    find(radio("rpg")).send_keys(:space)
+
+    assert_selector "#{radio("rpg")}[aria-checked=true]"
+    assert_wearing "rpg", "RPG"
+
+    execute_script("window.fetch = () => Promise.reject(new TypeError('offline'))")
+    find(radio("default")).click
+
+    assert_selector "#{radio("default")} .menu-theme-picker__note--refusal", text: failure
+    assert_selector "#{SHEET} p[role=status]", text: failure, visible: :all
+    assert_selector "#{radio("rpg")}[aria-checked=true]"
+    assert_selector "#{radio("default")}[aria-checked=false]"
+    assert_wearing "rpg", "RPG"
+    assert_equal "rpg", stored_theme
+  end
+
   test "a theme lost since the sheet was drawn is refused in the server's words, in its tile: the active theme stays and nothing is recoloured" do
     complete("rpg")
     sign_in_to_me
