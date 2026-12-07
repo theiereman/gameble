@@ -51,14 +51,6 @@ class Game::MenuThemeShelfTest < ActiveSupport::TestCase
     assert_equal 1, shelf.count(&:active?)
   end
 
-  test "a chosen theme whose set is no longer complete is locked again, the default theme active" do
-    complete("rpg")
-    choose("rpg")
-    Game::SetTier.where(player_id: @player.id).delete_all
-
-    assert_equal [ :locked, :active ], states.values_at("rpg", "default")
-  end
-
   test "a locked theme counts the cards held in its set of the published season" do
     members = [ catalog_card_seasons(:common_card_one).id, catalog_card_seasons(:rare_card_one).id, *unheld_cards(2) ]
     insert_set(members, { bronze: 1, silver: 2, complete: 4 }, key: "rpg")

@@ -49,7 +49,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     }
   }.freeze
 
-  PLAYER_HUB_QUERIES = 40
+  PLAYER_HUB_QUERIES = 39
 
   OWNERSHIP_NOTICE = "Toutes les illustrations appartiennent aux éditeurs des jeux et à leurs artistes, que nous respectons."
 
@@ -599,7 +599,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     earn_goal_reward
     Game::SumWeeklyGoalJob.new.perform
 
-    # Player lookup, the active menu theme, published season, the allocation check (the seen
+    # Player lookup, published season, the allocation check (the seen
     # marker), the weekly goal (one read once the job
     # has created the week's row), bank (count, next pack, daily claim), the
     # goal reward's claim slot,

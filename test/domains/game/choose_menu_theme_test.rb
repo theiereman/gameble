@@ -18,7 +18,7 @@ class Game::ChooseMenuThemeTest < ActiveSupport::TestCase
 
   def choose(theme, player: @player) = Game::ChooseMenuTheme.new.call(player:, theme:)
 
-  def stored = Game::PlayerState.where(player_id: @player.id).pick(:active_menu_theme)
+  def stored = @player.reload.menu_theme
 
   def events = game_events(@player, Game::MenuThemeChosen)
 

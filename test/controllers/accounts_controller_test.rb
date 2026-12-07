@@ -23,15 +23,15 @@ class AccountsControllerTest < ActionDispatch::IntegrationTest
   end
 
   ERASED_OR_CANCELLED = {
-    "accounts_players" => { fr: [ "votre identifiant Steam", "votre nom", "votre profil et son lien", "l'heure de votre dernière visite", "votre dernier export de données" ],
-                            en: [ "your Steam id", "your name", "your profile and its link", "the time of your last visit", "your last data export" ] },
+    "accounts_players" => { fr: [ "votre identifiant Steam", "votre nom", "votre profil et son lien", "l'heure de votre dernière visite", "votre dernier export de données", "votre thème de menu actif" ],
+                            en: [ "your Steam id", "your name", "your profile and its link", "the time of your last visit", "your last data export", "your active menu theme" ] },
     "accounts_data_exports" => { fr: [ "votre dernier export de données" ], en: [ "your last data export" ] },
     "accounts_announcement_dismissals" => { fr: [ "les annonces que vous avez fermées" ], en: [ "the announcements you closed" ] },
     "accounts_release_note_reads" => { fr: [ "les notes de version que vous avez vues" ], en: [ "the release notes you saw" ] },
     "accounts_identities" => { fr: [ "vos modes de connexion" ], en: [ "your sign-in methods" ] },
     "accounts_feedbacks" => { fr: [ "vos feedbacks" ], en: [ "your feedback" ] },
     "accounts_push_devices" => { fr: [ "les téléphones où vont vos notifications" ], en: [ "the phones your notifications go to" ] },
-    "game_player_states" => { fr: [ "votre dernière activité", "votre thème de menu actif" ], en: [ "your latest activity", "your active menu theme" ] },
+    "game_player_states" => { fr: [ "votre dernière activité" ], en: [ "your latest activity" ] },
     "game_holdings" => { fr: [ "votre collection" ], en: [ "your collection" ] },
     "game_showcase_entries" => { fr: [ "votre vitrine" ], en: [ "your showcase" ] },
     "game_set_tiers" => { fr: [ "vos paliers de sets" ], en: [ "your set tiers" ] },

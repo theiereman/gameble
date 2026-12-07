@@ -54,7 +54,7 @@ class MenuThemePickerTest < ApplicationSystemTestCase
     Game::Holding.create!(player_id: @player.id, card_season_id: members.first, quantity: 1)
   end
 
-  def stored_theme = Game::PlayerState.where(player_id: @player.id).pick(:active_menu_theme)
+  def stored_theme = @player.reload.menu_theme
 
   def colour_of(theme, token)
     rule = Rails.root.join(STYLESHEET).read[/^\[data-menu-theme="#{theme}"\] \{.*?^\}/m]

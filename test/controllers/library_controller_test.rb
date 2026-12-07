@@ -223,7 +223,7 @@ class LibraryControllerTest < ActionDispatch::IntegrationTest
 
     # The seventeen of a player's grid, the state asked sparing the count
     # read again from the query cache and adding the watermark.
-    assert_request_queries(30) { get library_cards_path(locale: :en, state: %w[new duplicates]) }
+    assert_request_queries(29) { get library_cards_path(locale: :en, state: %w[new duplicates]) }
     seen = css_select(".collection-grid a.card-link").map { Rack::Utils.parse_nested_query(URI(it["href"]).query).dig("grid", "seen") }
     assert_equal [ "2026-10-08T09:30:15.123456Z" ] * 2, seen
 
@@ -734,7 +734,7 @@ class LibraryControllerTest < ActionDispatch::IntegrationTest
     # season holds, the sets of the kind shown; the tab bar's trades and
     # invitations waiting; the themes' names; the player's goals. No set per
     # card: the links carry the grid, which the detail reads itself.
-    assert_request_queries(29) { get library_cards_path(locale: :en) }
+    assert_request_queries(28) { get library_cards_path(locale: :en) }
 
     delete session_path(locale: :en)
     # The same without the lookup, the player's editions, the figures, the
@@ -1230,9 +1230,9 @@ class LibraryControllerTest < ActionDispatch::IntegrationTest
     forty = count_queries { get_in_progress }
     assert_equal 6, tiles.size
     assert_equal three, forty
-    # Player lookup, the active menu theme, season; the standings, the sets named, their cards and
+    # Player lookup, season; the standings, the sets named, their cards and
     # the faces of those shown; the themes' names; the player's goals.
-    assert_equal 9, forty
+    assert_equal 8, forty
     link = see_all.sole
     assert_equal [ "See all", "See all, sets in progress", "/en/library/sets?state%5B%5D=in_progress" ], [ link.text.squish, link["aria-label"], link["href"] ]
     assert_select "a.button--secondary, .set-more", false
@@ -1650,7 +1650,7 @@ class LibraryControllerTest < ActionDispatch::IntegrationTest
     epic, = two_editions(season, player)
     sign_in(player)
 
-    assert_request_queries(29) { get library_cards_path(locale: :en, state: %w[owned]) }
+    assert_request_queries(28) { get library_cards_path(locale: :en, state: %w[owned]) }
 
     assert_equal [ [ :owned, title(epic), "x2", nil ] ], slots
     assert_equal [ "/seasons/#{season.number}" ], tile_hrefs

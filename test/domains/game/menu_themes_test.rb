@@ -15,9 +15,7 @@ class Game::MenuThemesTest < ActiveSupport::TestCase
     set_id
   end
 
-  def choose(key, player: @player) = Game::PlayerState.where(player_id: player.id).update_all(active_menu_theme: key)
-
-  def stored = Game::PlayerState.where(player_id: @player.id).pick(:active_menu_theme)
+  def choose(key, player: @player) = player.update!(menu_theme: key)
 
   test "every theme set has a menu theme, a hall of fame set has none, and no theme is named as the default is" do
     assert_equal Game::CardBacks::THEME_KEYS, Game::MenuThemes::KEYS
@@ -53,33 +51,15 @@ class Game::MenuThemesTest < ActiveSupport::TestCase
     assert_nil Game::MenuThemes.active(@other)
   end
 
-  test "a chosen held theme is the active one, in one query" do
-    reach("rpg")
+  test "a chosen theme is the active one, read from the player with no query" do
     choose("rpg")
 
     key = nil
-    assert_queries_count(1) { key = Game::MenuThemes.active(@player) }
+    assert_no_queries { key = Game::MenuThemes.active(@player) }
     assert_equal "rpg", key
   end
 
-  test "a chosen theme held by another player only reads as the default" do
-    reach("rpg", player: @other)
-    choose("rpg")
-
-    assert_nil Game::MenuThemes.active(@player)
-  end
-
-  test "a chosen theme whose set is no longer complete reads as the default, the choice kept" do
-    set_id = reach("rpg")
-    choose("rpg")
-    Game::SetTier.where(set_id:).delete_all
-
-    assert_nil Game::MenuThemes.active(@player)
-    assert_equal "rpg", stored
-  end
-
   test "a stored key outside the catalogue reads as the default" do
-    reach("not-a-theme")
     choose("not-a-theme")
 
     assert_nil Game::MenuThemes.active(@player)

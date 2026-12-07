@@ -9,9 +9,7 @@ module Game
       completed_sets(player).distinct.pluck(SET_KEY)
     end
 
-    def self.active(player)
-      PlayerState.where(player_id: player.id, active_menu_theme: completed_sets(player).select(SET_KEY)).pick(:active_menu_theme)
-    end
+    def self.active(player) = player.menu_theme.presence_in(KEYS)
 
     def self.completed_sets(player)
       SetTier.where(player_id: player.id, tier: Catalog::SetTier::COMPLETE)

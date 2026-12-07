@@ -234,14 +234,14 @@ class PlayerExportTest < ActiveSupport::TestCase
     assert_equal({ active: "set-theme-rpg", activeSeason: nil, unlocked: [ { back: "set-theme-rpg", unlockedAt: "2026-10-10T08:00:00Z" } ] }, hash[:cardBacks])
   end
 
-  test "the export names the active menu theme while its theme set is complete" do
+  test "the export names the active menu theme, and the default one once it is taken off" do
     set_id = Catalog::Set.insert_all!([ { season_id: catalog_seasons(:one).id, kind: "theme", key: "rpg", params: { "theme" => "rpg" } } ], returning: :id).rows.flatten.sole
     Game::SetTier.create!(player_id: @player.id, set_id:, tier: "complete", reached_by: "trade", reached_at: Time.current)
     Game::ChooseMenuTheme.new.call(player: @player, theme: "rpg").value!
 
     assert_equal "rpg", export.to_h[:menuTheme]
 
-    Game::SetTier.where(player_id: @player.id).delete_all
+    Game::ChooseMenuTheme.new.call(player: @player, theme: nil).value!
 
     assert_equal "default", export.to_h[:menuTheme]
   end

@@ -23,7 +23,7 @@ class MenuThemesControllerTest < ActionDispatch::IntegrationTest
 
   def choose(theme, locale: :en) = patch(personalization_theme_path(locale:), params: { theme: }, as: :json)
 
-  def stored = Game::PlayerState.where(player_id: @player.id).pick(:active_menu_theme)
+  def stored = @player.reload.menu_theme
 
   def chosen = game_events(@player, Game::MenuThemeChosen).map(&:data)
 
@@ -124,17 +124,6 @@ class MenuThemesControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ "rpg", nil ], chosen.map { it[:theme] }
     get me_path(locale: :en)
     assert_page_wears_no_theme
-  end
-
-  test "a theme whose set is no longer complete leaves the root, the choice kept" do
-    sign_in(@player)
-    choose("rpg")
-    Game::SetTier.where(set_id: @rpg_set).delete_all
-
-    get me_path(locale: :en)
-
-    assert_page_wears_no_theme
-    assert_equal "rpg", stored
   end
 
   test "a back-office page keeps the original colours, the theme staying on the staff member's own pages" do

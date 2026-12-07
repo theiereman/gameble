@@ -113,6 +113,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_090000) do
     t.datetime "reachable_until"
     t.bigint "bot_of_id"
     t.boolean "rarity_aura", default: true, null: false
+    t.string "menu_theme"
     t.index ["bot_of_id"], name: "index_accounts_players_one_bot_per_player", unique: true, where: "(bot_of_id IS NOT NULL)"
     t.index ["steam_id"], name: "index_accounts_players_on_steam_id", unique: true
     t.index ["stream_key"], name: "index_accounts_players_on_stream_key", unique: true
@@ -1277,7 +1278,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_090000) do
     t.datetime "discord_checked_at"
     t.datetime "supporter_at"
     t.datetime "game_decks_created_at"
-    t.string "active_menu_theme"
     t.index ["player_id"], name: "index_game_player_states_on_player_id", unique: true
     t.check_constraint "(active_title_kind IS NULL) = (active_title_key IS NULL) AND (active_title_key IS NULL) = (active_title_rank IS NULL)", name: "game_player_states_active_title_whole_check"
     t.check_constraint "exchanges_tab::text = 'friends'::text OR exchanges_tab::text = 'market'::text", name: "game_player_states_exchanges_tab_check"

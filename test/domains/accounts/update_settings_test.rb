@@ -36,6 +36,22 @@ class Accounts::UpdateSettingsTest < ActiveSupport::TestCase
     assert_equal true, @player.reduced_motion
   end
 
+  test "it stores the menu theme, takes it off again, and leaves the other settings alone" do
+    @player.update!(reduced_motion: true)
+
+    assert update(menu_theme: "rpg").success?
+    assert_equal "rpg", @player.reload.menu_theme
+    assert_equal true, @player.reduced_motion
+
+    assert update(menu_theme: nil).success?
+    assert_nil @player.reload.menu_theme
+  end
+
+  test "a menu theme that is not a key is no setting: invalid_setting" do
+    assert_equal :invalid_setting, update(menu_theme: 1).failure
+    assert_nil @player.reload.menu_theme
+  end
+
   [ nil, "off", 1 ].each do |value|
     test "#{value.inspect} is no rarity aura choice: invalid_setting" do
       assert_equal :invalid_setting, update(rarity_aura: value).failure
