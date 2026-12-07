@@ -42,6 +42,7 @@
   --color-duel-ground: #1d1806;
   --color-duel-won-ground: #14180a;
   --color-duel-text: #f0e2b0;
+  --color-duel-hit: #7aa60a;
   --color-archives: #d8c49a;
   --color-on-archives: #241a07;
   --color-capsule-daily: #f4c542;
@@ -272,11 +273,11 @@
   --focus-ring-color: #fff;
   --focus-ring-gap: 0 0 0 3px #06090d;
   --card-face-bevel: inset 3px 3px 0 0 rgba(255, 255, 255, 0.35), inset -3px -3px 0 0 rgba(0, 0, 0, 0.35);
-  --top-bar-rule: 0 2px 0 0 #2a475e;
-  --ticker-rule: 0 -2px 0 0 #2a475e;
-  --panel-border: inset 0 0 0 2px #2a475e;
-  --panel-soft-border: inset 0 0 0 2px #1f3346;
-  --control-border: inset 0 0 0 2px #2a6f9a;
+  --top-bar-rule: 0 2px 0 0 var(--color-line);
+  --ticker-rule: 0 -2px 0 0 var(--color-line);
+  --panel-border: inset 0 0 0 2px var(--color-line);
+  --panel-soft-border: inset 0 0 0 2px var(--color-line-soft);
+  --control-border: inset 0 0 0 2px var(--color-line-deep);
   --corner-brackets-size: 14px;
   --corner-brackets-stroke: 3px;
   --corner-brackets-offset: -5px;
@@ -294,7 +295,7 @@
   --button-inset-pressed: inset 0 4px 0 0 rgba(0, 0, 0, 0.35);
   --menu-item-active-bar: 6px;
   --modal-scrim: rgba(4, 7, 10, 0.72);
-  --release-note-scanline: rgba(102, 192, 244, 0.035);
+  --release-note-scanline: color-mix(in srgb, var(--color-accent) 3.5%, transparent);
   --modal-width: 520px;
   --modal-width-wide: 760px;
   --lamp-found-opacity: 0.42;
