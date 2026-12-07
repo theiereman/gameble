@@ -2285,7 +2285,7 @@ fr:
       showcase:
         title: "Vitrine"
       stage:
-        back: "Dos de carte : %{name}"
+        back: "Dos de carte : %{name}"
         edit: "Modifier la vitrine"
         flip: "Retourner les cartes"
         moved: "%{title} est maintenant à la place %{position} sur %{count}."
