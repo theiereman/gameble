@@ -35,6 +35,18 @@ class Game::SetAvatarAnimationTest < ActiveSupport::TestCase
     assert_not Game::AnimatedAvatar.call(@player)
   end
 
+  test "an administrator animates the avatar without holding the VIP badge" do
+    assert Game::SetAvatarAnimation.new.call(player: @administrator, animated: true).success?
+
+    assert Game::AnimatedAvatar.call(@administrator)
+    assert_not Game::SupporterStatus.call(@administrator)
+    assert_empty Game::SupporterStatus.for_players([ @administrator ])
+  end
+
+  test "a moderator has no VIP perk" do
+    assert_equal :supporter_required, Game::SetAvatarAnimation.new.call(player: accounts_players(:moderator), animated: true).failure
+  end
+
   test "losing the VIP badge stills the avatar, and getting it back does not move it again" do
     grant
     animate

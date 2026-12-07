@@ -12,7 +12,7 @@ class OwnProfileSheetsController < ApplicationController
   private
     def load_avatar_sheet
       @avatars = Game::AvatarShelf.call(current_player)
-      @supporter = Game::SupporterStatus.call(current_player)
+      @supporter = Game::SupporterStatus.perks?(current_player)
       @avatar_animated = Game::AnimatedAvatar.call(current_player)
     end
 

@@ -61,6 +61,20 @@ class AvatarAnimationsControllerTest < ActionDispatch::IntegrationTest
     assert_select "[style]", false
   end
 
+  test "an administrator finds the switch unlocked and shows no VIP badge beside the name" do
+    sign_in(accounts_players(:administrator))
+
+    get me_path(locale: :en)
+
+    assert_select "#me-avatar-sheet button[name=animated][value=off][aria-pressed=true]"
+    assert_select "#me-avatar-sheet a.me-animation__locked", false
+    assert_select ".profile-band__name-row .supporter-badge", false
+
+    Game::GrantSupporter.new.call(staff: accounts_players(:administrator), player: accounts_players(:administrator)).value!
+    get me_path(locale: :en)
+    assert_select ".profile-band__name-row .supporter-badge", 1
+  end
+
   test "another player sees a VIP player's moving avatar, and a still one once the badge is gone" do
     grant
     Game::SetAvatarAnimation.new.call(player: @player, animated: true).value!

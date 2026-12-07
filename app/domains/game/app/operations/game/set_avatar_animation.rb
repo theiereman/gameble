@@ -17,7 +17,7 @@ module Game
     private
 
     def supporter(player)
-      SupporterStatus.call(player) ? Success() : Failure(:supporter_required)
+      SupporterStatus.perks?(player) ? Success() : Failure(:supporter_required)
     end
   end
 end
