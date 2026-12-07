@@ -5113,6 +5113,7 @@ en:
       change: Change
       choose_title: Choose a title
       customize: Customize
+      menu_theme: Menu theme · only you
       title: My profile
       title_label: Title
   personalizations:
@@ -5171,8 +5172,26 @@ en:
           other: unlocked
       fraction: "%{count} of %{total}"
       menu_theme:
+        choose: Choose
         chosen: Menu theme applied. Your menus now wear the colours of %{name}.
+        condition: Complete the %{set} set at 100% to unlock this theme.
+        default: Original blue
         default_chosen: Menu theme removed. Your menus are back to their original colours.
+        failed: The menu theme could not be applied. Try again.
+        heading: Menu theme
+        intro: Only you see it, in your menus. Each theme set completed at 100% unlocks its own.
+        locked: Locked. %{condition}.
+        progress:
+          shown: "%{set} set · %{held}/%{total} cards"
+          spoken:
+            one: "%{set} set, %{held} of %{total} cards"
+            other: "%{set} set, %{held} of %{total} cards"
+        sample:
+          choice: All
+          heading: In progress
+        unlocked:
+          one: unlocked
+          other: unlocked
       profile_title:
         empty: No title yet. Reach a tier of a set, or complete it, to earn one.
         heading: Profile title

@@ -2046,6 +2046,26 @@ fr:
         season_label: "Équiper %{name} avec la marque de la saison %{season}"
       fraction: "%{count} sur %{total}"
       menu_theme:
+        heading: "Thème de menu"
+        intro: "Vous seul le voyez, dans vos menus. Chaque set de thème complété à 100 % débloque le sien."
+        unlocked:
+          zero: "débloqué"
+          one: "débloqué"
+          other: "débloqués"
+        default: "Bleu d'origine"
+        choose: "Choisir"
+        sample:
+          heading: "En cours"
+          choice: "Tous"
+        locked: "Verrouillé. %{condition}."
+        progress:
+          shown: "Set %{set} · %{held}/%{total} cartes"
+          spoken:
+            zero: "Set %{set}, %{held} carte sur %{total}"
+            one: "Set %{set}, %{held} carte sur %{total}"
+            other: "Set %{set}, %{held} cartes sur %{total}"
+        condition: "Complétez le set %{set} à 100 % pour débloquer ce thème."
+        failed: "Le thème de menu n'a pas pu être appliqué. Réessayez."
         chosen: "Thème de menu appliqué. Vos menus prennent les couleurs de « %{name} »."
         default_chosen: "Thème de menu retiré. Vos menus retrouvent leurs couleurs d'origine."
       profile_title:
@@ -2065,6 +2085,7 @@ fr:
       change: "Modifier"
       choose_title: "Choisir un titre"
       card_back: "Dos de carte · vous seul"
+      menu_theme: "Thème de menu · vous seul"
       customize: "Personnalisation"
       title_label: "Titre"
       all_achievements: "Tout voir"

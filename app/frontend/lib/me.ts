@@ -9,6 +9,12 @@ function seasonOf(value: unknown): number | null | undefined {
   return typeof value === "number" && Number.isInteger(value) && value > 0 ? value : undefined
 }
 
+export function chosenThemeName(detail: unknown): string | null {
+  if (typeof detail !== "object" || detail === null) return null
+  const { name } = detail as { name?: unknown }
+  return typeof name === "string" && name !== "" ? name : null
+}
+
 export function wear(state: WornBack, detail: unknown): WornBack | null {
   if (typeof detail !== "object" || detail === null) return null
   const { back, season } = detail as { back?: unknown; season?: unknown }

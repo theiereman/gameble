@@ -10,4 +10,18 @@ module MenuThemesHelper
 
     t("personalizations.show.menu_theme.chosen", name: SetLabel.genre(theme))
   end
+
+  def menu_theme_name(key)
+    return t("personalizations.show.menu_theme.default") if key.nil? || key == Game::MenuThemes::DEFAULT
+
+    SetLabel.genre(key)
+  end
+
+  def menu_theme_progress(row, spoken: false)
+    progress = row.progress
+    return t("personalizations.show.card_back.to_earn.set_absent") unless progress
+
+    figures = { set: SetLabel.genre(row.key), held: progress.held, total: progress.total }
+    spoken ? t("personalizations.show.menu_theme.progress.spoken", count: progress.held, **figures) : t("personalizations.show.menu_theme.progress.shown", **figures)
+  end
 end

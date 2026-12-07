@@ -62,7 +62,7 @@ class OwnProfilesControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_empty written
     assert_select "title", /\AMy profile/
-    assert_select "main .me[data-controller=me][data-me-back-value=standard][data-action='back-picker:equipped->me#wear'] section.profile"
+    assert_select "main .me[data-controller=me][data-me-back-value=standard][data-action='back-picker:equipped->me#wear menu-theme-picker:chosen->me#wearTheme'] section.profile"
     assert_select "main h1#profile-heading", "Gabe the Brave"
     assert_select "header.profile-band + section.profile-stage + section.me-customize h2#me-customize-heading", "Customize"
     assert_select ".me-customize a.me-opener[href='#me-title-sheet'][aria-haspopup=dialog][aria-controls=me-title-sheet][data-bottom-sheet-opens=me-title-sheet]" do
@@ -90,6 +90,69 @@ class OwnProfilesControllerTest < ActionDispatch::IntegrationTest
     assert_select "#me-back-sheet-title", "Card back"
     assert_select "#me-back-sheet .me-sheet__intro", "Only you see it, on your face-down cards when you open a capsule."
     assert_select "[style]", false
+  end
+
+  test "the menu theme opener names the active theme and opens its sheet: a radio group named by its title, the default theme first and checked, each tile wearing its own theme" do
+    sign_in(@player)
+
+    written = written_statements { get me_path(locale: :en) }
+
+    assert_empty written
+    assert_select ".me-customize a.me-opener[href='#me-theme-sheet'][aria-haspopup=dialog][aria-controls=me-theme-sheet][data-bottom-sheet-opens=me-theme-sheet]" do
+      assert_select ".me-opener__kicker", "Menu theme · only you"
+      assert_select ".me-opener__value[data-me-target=theme]", "Original blue"
+      assert_select ".me-opener__cue", "Change"
+    end
+    assert_select "dialog#me-theme-sheet:not([open]).bottom-sheet", 1
+    assert_select "#me-theme-sheet-title", "Menu theme"
+    assert_select "#me-theme-sheet .me-sheet__intro", "Only you see it, in your menus. Each theme set completed at 100% unlocks its own."
+    assert_select "#me-theme-sheet .me-sheet__count .visually-hidden", "1 of 44 unlocked"
+    assert_select "#me-theme-sheet [data-controller=menu-theme-picker][data-menu-theme-picker-active-value=default][data-action='keydown->menu-theme-picker#move submit->menu-theme-picker#choose']" do
+      assert_select "[role=radiogroup][aria-labelledby=me-theme-sheet-title] [role=radio]", 44
+      assert_select "[role=radio][aria-checked=true]", 1
+      assert_select "p.visually-hidden[role=status][data-menu-theme-picker-target=status]", 1
+      assert_select "template[data-menu-theme-picker-target=failure]", 1
+    end
+    assert_equal [ "default", *Game::MenuThemes::KEYS ], css_select("[data-menu-theme-picker-target=tile]").map { it["data-menu-theme"] }
+    assert_select "[data-menu-theme=default][data-key=default][data-name='Original blue'] form[action='/en/personalization/theme']" do
+      assert_select "input[name=theme][value='']", 1
+      assert_select "button[type=submit][role=radio][aria-checked=true] .menu-theme-picker__name", "Original blue"
+      assert_select ".menu-theme-picker__sample[aria-hidden=true] img", 0
+      assert_select ".menu-theme-picker__state .back-picker__chip--active", /Active/
+      assert_select ".menu-theme-picker__state .menu-theme-picker__choose", "Choose"
+    end
+    assert_select "[data-menu-theme=rpg][data-key=rpg] > button[type=button][role=radio][aria-checked=false][aria-disabled=true][data-action='menu-theme-picker#explain']" do
+      assert_select ".menu-theme-picker__name", "RPG"
+      assert_select ".menu-theme-picker__sample[aria-hidden=true] img.back-picker__image[alt=''][src*='back-theme-rpg-xs']"
+      assert_select ".menu-theme-picker__progress[aria-hidden=true]", "Set not in the current season"
+      assert_select ".menu-theme-picker__state .visually-hidden", "Locked. Set not in the current season."
+      assert_select "[data-menu-theme-picker-target=note][hidden]", "Complete the RPG set at 100% to unlock this theme."
+    end
+    assert_select "[data-menu-theme=rpg] form", 0
+  end
+
+  test "a chosen theme is checked in its sheet and named by the opener; a locked theme whose set is in the season reads its progress" do
+    rpg = insert_set([], { complete: 5 }, key: "rpg")
+    Game::SetTier.create!(player_id: @player.id, set_id: rpg, tier: "complete", reached_by: "trade", reached_at: Time.current)
+    Game::ChooseMenuTheme.new.call(player: @player, theme: "rpg").value!
+    members = [ catalog_card_seasons(:common_card_one).id, catalog_card_seasons(:rare_card_one).id, *unheld_cards(2) ]
+    insert_set(members, { bronze: 1, complete: 4 }, key: "horror")
+    Game::Holding.create!(player_id: @player.id, card_season_id: members.first, quantity: 1)
+    sign_in(@player)
+
+    get me_path(locale: :en)
+
+    assert_select "html[data-menu-theme=rpg]"
+    assert_select "a[href='#me-theme-sheet'] .me-opener__value", "RPG"
+    assert_select "#me-theme-sheet .me-sheet__count .visually-hidden", "2 of 44 unlocked"
+    assert_select "[data-controller=menu-theme-picker][data-menu-theme-picker-active-value=rpg]"
+    assert_select "[data-key=rpg] form input[name=theme][value=rpg]", 1
+    assert_select "[data-key=rpg] button[role=radio][aria-checked=true]", 1
+    assert_select "[data-key=default] button[role=radio][aria-checked=false]", 1
+    assert_select "[data-key=horror] button[aria-disabled=true]" do
+      assert_select ".menu-theme-picker__progress[aria-hidden=true]", "Horror set · 1/4 cards"
+      assert_select ".menu-theme-picker__state .visually-hidden", "Locked. Horror set, 1 of 4 cards."
+    end
   end
 
   test "the settings are one tap away in the header menu, no link leads to a former Me screen, and with no title earned the title sheet offers only no title and says how to earn one" do
@@ -267,6 +330,13 @@ class OwnProfilesControllerTest < ActionDispatch::IntegrationTest
     assert_select ".me-achievements__all", /Tout voir/
     assert_select "#me-title-sheet-title", "Titre de profil"
     assert_select "#me-back-sheet-title", "Dos de carte"
+    assert_select "a[href='#me-theme-sheet'] .me-opener__kicker", "Thème de menu · vous seul"
+    assert_select "a[href='#me-theme-sheet'] .me-opener__value", "Bleu d'origine"
+    assert_select "#me-theme-sheet-title", "Thème de menu"
+    assert_select "#me-theme-sheet .me-sheet__intro", "Vous seul le voyez, dans vos menus. Chaque set de thème complété à 100 % débloque le sien."
+    assert_select "#me-theme-sheet .me-sheet__count .visually-hidden", "1 sur 44 débloqué"
+    assert_select "[data-key=default] .menu-theme-picker__choose", "Choisir"
+    assert_select "[data-key=rpg] [data-menu-theme-picker-target=note]", "Complétez le set RPG à 100 % pour débloquer ce thème."
     assert_select ".profile-stage a.button[href='/fr/me/showcase']", "Modifier la vitrine"
     assert_equal "%{title} est maintenant à la place %{position} sur %{count}.", css_select("[data-controller=stage-order]").sole["data-stage-order-announcement-value"]
   end

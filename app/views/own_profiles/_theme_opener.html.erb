@@ -1,0 +1,7 @@
+<%# locals: () %>
+<%= tag.a(**bottom_sheet_opener("me-theme-sheet", page: me_sheet_path(:theme)), class: "me-opener") do %>
+  <span class="me-opener__look" aria-hidden="true"><%= pixel_icon("menu", class: "me-opener__icon") %></span>
+  <span class="me-opener__kicker"><%= t("own_profiles.show.menu_theme") %></span>
+  <span class="me-opener__value" data-me-target="theme"><%= menu_theme_name(active_menu_theme) %></span>
+  <span class="me-opener__cue"><%= t("own_profiles.show.change") %><%= chevron_icon(class: "me-opener__arrow") %></span>
+<% end %>

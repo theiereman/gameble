@@ -1,0 +1,36 @@
+<%# locals: (row:) %>
+<% name = menu_theme_name(row.key) %>
+<% face = capture do %>
+  <span class="menu-theme-picker__sample" aria-hidden="true">
+    <% if row.back %>
+      <span class="back-picker__art"><%= card_back_image(row.back, "xs") %></span>
+    <% end %>
+    <span class="menu-theme-picker__swatch">
+      <span class="menu-theme-picker__kicker"><%= t("personalizations.show.menu_theme.sample.heading") %></span>
+      <span class="menu-theme-picker__fill"><%= t("personalizations.show.menu_theme.sample.choice") %></span>
+    </span>
+  </span>
+  <span class="menu-theme-picker__name"><%= name %></span>
+<% end %>
+<%= tag.div class: "menu-theme-picker__tile", data: { menu_theme_picker_target: "tile", key: row.key, name:, menu_theme: row.key } do %>
+  <% if row.locked? %>
+    <button type="button" class="menu-theme-picker__option" role="radio" aria-checked="false" aria-disabled="true" data-menu-theme-picker-target="option" data-action="menu-theme-picker#explain">
+      <%= face %>
+      <span class="menu-theme-picker__state">
+        <span class="menu-theme-picker__progress" aria-hidden="true"><%= menu_theme_progress(row) %></span>
+        <span class="visually-hidden"><%= t("personalizations.show.menu_theme.locked", condition: menu_theme_progress(row, spoken: true)) %></span>
+      </span>
+      <span class="menu-theme-picker__note" data-menu-theme-picker-target="note" hidden><%= t("personalizations.show.menu_theme.condition", set: name) %></span>
+    </button>
+  <% else %>
+    <%= button_to personalization_theme_path, method: :patch, params: { theme: row.default? ? "" : row.key }, class: "menu-theme-picker__option", form_class: "me-choices__form",
+          role: "radio", aria: { checked: row.active? }, data: { menu_theme_picker_target: "option" } do %>
+      <%= face %>
+      <span class="menu-theme-picker__state">
+        <%= render "personalizations/back_chip", state: :active %>
+        <span class="button button--link menu-theme-picker__choose"><%= t("personalizations.show.menu_theme.choose") %></span>
+      </span>
+      <span class="menu-theme-picker__note menu-theme-picker__note--refusal" data-menu-theme-picker-target="note" hidden></span>
+    <% end %>
+  <% end %>
+<% end %>

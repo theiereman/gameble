@@ -17,4 +17,8 @@ class OwnProfileSheetsController < ApplicationController
     def load_back_sheet
       @card_backs = Game::CardBackShelf.call(current_player)
     end
+
+    def load_theme_sheet
+      @menu_themes = Game::MenuThemeShelf.call(current_player)
+    end
 end

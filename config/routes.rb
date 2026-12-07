@@ -280,7 +280,7 @@ Rails.application.routes.draw do
     # The notes of the running release on their own, which the app opens as a native sheet over the hub.
     get "me/sheets/release-note" => "release_note_sheets#show", as: :release_note_sheet
     # One of the profile's choice sheets on its own, which the app opens as a native sheet.
-    get "me/sheets/:sheet" => "own_profile_sheets#show", as: :me_sheet, constraints: { sheet: /title|avatar|back/ }
+    get "me/sheets/:sheet" => "own_profile_sheets#show", as: :me_sheet, constraints: { sheet: /title|avatar|back|theme/ }
     # Trades, friends and the feed once shared one screen here; its links lead to the friends.
     get "social", to: redirect("/%{locale}/friends"), as: :social
     get "more", to: redirect("/%{locale}/me", status: 301), as: :more

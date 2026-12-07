@@ -1,0 +1,135 @@
+/*
+ * The menu theme picker: a grid of tiles, each wearing its own theme through
+ * data-menu-theme, so its frame, its sample and its cue take that theme's
+ * colours from the ordinary tokens. The checked tile is framed by its accent
+ * and shows the "ACTIF" chip in place of the "Choisir" cue.
+ */
+
+.menu-theme-picker__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: var(--space-4);
+}
+
+.menu-theme-picker__tile {
+  display: flex;
+  min-width: 0;
+}
+
+.menu-theme-picker__option {
+  --menu-theme-picker-frame: var(--panel-border);
+
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-3);
+  border: 0;
+  background: var(--color-panel-sunken);
+  box-shadow: var(--menu-theme-picker-frame);
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.menu-theme-picker__option[aria-checked="true"] {
+  --menu-theme-picker-frame: inset 0 0 0 var(--space-unit) var(--color-accent);
+}
+
+.menu-theme-picker__option[aria-disabled="true"] {
+  --menu-theme-picker-frame: var(--panel-soft-border);
+
+  cursor: default;
+}
+
+.menu-theme-picker__option:focus-visible {
+  box-shadow: var(--focus-ring-gap), var(--menu-theme-picker-frame);
+}
+
+.menu-theme-picker__sample {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: calc(75px + 2 * var(--space-3));
+  padding: var(--space-3);
+  background: var(--color-ground);
+}
+
+.menu-theme-picker__option[aria-disabled="true"] .menu-theme-picker__sample {
+  opacity: 0.45;
+}
+
+.menu-theme-picker__sample .back-picker__art {
+  flex: none;
+}
+
+.menu-theme-picker__sample .back-picker__image {
+  width: 50px;
+  height: 75px;
+}
+
+.menu-theme-picker__swatch {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.menu-theme-picker__kicker {
+  color: var(--color-accent);
+  font: var(--font-kicker);
+  letter-spacing: var(--tracking-kicker);
+  text-transform: uppercase;
+}
+
+.menu-theme-picker__fill {
+  padding: var(--space-1) var(--space-3);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font: var(--font-card-meta);
+  letter-spacing: var(--tracking-card-meta);
+}
+
+.menu-theme-picker__name {
+  color: var(--color-text-bright);
+  font: var(--font-button);
+  overflow-wrap: anywhere;
+}
+
+.menu-theme-picker__state {
+  display: flex;
+  align-items: center;
+  min-height: var(--space-touch-min);
+}
+
+.menu-theme-picker__state .button {
+  margin: 0;
+}
+
+.menu-theme-picker__option[aria-checked="true"] .menu-theme-picker__choose,
+.menu-theme-picker__option[aria-checked="false"] .back-picker__chip {
+  display: none;
+}
+
+.menu-theme-picker__progress,
+.menu-theme-picker__note {
+  font: var(--font-body-small);
+  letter-spacing: var(--tracking-body-small);
+}
+
+.menu-theme-picker__progress {
+  color: var(--color-muted);
+}
+
+.menu-theme-picker__note--refusal {
+  color: var(--color-alert);
+}
+
+@media (hover: hover) {
+  .menu-theme-picker__option:not([aria-disabled="true"]):hover {
+    background: var(--color-panel-raised);
+  }
+}

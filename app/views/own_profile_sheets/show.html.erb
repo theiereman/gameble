@@ -8,4 +8,7 @@
 <% when "back" %>
   <% content_for :title, t("personalizations.show.card_back.heading") %>
   <%= render "own_profiles/back_sheet", shelf: @card_backs, page: true %>
+<% when "theme" %>
+  <% content_for :title, t("personalizations.show.menu_theme.heading") %>
+  <%= render "own_profiles/theme_sheet", shelf: @menu_themes, page: true %>
 <% end %>
