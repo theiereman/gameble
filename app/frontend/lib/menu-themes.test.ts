@@ -68,14 +68,17 @@ describe("the colours of a menu theme", () => {
     }
   })
 
-  it("turn the button's family as one piece: success, gold, alert and danger follow the button as they do in the tokens", () => {
+  it("gather the button's family around the button: success, gold, alert and danger keep their order and half their spread", () => {
+    const signed = (hue: number, of: number) => ((hue - of + 540) % 360) - 180
+
     for (const key of keys) {
       for (const token of BUTTON_FAMILY) {
-        const fromTheButton = ahead(hueOf(colours(key)[token]), scheme(key).button)
-        const inTheTokens = ahead(hueOf(tokens[token]), hueOf(tokens["--color-primary"]))
+        const fromTheButton = signed(hueOf(colours(key)[token]), scheme(key).button)
+        const inTheTokens = signed(hueOf(tokens[token]), hueOf(tokens["--color-primary"]))
 
-        expect(degreesApart(fromTheButton, inTheTokens), `${key} ${token}`).toBeLessThan(6)
+        expect(Math.abs(fromTheButton - inTheTokens / 2), `${key} ${token}`).toBeLessThan(6)
       }
+      expect(degreesApart(hueOf(colours(key)["--color-live-red"]), scheme(key).button), key).toBeLessThan(60)
     }
   })
 
@@ -167,7 +170,7 @@ describe("the colours of a menu theme", () => {
       "--color-accent": "#f59d5e",
       "--color-primary": "#fe485a",
       "--color-primary-hover": "#ff8285",
-      "--color-lime": "#ff9da1",
+      "--color-lime": "#ff9ea0",
       "--color-panel": "#1c1915",
       "--color-line-deep": "#925926",
     })
