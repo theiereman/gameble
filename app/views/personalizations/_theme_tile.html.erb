@@ -2,12 +2,10 @@
 <% name = menu_theme_name(row.key) %>
 <% face = capture do %>
   <span class="menu-theme-picker__sample" aria-hidden="true">
-    <% if row.back %>
-      <span class="back-picker__art"><%= card_back_image(row.back, "xs") %></span>
-    <% end %>
-    <span class="menu-theme-picker__swatch">
-      <span class="menu-theme-picker__kicker"><%= t("personalizations.show.menu_theme.sample.heading") %></span>
+    <span class="menu-theme-picker__kicker"><%= t("personalizations.show.menu_theme.sample.heading") %></span>
+    <span class="menu-theme-picker__swatches">
       <span class="menu-theme-picker__fill"><%= t("personalizations.show.menu_theme.sample.choice") %></span>
+      <span class="menu-theme-picker__call"><%= t("personalizations.show.menu_theme.sample.action") %></span>
     </span>
   </span>
   <span class="menu-theme-picker__name"><%= name %></span>

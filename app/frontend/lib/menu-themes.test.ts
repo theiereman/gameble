@@ -3,80 +3,95 @@ import tokensCss from "../styles/tokens.css?raw"
 import {
   THEME_BACKS,
   contrastFailures,
+  degreesApart,
   menuThemesStylesheet,
+  oklch,
   themeColours,
+  themeHues,
   tokenColours,
 } from "../../../script/menu_themes/themes.mjs"
 
-const DARK_BLUE_THEMES = ["metroidvania", "pirates", "strategy"]
-const RED_THEMES = ["horror", "racing", "fighting", "hack_and_slash"]
-const THEMES_OF_THE_ORIGINAL_ACCENT_BLUE = ["deckbuilder", "simulation", "open_world", "vr"]
-const THEMES_OF_THE_BUTTON_GREENS = ["farming", "walking_simulator", "zombies"]
-const GREY_AND_SILVER_THEMES = ["city_builder", "war", "medieval", "idle"]
-const THEMES_WHOSE_ACCENT_IS_THE_SECONDARY = [
-  ...DARK_BLUE_THEMES,
-  ...RED_THEMES,
-  ...THEMES_OF_THE_ORIGINAL_ACCENT_BLUE,
-  ...THEMES_OF_THE_BUTTON_GREENS,
-  ...GREY_AND_SILVER_THEMES,
-]
+const HARMONIES = [120, 150, 180]
+const A_DEGREE_LOST_TO_ROUNDING = 1.5
+const INTERFACE_COLOURS = ["--color-alert", "--color-danger-text", "--color-lime"]
 
 const tokens = tokenColours(tokensCss)
 const back = (key: string) => THEME_BACKS.find((candidate) => candidate.key === key)!
 const colours = (key: string) => themeColours(back(key), tokens)
-const keysWhere = (holds: (key: string) => boolean) => THEME_BACKS.map(({ key }) => key).filter(holds)
+const hues = (key: string) => themeHues(back(key), tokens)
+const hueOf = (colour: string) => oklch(colour).hue
+const keys = THEME_BACKS.map(({ key }) => key)
 
 describe("the colours of a menu theme", () => {
   it("come from the 43 theme set backs", () => {
     expect(THEME_BACKS).toHaveLength(43)
-    expect(THEMES_WHOSE_ACCENT_IS_THE_SECONDARY).toHaveLength(18)
   })
 
-  it("take the back's secondary colour as accent for the 18 themes whose primary cannot be one", () => {
-    const withSecondaryAccent = keysWhere((key) => colours(key)["--color-accent"] === back(key).secondary)
+  it("set the button on a triad, a split complement or the complement of the accent", () => {
+    for (const key of keys) {
+      const apart = degreesApart(hues(key).accent, hues(key).button)
 
-    expect(withSecondaryAccent.sort()).toEqual([...THEMES_WHOSE_ACCENT_IS_THE_SECONDARY].sort())
-  })
-
-  it("take the back's primary colour as accent and its secondary as button for the other 25", () => {
-    const others = keysWhere((key) => !THEMES_WHOSE_ACCENT_IS_THE_SECONDARY.includes(key))
-
-    expect(others).toHaveLength(25)
-    for (const key of others) {
-      expect(colours(key), key).toMatchObject({
-        "--color-accent": back(key).primary,
-        "--color-primary": back(key).secondary,
-      })
+      expect(
+        HARMONIES.some((harmony) => Math.abs(apart - harmony) < 0.001),
+        `${key}: ${apart}`,
+      ).toBe(true)
     }
   })
 
-  it("give the dark blue and the red themes a lighter shade of their primary as button", () => {
-    for (const key of DARK_BLUE_THEMES) expect(colours(key)["--color-primary"], key).toBe("#4096cb")
-    for (const key of RED_THEMES) expect(colours(key)["--color-primary"], key).toBe("#df6964")
+  it("give the accent the hue of the back's primary colour, and the button a triad of it by default", () => {
+    expect(hues("roguelike").accent).toBeCloseTo(hueOf(back("roguelike").primary))
+    expect(degreesApart(hues("roguelike").accent, hues("roguelike").button)).toBeCloseTo(120)
   })
 
-  it("keep the original green button and its hover shade on the grey and silver themes", () => {
-    for (const key of GREY_AND_SILVER_THEMES) {
-      expect(colours(key), key).toMatchObject({
-        "--color-primary": tokens["--color-primary"],
-        "--color-primary-hover": tokens["--color-primary-hover"],
-      })
+  it("follow the back's other colour to the harmony it stands near", () => {
+    expect(degreesApart(hues("rpg").accent, hues("rpg").button)).toBeCloseTo(150)
+    expect(degreesApart(hues("rpg").button, hueOf(back("rpg").secondary))).toBeLessThan(30)
+  })
+
+  it("take the hue of the back's other colour where its primary is a grey", () => {
+    expect(hues("city_builder").accent).toBeCloseTo(hueOf(back("city_builder").secondary))
+    expect(hues("medieval").accent).toBeCloseTo(hueOf(back("medieval").secondary))
+  })
+
+  it("put the back's hue on the button where it resembles an alert, a danger or a success, and never give such an accent", () => {
+    for (const key of ["souls_like", "horror", "farming"]) {
+      expect(hues(key).button, key).toBeCloseTo(hueOf(back(key).primary))
+    }
+    for (const key of keys) {
+      for (const token of INTERFACE_COLOURS) {
+        expect(degreesApart(hues(key).accent, hueOf(tokens[token])), `${key} and ${token}`).toBeGreaterThanOrEqual(20)
+      }
     }
   })
 
-  it("give the button the back's primary where the accent took the secondary for another reason", () => {
-    for (const key of [...THEMES_OF_THE_ORIGINAL_ACCENT_BLUE, ...THEMES_OF_THE_BUTTON_GREENS]) {
-      expect(colours(key)["--color-primary"], key).toBe(back(key).primary)
+  it("keep the lightness of the original accent and button, whatever the hue", () => {
+    for (const key of keys) {
+      for (const token of ["--color-accent", "--color-accent-hi", "--color-accent-press", "--color-primary"]) {
+        expect(oklch(colours(key)[token]).lightness, `${key} ${token}`).toBeCloseTo(oklch(tokens[token]).lightness, 1)
+      }
+      expect(Math.abs(hueOf(colours(key)["--color-accent"]) - hues(key).accent), key).toBeLessThan(
+        A_DEGREE_LOST_TO_ROUNDING,
+      )
     }
   })
 
-  it("lighten the accent for its hover and pressed shades, and the button for its hover shade", () => {
+  it("lighten the button for its hover shade", () => {
+    for (const key of keys) {
+      const [button, hover] = ["--color-primary", "--color-primary-hover"].map(
+        (token) => oklch(colours(key)[token]).lightness,
+      )
+
+      expect(hover - button, key).toBeGreaterThan(0.05)
+    }
+  })
+
+  it("draw the RPG theme in a violet accent and an amber button", () => {
     expect(colours("rpg")).toEqual({
-      "--color-accent": "#b47cff",
-      "--color-accent-hi": "#dbc0ff",
-      "--color-accent-press": "#c89fff",
-      "--color-primary": "#fff3c4",
-      "--color-primary-hover": "#fff9e3",
+      "--color-accent": "#c2a4f2",
+      "--color-accent-hi": "#e2d2fe",
+      "--color-accent-press": "#d4bcfd",
+      "--color-primary": "#b49000",
+      "--color-primary-hover": "#d1a900",
     })
   })
 
@@ -132,19 +147,11 @@ describe("the menu themes' stylesheet", () => {
     expect(stylesheet).not.toMatch(/--color-on-(accent|lime):/)
   })
 
-  it("refuses a back whose accent is under the floor, naming the theme and the pair", () => {
-    const tooDark = { ...back("souls_like"), primary: "#3a2a1a" }
+  it("refuses a theme under the floor, naming the theme and the pair", () => {
+    const whiteOnTheButton = tokensCss.replace(/--color-on-lime: #[0-9a-f]{6};/, "--color-on-lime: #ffffff;")
 
-    expect(() => menuThemesStylesheet([tooDark], tokensCss)).toThrow(
-      "souls_like: --color-accent #3a2a1a on --color-backdrop #05070a is 1.47:1, under 4.5:1",
-    )
-  })
-
-  it("refuses a back whose button is too dark for its text", () => {
-    const tooDark = { ...back("souls_like"), secondary: "#3a2a1a" }
-
-    expect(() => menuThemesStylesheet([tooDark], tokensCss)).toThrow(
-      "souls_like: --color-on-lime #0f1a03 on --color-primary #3a2a1a is 1.30:1, under 4.5:1",
+    expect(() => menuThemesStylesheet([back("souls_like")], whiteOnTheButton)).toThrow(
+      "souls_like: --color-on-lime #ffffff on --color-primary #e27103 is 3.18:1, under 4.5:1",
     )
   })
 })

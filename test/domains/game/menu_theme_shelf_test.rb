@@ -23,14 +23,12 @@ class Game::MenuThemeShelfTest < ActiveSupport::TestCase
   test "the default theme comes first, then the 43 themes in the back catalogue's order" do
     assert_equal [ "default", *Game::CardBacks::THEME_KEYS ], shelf.map(&:key)
     assert_equal 44, shelf.size
-    assert_equal Game::CardBacks::THEME_KEYS.map { "set-theme-#{it}" }, shelf.drop(1).map { it.back.key }
   end
 
   test "a new account has the default theme active and every other theme locked" do
     assert_equal :active, states["default"]
     assert_equal [ :locked ], states.except("default").values.uniq
     assert_predicate row("default"), :default?
-    assert_nil row("default").back
     assert_nil row("default").progress
   end
 

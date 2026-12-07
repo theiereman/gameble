@@ -64,10 +64,11 @@ class MenuThemePickerTest < ApplicationSystemTestCase
   def primary_of(theme) = colour_of(theme, "--color-primary")
 
   def assert_sample_of(theme)
-    expected = colour_of(theme, "--color-accent")
-    sample = "#{SHEET} [data-key=#{theme}] .menu-theme-picker__kicker"
-    eventually("the #{theme} tile's sample should be drawn in #{expected}, its own accent") do
-      evaluate_script("getComputedStyle(document.querySelector(#{sample.to_json})).color") == expected
+    accent, button = colour_of(theme, "--color-accent"), primary_of(theme)
+    sample = "#{SHEET} [data-key=#{theme}] .menu-theme-picker__sample"
+    eventually("the #{theme} tile's sample should show its own accent #{accent} and button #{button}") do
+      evaluate_script("getComputedStyle(document.querySelector('#{sample} .menu-theme-picker__kicker')).color") == accent &&
+        evaluate_script("getComputedStyle(document.querySelector('#{sample} .menu-theme-picker__call')).backgroundColor") == button
     end
   end
 

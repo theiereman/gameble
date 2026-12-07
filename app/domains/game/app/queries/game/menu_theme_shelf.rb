@@ -4,7 +4,6 @@ module Game
       def active? = state == :active
       def locked? = state == :locked
       def default? = key == MenuThemes::DEFAULT
-      def back = default? ? nil : CardBacks.find(MenuThemeShelf.back_key(key))
     end
 
     def self.call(player)
