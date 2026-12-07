@@ -69,4 +69,3 @@ export function contrast(text, fill) {
 }
 
 export const degreesApart = (hue, other) => Math.abs(((hue - other + 540) % 360) - 180)
-export const turned = (hue, degrees) => (hue + degrees + 360) % 360
