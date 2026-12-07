@@ -79,6 +79,11 @@ async function mount(answered = false): Promise<void> {
   await new Promise((resolve) => setTimeout(resolve, 0))
 }
 
+async function unmount(): Promise<void> {
+  document.body.replaceChildren()
+  await new Promise((resolve) => setTimeout(resolve, 0))
+}
+
 const el = <T extends HTMLElement>(id: string): T => document.getElementById(id) as T
 
 function type(text: string): void {
@@ -99,8 +104,9 @@ function recordRequests(): ReturnType<typeof vi.fn> {
   return requested
 }
 
-afterEach(() => {
+afterEach(async () => {
   vi.useRealTimers()
+  await unmount()
   application.stop()
 })
 
