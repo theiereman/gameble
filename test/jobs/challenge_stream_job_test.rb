@@ -39,6 +39,14 @@ class ChallengeStreamJobTest < ActiveSupport::TestCase
     end
   end
 
+  test "the friend's dialog comes before the signal that refreshes the Duels screen, so the screen waits under the open dialog" do
+    PlayerStreamJob.perform_now(notices_of(Game::DuelChallengeSent))
+
+    actions = pushed(@hugo).css("turbo-stream").map { it["target"] || it["event"] }
+
+    assert_operator actions.index("challenge-received"), :<, actions.index("duels-updated")
+  end
+
   test "a cancellation empties the friend's dialog" do
     Game::CancelChallenge.new.call(player: @lea, token: @duel.token, move_number: 0).value!
 
