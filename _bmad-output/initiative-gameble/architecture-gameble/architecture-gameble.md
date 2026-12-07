@@ -391,7 +391,9 @@ graph TD
   - Packwerk names a package by its path, `app/domains/<name>`, and `packs.yml` lists `app/domains/*`. The dependency arrows of the diagram above do not change.
   - Settled by the author on 2026-10-27 after a trial that moved `accounts` with packwerk, Zeitwerk and the whole suite green.
 
-### AD-33 — Exotic cards are a tribute season `[ADOPTED]`
+### AD-33 — Exotic cards are a tribute season `[RETIRED]`
+
+- **Retired (author, 2026-12-07):** the exotic cards will not be made and nothing was built on this rule. No season of kind `tribute`, no tier 6 and no `tribute` pack exist; the rule below is kept as a record and binds nothing.
 
 - **Binds:** the exotic cards epic; a capability to add to the spec (author, 2026-10-29: the exotic tier, a drop of one in 10,000, the beta-builder capsule).
 - **Prevents:** a second card table beside `catalog_card_seasons`; holdings, trades, showcases and reposts forked for people's cards; the five-tier checks leaking.

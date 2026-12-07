@@ -175,7 +175,6 @@ after = [{ epic = 9, needs = "the back catalogue, the unlock rows and the active
 
 [[epic]]
 id = 22
-release = "1.2.0"
 slug = "epic-exotic-cards"
 title = "Exotic cards: a tribute to the beta testers"
 covers = []
