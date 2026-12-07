@@ -10,6 +10,7 @@ assignee: ""
 risk: medium
 estimate: ""
 estimate_basis: ""
+status: done
 ---
 
 # Menu themes
@@ -106,3 +107,4 @@ The catalogue of menu themes in `Game`, the read of which themes a player has un
 - Decision (2026-12-07, author): the themes are accepted on staging as the two-hue model draws them; entry 4 is done. The open questions left to that review are closed by it: the hover and pressed shades, the horror theme's red button, the mustard and khaki themes (gone with the schemes composed by hand), a danger no longer red and the picoin gold turned, a positive score in a red button's hue, and success, alert and danger told apart by their words and icons only in every theme but the default one. The deck stat bars' middle band and the hub's capsule count badge follow the theme like every other colour.
 - Decision (2026-12-07): the refactor sweep (entry 5) listed twelve deferred findings in its plan: five closed by a cleanup (one set progress read for both shelves of Moi, two missing picker tests, an unused export, the glossary entry), five that no longer hold or are settled by the author's acceptance, and two that are not cleanup and went to `deferred-work.md` (the sheet staying closed after a choice without script, the picker untried in the native apps).
 - Open question: in the native apps the picker's sheet is its own document; choosing a theme there is still untried (see `deferred-work.md`).
+- Decision (2026-12-07, author): entry 5 is done; every entry of the epic is done and the epic is closed.

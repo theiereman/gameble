@@ -3,7 +3,7 @@ title: 'Refactor sweep of the menu themes'
 type: 'refactor'
 ticket: '5'
 created: '2026-12-07'
-status: 'built'
+status: done
 baseline_revision: '4fe6ce97d5a81d56aeb463e7bd6f62818608c53e'
 route: 'oneshot'
 route_source: 'auto'
