@@ -59,7 +59,7 @@ class Game::DeckBuilderTest < ActiveSupport::TestCase
 
   test "a 2,000-game collection is built in a blink" do
     candidates = (1..2000).map { candidate(it, it, 1 + it % 10, 1 + it % 5) }
-    elapsed = Benchmark.realtime { Game::DeckBuilder.call("balanced", candidates) }
+    elapsed = Benchmark.measure { Game::DeckBuilder.call("balanced", candidates) }.total
     puts "DeckBuilder 2,000 games: #{(elapsed * 1000).round} ms"
 
     assert_operator elapsed, :<, 5

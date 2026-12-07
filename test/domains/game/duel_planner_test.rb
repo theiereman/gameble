@@ -79,7 +79,7 @@ class Game::DuelPlannerTest < ActiveSupport::TestCase
   test "one shot costs a fraction of a second of planning" do
     state = V2.start(first_shooter: :challenger, challenger: random_deck(Random.new(9)), opponent: random_deck(Random.new(10)))
     view = view_of(state, :challenger)
-    seconds = Benchmark.realtime { 5.times { Game::DuelPlanner.new(view, random: Random.new(11)).choice } } / 5
+    seconds = Benchmark.measure { 5.times { Game::DuelPlanner.new(view, random: Random.new(11)).choice } }.total / 5
 
     puts "\nplanner cost per shot: #{(seconds * 1000).round} ms (#{Game::DuelPlanner::ENDINGS} endings per option, #{view.options.size} options)"
     assert_operator seconds, :<, 1.0

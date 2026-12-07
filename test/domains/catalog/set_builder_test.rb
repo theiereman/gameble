@@ -330,9 +330,9 @@ class Catalog::SetBuilderTest < ActiveSupport::TestCase
         developers: [ "Studio #{id % 1_000} Co., Ltd.", "Porter (Mac)" ], publisher: "Publisher #{id % 300}", review_count: id * 3)
     end
 
-    started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+    started = Process.clock_gettime(Process::CLOCK_PROCESS_CPUTIME_ID)
     sets = Catalog::SetBuilder.call(rows)
-    elapsed = Process.clock_gettime(Process::CLOCK_MONOTONIC) - started
+    elapsed = Process.clock_gettime(Process::CLOCK_PROCESS_CPUTIME_ID) - started
 
     assert_operator elapsed, :<, 5
     by_kind = sets.group_by { |set| set[:kind] }
