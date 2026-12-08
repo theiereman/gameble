@@ -81,7 +81,7 @@ class PixelArtExportTest < ActiveSupport::TestCase
       drawing = still.read[/<svg[^>]*>(.*)<\/svg>/m, 1]
 
       assert moving.include?("#{drawing}<g class=\"avatar-frame\""), still.basename.to_s
-      frames = moving.scan(/<g class="avatar-frame" visibility="(\w+)"><path.*?<animate attributeName="visibility" calcMode="discrete" dur="[\d.]+s" repeatCount="indefinite" values="([^"]+)" keyTimes="([^"]+)"\/><\/g>/)
+      frames = moving.scan(/<g class="avatar-frame" transform="scale\(([01])\)"><path.*?<animateTransform attributeName="transform" type="scale" calcMode="discrete" dur="[\d.]+s" repeatCount="indefinite" values="([^"]+)" keyTimes="([^"]+)"\/><\/g>/)
       assert_equal moving.scan("<g ").size, frames.size
       frames.each do |initial, values, key_times|
         times = key_times.split(";").map(&:to_f)

@@ -238,11 +238,14 @@ function overlayOf(pixels) {
   return { grid, legend: Object.fromEntries(colours.map((colour, i) => [SYMBOLS[i], colour])) }
 }
 
+const SHOWN = 1
+const HIDDEN = 0
+
 function visibilitySteps(spans, total) {
-  const steps = [[0, spans[0][0] === 0 ? "visible" : "hidden"]]
+  const steps = [[0, spans[0][0] === 0 ? SHOWN : HIDDEN]]
   for (const [from, to] of spans) {
-    if (from > 0) steps.push([from, "visible"])
-    if (to < total) steps.push([to, "hidden"])
+    if (from > 0) steps.push([from, SHOWN])
+    if (to < total) steps.push([to, HIDDEN])
   }
   const keyTimes = steps.map(([ms]) => Number((ms / total).toFixed(4)))
   if (keyTimes.some((time, i) => i > 0 && time <= keyTimes[i - 1])) throw new Error("two steps of a loop fall on the same moment")

@@ -53,7 +53,7 @@ class AvatarAnimationsControllerTest < ActionDispatch::IntegrationTest
     follow_redirect!
     assert_select "dialog#me-avatar-sheet[open]"
     assert_select "#me-avatar-sheet button[name=animated][value=on][aria-pressed=true]"
-    assert_select ".profile-band__avatar .avatar-frame animate[attributeName=visibility]", minimum: 1
+    assert_select ".profile-band__avatar .avatar-frame animateTransform[type=scale]", minimum: 1
     assert_select ".player-chip__avatar .avatar-frame", minimum: 1
     assert_select "#me-avatar-sheet .me-avatar-preview__image .avatar-frame", minimum: 3
     assert_select "#me-avatar-sheet .me-avatar:not(.me-avatar--locked) .me-avatar__image .avatar-frame", minimum: 1

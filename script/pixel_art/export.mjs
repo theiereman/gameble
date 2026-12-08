@@ -1375,11 +1375,12 @@ function iconSvg(name, { grid, legend = {} }) {
 // A VIP player's avatar in motion: the still drawing, then one overlay per
 // distinct frame, shown in its turn by a stepped SMIL animation. The
 // stylesheet hides the overlays where motion is reduced (styles/avatar-picker.css).
+// Firefox refuses a SMIL animation of a CSS property (visibility, display) under a style-src without 'unsafe-inline': the loop scales the overlay between 0 and 1.
 function animatedAvatarSvg(name, icon, frames) {
   const { seconds, overlays } = avatarOverlays(name, icon, frames)
   const moving = overlays.map(({ grid, legend, values, keyTimes }) =>
-    `<g class="avatar-frame" visibility="${values[0]}">${pathsSvg(rowRuns(name, grid, legend))}` +
-    `<animate attributeName="visibility" calcMode="discrete" dur="${seconds}s" repeatCount="indefinite" values="${values.join(";")}" keyTimes="${keyTimes.join(";")}"/></g>`)
+    `<g class="avatar-frame" transform="scale(${values[0]})">${pathsSvg(rowRuns(name, grid, legend))}` +
+    `<animateTransform attributeName="transform" type="scale" calcMode="discrete" dur="${seconds}s" repeatCount="indefinite" values="${values.join(";")}" keyTimes="${keyTimes.join(";")}"/></g>`)
   return pixelSvg(icon.grid[0].length, icon.grid.length, pathsSvg(rowRuns(name, icon.grid, icon.legend)) + moving.join(""))
 }
 
