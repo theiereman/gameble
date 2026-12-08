@@ -1,0 +1,93 @@
+evolve 30 shuffle=true energy=22,22,23,23 defMul=2 life=40; seeds 1 to 10
+
+synthetic: 10 seeds, 434400 duels between the decks found; KO 38 % (29-64), 3.67 turns
+  decks holding 5 % or more of the mix: 4.0 a seed; share of attack decks (DEF up to 17) 28 %, mixed (18-32) 36 %, walls (33 or more) 34 %
+  first deck of each seed: ATQ 62 DEF 28 [6/5 9/2 10/2 7/4 9/2 6/5 9/3 6/5] 50 %; ATQ 80 DEF 10 [10/1 10/1 10/1 10/1 10/1 10/1 10/2 10/2] 40 %; ATQ 55 DEF 35 [1/5 6/5 10/5 10/4 6/5 10/5 10/1 2/5] 32 %; ATQ 80 DEF 10 [10/1 10/1 10/1 10/1 10/1 10/1 10/2 10/2] 43 %; ATQ 78 DEF 12 [9/1 10/1 10/1 10/1 10/3 10/1 9/3 10/1] 40 %; ATQ 64 DEF 26 [10/1 6/5 10/1 6/5 10/2 6/5 10/2 6/5] 41 %; ATQ 64 DEF 26 [10/1 6/5 10/1 6/5 10/2 6/5 10/2 6/5] 36 %; ATQ 80 DEF 10 [10/1 10/1 10/1 10/1 10/1 10/1 10/2 10/2] 44 %; ATQ 61 DEF 29 [9/2 9/2 6/5 10/2 6/5 6/5 9/3 6/5] 44 %; ATQ 80 DEF 10 [10/1 10/1 10/1 10/1 10/1 10/1 10/2 10/2] 41 %
+  nearest deck to canons: 48.7 % against the mix (37-50), mean share 24 %; e.g. ATQ 80 DEF 10 [10/1 10/1 10/1 10/1 10/1 10/1 10/2 10/2]
+  nearest deck to murs: 42.3 % against the mix (37-48), mean share 0 %; e.g. ATQ 50 DEF 40 [6/5 6/5 6/5 6/5 6/5 6/5 7/5 7/5]
+  nearest deck to equilibre: 28.7 % against the mix (21-34), mean share 0 %; e.g. ATQ 66 DEF 24 [8/3 8/3 8/3 8/3 8/3 8/3 9/3 9/3]
+  nearest deck to mixte: 48.9 % against the mix (45-50), mean share 16 %; e.g. ATQ 64 DEF 26 [10/1 6/5 10/1 6/5 10/2 6/5 10/2 6/5]
+  nearest deck to elite: 22.5 % against the mix (18-27), mean share 0 %; e.g. ATQ 62 DEF 28 [10/5 10/5 5/2 6/2 10/5 10/5 5/2 6/2]
+  nearest deck to eliteTard: 23.5 % against the mix (18-28), mean share 0 %; e.g. ATQ 62 DEF 28 [5/2 6/2 5/2 6/2 10/5 10/5 10/5 10/5]
+
+catalogue: 10 seeds, 399000 duels between the decks found; KO 42 % (36-53), 3.61 turns
+  decks holding 5 % or more of the mix: 3.5 a seed; share of attack decks (DEF up to 17) 40 %, mixed (18-32) 30 %, walls (33 or more) 28 %
+  first deck of each seed: ATQ 80 DEF 10 [10/1 10/1 10/1 10/1 10/1 10/1 10/2 10/2] 32 %; ATQ 78 DEF 12 [10/1 10/1 10/1 10/1 10/1 9/2 10/2 9/3] 37 %; ATQ 80 DEF 10 [10/1 10/1 10/1 10/1 10/1 10/1 10/2 10/2] 37 %; ATQ 59 DEF 31 [7/5 9/2 8/3 6/5 6/5 6/5 10/2 7/4] 49 %; ATQ 77 DEF 13 [10/1 10/1 10/1 10/1 10/1 7/4 10/3 10/1] 73 %; ATQ 80 DEF 10 [10/1 10/1 10/1 10/1 10/1 10/1 10/2 10/2] 41 %; ATQ 64 DEF 26 [10/1 6/5 10/1 6/5 10/2 6/5 10/2 6/5] 39 %; ATQ 77 DEF 13 [10/1 10/1 10/1 10/1 10/1 7/4 10/3 10/1] 53 %; ATQ 80 DEF 10 [10/1 10/1 10/1 10/1 10/1 10/1 10/2 10/2] 40 %; ATQ 52 DEF 38 [3/5 2/5 10/5 4/4 10/5 9/5 10/4 4/5] 39 %
+  nearest deck to canons: 42.3 % against the mix (20-50), mean share 20 %; e.g. ATQ 80 DEF 10 [10/1 10/1 10/1 10/1 10/1 10/1 10/2 10/2]
+  nearest deck to murs: 38.3 % against the mix (31-49), mean share 0 %; e.g. ATQ 50 DEF 40 [6/5 6/5 6/5 6/5 6/5 6/5 7/5 7/5]
+  nearest deck to equilibre: 29.0 % against the mix (26-35), mean share 0 %; e.g. ATQ 66 DEF 24 [8/3 8/3 8/3 8/3 8/3 8/3 9/3 9/3]
+  nearest deck to mixte: 48.8 % against the mix (46-50), mean share 11 %; e.g. ATQ 64 DEF 26 [10/1 6/5 10/1 6/5 10/2 6/5 10/2 6/5]
+  nearest deck to elite: 24.2 % against the mix (17-34), mean share 0 %; e.g. ATQ 62 DEF 28 [10/5 10/5 5/2 6/2 10/5 10/5 5/2 6/2]
+  nearest deck to eliteTard: 24.5 % against the mix (19-32), mean share 0 %; e.g. ATQ 62 DEF 28 [5/2 6/2 5/2 6/2 10/5 10/5 10/5 10/5]
+
+owned40: 10 seeds, 845100 duels between the decks found; KO 33 % (13-52), 3.81 turns; side 1 wins 45.2 % (sd 7.2, 36-56; each seed 43 41 50 36 36 48 56 50 39 54)
+  side 1 decks holding 5 % or more of the mix: 3.7 a seed; share of attack decks (DEF up to 17) 0 %, mixed (18-32) 23 %, walls (33 or more) 74 %
+  side 1 first deck of each seed: ATQ 56 DEF 34 [5/5 6/4 9/4 4/4 9/4 7/5 10/5 6/3] 63 %; ATQ 60 DEF 25 [9/2 8/2 8/3 8/4 10/3 4/5 7/3 6/3] 97 %; ATQ 57 DEF 33 [5/4 8/5 10/5 4/4 10/4 4/4 6/3 10/4] 34 %; ATQ 56 DEF 34 [6/5 7/5 5/4 5/4 9/4 7/3 9/5 8/4] 32 %; ATQ 53 DEF 28 [9/2 7/5 7/3 5/4 7/3 4/5 7/3 7/3] 40 %; ATQ 55 DEF 35 [10/4 4/5 4/5 7/4 8/4 8/3 8/5 6/5] 91 %; ATQ 55 DEF 35 [8/5 4/4 9/5 1/5 10/3 5/3 9/5 9/5] 31 %; ATQ 53 DEF 37 [10/5 1/5 4/4 5/5 9/5 6/5 9/3 9/5] 32 %; ATQ 57 DEF 33 [7/4 8/5 6/5 6/5 4/4 10/4 9/2 7/4] 44 %; ATQ 56 DEF 34 [6/5 9/2 5/5 8/5 8/3 6/5 6/5 8/4] 39 %
+  side 1 nearest deck to canons: 28.6 % against the mix (16-41), mean share 2 %; e.g. ATQ 68 DEF 22 [10/1 9/4 9/2 8/2 7/1 8/5 8/3 9/4]
+  side 1 nearest deck to murs: 33.5 % against the mix (2-54), mean share 4 %; e.g. ATQ 54 DEF 36 [6/4 8/5 5/5 6/4 6/4 6/4 10/5 7/5]
+  side 1 nearest deck to equilibre: 25.1 % against the mix (2-41), mean share 0 %; e.g. ATQ 63 DEF 27 [6/3 8/2 7/3 8/5 9/2 7/4 9/4 9/4]
+  side 1 nearest deck to mixte: 33.5 % against the mix (13-53), mean share 4 %; e.g. ATQ 63 DEF 27 [10/1 8/5 9/2 5/5 9/2 7/4 8/3 7/5]
+  side 1 nearest deck to elite: 29.5 % against the mix (13-53), mean share 0 %; e.g. ATQ 62 DEF 28 [10/5 9/4 5/3 7/1 9/4 8/5 7/5 7/1]
+  side 1 nearest deck to eliteTard: 28.8 % against the mix (12-44), mean share 0 %; e.g. ATQ 63 DEF 27 [7/4 8/3 6/1 6/1 10/5 8/5 9/4 9/4]
+  side 2 decks holding 5 % or more of the mix: 3.9 a seed; share of attack decks (DEF up to 17) 0 %, mixed (18-32) 10 %, walls (33 or more) 88 %
+  side 2 first deck of each seed: ATQ 57 DEF 33 [6/5 8/5 9/4 6/5 6/4 9/2 9/3 4/5] 50 %; ATQ 52 DEF 38 [8/5 4/4 10/5 10/5 5/5 4/5 3/4 8/5] 46 %; ATQ 56 DEF 34 [6/4 5/5 10/3 10/3 4/5 7/5 6/5 8/4] 71 %; ATQ 53 DEF 36 [9/5 8/5 6/4 5/4 7/5 5/4 7/5 6/4] 39 %; ATQ 57 DEF 33 [6/4 9/5 8/5 8/2 7/5 6/3 4/4 9/5] 33 %; ATQ 52 DEF 38 [10/4 5/5 9/5 8/5 4/5 4/5 8/5 4/4] 62 %; ATQ 60 DEF 30 [9/5 9/3 9/4 4/4 8/4 7/4 8/2 6/4] 23 %; ATQ 56 DEF 34 [10/4 8/4 6/5 4/5 7/4 5/5 8/3 8/4] 46 %; ATQ 56 DEF 34 [6/5 7/5 8/5 5/4 9/2 7/4 10/4 4/5] 72 %; ATQ 55 DEF 35 [5/4 8/4 5/4 8/5 6/5 8/3 6/5 9/5] 47 %
+  side 2 nearest deck to canons: 30.0 % against the mix (4-56), mean share 0 %; e.g. ATQ 67 DEF 23 [9/2 5/1 9/3 9/3 8/2 8/3 10/5 9/4]
+  side 2 nearest deck to murs: 46.1 % against the mix (32-63), mean share 2 %; e.g. ATQ 53 DEF 37 [6/5 6/5 7/5 6/4 4/5 8/5 7/3 9/5]
+  side 2 nearest deck to equilibre: 30.0 % against the mix (11-56), mean share 0 %; e.g. ATQ 65 DEF 25 [8/3 7/3 9/2 8/4 8/4 7/3 9/3 9/3]
+  side 2 nearest deck to mixte: 39.2 % against the mix (20-58), mean share 0 %; e.g. ATQ 60 DEF 30 [9/2 6/5 8/2 6/5 9/3 6/4 9/4 7/5]
+  side 2 nearest deck to elite: 33.9 % against the mix (10-59), mean share 0 %; e.g. ATQ 58 DEF 32 [10/5 9/5 5/4 7/5 9/5 8/5 5/1 5/2]
+  side 2 nearest deck to eliteTard: 32.7 % against the mix (9-59), mean share 0 %; e.g. ATQ 60 DEF 30 [5/4 5/1 5/1 9/4 10/5 9/5 9/5 8/5]
+
+owned80: 10 seeds, 792900 duels between the decks found; KO 33 % (24-40), 3.80 turns; side 1 wins 49.8 % (sd 4.8, 42-59; each seed 48 50 52 44 49 52 42 50 59 51)
+  side 1 decks holding 5 % or more of the mix: 3.2 a seed; share of attack decks (DEF up to 17) 0 %, mixed (18-32) 0 %, walls (33 or more) 100 %
+  side 1 first deck of each seed: ATQ 52 DEF 38 [9/4 1/5 8/5 9/5 4/4 1/5 10/5 10/5] 62 %; ATQ 54 DEF 36 [3/4 10/5 10/5 4/5 8/5 5/5 4/4 10/3] 47 %; ATQ 57 DEF 33 [7/4 6/5 10/3 8/4 6/4 5/5 6/5 9/3] 46 %; ATQ 57 DEF 33 [9/5 3/5 9/2 9/5 9/2 6/5 5/4 7/5] 97 %; ATQ 54 DEF 36 [5/3 5/4 4/5 8/5 10/5 9/5 9/5 4/4] 45 %; ATQ 52 DEF 38 [4/5 8/5 6/4 4/5 7/5 5/5 10/4 8/5] 28 %; ATQ 54 DEF 36 [4/4 8/5 9/5 9/5 1/5 4/4 9/5 10/3] 34 %; ATQ 51 DEF 39 [6/5 6/5 7/5 8/5 7/5 5/5 7/4 5/5] 46 %; ATQ 55 DEF 35 [6/5 8/4 7/4 7/4 6/5 7/4 8/4 6/5] 64 %; ATQ 55 DEF 35 [6/5 9/2 6/5 6/5 6/5 9/5 8/4 5/4] 61 %
+  side 1 nearest deck to canons: 24.1 % against the mix (3-32), mean share 0 %; e.g. ATQ 69 DEF 21 [10/1 9/4 9/3 9/2 8/2 7/1 8/3 9/5]
+  side 1 nearest deck to murs: 35.9 % against the mix (9-53), mean share 0 %; e.g. ATQ 53 DEF 37 [7/5 6/5 7/5 5/5 6/4 6/4 9/5 7/4]
+  side 1 nearest deck to equilibre: 19.9 % against the mix (4-31), mean share 0 %; e.g. ATQ 64 DEF 26 [8/3 8/3 6/3 8/2 8/4 8/4 9/3 9/4]
+  side 1 nearest deck to mixte: 28.2 % against the mix (14-43), mean share 0 %; e.g. ATQ 63 DEF 27 [10/1 6/5 9/2 8/5 9/2 5/5 9/2 7/5]
+  side 1 nearest deck to elite: 19.6 % against the mix (12-33), mean share 0 %; e.g. ATQ 61 DEF 29 [10/5 10/5 5/2 6/3 9/5 9/5 5/3 7/1]
+  side 1 nearest deck to eliteTard: 18.8 % against the mix (7-31), mean share 0 %; e.g. ATQ 60 DEF 30 [5/2 6/3 5/4 6/1 10/5 10/5 9/5 9/5]
+  side 2 decks holding 5 % or more of the mix: 3.3 a seed; share of attack decks (DEF up to 17) 0 %, mixed (18-32) 9 %, walls (33 or more) 91 %
+  side 2 first deck of each seed: ATQ 53 DEF 37 [4/5 6/5 10/5 6/5 7/4 9/3 9/5 2/5] 37 %; ATQ 56 DEF 34 [9/2 4/5 9/5 6/5 9/3 6/5 9/5 4/4] 32 %; ATQ 55 DEF 35 [6/5 8/4 5/5 7/4 6/5 6/4 8/4 9/4] 44 %; ATQ 56 DEF 34 [8/1 10/5 4/4 4/4 2/5 10/5 9/5 9/5] 94 %; ATQ 55 DEF 35 [10/2 5/5 5/5 9/4 8/4 6/5 6/5 6/5] 92 %; ATQ 56 DEF 34 [6/5 8/4 4/5 9/4 9/2 4/5 9/5 7/4] 39 %; ATQ 57 DEF 33 [8/3 5/5 7/4 5/5 7/5 10/2 9/4 6/5] 39 %; ATQ 57 DEF 33 [9/4 4/5 6/4 7/2 8/5 9/5 9/4 5/4] 50 %; ATQ 57 DEF 33 [6/5 7/4 6/4 7/5 8/4 6/4 7/4 10/3] 36 %; ATQ 58 DEF 32 [4/5 5/4 10/3 8/5 8/2 9/4 9/5 5/4] 87 %
+  side 2 nearest deck to canons: 22.1 % against the mix (5-40), mean share 0 %; e.g. ATQ 67 DEF 23 [7/1 10/4 7/1 7/1 9/3 8/3 10/5 9/5]
+  side 2 nearest deck to murs: 32.9 % against the mix (16-42), mean share 0 %; e.g. ATQ 52 DEF 38 [6/5 6/5 5/5 6/4 5/5 7/4 9/5 8/5]
+  side 2 nearest deck to equilibre: 23.4 % against the mix (6-39), mean share 0 %; e.g. ATQ 62 DEF 28 [8/3 6/3 7/3 8/4 7/3 8/4 9/3 9/5]
+  side 2 nearest deck to mixte: 24.7 % against the mix (11-47), mean share 0 %; e.g. ATQ 58 DEF 32 [10/4 6/5 7/1 6/5 9/3 5/5 9/5 6/4]
+  side 2 nearest deck to elite: 19.0 % against the mix (15-28), mean share 0 %; e.g. ATQ 62 DEF 28 [10/5 9/5 6/3 6/2 10/4 8/5 6/2 7/2]
+  side 2 nearest deck to eliteTard: 15.8 % against the mix (9-26), mean share 0 %; e.g. ATQ 60 DEF 30 [4/3 6/3 7/2 6/3 10/5 10/4 9/5 8/5]
+
+owned150: 10 seeds, 829800 duels between the decks found; KO 34 % (29-43), 3.79 turns; side 1 wins 51.2 % (sd 3.2, 46-55; each seed 51 55 52 52 48 52 48 46 53 55)
+  side 1 decks holding 5 % or more of the mix: 2.7 a seed; share of attack decks (DEF up to 17) 0 %, mixed (18-32) 7 %, walls (33 or more) 92 %
+  side 1 first deck of each seed: ATQ 53 DEF 37 [10/5 1/5 9/5 2/5 2/5 9/2 10/5 10/5] 47 %; ATQ 57 DEF 33 [6/5 9/3 8/4 6/5 6/5 6/5 8/3 8/3] 60 %; ATQ 54 DEF 36 [10/4 4/5 10/5 9/5 4/4 9/5 4/4 4/4] 59 %; ATQ 55 DEF 35 [3/5 10/5 10/4 4/4 10/4 6/3 9/5 3/5] 100 %; ATQ 56 DEF 34 [7/4 9/5 10/5 2/5 7/5 9/2 8/3 4/5] 81 %; ATQ 54 DEF 36 [10/3 5/5 6/5 8/4 5/5 8/4 5/5 7/5] 40 %; ATQ 58 DEF 32 [9/1 10/3 6/5 5/5 7/5 8/4 7/5 6/4] 38 %; ATQ 54 DEF 36 [6/5 7/5 5/5 5/5 6/5 9/2 7/5 9/4] 71 %; ATQ 54 DEF 36 [7/4 6/5 6/5 6/5 6/5 6/5 9/3 8/4] 85 %; ATQ 55 DEF 35 [6/5 6/5 9/2 7/4 7/5 8/4 6/5 6/5] 60 %
+  side 1 nearest deck to canons: 25.2 % against the mix (10-35), mean share 0 %; e.g. ATQ 71 DEF 19 [10/1 9/2 9/2 9/2 6/2 10/4 9/3 9/3]
+  side 1 nearest deck to murs: 32.9 % against the mix (15-45), mean share 0 %; e.g. ATQ 51 DEF 39 [6/5 6/5 6/5 6/5 5/5 8/5 7/5 7/4]
+  side 1 nearest deck to equilibre: 18.8 % against the mix (6-28), mean share 0 %; e.g. ATQ 65 DEF 25 [8/3 8/3 8/3 9/3 8/4 6/3 9/3 9/3]
+  side 1 nearest deck to mixte: 22.9 % against the mix (8-44), mean share 0 %; e.g. ATQ 62 DEF 28 [10/1 7/5 9/2 6/5 9/3 6/5 9/2 6/5]
+  side 1 nearest deck to elite: 16.1 % against the mix (6-30), mean share 0 %; e.g. ATQ 61 DEF 29 [10/5 10/5 5/3 7/2 10/5 9/5 4/2 6/2]
+  side 1 nearest deck to eliteTard: 12.6 % against the mix (5-26), mean share 0 %; e.g. ATQ 61 DEF 29 [5/4 6/2 5/1 6/2 10/5 10/5 10/5 9/5]
+  side 2 decks holding 5 % or more of the mix: 2.7 a seed; share of attack decks (DEF up to 17) 0 %, mixed (18-32) 6 %, walls (33 or more) 93 %
+  side 2 first deck of each seed: ATQ 53 DEF 37 [2/5 6/5 10/5 8/5 9/2 6/5 2/5 10/5] 43 %; ATQ 59 DEF 31 [9/2 6/5 9/3 6/5 9/2 7/5 7/4 6/5] 61 %; ATQ 55 DEF 35 [6/5 5/5 10/3 7/5 8/4 6/5 6/4 7/4] 48 %; ATQ 55 DEF 35 [7/4 8/3 7/5 6/5 6/5 6/5 6/5 9/3] 100 %; ATQ 56 DEF 34 [8/5 3/5 10/4 9/5 10/5 8/1 4/4 4/5] 63 %; ATQ 54 DEF 36 [10/2 5/5 7/5 6/5 6/5 5/5 6/5 9/4] 68 %; ATQ 56 DEF 34 [9/5 8/1 10/5 3/4 10/5 4/4 10/5 2/5] 58 %; ATQ 56 DEF 34 [6/5 6/5 7/4 6/5 7/5 9/3 7/4 8/3] 45 %; ATQ 52 DEF 38 [10/5 10/5 7/3 10/5 2/5 2/5 2/5 9/5] 86 %; ATQ 53 DEF 37 [10/3 4/5 9/5 5/4 8/5 8/5 5/5 4/5] 99 %
+  side 2 nearest deck to canons: 23.6 % against the mix (1-36), mean share 0 %; e.g. ATQ 70 DEF 20 [10/3 8/1 9/2 8/1 8/1 9/2 10/5 8/5]
+  side 2 nearest deck to murs: 35.9 % against the mix (16-49), mean share 0 %; e.g. ATQ 50 DEF 40 [6/5 6/5 6/5 6/5 6/5 6/5 7/5 7/5]
+  side 2 nearest deck to equilibre: 18.3 % against the mix (5-33), mean share 0 %; e.g. ATQ 63 DEF 27 [8/3 8/4 7/3 5/2 8/4 8/4 9/4 10/3]
+  side 2 nearest deck to mixte: 29.0 % against the mix (17-39), mean share 0 %; e.g. ATQ 62 DEF 28 [8/1 7/5 8/1 6/5 10/4 8/5 9/2 6/5]
+  side 2 nearest deck to elite: 16.8 % against the mix (4-37), mean share 0 %; e.g. ATQ 61 DEF 29 [10/5 10/5 5/2 6/2 10/4 9/5 5/2 6/4]
+  side 2 nearest deck to eliteTard: 18.1 % against the mix (5-26), mean share 0 %; e.g. ATQ 61 DEF 29 [5/3 6/3 5/2 6/2 10/5 10/5 10/4 9/5]
+
+owned300: 10 seeds, 819900 duels between the decks found; KO 34 % (30-38), 3.77 turns; side 1 wins 51.4 % (sd 3.7, 47-57; each seed 48 57 48 49 52 50 47 56 56 51)
+  side 1 decks holding 5 % or more of the mix: 3.0 a seed; share of attack decks (DEF up to 17) 0 %, mixed (18-32) 1 %, walls (33 or more) 99 %
+  side 1 first deck of each seed: ATQ 56 DEF 34 [6/5 10/1 6/5 9/3 6/5 6/5 7/5 6/5] 62 %; ATQ 56 DEF 34 [6/5 6/5 7/4 6/5 6/5 8/3 9/3 8/4] 64 %; ATQ 56 DEF 34 [8/3 9/3 6/5 6/5 6/5 6/5 7/5 8/3] 42 %; ATQ 51 DEF 39 [10/4 10/5 4/5 3/5 8/5 4/5 9/5 3/5] 87 %; ATQ 55 DEF 35 [6/5 6/5 10/2 6/5 6/5 7/4 7/5 7/4] 79 %; ATQ 53 DEF 37 [8/4 6/5 6/5 6/5 8/3 6/5 6/5 7/5] 91 %; ATQ 52 DEF 38 [2/5 10/5 2/5 4/5 10/5 5/3 10/5 9/5] 45 %; ATQ 55 DEF 35 [7/5 6/5 9/3 7/4 7/4 7/4 6/5 6/5] 68 %; ATQ 55 DEF 35 [8/3 6/5 6/5 6/5 7/4 6/5 9/3 7/5] 34 %; ATQ 53 DEF 37 [10/5 10/4 2/5 2/5 10/5 8/3 10/5 1/5] 25 %
+  side 1 nearest deck to canons: 26.5 % against the mix (18-35), mean share 0 %; e.g. ATQ 73 DEF 17 [10/1 9/2 9/2 9/3 10/3 8/1 9/3 9/2]
+  side 1 nearest deck to murs: 40.8 % against the mix (25-51), mean share 2 %; e.g. ATQ 50 DEF 40 [6/5 6/5 6/5 6/5 6/5 6/5 7/5 7/5]
+  side 1 nearest deck to equilibre: 14.6 % against the mix (8-22), mean share 0 %; e.g. ATQ 65 DEF 25 [8/3 8/3 8/3 8/3 8/4 7/3 9/3 9/3]
+  side 1 nearest deck to mixte: 24.3 % against the mix (13-32), mean share 0 %; e.g. ATQ 62 DEF 28 [10/1 6/5 9/2 6/5 9/2 6/5 10/3 6/5]
+  side 1 nearest deck to elite: 11.7 % against the mix (4-26), mean share 0 %; e.g. ATQ 62 DEF 28 [10/5 10/5 5/2 6/2 10/5 10/5 5/2 6/2]
+  side 1 nearest deck to eliteTard: 11.0 % against the mix (5-17), mean share 0 %; e.g. ATQ 62 DEF 28 [5/2 6/2 5/2 6/2 10/5 10/5 10/5 10/5]
+  side 2 decks holding 5 % or more of the mix: 2.7 a seed; share of attack decks (DEF up to 17) 0 %, mixed (18-32) 4 %, walls (33 or more) 95 %
+  side 2 first deck of each seed: ATQ 56 DEF 34 [6/5 10/1 6/5 6/5 6/5 6/5 7/5 9/3] 89 %; ATQ 56 DEF 34 [7/4 9/2 6/5 6/5 7/5 6/5 7/4 8/4] 74 %; ATQ 52 DEF 38 [10/5 5/4 10/5 10/5 10/5 2/5 2/5 3/4] 45 %; ATQ 53 DEF 37 [10/5 3/4 10/5 3/5 6/3 2/5 10/5 9/5] 67 %; ATQ 51 DEF 39 [10/5 10/5 10/5 2/5 2/5 2/5 8/5 7/4] 66 %; ATQ 52 DEF 38 [3/5 5/4 10/5 9/5 4/5 9/4 3/5 9/5] 66 %; ATQ 54 DEF 36 [6/5 6/5 7/4 6/5 6/5 6/5 8/4 9/3] 55 %; ATQ 55 DEF 35 [7/5 7/4 7/4 6/5 8/3 6/5 8/4 6/5] 72 %; ATQ 58 DEF 32 [7/5 6/5 9/2 9/3 6/5 6/5 7/4 8/3] 36 %; ATQ 50 DEF 40 [6/5 6/5 6/5 6/5 6/5 6/5 7/5 7/5] 35 %
+  side 2 nearest deck to canons: 25.1 % against the mix (19-35), mean share 0 %; e.g. ATQ 73 DEF 17 [10/1 7/2 9/2 10/3 9/2 8/1 10/3 10/3]
+  side 2 nearest deck to murs: 38.2 % against the mix (23-51), mean share 4 %; e.g. ATQ 50 DEF 40 [6/5 6/5 6/5 6/5 6/5 6/5 7/5 7/5]
+  side 2 nearest deck to equilibre: 11.7 % against the mix (1-20), mean share 0 %; e.g. ATQ 66 DEF 24 [8/3 8/3 8/3 8/3 8/3 8/3 9/3 9/3]
+  side 2 nearest deck to mixte: 21.6 % against the mix (9-33), mean share 0 %; e.g. ATQ 62 DEF 28 [10/1 6/5 10/3 6/5 9/2 6/5 9/2 6/5]
+  side 2 nearest deck to elite: 9.1 % against the mix (5-18), mean share 0 %; e.g. ATQ 61 DEF 29 [10/5 9/5 5/2 8/2 9/5 9/5 5/2 6/3]
+  side 2 nearest deck to eliteTard: 9.0 % against the mix (3-16), mean share 0 %; e.g. ATQ 61 DEF 29 [7/3 6/2 5/2 6/2 10/5 9/5 9/5 9/5]

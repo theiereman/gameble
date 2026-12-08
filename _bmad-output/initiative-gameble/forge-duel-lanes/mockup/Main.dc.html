@@ -43,14 +43,10 @@ a{color:#66c0f4}a:hover{color:#b5e2ff}
 .lane{position:absolute;z-index:1;top:124px;width:304px;height:368px;margin:0;padding:0;border:0;background:#0e141b;box-shadow:inset 0 0 0 2px #1f3346;color:inherit;font:inherit;text-align:left;cursor:default}
 .lane[data-open="yes"]{box-shadow:inset 0 0 0 2px #66c0f4;cursor:pointer}
 .lane[data-locked]{background:#151f2b;box-shadow:inset 0 0 0 3px #fff}
-.strip{position:absolute;left:10px;right:10px;top:156px;height:56px;display:flex;flex-direction:column;justify-content:center;gap:6px}
-.srow{display:flex;align-items:center;gap:8px;color:#c7d5e0;font:700 11px 'JetBrains Mono',monospace;white-space:nowrap}
-.sk{width:34px;font-size:10px;letter-spacing:.5px;text-transform:uppercase}
-.sk.th{color:#ffb39a}.sk.me{color:#a4d007}
-.st{flex:1}
-.pv{display:flex;align-items:center;gap:5px;font:700 14px 'JetBrains Mono',monospace}
-.pv i{display:block;width:8px;height:8px;background:currentColor;box-shadow:0 0 0 1px #06090d}
-.pv.foe{color:#ffb39a}.pv.you{color:#a4d007}.pv.nil{color:#8f98a0}
+.strip{position:absolute;left:10px;right:10px;top:156px;height:56px;display:flex;flex-direction:column;justify-content:center;gap:2px}
+.srow{display:flex;justify-content:center;color:#8f98a0;font:700 11px/14px 'JetBrains Mono',monospace;white-space:nowrap}
+.net{font-size:20px;line-height:22px}
+.net.good{color:#a4d007}.net.bad{color:#ff6b5e}
 .cd{position:absolute;z-index:2;display:block;width:140px;height:210px;margin:0;padding:4px;border:0;color:inherit;font:inherit;text-align:left;box-shadow:0 -4px 0 0 #06090d,0 4px 0 0 #06090d,-4px 0 0 0 #06090d,4px 0 0 0 #06090d,inset 3px 3px 0 0 rgba(255,255,255,.35),inset -3px -3px 0 0 rgba(0,0,0,.35);touch-action:none;user-select:none;-webkit-user-select:none;cursor:default}
 .cd[data-zone="lane"]{scale:.6857}
 .cd[data-live="yes"]{cursor:grab}
@@ -92,12 +88,27 @@ a{color:#66c0f4}a:hover{color:#b5e2ff}
 .foe .jk,.journal .jk{display:flex;justify-content:space-between;margin-bottom:10px;color:#c7d5e0;font:700 11px 'JetBrains Mono',monospace;letter-spacing:1.5px}
 .foe .jk span{color:#ffb39a;letter-spacing:.5px}
 .foe ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px}
-.foe li{display:flex;align-items:center;gap:10px;height:42px;font:700 11px/15px 'JetBrains Mono',monospace;color:#fff}
-.foe li small{display:block;color:#ffb39a;font:700 11px 'JetBrains Mono',monospace}
+.foe li{display:flex;align-items:center;gap:10px;height:42px}
+.foe .fb{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.foe .fn{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:#8f98a0;font:700 10px/13px 'JetBrains Mono',monospace}
+.foe .fv{display:flex;gap:14px}
+.foe .fv b{color:#fff;font:700 17px/20px 'JetBrains Mono',monospace}
+.foe .fv b::before{margin-right:4px;color:#8f98a0;font-size:9px;letter-spacing:.5px}
+.foe .fa::before{content:'ATQ'}
+.foe .fd::before{content:'DEF'}
+.foe .fc::before{content:'COÛT'}
+.foe .fv .fc{color:#f4c542}
+.foe li[data-priced="no"] .fc{display:none}
 .journal{position:absolute;left:1076px;top:320px;width:280px;height:560px;padding:14px 16px;background:#121a24;box-shadow:inset 0 0 0 2px #1f3346;overflow:hidden}
 .journal ol{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
-.journal li{font:700 11px/16px 'JetBrains Mono',monospace;color:#c7d5e0}
-.journal li.th{color:#ffb39a}.journal li.mu{color:#8f98a0}.journal li.hd{margin-top:6px;color:#f4c542;letter-spacing:1px}
+.journal .jk span:first-child{color:#a4d007}
+.journal .jk span:last-child{color:#ffb39a}
+.journal li{display:flex;align-items:center;gap:6px;height:36px}
+.journal .thumb{width:22px;height:33px}
+.journal .thumb[data-art=""]{visibility:hidden}
+.journal .jp{flex:1;color:#a4d007;font:700 18px/1 'JetBrains Mono',monospace;text-align:right}
+.journal .jt + .jp{color:#ffb39a;text-align:left}
+.journal .jt{width:28px;color:#8f98a0;font:700 10px/1 'JetBrains Mono',monospace;letter-spacing:1px;text-align:center}
 .aim-line{position:absolute;z-index:8;left:0;top:0;height:3px;transform-origin:0 50%;background:repeating-linear-gradient(90deg,#fff 0 6px,transparent 6px 10px);filter:drop-shadow(0 0 1px #06090d) drop-shadow(0 0 1px #06090d);opacity:0;pointer-events:none;animation:march 300ms steps(5,end) infinite}
 @keyframes march{to{background-position:10px 0}}
 .ret{position:absolute;z-index:9;left:0;top:0;width:40px;height:40px;margin:-20px 0 0 -20px;opacity:0;pointer-events:none;--rc:#66c0f4;background:linear-gradient(var(--rc),var(--rc)) 0 0/12px 2px no-repeat,linear-gradient(var(--rc),var(--rc)) 0 0/2px 12px no-repeat,linear-gradient(var(--rc),var(--rc)) 100% 0/12px 2px no-repeat,linear-gradient(var(--rc),var(--rc)) 100% 0/2px 12px no-repeat,linear-gradient(var(--rc),var(--rc)) 0 100%/12px 2px no-repeat,linear-gradient(var(--rc),var(--rc)) 0 100%/2px 12px no-repeat,linear-gradient(var(--rc),var(--rc)) 100% 100%/12px 2px no-repeat,linear-gradient(var(--rc),var(--rc)) 100% 100%/2px 12px no-repeat;filter:drop-shadow(0 0 1px #06090d) drop-shadow(0 0 1px #06090d);transition:scale 80ms steps(2,end)}
@@ -139,23 +150,135 @@ a{color:#66c0f4}a:hover{color:#b5e2ff}
 .shots .w{margin-left:auto;color:#8f98a0}
 .replay{width:240px;height:48px;border:0;background:#7aa60a;color:#0f1a03;font:700 13px 'JetBrains Mono',monospace;letter-spacing:1px;cursor:pointer}
 .replay:hover{background:#beee11}
+.cd[data-z="1"]{z-index:3}.cd[data-z="2"]{z-index:4}
+.cd[data-fly][data-z="1"]{z-index:7}.cd[data-fly][data-z="2"]{z-index:8}
+.replay[disabled]{background:#1b2838;color:#5d6b78;cursor:default}
+.replay.alt,.replay.alt:hover{background:#1b2838;color:#c7d5e0;box-shadow:inset 0 0 0 2px #2a475e}
+.rbtns{display:flex;flex-wrap:wrap;gap:12px}
+.hb{height:28px;padding:0 8px;border:1px solid #6b727c;background:#2b2f36;color:#eef1f4;font:700 10px 'JetBrains Mono',monospace;letter-spacing:1px;cursor:pointer}
+.hb.rev{display:none}
+.hb.calm{border-color:#e8833a;color:#e8833a}
+.deck{position:absolute;left:84px;top:72px;width:960px;height:808px;display:flex;flex-direction:column;gap:14px;padding:32px 40px;background:#121a24;box-shadow:inset 0 0 0 2px #1f3346}
+.dhead{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.dbud{color:#f4c542;font:700 16px 'JetBrains Mono',monospace;white-space:nowrap}
+.dslots{display:flex;gap:8px}
+.dslot{flex:1;max-width:64px;display:flex;flex-direction:column;align-items:center;gap:4px;color:#f4c542;font:700 11px 'JetBrains Mono',monospace}
+.dslot .thumb{width:100%;height:auto;aspect-ratio:2/3}
+.dslot[data-empty="yes"] .thumb{box-shadow:inset 0 0 0 2px #2a475e}
+.dgrid{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-content:start;gap:8px}
+.dcell{display:flex;align-items:center;gap:8px;min-height:58px;padding:6px 8px;border:0;background:#0e141b;box-shadow:inset 0 0 0 2px #1f3346;color:#c7d5e0;font:700 11px/14px 'JetBrains Mono',monospace;text-align:left;cursor:pointer}
+.dcell[data-in="yes"]{background:#16202c;box-shadow:inset 0 0 0 2px #a4d007;color:#fff}
+.dcell[disabled]{opacity:.45;cursor:not-allowed}
+.dcell .tx{flex:1;min-width:0}
+.dcell small{display:block;color:#8f98a0;font:700 10px/14px 'JetBrains Mono',monospace}
+.dcell .dc{padding:2px 6px;background:#f4c542;color:#120d05;font:700 12px 'JetBrains Mono',monospace}
+.dfoot{display:flex;align-items:center;gap:16px}
+.dfoot .rh{flex:1}
+.root[data-layout="phone"]{width:100%;min-width:320px;max-width:480px;height:100vh;height:100dvh;margin:0 auto;overflow:visible}
+.root[data-layout="phone"] .tb{display:none}
+.root[data-layout="phone"][data-tb="yes"] .tb{display:flex;z-index:30;top:34px;width:100%;height:auto;flex-wrap:wrap;gap:6px;padding:8px}
+.root[data-layout="phone"] .tb>span:nth-of-type(2),.root[data-layout="phone"] .tb .sp{display:none}
+.root[data-layout="phone"] .tb>label:first-of-type{flex:1 1 240px;min-width:0}
+.root[data-layout="phone"] .tb>label:first-of-type select{flex:1;min-width:0;width:0}
+.root[data-layout="phone"] .hb.rev{display:block}
+.root[data-layout="phone"] .head .beta,.root[data-layout="phone"] .head .who{display:none}
+.root[data-layout="phone"] .deck{left:8px;right:8px;top:8px;bottom:8px;width:auto;height:auto;gap:10px;padding:16px 12px}
+.root[data-layout="phone"] .dgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.root[data-layout="phone"] .dfoot{flex-direction:column;align-items:stretch;gap:8px}
+.root[data-layout="phone"] .dcell small{font-size:9px}
+.root[data-layout="phone"] .dfoot .replay{width:auto}
+.root[data-layout="phone"] .screen{top:0;width:100%;height:var(--h,844px)}
+.root[data-layout="phone"] .head{left:8px;right:8px;top:4px;width:auto;height:28px;gap:8px}
+.root[data-layout="phone"] .side{left:4px;right:4px;width:auto}
+.root[data-layout="phone"] .side.table{top:34px;bottom:var(--bot,300px);height:auto}
+.root[data-layout="phone"] .side.mine{top:auto;bottom:4px;height:calc(var(--bot,300px) - 50px)}
+.root[data-layout="phone"] .life{left:12px;right:12px;width:auto;height:26px;gap:8px}
+.root[data-layout="phone"] .life[data-side="theirs"]{top:36px}
+.root[data-layout="phone"] .life[data-side="mine"]{top:auto;bottom:calc(var(--bot,300px) - 76px)}
+.root[data-layout="phone"] .life .lv{min-width:66px;font-size:20px;line-height:26px}
+.root[data-layout="phone"] .foe{left:12px;right:12px;top:66px;width:auto;height:64px;padding:0;background:none;box-shadow:none}
+.root[data-layout="phone"][data-over="yes"] .foe,.root[data-layout="phone"] .journal{display:none}
+.root[data-layout="phone"] .foe .jk{margin-bottom:4px}
+.root[data-layout="phone"] .foe ul{flex-direction:row;gap:6px}
+.root[data-layout="phone"] .foe li{flex:1;gap:6px}
+.root[data-layout="phone"] .foe .fn{display:none}
+.root[data-layout="phone"] .foe .fv{flex-direction:column;gap:0}
+.root[data-layout="phone"] .foe .fv b{font-size:13px;line-height:14px}
+.root[data-layout="phone"] .foe .fv b::before{font-size:8px}
+.root[data-layout="phone"] .lane{top:134px;width:var(--lw,122px);height:var(--lh,406px)}
+.root[data-layout="phone"] .strip{left:4px;right:4px;top:var(--zone,171px);height:64px}
+.root[data-layout="phone"] .srow{font-size:10px}
+.root[data-layout="phone"] .net{font-size:20px}
+.root[data-layout="phone"] .cd[data-zone="hand"]{scale:var(--hs,.62)}
+.root[data-layout="phone"] .cd[data-zone="lane"],.root[data-layout="phone"] .fx-ghost{scale:var(--s,.5)}
+.root[data-layout="phone"] .ln,.root[data-layout="phone"] .cd[data-zone="lane"] .band{display:none}
+.root[data-layout="phone"] .art{flex:1;height:auto}
+.root[data-layout="phone"] .band{height:calc(25px / var(--hs,.62));font-size:calc(10.5px / var(--hs,.62));line-height:calc(11.5px / var(--hs,.62))}
+.root[data-layout="phone"] .duelv{flex-direction:column;gap:2px;font-size:calc(13.6px / var(--hs,.62))}
+.root[data-layout="phone"] .cd[data-zone="lane"] .duelv{top:0;bottom:auto;padding:5px 6px 14px;font-size:calc(11px / var(--s,.5));background:linear-gradient(to top,transparent,rgba(0,0,0,.85) 40%)}
+.root[data-layout="phone"] .cost{right:-6px;top:-16px;font-size:calc(11.5px / var(--hs,.62))}
+.root[data-layout="phone"] .banner{left:8px;right:8px;top:auto;bottom:calc(var(--bot,300px) - 44px);width:auto;height:44px;padding:0 8px}
+.root[data-layout="phone"] .screen[data-aim] .banner{top:0;bottom:auto;height:64px;z-index:14}
+.root[data-layout="phone"] .bn{font-size:11px;line-height:14px;white-space:normal;text-align:center}
+.root[data-layout="phone"] .bn[data-tone="hit"],.root[data-layout="phone"] .bn[data-tone="miss"],.root[data-layout="phone"] .bn[data-tone="ko"]{font-size:21px;line-height:28px;white-space:nowrap}
+.root[data-layout="phone"] .budget{left:12px;right:152px;top:auto;bottom:52px;width:auto}
+.root[data-layout="phone"] .queue{left:12px;right:152px;top:auto;bottom:34px;width:auto;height:16px;gap:6px;font-size:10px;line-height:16px}
+.root[data-layout="phone"] .queue .thumb{display:none}
+.root[data-layout="phone"] .queue .tt{flex:1;min-width:0;max-width:none}
+.root[data-layout="phone"] .gohint{left:12px;right:152px;top:auto;bottom:4px;width:auto}
+.root[data-layout="phone"] .go{left:auto;right:8px;top:auto;bottom:18px;width:136px;height:48px}
+.root[data-layout="phone"] .result{left:8px;right:8px;top:8px;bottom:8px;width:auto;height:auto;gap:16px;padding:24px 16px}
+.root[data-layout="phone"] .rt{font-size:18px;line-height:26px}
+.root[data-layout="phone"] .rlives{font-size:28px}
+.root[data-layout="phone"] .shots{width:auto}
+.root[data-layout="phone"] .shots li{gap:8px;padding:4px 8px;font-size:11px}
+.root[data-layout="phone"] .shots .n{width:48px}
+.root[data-layout="phone"] .fx-sparks,.root[data-layout="phone"] .fx-dim{left:0;top:0;width:100%;height:100%}
+.root[data-layout="phone"] .fx-ko{left:0;top:calc(var(--zone,171px) + 16px);width:100%;height:300px}
+.root[data-layout="phone"] .ko-txt{font-size:104px}
+.root[data-layout="phone"] .ko-sub{font-size:11px;letter-spacing:1px}
+.root[data-layout="phone"] .fx-num{left:calc(100% - 140px);font-size:26px}
+.root[data-layout="phone"] .fx-num[data-side="theirs"]{top:60px}
+.root[data-layout="phone"] .fx-num[data-side="mine"]{top:auto;bottom:calc(var(--bot,300px) - 44px)}
+.root[data-layout="phone"] .fx-band{left:0;width:100%}
+.root[data-win="lanes"] [data-pv],.root[data-win="score"] [data-pv]{display:none}
+.root[data-win="score"] .life{display:none}
+.root[data-win="score"] .banner{flex-direction:column;gap:2px}
+.root[data-win="score"] .bn:not([data-tone="alert"]){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.tug{display:flex;align-items:center;gap:10px;width:100%;max-width:720px;color:#c7d5e0;font:700 12px/16px 'JetBrains Mono',monospace}
+.tug b{font-size:16px}
+.tug .tl b{color:#ffb39a}
+.tug .tr b{color:#a4d007}
+.tbar{position:relative;flex:1;height:10px;padding:1px;display:flex;gap:2px;background:#1b2838;box-shadow:inset 0 0 0 1px #2a6f9a}
+.tbar .seg[data-half="t"]{--lc:#ffb39a}
+.tbar .seg[data-half="m"]{--lc:#a4d007}
+.root[data-layout="phone"] .tbar{gap:1px}
+.tmid{position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:#c7d5e0}
+.root[data-win="score"] .fx-num{top:462px}
+.root[data-win="score"] .fx-num[data-side="theirs"]{left:210px}
+.root[data-win="score"] .fx-num[data-side="mine"]{left:860px}
+.root[data-layout="phone"][data-win="score"] .fx-num{top:auto;bottom:calc(var(--bot,300px) + 2px)}
+.root[data-layout="phone"][data-win="score"] .fx-num[data-side="theirs"]{left:12px}
+.root[data-layout="phone"][data-win="score"] .fx-num[data-side="mine"]{left:calc(100% - 100px)}
+.cd[data-worn="yes"] .duelv span:last-child{color:#ffb39a}
+.cd[data-out="yes"]{filter:grayscale(1) brightness(.6);opacity:.3;transition:opacity .25s linear,filter .25s linear}
 </style>
 </helmet>
-<div class="root" ref="{{ setRoot }}">
+<div class="root" data-layout="{{ layout }}" data-over="{{ overFlag }}" data-tb="{{ tbFlag }}" data-win="{{ win }}" ref="{{ setRoot }}">
   <div class="tb">
     <span class="tag">REVUE</span>
     <span>Duel en colonnes</span>
-    <label>Règles <select data-rules="" aria-label="Règles" onChange="{{ rulesChanged }}"><option value="bal">Équilibrées (budget par tour, pioche mélangée, DEF doublée)</option><option value="base">Maquette d'origine</option></select></label>
+    <label>Règles <select data-rules="" aria-label="Règles" onChange="{{ rulesChanged }}"><option value="wear">Usure et points (les cartes encaissent et sortent à 0 de DEF, chacun marque ce que ses colonnes infligent)</option><option value="bal">Équilibrées (budget par tour, pioche mélangée, DEF doublée)</option><option value="base">Maquette d'origine</option></select></label>
     <select data-speed="" aria-label="Vitesse"><option value="1">Vitesse réelle</option><option value="2">Ralenti ×2</option><option value="4">Ralenti ×4</option></select>
-    <label><input type="checkbox" data-reduced="">Animations réduites</label>
+    <label><input type="checkbox" data-reduced="" onChange="{{ redraw }}">Animations réduites</label>
     <span class="sp"></span>
-    <button type="button" onClick="{{ prepKo }}">Léa à 15 PV</button>
-    <button type="button" onClick="{{ prepLoss }}">Vous à 12 PV</button>
+    <button type="button" data-pv="" onClick="{{ prepKo }}">Léa à 15 PV</button>
+    <button type="button" data-pv="" onClick="{{ prepLoss }}">Vous à 12 PV</button>
     <button type="button" onClick="{{ restart }}">Recommencer</button>
   </div>
   <div class="screen">
     <div class="shake">
-      <div class="head"><p class="who">Duel contre Léa</p><span class="beta">MAQUETTE</span><p class="stake">{{ turnText }}</p></div>
+      <div class="head"><p class="who">Duel contre Léa</p><span class="beta">MAQUETTE</span><button type="button" class="hb" onClick="{{ openDeck }}">DECK</button><sc-if value="{{ calmOn }}" hint-placeholder-val="{{ false }}"><button type="button" class="hb calm" title="Réactiver les animations" onClick="{{ motionOn }}">ANIM. RÉDUITES</button></sc-if><button type="button" class="hb rev" aria-expanded="{{ tbOpen }}" onClick="{{ toggleTb }}">REVUE</button><p class="stake">{{ turnText }}</p></div>
       <sc-if value="{{ playing }}" hint-placeholder-val="{{ true }}">
         <div class="side table"></div>
         <div class="side mine"></div>
@@ -163,13 +286,14 @@ a{color:#66c0f4}a:hover{color:#b5e2ff}
         <sc-for list="{{ lanes }}" as="l" hint-placeholder-count="3">
           <button type="button" class="lane" data-lane="{{ l.i }}" data-open="{{ l.open }}" aria-label="{{ l.label }}" style="left: {{ l.x }}px" onClick="{{ l.pick }}">
             <span class="strip">
-              <span class="srow"><span class="sk th">Léa</span><span class="st">{{ l.tTot }}</span><span class="{{ l.takenCls }}"><i></i>{{ l.takenTxt }}</span></span>
-              <span class="srow"><span class="sk me">Vous</span><span class="st">{{ l.mTot }}</span><span class="{{ l.outCls }}"><i></i>{{ l.outTxt }}</span></span>
+              <span class="srow">{{ l.tTot }}</span>
+              <span class="{{ l.netCls }}">{{ l.netTxt }}</span>
+              <span class="srow">{{ l.mTot }}</span>
             </span>
           </button>
         </sc-for>
         <sc-for list="{{ cards }}" as="c" hint-placeholder-count="4">
-          <button type="button" class="cd" aria-label="{{ c.label }}" data-card="{{ c.id }}" data-side="{{ c.side }}" data-zone="{{ c.zone }}" data-sel="{{ c.sel }}" data-pend="{{ c.pend }}" data-live="{{ c.live }}" data-dim="{{ c.dim }}" style="left: {{ c.left }}px; top: {{ c.top }}px; background: {{ c.rar }}" onPointerDown="{{ c.down }}">
+          <button type="button" class="cd" aria-label="{{ c.label }}" data-card="{{ c.id }}" data-side="{{ c.side }}" data-zone="{{ c.zone }}" data-sel="{{ c.sel }}" data-pend="{{ c.pend }}" data-live="{{ c.live }}" data-dim="{{ c.dim }}" data-z="{{ c.z }}" data-worn="{{ c.worn }}" data-out="{{ c.out }}" style="left: {{ c.left }}px; top: {{ c.top }}px; background: {{ c.rar }}" onPointerDown="{{ c.down }}">
             <span class="bd">
               <span class="band" style="box-shadow: inset 3px 0 0 0 {{ c.rar }}">{{ c.title }}</span>
               <span class="art" data-art="{{ c.id }}"><span class="duelv"><span>ATQ {{ c.atq }}</span><span>DEF {{ c.def }}</span></span></span>
@@ -180,10 +304,10 @@ a{color:#66c0f4}a:hover{color:#b5e2ff}
             <span class="wf"></span>
           </button>
         </sc-for>
-        <div class="banner"><p class="bn" role="status" aria-live="polite"></p></div>
+        <div class="banner"><sc-if value="{{ scoring }}" hint-placeholder-val="{{ true }}"><div class="tug"><span class="tl">Léa <b></b></span><span class="tbar"><sc-for list="{{ tugSegs }}" as="t" hint-placeholder-count="60"><i class="seg" data-half="{{ t.half }}" data-off=""></i></sc-for><i class="tmid"></i></span><span class="tr"><b></b> Vous</span></div></sc-if><p class="bn" role="status" aria-live="polite"></p></div>
         <button type="button" class="go" disabled="{{ cantValidate }}" onClick="{{ validate }}">RÉVÉLER</button>
         <p class="budget">{{ budgetText }}</p>
-        <p class="gohint">Cliquez une carte posée pour la reprendre.</p>
+        <p class="gohint">{{ hintText }}</p>
         <div class="life" data-side="mine"><span class="nm">Vous</span><span class="bar"><sc-for list="{{ segM }}" as="s" hint-placeholder-count="60"><i class="seg"></i></sc-for></span><span class="lv"></span></div>
         <div class="queue"><span class="k">{{ queueLabel }}</span><sc-for list="{{ queue }}" as="q" hint-placeholder-count="4"><span class="thumb" data-art="{{ q.id }}" title="{{ q.title }}"></span></sc-for><span class="tt">{{ queueText }}</span></div>
       </sc-if>
@@ -194,11 +318,21 @@ a{color:#66c0f4}a:hover{color:#b5e2ff}
           <div class="rlives"><span class="y"><small>Vous</small>{{ resMine }}</span><span class="d">–</span><span class="t"><small>Léa</small>{{ resTheirs }}</span></div>
           <p class="rk">Les tours</p>
           <ol class="shots"><sc-for list="{{ rounds }}" as="r" hint-placeholder-count="3"><li><span class="n">{{ r.n }}</span><span>{{ r.text }}</span><span class="w">{{ r.lives }}</span></li></sc-for></ol>
-          <button type="button" class="replay" onClick="{{ restart }}">REJOUER</button>
+          <div class="rbtns"><button type="button" class="replay" onClick="{{ restart }}">REJOUER</button><button type="button" class="replay alt" onClick="{{ openDeck }}">CHANGER DE DECK</button></div>
         </div>
       </sc-if>
-      <section class="foe" aria-labelledby="fk"><p class="jk" id="fk">MAIN DE LÉA<span>{{ foeStatus }}</span></p><ul><sc-for list="{{ foeHand }}" as="f" hint-placeholder-count="4"><li><span class="thumb" data-art="{{ f.id }}"></span><span>{{ f.title }}<small>{{ f.stats }}</small></span></li></sc-for></ul></section>
-      <section class="journal" aria-labelledby="jk"><p class="jk" id="jk">JOURNAL</p><ol><sc-for list="{{ journal }}" as="j" hint-placeholder-count="3"><li class="{{ j.cls }}">{{ j.text }}</li></sc-for></ol></section>
+      <sc-if value="{{ editing }}" hint-placeholder-val="{{ false }}">
+        <div class="deck">
+          <div class="dhead"><p class="rk">Votre deck</p><p class="dbud">{{ deckBudget }}</p></div>
+          <div class="dslots"><sc-for list="{{ deckSlots }}" as="d" hint-placeholder-count="8"><span class="dslot" data-empty="{{ d.empty }}"><span class="thumb" data-art="{{ d.id }}"></span>{{ d.cost }}</span></sc-for></div>
+          <p class="rh">{{ deckTurns }}</p>
+          <p class="rk">Collection</p>
+          <div class="dgrid"><sc-for list="{{ collection }}" as="k" hint-placeholder-count="16"><button type="button" class="dcell" data-in="{{ k.picked }}" aria-pressed="{{ k.pressed }}" aria-label="{{ k.label }}" disabled="{{ k.locked }}" onClick="{{ k.toggle }}"><span class="thumb" data-art="{{ k.id }}"></span><span class="tx">{{ k.title }}<small>{{ k.stats }}</small></span><span class="dc">{{ k.cost }}</span></button></sc-for></div>
+          <div class="dfoot"><p class="rh">{{ deckNote }}</p><button type="button" class="replay" disabled="{{ deckShort }}" onClick="{{ playDeck }}">JOUER CE DECK</button></div>
+        </div>
+      </sc-if>
+      <section class="foe" aria-labelledby="fk"><p class="jk" id="fk">MAIN DE LÉA<span>{{ foeStatus }}</span></p><ul><sc-for list="{{ foeHand }}" as="f" hint-placeholder-count="4"><li data-priced="{{ f.priced }}" aria-label="{{ f.label }}"><span class="thumb" data-art="{{ f.id }}"></span><span class="fb"><span class="fn">{{ f.title }}</span><span class="fv"><b class="fa">{{ f.atq }}</b><b class="fd">{{ f.def }}</b><b class="fc">{{ f.cost }}</b></span></span></li></sc-for></ul></section>
+      <section class="journal" aria-labelledby="jk"><p class="jk" id="jk"><span>VOUS</span>JOURNAL<span>LÉA</span></p><ol><sc-for list="{{ journal }}" as="j" hint-placeholder-count="3"><li aria-label="{{ j.label }}"><i class="thumb" data-art="{{ j.m0 }}"></i><i class="thumb" data-art="{{ j.m1 }}"></i><b class="jp">{{ j.out }}</b><b class="jt">{{ j.turn }}</b><b class="jp">{{ j.taken }}</b><i class="thumb" data-art="{{ j.t0 }}"></i><i class="thumb" data-art="{{ j.t1 }}"></i></li></sc-for></ol></section>
       <sc-for list="{{ ghosts }}" as="g" hint-placeholder-count="6"><span class="fx-ghost"></span></sc-for>
       <div class="aim-line"></div>
       <div class="ret"></div>
@@ -219,15 +353,25 @@ a{color:#66c0f4}a:hover{color:#b5e2ff}
   </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":964}}'>
+<script type="text/x-dc" data-dc-script data-props='{"layout":{"editor":null,"default":"desktop"},"win":{"editor":null,"default":"life"},"$preview":{"width":1440,"height":964}}'>
 class Component extends DCLogic {
   constructor(...args) {
     super(...args);
-    this.LX = [92, 412, 732];
+    this.DESKTOP = { name: 'desktop', w: 1440, h: 900, mid: 564, LX: [92, 412, 732], laneW: 304, laneY: 124, laneH: 368, s: 0.6857, x0: 48, dx: 104, dy: 0, cyT: 204, cyM: 412, iy: 308, run: 168, hx: 326, hdx: 156, hcy: 673, hs: 1, lifeX: 836, lifeT: 100, lifeM: 804, tugL: 236, tugR: 892, tugY: 514 };
     this.NAMES = ['gauche', 'centre', 'droite'];
     this.TURNS = 4;
-    this.mode = 'bal';
-    this.ui = { sel: null };
+    this.WEAR_MUL = 2;
+    this.mode = 'wear';
+    this.FOE = ['doom', 'celeste', 'hades', 'factorio', 'stardew', 'ror2', 'cuphead', 'outer'];
+    this.COLLECTION = ['portal2', 'hollow', 'terraria', 'balatro', 'deadcells', 'breach', 'spire', 'vampire', 'disco', 'undertale', 'fez', 'inside', 'superhot', 'braid', 'limbo', 'noita'];
+    this.DECK_SIZE = 8;
+    this.DECK_BUDGET = 90;
+    this.deck = this.COLLECTION.slice(0, 8);
+    this.ui = { sel: null, screen: 'duel' };
+    this.tug = { mine: 0, theirs: 0 };
+    this.TUG_HALF = 30;
+    this.TUG_SEGS = Array.from({ length: 2 * this.TUG_HALF }, (_, i) => ({ half: i < this.TUG_HALF ? 't' : 'm' }));
+    this.tugPv = { mine: 0, theirs: 0 };
     this.sp = [];
     this.raf = 0;
     this.tok = 0;
@@ -237,8 +381,14 @@ class Component extends DCLogic {
   componentDidMount() {
     setTimeout(() => {
       this.root = this.root || document.querySelector('.root');
+      this.onResize = () => this.measure();
+      window.addEventListener('resize', this.onResize);
+      this.measure();
+      if (this.g.byLanes !== this.byLanes) { this.newGame(); this.forceUpdate(); }
       const reduced = this.root && this.root.querySelector('[data-reduced]');
       if (reduced && window.matchMedia) reduced.checked = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (this.calm()) this.forceUpdate();
+      this.fitScreen();
       this.paintArt();
       this.syncLives();
       this.armFoe();
@@ -248,6 +398,7 @@ class Component extends DCLogic {
 
   componentDidUpdate() {
     const g = this.g;
+    this.fitScreen();
     this.paintArt();
     if (g.phase !== 'resolve') this.syncLives();
     if (this.revealPending) { const ids = this.revealPending; this.revealPending = null; this.revealIn(ids); }
@@ -258,11 +409,45 @@ class Component extends DCLogic {
     else if (g.phase === 'place' && !g.over) { if (this.drag && this.drag.aiming && this.drag.hover >= 0) this.hoverSay(); else this.sayPlace(); }
   }
 
-  componentWillUnmount() { this.tok++; cancelAnimationFrame(this.raf); }
+  componentWillUnmount() { this.tok++; cancelAnimationFrame(this.raf); window.removeEventListener('resize', this.onResize); }
+
+  // Every screen position comes from the layout: the fixed desktop board, or the phone one worked out from the size of the screen.
+  get lay() {
+    if ((this.props || {}).layout !== 'phone') return this.DESKTOP;
+    const v = this.view || { w: 390, h: 844 };
+    if (!this._phone || this._phone.vw !== v.w || this._phone.vh !== v.h) this._phone = this.phoneLayout(v.w, v.h);
+    return this._phone;
+  }
+  // On a phone Léa's side is pinned to the top and the player's to the bottom; the lanes take the height left and their cards shrink with it.
+  // Under 726 px of height the lanes stop shrinking and the page scrolls.
+  phoneLayout(vw, vh) {
+    const TOP = 134, STRIP = 64, MIN_LANES = 323, w = Math.max(320, vw);
+    const hs = Math.max(0.45, Math.min(0.62, (w - 34) / 560, (vh - TOP - MIN_LANES - 174) / 210)), bottom = 210 * hs + 170;
+    const laneW = (w - 24) / 3, laneH = Math.max(MIN_LANES, vh - TOP - bottom - 4), h = TOP + laneH + 4 + bottom, zone = (laneH - STRIP) / 2;
+    const s = Math.min((zone - 60) / 210, (laneW - 8) / 228), cyT = TOP + zone - 3 - 105 * s, cyM = TOP + zone + STRIP + 3 + 105 * s, hdx = 140 * hs + 7;
+    return { name: 'phone', vw, vh, w, h, mid: w / 2, LX: [0, 1, 2].map((l) => 8 + l * (laneW + 4)), laneW, laneY: TOP, laneH, zone, bottom, s, x0: 4 + 70 * s, dx: (laneW - 8 - 140 * s) / 2, dy: (zone - 6 - 210 * s) / 2,
+      cyT, cyM, iy: TOP + zone + STRIP / 2, run: cyM - cyT - 90 * s, hx: (w - 3 * hdx - 140 * hs) / 2 + 70 * hs, hdx, hcy: h - 80 - 105 * hs, hs, lifeX: w - 90, lifeT: 49, lifeM: h - bottom + 63, tugL: 40, tugR: w - 40, tugY: h - bottom + 14 };
+  }
+  measure() {
+    if ((this.props || {}).layout !== 'phone' || !this.root) return;
+    const w = this.root.clientWidth, h = this.root.clientHeight, v = this.view;
+    if (w && h && (!v || v.w !== w || v.h !== h)) { this.view = { w, h }; this.forceUpdate(); }
+  }
+
+  // The duel is won on life or, with the "lanes" prop, by holding two lanes of three after the last turn; a side's life then counts the lanes it holds.
+  get byLanes() { return (this.props || {}).win === 'lanes'; }
+  held(b) {
+    const net = [0, 1, 2].map((l) => Math.max(0, b.mine[l].a - b.theirs[l].d) - Math.max(0, b.theirs[l].a - b.mine[l].d));
+    return { net, m: net.filter((n) => n > 0).length, t: net.filter((n) => n < 0).length, gap: net.reduce((s, n) => s + n, 0) };
+  }
+  signed(n) { return n > 0 ? '+' + n : n < 0 ? '−' + -n : '0'; }
 
   // ---------- data ----------
   // The balanced rules open the choice of decks: a budget to spend each turn, a shuffled queue, and DEF worth double.
+  // With wear a card loses the DEF it blocks with: the cards of a lane share each blow, and a card at 0 DEF is out of the duel.
+  // Those rules also turn life into a score: a side's `life` starts at 0 and grows with what its lanes deal, on a bar of 60, and the higher score after the last turn wins.
   rules() {
+    if (this.mode === 'wear') return { life: 60, energy: [22, 22, 23, 23], defMul: this.WEAR_MUL, shuffle: true, wear: true, score: true };
     return this.mode === 'bal' ? { life: 40, energy: [22, 22, 23, 23], defMul: 2, shuffle: true } : { life: 60, energy: null, defMul: 1, shuffle: false };
   }
   catalogue() {
@@ -288,6 +473,14 @@ class Component extends DCLogic {
       ['ror2', 'Risk of Rain 2', 8, 2, 'r', 'Action', 2020, scene('#3a2a5a', '#6a4a7a', '#2a1a2a', '#ffd23a')],
       ['cuphead', 'Cuphead', 8, 4, 'r', 'Plateforme', 2017, scene('#e8d8a8', '#c8a868', '#6a4a2a', '#d6403a', '50% 48%')],
       ['outer', 'Outer Wilds', 8, 5, 'e', 'Exploration', 2020, scene('#0a1030', '#1a2a5a', '#3a2a1a', '#ff8a1f', '30% 28%')],
+      ['disco', 'Disco Elysium', 10, 1, 'e', 'RPG', 2019, scene('#2a3a3a', '#6a5a3a', '#2a2018', '#e8c070', '32% 30%')],
+      ['undertale', 'Undertale', 3, 4, 'r', 'RPG', 2015, scene('#0a0a0a', '#1a1a1a', '#000000', '#e02020', '50% 46%')],
+      ['fez', 'Fez', 5, 2, 'u', 'Puzzle', 2013, scene('#6ac0e8', '#e8e0c0', '#5a9a4a', '#fff3c4', '26% 28%')],
+      ['inside', 'Inside', 10, 5, 'e', 'Aventure', 2016, scene('#1a1e22', '#2e3438', '#0e1012', '#c02a20', '50% 56%')],
+      ['superhot', 'Superhot', 10, 4, 'r', 'FPS', 2016, scene('#f2f2f2', '#d8d8d8', '#bdbdbd', '#e8202a', '50% 44%')],
+      ['braid', 'Braid', 4, 5, 'u', 'Plateforme', 2009, scene('#e8b070', '#7a9a5a', '#4a3a2a', '#fff0b0', '70% 26%')],
+      ['limbo', 'Limbo', 6, 3, 'c', 'Plateforme', 2011, scene('#b8b8b8', '#6a6a6a', '#101010', '#f4f4f4', '50% 30%')],
+      ['noita', 'Noita', 8, 1, 'r', 'Roguelike', 2020, scene('#1a1030', '#4a2a6a', '#2a2a2a', '#b47cff', '40% 34%')],
     ];
     const cat = {};
     rows.forEach((row, n) => {
@@ -298,16 +491,43 @@ class Component extends DCLogic {
     return cat;
   }
 
-  // Both decks cost 89 of the budget of 90.
+  // Léa's deck and the player's first one cost 89 of the budget of 90.
   newGame() {
     const rules = this.rules();
     const mixed = (deck) => { if (rules.shuffle) for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; } return deck; };
-    const mine = mixed(['portal2', 'hollow', 'terraria', 'balatro', 'deadcells', 'breach', 'spire', 'vampire']);
-    const theirs = mixed(['doom', 'celeste', 'hades', 'factorio', 'stardew', 'ror2', 'cuphead', 'outer']);
-    const side = (deck) => ({ deck, hand: deck.slice(0, 4), slots: deck.slice(0, 4), queue: deck.slice(4), lanes: [[], [], []], life: rules.life, max: rules.life });
-    this.g = { mine: side(mine), theirs: side(theirs), turn: 1, phase: 'place', pend: [], plan: [], foeReady: false, over: null, journal: [], rounds: [], shown: mine.slice(0, 4) };
+    const mine = mixed(this.deck.slice());
+    const theirs = mixed(this.FOE.slice());
+    const side = (deck) => ({ deck, hand: deck.slice(0, 4), slots: deck.slice(0, 4), queue: deck.slice(4), lanes: [[], [], []], life: this.byLanes || rules.score ? 0 : rules.life, max: this.byLanes ? 3 : rules.life });
+    this.g = { mine: side(mine), theirs: side(theirs), turn: 1, phase: 'place', pend: [], plan: [], foeReady: false, over: null, journal: [], rounds: [], shown: mine.slice(0, 4), worn: {}, byLanes: this.byLanes };
     this.g.plan = this.botPlan();
   }
+
+  // ---------- the deck (no DOM) ----------
+  deckCost(ids) { const C = this.catalogue(); return ids.reduce((s, id) => s + C[id].cost, 0); }
+  canAdd(id) { return this.deck.length < this.DECK_SIZE && this.deckCost(this.deck) + this.catalogue()[id].cost <= this.DECK_BUDGET; }
+  toggleDeck(id) {
+    if (this.deck.indexOf(id) >= 0) this.deck = this.deck.filter((x) => x !== id);
+    else if (this.canAdd(id)) this.deck = this.deck.concat(id);
+    this.forceUpdate();
+  }
+  // What the turn budget lets the deck do on turn 1: the pairs of cards that fit together, and the cards that fit with no other.
+  turnFit() {
+    const C = this.catalogue(), e = this.rules().energy, d = this.deck;
+    if (!e) return null;
+    const fits = (a, b) => C[a].cost + C[b].cost <= e[0];
+    let pairs = 0, all = 0;
+    d.forEach((a, i) => d.slice(i + 1).forEach((b) => { all++; if (fits(a, b)) pairs++; }));
+    return { budget: e[0], pairs, all, alone: d.filter((a) => !d.some((b) => b !== a && fits(a, b))).length };
+  }
+  openDeck() {
+    this.tok++;
+    this.cancelAim();
+    this.sp = [];
+    if (this.root) this.cancelAll();
+    this.ui.screen = 'deck';
+    this.forceUpdate();
+  }
+  playDeck() { if (this.deck.length !== this.DECK_SIZE) return; this.ui.screen = 'duel'; this.restart(); }
 
   // ---------- rules (no DOM) ----------
   need() { return Math.min(2, this.g.mine.hand.length); }
@@ -321,9 +541,28 @@ class Component extends DCLogic {
     return g.pend.length > 0 || !g.mine.hand.some((id) => this.affordable(id));
   }
   mineCount(l) { return this.g.mine.lanes[l].length + this.g.pend.filter((p) => p.lane === l).length; }
+  defOf(id) { return this.catalogue()[id].def - (this.g.worn[id] || 0); }
+  live(id) { return this.defOf(id) > 0; }
+  // A blow is shared one point at a time, starting with the card nearest the centre.
+  spread(ids, points) {
+    const left = ids.map((id) => this.defOf(id)), hit = {};
+    for (let i = 0; points > 0 && left.some((d) => d > 0); i = (i + 1) % ids.length) if (left[i] > 0) { left[i]--; hit[ids[i]] = (hit[ids[i]] || 0) + 1; points--; }
+    return hit;
+  }
+  wearOf(r) {
+    const g = this.g;
+    return r.lanes.map((x, l) => !this.rules().wear ? {} : Object.assign(this.spread(g.mine.lanes[l].filter((id) => this.live(id)), x.blockedM || 0), this.spread(g.theirs.lanes[l].filter((id) => this.live(id)), x.blockedT || 0)));
+  }
+  applyWear(round, l) {
+    const hit = round.wear[l];
+    if (!hit || hit.done) return false;
+    Object.defineProperty(hit, 'done', { value: true });
+    Object.keys(hit).forEach((id) => { this.g.worn[id] = (this.g.worn[id] || 0) + hit[id]; });
+    return Object.keys(hit).length > 0;
+  }
   board(withPend) {
     const C = this.catalogue(), g = this.g;
-    const sum = (ids) => ids.reduce((t, id) => ({ a: t.a + C[id].atq, d: t.d + C[id].def, n: t.n + 1 }), { a: 0, d: 0, n: 0 });
+    const sum = (ids) => ids.filter((id) => this.live(id)).reduce((t, id) => ({ a: t.a + C[id].atq, d: t.d + this.defOf(id), n: t.n + 1 }), { a: 0, d: 0, n: 0 });
     return {
       mine: [0, 1, 2].map((l) => sum(g.mine.lanes[l].concat(withPend ? g.pend.filter((p) => p.lane === l).map((p) => p.id) : []))),
       theirs: [0, 1, 2].map((l) => sum(g.theirs.lanes[l])),
@@ -331,13 +570,14 @@ class Component extends DCLogic {
   }
   // The lanes strike left to right; the first lane that brings a life to 0 ends the duel.
   strike(b, m, t) {
-    const lanes = [];
+    if (this.byLanes) { const h = this.held(b); return { lanes: h.net.map((net) => ({ out: 0, taken: 0, net })), m: h.m, t: h.t, gap: h.gap, ko: null }; }
+    const lanes = [], score = this.rules().score;
     let ko = null;
     for (let l = 0; l < 3; l++) {
       const out = Math.max(0, b.mine[l].a - b.theirs[l].d), taken = Math.max(0, b.theirs[l].a - b.mine[l].d);
-      t -= out; m -= taken;
-      lanes.push({ out, taken });
-      if (m <= 0 || t <= 0) { ko = l; break; }
+      if (score) { m += out; t += taken; } else { t -= out; m -= taken; }
+      lanes.push({ out, taken, blockedM: Math.min(b.theirs[l].a, b.mine[l].d), blockedT: Math.min(b.mine[l].a, b.theirs[l].d) });
+      if (!score && (m <= 0 || t <= 0)) { ko = l; break; }
     }
     return { lanes, m, t, ko };
   }
@@ -355,10 +595,10 @@ class Component extends DCLogic {
         const where = ids.map((_, n) => Math.floor(code / Math.pow(3, n)) % 3);
         if ([0, 1, 2].some((l) => g.theirs.lanes[l].length + where.filter((x) => x === l).length > 3)) continue;
         const b = this.board(false);
-        ids.forEach((id, n) => { const t = b.theirs[where[n]]; t.a += C[id].atq; t.d += C[id].def; t.n++; });
+        ids.forEach((id, n) => { const t = b.theirs[where[n]]; t.a += C[id].atq; t.d += this.defOf(id); t.n++; });
         const r = this.strike(b, g.mine.life, g.theirs.life);
         const dealt = [0, 1, 2].reduce((s, l) => s + Math.max(0, b.theirs[l].a - b.mine[l].d) - Math.max(0, b.mine[l].a - b.theirs[l].d), 0);
-        const worth = (r.ko != null ? (r.t > r.m ? 1000 : r.t < r.m ? -1000 : 0) + r.t - r.m : r.t - r.m + 0.7 * left * dealt) + Math.random() * 1.5;
+        const worth = this.byLanes ? 20 * (r.t - r.m) - 0.3 * r.gap + Math.random() * 1.5 : (r.ko != null ? (r.t > r.m ? 1000 : r.t < r.m ? -1000 : 0) + r.t - r.m : r.t - r.m + 0.7 * left * dealt) + Math.random() * 1.5;
         if (worth > best.worth) best = { worth, plan: ids.map((id, n) => ({ id, lane: where[n] })) };
       }
     });
@@ -370,18 +610,22 @@ class Component extends DCLogic {
     theirs.forEach((p) => { g.theirs.lanes[p.lane].push(p.id); g.theirs.hand = g.theirs.hand.filter((id) => id !== p.id); g.shown.push(p.id); });
     g.pend = [];
     g.phase = 'resolve';
-    return { mine, theirs, r: this.strike(this.board(false), g.mine.life, g.theirs.life) };
+    const r = this.strike(this.board(false), g.mine.life, g.theirs.life);
+    return { mine, theirs, r, wear: this.wearOf(r) };
   }
   record(round) {
-    const g = this.g, C = this.catalogue(), r = round.r;
-    const told = (list) => list.map((p) => C[p.id].title + ' → ' + this.NAMES[p.lane]).join(' · ') || 'aucune carte';
+    const g = this.g, r = round.r;
     const out = r.lanes.reduce((s, x) => s + x.out, 0), taken = r.lanes.reduce((s, x) => s + x.taken, 0);
+    const lanes = this.byLanes, lead = r.m !== r.t ? r.m - r.t : r.gap || 0, sum = lanes ? 'Colonnes : vous ' + r.m + ' · Léa ' + r.t : this.cap(this.tally(out, taken, ' · '));
     if (r.ko != null) g.over = { win: r.m > r.t ? true : r.m < r.t ? false : null, how: (r.m <= 0 && r.t <= 0 ? 'double K.-O.' : 'par K.-O.') + ' · tour ' + g.turn + ', colonne ' + this.NAMES[r.ko] };
-    else if (g.turn >= this.TURNS) g.over = { win: r.m > r.t ? true : r.m < r.t ? false : null, how: 'aux PV après ' + this.TURNS + ' tours' };
+    else if (g.turn >= this.TURNS) g.over = { win: lead > 0 ? true : lead < 0 ? false : null, how: (!lanes ? (this.rules().score ? 'aux points' : 'aux PV') : r.m !== r.t ? 'aux colonnes' : r.gap ? 'à l\'écart total, colonnes à égalité' : 'colonnes et écart à égalité') + ' après ' + this.TURNS + ' tours' };
     g.mine.life = Math.max(0, r.m);
     g.theirs.life = Math.max(0, r.t);
-    g.journal.unshift({ text: 'TOUR ' + g.turn, cls: 'hd' }, { text: 'Vous : ' + told(round.mine), cls: '' }, { text: 'Léa : ' + told(round.theirs), cls: 'th' }, { text: 'Léa ' + this.fmt(out) + ' · vous ' + this.fmt(taken), cls: 'mu' });
-    g.rounds.push({ n: 'Tour ' + g.turn, text: 'Léa ' + this.fmt(out) + ' · vous ' + this.fmt(taken), lives: g.mine.life + ' – ' + g.theirs.life + ' PV' });
+    round.wear.forEach((_, l) => this.applyWear(round, l));
+    ['mine', 'theirs'].forEach((side) => { g[side].lanes = g[side].lanes.map((lane) => lane.filter((id) => this.live(id))); });
+    g.shown = g.shown.filter((id) => this.live(id));
+    g.journal.unshift({ turn: 'T' + g.turn, mine: round.mine.map((p) => p.id), theirs: round.theirs.map((p) => p.id), out: lanes ? r.m : '+' + out, taken: lanes ? r.t : '+' + taken, label: 'Tour ' + g.turn + ' : ' + sum });
+    g.rounds.push({ n: 'Tour ' + g.turn, text: sum, lives: lanes ? r.lanes.map((x) => this.signed(x.net)).join(' · ') : g.mine.life + ' – ' + g.theirs.life + this.unit() });
   }
   deal() {
     const g = this.g, drawn = [];
@@ -398,10 +642,14 @@ class Component extends DCLogic {
     g.plan = this.botPlan();
   }
   fmt(n) { return n ? '−' + n : '0'; }
+  tally(out, taken, sep) { return this.rules().score ? 'vous +' + out + sep + 'Léa +' + taken : 'Léa ' + this.fmt(out) + sep + 'vous ' + this.fmt(taken); }
+  cap(text) { return text[0].toUpperCase() + text.slice(1); }
+  span() { return this.rules().wear ? ' ce tour' : ' par tour'; }
 
   // ---------- geometry (screen pixels, card centres) ----------
   pos(id) {
-    const g = this.g, at = (side, l, i) => ({ cx: this.LX[l] + 48 + i * 104, cy: side === 'mine' ? 412 : 204, s: 0.6857 });
+    // On a phone the cards of a lane overlap, and the one nearest the centre strip lies on top.
+    const g = this.g, L = this.lay, at = (side, l, i) => ({ cx: L.LX[l] + L.x0 + i * L.dx, cy: side === 'mine' ? L.cyM + i * L.dy : L.cyT - i * L.dy, s: L.s, z: !L.dy ? 0 : side === 'mine' ? i : 2 - i });
     for (let l = 0; l < 3; l++) {
       let i = g.mine.lanes[l].indexOf(id);
       if (i >= 0) return at('mine', l, i);
@@ -411,14 +659,15 @@ class Component extends DCLogic {
     const p = g.pend.find((x) => x.id === id);
     if (p) return at('mine', p.lane, g.mine.lanes[p.lane].length + g.pend.filter((x) => x.lane === p.lane).indexOf(p));
     const i = g.mine.slots.indexOf(id);
-    return i >= 0 ? { cx: 326 + i * 156, cy: 673, s: 1 } : null;
+    return i >= 0 ? { cx: L.hx + i * L.hdx, cy: L.hcy, s: L.hs, z: 0, hand: true } : null;
   }
   positions() { const out = {}; this.g.shown.forEach((id) => { const p = this.pos(id); if (p) out[id] = p; }); return out; }
-  lifeAt(side) { return { x: 836, y: side === 'theirs' ? 100 : 804 }; }
+  lifeAt(side) { const L = this.lay; return this.scoring() ? { x: side === 'theirs' ? L.tugL : L.tugR, y: L.tugY } : { x: L.lifeX, y: side === 'theirs' ? L.lifeT : L.lifeM }; }
   laneOf(id) { for (let l = 0; l < 3; l++) if (this.g.mine.lanes[l].indexOf(id) >= 0) return l; return -1; }
   laneAt(p) {
-    if (p.y < 124 || p.y > 492) return -1;
-    for (let l = 0; l < 3; l++) if (p.x >= this.LX[l] && p.x <= this.LX[l] + 304 && this.mineCount(l) < 3) return l;
+    const L = this.lay;
+    if (p.y < L.laneY || p.y > L.laneY + L.laneH) return -1;
+    for (let l = 0; l < 3; l++) if (p.x >= L.LX[l] && p.x <= L.LX[l] + L.laneW && this.mineCount(l) < 3) return l;
     return -1;
   }
 
@@ -426,20 +675,21 @@ class Component extends DCLogic {
   renderVals() {
     if (!this._setRoot) this._setRoot = (el) => { if (el) this.root = el; };
     const g = this.g, ui = this.ui, C = this.catalogue(), over = g.over, b = this.board(true);
-    const placing = g.phase === 'place' && !over, budget = this.rules().energy;
+    const placing = g.phase === 'place' && !over, budget = this.rules().energy, L = this.lay, phone = L.name === 'phone';
+    const editing = ui.screen === 'deck', fit = this.turnFit(), deckCost = this.deckCost(this.deck), missing = this.DECK_SIZE - this.deck.length;
     const cards = g.shown.map((id) => {
-      const c = C[id], p = this.pos(id), mine = g.mine.deck.indexOf(id) >= 0, pend = g.pend.some((x) => x.id === id), held = mine && p.s === 1;
-      return { id, side: mine ? 'mine' : 'theirs', zone: p.s === 1 ? 'hand' : 'lane', left: p.cx - 70, top: p.cy - 105, title: c.title, atq: c.atq, def: c.def, rar: c.rar, rname: c.rname, genre: c.genre, year: c.year, num: c.num,
-        sel: ui.sel === id ? 'yes' : 'no', pend: pend ? 'yes' : 'no', live: placing && mine && p.s === 1 ? 'yes' : 'no',
+      const c = C[id], p = this.pos(id), mine = g.mine.deck.indexOf(id) >= 0, pend = g.pend.some((x) => x.id === id), held = mine && !!p.hand;
+      return { id, side: mine ? 'mine' : 'theirs', zone: p.hand ? 'hand' : 'lane', z: p.z, left: p.cx - 70, top: p.cy - 105, title: c.title, atq: c.atq, def: this.defOf(id), worn: g.worn[id] ? 'yes' : 'no', out: this.live(id) ? 'no' : 'yes', rar: c.rar, rname: c.rname, genre: c.genre, year: c.year, num: c.num,
+        sel: ui.sel === id ? 'yes' : 'no', pend: pend ? 'yes' : 'no', live: placing && held ? 'yes' : 'no',
         cost: c.cost, showCost: !!budget && held, dim: budget && placing && held && !this.affordable(id) ? 'yes' : 'no',
-        label: c.title + ', ATQ ' + c.atq + ', DEF ' + c.def + (pend ? ', posée, cliquez pour la reprendre' : ''), down: mine ? (e) => this.down(id, e) : null };
+        label: c.title + ', ATQ ' + c.atq + ', DEF ' + this.defOf(id) + (pend ? ', posée, cliquez pour la reprendre' : ''), down: mine ? (e) => this.down(id, e) : null };
     });
     const lanes = [0, 1, 2].map((l) => {
-      const m = b.mine[l], t = b.theirs[l], out = Math.max(0, m.a - t.d), taken = Math.max(0, t.a - m.d);
-      return { i: l, x: this.LX[l], open: placing && ui.sel && this.mineCount(l) < 3 ? 'yes' : 'no', pick: () => this.pickLane(l),
-        label: 'Colonne ' + this.NAMES[l] + ' : Léa ' + this.fmt(out) + ', vous ' + this.fmt(taken) + ' par tour',
+      const m = b.mine[l], t = b.theirs[l], out = Math.max(0, m.a - t.d), taken = Math.max(0, t.a - m.d), net = out - taken;
+      return { i: l, x: L.LX[l], open: placing && ui.sel && this.mineCount(l) < 3 ? 'yes' : 'no', pick: () => this.pickLane(l),
+        label: 'Colonne ' + this.NAMES[l] + (this.byLanes ? (net > 0 ? ' : à vous, écart ' : net < 0 ? ' : à Léa, écart ' : ' : à personne, écart ') + this.signed(net) : ' : ' + this.tally(out, taken, ', ') + this.span()),
         tTot: t.n ? 'ATQ ' + t.a + ' · DEF ' + t.d : 'aucune carte', mTot: m.n ? 'ATQ ' + m.a + ' · DEF ' + m.d : 'aucune carte',
-        takenTxt: '→ vous ' + this.fmt(taken), takenCls: 'pv ' + (taken ? 'you' : 'nil'), outTxt: '→ Léa ' + this.fmt(out), outCls: 'pv ' + (out ? 'foe' : 'nil') };
+        netTxt: this.signed(net), netCls: 'srow net' + (net > 0 ? ' good' : net < 0 ? ' bad' : '') };
     });
     return {
       setRoot: this._setRoot,
@@ -447,18 +697,30 @@ class Component extends DCLogic {
       validate: () => this.validate(), cantValidate: !placing || !this.ready(),
       rulesChanged: (e) => { this.mode = e.target.value; this.restart(); },
       budgetText: budget && !over ? 'BUDGET ' + this.spent() + ' / ' + this.energy() : '',
-      queueLabel: budget ? 'PIOCHE' : 'FILE',
-      playing: !over, over: !!over, cards, lanes,
-      turnText: over ? 'Duel terminé' : 'Tour ' + g.turn + ' / ' + this.TURNS,
+      layout: L.name, scoring: this.scoring(), tugSegs: this.TUG_SEGS, win: this.byLanes ? 'lanes' : this.rules().score ? 'score' : 'life', overFlag: over || editing ? 'yes' : 'no', tbFlag: ui.tb ? 'yes' : 'no', tbOpen: ui.tb ? 'true' : 'false', toggleTb: () => { ui.tb = !ui.tb; this.forceUpdate(); }, hintText: (phone ? 'Touchez' : 'Cliquez') + ' une carte posée pour la reprendre.',
+      queueLabel: (budget ? 'PIOCHE' : 'FILE') + (phone ? ' ' + g.mine.queue.length : ''),
+      playing: !over && !editing, over: !!over && !editing, editing, cards, lanes,
+      calmOn: this.calm(), redraw: () => this.forceUpdate(), motionOn: () => { const box = this.$('[data-reduced]'); if (box) box.checked = false; this.forceUpdate(); },
+      openDeck: () => this.openDeck(), playDeck: () => this.playDeck(), deckShort: missing > 0,
+      deckBudget: 'BUDGET ' + deckCost + ' / ' + this.DECK_BUDGET,
+      deckSlots: Array.from({ length: this.DECK_SIZE }, (_, i) => { const id = this.deck[i]; return { id: id || '', cost: id ? C[id].cost : '–', empty: id ? 'no' : 'yes' }; }),
+      deckTurns: !fit ? 'Deux cartes par tour, piochées dans l\'ordre du deck' : 'Budget par tour ' + fit.budget + ' · ' + fit.pairs + ' paires sur ' + fit.all + ' se posent ensemble au tour 1' + (fit.alone ? ' · ' + fit.alone + (fit.alone > 1 ? ' cartes ne se posent que seules' : ' carte ne se pose que seule') : ''),
+      deckNote: missing > 0 ? 'Il manque ' + missing + ' carte' + (missing > 1 ? 's' : '') + ' · il reste ' + (this.DECK_BUDGET - deckCost) + ' points de budget' : 'Deck complet : retirez une carte pour en changer',
+      collection: this.COLLECTION.map((id) => {
+        const c = C[id], picked = this.deck.indexOf(id) >= 0, stats = 'ATQ ' + c.atq + ' · DEF ' + c.def;
+        return { id, title: c.title, stats, cost: c.cost, picked: picked ? 'yes' : 'no', pressed: picked ? 'true' : 'false', locked: !picked && !this.canAdd(id), toggle: () => this.toggleDeck(id),
+          label: c.title + ', ' + stats + ', coût ' + c.cost + (picked ? ', dans le deck' : '') };
+      }),
+      turnText: editing ? 'Votre deck' : over ? 'Duel terminé' : 'Tour ' + g.turn + ' / ' + this.TURNS,
       segT: Array.from({ length: g.theirs.max }, (_, i) => i), segM: Array.from({ length: g.mine.max }, (_, i) => i),
       queue: this.queueShown().map((id) => ({ id, title: C[id].title })),
       queueText: g.mine.queue.length ? this.queueShown().map((id) => C[id].title).join(', ') : budget ? 'Pioche vide' : 'File vide',
-      foeHand: g.theirs.hand.map((id) => ({ id, title: C[id].title, stats: 'ATQ ' + C[id].atq + ' · DEF ' + C[id].def + (budget ? ' · coût ' + C[id].cost : '') })),
+      foeHand: g.theirs.hand.map((id) => ({ id, title: C[id].title, atq: C[id].atq, def: C[id].def, cost: C[id].cost, priced: budget ? 'yes' : 'no', label: C[id].title + ', ATQ ' + C[id].atq + ', DEF ' + C[id].def + (budget ? ', coût ' + C[id].cost : '') })),
       foeStatus: over ? '' : g.phase === 'resolve' ? 'révélé' : g.foeReady ? 'a posé ses cartes' : 'réfléchit…',
-      journal: g.journal.map((j) => ({ text: j.text, cls: j.cls })),
+      journal: g.journal.map((j) => ({ turn: j.turn, out: j.out, taken: j.taken, label: j.label, m0: j.mine[0] || '', m1: j.mine[1] || '', t0: j.theirs[0] || '', t1: j.theirs[1] || '' })),
       ghosts: [0, 1, 2, 3, 4, 5], shards: Array.from({ length: 18 }, (_, i) => i), puffs: [0, 1, 2, 3, 4, 5],
       resTitle: over ? (over.win === true ? 'Victoire contre Léa' : over.win === false ? 'Défaite contre Léa' : 'Égalité avec Léa') : '',
-      resHow: over ? over.how : '', resMine: g.mine.life + ' PV', resTheirs: g.theirs.life + ' PV',
+      resHow: over ? over.how : '', resMine: g.mine.life + this.unit(), resTheirs: g.theirs.life + this.unit(),
       rounds: g.rounds.map((r) => Object.assign({}, r)),
     };
   }
@@ -483,18 +745,45 @@ class Component extends DCLogic {
   }
   set(el, frame) { return this.an(el, [frame, frame], { duration: 0 }); }
   local(e) {
-    const r = this.$('.screen').getBoundingClientRect(), k = r.width / 1440;
+    const r = this.$('.screen').getBoundingClientRect(), k = r.width / this.lay.w;
     return { x: (e.clientX - r.left) / k, y: (e.clientY - r.top) / k };
   }
   say(text, tone) { const bn = this.$('.bn'); if (!bn) return null; bn.textContent = text; bn.dataset.tone = tone || ''; return bn; }
-  paintArt() { const C = this.catalogue(); this.$$('[data-art]').forEach((el) => { const c = C[el.dataset.art]; if (c) el.style.background = c.art; }); }
+  fitScreen() {
+    const cv = this.$('.fx-sparks'), L = this.lay, w = Math.round(L.w), h = Math.round(L.h);
+    if (cv && (cv.width !== w || cv.height !== h)) { cv.width = w; cv.height = h; }
+    if (!L.vw || !this.root) return;
+    const vars = { h: L.h + 'px', lw: L.laneW + 'px', lh: L.laneH + 'px', zone: L.zone + 'px', bot: L.bottom + 'px', s: L.s, hs: L.hs };
+    Object.keys(vars).forEach((k) => this.root.style.setProperty('--' + k, String(vars[k])));
+  }
+  paintArt() { const C = this.catalogue(); this.$$('[data-art]').forEach((el) => { const c = C[el.dataset.art]; el.style.background = c ? c.art : ''; }); }
   syncLives() { ['mine', 'theirs'].forEach((side) => this.showLife(side, this.g[side].life)); }
   showLife(side, v) {
     this.$$('.life[data-side="' + side + '"] .seg').forEach((s, i) => { s.toggleAttribute('data-off', i >= v); s.removeAttribute('data-pv'); });
-    const lv = this.$('.life[data-side="' + side + '"] .lv'); if (lv) lv.textContent = Math.max(0, v) + ' PV';
+    const lv = this.$('.life[data-side="' + side + '"] .lv'); if (lv) lv.textContent = Math.max(0, v) + this.unit();
+    this.tug[side] = v;
+    this.drawTug();
   }
-  preview(side, from, loss) { this.$$('.life[data-side="' + side + '"] .seg').forEach((s, i) => s.toggleAttribute('data-pv', loss > 0 && i < from && i >= from - loss)); }
-  clearPreview() { this.$$('.seg[data-pv]').forEach((s) => s.removeAttribute('data-pv')); }
+  scoring() { return !!this.rules().score && !this.byLanes; }
+  // One bar for the two scores, made of the segments of a life bar: they light from the centre towards the side that leads, one a point, 30 a side,
+  // and the ones the cards placed this turn would switch blink. A segment that switches during a blow flashes white, as a life segment does.
+  drawTug(flash) {
+    const el = this.$('.tug');
+    if (!el) return;
+    const T = this.tug, P = this.tugPv, H = this.TUG_HALF, held = (lead) => Math.max(-H, Math.min(H, lead));
+    const gap = held(T.mine - T.theirs), next = held(T.mine - T.theirs + P.mine - P.theirs);
+    this.$$('.tug .seg').forEach((seg, i) => {
+      const lead = i < H ? i - H : i - H + 1, lit = (at) => lead > 0 ? at >= lead : at <= lead, on = lit(gap), was = !seg.hasAttribute('data-off');
+      seg.toggleAttribute('data-off', !on);
+      seg.toggleAttribute('data-pv', lit(next) !== on);
+      if (flash && on !== was) this.an(seg, this.st([{ backgroundColor: '#ffffff' }, { backgroundColor: '#ffffff', offset: 0.5 }, { backgroundColor: !on ? 'transparent' : i < H ? '#ffb39a' : '#a4d007' }]), { duration: flash, fill: 'none' });
+    });
+    el.querySelector('.tl b').textContent = T.theirs;
+    el.querySelector('.tr b').textContent = T.mine;
+  }
+  unit() { return this.byLanes ? ' / 3' : this.rules().score ? ' pts' : ' PV'; }
+  preview(side, from, n) { const up = this.rules().score; if (up) { this.tugPv[side] = n; this.drawTug(); } this.$$('.life[data-side="' + side + '"] .seg').forEach((s, i) => s.toggleAttribute('data-pv', n > 0 && (up ? i >= from && i < from + n : i < from && i >= from - n))); }
+  clearPreview() { this.$$('.seg[data-pv]').forEach((s) => s.removeAttribute('data-pv')); this.tugPv = { mine: 0, theirs: 0 }; this.drawTug(); }
   cancelAll(scope) {
     const el = scope || this.root;
     if (el) el.getAnimations({ subtree: true }).forEach((a) => { if (!(window.CSSAnimation && a instanceof CSSAnimation)) a.cancel(); });
@@ -509,21 +798,30 @@ class Component extends DCLogic {
     const r = this.strike(b, this.g.mine.life, this.g.theirs.life);
     return { out: r.lanes.reduce((s, x) => s + x.out, 0), taken: r.lanes.reduce((s, x) => s + x.taken, 0) };
   }
-  showTotals(t) { const g = this.g; this.clearPreview(); this.preview('theirs', g.theirs.life, t.out); this.preview('mine', g.mine.life, t.taken); }
+  showTotals(t) { const g = this.g, up = this.rules().score; this.clearPreview(); this.preview('theirs', g.theirs.life, up ? t.taken : t.out); this.preview('mine', g.mine.life, up ? t.out : t.taken); }
   sayPlace() {
     const g = this.g, need = this.need(), left = need - g.pend.length, t = this.totals(this.board(true)), budget = this.rules().energy;
     let s = 'Tour ' + g.turn + ' / ' + this.TURNS + ' · ';
     if (budget) s += g.pend.length ? 'il reste ' + (this.energy() - this.spent()) + ' points de budget' : 'posez 1 ou 2 cartes dans le budget de ' + this.energy();
-    else s += left === need ? 'posez ' + need + ' carte' + (need > 1 ? 's' : '') + ' : chaque colonne frappe à chaque tour' : left > 0 ? 'encore ' + left + ' carte' : 'révélez quand vous êtes prêt';
-    if (g.turn > 1 || g.pend.length) s += ' · avant les cartes de Léa : Léa ' + this.fmt(t.out) + ', vous ' + this.fmt(t.taken);
+    else s += left === need ? 'posez ' + need + ' carte' + (need > 1 ? 's' : '') + (this.byLanes ? '' : ' : chaque colonne frappe à chaque tour') : left > 0 ? 'encore ' + left + ' carte' : 'révélez quand vous êtes prêt';
+    if (this.byLanes) return this.sayHeld(s + (g.turn > 1 || g.pend.length ? ' · avant les cartes de Léa : ' : ' · tenez 2 colonnes sur 3 à la fin du tour ' + this.TURNS + ' · '), this.board(true));
+    if (g.turn > 1 || g.pend.length) s += ' · avant les cartes de Léa : ' + this.tally(t.out, t.taken, ', ');
+    else if (this.rules().score) s += ' · le plus de points après ' + this.TURNS + ' tours gagne';
     this.say(s, '');
     this.showTotals(t);
+  }
+  sayHeld(lead, b) {
+    const h = this.held(b);
+    this.say(lead + 'vous tenez ' + h.m + ' colonne' + (h.m > 1 ? 's' : '') + ', Léa ' + h.t, '');
+    this.showLife('mine', h.m);
+    this.showLife('theirs', h.t);
   }
   hoverSay() {
     const d = this.drag, C = this.catalogue(), b = this.board(true), l = d.hover, c = C[d.id];
     b.mine[l].a += c.atq; b.mine[l].d += c.def;
+    if (this.byLanes) return this.sayHeld('Colonne ' + this.NAMES[l] + ' avec ' + c.title + ' : ' + this.signed(this.held(b).net[l]) + ', avant les cartes de Léa · ', b);
     const out = Math.max(0, b.mine[l].a - b.theirs[l].d), taken = Math.max(0, b.theirs[l].a - b.mine[l].d);
-    this.say('Colonne ' + this.NAMES[l] + ' avec ' + c.title + ' : Léa ' + this.fmt(out) + ', vous ' + this.fmt(taken) + ' par tour, avant les cartes de Léa', '');
+    this.say('Colonne ' + this.NAMES[l] + ' avec ' + c.title + ' : ' + this.tally(out, taken, ', ') + this.span() + ', avant les cartes de Léa', '');
     this.showTotals(this.totals(b));
   }
   place(id, lane) {
@@ -571,7 +869,7 @@ class Component extends DCLogic {
       this.$('.screen').setAttribute('data-aim', '');
     }
     const o = this.pos(d.id), ret = this.$('.ret'), line = this.$('.aim-line');
-    const x0 = o.cx, y0 = o.cy - 117, dx = p.x - x0, dy = p.y - y0;
+    const x0 = o.cx, y0 = o.cy - 105 * o.s - 12, dx = p.x - x0, dy = p.y - y0;
     ret.style.transform = 'translate(' + p.x + 'px,' + p.y + 'px)';
     Object.assign(line.style, { left: x0 + 'px', top: y0 + 'px', width: Math.hypot(dx, dy) + 'px', transform: 'rotate(' + Math.atan2(dy, dx) + 'rad)' });
     const hit = this.laneAt(p);
@@ -618,12 +916,12 @@ class Component extends DCLogic {
         const dx = o.cx - p.cx, dy = o.cy - p.cy;
         this.cancelAll(el);
         this.an(el, [{ translate: dx + 'px ' + dy + 'px', scale: String(o.s) }, { translate: '0px ' + (dy > 0 ? -6 : 6) + 'px', scale: String(p.s * 1.05), offset: 0.7 }, { translate: '0px 0px', scale: String(p.s) }], { duration: 240, delay: n * 30, easing: 'cubic-bezier(.15,.7,.3,1)', fill: 'backwards' });
-        if (id === flip.land) this.at(230, () => this.thud(p, 72, 3));
+        if (id === flip.land) this.at(230, () => this.thud(p, 105 * p.s, 3));
         n++;
       } else if (!o) {
         const delay = 120 + fresh * 70;
         this.an(el, [{ opacity: 0, translate: '0px 90px', rotate: '6deg' }, { opacity: 1, translate: '0px -8px', rotate: '-2deg', offset: 0.7 }, { opacity: 1, translate: '0px 0px', rotate: '0deg' }], { duration: 260, delay, easing: 'cubic-bezier(.15,.7,.3,1)', fill: 'backwards' });
-        this.at(delay + 250, () => this.thud(p, 105, 3));
+        this.at(delay + 250, () => this.thud(p, 105 * p.s, 3));
         fresh++;
       }
     });
@@ -650,17 +948,18 @@ class Component extends DCLogic {
     ids.forEach((id, n) => {
       const el = this.cardEl(id), p = this.pos(id), delay = 260 + n * 240;
       this.an(el, [{ opacity: 0, translate: '0px -90px', rotate: '-6deg' }, { opacity: 1, translate: '0px 8px', rotate: '2deg', offset: 0.7 }, { opacity: 1, translate: '0px 0px', rotate: '0deg' }], { duration: 260, delay, easing: 'cubic-bezier(.15,.7,.3,1)', fill: 'backwards' });
-      this.at(delay + 250, () => { this.whiteOut(el, 160); this.thud(p, 72, -3); });
+      this.at(delay + 250, () => { this.whiteOut(el, 160); this.thud(p, 105 * p.s, -3); });
     });
     this.at(260 + ids.length * 240 + 460, () => this.resolve());
   }
   resolve() {
+    if (this.byLanes) return this.resolveLanes();
     const g = this.g, r = this.round.r;
     let t = 0, m = g.mine.life, th = g.theirs.life;
     r.lanes.forEach((res, l) => {
       const ko = r.ko === l ? { mine: m - res.taken <= 0, theirs: th - res.out <= 0 } : null;
       t += this.clash(l, res, { m, t: th }, t, ko);
-      m -= res.taken; th -= res.out;
+      if (this.rules().score) { m += res.out; th += res.taken; } else { m -= res.taken; th -= res.out; }
     });
     this.at(t + 150, () => this.endTurn());
   }
@@ -669,8 +968,8 @@ class Component extends DCLogic {
     const A = (ms, fn) => this.at(t0 + ms, fn), g = this.g, C = this.catalogue();
     const M = g.mine.lanes[l].map((id) => this.cardEl(id)), T = g.theirs.lanes[l].map((id) => this.cardEl(id));
     if (!M.length && !T.length) return 0;
-    const cx = this.LX[l] + 152, both = M.length && T.length, big = !!ko;
-    const iy = both ? 308 : M.length ? 204 : 412, mGo = both ? -40 : -168, tGo = both ? 40 : 168;
+    const L = this.lay, cx = L.LX[l] + L.laneW / 2, both = M.length && T.length, big = !!ko;
+    const iy = both ? L.iy : M.length ? L.cyT : L.cyM, mGo = both ? -40 : -L.run, tGo = both ? 40 : L.run;
     const charge = big ? 420 : 110, dash = 150, hitAt = charge + dash, stop = big ? 160 : 90, s = hitAt + stop;
     const any = res.out + res.taken > 0, heavy = Math.max(res.out, res.taken) >= 10;
     const GOLD = ['#f4c542', '#ffc21a', '#fff3c4', '#fff3c4', '#ff8a1f', '#efe6cf'];
@@ -684,7 +983,7 @@ class Component extends DCLogic {
       return els.map((el) => ({ el, from: '0px ' + dy + 'px', to: '0px ' + go + 'px' }));
     };
     A(0, () => {
-      this.brackets({ x: this.LX[l], y: 124, w: 304, h: 368 }, '#fff');
+      this.brackets({ x: L.LX[l], y: L.laneY, w: L.laneW, h: L.laneH }, '#fff');
       this.say('Colonne ' + this.NAMES[l], '');
       wind(M, 8, big && ko.theirs);
       wind(T, -8, big && ko.mine);
@@ -708,33 +1007,51 @@ class Component extends DCLogic {
       this.bracketsOut();
       if (any) this.burst(cx, iy, big ? 90 : Math.min(70, 16 + 3 * (res.out + res.taken)), big ? { cols: GOLD } : {});
       const back = (els, go) => els.forEach((el) => this.an(el, [{ translate: '0px ' + go + 'px', transform: 'scale(1.05,.95)' }, { translate: '0px 0px', transform: 'none' }], { duration: 200, easing: 'cubic-bezier(.15,.7,.3,1)' }));
-      const fallen = (side, ids, els) => { if (!big || !ko[side] || !els.length) return false; const p = this.pos(ids[0]); this.set(els[0], { opacity: 0 }); this.shatter({ x: p.cx - 48, y: p.cy - 72, w: 96, h: 144 }, C[ids[0]], 150, true); this.puffs(p.cx, p.cy); this.ring(1, p.cx, p.cy, '#f4c542', 80, 8); return true; };
+      const fallen = (side, ids, els) => { if (!big || !ko[side] || !els.length) return false; const p = this.pos(ids[0]); this.set(els[0], { opacity: 0 }); this.shatter({ x: p.cx - 70 * p.s, y: p.cy - 105 * p.s, w: 140 * p.s, h: 210 * p.s }, C[ids[0]], 150, true); this.puffs(p.cx, p.cy); this.ring(1, p.cx, p.cy, '#f4c542', 80, 8); return true; };
       const lostT = fallen('theirs', g.theirs.lanes[l], T), lostM = fallen('mine', g.mine.lanes[l], M);
       back(lostM ? M.slice(1) : M, mGo);
       back(lostT ? T.slice(1) : T, tGo);
       if (!any) this.an(this.$('.lane[data-lane="' + l + '"]'), this.st([{ translate: '0px 0px' }, { translate: '-6px 0px', offset: 0.2 }, { translate: '6px 0px', offset: 0.4 }, { translate: '-6px 0px', offset: 0.6 }, { translate: '6px 0px', offset: 0.8 }, { translate: '0px 0px' }]), { duration: 200, fill: 'none' });
     });
-    this.slamSay(t0 + s, any ? (big ? 'K.-O. !' : 'Léa ' + this.fmt(res.out) + ' · vous ' + this.fmt(res.taken)) : 'Bloqué des deux côtés', big ? 'ko' : res.out ? 'hit' : 'miss', !res.out);
+    this.slamSay(t0 + s, any ? (big ? 'K.-O. !' : this.cap(this.tally(res.out, res.taken, ' · '))) : 'Bloqué des deux côtés', big ? 'ko' : res.out ? 'hit' : 'miss', !res.out);
+    const score = this.rules().score;
+    const pace = (n) => Math.max(12, Math.min(40, Math.round(400 / n))), second = !res.out ? 0 : score ? res.out * pace(res.out) + 120 : 80;
     const hurt = (side, n, from, wait) => {
-      const L = this.lifeAt(side), self = side === 'mine', per = Math.max(12, Math.min(40, Math.round(400 / n)));
+      const L = this.lifeAt(side), self = side === 'mine', per = pace(n);
       A(s + wait, () => this.projectile(self ? 'm' : 't', cx, iy, L.x, L.y, self ? '#a4d007' : '#ffb39a'));
       A(s + wait + 220, () => { this.lifeFlash(side); this.burst(L.x, L.y, 16, { cols: self ? ['#a4d007', '#fff', '#d8ff9a'] : ['#ffb39a', '#fff', '#ffd9cc'], lo: 120, hi: 420, l0: 0.4, l1: 0.8 }); });
-      this.pop(side, '−' + n, t0 + s + wait + 220);
-      this.drain(side, from, Math.max(0, from - n), t0 + s + wait + 220, per);
+      this.pop(side, (score ? '+' : '−') + n, t0 + s + wait + 220);
+      if (score) this.fill(side, from, from + n, t0 + s + wait + 220, per);
+      else this.drain(side, from, Math.max(0, from - n), t0 + s + wait + 220, per);
     };
-    if (res.out) hurt('theirs', res.out, lives.t, 0);
-    if (res.taken) hurt('mine', res.taken, lives.m, res.out ? 80 : 0);
-    if (!big) return s + (any ? 720 : 360);
+    if (res.out) hurt(score ? 'mine' : 'theirs', res.out, score ? lives.m : lives.t, 0);
+    if (res.taken) hurt(score ? 'theirs' : 'mine', res.taken, score ? lives.t : lives.m, second);
+    if (!big) return s + (any ? 720 + (score && res.taken ? second : 0) : 360);
     this.koA(l, ko, t0 + s + 640);
     return s + 640 + 2300;
   }
+  // With lanes to win nothing strikes: each lane in turn shows who holds it.
+  resolveLanes() {
+    const r = this.round.r, L = this.lay, calm = this.calm(), BEAT = 560;
+    r.lanes.forEach((res, l) => this.at(l * BEAT, () => {
+      const text = 'Colonne ' + this.NAMES[l] + (res.net > 0 ? ' : à vous, ' + this.signed(res.net) : res.net < 0 ? ' : à Léa, ' + this.signed(res.net) : ' : à personne');
+      if (calm) return this.say(text, '');
+      const colour = res.net > 0 ? '#a4d007' : res.net < 0 ? '#ff6b5e' : '#8f98a0';
+      this.brackets({ x: L.LX[l], y: L.laneY, w: L.laneW, h: L.laneH }, colour);
+      this.ring(0, L.LX[l] + L.laneW / 2, L.iy, colour, 0, 5);
+      this.slamSay(0, text, res.net > 0 ? 'hit' : 'miss', res.net < 0);
+    }));
+    this.at(3 * BEAT, () => { if (!calm) this.bracketsOut(); this.showLife('mine', r.m); this.showLife('theirs', r.t); });
+    this.at(3 * BEAT + 500, () => this.endTurn());
+  }
   resolveCalm() {
+    if (this.byLanes) return this.resolveLanes();
     const g = this.g, r = this.round.r;
     let m = g.mine.life, t = g.theirs.life;
     r.lanes.forEach((res, l) => {
-      m -= res.taken; t -= res.out;
+      if (this.rules().score) { m += res.out; t += res.taken; } else { m -= res.taken; t -= res.out; }
       const mm = m, tt = t;
-      this.at(l * 500, () => { this.say('Colonne ' + this.NAMES[l] + ' : Léa ' + this.fmt(res.out) + ' · vous ' + this.fmt(res.taken), ''); this.showLife('mine', Math.max(0, mm)); this.showLife('theirs', Math.max(0, tt)); });
+      this.at(l * 500, () => { this.say('Colonne ' + this.NAMES[l] + ' : ' + this.tally(res.out, res.taken, ' · '), ''); this.showLife('mine', Math.max(0, mm)); this.showLife('theirs', Math.max(0, tt)); });
     });
     let end = r.lanes.length * 500;
     if (r.ko != null) {
@@ -743,7 +1060,14 @@ class Component extends DCLogic {
     }
     this.at(end, () => this.endTurn());
   }
+  // The cards keep the figures they struck with until the last lane has struck: then the worn figures show, the cards at 0 DEF grey, and the turn closes.
   endTurn() {
+    const worn = this.round.wear.map((_, l) => this.applyWear(this.round, l)).some(Boolean);
+    if (!worn) return this.closeTurn();
+    this.forceUpdate();
+    this.at(700, () => this.closeTurn());
+  }
+  closeTurn() {
     const g = this.g;
     this.record(this.round);
     if (g.over) { this.resultPending = true; return this.forceUpdate(); }
@@ -758,7 +1082,7 @@ class Component extends DCLogic {
     this.sp = [];
     const r = this.$('.result');
     if (r) this.an(r, this.st([{ opacity: 0 }, { opacity: 0.5, offset: 0.5 }, { opacity: 1 }]), { duration: 200 });
-    if (this.g.over.win === true && !this.calm()) { this.flash(0.45, '#fff3c4'); this.burst(564, 300, 70, { cols: ['#f4c542', '#ffc21a', '#fff3c4', '#ff8a1f', '#efe6cf', '#66c0f4'] }); }
+    if (this.g.over.win === true && !this.calm()) { this.flash(0.45, '#fff3c4'); this.burst(this.lay.mid, 300, 70, { cols: ['#f4c542', '#ffc21a', '#fff3c4', '#ff8a1f', '#efe6cf', '#66c0f4'] }); }
   }
   prep(side, life) {
     const g = this.g;
@@ -873,7 +1197,9 @@ class Component extends DCLogic {
       this.an(p, [{ opacity: 1 - n * 0.25, transform: 'translate(' + x0 + 'px,' + y0 + 'px)' }, { opacity: 1 - n * 0.25, transform: 'translate(' + mx + 'px,' + my + 'px)', offset: 0.5 }, { opacity: 1 - n * 0.25, transform: 'translate(' + x1 + 'px,' + y1 + 'px)', offset: 0.97 }, { opacity: 0, transform: 'translate(' + x1 + 'px,' + y1 + 'px)' }], { duration: 220, delay: n * 25, easing: 'ease-in', fill: 'none' });
     });
   }
-  lifeFlash(side) { this.an(this.$('.life[data-side="' + side + '"]'), this.st([{ filter: 'brightness(2.2)' }, { filter: 'none', offset: 0.33 }, { filter: 'brightness(1.7)', offset: 0.66 }, { filter: 'none' }]), { duration: 240, fill: 'none' }); }
+  lifeFlash(side) {
+    if (this.scoring()) { this.an(this.$('.tbar'), this.st([{ transform: 'scale(1.04,2.6)' }, { transform: 'scale(.98,.7)', offset: 0.33 }, { transform: 'scale(1.01,1.5)', offset: 0.66 }, { transform: 'none' }]), { duration: 160, fill: 'none' }); this.shake(4, 200); }
+    this.an(this.$(this.scoring() ? '.tug' : '.life[data-side="' + side + '"]'), this.st([{ filter: 'brightness(2.2)' }, { filter: 'none', offset: 0.33 }, { filter: 'brightness(1.7)', offset: 0.66 }, { filter: 'none' }]), { duration: 240, fill: 'none' }); }
   pop(side, text, t) {
     this.at(t, () => {
       const e = this.$('.fx-num[data-side="' + side + '"]');
@@ -888,7 +1214,20 @@ class Component extends DCLogic {
         if (!seg) return;
         seg.setAttribute('data-off', '');
         this.an(seg, this.st([{ backgroundColor: '#ffffff' }, { backgroundColor: '#ffffff', offset: 0.5 }, { backgroundColor: 'transparent' }]), { duration: per * 2, fill: 'none' });
-        if (lv) lv.textContent = v + ' PV';
+        if (lv) lv.textContent = v + this.unit();
+      });
+    }
+  }
+  fill(side, from, to, t, per) {
+    for (let v = from, j = 0; v < to; v++, j++) {
+      this.at(t + j * per, () => {
+        const seg = this.$$('.life[data-side="' + side + '"] .seg')[v], lv = this.$('.life[data-side="' + side + '"] .lv');
+        if (lv) lv.textContent = v + 1 + this.unit();
+        this.tug[side] = v + 1;
+        this.drawTug(per * 2);
+        if (!seg) return;
+        seg.removeAttribute('data-off');
+        this.an(seg, this.st([{ backgroundColor: '#ffffff' }, { backgroundColor: '#ffffff', offset: 0.5 }, { backgroundColor: 'var(--lc)' }]), { duration: per * 2, fill: 'none' });
       });
     }
   }
@@ -916,7 +1255,7 @@ class Component extends DCLogic {
       this.an(rays, [{ rotate: '0deg' }, { rotate: '30deg' }], { duration: 450, iterations: Infinity, easing: 'steps(3,end)', fill: 'none' });
       this.an(this.$('.ko-sub'), this.st([{ opacity: 0 }, { opacity: 1 }]), { duration: 120, delay: 200, fill: 'both' });
     });
-    this.at(t + 180, () => { this.shake(6, 220); this.burst(564, 400, 40, { cols: ['#f4c542', '#ffc21a', '#fff3c4', '#ff8a1f'], up: 520 }); });
+    this.at(t + 180, () => { this.shake(6, 220); this.burst(this.lay.mid, 400, 40, { cols: ['#f4c542', '#ffc21a', '#fff3c4', '#ff8a1f'], up: 520 }); });
   }
 
   // ---------- pixels on the canvas: 2 px grid, gravity, bounce ----------

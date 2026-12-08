@@ -167,3 +167,18 @@ export function nash(W) {
   for (let it = 0; it < 200000; it++) { counts[pick]++; for (let i = 0; i < n; i++) gain[i] += W[i][pick] - 0.5; pick = 0; for (let i = 1; i < n; i++) if (gain[i] > gain[pick]) pick = i; }
   return counts.map((c) => c / 200000);
 }
+// The same for two sides that do not hold the same decks: W[i][j] is the win rate of row i over column j.
+// Returns the row mix, the column mix and the row side's win rate when both play their mix.
+export function nash2(W) {
+  const n = W.length, m = W[0].length, rows = new Array(n).fill(0), cols = new Array(m).fill(0), gain = new Array(n).fill(0), loss = new Array(m).fill(0), IT = 200000;
+  let r = 0, c = 0;
+  for (let it = 0; it < IT; it++) {
+    rows[r]++; cols[c]++;
+    for (let i = 0; i < n; i++) gain[i] += W[i][c];
+    for (let j = 0; j < m; j++) loss[j] += W[r][j];
+    r = 0; for (let i = 1; i < n; i++) if (gain[i] > gain[r]) r = i;
+    c = 0; for (let j = 1; j < m; j++) if (loss[j] < loss[c]) c = j;
+  }
+  const rowMix = rows.map((x) => x / IT), colMix = cols.map((x) => x / IT);
+  return { rowMix, colMix, value: rowMix.reduce((s, p, i) => s + p * colMix.reduce((t, q, j) => t + q * W[i][j], 0), 0) };
+}
