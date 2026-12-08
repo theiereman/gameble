@@ -67,7 +67,7 @@ export type RevealHost = BoosterStageHost &
 export class RevealSequence {
   constructor(private readonly host: RevealHost) {}
 
-  async reveal(index: number, fromAll: boolean, { artWait = ART_WAIT_MAX } = {}): Promise<void> {
+  async reveal(index: number, fromAll: boolean, { artWait = ART_WAIT_MAX, pace = 1 } = {}): Promise<void> {
     const { host } = this
     const before = host.current()
     const card = before.answer?.cards[index]
@@ -77,7 +77,7 @@ export class RevealSequence {
     if (host.timers().disposed) return
     if (motionReduced()) await this.revealStill(index, card.tier, fromAll)
     else if (card.tier === "legendary") await this.revealLegendary(index, fromAll)
-    else await this.revealTier(index, card.tier, fromAll)
+    else await this.revealTier(index, card.tier, fromAll, pace)
     host.apply((s) => revealEnded(s, index, fromAll))
     host.apply(unlock)
   }
@@ -139,7 +139,7 @@ export class RevealSequence {
     this.host.apply((s) => bannerShown(s, { tier, large, line, reduced: motionReduced() }))
   }
 
-  private async revealTier(index: number, tier: Rarity, quiet: boolean): Promise<void> {
+  private async revealTier(index: number, tier: Rarity, quiet: boolean, pace: number): Promise<void> {
     const { host } = this
     const { wait } = host.timers()
     const level = tierIndex(tier)
@@ -147,18 +147,22 @@ export class RevealSequence {
     const flip = host.part(index, "flip")
     const height = Math.min(LIFT_PX[level] || COMMON_LIFT_PX, this.riseLimit(index))
     const swell = this.swell()
+    const tremble = Math.round(TREMBLE_MS[level] * pace)
+    const rise = Math.round(COMMON_LIFT_MS * pace)
+    const turn = Math.round(FLIP_MS[level] * pace)
+    const land = Math.round(SETTLE_MS[level] * pace)
     settle(lift)
-    if (TREMBLE_MS[level] > 0) {
-      animate(lift, trembleKeyframes(level, height, swell), { duration: TREMBLE_MS[level], fill: "forwards" })
-      await wait(TREMBLE_MS[level])
+    if (tremble > 0) {
+      animate(lift, trembleKeyframes(level, height, swell), { duration: tremble, fill: "forwards" })
+      await wait(tremble)
     } else {
-      animate(lift, liftKeyframes(height, swell), { duration: COMMON_LIFT_MS, easing: "ease-out", fill: "forwards" })
-      await wait(COMMON_LIFT_MS)
+      animate(lift, liftKeyframes(height, swell), { duration: rise, easing: "ease-out", fill: "forwards" })
+      await wait(rise)
     }
 
-    animate(flip, flipKeyframes(), { duration: FLIP_MS[level], fill: "none" })
-    this.turn(index, FLIP_MS[level])
-    await wait(FLIP_MS[level] * MARK_AT)
+    animate(flip, flipKeyframes(), { duration: turn, fill: "none" })
+    this.turn(index, turn)
+    await wait(turn * MARK_AT)
     this.mark(index, quiet)
     if (level >= 3) stageShake(host.shake(), 5, EPIC_SHAKE_MS)
     const fx = host.part(index, "fx")
@@ -177,8 +181,8 @@ export class RevealSequence {
       }
     }
     settle(lift)
-    animate(lift, settleKeyframes(height, swell), { duration: SETTLE_MS[level], fill: "none" })
-    await wait(SETTLE_MS[level])
+    animate(lift, settleKeyframes(height, swell), { duration: land, fill: "none" })
+    await wait(land)
   }
 
   private async revealLegendary(index: number, quiet: boolean): Promise<void> {

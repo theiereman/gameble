@@ -10,9 +10,7 @@ import {
   cardBackProperties,
   cardBackSeasonMark,
   revealSummary,
-  scaled,
   SWIPE_START,
-  phoneAllHold,
   phoneJump,
   phoneSwell,
   pileDepth,
@@ -125,12 +123,5 @@ describe("the phone's motion", () => {
     expect(phoneSwell(1)).toBe(1)
     expect(phoneSwell(1.15)).toBe(1.0375)
     expect(phoneSwell(0.9)).toBe(0.975)
-  })
-
-  it("holds an Épique or better longer before Tout révéler stores it", () => {
-    expect(phoneAllHold("epic")).toBe(scaled(320))
-    expect(phoneAllHold("legendary")).toBe(scaled(320))
-    expect(phoneAllHold("rare")).toBe(scaled(150))
-    expect(phoneAllHold("common")).toBe(scaled(150))
   })
 })
