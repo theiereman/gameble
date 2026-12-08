@@ -241,3 +241,4 @@ Each with a recommended answer. The author accepted all of them on 2026-12-08 (s
 - The proposal is approved, and the 21 recommended answers of Section 6 are taken as they stand: "ok pour tout si qqch me va pas dans le résumé final on changera à ce moment là". The author keeps the right to change any of them when reading the final summary of the documents and tickets.
 - Decision 1 stands as recommended: the documents and the tickets are prepared now; the build starts only once players have tried the mockup and the author locks the mode.
 - The price of the beta (DEF 1 to 5 at 1, 2, 4, 5, 6; deck 95; turns 23, 23, 24, 24) was decided earlier the same day, after the sample on production's cards.
+- The lanes duel is built on the branch `feature/lanes-duel`, cut from `develop`, and deployed all at once: "commit tout ça sur une branche et on déploiera tout d'un coup" (2026-12-08). The planning documents of this change were already on `develop` when the branch was cut.
