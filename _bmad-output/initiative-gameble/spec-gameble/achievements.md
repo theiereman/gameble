@@ -58,7 +58,7 @@ The top grade of each service (CAP-22, `brotherhood-titles.md`) needs one achiev
 
 ## Duel achievements
 
-Withheld during the duels alpha (author, 2026-11-20); granted on the redesigned duel of the beta, counting only duels finished under its rules, with no backfill for alpha duels (author, 2026-11-30 and 2026-12-01; spec CAP-42). Four conditions were redefined for the new game, titles unchanged (author, 2026-12-01).
+Withheld during the duels alpha (author, 2026-11-20) and still withheld: none is granted yet, so nothing is to backfill. They are granted from the release of the lanes duel (`duel-rules.md`), with no backfill for alpha duels (author, 2026-11-30, 2026-12-01 and 2026-12-08; spec CAP-42). Three conditions that needed a KO, life or a destroyed card were restated for the lanes duel, titles unchanged (author, 2026-12-08); Certified Versatility was redefined on 2026-12-01.
 
 Chosen by the author on 2026-11-14 from a proposed list; their French and English titles were approved by the author on 2026-11-14 (French in `EXPERIENCE.md`, Achievement titles and conditions, 24 to 33). They read finished duels (CAP-41, `duel-rules.md`), practice excluded; a duel counts once it ends, a win by the opponent's absence included (author, 2026-12-02).
 
@@ -69,10 +69,12 @@ Chosen by the author on 2026-11-14 from a proposed list; their French and Englis
 | Dominant Position | duel | Win 10 duels | |
 | Abuse of Dominant Position | duel | Win 50 duels | yes |
 | De Facto Monopoly | duel | Win 100 duels | |
-| Valuation Error | duel | Destroy a Légendaire card with a Commune card | |
-| Merger by Absorption | duel | Win a duel by KO without losing a card | |
-| Settled at the Margin | duel | Win a duel with 1 life left | |
+| Valuation Error | duel | Win a duel with a deck of Commune and Peu commune cards only | |
+| Merger by Absorption | duel | Win a duel without any of your cards going out | |
+| Settled at the Margin | duel | Win a duel by one point | |
 | Client Base Diversification | duel | Duel 5 different friends | |
 | Certified Versatility | duel | Win a duel with each of the three decks the game creates (Les stars, Les cultes, L'équilibré), over any number of duels | |
 
-The 50-win achievement, Abuse of Dominant Position, unlocks the "Duelliste" card back, designed in `DESIGN.md`. A passed turn destroys nothing.
+The 50-win achievement, Abuse of Dominant Position, unlocks the "Duelliste" card back, designed in `DESIGN.md`.
+
+Assumed, the author away (spec, Assumptions): which title each restated condition keeps, as paired above; the three restated conditions read lanes duels that ended on points after their four turns, never a win by the opponent's absence; the counting conditions count duels since the beta, shooting duels included, as the record does. A card is out when it reaches 0 DEF (`duel-rules.md`, Wear); the rarity of a deck's cards is the minted rarity of the copies frozen in the duel.

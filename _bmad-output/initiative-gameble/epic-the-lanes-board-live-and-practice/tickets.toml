@@ -1,0 +1,169 @@
+# tickets.toml — the epic's agreed children, in build order. tickets.py reads it.
+
+[[entry]]
+id = 1
+type = "story"
+title = "The lanes view gives each seat its duel and nothing of the other seat's turn"
+description = "Game::DuelView.for(duel, seat) hands a lanes duel to its own view in place of the skip entry 57.10 left, built from the replay of the revealed turns only: both hands face up, both sides of the three lanes with each card's ATQ, DEF left in play units and cost, each lane's figure, both scores, the awaited turn, its budget and the rules' caps (2 cards a turn, 3 a side in a lane), the duel's move_number, the engine's board, and for each revealed turn each lane's two ATQ totals, two DEF totals, the points dealt each way and each card's DEF before and after; over it the seat's own committed placement of the awaited turn, of the other seat only whether it is ready, the deadline, the seat awaited and the time its absence ends when a live turn waits, read per seat from the Game::DuelClock entry 57.9 began, and the turns after the seat's seen_turn as unseen; before the start it gives the other seat's snapshot sorted by cost, then title, then card-season token; a policy refuses a viewer with no seat."
+verify = "View tests show that between a seat's commit and the reveal the other seat's view differs by the ready mark and move_number and nothing else, its hand included; that no view in any state holds a draw order, a pile beyond its count or a row of the other seat for a turn not yet revealed; that the view of a replayed duel equals its stored scores and cards out; and that finished version-1 and version-2 duels still read through their own views."
+covers = ["R1"]
+after = ["57.9", "57.10"]
+hitl = false
+risk = "high"
+references = ["review — _bmad-output/initiative-gameble/architecture-gameble/reviews/review-adversary-lanes-duel.md, findings 1 and 4"]
+
+[[entry]]
+id = 2
+type = "story"
+title = "The board shows three lanes, the two sides and the score bar"
+description = "Renders the lanes Duel board on the desktop from server templates and the view: the header with Tour n / 4 and the BÊTA tag, three Lanes with each side's cards and the Lane figure (signed, one colour, 0 neutral), the Score bar of 60 segments lit from its centre mark with both scores at its ends, the Duel hand of up to 4 cards with ATQ, DEF and the cost option of entry 57.6, the Turn budget, RÉVÉLER and the count of the player's Draw pile; one root controller holds the screen module under app/frontend/lib, both with the board's stylesheets in files of their own beside the shooting board's, which leave in 60.8, and places every card by classes and custom properties, with tokens added for the lane and bar colours, no style attribute, no markup built in script, targets of 44 px and no text under 10 px."
+verify = "A system test opens a started lanes duel as each seat on the desktop and reads the opponent across the top, three lanes, both scores at 0 and four hand cards with their costs; component tests render a board with worn cards and cards out from a seeded view; and the server's response carries no style attribute."
+covers = ["R3", "R10"]
+after = [1, "57.6"]
+hitl = false
+risk = "medium"
+references = ["study — _bmad-output/initiative-gameble/forge-duel-lanes/mockup/Main.dc.html", "design — docs/design-system.md"]
+
+[[entry]]
+id = 3
+type = "story"
+title = "A player places cards and both placements are revealed together"
+description = "Game::PlaceCards(player:, token:, turn:, cards:) takes one or two cards, each a card index and a lane, in the order they join, which is their position and the order of the wear: under the duel lock it first returns the seat's stored rows of that turn as success whatever the payload, then requires a duel of the current version (:superseded), active and awaiting that turn (:turn_over), and writes what the engine's refusal lets through (:no_card, :too_many_cards, :card_not_in_hand, :lane_full, :over_turn_budget); the first placement of a turn publishes Game::DuelCardsPlaced, naming the duel, the seat and the turn and never a card or a lane; the one that completes the turn reveals it in the same transaction through DuelTurnSteps.reveal, built here (it reads the turn's rows, runs the engine, stores the scores, the cards out, revealed_turns and the next deadline, and enqueues the next turn's deadline and bot jobs after commit), and publishes Game::DuelTurnRevealed, or Game::DuelFinished when turn 4 ends the duel on points, its capsule granted and its stake settled by DuelTurnSteps.finish; its POST has a policy, and DuelStreamJob, in place of the skip entry 57.10 left, pushes each human seat its own view of the board after commit."
+verify = "Operation tests cover each refusal code, a retry after the reveal answered with the stored rows, two seats placing at once giving one reveal, a duel replayed to its stored scores and a staked duel settled at turn 4; a two-session test finds the first seat's cards in its own stream only, the other seat's pushed HTML and page JSON the same before and after that commit but for the ready mark and move_number, in both locales, then the same revealed board in both; no event data, stream, page, JSON or log line the other seat can read names an unrevealed card or lane, the export leaving out an active lanes duel until 60.5; and the build's review record lists every broadcast, page and JSON of a lanes duel as read, before entry 4 starts."
+covers = ["R2"]
+after = [1, 2]
+hitl = false
+risk = "high"
+references = ["review — _bmad-output/initiative-gameble/architecture-gameble/reviews/review-adversary-lanes-duel.md, findings 10, 11 and 13"]
+
+[[entry]]
+id = 4
+type = "story"
+title = "A player lays out a turn by drag, two taps or the keyboard, and confirms with RÉVÉLER"
+description = "Adds Placing to the board: a hand card dragged to a lane with a dashed line and a reticle, or selected then placed by a tap on a lane or, with the keyboard, through the Colonnes toolbar of three placing buttons, the lanes with room shown open and a full lane, a third card and a card over the budget refused before any request from the caps and budget the view carries, a hand card over the budget marked hors budget in its name and by a hollow badge, a placed card leaving a dashed frame in the hand; the Lane figure, the Score bar's projected stretch and the Turn budget preview the cards laid out as sums of the view's figures only, tested in Vitest on the engine's exported cases; a card is taken back until RÉVÉLER, the two error sentences show in the band, RÉVÉLER is aria-disabled until a card is placed and final once pressed, Envoi… then PRÊT, PRÊT by the opponent's name once they are ready, a drag is cancelled at the Reveal, on a lost connection and at the duel's end, the screen drops a pushed view whose move_number is not greater than the one it holds, and a pushed view never discards the cards the player is laying out for the same turn."
+verify = "A two-browser system test places by drag in one and by the keyboard in the other, takes a card back, is refused a third card and a card over the budget with their sentences, and reads PRÊT then the same revealed turn in both; vitest checks the previews against the exported cases; and a double press of RÉVÉLER confirms once."
+covers = ["R3", "R10"]
+after = [3]
+hitl = false
+risk = "high"
+unknown = "AD-54 has the screen module decide nothing: refusing a third card, a full lane or a card over the budget before the request, from the view's caps, is the UX's Placing and an assumption here (epic Notes)."
+references = ["study — _bmad-output/initiative-gameble/forge-duel-lanes/mockup/Main.dc.html, placing"]
+
+[[entry]]
+id = 5
+type = "story"
+title = "A turn resolves lane by lane, and worn cards show after the last lane"
+description = "Stages a revealed turn from the view's turn entry: the Reveal (the player's cards settle, the opponent's drop in one after the other), the Strike of each lane from left to right with its two blows and the snap of the Score bar, then the Wear (every worn card shows its new DEF at once with a sign that is not its colour, a card at 0 DEF greys with no text dimmed and leaves its lane), then the draw; each effect has its reduced-motion form with nothing that shakes, flashes or loops, and at full motion never more than three flashes a second; the staging time becomes a constant of Game::DuelClock; and Game::SeeDuelTurns, a housekeeping POST with no event and no move_number that refuses a duel of another version (:superseded), sets the seat's seen_turn once the board has played a reveal, so that a reload replays nothing."
+verify = "A system test reveals a turn and finds the new scores, a worn DEF as two figures in its card's name and an out card gone from its lane only after the last lane has struck; the same test under reduced motion ends on the same board with no shaking or flashing effect; a reload after the reveal replays nothing; and vitest covers the staging order and the flash limit from an exported turn entry."
+covers = ["R4", "R10"]
+after = [4]
+hitl = false
+risk = "medium"
+unknown = "The staging time of a reveal, measured here; entry 8 adds it to each later live turn."
+
+[[entry]]
+id = 6
+type = "story"
+title = "The opponent's hand, the draw pile, the journal and a card's details"
+description = "Adds beside the desktop board the Opponent's hand (MAIN DE <NAME>, up to 4 entries with thumbnail, title, ATQ, DEF and COÛT, unchanged from the opening of a turn to its Reveal), the player's Draw pile (PIOCHE n with what is left as thumbnails and titles, which this entry adds to the seat's own view sorted by title on the server, never in draw order, narrowing entry 1's test to the order and to the opponent's pile, which is not shown), the Duel journal (one line a turn, newest first, an ordered list for assistive technology) and Duel card details (a sheet opened from a lane card or an entry of the opponent's hand, with the DEF as it stands and as it started, closing when its card leaves the board), none of them telling anything by a tooltip alone."
+verify = "A system test reads the opponent's four cards before and after the other seat commits and finds them the same until the reveal, reads the pile's titles in alphabetical order whatever the draw order, a view test finding the pile sorted by title and no draw order, finds one journal line per revealed turn, and opens a worn card's details by tap and by Enter."
+covers = ["R5", "R10"]
+after = [5]
+hitl = false
+risk = "medium"
+unknown = "The spec and AD-54 say neither pile is shown beyond its count; decision 11 as corrected and the UX documents list the player's own pile by title (epic Notes, Source conflict)."
+
+[[entry]]
+id = 7
+type = "story"
+title = "The duel ends on points and shows its result"
+description = "Builds the lanes Duel result, reached after the fourth turn on the last swing of the Score bar: the outcome sentence with aux points : a – b or the draw, both scores as large figures, POT GAGNÉ with the capsule opening's burst, Mise perdue or Mises rendues for a trade duel, the capsule panel and its two refusal lines, the Head-to-head line, Les tours as an ordered list read summary first, ENVOYER UN FEEDBACK and REJOUER, with by the scores the place where 60.1 marks Plus gros écart; Game::RecentDuels lists lanes duels, and a finished shooting duel keeps the result it had."
+verify = "A system test plays a duel to turn 4 in two sessions and reads Victoire contre and Défaite contre with the same scores, the capsule panel on the winner's first win of the day and the head-to-head updated; tests render a draw, a staked win and a finished version-2 duel's result; and REJOUER opens a new challenge to the same friend."
+covers = ["R6", "R10"]
+after = [6]
+hitl = false
+risk = "medium"
+unknown = "How the end of a duel without a KO is marked is the author's to decide after the mockup trial (decision 16); until then the last swing of the bar and this screen."
+
+[[entry]]
+id = 8
+type = "story"
+title = "The server reveals an overdue turn and ends a live duel by absence"
+description = "Game::DuelClock's lanes times, begun in 57.9, count a live turn's 45 s from the previous reveal plus its staging time; each class below serves a lanes duel by the version's kind, in place of the skips entry 57.10 left, beside its shooting form, which stays until 60.8, and each operation refuses a duel of another version (:superseded); RevealOverdueTurn(token:, turn:) reveals a turn with what is committed, a seat with no row having an empty turn and the engine ending the duel at the second in a row; a live seat whose lease has lapsed is never given an empty turn, ForfeitByAbsence(token:, turn:) ending the duel against every seat still absent at the later of the deadline and its present_until plus 60 s, as a draw when it is both; NoteDuelPresence moves the deadline once per seat and turn when a seat returns (clock_restarted_turn), publishes Game::DuelPresenceChanged and enqueues the deadline job again; DuelDeadlineJob, DuelsDue, DuelDeadlines.settle and the sweep act on lanes duels under the duel lock 2 s after the deadline and never close a practice turn on the human."
+verify = "Job and operation tests cover a placement racing its deadline (it is in, and the turn is revealed once), a lost job caught by the sweep, an empty turn then a second one in a row losing, a disconnected seat never given an empty turn and losing only after its 60 s even after one restart, both seats absent ending as a draw, and a practice duel past its deadline only enqueuing the bot again."
+covers = ["R7"]
+after = [3, 5]
+hitl = false
+risk = "high"
+unknown = "The clock a returning seat gets and the end when both seats are absent are the two values entry 57.1 settles (epic Notes, Source conflict); the 45 s of a live turn is a first setting the mockup, which has no clock, could not try."
+references = ["review — _bmad-output/initiative-gameble/architecture-gameble/reviews/review-adversary-lanes-duel.md, findings 6, 8, 9 and 12"]
+
+[[entry]]
+id = 9
+type = "story"
+title = "The board shows the turn clock, the wait and an absence"
+description = "Adds to a live board the Turn clock (a ring with the seconds beside Tour n / 4, hidden from assistive technology, the seconds as text and never announced), the root controller submitting at 0 the placement it shows when it holds a card and cancelling a drag, the warning Tour vide : encore un et vous perdez le duel. after an empty turn, Envoi impossible, réessayez. on a send refused or lost, the two connection lines with their 60 s, and the results VICTOIRE PAR ABANDON and Défaite : temps écoulé with the scores as they stood."
+verify = "A system test with retrying matchers lets the clock reach 0 with one card laid out and finds it revealed, lets a player place nothing once and reads the empty-turn warning, then twice and reads Défaite : temps écoulé, reads Envoi impossible, réessayez. on a send that fails, disconnects a player and brings them back within 60 s with no empty turn counted, then lets another lose after 60 s while the friend reads VICTOIRE PAR ABANDON."
+covers = ["R7", "R10"]
+after = [7, 8]
+hitl = false
+risk = "medium"
+
+[[entry]]
+id = 10
+type = "story"
+title = "The practice bot plays the lanes duel"
+description = "Adds the lanes planner, chosen by the version's kind beside the version-2 Game::DuelPlanner that PlayBotShot keeps until 60.8, as a pure planner that picks the bot's placement from DuelView.for the bot's seat by trying with the engine's reveal the placements its refusal allows, so that its look ahead counts wear and it reads neither the player's placement of the turn nor a draw order; Game::DuelBotJob on the duel_bots queue, dispatching by kind, runs it outside any transaction when a turn opens and PlaceBotCards(token:, turn:) locks, rechecks the version and the turn and applies as PlaceCards does; the practice board is the live one with no clock, Deck tiré du catalogue under the bot's name and a result that counts for nothing."
+verify = "A seeded test over 2,000 duels between decks drawn as Game::BotDeck draws them shows the planner beating random legal play in at least 85 % of them and reports its rate against the whole budget on a new lane each turn, which forge-duel-lanes/mockup/versus.mjs measured as a loss; a test proves the planner's input holds no row of the player's awaited turn; and a system test plays a practice duel to its result on the desktop with no capsule and no line in the record."
+covers = ["R8"]
+after = [9]
+hitl = false
+risk = "medium"
+unknown = "The planner's cost per turn on the duel_bots worker with a look ahead that counts wear, measured here; the floor of 85 % sits under the nine in ten the mockup's planner measured."
+references = ["study — _bmad-output/initiative-gameble/forge-duel-lanes/mockup/versus.mjs"]
+
+[[entry]]
+id = 11
+type = "story"
+title = "The board fits a phone without scrolling"
+description = "Gives the board its phone arrangement from 360 × 640 CSS px upward: the board's own header and the Opponent's hand as one row pinned to the top; the Score bar's band, the Duel hand and one row with the Turn budget, the Draw pile and RÉVÉLER pinned to the bottom; the three lanes side by side taking the height left, their cards overlapping with ATQ and DEF left showing and one target a side where they overlap; JOURNAL in the header opening the journal as a sheet; under 360 × 640 and at 200 % text the board scrolls and nothing is cut; from 720 to 1179 px, where a phone held sideways lands, the board column stands alone with the Opponent's hand as a row above the table and the journal under the player's side."
+verify = "A system test at 360 × 640 plays a turn of a practice duel by two taps with the document not scrolling, every target at least 44 × 44 px and 8 px from the next and no text under 10 px, repeats it at 430 × 932, reads the tablet arrangement at 800 × 360, finds the board scrolling with nothing cut at 320 × 568, and restores the window size it changed."
+covers = ["R9", "R10"]
+after = [10]
+hitl = false
+risk = "high"
+unknown = "The mockup needs 726 px of height: whether the layout fits 640 px with 44 px targets and the 10 px floor is not proven; the tablet arrangement is an [ASSUMPTION] of DESIGN.md."
+
+[[entry]]
+id = 12
+type = "story"
+title = "The Duels screen and Comment ça marche tell the lanes duel"
+description = "The Duels screen resumes a live lanes duel (REPRENDRE), starts practice and shows in DERNIERS DUELS, through DuelsAgenda, the finished lanes duels that entry 7's RecentDuels lists, beside earlier ones; Défier un ami carries its one line on playing without the live clock; and Comment ça marche carries the lanes rules (lanes, turns, placing in secret, DEF counted double, wear, the score, and the budgets read from DuelRules, never written in a locale string), in both locales."
+verify = "A system test opens Duels with a live lanes duel to resume, a finished duel of each rules version and the practice entry on both widths, and reads the rules page in French and English with no word of shots or life."
+covers = ["R11"]
+after = [10]
+hitl = false
+risk = "low"
+
+[[entry]]
+id = 13
+type = "story"
+title = "The board is playable with the keyboard and a screen reader"
+description = "Completes the accessibility floor of duels on the lanes board: the DOM order (the h1, the opponent's region, the Colonnes toolbar of three placing buttons, the lanes from left to right, the player's region, the journal), regions and lanes named with their figures in words, Votre main and Colonnes as toolbars with one roving tab stop and one tab stop a lane, one polite sentence a turn in a hidden status line apart from the band, focus never left on body when a card leaves the board, figures read as words (Tour 2 sur 4, plus 7, secondes), targets 8 px apart, text sized in rem, colour never the only signal, and nothing that blinks faster than once a second."
+verify = "A system test plays a whole practice duel with the keyboard alone, reads one status sentence a turn and the result's summary first, and finds focus on a named control after every reveal; the roles and names of the regions, toolbars and lanes are asserted at rest, in placing and on the result; and at 200 % text no text is clipped and under reduced motion no animation runs."
+covers = ["R10"]
+after = [11, 12]
+hitl = false
+risk = "medium"
+references = ["change — _bmad-output/initiative-gameble/change-lanes-duel/change-lanes-duel.md, Section 4.3"]
+
+[[entry]]
+id = 14
+type = "story"
+title = "Refactor sweep"
+description = "Cleans up what the epic's build records and deferred review findings name, scope set when it starts."
+verify = "bin/ci, npm run test:js, zeitwerk:check, packwerk check and the touched system tests pass."
+covers = []
+after = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+hitl = false
+risk = "low"

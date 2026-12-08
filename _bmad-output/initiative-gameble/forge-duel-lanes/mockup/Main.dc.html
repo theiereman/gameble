@@ -45,7 +45,7 @@ a{color:#66c0f4}a:hover{color:#b5e2ff}
 .lane[data-locked]{background:#151f2b;box-shadow:inset 0 0 0 3px #fff}
 .strip{position:absolute;left:10px;right:10px;top:156px;height:56px;display:flex;flex-direction:column;justify-content:center;gap:2px}
 .srow{display:flex;justify-content:center;color:#8f98a0;font:700 11px/14px 'JetBrains Mono',monospace;white-space:nowrap}
-.net{font-size:20px;line-height:22px}
+.net{font-size:30px;line-height:32px}
 .net.good{color:#a4d007}.net.bad{color:#ff6b5e}
 .cd{position:absolute;z-index:2;display:block;width:140px;height:210px;margin:0;padding:4px;border:0;color:inherit;font:inherit;text-align:left;box-shadow:0 -4px 0 0 #06090d,0 4px 0 0 #06090d,-4px 0 0 0 #06090d,4px 0 0 0 #06090d,inset 3px 3px 0 0 rgba(255,255,255,.35),inset -3px -3px 0 0 rgba(0,0,0,.35);touch-action:none;user-select:none;-webkit-user-select:none;cursor:default}
 .cd[data-zone="lane"]{scale:.6857}
@@ -79,7 +79,6 @@ a{color:#66c0f4}a:hover{color:#b5e2ff}
 .budget{position:absolute;left:888px;top:596px;width:144px;color:#f4c542;font:700 12px/16px 'JetBrains Mono',monospace;letter-spacing:.5px}
 .cost{position:absolute;z-index:6;right:-8px;top:-12px;padding:2px 6px;background:#f4c542;color:#120d05;font:700 12px 'JetBrains Mono',monospace;box-shadow:0 0 0 2px #06090d}
 .cd[data-dim="yes"]{filter:grayscale(.8) brightness(.55);cursor:not-allowed}
-.gohint{position:absolute;left:888px;top:700px;width:144px;color:#8f98a0;font:700 10px/14px 'JetBrains Mono',monospace}
 .queue{position:absolute;left:256px;top:828px;width:616px;height:44px;display:flex;align-items:center;gap:8px;font:700 12px/18px 'JetBrains Mono',monospace;color:#8f98a0}
 .queue .k{margin-right:4px;letter-spacing:1.5px;color:#c7d5e0}
 .thumb{width:28px;height:42px;flex:none;box-shadow:0 0 0 2px #06090d}
@@ -207,8 +206,7 @@ a{color:#66c0f4}a:hover{color:#b5e2ff}
 .root[data-layout="phone"] .foe .fv b::before{font-size:8px}
 .root[data-layout="phone"] .lane{top:134px;width:var(--lw,122px);height:var(--lh,406px)}
 .root[data-layout="phone"] .strip{left:4px;right:4px;top:var(--zone,171px);height:64px}
-.root[data-layout="phone"] .srow{font-size:10px}
-.root[data-layout="phone"] .net{font-size:20px}
+.root[data-layout="phone"] .net{font-size:26px}
 .root[data-layout="phone"] .cd[data-zone="hand"]{scale:var(--hs,.62)}
 .root[data-layout="phone"] .cd[data-zone="lane"],.root[data-layout="phone"] .fx-ghost{scale:var(--s,.5)}
 .root[data-layout="phone"] .ln,.root[data-layout="phone"] .cd[data-zone="lane"] .band{display:none}
@@ -225,7 +223,6 @@ a{color:#66c0f4}a:hover{color:#b5e2ff}
 .root[data-layout="phone"] .queue{left:12px;right:152px;top:auto;bottom:34px;width:auto;height:16px;gap:6px;font-size:10px;line-height:16px}
 .root[data-layout="phone"] .queue .thumb{display:none}
 .root[data-layout="phone"] .queue .tt{flex:1;min-width:0;max-width:none}
-.root[data-layout="phone"] .gohint{left:12px;right:152px;top:auto;bottom:4px;width:auto}
 .root[data-layout="phone"] .go{left:auto;right:8px;top:auto;bottom:18px;width:136px;height:48px}
 .root[data-layout="phone"] .result{left:8px;right:8px;top:8px;bottom:8px;width:auto;height:auto;gap:16px;padding:24px 16px}
 .root[data-layout="phone"] .rt{font-size:18px;line-height:26px}
@@ -257,6 +254,8 @@ a{color:#66c0f4}a:hover{color:#b5e2ff}
 .root[data-win="score"] .fx-num{top:462px}
 .root[data-win="score"] .fx-num[data-side="theirs"]{left:210px}
 .root[data-win="score"] .fx-num[data-side="mine"]{left:860px}
+.root[data-layout="phone"][data-win="score"] .foe{top:36px}
+.root[data-layout="phone"][data-win="score"] .lane{top:104px}
 .root[data-layout="phone"][data-win="score"] .fx-num{top:auto;bottom:calc(var(--bot,300px) + 2px)}
 .root[data-layout="phone"][data-win="score"] .fx-num[data-side="theirs"]{left:12px}
 .root[data-layout="phone"][data-win="score"] .fx-num[data-side="mine"]{left:calc(100% - 100px)}
@@ -268,7 +267,7 @@ a{color:#66c0f4}a:hover{color:#b5e2ff}
   <div class="tb">
     <span class="tag">REVUE</span>
     <span>Duel en colonnes</span>
-    <label>Règles <select data-rules="" aria-label="Règles" onChange="{{ rulesChanged }}"><option value="wear">Usure et points (les cartes encaissent et sortent à 0 de DEF, chacun marque ce que ses colonnes infligent)</option><option value="bal">Équilibrées (budget par tour, pioche mélangée, DEF doublée)</option><option value="base">Maquette d'origine</option></select></label>
+    <label>Règles <select data-rules="" aria-label="Règles" onChange="{{ rulesChanged }}"><option value="wear">Usure et points, prix de la bêta (les cartes encaissent et sortent à 0 de DEF, chacun marque ce que ses colonnes infligent)</option><option value="bal">Équilibrées (budget par tour, pioche mélangée, DEF doublée)</option><option value="base">Maquette d'origine</option></select></label>
     <select data-speed="" aria-label="Vitesse"><option value="1">Vitesse réelle</option><option value="2">Ralenti ×2</option><option value="4">Ralenti ×4</option></select>
     <label><input type="checkbox" data-reduced="" onChange="{{ redraw }}">Animations réduites</label>
     <span class="sp"></span>
@@ -286,9 +285,7 @@ a{color:#66c0f4}a:hover{color:#b5e2ff}
         <sc-for list="{{ lanes }}" as="l" hint-placeholder-count="3">
           <button type="button" class="lane" data-lane="{{ l.i }}" data-open="{{ l.open }}" aria-label="{{ l.label }}" style="left: {{ l.x }}px" onClick="{{ l.pick }}">
             <span class="strip">
-              <span class="srow">{{ l.tTot }}</span>
               <span class="{{ l.netCls }}">{{ l.netTxt }}</span>
-              <span class="srow">{{ l.mTot }}</span>
             </span>
           </button>
         </sc-for>
@@ -307,7 +304,6 @@ a{color:#66c0f4}a:hover{color:#b5e2ff}
         <div class="banner"><sc-if value="{{ scoring }}" hint-placeholder-val="{{ true }}"><div class="tug"><span class="tl">Léa <b></b></span><span class="tbar"><sc-for list="{{ tugSegs }}" as="t" hint-placeholder-count="60"><i class="seg" data-half="{{ t.half }}" data-off=""></i></sc-for><i class="tmid"></i></span><span class="tr"><b></b> Vous</span></div></sc-if><p class="bn" role="status" aria-live="polite"></p></div>
         <button type="button" class="go" disabled="{{ cantValidate }}" onClick="{{ validate }}">RÉVÉLER</button>
         <p class="budget">{{ budgetText }}</p>
-        <p class="gohint">{{ hintText }}</p>
         <div class="life" data-side="mine"><span class="nm">Vous</span><span class="bar"><sc-for list="{{ segM }}" as="s" hint-placeholder-count="60"><i class="seg"></i></sc-for></span><span class="lv"></span></div>
         <div class="queue"><span class="k">{{ queueLabel }}</span><sc-for list="{{ queue }}" as="q" hint-placeholder-count="4"><span class="thumb" data-art="{{ q.id }}" title="{{ q.title }}"></span></sc-for><span class="tt">{{ queueText }}</span></div>
       </sc-if>
@@ -331,7 +327,7 @@ a{color:#66c0f4}a:hover{color:#b5e2ff}
           <div class="dfoot"><p class="rh">{{ deckNote }}</p><button type="button" class="replay" disabled="{{ deckShort }}" onClick="{{ playDeck }}">JOUER CE DECK</button></div>
         </div>
       </sc-if>
-      <section class="foe" aria-labelledby="fk"><p class="jk" id="fk">MAIN DE LÉA<span>{{ foeStatus }}</span></p><ul><sc-for list="{{ foeHand }}" as="f" hint-placeholder-count="4"><li data-priced="{{ f.priced }}" aria-label="{{ f.label }}"><span class="thumb" data-art="{{ f.id }}"></span><span class="fb"><span class="fn">{{ f.title }}</span><span class="fv"><b class="fa">{{ f.atq }}</b><b class="fd">{{ f.def }}</b><b class="fc">{{ f.cost }}</b></span></span></li></sc-for></ul></section>
+      <section class="foe" aria-labelledby="fk"><p class="jk" id="fk">MAIN DE LÉA</p><ul><sc-for list="{{ foeHand }}" as="f" hint-placeholder-count="4"><li data-priced="{{ f.priced }}" aria-label="{{ f.label }}"><span class="thumb" data-art="{{ f.id }}"></span><span class="fb"><span class="fn">{{ f.title }}</span><span class="fv"><b class="fa">{{ f.atq }}</b><b class="fd">{{ f.def }}</b><b class="fc">{{ f.cost }}</b></span></span></li></sc-for></ul></section>
       <section class="journal" aria-labelledby="jk"><p class="jk" id="jk"><span>VOUS</span>JOURNAL<span>LÉA</span></p><ol><sc-for list="{{ journal }}" as="j" hint-placeholder-count="3"><li aria-label="{{ j.label }}"><i class="thumb" data-art="{{ j.m0 }}"></i><i class="thumb" data-art="{{ j.m1 }}"></i><b class="jp">{{ j.out }}</b><b class="jt">{{ j.turn }}</b><b class="jp">{{ j.taken }}</b><i class="thumb" data-art="{{ j.t0 }}"></i><i class="thumb" data-art="{{ j.t1 }}"></i></li></sc-for></ol></section>
       <sc-for list="{{ ghosts }}" as="g" hint-placeholder-count="6"><span class="fx-ghost"></span></sc-for>
       <div class="aim-line"></div>
@@ -363,9 +359,8 @@ class Component extends DCLogic {
     this.WEAR_MUL = 2;
     this.mode = 'wear';
     this.FOE = ['doom', 'celeste', 'hades', 'factorio', 'stardew', 'ror2', 'cuphead', 'outer'];
-    this.COLLECTION = ['portal2', 'hollow', 'terraria', 'balatro', 'deadcells', 'breach', 'spire', 'vampire', 'disco', 'undertale', 'fez', 'inside', 'superhot', 'braid', 'limbo', 'noita'];
+    this.COLLECTION = ['portal2', 'hollow', 'terraria', 'balatro', 'deadcells', 'breach', 'limbo', 'vampire', 'disco', 'undertale', 'fez', 'inside', 'superhot', 'braid', 'spire', 'noita'];
     this.DECK_SIZE = 8;
-    this.DECK_BUDGET = 90;
     this.deck = this.COLLECTION.slice(0, 8);
     this.ui = { sel: null, screen: 'duel' };
     this.tug = { mine: 0, theirs: 0 };
@@ -415,17 +410,17 @@ class Component extends DCLogic {
   get lay() {
     if ((this.props || {}).layout !== 'phone') return this.DESKTOP;
     const v = this.view || { w: 390, h: 844 };
-    if (!this._phone || this._phone.vw !== v.w || this._phone.vh !== v.h) this._phone = this.phoneLayout(v.w, v.h);
+    if (!this._phone || this._phone.vw !== v.w || this._phone.vh !== v.h || this._phone.bars !== (this.scoring() ? 0 : 30)) this._phone = this.phoneLayout(v.w, v.h);
     return this._phone;
   }
   // On a phone Léa's side is pinned to the top and the player's to the bottom; the lanes take the height left and their cards shrink with it.
   // Under 726 px of height the lanes stop shrinking and the page scrolls.
   phoneLayout(vw, vh) {
-    const TOP = 134, STRIP = 64, MIN_LANES = 323, w = Math.max(320, vw);
-    const hs = Math.max(0.45, Math.min(0.62, (w - 34) / 560, (vh - TOP - MIN_LANES - 174) / 210)), bottom = 210 * hs + 170;
+    const bars = this.scoring() ? 0 : 30, TOP = 104 + bars, STRIP = 64, MIN_LANES = 323, w = Math.max(320, vw);
+    const hs = Math.max(0.45, Math.min(0.62, (w - 34) / 560, (vh - TOP - MIN_LANES - 144 - bars) / 210)), bottom = 210 * hs + 140 + bars;
     const laneW = (w - 24) / 3, laneH = Math.max(MIN_LANES, vh - TOP - bottom - 4), h = TOP + laneH + 4 + bottom, zone = (laneH - STRIP) / 2;
     const s = Math.min((zone - 60) / 210, (laneW - 8) / 228), cyT = TOP + zone - 3 - 105 * s, cyM = TOP + zone + STRIP + 3 + 105 * s, hdx = 140 * hs + 7;
-    return { name: 'phone', vw, vh, w, h, mid: w / 2, LX: [0, 1, 2].map((l) => 8 + l * (laneW + 4)), laneW, laneY: TOP, laneH, zone, bottom, s, x0: 4 + 70 * s, dx: (laneW - 8 - 140 * s) / 2, dy: (zone - 6 - 210 * s) / 2,
+    return { name: 'phone', vw, vh, bars, w, h, mid: w / 2, LX: [0, 1, 2].map((l) => 8 + l * (laneW + 4)), laneW, laneY: TOP, laneH, zone, bottom, s, x0: 4 + 70 * s, dx: (laneW - 8 - 140 * s) / 2, dy: (zone - 6 - 210 * s) / 2,
       cyT, cyM, iy: TOP + zone + STRIP / 2, run: cyM - cyT - 90 * s, hx: (w - 3 * hdx - 140 * hs) / 2 + 70 * hs, hdx, hcy: h - 80 - 105 * hs, hs, lifeX: w - 90, lifeT: 49, lifeM: h - bottom + 63, tugL: 40, tugR: w - 40, tugY: h - bottom + 14 };
   }
   measure() {
@@ -446,14 +441,16 @@ class Component extends DCLogic {
   // The balanced rules open the choice of decks: a budget to spend each turn, a shuffled queue, and DEF worth double.
   // With wear a card loses the DEF it blocks with: the cards of a lane share each blow, and a card at 0 DEF is out of the duel.
   // Those rules also turn life into a score: a side's `life` starts at 0 and grows with what its lanes deal, on a bar of 60, and the higher score after the last turn wins.
+  get DECK_BUDGET() { return this.rules().deck || 90; }
+  // The beta's price, measured on production's cards: a DEF of 1 to 5 costs 1, 2, 4, 5 or 6, and the budgets follow.
   rules() {
-    if (this.mode === 'wear') return { life: 60, energy: [22, 22, 23, 23], defMul: this.WEAR_MUL, shuffle: true, wear: true, score: true };
+    if (this.mode === 'wear') return { life: 60, energy: [23, 23, 24, 24], deck: 95, price: [1, 2, 4, 5, 6], defMul: this.WEAR_MUL, shuffle: true, wear: true, score: true };
     return this.mode === 'bal' ? { life: 40, energy: [22, 22, 23, 23], defMul: 2, shuffle: true } : { life: 60, energy: null, defMul: 1, shuffle: false };
   }
   catalogue() {
     if (!this._cats) this._cats = {};
     if (this._cats[this.mode]) return this._cats[this.mode];
-    const mul = this.rules().defMul;
+    const mul = this.rules().defMul, price = this.rules().price;
     const R = { c: ['#8f98a0', 'Commune'], u: ['#3fcf8e', 'Peu commune'], r: ['#66c0f4', 'Rare'], e: ['#b47cff', 'Épique'], l: ['#f4c542', 'Légendaire'] };
     const scene = (sky, mid, ground, orb, at) => 'radial-gradient(circle at ' + (at || '68% 30%') + ', ' + orb + ' 0 11px, transparent 11.5px), linear-gradient(180deg, ' + sky + ' 0 46%, ' + mid + ' 46% 66%, ' + ground + ' 66%)';
     const rows = [
@@ -466,7 +463,7 @@ class Component extends DCLogic {
       ['spire', 'Slay the Spire', 6, 4, 'u', 'Deckbuilder', 2019, 'linear-gradient(90deg, transparent 0 42%, #c9b48a 42% 58%, transparent 58%) 0 0 / 100% 80% no-repeat, linear-gradient(180deg, #3a1a2a 0 60%, #5a2a1a 60%)'],
       ['vampire', 'Vampire Survivors', 7, 2, 'u', 'Action', 2022, scene('#1a0a14', '#3a1020', '#120a0a', '#e8eaf6', '50% 40%')],
       ['doom', 'Doom', 9, 4, 'r', 'FPS', 2016, scene('#2a0805', '#6e1608', '#1a0604', '#ffb02e')],
-      ['celeste', 'Celeste', 4, 3, 'u', 'Plateforme', 2018, 'linear-gradient(135deg, transparent 0 52%, #e8eaf6 52% 58%, transparent 58%), linear-gradient(180deg, #160d3a 0 48%, #3b2a7a 48% 72%, #5b3fa8 72%)'],
+      ['celeste', 'Celeste', 3, 3, 'u', 'Plateforme', 2018, 'linear-gradient(135deg, transparent 0 52%, #e8eaf6 52% 58%, transparent 58%), linear-gradient(180deg, #160d3a 0 48%, #3b2a7a 48% 72%, #5b3fa8 72%)'],
       ['hades', 'Hades', 10, 5, 'e', 'Roguelike', 2020, 'radial-gradient(circle at 50% 58%, #ff5a3a 0 11px, #8a1a10 11.5px 15px, transparent 15.5px), linear-gradient(180deg, #0a140e 0 42%, #1f3a26 42% 70%, #3a0c0c 70%)'],
       ['factorio', 'Factorio', 6, 5, 'c', 'Automatisation', 2020, 'repeating-linear-gradient(90deg, transparent 0 14px, #2a2016 14px 16px), linear-gradient(180deg, #4a3a28 0 40%, #c27a2a 40% 46%, #3a2e20 46%)'],
       ['stardew', 'Stardew Valley', 3, 5, 'u', 'Simulation', 2016, scene('#7ec8f0', '#5fbf4a', '#a0703a', '#fff3c4')],
@@ -485,7 +482,7 @@ class Component extends DCLogic {
     const cat = {};
     rows.forEach((row, n) => {
       const [id, title, atq, def, rar, genre, year, art] = row;
-      cat[id] = { id, title, atq, def: def * mul, cost: atq + def, rar: R[rar][0], rname: R[rar][1], genre, year: String(year), art, num: '#' + String(n * 37 % 400 + 12).padStart(3, '0') };
+      cat[id] = { id, title, atq, def: def * mul, cost: atq + (price ? price[def - 1] : def), rar: R[rar][0], rname: R[rar][1], genre, year: String(year), art, num: '#' + String(n * 37 % 400 + 12).padStart(3, '0') };
     });
     this._cats[this.mode] = cat;
     return cat;
@@ -688,7 +685,7 @@ class Component extends DCLogic {
       const m = b.mine[l], t = b.theirs[l], out = Math.max(0, m.a - t.d), taken = Math.max(0, t.a - m.d), net = out - taken;
       return { i: l, x: L.LX[l], open: placing && ui.sel && this.mineCount(l) < 3 ? 'yes' : 'no', pick: () => this.pickLane(l),
         label: 'Colonne ' + this.NAMES[l] + (this.byLanes ? (net > 0 ? ' : à vous, écart ' : net < 0 ? ' : à Léa, écart ' : ' : à personne, écart ') + this.signed(net) : ' : ' + this.tally(out, taken, ', ') + this.span()),
-        tTot: t.n ? 'ATQ ' + t.a + ' · DEF ' + t.d : 'aucune carte', mTot: m.n ? 'ATQ ' + m.a + ' · DEF ' + m.d : 'aucune carte',
+
         netTxt: this.signed(net), netCls: 'srow net' + (net > 0 ? ' good' : net < 0 ? ' bad' : '') };
     });
     return {
@@ -697,7 +694,7 @@ class Component extends DCLogic {
       validate: () => this.validate(), cantValidate: !placing || !this.ready(),
       rulesChanged: (e) => { this.mode = e.target.value; this.restart(); },
       budgetText: budget && !over ? 'BUDGET ' + this.spent() + ' / ' + this.energy() : '',
-      layout: L.name, scoring: this.scoring(), tugSegs: this.TUG_SEGS, win: this.byLanes ? 'lanes' : this.rules().score ? 'score' : 'life', overFlag: over || editing ? 'yes' : 'no', tbFlag: ui.tb ? 'yes' : 'no', tbOpen: ui.tb ? 'true' : 'false', toggleTb: () => { ui.tb = !ui.tb; this.forceUpdate(); }, hintText: (phone ? 'Touchez' : 'Cliquez') + ' une carte posée pour la reprendre.',
+      layout: L.name, scoring: this.scoring(), tugSegs: this.TUG_SEGS, win: this.byLanes ? 'lanes' : this.rules().score ? 'score' : 'life', overFlag: over || editing ? 'yes' : 'no', tbFlag: ui.tb ? 'yes' : 'no', tbOpen: ui.tb ? 'true' : 'false', toggleTb: () => { ui.tb = !ui.tb; this.forceUpdate(); },
       queueLabel: (budget ? 'PIOCHE' : 'FILE') + (phone ? ' ' + g.mine.queue.length : ''),
       playing: !over && !editing, over: !!over && !editing, editing, cards, lanes,
       calmOn: this.calm(), redraw: () => this.forceUpdate(), motionOn: () => { const box = this.$('[data-reduced]'); if (box) box.checked = false; this.forceUpdate(); },
@@ -716,7 +713,6 @@ class Component extends DCLogic {
       queue: this.queueShown().map((id) => ({ id, title: C[id].title })),
       queueText: g.mine.queue.length ? this.queueShown().map((id) => C[id].title).join(', ') : budget ? 'Pioche vide' : 'File vide',
       foeHand: g.theirs.hand.map((id) => ({ id, title: C[id].title, atq: C[id].atq, def: C[id].def, cost: C[id].cost, priced: budget ? 'yes' : 'no', label: C[id].title + ', ATQ ' + C[id].atq + ', DEF ' + C[id].def + (budget ? ', coût ' + C[id].cost : '') })),
-      foeStatus: over ? '' : g.phase === 'resolve' ? 'révélé' : g.foeReady ? 'a posé ses cartes' : 'réfléchit…',
       journal: g.journal.map((j) => ({ turn: j.turn, out: j.out, taken: j.taken, label: j.label, m0: j.mine[0] || '', m1: j.mine[1] || '', t0: j.theirs[0] || '', t1: j.theirs[1] || '' })),
       ghosts: [0, 1, 2, 3, 4, 5], shards: Array.from({ length: 18 }, (_, i) => i), puffs: [0, 1, 2, 3, 4, 5],
       resTitle: over ? (over.win === true ? 'Victoire contre Léa' : over.win === false ? 'Défaite contre Léa' : 'Égalité avec Léa') : '',

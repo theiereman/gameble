@@ -1,0 +1,138 @@
+# tickets.toml — the epic's agreed children, in build order. tickets.py reads it.
+
+[[entry]]
+id = 1
+type = "story"
+title = "The author locks the lanes duel after players have tried the mockup"
+description = "The author has players try the playable mockup (https://claude.ai/artifact/KPkU82gHPfpxmn3P1dAoCd), then locks the lanes duel as rules version 3 or sends it back, and settles the two rule values the architecture holds as assumptions: what ends a duel when both seats are absent at once (as written, a draw with ending absence) and the clock a live seat gets when it returns after its lease lapsed (as written, the later of the stored deadline and its return plus 45 s, once per seat and turn); chooses where the lanes work lives until the four epics are done, a long-lived branch cut from develop or develop itself with no release cut meanwhile; and says whether the player's own draw pile lists its titles."
+verify = "A dated Decision (author) line in this epic's Notes says the mode is locked and gives both values, where the lanes work lives and the answer on the draw pile, and AD-54 and AD-56 carry the two values without their [ASSUMPTION] mark."
+covers = ["R1"]
+after = []
+hitl = true
+risk = "medium"
+references = ["mockup — https://claude.ai/artifact/KPkU82gHPfpxmn3P1dAoCd", "architecture — _bmad-output/initiative-gameble/architecture-gameble/architecture-gameble.md, Deferred (Both seats absent at once, Live turn clock)"]
+
+[[entry]]
+id = 2
+type = "story"
+title = "The lanes rules engine plays a duel from its placements"
+description = "Writes the pure Game::DuelRules::V3 with its values as data (3 lanes, 4 turns, a hand of 4, at most 2 cards a turn and 3 a side in a lane, the turn budgets 23, 23, 24 and 24, the price of a card, the deck budget of 95, DEF counted double, the empty turns that lose), reveal(board, challenger:, opponent:) playing one turn (cards join behind those already there, the three lanes counted before any wear, the wear shared one point at a time from the first placed, a card at 0 DEF out), refusal(board, hand, role, cards) as the only test of legality with its five codes, the end on points after turn 4 or by absence, and a replay of stored placements, and exports its test cases as one fixture file that the Vitest of entries 6 and 58.4 reads."
+verify = "The rule cases of forge-duel-lanes/mockup/check.mjs under the wear rules and the win on points pass as engine tests (every duel lasts its 4 turns, no card left in a lane at 0 DEF, no card losing more DEF than it has, a legal placement always there), a seeded duel replays twice to the same board and scores, and worked cases cover a blow shared by three cards, a draw on equal scores and each empty turn that loses."
+covers = ["R2"]
+after = [1, "53.9"]
+hitl = false
+risk = "high"
+unknown = "What ends a duel when both seats have their losing empty turn is a value of this version, settled by entry 1 before this entry starts."
+references = ["study — _bmad-output/initiative-gameble/forge-duel-lanes/mockup/check.mjs", "study — _bmad-output/initiative-gameble/forge-duel-lanes/mockup/Main.dc.html, the wear rules", "review — _bmad-output/initiative-gameble/architecture-gameble/reviews/review-reality-lanes-duel.md, Mechanics of AD-54 against the mockup"]
+
+[[entry]]
+id = 3
+type = "story"
+title = "Every rules version is reached through one entry, and a duel keeps the version it started under"
+description = "Makes Game::DuelRules.for(version) the single entry to versions 1, 2 and 3 and DuelRules.current the version new duels start under (still 2 here), gives each version its kind (rounds, shooting, lanes), moves the about 60 direct names of DuelRules::V2 in app and tests behind them, has every challenge and practice take DuelRules.current when it is created and keep it, has every operation that plays a duel refuse a duel of another version than the current one with :superseded while the steps a ban, a deletion, an unfriending or a move to private call (EndChallengesOf, EndTradeChallenge, LoseByRemoval) still end one of any version, and adds the test that refuses DuelRules::V named outside DuelRules."
+verify = "The new test passes on the tree and fails on a file that names DuelRules::V2 outside DuelRules, the duel suite passes with no change of behaviour, a test with the current version set to another finds each operation that plays a duel refusing :superseded, and a ban, a deletion, an unfriending and a move to private still succeed for a player with an open duel of the other version."
+covers = ["R3"]
+after = [2]
+hitl = false
+risk = "medium"
+unknown = "Version 1's rules are today the class Game::DuelRules itself: whether the alpha engine moves to DuelRules::V1 is set here; and AD-54 says every duel operation refuses another version, read here as the operations that play a duel (epic Notes, Assumption)."
+references = ["review — _bmad-output/initiative-gameble/architecture-gameble/reviews/review-adversary-lanes-duel.md, finding 5"]
+
+[[entry]]
+id = 4
+type = "story"
+title = "A card's cost and the deck budget come from the rules in force"
+description = "Turns DuelRules.current to 3 and makes DuelRules.for(version).cost(attack, defence) and .deck_budget, given to every version, and the turn budgets of entry 2 the only price and budgets: DeckBuilder::BUDGET, BotDeck's own reading of version 2, both Candidate#cost, EffectiveDeck, SaveDeck, the deck and challenge views, the editor's helper and deck_stats.ts give way to them, the server rendering each card's cost and the budget into the page, the 90 leaves the locale strings (they take the budget as a value), DeckBuilder and BotDeck stop sorting shields first, DeckStats stops reading the first three places as a front row on the server and in the browser, the shooting duel's tests name version 2, and until entry 9 builds the start of a lanes duel the four start operations (ChallengeFriend, ChallengeFromTrade, AcceptChallenge, StartPracticeDuel) fail without writing a duel."
+verify = "A grep finds no cost computed as ATQ plus DEF and no deck or turn budget figure outside DuelRules in the deck and duel files and the decks and duels locale keys, the version-2 reader excepted, unit tests price the 50 pairs of ATQ and DEF from 2 to 16, a saved deck reads its cost out of 95 on the deck list and on both challenge sheets, a test finds each start operation failing with no duel row written, and bin/ci and npm run test:js pass."
+covers = ["R4"]
+after = [3]
+hitl = false
+risk = "high"
+unknown = "From this entry develop has no playable duel between friends until epic 58; the author's choice of where the lanes work lives is recorded by entry 1 (epic Notes, Open question)."
+references = ["review — _bmad-output/initiative-gameble/architecture-gameble/reviews/review-reality-lanes-duel.md, findings 3 and 13"]
+
+[[entry]]
+id = 5
+type = "story"
+title = "A duel stores each seat's placements, and the lanes columns and checks exist"
+description = "Adds the lanes expand migrations, each in its own migration with every check added NOT VALID and validated in a second one: game_duel_placements (duel, turn 1 to 4, role, position 1 or 2, card_index 0 to 7, lane 1 to 3, created_at) unique on duel, turn, role and position and on duel, role and card index, with the Game::DuelPlacement model; game_duels.revealed_turns, turn_days, challenger_cards_out and opponent_cards_out; game_duels_lanes_check and game_duels_started_lanes_check, bound to rules_version >= 3 and naming no column of version 2; a score check that keeps the cap of 10 for version 1 only and asks every score to be 0 or more, after which game_duels_scores_check is dropped; game_duel_seats.seen_turn, clock_restarted_turn and recipe; the notice kind check with your_turn; and validates game_deck_cards_eight_slots_check, then drops the 1 to 12 check; entry 9's start writes the new columns and PlaceCards (58.3) the placement rows."
+verify = "Check tests insert a lanes duel with a score above 10 and refuse a second placement by a seat for a turn, a card placed twice, a lane 4, a version-1 score above 10, an active lanes duel without two draw orders of 8, a deferred one without turn_days, a fourth ending and revealed_turns at 4 while active; strong_migrations passes; and db/schema.rb regenerated from the migrations on Postgres 18 matches."
+covers = ["R5"]
+after = [1, "53.9"]
+hitl = false
+risk = "high"
+references = ["architecture — _bmad-output/initiative-gameble/architecture-gameble/architecture-gameble.md, AD-54 (the two lanes checks); AD-82, step 2", "review — _bmad-output/initiative-gameble/architecture-gameble/reviews/review-reality-lanes-duel.md, finding 7"]
+
+[[entry]]
+id = 6
+type = "story"
+title = "The deck editor builds 8 cards within 95, without order"
+description = "The editor loses its move controls, its FRONT marker and its reorder drag (a slot is the card's place on the sheet and nothing else), shows the deck's 8 cards and the collection with ATQ, DEF and cost through the card component's cost option, built here and reused by the duel hand, sorted by cost with the collection sortable by ATQ, DEF or cost, the budget Coût n / 95 with its bar read from the rules, and the line Tour 1 · budget 23 · p paires sur t se posent ensemble with the cards that fit alone; a swap by drag, by two taps or by the keyboard shows the cost the deck would have and refuses with Trop cher or Déjà dans le deck; and the deck sheet's shooting figures (the front, support and reserve zones, the radar, and the hit, damage, dodge and riposte figures) leave with their locale keys."
+verify = "A system test swaps by drag, by two taps and by keyboard on the phone and the desktop, is refused past 95 with the reason in words, reads the first-turn line change after a swap and finds no move control; vitest covers the count of pairs on cases from the rules; both locales carry every string."
+covers = ["R7"]
+after = [4]
+hitl = false
+risk = "medium"
+unknown = "EXPERIENCE.md has each change saved at once with ANNULER, AD-52 and the code a Save action (epic Notes, Source conflict); it also shows in the editor the DEF a card plays with, twice its value, as an [ASSUMPTION]; that the deck sheet's shooting figures leave here is assumed, the lanes editor drawing none; and a new deck still starts empty as built, the spec's open question (epic Notes)."
+references = ["design — _bmad-output/initiative-gameble/forge-duel-lanes/mockup/Main.dc.html, the deck screen"]
+
+[[entry]]
+id = 7
+type = "story"
+title = "A deck that passes the budget cannot enter a duel, and its owner sees why"
+description = "Game::FrozenDeck.for(player, deck_token:, rules:) prices the deck under the rules of the duel's version and fails :deck_over_budget when the chosen deck, or with none chosen every complete deck, costs more than the budget, and :deck_incomplete only when no deck is complete; Game::PlayerDecks.listing gives each deck its cost and whether it is over budget, stored nowhere; the deck list shows each deck's cards by cost, the dearest first, and reads Hors budget · n / 95 in words as well as colour, the editor shows the over-budget state and accepts a swap that lowers the cost while the deck is still over, Save staying refused until it is within the budget, Défier un ami and Challenge received list such a deck unavailable (aria-disabled, Deck hors budget in its name), a challenge frozen over the budget is refused inline with Ce deck dépasse le budget de 95. and is neither sent nor accepted, the four start operations passing the refusal on once entry 9 has them start a lanes duel; the deck operations no screen calls (CreateDeck, AddCardToDeck, RemoveCardFromDeck) stay uncalled and leave in epic 60 (entry 8)."
+verify = "Tests of FrozenDeck.for answer :deck_over_budget for an over-budget deck, :deck_over_budget and not :deck_incomplete for a player whose complete decks are all over budget, and the frozen deck once it fits; a system test reads Hors budget on a deck seeded from the old price that costs 98 under the new one, finds it unavailable in both sheets and brings it back within 95 in the editor."
+covers = ["R8"]
+after = [6]
+hitl = false
+risk = "high"
+unknown = "Builds three [ASSUMPTION]s of EXPERIENCE.md: the copies Hors budget · n / 95 and Ce deck dépasse le budget de 95., and a lowering swap accepted while the deck is still over."
+references = ["review — _bmad-output/initiative-gameble/architecture-gameble/reviews/review-adversary-lanes-duel.md, finding 16", "review — _bmad-output/initiative-gameble/architecture-gameble/reviews/review-reality-lanes-duel.md, finding 8"]
+
+[[entry]]
+id = 8
+type = "story"
+title = "The three game decks are rebuilt under the new price"
+description = "Game::DeckBuilder builds each recipe under version 3's price as data of the rules version (stars offensive, balanced, cults defensive, each as close to the budget as the collection allows from cards costing 9 to 15, each game once, ties by card-season id), CreateGameDecks uses it, and Game::RebuildGameDecks(player:), one player per transaction under the bank lock, rewrites the card rows of the player's unedited game decks, leaves the rows of a recipe the collection can no longer field, publishes Game::GameDecksRebuilt and reports the player's decks that are over budget, for the switch task of epic 60 (entry 7)."
+verify = "Property tests show the same collection always giving the same three decks, each within 95 with no game twice, three different shapes of ATQ and DEF totals on a seeded large collection, and a collection DeckBuilder.fieldable? refuses giving none; operation tests rebuild a player's unedited game decks, leave an edited one and one the collection cannot field, and report an over-budget deck."
+covers = ["R9"]
+after = [7]
+hitl = false
+risk = "medium"
+unknown = "The aim of each recipe (its share of ATQ and DEF) is set here from the production sample of forge-duel-lanes.md (architecture, Deferred: Game deck shapes); whether a cost of 9 to 15 is an aim or a filter, and what DeckBuilder.fieldable? asks of a small collection, are set with it."
+references = ["study — _bmad-output/initiative-gameble/forge-duel-lanes/forge-duel-lanes.md, The price of a point of DEF under the wear rules"]
+
+[[entry]]
+id = 9
+type = "story"
+title = "A lanes duel starts from two frozen decks and two draw orders drawn by the server"
+description = "The four start operations start a lanes duel in place of the refusal entry 4 left: ChallengeFriend and ChallengeFromTrade freeze the challenger's deck and store their days: as turn_days for a deferred duel, AcceptChallenge the friend's and StartPracticeDuel both (the bot's from Game::BotDeck), each through the FrozenDeck of entry 7 under the duel's version, whose refusals they pass on, the seat keeping its deck's token and, for an unedited game deck, its recipe; the operation that starts the duel draws each seat's order with SecureRandom as a shuffle of the snapshot's indexes 0 to 7, stores both in the draw order columns and sets the first deadline from the lanes times this entry begins in Game::DuelClock (60 s to accept, 45 s a live turn from the acceptance, the deferred challenge's 48 hours kept, the bot's 1 s), which entries 58.8 and 59.1 extend; and the finishing step, the snapshot and the enqueuing of the deadline, reminder and bot jobs move from DuelShooting to Game::DuelTurnSteps, the only writer of a reveal and of an end, which the shooting duel's operations call until they leave, its reveal step being built with PlaceCards in 58.3."
+verify = "Operation tests start a live, a deferred and a practice lanes duel and find both snapshots of 8, two stored orders that are permutations of 0 to 7, revealed_turns at 0, the first deadline and a game deck's recipe on its seat; a deck edited after its commit changes nothing; each start operation refuses an over-budget deck with :deck_over_budget and starts with one that fits; and the shooting duel's suite passes on the moved steps."
+covers = ["R6"]
+after = [5, 7]
+hitl = false
+risk = "high"
+references = ["review — _bmad-output/initiative-gameble/architecture-gameble/reviews/review-reality-lanes-duel.md, finding 11", "review — _bmad-output/initiative-gameble/architecture-gameble/reviews/review-adversary-lanes-duel.md, findings 10 and 18.6"]
+
+[[entry]]
+id = 10
+type = "story"
+title = "A lanes duel is told apart wherever the code asked shooting?, and a removed player loses one"
+description = "Each call site of Duel#shooting? outside the shooting operations (eight of the eleven; the three in PlayBotShot and DuelShooting leave in 60.8) becomes a choice by the version's kind (rounds, shooting, lanes), so that none reads a lanes duel as a version-1 duel: LoseByRemoval finishes an active lanes duel with ending removed through DuelTurnSteps.finish, settles its stake and ends challenges not started as a lapse does, the ban handler and ReleasePlayer pass on it, the duels controller knows it and PendingChallenge's list of versions takes it, the bell's line of a finished live duel gives a lanes duel its two scores, the readers of shot_days (DuelChallenge, the two challenge partials and the trade board) read turn_days for a lanes duel, and the sites whose lanes behaviour belongs to a later entry (DuelView.for in 58.1, DuelStreamJob in 58.3, DuelDeadlines.settle and NoteDuelPresence in 58.8, TradeDuels in 59.2, DeferredDuels and the tab count in 59.4, DuelNotice.follow, PlayerStream and DuelPushNotice in 59.5, the export in 60.5) skip a lanes duel without failing until then."
+verify = "Handler tests ban and delete a player in an active lanes duel and find it finished removed, the opponent the winner, the stake settled, no capsule and the history anonymous; a test per call site runs it on a duel of each kind without an error; a started lanes duel's page answers without an error and no page, stream or JSON of either seat holds a draw order; and a finished version-1 and a finished version-2 duel still render."
+covers = ["R3", "R6"]
+after = [9]
+hitl = false
+risk = "high"
+references = ["review — _bmad-output/initiative-gameble/architecture-gameble/reviews/review-reality-lanes-duel.md, finding 3"]
+
+[[entry]]
+id = 11
+type = "story"
+title = "Refactor sweep"
+description = "Cleans up what the epic's build records and deferred review findings name, scope set when it starts."
+verify = "bin/ci, npm run test:js, zeitwerk:check, packwerk check and the touched system tests pass."
+covers = []
+after = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+hitl = false
+risk = "low"
