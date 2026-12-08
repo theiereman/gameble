@@ -23,6 +23,17 @@ hitl = false
 risk = "medium"
 
 [[entry]]
+id = 3
+type = "story"
+title = "Duel achievements and the Duelliste back"
+description = "Restates each kept duel achievement of achievements.md on version-2 shots in AchievementProgress (retiring the ones the shooting duel cannot express), reads Polyvalence certifiée from the seat's recipe, puts the Duelliste back and GrantAchievementsJob's DuelFinished subscription back, and backfills nothing from alpha duels."
+verify = "Achievement tests grant each kept achievement from seeded version-2 duels and none from version-1 duels; the back picker shows Duelliste once earned."
+covers = ["R3"]
+after = ["50.6"]
+hitl = true
+risk = "medium"
+
+[[entry]]
 id = 4
 type = "story"
 title = "The back-office duel page per rules version"
@@ -62,17 +73,28 @@ title = "Refactor sweep"
 description = "Cleans up what the epic's build records and deferred review findings name, scope set when it starts."
 verify = "bin/ci, npm run test:js, zeitwerk:check and the touched system tests pass."
 covers = []
-after = [1, 2, 4, 5, 6]
+after = [1, 2, 3, 4, 5, 6]
 hitl = false
 risk = "low"
+
+[[entry]]
+id = 8
+type = "story"
+title = "The author ships the duel beta"
+description = "Assembles the whole deploy step in AD-70's order from 49.8 and 50.2, rehearses it on a restored copy of production data, writes the decks announcement and release notes, runs the full system suite once in CI, and the author publishes release 1.4.x and validates the checks afterwards."
+verify = "The rehearsal's report is clean, CI is green, and production serves the beta with no deck reservation left and no version-1 duel open."
+covers = ["R7"]
+after = [7, "49.9", "50.9", "51.5", "52.8"]
+hitl = true
+risk = "high"
 
 [[entry]]
 id = 9
 type = "story"
 title = "The contract release after the beta"
-description = "In a release of its own, cut before the lanes duel's build starts, drops what the alpha left once no deployed code reads it: game_duel_stats, game_duels.practice and bot_archetype, game_feature_flags, game_feed_entries.moves and the duel_stats feed kind with its checks and index, after a read-only count shows no duel_stats feed row left or an operation has deleted them; a check that names a column to drop is first replaced by one that does not (game_duels_version_2_check names practice and bot_archetype); what a finished version-1 duel reads stays: game_duel_rounds, the draw orders, the scores and forfeited_by."
-verify = "Migrations run on a copy of production data, strong_migrations passes, the schema regenerated from migrations matches, a finished version-1 duel still opens with its result, and the release is published before any story of the lanes duel is built."
+description = "Drops what the alpha left once no deployed code reads it: game_duel_stats, game_duels.practice, bot_archetype, forfeited_by, the old seat indexes, the duel_stats feed rows' kind with its checks and index, and the removed job classes."
+verify = "Migrations run on a copy of production data, strong_migrations passes, and the schema regenerated from migrations matches."
 covers = ["R7"]
-after = []
+after = [8]
 hitl = true
 risk = "medium"

@@ -401,39 +401,7 @@ release = "1.4.x"
 slug = "epic-duel-beta-rewards-record-and-release"
 title = "The duel beta's rewards, record and release"
 covers = ["CAP-42", "CAP-51", "CAP-17", "CAP-20", "CAP-14"]
-after = [{ epic = 49, needs = "decks of 8 and the deck list, which the export reads" }, { epic = 50, needs = "finished duels with their shots and endings, and the Duels screen" }, { epic = 52, needs = "stakes and their settlement" }]
-
-[[epic]]
-id = 57
-release = "1.5.x"
-slug = "epic-the-lanes-rules-and-decks-at-the-new-price"
-title = "The lanes rules, and decks at the new price"
-covers = ["CAP-39", "CAP-40", "CAP-41"]
-after = [{ epic = 53, needs = "the contract release of the alpha's leftovers (entry 9), cut before the lanes build starts" }]
-
-[[epic]]
-id = 58
-release = "1.5.x"
-slug = "epic-the-lanes-board-live-and-practice"
-title = "The lanes board, live and against the bot"
-covers = ["CAP-41", "CAP-42", "CAP-50"]
-after = [{ epic = 57, needs = "the author's lock of the mode (entry 1), the version-3 engine and its exported cases, game_duel_placements, a started lanes duel with DuelTurnSteps, the kind of a rules version and the card's cost option" }]
-
-[[epic]]
-id = 59
-release = "1.5.x"
-slug = "epic-deferred-lanes-duels"
-title = "Deferred lanes duels"
-covers = ["CAP-52", "CAP-53"]
-after = [{ epic = 58, needs = "the lanes view and board, PlaceCards, SeeDuelTurns, RevealOverdueTurn with the deadline jobs, and the Duels screen and challenge sheets on the lanes duel" }]
-
-[[epic]]
-id = 60
-release = "1.5.x"
-slug = "epic-the-lanes-duel-record-measures-and-release"
-title = "The lanes duel's record, measures and release"
-covers = ["CAP-14", "CAP-17", "CAP-20", "CAP-40", "CAP-41", "CAP-42", "CAP-51", "CAP-53", "CAP-59"]
-after = [{ epic = 57, needs = "RebuildGameDecks and the epic's sweep" }, { epic = 58, needs = "finished lanes duels with their scores and ending, the result screen, empty turns and wins by absence, practice duels, and the epic's sweep" }, { epic = 59, needs = "the trade duel's settlement and lapse, and the epic's sweep" }]
+after = [{ epic = 49, needs = "the deck and value deploy step" }, { epic = 50, needs = "finished duels, shots and the version-1 cancellation" }, { epic = 51, needs = "deferred duels" }, { epic = 52, needs = "stakes and the removed-player settlement" }]
 
 [[epic]]
 id = 54
@@ -441,7 +409,7 @@ release = "1.5.x"
 slug = "epic-squads"
 title = "Squads of five inside the Brotherhood"
 covers = ["CAP-55", "CAP-8", "CAP-10", "CAP-11", "CAP-14", "CAP-15", "CAP-13"]
-after = [{ epic = 50, needs = "the challenge operations of the duel in force, ChallengeFriend and AcceptChallenge, and ReachableFriends" }, { epic = 51, needs = "deferred challenges and CancelChallenge" }, { epic = 52, needs = "stakes and ReleaseStakes" }]
+after = [{ epic = 50, needs = "the version-2 duel and its challenge operations, ChallengeFriend, AcceptChallenge, LaunchDuel and ReachableFriends" }, { epic = 51, needs = "deferred challenges, CancelChallenge and WithdrawChallenge" }, { epic = 52, needs = "stakes and ReleaseStakes" }]
 
 [[epic]]
 id = 55

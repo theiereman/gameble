@@ -62,4 +62,3 @@ Stakes, double-or-nothing and seum on `Game` duels, holdings and trades. Not the
 - Decision (2026-12-02, author): the beta ships in the 1.4 line (release 1.4.x), in AD-70's order.
 - Waits on epic 50 because: a stake settles in the finishing operation.
 - Waits on epic 51 because: a deferred staked challenge launches within the 48 hours.
-- Decision (2026-12-08): the lanes duel has no seum (change-lanes-duel, approved by the author; CAP-54 leaves the spec, AD-68 is retired). Entry 7 (the seum gauge) is obsolete: built and in production since v1.4.5, its gauges are deleted at the switch (60.7), its code leaves with the shooting play (60.8) and its table and columns in the contract release (60.12). R8 and Done when 5 no longer hold. Stakes, double-or-nothing and the settlement stand, since they need only a winner or a draw; the trade duel under the lanes rules, and the trade a lapse after an acceptance left `duelled`, are 59.2. Entry 6 (hitl) stands.

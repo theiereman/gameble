@@ -37,7 +37,7 @@ The market and its economy are now CAP-29 to CAP-38 of the spec, with their rule
 - **Feed reactions:** reacting to or commenting on a friend's pull or repost.
 - **Knowledge battles** (parked idea, unscheduled; detail in the brief addendum): three-round matches on themes drawn from Steam data, played with cards picked from a random hand. The duel (CAP-41) already plays on Steam data with decks; a themed round could become a duel variant.
 - **Daily Pixel (#62):** a daily solo puzzle, guessing a game from a pixelated cover that sharpens with each wrong answer, rewarded with a themed capsule. It needs no deck; planned after release 1.4.
-- **Ranked duels (CAP-43, `duel-rules.md`):** parked until the player count can fill a queue: a ranked queue among non-friends with an Elo rating, on the same duel rules.
+- **Ranked duels (CAP-43, `duel-rules.md`):** parked until the player count can fill a queue: a ranked queue among non-friends with an Elo rating, on the same duel rules; seum may feed matchmaking.
 - **Duel extras:** decks shown on the profile, more than two players at once (#352). Parked by the casual duel brainstorm (2026-11-30): a comeback gauge, only if the duel turns out too simple; a flash duel (one card each, one shot, about 10 seconds); arenas. The solo practice duel is CAP-50.
 - **Past-season capsules for PiCoins (author, 2026-11-19):** "a very good idea", to forge on its own; it touches season carryover, and its price must exceed the contents' entrustment value.
 - **Delisted games:** manual curation, since the store API returns little for them.

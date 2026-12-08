@@ -4,13 +4,6 @@ Operations and decisions waiting for the author's go-ahead, kept since 2026-10-0
 
 ## Open
 
-- The lanes duel, what the documents written on 2026-12-08 set without the author (the proposal `change-lanes-duel/change-lanes-duel.md` itself is settled below):
-  - The build is gated by ticket 57.1 (hitl, "The author locks the lanes duel after players have tried the mockup"): every entry of epics 57 to 60 depends on it. It also holds where the lanes work lives (a long-lived branch cut from `develop` is recommended, since an early story turns the rules in force to version 3 while patch releases leave `develop`).
-  - Two rule values assumed by the architecture, to settle before the engine story: both seats absent at once is a draw; a live seat that returns gets the later of the stored deadline and its return plus 45 seconds (`EXPERIENCE.md` says the seconds left when it dropped).
-  - The values tagged `[ASSUMPTION]` on 2026-12-08 in `ux-gameble/EXPERIENCE.md` (16 behaviours, 11 copy lines, among them a card showing its DEF doubled on the board, the own draw pile listed by title, "RÉVÉLER" reading "PRÊT" once pressed, the phone journal as a sheet) and in `ux-gameble/DESIGN.md` (17, among them the phone height budget, a deferred duel fitting from 360 × 664 only, the lane's red refused for `danger-text`).
-  - The deferred duel: the second empty turn loses whether or not it follows the first (live: two in a row only).
-  - The disagreements between the spec, the architecture and the UX documents that the tickets met, recorded as "Source conflict" or "Open question" in the Notes of epics 57 to 60 (20 of them; the weightiest: game decks rebuilt at each challenge or made once; whether a new deck starts empty; the editor saving at once or on a save; the staked challenge still drawn in `EXPERIENCE.md`; whether the achievements are backfilled from shooting wins).
-  - To verify in production: a shooting duel born of a trade, accepted then lapsed, is said to leave its trade `duelled` for ever (architecture, AD-82). Not checked and not counted.
 - Release 1.4 UX values set without the author (2026-11-14), tagged `[ASSUMPTION]` in `ux-gameble/EXPERIENCE.md`: the deck editor's change arrows from 5 points, a deck name of 1 to 24 characters, the last used deck preselected in Défier un ami and in Challenge received; and the duel copy lines added by the duel review; after the simulation, the copy "écart <±n>", "Annonces restantes : <stats>", "Déjà annoncée", "COUVERTURE", "Manque", "COMPLÉTER LES MANQUES" and a gap meaning no card at 90 or above; the deck editor's "Stats lundi" for an edition not yet ranked.
 - Release 1.1.0, to resume in a new session (2026-10-31):
   - The UX of trade suggestions (epic 29), of the Personalization page and of the four new achievement backs (epic 30) is designed in `ux-gameble/` (spines updated 2026-10-31; mocks `mockups/trade-suggestions.html`, `mockups/personalization.html`, `mockups/achievement-backs.html`; reviews `review-accessibility-2026-10-31.md` and `review-structure-prose-2026-10-31.md` applied). Waiting for the author:
@@ -26,12 +19,6 @@ Operations and decisions waiting for the author's go-ahead, kept since 2026-10-0
   - Crawler reach of `/share-images/<token>.png`: the image sits outside the locale scope, served signed out with `Cache-Control: public, max-age=31536000, immutable`. Cloudflare must let Discordbot, Twitterbot, WhatsApp and facebookexternalhit fetch it as it lets them fetch the card page. While `SEARCH_INDEXING` is off, `robots.txt` answers `Disallow: /`, which Twitterbot obeys for images too: check an X preview on staging.
   - The render has run only against the development and CI builds of libvips, never inside the Docker image: on staging, open a card page, wait a few seconds, reload, and check the page carries `og:image` and the image shows the card's title in VT323 and a pixelated art. A missing text or palette feature in the image's libvips shows as a Sentry report from `CardShareImageJob` or as unquantised art.
   - The images are stored by Active Storage on the `local` service, under `/rails/storage` (the `gameble_storage` volume): a lost volume with the database kept leaves each stored image's tags pointing at a missing file until the `catalog_share_images` rows are cleared or `CardShareImage::RENDER_VERSION` is bumped, after which each card page enqueues its render again.
-
-## Settled on 2026-12-08
-
-Settled by the author in conversation on 2026-12-08.
-
-- The lanes duel replaces the shooting duel: `change-lanes-duel/change-lanes-duel.md` approved with the 21 recommended answers of its Section 6 ("ok pour tout"), any of them open to change when the author reads the final summary. The build waits for the author's lock after players have tried the mockup.
 
 ## Settled on 2026-12-02
 
