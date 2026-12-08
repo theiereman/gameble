@@ -1,10 +1,10 @@
 import { amountOf, received } from "./listing_form"
 
-export type Choice = "order" | "auction" | "entrust"
+export type Choice = "auction" | "entrust"
 
 export type Picked = Readonly<{ choice: Choice | null; start: string; duration: string }>
 
-// One line as the server drew it: `orders` are the drawn orders' prices, or the eligible orders' when `direct` is false.
+// One line as the server drew it: `orders` are the prices of the orders that would back its auction.
 export type WantedLine = Readonly<{
   ref: string
   title: string
@@ -14,8 +14,6 @@ export type WantedLine = Readonly<{
   stamp: number
   average: number | null
   orders: readonly number[]
-  direct: boolean
-  changed: boolean
 }>
 
 export type WantedTableState = Readonly<{
@@ -25,15 +23,12 @@ export type WantedTableState = Readonly<{
   capLeft: number
   basisPoints: number
   available: number
+  saleRoom: number
 }>
 
 export type Totals = Readonly<{
   now: number
-  sales: number
-  salesGross: number
-  salesAmount: number
   entrusted: number
-  entrustedAmount: number
   listed: number
   listedGross: number
   listedAmount: number
@@ -41,28 +36,20 @@ export type Totals = Readonly<{
   allEntrust: number
   over: number
   overTitles: readonly string[]
+  overSlots: number
 }>
-
-// An order at 90% of the edition's average price or more is near enough to sell to.
-const NEAR_TENTHS = 9
 
 export function start(
   lines: readonly WantedLine[],
   picked: Readonly<Record<string, Picked>>,
-  { capLeft, basisPoints, available }: { capLeft: number; basisPoints: number; available: number },
+  {
+    capLeft,
+    basisPoints,
+    available,
+    saleRoom,
+  }: Pick<WantedTableState, "capLeft" | "basisPoints" | "available" | "saleRoom">,
 ): WantedTableState {
-  return { lines, picked, drawn: picked, capLeft, basisPoints, available }
-}
-
-function netOf(price: number, basisPoints: number): number {
-  return Number(received(BigInt(price), basisPoints))
-}
-
-// The copies a line hands to the Archives: an order line entrusts the copies no order was drawn for.
-function entrustedCopies(line: WantedLine, choice: Choice | null): number {
-  if (choice === "entrust") return line.copies
-  if (choice === "order") return Math.max(line.copies - line.orders.length, 0)
-  return 0
+  return { lines, picked, drawn: picked, capLeft, basisPoints, available, saleRoom }
 }
 
 type CapWalk = { left: number }
@@ -78,54 +65,36 @@ function auctionAt(price: number, line: WantedLine): Picked {
   return { choice: "auction", start: String(Math.max(price, line.minimum)), duration: "" }
 }
 
-// An auction at the lowest order's price converts every order; CONFIER only when the stamps cannot be paid and the copies fit the cap.
-function backedPrefillOf(line: WantedLine, walk: CapWalk, funds: number): Picked {
-  const stamps = line.stamp * line.copies
-  if (stamps > funds && line.copies * line.value <= walk.left) return { choice: "entrust", start: "", duration: "" }
+// An auction at the lowest order's price converts every order; CONFIER only when the stamps cannot be paid
+// or no sale slot is left, and the copies fit the cap.
+function prefillOf(line: WantedLine, walk: CapWalk, funds: number, room: number): Picked {
+  const refused = line.stamp * line.copies > funds || line.copies > room
+  if (refused && line.copies * line.value <= walk.left) return { choice: "entrust", start: "", duration: "" }
   return auctionAt(line.orders.length > 0 ? Math.min(...line.orders) : (line.average ?? line.minimum), line)
 }
 
-function prefillOf(line: WantedLine, walk: CapWalk, funds: number): Picked {
-  if (!line.direct) return backedPrefillOf(line, walk, funds)
-  const best = line.orders[0]
-  if (best !== undefined) {
-    if (line.average === null) return auctionAt(best, line)
-    return best * 10 >= line.average * NEAR_TENTHS
-      ? { choice: "order", start: "", duration: "" }
-      : auctionAt(line.average, line)
-  }
-  if (line.copies * line.value <= walk.left) return { choice: "entrust", start: "", duration: "" }
-  return auctionAt(line.average ?? line.minimum, line)
-}
-
-// Every line without a choice, and every line a refusal changed, takes the Prefill rule; a typed price is never overwritten.
+// Every line without a choice takes the Prefill rule; a typed price is never overwritten.
 export function prefill(state: WantedTableState): WantedTableState {
   const walk = { left: state.capLeft }
   let funds = state.available
+  let room = state.saleRoom
   const picked: Record<string, Picked> = {}
   for (const line of state.lines) {
     const current = state.picked[line.ref] ?? { choice: null, start: "", duration: "" }
     let next = current
-    if (current.choice === null || line.changed) {
-      const rule = prefillOf(line, walk, funds)
+    if (current.choice === null) {
+      const rule = prefillOf(line, walk, funds, room)
       next = { ...current, choice: rule.choice, start: current.start.trim() === "" ? rule.start : current.start }
     }
-    funds += proceeds(
-      line,
-      next.choice,
-      fitting(walk, entrustedCopies(line, next.choice), line.value),
-      state.basisPoints,
-    )
+    if (next.choice === "auction") {
+      funds -= line.stamp * line.copies
+      room -= line.copies
+    } else {
+      funds += fitting(walk, line.copies, line.value) * line.value
+    }
     picked[line.ref] = next
   }
   return { ...state, picked, drawn: picked }
-}
-
-// What a line's choice puts in the wallet before the stamps are paid: the sales and the entrusted copies, less its stamps.
-function proceeds(line: WantedLine, choice: Choice | null, entrusted: number, basisPoints: number): number {
-  if (choice === "auction") return -line.stamp * line.copies
-  const sold = choice === "order" ? line.orders.slice(0, line.copies) : []
-  return sold.reduce((sum, price) => sum + netOf(price, basisPoints), 0) + entrusted * line.value
 }
 
 function update(state: WantedTableState, ref: string, change: Partial<Picked>): WantedTableState {
@@ -137,8 +106,6 @@ function update(state: WantedTableState, ref: string, change: Partial<Picked>): 
 }
 
 export function choose(state: WantedTableState, ref: string, choice: Choice): WantedTableState {
-  const line = state.lines.find((each) => each.ref === ref)
-  if (!line || (choice === "order" && (!line.direct || line.orders.length === 0))) return state
   return update(state, ref, { choice })
 }
 
@@ -157,11 +124,8 @@ function startingPrice(start: string): bigint {
 
 export function totals(state: WantedTableState): Totals {
   const walk = { left: state.capLeft }
-  let sales = 0
-  let salesGross = 0
-  let salesAmount = 0
+  let now = 0
   let entrusted = 0
-  let entrustedAmount = 0
   let listed = 0
   let listedGross = 0
   let listedAmount = 0
@@ -178,37 +142,19 @@ export function totals(state: WantedTableState): Totals {
       stamps += line.stamp * line.copies
       continue
     }
-    const sold = choice === "order" ? line.orders.slice(0, line.copies) : []
-    const soldAmount = sold.reduce((sum, price) => sum + netOf(price, state.basisPoints), 0)
-    const wanting = entrustedCopies(line, choice)
-    const fits = fitting(walk, wanting, line.value)
-    if (fits < wanting) {
-      over += wanting - fits
+    if (choice !== "entrust") continue
+    const fits = fitting(walk, line.copies, line.value)
+    if (fits < line.copies) {
+      over += line.copies - fits
       overTitles.push(line.title)
     }
-    sales += sold.length
-    salesGross += sold.reduce((sum, price) => sum + price, 0)
-    salesAmount += soldAmount
     entrusted += fits
-    entrustedAmount += fits * line.value
+    now += fits * line.value
   }
   const all = { left: state.capLeft }
   const allEntrust = state.lines.reduce((sum, line) => sum + fitting(all, line.copies, line.value) * line.value, 0)
-  return {
-    now: salesAmount + entrustedAmount,
-    sales,
-    salesGross,
-    salesAmount,
-    entrusted,
-    entrustedAmount,
-    listed,
-    listedGross,
-    listedAmount,
-    stamps,
-    allEntrust,
-    over,
-    overTitles,
-  }
+  const overSlots = Math.max(listed - state.saleRoom, 0)
+  return { now, entrusted, listed, listedGross, listedAmount, stamps, allEntrust, over, overTitles, overSlots }
 }
 
 // A choice, a price or a duration moved away from what the table drew.

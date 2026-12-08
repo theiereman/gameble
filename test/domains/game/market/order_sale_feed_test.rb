@@ -1,13 +1,13 @@
 require "test_helper"
-require_relative "../../../support/holdings"
 require_relative "../../../support/market"
 require_relative "../../../support/market_auctions"
 require_relative "../../../support/market_orders"
+require_relative "../../../support/market_sales"
 
 class Game::Market::OrderSaleFeedTest < ActiveSupport::TestCase
-  include Holdings
   include MarketAuctions
   include MarketOrders
+  include MarketSales
   include MarketSettings
 
   setup do
@@ -24,21 +24,7 @@ class Game::Market::OrderSaleFeedTest < ActiveSupport::TestCase
 
   def sales = Game::FeedEntry.where(kind: "sale")
 
-  def sell!(card, price, buyer: @buyer)
-    hold(@seller, card.id, 1)
-    order = order!(buyer, card, price)
-    assert Game::Market::SellToOrder.new.call(player: @seller, card_season_id: card.id, order_token: order.token,
-      settings_token: Game::Market::CurrentSettings.call.token).success?
-    order
-  end
-
-  def apply_wanted!(orders)
-    lines = orders.map do |card, order|
-      hold(@seller, card.id, 1)
-      { card_season_id: card.id, copies: 1, choice: "order", order_tokens: [ order.token ] }
-    end
-    assert Game::Market::ApplyWantedChoices.new.call(player: @seller, lines:, settings_token: Game::Market::CurrentSettings.call.token).success?
-  end
+  def sell!(card, price, buyer: @buyer) = serve!(order!(buyer, card, price), card, seller: @seller)
 
   def insert(**row)
     now = Time.current
@@ -69,7 +55,7 @@ class Game::Market::OrderSaleFeedTest < ActiveSupport::TestCase
     uncommon = order!(@buyer, @uncommon, 400)
     common = order!(@other, @common, 130)
 
-    apply_wanted!(@uncommon => uncommon, @common => common)
+    serve_from_table!({ @uncommon => uncommon, @common => common }, seller: @seller)
 
     expected = [ [ @buyer.id, uncommon.id ], [ @other.id, common.id ] ].sort
     assert_equal expected, sales.order(:id).pluck(:player_id, :order_id)

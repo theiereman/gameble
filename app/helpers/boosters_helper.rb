@@ -31,9 +31,9 @@ module BoostersHelper
     settings = Game::Market::CurrentSettings.call
     return unless settings
 
-    rarities = Game::Market::SettingsRules::RARITIES
     { entrustUrl: market_entrustments_path, sellUrl: market_sales_path, settings: settings.token, duration: settings.preselected_duration_hours,
-      entrustment: rarities.index_with { settings.entrustment(it) }, minimumPrice: rarities.index_with { settings.minimum_price(it) } }
+      entrustment: Game::Market::SettingsRules::RARITIES.index_with { settings.entrustment(it) },
+      minimumPrice: Game::Market::SoldRarities::RARITIES.index_with { settings.minimum_price(it) } }
   end
 
   def booster_bank_values(values)

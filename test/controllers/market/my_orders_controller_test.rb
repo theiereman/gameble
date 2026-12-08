@@ -22,7 +22,7 @@ class Market::MyOrdersControllerTest < ActionDispatch::IntegrationTest
     fund!(@player, 1_000)
   end
 
-  def place(price = 100, card: catalog_cards(:common_card))
+  def place(price = 100, card: catalog_cards(:rare_card))
     Game::Market::PlaceOrder.new.call(player: @player, card_id: card.id, price:, settings_token: @settings.token).value!
   end
 
@@ -51,12 +51,12 @@ class Market::MyOrdersControllerTest < ActionDispatch::IntegrationTest
 
     assert_select "#my-orders-in-progress-heading", "IN PROGRESS"
     assert_select ".market-row", 1
-    assert_select "a.market-row__title[href=?]", new_market_card_order_path(locale: :en, slug: "tin-soldier", from: "my_orders"), "Tin Soldier"
-    assert_select ".market-row__editions", "every edition"
+    assert_select "a.market-row__title[href=?]", new_market_card_order_path(locale: :en, slug: "blue-depths", from: "my_orders"), "Blue Depths"
+    assert_select ".market-row__editions", "every Rare or better edition"
     assert_select ".market-row .order-pill", 1
-    assert_select ".market-row .order-pill .visually-hidden", "Common"
+    assert_select ".market-row .order-pill .visually-hidden", "Rare"
     assert_select ".market-row__chip", "IN PROGRESS"
-    assert_select "button[aria-label=?]", "Cancel the order, Tin Soldier"
+    assert_select "button[aria-label=?]", "Cancel the order, Blue Depths"
     assert_select "form[action=?]", market_order_cancellation_path(locale: :en, token: order.token)
     assert_select ".order-result", 0
     assert_no_match(/order[\w-]*[-_\/]#{order.id}\b/, response.body)
@@ -66,17 +66,17 @@ class Market::MyOrdersControllerTest < ActionDispatch::IntegrationTest
     order = place(100)
     seller = accounts_players(:moderator)
     seller.update_columns(persona_name: "Max")
-    listing = listing!(seller:, card_season: catalog_card_seasons(:common_card_one), starting_price: 150)
+    listing = listing!(seller:, card_season: catalog_card_seasons(:rare_card_one), starting_price: 150)
     Game::Market::Notice.record(player_id: @player.id, listing_id: listing.id, order_id: order.id, kind: "listed_above_order", other_player_id: seller.id,
       amount: 150)
     sign_in(@player)
 
     get market_my_orders_path(locale: :en)
-    assert_select ".market-row__note", text: /Max is selling Tin Soldier for 150.*, above your order\./m
+    assert_select ".market-row__note", text: /Max is selling Blue Depths for 150.*, above your order\./m
     assert_select ".market-row__note a.button--link[href=?]", market_listing_path(locale: :en, token: listing.token), "SEE THE LISTING"
 
     get market_my_orders_path(locale: :fr)
-    assert_select ".market-row__note", text: /Max vend Soldat de plomb à 150.*, au-dessus de votre ordre\./m
+    assert_select ".market-row__note", text: /Max vend Profondeurs bleues à 150.*, au-dessus de votre ordre\./m
     assert_select ".market-row__note a.button--link", "VOIR L'ANNONCE"
   end
 
@@ -128,11 +128,13 @@ class Market::MyOrdersControllerTest < ActionDispatch::IntegrationTest
     seller = accounts_players(:moderator)
     rival = accounts_players(:administrator)
     [ seller, rival ].each { fund!(it, 10_000) }
-    cards = %i[common_card_one uncommon_card_one rare_card_one].map { catalog_card_seasons(it) }
+    fund!(@player, 100_000)
+    cards = %i[portal_one legendary_card_one rare_card_one].map { catalog_card_seasons(it) }
+    minimums = cards.to_h { [ it, @settings.minimum_price(it.rarity.to_sym) ] }
     cards.each { |card| hold(seller, card.id, 1) }
-    cards.each { |card| place(100, card: card.card) }
+    cards.each { |card| place(minimums[card] + 10, card: card.card) }
     listings = cards.map do |card|
-      Game::Market::ListCard.new.call(player: seller, card_season_id: card.id, starting_price: 90, duration_hours: 24, settings_token: @settings.token).value!
+      Game::Market::ListCard.new.call(player: seller, card_season_id: card.id, starting_price: minimums[card], duration_hours: 24, settings_token: @settings.token).value!
     end
     listings[1].update_columns(ends_at: 1.minute.ago)
     Game::Market::CloseAuction.new.call(player: seller, listing_id: listings[1].id).value!
@@ -171,24 +173,24 @@ class Market::MyOrdersControllerTest < ActionDispatch::IntegrationTest
 
   test "the order just placed opens the result panel, its heading focused" do
     sign_in(@player)
-    post market_card_orders_path(locale: :en, slug: "tin-soldier"), params: { price: "100", settings_token: @settings.token }
+    post market_card_orders_path(locale: :en, slug: "blue-depths"), params: { price: "100", settings_token: @settings.token }
 
     follow_redirect!
 
-    assert_select ".order-result h2#order-result-heading[data-row-focus-target=heading]", "ORDER PLACED ON Tin Soldier"
+    assert_select ".order-result h2#order-result-heading[data-row-focus-target=heading]", "ORDER PLACED ON Blue Depths"
     assert_select "[data-row-focus-landing-value='']"
     assert_select ".order-result__fact dd", text: /900 available/
-    assert_select ".order-result__words", text: "commons"
+    assert_select ".order-result__words", text: "rares"
     assert_select ".order-result__words", text: "7 days"
   end
 
   test "the result panel names the rarity in French" do
     sign_in(@player)
-    post market_card_orders_path(locale: :fr, slug: "tin-soldier"), params: { price: "100", settings_token: @settings.token }
+    post market_card_orders_path(locale: :fr, slug: "blue-depths"), params: { price: "100", settings_token: @settings.token }
 
     follow_redirect!
 
-    assert_select ".order-result__words", text: "communes"
+    assert_select ".order-result__words", text: "rares"
   end
 
   def row_tokens(selector) = css_select("#{selector} [data-row-token]").map { it["data-row-token"] }
@@ -236,12 +238,12 @@ class Market::MyOrdersControllerTest < ActionDispatch::IntegrationTest
 
   test "the redirect a Turbo form follows here, still asking for a stream, gets the whole screen" do
     sign_in(@player)
-    post market_card_orders_path(locale: :en, slug: "tin-soldier"), params: { price: "100", settings_token: @settings.token }
+    post market_card_orders_path(locale: :en, slug: "blue-depths"), params: { price: "100", settings_token: @settings.token }
 
     get market_my_orders_path(locale: :en), headers: { "Accept" => "text/vnd.turbo-stream.html, text/html, application/xhtml+xml" }
 
     assert_equal "text/html", response.media_type
-    assert_select "#order-result-heading", "ORDER PLACED ON Tin Soldier"
+    assert_select "#order-result-heading", "ORDER PLACED ON Blue Depths"
   end
 
   test "orders that ended at the same moment keep one order from page to page" do

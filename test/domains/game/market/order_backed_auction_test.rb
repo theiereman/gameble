@@ -18,7 +18,7 @@ class Game::Market::OrderBackedAuctionTest < ActiveSupport::TestCase
     @seller = accounts_players(:player)
     @first = accounts_players(:moderator)
     @second = accounts_players(:administrator)
-    @card = catalog_card_seasons(:common_card_one)
+    @card = catalog_card_seasons(:rare_card_one)
     @settings = open_market!(increment_basis_points: 500)
     hold(@seller, @card.id, 2)
     [ @seller, @first, @second ].each { fund!(it, 1_000) }
@@ -48,7 +48,7 @@ class Game::Market::OrderBackedAuctionTest < ActiveSupport::TestCase
     assert_equal [ [ 600, 400 ], [ 1_000, 0 ] ], [ figures(@first), figures(@second) ]
     assert_equal [ [ @first.id, 400 ] ], entries_of(listing).where(kind: "hold").pluck(:player_id, :committed_delta)
     assert_equal [ [ "beaten", 368 ], [ "leading", 368 ] ], Game::Market::Bid.where(listing_id: listing.id).pluck(:outcome, :price_after).sort
-    assert_equal destroyed + @settings.stamp_common, Game::Market::ReconcileWallets.call.destroyed
+    assert_equal destroyed + @settings.stamp_rare, Game::Market::ReconcileWallets.call.destroyed
     assert Game::Market::ReconcileWallets.call.balanced?
   end
 

@@ -1,15 +1,12 @@
 <%# locals: (line:, index:) %>
 <% name = @names.fetch(line.card_season_id) %>
 <% card = @cards[line.card_season_id] %>
-<% changed = @changed.to_h.key?(line.ref) %>
 <% posted = @posted[line.ref] %>
 <% id = "wanted-line-#{index}" %>
-<% order = line.orders.first %>
 <% best_price = line.best_price %>
 <% rarity_name = t("catalog.rarity.#{line.rarity}") %>
 <% line_refusal = @field_refusals&.dig([ line.ref, :line ]) %>
-<%= tag.tbody id:, class: class_names("wanted-line", "wanted-line--#{line.rarity}", "wanted-line--changed": changed),
-      data: wanted_line_data(line, title: name.title, changed:) do %>
+<%= tag.tbody id:, class: class_names("wanted-line", "wanted-line--#{line.rarity}"), data: wanted_line_data(line, title: name.title) do %>
   <tr class="wanted-line__figures">
     <th scope="row" class="wanted-line__card">
       <% if card %><img class="wanted-line__thumb" src="<%= card.image_url %>" alt="" width="30" height="30" loading="lazy" decoding="async"><% end %>
@@ -26,7 +23,7 @@
       <% if best_price %>
         <%= render PicoinAmountComponent.new(amount: best_price) %>
       <% else %>
-        <span id="<%= id %>-no-order" class="wanted-line__none"><%= t("market.wanted_choices.new.no_order") %></span>
+        <span class="wanted-line__none"><%= t("market.wanted_choices.new.no_order") %></span>
       <% end %>
     </td>
     <td class="wanted-line__figure">
@@ -36,24 +33,15 @@
     <td class="wanted-line__choice">
       <%= render SegmentedComponent.new(name: "lines[#{index}][choice]", id: "#{id}-choice", vertical_on_phone: true,
             label: t("market.wanted_choices.new.group", card: name.title, rarity: rarity_name.downcase, season: name.season_number),
-            describedby: wanted_group_description(line, id:, changed:),
-            options: wanted_choice_options(line, choice: (posted&.choice unless changed || (posted&.choice == "order" && order.nil?)), note_id: "#{id}-auction-note")) %>
+            options: wanted_choice_options(line, choice: posted&.choice, note_id: "#{id}-auction-note")) %>
       <span id="<%= id %>-auction-note" class="visually-hidden"><%= t("market.wanted_choices.new.auction_note") %></span>
-      <% unless line.direct? %><span id="<%= id %>-backed-note" class="visually-hidden"><%= t("market.wanted_choices.new.backed_note") %></span><% end %>
     </td>
   </tr>
   <tr class="wanted-line__more">
     <td colspan="5">
       <%= hidden_field_tag "lines[#{index}][ref]", line.ref, id: nil %>
       <%= hidden_field_tag "lines[#{index}][copies]", line.copies, id: nil %>
-      <% line.orders.each do |drawn| %>
-        <%= hidden_field_tag "lines[#{index}][orders][]", drawn.token, id: nil %>
-      <% end %>
-      <%= render "market/wanted_choices/auction_fields", line:, index:, posted:, shown: posted&.choice == "auction" && !changed,
-            title: name.title, rarity_name: %>
-      <% if changed %>
-        <p id="<%= id %>-changed" class="wanted-line__changed"><%= @changed[line.ref] %> <span class="wanted-line__changed-to"></span></p>
-      <% end %>
+      <%= render "market/wanted_choices/auction_fields", line:, index:, posted:, shown: posted&.choice == "auction", title: name.title, rarity_name: %>
       <% if line_refusal %>
         <p class="wanted-line__refusal"><%= line_refusal %></p>
       <% end %>

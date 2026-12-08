@@ -12,6 +12,7 @@ class Game::Market::SettingsTest < ActiveSupport::TestCase
     assert_equal [ 500, 1_000, 2_000, 3_000, 5_000 ], (6..10).map { settings.slot_price(:goal, it) }
     assert_equal [ 500, 1_000, 2_000, 3_000, 5_000 ], (6..10).map { settings.slot_price(:custom_set, it) }
     assert_equal [ 1_000, 2_000 ], (4..5).map { settings.slot_price(:deck, it) }
+    assert_equal [ 500, 1_000, 2_000, 3_000, 5_000 ], (6..10).map { settings.slot_price(:sale, it) }
     assert_equal [ nil ] * 5, Game::Market::SettingsRules::RARITIES.map { settings.archive_price(it) }
   end
 
@@ -25,6 +26,8 @@ class Game::Market::SettingsTest < ActiveSupport::TestCase
     assert_raises(ArgumentError) { settings.slot_price(:goal, 5) }
     assert_raises(ArgumentError) { settings.slot_price(:goal, 11) }
     assert_raises(ArgumentError) { settings.slot_price(:deck, 6) }
+    assert_raises(ArgumentError) { settings.slot_price(:sale, 5) }
+    assert_raises(ArgumentError) { settings.slot_price(:sale, 11) }
     assert_raises(ArgumentError) { settings.slot_price(:binder, 6) }
   end
 

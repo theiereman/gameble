@@ -4,7 +4,7 @@ module Game
       SALE_KEYS = %i[order_id buyer_id card_season_id price].freeze
       ENTRUSTED_KEYS = %i[card_season_id quantity].freeze
 
-      def self.with(seller_id:, sales:, listing_ids:, entrusted:, converted: [])
+      def self.with(seller_id:, listing_ids:, entrusted:, converted: [], sales: [])
         new(data: { seller_id:, sales: only(sales, SALE_KEYS), listing_ids:, entrusted: only(entrusted, ENTRUSTED_KEYS),
           converted: only(converted, CardListed::CONVERTED_KEYS) })
       end

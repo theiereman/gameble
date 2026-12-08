@@ -3,6 +3,7 @@
   <h2 id="how-it-works-market" class="how-it-works__heading"><%= t("pages.how_it_works.market.title") %></h2>
   <p class="how-it-works__picoins"><%= t("pages.how_it_works.market.picoins") %></p>
   <p class="how-it-works__entrust"><%= t("pages.how_it_works.market.entrust", cap: picoins(rules.daily_cap)) %></p>
+  <p class="how-it-works__sold"><%= t("pages.how_it_works.market.sold") %></p>
   <table class="how-it-works__odds how-it-works__odds--market" data-market="rarities">
     <caption class="how-it-works__caption"><%= t("pages.how_it_works.market.table.caption") %></caption>
     <thead>
@@ -23,12 +24,20 @@
             </span>
           </th>
           <td class="how-it-works__chance how-it-works__entrustment"><%= row.entrustment %></td>
-          <td class="how-it-works__chance how-it-works__stamp"><%= row.stamp %></td>
-          <td class="how-it-works__chance how-it-works__minimum"><%= row.minimum_price %></td>
+          <% [ [ "stamp", row.stamp ], [ "minimum", row.minimum_price ] ].each do |name, amount| %>
+            <td class="how-it-works__chance how-it-works__<%= name %>">
+              <% if amount %>
+                <%= amount %>
+              <% else %>
+                <span aria-hidden="true">—</span><span class="visually-hidden"><%= t("pages.how_it_works.market.table.not_sold") %></span>
+              <% end %>
+            </td>
+          <% end %>
         </tr>
       <% end %>
     </tbody>
   </table>
+  <p class="how-it-works__slots"><%= t("pages.how_it_works.market.slots", free: Game::Capacity::FREE.fetch(:sale), ceiling: Game::Capacity::CEILING.fetch(:sale)) %></p>
   <p class="how-it-works__fees"><%= t("pages.how_it_works.market.fees", commission: basis_points_percent(rules.commission_basis_points)) %></p>
   <p class="how-it-works__auction"><%= t("pages.how_it_works.market.auction", short: durations.first, medium: durations.second, long: durations.third, increment: basis_points_percent(rules.increment_basis_points)) %></p>
   <p><%= t("pages.how_it_works.market.maximum.intro") %></p>

@@ -65,6 +65,18 @@ class CardWantedLineTest < ActionDispatch::IntegrationTest
     assert_select ".card-detail__wanted-line", "1 player wants it · no buy order"
   end
 
+  test "a Common other players want draws no line: the market does not sell it" do
+    common = catalog_card_seasons(:common_card_one)
+    hold(@player, common.id, 1)
+    Game::Market::Wanted.insert_all([ { player_id: accounts_players(:moderator).id, card_id: common.card_id, reason: "goal", rarities: nil } ])
+    sign_in(@player)
+
+    get card_path(locale: :en, slug: "tin-soldier")
+
+    assert_select ".card-detail__market a.button--secondary", 1
+    assert_select ".card-detail__wanted", false
+  end
+
   test "nobody wanting the card draws no line" do
     sign_in(@player)
 

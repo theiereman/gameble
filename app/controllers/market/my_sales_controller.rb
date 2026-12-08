@@ -11,6 +11,7 @@ module Market
       return render(formats: :turbo_stream) if next_rows?
 
       load_desk
+      @sale_limit = Game::Capacity.limit(current_player, :sale)
       @landing = params[:landing].to_s if params.key?(:landing)
       render formats: :html
     end

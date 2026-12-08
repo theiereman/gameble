@@ -4,12 +4,11 @@
 <% content_for :back_button, true %>
 <% content_for :phone_back do %><%= phone_back_link t("market.listings.show.back"), market_path %><% end %>
 <% signed_out = current_player.nil? || @signed_out %>
-<section class="market-sale page page--regular" aria-labelledby="market-sale-heading">
+<%= tag.section class: "market-sale page page--regular", aria: { labelledby: "market-sale-heading" }, data: { controller: ("purchase-dialog" if @sale_slot) } do %>
   <header class="market-sale__header">
     <h1 id="market-sale-heading" class="visually-hidden"><%= t(".heading") %></h1>
     <%= render "shell/balance_chip", placement: :header %>
   </header>
-  <% if @sold_to_order %><%= render "market/sales/sold_to_order", sale: @sold_to_order %><% end %>
 
   <% if signed_out %>
     <%= render PanelComponent.new(class: "market-sale__notice") do %>
@@ -29,21 +28,21 @@
     <% if !@holds_copies %>
       <%= render "market/sales/refusal", slots: %i[grid form] %>
       <%= render PanelComponent.new(class: "market-sale__notice") do %>
-        <p><%= t(".empty") %></p>
+        <p><%= t(".empty") %> <%= t(".sold_rarities") %></p>
         <%= render ButtonComponent.new(variant: :link, href: booster_path) do %><%= t(".empty_action") %><% end %>
       <% end %>
     <% else %>
-      <%# The sell-to-order button posts elsewhere: a per-action token would be refused there. %>
-      <%= form_with url: market_sales_path, id: "listing-form", class: "market-sale__form", authenticity_token: form_authenticity_token,
+      <%= form_with url: market_sales_path, id: "listing-form", class: "market-sale__form",
             data: { turbo: false, layout: "wide", chosen: @chosen_ref.present?.to_s, step: (@chosen_ref ? "2" : "1"),
-                    **sale_root_data(open: @open, basis_points: @settings.commission_basis_points, increment: @settings.increment_basis_points, available: @available) } do %>
+                    **sale_root_data(open: @open && !@slots_full, basis_points: @settings.commission_basis_points, increment: @settings.increment_basis_points, available: @available) } do %>
         <%= hidden_field_tag :settings, @settings.token, id: nil %>
         <%= hidden_field_tag :card, @card_slug, id: nil if @card_slug %>
         <%= hidden_field_tag :ref, @chosen_ref.to_s, id: nil, data: { listing_form_target: "ref" } %>
         <% if @chosen_copy %>
-          <%= tag.span hidden: true, data: { listing_form_target: "edition", **sale_edition_data(@chosen_copy, @settings, order: @orders[@chosen_ref], orders: @order_prices.fetch(@chosen_ref, [])) } %>
+          <%= tag.span hidden: true, data: { listing_form_target: "edition", **sale_edition_data(@chosen_copy, @settings, orders: @order_prices.fetch(@chosen_ref, [])) } %>
         <% end %>
         <p class="market-sale__step" data-listing-form-target="step"><%= t(".step", step: @chosen_ref ? 2 : 1) %></p>
+        <p class="market-sale__sold"><%= t(".sold_rarities") %></p>
         <% if @card_slug %>
           <p class="market-sale__card-only">
             <%= t(".card_only", title: @card_title) %>
@@ -55,7 +54,7 @@
         <% end %>
         <div class="market-sale__layout">
           <div class="market-sale__main">
-            <%= render "market/copy_filters", filter: @filter, form: "sale-filter", search_id: "sale-search", wanted: @wanted.size %>
+            <%= render "market/copy_filters", filter: @filter, form: "sale-filter", search_id: "sale-search", wanted: @wanted.size, rarities: Game::Market::SoldRarities::RARITIES %>
             <%= render "market/sales/grid" %>
           </div>
           <div class="sale-form dock">
@@ -65,6 +64,7 @@
         </div>
       <% end %>
       <%= tag.form id: "sale-filter", action: @grid_path, method: :get, hidden: true, data: { turbo_frame: "sale-results" } %>
+      <%= render "shell/purchase_dialog", frame: "slot-purchase", target: "_top", loading: t("slot_purchases.dialog.loading") if @sale_slot %>
     <% end %>
   <% end %>
-</section>
+<% end %>

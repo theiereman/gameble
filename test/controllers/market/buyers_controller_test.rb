@@ -20,7 +20,7 @@ class Market::BuyersControllerTest < ActionDispatch::IntegrationTest
     open_market!(first_opened_at: 1.day.ago)
     @player = accounts_players(:player)
     @rare = catalog_card_seasons(:rare_card_one)
-    @common = catalog_card_seasons(:common_card_one)
+    @epic = catalog_card_seasons(:portal_one)
   end
 
   def want_by_goal(card_season, *players)
@@ -42,10 +42,10 @@ class Market::BuyersControllerTest < ActionDispatch::IntegrationTest
 
   test "the tab lists every wanted copy, buy orders first and framed, each a link to sell that edition, and the link to the filtered sale" do
     hold(@player, @rare.id, 2)
-    hold(@player, @common.id)
+    hold(@player, @epic.id)
     place(accounts_players(:administrator), @rare, 100)
     want_by_goal(@rare, accounts_players(:moderator))
-    want_by_goal(@common, accounts_players(:moderator))
+    want_by_goal(@epic, accounts_players(:moderator))
     sign_in(@player)
 
     get market_buyers_path(locale: :fr)
@@ -56,7 +56,7 @@ class Market::BuyersControllerTest < ActionDispatch::IntegrationTest
     assert_select ".market-screen__chips .tabs__tab--current .visually-hidden", "1 avec un ordre d'achat"
     tiles = css_select(".tabs__panel .wanted-panel__tile")
     assert_equal [ new_market_card_sale_path(locale: :fr, slug: @rare.card.slug, ref: ref(@rare)),
-      new_market_card_sale_path(locale: :fr, slug: @common.card.slug, ref: ref(@common)) ], tiles.map { it["href"] }
+      new_market_card_sale_path(locale: :fr, slug: @epic.card.slug, ref: ref(@epic)) ], tiles.map { it["href"] }
     assert_includes tiles.first["class"], "wanted-panel__tile--order"
     assert_not_includes tiles.last["class"], "wanted-panel__tile--order"
     assert_select tiles.first, ".wanted-panel__kind", "ORDRE D'ACHAT"
@@ -72,7 +72,7 @@ class Market::BuyersControllerTest < ActionDispatch::IntegrationTest
     assert_no_match(/(?:data-[a-z-]+|id|name|value|href)="[^"]*\b#{@rare.id}\b/, response.body)
   end
 
-  test "copies wanted only by goals are all listed but leave the chip without a badge" do
+  test "copies wanted only by goals are all listed, a Common or an Uncommon left out, and leave the chip without a badge" do
     %i[portal_one common_card_one uncommon_card_one rare_card_one legendary_card_one].each do |name|
       hold(@player, catalog_card_seasons(name).id)
       want_by_goal(catalog_card_seasons(name), accounts_players(:moderator))
@@ -81,15 +81,16 @@ class Market::BuyersControllerTest < ActionDispatch::IntegrationTest
 
     get market_buyers_path(locale: :en)
 
-    assert_select ".tabs__panel .wanted-panel__tile", 5
+    assert_equal %i[rare_card_one legendary_card_one portal_one].map { ref(catalog_card_seasons(it)) }, tile_refs(".tabs__panel .wanted-panel__tile")
+    assert_select ".wanted-panel__filters button[name=rarity]", text: /Common|Uncommon/, count: 0
     assert_select ".market-screen__chips .market-screen__badge", false
   end
 
   test "the kind filter keeps the buy orders or the goals, and the rarity filter one rarity, each keeping the other" do
     hold(@player, @rare.id)
-    hold(@player, @common.id)
+    hold(@player, @epic.id)
     place(accounts_players(:administrator), @rare, 100)
-    want_by_goal(@common, accounts_players(:moderator))
+    want_by_goal(@epic, accounts_players(:moderator))
     sign_in(@player)
 
     get market_buyers_path(locale: :en)
@@ -101,13 +102,13 @@ class Market::BuyersControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ ref(@rare) ], css_select(".wanted-panel__tile").map { Rack::Utils.parse_query(URI(it["href"]).query)["ref"] }
 
     get market_buyers_path(locale: :en, kind: "goals")
-    assert_equal [ ref(@common) ], css_select(".wanted-panel__tile").map { Rack::Utils.parse_query(URI(it["href"]).query)["ref"] }
+    assert_equal [ ref(@epic) ], css_select(".wanted-panel__tile").map { Rack::Utils.parse_query(URI(it["href"]).query)["ref"] }
     assert_select "form:has(button[name=rarity]) input[type=hidden][name=kind][value=goals]"
 
-    get market_buyers_path(locale: :en, kind: "orders", rarity: "common")
+    get market_buyers_path(locale: :en, kind: "orders", rarity: "epic")
     assert_select ".wanted-panel__tile", false
     assert_select ".empty-state", text: /None of your wanted cards matches these filters\./
-    assert_select "form:has(button[name=kind]) input[type=hidden][name=rarity][value=common]"
+    assert_select "form:has(button[name=kind]) input[type=hidden][name=rarity][value=epic]"
 
     get market_buyers_path(locale: :en, kind: "nonsense", rarity: "mythic")
     assert_select ".wanted-panel__tile", 2
@@ -115,18 +116,18 @@ class Market::BuyersControllerTest < ActionDispatch::IntegrationTest
 
   test "the copies filter keeps the editions held twice or three times or more, the other filters keeping it" do
     hold(@player, @rare.id, 3)
-    hold(@player, @common.id, 2)
-    uncommon = catalog_card_seasons(:uncommon_card_one)
-    hold(@player, uncommon.id)
-    [ @rare, @common, uncommon ].each { want_by_goal(it, accounts_players(:moderator)) }
+    hold(@player, @epic.id, 2)
+    legendary = catalog_card_seasons(:legendary_card_one)
+    hold(@player, legendary.id)
+    [ @rare, @epic, legendary ].each { want_by_goal(it, accounts_players(:moderator)) }
     sign_in(@player)
 
     get market_buyers_path(locale: :en)
     assert_select ".wanted-panel__filters button[name=copies][aria-pressed=true]", "All"
-    assert_equal [ ref(@common), ref(uncommon), ref(@rare) ].sort, tile_refs.sort
+    assert_equal [ ref(@epic), ref(legendary), ref(@rare) ].sort, tile_refs.sort
 
     get market_buyers_path(locale: :en, copies: "2")
-    assert_equal [ ref(@common), ref(@rare) ].sort, tile_refs.sort
+    assert_equal [ ref(@epic), ref(@rare) ].sort, tile_refs.sort
     assert_select "form:has(button[name=kind]) input[type=hidden][name=copies][value='2']"
     assert_select "form:has(button[name=rarity]) input[type=hidden][name=copies][value='2']"
 
@@ -139,8 +140,8 @@ class Market::BuyersControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "the copies filter stays hidden while every wanted edition is held once" do
-    hold(@player, @common.id)
-    want_by_goal(@common, accounts_players(:moderator))
+    hold(@player, @epic.id)
+    want_by_goal(@epic, accounts_players(:moderator))
     sign_in(@player)
 
     get market_buyers_path(locale: :en)
@@ -149,7 +150,7 @@ class Market::BuyersControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "with no wanted copy the tab draws its empty line and no see-all link" do
-    hold(@player, @common.id)
+    hold(@player, @epic.id)
     sign_in(@player)
 
     get market_buyers_path(locale: :fr)
@@ -163,18 +164,17 @@ class Market::BuyersControllerTest < ActionDispatch::IntegrationTest
   def tile_refs(selector = ".wanted-panel__tile") = css_select(selector).map { Rack::Utils.parse_query(URI(it["href"]).query)["ref"] }
 
   test "the list arrives a page at a time behind a next link, each next page appending its tiles once, the badge counting every buy order" do
-    ordered = %i[common_card_one uncommon_card_one rare_card_one].map { catalog_card_seasons(it) }
-    goals = %i[portal_one legendary_card_one].map { catalog_card_seasons(it) }
-    cards = ordered + goals
+    cards = [ @rare, @epic, catalog_card_seasons(:legendary_card_one) ]
     cards.each { hold(@player, it.id) }
-    ordered.each { place(accounts_players(:administrator), it, 100) }
-    goals.each { want_by_goal(it, accounts_players(:moderator)) }
+    place(accounts_players(:administrator), @rare, 100)
+    place(accounts_players(:administrator), @epic, 300)
+    want_by_goal(cards.last, accounts_players(:moderator))
     sign_in(@player)
 
-    with_row_page_size(2) do
+    with_row_page_size(1) do
       get market_buyers_path(locale: :en)
-      assert_select "#wanted-tiles .wanted-panel__tile", 2
-      assert_select ".market-screen__chips .tabs__tab--current .visually-hidden", "3 with a buy order"
+      assert_select "#wanted-tiles .wanted-panel__tile", 1
+      assert_select ".market-screen__chips .tabs__tab--current .visually-hidden", "2 with a buy order"
       assert_select "#wanted-pages[data-next-page-target=pages] a.button--link[rel=next][data-turbo-stream][href=?]",
         market_buyers_path(locale: :en, page: 2), "Load more"
       assert_select "[data-controller~=next-page][data-action~='focusout->next-page#focusLeft']"
@@ -182,7 +182,7 @@ class Market::BuyersControllerTest < ActionDispatch::IntegrationTest
 
       get market_buyers_path(locale: :en, page: 2), headers: ROW_PAGE_STREAM
       assert_equal Mime[:turbo_stream], response.media_type
-      assert_select "turbo-stream[action=append][target=wanted-tiles] .wanted-panel__tile", 2
+      assert_select "turbo-stream[action=append][target=wanted-tiles] .wanted-panel__tile", 1
       assert_select "turbo-stream[action=replace][target=wanted-pages] a[rel=next][href=?]", market_buyers_path(locale: :en, page: 3)
       shown += tile_refs
 
@@ -197,26 +197,26 @@ class Market::BuyersControllerTest < ActionDispatch::IntegrationTest
 
   test "the next link keeps both filters" do
     season, = publish_second_season(@player, held: [])
-    hold(@player, @common.id)
-    hold(@player, Catalog::CardSeason.find_by!(card_id: @common.card_id, season_id: season.id).id)
+    hold(@player, @epic.id)
+    hold(@player, Catalog::CardSeason.find_by!(card_id: @epic.card_id, season_id: season.id).id)
     hold(@player, @rare.id)
-    want_by_goal(@common, accounts_players(:moderator))
+    want_by_goal(@epic, accounts_players(:moderator))
     want_by_goal(@rare, accounts_players(:moderator))
     sign_in(@player)
 
     with_row_page_size(1) do
-      get market_buyers_path(locale: :en, kind: "goals", rarity: "common")
+      get market_buyers_path(locale: :en, kind: "goals", rarity: "epic")
       assert_select ".wanted-panel__tile", 1
-      assert_select "#wanted-pages a[rel=next][href^='/en/market/buyers?'][href*='kind=goals'][href*='rarity=common'][href*='page=2']"
+      assert_select "#wanted-pages a[rel=next][href^='/en/market/buyers?'][href*='kind=goals'][href*='rarity=epic'][href*='page=2']"
 
-      get market_buyers_path(locale: :en, kind: "goals", rarity: "common", page: 2), headers: ROW_PAGE_STREAM
+      get market_buyers_path(locale: :en, kind: "goals", rarity: "epic", page: 2), headers: ROW_PAGE_STREAM
       assert_select "turbo-stream[action=append][target=wanted-tiles] .wanted-panel__tile", 1
       assert_select "turbo-stream[action=replace][target=wanted-pages] a[rel=next]", false
     end
   end
 
   test "a page past the end appends nothing and a page not a number gives the first, never an error" do
-    %i[common_card_one uncommon_card_one rare_card_one].each do |name|
+    %i[portal_one legendary_card_one rare_card_one].each do |name|
       hold(@player, catalog_card_seasons(name).id)
       want_by_goal(catalog_card_seasons(name), accounts_players(:moderator))
     end

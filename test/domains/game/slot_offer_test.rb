@@ -10,6 +10,7 @@ class Game::SlotOfferTest < ActiveSupport::TestCase
 
     assert_equal Game::SlotOffer::Offer.new(kind: :goal, slot: 7, price: 1_200), Game::SlotOffer.call(:goal, limit: 6, used: 6)
     assert_equal 4, Game::SlotOffer.call(:deck, limit: 3, used: 4).slot
+    assert_equal Game::SlotOffer::Offer.new(kind: :sale, slot: 6, price: 500), Game::SlotOffer.call(:sale, limit: 5, used: 5)
   end
 
   test "under the limit, at the ceiling or before any settings version, nothing is offered" do

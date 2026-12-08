@@ -16,7 +16,7 @@ class Game::Market::WantedCopiesTest < ActiveSupport::TestCase
     @goal_seeker = accounts_players(:moderator)
     @buyer = accounts_players(:administrator)
     @rare = catalog_card_seasons(:rare_card_one)
-    @common = catalog_card_seasons(:common_card_one)
+    @epic = catalog_card_seasons(:portal_one)
   end
 
   def want_by_goal(player, card_season) = Game::Market::Wanted.insert_all([ { player_id: player.id, card_id: card_season.card_id, reason: "goal", rarities: nil } ])
@@ -81,9 +81,9 @@ class Game::Market::WantedCopiesTest < ActiveSupport::TestCase
 
   test "an only copy counts, a fully reserved one does not" do
     hold(@viewer, @rare.id, 1)
-    hold(@viewer, @common.id, 1, reserved: 1)
+    hold(@viewer, @epic.id, 1, reserved: 1)
     want_by_goal(@goal_seeker, @rare)
-    want_by_goal(@goal_seeker, @common)
+    want_by_goal(@goal_seeker, @epic)
 
     assert_equal [ ref(@rare) ], copies.map(&:ref)
   end
@@ -96,24 +96,34 @@ class Game::Market::WantedCopiesTest < ActiveSupport::TestCase
   end
 
   test "the most sought come first, then the best order, then the ref" do
-    uncommon = catalog_card_seasons(:uncommon_card_one)
-    portal = catalog_card_seasons(:portal_one)
-    [ @rare, @common, uncommon, portal ].each { hold(@viewer, it.id) }
+    legendary = catalog_card_seasons(:legendary_card_one)
+    season = Catalog::Season.create!(status: :published, number: 2, published_at: Time.current)
+    later = Catalog::CardSeason.find(Catalog::CardSeason.insert_all!([ { card_id: @rare.card_id, season_id: season.id, prestige_score: 0.7, rating: 80.0,
+      rarity: @rare.rarity_before_type_cast, number: @rare.number } ], returning: :id).rows.flatten.sole)
+    [ @rare, later, @epic, legendary ].each { hold(@viewer, it.id) }
     place(@buyer, @rare, 100)
-    place(@goal_seeker, uncommon, 200)
-    [ @goal_seeker, @buyer ].each { want_by_goal(it, @common) }
-    want_by_goal(@buyer, portal)
+    place(@goal_seeker, @epic, 300)
+    [ @goal_seeker, @buyer ].each { want_by_goal(it, legendary) }
 
-    assert_equal [ ref(@common), ref(uncommon), ref(@rare), ref(portal) ], copies.map(&:ref)
+    assert_equal [ ref(legendary), ref(@epic), ref(@rare), ref(later) ], copies.map(&:ref)
+  end
+
+  test "a Common or an Uncommon other players want is left out" do
+    [ catalog_card_seasons(:common_card_one), catalog_card_seasons(:uncommon_card_one) ].each do |edition|
+      hold(@viewer, edition.id)
+      want_by_goal(@goal_seeker, edition)
+    end
+
+    assert_empty copies
   end
 
   test "card_id keeps one card's editions" do
     hold(@viewer, @rare.id)
-    hold(@viewer, @common.id)
+    hold(@viewer, @epic.id)
     want_by_goal(@goal_seeker, @rare)
-    want_by_goal(@goal_seeker, @common)
+    want_by_goal(@goal_seeker, @epic)
 
-    assert_equal [ ref(@common) ], copies(card_id: @common.card_id).map(&:ref)
+    assert_equal [ ref(@epic) ], copies(card_id: @epic.card_id).map(&:ref)
   end
 
   test "nobody wanting anything and no player both give nothing" do
@@ -125,7 +135,7 @@ class Game::Market::WantedCopiesTest < ActiveSupport::TestCase
 
   test "the wanted filter keeps only the editions it is given, and asks for them in its params" do
     hold(@viewer, @rare.id)
-    hold(@viewer, @common.id)
+    hold(@viewer, @epic.id)
     filter = Game::Market::CopyFilter.new(wanted_ids: [ @rare.id ])
 
     assert_equal [ ref(@rare) ], Game::Market::SellableCopies.call(@viewer, locale: :en, filter:).map(&:ref)

@@ -103,35 +103,46 @@ class Game::Market::SellerListingsTest < ActiveSupport::TestCase
   end
 
   test "an unsold row offers a relist while it is the latest of its edition and a free copy exists" do
-    hold(@seller, @common.id, 1)
-    unsold = listing!(seller: @seller, card_season: @common, status: "unsold", ends_at: 1.day.ago, starting_price: 2_000)
+    hold(@seller, @rare.id, 1)
+    unsold = listing!(seller: @seller, card_season: @rare, status: "unsold", ends_at: 1.day.ago, starting_price: 2_000)
 
     offer = rows.ended.sole.relist
-    assert_equal [ "#{@common.card.slug}:#{@common.season.number}", 2_000 ], [ offer.ref, offer.start ]
+    assert_equal [ "#{@rare.card.slug}:#{@rare.season.number}", 2_000 ], [ offer.ref, offer.start ]
     assert_equal unsold.token, rows.ended.sole.token
   end
 
   test "no relist offer without a free copy" do
-    hold(@seller, @common.id, 1, reserved: 1)
-    listing!(seller: @seller, card_season: @common, status: "unsold", ends_at: 1.day.ago)
+    hold(@seller, @rare.id, 1, reserved: 1)
+    listing!(seller: @seller, card_season: @rare, status: "unsold", ends_at: 1.day.ago)
 
     assert_nil rows.ended.sole.relist
   end
 
   test "no relist offer on an older listing of the edition" do
-    hold(@seller, @common.id, 1)
-    older = listing!(seller: @seller, card_season: @common, status: "unsold", ends_at: 3.days.ago)
-    newer = listing!(seller: @seller, card_season: @common, status: "unsold", ends_at: 1.day.ago)
+    hold(@seller, @rare.id, 1)
+    older = listing!(seller: @seller, card_season: @rare, status: "unsold", ends_at: 3.days.ago)
+    newer = listing!(seller: @seller, card_season: @rare, status: "unsold", ends_at: 1.day.ago)
 
     by_token = rows.ended.index_by(&:token)
     assert_nil by_token.fetch(older.token).relist
     assert by_token.fetch(newer.token).relist
   end
 
+  test "no relist offer on an edition the market no longer sells" do
+    uncommon = catalog_card_seasons(:uncommon_card_one)
+    [ @common, uncommon ].each do |card_season|
+      hold(@seller, card_season.id, 1)
+      listing!(seller: @seller, card_season:, status: "unsold", ends_at: 1.day.ago)
+    end
+
+    assert_equal [ nil, nil ], rows.ended.map(&:relist)
+  end
+
   test "no relist offer on a sold, cancelled or withdrawn row" do
-    hold(@seller, @common.id, 1)
+    sold_editions = [ @rare, catalog_card_seasons(:portal_one), catalog_card_seasons(:legendary_card_one) ]
+    sold_editions.each { hold(@seller, it.id, 1) }
     %w[sold cancelled withdrawn].each_with_index do |status, index|
-      listing = listing!(seller: @seller, card_season: [ @common, @rare, catalog_card_seasons(:uncommon_card_one) ][index], status:, ends_at: 1.day.ago)
+      listing = listing!(seller: @seller, card_season: sold_editions[index], status:, ends_at: 1.day.ago)
       listing.update_columns(sold_at: 1.day.ago, final_price: 1_300) if status == "sold"
     end
 

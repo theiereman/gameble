@@ -14,8 +14,9 @@ class Game::Market::CardsToOrderTest < ActiveSupport::TestCase
 
   setup do
     @player = accounts_players(:player)
-    @seasons = %i[rare_card_one common_card_one uncommon_card_one portal_one].map { catalog_card_seasons(it) }
-    insert_set(@seasons.map(&:id), { complete: 4 })
+    @seasons = %i[rare_card_one common_card_one uncommon_card_one portal_one legendary_card_one].map { catalog_card_seasons(it) }
+    @rare, _common, _uncommon, @epic, @legendary = @seasons
+    insert_set(@seasons.map(&:id), { complete: 5 })
     Game::AddGoal.new.call(player: @player, kind: "theme", key: "roguelike").value!
     open_market!
     fund!(@player, 10_000)
@@ -25,22 +26,26 @@ class Game::Market::CardsToOrderTest < ActiveSupport::TestCase
 
   def titles = cards.values.sole.map(&:title)
 
-  test "the missing cards of each goal in set order, as card views by slug" do
-    hold(@player, @seasons.last.id)
+  test "the missing cards the market sells of each goal in set order, as card views by slug" do
+    hold(@player, @epic.id)
 
     assert_equal [ Game::Goal.sole.id ], cards.keys
-    assert_equal [ "Blue Depths", "Tin Soldier", "Green Hills" ], titles
-    assert_equal %w[blue-depths tin-soldier green-hills], cards.values.sole.map(&:id)
+    assert_equal [ "Blue Depths", "Golden Crown" ], titles
+    assert_equal %w[blue-depths golden-crown], cards.values.sole.map(&:id)
+  end
+
+  test "a missing card published only as a Common or an Uncommon is left out" do
+    assert_empty titles & [ "Tin Soldier", "Green Hills" ]
   end
 
   test "a card the player has an open order on is skipped; a served or cancelled order skips nothing" do
-    order!(@player, @seasons.first, 100)
-    order!(@player, @seasons.second, 100)
-      .update_columns(status: "served", seller_id: buyer!.id, served_card_season_id: @seasons.second.id, served_at: Time.current, average_after_sale: 100)
-    order!(@player, @seasons.third, 100).update_columns(status: "cancelled")
-    order!(buyer!.tap { fund!(it, 1_000) }, @seasons.last, 100)
+    order!(@player, @rare, 100)
+    order!(@player, @epic, 300)
+      .update_columns(status: "served", seller_id: buyer!.id, served_card_season_id: @epic.id, served_at: Time.current, average_after_sale: 300)
+    order!(@player, @legendary, 100).update_columns(status: "cancelled")
+    order!(buyer!.tap { fund!(it, 1_000) }, @epic, 300)
 
-    assert_equal [ "Tin Soldier", "Green Hills", "Portal" ], titles
+    assert_equal [ "Portal", "Golden Crown" ], titles
   end
 
   test "nothing while the market is suspended or was never opened, nor for a visitor" do

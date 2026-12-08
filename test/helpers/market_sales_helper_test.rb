@@ -49,6 +49,13 @@ class MarketSalesHelperTest < ActionView::TestCase
     assert_equal :form, sale_refusal_slot(:something_new)
   end
 
+  test "full sale slots land on the slots line, and on the form when that line is not drawn" do
+    assert_equal :slots, sale_refusal_slot(:sale_slots_full)
+    assert_equal :slots, sale_refusal_slot(:sale_slots_full, slots_drawn: true)
+    assert_equal :form, sale_refusal_slot(:sale_slots_full, slots_drawn: false)
+    assert_equal :grid, sale_refusal_slot(:copy_not_free, slots_drawn: false)
+  end
+
   test "every failure code of the operation has a message in both languages" do
     codes = %i[amounts_changed copy_not_free invalid_duration invalid_price market_busy
                market_closed no_rarity player_required stamp_not_covered start_below_minimum]

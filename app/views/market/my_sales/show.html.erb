@@ -11,7 +11,7 @@
   <% selling = @groups.in_progress.size %>
   <% with_offers = @groups.in_progress.count { !it.can_cancel && it.ends_at > Time.current } %>
   <p class="market-summary">
-    <span class="market-summary__lead"><%= t(".summary.selling", count: selling, number: number_with_delimiter(selling)) %><% if selling.positive? %><%= t(".summary.with_offers", count: with_offers, number: number_with_delimiter(with_offers)) %><% end %></span>
+    <span class="market-summary__lead"><%= t(".summary.selling", count: selling, number: number_with_delimiter(selling), limit: @sale_limit) %><% if selling.positive? %><%= t(".summary.with_offers", count: with_offers, number: number_with_delimiter(with_offers)) %><% end %></span>
   </p>
   <% @sections.each_with_index do |section, index| %>
     <%= render "market/my_sales/group", group: section.group, rows: section.rows, following: section.following, empty: section.empty, focus_heading: index.zero?, suspended: @suspended, count: selling %>

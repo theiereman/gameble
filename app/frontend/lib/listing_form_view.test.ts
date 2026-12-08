@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest"
-import { choose, setStart, start, validate, type Edition, type ListingState } from "./listing_form"
+import { setStart, start, validate, type Edition, type ListingState } from "./listing_form"
 import {
   fieldsViewOf,
   gridViewOf,
   refusalText,
+  slotOfferHref,
   statusOf,
   stepText,
   summaryViewOf,
@@ -18,7 +19,6 @@ const strings: ListingStrings = {
   minimumRefusal: "At least %{amount} for a %{rarity}.",
   opening: "With these orders, the auction starts at %{amount}, led by a buy order.",
   orderLeft: "The order at %{amount} stays open.",
-  orderWaiting: "A buy order is waiting for you: %{amount} PiCoins",
   stampShort: "You are short of %{amount} PiCoins for the stamp.",
   status: "You receive %{amount} PiCoins",
   step: "Step %{step} of 2",
@@ -35,7 +35,6 @@ const rare: Edition = {
   free: 1,
   minimum: 1_000,
   stamp: 500,
-  order: null,
   orders: [],
 }
 const common: Edition = { ...rare, ref: "beta:1", rarity: "common", rarityName: "common", minimum: 100, stamp: 50 }
@@ -112,7 +111,6 @@ describe("summary view", () => {
       commission: null,
       received: null,
       disabled: false,
-      primary: true,
       shortfall: null,
       status: "",
     })
@@ -124,23 +122,9 @@ describe("summary view", () => {
       commission: 130,
       received: 1_170,
       disabled: false,
-      primary: true,
       shortfall: null,
       status: "You receive 1,170 PiCoins",
     })
-  })
-
-  it("turns the listing button secondary and says the waiting order first when an order waits for the chosen edition", () => {
-    const waiting = start([{ ...rare, order: 2_500 }, common], 1_000, { start: "", duration: "24" }, "alpha:1", "wide")
-
-    expect(summaryViewOf(waiting, forms, wallet)).toMatchObject({
-      primary: false,
-      status: "A buy order is waiting for you: 2,500 PiCoins",
-    })
-    expect(summaryViewOf(setStart(waiting, "1300"), forms, wallet).status).toBe(
-      "A buy order is waiting for you: 2,500 PiCoins. You receive 1,170 PiCoins",
-    )
-    expect(summaryViewOf(choose(waiting, "beta:1"), forms, wallet)).toMatchObject({ primary: true, status: "" })
   })
 
   it("shows no figure and no status for an amount beyond the safe integers", () => {
@@ -168,6 +152,24 @@ describe("summary view", () => {
   it("writes the status in the player's locale", () => {
     expect(statusOf(1_170, { locale: "fr", strings })).toBe("You receive 1\u00A0170 PiCoins")
     expect(statusOf(null, forms)).toBe("")
+  })
+})
+
+describe("the slot offer's link", () => {
+  const offer = "https://gameble.test/en/slots/sales/11"
+
+  it("carries the chosen copy beside the parameters it already has", () => {
+    expect(slotOfferHref(offer, "alpha:1")).toBe(`${offer}?ref=alpha%3A1`)
+    expect(slotOfferHref(`${offer}?page=2`, "alpha:1")).toBe(`${offer}?page=2&ref=alpha%3A1`)
+  })
+
+  it("replaces the copy chosen before", () => {
+    expect(slotOfferHref(`${offer}?ref=alpha%3A1&page=2`, "beta:1")).toBe(`${offer}?ref=beta%3A1&page=2`)
+  })
+
+  it("drops the copy once none is chosen and keeps the other parameters", () => {
+    expect(slotOfferHref(`${offer}?ref=alpha%3A1&page=2`, null)).toBe(`${offer}?page=2`)
+    expect(slotOfferHref(offer, null)).toBe(offer)
   })
 })
 

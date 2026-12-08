@@ -25,10 +25,26 @@
   <% end %>
   <%= render "market/sales/refusal", slots: %i[form] unless @refusal_slot == :stamp %>
 
+  <% if @slots_full %>
+    <%= tag.p id: "sale-slots", class: "sale-summary__slots", role: ("alert" if @refusal_slot == :slots), tabindex: (-1 if @refusal_slot == :slots) do %>
+      <% if @sale_slot %>
+        <%= t("market.sales.new.slot_offer_html", limit: @sale_limit, price: render(PicoinAmountComponent.new(amount: @sale_slot.price))) %>
+      <% else %>
+        <%= Game::Market::ListCard.failure_message(:sale_slots_full) %>
+      <% end %>
+    <% end %>
+  <% end %>
   <p id="sale-rules" class="sale-summary__rules"><%= t("market.sales.new.rules") %></p>
   <div class="sale-summary__submit">
-    <%= render ButtonComponent.new(type: :submit, variant: (chosen && @orders[chosen.ref] ? :secondary : :primary), disabled: !@open, describedby: short ? "sale-short sale-rules" : "sale-rules") do %>
-      <%= t("market.sales.new.submit") %> · <%= render PicoinAmountComponent.new(amount: stamp, data: { listing_summary_target: "submitStamp" }) %>
+    <% if @sale_slot %>
+      <%= link_to t("market.sales.new.buy_slot", number: @sale_slot.slot), slot_purchase_opener_path(@sale_slot, { ref: @chosen_ref, card: @card_slug }.compact),
+            class: "button button--primary", aria: { haspopup: "dialog", describedby: "sale-slots" },
+            data: { action: "purchase-dialog#open", listing_summary_target: "slotOffer" } %>
+    <% else %>
+      <%= render ButtonComponent.new(type: :submit, disabled: !@open || @slots_full,
+            describedby: [ ("sale-short" if short), ("sale-slots" if @slots_full), "sale-rules" ].compact.join(" ")) do %>
+        <%= t("market.sales.new.submit") %> · <%= render PicoinAmountComponent.new(amount: stamp, data: { listing_summary_target: "submitStamp" }) %>
+      <% end %>
     <% end %>
   </div>
   <p class="visually-hidden" role="status" aria-live="polite" data-listing-summary-target="status"></p>

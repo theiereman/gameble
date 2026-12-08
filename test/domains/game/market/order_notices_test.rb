@@ -4,12 +4,14 @@ require_relative "../../../support/holdings"
 require_relative "../../../support/market"
 require_relative "../../../support/market_auctions"
 require_relative "../../../support/market_orders"
+require_relative "../../../support/market_sales"
 
 class Game::Market::OrderNoticesTest < ActiveSupport::TestCase
   include GameSets
   include Holdings
   include MarketAuctions
   include MarketOrders
+  include MarketSales
   include MarketSettings
 
   setup do
@@ -18,12 +20,9 @@ class Game::Market::OrderNoticesTest < ActiveSupport::TestCase
     @other_seller = accounts_players(:administrator)
     @settings = open_market!
     @rare = catalog_card_seasons(:rare_card_one)
-    @uncommon = catalog_card_seasons(:uncommon_card_one)
     [ @seller, @buyer, @other_seller ].each { fund!(it, 10_000) }
     hold(@seller, @rare.id, 3)
     hold(@other_seller, @rare.id, 1)
-    hold(@other_seller, @uncommon.id, 1)
-    hold(@seller, @uncommon.id, 1)
   end
 
   def place!(card_season, price, player: @buyer)
@@ -35,10 +34,6 @@ class Game::Market::OrderNoticesTest < ActiveSupport::TestCase
   def list(card_season = @rare, starting_price:, seller: @seller)
     Game::Market::ListCard.new.call(player: seller, card_season_id: card_season.id, starting_price:, duration_hours: 24, settings_token: @settings.token)
       .value!
-  end
-
-  def sell!(order, seller: @seller, card_season: @uncommon)
-    Game::Market::SellToOrder.new.call(player: seller, card_season_id: card_season.id, order_token: order.token, settings_token: @settings.token).value!
   end
 
   def notices(kind) = Game::Market::Notice.where(player_id: @buyer.id, kind:)
@@ -116,21 +111,20 @@ class Game::Market::OrderNoticesTest < ActiveSupport::TestCase
   end
 
   test "a served order forgets its listing above and notices the price paid" do
-    order = place!(@uncommon, 100)
-    list(@uncommon, starting_price: 150)
+    order = place!(@rare, 100)
+    list(starting_price: 150)
 
-    sell!(order, seller: @other_seller)
+    serve!(order, @rare, seller: @other_seller)
 
     assert_empty notices("listed_above_order")
     assert_equal [ [ order.id, 100, nil ] ], notices("order_served").pluck(:order_id, :amount, :listing_id)
   end
 
   test "an order served from the Confier table notices its buyer and the table's listings notice the others" do
-    order = place!(@uncommon, 100)
-    list(@uncommon, starting_price: 150)
-    lines = [ { card_season_id: @uncommon.id, copies: 1, choice: "order", order_tokens: [ order.token ] } ]
+    order = place!(@rare, 100)
+    list(starting_price: 150)
 
-    Game::Market::ApplyWantedChoices.new.call(player: @other_seller, lines:, settings_token: @settings.token).value!
+    serve_from_table!({ @rare => order }, seller: @other_seller)
 
     assert_empty notices("listed_above_order")
     assert_equal [ order.id ], notices("order_served").pluck(:order_id)

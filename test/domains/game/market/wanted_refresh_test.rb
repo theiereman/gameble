@@ -82,9 +82,9 @@ class Game::Market::WantedRefreshTest < ActiveSupport::TestCase
   end
 
   test "a placed order wants its game at the rarities it reaches, a cancelled one no more" do
-    order = place_order(@player, @common, @settings.minimum_price_common)
+    order = place_order(@player, @rare, @settings.minimum_price_rare)
 
-    assert_equal [ [ @common.card_id, "order", [ 1 ] ] ], rows
+    assert_equal [ [ @rare.card_id, "order", [ 3 ] ] ], rows
     assert_fresh(@player)
 
     Game::Market::CancelOrder.new.call(player: @player, order_id: order.id).value!
@@ -93,12 +93,12 @@ class Game::Market::WantedRefreshTest < ActiveSupport::TestCase
   end
 
   test "a repriced order still wants its game at the one rarity it is published at" do
-    order = place_order(@player, @common, @settings.minimum_price_common)
+    order = place_order(@player, @rare, @settings.minimum_price_rare)
     rows
 
-    Game::Market::RepriceOrder.new.call(player: @player, order_id: order.id, price: @settings.minimum_price_uncommon, settings_token: @settings.token).value!
+    Game::Market::RepriceOrder.new.call(player: @player, order_id: order.id, price: @settings.minimum_price_epic, settings_token: @settings.token).value!
 
-    assert_equal [ [ @common.card_id, "order", [ 1 ] ] ], rows
+    assert_equal [ [ @rare.card_id, "order", [ 3 ] ] ], rows
     assert_fresh(@player)
   end
 
@@ -110,34 +110,17 @@ class Game::Market::WantedRefreshTest < ActiveSupport::TestCase
     assert_fresh(@player)
   end
 
-  test "a sale to an order refreshes both players, the buyer's completed goal dropped first" do
-    insert_set([ @uncommon.id ], { complete: 1 }, key: "solo", params: { "theme" => "solo" })
-    hold(@player, @uncommon.id)
-    aim(@player)
-    aim(@other, key: "solo")
-    order = place_order(@other, @uncommon, 900)
-
-    Game::Market::SellToOrder.new.call(player: @player, card_season_id: @uncommon.id, order_token: order.token, settings_token: @settings.token).value!
-
-    assert_empty Game::Goal.where(player_id: @other.id)
-    assert_empty rows(@other)
-    assert_equal goal_rows(@common, @rare), rows(@player)
-    assert_fresh(@player, @other)
-  end
-
-  test "applied wanted choices refresh the seller and each buyer" do
+  test "applied wanted choices refresh the seller" do
     insert_set([ @common.id, @uncommon.id ], { complete: 2 }, key: "pair", params: { "theme" => "pair" })
     hold(@player, @uncommon.id)
     aim(@player, key: "pair")
-    aim(@other, key: "pair")
-    order = place_order(@other, @uncommon, 900)
-    line = { card_season_id: @uncommon.id, copies: 1, choice: "order", order_tokens: [ order.token ] }
+    assert_equal [ goal_row(@common) ], rows
+    line = { card_season_id: @uncommon.id, copies: 1, choice: "entrust" }
 
     Game::Market::ApplyWantedChoices.new.call(player: @player, lines: [ line ], settings_token: @settings.token).value!
 
     assert_equal goal_rows(@common, @uncommon), rows(@player)
-    assert_equal [ goal_row(@common) ], rows(@other)
-    assert_fresh(@player, @other)
+    assert_fresh(@player)
   end
 
   test "a wanted-table auction that converts an order refreshes the order's owner, whose order row goes" do
@@ -149,20 +132,6 @@ class Game::Market::WantedRefreshTest < ActiveSupport::TestCase
     Game::Market::ApplyWantedChoices.new.call(player: @player, lines: [ line ], settings_token: @settings.token).value!
 
     assert_not_includes rows(@other).map(&:second), "order"
-    assert_fresh(@player, @other)
-  end
-
-  test "a wanted-table sale that completes the buyer's goal drops it and its rows" do
-    insert_set([ @uncommon.id ], { complete: 1 }, key: "solo", params: { "theme" => "solo" })
-    hold(@player, @uncommon.id)
-    aim(@other, key: "solo")
-    order = place_order(@other, @uncommon, 900)
-    line = { card_season_id: @uncommon.id, copies: 1, choice: "order", order_tokens: [ order.token ] }
-
-    Game::Market::ApplyWantedChoices.new.call(player: @player, lines: [ line ], settings_token: @settings.token).value!
-
-    assert_empty Game::Goal.where(player_id: @other.id)
-    assert_empty rows(@other)
     assert_fresh(@player, @other)
   end
 
@@ -306,7 +275,7 @@ class Game::Market::WantedRefreshTest < ActiveSupport::TestCase
 
   [ [ Game::Market::OrderExpired, "expired" ], [ Game::Market::OrderWithdrawn, "withdrawn" ] ].each do |event, status|
     test "an order #{status} wants its game no more" do
-      order = place_order(@player, @common, @settings.minimum_price_common)
+      order = place_order(@player, @rare, @settings.minimum_price_rare)
       order.update!(status:)
 
       publish_locked(event.about(order), @player)

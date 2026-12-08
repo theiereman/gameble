@@ -68,15 +68,15 @@ class MarketPushNoticeJobTest < ActiveJob::TestCase
   end
 
   test "a listing over orders pushes the leading owner and the beaten one, each to their own devices" do
-    uncommon = catalog_card_seasons(:uncommon_card_one)
+    rare = catalog_card_seasons(:rare_card_one)
     settings = Game::Market::CurrentSettings.call
-    hold(@seller, uncommon.id, 1)
+    hold(@seller, rare.id, 1)
     [ @seller, @outbid, @bidder ].each { fund!(it, 1_000) }
-    order!(@outbid, uncommon, 400)
-    order!(@bidder, uncommon, 350)
+    order!(@outbid, rare, 400)
+    order!(@bidder, rare, 350)
     Accounts::RegisterPushDevice.new.call(player: @bidder, platform: "apple", token: "bidder-phone", locale: "en").value!
 
-    assert Game::Market::ListCard.new.call(player: @seller, card_season_id: uncommon.id, starting_price: 300, duration_hours: 24, settings_token: settings.token).success?
+    assert Game::Market::ListCard.new.call(player: @seller, card_season_id: rare.id, starting_price: 300, duration_hours: 24, settings_token: settings.token).success?
 
     jobs = enqueued_jobs.select { it[:job] == MarketPushNoticeJob }
     assert_equal 1, jobs.size

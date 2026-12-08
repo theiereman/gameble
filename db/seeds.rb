@@ -101,8 +101,9 @@ if Rails.env.development? && Catalog::PublishedSeason.call
   end
 end
 
-# Development only: a few fake players list a copy each, so the market screen has tiles. A seller with too few PiCoins first entrusts a
-# spare copy; one who still cannot pay the stamp, or has no spare copy, is skipped, and a card already listed is never listed twice.
+# Development only: a few fake players list a copy each, of a rarity the market sells, so the market screen has tiles. A seller with too
+# few PiCoins first entrusts a spare copy; one who still cannot pay the stamp, or has no spare copy, is skipped, and a card already listed
+# is never listed twice.
 if Rails.env.development? && Game::Market::MarketState.call.open?
   settings = Game::Market::CurrentSettings.call
   durations = [ settings.duration_short_hours, settings.duration_medium_hours, settings.duration_long_hours ]
@@ -114,7 +115,7 @@ if Rails.env.development? && Game::Market::MarketState.call.open?
     rarities = Catalog::CardSeason.where(id: held.map(&:first)).where.not(rarity: nil).pluck(:id, :rarity).to_h
     copies = held.filter_map { |id, free| copy_of.new(id, rarities[id].to_sym, free) if rarities[id] }
     already = Game::Market::Listing.open_now.where(seller_id: player.id).pluck(:card_season_id)
-    offered = copies.find { !already.include?(it.card_season_id) }
+    offered = copies.find { Game::Market::SoldRarities.rarity?(it.rarity) && !already.include?(it.card_season_id) }
     spare = copies.find { |copy| copy.free >= (copy == offered ? 2 : 1) }
     next false unless offered && spare
 
@@ -131,18 +132,19 @@ if Rails.env.development? && Game::Market::MarketState.call.open?
   puts "Listed #{listed} copies on the market."
 end
 
-# Development only: two fake players each place a buy order, at the lowest minimum, on a published card they hold in no edition.
+# Development only: two fake players each place a buy order on a card published at Rare or above that they hold in no edition, at the
+# minimum of the lowest rarity the market sells it at.
 # A player who already has an open order, or cannot pay, is skipped.
 if Rails.env.development? && Game::Market::MarketState.call.open?
   settings = Game::Market::CurrentSettings.call
-  lowest = Game::Market::SettingsRules::RARITIES.map { settings.minimum_price(it) }.min
   placed = DevSignInsController::FAKE_PLAYER_COUNT.times.to_a.drop(1).first(2).count do |number|
     player = Accounts::SignIn.new.call(steam_id: DevSignInsController.steam_id(number), persona_name: DevSignInsController.persona_name(number)).value!
     next false if Game::Market::Order.where(player_id: player.id, status: "open").exists?
 
     held = Catalog::CardSeason.where(id: Game::Holding.where(player_id: player.id).where("quantity > 0").select(:card_season_id)).select(:card_id)
-    card_id = Catalog::PublishedCardIds.within(Catalog::Card.where.not(id: held).limit(50).pluck(:id)).first
-    card_id && Game::Market::PlaceOrder.new.call(player:, card_id:, price: lowest, settings_token: settings.token).success?
+    sold_cards = Catalog::CardSeason.where(rarity: Game::Market::SoldRarities.tiers).where.not(card_id: held).limit(50).pluck(:card_id)
+    card_id, sold = Game::Market::SoldRarities.of_cards(sold_cards).first
+    card_id && Game::Market::PlaceOrder.new.call(player:, card_id:, price: settings.minimum_price(sold.first), settings_token: settings.token).success?
   end
   puts "Placed #{placed} buy orders on the market."
 end

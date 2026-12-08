@@ -111,6 +111,37 @@ class MarketSalesSystemTest < ApplicationSystemTestCase
     assert_equal 19_345_678, Game::Market::Listing.where(seller_id: @seller.id).last.starting_price
   end
 
+  test "a seller at five open sales buys the sixth slot from the sale form, comes back to the copy chosen and lists it" do
+    hold(@seller, @rare.id, 2)
+    5.times { listing!(seller: @seller, card_season: @common, hours: 5) }
+    sign_in_through_the_site(@seller)
+
+    visit new_market_sale_path(locale: :en, ref: "blue-depths:1")
+    assert_selector ".sale-cell[aria-selected=true]", text: "Blue Depths"
+    assert_selector "#sale-slots", text: /Your 5 sale slots are taken: a sale that ends frees one, and the next slot costs\s+500\s*\./
+    assert_no_button "PUT UP FOR SALE"
+    click_on "GET SLOT 6"
+    within "dialog#slot-purchase-dialog" do
+      assert_selector "h2", text: "A 6TH SALE SLOT?"
+      click_on "BUY · 500"
+    end
+
+    assert_selector ".balance-chip--bar .balance-chip__available[aria-label='49,500 PiCoins']"
+    assert_current_path new_market_sale_path(locale: :en, ref: "blue-depths:1")
+    assert_selector ".sale-cell[aria-selected=true]", text: "Blue Depths"
+    assert_no_selector "#sale-slots"
+    fill_in "starting_price", with: "100"
+    click_button "PUT UP FOR SALE"
+
+    assert_selector "h1#market-listing-heading", text: "Blue Depths"
+    assert_equal [ 6, 6 ], [ Game::Market::OpenSales.call(@seller), Game::Capacity.limit(@seller, :sale) ]
+    assert_equal 49_480, Game::Market::Balance.call(@seller).available
+
+    visit new_market_sale_path(locale: :en)
+    assert_selector "#sale-slots", text: /Your 6 sale slots are taken: a sale that ends frees one, and the next slot costs\s+1,000\s*\./
+    assert_link "GET SLOT 7"
+  end
+
   test "a late bid makes the cancel refuse with the Copy deck line" do
     hold(@seller, @common.id, 1, reserved: 1)
     listing = listing!(seller: @seller, card_season: @common, starting_price: 20_000)

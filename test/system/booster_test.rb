@@ -255,6 +255,22 @@ class BoosterTest < ApplicationSystemTestCase
     assert_equal 0, Game::Market::Listing.count
   end
 
+  test "with the market open, a revealed Common or Uncommon is entrusted from under it and never sold, a Rare offering both" do
+    open_market!(first_opened_at: 1.day.ago)
+    open_screen(card_ids(:common_card_one, :uncommon_card_one, :rare_card_one, :portal_one, :common_card_one))
+    open_canister
+    assert_dealt(5)
+
+    [ 1, 2, 3 ].each do |slot|
+      find(hit(slot)).click
+      assert_selector "#{card(slot)}[data-revealed] .booster-card__entrust"
+    end
+
+    assert_no_selector "#{card(1)} .booster-card__sell", visible: :all
+    assert_no_selector "#{card(2)} .booster-card__sell", visible: :all
+    assert_equal "Sell Blue Depths on the market", find("#{card(3)} .booster-card__sell")["aria-label"]
+  end
+
   test "with the market closed, a revealed card offers only the repost" do
     close_market!(first_opened_at: 1.day.ago)
     open_screen(card_ids(:common_card_one, :uncommon_card_one, :rare_card_one, :portal_one, :common_card_one))

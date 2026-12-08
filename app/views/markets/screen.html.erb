@@ -19,7 +19,7 @@
 <% end %>
 
 <% if @listings.rows.empty? %>
-  <%= render "markets/empty", filters: @filters, sort: @sort, searched: @searched, buyable: @buyable %>
+  <%= render "markets/empty", filters: @filters, sort: @sort, searched: @searched, orderable: @orderable, buyable: @buyable %>
 <% else %>
   <h2 class="market-screen__section">
     <%= @filters.any? ? t(".found_heading") : t(".all_heading") %>

@@ -27,7 +27,7 @@ class LibraryGoalOrdersTest < ActionDispatch::IntegrationTest
 
   setup do
     @player = accounts_players(:player)
-    @seasons = %i[rare_card_one common_card_one uncommon_card_one portal_one].map { catalog_card_seasons(it) }
+    @seasons = %i[rare_card_one portal_one legendary_card_one common_card_one].map { catalog_card_seasons(it) }
     open_market!(first_opened_at: 1.day.ago)
     fund!(@player, 10_000)
   end
@@ -42,7 +42,7 @@ class LibraryGoalOrdersTest < ActionDispatch::IntegrationTest
 
   def orders_link = "#set-album-goal .goal-control__buttons a.button.button--secondary.button--small:not(.goal-button)"
 
-  test "after a goal's row, its line names the first two cards to order, each a link to its order form, then how many more" do
+  test "after a goal's row, its line names the first two cards to order, each a link to its order form, then how many more, a Common never counted" do
     roguelike
     add(kind: "studio", key: "valve")
     add(kind: "theme", key: "roguelike")
@@ -51,9 +51,9 @@ class LibraryGoalOrdersTest < ActionDispatch::IntegrationTest
     get library_path(locale: :fr)
 
     roguelike_line = line(1)
-    assert_equal "4 cartes à commander : Profondeurs bleues · Soldat de plomb · + 2", roguelike_line.text
+    assert_equal "3 cartes à commander : Profondeurs bleues · Portal · + 1", roguelike_line.text
     assert_equal [ [ new_market_card_order_path(locale: :fr, slug: "blue-depths"), "Passer un ordre sur Profondeurs bleues, objectif 2 : Roguelike" ],
-      [ new_market_card_order_path(locale: :fr, slug: "tin-soldier"), "Passer un ordre sur Soldat de plomb, objectif 2 : Roguelike" ] ],
+      [ new_market_card_order_path(locale: :fr, slug: "portal"), "Passer un ordre sur Portal, objectif 2 : Roguelike" ] ],
       roguelike_line.css("a").map { [ it["href"], it["aria-label"] ] }
     assert_select "[style]", false
   end
@@ -65,7 +65,7 @@ class LibraryGoalOrdersTest < ActionDispatch::IntegrationTest
 
     order!(@player, @seasons.first, 100)
     get library_path(locale: :en)
-    assert_equal "1 card to order: Tin Soldier", line.text
+    assert_equal "1 card to order: Portal", line.text
 
     order!(@player, @seasons.second, 100)
     get library_path(locale: :en)
@@ -97,7 +97,7 @@ class LibraryGoalOrdersTest < ActionDispatch::IntegrationTest
 
     assert_select ".set-album__actions #set-album-goal .goal-control__buttons > form.button-form button.goal-button", /Objectif 1 · Retirer/
     assert_select "#set-album-goal .goal-control__buttons > .button-form + a[href=?][aria-label=?]",
-      new_market_card_order_path(locale: :fr, slug: "tin-soldier", goal: 1, of: 3), "Passer des ordres, 3 cartes manquantes", text: "Passer des ordres · 3"
+      new_market_card_order_path(locale: :fr, slug: "portal", goal: 1, of: 2), "Passer des ordres, 2 cartes manquantes", text: "Passer des ordres · 2"
     assert_select "#set-album-heading:not([autofocus])"
   end
 
@@ -117,7 +117,7 @@ class LibraryGoalOrdersTest < ActionDispatch::IntegrationTest
   end
 
   test "a custom set's goal album holds the orders link too" do
-    custom_set = create_custom_set(@player)
+    custom_set = create_custom_set(@player, card_ids: fixture_card_ids.last(3))
     add(custom_set: custom_set.token)
     sign_in(@player)
 
@@ -131,7 +131,7 @@ class LibraryGoalOrdersTest < ActionDispatch::IntegrationTest
     sign_in(@player)
 
     post library_goals_path(locale: :fr), params: { kind: "theme", key: "roguelike" }, headers: STREAM
-    assert_equal "Passer des ordres · 4", control.css(orders_link).sole.text.squish
+    assert_equal "Passer des ordres · 3", control.css(orders_link).sole.text.squish
 
     delete library_goals_path(locale: :fr), params: { kind: "theme", key: "roguelike" }, headers: STREAM
     assert_empty control.css("#set-album-goal a")

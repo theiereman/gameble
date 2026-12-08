@@ -25,13 +25,13 @@ class MarketWantedPanelTest < ActionDispatch::IntegrationTest
   def buyers_chip = css_select(".market-screen__chips .tabs__tab").last
 
   test "every tab ends on RECHERCHÉES, its badge counting the copies a buy order can take, not those only a goal wants" do
-    %i[rare_card_one common_card_one uncommon_card_one].each do |name|
+    %i[rare_card_one portal_one legendary_card_one].each do |name|
       hold(@player, catalog_card_seasons(name).id)
       want_by_goal(catalog_card_seasons(name), accounts_players(:moderator))
     end
     buyer = accounts_players(:administrator)
     fund!(buyer, 1_000)
-    %i[rare_card_one common_card_one].each { order!(buyer, catalog_card_seasons(it), 100) }
+    { rare_card_one: 100, portal_one: 300 }.each { |name, price| order!(buyer, catalog_card_seasons(name), price) }
     Game::Market::RebuildWanted.new.call(player: buyer).value!
     sign_in(@player)
 

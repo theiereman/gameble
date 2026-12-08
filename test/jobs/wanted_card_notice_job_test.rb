@@ -13,7 +13,7 @@ class WantedCardNoticeJobTest < ActiveJob::TestCase
   setup do
     @seller = accounts_players(:player)
     @wanting = accounts_players(:moderator)
-    @card = catalog_card_seasons(:common_card_one)
+    @card = catalog_card_seasons(:rare_card_one)
     @settings = open_market!
     Game::Market::Ledger.post(Game::Market::Mint.credit(player_id: @seller.id, amount: 1_000, settings_id: @settings.id))
     hold(@seller, @card.id, 2)
@@ -22,7 +22,7 @@ class WantedCardNoticeJobTest < ActiveJob::TestCase
     @phone = Accounts::RegisterPushDevice.new.call(player: @wanting, platform: "apple", token: "wanting-phone", locale: "en").value!
   end
 
-  def list = Game::Market::ListCard.new.call(player: @seller, card_season_id: @card.id, starting_price: @settings.minimum_price_common,
+  def list = Game::Market::ListCard.new.call(player: @seller, card_season_id: @card.id, starting_price: @settings.minimum_price_rare,
     duration_hours: 24, settings_token: @settings.token).value!
 
   def pushes = enqueued_jobs.select { it[:job] == ApplicationPushNotificationJob }
@@ -43,7 +43,7 @@ class WantedCardNoticeJobTest < ActiveJob::TestCase
   end
 
   test "the listings of a Confier validation each enqueue the wanted notice" do
-    lines = [ { card_season_id: @card.id, copies: 2, choice: "auction", starting_price: @settings.minimum_price_common, duration_hours: 24 } ]
+    lines = [ { card_season_id: @card.id, copies: 2, choice: "auction", starting_price: @settings.minimum_price_rare, duration_hours: 24 } ]
 
     applied = Game::Market::ApplyWantedChoices.new.call(player: @seller, lines:, settings_token: @settings.token).value!
 

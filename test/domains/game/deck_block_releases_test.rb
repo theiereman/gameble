@@ -34,8 +34,8 @@ class Game::DeckBlockReleasesTest < ActiveSupport::TestCase
   def list
     settings = open_market!(first_opened_at: 1.day.ago)
     fund!(@player, 1_000_000)
-    rarity = Catalog::CardSeason.where(id: @card).pick(:rarity).to_sym
-    Game::Market::ListCard.new.call(player: @player, card_season_id: @card, starting_price: settings.minimum_price(rarity),
+    Catalog::CardSeason.where(id: @card).update_all(rarity: Catalog::Rarity::TIERS.key(:rare))
+    Game::Market::ListCard.new.call(player: @player, card_season_id: @card, starting_price: settings.minimum_price(:rare),
       duration_hours: settings.duration_short_hours, settings_token: settings.token).value!
   end
 

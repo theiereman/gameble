@@ -1,6 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
-import { writeChecked, writeDisabled, writeHidden, writeText, writeValue } from "../lib/dom_writes"
-import { t, type Template } from "../lib/i18n"
+import { writeChecked, writeDisabled, writeHidden, writeValue } from "../lib/dom_writes"
+import type { Template } from "../lib/i18n"
 import { picoins } from "../lib/picoins"
 import {
   choose,
@@ -19,19 +19,15 @@ import type WantedDockController from "./wanted_dock_controller"
 
 export type WantedStrings = {
   amount: string
-  changedTo: string
-  choiceOrder: string
-  choiceAuction: string
-  choiceEntrust: string
-  sales: Template
   entrusted: Template
   listed: Template
   allEntrust: string
   status: string
   overCap: Template
+  overSlots: Template
 }
 
-const CHOICES: readonly Choice[] = ["order", "auction", "entrust"]
+const CHOICES: readonly Choice[] = ["auction", "entrust"]
 
 function lineFrom(element: HTMLElement): WantedLine {
   const data = element.dataset
@@ -44,8 +40,6 @@ function lineFrom(element: HTMLElement): WantedLine {
     stamp: Number(data.stamp),
     average: data.average ? Number(data.average) : null,
     orders: (data.orders ?? "").split(",").filter(Boolean).map(Number),
-    direct: data.direct === "true",
-    changed: data.changed === "true",
   }
 }
 
@@ -71,6 +65,7 @@ export default class WantedTableController extends Controller<HTMLFormElement> {
     capLeft: Number,
     available: Number,
     basisPoints: Number,
+    saleRoom: Number,
     strings: Object,
     focus: String,
   }
@@ -81,6 +76,7 @@ export default class WantedTableController extends Controller<HTMLFormElement> {
   declare readonly capLeftValue: number
   declare readonly availableValue: number
   declare readonly basisPointsValue: number
+  declare readonly saleRoomValue: number
   declare readonly stringsValue: WantedStrings
   declare readonly focusValue: string
   declare readonly hasWantedDockOutlet: boolean
@@ -110,6 +106,7 @@ export default class WantedTableController extends Controller<HTMLFormElement> {
         capLeft: this.capLeftValue,
         basisPoints: this.basisPointsValue,
         available: this.availableValue,
+        saleRoom: this.saleRoomValue,
       }),
     )
     document.addEventListener("keydown", this.guardEscape, true)
@@ -192,23 +189,9 @@ export default class WantedTableController extends Controller<HTMLFormElement> {
     const startField = line.querySelector<HTMLInputElement>("[data-wanted-table-target~='start']")
     if (drawing && startField && startField.value.trim() === "" && picked.start !== "")
       writeValue(startField, picoins(Number(picked.start), { locale: this.localeValue }))
-    if (drawing && line.dataset.changed === "true" && picked.choice !== null)
-      writeText(
-        line.querySelector(".wanted-line__changed-to"),
-        t(this.stringsValue.changedTo, { choice: this.choiceName(picked.choice) }),
-      )
   }
 
-  private choiceName(choice: Choice): string {
-    const strings = this.stringsValue
-    return choice === "order"
-      ? strings.choiceOrder
-      : choice === "auction"
-        ? strings.choiceAuction
-        : strings.choiceEntrust
-  }
-
-  // On arrival the heading takes focus; after a refusal, the first changed group or invalid field the server named.
+  // On arrival the heading takes focus; after a refusal, the first invalid field the server named.
   private focusOnArrival(): void {
     const target = this.focusValue ? document.getElementById(this.focusValue) : null
     if (!target) return

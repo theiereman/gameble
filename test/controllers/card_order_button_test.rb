@@ -14,9 +14,9 @@ class CardOrderButtonTest < ActionDispatch::IntegrationTest
     open_market!(first_opened_at: 1.day.ago)
     sign_in(accounts_players(:moderator))
 
-    get card_path(locale: :en, slug: "tin-soldier")
+    get card_path(locale: :en, slug: "blue-depths")
 
-    assert_equal [ new_market_card_order_path(locale: :en, slug: "tin-soldier", from: "card") ], order_buttons.map { it["href"] }
+    assert_equal [ new_market_card_order_path(locale: :en, slug: "blue-depths", from: "card") ], order_buttons.map { it["href"] }
     assert_equal 1, css_select(".card-detail .button--primary").size
     assert_equal "Place an order", css_select(".card-detail__market .button").first.text.strip
   end
@@ -27,25 +27,42 @@ class CardOrderButtonTest < ActionDispatch::IntegrationTest
     friend = accounts_players(:administrator)
     low, high = [ player.id, friend.id ].minmax
     Game::Friendship.create!(low_player_id: low, high_player_id: high)
-    hold(friend, catalog_card_seasons(:common_card_one).id, 1)
+    hold(friend, catalog_card_seasons(:rare_card_one).id, 1)
     sign_in(player)
 
-    get card_path(locale: :en, slug: "tin-soldier")
+    get card_path(locale: :en, slug: "blue-depths")
 
     assert_select ".card-trade__row .button--secondary", 1
     assert_equal 1, css_select(".card-detail .button--primary").size
   end
 
+  test "a card published only below Rare draws no order button, for a player or a visitor browsing a set" do
+    open_market!(first_opened_at: 1.day.ago)
+    set_id = Catalog::Set.insert_all!([ { season_id: catalog_seasons(:one).id, kind: "theme", key: "puzzle", params: { "theme" => "puzzle" } } ],
+      returning: :id).rows.flatten.first
+    Catalog::SetMembership.insert_all!([ { set_id:, card_season_id: catalog_card_seasons(:uncommon_card_one).id, position: 1 } ])
+
+    get card_season_path(locale: :en, slug: "green-hills", number: 1, set_kind: "theme", set_key: "puzzle")
+    assert_response :success
+    assert_select ".card-detail__market .button", text: "Place an order", count: 0
+
+    sign_in(accounts_players(:moderator))
+    get card_path(locale: :en, slug: "tin-soldier")
+    assert_response :success
+    assert_empty order_buttons
+    assert_select ".card-detail a[href*='/market/order/']", 0
+  end
+
   test "a holder, a closed market and a suspended one draw no order button" do
     player = accounts_players(:moderator)
-    hold(player, catalog_card_seasons(:common_card_one).id, 1)
+    hold(player, catalog_card_seasons(:rare_card_one).id, 1)
     sign_in(player)
     open_market!(first_opened_at: 1.day.ago)
-    get card_path(locale: :en, slug: "tin-soldier")
+    get card_path(locale: :en, slug: "blue-depths")
     assert_empty order_buttons
 
     close_market!(first_opened_at: 1.day.ago)
-    get card_path(locale: :en, slug: "green-hills")
+    get card_path(locale: :en, slug: "portal")
     assert_empty order_buttons
   end
 
@@ -53,9 +70,9 @@ class CardOrderButtonTest < ActionDispatch::IntegrationTest
     open_market!(first_opened_at: 1.day.ago)
     set_id = Catalog::Set.insert_all!([ { season_id: catalog_seasons(:one).id, kind: "theme", key: "puzzle", params: { "theme" => "puzzle" } } ],
       returning: :id).rows.flatten.first
-    Catalog::SetMembership.insert_all!([ { set_id:, card_season_id: catalog_card_seasons(:common_card_one).id, position: 1 } ])
+    Catalog::SetMembership.insert_all!([ { set_id:, card_season_id: catalog_card_seasons(:rare_card_one).id, position: 1 } ])
 
-    get card_season_path(locale: :en, slug: "tin-soldier", number: 1, set_kind: "theme", set_key: "puzzle")
+    get card_season_path(locale: :en, slug: "blue-depths", number: 1, set_kind: "theme", set_key: "puzzle")
 
     assert_select ".card-detail__market button.button--primary[disabled]", "Place an order"
   end

@@ -178,6 +178,23 @@ class Market::MySalesControllerTest < ActionDispatch::IntegrationTest
     assert_select "#market-suspended-banner", false
   end
 
+  test "the summary counts the sales in progress against the seller's sale slots, a bought slot raising the limit, in both languages" do
+    2.times { listing!(seller: @seller, card_season: @rare) }
+    sign_in(@seller)
+
+    sales
+    assert_select ".market-summary__lead", "2 sales in progress out of 5, no bid yet."
+
+    Game::Market::Ledger.post(Game::Market::Mint.credit(player_id: @seller.id, amount: 500, settings_id: Game::Market::CurrentSettings.call.id))
+    Game::BuySlot.new.call(player: @seller, kind: :sale, slot: 6, settings_token: Game::Market::CurrentSettings.call.token).value!
+
+    sales
+    assert_select ".market-summary__lead", "2 sales in progress out of 6, no bid yet."
+
+    sales(locale: :fr)
+    assert_select ".market-summary__lead", "2 ventes en cours sur 6, aucune offre pour l'instant."
+  end
+
   def row_tokens(selector) = css_select("#{selector} [data-row-token]").map { it["data-row-token"] }
 
   test "more sales in progress than a page send one page of rows while the summary counts them all, the empty ended group saying so from the first page" do
@@ -186,7 +203,7 @@ class Market::MySalesControllerTest < ActionDispatch::IntegrationTest
 
     sales
 
-    assert_select ".market-summary__lead", "31 sales in progress, no bid yet."
+    assert_select ".market-summary__lead", "31 sales in progress out of 5, no bid yet."
     assert_equal open.first(30).map(&:token), row_tokens("#my-sales-in-progress-rows")
     assert_select "#my-sales-ended-heading", "FINISHED"
     assert_select ".market-rows__empty", "No finished sale."
@@ -213,7 +230,7 @@ class Market::MySalesControllerTest < ActionDispatch::IntegrationTest
 
     with_row_page_size(2) do
       sales
-      assert_select ".market-summary__lead", "3 sales in progress, no bid yet."
+      assert_select ".market-summary__lead", "3 sales in progress out of 5, no bid yet."
       assert_equal open.first(2).map(&:token), row_tokens("#my-sales-in-progress-rows")
       assert_select "#my-sales-ended-rows > *", false
 

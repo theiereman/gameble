@@ -16,7 +16,7 @@ class Game::Market::GroupedWantedTest < ActiveSupport::TestCase
     open_market!
     fund!(@reader, 10_000)
     @rare = catalog_card_seasons(:rare_card_one)
-    @common = catalog_card_seasons(:common_card_one)
+    @legendary = catalog_card_seasons(:legendary_card_one)
     @epic = catalog_card_seasons(:portal_one)
   end
 
@@ -37,10 +37,10 @@ class Game::Market::GroupedWantedTest < ActiveSupport::TestCase
   def read(at) = Game::MarkBellRead.new.call(player: @reader, keys: [ "wanted:grouped:anything" ], now: at).value!
 
   test "the cards still wanted on open listings are counted once each and unseen before any read" do
-    want(@rare, @common)
+    want(@rare, @epic)
     noticed(@rare, created_at: 2.hours.ago)
     noticed(@rare, created_at: 1.hour.ago)
-    newest = noticed(@common, created_at: 30.minutes.ago)
+    newest = noticed(@epic, created_at: 30.minutes.ago)
 
     line = grouped
     assert_equal [ 2, false ], [ line.count, line.seen ]
@@ -49,7 +49,7 @@ class Game::Market::GroupedWantedTest < ActiveSupport::TestCase
 
   test "an ended listing, a card no longer wanted and a card listed above the player's order are left out" do
     order, = want(@rare, @epic)
-    noticed(@common)
+    noticed(@legendary)
     noticed(@rare, status: "sold")
     listing = noticed(@epic)
     Game::Market::Notice.record(player_id: @reader.id, listing_id: listing!(seller: @seller, card_season: @rare, starting_price: 400).id,
@@ -67,13 +67,13 @@ class Game::Market::GroupedWantedTest < ActiveSupport::TestCase
   end
 
   test "the line is seen once read, and unseen again when a wanted card is listed after the read" do
-    want(@rare, @common)
+    want(@rare, @epic)
     noticed(@rare, created_at: 2.hours.ago)
     read(1.hour.ago)
 
     assert grouped.seen
 
-    noticed(@common)
+    noticed(@epic)
 
     assert_not grouped.seen
   end

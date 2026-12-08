@@ -1,7 +1,7 @@
 module Market
-  # The entrusting screen's second step: one line per wanted copy set apart, sold to an order, put up at auction or entrusted in one validation.
+  # The entrusting screen's second step: one line per wanted copy set apart, put up at auction or entrusted in one validation.
   class WantedChoicesController < ApplicationController
-    Posted = Data.define(:ref, :copies, :choice, :orders, :starting_price, :duration_hours)
+    Posted = Data.define(:ref, :copies, :choice, :starting_price, :duration_hours)
 
     PRICE_FIELDS = { invalid_price: :start, start_below_minimum: :start, invalid_duration: :duration }.freeze
 
@@ -37,6 +37,7 @@ module Market
         @names = Game::Market::CardNames.call(@lines.map(&:card_season_id))
         @cap_left = @settings ? Game::Market::CapLeft.call(current_player.id, settings: @settings) : 0
         @available = Game::Market::Balance.call(current_player).available
+        @sale_room = Game::Market::OpenSales.room(current_player)
         @posted = {}
       end
 
@@ -74,16 +75,14 @@ module Market
       end
 
       def posted_line(line)
-        orders = line["orders"].is_a?(Array) ? line["orders"].map(&:to_s) : []
-        Posted.new(ref: line["ref"].to_s, copies: line["copies"].to_s, choice: line["choice"].to_s, orders:, starting_price: line["starting_price"].to_s,
+        Posted.new(ref: line["ref"].to_s, copies: line["copies"].to_s, choice: line["choice"].to_s, starting_price: line["starting_price"].to_s,
           duration_hours: line["duration_hours"].to_s)
       end
 
       def posted_ids = @posted_ids ||= Game::Market::EntrustableCopies.resolve(posted_lines.map(&:ref))
 
       def operation_line(line)
-        { card_season_id: posted_ids[line.ref], copies: line.copies, choice: line.choice, order_tokens: line.orders, starting_price: line.starting_price,
-          duration_hours: line.duration_hours }
+        { card_season_id: posted_ids[line.ref], copies: line.copies, choice: line.choice, starting_price: line.starting_price, duration_hours: line.duration_hours }
       end
 
       def entrust_all
@@ -97,9 +96,8 @@ module Market
       end
 
       def show_applied(applied)
-        landed = (applied.sold + applied.listed + applied.entrusted).map(&:line).uniq.size
-        received = applied.sold.sum(&:received) + applied.entrusted.sum(&:minted)
-        amount = helpers.picoins(received)
+        landed = (applied.listed + applied.entrusted).map(&:line).uniq.size
+        amount = helpers.picoins(applied.entrusted.sum(&:minted))
         done landed == posted_lines.size ? t("market.wanted_choices.create.applied", count: landed, amount:)
           : t("market.wanted_choices.create.applied_partial", applied: landed, count: posted_lines.size, amount:)
       end
@@ -117,40 +115,13 @@ module Market
         return redirect_to(market_path, status: :see_other, alert: Game::Market::ApplyWantedChoices.failure_message(code)) if @lines.empty?
 
         @posted = posted_lines.index_by(&:ref)
-        case code
-        when :best_order_changed then flag_changed(details)
-        when :invalid_choices then flag_fields(details)
-        else @dock_refusal = Game::Market::ApplyWantedChoices.failure_message(code)
+        if code == :invalid_choices
+          flag_fields(details)
+        else
+          @dock_refusal = Game::Market::ApplyWantedChoices.failure_message(code)
         end
         @focus ||= "wanted-dock-refusal"
         answer(status: :unprocessable_content)
-      end
-
-      def flag_changed(changes)
-        @changed = changes.filter_map { |change| (line = posted_lines[change.line]) && drawn?(line.ref) && [ line.ref, changed_reason(line, change.order) ] }.to_h
-        titles = @changed.keys.filter_map { @names[posted_ids[it]]&.title }
-        @dock_refusal = if @changed.any?
-          t("market.wanted_choices.new.changed", count: @changed.size, cards: titles.join(", "))
-        else
-          Game::Market::ApplyWantedChoices.failure_message(:best_order_changed)
-        end
-        first = @lines.index { @changed.key?(it.ref) }
-        @focus = "wanted-line-#{first}-choice" if first
-      end
-
-      def drawn?(ref) = @lines.any? { it.ref == ref }
-
-      def changed_reason(line, order)
-        return t("market.wanted_choices.new.served_none_left") if order.nil?
-        return t("market.sales.order.better", amount: helpers.picoins_label(order.price)) if still_drawable?(line)
-
-        Game::Market::ApplyWantedChoices.failure_message(:best_order_changed)
-      end
-
-      # The posted order still stands but another now comes first.
-      def still_drawable?(line)
-        id = posted_ids[line.ref]
-        id.present? && line.orders.any? && Game::Market::EligibleOrders.call(id, except: current_player.id).exists?(token: line.orders)
       end
 
       def flag_fields(refusals)

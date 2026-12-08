@@ -8,7 +8,7 @@ require_relative "../../support/market"
 require_relative "../../support/market_auctions"
 require_relative "../../support/market_bidding"
 
-# Buying the next goal, custom set or deck slot: the price of the settings version read is destroyed, the slot is kept for
+# Buying the next goal, custom set, deck or sale slot: the price of the settings version read is destroyed, the slot is kept for
 # good, and a goal slot makes the aimed set that goal in the same purchase; a refusal moves nothing.
 class Game::BuySlotTest < ActiveSupport::TestCase
   include SingletonStub
@@ -82,6 +82,27 @@ class Game::BuySlotTest < ActiveSupport::TestCase
     assert_equal [ [ -500, @settings.id ], [ -1_000, @settings.id ], [ -1_000, @settings.id ] ], slot_entries.sort_by(&:first).reverse
     assert_equal [ [ "custom_set", nil ], [ "custom_set", nil ], [ "deck", nil ] ],
       game_events(@player, Game::SlotBought).map { it.data.values_at(:kind, :goal_id) }
+  end
+
+  test "a sale slot is kept as the others are, its price destroyed, with no goal" do
+    destroyed = Game::Market::ReconcileWallets.call.destroyed
+
+    assert_equal 1, buy(kind: "sale", slot: 6, aim: nil).value!.bought
+
+    assert_equal [ 1, 6 ], [ bought("sale"), Game::Capacity.limit(@player, :sale) ]
+    assert_equal [ [ -500, @settings.id ] ], slot_entries
+    assert_equal [ { player_id: @player.id, kind: "sale", goal_id: nil } ], game_events(@player, Game::SlotBought).map(&:data)
+    assert_equal destroyed + 500, Game::Market::ReconcileWallets.call.destroyed
+    refused(:slot_already_bought, kind: :sale, slot: 6)
+    refused(:slot_ceiling, kind: :sale, slot: 11)
+  end
+
+  test "a sale slot bought at a price the back office has since changed is refused" do
+    open_market!(slot_price_sale_6: 750)
+
+    refused(:amounts_changed, kind: :sale, slot: 6, settings_token: @settings.token)
+    assert_equal 1, buy(kind: :sale, slot: 6).value!.bought
+    assert_equal [ -750 ], slot_entries.map(&:first)
   end
 
   test "a slot already bought, in another tab or by a second press, is refused and charged once" do

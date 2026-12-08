@@ -15,7 +15,7 @@ class Game::Market::WantedNoticesTest < ActiveSupport::TestCase
     @seller = accounts_players(:player)
     @wanting = accounts_players(:moderator)
     @holder = accounts_players(:administrator)
-    @card = catalog_card_seasons(:common_card_one)
+    @card = catalog_card_seasons(:rare_card_one)
     @settings = open_market!
     Game::Market::Ledger.post(Game::Market::Mint.credit(player_id: @seller.id, amount: 1_000, settings_id: @settings.id))
     hold(@seller, @card.id, 2)
@@ -26,7 +26,7 @@ class Game::Market::WantedNoticesTest < ActiveSupport::TestCase
 
   def refreshed(&) = perform_enqueued_jobs(only: Game::Market::RefreshWantedJob, &)
 
-  def list(starting_price: @settings.minimum_price_common)
+  def list(starting_price: @settings.minimum_price_rare)
     Game::Market::ListCard.new.call(player: @seller, card_season_id: @card.id, starting_price:, duration_hours: 24, settings_token: @settings.token).value!
   end
 
@@ -34,10 +34,10 @@ class Game::Market::WantedNoticesTest < ActiveSupport::TestCase
 
   test "listing a card notices each player whose goal misses it, with the starting price" do
     aim(@wanting)
-    listing = list(starting_price: @settings.minimum_price_common + 500)
+    listing = list(starting_price: @settings.minimum_price_rare + 500)
 
     notice = wanted.sole
-    assert_equal [ @wanting.id, listing.id, @settings.minimum_price_common + 500 ], [ notice.player_id, notice.listing_id, notice.amount ]
+    assert_equal [ @wanting.id, listing.id, @settings.minimum_price_rare + 500 ], [ notice.player_id, notice.listing_id, notice.amount ]
   end
 
   test "a player who holds the card, the seller and a removed player are not noticed" do

@@ -89,9 +89,10 @@ class DeckBlockedCopiesTest < ActionDispatch::IntegrationTest
     assert_select ".entrust-cell[data-ref='#{ref_of(free)}'] .deck-holding__names", false
   end
 
-  test "the sale grid shows a decked edition as free to choose, with its decks named and no removal" do
+  test "the sale grid shows a decked Rare as free to choose, with its decks named and no removal" do
     open_market!
     card = ranked_cards(@player, 1, titles: [ "Portal" ]).sole
+    Catalog::CardSeason.where(id: card).update_all(rarity: :rare)
     put_in(deck(@player, "Vieux briscards"), card)
     sign_in(@player)
 

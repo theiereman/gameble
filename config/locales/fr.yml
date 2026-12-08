@@ -709,12 +709,15 @@ fr:
       market:
         title: "Le marché"
         picoins: "Les PiCoins sont la monnaie du jeu. Le 100-6-Tron n'en crée que lorsqu'une carte est confiée à la Confrérie ; ils ne s'achètent jamais, ne se retirent jamais et n'ont aucune valeur en dehors de Gameble."
+        sold: "Le marché ne vend que les cartes Rares, Épiques et Légendaires. Une Commune ou une Peu commune se confie, s'échange avec un ami ou s'achète à la boutique de la Confrérie."
+        slots: "Vous gardez %{free} ventes ouvertes en même temps, jusqu'à %{ceiling} avec des emplacements achetés : le formulaire de vente propose le suivant quand tous sont pris."
         entrust: "Confier une carte aux Archives de la Confrérie la retire de votre collection et vous rapporte des PiCoins selon sa rareté, dans la limite de %{cap} PiCoins confiés par jour."
         table:
           caption: "Montants en PiCoins"
           entrustment: "Confier rapporte"
           stamp: "Timbre"
           minimum_price: "Prix minimum"
+          not_sold: "non vendue au marché"
         fees: "Mettre une carte en vente coûte un Timbre Fiscal du Gamebler, selon sa rareté, détruit pour de bon. À la vente, la Confrérie prélève son Effort de la Confrérie : %{commission} du prix final, payé par le vendeur et détruit lui aussi. La Confrérie s'est donné beaucoup de mal et tient à ce que cela se sache."
         auction: "Une enchère dure %{short}, %{medium} ou %{long}, au choix du vendeur. Chaque enchère doit dépasser le prix actuel d'au moins %{increment} de ce prix, arrondis à la centaine supérieure."
         maximum:
@@ -735,7 +738,7 @@ fr:
           one: "%{count} jour"
           other: "%{count} jours"
       wanted:
-        entrust: "Quand vous confiez des cartes, celles qui sont voulues sont mises de côté : vous choisissez pour chacune de la vendre à l'ordre, de la mettre aux enchères ou de la confier quand même."
+        entrust: "Quand vous confiez des cartes, celles qui sont voulues et que le marché vend sont mises de côté : vous choisissez pour chacune de la mettre aux enchères ou de la confier quand même."
         rule: "Une carte est voulue quand elle manque aux objectifs d'un autre joueur ou qu'un ordre d'achat la vise. Vous voyez combien de joueurs la veulent, jamais lesquels."
         title: "Les cartes voulues"
       shop:
@@ -746,11 +749,10 @@ fr:
         price: "Une carte garde son prix toute la semaine : un coefficient fois le prix médian de sa rareté aux enchères sur %{days} jours (dès %{sales} ventes). Chaque lundi, le coefficient monte ou baisse d'au plus %{step} % pour que le marché et la boutique détruisent %{target} % des PiCoins créés, entre %{min} et %{max}."
         title: "La boutique de la Confrérie"
       orders:
-        auction: "Une Rare ou mieux se vend aux enchères. Si l'enchère s'ouvre à un prix égal ou inférieur aux ordres, chaque ordre devient une enchère à son prix ; le meilleur mène, les autres sont remboursés. Un ordre sous le prix de départ reste ouvert."
-        direct: "Une Commune ou une Peu commune se vend directement à l'ordre, au meilleur prix puis au plus ancien : c'est immédiat, sans Timbre, avec l'Effort de la Confrérie."
+        auction: "Si une enchère s'ouvre à un prix égal ou inférieur aux ordres, chaque ordre devient une enchère à son prix ; le meilleur mène, les autres sont remboursés. Un ordre sous le prix de départ reste ouvert."
         held: "Les PiCoins de l'ordre sont mis de côté dès qu'il est posé. Il achète un exemplaire, dure %{days} jours et s'annule gratuitement. Un joueur a un seul ordre par jeu."
-        intro: "Un ordre d'achat dit le prix ferme que vous payez pour un jeu, toutes éditions confondues. Un joueur qui a la carte peut vous la vendre aussitôt."
-        reach: "Un ordre n'achète que les raretés dont il atteint le prix minimum ; le formulaire dit lesquelles."
+        intro: "Un ordre d'achat dit le prix ferme que vous payez pour un jeu, toutes éditions vendues au marché confondues. Il attend qu'un joueur qui a la carte la mette aux enchères."
+        reach: "Un ordre n'atteint que les raretés, à partir de Rare, dont il atteint le prix minimum ; le formulaire dit lesquelles. Une carte publiée seulement en Commune ou en Peu commune ne prend aucun ordre."
         title: "Les ordres d'achat"
   back_office:
     chart_switches:
@@ -1116,7 +1118,7 @@ fr:
           minimum_price: "Le plus bas prix de départ auquel une enchère de la rareté peut ouvrir ; un ordre d'achat en dessous n'est jamais servi. Il ne peut descendre sous le plancher sans perte : paie du dépôt plus timbre, majorés de la commission. Le seuil du fil en est un multiple."
           order_duration_days: "Le temps qu'un ordre d'achat reste ouvert avant d'expirer et de rendre ses PiCoins au joueur. Une durée plus longue laisse plus de temps à un vendeur pour le servir ; une plus courte libère plus tôt les PiCoins bloqués."
           preselected_duration_hours: "La durée d'enchère déjà choisie sur le formulaire de mise en vente ; elle doit être l'une des trois durées. Le vendeur peut toujours en choisir une autre."
-          slots: "Les PiCoins qu'un joueur paie pour chaque emplacement de deck, d'objectif ou de set personnalisé en plus des gratuits ; chaque ligne est le prix de cet emplacement. Les PiCoins payés sont détruits. Monter un prix fait de l'emplacement un plus gros puits de PiCoins."
+          slots: "Les PiCoins qu'un joueur paie pour chaque emplacement de deck, d'objectif, de set personnalisé ou de vente en plus des gratuits ; chaque ligne est le prix de cet emplacement. Les PiCoins payés sont détruits. Monter un prix fait de l'emplacement un plus gros puits de PiCoins."
           soft_close_seconds: "Une enchère placée dans les dernières secondes repousse la fin à ce nombre de secondes après elle. Les autres enchérisseurs ont ainsi le temps de répondre à une enchère de dernière minute. La monter rend le sniping plus difficile mais les enchères peuvent durer plus longtemps."
           stamp: "Les PiCoins qu'un vendeur paie, et perd, pour mettre en vente une carte de la rareté ; il doit pouvoir les couvrir. Il compte dans le plancher sans perte sous le prix minimum, et une alerte peut proposer de le relever de moitié. Le monter détruit plus de PiCoins et décourage les ventes à bas prix."
           unusual_maximum_multiple: "Quand le maximum d'un enchérisseur atteint ce multiple du prix courant de l'enchère, l'enchère demande d'abord une confirmation. Cela protège d'un montant mal tapé. Le baisser la demande plus souvent."
@@ -1154,6 +1156,11 @@ fr:
           slot_price_goal_7: "Objectif n° 7 (PiCoins)"
           slot_price_goal_8: "Objectif n° 8 (PiCoins)"
           slot_price_goal_9: "Objectif n° 9 (PiCoins)"
+          slot_price_sale_6: "Vente n° 6 (PiCoins)"
+          slot_price_sale_7: "Vente n° 7 (PiCoins)"
+          slot_price_sale_8: "Vente n° 8 (PiCoins)"
+          slot_price_sale_9: "Vente n° 9 (PiCoins)"
+          slot_price_sale_10: "Vente n° 10 (PiCoins)"
           soft_close_seconds: "Prolongation de fin (secondes)"
           unusual_maximum_multiple: "Maximum inhabituel (multiple de la moyenne)"
         moments:
@@ -2173,14 +2180,17 @@ fr:
         goal: "%{ordinal} OBJECTIF ?"
         custom_set: "%{ordinal} SET ?"
         deck: "%{ordinal} DECK ?"
+        sale: "%{ordinal} EMPLACEMENT DE VENTE ?"
       spoken_title:
         goal: "%{ordinal} objectif ?"
         custom_set: "%{ordinal} set ?"
         deck: "%{ordinal} deck ?"
+        sale: "%{ordinal} emplacement de vente ?"
       lead:
         goal: "Les %{free} premiers objectifs sont gratuits. Un emplacement de plus, gardé pour toujours, et %{set} devient votre objectif %{number}."
         custom_set: "Les %{free} premiers sets perso sont gratuits. Un emplacement de plus, gardé pour toujours, puis l'éditeur s'ouvre."
         deck: "Les %{free} premiers decks sont gratuits. Un emplacement de plus, gardé pour toujours, puis le nouveau deck s'ouvre."
+        sale: "Les %{free} premières ventes ouvertes en même temps sont gratuites. Un emplacement de plus, gardé pour toujours, puis votre mise en vente revient."
       short_line: "Il vous manque %{amount} PiCoins."
     price_line_html: "Emplacements gratuits pris : le suivant coûte %{price}."
     create:
@@ -2950,8 +2960,8 @@ fr:
         summary:
           selling:
             zero: "Aucune vente en cours."
-            one: "%{number} vente en cours"
-            other: "%{number} ventes en cours"
+            one: "%{number} vente en cours sur %{limit}"
+            other: "%{number} ventes en cours sur %{limit}"
           with_offers:
             zero: ", aucune offre pour l'instant."
             one: ", dont %{number} avec une offre."
@@ -2975,7 +2985,7 @@ fr:
         kind_goal: "OBJECTIF"
         none_filtered: "Aucune de vos cartes voulues ne correspond à ces filtres."
     my_orders:
-      all_editions: "toutes éditions"
+      all_editions: "toutes éditions Rares et plus"
       cancel: "ANNULER"
       cancel_name: "Annuler l'ordre, %{card}"
       groups:
@@ -2984,8 +2994,8 @@ fr:
       result:
         available: "%{amount} disponibles"
         balance_after: "Solde après"
-        body: "Vos %{amount} PiCoins sont bloqués. Le premier joueur qui accepte vous vend un exemplaire de %{card} à ce prix ; la carte rejoint alors votre collection."
-        closing: "Annulation sans frais. Un ordre n'enchérit jamais à votre place."
+        body: "Vos %{amount} PiCoins sont bloqués. Quand un joueur met %{card} aux enchères à ce prix ou en dessous, votre ordre devient une offre sur cette enchère, avec ce prix pour maximum."
+        closing: "Annulation sans frais. Un ordre n'enchérit jamais sur une enchère déjà ouverte."
         heading: "ORDRE PASSÉ SUR %{card}"
         reached: "Raretés atteintes"
       joins_collection: "La carte rejoint votre collection."
@@ -3034,7 +3044,7 @@ fr:
         rare: "R"
         uncommon: "PC"
       new:
-        all_editions: "Toutes éditions de %{card}. Le premier joueur qui accepte vous vend un exemplaire à ce prix."
+        all_editions: "Toutes les éditions Rares et plus de %{card}. Un vendeur qui ouvre une enchère à votre prix ou en dessous fait de votre ordre sa première offre."
         at_least: "Au moins %{amount}"
         auctions: "Ce sont des enchères : pour les emporter, enchérissez sur l'annonce."
         available_now: "DISPONIBLE MAINTENANT"
@@ -3050,6 +3060,7 @@ fr:
         listing_name: "Voir l'annonce, %{rarity} saison %{season}, vendue par %{name}, %{amount} PiCoins"
         no_best_order: "aucun"
         no_player_listing: "Aucune annonce de joueur pour %{card}."
+        not_sold: "%{card} n'existe qu'en dessous de Rare, et le marché vend les cartes Rares et plus : aucun ordre d'achat ne peut l'atteindre."
         archives: "ARCHIVES"
         fixed: "prix fixe"
         buy: "ACHETER · %{amount}"
@@ -3212,6 +3223,7 @@ fr:
         all_cards: "Toutes les cartes"
         average_price: "Prix moyen"
         back: "◀ Retour aux cartes"
+        buy_slot: "PRENDRE L'EMPLACEMENT %{number}"
         card_only: "Seulement %{title}."
         cell_minimum: "minimum %{amount}"
         choose: "Choisissez la carte à vendre."
@@ -3239,26 +3251,18 @@ fr:
         season: "Saison %{number}"
         sign_in: "Connectez-vous pour mettre une carte en vente."
         sign_in_action: "Se connecter"
+        slot_offer_html: "Vos %{limit} emplacements de vente sont pris : une vente qui se termine en libère un, et le suivant coûte %{price}."
+        sold_rarities: "Le marché vend les cartes Rares et plus : confiez les autres ou échangez-les avec un ami."
         stamp_name: "Timbre Fiscal du Gamebler"
         stamp_text: "payé maintenant, jamais remboursé"
         start_label: "PRIX DE DÉPART"
         step: "Étape %{step} sur 2"
         submit: "METTRE EN VENTE"
-      order:
-        better: "Un meilleur ordre vient d'arriver : %{amount}. Vérifiez-le, puis validez de nouveau."
-        none: "Aucun ordre d'achat pour cette carte."
-        submit: "VENDRE MAINTENANT"
-        submit_label: "Vendre maintenant à l'ordre d'achat, %{amount} PiCoins reçus"
-        terms_html: "Vente immédiate, sans timbre. Vous recevez %{received} (Effort de la Confrérie : %{commission})."
-        waiting_html: "Un ordre d'achat vous attend : %{amount}"
       orders:
         summary_html:
           zero: "%{number} ordre d'achat, le meilleur à %{amount}"
           one: "%{number} ordre d'achat, le meilleur à %{amount}"
           other: "%{number} ordres d'achat, le meilleur à %{amount}"
-      sold:
-        body_html: "%{card} est vendue à un ordre d'achat. Vous recevez %{amount}."
-        title: "VENDUE"
       strings:
         amount: "%{amount} PiCoins"
         invalid_price: "Entrez un nombre entier de PiCoins, au-dessus de zéro."
@@ -3266,7 +3270,6 @@ fr:
         minimum_refusal: "Au moins %{amount} pour une %{rarity}."
         opening: "Avec ces ordres, l'enchère part à %{amount}, menée par un ordre d'achat."
         order_left: "L'ordre à %{amount} reste ouvert."
-        order_waiting: "Un ordre d'achat vous attend : %{amount} PiCoins"
         stamp_short: "Il vous manque %{amount} PiCoins pour le timbre."
         status: "Vous recevez %{amount} PiCoins"
         step: "Étape %{step} sur 2"
@@ -3302,21 +3305,17 @@ fr:
         no_order: "Aucun ordre"
         group: "%{card}, %{rarity}, saison %{season} : votre choix"
         choices:
-          order: "À L'ORDRE"
           auction: "ENCHÈRES"
           entrust: "CONFIER"
-        order_label: "À l'ordre, %{amount} PiCoins"
         entrust_label: "Confier, %{amount} PiCoins"
         auction_note: "ouvre le prix de départ et la durée sous cette ligne"
-        backed_note: "Une Rare ou plus se vend aux enchères, que les ordres d'achat soutiennent."
         start_label: "Prix de départ, %{card} %{rarity}"
         duration_label: "Durée, %{card} %{rarity}"
         dock:
           label: "Vos choix"
-          now: "VOUS RECEVEZ MAINTENANT"
           listed: "MIS EN VENTE"
           all: "TOUT CONFIER QUAND MÊME"
-          finality: "Une vente à un ordre est immédiate et ne peut pas être annulée. Si vous partez sans valider, ces cartes restent dans votre collection."
+          finality: "Une carte confiée ne vous est pas rendue et le timbre d'une enchère n'est pas remboursé. Si vous partez sans valider, ces cartes restent dans votre collection."
           validate:
             zero: "VALIDER MON CHOIX"
             one: "VALIDER MON CHOIX"
@@ -3329,11 +3328,6 @@ fr:
             close: "Fermer"
             text: "Toutes les cartes mises de côté sont confiées à la Confrérie maintenant, même si d'autres joueurs les veulent. Les cartes confiées ne vous sont pas rendues, et aucun choix du tableau n'est appliqué."
             title: "Tout confier quand même ?"
-        changed:
-          zero: "Aucune ligne n'a changé."
-          one: "1 ligne a changé : %{cards}. Rien n'a été vendu, mis en vente ni confié."
-          other: "%{count} lignes ont changé : %{cards}. Rien n'a été vendu, mis en vente ni confié."
-        served_none_left: "Cet ordre d'achat vient d'être servi, et aucun autre n'atteint cette carte. Vérifiez votre choix, puis validez de nouveau."
         to_fix:
           zero: "Aucun prix à corriger"
           one: "1 prix à corriger."
@@ -3341,14 +3335,6 @@ fr:
         stamps_short: "Il vous manque %{amount} PiCoins pour les timbres des enchères."
       strings:
         amount: "%{amount} PiCoins"
-        changed_to: "Votre choix passe à %{choice}."
-        choice_order: "À L'ORDRE"
-        choice_auction: "ENCHÈRES"
-        choice_entrust: "CONFIER"
-        sales:
-          zero: "Aucune vente à un ordre"
-          one: "1 vente à un ordre"
-          other: "%{count} ventes aux ordres"
         entrusted:
           zero: "Aucune carte confiée"
           one: "1 carte confiée"
@@ -3357,6 +3343,10 @@ fr:
           zero: "Aucune carte au prix de départ"
           one: "1 carte au prix de départ"
           other: "%{count} cartes au prix de départ"
+        over_slots:
+          zero: "Aucune enchère de trop"
+          one: "1 enchère de trop pour vos emplacements de vente : confiez-la ou libérez un emplacement."
+          other: "%{count} enchères de trop pour vos emplacements de vente : confiez-les ou libérez des emplacements."
         all_entrust: "TOUT CONFIER QUAND MÊME · %{amount}"
         status: "Vous recevez maintenant %{amount}."
   markets:
@@ -5889,9 +5879,9 @@ fr:
       market_busy: "Les Archives sont occupées pour le moment. Réessayez dans un instant."
       market_closed: "Le marché est suspendu pour le moment."
       copy_not_free: "Cette carte n'est plus disponible."
-      best_order_changed: "Cet ordre d'achat vient d'être servi. Vérifiez le nouveau meilleur ordre, puis validez de nouveau."
+      rarity_not_sold: "Le marché vend les cartes Rares et plus. Confiez cette carte ou échangez-la avec un ami."
+      sale_slots_full: "Tous vos emplacements de vente sont pris : une vente terminée, annulée ou retirée en libère un."
       archive_cap_reached: "Vous avez fait vos %{cap} achats de la semaine aux Archives. Prochain achat le %{date}."
-      direct_sale_not_for_rarity: "Une Rare ou plus se vend aux enchères, que les ordres d'achat soutiennent."
       invalid_duration: "Choisissez l'une des durées proposées."
       invalid_price: "Entrez un nombre entier de PiCoins, au-dessus de zéro."
       stamp_not_covered: "Il vous manque %{amount} PiCoins pour le timbre."
@@ -5906,7 +5896,7 @@ fr:
       no_rarity: "Une de ces cartes n'a pas encore de rareté : la Confrérie ne peut pas l'estimer."
       not_enough_copies: "Vous n'avez pas autant d'exemplaires libres d'une de ces cartes."
       nothing_fits: "Aucune carte ne tient dans votre plafond du jour. Il se renouvelle à 00:00 UTC."
-      invalid_choices: "Certains choix sont à corriger. Rien n'a été vendu, mis en vente ni confié."
+      invalid_choices: "Certains choix sont à corriger. Rien n'a été mis en vente ni confié."
       invalid_choice: "Ce choix n'existe pas."
       not_in_shop: "Cette carte n'est plus vendue aux Archives."
       out_of_stock: "Cette carte n'est plus disponible."

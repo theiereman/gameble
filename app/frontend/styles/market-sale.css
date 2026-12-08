@@ -33,6 +33,12 @@
   color: var(--color-gold);
 }
 
+.market-sale__sold {
+  margin: 0;
+  color: var(--color-muted);
+  font: var(--font-body-small);
+}
+
 .market-sale__refusal,
 .sale-summary__short {
   margin: 0;
@@ -78,7 +84,8 @@
   border: 0;
 }
 
-[data-layout="wide"] .sale-summary__rules {
+[data-layout="wide"] .sale-summary__rules,
+[data-layout="wide"] .sale-summary__slots {
   grid-column: 1;
 }
 
@@ -335,6 +342,12 @@
 .sale-summary__rules {
   margin: 0;
   color: var(--color-muted);
+  font: var(--font-body-small);
+}
+
+.sale-summary__slots {
+  margin: 0;
+  color: var(--color-text-bright);
   font: var(--font-body-small);
 }
 

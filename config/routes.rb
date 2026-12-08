@@ -46,7 +46,6 @@ Rails.application.routes.draw do
     get "market/sell" => "market/sales#new", as: :new_market_sale
     get "market/sell/cards/:slug" => "market/sales#new", as: :new_market_card_sale
     post "market/sell" => "market/sales#create", as: :market_sales
-    post "market/sell/order" => "market/sales#sell", as: :market_order_sale
     # One listing, read by its token.
     get "market/listings/:token" => "market/listings#show", as: :market_listing
     post "market/listings/:token/bids" => "market/bids#create", as: :market_listing_bids
@@ -130,9 +129,9 @@ Rails.application.routes.draw do
     # set's token, never a position.
     post "library/goals" => "goals#create", as: :library_goals
     delete "library/goals" => "goals#destroy"
-    # The next goal, custom set or deck slot, by its number: the purchase confirmation, then the purchase.
-    get "slots/:capacity/:slot" => "slot_purchases#new", as: :new_slot_purchase, constraints: { capacity: /goals|custom-sets|decks/, slot: /\d+/ }
-    post "slots/:capacity/:slot" => "slot_purchases#create", as: :slot_purchase, constraints: { capacity: /goals|custom-sets|decks/, slot: /\d+/ }
+    # The next goal, custom set, deck or sale slot, by its number: the purchase confirmation, then the purchase.
+    get "slots/:capacity/:slot" => "slot_purchases#new", as: :new_slot_purchase, constraints: { capacity: /goals|custom-sets|decks|sales/, slot: /\d+/ }
+    post "slots/:capacity/:slot" => "slot_purchases#create", as: :slot_purchase, constraints: { capacity: /goals|custom-sets|decks|sales/, slot: /\d+/ }
     # One set's album, by kind and key, never by id.
     get "library/:kind/:key" => "library#set", as: :library_set, constraints: { kind: Catalog::SetKind::PATTERN }
     get "inventory/:kind/:key" => "brotherhood_sets#show", as: :brotherhood_set, constraints: { kind: Catalog::SetKind::PATTERN }

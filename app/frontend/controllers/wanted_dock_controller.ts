@@ -11,14 +11,7 @@ export const STATUS_DELAY = 500
 export default class WantedDockController extends Controller<HTMLElement> {
   static targets = [
     "now",
-    "salesPart",
-    "salesCount",
-    "salesAmount",
-    "commissionPart",
-    "commissionAmount",
-    "entrustedPart",
     "entrustedCount",
-    "entrustedAmount",
     "listedPart",
     "listedCount",
     "listedGross",
@@ -27,6 +20,7 @@ export default class WantedDockController extends Controller<HTMLElement> {
     "stampPart",
     "stamps",
     "over",
+    "slots",
     "refusal",
     "status",
     "all",
@@ -35,14 +29,7 @@ export default class WantedDockController extends Controller<HTMLElement> {
   static values = { locale: String, accessible: String }
 
   declare readonly nowTarget: HTMLElement
-  declare readonly salesPartTarget: HTMLElement
-  declare readonly salesCountTarget: HTMLElement
-  declare readonly salesAmountTarget: HTMLElement
-  declare readonly commissionPartTarget: HTMLElement
-  declare readonly commissionAmountTarget: HTMLElement
-  declare readonly entrustedPartTarget: HTMLElement
   declare readonly entrustedCountTarget: HTMLElement
-  declare readonly entrustedAmountTarget: HTMLElement
   declare readonly listedPartTarget: HTMLElement
   declare readonly listedCountTarget: HTMLElement
   declare readonly listedGrossTarget: HTMLElement
@@ -51,6 +38,7 @@ export default class WantedDockController extends Controller<HTMLElement> {
   declare readonly stampPartTarget: HTMLElement
   declare readonly stampsTarget: HTMLElement
   declare readonly overTarget: HTMLElement
+  declare readonly slotsTarget: HTMLElement
   declare readonly statusTarget: HTMLElement
   declare readonly allTarget: HTMLElement
   declare readonly hasAllConfirmTarget: boolean
@@ -80,14 +68,7 @@ export default class WantedDockController extends Controller<HTMLElement> {
   render(sums: Totals, strings: WantedStrings): void {
     const forms = this.forms()
     drawAmount(this.nowTarget, sums.now, forms)
-    writeHidden(this.salesPartTarget, sums.sales === 0)
-    writeText(this.salesCountTarget, t(strings.sales, { count: sums.sales }))
-    drawAmount(this.salesAmountTarget, sums.salesGross, forms)
-    writeHidden(this.commissionPartTarget, sums.salesGross === sums.salesAmount)
-    drawAmount(this.commissionAmountTarget, sums.salesGross - sums.salesAmount, forms)
-    writeHidden(this.entrustedPartTarget, sums.entrusted === 0)
     writeText(this.entrustedCountTarget, t(strings.entrusted, { count: sums.entrusted }))
-    drawAmount(this.entrustedAmountTarget, sums.entrustedAmount, forms)
     writeHidden(this.listedPartTarget, sums.listed === 0)
     writeText(this.listedCountTarget, t(strings.listed, { count: sums.listed }))
     drawAmount(this.listedGrossTarget, sums.listedGross, forms)
@@ -98,6 +79,8 @@ export default class WantedDockController extends Controller<HTMLElement> {
     writeHidden(this.overTarget, sums.over === 0)
     if (sums.over > 0)
       writeText(this.overTarget, t(strings.overCap, { count: sums.over, cards: sums.overTitles.join(", ") }))
+    writeHidden(this.slotsTarget, sums.overSlots === 0)
+    if (sums.overSlots > 0) writeText(this.slotsTarget, t(strings.overSlots, { count: sums.overSlots }))
     const allEntrust = t(strings.allEntrust, { amount: picoins(sums.allEntrust, { locale: this.localeValue }) })
     writeText(this.allTarget.querySelector("button"), allEntrust)
     if (this.hasAllConfirmTarget) writeText(this.allConfirmTarget, allEntrust)

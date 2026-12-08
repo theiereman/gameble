@@ -227,9 +227,11 @@ class HowItWorksTest < ActionDispatch::IntegrationTest
 
   def assert_market_numbers(settings, locale)
     rows = css_select("[data-market=rarities] tbody tr").map { |row| [ row.at_css(".how-it-works__name").text.strip ] + row.css("td").map { it.text.strip } }
+    not_sold = "—#{I18n.t("pages.how_it_works.market.table.not_sold", locale:)}"
     expected = Catalog::Rarity::TIERS.sort.map do |_, key|
+      sold = Game::Market::SoldRarities.rarity?(key)
       [ rarity_name(Catalog::Rarity::TIERS.key(key), locale), exact(settings.public_send(:"entrustment_#{key}"), locale),
-        exact(settings.public_send(:"stamp_#{key}"), locale), exact(settings.public_send(:"minimum_price_#{key}"), locale) ]
+        sold ? exact(settings.public_send(:"stamp_#{key}"), locale) : not_sold, sold ? exact(settings.public_send(:"minimum_price_#{key}"), locale) : not_sold ]
     end
 
     assert_equal expected, rows
@@ -288,6 +290,48 @@ class HowItWorksTest < ActionDispatch::IntegrationTest
     assert_select "p + .how-it-works__maximum"
     assert_select "p", /To bid, you set My maximum/
     assert_select ".how-it-works__shop li", /auctions up to 5 Epics and 1 Legendary on the market, for 48 hours/
+  end
+
+  test "the market section says what the market sells and how many sales stay open, and the table dashes a Common's and an Uncommon's stamp and minimum" do
+    open_market!(first_opened_at: Time.current)
+
+    get how_it_works_path(locale: :en)
+
+    assert_select ".how-it-works__picoins ~ .how-it-works__sold",
+      "The market sells Rare, Epic and Legendary cards only. A Common or an Uncommon is entrusted, traded with a friend or bought at the Brotherhood's shop."
+    assert_select "[data-market=rarities] + .how-it-works__slots",
+      "You keep 5 sales open at once, up to 10 with bought slots: the sale form offers the next slot when all are taken."
+    rows = css_select("[data-market=rarities] tbody tr")
+    assert_equal %w[Common Uncommon], rows.select { it.at_css("td span[aria-hidden=true]") }.map { it.at_css(".how-it-works__name").text.strip }
+    rows.first(2).each do |row|
+      assert_match(/\A\d+\z/, row.at_css("td.how-it-works__entrustment").text.strip)
+      %w[stamp minimum].each do |cell|
+        assert_equal "—", row.at_css("td.how-it-works__#{cell} span[aria-hidden=true]").text
+        assert_equal "not sold on the market", row.at_css("td.how-it-works__#{cell} .visually-hidden").text
+      end
+    end
+  end
+
+  test "the market section's new lines and the dashes read in French" do
+    open_market!(first_opened_at: Time.current)
+
+    get how_it_works_path(locale: :fr)
+
+    assert_select ".how-it-works__sold", /\ALe marché ne vend que les cartes Rares, Épiques et Légendaires\./
+    assert_select ".how-it-works__slots", /\AVous gardez 5 ventes ouvertes en même temps, jusqu'à 10 avec des emplacements achetés/
+    assert_select "[data-market=rarities] td .visually-hidden", text: "non vendue au marché", count: 4
+  end
+
+  test "the buy orders section lists three rules, none of a direct sale, and the wanted section no sale to the order" do
+    open_market!(first_opened_at: Time.current)
+
+    get how_it_works_path(locale: :en)
+
+    assert_select ".how-it-works__orders li", 3
+    assert_select ".how-it-works__orders li", /A card published only as a Common or an Uncommon takes no order\./
+    assert_select "#how-it-works-orders + p", /It waits for a player holding the card to put it up for auction\./
+    assert_select "#how-it-works-wanted ~ p", /for each you choose to put it up for auction or to entrust it anyway\./
+    assert_no_match(/straight to the order|sell it to the order/, response.body)
   end
 
   test "a newer settings version changes the numbers shown" do

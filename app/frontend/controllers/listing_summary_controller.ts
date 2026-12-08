@@ -1,11 +1,21 @@
 import { Controller } from "@hotwired/stimulus"
 import { writeText } from "../lib/dom_writes"
-import type { SummaryView } from "../lib/listing_form_view"
+import { slotOfferHref, type SummaryView } from "../lib/listing_form_view"
 import { drawAmount } from "../lib/entrust_view"
 import { STATUS_DELAY } from "./entrust_recap_controller"
 
 export default class ListingSummaryController extends Controller<HTMLElement> {
-  static targets = ["stamp", "stampLine", "short", "shortText", "commission", "received", "submitStamp", "status"]
+  static targets = [
+    "stamp",
+    "stampLine",
+    "short",
+    "shortText",
+    "commission",
+    "received",
+    "submitStamp",
+    "slotOffer",
+    "status",
+  ]
   static values = { locale: String, accessible: String }
 
   declare readonly stampTarget: HTMLElement
@@ -14,7 +24,10 @@ export default class ListingSummaryController extends Controller<HTMLElement> {
   declare readonly shortTextTarget: HTMLElement
   declare readonly commissionTarget: HTMLElement
   declare readonly receivedTarget: HTMLElement
+  declare readonly hasSubmitStampTarget: boolean
   declare readonly submitStampTarget: HTMLElement
+  declare readonly hasSlotOfferTarget: boolean
+  declare readonly slotOfferTarget: HTMLAnchorElement
   declare readonly statusTarget: HTMLElement
   declare readonly localeValue: string
   declare readonly accessibleValue: string
@@ -27,25 +40,27 @@ export default class ListingSummaryController extends Controller<HTMLElement> {
     clearTimeout(this.timer)
   }
 
-  render({ stamp, commission, received, disabled, primary, shortfall, status }: SummaryView): void {
+  render({ stamp, commission, received, disabled, shortfall, status }: SummaryView): void {
     this.reflectAmount(this.stampTarget, stamp)
     this.stampLineTarget.classList.toggle("sale-line--short", shortfall !== null)
     this.shortTarget.hidden = shortfall === null
     if (shortfall !== null) writeText(this.shortTextTarget, shortfall)
-    this.reflectAmount(this.submitStampTarget, stamp)
+    if (this.hasSubmitStampTarget) this.reflectAmount(this.submitStampTarget, stamp)
     this.reflectAmount(this.commissionTarget, commission)
     this.reflectAmount(this.receivedTarget, received)
     const button = this.element.querySelector<HTMLButtonElement>("button[type=submit]")
-    if (button) {
-      button.disabled = disabled
-      button.classList.toggle("button--primary", primary)
-      button.classList.toggle("button--secondary", !primary)
-    }
+    if (button) button.disabled = disabled
     this.postStatus(status)
   }
 
+  // The slot bought, the sale form comes back with the copy the seller had chosen.
+  aimSlotOffer(ref: string | null): void {
+    if (this.hasSlotOfferTarget) this.slotOfferTarget.href = slotOfferHref(this.slotOfferTarget.href, ref)
+  }
+
   focusSubmit(): void {
-    this.element.querySelector<HTMLButtonElement>("button[type=submit]")?.focus()
+    if (this.hasSlotOfferTarget) this.slotOfferTarget.focus()
+    else this.element.querySelector<HTMLButtonElement>("button[type=submit]")?.focus()
   }
 
   private reflectAmount(node: HTMLElement, amount: number | null): void {

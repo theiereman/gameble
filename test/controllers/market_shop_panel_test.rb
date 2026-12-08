@@ -150,15 +150,25 @@ class MarketShopPanelTest < ActionDispatch::IntegrationTest
   end
 
   test "a search naming one game nobody sells offers to place an order, disabled for a visitor" do
-    get market_path(locale: :fr, q: "collines vertes")
+    get market_path(locale: :fr, q: "portal")
 
     assert_select ".market-empty button.button--secondary[disabled]", "PASSER UN ORDRE"
 
     sign_in(@player)
+    get market_path(locale: :fr, q: "portal")
+
+    assert_select ".market-empty .empty-state__line", "Aucune annonce pour Portal."
+    assert_select ".market-empty a.button--secondary[href=?]", new_market_card_order_path(locale: :fr, slug: "portal"), text: "PASSER UN ORDRE"
+  end
+
+  test "a search naming one game published only below Rare names it and offers no order" do
+    sign_in(@player)
+
     get market_path(locale: :fr, q: "collines vertes")
 
     assert_select ".market-empty .empty-state__line", "Aucune annonce pour Collines vertes."
-    assert_select ".market-empty a.button--secondary[href=?]", new_market_card_order_path(locale: :fr, slug: "green-hills"), text: "PASSER UN ORDRE"
+    assert_select ".market-empty .button", 0
+    assert_select ".market-empty a[href*='/market/order/']", 0
   end
 
   test "a search narrowed by another filter keeps the usual empty lines" do

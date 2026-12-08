@@ -37,6 +37,22 @@ class Game::Market::ExpireOrderTest < ActiveSupport::TestCase
     assert_equal 1, stream.size
   end
 
+  test "an order that reached only a Common when it was placed is served by nothing, stays open until its end and then returns its PiCoins" do
+    common = catalog_card_seasons(:common_card_one)
+    buyer = buyer!
+    fund!(buyer, 1_000)
+    order = order!(buyer, common, @settings.minimum_price(:rare) - 1, expires_at: 1.minute.from_now)
+
+    assert_empty Game::Market::EligibleOrders.call(common.id, except: accounts_players(:moderator).id).where(id: order.id)
+    assert_empty Game::Market::OrderRarities.call([ order.id ]).fetch(order.id)
+    nothing_moves { assert_equal Game::Market::ExpireOrder::NOT_DUE, expire(player: buyer, order_id: order.id) }
+    assert_equal "open", order.reload.status
+
+    order.update_columns(expires_at: 1.minute.ago)
+    assert expire(player: buyer, order_id: order.id).success?
+    assert_equal [ 1_000, 0 ], figures(buyer)
+  end
+
   test "an order not yet due is left open" do
     @order.update_columns(expires_at: 1.minute.from_now)
 

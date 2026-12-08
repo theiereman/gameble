@@ -1,7 +1,7 @@
 module Game
   module Market
-    # A player's free copies other players want, one per edition, with how many copies of it they hold, how many want it
-    # and the best order it can serve, the most sought first, then the best order, then by ref.
+    # A player's free copies the market sells that other players want, one per edition, with how many copies of it they hold,
+    # how many want it and the best order that would back its auction, the most sought first, then the best order, then by ref.
     module WantedCopies
       Copy = Data.define(:card_season_id, :card_id, :ref, :rarity, :copies, :seekers, :order)
 
@@ -27,7 +27,7 @@ module Game
 
       def self.free_editions(player, card_id)
         editions = Holding.joins(JOINS).where(player_id: player.id).where("game_holdings.quantity > game_holdings.reserved")
-          .where.not(catalog_card_seasons: { rarity: nil }).where(catalog_card_seasons: { card_id: Wanted.select(:card_id) })
+          .where(catalog_card_seasons: { rarity: SoldRarities.tiers, card_id: Wanted.select(:card_id) })
         editions = editions.where(catalog_card_seasons: { card_id: }) if card_id
         editions.pluck("catalog_card_seasons.id", "catalog_card_seasons.card_id", "catalog_cards.slug", "catalog_seasons.number",
           "catalog_card_seasons.rarity", "game_holdings.quantity")

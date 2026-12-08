@@ -13,7 +13,7 @@ class Game::Market::CancelOrderTest < ActiveSupport::TestCase
     @player = accounts_players(:player)
     @settings = open_market!
     fund!(@player, 1_000)
-    @order = Game::Market::PlaceOrder.new.call(player: @player, card_id: catalog_cards(:common_card).id, price: 300, settings_token: @settings.token).value!
+    @order = Game::Market::PlaceOrder.new.call(player: @player, card_id: catalog_cards(:rare_card).id, price: 300, settings_token: @settings.token).value!
   end
 
   def cancel(player: @player, order_id: @order.id) = Game::Market::CancelOrder.new.call(player:, order_id:)
@@ -46,7 +46,7 @@ class Game::Market::CancelOrderTest < ActiveSupport::TestCase
   end
 
   test "an order served before the cancel is refused as served and moves nothing" do
-    @order.update_columns(status: "served", seller_id: accounts_players(:moderator).id, served_card_season_id: catalog_card_seasons(:common_card_one).id,
+    @order.update_columns(status: "served", seller_id: accounts_players(:moderator).id, served_card_season_id: catalog_card_seasons(:rare_card_one).id,
       served_at: Time.current, average_after_sale: 300)
 
     assert_no_difference([ -> { Game::Market::LedgerEntry.count }, -> { Rails.configuration.event_store.read.count } ]) do

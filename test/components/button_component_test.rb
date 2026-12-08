@@ -34,9 +34,9 @@ class ButtonComponentTest < ViewComponent::TestCase
   end
 
   test "a submit button can post its form to another action, and only a submit button" do
-    render_inline(ButtonComponent.new(type: :submit, formaction: "/en/market/sell/order")) { "Sell now" }
+    render_inline(ButtonComponent.new(type: :submit, formaction: "/en/back-office/roadmap/preview")) { "Preview" }
 
-    assert_selector "button[type=submit][formaction='/en/market/sell/order']", text: "Sell now"
+    assert_selector "button[type=submit][formaction='/en/back-office/roadmap/preview']", text: "Preview"
     assert_raises(ArgumentError) { ButtonComponent.new(formaction: "/en") }
   end
 

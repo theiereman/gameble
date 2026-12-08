@@ -49,8 +49,9 @@ module Market
       def load_terms
         @settings = Game::Market::CurrentSettings.call || raise(ActiveRecord::RecordNotFound)
         @suspended = Game::Market::MarketState.call(@settings).suspended?
-        rarities = Catalog::PublishedCardRarities.call([ @detail.card_id ])[@detail.card_id].presence || Game::Market::SettingsRules::RARITIES
-        @minimums = rarities.index_with { @settings.minimum_price(it) }
+        sold = Game::Market::SoldRarities.of_cards([ @detail.card_id ])[@detail.card_id]
+        @orderable = sold.present?
+        @minimums = (sold || Game::Market::SoldRarities::RARITIES.first(1)).index_with { @settings.minimum_price(it) }
         @available = Game::Market::Balance.call(current_player).available
         load_listings
         @archive_offers = @listings.empty? ? Game::Market::ArchiveOffers.for_card(settings: @settings, card_id: @detail.card_id, locale: I18n.locale) : []

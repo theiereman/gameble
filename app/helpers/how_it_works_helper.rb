@@ -39,8 +39,9 @@ module HowItWorksHelper
 
   def market_rarity_rows(rules)
     Catalog::Rarity::TIERS.sort.map do |tier, key|
-      MarketRow.new(tier:, key:, entrustment: picoins(rules.entrustment.fetch(key)), stamp: picoins(rules.stamp.fetch(key)),
-                    minimum_price: picoins(rules.minimum_price.fetch(key)))
+      sold = Game::Market::SoldRarities.rarity?(key)
+      MarketRow.new(tier:, key:, entrustment: picoins(rules.entrustment.fetch(key)), stamp: (picoins(rules.stamp.fetch(key)) if sold),
+                    minimum_price: (picoins(rules.minimum_price.fetch(key)) if sold))
     end
   end
 

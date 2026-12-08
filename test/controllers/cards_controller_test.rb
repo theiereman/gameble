@@ -1348,4 +1348,22 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     get card_path(locale: :en, slug: "portal")
     assert_select ".card-detail__market", false
   end
+
+  test "METTRE EN VENTE is absent for a card held only below Rare, CONFIER staying alone, with a free copy or every copy reserved" do
+    Game::Market::Settings.delete_all
+    open_market!(first_opened_at: 1.day.ago)
+    hold(accounts_players(:player), catalog_card_seasons(:common_card_one).id, 2)
+    hold(accounts_players(:player), catalog_card_seasons(:uncommon_card_one).id, 1, reserved: 1)
+    sign_in(accounts_players(:player))
+
+    get card_path(locale: :en, slug: "tin-soldier")
+    assert_select ".card-detail__market a.button--secondary[href=?]", new_market_card_entrustment_path(locale: :en, slug: "tin-soldier"), text: "Entrust"
+    assert_select ".card-detail__market .button", 1
+    assert_select "a[href=?]", new_market_card_sale_path(locale: :en, slug: "tin-soldier"), false
+
+    get card_path(locale: :en, slug: "green-hills")
+    assert_select ".card-detail__market button[disabled]", count: 1, text: "Entrust"
+    assert_select ".card-detail__market .button", 1
+    assert_select ".card-detail__market-note", "1 reserved copy"
+  end
 end

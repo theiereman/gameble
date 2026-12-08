@@ -21,19 +21,19 @@ class Game::Market::OrderConversionRaceTest < ActiveSupport::TestCase
   setup do
     @first = Accounts::Player.create!(steam_id: "76561197960299101", persona_name: "Crossed first")
     @second = Accounts::Player.create!(steam_id: "76561197960299102", persona_name: "Crossed second")
-    @common = catalog_card_seasons(:common_card_one)
-    @uncommon = catalog_card_seasons(:uncommon_card_one)
+    @rare = catalog_card_seasons(:rare_card_one)
+    @epic = catalog_card_seasons(:portal_one)
     @settings = open_market!
-    hold(@first, @common.id)
-    hold(@second, @uncommon.id)
+    hold(@first, @rare.id)
+    hold(@second, @epic.id)
     [ @first, @second ].each { fund!(it, 1_000) }
-    @first_order = order!(@first, @uncommon, 100)
-    @second_order = order!(@second, @common, 100)
+    @first_order = order!(@first, @epic, 300)
+    @second_order = order!(@second, @rare, 100)
   end
 
   teardown do
     listings = Game::Market::Listing.where(seller_id: [ @first.id, @second.id ]).to_a
-    purge_market_race([ @first.id, @second.id ], listing: listings, settings: @settings, card: @common)
+    purge_market_race([ @first.id, @second.id ], listing: listings, settings: @settings, card: @rare)
   end
 
   def list(player, card, price) = -> do
@@ -61,7 +61,7 @@ class Game::Market::OrderConversionRaceTest < ActiveSupport::TestCase
   end
 
   test "two sellers with orders on each other's cards both open their auctions" do
-    results = pausing_after_the_first_lock { together(list(@first, @common, 20), list(@second, @uncommon, 40)) }
+    results = pausing_after_the_first_lock { together(list(@first, @rare, 80), list(@second, @epic, 250)) }
 
     assert_equal [ true, true ], results.map(&:success?)
     assert_equal [ @second.id, @first.id ], [ @first, @second ].map { Game::Market::Listing.find_by!(seller_id: it.id).leader_id }
@@ -69,7 +69,7 @@ class Game::Market::OrderConversionRaceTest < ActiveSupport::TestCase
   end
 
   test "two sellers with orders on each other's cards both open their auctions from the Confier table" do
-    results = pausing_after_the_first_lock { together(confier(@first, @common, 20), confier(@second, @uncommon, 40)) }
+    results = pausing_after_the_first_lock { together(confier(@first, @rare, 80), confier(@second, @epic, 250)) }
 
     assert_equal [ true, true ], results.map(&:success?)
     assert_equal [ @second.id, @first.id ], [ @first, @second ].map { Game::Market::Listing.find_by!(seller_id: it.id).leader_id }

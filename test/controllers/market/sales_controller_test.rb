@@ -19,9 +19,9 @@ class Market::SalesControllerTest < ActionDispatch::IntegrationTest
   setup do
     number_orders_far_from_page_numbers
     @player = accounts_players(:player)
-    @common = catalog_card_seasons(:common_card_one)
+    @epic = catalog_card_seasons(:portal_one)
     @rare = catalog_card_seasons(:rare_card_one)
-    @uncommon = catalog_card_seasons(:uncommon_card_one)
+    @common = catalog_card_seasons(:common_card_one)
     Game::Market::Settings.delete_all
     @settings = open_market!
     fund(500)
@@ -31,8 +31,8 @@ class Market::SalesControllerTest < ActionDispatch::IntegrationTest
 
   def ref(card_season) = "#{card_season.card.slug}:#{card_season.season.number}"
 
-  def post_sale(card_season = @common, headers: {}, **overrides)
-    post market_sales_path(locale: :en), params: { settings: @settings.token, ref: ref(card_season), starting_price: "13",
+  def post_sale(card_season = @epic, headers: {}, **overrides)
+    post market_sales_path(locale: :en), params: { settings: @settings.token, ref: ref(card_season), starting_price: "223",
       duration_hours: "24", **overrides }, headers:
   end
 
@@ -42,7 +42,7 @@ class Market::SalesControllerTest < ActionDispatch::IntegrationTest
 
   test "the page draws one cell per edition with a free copy, and a GET writes nothing" do
     hold(@player, @rare.id, 3, reserved: 1)
-    hold(@player, @common.id, 1)
+    hold(@player, @epic.id, 1)
     hold(@player, catalog_card_seasons(:uncommon_card_one).id, 1, reserved: 1)
     sign_in(@player)
 
@@ -54,17 +54,183 @@ class Market::SalesControllerTest < ActionDispatch::IntegrationTest
     assert_select "input[name=settings][value=?]", @settings.token
     assert_select "form#listing-form[data-controller=listing-form][data-layout=wide][data-chosen=false]"
     assert_select "[role=listbox] [role=option]", 2
-    assert_select "[role=option]:first-child[data-ref=?][data-free=2][data-minimum=78][data-stamp=20][aria-selected=false][tabindex='0']", ref(@rare)
-    assert_select "[role=option]:last-child[data-ref=?][data-free=1][tabindex='-1']", ref(@common)
-    assert_select "[role=option]:first-child .sale-cell__minimum .picoin-amount__figure", "78"
+    assert_select "[role=option]:last-child[data-ref=?][data-free=2][data-minimum=78][data-stamp=20][aria-selected=false][tabindex='-1']", ref(@rare)
+    assert_select "[role=option]:first-child[data-ref=?][data-free=1][tabindex='0']", ref(@epic)
+    assert_select "[role=option]:last-child .sale-cell__minimum .picoin-amount__figure", "78"
     assert_select "[role=option]:first-child .card"
     assert_select ".sale-fields[inert]"
     assert_select "input[name=ref][value='']"
     assert_select "[style]", false
+    assert_select "button[name=order]", false
+    assert_select ".sale-order, .sale-order-slot, template[data-listing-form-target=orderTemplate]", false
+  end
+
+  test "a Common or an Uncommon is left out of the grid, which says what the market sells" do
+    hold(@player, @rare.id, 1)
+    hold(@player, @common.id, 3)
+    hold(@player, catalog_card_seasons(:uncommon_card_one).id, 2)
+    sign_in(@player)
+
+    get new_market_sale_path(locale: :fr)
+
+    assert_select "[role=option]", 1
+    assert_select "[role=option][data-ref=?]", ref(@rare)
+    assert_select ".market-sale__sold", "Le marché vend les cartes Rares et plus\u202F: confiez les autres ou échangez-les avec un ami."
+    assert_equal %w[rare epic legendary], css_select("input[name='filter[rarities][]']").map { it["value"] }
+
+    get new_market_sale_path(locale: :en, ref: ref(@common))
+    assert_select "input[name=ref][value=?]", ref(@rare)
+  end
+
+  test "a player holding only Commons reads why nothing can be sold" do
+    hold(@player, @common.id, 3)
+    sign_in(@player)
+
+    get new_market_sale_path(locale: :en)
+
+    assert_select "form#listing-form", false
+    assert_select ".market-sale__notice", /No card available to sell\. The market sells Rare cards and above/
+  end
+
+  test "a posted Common or Uncommon is refused above the grid, in JSON too, and nothing moves" do
+    hold(@player, @rare.id, 1)
+    hold(@player, @common.id, 1)
+    uncommon = catalog_card_seasons(:uncommon_card_one)
+    hold(@player, uncommon.id, 1)
+    sign_in(@player)
+
+    nothing_moves { post_sale(@common, starting_price: "13") }
+
+    assert_response :unprocessable_content
+    assert_select ".sale-grid .market-sale__refusal", "The market sells Rare cards and above. Entrust this card or trade it with a friend."
+
+    nothing_moves { post_sale(uncommon, starting_price: "34", headers: { "Accept" => "application/json" }) }
+
+    assert_response :unprocessable_content
+    assert_equal "The market sells Rare cards and above. Entrust this card or trade it with a friend.", response.parsed_body.dig("error", "message")
+  end
+
+  test "the direct sale to an order has no address" do
+    sign_in(@player)
+
+    post "/en/market/sell/order", params: { settings: @settings.token, ref: ref(@rare), order: "token" }
+
+    assert_response :not_found
+  end
+
+  def open_sales!(count)
+    count.times do
+      Game::Market::Listing.create!(seller: @player, card_season_id: @rare.id, settings_id: @settings.id, starting_price: 78, current_price: 78,
+        duration_hours: 24, ends_at: 1.day.from_now, status: "open")
+    end
+  end
+
+  test "at the limit the form shows the next slot's price and its submit opens the slot purchase, the chosen copy carried" do
+    hold(@player, @rare.id, 1)
+    open_sales!(5)
+    sign_in(@player)
+
+    get new_market_sale_path(locale: :en, ref: ref(@rare))
+
+    assert_response :success
+    assert_select "section.market-sale[data-controller=purchase-dialog]"
+    assert_select "#sale-slots", text: /Your 5 sale slots are taken: a sale that ends frees one, and the next slot costs\s+500/
+    assert_select ".sale-summary__submit a.button[aria-haspopup=dialog][aria-describedby=sale-slots][data-action='purchase-dialog#open'][href=?]",
+      new_slot_purchase_path(locale: :en, capacity: "sales", slot: 6, ref: ref(@rare)), "GET SLOT 6"
+    assert_select ".sale-summary button[type=submit]", false
+    assert_select "form#listing-form[data-listing-form-open-value=false]"
+    assert_select "dialog#slot-purchase-dialog turbo-frame#slot-purchase[target=_top]"
+    assert_select "form#listing-form dialog", false
+  end
+
+  test "a sixth sale posted anyway is refused on the slots line and nothing moves" do
+    hold(@player, @rare.id, 1)
+    open_sales!(5)
+    sign_in(@player)
+
+    nothing_moves { post_sale(@rare, starting_price: "78") }
+
+    assert_response :unprocessable_content
+    assert_select "#sale-slots[role=alert][tabindex='-1']"
+    assert_select ".market-sale__refusal", false
+
+    nothing_moves { post_sale(@rare, starting_price: "78", headers: { "Accept" => "application/json" }) }
+    assert_equal "All your sale slots are taken: a sale that ends, is cancelled or is withdrawn frees one.", response.parsed_body.dig("error", "message")
+  end
+
+  test "a sixth sale posted by a seller with no copy left to list is refused in words, with no form to carry the slots line" do
+    hold(@player, @rare.id, 1, reserved: 1)
+    open_sales!(5)
+    sign_in(@player)
+
+    nothing_moves { post_sale(@rare, starting_price: "78") }
+
+    assert_response :unprocessable_content
+    assert_select "form#listing-form", false
+    assert_select "#sale-slots", false
+    assert_select ".market-sale__refusal[role=alert]", "All your sale slots are taken: a sale that ends, is cancelled or is withdrawn frees one."
+  end
+
+  test "at the limit a card's own sale form aims the slot purchase at that card, so the bought slot returns to it" do
+    hold(@player, @rare.id, 1)
+    open_sales!(5)
+    sign_in(@player)
+
+    get new_market_card_sale_path(locale: :en, slug: @rare.card.slug)
+
+    assert_response :success
+    assert_select ".sale-summary__submit a.button[data-action='purchase-dialog#open'][href=?]",
+      new_slot_purchase_path(locale: :en, capacity: "sales", slot: 6, card: @rare.card.slug, ref: ref(@rare)), "GET SLOT 6"
+  end
+
+  test "a bought slot lets the sixth sale open, and under the limit nothing about slots shows" do
+    hold(@player, @rare.id, 2)
+    open_sales!(5)
+    Game::CapacitySlot.create!(player_id: @player.id, kind: "sale", bought: 1)
+    sign_in(@player)
+
+    get new_market_sale_path(locale: :en, ref: ref(@rare))
+    assert_select "#sale-slots", false
+    assert_select ".sale-summary button[type=submit]:not([disabled])"
+    assert_select "[data-controller=purchase-dialog]", false
+
+    assert_difference(-> { Game::Market::Listing.count }, 1) { post_sale(@rare, starting_price: "78") }
+    assert_response :see_other
+  end
+
+  test "above the limit or at the ceiling no slot is offered: the form says the slots are taken and its button is disabled" do
+    hold(@player, @rare.id, 1)
+    open_sales!(7)
+    sign_in(@player)
+
+    get new_market_sale_path(locale: :fr, ref: ref(@rare))
+
+    assert_select "#sale-slots", "Tous vos emplacements de vente sont pris\u202F: une vente terminée, annulée ou retirée en libère un."
+    assert_select ".sale-summary button[disabled][aria-describedby=?]", "sale-slots sale-rules", text: /METTRE EN VENTE/
+    assert_select "[data-controller=purchase-dialog]", false
+
+    open_sales!(3)
+    Game::CapacitySlot.create!(player_id: @player.id, kind: "sale", bought: 5)
+    get new_market_sale_path(locale: :fr, ref: ref(@rare))
+
+    assert_select ".sale-summary__submit a", false
+    assert_select ".sale-summary button[disabled]"
+  end
+
+  test "a closed market offers no slot" do
+    hold(@player, @rare.id, 1)
+    open_sales!(5)
+    sign_in(@player)
+    close_market!(first_opened_at: 2.days.ago)
+
+    get new_market_sale_path(locale: :en, ref: ref(@rare))
+
+    assert_select ".sale-summary__submit a", false
+    assert_select ".sale-summary button[disabled]"
   end
 
   test "the form carries its fields, the three durations with the preselected one, the lines and the button" do
-    hold(@player, @common.id, 1)
+    hold(@player, @epic.id, 1)
     sign_in(@player)
 
     get new_market_sale_path(locale: :en)
@@ -84,7 +250,7 @@ class Market::SalesControllerTest < ActionDispatch::IntegrationTest
 
   test "a card's page lists only that card's editions and preselects the only one" do
     hold(@player, @rare.id, 2)
-    hold(@player, @common.id, 1)
+    hold(@player, @epic.id, 1)
     sign_in(@player)
 
     get new_market_card_sale_path(locale: :en, slug: @rare.card.slug)
@@ -108,19 +274,19 @@ class Market::SalesControllerTest < ActionDispatch::IntegrationTest
 
   test "a prefill chooses the edition, fills the amounts and says they are the previous sale's" do
     hold(@player, @rare.id, 2)
-    hold(@player, @common.id, 1)
+    hold(@player, @epic.id, 1)
     sign_in(@player)
 
-    get new_market_sale_path(locale: :en, ref: ref(@common), start: "15", relisting: "1")
+    get new_market_sale_path(locale: :en, ref: ref(@epic), start: "15", relisting: "1")
 
-    assert_select "[role=option][aria-selected=true][data-ref=?]", ref(@common)
+    assert_select "[role=option][aria-selected=true][data-ref=?]", ref(@epic)
     assert_select "input[name=starting_price][value='15']"
     assert_select ".market-sale__relisting", "These amounts are those of your previous sale."
   end
 
   test "an unknown ref and non-digit amounts in a prefill are ignored" do
     hold(@player, @rare.id, 2)
-    hold(@player, @common.id, 1)
+    hold(@player, @epic.id, 1)
     sign_in(@player)
 
     get new_market_sale_path(locale: :en, ref: "nothing:1", start: "15", relisting: "1")
@@ -128,13 +294,13 @@ class Market::SalesControllerTest < ActionDispatch::IntegrationTest
     assert_select "input[name=starting_price][value='']"
     assert_select ".market-sale__relisting", false
 
-    get new_market_sale_path(locale: :en, ref: ref(@common), start: "12x")
-    assert_select "[role=option][aria-selected=true][data-ref=?]", ref(@common)
+    get new_market_sale_path(locale: :en, ref: ref(@epic), start: "12x")
+    assert_select "[role=option][aria-selected=true][data-ref=?]", ref(@epic)
     assert_select "input[name=starting_price][value='']"
   end
 
   test "with nothing free to list the page says so and points to the capsules" do
-    hold(@player, @common.id, 1, reserved: 1)
+    hold(@player, @epic.id, 1, reserved: 1)
     sign_in(@player)
 
     get new_market_sale_path(locale: :fr)
@@ -146,7 +312,7 @@ class Market::SalesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "a visitor reads a sign-in panel with no form" do
-    hold(@player, @common.id, 1)
+    hold(@player, @epic.id, 1)
 
     get new_market_sale_path(locale: :en)
 
@@ -159,7 +325,7 @@ class Market::SalesControllerTest < ActionDispatch::IntegrationTest
   test "while the first closed version exists the form is not shown to a player with nothing to sell and the closed panel reads" do
     forget_market!
     Game::Market::CreateFirstSettings.new.call.value!
-    hold(@player, @common.id, 1)
+    hold(@player, @epic.id, 1)
     sign_in(@player)
 
     get new_market_sale_path(locale: :en)
@@ -171,7 +337,7 @@ class Market::SalesControllerTest < ActionDispatch::IntegrationTest
 
   test "a suspended market shows the banner and a disabled button with a link back to the market" do
     close_market!(first_opened_at: 2.days.ago)
-    hold(@player, @common.id, 1)
+    hold(@player, @epic.id, 1)
     sign_in(@player)
 
     get new_market_sale_path(locale: :en)
@@ -190,7 +356,7 @@ class Market::SalesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "the page reads in French" do
-    hold(@player, @common.id, 1)
+    hold(@player, @epic.id, 1)
     sign_in(@player)
 
     get new_market_sale_path(locale: :fr)
@@ -204,25 +370,25 @@ class Market::SalesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "a valid post lists the card, stamps the player, reserves the copy and lands on the Annonce" do
-    hold(@player, @common.id, 2)
+    hold(@player, @epic.id, 2)
     sign_in(@player)
 
     assert_difference -> { Game::Market::Listing.count }, 1 do
       assert_difference -> { Game::Market::LedgerEntry.where(kind: "stamp").count }, 1 do
-        post_sale(starting_price: "15", duration_hours: "72")
+        post_sale(starting_price: "250", duration_hours: "72")
       end
     end
 
     listing = Game::Market::Listing.order(:id).last
     assert_redirected_to market_listing_path(locale: :en, token: listing.token)
     assert_response :see_other
-    assert_equal [ 15, 72 ], [ listing.starting_price, listing.duration_hours ]
-    assert_equal 1, Game::Holding.find_by!(player_id: @player.id, card_season_id: @common.id).reserved
-    assert_equal 499, Game::Market::Balance.call(@player).available
+    assert_equal [ 250, 72 ], [ listing.starting_price, listing.duration_hours ]
+    assert_equal 1, Game::Holding.find_by!(player_id: @player.id, card_season_id: @epic.id).reserved
+    assert_equal 450, Game::Market::Balance.call(@player).available
   end
 
   test "a quick sale asked in JSON lists the card and answers created" do
-    hold(@player, @common.id, 1)
+    hold(@player, @epic.id, 1)
     sign_in(@player)
 
     assert_difference -> { Game::Market::Listing.count }, 1 do
@@ -244,17 +410,17 @@ class Market::SalesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "a start under the minimum is refused under the field with the minimum, the typed amounts kept and nothing charged" do
-    hold(@player, @common.id, 1)
+    hold(@player, @epic.id, 1)
     sign_in(@player)
 
-    nothing_moves { post_sale(starting_price: "10", duration_hours: "72") }
+    nothing_moves { post_sale(starting_price: "200", duration_hours: "72") }
 
     assert_response :unprocessable_content
-    assert_select "#sale-start-error", "At least 13 for a common."
-    assert_select "input[name=starting_price][value='10'][aria-invalid=true]"
+    assert_select "#sale-start-error", "At least 223 for a epic."
+    assert_select "input[name=starting_price][value='200'][aria-invalid=true]"
     assert_select "input[name=starting_price][aria-describedby=?]", "sale-start-hint sale-start-error"
     assert_select "input[name=duration_hours][value=72][checked]"
-    assert_select "[role=option][aria-selected=true][data-ref=?]", ref(@common)
+    assert_select "[role=option][aria-selected=true][data-ref=?]", ref(@epic)
     assert_equal 500, Game::Market::Balance.call(@player).available
   end
 
@@ -285,7 +451,7 @@ class Market::SalesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "an amount that is not a price is refused 422 under its field, with the values kept" do
-    hold(@player, @common.id, 1)
+    hold(@player, @epic.id, 1)
     sign_in(@player)
 
     [ "", "0", "12x", "1.5" ].each do |start|
@@ -299,7 +465,7 @@ class Market::SalesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "a start grouped by thousands lists the card at that amount" do
-    hold(@player, @common.id, 3)
+    hold(@player, @epic.id, 3)
     sign_in(@player)
 
     [ "1,800", "1 800", "1\u00A0800" ].each { post_sale(starting_price: it, duration_hours: "72") }
@@ -308,7 +474,7 @@ class Market::SalesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "a start grouped wrongly is refused like any other non-price, and comes back as typed" do
-    hold(@player, @common.id, 1)
+    hold(@player, @epic.id, 1)
     sign_in(@player)
 
     [ "12,5", "1,0000", "1,000 000" ].each do |start|
@@ -321,33 +487,33 @@ class Market::SalesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "a duration outside the three is refused under the duration group with no duration checked" do
-    hold(@player, @common.id, 1)
+    hold(@player, @epic.id, 1)
     sign_in(@player)
 
-    nothing_moves { post_sale(starting_price: "15", duration_hours: "5") }
+    nothing_moves { post_sale(starting_price: "250", duration_hours: "5") }
 
     assert_response :unprocessable_content
     assert_select "fieldset[aria-describedby=sale-duration-error][aria-invalid=true]"
     assert_select "#sale-duration-error", "Choose one of the listed durations."
     assert_select "input[name=duration_hours][checked]", false
-    assert_select "input[name=starting_price][value='15']"
+    assert_select "input[name=starting_price][value='250']"
   end
 
   test "a copy that is gone is refused above the grid and drops out of it" do
-    hold(@player, @common.id, 1, reserved: 1)
+    hold(@player, @epic.id, 1, reserved: 1)
     hold(@player, @rare.id, 1)
     sign_in(@player)
 
-    nothing_moves { post_sale(@common) }
+    nothing_moves { post_sale(@epic) }
 
     assert_response :unprocessable_content
     assert_select ".sale-grid .market-sale__refusal", "This card is no longer available."
-    assert_select "[role=option][data-ref=?]", ref(@common), false
+    assert_select "[role=option][data-ref=?]", ref(@epic), false
     assert_select "[role=option][data-ref=?]", ref(@rare)
   end
 
   test "an unknown ref is a copy that is gone" do
-    hold(@player, @common.id, 1)
+    hold(@player, @epic.id, 1)
     sign_in(@player)
 
     nothing_moves { post_sale(ref: "nothing:1") }
@@ -357,50 +523,50 @@ class Market::SalesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "an edition with no rarity is refused above the grid and left out of it" do
-    hold(@player, @common.id, 1)
+    hold(@player, @epic.id, 1)
     hold(@player, @rare.id, 1)
     sign_in(@player)
-    @common.update_columns(rarity: nil)
+    @epic.update_columns(rarity: nil)
 
-    nothing_moves { post_sale(@common) }
+    nothing_moves { post_sale(@epic) }
 
     assert_response :unprocessable_content
     assert_select ".sale-grid .market-sale__refusal", text: /no rarity yet/
-    assert_select "[role=option][data-ref=?]", ref(@common), false
+    assert_select "[role=option][data-ref=?]", ref(@epic), false
   end
 
   test "a stale version redraws the new amounts and keeps what was typed, charging nothing" do
-    hold(@player, @common.id, 1)
+    hold(@player, @epic.id, 1)
     sign_in(@player)
     stale = @settings.token
-    @settings = open_market!(minimum_price_common: 15)
+    @settings = open_market!(minimum_price_epic: 230)
 
-    nothing_moves { post market_sales_path(locale: :en), params: { settings: stale, ref: ref(@common), starting_price: "14", duration_hours: "72" } }
+    nothing_moves { post market_sales_path(locale: :en), params: { settings: stale, ref: ref(@epic), starting_price: "225", duration_hours: "72" } }
 
     assert_response :unprocessable_content
     assert_select ".sale-summary .market-sale__refusal", text: /amounts changed/
     assert_select "input[name=settings][value=?]", @settings.token
-    assert_select "[role=option][data-minimum=15]"
-    assert_select "input[name=starting_price][value='14']"
+    assert_select "[role=option][data-minimum=230]"
+    assert_select "input[name=starting_price][value='225']"
     assert_select "input[name=duration_hours][value=72][checked]"
     assert_equal 500, Game::Market::Balance.call(@player).available
   end
 
   test "a busy market keeps what was typed" do
-    hold(@player, @common.id, 1)
+    hold(@player, @epic.id, 1)
     sign_in(@player)
 
     stub_singleton(Game::Market::Ledger, :post, ->(_entries) { raise ActiveRecord::Deadlocked }) do
-      nothing_moves { post_sale(starting_price: "17") }
+      nothing_moves { post_sale(starting_price: "250") }
     end
 
     assert_response :unprocessable_content
     assert_select ".sale-summary .market-sale__refusal", text: /The Archives are busy/
-    assert_select "input[name=starting_price][value='17']"
+    assert_select "input[name=starting_price][value='250']"
   end
 
   test "a closed market refuses the post and draws the closed panel" do
-    hold(@player, @common.id, 1)
+    hold(@player, @epic.id, 1)
     sign_in(@player)
     @settings = close_market!(first_opened_at: 2.days.ago)
 
@@ -412,12 +578,12 @@ class Market::SalesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "a visitor's post is refused with sign_in_required and writes nothing" do
-    hold(@player, @common.id, 1)
+    hold(@player, @epic.id, 1)
 
     nothing_moves { post_sale }
     assert_response :see_other
 
-    nothing_moves { post market_sales_path(locale: :en, format: :json), params: { settings: @settings.token, ref: ref(@common), starting_price: "13", duration_hours: "24" } }
+    nothing_moves { post market_sales_path(locale: :en, format: :json), params: { settings: @settings.token, ref: ref(@epic), starting_price: "223", duration_hours: "24" } }
     assert_response :unauthorized
     assert_equal "sign_in_required", response.parsed_body.dig("error", "code")
   end
@@ -432,15 +598,15 @@ class Market::SalesControllerTest < ActionDispatch::IntegrationTest
 
   test "the card-scoped address and a prefilled relist draw the banner with its link back while suspended" do
     close_market!(first_opened_at: 2.days.ago)
-    hold(@player, @common.id, 1)
+    hold(@player, @epic.id, 1)
     sign_in(@player)
 
-    get new_market_card_sale_path(locale: :en, slug: @common.card.slug)
+    get new_market_card_sale_path(locale: :en, slug: @epic.card.slug)
     assert_response :success
     assert_select "#market-suspended-banner a[href=?]", market_path(locale: :en)
     assert_select "button[disabled]"
 
-    get new_market_sale_path(locale: :en, ref: ref(@common), start: "20", relisting: 1)
+    get new_market_sale_path(locale: :en, ref: ref(@epic), start: "20", relisting: 1)
     assert_response :success
     assert_select "#market-suspended-banner a[href=?]", market_path(locale: :en)
     assert_select "button[disabled]"
@@ -456,15 +622,15 @@ class Market::SalesControllerTest < ActionDispatch::IntegrationTest
   test "after the first opening each cell carries its edition's price and its words, and a template per edition feeds the form" do
     after_the_first_opening
     Game::Market::EditionPrice.create!(card_season_id: @rare.id, average: 150, sales_used: 5)
-    Game::Market::EditionPrice.create!(card_season_id: @common.id, average: 800, sales_used: 2)
+    Game::Market::EditionPrice.create!(card_season_id: @epic.id, average: 800, sales_used: 2)
     hold(@player, @rare.id, 1)
-    hold(@player, @common.id, 1)
+    hold(@player, @epic.id, 1)
     sign_in(@player)
 
     get new_market_sale_path(locale: :en)
 
     assert_select "[role=option][data-ref=?] .sale-cell__price .picoin-amount[aria-label='150 PiCoins']", ref(@rare)
-    assert_select "[role=option][data-ref=?] .sale-cell__price .average-price__few", ref(@common), "few sales"
+    assert_select "[role=option][data-ref=?] .sale-cell__price .average-price__few", ref(@epic), "few sales"
     assert_select "[role=option][data-ref=?][aria-label$=?]", ref(@rare), "average price 150 PiCoins"
     assert_select "[role=option] template[data-listing-form-target=priceTemplate]", 2
     assert_select "[role=option][data-ref=?] template[data-ref=?]", ref(@rare), ref(@rare)
@@ -474,13 +640,13 @@ class Market::SalesControllerTest < ActionDispatch::IntegrationTest
 
   test "an edition without any sale says so, in the cell and the form" do
     after_the_first_opening
-    hold(@player, @common.id, 1)
+    hold(@player, @epic.id, 1)
     sign_in(@player)
 
     get new_market_sale_path(locale: :en)
 
     assert_select "[role=option] .sale-cell__price .average-price--none", "No sale"
-    assert_select ".sale-price[data-ref=?] .average-price--none", ref(@common)
+    assert_select ".sale-price[data-ref=?] .average-price--none", ref(@epic)
     assert_select ".sale-price .sale-field__label", "Average price"
   end
 
@@ -500,7 +666,7 @@ class Market::SalesControllerTest < ActionDispatch::IntegrationTest
     after_the_first_opening
     Game::Market::EditionPrice.create!(card_season_id: @rare.id, average: 150, sales_used: 5)
     hold(@player, @rare.id, 1)
-    hold(@player, @common.id, 1)
+    hold(@player, @epic.id, 1)
     sign_in(@player)
 
     post_sale(@rare, starting_price: "10")
@@ -531,7 +697,7 @@ class Market::SalesControllerTest < ActionDispatch::IntegrationTest
 
   test "the page draws sixty cells and links the next page, which answers a stream that appends its cells" do
     hold(@player, @rare.id, 1)
-    editions_of(@common, 60)
+    editions_of(@epic, 60)
     sign_in(@player)
 
     get new_market_sale_path(locale: :en)
@@ -548,15 +714,27 @@ class Market::SalesControllerTest < ActionDispatch::IntegrationTest
     assert_select "turbo-stream[action=replace][target=sale-pages] template #sale-pages a[rel=next]", false
   end
 
+  test "the redirect a Turbo form follows to the form, still asking for a stream, gets the whole screen with the copy chosen" do
+    hold(@player, @rare.id, 1)
+    sign_in(@player)
+
+    get new_market_sale_path(locale: :en, ref: ref(@rare)), headers: { "Accept" => "text/vnd.turbo-stream.html, text/html, application/xhtml+xml" }
+
+    assert_response :success
+    assert_equal "text/html", response.media_type
+    assert_select "turbo-stream", false
+    assert_select "#listing-form .sale-cell[aria-selected=true][data-ref=?]", ref(@rare)
+  end
+
   test "the filters in the query narrow the grid, and a chosen edition the filter hides stays chosen in the form" do
     hold(@player, @rare.id, 1)
-    hold(@player, @common.id, 2)
+    hold(@player, @epic.id, 2)
     sign_in(@player)
 
     get new_market_sale_path(locale: :en, ref: ref(@rare), filter: { query: "", doubles: "1" })
 
     assert_select "[role=option]", 1
-    assert_select "[role=option][data-ref=?]", ref(@common)
+    assert_select "[role=option][data-ref=?]", ref(@epic)
     assert_select "#sale-search[form=sale-filter][value='']"
     assert_select "input[form=sale-filter][name='filter[doubles]'][checked]"
     assert_select "form#sale-filter[method=get][data-turbo-frame=sale-results]"
@@ -575,58 +753,14 @@ class Market::SalesControllerTest < ActionDispatch::IntegrationTest
     assert_select ".market-sale__notice", false
   end
 
-  def buyer_order(price = 900, player: accounts_players(:moderator), card: @uncommon)
+  def buyer_order(price = 900, player: accounts_players(:moderator), card: @rare)
     fund!(player, 10_000)
     order!(player, card, price)
   end
 
-  def post_order_sale(order, card_season = @uncommon, **overrides)
-    post market_order_sale_path(locale: :en), params: { settings: @settings.token, ref: ref(card_season), order: order.token, starting_price: "",
-      duration_hours: "24", **overrides }
-  end
-
-  test "the chosen copy shows the best order's banner, the listing button turning secondary, and the others carry theirs in templates" do
-    hold(@player, @uncommon.id, 1)
-    hold(@player, @common.id, 1)
-    order = buyer_order
-    sign_in(@player)
-
-    get new_market_sale_path(locale: :en)
-    assert_select ".sale-order-slot:empty"
-
-    get new_market_sale_path(locale: :en, ref: ref(@uncommon))
-
-    assert_select ".sale-fields .sale-order-slot[data-ref=?] .sale-order", ref(@uncommon) do
-      assert_select ".sale-order__title", text: /A buy order is waiting for you: 900/
-      assert_select ".sale-order__terms", text: /Instant sale, no stamp\. You receive 810\s+\(Brotherhood Effort: 90\s*\)\./
-      assert_select "button.button--primary[type=submit][name=order][value=?][formaction=?][aria-label=?]", order.token, market_order_sale_path(locale: :en),
-        "Sell now to the buy order, 810 PiCoins received", text: "SELL NOW"
-    end
-    assert_select ".sale-summary button.button--secondary[type=submit]", text: /PUT UP FOR SALE/
-    assert_select "[role=option][data-ref=?][data-order='900']", ref(@uncommon)
-    assert_select "[data-listing-form-target=edition][data-order='900']"
-    assert_select "[role=option][data-ref=?][data-order='']", ref(@common)
-    assert_select "template[data-listing-form-target=orderTemplate][data-ref=?]", ref(@common)
-    assert_includes response.body, "No buy order for this card."
-    assert_no_match(/(?:data-[a-z-]+|id|name|value)="#{order.id}"/, response.body)
-  end
-
-  test "without an order the no-order line takes the banner's place and the listing button stays primary" do
-    hold(@player, @uncommon.id, 1)
-    fund!(@player, 10_000)
-    order!(@player, @uncommon, 900)
-    sign_in(@player)
-
-    get new_market_sale_path(locale: :fr, ref: ref(@uncommon))
-
-    assert_select ".sale-order-slot .sale-order-none", "Aucun ordre d'achat pour cette carte."
-    assert_select ".sale-order", false
-    assert_select ".sale-summary button.button--primary[type=submit]"
-  end
-
   test "an edition with orders says how many wait, prefills the start at the lowest, and carries every price in its cell and its template" do
     hold(@player, @rare.id, 1)
-    hold(@player, @common.id, 1)
+    hold(@player, @epic.id, 1)
     order = buyer_order(900, card: @rare)
     buyer_order(700, card: @rare, player: accounts_players(:administrator))
     sign_in(@player)
@@ -636,9 +770,10 @@ class Market::SalesControllerTest < ActionDispatch::IntegrationTest
     assert_select ".sale-orders-slot[data-ref=?] .sale-orders", ref(@rare), text: /2 buy orders, the best at 900/
     assert_select "#sale-start[value=?]", "700"
     assert_select "[role=option][data-ref=?][data-orders=?]", ref(@rare), "900,700"
-    assert_select "[role=option][data-ref=?][data-orders='']", ref(@common)
+    assert_select "[role=option][data-ref=?][data-orders='']", ref(@epic)
     assert_select "template[data-listing-form-target=ordersTemplate][data-ref=?] .sale-orders", ref(@rare)
-    assert_select "template[data-listing-form-target=ordersTemplate][data-ref=?]", ref(@common), false
+    assert_select "template[data-listing-form-target=ordersTemplate][data-ref=?]", ref(@epic), false
+    assert_select "button[name=order]", false
     assert_select ".sale-opening[aria-hidden=true] [data-listing-fields-target=openingLine][hidden]"
     assert_select ".sale-opening[aria-live]", false
     assert_select ".visually-hidden[role=status][aria-live=polite][data-listing-fields-target=status]"
@@ -661,34 +796,6 @@ class Market::SalesControllerTest < ActionDispatch::IntegrationTest
 
     assert_select "#sale-start[value=?]", minimum.to_s
     assert_select "[role=option][data-ref=?][data-minimum=?]", ref(@rare), minimum.to_s
-  end
-
-  test "a Rare edition with an order draws no banner, no sell-now button and no direct-sale template, only its orders line" do
-    hold(@player, @rare.id, 1)
-    buyer_order(900, card: @rare)
-    sign_in(@player)
-
-    get new_market_sale_path(locale: :en, ref: ref(@rare))
-
-    assert_select ".sale-order-slot:empty"
-    assert_select ".sale-order", false
-    assert_select "button[name=order]", false
-    assert_select "template[data-listing-form-target=orderTemplate]", false
-    assert_select "[role=option][data-ref=?][data-order='']", ref(@rare)
-    assert_select ".sale-orders", text: /1 buy order, the best at 900/
-    assert_select ".sale-summary button.button--primary[type=submit]", text: /PUT UP FOR SALE/
-  end
-
-  test "a direct sale of a Rare is refused above the button and nothing moves" do
-    hold(@player, @rare.id, 1)
-    order = buyer_order(900, card: @rare)
-    sign_in(@player)
-
-    nothing_moves { post_order_sale(order, @rare) }
-
-    assert_response :unprocessable_content
-    assert_select ".market-sale__refusal", "A Rare or better is sold at auction, which buy orders back."
-    assert_equal "open", order.reload.status
   end
 
   test "a refused listing with no start typed leaves the start empty beside its error" do
@@ -726,128 +833,13 @@ class Market::SalesControllerTest < ActionDispatch::IntegrationTest
     assert_select "[data-orders='']"
   end
 
-  test "a closed market draws no banner" do
-    hold(@player, @uncommon.id, 1)
-    buyer_order
-    sign_in(@player)
-    @settings = close_market!(first_opened_at: 2.days.ago)
-
-    get new_market_sale_path(locale: :en, ref: ref(@uncommon))
-
-    assert_select ".sale-order-slot", false
-    assert_select "template[data-listing-form-target=orderTemplate]", false
-  end
-
-  test "selling to the order serves it and lands on Mettre en vente with the sold panel" do
-    hold(@player, @uncommon.id, 2)
-    order = buyer_order
-    sign_in(@player)
-
-    post_order_sale(order, card: @uncommon.card.slug)
-
-    assert_redirected_to new_market_card_sale_path(locale: :en, slug: @uncommon.card.slug)
-    assert_response :see_other
-    assert_equal "served", order.reload.status
-    follow_redirect!
-    assert_select ".market-outcome--success h2[tabindex='-1'][data-row-focus-target=heading]", "SOLD"
-    assert_select ".market-outcome__body", text: /Green Hills is sold to a buy order. You receive 810/
-  end
-
-  test "the sell-to-order button posts the listing form's token to its own address under forgery protection" do
-    hold(@player, @uncommon.id, 1)
-    order = buyer_order
-    sign_in(@player)
-    ActionController::Base.allow_forgery_protection = true
-
-    get new_market_sale_path(locale: :en, ref: ref(@uncommon))
-    token = css_select("form#listing-form input[name=authenticity_token]").first["value"]
-    post_order_sale(order, authenticity_token: token)
-
-    assert_response :see_other
-    assert_equal "served", order.reload.status
-  ensure
-    ActionController::Base.allow_forgery_protection = false
-  end
-
-  test "a better order placed meanwhile is refused inline: the banner redraws it with its sentence and nothing moves" do
-    hold(@player, @uncommon.id, 1)
-    seen = buyer_order
-    better = buyer_order(1_000, player: accounts_players(:administrator))
-    sign_in(@player)
-
-    nothing_moves { post_order_sale(seen) }
-
-    assert_response :unprocessable_content
-    assert_select ".sale-order-slot .sale-order button[name=order][value=?]", better.token
-    assert_select ".sale-order__refusal[role=alert][tabindex='-1']", "A better order just arrived: 1,000 PiCoins. Check it, then validate again."
-    assert_equal "open", seen.reload.status
-  end
-
-  test "an order served meanwhile is refused with the served line, the no-order line drawn" do
-    hold(@player, @uncommon.id, 1)
-    seen = buyer_order
-    seen.update_columns(status: "cancelled")
-    sign_in(@player)
-
-    nothing_moves { post_order_sale(seen) }
-
-    assert_response :unprocessable_content
-    assert_select ".sale-order-slot .sale-order-none"
-    assert_select ".sale-order__refusal[role=alert]", "This buy order has just been served. Check the new best order, then validate again."
-  end
-
-  test "an order changed meanwhile while the market closed is refused above the button, no banner being drawn" do
-    hold(@player, @uncommon.id, 1)
-    seen = buyer_order
-    seen.update_columns(status: "cancelled")
-    sign_in(@player)
-    @settings = close_market!(first_opened_at: 2.days.ago)
-
-    nothing_moves { post_order_sale(seen) }
-
-    assert_response :unprocessable_content
-    assert_select ".sale-order-slot", false
-    assert_select ".market-sale__refusal", "This buy order has just been served. Check the new best order, then validate again."
-  end
-
-  test "a stale settings version refuses the direct sale like a listing" do
-    hold(@player, @uncommon.id, 1)
-    order = buyer_order
-
-    sign_in(@player)
-    nothing_moves { post_order_sale(order, settings: "stale") }
-
-    assert_response :unprocessable_content
-    assert_select ".market-sale__refusal", text: /The amounts changed/
-  end
-
-  test "a visitor's direct sale is refused and writes nothing" do
-    order = buyer_order
-
-    assert_no_difference -> { Game::Market::LedgerEntry.count } do
-      post_order_sale(order)
-    end
-
-    assert_response :see_other
-    assert_equal "open", order.reload.status
-  end
-
-  test "the eleventh direct sale of a minute is throttled" do
-    sign_in(@player)
-    order = buyer_order
-
-    with_counting_rate_limit(Market::SalesController) { 11.times { post_order_sale(order) } }
-
-    assert_redirected_to new_market_sale_path(locale: :en)
-  end
-
   def wanted_by_goal(card_season, *players)
     Game::Market::Wanted.insert_all(players.map { { player_id: it.id, card_id: card_season.card_id, reason: "goal", rarities: nil } })
   end
 
   test "a wanted cell carries its seeker count as a badge and in its name, and the chip counts the wanted editions" do
     hold(@player, @rare.id, 1)
-    hold(@player, @common.id, 1)
+    hold(@player, @epic.id, 1)
     wanted_by_goal(@rare, accounts_players(:moderator), accounts_players(:administrator))
     sign_in(@player)
 
@@ -857,7 +849,7 @@ class Market::SalesControllerTest < ActionDispatch::IntegrationTest
       assert_select cell, ".sale-cell__wanted[aria-hidden=true]", "DEMANDÉE · 2"
       assert_match(/, demandée par 2 joueurs\z/, cell.first["aria-label"])
     end
-    assert_select "[role=option][data-ref=?] .sale-cell__wanted", ref(@common), false
+    assert_select "[role=option][data-ref=?] .sale-cell__wanted", ref(@epic), false
     assert_select ".filter-chip input[name='filter[wanted]'][aria-label=?]:not([checked])", "Voulues par d'autres, 1 carte"
     assert_select ".filter-chip", text: "VOULUES PAR D'AUTRES · 1"
     assert_no_match(/(?:data-[a-z-]+|id|name|value)="#{@rare.id}"/, response.body)
@@ -865,7 +857,7 @@ class Market::SalesControllerTest < ActionDispatch::IntegrationTest
 
   test "the wanted chip keeps the wanted editions, says how many, and the page links carry it" do
     hold(@player, @rare.id, 1)
-    hold(@player, @common.id, 1)
+    hold(@player, @epic.id, 1)
     wanted_by_goal(@rare, accounts_players(:moderator))
     sign_in(@player)
 
@@ -880,7 +872,7 @@ class Market::SalesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "with nothing wanted the wanted chip reads zero and keeps the grid's empty line" do
-    hold(@player, @common.id, 1)
+    hold(@player, @epic.id, 1)
     sign_in(@player)
 
     get new_market_sale_path(locale: :fr, filter: { wanted: "1" })

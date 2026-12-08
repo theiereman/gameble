@@ -169,11 +169,13 @@ class Game::Market::SettingsRulesTest < ActiveSupport::TestCase
     assert_equal :more_than_double, code_of(:slot_price_goal_6, slot_price_goal_6: 1_500)
     assert_equal :less_than_half, code_of(:slot_price_deck_5, slot_price_deck_5: 999)
     assert_nil code_of(:slot_price_custom_set_10, slot_price_custom_set_10: 10_000)
+    assert_equal :more_than_double, code_of(:slot_price_sale_6, slot_price_sale_6: 1_001)
+    assert_nil code_of(:slot_price_sale_10, slot_price_sale_10: 2_500)
   end
 
   test "the priced slots are the ones past the free limit, up to the ceiling" do
-    assert_equal({ goal: 6..10, custom_set: 6..10, deck: 4..5 }, Game::Market::SettingsRules::PRICED_SLOTS)
-    assert_equal 12, Game::Market::SettingsRules::SLOT_PRICES.size
+    assert_equal({ goal: 6..10, custom_set: 6..10, deck: 4..5, sale: 6..10 }, Game::Market::SettingsRules::PRICED_SLOTS)
+    assert_equal 17, Game::Market::SettingsRules::SLOT_PRICES.size
   end
 
   test "only the editable columns are known" do

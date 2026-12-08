@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_07_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_08_100002) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -435,7 +435,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_100000) do
     t.datetime "updated_at", null: false
     t.index ["player_id", "kind"], name: "index_game_capacity_slots_on_player_id_and_kind", unique: true
     t.check_constraint "bought >= 1 AND bought <= 5 AND (kind::text <> 'deck'::text OR bought <= 2)", name: "game_capacity_slots_bought_check"
-    t.check_constraint "kind::text = 'goal'::text OR kind::text = 'custom_set'::text OR kind::text = 'deck'::text", name: "game_capacity_slots_kind_check"
+    t.check_constraint "kind::text ~ '^(goal|custom_set|deck|sale)$'::text", name: "game_capacity_slots_kind_v2_check"
   end
 
   create_table "game_card_back_unlocks", force: :cascade do |t|
@@ -1178,6 +1178,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_100000) do
     t.bigint "archive_cap_legendary", default: 1, null: false
     t.bigint "archive_cap_window_days_legendary", default: 7, null: false
     t.integer "archive_list_size", default: 20, null: false
+    t.bigint "slot_price_sale_6", default: 500, null: false
+    t.bigint "slot_price_sale_7", default: 1000, null: false
+    t.bigint "slot_price_sale_8", default: 2000, null: false
+    t.bigint "slot_price_sale_9", default: 3000, null: false
+    t.bigint "slot_price_sale_10", default: 5000, null: false
     t.index ["author_id"], name: "index_game_market_settings_on_author_id"
     t.index ["replaces_id"], name: "index_game_market_settings_on_replaces_id", unique: true
     t.index ["token"], name: "index_game_market_settings_on_token", unique: true

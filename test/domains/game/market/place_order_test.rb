@@ -13,7 +13,7 @@ class Game::Market::PlaceOrderTest < ActiveSupport::TestCase
 
   setup do
     @player = accounts_players(:player)
-    @card = catalog_cards(:common_card)
+    @card = catalog_cards(:rare_card)
     @settings = open_market!(order_duration_days: 7)
     fund!(@player, 1_000)
   end
@@ -77,13 +77,13 @@ class Game::Market::PlaceOrderTest < ActiveSupport::TestCase
     end
   end
 
-  test "a price under every minimum refuses and leaves no order" do
-    refused(:order_below_minimum, @settings.minimum_price(:common) - 1)
+  test "a price under the Rare minimum refuses and leaves no order, though a lower rarity's minimum is met" do
+    refused(:order_below_minimum, @settings.minimum_price(:rare) - 1)
+    assert place(@settings.minimum_price(:rare)).success?
   end
 
-  test "a price under the minimum of the one rarity its card is published at refuses, though a lower rarity's minimum is met" do
-    refused(:order_below_minimum, @settings.minimum_price(:rare) - 1, card_id: catalog_cards(:rare_card).id)
-    assert place(@settings.minimum_price(:rare), card_id: catalog_cards(:rare_card).id).success?
+  test "a card published only as a Common or an Uncommon takes no order, whatever the price" do
+    %i[common_card uncommon_card].each { refused(:order_below_minimum, 1_000, card_id: catalog_cards(it).id) }
   end
 
   test "a price over what is available refuses and leaves no order" do

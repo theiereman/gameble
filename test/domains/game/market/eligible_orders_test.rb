@@ -12,6 +12,7 @@ class Game::Market::EligibleOrdersTest < ActiveSupport::TestCase
     @seller = accounts_players(:player)
     @rare = catalog_card_seasons(:rare_card_one)
     @common = catalog_card_seasons(:common_card_one)
+    @epic = catalog_card_seasons(:portal_one)
     @settings = open_market!
     @now = Time.current
   end
@@ -28,7 +29,6 @@ class Game::Market::EligibleOrdersTest < ActiveSupport::TestCase
     tied = order!(funded_buyer, @rare, 900, created_at: at)
 
     assert_equal [ older, tied, newer, cheap ], eligible
-    assert_equal older, Game::Market::BestEligibleOrder.call(@rare.id, except: @seller.id, now: @now)
   end
 
   test "the seller's own order, a removed owner's, one under the rarity's minimum, another game's and a closed one are skipped" do
@@ -37,7 +37,7 @@ class Game::Market::EligibleOrdersTest < ActiveSupport::TestCase
     order!(funded_buyer(accounts_players(:banned)), @rare, 900)
     order!(funded_buyer.tap { it.update_columns(deleted_at: 1.hour.ago) }, @rare, 900)
     order!(funded_buyer, @rare, @settings.minimum_price(:rare) - 1)
-    order!(funded_buyer, @common, 900)
+    order!(funded_buyer, @epic, 900)
     order!(funded_buyer, @rare, 900, expires_at: @now)
     order!(funded_buyer, @rare, 900).update!(status: "cancelled")
 
@@ -63,40 +63,31 @@ class Game::Market::EligibleOrdersTest < ActiveSupport::TestCase
     buyer = funded_buyer
     best = order!(buyer, @rare, 900)
     order!(funded_buyer, @rare, 800)
-    common = order!(buyer, @common, 20)
+    epic = order!(buyer, @epic, 300)
     legendary = catalog_card_seasons(:legendary_card_one)
     order!(funded_buyer, legendary, 900)
 
-    assert_equal({ @rare.id => best, @common.id => common },
-      Game::Market::EligibleOrders.best([ @rare.id, @common.id, legendary.id ], except: @seller.id, now: @now))
+    assert_equal({ @rare.id => best, @epic.id => epic },
+      Game::Market::EligibleOrders.best([ @rare.id, @epic.id, legendary.id ], except: @seller.id, now: @now))
   end
 
   test "the prices read every eligible price of each edition, best first, and leave out the editions no order reaches" do
     order!(funded_buyer, @rare, 800)
     order!(funded_buyer, @rare, 900)
-    order!(funded_buyer, @common, 20)
+    order!(funded_buyer, @epic, 300)
     legendary = catalog_card_seasons(:legendary_card_one)
     order!(funded_buyer, legendary, 900)
 
-    assert_equal({ @rare.id => [ 900, 800 ], @common.id => [ 20 ] },
-      Game::Market::EligibleOrders.prices([ @rare.id, @common.id, legendary.id ], except: @seller.id, now: @now))
+    assert_equal({ @rare.id => [ 900, 800 ], @epic.id => [ 300 ] },
+      Game::Market::EligibleOrders.prices([ @rare.id, @epic.id, legendary.id ], except: @seller.id, now: @now))
   end
 
-  test "the draw gives each edition in turn its count of best orders no earlier edition took" do
-    best = order!(funded_buyer, @rare, 900)
-    second = order!(funded_buyer, @rare, 800)
-    third = order!(funded_buyer, @rare, 700)
-    common = order!(funded_buyer, @common, 20)
+  test "an order on a Common or an Uncommon is never eligible, whatever its price" do
+    uncommon = catalog_card_seasons(:uncommon_card_one)
+    [ @common, uncommon ].each { order!(funded_buyer, it, 70_000) }
 
-    drawn = Game::Market::EligibleOrders.draw([ [ @rare.id, 1 ], [ @common.id, 0 ], [ @rare.id, 3 ], [ @common.id, 1 ] ], except: @seller.id, now: @now)
-
-    assert_equal [ [ best ], [], [ second, third ], [ common ] ], drawn
-  end
-
-  test "the draw gives an edition without a rarity no order" do
-    order!(funded_buyer, @rare, 900)
-    @rare.update_columns(rarity: nil)
-
-    assert_equal [ [] ], Game::Market::EligibleOrders.draw([ [ @rare.id, 1 ] ], except: @seller.id, now: @now)
+    assert_empty [ @common, uncommon ].flat_map { eligible(it) }
+    assert_empty Game::Market::EligibleOrders.best([ @common.id, uncommon.id ], except: @seller.id, now: @now)
+    assert_empty Game::Market::EligibleOrders.prices([ @common.id, uncommon.id ], except: @seller.id, now: @now)
   end
 end

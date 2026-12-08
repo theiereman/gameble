@@ -13,7 +13,8 @@ module Game
           TradeLocks.players(player.id, *candidates.map(&:last))
           step lock_bank(player)
           settings = step current_settings(settings_token)
-          rarity = step rarity_of(card_season_id)
+          rarity = step sold_rarity_of(card_season_id)
+          step sale_slot_free(player)
           holding = step free_copy(TradeLocks.holdings(player.id, [ card_season_id ])[card_season_id])
           step price_rule(settings, rarity, starting_price)
           step duration_rule(settings, duration_hours)
@@ -38,10 +39,14 @@ module Game
         Success(settings)
       end
 
-      def rarity_of(card_season_id)
+      def sold_rarity_of(card_season_id)
         rarity = Catalog::CardSeason.where(id: card_season_id).pick(:rarity)
-        rarity ? Success(rarity.to_sym) : Failure(:no_rarity)
+        return Failure(:no_rarity) unless rarity
+
+        SoldRarities.rarity?(rarity) ? Success(rarity.to_sym) : Failure(:rarity_not_sold)
       end
+
+      def sale_slot_free(player) = OpenSales.room(player).positive? ? Success() : Failure(:sale_slots_full)
 
       def free_copy(holding) = holding && holding.quantity > holding.reserved ? Success(holding) : Failure(:copy_not_free)
 

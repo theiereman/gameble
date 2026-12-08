@@ -17,6 +17,7 @@ module Game
       scope :due, ->(now) { where(status: "open", expires_at: ..now) }
       scope :reaching, ->(rarity) do
         raise ArgumentError, "unknown rarity: #{rarity.inspect}" unless RARITY_NAMES.include?(rarity.to_s)
+        next none unless SoldRarities.rarity?(rarity)
 
         joins(:settings).where("game_market_settings.minimum_price_#{rarity} <= game_market_orders.price")
       end

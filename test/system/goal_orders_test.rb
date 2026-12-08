@@ -18,7 +18,7 @@ class GoalOrdersTest < ApplicationSystemTestCase
     Game::Market::Settings.delete_all
     open_market!(first_opened_at: 1.day.ago)
     fund!(@player, 1_000)
-    insert_set(%i[common_card_one uncommon_card_one].map { catalog_card_seasons(it).id }, { complete: 2 }, key: "roguelike", params: { "theme" => "roguelike" })
+    insert_set(%i[rare_card_one portal_one].map { catalog_card_seasons(it).id }, { complete: 2 }, key: "roguelike", params: { "theme" => "roguelike" })
     Game::AddGoal.new.call(player: @player, kind: "theme", key: "roguelike").value!
   end
 
@@ -36,17 +36,17 @@ class GoalOrdersTest < ApplicationSystemTestCase
     sign_in_through_the_site(@player)
 
     visit library_path(locale: :fr)
-    assert_selector "#goals .goal-orders", text: "2 cartes à commander : Soldat de plomb · Collines vertes"
+    assert_selector "#goals .goal-orders", text: "2 cartes à commander : Profondeurs bleues · Portal"
 
     visit library_set_path(locale: :fr, kind: "theme", key: "roguelike")
     find("#set-album-goal a", text: /passer des ordres · 2/i).click
 
-    assert_selector "h1#order-form-heading", text: "Soldat de plomb"
+    assert_selector "h1#order-form-heading", text: "Profondeurs bleues"
     place_order("100")
 
-    assert_selector "#order-chain-result", text: "Ordre passé sur Soldat de plomb : 100 PiCoins bloqués. Carte 1 sur 2."
-    assert_selector "h1#order-form-heading:focus", text: "Collines vertes"
-    place_order("100")
+    assert_selector "#order-chain-result", text: "Ordre passé sur Profondeurs bleues : 100 PiCoins bloqués. Carte 1 sur 2."
+    assert_selector "h1#order-form-heading:focus", text: "Portal"
+    place_order("300")
 
     assert_selector "#set-album-heading:focus"
     assert_selector "#toasts", text: "Carte 2 sur 2."

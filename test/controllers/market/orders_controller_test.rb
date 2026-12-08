@@ -31,11 +31,11 @@ class Market::OrdersControllerTest < ActionDispatch::IntegrationTest
   end
 
   def place(price: "100", locale: :en, settings_token: @settings.token)
-    post market_card_orders_path(locale:, slug: "tin-soldier"), params: { price:, settings_token: }
+    post market_card_orders_path(locale:, slug: "blue-depths"), params: { price:, settings_token: }
   end
 
   test "a visitor is sent to the landing from the form and from the post" do
-    get new_market_card_order_path(locale: :en, slug: "tin-soldier")
+    get new_market_card_order_path(locale: :en, slug: "blue-depths")
     assert_redirected_to home_path(locale: :en)
 
     assert_no_difference(-> { Game::Market::Order.count }) { place }
@@ -45,14 +45,14 @@ class Market::OrdersControllerTest < ActionDispatch::IntegrationTest
   test "the form draws the card, the field empty, the lowest minimum and the order's duration, and no rarity chip or balance line" do
     sign_in(@player)
 
-    get new_market_card_order_path(locale: :en, slug: "tin-soldier")
+    get new_market_card_order_path(locale: :en, slug: "blue-depths")
 
     assert_response :success
-    assert_select "h1", "Tin Soldier"
+    assert_select "h1", "Blue Depths"
     assert_select "#order-price[value='']"
-    assert_select "#order-lowest", "At least 13"
+    assert_select "#order-lowest", "At least 78"
     assert_select ".order-form__side > .order-form__card .card"
-    assert_select "#order-form[action=?][method=post]", market_card_orders_path(locale: :en, slug: "tin-soldier")
+    assert_select "#order-form[action=?][method=post]", market_card_orders_path(locale: :en, slug: "blue-depths")
     assert_select "input[name=settings_token][value=?]", @settings.token
     assert_select ".order-form__fact dd", text: "7 days"
     assert_select ".order-reach__chip", 0
@@ -89,28 +89,70 @@ class Market::OrdersControllerTest < ActionDispatch::IntegrationTest
     assert_select "#order-error[tabindex='-1'][autofocus]", "You can commit at most 1,000."
   end
 
-  test "a price under every minimum names the lowest rarity, in both languages" do
+  test "a price under the lowest sold rarity's minimum names that rarity, in both languages" do
     sign_in(@player)
 
-    place(price: "5")
-    assert_select "#order-error", "At least 13 for a Common."
+    assert_no_difference(-> { Game::Market::Order.count }) { place(price: "77") }
+    assert_select "#order-error", "At least 78 for a Rare."
 
-    place(price: "5", locale: :fr)
-    assert_select "#order-error", "Au moins 13 pour une Commune."
+    place(price: "77", locale: :fr)
+    assert_select "#order-error", "Au moins 78 pour une Rare."
   end
 
-  test "a card published only as a rare asks for the rare minimum in the form and in the refusal" do
+  test "a card published only as an epic asks for the epic minimum in the form and in the refusal" do
     sign_in(@player)
-    rare = ActiveSupport::NumberHelper.number_to_delimited(@settings.minimum_price_rare)
+    epic = ActiveSupport::NumberHelper.number_to_delimited(@settings.minimum_price_epic)
 
-    get new_market_card_order_path(locale: :en, slug: "blue-depths")
-    assert_select "#order-lowest", "At least #{rare}"
+    get new_market_card_order_path(locale: :en, slug: "portal")
+    assert_select "#order-lowest", "At least #{epic}"
 
-    post market_card_orders_path(locale: :en, slug: "blue-depths"), params: { price: (@settings.minimum_price_rare - 1).to_s, settings_token: @settings.token }
-    assert_select "#order-error", "At least #{rare} for a Rare."
+    post market_card_orders_path(locale: :fr, slug: "portal"), params: { price: (@settings.minimum_price_epic - 1).to_s, settings_token: @settings.token }
+    assert_select "#order-error", "Au moins #{epic} pour une Épique."
   end
 
-  def open_form(from: nil, locale: :en) = get new_market_card_order_path(locale:, slug: "tin-soldier", from:)
+  test "a card published only below Rare draws one line saying no order reaches it and no form, in both languages" do
+    sign_in(@player)
+
+    get new_market_card_order_path(locale: :en, slug: "tin-soldier")
+
+    assert_response :success
+    assert_select "h1", "Tin Soldier"
+    assert_select ".order-form__lead", "Tin Soldier exists only below Rare, and the market sells Rare cards and above: no buy order can reach it."
+    assert_select "#order-form", 0
+    assert_select "#order-price", 0
+    assert_select ".order-form__panel button", 0
+
+    get new_market_card_order_path(locale: :fr, slug: "green-hills")
+    assert_select ".order-form__lead", "Collines vertes n'existe qu'en dessous de Rare, et le marché vend les cartes Rares et plus\u202F: aucun ordre d'achat ne peut l'atteindre."
+    assert_select "#order-form", 0
+  end
+
+  test "an order posted on a card published only below Rare is refused whatever its price, holds nothing and redraws the line" do
+    sign_in(@player)
+
+    assert_no_difference([ -> { Game::Market::Order.count }, -> { Game::Market::LedgerEntry.count } ]) do
+      post market_card_orders_path(locale: :en, slug: "tin-soldier"), params: { price: "900", settings_token: @settings.token }
+    end
+
+    assert_response :unprocessable_content
+    assert_select ".order-form__lead", /no buy order can reach it/
+    assert_select "#order-form", 0
+    assert_equal 1_000, Game::Market::Balance.call(@player).available
+  end
+
+  test "an order still running on a card published only below Rare keeps its cancel beside the line, and no form to reprice it" do
+    order = order!(@player, catalog_card_seasons(:common_card_one), 100)
+    sign_in(@player)
+
+    get new_market_card_order_path(locale: :en, slug: "tin-soldier")
+
+    assert_select ".order-form__lead", /no buy order can reach it/
+    assert_select "#order-form", 0
+    assert_select ".order-form__panel button[data-dialog-opener-dialog-value=?][aria-label=?]", "cancel-order-#{order.token}", "Cancel the order, Tin Soldier", "CANCEL"
+    assert_select "dialog#cancel-order-#{order.token} form[action=?]", market_order_cancellation_path(locale: :en, token: order.token)
+  end
+
+  def open_form(from: nil, locale: :en) = get new_market_card_order_path(locale:, slug: "blue-depths", from:)
 
   test "a running order draws the form prefilled with its price, posting a reprice, with its cancel beside and no MY ORDERS link" do
     sign_in(@player)
@@ -121,7 +163,7 @@ class Market::OrdersControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "#order-form[action=?] input[name=_method][value=patch]", market_order_path(locale: :en, token: order.token)
-    assert_select "#order-form input[type=hidden][name=slug][value=tin-soldier]"
+    assert_select "#order-form input[type=hidden][name=slug][value=blue-depths]"
     assert_select "#order-price[value='100']"
     assert_select "button.order-form__submit", /UPDATE THE ORDER/
     assert_select "#order-form button[data-dialog-opener-dialog-value=?]", "cancel-order-#{order.token}", "CANCEL"
@@ -136,13 +178,13 @@ class Market::OrdersControllerTest < ActionDispatch::IntegrationTest
     assert_no_difference(-> { Game::Market::LedgerEntry.count }) { place(price: "200") }
 
     assert_response :unprocessable_content
-    assert_select "#order-error[tabindex='-1'][autofocus]", "You already have an order on Tin Soldier: 100, 7 d left."
+    assert_select "#order-error[tabindex='-1'][autofocus]", "You already have an order on Blue Depths: 100, 7 d left."
     assert_select "#order-price[value='200']"
     assert_select "#order-form input[name=_method][value=patch]"
   end
 
   def reprice(order, price:, **params)
-    patch market_order_path(locale: :en, token: order.token), params: { price:, slug: "tin-soldier", settings_token: @settings.token, **params }
+    patch market_order_path(locale: :en, token: order.token), params: { price:, slug: "blue-depths", settings_token: @settings.token, **params }
   end
 
   test "a reprice moves the held amount and returns to the order screen with its origin and a flash line" do
@@ -152,8 +194,8 @@ class Market::OrdersControllerTest < ActionDispatch::IntegrationTest
 
     reprice(order, price: "150", from: "my_orders")
 
-    assert_redirected_to new_market_card_order_path(locale: :en, slug: "tin-soldier", from: "my_orders")
-    assert_equal "Order on Tin Soldier updated: 150 PiCoins held.", flash[:notice]
+    assert_redirected_to new_market_card_order_path(locale: :en, slug: "blue-depths", from: "my_orders")
+    assert_equal "Order on Blue Depths updated: 150 PiCoins held.", flash[:notice]
     assert_equal "cancelled", order.reload.status
     assert_equal 150, Game::Market::Order.find_by!(status: "open").price
     follow_redirect!
@@ -166,7 +208,7 @@ class Market::OrdersControllerTest < ActionDispatch::IntegrationTest
 
     reprice(Game::Market::Order.last, price: "120", goal: "1", of: "3")
 
-    assert_redirected_to new_market_card_order_path(locale: :en, slug: "tin-soldier", goal: "1", of: "3")
+    assert_redirected_to new_market_card_order_path(locale: :en, slug: "blue-depths", goal: "1", of: "3")
   end
 
   test "a reprice the balance does not cover is refused in the field and moves nothing" do
@@ -192,7 +234,7 @@ class Market::OrdersControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :unprocessable_content
     assert_select "#order-error", "This order is no longer in progress."
-    assert_select "#order-form[action=?]", market_card_orders_path(locale: :en, slug: "tin-soldier")
+    assert_select "#order-form[action=?]", market_card_orders_path(locale: :en, slug: "blue-depths")
     assert_select "#order-form input[name=_method]", 0
   end
 
@@ -201,18 +243,18 @@ class Market::OrdersControllerTest < ActionDispatch::IntegrationTest
     place(price: "100")
     order = Game::Market::Order.last
 
-    assert_no_difference(-> { Game::Market::LedgerEntry.count }) { reprice(order, price: "150", slug: "blue-depths") }
+    assert_no_difference(-> { Game::Market::LedgerEntry.count }) { reprice(order, price: "150", slug: "portal") }
 
     assert_response :not_found
     assert_equal [ "open", 100 ], order.reload.attributes.values_at("status", "price")
   end
 
   test "a visitor cannot reprice and an unknown token is a 404" do
-    patch market_order_path(locale: :en, token: "nope"), params: { price: "10", slug: "tin-soldier" }
+    patch market_order_path(locale: :en, token: "nope"), params: { price: "10", slug: "blue-depths" }
     assert_redirected_to home_path(locale: :en)
 
     sign_in(@player)
-    patch market_order_path(locale: :en, token: "nope"), params: { price: "10", slug: "tin-soldier" }
+    patch market_order_path(locale: :en, token: "nope"), params: { price: "10", slug: "blue-depths" }
     assert_response :not_found
   end
 
@@ -230,20 +272,20 @@ class Market::OrdersControllerTest < ActionDispatch::IntegrationTest
 
   test "the open listings of the game are drawn, the soonest to end first, each linked to its listing by token" do
     seller = accounts_players(:moderator).tap { it.update!(persona_name: "Ada") }
-    later = listing!(seller:, card_season: catalog_card_seasons(:common_card_one), current_price: 40, hours: 24)
+    later = listing!(seller:, card_season: catalog_card_seasons(:rare_card_one), current_price: 40, hours: 24)
     sooner = listing!(seller: accounts_players(:administrator).tap { it.update!(persona_name: "Bob") },
-      card_season: catalog_card_seasons(:common_card_one), current_price: 1_200, hours: 2)
+      card_season: catalog_card_seasons(:rare_card_one), current_price: 1_200, hours: 2)
     sign_in(@player)
 
     open_form
 
     assert_select "#order-form-available", "AVAILABLE NOW"
     assert_select ".order-listing", 2
-    assert_select ".order-listing:first-child .order-listing__edition", "Common · S1"
+    assert_select ".order-listing:first-child .order-listing__edition", "Rare · S1"
     assert_select ".order-listing:first-child .order-listing__seller", "Sold by Bob"
     assert_select ".order-listing:first-child .order-listing__price", "1,200"
     assert_select ".order-listing:first-child a.button--link[href=?][aria-label=?]", market_listing_path(locale: :en, token: sooner.token),
-      "See the listing, Common season 1, sold by Bob, 1,200 PiCoins", "SEE THE LISTING"
+      "See the listing, Rare season 1, sold by Bob, 1,200 PiCoins", "SEE THE LISTING"
     assert_select ".order-listing:last-child a[href=?]", market_listing_path(locale: :en, token: later.token)
     assert_select ".order-listing", text: /0 offers/
     assert_select "#order-price"
@@ -254,10 +296,10 @@ class Market::OrdersControllerTest < ActionDispatch::IntegrationTest
 
     open_form
     assert_select ".order-listing", 0
-    assert_select ".empty-state__line", "Nobody is selling Tin Soldier right now. A player who has one will see your price when selling or entrusting it."
+    assert_select ".empty-state__line", "Nobody is selling Blue Depths right now. A player who has one will see your price when selling or entrusting it."
 
     open_form(locale: :fr)
-    assert_select ".empty-state__line", "Personne ne vend Soldat de plomb pour le moment. Un joueur qui en a un verra votre prix en le vendant ou en le confiant."
+    assert_select ".empty-state__line", "Personne ne vend Profondeurs bleues pour le moment. Un joueur qui en a un verra votre prix en le vendant ou en le confiant."
   end
 
   test "a goal missing the card heads the form with its bookmark" do
@@ -283,8 +325,8 @@ class Market::OrdersControllerTest < ActionDispatch::IntegrationTest
     tied = buyer!.tap { fund!(it, 1_000) }.tap { it.update!(persona_name: "Twin") }
     low, high = [ @player, tied ].sort_by(&:id)
     Game::Market::TiedAccount.create!(low_account: low, high_account: high, signal: "one_way_trades", facts: {}, refreshed_at: Time.current)
-    order!(other, catalog_card_seasons(:common_card_one), 80, created_at: 2.hours.ago)
-    order!(tied, catalog_card_seasons(:common_card_one), 120, created_at: 2.hours.ago)
+    order!(other, catalog_card_seasons(:rare_card_one), 80, created_at: 2.hours.ago)
+    order!(tied, catalog_card_seasons(:rare_card_one), 120, created_at: 2.hours.ago)
     sign_in(@player)
 
     open_form
@@ -296,7 +338,7 @@ class Market::OrdersControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "with no visible order the best current order is a dash, read as none" do
-    order!(buyer!.tap { fund!(it, 1_000) }, catalog_card_seasons(:common_card_one), 80, created_at: 30.minutes.ago)
+    order!(buyer!.tap { fund!(it, 1_000) }, catalog_card_seasons(:rare_card_one), 80, created_at: 30.minutes.ago)
     sign_in(@player)
 
     open_form
@@ -313,7 +355,7 @@ class Market::OrdersControllerTest < ActionDispatch::IntegrationTest
     assert_select "input[type=hidden][name=from][value=my_orders]"
 
     open_form(from: "card")
-    assert_select "a.top-bar__phone-back[href=?][data-controller=history-back]", card_path(locale: :en, slug: "tin-soldier"), "Card"
+    assert_select "a.top-bar__phone-back[href=?][data-controller=history-back]", card_path(locale: :en, slug: "blue-depths"), "Card"
 
     open_form
     assert_select "a.top-bar__phone-back[href=?]", market_path(locale: :en), "Market"
@@ -322,7 +364,7 @@ class Market::OrdersControllerTest < ActionDispatch::IntegrationTest
     open_form(from: "elsewhere")
     assert_select "a.top-bar__phone-back[href=?]", market_path(locale: :en), "Market"
 
-    post market_card_orders_path(locale: :en, slug: "tin-soldier"), params: { price: "5", settings_token: @settings.token, from: "my_orders" }
+    post market_card_orders_path(locale: :en, slug: "blue-depths"), params: { price: "5", settings_token: @settings.token, from: "my_orders" }
     assert_select "a.top-bar__phone-back[href=?]", market_my_orders_path(locale: :en), "My orders"
   end
 
@@ -340,7 +382,7 @@ class Market::OrdersControllerTest < ActionDispatch::IntegrationTest
     close_market!(first_opened_at: 1.day.ago)
     sign_in(@player)
 
-    get new_market_card_order_path(locale: :en, slug: "tin-soldier")
+    get new_market_card_order_path(locale: :en, slug: "blue-depths")
 
     assert_select "#market-suspended-banner"
     assert_select "button.order-form__submit[disabled]"
@@ -364,17 +406,17 @@ class Market::OrdersControllerTest < ActionDispatch::IntegrationTest
 
     with_counting_rate_limit(Market::OrdersController) { 11.times { place(price: "abc") } }
 
-    assert_redirected_to new_market_card_order_path(locale: :en, slug: "tin-soldier")
+    assert_redirected_to new_market_card_order_path(locale: :en, slug: "blue-depths")
   end
 
   test "a throttled post returns to the form keeping where it was opened from and its goal chain" do
     sign_in(@player)
 
     with_counting_rate_limit(Market::OrdersController) do
-      11.times { post market_card_orders_path(locale: :en, slug: "tin-soldier"), params: { price: "abc", from: "card", goal: "1", of: "3" } }
+      11.times { post market_card_orders_path(locale: :en, slug: "blue-depths"), params: { price: "abc", from: "card", goal: "1", of: "3" } }
     end
 
-    assert_redirected_to new_market_card_order_path(locale: :en, slug: "tin-soldier", from: "card", goal: "1", of: "3")
+    assert_redirected_to new_market_card_order_path(locale: :en, slug: "blue-depths", from: "card", goal: "1", of: "3")
   end
 
   test "with no listing, the form lists the Archives' editions of the game, each opening the purchase confirmation" do
@@ -434,11 +476,11 @@ class Market::OrdersControllerTest < ActionDispatch::IntegrationTest
   end
 
   def chain_goal
-    insert_set(%i[common_card_one uncommon_card_one].map { catalog_card_seasons(it).id }, { complete: 2 })
+    insert_set(%i[rare_card_one portal_one].map { catalog_card_seasons(it).id }, { complete: 2 })
     Game::AddGoal.new.call(player: @player, kind: "theme", key: "roguelike").value!
   end
 
-  def place_in_chain(slug: "tin-soldier", price: "100", goal: 1, of: 2)
+  def place_in_chain(slug: "blue-depths", price: "100", goal: 1, of: 2)
     post market_card_orders_path(locale: :en, slug:), params: { price:, settings_token: @settings.token, goal:, of: }
   end
 
@@ -448,10 +490,10 @@ class Market::OrdersControllerTest < ActionDispatch::IntegrationTest
 
     place_in_chain
 
-    assert_redirected_to new_market_card_order_path(locale: :en, slug: "green-hills", goal: 1, of: 2)
+    assert_redirected_to new_market_card_order_path(locale: :en, slug: "portal", goal: 1, of: 2)
     follow_redirect!
-    assert_select "p#order-chain-result + h1#order-form-heading[tabindex='-1'][autofocus][aria-describedby=order-chain-result]", "Green Hills"
-    assert_select "#order-chain-result", "Order placed on Tin Soldier: 100 PiCoins held. Card 1 of 2."
+    assert_select "p#order-chain-result + h1#order-form-heading[tabindex='-1'][autofocus][aria-describedby=order-chain-result]", "Portal"
+    assert_select "#order-chain-result", "Order placed on Blue Depths: 100 PiCoins held. Card 1 of 2."
     assert_select "#order-form input[type=hidden][name=goal][value='1']"
     assert_select "#order-form input[type=hidden][name=of][value='2']"
   end
@@ -461,10 +503,10 @@ class Market::OrdersControllerTest < ActionDispatch::IntegrationTest
     sign_in(@player)
     place
 
-    place_in_chain(slug: "green-hills")
+    place_in_chain(slug: "portal", price: "300")
 
     assert_redirected_to library_set_path(locale: :en, kind: "theme", key: "roguelike")
-    assert_equal "Order placed on Green Hills: 100 PiCoins held. Card 2 of 2.", flash[:notice]
+    assert_equal "Order placed on Portal: 300 PiCoins held. Card 2 of 2.", flash[:notice]
     follow_redirect!
     assert_select "#toasts", text: /Card 2 of 2\./
     assert_select "#set-album-heading[autofocus]"
@@ -477,7 +519,7 @@ class Market::OrdersControllerTest < ActionDispatch::IntegrationTest
 
     place_in_chain(of: "x")
 
-    assert_equal "Order placed on Tin Soldier: 100 PiCoins held. Card 1 of 2.", flash[:order_chain]
+    assert_equal "Order placed on Blue Depths: 100 PiCoins held. Card 1 of 2.", flash[:order_chain]
   end
 
   test "a refused order in a chain redraws the form keeping the chain" do
@@ -502,11 +544,11 @@ class Market::OrdersControllerTest < ActionDispatch::IntegrationTest
     assert_equal Game::Market::Order.last.token, flash[:placed_order]
   end
 
-  def form_page(page) = new_market_card_order_path(locale: :en, slug: "tin-soldier", page:)
+  def form_page(page) = new_market_card_order_path(locale: :en, slug: "blue-depths", page:)
 
   test "the open listings arrive a page at a time, the next link going back to the form even from a refused post" do
     listings = Array.new(3) do |index|
-      listing!(seller: accounts_players(:moderator), card_season: catalog_card_seasons(:common_card_one), hours: index + 1)
+      listing!(seller: accounts_players(:moderator), card_season: catalog_card_seasons(:rare_card_one), hours: index + 1)
     end
     sign_in(@player)
 
@@ -527,10 +569,10 @@ class Market::OrdersControllerTest < ActionDispatch::IntegrationTest
       assert_response :success
       assert_select "turbo-stream[action=append][target=order-listings] .order-listing", 0
 
-      get new_market_card_order_path(locale: :en, slug: "tin-soldier", page: "nonsense")
+      get new_market_card_order_path(locale: :en, slug: "blue-depths", page: "nonsense")
       assert_select "#order-listings .order-listing", 2
 
-      post market_card_orders_path(locale: :en, slug: "tin-soldier"), params: { price: "1", settings_token: @settings.token },
+      post market_card_orders_path(locale: :en, slug: "blue-depths"), params: { price: "1", settings_token: @settings.token },
         headers: { "Accept" => "text/vnd.turbo-stream.html, text/html, application/xhtml+xml" }
       assert_response :unprocessable_content
       assert_equal "text/html", response.media_type

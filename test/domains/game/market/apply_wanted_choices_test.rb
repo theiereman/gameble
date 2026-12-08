@@ -4,6 +4,7 @@ require_relative "../../../support/holdings"
 require_relative "../../../support/market"
 require_relative "../../../support/market_auctions"
 require_relative "../../../support/market_bidding"
+require_relative "../../../support/market_listings"
 require_relative "../../../support/market_orders"
 
 class Game::Market::ApplyWantedChoicesTest < ActiveSupport::TestCase
@@ -11,6 +12,7 @@ class Game::Market::ApplyWantedChoicesTest < ActiveSupport::TestCase
   include Holdings
   include MarketAuctions
   include MarketBidding
+  include MarketListings
   include MarketOrders
   include MarketSettings
 
@@ -27,14 +29,11 @@ class Game::Market::ApplyWantedChoicesTest < ActiveSupport::TestCase
     @settings = open_market!
     fund!(@buyer, 10_000)
     fund!(@other, 10_000)
-    @order = order!(@buyer, @uncommon, 900)
   end
 
   def apply(lines, player: @seller, settings_token: Game::Market::CurrentSettings.call.token)
     Game::Market::ApplyWantedChoices.new.call(player:, lines:, settings_token:)
   end
-
-  def sale(card, *orders, copies: orders.size) = { card_season_id: card.id, copies:, choice: "order", order_tokens: orders.map(&:token) }
 
   def auction(card, copies: 1, price: 100, hours: 24) = { card_season_id: card.id, copies:, choice: "auction", starting_price: price, duration_hours: hours }
 
@@ -56,64 +55,46 @@ class Game::Market::ApplyWantedChoicesTest < ActiveSupport::TestCase
     result.failure
   end
 
-  test "a sale, an auction and an entrustment apply together in one post that reconciles" do
-    hold(@seller, @uncommon.id, 1)
+  test "an auction and an entrustment apply together in one post that reconciles" do
     hold(@seller, @rare.id, 2)
     hold(@seller, @common.id, 2)
     fund!(@seller, 100)
     before = Game::Market::LedgerEntry.maximum(:id)
 
-    result = apply([ sale(@uncommon, @order), auction(@rare, copies: 2, price: 100, hours: 72), entrust(@common, copies: 2) ])
+    result = apply([ auction(@rare, copies: 2, price: 100, hours: 72), entrust(@common, copies: 2) ])
 
     applied = result.value!
     listings = Game::Market::Listing.where(seller: @seller).order(:id)
-    assert_equal [ Choices::Sold.new(line: 0, order: @order.reload, received: 810) ], applied.sold
-    assert_equal listings.map { Choices::Listed.new(line: 1, listing: it) }, applied.listed
-    assert_equal [ Choices::Entrusted.new(line: 2, copies: 2, minted: 20) ], applied.entrusted
+    assert_equal listings.map { Choices::Listed.new(line: 0, listing: it) }, applied.listed
+    assert_equal [ Choices::Entrusted.new(line: 1, copies: 2, minted: 20) ], applied.entrusted
     assert_empty applied.skipped
-    assert_equal [ "served", @seller.id, @uncommon.id, 900 ], @order.attributes.values_at("status", "seller_id", "served_card_season_id", "average_after_sale")
-    assert_equal [ [ 0, 0 ], [ 1, 0 ] ], [ copies(@seller, @uncommon), copies(@buyer, @uncommon) ]
     assert_equal [ 2, 2 ], copies(@seller, @rare)
     assert_equal [ [ "open", 100, 72, @rare.id ] ] * 2, listings.pluck(:status, :starting_price, :duration_hours, :card_season_id)
     assert_equal [ [ 0, 0 ], 2 ], [ copies(@seller, @common), deposited(@common) ]
     entries = Game::Market::LedgerEntry.where("id > ?", before)
-    assert_equal [ [ @buyer.id, "purchase", 0, -900, @order.id, nil ], [ @seller.id, "sale", 900, 0, @order.id, nil ],
-      [ @seller.id, "commission", -90, 0, @order.id, nil ], *listings.map { [ @seller.id, "stamp", -@settings.stamp(:rare), 0, nil, it.id ] }, [ @seller.id, "mint", 20, 0, nil, nil ] ],
-      entries.order(:id).pluck(:player_id, :kind, :available_delta, :committed_delta, :order_id, :listing_id)
+    assert_equal [ *listings.map { [ @seller.id, "stamp", -@settings.stamp(:rare), 0, it.id ] }, [ @seller.id, "mint", 20, 0, nil ] ],
+      entries.order(:id).pluck(:player_id, :kind, :available_delta, :committed_delta, :listing_id)
     assert_equal 1, entries.distinct.count(:created_at)
     assert_equal [ @settings.id ], entries.distinct.pluck(:settings_id)
-    assert_equal [ 100 + 810 - 2 * @settings.stamp(:rare) + 20, 0 ], figures(@seller)
+    assert_equal [ 100 - 2 * @settings.stamp(:rare) + 20, 0 ], figures(@seller)
     assert Game::Market::ReconcileWallets.call.balanced?
-    assert_equal [ { seller_id: @seller.id, sales: [ { order_id: @order.id, buyer_id: @buyer.id, card_season_id: @uncommon.id, price: 900 } ],
-      listing_ids: listings.map(&:id), entrusted: [ { card_season_id: @common.id, quantity: 2 } ], converted: [] } ], events(Game::Market::WantedChoicesApplied).map(&:data)
+    assert_equal [ { seller_id: @seller.id, sales: [], listing_ids: listings.map(&:id), entrusted: [ { card_season_id: @common.id, quantity: 2 } ], converted: [] } ],
+      events(Game::Market::WantedChoicesApplied).map(&:data)
     assert_equal 1, Rails.configuration.event_store.read.stream(Game::Operation.stream_name(@seller.id)).of_type(Game::Market::WantedChoicesApplied).count
     assert_empty [ Game::Market::CardListed, Game::Market::CardsEntrusted, Game::Market::OrderServed ].flat_map { events(it) }
   end
 
-  test "the sale takes the order's version and the stamp, the commission and the mint the current one" do
-    hold(@seller, @uncommon.id, 2)
+  test "an auction line on a Common or an Uncommon is refused with its line and its code, and nothing moves" do
+    hold(@seller, @rare.id, 1)
     hold(@seller, @common.id, 1)
-    current = open_market!(commission_basis_points: 2_000)
-    before = Game::Market::LedgerEntry.maximum(:id)
-
-    assert apply([ sale(@uncommon, @order), auction(@uncommon), entrust(@common) ]).success?
-
-    assert_equal [ [ "commission", current.id ], [ "mint", current.id ], [ "purchase", @settings.id ], [ "sale", @settings.id ], [ "stamp", current.id ] ],
-      Game::Market::LedgerEntry.where("id > ?", before).order(:kind).pluck(:kind, :settings_id)
-  end
-
-  test "an order line on a Rare and above is refused with its line and its code, and nothing moves" do
-    hold(@seller, @epic.id, 1)
     hold(@seller, @uncommon.id, 1)
-    drawn = order!(@other, @epic, 5_000)
-    fund!(@other, 5_000)
+    fund!(@seller, 100)
 
-    failure = refused([ sale(@uncommon, @order), sale(@epic, drawn) ])
+    failure = refused([ auction(@rare), auction(@common, price: 13), auction(@uncommon, price: 34) ])
 
-    assert_equal [ :invalid_choices, [ Choices::Refused.new(line: 1, code: :direct_sale_not_for_rarity) ] ], failure
-    assert_equal "open", drawn.reload.status
-    assert_equal "Une Rare ou plus se vend aux enchères, que les ordres d'achat soutiennent.",
-      I18n.with_locale(:fr) { Choices.failure_message(:direct_sale_not_for_rarity) }
+    assert_equal [ :invalid_choices, [ Choices::Refused.new(line: 1, code: :rarity_not_sold), Choices::Refused.new(line: 2, code: :rarity_not_sold) ] ], failure
+    assert_equal "Le marché vend les cartes Rares et plus. Confiez cette carte ou échangez-la avec un ami.",
+      I18n.with_locale(:fr) { Choices.failure_message(:rarity_not_sold) }
   end
 
   test "an auction line at or below an order converts it inside the one transaction, with one event carrying it" do
@@ -130,45 +111,20 @@ class Game::Market::ApplyWantedChoicesTest < ActiveSupport::TestCase
       events(Game::Market::WantedChoicesApplied).sole.data[:converted]
     assert_equal [ [ @buyer.id, 900 ] ], entries_of(listing).where(kind: "hold").pluck(:player_id, :committed_delta)
     assert_equal [ [ @buyer.id, -900 ] ], Game::Market::LedgerEntry.where(order_id: leader.id, kind: "release").pluck(:player_id, :committed_delta)
-    assert_equal [ 8_200, 1_800 ], figures(@buyer)
+    assert_equal [ 9_100, 900 ], figures(@buyer)
     assert_equal [ 1, 1 ], [ Game::Market::Bid.where(listing_id: listing.id).count, events(Game::Market::WantedChoicesApplied).size ]
     assert Game::Market::ReconcileWallets.call.balanced?
   end
 
-  test "an auction line above every order leaves them open and a Common order served in the same table is not converted" do
+  test "an auction line above every order leaves them open" do
     hold(@seller, @rare.id, 1)
-    hold(@seller, @uncommon.id, 1)
     fund!(@seller, 100)
-    rare_order = order!(@other, @rare, 900)
+    order = order!(@other, @rare, 900)
 
-    applied = apply([ auction(@rare, price: 950), sale(@uncommon, @order) ]).value!
+    applied = apply([ auction(@rare, price: 950) ]).value!
 
-    assert_equal [ "open", "served", [] ], [ rare_order.reload.status, @order.reload.status, applied.converted ]
+    assert_equal [ "open", [] ], [ order.reload.status, applied.converted ]
     assert_nil applied.listed.sole.listing.leader_id
-  end
-
-  test "an order served by the table is not converted by an auction of another edition of its card" do
-    season = Catalog::Season.create!(status: :published, number: 2, published_at: Time.current)
-    later = Catalog::CardSeason.find(Catalog::CardSeason.insert_all!([ { card_id: @uncommon.card_id, season_id: season.id, prestige_score: 0.7, rating: 80.0,
-      rarity: @uncommon.rarity_before_type_cast, number: @uncommon.number } ], returning: :id).rows.flatten.sole)
-    hold(@seller, @uncommon.id, 1)
-    hold(@seller, later.id, 1)
-    fund!(@seller, 100)
-
-    applied = apply([ sale(@uncommon, @order), auction(later, price: 100) ]).value!
-
-    assert_equal [ "served", [], nil ], [ @order.reload.status, applied.converted, applied.listed.sole.listing.reload.leader_id ]
-    assert_empty Game::Market::LedgerEntry.where(order_id: @order.id, kind: "release")
-    assert Game::Market::ReconcileWallets.call.balanced?
-  end
-
-  test "a stamp is paid from the same validation's sale" do
-    hold(@seller, @uncommon.id, 1)
-    hold(@seller, @rare.id, 1)
-
-    assert apply([ sale(@uncommon, @order), auction(@rare) ]).success?
-
-    assert_equal [ 810 - @settings.stamp(:rare), 0 ], figures(@seller)
   end
 
   test "a stamp is paid from the same validation's entrustment within the cap" do
@@ -183,98 +139,75 @@ class Game::Market::ApplyWantedChoicesTest < ActiveSupport::TestCase
 
   test "auction lines whose stamps run past the funds are refused from the first one short" do
     hold(@seller, @rare.id, 2)
-    hold(@seller, @common.id, 1)
+    hold(@seller, @epic.id, 1)
     fund!(@seller, 30)
 
-    failure = refused([ auction(@rare), auction(@rare), auction(@common, price: 13) ])
+    failure = refused([ auction(@rare), auction(@rare), auction(@epic, price: 300) ])
 
-    short = 2 * @settings.stamp(:rare) + @settings.stamp(:common) - 30
+    short = 2 * @settings.stamp(:rare) + @settings.stamp(:epic) - 30
     assert_equal [ :invalid_choices, [ Choices::Refused.new(line: 1, code: :stamp_not_covered, amount: short),
       Choices::Refused.new(line: 2, code: :stamp_not_covered, amount: short) ] ], failure
     assert_equal "Il vous manque #{short} PiCoins pour le timbre.",
       I18n.with_locale(:fr) { Choices.failure_message(:stamp_not_covered, amount: failure.last.first.amount) }
   end
 
-  test "several copies on one order line serve the drawn orders best first and entrust the copy left without one" do
-    better = order!(@other, @uncommon, 1_000)
-    hold(@seller, @uncommon.id, 3)
-
-    applied = apply([ sale(@uncommon, better, @order, copies: 3) ]).value!
-
-    assert_equal [ better, @order ], applied.sold.map(&:order)
-    assert_equal [ Choices::Entrusted.new(line: 0, copies: 1, minted: @settings.entrustment(:uncommon)) ], applied.entrusted
-    assert_equal [ [ "served", 1_000 ], [ "served", 950 ] ], [ better, @order ].map { it.reload.attributes.values_at("status", "average_after_sale") }
-    assert_equal [ [ 0, 0 ], [ 1, 0 ], [ 1, 0 ], 1 ], [ copies(@seller, @uncommon), copies(@buyer, @uncommon), copies(@other, @uncommon), deposited(@uncommon) ]
-    assert Game::Market::ReconcileWallets.call.balanced?
-  end
-
-  test "a copy the table drew no order for is entrusted though an order wants it" do
-    hold(@seller, @uncommon.id, 1)
-
-    assert apply([ entrust(@uncommon) ]).success?
-
-    assert_equal [ "open", 1 ], [ @order.reload.status, deposited(@uncommon) ]
-  end
-
-  test "an order served, withdrawn or expired since the table was drawn refuses the table and names the line" do
-    hold(@seller, @uncommon.id, 1)
+  test "auction copies past the sale slots left are refused from the first line past the room, and nothing applies" do
+    hold(@seller, @rare.id, 2)
+    hold(@seller, @epic.id, 1)
     hold(@seller, @common.id, 1)
-    lines = [ entrust(@common), sale(@uncommon, @order) ]
+    fund!(@seller, 1_000)
+    4.times { listing!(seller: @seller, card_season: @rare, starting_price: 78) }
 
-    [ { status: "withdrawn" }, { status: "served", seller_id: @other.id, served_card_season_id: @uncommon.id, served_at: Time.current, average_after_sale: 900 }, { expires_at: 1.minute.ago } ].each do |change|
-      @order.update_columns(status: "open", expires_at: 7.days.from_now, seller_id: nil, served_card_season_id: nil, served_at: nil, average_after_sale: nil, **change)
+    failure = refused([ auction(@rare), entrust(@common), auction(@rare), auction(@epic, price: 300) ])
 
-      assert_equal [ :best_order_changed, [ Choices::Changed.new(line: 1, order: nil) ] ], refused(lines)
-    end
+    assert_equal [ :invalid_choices, [ Choices::Refused.new(line: 2, code: :sale_slots_full), Choices::Refused.new(line: 3, code: :sale_slots_full) ] ], failure
   end
 
-  test "a better order placed since the table was drawn refuses the table and names it" do
-    hold(@seller, @uncommon.id, 1)
-    better = order!(@other, @uncommon, 1_000)
+  test "one line of several copies past the room is refused whole" do
+    hold(@seller, @rare.id, 3)
+    fund!(@seller, 1_000)
+    4.times { listing!(seller: @seller, card_season: @rare, starting_price: 78) }
 
-    assert_equal [ :best_order_changed, [ Choices::Changed.new(line: 0, order: better) ] ], refused([ sale(@uncommon, @order) ])
+    assert_equal [ :invalid_choices, [ Choices::Refused.new(line: 0, code: :sale_slots_full) ] ], refused([ auction(@rare, copies: 3) ])
   end
 
-  test "an order that changes once the locks are held refuses the table" do
-    hold(@seller, @uncommon.id, 1)
-    locking = Game::TradeLocks.method(:players)
-    placing = ->(*ids) { order!(@other, @uncommon, 1_000) && locking.call(*ids) }
+  test "auction copies that fill the room exactly apply, a bought slot counted, and entrusted copies take no slot" do
+    hold(@seller, @rare.id, 2)
+    hold(@seller, @common.id, 9)
+    fund!(@seller, 1_000)
+    4.times { listing!(seller: @seller, card_season: @rare, starting_price: 78) }
+    Game::CapacitySlot.create!(player_id: @seller.id, kind: "sale", bought: 1)
 
-    failure = stub_singleton(Game::TradeLocks, :players, placing) { apply([ sale(@uncommon, @order) ]) }.failure
+    applied = apply([ auction(@rare, copies: 2), entrust(@common, copies: 9) ]).value!
 
-    assert_equal [ :best_order_changed, 0, 1_000 ], [ failure.first, failure.last.sole.line, failure.last.sole.order.price ]
-    assert_equal [ "open", [ 1, 0 ] ], [ @order.reload.status, copies(@seller, @uncommon) ]
+    assert_equal [ 2, 9, 6 ], [ applied.listed.size, applied.entrusted.sole.copies, Game::Market::OpenSales.call(@seller) ]
+    assert_equal [ :invalid_choices, [ Choices::Refused.new(line: 0, code: :not_enough_copies), Choices::Refused.new(line: 0, code: :sale_slots_full) ] ],
+      refused([ auction(@rare) ])
   end
 
-  test "an unknown or repeated token names the best order left after the earlier lines" do
-    hold(@seller, @uncommon.id, 2)
-    second = order!(@other, @uncommon, 800)
+  test "an entrusted copy leaves the order on its card open" do
+    order = order!(@buyer, @rare, 900)
+    hold(@seller, @rare.id, 1)
 
-    assert_equal [ :best_order_changed, [ Choices::Changed.new(line: 0, order: @order) ] ], refused([ sale(@uncommon, Game::Market::Order.new(token: "unknown")) ])
-    assert_equal [ :best_order_changed, [ Choices::Changed.new(line: 1, order: second) ] ], refused([ sale(@uncommon, @order), sale(@uncommon, @order) ])
-  end
+    assert apply([ entrust(@rare) ]).success?
 
-  test "a changed order is reported before the fields" do
-    hold(@seller, @uncommon.id, 1)
-    @order.update_columns(status: "withdrawn")
-
-    assert_equal :best_order_changed, refused([ sale(@uncommon, @order), auction(@common, price: "x") ]).first
+    assert_equal [ "open", 1 ], [ order.reload.status, deposited(@rare) ]
   end
 
   test "every invalid field is named with its line" do
     legendary = catalog_card_seasons(:legendary_card_one)
     legendary.update_columns(rarity: nil)
     hold(@seller, @rare.id, 2)
-    hold(@seller, @common.id, 1)
+    hold(@seller, @epic.id, 1)
     hold(@seller, @uncommon.id, 2, reserved: 1)
     hold(@seller, legendary.id, 1)
     fund!(@seller, 1_000)
 
-    failure = refused([ auction(@rare, price: "abc"), auction(@rare, price: 50), auction(@common, hours: 5), entrust(@uncommon), auction(@uncommon),
+    failure = refused([ auction(@rare, price: "abc"), auction(@rare, price: 50), auction(@epic, price: 300, hours: 5), entrust(@uncommon, copies: 2),
       entrust(legendary) ])
 
     assert_equal [ :invalid_choices, [ [ 0, :invalid_price ], [ 1, :start_below_minimum, @settings.minimum_price(:rare) ], [ 2, :invalid_duration ],
-      [ 3, :not_enough_copies ], [ 4, :not_enough_copies ], [ 5, :no_rarity ] ].map { |line, code, amount| Choices::Refused.new(line:, code:, amount:) } ], failure
+      [ 3, :not_enough_copies ], [ 4, :no_rarity ] ].map { |line, code, amount| Choices::Refused.new(line:, code:, amount:) } ], failure
     assert_equal "Au moins #{@settings.minimum_price(:rare)} pour une rare.",
       I18n.with_locale(:fr) { Choices.failure_message(:start_below_minimum, amount: failure.last[1].amount, rarity: "rare") }
   end
@@ -283,7 +216,7 @@ class Game::Market::ApplyWantedChoicesTest < ActiveSupport::TestCase
     hold(@seller, @rare.id, 1)
 
     failure = refused([ { card_season_id: "x", copies: 1, choice: "entrust" }, entrust(@rare, copies: 0), { card_season_id: @rare.id, copies: 1, choice: "gift" },
-      sale(@rare, @order, @order, copies: 1), entrust(@rare), "line" ])
+      { card_season_id: @rare.id, copies: 1, choice: "order" }, entrust(@rare), "line" ])
 
     assert_equal [ :invalid_choices, [ 0, 1, 2, 3, 5 ].map { Choices::Refused.new(line: it, code: :invalid_choice) } ], failure
   end

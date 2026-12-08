@@ -282,8 +282,9 @@ export default class BoosterStageController extends Controller<HTMLElement> {
       sell: card.sellName,
     }
     for (const [name, label] of Object.entries(actions)) {
-      const action = slot.querySelector(`.booster-card__${name}`)
-      if (hand.phone) action?.remove()
+      const action = slot.querySelector<HTMLElement>(`.booster-card__${name}`)
+      const tiers = action?.dataset.tiers?.split(" ")
+      if (hand.phone || (tiers && !tiers.includes(card.tier))) action?.remove()
       else action?.setAttribute("aria-label", label)
     }
     return slot

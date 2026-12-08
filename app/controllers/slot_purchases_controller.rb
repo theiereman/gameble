@@ -1,7 +1,7 @@
 class SlotPurchasesController < ApplicationController
   include GoalControlLoading
 
-  KINDS = { "goals" => :goal, "custom-sets" => :custom_set, "decks" => :deck }.freeze
+  KINDS = { "goals" => :goal, "custom-sets" => :custom_set, "decks" => :deck, "sales" => :sale }.freeze
 
   throttle_player to: 10, only: :create, alert: "slot_purchases.create.throttled",
     path: -> { new_slot_purchase_path(capacity: params[:capacity].to_s, slot: params[:slot].to_s, **aim) }
@@ -38,9 +38,11 @@ class SlotPurchasesController < ApplicationController
     end
 
     def aim
-      return {} unless params[:capacity] == "goals"
-
-      params.key?(:custom_set) ? { custom_set: params[:custom_set].to_s } : { kind: params[:kind].to_s, key: params[:key].to_s }
+      case params[:capacity]
+      when "goals" then params.key?(:custom_set) ? { custom_set: params[:custom_set].to_s } : { kind: params[:kind].to_s, key: params[:key].to_s }
+      when "sales" then { ref: params[:ref].presence&.to_s, card: params[:card].presence&.to_s }.compact
+      else {}
+      end
     end
 
     def aimed_set_name
@@ -78,7 +80,14 @@ class SlotPurchasesController < ApplicationController
       when :goal then goal_bought
       when :custom_set then opened_after_purchase(library_path)
       when :deck then opened_after_purchase(new_deck_path)
+      when :sale then opened_after_purchase(sale_form_path)
       end
+    end
+
+    def sale_form_path
+      return new_market_sale_path(**@aim.slice(:ref)) unless @aim[:card] && Catalog::CardSlugKnown.call(@aim[:card])
+
+      new_market_card_sale_path(slug: @aim[:card], **@aim.slice(:ref))
     end
 
     def opened_after_purchase(path)

@@ -15,7 +15,6 @@ export type Edition = {
   free: number
   minimum: number
   stamp: number
-  order: number | null
   orders: readonly number[]
 }
 

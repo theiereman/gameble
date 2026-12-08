@@ -6,20 +6,8 @@
     <section class="wanted-slip__group wanted-slip__group--now">
       <p class="wanted-slip__heading"><%= t("market.wanted_choices.new.dock.heading_now") %></p>
       <dl class="wanted-slip__rows">
-        <div class="wanted-slip__row" data-wanted-dock-target="salesPart" hidden>
-          <dt data-wanted-dock-target="salesCount"></dt>
-          <dd><%= render PicoinAmountComponent.new(amount: 0, data: { wanted_dock_target: "salesAmount" }) %></dd>
-        </div>
-        <div class="wanted-slip__row wanted-slip__row--deduction" data-wanted-dock-target="commissionPart" hidden>
-          <dt><%= t("market.wanted_choices.new.dock.commission", percent:) %></dt>
-          <dd><span class="wanted-slip__sign" aria-hidden="true">−</span><%= render PicoinAmountComponent.new(amount: 0, data: { wanted_dock_target: "commissionAmount" }) %></dd>
-        </div>
-        <div class="wanted-slip__row" data-wanted-dock-target="entrustedPart" hidden>
-          <dt data-wanted-dock-target="entrustedCount"></dt>
-          <dd><%= render PicoinAmountComponent.new(amount: 0, data: { wanted_dock_target: "entrustedAmount" }) %></dd>
-        </div>
         <div class="wanted-slip__row wanted-slip__row--total">
-          <dt><%= t("market.wanted_choices.new.dock.now") %></dt>
+          <dt data-wanted-dock-target="entrustedCount"></dt>
           <dd><%= render PicoinAmountComponent.new(amount: 0, size: :large, data: { wanted_dock_target: "now" }) %></dd>
         </div>
       </dl>
@@ -52,6 +40,7 @@
     </section>
   </div>
   <p class="wanted-dock__over" data-wanted-dock-target="over" hidden></p>
+  <p class="wanted-dock__over" data-wanted-dock-target="slots" hidden></p>
   <p id="wanted-dock-refusal" class="wanted-dock__refusal" tabindex="-1" data-wanted-dock-target="refusal" <%= "hidden" if @dock_refusal.blank? %>><%= @dock_refusal %></p>
   <p id="wanted-finality" class="wanted-dock__sentence"><%= t("market.wanted_choices.new.dock.finality") %></p>
   <p id="wanted-not-returned" class="visually-hidden"><%= t("market.entrustments.new.not_returned") %></p>

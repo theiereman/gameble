@@ -55,7 +55,7 @@ module BackOffice
       assert_equal [ 13_000, 12 ], Game::Market::CurrentSettings.call.values_at(:daily_cap, :order_duration_days)
     end
 
-    test "the form draws an Archive price per rarity, the twelve slot prices and the order duration, in both languages" do
+    test "the form draws an Archive price per rarity, every slot price and the order duration, in both languages" do
       sign_in(accounts_players(:administrator))
 
       { fr: [ "Référence des Archives", "Emplacements achetés en PiCoins", "Ordres d'achat" ], en: [ "Archive reference", "Slots bought with PiCoins", "Buy orders" ] }
@@ -74,6 +74,26 @@ module BackOffice
       assert_select "#market-settings-slot-price-goal-6[value='500']"
       assert_select "#market-settings-order-duration-days[value='7']"
       assert_select "#market-settings-order-duration-days-hint", /from the next buy order placed/
+    end
+
+    test "the form draws the five sale slot prices at their starting values, labelled in both languages, and an administrator saves one" do
+      sign_in(accounts_players(:administrator))
+      starting = { 6 => 500, 7 => 1_000, 8 => 2_000, 9 => 3_000, 10 => 5_000 }
+
+      get back_office_market_path(locale: :en)
+      assert_equal starting.keys.map { "slot_price_sale_#{it}" }, Game::Market::SettingsRules::SLOT_PRICES.map(&:to_s).grep(/sale/)
+      starting.each do |slot, price|
+        assert_select "label[for=market-settings-slot-price-sale-#{slot}]", "Sale slot #{slot} (PiCoins)"
+        assert_equal price, css_select("#market-settings-slot-price-sale-#{slot}").sole["value"].delete("^0-9").to_i
+      end
+      assert_select "#market-settings legend + p, #market-settings fieldset", text: /deck, goal, custom set or sale slot/
+
+      get back_office_market_path(locale: :fr)
+      assert_select "label[for=market-settings-slot-price-sale-10]", "Vente n° 10 (PiCoins)"
+
+      save(slot_price_sale_6: "750")
+      assert_redirected_to back_office_market_path(locale: :en)
+      assert_equal [ 750, 1_000 ], Game::Market::CurrentSettings.call.values_at(:slot_price_sale_6, :slot_price_sale_7)
     end
 
     test "an administrator saves Archive prices, a slot price and the order duration through the drawn form" do

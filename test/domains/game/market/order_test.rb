@@ -70,8 +70,14 @@ class Game::Market::OrderTest < ActiveSupport::TestCase
     later = order!(card: catalog_cards(:rare_card), settings: stricter, price: 78)
 
     assert_equal [ order ], Game::Market::Order.reaching(:rare).to_a
-    assert_equal [ order, later ].sort, Game::Market::Order.reaching("uncommon").to_a.sort
     assert_empty Game::Market::Order.reaching(:epic)
+  end
+
+  test "no order reaches a rarity the market does not sell" do
+    order!(price: 70_000)
+
+    assert_empty Game::Market::Order.reaching(:common)
+    assert_empty Game::Market::Order.reaching("uncommon")
   end
 
   test "an unknown rarity is refused" do

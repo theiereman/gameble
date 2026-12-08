@@ -63,6 +63,21 @@ class Market::EntrustSetApartTest < ActionDispatch::IntegrationTest
     assert_select ".wanted-line[data-ref=?][data-copies=1]", ref(@rare)
   end
 
+  test "a Common other players want carries no badge and is entrusted at once, never set apart" do
+    Game::Market::Wanted.insert_all([ { player_id: @seeker.id, card_id: @common.card_id, reason: "goal", rarities: nil } ])
+    hold(@player, @common.id, 2)
+
+    get new_market_entrustment_path(locale: :fr, filter: { query: "" })
+    assert_select ".entrust-cell[data-ref='#{ref(@common)}'][data-seekers='0']"
+    assert_select ".entrust-cell[data-ref='#{ref(@common)}'] .entrust-cell__wanted", false
+
+    entrust(ref(@common) => 2)
+
+    assert_equal 2, deposited(@common)
+    assert_no_match(/wanted/, response.location.to_s)
+    assert_select ".wanted-line", false
+  end
+
   test "only wanted copies ticked: nothing is entrusted and the table opens" do
     hold(@player, @rare.id, 1)
 

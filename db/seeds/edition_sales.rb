@@ -28,7 +28,7 @@ class EditionSalesSeed
 
   def first_free_edition(player)
     free = Game::Holding.where(player_id: player.id).where("quantity > reserved").order(:card_season_id).pluck(:card_season_id)
-    Catalog::CardSeason.where(id: free).where.not(rarity: nil).order(:id).pick(:id, :rarity)
+    Catalog::CardSeason.where(id: free, rarity: Game::Market::SoldRarities.tiers).order(:rarity, :id).pick(:id, :rarity)
   end
 
   def list_with_a_bid((card_season_id, rarity), seller, buyer, markup)
