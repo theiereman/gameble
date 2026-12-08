@@ -259,9 +259,11 @@ gameble is an open-source passion project, and the game its author wants to play
     - A batch beyond the daily cap entrusts what fits; the rest stays in the collection and the screen says so.
     - PiCoin amounts appear compact, with the balance split into available and committed.
 - **CAP-30**
-  - **intent:** A player puts a copy of any edition on sale at auction.
+  - **intent:** A player puts a Rare, Epic or Legendary copy of any edition on sale at auction.
   - **success:**
-    - Any unreserved copy can be listed, an only copy included. The stamp is shown before listing, charged at listing and never refunded.
+    - Any unreserved copy the market sells can be listed, an only copy included. The stamp is shown before listing, charged at listing and never refunded.
+    - The market sells Rare, Epic and Legendary only. A Common or an Uncommon has no auction, from the sale form, the capsule, the wanted table or a posted request, and no screen offers one; it is entrusted, traded with a friend or bought at the Archive shop, which keep every rarity. Sales and orders open on those two rarities on 2026-12-08 run out: auctions settle as before, orders expire or are cancelled, and an unsold one is not relisted (author, 2026-12-08).
+    - A seller keeps 5 sales open at once, up to 10 with slots bought with PiCoins (CAP-49). An open sale is a listing not yet closed whose seller is the player, an ended one included; the Brotherhood's auctions never count. At the limit the sale form shows the next slot's price and its submit opens the purchase, which returns to the form with the copy chosen. A seller above the limit keeps their sales and opens no other until under it (author, 2026-12-08).
     - A starting price below the rarity's minimum is refused. A setting change applies to new listings only.
     - The seller picks one of three durations.
     - A listed copy is reserved: it cannot be traded or entrusted while the listing runs.
@@ -372,12 +374,12 @@ gameble is an open-source passion project, and the game its author wants to play
   - **success:**
     - The entrustment recap sets wanted cards apart ("x players want it"); the rest of the batch is entrusted at once.
     - The notice opens a table, one line per wanted card: seekers, best order, average price (CAP-34) and entrustment value.
-    - Each line offers the choices its rarity allows and is prefilled with the likeliest one. A Common or Uncommon: sell at the order's price, start an auction with its duration, or entrust anyway. A Rare and above: start an auction (which turns the eligible orders into bids, CAP-30), or entrust anyway. "Entrust them all anyway" is offered too.
+    - Each line is a Rare, Epic or Legendary copy, prefilled with the likelier of two choices: start an auction (which turns the eligible orders into bids, CAP-30), or entrust anyway. A wanted Common or Uncommon is entrusted with the rest of the batch (author, 2026-12-08). Auction copies past the seller's free sale slots are refused, as an unpaid stamp is, and nothing is applied. "Entrust them all anyway" is offered too.
     - One validation applies the whole table.
 - **CAP-46**
-  - **intent:** A player states a firm price for a card they want, so a holder can sell it at once.
+  - **intent:** A player states a firm price for a card they want, so a holder knows what its auction will fetch.
   - **success:**
-    - An order targets a game across all its editions and is served only by copies whose rarity's minimum price it reaches; the form says which rarities the price reaches.
+    - An order targets a game across all its editions and is served only by copies of Rare and above whose rarity's minimum price it reaches; the form says which rarities the price reaches. A price under the Rare minimum is refused, and a card published only as Common or Uncommon takes no order: its screen says so and offers no form (author, 2026-12-08).
     - The order's money is held from placement. Best price, then oldest, is served first. An order buys one copy, lasts 7 days and can be cancelled for free.
     - Orders are placed from a missing card in a set or goal, from the market's empty search, and from a suggestion on the goal itself.
     - The form first shows the game's open auctions, each linked to its listing (there is no buy-now); it proposes the Archives' offer (CAP-48) when the card is neither listed nor covered by the player's own order.
@@ -386,11 +388,11 @@ gameble is an open-source passion project, and the game its author wants to play
     - An order never bids on an auction already open. It becomes a bid only on an auction opened at or below its price (CAP-30).
     - A banned or deleted player's open orders are withdrawn at once: a banned owner's held PiCoins return, a deleted owner's are destroyed with the balance.
 - **CAP-47**
-  - **intent:** A holder of a wanted card sells it to an order at its price, or asks more at auction.
+  - **intent:** A holder of a wanted card puts it up for auction, which the orders on it back.
   - **success:**
-    - A direct sale to an order is for a Common or Uncommon only: a Rare and above is sold at auction, which the orders back (CAP-30). It is instant, pays no stamp and pays the commission; it consumes the order. It serves the best eligible order (best price, then oldest), never the seller's own, and is refused when that order changed after the seller's screen was drawn.
-    - A direct sale counts in the edition's average price (CAP-34) and follows the feed's rule for notable sales (CAP-13).
-    - Opening an auction at or below the eligible orders turns them into bids (CAP-30). Opening it above an order opens an ordinary auction with its stamp, the order's owner is notified, and the order stays open until a direct sale or a conversion consumes it.
+    - There is no direct sale to an order: every card the market sells is sold at auction, which the orders back (CAP-30). The direct sale of a Common or Uncommon, its banner and the wanted table's À L'ORDRE choice were removed on 2026-12-08 with those rarities' market; the orders served before stay in the history, the export and the alt-account signals (author, 2026-12-08).
+    - A direct sale made before 2026-12-08 still counts in its edition's average price (CAP-34) and keeps its feed entry (CAP-13).
+    - Opening an auction at or below the eligible orders turns them into bids (CAP-30). Opening it above an order opens an ordinary auction with its stamp, the order's owner is notified, and the order stays open until a conversion consumes it.
     - Every listing form shows the best eligible order.
 - **CAP-48**
   - **intent:** The Brotherhood's shop destroys PiCoins by selling, at a dear price, the entrusted cards players look for.
@@ -402,9 +404,9 @@ gameble is an open-source passion project, and the game its author wants to play
     - A player buys an edition once a week and at most 5 Archive cards a week. Every open market and shop page shows a purchase at once.
     - An Archive purchase never makes a feed entry. Staff keep which account entrusted each Archive copy; players never see it.
 - **CAP-49**
-  - **intent:** A player spends PiCoins on more room for goals, custom sets and decks, nothing that changes what they draw or win.
+  - **intent:** A player spends PiCoins on more room for goals, custom sets, decks and open sales, nothing that changes what they draw or win.
   - **success:**
-    - Free: 5 goals, 5 custom sets, 3 decks. Each slot beyond is bought with PiCoins, up to 10 goals, 10 custom sets and 5 decks.
+    - Free: 5 goals, 5 custom sets, 3 decks, 5 open sales. Each slot beyond is bought with PiCoins, up to 10 goals, 10 custom sets, 5 decks and 10 open sales (sale slots: author, 2026-12-08).
     - At a free limit the player is offered the next slot in context ("6th goal: X PiCoins"), never in the shop; buying it performs the action the limit blocked.
     - A slot price follows `market-economy.md`.
 - **CAP-50**
