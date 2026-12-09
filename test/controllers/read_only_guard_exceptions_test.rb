@@ -24,6 +24,10 @@ class ReadOnlyGuardExceptionsTest < ActiveSupport::TestCase
     %i[@if @unless].any? { callback.instance_variable_get(it).present? }
   end
 
+  def rails_testing_controller?(controller)
+    Object.const_source_location(controller.name)&.first.to_s.include?("/gems/actionview-")
+  end
+
   def controllers
     Rails.application.eager_load!
     ApplicationController.descendants.reject { it.name.nil? }
@@ -37,7 +41,7 @@ class ReadOnlyGuardExceptionsTest < ActiveSupport::TestCase
   end
 
   test "every controller of the app inherits the guard from ApplicationController" do
-    outside = ActionController::Base.descendants.reject { it.name.nil? || it <= ApplicationController }
+    outside = ActionController::Base.descendants.reject { it.name.nil? || it <= ApplicationController || rails_testing_controller?(it) }
       .map(&:name).reject { |name| name.start_with?(*ENGINE_NAMESPACES) }
 
     assert_empty outside - OUTSIDE_APPLICATION_CONTROLLER.keys

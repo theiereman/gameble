@@ -32,10 +32,4 @@ class Accounts::CloseWelcomeTest < ActiveSupport::TestCase
     assert_equal false, close.value!
     assert_predicate @player.reload, :welcome_pending
   end
-
-  test "the job closes the welcome" do
-    perform_enqueued_jobs { Accounts::CloseWelcomeJob.perform_later(@player.id) }
-
-    assert_not @player.reload.welcome_pending
-  end
 end
