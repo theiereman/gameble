@@ -88,6 +88,7 @@ class CustomSetsControllerTest < ActionDispatch::IntegrationTest
     assert_select "[style]", false
     assert_equal [ "Portal", "Blue Depths" ], css_select(".set-album__grid > li .card--not-owned .card__title").map { it.text.squish }
     assert_html_fixture "custom_set_editor", "dialog#custom-set-editor"
+    assert_html_fixture "set_album", ".set-album"
   end
 
   test "a game gained since the collection was last seen carries the New tag on the custom album" do

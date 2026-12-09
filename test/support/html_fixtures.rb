@@ -29,6 +29,7 @@ module HtmlFixtures
 
   def normalise_html_fixture(root)
     root.css('input[name="authenticity_token"]').each { it["value"] = "AUTHENTICITY_TOKEN" }
+    root.css("[data-controller~=listing-clock]").each { it["data-listing-clock-seconds-value"] = "SECONDS" }
     root.css("[data-csrf-token]").each { it["data-csrf-token"] = "AUTHENTICITY_TOKEN" }
     root.to_html.gsub(ASSET_PATH, '/assets/\1\2').gsub(UUID, "UUID").gsub(ISO_TIME, "TIME").gsub(RECORD_TOKEN, "TOKEN").rstrip + "\n"
   end

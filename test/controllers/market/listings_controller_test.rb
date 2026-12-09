@@ -398,6 +398,7 @@ class Market::ListingsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "an outbid player reads the outbid panel above the field, and no one else does" do
+    travel_to Time.utc(2026, 6, 1, 12)
     rival = accounts_players(:moderator)
     rival.update_columns(persona_name: "Bob")
     reader = accounts_players(:administrator)
