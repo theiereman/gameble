@@ -10,6 +10,8 @@ module Catalog
 
     belongs_to :set, class_name: "Catalog::Set", inverse_of: :tiers
 
+    scope :facts, -> { select(:set_id, :tier, :required) }
+
     validates :tier, inclusion: { in: TIERS }
     validates :required, numericality: { only_integer: true, greater_than: 0 }
     validate :frozen_once_published

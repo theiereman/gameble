@@ -12,6 +12,12 @@ module Catalog
 
     enum :rarity, Rarity::TIERS.invert, prefix: true, validate: { allow_nil: true }
 
+    scope :facts, -> { select(:id, :card_id, :season_id, :rarity, :number) }
+    scope :rated, -> { where.not(rarity: nil) }
+    scope :of_cards, ->(card_ids) { where(card_id: card_ids) }
+    scope :with_season_number, -> { joins(:season).select("catalog_seasons.number AS season_number") }
+    scope :of_season, ->(season_id) { where(season_id:) }
+
     validates :prestige_score, numericality: true
     validates :rating, numericality: { greater_than_or_equal_to: 0, less_than_or_equal_to: 100 }
     validates :number, numericality: { only_integer: true, greater_than: 0 }, allow_nil: true

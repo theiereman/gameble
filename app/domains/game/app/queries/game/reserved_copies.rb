@@ -3,16 +3,15 @@ module Game
     Reserved = Data.define(:on_sale, :at_stake, :in_trade)
 
     SQL = <<~SQL.squish.freeze
-      SELECT catalog_card_seasons.card_id, SUM(game_holdings.reserved) AS reserved,
+      SELECT editions.card_id, SUM(game_holdings.reserved) AS reserved,
              SUM(LEAST(COALESCE(listed.copies, 0), game_holdings.reserved)) AS on_sale,
              SUM(LEAST(COALESCE(staked.copies, 0), game_holdings.reserved - LEAST(COALESCE(listed.copies, 0), game_holdings.reserved))) AS at_stake
         FROM game_holdings
-        JOIN catalog_card_seasons ON catalog_card_seasons.id = game_holdings.card_season_id
+        JOIN (%{editions}) AS editions ON editions.id = game_holdings.card_season_id
         LEFT JOIN (%{listed}) listed ON listed.card_season_id = game_holdings.card_season_id
   LEFT JOIN (%{staked}) staked ON staked.card_season_id = game_holdings.card_season_id
        WHERE game_holdings.player_id = :player_id AND game_holdings.reserved > 0
-         AND catalog_card_seasons.card_id IN (:card_ids)
-       GROUP BY catalog_card_seasons.card_id
+       GROUP BY editions.card_id
     SQL
 
     STAKED = <<~SQL.squish.freeze
@@ -26,7 +25,7 @@ module Game
     def self.call(player, card_ids:)
       return {} if player.nil? || card_ids.empty?
 
-      sql = Holding.sanitize_sql_array([ format(SQL, listed: listed(player).to_sql, staked: STAKED), { player_id: player.id, card_ids: card_ids.uniq } ])
+      sql = Holding.sanitize_sql_array([ format(SQL, editions: Catalog::CardSeason.facts.of_cards(card_ids.uniq).to_sql, listed: listed(player).to_sql, staked: STAKED), { player_id: player.id } ])
       Holding.connection.select_rows(sql, "Game::ReservedCopies").to_h do |card_id, reserved, on_sale, at_stake|
         on_sale = on_sale.to_i
         at_stake = at_stake.to_i

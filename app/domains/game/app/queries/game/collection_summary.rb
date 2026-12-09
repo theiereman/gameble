@@ -5,18 +5,21 @@ module Game
     PUBLISHED = Object.new.freeze
     private_constant :PUBLISHED
 
-    SQL = <<~SQL.squish.freeze
-      SELECT
-        (SELECT COUNT(*) FROM (#{HeldGames::SQL}) AS held) AS distinct_cards,
-        (SELECT COUNT(*) FROM (
-           SELECT catalog_set_memberships.set_id FROM catalog_set_memberships
-             JOIN catalog_sets ON catalog_sets.id = catalog_set_memberships.set_id
-             JOIN catalog_card_seasons members ON members.id = catalog_set_memberships.card_season_id
-             LEFT JOIN (#{HeldGames::SQL}) AS held ON held.card_id = members.card_id
-            WHERE catalog_sets.season_id = :season_id
-            GROUP BY catalog_set_memberships.set_id
-           HAVING COUNT(*) = COUNT(held.card_id)) AS complete) AS complete_sets
-    SQL
+    def self.sql
+      <<~SQL.squish
+        SELECT
+          (SELECT COUNT(*) FROM (#{HeldGames.held_sql}) AS held) AS distinct_cards,
+          (SELECT COUNT(*) FROM (
+             SELECT memberships.set_id FROM (#{Catalog::SetMembership.facts.to_sql}) AS memberships
+               JOIN (#{Catalog::Set.facts.to_sql}) AS sets ON sets.id = memberships.set_id
+               JOIN (#{Catalog::CardSeason.facts.to_sql}) AS members ON members.id = memberships.card_season_id
+               LEFT JOIN (#{HeldGames.held_sql}) AS held ON held.card_id = members.card_id
+              WHERE sets.season_id = :season_id
+              GROUP BY memberships.set_id
+             HAVING COUNT(*) = COUNT(held.card_id)) AS complete) AS complete_sets
+      SQL
+    end
+    private_class_method :sql
 
     def self.call(player, season: PUBLISHED)
       return NONE if player.nil?
@@ -24,7 +27,7 @@ module Game
       season = Catalog::PublishedSeason.call if season.equal?(PUBLISHED)
       return NONE if season.nil?
 
-      row = Holding.connection.select_one(Holding.sanitize_sql_array([ SQL, { player_id: player.id, season_id: season.id } ]), "Game::CollectionSummary")
+      row = Holding.connection.select_one(Holding.sanitize_sql_array([ sql, { player_id: player.id, season_id: season.id } ]), "Game::CollectionSummary")
       Summary.new(distinct_cards: row["distinct_cards"].to_i, complete_sets: row["complete_sets"].to_i)
     end
   end
