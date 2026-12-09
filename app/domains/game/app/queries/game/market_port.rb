@@ -1,31 +1,19 @@
 module Game
-  # Everything the core asks of the market. It is the only core file naming the market, so the market can later move out
-  # behind this interface. A slot purchase is paid through it inside the buyer's own transaction, so the price and the
-  # destroyed PiCoins stay atomic with the slot.
+  # Everything the core asks of the market. The core names no market class: the market registers the object that answers
+  # (`provider`) when the application boots, so the market depends on the core and never the other way round.
   module MarketPort
-    def self.current_settings = Market::CurrentSettings.call
+    QUESTIONS = %i[current_settings available open_listing_copies bell_notices export_of sale_prices achievement_metrics tied_accounts].freeze
 
-    def self.available(player) = Market::Balance.call(player).available
+    class << self
+      attr_writer :provider
 
-    def self.pay_slot(player, price:, settings:)
-      Market::Ledger.post(Market::Ledger::Entry.new(player_id: player.id, kind: :slot_purchase, available_delta: -price, settings_id: settings.id))
+      QUESTIONS.each do |question|
+        define_method(question) { |*arguments, **options| provider.public_send(question, *arguments, **options) }
+      end
+
+      private
+
+      def provider = @provider || raise("No market answers the game: register one in Game::MarketPort.provider")
     end
-
-    def self.open_listing_copies(player)
-      Market::Listing.open_now.where(seller_id: player.id).group(:card_season_id).select(:card_season_id, Arel.sql("COUNT(*) AS copies"))
-    end
-
-    def self.bell_notices(player, locale:)
-      { market: Market::MarketNotices.call(player:, locale:), orders: Market::OrderNoticeLines.call(player:, locale:), wanted: Market::GroupedWanted.call(player:, locale:) }
-    end
-
-    def self.export_of(player) = Market::ExportOf.call(player)
-
-    def self.sale_prices(listing_ids:, order_ids:)
-      { listing: prices(Market::Listing, :final_price, listing_ids), order: prices(Market::Order, :price, order_ids) }
-    end
-
-    def self.prices(model, column, ids) = ids.empty? ? {} : model.where(id: ids).pluck(:id, column).to_h
-    private_class_method :prices
   end
 end

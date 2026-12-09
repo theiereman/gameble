@@ -10,7 +10,7 @@ module Game
         EVENTS = PLAYERS.keys.freeze
 
         def self.call(event)
-          Game::Handlers::GameDecks.create_for(Game::Handlers::NamedPlayers.of(event, PLAYERS))
+          Game::ScheduleGameDecks.call(NamedPlayers.of(event, PLAYERS))
         end
       end
     end

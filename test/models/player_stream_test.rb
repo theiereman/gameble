@@ -180,7 +180,7 @@ class PlayerStreamTest < ActiveSupport::TestCase
     order = { order_id: 1, player_id: @alice.id, card_id: 1, amount: 100 }
     single = [ Game::Market::OrderPlaced, Game::Market::OrderRepriced, Game::Market::OrderCancelled, Game::Market::OrderWithdrawn ].map { it.new(data: order) }
     single << Game::Market::ArchivePurchased.with(player_id: @alice.id, card_season_id: @one, price: 100)
-    single << Game::SlotBought.with(player_id: @alice.id, kind: "goal")
+    single << Game::SlotBought.with(player_id: @alice.id, kind: "goal", price: 0, settings_id: 0)
     single.each do |event|
       assert_includes PlayerStream::EVENTS, event.class
       assert_equal [ { player_id: @alice.id, balance: true } ], PlayerStream.notices(event), event.class.name

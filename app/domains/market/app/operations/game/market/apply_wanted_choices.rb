@@ -34,7 +34,7 @@ module Game
           TradeLocks.players(player.id, *candidates.values.flatten(1).map(&:last))
           step lock_bank(player)
           settings = step current_settings(settings_token.to_s)
-          holdings = TradeLocks.holdings(player.id, lines.map(&:card_season_id).uniq)
+          holdings = TradeLocks.copies(player.id, lines.map(&:card_season_id).uniq)
           now = Time.current
           rarities = rarities_of(lines)
           values = rarities.transform_values { settings.entrustment(it) }
@@ -140,7 +140,7 @@ module Game
       def apply(player, lines, entrusted, skipped, holdings:, rarities:, values:, settings:, candidates:, now:)
         opened = open_auctions(player, lines, holdings:, rarities:, settings:, candidates:)
         quantities = entrusted_quantities(lines, entrusted)
-        mint = entrust(player.id, quantities, holdings, values, settings, now:) if quantities.any?
+        mint = entrust(player.id, quantities, values, settings, now:) if quantities.any?
         Ledger.post([ *opened.flat_map { [ it.stamp, *it.entries ] }, *mint ])
         Applied.new(listed: opened.map { Listed.new(line: it.line.index, listing: it.listing) }, entrusted:, skipped:, converted: opened.flat_map(&:converted))
       end

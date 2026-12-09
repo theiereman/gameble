@@ -22,7 +22,7 @@ module Game
 
       return stakes.each { it.update!(reserved_at: nil) } if side == "opponent" && trade_holds_offer?(duel)
 
-      holdings = owner_id ? TradeLocks.holdings(owner_id, stakes.map(&:card_season_id)) : {}
+      holdings = owner_id ? LockedHoldings.of(owner_id, stakes.map(&:card_season_id)) : {}
       release(stakes.to_h { [ it.card_season_id, it.quantity ] }, holdings, now)
       DuelStake.where(id: stakes.map(&:id)).update_all(reserved_at: nil, updated_at: now)
     end

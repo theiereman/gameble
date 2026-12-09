@@ -11,3 +11,4 @@ metadata:
     - app/queries
     - app/operations
     - app/events
+    - app/values

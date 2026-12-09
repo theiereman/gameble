@@ -20,10 +20,10 @@ module Game
         )
       end
 
-      def self.active_players(period_end, length) = Pack.where(opened_at: (period_end - length)...period_end).distinct.count(:player_id)
+      def self.active_players(period_end, length) = Game::PackOpenings.call.where(opened_at: (period_end - length)...period_end).distinct.count(:player_id)
 
       def self.median_daily_earnings(entries, period)
-        active = Pack.where(opened_at: period).select(:player_id)
+        active = Game::PackOpenings.call.where(opened_at: period).reselect(:player_id)
         earnings = entries.where(kind: EARNING_KINDS, player_id: active).group(:player_id).sum(:available_delta).values
         Median.of(earnings.select(&:positive?))
       end

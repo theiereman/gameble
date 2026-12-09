@@ -13,6 +13,7 @@ module Game
           goals: { DropReachedGoals => DropReachedGoals::EVENTS },
           achievements: { GrantAchievements => GrantAchievements::EVENTS },
           decks: { CreateGameDecks => CreateGameDecks::EVENTS },
+          slots: { PaySlot => [ Game::SlotBought ] },
           sales: { SaleFeed => SaleFeed::EVENTS },
           metrics: { CountMarketEvents => CountMarketEvents::EVENTS }
         }.freeze

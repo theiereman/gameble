@@ -16,7 +16,7 @@ module Game
           settings = step current_settings(settings_token)
           rarity = step sold_rarity_of(card_season_id)
           step sale_slot_free(player)
-          holding = step free_copy(TradeLocks.holdings(player.id, [ card_season_id ])[card_season_id])
+          holding = step free_copy(TradeLocks.copies(player.id, [ card_season_id ])[card_season_id])
           step price_rule(settings, rarity, starting_price)
           step duration_rule(settings, duration_hours)
           step stamp_covered(settings, rarity, player)

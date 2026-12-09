@@ -21,7 +21,7 @@ module Game
 
         def self.call(event)
           ActiveRecord.after_all_transactions_commit do
-            Game::Handlers::Metrics.record(event, counter: COUNTERS.fetch(event.class), amount: AMOUNTS[event.class])
+            MetricRecorder.record(event, counter: COUNTERS.fetch(event.class), amount: AMOUNTS[event.class])
           end
         end
       end

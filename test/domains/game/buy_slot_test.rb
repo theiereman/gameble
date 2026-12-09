@@ -63,7 +63,7 @@ class Game::BuySlotTest < ActiveSupport::TestCase
     assert_equal 1, bought("goal")
     assert_equal [ [ -500, @settings.id ] ], slot_entries
     assert_equal [ 500, 0 ], figures(@player)
-    assert_equal [ { player_id: @player.id, kind: "goal", goal_id: goal.id } ], game_events(@player, Game::SlotBought).map(&:data)
+    assert_equal [ { player_id: @player.id, kind: "goal", goal_id: goal.id, price: 500, settings_id: @settings.id } ], game_events(@player, Game::SlotBought).map(&:data)
     assert_equal added, game_events(@player, Game::GoalAdded).size
     assert_equal destroyed + 500, Game::Market::ReconcileWallets.call.destroyed
     assert Game::Market::ReconcileWallets.call.balanced?
@@ -91,7 +91,7 @@ class Game::BuySlotTest < ActiveSupport::TestCase
 
     assert_equal [ 1, 6 ], [ bought("sale"), Game::Capacity.limit(@player, :sale) ]
     assert_equal [ [ -500, @settings.id ] ], slot_entries
-    assert_equal [ { player_id: @player.id, kind: "sale", goal_id: nil } ], game_events(@player, Game::SlotBought).map(&:data)
+    assert_equal [ { player_id: @player.id, kind: "sale", goal_id: nil, price: 500, settings_id: @settings.id } ], game_events(@player, Game::SlotBought).map(&:data)
     assert_equal destroyed + 500, Game::Market::ReconcileWallets.call.destroyed
     refused(:slot_already_bought, kind: :sale, slot: 6)
     refused(:slot_ceiling, kind: :sale, slot: 11)

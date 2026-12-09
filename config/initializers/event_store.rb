@@ -85,6 +85,9 @@ Rails.configuration.to_prepare do
   # A player hears on their phone of a card their goals miss going on sale, at most once an hour.
   event_store.subscribe(WantedCardNotice, to: WantedCardNotice::EVENTS)
 
+  # The PiCoins of a bought slot are destroyed within the purchase.
+  Game::Market::Handlers::CoreSubscriptions.subscribe(event_store, :slots)
+
   # What happens in the game is counted for Sentry once its transaction commits; no player is named.
   event_store.subscribe(Game::Handlers::Metrics, to: Game::Handlers::Metrics::EVENTS)
   Game::Market::Handlers::CoreSubscriptions.subscribe(event_store, :metrics)

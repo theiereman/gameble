@@ -13,7 +13,7 @@ class Game::Handlers::MetricsTest < ActiveSupport::TestCase
   end
 
   test "a slot purchase counts with its kind and nothing else" do
-    counted = capture_metrics { publish(Game::SlotBought.with(player_id: 1, kind: "deck")) }
+    counted = capture_metrics { publish(Game::SlotBought.with(player_id: 1, kind: "deck", price: 0, settings_id: 0)) }
 
     assert_equal [ [ :count, "slot.bought", { kind: "deck" } ] ], counted
   end

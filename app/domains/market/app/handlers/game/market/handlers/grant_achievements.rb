@@ -12,7 +12,7 @@ module Game
         EVENTS = PLAYERS.keys.freeze
 
         def self.call(event)
-          Game::Handlers::NamedPlayers.of(event, PLAYERS).each { Game::GrantAchievementsJob.perform_later(it) }
+          NamedPlayers.of(event, PLAYERS).then { Game::ScheduleAchievementGrants.call(it) }
         end
       end
     end

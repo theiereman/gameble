@@ -22,7 +22,7 @@ module Game
     private
 
     def stake_trade(duel, seats, player)
-      return Failure(:stake_unavailable) if Market::TiedAccounts.call(player).include?(seats[:challenger].player_id)
+      return Failure(:stake_unavailable) if MarketPort.tied_accounts(player).include?(seats[:challenger].player_id)
 
       trade = Trade.find(duel.trade_id)
       now = Time.current

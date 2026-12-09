@@ -2,7 +2,7 @@ module Game
   module Market
     module Handlers
       module RefreshWantedAfterRemoval
-        EVENTS = Game::Handlers::RemovalFollowUps::EVENTS
+        EVENTS = Game::RemovalAftermath::EVENTS
 
         def self.call(event)
           aftermath = Game::RemovalAftermath.call(event)

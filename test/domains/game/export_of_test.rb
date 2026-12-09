@@ -55,6 +55,12 @@ class Game::ExportOfTest < ActiveSupport::TestCase
     assert_not_includes export.card_season_ids, nil
   end
 
+  test "the bought slots list each kind with how many were bought" do
+    Game::CapacitySlot.create!(player_id: @player.id, kind: "goal", bought: 2)
+
+    assert_equal [ [ "goal", 2 ] ], Game::ExportOf.call(@player).bought_slots.map { [ it.kind, it.bought ] }
+  end
+
   test "the showcase lists the chosen cards in their order, and only the player's" do
     Game::ShowcaseEntry.create!(player_id: @player.id, card_season_id: @portal, position: 1)
     Game::ShowcaseEntry.create!(player_id: @player.id, card_season_id: @legendary, position: 0)

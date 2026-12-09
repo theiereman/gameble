@@ -1,0 +1,31 @@
+# This file contains a list of dependencies that are not part of the long term plan for the
+# 'app/domains/market' package.
+# We should generally work to reduce this list over time.
+#
+# You can regenerate this file using the following command:
+#
+# bin/packwerk update-todo
+---
+app/domains/accounts:
+  "::Accounts::Player":
+    violations:
+    - privacy
+    files:
+    - app/domains/market/app/models/game/market/alt_signal.rb
+    - app/domains/market/app/models/game/market/bid.rb
+    - app/domains/market/app/models/game/market/listing.rb
+    - app/domains/market/app/models/game/market/notice.rb
+    - app/domains/market/app/models/game/market/order.rb
+    - app/domains/market/app/models/game/market/tied_account.rb
+    - app/domains/market/app/models/game/market/wanted.rb
+app/domains/catalog:
+  "::Catalog::Card":
+    violations:
+    - privacy
+    files:
+    - app/domains/market/app/models/game/market/wanted.rb
+  "::Catalog::CardSeason":
+    violations:
+    - privacy
+    files:
+    - app/domains/market/app/models/game/market/edition_price.rb

@@ -27,7 +27,7 @@ module Game
         EVENTS = PLAYERS.keys.freeze
 
         def self.call(event)
-          refresh(Game::Handlers::NamedPlayers.of(event, PLAYERS))
+          refresh(NamedPlayers.of(event, PLAYERS))
         end
 
         def self.removed(aftermath)

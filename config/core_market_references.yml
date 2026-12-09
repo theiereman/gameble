@@ -1,29 +1,4 @@
-# The references to the market each Game file outside the market's directories may still hold, and why.
-# Checked by script/check_core_market_references; a count only goes down.
-app/domains/game/app/queries/game/market_port.rb:
-  count: 7
-  reason: the named port, the one place the core asks the market; a slot purchase is paid through it inside the buyer's transaction
-app/domains/game/app/operations/game/accept_challenge.rb:
-  count: 1
-  reason: duel code, rewritten with the lanes duel; stakes check the tied accounts
-app/domains/game/app/operations/game/challenge_from_trade.rb:
-  count: 1
-  reason: duel code, rewritten with the lanes duel; stakes check the tied accounts
-app/domains/game/app/jobs/game/archive_stocks_job.rb:
-  count: 1
-  reason: legacy job name, kept for jobs already enqueued under it
-app/domains/game/app/jobs/game/check_market_health_job.rb:
-  count: 1
-  reason: legacy job name, kept for jobs already enqueued under it
-app/domains/game/app/jobs/game/close_due_auctions_job.rb:
-  count: 1
-  reason: legacy job name, kept for jobs already enqueued under it
-app/domains/game/app/jobs/game/open_archive_auctions_job.rb:
-  count: 1
-  reason: legacy job name, kept for jobs already enqueued under it
-app/domains/game/app/jobs/game/reconcile_wallets_job.rb:
-  count: 1
-  reason: legacy job name, kept for jobs already enqueued under it
-app/domains/game/app/jobs/game/refresh_alt_signals_job.rb:
-  count: 1
-  reason: legacy job name, kept for jobs already enqueued under it
+# The references to the market each Game file may still hold, and why.
+# Checked by script/check_core_market_references; a count only goes down. The core asks the market through Game::MarketPort alone.
+---
+{}

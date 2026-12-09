@@ -11,7 +11,7 @@ module Game
         EVENTS = PLAYERS.keys.freeze
 
         def self.call(event)
-          Game::Goal.drop_reached(Game::Handlers::NamedPlayers.of(event, PLAYERS))
+          Game::DropReachedGoals.call(NamedPlayers.of(event, PLAYERS))
         end
       end
     end

@@ -6,10 +6,10 @@ module Game
       def release_reservation(listing, now)
         return ArchiveStock.give_back(listing.card_season_id, now) unless listing.seller_id
 
-        holding = TradeLocks.holdings(listing.seller_id, [ listing.card_season_id ])[listing.card_season_id]
+        holding = TradeLocks.copies(listing.seller_id, [ listing.card_season_id ])[listing.card_season_id]
         return unless holding
 
-        Holding.where(id: holding.id).update_all([ "reserved = reserved - 1, updated_at = ?", now ])
+        Game::MoveCopies.call(player_id: listing.seller_id, released: { holding.card_season_id => 1 }, now:)
       end
     end
   end

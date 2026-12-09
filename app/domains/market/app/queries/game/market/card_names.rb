@@ -18,8 +18,8 @@ module Game
       def self.call(card_season_ids, locale: I18n.locale)
         return {} if card_season_ids.empty?
 
-        sql = Holding.sanitize_sql_array([ names_sql, { ids: card_season_ids.to_a, locale: locale.to_s } ])
-        Holding.connection.select_rows(sql, "Game::Market::CardNames").to_h { |id, number, title| [ id.to_i, Name.new(title:, season_number: number.to_i) ] }
+        sql = ApplicationRecord.sanitize_sql_array([ names_sql, { ids: card_season_ids.to_a, locale: locale.to_s } ])
+        ApplicationRecord.connection.select_rows(sql, "Game::Market::CardNames").to_h { |id, number, title| [ id.to_i, Name.new(title:, season_number: number.to_i) ] }
       end
     end
   end

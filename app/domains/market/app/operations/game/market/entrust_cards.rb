@@ -16,13 +16,13 @@ module Game
         transaction do
           step lock_bank(player)
           settings = step current_settings(settings_token)
-          holdings = TradeLocks.holdings(player.id, lines.keys)
+          holdings = TradeLocks.copies(player.id, lines.keys)
           step enough_copies(lines, holdings)
           values = step values_of(lines.keys, settings)
           cap_left = CapLeft.call(player.id, settings:)
           entrusted, stayed = split_by_cap(lines, values, cap_left)
           step(Failure(:nothing_fits)) if entrusted.empty?
-          mint = entrust(player.id, entrusted, holdings, values, settings, now: Time.current)
+          mint = entrust(player.id, entrusted, values, settings, now: Time.current)
           Ledger.post(mint)
           step publish(CardsEntrusted.new(data: { player_id: player.id, cards: entrusted.map { |card_season_id, copies| { card_season_id:, copies: } } }),
             stream_name: stream_name(player.id))

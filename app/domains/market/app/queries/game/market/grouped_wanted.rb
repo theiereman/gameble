@@ -14,7 +14,7 @@ module Game
         return if shown.empty?
 
         newest_card_season_id, newest_at = shown.max_by(&:last)
-        read_at = BellRead.where(player_id: player.id, key: BellRead::GROUPED_WANTED_KEY).pick(:read_at)
+        read_at = Game::BellReadKeys.read_at(player, Game::BellReadKeys::GROUPED_WANTED_KEY)
         Grouped.new(count: counted.size, card: CardNames.call([ newest_card_season_id ], locale:)[newest_card_season_id]&.title, newest_at:,
           seen: read_at.present? && newest_at <= read_at)
       end

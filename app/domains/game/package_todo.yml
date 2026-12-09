@@ -12,27 +12,14 @@ app/domains/accounts:
     - privacy
     files:
     - app/domains/game/app/models/game/duel_capsule.rb
-    - app/domains/game/app/models/game/market/alt_signal.rb
-    - app/domains/game/app/models/game/market/bid.rb
-    - app/domains/game/app/models/game/market/listing.rb
-    - app/domains/game/app/models/game/market/notice.rb
-    - app/domains/game/app/models/game/market/order.rb
-    - app/domains/game/app/models/game/market/tied_account.rb
-    - app/domains/game/app/models/game/market/wanted.rb
     - app/domains/game/app/operations/game/duel_challenging.rb
     - app/domains/game/app/operations/game/duel_pot.rb
     - app/domains/game/app/operations/game/duel_steps.rb
 app/domains/catalog:
-  "::Catalog::Card":
-    violations:
-    - privacy
-    files:
-    - app/domains/game/app/models/game/market/wanted.rb
   "::Catalog::CardSeason":
     violations:
     - privacy
     files:
     - app/domains/game/app/models/game/bot_deck.rb
-    - app/domains/game/app/models/game/market/edition_price.rb
     - app/domains/game/app/operations/game/deck_steps.rb
     - app/domains/game/app/queries/game/duel_achievement_metrics.rb

@@ -52,7 +52,7 @@ module Game
 
     def lock_holdings(trade, offer, request)
       cards = (offer.keys | request.keys).sort
-      [ trade.low_player_id, trade.high_player_id ].to_h { |player_id| [ player_id, TradeLocks.holdings(player_id, cards) ] }
+      [ trade.low_player_id, trade.high_player_id ].to_h { |player_id| [ player_id, LockedHoldings.of(player_id, cards) ] }
     end
 
     def tiers_reached(trade, offer, request, season, now)

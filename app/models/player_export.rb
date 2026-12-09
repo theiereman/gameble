@@ -62,7 +62,7 @@ class PlayerExport
       buyOrders: game.market.orders.map { buy_order(it) },
       salesToOrders: game.market.sales_to_orders.map { { card: card(it.card_season_id), price: it.price, soldAt: time(it.served_at) } },
       archivePurchases: game.market.archive_purchases.map { { card: card(it.card_season_id), price: it.price, boughtAt: time(it.created_at) } },
-      boughtSlots: game.market.bought_slots.map { { kind: it.kind, bought: it.bought } },
+      boughtSlots: game.bought_slots.map { { kind: it.kind, bought: it.bought } },
       reportsFiled: accounts.reports_filed.map { { reason: it.reason, createdAt: time(it.created_at) } },
       reportsReceived: accounts.reports_received.map do
         { reason: it.reason, createdAt: time(it.created_at), handledAt: time(it.handled_at) }

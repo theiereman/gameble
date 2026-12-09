@@ -7,7 +7,7 @@ module Game
         def self.call(event)
           settings = CurrentSettings.call
           at = event.metadata[:timestamp] || Time.current
-          sales(event).each { Game::FeedEntry.record_sale(**it, settings:, at:) }
+          sales(event).each { Game::RecordSale.call(**it, settings:, at:) }
         end
 
         def self.sales(event)

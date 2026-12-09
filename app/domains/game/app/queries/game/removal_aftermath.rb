@@ -2,6 +2,8 @@ module Game
   # What a player's removal left in the database since the event that announced it: the duels it ended, the set tiers
   # a duel won by the removal paid out, and the players who received the season allocation while the pot was settled.
   module RemovalAftermath
+    EVENTS = [ Accounts::PlayerBanned, Accounts::PlayerDeleted, Accounts::VisibilityChanged ].freeze
+
     Tier = Data.define(:player_id, :set_id, :tier, :reached_at) do
       def complete? = tier == "complete"
     end

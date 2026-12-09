@@ -2,9 +2,11 @@ module Game
   module Market
     # The editions of a list of holdings with their card and its titles; the aliases are `editions`, `cards`, `localised` and `fallback`.
     module EditionJoins
-      def self.editions
+      def self.held = "(#{Game::HoldingFacts.call.to_sql}) held"
+
+      def self.editions(on: "held")
         <<~SQL.squish
-          JOIN (#{Catalog::CardSeasonFacts.call.with_season_number.to_sql}) AS editions ON editions.id = game_holdings.card_season_id
+          JOIN (#{Catalog::CardSeasonFacts.call.with_season_number.to_sql}) AS editions ON editions.id = #{on}.card_season_id
           JOIN (#{Catalog::CardFacts.call.to_sql}) AS cards ON cards.id = editions.card_id
         SQL
       end

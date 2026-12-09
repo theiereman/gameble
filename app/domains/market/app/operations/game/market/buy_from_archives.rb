@@ -23,12 +23,12 @@ module Game
           price = step archive_price(settings, rarity, price)
           step under_cap(player, now)
           step covered(player, price)
-          holdings = { player.id => TradeLocks.holdings(player.id, [ card_season_id ]) }
+          TradeLocks.copies(player.id, [ card_season_id ])
           step not_bought_before(player, card_season_id)
           stock = step locked_stock(card_season_id)
           withdrawal = ArchiveWithdrawal.create!(player_id: player.id, card_season_id:, purchase_token:, price:, settings_id: settings.id, created_at: now)
           stock.take_one(now)
-          receive_bought_copy(player.id, holdings, card_season_id, now:)
+          receive_bought_copy(player.id, card_season_id, now:)
           Ledger.post(Ledger::Entry.new(player_id: player.id, kind: :archive_purchase, available_delta: -price, settings_id: settings.id))
           step publish(ArchivePurchased.with(player_id: player.id, card_season_id:, price:), stream_name: stream_name(player.id))
           withdrawal

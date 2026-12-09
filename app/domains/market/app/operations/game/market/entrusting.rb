@@ -2,8 +2,6 @@ module Game
   module Market
     # Gives free copies to the Archives under the locks the caller holds; returns the mint entry to post.
     module Entrusting
-      include MoveHoldings
-
       private
 
       def values_of(card_season_ids, settings)
@@ -15,9 +13,8 @@ module Game
 
       def copies_within_cap(lines, values, cap_left) = CapFit.copies(lines, values, cap_left)
 
-      def entrust(player_id, quantities, holdings, values, settings, now:)
-        move(player_id, holdings, given: quantities, gained: {}, released: {}, now:)
-        ShowcaseEntry.remove_unheld(player_id, quantities.keys)
+      def entrust(player_id, quantities, values, settings, now:)
+        Game::MoveCopies.call(player_id:, given: quantities, now:)
         ArchiveDeposit.add(player_id, quantities, now)
         Mint.credit(player_id:, amount: quantities.sum { |card_season_id, copies| values.fetch(card_season_id) * copies }, settings_id: settings.id)
       end

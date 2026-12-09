@@ -20,10 +20,11 @@ module Game
       end
 
       def self.free_editions(player, card_id)
-        editions = Holding.joins(EditionJoins.editions).where(player_id: player.id).where("game_holdings.quantity > game_holdings.reserved")
+        held = Game::HoldingFacts.call
+        editions = held.joins(EditionJoins.editions(on: held.table_name)).where(player_id: player.id).where(held.arel_table[:quantity].gt(held.arel_table[:reserved]))
           .where(editions: { rarity: SoldRarities.tiers, card_id: Wanted.select(:card_id) })
         editions = editions.where(editions: { card_id: }) if card_id
-        editions.pluck("editions.id", "editions.card_id", "cards.slug", "editions.season_number", "editions.rarity", "game_holdings.quantity")
+        editions.pluck("editions.id", "editions.card_id", "cards.slug", "editions.season_number", "editions.rarity", "#{held.table_name}.quantity")
       end
       private_class_method :free_editions
     end

@@ -9,10 +9,10 @@ module Game
 
       def self.from_sql
         <<~SQL.squish
-          FROM game_holdings
+          FROM #{EditionJoins.held}
           #{EditionJoins.editions} #{EditionJoins.titles}
-         WHERE game_holdings.player_id = :player_id
-           AND game_holdings.quantity > game_holdings.reserved
+         WHERE held.player_id = :player_id
+           AND held.quantity > held.reserved
            AND editions.rarity IS NOT NULL
            AND (CAST(:card_slug AS text) IS NULL OR cards.slug = :card_slug)
         SQL
@@ -20,7 +20,7 @@ module Game
 
       COLUMNS = <<~SQL.squish.freeze
         SELECT editions.id, cards.slug, editions.season_number, editions.rarity,
-               game_holdings.quantity - game_holdings.reserved AS free, game_holdings.quantity AS owned,
+               held.quantity - held.reserved AS free, held.quantity AS owned,
                COALESCE(localised.title, fallback.title, cards.slug) AS title
       SQL
 
@@ -36,7 +36,7 @@ module Game
         sql = [ COLUMNS, from_sql, filter.conditions, (refs && "AND editions.id IN (:ids)"), format(ORDER, value: value_sql(settings)),
           (limit && "LIMIT :limit OFFSET :offset") ].compact.join(" ")
         binds = { player_id: player.id, locale: locale.to_s, card_slug:, ids: refs && resolve(refs).values, limit:, offset:, **filter.binds }
-        rows = Holding.connection.select_rows(Holding.sanitize_sql_array([ sql, binds ]), "Game::Market::EntrustableCopies")
+        rows = ApplicationRecord.connection.select_rows(ApplicationRecord.sanitize_sql_array([ sql, binds ]), "Game::Market::EntrustableCopies")
         views = cards ? Catalog::CardViews.call(rows.map { it.first.to_i }, locale:) : {}
         rows.map { |row| copy(row, settings, views) }
       end
@@ -44,7 +44,7 @@ module Game
       def self.count(player, locale: I18n.locale, card_slug: nil, filter: CopyFilter.none)
         sql = [ "SELECT COUNT(*)", from_sql, filter.conditions ].join(" ")
         binds = { player_id: player.id, locale: locale.to_s, card_slug:, **filter.binds }
-        Holding.connection.select_value(Holding.sanitize_sql_array([ sql, binds ]), "Game::Market::EntrustableCopies").to_i
+        ApplicationRecord.connection.select_value(ApplicationRecord.sanitize_sql_array([ sql, binds ]), "Game::Market::EntrustableCopies").to_i
       end
 
       def self.copy((card_season_id, slug, season_number, rarity, free, owned, title), settings, views)

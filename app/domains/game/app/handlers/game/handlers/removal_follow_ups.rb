@@ -3,7 +3,7 @@ module Game
     # A removal's handlers end duels and pay their pot without publishing: what the inner events would have set going
     # is set going here, from the rows those handlers left.
     module RemovalFollowUps
-      EVENTS = [ Accounts::PlayerBanned, Accounts::PlayerDeleted, Accounts::VisibilityChanged ].freeze
+      EVENTS = RemovalAftermath::EVENTS
 
       def self.call(event)
         aftermath = RemovalAftermath.call(event)

@@ -67,43 +67,6 @@ module Game
       SELECT COUNT(*) FROM game_packs WHERE #{OPENED_PACKS} AND game_packs.opened_local_hour >= %d AND game_packs.opened_local_hour < %d
     SQL
 
-    OWN_SALES = "sale.seller_id = :player_id AND sale.status = 'sold'".freeze
-
-    CARDS_SOLD_SQL = "SELECT COUNT(*) FROM game_market_listings AS sale WHERE #{OWN_SALES}".freeze
-
-    MOST_BIDDERS_ON_A_SALE_SQL = <<~SQL.squish.freeze
-      SELECT COALESCE(MAX(bidders), 0) FROM (
-        SELECT (SELECT COUNT(DISTINCT bid.player_id) FROM game_market_bids AS bid
-                 WHERE bid.listing_id = sale.id AND bid.outcome <> 'raise'
-                   AND NOT EXISTS (SELECT 1 FROM game_market_bids AS voided
-                                    WHERE voided.listing_id = sale.id AND voided.player_id = bid.player_id AND voided.outcome = 'voided')) AS bidders
-          FROM game_market_listings AS sale WHERE #{OWN_SALES}
-      ) AS sales
-    SQL
-
-    COMEBACKS_BEFORE_WIN = 2
-    COMEBACK_WINS_SQL = format(<<~SQL.squish, COMEBACKS_BEFORE_WIN).freeze
-      SELECT COUNT(*) FROM (
-        SELECT bid.listing_id FROM game_market_bids AS bid
-          JOIN game_market_listings AS won ON won.id = bid.listing_id
-         WHERE bid.player_id = :player_id AND bid.outcome = 'outbid' AND won.status = 'sold' AND won.leader_id = :player_id
-           AND NOT EXISTS (SELECT 1 FROM game_market_bids AS voided
-                            WHERE voided.listing_id = bid.listing_id AND voided.player_id = :player_id AND voided.outcome = 'voided')
-         GROUP BY bid.listing_id HAVING COUNT(*) >= %d
-      ) AS comebacks
-    SQL
-
-    RESALE_MULTIPLE = 2
-    DOUBLED_RESALES_SQL = format(<<~SQL.squish, RESALE_MULTIPLE).freeze
-      SELECT COUNT(DISTINCT sale.card_season_id) FROM game_market_listings AS sale
-       WHERE #{OWN_SALES}
-         AND EXISTS (SELECT 1 FROM game_market_listings AS bought
-                      WHERE bought.card_season_id = sale.card_season_id AND bought.status = 'sold'
-                        AND bought.leader_id = :player_id AND bought.sold_at <= sale.created_at
-                        AND bought.final_price * %d <= sale.final_price)
-    SQL
-
-    PICOINS_HELD_SQL = "SELECT COALESCE(SUM(available + committed), 0) FROM game_market_wallets WHERE player_id = :player_id".freeze
     FRIENDS_SQL = "SELECT COUNT(*) FROM game_friendships WHERE low_player_id = :player_id OR high_player_id = :player_id".freeze
     REACTIONS_GIVEN_SQL = "SELECT COUNT(*) FROM game_feed_reactions WHERE player_id = :player_id".freeze
 
@@ -128,7 +91,6 @@ module Game
          AND NOT EXISTS (SELECT 1 FROM game_showcase_entries WHERE player_id = :player_id)
     SQL
 
-    CARDS_ENTRUSTED_SQL = "SELECT COALESCE(SUM(quantity), 0) FROM game_market_archive_deposits WHERE player_id = :player_id".freeze
     VERDICTS_WON_SQL = "SELECT COUNT(*) FROM game_feed_entries WHERE player_id = :player_id AND kind = 'verdict'".freeze
 
     def self.week_run_sql(luck)
@@ -161,18 +123,12 @@ module Game
       most_trades_with_a_partner: MOST_TRADES_WITH_A_PARTNER_SQL,
       quick_capsule_bursts: QUICK_BURST_SQL,
       night_capsules: NIGHT_CAPSULES_SQL,
-      cards_sold: CARDS_SOLD_SQL,
-      most_bidders_on_a_sale: MOST_BIDDERS_ON_A_SALE_SQL,
-      comeback_wins: COMEBACK_WINS_SQL,
-      doubled_resales: DOUBLED_RESALES_SQL,
-      picoins_held: PICOINS_HELD_SQL,
       friends: FRIENDS_SQL,
       reactions_given: REACTIONS_GIVEN_SQL,
       reactions_to_own_posts: SELF_REACTIONS_SQL,
       most_reactions_on_a_post: MOST_REACTIONS_ON_A_POST_SQL,
       showcase_cards: SHOWCASE_CARDS_SQL,
       showcase_cleared_after_full: SHOWCASE_CLEARED_AFTER_FULL_SQL,
-      cards_entrusted: CARDS_ENTRUSTED_SQL,
       verdicts_won: VERDICTS_WON_SQL,
       lucky_week_streak: week_run_sql("> 0"),
       unlucky_week_streak: week_run_sql("< 0"),
@@ -185,16 +141,18 @@ module Game
     }.merge(DuelAchievementMetrics::SQL).freeze
 
     RUBY_METRICS = %i[most_games_of_a_studio last_places common_beats_legendary_shots].freeze
+    MARKET_METRICS = %i[cards_sold most_bidders_on_a_sale comeback_wins doubled_resales picoins_held cards_entrusted].freeze
 
-    METRICS = (METRIC_SQL.keys + CatalogMetricSql::KEYS + RUBY_METRICS).freeze
+    METRICS = (METRIC_SQL.keys + CatalogMetricSql::KEYS + RUBY_METRICS + MARKET_METRICS).freeze
 
     def self.call(player, metrics)
       metrics = metrics.uniq
       return metrics.index_with(0) if player.nil?
       return {} if metrics.empty?
 
-      read = sql_metrics(player, metrics - RUBY_METRICS)
+      read = sql_metrics(player, metrics - RUBY_METRICS - MARKET_METRICS)
       (metrics & RUBY_METRICS).each { read[it] = send(it, player) }
+      read.merge!(MarketPort.achievement_metrics(player, metrics & MARKET_METRICS))
       metrics.index_with { read.fetch(it) }
     end
 

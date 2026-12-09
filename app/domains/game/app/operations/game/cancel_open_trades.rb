@@ -63,7 +63,7 @@ module Game
       lines = TradeItem.where(trade_id: proposers.keys, side: "offer").pluck(:trade_id, :card_season_id, :quantity)
       lines.group_by { |trade_id, _, _| proposers.fetch(trade_id) }.sort.each do |proposer_id, offered|
         offer = offered.each_with_object(Hash.new(0)) { |(_, card_season_id, quantity), sum| sum[card_season_id] += quantity }
-        release(offer, TradeLocks.holdings(proposer_id, offer.keys), now)
+        release(offer, LockedHoldings.of(proposer_id, offer.keys), now)
       end
     end
   end

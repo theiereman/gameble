@@ -12,7 +12,7 @@ module Game
         present = cards.find { it.card_season_id == card_season_id }
         next Placed.new(slot: present.slot, count: cards.size) if present
 
-        holding = TradeLocks.holdings(player.id, [ card_season_id ])[card_season_id]
+        holding = LockedHoldings.of(player.id, [ card_season_id ])[card_season_id]
         step owned(holding)
         step ranked(card_season_id)
         card_id = Catalog::CardSeasonFacts.call.where(id: card_season_id).pick(:card_id)

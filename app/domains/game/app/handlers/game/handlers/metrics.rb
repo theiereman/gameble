@@ -15,27 +15,13 @@ module Game
       end
 
       def self.removed(aftermath)
-        aftermath.finished.each { ActiveRecord.after_all_transactions_commit { count(COUNTERS.fetch(Game::DuelFinished), nil) } }
+        aftermath.finished.each { ActiveRecord.after_all_transactions_commit { MetricRecorder.count(COUNTERS.fetch(Game::DuelFinished), nil) } }
       end
 
-      def self.emit(event) = record(event, counter: COUNTERS.fetch(event.class), attributes: attributes(event))
-
-      def self.record(event, counter:, attributes: nil, amount: nil)
-        count(counter, attributes)
-        name, field = amount
-        Sentry::Metrics.distribution(name, event.data.fetch(field), unit: "picoin") if name
-      rescue StandardError => error
-        Rails.error.report(error, handled: true)
-      end
-
-      def self.count(name, attributes)
-        Sentry::Metrics.count(name, attributes:)
-      rescue StandardError => error
-        Rails.error.report(error, handled: true)
-      end
+      def self.emit(event) = MetricRecorder.record(event, counter: COUNTERS.fetch(event.class), attributes: attributes(event))
 
       def self.attributes(event) = event.is_a?(Game::SlotBought) ? { kind: event.data.fetch(:kind).to_s } : nil
-      private_class_method :emit, :count, :attributes
+      private_class_method :emit, :attributes
     end
   end
 end

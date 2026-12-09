@@ -8,8 +8,7 @@ module Game
       OrderRow = Data.define(:token, :card_slug, :status, :price, :created_at, :expires_at, :served_card_season_id, :served_at)
       SaleToOrderRow = Data.define(:card_season_id, :price, :served_at)
       ArchivePurchaseRow = Data.define(:card_season_id, :price, :created_at)
-      SlotRow = Data.define(:kind, :bought)
-      Result = Data.define(:wallet, :entries, :listings, :bids, :orders, :sales_to_orders, :archive_purchases, :bought_slots) do
+      Result = Data.define(:wallet, :entries, :listings, :bids, :orders, :sales_to_orders, :archive_purchases) do
         def card_season_ids
           (listings.map(&:card_season_id) + orders.filter_map(&:served_card_season_id) + sales_to_orders.map(&:card_season_id) +
             archive_purchases.map(&:card_season_id)).uniq
@@ -35,8 +34,7 @@ module Game
           bids: bids.map { |listing_id, maximum, price_after, outcome, at| BidRow.new(listing_token: tokens.fetch(listing_id), maximum:, price_after:, outcome:, created_at: at) },
           orders: orders.map { |_id, token, card_id, *rest| OrderRow.new(token, slugs[card_id], *rest) },
           sales_to_orders: Order.where(seller_id: player.id).order(:served_at, :id).pluck(:served_card_season_id, :price, :served_at).map { SaleToOrderRow.new(*it) },
-          archive_purchases: ArchiveWithdrawal.where(player_id: player.id).order(:created_at, :id).pluck(:card_season_id, :price, :created_at).map { ArchivePurchaseRow.new(*it) },
-          bought_slots: CapacitySlot.where(player_id: player.id).order(:kind).pluck(:kind, :bought).map { SlotRow.new(*it) }
+          archive_purchases: ArchiveWithdrawal.where(player_id: player.id).order(:created_at, :id).pluck(:card_season_id, :price, :created_at).map { ArchivePurchaseRow.new(*it) }
         )
       end
     end

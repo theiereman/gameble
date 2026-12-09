@@ -38,7 +38,7 @@ module Game
     private
 
     def lock_holdings(cards_by_player)
-      cards_by_player.sort.to_h { |player_id, cards| [ player_id, TradeLocks.holdings(player_id, cards) ] }
+      cards_by_player.sort.to_h { |player_id, cards| [ player_id, LockedHoldings.of(player_id, cards) ] }
     end
   end
 end

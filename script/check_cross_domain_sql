@@ -10,7 +10,7 @@ ALLOWANCE = "config/cross_domain_sql.yml".freeze
 
 def tables_by_domain(domains)
   File.read("db/schema.rb").scan(/create_table "([a-z0-9_]+)"/).flatten
-    .group_by { |table| table.split("_").first }
+    .group_by { |table| table.start_with?("game_market_") ? "market" : table.split("_").first }
     .slice(*domains)
 end
 

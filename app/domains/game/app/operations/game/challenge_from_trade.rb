@@ -37,9 +37,9 @@ module Game
     def never_duelled(trade) = Duel.where(trade_id: trade.id).where.not(started_at: nil).exists? ? Failure(:duel_played) : Success()
 
     def stakeable(player, friend, request)
-      return Failure(:stake_unavailable) if Market::TiedAccounts.call(player).include?(friend.id)
+      return Failure(:stake_unavailable) if MarketPort.tied_accounts(player).include?(friend.id)
 
-      holdings = TradeLocks.holdings(player.id, request.keys)
+      holdings = LockedHoldings.of(player.id, request.keys)
       enough_copies(request, holdings, :stake_unavailable).fmap { holdings }
     end
 

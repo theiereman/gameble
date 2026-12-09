@@ -20,8 +20,7 @@ module Game
         step covered(player, price)
         row = keep_slot(player, kind, row)
         goal = step bought_goal(player, aim || {}) if kind == :goal
-        MarketPort.pay_slot(player, price:, settings:)
-        step publish(SlotBought.with(player_id: player.id, kind: kind.to_s, goal_id: goal&.id), stream_name: stream_name(player.id))
+        step publish(SlotBought.with(player_id: player.id, kind: kind.to_s, price:, settings_id: settings.id, goal_id: goal&.id), stream_name: stream_name(player.id))
         goal || row
       end
     rescue ActiveRecord::Deadlocked

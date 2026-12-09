@@ -6,7 +6,8 @@ class FailureMessagesTest < ActiveSupport::TestCase
   FAILURE_CODE = /\bFailure\(\s*:(\w+)/
 
   def failure_codes(domain)
-    Dir[Rails.root.join("app/domains/#{domain}/app/operations/**/*.rb")].flat_map { File.read(it).scan(FAILURE_CODE).flatten }.uniq.sort
+    directories = domain == "game" ? %w[game market] : [ domain ]
+    Dir[*directories.map { Rails.root.join("app/domains/#{it}/app/operations/**/*.rb").to_s }].flat_map { File.read(it).scan(FAILURE_CODE).flatten }.uniq.sort
   end
 
   %w[accounts catalog game steam].each do |domain|

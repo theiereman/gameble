@@ -16,7 +16,7 @@ writer = Regexp.union(WRITERS.map { /\.#{Regexp.escape(it)}(?![\w?!])/ })
 
 found = Dir.glob("{app,lib,config}/**/*.rb", base: root).sort.flat_map do |file|
   own = file[%r{\Aapp/domains/([a-z]+)/}, 1]&.capitalize
-  foreign = Regexp.union(DOMAINS - [ own ])
+  foreign = Regexp.union((DOMAINS - [ own ]).map { it == "Game" && own == "Market" ? "Game(?!::Market)" : it }.map { Regexp.new(it) } + (own == "Game" ? [ /Game::Market/ ] : []))
   File.readlines(File.join(root, file)).each_with_index.filter_map do |line, index|
     "#{file}:#{index + 1}: #{line.strip}" if line.match?(/\b#{foreign}::[A-Z]\w*#{chain}#{writer}/)
   end

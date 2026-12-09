@@ -43,7 +43,7 @@ module Game
         step season_allocation.call(player: it, season:)
       end
       won = sides.fetch(loser_side)
-      loser_holdings = loser_id ? TradeLocks.holdings(loser_id, won.keys) : {}
+      loser_holdings = loser_id ? LockedHoldings.of(loser_id, won.keys) : {}
       taken = won.select { |card_season_id, quantity| loser_holdings[card_season_id]&.quantity.to_i >= quantity }
       move(loser_id, loser_holdings, given: taken, gained: {}, released: taken, now:)
       skipped = won.except(*taken.keys).filter_map { |id, quantity| [ id, [ quantity, loser_holdings[id].reserved ].min ] if loser_holdings[id] }.to_h
@@ -56,7 +56,7 @@ module Game
     def pay_winner(winner_id, loser_id, taken, season, now)
       return if taken.empty?
 
-      move(winner_id, TradeLocks.holdings(winner_id, taken.keys), given: {}, gained: taken, released: {}, now:)
+      move(winner_id, LockedHoldings.of(winner_id, taken.keys), given: {}, gained: taken, released: {}, now:)
       ShowcaseEntry.remove_unheld(loser_id, taken.keys)
       reached = season ? SetTier.record(player_id: winner_id, card_season_ids: taken.keys, season_id: season.id, reached_by: "trade", pack_id: nil, now:) : []
       step publish_tiers(winner_id, reached)
@@ -67,7 +67,7 @@ module Game
       return unless owner_id
 
       lines = sides.fetch(side)
-      release(lines, TradeLocks.holdings(owner_id, lines.keys), now)
+      release(lines, LockedHoldings.of(owner_id, lines.keys), now)
     end
   end
 end
