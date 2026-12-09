@@ -12,5 +12,9 @@ module Game
         created
       end
     end
+
+    class Silent < CreateGameDecks
+      include Game::Silent
+    end
   end
 end

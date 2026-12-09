@@ -128,7 +128,7 @@ class Game::BankRacesTest < ActiveSupport::TestCase
     signed_up = results.first.value!
     @created << signed_up.id
     assert_equal 10, bank(signed_up).count
-    assert_equal 1, filled(signed_up)
+    assert_equal 0, filled(signed_up)
     assert_empty topped_up(signed_up)
     %i[player moderator administrator].each { |name| assert_equal 10, bank(accounts_players(name)).count, name }
   end
@@ -256,7 +256,7 @@ class Game::BankRacesTest < ActiveSupport::TestCase
     assert_equal [ signed_up.id ], results.map { |result| result.value!.id }.uniq
     assert_equal [ signed_up.id ], Accounts::Player.where(steam_id:).pluck(:id)
     assert_equal 10, bank(signed_up).count
-    assert_equal 1, filled(signed_up)
+    assert_equal 0, filled(signed_up)
     assert_equal 1, Rails.configuration.event_store.read.stream("Accounts::Player$#{signed_up.id}").of_type([ Accounts::PlayerRegistered ]).count
   end
 

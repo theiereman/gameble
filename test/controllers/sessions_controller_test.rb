@@ -149,7 +149,7 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     player = new_players.sole
     assert_equal 10, bank_of(player).count
     assert bank_of(player).all? { |pack| pack.card_season_ids.size == 5 && pack.available_at <= Time.current }
-    assert_equal [ { player_id: player.id } ], bank_filled_events.map(&:data)
+    assert_empty bank_filled_events
   end
 
   test "a first sign-in, on the callback, creates the new player's game state row" do
@@ -167,10 +167,10 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     sign_in_with_steam
 
     assert_equal 10, bank_of(new_players.sole).count
-    assert_equal 1, bank_filled_events.size
+    assert_empty bank_filled_events
   end
 
-  test "a sign-up with no published season succeeds with an empty bank and no BankFilled" do
+  test "a sign-up with no published season succeeds with an empty bank" do
     catalog_seasons(:one).update_columns(status: "draft", published_at: nil)
 
     sign_in_with_steam
