@@ -87,7 +87,7 @@ en:
         chart publications and the log of game actions. This cannot be undone.'
       label: Type %{word} to confirm
       market_html: "Your balance of %{balance} PiCoins is destroyed without refund once your running listings are withdrawn, your bids released and your open buy orders withdrawn."
-      note: 'Erased for good: your Steam id, your sign-in methods (and, at Clerk, the user that holds your email address), the phones your notifications go to, your name, your profile and its link,
+      note: 'Erased for good: your Steam id, your sign-in methods (and, at Clerk, the user that holds your email address), the phones your notifications go to, the pages you have open, your name, your profile and its link,
         the time of your last visit, your last data export, the announcements you closed, the release notes you saw and your latest activity,
         your collection, your showcase, your set tiers, your custom sets, your decks, your bought slots, your goals, your achievements, your
         card back unlocks, your active card back and your active menu theme, your capsules, opened or not, your luck scores, your daily bonuses and your weekly mission rewards,

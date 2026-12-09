@@ -124,6 +124,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_140000) do
     t.check_constraint "visibility::text = 'public'::text OR visibility::text = 'friends_only'::text OR visibility::text = 'private'::text", name: "accounts_players_visibility_check"
   end
 
+  create_table "accounts_presences", force: :cascade do |t|
+    t.bigint "player_id", null: false
+    t.string "token", null: false
+    t.datetime "expires_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["expires_at"], name: "index_accounts_presences_on_expires_at"
+    t.index ["player_id", "expires_at"], name: "index_accounts_presences_on_player_id_and_expires_at"
+    t.index ["token"], name: "index_accounts_presences_on_token", unique: true
+  end
+
   create_table "accounts_push_devices", force: :cascade do |t|
     t.bigint "player_id", null: false
     t.string "platform", null: false
@@ -1421,6 +1432,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_140000) do
   add_foreign_key "accounts_identities", "accounts_players", column: "player_id"
   add_foreign_key "accounts_moderation_actions", "accounts_players", column: "player_id"
   add_foreign_key "accounts_moderation_actions", "accounts_players", column: "staff_id"
+  add_foreign_key "accounts_presences", "accounts_players", column: "player_id"
   add_foreign_key "accounts_push_devices", "accounts_players", column: "player_id"
   add_foreign_key "accounts_release_note_reads", "accounts_players", column: "player_id"
   add_foreign_key "accounts_release_note_reads", "accounts_release_notes", column: "release_note_id", on_delete: :cascade

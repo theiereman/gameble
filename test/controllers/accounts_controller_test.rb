@@ -30,6 +30,7 @@ class AccountsControllerTest < ActionDispatch::IntegrationTest
     "accounts_release_note_reads" => { fr: [ "les notes de version que vous avez vues" ], en: [ "the release notes you saw" ] },
     "accounts_identities" => { fr: [ "vos modes de connexion" ], en: [ "your sign-in methods" ] },
     "accounts_feedbacks" => { fr: [ "vos feedbacks" ], en: [ "your feedback" ] },
+    "accounts_presences" => { fr: [ "les pages que vous avez ouvertes" ], en: [ "the pages you have open" ] },
     "accounts_push_devices" => { fr: [ "les téléphones où vont vos notifications" ], en: [ "the phones your notifications go to" ] },
     "game_player_states" => { fr: [ "votre dernière activité" ], en: [ "your latest activity" ] },
     "game_holdings" => { fr: [ "votre collection" ], en: [ "your collection" ] },
