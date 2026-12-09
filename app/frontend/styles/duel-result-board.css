@@ -217,10 +217,6 @@
 
 .duel-tally__label {
   margin: 0 0 var(--space-4);
-  color: var(--color-accent);
-  font: var(--font-kicker);
-  letter-spacing: var(--tracking-kicker);
-  text-transform: uppercase;
 }
 
 .duel-tally__row {

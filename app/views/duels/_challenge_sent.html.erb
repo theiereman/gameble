@@ -5,18 +5,18 @@
       data: { challenge_sheet_target: "frame", url: duel_challenge_path(token: challenge.token) } do %>
   <dl class="duel-sent__recap">
     <div class="duel-sent__fact">
-      <dt class="duel-challenge__legend"><%= t("duels.challenge.friend_legend") %></dt>
+      <dt class="duel-challenge__legend kicker"><%= t("duels.challenge.friend_legend") %></dt>
       <dd class="duel-sent__value"><%= player_avatar(challenge.other, class_name: "duel-choice__avatar") if challenge.other %><%= name %></dd>
     </div>
     <div class="duel-sent__fact">
-      <dt class="duel-challenge__legend"><%= t("duels.challenge.deck_legend") %></dt>
+      <dt class="duel-challenge__legend kicker"><%= t("duels.challenge.deck_legend") %></dt>
       <dd class="duel-sent__value">
         <b class="duel-sent__deck"><%= deck&.name %></b>
         <% if deck %><span class="duel-sent__hint"><%= t("duels.decks.cost", cost: deck.cost, budget: Game::DeckBuilder::BUDGET) %></span><% end %>
       </dd>
     </div>
     <div class="duel-sent__fact">
-      <dt class="duel-challenge__legend"><%= t("duels.challenge.mode.label") %></dt>
+      <dt class="duel-challenge__legend kicker"><%= t("duels.challenge.mode.label") %></dt>
       <dd class="duel-sent__value">
         <%= render "duels/challenge_mode", challenge: %>
         <% if challenge.deferred? %><span class="duel-sent__hint"><%= t("duels.challenge.deferred.days", count: challenge.shot_days) %></span><% end %>

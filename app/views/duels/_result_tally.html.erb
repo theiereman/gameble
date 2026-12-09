@@ -4,7 +4,7 @@
   <% duel_tally_figures(board).each do |key, sides| %>
     <% label = t("duels.shooting.result.tally.#{key}") %>
     <%= render PanelComponent.new(class: "duel-tally__tile") do %>
-      <h4 class="duel-tally__label"><%= label %></h4>
+      <h4 class="duel-tally__label kicker"><%= label %></h4>
       <p class="visually-hidden"><%= t("duels.shooting.result.tally.spoken", label:, mine: sides[:mine].value, name:, theirs: sides[:theirs].value) %></p>
       <% sides.each do |owner, figure| %>
         <% other = sides.except(owner).values.first %>

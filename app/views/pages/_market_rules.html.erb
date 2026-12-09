@@ -1,6 +1,6 @@
 <% durations = rules.durations.map { market_duration(it) } %>
 <%= render PanelComponent.new(tag: :section, class: "how-it-works__section", aria: { labelledby: "how-it-works-market" }) do %>
-  <h2 id="how-it-works-market" class="how-it-works__heading"><%= t("pages.how_it_works.market.title") %></h2>
+  <h2 id="how-it-works-market" class="how-it-works__heading kicker"><%= t("pages.how_it_works.market.title") %></h2>
   <p class="how-it-works__picoins"><%= t("pages.how_it_works.market.picoins") %></p>
   <p class="how-it-works__entrust"><%= t("pages.how_it_works.market.entrust", cap: picoins(rules.daily_cap)) %></p>
   <p class="how-it-works__sold"><%= t("pages.how_it_works.market.sold") %></p>

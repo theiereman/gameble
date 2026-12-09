@@ -4,7 +4,7 @@
   <%= render PanelComponent.new(brackets: true, class: "modal__panel") do %>
     <span class="modal__handle" aria-hidden="true"></span>
     <div class="modal__head">
-      <p id="delete-deck-title" class="modal__title" data-deck-editor-target="deleteTitle"><%= t("decks.editor.strings.delete_title", deck: deck.name) %></p>
+      <p id="delete-deck-title" class="modal__title kicker" data-deck-editor-target="deleteTitle"><%= t("decks.editor.strings.delete_title", deck: deck.name) %></p>
       <button type="button" class="modal__close" aria-label="<%= t("decks.editor.delete_dialog.close") %>" data-action="dialog#close">
         <%= pixel_icon("close", class: "modal__close-icon") %>
       </button>

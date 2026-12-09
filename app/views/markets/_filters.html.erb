@@ -44,7 +44,7 @@
           <% end %>
           <% if options.seasons.any? %>
             <fieldset class="filters__group" data-collection-filters-target="group" data-group="season">
-              <legend class="filters__legend"><%= t("markets.filters.groups.season") %></legend>
+              <legend class="filters__legend kicker"><%= t("markets.filters.groups.season") %></legend>
               <% options.seasons.each do |number| %>
                 <label class="filter-chip">
                   <%= check_box_tag "season[]", number, filters.seasons.include?(number), id: nil, class: "filter-chip__box" %>
@@ -55,7 +55,7 @@
           <% end %>
           <% if current_player %>
             <fieldset class="filters__group" data-collection-filters-target="group" data-group="mine">
-              <legend class="filters__legend"><%= t("markets.filters.groups.mine") %></legend>
+              <legend class="filters__legend kicker"><%= t("markets.filters.groups.mine") %></legend>
               <% if wanted_count %>
                 <label class="filter-chip market-filters__wanted">
                   <%= check_box_tag "wanted", "1", filters.wanted_only?, id: nil, class: "filter-chip__box" %>

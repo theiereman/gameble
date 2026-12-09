@@ -44,7 +44,7 @@
         <% if board.exposed?(board.mine) %>
           <p class="duel-exposed duel-exposed--mine" data-side="mine" data-index="x"><span class="duel-exposed__label"><%= t("duels.shooting.exposed") %></span></p>
         <% else %>
-          <p class="duel-side__heading"><%= t("duels.shooting.lineup.mine_heading") %></p>
+          <p class="duel-side__heading kicker"><%= t("duels.shooting.lineup.mine_heading") %></p>
           <%= render "duels/lineup", side: board.mine, owner: :mine, draggable: board.my_turn? %>
         <% end %>
         <%= render "duels/side_life", side: board.mine, name: t("duels.shooting.you"), owner: :mine %>

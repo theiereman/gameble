@@ -1,7 +1,7 @@
 <%# locals: (achievements:, editing: false) %>
 <section class="profile-section" aria-labelledby="profile-achievements-heading">
   <div class="profile-section__head">
-    <h2 id="profile-achievements-heading" class="profile-section__title"><%= t("public_profiles.show.achievements.title") %></h2>
+    <h2 id="profile-achievements-heading" class="profile-section__title kicker"><%= t("public_profiles.show.achievements.title") %></h2>
     <% if editing %>
       <%= link_to achievements_path, class: "me-achievements__all", data: { turbo_prefetch: false } do %>
         <span><%= t("own_profiles.show.all_achievements") %></span>

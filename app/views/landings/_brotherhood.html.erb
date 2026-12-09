@@ -4,7 +4,7 @@
   <p class="landing-module__subtitle"><%= t("landings.show.brotherhood.subtitle") %></p>
   <div class="landing-brotherhood__panels">
     <%= render PanelComponent.new(brackets: true, class: "landing-lore") do %>
-      <p class="landing-kicker"><%= t("landings.show.brotherhood.lore.kicker") %></p>
+      <p class="landing-kicker kicker"><%= t("landings.show.brotherhood.lore.kicker") %></p>
       <p class="landing-panel-title"><%= t("landings.show.brotherhood.lore.title") %></p>
       <div class="landing-lore__story">
         <p class="landing-body"><%= t("landings.show.brotherhood.lore.story.recovery") %></p>
@@ -17,7 +17,7 @@
       </div>
     <% end %>
     <%= render PanelComponent.new(class: "landing-goal") do %>
-      <p class="landing-kicker"><%= t("landings.show.brotherhood.goal.kicker") %></p>
+      <p class="landing-kicker kicker"><%= t("landings.show.brotherhood.goal.kicker") %></p>
       <p class="landing-panel-title"><%= t("landings.show.brotherhood.goal.title") %></p>
       <p class="landing-small"><%= t("landings.show.brotherhood.goal.text") %></p>
       <p class="landing-small"><%= t("landings.show.brotherhood.goal.reached") %></p>

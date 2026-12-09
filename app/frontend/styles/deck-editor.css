@@ -53,13 +53,6 @@
   display: none;
 }
 
-.deck-editor__label {
-  color: var(--color-accent);
-  font: var(--font-kicker);
-  letter-spacing: var(--tracking-kicker);
-  text-transform: uppercase;
-}
-
 .deck-editor__refusal {
   margin: 0;
   color: var(--color-alert);
@@ -318,10 +311,6 @@
 
 .deck-collection__heading {
   margin: 0;
-  color: var(--color-accent);
-  font: var(--font-kicker);
-  letter-spacing: var(--tracking-kicker);
-  text-transform: uppercase;
 }
 
 .deck-collection__page {

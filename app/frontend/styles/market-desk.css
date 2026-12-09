@@ -51,10 +51,6 @@
 
 .market-screen__section {
   margin: 0;
-  color: var(--color-accent);
-  font: var(--font-kicker);
-  letter-spacing: var(--tracking-kicker);
-  text-transform: uppercase;
 }
 
 .market-empty {

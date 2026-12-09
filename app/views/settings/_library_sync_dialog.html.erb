@@ -3,7 +3,7 @@
   <%= render PanelComponent.new(brackets: true, class: "modal__panel") do %>
     <span class="modal__handle" aria-hidden="true"></span>
     <div class="modal__head">
-      <p id="library-sync-dialog-title" class="modal__title"><%= t("settings.library_sync_dialog.title") %></p>
+      <p id="library-sync-dialog-title" class="modal__title kicker"><%= t("settings.library_sync_dialog.title") %></p>
       <button type="submit" form="library-sync-dialog-form" formmethod="dialog" class="modal__close" aria-label="<%= t("settings.library_sync_dialog.close") %>" data-action="dialog#close">
         <%= pixel_icon("close", class: "modal__close-icon") %>
       </button>

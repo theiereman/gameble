@@ -1,7 +1,7 @@
 <% chosen_keys = chosen.map { "#{it.kind}:#{it.key}" } %>
 <% status = query.present? && found.zero? ? t("library.entry.none", query:) : t("library.entry.found", count: found) %>
 <fieldset class="filters__group set-filter" data-collection-filters-target="group" data-group="sets">
-  <legend class="filters__legend"><%= t("library.filters.groups.sets") %></legend>
+  <legend class="filters__legend kicker"><%= t("library.filters.groups.sets") %></legend>
   <fieldset class="set-filter__kinds">
     <legend class="visually-hidden"><%= t("library.filters.set_kind") %></legend>
     <% kinds.each do |each_kind| %>

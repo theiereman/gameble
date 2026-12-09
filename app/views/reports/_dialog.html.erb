@@ -3,7 +3,7 @@
   <%= render PanelComponent.new(brackets: true, class: "modal__panel") do %>
     <span class="modal__handle" aria-hidden="true"></span>
     <div class="modal__head">
-      <p id="<%= id %>-title" class="modal__title modal__title--alert"><%= t("reports.dialog.title") %></p>
+      <p id="<%= id %>-title" class="modal__title kicker modal__title--alert"><%= t("reports.dialog.title") %></p>
       <button type="button" class="modal__close" aria-label="<%= t("reports.dialog.close") %>" data-action="dialog#close">
         <%= pixel_icon("close", class: "modal__close-icon") %>
       </button>

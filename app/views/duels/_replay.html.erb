@@ -2,7 +2,7 @@
 <% name = duel_opponent_name(board) %>
 <section class="duel-replay" aria-labelledby="duel-replay-heading">
   <%= render "duels/head", board:, name:, name_tag: :p %>
-  <h2 id="duel-replay-heading" class="duel-replay__heading"><%= t("duels.shooting.unseen_heading") %></h2>
+  <h2 id="duel-replay-heading" class="duel-replay__heading kicker"><%= t("duels.shooting.unseen_heading") %></h2>
   <ol class="duel-journal__list">
     <% board.unseen.each do |entry| %>
       <li class="duel-journal__entry duel-replay__entry" data-mine="false">

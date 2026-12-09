@@ -5,7 +5,7 @@
     <% 6.times do %><span class="entrust-result__coin"><%= pixel_icon("picoin-mark-large") %></span><% end %>
   </span>
   <div class="entrust-result__head">
-    <p class="entrust-result__kicker"><%= t("market.entrustments.result.kicker") %></p>
+    <p class="entrust-result__kicker kicker"><%= t("market.entrustments.result.kicker") %></p>
     <h2 id="entrust-result-heading" class="entrust-result__minted" tabindex="-1">
       <%= t("market.entrustments.result.minted_html", amount: render(PicoinAmountComponent.new(amount: entrusted.minted, size: :large, data: { entrust_result_target: "amount" }))) %>
     </h2>

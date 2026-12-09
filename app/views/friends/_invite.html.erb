@@ -1,6 +1,6 @@
 <%# locals: (friend_code:, invite_url:) %>
 <%= render PanelComponent.new(brackets: true, class: "friends__panel invite-panel", id: "friends-invite") do %>
-  <h2 class="friends__heading"><%= t(".title") %></h2>
+  <h2 class="friends__heading kicker"><%= t(".title") %></h2>
 
   <section class="invite-panel__own" aria-labelledby="friend-code-label" data-controller="share"
     data-share-url-value="<%= invite_url %>" data-share-text-value="<%= t(".share_text") %>"

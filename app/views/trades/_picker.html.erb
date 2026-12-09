@@ -4,7 +4,7 @@
   <div class="panel panel--brackets modal__panel trade-picker__panel">
     <span class="modal__handle" aria-hidden="true"></span>
     <div class="modal__head">
-      <h2 id="trade-picker-title" class="modal__title">
+      <h2 id="trade-picker-title" class="modal__title kicker">
         <span class="trade-picker__title" data-for="friend"><%= t("trade_board.picker.friend", name:) %></span>
         <span class="trade-picker__title" data-for="own"><%= t("trade_board.picker.own") %></span>
         <span class="trade-picker__title-short" data-for="friend"><%= t("trade_board.picker_short.friend", name:) %></span>
@@ -36,7 +36,7 @@
         <%= render BottomSheetComponent.new(id: "trade-picker-filter-sheet", title: t("trade_board.filters_title")) do %>
           <div class="filter-sheet">
             <fieldset class="filters__group trade-picker__rarities">
-              <legend class="filters__legend"><%= t("trade_board.rarities_legend") %></legend>
+              <legend class="filters__legend kicker"><%= t("trade_board.rarities_legend") %></legend>
               <% Catalog::Rarity::TIERS.each_value do |rarity| %>
                 <label class="filter-chip">
                   <input type="checkbox" class="filter-chip__box" value="<%= rarity %>"
@@ -46,7 +46,7 @@
               <% end %>
             </fieldset>
             <fieldset class="filters__group trade-picker__compare">
-              <legend class="filters__legend"><%= t("trade_board.compare_legend") %></legend>
+              <legend class="filters__legend kicker"><%= t("trade_board.compare_legend") %></legend>
               <% TradesHelper::PICKER_CHIPS.each do |side, keys| %>
                 <% keys.each do |chip| %>
                   <label class="filter-chip" data-for="<%= side %>">

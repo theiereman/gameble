@@ -5,7 +5,7 @@
   <%= render PanelComponent.new(brackets: true, class: "modal__panel") do %>
     <span class="modal__handle" aria-hidden="true"></span>
     <div class="modal__head">
-      <h2 id="<%= dialog_id %>-title" class="modal__title" tabindex="-1" autofocus><%= t("market.cancellations.dialog.title") %></h2>
+      <h2 id="<%= dialog_id %>-title" class="modal__title kicker" tabindex="-1" autofocus><%= t("market.cancellations.dialog.title") %></h2>
       <button type="button" class="modal__close" aria-label="<%= t("market.cancellations.dialog.close") %>" data-action="dialog#close">
         <%= pixel_icon("close", class: "modal__close-icon") %>
       </button>

@@ -26,7 +26,7 @@
 <%= tag.article class: "card-detail", aria: { labelledby: "card-detail-heading" }, data: do %>
   <%= render PanelComponent.new(brackets: true, class: "card-detail__panel") do %>
     <header class="card-detail__header">
-      <p class="card-detail__kicker"><%= t("card_details.kicker") %></p>
+      <p class="card-detail__kicker kicker"><%= t("card_details.kicker") %></p>
       <p class="card-detail__number"><%= view.number_label %></p>
     </header>
     <div class="card-detail__layout">

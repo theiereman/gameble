@@ -28,10 +28,6 @@
 .duel-challenge__legend {
   margin: 0 0 var(--space-2);
   padding: 0;
-  color: var(--color-accent);
-  font: var(--font-kicker);
-  letter-spacing: var(--tracking-kicker);
-  text-transform: uppercase;
 }
 
 .duel-challenge__legend--mode {

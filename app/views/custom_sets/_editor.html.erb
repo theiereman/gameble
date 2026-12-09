@@ -10,7 +10,7 @@
   <div class="panel panel--brackets modal__panel custom-set-editor__panel">
     <span class="modal__handle" aria-hidden="true"></span>
     <div class="modal__head">
-      <p id="custom-set-editor-title" class="modal__title"><%= editing ? t(".edit_title") : t(".new_title") %></p>
+      <p id="custom-set-editor-title" class="modal__title kicker"><%= editing ? t(".edit_title") : t(".new_title") %></p>
       <button type="button" class="modal__close" aria-label="<%= t(".close") %>" data-action="custom-set-editor#requestClose">
         <%= pixel_icon("close", class: "modal__close-icon") %>
       </button>
@@ -71,7 +71,7 @@
           data-controller="dialog" data-action="click->dialog#closeOnScrim" data-custom-set-editor-target="discard">
     <%= render PanelComponent.new(brackets: true, class: "modal__panel") do %>
       <div class="modal__head">
-        <p id="custom-set-discard-title" class="modal__title"><%= t(".discard.title") %></p>
+        <p id="custom-set-discard-title" class="modal__title kicker"><%= t(".discard.title") %></p>
         <button type="button" class="modal__close" aria-label="<%= t(".discard.close") %>" data-action="dialog#close">
           <%= pixel_icon("close", class: "modal__close-icon") %>
         </button>

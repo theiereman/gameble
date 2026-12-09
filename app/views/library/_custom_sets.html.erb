@@ -3,7 +3,7 @@
 <% folded = tiles.size - CustomSetsHelper::SHOWN_ON_PHONE %>
 <section class="set-entry__section custom-sets" aria-labelledby="custom-sets-title" data-controller="<%= class_names("set-fold", "purchase-dialog": offer) %>">
   <div class="custom-sets__head">
-    <h2 id="custom-sets-title" class="set-entry__title"><%= t("library.entry.custom_sets.title") %></h2>
+    <h2 id="custom-sets-title" class="set-entry__title kicker"><%= t("library.entry.custom_sets.title") %></h2>
     <p class="custom-sets__note">
       <%= pixel_icon("lock", class: "custom-sets__lock") %>
       <% if room || offer %>

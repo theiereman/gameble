@@ -5,7 +5,7 @@
   <p class="landing-module__subtitle"><%= t("landings.show.live.subtitle") %></p>
   <div class="landing-live__columns">
     <%= render PanelComponent.new(class: "landing-live__feed") do %>
-      <p class="landing-kicker landing-live__kicker">
+      <p class="landing-kicker kicker landing-live__kicker">
         <span><%= t("landings.show.live.feed") %></span>
         <%= render "shell/live_marker" %>
       </p>
@@ -25,7 +25,7 @@
       <template data-live-feed-preview-target="source"><%= turbo_stream_from(*LiveStream.feed_streamables) %></template>
     <% end %>
     <%= render PanelComponent.new(brackets: true, class: "landing-season") do %>
-      <p class="landing-kicker"><%= t("landings.show.live.season") %></p>
+      <p class="landing-kicker kicker"><%= t("landings.show.live.season") %></p>
       <% number = @season_facts&.dig(:season_number) %>
       <% name = SeasonTitle.call(@season_facts&.dig(:season_name)) %>
       <p class="landing-season__name"><%= number ? t("landings.show.live.season_name", number:, name:) : unknown %></p>

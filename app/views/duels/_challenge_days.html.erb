@@ -1,11 +1,11 @@
 <%# locals: (live_allowed:, live_checked: live_allowed) %>
-<p class="duel-challenge__legend duel-challenge__legend--mode" aria-hidden="true"><%= t("duels.challenge.mode.label") %></p>
+<p class="duel-challenge__legend kicker duel-challenge__legend--mode" aria-hidden="true"><%= t("duels.challenge.mode.label") %></p>
 <%= render SegmentedComponent.new(name: "mode", label: t("duels.challenge.mode.label"), options: [
       { value: "live", label: t("duels.challenge.mode.live"), checked: live_checked, disabled: !live_allowed },
       { value: "deferred", label: t("duels.challenge.mode.deferred"), checked: !live_checked }
     ]) %>
 <div class="duel-challenge__days">
-  <p class="duel-challenge__legend" aria-hidden="true"><%= t("duels.challenge.deferred.days_label") %></p>
+  <p class="duel-challenge__legend kicker" aria-hidden="true"><%= t("duels.challenge.deferred.days_label") %></p>
   <%= render SegmentedComponent.new(name: "days", label: t("duels.challenge.deferred.days_label"),
         options: Game::DuelClock::DEFERRED_SHOT_DAYS.map { { value: it, label: t("duels.challenge.deferred.days_short", count: it), checked: it == 1 } }) %>
 </div>

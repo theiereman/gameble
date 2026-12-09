@@ -4,7 +4,7 @@
 <section class="page page--reading" aria-labelledby="feedback-heading">
   <h1 id="feedback-heading" class="visually-hidden"><%= t(".title") %></h1>
   <%= render PanelComponent.new(brackets: true, class: "feedback-form") do %>
-    <p class="feedback-form__feature"><%= t("feedbacks.features.#{@feature}") %></p>
+    <p class="feedback-form__feature kicker"><%= t("feedbacks.features.#{@feature}") %></p>
     <%= form_with url: feedback_path, method: :post, class: "feedback-form__form" do %>
       <%= hidden_field_tag :feature, @feature, id: nil %>
       <label for="feedback-message"><%= t(".message") %></label>

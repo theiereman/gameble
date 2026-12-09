@@ -1,6 +1,6 @@
 <%# locals: (editor:) %>
 <%= render PanelComponent.new(tag: :section, class: "deck-sheet", aria: { labelledby: "deck-sheet-heading" }) do %>
-  <h2 id="deck-sheet-heading" class="deck-editor__label"><%= t("decks.editor.sheet") %></h2>
+  <h2 id="deck-sheet-heading" class="deck-editor__label kicker"><%= t("decks.editor.sheet") %></h2>
   <div class="deck-editor__name">
     <p class="deck-sheet__name" data-deck-editor-target="title"><%= editor.name %></p>
     <p class="deck-editor__tag" <%= "hidden" unless editor.made_by_game? %>><%= t("decks.editor.made_by_game") %></p>
@@ -23,7 +23,7 @@
     <span data-line="preview"><%= t("decks.editor.radar.preview") %></span>
   </p>
   <section class="deck-figures" aria-labelledby="deck-figures-heading">
-    <h3 id="deck-figures-heading" class="deck-editor__label"><%= t("decks.editor.figures") %></h3>
+    <h3 id="deck-figures-heading" class="deck-editor__label kicker"><%= t("decks.editor.figures") %></h3>
     <ul class="deck-figures__list">
       <% DeckEditorHelper::METRICS.each do |metric| %>
         <li class="deck-figures__row" data-metric="<%= metric %>">

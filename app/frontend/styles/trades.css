@@ -1,9 +1,5 @@
 .trades__title {
   margin: 0;
-  color: var(--color-accent);
-  font: var(--font-kicker);
-  letter-spacing: var(--tracking-kicker);
-  text-transform: uppercase;
 }
 
 .trades__layout {
@@ -83,10 +79,6 @@
 
 .trades__group {
   margin: var(--space-4) 0 var(--space-1);
-  color: var(--color-accent);
-  font: var(--font-kicker);
-  letter-spacing: var(--tracking-kicker);
-  text-transform: uppercase;
 }
 
 .trades__group:first-of-type {

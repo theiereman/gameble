@@ -4,7 +4,7 @@
   <%= render PanelComponent.new(brackets: true, class: "modal__panel") do %>
     <span class="modal__handle" aria-hidden="true"></span>
     <div class="modal__head">
-      <p id="<%= id %>-title" class="modal__title"><%= t("back_office.chart_switches.confirm", chart: t("back_office.chart_switches.names.#{kind}")) %></p>
+      <p id="<%= id %>-title" class="modal__title kicker"><%= t("back_office.chart_switches.confirm", chart: t("back_office.chart_switches.names.#{kind}")) %></p>
     </div>
     <%= form_with url: back_office_publish_chart_path(kind:), method: :post, class: "chart-switches__dialog-form" do %>
       <div class="chart-switches__actions">

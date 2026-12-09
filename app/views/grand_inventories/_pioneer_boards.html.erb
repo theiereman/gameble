@@ -6,7 +6,7 @@
     <% choice = board.period == :week ? :week : :season %>
     <% mine = viewer && board.rows.any? { it.player == viewer } %>
     <%= render PanelComponent.new(tag: :section, class: "pioneer-board", aria: { labelledby: heading_id }) do %>
-      <h2 id="<%= heading_id %>" class="pioneer-board__title">
+      <h2 id="<%= heading_id %>" class="pioneer-board__title kicker">
         <%= t("pioneer_rankings.boards.title", period: t("pioneer_rankings.periods.#{board.period}")) %>
       </h2>
       <% if board.rows.empty? %>

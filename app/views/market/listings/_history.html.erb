@@ -1,6 +1,6 @@
 <%# locals: (lines:, viewer:) %>
 <section id="annonce-history" class="market-history" aria-labelledby="market-history-heading">
-  <h2 id="market-history-heading" class="market-history__heading"><%= t("market.listings.history.heading") %></h2>
+  <h2 id="market-history-heading" class="market-history__heading kicker"><%= t("market.listings.history.heading") %></h2>
   <ol class="market-history__lines">
     <% lines.each do |line| %>
       <li class="market-history__line market-history__line--<%= line.kind %>">
