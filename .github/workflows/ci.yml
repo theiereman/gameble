@@ -149,6 +149,11 @@ jobs:
       - name: Check operations call other operations through step
         run: script/check_operation_steps
 
+      - name: Check the package todos only shrink
+        run: |
+          git fetch --no-tags --depth=1 origin develop:refs/remotes/origin/develop
+          script/check_package_todo
+
       - name: Check the migrations build db/schema.rb
         env:
           RAILS_ENV: test

@@ -7,6 +7,7 @@ class MechanicalChecksTest < ActiveSupport::TestCase
   PLANNING_REFERENCES = Rails.root.join("script/check_planning_references")
   FILE_SIZES = Rails.root.join("script/check_file_sizes")
   OPERATION_STEPS = Rails.root.join("script/check_operation_steps")
+  PACKAGE_TODO = Rails.root.join("script/check_package_todo")
 
   setup { @dir = Dir.mktmpdir }
   teardown { FileUtils.remove_entry(@dir) }
@@ -105,7 +106,35 @@ class MechanicalChecksTest < ActiveSupport::TestCase
     assert_equal [ 5, 6, 7 ], output.scan(%r{outer\.rb:(\d+):}).flatten.map(&:to_i)
   end
 
+  test "a package todo that grew since the base is reported, one that shrank or held is not" do
+    write("app/domains/game/package_todo.yml", package_todo("app/a.rb", "app/b.rb"))
+    commit_all
+
+    write("app/domains/game/package_todo.yml", package_todo("app/a.rb", "app/b.rb", "app/c.rb"))
+    output, status = run_check(PACKAGE_TODO, "HEAD")
+
+    assert_not status.success?
+    assert_includes output, "grew from 2 to 3"
+
+    write("app/domains/game/package_todo.yml", package_todo("app/a.rb"))
+    write("package_todo.yml", package_todo("app/z.rb"))
+    _, status = run_check(PACKAGE_TODO, "HEAD")
+
+    assert status.success?
+  end
+
   private
+
+  def package_todo(*files)
+    { "app/domains/catalog" => { "::Catalog::Card" => { "violations" => [ "privacy" ], "files" => files } } }.to_yaml
+  end
+
+  def commit_all
+    git = %w[git -c user.name=test -c user.email=test@example.com]
+    Open3.capture2e("git", "init", "-q", chdir: @dir)
+    Open3.capture2e(*git, "add", ".", chdir: @dir)
+    Open3.capture2e(*git, "commit", "-q", "-m", "base", chdir: @dir)
+  end
 
   def write(path, content)
     full = File.join(@dir, path)
