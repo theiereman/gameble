@@ -76,6 +76,24 @@ class Game::Market::VoidLeadTest < ActiveSupport::TestCase
     assert_nil Game::Market::Notice.find_by(player_id: @seller.id)
   end
 
+  test "a banned leader on an auction of the Archives is voided with no seller and no notice" do
+    @listing.update_columns(seller_id: nil)
+    ban
+
+    assert Game::Market::VoidLead.new.call(player: nil, listing_id: @listing.id).success?
+
+    assert_equal [ 100_000, 0 ], figures(@leader)
+    assert_nil @listing.reload.leader_id
+    assert_equal({ listing_id: @listing.id, seller_id: nil, leader_id: @leader.id, released: 30_000 }, events(Game::Market::LeadVoided).last.data)
+    assert_equal 0, Game::Market::Notice.where(listing_id: @listing.id).count
+  end
+
+  test "a seller's listing is not voided as an auction of the Archives" do
+    ban
+
+    nothing_changes { assert_equal Dry::Monads::Failure(:listing_not_found), Game::Market::VoidLead.new.call(player: nil, listing_id: @listing.id) }
+  end
+
   test "a second run finds no leader and posts nothing" do
     ban
     assert void.success?

@@ -3,12 +3,13 @@ module Game
     class VoidLead < Operation
       LEAD_NOT_VOIDABLE = Dry::Monads::Failure(:lead_not_voidable)
 
+      # `player`: the seller, or nil for an auction of the Archives.
       def call(player:, listing_id:)
-        player = step require_account(player)
+        player = step require_account(player) if player
         seen = step find_listing(player, listing_id)
 
         transaction do
-          TradeLocks.players(seen.seller_id, seen.leader_id)
+          TradeLocks.players(*[ seen.seller_id, seen.leader_id ].compact)
           listing = Listing.lock.find(seen.id)
           step voidable(listing, seen, Time.current)
           void(listing)
@@ -21,7 +22,7 @@ module Game
       private
 
       def find_listing(player, listing_id)
-        listing = Listing.find_by(id: listing_id, seller_id: player.id)
+        listing = Listing.find_by(id: listing_id, seller_id: player&.id)
         return Failure(:listing_not_found) unless listing
 
         listing.leader_id ? Success(listing) : LEAD_NOT_VOIDABLE

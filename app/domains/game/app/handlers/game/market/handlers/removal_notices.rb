@@ -6,7 +6,7 @@ module Game
           data = event.data
           case event
           when ListingWithdrawn then withdrawn(event, data)
-          when LeadVoided then Notice.record_for(event, player_id: data[:seller_id], listing_id: data[:listing_id], kind: "lead_voided")
+          when LeadVoided then voided(event, data)
           end
         end
 
@@ -16,7 +16,13 @@ module Game
           Notice.record_for(event, player_id: data[:leader_id], listing_id: data[:listing_id], kind: "withdrawn", amount: data[:released])
         end
 
-        private_class_method :withdrawn
+        def self.voided(event, data)
+          return unless data[:seller_id]
+
+          Notice.record_for(event, player_id: data[:seller_id], listing_id: data[:listing_id], kind: "lead_voided")
+        end
+
+        private_class_method :withdrawn, :voided
       end
     end
   end

@@ -38,6 +38,16 @@ class Game::Market::DropPresenceJobTest < ActiveSupport::TestCase
     assert_equal [ 100_000, 0 ], Game::Market::Wallet.find_by!(player_id: @leader.id).attributes.values_at("available", "committed")
   end
 
+  test "a removed player's lead on an auction of the Archives is voided in the pass" do
+    archive = led(@card)
+    archive.update_columns(seller_id: nil)
+    @leader.update_columns(banned_at: Time.current)
+
+    assert_nothing_raised { Game::Market::DropPresenceJob.perform_now }
+
+    assert_nil archive.reload.leader_id
+  end
+
   test "a present leader and an ended listing are left alone" do
     present = led(@card)
     ended = led(@other_card).tap { it.update_columns(ends_at: 1.minute.ago) }
