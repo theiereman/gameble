@@ -2463,6 +2463,8 @@ en:
       steam_identity_required: Link a Steam account first.
       steam_taken: This Steam account already belongs to another Gameble account.
     catalog:
+      card_not_found: "That card is not in the registry, officer."
+      invalid_image_url: "That cover address is not a secure web address, officer: the card keeps its cover."
       empty_batch: "The staged batch holds no card yet, officer. Run an import first."
       stale_batch: "That batch is no longer the next season's, officer. Reload the page and look again."
       already_numbered: The cards of that season are numbered already, officer.

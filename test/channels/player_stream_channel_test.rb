@@ -36,8 +36,7 @@ class PlayerStreamChannelTest < ActionCable::Channel::TestCase
 
   test "a name made before the key rotated is refused" do
     old = signed(*PlayerStream.streamables(@player, :en))
-    @player.update!(banned_at: Time.current)
-    @player.update!(banned_at: nil)
+    @player.update!(stream_key: Accounts::Player.new_stream_key)
     stub_connection current_player: @player.reload
 
     subscribe signed_stream_name: old

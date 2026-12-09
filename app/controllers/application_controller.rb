@@ -26,7 +26,14 @@ class ApplicationController < ActionController::Base
 
   WRITES_PER_MINUTE = 60
 
-  rate_limit to: WRITES_PER_MINUTE, within: 1.minute, name: "writes", unless: -> { request.get? || request.head? },
+  class_attribute :own_write_limit, default: false, instance_predicate: false
+
+  def self.rate_limit(**options)
+    self.own_write_limit = true unless self == ApplicationController
+    super
+  end
+
+  rate_limit to: WRITES_PER_MINUTE, within: 1.minute, name: "writes", unless: -> { request.get? || request.head? || own_write_limit },
     by: -> { current_player&.id || request.remote_ip },
     with: -> {
       next render_throttled("rate_limit.writes_throttled") if request.format.json?
