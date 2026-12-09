@@ -44,6 +44,28 @@ class Accounts::RecordExportTest < ActiveSupport::TestCase
     assert_not built
   end
 
+  test "the file is built before the player row is locked, so a slow export blocks nobody" do
+    outside = Accounts::Player.connection.open_transactions
+    while_building = nil
+
+    Accounts::RecordExport.new.call(player: @player, at: Time.utc(2026, 10, 15, 8)) do
+      while_building = Accounts::Player.connection.open_transactions
+      "{}"
+    end
+
+    assert_equal outside, while_building
+  end
+
+  test "an export that became too soon while its file was built is refused and keeps the last one" do
+    result = Accounts::RecordExport.new.call(player: @player, at: Time.utc(2026, 10, 14, 9, 30)) do
+      note(at: Time.utc(2026, 10, 14, 9, 29), file: '{"other request":true}')
+      '{"late":true}'
+    end
+
+    assert_equal Dry::Monads::Failure(:export_too_soon), result
+    assert_equal '{"other request":true}', kept_file
+  end
+
   test "a banned or deleted player, or no player, is refused" do
     assert_equal Dry::Monads::Failure(:player_required), note(accounts_players(:banned))
     assert_equal Dry::Monads::Failure(:player_required), note(nil)
