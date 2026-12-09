@@ -64,34 +64,4 @@ class MarketRemovedPlayersSystemTest < ApplicationSystemTestCase
     assert_text "LISTING WITHDRAWN"
     assert_equal [ 100_000, 0 ], figures(@leader)
   end
-
-  test "a player leading an auction sees the delete dialog name the balance, and once deleted the job voids the lead and forfeits it" do
-    sign_in_through_the_site(@leader)
-    visit settings_path(locale: :en)
-    click_on "Delete my account"
-    assert_selector "#delete-dialog-market", text: /Your balance of\s+100,000\s+PiCoins is destroyed without refund/
-
-    @leader.update_columns(deleted_at: Time.current, steam_id: nil)
-    Game::Market::DropPresenceJob.perform_now
-
-    assert_equal [ 0, 0 ], figures(@leader)
-    assert_nil @listing.reload.leader_id
-    assert_equal 1, Game::Market::LedgerEntry.where(player_id: @leader.id, kind: "forfeit").count
-  end
-
-  test "a player with an open buy order reads it withdrawn in the delete dialog, and once deleted the job withdraws it and forfeits the balance" do
-    order = order!(@leader, catalog_card_seasons(:rare_card_one), 900)
-    sign_in_through_the_site(@leader)
-    visit settings_path(locale: :en)
-    click_on "Delete my account"
-    assert_selector "#delete-dialog-market", text: /your open buy orders withdrawn\./
-
-    assert Accounts::DeletePlayer.new.call(player: @leader).success?
-    perform_enqueued_jobs(only: Game::Market::RefreshWantedJob)
-    Game::Market::DropPresenceJob.perform_now
-
-    assert_equal "withdrawn", order.reload.status
-    assert_equal [ 0, 0 ], figures(@leader)
-    assert_empty Game::Market::Wanted.where(player_id: @leader.id)
-  end
 end

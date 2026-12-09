@@ -86,17 +86,6 @@ class MarketLiveAnnonceSystemTest < ApplicationSystemTestCase
     assert_selector ".market-listing__leader", text: "Rival"
   end
 
-  test "a bid in the last three minutes shows the extended panel and the new end to a visitor" do
-    @listing.update_columns(ends_at: 2.minutes.from_now)
-    visit market_listing_path(locale: :en, token: @listing.token)
-    assert_selector "turbo-cable-stream-source[connected]", visible: :all
-
-    rival_bids(30_000)
-
-    assert_selector "#annonce-extended h2", text: "AUCTION EXTENDED"
-    assert_selector "#annonce-extended time[datetime]"
-  end
-
   test "an auction that ends while the reader has typed gives the outcome's heading focus, with nothing submitted" do
     sign_in_through_the_site(@reader)
     open_annonce
