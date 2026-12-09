@@ -1,5 +1,4 @@
 import { Controller } from "@hotwired/stimulus"
-import { csrfToken } from "../lib/booster_page"
 import { sendSeen } from "../lib/seen"
 
 export default class extends Controller<HTMLElement> {
@@ -8,6 +7,6 @@ export default class extends Controller<HTMLElement> {
   declare readonly urlValue: string
 
   connect(): void {
-    void sendSeen({ url: this.urlValue, csrfToken: csrfToken() })
+    void sendSeen(this.urlValue)
   }
 }

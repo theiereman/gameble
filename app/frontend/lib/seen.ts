@@ -1,15 +1,8 @@
-export type SendSeen = {
-  url: string
-  csrfToken: string | null
-  fetch?: typeof globalThis.fetch
-}
+import { postJson, type RequestOptions } from "./request"
 
-export async function sendSeen({ url, csrfToken, fetch: send = globalThis.fetch }: SendSeen): Promise<boolean> {
-  const headers: Record<string, string> = { Accept: "application/json" }
-  if (csrfToken) headers["X-CSRF-Token"] = csrfToken
+export async function sendSeen(url: string, options: RequestOptions = {}): Promise<boolean> {
   try {
-    const response = await send(url, { method: "POST", headers, credentials: "same-origin", keepalive: true })
-    return response.ok
+    return (await postJson(url, undefined, { keepalive: true, ...options })).ok
   } catch {
     return false
   }
