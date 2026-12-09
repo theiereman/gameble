@@ -811,9 +811,7 @@ fr:
           dropped: "Écarté : %{reason}"
           forgotten: "Oublié par Claude : à vérifier"
       create:
-        created: "La note est créée, préremplie avec %{features} nouveautés et %{fixes} corrections tirées des commits entre %{since} et %{head}. Réécrivez-les pour les joueurs."
-        created_blank: "La note est créée. GitHub n'a pas donné les commits de la version : écrivez-la de zéro."
-        preparing: "Claude condense les commits de %{version} et les traduit : la note s'affiche ici en brouillon à relire d'ici une minute. Si Claude n'y arrive pas, le brouillon part des commits."
+        preparing: "Les commits de %{version} arrivent de GitHub, et Claude les condense et les traduit s'il le peut : la note s'affiche ici en brouillon à relire d'ici une minute. Si GitHub ne donne aucun commit, le brouillon part de zéro."
         skipped: "%{version} n'a pas besoin de note : le rappel a disparu."
       edit:
         body: Texte
@@ -821,7 +819,7 @@ fr:
         heading: "La note de %{version}"
         intro:
           draft: "Un brouillon : les joueurs ne voient rien. Marquez-la prête une fois écrite dans les deux langues."
-          preparing: "Claude prépare encore cette note : ce que vous écrivez maintenant peut être remplacé quand il aura fini."
+          preparing: "Cette note est encore en préparation : ce que vous écrivez maintenant peut être remplacé quand elle sera prête."
           ready: "Prête : les joueurs la voient une fois, sur le hub, dès que la production tourne cette version ou une suivante sans note à elle. Jamais sur une version candidate."
           quiet: "Dans l'historique seulement : les joueurs la trouvent parmi les notes de version dès que la production tourne cette version, mais le hub ne la montre pas."
           skipped: "Cette version n'a pas besoin de note : les joueurs ne voient rien pour elle."
@@ -855,7 +853,7 @@ fr:
         states:
           draft: Brouillon
           live: "Affichée"
-          preparing: "Claude la prépare"
+          preparing: "En préparation"
           ready: "Prête"
           quiet: "Historique seulement"
           skipped: "Sans note"

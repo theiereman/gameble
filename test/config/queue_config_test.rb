@@ -50,9 +50,21 @@ class QueueConfigTest < ActiveSupport::TestCase
     %w[development test production].each do |env|
       workers = load_config("queue.yml").fetch(env).fetch("workers")
 
-      assert_equal [ { "queues" => [ "share_images" ], "threads" => 1, "processes" => 1, "polling_interval" => 1 } ],
+      assert_equal [ { "queues" => [ "share_images", "external" ], "threads" => 1, "processes" => 1, "polling_interval" => 1 } ],
         workers.select { Array(it["queues"]).include?("share_images") }, env
       assert_not_includes workers.find { Array(it["queues"]).include?("default") }.fetch("queues"), "share_images", env
+    end
+  end
+
+  test "the calls to Claude, GitHub and Clerk run on the external queue, off the default worker, in every environment" do
+    jobs = [ PrepareReleaseNoteJob, ReleaseNoteAssistantJob, CondenseReleaseNoteJob, TranslateReleaseNoteJob, TranslateRoadmapJob, Accounts::DeleteClerkUserJob ]
+    assert_equal [ "external" ], jobs.map { it.new.queue_name }.uniq
+
+    %w[development test production].each do |env|
+      workers = load_config("queue.yml").fetch(env).fetch("workers")
+
+      assert_equal 1, workers.count { Array(it["queues"]).include?("external") }, env
+      assert_not_includes workers.find { Array(it["queues"]).include?("default") }.fetch("queues"), "external", env
     end
   end
 

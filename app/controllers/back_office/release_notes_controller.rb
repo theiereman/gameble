@@ -93,34 +93,9 @@ module BackOffice
       end
 
       def create_draft
-        changes = Accounts::ReleaseVersion.parse(params[:version])&.then { Accounts::GithubReleaseChanges.for(it) }
-        return create_preparing(changes) if changes.present? && Accounts::ClaudeWriter.available?
-
-        result = Accounts::CreateReleaseNote.new.call(staff: current_player, version: params[:version], **draft_texts(changes))
-        if result.success?
-          redirect_to edit_back_office_release_note_path(token: result.value!.token), notice: prefill_notice(changes), status: :see_other
-        else
-          redirect_refused Accounts::CreateReleaseNote, result, back_office_release_notes_path
-        end
-      end
-
-      def create_preparing(changes)
-        result = Accounts::CreateReleaseNote.new.call(staff: current_player, version: params[:version], state: "preparing", **draft_texts(changes))
+        result = Accounts::CreateReleaseNote.new.call(staff: current_player, version: params[:version], state: "preparing")
         PrepareReleaseNoteJob.perform_later(current_player, result.value!.token) if result.success?
         respond(result, Accounts::CreateReleaseNote, t("back_office.release_notes.create.preparing", version: params[:version]))
-      end
-
-      def draft_texts(changes)
-        return {} unless changes
-
-        { body_fr: changes.draft_body(:fr).truncate(Accounts::ReleaseNote::BODY_LENGTH, separator: "\n", omission: ""),
-          body_en: changes.draft_body(:en).truncate(Accounts::ReleaseNote::BODY_LENGTH, separator: "\n", omission: "") }
-      end
-
-      def prefill_notice(changes)
-        return t("back_office.release_notes.create.created_blank") unless changes
-
-        t("back_office.release_notes.create.created", features: changes.features.size, fixes: changes.fixes.size, since: changes.since, head: changes.head)
       end
 
       def change_state(note, state)

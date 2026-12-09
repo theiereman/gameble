@@ -36,6 +36,9 @@
     <section class="stack" aria-labelledby="roadmap-milestones-heading">
       <h2 id="roadmap-milestones-heading"><%= t(".milestones_heading") %></h2>
       <% if claude_writer_available? %>
+        <% assistant_page = RoadmapTranslationStream.new_page %>
+        <%= turbo_stream_from(*RoadmapTranslationStream.streamables(current_player, assistant_page)) %>
+        <%= hidden_field_tag :assistant_page, assistant_page, id: nil %>
         <p class="announcement-editor__actions">
           <%= render ButtonComponent.new(variant: :secondary, size: :small, type: :submit, formnovalidate: true, formaction: translate_back_office_roadmap_path,
                 data: { turbo_submits_with: t(".translating") }) do %><%= t(".translate") %><% end %>

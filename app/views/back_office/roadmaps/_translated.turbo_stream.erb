@@ -1,0 +1,13 @@
+<%# locals: (draft:, translations:, preview_locale:) %>
+<% draft.milestones.each do |milestone| %>
+  <% rows = [ [ milestone, "milestones[#{milestone.key}]", "roadmap-milestone-#{milestone.key}" ] ] +
+       milestone.stories.map { [ it, "milestones[#{milestone.key}][stories][#{it.key}]", "roadmap-story-#{it.key}" ] } %>
+  <% rows.each do |entry, name, dom| %>
+    <% next unless translations.key?(entry.key) %>
+    <%= turbo_stream.replace "#{dom}-wording-en", partial: "back_office/roadmaps/english_wording",
+          locals: { name:, dom:, value: translations[entry.key].truncate(Catalog::RoadmapWording::LENGTH, omission: ""), failure: false } %>
+  <% end %>
+<% end %>
+<%= turbo_stream.update BackOffice::RoadmapsController::PREVIEW_ID,
+      RoadmapPreviewComponent.new(draft: draft.with_english(translations), locale: preview_locale) %>
+<%= turbo_stream.update BackOffice::RoadmapsController::TRANSLATION_STATUS_ID, t("back_office.roadmaps.translate.translated", count: translations.size) %>

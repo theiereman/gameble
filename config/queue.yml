@@ -1,7 +1,7 @@
 # The jobs process (bin/jobs): every queue but `import` and `steam_library`,
 # which have their own process (config/queue_import.yml). Solid Queue cannot
 # exclude a queue, so the queues are listed: add a new queue here. A worker
-# costs 14 connections: duels and duel_bots share the default worker, ahead of it, rather than adding one.
+# costs 14 connections: duels and duel_bots share the default worker, ahead of it, and external shares the share_images thread, rather than adding one.
 default: &default
   dispatchers:
     - polling_interval: 1
@@ -11,7 +11,7 @@ default: &default
       threads: 3
       processes: <%= ENV.fetch("JOB_CONCURRENCY", 1) %>
       polling_interval: 0.1
-    - queues: [ share_images ]
+    - queues: [ share_images, external ]
       threads: 1
       processes: 1
       polling_interval: 1

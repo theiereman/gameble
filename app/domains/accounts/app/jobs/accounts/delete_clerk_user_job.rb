@@ -1,6 +1,6 @@
 module Accounts
   class DeleteClerkUserJob < ActiveJob::Base
-    queue_as :default
+    queue_as :external
 
     class Unavailable < StandardError; end
 

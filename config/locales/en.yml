@@ -379,9 +379,7 @@ en:
           dropped: "Dropped: %{reason}"
           forgotten: "Forgotten by Claude: check it"
       create:
-        created: "The note is created, prefilled with %{features} new features and %{fixes} fixes from the commits between %{since} and %{head}. Rewrite them for players."
-        created_blank: "The note is created. GitHub did not give the release's commits: write it from scratch."
-        preparing: "Claude is condensing the commits of %{version} and translating them: the note shows here as a draft to check within a minute. If Claude cannot, the draft starts from the commits."
+        preparing: "The commits of %{version} are being fetched from GitHub, and Claude condenses and translates them when it can: the note shows here as a draft to check within a minute. If GitHub gives no commits, the draft starts blank."
         skipped: "%{version} needs no note: the reminder is gone."
       edit:
         body: Text
@@ -389,7 +387,7 @@ en:
         heading: "The note of %{version}"
         intro:
           draft: "A draft: players see nothing. Mark it ready once it is written in both languages."
-          preparing: "Claude is still preparing this note: what you write now may be replaced when it finishes."
+          preparing: "This note is still being prepared: what you write now may be replaced when it finishes."
           ready: "Ready: players see it once, on the hub, as soon as production runs this release or a later one without its own note. Never on a release candidate."
           quiet: "In the history only: players find it among the release notes once production runs this release, but the hub does not show it."
           skipped: "This release needs no note: players see nothing for it."
@@ -422,7 +420,7 @@ en:
         states:
           draft: Draft
           live: "Shown now"
-          preparing: "Claude prepares it"
+          preparing: "Being prepared"
           ready: "Ready"
           quiet: "History only"
           skipped: "No note"

@@ -57,6 +57,16 @@ module Catalog
       milestones.flat_map { [ it, *it.stories ] }
     end
 
+    # Row key => French wording, for every row with French and no English.
+    def untranslated_wordings
+      entries.select { it.wording_en.to_s.strip.empty? && it.wording_fr.to_s.strip.present? }.to_h { [ it.key, it.wording_fr ] }
+    end
+
+    def with_english(translations)
+      english = ->(entry) { entry.with(wording_en: translations.fetch(entry.key, entry.wording_en)) }
+      self.class.new(milestones.map { english.(it).with(stories: it.stories.map(&english)) })
+    end
+
     # Row key => failure code, for every row the draft refuses.
     def refusals
       @refusals ||= entries.to_h { [ it.key, it.refusal || repeated(it) ] }.compact
