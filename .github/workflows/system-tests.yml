@@ -1,12 +1,16 @@
 name: System tests
 
-# The browser tests run once, before a release candidate goes to production:
+# The browser tests run before a release candidate goes to production:
 # deploy-production.yml calls this workflow on the candidate's commit and
-# deploys only when it passes. Never on a push or a pull request, where their
-# minutes are not worth the signal. Run by hand to check a branch.
+# deploys only when it passes. They also run every night on develop, so a
+# regression shows up the day after it lands rather than on release day.
+# Never on a push or a pull request, where their minutes are not worth the
+# signal. Run by hand to check a branch.
 on:
   workflow_call:
   workflow_dispatch:
+  schedule:
+    - cron: "17 3 * * *"
 
 permissions:
   contents: read
