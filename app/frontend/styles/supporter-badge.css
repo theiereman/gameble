@@ -51,10 +51,15 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .supporter-badge__label {
+  html:not([data-motion="full"]) .supporter-badge__label {
     background-position: 50% 0;
     animation: none;
   }
+}
+
+html[data-motion="reduced"] .supporter-badge__label {
+  background-position: 50% 0;
+  animation: none;
 }
 
 .player-name-group {
