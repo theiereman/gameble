@@ -152,6 +152,9 @@ jobs:
       - name: Check no write goes through another domain's constants
         run: script/check_cross_domain_writes
 
+      - name: Check the Game core does not name the market
+        run: script/check_core_market_references
+
       - name: Check the package todos only shrink
         run: |
           git fetch --no-tags --depth=1 origin develop:refs/remotes/origin/develop
