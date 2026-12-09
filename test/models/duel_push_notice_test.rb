@@ -14,7 +14,7 @@ class DuelPushNoticeTest < ActiveSupport::TestCase
     shooting_deck(@lea, name: "Lea deck")
     shooting_deck(@hugo, name: "Hugo deck")
     befriend(@lea, @hugo)
-    @hugo.update_columns(reachable_until: nil)
+    Accounts::Presence.where(player_id: @hugo.id).delete_all
     add_a_card_of_each_other_tier(Catalog::PublishedSeason.call)
   end
 
@@ -80,7 +80,7 @@ class DuelPushNoticeTest < ActiveSupport::TestCase
   end
 
   test "a live duel pushes nothing" do
-    @hugo.update_columns(reachable_until: 1.hour.from_now)
+    Presences.open(@hugo)
     Game::ChallengeFriend.new.call(player: @lea, friend_token: @hugo.token)
 
     assert_empty pushed

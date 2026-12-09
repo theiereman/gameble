@@ -18,11 +18,12 @@ class Game::ReachableFriendsTest < ActiveSupport::TestCase
   end
 
   test "no page open, a lapsed lease or a private profile makes a friend unreachable" do
-    @hugo.update_columns(reachable_until: nil)
+    Accounts::Presence.where(player_id: @hugo.id).delete_all
     assert_empty reachable
-    @hugo.update_columns(reachable_until: 1.second.ago)
+    Presences.open(@hugo, expires_at: 1.second.ago)
     assert_empty reachable
-    @hugo.update_columns(reachable_until: 1.day.from_now, visibility: Accounts::Player.visibilities[:private])
+    Presences.open(@hugo)
+    @hugo.update_columns(visibility: Accounts::Player.visibilities[:private])
     assert_empty reachable
   end
 

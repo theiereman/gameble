@@ -50,13 +50,14 @@ class Game::ChallengeOperationsTest < ActiveSupport::TestCase
   end
 
   test "a friend with no page open, past their lease, a stranger or a private friend is refused" do
-    @hugo.update_columns(reachable_until: nil)
+    Accounts::Presence.where(player_id: @hugo.id).delete_all
     assert_failure :friend_unreachable, send_challenge
 
-    @hugo.update_columns(reachable_until: 1.second.ago)
+    Presences.open(@hugo, expires_at: 1.second.ago)
     assert_failure :friend_unreachable, send_challenge
 
-    @hugo.update_columns(reachable_until: 1.day.from_now, visibility: Accounts::Player.visibilities[:private])
+    Presences.open(@hugo)
+    @hugo.update_columns(visibility: Accounts::Player.visibilities[:private])
     assert_failure :not_a_friend, send_challenge
 
     Game::Friendship.delete_all

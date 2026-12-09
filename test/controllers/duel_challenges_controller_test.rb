@@ -30,7 +30,7 @@ class DuelChallengesControllerTest < ActionDispatch::IntegrationTest
     assert_select "#challenge-friend-sheet button[type=submit]", text: "CHALLENGE"
     assert_select "#duel-online-heading", "Online · 1"
 
-    @hugo.update_columns(reachable_until: 1.minute.ago)
+    Accounts::Presence.where(player_id: @hugo.id).update_all(expires_at: 1.minute.ago)
     get duels_path(locale: :en)
     assert_select "#challenge-friend-sheet .duel-challenge__friend[data-reachable=false] input[value='#{@hugo.token}']"
     assert_select "#challenge-friend-sheet .duel-challenge__live-only"
@@ -42,8 +42,9 @@ class DuelChallengesControllerTest < ActionDispatch::IntegrationTest
     get friends_path(locale: :en)
     assert_select ".friends__friend a[href=?]", duels_path(friend: @hugo.token, locale: :en), "Challenge"
 
-    { 1.hour.from_now => "live", 1.minute.ago => "deferred" }.each do |reachable_until, mode|
-      @hugo.update_columns(reachable_until:)
+    { 1.hour.from_now => "live", 1.minute.ago => "deferred" }.each do |expires_at, mode|
+      Accounts::Presence.where(player_id: @hugo.id).delete_all
+      Presences.open(@hugo, expires_at:)
       get duels_path(friend: @hugo.token, locale: :en)
       assert_redirected_to duels_path(locale: :en)
       follow_redirect!
@@ -132,7 +133,7 @@ class DuelChallengesControllerTest < ActionDispatch::IntegrationTest
 
   test "a refused send goes back to the Duels screen with the reason" do
     sign_in(@lea)
-    @hugo.update_columns(reachable_until: nil)
+    Accounts::Presence.where(player_id: @hugo.id).delete_all
 
     post duel_challenges_path(locale: :en), params: { friend_token: @hugo.token }
 

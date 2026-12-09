@@ -15,7 +15,7 @@ class Game::DeferredDuelTest < ActiveSupport::TestCase
     shooting_deck(@lea, name: "Lea deck")
     shooting_deck(@hugo, name: "Hugo deck")
     befriend(@lea, @hugo)
-    @hugo.update_columns(reachable_until: nil)
+    Accounts::Presence.where(player_id: @hugo.id).delete_all
     add_a_card_of_each_other_tier(Catalog::PublishedSeason.call)
   end
 

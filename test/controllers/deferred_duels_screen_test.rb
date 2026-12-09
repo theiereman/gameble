@@ -16,7 +16,7 @@ class DeferredDuelsScreenTest < ActionDispatch::IntegrationTest
     shooting_deck(@lea, name: "Lea deck")
     shooting_deck(@hugo, name: "Hugo deck")
     befriend(@lea, @hugo)
-    @hugo.update_columns(reachable_until: nil)
+    Accounts::Presence.where(player_id: @hugo.id).delete_all
   end
 
   def challenge = Game::ChallengeFriend.new.call(player: @lea, friend_token: @hugo.token, days: 2).value!
