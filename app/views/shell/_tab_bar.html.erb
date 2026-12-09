@@ -1,5 +1,5 @@
 <% tabs = shell_tabs %>
-<nav class="tab-bar" aria-label="<%= t("shell.tabs.label") %>" data-controller="navigation-lock">
+<nav class="tab-bar" aria-label="<%= t("shell.tabs.label") %>" data-controller="navigation-lock tab-bar">
   <%= tag.ul class: [ "tab-bar__list", ("tab-bar__list--visitor" unless current_player) ] do %>
     <% tabs.each do |key, icon, path, current| %>
       <li class="tab-bar__item">

@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
+import { dispatchGameble } from "../lib/events"
 import { motionReduced } from "../lib/motion"
 import { beginStep, PHONE_WIDTH, stepping, takeFocusWish, trackStepTransition } from "../lib/sub_view_step"
 import { swipeStep } from "../lib/swipe"
@@ -34,8 +35,7 @@ export default class extends Controller<HTMLElement> {
 
   connect(): void {
     if (this.titleValue && document.title !== this.titleValue) document.title = this.titleValue
-    if (this.backValue)
-      document.querySelector<HTMLAnchorElement>(".top-bar__phone-back")?.setAttribute("href", this.backValue)
+    if (this.backValue) dispatchGameble("gameble:phone-back-changed", { href: this.backValue })
     this.frame = this.element.closest("turbo-frame")
     this.frame?.addEventListener("turbo:before-frame-render", this.beforeFrameRender)
     const wish = takeFocusWish()
