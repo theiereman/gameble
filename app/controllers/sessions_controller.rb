@@ -9,9 +9,6 @@ class SessionsController < ApplicationController
   # OmniAuth's test mode sends the callback as a real GET, and signing in writes.
   skip_around_action :read_only_unless_writing, only: :create
 
-  ORIGIN_PATH = %r{\A/(?:#{I18n.available_locales.join("|")})(?:/[^\\\s]*)?\z}
-  INVITE_PATH = %r{\A/(?:#{I18n.available_locales.join("|")})/invite/[1-9A-HJ-NP-Za-km-z]{24}\z}
-
   def create
     authorize :session
     link_nonce = take_steam_link_request
@@ -132,8 +129,7 @@ class SessionsController < ApplicationController
     end
 
     def invite_origin
-      origin = origin_path
-      origin if origin && INVITE_PATH.match?(origin)
+      invite_target(origin_path)
     end
 
     def native_sign_in_origin
@@ -146,10 +142,6 @@ class SessionsController < ApplicationController
     end
 
     def origin_path
-      origin = request.env["omniauth.origin"] || params[:origin]
-      return nil unless origin.is_a?(String)
-
-      path = origin.split(/[?#]/, 2).first
-      path if ORIGIN_PATH.match?(path)
+      safe_origin_path(request.env["omniauth.origin"] || params[:origin])
     end
 end
