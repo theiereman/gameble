@@ -991,6 +991,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_132000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.bigint "average_after_sale"
+    t.index ["card_season_id", "ends_at"], name: "index_game_market_listings_open_card_season", where: "((status)::text = 'open'::text)"
     t.index ["card_season_id", "sold_at"], name: "index_game_market_listings_sold_card_season", where: "((status)::text = 'sold'::text)"
     t.index ["current_price", "id"], name: "index_game_market_listings_open_current_price", where: "((status)::text = 'open'::text)"
     t.index ["ends_at"], name: "index_game_market_listings_open_ends_at", where: "((status)::text = 'open'::text)"
