@@ -17,7 +17,7 @@ class Accounts::StreamKeyTest < ActiveSupport::TestCase
     player = accounts_players(:player)
     before = player.stream_key
 
-    player.update!(banned_at: Time.current)
+    assert Accounts::BanPlayer.new.call(staff: accounts_players(:moderator), player:, reason: "spam").success?
 
     assert_not_equal before, player.reload.stream_key
     assert_match UUID, player.stream_key
@@ -30,6 +30,15 @@ class Accounts::StreamKeyTest < ActiveSupport::TestCase
     assert Accounts::DeletePlayer.new.call(player:).success?
 
     assert_not_equal before, player.reload.stream_key
+  end
+
+  test "a bare write of the ban date keeps the key: the operation rotates it" do
+    player = accounts_players(:player)
+    before = player.stream_key
+
+    player.update!(banned_at: Time.current)
+
+    assert_equal before, player.reload.stream_key
   end
 
   test "other writes keep the key, lifting a ban included" do

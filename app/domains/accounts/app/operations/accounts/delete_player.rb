@@ -18,7 +18,7 @@ module Accounts
         Identity.where(player_id: player.id).delete_all
         erase_clerk_users_after_commit(clerk_user_ids - Identity.where(clerk_user_id: clerk_user_ids).pluck(:clerk_user_id))
         player.update!(steam_id: nil, persona_name: nil, last_seen_at: nil, last_exported_at: nil, menu_theme: nil, token: Player.generate_unique_secure_token,
-          deleted_at: Time.current)
+          deleted_at: Time.current, stream_key: Player.new_stream_key)
         player
       end
     end

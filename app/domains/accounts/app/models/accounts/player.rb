@@ -15,8 +15,6 @@ module Accounts
       next_at if next_at && next_at > now
     end
 
-    before_save :rotate_stream_key, if: :banned_or_deleted_now?
-
     RANKS = %w[player moderator administrator].freeze
 
     enum :role, RANKS.index_by(&:to_sym), default: :player, validate: true
@@ -60,14 +58,6 @@ module Accounts
       RANKS.index(role) > RANKS.index(other.role)
     end
 
-    private
-
-    def banned_or_deleted_now?
-      (will_save_change_to_banned_at? && banned_at.present?) || (will_save_change_to_deleted_at? && deleted_at.present?)
-    end
-
-    def rotate_stream_key
-      self.stream_key = SecureRandom.uuid
-    end
+    def self.new_stream_key = SecureRandom.uuid
   end
 end
