@@ -25,6 +25,21 @@ class Game::ChooseAvatarTest < ActiveSupport::TestCase
     assert_equal [ { player_id: @player.id, avatar: "novice" } ], events.map(&:data)
   end
 
+  test "each choice stores a row keyed by the event it published" do
+    choose("novice")
+    choose("default")
+
+    rows = Game::AvatarChoice.where(player_id: @player.id).order(:id)
+    assert_equal events.map(&:event_id), rows.map(&:event_id)
+    assert_equal %w[novice default], rows.map(&:avatar)
+  end
+
+  test "a refused choice stores no row" do
+    choose("oracle")
+
+    assert_equal 0, Game::AvatarChoice.where(player_id: @player.id).count
+  end
+
   test "an unclaimed achievement unlocks its avatar too" do
     Game::AchievementUnlock.record(@player.id, "first_epic", Time.current, claimed: false)
 

@@ -8,7 +8,9 @@ module Game
         step lock_bank(player)
         step unlocked(player, avatar)
         store(player, avatar)
-        step publish(AvatarChosen.new(data: { player_id: player.id, avatar: avatar.key }), stream_name: stream_name(player.id))
+        event = AvatarChosen.new(data: { player_id: player.id, avatar: avatar.key })
+        AvatarChoice.create!(player_id: player.id, event_id: event.event_id, avatar: avatar.key, created_at: Time.current)
+        step publish(event, stream_name: stream_name(player.id))
         avatar
       end
     end

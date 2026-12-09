@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_09_130000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_09_140000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -415,6 +415,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_130000) do
     t.datetime "updated_at", null: false
     t.datetime "claimed_at"
     t.index ["player_id", "achievement"], name: "index_game_achievement_unlocks_on_player_id_and_achievement", unique: true
+  end
+
+  create_table "game_avatar_choices", force: :cascade do |t|
+    t.bigint "player_id", null: false
+    t.uuid "event_id", null: false
+    t.string "avatar"
+    t.datetime "created_at", null: false
+    t.index ["event_id"], name: "index_game_avatar_choices_on_event_id", unique: true
+    t.index ["player_id"], name: "index_game_avatar_choices_on_player_id"
   end
 
   create_table "game_bell_reads", force: :cascade do |t|
@@ -1432,6 +1441,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_130000) do
   add_foreign_key "catalog_tag_classifications", "catalog_themes", column: "theme_id"
   add_foreign_key "event_store_events_in_streams", "event_store_events", column: "event_id", primary_key: "event_id"
   add_foreign_key "game_achievement_unlocks", "accounts_players", column: "player_id"
+  add_foreign_key "game_avatar_choices", "accounts_players", column: "player_id"
   add_foreign_key "game_bell_reads", "accounts_players", column: "player_id"
   add_foreign_key "game_capacity_slots", "accounts_players", column: "player_id"
   add_foreign_key "game_custom_set_games", "catalog_cards", column: "card_id"
