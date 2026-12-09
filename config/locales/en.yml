@@ -2608,6 +2608,7 @@ en:
       not_a_friend: This player is not one of your friends.
       invalid_days: A deferred duel allows 1, 2 or 3 days per shot.
       friend_busy: This friend is already in a duel or has a challenge waiting.
+      friend_removed: That player is no longer in the game.
       friend_unavailable: This friend is not online right now.
       friend_unreachable: This friend cannot receive a challenge right now.
       already_in_duel: You already have a duel or a challenge waiting.

@@ -57,7 +57,7 @@ class Game::TradeDuelTest < ActiveSupport::TestCase
 
   test "a private player or a non-friend cannot challenge from a trade, nor accept one" do
     @lea.update_columns(visibility: Accounts::Player.visibilities[:private])
-    assert_equal Dry::Monads::Failure(:not_a_friend), challenge
+    assert_equal Dry::Monads::Failure(:own_duels_closed), challenge
 
     @lea.update_columns(visibility: Accounts::Player.visibilities[:friends_only])
     Game::Friendship.delete_all
@@ -70,7 +70,7 @@ class Game::TradeDuelTest < ActiveSupport::TestCase
     assert_equal Dry::Monads::Failure(:not_a_friend), answer(Game::AcceptChallenge, duel)
     @hugo.update_columns(visibility: Accounts::Player.visibilities[:private])
     befriend(@lea, @hugo)
-    assert_equal Dry::Monads::Failure(:not_a_friend), answer(Game::AcceptChallenge, duel)
+    assert_equal Dry::Monads::Failure(:own_duels_closed), answer(Game::AcceptChallenge, duel)
   end
 
   test "a trade duel is always deferred, at a time per shot the clock allows" do

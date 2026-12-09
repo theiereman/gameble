@@ -58,7 +58,7 @@ class Game::ChallengeOperationsTest < ActiveSupport::TestCase
 
     Presences.open(@hugo)
     @hugo.update_columns(visibility: Accounts::Player.visibilities[:private])
-    assert_failure :not_a_friend, send_challenge
+    assert_failure :friend_duels_closed, send_challenge
 
     Game::Friendship.delete_all
     @hugo.update_columns(visibility: Accounts::Player.visibilities[:friends_only])
@@ -69,8 +69,27 @@ class Game::ChallengeOperationsTest < ActiveSupport::TestCase
   test "a private challenger cannot challenge a friend" do
     @lea.update_columns(visibility: Accounts::Player.visibilities[:private])
 
-    assert_failure :not_a_friend, send_challenge
+    assert_failure :own_duels_closed, send_challenge
     assert_equal 0, Game::Duel.count
+  end
+
+  test "a removed friend cannot be challenged" do
+    @hugo.update_columns(banned_at: Time.current)
+
+    assert_failure :friend_removed, send_challenge
+    assert_equal 0, Game::Duel.count
+  end
+
+  test "an unknown player is not a friend" do
+    assert_failure :not_a_friend, Game::ChallengeFriend.new.call(player: @lea, friend_token: "nobody")
+  end
+
+  test "each refusal of a challenge reads in both languages" do
+    %i[not_a_friend own_duels_closed friend_duels_closed friend_removed].each do |code|
+      %i[en fr].each do |locale|
+        I18n.with_locale(locale) { assert_not_includes Game::ChallengeFriend.failure_message(code), "Translation missing", "#{locale} #{code}" }
+      end
+    end
   end
 
   test "accepting is refused once the friendship ended or either player went private" do
@@ -80,11 +99,14 @@ class Game::ChallengeOperationsTest < ActiveSupport::TestCase
 
     befriend(@lea, @hugo)
     @hugo.update_columns(visibility: Accounts::Player.visibilities[:private])
-    assert_failure :not_a_friend, answer(Game::AcceptChallenge, duel)
+    assert_failure :own_duels_closed, answer(Game::AcceptChallenge, duel)
 
     @hugo.update_columns(visibility: Accounts::Player.visibilities[:friends_only])
     @lea.update_columns(visibility: Accounts::Player.visibilities[:private])
-    assert_failure :not_a_friend, answer(Game::AcceptChallenge, duel)
+    assert_failure :friend_duels_closed, answer(Game::AcceptChallenge, duel)
+
+    @lea.update_columns(visibility: Accounts::Player.visibilities[:friends_only], banned_at: Time.current)
+    assert_failure :friend_removed, answer(Game::AcceptChallenge, duel)
     assert_equal "challenged", duel.reload.state
   end
 

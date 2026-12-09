@@ -13,8 +13,15 @@ module Game
 
     def befriended(player, other)
       current = Accounts::Player.where(id: [ player.id, other&.id ].compact).index_by(&:id)
-      friends = Visibility.open_to_friends?(current[player.id]) && Visibility.open_to_friends?(current[other&.id])
-      friends && FriendshipBetween.call(player, current[other.id]) ? Success(current[other.id]) : Failure(:not_a_friend)
+      fresh_other = current[other&.id]
+      return Failure(:not_a_friend) unless fresh_other
+      return Failure(:friend_removed) if fresh_other.removed?
+      return Failure(:not_a_friend) unless FriendshipBetween.call(player, fresh_other)
+
+      if !Visibility.open_to_friends?(current[player.id]) then Failure(:own_duels_closed)
+      elsif !Visibility.open_to_friends?(fresh_other) then Failure(:friend_duels_closed)
+      else Success(fresh_other)
+      end
     end
 
     def invited?(seats, player) = seats[:opponent].player_id == player.id && seats[:opponent].status == "invited"
