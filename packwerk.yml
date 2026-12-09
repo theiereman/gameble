@@ -1,4 +1,4 @@
-# Packwerk checks the dependency direction of AD-2 in CI.
+# Packwerk checks in CI that the domains depend on each other only in the allowed direction.
 # https://github.com/Shopify/packwerk/blob/main/USAGE.md#configuring-packwerk
 
 exclude:

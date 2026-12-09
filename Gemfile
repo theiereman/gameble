@@ -39,7 +39,7 @@ gem "ruby-vips", "~> 2.2", require: false
 # Bundle and serve frontend assets with Vite [https://vite-ruby.netlify.app/]
 gem "vite_rails", "~> 3.11.1"
 
-# Hotwire for server-rendered pages (AD-16) [https://turbo.hotwired.dev] [https://stimulus.hotwired.dev]
+# Hotwire for server-rendered pages [https://turbo.hotwired.dev] [https://stimulus.hotwired.dev]
 gem "turbo-rails", "~> 2.0.23"
 gem "stimulus-rails", "~> 1.3.4"
 
@@ -49,22 +49,22 @@ gem "packs-rails", "~> 0.1.1"
 # Refuse migrations that would block the database [https://github.com/ankane/strong_migrations]
 gem "strong_migrations", "~> 2.8.0"
 
-# Write every state change as an operation returning Success or Failure (AD-3) [https://github.com/dry-rb/dry-operation]
+# Write every state change as an operation returning Success or Failure [https://github.com/dry-rb/dry-operation]
 gem "dry-operation", "~> 1.2.0"
 
-# Publish domain events inside the operation's transaction (AD-10) [https://railseventstore.org]
+# Publish domain events inside the operation's transaction [https://railseventstore.org]
 gem "rails_event_store", "~> 3.2.0"
 
-# Build the shared view parts as tested components (AD-16) [https://viewcomponent.org]
+# Build the shared view parts as tested components [https://viewcomponent.org]
 gem "view_component", "~> 4.25.0"
 
-# Pick the first-visit locale from the browser's Accept-Language (AD-18) [https://github.com/iain/http_accept_language]
+# Pick the first-visit locale from the browser's Accept-Language [https://github.com/iain/http_accept_language]
 gem "http_accept_language", "~> 2.1.1"
 
 # Page long lists, such as the library's shelves (Consistency Conventions: Pagination) [https://github.com/ddnexus/pagy]
 gem "pagy", "~> 43.8.8"
 
-# Sign in with Steam over OpenID 2.0, POST-only and CSRF-protected (AD-14) [https://github.com/omniauth/omniauth]
+# Sign in with Steam over OpenID 2.0, POST-only and CSRF-protected [https://github.com/omniauth/omniauth]
 gem "omniauth", "~> 2.4.1"
 gem "omniauth-openid", "~> 2.0.2"
 gem "omniauth-rails_csrf_protection", "~> 2.0.1"
@@ -73,19 +73,19 @@ gem "rexml", "~> 3.4.4"
 # ruby-openid calls CGI.parse when it checks return_to; Ruby 4 keeps only cgi/escape
 gem "cgi", "~> 0.5.2"
 
-# A policy on every controller action, deny by default (AD-14) [https://github.com/varvet/pundit]
+# A policy on every controller action, deny by default [https://github.com/varvet/pundit]
 gem "pundit", "~> 2.5.2"
 
-# Address cards by a stable slug, never by their id (AD-15) [https://github.com/norman/friendly_id]
+# Address cards by a stable slug, never by their id [https://github.com/norman/friendly_id]
 gem "friendly_id", "~> 5.7.0"
 
-# Report production errors, without personal data (AD-21) [https://github.com/getsentry/sentry-ruby]
+# Report production errors, without personal data [https://github.com/getsentry/sentry-ruby]
 gem "sentry-rails", "~> 7.3.0"
 
 # Watch and retry jobs from the back-office, administrators only [https://github.com/rails/mission_control-jobs]
 gem "mission_control-jobs", "~> 1.3.1"
 
-# Call the Steam Web API, retrying 429 and 5xx with backoff (AD-19) [https://github.com/lostisland/faraday]
+# Call the Steam Web API, retrying 429 and 5xx with backoff [https://github.com/lostisland/faraday]
 gem "faraday", "~> 2.15.1"
 gem "faraday-retry", "~> 2.4.0"
 
