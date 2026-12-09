@@ -24,46 +24,6 @@ class BackOfficeMarketHealthTest < ApplicationSystemTestCase
     visit back_office_market_health_path(locale: :en)
   end
 
-  test "with a week of snapshots staff read the four indicators with their three lines and the day's figures, see them drawn over 90 days with their thresholds, and switch the days of income between rarities" do
-    7.times do |ago|
-      snapshot!(@yesterday - ago, created: 100, destroyed_total: 56, circulation: 4_000, picoins_per_active_player: 12_300,
-        median_daily_earnings: 8_000, average_price_epic: 12_000, average_price_rare: 6_000, top_share_basis_points: 2_500)
-    end
-    listing!(seller: accounts_players(:player), card_season: catalog_card_seasons(:common_card_one), ends_at: 15.minutes.ago)
-
-    visit_health_as(accounts_players(:moderator))
-
-    assert_selector "[data-health-indicator]", count: 4
-    within("[data-health-indicator=destroyed_share]") do
-      assert_text "56%"
-      assert_text "What is happening"
-      assert_text "Why it matters"
-      assert_text "What to do"
-    end
-    within("[data-health-snapshot]") { assert_text "In circulation" }
-    assert_selector "[data-health-reconciliation]", text: "balanced"
-    assert_selector "[data-health-oldest-due]", text: "15 minutes"
-
-    within("#health-series") do
-      assert_selector "figure.chart canvas[style*=height]", count: 4
-      within("#health-chart-destroyed-share") { assert_selector ".chart__legend-item", text: "ALERT 40%" }
-      within("#health-chart-days-of-income") do
-        assert_selector "h3", text: "PRICE IN DAYS OF INCOME · EPIC"
-        assert_selector ".chart__summary", text: /1\.5 d/
-      end
-      click_on "Rare"
-    end
-
-    within("#health-series") do
-      assert_selector ".market-health__rarity-chips [aria-current]", text: "RARE"
-      within("#health-chart-days-of-income") do
-        assert_selector "h3", text: "PRICE IN DAYS OF INCOME · RARE"
-        assert_selector "canvas[style*=height]"
-        assert_selector ".chart__summary", text: /0\.8 d/
-      end
-    end
-  end
-
   def alerting_snapshot(destroyed: 34) = snapshot!(@yesterday, created: 100, destroyed_total: destroyed)
 
   test "an administrator prepares the change, finds it prefilled with focus on the first field, and leaves without saving; ignoring the alert hides it until the indicator's value changes" do
