@@ -27,6 +27,7 @@ A free web trading card game where every card is a Steam game. Rails 8 with doma
 - Jobs are enqueued only after commit; broadcasts go through a job, never inside a transaction.
 - Never expose database ids in URLs, HTML, JSON, DOM ids or stream names; use tokens.
 - Give every controller action a Pundit policy.
+- Find a player's record through a query scoped to the current player (`TradesOf.find(current_player, token)`): the policy only gates the action, and an unscoped lookup is the bug.
 - Put every string in both `en.yml` and `fr.yml`; the locale is the first URL segment. `i18n-tasks` cannot see dynamic `errors.<domain>.<code>` keys, so add both by hand.
 - Domain dependencies follow the architecture diagram (Game → Catalog, Accounts; Steam → Catalog; no domain → web layer); `bundle exec packwerk check` fails otherwise.
 - A domain reads another domain's tables through that domain's queries and relations, never by naming its tables in raw SQL: `script/check_cross_domain_sql` refuses any new name, and when you remove some, `--update` lowers the allowance in `config/cross_domain_sql.yml`.
