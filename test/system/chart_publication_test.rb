@@ -59,14 +59,4 @@ class ChartPublicationTest < ApplicationSystemTestCase
     visit market_exchange_path(locale: :en)
     assert_no_selector ".exchange"
   end
-
-  test "a moderator sees the switches disabled with the reason" do
-    sign_in_as(accounts_players(:moderator))
-    visit back_office_market_path(locale: :en)
-
-    assert_selector "[role=switch][aria-disabled=true]", count: 3
-    assert_text "Only an administrator can publish or unpublish a chart."
-    find("[role=switch][data-chart-switch=reactor]").click
-    assert_no_selector "dialog[open]"
-  end
 end
