@@ -5,7 +5,7 @@ require "nokogiri"
 # HTML_FIXTURES=write rewrites the file; a markup change that a fixture does not follow fails the test.
 module HtmlFixtures
   DIRECTORY = Rails.root.join("test/frontend_fixtures")
-  RECORD_TOKEN = /\b(?=[1-9A-HJ-NP-Za-km-z]*\d)[1-9A-HJ-NP-Za-km-z]{24}\b/
+  RECORD_TOKEN = /\b[1-9A-HJ-NP-Za-km-z]{24}\b/
   UUID = /\b\h{8}-\h{4}-\h{4}-\h{4}-\h{12}\b/
   ISO_TIME = /\b\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?Z\b/
   ASSET_PATH = %r{/vite(?:-test)?/assets/([\w-]+?)-[\w-]{8}(\.\w+)}
