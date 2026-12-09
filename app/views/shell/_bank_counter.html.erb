@@ -36,6 +36,6 @@
         <span class="bank-detail__clock" data-countdown-target="clock"><%= format_remaining(seconds) %></span>
       </p>
     <% end %>
-    <%= link_to t("shell.bank.open"), booster_path, class: "button button--secondary button--small bank-detail__open", data: { turbo_prefetch: false } %>
+    <%= render ButtonComponent.new(variant: :secondary, size: :small, href: booster_path, class: "bank-detail__open", data: { turbo_prefetch: false }) do %><%= t("shell.bank.open") %><% end %>
   </div>
 <% end %>

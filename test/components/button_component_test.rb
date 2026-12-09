@@ -140,7 +140,7 @@ class ButtonComponentTest < ViewComponent::TestCase
     assert_no_selector "a"
 
     render_inline(ButtonComponent.new(type: :submit, disabled: true)) { "Send" }
-    assert_selector "button[type=button][disabled]"
+    assert_selector "button[type=submit][disabled]"
   end
 
   test "a dialog opener is a plain button that opens the dialog it names" do
@@ -207,5 +207,60 @@ class ButtonComponentTest < ViewComponent::TestCase
     assert_raises(ArgumentError) do
       render_inline(ButtonComponent.new(opens: "a", data: { dialog_opener_dialog_value: "b" })) { "Report" }
     end
+  end
+
+  test "a button can ask for the focus" do
+    render_inline(ButtonComponent.new(autofocus: true)) { "Keep" }
+    assert_selector "button.button[autofocus]", text: "Keep"
+
+    render_inline(ButtonComponent.new(href: "/en", autofocus: true)) { "Back" }
+    assert_selector "a.button[autofocus]"
+  end
+
+  test "a submit button picks its form method and skips validation, and only a submit button does" do
+    render_inline(ButtonComponent.new(type: :submit, variant: :secondary, formmethod: :dialog, formnovalidate: true)) { "Cancel" }
+
+    assert_selector "button.button--secondary[type=submit][formmethod=dialog][formnovalidate]", text: "Cancel"
+    assert_raises(ArgumentError) { ButtonComponent.new(formmethod: :dialog) }
+    assert_raises(ArgumentError) { ButtonComponent.new(formnovalidate: true) }
+    assert_raises(ArgumentError) { ButtonComponent.new(type: :submit, formmethod: :dialog, opens: "dialog") }
+  end
+
+  test "a toggle button reports its pressed state" do
+    render_inline(ButtonComponent.new(aria_pressed: false)) { "Flip" }
+    assert_selector "button[aria-pressed=false]"
+
+    render_inline(ButtonComponent.new(aria_pressed: true)) { "Flip" }
+    assert_selector "button[aria-pressed=true]"
+  end
+
+  test "a disabled submit button keeps its type" do
+    render_inline(ButtonComponent.new(type: :submit, disabled: true, data: { target: "send" })) { "Send" }
+
+    assert_selector "button.button[type=submit][disabled][data-target=send]"
+  end
+
+  test "a hidden button" do
+    render_inline(ButtonComponent.new(hidden: true)) { "Later" }
+
+    assert_selector "button.button[hidden]", visible: :all
+  end
+
+  test "class places the button and never changes its look" do
+    render_inline(ButtonComponent.new(variant: :secondary, size: :small, class: "panel__action")) { "Go" }
+    assert_selector "button.button.button--secondary.button--small.panel__action"
+
+    render_inline(ButtonComponent.new(href: "/en", class: "panel__link")) { "Go" }
+    assert_selector "a.button.button--primary.panel__link"
+
+    assert_raises(ArgumentError) { ButtonComponent.new(class: "button--danger") }
+    assert_raises(ArgumentError) { ButtonComponent.new(class: "panel__action button") }
+  end
+
+  test "a form button takes a class for its form" do
+    render_inline(ButtonComponent.new(href: "/session", method: :delete, form_class: "welcome__form")) { "Leave" }
+
+    assert_selector "form.button-form.welcome__form button.button"
+    assert_raises(ArgumentError) { ButtonComponent.new(form_class: "welcome__form") }
   end
 end

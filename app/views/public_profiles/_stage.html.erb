@@ -32,9 +32,7 @@
     <span><%= [ t("catalog.rarity.#{top.rarity}"), top.number_label ].join(" · ") %></span>
   </p>
   <div class="profile-stage__actions">
-    <button type="button" class="button button--secondary button--small" aria-pressed="false" data-stage-flip-target="button" data-action="stage-flip#turn">
-      <%= pixel_icon("flip-card", class: "button__icon") %><span class="button__label"><%= t("public_profiles.show.stage.flip") %></span>
-    </button>
+    <%= render ButtonComponent.new(variant: :secondary, size: :small, icon: "flip-card", aria_pressed: false, data: { stage_flip_target: "button", action: "stage-flip#turn" }) do %><%= t("public_profiles.show.stage.flip") %><% end %>
     <% if owned %>
       <%= render ButtonComponent.new(variant: :secondary, size: :small, icon: "pencil", href: edit_showcase_path) do %><%= t("public_profiles.show.stage.edit") %><% end %>
     <% end %>

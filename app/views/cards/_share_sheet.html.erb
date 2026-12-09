@@ -19,7 +19,7 @@
         <label class="share-sheet__label" for="share-sheet-url"><%= t("card_details.share.url") %></label>
         <div class="share-sheet__row">
           <input type="text" id="share-sheet-url" class="share-sheet__url" value="<%= share_url %>" readonly data-share-target="url">
-          <button type="button" class="button button--secondary button--small" autofocus data-action="share#copy"><%= t("card_details.share.copy") %></button>
+          <%= render ButtonComponent.new(variant: :secondary, size: :small, autofocus: true, data: { action: "share#copy" }) do %><%= t("card_details.share.copy") %><% end %>
         </div>
       </div>
       <p class="share-sheet__status" role="status" data-share-target="status"></p>

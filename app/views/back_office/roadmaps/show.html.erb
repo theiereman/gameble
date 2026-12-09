@@ -37,8 +37,8 @@
       <h2 id="roadmap-milestones-heading"><%= t(".milestones_heading") %></h2>
       <% if claude_writer_available? %>
         <p class="announcement-editor__actions">
-          <button type="submit" class="button button--secondary button--small" formnovalidate formaction="<%= translate_back_office_roadmap_path %>"
-            data-turbo-submits-with="<%= t(".translating") %>"><%= t(".translate") %></button>
+          <%= render ButtonComponent.new(variant: :secondary, size: :small, type: :submit, formnovalidate: true, formaction: translate_back_office_roadmap_path,
+                data: { turbo_submits_with: t(".translating") }) do %><%= t(".translate") %><% end %>
         </p>
         <p class="ban-form__hint"><%= t(".translate_hint") %></p>
       <% else %>

@@ -1,9 +1,12 @@
+# class: positions the button in its layout and never changes its look.
 class ButtonComponent < ViewComponent::Base
   VARIANTS = %i[primary secondary quiet danger beta link].freeze
   SIZES = %i[default small].freeze
 
   def initialize(variant: :primary, href: nil, type: :button, method: nil, params: {}, turbo: true, confirm: nil,
-    size: :default, icon: nil, disabled: false, opens: nil, aria_label: nil, describedby: nil, rel: nil, name: nil, value: nil, aria_disabled: false, formaction: nil, form: nil, turbo_frame: nil, data: {})
+    size: :default, icon: nil, disabled: false, opens: nil, aria_label: nil, describedby: nil, rel: nil, name: nil, value: nil, aria_disabled: false, formaction: nil, formmethod: nil, formnovalidate: false, form: nil, turbo_frame: nil,
+    autofocus: false, aria_pressed: nil, hidden: false, form_class: nil, class: nil, data: {})
+    placement = binding.local_variable_get(:class)
     raise ArgumentError, "unknown button variant: #{variant.inspect}" unless VARIANTS.include?(variant)
     raise ArgumentError, "unknown button size: #{size.inspect}" unless SIZES.include?(size)
     raise ArgumentError, "a form button needs an href" if method && href.nil?
@@ -12,6 +15,11 @@ class ButtonComponent < ViewComponent::Base
     raise ArgumentError, "only a plain or submit button carries a name and a value" if (name || value) && (href || method || opens)
     raise ArgumentError, "only a submit button carries a form action" if formaction && type != :submit
     raise ArgumentError, "only a submit button names its form" if form && type != :submit
+    raise ArgumentError, "only a submit button carries a form method" if formmethod && type != :submit
+    raise ArgumentError, "only a submit button skips form validation" if formnovalidate && type != :submit
+    raise ArgumentError, "a form method or a skipped validation belongs to a plain submit button, not a link or a form button" if (formmethod || formnovalidate) && (href || method || opens)
+    raise ArgumentError, "only a form button has a form class" if form_class && method.nil?
+    raise ArgumentError, "class only places the button in its layout, it never carries the button's look" if placement.to_s.split.any? { it.start_with?("button") }
     raise ArgumentError, "only a plain or submit button can be aria-disabled" if aria_disabled && (href || method || opens || disabled)
 
     @variant = variant
@@ -32,14 +40,21 @@ class ButtonComponent < ViewComponent::Base
     @value = value
     @aria_disabled = aria_disabled
     @formaction = formaction
+    @formmethod = formmethod
+    @formnovalidate = formnovalidate
     @form = form
+    @autofocus = autofocus
+    @aria_pressed = aria_pressed
+    @hidden = hidden
+    @form_class = form_class
+    @placement = placement
     @turbo_frame = turbo_frame
     @data = data
   end
 
   private
     def classes
-      [ "button", "button--#{@variant}", ("button--small" if @size == :small) ].compact.join(" ")
+      [ "button", "button--#{@variant}", ("button--small" if @size == :small), @placement ].compact.join(" ")
     end
 
     def label
@@ -63,10 +78,16 @@ class ButtonComponent < ViewComponent::Base
 
     def button_data = @data.empty? ? {} : { data: @data }
 
-    def field_options = { name: @name, value: @value, formaction: @formaction, form: @form }.compact
+    def field_options
+      { name: @name, value: @value, formaction: @formaction, formmethod: @formmethod, formnovalidate: (true if @formnovalidate), form: @form }.compact
+    end
+
+    def state_options = { autofocus: (true if @autofocus), hidden: (true if @hidden) }.compact
+
+    def form_class = [ "button-form", @form_class ].compact.join(" ")
 
     def aria_options
-      aria = { label: @aria_label, describedby: @describedby, disabled: (true if @aria_disabled) }.compact
+      aria = { label: @aria_label, describedby: @describedby, disabled: (true if @aria_disabled), pressed: @aria_pressed&.to_s }.compact
       aria.empty? ? {} : { aria: }
     end
 

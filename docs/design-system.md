@@ -50,7 +50,7 @@ Some forms are plain CSS classes rather than components: use the class as writte
 | Component | Status | Rule |
 | --- | --- | --- |
 | `PanelComponent` | exists | The only way to draw a framed box. Use its heading slot and padding option (*to add*: `padding: :compact` for 12px 16px) instead of a hand-made background and border. |
-| `ButtonComponent` | exists | Every button. An action that opens the rest of a preview ("see all") is `variant: :link`: accent text, underlined, and a chevron on a link that goes somewhere (drawn by the stylesheet, never by hand). A link button is never muted grey. |
+| `ButtonComponent` | exists | Every button. An action that opens the rest of a preview ("see all") is `variant: :link`: accent text, underlined, and a chevron on a link that goes somewhere (drawn by the stylesheet, never by hand). A link button is never muted grey. `class:` positions the button in its layout (grid area, margin, alignment, width) and never changes its look: no colour, border, font or padding. A look that no option offers is a new option or variant, not a class. |
 | `.page` | exists (`page.css`) | Screen root: `.page--wide`, `.page--regular` or `.page--reading`. A sidebar layout (360px column + content, stacked on a phone) stays on the screen's own grid for now. |
 | `SectionComponent` | to build | A group heading above several panels, with a right slot for a count or a see-all link. |
 | `TileComponent` | to build | A clickable tile is one `<a>`: icon + title, a figure, optional art, and no arrow or chevron: the whole tile is the affordance (a chevron belongs only to what folds). It never holds a button or anything that looks like one. Tiles sit in an `auto-fit` grid (280px minimum), so "All my cards" and "All sets" share one row. |

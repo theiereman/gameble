@@ -10,9 +10,9 @@
       <% if friend_code %>
         <p class="invite-panel__code"><%= friend_code %></p>
       <% end %>
-      <button type="button" class="button button--primary button--small invite-panel__send-native" hidden data-action="bridge--share#share"
-        <%= tag.attributes(data: { controller: "bridge--share", bridge__share_url_value: invite_url, bridge__share_text_value: t(".share_text") }) %>><%= t(".send_link") %></button>
-      <button type="button" class="button button--primary button--small invite-panel__send" data-action="share#send"><%= t(".send_link") %></button>
+      <%= render ButtonComponent.new(size: :small, hidden: true, class: "invite-panel__send-native",
+            data: { action: "bridge--share#share", controller: "bridge--share", bridge__share_url_value: invite_url, bridge__share_text_value: t(".share_text") }) do %><%= t(".send_link") %><% end %>
+      <%= render ButtonComponent.new(size: :small, class: "invite-panel__send", data: { action: "share#send" }) do %><%= t(".send_link") %><% end %>
     </div>
     <p class="invite-panel__hint"><%= t(".hint") %></p>
     <p class="invite-panel__status" role="status" data-share-target="status"></p>
@@ -41,7 +41,7 @@
       <%= form.text_field :code, class: "friends__input invite-panel__code-field", maxlength: 9, autocomplete: "off", autocapitalize: "characters",
             spellcheck: false, placeholder: "ABCD-1234", aria: { describedby: "invite-message" },
             data: { controller: "friend-code-field", action: "input->friend-code-field#format" } %>
-      <%= form.button t(".add"), type: :submit, class: "button button--primary button--small" %>
+      <%= render ButtonComponent.new(type: :submit, size: :small) do %><%= t(".add") %><% end %>
     <% end %>
     <p id="invite-message" role="status" class="<%= class_names("friends__message invite-panel__message", "friends__message--error": flash[:invite_error], "friends__message--sent": flash[:invite_done]) %>"><%= flash[:invite_error] || flash[:invite_done] %></p>
   </section>

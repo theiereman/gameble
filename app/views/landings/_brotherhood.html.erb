@@ -13,7 +13,7 @@
       </div>
       <div class="landing-lore__call">
         <p class="landing-body"><%= t("landings.show.brotherhood.lore.call") %></p>
-        <%= link_to t("landings.show.brotherhood.lore.link"), "#landing-open-source", class: "button button--secondary button--small landing-lore__link" %>
+        <%= render ButtonComponent.new(variant: :secondary, size: :small, href: "#landing-open-source", class: "landing-lore__link") do %><%= t("landings.show.brotherhood.lore.link") %><% end %>
       </div>
     <% end %>
     <%= render PanelComponent.new(class: "landing-goal") do %>

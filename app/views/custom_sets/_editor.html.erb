@@ -79,7 +79,7 @@
       <div class="custom-set-discard">
         <p id="custom-set-discard-text" class="custom-set-discard__text"><%= t(".discard.text") %></p>
         <div class="custom-set-discard__actions">
-          <%= tag.button t(".discard.keep"), type: :button, class: "button button--primary", autofocus: true, data: { action: "dialog#close" } %>
+          <%= render ButtonComponent.new(autofocus: true, data: { action: "dialog#close" }) do %><%= t(".discard.keep") %><% end %>
           <%= render ButtonComponent.new(variant: :secondary, data: { action: "custom-set-editor#discard" }) do %><%= t(".discard.confirm") %><% end %>
         </div>
       </div>

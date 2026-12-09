@@ -39,9 +39,7 @@
     <% end %>
   </ul>
   <% if folded.positive? %>
-    <button type="button" class="button button--link custom-sets__unfold" data-set-fold-target="button" data-action="set-fold#unfold">
-      <%= t("library.entry.custom_sets.unfold", count: folded) %>
-    </button>
+    <%= render ButtonComponent.new(variant: :link, class: "custom-sets__unfold", data: { set_fold_target: "button", action: "set-fold#unfold" }) do %><%= t("library.entry.custom_sets.unfold", count: folded) %><% end %>
   <% end %>
   <%= render "custom_sets/editor", open: flash[:slot_bought] == "custom_set" if room %>
   <%= render "shell/purchase_dialog", frame: "slot-purchase", target: "_top", loading: t("slot_purchases.dialog.loading") if offer %>

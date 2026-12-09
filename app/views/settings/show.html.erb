@@ -143,7 +143,7 @@
                           data_export_interval_value: Accounts::Player::EXPORT_INTERVAL.to_i,
                           data_export_next_export_at_value: @next_export_at&.utc&.iso8601 } do %>
               <div class="settings-row__actions">
-                <%= tag.button t(".data.export"), type: :submit, class: "button button--secondary button--small", disabled: @next_export_at.present? %>
+                <%= render ButtonComponent.new(variant: :secondary, size: :small, type: :submit, disabled: @next_export_at.present?) do %><%= t(".data.export") %><% end %>
                 <%= link_to t(".data.download"), settings_export_path, class: "button button--secondary button--small settings-row__download",
                       download: (PlayerExport.filename(@last_export.exported_at) if @last_export), hidden: @last_export.nil?,
                       data: { data_export_target: "download", turbo: false } %>
