@@ -9,6 +9,7 @@ CI.run do
   step "Translations: unused keys", "bundle exec i18n-tasks unused"
   step "Types: TypeScript", "npm run typecheck"
   step "Markup: built by the server", "script/check_markup_apis"
+  step "Markup: screens stay off the page chrome and browser storage", "script/check_screen_boundaries"
   step "Format: TypeScript", "npm run format:check"
   step "Style: CSS", "npm run lint:css"
   step "Lint: TypeScript", "npm run lint:js"

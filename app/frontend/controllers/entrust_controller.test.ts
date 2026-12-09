@@ -36,6 +36,7 @@ const aside = `
     <p data-entrust-recap-target="prompt"></p>
     <ul data-entrust-recap-target="lines"></ul>
     <template data-entrust-recap-target="lineTemplate"><li class="entrust-recap__line"><span class="entrust-recap__name"></span><span class="entrust-recap__count"></span><span class="entrust-recap__amount"></span><span class="entrust-recap__stays" hidden></span></li></template>
+    <template data-entrust-recap-target="rareTitleTemplate"><span class="entrust-recap__rare-title"></span></template>
     <template data-entrust-recap-target="amountTemplate"><span class="picoin-amount"><span class="picoin-amount__figure"></span></span></template>
     <template data-entrust-recap-target="stepperTemplate"><div class="entrust-recap__stepper"><span class="stepper"><button class="stepper__button--fewer"></button><span class="stepper__value"></span><button class="stepper__button--more"></button><small class="stepper__max"></small><small class="stepper__max-phone"></small></span></div></template>
     <span class="picoin-amount" data-entrust-recap-target="total"><span class="picoin-amount__figure"></span></span>

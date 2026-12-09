@@ -125,6 +125,9 @@ jobs:
       - name: Check no script builds markup from a string
         run: script/check_markup_apis
 
+      - name: Check screens stay off the page chrome and browser storage
+        run: script/check_screen_boundaries
+
       - name: Check the frontend formatting
         run: npm run format:check
 
