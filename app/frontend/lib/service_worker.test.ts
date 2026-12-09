@@ -209,6 +209,32 @@ describe("the service worker", () => {
     expect(await (await worker.visit("/en/booster"))?.text()).toBe("after an opening")
   })
 
+  it("stores the scripts the booster page loaded on demand, and only fingerprinted ones of its own assets", async () => {
+    const worker = boosterOnline()
+    worker.network.set(`${ORIGIN}/vite/assets/booster_controller-Ab12Cd34.js`, {
+      body: "chunk",
+      type: "text/javascript",
+    })
+
+    await worker.message({
+      type: "store-booster",
+      url: `${ORIGIN}/en/booster`,
+      scripts: [
+        `${ORIGIN}/vite/assets/booster_controller-Ab12Cd34.js`,
+        `${ORIGIN}/vite/assets/booster_controller-Ab12Cd34.css`,
+        `${ORIGIN}/vite/assets/plain.js`,
+        "https://elsewhere.test/vite/assets/booster_controller-Ab12Cd34.js",
+        "not a url",
+      ],
+    })
+
+    expect(worker.caches.keysOf("gameble-booster-assets")).toContain(
+      `${ORIGIN}/vite/assets/booster_controller-Ab12Cd34.js`,
+    )
+    expect(worker.caches.keysOf("gameble-booster-assets")).toHaveLength(5)
+    expect(worker.requested.filter((url) => url.includes("elsewhere") || url.includes("plain"))).toEqual([])
+  })
+
   it("ignores a request to store another page, another origin, a redirect, or a failed fetch", async () => {
     const worker = workerWith()
     worker.network.set(`${ORIGIN}/en/collection`, { body: "collection" })
