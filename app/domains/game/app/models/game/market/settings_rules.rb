@@ -7,7 +7,7 @@ module Game
         def initialize(code:, values: {}) = super
       end
 
-      RARITIES = %i[common uncommon rare epic legendary].freeze
+      RARITIES = Catalog::Rarity::TIERS.values.freeze
       ENTRUSTMENTS = RARITIES.map { :"entrustment_#{it}" }.freeze
       STAMPS = RARITIES.map { :"stamp_#{it}" }.freeze
       MINIMUMS = RARITIES.map { :"minimum_price_#{it}" }.freeze
