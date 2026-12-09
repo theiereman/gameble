@@ -48,6 +48,12 @@ class Game::Market::CardsToOrderTest < ActiveSupport::TestCase
     assert_equal [ "Portal", "Golden Crown" ], titles
   end
 
+  test "a card whose order is past its end but not yet expired is offered again" do
+    order!(@player, @rare, 100).update_columns(expires_at: 1.minute.ago)
+
+    assert_includes titles, "Blue Depths"
+  end
+
   test "nothing while the market is suspended or was never opened, nor for a visitor" do
     assert_equal({}, cards(nil))
 

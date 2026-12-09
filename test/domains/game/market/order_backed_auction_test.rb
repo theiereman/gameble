@@ -36,6 +36,13 @@ class Game::Market::OrderBackedAuctionTest < ActiveSupport::TestCase
 
   def orders_reading(player) = Game::Market::PlayerOrders.call(player:, locale: :en)
 
+  test "an order past its end that is not yet expired is not read as open" do
+    waiting = place!(@first, 400)
+    waiting.update_columns(expires_at: 1.minute.ago)
+
+    assert_empty orders_reading(@first).in_progress
+  end
+
   test "the worked example turns two orders into bids: the best leads, the other is beaten and refunded" do
     destroyed = Game::Market::ReconcileWallets.call.destroyed
     best = place!(@first, 400)

@@ -6,7 +6,7 @@ module Game
       def self.call(player, needs, locale:)
         return {} if player.nil? || needs.all? { it.missing_card_ids.empty? } || !MarketState.call.open?
 
-        ordered = Order.where(player_id: player.id, status: "open").pluck(:card_id).to_set
+        ordered = Order.open_at(Time.current).where(player_id: player.id).pluck(:card_id).to_set
         sold = SoldRarities.of_cards(needs.flat_map(&:missing_card_ids))
         missing = needs.to_h { |need| [ need.goal_id, need.missing_card_ids.select { sold.key?(it) && !ordered.include?(it) } ] }
         faces = Catalog::LatestPublishedCardSeasons.call(missing.values.flatten)

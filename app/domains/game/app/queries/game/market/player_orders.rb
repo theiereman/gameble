@@ -41,7 +41,7 @@ module Game
         mine = Order.where(player_id: player.id)
         since = now - RECENT_FOR
         in_auction = Listing.where(status: "open").or(Listing.where(updated_at: since..))
-        mine.where(status: "open").or(mine.where(status: ENDED_STATUSES, updated_at: since..)).or(mine.where(status: "bid", listing_id: in_auction.select(:id)))
+        mine.open_at(now).or(mine.where(status: ENDED_STATUSES, updated_at: since..)).or(mine.where(status: "bid", listing_id: in_auction.select(:id)))
       end
       private_class_method :shown
 
