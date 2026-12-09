@@ -6,8 +6,6 @@ class SessionsController < ApplicationController
 
   # rack-openid relabels Steam's GET return as POST, so it carries no authenticity token.
   skip_forgery_protection only: :create
-  # OmniAuth's test mode sends the callback as a real GET, and signing in writes.
-  skip_around_action :read_only_unless_writing, only: :create
 
   def create
     authorize :session

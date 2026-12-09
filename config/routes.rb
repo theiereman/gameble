@@ -304,8 +304,8 @@ Rails.application.routes.draw do
   # Steam sign-in. OmniAuth answers POST /auth/steam itself; Steam
   # comes back to the callback, and any failure lands on /auth/failure.
   # rack-openid turns Steam's GET back into the POST that omniauth-openid
-  # asked for (`_method=post` in return_to), so the callback takes both.
-  match "auth/steam/callback" => "sessions#create", as: :steam_callback, via: %i[get post]
+  # asked for (`_method=post` in return_to), so the callback is a POST.
+  post "auth/steam/callback" => "sessions#create", as: :steam_callback
   get "auth/failure" => "sessions#failure", as: :auth_failure
   resource :session, only: :destroy
 

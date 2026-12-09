@@ -181,7 +181,7 @@ class AccountsControllerTest < ActionDispatch::IntegrationTest
     sign_in(@player)
     other_browser = open_session
     other_browser.post "/auth/steam", params: { origin: "/en" }
-    other_browser.follow_redirect!
+    other_browser.post other_browser.response.location
     assert other_browser.session[:player_id]
 
     delete account_path(locale: :en), params: { confirmation: "DELETE" }

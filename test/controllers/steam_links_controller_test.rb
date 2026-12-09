@@ -37,7 +37,7 @@ class SteamLinksControllerTest < ActionDispatch::IntegrationTest
   def come_back_from_steam(steam_id = STEAM_ID, origin: SETTINGS, at: "/auth/steam")
     mock_steam_sign_in(steam_id)
     post at, params: { origin: }
-    follow_redirect!
+    post response.location
   end
 
   def link_steam(steam_id = STEAM_ID, locale: :en)

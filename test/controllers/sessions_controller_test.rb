@@ -30,7 +30,7 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
   def sign_in_with_steam(origin: "/en")
     post "/auth/steam", params: { origin: origin }
     assert_redirected_to "http://www.example.com/auth/steam/callback"
-    follow_redirect!
+    post response.location
   end
 
   # The players created by these tests, beside the fixture players.
@@ -152,7 +152,7 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ { player_id: player.id } ], bank_filled_events.map(&:data)
   end
 
-  test "a first sign-in, on the GET callback, creates the new player's game state row" do
+  test "a first sign-in, on the callback, creates the new player's game state row" do
     sign_in_with_steam
 
     player = new_players.sole
@@ -249,7 +249,7 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "a callback this browser did not start is refused" do
-    get steam_callback_path
+    post steam_callback_path
 
     assert_equal 0, new_players.count
     assert_empty registered_events
@@ -263,7 +263,7 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     delete session_path(locale: :en)
     mock_steam_sign_in("76561197960287931")
 
-    get steam_callback_path
+    post steam_callback_path
 
     assert_nil signed_in_player_id
     assert_equal 1, new_players.count

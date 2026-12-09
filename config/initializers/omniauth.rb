@@ -3,7 +3,8 @@
 #
 #   POST /auth/steam           request phase: POST only, CSRF-checked by
 #                              omniauth-rails_csrf_protection
-#   GET  /auth/steam/callback  verified response -> SessionsController#create
+#   POST /auth/steam/callback  verified response -> SessionsController#create
+#                              (Steam returns by GET; rack-openid relabels it POST)
 #   GET  /auth/failure         any failure       -> SessionsController#failure
 require "openid"
 require "openid/consumer"
