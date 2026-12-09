@@ -4,7 +4,7 @@ type: architecture-spine
 purpose: build-substrate
 altitude: initiative
 paradigm: 'modular monolith with an operations layer'
-scope: 'gameble as a whole: one Rails application, its four domains, its web layer, the Steam import, the deployment, the market release, the duels release, market volume, the duel beta and the social release.'
+scope: 'gameble as a whole: one Rails application, its five domains, its web layer, the Steam import, the deployment, the market release, the duels release, market volume, the duel beta and the social release.'
 status: final
 created: '2026-10-02'
 updated: '2026-12-07'
@@ -29,14 +29,15 @@ companions: []
 
 ## Design Paradigm
 
-A **modular monolith with an operations layer**: one Rails application, four domains with a fixed dependency direction, and a thin web layer. Every state change is a named operation.
+A **modular monolith with an operations layer**: one Rails application, five domains with a fixed dependency direction, and a thin web layer. Every state change is a named operation.
 
 | Layer | Directory | Holds |
 | --- | --- | --- |
 | `Catalog` | `app/domains/catalog` | Cards, card texts per locale, the theme list, seasons, a card's rarity and number for a season, sets and their tiers, the share preview images, the roadmap's milestones and their stories |
 | `Steam` | `app/domains/steam` | Steam API client, import jobs, raw Steam data, import runs, sign-in verification |
 | `Accounts` | `app/domains/accounts` | Players and their identities (AD-34), staff roles, last seen, reachability, profile visibility, preferences, bans, reports, feedback, announcements, release notes with their writer clients (Claude, GitHub), donors, push devices, data controls |
-| `Game` | `app/domains/game` | Pack bank, owned cards, trades, invitations, friendships, set tiers reached, custom sets and the Steam library set, active goals, card backs, profile titles, menu themes, weekly goal, daily bonus, achievements, feed, presence activity, the market and its PiCoins (`Game::Market`), decks, duels with their stakes, seum and notices, and their records, squads and their weekly wars (`Game::Squads`), conversations (`Game::Conversations`), `Game::Connections`, events and their handlers |
+| `Game` | `app/domains/game` | Pack bank, owned cards, trades, invitations, friendships, set tiers reached, custom sets and the Steam library set, active goals, card backs, profile titles, menu themes, weekly goal, daily bonus, achievements, feed, presence activity, decks, duels with their stakes, seum and notices, and their records, squads and their weekly wars (`Game::Squads`), conversations (`Game::Conversations`), `Game::Connections`, events and their handlers |
+| `Market` | `app/domains/market` | The market and its PiCoins: auctions, buy orders, the Archives, wanted cards, the ledger and its settings. Its constants keep the `Game::Market` namespace, so event types and job names stored before the split still load. It reaches the game's copies, locks, feed, goals and achievements through `Game`'s queries and operations, and the game asks it questions only through `Game::MarketPort`, which the market answers |
 | Web layer | `app/` | Controllers, policies, view components, Stimulus controllers and the screen modules behind them, jobs that chain several domains (`app/jobs`), back-office, legal page |
 | Image filter | `app/frontend/lib/card_art` | The card-art worker and renderer, on the `pixelcrush` npm package |
 
@@ -48,24 +49,30 @@ graph TD
   Web --> Accounts
   Web --> Catalog
   Web --> Steam
+  Web --> Market
+  Market --> Game
+  Market --> Catalog
+  Market --> Accounts
   Game --> Catalog
   Game --> Accounts
   Steam --> Catalog
 ```
 
-### AD-1 — Four domains and a thin web layer `[ADOPTED]`
+### AD-1 — Five domains and a thin web layer `[ADOPTED]`
 
 - **Binds:** all
 - **Prevents:** game rules scattered across controllers, callbacks, jobs and components.
+- **Amended 2026-12-09:** the market leaves `Game` for its own `Market` domain, which depends on `Game`, `Catalog` and `Accounts`; `Game` never names it and asks it through `Game::MarketPort`, and a slot's PiCoins are destroyed by a `Market` handler of `Game::SlotBought` inside the purchase.
 - **Amended 2026-10-27:** the four packs are now domains (AD-32); the rule below says domain where it said pack, and its reasons stand.
 - **Amended 2026-12-09 (author):** the one exception to "nothing takes real money" is the voluntary donation link: a player who donated holds a supporter status that unlocks cosmetic perks only (the avatar animation, the supporter badge), checked by `Game::SupporterStatus.perks?`. A perk never touches cards, packs, PiCoins, duels or any ranking, and nothing is sold.
-- **Rule:** Domain code lives in one of the four domains. The web layer holds no game rule: it calls operations and queries, renders, and authorizes. Nothing anywhere takes real money: no purchase, no ad, no cash-out.
+- **Rule:** Domain code lives in one of the five domains. The web layer holds no game rule: it calls operations and queries, renders, and authorizes. Nothing anywhere takes real money: no purchase, no ad, no cash-out.
 
 ### AD-2 — Dependency direction, enforced `[ADOPTED]`
 
 - **Binds:** all
 - **Amended 2026-10-27:** the packs are domains (AD-32); the arrows are unchanged.
 - **Prevents:** Steam leaking into the engine; domains growing circular references.
+- **Amended 2026-12-09:** `Market` depends on `Game`, `Catalog` and `Accounts`; no domain depends on `Market` but the web layer.
 - **Rule:** Only the arrows of the diagram above are allowed. `Catalog` and `Accounts` depend on no pack. No domain depends on the web layer. Packwerk checks this in CI, naming each domain by its path under `app/domains`; a violation fails the build.
 
 ### AD-3 — Every state change is an operation `[ADOPTED]`
