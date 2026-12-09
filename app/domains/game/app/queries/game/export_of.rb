@@ -142,8 +142,8 @@ module Game
     def self.set_refs(set_ids)
       return {} if set_ids.empty?
 
-      Catalog::Set.where(id: set_ids.uniq).joins(:season).pluck(:id, "catalog_seasons.number", :kind, :key)
-        .to_h { |id, season_number, kind, key| [ id, SetRef.new(season_number:, kind:, key:) ] }
+      Catalog::Set.facts.with_season_number.where(id: set_ids.uniq)
+        .to_h { |set| [ set.id, SetRef.new(season_number: set.season_number, kind: set.kind, key: set.key) ] }
     end
 
     def self.trades(player, now)

@@ -1,16 +1,6 @@
 # Names of another domain's tables each file may still write; written by script/check_cross_domain_sql --update.
 ---
 app/domains/game/app/models/game/bot_deck.rb: 1
-app/domains/game/app/models/game/goal.rb: 2
-app/domains/game/app/queries/game/achievement_progress.rb: 26
-app/domains/game/app/queries/game/export_of.rb: 1
 app/domains/game/app/queries/game/friends_presence.rb: 2
-app/domains/game/app/queries/game/menu_themes.rb: 4
 app/domains/game/app/queries/game/owned_candidates.rb: 8
 app/domains/game/app/queries/game/pioneer_of.rb: 3
-app/domains/game/app/queries/game/profile_titles.rb: 2
-app/domains/game/app/queries/game/season_allocation_pending.rb: 6
-app/domains/game/app/queries/game/season_allocation_recap.rb: 7
-app/domains/game/app/queries/game/trade_suggestions/declined_by_friend.rb: 3
-app/domains/game/app/queries/game/trade_suggestions/free_editions.rb: 14
-app/domains/game/app/queries/game/trade_suggestions/open_trades.rb: 3

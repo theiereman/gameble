@@ -57,7 +57,7 @@ class Catalog::RelationsTest < ActiveSupport::TestCase
     found = Catalog::CardSeason.select(:id).with_slug.with_season_number.of_slugs([ "portal" ]).of_season_numbers([ portal.season.number ]).to_a
 
     assert_equal [ [ portal.id, "portal", portal.season.number ] ], found.map { [ it.id, it.slug, it.season_number ] }
-    assert_equal %w[id slug], Catalog::Card.facts.first.attributes.keys
+    assert_equal %w[id slug release_date], Catalog::Card.facts.first.attributes.keys
   end
 
   test "card seasons match a text in a locale or a publisher" do
