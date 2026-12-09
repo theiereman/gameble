@@ -30,9 +30,10 @@ module Game
       return Failure(:not_your_move) unless open.include?(duel.state)
 
       free_seum(duel, seats)
-      ReleaseStakes.new.call(player:, duel:)
-      duel.update!(state:, ended_at: Time.current, move_number: next_move(duel), started_at: nil, first_caller: nil)
-      close_seats(event, player, duel, seats)
+      ReleaseStakes.new.call(player:, duel:).bind do
+        duel.update!(state:, ended_at: Time.current, move_number: next_move(duel), started_at: nil, first_caller: nil)
+        close_seats(event, player, duel, seats)
+      end
     end
 
     def free_seum(duel, seats)

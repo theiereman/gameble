@@ -143,6 +143,9 @@ jobs:
       - name: Check no domain writes more raw SQL into another domain's tables
         run: script/check_cross_domain_sql
 
+      - name: Check operations call other operations through step
+        run: script/check_operation_steps
+
       - name: Check the migrations build db/schema.rb
         env:
           RAILS_ENV: test

@@ -6,6 +6,7 @@ require "tmpdir"
 class MechanicalChecksTest < ActiveSupport::TestCase
   PLANNING_REFERENCES = Rails.root.join("script/check_planning_references")
   FILE_SIZES = Rails.root.join("script/check_file_sizes")
+  OPERATION_STEPS = Rails.root.join("script/check_operation_steps")
 
   setup { @dir = Dir.mktmpdir }
   teardown { FileUtils.remove_entry(@dir) }
@@ -82,6 +83,28 @@ class MechanicalChecksTest < ActiveSupport::TestCase
     assert status.success?
   end
 
+  test "an operation called without step is reported, one called through step is not" do
+    write("app/domains/game/app/operations/game/inner.rb", "module Game\n  class Inner < Operation\n    def call = Success()\n  end\nend\n")
+    write("app/domains/game/app/operations/game/outer.rb", <<~RUBY)
+      module Game
+        class Outer < Operation
+          def call
+            step Inner.new.call
+            Inner.new.call.value!
+            Inner.new.call.value_or(nil)
+            Inner.new.call
+            Success()
+          end
+        end
+      end
+    RUBY
+
+    output, status = run_check(OPERATION_STEPS, "--check")
+
+    assert_not status.success?
+    assert_equal [ 5, 6, 7 ], output.scan(%r{outer\.rb:(\d+):}).flatten.map(&:to_i)
+  end
+
   private
 
   def write(path, content)
@@ -90,7 +113,7 @@ class MechanicalChecksTest < ActiveSupport::TestCase
     File.write(full, content)
   end
 
-  def run_check(script)
-    Open3.capture2e(script.to_s, ".", chdir: @dir)
+  def run_check(script, *arguments)
+    Open3.capture2e(script.to_s, *(arguments.presence || %w[.]), chdir: @dir)
   end
 end
