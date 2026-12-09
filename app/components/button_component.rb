@@ -12,7 +12,6 @@ class ButtonComponent < ViewComponent::Base
     raise ArgumentError, "only a plain or submit button carries a name and a value" if (name || value) && (href || method || opens)
     raise ArgumentError, "only a submit button carries a form action" if formaction && type != :submit
     raise ArgumentError, "only a submit button names its form" if form && type != :submit
-    raise ArgumentError, "only a link carries data" if data.any? && (href.nil? || method) && !disabled
     raise ArgumentError, "only a plain or submit button can be aria-disabled" if aria_disabled && (href || method || opens || disabled)
 
     @variant = variant
@@ -51,8 +50,18 @@ class ButtonComponent < ViewComponent::Base
 
     def opener_options
       { aria: { haspopup: "dialog", label: @aria_label, describedby: @describedby }.compact,
-        data: { controller: "dialog-opener", action: "dialog-opener#open", dialog_opener_dialog_value: @opens } }
+        data: merged_data({ controller: "dialog-opener", action: "dialog-opener#open", dialog_opener_dialog_value: @opens }) }
     end
+
+    def merged_data(own)
+      own.merge(@data) do |key, own_value, given|
+        raise ArgumentError, "data-#{key} is already set by the button" unless %i[controller action].include?(key)
+
+        "#{own_value} #{given}"
+      end
+    end
+
+    def button_data = @data.empty? ? {} : { data: @data }
 
     def field_options = { name: @name, value: @value, formaction: @formaction, form: @form }.compact
 
@@ -66,7 +75,7 @@ class ButtonComponent < ViewComponent::Base
       data[:turbo] = false unless @turbo
       data[:turbo_confirm] = @confirm if @confirm
       data[:turbo_frame] = @turbo_frame if @turbo_frame
-      data.merge!(@data)
+      data.merge!(@data) if @href && !@method
       data.empty? ? {} : { data: data }
     end
 end

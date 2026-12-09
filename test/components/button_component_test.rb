@@ -181,4 +181,31 @@ class ButtonComponentTest < ViewComponent::TestCase
     assert_raises(ArgumentError) { ButtonComponent.new(opens: "report-dialog", href: "/en") }
     assert_raises(ArgumentError) { ButtonComponent.new(opens: "report-dialog", disabled: true) }
   end
+
+  test "data reaches the button of a plain button, a submit button and a disabled button" do
+    render_inline(ButtonComponent.new(data: { action: "panel#close" })) { "Close" }
+    assert_selector "button.button[data-action='panel#close']", text: "Close"
+
+    render_inline(ButtonComponent.new(type: :submit, data: { turbo_submits_with: "..." })) { "Send" }
+    assert_selector "button[type=submit][data-turbo-submits-with='...']"
+
+    render_inline(ButtonComponent.new(disabled: true, data: { tip: "soon" })) { "Soon" }
+    assert_selector "button[disabled][data-tip=soon]"
+  end
+
+  test "data on a form button reaches the button, not the form" do
+    render_inline(ButtonComponent.new(href: "/session", method: :delete, confirm: "Sure?", data: { action: "x#y" })) { "Leave" }
+
+    assert_selector "form[data-turbo-confirm='Sure?'] button.button[data-action='x#y']"
+    assert_no_selector "form[data-action]"
+  end
+
+  test "data joins the controller and the action of a dialog opener and refuses any other clash" do
+    render_inline(ButtonComponent.new(opens: "report-dialog", data: { controller: "tip", action: "click->tip#show", tip_text: "hi" })) { "Report" }
+
+    assert_selector "button[data-controller='dialog-opener tip'][data-action='dialog-opener#open click->tip#show'][data-tip-text=hi][data-dialog-opener-dialog-value=report-dialog]"
+    assert_raises(ArgumentError) do
+      render_inline(ButtonComponent.new(opens: "a", data: { dialog_opener_dialog_value: "b" })) { "Report" }
+    end
+  end
 end
