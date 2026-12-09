@@ -91,6 +91,20 @@ class Game::ChallengeOperationsTest < ActiveSupport::TestCase
     assert_equal [ "challenged", "invited" ], [ sent.reload.state, sent.seats.find_by(role: "opponent").status ]
   end
 
+  test "a deck over the budget is refused at send and at accept" do
+    Game::DeckCard.of_player(@lea.id).delete_all
+    shooting_deck(@lea, name: "Dear", values: Array.new(8) { [ 8, 4 ] })
+    assert_failure :deck_over_budget, send_challenge
+
+    Game::DeckCard.of_player(@lea.id).delete_all
+    shooting_deck(@lea, name: "Fitting")
+    sent = challenge
+    Game::DeckCard.of_player(@hugo.id).delete_all
+    shooting_deck(@hugo, name: "Dear", values: Array.new(8) { [ 8, 4 ] })
+    assert_failure :deck_over_budget, answer(Game::AcceptChallenge, sent)
+    assert_equal [ "challenged", "invited" ], [ sent.reload.state, sent.seats.find_by(role: "opponent").status ]
+  end
+
   test "accepting freezes the friend's deck, draws the first shooter and opens both seats" do
     accepted = answer(Game::AcceptChallenge, challenge).value!
 

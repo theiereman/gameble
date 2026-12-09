@@ -5,6 +5,7 @@ import {
   inserted,
   mayRemove,
   placesOf,
+  pointsOver,
   refusal,
   removed,
   replaced,
@@ -73,5 +74,24 @@ describe("deck editor rules", () => {
     expect(mayRemove(eight, rules)).toBe(false)
     expect(mayRemove([...eight, small], rules)).toBe(true)
     expect(removed(formation, 0)).toEqual([quake])
+  })
+})
+
+describe("a deck over the budget", () => {
+  const over: Formation = [card("a:1", "a", 50), card("b:1", "b", 40), card("c:1", "c", 3)]
+
+  it("counts the points to remove", () => {
+    expect(pointsOver(over, rules)).toBe(8)
+    expect(pointsOver(formation, rules)).toBe(0)
+  })
+
+  it("takes a swap that lowers the cost while still over, and refuses one that does not", () => {
+    expect(refusal(over, card("d:1", "d", 45), rules, 0)).toBeNull()
+    expect(refusal(over, card("d:1", "d", 50), rules, 0)).toBe("too_expensive")
+    expect(refusal(over, card("d:1", "d", 60), rules, 0)).toBe("too_expensive")
+  })
+
+  it("refuses an addition", () => {
+    expect(refusal(over, small, rules)).toBe("too_expensive")
   })
 })

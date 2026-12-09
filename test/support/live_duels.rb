@@ -19,6 +19,7 @@ module LiveDuels
   # reserves its copy of each, as adding them one by one would; the deck.
   def complete_deck(player, prefix)
     ids = ranked_cards(player, 12, titles: LETTERS.map { "#{prefix} card #{it}" })
+    Catalog::CardSeason.where(id: ids).update_all(duel_attack: 3, duel_defence: 2)
     add_a_card_of_each_other_tier(Catalog::CardSeason.find(ids.first).season)
     deck = Game::CreateDeck.new.call(player:, name: "#{prefix} deck").value!
     allow_version_one_decks

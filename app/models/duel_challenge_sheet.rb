@@ -22,5 +22,5 @@ class DuelChallengeSheet
 
   def deck_token = (@deck_token ||= [ Game::FrozenDeck.for(@player).value_or(nil)&.deck_token ]).first
 
-  def ready? = deck_token.present?
+  def ready? = decks.any?(&:complete?)
 end

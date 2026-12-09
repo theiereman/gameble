@@ -100,7 +100,7 @@
   font: var(--font-body);
 }
 
-/* ---- A deck: its name, credits and four figures, then its eight cards in two rows of four ---- */
+/* ---- A deck: its name, credits and four figures, then its eight to twelve cards ---- */
 
 .deck-row {
   --deck-row-tint: var(--color-panel-sunken);
@@ -210,6 +210,18 @@
   background: var(--deck-row-slot-a);
   box-shadow: inset 0 0 0 2px var(--color-gold);
   color: var(--color-gold);
+}
+
+.deck-row__note--over {
+  box-shadow: inset 0 0 0 2px var(--color-alert);
+  color: var(--color-alert);
+}
+
+.deck-row__excess {
+  color: var(--color-alert);
+  font: var(--font-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
 }
 
 .deck-row__stats {
@@ -346,6 +358,17 @@
   font: var(--font-label);
   letter-spacing: var(--tracking-kicker);
   text-transform: uppercase;
+}
+
+@media (max-width: 719px) {
+  .deck-row__covers {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .deck-row__duel {
+    flex-direction: column;
+    gap: 0;
+  }
 }
 
 @media (min-width: 1180px) {

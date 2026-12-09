@@ -61,7 +61,7 @@ class DuelsTest < ApplicationSystemTestCase
     visit duels_path(locale: :fr)
     assert_equal [ "LES STARS", "LES CULTES", "L'ÉQUILIBRÉ" ], all(".deck-row__name").map(&:text)
     assert_selector ".deck-row__note", text: "CRÉÉ PAR LE JEU", count: 3
-    assert_selector ".deck-row__cost", text: "64 / 90 CRÉDITS", count: 3
+    assert_selector ".deck-row__cost", text: "72 / 85 CRÉDITS", count: 3
 
     find("a.deck-new").click
     assert_selector ".deck-places__place:not([data-filled])", count: 12

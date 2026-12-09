@@ -13,6 +13,8 @@ module Game
       super
     end
 
+    def self.failure_message(code, **values) = super(code, budget: DeckBuilder.budget, **values)
+
     def self.stream_name(player_id)
       player_id ? "Game::Player$#{player_id}" : "Game::Archives"
     end

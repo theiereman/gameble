@@ -6,6 +6,7 @@ import {
   costOf,
   mayRemove,
   placesOf,
+  pointsOver,
   previewed,
   refusal,
   removed,
@@ -311,6 +312,10 @@ export default class extends Controller<HTMLElement> {
     const over = costOf(places) > rules.budget
     writeDisabled(this.saveTarget.querySelector("button"), over)
     writeHidden(this.overTarget, !over)
+    writeText(
+      this.overTarget,
+      t(this.stringsValue.overBudget ?? "", { count: pointsOver(this.formation, rules), budget: rules.budget }),
+    )
     writeText(this.statusTarget, this.message)
     this.renderSelection()
     this.entryTargets.forEach((entry) => this.restyleEntry(entry))

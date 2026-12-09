@@ -4908,6 +4908,10 @@ fr:
         close: "Fermer"
       strings:
         delete_title: "Supprimer le deck « %{deck} » ?"
+        over_budget:
+          zero: "Hors budget."
+          one: "Hors budget : 1 point à retirer pour revenir à %{budget}."
+          other: "Hors budget : %{count} points à retirer pour revenir à %{budget}."
         place_filled: "%{card}, coût %{cost}"
         place_empty_required: "Place vide, à compléter"
         place_empty_optional: "Place vide, facultative"
@@ -5061,6 +5065,7 @@ fr:
         no_friends: "Aucun de vos amis ne peut recevoir de défi."
       deck_incomplete: "Deck incomplet"
       deck_legend: "Votre deck"
+      deck_over_budget: "Deck hors budget"
       friend_legend: "Ami"
       invited: "%{name} vous a défié."
       no_deck: "Il vous faut un deck de 8 cartes avec attaque et défense pour défier un ami."
@@ -5110,6 +5115,15 @@ fr:
       credits_html: "%{figure} crédits"
       incomplete: "À compléter · %{count} / %{total}"
       made_by_game: "Créé par le jeu"
+      over_budget: "Hors budget · %{cost} / %{budget}"
+      over_budget_spoken:
+        zero: ", hors budget, %{cost} crédits sur %{budget}"
+        one: ", hors budget, %{cost} crédits sur %{budget}, 1 point à retirer"
+        other: ", hors budget, %{cost} crédits sur %{budget}, %{count} points à retirer"
+      points_to_remove:
+        zero: "0 point à retirer"
+        one: "1 point à retirer"
+        other: "%{count} points à retirer"
       no_deck: "Il faut 8 jeux différents avec des valeurs de duel, pour un coût de %{budget} au plus, afin de composer un deck."
       stats:
         hit: "Chance de toucher"
@@ -5788,6 +5802,7 @@ fr:
       own_duels_closed: "Vos duels sont fermés tant que votre profil est privé."
       friend_duels_closed: "Duels fermés tant que ce profil est privé."
       deck_incomplete: "Il vous faut un deck de 8 cartes avec attaque et défense."
+      deck_over_budget: "Ce deck dépasse le budget de %{budget}."
       target_not_in_front: "Cette carte n'est pas au premier rang."
       nothing_to_pass: "Vous n'avez plus de carte pour passer."
       duel_over: "Ce duel est terminé."

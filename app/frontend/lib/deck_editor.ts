@@ -60,8 +60,13 @@ export function refusal(
 ): Refusal | null {
   if (formation.some((held, at) => at !== replacing && held.game === card.game)) return "game_in_deck"
   if (replacing === null && formation.length >= rules.places) return "full"
-  return costAfter(formation, card, replacing) > rules.budget ? "too_expensive" : null
+  const after = costAfter(formation, card, replacing)
+  if (after <= rules.budget) return null
+  // A deck already over the budget takes a swap that lowers its cost, never an addition.
+  return replacing !== null && after < costOf(formation) ? null : "too_expensive"
 }
+
+export const pointsOver = (formation: Formation, rules: Rules): number => Math.max(costOf(formation) - rules.budget, 0)
 
 export const cardData = (card: Card | null): Record<string, string> => ({
   ref: card?.ref ?? "",

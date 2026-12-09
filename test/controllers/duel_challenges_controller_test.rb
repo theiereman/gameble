@@ -209,6 +209,30 @@ class DuelChallengesControllerTest < ActionDispatch::IntegrationTest
     assert_select "#duel-board"
   end
 
+  test "a deck over the budget is listed unavailable in both sheets and a challenge frozen with it is refused in words" do
+    over = shooting_deck(@lea, values: Array.new(8) { [ 8, 4 ] }, name: "Lea dear deck")
+    sign_in(@lea)
+
+    get duels_path(locale: :en)
+    assert_select "#challenge-friend-sheet input[name=deck_token][value='#{over.token}'][disabled]"
+    assert_select "#challenge-friend-sheet .duel-challenge__deck-cost", text: "Deck over budget"
+
+    post duel_challenges_path(locale: :en), params: { friend_token: @hugo.token, deck_token: over.token }
+    assert_equal "This deck is over the budget of 90.", flash[:alert]
+    assert_equal 0, Game::Duel.count
+
+    duel = challenge
+    Catalog::CardSeason.where(id: Game::DeckCard.where(deck_id: Game::Deck.find_by!(player_id: @hugo.id).id).select(:card_season_id))
+      .update_all(duel_attack: 8, duel_defence: 4)
+    sign_in(@hugo)
+    get duels_path(locale: :en)
+    assert_select "input[name=deck_token][disabled]"
+    assert_select ".duel-challenge__deck-cost", text: "Deck over budget"
+    post accept_duel_challenge_path(token: duel.token, locale: :en), params: { move_number: 0 }
+    assert_equal "This deck is over the budget of 90.", flash[:alert]
+    assert_equal "challenged", duel.reload.state
+  end
+
   test "a late accept is refused with the reason" do
     duel = challenge
     sign_in(@hugo)

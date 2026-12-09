@@ -1961,6 +1961,9 @@ en:
         text: The cards stay in your collection.
       strings:
         delete_title: Delete the deck "%{deck}"?
+        over_budget:
+          one: "Over budget: 1 point to remove to get back to %{budget}."
+          other: "Over budget: %{count} points to remove to get back to %{budget}."
         place_filled: "%{card}, cost %{cost}"
         place_empty_required: Empty place, to complete
         place_empty_optional: Empty place, optional
@@ -2166,6 +2169,7 @@ en:
         no_friends: None of your friends can receive a challenge.
       deck_incomplete: Incomplete deck
       deck_legend: Your deck
+      deck_over_budget: Deck over budget
       friend_legend: Friend
       invited: "%{name} challenged you."
       no_deck: You need a deck of 8 cards with attack and defence to challenge a friend.
@@ -2210,6 +2214,13 @@ en:
       incomplete: To complete · %{count} / %{total}
       made_by_game: Made by the game
       new: New deck
+      over_budget: Over budget · %{cost} / %{budget}
+      over_budget_spoken:
+        one: ", over budget, %{cost} credits of %{budget}, 1 point to remove"
+        other: ", over budget, %{cost} credits of %{budget}, %{count} points to remove"
+      points_to_remove:
+        one: 1 point to remove
+        other: "%{count} points to remove"
       to_complete:
         one: "%{count} to complete"
         other: "%{count} to complete"
@@ -2600,6 +2611,7 @@ en:
       own_duels_closed: Your duels are closed while your profile is private.
       friend_duels_closed: Duels closed while this profile is private.
       deck_incomplete: You need a deck of 8 cards with attack and defence.
+      deck_over_budget: This deck is over the budget of %{budget}.
       target_not_in_front: This card is not in the front row.
       nothing_to_pass: You have no card to pass with.
       duel_over: This duel is over.

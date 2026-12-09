@@ -1,6 +1,6 @@
 module Game
   module PlayerDecks
-    Listed = Data.define(:token, :name, :places, :made_by_game, :cost)
+    Listed = Data.define(:token, :name, :places, :made_by_game, :cost, :over_budget)
 
     def self.count(player)
       player ? Deck.where(player_id: player.id).count : 0
@@ -16,8 +16,10 @@ module Game
       candidates = OwnedCandidates.call(player)
       costs = candidates.to_h { [ it.card_season_id, it.cost ] }
       Deck.where(player_id: player.id).order(:created_at, :id).map do |deck|
-        places = EffectiveDeck.for(deck, candidates)
-        Listed.new(token: deck.token, name: deck.name, places:, made_by_game: deck.recipe.present? && deck.edited_at.nil?, cost: places.compact.sum { costs.fetch(it) })
+        places = EffectiveDeck.for(deck, candidates).compact.sort_by { [ -costs.fetch(it), it ] }
+        cost = places.sum { costs.fetch(it) }
+        Listed.new(token: deck.token, name: deck.name, places:, made_by_game: deck.recipe.present? && deck.edited_at.nil?, cost:,
+          over_budget: cost > DeckBuilder.budget)
       end
     end
   end
