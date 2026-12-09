@@ -263,7 +263,12 @@ export default class extends Controller<HTMLElement> {
     this.learn(button)
     this.formation = inserted(this.formation, index, card)
     this.selection = null
-    this.say("filled", { card: card.title, position: index + 1, total: costOf(this.formation) })
+    this.say("filled", {
+      card: card.title,
+      position: index + 1,
+      total: costOf(this.formation),
+      budget: this.budgetValue,
+    })
   }
 
   private reorder(from: number, to: number): void {
@@ -276,7 +281,7 @@ export default class extends Controller<HTMLElement> {
   private take(index: number): void {
     this.formation = removed(this.formation, index)
     this.selection = null
-    this.say("emptied", { position: index + 1, total: costOf(this.formation) })
+    this.say("emptied", { position: index + 1, total: costOf(this.formation), budget: this.budgetValue })
   }
 
   private shift(step: number): void {

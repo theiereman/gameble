@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 import { radarPoints, scalesOf } from "./deck_sheet"
 import { averageStats } from "./deck_stats"
 
-const reference = { attack: 5, defence: 3 }
+const reference = { attack: 5, defence: 3, cost: 9 }
 
 describe("deck sheet", () => {
   it("fills a gauge at the best card the catalogue allows, and a lower riposte is the better one", () => {

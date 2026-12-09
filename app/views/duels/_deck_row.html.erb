@@ -4,8 +4,8 @@
 <%= link_to deck_path(token: row.token), class: class_names("deck-row", "deck-row--incomplete": !row.complete?) do %>
   <span class="deck-row__info">
     <span class="deck-row__head">
-      <span class="deck-row__name"><%= row.name %></span><span class="visually-hidden"><%= t("duels.decks.cost_spoken", cost: row.cost, budget: Game::DeckBuilder::BUDGET) %><%= t("duels.decks.draft", count: row.count, total: slots) unless row.complete? %></span>
-      <span class="deck-row__cost" aria-hidden="true"><%= t("duels.decks.credits_html", figure: tag.b("#{row.cost} / #{Game::DeckBuilder::BUDGET}", class: "deck-row__credits")) %></span>
+      <span class="deck-row__name"><%= row.name %></span><span class="visually-hidden"><%= t("duels.decks.cost_spoken", cost: row.cost, budget: Game::DeckBuilder.budget) %><%= t("duels.decks.draft", count: row.count, total: slots) unless row.complete? %></span>
+      <span class="deck-row__cost" aria-hidden="true"><%= t("duels.decks.credits_html", figure: tag.b("#{row.cost} / #{Game::DeckBuilder.budget}", class: "deck-row__credits")) %></span>
     </span>
     <% if !row.complete? || row.made_by_game %>
       <span class="deck-row__note" aria-hidden="true"><%= row.complete? ? t("duels.decks.made_by_game") : t("duels.decks.incomplete", count: row.count, total: slots) %></span>

@@ -53,7 +53,7 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
     assert_select ".deck-queue__place", 8
     assert_select ".deck-queue__place:first-child .deck-place[data-ref=?][aria-label=?]", ref_of(cards.first), "Quake, place 1"
     assert_select ".deck-queue__place:nth-child(2) .deck-place[data-ref=''][aria-label=?]", "Place 2, empty"
-    assert_select ".deck-formation__credits", "8 / 90 credits"
+    assert_select ".deck-formation__credits", "9 / 85 credits"
     assert_select ".deck-formation__count, .deck-credits, .deck-run, .deck-formation__undo", 0
     assert_select "form.deck-save[action=?] #deck-name[value=?]", deck_path(locale: :en, token: deck.token), "Vieux briscards"
     assert_select "form.deck-save input[type=hidden][name='places[]']", 8
@@ -81,7 +81,7 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
 
     assert_select ".deck-editor__tag:not([hidden])", "Créé par le jeu"
     assert_select ".deck-place[data-ref='']", 0
-    assert_select ".deck-formation__credits", /\A\d+ \/ 90 crédits\z/
+    assert_select ".deck-formation__credits", /\A\d+ \/ 85 crédits\z/
   end
 
   test "the collection comes page by page, sorted, each edition with its cost and no database id, for a player only" do
@@ -98,8 +98,8 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_equal DeckEditor::PAGE_SIZE, collection_refs.size
     assert_equal ref_of(cards.last), collection_refs.first
-    assert_select ".deck-entry__button[data-ref=?][data-cost='14']", ref_of(cards.last)
-    assert_select ".deck-face__cost", { text: "COST 14", count: 1 }
+    assert_select ".deck-entry__button[data-ref=?][data-cost='15']", ref_of(cards.last)
+    assert_select ".deck-face__cost", { text: "COST 15", count: 1 }
     assert_select "turbo-frame#collection-results[data-controller=next-page] #deck-collection-pages[data-next-page-target=pages] a[rel=next][href=?]",
       deck_collection_path(locale: :en, sort: "attack", dir: "desc", page: 2)
     assert_select ".deck-entry__button[tabindex='0']", 1
@@ -143,7 +143,7 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "form.deck-save[action=?][method=post] #deck-name[value='']", decks_path(locale: :en)
     assert_select ".deck-queue__place[data-filled]", 0
-    assert_select ".deck-formation__credits", "0 / 90 credits"
+    assert_select ".deck-formation__credits", "0 / 85 credits"
     assert_select "#delete-deck, [data-dialog-opener-dialog-value=delete-deck]", 0
     assert_select "[style]", 0
 
@@ -212,8 +212,8 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
     patch deck_path(locale: :en, token: deck.token), params: { name: "Deck", places: places(*cards) }
 
     assert_response :unprocessable_content
-    assert_select "#deck-save-refusal", "Too expensive for the budget of 90."
-    assert_select "#deck-save-over[hidden]", "Too expensive for the budget of 90."
+    assert_select "#deck-save-refusal", "Too expensive for the budget of 85."
+    assert_select "#deck-save-over[hidden]", "Too expensive for the budget of 85."
     assert_empty stored(deck)
   end
 

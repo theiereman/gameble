@@ -12,6 +12,8 @@ module Game
 
     def engine = DuelRules.shooting
 
+    def startable = DuelRules.in_force::KIND == :shooting ? Success() : Failure(:duel_start_unavailable)
+
     def lives_for(first) = { first => engine::FIRST_LIFE, engine.other(first) => engine::SECOND_LIFE }
 
     def snapshot(deck)

@@ -44,6 +44,10 @@ module Game
 
       def other(role) = role == :challenger ? :opponent : :challenger
 
+      def cost(attack, defence) = attack + defence
+
+      def deck_budget = BUDGET
+
       def start(first_shooter:, challenger:, opponent:)
         cards = { challenger:, opponent: }
         State.new(cards:, remaining: cards.transform_values { (0...it.size).to_a },

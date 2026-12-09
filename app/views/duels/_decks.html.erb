@@ -10,7 +10,7 @@
     <%= slot_price_line(offer, id: "deck-slot-price", class: "duel-decks__price") if offer %>
   </div>
   <% unless decks.fieldable? %>
-    <p class="duel-decks__none"><%= t("duels.decks.no_deck") %></p>
+    <p class="duel-decks__none"><%= t("duels.decks.no_deck", budget: Game::DeckBuilder.budget) %></p>
   <% end %>
   <ul class="duel-decks__list">
     <% decks.rows.each do |row| %>

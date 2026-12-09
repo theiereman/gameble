@@ -1,9 +1,17 @@
 require_relative "decks"
+require_relative "shooting_rules_in_force"
 
 # Builds version-2 duels: a player's deck of eight ranked editions, a practice duel against the bot, and a duel whose
 # frozen cards a test chooses.
 module ShootingDuels
   include Decks
+
+  def self.included(base)
+    super
+    base.include ShootingRulesInForce
+    base.setup { force_shooting_rules }
+    base.teardown { release_shooting_rules }
+  end
 
   # A deck of eight ranked editions the player holds, each with the given [attack, defence]; the deck.
   def shooting_deck(player, values: Array.new(8) { [ 5, 3 ] }, name: "Practice deck")

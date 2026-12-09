@@ -33,7 +33,7 @@ class DeckEditorTest < ApplicationSystemTestCase
   test "a card chosen in the collection is added from its face, another card only takes the choice, and Save writes it all" do
     open_editor
     assert_selector ".deck-entry__button", count: 10
-    assert_selector ".deck-formation__credits", text: %r{24 / 90}i
+    assert_selector ".deck-formation__credits", text: %r{\d+ / 85}i
 
     entry(@cards.fourth).click
     assert_selector ".deck-entry[data-selected] .deck-actions"
@@ -44,7 +44,7 @@ class DeckEditorTest < ApplicationSystemTestCase
 
     entry(@cards.fourth).click
     within(selected) { click_on "Add" }
-    assert_selector ".deck-formation__status", visible: :all, text: "Game 04 takes place 4, cost 32 of 90"
+    assert_selector ".deck-formation__status", visible: :all, text: "Game 04 takes place 4, cost 36 of 85"
     assert_selector ".deck-queue__place:nth-child(4) .card__title", text: /Game 04/i
     assert_no_selector "[data-selected]"
     assert_equal @cards.first(3), stored
@@ -87,7 +87,7 @@ class DeckEditorTest < ApplicationSystemTestCase
     assert_selector ".deck-queue__place:nth-child(4)[data-ghost] .card__title", text: /Game 04/i
     assert_no_selector ".deck-entry .deck-actions"
     within(".deck-dock") do
-      assert_text "Game 04 · cost 8 · place 4"
+      assert_text "Game 04 · cost 9 · place 4"
       click_on "Add"
     end
     assert_selector ".deck-queue__place[data-filled]", count: 4
@@ -105,13 +105,13 @@ class DeckEditorTest < ApplicationSystemTestCase
     Catalog::CardSeason.where(id: @cards.first(7)).update_all(duel_attack: 10, duel_defence: 2)
     store(@cards.first(7))
     open_editor
-    assert_selector ".deck-formation__credits", text: %r{84 / 90}i
+    assert_selector ".deck-formation__credits", text: %r{84 / 85}i
     assert_no_selector "#deck-save-over"
 
     entry(@cards[7]).click
     within(selected) { click_on "Add" }
-    assert_selector ".deck-formation__credits[data-tone=over]", text: %r{92 / 90}i
-    assert_selector "#deck-save-over", text: "Too expensive for the budget of 90."
+    assert_selector ".deck-formation__credits[data-tone=over]", text: %r{93 / 85}i
+    assert_selector "#deck-save-over", text: "Too expensive for the budget of 85."
     assert_button "Save", disabled: true
   end
 

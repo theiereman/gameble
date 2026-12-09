@@ -4,6 +4,7 @@ module Game
 
     def call(player:, first: engine::ROLES.sample)
       player = step require_player(player)
+      step startable
 
       transaction do
         TradeLocks.players(player.id)

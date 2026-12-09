@@ -1,12 +1,10 @@
 import type { Card, Places } from "./deck_editor"
 
-export const FRONT = 3
-
-export type Reference = { attack: number; defence: number }
+export type Reference = { attack: number; defence: number; cost: number }
 
 export type Spread = "attack" | "defence" | "cost"
 
-export const SPREADS: Record<Spread, readonly [number, number]> = { attack: [1, 10], defence: [1, 5], cost: [2, 15] }
+export const SPREADS: Record<Spread, readonly [number, number]> = { attack: [1, 10], defence: [1, 5], cost: [2, 16] }
 
 export type Metric = "hit" | "damage" | "dodge" | "riposte" | "defence"
 
@@ -33,7 +31,6 @@ function spreadOf(cards: readonly Card[], spread: Spread): number[] {
 // answered by a riposte of the target's ATK − the shooter's DEF, neither below zero; each weighed by its chance.
 export function statsOf(places: Places, reference: Reference): Stats {
   const cards = places.filter((card): card is Card => card !== null)
-  const front = places.slice(0, FRONT).filter((card): card is Card => card !== null)
   const hitOf = (card: Card): number => card.attack / (card.attack + reference.defence)
   return {
     count: cards.length,
@@ -41,7 +38,7 @@ export function statsOf(places: Places, reference: Reference): Stats {
     defence: average(cards, (card) => card.defence),
     hit: average(cards, hitOf),
     damage: average(cards, (card) => hitOf(card) * Math.max(card.attack - reference.defence, 0)),
-    dodge: average(front, (card) => card.defence / (reference.attack + card.defence)),
+    dodge: average(cards, (card) => card.defence / (reference.attack + card.defence)),
     riposte: average(cards, (card) => (1 - hitOf(card)) * Math.max(reference.attack - card.defence, 0)),
     spread: { attack: spreadOf(cards, "attack"), defence: spreadOf(cards, "defence"), cost: spreadOf(cards, "cost") },
   }
@@ -56,7 +53,7 @@ export function averageStats(reference: Reference): Stats {
     rarity: "",
     attack: reference.attack,
     defence: reference.defence,
-    cost: reference.attack + reference.defence,
+    cost: reference.cost,
   }
   return statsOf(
     Array.from({ length: 8 }, () => card),

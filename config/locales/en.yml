@@ -1996,8 +1996,8 @@ en:
         dock_position: place %{position}
         entry: "%{card}, %{season}, cost %{cost}"
         game_in_deck: Already in the deck
-        filled: "%{card} takes place %{position}, cost %{total} of 90"
-        emptied: "Place %{position} emptied, cost %{total} of 90"
+        filled: "%{card} takes place %{position}, cost %{total} of %{budget}"
+        emptied: "Place %{position} emptied, cost %{total} of %{budget}"
         moved: "%{card} moves to place %{position}"
         full: The deck is full.
         leave_unsaved: Leave without saving? Your changes will be lost.
@@ -2220,7 +2220,7 @@ en:
       to_complete:
         one: "%{count} to complete"
         other: "%{count} to complete"
-      no_deck: You need 8 different games with duel values, within a cost of 90, to build a deck.
+      no_deck: You need 8 different games with duel values, within a cost of %{budget}, to build a deck.
       stats:
         damage: Average damage
         defence: Defence
@@ -2549,7 +2549,7 @@ en:
       not_yet_ranked: This card has no duel values yet.
       deck_full: The deck is full.
       game_already_in_deck: This game is already in the deck.
-      over_budget: Too expensive for the budget of 90.
+      over_budget: Too expensive for the budget of %{budget}.
       place_not_found: This place does not exist.
       card_not_showcased: This card is not in your showcase.
       custom_set_not_found: That set does not exist or is not yours.
@@ -2611,6 +2611,7 @@ en:
       nothing_to_pass: You have no card to pass with.
       duel_over: This duel is over.
       superseded: This duel was played under rules that no longer apply.
+      duel_start_unavailable: Duels cannot start yet while the new rules are being built.
       duel_not_found: That duel could not be found.
       invalid_move: That move could not be read. Reload the page.
       not_allowed: That is not yours to do in this trade.

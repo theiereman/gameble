@@ -37,14 +37,14 @@ class Game::PracticeDecksTest < ActiveSupport::TestCase
     assert_equal Dry::Monads::Failure(:deck_incomplete), Game::FrozenDeck.for(accounts_players(:moderator))
   end
 
-  test "the bot's deck is eight distinct games within the budget, shields first" do
+  test "the bot's deck is eight distinct games within the budget" do
     shooting_deck(@lea, values: [ [ 9, 5 ], [ 8, 5 ], [ 10, 4 ], [ 7, 3 ], [ 6, 3 ], [ 5, 2 ], [ 4, 2 ], [ 3, 1 ] ])
 
     deck = Game::BotDeck.build(random: Random.new(1))
 
     assert_equal 8, deck.cards.size
-    assert_operator deck.cards.sum { it.attack + it.defence }, :<=, Game::DuelRules.shooting::BUDGET
-    assert_equal deck.cards.map(&:defence), deck.cards.map(&:defence).sort.reverse
+    rules = Game::DuelRules.in_force
+    assert_operator deck.cards.sum { rules.cost(it.attack, it.defence) }, :<=, rules.deck_budget
     assert_equal 8, Catalog::CardSeason.where(id: deck.card_season_ids).distinct.count(:card_id)
     assert_nil deck.deck_token
   end

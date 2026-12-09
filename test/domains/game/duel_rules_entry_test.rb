@@ -54,8 +54,27 @@ class Game::DuelRulesEntryTest < ActiveSupport::TestCase
     with_current(OTHER_VERSION) { assert_equal Game::DuelRules.for(2)::VERSION, Game::Duel.find(duel.id).rules_version }
   end
 
-  test "a challenge made while another version is current takes that version" do
-    with_current(OTHER_VERSION) { assert_equal OTHER_VERSION, challenge.rules_version }
+  test "while the lanes rules are current no duel starts and no duel row is written" do
+    challenged = challenge
+
+    with_current(OTHER_VERSION) do
+      assert_no_difference -> { Game::Duel.count + Game::DuelSeat.count } do
+        results = [
+          Game::ChallengeFriend.new.call(player: @lea, friend_token: @hugo.token),
+          Game::ChallengeFromTrade.new.call(player: @lea, trade_id: 0, days: 1),
+          Game::StartPracticeDuel.new.call(player: @lea),
+          Game::AcceptChallenge.new.call(player: @hugo, token: challenged.token, move_number: challenged.move_number)
+        ]
+        assert_equal [ :duel_start_unavailable, :duel_start_unavailable, :duel_start_unavailable, :superseded ], results.map(&:failure)
+      end
+    end
+  end
+
+  test "new duels are to start under the lanes rules, which price a card and a deck" do
+    rules = Game::DuelRules.for(Game::DuelRules::CURRENT_VERSION)
+
+    assert_equal :lanes, rules::KIND
+    assert_equal [ 85, 6 ], [ rules.deck_budget, rules.cost(2, 3) ]
   end
 
   test "every operation that plays an active duel refuses a duel of another version than the current one" do

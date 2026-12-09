@@ -4,6 +4,8 @@ module Game
   class SaveDeck < Operation
     include DeckSteps
 
+    def self.failure_message(code, **values) = super(code, budget: DeckBuilder.budget, **values)
+
     def call(player:, name:, places:, token: nil)
       player = step require_player(player)
       step eight_places(places)
@@ -45,7 +47,7 @@ module Game
       cards = ids.map { by_id.fetch(it) }
       return Failure(:game_already_in_deck) if cards.map(&:card_id).uniq.size < cards.size
 
-      cards.sum(&:cost) <= DeckBuilder::BUDGET ? Success() : Failure(:over_budget)
+      cards.sum(&:cost) <= DeckBuilder.budget ? Success() : Failure(:over_budget)
     end
 
     def saved(player, deck, name, places, candidates)

@@ -5,6 +5,7 @@ require_relative "../support/live_duels"
 require_relative "../support/duels"
 require_relative "../support/market"
 require_relative "../support/supporters"
+require_relative "../support/shooting_rules_in_force"
 
 # GET /:locale/duels: the DUELS tab's root, the challenge block above the player's decks in creation order, each a link
 # to its editor with its eight thumbnails, and the way to a new deck while fewer than five. GET /:locale/duels/:token: a
@@ -16,6 +17,7 @@ class DuelsControllerTest < ActionDispatch::IntegrationTest
   include Duels
   include MarketSettings
   include Supporters
+  include ShootingRulesInForce
 
   setup do
     @player = accounts_players(:player)
@@ -64,9 +66,9 @@ class DuelsControllerTest < ActionDispatch::IntegrationTest
     assert_equal 3, rows.size
     assert_equal [ "Les stars", "Les cultes", "L'équilibré" ], rows.map { it.at_css(".deck-row__name").text }
     assert_equal "/fr/duels/decks/#{game.token}", rows.first["href"]
-    assert_equal ", 64 crédits sur 90", rows.first.at_css(".deck-row__head > .visually-hidden").text
-    assert_equal "64 / 90 crédits", rows.first.at_css(".deck-row__cost[aria-hidden=true]").text
-    assert_equal "64 / 90", rows.first.at_css(".deck-row__credits").text
+    assert_equal ", 72 crédits sur 85", rows.first.at_css(".deck-row__head > .visually-hidden").text
+    assert_equal "72 / 85 crédits", rows.first.at_css(".deck-row__cost[aria-hidden=true]").text
+    assert_equal "72 / 85", rows.first.at_css(".deck-row__credits").text
     assert_equal "Créé par le jeu", rows.first.at_css(".deck-row__note[aria-hidden=true]").text.strip
     assert_equal [ "Chance de toucher", "Dégâts moyens", "Chance d'esquiver", "Défense" ],
       rows.first.css(".deck-row__stats[aria-hidden=true] .deck-row__stat > span").map(&:text)
@@ -86,7 +88,7 @@ class DuelsControllerTest < ActionDispatch::IntegrationTest
 
     get duels_path(locale: :fr)
 
-    assert_equal ", 40 crédits sur 90, à compléter, 5 sur 8", rows.sole.at_css(".deck-row__head > .visually-hidden").text
+    assert_equal ", 45 crédits sur 85, à compléter, 5 sur 8", rows.sole.at_css(".deck-row__head > .visually-hidden").text
     assert_equal "À compléter · 5 / 8", rows.sole.at_css(".deck-row__note").text.strip
     assert_includes rows.sole.classes, "deck-row--incomplete"
     assert_equal [ 5, 3 ], [ rows.sole.css("img.deck-row__art").size, rows.sole.css(".deck-row__cover--empty").size ]
@@ -125,7 +127,7 @@ class DuelsControllerTest < ActionDispatch::IntegrationTest
     befriend(@player, hugo)
     complete_deck(@player, "Mine")
     complete_deck(hugo, "Theirs")
-    Game::ChallengeFriend.new.call(player: @player, friend_token: hugo.token, days: 2).value!
+    under_shooting_rules { Game::ChallengeFriend.new.call(player: @player, friend_token: hugo.token, days: 2).value! }
     sign_in(@player)
 
     get duels_path(locale: :fr)
@@ -259,8 +261,8 @@ class DuelsControllerTest < ActionDispatch::IntegrationTest
     befriend(@player, friend)
     complete_deck(@player, "Mine")
     complete_deck(friend, "Theirs")
-    current = Game::ChallengeFriend.new.call(player: @player, friend_token: friend.token).value!
-    Game::AcceptChallenge.new.call(player: friend, token: current.token, move_number: current.move_number)
+    current = under_shooting_rules { Game::ChallengeFriend.new.call(player: @player, friend_token: friend.token).value! }
+    under_shooting_rules { Game::AcceptChallenge.new.call(player: friend, token: current.token, move_number: current.move_number) }
     current.reload.update!(state: "finished", result: "challenger", ending: "life", ended_at: 1.hour.ago, challenger_score: 3, opponent_score: 1)
     sign_in(@player)
 
@@ -274,7 +276,7 @@ class DuelsControllerTest < ActionDispatch::IntegrationTest
     befriend(@player, friend)
     complete_deck(@player, "Mine")
     complete_deck(friend, "Theirs")
-    duel = Game::ChallengeFriend.new.call(player: @player, friend_token: friend.token).value!
+    duel = under_shooting_rules { Game::ChallengeFriend.new.call(player: @player, friend_token: friend.token).value! }
 
     sign_in(@player)
     get duels_path(locale: :en)
@@ -288,7 +290,7 @@ class DuelsControllerTest < ActionDispatch::IntegrationTest
     assert_select "h2#duel-to-play-heading", "YOUR MOVE · 1"
     assert_select "a[href='/en/duels/#{duel.token}']", text: "ANSWER"
 
-    Game::AcceptChallenge.new.call(player: friend, token: duel.token, move_number: duel.move_number)
+    under_shooting_rules { Game::AcceptChallenge.new.call(player: friend, token: duel.token, move_number: duel.move_number) }
     get duels_path(locale: :en)
     assert_select "h2#duel-to-play-heading", "YOUR MOVE · 1"
     assert_select "a[href='/en/duels/#{duel.token}']", text: "RESUME"

@@ -15,7 +15,7 @@ module Game
 
     NO_POINT = Outcome.new(winner: nil, decided_on_value: false, margin: BigDecimal(0))
 
-    CURRENT_VERSION = 2
+    CURRENT_VERSION = 3
     KIND = :rounds
 
     def self.versions = { VERSION => self, V2::VERSION => V2, V3::VERSION => V3 }.freeze
@@ -23,6 +23,8 @@ module Game
     def self.for(version) = versions.fetch(version)
 
     def self.current = CURRENT_VERSION
+
+    def self.in_force = self.for(current)
 
     def self.of_kind(kind) = versions.values.find { it::KIND == kind } || raise(KeyError, "no rules of kind #{kind.inspect}")
 

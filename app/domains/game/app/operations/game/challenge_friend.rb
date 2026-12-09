@@ -4,6 +4,7 @@ module Game
 
     def call(player:, friend_token:, days: nil, deck_token: nil)
       player = step require_player(player)
+      step startable
       step shot_days(days)
       friend = step befriended(player, Accounts::PlayerByToken.call(friend_token))
 

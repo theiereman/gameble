@@ -11,14 +11,14 @@ const card = (ref: string, attack: number, defence: number): Card => ({
   defence,
   cost: attack + defence,
 })
-const reference = { attack: 5, defence: 3 }
+const reference = { attack: 5, defence: 3, cost: 9 }
 
 describe("deck stats", () => {
   it("reads the duel figures of the deck against the average card", () => {
     const stats = statsOf([card("a", 9, 1), card("b", 3, 5), null, card("c", 6, 2), null, null, null, null], reference)
     expect(stats).toMatchObject({ count: 3, cost: 26, defence: 8 / 3 })
     expect(stats.hit).toBeCloseTo((9 / 12 + 3 / 6 + 6 / 9) / 3)
-    expect(stats.dodge).toBeCloseTo((1 / 6 + 5 / 10) / 2)
+    expect(stats.dodge).toBeCloseTo((1 / 6 + 5 / 10 + 2 / 7) / 3)
     expect(stats.damage).toBeCloseTo(((9 / 12) * 6 + 0 + (6 / 9) * 3) / 3)
     expect(stats.riposte).toBeCloseTo(((3 / 12) * 4 + 0 + (3 / 9) * 3) / 3)
     expect(stats.spread.attack).toEqual([0, 0, 1, 0, 0, 1, 0, 0, 1, 0])

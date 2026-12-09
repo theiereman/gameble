@@ -2,7 +2,7 @@ module Game
   # The best deck of 8 games a collection can field in the duel budget, for one recipe: pure, the same candidates give the same deck.
   module DeckBuilder
     Candidate = Data.define(:card_season_id, :card_id, :attack, :defence) do
-      def cost = attack + defence
+      def cost = DuelRules.in_force.cost(attack, defence)
     end
 
     SCORES = {
@@ -12,13 +12,14 @@ module Game
     }.freeze
 
     SIZE = Deck::SLOTS.size
-    BUDGET = DuelRules.shooting::BUDGET
     SCALE = 100 # the second key weighs less than any step of the first
+
+    def self.budget = DuelRules.in_force.deck_budget
 
     # True when a deck exists at all: 8 distinct games whose cheapest editions fit the budget together.
     def self.fieldable?(candidates)
       cheapest = candidates.group_by(&:card_id).values.map { |editions| editions.map(&:cost).min }
-      cheapest.size >= SIZE && cheapest.sort.first(SIZE).sum <= BUDGET
+      cheapest.size >= SIZE && cheapest.sort.first(SIZE).sum <= budget
     end
 
     def self.call(recipe, candidates)
@@ -27,11 +28,12 @@ module Game
       return [] if games.size < SIZE
 
       picks = best_picks(score, games)
-      picks.sort_by { [ -it.defence, it.card_season_id ] }.map(&:card_season_id)
+      picks.map(&:card_season_id).sort
     end
 
     # Group knapsack over (cards taken, cost), one edition per game: a state keeps its heaviest picks, the earlier game wins a tie.
     def self.best_picks(score, games)
+      room = budget
       table = { [ 0, 0 ] => [ 0, [] ] }
       games.each do |editions|
         previous = table.dup
@@ -39,7 +41,7 @@ module Game
           next if count == SIZE
 
           editions.each do |card|
-            next if cost + card.cost > BUDGET
+            next if cost + card.cost > room
 
             first, second = score.call(card)
             key = [ count + 1, cost + card.cost ]

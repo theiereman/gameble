@@ -19,7 +19,7 @@ module Game
       Deck::SLOTS.map do |slot|
         next unless stored[slot]
 
-        place = placed(*stored[slot], DeckBuilder::BUDGET - spent)
+        place = placed(*stored[slot], DeckBuilder.budget - spent)
         spent += @candidates.find { it.card_season_id == place }.cost if place && kept.none? { it.card_season_id == place }
         place
       end
