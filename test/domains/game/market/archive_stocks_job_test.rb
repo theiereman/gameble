@@ -1,8 +1,8 @@
 require "test_helper"
-require_relative "../../support/holdings"
-require_relative "../../support/market"
+require_relative "../../../support/holdings"
+require_relative "../../../support/market"
 
-class Game::ArchiveStocksJobTest < ActiveSupport::TestCase
+class Game::Market::ArchiveStocksJobTest < ActiveSupport::TestCase
   include Holdings
   include MarketSettings
 
@@ -13,12 +13,12 @@ class Game::ArchiveStocksJobTest < ActiveSupport::TestCase
     hold(player, card_season.id, 2)
     Game::Market::EntrustCards.new.call(player:, lines: { card_season.id => 2 }, settings_token: settings.token).value!
 
-    Game::ArchiveStocksJob.perform_now
+    Game::Market::ArchiveStocksJob.perform_now
 
     assert_equal({ card_season.id => 2 }, Game::Market::ArchiveStock.pluck(:card_season_id, :quantity).to_h)
   end
 
   test "the job queues on default" do
-    assert_equal "default", Game::ArchiveStocksJob.new.queue_name
+    assert_equal "default", Game::Market::ArchiveStocksJob.new.queue_name
   end
 end

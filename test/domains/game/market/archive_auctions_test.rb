@@ -80,11 +80,11 @@ class Game::Market::ArchiveAuctionsTest < ActiveSupport::TestCase
 
   test "the Monday job opens the week's picks once, and nothing while the market is closed" do
     close_market!
-    Game::OpenArchiveAuctionsJob.perform_now
+    Game::Market::OpenArchiveAuctionsJob.perform_now
     assert_empty Game::Market::Listing.of_archives
 
     open_market!
-    2.times { Game::OpenArchiveAuctionsJob.perform_now }
+    2.times { Game::Market::OpenArchiveAuctionsJob.perform_now }
     assert_equal [ @epic.id, @legendary.id ].sort, Game::Market::Listing.of_archives.pluck(:card_season_id).sort
   end
 end

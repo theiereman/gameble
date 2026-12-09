@@ -1,8 +1,8 @@
 require "test_helper"
-require_relative "../../support/market"
-require_relative "../../support/market_sales"
+require_relative "../../../support/market"
+require_relative "../../../support/market_sales"
 
-class Game::ReconcileWalletsJobTest < ActiveSupport::TestCase
+class Game::Market::ReconcileWalletsJobTest < ActiveSupport::TestCase
   include MarketSales
   include MarketSettings
 
@@ -38,7 +38,7 @@ class Game::ReconcileWalletsJobTest < ActiveSupport::TestCase
   test "matching wallets report nothing and no balance changes" do
     Game::Market::Ledger.post(Game::Market::Mint.credit(player_id: @alice.id, amount: 1_000, settings_id: @settings.id))
 
-    assert_no_error_reported { Game::ReconcileWalletsJob.perform_now }
+    assert_no_error_reported { Game::Market::ReconcileWalletsJob.perform_now }
 
     assert_equal 1_000, wallet(@alice).available
   end
@@ -47,7 +47,7 @@ class Game::ReconcileWalletsJobTest < ActiveSupport::TestCase
     Game::Market::Ledger.post(Game::Market::Mint.credit(player_id: @alice.id, amount: 1_000, settings_id: @settings.id))
     Game::Market::Wallet.where(player_id: @alice.id).update_all(available: 1_500)
 
-    report = assert_error_reported(Game::Market::Reconciliation::WalletMismatch) { Game::ReconcileWalletsJob.perform_now }
+    report = assert_error_reported(Game::Market::Reconciliation::WalletMismatch) { Game::Market::ReconcileWalletsJob.perform_now }
 
     assert_equal [ @alice.id, 1_500, 1_000 ], report.context.values_at(:player_id, :wallet_available, :entries_available)
     assert_equal 1_500, wallet(@alice).available
@@ -56,7 +56,7 @@ class Game::ReconcileWalletsJobTest < ActiveSupport::TestCase
   test "an entry for a player with no wallet is reported with that player" do
     Game::Market::LedgerEntry.insert_all!([ { player_id: @bob.id, kind: "mint", available_delta: 400, committed_delta: 0, settings_id: @settings.id, created_at: Time.current } ])
 
-    report = assert_error_reported(Game::Market::Reconciliation::WalletMismatch) { Game::ReconcileWalletsJob.perform_now }
+    report = assert_error_reported(Game::Market::Reconciliation::WalletMismatch) { Game::Market::ReconcileWalletsJob.perform_now }
 
     assert_equal @bob.id, report.context[:player_id]
   end
@@ -64,13 +64,13 @@ class Game::ReconcileWalletsJobTest < ActiveSupport::TestCase
   test "a circulation difference is reported once, with the totals" do
     Game::Market::Ledger.post([ Game::Market::Ledger::Entry.new(player_id: @alice.id, kind: :purchase, available_delta: 25, settings_id: @settings.id) ])
 
-    report = assert_error_reported(Game::Market::Reconciliation::CirculationMismatch) { Game::ReconcileWalletsJob.perform_now }
+    report = assert_error_reported(Game::Market::Reconciliation::CirculationMismatch) { Game::Market::ReconcileWalletsJob.perform_now }
 
     assert_equal [ 25, 0, 0, 25 ], report.context.values_at(:circulation, :minted, :destroyed, :difference)
   end
 
   test "the job returns the reconciliation" do
-    result = Game::ReconcileWalletsJob.perform_now
+    result = Game::Market::ReconcileWalletsJob.perform_now
 
     assert_instance_of Game::Market::Reconciliation, result
     assert result.balanced?
@@ -82,7 +82,7 @@ class Game::ReconcileWalletsJobTest < ActiveSupport::TestCase
     Game::Market::EditionPrice.create!(card_season_id: card.id, average: 99, sales_used: 1)
     Game::Market::Ledger.post([ Game::Market::Ledger::Entry.new(player_id: @alice.id, kind: :purchase, available_delta: 25, settings_id: @settings.id) ])
 
-    assert_error_reported(Game::Market::Reconciliation::CirculationMismatch) { Game::ReconcileWalletsJob.perform_now }
+    assert_error_reported(Game::Market::Reconciliation::CirculationMismatch) { Game::Market::ReconcileWalletsJob.perform_now }
 
     assert_equal 10_000, Game::Market::EditionPrice.find_by!(card_season_id: card.id).average
   ensure
@@ -104,7 +104,7 @@ class Game::ReconcileWalletsJobTest < ActiveSupport::TestCase
     ])
     Game::Market::Wallet.create!(player_id: @alice.id, available: 1_200)
 
-    Game::ReconcileWalletsJob.perform_now(now:)
+    Game::Market::ReconcileWalletsJob.perform_now(now:)
 
     snapshot = snapshots.sole
     assert_equal Date.new(2026, 11, 9), snapshot.day
@@ -118,7 +118,7 @@ class Game::ReconcileWalletsJobTest < ActiveSupport::TestCase
     Game::Market::LedgerEntry.insert_all!([ { player_id: @alice.id, kind: "purchase", available_delta: 25, committed_delta: 0, settings_id: settings.id, created_at: Time.utc(2026, 11, 9, 15) } ])
     Game::Market::Wallet.create!(player_id: @alice.id, available: 25)
 
-    assert_error_reported(Game::Market::Reconciliation::CirculationMismatch) { Game::ReconcileWalletsJob.perform_now(now:) }
+    assert_error_reported(Game::Market::Reconciliation::CirculationMismatch) { Game::Market::ReconcileWalletsJob.perform_now(now:) }
 
     snapshot = snapshots.sole
     assert_not snapshot.reconciliation_balanced
@@ -129,12 +129,12 @@ class Game::ReconcileWalletsJobTest < ActiveSupport::TestCase
     now = Time.utc(2026, 11, 10, 0, 10)
     backdate_opening!(Date.new(2026, 11, 1))
 
-    2.times { Game::ReconcileWalletsJob.perform_now(now:) }
+    2.times { Game::Market::ReconcileWalletsJob.perform_now(now:) }
     assert_equal 1, snapshots.count
 
     backdate_opening!(Date.new(2026, 11, 10))
     Game::Market::DailySnapshot.connection.execute("DELETE FROM game_market_daily_snapshots")
-    Game::ReconcileWalletsJob.perform_now(now:)
+    Game::Market::ReconcileWalletsJob.perform_now(now:)
     assert_equal 0, snapshots.count
   end
 end

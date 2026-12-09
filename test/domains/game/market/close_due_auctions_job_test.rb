@@ -1,11 +1,11 @@
 require "test_helper"
-require_relative "../../support/singleton_stub"
-require_relative "../../support/holdings"
-require_relative "../../support/market"
-require_relative "../../support/market_listings"
-require_relative "../../support/market_auctions"
+require_relative "../../../support/singleton_stub"
+require_relative "../../../support/holdings"
+require_relative "../../../support/market"
+require_relative "../../../support/market_listings"
+require_relative "../../../support/market_auctions"
 
-class Game::CloseDueAuctionsJobTest < ActiveSupport::TestCase
+class Game::Market::CloseDueAuctionsJobTest < ActiveSupport::TestCase
   include SingletonStub
 
   include Holdings
@@ -28,7 +28,7 @@ class Game::CloseDueAuctionsJobTest < ActiveSupport::TestCase
     failing = ->(**arguments) { arguments[:listing_id] == second.id ? raise("boom") : real.call(**arguments) }
 
     report = assert_error_reported(RuntimeError) do
-      stub_singleton(Game::Market::CloseAuction, :new, -> { failing }) { Game::CloseDueAuctionsJob.perform_now }
+      stub_singleton(Game::Market::CloseAuction, :new, -> { failing }) { Game::Market::CloseDueAuctionsJob.perform_now }
     end
 
     assert_equal second.id, report.context[:listing_id]
@@ -37,10 +37,10 @@ class Game::CloseDueAuctionsJobTest < ActiveSupport::TestCase
 
   test "a second run changes nothing" do
     due!(@cards.first)
-    Game::CloseDueAuctionsJob.perform_now
+    Game::Market::CloseDueAuctionsJob.perform_now
 
     assert_no_difference([ -> { Game::Market::LedgerEntry.count }, -> { Game::Holding.sum(:reserved) }, -> { Game::Market::Listing.where(status: "unsold").count } ]) do
-      assert_no_error_reported { Game::CloseDueAuctionsJob.perform_now }
+      assert_no_error_reported { Game::Market::CloseDueAuctionsJob.perform_now }
     end
   end
 
@@ -49,7 +49,7 @@ class Game::CloseDueAuctionsJobTest < ActiveSupport::TestCase
     closed = due!(@cards.second, status: "sold").tap { it.update_columns(sold_at: Time.current, final_price: 1_300) }
 
     assert_no_difference -> { Game::Holding.sum(:reserved) } do
-      Game::CloseDueAuctionsJob.perform_now
+      Game::Market::CloseDueAuctionsJob.perform_now
     end
 
     assert_equal %w[open sold], [ undue.reload.status, closed.reload.status ]

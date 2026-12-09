@@ -133,10 +133,10 @@ class Game::Market::RefreshAltSignalsTest < ActiveSupport::TestCase
   end
 
   test "the job queues on default and runs the refresh" do
-    assert_equal "default", Game::RefreshAltSignalsJob.new.queue_name
+    assert_equal "default", Game::Market::RefreshAltSignalsJob.new.queue_name
     seed_signals
 
-    Game::RefreshAltSignalsJob.perform_now(now: @now)
+    Game::Market::RefreshAltSignalsJob.perform_now(now: @now)
 
     assert_equal 2, Game::Market::AltSignal.count
   end

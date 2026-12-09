@@ -1,9 +1,5 @@
 module Game
-  class RefreshAltSignalsJob < ActiveJob::Base
-    queue_as :default
-
-    def perform(now: Time.current)
-      Market::RefreshAltSignals.new.call(now:).value!
-    end
+  # Jobs already enqueued under this name still run; remove it one release after the move.
+  class RefreshAltSignalsJob < Market::RefreshAltSignalsJob
   end
 end

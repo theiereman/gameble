@@ -28,7 +28,7 @@ class BackOfficeMarketSignalsTest < ApplicationSystemTestCase
   test "after the job runs staff see both signals with their facts and reach the account from the link" do
     (1..3).each { open_capsules!(@alice, 130, on: @now.to_date - it) }
     10.times { one_way_trade!(@alice, @bob, closed_at: @now - 2.days) }
-    Game::RefreshAltSignalsJob.perform_now(now: @now)
+    Game::Market::RefreshAltSignalsJob.perform_now(now: @now)
 
     visit_signals_as(accounts_players(:moderator))
 
