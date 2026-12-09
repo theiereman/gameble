@@ -13,7 +13,8 @@ class Accounts::SignInThroughClerkTest < ActiveSupport::TestCase
       "user_code_same_email" => ClerkFake.api_user("user_code_same_email", email: "gabe@example.com"),
       "user_second_address" => ClerkFake.api_user("user_second_address", email: "primary@example.com", accounts: [ { provider: "google", uid: "g-9", email: "gabe@example.com" } ]),
       "user_unverified" => ClerkFake.api_user("user_unverified", email: "ghost@example.com", email_verified: false),
-      "user_both" => ClerkFake.api_user("user_both", accounts: [ { provider: "discord", uid: "d-1" }, { provider: "google", uid: "g-1" } ])
+      "user_both" => ClerkFake.api_user("user_both", accounts: [ { provider: "discord", uid: "d-1" }, { provider: "google", uid: "g-1" } ]),
+      "user_both_known_email" => ClerkFake.api_user("user_both_known_email", email: "gabe@example.com", accounts: [ { provider: "discord", uid: "d-1" }, { provider: "google", uid: "g-1" } ])
     })
   end
 
@@ -133,6 +134,16 @@ class Accounts::SignInThroughClerkTest < ActiveSupport::TestCase
     assert_equal returning, sign_in("user_both").value!
     assert_equal [ "discord" ], returning.identities.pluck(:provider)
     assert_equal owner, Accounts::Identity.find_by(provider: "google", uid: "g-1").player
+  end
+
+  test "a returning player still signs in when the account to add carries an email another player holds" do
+    owner = Accounts::Player.create!(persona_name: "Owner")
+    owner.identities.create!(provider: "google", uid: "g-7", email_hash: Accounts::EmailHash.call("gabe@example.com"))
+    returning = Accounts::Player.create!(persona_name: "Gabe")
+    returning.identities.create!(provider: "discord", uid: "d-1")
+
+    assert_equal returning, sign_in("user_both_known_email").value!
+    assert_equal [ "discord" ], returning.identities.pluck(:provider)
   end
 
   test "the failure codes have messages in both locales" do
