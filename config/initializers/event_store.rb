@@ -21,16 +21,21 @@ Rails.configuration.to_prepare do
   event_store.subscribe(PlayerStream, to: PlayerStream::CUT_OFF_EVENTS + PlayerStream::PRIVACY_EVENTS)
   # A deleted account's game is released within the deletion.
   event_store.subscribe(Game::Handlers::PlayerDeleted, to: [ Accounts::PlayerDeleted ])
+  # The market's rows of the deleted player go once the game is released, and the wanted rows are rebuilt empty.
+  event_store.subscribe(Game::Market::Handlers::ReleasePlayerMarket, to: [ Accounts::PlayerDeleted ])
   event_store.subscribe(Game::Handlers::PlayerBanned, to: [ Accounts::PlayerBanned ])
-  event_store.subscribe(Game::Handlers::PlayerUnbanned, to: [ Accounts::PlayerUnbanned ])
+  event_store.subscribe(Game::Market::Handlers::RefreshWantedAfterUnban, to: [ Accounts::PlayerUnbanned ])
   event_store.subscribe(Game::Handlers::VisibilityChanged, to: [ Accounts::VisibilityChanged ])
   # The duels and pots those handlers settled reach their subscribers once the handlers have run, read from the rows they left.
   event_store.subscribe(Game::Handlers::RemovalFollowUps, to: Game::Handlers::RemovalFollowUps::EVENTS)
+  event_store.subscribe(Game::Market::Handlers::RefreshWantedAfterRemoval, to: Game::Market::Handlers::RefreshWantedAfterRemoval::EVENTS)
   event_store.subscribe(RemovalNotices, to: RemovalNotices::EVENTS)
   # A player who turns the Steam library sync off has the set and its games erased within the change.
   event_store.subscribe(Game::Handlers::SteamLibrarySyncChanged, to: [ Accounts::SteamLibrarySyncChanged ])
+  event_store.subscribe(Game::Market::Handlers::EraseLibraryWanted, to: [ Accounts::SteamLibrarySyncChanged ])
   # Players left without a bank get one when a season is published.
   event_store.subscribe(Game::Handlers::SeasonPublished, to: [ Catalog::SeasonPublished ])
+  event_store.subscribe(Game::Market::Handlers::RebuildWantedAfterSeason, to: [ Catalog::SeasonPublished ])
   # A card's new art or title renders its preview images again, once the change commits.
   event_store.subscribe(CardShareImage::Refresh, to: CardShareImage::Refresh::EVENTS)
 

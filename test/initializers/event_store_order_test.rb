@@ -34,6 +34,26 @@ class EventStoreOrderTest < ActiveSupport::TestCase
     end
   end
 
+  {
+    Accounts::PlayerDeleted => [ Game::Handlers::PlayerDeleted, Game::Market::Handlers::ReleasePlayerMarket ],
+    Accounts::SteamLibrarySyncChanged => [ Game::Handlers::SteamLibrarySyncChanged, Game::Market::Handlers::EraseLibraryWanted ],
+    Accounts::PlayerBanned => [ Game::Handlers::RemovalFollowUps, Game::Market::Handlers::RefreshWantedAfterRemoval ],
+    Accounts::VisibilityChanged => [ Game::Handlers::RemovalFollowUps, Game::Market::Handlers::RefreshWantedAfterRemoval ]
+  }.each do |event, (core, market)|
+    test "#{market.name} runs after #{core.name} on #{event.name}" do
+      order = subscribers(event)
+
+      assert_equal 1, order.count(market)
+      assert_operator order.index(market), :>, order.index(core)
+    end
+  end
+
+  test "the market's wanted refresh after a removal also hears a deletion after the release" do
+    order = subscribers(Accounts::PlayerDeleted)
+
+    assert_operator order.index(Game::Market::Handlers::RefreshWantedAfterRemoval), :>, order.index(Game::Handlers::RemovalFollowUps)
+  end
+
   test "PlayerStream is subscribed once to each event" do
     (PlayerStream::CUT_OFF_EVENTS + PlayerStream::PRIVACY_EVENTS + PlayerStream::EVENTS).each do |event|
       assert_equal 1, subscribers(event).count(PlayerStream), event.name

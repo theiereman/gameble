@@ -18,9 +18,6 @@ module Game
         step ReleaseDuelSeats.new.call(player:)
         DuelNotice.where(player_id: player.id).delete_all
         DuelSeum.where(player_id: player.id).or(DuelSeum.where(opponent_id: player.id)).delete_all
-        Market::Notice.where(player_id: player.id).delete_all
-        Market::AltSignal.where(account_id: player.id).or(Market::AltSignal.where(other_account_id: player.id)).delete_all
-        Market::TiedAccount.where(low_account_id: player.id).or(Market::TiedAccount.where(high_account_id: player.id)).delete_all
         FeedReaction.where(player_id: player.id).delete_all
         ReactionNotice.where(reactor_id: player.id).delete_all
         TradeView.where(player_id: player.id).delete_all
@@ -39,8 +36,6 @@ module Game
         Deck.where(player_id: player.id).delete_all
         CapacitySlot.where(player_id: player.id).delete_all
         Holding.where(player_id: player.id).delete_all
-        Market::RefreshWanted.call(player)
-        Market::PendingWantedRefresh.where(player_id: player.id).delete_all
         AchievementUnlock.where(player_id: player.id).delete_all
         AvatarChoice.where(player_id: player.id).delete_all
         CardBackUnlock.where(player_id: player.id).delete_all

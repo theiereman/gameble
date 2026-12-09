@@ -68,7 +68,7 @@ class Game::Market::RefreshAltSignalsTest < ActiveSupport::TestCase
     Game::Market::AltSignal.create!(account: @bob, signal: "near_maximum_opening", facts: {}, refreshed_at: @now)
     Game::Market::TiedAccount.create!(low_account: @low, high_account: @high, signal: "one_way_trades", facts: {}, refreshed_at: @now)
 
-    Game::ReleasePlayer.new.call(player: @bob).value!
+    Accounts::DeletePlayer.new.call(player: @bob).value!
 
     assert_equal 0, Game::Market::AltSignal.count
     assert_equal 0, Game::Market::TiedAccount.count

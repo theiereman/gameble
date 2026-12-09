@@ -231,7 +231,10 @@ class Game::Market::WantedRefreshTest < ActiveSupport::TestCase
     assert_equal fixture_card_ids.values_at(0, 3, 4).sort, rows.map(&:first)
     assert_fresh(@player)
 
-    Game::EraseLibrarySet.new.call(player: @player).value!
+    ActiveRecord::Base.transaction do
+      Game::EraseLibrarySet.new.call(player: @player).value!
+      Game::Market::Handlers::EraseLibraryWanted.call(Accounts::SteamLibrarySyncChanged.new(data: { player_id: @player.id, enabled: false }))
+    end
 
     assert_empty rows
   end
@@ -312,7 +315,7 @@ class Game::Market::WantedRefreshTest < ActiveSupport::TestCase
   test "the account's release clears its rows" do
     aim
 
-    Game::ReleasePlayer.new.call(player: @player).value!
+    Accounts::DeletePlayer.new.call(player: @player).value!
 
     assert_empty rows
   end

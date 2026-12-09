@@ -13,7 +13,6 @@ module Game
         CardBacks.removed(aftermath)
         GoalsReached.removed(aftermath)
         SetTierFeed.removed(aftermath)
-        Market::Handlers::WantedRefresh.removed(aftermath)
         Metrics.removed(aftermath)
       end
     end
