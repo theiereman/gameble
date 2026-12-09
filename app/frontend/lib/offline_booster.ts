@@ -1,5 +1,6 @@
 import { onGameble } from "./events"
 import { OPENED_STORAGE_KEY, QUEUE_STORAGE_KEY, type QueueStorage } from "./opening_queue"
+import { localStore } from "./storage"
 
 export const WORKER_META = "service-worker"
 
@@ -90,11 +91,7 @@ export function followPlayer(host: OfflineBoosterHost): Promise<void> {
 }
 
 function browserStorage(): QueueStorage | null {
-  try {
-    return globalThis.localStorage ?? null
-  } catch {
-    return null
-  }
+  return localStore()
 }
 
 function scriptsLoadedByPage(): string[] {
