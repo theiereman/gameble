@@ -2649,9 +2649,9 @@ app/domains/game:
     violations:
     - privacy
     files:
+    - test/controllers/market/auction_notices_test.rb
     - test/domains/game/market/drop_presence_job_test.rb
     - test/domains/game/release_player_market_test.rb
-    - test/system/market_removed_players_test.rb
   "::Game::Market::EditionPrice":
     violations:
     - privacy
@@ -3085,6 +3085,8 @@ app/domains/game:
     - test/controllers/how_it_works_test.rb
     - test/controllers/library_prices_test.rb
     - test/controllers/markdown_negotiation_test.rb
+    - test/controllers/market/auction_history_test.rb
+    - test/controllers/market/auction_notices_test.rb
     - test/controllers/market/balance_chip_test.rb
     - test/controllers/market/entrust_set_apart_test.rb
     - test/controllers/market/entrustments_controller_test.rb
@@ -3120,7 +3122,6 @@ app/domains/game:
     - test/system/back_office_market_health_test.rb
     - test/system/goal_orders_test.rb
     - test/system/library_prices_test.rb
-    - test/system/market_annonce_test.rb
     - test/system/market_average_price_test.rb
     - test/system/market_badges_test.rb
     - test/system/market_bidding_test.rb
@@ -3131,7 +3132,6 @@ app/domains/game:
     - test/system/market_live_annonce_test.rb
     - test/system/market_orders_test.rb
     - test/system/market_outbid_test.rb
-    - test/system/market_removed_players_test.rb
     - test/system/market_rules_pages_test.rb
     - test/system/market_sales_test.rb
     - test/system/market_test.rb

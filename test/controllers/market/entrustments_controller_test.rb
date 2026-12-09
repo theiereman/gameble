@@ -288,6 +288,16 @@ class Market::EntrustmentsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".market-entrust__notice", /Aucune carte à confier\./
   end
 
+  test "with no free copy the screen says so and offers to open a capsule" do
+    open_market!
+    sign_in(@player)
+
+    get new_market_entrustment_path(locale: :en)
+
+    assert_select ".market-entrust__notice", /No card to entrust\./
+    assert_select "a[href=?]", booster_path(locale: :en), "Open capsules"
+  end
+
   test "the thirty-first validation of a minute is throttled" do
     settings = open_market!
     sign_in(@player)

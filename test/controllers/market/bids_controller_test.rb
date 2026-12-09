@@ -89,6 +89,15 @@ class Market::BidsControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ 700, 300 ], figures(@second)
   end
 
+  test "a bid also replaces the price panel with its leader and the history with the new line" do
+    @first.update_columns(persona_name: "Bob")
+    sign_in(@first)
+    post_bid("300")
+
+    assert_select "turbo-stream[action=replace][target=annonce-figures] .market-listing__leader", /Leading:\s*Bob/
+    assert_select "turbo-stream[action=replace][target=annonce-history] .market-history__line--bid", count: 1
+  end
+
   test "a bid beaten at once names the new price and minimum, focuses the field and shows no other maximum" do
     bid(@first, 300)
     sign_in(@second)

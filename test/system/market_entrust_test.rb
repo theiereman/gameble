@@ -191,16 +191,6 @@ class MarketEntrustSystemTest < ApplicationSystemTestCase
     assert_current_path new_market_entrustment_path(locale: :en), ignore_query: true
   end
 
-  test "with no free copy the screen offers to open a capsule" do
-    open_market!
-    sign_in_through_the_site
-
-    visit new_market_entrustment_path(locale: :en)
-
-    assert_selector ".market-entrust__notice", text: "No card to entrust."
-    assert_link "Open capsules"
-  end
-
   test "on a phone Confier ticks in two columns, sets copies in the sheet and validates from it" do
     open_market!
     hold(@player, @common.id, 2)
