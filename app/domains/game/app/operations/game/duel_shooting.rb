@@ -10,7 +10,7 @@ module Game
 
     private
 
-    def engine = DuelRules::V2
+    def engine = DuelRules.shooting
 
     def lives_for(first) = { first => engine::FIRST_LIFE, engine.other(first) => engine::SECOND_LIFE }
 
@@ -20,6 +20,7 @@ module Game
 
     def shooting_duel(duel, seats, move_number)
       return Failure(:duel_over) unless duel.state == "active" && duel.shooting?
+      return Failure(:superseded) unless duel.current_rules?
 
       duel.move_number == move_number ? Success() : Failure(:not_your_move)
     end

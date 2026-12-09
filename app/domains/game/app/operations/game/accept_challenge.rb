@@ -10,6 +10,7 @@ module Game
       transaction do
         duel, seats = lock_duel(duel)
         step answerable(duel, seats, player, move_number)
+        step(duel.current_rules? ? Success() : Failure(:superseded))
         deck = step FrozenDeck.for(player, deck_token:)
         step stake_trade(duel, seats, player) if duel.trade_id
         start(duel, seats, first, deck:)

@@ -22,7 +22,7 @@ class Game::LoseByRemovalTest < ActiveSupport::TestCase
   end
 
   def challenge
-    duel = Game::Duel.create!(state: "challenged", rules_version: Game::DuelRules::V2::VERSION, mode: "live", move_number: 0, move_deadline_at: 60.seconds.from_now)
+    duel = Game::Duel.create!(state: "challenged", rules_version: Game::DuelRules.shooting::VERSION, mode: "live", move_number: 0, move_deadline_at: 60.seconds.from_now)
     Game::DuelSeat.create!(duel:, role: "challenger", player_id: @lea.id, status: "seated", mode: "live")
     Game::DuelSeat.create!(duel:, role: "opponent", player_id: @hugo.id, status: "invited", mode: "live")
     duel

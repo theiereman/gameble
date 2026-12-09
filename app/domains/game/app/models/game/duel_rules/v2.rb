@@ -2,6 +2,7 @@ module Game
   class DuelRules
     module V2
       VERSION = 2
+      KIND = :shooting
       FIRST_LIFE = 22
       SECOND_LIFE = 21
       BUDGET = 90

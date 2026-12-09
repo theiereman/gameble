@@ -16,7 +16,7 @@ module Game
       @endings = endings
       @random = random
       @me = view.role
-      @foe = DuelRules::V2.other(view.role)
+      @foe = DuelRules.shooting.other(view.role)
     end
 
     def choice
@@ -38,7 +38,7 @@ module Game
 
     def result(state) = state.winner == :draw ? 0.5 : (state.winner == @me ? 1.0 : 0.0)
 
-    def engine = DuelRules::V2
+    def engine = DuelRules.shooting
 
     def imagined_state(rng)
       theirs = @view.theirs

@@ -46,8 +46,8 @@ module Game
     NONE = Figures.new(**Figures.members.index_with { 0 })
 
     def self.versions
-      finished = Duel.where(state: "finished", rules_version: DuelRules::V2::VERSION..).distinct.pluck(:rules_version)
-      (finished | [ DuelRules::V2::VERSION ]).sort.reverse
+      finished = Duel.where(state: "finished", rules_version: DuelRules.shooting::VERSION..).distinct.pluck(:rules_version)
+      (finished | [ DuelRules.shooting::VERSION ]).sort.reverse
     end
 
     def self.call(rules_version)

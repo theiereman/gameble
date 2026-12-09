@@ -4,7 +4,7 @@ require "benchmark"
 # The bot's planner plays from its own seat's view: over fixed seeds it beats a player who always takes the safest shot,
 # and nothing in what it reads holds the other queue.
 class Game::DuelPlannerTest < ActiveSupport::TestCase
-  V2 = Game::DuelRules::V2
+  V2 = Game::DuelRules.shooting
   GAMES = 40
   MIN_WINS_SHARE = 0.58
 

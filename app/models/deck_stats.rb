@@ -4,7 +4,7 @@ DeckStats = Data.define(:hit, :damage, :dodge, :defence) do
   def self.of(places, reference)
     places = places.map { it if it&.attack && it.defence }
     cards = places.compact
-    front = places.first(Game::DuelRules::V2::FRONT_ROW).compact
+    front = places.first(Game::DuelRules.shooting::FRONT_ROW).compact
     hit = ->(card) { card.attack.fdiv(card.attack + reference.defence) }
     new(hit: average(cards, &hit),
       damage: average(cards) { hit.(it) * [ it.attack - reference.defence, 0 ].max },

@@ -12,7 +12,7 @@ class Game::DuelRecordTest < ActiveSupport::TestCase
   end
 
   def finished_duel(challenger: @lea, opponent: @hugo, result: "challenger", scores: [ 6, 4 ], ended_at: Time.current,
-    rules_version: Game::DuelRules::V2::VERSION, mode: "live")
+    rules_version: Game::DuelRules.shooting::VERSION, mode: "live")
     duel = active_duel
     duel.assign_attributes(state: "finished", result:, ended_at:, challenger_score: scores.first, opponent_score: scores.last,
       rules_version:, mode:)

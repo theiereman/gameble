@@ -25,7 +25,7 @@ class Game::DeckBuilderTest < ActiveSupport::TestCase
       ids = Game::DeckBuilder.call(recipe, candidates)
       5.times { |seed| assert_equal ids, Game::DeckBuilder.call(recipe, candidates.shuffle(random: Random.new(seed))) }
       assert_equal 8, ids.size
-      assert_operator cost(candidates, ids), :<=, Game::DuelRules::V2::BUDGET
+      assert_operator cost(candidates, ids), :<=, Game::DuelRules.shooting::BUDGET
       assert_equal 8, candidates.select { ids.include?(it.card_season_id) }.map(&:card_id).uniq.size
     end
   end

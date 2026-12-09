@@ -38,7 +38,7 @@ class DuelHistoryTest < ActiveSupport::TestCase
   end
 
   test "the record and the rows leave out duels played under older rules" do
-    current = finish_duel(@hugo, rules_version: Game::DuelRules::V2::VERSION)
+    current = finish_duel(@hugo, rules_version: Game::DuelRules.shooting::VERSION)
     finish_duel(@hugo, rules_version: Game::DuelRules::VERSION - 1)
     history = DuelHistory.new(@lea)
 

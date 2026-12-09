@@ -26,7 +26,7 @@ module Game
 
     def self.values(places, candidates)
       by_id = candidates.index_by(&:card_season_id)
-      places.map { DuelRules::V2::Card.new(attack: by_id.fetch(it).attack, defence: by_id.fetch(it).defence) }
+      places.map { DuelRules.shooting::Card.new(attack: by_id.fetch(it).attack, defence: by_id.fetch(it).defence) }
     end
     private_class_method :values, :by_recency
   end

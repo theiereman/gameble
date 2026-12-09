@@ -163,10 +163,10 @@ class Game::DuelSeumTest < ActiveSupport::TestCase
   end
 
   test "the seum chance adds twenty points and stops at a hundred" do
-    figures = Game::DuelRules::V2::Figures.new(card: 0, target: 0, chance: Rational(5, 8), damage: 0, riposte: 0, badges: [])
+    figures = Game::DuelRules.shooting::Figures.new(card: 0, target: 0, chance: Rational(5, 8), damage: 0, riposte: 0, badges: [])
 
     assert_equal [ 63, 83 ], [ figures.chance_percent, figures.seum_chance_percent ]
-    assert_equal 100, Game::DuelRules::V2::Figures.new(card: 0, target: 0, chance: Rational(9, 10), damage: 0, riposte: 0, badges: []).seum_chance_percent
+    assert_equal 100, Game::DuelRules.shooting::Figures.new(card: 0, target: 0, chance: Rational(9, 10), damage: 0, riposte: 0, badges: []).seum_chance_percent
   end
 
   test "the gauges between a player and each friend read both ways" do

@@ -34,7 +34,7 @@ class DuelBoard
 
   def exposed?(side) = side.hand.empty?
 
-  def front(side) = side.hand.first(Game::DuelRules::V2::FRONT_ROW)
+  def front(side) = side.hand.first(Game::DuelRules.shooting::FRONT_ROW)
 
   def shot_token = @shot_token ||= SecureRandom.base58(Game::DuelShot::TOKEN_LENGTH)
 
@@ -76,8 +76,8 @@ class DuelBoard
     entry = last_entry
     return unless entry && !entry.pass && !entry.mine && entry.target
 
-    damage = Game::DuelRules::V2.hit_damage(entry.card, entry.target)
-    riposte = Game::DuelRules::V2.miss_riposte(entry.card, entry.target)
+    damage = Game::DuelRules.shooting.hit_damage(entry.card, entry.target)
+    riposte = Game::DuelRules.shooting.miss_riposte(entry.card, entry.target)
     mine_before = entry.mine_life + (entry.hit ? entry.damage : 0)
     theirs_before = entry.theirs_life + (entry.hit ? 0 : entry.riposte)
     badges = [ (:ko if damage.positive? && damage >= mine_before), (:riposte_ko if riposte.positive? && riposte >= theirs_before) ].compact

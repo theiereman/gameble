@@ -39,7 +39,7 @@ module Game
 
     def open_challenge(player, friend, deck, days, link = {})
       mode = days ? "deferred" : "live"
-      duel = Duel.create!(state: "challenged", rules_version: engine::VERSION, mode:, shot_days: days, challenger_cards: snapshot(deck),
+      duel = Duel.create!(state: "challenged", rules_version: DuelRules.current, mode:, shot_days: days, challenger_cards: snapshot(deck),
         move_deadline_at: Time.current + (days ? DuelClock::DEFERRED_START : DuelClock::ACCEPT), **link)
       DuelSeat.create!(duel:, role: "challenger", player_id: player.id, deck_token: deck.deck_token, status: "seated", mode:)
       DuelSeat.create!(duel:, role: "opponent", player_id: friend.id, status: "invited", mode:)

@@ -32,7 +32,7 @@ module Game
 
     def frozen_duel(first, mine, theirs)
       lives = lives_for(first)
-      { state: "active", rules_version: engine::VERSION, mode: "practice", started_at: Time.current, first_caller: first.to_s,
+      { state: "active", rules_version: DuelRules.current, mode: "practice", started_at: Time.current, first_caller: first.to_s,
         shooter: first.to_s, challenger_life: lives[:challenger], opponent_life: lives[:opponent],
         move_deadline_at: (Time.current + BOT_DELAY if first == BOT_ROLE),
         challenger_cards: snapshot(mine), opponent_cards: snapshot(theirs) }

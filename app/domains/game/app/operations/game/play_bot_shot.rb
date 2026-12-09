@@ -27,7 +27,9 @@ module Game
 
     def practice_duel(token)
       duel = Duel.practice.find_by(token:)
-      duel&.shooting? ? Success(duel) : Failure(:duel_not_found)
+      return Failure(:duel_not_found) unless duel&.shooting?
+
+      duel.current_rules? ? Success(duel) : Failure(:superseded)
     end
   end
 end

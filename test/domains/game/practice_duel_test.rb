@@ -29,7 +29,7 @@ class Game::PracticeDuelTest < ActiveSupport::TestCase
     assert_equal @lea.id, bot.bot_of_id
     assert_equal "private", bot.visibility
     assert_equal 1, events(Game::PracticeDuelStarted)
-    assert_operator duel.snapshot(:opponent).sum { it[:attack] + it[:defence] }, :<=, Game::DuelRules::V2::BUDGET
+    assert_operator duel.snapshot(:opponent).sum { it[:attack] + it[:defence] }, :<=, Game::DuelRules.shooting::BUDGET
     assert_equal duel.snapshot(:opponent).map { it[:defence] }, duel.snapshot(:opponent).map { it[:defence] }.sort.reverse
   end
 

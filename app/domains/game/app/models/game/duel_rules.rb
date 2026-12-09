@@ -15,7 +15,18 @@ module Game
 
     NO_POINT = Outcome.new(winner: nil, decided_on_value: false, margin: BigDecimal(0))
 
-    def self.for(version) = { VERSION => self, V2::VERSION => V2 }.fetch(version)
+    CURRENT_VERSION = 2
+    KIND = :rounds
+
+    def self.versions = { VERSION => self, V2::VERSION => V2, V3::VERSION => V3 }.freeze
+
+    def self.for(version) = versions.fetch(version)
+
+    def self.current = CURRENT_VERSION
+
+    def self.of_kind(kind) = versions.values.find { it::KIND == kind } || raise(KeyError, "no rules of kind #{kind.inspect}")
+
+    def self.shooting = of_kind(:shooting)
 
     def self.other(role) = role.to_sym == :challenger ? :opponent : :challenger
 

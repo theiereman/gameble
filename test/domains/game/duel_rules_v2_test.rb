@@ -26,7 +26,8 @@ class Game::DuelRulesV2Test < ActiveSupport::TestCase
   test "the version resolves to its rules" do
     assert_equal Game::DuelRules, Game::DuelRules.for(1)
     assert_equal rules, Game::DuelRules.for(2)
-    assert_raises(KeyError) { Game::DuelRules.for(3) }
+    assert_equal Game::DuelRules::V3, Game::DuelRules.for(3)
+    assert_raises(KeyError) { Game::DuelRules.for(4) }
   end
 
   test "a hit destroys the target, hurts the opponent by ATQ - DEF and refills the hands" do

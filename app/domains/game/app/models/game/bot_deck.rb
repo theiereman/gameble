@@ -12,12 +12,12 @@ module Game
 
       ordered = picked.sort_by { [ -it.defence, it.card_season_id ] }
       FrozenDeck::Frozen.new(deck_token: nil, card_season_ids: ordered.map(&:card_season_id),
-        cards: ordered.map { DuelRules::V2::Card.new(attack: it.attack, defence: it.defence) })
+        cards: ordered.map { DuelRules.shooting::Card.new(attack: it.attack, defence: it.defence) })
     end
 
     def self.pick(pool)
       floor = pool.map(&:cost).min || 0
-      budget = DuelRules::V2::BUDGET
+      budget = DuelRules.shooting::BUDGET
       pool.each_with_object([]) do |card, picked|
         next if picked.size == FrozenDeck::SIZE || budget - card.cost < (FrozenDeck::SIZE - picked.size - 1) * floor
 

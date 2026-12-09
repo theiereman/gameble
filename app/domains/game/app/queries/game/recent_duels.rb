@@ -7,7 +7,7 @@ module Game
     def self.call(player, limit: LIMIT)
       return [] if player.nil?
 
-      counted = Duel.where(state: "finished", rules_version: [ DuelRules::VERSION, DuelRules::V2::VERSION ]).where.not(mode: "practice")
+      counted = Duel.where(state: "finished", rules_version: [ DuelRules::VERSION, DuelRules.shooting::VERSION ]).where.not(mode: "practice")
       seats = DuelSeat.where(player_id: player.id).joins(:duel).merge(counted)
         .preload(duel: :seats).order("game_duels.ended_at DESC, game_duels.id DESC").limit(limit)
       seats.map { result_of(it) }

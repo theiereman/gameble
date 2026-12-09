@@ -198,7 +198,7 @@ module Game
     end
 
     def self.ongoing_duels(player)
-      seats = DuelSeat.where(player_id: player.id).joins(:duel).where(game_duels: { state: "active", rules_version: DuelRules::V2::VERSION })
+      seats = DuelSeat.where(player_id: player.id).joins(:duel).where(game_duels: { state: "active", rules_version: DuelRules.shooting::VERSION })
         .where.not(game_duels: { mode: "practice" }).includes(duel: [ :seats, :shots, :stakes ]).order("game_duels.started_at", :id)
       seats.map { |seat| ongoing_duel(seat) }
     end
@@ -206,7 +206,7 @@ module Game
     def self.ongoing_duel(seat)
       duel = seat.duel
       view = DuelView.for(duel, seat)
-      foe = DuelRules::V2.other(seat.role.to_sym).to_s
+      foe = DuelRules.shooting.other(seat.role.to_sym).to_s
       faces = view.mine.hand.map { [ :mine, it ] } + view.mine.queue.map { [ :mine, it ] } + view.theirs.hand.map { [ :theirs, it ] } +
         view.journal.flat_map { |entry| entry.mine ? [ [ :mine, entry.card ], [ :theirs, entry.target ] ] : [ [ :theirs, entry.card ], [ :mine, entry.target ] ] }
       ids = faces.reject { it.last.nil? }.to_h { |side, face| [ [ side, face.index ], duel.snapshot(side == :mine ? seat.role : foe).fetch(face.index)[:card_season_id] ] }

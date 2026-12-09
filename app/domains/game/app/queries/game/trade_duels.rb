@@ -23,7 +23,7 @@ module Game
       return unless seat
 
       role = seat.role
-      other = DuelRules::V2.other(role.to_sym).to_s
+      other = DuelRules.shooting.other(role.to_sym).to_s
       Duelled.new(token: duel.token, move_number: duel.move_number, state: duel.state, by_you: role == "challenger", deck_token: seat.deck_token, shot_days: duel.shot_days,
         your_turn: duel.shooter == role, deadline: duel.move_deadline_at, your_life: duel[:"#{role}_life"], their_life: duel[:"#{other}_life"],
         shots:, outcome: outcome(duel, role))

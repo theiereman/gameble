@@ -2610,6 +2610,7 @@ en:
       target_not_in_front: This card is not in the front row.
       nothing_to_pass: You have no card to pass with.
       duel_over: This duel is over.
+      superseded: This duel was played under rules that no longer apply.
       duel_not_found: That duel could not be found.
       invalid_move: That move could not be read. Reload the page.
       not_allowed: That is not yours to do in this trade.

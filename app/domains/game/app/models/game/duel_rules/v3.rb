@@ -2,6 +2,7 @@ module Game
   class DuelRules
     module V3
       VERSION = 3
+      KIND = :lanes
       ROLES = %i[challenger opponent].freeze
       LANES = 1..3
       TURNS = 4

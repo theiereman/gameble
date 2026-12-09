@@ -28,7 +28,7 @@ class Game::DuelCapsuleTest < ActiveSupport::TestCase
   def duel_packs(player) = Game::Pack.where(player_id: player.id, kind: "duel")
 
   def award(duel, ending)
-    after = Game::DuelRules::V2.lose(duel.engine_state, :challenger, ending)
+    after = Game::DuelRules.shooting.lose(duel.engine_state, :challenger, ending)
     Game::DuelCapsule.award(duel, duel.seats.index_by { it.role.to_sym }, after, Time.current)
   end
 

@@ -3,7 +3,7 @@ module Game
     Record = Data.define(:wins, :losses, :draws)
     NONE = Record.new(wins: 0, losses: 0, draws: 0)
 
-    OWN_DUELS = "#{DuelAchievementMetrics::OWN_FINISHED_DUELS} AND duel.rules_version >= #{DuelRules::V2::VERSION}".freeze
+    OWN_DUELS = "#{DuelAchievementMetrics::OWN_FINISHED_DUELS} AND duel.rules_version >= #{DuelRules.shooting::VERSION}".freeze
 
     WINS_SQL = "SELECT COUNT(*) FROM #{OWN_DUELS} AND duel.result = seat.role".freeze
     LOSSES_SQL = "SELECT COUNT(*) FROM #{OWN_DUELS} AND duel.result <> 'draw' AND duel.result <> seat.role".freeze
@@ -18,7 +18,7 @@ module Game
              COUNT(*) FILTER (WHERE duel.result = 'draw')
         FROM #{DuelAchievementMetrics::FINISHED_DUEL}
         JOIN game_duel_seats AS other ON other.duel_id = duel.id AND other.role <> seat.role
-       WHERE duel.state = 'finished' AND duel.mode <> 'practice' AND duel.rules_version >= #{DuelRules::V2::VERSION}
+       WHERE duel.state = 'finished' AND duel.mode <> 'practice' AND duel.rules_version >= #{DuelRules.shooting::VERSION}
          AND seat.player_id = :player_id AND other.player_id IN (:other_ids)
        GROUP BY other.player_id
     SQL

@@ -12,7 +12,7 @@ module Game
     }.freeze
 
     SIZE = Deck::SLOTS.size
-    BUDGET = DuelRules::V2::BUDGET
+    BUDGET = DuelRules.shooting::BUDGET
     SCALE = 100 # the second key weighs less than any step of the first
 
     # True when a deck exists at all: 8 distinct games whose cheapest editions fit the budget together.

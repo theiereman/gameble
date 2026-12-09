@@ -23,10 +23,10 @@ module Game
 
     def settle_seum(duel, seats, winner)
       DuelSeum.where(held_by_id: duel.id).order(:id).lock.each { it.update!(held_by_id: nil) }
-      return Success() unless DuelStake.exists?(duel_id: duel.id) && DuelRules::V2::ROLES.include?(winner)
+      return Success() unless DuelStake.exists?(duel_id: duel.id) && DuelRules.shooting::ROLES.include?(winner)
 
       won = seats.fetch(winner).player_id
-      lost = seats.fetch(DuelRules::V2.other(winner)).player_id
+      lost = seats.fetch(DuelRules.shooting.other(winner)).player_id
       return Success() unless won && lost
 
       fill_seum(lost, won)
