@@ -2,7 +2,7 @@ module Game
   module HeldGames
     Edition = Data.define(:card_season_id, :copies, :new, :editions, :gained_at)
 
-    def self.held_sql(editions = Catalog::CardSeason.facts)
+    def self.held_sql(editions = Catalog::Relations.card_seasons.facts)
       <<~SQL.squish
         SELECT editions.card_id, MAX(editions.rarity) AS rarity, MAX(game_holdings.last_gained_at) AS gained_at
           FROM game_holdings
@@ -31,7 +31,7 @@ module Game
       sql = Holding.sanitize_sql_array([ <<~SQL.squish, { player_ids: } ])
         SELECT DISTINCT game_holdings.player_id, editions.card_id
           FROM game_holdings
-          JOIN (#{Catalog::CardSeason.facts.of_cards(card_ids).to_sql}) AS editions ON editions.id = game_holdings.card_season_id
+          JOIN (#{Catalog::Relations.card_seasons.facts.of_cards(card_ids).to_sql}) AS editions ON editions.id = game_holdings.card_season_id
          WHERE game_holdings.player_id IN (:player_ids) AND game_holdings.quantity > 0
       SQL
       Holding.connection.select_rows(sql, "Game::HeldGames.among_players")
@@ -53,7 +53,7 @@ module Game
       <<~SQL.squish
         SELECT editions.card_id, MAX(editions.rarity) AS rarity
           FROM game_holdings
-          JOIN (#{Catalog::CardSeason.facts.to_sql}) AS editions ON editions.id = game_holdings.card_season_id
+          JOIN (#{Catalog::Relations.card_seasons.facts.to_sql}) AS editions ON editions.id = game_holdings.card_season_id
          WHERE game_holdings.player_id = :player_id AND game_holdings.quantity > 0
            AND game_holdings.created_at <> :opened_at
          GROUP BY editions.card_id
@@ -94,7 +94,7 @@ module Game
                COUNT(*) OVER games AS editions,
                MAX(game_holdings.last_gained_at) OVER games AS gained_at
           FROM game_holdings
-          JOIN (#{Catalog::CardSeason.facts.of_cards(card_ids).to_sql}) AS editions ON editions.id = game_holdings.card_season_id
+          JOIN (#{Catalog::Relations.card_seasons.facts.of_cards(card_ids).to_sql}) AS editions ON editions.id = game_holdings.card_season_id
           LEFT JOIN game_player_states ON game_player_states.player_id = game_holdings.player_id
          WHERE game_holdings.player_id = :player_id AND game_holdings.quantity > 0
         WINDOW games AS (PARTITION BY editions.card_id)

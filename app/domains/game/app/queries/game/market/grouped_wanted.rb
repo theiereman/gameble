@@ -8,7 +8,7 @@ module Game
       def self.call(player:, locale: I18n.locale)
         listings = Listing.open_now.where(id: Notice.where(player_id: player.id, kind: "wanted").select(:listing_id))
           .pluck(:card_season_id, :created_at)
-        card_ids = Catalog::CardSeason.where(id: listings.map(&:first)).pluck(:id, :card_id).to_h
+        card_ids = Catalog::Relations.card_seasons.where(id: listings.map(&:first)).pluck(:id, :card_id).to_h
         counted = (card_ids.values & WantedCardIds.call(player)) - listed_above_card_ids(player)
         shown = listings.select { counted.include?(card_ids[it.first]) }
         return if shown.empty?

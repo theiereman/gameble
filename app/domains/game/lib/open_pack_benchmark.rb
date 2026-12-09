@@ -116,27 +116,27 @@ class OpenPackBenchmark
     check_database!
     random = Random.new(9)
     now = Time.current
-    number = (Catalog::Season.maximum(:number) || 0) + 1
-    earlier_id = Catalog::Season.insert_all!([ { number:, status: "published", published_at: now - 90.days } ], returning: :id).rows.flatten.sole
-    season_id = Catalog::Season.insert_all!([ { number: number + 1, status: "published", published_at: now } ], returning: :id).rows.flatten.sole
+    number = (Catalog::Relations.seasons.maximum(:number) || 0) + 1
+    earlier_id = Catalog::Relations.seasons.insert_all!([ { number:, status: "published", published_at: now - 90.days } ], returning: :id).rows.flatten.sole
+    season_id = Catalog::Relations.seasons.insert_all!([ { number: number + 1, status: "published", published_at: now } ], returning: :id).rows.flatten.sole
 
     release_dates = Array.new(CARDS) { Date.new(1990, 1, 1) + random.rand(13_000) }
-    card_ids = Catalog::Card.insert_all!(Array.new(CARDS) do |index|
+    card_ids = Catalog::Relations.cards.insert_all!(Array.new(CARDS) do |index|
       { source_key: "benchmark:#{index}", slug: "benchmark-game-#{index}", release_date: release_dates[index],
         image_url: "https://images.example.test/#{index}.jpg", store_url: "https://store.example.test/#{index}",
         publisher: "Publisher #{index % STUDIOS}", developers: [ "Studio #{index % STUDIOS}" ], genres: [ "rpg" ] }
     end, returning: :id).rows.flatten
-    Catalog::CardText.insert_all!(card_ids.each_with_index.flat_map do |card_id, index|
+    Catalog::Relations.card_texts.insert_all!(card_ids.each_with_index.flat_map do |card_id, index|
       %w[en fr].map { |locale| { card_id:, locale:, title: "Benchmark game #{index} (#{locale})", short_description: "A game." } }
     end)
 
     scores = Array.new(CARDS) { |index| index + random.rand }.shuffle(random:)
     tiers = Catalog::RarityThresholds.tiers(scores) || refuse("the cut left a tier empty")
-    card_season_ids = Catalog::CardSeason.insert_all!(card_ids.each_with_index.map do |card_id, index|
+    card_season_ids = Catalog::Relations.card_seasons.insert_all!(card_ids.each_with_index.map do |card_id, index|
       { card_id:, season_id:, number: index + 1, prestige_score: scores[index], rating: random.rand(0..100), rarity: tiers[index] }
     end, returning: :id).rows.flatten
     seed_sets(season_id, card_season_ids)
-    Catalog::CardSeason.insert_all!(card_ids.first(EARLIER_CARDS).each_with_index.map do |card_id, index|
+    Catalog::Relations.card_seasons.insert_all!(card_ids.first(EARLIER_CARDS).each_with_index.map do |card_id, index|
       { card_id:, season_id: earlier_id, number: index + 1, prestige_score: scores[index], rating: random.rand(0..100), rarity: tiers[index] }
     end)
     season_id
@@ -145,18 +145,18 @@ class OpenPackBenchmark
   def seed_sets(season_id, card_season_ids)
     studios = seed_kind(season_id, card_season_ids, "studio", STUDIOS) { |studio| [ "benchmark-studio-#{studio}", { studio: "Studio #{studio}" } ] }
     themes = seed_kind(season_id, card_season_ids, "theme", THEMES) { |theme| [ "benchmark-theme-#{theme}", { theme: "benchmark-theme-#{theme}" } ] }
-    Catalog::SetTier.insert_all!(studios.merge(themes).flat_map do |set_id, size|
+    Catalog::Relations.set_tiers.insert_all!(studios.merge(themes).flat_map do |set_id, size|
       Catalog::TierTable.tiers(size).map { |tier, required| { set_id:, tier:, required: } }
     end)
   end
 
   def seed_kind(season_id, card_season_ids, kind, count)
-    set_ids = Catalog::Set.insert_all!(Array.new(count) do |index|
+    set_ids = Catalog::Relations.sets.insert_all!(Array.new(count) do |index|
       key, params = yield(index)
       { season_id:, kind:, key:, params: }
     end, returning: :id).rows.flatten
     card_season_ids.each_with_index.each_slice(5_000) do |slice|
-      Catalog::SetMembership.insert_all!(slice.map do |card_season_id, index|
+      Catalog::Relations.set_memberships.insert_all!(slice.map do |card_season_id, index|
         { set_id: set_ids.fetch(index % count), card_season_id:, position: (index / count) + 1 }
       end)
     end
@@ -180,8 +180,8 @@ class OpenPackBenchmark
     end
 
     players = groups.values.flatten(2)
-    card_season_ids = Catalog::CardSeason.where(season_id:).pluck(:id)
-    earlier_ids = Catalog::CardSeason.where.not(season_id:).pluck(:id)
+    card_season_ids = Catalog::Relations.card_seasons.where(season_id:).pluck(:id)
+    earlier_ids = Catalog::Relations.card_seasons.where.not(season_id:).pluck(:id)
     random = Random.new(11)
     players.each do |player|
       Game::FillBank.new.call(player:).value! == Game::Pack::BANK_SIZE || refuse("player #{player.id}: bank not filled")

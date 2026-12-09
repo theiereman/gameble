@@ -9,9 +9,9 @@ module Game
     end
 
     def thresholds
-      tiers.reverse_merge(Catalog::SetTier::COMPLETE => total)
-        .select { |tier, required| required&.positive? && (tier == Catalog::SetTier::COMPLETE || Catalog::TierTable.tiered?(total)) }
-        .sort_by { |tier, required| [ required, Catalog::SetTier::TIERS.index(tier) ] }
+      tiers.reverse_merge(Catalog::TierTable::COMPLETE => total)
+        .select { |tier, required| required&.positive? && (tier == Catalog::TierTable::COMPLETE || Catalog::TierTable.tiered?(total)) }
+        .sort_by { |tier, required| [ required, Catalog::TierTable::ALL.index(tier) ] }
     end
 
     def reached_tier

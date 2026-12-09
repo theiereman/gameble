@@ -29,7 +29,7 @@ module Game
       def self.rarity_average(rarity, settings:, now:) = Median.of(rarity_prices(rarity, since: now - settings.average_window_days.days, before: now))
 
       def self.rarity_prices(rarity, since:, before:)
-        sales.where(card_season_id: Catalog::CardSeason.where(rarity:).select(:id)).where(sold_at: since...before).pluck(:final_price)
+        sales.where(card_season_id: Catalog::Relations.card_seasons.where(rarity:).select(:id)).where(sold_at: since...before).pluck(:final_price)
       end
 
       def self.sales_in_window(card_season_id, settings:, now:)

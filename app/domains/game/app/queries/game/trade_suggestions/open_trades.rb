@@ -7,7 +7,7 @@ module Game
                  editions.card_id
             FROM game_trade_items
             JOIN game_trades ON game_trades.id = game_trade_items.trade_id
-            JOIN (#{Catalog::CardSeason.facts.to_sql}) AS editions ON editions.id = game_trade_items.card_season_id
+            JOIN (#{Catalog::Relations.card_seasons.facts.to_sql}) AS editions ON editions.id = game_trade_items.card_season_id
            WHERE game_trades.status = 'open' AND game_trades.expires_at > :now
              AND ((game_trades.proposer_id = :player_id AND game_trades.recipient_id IN (:friend_ids) AND game_trade_items.side = :proposer_side)
                OR (game_trades.recipient_id = :player_id AND game_trades.proposer_id IN (:friend_ids) AND game_trade_items.side = :recipient_side))

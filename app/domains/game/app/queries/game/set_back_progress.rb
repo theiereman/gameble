@@ -26,7 +26,7 @@ module Game
     end
 
     def self.back_tier_required(figure)
-      complete = figure.tiers.fetch(Catalog::SetTier::COMPLETE, figure.total)
+      complete = figure.tiers.fetch(Catalog::TierTable::COMPLETE, figure.total)
       figure.tiers.values.select { it * 2 >= complete }.min || complete
     end
 

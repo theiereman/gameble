@@ -2,7 +2,7 @@ module Game
   class SetTier < ApplicationRecord
     self.table_name = "game_set_tiers"
 
-    TIERS = Catalog::SetTier::TIERS
+    TIERS = Catalog::TierTable::ALL
     REACHED_BY = %w[pack trade allocation].freeze
 
     TIER_ORDER_SQL = "unnest(ARRAY[:tiers]::varchar[]) WITH ORDINALITY AS tier_order (tier, position)".freeze
@@ -86,13 +86,13 @@ module Game
 
     def self.carried_sql = "#{carried_progress_sql} SELECT progress.set_id, tiers.tier #{carried_tiers_sql}"
 
-    def self.card_seasons = Catalog::CardSeason.facts.to_sql
+    def self.card_seasons = Catalog::Relations.card_seasons.facts.to_sql
 
-    def self.memberships = Catalog::SetMembership.facts.to_sql
+    def self.memberships = Catalog::Relations.set_memberships.facts.to_sql
 
-    def self.tiers = Catalog::SetTier.facts.to_sql
+    def self.tiers = Catalog::Relations.set_tiers.facts.to_sql
 
-    def self.sets = Catalog::Set.facts.to_sql
+    def self.sets = Catalog::Relations.sets.facts.to_sql
 
     private_class_method :record_sql, :carried_progress_sql, :carried_tiers_sql, :receive_sql, :carried_sql, :card_seasons, :memberships, :tiers, :sets
 

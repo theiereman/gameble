@@ -2,9 +2,9 @@ module Catalog
   class SetTier < ApplicationRecord
     self.table_name = "catalog_set_tiers"
 
-    METALS = %w[bronze silver gold].freeze
+    METALS = TierTable::METALS
     COMPLETE = TierTable::COMPLETE
-    TIERS = [ *METALS, *TierTable::RANKS, COMPLETE ].freeze
+    TIERS = TierTable::ALL
 
     attr_readonly :set_id
 

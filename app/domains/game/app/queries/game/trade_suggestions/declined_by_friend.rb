@@ -6,7 +6,7 @@ module Game
           SELECT DISTINCT game_trades.recipient_id, editions.card_id, game_trade_items.side
             FROM game_trade_items
             JOIN game_trades ON game_trades.id = game_trade_items.trade_id
-            JOIN (#{Catalog::CardSeason.facts.to_sql}) AS editions ON editions.id = game_trade_items.card_season_id
+            JOIN (#{Catalog::Relations.card_seasons.facts.to_sql}) AS editions ON editions.id = game_trade_items.card_season_id
            WHERE game_trades.status = 'declined' AND game_trades.proposer_id = :player_id AND game_trades.recipient_id IN (:friend_ids)
         SQL
       end

@@ -67,7 +67,7 @@ module Game
         parsed = refs.filter_map { |ref| (match = REF_FORMAT.match(ref.to_s)) && [ ref.to_s, match[:slug], match[:season].to_i ] }
         return {} if parsed.empty?
 
-        found = Catalog::CardSeason.select(:id).with_slug.with_season_number.of_slugs(parsed.map { it[1] }).of_season_numbers(parsed.map { it[2] })
+        found = Catalog::Relations.card_seasons.select(:id).with_slug.with_season_number.of_slugs(parsed.map { it[1] }).of_season_numbers(parsed.map { it[2] })
           .to_h { |edition| [ ref(edition.slug, edition.season_number), edition.id ] }
         parsed.to_h { |ref, *| [ ref, found[ref] ] }.compact
       end

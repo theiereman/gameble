@@ -7,15 +7,15 @@ module Game
     Recap = Data.define(:season_number, :ended_season_number, :earned, :achievements, :backs, :received)
 
     def self.sets_of_season
-      "JOIN (#{Catalog::Set.facts.to_sql}) AS sets ON sets.id = game_set_tiers.set_id " \
-        "JOIN (#{Catalog::Season.facts.to_sql}) AS seasons ON seasons.id = sets.season_id"
+      "JOIN (#{Catalog::Relations.sets.facts.to_sql}) AS sets ON sets.id = game_set_tiers.set_id " \
+        "JOIN (#{Catalog::Relations.seasons.facts.to_sql}) AS seasons ON seasons.id = sets.season_id"
     end
 
     def self.call(player)
       published = Catalog::PublishedSeason.call
       state = PlayerState.find_by(player_id: player.id)
       ended_number = published.number - 1
-      ended = Catalog::Season.find_by(number: ended_number)
+      ended = Catalog::Relations.seasons.find_by(number: ended_number)
 
       Recap.new(season_number: published.number, ended_season_number: ended_number,
         earned: earned_tiers(player, ended_number), achievements: achievements(player, ended, published),

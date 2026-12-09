@@ -10,9 +10,9 @@ module Game
         SELECT
           (SELECT COUNT(*) FROM (#{HeldGames.held_sql}) AS held) AS distinct_cards,
           (SELECT COUNT(*) FROM (
-             SELECT memberships.set_id FROM (#{Catalog::SetMembership.facts.to_sql}) AS memberships
-               JOIN (#{Catalog::Set.facts.to_sql}) AS sets ON sets.id = memberships.set_id
-               JOIN (#{Catalog::CardSeason.facts.to_sql}) AS members ON members.id = memberships.card_season_id
+             SELECT memberships.set_id FROM (#{Catalog::Relations.set_memberships.facts.to_sql}) AS memberships
+               JOIN (#{Catalog::Relations.sets.facts.to_sql}) AS sets ON sets.id = memberships.set_id
+               JOIN (#{Catalog::Relations.card_seasons.facts.to_sql}) AS members ON members.id = memberships.card_season_id
                LEFT JOIN (#{HeldGames.held_sql}) AS held ON held.card_id = members.card_id
               WHERE sets.season_id = :season_id
               GROUP BY memberships.set_id

@@ -20,8 +20,8 @@ module Game
         members AS (
           SELECT memberships.set_id, memberships.position, memberships.id AS membership_id, member.card_id, member.rarity,
                  COUNT(*) OVER (PARTITION BY memberships.set_id) AS size
-            FROM (#{Catalog::SetMembership.facts.to_sql}) AS memberships
-            JOIN (#{Catalog::CardSeason.facts.to_sql}) AS member ON member.id = memberships.card_season_id
+            FROM (#{Catalog::Relations.set_memberships.facts.to_sql}) AS memberships
+            JOIN (#{Catalog::Relations.card_seasons.facts.to_sql}) AS member ON member.id = memberships.card_season_id
            WHERE memberships.set_id IN (:set_ids)
         )
       SQL
@@ -51,7 +51,7 @@ module Game
           SELECT DISTINCT ON (editions.card_id) editions.card_id, game_holdings.card_season_id,
                  editions.rarity, MAX(game_holdings.last_gained_at) OVER games AS gained_at
             FROM game_holdings
-            JOIN (#{Catalog::CardSeason.facts.to_sql}) AS editions ON editions.id = game_holdings.card_season_id
+            JOIN (#{Catalog::Relations.card_seasons.facts.to_sql}) AS editions ON editions.id = game_holdings.card_season_id
            WHERE game_holdings.player_id = :player_id AND game_holdings.quantity > 0
              AND editions.card_id IN (SELECT members.card_id FROM members)
           WINDOW games AS (PARTITION BY editions.card_id)
@@ -84,7 +84,7 @@ module Game
     end
 
     def self.custom_set_sql
-      latest = Catalog::LatestPublishedCardSeasons.rarities.where(Catalog::CardSeason.arel_table[:card_id].in(Arel.sql("SELECT picked.card_id FROM picked"))).to_sql
+      latest = Catalog::LatestPublishedCardSeasons.rarities.where(Catalog::Relations.card_seasons.arel_table[:card_id].in(Arel.sql("SELECT picked.card_id FROM picked"))).to_sql
       "WITH #{CUSTOM_SET_GAMES}, latest AS (#{latest}), #{CUSTOM_SET_MEMBERS}, #{shown}"
     end
 

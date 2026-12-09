@@ -4,8 +4,8 @@ module Game
       Options = Data.define(:genres, :seasons)
 
       def self.call
-        seasons = Catalog::Season.published
-        genres = Catalog::CardSeason.where(season_id: seasons.select(:id)).where.not(main_theme: nil).distinct.order(:main_theme).pluck(:main_theme)
+        seasons = Catalog::Relations.seasons.published
+        genres = Catalog::Relations.card_seasons.where(season_id: seasons.select(:id)).where.not(main_theme: nil).distinct.order(:main_theme).pluck(:main_theme)
         Options.new(genres:, seasons: seasons.order(:number).pluck(:number))
       end
     end

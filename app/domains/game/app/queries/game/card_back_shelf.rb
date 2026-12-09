@@ -52,7 +52,7 @@ module Game
 
     def self.latest_tiers(earned)
       earned.group_by { |kind, key, _, _| CardBacks.set_key(kind, key) }.transform_values do |rows|
-        rows.max_by { |_, _, number, tier| [ number, Catalog::SetTier::TIERS.index(tier) || -1 ] }.last
+        rows.max_by { |_, _, number, tier| [ number, Catalog::TierTable::ALL.index(tier) || -1 ] }.last
       end
     end
 

@@ -24,7 +24,7 @@ module Game
     end
 
     def known_cards(request)
-      Catalog::CardSeason.where(id: request.keys).count == request.size ? Success() : Failure(:invalid_request)
+      Catalog::Relations.card_seasons.where(id: request.keys).count == request.size ? Success() : Failure(:invalid_request)
     end
 
     def requestable(request, holder_id)

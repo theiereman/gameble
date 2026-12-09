@@ -1,5 +1,7 @@
 module Catalog
   module SetKind
+    KEY_FORMAT = /\A[a-z0-9_]+(?:-[a-z0-9_]+)*\z/
+
     ALL = %w[theme franchise studio hall_of_fame ufo].freeze
 
     ORDER = Arel::Nodes::Case.new(Arel::Table.new(:catalog_sets)[:kind]).tap do |order|

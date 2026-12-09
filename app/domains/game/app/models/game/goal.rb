@@ -14,8 +14,8 @@ module Game
     end
 
     def self.drop_unpublished(season_id)
-      sets = Catalog::Set.arel_table
-      published = Catalog::Set.of_season(season_id).where(sets[:kind].eq(arel_table[:set_kind]).and(sets[:key].eq(arel_table[:set_key])))
+      sets = Catalog::Relations.sets.arel_table
+      published = Catalog::Relations.sets.of_season(season_id).where(sets[:kind].eq(arel_table[:set_kind]).and(sets[:key].eq(arel_table[:set_key])))
       where.not(set_kind: nil).where(published.arel.exists.not).delete_all
     end
   end

@@ -16,8 +16,8 @@ module Game
       <<~SQL.squish
         SELECT DISTINCT ON (editions.card_id) editions.card_id, game_first_discoveries.player_id, game_first_discoveries.discovered_at
           FROM game_first_discoveries
-          JOIN (#{Catalog::CardSeason.facts.to_sql}) AS editions ON editions.id = game_first_discoveries.card_season_id
-         WHERE editions.card_id IN (SELECT card_id FROM (#{Catalog::CardSeason.facts.rated.to_sql}) AS published WHERE published.season_id = :season_id)
+          JOIN (#{Catalog::Relations.card_seasons.facts.to_sql}) AS editions ON editions.id = game_first_discoveries.card_season_id
+         WHERE editions.card_id IN (SELECT card_id FROM (#{Catalog::Relations.card_seasons.facts.rated.to_sql}) AS published WHERE published.season_id = :season_id)
            AND (:all_seasons OR editions.season_id = :season_id)
          ORDER BY editions.card_id, game_first_discoveries.discovered_at, game_first_discoveries.id
       SQL
@@ -106,18 +106,18 @@ module Game
       def discoveries_sql = self.class.discoveries_sql
 
       def cards_sql
-        "SELECT card_id, id, rarity FROM (#{Catalog::CardSeason.facts.rated.to_sql}) AS published WHERE published.season_id = :season_id"
+        "SELECT card_id, id, rarity FROM (#{Catalog::Relations.card_seasons.facts.rated.to_sql}) AS published WHERE published.season_id = :season_id"
       end
 
       def set_progress_sql
         <<~SQL.squish
           SELECT members.set_id, COUNT(inventory.card_id) AS found, COUNT(*) AS total, MAX(inventory.discovered_at) AS last_found
-            FROM (#{Catalog::SetMembership.facts.to_sql}) AS members
-            JOIN (#{Catalog::CardSeason.facts.rated.to_sql}) AS member ON member.id = members.card_season_id
+            FROM (#{Catalog::Relations.set_memberships.facts.to_sql}) AS members
+            JOIN (#{Catalog::Relations.card_seasons.facts.rated.to_sql}) AS member ON member.id = members.card_season_id
             LEFT JOIN (#{discoveries_sql}) AS inventory ON inventory.card_id = member.card_id
            WHERE member.season_id = :season_id
              AND (CAST(:set_kind AS varchar) IS NULL OR members.set_id IN (
-               SELECT id FROM (#{Catalog::Set.facts.to_sql}) AS sets WHERE sets.season_id = :season_id AND sets.kind = :set_kind AND sets.key = :set_key
+               SELECT id FROM (#{Catalog::Relations.sets.facts.to_sql}) AS sets WHERE sets.season_id = :season_id AND sets.kind = :set_kind AND sets.key = :set_key
              ))
            GROUP BY members.set_id
         SQL
@@ -127,7 +127,7 @@ module Game
         <<~SQL.squish
           SELECT inventory.player_id, inventory.discovered_at, published.id
             FROM (#{discoveries_sql}) AS inventory
-            JOIN (#{Catalog::CardSeason.facts.to_sql}) AS published ON published.card_id = inventory.card_id AND published.season_id = :season_id
+            JOIN (#{Catalog::Relations.card_seasons.facts.to_sql}) AS published ON published.card_id = inventory.card_id AND published.season_id = :season_id
            ORDER BY inventory.discovered_at DESC, inventory.card_id DESC
            LIMIT 1
         SQL

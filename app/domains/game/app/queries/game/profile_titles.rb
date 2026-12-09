@@ -10,8 +10,8 @@ module Game
         SELECT DISTINCT ON (titled.player_id, sets.kind, sets.key, titled.rank) titled.player_id, sets.kind, sets.key, sets.params, titled.rank, seasons.number
           FROM (SELECT player_id, set_id, CASE tier #{RANK_OF_TIER.map { |tier, rank| "WHEN '#{tier}' THEN '#{rank}'" }.join(" ")} ELSE tier END AS rank
                   FROM game_set_tiers WHERE player_id IN (:player_ids)) AS titled
-          JOIN (#{Catalog::Set.facts.to_sql}) AS sets ON sets.id = titled.set_id
-          JOIN (#{Catalog::Season.facts.to_sql}) AS seasons ON seasons.id = sets.season_id
+          JOIN (#{Catalog::Relations.sets.facts.to_sql}) AS sets ON sets.id = titled.set_id
+          JOIN (#{Catalog::Relations.seasons.facts.to_sql}) AS seasons ON seasons.id = sets.season_id
          ORDER BY titled.player_id, sets.kind, sets.key, titled.rank, seasons.number DESC
       SQL
     end

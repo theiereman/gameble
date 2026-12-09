@@ -7,13 +7,13 @@ module Game
         progress AS (
           SELECT members.set_id, COUNT(*) AS held, MAX(held.gained_at) AS gained_at
             FROM held
-            JOIN (#{Catalog::CardSeason.facts.to_sql}) AS member ON member.card_id = held.card_id AND member.season_id = :season_id
-            JOIN (#{Catalog::SetMembership.facts.to_sql}) AS members ON members.card_season_id = member.id
+            JOIN (#{Catalog::Relations.card_seasons.facts.to_sql}) AS member ON member.card_id = held.card_id AND member.season_id = :season_id
+            JOIN (#{Catalog::Relations.set_memberships.facts.to_sql}) AS members ON members.card_season_id = member.id
            GROUP BY members.set_id
         )
         SELECT progress.set_id, progress.held,
-               (SELECT COUNT(*) FROM (#{Catalog::SetMembership.facts.to_sql}) AS everyone WHERE everyone.set_id = progress.set_id) AS total,
-               (SELECT json_object_agg(tiers.tier, tiers.required) FROM (#{Catalog::SetTier.facts.to_sql}) AS tiers WHERE tiers.set_id = progress.set_id) AS tiers,
+               (SELECT COUNT(*) FROM (#{Catalog::Relations.set_memberships.facts.to_sql}) AS everyone WHERE everyone.set_id = progress.set_id) AS total,
+               (SELECT json_object_agg(tiers.tier, tiers.required) FROM (#{Catalog::Relations.set_tiers.facts.to_sql}) AS tiers WHERE tiers.set_id = progress.set_id) AS tiers,
                COALESCE(progress.gained_at = latest.gained_at, FALSE) AS just,
                EXISTS (
                  SELECT 1 FROM game_set_tiers AS recorded

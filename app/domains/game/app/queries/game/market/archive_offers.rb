@@ -16,7 +16,7 @@ module Game
           SELECT picked.id AS card_season_id, picked.rarity, md5(picked.id::text || :seed) AS shuffle,
             (SELECT COUNT(DISTINCT wanted.player_id) FROM (WANTED) wanted
               WHERE wanted.card_id = picked.card_id AND (wanted.reason = 'goal' OR picked.rarity = ANY(wanted.rarities))) AS seekers
-          FROM (#{Catalog::CardSeason.facts.to_sql}) picked
+          FROM (#{Catalog::Relations.card_seasons.facts.to_sql}) picked
           WHERE picked.rarity IN (:tiers) AND picked.id IN (
             SELECT card_season_id FROM game_market_archive_stocks
             UNION SELECT card_season_id FROM game_market_archive_withdrawals WHERE created_at >= :week)
@@ -100,7 +100,7 @@ module Game
 
       # The week's list in stock under the filters; price bounds apply to the week's price, and hiding one's own sales leaves offers in.
       def self.offers(settings, filters, locale)
-        stocks = ArchiveStock.joins("JOIN (#{Catalog::CardSeason.facts.to_sql}) AS editions ON editions.id = game_market_archive_stocks.card_season_id")
+        stocks = ArchiveStock.joins("JOIN (#{Catalog::Relations.card_seasons.facts.to_sql}) AS editions ON editions.id = game_market_archive_stocks.card_season_id")
           .where(card_season_id: list(settings))
         stocks = stocks.where("#{price_sql(settings)} >= ?", filters.min_price) if filters.min_price
         stocks = stocks.where("#{price_sql(settings)} <= ?", filters.max_price) if filters.max_price

@@ -1,7 +1,9 @@
 module Catalog
   module TierTable
     RANKS = %w[novice apprentice adept expert master].freeze
+    METALS = %w[bronze silver gold].freeze
     COMPLETE = "complete".freeze
+    ALL = [ *METALS, *RANKS, COMPLETE ].freeze
 
     ROWS = [
       [ 200, [ Rational(1, 10), Rational(1, 4), Rational(1, 2), Rational(3, 4), Rational(9, 10) ] ],

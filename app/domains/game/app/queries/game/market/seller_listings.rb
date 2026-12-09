@@ -57,7 +57,7 @@ module Game
 
         editions = unsold.map(&:card_season_id).uniq
         latest = Listing.where(seller_id: player.id, card_season_id: editions).group(:card_season_id).maximum(:id)
-        sold = Catalog::CardSeason.where(id: editions, rarity: SoldRarities.tiers).select(:id)
+        sold = Catalog::Relations.card_seasons.where(id: editions, rarity: SoldRarities.tiers).select(:id)
         listable = Holding.where(player_id: player.id, card_season_id: sold).where("quantity > reserved").pluck(:card_season_id)
         unsold.select { latest[it.card_season_id] == it.id && listable.include?(it.card_season_id) }.map(&:id)
       end

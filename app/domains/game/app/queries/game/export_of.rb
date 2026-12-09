@@ -95,7 +95,7 @@ module Game
     def self.packs(player)
       rows = Pack.where(player_id: player.id).order(:available_at, :id)
         .pluck(:token, :kind, :season_id, :card_back, :card_back_season, :available_at, :opened_at, :reveal_mode, :card_season_ids)
-      numbers = Catalog::Season.where(id: rows.map { it[2] }.uniq).pluck(:id, :number).to_h
+      numbers = Catalog::Relations.seasons.where(id: rows.map { it[2] }.uniq).pluck(:id, :number).to_h
       rows.map do |token, kind, season_id, card_back, card_back_season, available_at, opened_at, reveal_mode, card_season_ids|
         unopened = opened_at.nil?
         PackRow.new(token:, kind:, season_number: numbers[season_id], available_at:, opened_at:, reveal_mode: unopened ? nil : reveal_mode,
@@ -142,7 +142,7 @@ module Game
     def self.set_refs(set_ids)
       return {} if set_ids.empty?
 
-      Catalog::Set.facts.with_season_number.where(id: set_ids.uniq)
+      Catalog::Relations.sets.facts.with_season_number.where(id: set_ids.uniq)
         .to_h { |set| [ set.id, SetRef.new(season_number: set.season_number, kind: set.kind, key: set.key) ] }
     end
 

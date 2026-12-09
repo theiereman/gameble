@@ -4,7 +4,7 @@ module Game
       Row = Data.define(:token, :card, :current_price, :ends_at, :offers, :seller)
 
       def self.call(card_id, locale:)
-        found = Listing.open_now.where(card_season_id: Catalog::CardSeason.where(card_id:).select(:id)).order(:ends_at, :id)
+        found = Listing.open_now.where(card_season_id: Catalog::Relations.card_seasons.where(card_id:).select(:id)).order(:ends_at, :id)
           .pluck(:id, :token, :card_season_id, :current_price, :ends_at, :seller_id)
         cards = Catalog::CardViews.call(found.map(&:third), locale:)
         offers = OfferCounts.call(found.map(&:first))

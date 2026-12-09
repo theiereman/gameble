@@ -4,7 +4,7 @@ module Catalog
 
     attr_readonly :season_id
 
-    KEY_FORMAT = /\A[a-z0-9_]+(?:-[a-z0-9_]+)*\z/
+    KEY_FORMAT = SetKind::KEY_FORMAT
 
     enum :kind, SetKind::ALL.index_by(&:to_sym), validate: true
 

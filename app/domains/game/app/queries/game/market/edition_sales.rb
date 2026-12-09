@@ -16,7 +16,7 @@ module Game
       Fingerprint = Data.define(:sales_used, :refreshed_at)
 
       def self.call(card_season_id, now: Time.current, settings: CurrentSettings.call)
-        rarity = Catalog::CardSeason.where(id: card_season_id).pick(:rarity).to_sym
+        rarity = Catalog::Relations.card_seasons.where(id: card_season_id).pick(:rarity).to_sym
         sales = EditionPrice.sales.where(card_season_id:).where("sold_at > ?", now - settings.average_window_days.days)
           .order(EditionPrice::NEWEST_FIRST).limit(settings.average_sale_count)
           .pluck(:sold_at, :final_price, :average_after_sale).reverse.map { Sale.new(*it) }

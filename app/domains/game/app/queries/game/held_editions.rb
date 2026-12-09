@@ -8,7 +8,7 @@ module Game
     end
 
     def self.sql(card_id)
-      editions = Catalog::CardSeason.facts.rated.of_cards(card_id).with_season_number
+      editions = Catalog::Relations.card_seasons.facts.rated.of_cards(card_id).with_season_number
       <<~SQL.squish
         SELECT editions.rarity, editions.season_number, game_holdings.quantity
           FROM game_holdings

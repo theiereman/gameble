@@ -9,8 +9,8 @@ module Game
                  game_holdings.quantity - game_holdings.reserved AS free, COALESCE(editions.rarity, 0) AS rarity,
                  editions.season_number, cards.slug
             FROM game_holdings
-            JOIN (#{Catalog::CardSeason.facts.with_season_number.to_sql}) AS editions ON editions.id = game_holdings.card_season_id
-            JOIN (#{Catalog::Card.facts.to_sql}) AS cards ON cards.id = editions.card_id
+            JOIN (#{Catalog::Relations.card_seasons.facts.with_season_number.to_sql}) AS editions ON editions.id = game_holdings.card_season_id
+            JOIN (#{Catalog::Relations.cards.facts.to_sql}) AS cards ON cards.id = editions.card_id
            WHERE game_holdings.player_id IN (:player_ids) AND game_holdings.quantity > game_holdings.reserved
              AND (:all_cards OR editions.card_id IN (:card_ids))
         SQL
@@ -29,7 +29,7 @@ module Game
       end
 
       def self.card_ids_of(card_season_ids)
-        Catalog::CardSeason.facts.where(id: card_season_ids).to_h { [ it.id, it.card_id ] }
+        Catalog::Relations.card_seasons.facts.where(id: card_season_ids).to_h { [ it.id, it.card_id ] }
       end
 
       def self.spare(editions) = editions.select { it.free.positive? }

@@ -15,7 +15,7 @@ module Game
         holding = TradeLocks.holdings(player.id, [ card_season_id ])[card_season_id]
         step owned(holding)
         step ranked(card_season_id)
-        card_id = Catalog::CardSeason.where(id: card_season_id).pick(:card_id)
+        card_id = Catalog::Relations.card_seasons.where(id: card_season_id).pick(:card_id)
         step game_not_in(cards, card_id)
         step room_in(cards)
         slot = (Deck::SLOTS.to_a - cards.map(&:slot)).first
