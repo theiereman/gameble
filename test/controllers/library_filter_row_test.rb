@@ -55,6 +55,7 @@ class LibraryFilterRowTest < ActionDispatch::IntegrationTest
     assert_select "form.filters > a.filters__clear[hidden]"
     assert_select "form.filters > noscript"
     assert_select "[style]", false
+    assert_html_fixture "library_filters", "form.filters"
   end
 
   test "a player without goals has no Goals pastille; a visitor has Rarity and More alone" do

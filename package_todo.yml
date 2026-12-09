@@ -869,9 +869,7 @@ app/domains/catalog:
     - test/support/library_requests.rb
     - test/support/second_season.rb
     - test/system/card_detail_test.rb
-    - test/system/collection_set_test.rb
     - test/system/library_test.rb
-    - test/system/market_filters_test.rb
   "::Catalog::Set::KEY_FORMAT":
     violations:
     - privacy
@@ -924,9 +922,7 @@ app/domains/catalog:
     - test/support/library_requests.rb
     - test/support/second_season.rb
     - test/system/card_detail_test.rb
-    - test/system/collection_set_test.rb
     - test/system/library_test.rb
-    - test/system/market_filters_test.rb
   "::Catalog::SetNames":
     violations:
     - privacy
@@ -2423,7 +2419,6 @@ app/domains/game:
     - test/system/live_duel_test.rb
     - test/system/live_updates_test.rb
     - test/system/market_entrust_test.rb
-    - test/system/market_filters_test.rb
     - test/system/market_shop_test.rb
     - test/system/me_page_test.rb
     - test/system/menu_theme_picker_test.rb
@@ -3051,7 +3046,6 @@ app/domains/game:
     - test/domains/game/release_player_market_test.rb
     - test/domains/game/removal_aftermath_test.rb
     - test/jobs/wanted_card_notice_job_test.rb
-    - test/system/market_filters_test.rb
   "::Game::Market::SalePreview":
     violations:
     - privacy
@@ -3483,7 +3477,6 @@ app/domains/game:
     - test/domains/game/season_allocation_test.rb
     - test/domains/game/trade_accept_counter_expire_test.rb
     - test/support/second_season.rb
-    - test/system/library_test.rb
     - test/system/me_page_test.rb
   "::Game::ProfileVisit":
     violations:

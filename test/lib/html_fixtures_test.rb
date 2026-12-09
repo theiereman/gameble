@@ -6,6 +6,7 @@ class HtmlFixturesTest < ActiveSupport::TestCase
       <p>outside</p>
       <div data-controller="demo" data-demo-token-value="3Hk9xQ2mZpL7vB4nR8tWc5Yd">
         <form><input type="hidden" name="authenticity_token" value="abc123random"></form>
+        <time datetime="2026-12-09T19:33:41.654321Z"></time>
         <img src="/vite-test/assets/pixel-Dk3j9sLa.png" id="0a1b2c3d-0a1b-4c3d-8a1b-0a1b2c3d4e5f">
       </div>
     </body></html>
@@ -18,6 +19,7 @@ class HtmlFixturesTest < ActiveSupport::TestCase
     write_fixture("html_fixtures_demo", <<~EXPECTED)
       <div data-controller="demo" data-demo-token-value="TOKEN">
           <form><input type="hidden" name="authenticity_token" value="AUTHENTICITY_TOKEN"></form>
+          <time datetime="TIME"></time>
           <img src="/assets/pixel.png" id="UUID">
         </div>
     EXPECTED

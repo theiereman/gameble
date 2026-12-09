@@ -7,6 +7,7 @@ module HtmlFixtures
   DIRECTORY = Rails.root.join("test/frontend_fixtures")
   RECORD_TOKEN = /\b(?=[1-9A-HJ-NP-Za-km-z]*\d)[1-9A-HJ-NP-Za-km-z]{24}\b/
   UUID = /\b\h{8}-\h{4}-\h{4}-\h{4}-\h{12}\b/
+  ISO_TIME = /\b\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?Z\b/
   ASSET_PATH = %r{/vite(?:-test)?/assets/([\w-]+?)-[\w-]{8}(\.\w+)}
 
   def assert_html_fixture(name, selector, html: response.body)
@@ -29,6 +30,6 @@ module HtmlFixtures
   def normalise_html_fixture(root)
     root.css('input[name="authenticity_token"]').each { it["value"] = "AUTHENTICITY_TOKEN" }
     root.css("[data-csrf-token]").each { it["data-csrf-token"] = "AUTHENTICITY_TOKEN" }
-    root.to_html.gsub(ASSET_PATH, '/assets/\1\2').gsub(UUID, "UUID").gsub(RECORD_TOKEN, "TOKEN").rstrip + "\n"
+    root.to_html.gsub(ASSET_PATH, '/assets/\1\2').gsub(UUID, "UUID").gsub(ISO_TIME, "TIME").gsub(RECORD_TOKEN, "TOKEN").rstrip + "\n"
   end
 end

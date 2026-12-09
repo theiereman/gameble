@@ -65,6 +65,7 @@ class LibrarySetTest < ActionDispatch::IntegrationTest
     assert_select "title", "Horror · Collection · Gameble"
     assert_select "h1", 1
     assert_select "h1#set-album-heading.set-album__name[tabindex='-1'][data-set-album-target=heading]", "Horror"
+    assert_html_fixture "set_album", ".set-album"
     assert_select "header.set-album__header.panel--brackets"
     assert_select "p.top-bar__title", "Collection"
     assert_select "header.top-bar[data-screen-label=Set] .top-bar__start > a.top-bar__previous[data-controller=previous-screen]"

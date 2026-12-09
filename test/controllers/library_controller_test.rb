@@ -413,6 +413,7 @@ class LibraryControllerTest < ActionDispatch::IntegrationTest
     assert_select "div[hidden][data-controller=collection-seen][data-collection-seen-url-value='/fr/library/seen']" do |element|
       assert_equal latest.utc.iso8601(6), element.first["data-collection-seen-up-to-value"]
     end
+    assert_html_fixture "collection_seen", "[data-controller=collection-seen]"
 
     Game::MarkCollectionSeen.new.call(player:, up_to: latest)
     get library_cards_path(locale: :fr)

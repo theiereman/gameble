@@ -1,0 +1,162 @@
+import type { Application } from "@hotwired/stimulus"
+import { beforeEach, describe, expect, it, vi } from "vitest"
+import libraryFilters from "../../../test/frontend_fixtures/library_filters.html?raw"
+import marketFilters from "../../../test/frontend_fixtures/market_filters.html?raw"
+import { useFakeTimers } from "../test/fake_timers"
+import { mount } from "../test/mount"
+import CollectionFiltersController from "./collection_filters_controller"
+
+const mountFilters = (html: string) => mount(html, { "collection-filters": CollectionFiltersController })
+
+function submissions(): { count: number } {
+  const seen = { count: 0 }
+  document.querySelector("form")?.addEventListener("submit", (event) => {
+    event.preventDefault()
+    seen.count += 1
+  })
+  return seen
+}
+
+function chip(name: string, value: string): HTMLInputElement {
+  const box = document.querySelector<HTMLInputElement>(`input[name="${name}"][value="${value}"]`)
+  if (!box) throw new Error(`no chip ${name}=${value}`)
+  return box
+}
+
+function toggle(box: HTMLInputElement) {
+  box.checked = !box.checked
+  box.dispatchEvent(new Event("change", { bubbles: true }))
+}
+
+function type(field: HTMLInputElement, text: string) {
+  field.value = text
+  field.dispatchEvent(new Event("input", { bubbles: true }))
+}
+
+function pastille(name: string): HTMLElement {
+  const badge = document.querySelector<HTMLElement>(
+    `[data-collection-filters-target="pastilleCount"][data-groups~="${name}"]`,
+  )
+  if (!badge) throw new Error(`no pastille ${name}`)
+  return badge
+}
+
+const count = (name: string) => pastille(name).querySelector("[data-pastille-number]")?.textContent
+const clear = () => document.querySelector<HTMLElement>(".filters__clear")!
+
+// Stimulus' document-level actions do not fire under happy-dom, so the handler is called as the action would.
+function frameLoaded(id: string): Event {
+  const event = new Event("turbo:frame-load")
+  Object.defineProperty(event, "target", { value: document.getElementById(id) })
+  return event
+}
+
+describe("the library filter row", () => {
+  let application: Application
+
+  beforeEach(async () => {
+    useFakeTimers()
+    application = await mountFilters(libraryFilters)
+  })
+
+  it("counts a ticked chip on its pastille, shows Clear all and reloads the grid once", () => {
+    const sent = submissions()
+    expect(pastille("rarity").hidden).toBe(true)
+    expect(clear().hidden).toBe(true)
+
+    toggle(chip("rarity[]", "rare"))
+
+    expect(pastille("rarity").hidden).toBe(false)
+    expect(count("rarity")).toBe("1")
+    expect(clear().hidden).toBe(false)
+    expect(sent.count).toBe(1)
+  })
+
+  it("lets a state replace All, and falls back to All when the last one is unticked", () => {
+    toggle(chip("state[]", "owned"))
+    expect(chip("state[]", "all").checked).toBe(false)
+    expect(count("state")).toBe("1")
+
+    toggle(chip("state[]", "missing"))
+    expect(count("state")).toBe("2")
+
+    toggle(chip("state[]", "owned"))
+    toggle(chip("state[]", "missing"))
+    expect(chip("state[]", "all").checked).toBe(true)
+    expect(pastille("state").hidden).toBe(true)
+    expect(clear().hidden).toBe(true)
+  })
+
+  it("narrows by the search only once the typing pauses, and starts the pause over on each key", () => {
+    const sent = submissions()
+    const search = document.querySelector<HTMLInputElement>("#collection-search")!
+
+    type(search, "por")
+    expect(clear().hidden).toBe(false)
+    vi.advanceTimersByTime(200)
+    type(search, "portal")
+    vi.advanceTimersByTime(200)
+    expect(sent.count).toBe(0)
+
+    vi.advanceTimersByTime(50)
+    expect(sent.count).toBe(1)
+  })
+
+  it("does not search while an input method is composing", () => {
+    const sent = submissions()
+    const search = document.querySelector<HTMLInputElement>("#collection-search")!
+    search.value = "ポ"
+    search.dispatchEvent(new InputEvent("input", { bubbles: true, isComposing: true }))
+
+    vi.advanceTimersByTime(1000)
+
+    expect(sent.count).toBe(0)
+  })
+
+  it("copies the status of the reloaded grid into every filter sheet", () => {
+    document.body.insertAdjacentHTML(
+      "beforeend",
+      `<div id="collection-results"></div><p id="collection-results-status">3 cards shown.</p>`,
+    )
+
+    const form = document.querySelector("form")!
+    const controller = application.getControllerForElementAndIdentifier(
+      form,
+      "collection-filters",
+    ) as CollectionFiltersController
+    controller.resultsLoaded(frameLoaded("collection-results"))
+
+    const statuses = document.querySelectorAll('[data-collection-filters-target="sheetStatus"]')
+    expect(statuses.length).toBeGreaterThan(0)
+    for (const status of statuses) expect(status.textContent).toBe("3 cards shown.")
+  })
+})
+
+describe("the market filters", () => {
+  beforeEach(async () => {
+    useFakeTimers()
+    await mountFilters(marketFilters)
+  })
+
+  it("counts hiding one's own sales on More and reloads the listings, then drops the count again", () => {
+    const sent = submissions()
+    expect(pastille("mine").hidden).toBe(true)
+
+    toggle(chip("hide_mine", "1"))
+    expect(pastille("mine").hidden).toBe(false)
+    expect(count("mine")).toBe("1")
+
+    toggle(chip("hide_mine", "1"))
+    expect(pastille("mine").hidden).toBe(true)
+    expect(sent.count).toBe(2)
+  })
+
+  it("counts the wanted chip on More", () => {
+    const sent = submissions()
+
+    toggle(chip("wanted", "1"))
+
+    expect(count("mine")).toBe("1")
+    expect(sent.count).toBe(1)
+  })
+})
