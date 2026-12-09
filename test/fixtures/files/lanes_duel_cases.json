@@ -1,0 +1,379 @@
+{
+  "values": {
+    "version": 3, "roles": [ "challenger", "opponent" ], "lanes": 3, "turns": 4, "hand": 4, "most_cards_a_turn": 3, "lane_places": 3,
+    "deck_sizes": { "min": 8, "max": 12 }, "deck_budget": 85, "turn_budgets": [ 20, 20, 21, 21 ], "defence_prices": [ 1, 2, 4, 5, 6 ], "defence_weight": 2,
+    "empty_turns_that_lose": {
+      "live": { "count": 2, "in_a_row": true }, "practice": { "count": 2, "in_a_row": true }, "deferred": { "count": 2, "in_a_row": false }
+    },
+    "endings": [ "points", "absence", "removed" ],
+    "refusals": [ "no_card", "too_many_cards", "card_not_in_hand", "lane_full", "over_turn_budget" ]
+  },
+  "prices": [
+    { "attack": 1, "defence": 1, "cost": 2 },
+    { "attack": 1, "defence": 2, "cost": 3 },
+    { "attack": 1, "defence": 3, "cost": 5 },
+    { "attack": 1, "defence": 4, "cost": 6 },
+    { "attack": 1, "defence": 5, "cost": 7 },
+    { "attack": 2, "defence": 1, "cost": 3 },
+    { "attack": 2, "defence": 2, "cost": 4 },
+    { "attack": 2, "defence": 3, "cost": 6 },
+    { "attack": 2, "defence": 4, "cost": 7 },
+    { "attack": 2, "defence": 5, "cost": 8 },
+    { "attack": 3, "defence": 1, "cost": 4 },
+    { "attack": 3, "defence": 2, "cost": 5 },
+    { "attack": 3, "defence": 3, "cost": 7 },
+    { "attack": 3, "defence": 4, "cost": 8 },
+    { "attack": 3, "defence": 5, "cost": 9 },
+    { "attack": 4, "defence": 1, "cost": 5 },
+    { "attack": 4, "defence": 2, "cost": 6 },
+    { "attack": 4, "defence": 3, "cost": 8 },
+    { "attack": 4, "defence": 4, "cost": 9 },
+    { "attack": 4, "defence": 5, "cost": 10 },
+    { "attack": 5, "defence": 1, "cost": 6 },
+    { "attack": 5, "defence": 2, "cost": 7 },
+    { "attack": 5, "defence": 3, "cost": 9 },
+    { "attack": 5, "defence": 4, "cost": 10 },
+    { "attack": 5, "defence": 5, "cost": 11 },
+    { "attack": 6, "defence": 1, "cost": 7 },
+    { "attack": 6, "defence": 2, "cost": 8 },
+    { "attack": 6, "defence": 3, "cost": 10 },
+    { "attack": 6, "defence": 4, "cost": 11 },
+    { "attack": 6, "defence": 5, "cost": 12 },
+    { "attack": 7, "defence": 1, "cost": 8 },
+    { "attack": 7, "defence": 2, "cost": 9 },
+    { "attack": 7, "defence": 3, "cost": 11 },
+    { "attack": 7, "defence": 4, "cost": 12 },
+    { "attack": 7, "defence": 5, "cost": 13 },
+    { "attack": 8, "defence": 1, "cost": 9 },
+    { "attack": 8, "defence": 2, "cost": 10 },
+    { "attack": 8, "defence": 3, "cost": 12 },
+    { "attack": 8, "defence": 4, "cost": 13 },
+    { "attack": 8, "defence": 5, "cost": 14 },
+    { "attack": 9, "defence": 1, "cost": 10 },
+    { "attack": 9, "defence": 2, "cost": 11 },
+    { "attack": 9, "defence": 3, "cost": 13 },
+    { "attack": 9, "defence": 4, "cost": 14 },
+    { "attack": 9, "defence": 5, "cost": 15 },
+    { "attack": 10, "defence": 1, "cost": 11 },
+    { "attack": 10, "defence": 2, "cost": 12 },
+    { "attack": 10, "defence": 3, "cost": 14 },
+    { "attack": 10, "defence": 4, "cost": 15 },
+    { "attack": 10, "defence": 5, "cost": 16 }
+  ],
+  "turns": [
+    {
+      "name": "a fresh turn 1 with three cards across lanes",
+      "challenger": [ { "attack": 5, "defence": 2 }, { "attack": 3, "defence": 1 }, { "attack": 4, "defence": 3 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 } ],
+      "opponent": [ { "attack": 2, "defence": 3 }, { "attack": 2, "defence": 4 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 } ],
+      "reveals": [
+        {
+          "placements": { "challenger": [ { "card": 0, "lane": 1 }, { "card": 1, "lane": 2 }, { "card": 2, "lane": 3 } ], "opponent": [ { "card": 0, "lane": 1 }, { "card": 1, "lane": 3 } ] },
+          "lanes": [
+            { "attack": { "challenger": 5, "opponent": 2 }, "defence": { "challenger": 4, "opponent": 6 }, "dealt": { "challenger": 0, "opponent": 0 },
+              "wear": { "challenger": [ { "card": 0, "before": 4, "after": 2 } ], "opponent": [ { "card": 0, "before": 6, "after": 1 } ] } },
+            { "attack": { "challenger": 3, "opponent": 0 }, "defence": { "challenger": 2, "opponent": 0 }, "dealt": { "challenger": 3, "opponent": 0 },
+              "wear": { "challenger": [ { "card": 1, "before": 2, "after": 2 } ], "opponent": [] } },
+            { "attack": { "challenger": 4, "opponent": 2 }, "defence": { "challenger": 6, "opponent": 8 }, "dealt": { "challenger": 0, "opponent": 0 },
+              "wear": { "challenger": [ { "card": 2, "before": 6, "after": 4 } ], "opponent": [ { "card": 1, "before": 8, "after": 4 } ] } }
+          ]
+        }
+      ],
+      "scores": { "challenger": 3, "opponent": 0 },
+      "cards_out": { "challenger": [], "opponent": [] },
+      "empty_turns": { "challenger": [], "opponent": [] }
+    },
+    {
+      "name": "a blow shared by three cards round robin, skipping a card at 0",
+      "challenger": [ { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 2 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 } ],
+      "opponent": [ { "attack": 7, "defence": 2 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 } ],
+      "reveals": [
+        {
+          "placements": { "challenger": [ { "card": 0, "lane": 1 }, { "card": 1, "lane": 1 }, { "card": 2, "lane": 1 } ], "opponent": [ { "card": 0, "lane": 1 } ] },
+          "lanes": [
+            { "attack": { "challenger": 3, "opponent": 7 }, "defence": { "challenger": 8, "opponent": 4 }, "dealt": { "challenger": 0, "opponent": 0 },
+              "wear": { "challenger": [ { "card": 0, "before": 2, "after": 0 }, { "card": 1, "before": 4, "after": 1 }, { "card": 2, "before": 2, "after": 0 } ], "opponent": [ { "card": 0, "before": 4, "after": 1 } ] } },
+            { "attack": { "challenger": 0, "opponent": 0 }, "defence": { "challenger": 0, "opponent": 0 }, "dealt": { "challenger": 0, "opponent": 0 },
+              "wear": { "challenger": [], "opponent": [] } },
+            { "attack": { "challenger": 0, "opponent": 0 }, "defence": { "challenger": 0, "opponent": 0 }, "dealt": { "challenger": 0, "opponent": 0 },
+              "wear": { "challenger": [], "opponent": [] } }
+          ]
+        }
+      ],
+      "scores": { "challenger": 0, "opponent": 0 },
+      "cards_out": { "challenger": [ 0, 2 ], "opponent": [] },
+      "empty_turns": { "challenger": [], "opponent": [] }
+    },
+    {
+      "name": "a blow shared from the first card placed, which goes out first",
+      "challenger": [ { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 2 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 } ],
+      "opponent": [ { "attack": 3, "defence": 2 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 } ],
+      "reveals": [
+        {
+          "placements": { "challenger": [ { "card": 0, "lane": 1 }, { "card": 1, "lane": 1 } ], "opponent": [ { "card": 0, "lane": 1 } ] },
+          "lanes": [
+            { "attack": { "challenger": 2, "opponent": 3 }, "defence": { "challenger": 6, "opponent": 4 }, "dealt": { "challenger": 0, "opponent": 0 },
+              "wear": { "challenger": [ { "card": 0, "before": 2, "after": 0 }, { "card": 1, "before": 4, "after": 3 } ], "opponent": [ { "card": 0, "before": 4, "after": 2 } ] } },
+            { "attack": { "challenger": 0, "opponent": 0 }, "defence": { "challenger": 0, "opponent": 0 }, "dealt": { "challenger": 0, "opponent": 0 },
+              "wear": { "challenger": [], "opponent": [] } },
+            { "attack": { "challenger": 0, "opponent": 0 }, "defence": { "challenger": 0, "opponent": 0 }, "dealt": { "challenger": 0, "opponent": 0 },
+              "wear": { "challenger": [], "opponent": [] } }
+          ]
+        }
+      ],
+      "scores": { "challenger": 0, "opponent": 0 },
+      "cards_out": { "challenger": [ 0 ], "opponent": [] },
+      "empty_turns": { "challenger": [], "opponent": [] }
+    },
+    {
+      "name": "two sides wear each other and a card goes out",
+      "challenger": [ { "attack": 6, "defence": 2 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 } ],
+      "opponent": [ { "attack": 5, "defence": 4 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 } ],
+      "reveals": [
+        {
+          "placements": { "challenger": [ { "card": 0, "lane": 2 } ], "opponent": [ { "card": 0, "lane": 2 } ] },
+          "lanes": [
+            { "attack": { "challenger": 0, "opponent": 0 }, "defence": { "challenger": 0, "opponent": 0 }, "dealt": { "challenger": 0, "opponent": 0 },
+              "wear": { "challenger": [], "opponent": [] } },
+            { "attack": { "challenger": 6, "opponent": 5 }, "defence": { "challenger": 4, "opponent": 8 }, "dealt": { "challenger": 0, "opponent": 1 },
+              "wear": { "challenger": [ { "card": 0, "before": 4, "after": 0 } ], "opponent": [ { "card": 0, "before": 8, "after": 2 } ] } },
+            { "attack": { "challenger": 0, "opponent": 0 }, "defence": { "challenger": 0, "opponent": 0 }, "dealt": { "challenger": 0, "opponent": 0 },
+              "wear": { "challenger": [], "opponent": [] } }
+          ]
+        }
+      ],
+      "scores": { "challenger": 0, "opponent": 1 },
+      "cards_out": { "challenger": [ 0 ], "opponent": [] },
+      "empty_turns": { "challenger": [], "opponent": [] }
+    },
+    {
+      "name": "both sides deal points in the same lane",
+      "challenger": [ { "attack": 8, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 } ],
+      "opponent": [ { "attack": 7, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 } ],
+      "reveals": [
+        {
+          "placements": { "challenger": [ { "card": 0, "lane": 2 } ], "opponent": [ { "card": 0, "lane": 2 } ] },
+          "lanes": [
+            { "attack": { "challenger": 0, "opponent": 0 }, "defence": { "challenger": 0, "opponent": 0 }, "dealt": { "challenger": 0, "opponent": 0 },
+              "wear": { "challenger": [], "opponent": [] } },
+            { "attack": { "challenger": 8, "opponent": 7 }, "defence": { "challenger": 2, "opponent": 2 }, "dealt": { "challenger": 6, "opponent": 5 },
+              "wear": { "challenger": [ { "card": 0, "before": 2, "after": 0 } ], "opponent": [ { "card": 0, "before": 2, "after": 0 } ] } },
+            { "attack": { "challenger": 0, "opponent": 0 }, "defence": { "challenger": 0, "opponent": 0 }, "dealt": { "challenger": 0, "opponent": 0 },
+              "wear": { "challenger": [], "opponent": [] } }
+          ]
+        }
+      ],
+      "scores": { "challenger": 6, "opponent": 5 },
+      "cards_out": { "challenger": [ 0 ], "opponent": [ 0 ] },
+      "empty_turns": { "challenger": [], "opponent": [] }
+    },
+    {
+      "name": "a worn card carried into a later turn",
+      "challenger": [ { "attack": 4, "defence": 3 }, { "attack": 2, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 } ],
+      "opponent": [ { "attack": 3, "defence": 2 }, { "attack": 4, "defence": 2 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 } ],
+      "reveals": [
+        {
+          "placements": { "challenger": [ { "card": 0, "lane": 1 } ], "opponent": [ { "card": 0, "lane": 1 } ] },
+          "lanes": [
+            { "attack": { "challenger": 4, "opponent": 3 }, "defence": { "challenger": 6, "opponent": 4 }, "dealt": { "challenger": 0, "opponent": 0 },
+              "wear": { "challenger": [ { "card": 0, "before": 6, "after": 3 } ], "opponent": [ { "card": 0, "before": 4, "after": 0 } ] } },
+            { "attack": { "challenger": 0, "opponent": 0 }, "defence": { "challenger": 0, "opponent": 0 }, "dealt": { "challenger": 0, "opponent": 0 },
+              "wear": { "challenger": [], "opponent": [] } },
+            { "attack": { "challenger": 0, "opponent": 0 }, "defence": { "challenger": 0, "opponent": 0 }, "dealt": { "challenger": 0, "opponent": 0 },
+              "wear": { "challenger": [], "opponent": [] } }
+          ]
+        },
+        {
+          "placements": { "challenger": [ { "card": 1, "lane": 1 } ], "opponent": [ { "card": 1, "lane": 1 } ] },
+          "lanes": [
+            { "attack": { "challenger": 6, "opponent": 4 }, "defence": { "challenger": 5, "opponent": 4 }, "dealt": { "challenger": 2, "opponent": 0 },
+              "wear": { "challenger": [ { "card": 0, "before": 3, "after": 1 }, { "card": 1, "before": 2, "after": 0 } ], "opponent": [ { "card": 1, "before": 4, "after": 0 } ] } },
+            { "attack": { "challenger": 0, "opponent": 0 }, "defence": { "challenger": 0, "opponent": 0 }, "dealt": { "challenger": 0, "opponent": 0 },
+              "wear": { "challenger": [], "opponent": [] } },
+            { "attack": { "challenger": 0, "opponent": 0 }, "defence": { "challenger": 0, "opponent": 0 }, "dealt": { "challenger": 0, "opponent": 0 },
+              "wear": { "challenger": [], "opponent": [] } }
+          ]
+        }
+      ],
+      "scores": { "challenger": 2, "opponent": 0 },
+      "cards_out": { "challenger": [ 1 ], "opponent": [ 0, 1 ] },
+      "empty_turns": { "challenger": [], "opponent": [] }
+    },
+    {
+      "name": "a lane where ATQ does not pass DEF",
+      "challenger": [ { "attack": 3, "defence": 4 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 } ],
+      "opponent": [ { "attack": 5, "defence": 3 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 } ],
+      "reveals": [
+        {
+          "placements": { "challenger": [ { "card": 0, "lane": 3 } ], "opponent": [ { "card": 0, "lane": 3 } ] },
+          "lanes": [
+            { "attack": { "challenger": 0, "opponent": 0 }, "defence": { "challenger": 0, "opponent": 0 }, "dealt": { "challenger": 0, "opponent": 0 },
+              "wear": { "challenger": [], "opponent": [] } },
+            { "attack": { "challenger": 0, "opponent": 0 }, "defence": { "challenger": 0, "opponent": 0 }, "dealt": { "challenger": 0, "opponent": 0 },
+              "wear": { "challenger": [], "opponent": [] } },
+            { "attack": { "challenger": 3, "opponent": 5 }, "defence": { "challenger": 8, "opponent": 6 }, "dealt": { "challenger": 0, "opponent": 0 },
+              "wear": { "challenger": [ { "card": 0, "before": 8, "after": 3 } ], "opponent": [ { "card": 0, "before": 6, "after": 3 } ] } }
+          ]
+        }
+      ],
+      "scores": { "challenger": 0, "opponent": 0 },
+      "cards_out": { "challenger": [], "opponent": [] },
+      "empty_turns": { "challenger": [], "opponent": [] }
+    },
+    {
+      "name": "an empty turn is struck like any other",
+      "challenger": [ { "attack": 4, "defence": 2 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 } ],
+      "opponent": [ { "attack": 3, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 } ],
+      "reveals": [
+        {
+          "placements": { "challenger": [ { "card": 0, "lane": 1 } ], "opponent": null },
+          "lanes": [
+            { "attack": { "challenger": 4, "opponent": 0 }, "defence": { "challenger": 4, "opponent": 0 }, "dealt": { "challenger": 4, "opponent": 0 },
+              "wear": { "challenger": [ { "card": 0, "before": 4, "after": 4 } ], "opponent": [] } },
+            { "attack": { "challenger": 0, "opponent": 0 }, "defence": { "challenger": 0, "opponent": 0 }, "dealt": { "challenger": 0, "opponent": 0 },
+              "wear": { "challenger": [], "opponent": [] } },
+            { "attack": { "challenger": 0, "opponent": 0 }, "defence": { "challenger": 0, "opponent": 0 }, "dealt": { "challenger": 0, "opponent": 0 },
+              "wear": { "challenger": [], "opponent": [] } }
+          ]
+        },
+        {
+          "placements": { "challenger": null, "opponent": [ { "card": 0, "lane": 1 } ] },
+          "lanes": [
+            { "attack": { "challenger": 4, "opponent": 3 }, "defence": { "challenger": 4, "opponent": 2 }, "dealt": { "challenger": 2, "opponent": 0 },
+              "wear": { "challenger": [ { "card": 0, "before": 4, "after": 1 } ], "opponent": [ { "card": 0, "before": 2, "after": 0 } ] } },
+            { "attack": { "challenger": 0, "opponent": 0 }, "defence": { "challenger": 0, "opponent": 0 }, "dealt": { "challenger": 0, "opponent": 0 },
+              "wear": { "challenger": [], "opponent": [] } },
+            { "attack": { "challenger": 0, "opponent": 0 }, "defence": { "challenger": 0, "opponent": 0 }, "dealt": { "challenger": 0, "opponent": 0 },
+              "wear": { "challenger": [], "opponent": [] } }
+          ]
+        }
+      ],
+      "scores": { "challenger": 6, "opponent": 0 },
+      "cards_out": { "challenger": [], "opponent": [ 0 ] },
+      "empty_turns": { "challenger": [ 2 ], "opponent": [ 1 ] }
+    }
+  ],
+  "refusals": [
+    {
+      "name": "three cards within the budget",
+      "challenger": [ { "attack": 1, "defence": 5 }, { "attack": 1, "defence": 5 }, { "attack": 1, "defence": 5 }, { "attack": 2, "defence": 1 }, { "attack": 10, "defence": 5 }, { "attack": 9, "defence": 4 }, { "attack": 1, "defence": 1 }, { "attack": 3, "defence": 2 } ],
+      "opponent": [ { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 } ],
+      "placements": [],
+      "turn": 1, "lanes": [ [], [], [] ], "hand": [ 0, 1, 2, 3 ],
+      "placement": [ { "card": 0, "lane": 1 }, { "card": 1, "lane": 2 }, { "card": 3, "lane": 3 } ],
+      "refusal": null
+    },
+    {
+      "name": "no card while a card fits a lane",
+      "challenger": [ { "attack": 1, "defence": 5 }, { "attack": 1, "defence": 5 }, { "attack": 1, "defence": 5 }, { "attack": 2, "defence": 1 }, { "attack": 10, "defence": 5 }, { "attack": 9, "defence": 4 }, { "attack": 1, "defence": 1 }, { "attack": 3, "defence": 2 } ],
+      "opponent": [ { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 } ],
+      "placements": [],
+      "turn": 1, "lanes": [ [], [], [] ], "hand": [ 0, 1, 2, 3 ],
+      "placement": [],
+      "refusal": "no_card"
+    },
+    {
+      "name": "a fourth card",
+      "challenger": [ { "attack": 1, "defence": 5 }, { "attack": 1, "defence": 5 }, { "attack": 1, "defence": 5 }, { "attack": 2, "defence": 1 }, { "attack": 10, "defence": 5 }, { "attack": 9, "defence": 4 }, { "attack": 1, "defence": 1 }, { "attack": 3, "defence": 2 } ],
+      "opponent": [ { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 } ],
+      "placements": [],
+      "turn": 1, "lanes": [ [], [], [] ], "hand": [ 0, 1, 2, 3 ],
+      "placement": [ { "card": 0, "lane": 1 }, { "card": 1, "lane": 1 }, { "card": 2, "lane": 2 }, { "card": 3, "lane": 3 } ],
+      "refusal": "too_many_cards"
+    },
+    {
+      "name": "a fourth card before a card not in hand",
+      "challenger": [ { "attack": 1, "defence": 5 }, { "attack": 1, "defence": 5 }, { "attack": 1, "defence": 5 }, { "attack": 2, "defence": 1 }, { "attack": 10, "defence": 5 }, { "attack": 9, "defence": 4 }, { "attack": 1, "defence": 1 }, { "attack": 3, "defence": 2 } ],
+      "opponent": [ { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 } ],
+      "placements": [],
+      "turn": 1, "lanes": [ [], [], [] ], "hand": [ 0, 1, 2, 3 ],
+      "placement": [ { "card": 0, "lane": 1 }, { "card": 1, "lane": 1 }, { "card": 2, "lane": 2 }, { "card": 7, "lane": 3 } ],
+      "refusal": "too_many_cards"
+    },
+    {
+      "name": "a card not in hand",
+      "challenger": [ { "attack": 1, "defence": 5 }, { "attack": 1, "defence": 5 }, { "attack": 1, "defence": 5 }, { "attack": 2, "defence": 1 }, { "attack": 10, "defence": 5 }, { "attack": 9, "defence": 4 }, { "attack": 1, "defence": 1 }, { "attack": 3, "defence": 2 } ],
+      "opponent": [ { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 } ],
+      "placements": [],
+      "turn": 1, "lanes": [ [], [], [] ], "hand": [ 0, 1, 2, 3 ],
+      "placement": [ { "card": 4, "lane": 1 } ],
+      "refusal": "card_not_in_hand"
+    },
+    {
+      "name": "the same card twice",
+      "challenger": [ { "attack": 1, "defence": 5 }, { "attack": 1, "defence": 5 }, { "attack": 1, "defence": 5 }, { "attack": 2, "defence": 1 }, { "attack": 10, "defence": 5 }, { "attack": 9, "defence": 4 }, { "attack": 1, "defence": 1 }, { "attack": 3, "defence": 2 } ],
+      "opponent": [ { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 } ],
+      "placements": [],
+      "turn": 1, "lanes": [ [], [], [] ], "hand": [ 0, 1, 2, 3 ],
+      "placement": [ { "card": 3, "lane": 1 }, { "card": 3, "lane": 2 } ],
+      "refusal": "card_not_in_hand"
+    },
+    {
+      "name": "a lane outside 1 to 3",
+      "challenger": [ { "attack": 1, "defence": 5 }, { "attack": 1, "defence": 5 }, { "attack": 1, "defence": 5 }, { "attack": 2, "defence": 1 }, { "attack": 10, "defence": 5 }, { "attack": 9, "defence": 4 }, { "attack": 1, "defence": 1 }, { "attack": 3, "defence": 2 } ],
+      "opponent": [ { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 } ],
+      "placements": [],
+      "turn": 1, "lanes": [ [], [], [] ], "hand": [ 0, 1, 2, 3 ],
+      "placement": [ { "card": 3, "lane": 4 } ],
+      "refusal": "lane_full"
+    },
+    {
+      "name": "a cost of 21 on turn 1",
+      "challenger": [ { "attack": 1, "defence": 5 }, { "attack": 1, "defence": 5 }, { "attack": 1, "defence": 5 }, { "attack": 2, "defence": 1 }, { "attack": 10, "defence": 5 }, { "attack": 9, "defence": 4 }, { "attack": 1, "defence": 1 }, { "attack": 3, "defence": 2 } ],
+      "opponent": [ { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 } ],
+      "placements": [],
+      "turn": 1, "lanes": [ [], [], [] ], "hand": [ 0, 1, 2, 3 ],
+      "placement": [ { "card": 0, "lane": 1 }, { "card": 1, "lane": 2 }, { "card": 2, "lane": 3 } ],
+      "refusal": "over_turn_budget"
+    },
+    {
+      "name": "a fourth card in a lane holding 3",
+      "challenger": [ { "attack": 1, "defence": 5 }, { "attack": 1, "defence": 5 }, { "attack": 1, "defence": 5 }, { "attack": 2, "defence": 1 }, { "attack": 10, "defence": 5 }, { "attack": 9, "defence": 4 }, { "attack": 1, "defence": 1 }, { "attack": 3, "defence": 2 } ],
+      "opponent": [ { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 } ],
+      "placements": [
+        { "challenger": [ { "card": 0, "lane": 2 }, { "card": 1, "lane": 2 } ], "opponent": [ { "card": 0, "lane": 1 } ] },
+        { "challenger": [ { "card": 2, "lane": 2 } ], "opponent": [ { "card": 1, "lane": 1 } ] }
+      ],
+      "turn": 3, "lanes": [ [], [ 0, 1, 2 ], [] ], "hand": [ 3, 4, 5, 6 ],
+      "placement": [ { "card": 3, "lane": 2 } ],
+      "refusal": "lane_full"
+    },
+    {
+      "name": "a cost of 21 on turn 3",
+      "challenger": [ { "attack": 1, "defence": 5 }, { "attack": 1, "defence": 5 }, { "attack": 1, "defence": 5 }, { "attack": 2, "defence": 1 }, { "attack": 10, "defence": 5 }, { "attack": 9, "defence": 4 }, { "attack": 1, "defence": 1 }, { "attack": 3, "defence": 2 } ],
+      "opponent": [ { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 } ],
+      "placements": [
+        { "challenger": [ { "card": 0, "lane": 2 }, { "card": 1, "lane": 2 } ], "opponent": [ { "card": 0, "lane": 1 } ] },
+        { "challenger": [ { "card": 2, "lane": 2 } ], "opponent": [ { "card": 1, "lane": 1 } ] }
+      ],
+      "turn": 3, "lanes": [ [], [ 0, 1, 2 ], [] ], "hand": [ 3, 4, 5, 6 ],
+      "placement": [ { "card": 4, "lane": 1 }, { "card": 3, "lane": 3 }, { "card": 6, "lane": 1 } ],
+      "refusal": null
+    },
+    {
+      "name": "no card when the three lanes hold 3",
+      "challenger": [ { "attack": 1, "defence": 2 }, { "attack": 1, "defence": 2 }, { "attack": 1, "defence": 2 }, { "attack": 1, "defence": 2 }, { "attack": 1, "defence": 2 }, { "attack": 1, "defence": 2 }, { "attack": 1, "defence": 2 }, { "attack": 1, "defence": 2 }, { "attack": 1, "defence": 2 }, { "attack": 1, "defence": 2 }, { "attack": 1, "defence": 2 }, { "attack": 1, "defence": 2 } ],
+      "opponent": [ { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 } ],
+      "placements": [
+        { "challenger": [ { "card": 0, "lane": 1 }, { "card": 1, "lane": 2 }, { "card": 2, "lane": 3 } ], "opponent": [ { "card": 0, "lane": 1 } ] },
+        { "challenger": [ { "card": 3, "lane": 1 }, { "card": 4, "lane": 2 }, { "card": 5, "lane": 3 } ], "opponent": [ { "card": 1, "lane": 1 } ] },
+        { "challenger": [ { "card": 6, "lane": 1 }, { "card": 7, "lane": 2 }, { "card": 8, "lane": 3 } ], "opponent": [ { "card": 2, "lane": 1 } ] }
+      ],
+      "turn": 4, "lanes": [ [ 0, 3, 6 ], [ 1, 4, 7 ], [ 2, 5, 8 ] ], "hand": [ 9, 10, 11 ],
+      "placement": [],
+      "refusal": null
+    },
+    {
+      "name": "a card when the three lanes hold 3",
+      "challenger": [ { "attack": 1, "defence": 2 }, { "attack": 1, "defence": 2 }, { "attack": 1, "defence": 2 }, { "attack": 1, "defence": 2 }, { "attack": 1, "defence": 2 }, { "attack": 1, "defence": 2 }, { "attack": 1, "defence": 2 }, { "attack": 1, "defence": 2 }, { "attack": 1, "defence": 2 }, { "attack": 1, "defence": 2 }, { "attack": 1, "defence": 2 }, { "attack": 1, "defence": 2 } ],
+      "opponent": [ { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 }, { "attack": 1, "defence": 1 } ],
+      "placements": [
+        { "challenger": [ { "card": 0, "lane": 1 }, { "card": 1, "lane": 2 }, { "card": 2, "lane": 3 } ], "opponent": [ { "card": 0, "lane": 1 } ] },
+        { "challenger": [ { "card": 3, "lane": 1 }, { "card": 4, "lane": 2 }, { "card": 5, "lane": 3 } ], "opponent": [ { "card": 1, "lane": 1 } ] },
+        { "challenger": [ { "card": 6, "lane": 1 }, { "card": 7, "lane": 2 }, { "card": 8, "lane": 3 } ], "opponent": [ { "card": 2, "lane": 1 } ] }
+      ],
+      "turn": 4, "lanes": [ [ 0, 3, 6 ], [ 1, 4, 7 ], [ 2, 5, 8 ] ], "hand": [ 9, 10, 11 ],
+      "placement": [ { "card": 9, "lane": 1 } ],
+      "refusal": "lane_full"
+    }
+  ]
+}
