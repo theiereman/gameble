@@ -4,33 +4,32 @@ module Game
     module SellableCopies
       Copy = Data.define(:ref, :card, :free, :reserved)
 
-      FROM = <<~SQL.squish.freeze
+      def self.from_sql
+        <<~SQL.squish
           FROM game_holdings
-          JOIN catalog_card_seasons ON catalog_card_seasons.id = game_holdings.card_season_id
-          JOIN catalog_seasons ON catalog_seasons.id = catalog_card_seasons.season_id
-          JOIN catalog_cards ON catalog_cards.id = catalog_card_seasons.card_id
-          JOIN catalog_card_texts localised ON localised.card_id = catalog_cards.id AND localised.locale = :locale
-          LEFT JOIN catalog_card_texts fallback ON fallback.card_id = catalog_cards.id AND fallback.locale = 'en'
+          #{EditionJoins.editions} #{EditionJoins.titles(localised: "JOIN")}
          WHERE game_holdings.player_id = :player_id
            AND game_holdings.quantity > game_holdings.reserved
-           AND catalog_card_seasons.rarity IN (:sold_tiers)
-           AND (CAST(:card_slug AS text) IS NULL OR catalog_cards.slug = :card_slug)
-      SQL
+           AND editions.rarity IN (:sold_tiers)
+           AND (CAST(:card_slug AS text) IS NULL OR cards.slug = :card_slug)
+        SQL
+      end
+      private_class_method :from_sql
 
       SELECT = <<~SQL.squish.freeze
-        SELECT catalog_card_seasons.id, game_holdings.quantity - game_holdings.reserved AS free, game_holdings.reserved
+        SELECT editions.id, game_holdings.quantity - game_holdings.reserved AS free, game_holdings.reserved
       SQL
 
       ORDER = <<~SQL.squish.freeze
-        ORDER BY catalog_card_seasons.rarity DESC, catalog_seasons.number, localised.title COLLATE "C",
-                 (catalog_cards.slug || ':' || catalog_seasons.number) COLLATE "C"
+        ORDER BY editions.rarity DESC, editions.season_number, localised.title COLLATE "C",
+                 (cards.slug || ':' || editions.season_number) COLLATE "C"
       SQL
 
       # One page of the copies the filter keeps; `refs` keeps only those editions.
       def self.call(player, locale: I18n.locale, card_slug: nil, filter: CopyFilter.none, refs: nil, offset: 0, limit: nil)
         return [] if refs&.empty?
 
-        sql = [ SELECT, FROM, filter.conditions, (refs && "AND catalog_card_seasons.id IN (:ids)"), ORDER, (limit && "LIMIT :limit OFFSET :offset") ].compact.join(" ")
+        sql = [ SELECT, from_sql, filter.conditions, (refs && "AND editions.id IN (:ids)"), ORDER, (limit && "LIMIT :limit OFFSET :offset") ].compact.join(" ")
         binds = { player_id: player.id, locale: locale.to_s, card_slug:, sold_tiers: SoldRarities.tiers, ids: refs && EntrustableCopies.resolve(refs).values, limit:, offset:,
           **filter.binds }
         rows = Holding.connection.select_rows(Holding.sanitize_sql_array([ sql, binds ]), "Game::Market::SellableCopies")
@@ -42,7 +41,7 @@ module Game
       end
 
       def self.count(player, locale: I18n.locale, card_slug: nil, filter: CopyFilter.none)
-        sql = [ "SELECT COUNT(*)", FROM, filter.conditions ].join(" ")
+        sql = [ "SELECT COUNT(*)", from_sql, filter.conditions ].join(" ")
         binds = { player_id: player.id, locale: locale.to_s, card_slug:, sold_tiers: SoldRarities.tiers, **filter.binds }
         Holding.connection.select_value(Holding.sanitize_sql_array([ sql, binds ]), "Game::Market::SellableCopies").to_i
       end

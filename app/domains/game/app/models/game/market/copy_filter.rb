@@ -21,12 +21,12 @@ module Game
 
       def narrowing? = count.positive? || query.present?
 
-      # Conditions on a list of holdings joined to their card texts as `localised` and `fallback`.
+      # Conditions on a list of holdings joined as Market::EditionJoins lists them.
       def conditions
         [ ("AND (#{format(FOLDED, "localised.title")} LIKE :pattern OR #{format(FOLDED, "fallback.title")} LIKE :pattern)" if query.present?),
-          ("AND catalog_card_seasons.rarity IN (:tiers)" if rarities.any?),
+          ("AND editions.rarity IN (:tiers)" if rarities.any?),
           ("AND game_holdings.quantity >= 2" if doubles), ("AND game_holdings.quantity >= 3" if triples),
-          ("AND catalog_card_seasons.id IN (:wanted_ids)" if wanted?) ].compact.join(" ")
+          ("AND editions.id IN (:wanted_ids)" if wanted?) ].compact.join(" ")
       end
 
       def binds

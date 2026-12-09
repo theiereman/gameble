@@ -18,6 +18,13 @@ module Catalog
     scope :with_season_number, -> { joins(:season).select("catalog_seasons.number AS season_number") }
     scope :of_published_seasons, -> { joins(:season).where(catalog_seasons: { status: "published" }) }
     scope :left_joined_by_card, ->(sql, as:) { joins("LEFT JOIN (#{sql}) #{as} ON #{as}.card_id = #{table_name}.card_id") }
+    scope :with_slug, -> { joins(:card).select("catalog_cards.slug AS slug") }
+    scope :of_slugs, ->(slugs) { joins(:card).where(catalog_cards: { slug: slugs }) }
+    scope :of_season_numbers, ->(numbers) { joins(:season).where(catalog_seasons: { number: numbers }) }
+    scope :matching_text, lambda { |locale, pattern|
+      where(card_id: CardText.in_locale(locale).where("title ILIKE ?", pattern).select(:card_id))
+        .or(where(card_id: Card.where("publisher ILIKE ?", pattern).select(:id)))
+    }
     scope :of_season, ->(season_id) { where(season_id:) }
 
     validates :prestige_score, numericality: true

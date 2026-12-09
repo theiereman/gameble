@@ -10,12 +10,13 @@ module Game
       WANTED_PLACES = 10
       RARE_PLACES = 10
       # WANTED stands for the players who want cards, filled in once bound.
-      LIST_SQL = <<~SQL.squish.freeze
+      def self.list_sql
+        <<~SQL.squish
         WITH pool AS (
           SELECT picked.id AS card_season_id, picked.rarity, md5(picked.id::text || :seed) AS shuffle,
             (SELECT COUNT(DISTINCT wanted.player_id) FROM (WANTED) wanted
               WHERE wanted.card_id = picked.card_id AND (wanted.reason = 'goal' OR picked.rarity = ANY(wanted.rarities))) AS seekers
-          FROM catalog_card_seasons picked
+          FROM (#{Catalog::CardSeason.facts.to_sql}) picked
           WHERE picked.rarity IN (:tiers) AND picked.id IN (
             SELECT card_season_id FROM game_market_archive_stocks
             UNION SELECT card_season_id FROM game_market_archive_withdrawals WHERE created_at >= :week)
@@ -32,6 +33,7 @@ module Game
         ORDER BY most_wanted.card_season_id IS NULL, rares.card_season_id IS NULL, pool.seekers DESC, pool.rarity DESC, pool.shuffle
         LIMIT :size
       SQL
+      end
 
       Row = Data.define(:card, :price, :stock)
       Page = Data.define(:rows, :more)
@@ -48,7 +50,7 @@ module Game
       end
 
       def self.count(settings:, locale:, filters: ListingFilters.none)
-        cards, editions = offers(settings, filters, locale).pick(Arel.sql("COUNT(DISTINCT catalog_card_seasons.card_id)"), Arel.sql("COUNT(*)"))
+        cards, editions = offers(settings, filters, locale).pick(Arel.sql("COUNT(DISTINCT editions.card_id)"), Arel.sql("COUNT(*)"))
         Counts.new(cards:, editions:)
       end
 
@@ -68,7 +70,7 @@ module Game
 
       # The panel's offers: the viewer's wanted cards first, then the latest entrusted.
       def self.featured(settings:, wanted_card_ids:, locale:, limit: 5)
-        wanted = wanted_card_ids.any? ? ArchiveStock.sanitize_sql_array([ "catalog_card_seasons.card_id IN (?)", wanted_card_ids ]) : "FALSE"
+        wanted = wanted_card_ids.any? ? ArchiveStock.sanitize_sql_array([ "editions.card_id IN (?)", wanted_card_ids ]) : "FALSE"
         found = offers(settings, ListingFilters.none, locale)
           .order(Arel.sql("CASE WHEN #{wanted} THEN 0 ELSE 1 END, #{entrusted_day_sql} DESC NULLS LAST, game_market_archive_stocks.card_season_id ASC"))
           .limit(limit).pluck(*columns(settings))
@@ -76,7 +78,7 @@ module Game
       end
 
       def self.for_card(settings:, card_id:, locale:)
-        found = offers(settings, ListingFilters.none, locale).where(catalog_card_seasons: { card_id: })
+        found = offers(settings, ListingFilters.none, locale).where(editions: { card_id: })
           .order(Arel.sql("#{price_sql(settings)} ASC, game_market_archive_stocks.card_season_id ASC")).pluck(*columns(settings))
         build(found, locale:)
       end
@@ -92,13 +94,13 @@ module Game
         Rails.cache.fetch([ "archive-list", week.to_i, settings.archive_list_size ], expires_in: 1.week) do
           binds = { tiers: listed_tiers.keys, rare: listed_tiers.key(:rare), week:, seed: week.to_date.iso8601, wanted: WANTED_PLACES,
             rares: RARE_PLACES, size: settings.archive_list_size }
-          ArchiveStock.connection.select_values(ArchiveStock.sanitize_sql_array([ LIST_SQL, binds ]).sub("WANTED", Wanted.in_play.to_sql))
+          ArchiveStock.connection.select_values(ArchiveStock.sanitize_sql_array([ list_sql, binds ]).sub("WANTED", Wanted.in_play.to_sql))
         end
       end
 
       # The week's list in stock under the filters; price bounds apply to the week's price, and hiding one's own sales leaves offers in.
       def self.offers(settings, filters, locale)
-        stocks = ArchiveStock.joins("JOIN catalog_card_seasons ON catalog_card_seasons.id = game_market_archive_stocks.card_season_id")
+        stocks = ArchiveStock.joins("JOIN (#{Catalog::CardSeason.facts.to_sql}) AS editions ON editions.id = game_market_archive_stocks.card_season_id")
           .where(card_season_id: list(settings))
         stocks = stocks.where("#{price_sql(settings)} >= ?", filters.min_price) if filters.min_price
         stocks = stocks.where("#{price_sql(settings)} <= ?", filters.max_price) if filters.max_price
@@ -118,7 +120,7 @@ module Game
 
       def self.rarity_case(settings, prices)
         branches = listed_tiers.map { |tier, rarity| "WHEN #{tier} THEN #{Integer(prices.fetch(rarity))}" }
-        "CASE catalog_card_seasons.rarity #{branches.join(" ")} END"
+        "CASE editions.rarity #{branches.join(" ")} END"
       end
 
       def self.build(found, locale:)
@@ -129,7 +131,7 @@ module Game
         end
       end
 
-      private_class_method :listed_tiers, :offers, :entrusted_day_sql, :columns, :price_sql, :build, :rarity_case
+      private_class_method :list_sql, :listed_tiers, :offers, :entrusted_day_sql, :columns, :price_sql, :build, :rarity_case
     end
   end
 end

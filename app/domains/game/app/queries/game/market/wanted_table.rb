@@ -28,10 +28,9 @@ module Game
         wanted = copies.select { |_, count| count.to_i.positive? }
         return [] if wanted.empty?
 
-        Holding.joins(WantedCopies::JOINS).where(player_id: player.id, card_season_id: wanted.keys).where("game_holdings.quantity > game_holdings.reserved")
-          .where(catalog_card_seasons: { rarity: SoldRarities.tiers })
-          .pluck("catalog_card_seasons.id", "catalog_card_seasons.card_id", "catalog_cards.slug", "catalog_seasons.number", "catalog_card_seasons.rarity",
-            Arel.sql("game_holdings.quantity - game_holdings.reserved"))
+        Holding.joins(EditionJoins.editions).where(player_id: player.id, card_season_id: wanted.keys).where("game_holdings.quantity > game_holdings.reserved")
+          .where(editions: { rarity: SoldRarities.tiers })
+          .pluck("editions.id", "editions.card_id", "cards.slug", "editions.season_number", "editions.rarity", Arel.sql("game_holdings.quantity - game_holdings.reserved"))
       end
       private_class_method :free_editions
     end

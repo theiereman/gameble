@@ -2,23 +2,9 @@
 ---
 app/domains/game/app/models/game/bot_deck.rb: 1
 app/domains/game/app/models/game/goal.rb: 2
-app/domains/game/app/models/game/market/copy_filter.rb: 2
 app/domains/game/app/queries/game/achievement_progress.rb: 26
 app/domains/game/app/queries/game/export_of.rb: 1
 app/domains/game/app/queries/game/friends_presence.rb: 2
-app/domains/game/app/queries/game/market/alt_signals/archive_purchases_of_tied_deposit.rb: 10
-app/domains/game/app/queries/game/market/alt_signals/minimum_price_sales.rb: 3
-app/domains/game/app/queries/game/market/alt_signals/order_sales_to_tied_buyer.rb: 10
-app/domains/game/app/queries/game/market/archive_auction_picks.rb: 3
-app/domains/game/app/queries/game/market/archive_offers.rb: 7
-app/domains/game/app/queries/game/market/card_entrustment.rb: 4
-app/domains/game/app/queries/game/market/card_names.rb: 15
-app/domains/game/app/queries/game/market/collection_prices.rb: 8
-app/domains/game/app/queries/game/market/entrustable_copies.rb: 30
-app/domains/game/app/queries/game/market/listing_filters.rb: 4
-app/domains/game/app/queries/game/market/sellable_copies.rb: 20
-app/domains/game/app/queries/game/market/wanted_copies.rb: 15
-app/domains/game/app/queries/game/market/wanted_table.rb: 6
 app/domains/game/app/queries/game/menu_themes.rb: 4
 app/domains/game/app/queries/game/owned_candidates.rb: 8
 app/domains/game/app/queries/game/pioneer_of.rb: 3

@@ -84,7 +84,7 @@ module Game
       def searched_card(locale)
         return if query.blank?
 
-        editions = Catalog::CardSeason.where.not(rarity: nil).where(season_id: Catalog::Season.published.select(:id)).where(title_match(locale))
+        editions = Catalog::CardSeason.where.not(rarity: nil).where(season_id: Catalog::Season.published.select(:id)).matching_text(locale, pattern)
         card_ids = editions.distinct.limit(2).pluck(:card_id)
         return unless card_ids.one?
 
@@ -105,19 +105,12 @@ module Game
         cards = cards.where(main_theme: genres) if genres.any?
         cards = cards.where(season_id: Catalog::Season.where(number: seasons).select(:id)) if seasons.any?
         cards = cards.where(id: Catalog::SetMembership.where(set_id: chosen_sets).select(:card_season_id)) if sets.any?
-        query.present? ? cards.where(title_match(locale)) : cards
+        query.present? ? cards.matching_text(locale, pattern) : cards
       end
 
       def chosen_sets = sets.map { Catalog::Set.where(kind: it.kind, key: it.key) }.reduce(:or).select(:id)
 
-      def title_match(locale)
-        pattern = "%#{Catalog::Set.sanitize_sql_like(query)}%"
-        Catalog::CardSeason.sanitize_sql_array([
-          "catalog_card_seasons.card_id IN (SELECT card_id FROM catalog_card_texts WHERE locale = ? AND title ILIKE ?) " \
-          "OR catalog_card_seasons.card_id IN (SELECT id FROM catalog_cards WHERE publisher ILIKE ?)",
-          locale.to_s, pattern, pattern
-        ])
-      end
+      def pattern = "%#{Catalog::Set.sanitize_sql_like(query)}%"
     end
   end
 end

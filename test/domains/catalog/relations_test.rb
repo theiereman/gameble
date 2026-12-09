@@ -50,4 +50,25 @@ class Catalog::RelationsTest < ActiveSupport::TestCase
 
     assert_equal [ 7 ] * Catalog::CardSeason.of_cards(portal.card_id).count, joined
   end
+
+  test "card seasons are found by the slug or the season number of their card and season" do
+    portal = catalog_card_seasons(:portal_one)
+
+    found = Catalog::CardSeason.select(:id).with_slug.with_season_number.of_slugs([ "portal" ]).of_season_numbers([ portal.season.number ]).to_a
+
+    assert_equal [ [ portal.id, "portal", portal.season.number ] ], found.map { [ it.id, it.slug, it.season_number ] }
+    assert_equal %w[id slug], Catalog::Card.facts.first.attributes.keys
+  end
+
+  test "card seasons match a text in a locale or a publisher" do
+    text = Catalog::CardText.first
+    card = text.card
+
+    by_title = Catalog::CardSeason.matching_text(text.locale, "%#{text.title}%")
+    by_publisher = Catalog::CardSeason.matching_text("en", "%#{card.publisher}%") if card.publisher.present?
+
+    assert_includes by_title.pluck(:card_id), card.id
+    assert_includes by_publisher.pluck(:card_id), card.id if by_publisher
+    assert_empty Catalog::CardSeason.matching_text("en", "%no-such-text-anywhere%")
+  end
 end

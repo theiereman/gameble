@@ -5,12 +5,6 @@ module Game
     module WantedCopies
       Copy = Data.define(:card_season_id, :card_id, :ref, :rarity, :copies, :seekers, :order)
 
-      JOINS = <<~SQL.squish.freeze
-        JOIN catalog_card_seasons ON catalog_card_seasons.id = game_holdings.card_season_id
-        JOIN catalog_seasons ON catalog_seasons.id = catalog_card_seasons.season_id
-        JOIN catalog_cards ON catalog_cards.id = catalog_card_seasons.card_id
-      SQL
-
       def self.call(player, card_id: nil, now: Time.current)
         return [] if player.nil?
 
@@ -26,11 +20,10 @@ module Game
       end
 
       def self.free_editions(player, card_id)
-        editions = Holding.joins(JOINS).where(player_id: player.id).where("game_holdings.quantity > game_holdings.reserved")
-          .where(catalog_card_seasons: { rarity: SoldRarities.tiers, card_id: Wanted.select(:card_id) })
-        editions = editions.where(catalog_card_seasons: { card_id: }) if card_id
-        editions.pluck("catalog_card_seasons.id", "catalog_card_seasons.card_id", "catalog_cards.slug", "catalog_seasons.number",
-          "catalog_card_seasons.rarity", "game_holdings.quantity")
+        editions = Holding.joins(EditionJoins.editions).where(player_id: player.id).where("game_holdings.quantity > game_holdings.reserved")
+          .where(editions: { rarity: SoldRarities.tiers, card_id: Wanted.select(:card_id) })
+        editions = editions.where(editions: { card_id: }) if card_id
+        editions.pluck("editions.id", "editions.card_id", "cards.slug", "editions.season_number", "editions.rarity", "game_holdings.quantity")
       end
       private_class_method :free_editions
     end

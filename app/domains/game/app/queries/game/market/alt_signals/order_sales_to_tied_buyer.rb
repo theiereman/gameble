@@ -6,10 +6,8 @@ module Game
           return [] if ties.empty?
 
           served = Order.where(status: "served", served_at: (now - MARKET_WINDOW_DAYS.days)..)
-            .joins("JOIN catalog_card_seasons ON catalog_card_seasons.id = game_market_orders.served_card_season_id")
-            .joins("JOIN catalog_cards ON catalog_cards.id = catalog_card_seasons.card_id")
-            .joins("JOIN catalog_seasons ON catalog_seasons.id = catalog_card_seasons.season_id")
-            .order(:served_at, :id).pluck(:seller_id, :player_id, :price, "catalog_cards.slug", "catalog_seasons.number")
+            .joins("JOIN (#{Catalog::CardSeason.with_slug.with_season_number.select(:id).to_sql}) AS editions ON editions.id = game_market_orders.served_card_season_id")
+            .order(:served_at, :id).pluck(:seller_id, :player_id, :price, "editions.slug", "editions.season_number")
           served.filter_map { |seller_id, buyer_id, price, card, season| detected(seller_id, buyer_id, price, card, season, ties) }
         end
 
