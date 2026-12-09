@@ -13,7 +13,7 @@ module Game
 
     def self.completed_sets(player)
       SetTier.where(player_id: player.id, tier: Catalog::TierTable::COMPLETE)
-        .joins("JOIN (#{Catalog::Relations.sets.facts.to_sql}) AS sets ON sets.id = game_set_tiers.set_id")
+        .joins("JOIN (#{Catalog::SetFacts.call.to_sql}) AS sets ON sets.id = game_set_tiers.set_id")
         .where(sets: { kind: SET_KIND, key: KEYS })
     end
 

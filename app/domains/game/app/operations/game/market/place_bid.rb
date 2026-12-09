@@ -30,14 +30,14 @@ module Game
         listing ? Success(listing) : Failure(:listing_not_found)
       end
 
-      def still_present(player) = Accounts::Relations.players.find(player.id).removed? ? Failure(:player_required) : Success()
+      def still_present(player) = Accounts::PlayerDirectory.call.find(player.id).removed? ? Failure(:player_required) : Success()
 
       def leader_kept(listing, seen) = listing.leader_id == seen.leader_id ? Success() : Failure(:market_busy)
 
       def biddable(listing, player, now)
         return Failure(:market_closed) unless CurrentSettings.call&.open
         return Failure(:auction_ended) unless listing.status == "open" && listing.ends_at > now
-        return Failure(:listing_withdrawn) if listing.seller_id && Accounts::Relations.players.find(listing.seller_id).removed?
+        return Failure(:listing_withdrawn) if listing.seller_id && Accounts::PlayerDirectory.call.find(listing.seller_id).removed?
 
         listing.seller_id == player.id ? Failure(:own_listing) : Success()
       end
@@ -45,7 +45,7 @@ module Game
       def present_leader(listing)
         return unless listing.leader_id
 
-        Accounts::Relations.players.find(listing.leader_id).removed? ? nil : BidTerms.lead_of(listing.leader_id, listing.leader_maximum)
+        Accounts::PlayerDirectory.call.find(listing.leader_id).removed? ? nil : BidTerms.lead_of(listing.leader_id, listing.leader_maximum)
       end
 
       def displaced_by(listing, player)

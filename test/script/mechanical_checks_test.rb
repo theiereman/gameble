@@ -7,6 +7,7 @@ class MechanicalChecksTest < ActiveSupport::TestCase
   PLANNING_REFERENCES = Rails.root.join("script/check_planning_references")
   FILE_SIZES = Rails.root.join("script/check_file_sizes")
   OPERATION_STEPS = Rails.root.join("script/check_operation_steps")
+  CROSS_DOMAIN_WRITES = Rails.root.join("script/check_cross_domain_writes")
   PACKAGE_TODO = Rails.root.join("script/check_package_todo")
 
   setup { @dir = Dir.mktmpdir }
@@ -104,6 +105,18 @@ class MechanicalChecksTest < ActiveSupport::TestCase
 
     assert_not status.success?
     assert_equal [ 5, 6, 7 ], output.scan(%r{outer\.rb:(\d+):}).flatten.map(&:to_i)
+  end
+
+  test "a write chained on another domain's constant is reported, a read or an own write is not" do
+    write("app/domains/game/app/queries/game/bad.rb", "module Game\n  module Bad\n    def self.call = Catalog::CardSeasonFacts.call.where(id: 1).update_all(rarity: nil)\n  end\nend\n")
+    write("app/domains/game/app/queries/game/read.rb", "module Game\n  module Read\n    def self.call = Catalog::CardSeasonFacts.call.where(id: 1).pluck(:id)\n  end\nend\n")
+    write("app/domains/game/app/models/game/own.rb", "module Game\n  class Own\n    def self.call = Game::Pack.where(id: 1).delete_all\n  end\nend\n")
+    write("app/controllers/bad_controller.rb", "class BadController\n  def call = Accounts::PlayerDirectory.call.first.save!\n  def other = Accounts::PlayerDirectory.call.create!(role: 1)\nend\n")
+
+    output, status = run_check(CROSS_DOMAIN_WRITES, @dir)
+
+    assert_not status.success?
+    assert_equal %w[app/controllers/bad_controller.rb:2 app/controllers/bad_controller.rb:3 app/domains/game/app/queries/game/bad.rb:3], output.scan(%r{^(app/\S+\.rb:\d+):}).flatten.sort
   end
 
   test "a package todo that grew since the base is reported, one that shrank or held is not" do

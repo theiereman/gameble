@@ -24,7 +24,7 @@ module Game
       private
 
       def removed_owner_of_open(order)
-        owner = order&.status == "open" && Accounts::Relations.players.removed.find_by(id: order.player_id)
+        owner = order&.status == "open" && Accounts::PlayerDirectory.call.removed.find_by(id: order.player_id)
         owner ? Success(owner) : NOT_WITHDRAWABLE
       end
     end

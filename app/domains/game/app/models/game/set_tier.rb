@@ -86,13 +86,13 @@ module Game
 
     def self.carried_sql = "#{carried_progress_sql} SELECT progress.set_id, tiers.tier #{carried_tiers_sql}"
 
-    def self.card_seasons = Catalog::Relations.card_seasons.facts.to_sql
+    def self.card_seasons = Catalog::CardSeasonFacts.call.to_sql
 
-    def self.memberships = Catalog::Relations.set_memberships.facts.to_sql
+    def self.memberships = Catalog::SetMembershipFacts.call.to_sql
 
-    def self.tiers = Catalog::Relations.set_tiers.facts.to_sql
+    def self.tiers = Catalog::SetTierFacts.call.to_sql
 
-    def self.sets = Catalog::Relations.sets.facts.to_sql
+    def self.sets = Catalog::SetFacts.call.to_sql
 
     private_class_method :record_sql, :carried_progress_sql, :carried_tiers_sql, :receive_sql, :carried_sql, :card_seasons, :memberships, :tiers, :sets
 

@@ -35,7 +35,7 @@ module Game
         end
 
         def self.refresh(player_ids)
-          players = Accounts::Relations.players.in_good_standing.where(id: player_ids).order(:id).pluck(:id)
+          players = Accounts::PlayerDirectory.call.in_good_standing.where(id: player_ids).order(:id).pluck(:id)
           PendingWantedRefresh.mark(players).each { RefreshWantedJob.perform_later(it) }
         end
         private_class_method :refresh

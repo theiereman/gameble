@@ -82,7 +82,7 @@ module Game
       end
 
       def rarities_of(lines)
-        Catalog::Relations.card_seasons.where(id: lines.map(&:card_season_id)).where.not(rarity: nil).pluck(:id, :rarity).to_h.transform_values(&:to_sym)
+        Catalog::CardSeasonFacts.call.where(id: lines.map(&:card_season_id)).where.not(rarity: nil).pluck(:id, :rarity).to_h.transform_values(&:to_sym)
       end
 
       def split_entrusted(lines, rarities, values, cap_left)

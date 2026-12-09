@@ -19,7 +19,7 @@ module Game
     def self.relation(player, now: Time.current)
       Trade.where(proposer_id: player.id, status: %w[accepted declined])
         .where(Trade.arel_table[:closed_at].gteq(now - WINDOW))
-        .where(recipient_id: Accounts::Relations.players.in_good_standing.select(:id))
+        .where(recipient_id: Accounts::PlayerDirectory.call.in_good_standing.select(:id))
         .where.not(seen_since_closing(player))
     end
 

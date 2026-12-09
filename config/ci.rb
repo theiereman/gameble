@@ -18,6 +18,7 @@ CI.run do
   step "Boundaries: raw SQL into another domain's tables", "script/check_cross_domain_sql"
   step "Boundaries: operations call operations through step", "script/check_operation_steps"
   step "Boundaries: the package todos only shrink", "script/check_package_todo"
+  step "Boundaries: no write on another domain's constants", "script/check_cross_domain_writes"
 
   step "Security: Gem audit", "bin/bundler-audit"
   step "Security: Brakeman code analysis", "bin/brakeman --quiet --no-pager --exit-on-warn --exit-on-error"

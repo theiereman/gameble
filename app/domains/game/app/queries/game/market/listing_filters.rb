@@ -76,19 +76,19 @@ module Game
         listings = listings.where(current_price: min_price..) if min_price
         listings = listings.where(current_price: ..max_price) if max_price
         listings = listings.where("game_market_listings.seller_id IS DISTINCT FROM ?", hidden_seller.id) if hides_mine?
-        listings = listings.where(card_season_id: Catalog::Relations.card_seasons.where(card_id: wanted_card_ids).select(:id)) if wanted_only?
-        about_cards? ? listings.where(card_season_id: card_seasons(locale).select(:id)) : listings
+        listings = listings.where(card_season_id: Catalog::CardSeasonFacts.call.where(card_id: wanted_card_ids).reselect(:id)) if wanted_only?
+        about_cards? ? listings.where(card_season_id: card_seasons(locale).reselect(:id)) : listings
       end
 
       # The latest published edition of the one game the search names, or nil when it names none or several.
       def searched_card(locale)
         return if query.blank?
 
-        editions = Catalog::Relations.card_seasons.where.not(rarity: nil).where(season_id: Catalog::Relations.seasons.published.select(:id)).matching_text(locale, pattern)
+        editions = Catalog::CardSeasonFacts.call.where.not(rarity: nil).where(season_id: Catalog::SeasonFacts.call.published.reselect(:id)).matching_text(locale, pattern)
         card_ids = editions.distinct.limit(2).pluck(:card_id)
         return unless card_ids.one?
 
-        editions.where(card_id: card_ids.first).joins(:season).order(Catalog::Relations.seasons.arel_table[:number].desc).pick(:id)
+        editions.where(card_id: card_ids.first).joins(:season).order(Catalog::SeasonFacts.call.arel_table[:number].desc).pick(:id)
       end
 
       def with(**changes)
@@ -100,17 +100,17 @@ module Game
       def about_cards? = [ rarities, genres, seasons, sets ].any?(&:any?) || query.present?
 
       def card_seasons(locale)
-        cards = Catalog::Relations.card_seasons.all
+        cards = Catalog::CardSeasonFacts.call.all
         cards = cards.where(rarity: rarities) if rarities.any?
         cards = cards.where(main_theme: genres) if genres.any?
-        cards = cards.where(season_id: Catalog::Relations.seasons.where(number: seasons).select(:id)) if seasons.any?
-        cards = cards.where(id: Catalog::Relations.set_memberships.where(set_id: chosen_sets).select(:card_season_id)) if sets.any?
+        cards = cards.where(season_id: Catalog::SeasonFacts.call.where(number: seasons).reselect(:id)) if seasons.any?
+        cards = cards.where(id: Catalog::SetMembershipFacts.call.where(set_id: chosen_sets).reselect(:card_season_id)) if sets.any?
         query.present? ? cards.matching_text(locale, pattern) : cards
       end
 
-      def chosen_sets = sets.map { Catalog::Relations.sets.where(kind: it.kind, key: it.key) }.reduce(:or).select(:id)
+      def chosen_sets = sets.map { Catalog::SetFacts.call.where(kind: it.kind, key: it.key) }.reduce(:or).reselect(:id)
 
-      def pattern = "%#{Catalog::Relations.sets.sanitize_sql_like(query)}%"
+      def pattern = "%#{Catalog::SetFacts.call.sanitize_sql_like(query)}%"
     end
   end
 end

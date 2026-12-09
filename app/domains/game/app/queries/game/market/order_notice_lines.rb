@@ -22,7 +22,7 @@ module Game
         faces = Catalog::LatestPublishedCardSeasons.call(orders.values.map(&:second))
         editions = notices.to_h { [ it.id, edition_of(it, orders.fetch(it.order_id), listings[it.listing_id], faces) ] }
         cards = Catalog::CardViews.call(editions.values.compact, locale:)
-        others = Accounts::Relations.players.where(id: notices.filter_map(&:other_player_id)).index_by(&:id)
+        others = Accounts::PlayerDirectory.call.where(id: notices.filter_map(&:other_player_id)).index_by(&:id)
         notices.filter_map do |notice|
           edition = cards[editions[notice.id]]
           next unless edition

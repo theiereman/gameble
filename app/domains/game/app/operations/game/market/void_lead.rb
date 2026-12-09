@@ -30,7 +30,7 @@ module Game
 
       def voidable(listing, seen, now)
         open = listing.status == "open" && listing.ends_at > now
-        open && listing.leader_id == seen.leader_id && Accounts::Relations.players.removed.exists?(id: listing.leader_id) ? Success() : LEAD_NOT_VOIDABLE
+        open && listing.leader_id == seen.leader_id && Accounts::PlayerDirectory.call.removed.exists?(id: listing.leader_id) ? Success() : LEAD_NOT_VOIDABLE
       end
 
       def void(listing)

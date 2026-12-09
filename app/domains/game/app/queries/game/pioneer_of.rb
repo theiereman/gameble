@@ -11,7 +11,7 @@ module Game
     SQL
 
     def self.call(card_season_id)
-      player = Accounts::Relations.players.find_by_sql([ SQL, { card_season_id: } ], preparable: false).first
+      player = Accounts::PlayerDirectory.call.find_by_sql([ SQL, { card_season_id: } ], preparable: false).first
       Pioneer.new(player:, discovered_at: player.pioneer_discovered_at) if player
     end
   end

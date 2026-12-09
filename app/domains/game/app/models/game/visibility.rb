@@ -2,7 +2,7 @@ module Game
   module Visibility
     def self.visible?(viewer, owner, staff_sees_all: true, friends: nil)
       return false if owner.nil? || owner.deleted?
-      return true if staff_sees_all && Accounts::Relations.players.acting_staff?(viewer)
+      return true if staff_sees_all && Accounts::ActingStaff.call(viewer)
       return false if owner.banned?
       return true if viewer == owner || owner.visibility_public?
 

@@ -7,7 +7,7 @@ module Game
       private
 
       def values_of(card_season_ids, settings)
-        rarities = Catalog::Relations.card_seasons.where(id: card_season_ids).pluck(:id, :rarity).to_h
+        rarities = Catalog::CardSeasonFacts.call.where(id: card_season_ids).pluck(:id, :rarity).to_h
         return Failure(:no_rarity) if card_season_ids.any? { rarities[it].nil? }
 
         Success(card_season_ids.to_h { |card_season_id| [ card_season_id, settings.entrustment(rarities.fetch(card_season_id)) ] })

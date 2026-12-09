@@ -8,7 +8,7 @@ module Game
         <<~SQL.squish
           SELECT COALESCE(SUM(game_holdings.quantity - game_holdings.reserved), 0), COALESCE(SUM(game_holdings.reserved), 0)
             FROM game_holdings
-            JOIN (#{Catalog::Relations.card_seasons.facts.rated.of_cards(card_id).to_sql}) AS editions ON editions.id = game_holdings.card_season_id
+            JOIN (#{Catalog::CardSeasonFacts.call.rated.of_cards(card_id).to_sql}) AS editions ON editions.id = game_holdings.card_season_id
            WHERE game_holdings.player_id = :player_id AND game_holdings.quantity > 0
         SQL
       end

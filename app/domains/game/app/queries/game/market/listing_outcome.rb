@@ -23,7 +23,7 @@ module Game
       end
 
       def self.sold(listing, viewer, card)
-        winner = Accounts::Relations.players.find(listing.leader_id)
+        winner = Accounts::PlayerDirectory.call.find(listing.leader_id)
         price = listing.final_price
         shared = { winner:, price: }
         if viewer&.id == winner.id

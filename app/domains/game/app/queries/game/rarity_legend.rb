@@ -11,12 +11,12 @@ module Game
 
     def self.sql
       <<~SQL.squish
-        WITH current_season AS (#{Catalog::Relations.seasons.published.order(number: :desc).limit(1).select(:id).to_sql}),
+        WITH current_season AS (#{Catalog::SeasonFacts.call.published.order(number: :desc).limit(1).reselect(:id).to_sql}),
              editions AS (
                SELECT card_seasons.rarity, card_seasons.card_id,
                       card_seasons.season_id = (SELECT id FROM current_season) AS this_season,
                       game_holdings.id IS NOT NULL AS held
-                 FROM (#{Catalog::Relations.card_seasons.facts.rated.of_published_seasons.to_sql}) AS card_seasons
+                 FROM (#{Catalog::CardSeasonFacts.call.rated.of_published_seasons.to_sql}) AS card_seasons
                  LEFT JOIN game_holdings ON game_holdings.card_season_id = card_seasons.id
                       AND game_holdings.player_id = :player_id AND game_holdings.quantity > 0
              )

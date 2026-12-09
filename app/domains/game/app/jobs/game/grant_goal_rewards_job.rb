@@ -9,7 +9,7 @@ module Game
 
       granted = GoalReward.where(week_start:).select(:player_id)
       WeeklyContribution.where(week_start:).where.not(player_id: granted).in_batches(of: BATCH_SIZE) do |batch|
-        Accounts::Relations.players.where(id: batch.select(:player_id), banned_at: nil, deleted_at: nil).order(:id).each do |player|
+        Accounts::PlayerDirectory.call.where(id: batch.select(:player_id), banned_at: nil, deleted_at: nil).order(:id).each do |player|
           GrantGoalReward.new.call(player:, week_start:)
         rescue StandardError => error
           Rails.error.report(error, context: { player_id: player.id, week_start: })

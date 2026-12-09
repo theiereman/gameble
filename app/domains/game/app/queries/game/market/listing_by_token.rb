@@ -11,7 +11,7 @@ module Game
         card = Catalog::CardViews.call([ listing.card_season_id ], locale:)[listing.card_season_id]
         return unless card
 
-        players = Accounts::Relations.players.where(id: [ listing.seller_id, listing.leader_id ].compact).index_by(&:id)
+        players = Accounts::PlayerDirectory.call.where(id: [ listing.seller_id, listing.leader_id ].compact).index_by(&:id)
         Detail.new(token: listing.token, status: listing.status, card:, card_season_id: listing.card_season_id, seller: players[listing.seller_id], leader: players[listing.leader_id],
           current_price: listing.current_price, starting_price: listing.starting_price, ends_at: listing.ends_at, created_at: listing.created_at)
       end

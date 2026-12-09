@@ -27,7 +27,7 @@ module Game
       end
 
       def rarity_of(card_season_id)
-        rarity = Catalog::Relations.card_seasons.where(id: card_season_id).pick(:rarity)&.to_sym
+        rarity = Catalog::CardSeasonFacts.call.where(id: card_season_id).pick(:rarity)&.to_sym
         ArchiveAuctionPicks::RARITIES.key?(rarity) ? Success(rarity) : Failure(:not_in_shop)
       end
 

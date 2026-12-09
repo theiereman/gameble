@@ -24,7 +24,7 @@ module Game
     end
 
     def known_cards(request)
-      Catalog::Relations.card_seasons.where(id: request.keys).count == request.size ? Success() : Failure(:invalid_request)
+      Catalog::CardSeasonFacts.call.where(id: request.keys).count(:id) == request.size ? Success() : Failure(:invalid_request)
     end
 
     def requestable(request, holder_id)
@@ -33,7 +33,7 @@ module Game
     end
 
     def friends(player, other)
-      current = Accounts::Relations.players.where(id: [ player.id, other.id ]).index_by(&:id)
+      current = Accounts::PlayerDirectory.call.where(id: [ player.id, other.id ]).index_by(&:id)
       fresh_other = current[other.id]
       return Failure(:not_friends) unless fresh_other && !fresh_other.removed? && FriendshipBetween.call(player, fresh_other)
 

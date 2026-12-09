@@ -44,7 +44,7 @@ module Game
 
     def self.current_reactions
       FeedReaction.joins(:feed_entry)
-        .joins("JOIN #{Accounts::Relations.players.table_name} reactor ON reactor.id = game_feed_reactions.player_id")
+        .joins("JOIN #{Accounts::PlayerDirectory.call.table_name} reactor ON reactor.id = game_feed_reactions.player_id")
         .where(reactor: { banned_at: nil, deleted_at: nil })
         .where("game_feed_reactions.player_id <> game_feed_entries.player_id")
         .where("game_feed_entries.partner_id IS DISTINCT FROM game_feed_reactions.player_id")
@@ -73,7 +73,7 @@ module Game
     private_class_method :kinds_by_entry
 
     def self.latest_public_name
-      FeedReaction.sanitize_sql_array([ <<~SQL.squish, Accounts::Relations.players.visibilities.fetch("public") ])
+      FeedReaction.sanitize_sql_array([ <<~SQL.squish, Accounts::PlayerDirectory.call.visibilities.fetch("public") ])
         (ARRAY_AGG(reactor.persona_name ORDER BY notice.created_at DESC NULLS LAST, notice.id DESC NULLS LAST, game_feed_reactions.created_at DESC)
           FILTER (WHERE reactor.visibility = ? AND reactor.persona_name IS NOT NULL))[1]
       SQL

@@ -16,7 +16,7 @@ module Game
         SELECT editions.card_id, SUM(game_holdings.quantity - game_holdings.reserved) AS free_copies,
                MAX(game_holdings.last_gained_at) AS gained_at, BOOL_OR(#{CollectionSlots::NEW}) AS fresh
           FROM game_holdings
-          JOIN (#{Catalog::Relations.card_seasons.facts.to_sql}) AS editions ON editions.id = game_holdings.card_season_id
+          JOIN (#{Catalog::CardSeasonFacts.call.to_sql}) AS editions ON editions.id = game_holdings.card_season_id
           LEFT JOIN game_player_states ON game_player_states.player_id = game_holdings.player_id
          WHERE game_holdings.player_id = ? AND game_holdings.quantity > 0
          GROUP BY editions.card_id

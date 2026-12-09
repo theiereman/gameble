@@ -21,7 +21,7 @@ module Game
 
     def self.earlier_card_held?(player, season)
       Holding.where(player_id: player.id).where("game_holdings.quantity > 0")
-        .joins("JOIN (#{Catalog::Relations.card_seasons.facts.with_season_number.to_sql}) AS editions ON editions.id = game_holdings.card_season_id")
+        .joins("JOIN (#{Catalog::CardSeasonFacts.call.with_season_number.to_sql}) AS editions ON editions.id = game_holdings.card_season_id")
         .exists?([ "editions.season_number < ?", season.number ])
     end
     private_class_method :earlier_card_held?

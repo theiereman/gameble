@@ -16,7 +16,7 @@ module Game
     end
 
     def self.per_game(card_ids)
-      editions = Catalog::Relations.card_seasons.facts.rated
+      editions = Catalog::CardSeasonFacts.call.rated
       editions = editions.of_cards(card_ids) if card_ids
       <<~SQL.squish
         SELECT game_holdings.player_id, editions.card_id,

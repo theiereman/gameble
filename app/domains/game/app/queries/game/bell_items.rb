@@ -22,7 +22,7 @@ module Game
       updates = TradeUpdates.call(player, now:)
       invitations = invitations_waiting(player).to_a
       duels = duel_seats(player, now)
-      senders = Accounts::Relations.players.where(id: trades.map(&:proposer_id) | invitations.map(&:sender_id) | updates.map(&:recipient_id) |
+      senders = Accounts::PlayerDirectory.call.where(id: trades.map(&:proposer_id) | invitations.map(&:sender_id) | updates.map(&:recipient_id) |
         duels.filter_map { |seat| other_seat(seat).player_id }).index_by(&:id)
 
       Result.new(

@@ -29,7 +29,7 @@ module Game
 
       def withdrawable(listing, seen)
         open = listing.status == "open" && listing.leader_id == seen.leader_id
-        open && Accounts::Relations.players.removed.exists?(id: listing.seller_id) ? Success() : NOT_WITHDRAWABLE
+        open && Accounts::PlayerDirectory.call.removed.exists?(id: listing.seller_id) ? Success() : NOT_WITHDRAWABLE
       end
     end
   end

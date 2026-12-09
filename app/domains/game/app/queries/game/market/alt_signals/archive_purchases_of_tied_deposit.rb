@@ -12,7 +12,7 @@ module Game
 
           since = now - MARKET_WINDOW_DAYS.days
           purchases = ArchiveWithdrawal.where(created_at: since..).joins(ArchiveWithdrawal.sanitize_sql_array([ DEPOSITS, { since: } ]))
-            .joins("JOIN (#{Catalog::Relations.card_seasons.with_slug.with_season_number.select(:id).to_sql}) AS editions ON editions.id = game_market_archive_withdrawals.card_season_id")
+            .joins("JOIN (#{Catalog::CardSeasonFacts.call.reselect(:id).with_slug.with_season_number.to_sql}) AS editions ON editions.id = game_market_archive_withdrawals.card_season_id")
             .order(:created_at, :id, "deposits.player_id")
             .pluck(:player_id, "deposits.player_id", :price, "editions.slug", "editions.season_number", "deposits.quantity", "deposits.updated_at")
           purchases.filter_map { detected(*it, ties) }

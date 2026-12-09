@@ -23,7 +23,7 @@ module Game
     end
 
     def self.administrators_among(ids)
-      ids.empty? ? Set.new : Accounts::Relations.players.administrator.where(id: ids).pluck(:id).to_set
+      ids.empty? ? Set.new : Accounts::PlayerDirectory.call.administrator.where(id: ids).pluck(:id).to_set
     end
 
     def self.wearable(avatar, administrator:)

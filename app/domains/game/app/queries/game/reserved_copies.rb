@@ -25,7 +25,7 @@ module Game
     def self.call(player, card_ids:)
       return {} if player.nil? || card_ids.empty?
 
-      sql = Holding.sanitize_sql_array([ format(SQL, editions: Catalog::Relations.card_seasons.facts.of_cards(card_ids.uniq).to_sql, listed: listed(player).to_sql, staked: STAKED), { player_id: player.id } ])
+      sql = Holding.sanitize_sql_array([ format(SQL, editions: Catalog::CardSeasonFacts.call.of_cards(card_ids.uniq).to_sql, listed: listed(player).to_sql, staked: STAKED), { player_id: player.id } ])
       Holding.connection.select_rows(sql, "Game::ReservedCopies").to_h do |card_id, reserved, on_sale, at_stake|
         on_sale = on_sale.to_i
         at_stake = at_stake.to_i

@@ -5,7 +5,7 @@ module Game
     belongs_to :custom_set, class_name: "Game::CustomSet", optional: true
 
     def self.drop_reached(player_ids)
-      players = Accounts::Relations.players.where(id: where(player_id: player_ids).select(:player_id))
+      players = Accounts::PlayerDirectory.call.where(id: where(player_id: player_ids).select(:player_id))
       reached = players.flat_map { |player| GoalNeeds.call(player).select(&:complete?).map(&:goal_id) }
       return if reached.none?
 
@@ -14,8 +14,8 @@ module Game
     end
 
     def self.drop_unpublished(season_id)
-      sets = Catalog::Relations.sets.arel_table
-      published = Catalog::Relations.sets.of_season(season_id).where(sets[:kind].eq(arel_table[:set_kind]).and(sets[:key].eq(arel_table[:set_key])))
+      sets = Catalog::SetFacts.call.arel_table
+      published = Catalog::SetFacts.call.of_season(season_id).where(sets[:kind].eq(arel_table[:set_kind]).and(sets[:key].eq(arel_table[:set_key])))
       where.not(set_kind: nil).where(published.arel.exists.not).delete_all
     end
   end

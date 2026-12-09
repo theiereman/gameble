@@ -22,7 +22,7 @@ module Game
 
         listings = Listing.where(id: notices.map(&:listing_id)).pluck(:id, :token, :card_season_id).to_h { |id, token, card| [ id, [ token, card ] ] }
         titles = CardNames.call(listings.values.map(&:last), locale:)
-        others = Accounts::Relations.players.where(id: notices.filter_map(&:other_player_id)).index_by(&:id)
+        others = Accounts::PlayerDirectory.call.where(id: notices.filter_map(&:other_player_id)).index_by(&:id)
         notices.map do |notice|
           token, card = listings.fetch(notice.listing_id)
           Line.new(kind: notice.kind.to_sym, token:, card: titles[card]&.title, other: others[notice.other_player_id], amount: notice.amount,

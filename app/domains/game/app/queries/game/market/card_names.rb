@@ -7,8 +7,8 @@ module Game
       def self.names_sql
         <<~SQL.squish
           SELECT editions.id, editions.season_number, COALESCE(localised.title, fallback.title, cards.slug) AS title
-            FROM (#{Catalog::Relations.card_seasons.facts.with_season_number.to_sql}) AS editions
-            JOIN (#{Catalog::Relations.cards.facts.to_sql}) AS cards ON cards.id = editions.card_id
+            FROM (#{Catalog::CardSeasonFacts.call.with_season_number.to_sql}) AS editions
+            JOIN (#{Catalog::CardFacts.call.to_sql}) AS cards ON cards.id = editions.card_id
             #{EditionJoins.titles}
            WHERE editions.id IN (:ids)
         SQL

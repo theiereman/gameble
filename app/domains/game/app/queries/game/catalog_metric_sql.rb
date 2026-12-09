@@ -13,7 +13,7 @@ module Game
     def self.sets_completed
       <<~SQL.squish
         SELECT COUNT(DISTINCT (sets.kind, sets.key)) FROM game_set_tiers
-          JOIN (#{Catalog::Relations.sets.facts.to_sql}) AS sets ON sets.id = game_set_tiers.set_id
+          JOIN (#{Catalog::SetFacts.call.to_sql}) AS sets ON sets.id = game_set_tiers.set_id
          WHERE game_set_tiers.player_id = :player_id AND game_set_tiers.tier = 'complete'
       SQL
     end
@@ -62,7 +62,7 @@ module Game
       <<~SQL.squish
         SELECT COALESCE(MAX(copies), 0) FROM (
           SELECT SUM(game_holdings.quantity) AS copies FROM game_holdings
-            JOIN (#{Catalog::Relations.card_seasons.facts.to_sql}) AS editions ON editions.id = game_holdings.card_season_id
+            JOIN (#{Catalog::CardSeasonFacts.call.to_sql}) AS editions ON editions.id = game_holdings.card_season_id
            WHERE game_holdings.player_id = :player_id
            GROUP BY editions.card_id
         ) AS held
@@ -72,7 +72,7 @@ module Game
     def self.held_games
       <<~SQL.squish
         SELECT editions.card_id FROM game_holdings
-          JOIN (#{Catalog::Relations.card_seasons.facts.to_sql}) AS editions ON editions.id = game_holdings.card_season_id
+          JOIN (#{Catalog::CardSeasonFacts.call.to_sql}) AS editions ON editions.id = game_holdings.card_season_id
          WHERE game_holdings.player_id = :player_id
          GROUP BY editions.card_id HAVING SUM(game_holdings.quantity) > 0
       SQL
@@ -85,16 +85,16 @@ module Game
     def self.obtained(rarity)
       <<~SQL.squish
         SELECT COUNT(DISTINCT editions.card_id) FROM game_holdings
-          JOIN (#{Catalog::Relations.card_seasons.facts.to_sql}) AS editions ON editions.id = game_holdings.card_season_id
+          JOIN (#{Catalog::CardSeasonFacts.call.to_sql}) AS editions ON editions.id = game_holdings.card_season_id
          WHERE game_holdings.player_id = :player_id AND editions.rarity = #{Integer(rarity)}
       SQL
     end
 
     def self.drawn_card_seasons
-      "unnest(game_packs.card_season_ids) AS drawn(card_season_id) JOIN (#{Catalog::Relations.card_seasons.facts.to_sql}) AS editions ON editions.id = drawn.card_season_id"
+      "unnest(game_packs.card_season_ids) AS drawn(card_season_id) JOIN (#{Catalog::CardSeasonFacts.call.to_sql}) AS editions ON editions.id = drawn.card_season_id"
     end
 
-    def self.drawn_cards = "#{drawn_card_seasons} JOIN (#{Catalog::Relations.cards.facts.to_sql}) AS cards ON cards.id = editions.card_id"
+    def self.drawn_cards = "#{drawn_card_seasons} JOIN (#{Catalog::CardFacts.call.to_sql}) AS cards ON cards.id = editions.card_id"
 
     def self.custom_set_sizes
       <<~SQL.squish

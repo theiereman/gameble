@@ -33,7 +33,7 @@ module Game
       private
 
       def sold_rarity_of(card_season_id)
-        rarity = Catalog::Relations.card_seasons.where(id: card_season_id).pick(:rarity)
+        rarity = Catalog::CardSeasonFacts.call.where(id: card_season_id).pick(:rarity)
         return Failure(:no_rarity) unless rarity
 
         SoldRarities.rarity?(rarity) ? Success(rarity.to_sym) : Failure(:rarity_not_sold)

@@ -22,7 +22,7 @@ module Game
         end
 
         def self.orders_below(listing, player_ids)
-          card_id, rarity = Catalog::Relations.card_seasons.where(id: listing.card_season_id).pick(:card_id, :rarity)
+          card_id, rarity = Catalog::CardSeasonFacts.call.where(id: listing.card_season_id).pick(:card_id, :rarity)
           return {} if player_ids.empty? || rarity.nil?
 
           Order.open_at(Time.current).reaching(rarity).where(card_id:, player_id: player_ids)

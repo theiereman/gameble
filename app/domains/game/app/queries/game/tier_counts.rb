@@ -13,7 +13,7 @@ module Game
       <<~SQL.squish
         SELECT editions.rarity AS tier, SUM(game_holdings.quantity) AS copies
           FROM game_holdings
-          JOIN (#{Catalog::Relations.card_seasons.facts.rated.to_sql}) AS editions ON editions.id = game_holdings.card_season_id
+          JOIN (#{Catalog::CardSeasonFacts.call.rated.to_sql}) AS editions ON editions.id = game_holdings.card_season_id
          WHERE game_holdings.player_id = :player_id AND game_holdings.quantity > 0
          GROUP BY editions.rarity
       SQL

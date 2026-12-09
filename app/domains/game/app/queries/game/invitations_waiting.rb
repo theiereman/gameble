@@ -9,7 +9,7 @@ module Game
     def self.relation(player)
       Invitation.pending
         .where(recipient_id: player.id)
-        .where(sender_id: Accounts::Relations.players.in_good_standing.select(:id))
+        .where(sender_id: Accounts::PlayerDirectory.call.in_good_standing.select(:id))
     end
   end
 end

@@ -101,7 +101,7 @@ module Game
         page = page.where(cursor.condition, *cursor.position) if cursor
         entries = page.limit(WINDOW).to_a
         missing = entries.flat_map { [ it.player_id, it.partner_id ] }.compact.uniq - players.keys
-        players.merge!(Accounts::Relations.players.where(id: missing).index_by(&:id)) if missing.any?
+        players.merge!(Accounts::PlayerDirectory.call.where(id: missing).index_by(&:id)) if missing.any?
         entries.each do |entry|
           next unless owner_shown?(entry, shown) && (entry.partner_id.nil? || shown[[ entry.partner_id, false ]])
 

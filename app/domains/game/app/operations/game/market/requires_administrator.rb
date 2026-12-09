@@ -5,7 +5,7 @@ module Game
       private
 
       def require_administrator(player)
-        Accounts::Relations.players.acting_staff?(player) && player.administrator? ? Success(player) : Failure(:administrator_required)
+        Accounts::ActingStaff.call(player) && player.administrator? ? Success(player) : Failure(:administrator_required)
       end
     end
   end

@@ -6,7 +6,7 @@ module Game
       PRIORITY = { price: :desc, created_at: :asc, id: :asc }.freeze
 
       def self.call(card_season_id, except:, now: Time.current)
-        card_id, rarity = Catalog::Relations.card_seasons.where(id: card_season_id).pick(:card_id, :rarity)
+        card_id, rarity = Catalog::CardSeasonFacts.call.where(id: card_season_id).pick(:card_id, :rarity)
         return Order.none if rarity.nil?
 
         eligible([ card_id ], rarity, except:, now:).order(PRIORITY)
@@ -28,13 +28,13 @@ module Game
 
       def self.eligible(card_ids, rarity, except:, now:)
         Order.open_at(now).where(card_id: card_ids).reaching(rarity).where.not(player_id: except)
-          .where.not(player_id: Accounts::Relations.players.removed.select(:id))
+          .where.not(player_id: Accounts::PlayerDirectory.call.removed.select(:id))
       end
       private_class_method :eligible
 
       # What the block finds of the cards of one rarity, handed to each edition of those cards.
       def self.by_edition(card_season_ids)
-        editions = Catalog::Relations.card_seasons.where(id: card_season_ids).where.not(rarity: nil).pluck(:id, :card_id, :rarity)
+        editions = Catalog::CardSeasonFacts.call.where(id: card_season_ids).where.not(rarity: nil).pluck(:id, :card_id, :rarity)
         editions.group_by(&:third).each_with_object({}) do |(rarity, rows), found|
           per_card = yield rarity, rows.map(&:second)
           rows.each { |id, card_id, _| found[id] = per_card[card_id] if per_card.key?(card_id) }

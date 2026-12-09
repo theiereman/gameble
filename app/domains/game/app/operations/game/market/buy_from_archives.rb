@@ -44,7 +44,7 @@ module Game
       def replayed(made, card_season_id) = made.card_season_id == card_season_id ? Success(made) : Failure(:invalid_purchase_token)
 
       def edition_rarity(card_season_id)
-        rarity = Catalog::Relations.card_seasons.where(id: card_season_id).pick(:rarity)
+        rarity = Catalog::CardSeasonFacts.call.where(id: card_season_id).pick(:rarity)
         rarity ? Success(rarity) : Failure(:not_in_shop)
       end
 

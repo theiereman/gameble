@@ -15,7 +15,7 @@ module Game
     def self.call(entry_ids, viewer: nil)
       return {} if entry_ids.empty?
 
-      rows = FeedReaction.joins("JOIN #{Accounts::Relations.players.table_name} reactor ON reactor.id = game_feed_reactions.player_id")
+      rows = FeedReaction.joins("JOIN #{Accounts::PlayerDirectory.call.table_name} reactor ON reactor.id = game_feed_reactions.player_id")
         .where(feed_entry_id: entry_ids, reactor: { banned_at: nil, deleted_at: nil })
         .group(:feed_entry_id, :kind)
         .pluck(:feed_entry_id, :kind, Arel.sql("COUNT(*)"), Arel.sql(own_count(viewer)), Arel.sql(latest_public_names))
@@ -29,7 +29,7 @@ module Game
     private_class_method :own_count
 
     def self.latest_public_names
-      FeedReaction.sanitize_sql_array([ <<~SQL.squish, Accounts::Relations.players.visibilities.fetch("public"), NAMED ])
+      FeedReaction.sanitize_sql_array([ <<~SQL.squish, Accounts::PlayerDirectory.call.visibilities.fetch("public"), NAMED ])
         (ARRAY_AGG(reactor.persona_name ORDER BY game_feed_reactions.created_at DESC, game_feed_reactions.id DESC)
           FILTER (WHERE reactor.visibility = ? AND reactor.persona_name IS NOT NULL))[1:?]
       SQL

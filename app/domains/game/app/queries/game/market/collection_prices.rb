@@ -18,7 +18,7 @@ module Game
       NONE = Choice.new(sort: nil, minimum: nil, maximum: nil)
 
       def self.price_join(outer)
-        held = Catalog::Relations.card_seasons.facts.to_sql
+        held = Catalog::CardSeasonFacts.call.to_sql
         <<~SQL.squish
           LEFT JOIN LATERAL (
             SELECT edition_prices.average, edition_prices.sales_used
@@ -64,7 +64,7 @@ module Game
       def self.for_cards(tiles, owner:)
         return {} if tiles.empty?
 
-        cards = Catalog::Relations.card_seasons.where(id: tiles.map(&:first))
+        cards = Catalog::CardSeasonFacts.call.where(id: tiles.map(&:first))
         joined = cards.joins(Holding.sanitize_sql_array([ price_join(cards.table.name), { owner_id: owner&.id } ]))
         joined.pluck(:card_id, "card_price.average", "card_price.sales_used").to_h do |card_id, average, sales_used|
           [ card_id.to_i, EditionPrices::Price.new(average: average&.to_i, sales_used: sales_used.to_i) ]

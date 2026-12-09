@@ -9,7 +9,7 @@ module Game
         return [] if Listing.of_archives.where(created_at: ArchivePrices.week_start(now)..).exists?
 
         RARITIES.flat_map do |rarity, count|
-          ArchiveStock.where(card_season_id: Catalog::Relations.card_seasons.where(rarity: Catalog::Rarity::TIERS.key(rarity)).select(:id))
+          ArchiveStock.where(card_season_id: Catalog::CardSeasonFacts.call.where(rarity: Catalog::Rarity::TIERS.key(rarity)).reselect(:id))
             .order(Arel.sql("random()")).limit(count).pluck(:card_season_id)
         end
       end

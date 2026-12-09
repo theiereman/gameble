@@ -8,7 +8,7 @@ module Game
       return nil unless entry
 
       owner_ids = [ entry.player_id, entry.partner_id ].compact
-      owners = Accounts::Relations.players.where(id: owner_ids).index_by(&:id)
+      owners = Accounts::PlayerDirectory.call.where(id: owner_ids).index_by(&:id)
       listed = if entry.kind == "sale"
         Visibility.sale_listed?(owners[entry.player_id])
       else

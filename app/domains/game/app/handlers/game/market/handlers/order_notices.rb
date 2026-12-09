@@ -32,7 +32,7 @@ module Game
         end
 
         def self.listing_above(order, except:)
-          editions = Catalog::Relations.card_seasons.where(card_id: order.card_id, rarity: OrderRarities.call(order.id).fetch(order.id)).select(:id)
+          editions = Catalog::CardSeasonFacts.call.where(card_id: order.card_id, rarity: OrderRarities.call(order.id).fetch(order.id)).reselect(:id)
           Listing.open_now.where(card_season_id: editions).where.not(id: except).where.not(seller_id: order.player_id)
             .where("starting_price > ?", order.price).order(id: :desc).first
         end

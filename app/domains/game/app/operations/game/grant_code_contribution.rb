@@ -1,8 +1,8 @@
 module Game
   class GrantCodeContribution < Operation
     def self.refusal(staff:, player:)
-      return :administrator_required unless Accounts::Relations.players.acting_staff?(staff) && staff.administrator?
-      return :player_not_found unless Accounts::Relations.player?(player) && player.persisted? && !player.removed?
+      return :administrator_required unless Accounts::ActingStaff.call(staff) && staff.administrator?
+      return :player_not_found unless Accounts::PlayerKind.player?(player) && player.persisted? && !player.removed?
 
       :code_contribution_already_granted if PlayerState.where(player_id: player.id).where.not(code_contribution_at: nil).exists?
     end
@@ -12,7 +12,7 @@ module Game
 
       transaction do
         player.lock!("FOR NO KEY UPDATE")
-        staff = Accounts::Relations.players.lock("FOR SHARE").find_by(id: staff.id)
+        staff = Accounts::PlayerDirectory.call.lock("FOR SHARE").find_by(id: staff.id)
         step permitted(staff, player)
         PlayerState.insert({ player_id: player.id }, unique_by: :player_id)
         PlayerState.where(player_id: player.id).update_all(code_contribution_at: now, updated_at: now)

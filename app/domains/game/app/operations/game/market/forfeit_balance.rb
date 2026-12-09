@@ -24,7 +24,7 @@ module Game
 
       private
 
-      def deleted(player) = Accounts::Relations.players.where(id: player.id).where.not(deleted_at: nil).exists? ? Success() : Failure(:player_not_deleted)
+      def deleted(player) = Accounts::PlayerDirectory.call.where(id: player.id).where.not(deleted_at: nil).exists? ? Success() : Failure(:player_not_deleted)
 
       def settled(player, wallet)
         return NOTHING_TO_FORFEIT unless wallet

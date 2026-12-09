@@ -37,7 +37,7 @@ module Game
 
       def receive_bought_copy(buyer_id, holdings, card, now:)
         season = Catalog::PublishedSeason.call
-        step ReceiveSeasonAllocation.new.call(player: Accounts::Relations.players.find(buyer_id), season:)
+        step ReceiveSeasonAllocation.new.call(player: Accounts::PlayerDirectory.call.find(buyer_id), season:)
         move(buyer_id, holdings.fetch(buyer_id), given: {}, gained: { card => 1 }, released: {}, now:)
         reached = season ? SetTier.record(player_id: buyer_id, card_season_ids: [ card ], season_id: season.id, reached_by: "trade", pack_id: nil, now:) : {}
         step publish_tiers(buyer_id, reached)
