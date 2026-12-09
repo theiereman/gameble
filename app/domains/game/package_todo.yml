@@ -1,0 +1,235 @@
+# This file contains a list of dependencies that are not part of the long term plan for the
+# 'app/domains/game' package.
+# We should generally work to reduce this list over time.
+#
+# You can regenerate this file using the following command:
+#
+# bin/packwerk update-todo
+---
+app/domains/accounts:
+  "::Accounts::Player":
+    violations:
+    - privacy
+    files:
+    - app/domains/game/app/handlers/game/market/handlers/wanted_refresh.rb
+    - app/domains/game/app/jobs/game/backfill_friend_codes_job.rb
+    - app/domains/game/app/jobs/game/backfill_player_states_job.rb
+    - app/domains/game/app/jobs/game/drop_friends_and_trades_job.rb
+    - app/domains/game/app/jobs/game/expire_trades_job.rb
+    - app/domains/game/app/jobs/game/grant_goal_rewards_job.rb
+    - app/domains/game/app/jobs/game/market/close_due_auctions_job.rb
+    - app/domains/game/app/jobs/game/market/drop_presence_job.rb
+    - app/domains/game/app/jobs/game/market/expire_due_orders_job.rb
+    - app/domains/game/app/jobs/game/record_past_avatar_choices_job.rb
+    - app/domains/game/app/models/game/duel_capsule.rb
+    - app/domains/game/app/models/game/fortune.rb
+    - app/domains/game/app/models/game/goal.rb
+    - app/domains/game/app/models/game/market/alt_signal.rb
+    - app/domains/game/app/models/game/market/bid.rb
+    - app/domains/game/app/models/game/market/listing.rb
+    - app/domains/game/app/models/game/market/notice.rb
+    - app/domains/game/app/models/game/market/order.rb
+    - app/domains/game/app/models/game/market/tied_account.rb
+    - app/domains/game/app/models/game/market/wanted.rb
+    - app/domains/game/app/models/game/visibility.rb
+    - app/domains/game/app/operations/game/accept_challenge.rb
+    - app/domains/game/app/operations/game/accept_trade.rb
+    - app/domains/game/app/operations/game/challenge_from_trade.rb
+    - app/domains/game/app/operations/game/counter_trade.rb
+    - app/domains/game/app/operations/game/duel_challenging.rb
+    - app/domains/game/app/operations/game/duel_pot.rb
+    - app/domains/game/app/operations/game/duel_steps.rb
+    - app/domains/game/app/operations/game/grant_code_contribution.rb
+    - app/domains/game/app/operations/game/grant_supporter.rb
+    - app/domains/game/app/operations/game/market/auction_settlement.rb
+    - app/domains/game/app/operations/game/market/close_auction.rb
+    - app/domains/game/app/operations/game/market/forfeit_balance.rb
+    - app/domains/game/app/operations/game/market/place_bid.rb
+    - app/domains/game/app/operations/game/market/requires_administrator.rb
+    - app/domains/game/app/operations/game/market/void_lead.rb
+    - app/domains/game/app/operations/game/market/withdraw_listing.rb
+    - app/domains/game/app/operations/game/market/withdraw_order.rb
+    - app/domains/game/app/operations/game/operation.rb
+    - app/domains/game/app/operations/game/propose_trade.rb
+    - app/domains/game/app/operations/game/remove_friend.rb
+    - app/domains/game/app/operations/game/revoke_code_contribution.rb
+    - app/domains/game/app/operations/game/revoke_supporter.rb
+    - app/domains/game/app/operations/game/trade_steps.rb
+    - app/domains/game/app/queries/game/active_avatar.rb
+    - app/domains/game/app/queries/game/bell_items.rb
+    - app/domains/game/app/queries/game/feed_entries.rb
+    - app/domains/game/app/queries/game/feed_reaction_summaries.rb
+    - app/domains/game/app/queries/game/fortune_board.rb
+    - app/domains/game/app/queries/game/fortune_verdict.rb
+    - app/domains/game/app/queries/game/friends_of.rb
+    - app/domains/game/app/queries/game/friends_presence.rb
+    - app/domains/game/app/queries/game/grand_inventory.rb
+    - app/domains/game/app/queries/game/invitations_of.rb
+    - app/domains/game/app/queries/game/invitations_waiting.rb
+    - app/domains/game/app/queries/game/library_sets_due.rb
+    - app/domains/game/app/queries/game/market/alt_signals.rb
+    - app/domains/game/app/queries/game/market/best_visible_order.rb
+    - app/domains/game/app/queries/game/market/bid_history.rb
+    - app/domains/game/app/queries/game/market/bid_sheet.rb
+    - app/domains/game/app/queries/game/market/card_listings.rb
+    - app/domains/game/app/queries/game/market/eligible_orders.rb
+    - app/domains/game/app/queries/game/market/listing_by_token.rb
+    - app/domains/game/app/queries/game/market/listing_outcome.rb
+    - app/domains/game/app/queries/game/market/market_notices.rb
+    - app/domains/game/app/queries/game/market/order_notice_lines.rb
+    - app/domains/game/app/queries/game/market/player_orders.rb
+    - app/domains/game/app/queries/game/market/removed_presence.rb
+    - app/domains/game/app/queries/game/new_feed_entries.rb
+    - app/domains/game/app/queries/game/pioneer_board.rb
+    - app/domains/game/app/queries/game/pioneer_of.rb
+    - app/domains/game/app/queries/game/reaction_updates.rb
+    - app/domains/game/app/queries/game/supporter_status.rb
+    - app/domains/game/app/queries/game/trade_updates.rb
+    - app/domains/game/app/queries/game/trades_of.rb
+    - app/domains/game/app/queries/game/trades_waiting.rb
+    - app/domains/game/app/queries/game/visible_feed_entry.rb
+    - app/domains/game/lib/open_pack_benchmark.rb
+    - app/domains/game/lib/tasks/game.rake
+app/domains/catalog:
+  "::Catalog::Card":
+    violations:
+    - privacy
+    files:
+    - app/domains/game/app/models/game/market/wanted.rb
+    - app/domains/game/app/queries/game/catalog_metric_sql.rb
+    - app/domains/game/app/queries/game/market/card_names.rb
+    - app/domains/game/app/queries/game/market/edition_joins.rb
+    - app/domains/game/app/queries/game/trade_suggestions/free_editions.rb
+    - app/domains/game/lib/open_pack_benchmark.rb
+  "::Catalog::CardSeason":
+    violations:
+    - privacy
+    files:
+    - app/domains/game/app/handlers/game/market/handlers/order_notices.rb
+    - app/domains/game/app/handlers/game/market/handlers/wanted_notices.rb
+    - app/domains/game/app/models/game/bot_deck.rb
+    - app/domains/game/app/models/game/feed_entry.rb
+    - app/domains/game/app/models/game/market/edition_price.rb
+    - app/domains/game/app/models/game/set_tier.rb
+    - app/domains/game/app/operations/game/add_card_to_deck.rb
+    - app/domains/game/app/operations/game/deck_steps.rb
+    - app/domains/game/app/operations/game/market/apply_wanted_choices.rb
+    - app/domains/game/app/operations/game/market/buy_from_archives.rb
+    - app/domains/game/app/operations/game/market/entrusting.rb
+    - app/domains/game/app/operations/game/market/list_card.rb
+    - app/domains/game/app/operations/game/market/open_archive_auction.rb
+    - app/domains/game/app/operations/game/trade_steps.rb
+    - app/domains/game/app/queries/game/best_cards.rb
+    - app/domains/game/app/queries/game/catalog_metric_sql.rb
+    - app/domains/game/app/queries/game/collection_states.rb
+    - app/domains/game/app/queries/game/collection_summary.rb
+    - app/domains/game/app/queries/game/collection_tiles.rb
+    - app/domains/game/app/queries/game/duel_achievement_metrics.rb
+    - app/domains/game/app/queries/game/friends_holding.rb
+    - app/domains/game/app/queries/game/grand_inventory.rb
+    - app/domains/game/app/queries/game/held_editions.rb
+    - app/domains/game/app/queries/game/held_games.rb
+    - app/domains/game/app/queries/game/latest_gains.rb
+    - app/domains/game/app/queries/game/market/alt_signals/archive_purchases_of_tied_deposit.rb
+    - app/domains/game/app/queries/game/market/alt_signals/minimum_price_sales.rb
+    - app/domains/game/app/queries/game/market/alt_signals/order_sales_to_tied_buyer.rb
+    - app/domains/game/app/queries/game/market/archive_auction_picks.rb
+    - app/domains/game/app/queries/game/market/archive_offers.rb
+    - app/domains/game/app/queries/game/market/card_entrustment.rb
+    - app/domains/game/app/queries/game/market/card_listings.rb
+    - app/domains/game/app/queries/game/market/card_names.rb
+    - app/domains/game/app/queries/game/market/collection_prices.rb
+    - app/domains/game/app/queries/game/market/edition_joins.rb
+    - app/domains/game/app/queries/game/market/edition_sales.rb
+    - app/domains/game/app/queries/game/market/eligible_orders.rb
+    - app/domains/game/app/queries/game/market/entrustable_copies.rb
+    - app/domains/game/app/queries/game/market/grouped_wanted.rb
+    - app/domains/game/app/queries/game/market/listing_filter_options.rb
+    - app/domains/game/app/queries/game/market/listing_filters.rb
+    - app/domains/game/app/queries/game/market/seller_listings.rb
+    - app/domains/game/app/queries/game/market/wanting_players.rb
+    - app/domains/game/app/queries/game/rarity_legend.rb
+    - app/domains/game/app/queries/game/reserved_copies.rb
+    - app/domains/game/app/queries/game/season_allocation_pending.rb
+    - app/domains/game/app/queries/game/set_showcases.rb
+    - app/domains/game/app/queries/game/sets_in_progress.rb
+    - app/domains/game/app/queries/game/spare_copies.rb
+    - app/domains/game/app/queries/game/tier_counts.rb
+    - app/domains/game/app/queries/game/trade_suggestions/declined_by_friend.rb
+    - app/domains/game/app/queries/game/trade_suggestions/free_editions.rb
+    - app/domains/game/app/queries/game/trade_suggestions/open_trades.rb
+    - app/domains/game/lib/open_pack_benchmark.rb
+  "::Catalog::CardText":
+    violations:
+    - privacy
+    files:
+    - app/domains/game/app/queries/game/market/edition_joins.rb
+    - app/domains/game/lib/open_pack_benchmark.rb
+  "::Catalog::Season":
+    violations:
+    - privacy
+    files:
+    - app/domains/game/app/queries/game/earned_set_backs.rb
+    - app/domains/game/app/queries/game/export_of.rb
+    - app/domains/game/app/queries/game/market/listing_filter_options.rb
+    - app/domains/game/app/queries/game/market/listing_filters.rb
+    - app/domains/game/app/queries/game/profile_titles.rb
+    - app/domains/game/app/queries/game/rarity_legend.rb
+    - app/domains/game/app/queries/game/season_allocation_recap.rb
+    - app/domains/game/lib/open_pack_benchmark.rb
+  "::Catalog::Set":
+    violations:
+    - privacy
+    files:
+    - app/domains/game/app/models/game/goal.rb
+    - app/domains/game/app/models/game/set_tier.rb
+    - app/domains/game/app/queries/game/catalog_metric_sql.rb
+    - app/domains/game/app/queries/game/collection_summary.rb
+    - app/domains/game/app/queries/game/earned_set_backs.rb
+    - app/domains/game/app/queries/game/export_of.rb
+    - app/domains/game/app/queries/game/grand_inventory.rb
+    - app/domains/game/app/queries/game/market/listing_filters.rb
+    - app/domains/game/app/queries/game/menu_themes.rb
+    - app/domains/game/app/queries/game/pack_set_tiers.rb
+    - app/domains/game/app/queries/game/profile_titles.rb
+    - app/domains/game/app/queries/game/season_allocation_recap.rb
+    - app/domains/game/lib/open_pack_benchmark.rb
+  "::Catalog::Set::KEY_FORMAT":
+    violations:
+    - privacy
+    files:
+    - app/domains/game/app/queries/game/market/listing_filters.rb
+  "::Catalog::SetMembership":
+    violations:
+    - privacy
+    files:
+    - app/domains/game/app/models/game/set_tier.rb
+    - app/domains/game/app/queries/game/collection_summary.rb
+    - app/domains/game/app/queries/game/grand_inventory.rb
+    - app/domains/game/app/queries/game/market/listing_filters.rb
+    - app/domains/game/app/queries/game/set_showcases.rb
+    - app/domains/game/app/queries/game/sets_in_progress.rb
+    - app/domains/game/lib/open_pack_benchmark.rb
+  "::Catalog::SetTier":
+    violations:
+    - privacy
+    files:
+    - app/domains/game/app/models/game/set_tier.rb
+    - app/domains/game/app/queries/game/earned_set_backs.rb
+    - app/domains/game/app/queries/game/pack_set_tiers.rb
+    - app/domains/game/app/queries/game/sets_in_progress.rb
+    - app/domains/game/lib/open_pack_benchmark.rb
+  "::Catalog::SetTier::COMPLETE":
+    violations:
+    - privacy
+    files:
+    - app/domains/game/app/models/game/set_standing.rb
+    - app/domains/game/app/queries/game/menu_themes.rb
+    - app/domains/game/app/queries/game/set_back_progress.rb
+  "::Catalog::SetTier::TIERS":
+    violations:
+    - privacy
+    files:
+    - app/domains/game/app/models/game/set_standing.rb
+    - app/domains/game/app/models/game/set_tier.rb
+    - app/domains/game/app/queries/game/card_back_shelf.rb

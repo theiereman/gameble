@@ -1,5 +1,10 @@
-# Packwerk checks in CI that the domains depend on each other only in the allowed direction.
+# Packwerk checks in CI that the domains depend on each other only in the allowed direction
+# and use each other only through their public paths.
 # https://github.com/Shopify/packwerk/blob/main/USAGE.md#configuring-packwerk
+
+require:
+  - packwerk/privacy/checker
+  - ./config/packwerk/public_paths.rb
 
 exclude:
   - "{bin,node_modules,script,tmp,vendor,_bmad,_bmad-output}/**/*"

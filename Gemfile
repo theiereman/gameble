@@ -114,6 +114,7 @@ group :development, :test do
 
   # Check the pack dependency direction [https://github.com/Shopify/packwerk]
   gem "packwerk", "~> 3.4.0", require: false
+  gem "packwerk-extensions", "~> 0.4.0", require: false
 
   # Find missing translations [https://github.com/glebm/i18n-tasks]
   gem "i18n-tasks", "~> 1.2.0", require: false
