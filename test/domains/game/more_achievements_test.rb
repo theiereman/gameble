@@ -194,11 +194,15 @@ class Game::MoreAchievementsTest < ActiveSupport::TestCase
     Game::Handlers::Achievements.call(Game::InvitationAccepted.new(data: { invitation_id: 1, sender_id: @player.id, recipient_id: @other.id }))
     assert_equal [ @player.id, @other.id ], grant_jobs
 
-    [ Game::Market::CardsEntrusted, Game::ShowcaseCardAdded, Game::ShowcaseCardRemoved, Game::CustomSetCreated, Game::CustomSetEdited ].each do |event|
+    [ Game::ShowcaseCardAdded, Game::ShowcaseCardRemoved, Game::CustomSetCreated, Game::CustomSetEdited ].each do |event|
       clear_enqueued_jobs
       Game::Handlers::Achievements.call(event.new(data: { player_id: @player.id }))
       assert_equal [ @player.id ], grant_jobs, event.name
     end
+
+    clear_enqueued_jobs
+    Game::Market::Handlers::GrantAchievements.call(Game::Market::CardsEntrusted.new(data: { player_id: @player.id }))
+    assert_equal [ @player.id ], grant_jobs
   end
 
   test "a showcase of five cards is full, four is not" do

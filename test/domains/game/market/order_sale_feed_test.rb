@@ -60,7 +60,7 @@ class Game::Market::OrderSaleFeedTest < ActiveSupport::TestCase
     expected = [ [ @buyer.id, uncommon.id ], [ @other.id, common.id ] ].sort
     assert_equal expected, sales.order(:id).pluck(:player_id, :order_id)
     event = Rails.configuration.event_store.read.of_type(Game::Market::WantedChoicesApplied).last
-    Game::Handlers::SaleFeed.call(event)
+    Game::Market::Handlers::SaleFeed.call(event)
     assert_equal 2, sales.count
   end
 

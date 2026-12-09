@@ -39,7 +39,10 @@ class Game::Handlers::MetricsTest < ActiveSupport::TestCase
   end
 
   private
-    def publish(event) = Game::Handlers::Metrics.call(event)
+    def publish(event)
+      handler = Game::Market::Handlers::CountMarketEvents::EVENTS.include?(event.class) ? Game::Market::Handlers::CountMarketEvents : Game::Handlers::Metrics
+      handler.call(event)
+    end
 
     def capture_metrics
       @seen = []

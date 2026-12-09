@@ -42,14 +42,17 @@ Rails.configuration.to_prepare do
   event_store.subscribe(Game::Handlers::WeeklyVerdictFeed, to: [ Game::WeeklyVerdictReached ])
   event_store.subscribe(Game::Handlers::TradeAccepted, to: [ Game::TradeAccepted ])
   event_store.subscribe(Game::Handlers::GoalsReached, to: Game::Handlers::GoalsReached::EVENTS)
+  event_store.subscribe(Game::Market::Handlers::DropReachedGoals, to: Game::Market::Handlers::DropReachedGoals::EVENTS)
   # Each player an event names has their wanted rows rebuilt by a job once it commits, never within the request.
   event_store.subscribe(Game::Market::Handlers::WantedRefresh, to: Game::Market::Handlers::WantedRefresh::EVENTS)
   event_store.subscribe(Game::Handlers::SetTierFeed, to: Game::Handlers::SetTierFeed::EVENTS)
   event_store.subscribe(Game::Handlers::Achievements, to: Game::Handlers::Achievements::EVENTS.keys)
+  event_store.subscribe(Game::Market::Handlers::GrantAchievements, to: Game::Market::Handlers::GrantAchievements::EVENTS)
   # A first deck of eight fieldable games is built by a job once the commit that gave the cards lands.
   event_store.subscribe(Game::Handlers::GameDecks, to: Game::Handlers::GameDecks::EVENTS.keys)
+  event_store.subscribe(Game::Market::Handlers::CreateGameDecks, to: Game::Market::Handlers::CreateGameDecks::EVENTS)
   event_store.subscribe(Game::Handlers::CardBacks, to: Game::Handlers::CardBacks::EVENTS.keys)
-  event_store.subscribe(Game::Handlers::SaleFeed, to: [ Game::Market::AuctionSold, Game::Market::OrderServed, Game::Market::WantedChoicesApplied ])
+  event_store.subscribe(Game::Market::Handlers::SaleFeed, to: Game::Market::Handlers::SaleFeed::EVENTS)
   event_store.subscribe(Game::Market::Handlers::OutbidNotices, to: [ Game::Market::BidPlaced ])
   event_store.subscribe(Game::Market::Handlers::OutcomeNotices, to: [ Game::Market::AuctionSold, Game::Market::AuctionUnsold ])
   event_store.subscribe(Game::Market::Handlers::RemovalNotices, to: [ Game::Market::LeadVoided, Game::Market::ListingWithdrawn ])
@@ -79,6 +82,7 @@ Rails.configuration.to_prepare do
 
   # What happens in the game is counted for Sentry once its transaction commits; no player is named.
   event_store.subscribe(Game::Handlers::Metrics, to: Game::Handlers::Metrics::EVENTS)
+  event_store.subscribe(Game::Market::Handlers::CountMarketEvents, to: Game::Market::Handlers::CountMarketEvents::EVENTS)
 
   Rails.configuration.event_store = event_store
 end

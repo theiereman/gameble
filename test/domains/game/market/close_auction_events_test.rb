@@ -35,8 +35,8 @@ class Game::Market::CloseAuctionEventsTest < ActiveSupport::TestCase
     achieved = []
     stub_singleton(Game::Goal, :drop_reached, ->(ids) { dropped << ids }) do
       stub_singleton(Game::GrantAchievementsJob, :perform_later, ->(id) { achieved << id }) do
-        Game::Handlers::GoalsReached.call(sold_event)
-        Game::Handlers::Achievements.call(sold_event)
+        Game::Market::Handlers::DropReachedGoals.call(sold_event)
+        Game::Market::Handlers::GrantAchievements.call(sold_event)
       end
     end
 

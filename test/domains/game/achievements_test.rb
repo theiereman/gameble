@@ -759,6 +759,7 @@ class Game::AchievementsTest < ActiveSupport::TestCase
 
     assert_enqueued_jobs 32, only: Game::GrantAchievementsJob do
       Game::Handlers::Achievements::EVENTS.each_key { Game::Handlers::Achievements.call(it.new(data:)) }
+      Game::Market::Handlers::GrantAchievements::EVENTS.each { Game::Market::Handlers::GrantAchievements.call(it.new(data:)) }
     end
   end
 
