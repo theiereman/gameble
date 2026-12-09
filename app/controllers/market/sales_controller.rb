@@ -153,7 +153,7 @@ module Market
         @refusal = Game::Market::ListCard.failure_message(code, **refusal_values(code))
         @signed_out = code == :player_required
         status = @signed_out ? :unauthorized : :unprocessable_content
-        return render(json: { error: { message: @refusal } }, status:) if request.format.json?
+        return render(json: { error: { code:, message: @refusal } }, status:) if request.format.json?
 
         render :new, status:
       end

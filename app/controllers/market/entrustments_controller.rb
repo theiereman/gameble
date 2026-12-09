@@ -49,7 +49,7 @@ module Market
       def answer_quick_entrustment(result)
         return head(:created) if result.success?
 
-        render json: { error: { message: Game::Market::EntrustCards.failure_message(result.failure) } }, status: :unprocessable_content
+        render json: { error: { code: result.failure, message: Game::Market::EntrustCards.failure_message(result.failure) } }, status: :unprocessable_content
       end
 
       def show_entrusted(entrusted)

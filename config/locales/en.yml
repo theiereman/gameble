@@ -5391,6 +5391,7 @@ en:
       title: Profile not available
   rate_limit:
     reading_throttled: Too many pages read in a minute. Try again in a moment.
+    writes_throttled: Too many changes in a minute. Try again in a moment.
     throttled: Too many sign-in attempts. Try again in a minute.
   reactions:
     add: Add a reaction

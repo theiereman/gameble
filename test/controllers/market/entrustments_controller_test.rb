@@ -220,6 +220,7 @@ class Market::EntrustmentsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :unprocessable_content
     assert_match(/amounts changed/, response.parsed_body.dig("error", "message"))
+    assert_predicate response.parsed_body.dig("error", "code"), :present?
     assert_equal 0, Game::Market::LedgerEntry.count
   end
 
@@ -232,6 +233,7 @@ class Market::EntrustmentsControllerTest < ActionDispatch::IntegrationTest
     end
 
     assert_response :too_many_requests
+    assert_equal "throttled", response.parsed_body.dig("error", "code")
     assert_predicate response.parsed_body.dig("error", "message"), :present?
   end
 

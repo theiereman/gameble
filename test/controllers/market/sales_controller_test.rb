@@ -108,6 +108,7 @@ class Market::SalesControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :unprocessable_content
     assert_equal "The market sells Rare cards and above. Entrust this card or trade it with a friend.", response.parsed_body.dig("error", "message")
+    assert_predicate response.parsed_body.dig("error", "code"), :present?
   end
 
   test "the direct sale to an order has no address" do
