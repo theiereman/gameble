@@ -3,7 +3,6 @@ require_relative "../../support/game_packs"
 require_relative "../../support/game_sets"
 require_relative "../../support/game_trades"
 require_relative "../../support/holdings"
-require_relative "../../support/rake_tasks"
 require_relative "../../support/second_season"
 
 class Game::GrantCardBacksTest < ActiveSupport::TestCase
@@ -12,7 +11,6 @@ class Game::GrantCardBacksTest < ActiveSupport::TestCase
   include GameSets
   include GameTrades
   include Holdings
-  include RakeTasks
   include SecondSeason
 
   BACK_TIER_BY_SIZE = { 4 => "complete", 5 => "master", 9 => "master", 10 => "master", 19 => "master", 20 => "expert", 59 => "expert", 60 => "expert", 199 => "expert", 200 => "adept" }.freeze
@@ -147,26 +145,16 @@ class Game::GrantCardBacksTest < ActiveSupport::TestCase
     assert_empty unlocked(banned)
   end
 
-  test "the backfill unlocks silently, only for players in good standing, and once however often it runs" do
+  test "a retroactive grant unlocks silently, only for players in good standing, and once however often it runs" do
     set_id, = sized_theme(4)
     banned = accounts_players(:banned)
     [ @player, @other, banned ].each { reach(set_id, "complete", player: it) }
 
-    2.times { Game::BackfillCardBacksJob.perform_now }
+    2.times { [ @player, @other, banned ].each { Game::GrantCardBacksJob.grant(it, retroactive: true) } }
 
     assert_equal [ "set-theme-roguelike" ], unlocked
     assert_equal [ "set-theme-roguelike" ], unlocked(@other)
     assert_empty unlocked(banned)
     assert_equal [ true, true ], [ @player, @other ].flat_map { |player| unlock_events(player).map { it.data[:retroactive] } }
-  end
-
-  test "the rake task runs the backfill and says so" do
-    set_id, = sized_theme(4)
-    reach(set_id, "complete")
-
-    output, = capture_io { 2.times { rake_task("game:backfill_card_backs").execute } }
-
-    assert_equal [ "set-theme-roguelike" ], unlocked
-    assert_match "game:backfill_card_backs", output
   end
 end
