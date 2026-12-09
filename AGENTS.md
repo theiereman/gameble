@@ -29,6 +29,7 @@ A free web trading card game where every card is a Steam game. Rails 8 with doma
 - Give every controller action a Pundit policy.
 - Put every string in both `en.yml` and `fr.yml`; the locale is the first URL segment. `i18n-tasks` cannot see dynamic `errors.<domain>.<code>` keys, so add both by hand.
 - Domain dependencies follow the architecture diagram (Game → Catalog, Accounts; Steam → Catalog; no domain → web layer); `bundle exec packwerk check` fails otherwise.
+- A domain reads another domain's tables through that domain's queries and relations, never by naming its tables in raw SQL: `script/check_cross_domain_sql` refuses any new name, and when you remove some, `--update` lowers the allowance in `config/cross_domain_sql.yml`.
 - Never add React or build markup in script: the server renders HTML, and controllers clone server-rendered `<template>`s. A rich screen has one root controller holding its state module from `app/frontend/lib/<screen>.ts`, children talk to it by `dispatch`, and it drives them through outlets.
 - A screen talks to the page chrome only through the `gameble:*` events declared in `app/frontend/lib/events.ts`; server HTML carries no `style` attribute.
 - An action that opens the rest of a preview (a full list or screen: "see all", "open the feed") is a `ButtonComponent` with `variant: :link`, never a filled button.

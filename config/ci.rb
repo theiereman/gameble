@@ -12,6 +12,7 @@ CI.run do
   step "Style: CSS", "npm run lint:css"
   step "Readability: no planning ids in the code", "script/check_planning_references"
   step "Readability: file sizes", "script/check_file_sizes"
+  step "Boundaries: raw SQL into another domain's tables", "script/check_cross_domain_sql"
 
   step "Security: Gem audit", "bin/bundler-audit"
   step "Security: Brakeman code analysis", "bin/brakeman --quiet --no-pager --exit-on-warn --exit-on-error"

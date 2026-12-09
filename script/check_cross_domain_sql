@@ -1,0 +1,48 @@
+#!/usr/bin/env ruby
+# Usage: script/check_cross_domain_sql [--update]
+# Counts, per file, the names of another domain's tables written in a domain's code (raw SQL that packwerk cannot see)
+# and fails when a file holds more than config/cross_domain_sql.yml allows, or fewer: lower the allowance with --update.
+
+require "yaml"
+
+DOMAINS_ROOT = "app/domains".freeze
+ALLOWANCE = "config/cross_domain_sql.yml".freeze
+
+def tables_by_domain(domains)
+  File.read("db/schema.rb").scan(/create_table "([a-z0-9_]+)"/).flatten
+    .group_by { |table| table.split("_").first }
+    .slice(*domains)
+end
+
+def counts(domains, tables)
+  domains.each_with_object({}) do |domain, found|
+    foreign = Regexp.union((tables.keys - [ domain ]).flat_map { tables[it] }.map { /\b#{it}\b/ })
+    Dir.glob(File.join(DOMAINS_ROOT, domain, "**", "*.rb")).sort.each do |file|
+      count = File.read(file).scan(foreign).size
+      found[file] = count if count.positive?
+    end
+  end
+end
+
+domains = Dir.children(DOMAINS_ROOT).select { File.directory?(File.join(DOMAINS_ROOT, it)) }.sort
+found = counts(domains, tables_by_domain(domains))
+
+if ARGV.include?("--update")
+  File.write(ALLOWANCE, "# Names of another domain's tables each file may still write; written by script/check_cross_domain_sql --update.\n" + found.to_yaml)
+  puts "#{found.values.sum} references in #{found.size} files"
+  exit
+end
+
+allowed = YAML.load_file(ALLOWANCE) || {}
+more = found.filter_map { |file, count| "#{file}: #{count}, allowed #{allowed.fetch(file, 0)}" if count > allowed.fetch(file, 0) }
+fewer = allowed.filter_map { |file, count| "#{file}: #{found.fetch(file, 0)}, allowed #{count}" if found.fetch(file, 0) < count }
+
+if more.any?
+  puts "Raw SQL reaching into another domain's tables; read them through that domain's queries instead:", more
+  exit 1
+end
+
+if fewer.any?
+  puts "Fewer cross-domain table names than allowed; lock the gain in with script/check_cross_domain_sql --update:", fewer
+  exit 1
+end
