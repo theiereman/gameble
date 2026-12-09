@@ -23,6 +23,31 @@ class Accounts::NoteReachableTest < ActiveSupport::TestCase
     assert_equal events, Rails.configuration.event_store.read.count
   end
 
+  test "a lease still far from lapsing is not written again" do
+    Accounts::NoteReachable.new.call(player_id: @player.id, at: @now)
+
+    result = Accounts::NoteReachable.new.call(player_id: @player.id, at: @now + 5.seconds)
+
+    assert_equal 0, result.value!
+    assert_equal @now + 45.seconds, @player.reload.reachable_until
+  end
+
+  test "a lease a heartbeat old is renewed before it lapses" do
+    Accounts::NoteReachable.new.call(player_id: @player.id, at: @now)
+
+    result = Accounts::NoteReachable.new.call(player_id: @player.id, at: @now + 30.seconds)
+
+    assert_equal 1, result.value!
+    assert_equal @now + 75.seconds, @player.reload.reachable_until
+  end
+
+  test "a lapsed lease is renewed" do
+    @player.update_columns(reachable_until: @now - 1.minute)
+
+    assert_equal 1, Accounts::NoteReachable.new.call(player_id: @player.id, at: @now).value!
+    assert_equal @now + 45.seconds, @player.reload.reachable_until
+  end
+
   test "a removed or unknown player is left alone" do
     banned = accounts_players(:banned)
 
