@@ -269,7 +269,7 @@ module Game
       profile_visits: PROFILE_VISITS_SQL
     }.merge(DuelAchievementMetrics::SQL).freeze
 
-    RUBY_METRICS = %i[most_games_of_a_studio last_places].freeze
+    RUBY_METRICS = %i[most_games_of_a_studio last_places common_beats_legendary_shots].freeze
 
     METRICS = (METRIC_SQL.keys + RUBY_METRICS).freeze
 
@@ -296,6 +296,8 @@ module Game
       Catalog::StudioKeys.call(card_ids).values.tally.values.max || 0
     end
 
+    def self.common_beats_legendary_shots(player) = DuelAchievementMetrics.common_beats_legendary_shots(player)
+
     def self.last_places(player)
       mine = Fortune.listed.where(player_id: player.id, week_start: ...current_week)
       ranked_behind = listed_that_week("game_fortunes.z_score < mine.z_score OR (game_fortunes.z_score = mine.z_score AND game_fortunes.player_id > mine.player_id)")
@@ -309,7 +311,8 @@ module Game
 
     def self.sanitized(sql, player) = Pack.sanitize_sql_array([ sql, { player_id: player.id, current_week: } ])
 
-    private_class_method :sql_metrics, :most_games_of_a_studio, :last_places, :listed_that_week, :current_week, :sanitized, :longest_run_sql,
+    private_class_method :sql_metrics, :most_games_of_a_studio, :last_places, :common_beats_legendary_shots, :listed_that_week, :current_week,
+      :sanitized, :longest_run_sql,
       :pack_run_sql, :week_run_sql
   end
 end

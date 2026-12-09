@@ -137,7 +137,7 @@ en:
       boosters_500: Open 500 capsules
       a_discovery_of_ours: Repost a card you pioneered
       capital_gain: Resell an edition for at least twice what you paid for it at auction
-      certified_versatility: Win a round with each of the five stats
+      certified_versatility: Win a duel with each of the three game decks
       client_base_diversification: Duel 5 different friends
       competitive_advantage_observed: Win a first duel
       competitive_tender: Sell a card that drew bids from 3 different players
@@ -161,12 +161,12 @@ en:
       leave_request_denied: Collect the daily bonus 7 days in a row (UTC days)
       luck_is_a_marketing_concept: 10 standard capsules in a row with no Rare or better card
       market_concentration: Hold 10 different games of the same studio at once
-      merger_by_absorption: Win a duel 10 – 0
+      merger_by_absorption: Win a duel without losing a single life
       night_owl: Open a capsule between 1 and 4 AM, your local time
       no_time_to_waste: Open 10 capsules in under 30 seconds
       packaging_irregularity: Two copies of the same game in one capsule
       quarterly_targets_met: Sell 25 cards at auction
-      settled_at_the_margin: Win a duel decided on margin
+      settled_at_the_margin: Win a duel with one life left
       statistical_non_compliance: Two Rare or better cards in one standard capsule
       streamlined_opening_procedure: 10 capsules in a row opened with "Reveal all"
       three_complete_sets: Complete 3 sets
@@ -213,7 +213,7 @@ en:
       profile_visits_10: Get 10 visits on your profile
       profile_visits_50: Get 50 visits on your profile
       profile_visits_100: Get 100 visits on your profile
-      valuation_error: Win a round with a Common card against a Legendary card
+      valuation_error: Hit a Legendary card with a Common card
     names:
       abuse_of_dominant_position: Abuse of Dominant Position
       boosters_10: Probation Period Completed

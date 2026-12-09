@@ -4001,11 +4001,11 @@ fr:
       dominant_position: "Gagner 10 duels"
       abuse_of_dominant_position: "Gagner 50 duels"
       de_facto_monopoly: "Gagner 100 duels"
-      valuation_error: "Gagner une manche avec une carte Commune contre une carte Légendaire"
-      merger_by_absorption: "Gagner un duel 10 à 0"
-      settled_at_the_margin: "Gagner un duel départagé à l'écart"
+      valuation_error: "Toucher une carte Légendaire avec une carte Commune"
+      merger_by_absorption: "Gagner un duel sans perdre une seule vie"
+      settled_at_the_margin: "Gagner un duel avec une seule vie restante"
       client_base_diversification: "Affronter 5 amis différents"
-      certified_versatility: "Gagner une manche avec chacune des cinq caractéristiques"
+      certified_versatility: "Gagner un duel avec chacun des trois decks du jeu"
   invite_links:
     show:
       title: "%{name} vous invite"

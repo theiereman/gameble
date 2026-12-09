@@ -1,14 +1,9 @@
 module Game
   module Achievements
-    DUEL_METRICS = %i[duels_finished duels_won common_beats_legendary_rounds shutout_duels margin_wins distinct_duel_opponents
-      distinct_stats_won].freeze
-
     Achievement = Data.define(:key, :metric, :threshold) do
       def met?(progress)
         progress.fetch(metric) >= threshold
       end
-
-      def duel? = DUEL_METRICS.include?(metric)
     end
 
     CATALOGUE = [
@@ -90,16 +85,16 @@ module Game
       Achievement.new(:dominant_position, :duels_won, 10),
       Achievement.new(:abuse_of_dominant_position, :duels_won, 50),
       Achievement.new(:de_facto_monopoly, :duels_won, 100),
-      Achievement.new(:valuation_error, :common_beats_legendary_rounds, 1),
+      Achievement.new(:valuation_error, :common_beats_legendary_shots, 1),
       Achievement.new(:merger_by_absorption, :shutout_duels, 1),
-      Achievement.new(:settled_at_the_margin, :margin_wins, 1),
+      Achievement.new(:settled_at_the_margin, :last_life_wins, 1),
       Achievement.new(:client_base_diversification, :distinct_duel_opponents, 5),
-      Achievement.new(:certified_versatility, :distinct_stats_won, DuelRules::STATS.size)
+      Achievement.new(:certified_versatility, :distinct_recipes_won, Deck::RECIPES.size)
     ].freeze
 
     BY_KEY = CATALOGUE.index_by { it.key.to_s }.freeze
 
-    OFFERED = CATALOGUE.reject(&:duel?).freeze
+    OFFERED = CATALOGUE
     OFFERED_KEYS = OFFERED.map { it.key.to_s }.freeze
 
     def self.find(key)
