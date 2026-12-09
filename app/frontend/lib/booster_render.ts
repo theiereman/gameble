@@ -48,7 +48,7 @@ export class BoosterRenderer {
     this.renderReserves(state)
     element.dataset.reserve = state.reserve
     this.renderOriginLook(state)
-    this.renderInfo(state, view)
+    this.renderInfo(state)
     this.renderActions(state, view)
     this.renderCanister(state)
     this.renderStage(state)
@@ -112,7 +112,7 @@ export class BoosterRenderer {
     })
   }
 
-  private renderInfo(state: BoosterState, view: Controls): void {
+  private renderInfo(state: BoosterState): void {
     const { reserveFull } = state.bank
     const special = state.reserve === "special"
     const available = reserveCount(state.bank, state.reserve)

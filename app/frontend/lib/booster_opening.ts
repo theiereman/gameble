@@ -1,5 +1,5 @@
 import { otherReserve, reserveCount } from "./booster_bank"
-import { bankChanged, celebrate, completed, goalsAnnounced, idle } from "./booster_state"
+import { bankChanged, completed, goalsAnnounced } from "./booster_state"
 import {
   NO_COUNTS,
   allRevealed,

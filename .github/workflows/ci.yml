@@ -128,6 +128,9 @@ jobs:
       - name: Lint the CSS
         run: npm run lint:css
 
+      - name: Lint the TypeScript
+        run: npm run lint:js
+
       - name: Check no planning id is written in the code
         run: script/check_planning_references
 

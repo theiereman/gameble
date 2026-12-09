@@ -9,7 +9,7 @@ import {
   revealMarked,
   revealStarted,
 } from "./booster_opening"
-import { bannerShown, idle, lock, locked } from "./booster_state"
+import { bannerShown, lock } from "./booster_state"
 import { CLICK_AFTER_DRAG, Layout, REVEAL_GUARD } from "./booster_types"
 import {
   activation,

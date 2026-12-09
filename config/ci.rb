@@ -10,6 +10,7 @@ CI.run do
   step "Markup: built by the server", "script/check_markup_apis"
   step "Format: TypeScript", "npm run format:check"
   step "Style: CSS", "npm run lint:css"
+  step "Lint: TypeScript", "npm run lint:js"
   step "Readability: no planning ids in the code", "script/check_planning_references"
   step "Readability: file sizes", "script/check_file_sizes"
   step "Boundaries: raw SQL into another domain's tables", "script/check_cross_domain_sql"
@@ -18,6 +19,7 @@ CI.run do
   step "Security: Brakeman code analysis", "bin/brakeman --quiet --no-pager --exit-on-warn --exit-on-error"
   step "Migrations: build db/schema.rb", "rm -f tmp/migrated_schema.rb && env RAILS_ENV=test SCHEMA=tmp/migrated_schema.rb bin/rails db:drop db:create db:migrate && diff -u db/schema.rb tmp/migrated_schema.rb"
   step "Migrations: db/schema.rb round trip", "env RAILS_ENV=test bin/rails db:drop db:create db:schema:load db:schema:dump && git diff --exit-code -- db/schema.rb"
+  step "Tests: JavaScript", "npm run test:js"
   step "Tests: Rails", "bin/rails test"
   step "Tests: Seeds", "env RAILS_ENV=test bin/rails db:seed:replant"
 
