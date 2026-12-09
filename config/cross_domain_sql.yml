@@ -4,12 +4,8 @@ app/domains/game/app/models/game/bot_deck.rb: 1
 app/domains/game/app/models/game/goal.rb: 2
 app/domains/game/app/models/game/market/copy_filter.rb: 2
 app/domains/game/app/queries/game/achievement_progress.rb: 26
-app/domains/game/app/queries/game/best_cards.rb: 3
-app/domains/game/app/queries/game/collection_states.rb: 5
 app/domains/game/app/queries/game/export_of.rb: 1
 app/domains/game/app/queries/game/friends_presence.rb: 2
-app/domains/game/app/queries/game/grand_inventory.rb: 8
-app/domains/game/app/queries/game/latest_gains.rb: 4
 app/domains/game/app/queries/game/market/alt_signals/archive_purchases_of_tied_deposit.rb: 10
 app/domains/game/app/queries/game/market/alt_signals/minimum_price_sales.rb: 3
 app/domains/game/app/queries/game/market/alt_signals/order_sales_to_tied_buyer.rb: 10
