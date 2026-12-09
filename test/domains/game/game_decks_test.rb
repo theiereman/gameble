@@ -91,7 +91,7 @@ class Game::GameDecksTest < ActiveSupport::TestCase
     places = Game::EffectiveDeck.for(deck, Game::OwnedCandidates.call(@player))
 
     assert_equal 8, stored.size
-    assert_equal stored, places
+    assert_equal stored, places.compact
   end
 
   test "a player whose collection cannot field a deck gets none" do

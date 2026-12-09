@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { dockLine } from "./deck_dock"
-import { type Card } from "./deck_editor"
+import { type Card, type Rules } from "./deck_editor"
 
 const card = (title: string, cost: number): Card => ({
   ref: title,
@@ -12,30 +12,32 @@ const card = (title: string, cost: number): Card => ({
   rarity: "rare",
 })
 
+const rules: Rules = { budget: 30, places: 12, required: 8, turnBudget: 20 }
+
 const strings = {
-  placeFilled: "%{card}, place %{position}",
+  placeFilled: "%{card}, cost %{cost}",
   dockCard: "%{card} · cost %{cost} · %{outcome}",
-  dockPosition: "place %{position}",
-  tooExpensiveBy: "Too expensive · +%{over}",
+  dockTotal: "cost %{total} of %{budget}",
+  tooExpensive: "Too expensive",
   gameInDeck: "Already in the deck",
   full: "The deck is full.",
 }
 
 describe("dockLine", () => {
   const formation = [card("Hades", 13), card("Celeste", 9)]
-  const line = (title: string, cost: number, budget = 90) =>
-    dockLine(formation, { card: card(title, cost) }, budget, strings)
+  const line = (title: string, cost: number, within = rules) =>
+    dockLine(formation, { card: card(title, cost) }, within, strings)
 
-  it("names the place a chosen card would take", () => {
-    expect(line("Balatro", 10)).toBe("Balatro · cost 10 · place 3")
+  it("tells the cost the deck would have with a chosen card", () => {
+    expect(line("Balatro", 5)).toBe("Balatro · cost 5 · cost 27 of 30")
   })
 
-  it("says why a card cannot go in, or by how much it passes the budget", () => {
+  it("says why a card cannot go in", () => {
     expect(line("Hades", 13)).toBe("Hades · cost 13 · Already in the deck")
-    expect(line("Balatro", 10, 30)).toBe("Balatro · cost 10 · Too expensive · +2")
+    expect(line("Balatro", 10)).toBe("Balatro · cost 10 · Too expensive")
   })
 
   it("names a chosen place's card", () => {
-    expect(dockLine(formation, { place: 1 }, 90, strings)).toBe("Celeste, place 2")
+    expect(dockLine(formation, { place: 1 }, rules, strings)).toBe("Celeste, cost 9")
   })
 })

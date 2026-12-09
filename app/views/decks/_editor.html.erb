@@ -18,8 +18,6 @@
   <% end %>
   <template data-deck-editor-target="placeActions">
     <span class="deck-actions">
-      <span data-deck-move="advance" data-action="click->deck-editor#advance"><%= render(ButtonComponent.new(variant: :secondary, size: :small)) { t("decks.editor.advance") } %></span>
-      <span data-deck-move="retreat" data-action="click->deck-editor#retreat"><%= render(ButtonComponent.new(variant: :secondary, size: :small)) { t("decks.editor.retreat") } %></span>
       <span data-action="click->deck-editor#remove"><%= render(ButtonComponent.new(variant: :danger, size: :small)) { t("decks.editor.remove") } %></span>
     </span>
   </template>

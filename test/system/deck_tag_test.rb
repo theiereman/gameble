@@ -14,7 +14,7 @@ class DeckTagTest < ApplicationSystemTestCase
     Game::Friendship.create!(low_player_id: low, high_player_id: high)
     @cards = ranked_cards(@player, 9, titles: Array.new(9) { format("Game %02d", it + 1) })
     @deck = Game::CreateDeck.new.call(player: @player, name: "Vieux briscards").value!
-    Game::SaveDeck.new.call(player: @player, token: @deck.token, name: @deck.name, places: @cards.first(8)).value!
+    Game::SaveDeck.new.call(player: @player, token: @deck.token, name: @deck.name, places: @cards.first(8) + [ nil ] * 4).value!
     @taken = @cards.first
     sign_in_browser(@player.steam_id)
   end
@@ -34,12 +34,12 @@ class DeckTagTest < ApplicationSystemTestCase
 
     take_from_player(@taken)
     visit deck_path(locale: :en, token: @deck.token)
-    assert_selector ".deck-queue__place[data-filled]", count: 7
+    assert_selector ".deck-places__place[data-filled]", count: 7
 
     spare = (@cards - Game::DeckCard.where(deck_id: @deck.id).pluck(:card_season_id)).first
     find(".deck-entry__button[data-ref='#{ref_of(spare)}']").click
     within("[data-selected]") { click_on "Add" }
-    assert_selector ".deck-queue__place[data-filled]", count: 8
+    assert_selector ".deck-places__place[data-filled]", count: 8
   end
 
   test "another owned edition of the game keeps the deck complete after the trade" do
@@ -56,7 +56,7 @@ class DeckTagTest < ApplicationSystemTestCase
 
     take_from_player(@taken)
     visit deck_path(locale: :en, token: @deck.token)
-    assert_selector ".deck-queue__place", count: 8
-    assert_selector ".deck-queue__place[data-filled]", count: 8
+    assert_selector ".deck-places__place", count: 12
+    assert_selector ".deck-places__place[data-filled]", count: 8
   end
 end

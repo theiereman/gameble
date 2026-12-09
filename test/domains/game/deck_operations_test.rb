@@ -118,7 +118,7 @@ class Game::DeckOperationsTest < ActiveSupport::TestCase
 
     [ nil, Accounts::Player.new, accounts_players(:banned), deleted ].each do |player|
       assert_refused(:player_required) { create(player:) }
-      assert_refused(:player_required) { Game::SaveDeck.new.call(player:, token:, name: "Autre", places: [ nil ] * 8) }
+      assert_refused(:player_required) { Game::SaveDeck.new.call(player:, token:, name: "Autre", places: [ nil ] * 12) }
       assert_refused(:player_required) { add(token, card_season_id, player:) }
       assert_refused(:player_required) { Game::RemoveCardFromDeck.new.call(player:, token:, card_season_id:) }
       assert_refused(:player_required) { delete(token, player:) }

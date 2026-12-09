@@ -2,7 +2,7 @@ class DeckList
   Thumb = Data.define(:image_url, :attack, :defence, :rarity)
 
   Row = Data.define(:token, :name, :count, :cost, :made_by_game, :thumbs, :stats) do
-    def complete? = count == Game::Deck::SLOTS.size
+    def complete? = count >= Game::Deck::REQUIRED
   end
 
   def initialize(player, locale:)
@@ -33,8 +33,13 @@ class DeckList
   private
     def decks = @decks ||= Game::PlayerDecks.listing(@player)
 
+    def covers(places)
+      held = places.compact
+      held + [ nil ] * [ Game::Deck::REQUIRED - held.size, 0 ].max
+    end
+
     def row(deck, views, averages)
-      thumbs = deck.places.map { |id| views[id]&.then { Thumb.new(image_url: it.image_url, attack: it.attack, defence: it.defence, rarity: it.rarity) } }
+      thumbs = covers(deck.places).map { |id| views[id]&.then { Thumb.new(image_url: it.image_url, attack: it.attack, defence: it.defence, rarity: it.rarity) } }
       Row.new(token: deck.token, name: deck.name, count: deck.places.compact.size, cost: deck.cost, made_by_game: deck.made_by_game, thumbs:,
         stats: DeckStats.of(thumbs, averages))
     end

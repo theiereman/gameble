@@ -1,11 +1,10 @@
 <%# locals: (entry:, position:) %>
-<%= tag.li class: "deck-queue__place", data: { deck_editor_target: "place", filled: ("" if entry) } do %>
+<%= tag.li class: "deck-places__place", data: { deck_editor_target: "place", filled: ("" if entry), empty: deck_place_requirement(position) } do %>
   <%= tag.button type: "button", class: "deck-place", aria: { pressed: "false", label: deck_place_label(entry, position) },
         data: { ref: entry&.ref.to_s, game: entry&.game.to_s, cost: entry&.cost.to_s, title: entry&.title.to_s,
                 attack: entry&.attack.to_s, defence: entry&.defence.to_s, rarity: entry&.rarity.to_s,
                 action: "click->deck-editor#pick" } do %>
     <span class="deck-place__face"><%= render("decks/face", entry:) if entry %></span>
-    <span class="deck-place__empty" aria-hidden="true"><%= t("decks.editor.empty_place") %></span>
   <% end %>
-  <span class="deck-place__number" aria-hidden="true"></span>
+  <span class="deck-place__outcome" aria-hidden="true"></span>
 <% end %>

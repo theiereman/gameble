@@ -1,21 +1,14 @@
 import type { Card, Places } from "./deck_editor"
 
-export type Reference = { attack: number; defence: number; cost: number }
-
 export type Spread = "attack" | "defence" | "cost"
 
 export const SPREADS: Record<Spread, readonly [number, number]> = { attack: [1, 10], defence: [1, 5], cost: [2, 16] }
 
-export type Metric = "hit" | "damage" | "dodge" | "riposte" | "defence"
-
-export type Stats = Record<Metric, number> & {
+export type Stats = {
   count: number
   cost: number
   spread: Record<Spread, number[]>
 }
-
-const average = (cards: readonly Card[], of: (card: Card) => number): number =>
-  cards.length ? cards.reduce((sum, card) => sum + of(card), 0) / cards.length : 0
 
 function spreadOf(cards: readonly Card[], spread: Spread): number[] {
   const [from, to] = SPREADS[spread]
@@ -27,40 +20,11 @@ function spreadOf(cards: readonly Card[], spread: Spread): number[] {
   return bins
 }
 
-// The figures of the duel rules against the average card: a hit at ATK / (ATK + DEF) dealing ATK − DEF, and a miss
-// answered by a riposte of the target's ATK − the shooter's DEF, neither below zero; each weighed by its chance.
-export function statsOf(places: Places, reference: Reference): Stats {
+export function statsOf(places: Places): Stats {
   const cards = places.filter((card): card is Card => card !== null)
-  const hitOf = (card: Card): number => card.attack / (card.attack + reference.defence)
   return {
     count: cards.length,
     cost: cards.reduce((sum, card) => sum + card.cost, 0),
-    defence: average(cards, (card) => card.defence),
-    hit: average(cards, hitOf),
-    damage: average(cards, (card) => hitOf(card) * Math.max(card.attack - reference.defence, 0)),
-    dodge: average(cards, (card) => card.defence / (reference.attack + card.defence)),
-    riposte: average(cards, (card) => (1 - hitOf(card)) * Math.max(reference.attack - card.defence, 0)),
     spread: { attack: spreadOf(cards, "attack"), defence: spreadOf(cards, "defence"), cost: spreadOf(cards, "cost") },
   }
-}
-
-// The deck of eight average cards, the yardstick the sheet draws under the deck.
-export function averageStats(reference: Reference): Stats {
-  const card: Card = {
-    ref: "",
-    game: "",
-    title: "",
-    rarity: "",
-    attack: reference.attack,
-    defence: reference.defence,
-    cost: reference.cost,
-  }
-  return statsOf(
-    Array.from({ length: 8 }, () => card),
-    reference,
-  )
-}
-
-export function withCard(places: Places, index: number, card: Card): Places {
-  return places.map((held, at) => (at === index ? card : held))
 }

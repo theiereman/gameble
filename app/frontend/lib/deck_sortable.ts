@@ -5,10 +5,9 @@ import { TOUCH_HOLD_MS } from "./showcase_order"
 type SortableEvent = Sortable.SortableEvent
 
 export type SortHost = {
-  lifted(): void
-  accepts(item: HTMLElement): boolean
-  insert(item: HTMLElement, index: number): void
-  reorder(from: number, to: number): void
+  lifted(item: HTMLElement | null): void
+  dropped(): void
+  drop(item: HTMLElement, place: number | null): void
   remove(index: number): void
 }
 
@@ -28,16 +27,17 @@ const SHARED: Sortable.Options = {
   fallbackClass: "deck-drag-float",
 }
 
-const filledBefore = (item: HTMLElement): number => {
-  let count = 0
-  for (let at = item.previousElementSibling; at; at = at.previousElementSibling) if (at.matches(FILLED)) count++
-  return count
-}
-
 function pointOf(original: Event | undefined): { x: number; y: number } | null {
   if (!original) return null
   const point = "changedTouches" in original ? (original as TouchEvent).changedTouches[0] : (original as MouseEvent)
   return point ? { x: point.clientX, y: point.clientY } : null
+}
+
+function placeUnder(original: Event | undefined, queue: HTMLElement): number | null {
+  const point = pointOf(original)
+  const place = point && document.elementFromPoint(point.x, point.y)?.closest("li")
+  const index = place ? Array.from(queue.children).indexOf(place) : -1
+  return index === -1 ? null : index
 }
 
 function overOf(original: Event | undefined, selector: string): boolean {
@@ -48,8 +48,8 @@ function overOf(original: Event | undefined, selector: string): boolean {
 const originalOf = (event: SortableEvent): Event | undefined =>
   (event as SortableEvent & { originalEvent?: Event }).originalEvent
 
-// The line-up and the collection pages as Sortable lists: a collection card is copied into the line-up, where the other
-// cards shift to show where it lands; the line-up reorders; a line-up card dropped on the collection leaves the deck.
+// The deck and the collection pages as Sortable lists: a collection card is copied onto the deck, where it takes the
+// place it is dropped on; a deck card does not move among the others, and dropped on the collection it leaves the deck.
 export class DeckSortable {
   private formation?: Sortable
   private readonly pages = new Map<HTMLElement, Sortable>()
@@ -65,7 +65,8 @@ export class DeckSortable {
     this.root.addEventListener("pointerdown", this.notePointer, true)
     this.formation = Sortable.create(queue, {
       ...SHARED,
-      group: { name: "deck", put: (_to, _from, item) => this.host.accepts(item) },
+      group: { name: "deck", put: true },
+      sort: false,
       draggable: FILLED,
       onStart: () => this.startLifting(),
       onAdd: (event) => this.add(event),
@@ -88,7 +89,7 @@ export class DeckSortable {
         group: { name: "deck", pull: "clone", put: false },
         sort: false,
         draggable: ".deck-entry",
-        onStart: () => this.start(),
+        onStart: (event) => this.start(event.item),
         onEnd: () => this.end(),
       }),
     )
@@ -110,7 +111,7 @@ export class DeckSortable {
   }
 
   private startLifting(): void {
-    this.start()
+    this.start(null)
     document.addEventListener("pointermove", this.trackRemoval)
     document.addEventListener("touchmove", this.trackRemoval)
   }
@@ -121,8 +122,8 @@ export class DeckSortable {
     document.querySelector(".deck-drag-float")?.toggleAttribute("data-removing", removing)
   }
 
-  private start(): void {
-    this.host.lifted()
+  private start(item: HTMLElement | null): void {
+    this.host.lifted(item)
     if (this.touch) dispatchGameble("gameble:touch-held", { held: true })
   }
 
@@ -130,22 +131,21 @@ export class DeckSortable {
     document.removeEventListener("pointermove", this.trackRemoval)
     document.removeEventListener("touchmove", this.trackRemoval)
     this.root.removeAttribute("data-removing")
+    this.host.dropped()
     if (this.touch) dispatchGameble("gameble:touch-held", { held: false })
     this.swallow = true
     window.setTimeout(() => (this.swallow = false), 0)
   }
 
   private add(event: SortableEvent): void {
-    const index = filledBefore(event.item)
+    const place = placeUnder(originalOf(event), this.formation!.el)
     event.clone.replaceWith(event.item)
-    if (overOf(originalOf(event), ".deck-formation")) this.host.insert(event.item, index)
+    if (overOf(originalOf(event), ".deck-formation")) this.host.drop(event.item, place)
   }
 
   private endInFormation(event: SortableEvent): void {
     this.end()
     if (event.from !== event.to) return
-    const from = event.oldIndex ?? 0
-    if (overOf(originalOf(event), ".deck-collection")) this.host.remove(from)
-    else this.host.reorder(from, filledBefore(event.item))
+    if (overOf(originalOf(event), ".deck-collection")) this.host.remove(event.oldIndex ?? 0)
   }
 }

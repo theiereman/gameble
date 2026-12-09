@@ -22,13 +22,13 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
 
   def create_deck(name: nil, player: @player) = Game::CreateDeck.new.call(player:, name:).value!
 
-  def places(*card_season_ids) = card_season_ids.map { ref_of(it) } + [ "" ] * (8 - card_season_ids.size)
+  def places(*card_season_ids) = card_season_ids.map { ref_of(it) } + [ "" ] * (Game::Deck::SLOTS.size - card_season_ids.size)
 
   def stored(deck) = Game::DeckCard.where(deck_id: deck.id).order(:slot).pluck(:card_season_id)
 
   def save_deck(name: "Deck", cards: [])
     deck = create_deck(name:)
-    Game::SaveDeck.new.call(player: @player, token: deck.token, name:, places: cards + [ nil ] * (8 - cards.size)).value!
+    Game::SaveDeck.new.call(player: @player, token: deck.token, name:, places: cards + [ nil ] * (Game::Deck::SLOTS.size - cards.size)).value!
   end
 
   test "a visitor is sent to sign in, and refused a save" do
@@ -40,7 +40,7 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
     assert_equal 0, Game::Deck.count
   end
 
-  test "a deck's editor shows its eight places, the budget and the name, and writes nothing" do
+  test "a deck's editor shows its twelve places, the budget and the name, and writes nothing" do
     cards = ranked_cards(@player, 2, titles: [ "Quake", "Doom" ])
     deck = save_deck(name: "Vieux briscards", cards: [ cards.first ])
     sign_in(@player)
@@ -50,18 +50,19 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
     end
 
     assert_response :success
-    assert_select ".deck-queue__place", 8
-    assert_select ".deck-queue__place:first-child .deck-place[data-ref=?][aria-label=?]", ref_of(cards.first), "Quake, place 1"
-    assert_select ".deck-queue__place:nth-child(2) .deck-place[data-ref=''][aria-label=?]", "Place 2, empty"
-    assert_select ".deck-formation__credits", "9 / 85 credits"
-    assert_select ".deck-formation__count, .deck-credits, .deck-run, .deck-formation__undo", 0
+    assert_select ".deck-places__place", 12
+    assert_select ".deck-places__place[data-empty=optional]", 4
+    assert_select ".deck-places__place:first-child .deck-place[data-ref=?][aria-label=?]", ref_of(cards.first), "Quake, cost 9"
+    assert_select ".deck-places__place:nth-child(2) .deck-place[data-ref=''][aria-label=?]", "Empty place, to complete"
+    assert_select ".deck-places__place:nth-child(9) .deck-place[data-ref=''][aria-label=?]", "Empty place, optional"
+    assert_select ".deck-formation__credits", "Cost 9 / 85"
+    assert_select ".deck-credits, .deck-run, .deck-formation__undo, .deck-place__number, .deck-queue__zone", 0
     assert_select "form.deck-save[action=?] #deck-name[value=?]", deck_path(locale: :en, token: deck.token), "Vieux briscards"
-    assert_select "form.deck-save input[type=hidden][name='places[]']", 8
+    assert_select "form.deck-save input[type=hidden][name='places[]']", 12
     assert_select "form.deck-save input[name='places[]'][value=?]", ref_of(cards.first)
     assert_select "form.deck-save a.button", 0
     assert_select ".deck-sheet__name", "Vieux briscards"
-    assert_select ".deck-queue__zone-name[data-tip=?]", "Can be targeted, and they shoot"
-    assert_select "#deck-zone-tip-support", "Shoots, cannot be targeted"
+    assert_select ".deck-radar, .deck-figures, [data-deck-move], .deck-queue__zone-name", 0
     assert_select ".deck-editor__tag[hidden]", 1
     assert_select "#delete-deck", 1
     assert_select "turbo-frame#collection-results:not([src]) .deck-entry__button", 2
@@ -80,8 +81,9 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
     get deck_path(locale: :fr, token: deck.token)
 
     assert_select ".deck-editor__tag:not([hidden])", "Créé par le jeu"
-    assert_select ".deck-place[data-ref='']", 0
-    assert_select ".deck-formation__credits", /\A\d+ \/ 85 crédits\z/
+    assert_select ".deck-place[data-ref='']", 4
+    assert_select ".deck-places__place[data-filled]", 8
+    assert_select ".deck-formation__credits", /\ACoût \d+ \/ 85\z/
   end
 
   test "the collection comes page by page, sorted, each edition with its cost and no database id, for a player only" do
@@ -99,7 +101,7 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
     assert_equal DeckEditor::PAGE_SIZE, collection_refs.size
     assert_equal ref_of(cards.last), collection_refs.first
     assert_select ".deck-entry__button[data-ref=?][data-cost='15']", ref_of(cards.last)
-    assert_select ".deck-face__cost", { text: "COST 15", count: 1 }
+    assert_select ".card__cost", { text: "Cost 15", count: 1 }
     assert_select "turbo-frame#collection-results[data-controller=next-page] #deck-collection-pages[data-next-page-target=pages] a[rel=next][href=?]",
       deck_collection_path(locale: :en, sort: "attack", dir: "desc", page: 2)
     assert_select ".deck-entry__button[tabindex='0']", 1
@@ -142,8 +144,8 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
     end
     assert_response :success
     assert_select "form.deck-save[action=?][method=post] #deck-name[value='']", decks_path(locale: :en)
-    assert_select ".deck-queue__place[data-filled]", 0
-    assert_select ".deck-formation__credits", "0 / 85 credits"
+    assert_select ".deck-places__place[data-filled]", 0
+    assert_select ".deck-formation__credits", "Cost 0 / 85"
     assert_select "#delete-deck, [data-dialog-opener-dialog-value=delete-deck]", 0
     assert_select "[style]", 0
 

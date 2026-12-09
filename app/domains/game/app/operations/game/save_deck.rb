@@ -1,5 +1,5 @@
 module Game
-  # Writes a deck as the editor holds it, its name and its eight places in one go; with no token it makes a new deck.
+  # Writes a deck as the editor holds it, its name and its places in one go; with no token it makes a new deck.
   # The deck stays within its budget and holds owned editions with duel values, each game once.
   class SaveDeck < Operation
     include DeckSteps
@@ -8,7 +8,7 @@ module Game
 
     def call(player:, name:, places:, token: nil)
       player = step require_player(player)
-      step eight_places(places)
+      step all_places(places)
       name = step chosen_name(name, new_deck: token.nil?)
 
       transaction do
@@ -25,7 +25,7 @@ module Game
 
     private
 
-    def eight_places(places)
+    def all_places(places)
       valid = places.is_a?(Array) && places.size == Deck::SLOTS.size && places.all? { it.nil? || it.is_a?(Integer) }
       valid ? Success() : Failure(:place_not_found)
     end

@@ -2,7 +2,7 @@
 <li class="deck-entry">
   <%= tag.button type: "button", class: "deck-entry__button", tabindex: (first && entry_counter.zero? ? 0 : -1),
         aria: { pressed: "false", label: t("decks.editor.strings.entry", card: entry.title, season: SeasonMarkComponent.label(entry.season_number), cost: entry.cost) },
-        data: { deck_editor_target: "entry", ref: entry.ref, game: entry.game, cost: entry.cost, title: entry.title,
+        data: { deck_editor_target: "entry", ref: entry.ref, season: SeasonMarkComponent.label(entry.season_number), game: entry.game, cost: entry.cost, title: entry.title,
                 attack: entry.attack, defence: entry.defence, rarity: entry.rarity,
                 action: "click->deck-editor#pick keydown->deck-editor#entryKey focusin->deck-editor#focusEntry focusin->deck-editor#hover " \
                   "mouseenter->deck-editor#hover mouseleave->deck-editor#unhover focusout->deck-editor#unhover" } do %>

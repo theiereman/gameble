@@ -5,35 +5,5 @@
     <p class="deck-sheet__name" data-deck-editor-target="title"><%= editor.name %></p>
     <p class="deck-editor__tag" <%= "hidden" unless editor.made_by_game? %>><%= t("decks.editor.made_by_game") %></p>
   </div>
-  <svg class="deck-radar" viewBox="0 0 384 288" role="img" aria-labelledby="deck-radar-title">
-    <title id="deck-radar-title"><%= t("decks.editor.radar.title") %></title>
-    <% DeckEditorHelper::RADAR_RINGS.each do |level| %><polygon class="deck-radar__ring" points="<%= deck_radar_points(level) %>"></polygon><% end %>
-    <% DeckEditorHelper::RADAR_AXES.each_index do |axis| %><line class="deck-radar__spoke" x1="<%= DeckEditorHelper::RADAR_CENTRE.first %>" y1="<%= DeckEditorHelper::RADAR_CENTRE.last %>" x2="<%= deck_radar_point(axis, 1).first %>" y2="<%= deck_radar_point(axis, 1).last %>"></line><% end %>
-    <polygon class="deck-radar__average" data-radar="average" points=""></polygon>
-    <polygon class="deck-radar__deck" data-radar="deck" points=""></polygon>
-    <polygon class="deck-radar__preview" data-radar="preview" points=""></polygon>
-    <% DeckEditorHelper::RADAR_AXES.each_with_index do |axis, index| %>
-      <% x, y, anchor = deck_radar_label(index) %>
-      <text class="deck-radar__label" x="<%= x %>" y="<%= y %>" text-anchor="<%= anchor %>"><tspan x="<%= x %>"><%= t("decks.editor.metrics.#{axis}") %></tspan><tspan class="deck-radar__value" x="<%= x %>" dy="17" data-radar-value="<%= axis %>"></tspan></text>
-    <% end %>
-  </svg>
-  <p class="deck-sheet__legend" aria-hidden="true">
-    <span data-line="deck"><%= t("decks.editor.radar.deck") %></span>
-    <span data-line="average"><%= t("decks.editor.radar.average") %></span>
-    <span data-line="preview"><%= t("decks.editor.radar.preview") %></span>
-  </p>
-  <section class="deck-figures" aria-labelledby="deck-figures-heading">
-    <h3 id="deck-figures-heading" class="deck-editor__label"><%= t("decks.editor.figures") %></h3>
-    <ul class="deck-figures__list">
-      <% DeckEditorHelper::METRICS.each do |metric| %>
-        <li class="deck-figures__row" data-metric="<%= metric %>">
-          <span class="deck-figures__label"><%= t("decks.editor.metrics.#{metric}") %></span>
-          <span class="deck-figures__gauge" aria-hidden="true"><i class="deck-figures__base"></i><i class="deck-figures__change"></i><i class="deck-figures__average"></i></span>
-          <b class="deck-figures__value" data-metric-value></b>
-          <span class="deck-figures__delta" data-metric-delta></span>
-        </li>
-      <% end %>
-    </ul>
-  </section>
   <%= render "decks/spread" %>
 <% end %>

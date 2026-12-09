@@ -1,4 +1,4 @@
-export const SIZE = 8
+export type Rules = { budget: number; places: number; required: number; turnBudget: number }
 
 export type Card = {
   ref: string
@@ -22,33 +22,45 @@ export const cardOf = (button: HTMLElement): Card => ({
 
 export type Places = readonly (Card | null)[]
 
-// The cards of the line-up in order, packed from place 1: the empty places all come after them.
+// The cards of the deck, the dearest first: the empty places all come after them.
 export type Formation = readonly Card[]
 
-export type Refusal = "too_expensive" | "game_in_deck"
+export type Refusal = "too_expensive" | "game_in_deck" | "full"
 
 export const costOf = (cards: Places): number => cards.reduce((sum, card) => sum + (card?.cost ?? 0), 0)
 
-export const placesOf = (formation: Formation): Places => [
+const dearestFirst = (a: Card, b: Card): number => b.cost - a.cost || (a.ref < b.ref ? -1 : a.ref > b.ref ? 1 : 0)
+
+const sorted = (cards: readonly Card[]): Formation => [...cards].sort(dearestFirst)
+
+export const placesOf = (formation: Formation, rules: Rules): Places => [
   ...formation,
-  ...Array.from({ length: Math.max(SIZE - formation.length, 0) }, () => null),
+  ...Array.from({ length: Math.max(rules.places - formation.length, 0) }, () => null),
 ]
 
-export const inserted = (formation: Formation, index: number, card: Card): Formation =>
-  formation.length >= SIZE ? formation : [...formation.slice(0, index), card, ...formation.slice(index)]
+export const inserted = (formation: Formation, card: Card, rules: Rules): Formation =>
+  formation.length >= rules.places ? formation : sorted([...formation, card])
+
+export const replaced = (formation: Formation, index: number, card: Card): Formation =>
+  sorted(formation.map((held, at) => (at === index ? card : held)))
 
 export const removed = (formation: Formation, index: number): Formation => formation.filter((_, at) => at !== index)
 
-export function moved(formation: Formation, from: number, to: number): Formation {
-  const next = [...formation]
-  const [card] = next.splice(from, 1)
-  if (card) next.splice(to, 0, card)
-  return next
-}
+export const mayRemove = (formation: Formation, rules: Rules): boolean => formation.length > rules.required
 
-export function addRefusal(formation: Formation, card: Card): "full" | "game_in_deck" | null {
-  if (formation.some((held) => held.game === card.game)) return "game_in_deck"
-  return formation.length >= SIZE ? "full" : null
+export const costAfter = (formation: Formation, card: Card, replacing: number | null): number =>
+  costOf(formation.filter((_, at) => at !== replacing)) + card.cost
+
+// Why a card cannot join the deck, or take the place of the card at `replacing`; null when it can.
+export function refusal(
+  formation: Formation,
+  card: Card,
+  rules: Rules,
+  replacing: number | null = null,
+): Refusal | null {
+  if (formation.some((held, at) => at !== replacing && held.game === card.game)) return "game_in_deck"
+  if (replacing === null && formation.length >= rules.places) return "full"
+  return costAfter(formation, card, replacing) > rules.budget ? "too_expensive" : null
 }
 
 export const cardData = (card: Card | null): Record<string, string> => ({
@@ -61,9 +73,8 @@ export const cardData = (card: Card | null): Record<string, string> => ({
   rarity: card?.rarity ?? "",
 })
 
-// What adding a collection card would do: its game already held, or the budget passed and by how much.
-export function entryLook(formation: Formation, card: Card, budget: number): { refusal: Refusal | null; over: number } {
-  const over = costOf(formation) + card.cost - budget
-  if (formation.some((held) => held.game === card.game)) return { refusal: "game_in_deck", over }
-  return { refusal: formation.length < SIZE && over > 0 ? "too_expensive" : null, over }
+// The deck as it would stand with the card added, or in place of the card at `replacing`; null when it cannot.
+export function previewed(formation: Formation, card: Card, rules: Rules, replacing: number | null): Formation | null {
+  if (refusal(formation, card, rules, replacing)) return null
+  return replacing === null ? inserted(formation, card, rules) : replaced(formation, replacing, card)
 }

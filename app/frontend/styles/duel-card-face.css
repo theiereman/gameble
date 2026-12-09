@@ -50,3 +50,17 @@
 :is(.duel-card, .duel-log__card, .deck-face, .duel-face) .card__duel-number {
   font: 400 clamp(1.25rem, calc(var(--card-width) * 0.3), 2.25rem) / 0.9 var(--font-family-vt323);
 }
+
+/* A card's cost, on its top-right corner, passing it by 8px to the right and 12px upwards. */
+.card__cost {
+  position: absolute;
+  top: -12px;
+  right: -8px;
+  z-index: 3;
+  padding: 2px 6px;
+  background: var(--color-gold);
+  box-shadow: 0 0 0 2px var(--color-outline);
+  color: var(--color-on-gold);
+  font: var(--font-body-small);
+  line-height: 1.2;
+}

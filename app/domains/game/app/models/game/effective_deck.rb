@@ -1,11 +1,11 @@
 module Game
-  # The 8 places a deck fields: a deck keeps its stored cards while the player owns them.
+  # The places a deck fields: a deck keeps its stored cards while the player owns them.
   class EffectiveDeck
     def self.for(deck, candidates)
       new(deck, candidates).places
     end
 
-    def self.complete?(places) = places.none?(&:nil?)
+    def self.complete?(places) = places.first(Deck::REQUIRED).none?(&:nil?)
 
     def initialize(deck, candidates)
       @deck = deck

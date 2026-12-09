@@ -17,18 +17,16 @@ class DeckEditor
 
   def name = @name || deck&.name.to_s
 
-  # The cards packed from place 1, the empty places after them.
+  # The cards, the dearest first, packed from place 1, the empty places after them.
   def places
     @places ||= begin
       entries = entries_of(place_ids.compact)
-      held = place_ids.filter_map { entries[it] }
+      held = place_ids.filter_map { entries[it] }.sort_by { [ -it.cost, it.ref.to_s ] }
       held + [ nil ] * (Game::Deck::SLOTS.size - held.size)
     end
   end
 
   def cost = places.compact.sum(&:cost)
-
-  def averages = @averages ||= Catalog::DuelAverages.call
 
   def made_by_game? = deck.present? && deck.recipe.present? && deck.edited_at.nil?
 

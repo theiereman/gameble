@@ -1,5 +1,5 @@
 <%# locals: (row:) %>
-<% slots = Game::Deck::SLOTS.size %>
+<% slots = Game::Deck::REQUIRED %>
 <% stats = deck_row_stats(row.stats) %>
 <%= link_to deck_path(token: row.token), class: class_names("deck-row", "deck-row--incomplete": !row.complete?) do %>
   <span class="deck-row__info">

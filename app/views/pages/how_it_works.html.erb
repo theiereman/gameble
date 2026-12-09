@@ -106,7 +106,7 @@
 
   <%= render PanelComponent.new(tag: :section, class: "how-it-works__section", aria: { labelledby: "how-it-works-duels" }) do %>
     <h2 id="how-it-works-duels" class="how-it-works__heading"><%= t(".duels.title") %></h2>
-    <p class="how-it-works__duel-decks"><%= t(".duels.decks", cards: Game::Deck::SLOTS.size, free: Game::Capacity::FREE[:deck], ceiling: Game::Capacity::CEILING[:deck]) %></p>
+    <p class="how-it-works__duel-decks"><%= t(".duels.decks", cards: Game::Deck::REQUIRED, free: Game::Capacity::FREE[:deck], ceiling: Game::Capacity::CEILING[:deck]) %></p>
   <% end %>
 
   <% if @market_rules %>

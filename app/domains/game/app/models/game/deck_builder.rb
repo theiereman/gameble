@@ -11,7 +11,7 @@ module Game
       "balanced" => ->(card) { [ card.attack + card.defence, 0 ] }
     }.freeze
 
-    SIZE = Deck::SLOTS.size
+    SIZE = Deck::REQUIRED
     SCALE = 100 # the second key weighs less than any step of the first
 
     def self.budget = DuelRules.in_force.deck_budget

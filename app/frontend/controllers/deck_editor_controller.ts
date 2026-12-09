@@ -1,21 +1,21 @@
 import { Controller } from "@hotwired/stimulus"
-import { writeDock, writeMoves, type Chosen } from "../lib/deck_dock"
+import { refusalWords, writeDock, type Chosen } from "../lib/deck_dock"
 import {
-  addRefusal,
   cardData,
   cardOf,
   costOf,
-  entryLook,
-  inserted,
-  moved,
+  mayRemove,
   placesOf,
+  previewed,
+  refusal,
   removed,
   type Card,
   type Formation,
+  type Rules,
 } from "../lib/deck_editor"
-import { DeckSheet, type Preview } from "../lib/deck_sheet"
+import { entryName, outcomeWords } from "../lib/deck_words"
+import { DeckSheet } from "../lib/deck_sheet"
 import { DeckSortable } from "../lib/deck_sortable"
-import { type Reference } from "../lib/deck_stats"
 import {
   writeAttribute,
   writeData,
@@ -25,13 +25,13 @@ import {
   writeText,
   writeValue,
 } from "../lib/dom_writes"
-import { columnsOf, nextIndex } from "../lib/grid_keys"
+import { rove, roveKey } from "../lib/deck_rover"
 import { t, type Vars } from "../lib/i18n"
 import { LeaveGuard } from "../lib/leave_guard"
 
 type Strings = Record<string, string>
 
-// The chosen card: a place of the line-up by its number from 0, or a card of the collection.
+// The chosen card: a place of the deck by its number from 0, or a card of the collection.
 type Selection = { place: number } | { entry: HTMLElement } | null
 
 export default class extends Controller<HTMLElement> {
@@ -51,7 +51,7 @@ export default class extends Controller<HTMLElement> {
     "entryActions",
     "dock",
   ]
-  static values = { budget: Number, reference: Object, strings: Object, unsaved: Boolean }
+  static values = { rules: Object, strings: Object, unsaved: Boolean }
 
   declare readonly placeTargets: HTMLElement[]
   declare readonly entryTargets: HTMLElement[]
@@ -67,8 +67,7 @@ export default class extends Controller<HTMLElement> {
   declare readonly placeActionsTarget: HTMLTemplateElement
   declare readonly entryActionsTarget: HTMLTemplateElement
   declare readonly dockTarget: HTMLElement
-  declare readonly budgetValue: number
-  declare readonly referenceValue: Reference
+  declare readonly rulesValue: Rules
   declare readonly stringsValue: Strings
   declare readonly unsavedValue: boolean
 
@@ -81,14 +80,14 @@ export default class extends Controller<HTMLElement> {
   private selection: Selection = null
   private actionsHost: HTMLElement | null = null
   private hovered: Card | null = null
+  private dragged: Card | null = null
   private sheet: DeckSheet | null = null
   private message = ""
   private readonly faces = new Map<string, HTMLElement>()
   private readonly sortable = new DeckSortable(this.element, {
-    lifted: () => this.select(null),
-    accepts: (item) => this.accepts(item),
-    insert: (item, index) => this.insert(item, index),
-    reorder: (from, to) => this.reorder(from, to),
+    lifted: (item) => this.lift(item),
+    dropped: () => this.offer(null),
+    drop: (item, place) => this.place(item, place),
     remove: (index) => this.take(index),
   })
 
@@ -97,7 +96,7 @@ export default class extends Controller<HTMLElement> {
     this.formation = this.placeTargets.map((place) => cardOf(this.button(place))).filter((card) => card.ref !== "")
     this.loaded = this.draft()
     this.sortable.connect(this.queueTarget)
-    this.sheet = new DeckSheet(this.element, this.referenceValue, this.budgetValue, this.stringsValue)
+    this.sheet = new DeckSheet(this.element, this.rulesValue, this.stringsValue)
     this.guard.connect()
     this.render()
     this.sheet.intro()
@@ -119,8 +118,8 @@ export default class extends Controller<HTMLElement> {
   entryTargetConnected(button: HTMLElement): void {
     this.learn(button)
     this.restyleEntry(button)
-    if (!this.entryTargets.some((entry) => entry.tabIndex === 0))
-      this.rove(this.entryTargets.find((entry) => !entry.hidden))
+    const first = this.entryTargets.find((entry) => !entry.hidden)
+    if (!this.entryTargets.some((entry) => entry.tabIndex === 0)) rove(this.entryTargets, first)
   }
 
   entryTargetDisconnected(button: HTMLElement): void {
@@ -134,16 +133,17 @@ export default class extends Controller<HTMLElement> {
     const button = event.currentTarget as HTMLElement
     const index = this.indexOf(button)
     const chosen = this.selection
-    if (index === -1)
-      return this.select(chosen && "entry" in chosen && chosen.entry === button ? null : { entry: button })
-    if (index >= this.formation.length) return this.select(null)
-    this.select(chosen && "place" in chosen && chosen.place === index ? null : { place: index })
+    if (index === -1) return this.pickEntry(button, chosen)
+    if (chosen && "entry" in chosen) return this.put(cardOf(chosen.entry), index)
+    const again = chosen && "place" in chosen && chosen.place === index
+    this.select(index < this.formation.length && !again ? { place: index } : null)
   }
 
   outside(event: Event): void {
     const target = event.target as Node
     if (!this.actionsHost || !target.isConnected) return
     if (this.actionsHost.contains(target) || this.dockTarget.contains(target)) return
+    if (target instanceof Element && target.closest(".deck-place, .deck-entry__button")) return
     this.select(null)
   }
 
@@ -155,26 +155,17 @@ export default class extends Controller<HTMLElement> {
     if (refocus) host.querySelector<HTMLElement>(".deck-place, .deck-entry__button")?.focus()
   }
 
-  advance(): void {
-    this.shift(-1)
-  }
-
-  retreat(): void {
-    this.shift(1)
-  }
-
   remove(): void {
     const index = this.chosenPlace()
     if (index === null) return
     this.take(index)
-    this.button(this.placeTargets[index]!).focus()
+    this.button(this.placeTargets[Math.min(index, this.formation.length)]!).focus()
   }
 
   add(): void {
     const chosen = this.selection
     if (!chosen || !("entry" in chosen)) return
-    if (this.refused(cardOf(chosen.entry))) return
-    this.insert(chosen.entry, this.formation.length)
+    this.put(cardOf(chosen.entry), this.formation.length)
     chosen.entry.focus()
   }
 
@@ -201,25 +192,11 @@ export default class extends Controller<HTMLElement> {
   }
 
   entryKey(event: KeyboardEvent): void {
-    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
-    const shown = this.entryTargets.filter((entry) => !entry.hidden)
-    const index = shown.indexOf(event.currentTarget as HTMLElement)
-    const columns = columnsOf(shown.map((entry) => entry.getBoundingClientRect().top))
-    const next = index === -1 ? null : nextIndex(event.key, index, shown.length, columns)
-    if (next === null) return
-    event.preventDefault()
-    const target = shown[next]
-    this.rove(target)
-    target?.focus()
-  }
-
-  rove(target: HTMLElement | undefined): void {
-    const current = target instanceof HTMLElement ? target : undefined
-    for (const entry of this.entryTargets) entry.tabIndex = entry === current ? 0 : -1
+    roveKey(event, this.entryTargets)
   }
 
   focusEntry(event: FocusEvent): void {
-    this.rove(event.currentTarget as HTMLElement)
+    rove(this.entryTargets, event.currentTarget as HTMLElement)
   }
 
   private draft(): string {
@@ -245,59 +222,68 @@ export default class extends Controller<HTMLElement> {
     return chosen && "place" in chosen && chosen.place < this.formation.length ? chosen.place : null
   }
 
-  private refused(card: Card): boolean {
-    const refusal = addRefusal(this.formation, card)
-    if (refusal) this.say(refusal === "full" ? "full" : "gameInDeck")
-    return refusal !== null
+  private pickEntry(button: HTMLElement, chosen: Selection): void {
+    const place = this.chosenPlace()
+    if (place !== null) return this.put(cardOf(button), place)
+    this.select(chosen && "entry" in chosen && chosen.entry === button ? null : { entry: button })
   }
 
-  private accepts(item: HTMLElement): boolean {
-    const button = item.querySelector<HTMLElement>(".deck-entry__button")
-    return button !== null && addRefusal(this.formation, cardOf(button)) === null
-  }
-
-  private insert(item: HTMLElement, index: number): void {
-    const button = item.matches(".deck-entry__button") ? item : item.querySelector<HTMLElement>(".deck-entry__button")
-    if (!button) return
-    const card = cardOf(button)
-    this.learn(button)
-    this.formation = inserted(this.formation, index, card)
+  // A card onto a place of the deck: it takes the place of the card there, or joins the deck from an empty place.
+  private put(card: Card, place: number): void {
+    const replacing = place < this.formation.length ? place : null
+    const refused = refusal(this.formation, card, this.rulesValue, replacing)
+    if (refused) return this.refuse(refused)
+    const old = replacing === null ? null : this.formation[replacing]!
+    this.formation = previewed(this.formation, card, this.rulesValue, replacing)!
     this.selection = null
-    this.say("filled", {
+    const total = costOf(this.formation)
+    this.say(old ? "replaces" : "joins", {
       card: card.title,
-      position: index + 1,
-      total: costOf(this.formation),
-      budget: this.budgetValue,
+      old: old?.title ?? "",
+      total,
+      budget: this.rulesValue.budget,
     })
   }
 
-  private reorder(from: number, to: number): void {
-    const card = this.formation[from]
-    if (!card || from === to) return this.render()
-    this.formation = moved(this.formation, from, to)
-    this.say("moved", { card: card.title, position: to + 1 })
+  private place(item: HTMLElement, place: number | null): void {
+    const button = item.matches(".deck-entry__button") ? item : item.querySelector<HTMLElement>(".deck-entry__button")
+    if (!button) return
+    this.learn(button)
+    this.put(cardOf(button), place ?? this.formation.length)
+  }
+
+  private refuse(code: NonNullable<ReturnType<typeof refusal>>): void {
+    this.message = refusalWords(code, this.stringsValue)
+    this.render()
   }
 
   private take(index: number): void {
+    const card = this.formation[index]
+    if (!card) return
+    if (!mayRemove(this.formation, this.rulesValue)) {
+      this.message = t(this.stringsValue.keepMinimum ?? "", { required: this.rulesValue.required })
+      return this.render()
+    }
     this.formation = removed(this.formation, index)
     this.selection = null
-    this.say("emptied", { position: index + 1, total: costOf(this.formation), budget: this.budgetValue })
+    this.say("leaves", { card: card.title, total: costOf(this.formation), budget: this.rulesValue.budget })
   }
 
-  private shift(step: number): void {
-    const from = this.chosenPlace()
-    const to = from === null ? -1 : from + step
-    if (from === null || to < 0 || to >= this.formation.length) return
-    this.selection = { place: to }
-    this.reorder(from, to)
-    // The face's actions or the dock's, whichever this width shows: focusing a hidden button does nothing.
-    const move = `[data-deck-move="${step < 0 ? "advance" : "retreat"}"] button`
-    for (const host of [this.placeTargets[to]!, this.dockTarget]) host.querySelector<HTMLElement>(move)?.focus()
+  private lift(item: HTMLElement | null): void {
+    this.select(null)
+    const button = item?.querySelector<HTMLElement>(".deck-entry__button")
+    this.offer(button ? cardOf(button) : null)
+  }
+
+  private offer(card: Card | null): void {
+    this.dragged = card
+    this.render()
   }
 
   private select(selection: Selection): void {
     this.selection = selection
     if (!selection) this.hovered = null
+    this.message = ""
     this.render()
   }
 
@@ -306,13 +292,23 @@ export default class extends Controller<HTMLElement> {
     this.render()
   }
 
+  // The card the deck is being offered: dragged, chosen in the collection or hovered.
+  private candidate(): Card | null {
+    const chosen = this.selection
+    return this.dragged ?? (chosen && "entry" in chosen ? cardOf(chosen.entry) : this.hovered)
+  }
+
   private render(): void {
-    const places = placesOf(this.formation)
+    const rules = this.rulesValue
+    const places = placesOf(this.formation, rules)
     this.guard.changed()
     this.placeTargets.forEach((place, index) => this.renderPlace(place, index, places[index] ?? null))
     this.placeFieldTargets.forEach((field, index) => writeValue(field, places[index]?.ref ?? ""))
-    this.sheet?.show(places, this.preview())
-    const over = costOf(places) > this.budgetValue
+    const candidate = this.candidate()
+    const replacing = this.chosenPlace()
+    const preview = candidate && previewed(this.formation, candidate, rules, this.chosenPlace())
+    this.sheet?.show(places, preview ? placesOf(preview, rules) : null)
+    const over = costOf(places) > rules.budget
     writeDisabled(this.saveTarget.querySelector("button"), over)
     writeHidden(this.overTarget, !over)
     writeText(this.statusTarget, this.message)
@@ -320,31 +316,33 @@ export default class extends Controller<HTMLElement> {
     this.entryTargets.forEach((entry) => this.restyleEntry(entry))
   }
 
-  private chosenCard(): Card | null {
-    return this.selection && "entry" in this.selection ? cardOf(this.selection.entry) : null
-  }
-
-  private preview(card = this.hovered ?? this.chosenCard()): Preview | null {
-    if (!card || addRefusal(this.formation, card)) return null
-    return { index: this.formation.length, card }
-  }
-
   private renderPlace(place: HTMLElement, index: number, card: Card | null): void {
     const button = this.button(place)
-    const next = this.preview(this.chosenCard())
-    const ghost = next?.index === index ? next.card : null
-    const drawn = (card ?? ghost)?.ref ?? ""
+    const drawn = card?.ref ?? ""
     if ((button.dataset.face ?? button.dataset.ref ?? "") !== drawn) {
       const face = this.faces.get(drawn)
       button.querySelector(".deck-place__face")!.replaceChildren(...(face ? [face.cloneNode(true)] : []))
       button.dataset.face = drawn
     }
-    if ((button.dataset.ref ?? "") !== (card?.ref ?? "")) Object.assign(button.dataset, cardData(card))
-    writeData(place, "ghost", ghost ? "" : null)
+    if ((button.dataset.ref ?? "") !== drawn) Object.assign(button.dataset, cardData(card))
     writeData(place, "filled", card ? "" : null)
-    const label = card ? this.stringsValue.placeFilled : this.stringsValue.placeEmpty
-    writeAttribute(button, "aria-label", t(label ?? "", { card: card?.title ?? "", position: index + 1 }))
+    const strings = this.stringsValue
+    const empty = index < this.rulesValue.required ? strings.placeEmptyRequired : strings.placeEmptyOptional
+    const label = card ? t(strings.placeFilled ?? "", { card: card.title, cost: card.cost }) : (empty ?? "")
+    writeAttribute(button, "aria-label", label)
     writeAttribute(button, "aria-pressed", String(this.chosenPlace() === index))
+    this.renderOutcome(place, index, card)
+  }
+
+  // What the offered card would do from this place: the cost the deck would have, or the reason it cannot.
+  private renderOutcome(place: HTMLElement, index: number, held: Card | null): void {
+    const candidate = this.candidate()
+    const replacing = held ? index : null
+    const code = candidate && refusal(this.formation, candidate, this.rulesValue, replacing)
+    const outcome = place.querySelector(".deck-place__outcome")
+    writeData(place, "refusal", code || null)
+    if (!candidate || (held && candidate.ref === held.ref)) return writeText(outcome, "")
+    writeText(outcome, outcomeWords(this.stringsValue, this.formation, this.rulesValue, candidate, replacing))
   }
 
   private renderSelection(): void {
@@ -352,44 +350,48 @@ export default class extends Controller<HTMLElement> {
     const place = this.chosenPlace()
     const host =
       place !== null ? this.placeTargets[place]! : chosen && "entry" in chosen ? chosen.entry.closest("li") : null
-    if (host !== this.actionsHost) {
+    const template =
+      place !== null
+        ? mayRemove(this.formation, this.rulesValue)
+          ? this.placeActionsTarget
+          : null
+        : this.entryActionsTarget
+    const kind = place !== null ? "place" : "entry"
+    if (host !== this.actionsHost || (host && (host.dataset.actions ?? "") !== (template ? kind : ""))) {
       this.actionsHost?.querySelector(".deck-actions")?.remove()
-      if (this.actionsHost) delete this.actionsHost.dataset.selected
-      const template = place !== null ? this.placeActionsTarget : this.entryActionsTarget
-      host?.append(template.content.cloneNode(true))
+      if (this.actionsHost) {
+        delete this.actionsHost.dataset.selected
+        delete this.actionsHost.dataset.actions
+      }
+      if (host && template) host.append(template.content.cloneNode(true))
       if (host) host.dataset.selected = ""
+      if (host && template) host.dataset.actions = kind
       this.actionsHost = host
     }
-    if (place !== null && host) writeMoves(host, this.formation, place, this.stringsValue)
-    writeDock(this.dockTarget, this.formation, this.dockChoice(), this.budgetValue, this.stringsValue)
+    writeDock(this.dockTarget, this.formation, this.dockChoice(), this.rulesValue, this.stringsValue)
     if (chosen && "entry" in chosen && host) {
-      writeFlag(
-        host.querySelector(".deck-actions button")!,
-        "aria-disabled",
-        addRefusal(this.formation, cardOf(chosen.entry)) !== null,
-      )
+      const add = host.querySelector(".deck-actions button")
+      if (add) writeFlag(add, "aria-disabled", refusal(this.formation, cardOf(chosen.entry), this.rulesValue) !== null)
     }
   }
 
   private dockChoice(): Chosen {
     const place = this.chosenPlace()
     if (place !== null) return { place }
-    const card = this.chosenCard()
-    return card && { card }
+    const chosen = this.selection
+    return chosen && "entry" in chosen ? { card: cardOf(chosen.entry) } : null
   }
 
   private restyleEntry(button: HTMLElement): void {
     const strings = this.stringsValue
-    const { refusal, over } = entryLook(this.formation, cardOf(button), this.budgetValue)
+    const card = cardOf(button)
+    const replacing = this.chosenPlace()
+    const code = refusal(this.formation, card, this.rulesValue, replacing)
     const entry = button.closest("li")!
-    writeData(entry, "refusal", refusal)
-    const stamp =
-      refusal === "too_expensive"
-        ? t(strings.tooExpensiveBy ?? "", { over })
-        : refusal
-          ? (strings.gameInDeck ?? "")
-          : ""
-    writeText(entry.querySelector(".deck-entry__stamp"), stamp)
+    writeData(entry, "refusal", code)
+    writeText(entry.querySelector(".deck-entry__stamp"), refusalWords(code, strings))
+    const name = entryName(strings, card, button.dataset.season ?? "", this.formation, this.rulesValue, replacing)
+    writeAttribute(button, "aria-label", name)
     const chosen = this.selection
     writeAttribute(button, "aria-pressed", String(chosen !== null && "entry" in chosen && chosen.entry === button))
   }

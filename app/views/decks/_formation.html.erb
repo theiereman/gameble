@@ -1,24 +1,19 @@
 <%# locals: (editor:) %>
 <%= render PanelComponent.new(tag: :section, class: "deck-formation", aria: { labelledby: "deck-formation-heading" }) do %>
   <div class="deck-formation__head">
-    <h2 id="deck-formation-heading" class="deck-editor__label"><%= t("decks.editor.formation") %></h2>
+    <h2 id="deck-formation-heading" class="deck-editor__label"><%= t("decks.editor.deck") %></h2>
+    <p class="deck-formation__count" data-sheet="count"></p>
+  </div>
+  <div class="deck-formation__budget">
     <p class="deck-formation__credits" data-sheet="credits"><%= deck_credits_figure(editor) %></p>
+    <%= tag.progress class: "deck-formation__bar", max: Game::DeckBuilder.budget, value: [ editor.cost, Game::DeckBuilder.budget ].min,
+          aria: { hidden: true }, data: { sheet: "bar" } %>
   </div>
-  <div class="deck-queue">
-    <% DeckEditorHelper::ZONES.each do |zone| %>
-      <p class="deck-queue__zone" data-zone="<%= zone %>">
-        <span class="deck-queue__zone-name" tabindex="0" data-tip="<%= t("decks.editor.zone_tips.#{zone}") %>" aria-describedby="deck-zone-tip-<%= zone %>"><%= t("decks.editor.zones.#{zone}") %></span>
-        <% if zone == "front" %>
-          <span class="deck-queue__backup" tabindex="0" data-tip="<%= t("decks.editor.zone_tips.support") %>" aria-describedby="deck-zone-tip-support"><%= t("decks.editor.backup_place") %></span>
-        <% end %>
-        <span id="deck-zone-tip-<%= zone %>" class="visually-hidden"><%= t("decks.editor.zone_tips.#{zone}") %></span>
-      </p>
+  <p class="deck-formation__status" role="status" data-deck-editor-target="status"></p>
+  <ol class="deck-places" aria-label="<%= t("decks.editor.places") %>" data-deck-editor-target="queue">
+    <% editor.places.each_with_index do |entry, index| %>
+      <%= render "decks/place", entry:, position: index + 1 %>
     <% end %>
-    <ol class="deck-queue__list" aria-label="<%= t("decks.editor.queue") %>" data-deck-editor-target="queue">
-      <% editor.places.each_with_index do |entry, index| %>
-        <%= render "decks/place", entry:, position: index + 1 %>
-      <% end %>
-    </ol>
-  </div>
-  <p class="deck-formation__status visually-hidden" role="status" data-deck-editor-target="status"></p>
+  </ol>
+  <p class="deck-formation__turn" data-sheet="turn"></p>
 <% end %>

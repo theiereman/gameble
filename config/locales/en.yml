@@ -1616,6 +1616,7 @@ en:
   cards:
     face:
       attack: ATK
+      cost: Cost
       defence: DEF
       image_missing: Image unavailable
       loading: Loading
@@ -1929,44 +1930,20 @@ en:
       made_by_game: Made by the game
       save: Save
       cancel: Cancel
-      backup_place: "· place 4 is the backup"
-      empty_place: Empty
       add: Add
       remove: Remove
       drop_to_remove: Drop here to take it out of the deck
       sheet: Deck sheet
-      formation: Line-up · as it enters a duel
-      figures: Key figures
+      deck: The deck
+      budget_html: "Cost %{figure}"
       pages_label: Pages of your cards
-      zones:
-        front: Front
-        support: Support
-        reserve: Reserve
-      zone_tips:
-        front: Can be targeted, and they shoot
-        support: Shoots, cannot be targeted
-        reserve: Comes into play in order when a card leaves
-      radar:
-        title: The deck's profile against the average deck
-        deck: Your deck
-        average: Average deck
-        preview: With the chosen card
-      metrics:
-        hit: Hit chance
-        damage: Average damage
-        dodge: Dodge chance
-        riposte: Riposte taken
-        defence: Defence
       spread:
         heading: Spread
         attack: Attack
         defence: Defence
         cost: Cost
-      queue: The deck, in order
-      advance: ◀ ADVANCE
-      retreat: RETREAT ▶
+      places: Places of the deck
       collection: All your cards
-      cost: COST
       empty_collection: No card in your collection yet.
       sort_prefix: Sort
       sorts_label: Sort the collection
@@ -1983,23 +1960,39 @@ en:
         confirm: Delete
         text: The cards stay in your collection.
       strings:
-        too_expensive_by: "Too expensive · +%{over}"
-        percent: "%{value}%"
-        decimal_separator: "."
-        points: "%{value} pts"
-        advance_named: Move %{card} forward
-        retreat_named: Move %{card} back
         delete_title: Delete the deck "%{deck}"?
-        place_filled: "%{card}, place %{position}"
-        place_empty: "Place %{position}, empty"
+        place_filled: "%{card}, cost %{cost}"
+        place_empty_required: Empty place, to complete
+        place_empty_optional: Empty place, optional
         dock_card: "%{card} · cost %{cost} · %{outcome}"
-        dock_position: place %{position}
+        dock_total: cost %{total} of %{budget}
+        cost_after: "Cost %{total}"
         entry: "%{card}, %{season}, cost %{cost}"
+        replace_named: "Replace %{old} with %{card}, cost %{total} of %{budget}"
+        too_expensive: Too expensive
         game_in_deck: Already in the deck
-        filled: "%{card} takes place %{position}, cost %{total} of %{budget}"
-        emptied: "Place %{position} emptied, cost %{total} of %{budget}"
-        moved: "%{card} moves to place %{position}"
         full: The deck is full.
+        keep_minimum: "A deck keeps at least %{required} cards: replace a card instead."
+        replaces: "%{card} replaces %{old}, cost %{total} of %{budget}"
+        joins: "%{card} joins the deck, cost %{total} of %{budget}"
+        leaves: "%{card} leaves the deck, cost %{total} of %{budget}"
+        cards:
+          zero: "%{count} cards · %{required} to %{places}"
+          one: "%{count} card · %{required} to %{places}"
+          other: "%{count} cards · %{required} to %{places}"
+        turn_one: "Turn 1 · budget %{budget}"
+        turn_pairs:
+          zero: "no pair of %{all} can be placed together"
+          one: "%{count} pair of %{all} can be placed together"
+          other: "%{count} pairs of %{all} can be placed together"
+        turn_trios:
+          zero: no trio
+          one: "%{count} trio"
+          other: "%{count} trios"
+        turn_alone:
+          zero: no card can only be placed alone
+          one: "%{count} card can only be placed alone"
+          other: "%{count} cards can only be placed alone"
         leave_unsaved: Leave without saving? Your changes will be lost.
     holding:
       names: 'In: %{decks}'

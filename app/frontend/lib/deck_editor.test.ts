@@ -1,14 +1,16 @@
 import { describe, expect, it } from "vitest"
 import {
-  addRefusal,
+  costAfter,
   costOf,
-  entryLook,
   inserted,
-  moved,
+  mayRemove,
   placesOf,
+  refusal,
   removed,
+  replaced,
   type Card,
   type Formation,
+  type Rules,
 } from "./deck_editor"
 
 const card = (ref: string, game: string, cost: number): Card => ({
@@ -17,40 +19,59 @@ const card = (ref: string, game: string, cost: number): Card => ({
   title: ref,
   cost,
   attack: cost,
-  defence: 0,
+  defence: 1,
   rarity: "common",
 })
+
+const rules: Rules = { budget: 85, places: 12, required: 8, turnBudget: 20 }
 const doom = card("doom:1", "doom", 80)
-const quake = card("quake:1", "quake", 8)
-const quakeLater = card("quake:2", "quake", 9)
+const quake = card("quake:1", "quake", 4)
+const quakeLater = card("quake:2", "quake", 5)
 const heavy = card("heavy:1", "heavy", 20)
-const small = card("small:1", "small", 2)
+const small = card("small:1", "small", 1)
 const formation: Formation = [doom, quake]
 
 describe("deck editor rules", () => {
-  it("packs the line-up from place 1, the empty places after it", () => {
-    expect(placesOf(formation)).toEqual([doom, quake, null, null, null, null, null, null])
-    expect(costOf(placesOf(formation))).toBe(88)
+  it("keeps the deck dearest first and the empty places after", () => {
+    expect(inserted(formation, small, rules).map((held) => held.ref)).toEqual(["doom:1", "quake:1", "small:1"])
+    expect(inserted([quake], doom, rules).map((held) => held.ref)).toEqual(["doom:1", "quake:1"])
+    expect(placesOf(formation, rules)).toHaveLength(12)
+    expect(
+      placesOf(formation, rules)
+        .slice(2)
+        .every((place) => place === null),
+    ).toBe(true)
   })
 
-  it("inserts at a place shifting the later cards, takes one out, and moves one", () => {
-    expect(inserted(formation, 1, small)).toEqual([doom, small, quake])
+  it("adds up to the last place and no further", () => {
+    const full = Array.from({ length: 12 }, (_, at) => card(`g${at}:1`, `g${at}`, 1))
+    expect(inserted(full, small, rules)).toBe(full)
+    expect(refusal(full, small, rules)).toBe("full")
+  })
+
+  it("refuses a card whose game the deck holds, except in the place of that game's card", () => {
+    expect(refusal(formation, quakeLater, rules)).toBe("game_in_deck")
+    expect(refusal(formation, quakeLater, rules, 1)).toBeNull()
+    expect(refusal(formation, quakeLater, rules, 0)).toBe("game_in_deck")
+  })
+
+  it("refuses an addition or a swap that passes the budget, and says the cost the deck would have", () => {
+    expect(costAfter(formation, heavy, null)).toBe(104)
+    expect(refusal(formation, heavy, rules)).toBe("too_expensive")
+    expect(refusal(formation, heavy, rules, 0)).toBeNull()
+    expect(costAfter(formation, heavy, 0)).toBe(24)
+    expect(refusal(formation, small, rules)).toBeNull()
+  })
+
+  it("swaps a card for another in the same place count, sorted again", () => {
+    expect(replaced(formation, 0, small).map((held) => held.ref)).toEqual(["quake:1", "small:1"])
+    expect(costOf(replaced(formation, 0, small))).toBe(5)
+  })
+
+  it("removes a card only while the deck holds more than the required cards", () => {
+    const eight = Array.from({ length: 8 }, (_, at) => card(`g${at}:1`, `g${at}`, 1))
+    expect(mayRemove(eight, rules)).toBe(false)
+    expect(mayRemove([...eight, small], rules)).toBe(true)
     expect(removed(formation, 0)).toEqual([quake])
-    expect(moved([doom, quake, small], 0, 2)).toEqual([quake, small, doom])
-    expect(moved([doom, quake, small], 2, 0)).toEqual([small, doom, quake])
-  })
-
-  it("never holds more than eight cards", () => {
-    const full = Array.from({ length: 8 }, (_, index) => card(`game${index}:1`, `game${index}`, 1))
-    expect(inserted(full, 0, small)).toBe(full)
-    expect(addRefusal(full, small)).toBe("full")
-  })
-
-  it("refuses a game already held, and stamps a card that would pass the budget", () => {
-    expect(addRefusal(formation, quakeLater)).toBe("game_in_deck")
-    expect(addRefusal(formation, small)).toBeNull()
-    expect(entryLook(formation, heavy, 90)).toEqual({ refusal: "too_expensive", over: 18 })
-    expect(entryLook(formation, quakeLater, 90).refusal).toBe("game_in_deck")
-    expect(entryLook(formation, small, 90)).toEqual({ refusal: null, over: 0 })
   })
 })

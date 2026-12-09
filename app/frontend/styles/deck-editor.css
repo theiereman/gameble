@@ -1,4 +1,4 @@
-/* ---- The deck editor: the save bar, the queue of eight, the collection below it, and the delete dialog ---- */
+/* ---- The deck editor: the save bar, the twelve places, the collection below it, and the delete dialog ---- */
 
 .deck-save {
   display: flex;
@@ -71,38 +71,26 @@
   display: none;
 }
 
-.deck-queue__list {
+/* The twelve places: two rows of six, then three rows of four on a phone; the first eight must be filled. */
+.deck-places {
   display: grid;
-  grid-row: 2 / 5;
-  grid-column: 1 / -1;
-  grid-template-rows: subgrid;
-  grid-template-columns: subgrid;
+  grid-template-columns: repeat(6, minmax(0, 100px));
+  gap: var(--space-5);
   margin: 0;
-  padding: 0;
+  padding: var(--space-4) 0 0;
   list-style: none;
-  counter-reset: place;
 }
 
-.deck-queue__list > * {
-  counter-increment: place;
-}
-
-/* A collection card dragged in takes a place: the last empty one steps out so eight places stay in sight. */
-.deck-queue__list:has(> .deck-entry) > .deck-queue__place:last-child {
-  display: none;
-}
-
-.deck-queue__place {
+.deck-places__place {
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--space-2);
   min-width: 0;
 }
 
 .deck-place {
   display: block;
-  min-height: 80px;
   padding: 0;
   background: transparent;
   border: 0;
@@ -120,57 +108,48 @@
   display: block;
 }
 
-/* An empty place keeps a card's size: a face at the card's ratio, then the room of the cost under it. */
+/* An empty place keeps a card's size: solid for a place the deck must fill, dashed for one it may. */
 .deck-place[data-ref=""] .deck-place__face {
   aspect-ratio: 2 / 3;
-  box-shadow: inset 0 0 0 2px var(--color-line-deep);
   background: var(--color-panel-sunken);
+  box-shadow: inset 0 0 0 2px var(--color-dim);
 }
 
-.deck-place[data-ref=""]::after {
-  content: "\a0";
-  display: block;
-  margin-top: var(--space-3);
-  padding-block: var(--space-1);
-  font: var(--font-number);
+.deck-places__place[data-empty="optional"] .deck-place[data-ref=""] .deck-place__face {
+  box-shadow: none;
+  outline: 2px dashed var(--color-dim);
+  outline-offset: -2px;
 }
 
-/* Each place wears its zone's colour, as the brackets above: Front, then Support, then Reserve. */
-.deck-queue__list > * {
-  --zone-colour: var(--color-muted);
+.deck-place:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
 }
 
-.deck-queue__list > :nth-child(-n + 3) {
-  --zone-colour: var(--color-danger-text);
+.deck-places__place[data-selected] .deck-place {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
 }
 
-.deck-queue__list > :nth-child(4) {
-  --zone-colour: var(--color-accent-hi);
+/* The cost the deck would have, or the reason the offered card cannot take the place, under it. */
+.deck-place__outcome {
+  min-height: 1lh;
+  color: var(--color-text);
+  font: var(--font-label);
+  letter-spacing: var(--tracking-label);
+  text-align: center;
 }
 
-/* The place number in its zone's colour between two short rails, as the brackets above; dimmed under an empty place. */
-.deck-place__number {
-  --rail: linear-gradient(var(--zone-colour), var(--zone-colour));
-
-  display: flex;
-  justify-content: center;
-  background:
-    var(--rail) calc(50% - 30px) 50% / 16px 2px no-repeat,
-    var(--rail) calc(50% + 30px) 50% / 16px 2px no-repeat;
-  color: var(--zone-colour);
-  font: 400 1.5rem / 1 var(--font-family-vt323);
+.deck-places__place[data-refusal] .deck-place__outcome {
+  color: var(--color-alert);
 }
 
-.deck-place__number::before {
-  content: counter(place);
-}
-
-.deck-place[data-ref=""] + .deck-place__number {
-  opacity: 0.55;
+.deck-places__place[data-refusal] .deck-face .card__art {
+  filter: brightness(0.5);
 }
 
 /* The chosen card darkens and carries its actions on its face. */
-:is(.deck-queue__place, .deck-entry)[data-selected] .deck-face .card {
+.deck-entry[data-selected] .deck-face .card {
   filter: brightness(0.35);
 }
 
@@ -194,7 +173,7 @@
   white-space: normal;
 }
 
-/* While dragging, the card's place shows where it will land and a lifted copy follows the pointer. */
+/* While dragging, the card's place shows where it came from and a lifted copy follows the pointer. */
 .deck-drag-ghost {
   opacity: 0.4;
 }
@@ -245,34 +224,6 @@
 .deck-face {
   display: block;
   container-type: inline-size;
-}
-
-/* The cost spends the deck's budget: the accent of the budget bar, the figure in the budget's own type. */
-.deck-face__cost {
-  display: flex;
-  align-items: baseline;
-  justify-content: center;
-  gap: var(--space-2);
-  width: fit-content;
-  margin: var(--space-3) auto 0;
-  padding: var(--space-1) var(--space-3);
-  background: var(--color-panel-sunken);
-  box-shadow: inset 0 0 0 1px var(--color-accent);
-  color: var(--color-accent);
-  font: var(--font-label);
-  letter-spacing: var(--tracking-label);
-}
-
-.deck-face__cost-figure {
-  color: var(--color-text-max);
-  font: var(--font-number);
-  letter-spacing: var(--tracking-number);
-}
-
-@container (width < 100px) {
-  .deck-face__cost-label {
-    display: none;
-  }
 }
 
 .deck-collection {

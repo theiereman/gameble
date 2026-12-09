@@ -105,7 +105,7 @@ class HowItWorksTest < ActionDispatch::IntegrationTest
 
   def assert_duel_numbers(locale)
     assert_select "#how-it-works-duels"
-    assert_select ".how-it-works__duel-decks", /\b#{Game::Deck::SLOTS.size}\b.*\b#{Game::Capacity::FREE[:deck]}\b.*\b#{Game::Capacity::CEILING[:deck]}\b/m
+    assert_select ".how-it-works__duel-decks", /\b#{Game::Deck::REQUIRED}\b.*\b#{Game::Capacity::FREE[:deck]}\b.*\b#{Game::Capacity::CEILING[:deck]}\b/m
     assert_select ".how-it-works__duel-capsule", 0
     assert_select "#how-it-works-duels ~ table.how-it-works__odds, table.how-it-works__odds[data-odds=duel]", 0
   end

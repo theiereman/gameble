@@ -1,16 +1,8 @@
-/* ---- The deck editor on a phone: the line-up as a grid of two columns of compact cells, like the collection below it,
-   and the actions on a chosen card in a dock at the bottom of the screen. ---- */
+/* ---- The deck editor on a phone: the twelve places in three rows of four, and the actions on a chosen card in a dock
+   at the bottom of the screen. ---- */
 
-.deck-place__empty,
-.deck-queue__backup,
 .deck-dock {
   display: none;
-}
-
-@media (min-width: 720px) {
-  .deck-queue__place[data-ghost] .deck-face {
-    display: none;
-  }
 }
 
 @media (max-width: 719px) {
@@ -36,230 +28,12 @@
     padding: var(--space-4) var(--space-3);
   }
 
-  .deck-radar {
-    width: 90%;
+  .deck-places {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-5) var(--space-4);
   }
 
-  .deck-figures__row {
-    grid-template-columns: 112px minmax(0, 1fr) 60px 40px;
-    column-gap: var(--space-2);
-  }
-
-  .deck-formation__head {
-    flex-direction: column;
-    align-items: stretch;
-    gap: var(--space-3);
-  }
-
-  .deck-formation__credits {
-    text-align: right;
-  }
-
-  .deck-queue {
-    grid-template-rows: repeat(6, auto);
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-3);
-  }
-
-  .deck-queue__list {
-    grid-row: 2 / 7;
-  }
-
-  .deck-queue__zone::before,
-  .deck-queue__zone::after,
-  .deck-queue__zone[data-zone="support"] {
-    display: none;
-  }
-
-  .deck-queue__zone[data-zone="front"] {
-    flex-wrap: wrap;
-    grid-area: 1 / 1 / 2 / -1;
-  }
-
-  .deck-queue__backup {
-    display: inline;
-    color: var(--color-accent-hi);
-  }
-
-  .deck-queue__zone[data-zone="reserve"] {
-    grid-area: 4 / 1 / 5 / -1;
-  }
-
-  .deck-queue__list > :nth-child(-n + 2) {
-    grid-row: 1;
-  }
-
-  .deck-queue__list > :nth-child(n + 3):nth-child(-n + 4) {
-    grid-row: 2;
-  }
-
-  .deck-queue__list > :nth-child(n + 5):nth-child(-n + 6) {
-    grid-row: 4;
-  }
-
-  .deck-queue__list > :nth-child(n + 7) {
-    grid-row: 5;
-  }
-
-  .deck-queue__place {
-    background: var(--color-panel-sunken);
-    box-shadow: inset 0 0 0 2px var(--color-line-soft);
-  }
-
-  .deck-queue__place:nth-child(4) {
-    outline: 2px dashed var(--color-accent);
-    outline-offset: -2px;
-    box-shadow: none;
-  }
-
-  .deck-queue__place[data-selected] {
-    outline: 2px solid var(--color-text-max);
-    outline-offset: 2px;
-  }
-
-  .deck-queue__place[data-selected] .deck-face .card {
-    filter: none;
-  }
-
-  .deck-queue__place[data-ghost] {
-    outline: 2px dashed var(--color-lime);
-    outline-offset: 2px;
-  }
-
-  .deck-place {
-    flex: 1;
-    width: 100%;
-    padding: var(--space-3);
-    text-align: left;
-  }
-
-  .deck-place__number {
-    position: absolute;
-    top: var(--space-3);
-    left: var(--space-3);
-    background: none;
-    line-height: 22px;
-    pointer-events: none;
-  }
-
-  .deck-place[data-ref=""]::after {
-    content: none;
-  }
-
-  .deck-queue__place:not([data-ghost]) .deck-place[data-ref=""] .deck-place__face {
-    display: none;
-  }
-
-  .deck-queue__place:not([data-ghost]) .deck-place[data-ref=""] .deck-place__empty {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: 90px;
-    margin-top: 30px;
-    box-shadow: inset 0 0 0 2px var(--color-line);
-    color: var(--color-muted);
-    font: var(--font-label);
-    letter-spacing: var(--tracking-label);
-    text-transform: uppercase;
-  }
-
-  .deck-queue__place[data-ghost] .deck-place__face {
-    aspect-ratio: auto;
-    background: none;
-    box-shadow: none;
-  }
-
-  /* The card face cut down to a cell: title beside the place number, the art, then attack, defence and cost. */
-  .deck-queue .deck-face {
-    position: relative;
-  }
-
-  .deck-queue .deck-face .card {
-    display: block;
-    width: 100%;
-    height: auto;
-    padding: 0;
-    background: none;
-    box-shadow: none;
-  }
-
-  .deck-queue .card__body {
-    gap: var(--space-3);
-    height: auto;
-    padding: 0;
-    background: none;
-  }
-
-  .deck-queue .card__band {
-    flex: none;
-    height: 22px;
-    padding: 0 0 0 var(--space-7);
-    background: none;
-    box-shadow: none;
-  }
-
-  .deck-queue .card__title {
-    -webkit-line-clamp: 1;
-    line-clamp: 1;
-    font: var(--font-card-meta-xl);
-  }
-
-  .deck-queue :is(.card__publisher, .card__line, .card__effects),
-  .deck-queue .card__art::before,
-  .deck-queue .card__art::after,
-  .deck-queue .deck-face__cost-label {
-    display: none;
-  }
-
-  .deck-queue .card__art {
-    box-sizing: border-box;
-    width: 100%;
-    height: 60px;
-    margin-bottom: 30px;
-    border: 3px solid var(--card-rarity);
-  }
-
-  .deck-queue .card__duel {
-    top: calc(100% + var(--space-4));
-    right: auto;
-    bottom: auto;
-    left: -3px;
-    justify-content: flex-start;
-    gap: var(--space-3);
-    padding: 0;
-    background: none;
-    font: var(--font-card-meta-xl);
-    line-height: 22px;
-    white-space: nowrap;
-  }
-
-  .deck-queue .deck-face .card__duel-value {
-    flex-direction: row;
-    align-items: baseline;
-    gap: var(--space-1);
-  }
-
-  .deck-queue .deck-face .card__duel-number {
-    font-size: 1.375rem;
-  }
-
-  .deck-queue .deck-face__cost {
-    position: absolute;
-    right: 0;
-    bottom: 0;
-    box-sizing: border-box;
-    align-items: center;
-    height: 22px;
-    margin: 0;
-    padding-block: 0;
-  }
-
-  .deck-queue .deck-face__cost-figure {
-    font: 400 1.375rem / 1 var(--font-family-vt323);
-  }
-
-  .deck-queue .deck-actions,
-  .deck-entry .deck-actions {
+  .deck-actions {
     display: none;
   }
 
@@ -297,7 +71,8 @@
   }
 
   .deck-dock[hidden],
-  .deck-dock [data-dock][hidden] {
+  .deck-dock [data-dock][hidden],
+  .deck-dock [data-dock-remove][hidden] {
     display: none;
   }
 
@@ -306,35 +81,6 @@
     overflow-wrap: anywhere;
     color: var(--color-text-max);
     font: var(--font-card-title-m);
-  }
-
-  .deck-dock__figures {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-2);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .deck-dock__figure {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    column-gap: var(--space-3);
-    padding: var(--space-2) var(--space-3);
-    background: var(--color-panel-sunken);
-    font: var(--font-card-meta);
-    text-transform: uppercase;
-  }
-
-  .deck-dock__figure > span:first-child {
-    flex-basis: 100%;
-  }
-
-  .deck-dock__figure > b {
-    color: var(--color-text-max);
-    font: var(--font-card-title-l);
   }
 
   .deck-dock__actions {

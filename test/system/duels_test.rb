@@ -64,12 +64,12 @@ class DuelsTest < ApplicationSystemTestCase
     assert_selector ".deck-row__cost", text: "64 / 90 CRÉDITS", count: 3
 
     find("a.deck-new").click
-    assert_selector ".deck-queue__place:not([data-filled])", count: 8
+    assert_selector ".deck-places__place:not([data-filled])", count: 12
     assert_no_selector "#delete-deck", visible: :all
     fill_in "Nom du deck", with: "Mon deck"
     find(".deck-entry__button", match: :first).click
     click_on "Ajouter"
-    assert_selector ".deck-queue__place[data-filled]", count: 1
+    assert_selector ".deck-places__place[data-filled]", count: 1
     click_on "Enregistrer"
 
     assert_current_path duels_path(locale: :fr)

@@ -1,23 +1,31 @@
 import { describe, expect, it } from "vitest"
-import { radarPoints, scalesOf } from "./deck_sheet"
-import { averageStats } from "./deck_stats"
+import { turnLine } from "./deck_sheet"
 
-const reference = { attack: 5, defence: 3, cost: 9 }
+const strings = {
+  turnOne: "Turn 1 · budget %{budget}",
+  turnPairs: {
+    zero: "no pair of %{all} can be placed together",
+    one: "%{count} pair of %{all} can be placed together",
+    other: "%{count} pairs of %{all} can be placed together",
+  },
+  turnTrios: { zero: "no trio", one: "%{count} trio", other: "%{count} trios" },
+  turnAlone: { one: "%{count} card can only be placed alone", other: "%{count} cards can only be placed alone" },
+}
 
-describe("deck sheet", () => {
-  it("fills a gauge at the best card the catalogue allows, and a lower riposte is the better one", () => {
-    const scales = scalesOf(reference)
-    expect(scales.hit.max).toBeCloseTo(10 / 13)
-    expect(scales.damage.max).toBeCloseTo((10 / 13) * 7)
-    expect(scales.dodge.max).toBeCloseTo(0.5)
-    expect(scales.riposte.max).toBeCloseTo(0.75 * 4)
-    expect(scales.riposte.better).toBe(-1)
+describe("turn line", () => {
+  it("counts the pairs and the trios the first turn's budget allows", () => {
+    expect(turnLine([4, 4, 4, 4], 20, strings)).toBe(
+      "Turn 1 · budget 20 · 6 pairs of 6 can be placed together · 4 trios",
+    )
   })
 
-  it("draws the four axes of the radar, an empty figure at the inner ring", () => {
-    const scales = scalesOf(reference)
-    const empty = { ...averageStats(reference), hit: 0, damage: 0, dodge: 0, defence: 0 }
-    expect(radarPoints(averageStats(reference), scales).split(" ")).toHaveLength(4)
-    expect(radarPoints(empty, scales).split(" ")[0]).toBe("192.0,136.0")
+  it("ends with the cards that fit with no other", () => {
+    expect(turnLine([19, 10, 10], 20, strings)).toBe(
+      "Turn 1 · budget 20 · 1 pair of 3 can be placed together · no trio · 1 card can only be placed alone",
+    )
+  })
+
+  it("stays empty until the deck holds two cards", () => {
+    expect(turnLine([4], 20, strings)).toBe("")
   })
 })
