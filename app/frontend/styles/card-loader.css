@@ -35,11 +35,18 @@
   width: 0;
   max-width: calc(100% - 4px);
   background: repeating-linear-gradient(90deg, var(--color-accent) 0 6px, transparent 6px 8px);
-  animation: card-loader-fill 1.4s steps(7) infinite;
 }
 
 .card__loader-text::after {
   content: "_";
+}
+
+/* The meter and the cursor loop only while the card is near the viewport, where the art is about to be drawn. */
+:where(.card__art[data-near]) .card__loader-meter::before {
+  animation: card-loader-fill 1.4s steps(7) infinite;
+}
+
+:where(.card__art[data-near]) .card__loader-text::after {
   animation: card-loader-cursor 1s steps(1) infinite;
 }
 

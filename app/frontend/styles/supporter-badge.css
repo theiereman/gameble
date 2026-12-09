@@ -36,7 +36,11 @@
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  animation: supporter-badge-shine 3.2s linear infinite;
+  animation: supporter-badge-shine 3.2s linear 2;
+}
+
+.supporter-badge:is(:hover, :focus-visible) .supporter-badge__label {
+  animation-iteration-count: infinite;
 }
 
 @keyframes supporter-badge-shine {
