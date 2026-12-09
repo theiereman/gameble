@@ -90,7 +90,7 @@ module FeedHelper
     words = { name: feed_name(item.player, item.player_title, links:, titles:, supporter: item.player_supporter), set: tag.strong(SetLabel.for(set)) }
     tier = item.entry.tier
     if item.entry.set_count > 1
-      t("feeds.show.sets_reached_html", **words, count: item.entry.set_count, tier: feed_tier_name(tier).upcase)
+      t("feeds.show.sets_reached_html", **words, count: item.entry.set_count, tier: tag.span(feed_tier_name(tier), class: "uppercase"))
     else
       t("feeds.show.set_reached.#{tier}_html", **words)
     end

@@ -121,10 +121,10 @@ class LiveFeedJobTest < ActiveSupport::TestCase
 
     english = received(:en)
     feed = template(english, "prepend", "feed-entries").css("li.feed__entry").sole
-    assert_equal "Hugo reaches 10 tiers · Souls COMPLETE", feed.at_css(".feed__sentence").text
+    assert_equal "Hugo reaches 10 tiers · Souls Complete", feed.at_css(".feed__sentence").text
     ticker = template(english, "prepend", "live-ticker-queue").css("li.ticker__item").sole
-    assert_equal "Hugo reaches 10 tiers · Souls COMPLETE", ticker.at_css(".ticker__sentence").text
-    assert_equal "Hugo atteint 10 paliers · Souls COMPLET",
+    assert_equal "Hugo reaches 10 tiers · Souls Complete", ticker.at_css(".ticker__sentence").text
+    assert_equal "Hugo atteint 10 paliers · Souls Complet",
       template(received(:fr), "prepend", "live-ticker-queue").at_css(".ticker__sentence").text
   end
 
