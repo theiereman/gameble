@@ -35,7 +35,20 @@ function dependentContexts(this: OutletObserver): { identifier: string }[] {
   return this.router.contexts.filter((context) => identifiers.includes(context.identifier))
 }
 
-function speedUp(observer: object): void {
+export const PATCHED_STIMULUS_VERSION = "3.2.2"
+
+export function assertKnownInternals(observer: object | undefined): asserts observer is object {
+  const known =
+    observer !== undefined &&
+    ["outletDependencies", "dependentContexts"].every((name) => Object.getOwnPropertyDescriptor(observer, name)?.get)
+  if (!known)
+    throw new Error(
+      `Stimulus internals changed: stimulus_outlets.ts patches version ${PATCHED_STIMULUS_VERSION}, check it before upgrading.`,
+    )
+}
+
+function speedUp(observer: object | undefined): void {
+  assertKnownInternals(observer)
   Object.defineProperty(observer, "outletDependencies", {
     configurable: true,
     get(this: OutletObserver) {
@@ -55,7 +68,8 @@ export function connectControllersInLinearTime(): void {
   let done = false
   Context.prototype.connect = function (this: Context) {
     if (!done) {
-      speedUp(Object.getPrototypeOf((this as unknown as { outletObserver: object }).outletObserver) as object)
+      const outletObserver = (this as unknown as { outletObserver?: object }).outletObserver
+      speedUp(outletObserver && (Object.getPrototypeOf(outletObserver) as object))
       done = true
     }
     connect.call(this)
