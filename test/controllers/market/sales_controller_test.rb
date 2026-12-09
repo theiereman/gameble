@@ -732,7 +732,11 @@ class Market::SalesControllerTest < ActionDispatch::IntegrationTest
     hold(@player, @epic.id, 2)
     sign_in(@player)
 
+    get new_market_sale_path(locale: :en, ref: ref(@rare))
+    assert_html_fixture "sale_form", "form#listing-form"
+
     get new_market_sale_path(locale: :en, ref: ref(@rare), filter: { query: "", doubles: "1" })
+    assert_html_fixture "sale_results_filtered", "turbo-frame#sale-results"
 
     assert_select "[role=option]", 1
     assert_select "[role=option][data-ref=?]", ref(@epic)
