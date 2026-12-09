@@ -11,6 +11,6 @@
     <% end %>
   </ol>
   <p>
-    <button type="button" class="button button--secondary button--small" data-action="roadmap-editor#addStory"><%= t(".add_story") %></button>
+    <%= render ButtonComponent.new(variant: :secondary, size: :small, data: { action: "roadmap-editor#addStory" }) do %><%= t(".add_story") %><% end %>
   </p>
 </li>

@@ -30,7 +30,7 @@
   </div>
   <% if note? %><p class="purchase-confirmation__note"><%= note %></p><% end %>
   <% if refusal %><p class="purchase-confirmation__refusal" role="alert"><%= refusal %></p><% end %>
-  <% cancel = tag.button(t("purchase_confirmation.cancel"), type: :button, class: "button button--secondary", data: { action: "dialog#close" }) %>
+  <% cancel = render(ButtonComponent.new(variant: :secondary, data: { action: "dialog#close" })) { t("purchase_confirmation.cancel") } %>
   <% if state == :buyable %>
     <%= form_with url:, class: "purchase-confirmation__form" do %>
       <% fields.each do |name, value| %><%= hidden_field_tag name, value, id: nil %><% end %>

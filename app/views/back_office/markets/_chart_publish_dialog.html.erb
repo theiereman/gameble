@@ -8,7 +8,7 @@
     </div>
     <%= form_with url: back_office_publish_chart_path(kind:), method: :post, class: "chart-switches__dialog-form" do %>
       <div class="chart-switches__actions">
-        <%= tag.button t("back_office.chart_switches.publish"), type: :submit, class: "button button--primary" %>
+        <%= render ButtonComponent.new(type: :submit) do %><%= t("back_office.chart_switches.publish") %><% end %>
         <%= tag.button t("back_office.chart_switches.cancel"), type: :submit, formmethod: :dialog, class: "button button--secondary", data: { action: "dialog#close" } %>
       </div>
     <% end %>

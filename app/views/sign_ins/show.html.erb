@@ -7,7 +7,7 @@
     <% if hotwire_native_app? %>
       <div class="sign-in__native" data-controller="bridge--sign-in">
         <p class="sign-in__line"><%= t(".native_line") %></p>
-        <button type="button" class="button button--primary" data-action="bridge--sign-in#start"><%= t(".native_continue") %></button>
+        <%= render ButtonComponent.new(data: { action: "bridge--sign-in#start" }) do %><%= t(".native_continue") %><% end %>
         <%= render "shell/sign_in_acceptance" %>
       </div>
     <% elsif @mode == "callback" && clerk %>

@@ -15,8 +15,8 @@
       <%= hidden_field_tag :landing, landing, id: nil %>
       <p id="<%= dialog_id %>-text" class="market-dialog__text"><%= t("market.cancellations.dialog.text", card: card.title) %></p>
       <div class="market-dialog__actions">
-        <%= tag.button t("market.cancellations.dialog.keep"), type: :button, class: "button button--secondary", data: { action: "dialog#close" } %>
-        <%= tag.button t("market.cancellations.dialog.confirm"), type: :submit, class: "button button--primary" %>
+        <%= render ButtonComponent.new(variant: :secondary, data: { action: "dialog#close" }) do %><%= t("market.cancellations.dialog.keep") %><% end %>
+        <%= render ButtonComponent.new(type: :submit) do %><%= t("market.cancellations.dialog.confirm") %><% end %>
       </div>
     <% end %>
   <% end %>

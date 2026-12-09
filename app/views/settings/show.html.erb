@@ -99,8 +99,7 @@
                 bridge__push_permission_failed_value: t(".notifications.failed") }) %>>
             <p id="settings-notifications" class="settings-row__label"><%= t(".notifications.label") %></p>
             <div class="settings-row__actions">
-              <button type="button" class="button button--secondary button--small" aria-describedby="settings-notifications"
-                data-bridge--push-permission-target="button" data-action="bridge--push-permission#request"><%= t(".notifications.turn_on") %></button>
+              <%= render ButtonComponent.new(variant: :secondary, size: :small, describedby: "settings-notifications", data: { bridge__push_permission_target: "button", action: "bridge--push-permission#request" }) do %><%= t(".notifications.turn_on") %><% end %>
               <p class="settings-row__note" role="status" data-bridge--push-permission-target="status"></p>
             </div>
           </li>
@@ -126,7 +125,7 @@
                 <%# OmniAuth checks this token again at /auth/steam, so it cannot be tied to this form's action. %>
                 <%= form_with url: settings_steam_path, method: :post, authenticity_token: form_authenticity_token, data: { turbo: false } do %>
                   <%= hidden_field_tag :origin, settings_path, id: nil %>
-                  <%= tag.button t(".sign_ins.link_steam"), type: :submit, class: "button button--secondary" %>
+                  <%= render ButtonComponent.new(variant: :secondary, type: :submit) do %><%= t(".sign_ins.link_steam") %><% end %>
                 <% end %>
               <% end %>
               <%= render "sign_ins/clerk", mode: @clerk_mode, callback_url: settings_url(add_sign_in: 1), form_url: settings_sign_ins_path,

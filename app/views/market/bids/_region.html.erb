@@ -18,6 +18,6 @@
       <%= render "market/cancellations/dialog", token: listing.token, card: listing.card, return_to: "annonce" %>
     </div>
   <% elsif viewer.nil? %>
-    <p class="market-bid__sign-in"><%= sign_in_button t("market.bids.form.sign_in"), origin: market_listing_path(token: listing.token), class: "button button--primary" %></p>
+    <p class="market-bid__sign-in"><%= render ButtonComponent.new(href: sign_in_path(origin: market_listing_path(token: listing.token))) do %><%= t("market.bids.form.sign_in") %><% end %></p>
   <% end %>
 <% end %>

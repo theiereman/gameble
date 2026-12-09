@@ -13,8 +13,8 @@
           data: { turbo: false, action: "submit->deck-editor#leave" } do %>
       <p id="delete-deck-text" class="delete-deck__text"><%= t("decks.editor.delete_dialog.text") %></p>
       <div class="delete-deck__actions">
-        <%= tag.button t("decks.editor.delete_dialog.confirm"), type: :submit, class: "button button--primary" %>
-        <%= tag.button t("decks.editor.delete_dialog.cancel"), type: :button, class: "button button--secondary", data: { action: "dialog#close" } %>
+        <%= render ButtonComponent.new(type: :submit) do %><%= t("decks.editor.delete_dialog.confirm") %><% end %>
+        <%= render ButtonComponent.new(variant: :secondary, data: { action: "dialog#close" }) do %><%= t("decks.editor.delete_dialog.cancel") %><% end %>
       </div>
     <% end %>
   <% end %>

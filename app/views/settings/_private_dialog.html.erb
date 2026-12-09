@@ -16,7 +16,7 @@
         <p class="private-dialog__text"><%= t("settings.show.summary.grand_inventory.signed") %></p>
       </div>
       <div class="private-dialog__actions">
-        <%= tag.button t("settings.private_dialog.confirm"), type: :submit, class: "button button--primary" %>
+        <%= render ButtonComponent.new(type: :submit) do %><%= t("settings.private_dialog.confirm") %><% end %>
         <%= tag.button t("settings.private_dialog.cancel"), type: :submit, formmethod: :dialog, class: "button button--secondary", data: { action: "dialog#close" } %>
       </div>
     <% end %>

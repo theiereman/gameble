@@ -9,7 +9,7 @@
       </p>
     </div>
     <div class="landing-boarding__actions">
-      <%= sign_in_button t("shell.top_bar.sign_in"), origin: request.path, class: "button button--primary" %>
+      <%= render ButtonComponent.new(href: sign_in_path(origin: request.path)) do %><%= t("shell.top_bar.sign_in") %><% end %>
     </div>
   <% end %>
 </section>

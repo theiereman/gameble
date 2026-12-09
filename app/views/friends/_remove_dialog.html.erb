@@ -18,8 +18,8 @@
         <% end %>
       </div>
       <div class="remove-friend-dialog__actions">
-        <%= tag.button t(".confirm"), type: :submit, class: "button button--primary" %>
-        <%= tag.button t(".cancel"), type: :button, class: "button button--secondary", data: { action: "dialog#close" } %>
+        <%= render ButtonComponent.new(type: :submit) do %><%= t(".confirm") %><% end %>
+        <%= render ButtonComponent.new(variant: :secondary, data: { action: "dialog#close" }) do %><%= t(".cancel") %><% end %>
       </div>
     <% end %>
   <% end %>

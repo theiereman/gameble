@@ -23,10 +23,10 @@
           <label class="clerk-sign-in__label" for="<%= field_prefix %>-email"><%= t(".email_label") %></label>
           <%= tag.input type: :email, id: "#{field_prefix}-email", class: "clerk-sign-in__input", autocomplete: "email", inputmode: "email",
                 required: true, data: { clerk_sign_in_target: "email" } %>
-          <%= tag.button t(".send_code"), type: :submit, class: "button button--secondary" %>
+          <%= render ButtonComponent.new(variant: :secondary, type: :submit) do %><%= t(".send_code") %><% end %>
         <% end %>
         <% if origin %>
-          <%= tag.button t(".use_password"), type: :button, class: "button button--link", data: { action: "clerk-sign-in#usePassword" } %>
+          <%= render ButtonComponent.new(variant: :link, data: { action: "clerk-sign-in#usePassword" }) do %><%= t(".use_password") %><% end %>
         <% end %>
       </div>
       <div class="clerk-sign-in__step" data-clerk-sign-in-target="codeStep" hidden>
@@ -35,8 +35,8 @@
           <%= tag.input type: :text, id: "#{field_prefix}-code", class: "clerk-sign-in__input", autocomplete: "one-time-code", inputmode: "numeric",
                 required: true, data: { clerk_sign_in_target: "code" } %>
           <div class="clerk-sign-in__actions">
-            <%= tag.button t(".verify"), type: :submit, class: "button button--primary" %>
-            <%= tag.button t(".back"), type: :button, class: "button button--secondary", data: { action: "clerk-sign-in#back" } %>
+            <%= render ButtonComponent.new(type: :submit) do %><%= t(".verify") %><% end %>
+            <%= render ButtonComponent.new(variant: :secondary, data: { action: "clerk-sign-in#back" }) do %><%= t(".back") %><% end %>
           </div>
         <% end %>
       </div>
@@ -50,8 +50,8 @@
             <%= tag.input type: :password, id: "clerk-sign-in-password", name: "password", class: "clerk-sign-in__input", autocomplete: "current-password",
                   required: true %>
             <div class="clerk-sign-in__actions">
-              <%= tag.button t(".sign_in"), type: :submit, class: "button button--primary" %>
-              <%= tag.button t(".use_code"), type: :button, class: "button button--secondary", data: { action: "clerk-sign-in#back" } %>
+              <%= render ButtonComponent.new(type: :submit) do %><%= t(".sign_in") %><% end %>
+              <%= render ButtonComponent.new(variant: :secondary, data: { action: "clerk-sign-in#back" }) do %><%= t(".use_code") %><% end %>
             </div>
           <% end %>
         </div>

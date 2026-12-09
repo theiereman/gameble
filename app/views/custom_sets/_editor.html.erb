@@ -62,8 +62,8 @@
       </p>
       <p id="<%= CustomSetEditing::REFUSAL %>" class="custom-set-editor__refusal" role="alert" data-custom-set-editor-target="refusal"></p>
       <div class="custom-set-editor__actions">
-        <%= tag.button t(".cancel"), type: :button, class: "button button--secondary", data: { action: "dialog#close" } %>
-        <%= tag.button t(".save"), type: :submit, form: "custom-set-editor-form", class: "button button--primary" %>
+        <%= render ButtonComponent.new(variant: :secondary, data: { action: "dialog#close" }) do %><%= t(".cancel") %><% end %>
+        <%= render ButtonComponent.new(type: :submit, form: "custom-set-editor-form") do %><%= t(".save") %><% end %>
       </div>
     </div>
   </div>
@@ -80,7 +80,7 @@
         <p id="custom-set-discard-text" class="custom-set-discard__text"><%= t(".discard.text") %></p>
         <div class="custom-set-discard__actions">
           <%= tag.button t(".discard.keep"), type: :button, class: "button button--primary", autofocus: true, data: { action: "dialog#close" } %>
-          <%= tag.button t(".discard.confirm"), type: :button, class: "button button--secondary", data: { action: "custom-set-editor#discard" } %>
+          <%= render ButtonComponent.new(variant: :secondary, data: { action: "custom-set-editor#discard" }) do %><%= t(".discard.confirm") %><% end %>
         </div>
       </div>
     <% end %>

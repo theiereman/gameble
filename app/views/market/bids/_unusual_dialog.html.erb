@@ -10,8 +10,8 @@
     </div>
     <p id="annonce-unusual-text" class="market-dialog__text"><%= t("market.bids.unusual.body_html", amount: bid_dialog_amount, multiple: bid_dialog_multiple) %></p>
     <div class="market-dialog__actions">
-      <button type="button" class="button button--primary" data-action="annonce-dialog#confirm"><%= t("market.bids.unusual.confirm_html", amount: bid_dialog_amount) %></button>
-      <button type="button" class="button button--secondary" data-action="dialog#close"><%= t("market.bids.unusual.cancel") %></button>
+      <%= render ButtonComponent.new(data: { action: "annonce-dialog#confirm" }) do %><%= t("market.bids.unusual.confirm_html", amount: bid_dialog_amount) %><% end %>
+      <%= render ButtonComponent.new(variant: :secondary, data: { action: "dialog#close" }) do %><%= t("market.bids.unusual.cancel") %><% end %>
     </div>
   <% end %>
 </dialog>

@@ -10,8 +10,8 @@
     </div>
     <p id="trade-undo-dialog-text" class="trade-undo__text"><%= t("trades.undo_dialog.text", name: friend_name(trade.friend)) %></p>
     <div class="trade-undo__actions">
-      <button type="button" class="button button--primary" data-action="trade-board#restore"><%= t("trades.undo_dialog.confirm") %></button>
-      <button type="button" class="button button--secondary" data-action="dialog#close"><%= t("trades.undo_dialog.keep") %></button>
+      <%= render ButtonComponent.new(data: { action: "trade-board#restore" }) do %><%= t("trades.undo_dialog.confirm") %><% end %>
+      <%= render ButtonComponent.new(variant: :secondary, data: { action: "dialog#close" }) do %><%= t("trades.undo_dialog.keep") %><% end %>
     </div>
   <% end %>
 </dialog>

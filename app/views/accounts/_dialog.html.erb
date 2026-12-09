@@ -22,9 +22,8 @@
             aria: { describedby: ["delete-dialog-note", ("delete-dialog-market" if deletion_note), "delete-dialog-kept"].compact.join(" ") },
             data: { confirm_word_target: "field", action: "input->confirm-word#check" } %>
       <div class="delete-dialog__actions">
-        <%= tag.button t("accounts.dialog.submit"), type: :submit, class: "button button--danger",
-              data: { confirm_word_target: "submit" } %>
-        <%= tag.button t("accounts.dialog.cancel"), type: :button, class: "button button--secondary", data: { action: "dialog#close" } %>
+        <%= render ButtonComponent.new(variant: :danger, type: :submit, data: { confirm_word_target: "submit" }) do %><%= t("accounts.dialog.submit") %><% end %>
+        <%= render ButtonComponent.new(variant: :secondary, data: { action: "dialog#close" }) do %><%= t("accounts.dialog.cancel") %><% end %>
       </div>
     <% end %>
   <% end %>

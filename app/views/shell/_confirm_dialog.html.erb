@@ -11,8 +11,8 @@
     <form method="dialog" class="confirm-dialog">
       <p id="confirm-dialog-text" class="confirm-dialog__text" data-confirm-message></p>
       <div class="confirm-dialog__actions">
-        <%= tag.button t("shell.confirm_dialog.confirm"), type: :submit, value: "confirm", class: "button button--primary" %>
-        <%= tag.button t("shell.confirm_dialog.cancel"), type: :submit, value: "cancel", class: "button button--secondary" %>
+        <%= render ButtonComponent.new(type: :submit, value: "confirm") do %><%= t("shell.confirm_dialog.confirm") %><% end %>
+        <%= render ButtonComponent.new(variant: :secondary, type: :submit, value: "cancel") do %><%= t("shell.confirm_dialog.cancel") %><% end %>
       </div>
     </form>
   <% end %>

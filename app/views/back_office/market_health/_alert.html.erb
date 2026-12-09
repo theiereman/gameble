@@ -23,7 +23,7 @@
       <% if alert.actionable? %>
         <%= render ButtonComponent.new(href: back_office_market_path(prepare: alert.indicator, anchor: "market-settings")) do %><%= t("back_office.market_health.alert.prepare") %><% end %>
       <% end %>
-      <button type="button" class="button button--secondary" data-action="alert-ignore#ignore"><%= t("back_office.market_health.alert.ignore") %></button>
+      <%= render ButtonComponent.new(variant: :secondary, data: { action: "alert-ignore#ignore" }) do %><%= t("back_office.market_health.alert.ignore") %><% end %>
     </p>
   <% else %>
     <p class="market-health__alert-note"><%= t("back_office.market_health.alert.administrators_only") %></p>

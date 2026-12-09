@@ -13,7 +13,7 @@
       <%= hidden_field_tag "confirmed", "1", id: nil %>
       <p id="library-sync-dialog-text" class="library-sync-dialog__text"><%= t("settings.library_sync_dialog.text") %></p>
       <div class="library-sync-dialog__actions">
-        <%= tag.button t("settings.library_sync_dialog.confirm"), type: :submit, class: "button button--primary" %>
+        <%= render ButtonComponent.new(type: :submit) do %><%= t("settings.library_sync_dialog.confirm") %><% end %>
         <%= tag.button t("settings.library_sync_dialog.cancel"), type: :submit, formmethod: :dialog, class: "button button--secondary", data: { action: "dialog#close" } %>
       </div>
     <% end %>
