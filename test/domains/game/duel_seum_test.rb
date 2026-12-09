@@ -114,6 +114,19 @@ class Game::DuelSeumTest < ActiveSupport::TestCase
     assert_equal [ 0, nil ], [ gauge(@lea, @hugo).notches, gauge(@lea, @hugo).held_by_id ]
   end
 
+  test "a deferred duel that lapses without a shot frees the gauge and the seats' offer" do
+    fill_lea_gauge
+    duel = started_duel
+    travel 3.days
+
+    Game::LapseChallenge.new.call(player: @lea, token: duel.token, move_number: duel.reload.move_number).value!
+
+    assert_equal "lapsed", duel.reload.state
+    assert_equal [ Game::DuelSeum::FULL, nil ], [ gauge(@lea, @hugo).notches, gauge(@lea, @hugo).held_by_id ]
+    assert_equal [ false, false ], duel.seats.map(&:seum_ready)
+    assert_equal started_duel.id, gauge(@lea, @hugo).reload.held_by_id
+  end
+
   test "a staked win elsewhere empties the gauge, and the duel holding it still spends it once" do
     fill_lea_gauge
     held = rigged(started_duel)
