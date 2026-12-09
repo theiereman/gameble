@@ -17,11 +17,10 @@ module Game
           next replaced if price == replaced.price
 
           replaced.update!(status: "cancelled")
-          Ledger.post(entry(replaced, :release, replaced.price))
           order = Order.create!(player:, card_id: replaced.card_id, settings:, price:, expires_at: settings.order_duration_days.days.from_now)
           step reaches_a_rarity(order)
-          step covered(player, price)
-          Ledger.post(entry(order, :hold, -price))
+          step covered(player, price, freed: replaced.price)
+          Ledger.post([ entry(replaced, :release, replaced.price), entry(order, :hold, -price) ])
           step publish(OrderRepriced.about(replaced, order), stream_name: stream_name(player.id))
           order
         end
@@ -50,7 +49,7 @@ module Game
 
       def reaches_a_rarity(order) = OrderRarities.call([ order.id ])[order.id].any? ? Success() : Failure(:order_below_minimum)
 
-      def covered(player, price) = Balance.call(player).available >= price ? Success() : Failure(:not_covered)
+      def covered(player, price, freed:) = Balance.call(player).available + freed >= price ? Success() : Failure(:not_covered)
 
       def entry(order, kind, available_delta)
         Ledger::Entry.new(player_id: order.player_id, kind:, available_delta:, committed_delta: -available_delta, order_id: order.id, settings_id: order.settings_id)
