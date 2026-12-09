@@ -21,12 +21,14 @@ CardShareImage::Art.adapter = [ :test, Faraday::Adapter::Test::Stubs.new ]
 
 require_relative "support/rated_cards"
 require_relative "support/get_enqueue_guard"
+require_relative "support/html_fixtures"
 
 GetEnqueueGuard.install
 
 module ActiveSupport
   class TestCase
     include RatedCards
+    include HtmlFixtures
 
     # Run tests in parallel with specified workers
     parallelize(workers: :number_of_processors)
