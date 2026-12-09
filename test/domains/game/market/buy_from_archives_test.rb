@@ -19,7 +19,7 @@ class Game::Market::BuyFromArchivesTest < ActiveSupport::TestCase
   setup do
     @player = accounts_players(:player)
     @card = catalog_card_seasons(:rare_card_one)
-    @settings = open_market!(archive_price_rare: 500, archive_cap_rare: 5)
+    @settings = open_market!(archive_price_rare: 500)
     fund!(@player, 1_000)
     @stock = Game::Market::ArchiveStock.create!(card_season_id: @card.id, quantity: 3)
   end
@@ -174,7 +174,7 @@ class Game::Market::BuyFromArchivesTest < ActiveSupport::TestCase
   end
 
   test "a repeated purchase token after the cap is reached answers the earlier purchase" do
-    @settings = open_market!(archive_price_rare: 500, archive_cap_rare: 1)
+    @settings = open_market!(archive_price_rare: 500)
     made = buy.value!
 
     result = nil

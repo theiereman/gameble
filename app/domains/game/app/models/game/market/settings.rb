@@ -4,6 +4,11 @@ module Game
     class Settings < ApplicationRecord
       self.table_name = "game_market_settings"
 
+      self.ignored_columns += %w[
+        archive_cap_rare archive_cap_window_days_rare archive_cap_epic archive_cap_window_days_epic
+        archive_cap_legendary archive_cap_window_days_legendary
+      ]
+
       has_secure_token :token, length: 24
 
       def readonly? = persisted?
