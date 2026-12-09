@@ -1,6 +1,7 @@
 require "test_helper"
 require_relative "../support/game_packs"
 require_relative "../support/game_sets"
+require_relative "../support/market"
 require_relative "../support/steam_sign_in"
 
 # The booster screen: the `booster` root controller's markup and values,
@@ -9,6 +10,7 @@ require_relative "../support/steam_sign_in"
 class BoostersControllerTest < ActionDispatch::IntegrationTest
   include GamePacks
   include GameSets
+  include MarketSettings
   include SteamSignIn
 
   ROOT = "section#booster.booster[data-controller=booster]".freeze
@@ -210,6 +212,30 @@ class BoostersControllerTest < ActionDispatch::IntegrationTest
       assert_select "form[action='/en/packs'][method=post] button.button--primary", "Open the capsule"
       assert_select "a", 0
     end
+  end
+
+  test "with the market open the root carries what a quick entrust or sale posts, the sale only for Rare and above" do
+    settings = open_market!(first_opened_at: 1.day.ago)
+    sign_in(@player)
+
+    get booster_path(locale: :en)
+
+    market = JSON.parse(value("market"))
+    assert_equal [ market_entrustments_path(locale: :en), market_sales_path(locale: :en), settings.token ], market.values_at("entrustUrl", "sellUrl", "settings")
+    assert_equal settings.preselected_duration_hours, market["duration"]
+    assert_equal Catalog::Rarity::TIERS.values.map(&:to_s).sort, market["entrustment"].keys.sort
+    assert_equal %w[epic legendary rare], market["minimumPrice"].keys.sort
+    assert_equal settings.minimum_price(:rare), market["minimumPrice"]["rare"]
+    assert_equal settings.entrustment(:common), market["entrustment"]["common"]
+  end
+
+  test "with the market closed the root carries no market" do
+    close_market!(first_opened_at: 1.day.ago)
+    sign_in(@player)
+
+    get booster_path(locale: :en)
+
+    assert_equal({}, JSON.parse(value("market")))
   end
 
   test "in JSON, a player gets the bank alone, as the root's values carry it, and nothing is written" do
