@@ -9,9 +9,10 @@ module Game
         seen = step find_listing(listing_id)
 
         transaction do
-          TradeLocks.players(player.id)
+          TradeLocks.players(*[ player.id, seen.leader_id ].compact)
           step still_present(player)
           listing = Listing.lock.find(seen.id)
+          step leader_kept(listing, seen)
           now = Time.current
           step biddable(listing, player, now)
           terms = BidTerms.new(listing:, player:, maximum:, settings: Settings.find(listing.settings_id), now:, leader: present_leader(listing), displaced: displaced_by(listing, player))
@@ -30,6 +31,8 @@ module Game
       end
 
       def still_present(player) = Accounts::Player.find(player.id).removed? ? Failure(:player_required) : Success()
+
+      def leader_kept(listing, seen) = listing.leader_id == seen.leader_id ? Success() : Failure(:market_busy)
 
       def biddable(listing, player, now)
         return Failure(:market_closed) unless CurrentSettings.call&.open

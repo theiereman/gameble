@@ -65,6 +65,17 @@ class Game::Market::PlaceBidRaceTest < ActiveSupport::TestCase
     settled_once
   end
 
+  test "an outbidding bid waits for the bank lock of the leader it displaces" do
+    @listing.update_columns(ends_at: 1.day.from_now)
+    holding_leader = -> { Game::BankLock.acquire(@leader.id) }
+
+    _, bidding = first_holding_the_lock(holding_leader, place)
+
+    assert_predicate bidding, :success?
+    assert_equal @bidder.id, @listing.reload.leader_id
+    assert Game::Market::ReconcileWallets.call.balanced?
+  end
+
   test "a bid that holds the lock first on a due listing is refused and the close settles" do
     bidding, closing = first_holding_the_lock(place, close)
 
