@@ -2410,6 +2410,7 @@ en:
       title: Duels
   errors:
     accounts:
+      invalid_time: "That time could not be read."
       invalid_feedback: "Write your feedback in 1000 characters at most."
       unknown_feature: "That feature is not open to feedback."
       incomplete_release_note: "A ready note needs its title and its text in both languages."
@@ -2462,6 +2463,8 @@ en:
       steam_identity_required: Link a Steam account first.
       steam_taken: This Steam account already belongs to another Gameble account.
     catalog:
+      empty_batch: "The staged batch holds no card yet, officer. Run an import first."
+      stale_batch: "That batch is no longer the next season's, officer. Reload the page and look again."
       already_numbered: The cards of that season are numbered already, officer.
       card_season_not_published: That card is in no published season, so it has no preview
         image.
@@ -2512,6 +2515,24 @@ en:
         Published, they would land in the UFOs and leave the franchise, studio and
         hall of fame sets short, unseen. Run steam:fill_card_sources, then publish.'
     game:
+      already_granted: "This reward has already been granted."
+      already_published: "This week's verdict is already out."
+      already_unlocked: "Everyone already holds this card back."
+      goal_not_reached: "The Brotherhood has not reached this week's goal."
+      invalid_keys: "Those notifications could not be marked as read."
+      lead_not_voidable: "This lead bid can no longer be voided."
+      library_sync_off: "Turn on your Steam library sync first."
+      listing_not_withdrawable: "This sale can no longer be withdrawn."
+      market_pending: "The market has not opened yet: nothing to forfeit."
+      not_contributor: "You did not take part in this week's goal."
+      not_deferred: "This duel is not waiting for a shot."
+      not_open_version_one: "This duel is not an open duel of the first rules."
+      not_reached: "You have not reached this achievement yet."
+      nothing_to_forfeit: "This account holds no PiCoins to forfeit."
+      order_not_due: "This order has not expired yet."
+      order_not_withdrawable: "This order can no longer be withdrawn."
+      player_not_deleted: "This player has not deleted their account."
+      steam_identity_required: "Link your Steam account first."
       unknown_chart: This chart does not exist.
       achievement_already_claimed: You have already claimed this reward.
       achievement_not_earned: You have not earned this achievement.
