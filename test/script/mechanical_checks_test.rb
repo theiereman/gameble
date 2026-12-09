@@ -58,6 +58,18 @@ class MechanicalChecksTest < ActiveSupport::TestCase
     assert_not_includes output, "fine.css"
   end
 
+  test "a view and a script are limited to 300 lines" do
+    write("app/views/big.html.erb", "<p></p>\n" * 301)
+    write("app/views/fine.html.erb", "<p></p>\n" * 300)
+    write("app/views/big.js", "const a = 1\n" * 301)
+
+    output, = run_check(FILE_SIZES)
+
+    assert_includes output, "app/views/big.html.erb"
+    assert_includes output, "app/views/big.js"
+    assert_not_includes output, "fine.html.erb"
+  end
+
   test "tests and generated schemas are exempt from the size limit" do
     write("test/big_test.rb", "x = 1\n" * 500)
     write("app/big.test.ts", "const a = 1\n" * 500)
