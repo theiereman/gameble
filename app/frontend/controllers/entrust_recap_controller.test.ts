@@ -36,6 +36,7 @@ const MARKUP = `
       <ul id="set-apart-lines" data-entrust-recap-target="setApartLines"></ul>
       <p id="set-apart-more" data-entrust-recap-target="setApartMore" hidden></p>
     </div>
+    <template data-entrust-recap-target="rareTitleTemplate"><span class="entrust-recap__rare-title"></span></template>
     <template data-entrust-recap-target="setApartTemplate">
       <li><span class="entrust-recap__set-apart-name"></span><span class="entrust-recap__set-apart-seekers"></span></li>
     </template>
