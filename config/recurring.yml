@@ -16,6 +16,12 @@ recover_stalled_imports: &recover_stalled_imports
   queue: default
   schedule: every 5 minutes
 
+# A connection that died without closing leaves its presence behind; expired rows are dropped within a minute.
+purge_presences: &purge_presences
+  class: Accounts::PurgePresencesJob
+  queue: default
+  schedule: every minute
+
 # The weekly goal's total is summed from the players' own contribution rows;
 # the gauge moves about every ten seconds.
 sum_weekly_goal: &sum_weekly_goal
@@ -113,6 +119,7 @@ refresh_covers: &refresh_covers
 development:
   recover_stalled_imports: *recover_stalled_imports
   refresh_covers: *refresh_covers
+  purge_presences: *purge_presences
   sum_weekly_goal: *sum_weekly_goal
   broadcast_goal: *broadcast_goal
   expire_trades: *expire_trades
@@ -132,6 +139,7 @@ development:
 production:
   recover_stalled_imports: *recover_stalled_imports
   refresh_covers: *refresh_covers
+  purge_presences: *purge_presences
   sum_weekly_goal: *sum_weekly_goal
   broadcast_goal: *broadcast_goal
   expire_trades: *expire_trades
