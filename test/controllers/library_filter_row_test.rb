@@ -80,10 +80,12 @@ class LibraryFilterRowTest < ActionDispatch::IntegrationTest
     assert_equal [ "missing" ], css_select("#{sheet(:state)} input[name='state[]'][checked]").map { it["value"] }
     assert_select "form.filters > a.filters__clear:not([hidden])[href=?]", "/en/library/cards"
     assert_select "a.filter-row__pastille[href='#filters-rarity'] .filter-row__count", "Active filters: 1"
-    assert_html_fixture "library_results_filtered", "turbo-frame#collection-results"
 
     get cards_path(sets: %w[theme:horror theme:rpg], genre: %w[rpg], goals: %w[theme:horror], state: %w[all])
     assert_equal [ [ "Goals", 1 ], [ "Rarity", nil ], [ "State", nil ], [ "More", 3 ] ], pastilles
+
+    get cards_path(q: "no such game")
+    assert_html_fixture "library_results_none", "turbo-frame#collection-results"
   end
 
   test "a public profile's collection and a player's set album keep their folded FILTRES zone, without the row" do
