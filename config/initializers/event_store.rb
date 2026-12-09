@@ -17,6 +17,9 @@ Rails.configuration.to_prepare do
   event_store.subscribe(Game::Handlers::PlayerBanned, to: [ Accounts::PlayerBanned ])
   event_store.subscribe(Game::Handlers::PlayerUnbanned, to: [ Accounts::PlayerUnbanned ])
   event_store.subscribe(Game::Handlers::VisibilityChanged, to: [ Accounts::VisibilityChanged ])
+  # The duels and pots those handlers settled reach their subscribers once the handlers have run, read from the rows they left.
+  event_store.subscribe(Game::Handlers::RemovalFollowUps, to: Game::Handlers::RemovalFollowUps::EVENTS)
+  event_store.subscribe(RemovalNotices, to: RemovalNotices::EVENTS)
   # A player who turns the Steam library sync off has the set and its games erased within the change.
   event_store.subscribe(Game::Handlers::SteamLibrarySyncChanged, to: [ Accounts::SteamLibrarySyncChanged ])
   # Players left without a bank get one when a season is published.

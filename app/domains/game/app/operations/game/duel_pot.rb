@@ -5,6 +5,8 @@ module Game
 
     private
 
+    def season_allocation = ReceiveSeasonAllocation.new
+
     def settle_stakes(duel, seats, winner)
       stakes = DuelStake.reserved.where(duel_id: duel.id).order(:card_season_id).lock.to_a
       return Success() if stakes.empty?
@@ -38,7 +40,7 @@ module Game
       loser_id = owners.fetch(loser_side.to_sym)
       season = Catalog::PublishedSeason.call
       Accounts::Player.in_good_standing.where(id: [ winner_id, loser_id ].compact).order(:id).each do
-        step ReceiveSeasonAllocation.new.call(player: it, season:)
+        step season_allocation.call(player: it, season:)
       end
       won = sides.fetch(loser_side)
       loser_holdings = loser_id ? TradeLocks.holdings(loser_id, won.keys) : {}

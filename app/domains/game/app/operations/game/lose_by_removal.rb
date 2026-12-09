@@ -14,6 +14,12 @@ module Game
       Duel.where(id: ids, state: %w[challenged accepted active]).order(:id).to_a
     end
 
+    def initialize(end_version_one_duel: EndVersionOneDuel.new, season_allocation: ReceiveSeasonAllocation.new)
+      super()
+      @end_version_one_duel = end_version_one_duel
+      @season_allocation = season_allocation
+    end
+
     def call(player:)
       player = step require_account(player)
 
@@ -24,13 +30,21 @@ module Game
       end
     end
 
+    class Silent < LoseByRemoval
+      include Game::Silent
+
+      def initialize(end_version_one_duel: EndVersionOneDuel::Silent.new, season_allocation: ReceiveSeasonAllocation::Silent.new) = super
+    end
+
     private
+
+    attr_reader :season_allocation
 
     def end_duel(player, duel)
       duel, seats = lock_duel(duel)
       return Success() unless %w[challenged accepted active].include?(duel.state)
       return lapse(player, duel, seats) unless duel.state == "active"
-      return EndVersionOneDuel.new.call(token: duel.token) unless duel.shooting?
+      return @end_version_one_duel.call(token: duel.token) unless duel.shooting?
 
       conclude(duel, seats, engine.lose(duel.engine_state, seat_role(seats, player), :removed))
       Success()

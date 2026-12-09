@@ -27,9 +27,18 @@ module Game
         EVENTS = PLAYERS.keys.freeze
 
         def self.call(event)
-          players = Accounts::Player.in_good_standing.where(id: Game::Handlers::NamedPlayers.of(event, PLAYERS)).order(:id).pluck(:id)
+          refresh(Game::Handlers::NamedPlayers.of(event, PLAYERS))
+        end
+
+        def self.removed(aftermath)
+          refresh(aftermath.finished_player_ids)
+        end
+
+        def self.refresh(player_ids)
+          players = Accounts::Player.in_good_standing.where(id: player_ids).order(:id).pluck(:id)
           PendingWantedRefresh.mark(players).each { RefreshWantedJob.perform_later(it) }
         end
+        private_class_method :refresh
       end
     end
   end

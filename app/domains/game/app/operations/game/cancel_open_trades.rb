@@ -4,6 +4,11 @@ module Game
 
     ATTEMPTS = 3
 
+    def initialize(end_trade_challenge: EndTradeChallenge.new)
+      super()
+      @end_trade_challenge = end_trade_challenge
+    end
+
     def call(player:, partner: nil)
       player = step require_account(player)
       attempts = 0
@@ -17,12 +22,16 @@ module Game
       end
     end
 
+    class Silent < CancelOpenTrades
+      def initialize(end_trade_challenge: EndTradeChallenge::Silent.new) = super
+    end
+
     private
 
     def cancel(player, partner)
       now = Time.current
       trades = lock_open_trades(player, partner)
-      trades.each { step EndTradeChallenge.new.call(player:, trade: it) }
+      trades.each { step @end_trade_challenge.call(player:, trade: it) }
       release_offers(trades, now)
       Trade.where(id: trades.map(&:id)).update_all(status: "cancelled", closed_at: now, updated_at: now)
       trades

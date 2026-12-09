@@ -1,6 +1,7 @@
 require "test_helper"
 
-# PlayerStream reads the friendships and trades a handler drops or cancels, so it must run before that handler.
+# PlayerStream reads the friendships and trades a handler drops or cancels, so it must run before that handler;
+# the subscribers of the duels those handlers end read what they left, so they run after.
 class EventStoreOrderTest < ActiveSupport::TestCase
   def subscribers(event) = Rails.configuration.event_store.subscribers_for(event)
 
@@ -15,6 +16,21 @@ class EventStoreOrderTest < ActiveSupport::TestCase
       assert_includes order, PlayerStream
       assert_includes order, handler
       assert_operator order.index(PlayerStream), :<, order.index(handler)
+    end
+  end
+
+  {
+    Accounts::PlayerDeleted => Game::Handlers::PlayerDeleted,
+    Accounts::PlayerBanned => Game::Handlers::PlayerBanned,
+    Accounts::VisibilityChanged => Game::Handlers::VisibilityChanged
+  }.each do |event, handler|
+    test "the removal subscribers run after #{handler.name} on #{event.name}" do
+      order = subscribers(event)
+
+      [ Game::Handlers::RemovalFollowUps, RemovalNotices ].each do |subscriber|
+        assert_equal 1, order.count(subscriber)
+        assert_operator order.index(subscriber), :>, order.index(handler)
+      end
     end
   end
 

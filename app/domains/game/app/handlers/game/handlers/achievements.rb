@@ -34,6 +34,11 @@ module Game
         NamedPlayers.of(event, EVENTS).each { GrantAchievementsJob.perform_later(it) }
       end
 
+      def self.removed(aftermath)
+        ids = aftermath.finished_player_ids + aftermath.completed_tiers.map(&:player_id) + aftermath.allocated_player_ids
+        ids.uniq.each { GrantAchievementsJob.perform_later(it) }
+      end
+
       def self.removed_reaction?(event) = event.is_a?(Game::FeedEntryReacted) && event.data.fetch(:kind).nil?
       private_class_method :removed_reaction?
     end

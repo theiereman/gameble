@@ -13,6 +13,10 @@ module Game
       end
     end
 
+    class Silent < EndChallengesOf
+      include Game::Silent
+    end
+
     private
 
     def challenges(player, partner)

@@ -1,13 +1,19 @@
 module Game
   class ReleasePlayer < Operation
+    def initialize(drop_friends_and_trades: DropFriendsAndTrades::Silent.new, lose_by_removal: LoseByRemoval::Silent.new)
+      super()
+      @drop_friends_and_trades = drop_friends_and_trades
+      @lose_by_removal = lose_by_removal
+    end
+
     def call(player:)
       player = step require_account(player)
 
       transaction do
         TradeLocks.players(*LoseByRemoval.counterpart_ids(player))
-        step DropFriendsAndTrades.new.call(player:)
+        step @drop_friends_and_trades.call(player:)
         stake_ids = own_stake_ids(player)
-        step LoseByRemoval.new.call(player:)
+        step @lose_by_removal.call(player:)
         DuelStake.where(id: stake_ids).delete_all
         step ReleaseDuelSeats.new.call(player:)
         DuelNotice.where(player_id: player.id).delete_all
