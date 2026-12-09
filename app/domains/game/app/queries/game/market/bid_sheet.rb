@@ -22,7 +22,7 @@ module Game
       end
 
       def self.present_leader(listing)
-        listing.leader_id unless listing.leader_id.nil? || Accounts::Player.find(listing.leader_id).removed?
+        listing.leader_id unless listing.leader_id.nil? || Accounts::Relations.players.find(listing.leader_id).removed?
       end
 
       def self.minimum(listing, settings, leader, own_maximum)

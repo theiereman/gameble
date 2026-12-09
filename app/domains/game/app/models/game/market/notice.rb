@@ -21,7 +21,7 @@ module Game
       end
 
       def self.record(player_id:, kind:, listing_id: nil, order_id: nil, other_player_id: nil, amount: nil, at: Time.current)
-        return if Accounts::Player.removed.exists?(id: player_id)
+        return if Accounts::Relations.players.removed.exists?(id: player_id)
 
         upsert({ player_id:, listing_id:, order_id:, kind:, other_player_id:, amount:, noticed_at: at }, unique_by: unique_index(kind, order_id))
       end

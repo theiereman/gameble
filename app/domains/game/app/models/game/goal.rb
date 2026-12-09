@@ -5,7 +5,7 @@ module Game
     belongs_to :custom_set, class_name: "Game::CustomSet", optional: true
 
     def self.drop_reached(player_ids)
-      players = Accounts::Player.where(id: where(player_id: player_ids).select(:player_id))
+      players = Accounts::Relations.players.where(id: where(player_id: player_ids).select(:player_id))
       reached = players.flat_map { |player| GoalNeeds.call(player).select(&:complete?).map(&:goal_id) }
       return if reached.none?
 

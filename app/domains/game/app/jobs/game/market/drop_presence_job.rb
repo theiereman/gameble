@@ -13,7 +13,7 @@ module Game
       private
 
       def forfeit(player_ids)
-        Accounts::Player.where(id: player_ids).each do |player|
+        Accounts::Relations.players.where(id: player_ids).each do |player|
           result = ForfeitBalance.new.call(player:)
           result.value! unless ForfeitBalance::SKIPPED.include?(result)
         rescue StandardError => error
@@ -22,7 +22,7 @@ module Game
       end
 
       def withdraw(orders)
-        owners = Accounts::Player.where(id: orders.map(&:last)).index_by(&:id)
+        owners = Accounts::Relations.players.where(id: orders.map(&:last)).index_by(&:id)
         orders.each do |order_id, player_id|
           result = WithdrawOrder.new.call(player: owners[player_id], order_id:)
           result.value! unless result == WithdrawOrder::NOT_WITHDRAWABLE
@@ -32,7 +32,7 @@ module Game
       end
 
       def drop(listings, operation, skipped)
-        sellers = Accounts::Player.where(id: listings.map(&:last)).index_by(&:id)
+        sellers = Accounts::Relations.players.where(id: listings.map(&:last)).index_by(&:id)
         listings.each do |listing_id, seller_id|
           result = operation.new.call(player: sellers[seller_id], listing_id:)
           result.value! unless result == skipped

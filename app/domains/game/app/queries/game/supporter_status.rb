@@ -6,7 +6,7 @@ module Game
 
     def self.perks?(player) = unbadged_perks?(player) || call(player)
 
-    def self.unbadged_perks?(player) = Accounts::Player.acting_staff?(player) && player.administrator?
+    def self.unbadged_perks?(player) = Accounts::Relations.players.acting_staff?(player) && player.administrator?
 
     def self.for_players(players)
       ids = players.compact.map(&:id).uniq

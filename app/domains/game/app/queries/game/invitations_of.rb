@@ -8,7 +8,7 @@ module Game
 
       rows = Invitation.unanswered.where(sender_id: player.id).or(Invitation.pending.where(recipient_id: player.id)).order(id: :desc).to_a
       others = rows.flat_map { |row| [ row.sender_id, row.recipient_id ] }.uniq - [ player.id ]
-      players = Accounts::Player.in_good_standing.where(id: others).index_by(&:id)
+      players = Accounts::Relations.players.in_good_standing.where(id: others).index_by(&:id)
       codes = FriendCode.where(player_id: others).pluck(:player_id, :code).to_h
 
       received = rows.select { |row| row.recipient_id == player.id }.filter_map do |row|

@@ -20,7 +20,7 @@ module Game
         cards = Catalog::CardViews.call(faces.values + orders.filter_map(&:last), locale:)
         above = listed_above(player, orders.map(&:first))
         auctions = auctions_of(player, orders.map(&:first))
-        sellers = Accounts::Player.where(id: orders.map { |*, seller_id, _served| seller_id }.compact + above.values.map(&:first)).index_by(&:id)
+        sellers = Accounts::Relations.players.where(id: orders.map { |*, seller_id, _served| seller_id }.compact + above.values.map(&:first)).index_by(&:id)
         rarities = OrderRarities.call(orders.map(&:first))
         rows = orders.filter_map do |id, token, card_id, price, expires_at, duration_days, status, updated_at, seller_id, served_card_season_id|
           card = cards[faces[card_id]]

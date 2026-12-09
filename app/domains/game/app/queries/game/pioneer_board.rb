@@ -16,7 +16,7 @@ module Game
 
     def self.ranked(period, now: Time.current)
       counts = of_period(period, now)
-        .where(player_id: Accounts::Player.in_good_standing.select(:id))
+        .where(player_id: Accounts::Relations.players.in_good_standing.select(:id))
         .group(:player_id)
         .select(:player_id, Arel.sql("COUNT(*) AS discoveries"),
           Arel.sql("RANK() OVER (ORDER BY COUNT(*) DESC) AS pioneer_rank"),
@@ -26,7 +26,7 @@ module Game
     end
 
     def self.rows(standings)
-      players = Accounts::Player.where(id: standings.map(&:player_id)).index_by(&:id)
+      players = Accounts::Relations.players.where(id: standings.map(&:player_id)).index_by(&:id)
       standings.map { Row.new(rank: it.pioneer_rank, player: players.fetch(it.player_id), count: it.discoveries) }
     end
 

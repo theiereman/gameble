@@ -7,8 +7,8 @@ module Game
         Friendship.select(:low_player_id), Friendship.select(:high_player_id),
         Invitation.select(:sender_id), Invitation.select(:recipient_id),
         Trade.in_progress.select(:proposer_id), Trade.in_progress.select(:recipient_id)
-      ].map { |ids| Accounts::Player.where(id: ids) }.reduce(:or)
-      Accounts::Player.removed.and(tied)
+      ].map { |ids| Accounts::Relations.players.where(id: ids) }.reduce(:or)
+      Accounts::Relations.players.removed.and(tied)
     end
 
     def perform

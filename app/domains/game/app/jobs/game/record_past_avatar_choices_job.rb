@@ -4,7 +4,7 @@ module Game
 
     def self.players_with_choices
       ids = Rails.configuration.event_store.read.of_type(AvatarChosen).map { it.data.fetch(:player_id) }.uniq
-      Accounts::Player.where(id: ids, deleted_at: nil, banned_at: nil)
+      Accounts::Relations.players.where(id: ids, deleted_at: nil, banned_at: nil)
     end
 
     def perform

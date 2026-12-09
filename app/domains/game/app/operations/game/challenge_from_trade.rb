@@ -12,7 +12,7 @@ module Game
       transaction do
         trade = lock_trade(trade)
         step proposal_open(trade, player)
-        friend = Accounts::Player.find(trade.proposer_id)
+        friend = Accounts::Relations.players.find(trade.proposer_id)
         step befriended(player, friend)
         request = side_of(trade, "request")
         offer = side_of(trade, "offer")

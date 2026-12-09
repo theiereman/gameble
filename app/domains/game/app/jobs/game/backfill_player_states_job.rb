@@ -3,7 +3,7 @@ module Game
     queue_as :default
 
     def self.players_without_a_row
-      Accounts::Player.where(deleted_at: nil).where.not(id: PlayerState.select(:player_id)).count
+      Accounts::Relations.players.where(deleted_at: nil).where.not(id: PlayerState.select(:player_id)).count
     end
 
     def perform

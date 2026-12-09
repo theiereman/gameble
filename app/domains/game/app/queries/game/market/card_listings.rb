@@ -8,7 +8,7 @@ module Game
           .pluck(:id, :token, :card_season_id, :current_price, :ends_at, :seller_id)
         cards = Catalog::CardViews.call(found.map(&:third), locale:)
         offers = OfferCounts.call(found.map(&:first))
-        sellers = Accounts::Player.where(id: found.map(&:last)).index_by(&:id)
+        sellers = Accounts::Relations.players.where(id: found.map(&:last)).index_by(&:id)
         found.filter_map do |id, token, card_season_id, current_price, ends_at, seller_id|
           card = cards[card_season_id]
           Row.new(token:, card:, current_price:, ends_at:, offers: offers[id], seller: sellers[seller_id]) if card

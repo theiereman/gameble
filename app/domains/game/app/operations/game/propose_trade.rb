@@ -29,7 +29,7 @@ module Game
     private
 
     def other_player(player, recipient)
-      recipient.is_a?(Accounts::Player) && recipient.persisted? && recipient.id != player.id ? Success() : Failure(:not_friends)
+      Accounts::Relations.player?(recipient) && recipient.persisted? && recipient.id != player.id ? Success() : Failure(:not_friends)
     end
 
     def not_already_sent(player, recipient, terms, now)

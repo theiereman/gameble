@@ -174,8 +174,8 @@ class OpenPackBenchmark
           serial += 1
           { steam_id: format("7656119%010d", serial), token: SecureRandom.base58(24), role: "player" }
         end
-        ids = Accounts::Player.insert_all!(rows, returning: :id).rows.flatten
-        runs << Accounts::Player.where(id: ids).order(:id).to_a
+        ids = Accounts::Relations.players.insert_all!(rows, returning: :id).rows.flatten
+        runs << Accounts::Relations.players.where(id: ids).order(:id).to_a
       end
     end
 

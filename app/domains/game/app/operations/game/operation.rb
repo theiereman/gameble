@@ -32,7 +32,7 @@ module Game
     end
 
     def require_player(player)
-      if player.is_a?(Accounts::Player) && player.persisted? && !player.banned? && !player.deleted?
+      if Accounts::Relations.player?(player) && player.persisted? && !player.banned? && !player.deleted?
         Success(player)
       else
         Failure(:player_required)
@@ -40,12 +40,12 @@ module Game
     end
 
     def require_account(player)
-      player.is_a?(Accounts::Player) && player.persisted? ? Success(player) : Failure(:player_required)
+      Accounts::Relations.player?(player) && player.persisted? ? Success(player) : Failure(:player_required)
     end
 
     def lock_bank(player)
       BankLock.acquire(player.id)
-      Accounts::Player.where(id: player.id).where.not(deleted_at: nil).exists? ? Failure(:player_required) : Success()
+      Accounts::Relations.players.where(id: player.id).where.not(deleted_at: nil).exists? ? Failure(:player_required) : Success()
     end
   end
 end

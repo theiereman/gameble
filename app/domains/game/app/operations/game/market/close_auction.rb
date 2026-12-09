@@ -35,7 +35,7 @@ module Game
       end
 
       def close(listing, now)
-        removed = Accounts::Player.where(id: [ listing.seller_id, listing.leader_id ].compact).select(&:removed?).map(&:id)
+        removed = Accounts::Relations.players.where(id: [ listing.seller_id, listing.leader_id ].compact).select(&:removed?).map(&:id)
         if removed.include?(listing.seller_id) then end_without_sale(listing, "withdrawn", now)
         elsif listing.leader_id.nil? || removed.include?(listing.leader_id) then end_without_sale(listing, "unsold", now)
         else sell(listing, now)

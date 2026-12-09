@@ -3,7 +3,7 @@ namespace :game do
   task replace_alpha_decks: :environment do
     skipped = []
     failed = []
-    Accounts::Player.where(deleted_at: nil).order(:id).find_each do |player|
+    Accounts::Relations.players.where(deleted_at: nil).order(:id).find_each do |player|
       result = Game::ReplaceAlphaDecks.new.call(player:)
       result.success? ? skipped.concat(result.value!) : failed << player.id
     end

@@ -52,7 +52,7 @@ module Game
       ids = card_ids.select { found.key?(it) && cards.key?(it) }
       return {} if ids.empty?
 
-      players = Accounts::Player.where(id: ids.map { found[it].first }.uniq).index_by(&:id)
+      players = Accounts::Relations.players.where(id: ids.map { found[it].first }.uniq).index_by(&:id)
       views = Catalog::CardViews.call(ids.map { cards[it].first }, locale: @locale)
       ids.to_h do |card_id|
         player_id, discovered_at = found[card_id]
@@ -65,7 +65,7 @@ module Game
 
       player_id, discovered_at, card_season_id = rows(latest_sql).first
       @latest_discovery = card_season_id && Discovery.new(card: Catalog::CardViews.call([ card_season_id ], locale: @locale)[card_season_id],
-        player: Accounts::Player.find_by(id: player_id), discovered_at:)
+        player: Accounts::Relations.players.find_by(id: player_id), discovered_at:)
     end
 
     def found_since(time)

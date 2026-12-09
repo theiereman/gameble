@@ -23,7 +23,7 @@ module Game
 
     def self.rows(fortunes, ranked_count:, viewer: nil, now: Time.current)
       ids = fortunes.map(&:player_id)
-      players = Accounts::Player.where(id: ids).index_by(&:id)
+      players = Accounts::Relations.players.where(id: ids).index_by(&:id)
       privileged = Privileged.ids(now:)
       friends = viewer ? Friendship.other_ids(viewer.id).to_set : Set.new
       fortunes.map do |fortune|

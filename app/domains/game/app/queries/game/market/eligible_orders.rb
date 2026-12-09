@@ -28,7 +28,7 @@ module Game
 
       def self.eligible(card_ids, rarity, except:, now:)
         Order.open_at(now).where(card_id: card_ids).reaching(rarity).where.not(player_id: except)
-          .where.not(player_id: Accounts::Player.removed.select(:id))
+          .where.not(player_id: Accounts::Relations.players.removed.select(:id))
       end
       private_class_method :eligible
 

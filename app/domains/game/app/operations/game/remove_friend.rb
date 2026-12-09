@@ -18,7 +18,7 @@ module Game
     private
 
     def friend_of(player, friend)
-      friend.is_a?(Accounts::Player) && friend.persisted? && FriendshipBetween.call(player, friend) ? Success() : Failure(:not_a_friend)
+      Accounts::Relations.player?(friend) && friend.persisted? && FriendshipBetween.call(player, friend) ? Success() : Failure(:not_a_friend)
     end
 
     def unfriend(player, friend)

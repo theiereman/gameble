@@ -17,7 +17,7 @@ module Game
         step current_terms(trade, revision)
         now = Time.current
         step not_expired(trade, now)
-        step friends(player, Accounts::Player.find(trade.proposer_id))
+        step friends(player, Accounts::Relations.players.find(trade.proposer_id))
         offer = side_of(trade, "offer")
         request = side_of(trade, "request")
         step no_empty_side(offer, request)
@@ -45,7 +45,7 @@ module Game
 
     def receive_allocations(trade, season)
       [ trade.low_player_id, trade.high_player_id ].each do |player_id|
-        step ReceiveSeasonAllocation.new.call(player: Accounts::Player.find(player_id), season:)
+        step ReceiveSeasonAllocation.new.call(player: Accounts::Relations.players.find(player_id), season:)
       end
       Success()
     end

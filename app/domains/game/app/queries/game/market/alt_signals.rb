@@ -33,7 +33,7 @@ module Game
 
       def self.without_deleted_accounts(detected)
         ids = detected.flat_map { [ it.account_id, it.other_account_id ] }.compact.uniq
-        deleted = Accounts::Player.where(id: ids).where.not(deleted_at: nil).pluck(:id).to_set
+        deleted = Accounts::Relations.players.where(id: ids).where.not(deleted_at: nil).pluck(:id).to_set
         detected.reject { deleted.include?(it.account_id) || deleted.include?(it.other_account_id) }
       end
 

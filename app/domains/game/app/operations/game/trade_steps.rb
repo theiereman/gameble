@@ -33,7 +33,7 @@ module Game
     end
 
     def friends(player, other)
-      current = Accounts::Player.where(id: [ player.id, other.id ]).index_by(&:id)
+      current = Accounts::Relations.players.where(id: [ player.id, other.id ]).index_by(&:id)
       fresh_other = current[other.id]
       return Failure(:not_friends) unless fresh_other && !fresh_other.removed? && FriendshipBetween.call(player, fresh_other)
 
