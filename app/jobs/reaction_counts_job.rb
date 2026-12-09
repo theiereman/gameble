@@ -2,7 +2,7 @@ class ReactionCountsJob < ApplicationJob
   queue_as :default
 
   def perform(entry_ids)
-    tokens = Game::FeedEntry.where(id: entry_ids).pluck(:id, :token).to_h
+    tokens = Game::FeedEntryTokens.call(entry_ids)
     summaries = Game::FeedReactionSummaries.call(tokens.keys)
     by_token = tokens.to_h { |id, token| [ token, summaries.fetch(id) ] }
     I18n.available_locales.each { broadcast(it, by_token) }

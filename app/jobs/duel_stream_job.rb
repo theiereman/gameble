@@ -2,7 +2,7 @@ class DuelStreamJob < ApplicationJob
   queue_as :duels
 
   def perform(duel_id, presence: false)
-    duel = Game::Duel.includes(:seats, :shots).find_by(id: duel_id)
+    duel = Game::DuelForBoard.call(duel_id)
     return unless duel&.shooting? && duel.started?
 
     humans = Accounts::PlayersById.call(duel.seats.filter_map(&:player_id)).reject(&:bot?).map(&:id)
