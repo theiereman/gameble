@@ -37,8 +37,6 @@ class LibraryTest < ApplicationSystemTestCase
 
   def tile(key) = find(".set-tiles a.set-tile[href='#{library_set_path(locale: :en, kind: "theme", key:)}']")
 
-  def iris(tile, property) = tile.evaluate_script("getComputedStyle(this).getPropertyValue('--iris-#{property}').trim()")
-
   # More sets in progress than a page holds: themes of three cards, two held.
   def start_more_sets(count)
     cards = Catalog::CardSeason.where(season_id: @season.id).where.not(id: @theme).order(:id).ids.last(count * 3)

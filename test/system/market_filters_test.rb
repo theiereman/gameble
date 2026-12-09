@@ -17,10 +17,6 @@ class MarketFiltersSystemTest < ApplicationSystemTestCase
     listing!(seller:, card_season: catalog_card_seasons(:portal_one), starting_price: 25_000)
   end
 
-  def sign_in_through_the_site(player)
-    sign_in_browser(player.steam_id)
-  end
-
   def pastille(group) = "a.filter-row__pastille[href='#filters-#{group}']"
 
   def filter_sheet(group) = "dialog#filters-#{group}"

@@ -14,6 +14,7 @@ class FiredIntersectionObserver {
   }
 
   observe(target: Element) {
+    watchers.add(this.watcher)
     this.watcher.targets.add(target)
   }
 
@@ -33,7 +34,7 @@ class FiredIntersectionObserver {
 
 // Fires the observers watching the target, as the browser would on scrolling it in or out of view.
 export function intersect(target: Element, isIntersecting: boolean) {
-  for (const { observer, callback, targets } of watchers) {
+  for (const { observer, callback, targets } of [...watchers]) {
     if (!targets.has(target)) continue
     const entry = { target, isIntersecting, intersectionRatio: isIntersecting ? 1 : 0 } as IntersectionObserverEntry
     callback([entry], observer as unknown as IntersectionObserver)

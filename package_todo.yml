@@ -661,10 +661,8 @@ app/domains/catalog:
     - test/system/library_test.rb
     - test/system/market_average_price_test.rb
     - test/system/market_entrust_test.rb
-    - test/system/trade_board_test.rb
     - test/system/trade_suggestion_boards_test.rb
     - test/system/trade_suggestions_journey_test.rb
-    - test/system/trade_suggestions_test.rb
   "::Catalog::CardText":
     violations:
     - privacy
@@ -2064,10 +2062,8 @@ app/domains/game:
     - test/system/deck_tag_test.rb
     - test/system/friends_test.rb
     - test/system/live_updates_test.rb
-    - test/system/trade_board_test.rb
     - test/system/trade_suggestion_boards_test.rb
     - test/system/trade_suggestions_journey_test.rb
-    - test/system/trade_suggestions_test.rb
     - test/system/trade_updates_test.rb
     - test/system/trades_test.rb
   "::Game::FrozenDeck":
@@ -2423,8 +2419,6 @@ app/domains/game:
     - test/system/me_page_test.rb
     - test/system/menu_theme_picker_test.rb
     - test/system/share_card_test.rb
-    - test/system/trade_board_test.rb
-    - test/system/trade_suggestion_boards_test.rb
     - test/system/trade_suggestions_journey_test.rb
   "::Game::Invitation":
     violations:
@@ -2661,7 +2655,6 @@ app/domains/game:
     - test/system/library_prices_test.rb
     - test/system/market_average_price_test.rb
     - test/system/market_confier_wanted_test.rb
-    - test/system/trade_board_test.rb
   "::Game::Market::EditionPrice::MINIMUM_SALES":
     violations:
     - privacy
@@ -3657,7 +3650,6 @@ app/domains/game:
     - test/support/game_trades.rb
     - test/system/deck_tag_test.rb
     - test/system/live_updates_test.rb
-    - test/system/trade_board_test.rb
     - test/system/trade_suggestion_boards_test.rb
     - test/system/trade_suggestions_journey_test.rb
     - test/system/trade_updates_test.rb

@@ -1317,4 +1317,27 @@ class TradesControllerTest < ActionDispatch::IntegrationTest
     get new_trade_path(locale: :fr, friend: @bob.token)
     assert_nil css_select("#trade-board").sole["data-trade-board-prefilled-value"]
   end
+
+  test "the boards the trade board's tests are mounted on: a draft, a received trade and a counter" do
+    travel_to Time.utc(2026, 6, 1, 12)
+    sign_in @alice
+    get new_trade_path(locale: :en, friend: @bob.token)
+    assert_html_fixture "trade_board_draft", "#trade-board"
+
+    trade = from_lea
+    get trade_path(token: trade.token, locale: :en)
+    assert_html_fixture "trade_board_received", "#trade-board"
+
+    get counter_trade_path(token: trade.token, locale: :en)
+    assert_html_fixture "trade_board_counter", "#trade-board"
+  end
+
+  test "the board a suggestion opens is the one the trade board's tests are mounted on" do
+    suggest_from_lea
+    sign_in @alice
+
+    get new_trade_path(locale: :en, friend: @bob.token, take: %w[blue-depths--s1 green-hills--s1])
+
+    assert_html_fixture "trade_board_prefilled", "#trade-board"
+  end
 end
