@@ -3,6 +3,7 @@ import { Application, Controller } from "@hotwired/stimulus"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { connectControllersInLinearTime } from "./stimulus_outlets"
 import { registerControllersWhenUsed } from "./lazy_controllers"
+import { serverTemplate } from "./server_html"
 
 const connected: string[] = []
 
@@ -42,7 +43,7 @@ describe("registerControllersWhenUsed", () => {
 
   function start(html: string) {
     connectControllersInLinearTime()
-    document.body.innerHTML = html
+    document.body.replaceChildren(serverTemplate(html).content)
     application = Application.start()
     const loadLeaf = vi.fn(async () => ({ default: LeafController }))
     const loadRoot = vi.fn(async () => ({ default: RootController }))
@@ -86,10 +87,10 @@ describe("registerControllersWhenUsed", () => {
 
   it("loads a screen that arrives later, as a Turbo visit or stream would insert it, and not twice", async () => {
     const { screens, loadRoot } = start("")
-    document.body.insertAdjacentHTML("beforeend", screen)
+    document.body.append(serverTemplate(screen).content)
     await tick()
     await screens.allLoaded()
-    document.body.insertAdjacentHTML("beforeend", `<div data-controller="screen"></div>`)
+    document.body.append(serverTemplate(`<div data-controller="screen"></div>`).content)
     await tick()
     await screens.allLoaded()
     await tick()
