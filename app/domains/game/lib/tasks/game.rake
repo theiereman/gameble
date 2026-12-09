@@ -57,13 +57,6 @@ namespace :game do
     puts "game:backfill_achievements: done; any failure went to the error tracker, and a rerun grants only what is missing"
   end
 
-  desc "Creates the first, closed market settings version if there is none; idempotent"
-  task create_first_market_settings: :environment do
-    Game::Market::CreateFirstSettings.new.call.value!
-
-    puts "game:create_first_market_settings: the market has its settings"
-  end
-
   desc "Runs Game::DropFriendsAndTradesJob now: deleted or banned players' open trades cancelled, their friendships and invitations dropped; idempotent"
   task drop_friends_and_trades: :environment do
     Game::DropFriendsAndTradesJob.perform_now
