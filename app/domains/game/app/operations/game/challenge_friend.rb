@@ -5,10 +5,11 @@ module Game
     def call(player:, friend_token:, days: nil, deck_token: nil)
       player = step require_player(player)
       step shot_days(days)
-      friend = step befriended(player, Accounts::PlayerByToken.call(friend_token))
+      friend = step known(Accounts::PlayerByToken.call(friend_token))
 
       transaction do
         TradeLocks.players(player.id, friend.id)
+        step befriended(player, friend)
         step free(player, friend, days)
         deck = step FrozenDeck.for(player, deck_token:)
         duel = open_challenge(player, friend, deck, days)
@@ -20,9 +21,7 @@ module Game
 
     private
 
-    def befriended(player, friend)
-      FriendshipBetween.call(player, friend) && Visibility.open_to_friends?(friend) ? Success(friend) : Failure(:not_a_friend)
-    end
+    def known(friend) = friend ? Success(friend) : Failure(:not_a_friend)
 
     def shot_days(days) = days.nil? || DuelClock::DEFERRED_SHOT_DAYS.cover?(days) ? Success() : Failure(:invalid_days)
 

@@ -66,6 +66,28 @@ class Game::ChallengeOperationsTest < ActiveSupport::TestCase
     assert_equal 0, Game::Duel.count
   end
 
+  test "a private challenger cannot challenge a friend" do
+    @lea.update_columns(visibility: Accounts::Player.visibilities[:private])
+
+    assert_failure :not_a_friend, send_challenge
+    assert_equal 0, Game::Duel.count
+  end
+
+  test "accepting is refused once the friendship ended or either player went private" do
+    duel = challenge
+    Game::Friendship.delete_all
+    assert_failure :not_a_friend, answer(Game::AcceptChallenge, duel)
+
+    befriend(@lea, @hugo)
+    @hugo.update_columns(visibility: Accounts::Player.visibilities[:private])
+    assert_failure :not_a_friend, answer(Game::AcceptChallenge, duel)
+
+    @hugo.update_columns(visibility: Accounts::Player.visibilities[:friends_only])
+    @lea.update_columns(visibility: Accounts::Player.visibilities[:private])
+    assert_failure :not_a_friend, answer(Game::AcceptChallenge, duel)
+    assert_equal "challenged", duel.reload.state
+  end
+
   test "a player or a friend already seated or invited in a live seat is busy" do
     duel = challenge
     assert_failure :already_in_duel, send_challenge

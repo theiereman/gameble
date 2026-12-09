@@ -11,6 +11,12 @@ module Game
       DuelClock.new(duel, seats.values).due?(Time.current) ? Failure(:challenge_over) : Success()
     end
 
+    def befriended(player, other)
+      current = Accounts::Player.where(id: [ player.id, other&.id ].compact).index_by(&:id)
+      friends = Visibility.open_to_friends?(current[player.id]) && Visibility.open_to_friends?(current[other&.id])
+      friends && FriendshipBetween.call(player, current[other.id]) ? Success(current[other.id]) : Failure(:not_a_friend)
+    end
+
     def invited?(seats, player) = seats[:opponent].player_id == player.id && seats[:opponent].status == "invited"
 
     def start(duel, seats, first, deck: nil)
