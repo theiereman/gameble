@@ -100,10 +100,7 @@ module Game
       SQL
     end
 
-    AVATAR_CHOICES_SQL = <<~SQL.squish.freeze
-      SELECT COUNT(*) FROM event_store_events
-       WHERE event_type = 'Game::AvatarChosen' AND (data ->> 'player_id')::bigint = :player_id
-    SQL
+    AVATAR_CHOICES_SQL = "SELECT COUNT(*) FROM game_avatar_choices WHERE player_id = :player_id".freeze
     SOURCE_CODE_OPENED_SQL = "SELECT COUNT(source_code_opened_at) FROM game_player_states WHERE player_id = :player_id".freeze
     SUPPORT_OPENED_SQL = "SELECT COUNT(support_opened_at) FROM game_player_states WHERE player_id = :player_id".freeze
 

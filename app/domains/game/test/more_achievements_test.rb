@@ -321,10 +321,11 @@ class Game::MoreAchievementsTest < ActiveSupport::TestCase
     assert_not_includes unlocked(@player), "room_for_improvement"
   end
 
-  test "avatar choices count the player's own events, a repeated choice included" do
+  test "avatar choices count the player's own rows, a repeated choice included" do
     base = metric(:avatar_choices)
-    2.times { Rails.configuration.event_store.publish(Game::AvatarChosen.new(data: { player_id: @player.id, avatar: "x" })) }
-    Rails.configuration.event_store.publish(Game::AvatarChosen.new(data: { player_id: @other.id, avatar: "x" }))
+    [ @player, @player, @other ].each do |player|
+      Game::AvatarChoice.create!(player_id: player.id, event_id: SecureRandom.uuid, avatar: "x", created_at: Time.current)
+    end
 
     assert_equal base + 2, metric(:avatar_choices)
   end
