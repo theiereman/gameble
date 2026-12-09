@@ -3,6 +3,7 @@ module Game
     # The wanted table in one validation: each line's copies put up at auction or entrusted, all or nothing,
     # in one ledger post so the stamps net against the same validation's proceeds.
     class ApplyWantedChoices < Operation
+      include SettingsSteps
       include ListingOpening
       include OrderConversion
       include Entrusting
@@ -78,14 +79,6 @@ module Game
           price = amount(line.starting_price)
           [ line.index, price.success? ? reaching_candidates(line.card_season_id, player.id, price.value!) : [] ]
         end
-      end
-
-      def current_settings(settings_token)
-        settings = CurrentSettings.call
-        return Failure(:market_closed) unless settings&.open
-        return Failure(:amounts_changed) unless settings.token == settings_token
-
-        Success(settings)
       end
 
       def rarities_of(lines)

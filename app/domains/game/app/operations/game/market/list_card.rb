@@ -1,6 +1,7 @@
 module Game
   module Market
     class ListCard < Operation
+      include SettingsSteps
       include ListingOpening
       include OrderConversion
 
@@ -30,14 +31,6 @@ module Game
       end
 
       private
-
-      def current_settings(settings_token)
-        settings = CurrentSettings.call
-        return Failure(:market_closed) unless settings&.open
-        return Failure(:amounts_changed) unless settings.token == settings_token
-
-        Success(settings)
-      end
 
       def sold_rarity_of(card_season_id)
         rarity = Catalog::CardSeason.where(id: card_season_id).pick(:rarity)

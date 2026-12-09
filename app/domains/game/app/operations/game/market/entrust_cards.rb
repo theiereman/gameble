@@ -2,6 +2,7 @@ module Game
   module Market
     # A player gives free copies to the Archives and receives the PiCoins minted for them, at the values of the settings version the form drew.
     class EntrustCards < Operation
+      include SettingsSteps
       include Entrusting
 
       Stayed = Data.define(:card_season_id, :copies, :value)
@@ -41,14 +42,6 @@ module Game
           counts[card_season_id] += copies if card_season_id&.positive? && copies&.positive?
         end
         counts.empty? ? Failure(:empty_batch) : Success(counts)
-      end
-
-      def current_settings(settings_token)
-        settings = CurrentSettings.call
-        return Failure(:market_closed) unless settings&.open
-        return Failure(:amounts_changed) unless settings.token == settings_token
-
-        Success(settings)
       end
 
       def enough_copies(lines, holdings)

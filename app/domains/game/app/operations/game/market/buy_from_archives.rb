@@ -4,6 +4,7 @@ module Game
     # PiCoins are destroyed. A price other than the one the player confirmed, as on Monday 00:00 UTC, is refused.
     # A purchase token already used by this player answers the purchase it made, moving nothing, and refuses another edition.
     class BuyFromArchives < Operation
+      include SettingsSteps
       include AuctionSettlement
 
       def call(player:, card_season_id:, purchase_token:, settings_token:, price:)
@@ -41,14 +42,6 @@ module Game
       def readable_token(token) = token.match?(ArchiveWithdrawal::PURCHASE_TOKEN_FORMAT) ? Success(token) : Failure(:invalid_purchase_token)
 
       def replayed(made, card_season_id) = made.card_season_id == card_season_id ? Success(made) : Failure(:invalid_purchase_token)
-
-      def current_settings(settings_token)
-        settings = CurrentSettings.call
-        return Failure(:market_closed) unless settings&.open
-        return Failure(:amounts_changed) unless settings.token == settings_token
-
-        Success(settings)
-      end
 
       def edition_rarity(card_season_id)
         rarity = Catalog::CardSeason.where(id: card_season_id).pick(:rarity)

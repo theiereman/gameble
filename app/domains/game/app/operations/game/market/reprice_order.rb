@@ -2,6 +2,7 @@ module Game
   module Market
     # A reprice replaces the order: the ledger takes one hold and one release per order.
     class RepriceOrder < Operation
+      include SettingsSteps
       include PriceAmount
 
       def call(player:, order_id:, price:, settings_token:)
@@ -29,14 +30,6 @@ module Game
       end
 
       private
-
-      def current_settings(settings_token)
-        settings = CurrentSettings.call
-        return Failure(:market_closed) unless settings&.open
-        return Failure(:amounts_changed) unless settings.token == settings_token
-
-        Success(settings)
-      end
 
       def published(card_id) = Catalog::PublishedCardIds.within([ card_id ]).any? ? Success() : Failure(:card_not_published)
 
