@@ -70,6 +70,17 @@ class Game::Market::AltSignalsMarketTest < ActiveSupport::TestCase
     assert_empty detected("sales_outside_price")
   end
 
+  test "archive auction sales have no seller and make no pair signal" do
+    priced_history!(@card, average: 100)
+    outside!(40).update_columns(seller_id: nil)
+    outside!(300, ago: 1.day).update_columns(seller_id: nil)
+    3.times { |ago| sale!(@alice, @bob, @card, 13, sold_at: (ago + 1).days.ago).update_columns(seller_id: nil) }
+
+    assert_empty detected("sales_outside_price")
+    assert_empty detected("minimum_price_sales")
+    assert_nothing_raised { Game::Market::AltSignals.call(now: @now) }
+  end
+
   test "3 sales at the minimum price between the same two accounts are a signal, 2 or one above the minimum are not" do
     3.times { |ago| sale!(@alice, @bob, @card, 13, sold_at: (ago + 1).days.ago) }
     2.times { |ago| sale!(@bob, @carol, @card, 13, sold_at: (ago + 1).days.ago) }

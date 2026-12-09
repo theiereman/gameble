@@ -10,7 +10,7 @@ module Game
               COUNT(*) OVER (PARTITION BY card_season_id ORDER BY sold_at, source, id ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING) AS earlier_sales
             FROM (#{EditionPrice::SALES}) every_sale
           ) sales
-          WHERE sold_at >= :since AND leader_id IS NOT NULL AND earlier_sales >= :few_sales AND reference > 0
+          WHERE sold_at >= :since AND seller_id IS NOT NULL AND leader_id IS NOT NULL AND earlier_sales >= :few_sales AND reference > 0
             AND (final_price * :ratio < reference OR final_price > reference * :ratio)
         SQL
 
