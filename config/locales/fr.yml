@@ -3076,21 +3076,12 @@ fr:
       update:
         repriced: "Ordre sur %{card} modifié : %{amount} PiCoins bloqués."
       strings:
-        all: "Votre prix atteint toutes les raretés."
-        next:
-          common: "communes"
-          epic: "épiques"
-          legendary: "légendaires"
-          rare: "rares"
-          uncommon: "peu communes"
-        none: "Les %{next} à partir de %{amount}."
         reached:
           common: "communes"
           epic: "épiques"
           legendary: "légendaires"
           rare: "rares"
           uncommon: "peu communes"
-        some: "Votre prix atteint les %{reached}. Les %{next} à partir de %{amount}."
     rows:
       closing: "Clôture en cours…"
       labels:

@@ -6,6 +6,7 @@ CI.run do
   step "Style: Ruby", "bin/rubocop"
   step "Boundaries: Packwerk", "bundle exec packwerk validate && bundle exec packwerk check"
   step "Translations: missing keys", "bundle exec i18n-tasks missing"
+  step "Translations: unused keys", "bundle exec i18n-tasks unused"
   step "Types: TypeScript", "npm run typecheck"
   step "Markup: built by the server", "script/check_markup_apis"
   step "Format: TypeScript", "npm run format:check"

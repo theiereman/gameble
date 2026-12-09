@@ -4085,21 +4085,12 @@ en:
       update:
         repriced: "Order on %{card} updated: %{amount} PiCoins held."
       strings:
-        all: Your price reaches every rarity.
-        next:
-          common: Commons
-          epic: Epics
-          legendary: Legendaries
-          rare: Rares
-          uncommon: Uncommons
-        none: "%{next} from %{amount}."
         reached:
           common: commons
           epic: epics
           legendary: legendaries
           rare: rares
           uncommon: uncommons
-        some: "Your price reaches %{reached}. %{next} from %{amount}."
     rows:
       closing: "Closing…"
       labels:
