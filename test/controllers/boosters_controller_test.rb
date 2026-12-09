@@ -203,7 +203,7 @@ class BoostersControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ "/en/packs-chip?reserve=true", "false" ], [ chip["data-reserve-chip-refresh-url-value"], chip["data-reserve-chip-full-value"] ]
     assert_equal({ "one" => "%{number} in reserve", "other" => "%{number} in reserve" }, JSON.parse(chip["data-reserve-chip-templates-value"]))
     assert_select ".top-bar a.packs-chip", 0
-    assert_select ".tab-bar[data-controller=navigation-lock] a.tab-bar__tab[href='/en/booster'][aria-current=page]"
+    assert_select ".tab-bar[data-controller~=navigation-lock] a.tab-bar__tab[href='/en/booster'][aria-current=page]"
 
     # Without JavaScript, the form and the way back; hidden once the screen draws.
     assert_select "#{ROOT} + .booster__fallback" do
