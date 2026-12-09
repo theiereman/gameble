@@ -142,8 +142,8 @@ class FeedsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "each kind of entry but the sets, the verdict and the duel stats has its filter" do
-    assert_equal Game::FeedEntry::KINDS - %w[set verdict duel_stats], FeedsController::FILTERS.values
+  test "each kind of entry but the sets and the verdict has its filter" do
+    assert_equal Game::FeedEntry::KINDS - %w[set verdict], FeedsController::FILTERS.values
   end
 
   test "pulls shows the pulls under the chosen filter and keeps the tab" do
@@ -811,15 +811,15 @@ class FeedsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".feed__entry:has(.feed__tag--verdict) .feed__thumb, .feed__entry:has(.feed__tag--verdict) .reactions", false
   end
 
-  test "a duel stats post left over from the alpha is drawn nowhere" do
+  test "the feed holds no duel stats post and no post without a player" do
     now = Time.current
-    Game::FeedEntry.insert_all!([ { kind: "duel_stats", moves: [], notable: true, occurred_at: now, created_at: now, updated_at: now } ])
-    add_pulls(2)
+    post = { notable: true, occurred_at: now, created_at: now, updated_at: now }
 
-    get feed_path(locale: :en)
-
-    assert_response :success
-    assert_select ".feed__entry"
-    assert_select ".feed__entry--duel-stats", false
+    assert_raises(ActiveRecord::CheckViolation) do
+      Game::FeedEntry.transaction(requires_new: true) { Game::FeedEntry.insert_all!([ post.merge(kind: "duel_stats", player_id: @player.id) ]) }
+    end
+    assert_raises(ActiveRecord::NotNullViolation) do
+      Game::FeedEntry.transaction(requires_new: true) { Game::FeedEntry.insert_all!([ post.merge(kind: "verdict") ]) }
+    end
   end
 end

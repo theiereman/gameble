@@ -32,17 +32,6 @@ class Game::DuelVersion2SchemaTest < ActiveSupport::TestCase
     assert_equal "live", Game::DuelSeat.new.mode
   end
 
-  test "the mode backfill gives a practice duel and its seats the practice mode" do
-    duel = challenged(practice: true)
-    seat = Game::DuelSeat.create!(duel:, role: "challenger", player_id: @lea.id, status: "seated")
-
-    ActiveRecord::Base.connection.execute("UPDATE game_duels SET mode = 'practice' WHERE practice")
-    ActiveRecord::Base.connection.execute(
-      "UPDATE game_duel_seats SET mode = game_duels.mode FROM game_duels WHERE game_duels.id = game_duel_seats.duel_id")
-
-    assert_equal [ "practice", "practice" ], [ duel.reload.mode, seat.reload.mode ]
-  end
-
   test "a pass carries no card, target, figure, roll or hit; a shot carries a card, an attack, a hit, damage and a riposte" do
     duel = active_v2
     assert pass_row(duel)
@@ -85,10 +74,18 @@ class Game::DuelVersion2SchemaTest < ActiveSupport::TestCase
     refused { challenged(rules_version: 2, mode: "deferred") }
     refused { challenged(rules_version: 2, mode: "deferred", shot_days: 4) }
     refused { challenged(rules_version: 2, shot_days: 1) }
-    refused { challenged(rules_version: 2, practice: true) }
     refused { challenged(rules_version: 2, state: "refused") }
     refused { challenged(mode: "ranked") }
     assert challenged(rules_version: 2, mode: "deferred", shot_days: 2)
+  end
+
+  test "a version-2 duel's shape check names none of the alpha's columns, and a duel is written without them" do
+    checks = ActiveRecord::Base.connection.check_constraints(:game_duels).index_by(&:name)
+
+    assert_nil checks["game_duels_version_2_check"]
+    assert_no_match(/practice|bot_archetype/, checks.fetch("game_duels_version_2_shape_check").expression)
+    assert challenged(rules_version: 2)
+    assert active_v2
   end
 
   test "an active version-2 duel needs its lives and its shooter" do

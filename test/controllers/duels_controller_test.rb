@@ -341,6 +341,27 @@ class DuelsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".duel-history__row[href='/en/duels/#{duel.token}']", 1
   end
 
+  test "a finished version-1 duel won by forfeit opens with its score and who gave up" do
+    hugo = accounts_players(:moderator).tap { it.update!(persona_name: "Hugo") }
+    befriend(@player, hugo)
+    complete_deck(@player, "Lea")
+    complete_deck(hugo, "Hugo")
+    duel = start_duel(@player, hugo)
+    3.times { play_round(duel) }
+    scores = rules_of(duel.reload).scores
+    duel.update!(state: "finished", result: "challenger", ended_at: Time.current, forfeited_by: "opponent")
+    sign_in(@player)
+
+    get duel_path(locale: :en, token: duel.token)
+
+    assert_response :success
+    assert_equal Game::DuelRules::VERSION, duel.rules_version
+    assert_select "#duel-result-heading"
+    assert_select ".duel-result__figure", "#{scores[:challenger]} – #{scores[:opponent]}"
+    assert_select ".duel-result__pip", 3
+    assert_select ".duel-result__margin", "Hugo gave up the duel."
+  end
+
   test "a supporter opponent carries the VIP badge after their name in the last results; anyone else none" do
     hugo = accounts_players(:moderator).tap { it.update!(persona_name: "Hugo") }
     accounts_players(:administrator).update!(persona_name: "Lea")

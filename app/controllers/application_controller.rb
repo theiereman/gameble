@@ -2,6 +2,7 @@ class ApplicationController < ActionController::Base
   include Pundit::Authorization
   include AppUserAgent
 
+  before_action :leave_session_unwritten, if: :prefetch?
   allow_browser versions: :modern, unless: :public_read?, block: :refuse_unsupported_browser
 
   around_action :read_only_unless_writing
@@ -36,6 +37,15 @@ class ApplicationController < ActionController::Base
   private
     def public_read?
       false
+    end
+
+    # Turbo prefetches a hovered link while the click before it may still be in flight; its session cookie, read before that request's flash was set, would overwrite it.
+    def prefetch?
+      request.headers["X-Sec-Purpose"] == "prefetch"
+    end
+
+    def leave_session_unwritten
+      request.session_options[:skip] = true
     end
 
     def keep_out_of_search_engines

@@ -51,7 +51,7 @@ module Game
 
     def self.notable(kind:, players:)
       entries = players ? FeedEntry.where(player_id: players).or(FeedEntry.where(partner_id: players)) : FeedEntry.all
-      (kind ? entries.where(kind:) : entries).where(notable: true).where.not(kind: "duel_stats")
+      (kind ? entries.where(kind:) : entries).where(notable: true)
     end
     private_class_method :notable
 
