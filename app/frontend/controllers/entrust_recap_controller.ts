@@ -249,7 +249,6 @@ export default class EntrustRecapController extends Controller<HTMLElement> {
       writeData(node, "rarity", line.rarity)
       const name = node.querySelector<HTMLElement>(".entrust-recap__set-apart-name")
       writeText(name, line.label)
-      name?.setAttribute("title", line.label)
       writeText(node.querySelector(".entrust-recap__set-apart-seekers"), line.seekers)
     })
   }

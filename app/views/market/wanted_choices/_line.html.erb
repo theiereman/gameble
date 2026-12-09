@@ -8,9 +8,9 @@
 <% line_refusal = @field_refusals&.dig([ line.ref, :line ]) %>
 <%= tag.tbody id:, class: class_names("wanted-line", "wanted-line--#{line.rarity}"), data: wanted_line_data(line, title: name.title) do %>
   <tr class="wanted-line__figures">
-    <th scope="row" class="wanted-line__card">
+    <th scope="row" class="wanted-line__card" data-tip="<%= name.title %>">
       <% if card %><img class="wanted-line__thumb" src="<%= card.image_url %>" alt="" width="30" height="30" loading="lazy" decoding="async"><% end %>
-      <span class="wanted-line__name" title="<%= name.title %>"><%= name.title %></span>
+      <span class="wanted-line__name"><%= name.title %></span>
       <span class="wanted-line__edition"><%= rarity_name %> · <%= t("market.entrustments.new.season", number: name.season_number) %></span>
       <% if line.copies > 1 %><span class="wanted-line__copies"><%= t("market.wanted_choices.new.copies", count: line.copies) %></span><% end %>
     </th>

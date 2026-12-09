@@ -20,7 +20,7 @@
             <span class="fortune-panel__rank"><%= row.rank %></span>
             <span class="fortune-panel__who">
               <% if row.privileged %>
-                <span class="fortune-panel__privileged" title="<%= t("fortunes.privileged_title") %>"><span class="visually-hidden"><%= t("fortunes.privileged_title") %></span></span>
+                <span class="fortune-panel__privileged" tabindex="0" role="note" aria-label="<%= t("fortunes.privileged_title") %>" data-tip="<%= t("fortunes.privileged_title") %>"></span>
               <% end %>
               <span class="fortune-panel__name"><%= row.shown ? public_profile_title(row.player) : t("fortune_registers.show.hidden_player") %></span>
             </span>

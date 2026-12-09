@@ -304,10 +304,8 @@
 }
 
 .entrust-recap__set-apart-name {
-  overflow: hidden;
   font-weight: var(--font-weight-bold);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .entrust-recap__set-apart-line {

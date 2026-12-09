@@ -23,7 +23,7 @@
         <% chosen = kind == mine %>
         <%= button_to feed_entry_reaction_path(token:), method: (chosen ? :delete : :post), params: ({ kind: } unless chosen),
               class: "feed__reaction-choice", form_class: "feed__reaction-form", form: { data: { turbo_frame: "_top" } },
-              data: { reaction_kind: kind }, aria: { pressed: chosen }, title: t("reactions.names.#{kind}") do %>
+              data: { reaction_kind: kind, tip: t("reactions.names.#{kind}") }, aria: { pressed: chosen } do %>
           <%= reaction_icon(kind, class_name: "feed__reaction-choice-icon") %>
           <span class="visually-hidden"><%= t("reactions.names.#{kind}") %></span>
         <% end %>
