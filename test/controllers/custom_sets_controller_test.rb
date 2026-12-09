@@ -87,6 +87,7 @@ class CustomSetsControllerTest < ActionDispatch::IntegrationTest
     assert_select "header.top-bar[data-screen-label=Set]"
     assert_select "[style]", false
     assert_equal [ "Portal", "Blue Depths" ], css_select(".set-album__grid > li .card--not-owned .card__title").map { it.text.squish }
+    assert_html_fixture "custom_set_editor", "dialog#custom-set-editor"
   end
 
   test "a game gained since the collection was last seen carries the New tag on the custom album" do
@@ -187,6 +188,7 @@ class CustomSetsControllerTest < ActionDispatch::IntegrationTest
       assert_select ".custom-set-editor__more", false
     end
     assert_select "[style]", false
+    assert_html_fixture "custom_set_games", "turbo-frame#custom-set-games"
   end
 
   test "the chips narrow the frame to the owned games, the missing ones, or the picked ones in pick order; the search to a title or a studio" do
