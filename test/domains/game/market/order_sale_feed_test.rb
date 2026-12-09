@@ -1,10 +1,12 @@
 require "test_helper"
+require_relative "../../../support/market_core_handlers"
 require_relative "../../../support/market"
 require_relative "../../../support/market_auctions"
 require_relative "../../../support/market_orders"
 require_relative "../../../support/market_sales"
 
 class Game::Market::OrderSaleFeedTest < ActiveSupport::TestCase
+  include MarketCoreHandlers
   include MarketAuctions
   include MarketOrders
   include MarketSales
@@ -60,7 +62,7 @@ class Game::Market::OrderSaleFeedTest < ActiveSupport::TestCase
     expected = [ [ @buyer.id, uncommon.id ], [ @other.id, common.id ] ].sort
     assert_equal expected, sales.order(:id).pluck(:player_id, :order_id)
     event = Rails.configuration.event_store.read.of_type(Game::Market::WantedChoicesApplied).last
-    Game::Market::Handlers::SaleFeed.call(event)
+    market_core_handler(:sales).call(event)
     assert_equal 2, sales.count
   end
 

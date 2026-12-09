@@ -1,4 +1,5 @@
 require "test_helper"
+require_relative "../../support/market_core_handlers"
 require_relative "../../support/custom_sets"
 require_relative "../../support/feed_reactions"
 require_relative "../../support/game_packs"
@@ -6,6 +7,7 @@ require_relative "../../support/game_sets"
 require_relative "../../support/holdings"
 
 class Game::MoreAchievementsTest < ActiveSupport::TestCase
+  include MarketCoreHandlers
   include ActiveJob::TestHelper
   include CustomSets
   include FeedReactions
@@ -201,7 +203,7 @@ class Game::MoreAchievementsTest < ActiveSupport::TestCase
     end
 
     clear_enqueued_jobs
-    Game::Market::Handlers::GrantAchievements.call(Game::Market::CardsEntrusted.new(data: { player_id: @player.id }))
+    market_core_handler(:achievements).call(Game::Market::CardsEntrusted.new(data: { player_id: @player.id }))
     assert_equal [ @player.id ], grant_jobs
   end
 

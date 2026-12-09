@@ -1,4 +1,5 @@
 require "test_helper"
+require_relative "../../../support/market_core_handlers"
 require_relative "../../../support/custom_sets"
 require_relative "../../../support/game_packs"
 require_relative "../../../support/game_sets"
@@ -11,6 +12,7 @@ require_relative "../../../support/market_listings"
 # After every change to a player's goals, custom sets, holdings or orders, once the refresh jobs it queued ran, their wanted
 # rows are those a fresh rebuild writes.
 class Game::Market::WantedRefreshTest < ActiveSupport::TestCase
+  include MarketCoreHandlers
   include ActiveJob::TestHelper
   include CustomSets
   include GamePacks
@@ -233,7 +235,7 @@ class Game::Market::WantedRefreshTest < ActiveSupport::TestCase
 
     ActiveRecord::Base.transaction do
       Game::EraseLibrarySet.new.call(player: @player).value!
-      Game::Market::Handlers::EraseLibraryWanted.call(Accounts::SteamLibrarySyncChanged.new(data: { player_id: @player.id, enabled: false }))
+      market_core_handler(:library).call(Accounts::SteamLibrarySyncChanged.new(data: { player_id: @player.id, enabled: false }))
     end
 
     assert_empty rows

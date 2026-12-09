@@ -2145,7 +2145,6 @@ app/domains/game:
     files:
     - config/initializers/event_store.rb
     - test/domains/game/achievements_test.rb
-    - test/domains/game/market/close_auction_events_test.rb
     - test/domains/game/more_achievements_test.rb
   "::Game::Handlers::Achievements::EVENTS":
     violations:
@@ -2185,7 +2184,6 @@ app/domains/game:
     - privacy
     files:
     - config/initializers/event_store.rb
-    - test/domains/game/market/close_auction_events_test.rb
   "::Game::Handlers::GoalsReached::EVENTS":
     violations:
     - privacy
@@ -2247,11 +2245,6 @@ app/domains/game:
     - test/domains/game/fill_bank_test.rb
     - test/domains/game/game_decks_test.rb
     - test/domains/game/player_state_test.rb
-  "::Game::Handlers::PlayerUnbanned":
-    violations:
-    - privacy
-    files:
-    - config/initializers/event_store.rb
   "::Game::Handlers::ReactionNotices":
     violations:
     - privacy
@@ -2269,17 +2262,12 @@ app/domains/game:
     - privacy
     files:
     - config/initializers/event_store.rb
-  "::Game::Handlers::SaleFeed":
-    violations:
-    - privacy
-    files:
-    - config/initializers/event_store.rb
-    - test/domains/game/market/order_sale_feed_test.rb
   "::Game::Handlers::SeasonPublished":
     violations:
     - privacy
     files:
     - config/initializers/event_store.rb
+    - test/initializers/event_store_order_test.rb
   "::Game::Handlers::SetTierFeed":
     violations:
     - privacy
@@ -2296,6 +2284,7 @@ app/domains/game:
     - privacy
     files:
     - config/initializers/event_store.rb
+    - test/initializers/event_store_order_test.rb
   "::Game::Handlers::TradeAccepted":
     violations:
     - privacy
@@ -2690,6 +2679,16 @@ app/domains/game:
     - privacy
     files:
     - test/domains/game/market/expire_due_orders_job_test.rb
+  "::Game::Market::Handlers::CoreSubscriptions":
+    violations:
+    - privacy
+    files:
+    - config/initializers/event_store.rb
+  "::Game::Market::Handlers::CoreSubscriptions::SECTIONS":
+    violations:
+    - privacy
+    files:
+    - test/support/market_core_handlers.rb
   "::Game::Market::Handlers::OrderNotices":
     violations:
     - privacy

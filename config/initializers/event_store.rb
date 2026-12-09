@@ -21,21 +21,21 @@ Rails.configuration.to_prepare do
   event_store.subscribe(PlayerStream, to: PlayerStream::CUT_OFF_EVENTS + PlayerStream::PRIVACY_EVENTS)
   # A deleted account's game is released within the deletion.
   event_store.subscribe(Game::Handlers::PlayerDeleted, to: [ Accounts::PlayerDeleted ])
-  # The market's rows of the deleted player go once the game is released, and the wanted rows are rebuilt empty.
-  event_store.subscribe(Game::Market::Handlers::ReleasePlayerMarket, to: [ Accounts::PlayerDeleted ])
+  # The market's rows of the deleted player go once the game is released.
+  Game::Market::Handlers::CoreSubscriptions.subscribe(event_store, :release)
   event_store.subscribe(Game::Handlers::PlayerBanned, to: [ Accounts::PlayerBanned ])
-  event_store.subscribe(Game::Market::Handlers::RefreshWantedAfterUnban, to: [ Accounts::PlayerUnbanned ])
+  Game::Market::Handlers::CoreSubscriptions.subscribe(event_store, :unban)
   event_store.subscribe(Game::Handlers::VisibilityChanged, to: [ Accounts::VisibilityChanged ])
   # The duels and pots those handlers settled reach their subscribers once the handlers have run, read from the rows they left.
   event_store.subscribe(Game::Handlers::RemovalFollowUps, to: Game::Handlers::RemovalFollowUps::EVENTS)
-  event_store.subscribe(Game::Market::Handlers::RefreshWantedAfterRemoval, to: Game::Market::Handlers::RefreshWantedAfterRemoval::EVENTS)
+  Game::Market::Handlers::CoreSubscriptions.subscribe(event_store, :removal)
   event_store.subscribe(RemovalNotices, to: RemovalNotices::EVENTS)
   # A player who turns the Steam library sync off has the set and its games erased within the change.
   event_store.subscribe(Game::Handlers::SteamLibrarySyncChanged, to: [ Accounts::SteamLibrarySyncChanged ])
-  event_store.subscribe(Game::Market::Handlers::EraseLibraryWanted, to: [ Accounts::SteamLibrarySyncChanged ])
+  Game::Market::Handlers::CoreSubscriptions.subscribe(event_store, :library)
   # Players left without a bank get one when a season is published.
   event_store.subscribe(Game::Handlers::SeasonPublished, to: [ Catalog::SeasonPublished ])
-  event_store.subscribe(Game::Market::Handlers::RebuildWantedAfterSeason, to: [ Catalog::SeasonPublished ])
+  Game::Market::Handlers::CoreSubscriptions.subscribe(event_store, :season)
   # A card's new art or title renders its preview images again, once the change commits.
   event_store.subscribe(CardShareImage::Refresh, to: CardShareImage::Refresh::EVENTS)
 
@@ -47,17 +47,17 @@ Rails.configuration.to_prepare do
   event_store.subscribe(Game::Handlers::WeeklyVerdictFeed, to: [ Game::WeeklyVerdictReached ])
   event_store.subscribe(Game::Handlers::TradeAccepted, to: [ Game::TradeAccepted ])
   event_store.subscribe(Game::Handlers::GoalsReached, to: Game::Handlers::GoalsReached::EVENTS)
-  event_store.subscribe(Game::Market::Handlers::DropReachedGoals, to: Game::Market::Handlers::DropReachedGoals::EVENTS)
+  Game::Market::Handlers::CoreSubscriptions.subscribe(event_store, :goals)
   # Each player an event names has their wanted rows rebuilt by a job once it commits, never within the request.
   event_store.subscribe(Game::Market::Handlers::WantedRefresh, to: Game::Market::Handlers::WantedRefresh::EVENTS)
   event_store.subscribe(Game::Handlers::SetTierFeed, to: Game::Handlers::SetTierFeed::EVENTS)
   event_store.subscribe(Game::Handlers::Achievements, to: Game::Handlers::Achievements::EVENTS.keys)
-  event_store.subscribe(Game::Market::Handlers::GrantAchievements, to: Game::Market::Handlers::GrantAchievements::EVENTS)
+  Game::Market::Handlers::CoreSubscriptions.subscribe(event_store, :achievements)
   # A first deck of eight fieldable games is built by a job once the commit that gave the cards lands.
   event_store.subscribe(Game::Handlers::GameDecks, to: Game::Handlers::GameDecks::EVENTS.keys)
-  event_store.subscribe(Game::Market::Handlers::CreateGameDecks, to: Game::Market::Handlers::CreateGameDecks::EVENTS)
+  Game::Market::Handlers::CoreSubscriptions.subscribe(event_store, :decks)
   event_store.subscribe(Game::Handlers::CardBacks, to: Game::Handlers::CardBacks::EVENTS.keys)
-  event_store.subscribe(Game::Market::Handlers::SaleFeed, to: Game::Market::Handlers::SaleFeed::EVENTS)
+  Game::Market::Handlers::CoreSubscriptions.subscribe(event_store, :sales)
   event_store.subscribe(Game::Market::Handlers::OutbidNotices, to: [ Game::Market::BidPlaced ])
   event_store.subscribe(Game::Market::Handlers::OutcomeNotices, to: [ Game::Market::AuctionSold, Game::Market::AuctionUnsold ])
   event_store.subscribe(Game::Market::Handlers::RemovalNotices, to: [ Game::Market::LeadVoided, Game::Market::ListingWithdrawn ])
@@ -87,7 +87,7 @@ Rails.configuration.to_prepare do
 
   # What happens in the game is counted for Sentry once its transaction commits; no player is named.
   event_store.subscribe(Game::Handlers::Metrics, to: Game::Handlers::Metrics::EVENTS)
-  event_store.subscribe(Game::Market::Handlers::CountMarketEvents, to: Game::Market::Handlers::CountMarketEvents::EVENTS)
+  Game::Market::Handlers::CoreSubscriptions.subscribe(event_store, :metrics)
 
   Rails.configuration.event_store = event_store
 end

@@ -1,9 +1,11 @@
 require "test_helper"
+require_relative "../../support/market_core_handlers"
 require_relative "../../support/game_packs"
 require_relative "../../support/rake_tasks"
 require_relative "../../support/holdings"
 
 class Game::AchievementsTest < ActiveSupport::TestCase
+  include MarketCoreHandlers
   include Holdings
   include ActionCable::TestHelper
   include ActiveJob::TestHelper
@@ -759,7 +761,7 @@ class Game::AchievementsTest < ActiveSupport::TestCase
 
     assert_enqueued_jobs 32, only: Game::GrantAchievementsJob do
       Game::Handlers::Achievements::EVENTS.each_key { Game::Handlers::Achievements.call(it.new(data:)) }
-      Game::Market::Handlers::GrantAchievements::EVENTS.each { Game::Market::Handlers::GrantAchievements.call(it.new(data:)) }
+      market_core_events(:achievements).each { market_core_handler(:achievements).call(it.new(data:)) }
     end
   end
 

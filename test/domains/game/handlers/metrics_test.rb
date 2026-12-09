@@ -1,7 +1,9 @@
 require "test_helper"
+require_relative "../../../support/market_core_handlers"
 require_relative "../../../support/singleton_stub"
 
 class Game::Handlers::MetricsTest < ActiveSupport::TestCase
+  include MarketCoreHandlers
   include SingletonStub
 
   test "a served order counts once and records its price, naming no player" do
@@ -40,7 +42,7 @@ class Game::Handlers::MetricsTest < ActiveSupport::TestCase
 
   private
     def publish(event)
-      handler = Game::Market::Handlers::CountMarketEvents::EVENTS.include?(event.class) ? Game::Market::Handlers::CountMarketEvents : Game::Handlers::Metrics
+      handler = market_core_events(:metrics).include?(event.class) ? market_core_handler(:metrics) : Game::Handlers::Metrics
       handler.call(event)
     end
 

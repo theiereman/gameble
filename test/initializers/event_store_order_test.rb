@@ -1,4 +1,5 @@
 require "test_helper"
+require_relative "../support/market_core_handlers"
 
 # PlayerStream reads the friendships and trades a handler drops or cancels, so it must run before that handler;
 # the subscribers of the duels those handlers end read what they left, so they run after.
@@ -34,24 +35,24 @@ class EventStoreOrderTest < ActiveSupport::TestCase
     end
   end
 
+  include MarketCoreHandlers
+
   {
-    Accounts::PlayerDeleted => [ Game::Handlers::PlayerDeleted, Game::Market::Handlers::ReleasePlayerMarket ],
-    Accounts::SteamLibrarySyncChanged => [ Game::Handlers::SteamLibrarySyncChanged, Game::Market::Handlers::EraseLibraryWanted ],
-    Accounts::PlayerBanned => [ Game::Handlers::RemovalFollowUps, Game::Market::Handlers::RefreshWantedAfterRemoval ],
-    Accounts::VisibilityChanged => [ Game::Handlers::RemovalFollowUps, Game::Market::Handlers::RefreshWantedAfterRemoval ]
-  }.each do |event, (core, market)|
-    test "#{market.name} runs after #{core.name} on #{event.name}" do
-      order = subscribers(event)
+    release: Game::Handlers::PlayerDeleted,
+    library: Game::Handlers::SteamLibrarySyncChanged,
+    season: Game::Handlers::SeasonPublished,
+    removal: Game::Handlers::RemovalFollowUps
+  }.each do |section, core|
+    test "the market's #{section} step runs after #{core.name} on each event they share" do
+      market = market_core_handler(section)
 
-      assert_equal 1, order.count(market)
-      assert_operator order.index(market), :>, order.index(core)
+      market_core_events(section).each do |event|
+        order = subscribers(event)
+
+        assert_equal 1, order.count(market), event.name
+        assert_operator order.index(market), :>, order.index(core), event.name
+      end
     end
-  end
-
-  test "the market's wanted refresh after a removal also hears a deletion after the release" do
-    order = subscribers(Accounts::PlayerDeleted)
-
-    assert_operator order.index(Game::Market::Handlers::RefreshWantedAfterRemoval), :>, order.index(Game::Handlers::RemovalFollowUps)
   end
 
   test "PlayerStream is subscribed once to each event" do

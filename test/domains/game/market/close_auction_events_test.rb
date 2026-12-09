@@ -1,4 +1,5 @@
 require "test_helper"
+require_relative "../../../support/market_core_handlers"
 require_relative "../../../support/singleton_stub"
 require_relative "../../../support/holdings"
 require_relative "../../../support/market"
@@ -6,6 +7,7 @@ require_relative "../../../support/market_listings"
 require_relative "../../../support/market_auctions"
 
 class Game::Market::CloseAuctionEventsTest < ActiveSupport::TestCase
+  include MarketCoreHandlers
   include SingletonStub
 
   include ActiveJob::TestHelper
@@ -35,8 +37,8 @@ class Game::Market::CloseAuctionEventsTest < ActiveSupport::TestCase
     achieved = []
     stub_singleton(Game::Goal, :drop_reached, ->(ids) { dropped << ids }) do
       stub_singleton(Game::GrantAchievementsJob, :perform_later, ->(id) { achieved << id }) do
-        Game::Market::Handlers::DropReachedGoals.call(sold_event)
-        Game::Market::Handlers::GrantAchievements.call(sold_event)
+        market_core_handler(:goals).call(sold_event)
+        market_core_handler(:achievements).call(sold_event)
       end
     end
 
