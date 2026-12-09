@@ -59,22 +59,6 @@ class MarketLiveAnnonceSystemTest < ApplicationSystemTestCase
     assert_selector "#annonce-bid button[type=submit]", text: /BID · 26,000/
   end
 
-  test "an open unusual-maximum dialog stays open through a refresh" do
-    sign_in_through_the_site(@reader)
-    open_annonce
-    fill_in "annonce-maximum", with: "100000"
-    find("#annonce-form button[type=submit]", match: :first).click
-    assert_selector "dialog[open]"
-
-    rival_bids(30_000)
-
-    assert_selector "dialog#annonce-unusual[open]"
-    assert_no_selector ".market-listing__leader"
-
-    find("#annonce-unusual .modal__close").click
-    assert_selector ".market-listing__leader", text: "Rival"
-  end
-
   test "an auction that ends while the reader has typed gives the outcome's heading focus, with nothing submitted" do
     sign_in_through_the_site(@reader)
     open_annonce

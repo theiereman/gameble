@@ -410,6 +410,7 @@ class Market::ListingsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#annonce-outbid .market-event__body", /Bob moved ahead on Blue Depths\. Your 78 are available again\./
     assert_select "#annonce-outbid a.button--link[href=?]", market_listing_path(locale: :en, token: @listing.token, focus: "maximum")
     assert_select "#annonce-outbid ~ form#annonce-form"
+    assert_html_fixture "annonce", "#annonce"
     assert_select "#annonce-outbid [autofocus], #annonce-outbid [data-focus-name]", false
 
     reset!

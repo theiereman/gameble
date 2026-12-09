@@ -7,6 +7,8 @@ const everyController = import.meta.glob("../controllers/**/*_controller.ts", { 
 let running: Application | null = null
 
 export function stopMounted() {
+  // Stopping the application leaves its controllers connected, and what they listen to on window and document.
+  running?.unload(running.router.modules.map((module) => module.identifier))
   running?.stop()
   running = null
 }
