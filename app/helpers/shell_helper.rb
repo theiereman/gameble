@@ -42,91 +42,85 @@ module ShellHelper
     controller_path.start_with?("back_office/")
   end
 
-  SCREEN_LABELS = {
-    "library#show" => :sets,
-    "library#cards" => :collection,
-    "library#sets" => :all_sets,
-    "library#set" => :set,
-    "custom_sets#show" => :set,
-    "brotherhood_sets" => :set,
-    "custom_sets" => :sets,
-    "cards" => :card,
-    "boosters" => :booster,
-    "packs" => :booster,
-    "trades" => :trades,
-    "friends" => :friends,
-    "friend_profiles" => :profile,
-    "public_profiles#set" => :set,
-    "public_profiles" => :profile,
-    "settings" => :profile,
-    "sign_ins" => :sign_in,
-    "feeds" => :feed,
-    "markets" => :market,
-    "market/listings" => :listing,
-    "market/my_bids" => :my_bids,
-    "market/my_sales" => :my_sales,
-    "market/orders" => :order,
-    "market/my_orders" => :my_orders,
-    "market/shops" => :shop,
-    "market/archive_purchases" => :shop,
-    "market/entrustments" => :entrust,
-    "market/wanted_choices" => :entrust,
-    "slot_purchases" => :slot,
-    "market/sales" => :market,
-    "achievements" => :achievements,
-    "pages#legal" => :legal,
-    "pages#how_it_works" => :how_it_works,
-    "own_profiles" => :me,
-    "market/exchanges" => :exchange,
-    "decks" => :decks,
-    "duels" => :duels
+  SCREENS = {
+    "pages#home" => { top_level: true, tab: :hub, current: "page" },
+    "feeds" => { label: :feed, tab: :hub, current: "page" },
+    "fortune_registers" => { tab: :hub, current: "page" },
+    "boosters" => { label: :booster, top_level: true, tab: :booster, current: "page" },
+    "packs" => { label: :booster, tab: :booster, current: "page" },
+    "library" => { tab: :sets, current: "page" },
+    "library#show" => { label: :sets, top_level: true },
+    "library#cards" => { label: :collection, top_level: true },
+    "library#sets" => { label: :all_sets, top_level: true },
+    "library#set" => { label: :set },
+    "cards" => { label: :card, tab: :sets, current: "page" },
+    "custom_sets" => { label: :sets, tab: :sets, current: "page" },
+    "custom_sets#show" => { label: :set },
+    "brotherhood_sets" => { label: :set, tab: :sets, current: "page" },
+    "grand_inventories" => { tab: :sets, current: "page" },
+    "pioneer_rankings" => { tab: :sets, current: "page" },
+    "trades" => { label: :trades, top_level: true, tab: :trades, current: "true" },
+    "trades#index" => { current: "page" },
+    "markets" => { label: :market, top_level: true, tab: :trades, current: "page" },
+    "market/my_bids" => { label: :my_bids, tab: :trades, current: "page" },
+    "market/my_sales" => { label: :my_sales, tab: :trades, current: "page" },
+    "market/listings" => { label: :listing, tab: :trades, current: "true" },
+    "market/shops" => { label: :shop, tab: :trades, current: "true" },
+    "market/archive_purchases" => { label: :shop, tab: :trades, current: "true" },
+    "market/orders" => { label: :order },
+    "market/my_orders" => { label: :my_orders },
+    "market/entrustments" => { label: :entrust },
+    "market/wanted_choices" => { label: :entrust },
+    "market/sales" => { label: :market },
+    "market/exchanges" => { label: :exchange },
+    "slot_purchases" => { label: :slot },
+    "duels" => { label: :duels, top_level: true, tab: :duels, current: "page" },
+    "decks" => { label: :decks, tab: :duels, current: "true" },
+    "friends" => { label: :friends },
+    "friend_profiles" => { label: :profile },
+    "public_profiles" => { label: :profile },
+    "public_profiles#set" => { label: :set },
+    "settings" => { label: :profile },
+    "own_profiles" => { label: :me },
+    "own_profiles#show" => { top_level: true },
+    "sign_ins" => { label: :sign_in },
+    "achievements" => { label: :achievements },
+    "pages#legal" => { label: :legal },
+    "pages#how_it_works" => { label: :how_it_works }
   }.freeze
+
+  PLAYER_TABS = [
+    [ :hub, "tab-hub", :home_path ],
+    [ :booster, "tab-capsule", :booster_path ],
+    [ :sets, "tab-sets", :library_path ],
+    [ :trades, "tab-trades", :exchanges_path ],
+    [ :duels, "tab-duels", :duels_path ]
+  ].freeze
+
+  def current_screen
+    SCREENS.fetch(controller_path, {}).merge(SCREENS.fetch("#{controller_path}##{action_name}", {}))
+  end
 
   def shell_top_level_screen?
     return false if current_player.nil? || back_office_page? || content_for?(:phone_back) || content_for?(:no_back)
 
-    %w[boosters trades markets duels].include?(controller_path) ||
-      %w[pages#home own_profiles#show library#show library#cards library#sets].include?("#{controller_path}##{action_name}")
+    current_screen[:top_level].present?
   end
 
   def shell_tabs
     return visitor_tabs unless current_player
 
-    [
-      [ :hub, "tab-hub", home_path, page_if((controller_path == "pages" && action_name == "home") || %w[feeds fortune_registers].include?(controller_path)) ],
-      [ :booster, "tab-capsule", booster_path, page_if(%w[boosters packs].include?(controller_path)) ],
-      [ :sets, "tab-sets", library_path, page_if(%w[library cards custom_sets grand_inventories pioneer_rankings brotherhood_sets].include?(controller_path)) ],
-      [ :trades, "tab-trades", exchanges_path, exchanges_tab_current ],
-      [ :duels, "tab-duels", duels_path, duels_tab_current ]
-    ]
+    screen = current_screen
+    PLAYER_TABS.map { |tab, icon, path| [ tab, icon, public_send(path), (screen[:current] if screen[:tab] == tab) ] }
   end
 
   def visitor_tabs
     on_all_cards = (controller_path == "library" && action_name == "cards") || controller_path == "cards"
     [
-      [ :landing, "tab-hub", home_path, page_if(controller_path == "pages" && action_name == "home") ],
-      [ :all_cards, "tab-collection", library_cards_path, page_if(on_all_cards) ]
+      [ :landing, "tab-hub", home_path, ("page" if controller_path == "pages" && action_name == "home") ],
+      [ :all_cards, "tab-collection", library_cards_path, ("page" if on_all_cards) ]
     ]
   end
-
-  EXCHANGES_ROOTS = %w[markets market/my_bids market/my_sales].freeze
-
-  def exchanges_tab_current
-    if (controller_path == "trades" && action_name == "index") || EXCHANGES_ROOTS.include?(controller_path)
-      "page"
-    elsif %w[trades market/listings market/shops market/archive_purchases].include?(controller_path)
-      "true"
-    end
-  end
-
-  def duels_tab_current
-    case controller_path
-    when "duels" then "page"
-    when "decks" then "true"
-    end
-  end
-
-  def page_if(current) = ("page" if current)
 
   def shell_home_label
     current_player ? t("shell.top_bar.home") : t("shell.top_bar.landing")
@@ -175,7 +169,7 @@ module ShellHelper
   end
 
   def screen_label_key
-    back_office_page? ? :back_office : SCREEN_LABELS["#{controller_path}##{action_name}"] || SCREEN_LABELS[controller_path]
+    back_office_page? ? :back_office : current_screen[:label]
   end
 
   def shell_bank
