@@ -5,7 +5,14 @@
 # transaction: a handler that raises rolls the operation back.
 Rails.configuration.to_prepare do
   # The gem's default request metadata also records the client's IP address on every event.
-  event_store = RailsEventStore::JSONClient.new(request_metadata: ->(env) { { request_id: ActionDispatch::Request.new(env).uuid } })
+  dispatcher = RubyEventStore::ComposedDispatcher.new(
+    RailsEventStore::AfterCommitDispatcher.new(scheduler: RailsEventStore::ActiveJobScheduler.new(serializer: RubyEventStore::Serializers::YAML)),
+    EventHandling::Scheduler.new
+  )
+  event_store = RailsEventStore::JSONClient.new(
+    message_broker: RubyEventStore::Broker.new(subscriptions: RubyEventStore::Subscriptions.new, dispatcher:),
+    request_metadata: ->(env) { { request_id: ActionDispatch::Request.new(env).uuid } }
+  )
 
   # A new player's bank is filled within the sign-up.
   event_store.subscribe(Game::Handlers::PlayerRegistered, to: [ Accounts::PlayerRegistered ])
