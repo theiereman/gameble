@@ -12,6 +12,17 @@ module Game
       def missing = total - found
     end
 
+    def self.discoveries_sql
+      <<~SQL.squish
+        SELECT DISTINCT ON (editions.card_id) editions.card_id, game_first_discoveries.player_id, game_first_discoveries.discovered_at
+          FROM game_first_discoveries
+          JOIN (#{Catalog::CardSeason.facts.to_sql}) AS editions ON editions.id = game_first_discoveries.card_season_id
+         WHERE editions.card_id IN (SELECT card_id FROM (#{Catalog::CardSeason.facts.rated.to_sql}) AS published WHERE published.season_id = :season_id)
+           AND (:all_seasons OR editions.season_id = :season_id)
+         ORDER BY editions.card_id, game_first_discoveries.discovered_at, game_first_discoveries.id
+      SQL
+    end
+
     def self.states(asked, viewer: nil)
       offered = viewer ? STATES : STATES - [ "mine" ]
       chosen = offered & Array(asked).map(&:to_s)
@@ -92,16 +103,7 @@ module Game
     end
 
     private
-      def discoveries_sql
-        <<~SQL.squish
-          SELECT DISTINCT ON (editions.card_id) editions.card_id, game_first_discoveries.player_id, game_first_discoveries.discovered_at
-            FROM game_first_discoveries
-            JOIN (#{Catalog::CardSeason.facts.to_sql}) AS editions ON editions.id = game_first_discoveries.card_season_id
-           WHERE editions.card_id IN (SELECT card_id FROM (#{Catalog::CardSeason.facts.rated.to_sql}) AS published WHERE published.season_id = :season_id)
-             AND (:all_seasons OR editions.season_id = :season_id)
-           ORDER BY editions.card_id, game_first_discoveries.discovered_at, game_first_discoveries.id
-        SQL
-      end
+      def discoveries_sql = self.class.discoveries_sql
 
       def cards_sql
         "SELECT card_id, id, rarity FROM (#{Catalog::CardSeason.facts.rated.to_sql}) AS published WHERE published.season_id = :season_id"

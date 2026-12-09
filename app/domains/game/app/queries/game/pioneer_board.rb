@@ -54,7 +54,7 @@ module Game
       season = Catalog::PublishedSeason.call
       return FirstDiscovery.none unless season
 
-      FirstDiscovery.from(FirstDiscovery.sanitize_sql_array([ "(#{GrandInventory::DISCOVERIES}) AS game_first_discoveries",
+      FirstDiscovery.from(FirstDiscovery.sanitize_sql_array([ "(#{GrandInventory.discoveries_sql}) AS game_first_discoveries",
         { season_id: season.id, all_seasons: scope == :all } ]))
     end
 
