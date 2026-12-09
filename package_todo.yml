@@ -661,7 +661,6 @@ app/domains/catalog:
     - test/system/library_test.rb
     - test/system/market_average_price_test.rb
     - test/system/market_entrust_test.rb
-    - test/system/market_shop_cap_test.rb
     - test/system/trade_board_test.rb
     - test/system/trade_suggestion_boards_test.rb
     - test/system/trade_suggestions_journey_test.rb
@@ -825,7 +824,6 @@ app/domains/catalog:
     - test/support/decks.rb
     - test/support/second_season.rb
     - test/system/market_entrust_test.rb
-    - test/system/market_shop_cap_test.rb
   "::Catalog::Season::NAME_LENGTH":
     violations:
     - privacy
@@ -1273,7 +1271,6 @@ app/domains/game:
     - test/jobs/create_steam_library_set_job_test.rb
     - test/jobs/sync_steam_library_job_test.rb
     - test/support/custom_sets.rb
-    - test/system/steam_library_test.rb
   "::Game::CustomSet::CUSTOM":
     violations:
     - privacy
@@ -1321,7 +1318,6 @@ app/domains/game:
     - test/domains/game/library_set_operations_test.rb
     - test/jobs/sync_steam_library_job_test.rb
     - test/support/custom_sets.rb
-    - test/system/steam_library_test.rb
   "::Game::DailyBonusClaim":
     violations:
     - privacy
@@ -2068,7 +2064,6 @@ app/domains/game:
     - test/support/game_trades.rb
     - test/support/live_duels.rb
     - test/system/bell_test.rb
-    - test/system/card_trade_test.rb
     - test/system/deck_blocked_copies_test.rb
     - test/system/deck_tag_test.rb
     - test/system/friends_test.rb
@@ -2435,16 +2430,12 @@ app/domains/game:
     - test/system/card_detail_test.rb
     - test/system/deck_blocked_copies_test.rb
     - test/system/friends_test.rb
-    - test/system/goals_test.rb
     - test/system/library_test.rb
     - test/system/live_duel_test.rb
     - test/system/live_updates_test.rb
     - test/system/market_entrust_test.rb
     - test/system/market_filters_test.rb
-    - test/system/market_sales_test.rb
     - test/system/market_shop_test.rb
-    - test/system/market_test.rb
-    - test/system/market_wanted_table_rarity_test.rb
     - test/system/me_page_test.rb
     - test/system/menu_theme_picker_test.rb
     - test/system/share_card_test.rb
@@ -2495,7 +2486,6 @@ app/domains/game:
     - test/domains/game/market/alt_signals_direct_sales_test.rb
     - test/domains/game/market/alt_signals_market_test.rb
     - test/domains/game/market/refresh_alt_signals_test.rb
-    - test/system/back_office_market_signals_test.rb
   "::Game::Market::ArchiveDeposit":
     violations:
     - privacy
@@ -2530,8 +2520,6 @@ app/domains/game:
     - test/domains/game/market/sum_archive_stocks_test.rb
     - test/domains/game/market/wanted_refresh_test.rb
     - test/models/archive_stream_test.rb
-    - test/system/market_archive_offers_test.rb
-    - test/system/market_shop_cap_test.rb
     - test/system/market_shop_test.rb
   "::Game::Market::ArchiveStocksJob":
     violations:
@@ -2556,7 +2544,6 @@ app/domains/game:
     - test/domains/game/release_player_market_test.rb
     - test/models/player_export_market_test.rb
     - test/support/market.rb
-    - test/system/market_shop_cap_test.rb
   "::Game::Market::ArchiveWithdrawal::PURCHASE_TOKEN_FORMAT":
     violations:
     - privacy
@@ -2686,7 +2673,6 @@ app/domains/game:
     - test/domains/game/market/refresh_edition_prices_test.rb
     - test/domains/game/market/wanted_table_test.rb
     - test/support/lock_races.rb
-    - test/system/card_average_price_test.rb
     - test/system/edition_sales_chart_test.rb
     - test/system/library_prices_test.rb
     - test/system/market_average_price_test.rb
@@ -2704,7 +2690,6 @@ app/domains/game:
     - privacy
     files:
     - test/domains/game/market/expire_due_orders_job_test.rb
-    - test/system/market_orders_test.rb
   "::Game::Market::Handlers::OrderNotices":
     violations:
     - privacy
@@ -2859,8 +2844,6 @@ app/domains/game:
     - test/support/lock_races.rb
     - test/support/market.rb
     - test/support/market_bidding.rb
-    - test/system/market_entrust_test.rb
-    - test/system/market_removed_players_test.rb
   "::Game::Market::Listing":
     violations:
     - privacy
@@ -2891,7 +2874,6 @@ app/domains/game:
     - test/system/booster_test.rb
     - test/system/market_confier_wanted_test.rb
     - test/system/market_listing_test.rb
-    - test/system/market_order_backed_auction_test.rb
     - test/system/market_sales_test.rb
     - test/system/market_wanted_table_rarity_test.rb
   "::Game::Market::MarketState":
@@ -2923,7 +2905,6 @@ app/domains/game:
     - test/controllers/back_office/market_openings_controller_test.rb
     - test/domains/game/market/edition_prices_test.rb
     - test/domains/game/market/market_state_test.rb
-    - test/system/back_office_market_test.rb
   "::Game::Market::Mint":
     violations:
     - privacy
@@ -3053,7 +3034,6 @@ app/domains/game:
     - privacy
     files:
     - test/domains/game/market/refresh_alt_signals_test.rb
-    - test/system/back_office_market_signals_test.rb
   "::Game::Market::RefreshWanted":
     violations:
     - privacy
@@ -3073,7 +3053,6 @@ app/domains/game:
     - test/domains/game/removal_aftermath_test.rb
     - test/jobs/wanted_card_notice_job_test.rb
     - test/system/market_filters_test.rb
-    - test/system/market_removed_players_test.rb
   "::Game::Market::SalePreview":
     violations:
     - privacy
@@ -3139,8 +3118,6 @@ app/domains/game:
     - test/support/lock_races.rb
     - test/support/market.rb
     - test/system/back_office_market_health_test.rb
-    - test/system/back_office_market_test.rb
-    - test/system/card_average_price_test.rb
     - test/system/goal_orders_test.rb
     - test/system/library_prices_test.rb
     - test/system/market_annonce_test.rb
@@ -3152,13 +3129,11 @@ app/domains/game:
     - test/system/market_entrust_test.rb
     - test/system/market_listing_test.rb
     - test/system/market_live_annonce_test.rb
-    - test/system/market_order_backed_auction_test.rb
     - test/system/market_orders_test.rb
     - test/system/market_outbid_test.rb
     - test/system/market_removed_players_test.rb
     - test/system/market_rules_pages_test.rb
     - test/system/market_sales_test.rb
-    - test/system/market_suspension_test.rb
     - test/system/market_test.rb
     - test/system/market_wanted_copies_test.rb
     - test/system/market_wanted_table_rarity_test.rb
@@ -3260,7 +3235,6 @@ app/domains/game:
     - test/domains/game/market/refresh_alt_signals_test.rb
     - test/domains/game/release_player_market_test.rb
     - test/domains/game/trade_duel_test.rb
-    - test/system/back_office_market_signals_test.rb
   "::Game::Market::TypedAmount":
     violations:
     - privacy
@@ -3300,8 +3274,6 @@ app/domains/game:
     - test/support/lock_races.rb
     - test/support/market.rb
     - test/support/market_bidding.rb
-    - test/system/market_bidding_test.rb
-    - test/system/market_order_backed_auction_test.rb
   "::Game::Market::Wanted":
     violations:
     - privacy
@@ -3325,7 +3297,6 @@ app/domains/game:
     - test/domains/game/market/withdraw_order_test.rb
     - test/domains/game/release_player_market_test.rb
     - test/system/market_confier_wanted_test.rb
-    - test/system/market_removed_players_test.rb
     - test/system/market_wanted_copies_test.rb
     - test/system/market_wanted_table_rarity_test.rb
   "::Game::Market::WantedPrefill":
@@ -3401,7 +3372,6 @@ app/domains/game:
     - test/models/player_stream_test.rb
     - test/support/alt_signal_seeds.rb
     - test/support/game_packs.rb
-    - test/system/back_office_market_signals_test.rb
     - test/system/booster_test.rb
     - test/system/capsule_flow_test.rb
   "::Game::Pack::BANK_SIZE":
@@ -3608,7 +3578,6 @@ app/domains/game:
     - test/domains/game/trade_concurrency_test.rb
     - test/models/player_export_test.rb
     - test/support/active_titles.rb
-    - test/system/me_page_test.rb
     - test/system/menu_theme_picker_test.rb
   "::Game::SetTier::TIERS":
     violations:
@@ -3694,7 +3663,6 @@ app/domains/game:
     - test/models/player_stream_test.rb
     - test/support/alt_signal_seeds.rb
     - test/support/game_trades.rb
-    - test/system/card_trade_test.rb
     - test/system/deck_tag_test.rb
     - test/system/live_updates_test.rb
     - test/system/trade_board_test.rb
@@ -3721,7 +3689,6 @@ app/domains/game:
     - test/domains/game/trade_accept_counter_expire_test.rb
     - test/domains/game/trade_concurrency_test.rb
     - test/support/alt_signal_seeds.rb
-    - test/system/card_trade_test.rb
   "::Game::TradeItem::MAX_CARDS_PER_SIDE":
     violations:
     - privacy
@@ -3840,7 +3807,6 @@ app/domains/steam:
     - test/domains/steam/cards_test.rb
     - test/domains/steam/owned_games_test.rb
     - test/jobs/sync_steam_library_job_test.rb
-    - test/system/steam_library_test.rb
   "::Steam::Cdn::IMAGE_SOURCES":
     violations:
     - privacy
