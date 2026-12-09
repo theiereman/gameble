@@ -68,7 +68,7 @@ class Game::DuelStakeOperationsTest < ActiveSupport::TestCase
     second = Game::ProposeTrade.new.call(player: other, recipient: @lea, offer: { @theirs => 1 }, request: { @mine => 2 }).value!
     proposed.value!
 
-    assert_equal Dry::Monads::Failure(:insufficient_copies), Game::ChallengeFromTrade.new.call(player: @lea, trade_id: second.id, days: 1)
+    assert_equal Dry::Monads::Failure(:stake_unavailable), Game::ChallengeFromTrade.new.call(player: @lea, trade_id: second.id, days: 1)
     assert_equal 2, reserved(@lea_holding)
   end
 

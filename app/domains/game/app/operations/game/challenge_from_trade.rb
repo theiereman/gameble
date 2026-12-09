@@ -40,7 +40,7 @@ module Game
       return Failure(:stake_unavailable) if Market::TiedAccounts.call(player).include?(friend.id)
 
       holdings = TradeLocks.holdings(player.id, request.keys)
-      enough_copies(request, holdings).fmap { holdings }
+      enough_copies(request, holdings, :stake_unavailable).fmap { holdings }
     end
 
     def stake_both_sides(duel, request, offer, holdings)
