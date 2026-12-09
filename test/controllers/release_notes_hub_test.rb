@@ -38,6 +38,29 @@ class ReleaseNotesHubTest < ActionDispatch::IntegrationTest
     assert_select "#release-note-dialog", 0
   end
 
+  test "a prefetched hub neither shows nor spends the note, which the next visit shows" do
+    note = write_release_note("v1.3.0")
+    run_release("v1.3.0")
+    sign_in(@player, origin: "/fr")
+
+    assert_no_enqueued_jobs(only: Accounts::SeeReleaseNoteJob) { get home_path(locale: :fr), headers: { "X-Sec-Purpose" => "prefetch" } }
+    assert_select "#release-note-dialog", 0
+
+    assert_enqueued_with(job: Accounts::SeeReleaseNoteJob, args: [ @player.id, note.id ]) { get home_path(locale: :fr) }
+    assert_select "#release-note-dialog"
+  end
+
+  test "a prefetched hub leaves a pending welcome to the next visit" do
+    @player.update_columns(welcome_pending: true)
+    sign_in(@player, origin: "/fr")
+
+    assert_no_enqueued_jobs(only: Accounts::CloseWelcomeJob) { get home_path(locale: :fr), headers: { "X-Sec-Purpose" => "prefetch" } }
+    assert_select "#welcome-panel", 0
+
+    assert_enqueued_with(job: Accounts::CloseWelcomeJob, args: [ @player.id ]) { get home_path(locale: :fr) }
+    assert_select "#welcome-panel"
+  end
+
   test "a candidate, a draft or a pending welcome shows no note" do
     write_release_note("v1.3.0")
     write_release_note("v1.4.0", state: "draft")
