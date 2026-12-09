@@ -1,6 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 import { dismissibleKeys, hiddenLines, keysToSend, linesSeenHere, sendRead, type BellLine } from "../lib/bell"
-import { csrfToken } from "../lib/booster_page"
+import { csrfToken } from "../lib/request"
 import { writeText } from "../lib/dom_writes"
 import { onGameble } from "../lib/events"
 import { t, type Template } from "../lib/i18n"

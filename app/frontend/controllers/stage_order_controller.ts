@@ -2,6 +2,7 @@ import { Controller } from "@hotwired/stimulus"
 import { dispatchGameble } from "../lib/events"
 import { t } from "../lib/i18n"
 import { motionReduced } from "../lib/motion"
+import { csrfToken } from "../lib/request"
 import "../lib/turbo"
 import { TOUCH_HOLD_MS, moveItem, nearestIndex, pastThreshold, sendPlacement, type Box } from "../lib/showcase_order"
 
@@ -235,8 +236,7 @@ export default class extends Controller<HTMLElement> {
   private async save(slot: HTMLElement, drag: Drag): Promise<void> {
     this.saving = true
     this.listTarget.setAttribute("aria-busy", "true")
-    const csrfToken = document.querySelector<HTMLMetaElement>('meta[name="csrf-token"]')?.content ?? null
-    const result = await sendPlacement({ url: slot.dataset.url ?? "", position: drag.to, csrfToken })
+    const result = await sendPlacement({ url: slot.dataset.url ?? "", position: drag.to, csrfToken: csrfToken() })
     this.listTarget.removeAttribute("aria-busy")
 
     if (result.kind !== "placed") {

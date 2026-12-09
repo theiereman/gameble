@@ -1,4 +1,5 @@
 import { RARITIES, type Rarity } from "./card_types"
+import { postJson } from "./request"
 
 export type OpeningCard = {
   slug: string
@@ -97,17 +98,14 @@ export async function sendOpening({
   signal,
   fetch: send = globalThis.fetch,
 }: SendOpening): Promise<OpeningResult> {
-  const headers: Record<string, string> = { Accept: "application/json", "Idempotency-Key": key }
-  if (csrfToken) headers["X-CSRF-Token"] = csrfToken
-
   let response: Response
   try {
     const query = new URLSearchParams(pack === undefined ? { reserve } : { pack, reserve })
-    response = await send(`${url}?${query}`, {
-      method: "POST",
-      headers,
-      credentials: "same-origin",
+    response = await postJson(`${url}?${query}`, undefined, {
+      token: csrfToken,
+      headers: { "Idempotency-Key": key },
       ...(signal ? { signal } : {}),
+      fetch: send,
     })
   } catch {
     return FAILED

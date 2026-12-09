@@ -1,6 +1,6 @@
 import { confirmationRefused, openingConfirmed, type BoosterState, type Reserve } from "./booster"
 import type { Transition } from "./booster_host"
-import { csrfToken } from "./booster_page"
+import { csrfToken } from "./request"
 import { dispatchGameble } from "./events"
 import { sendOpening, type OpeningAnswer } from "./opening"
 import {

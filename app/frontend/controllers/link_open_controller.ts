@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
+import { postJson } from "../lib/request"
 
 export default class extends Controller<HTMLElement> {
   static values = { url: String }
@@ -6,12 +7,7 @@ export default class extends Controller<HTMLElement> {
   declare readonly urlValue: string
 
   record(): void {
-    const token = document.querySelector<HTMLMetaElement>('meta[name="csrf-token"]')?.content
-    const headers: Record<string, string> = { Accept: "application/json" }
-    if (token) headers["X-CSRF-Token"] = token
-    fetch(this.urlValue, { method: "POST", headers, credentials: "same-origin", keepalive: true }).catch(
-      ignoreFailedRecord,
-    )
+    postJson(this.urlValue, undefined, { keepalive: true }).catch(ignoreFailedRecord)
   }
 }
 

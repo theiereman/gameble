@@ -1,3 +1,5 @@
+import { postJson } from "./request"
+
 export type Point = { x: number; y: number }
 export type Box = { left: number; top: number; width: number; height: number }
 
@@ -51,17 +53,9 @@ export async function sendPlacement({
   csrfToken,
   fetch: send = globalThis.fetch,
 }: SendPlacement): Promise<PlacementResult> {
-  const headers: Record<string, string> = { "Content-Type": "application/json", Accept: "application/json" }
-  if (csrfToken) headers["X-CSRF-Token"] = csrfToken
-
   let response: Response
   try {
-    response = await send(url, {
-      method: "PATCH",
-      headers,
-      body: JSON.stringify({ position }),
-      credentials: "same-origin",
-    })
+    response = await postJson(url, { position }, { method: "PATCH", token: csrfToken, fetch: send })
   } catch {
     return { kind: "failed" }
   }

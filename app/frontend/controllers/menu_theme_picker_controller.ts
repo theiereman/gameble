@@ -2,6 +2,7 @@ import { Controller } from "@hotwired/stimulus"
 import { dispatchGameble } from "../lib/events"
 import { columnsOf, nextIndex } from "../lib/grid_keys"
 import { sendChoice, tileKey } from "../lib/menu_theme_picker"
+import { csrfToken } from "../lib/request"
 
 export default class extends Controller<HTMLElement> {
   static targets = ["tile", "option", "note", "status", "failure"]
@@ -42,7 +43,7 @@ export default class extends Controller<HTMLElement> {
 
     this.saving = true
     const theme = String(new FormData(form).get("theme") ?? "")
-    const result = await sendChoice({ url: form.action, theme, csrfToken: this.csrfToken() })
+    const result = await sendChoice({ url: form.action, theme, csrfToken: csrfToken() })
     this.saving = false
     const chosen = result.kind === "chosen" ? this.tileFor(tileKey(result.theme)) : undefined
     if (result.kind === "chosen" && chosen) {
@@ -87,9 +88,5 @@ export default class extends Controller<HTMLElement> {
 
   private tileFor(key: string): HTMLElement | undefined {
     return this.tileTargets.find((tile) => tile.dataset.key === key)
-  }
-
-  private csrfToken(): string | null {
-    return document.querySelector<HTMLMetaElement>('meta[name="csrf-token"]')?.content ?? null
   }
 }

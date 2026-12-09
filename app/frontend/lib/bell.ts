@@ -1,3 +1,5 @@
+import { postJson } from "./request"
+
 export const READ_KEYS_PER_POST = 100
 
 export type BellLine = { key: string; path?: string; lasting: boolean; read: boolean }
@@ -33,16 +35,12 @@ export type SendRead = {
 export async function sendRead({ url, keys, csrfToken, fetch: send = globalThis.fetch }: SendRead): Promise<boolean> {
   if (keys.length === 0) return true
 
-  const headers: Record<string, string> = { Accept: "application/json", "Content-Type": "application/json" }
-  if (csrfToken) headers["X-CSRF-Token"] = csrfToken
   try {
-    const response = await send(url, {
-      method: "POST",
-      headers,
-      credentials: "same-origin",
-      keepalive: true,
-      body: JSON.stringify({ keys: keys.slice(-READ_KEYS_PER_POST) }),
-    })
+    const response = await postJson(
+      url,
+      { keys: keys.slice(-READ_KEYS_PER_POST) },
+      { token: csrfToken, keepalive: true, fetch: send },
+    )
     return response.ok
   } catch {
     return false

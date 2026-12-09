@@ -60,7 +60,8 @@ import {
   pileTransform,
   pose,
 } from "./booster_motion"
-import { csrfToken, newKey, rememberPack } from "./booster_page"
+import { newKey, rememberPack } from "./booster_page"
+import { csrfToken } from "./request"
 import { Sparks, type SparkPoint } from "./booster_sparks"
 import { dispatchGameble } from "./events"
 import { motionReduced } from "./motion"

@@ -1,5 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 import { dispatchGameble } from "../lib/events"
+import { postJson } from "../lib/request"
 import {
   type ExportPhase,
   exportButton,
@@ -58,11 +59,7 @@ export default class extends Controller<HTMLFormElement> {
     this.running = true
     this.show("preparing")
     try {
-      const response = await fetch(this.element.action, {
-        method: "POST",
-        headers: this.headers(),
-        credentials: "same-origin",
-      })
+      const response = await postJson(this.element.action)
       if (!response.ok) {
         const body: unknown = await response.json().catch(() => null)
         const next = nextExportAt(body)
@@ -89,11 +86,6 @@ export default class extends Controller<HTMLFormElement> {
     } finally {
       this.running = false
     }
-  }
-
-  private headers(): Record<string, string> {
-    const token = document.querySelector<HTMLMetaElement>('meta[name="csrf-token"]')?.content
-    return token ? { Accept: "application/json", "X-CSRF-Token": token } : { Accept: "application/json" }
   }
 
   private fail(message: string): void {
