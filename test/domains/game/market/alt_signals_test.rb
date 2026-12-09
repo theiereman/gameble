@@ -69,6 +69,25 @@ class Game::Market::AltSignalsTest < ActiveSupport::TestCase
     assert_empty detected("one_way_trades")
   end
 
+  test "settled duel stakes are one-way transfers from the loser to the winner, mixed with accepted trades" do
+    7.times { settled_stake!(@alice, @bob, closed_at: @now - 2.days) }
+    3.times { one_way_trade!(@alice, @bob, closed_at: @now - 1.day) }
+
+    found = detected("one_way_trades")
+
+    assert_equal [ [ @alice.id, @bob.id ] ], found.map { [ it.account_id, it.other_account_id ] }
+    assert_equal({ "trades" => 10, "given" => 40, "received" => 3 }, found.first.facts)
+  end
+
+  test "stakes of a draw, of an old duel, and of a duel whose trade is not duelled are not a signal" do
+    4.times { settled_stake!(@alice, @bob, closed_at: @now - 8.days) }
+    3.times { settled_stake!(@alice, @bob, closed_at: @now - 1.day).update_columns(result: "draw") }
+    3.times { Game::Trade.where(id: settled_stake!(@alice, @bob, closed_at: @now - 1.day).trade_id).update_all(status: "cancelled") }
+    3.times { settled_stake!(@alice, @bob, closed_at: @now - 1.day) }
+
+    assert_empty detected("one_way_trades")
+  end
+
   test "detection writes nothing" do
     10.times { one_way_trade!(@alice, @bob, closed_at: @now - 1.day) }
 
