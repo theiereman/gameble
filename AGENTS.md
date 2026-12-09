@@ -23,7 +23,7 @@ A free web trading card game where every card is a Steam game. Rails 8 with doma
 
 - Write only through an operation (`ApplicationOperation`, named `Domain::VerbNoun`, returning `Success` or `Failure(:code)`); controllers, jobs, handlers and components never write a model, and read through the domain's queries.
 - An operation publishes one event inside its transaction; handlers run in that transaction and never publish.
-- A GET never writes: GET actions run on the reading role with writes prevented (`ApplicationController`); put the write behind a POST or a job. The one exception is `DevSignInsController`, whose routes exist only in development.
+- A GET never writes: GET actions run on the reading role with writes prevented (`ApplicationController`); put the write behind a POST or a job. The one exception is `DevSignInsController`, whose routes exist only in development; `ReadOnlyGuardExceptionsTest` closes that list, and `GetEnqueueGuard` (test helper) fails a GET that enqueues a job it does not name.
 - Jobs are enqueued only after commit; broadcasts go through a job, never inside a transaction.
 - Never expose database ids in URLs, HTML, JSON, DOM ids or stream names; use tokens.
 - Give every controller action a Pundit policy.

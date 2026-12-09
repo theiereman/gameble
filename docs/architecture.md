@@ -130,7 +130,7 @@ inside `ApplicationRecord.connected_to(role: :reading, prevent_writes: true)`.
 A GET therefore cannot write: a write behind a GET raises. Put the write behind
 a POST, or enqueue a job. Enqueueing from a GET is allowed because Solid Queue
 uses its own connection (see `note_presence`, which enqueues
-`Accounts::NoteLastSeenJob`). The role is switched on `ApplicationRecord` only,
+`Accounts::NoteLastSeenJob`); the test helper `GetEnqueueGuard` fails a GET that enqueues a job it does not list. The role is switched on `ApplicationRecord` only,
 never on `ActiveRecord::Base`, so Solid Queue and Solid Cache stay writable.
 
 Production also has `cache`, `queue` and `cable` databases (`config/database.yml`).
