@@ -102,7 +102,7 @@ a{color:#66c0f4}a:hover{color:#b5e2ff}
 .journal ol{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
 .journal .jk span:first-child{color:#a4d007}
 .journal .jk span:last-child{color:#ffb39a}
-.journal li{display:flex;align-items:center;gap:6px;height:36px}
+.journal li{display:flex;align-items:center;gap:4px;height:36px}
 .journal .thumb{width:22px;height:33px}
 .journal .thumb[data-art=""]{visibility:hidden}
 .journal .jp{flex:1;color:#a4d007;font:700 18px/1 'JetBrains Mono',monospace;text-align:right}
@@ -160,10 +160,11 @@ a{color:#66c0f4}a:hover{color:#b5e2ff}
 .deck{position:absolute;left:84px;top:72px;width:960px;height:808px;display:flex;flex-direction:column;gap:14px;padding:32px 40px;background:#121a24;box-shadow:inset 0 0 0 2px #1f3346}
 .dhead{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
 .dbud{color:#f4c542;font:700 16px 'JetBrains Mono',monospace;white-space:nowrap}
-.dslots{display:flex;gap:8px}
-.dslot{flex:1;max-width:64px;display:flex;flex-direction:column;align-items:center;gap:4px;color:#f4c542;font:700 11px 'JetBrains Mono',monospace}
+.dslots{display:flex;flex-wrap:wrap;gap:8px}
+.dslot{flex:0 0 calc((100% - 40px) / 6);max-width:64px;display:flex;flex-direction:column;align-items:center;gap:4px;color:#f4c542;font:700 11px 'JetBrains Mono',monospace}
 .dslot .thumb{width:100%;height:auto;aspect-ratio:2/3}
 .dslot[data-empty="yes"] .thumb{box-shadow:inset 0 0 0 2px #2a475e}
+.dslot[data-empty="opt"] .thumb{outline:2px dashed #2a475e;outline-offset:-2px}
 .dgrid{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-content:start;gap:8px}
 .dcell{display:flex;align-items:center;gap:8px;min-height:58px;padding:6px 8px;border:0;background:#0e141b;box-shadow:inset 0 0 0 2px #1f3346;color:#c7d5e0;font:700 11px/14px 'JetBrains Mono',monospace;text-align:left;cursor:pointer}
 .dcell[data-in="yes"]{background:#16202c;box-shadow:inset 0 0 0 2px #a4d007;color:#fff}
@@ -267,7 +268,7 @@ a{color:#66c0f4}a:hover{color:#b5e2ff}
   <div class="tb">
     <span class="tag">REVUE</span>
     <span>Duel en colonnes</span>
-    <label>Règles <select data-rules="" aria-label="Règles" onChange="{{ rulesChanged }}"><option value="wear">Usure et points, prix de la bêta (les cartes encaissent et sortent à 0 de DEF, chacun marque ce que ses colonnes infligent)</option><option value="bal">Équilibrées (budget par tour, pioche mélangée, DEF doublée)</option><option value="base">Maquette d'origine</option></select></label>
+    <label>Règles <select data-rules="" aria-label="Règles" onChange="{{ rulesChanged }}"><option value="wear">Usure et points, 1 à 3 cartes par tour, deck de 8 à 12 cartes (deck 85, tours à 20)</option><option value="wear8">Usure et points, 1 ou 2 cartes par tour, deck de 8 cartes (prix de la bêta)</option><option value="bal">Équilibrées (budget par tour, pioche mélangée, DEF doublée)</option><option value="base">Maquette d'origine</option></select></label>
     <select data-speed="" aria-label="Vitesse"><option value="1">Vitesse réelle</option><option value="2">Ralenti ×2</option><option value="4">Ralenti ×4</option></select>
     <label><input type="checkbox" data-reduced="" onChange="{{ redraw }}">Animations réduites</label>
     <span class="sp"></span>
@@ -320,7 +321,7 @@ a{color:#66c0f4}a:hover{color:#b5e2ff}
       <sc-if value="{{ editing }}" hint-placeholder-val="{{ false }}">
         <div class="deck">
           <div class="dhead"><p class="rk">Votre deck</p><p class="dbud">{{ deckBudget }}</p></div>
-          <div class="dslots"><sc-for list="{{ deckSlots }}" as="d" hint-placeholder-count="8"><span class="dslot" data-empty="{{ d.empty }}"><span class="thumb" data-art="{{ d.id }}"></span>{{ d.cost }}</span></sc-for></div>
+          <div class="dslots"><sc-for list="{{ deckSlots }}" as="d" hint-placeholder-count="12"><span class="dslot" data-empty="{{ d.empty }}"><span class="thumb" data-art="{{ d.id }}"></span>{{ d.cost }}</span></sc-for></div>
           <p class="rh">{{ deckTurns }}</p>
           <p class="rk">Collection</p>
           <div class="dgrid"><sc-for list="{{ collection }}" as="k" hint-placeholder-count="16"><button type="button" class="dcell" data-in="{{ k.picked }}" aria-pressed="{{ k.pressed }}" aria-label="{{ k.label }}" disabled="{{ k.locked }}" onClick="{{ k.toggle }}"><span class="thumb" data-art="{{ k.id }}"></span><span class="tx">{{ k.title }}<small>{{ k.stats }}</small></span><span class="dc">{{ k.cost }}</span></button></sc-for></div>
@@ -328,7 +329,7 @@ a{color:#66c0f4}a:hover{color:#b5e2ff}
         </div>
       </sc-if>
       <section class="foe" aria-labelledby="fk"><p class="jk" id="fk">MAIN DE LÉA</p><ul><sc-for list="{{ foeHand }}" as="f" hint-placeholder-count="4"><li data-priced="{{ f.priced }}" aria-label="{{ f.label }}"><span class="thumb" data-art="{{ f.id }}"></span><span class="fb"><span class="fn">{{ f.title }}</span><span class="fv"><b class="fa">{{ f.atq }}</b><b class="fd">{{ f.def }}</b><b class="fc">{{ f.cost }}</b></span></span></li></sc-for></ul></section>
-      <section class="journal" aria-labelledby="jk"><p class="jk" id="jk"><span>VOUS</span>JOURNAL<span>LÉA</span></p><ol><sc-for list="{{ journal }}" as="j" hint-placeholder-count="3"><li aria-label="{{ j.label }}"><i class="thumb" data-art="{{ j.m0 }}"></i><i class="thumb" data-art="{{ j.m1 }}"></i><b class="jp">{{ j.out }}</b><b class="jt">{{ j.turn }}</b><b class="jp">{{ j.taken }}</b><i class="thumb" data-art="{{ j.t0 }}"></i><i class="thumb" data-art="{{ j.t1 }}"></i></li></sc-for></ol></section>
+      <section class="journal" aria-labelledby="jk"><p class="jk" id="jk"><span>VOUS</span>JOURNAL<span>LÉA</span></p><ol><sc-for list="{{ journal }}" as="j" hint-placeholder-count="3"><li aria-label="{{ j.label }}"><i class="thumb" data-art="{{ j.m2 }}"></i><i class="thumb" data-art="{{ j.m0 }}"></i><i class="thumb" data-art="{{ j.m1 }}"></i><b class="jp">{{ j.out }}</b><b class="jt">{{ j.turn }}</b><b class="jp">{{ j.taken }}</b><i class="thumb" data-art="{{ j.t0 }}"></i><i class="thumb" data-art="{{ j.t1 }}"></i><i class="thumb" data-art="{{ j.t2 }}"></i></li></sc-for></ol></section>
       <sc-for list="{{ ghosts }}" as="g" hint-placeholder-count="6"><span class="fx-ghost"></span></sc-for>
       <div class="aim-line"></div>
       <div class="ret"></div>
@@ -358,10 +359,12 @@ class Component extends DCLogic {
     this.TURNS = 4;
     this.WEAR_MUL = 2;
     this.mode = 'wear';
-    this.FOE = ['doom', 'celeste', 'hades', 'factorio', 'stardew', 'ror2', 'cuphead', 'outer'];
-    this.COLLECTION = ['portal2', 'hollow', 'terraria', 'balatro', 'deadcells', 'breach', 'limbo', 'vampire', 'disco', 'undertale', 'fez', 'inside', 'superhot', 'braid', 'spire', 'noita'];
-    this.DECK_SIZE = 8;
-    this.deck = this.COLLECTION.slice(0, 8);
+    this.FOE8 = ['doom', 'celeste', 'hades', 'factorio', 'stardew', 'ror2', 'cuphead', 'outer'];
+    this.FOE12 = ['doom', 'hades', 'cuphead', 'stardew', 'celeste', 'baba', 'gris', 'unpacking', 'hotline'];
+    this.COLLECTION = ['portal2', 'hollow', 'terraria', 'balatro', 'deadcells', 'breach', 'limbo', 'vampire', 'disco', 'undertale', 'fez', 'inside', 'superhot', 'braid', 'spire', 'noita', 'downwell', 'thomas', 'tunic', 'minit', 'loophero'];
+    this.DECK8 = this.COLLECTION.slice(0, 8);
+    this.DECK12 = ['portal2', 'hollow', 'balatro', 'deadcells', 'breach', 'downwell', 'thomas', 'tunic', 'minit'];
+    this.deck = this.DECK12.slice();
     this.ui = { sel: null, screen: 'duel' };
     this.tug = { mine: 0, theirs: 0 };
     this.TUG_HALF = 30;
@@ -442,9 +445,20 @@ class Component extends DCLogic {
   // With wear a card loses the DEF it blocks with: the cards of a lane share each blow, and a card at 0 DEF is out of the duel.
   // Those rules also turn life into a score: a side's `life` starts at 0 and grows with what its lanes deal, on a bar of 60, and the higher score after the last turn wins.
   get DECK_BUDGET() { return this.rules().deck || 90; }
+  get DECK_MIN() { return (this.rules().sizes || [8])[0]; }
+  get DECK_MAX() { return (this.rules().sizes || [8, 8])[1]; }
+  // Léa's deck follows the rules unless a simulation sets one.
+  get FOE() { return this._foe || (this.rules().sizes ? this.FOE12 : this.FOE8); }
+  set FOE(deck) { this._foe = deck; }
+  // Switching rules keeps the deck when it is legal under the new ones, else takes their starting deck.
+  fitDeck() { if (this.deck.length < this.DECK_MIN || this.deck.length > this.DECK_MAX || this.deckCost(this.deck) > this.DECK_BUDGET) this.deck = (this.rules().sizes ? this.DECK12 : this.DECK8).slice(); }
   // The beta's price, measured on production's cards: a DEF of 1 to 5 costs 1, 2, 4, 5 or 6, and the budgets follow.
   rules() {
-    if (this.mode === 'wear') return { life: 60, energy: [23, 23, 24, 24], deck: 95, price: [1, 2, 4, 5, 6], defMul: this.WEAR_MUL, shuffle: true, wear: true, score: true };
+    const wear = { life: 60, energy: [23, 23, 24, 24], deck: 95, price: [1, 2, 4, 5, 6], defMul: this.WEAR_MUL, shuffle: true, wear: true, score: true };
+    // One dear card or three cheap ones: up to 3 cards a turn, and a deck of 8 to 12 cards so that cheap cards do not leave the budget unspent.
+    // Its budgets are the optimum of the sweep on production's collections: deck 85, turns of 20, 20, 21, 21.
+    if (this.mode === 'wear') return Object.assign({}, wear, { most: 3, sizes: [8, 12], deck: 85, energy: [20, 20, 21, 21] });
+    if (this.mode === 'wear8') return wear;
     return this.mode === 'bal' ? { life: 40, energy: [22, 22, 23, 23], defMul: 2, shuffle: true } : { life: 60, energy: null, defMul: 1, shuffle: false };
   }
   catalogue() {
@@ -477,6 +491,15 @@ class Component extends DCLogic {
       ['superhot', 'Superhot', 10, 4, 'r', 'FPS', 2016, scene('#f2f2f2', '#d8d8d8', '#bdbdbd', '#e8202a', '50% 44%')],
       ['braid', 'Braid', 4, 5, 'u', 'Plateforme', 2009, scene('#e8b070', '#7a9a5a', '#4a3a2a', '#fff0b0', '70% 26%')],
       ['limbo', 'Limbo', 6, 3, 'c', 'Plateforme', 2011, scene('#b8b8b8', '#6a6a6a', '#101010', '#f4f4f4', '50% 30%')],
+      ['downwell', 'Downwell', 4, 1, 'u', 'Action', 2015, scene('#0a0a0a', '#3a0a0a', '#140404', '#ff3a3a', '50% 70%')],
+      ['thomas', 'Thomas Was Alone', 2, 2, 'c', 'Plateforme', 2012, scene('#1a2a3a', '#2a4a6a', '#0a1a2a', '#ff4a4a', '30% 60%')],
+      ['tunic', 'Tunic', 4, 2, 'r', 'Action', 2022, scene('#7ac8a8', '#4a9a5a', '#2a5a3a', '#ff9a3a', '40% 55%')],
+      ['minit', 'Minit', 2, 2, 'c', 'Aventure', 2018, scene('#ffffff', '#cccccc', '#000000', '#000000', '50% 50%')],
+      ['loophero', 'Loop Hero', 5, 2, 'u', 'Roguelike', 2021, scene('#1a1a2a', '#5a4a3a', '#2a2a1a', '#e8c86a')],
+      ['baba', 'Baba Is You', 1, 3, 'r', 'Puzzle', 2019, scene('#14141e', '#2a2a3a', '#0a0a14', '#ffffff', '50% 45%')],
+      ['gris', 'Gris', 1, 4, 'u', 'Aventure', 2018, scene('#e8c8d8', '#b8a8c8', '#6a5a7a', '#ff6a8a', '60% 35%')],
+      ['unpacking', 'Unpacking', 2, 3, 'u', 'Puzzle', 2021, scene('#f8e8c8', '#e8c898', '#a87848', '#6ac8e8', '40% 40%')],
+      ['hotline', 'Hotline Miami', 6, 1, 'r', 'Action', 2012, scene('#ff3aa8', '#7a1a8a', '#1a0a2a', '#ffe83a', '70% 30%')],
       ['noita', 'Noita', 8, 1, 'r', 'Roguelike', 2020, scene('#1a1030', '#4a2a6a', '#2a2a2a', '#b47cff', '40% 34%')],
     ];
     const cat = {};
@@ -488,7 +511,7 @@ class Component extends DCLogic {
     return cat;
   }
 
-  // Léa's deck and the player's first one cost 89 of the budget of 90.
+  // Each rule set has its starting decks: eight cards each, or nine of 83 under the rules of 8 to 12 cards, all within the deck budget.
   newGame() {
     const rules = this.rules();
     const mixed = (deck) => { if (rules.shuffle) for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; } return deck; };
@@ -501,7 +524,7 @@ class Component extends DCLogic {
 
   // ---------- the deck (no DOM) ----------
   deckCost(ids) { const C = this.catalogue(); return ids.reduce((s, id) => s + C[id].cost, 0); }
-  canAdd(id) { return this.deck.length < this.DECK_SIZE && this.deckCost(this.deck) + this.catalogue()[id].cost <= this.DECK_BUDGET; }
+  canAdd(id) { return this.deck.length < this.DECK_MAX && this.deckCost(this.deck) + this.catalogue()[id].cost <= this.DECK_BUDGET; }
   toggleDeck(id) {
     if (this.deck.indexOf(id) >= 0) this.deck = this.deck.filter((x) => x !== id);
     else if (this.canAdd(id)) this.deck = this.deck.concat(id);
@@ -512,9 +535,9 @@ class Component extends DCLogic {
     const C = this.catalogue(), e = this.rules().energy, d = this.deck;
     if (!e) return null;
     const fits = (a, b) => C[a].cost + C[b].cost <= e[0];
-    let pairs = 0, all = 0;
-    d.forEach((a, i) => d.slice(i + 1).forEach((b) => { all++; if (fits(a, b)) pairs++; }));
-    return { budget: e[0], pairs, all, alone: d.filter((a) => !d.some((b) => b !== a && fits(a, b))).length };
+    let pairs = 0, all = 0, trios = 0;
+    d.forEach((a, i) => d.slice(i + 1).forEach((b, j) => { all++; if (fits(a, b)) pairs++; d.slice(i + j + 2).forEach((c) => { if (C[a].cost + C[b].cost + C[c].cost <= e[0]) trios++; }); }));
+    return { budget: e[0], pairs, all, trios, alone: d.filter((a) => !d.some((b) => b !== a && fits(a, b))).length };
   }
   openDeck() {
     this.tok++;
@@ -524,10 +547,11 @@ class Component extends DCLogic {
     this.ui.screen = 'deck';
     this.forceUpdate();
   }
-  playDeck() { if (this.deck.length !== this.DECK_SIZE) return; this.ui.screen = 'duel'; this.restart(); }
+  playDeck() { if (this.deck.length < this.DECK_MIN || this.deck.length > this.DECK_MAX) return; this.ui.screen = 'duel'; this.restart(); }
 
   // ---------- rules (no DOM) ----------
-  need() { return Math.min(2, this.g.mine.hand.length); }
+  most() { return this.rules().most || 2; }
+  need() { return Math.min(this.most(), this.g.mine.hand.length); }
   energy() { const e = this.rules().energy; return e ? e[this.g.turn - 1] : Infinity; }
   spent() { const C = this.catalogue(); return this.g.pend.reduce((s, p) => s + C[p.id].cost, 0); }
   affordable(id) { return this.spent() + this.catalogue()[id].cost <= this.energy(); }
@@ -535,7 +559,7 @@ class Component extends DCLogic {
   ready() {
     const g = this.g;
     if (!this.rules().energy) return g.pend.length === this.need();
-    return g.pend.length > 0 || !g.mine.hand.some((id) => this.affordable(id));
+    return g.pend.length > 0 || !g.mine.hand.some((id) => this.affordable(id)) || [0, 1, 2].every((l) => this.mineCount(l) >= 3);
   }
   mineCount(l) { return this.g.mine.lanes[l].length + this.g.pend.filter((p) => p.lane === l).length; }
   defOf(id) { return this.catalogue()[id].def - (this.g.worn[id] || 0); }
@@ -580,12 +604,11 @@ class Component extends DCLogic {
   }
   // Léa plays the best placement against the board she can see, never your cards of this turn.
   botPlan() {
-    const g = this.g, C = this.catalogue(), hand = g.theirs.hand, need = Math.min(2, hand.length), left = this.TURNS - g.turn;
+    const g = this.g, C = this.catalogue(), hand = g.theirs.hand, need = Math.min(this.most(), hand.length), left = this.TURNS - g.turn;
     const budget = this.energy(), free = budget === Infinity, picks = [];
-    hand.forEach((a, i) => {
-      if ((need === 1 || !free) && C[a].cost <= budget) picks.push([a]);
-      if (need === 2) hand.slice(i + 1).forEach((b) => { if (C[a].cost + C[b].cost <= budget) picks.push([a, b]); });
-    });
+    // every set of 1 to `need` cards within the budget; without a budget a turn is exactly `need` cards
+    const grow = (from, set, cost) => { if (set.length && (!free || set.length === need)) picks.push(set); if (set.length < need) for (let i = from; i < hand.length; i++) if (cost + C[hand[i]].cost <= budget) grow(i + 1, set.concat(hand[i]), cost + C[hand[i]].cost); };
+    grow(0, [], 0);
     let best = { worth: -Infinity, plan: [] };
     picks.forEach((ids) => {
       for (let code = 0; code < Math.pow(3, ids.length); code++) {
@@ -673,7 +696,7 @@ class Component extends DCLogic {
     if (!this._setRoot) this._setRoot = (el) => { if (el) this.root = el; };
     const g = this.g, ui = this.ui, C = this.catalogue(), over = g.over, b = this.board(true);
     const placing = g.phase === 'place' && !over, budget = this.rules().energy, L = this.lay, phone = L.name === 'phone';
-    const editing = ui.screen === 'deck', fit = this.turnFit(), deckCost = this.deckCost(this.deck), missing = this.DECK_SIZE - this.deck.length;
+    const editing = ui.screen === 'deck', fit = this.turnFit(), deckCost = this.deckCost(this.deck), missing = Math.max(0, this.DECK_MIN - this.deck.length);
     const cards = g.shown.map((id) => {
       const c = C[id], p = this.pos(id), mine = g.mine.deck.indexOf(id) >= 0, pend = g.pend.some((x) => x.id === id), held = mine && !!p.hand;
       return { id, side: mine ? 'mine' : 'theirs', zone: p.hand ? 'hand' : 'lane', z: p.z, left: p.cx - 70, top: p.cy - 105, title: c.title, atq: c.atq, def: this.defOf(id), worn: g.worn[id] ? 'yes' : 'no', out: this.live(id) ? 'no' : 'yes', rar: c.rar, rname: c.rname, genre: c.genre, year: c.year, num: c.num,
@@ -692,7 +715,7 @@ class Component extends DCLogic {
       setRoot: this._setRoot,
       restart: () => this.restart(), prepKo: () => this.prep('theirs', 15), prepLoss: () => this.prep('mine', 12),
       validate: () => this.validate(), cantValidate: !placing || !this.ready(),
-      rulesChanged: (e) => { this.mode = e.target.value; this.restart(); },
+      rulesChanged: (e) => { this.mode = e.target.value; this.fitDeck(); this.restart(); },
       budgetText: budget && !over ? 'BUDGET ' + this.spent() + ' / ' + this.energy() : '',
       layout: L.name, scoring: this.scoring(), tugSegs: this.TUG_SEGS, win: this.byLanes ? 'lanes' : this.rules().score ? 'score' : 'life', overFlag: over || editing ? 'yes' : 'no', tbFlag: ui.tb ? 'yes' : 'no', tbOpen: ui.tb ? 'true' : 'false', toggleTb: () => { ui.tb = !ui.tb; this.forceUpdate(); },
       queueLabel: (budget ? 'PIOCHE' : 'FILE') + (phone ? ' ' + g.mine.queue.length : ''),
@@ -700,9 +723,9 @@ class Component extends DCLogic {
       calmOn: this.calm(), redraw: () => this.forceUpdate(), motionOn: () => { const box = this.$('[data-reduced]'); if (box) box.checked = false; this.forceUpdate(); },
       openDeck: () => this.openDeck(), playDeck: () => this.playDeck(), deckShort: missing > 0,
       deckBudget: 'BUDGET ' + deckCost + ' / ' + this.DECK_BUDGET,
-      deckSlots: Array.from({ length: this.DECK_SIZE }, (_, i) => { const id = this.deck[i]; return { id: id || '', cost: id ? C[id].cost : '–', empty: id ? 'no' : 'yes' }; }),
-      deckTurns: !fit ? 'Deux cartes par tour, piochées dans l\'ordre du deck' : 'Budget par tour ' + fit.budget + ' · ' + fit.pairs + ' paires sur ' + fit.all + ' se posent ensemble au tour 1' + (fit.alone ? ' · ' + fit.alone + (fit.alone > 1 ? ' cartes ne se posent que seules' : ' carte ne se pose que seule') : ''),
-      deckNote: missing > 0 ? 'Il manque ' + missing + ' carte' + (missing > 1 ? 's' : '') + ' · il reste ' + (this.DECK_BUDGET - deckCost) + ' points de budget' : 'Deck complet : retirez une carte pour en changer',
+      deckSlots: Array.from({ length: this.DECK_MAX }, (_, i) => { const id = this.deck[i]; return { id: id || '', cost: id ? C[id].cost : '–', empty: id ? 'no' : i < this.DECK_MIN ? 'yes' : 'opt' }; }),
+      deckTurns: !fit ? 'Deux cartes par tour, piochées dans l\'ordre du deck' : 'Budget par tour ' + fit.budget + ' · ' + fit.pairs + ' paires sur ' + fit.all + ' se posent ensemble au tour 1' + (this.most() === 3 ? ' · ' + fit.trios + ' trios' : '') + (fit.alone ? ' · ' + fit.alone + (fit.alone > 1 ? ' cartes ne se posent que seules' : ' carte ne se pose que seule') : ''),
+      deckNote: missing > 0 ? 'Il manque ' + missing + ' carte' + (missing > 1 ? 's' : '') + ' · il reste ' + (this.DECK_BUDGET - deckCost) + ' points de budget' : this.deck.length < this.DECK_MAX ? 'Deck jouable · ' + this.deck.length + ' cartes sur ' + this.DECK_MIN + ' à ' + this.DECK_MAX + ' · il reste ' + (this.DECK_BUDGET - deckCost) + ' points de budget' : 'Deck plein : retirez une carte pour en changer',
       collection: this.COLLECTION.map((id) => {
         const c = C[id], picked = this.deck.indexOf(id) >= 0, stats = 'ATQ ' + c.atq + ' · DEF ' + c.def;
         return { id, title: c.title, stats, cost: c.cost, picked: picked ? 'yes' : 'no', pressed: picked ? 'true' : 'false', locked: !picked && !this.canAdd(id), toggle: () => this.toggleDeck(id),
@@ -713,7 +736,7 @@ class Component extends DCLogic {
       queue: this.queueShown().map((id) => ({ id, title: C[id].title })),
       queueText: g.mine.queue.length ? this.queueShown().map((id) => C[id].title).join(', ') : budget ? 'Pioche vide' : 'File vide',
       foeHand: g.theirs.hand.map((id) => ({ id, title: C[id].title, atq: C[id].atq, def: C[id].def, cost: C[id].cost, priced: budget ? 'yes' : 'no', label: C[id].title + ', ATQ ' + C[id].atq + ', DEF ' + C[id].def + (budget ? ', coût ' + C[id].cost : '') })),
-      journal: g.journal.map((j) => ({ turn: j.turn, out: j.out, taken: j.taken, label: j.label, m0: j.mine[0] || '', m1: j.mine[1] || '', t0: j.theirs[0] || '', t1: j.theirs[1] || '' })),
+      journal: g.journal.map((j) => ({ turn: j.turn, out: j.out, taken: j.taken, label: j.label, m0: j.mine[0] || '', m1: j.mine[1] || '', m2: j.mine[2] || '', t0: j.theirs[0] || '', t1: j.theirs[1] || '', t2: j.theirs[2] || '' })),
       ghosts: [0, 1, 2, 3, 4, 5], shards: Array.from({ length: 18 }, (_, i) => i), puffs: [0, 1, 2, 3, 4, 5],
       resTitle: over ? (over.win === true ? 'Victoire contre Léa' : over.win === false ? 'Défaite contre Léa' : 'Égalité avec Léa') : '',
       resHow: over ? over.how : '', resMine: g.mine.life + this.unit(), resTheirs: g.theirs.life + this.unit(),
@@ -798,7 +821,7 @@ class Component extends DCLogic {
   sayPlace() {
     const g = this.g, need = this.need(), left = need - g.pend.length, t = this.totals(this.board(true)), budget = this.rules().energy;
     let s = 'Tour ' + g.turn + ' / ' + this.TURNS + ' · ';
-    if (budget) s += g.pend.length ? 'il reste ' + (this.energy() - this.spent()) + ' points de budget' : 'posez 1 ou 2 cartes dans le budget de ' + this.energy();
+    if (budget) s += g.pend.length ? 'il reste ' + (this.energy() - this.spent()) + ' points de budget' : 'posez 1 à ' + this.most() + ' cartes dans le budget de ' + this.energy();
     else s += left === need ? 'posez ' + need + ' carte' + (need > 1 ? 's' : '') + (this.byLanes ? '' : ' : chaque colonne frappe à chaque tour') : left > 0 ? 'encore ' + left + ' carte' : 'révélez quand vous êtes prêt';
     if (this.byLanes) return this.sayHeld(s + (g.turn > 1 || g.pend.length ? ' · avant les cartes de Léa : ' : ' · tenez 2 colonnes sur 3 à la fin du tour ' + this.TURNS + ' · '), this.board(true));
     if (g.turn > 1 || g.pend.length) s += ' · avant les cartes de Léa : ' + this.tally(t.out, t.taken, ', ');
@@ -823,7 +846,7 @@ class Component extends DCLogic {
   place(id, lane) {
     const g = this.g;
     if (g.phase !== 'place' || g.over || g.mine.hand.indexOf(id) < 0 || g.pend.some((p) => p.id === id) || this.mineCount(lane) >= 3) return;
-    if (g.pend.length >= this.need()) { this.ui.sel = null; this.notice = 'Deux cartes par tour : cliquez une carte posée pour la reprendre'; return this.forceUpdate(); }
+    if (g.pend.length >= this.need()) { this.ui.sel = null; this.notice = (this.need() === 3 ? 'Trois' : this.need() === 2 ? 'Deux' : 'Une') + ' carte' + (this.need() > 1 ? 's' : '') + ' par tour : cliquez une carte posée pour la reprendre'; return this.forceUpdate(); }
     if (!this.affordable(id)) { this.ui.sel = null; this.notice = 'Budget dépassé : il reste ' + (this.energy() - this.spent()) + ' points ce tour'; return this.forceUpdate(); }
     const old = this.positions();
     g.pend.push({ id, lane });

@@ -199,6 +199,29 @@ What the real board must meet and the mockup does not (it is a mockup; these are
 7. **The author ships the lanes duel (HITL).** On staging with two accounts on a phone and a desktop; the release order of Section 4.2.
 8. **The contract release after the lanes duel (HITL).** `game_duel_shots`, `game_duel_seum` and the shot-only columns.
 
+## 4.5 Amendment of 2026-12-09: the locked rule
+
+After the proposal was approved, the author asked for more studies, chose a rule from them and validated the mockup that plays it ("ok alors on part sur cet optimum", then "je valide la maquette, on enchaine", 2026-12-09). The evidence is in the forge, sections "A budget that carries over", "One dear card or three cheap ones a turn", "Every variable at once" and "The variables left, one at a time". This amendment replaces the figures of Section 1 where they differ; everything else in this proposal stands.
+
+| | Approved on 2026-12-08 | Locked on 2026-12-09 |
+|---|---|---|
+| Cards a turn | 1 or 2 | 1 to 3 |
+| Deck | 8 cards | 8 to 12 cards, a game at most once |
+| Deck budget | 95 | 85 |
+| Turn budgets | 23, 23, 24, 24 | 20, 20, 21, 21 |
+| Price of a card | ATQ + 1, 2, 4, 5, 6 for DEF 1 to 5 | unchanged |
+| Hand, turns, lanes, 3 cards a side in a lane, DEF doubled, wear, score | | unchanged |
+
+- **Why.** On production's collections, the weakest kind of deck holds 40 to 42 % against the others under the locked rule, against 26 % under the approved one. Cheap cards become a real choice: a deck of 12 cards costing 2 to 8 covers the lanes, a deck of 8 dear cards strikes harder.
+- **A turn with no room.** When the player's three lanes hold 3 cards each, or no card of the hand fits the turn's budget, the turn may be revealed empty. Such a turn is not an "empty turn" in the sense of the clock (decisions 9 and 10), which counts only a turn the clock or the deadline closed with nothing placed.
+- **Studied and not kept.** A budget that carries over from turn to turn (passing to save never pays: a card placed early strikes more turns); cheaper cards or larger turn budgets; DEF weighing 1.5 or 3 times ATQ; a point of ATQ at 0.8 or 1.2; a hand of 5; 5 turns.
+- **What it changes in Section 4.**
+  - Spec: CAP-40 (8 to 12 cards, budget 85), CAP-41 (1 to 3 cards a turn, budgets 20, 20, 21, 21), CAP-59 (the deck-shape record also reads the deck's size); `duel-rules.md`.
+  - Architecture: AD-52 (a deck holds 8 to 12 cards: the slot check of `game_deck_cards` is 1 to 12, so the existing 1-to-12 check is kept and the unvalidated 1-to-8 check is dropped, which reverses that line of AD-82), AD-54 (a placement's position is 1 to 3; the engine's budgets and deck sizes), AD-57 (deck size in the deck-shape query).
+  - UX: the Duel hand and Placing (up to 3 cards, the error line "Trois cartes par tour"), the Turn budget (20), the Deck editor (12 places, the 9th to the 12th optional, the trios that fit a turn), the Deck list, the Duel journal (up to 3 cards a side and a turn), the rules text of "Comment ça marche".
+  - Tickets: epics 57 to 60 where they name 2 cards, decks of 8, 95 or 23; 57.1 records the author's validation.
+- **Saved decks at the switch (decision 7, consequence).** Under a budget of 85 nearly every saved deck of today (8 cards built for 90) is over budget. Decision 7 stands: they are kept, marked and refused at a duel's start until their owner fixes them, and the three game decks are rebuilt. The switch's announcement says so; the deck list shows how many points to remove.
+
 ## 5. Implementation handoff
 
 **Scope: major.** A live mode is replaced: the spec, the architecture and the UX documents are rewritten in their duel parts, and four epics are added.
@@ -242,3 +265,8 @@ Each with a recommended answer. The author accepted all of them on 2026-12-08 (s
 - Decision 1 stands as recommended: the documents and the tickets are prepared now; the build starts only once players have tried the mockup and the author locks the mode.
 - The price of the beta (DEF 1 to 5 at 1, 2, 4, 5, 6; deck 95; turns 23, 23, 24, 24) was decided earlier the same day, after the sample on production's cards.
 - The lanes duel is built on the branch `feature/lanes-duel`, cut from `develop`, and deployed all at once: "commit tout ça sur une branche et on déploiera tout d'un coup" (2026-12-08). The planning documents of this change were already on `develop` when the branch was cut.
+
+## Author decisions (2026-12-09)
+
+- The locked rule of Section 4.5: up to 3 cards a turn, decks of 8 to 12 cards, a deck budget of 85, turn budgets of 20, 20, 21, 21 ("ok alors on part sur cet optimum").
+- The mockup that plays it is validated, and the work goes on: "je valide la maquette, on enchaine". This is the author's lock of the mode that ticket 57.1 waits for; the two rule values that ticket also names (both seats absent at once, the clock of a returning live seat) stay as the architecture assumed them until the author says otherwise.

@@ -25,6 +25,7 @@ The real engine agrees (`sims/duel_skill_sim.rb`, 2,000 duels):
 - Direction, not yet a lock: "we will probably go with the lanes". A change of mode happens once and for all, so the players try the mockup before the live duel is replaced.
 - 2026-12-08, on the lanes mockup: cards wear (a card loses the DEF it blocks with, the cards of a lane share a blow, a card at 0 DEF is out for the duel); no life, a score that only goes up, the higher after 4 turns wins, shown as one bar pulled to the leading side; no text on the board that does not help understanding. Balancing is to start from lane games on the market, with bots only as a check afterwards. After playing it the same day: "the model pleases me", and the bot is beatable. Measured with `mockup/versus.mjs` (2,000 duels a case, the mockup's bot and decks): the two decks are of equal strength (bot against itself 52 % and 44 % by deck); spending the whole budget on a different lane each turn beats the bot 63 %, spreading one card a lane wins 34 to 39 %, playing at random 10 %. The bot sees only the board before the player's cards of the turn.
 - 2026-12-08, after the sample on production's cards: the beta's price is DEF 1 to 5 at 1, 2, 4, 5 and 6, a deck budget of 95 and turn budgets of 23, 23, 24, 24 ("ok on retient ça"), good enough to ship and to be adjusted from production data once the beta has produced enough. The mockup plays it under its default rules. The same day the author asked for the next steps to be run in a row: the rule written down, then the change proposal, the spec and the tickets.
+- 2026-12-09, after the sweep of every variable ("ok alors on part sur cet optimum"): up to 3 cards a turn, decks of 8 to 12 cards, a deck budget of 85, turn budgets of 20, 20, 21, 21; the price of DEF (1, 2, 4, 5, 6 for DEF 1 to 5), a point of ATQ at 1, DEF doubled in play, a hand of 4 and 4 turns stay. A budget that carries over was studied and not kept. The mockup plays this rule; the change proposal, the spec, the architecture, the UX documents and epics 57 to 60 still describe 2 cards a turn, decks of 8, 95 and 23.
 
 ## The lanes duel
 
@@ -155,6 +156,115 @@ With this price in the mockup (its 24 hand-picked cards, a starting deck and a b
 
 Not settled by this: one pass only (13, 11 and 6 collections a line, so a difference of 0.3 band is noise); a bot on both sides, whose look ahead does not count wear; a short search (ten decks a band, 50 generations). An interrupted run of the same on the local season (`sims/out/beta-sample/local.jsonl`, 5 or 6 runs a line) gives the same order.
 
+### A budget that carries over (2026-12-09)
+
+The author asked whether a budget that builds up over the duel would be better than one budget a turn: a player could pass to save, then send everything. `mockup/bank.mjs` (6,000 duels a cell, `sims/out/bank.txt`) compares, under the beta's price and wear:
+
+- **turn**: the beta, 23, 23, 24, 24 a turn, the rest lost, 1 or 2 cards;
+- **bank 2**: the same income, the rest carried over, 0, 1 or 2 cards a turn;
+- **bank 3** and **bank 4**: the same, up to 3 cards a turn, or the whole hand.
+
+Both sides draw random full decks (93 to 95) from every ATQ/DEF pair eight times. Each plans like the mockup's bot over every set of cards it may play. "Thrifty" also values each point kept as one point.
+
+Against a player who spends what it can each turn, draws counting half:
+
+| Rule | Spends each turn | Thrifty | Passes turn 1 | Passes turns 1-2 | Passes turns 1-3 |
+|---|---|---|---|---|---|
+| turn | 50 % | 50 % | 0 % | 0 % | 0 % |
+| bank 2 | 50 % | 36 % | 0 % | 0 % | 0 % |
+| bank 3 | 49 % | 41 % | 10 % | 0 % | 0 % |
+| bank 4 | 50 % | 41 % | 12 % | 0 % | 0 % |
+
+- Saving never pays. A card stays and strikes every turn, so a card placed on turn 1 deals up to four times what it deals on turn 4. A pass hands the opponent its points and its lanes, and sending four cards at once on turns 3 and 4 does not win them back. Keeping part of the budget loses too (36 to 41 %).
+- With a bank, passing would look clever and always lose: a trap rather than a choice.
+- What a bank does change is the cards a deck can play. Three cards costing 15 or more win 39 % against eight cards costing 11 to 13 under the turn budget, and 51 to 53 % with a bank, since two big cards no longer have to fit in 23. A player places 7.6 to 7.8 of their 8 cards instead of 6.9.
+- The DEF-total bands stay between 43 and 54 % under every rule. The wall decks (DEF total 35 to 40) lose a little with a bank: 48 % under the turn budget, 43 to 45 % with a bank.
+- Limits: one planner on both sides, which looks one turn ahead; the opponent's visible hand, which shows a saver's plan, is not exploited; the production collections and the deck search of the price sample were not rerun.
+- Saving would pay only if a late card were worth more, for instance a strike that grows with the turn or points kept that grow. That changes what the duel rewards; not measured.
+
+### One dear card or three cheap ones a turn (2026-12-09)
+
+The author asked whether cards should cost less, so that a turn could hold more of them: one dear card, or three cheap ones to cover the lanes. `mockup/spread.mjs` searches the best deck of each kind under each rule (40 generations, 3 seeds, the best deck of each band plays the four others 400 times; every ATQ/DEF pair eight times, as a large collection holds). Outputs: `sims/out/spread.txt` and `sims/out/spread-sizes.txt`.
+
+**With decks of 8.** Bands by the number of cheap cards (costing 8 or less) in the deck; mean win of each band's best deck against the four others:
+
+| Rule | No cheap card | 1-2 | 3-4 | 5-6 | 7-8 | Turns with 3 cards |
+|---|---|---|---|---|---|---|
+| 2 a turn, budget 23 (the beta) | 65 % | 63 % | 65 % | 56 % | 1 % | 0 % |
+| 3 a turn, budget 23 | 59 % | 61 % | 62 % | 52 % | 16 % | 13 % |
+| 3 a turn, budget 28 | 70 % | 74 % | 66 % | 39 % | 1 % | 32 % |
+| 3 a turn, budget 33 | 65 % | 69 % | 73 % | 42 % | 0 % | 48 % |
+
+- A deck of eight cheap cards costs 67 to 72: it leaves a quarter of the deck budget unspent and loses under every rule.
+- A higher turn budget, which is the same as cheaper cards, makes it worse. Three ordinary cards then fit in a turn, so cheap cards lose their one advantage, and decks of 5 or 6 cheap cards fall from 56 % to about 40 %.
+
+**With decks of 8 to 12 cards within the same 95.** Bands by deck size, so that cheap cards no longer leave the budget unspent:
+
+| Rule | 8 cards | 9 | 10 | 11 | 12 | Turns with 3 cards | Cards placed |
+|---|---|---|---|---|---|---|---|
+| 2 a turn, budget 23 | 78 % | 66 % | 58 % | 32 % | 17 % | 0 % | 8.0 |
+| 3 a turn, budget 23 | 55 % | 58 % | 55 % | 45 % | 37 % | 38 % | 9.4 |
+| 3 a turn, budget 28 | 73 % | 60 % | 48 % | 42 % | 27 % | 59 % | 10.0 |
+| 3 a turn, budget 33 | 81 % | 66 % | 58 % | 32 % | 14 % | 72 % | 10.0 |
+
+- Only "3 cards a turn, the beta's turn budget, a deck of 8 to 12" makes both a real choice: every size from 8 to 11 holds 45 % or more against the others, 12 cards 37 %, and a turn holds three cards 38 % of the time.
+- The best 12-card decks hold several cards of DEF 1 or 2 and ATQ 1 to 6, costing 2 to 8: bodies to cover the lanes, as the author described.
+- What it changes in what is decided: a deck of 8 to 12 cards (CAP-40, the editor, the 1-to-8 slot check of `game_deck_cards`), 3 cards a turn (CAP-41, the board's hand and its placing), lanes that fill sooner (3 cards a side). The game decks and the price are unchanged.
+- Limits: the bot's planner on both sides; only the large-collection pool (production's median collection is 2,337 cards, so most players hold every pair); the production sample was not rerun under these rules; the mockup does not play it yet, so nobody has felt it.
+
+### Every variable at once (2026-12-09)
+
+The author asked to move every variable together: the price of a point of DEF, the deck budget, the turn budget, the cards a turn, the deck's size and DEF's weight in play. `mockup/sweep.mjs` (outputs in `sims/out/sweep/`, tables in `report.txt`) works in three steps:
+
+1. **Grid.** A short deck search on 108 rules: 4 prices of DEF × deck 85, 95, 105 × turn 20, 23, 26 × three formats (2 cards a turn with decks of 8, 3 cards with decks of 8, 3 cards with decks of 8 to 12). Every pair eight times; 15 generations.
+2. **Confirmation.** The beta, the mockup's rule and the six best of the grid, then four of them with DEF tripled in play. Three production collections each; 40 generations; 400 duels a pair.
+3. **Settling.** The two best again, on six other production collections.
+
+A rule is judged by its weakest kind of deck. Decks are sorted into five bands by mean DEF a card (strikers to walls) and, when the size varies, into five more by size (8 to 12). The best deck of each band plays the four others.
+
+| Rule (price 1, 2, 4, 5, 6; DEF doubled) | Weakest band | Bands at 40 % or more | Mean score |
+|---|---|---|---|
+| 3 a turn, decks of 8 to 12, deck 85, turn 20 | 41 %, then 40 % | 10 of 10, then 10 of 10 | 35-36 |
+| 3 a turn, decks of 8 to 12, deck 95, turn 23 (the mockup) | 36 %, then 39 % | 9 of 10, then 8 of 10 | 38-41 |
+| 3 a turn, decks of 8, deck 95, turn 20 | 35 % | 3 of 5 | 36 |
+| 2 a turn, decks of 8, deck 85, turn 20 | 30 % | 3 of 5 | 39 |
+| 2 a turn, decks of 8, deck 95, turn 23 (the beta) | 26 % | 3 of 5 | 45 |
+| The same with DEF tripled | 11 % | 3 of 5 | 39 |
+
+"Then" gives the settling run on six other collections.
+
+- **The format weighs most.** With 3 cards a turn and decks of 8 to 12, the weakest kind of deck rises from 26 % (the beta) to 36 to 41 %.
+- **Then a tighter budget.** Deck 85 and turns of 20, 20, 21, 21 keep every band between 40 and 56 % on both sets of collections. The mockup's rule lets decks of 8 dear cards reach 62 % and leaves decks of 12 at 36 to 39 %.
+- **The price of DEF stays 1, 2, 4, 5, 6.** It holds the top of the confirmation. The other tables rank higher only in the short grid, and lose when confirmed.
+- **DEF tripled is worse everywhere.** The walls take over.
+- **Turn budgets of 20 fill the top of the grid; 26 never does.** A tight turn makes the choice of what to play each turn matter.
+- **The grid is noisy.** Its first rule (3 a turn, decks of 8, price 1, 3, 4, 5, 6, deck 85, turn 20) falls from 47 % to 29 % when confirmed. Only the confirmed and settled figures count.
+- **Limits.**
+  - The bot's planner plays both sides.
+  - Nine of the 38 production collections were used.
+  - ATQ stays 1 to 10 and DEF 1 to 5, as the catalog holds them.
+  - The cost of a point of ATQ stays 1.
+
+### The variables left, one at a time (2026-12-09)
+
+The author asked for the variations still missing. Starting from the best rule (3 cards a turn, decks of 8 to 12, DEF priced 1, 2, 4, 5, 6, deck 85, turns 20, 20, 21, 21), one variable moves at a time, on the same nine production collections, 40 generations (`node mockup/sweep.mjs vary`, `sims/out/sweep/vary.jsonl`):
+
+| Variation | Weakest band | Bands at 40 % or more | Mean score |
+|---|---|---|---|
+| The rule itself (DEF doubled, a point of ATQ costs 1, hand of 4, 4 turns) | 42 % | 10 of 10 | 36 |
+| DEF weighs 2.5 times ATQ (ATQ ×2, DEF ×5 in play) | 45 % | 10 of 10 | 63 |
+| A point of ATQ costs 1.2 (deck 95, turns of 22) | 42 % | 10 of 10 | 33 |
+| Hand of 5 | 39 % | 9 of 10 | 34 |
+| 5 turns | 38 % | 8 of 10 | 43 |
+| DEF weighs 1.5 times ATQ (ATQ ×2, DEF ×3) | 34 % | 9 of 10 | 84 |
+| A point of ATQ costs 0.8 (deck 75, turns of 18) | 23 % | 9 of 10 | 39 |
+
+- No single move beats the rule by more than the noise. Separate runs of the same rule moved by 3 points (41 then 40; 36 then 39).
+- DEF should weigh 2 to 2.5 times ATQ. At 1.5 the walls fall to 34 %; at 3 they take over (see "Every variable at once").
+- A point of ATQ should cost about as much as now. At 0.8 the strikers crush the walls (23 %). At 1.2 nothing changes, and costs stop being whole numbers.
+- A hand of 5 and a fifth turn weaken the walls, and the dear decks of 8 rise to 60 %.
+- Not moved: the number of lanes and the 3 cards a side in a lane, around which the boards are drawn; ATQ 1 to 10 and DEF 1 to 5 as the catalog derives them.
+
 ## The shooting duel
 
 A port of rules V2 (`sims/shoot.mjs`; `one-step` computes one shot, `planner` plays every option out 24 times).
@@ -220,6 +330,9 @@ From `sims/`, with Node:
 - `node niches.mjs 30 shuffle=true energy=22,22,23,23 defMul=2 life=40`: the seven styles (`SEED=n` changes the seed; `GAME=shoot` runs the shooting duel, its variants as `s.split=true`).
 - `node evolve.mjs 30 ...`: the free deck search.
 - `node ../mockup/prices.mjs` (optional: the path to `Main.dc.html`, then the duels a pair, 400 by default): the price of a point of DEF under the mockup's wear rules. `node ../mockup/versus.mjs`: simple ways of playing against the mockup's bot.
+- `node ../mockup/bank.mjs 6000`: a budget that carries over against the turn budget (about 35 s on 4 processes).
+- `node ../mockup/sweep.mjs grid`, then `confirm`, `settle` and `report`: every variable at once (about 4, 12 and 4 minutes on 8 processes; a stopped run resumes).
+- `node ../mockup/spread.mjs 40 3` and `node ../mockup/spread.mjs 40 3 sizes`: 2 or 3 cards a turn and the turn budget, with decks of 8, then of 8 to 12 cards (about two minutes each on 8 processes).
 - `./export_production.sh` then `node ../mockup/sample.mjs 24 8` and `node ../mockup/sample.mjs report`: the read-only export of production's cards and collections (`production_pairs.json`), the 24-minute sample on them, and its tables (`out/beta-sample/production.jsonl`). `SAMPLE=local` before the two last runs them on the local season.
 - `node catalogue_runs.mjs niches owned150,owned300 30 shuffle=true energy=22,22,23,23 defMul=1.5 life=40`: either of the two above on the real catalogue, seeds 1 to 10, ten processes at once (the settings are listed at the top of the file); 10 to 20 minutes for two settings on 12 cores.
 - `node shoot_skill.mjs split=true wgraze=1`: a shooting variant; `r.defCost=2 r.budget=120` prices DEF at 2.
