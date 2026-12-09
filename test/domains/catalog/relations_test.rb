@@ -20,7 +20,7 @@ class Catalog::RelationsTest < ActiveSupport::TestCase
   test "set relations expose their columns and filter by season" do
     set = Catalog::Set.first
 
-    assert_equal %w[id season_id kind key], Catalog::Set.facts.first.attributes.keys
+    assert_equal %w[id season_id kind key params], Catalog::Set.facts.first.attributes.keys
     assert_equal [ set.season_id ], Catalog::Set.of_season(set.season_id).distinct.pluck(:season_id)
     assert_equal %w[id set_id card_season_id position], Catalog::SetMembership.facts.first.attributes.keys
     assert_equal %w[set_id tier required], Catalog::SetTier.facts.first.attributes.keys - %w[id]
@@ -29,5 +29,25 @@ class Catalog::RelationsTest < ActiveSupport::TestCase
   test "card texts expose their columns and filter by locale" do
     assert_equal %w[card_id locale title], Catalog::CardText.facts.first.attributes.keys - %w[id]
     assert_equal [ "fr" ], Catalog::CardText.in_locale(:fr).distinct.pluck(:locale)
+  end
+
+  test "published seasons, season facts and tier thresholds narrow their rows" do
+    portal = catalog_card_seasons(:portal_one)
+    draft = Catalog::CardSeason.create!(card: portal.card, season: Catalog::Season.create!(number: 8), prestige_score: 0.5, rating: 90)
+
+    assert_includes Catalog::CardSeason.of_published_seasons, portal
+    assert_not_includes Catalog::CardSeason.of_published_seasons, draft
+    assert_equal %w[id number status], Catalog::Season.facts.first.attributes.keys
+    assert_equal [ "complete" ], Catalog::SetTier.of_sets(Catalog::SetTier.pluck(:set_id)).where(tier: "complete").distinct.pluck(:tier)
+    assert_not_includes Catalog::SetTier.thresholds.pluck(:tier), "complete"
+  end
+
+  test "card seasons are left-joined to another query by their card" do
+    portal = catalog_card_seasons(:portal_one)
+    held = "SELECT #{portal.card_id} AS card_id, 7 AS copies"
+
+    joined = Catalog::CardSeason.of_cards(portal.card_id).left_joined_by_card(held, as: "held").pluck("held.copies")
+
+    assert_equal [ 7 ] * Catalog::CardSeason.of_cards(portal.card_id).count, joined
   end
 end

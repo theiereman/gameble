@@ -16,6 +16,8 @@ module Catalog
     scope :rated, -> { where.not(rarity: nil) }
     scope :of_cards, ->(card_ids) { where(card_id: card_ids) }
     scope :with_season_number, -> { joins(:season).select("catalog_seasons.number AS season_number") }
+    scope :of_published_seasons, -> { joins(:season).where(catalog_seasons: { status: "published" }) }
+    scope :left_joined_by_card, ->(sql, as:) { joins("LEFT JOIN (#{sql}) #{as} ON #{as}.card_id = #{table_name}.card_id") }
     scope :of_season, ->(season_id) { where(season_id:) }
 
     validates :prestige_score, numericality: true

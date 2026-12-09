@@ -12,7 +12,7 @@ module Catalog
     has_many :memberships, class_name: "Catalog::SetMembership", inverse_of: :set, dependent: nil
     has_many :tiers, class_name: "Catalog::SetTier", inverse_of: :set, dependent: nil
 
-    scope :facts, -> { select(:id, :season_id, :kind, :key) }
+    scope :facts, -> { select(:id, :season_id, :kind, :key, :params) }
     scope :of_season, ->(season_id) { where(season_id:) }
 
     validates :key, format: { with: KEY_FORMAT }

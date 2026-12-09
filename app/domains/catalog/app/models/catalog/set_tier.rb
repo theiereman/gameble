@@ -10,6 +10,8 @@ module Catalog
 
     belongs_to :set, class_name: "Catalog::Set", inverse_of: :tiers
 
+    scope :of_sets, ->(set_ids) { where(set_id: set_ids) }
+    scope :thresholds, -> { where.not(tier: COMPLETE) }
     scope :facts, -> { select(:set_id, :tier, :required) }
 
     validates :tier, inclusion: { in: TIERS }
