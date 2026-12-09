@@ -45,6 +45,7 @@ const sums = (over: Partial<Totals> = {}): Totals => ({
   entrusted: 1,
   listed: 0,
   listedGross: 0,
+  listedCommission: 0,
   listedAmount: 0,
   stamps: 0,
   allEntrust: 2_000,
@@ -89,7 +90,10 @@ describe("the wanted table's dock", () => {
     expect(document.querySelector("button")!.textContent).toBe("ENTRUST ALL ANYWAY · 2,000")
     expect(document.getElementById("listedPart")!.hidden).toBe(true)
     expect(document.getElementById("stampPart")!.hidden).toBe(true)
-    dock.render(sums({ entrusted: 3, listed: 2, listedGross: 200, listedAmount: 180, stamps: 2 }), STRINGS)
+    dock.render(
+      sums({ entrusted: 3, listed: 2, listedGross: 200, listedCommission: 20, listedAmount: 180, stamps: 2 }),
+      STRINGS,
+    )
     expect(text("entrusted")).toBe("3 cards entrusted")
     expect(text("listed")).toBe("2 cards at the starting price")
     expect(document.getElementById("listedPart")!.hidden).toBe(false)

@@ -60,7 +60,7 @@ class Market::EntrustSetApartTest < ActionDispatch::IntegrationTest
     follow_redirect!
     assert_select ".wanted-strip__step", "Étape 2 sur 2"
     assert_select ".wanted-strip__first", "Les 4 autres exemplaires sont déjà confiés : 80 PiCoins fabriqués."
-    assert_select ".wanted-line[data-ref=?][data-copies=1]", ref(@rare)
+    assert_select ".wanted-line[data-ref=?] input[name='lines[0][copies]'][value='1']", ref(@rare)
   end
 
   test "a Common other players want carries no badge and is entrusted at once, never set apart" do

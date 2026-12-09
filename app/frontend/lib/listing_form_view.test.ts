@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { setStart, start, validate, type Edition, type ListingState } from "./listing_form"
+import { figured, setStart, start, validate, type Edition, type ListingState } from "./listing_form"
 import {
   fieldsViewOf,
   gridViewOf,
@@ -35,12 +35,12 @@ const rare: Edition = {
   free: 1,
   minimum: 1_000,
   stamp: 500,
-  orders: [],
+  start: null,
 }
 const common: Edition = { ...rare, ref: "beta:1", rarity: "common", rarityName: "common", minimum: 100, stamp: 50 }
 
 function stateWith(values: { start?: string }, chosen: string | null = "alpha:1"): ListingState {
-  return start([rare, common], 1_000, { start: "", duration: "24", ...values }, chosen, "wide")
+  return start([rare, common], { start: "", duration: "24", ...values }, chosen, "wide")
 }
 
 describe("grid view", () => {
@@ -60,7 +60,7 @@ describe("grid view", () => {
   })
 
   it("draws the loaded cells only, and the first one is the tab stop while the chosen one is not loaded", () => {
-    const state = start([rare, common], 1_000, { start: "", duration: "24" }, "alpha:1", "wide", ["beta:1"])
+    const state = start([rare, common], { start: "", duration: "24" }, "alpha:1", "wide", ["beta:1"])
 
     expect(gridViewOf(state).cells).toEqual([{ ref: "beta:1", chosen: false, tabbable: true }])
   })
@@ -117,7 +117,9 @@ describe("summary view", () => {
   })
 
   it("shows the lines and the status sentence for a start", () => {
-    expect(summaryViewOf(stateWith({ start: "1300" }), forms, wallet)).toEqual({
+    const state = figured(stateWith({ start: "1300" }), { commission: 130, received: 1_170, opening: null, left: [] })
+
+    expect(summaryViewOf(state, forms, wallet)).toEqual({
       stamp: 500,
       commission: 130,
       received: 1_170,
@@ -127,7 +129,7 @@ describe("summary view", () => {
     })
   })
 
-  it("shows no figure and no status for an amount beyond the safe integers", () => {
+  it("shows no figure and no status while the server has not answered", () => {
     const view = summaryViewOf(stateWith({ start: "9007199254740993" }), forms, wallet)
 
     expect(view).toMatchObject({ stamp: 500, commission: null, received: null, status: "" })

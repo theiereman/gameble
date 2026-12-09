@@ -7,6 +7,10 @@ module Market
 
     throttle_player to: 10, only: :create, path: -> { new_market_wanted_choice_path(selection: posted_selection) },
       alert: "market.wanted_choices.create.throttled"
+    throttle_player to: 240, only: :preview, path: -> { new_market_wanted_choice_path(selection: posted_selection) },
+      alert: "market.wanted_choices.create.throttled"
+
+    helper_method :wanted_picks, :wanted_totals
 
     def new
       authorize %i[market wanted_choice], :new?
@@ -15,6 +19,13 @@ module Market
 
       @first = first_step(flash[:entrusted_first])
       @focus = "market-wanted-heading"
+    end
+
+    # The dock's figures for the choices as they stand, drawn by the rules the validation applies.
+    def preview
+      authorize %i[market wanted_choice], :preview?
+      load_lines
+      render json: wanted_totals(posted_picks).to_figures
     end
 
     def create
@@ -29,16 +40,34 @@ module Market
 
     private
       def load_table
+        load_lines
+        @suspended = Game::Market::MarketState.call(@settings).suspended?
+        @cards = Catalog::CardViews.call(@lines.map(&:card_season_id), locale: I18n.locale)
+        @posted = {}
+      end
+
+      def load_lines
         @settings = Game::Market::CurrentSettings.call
         @open = @settings&.open.present?
-        @suspended = Game::Market::MarketState.call(@settings).suspended?
         @lines = @settings ? Game::Market::WantedTable.call(current_player, copies: selected_copies, settings: @settings) : []
-        @cards = Catalog::CardViews.call(@lines.map(&:card_season_id), locale: I18n.locale)
         @names = Game::Market::CardNames.call(@lines.map(&:card_season_id))
         @cap_left = @settings ? Game::Market::CapLeft.call(current_player.id, settings: @settings) : 0
         @available = Game::Market::Balance.call(current_player).available
         @sale_room = Game::Market::OpenSales.room(current_player)
-        @posted = {}
+      end
+
+      def posted_picks = posted_lines.to_h { [ it.ref, Game::Market::WantedPrefill::Pick.new(it.choice, it.starting_price) ] }
+
+      # The choices each line starts with: the posted ones, and the prefill rule for a line with none.
+      def wanted_picks
+        @wanted_picks ||= Game::Market::WantedPrefill.call(@lines, picked: posted_picks_for_table, cap_left: @cap_left, available: @available, sale_room: @sale_room)
+      end
+
+      def posted_picks_for_table = @posted.transform_values { Game::Market::WantedPrefill::Pick.new(it.choice, it.starting_price) }
+
+      def wanted_totals(picks = wanted_picks)
+        titles = @lines.to_h { [ it.ref, @names.fetch(it.card_season_id).title ] }
+        Game::Market::WantedTotals.call(@lines, picks, cap_left: @cap_left, sale_room: @sale_room, basis_points: @settings&.commission_basis_points.to_i, titles:)
       end
 
       def posted_selection = params[:selection].is_a?(String) ? params[:selection] : ""

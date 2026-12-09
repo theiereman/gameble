@@ -1,26 +1,21 @@
-import listingAmountsJson from "../../../test/fixtures/files/listing_amounts.json?raw"
 import { describe, expect, it } from "vitest"
 import {
   back,
   choose,
-  commission,
+  figured,
   know,
   layoutAsked,
   lines,
   opening,
-  received,
   refusal,
   setDuration,
   setStart,
   start,
   validate,
   type Edition,
+  type Figures,
   type ListingState,
 } from "./listing_form"
-
-type Row = { price: string; basisPoints: number; commission: string; received: string }
-
-const rows: Row[] = JSON.parse(listingAmountsJson)
 
 const rare: Edition = {
   ref: "alpha:1",
@@ -31,26 +26,19 @@ const rare: Edition = {
   free: 2,
   minimum: 1_000,
   stamp: 500,
-  orders: [],
+  start: null,
 }
 const common: Edition = { ...rare, ref: "beta:1", title: "Beta", rarity: "common", minimum: 100, stamp: 50 }
 
 const typed = { start: "", duration: "24" }
 
 function chosenState(values: Partial<typeof typed> = {}): ListingState {
-  return start([rare, common], 1_000, { ...typed, ...values }, "alpha:1", "wide")
+  return start([rare, common], { ...typed, ...values }, "alpha:1", "wide")
 }
-
-describe("commission and received", () => {
-  it.each(rows)("$price at $basisPoints basis points", ({ price, basisPoints, commission: fee, received: net }) => {
-    expect(commission(BigInt(price), basisPoints)).toBe(BigInt(fee))
-    expect(received(BigInt(price), basisPoints)).toBe(BigInt(net))
-  })
-})
 
 describe("choosing", () => {
   it("starts on the first step with nothing chosen", () => {
-    const state = start([rare, common], 1_000, typed, null, "wide")
+    const state = start([rare, common], typed, null, "wide")
 
     expect(state.chosen).toBeNull()
     expect(state.step).toBe(1)
@@ -61,13 +49,13 @@ describe("choosing", () => {
   })
 
   it("ignores a ref that is not an edition of the grid", () => {
-    expect(start([rare], 1_000, typed, "gone:1", "wide").chosen).toBeNull()
-    const state = start([rare], 1_000, typed, null, "wide")
+    expect(start([rare], typed, "gone:1", "wide").chosen).toBeNull()
+    const state = start([rare], typed, null, "wide")
     expect(choose(state, "gone:1")).toBe(state)
   })
 
   it("moves to the second step when an edition is chosen and back to the first", () => {
-    const chosen = choose(start([rare, common], 1_000, typed, null, "phone"), "beta:1")
+    const chosen = choose(start([rare, common], typed, null, "phone"), "beta:1")
 
     expect(chosen).toMatchObject({ chosen: "beta:1", step: 2 })
     expect(back(chosen).step).toBe(1)
@@ -81,27 +69,19 @@ describe("choosing", () => {
   })
 })
 
-describe("orders turning into bids", () => {
-  const ordered: Edition = { ...rare, minimum: 100, orders: [400, 350, 280] }
+describe("the start the server prefilled", () => {
+  const ordered: Edition = { ...rare, minimum: 100, start: 280 }
   const withOrders = (values: Partial<typeof typed> = {}): ListingState =>
-    start([ordered, common], 1_000, { ...typed, ...values }, null, "wide", undefined, 500)
+    start([ordered, common], { ...typed, ...values }, null, "wide")
 
-  it("prefills the start at the lowest order's price when the seller has not typed", () => {
+  it("fills the start when the seller has not typed", () => {
     expect(choose(withOrders(), "alpha:1", "en").start).toBe("280")
     expect(choose(withOrders(), "alpha:1", "fr").start).toBe("280")
-    expect(
-      choose(start([{ ...ordered, orders: [1_500, 1_200] }], 1_000, typed, null, "wide"), "alpha:1", "en").start,
-    ).toBe("1,200")
+    expect(choose(start([{ ...ordered, start: 1_200 }], typed, null, "wide"), "alpha:1", "en").start).toBe("1,200")
   })
 
   it("keeps what the seller typed", () => {
     expect(choose(withOrders({ start: "1500" }), "alpha:1").start).toBe("1500")
-  })
-
-  it("raises the prefill to the edition's minimum when the lowest order is under it", () => {
-    const under = { ...ordered, minimum: 300, orders: [400, 250] }
-
-    expect(choose(start([under], 1_000, typed, null, "wide", undefined, 500), "alpha:1", "en").start).toBe("300")
   })
 
   it("replaces a prefill that the next edition does not share", () => {
@@ -110,32 +90,34 @@ describe("orders turning into bids", () => {
     expect(choose(prefilled, "beta:1").start).toBe("")
   })
 
-  it("opens at the runner-up raised by an increment, capped by the best, over the orders at or above the start", () => {
-    const state = setStart(choose(withOrders(), "alpha:1"), "300")
+  it("drops the figures of another edition and keeps those of the same one", () => {
+    const figures: Figures = { commission: 1, received: 2, opening: null, left: [] }
+    const shown = figured(chosenState({ start: "1300" }), figures)
 
-    expect(opening(state)).toEqual({ price: 368, left: [280] })
+    expect(choose(shown, "alpha:1").figures).toBe(figures)
+    expect(choose(shown, "beta:1").figures).toBeNull()
+  })
+})
+
+describe("the figures the server sent", () => {
+  const figures: Figures = { commission: 130, received: 1_170, opening: 368, left: [280] }
+
+  it("shows the opening price and the orders left under the start", () => {
+    expect(opening(figured(chosenState({ start: "300" }), figures))).toEqual({ price: 368, left: [280] })
   })
 
-  it("opens at the start itself when one order reaches it", () => {
-    expect(opening(setStart(choose(withOrders(), "alpha:1"), "400"))).toEqual({ price: 400, left: [350, 280] })
-    expect(opening(setStart(choose(withOrders(), "alpha:1"), "350"))).toEqual({ price: 368, left: [280] })
-  })
+  it("says nothing without orders, without figures or without a valid start", () => {
+    const none: Figures = { commission: 130, received: 1_170, opening: null, left: [] }
 
-  it("caps the price at the best order when the increment overshoots it", () => {
-    const close = { ...ordered, orders: [360, 350] }
-    const state = start([close], 1_000, { ...typed, start: "300" }, "alpha:1", "wide", undefined, 500)
-
-    expect(opening(state)).toEqual({ price: 360, left: [] })
-  })
-
-  it("leaves every order open and names no price above them all", () => {
-    expect(opening(setStart(choose(withOrders(), "alpha:1"), "500"))).toEqual({ price: null, left: [400, 350, 280] })
-  })
-
-  it("says nothing without orders or without a valid start", () => {
+    expect(opening(figured(chosenState({ start: "300" }), none))).toBeNull()
     expect(opening(chosenState({ start: "300" }))).toBeNull()
-    expect(opening(setStart(choose(withOrders(), "alpha:1"), "abc"))).toBeNull()
-    expect(opening(withOrders())).toBeNull()
+    expect(opening(figured(chosenState({ start: "abc" }), figures))).toBeNull()
+  })
+
+  it("names no price when every order is under the start", () => {
+    const under: Figures = { commission: 130, received: 1_170, opening: null, left: [400, 350] }
+
+    expect(opening(figured(chosenState({ start: "500" }), under))).toEqual({ price: null, left: [400, 350] })
   })
 })
 
@@ -164,7 +146,7 @@ describe("transitions", () => {
 
 describe("refusal", () => {
   it("has none before an edition is chosen", () => {
-    expect(refusal(start([rare], 1_000, typed, null, "wide"))).toBeNull()
+    expect(refusal(start([rare], typed, null, "wide"))).toBeNull()
   })
 
   it.each(["", "0", "12x", "1.5", "12,5", "1,00", "-4"])("refuses the start %j as not a price", (value) => {
@@ -176,7 +158,7 @@ describe("refusal", () => {
     expect(refusal(chosenState({ start: "1000" }))).toBeNull()
   })
 
-  it.each(["1,000", "1 000", "1\u00A0000", "1\u202F000"])("reads the grouped start %j as a price", (value) => {
+  it.each(["1,000", "1 000", "1 000", "1 000"])("reads the grouped start %j as a price", (value) => {
     expect(refusal(chosenState({ start: value }))).toBeNull()
   })
 
@@ -189,25 +171,27 @@ describe("refusal", () => {
 })
 
 describe("lines", () => {
+  const figures: Figures = { commission: 130, received: 1_170, opening: null, left: [] }
+
   it("has none before an edition is chosen", () => {
-    expect(lines(start([rare], 1_000, typed, null, "wide"))).toBeNull()
+    expect(lines(start([rare], typed, null, "wide"))).toBeNull()
   })
 
-  it("gives the stamp, the commission and the amount received at the start", () => {
-    expect(lines(chosenState({ start: "1300" }))).toEqual({ stamp: 500, commission: 130, received: 1_170 })
-    expect(lines(chosenState({ start: "1,300" }))).toEqual({ stamp: 500, commission: 130, received: 1_170 })
+  it("gives the stamp and the commission and amount received the server sent", () => {
+    expect(lines(figured(chosenState({ start: "1300" }), figures))).toEqual({
+      stamp: 500,
+      commission: 130,
+      received: 1_170,
+    })
+  })
+
+  it("gives the stamp alone while the figures are not there yet", () => {
+    expect(lines(chosenState({ start: "1300" }))).toEqual({ stamp: 500, commission: null, received: null })
   })
 
   it("gives the stamp alone while the start is empty or not digits", () => {
-    expect(lines(chosenState())).toEqual({ stamp: 500, commission: null, received: null })
-    expect(lines(chosenState({ start: "12x" }))).toEqual({ stamp: 500, commission: null, received: null })
-  })
-
-  it("gives no figure beyond the safe integers", () => {
-    expect(lines(chosenState({ start: String(Number.MAX_SAFE_INTEGER) }))?.received).toBe(
-      Number.MAX_SAFE_INTEGER - 900_719_925_474_099,
-    )
-    expect(lines(chosenState({ start: String(BigInt(Number.MAX_SAFE_INTEGER) + 1n) }))).toEqual({
+    expect(lines(figured(chosenState(), figures))).toEqual({ stamp: 500, commission: null, received: null })
+    expect(lines(figured(chosenState({ start: "12x" }), figures))).toEqual({
       stamp: 500,
       commission: null,
       received: null,
@@ -224,7 +208,7 @@ describe("the loaded cells", () => {
 
   it("lets a cell of a page appended later be chosen", () => {
     const later: Edition = { ...common, ref: "gamma:1" }
-    const state = start([rare], 1_000, typed, null, "wide")
+    const state = start([rare], typed, null, "wide")
     expect(choose(state, "gamma:1")).toBe(state)
     expect(choose(know(state, [later], ["alpha:1", "gamma:1"]), "gamma:1").chosen).toBe("gamma:1")
   })

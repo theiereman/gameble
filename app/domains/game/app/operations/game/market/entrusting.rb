@@ -13,13 +13,7 @@ module Game
         Success(card_season_ids.to_h { |card_season_id| [ card_season_id, settings.entrustment(rarities.fetch(card_season_id)) ] })
       end
 
-      def copies_within_cap(lines, values, cap_left)
-        lines.map do |card_season_id, copies|
-          fits = [ copies, cap_left / values.fetch(card_season_id) ].min
-          cap_left -= fits * values.fetch(card_season_id)
-          fits
-        end
-      end
+      def copies_within_cap(lines, values, cap_left) = CapFit.copies(lines, values, cap_left)
 
       def entrust(player_id, quantities, holdings, values, settings, now:)
         move(player_id, holdings, given: quantities, gained: {}, released: {}, now:)

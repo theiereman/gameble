@@ -55,6 +55,8 @@ class Market::WantedChoicesControllerTest < ActionDispatch::IntegrationTest
       -> { Game::Market::ArchiveDeposit.sum(:quantity) } ], &)
   end
 
+  def drawn_totals = JSON.parse(css_select("form#wanted-table").first["data-wanted-table-totals-value"])
+
   def line_of(card) = ".wanted-line[data-ref='#{ref(card)}']"
 
   test "a visitor is sent home from the step and its validation" do
@@ -63,6 +65,29 @@ class Market::WantedChoicesControllerTest < ActionDispatch::IntegrationTest
 
     post market_wanted_choices_path(locale: :fr), params: { selection: selection(@epic) }
     assert_redirected_to home_path(locale: :fr)
+  end
+
+  test "the preview sends the totals of the choices posted, as the validation would apply them, and writes nothing" do
+    fund!(@player, 1_000)
+    sign_in(@player)
+
+    assert_no_difference [ -> { Game::Market::LedgerEntry.count }, -> { Game::Holding.sum(:quantity) } ] do
+      get market_wanted_choices_preview_path(locale: :fr), params: { selection: selection(@epic, @rare),
+        lines: { "0" => line(@epic, "auction", price: "1 000", hours: "24"), "1" => line(@rare, "entrust") } }
+    end
+
+    assert_response :success
+    totals = response.parsed_body
+    commission = Game::Market::AuctionMath.commission(1_000, @settings.commission_basis_points)
+    assert_equal [ 1, 1_000, commission, 1_000 - commission ], totals.values_at("listed", "listedGross", "listedCommission", "listedAmount")
+    assert_equal [ 1, @settings.entrustment(:rare) ], totals.values_at("entrusted", "now")
+    assert_no_match(/#{@order.token}/, response.body)
+  end
+
+  test "a visitor gets no preview" do
+    get market_wanted_choices_preview_path(locale: :fr, selection: selection(@epic))
+
+    assert_response :unauthorized
   end
 
   test "the eleventh validation of a minute is throttled back to the step" do
@@ -111,6 +136,7 @@ class Market::WantedChoicesControllerTest < ActionDispatch::IntegrationTest
 
   test "the table draws each line, best order first, with two choices, the sale room, no order token nor database id, and a GET writes nothing" do
     Game::Market::EditionPrice.create!(card_season_id: @epic.id, average: 1_000, sales_used: 5)
+    fund!(@player, 1_000)
     sign_in(@player)
 
     assert_no_difference [ -> { Game::Market::LedgerEntry.count }, -> { Game::Holding.sum(:quantity) } ] do
@@ -118,10 +144,11 @@ class Market::WantedChoicesControllerTest < ActionDispatch::IntegrationTest
     end
 
     assert_response :success
-    assert_select "form#wanted-table[data-controller=wanted-table][data-wanted-table-focus-value=market-wanted-heading][data-wanted-table-sale-room-value='5']"
+    assert_select "form#wanted-table[data-controller=wanted-table][data-wanted-table-focus-value=market-wanted-heading][data-wanted-table-preview-url-value=?]", market_wanted_choices_preview_path(locale: :fr)
+    assert_equal({ "now" => 0, "entrusted" => 0, "listed" => 3, "overSlots" => 0 }, drawn_totals.slice("now", "entrusted", "listed", "overSlots"))
     assert_select "#market-wanted-heading[tabindex='-1']", /3 cartes que d'autres joueurs veulent/
     assert_equal [ ref(@epic), ref(@legendary), ref(@rare) ], css_select(".wanted-line").map { it["data-ref"] }
-    assert_select "#wanted-line-0[data-orders='900'][data-average='1000'][data-value='150'][data-minimum='223'][data-stamp='50'][data-title=?]", "Portal"
+    assert_select "#wanted-line-0[data-ref=?]", ref(@epic)
     assert_select ".wanted-line[data-direct], .wanted-line[data-changed], .wanted-line--changed", false
     assert_select "input[name='lines[0][ref]'][value=?]", ref(@epic)
     assert_select "#wanted-line-0-choice[role=radiogroup][aria-label=?]", "Portal, épique, saison 1 : votre choix"
@@ -129,11 +156,11 @@ class Market::WantedChoicesControllerTest < ActionDispatch::IntegrationTest
     assert_select "#wanted-line-0-choice input[value=entrust][aria-label=?]", "Confier, 150 PiCoins"
     assert_select "#wanted-line-0-choice input[value=auction][aria-describedby=wanted-line-0-auction-note]"
     assert_select "#wanted-line-0 .wanted-line__figure .picoin-amount__figure", "900"
-    assert_select "#wanted-line-1[data-orders=''] .wanted-line__none", "Aucun ordre"
+    assert_select "#wanted-line-1 .wanted-line__none", "Aucun ordre"
     assert_select "input[name*='[orders]'], input[value=order]", false
     assert_no_match(/#{@order.token}/, response.body)
-    assert_select ".wanted-line [id$='-choice'] input[checked]", false
-    assert_select ".wanted-auction[hidden] input[disabled]", minimum: 1
+    assert_select ".wanted-line [id$='-choice'] input[value=auction][checked]", 3
+    assert_select ".wanted-auction[hidden]", false
     assert_select "[data-wanted-dock-target=slots][hidden]", ""
     assert_select "button[type=submit]", "VALIDER LES 3 CHOIX"
     assert_select "button[type=button][aria-haspopup=dialog][aria-describedby=wanted-not-returned]", "TOUT CONFIER QUAND MÊME"
@@ -142,15 +169,16 @@ class Market::WantedChoicesControllerTest < ActionDispatch::IntegrationTest
     assert_no_match(/lines\[\d\]\[card_season_id\]|value="#{@epic.id}"/, response.body)
   end
 
-  test "a line hands its script every price that would back its auction, best first" do
+  test "a line opens its auction at the lowest price that would back it" do
     fund!(@seeker, 2_000)
     order!(@seeker, @epic, 1_000)
+    fund!(@player, 1_000)
     sign_in(@player)
 
     get new_market_wanted_choice_path(locale: :fr, selection: selection(@epic))
 
     assert_response :success
-    assert_select "#wanted-line-0[data-orders='1000,900']"
+    assert_select "#wanted-line-0-start[value=?]", "900"
     assert_select "#wanted-line-0 .wanted-line__figure .picoin-amount__figure", /1.000/
     assert_select "#wanted-line-0 .wanted-line__none", false
   end
@@ -246,7 +274,7 @@ class Market::WantedChoicesControllerTest < ActionDispatch::IntegrationTest
     end
 
     assert_response :unprocessable_content
-    assert_select "form#wanted-table[data-wanted-table-sale-room-value='1']"
+    assert_equal 2, drawn_totals["overSlots"]
     slots = "Tous vos emplacements de vente sont pris : une vente terminée, annulée ou retirée en libère un."
     assert_select "#{line_of(@epic)} .wanted-line__refusal", false
     assert_select "#{line_of(@rare)} .wanted-line__refusal", slots
@@ -259,19 +287,20 @@ class Market::WantedChoicesControllerTest < ActionDispatch::IntegrationTest
 
   test "the sale room counts a bought slot and never falls under zero" do
     5.times { listing!(seller: @player, card_season: @rare) }
+    fund!(@player, 5_000)
     sign_in(@player)
 
     get new_market_wanted_choice_path(locale: :fr, selection: selection(@epic))
-    assert_select "form#wanted-table[data-wanted-table-sale-room-value='0']"
+    assert_select "#wanted-line-0-choice input[value=entrust][checked]"
 
     fund!(@player, 500)
     Game::BuySlot.new.call(player: @player, kind: :sale, slot: 6, settings_token: @settings.token).value!
     get new_market_wanted_choice_path(locale: :fr, selection: selection(@epic))
-    assert_select "form#wanted-table[data-wanted-table-sale-room-value='1']"
+    assert_select "#wanted-line-0-choice input[value=auction][checked]"
 
     2.times { listing!(seller: @player, card_season: @rare) }
     get new_market_wanted_choice_path(locale: :fr, selection: selection(@epic))
-    assert_select "form#wanted-table[data-wanted-table-sale-room-value='0']"
+    assert_select "#wanted-line-0-choice input[value=entrust][checked]"
   end
 
   test "a stale settings version redraws the table and keeps the choices" do

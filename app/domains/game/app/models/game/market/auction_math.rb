@@ -5,6 +5,8 @@ module Game
 
       def self.commission(price, basis_points) = price * basis_points / BASIS_POINTS
 
+      def self.received(price, basis_points) = price - commission(price, basis_points)
+
       def self.increment(amount, basis_points) = (amount * basis_points).ceildiv(BASIS_POINTS)
 
       def self.displayed_price(highest:, second:, starting_price:, basis_points:)

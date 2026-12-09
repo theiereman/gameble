@@ -16,13 +16,9 @@ class Game::Market::AuctionMathTest < ActiveSupport::TestCase
     end
   end
 
-  test "every row of the shared fixture gives the same commission and amount received as on the client" do
-    JSON.parse(file_fixture("listing_amounts.json").read).each do |row|
-      commission = Game::Market::AuctionMath.commission(row["price"].to_i, row["basisPoints"])
-
-      assert_equal row["commission"].to_i, commission, row.inspect
-      assert_equal row["received"].to_i, row["price"].to_i - commission, row.inspect
-    end
+  test "the amount received is the price less the commission" do
+    assert_equal 1_170, Game::Market::AuctionMath.received(1_300, 1_000)
+    assert_equal 1_299, Game::Market::AuctionMath.received(1_299, 0)
   end
 
   test "the increment is the percentage rounded up to a whole PiCoin" do

@@ -21,18 +21,19 @@ module MarketSalesHelper
 
   WHOLE_DAYS_FROM_HOURS = 48
 
-  def sale_root_data(open:, basis_points:, increment:, available:)
+  def sale_root_data(open:, available:, figures:)
     { controller: "listing-form", action: "#{screen_actions("listing-form", SALE_ACTIONS)} #{SALE_SUBMIT_ACTION}",
-      listing_form_locale_value: I18n.locale, listing_form_basis_points_value: basis_points, listing_form_increment_value: increment, listing_form_open_value: open,
-      listing_form_available_value: available,
+      listing_form_locale_value: I18n.locale, listing_form_preview_url_value: market_sale_preview_path, listing_form_figures_value: figures.to_h,
+      listing_form_open_value: open, listing_form_available_value: available,
       listing_form_strings_value: screen_strings("market.sales.strings") }
       .merge(screen_outlets("listing-form", SALE_ACTIONS.keys))
   end
 
   def sale_edition_data(copy, settings, orders: [])
     rarity = copy.card.rarity.to_sym
+    minimum = settings.minimum_price(rarity)
     { ref: copy.ref, title: copy.card.title, rarity:, rarity_name: sale_rarity_name(rarity), season: copy.card.season_number,
-      free: copy.free, minimum: settings.minimum_price(rarity), stamp: settings.stamp(rarity), orders: orders.join(",") }
+      free: copy.free, minimum:, stamp: settings.stamp(rarity), start: Game::Market::SalePreview.prefilled_start(orders, minimum).to_s }
   end
 
   def sale_stamp_short_text(missing)

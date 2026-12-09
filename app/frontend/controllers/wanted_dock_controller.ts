@@ -72,7 +72,7 @@ export default class WantedDockController extends Controller<HTMLElement> {
     writeHidden(this.listedPartTarget, sums.listed === 0)
     writeText(this.listedCountTarget, t(strings.listed, { count: sums.listed }))
     drawAmount(this.listedGrossTarget, sums.listedGross, forms)
-    drawAmount(this.listedCommissionTarget, sums.listedGross - sums.listedAmount, forms)
+    drawAmount(this.listedCommissionTarget, sums.listedCommission, forms)
     drawAmount(this.listedAmountTarget, sums.listedAmount, forms)
     writeHidden(this.stampPartTarget, sums.stamps === 0)
     drawAmount(this.stampsTarget, sums.stamps, forms)

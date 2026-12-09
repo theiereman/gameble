@@ -42,8 +42,10 @@ Rails.application.routes.draw do
     post "market/entrust" => "market/entrustments#create", as: :market_entrustments
     # The entrusting screen's second step: what to do with each wanted copy set apart, the copies named in the address.
     get "market/entrust/wanted" => "market/wanted_choices#new", as: :new_market_wanted_choice
+    get "market/entrust/wanted/preview" => "market/wanted_choices#preview", as: :market_wanted_choices_preview, defaults: { format: :json }
     post "market/entrust/wanted" => "market/wanted_choices#create", as: :market_wanted_choices
     get "market/sell" => "market/sales#new", as: :new_market_sale
+    get "market/sell/preview" => "market/sales#preview", as: :market_sale_preview, defaults: { format: :json }
     get "market/sell/cards/:slug" => "market/sales#new", as: :new_market_card_sale
     post "market/sell" => "market/sales#create", as: :market_sales
     # One listing, read by its token.

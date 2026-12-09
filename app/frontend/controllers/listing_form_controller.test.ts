@@ -19,10 +19,36 @@ const STRINGS = JSON.stringify({
   step: "Step %{step} of 2",
 }).replaceAll('"', "&quot;")
 
-const cell = (ref: string, orders = ""): string => `
+const cell = (ref: string, start = ""): string => `
   <div data-listing-form-target="cell" data-ref="${ref}" data-title="${ref}" data-rarity="rare" data-rarity-name="rare" data-season="1"
-      data-free="1" data-minimum="78" data-stamp="20" data-orders="${orders}"></div>
-  ${orders ? `<template data-listing-form-target="ordersTemplate" data-ref="${ref}"><p class="sale-orders">2 buy orders</p></template>` : ""}`
+      data-free="1" data-minimum="78" data-stamp="20" data-start="${start}"></div>
+  ${start ? `<template data-listing-form-target="ordersTemplate" data-ref="${ref}"><p class="sale-orders">2 buy orders</p></template>` : ""}`
+
+const NO_FIGURES = { commission: null, received: null, opening: null, left: [] }
+
+// What the server answers for the starting prices the tests type, for the edition holding orders at 400 and 300.
+const ANSWERS: Record<string, object> = {
+  "300": { commission: 30, received: 270, opening: 315, left: [] },
+  "350": { commission: 35, received: 315, opening: 350, left: [300] },
+  "360": { commission: 36, received: 324, opening: 360, left: [300] },
+}
+
+const asked: URL[] = []
+
+function answerFigures(): void {
+  asked.length = 0
+  vi.stubGlobal("fetch", async (url: string) => {
+    const address = new URL(url, "https://gameble.test")
+    asked.push(address)
+    const figures = ANSWERS[address.searchParams.get("starting_price") ?? ""] ?? NO_FIGURES
+    return { ok: true, json: async () => figures }
+  })
+}
+
+const FIGURES_ATTRIBUTE = JSON.stringify({ commission: 30, received: 270, opening: 315, left: [] }).replaceAll(
+  '"',
+  "&quot;",
+)
 
 const SLOT_OFFER = "https://gameble.test/en/slots/sales/11"
 
@@ -36,12 +62,12 @@ type Page = { chosen?: string; slotsFull?: boolean }
 // A div stands for the form: happy-dom hands Stimulus a proxied form element its targets never match.
 const markup = ({ chosen = "", slotsFull = false }: Page): string => `
   <div id="listing-form" data-controller="listing-form" data-action="submit->listing-form#submit"
-      data-listing-form-locale-value="en" data-listing-form-basis-points-value="1000" data-listing-form-increment-value="500" data-listing-form-open-value="true"
+      data-listing-form-locale-value="en" data-listing-form-preview-url-value="/en/market/sell/preview" data-listing-form-figures-value="${FIGURES_ATTRIBUTE}" data-listing-form-open-value="true"
       data-listing-form-available-value="500" data-listing-form-strings-value="${STRINGS}"
       data-listing-form-listing-fields-outlet="#listing-form [data-controller~='listing-fields']"
       data-listing-form-listing-summary-outlet="#listing-form [data-controller~='listing-summary']">
     <input type="hidden" name="ref" value="${chosen}" data-listing-form-target="ref">
-    ${cell("alpha:1", "400,300")}${cell("beta:1")}
+    ${cell("alpha:1", "300")}${cell("beta:1")}
     <div class="sale-fields" data-controller="listing-fields">
       <input name="starting_price" value="" data-listing-fields-target="start" data-listing-form-target="start">
       <div data-listing-fields-target="ordersSlot" data-ref=""></div>
@@ -90,9 +116,14 @@ function submit(): Event {
   return event
 }
 
-afterEach(() => {
-  application.stop()
+beforeEach(answerFigures)
+
+afterEach(async () => {
   vi.useRealTimers()
+  document.body.replaceChildren()
+  await new Promise((resolve) => setTimeout(resolve, 0))
+  application.stop()
+  vi.unstubAllGlobals()
 })
 
 function typeStart(value: string): void {
@@ -160,44 +191,67 @@ describe("the slot offer standing for the listing button", () => {
 describe("orders turning into bids", () => {
   beforeEach(() => mount())
 
-  it("draws the orders block, prefills the start at the lowest order and says where the auction starts", () => {
+  it("draws the orders block, prefills the start the server gave and says where the auction starts", async () => {
     choose("alpha:1")
 
     expect(target("ordersSlot").textContent).toBe("2 buy orders")
     expect((target("start") as HTMLInputElement).value).toBe("300")
-    expect(target("openingLine").textContent).toBe("With these orders, the auction starts at 315, led by a buy order.")
+    await vi.waitFor(() =>
+      expect(target("openingLine").textContent).toBe(
+        "With these orders, the auction starts at 315, led by a buy order.",
+      ),
+    )
+    expect(asked.at(-1)?.searchParams.get("ref")).toBe("alpha:1")
     expect(target("leftLine").hidden).toBe(true)
   })
 
-  it("follows the typed start and names the orders it leaves open", () => {
+  it("asks the server for the typed start once the typing rests, and names the orders it leaves open", async () => {
     choose("alpha:1")
-    typeStart("350")
+    await vi.waitFor(() => expect(asked).toHaveLength(1))
 
+    typeStart("3")
+    typeStart("35")
+    typeStart("350")
+    expect(asked).toHaveLength(1)
+
+    await vi.waitFor(() => expect(target("leftLine").textContent).toBe("The order at 300 stays open."))
+    expect(asked).toHaveLength(2)
+    expect(asked[1].searchParams.get("starting_price")).toBe("350")
     expect(target("openingLine").textContent).toBe("With these orders, the auction starts at 350, led by a buy order.")
-    expect(target("leftLine").textContent).toBe("The order at 300 stays open.")
   })
 
-  it("posts the opening lines to the status region once, after the typing stops, and only when they changed", () => {
+  it("keeps the last figures while a newer answer is on its way", async () => {
     choose("alpha:1")
+    await vi.waitFor(() => expect(target("openingLine").hidden).toBe(false))
+
+    typeStart("350")
+
+    expect(target("openingLine").hidden).toBe(false)
+    expect(target("openingLine").textContent).toBe("With these orders, the auction starts at 315, led by a buy order.")
+  })
+
+  it("posts the opening lines to the status region once, after the typing stops, and only when they changed", async () => {
+    choose("alpha:1")
+    await vi.waitFor(() => expect(asked).toHaveLength(1))
     vi.useFakeTimers()
-    const posts = new MutationObserver(() => {})
-    posts.observe(target("status"), { childList: true })
+    const posts: MutationRecord[] = []
+    new MutationObserver((records) => posts.push(...records)).observe(target("status"), { childList: true })
 
     for (const value of ["35", "350", "360"]) {
       typeStart(value)
-      vi.advanceTimersByTime(LIVE_DELAY / 2 - 50)
+      await vi.advanceTimersByTimeAsync(50)
     }
-    expect(posts.takeRecords()).toHaveLength(0)
+    expect(posts).toHaveLength(0)
 
-    vi.advanceTimersByTime(LIVE_DELAY)
-    expect(posts.takeRecords()).toHaveLength(1)
+    await vi.advanceTimersByTimeAsync(LIVE_DELAY + 500)
+    expect(posts).toHaveLength(1)
     expect(target("status").textContent).toBe(
       "With these orders, the auction starts at 360, led by a buy order. The order at 300 stays open.",
     )
 
     typeStart("360")
-    vi.advanceTimersByTime(1000)
-    expect(posts.takeRecords()).toHaveLength(0)
+    await vi.advanceTimersByTimeAsync(1000)
+    expect(posts).toHaveLength(1)
   })
 
   it("says nothing for an edition without orders", () => {

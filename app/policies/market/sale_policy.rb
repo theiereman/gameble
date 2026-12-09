@@ -3,5 +3,7 @@ module Market
     def new? = true
 
     def create? = player?
+
+    def preview? = player?
   end
 end

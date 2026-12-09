@@ -3,6 +3,7 @@ import type { Rarity } from "../lib/card_types"
 import {
   back,
   choose,
+  figured,
   know,
   layoutAsked,
   refusal,
@@ -12,8 +13,10 @@ import {
   validate,
   type Edition,
   type Field,
+  type Figures,
   type ListingState,
 } from "../lib/listing_form"
+import { FiguresFeed } from "../lib/figures_feed"
 import { PHONE_QUERY, layoutFor } from "../lib/entrust_layout"
 import {
   fieldsViewOf,
@@ -41,7 +44,7 @@ function editionFrom(element: HTMLElement): Edition {
     free: Number(data.free),
     minimum: Number(data.minimum),
     stamp: Number(data.stamp),
-    orders: data.orders ? data.orders.split(",").map(Number) : [],
+    start: data.start ? Number(data.start) : null,
   }
 }
 
@@ -49,8 +52,8 @@ export default class ListingFormController extends Controller<HTMLFormElement> {
   static targets = ["cell", "edition", "ref", "priceTemplate", "ordersTemplate", "start", "duration", "step"]
   static values = {
     locale: String,
-    basisPoints: Number,
-    increment: Number,
+    previewUrl: String,
+    figures: Object,
     open: Boolean,
     available: Number,
     strings: Object,
@@ -68,8 +71,8 @@ export default class ListingFormController extends Controller<HTMLFormElement> {
   declare readonly hasStepTarget: boolean
   declare readonly stepTarget: HTMLElement
   declare readonly localeValue: string
-  declare readonly basisPointsValue: number
-  declare readonly incrementValue: number
+  declare readonly previewUrlValue: string
+  declare readonly figuresValue: Figures
   declare readonly openValue: boolean
   declare readonly availableValue: number
   declare readonly stringsValue: ListingStrings
@@ -86,10 +89,16 @@ export default class ListingFormController extends Controller<HTMLFormElement> {
   private media?: MediaQueryList
   private arrived: HTMLElement[] = []
   private cellsChanged = false
+  private feed?: FiguresFeed<Figures>
+  private asked = ""
 
   connect(): void {
     this.arrived = []
     this.state = this.startFromMarkup()
+    this.asked = this.questionOf(this.state)
+    this.feed = new FiguresFeed<Figures>(this.previewUrlValue, (figures) => {
+      if (this.state) this.apply(figured(this.state, figures))
+    })
     this.watchLayout()
     this.render()
   }
@@ -97,6 +106,8 @@ export default class ListingFormController extends Controller<HTMLFormElement> {
   disconnect(): void {
     this.media?.removeEventListener("change", this.layoutChanged)
     this.media = undefined
+    this.feed?.stop()
+    this.feed = undefined
     this.state = undefined
   }
 
@@ -161,10 +172,26 @@ export default class ListingFormController extends Controller<HTMLFormElement> {
 
   private apply(next: ListingState, then?: () => void): void {
     if (next !== this.state) {
+      const before = this.state
       this.state = next
       this.render()
+      this.askFigures(before, next)
     }
     then?.()
+  }
+
+  // The server works the figures out: a new edition is asked at once, a price being typed once it rests.
+  private askFigures(before: ListingState | undefined, next: ListingState): void {
+    const question = this.questionOf(next)
+    if (question === this.asked) return
+    this.asked = question
+    if (next.chosen === null) return
+    const params = new URLSearchParams({ ref: next.chosen, starting_price: next.start })
+    this.feed?.ask(params, before?.chosen !== next.chosen)
+  }
+
+  private questionOf(state: ListingState): string {
+    return `${state.chosen ?? ""}|${state.start}`
   }
 
   private readonly layoutChanged = (): void => {
@@ -203,7 +230,7 @@ export default class ListingFormController extends Controller<HTMLFormElement> {
     const duration = this.durationTargets.find((radio) => radio.checked)?.value ?? ""
     const typed = { start: this.startTarget.value, duration }
     const loaded = cells.map((cell) => cell.dataset.ref ?? "")
-    return start(editions, this.basisPointsValue, typed, chosen, "wide", loaded, this.incrementValue)
+    return start(editions, typed, chosen, "wide", loaded, chosen === null ? null : this.figuresValue)
   }
 
   private forms(): Forms {
