@@ -39,6 +39,14 @@ class BoostersControllerTest < ActionDispatch::IntegrationTest
     css_select("#{ROOT} template[data-booster-target=market]").first
   end
 
+  def card_template_parts
+    Nokogiri::HTML5.fragment(css_select("#{ROOT} template[data-booster-stage-target=card]").first.inner_html)
+  end
+
+  def card_actions
+    card_template_parts.css(".booster-card__action[data-market]")
+  end
+
   def held_templates
     css_select("#{ROOT} template[data-booster-target=held]").to_h { [ it["data-reserve"], it ] }
   end
@@ -240,6 +248,9 @@ class BoostersControllerTest < ActionDispatch::IntegrationTest
     assert_equal %w[epic legendary rare], market.attributes.keys.grep(/\Adata-minimum-price-/).map { it.delete_prefix("data-minimum-price-") }.sort
     assert_equal settings.minimum_price(:rare).to_s, market["data-minimum-price-rare"]
     assert_equal settings.entrustment(:common).to_s, market["data-entrustment-common"]
+    assert_equal %w[entrust sell], card_actions.map { it["data-market"] }
+    assert_equal "rare epic legendary", card_actions.find { it["data-market"] == "sell" }["data-tiers"]
+    assert_nil card_actions.find { it["data-market"] == "entrust" }["data-tiers"]
   end
 
   test "with the market closed the root carries no market" do
@@ -249,6 +260,8 @@ class BoostersControllerTest < ActionDispatch::IntegrationTest
     get booster_path(locale: :en)
 
     assert_nil market_template
+    assert_empty card_actions
+    assert_equal 1, card_template_parts.css(".booster-card__repost").size
   end
 
   test "in JSON, a player gets the bank alone, as the root's values carry it, and nothing is written" do

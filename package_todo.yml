@@ -2554,7 +2554,6 @@ app/domains/game:
     - test/models/player_stream_test.rb
     - test/support/alt_signal_seeds.rb
     - test/support/game_packs.rb
-    - test/system/booster_reserves_test.rb
   "::Game::PlayerState":
     violations:
     - privacy
@@ -3295,7 +3294,6 @@ app/domains/market:
     - test/support/lock_races.rb
     - test/support/market_listings.rb
     - test/support/market_sales.rb
-    - test/system/booster_test.rb
     - test/system/market_confier_wanted_test.rb
     - test/system/market_listing_test.rb
     - test/system/market_sales_test.rb
