@@ -1,8 +1,19 @@
+// @vitest-environment happy-dom
 import { describe, expect, it } from "vitest"
-import { formatLocalTime, isLocalTimeStyle } from "./local_time"
+import { formatLocalTime, isLocalTimeStyle, type LocalTimePatterns, pagePatterns } from "./local_time"
 
-const paris = { locale: "fr", timeZone: "Europe/Paris" }
-const newYork = { locale: "fr", timeZone: "America/New_York" }
+const french: LocalTimePatterns = {
+  clock: "%{hour}h%{minute}",
+  withDay: "%{day} à %{clock}",
+  withWeekday: "%{day} à %{clock}",
+}
+const english: LocalTimePatterns = {
+  clock: "%{hour}:%{minute}",
+  withDay: "%{day}, %{clock}",
+  withWeekday: "%{day} %{clock}",
+}
+const paris = { locale: "fr", timeZone: "Europe/Paris", patterns: french }
+const newYork = { locale: "fr", timeZone: "America/New_York", patterns: french }
 const nextDay = "2026-10-15T00:00:00Z"
 const nextWeek = "2026-10-19T00:00:00Z"
 
@@ -39,7 +50,25 @@ describe("formatLocalTime", () => {
 
   it("writes midnight as 00:00, and 00h00 in French", () => {
     expect(formatLocalTime(nextDay, "time", { locale: "en", timeZone: "UTC" })).toBe("00:00")
-    expect(formatLocalTime(nextDay, "datetime", { locale: "fr", timeZone: "UTC" })).toBe("15 oct. à 00h00")
+    expect(formatLocalTime(nextDay, "datetime", { locale: "fr", timeZone: "UTC", patterns: french })).toBe(
+      "15 oct. à 00h00",
+    )
+  })
+
+  it("writes the English page's patterns as Intl does", () => {
+    const options = { locale: "en", timeZone: "Europe/Paris", patterns: english }
+
+    expect(formatLocalTime(nextDay, "datetime", options)).toBe("Oct 15, 02:00")
+    expect(formatLocalTime(nextWeek, "weekday-time", options)).toBe("Monday 02:00")
+  })
+
+  it("reads the patterns the server puts on the page", () => {
+    const root = document.createElement("html")
+    expect(pagePatterns(root)).toBeUndefined()
+
+    Object.assign(root.dataset, { localTimeClock: "a", localTimeWithDay: "b", localTimeWithWeekday: "c" })
+
+    expect(pagePatterns(root)).toEqual({ clock: "a", withDay: "b", withWeekday: "c" })
   })
 
   it("gives nothing for an instant or a zone it cannot read", () => {

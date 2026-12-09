@@ -6182,3 +6182,7 @@ en:
   welcomes:
     seen:
       throttled: Too many attempts in a minute. Try again in a moment.
+  local_time:
+    clock: "%{hour}:%{minute}"
+    with_day: "%{day}, %{clock}"
+    with_weekday: "%{day} %{clock}"

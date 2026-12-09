@@ -9,7 +9,7 @@ import {
   failureMessage,
   nextExportAt,
 } from "../lib/data_export"
-import { formatLocalTime } from "../lib/local_time"
+import { formatLocalTime, pagePatterns } from "../lib/local_time"
 
 export default class extends Controller<HTMLFormElement> {
   static targets = ["error", "download", "lastExport", "time", "nextExport", "nextTime"]
@@ -137,7 +137,9 @@ export default class extends Controller<HTMLFormElement> {
 
   private showTime(line: HTMLElement, time: HTMLTimeElement, at: Date): void {
     time.dateTime = at.toISOString()
-    time.textContent = formatLocalTime(at, "date-time-year", { locale: document.documentElement.lang }) ?? time.dateTime
+    time.textContent =
+      formatLocalTime(at, "date-time-year", { locale: document.documentElement.lang, patterns: pagePatterns() }) ??
+      time.dateTime
     line.hidden = false
   }
 }

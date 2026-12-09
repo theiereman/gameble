@@ -21,14 +21,14 @@ import { cardHref } from "./booster_page"
 import type { BoosterRenderHost } from "./booster_render_host"
 import { renderCelebrations } from "./booster_render_celebration"
 import { t } from "./i18n"
-import { formatLocalTime } from "./local_time"
+import { formatLocalTime, pagePatterns } from "./local_time"
 import { motionReduced } from "./motion"
 import type { OpeningCard } from "./opening"
 
 type Clock = Readonly<{ clock: string; spoken: string }>
 
 const localTime = (iso: string): string =>
-  formatLocalTime(iso, "datetime", { locale: document.documentElement.lang }) ?? iso
+  formatLocalTime(iso, "datetime", { locale: document.documentElement.lang, patterns: pagePatterns() }) ?? iso
 
 export class BoosterRenderer {
   private bannerKey: number | null = null

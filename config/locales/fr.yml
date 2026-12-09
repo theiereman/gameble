@@ -5935,3 +5935,7 @@ fr:
   welcomes:
     seen:
       throttled: "Trop de tentatives en une minute. Réessayez dans un instant."
+  local_time:
+    clock: "%{hour}h%{minute}"
+    with_day: "%{day} à %{clock}"
+    with_weekday: "%{day} à %{clock}"
