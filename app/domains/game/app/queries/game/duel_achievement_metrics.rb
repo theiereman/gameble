@@ -15,13 +15,6 @@ module Game
        WHERE duel.state = 'finished' AND duel.mode <> 'practice' AND duel.rules_version >= #{DuelRules::V2::VERSION} AND seat.player_id = :player_id
     SQL
 
-    RECIPES_WON_SQL = <<~SQL.squish.freeze
-      SELECT COUNT(DISTINCT deck.recipe) FROM #{FINISHED_DUEL}
-        JOIN game_decks AS deck ON deck.token = seat.deck_token AND deck.recipe IS NOT NULL
-       WHERE duel.state = 'finished' AND duel.mode <> 'practice' AND duel.rules_version >= #{DuelRules::V2::VERSION}
-         AND seat.player_id = :player_id AND duel.result = seat.role
-    SQL
-
     HITS_SQL = <<~SQL.squish.freeze
       SELECT (CASE shot.shooter WHEN 'challenger' THEN duel.challenger_cards ELSE duel.opponent_cards END -> shot.card_index ->> 'card_season_id')::bigint,
              (CASE shot.shooter WHEN 'challenger' THEN duel.opponent_cards ELSE duel.challenger_cards END -> shot.target_index ->> 'card_season_id')::bigint,
@@ -39,8 +32,7 @@ module Game
       duels_won: "SELECT COUNT(*) FROM #{OWN_WINS}",
       shutout_duels: "SELECT COUNT(*) FROM #{OWN_FOUGHT_WINS} AND #{OWN_LIFE} = #{STARTING_LIFE}",
       last_life_wins: "SELECT COUNT(*) FROM #{OWN_FOUGHT_WINS} AND #{OWN_LIFE} = 1",
-      distinct_duel_opponents: OPPONENTS_SQL,
-      distinct_recipes_won: RECIPES_WON_SQL
+      distinct_duel_opponents: OPPONENTS_SQL
     }.freeze
 
     def self.common_beats_legendary_shots(player)

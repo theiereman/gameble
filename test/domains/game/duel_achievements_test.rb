@@ -18,18 +18,13 @@ class Game::DuelAchievementsTest < ActiveSupport::TestCase
 
   def cards(card_season_id) = [ { card_season_id:, attack: 5, defence: 3 } ]
 
-  def recipe_deck(player, recipe)
-    Game::Deck.create!(player_id: player.id, token: SecureRandom.hex(8), name: "#{recipe} #{SecureRandom.hex(2)}", recipe:)
-  end
-
   # A finished duel between the two; `lives` are the final lives of the challenger and the opponent, the challenger shooting first.
-  def finished_duel(challenger: @lea, opponent: @hugo, result: "challenger", lives: [ 5, 0 ], ending: "ko", version: 2, mode: "deferred",
-    challenger_deck: nil, hits: [])
+  def finished_duel(challenger: @lea, opponent: @hugo, result: "challenger", lives: [ 5, 0 ], ending: "ko", version: 2, mode: "deferred", hits: [])
     duel = Game::Duel.create!(state: "challenged", rules_version: version, mode:, shot_days: (1 if mode == "deferred" && version == 2),
       challenger_cards: cards(@challenger_card), opponent_cards: cards(@opponent_card))
     duel.update_columns(state: "finished", result:, ending:, ended_at: Time.current, started_at: Time.current, first_caller: "challenger", challenger_draw_order: [ 1 ], opponent_draw_order: [ 1 ],
       shooter: (version == 2 ? "challenger" : nil), challenger_life: lives.first, opponent_life: lives.last)
-    Game::DuelSeat.create!(duel:, role: "challenger", player_id: challenger.id, status: "left", deck_token: challenger_deck&.token)
+    Game::DuelSeat.create!(duel:, role: "challenger", player_id: challenger.id, status: "left")
     Game::DuelSeat.create!(duel:, role: "opponent", player_id: opponent.id, status: "left")
     hits.each.with_index(1) { |shooter, number| shot(duel, number, shooter) }
     duel
@@ -40,16 +35,15 @@ class Game::DuelAchievementsTest < ActiveSupport::TestCase
       challenger_life_after: 5, opponent_life_after: 5)
   end
 
-  test "the catalogue lists the ten duel achievements with their thresholds, and the metrics they read" do
+  test "the catalogue lists the nine duel achievements with their thresholds, and the metrics they read" do
     expected = [
       [ :first_dispute_settled_amicably, :duels_finished, 1 ], [ :competitive_advantage_observed, :duels_won, 1 ],
       [ :dominant_position, :duels_won, 10 ], [ :abuse_of_dominant_position, :duels_won, 50 ], [ :de_facto_monopoly, :duels_won, 100 ],
       [ :valuation_error, :common_beats_legendary_shots, 1 ], [ :merger_by_absorption, :shutout_duels, 1 ],
-      [ :settled_at_the_margin, :last_life_wins, 1 ], [ :client_base_diversification, :distinct_duel_opponents, 5 ],
-      [ :certified_versatility, :distinct_recipes_won, 3 ]
+      [ :settled_at_the_margin, :last_life_wins, 1 ], [ :client_base_diversification, :distinct_duel_opponents, 5 ]
     ]
 
-    assert_equal expected, Game::Achievements::CATALOGUE.last(10).map { [ it.key, it.metric, it.threshold ] }
+    assert_equal expected, Game::Achievements::CATALOGUE.last(9).map { [ it.key, it.metric, it.threshold ] }
     assert expected.all? { Game::AchievementProgress::METRICS.include?(it[1]) }
     assert_equal Game::Achievements::CATALOGUE, Game::Achievements.offered
   end
@@ -123,20 +117,6 @@ class Game::DuelAchievementsTest < ActiveSupport::TestCase
     Game::DuelShot.update_all(hit: true)
     Catalog::CardSeason.where(id: @opponent_card).update_all(rarity: COMMON)
     assert_equal 0, progress(:common_beats_legendary_shots)
-  end
-
-  test "the game decks won with count once per recipe, a deck with no recipe and a loss count for none" do
-    finished_duel(challenger_deck: recipe_deck(@lea, "stars"))
-    finished_duel(challenger_deck: recipe_deck(@lea, "stars"))
-    finished_duel(challenger_deck: recipe_deck(@lea, nil))
-    finished_duel(result: "opponent", challenger_deck: recipe_deck(@lea, "cults"))
-
-    assert_equal 1, progress(:distinct_recipes_won)
-
-    finished_duel(challenger_deck: recipe_deck(@lea, "cults"))
-    finished_duel(challenger_deck: recipe_deck(@lea, "balanced"))
-
-    assert_equal 3, progress(:distinct_recipes_won)
   end
 
   test "a finished duel runs an achievement job for both seats" do

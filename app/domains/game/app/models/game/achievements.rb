@@ -88,8 +88,7 @@ module Game
       Achievement.new(:valuation_error, :common_beats_legendary_shots, 1),
       Achievement.new(:merger_by_absorption, :shutout_duels, 1),
       Achievement.new(:settled_at_the_margin, :last_life_wins, 1),
-      Achievement.new(:client_base_diversification, :distinct_duel_opponents, 5),
-      Achievement.new(:certified_versatility, :distinct_recipes_won, Deck::RECIPES.size)
+      Achievement.new(:client_base_diversification, :distinct_duel_opponents, 5)
     ].freeze
 
     BY_KEY = CATALOGUE.index_by { it.key.to_s }.freeze
