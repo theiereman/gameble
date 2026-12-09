@@ -5629,6 +5629,8 @@ en:
       separator: or
       title: Sign in
   release_notes:
+    view:
+      throttled: Too many attempts in a minute. Try again in a moment.
     all: "All release notes"
     index:
       empty: "No release notes yet."
@@ -6154,3 +6156,6 @@ en:
       text: What you changed will be lost, and %{name}'s proposal will come back as
         it was.
       title: Discard the changes?
+  welcomes:
+    seen:
+      throttled: Too many attempts in a minute. Try again in a moment.

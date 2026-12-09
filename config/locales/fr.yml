@@ -126,6 +126,8 @@ fr:
         loading: "Chargement des options de connexion…"
         signing_in: "Connexion en cours…"
   release_notes:
+    view:
+      throttled: "Trop de tentatives en une minute. Réessayez dans un instant."
     all: "Toutes les notes de version"
     index:
       empty: "Aucune note de version pour l'instant."
@@ -5907,3 +5909,6 @@ fr:
       stale_batch: "La saison sur laquelle cette passe a commencé a été publiée depuis, officier. Ses cartes en réserve sont jetées : lance un nouvel import."
       not_completed: "Seule une passe d'import terminée ou promue peut être recalculée, officier."
       already_published: "Les cartes de cette passe sont déjà publiées dans une saison, officier. Lance un nouvel import pour remplir le prochain brouillon."
+  welcomes:
+    seen:
+      throttled: "Trop de tentatives en une minute. Réessayez dans un instant."

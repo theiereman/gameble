@@ -190,6 +190,8 @@ Rails.application.routes.draw do
     resource :daily_bonus, path: "daily-bonus", only: :create
     post "goal-rewards/:week" => "goal_rewards#create", as: :goal_reward, constraints: { week: /\d{4}-\d{2}-\d{2}/ }
     resource :welcome, only: :destroy
+    # The hub says its welcome panel is on screen, which closes the welcome for good.
+    post "welcome/seen" => "welcomes#seen", as: :welcome_seen
     # Closing the red announcement banner: remembered for the player, or in a cookie for a visitor.
     post "announcements/:token/dismissal" => "announcement_dismissals#create", as: :announcement_dismissal,
       constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
@@ -289,6 +291,9 @@ Rails.application.routes.draw do
     get "how-it-works" => "pages#how_it_works", as: :how_it_works
     # Every release note players were shown, newest first, as the hub's dialog draws them.
     get "release-notes" => "release_notes#index", as: :release_notes
+    # The release note dialog or sheet says it is on screen, which marks the note seen by the player.
+    post "release-notes/:token/view" => "release_notes#view", as: :release_note_view,
+      constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
 
     # Staff only: moderators and administrators.
     get "back-office" => "back_office/dashboard#show", as: :back_office

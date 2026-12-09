@@ -1,5 +1,5 @@
 <% content_for :title, t("release_notes.kicker") %>
-<div class="release-note-sheet">
+<div class="release-note-sheet" data-controller="seen" data-seen-url-value="<%= release_note_view_path(token: @release_note.token) %>">
   <%= render "release_notes/kicker", note: @release_note %>
   <%= render ReleaseNoteComponent.of(@release_note) %>
   <p class="release-note-sheet__foot" data-controller="bridge--sheet-close">

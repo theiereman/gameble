@@ -19,7 +19,7 @@ class PagesController < ApplicationController
     @goal_reward = Game::GoalRewardStatus.call(current_player)
     @achievements = Game::AchievementBoard.summary(current_player)
     load_showcase if @season
-    load_one_time_panels unless prefetch?
+    load_one_time_panels
     @collection = collection if @season
     @goals = Game::GoalNeeds.call(current_player)
     @live_strip = LiveStream.strip_items
@@ -105,17 +105,9 @@ class PagesController < ApplicationController
       nil
     end
 
-    # Turbo shows a prefetched page only if the link is then clicked.
     def load_one_time_panels
       @welcome = current_player.welcome_pending
-      Accounts::CloseWelcomeJob.perform_later(current_player.id) if @welcome
-      load_release_note unless @welcome
-    end
-
-    # Shown once: seen as soon as the hub shows it, in a dialog or, in the app, by opening its sheet.
-    def load_release_note
-      @release_note = Accounts::ReleaseNotes.unseen_by(current_player, running: running_release)
-      Accounts::SeeReleaseNoteJob.perform_later(current_player.id, @release_note.id) if @release_note
+      @release_note = Accounts::ReleaseNotes.unseen_by(current_player, running: running_release) unless @welcome
     end
 
     def load_showcase

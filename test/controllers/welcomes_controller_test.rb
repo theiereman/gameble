@@ -2,14 +2,11 @@ require "test_helper"
 require_relative "../support/steam_sign_in"
 
 class WelcomesControllerTest < ActionDispatch::IntegrationTest
-  include ActiveJob::TestHelper
   include SteamSignIn
 
   STEAM_ID = "76561197960287930".freeze
 
   def new_player = Accounts::Player.find_by!(steam_id: STEAM_ID)
-
-  def close_jobs = enqueued_jobs.select { it["job_class"] == "Accounts::CloseWelcomeJob" }
 
   def sign_up(origin: "/fr")
     sign_in_new_player(STEAM_ID, origin:)
@@ -37,10 +34,11 @@ class WelcomesControllerTest < ActionDispatch::IntegrationTest
     assert_select "#hub-title[tabindex='-1']"
     assert_select "#welcome-panel [style]", 0
     assert_no_match(/["\/=]#{new_player.id}["\/&]/, css_select("#welcome-panel").sole.to_html)
-    assert_equal 1, close_jobs.size
+    assert_select "#welcome-panel[data-controller='welcome seen'][data-seen-url-value='/fr/welcome/seen']"
     assert new_player.welcome_pending, "the hub GET wrote nothing"
 
-    perform_enqueued_jobs
+    post welcome_seen_path(locale: :fr), as: :json
+    assert_response :no_content
     assert_not new_player.welcome_pending
 
     get home_path(locale: :fr)
@@ -55,7 +53,7 @@ class WelcomesControllerTest < ActionDispatch::IntegrationTest
     assert_select "meta[name='turbo-prefetch'][content='false']"
     assert_select "[data-turbo-permanent]#welcome-panel"
 
-    perform_enqueued_jobs
+    new_player.update_columns(welcome_pending: false)
     get home_path(locale: :fr)
     assert_select "meta[name='turbo-prefetch']", count: 0
   end
@@ -75,6 +73,22 @@ class WelcomesControllerTest < ActionDispatch::IntegrationTest
     assert_not new_player.welcome_pending
     follow_redirect!
     assert_select "#welcome-panel", 0
+  end
+
+  test "a welcome seen twice is closed once and answers no content both times" do
+    sign_up
+
+    2.times do
+      post welcome_seen_path(locale: :fr), as: :json
+      assert_response :no_content
+    end
+    assert_not new_player.welcome_pending
+  end
+
+  test "a visitor's welcome view is refused and closes nothing" do
+    post welcome_seen_path(locale: :fr), as: :json
+
+    assert_response :unauthorized
   end
 
   test "a visitor cannot close a welcome" do
