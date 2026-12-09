@@ -90,13 +90,6 @@ namespace :game do
     puts "game:backfill_exchanges_tabs: #{players} player(s) now open the exchanges on the friends tab"
   end
 
-  desc "Runs Game::BackfillAvatarChoices now: every player's avatar choices counted from the events already published; idempotent"
-  task backfill_avatar_choices: :environment do
-    players = Game::BackfillAvatarChoices.new.call.value!
-
-    puts "game:backfill_avatar_choices: #{players} player(s) now hold their avatar choice count"
-  end
-
   desc "Ends every open version-1 duel with no result and no capsule: a challenge lapses, a duel under way is cancelled; idempotent"
   task end_version_one_duels: :environment do
     open = Game::Duel.where(rules_version: Game::DuelRules::VERSION, state: %w[challenged active]).pluck(:token)

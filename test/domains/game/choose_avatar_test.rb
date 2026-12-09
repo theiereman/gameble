@@ -25,18 +25,6 @@ class Game::ChooseAvatarTest < ActiveSupport::TestCase
     assert_equal [ { player_id: @player.id, avatar: "novice" } ], events.map(&:data)
   end
 
-  def choices(player = @player) = Game::PlayerState.where(player_id: player.id).pick(:avatar_choices)
-
-  test "each choice, a repeated one included, counts once on the player's state" do
-    Game::AchievementUnlock.record(@other.id, "first_booster", Time.current)
-    choose("novice")
-    choose("novice")
-    choose("novice", player: @other)
-
-    assert_equal 2, choices
-    assert_equal 1, choices(@other)
-  end
-
   test "an unclaimed achievement unlocks its avatar too" do
     Game::AchievementUnlock.record(@player.id, "first_epic", Time.current, claimed: false)
 

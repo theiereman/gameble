@@ -27,7 +27,7 @@ module Game
 
     def store(player, avatar)
       PlayerState.insert({ player_id: player.id }, unique_by: :player_id)
-      PlayerState.where(player_id: player.id).update_all([ "active_avatar = ?, avatar_choices = avatar_choices + 1, updated_at = ?", (avatar.key unless avatar.default?), Time.current ])
+      PlayerState.where(player_id: player.id).update_all(active_avatar: (avatar.key unless avatar.default?), updated_at: Time.current)
     end
   end
 end
