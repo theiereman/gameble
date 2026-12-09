@@ -34,7 +34,7 @@ module Game
     end
 
     def self.listed(player)
-      Market::Listing.open_now.where(seller_id: player.id).group(:card_season_id).select(:card_season_id, Arel.sql("COUNT(*) AS copies"))
+      MarketPort.open_listing_copies(player)
     end
     private_class_method :listed
   end

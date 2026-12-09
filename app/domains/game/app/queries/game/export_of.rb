@@ -77,7 +77,7 @@ module Game
         decks: decks(player),
         duels: duels(player),
         ongoing_duels: ongoing_duels(player),
-        market: Market::ExportOf.call(player)
+        market: MarketPort.export_of(player)
       )
     end
 
