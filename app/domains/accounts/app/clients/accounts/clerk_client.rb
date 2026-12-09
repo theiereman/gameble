@@ -35,15 +35,23 @@ module Accounts
       end
 
       def jwk_for(kid, adapter)
-        @jwks_lock.synchronize do
-          fetch_jwks(adapter) if refetch_due?(kid)
-          raise Error, "Clerk's key list is unavailable" if @jwks.nil?
+        refresh_jwks(adapter) if claim_refresh(kid)
+        keys = @jwks_lock.synchronize { @jwks }
+        raise Error, "Clerk's key list is unavailable" if keys.nil?
 
-          @jwks[kid]
-        end
+        keys[kid]
       end
 
       private
+
+      def claim_refresh(kid)
+        @jwks_lock.synchronize do
+          next false unless refetch_due?(kid)
+
+          @jwks_attempted_at = Time.current
+          true
+        end
+      end
 
       def refetch_due?(kid)
         return true if @jwks_attempted_at.nil?
@@ -52,10 +60,12 @@ module Accounts
         @jwks.nil? || @jwks_fetched_at < JWKS_LIFETIME.ago || !@jwks.key?(kid)
       end
 
-      def fetch_jwks(adapter)
-        @jwks_attempted_at = Time.current
-        @jwks = adapter.jwks.select { it.is_a?(Hash) && it["kid"].is_a?(String) }.index_by { it["kid"] }
-        @jwks_fetched_at = Time.current
+      def refresh_jwks(adapter)
+        keys = adapter.jwks.select { it.is_a?(Hash) && it["kid"].is_a?(String) }.index_by { it["kid"] }
+        @jwks_lock.synchronize do
+          @jwks = keys
+          @jwks_fetched_at = Time.current
+        end
       end
     end
 

@@ -101,6 +101,29 @@ class Accounts::ClerkClientTest < ActiveSupport::TestCase
     assert_equal 2, @fake.jwks_calls
   end
 
+  test "a slow key list refresh does not hold back the sessions the cached keys verify" do
+    token = ClerkFake.session_token(user_id: "user_1")
+    client.verify_session(token)
+    started = Queue.new
+    release = Queue.new
+    @fake.define_singleton_method(:jwks) do
+      started << true
+      release.pop
+      super()
+    end
+
+    travel_to(61.minutes.from_now) do
+      refresh = Thread.new { client.verify_session(ClerkFake.session_token(user_id: "user_1")) }
+      started.pop
+      result = Timeout.timeout(5) { client.verify_session(ClerkFake.session_token(user_id: "user_1")) }
+      release << true
+      refresh.join
+
+      assert_predicate result, :success?
+      assert_predicate refresh.value, :success?
+    end
+  end
+
   test "an unreachable key list is clerk_unavailable" do
     @fake.unavailable = true
 
