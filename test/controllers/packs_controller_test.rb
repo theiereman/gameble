@@ -426,8 +426,8 @@ class PacksControllerTest < ActionDispatch::IntegrationTest
     # No database id: no id key, and the only integers are counts.
     assert_empty json_keys(body).grep(/\Aid\z|Id\z/)
     assert_equal [ *Array.new(5) { %w[cards.[].season cards.[].year] }.flatten, "bank.available", "bank.special", "bank.openable", "bank.nextPackSize", *%w[common uncommon rare epic legendary].map { "tierCountsBefore.#{it}" },
-      *Array.new(body["setTiers"].size) { %w[setTiers.[].required setTiers.[].held setTiers.[].total] }.flatten,
-      *Array.new(5) { %w[next.cards.[].season next.cards.[].year] }.flatten, *%w[common uncommon rare epic legendary].map { "next.tierCountsBefore.#{it}" } ],
+      *Array.new(body["setTiers"].size) { %w[setTiers.[].required setTiers.[].held setTiers.[].total] }.flatten
+ ],
       json_integers(body).map(&:first)
   end
 
@@ -709,15 +709,15 @@ class PacksControllerTest < ActionDispatch::IntegrationTest
     assert_response :ok
     assert_predicate chosen.reload, :opened?
     assert_equal chosen.token, body.dig("pack", "token")
-    held = body["next"]
-    assert_equal %w[pack cards tierCountsBefore], held.keys
-    assert_equal %w[token kind cardBack url revealUrl], held["pack"].keys
+    held = Nokogiri::HTML5.fragment(body["next"]).at_css("template[data-booster-target=held]")
+    assert_nil held["data-reserve"]
     assert_equal [ following.token, "regular", "/en/packs/#{following.token}", "/en/packs/#{following.token}/reveal", "standard" ],
-      held["pack"].values_at("token", "kind", "url", "revealUrl") + [ held.dig("pack", "cardBack", "key") ]
-    assert_equal body["cards"].first.keys, held["cards"].first.keys
-    assert_equal [ "portal" ] * 5, held["cards"].map { it["slug"] }
-    assert_equal [ false ] * 5, held["cards"].map { it["firstCopy"] }
-    assert_equal Game::HeldGames.by_rarity(player).transform_keys { Catalog::Rarity::TIERS.fetch(it).to_s }, held["tierCountsBefore"]
+      %w[token kind url reveal-url card-back].map { held["data-#{it}"] }
+    cards = Nokogiri::HTML5.fragment(held.inner_html).css("template[data-part=card]")
+    assert_equal [ "portal" ] * 5, cards.map { it["data-slug"] }
+    assert_equal [ "false" ] * 5, cards.map { it["data-first-copy"] }
+    assert_equal Game::HeldGames.by_rarity(player).transform_keys { Catalog::Rarity::TIERS.fetch(it).to_s }.transform_values(&:to_s).reject { |_, count| count == "0" },
+      Catalog::Rarity::TIERS.values.to_h { [ it.to_s, held["data-tier-count-#{it}"] ] }.reject { |_, count| count == "0" }
     assert_empty json_keys(body).grep(/\Aid\z|Id\z/)
   end
 

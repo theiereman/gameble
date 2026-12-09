@@ -6,11 +6,11 @@ import { reflectChange } from "../lib/booster_reflect"
 import { startingState } from "../lib/booster_start"
 import { AfterRender } from "../lib/booster_after_render"
 import { gameplayFor, type Gameplay } from "../lib/booster_gameplay"
-import type { BoosterMarket } from "../lib/booster_market"
+import { heldOfTemplates } from "../lib/booster_held_markup"
 import { BoosterFaces } from "../lib/booster_faces"
 import { LayoutWatch } from "../lib/booster_layout_watch"
 import { BoosterRenderer } from "../lib/booster_render"
-import { bankValuesOf, type BankValues } from "../lib/booster_markup"
+import { marketFrom } from "../lib/booster_markup"
 import type { BoosterStrings } from "../lib/booster_render_host"
 import { BoosterCountdown, browserCountdown } from "../lib/booster_countdown"
 import { swipeStores } from "../lib/booster_motion"
@@ -62,20 +62,20 @@ export class BoosterController extends Controller<HTMLElement> {
     "face",
     "setTier",
     "dailyCollected",
+    "bank",
+    "market",
+    "held",
   ]
   static values = {
     openUrl: String,
     reserve: String,
     cardUrl: String,
     repostUrl: String,
-    market: Object,
     bankUrl: String,
     delimiter: String,
     packSize: Number,
     season: Number,
     seasonName: String,
-    bank: Object,
-    held: Object,
     strings: Object,
   }
   static outlets = [
@@ -95,6 +95,10 @@ export class BoosterController extends Controller<HTMLElement> {
   declare readonly liveTarget: HTMLElement
   declare readonly announcementTarget: HTMLTemplateElement
   declare readonly rarityTargets: HTMLTemplateElement[]
+  declare readonly bankTarget: HTMLTemplateElement
+  declare readonly hasMarketTarget: boolean
+  declare readonly marketTarget: HTMLTemplateElement
+  declare readonly heldTargets: HTMLTemplateElement[]
   declare readonly hasPackTarget: boolean
   declare readonly packTarget: HTMLTemplateElement
   declare readonly cardTargets: HTMLTemplateElement[]
@@ -104,14 +108,11 @@ export class BoosterController extends Controller<HTMLElement> {
   declare readonly reserveValue: Reserve
   declare readonly cardUrlValue: string
   declare readonly repostUrlValue: string
-  declare readonly marketValue: BoosterMarket
   declare readonly bankUrlValue: string
   declare readonly delimiterValue: string
   declare readonly packSizeValue: number
   declare readonly seasonValue: number
   declare readonly seasonNameValue: string
-  declare bankValue: BankValues
-  declare heldValue: unknown
   declare readonly stringsValue: BoosterStrings
   declare readonly boosterInfoOutlets: BoosterInfoController[]
   declare readonly hasBoosterActionsOutlet: boolean
@@ -160,9 +161,9 @@ export class BoosterController extends Controller<HTMLElement> {
     this.faces.readFaces(this.faceTargets)
     this.assembleCollaborators()
     this.state = startingState({
-      bank: this.bankValue,
+      bank: this.bankTarget.dataset,
       reserve: this.reserveValue,
-      held: this.heldValue,
+      held: heldOfTemplates(this.heldTargets),
       pack: this.hasPackTarget ? this.packTarget.dataset : null,
       cards: this.cardTargets.map((card) => card.dataset),
       setTiers: this.setTierTargets.map((row) => row.dataset),
@@ -303,8 +304,6 @@ export class BoosterController extends Controller<HTMLElement> {
     const after = transition(before)
     if (after === before) return before
     this.state = after
-    if (after.bank !== before.bank) this.bankValue = bankValuesOf(after.bank)
-    if (after.held !== before.held) this.heldValue = after.held
     this.render()
     reflectChange(before, after, this.countdown, this.stringsValue.goalReached, () => {
       if (!this.timers.disposed) this.whenIdle()
@@ -353,7 +352,7 @@ export class BoosterController extends Controller<HTMLElement> {
       delimiter: this.delimiterValue,
       cardUrl: this.cardUrlValue,
       repostUrl: this.repostUrlValue,
-      market: this.marketValue,
+      market: marketFrom(this.hasMarketTarget ? this.marketTarget.dataset : null),
       state: () => this.state,
       rarityNames: () => this.faces.rarityNames,
       whenIdle: () => this.whenIdle(),

@@ -1,5 +1,6 @@
 import type { BoosterBank, BoosterPhase, HeldCapsules, Layout, Reserve } from "./booster_types"
-import { isHeld } from "./opening"
+import { heldFromHtml } from "./booster_held_markup"
+import type { HeldCapsule } from "./opening"
 import type { QueuedOpening } from "./opening_queue"
 
 export const RESERVES: readonly Reserve[] = ["standard", "special"]
@@ -44,12 +45,11 @@ export function heldSkippingQueued(
   )
 }
 
+const capsuleOf = (html: unknown): HeldCapsule | null => (typeof html === "string" ? heldFromHtml(html) : null)
+
 export function heldFrom(value: unknown): HeldCapsules {
   const record = isRecord(value) ? value : {}
-  return {
-    standard: isHeld(record.standard) ? record.standard : null,
-    special: isHeld(record.special) ? record.special : null,
-  }
+  return { standard: capsuleOf(record.standard), special: capsuleOf(record.special) }
 }
 
 export type BankAnswer = Readonly<{ bank: BoosterBank; held: HeldCapsules | null }>

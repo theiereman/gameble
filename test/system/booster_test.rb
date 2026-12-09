@@ -381,7 +381,7 @@ class BoosterTest < ApplicationSystemTestCase
     page.evaluate_async_script(<<~JS)
       const done = arguments[0]
       const root = document.querySelector(".booster")
-      root.dataset.boosterHeldValue = "{}"
+      root.querySelectorAll("template[data-booster-target=held]").forEach((held) => held.remove())
       root.removeAttribute("data-controller")
       setTimeout(() => {
         root.dataset.controller = "booster"

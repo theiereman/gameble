@@ -1,24 +1,24 @@
 import { start, type BoosterState, type Reserve } from "./booster"
-import { heldFrom } from "./booster_bank"
-import { bankFrom, openedFrom, type BankValues, type Dataset } from "./booster_markup"
+import type { HeldCapsules } from "./booster_types"
+import { bankFrom, openedFrom, type Dataset } from "./booster_markup"
 import { celebrationRemembered, readLayout } from "./booster_page"
 import { loadOpened, loadQueue } from "./opening_queue"
 
 export type ServerMarkup = Readonly<{
-  bank: BankValues
+  bank: Dataset
   reserve: Reserve
-  held: unknown
+  held: HeldCapsules
   pack: Dataset | null
   cards: readonly Dataset[]
   setTiers: readonly Dataset[]
 }>
 
-export function startingState({ bank: bankValues, reserve, held, pack, cards, setTiers }: ServerMarkup): BoosterState {
-  const bank = bankFrom(bankValues)
+export function startingState({ bank: bankData, reserve, held, pack, cards, setTiers }: ServerMarkup): BoosterState {
+  const bank = bankFrom(bankData)
   return start({
     bank,
     reserve,
-    held: heldFrom(held),
+    held,
     confirming: loadQueue(),
     openedTokens: loadOpened(),
     opened: openedFrom({ pack, cards, setTiers, bank }),

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { bankFrom, bankValuesOf, cardFrom, openedFrom, setTierFrom, thresholdsFrom } from "./booster_markup"
+import { bankFrom, cardFrom, marketFrom, openedFrom, setTierFrom, thresholdsFrom } from "./booster_markup"
 
 const BANK = {
   available: 2,
@@ -13,12 +13,27 @@ const BANK = {
   nextSpecialSize: 3,
 }
 
+const BANK_DATA = {
+  available: "2",
+  special: "1",
+  openable: "3",
+  reserveFull: "false",
+  nextSpecialKind: "bonus",
+  nextAvailableAt: "2026-10-26T12:00:00.000Z",
+  serverTime: "2026-10-26T11:00:00.000Z",
+  nextPackSize: "5",
+  nextSpecialSize: "3",
+}
+
 describe("bankFrom", () => {
-  it("reads the bank from the root's values, an empty time and a zero size as none", () => {
-    expect(bankFrom(BANK)).toEqual(BANK)
-    expect(bankFrom({ ...BANK, available: 0, nextAvailableAt: "", nextPackSize: 0, nextSpecialSize: 0 })).toEqual({
+  it("reads the bank from its element's data, an absent time and a zero size as none", () => {
+    expect(bankFrom(BANK_DATA)).toEqual(BANK)
+    const { nextAvailableAt: _time, nextSpecialKind: _kind, ...rest } = BANK_DATA
+    expect(bankFrom({ ...rest, available: "0", reserveFull: "true", nextPackSize: "0", nextSpecialSize: "" })).toEqual({
       ...BANK,
       available: 0,
+      reserveFull: true,
+      nextSpecialKind: null,
       nextAvailableAt: null,
       nextPackSize: null,
       nextSpecialSize: null,
@@ -26,11 +41,27 @@ describe("bankFrom", () => {
   })
 })
 
-describe("bankValuesOf", () => {
-  it("writes the bank back as the root's values, so a restored page starts from it", () => {
-    expect(bankValuesOf(bankFrom(BANK))).toEqual(BANK)
-    const none = { ...BANK, nextSpecialKind: "", nextAvailableAt: "", nextPackSize: 0, nextSpecialSize: 0 }
-    expect(bankValuesOf(bankFrom(none))).toEqual(none)
+describe("marketFrom", () => {
+  it("reads what a quick entrust or sale posts, and nothing when the market is closed", () => {
+    expect(marketFrom(null)).toEqual({})
+    expect(
+      marketFrom({
+        entrustUrl: "/en/market/entrustments",
+        sellUrl: "/en/market/sales",
+        settings: "token",
+        duration: "24",
+        entrustmentCommon: "1",
+        entrustmentRare: "20",
+        minimumPriceRare: "50",
+      }),
+    ).toEqual({
+      entrustUrl: "/en/market/entrustments",
+      sellUrl: "/en/market/sales",
+      settings: "token",
+      duration: 24,
+      entrustment: { common: 1, rare: 20 },
+      minimumPrice: { rare: 50 },
+    })
   })
 })
 
@@ -115,7 +146,7 @@ describe("openedFrom", () => {
           url: "/v",
         },
       ],
-      bank: bankFrom(BANK),
+      bank: bankFrom(BANK_DATA),
     })
     expect(opened?.pack).toEqual({ ...pack, cardBack: { key: "standard", urls: null } })
     expect(opened?.cards.map((each) => each.slug)).toEqual(["portal", "portal"])
@@ -137,7 +168,7 @@ describe("openedFrom", () => {
   it("reads the sizes of the pack's back, and none when one is missing", () => {
     const sizes = { cardBackS: "/s.png", cardBackM: "/m.png", cardBackXl: "/xl.png" }
     const open = (dataset: Record<string, string>) =>
-      openedFrom({ pack: { ...pack, ...dataset }, cards: [card], setTiers: [], bank: bankFrom(BANK) })
+      openedFrom({ pack: { ...pack, ...dataset }, cards: [card], setTiers: [], bank: bankFrom(BANK_DATA) })
 
     expect(open({ cardBack: "set-theme-rpg", ...sizes })?.pack.cardBack).toEqual({
       key: "set-theme-rpg",
@@ -148,7 +179,7 @@ describe("openedFrom", () => {
 
   it("reads the season the pack's back wore, and none when the attribute is missing or not a season", () => {
     const open = (dataset: Record<string, string>) =>
-      openedFrom({ pack: { ...pack, ...dataset }, cards: [card], setTiers: [], bank: bankFrom(BANK) })
+      openedFrom({ pack: { ...pack, ...dataset }, cards: [card], setTiers: [], bank: bankFrom(BANK_DATA) })
 
     expect(open({ cardBack: "set-theme-rpg", cardBackSeason: "2" })?.pack.cardBack.season).toBe(2)
     expect(open({ cardBack: "set-theme-rpg" })?.pack.cardBack.season).toBeUndefined()
@@ -156,7 +187,7 @@ describe("openedFrom", () => {
   })
 
   it("is none without a pack or a card", () => {
-    expect(openedFrom({ pack: null, cards: [card], setTiers: [], bank: bankFrom(BANK) })).toBeNull()
-    expect(openedFrom({ pack, cards: [], setTiers: [], bank: bankFrom(BANK) })).toBeNull()
+    expect(openedFrom({ pack: null, cards: [card], setTiers: [], bank: bankFrom(BANK_DATA) })).toBeNull()
+    expect(openedFrom({ pack, cards: [], setTiers: [], bank: bankFrom(BANK_DATA) })).toBeNull()
   })
 })

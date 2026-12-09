@@ -20,7 +20,10 @@ module PacksHelper
   end
 
   def pack_card_back_data(pack)
-    back = pack_card_back(pack)
+    card_back_data(pack_card_back(pack))
+  end
+
+  def card_back_data(back)
     back[:urls].transform_keys { :"card_back_#{it}" }.merge(card_back: back[:key], card_back_season: back[:season])
   end
 
@@ -38,12 +41,16 @@ module PacksHelper
       tierCountsBefore: tier_counts_json(Game::HeldGames.by_rarity_before_opening(player, pack)),
       setTiers: pack_set_tiers(pack),
       goalsReached: goals_reached,
-      next: held_pack_after_json(pack, player:, now:)
+      next: held_pack_after_html(pack, player:, now:)
     }
   end
 
   def pack_cards_json(cards, first_copies, goals:)
     cards.zip(first_copies).map { |card, first_copy| pack_card_json(card, goals.goals_for(card.card_id), first_copy:) }
+  end
+
+  def tier_count_data(counts)
+    counts.transform_keys { :"tier_count_#{it}" }
   end
 
   def tier_counts_json(counts)
