@@ -1,11 +1,12 @@
 module Game
   class FeedEntry < ApplicationRecord
     self.table_name = "game_feed_entries"
+    self.ignored_columns += %w[moves]
 
     NOTABLE_TIER = 4
     DISCOVERY_TIER = 3
 
-    KINDS = %w[pull discovery trade repost set verdict sale duel_stats].freeze
+    KINDS = %w[pull discovery trade repost set verdict sale].freeze
 
     RECORD_COMPLETION_SQL = <<~SQL.squish.freeze
       WITH reached AS (

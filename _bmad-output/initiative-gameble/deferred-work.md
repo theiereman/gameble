@@ -820,3 +820,9 @@
 - source_plan: `_bmad-output/initiative-gameble/epic-menu-themes/story-refactor-sweep-plan.md`
   summary: The menu theme picker was never tried in the native apps, where its sheet is its own document.
   evidence: the root's `data-menu-theme` is kept in step with each rendered page and with the `gameble:menu-theme-chosen` event; whether the page under a native modal sheet takes the new colours is unverified. Settle it on a device, with the native release checklist.
+
+## Deferred from: build of story-the-contract-release-after-the-beta-plan (2026-12-09)
+
+- source_plan: `_bmad-output/initiative-gameble/epic-duel-beta-rewards-record-and-release/story-the-contract-release-after-the-beta-plan.md`
+  summary: Drop `game_duels.practice`, `game_duels.bot_archetype` (with `game_duels_bot_archetype_check`) and `game_feed_entries.moves` in the next contract release, once a release whose `Game::Duel` and `Game::FeedEntry` carry them in `ignored_columns` is deployed; each drop is then a plain `remove_column` under `safety_assured`, and no check needs replacing (`game_duels_version_2_shape_check` already names neither column, and the `duel_stats` checks that named `moves` are gone).
+  evidence: `v1.4.9`'s models load every column and, with `partial_inserts` off under `load_defaults 8.1`, `Duel.create!` and `FeedEntry.create!` (`record_repost`) insert them; Kamal boots the new container (`db:prepare` in its entrypoint) while the old one still serves, so dropping the columns in the same release breaks the old container's challenges and reposts until the switch.

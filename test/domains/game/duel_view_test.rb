@@ -153,7 +153,7 @@ class Game::DuelViewTest < ActiveSupport::TestCase
     duel.save!
 
     seen = nil
-    assert_no_queries_match(/INSERT|UPDATE|DELETE/i) { seen = Game::DuelView.for(Game::Duel.find(duel.id), seat) }
+    assert_no_queries_match(/\b(INSERT|UPDATE|DELETE)\b/i) { seen = Game::DuelView.for(Game::Duel.find(duel.id), seat) }
     assert_equal [ [ 1, :challenger, :challenger, 20 ] ], seen.rounds.map { [ it.number, it.caller, it.winner, it.margin ] }
     assert_equal [ 1, 20, [ portal ], [ common ] ], [ seen.mine.score, seen.mine.margin, seen.mine.played, seen.theirs.played ]
   end

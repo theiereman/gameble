@@ -1,6 +1,7 @@
 module Game
   class Duel < ApplicationRecord
     self.table_name = "game_duels"
+    self.ignored_columns += %w[practice bot_archetype]
 
     has_secure_token :token, length: 24
 
