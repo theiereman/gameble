@@ -80,11 +80,6 @@
 
 /* ---- Top bar status: "Cartes uniques : 87 / 16 480" and its bar ---- */
 
-/* The status keeps its width; the screen title gives way (ellipsis). */
-.top-bar--status .top-bar__end {
-  flex-shrink: 0;
-}
-
 /* A button: it opens the rarity legend, as the rarity counter does. */
 .collection-status {
   display: flex;

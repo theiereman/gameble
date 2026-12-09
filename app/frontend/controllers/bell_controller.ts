@@ -1,14 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
-import {
-  bellStorage,
-  dismissibleKeys,
-  hiddenLines,
-  keysToSend,
-  linesSeenHere,
-  sendRead,
-  takeLegacySeen,
-  type BellLine,
-} from "../lib/bell"
+import { dismissibleKeys, hiddenLines, keysToSend, linesSeenHere, sendRead, type BellLine } from "../lib/bell"
 import { csrfToken } from "../lib/booster_page"
 import { writeText } from "../lib/dom_writes"
 import { onGameble } from "../lib/events"
@@ -36,7 +27,6 @@ export default class extends Controller<HTMLElement> {
   private stopListening: Array<() => void> = []
 
   connect(): void {
-    this.markRead(takeLegacySeen(bellStorage(), this.ownerValue))
     this.stopListening = [
       onGameble("gameble:trades-updated", () => this.reload()),
       onGameble("gameble:friends-updated", () => this.reload()),
