@@ -167,10 +167,10 @@
                   <% end %>
                 </div>
               <% end %>
-              <% if detail.steam_reviews %>
+              <% if detail.reviews %>
                 <div class="card-detail__fact">
                   <dt><%= t("card_details.facts.steam_reviews") %></dt>
-                  <dd><%= card_detail_steam_reviews(detail.steam_reviews) %></dd>
+                  <dd><%= card_detail_reviews(detail.reviews) %></dd>
                 </div>
               <% end %>
             </dl>
