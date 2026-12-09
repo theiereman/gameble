@@ -90,6 +90,13 @@ namespace :game do
     puts "game:backfill_exchanges_tabs: #{players} player(s) now open the exchanges on the friends tab"
   end
 
+  desc "Runs Game::RecordPastAvatarChoicesJob now: every avatar choice already published gets its row, player by player; idempotent"
+  task backfill_avatar_choices: :environment do
+    Game::RecordPastAvatarChoicesJob.perform_now
+
+    puts "game:backfill_avatar_choices: done; any failure went to the error tracker, and a rerun records only what is missing"
+  end
+
   desc "Ends every open version-1 duel with no result and no capsule: a challenge lapses, a duel under way is cancelled; idempotent"
   task end_version_one_duels: :environment do
     open = Game::Duel.where(rules_version: Game::DuelRules::VERSION, state: %w[challenged active]).pluck(:token)
