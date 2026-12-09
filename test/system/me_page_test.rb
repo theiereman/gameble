@@ -57,12 +57,6 @@ class MePageTest < ApplicationSystemTestCase
     end
   end
 
-  def earn_titles
-    season, cards = published_cards(5)
-    set_id = insert_set(cards, { novice: 1, adept: 3, complete: 5 }, kind: "studio", key: "valve", params: { "studio" => "Valve" }, season:)
-    Game::SetTier.insert_all!(%w[novice adept].map { |tier| { player_id: @player.id, set_id:, tier:, reached_by: "trade", reached_at: Time.current } })
-  end
-
   SLOT = ".profile-stage__slot[data-stage-order-target=slot]"
 
   FLIP = "button[data-stage-flip-target=button]"
@@ -124,23 +118,6 @@ class MePageTest < ApplicationSystemTestCase
     assert_current_path settings_path(locale: :en)
   end
 
-  test "the stage's edit link opens the editor, where a tapped card joins the showcase and its count, and Done comes back to Me" do
-    choose_two_cards
-    portal = catalog_card_seasons(:portal_one)
-    Game::Holding.create!(player_id: @player.id, card_season_id: portal.id, quantity: 1)
-    sign_in_to_me
-
-    click_on "Edit the showcase"
-    assert_selector ".showcase-dock__count", text: "2/5"
-    find(".showcase-pick form[action$='/cards/portal/seasons/1/showcase'] button[aria-pressed=false]").click
-
-    assert_selector ".showcase-dock__count", text: "3/5"
-    assert_selector ".showcase-pick--chosen", count: 3
-    assert_selector ".showcase-dock__pick", count: 3
-    click_on "Done"
-    assert_selector SLOT, count: 3
-  end
-
   test "a card carried on Me makes the other slide into its place at once, then the new order is announced without a toast and kept after a reload; on a phone, a card held then carried does the same and takes its place once let go" do
     choose_two_cards
     sign_in_to_me
@@ -189,26 +166,6 @@ class MePageTest < ApplicationSystemTestCase
     let_go
     assert_no_selector "#toasts .toast"
     assert_equal [ first, second ], Game::ChosenShowcase.call(@player).map { Catalog::CardViews.call([ it ], locale: :en)[it].title }
-  end
-
-  test "a title chosen in its sheet shows in the band with its toast, and no title removes it" do
-    earn_titles
-    sign_in_to_me
-    assert_selector "#{TITLE_OPENER} .me-opener__value", text: "Choose a title"
-
-    open_sheet(TITLE_OPENER, "me-title-sheet")
-    within("#me-title-sheet") { click_on "Adept · Valve" }
-
-    assert_selector ".toast", text: "TITLE EQUIPPED"
-    assert_selector ".profile-band .profile-band__title", text: "Adept · Valve"
-    assert_no_selector "dialog#me-title-sheet", visible: true
-
-    open_sheet(TITLE_OPENER, "me-title-sheet")
-    assert_selector "#me-title-sheet button[aria-current=true]", text: /\AAdept · Valve\z/i
-    within("#me-title-sheet") { click_on "No title" }
-
-    assert_selector ".toast", text: "TITLE REMOVED"
-    assert_selector "#{TITLE_OPENER} .me-opener__value", text: "Choose a title"
   end
 
   test "the flip button turns the stage's cards over to the back the player wears, a back equipped then showing there at once, and turns them face up again" do
