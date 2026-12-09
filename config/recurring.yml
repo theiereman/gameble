@@ -104,8 +104,15 @@ refresh_alt_signals: &refresh_alt_signals
   queue: default
   schedule: every day at 12:40am
 
+# Steam rotates its CDN addresses: every published card's cover is read again each week, on the import queue.
+refresh_covers: &refresh_covers
+  class: Steam::RefreshCoversJob
+  queue: import
+  schedule: every sunday at 3am
+
 development:
   recover_stalled_imports: *recover_stalled_imports
+  refresh_covers: *refresh_covers
   sum_weekly_goal: *sum_weekly_goal
   broadcast_goal: *broadcast_goal
   expire_trades: *expire_trades
@@ -124,6 +131,7 @@ development:
 
 production:
   recover_stalled_imports: *recover_stalled_imports
+  refresh_covers: *refresh_covers
   sum_weekly_goal: *sum_weekly_goal
   broadcast_goal: *broadcast_goal
   expire_trades: *expire_trades
