@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import editor from "../../../test/frontend_fixtures/custom_set_editor.html?raw"
 import games from "../../../test/frontend_fixtures/custom_set_games.html?raw"
+import nextGames from "../../../test/frontend_fixtures/custom_set_games_page.html?raw"
+import { serverTemplate } from "../lib/server_html"
 import { useFakeTimers } from "../test/fake_timers"
 import { mount } from "../test/mount"
 import CustomSetEditorController from "./custom_set_editor_controller"
@@ -24,9 +26,8 @@ const settle = async () => {
 }
 
 function loadGames() {
-  const template = document.createElement("template")
-  template.innerHTML = games
-  frame().innerHTML = template.content.firstElementChild!.innerHTML
+  const answered = serverTemplate(games).content.firstElementChild!
+  frame().replaceChildren(...answered.childNodes)
 }
 
 function type(field: HTMLInputElement, value: string) {
@@ -126,18 +127,16 @@ describe("the custom set editor", () => {
   it("joins a next page of games to the one grid and takes the focus the link had", async () => {
     const grid = document.querySelector<HTMLElement>("ul.custom-set-editor__grid")!
     const before = grid.children.length
-    const page = document.createElement("ul")
-    page.setAttribute("data-custom-set-editor-target", "page")
-    page.innerHTML = grid.children[0].outerHTML.replace('data-key="portal"', 'data-key="next-game"')
+    const page = serverTemplate(nextGames).content.firstElementChild!
     ;(document.activeElement as HTMLElement | null)?.blur()
 
     frame().append(page)
     await settle()
 
     expect(document.querySelectorAll("ul.custom-set-editor__grid")).toHaveLength(1)
-    expect(grid.children.length).toBe(before + 1)
+    expect(grid.children.length).toBe(before + 2)
     expect(page.isConnected).toBe(false)
-    expect(document.activeElement?.closest(".custom-set-game")?.getAttribute("data-key")).toBe("next-game")
+    expect(document.activeElement?.closest(".custom-set-game")?.getAttribute("data-key")).toBe("board-2-48")
   })
 })
 

@@ -1,6 +1,6 @@
 <section id="annonce" class="market-listing" aria-labelledby="market-listing-heading" data-controller="annonce live-refresh" data-live-refresh-signal-value="listing-updated" data-action="annonce-field:typed-&gt;annonce#typed annonce-field:entered-&gt;annonce#entered annonce-field:retermed-&gt;annonce#retermed annonce-foot:raise-&gt;annonce#raise annonce-dialog:confirmed-&gt;annonce#confirmed listing-clock:ended-&gt;annonce#ended turbo:morph@document-&gt;annonce#morphed" data-annonce-locale-value="en" data-annonce-strings-value="{&quot;buttonBid&quot;:&quot;BID · %{amount}&quot;,&quot;buttonIdle&quot;:&quot;BID&quot;,&quot;buttonName&quot;:&quot;Bid, maximum %{amount} PiCoins&quot;,&quot;buttonRaise&quot;:&quot;RAISE · %{amount}&quot;,&quot;liveHold&quot;:&quot;%{amount} PiCoins will be held, then returned if another player does better.&quot;,&quot;liveRaise&quot;:&quot;%{amount} more PiCoins will be held. The price does not change.&quot;}" data-annonce-annonce-field-outlet="#annonce [data-controller~='annonce-field']" data-annonce-annonce-foot-outlet="#annonce [data-controller~='annonce-foot']" data-annonce-annonce-dialog-outlet="#annonce [data-controller~='annonce-dialog']" data-annonce-annonce-status-outlet="#annonce [data-controller~='annonce-status']">
   <p class="visually-hidden" role="status" aria-live="polite" data-controller="annonce-status"></p>
-  <div hidden="hidden" data-status-text="Price 80 PiCoins, leading Bob. Ends at 23:16 UTC." data-status-ends-at="TIME" data-status-bidder="false"></div>
+  <div hidden="hidden" data-status-text="Price 80 PiCoins, leading Bob. Ends at 14:00 UTC." data-status-ends-at="TIME" data-status-bidder="false"></div>
   <template data-annonce-target="notRecorded"><p class="market-bid__note">Your amount was not recorded.</p></template>
   <header class="market-listing__header">
     <p class="market-listing__kicker market-listing__kicker--rare">
@@ -81,11 +81,11 @@
   </div>
   <div class="market-listing__figure market-listing__figure--time" data-controller="listing-clock" data-listing-clock-seconds-value="SECONDS" data-listing-clock-days-template-value="%{days} d %{hours} h" data-listing-clock-hours-template-value="%{hours} h %{minutes}" data-listing-clock-minutes-template-value="%{minutes} min" data-listing-clock-under-template-value="under a minute" data-listing-clock-ended-template-value="ended">
     <p class="market-listing__label">ENDS IN</p>
-    <p class="market-listing__time" data-listing-clock-target="label">191 d 11 h</p>
+    <p class="market-listing__time" data-listing-clock-target="label">2 h 00</p>
 </div>  <div class="market-listing__timeline">
-      <progress class="market-listing__progress" max="8069" value="0" aria-hidden="true"></progress>
-    <p class="market-listing__start">Listed <time datetime="TIME" data-controller="local-time" data-local-time-style-value="datetime">2026-12-09 21:01 UTC</time></p>
-    <p class="market-listing__ends">Ends <time datetime="TIME" data-controller="local-time" data-local-time-style-value="datetime">2026-12-09 23:16 UTC</time></p>
+      <progress class="market-listing__progress" max="10800" value="3600" aria-hidden="true"></progress>
+    <p class="market-listing__start">Listed <time datetime="TIME" data-controller="local-time" data-local-time-style-value="datetime">2026-06-01 11:00 UTC</time></p>
+    <p class="market-listing__ends">Ends <time datetime="TIME" data-controller="local-time" data-local-time-style-value="datetime">2026-06-01 14:00 UTC</time></p>
   </div>
 </div>
 
@@ -164,7 +164,7 @@
   <ol class="market-history__lines">
       <li class="market-history__line market-history__line--created">
           <span class="market-history__text">Listed by <a class="player-name player-name--linked" href="/en/brothers/TOKEN">Alice</a></span>
-          <span class="market-history__time"><time datetime="TIME" data-controller="local-time" data-local-time-style-value="datetime">2026-12-09 21:01 UTC</time></span>
+          <span class="market-history__time"><time datetime="TIME" data-controller="local-time" data-local-time-style-value="datetime">2026-06-01 11:00 UTC</time></span>
       </li>
   </ol>
 </section>

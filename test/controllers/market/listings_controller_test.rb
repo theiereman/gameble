@@ -402,7 +402,7 @@ class Market::ListingsControllerTest < ActionDispatch::IntegrationTest
     rival = accounts_players(:moderator)
     rival.update_columns(persona_name: "Bob")
     reader = accounts_players(:administrator)
-    @listing.update_columns(leader_id: rival.id, leader_maximum: 90, current_price: 80)
+    @listing.update_columns(leader_id: rival.id, leader_maximum: 90, current_price: 80, created_at: 1.hour.ago, ends_at: 2.hours.from_now)
     Game::Market::Notice.record(player_id: reader.id, listing_id: @listing.id, kind: "outbid", other_player_id: rival.id, amount: 78)
     sign_in(reader)
     annonce

@@ -237,6 +237,7 @@ class CustomSetsControllerTest < ActionDispatch::IntegrationTest
     get_games(q: "seed", page: 2, frame: "custom-set-games-page-2")
     assert_select "turbo-frame#custom-set-games-page-2 > ul.custom-set-editor__grid[data-custom-set-editor-target=page]"
     assert_equal slugs.last(2), shown_games
+    assert_html_fixture "custom_set_games_page", "ul[data-custom-set-editor-target=page]"
     assert_select ".custom-set-editor__more", false
 
     get_games(state: "picked", games: slugs)

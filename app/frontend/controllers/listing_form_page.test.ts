@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import saleFilter from "../../../test/frontend_fixtures/sale_filter.html?raw"
 import filtered from "../../../test/frontend_fixtures/sale_results_filtered.html?raw"
 import saleForm from "../../../test/frontend_fixtures/sale_form.html?raw"
+import { serverTemplate } from "../lib/server_html"
 import { fakeFetch } from "../test/fake_fetch"
 import { useFakeTimers } from "../test/fake_timers"
 import { mount } from "../test/mount"
@@ -31,8 +33,8 @@ const received = () => document.querySelector(".sale-line--received .picoin-amou
 
 // What the filter form's GET answers into the results frame: the frame's content replaces the grid.
 function filterGrid() {
-  const inner = filtered.slice(filtered.indexOf(">") + 1, filtered.lastIndexOf("</turbo-frame>"))
-  document.querySelector("turbo-frame#sale-results")!.innerHTML = inner
+  const answered = serverTemplate(filtered).content.querySelector("turbo-frame#sale-results")!
+  document.querySelector("turbo-frame#sale-results")!.replaceChildren(...answered.childNodes)
 }
 
 const errors: string[] = []
@@ -91,7 +93,7 @@ describe("the sale page on the server's markup", () => {
   })
 
   it("reloads the grid through the filter form once the typing in the search pauses", async () => {
-    document.body.insertAdjacentHTML("beforeend", '<form id="sale-filter" data-turbo-frame="sale-results"></form>')
+    document.body.append(serverTemplate(saleFilter).content)
     let sent = 0
     document.querySelector("#sale-filter")!.addEventListener("submit", (event) => {
       event.preventDefault()

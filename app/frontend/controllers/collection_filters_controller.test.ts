@@ -1,7 +1,9 @@
 import type { Application } from "@hotwired/stimulus"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import libraryFilters from "../../../test/frontend_fixtures/library_filters.html?raw"
+import libraryResults from "../../../test/frontend_fixtures/library_results_filtered.html?raw"
 import marketFilters from "../../../test/frontend_fixtures/market_filters.html?raw"
+import { serverTemplate } from "../lib/server_html"
 import { useFakeTimers } from "../test/fake_timers"
 import { mount } from "../test/mount"
 import CollectionFiltersController from "./collection_filters_controller"
@@ -114,10 +116,7 @@ describe("the library filter row", () => {
   })
 
   it("copies the status of the reloaded grid into every filter sheet", () => {
-    document.body.insertAdjacentHTML(
-      "beforeend",
-      `<div id="collection-results"></div><p id="collection-results-status">3 cards shown.</p>`,
-    )
+    document.body.append(serverTemplate(libraryResults).content)
 
     const form = document.querySelector("form")!
     const controller = application.getControllerForElementAndIdentifier(
@@ -128,7 +127,7 @@ describe("the library filter row", () => {
 
     const statuses = document.querySelectorAll('[data-collection-filters-target="sheetStatus"]')
     expect(statuses.length).toBeGreaterThan(0)
-    for (const status of statuses) expect(status.textContent).toBe("3 cards shown.")
+    for (const status of statuses) expect(status.textContent).toBe("15 cards shown.")
   })
 })
 

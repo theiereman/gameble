@@ -734,6 +734,7 @@ class Market::SalesControllerTest < ActionDispatch::IntegrationTest
 
     get new_market_sale_path(locale: :en, ref: ref(@rare))
     assert_html_fixture "sale_form", "form#listing-form"
+    assert_html_fixture "sale_filter", "form#sale-filter"
 
     get new_market_sale_path(locale: :en, ref: ref(@rare), filter: { query: "", doubles: "1" })
     assert_html_fixture "sale_results_filtered", "turbo-frame#sale-results"
