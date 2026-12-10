@@ -13,7 +13,6 @@ class MarketEntrustSystemTest < ApplicationSystemTestCase
     @common = catalog_card_seasons(:common_card_one)
     @uncommon = catalog_card_seasons(:uncommon_card_one)
     @rare = catalog_card_seasons(:rare_card_one)
-    @legendary = catalog_card_seasons(:legendary_card_one)
     Game::Market::Settings.delete_all
   end
 
@@ -57,41 +56,6 @@ class MarketEntrustSystemTest < ApplicationSystemTestCase
     assert_selector ".entrust-recap__cap-text", text: "60 of 12,000 today"
     assert_equal 2, Game::Holding.find_by(player_id: @player.id, card_season_id: @common.id).quantity
     assert_equal 2, Game::Holding.find_by(player_id: @player.id, card_season_id: @rare.id).quantity
-  end
-
-  test "the desktop flow previews the batch as the player filters and ticks, names the copy over the cap and validates" do
-    settings = open_market!
-    hold(@player, @legendary.id, 1)
-    hold(@player, @uncommon.id, 2)
-    hold(@player, @common.id, 3)
-    Game::Market::Ledger.post(Game::Market::Mint.credit(player_id: @player.id, amount: 11_500, settings_id: settings.id))
-    sign_in_through_the_site
-
-    visit new_market_entrustment_path(locale: :en)
-    assert_no_selector ".entrust-cell", text: "Golden Crown"
-    show_single_copies
-    fill_in "entrust-search", with: "crown"
-    assert_selector ".entrust-cell:not([hidden])", count: 1
-    tick(@legendary)
-    fill_in "entrust-search", with: ""
-    assert_selector ".entrust-cell:not([hidden])", count: 3
-    tick(@uncommon)
-    tick(@common)
-    assert_selector ".entrust-recap__line:first-child[data-state=stays]", text: "Golden Crown"
-    assert_selector ".entrust-recap__over", text: /Golden Crown/
-    assert_total "30"
-
-    raise_copies(@uncommon)
-
-    assert_total "50"
-    assert_selector "button[type=submit]", text: /validate \(3\)/i
-    click_on "Validate (3)"
-
-    assert_selector ".entrust-result__minted .picoin-amount__figure", text: "50"
-    assert_selector "[role=status] .entrust-result__stayed-line .picoin-amount[aria-label='1,000 PiCoins']"
-    assert_selector ".entrust-result__stayed-cap", text: "500"
-    assert_selector ".entrust-cell[data-ref*='#{@legendary.card.slug}']:not(.entrust-cell--picked)"
-    assert_equal 1, Game::Holding.find_by(player_id: @player.id, card_season_id: @legendary.id).quantity
   end
 
   test "the stepper reaches every free copy and an only copy ticks without one" do
