@@ -41,7 +41,7 @@ class Game::DeckBuilderTest < ActiveSupport::TestCase
       assert_includes Game::DuelRules.in_force::DECK_SIZES, ids.size
       assert_operator cost(candidates, ids), :<=, Game::DuelRules.in_force.deck_budget
       assert_equal ids.size, fielded(candidates, ids).map(&:card_id).uniq.size
-      assert fielded(candidates, ids).all? { Game::DuelRules.in_force.game_deck_recipe(recipe).costs.cover?(it.cost) }
+      assert fielded(candidates, ids).all? { Game::DeckBuilder.rules.game_deck_recipe(recipe).costs.cover?(it.cost) }
     end
   end
 
