@@ -788,7 +788,7 @@ en:
           duration_long_hours: "Long auction (hours)"
           duration_medium_hours: "Medium auction (hours)"
           duration_short_hours: "Short auction (hours)"
-          feed_threshold_multiple: "Feed threshold (multiple of the average)"
+          feed_threshold_multiple: "Feed threshold (multiple of the rarity's minimum price)"
           increment_basis_points: "Minimum raise of a bid (%)"
           order_duration_days: "Duration of a buy order (days)"
           preselected_duration_hours: "Preselected auction duration (hours)"
@@ -810,7 +810,7 @@ en:
           slot_price_sale_9: "Sale slot 9 (PiCoins)"
           slot_price_sale_10: "Sale slot 10 (PiCoins)"
           soft_close_seconds: "Soft close (seconds)"
-          unusual_maximum_multiple: "Unusual maximum (multiple of the average)"
+          unusual_maximum_multiple: "Unusual maximum (multiple of the current price)"
         moments:
           auction_creation: "Applies from the next auction created."
           close: "Applies to the sales that close from now on."

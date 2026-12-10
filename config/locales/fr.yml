@@ -1140,7 +1140,7 @@ fr:
           duration_long_hours: "Enchère longue (heures)"
           duration_medium_hours: "Enchère moyenne (heures)"
           duration_short_hours: "Enchère courte (heures)"
-          feed_threshold_multiple: "Seuil du fil (multiple de la moyenne)"
+          feed_threshold_multiple: "Seuil du fil (multiple du prix minimum de la rareté)"
           increment_basis_points: "Surenchère minimale (%)"
           order_duration_days: "Durée d'un ordre d'achat (jours)"
           preselected_duration_hours: "Durée d'enchère présélectionnée (heures)"
@@ -1162,7 +1162,7 @@ fr:
           slot_price_sale_9: "Vente n° 9 (PiCoins)"
           slot_price_sale_10: "Vente n° 10 (PiCoins)"
           soft_close_seconds: "Prolongation de fin (secondes)"
-          unusual_maximum_multiple: "Maximum inhabituel (multiple de la moyenne)"
+          unusual_maximum_multiple: "Maximum inhabituel (multiple du prix actuel)"
         moments:
           auction_creation: "S'applique dès la prochaine enchère créée."
           close: "S'applique aux ventes qui se concluent à partir de maintenant."
