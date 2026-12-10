@@ -1,7 +1,9 @@
 require "test_helper"
+require_relative "../support/game_packs"
 require_relative "../support/steam_sign_in"
 
 class PhoneTabsTest < ActionDispatch::IntegrationTest
+  include GamePacks
   include SteamSignIn
 
   FORMER_MORE_DESTINATIONS = %w[
@@ -24,6 +26,16 @@ class PhoneTabsTest < ActionDispatch::IntegrationTest
     get social_path(locale: :fr)
 
     assert_redirected_to "/fr/friends"
+  end
+
+  test "the Capsule tab's badge is captured for the browser tests" do
+    player = accounts_players(:player)
+    create_pack(player)
+    sign_in(player)
+
+    get library_path(locale: :en)
+
+    assert_html_fixture "tab_capsules", ".tab-bar__capsules"
   end
 
   test "the tabs read Bridge, Capsule, Sets, Trade and Duels" do

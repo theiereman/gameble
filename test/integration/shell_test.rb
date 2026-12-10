@@ -300,6 +300,7 @@ class ShellTest < ActionDispatch::IntegrationTest
 
     get home_path(locale: :en)
     assert_select ".toasts > .toast", 0
+    assert_html_fixture "toasts", ".toasts"
   end
 
   test "an alert is an alert toast" do

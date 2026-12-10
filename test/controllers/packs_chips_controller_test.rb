@@ -18,6 +18,18 @@ class PacksChipsControllerTest < ActionDispatch::IntegrationTest
     assert_equal Mime[:turbo_stream], response.media_type
   end
 
+  test "the chip counting down to a booster a few seconds away is captured for the browser tests" do
+    travel_to Time.utc(2026, 10, 2, 14, 22)
+    create_pack(@player)
+    create_pack(@player, available_at: 5.seconds.from_now)
+    sign_in(@player)
+
+    get card_path(locale: :en, slug: "portal")
+
+    assert_select "#packs-chip [data-countdown-refresh-value=false][data-countdown-seconds-value='5']"
+    assert_html_fixture "packs_chip", "#packs-chip"
+  end
+
   test "a player's refresh answers the chip alone with the new count and countdown, writing nothing" do
     now = Time.utc(2026, 10, 2, 14, 22)
     travel_to(now) do

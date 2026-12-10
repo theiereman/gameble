@@ -4,8 +4,7 @@ require_relative "../support/game_packs"
 require_relative "../support/holdings"
 require_relative "../support/steam_sign_in"
 
-# The shell's toasts in a real browser: closed by their button or Escape,
-# added by a gameble:toast event, and kept in order through a morph refresh.
+# The shell's toasts in a real browser, kept in order through a morph refresh.
 class ShellTest < ApplicationSystemTestCase
   include CatalogSeeds
   include GamePacks
@@ -16,26 +15,6 @@ class ShellTest < ApplicationSystemTestCase
     mock_steam_sign_in(player.steam_id)
     sign_in_browser(locale:)
     visit home_path(locale:)
-  end
-
-  test "a gameble:toast event adds a toast, which closes with its button, or with Esc while it holds the focus" do
-    visit settings_path(locale: :en)
-    assert_current_path home_path(locale: :en)
-    assert_no_selector ".toasts .toast"
-
-    page.execute_script(<<~JS)
-      window.dispatchEvent(new CustomEvent("gameble:toast", { detail: { title: "Proposition envoyée", message: "Léa a 7 jours pour répondre." } }))
-    JS
-    assert_selector ".toasts .toast.toast--notice .toast__title", text: /PROPOSITION ENVOYÉE/i
-    assert_selector ".toasts .toast .toast__message", text: "Léa a 7 jours pour répondre."
-    find(".toast__close[aria-label=Close]").click
-    assert_no_selector ".toasts .toast"
-
-    page.execute_script(<<~JS)
-      window.dispatchEvent(new CustomEvent("gameble:toast", { detail: { message: "Press Esc to close me." } }))
-    JS
-    find(".toast__close").send_keys(:escape)
-    assert_no_selector ".toasts .toast"
   end
 
   # Runs Turbo's refresh of the page shown (as the hub's countdown does) and

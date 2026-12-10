@@ -8,26 +8,6 @@ class BankCounterSystemTest < ApplicationSystemTestCase
 
   PHONE = [ 390, 844 ].freeze
 
-  test "the Capsule tab's badge follows a change of the bank" do
-    player = accounts_players(:player)
-    create_pack(player)
-    sign_in_browser(player.steam_id)
-    resize_to(*PHONE)
-
-    page.execute_script(<<~JS)
-      window.dispatchEvent(new CustomEvent("gameble:bank-changed", { detail: { available: 7, special: 3 } }))
-    JS
-
-    assert_selector ".tab-bar__capsules .tab-bar__badge", text: "10"
-    assert_selector ".tab-bar__capsules .visually-hidden", text: "10 capsules ready to open", visible: :all
-
-    page.execute_script(<<~JS)
-      window.dispatchEvent(new CustomEvent("gameble:bank-changed", { detail: { available: 0, special: 0 } }))
-    JS
-
-    assert_no_selector ".tab-bar__capsules"
-  end
-
   test "the Capsule tab's icon sits level with the other tabs' while the badge shows" do
     player = accounts_players(:player)
     create_pack(player)

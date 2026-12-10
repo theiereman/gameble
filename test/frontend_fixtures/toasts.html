@@ -1,0 +1,13 @@
+<div id="toasts" class="toasts" popover="manual" role="status" aria-live="polite" aria-label="Notifications" data-controller="toast">
+  
+  <template data-toast-target="template"><div class="toast toast--notice" data-toast-target="toast" data-turbo-temporary="">
+  <span class="toast__light" aria-hidden="true"></span>
+  <div class="toast__body">
+    <p class="toast__title" data-toast-part="title"></p>
+    <p class="toast__message" data-toast-part="message"></p>
+    <a class="button button--secondary button--small toast__action" data-toast-part="action" href="#"></a>
+  </div>
+  <button type="button" class="toast__close" data-action="toast#close" aria-label="Close"><svg class="pixel-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 7" width="14" height="14" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM5 1h1v1h-1zM2 2h1v1h-1zM4 2h1v1h-1zM3 3h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM1 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM6 6h1v1h-1z"></path></svg></button>
+</div>
+</template>
+</div>
