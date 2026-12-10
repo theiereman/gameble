@@ -14,7 +14,7 @@ estimate: ""
 
 ## What is left
 
-1. System tests, batch 5 of the same plan. Also open: the entrust "desktop flow previews the batch" test (its over-cap line has no lighter test yet); the booster tests that need a second held capsule or an empty bank fixture; a vitest of `next_page_controller` before the scroll tests can go.
-2. The web layer and the tests still use domain models directly: about 2,460 entries in the root `package_todo.yml`. Needs its own ticket.
+1. System tests, batch 5: partly done, 161 to 132. Not examined: trades and trade suggestion boards, friends, feed reactions, trade updates, share card, back office, card detail art loader, the filter half of the bottom sheet test, the phone unfold in custom sets, and the merge into one journey per screen. A vitest run once reported 4 errors with every test passing (not reproduced); the two-capsule booster test of `booster_flow` has a 20 s timeout.
+2. The web layer is done (see the sibling story); the tests move into their domain packages (option 3 of that story).
 3. For the lanes duel branch: `live_duel_test.rb` failed once at random (StaleElementReferenceError); the duel and deck system tests were not converted; the market step changed one line in `accept_challenge.rb` and `challenge_from_trade.rb` (`MarketPort.tied_accounts`).
 4. Production: run `db:migrate`; run the avatar choices backfill before merging `hold/avatar-choices-reader`; in a later release drop `reachable_until`, `archive_cap_*`, `epic_slug`, the no-op jobs and the market job aliases.

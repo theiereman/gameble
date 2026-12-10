@@ -36,9 +36,9 @@ Counted as constant and file pairs, `app/` went from 153 entries to 40, the whol
 - `config/initializers/event_store.rb` composes the handlers: the composition root names them by design.
 - `db/seeds*` write records directly. Moving them onto operations is a separate change, and some seeded states have no operation.
 
-## Open choice: the test entries (about 2,200)
+## Test entries (about 2,200): option 3 chosen by the author
 
-Most are in `test/domains` (1354) and `test/controllers` (471), which build records and assert on models. The author chooses:
+Most are in `test/domains` (1354) and `test/controllers` (471), which build records and assert on models. The author chose option 3 on 2026-12-10:
 
 1. Keep them recorded. Nothing changes; the file stays long and hides a new violation among the old ones.
 2. Exclude `test/**` from packwerk. The file shrinks to the real debt; tests may then use any internal.
