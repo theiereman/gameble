@@ -58,6 +58,15 @@ module BackOffice
                     "form [name$='[token]'][value='#{@alpha.id}']", 0
     end
 
+    test "the editor's form and the confirmation dialog the browser tests are mounted on" do
+      sign_in(accounts_players(:administrator))
+
+      get back_office_roadmap_path(locale: :en)
+
+      assert_html_fixture "roadmap_editor", "form.roadmap-editor"
+      assert_html_fixture "confirm_dialog", "#confirm-dialog"
+    end
+
     test "saving updates, reorders, adds and deletes in one go and redirects with a notice" do
       sign_in(accounts_players(:administrator))
 
