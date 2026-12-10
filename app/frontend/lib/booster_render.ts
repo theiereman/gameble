@@ -6,6 +6,7 @@ import {
   nextCapsuleSize,
   nextCapsuleWaiting,
   onTable,
+  celebratesAlone,
   originKind,
   type BoosterState,
   type Controls,
@@ -277,7 +278,7 @@ export class BoosterRenderer {
   }
 
   private renderPlate(state: BoosterState): void {
-    this.host.outlets().plate?.render({ shown: onTable(state) })
+    this.host.outlets().plate?.render({ shown: onTable(state) || celebratesAlone(state) })
   }
 
   private renderTray(state: BoosterState, view: Controls): void {

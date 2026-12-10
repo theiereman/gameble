@@ -66,6 +66,7 @@ export function start({
     rebuilds: 0,
     zoom: null,
     celebrationPending: null,
+    celebrationOwed: [],
     celebration: null,
     celebrationStill: false,
     celebrationAnnounced: false,
@@ -165,13 +166,13 @@ export function goalsAnnounced(state: BoosterState): BoosterState {
 
 export function celebrate(before: BoosterState): BoosterState {
   const state = goalsAnnounced(before)
-  const reached = state.celebrationPending
-  if (reached === null) return state
-  const results = celebrationResults(reached)
-  if (results.length === 0) return { ...state, celebrationPending: null }
+  const owed = state.celebration === null && !state.provisional ? state.celebrationOwed : []
+  if (state.celebrationPending === null && owed.length === 0) return state
+  const results = celebrationResults([...owed, ...(state.celebrationPending ?? [])])
+  const taken = { ...state, celebrationPending: null, celebrationOwed: owed.length > 0 ? [] : state.celebrationOwed }
+  if (results.length === 0) return taken
   return {
-    ...state,
-    celebrationPending: null,
+    ...taken,
     celebration: results,
     celebrationStill: false,
     celebrationAnnounced: false,

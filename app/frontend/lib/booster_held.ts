@@ -85,7 +85,16 @@ export function openingConfirmed(state: BoosterState, token: string, answer: Ope
     state.bankGeneration,
   )
   if (state.provisional && state.answer?.pack.token === token) return handConfirmed(adopted, answer)
-  return answer.goalsReached.length > 0 ? { ...adopted, goalsReached: answer.goalsReached } : adopted
+  const announced = answer.goalsReached.length > 0 ? { ...adopted, goalsReached: answer.goalsReached } : adopted
+  return celebrationOwedFor(announced, answer)
+}
+
+// The set tiers of a hand no longer shown play at once on a clear table, else with the next hand put away.
+function celebrationOwedFor(state: BoosterState, answer: OpeningAnswer): BoosterState {
+  if (answer.setTiers.length === 0) return state
+  const owing = { ...state, celebrationOwed: [...state.celebrationOwed, ...answer.setTiers] }
+  const clear = !owing.opening && (owing.answer === null || (owing.status === "complete" && handDone(owing)))
+  return clear ? celebrate(owing) : owing
 }
 
 function handConfirmed(state: BoosterState, answer: OpeningAnswer): BoosterState {
