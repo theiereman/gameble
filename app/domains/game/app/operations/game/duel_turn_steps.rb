@@ -37,7 +37,7 @@ module Game
 
       duel.update!(attributes)
       step turn_published(DuelTurnRevealed, duel, seats)
-      enqueue_deadline(duel) if duel.move_deadline_at
+      enqueue_deadline(duel) if duel.move_deadline_at && !duel.practice?
       enqueue_bot(duel) if duel.practice?
       Success()
     end
@@ -49,10 +49,19 @@ module Game
     end
 
     def next_turn_deadline(duel)
-      return if duel.practice?
+      return Time.current + DuelClock::BOT_TURN if duel.practice?
 
-      Time.current + (duel.deferred? ? duel.turn_days.days : DuelClock::TURN)
+      Time.current + (duel.deferred? ? duel.turn_days.days : DuelClock::TURN + DuelClock::TURN_STAGING)
     end
+
+    def open_turn(duel, turn)
+      return Failure(:superseded) unless duel.lanes? && duel.current_rules?
+      return Failure(:duel_over) unless duel.state == "active"
+
+      turn == duel.awaited_turn ? Success() : Failure(:turn_over)
+    end
+
+    def overdue(duel, seats, action) = DuelClock.new(duel, seats.values).action(Time.current) == action ? Success() : Failure(:not_due)
 
     def turn_published(event, duel, seats)
       data = { duel_id: duel.id, challenger_id: seats[:challenger].player_id, opponent_id: seats[:opponent].player_id }
@@ -63,23 +72,23 @@ module Game
 
     def enqueue_deadline(duel)
       token = duel.token
-      move_number = duel.move_number
+      stamp = duel.job_stamp
       at = duel.move_deadline_at + DuelClock::JOB_DELAY
-      ActiveRecord.after_all_transactions_commit { DuelDeadlineJob.set(wait_until: at).perform_later(token, move_number) }
+      ActiveRecord.after_all_transactions_commit { DuelDeadlineJob.set(wait_until: at).perform_later(token, stamp) }
       enqueue_reminder(duel) if duel.deferred? && duel.state == "active"
     end
 
     def enqueue_reminder(duel)
       token = duel.token
-      move_number = duel.move_number
+      stamp = duel.job_stamp
       at = duel.move_deadline_at - DuelClock::REMINDER
-      ActiveRecord.after_all_transactions_commit { DuelReminderJob.set(wait_until: at).perform_later(token, move_number) }
+      ActiveRecord.after_all_transactions_commit { DuelReminderJob.set(wait_until: at).perform_later(token, stamp) }
     end
 
     def enqueue_bot(duel)
       token = duel.token
-      move_number = duel.move_number
-      ActiveRecord.after_all_transactions_commit { DuelBotJob.set(wait: DuelClock::BOT_TURN).perform_later(token, move_number) }
+      stamp = duel.job_stamp
+      ActiveRecord.after_all_transactions_commit { DuelBotJob.set(wait: DuelClock::BOT_TURN).perform_later(token, stamp) }
     end
   end
 end

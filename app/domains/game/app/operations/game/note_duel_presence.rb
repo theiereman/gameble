@@ -26,11 +26,15 @@ module Game
       lapsed = mine.present_until.nil? || mine.present_until < at
       returned = lapsed || mine.away_noted
       gone = seats.select { it != mine && it.status == "seated" && !it.away_noted && it.present_until && it.present_until < at }
-      restart_or_resume_shot(duel, seats, mine, at) if lapsed
+      if lapsed
+        restart_or_resume_shot(duel, seats, mine, at)
+        restart_turn_clock(duel, mine, at)
+      end
       mine.update_columns(present_until: at + DuelClock::LEASE, away_noted: false)
       gone.each { it.update_columns(away_noted: true) }
-      return Success() unless (returned || gone.any?) && duel.state == "active" && duel.shooting?
+      return Success() unless (returned || gone.any?) && duel.state == "active" && (duel.shooting? || duel.lanes?)
 
+      duel.update_columns(move_number: duel.move_number + 1) if duel.lanes?
       publish(DuelPresenceChanged.new(data: { duel_id: duel.id }), stream_name: Operation.stream_name(mine.player_id))
     end
 
@@ -39,10 +43,24 @@ module Game
 
       deadline = DuelClock.new(duel, seats).deadline_on_return(seat, at)
       duel.update_columns(move_deadline_at: deadline, clock_restarted_move: duel.move_number)
+      enqueue_deadline_job(duel, deadline)
+    end
+
+    def restart_turn_clock(duel, seat, at)
+      return unless duel.state == "active" && duel.lanes? && duel.current_rules? && seat.present_until
+      return if seat.clock_restarted_turn == duel.awaited_turn || duel.placed?(seat.role)
+
+      deadline = [ duel.move_deadline_at, at + DuelClock::TURN ].max
+      duel.update_columns(move_deadline_at: deadline)
+      seat.update_columns(clock_restarted_turn: duel.awaited_turn)
+      enqueue_deadline_job(duel, deadline)
+    end
+
+    def enqueue_deadline_job(duel, deadline)
       token = duel.token
-      move_number = duel.move_number
+      stamp = duel.job_stamp
       ActiveRecord.after_all_transactions_commit do
-        DuelDeadlineJob.set(wait_until: deadline + DuelClock::JOB_DELAY).perform_later(token, move_number)
+        DuelDeadlineJob.set(wait_until: deadline + DuelClock::JOB_DELAY).perform_later(token, stamp)
       end
     end
   end

@@ -111,18 +111,20 @@ class Game::DuelKindsTest < ActiveSupport::TestCase
     end
   end
 
-  test "the deadline, presence, reminder and bot paths run on each kind without error and leave a lanes duel alone" do
+  test "the presence, reminder and bot paths run on each kind without error and leave a lanes duel alone" do
     KINDS.each do |kind|
       duel = duel_of(kind)
       seat = seats(duel).first
+      Game::NoteDuelPresence.new.call(stream_key: seat.stream_key)
       before = duel.reload.attributes
 
-      Game::NoteDuelPresence.new.call(stream_key: seat.stream_key)
       Game::RemindDuelShot.new.call(token: duel.token, move_number: duel.move_number)
       Game::DuelBotJob.perform_now(duel.token, duel.move_number)
-      travel 5.minutes
-      Game::DuelDeadlineJob.perform_now(duel.token, duel.move_number)
-      Game::SweepDuelDeadlinesJob.perform_now
+      unless kind == :lanes
+        travel 5.minutes
+        Game::DuelDeadlineJob.perform_now(duel.token, duel.move_number)
+        Game::SweepDuelDeadlinesJob.perform_now
+      end
 
       assert_equal before, duel.reload.attributes, kind if kind == :lanes
       end_duel(duel)

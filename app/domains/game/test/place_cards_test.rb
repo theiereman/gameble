@@ -52,11 +52,11 @@ class Game::PlaceCardsTest < ActiveSupport::TestCase
     place(@hugo, duel, [ 0, 2 ]).value!
 
     board = duel.reload.revealed_board
-    assert_equal [ 1, move_number + 1, Game::DuelClock::TURN.from_now ], [ duel.revealed_turns, duel.move_number, duel.move_deadline_at ]
+    assert_equal [ 1, move_number + 1, (Game::DuelClock::TURN + Game::DuelClock::TURN_STAGING).from_now ], [ duel.revealed_turns, duel.move_number, duel.move_deadline_at ]
     assert_equal [ board.scores[:challenger], board.scores[:opponent] ], [ duel.challenger_score, duel.opponent_score ]
     assert_operator duel.challenger_score, :>, 0
     assert_equal [ 1, 1 ], [ events(Game::DuelTurnRevealed).size, events(Game::DuelCardsPlaced).size ]
-    assert_equal [ [ duel.token, duel.move_number ] ], jobs_of(Game::DuelDeadlineJob).map { it["arguments"] }
+    assert_equal [ [ duel.token, 2 ] ], jobs_of(Game::DuelDeadlineJob).map { it["arguments"] }
     assert_empty jobs_of(Game::DuelBotJob)
   end
 
@@ -71,15 +71,15 @@ class Game::PlaceCardsTest < ActiveSupport::TestCase
     assert_equal [ 1, 2.days.from_now ], [ duel.reload.revealed_turns, duel.move_deadline_at ]
   end
 
-  test "a practice reveal has no deadline and enqueues the bot's job" do
+  test "a practice reveal gives the bot its second and enqueues its job alone" do
     duel = Game::StartPracticeDuel.new.call(player: @lea).value!
     Game::DuelPlacement.create!(duel:, turn: 1, role: "opponent", position: 1)
     clear_enqueued_jobs
 
     place(@lea, duel, [ duel.draw_order(:challenger).first, 1 ]).value!
 
-    assert_equal [ 1, nil ], [ duel.reload.revealed_turns, duel.move_deadline_at ]
-    assert_equal [ [ duel.token, duel.move_number ] ], jobs_of(Game::DuelBotJob).map { it["arguments"] }
+    assert_equal [ 1, Game::DuelClock::BOT_TURN.from_now ], [ duel.reload.revealed_turns, duel.move_deadline_at ]
+    assert_equal [ [ duel.token, 2 ] ], jobs_of(Game::DuelBotJob).map { it["arguments"] }
     assert_empty jobs_of(Game::DuelDeadlineJob)
   end
 

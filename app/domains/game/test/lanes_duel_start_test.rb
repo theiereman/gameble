@@ -50,7 +50,7 @@ class Game::LanesDuelStartTest < ActiveSupport::TestCase
     assert_permutations started
     assert_equal [ mine.token, hugo.token ], [ seat(started, :challenger).deck_token, seat(started, :opponent).deck_token ]
     assert_equal "seated", seat(started, :opponent).status
-    assert_equal [ started.token, started.move_number ], enqueued_jobs.select { it["job_class"] == "Game::DuelDeadlineJob" }.last["arguments"]
+    assert_equal [ started.token, 1 ], enqueued_jobs.select { it["job_class"] == "Game::DuelDeadlineJob" }.last["arguments"]
   end
 
   test "a deferred duel stores its days as turn days and keeps the 48 hours of the challenge" do
@@ -74,7 +74,7 @@ class Game::LanesDuelStartTest < ActiveSupport::TestCase
     assert_equal [ "active", 3, "practice", 12, 8, 0, 1.second.from_now ],
       [ duel.state, duel.rules_version, duel.mode, duel.snapshot(:challenger).size, duel.snapshot(:opponent).size, duel.revealed_turns, duel.move_deadline_at ]
     assert_permutations duel
-    assert_equal [ duel.token, duel.move_number ], enqueued_jobs.select { it["job_class"] == "Game::DuelBotJob" }.last["arguments"]
+    assert_equal [ duel.token, 1 ], enqueued_jobs.select { it["job_class"] == "Game::DuelBotJob" }.last["arguments"]
     assert_nil seat(duel, :opponent).deck_token
   end
 

@@ -1,5 +1,7 @@
 module Game
   class Operation < ApplicationOperation
+    include TierPublishing
+
     def self.method_added(name)
       if name == :call && self != Game::Operation
         # dry-operation prepends a (*args, **kwargs) wrapper that a redefinition would otherwise resolve to.
@@ -23,14 +25,6 @@ module Game
 
     def stream_name(player_id)
       Operation.stream_name(player_id)
-    end
-
-    def publish_tiers(player_id, reached)
-      reached.each do |set_id, tier|
-        event = tier == "complete" ? SetCompleted.new(data: { player_id:, set_id: }) : SetTierReached.new(data: { player_id:, set_id:, tier: })
-        publish(event, stream_name: stream_name(player_id))
-      end
-      Success()
     end
 
     def require_player(player)

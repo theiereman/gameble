@@ -56,8 +56,6 @@ module Game
       enqueue_deadline(duel) if duel.move_deadline_at && !bot_to_shoot?(duel, after)
     end
 
-    def overdue(duel, seats, action) = DuelClock.new(duel, seats.values).action(Time.current) == action ? Success() : Failure(:not_due)
-
     def apply(state, shot)
       Success(engine.apply(state, shot))
     rescue engine::IllegalShot => error

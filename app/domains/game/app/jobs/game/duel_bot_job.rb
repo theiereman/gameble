@@ -5,8 +5,8 @@ module Game
       Rails.error.report(error)
     end
 
-    def perform(token, move_number)
-      PlayBotShot.new.call(token:, move_number:)
+    def perform(token, stamp)
+      PlayBotShot.new.call(token:, move_number: stamp)
     end
   end
 end

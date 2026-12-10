@@ -2,6 +2,7 @@ module Game
   module DuelPot
     include TradeSteps
     include MoveHoldings
+    include TierPublishing
 
     private
 

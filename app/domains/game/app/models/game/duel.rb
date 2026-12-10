@@ -30,6 +30,12 @@ module Game
 
     def current_rules? = rules_version == DuelRules.current
 
+    def awaited_turn = state == "active" ? revealed_turns + 1 : 0
+
+    def placed?(role, turn = awaited_turn) = placements.any? { it.turn == turn && it.role == role.to_s }
+
+    def job_stamp = lanes? ? awaited_turn : move_number
+
     def cards(role) = (self[:"#{role}_cards"] || []).map { DuelCard.from_snapshot(it) }
 
     def draw_order(role) = self[:"#{role}_draw_order"] || []

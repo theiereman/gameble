@@ -47,16 +47,24 @@ module Game
     end
 
     def deadline(now = Time.current)
+      return turn_deadline(now) if lanes_turn?
+
       at = @duel.move_deadline_at
       return at if at.nil? || @duel.state != "active" || !live? || present?(mover_seat, now)
 
       [ at, absence_deadline(mover_seat) ].max
     end
 
-    def due?(now) = open? && deadline(now).present? && deadline(now) <= now
+    def due?(now)
+      return false unless open?
+
+      at = deadline(now)
+      at.present? && at + (lanes_turn? ? JOB_DELAY : 0.seconds) <= now
+    end
 
     def action(now)
       return unless due?(now)
+      return turn_action(now) if lanes_turn?
       return :lapse if challenge? || (deferred? && @duel.shots.none?)
       return :forfeit if deferred?
       return unless live?
@@ -64,7 +72,28 @@ module Game
       present?(mover_seat, now) ? :pass : :forfeit
     end
 
+    def forfeiting_roles(now) = absent_seats(now).select { expiry(it) <= now }.map { it.role.to_sym }
+
     private
+
+    def lanes_turn? = @duel.state == "active" && @duel.lanes?
+
+    def turn_deadline(now) = absent_seats(now).map { expiry(it) }.min || @duel.move_deadline_at
+
+    def turn_action(now)
+      return if @duel.practice?
+      return (:reveal unless @duel.revealed_turns.zero? && @duel.placements.empty?) if deferred?
+
+      absent_seats(now).any? ? :forfeit : :reveal
+    end
+
+    def absent_seats(now)
+      return [] unless live?
+
+      @seats.reject { @duel.placed?(it.role) || present?(it, now) }
+    end
+
+    def expiry(seat) = [ @duel.move_deadline_at, absence_deadline(seat) ].max
 
     def seat_of(role) = @seats.find { it.role == role.to_s }
 
