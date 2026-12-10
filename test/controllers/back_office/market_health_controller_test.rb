@@ -180,6 +180,16 @@ module BackOffice
       assert_select "[data-health-indicator=top_share].market-health__tile--alert", false
     end
 
+    test "the alerting indicator's tile the browser tests are mounted on" do
+      travel_to Time.utc(2026, 6, 1, 12)
+      snapshot!(Date.new(2026, 5, 31), created: 100, destroyed_total: 34, picoins_per_active_player: 1)
+      sign_in(accounts_players(:administrator))
+
+      get back_office_market_health_path(locale: :en)
+
+      assert_html_fixture "market_health_alert", "[data-health-indicator=destroyed_share]"
+    end
+
     test "the destroyed share alert says when the Archive shop already sells at its most" do
       alerting_snapshot
       sign_in(accounts_players(:administrator))

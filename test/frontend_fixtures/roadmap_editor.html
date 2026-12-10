@@ -1,0 +1,297 @@
+<form class="stack roadmap-editor" data-controller="roadmap-editor" data-roadmap-editor-milestone-key-value="__milestone__" data-roadmap-editor-story-key-value="__story__" data-action="input-&gt;roadmap-editor#changed change-&gt;roadmap-editor#changed submit-&gt;roadmap-editor#submitted" action="/en/back-office/roadmap" accept-charset="UTF-8" method="post">
+
+    <section class="stack roadmap-editor__preview" aria-labelledby="roadmap-preview-heading">
+      <h2 id="roadmap-preview-heading">On the home page</h2>
+      <p class="ban-form__hint">What the landing's roadmap would show with the rows as they stand below, saved or not. Hidden rows stay out of it, and the landing keeps only its first milestones and stories.</p>
+      <fieldset class="roadmap-editor__locales">
+        <legend>Language of the preview</legend>
+          <label>
+            <input type="radio" name="preview_locale" id="roadmap-preview-en" value="en" checked="checked">
+            English
+          </label>
+          <label>
+            <input type="radio" name="preview_locale" id="roadmap-preview-fr" value="fr">
+            French
+          </label>
+      </fieldset>
+      <div id="roadmap-preview" data-roadmap-preview="">
+        <div class="landing" lang="en"><section class="landing-module landing-roadmap">
+  <h2 id="landing-roadmap" tabindex="-1" class="landing-module__heading"><span class="landing-module__label kicker">06 · Roadmap</span><span class="visually-hidden">, </span><span class="landing-module__title">A look at what comes next</span></h2>
+  <p class="landing-module__subtitle">The collection is built with the community, and so is the game.</p>
+    <ol class="landing-roadmap__line" aria-label="Roadmap milestones, from the oldest to the most distant" data-controller="overflow-focus">
+        <li class="landing-roadmap__milestone landing-roadmap__milestone--done">
+          <div class="landing-roadmap__track" aria-hidden="true">
+            <span class="landing-roadmap__node">
+              <svg class="pixel-icon landing-roadmap__check" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 6" width="14" height="12" shape-rendering="crispEdges"><path fill="currentColor" d="M6 0h1v1h-1zM5 1h2v1h-2zM0 2h1v1h-1zM4 2h2v1h-2zM0 3h2v1h-2zM3 3h2v1h-2zM1 4h3v1h-3zM2 5h1v1h-1z"></path></svg>
+            </span>
+            <span class="landing-roadmap__segment"></span>
+          </div>
+          <p class="landing-roadmap__status">Done</p>
+          <p class="landing-roadmap__name">Step alpha</p>
+            <ul class="landing-roadmap__stories">
+                <li class="landing-roadmap__story landing-roadmap__story--to-come">
+                  <span class="landing-roadmap__marker" aria-hidden="true"></span>
+                  <span>Story one<span class="visually-hidden">, To come</span></span>
+                </li>
+            </ul>
+        </li>
+    </ol>
+  <ul class="landing-legend">
+      <li class="landing-legend__item landing-legend__item--done">
+        <span class="landing-legend__marker" aria-hidden="true"></span>
+        <span>Done</span>
+      </li>
+      <li class="landing-legend__item landing-legend__item--in-progress">
+        <span class="landing-legend__marker" aria-hidden="true"></span>
+        <span>In progress</span>
+      </li>
+      <li class="landing-legend__item landing-legend__item--to-come">
+        <span class="landing-legend__marker" aria-hidden="true"></span>
+        <span>To come</span>
+      </li>
+  </ul>
+  <p class="landing-roadmap__links">
+    <a class="button button--link" href="/en/roadmap">See the whole roadmap</a>
+
+    <a class="button button--link" href="/en/market">Visit the market's building site</a>
+
+  </p>
+</section>
+</div>
+      </div>
+    </section>
+
+    <section class="stack" aria-labelledby="roadmap-milestones-heading">
+      <h2 id="roadmap-milestones-heading">Milestones and stories</h2>
+        <p class="ban-form__hint" data-claude-writer-missing="">Claude's help is off: the Claude API key (ANTHROPIC_API_KEY) is not set.</p>
+      <p id="roadmap-translation-status" class="claude-writer-status" role="status"></p>
+      <ol class="roadmap-editor__list" data-roadmap-editor-target="milestones" data-roadmap-list="milestone">
+          <li class="roadmap-row roadmap-row--milestone" data-roadmap-row="milestone" data-key="TOKEN">
+  <fieldset class="roadmap-row__body">
+    <legend class="roadmap-row__legend">Milestone</legend>
+      <input type="hidden" name="milestones[TOKEN][token]" value="TOKEN">
+<div class="roadmap-row__fields">
+  <p class="roadmap-row__field">
+    <label for="roadmap-milestone-TOKEN-wording-fr">French wording</label>
+    <input type="text" name="milestones[TOKEN][wording_fr]" id="roadmap-milestone-TOKEN-wording-fr" value="Étape alpha" class="ban-form__field" lang="fr" maxlength="200" autocomplete="off">
+  </p>
+  <p class="roadmap-row__field">
+    <label for="roadmap-milestone-TOKEN-wording-en">English wording</label>
+    <input type="text" name="milestones[TOKEN][wording_en]" id="roadmap-milestone-TOKEN-wording-en" value="Step alpha" class="ban-form__field" lang="en" maxlength="200" autocomplete="off">
+
+  </p>
+  <p class="roadmap-row__field roadmap-row__field--status">
+    <label for="roadmap-milestone-TOKEN-status">Status</label>
+    <select name="milestones[TOKEN][status]" id="roadmap-milestone-TOKEN-status" class="ban-form__field"><option selected="selected" value="done">Done</option>
+<option value="in_progress">In progress</option>
+<option value="to_come">To come</option></select>
+  </p>
+  <p class="roadmap-row__field roadmap-row__field--shown">
+    <input type="hidden" name="milestones[TOKEN][shown]" value="0">
+    <input type="checkbox" name="milestones[TOKEN][shown]" id="roadmap-milestone-TOKEN-shown" value="1" checked="checked">
+    <label for="roadmap-milestone-TOKEN-shown">Shown on the landing</label>
+  </p>
+</div>
+
+  </fieldset>
+  <div class="roadmap-row__actions">
+  <button type="button" class="button button--secondary button--small" data-action="roadmap-editor#move" data-roadmap-editor-direction-param="up" data-roadmap-move="up">Move the milestone up</button>
+
+  <button type="button" class="button button--secondary button--small" data-action="roadmap-editor#move" data-roadmap-editor-direction-param="down" data-roadmap-move="down">Move the milestone down</button>
+
+  <button type="button" class="button button--danger button--small" data-action="roadmap-editor#remove" data-roadmap-editor-confirm-param="Remove this milestone and all its stories? They are deleted when you save.">Remove the milestone</button>
+
+</div>
+
+  <ol class="roadmap-editor__list roadmap-editor__list--stories" data-roadmap-list="story">
+      <li class="roadmap-row roadmap-row--story" data-roadmap-row="story" data-key="TOKEN">
+  <fieldset class="roadmap-row__body">
+    <legend class="roadmap-row__legend">Story</legend>
+      <input type="hidden" name="milestones[TOKEN][stories][TOKEN][token]" value="TOKEN">
+<div class="roadmap-row__fields">
+  <p class="roadmap-row__field">
+    <label for="roadmap-story-TOKEN-wording-fr">French wording</label>
+    <input type="text" name="milestones[TOKEN][stories][TOKEN][wording_fr]" id="roadmap-story-TOKEN-wording-fr" value="Récit one" class="ban-form__field" lang="fr" maxlength="200" autocomplete="off">
+  </p>
+  <p class="roadmap-row__field">
+    <label for="roadmap-story-TOKEN-wording-en">English wording</label>
+    <input type="text" name="milestones[TOKEN][stories][TOKEN][wording_en]" id="roadmap-story-TOKEN-wording-en" value="Story one" class="ban-form__field" lang="en" maxlength="200" autocomplete="off">
+
+  </p>
+  <p class="roadmap-row__field roadmap-row__field--status">
+    <label for="roadmap-story-TOKEN-status">Status</label>
+    <select name="milestones[TOKEN][stories][TOKEN][status]" id="roadmap-story-TOKEN-status" class="ban-form__field"><option value="done">Done</option>
+<option value="in_progress">In progress</option>
+<option selected="selected" value="to_come">To come</option></select>
+  </p>
+  <p class="roadmap-row__field roadmap-row__field--shown">
+    <input type="hidden" name="milestones[TOKEN][stories][TOKEN][shown]" value="0">
+    <input type="checkbox" name="milestones[TOKEN][stories][TOKEN][shown]" id="roadmap-story-TOKEN-shown" value="1" checked="checked">
+    <label for="roadmap-story-TOKEN-shown">Shown on the landing</label>
+  </p>
+</div>
+
+  </fieldset>
+  <div class="roadmap-row__actions">
+  <button type="button" class="button button--secondary button--small" data-action="roadmap-editor#move" data-roadmap-editor-direction-param="up" data-roadmap-move="up">Move the story up</button>
+
+  <button type="button" class="button button--secondary button--small" data-action="roadmap-editor#move" data-roadmap-editor-direction-param="down" data-roadmap-move="down">Move the story down</button>
+
+  <button type="button" class="button button--danger button--small" data-action="roadmap-editor#remove" data-roadmap-editor-confirm-param="Remove this story? It is deleted when you save.">Remove the story</button>
+
+</div>
+
+</li>
+
+  </ol>
+  <p>
+    <button type="button" class="button button--secondary button--small" data-action="roadmap-editor#addStory">Add a story</button>
+
+  </p>
+</li>
+
+          <li class="roadmap-row roadmap-row--milestone" data-roadmap-row="milestone" data-key="TOKEN">
+  <fieldset class="roadmap-row__body">
+    <legend class="roadmap-row__legend">Milestone</legend>
+      <input type="hidden" name="milestones[TOKEN][token]" value="TOKEN">
+<div class="roadmap-row__fields">
+  <p class="roadmap-row__field">
+    <label for="roadmap-milestone-TOKEN-wording-fr">French wording</label>
+    <input type="text" name="milestones[TOKEN][wording_fr]" id="roadmap-milestone-TOKEN-wording-fr" value="Étape beta" class="ban-form__field" lang="fr" maxlength="200" autocomplete="off">
+  </p>
+  <p class="roadmap-row__field">
+    <label for="roadmap-milestone-TOKEN-wording-en">English wording</label>
+    <input type="text" name="milestones[TOKEN][wording_en]" id="roadmap-milestone-TOKEN-wording-en" value="Step beta" class="ban-form__field" lang="en" maxlength="200" autocomplete="off">
+
+  </p>
+  <p class="roadmap-row__field roadmap-row__field--status">
+    <label for="roadmap-milestone-TOKEN-status">Status</label>
+    <select name="milestones[TOKEN][status]" id="roadmap-milestone-TOKEN-status" class="ban-form__field"><option value="done">Done</option>
+<option value="in_progress">In progress</option>
+<option selected="selected" value="to_come">To come</option></select>
+  </p>
+  <p class="roadmap-row__field roadmap-row__field--shown">
+    <input type="hidden" name="milestones[TOKEN][shown]" value="0">
+    <input type="checkbox" name="milestones[TOKEN][shown]" id="roadmap-milestone-TOKEN-shown" value="1">
+    <label for="roadmap-milestone-TOKEN-shown">Shown on the landing</label>
+  </p>
+</div>
+
+  </fieldset>
+  <div class="roadmap-row__actions">
+  <button type="button" class="button button--secondary button--small" data-action="roadmap-editor#move" data-roadmap-editor-direction-param="up" data-roadmap-move="up">Move the milestone up</button>
+
+  <button type="button" class="button button--secondary button--small" data-action="roadmap-editor#move" data-roadmap-editor-direction-param="down" data-roadmap-move="down">Move the milestone down</button>
+
+  <button type="button" class="button button--danger button--small" data-action="roadmap-editor#remove" data-roadmap-editor-confirm-param="Remove this milestone and all its stories? They are deleted when you save.">Remove the milestone</button>
+
+</div>
+
+  <ol class="roadmap-editor__list roadmap-editor__list--stories" data-roadmap-list="story">
+  </ol>
+  <p>
+    <button type="button" class="button button--secondary button--small" data-action="roadmap-editor#addStory">Add a story</button>
+
+  </p>
+</li>
+
+      </ol>
+      <p>
+        <button type="button" class="button button--secondary" data-action="roadmap-editor#addMilestone">Add a milestone</button>
+
+      </p>
+    </section>
+
+    <p class="roadmap-editor__save">
+      <button type="submit" class="button button--primary">Save the roadmap</button>
+
+      <button type="submit" hidden="" class="roadmap-editor__refresh" formaction="/en/back-office/roadmap/preview" formnovalidate="" data-roadmap-editor-target="previewButton"></button>
+    </p>
+
+    <template data-roadmap-editor-target="milestoneTemplate">
+      <li class="roadmap-row roadmap-row--milestone" data-roadmap-row="milestone" data-key="__milestone__">
+  <fieldset class="roadmap-row__body">
+    <legend class="roadmap-row__legend">Milestone</legend>
+    <div class="roadmap-row__fields">
+  <p class="roadmap-row__field">
+    <label for="roadmap-milestone-__milestone__-wording-fr">French wording</label>
+    <input type="text" name="milestones[__milestone__][wording_fr]" id="roadmap-milestone-__milestone__-wording-fr" class="ban-form__field" lang="fr" maxlength="200" autocomplete="off">
+  </p>
+  <p class="roadmap-row__field">
+    <label for="roadmap-milestone-__milestone__-wording-en">English wording</label>
+    <input type="text" name="milestones[__milestone__][wording_en]" id="roadmap-milestone-__milestone__-wording-en" class="ban-form__field" lang="en" maxlength="200" autocomplete="off">
+
+  </p>
+  <p class="roadmap-row__field roadmap-row__field--status">
+    <label for="roadmap-milestone-__milestone__-status">Status</label>
+    <select name="milestones[__milestone__][status]" id="roadmap-milestone-__milestone__-status" class="ban-form__field"><option value="done">Done</option>
+<option value="in_progress">In progress</option>
+<option selected="selected" value="to_come">To come</option></select>
+  </p>
+  <p class="roadmap-row__field roadmap-row__field--shown">
+    <input type="hidden" name="milestones[__milestone__][shown]" value="0">
+    <input type="checkbox" name="milestones[__milestone__][shown]" id="roadmap-milestone-__milestone__-shown" value="1" checked="checked">
+    <label for="roadmap-milestone-__milestone__-shown">Shown on the landing</label>
+  </p>
+</div>
+
+  </fieldset>
+  <div class="roadmap-row__actions">
+  <button type="button" class="button button--secondary button--small" data-action="roadmap-editor#move" data-roadmap-editor-direction-param="up" data-roadmap-move="up">Move the milestone up</button>
+
+  <button type="button" class="button button--secondary button--small" data-action="roadmap-editor#move" data-roadmap-editor-direction-param="down" data-roadmap-move="down">Move the milestone down</button>
+
+  <button type="button" class="button button--danger button--small" data-action="roadmap-editor#remove" data-roadmap-editor-confirm-param="Remove this milestone and all its stories? They are deleted when you save.">Remove the milestone</button>
+
+</div>
+
+  <ol class="roadmap-editor__list roadmap-editor__list--stories" data-roadmap-list="story">
+  </ol>
+  <p>
+    <button type="button" class="button button--secondary button--small" data-action="roadmap-editor#addStory">Add a story</button>
+
+  </p>
+</li>
+
+    </template>
+    <template data-roadmap-editor-target="storyTemplate">
+      <li class="roadmap-row roadmap-row--story" data-roadmap-row="story" data-key="__story__">
+  <fieldset class="roadmap-row__body">
+    <legend class="roadmap-row__legend">Story</legend>
+    <div class="roadmap-row__fields">
+  <p class="roadmap-row__field">
+    <label for="roadmap-story-__story__-wording-fr">French wording</label>
+    <input type="text" name="milestones[__milestone__][stories][__story__][wording_fr]" id="roadmap-story-__story__-wording-fr" class="ban-form__field" lang="fr" maxlength="200" autocomplete="off">
+  </p>
+  <p class="roadmap-row__field">
+    <label for="roadmap-story-__story__-wording-en">English wording</label>
+    <input type="text" name="milestones[__milestone__][stories][__story__][wording_en]" id="roadmap-story-__story__-wording-en" class="ban-form__field" lang="en" maxlength="200" autocomplete="off">
+
+  </p>
+  <p class="roadmap-row__field roadmap-row__field--status">
+    <label for="roadmap-story-__story__-status">Status</label>
+    <select name="milestones[__milestone__][stories][__story__][status]" id="roadmap-story-__story__-status" class="ban-form__field"><option value="done">Done</option>
+<option value="in_progress">In progress</option>
+<option selected="selected" value="to_come">To come</option></select>
+  </p>
+  <p class="roadmap-row__field roadmap-row__field--shown">
+    <input type="hidden" name="milestones[__milestone__][stories][__story__][shown]" value="0">
+    <input type="checkbox" name="milestones[__milestone__][stories][__story__][shown]" id="roadmap-story-__story__-shown" value="1" checked="checked">
+    <label for="roadmap-story-__story__-shown">Shown on the landing</label>
+  </p>
+</div>
+
+  </fieldset>
+  <div class="roadmap-row__actions">
+  <button type="button" class="button button--secondary button--small" data-action="roadmap-editor#move" data-roadmap-editor-direction-param="up" data-roadmap-move="up">Move the story up</button>
+
+  <button type="button" class="button button--secondary button--small" data-action="roadmap-editor#move" data-roadmap-editor-direction-param="down" data-roadmap-move="down">Move the story down</button>
+
+  <button type="button" class="button button--danger button--small" data-action="roadmap-editor#remove" data-roadmap-editor-confirm-param="Remove this story? It is deleted when you save.">Remove the story</button>
+
+</div>
+
+</li>
+
+    </template>
+</form>

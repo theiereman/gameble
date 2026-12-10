@@ -44,46 +44,6 @@ class TradesTest < ApplicationSystemTestCase
     assert_no_selector ".trade-picker", visible: true
   end
 
-  test "the board and its picker work by keyboard" do
-    soldier = catalog_card_seasons(:common_card_one).id
-    hold(@hugo, soldier, 3)
-    trade = propose(@lea, @hugo, offer: { @depths => 1 }, request: { @portal => 2 })
-    sign_in @hugo
-    visit counter_trade_path(token: trade.token, locale: :en)
-
-    assert_selector ".trade-side--own .trade-add"
-    assert_selector ".trade-side--own .trade-add:focus"
-    page.active_element.send_keys(:enter)
-    assert_selector ".trade-picker"
-    assert_selector ".trade-pick__toggle:focus[aria-label^='Portal,']"
-    page.active_element.send_keys(:arrow_left)
-    assert_selector ".trade-pick__toggle:focus[aria-label^='Tin Soldier,']"
-    page.active_element.send_keys(:enter)
-    assert_selector ".trade-pick__toggle[aria-label^='Tin Soldier,'][aria-pressed='true']"
-    page.active_element.send_keys(:tab)
-    assert_selector "[role=spinbutton]:focus"
-    page.active_element.send_keys(:arrow_up)
-    assert_selector ".trade-picker .stepper[aria-label='Copies of Tin Soldier'][aria-valuenow='2']"
-    page.active_element.send_keys(:tab, :tab)
-    assert_selector ":focus", text: /\APlace\z/i
-    page.active_element.send_keys(:enter)
-
-    assert_no_selector ".trade-picker"
-    assert_selector ".trade-side--own .trade-add:focus"
-    within(".trade-side--own") { assert_selector ".stepper[aria-label='Copies of Tin Soldier'][aria-valuenow='2']" }
-
-    find(".trade-side--own .trade-add").send_keys(:enter)
-    assert_selector ".trade-picker"
-    page.active_element.send_keys(:enter)
-    page.active_element.send_keys(:escape)
-    assert_no_selector ".trade-picker"
-    assert_selector ".trade-side--own .trade-add:focus"
-    within(".trade-side--own") { assert_selector ".trade-card__remove", count: 2 }
-
-    find(".trade-side--own .trade-card__remove[aria-label='Remove Portal']").send_keys(:enter)
-    assert_selector ".trade-card__remove[aria-label='Remove Tin Soldier']:focus"
-  end
-
   def draft_entries = page.evaluate_script("Object.keys(localStorage).filter((key) => key.startsWith('gameble:trade-draft:'))")
 
   test "a draft is kept in the browser until it is sent, the friend counters it in place, and accepting plays the swap" do

@@ -159,6 +159,40 @@ describe("the counter board", () => {
     expect(side("own").querySelector('li[data-key="tin-soldier--s1"] .trade-card__face--pending')).toBeNull()
   })
 
+  it("keeps the focus where the keyboard was: in the picker, back on the add button, and on the next line", async () => {
+    const press = (element: Element, key: string) =>
+      element.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }))
+    const add = () => side("own").querySelector<HTMLButtonElement>(".trade-add")!
+
+    await openPicker("own")
+    expect(document.activeElement).toBe(pick("Portal"))
+    press(pick("Portal"), "ArrowLeft")
+    await settle()
+    expect(document.activeElement).toBe(pick("Tin Soldier"))
+
+    await click(pick("Tin Soldier"))
+    await place()
+    expect(document.activeElement).toBe(add())
+
+    await openPicker("own")
+    picker().close()
+    await settle()
+    expect(document.activeElement).toBe(add())
+
+    await click(side("own").querySelector('li[data-key="portal--s1"] .trade-card__remove')!)
+    expect(document.activeElement?.getAttribute("aria-label")).toBe("Remove Tin Soldier")
+  })
+
+  it("changes a picked card's copies with the arrow keys of its stepper", async () => {
+    await openPicker("own")
+    const spinner = pick("Portal").closest("li")!.querySelector<HTMLElement>("[role=spinbutton]")!
+
+    spinner.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowUp", bubbles: true, cancelable: true }))
+    await settle()
+
+    expect(spinner.getAttribute("aria-valuenow")).toBe("3")
+  })
+
   it("filters the picker by title without touching the selection, and clears", async () => {
     await openPicker("own")
     await click(pick("Tin Soldier"))
@@ -246,6 +280,15 @@ describe("the picker of a large collection", () => {
     expect(picks()).toHaveLength(80)
     const pageRequests = calls.slice(before).filter((call) => !new URL(call.url).pathname.endsWith("/trades/faces"))
     expect(pageRequests).toEqual([])
+  })
+
+  it("keeps a suggested line whose card lies far down the friend's collection", async () => {
+    fakeFetch({ "GET /en/trades/faces": { body: JSON.stringify({ faces: {} }) } })
+
+    await mountBoard(withCollection(prefilledBoard, "friend", 80))
+
+    expect(lines("friend")).toEqual(["blue-depths--s1", "green-hills--s1"])
+    expect(document.querySelector("#trade-send-reason")?.hasAttribute("hidden")).toBe(true)
   })
 
   it("refuses a fifth card and says why, until one is taken off", async () => {

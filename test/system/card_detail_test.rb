@@ -48,6 +48,18 @@ class CardDetailTest < ApplicationSystemTestCase
   end
 
 
+  def assert_art_loader_only_while_drawing
+    art = ".card-detail .card__art"
+    assert_selector "#{art}[data-art=failed] .card__missing", text: "IMAGE UNAVAILABLE"
+    assert_no_selector "#{art} .card__loader"
+
+    page.execute_script("delete document.querySelector(#{art.to_json}).dataset.art")
+    assert_selector "#{art} .card__loader", text: "LOADING"
+
+    page.execute_script("document.querySelector(#{art.to_json}).dataset.art = 'drawn'")
+    assert_no_selector "#{art} .card__loader"
+  end
+
   test "on a phone: ▶ steps through the theme's grid replacing the URL; ◀ Grille and Back return to the grid, the focus on the card last shown" do
     season = publish_sets_draft
     player = accounts_players(:player)
@@ -69,6 +81,7 @@ class CardDetailTest < ApplicationSystemTestCase
     assert_selector ".top-bar__phone-back", text: "GRID"
     assert_selector ".top-bar__start > a.top-bar__bridge[href='/en'] .top-bar__back-g"
     assert_equal [ [ "Repost", true ], [ "Add to showcase", false ], [ "Share", false ], [ "See on Steam (new tab)", false ] ], action_buttons
+    assert_art_loader_only_while_drawing
 
     find(".card-detail__nav--next").click
     assert_selector ".card-detail__position", text: "· 5 / 16 ·"
@@ -139,20 +152,5 @@ class CardDetailTest < ApplicationSystemTestCase
 
     assert_selector ".card-detail__position", text: "· 3 / 16 ·"
     assert_focused ".card-detail__nav--next"
-  end
-
-  test "the art loader shows while the art is drawing and leaves once it is drawn or missing" do
-    season = publish_sets_draft
-    visit in_set_path(members(season, "horror").first, season)
-    art = ".card-detail .card__art"
-
-    assert_selector "#{art}[data-art=failed] .card__missing", text: "IMAGE UNAVAILABLE"
-    assert_no_selector "#{art} .card__loader"
-
-    page.execute_script("delete document.querySelector(#{art.to_json}).dataset.art")
-    assert_selector "#{art} .card__loader", text: "LOADING"
-
-    page.execute_script("document.querySelector(#{art.to_json}).dataset.art = 'drawn'")
-    assert_no_selector "#{art} .card__loader"
   end
 end

@@ -44,7 +44,7 @@ class FeedReactionsTest < ApplicationSystemTestCase
     eventually("thumb should count #{thumb} and heart #{heart}") { counts_of("thumb") == shown.(thumb) && counts_of("heart") == shown.(heart) }
   end
 
-  test "a player reacts from the +, changes and removes the reaction in place, keeping the scroll and the focus, and another browser sees the counters move" do
+  test "a player reacts from the +, changes and removes the reaction in place, keeping the scroll and the focus, another browser sees the counters move, and an entry that tops the live feed loads the viewer's own bar" do
     sign_in(@reader)
     visit feed_path(locale: :en)
     page.execute_script("window.liveMark = true")
@@ -104,46 +104,17 @@ class FeedReactionsTest < ApplicationSystemTestCase
     assert_equal scrolled, scroll_y
     assert not_reloaded?
     assert_empty Game::FeedReaction.all
-  end
 
-  test "the poop and the want reactions are chosen from the + like the others, one replacing the other" do
-    sign_in(@reader)
-    visit feed_path(locale: :en)
-    assert_selector @bar
+    page.execute_script("window.scrollTo(0, 0)")
 
-    find("#{@bar} [data-reaction-toggle]").click
-    choose("poop")
-    assert_selector "#{own_reaction}[data-reaction-kind=poop][aria-pressed=true]"
-    assert_selector "#reaction-status", text: "Reaction sent: Poop.", visible: :all
-
-    find(own_reaction).hover
-    choose("want")
-    assert_selector "#{own_reaction}[data-reaction-kind=want][aria-pressed=true]"
-    assert_selector "#reaction-status", text: "Reaction sent: I want it.", visible: :all
-    assert_equal %w[want], Game::FeedReaction.pluck(:kind)
-  end
-
-  test "an entry that tops the live feed loads the viewer's own bar with their reaction in place of the +, and a visitor still cannot react" do
-    sign_in(@reader)
-    visit feed_path(locale: :en)
-    assert_selector "turbo-cable-stream-source[connected]", visible: :all
     at = Time.current.change(usec: 0)
     fresh = feed_entry_of(@author, at:)
     react(@reader, fresh, "gg")
-
     LiveFeedJob.perform_now([ { player_id: @author.id, card_season_id: fresh.card_season_id, at: } ])
 
     frame = "#reactions-#{fresh.token}"
     assert_selector "#{frame} .feed__reaction--mine[data-reaction-kind=gg][aria-pressed=true]", text: "1"
-    assert_selector "#{frame} .feed__reaction-pill button", count: Game::FeedReaction::KINDS.size, visible: :all
     assert_selector "#{frame} button", count: 1
     assert_no_selector "#{frame} [data-reaction-toggle]", visible: :all
-
-    using_session("visitor") do
-      visit feed_path(locale: :en)
-      assert_selector "#{frame} .feed__reaction--static", count: 1, text: "1"
-      assert_selector "#{frame} .feed__reaction--static", count: Game::FeedReaction::KINDS.size, visible: :all
-      assert_no_selector ".feed__reactions button", visible: :all
-    end
   end
 end

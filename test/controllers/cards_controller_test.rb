@@ -510,6 +510,16 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".card-detail__nav", false
   end
 
+  test "the card detail with its share sheet the browser tests are mounted on" do
+    travel_to Time.utc(2026, 6, 1, 12)
+    sign_in(accounts_players(:player))
+    hold(accounts_players(:player), catalog_card_seasons(:portal_one).id, 1)
+
+    get card_path(locale: :en, slug: "portal")
+
+    assert_html_fixture "card_detail_share", ".card-detail"
+  end
+
   test "an unknown slug, a numeric slug, a card id, a card absent from the season or an unknown season is not found" do
     publish_season_two_with_portal
 

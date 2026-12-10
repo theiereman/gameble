@@ -1332,6 +1332,20 @@ class TradesControllerTest < ActionDispatch::IntegrationTest
     assert_html_fixture "trade_board_counter", "#trade-board"
   end
 
+  test "the suggestions and the answered board the browser tests are mounted on" do
+    travel_to Time.utc(2026, 6, 1, 12)
+    suggest_from_lea
+    sign_in @alice
+    get trades_path(locale: :en)
+    assert_html_fixture "trade_suggestions", ".trade-suggestions"
+
+    trade = from_lea
+    Game::DeclineTrade.new.call(player: @alice, trade_id: trade.id, revision: Game::Trade.find(trade.id).revision).value!
+    sign_in @bob
+    get trade_path(token: trade.token, locale: :en)
+    assert_html_fixture "trade_seen_beacon", "[data-controller~=beacon]"
+  end
+
   test "the board a suggestion opens is the one the trade board's tests are mounted on" do
     suggest_from_lea
     sign_in @alice

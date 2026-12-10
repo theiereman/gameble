@@ -82,32 +82,4 @@ class MarketOrdersSystemTest < ApplicationSystemTestCase
       JS
     end
   end
-
-  def open_bell
-    find(".bell__button").click
-    assert_selector "#bell-panel:popover-open"
-  end
-
-  test "the wanted cards on sale are one bell line, read once marked read on reload" do
-    lister = accounts_players(:administrator)
-    [ :portal_one, :rare_card_one ].each do |name|
-      order!(@player, catalog_card_seasons(name), 300)
-      listing = listing!(seller: lister, card_season: catalog_card_seasons(name), starting_price: 200)
-      Game::Market::Notice.record(player_id: @player.id, listing_id: listing.id, kind: "wanted", amount: 200)
-    end
-    Game::Market::RebuildWanted.new.call(player: @player).value!
-    sign_in_through_the_site(@player)
-
-    open_bell
-    within("#bell-panel") do
-      assert_selector ".bell__line[data-bell-read=false]", text: "2 cards you are looking for are on sale."
-      click_button "Mark all as read"
-    end
-    eventually("the read reaches the server") { Game::BellRead.exists?(player_id: @player.id, key: "wanted:grouped") }
-
-    visit home_path(locale: :en)
-    open_bell
-
-    assert_selector "#bell-panel .bell__line[data-bell-key^='wanted:grouped:'][data-bell-read=true]", visible: :all
-  end
 end

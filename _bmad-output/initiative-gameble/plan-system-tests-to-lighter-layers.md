@@ -34,3 +34,18 @@ Approved by the author on 2026-12-09. The per-test inventory (class, real need, 
 ## Rule for AGENTS.md (with batch 0)
 
 Write a system test only for what needs a real browser: measured layout or CSS, scrolling, focus across a navigation, Turbo Drive visits and back/forward, view transitions, real pointer drags, the service worker or offline, the clipboard, an ActionCable broadcast reaching an open page, and one smoke journey per major screen. Assert server HTML, redirects, flashes and Turbo Stream responses in a controller test; logic in a vitest test of its lib module; a controller's DOM behaviour in a happy-dom vitest test mounted on a fixture from `test/frontend_fixtures/`. Never hand-edit those fixtures; regenerate them with `HTML_FIXTURES=write bin/rails test <file>`.
+
+## Where it stands (2026-12-10)
+
+Batches 1 to 5 are done outside the duel and deck screens: 258 system tests are down to 105, 37 of them on the duel and deck screens, which wait for the lanes duel branch.
+
+The 68 others stay above the 64 the plan guessed for all screens. Each needs one of the browser behaviours of the rule below, or is the one journey of its screen:
+
+| What keeps it in the browser | Files |
+| --- | --- |
+| An ActionCable broadcast reaching an open page | `live_updates`, `bell` (1), `capsule_flow` (1), `landing_live_feed`, `feed_reactions`, `market_badges`, `market_outbid`, `market_live_annonce`, `market_shop` |
+| Measured layout or CSS, scrolling | `bank_counter`, `booster` (part), `card_preview`, `rarity_aura`, `settings`, `native_app`, `custom_sets` (phone unfold), `market_rules_pages`, `market_exchange`, `market_entrust` (phone, dock), `market_orders` (phone), `menu_theme_picker` |
+| Turbo visits, Back, the page cache, a morph refresh | `booster_reserves`, `bell` (1), `card_detail`, `library`, `bottom_sheet`, `hub`, `me_page`, `market_sales`, `shell`, `trade_suggestion_boards` |
+| One journey per screen, with focus across a navigation | `trades`, `friends`, `goals`, `goal_orders`, `grand_inventory`, `brotherhood_set`, `custom_sets` (editor), `pioneer_ranking`, `capsule_flow`, `booster`, `chart_publication`, `market`, `market_bidding`, `market_bids`, `market_listing`, `market_entrust`, `market_confier_wanted`, `market_orders`, `steam_sign_in_flow` |
+
+The share sheet left the browser although the plan's list names the clipboard: its test stubbed `navigator.clipboard` and `execCommand`, so happy-dom proves the same.

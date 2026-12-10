@@ -727,6 +727,19 @@ class Market::SalesControllerTest < ActionDispatch::IntegrationTest
     assert_select "#listing-form .sale-cell[aria-selected=true][data-ref=?]", ref(@rare)
   end
 
+  test "the sale form over editions with prices the browser tests are mounted on" do
+    after_the_first_opening
+    Game::Market::EditionPrice.create!(card_season_id: @rare.id, average: 150, sales_used: 5)
+    Game::Market::EditionPrice.create!(card_season_id: @epic.id, average: 800, sales_used: 3)
+    hold(@player, @rare.id, 1)
+    hold(@player, @epic.id, 1)
+    sign_in(@player)
+
+    get new_market_sale_path(locale: :en, ref: ref(@rare))
+
+    assert_html_fixture "sale_form_priced", "form#listing-form"
+  end
+
   test "the filters in the query narrow the grid, and a chosen edition the filter hides stays chosen in the form" do
     hold(@player, @rare.id, 1)
     hold(@player, @epic.id, 2)

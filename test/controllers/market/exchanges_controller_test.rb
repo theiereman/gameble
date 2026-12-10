@@ -134,6 +134,23 @@ class Market::ExchangesControllerTest < ActionDispatch::IntegrationTest
     assert_select "figure#rarity-index figcaption .chart__staff-flag", "VISIBLE PAR LE STAFF"
   end
 
+  test "each rarity tile reads its price, its days of capsules and its move, and the index tables a row per day and a column per rarity" do
+    90.times do |ago|
+      snapshot!(@yesterday - ago, average_price_epic: 16_000 - (ago * 50), average_price_common: 2_500, median_daily_earnings: 10_000)
+    end
+    sign_in(accounts_players(:administrator))
+
+    get market_exchange_path(locale: :en)
+
+    assert_select ".rarity-tile--epic", text: /\AEpic\s+16k\s+≈ 1\.6 d\s*1\.6 days\s+of capsules\s+\+38\.5%\s*plus 38\.5%\s+in 90 d\z/
+    assert_select ".rarity-tile--epic .chart--spark"
+    assert_select ".rarity-tile--rare .chart--spark", false
+    assert_select "#rarity-index .chart__legend-item", text: /Epic · 138\.5/
+    assert_select "#rarity-index table caption", text: /base 100/
+    assert_select "#rarity-index table thead th", 6
+    assert_select "#rarity-index table tbody tr", 90
+  end
+
   test "before the market's first opening nobody, staff included, finds the exchange" do
     Game::Market::Settings.delete_all
     close_market!

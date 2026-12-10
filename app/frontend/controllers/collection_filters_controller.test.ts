@@ -150,6 +150,17 @@ describe("the market filters", () => {
     expect(sent.count).toBe(2)
   })
 
+  it("reloads the listings once a price bound is committed", async () => {
+    const sent = submissions()
+    const max = document.querySelector<HTMLInputElement>("#max_price")!
+
+    max.value = "10000"
+    max.dispatchEvent(new Event("change", { bubbles: true }))
+    await vi.advanceTimersByTimeAsync(1000)
+
+    expect(sent.count).toBe(1)
+  })
+
   it("counts the wanted chip on More", () => {
     const sent = submissions()
 
