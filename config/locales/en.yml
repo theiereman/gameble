@@ -2262,9 +2262,27 @@ en:
         turn: "T%{number}"
         you: YOU
       opponent:
+        region:
+          one: "%{name}, %{count} point"
+          other: "%{name}, %{count} points"
+          zero: "%{name}, %{count} points"
+        region_ready:
+          one: "%{name}, %{count} point, has placed their cards"
+          other: "%{name}, %{count} points, has placed their cards"
+          zero: "%{name}, %{count} points, has placed their cards"
         deck_drawn: Deck drawn from the catalog
         title: "%{name}'s hand"
+      announcement:
+        dealt: "Turn %{number}: you %{mine}, %{name} %{theirs}"
+        next: "turn %{number}, budget %{budget}"
+        out:
+          one: "%{cards} is out"
+          other: "%{cards} are out"
+          zero: "%{cards} are out"
+        score: "score %{mine} to %{theirs}"
+        separator: "; "
       board:
+        turn_spoken: "Turn %{number} of %{total}"
         ready: READY
         title: "Duel against %{name}"
         turn: "Turn %{number} / %{total}"
@@ -2278,6 +2296,11 @@ en:
           left: Left lane
           right: Right lane
       player:
+        budget_spoken: "Budget %{spent} of %{budget}"
+        region:
+          one: "You, %{count} point"
+          other: "You, %{count} points"
+          zero: "You, %{count} points"
         budget: "BUDGET %{spent} / %{budget}"
         card: "%{title}, ATK %{attack}, DEF %{defence}, cost %{cost}"
         card_laid: "%{title}, ATK %{attack}, DEF %{defence}, played this turn, Enter to take it back"
@@ -2293,6 +2316,7 @@ en:
         sending: Sending…
         waiting: "Cards placed, waiting for %{name}"
       result:
+        head_to_head_spoken: "You %{mine} to %{theirs} %{name}"
         absence:
           loss: "Defeat: time ran out"
           win: VICTORY BY FORFEIT
@@ -2332,6 +2356,14 @@ en:
         three: "Three cards a turn: take a placed card back."
         you: You
       seconds: "%{seconds} s"
+      seconds_left_spoken: "%{seconds} seconds"
+      seconds_spoken:
+        one: "%{count} second"
+        other: "%{count} seconds"
+        zero: "%{count} seconds"
+      spoken:
+        minus: "minus %{number}"
+        plus: "plus %{number}"
       targets:
         full: "%{lane}, full"
         label: Lanes

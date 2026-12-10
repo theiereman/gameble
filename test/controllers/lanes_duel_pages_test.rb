@@ -74,7 +74,7 @@ class LanesDuelPagesTest < ActionDispatch::IntegrationTest
       assert_select "h1", text: "Duel against #{name}", count: 1
       assert_select ".lanes-board__header .beta-tag", "BETA"
       assert_select ".beta-banner", 0
-      assert_select ".lanes-board__turn", "Turn 1 / 4"
+      assert_select ".lanes-board__turn > [aria-hidden=true]", "Turn 1 / 4"
       assert_select ".lanes-lane", 3
       assert_select ".lanes-lane[role=group][aria-label='Left lane: you 0, #{name} 0 this turn']"
       assert_select ".lanes-lane__figure--even", 3
@@ -84,7 +84,7 @@ class LanesDuelPagesTest < ActionDispatch::IntegrationTest
       assert_select ".lanes-player__hand [data-duel-lanes-target=card] .card__cost", 4
       assert_equal [ [ attack ] * 4, [ defence ] * 4 ], %w[attack defence].map { |value| css_select("[data-duel-lanes-target=card] .card__duel-value--#{value} .card__duel-number").map(&:text) }
       assert_select ".card__duel-value--worn", 0
-      assert_select ".lanes-player__budget", "BUDGET 0 / 20"
+      assert_select ".lanes-player__budget > [aria-hidden=true]", "BUDGET 0 / 20"
       assert_select ".lanes-player__reveal[aria-disabled=true]", "REVEAL"
       assert_select ".lanes-player__pile", "DRAW PILE 4"
     end
@@ -100,12 +100,12 @@ class LanesDuelPagesTest < ActionDispatch::IntegrationTest
     assert_equal [ [ "+10", "+10", "0" ], [ "0", "14" ] ], [ figures, scores ]
     assert_equal [ 14, 0 ], [ lit(:mine), lit(:theirs) ]
     assert_select ".lanes-lane__figure--ahead", 2
-    assert_select ".lanes-lane[aria-label='Left lane: you +10, Hugo 0 this turn']"
+    assert_select ".lanes-lane[aria-label='Left lane: you plus 10, Hugo 0 this turn']"
     assert_select ".lanes-lane__side--mine .card__duel-value--worn", 1 do
       assert_select ".card__duel-worn"
       assert_select ".visually-hidden", "DEF 1 of 2"
     end
-    assert_select ".lanes-player__turn .lanes-player__budget", "BUDGET 0 / 20"
+    assert_select ".lanes-player__turn .lanes-player__budget > [aria-hidden=true]", "BUDGET 0 / 20"
     assert_select ".lanes-player__hand [data-duel-lanes-target=card] .card", 4
     assert_select ".lanes-lane .card", 2
 
@@ -200,7 +200,7 @@ class LanesDuelPagesTest < ActionDispatch::IntegrationTest
     visit_as(@lea, duel_path(token: duel.token, locale: :fr))
 
     assert_select "h1", "Duel contre Hugo"
-    assert_select ".lanes-board__turn", "Tour 1 / 4"
+    assert_select ".lanes-board__turn > [aria-hidden=true]", "Tour 1 / 4"
     assert_select ".lanes-lane[aria-label='Colonne gauche : vous 0, Hugo 0 ce tour']"
     assert_select ".lanes-player__pile", "PIOCHE 4"
     assert_select ".lanes-player__reveal", "RÉVÉLER"
@@ -262,12 +262,12 @@ class LanesDuelPagesTest < ActionDispatch::IntegrationTest
 
     assert_select ".lanes-board > .lanes-journal ol.lanes-journal__rows li", 2
     assert_equal %w[2 1], css_select(".lanes-board > .lanes-journal .lanes-journal__row").map { it["data-turn"] }
-    assert_match(/\ATurn 2: you place nothing, \+\d+; Hugo places .+, \+\d+\.\z/, journal_rows.first)
-    assert_match(/\ATurn 1: you place .+ and .+, \+\d+; Hugo places .+, \+0\.\z/, journal_rows.last)
+    assert_match(/\ATurn 2: you place nothing, plus \d+; Hugo places .+, plus \d+\.\z/, journal_rows.first)
+    assert_match(/\ATurn 1: you place .+ and .+, plus \d+; Hugo places .+, 0\.\z/, journal_rows.last)
     assert_select ".lanes-board > .lanes-journal .lanes-journal__row:last-child img[alt='']", 3
 
     get duel_path(token: duel.token, locale: :fr)
-    assert_match(/\ATour 2\u202F: vous ne posez rien, \+\d+\u202F; Hugo pose .+, \+\d+\.\z/, journal_rows.first)
+    assert_match(/\ATour 2\u202F: vous ne posez rien, plus \d+\u202F; Hugo pose .+, plus \d+\.\z/, journal_rows.first)
   end
 
   test "each card of a lane and of the other hand has its details, a worn card both its defences" do
@@ -331,11 +331,11 @@ class LanesDuelPagesTest < ActionDispatch::IntegrationTest
     assert_select ".lanes-result__bar .lanes-score__half--mine .is-lit", (mine - theirs).clamp(0, 30)
     assert_select ".lanes-result__bar [data-duel-lanes-target]", 0
     assert_select ".lanes-result .duel-capsule__link", text: /DUEL CAPSULE WON/
-    assert_select ".lanes-result__record", "You 1 – 0 Hugo"
+    assert_select ".lanes-result__record > [aria-hidden=true]", "You 1 – 0 Hugo"
     assert_select ".lanes-result .button--beta", 1
     assert_select "ol.lanes-result__turns li", 4
     sentences = css_select(".lanes-result__turn .visually-hidden").map(&:text)
-    assert_match(/\ATurn 1: you place .+, \+\d+; Hugo places .+, \+\d+; score \d+ to \d+\.\z/, sentences.first)
+    assert_match(/\ATurn 1: you place .+, plus \d+; Hugo places .+, (?:plus \d+|0); score \d+ to \d+\.\z/, sentences.first)
     assert sentences.last.end_with?("score #{mine} to #{theirs}.")
     assert_equal "#{mine} – #{theirs}", css_select(".lanes-result__after").last.text
 
@@ -502,7 +502,7 @@ class LanesDuelPagesTest < ActionDispatch::IntegrationTest
     assert_select ".duel-history a[href=?]", duel_path(token: duel.token, locale: :en)
   end
 
-  def clock_seconds = css_select(".lanes-clock").map { [ it["data-duel-lanes-clock-seconds-value"].to_i, it.text.squish ] }
+  def clock_seconds = css_select(".lanes-clock").map { [ it["data-duel-lanes-clock-seconds-value"].to_i, it.at_css(".lanes-clock__seconds").text.squish ] }
 
   def present(duel, player, until_at = 1.hour.from_now) = duel.seat_of(player).update!(present_until: until_at)
 
@@ -516,7 +516,7 @@ class LanesDuelPagesTest < ActionDispatch::IntegrationTest
 
     open_board(@lea, duel)
 
-    assert_select ".lanes-board__header .lanes-clock[aria-hidden=true][data-duel-lanes-clock-cap-value='45']", 1
+    assert_select ".lanes-board__header .lanes-clock[data-duel-lanes-clock-cap-value='45']", 1
     assert_equal [ [ 45, "45 s" ] ], clock_seconds
 
     duel.update!(move_deadline_at: 56.seconds.from_now)
@@ -816,7 +816,7 @@ class LanesDuelPagesTest < ActionDispatch::IntegrationTest
     assert_select "template[data-duel-lanes-target=replay][data-turn='1'][data-mine-score='0'][data-theirs-score='0'][data-drawn='4 5']", 1
     assert_select "template[data-seen-url=?]", duel_seen_path(token: duel.token, locale: :en)
     assert_select "template[data-duel-lanes-target=replay] ul[data-opponent-hand] button", 4
-    assert_select "template .lanes-board__turn", "Turn 1 / 4"
+    assert_select "template .lanes-board__turn > [aria-hidden=true]", "Turn 1 / 4"
     assert_select "template .lanes-player__pile", "DRAW PILE 4"
     assert_equal [ [ 1, 1, 0 ], [ 1, 0, 1 ] ], [ staged("mine"), staged("theirs") ]
     assert_equal [ [ 1, 1, 0 ], [ 1, 0, 1 ] ], [ staged("mine", "[data-placed]"), staged("theirs", "[data-placed]") ]
@@ -827,7 +827,7 @@ class LanesDuelPagesTest < ActionDispatch::IntegrationTest
     assert_html_fixture "lanes_board_reveal", "#duel-board"
 
     get duel_path(token: duel.token, locale: :fr)
-    assert_select "template .lanes-board__turn", "Tour 1 / 4"
+    assert_select "template .lanes-board__turn > [aria-hidden=true]", "Tour 1 / 4"
   end
 
   test "the turn the seat has watched is not replayed again" do
@@ -884,7 +884,7 @@ class LanesDuelPagesTest < ActionDispatch::IntegrationTest
     assert_select ".lanes-lane__side--mine .card__cost", 0
     assert_select ".lanes-player__hand [data-duel-lanes-target=card] .card", 3
     assert_select ".lanes-player__hand .lanes-card:nth-child(2).lanes-card--empty", 1
-    assert_select ".lanes-player__budget", "BUDGET 11 / 20"
+    assert_select ".lanes-player__budget > [aria-hidden=true]", "BUDGET 11 / 20"
     assert_select ".lanes-player__reveal.button--ready[aria-disabled=true]", "READY"
     assert_select ".lanes-player__reveal .pixel-icon", 1
     assert_select ".lanes-board__ready", 0
@@ -902,7 +902,7 @@ class LanesDuelPagesTest < ActionDispatch::IntegrationTest
     assert_select ".lanes-board__header .lanes-board__ready .pixel-icon", 1
     assert_equal [ [ 0, 0, 0 ], [ 0, 0, 0 ] ], [ cards_by_lane(:mine), cards_by_lane(:theirs) ]
     assert_select ".lanes-player__reveal", "REVEAL"
-    assert_select ".lanes-player__budget", "BUDGET 0 / 20"
+    assert_select ".lanes-player__budget > [aria-hidden=true]", "BUDGET 0 / 20"
 
     get duel_path(token: duel.token, locale: :fr)
     assert_select ".lanes-board__header .lanes-board__ready", "PRÊT"

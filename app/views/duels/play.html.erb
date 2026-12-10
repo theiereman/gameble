@@ -10,6 +10,8 @@
            data-action="offline@window->duel-lanes-link#goOffline online@window->duel-lanes-link#goOnline">
     <%= turbo_stream_from(*DuelStream.streamables(@lanes_board.stream_key), channel: DuelSeatChannel) %>
     <%= render "duels/lanes/board", board: @lanes_board %>
+    <p id="lanes-announcement" class="visually-hidden" role="status"></p>
+    <p id="lanes-warning-announcement" class="visually-hidden" role="status"></p>
     <%= render BottomSheetComponent.new(id: "lanes-card-sheet", title: t("duels.lanes.details.title")) do %><% end %>
   </section>
 <% else %>

@@ -121,3 +121,10 @@ export function refusalSentence(
   const forms = { zero: words.overZero!, one: words.overOne!, other: words.overOther! }
   return fill(forms[pluralForm(left)], { n: String(left) })
 }
+
+export type SignWords = { plus: string; minus: string }
+
+export function spokenSigned(amount: number, words: SignWords): string {
+  if (amount === 0) return "0"
+  return fill(amount > 0 ? words.plus : words.minus, { n: String(Math.abs(amount)) })
+}

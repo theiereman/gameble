@@ -1,17 +1,22 @@
-<div id="duel-board" class="lanes-board" data-controller="duel-lanes" data-action="turbo:before-stream-render@document-&gt;duel-lanes#beforeStream duel-lanes-clock:expired-&gt;duel-lanes#timeUp duel-lanes-link:lost@window-&gt;duel-lanes#linkLost keydown@window-&gt;duel-lanes#escape turbo:before-cache@document-&gt;duel-lanes#abortStaging" data-move-number="3" data-turn="2" data-duel-lanes-token-value="TOKEN" data-duel-lanes-budget-value="20" data-duel-lanes-spent-value="0" data-duel-lanes-most-cards-value="3" data-duel-lanes-lane-places-value="3" data-duel-lanes-lead-value="-1" data-duel-lanes-open-value="true" data-duel-lanes-bottom-sheet-outlet="#lanes-card-sheet">
+<div id="duel-board" class="lanes-board" data-controller="duel-lanes" data-action="turbo:before-stream-render@document-&gt;duel-lanes#beforeStream duel-lanes-clock:expired-&gt;duel-lanes#timeUp duel-lanes-link:lost@window-&gt;duel-lanes#linkLost keydown@window-&gt;duel-lanes#escape turbo:before-cache@document-&gt;duel-lanes#abortStaging" data-move-number="3" data-turn="2" data-plus="plus %n%" data-minus="minus %n%" data-duel-lanes-token-value="TOKEN" data-duel-lanes-budget-value="20" data-duel-lanes-spent-value="0" data-duel-lanes-most-cards-value="3" data-duel-lanes-lane-places-value="3" data-duel-lanes-lead-value="-1" data-duel-lanes-open-value="true" data-duel-lanes-bottom-sheet-outlet="#lanes-card-sheet">
   <header class="lanes-board__header">
-    <h1 id="duel-heading" class="lanes-board__title">Duel against Hugo</h1>
+    <h1 id="duel-heading" class="lanes-board__title" tabindex="-1">Duel against Hugo</h1>
     <span class="beta-tag">BETA</span>
-      <p class="lanes-board__turn">Turn 2 / 4</p>
-      <div class="lanes-clock" aria-hidden="true" data-controller="duel-lanes-clock" data-duel-lanes-clock-seconds-value="45" data-duel-lanes-clock-cap-value="45" data-duel-lanes-clock-format-value="%{seconds} s">
-  <svg class="lanes-clock__ring" viewBox="0 0 40 40" focusable="false"><circle class="lanes-clock__track" cx="20" cy="20" r="18.5"></circle><circle class="lanes-clock__arc" cx="20" cy="20" r="18.5" pathLength="100"></circle></svg>
-  <span class="lanes-clock__seconds" data-duel-lanes-clock-target="seconds">45 s</span>
+      <p class="lanes-board__turn">
+  <span aria-hidden="true">Turn 2 / 4</span>
+  <span class="visually-hidden">Turn 2 of 4</span>
+</p>
+
+      <div class="lanes-clock" data-controller="duel-lanes-clock" data-duel-lanes-clock-seconds-value="45" data-duel-lanes-clock-cap-value="45" data-duel-lanes-clock-format-value="%{seconds} s" data-duel-lanes-clock-spoken-one-value="1 second" data-duel-lanes-clock-spoken-value="%{seconds} seconds">
+  <svg class="lanes-clock__ring" viewBox="0 0 40 40" focusable="false" aria-hidden="true"><circle class="lanes-clock__track" cx="20" cy="20" r="18.5"></circle><circle class="lanes-clock__arc" cx="20" cy="20" r="18.5" pathLength="100"></circle></svg>
+  <span class="lanes-clock__seconds" aria-hidden="true" data-duel-lanes-clock-target="seconds">45 s</span>
+  <span class="visually-hidden" data-duel-lanes-clock-target="spoken">45 seconds</span>
 </div>
 
       <button type="button" class="button button--link lanes-board__journal" data-card-key="journal" data-focus-key="journal" data-action="duel-lanes#showCard">LOG</button>
 
   </header>
-    <section class="panel panel--compact lanes-opponent" aria-labelledby="lanes-opponent-title">
+    <section class="panel panel--compact lanes-opponent" aria-label="Hugo, 4 points" data-duel-lanes-region="theirs">
       <div class="lanes-opponent__head">
         <h2 id="lanes-opponent-title" class="lanes-opponent__title kicker">Hugo's hand</h2>
       </div>
@@ -53,13 +58,19 @@
 </section>
     <div class="lanes-board__main">
       <div class="lanes-board__field">
+          <div class="lanes-board__targets" role="toolbar" aria-label="Lanes" hidden="" data-duel-lanes-target="targets" data-action="keydown-&gt;duel-lanes#arrows">
+    <button type="button" class="lanes-board__target" tabindex="-1" aria-label="Left lane, full" data-duel-lanes-target="target" data-lane="1" data-focus-key="lane:1" data-action="duel-lanes#placeAt focus-&gt;duel-lanes#aim blur-&gt;duel-lanes#unaim" data-full-name="Left lane, full" data-name-template="Place %title%, left lane: you %mine%, Hugo %theirs% this turn, before Hugo's cards"></button>
+    <button type="button" class="lanes-board__target" tabindex="-1" aria-label="Centre lane, full" data-duel-lanes-target="target" data-lane="2" data-focus-key="lane:2" data-action="duel-lanes#placeAt focus-&gt;duel-lanes#aim blur-&gt;duel-lanes#unaim" data-full-name="Centre lane, full" data-name-template="Place %title%, centre lane: you %mine%, Hugo %theirs% this turn, before Hugo's cards"></button>
+    <button type="button" class="lanes-board__target" tabindex="-1" aria-label="Right lane, full" data-duel-lanes-target="target" data-lane="3" data-focus-key="lane:3" data-action="duel-lanes#placeAt focus-&gt;duel-lanes#aim blur-&gt;duel-lanes#unaim" data-full-name="Right lane, full" data-name-template="Place %title%, right lane: you %mine%, Hugo %theirs% this turn, before Hugo's cards"></button>
+</div>
+
         <div class="lanes-board__table">
-            <div class="lanes-lane" role="group" aria-label="Left lane: you +3, Hugo 0 this turn" data-duel-lanes-target="lane" data-lane="1" data-count="3" data-mine-attack="3" data-mine-defence="6" data-theirs-attack="0" data-theirs-defence="0" data-name-template="Left lane: you %mine%, Hugo %theirs% this turn">
-  <div class="lanes-lane__side lanes-lane__side--theirs" data-duel-lanes-target="side" data-action="keydown-&gt;duel-lanes#arrows">
+            <div class="lanes-lane" role="group" aria-label="Left lane: you plus 3, Hugo 0 this turn" data-action="keydown-&gt;duel-lanes#arrows" data-duel-lanes-target="lane" data-lane="1" data-count="3" data-mine-attack="3" data-mine-defence="6" data-theirs-attack="0" data-theirs-defence="0" data-name-template="Left lane: you %mine%, Hugo %theirs% this turn">
+  <div class="lanes-lane__side lanes-lane__side--theirs" data-duel-lanes-target="side">
   </div>
-  <p class="lanes-lane__figure lanes-lane__figure--ahead" data-duel-lanes-figure="">+3</p>
+  <p class="lanes-lane__figure lanes-lane__figure--ahead" aria-hidden="true" data-duel-lanes-figure="">+3</p>
   <p class="lanes-lane__full" aria-hidden="true" hidden="" data-duel-lanes-full="">FULL</p>
-  <div class="lanes-lane__side lanes-lane__side--mine" data-duel-lanes-target="side mine" data-action="keydown-&gt;duel-lanes#arrows">
+  <div class="lanes-lane__side lanes-lane__side--mine" data-duel-lanes-target="side mine">
       <span class="lanes-card">
   <button type="button" class="lanes-card__button" aria-label="Seed 0, ATK 1, DEF 2" data-card-key="mine:0" data-focus-key="card:mine:0" data-action="duel-lanes#showCard">
     <span class="duel-face">
@@ -175,8 +186,8 @@
     <button type="button" class="lanes-lane__tap lanes-lane__tap--theirs" tabindex="-1" aria-hidden="true" data-side="theirs" data-action="duel-lanes#tapSide"></button>
     <button type="button" class="lanes-lane__tap lanes-lane__tap--mine" tabindex="-1" aria-hidden="true" data-side="mine" data-action="duel-lanes#tapSide"></button>
 </div>
-            <div class="lanes-lane" role="group" aria-label="Centre lane: you 0, Hugo +4 this turn" data-duel-lanes-target="lane" data-lane="2" data-count="0" data-mine-attack="0" data-mine-defence="0" data-theirs-attack="4" data-theirs-defence="6" data-name-template="Centre lane: you %mine%, Hugo %theirs% this turn">
-  <div class="lanes-lane__side lanes-lane__side--theirs" data-duel-lanes-target="side" data-action="keydown-&gt;duel-lanes#arrows">
+            <div class="lanes-lane" role="group" aria-label="Centre lane: you 0, Hugo plus 4 this turn" data-action="keydown-&gt;duel-lanes#arrows" data-duel-lanes-target="lane" data-lane="2" data-count="0" data-mine-attack="0" data-mine-defence="0" data-theirs-attack="4" data-theirs-defence="6" data-name-template="Centre lane: you %mine%, Hugo %theirs% this turn">
+  <div class="lanes-lane__side lanes-lane__side--theirs" data-duel-lanes-target="side">
       <span class="lanes-card">
   <button type="button" class="lanes-card__button" aria-label="Seed 0, ATK 4, DEF 6" data-card-key="theirs:0" data-focus-key="card:theirs:0" data-action="duel-lanes#showCard">
     <span class="duel-face">
@@ -215,30 +226,24 @@
 
 </button></span>
   </div>
-  <p class="lanes-lane__figure lanes-lane__figure--behind" data-duel-lanes-figure="">−4</p>
+  <p class="lanes-lane__figure lanes-lane__figure--behind" aria-hidden="true" data-duel-lanes-figure="">−4</p>
   <p class="lanes-lane__full" aria-hidden="true" hidden="" data-duel-lanes-full="">FULL</p>
-  <div class="lanes-lane__side lanes-lane__side--mine" data-duel-lanes-target="side mine" data-action="keydown-&gt;duel-lanes#arrows">
+  <div class="lanes-lane__side lanes-lane__side--mine" data-duel-lanes-target="side mine">
   </div>
     <button type="button" class="lanes-lane__tap lanes-lane__tap--theirs" tabindex="-1" aria-hidden="true" data-side="theirs" data-action="duel-lanes#tapSide"></button>
     <button type="button" class="lanes-lane__tap lanes-lane__tap--mine" tabindex="-1" aria-hidden="true" data-side="mine" data-action="duel-lanes#tapSide"></button>
 </div>
-            <div class="lanes-lane" role="group" aria-label="Right lane: you 0, Hugo 0 this turn" data-duel-lanes-target="lane" data-lane="3" data-count="0" data-mine-attack="0" data-mine-defence="0" data-theirs-attack="0" data-theirs-defence="0" data-name-template="Right lane: you %mine%, Hugo %theirs% this turn">
-  <div class="lanes-lane__side lanes-lane__side--theirs" data-duel-lanes-target="side" data-action="keydown-&gt;duel-lanes#arrows">
+            <div class="lanes-lane" role="group" aria-label="Right lane: you 0, Hugo 0 this turn" data-action="keydown-&gt;duel-lanes#arrows" data-duel-lanes-target="lane" data-lane="3" data-count="0" data-mine-attack="0" data-mine-defence="0" data-theirs-attack="0" data-theirs-defence="0" data-name-template="Right lane: you %mine%, Hugo %theirs% this turn">
+  <div class="lanes-lane__side lanes-lane__side--theirs" data-duel-lanes-target="side">
   </div>
-  <p class="lanes-lane__figure lanes-lane__figure--even" data-duel-lanes-figure="">0</p>
+  <p class="lanes-lane__figure lanes-lane__figure--even" aria-hidden="true" data-duel-lanes-figure="">0</p>
   <p class="lanes-lane__full" aria-hidden="true" hidden="" data-duel-lanes-full="">FULL</p>
-  <div class="lanes-lane__side lanes-lane__side--mine" data-duel-lanes-target="side mine" data-action="keydown-&gt;duel-lanes#arrows">
+  <div class="lanes-lane__side lanes-lane__side--mine" data-duel-lanes-target="side mine">
   </div>
     <button type="button" class="lanes-lane__tap lanes-lane__tap--theirs" tabindex="-1" aria-hidden="true" data-side="theirs" data-action="duel-lanes#tapSide"></button>
     <button type="button" class="lanes-lane__tap lanes-lane__tap--mine" tabindex="-1" aria-hidden="true" data-side="mine" data-action="duel-lanes#tapSide"></button>
 </div>
         </div>
-          <div class="lanes-board__targets" role="toolbar" aria-label="Lanes" hidden="" data-duel-lanes-target="targets" data-action="keydown-&gt;duel-lanes#arrows">
-    <button type="button" class="lanes-board__target" tabindex="-1" aria-label="Left lane, full" data-duel-lanes-target="target" data-lane="1" data-focus-key="lane:1" data-action="duel-lanes#placeAt focus-&gt;duel-lanes#aim blur-&gt;duel-lanes#unaim" data-full-name="Left lane, full" data-name-template="Place %title%, left lane: you %mine%, Hugo %theirs% this turn, before Hugo's cards"></button>
-    <button type="button" class="lanes-board__target" tabindex="-1" aria-label="Centre lane, full" data-duel-lanes-target="target" data-lane="2" data-focus-key="lane:2" data-action="duel-lanes#placeAt focus-&gt;duel-lanes#aim blur-&gt;duel-lanes#unaim" data-full-name="Centre lane, full" data-name-template="Place %title%, centre lane: you %mine%, Hugo %theirs% this turn, before Hugo's cards"></button>
-    <button type="button" class="lanes-board__target" tabindex="-1" aria-label="Right lane, full" data-duel-lanes-target="target" data-lane="3" data-focus-key="lane:3" data-action="duel-lanes#placeAt focus-&gt;duel-lanes#aim blur-&gt;duel-lanes#unaim" data-full-name="Right lane, full" data-name-template="Place %title%, right lane: you %mine%, Hugo %theirs% this turn, before Hugo's cards"></button>
-</div>
-
       </div>
       <div class="lanes-score">
   <p class="lanes-score__side lanes-score__side--theirs">
@@ -273,7 +278,7 @@
 
 </div>
 
-      <div class="lanes-player">
+      <section class="lanes-player" aria-label="You, 3 points" data-duel-lanes-region="mine">
   <div class="lanes-player__pile-box">
     <p id="lanes-pile-count" class="lanes-player__pile">DRAW PILE 1</p>
       <button type="button" class="lanes-player__pile-open" aria-labelledby="lanes-pile-count" data-card-key="pile" data-focus-key="pile" data-action="duel-lanes#showCard"></button>
@@ -594,14 +599,16 @@
 </ul>
 
     <div class="lanes-player__turn">
-      <p class="lanes-player__budget" data-duel-lanes-target="budget" data-template="BUDGET %spent% / 20">BUDGET 0 / 20</p>
+      <p class="lanes-player__budget" data-duel-lanes-target="budget" data-template="BUDGET %spent% / 20" data-spoken-template="Budget %spent% of 20">
+        <span aria-hidden="true" data-budget-shown="">BUDGET 0 / 20</span>
+        <span class="visually-hidden" data-budget-spoken="">Budget 0 of 20</span>
+      </p>
         <button type="button" class="button button--primary lanes-player__reveal" data-duel-lanes-target="reveal" data-focus-key="reveal" data-action="duel-lanes#reveal" data-label="REVEAL" data-sending="Sending…" aria-describedby="lanes-reveal-nothing" aria-disabled="true">REVEAL</button>
 
         <span id="lanes-reveal-nothing" class="visually-hidden">Place at least one card</span>
         <span id="lanes-reveal-no-room" class="visually-hidden">No card can be placed this turn</span>
     </div>
-</div>
-
+</section>
         <form hidden="hidden" data-duel-lanes-target="form" action="/en/duels/TOKEN/placements" accept-charset="UTF-8" method="post">
   <input type="hidden" name="turn" value="2">
   <template data-duel-lanes-target="field"><input type="hidden" name="cards[][card]"><input type="hidden" name="cards[][lane]"></template>
@@ -619,7 +626,7 @@
   </div>
     <ol class="lanes-journal__rows">
         <li class="lanes-journal__row" data-turn="1">
-          <span class="visually-hidden">Turn 1: you place Seed 0, Seed 1 and Seed 2, +3; Hugo places Seed 0, +4.</span>
+          <span class="visually-hidden">Turn 1: you place Seed 0, Seed 1 and Seed 2, plus 3; Hugo places Seed 0, plus 4.</span>
           <span class="lanes-journal__cards" aria-hidden="true">
                 <img class="lanes-journal__thumb" src="https://images.example.test/board-2-2.jpg" alt="" width="20" height="30" loading="lazy" decoding="async">
 
@@ -652,7 +659,7 @@
   </div>
     <ol class="lanes-journal__rows">
         <li class="lanes-journal__row" data-turn="1">
-          <span class="visually-hidden">Turn 1: you place Seed 0, Seed 1 and Seed 2, +3; Hugo places Seed 0, +4.</span>
+          <span class="visually-hidden">Turn 1: you place Seed 0, Seed 1 and Seed 2, plus 3; Hugo places Seed 0, plus 4.</span>
           <span class="lanes-journal__cards" aria-hidden="true">
                 <img class="lanes-journal__thumb" src="https://images.example.test/board-2-2.jpg" alt="" width="20" height="30" loading="lazy" decoding="async">
 

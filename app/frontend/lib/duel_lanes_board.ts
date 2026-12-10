@@ -11,6 +11,8 @@ import {
   refusal,
   remaining,
   signed,
+  spokenSigned,
+  type SignWords,
   type Placement,
   type Turn,
 } from "./duel_lanes"
@@ -31,6 +33,7 @@ export type LaneBoard = {
 }
 
 export type Placing = {
+  words: SignWords
   turn: Turn
   lead: number
   layout: Placement[]
@@ -72,13 +75,27 @@ export function readTurn(
 export const shownCards = (board: Pick<LaneBoard, "card">): HTMLButtonElement[] =>
   board.card.filter((card) => !card.hidden)
 
-export const laneStops = (side: HTMLElement): HTMLElement[] =>
-  Array.from(side.querySelectorAll<HTMLElement>(".lanes-card__button"))
+export const laneStops = (lane: HTMLElement): HTMLElement[] =>
+  Array.from(lane.querySelectorAll<HTMLElement>(".lanes-card__button"))
 
 export function tappedSide(tap: HTMLElement): { cards: HTMLElement[]; lastLaid: HTMLElement | undefined } {
   const lane = tap.closest("[data-lane]")!
   const cards = laneStops(lane.querySelector<HTMLElement>(`.lanes-lane__side--${tap.dataset.side}`)!)
   return { cards, lastLaid: cards.filter((card) => card.closest(".lanes-card--laid")).at(-1) }
+}
+
+export function focusStop(item: HTMLElement | undefined, group: HTMLElement[]): void {
+  if (!item) return
+  item.focus()
+  if (group.includes(item)) rove(group)
+}
+
+export function arrowed(event: KeyboardEvent, items: HTMLElement[]): HTMLElement | undefined {
+  const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key]
+  const from = items.indexOf(event.target as HTMLElement)
+  if (!step || from < 0) return
+  event.preventDefault()
+  return items[(from + step + items.length) % items.length]
 }
 
 export function rove(items: HTMLElement[]): void {
@@ -98,7 +115,7 @@ export function paint(board: LaneBoard, state: Placing): void {
   if (board.warning) board.warning.hidden = state.layout.length > 0 || state.committed
   for (const side of board.side) placeSide(Array.from(side.children) as HTMLElement[])
   rove(shownCards(board))
-  for (const side of board.side) rove(laneStops(side))
+  for (const lane of board.lane) rove(laneStops(lane))
   if (board.target.length > 0) rove(board.target)
 }
 
@@ -156,7 +173,10 @@ function paintLanes(board: LaneBoard, state: Placing): void {
     const struck = dealt(turn, layout, number)
     lane.setAttribute(
       "aria-label",
-      fill(lane.dataset.nameTemplate!, { mine: signed(struck.mine), theirs: signed(struck.theirs) }),
+      fill(lane.dataset.nameTemplate!, {
+        mine: spokenSigned(struck.mine, state.words),
+        theirs: spokenSigned(struck.theirs, state.words),
+      }),
     )
     lane.querySelector<HTMLElement>("[data-duel-lanes-full]")!.hidden = held === null || !full
     lane.classList.toggle("is-open", held !== null && !full)
@@ -164,7 +184,7 @@ function paintLanes(board: LaneBoard, state: Placing): void {
   })
 }
 
-function paintTargets(board: LaneBoard, { turn, layout, held }: Placing): void {
+function paintTargets(board: LaneBoard, { turn, layout, held, words }: Placing): void {
   if (!board.targets) return
   board.targets.hidden = held === null
   board.targets.closest(".lanes-board__field")!.classList.toggle("is-holding", held !== null)
@@ -180,7 +200,11 @@ function paintTargets(board: LaneBoard, { turn, layout, held }: Placing): void {
       "aria-label",
       full
         ? target.dataset.fullName!
-        : fill(target.dataset.nameTemplate!, { title, mine: signed(struck.mine), theirs: signed(struck.theirs) }),
+        : fill(target.dataset.nameTemplate!, {
+            title,
+            mine: spokenSigned(struck.mine, words),
+            theirs: spokenSigned(struck.theirs, words),
+          }),
     )
   })
 }
@@ -199,9 +223,10 @@ function paintScore(board: LaneBoard, state: Placing): void {
 
 function paintBudget(board: LaneBoard, { turn, layout }: Placing): void {
   if (!board.budget) return
-  board.budget.textContent = fill(board.budget.dataset.template!, {
-    spent: String(turn.budget - remaining(turn, layout)),
-  })
+  const spent = { spent: String(turn.budget - remaining(turn, layout)) }
+  const { template, spokenTemplate } = board.budget.dataset
+  board.budget.querySelector("[data-budget-shown]")!.textContent = fill(template!, spent)
+  board.budget.querySelector("[data-budget-spoken]")!.textContent = fill(spokenTemplate!, spent)
 }
 
 function paintReveal(board: LaneBoard, { turn, layout, sending }: Placing): void {

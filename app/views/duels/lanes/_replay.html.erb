@@ -1,9 +1,11 @@
 <%# locals: (board:, replay:, name:) %>
 <%= tag.template data: {
   duel_lanes_target: "replay", turn: replay.number, mine_score: replay.mine_score, theirs_score: replay.theirs_score,
-  drawn: replay.drawn.join(" "), seen_url: duel_seen_path(token: board.token, locale: I18n.locale)
+  drawn: replay.drawn.join(" "), seen_url: duel_seen_path(token: board.token, locale: I18n.locale),
+  sentence: lanes_turn_sentence(board, replay, name), warning: (t("duels.lanes.score.empty_turn") if board.empty_turn_warning?),
+  mine_region: lanes_player_region(replay.mine_score), theirs_region: lanes_opponent_region(name, replay.theirs_score)
 } do %>
-  <p class="lanes-board__turn"><%= t("duels.lanes.board.turn", number: replay.number, total: board.turn_count) %></p>
+  <%= render "duels/lanes/turn", number: replay.number, total: board.turn_count %>
   <p class="lanes-player__pile"><%= replay.pile_count.zero? ? t("duels.lanes.player.empty_pile") : t("duels.lanes.player.pile", number: replay.pile_count) %></p>
   <%= render "duels/lanes/opponent_cards", hand: replay.their_hand %>
   <div class="lanes-board__table lanes-board__table--staged">

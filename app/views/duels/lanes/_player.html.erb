@@ -1,6 +1,6 @@
 <%# locals: (board:, name:) %>
 <% inert = !board.accepting_cards? %>
-<div class="lanes-player">
+<%= tag.section class: "lanes-player", aria: { label: lanes_player_region(board.score) }, data: { duel_lanes_region: "mine" } do %>
   <div class="lanes-player__pile-box">
     <p id="lanes-pile-count" class="lanes-player__pile"><%= board.pile_count.zero? ? t(".empty_pile") : t(".pile", number: board.pile_count) %></p>
     <% if board.pile.any? %>
@@ -41,7 +41,10 @@
   <% end %>
   <% if board.turn %>
     <div class="lanes-player__turn">
-      <p class="lanes-player__budget" data-duel-lanes-target="budget" data-template="<%= t(".budget", spent: "%spent%", budget: board.budget) %>"><%= t(".budget", spent: board.spent, budget: board.budget) %></p>
+      <p class="lanes-player__budget" data-duel-lanes-target="budget" data-template="<%= t(".budget", spent: "%spent%", budget: board.budget) %>" data-spoken-template="<%= t(".budget_spoken", spent: "%spent%", budget: board.budget) %>">
+        <span aria-hidden="true" data-budget-shown><%= t(".budget", spent: board.spent, budget: board.budget) %></span>
+        <span class="visually-hidden" data-budget-spoken><%= t(".budget_spoken", spent: board.spent, budget: board.budget) %></span>
+      </p>
       <% if board.ready? %>
         <%= render ButtonComponent.new(variant: :ready, icon: "check", aria_disabled: true, describedby: "lanes-reveal-waiting", class: "lanes-player__reveal", data: { duel_lanes_target: "ready", focus_key: "reveal" }).with_content(t(".ready")) %>
         <span id="lanes-reveal-waiting" class="visually-hidden"><%= t(".waiting", name:) %></span>
@@ -52,4 +55,4 @@
       <% end %>
     </div>
   <% end %>
-</div>
+<% end %>

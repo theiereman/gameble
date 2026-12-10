@@ -20,11 +20,9 @@
 
 .lanes-board__title {
   min-width: 0;
-  overflow: hidden;
   color: var(--color-text-max);
   font: var(--font-screen-title);
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
 }
 
 .lanes-board__ready {
@@ -110,7 +108,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 56px;
+  min-height: 56px;
   font: var(--font-count-large-phone);
 }
 
@@ -154,9 +152,7 @@
 
 .lanes-score__name {
   max-width: 12ch;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
 }
 
 .lanes-score__value {

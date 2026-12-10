@@ -1,13 +1,23 @@
 import { Controller } from "@hotwired/stimulus"
 import { draftFor, forgetDraft, laneFull, refusal, refusalSentence, type Draft, type Turn } from "../lib/duel_lanes"
 import { CardDetails, type CardSheet } from "../lib/duel_lanes_details"
-import { restoreFocus } from "../lib/duel_lanes_focus"
+import { announce } from "../lib/duel_lanes_announce"
+import { focusArrival, restoreFocus, settleFocus } from "../lib/duel_lanes_focus"
 import { awaitAnswer, fillForm } from "../lib/duel_lanes_form"
-import { laneStops, paint, readTurn, rove, shownCards, tappedSide, type LaneBoard } from "../lib/duel_lanes_board"
+import {
+  arrowed,
+  focusStop,
+  laneStops,
+  paint,
+  readTurn,
+  shownCards,
+  tappedSide,
+  type LaneBoard,
+} from "../lib/duel_lanes_board"
 import { CardDrag, laneAt, pointReticle } from "../lib/duel_lanes_drag"
 import { focusResult, revealResult } from "../lib/duel_lanes_result"
 import { stageReplays, type Staging } from "../lib/duel_lanes_stage_runner"
-import { currentBoard, holdPushedBoard } from "../lib/duel_lanes_stream"
+import { holdPushedBoard, refreshShownBoard } from "../lib/duel_lanes_stream"
 
 export default class extends Controller<HTMLElement> {
   static targets = [
@@ -102,8 +112,15 @@ export default class extends Controller<HTMLElement> {
       forgetDraft(this.tokenValue)
     }
     this.refresh()
-    this.staging = stageReplays(this.element, this.replayTargets, this.tokenValue, () => this.showResult(true))
+    this.staging = stageReplays(this.element, this.replayTargets, this.tokenValue, {
+      resolved: announce,
+      played: () => {
+        settleFocus(this.hasRevealTarget ? this.revealTarget : null, shownCards(this.board()))
+        this.showResult(true)
+      },
+    })
     restoreFocus(this.element, this.tokenValue, shownCards(this.board()))
+    focusArrival(this.element, this.tokenValue)
     if (!this.staging) this.showResult(false)
     this.ready = true
     this.syncDetails()
@@ -155,7 +172,7 @@ export default class extends Controller<HTMLElement> {
     this.paint()
     if (!keyboard) return card.focus()
     const open = this.targetTargets.find((target) => !target.hasAttribute("aria-disabled"))
-    this.focus(open, this.targetTargets)
+    focusStop(open, this.targetTargets)
   }
 
   placeAt(event: Event): void {
@@ -203,13 +220,9 @@ export default class extends Controller<HTMLElement> {
   }
 
   arrows(event: KeyboardEvent): void {
-    const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key]
-    if (!step) return
     const items = this.groupOf(event.currentTarget as HTMLElement)
-    const from = items.indexOf(event.target as HTMLElement)
-    if (from < 0) return
-    event.preventDefault()
-    this.focus(items[(from + step + items.length) % items.length], items)
+    const next = arrowed(event, items)
+    if (next) focusStop(next, items)
   }
 
   escape(event: KeyboardEvent): void {
@@ -235,9 +248,8 @@ export default class extends Controller<HTMLElement> {
     this.draft.sending = true
     this.draft.selected = null
     fillForm(this.formTarget, this.fieldTarget, this.draft.layout)
-    this.focusHand()
     this.paint()
-    awaitAnswer(this.formTarget, this.tokenValue, () => this.refreshed())
+    awaitAnswer(this.formTarget, this.tokenValue, () => refreshShownBoard(this.application, this.identifier))
     this.formTarget.requestSubmit()
   }
 
@@ -293,12 +305,6 @@ export default class extends Controller<HTMLElement> {
     this.staging?.done.then(() => this.details?.sync())
   }
 
-  private refreshed(): void {
-    const board = currentBoard()
-    const controller = board && this.application.getControllerForElementAndIdentifier(board, this.identifier)
-    ;(controller as { refresh?: () => void } | null)?.refresh?.()
-  }
-
   private dragOver(drag: CardDrag, x: number, y: number): void {
     this.aimed = laneAt(this.laneTargets, x, y)
     this.paint()
@@ -322,14 +328,15 @@ export default class extends Controller<HTMLElement> {
       this.say(refusalSentence(this.noticeTarget.dataset, this.turn, this.draft.layout, refused))
       return false
     }
-    const after = this.cardTargets.findIndex((card) => Number(card.dataset.index) === index)
     this.draft.layout.push({ index, lane })
     this.draft.selected = null
     this.aimed = null
     this.paint()
-    const cards = this.cardTargets
-    const next = [...cards.slice(after + 1), ...cards.slice(0, after)].find((card) => !card.hidden)
-    this.focus(next ?? this.revealTarget, next ? shownCards(this.board()) : [])
+    const stops = laneStops(this.laneTargets[lane - 1])
+    focusStop(
+      stops.find((stop) => stop.dataset.focusKey === `laid:${index}`),
+      stops,
+    )
     return true
   }
 
@@ -355,6 +362,7 @@ export default class extends Controller<HTMLElement> {
       aimed: this.aimed,
       sending: this.draft.sending,
       committed: this.element.querySelector(".lanes-card--committed") !== null,
+      words: { plus: this.element.dataset.plus!, minus: this.element.dataset.minus! },
     })
   }
 
@@ -377,24 +385,11 @@ export default class extends Controller<HTMLElement> {
 
   private groupOf(container: HTMLElement): HTMLElement[] {
     if (this.hasTargetsTarget && container === this.targetsTarget) return this.targetTargets
-    return this.sideTargets.includes(container) ? laneStops(container) : shownCards(this.board())
-  }
-
-  private focus(item: HTMLElement | undefined, group: HTMLElement[]): void {
-    if (!item) return
-    item.focus()
-    if (group.includes(item)) rove(group)
+    return this.laneTargets.includes(container) ? laneStops(container) : shownCards(this.board())
   }
 
   private focusHandCard(index: number): void {
     const card = this.cardTargets.find((candidate) => Number(candidate.dataset.index) === index)
-    this.focus(card, shownCards(this.board()))
-  }
-
-  private focusHand(): void {
-    const cards = shownCards(this.board())
-    const stop = cards.find((card) => card.tabIndex === 0) ?? cards[0]
-    if (stop) stop.focus()
-    else this.revealTarget.focus()
+    focusStop(card, shownCards(this.board()))
   }
 }

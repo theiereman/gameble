@@ -5077,9 +5077,27 @@ fr:
         turn: "T%{number}"
         you: "VOUS"
       opponent:
+        region:
+          one: "%{name}, %{count} point"
+          other: "%{name}, %{count} points"
+          zero: "%{name}, %{count} point"
+        region_ready:
+          one: "%{name}, %{count} point, a posé ses cartes"
+          other: "%{name}, %{count} points, a posé ses cartes"
+          zero: "%{name}, %{count} point, a posé ses cartes"
         deck_drawn: Deck tiré du catalogue
         title: "Main de %{name}"
+      announcement:
+        dealt: "Tour %{number} : vous %{mine}, %{name} %{theirs}"
+        next: "tour %{number}, budget %{budget}"
+        out:
+          one: "%{cards} sort"
+          other: "%{cards} sortent"
+          zero: "%{cards} sort"
+        score: "score %{mine} à %{theirs}"
+        separator: " ; "
       board:
+        turn_spoken: "Tour %{number} sur %{total}"
         ready: PRÊT
         title: "Duel contre %{name}"
         turn: "Tour %{number} / %{total}"
@@ -5093,6 +5111,11 @@ fr:
           left: Colonne gauche
           right: Colonne droite
       player:
+        budget_spoken: "Budget %{spent} sur %{budget}"
+        region:
+          one: "Vous, %{count} point"
+          other: "Vous, %{count} points"
+          zero: "Vous, %{count} point"
         budget: "BUDGET %{spent} / %{budget}"
         card: "%{title}, ATQ %{attack}, DEF %{defence}, coût %{cost}"
         card_laid: "%{title}, ATQ %{attack}, DEF %{defence}, posée ce tour, Entrée pour la reprendre"
@@ -5108,6 +5131,7 @@ fr:
         sending: "Envoi…"
         waiting: "Cartes posées, en attente de %{name}"
       result:
+        head_to_head_spoken: "Vous %{mine} à %{theirs} %{name}"
         absence:
           loss: "Défaite : temps écoulé"
           win: VICTOIRE PAR ABANDON
@@ -5147,6 +5171,14 @@ fr:
         three: "Trois cartes par tour : reprenez une carte posée."
         you: "Vous"
       seconds: "%{seconds} s"
+      seconds_left_spoken: "%{seconds} secondes"
+      seconds_spoken:
+        one: "%{count} seconde"
+        other: "%{count} secondes"
+        zero: "%{count} seconde"
+      spoken:
+        minus: "moins %{number}"
+        plus: "plus %{number}"
       targets:
         full: "%{lane}, pleine"
         label: "Colonnes"

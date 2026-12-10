@@ -1,3 +1,4 @@
+import type { Application } from "@hotwired/stimulus"
 import { rememberFocus } from "./duel_lanes_focus"
 import type { CardDrag } from "./duel_lanes_drag"
 import type { Staging } from "./duel_lanes_stage_runner"
@@ -8,6 +9,12 @@ export const currentBoard = () => document.getElementById("duel-board")
 
 const stale = (incoming: HTMLElement) =>
   Number(incoming.dataset.moveNumber) <= Number(currentBoard()?.dataset.moveNumber)
+
+export function refreshShownBoard(application: Application, identifier: string): void {
+  const board = currentBoard()
+  const controller = board && application.getControllerForElementAndIdentifier(board, identifier)
+  ;(controller as { refresh?: () => void } | null)?.refresh?.()
+}
 
 export type ShownBoard = {
   element: HTMLElement

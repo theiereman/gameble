@@ -43,8 +43,9 @@ const answerWithoutResponse = (form: HTMLFormElement, target: EventTarget) =>
     }),
   )
 const notice = () => one(".lanes-score__notice").textContent
-const budget = () => one(".lanes-player__budget").textContent
+const budget = () => one(".lanes-player__budget [data-budget-shown]").textContent
 const laid = (lane: number) => all(`.lanes-lane[data-lane="${lane}"] .lanes-card--laid`)
+const laidCard = (index: number) => one<HTMLButtonElement>(`[data-focus-key="laid:${index}"]`)
 const stimulusToBindClonedCards = () => Promise.resolve()
 const place = async (index: number, lane: number) => {
   click(card(index))
@@ -65,7 +66,7 @@ describe("laying out a turn on the server markup", () => {
     ])
   })
 
-  it("places by two taps, follows the figures and moves on to the next card", async () => {
+  it("places by two taps, follows the figures and moves the focus to the card laid", async () => {
     await start()
 
     click(card(3))
@@ -89,7 +90,7 @@ describe("laying out a turn on the server markup", () => {
     expect(figures()).toEqual(["+3", "0", "0"])
     expect(one('.lanes-lane[data-lane="2"]').getAttribute("aria-label")).toBe("Centre lane: you 0, Hugo 0 this turn")
     expect(all(".lanes-score__segment.is-stretch").length).toBeGreaterThan(0)
-    expect(document.activeElement).toBe(card(4))
+    expect(document.activeElement).toBe(laidCard(3))
     expect(one(".lanes-board__targets").hidden).toBe(true)
   })
 
@@ -110,7 +111,7 @@ describe("laying out a turn on the server markup", () => {
     activateByKeyboard(target(3))
 
     expect(laid(3)).toHaveLength(1)
-    expect(document.activeElement).toBe(card(5))
+    expect(document.activeElement).toBe(laidCard(4))
   })
 
   it("deselects on Escape, focus back on the card", async () => {
@@ -180,7 +181,7 @@ describe("laying out a turn on the server markup", () => {
     expect(all<HTMLInputElement>("form input[name^=cards]").map((input) => input.value)).toEqual(["4", "3", "3", "2"])
     expect(reveal().textContent).toBe("Sending…")
     expect(one(".lanes-board").hasAttribute("data-sending")).toBe(true)
-    expect(document.activeElement).toBe(card(5))
+    expect(document.activeElement).toBe(laidCard(3))
     click(one(".lanes-card--laid button"))
     expect(all(".lanes-card--laid")).toHaveLength(2)
   })
@@ -259,7 +260,10 @@ describe("laying out a turn on the server markup", () => {
     expect(figures()).toEqual(["+3", "0", "+5"])
     click(card(5))
     expect(all(".lanes-board__targets, .is-open")).toHaveLength(0)
-    expect(all(".lanes-card--committed button").map((committed) => committed.tabIndex)).toEqual([0, 0])
+    for (const lane of all(".lanes-lane")) {
+      const stops = Array.from(lane.querySelectorAll<HTMLButtonElement>(".lanes-card__button"))
+      expect(stops.filter((stop) => stop.tabIndex === 0)).toHaveLength(Math.min(stops.length, 1))
+    }
   })
 })
 
@@ -550,15 +554,16 @@ describe("a card's details on the server markup", () => {
     expect(one("#duel-board").contains(document.activeElement)).toBe(true)
   })
 
-  it("moves one tab stop a side with the arrows", async () => {
+  it("moves one tab stop a lane with the arrows, across both sides", async () => {
     await open(turnHtml)
-    const side = all<HTMLButtonElement>('.lanes-lane[data-lane="1"] .lanes-lane__side--mine button')
+    const cards = all<HTMLButtonElement>('.lanes-lane[data-lane="1"] .lanes-card__button')
 
-    side[0].focus()
-    key(side[0], "ArrowRight")
+    cards[0].focus()
+    key(cards[0], "ArrowRight")
 
-    expect(document.activeElement).toBe(side[1])
-    expect(side.map((button) => button.tabIndex)).toEqual([-1, 0, -1])
+    expect(document.activeElement).toBe(cards[1])
+    expect(cards.map((button) => button.tabIndex)).toEqual(cards.map((_, index) => (index === 1 ? 0 : -1)))
+    expect(cards.length).toBeGreaterThan(1)
   })
 
   const side = (lane: number, whose: "mine" | "theirs") =>

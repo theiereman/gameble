@@ -127,8 +127,8 @@ class LanesDuelTest < ApplicationSystemTestCase
       focused.send_keys(:arrow_right)
       focused.send_keys(:enter)
       assert_selector ".lanes-lane[data-lane='2'] .lanes-card--laid", count: 1
-      assert_equal "hand:1", focused.attribute("data-focus-key")
-      focused.send_keys(:enter)
+      assert_equal "laid:0", focused.attribute("data-focus-key")
+      hand_card(1).send_keys(:enter)
       focused.send_keys(:escape)
       assert_equal "hand:1", focused.attribute("data-focus-key")
       click_button "REVEAL"
@@ -348,7 +348,7 @@ class LanesDuelTest < ApplicationSystemTestCase
     duel.reload.update!(move_deadline_at: 8.seconds.from_now)
 
     live_board_of(duel, @lea)
-    assert_selector ".lanes-clock[data-alert]", text: /\A\d s\z/
+    assert_selector ".lanes-clock[data-alert] .lanes-clock__seconds", text: /\A\d s\z/
     drag_to_lane(0, 2)
     assert_selector ".lanes-card--laid", count: 1
 

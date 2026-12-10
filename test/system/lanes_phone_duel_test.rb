@@ -136,7 +136,7 @@ class LanesPhoneDuelTest < ApplicationSystemTestCase
     play_a_turn_by_two_taps(1)
     wait_for_turn(2)
 
-    find(".lanes-lane__tap--mine", match: :first).click
+    find(".lanes-lane__tap", match: :first).click
     assert_selector "dialog[open] .lanes-details__title"
     find("dialog[open] .modal__close").click
 

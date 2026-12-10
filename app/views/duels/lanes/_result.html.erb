@@ -38,7 +38,10 @@
     <p class="lanes-result__note"><%= t("duels.lanes.result.no_capsule") %></p>
   <% end %>
   <% if result.head_to_head %>
-    <p class="lanes-result__record"><%= head_to_head_line(result.head_to_head, result.opponent) %></p>
+    <p class="lanes-result__record">
+      <span aria-hidden="true"><%= head_to_head_line(result.head_to_head, result.opponent) %></span>
+      <span class="visually-hidden"><%= t("duels.lanes.result.head_to_head_spoken", mine: result.head_to_head.wins, theirs: result.head_to_head.losses, name:) %></span>
+    </p>
   <% end %>
   <% if result.rematch %><%= render "duels/lanes/rematch", result:, name: %><% end %>
   <% if result.turns.any? %>

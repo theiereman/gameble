@@ -2,21 +2,21 @@
 <% places = { left: t(".places.left"), centre: t(".places.centre"), right: t(".places.right") } %>
 <% place = places.fetch(board.lane_name(lane)) %>
 <%= tag.div class: "lanes-lane", role: "group",
-  aria: { label: t(".name", lane: place, mine: board.signed(lane.mine_dealt), name:, theirs: board.signed(lane.theirs_dealt)) },
+  aria: { label: t(".name", lane: place, mine: lanes_spoken(lane.mine_dealt), name:, theirs: lanes_spoken(lane.theirs_dealt)) },
   data: {
-    duel_lanes_target: "lane", lane: lane.number, count: board.own_cards(lane).size,
+    action: "keydown->duel-lanes#arrows", duel_lanes_target: "lane", lane: lane.number, count: board.own_cards(lane).size,
     mine_attack: board.own_cards(lane).sum(&:attack), mine_defence: board.own_cards(lane).sum(&:defence),
     theirs_attack: lane.theirs.sum(&:attack), theirs_defence: lane.theirs.sum(&:defence),
     name_template: t(".name", lane: place, mine: "%mine%", name:, theirs: "%theirs%")
   } do %>
-  <div class="lanes-lane__side lanes-lane__side--theirs" data-duel-lanes-target="side" data-action="keydown->duel-lanes#arrows">
+  <div class="lanes-lane__side lanes-lane__side--theirs" data-duel-lanes-target="side">
     <% lane.theirs.each do |face| %>
       <%= render "duels/lanes/lane_card", face:, key: board.card_key(:theirs, face) %>
     <% end %>
   </div>
-  <p class="lanes-lane__figure lanes-lane__figure--<%= board.standing(lane) %>" data-duel-lanes-figure><%= board.signed(lane.figure) %></p>
+  <p class="lanes-lane__figure lanes-lane__figure--<%= board.standing(lane) %>" aria-hidden="true" data-duel-lanes-figure><%= board.signed(lane.figure) %></p>
   <p class="lanes-lane__full" aria-hidden="true" hidden data-duel-lanes-full><%= t(".full_mark") %></p>
-  <div class="lanes-lane__side lanes-lane__side--mine" data-duel-lanes-target="side mine" data-action="keydown->duel-lanes#arrows">
+  <div class="lanes-lane__side lanes-lane__side--mine" data-duel-lanes-target="side mine">
     <% lane.mine.each do |face| %>
       <%= render "duels/lanes/lane_card", face:, key: board.card_key(:mine, face) %>
     <% end %>

@@ -38,6 +38,7 @@ class LanesDuelSecrecyTest < ActionDispatch::IntegrationTest
     document = Nokogiri::HTML5.fragment(html.sub(/\A<turbo-stream[^>]*><template>/, "").delete_suffix("</template></turbo-stream>"))
     document.css(".lanes-board__ready, [data-duel-lanes-link-target=friend], .lanes-clock, meta[name=csrf-token], meta[name=csp-nonce]").remove
     document.css("[nonce]").each { it.remove_attribute("nonce") }
+    document.css("[data-duel-lanes-region=theirs]").each { it["aria-label"] = it["aria-label"].sub(/, (has placed their cards|a posé ses cartes)\z/, "") }
     document.css("[data-move-number]").each { it.remove_attribute("data-move-number") }
     document.css("input[name=authenticity_token]").each { it.remove }
     document.to_html.squish.gsub("> <", "><")

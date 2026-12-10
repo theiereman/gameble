@@ -37,6 +37,7 @@ class Run {
   constructor(
     private readonly root: HTMLElement,
     private readonly replays: HTMLTemplateElement[],
+    private readonly resolved: (replay: HTMLTemplateElement) => void,
   ) {
     this.effects = {
       reduced: motionReduced(),
@@ -107,7 +108,10 @@ class Run {
       ...pending,
     ]
     hidden.forEach((element) => element && (element.hidden = true))
+    const regions = effect.all(this.root, "[data-duel-lanes-region]")
+    const names = regions.map((region) => region.getAttribute("aria-label")!)
     this.undo.push(() => {
+      regions.forEach((region, index) => region.setAttribute("aria-label", names[index]))
       texts.forEach((element, index) => (element.textContent = words[index]))
       segments.forEach((segment, index) => segment.classList.toggle("is-lit", lit[index]))
       hidden.forEach((element) => element && (element.hidden = false))
@@ -120,7 +124,10 @@ class Run {
 
   private stageOpponentHand(replay: DocumentFragment): HTMLElement {
     const hand = replay.querySelector<HTMLElement>("[data-opponent-hand]")!
-    effect.all(hand, "button").forEach((button) => button.setAttribute("aria-disabled", "true"))
+    effect.all(hand, "button").forEach((button) => {
+      button.setAttribute("aria-disabled", "true")
+      button.tabIndex = -1
+    })
     this.opponentHand().after(hand)
     return hand
   }
@@ -152,6 +159,10 @@ class Run {
     for (const side of effect.all(table, ".lanes-lane__side")) placeSide(Array.from(side.children) as HTMLElement[])
     if (!this.effects.reduced)
       effect.all(table, "[data-side=theirs][data-placed]").forEach((card) => (card.dataset.pending = ""))
+    for (const side of SIDES) {
+      const region = this.one(`[data-duel-lanes-region="${side}"]`)!
+      region.setAttribute("aria-label", replay.dataset[`${side}Region`]!)
+    }
     this.score.mine = Number(replay.dataset.mineScore)
     this.score.theirs = Number(replay.dataset.theirsScore)
     this.paintScore()
@@ -216,6 +227,7 @@ class Run {
         }
         case "end":
           this.settleTurn(replay.dataset.turn!, next, stage.hand)
+          this.resolved(replay)
           if (!next) return finished()
           stage.unmount()
           return this.play(position + 1, finished)
@@ -273,11 +285,11 @@ export function stageReplays(
   root: HTMLElement,
   replays: HTMLTemplateElement[],
   token: string,
-  played: () => void,
+  on: { resolved: (replay: HTMLTemplateElement) => void; played: () => void },
 ): Staging | null {
   const pending = replays.filter((replay) => unwatched(token, Number(replay.dataset.turn)))
   if (pending.length === 0 || document.documentElement.hasAttribute("data-turbo-preview")) return null
-  const run = new Run(root, pending)
+  const run = new Run(root, pending, on.resolved)
   let settle = () => {}
   const done = new Promise<void>((resolve) => (settle = resolve))
   const end = () => {
@@ -290,7 +302,7 @@ export function stageReplays(
     end()
     const seen = new URLSearchParams({ turn: last.dataset.turn! })
     postForm(last.dataset.seenUrl!, seen, { keepalive: true }).catch(() => {})
-    played()
+    on.played()
   })
   return { done, abort: end }
 }

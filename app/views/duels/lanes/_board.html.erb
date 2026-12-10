@@ -6,6 +6,7 @@
   controller: "duel-lanes",
   action: "turbo:before-stream-render@document->duel-lanes#beforeStream duel-lanes-clock:expired->duel-lanes#timeUp duel-lanes-link:lost@window->duel-lanes#linkLost keydown@window->duel-lanes#escape turbo:before-cache@document->duel-lanes#abortStaging",
   move_number: board.move_number, turn: board.turn,
+  plus: t("duels.lanes.spoken.plus", number: "%n%"), minus: t("duels.lanes.spoken.minus", number: "%n%"),
   duel_lanes_token_value: board.token, duel_lanes_budget_value: board.budget.to_i, duel_lanes_spent_value: board.spent,
   duel_lanes_most_cards_value: board.most_cards_a_turn, duel_lanes_lane_places_value: board.lane_places,
   duel_lanes_lead_value: board.lead, duel_lanes_open_value: board.accepting_cards?,
@@ -13,13 +14,13 @@
   result: ((over ? "shown" : "pending") if board.finished?)
 } do %>
   <header class="lanes-board__header">
-    <h1 id="duel-heading" class="lanes-board__title"><%= t(".title", name:) %></h1>
+    <h1 id="duel-heading" class="lanes-board__title" tabindex="-1"><%= t(".title", name:) %></h1>
     <span class="beta-tag"><%= t("duels.beta") %></span>
     <% if board.other_ready %>
       <p class="lanes-board__ready"><%= pixel_icon "check" %><%= t(".ready") %></p>
     <% end %>
     <% if board.turn %>
-      <p class="lanes-board__turn"><%= t(".turn", number: board.turn, total: board.turn_count) %></p>
+      <%= render "duels/lanes/turn", number: board.turn, total: board.turn_count %>
     <% end %>
     <% if board.clock_seconds %>
       <%= render "duels/lanes/clock", seconds: board.clock_seconds, cap: board.clock_cap %>
@@ -29,7 +30,7 @@
     <% end %>
   </header>
   <% unless over %>
-    <%= render PanelComponent.new(tag: :section, padding: :compact, class: "lanes-opponent", aria: { labelledby: "lanes-opponent-title" }) do %>
+    <%= render PanelComponent.new(tag: :section, padding: :compact, class: "lanes-opponent", aria: { label: lanes_opponent_region(name, board.opponent_score, ready: board.other_ready) }, data: { duel_lanes_region: "theirs" }) do %>
       <div class="lanes-opponent__head">
         <h2 id="lanes-opponent-title" class="lanes-opponent__title kicker"><%= t("duels.lanes.opponent.title", name:) %></h2>
         <% if board.practice %>
@@ -43,14 +44,14 @@
     <% end %>
     <div class="lanes-board__main">
       <div class="lanes-board__field">
+        <% if board.accepting_cards? %>
+          <%= render "duels/lanes/targets", board:, name: %>
+        <% end %>
         <div class="lanes-board__table">
           <% board.lanes.each do |lane| %>
             <%= render "duels/lanes/lane", board:, lane:, name: %>
           <% end %>
         </div>
-        <% if board.accepting_cards? %>
-          <%= render "duels/lanes/targets", board:, name: %>
-        <% end %>
       </div>
       <%= render "duels/lanes/score", board:, name: %>
       <%= render "duels/lanes/player", board:, name: %>

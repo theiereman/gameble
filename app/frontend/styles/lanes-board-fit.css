@@ -212,7 +212,7 @@
   .lanes-lane__figure {
     grid-column: 1;
     grid-row: 2;
-    height: auto;
+    min-height: 0;
   }
 
   .lanes-lane__full {
