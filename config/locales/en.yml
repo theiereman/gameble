@@ -2423,6 +2423,9 @@ en:
         one: "%{figure} draw"
         other: "%{figure} draws"
       head_to_head: "You %{mine} – %{theirs} %{name}"
+      feats:
+        one_point_wins: One-point wins
+        widest_margin: Widest margin
       kinds:
         draws: Draws
         losses: Losses

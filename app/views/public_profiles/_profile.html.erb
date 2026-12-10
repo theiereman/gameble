@@ -1,4 +1,4 @@
-<%# locals: (owner:, title:, season:, summary:, card_total:, achievements:, rarities:, activity:, started_sets:, started_set_count:, showcase:, stage: [], relation:, context:, goals: [], owner_title: nil, fortune: nil, editing: false, worn_back: nil, stage_back: nil, duel_record: nil, name_editable: false) %>
+<%# locals: (owner:, title:, season:, summary:, card_total:, achievements:, rarities:, activity:, started_sets:, started_set_count:, showcase:, stage: [], relation:, context:, goals: [], owner_title: nil, fortune: nil, editing: false, worn_back: nil, stage_back: nil, duel_record: nil, duel_feats: nil, name_editable: false) %>
 <% owned = current_player.present? && current_player == owner %>
 <section class="profile" aria-labelledby="profile-heading">
   <%= render "public_profiles/summary", owner:, title:, season:, summary:, card_total:, achievements:, relation:, owner_title:, editing: editing, name_editable: %>
@@ -10,7 +10,7 @@
     <%= render PanelComponent.new(tag: :p, class: "profile__no-season") do %><%= t("public_profiles.show.no_season") %><% end %>
     <%= render "public_profiles/achievements", achievements:, editing: true if editing %>
   <% else %>
-    <%= render "public_profiles/stats", rarities:, activity: activity, duel_record: duel_record %>
+    <%= render "public_profiles/stats", rarities:, activity: activity, duel_record: duel_record, duel_feats: duel_feats %>
     <%= render "public_profiles/fortune", owner:, fortune: fortune if fortune %>
     <%= render "public_profiles/achievements", achievements:, editing: editing %>
     <%= render "public_profiles/goals", owner:, goals: goals if goals.any? %>

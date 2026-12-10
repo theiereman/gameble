@@ -36,6 +36,12 @@ class LanesResult
 
   def capsule_lost_to_removal? = won? && ending == :removed
 
+  def widest_margin?
+    return false unless won? && on_points? && !practice
+
+    score - opponent_score == Game::DuelFeats.call(viewer).widest_margin
+  end
+
   def head_to_head
     return @head_to_head if defined?(@head_to_head)
 

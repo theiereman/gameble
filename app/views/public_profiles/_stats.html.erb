@@ -1,4 +1,4 @@
-<%# locals: (rarities:, activity:, duel_record: nil) %>
+<%# locals: (rarities:, activity:, duel_record: nil, duel_feats: nil) %>
 <%= render PanelComponent.new(tag: :section, class: "profile-stats", aria: { label: t("public_profiles.show.stats.title") }) do %>
   <dl class="profile-stats__band">
     <dt class="profile-stats__kicker kicker"><%= t("public_profiles.show.stats.rarities") %></dt>
@@ -28,6 +28,9 @@
         <dl class="profile-stats__grid profile-stats__grid--duels">
           <% { wins: duel_record.wins, losses: duel_record.losses, draws: duel_record.draws }.each do |kind, count| %>
             <%= render "public_profiles/figure", label: t("duels.record.kinds.#{kind}"), value: count %>
+          <% end %>
+          <% duel_feats.to_h.each do |feat, figure| %>
+            <%= render "public_profiles/figure", label: t("duels.record.feats.#{feat}"), value: figure %>
           <% end %>
         </dl>
       </dd>

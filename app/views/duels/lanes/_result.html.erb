@@ -24,9 +24,9 @@
       <span class="lanes-result__who"><%= name %></span>
       <span class="lanes-result__figure"><%= result.opponent_score %></span>
     </p>
-    <%= render "duels/lanes/widest_margin" %>
     <% if result.won? %><%= render "duels/lanes/burst" %><% end %>
   </div>
+  <%= render "duels/lanes/widest_margin", result: %>
   <div class="lanes-result__bar" aria-hidden="true">
     <%= render "duels/lanes/score_track", lead: (result.score - result.opponent_score).clamp(0, LanesBoard::SCORE_SEGMENTS),
           trail: (result.opponent_score - result.score).clamp(0, LanesBoard::SCORE_SEGMENTS), targets: false %>

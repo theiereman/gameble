@@ -3,9 +3,11 @@ require_relative "../support/steam_sign_in"
 require_relative "../../app/domains/game/test/support/lanes_duels"
 require_relative "../support/holdings"
 require_relative "../support/html_fixtures"
+require_relative "../../app/domains/game/test/support/lanes_scores"
 
 class LanesDuelPagesTest < ActionDispatch::IntegrationTest
   include SteamSignIn
+  include LanesScores
   include LanesDuels
   include Holdings
   include HtmlFixtures
@@ -328,6 +330,7 @@ class LanesDuelPagesTest < ActionDispatch::IntegrationTest
     assert_select "#lanes-result-heading[tabindex='-1'] .visually-hidden", "Win against Hugo on points, #{mine} to #{theirs}"
     assert_select "#lanes-result-heading [aria-hidden]", "Win against Hugo"
     assert_select ".lanes-result__how", "on points: #{mine} – #{theirs}"
+    assert_select ".lanes-result__widest", "Widest margin"
     assert_select ".lanes-result__bar .lanes-score__half--mine .is-lit", (mine - theirs).clamp(0, 30)
     assert_select ".lanes-result__bar [data-duel-lanes-target]", 0
     assert_select ".lanes-result .duel-capsule__link", text: /DUEL CAPSULE WON/
@@ -341,12 +344,27 @@ class LanesDuelPagesTest < ActionDispatch::IntegrationTest
 
     open_board(@hugo, duel)
     assert_equal [ theirs, mine ], final_scores
+    assert_select ".lanes-result__widest", 0
     assert_select "#lanes-result-heading [aria-hidden]", "Loss against Lea"
     assert_select ".lanes-result .duel-capsule, .lanes-result .duel-capsule-spent, [data-result-flash], [data-result-burst]", 0
 
     get duel_path(token: duel.token, locale: :fr)
     assert_select "#lanes-result-heading [aria-hidden]", "Défaite contre Lea"
     assert_select ".lanes-result__how", "aux points\u202F: #{theirs} – #{mine}"
+  end
+
+  test "a win is marked only while its margin is the widest the player has had" do
+    earlier = won_duel
+    watched(earlier)
+    duel = won_duel
+    watched(duel)
+
+    open_board(@lea, duel)
+    assert_select ".lanes-result__widest", "Widest margin"
+
+    win_on_points(earlier, challenger_score: duel.challenger_score + 1, opponent_score: duel.opponent_score)
+    open_board(@lea, duel)
+    assert_select ".lanes-result__widest", 0
   end
 
   test "a second win of the day says the capsule is already won" do
@@ -611,7 +629,7 @@ class LanesDuelPagesTest < ActionDispatch::IntegrationTest
     open_board(@lea, duel)
     assert_select "#lanes-result-heading > .lanes-result__absence.kicker:first-child", "VICTORY BY FORFEIT"
     assert_select "#lanes-result-heading [aria-hidden]", "Win against Hugo"
-    assert_select ".lanes-result__how", 0
+    assert_select ".lanes-result__how, .lanes-result__widest", 0
     assert_equal [ 0, 0 ], final_scores
     assert_select ".lanes-clock", 0
 
@@ -812,6 +830,7 @@ class LanesDuelPagesTest < ActionDispatch::IntegrationTest
     open_board(@lea, duel)
 
     assert_select ".lanes-result__note", "Practice: counts for nothing."
+    assert_select ".lanes-result__widest", 0
     assert_select ".lanes-result .duel-capsule__link, .lanes-result__record, .lanes-result__rematch", 0
     assert_equal Game::DuelRecord::NONE, Game::DuelRecord.call(@lea)
     assert_empty Game::RecentDuels.call(@lea)

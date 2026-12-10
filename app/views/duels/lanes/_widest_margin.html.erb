@@ -1,1 +1,4 @@
-<%# locals: () %>
+<%# locals: (result:) %>
+<% if result.widest_margin? %>
+  <p class="lanes-result__widest kicker"><%= t("duels.record.feats.widest_margin") %></p>
+<% end %>

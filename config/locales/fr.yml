@@ -5336,6 +5336,9 @@ fr:
         one: "duel joué"
         other: "duels joués"
       won: "de victoires"
+      feats:
+        one_point_wins: "Victoires d'un point"
+        widest_margin: "Plus gros écart"
       kinds:
         wins: "Victoires"
         losses: "Défaites"

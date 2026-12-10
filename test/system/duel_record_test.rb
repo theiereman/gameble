@@ -1,12 +1,14 @@
 require "application_system_test_case"
 require_relative "../support/steam_sign_in"
 require_relative "../support/live_duels"
+require_relative "../../app/domains/game/test/support/lanes_scores"
 
 # Léa wins one duel against Hugo and loses another: her profile's activity shows no duel figure, her Duels screen shows
 # the record and the two last duels, and a row opens its result.
 class DuelRecordSystemTest < ApplicationSystemTestCase
   include SteamSignIn
   include LiveDuels
+  include LanesScores
 
   PHONE = [ 390, 844 ].freeze
 
@@ -68,8 +70,10 @@ class DuelRecordSystemTest < ApplicationSystemTestCase
     assert_no_selector "a[href='#{duel_path(locale: :en, token: lost.token)}']"
   end
 
-  test "a friend's profile reads the head-to-head, and the public profile the record" do
-    finish_beta_duels(wins: 7, losses: 4)
+  test "a friend's profile reads the head-to-head, and the public profiles the record and the lanes feats" do
+    finish_beta_duels(wins: 5, losses: 4)
+    win_on_points(start_duel(@lea, @hugo), challenger_score: 7, opponent_score: 4)
+    win_on_points(start_duel(@lea, @hugo), challenger_score: 5, opponent_score: 4)
     sign_in_browser(@lea.steam_id)
 
     visit friend_profile_path(locale: :en, token: @hugo.token)
@@ -78,5 +82,12 @@ class DuelRecordSystemTest < ApplicationSystemTestCase
     visit brother_path(locale: :en, token: @hugo.token)
     assert_selector ".profile-figure", text: /Wins\s*4/i
     assert_selector ".profile-figure", text: /Losses\s*7/i
+
+    visit friend_profile_path(locale: :fr, token: @hugo.token)
+    assert_selector ".friend-profile__count", text: /Vous 7 – 4 Hugo/i
+
+    visit brother_path(locale: :fr, token: @lea.token)
+    assert_selector ".profile-figure", text: /Plus gros écart\s*3/i
+    assert_selector ".profile-figure", text: /Victoires d'un point\s*1/i
   end
 end

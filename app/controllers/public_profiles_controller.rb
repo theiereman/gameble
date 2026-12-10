@@ -16,6 +16,7 @@ class PublicProfilesController < ApplicationController
     load_profile(@owner)
     @stage_back = Game::CardBackCatalog.find(Game::CardBackCatalog.active_key(@owner))
     @duel_record = Game::DuelRecord.call(@owner)
+    @duel_feats = Game::DuelFeats.call(@owner)
     @owner_title = Game::ActiveProfileTitle.call(@owner)
     load_relation
   end
