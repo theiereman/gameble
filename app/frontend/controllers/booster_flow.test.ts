@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from "vitest"
 import pageHtml from "../../../test/frontend_fixtures/booster_page.html?raw"
+import { serverTemplate, templateMarkup } from "../lib/server_html"
 import {
   activateCanister,
   card,
@@ -26,9 +27,9 @@ const collect = (event: Event) => toasts.push(event as CustomEvent)
 const listenToToasts = () => window.addEventListener("gameble:toast", collect)
 
 function withoutHeldCapsules(html: string): string {
-  const page = new DOMParser().parseFromString(html, "text/html")
-  page.querySelectorAll("template[data-booster-target=held]").forEach((held) => held.remove())
-  return page.body.innerHTML
+  const page = serverTemplate(html)
+  page.content.querySelectorAll("template[data-booster-target=held]").forEach((held) => held.remove())
+  return templateMarkup(page)
 }
 
 describe("the booster screen's opening flow on the server markup", () => {
