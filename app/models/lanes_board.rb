@@ -22,6 +22,8 @@ class LanesBoard
 
   def ready? = !view.committed.nil?
 
+  def replays = LanesReplay.unseen(view)
+
   def accepting_cards? = !turn.nil? && !ready?
 
   def hand_places
@@ -55,10 +57,12 @@ class LanesBoard
     amount.positive? ? "+#{amount}" : "#{MINUS}#{amount.abs}"
   end
 
-  def standing(lane)
-    return :even if lane.figure.zero?
+  def standing(lane) = standing_of(lane.figure)
 
-    lane.figure.positive? ? :ahead : :behind
+  def standing_of(figure)
+    return :even if figure.zero?
+
+    figure.positive? ? :ahead : :behind
   end
 
   private

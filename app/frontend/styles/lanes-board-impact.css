@@ -1,0 +1,173 @@
+/* ---- A revealed turn played on the board: the staged lanes and the effects of the reveal, the strikes and the wear. ---- */
+
+.lanes-board__table[hidden],
+.lanes-lane__figure[hidden] {
+  display: none;
+}
+
+.lanes-board[data-staging] .lanes-board__ready {
+  display: none;
+}
+
+.lanes-board[data-staging] .lanes-score__segment.is-stretch {
+  background-image: none;
+}
+
+.lanes-lane,
+.lanes-lane .lanes-card,
+.lanes-score__side {
+  position: relative;
+}
+
+.lanes-card[data-pending] {
+  visibility: hidden;
+}
+
+.lanes-card[data-stage-held] {
+  box-sizing: border-box;
+  border: 2px dashed var(--color-dim);
+}
+
+.lanes-card[data-stage-held] > * {
+  visibility: hidden;
+}
+
+.lanes-card__flash {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  background: var(--color-text-max);
+  pointer-events: none;
+}
+
+.lanes-stage__flash {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: var(--color-text-max);
+  opacity: 0.3;
+  pointer-events: none;
+}
+
+.lanes-stage__flash.is-heavy {
+  opacity: 0.5;
+}
+
+/* Four corner brackets standing outside the struck lane. */
+.lanes-lane__frame {
+  --bracket: linear-gradient(var(--color-text-max), var(--color-text-max));
+
+  position: absolute;
+  inset: -5px;
+  z-index: 5;
+  background:
+    var(--bracket) 0 0 / 18px 3px no-repeat,
+    var(--bracket) 0 0 / 3px 18px no-repeat,
+    var(--bracket) 100% 0 / 18px 3px no-repeat,
+    var(--bracket) 100% 0 / 3px 18px no-repeat,
+    var(--bracket) 0 100% / 18px 3px no-repeat,
+    var(--bracket) 0 100% / 3px 18px no-repeat,
+    var(--bracket) 100% 100% / 18px 3px no-repeat,
+    var(--bracket) 100% 100% / 3px 18px no-repeat;
+  filter: drop-shadow(0 0 1px var(--color-outline));
+  pointer-events: none;
+}
+
+.lanes-lane__ring,
+.lanes-lane__dust {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.lanes-lane__ring {
+  box-sizing: border-box;
+  width: 28px;
+  height: 28px;
+  margin: -14px;
+  border: 3px solid var(--color-text-max);
+}
+
+.lanes-lane__ring.is-quiet {
+  border-color: var(--color-muted);
+}
+
+.lanes-lane__dust {
+  width: 4px;
+  height: 4px;
+  background: var(--color-muted);
+  box-shadow:
+    -32px 8px var(--color-muted),
+    -18px -10px var(--color-muted),
+    20px 12px var(--color-muted),
+    34px -6px var(--color-muted),
+    6px -16px var(--color-muted);
+}
+
+.lanes-stage__spark {
+  position: fixed;
+  top: -5px;
+  left: -5px;
+  z-index: 50;
+  width: 10px;
+  height: 10px;
+  box-shadow: 0 0 0 2px var(--color-outline);
+  pointer-events: none;
+}
+
+.lanes-stage__spark--mine {
+  background: var(--color-lanes-mine);
+}
+
+.lanes-stage__spark--theirs {
+  background: var(--color-lanes-theirs);
+}
+
+.lanes-score__side .lanes-score__pop {
+  position: absolute;
+  bottom: 100%;
+  z-index: 6;
+  font: var(--font-number);
+  white-space: nowrap;
+}
+
+.lanes-score__side--mine .lanes-score__pop {
+  right: 0;
+  color: var(--color-lanes-mine);
+}
+
+.lanes-score__side--theirs .lanes-score__pop {
+  left: 0;
+}
+
+/* A card out of the duel: its art and frame grey, its values at full strength. */
+.lanes-card.is-out .card {
+  --card-rarity: var(--color-dim);
+}
+
+.lanes-card.is-out .card__canvas {
+  filter: grayscale(1) brightness(0.45);
+  transition: filter 250ms steps(2);
+}
+
+[hidden].lanes-card__flash,
+[hidden].lanes-stage__flash,
+[hidden].lanes-lane__frame,
+[hidden].lanes-lane__ring,
+[hidden].lanes-lane__dust,
+[hidden].lanes-stage__spark,
+[hidden].lanes-score__pop {
+  display: none;
+}
+
+html[data-motion="reduced"] .lanes-card.is-out .card__canvas {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-motion="full"]) .lanes-card.is-out .card__canvas {
+    transition: none;
+  }
+}

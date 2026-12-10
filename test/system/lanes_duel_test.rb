@@ -12,6 +12,7 @@ class LanesDuelTest < ApplicationSystemTestCase
   include ActiveJob::TestHelper
 
   SMALLEST_TEXT = 10
+  STAGING_WAIT = 20
 
   setup do
     befriended_with_decks
@@ -131,18 +132,92 @@ class LanesDuelTest < ApplicationSystemTestCase
       focused.send_keys(:escape)
       assert_equal "hand:1", focused.attribute("data-focus-key")
       click_button "REVEAL"
-      assert_selector ".lanes-board__turn", text: "Turn 2 / 4"
+      assert_selector ".lanes-board__turn", text: "Turn 2 / 4", wait: STAGING_WAIT
       assert_focus_kept
     end
     push_streams
 
     { @lea => [ 3, 1 ], @hugo => [ 1, 3 ] }.each do |player, (mine, theirs)|
       seat(player) do
-        assert_selector ".lanes-board__turn", text: "Turn 2 / 4"
+        assert_selector ".lanes-board__turn", text: "Turn 2 / 4", wait: STAGING_WAIT
         assert_selector ".lanes-lane__side--mine .card", count: mine
         assert_selector ".lanes-lane__side--theirs .card", count: theirs
         assert_focus_kept if player == @lea
       end
     end
+  end
+
+  def record_the_staging
+    execute_script(<<~JS)
+      window.staging = []
+      window.animations = 0
+      const animate = Element.prototype.animate
+      Element.prototype.animate = function (...options) {
+        window.animations += 1
+        return animate.apply(this, options)
+      }
+      const staged = (node) => node.closest(".lanes-board__table--staged")
+      new MutationObserver((mutations) => {
+        for (const { type, target, addedNodes, removedNodes } of mutations) {
+          if (type === "attributes") {
+            if (!target.hidden && target.matches(".lanes-lane__frame")) window.staging.push("lane")
+            if (!target.hidden && target.matches(".lanes-stage__flash")) window.staging.push("flash")
+            continue
+          }
+          for (const node of addedNodes)
+            if (node.nodeType === 1 && node.matches(".card__duel-value--worn") && staged(target)) window.staging.push("worn")
+          for (const node of removedNodes)
+            if (node.nodeType === 1 && node.matches(".lanes-card[data-out]")) window.staging.push("out")
+        }
+      }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["hidden"] })
+    JS
+  end
+
+  def watch_a_reveal(reduced:)
+    duel = rigged_lanes_duel(challenger: [ 10, 1 ], opponent: [ 1, 3 ])
+    open_board(duel, @lea)
+    assert_selector "turbo-cable-stream-source[channel=DuelSeatChannel][connected]", visible: :all
+    execute_script("document.documentElement.dataset.motion = 'reduced'") if reduced
+    record_the_staging
+
+    play_lanes_turn(duel, challenger: [ [ 0, 1 ], [ 1, 2 ] ], opponent: [ [ 0, 1 ], [ 1, 3 ] ])
+    DuelStreamJob.perform_now(duel.id)
+
+    assert_selector "#duel-board[data-staging]"
+    assert_no_selector "#duel-board[data-staging]", wait: STAGING_WAIT
+    assert_equal %w[1 14], all(".lanes-score__value").map(&:text)
+    assert_selector ".lanes-board__turn", text: "Turn 2 / 4"
+    assert_selector ".lanes-lane__side--mine .card", count: 2
+    assert_selector ".lanes-lane__side--theirs .card", count: 1
+    assert_selector ".lanes-lane__side--mine .visually-hidden", text: "DEF 1 of 2", visible: :all
+    evaluate_script("window.staging")
+  end
+
+  def assert_wear_after_the_last_lane(events)
+    last_lane = events.rindex("lane")
+    assert_equal 3, events.count("lane"), events.inspect
+    assert_operator last_lane, :<, events.index("worn"), events.inspect
+    assert_operator last_lane, :<, events.index("out"), events.inspect
+  end
+
+  test "an open board plays the reveal, worn figures and the card going out after the last lane" do
+    events = watch_a_reveal(reduced: false)
+
+    assert_wear_after_the_last_lane(events)
+    assert_includes events, "flash"
+    assert_operator evaluate_script("window.animations"), :>, 0
+
+    visit current_path
+    assert_selector "#duel-board"
+    assert_no_selector "#duel-board[data-staging]"
+    assert_no_selector "[data-duel-lanes-target=replay]", visible: :all
+  end
+
+  test "with motion reduced the reveal ends on the same board with nothing shaking or flashing" do
+    events = watch_a_reveal(reduced: true)
+
+    assert_wear_after_the_last_lane(events)
+    assert_not_includes events, "flash"
+    assert_equal 0, evaluate_script("window.animations")
   end
 end

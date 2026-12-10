@@ -8,7 +8,9 @@ module Game
     Wear = Data.define(:card, :before, :after)
     Strike = Data.define(:number, :mine_attack, :theirs_attack, :mine_defence, :theirs_defence, :mine_dealt, :theirs_dealt,
       :mine_cards, :theirs_cards)
-    Turn = Data.define(:number, :unseen, :mine, :theirs, :lanes)
+    # `drawn` is the viewer's own cards drawn after the turn; `standing_before` what each lane would have dealt, as [mine, theirs],
+    # with only the viewer's cards of the turn added to the board.
+    Turn = Data.define(:number, :unseen, :mine, :theirs, :lanes, :drawn, :standing_before)
 
     def self.for(duel, seat, locale: nil)
       raise ArgumentError, "the seat is not at this duel" unless seat.duel_id == duel.id
@@ -28,7 +30,7 @@ module Game
         move_number: duel.move_number, role:, turn: (board.turn if active), budget: (board.budget if active),
         most_cards_a_turn: rules::MOST_CARDS_A_TURN, lane_places: rules::LANE_PLACES, turn_count: rules::TURNS, hand_size: rules::HAND,
         mine: side(board, role, hands, face), theirs: side(board, foe, hands, face),
-        lanes: lanes(rules, board, role, foe, face), turns: journal(board, role, foe, face, seat.seen_turn), board:,
+        lanes: lanes(rules, board, role, foe, face), turns: journal(rules, board, role, foe, face, duel.draw_order(role), seat.seen_turn), board:,
         committed: (committed(own, role, face) if own.any?), other_ready:,
         deadline: (duel.move_deadline_at if active && !duel.practice?),
         away_until: (duel.clock.away_until(foe) unless other_ready),
@@ -60,11 +62,28 @@ module Game
       end
     end
 
-    def self.journal(board, role, foe, face, seen_turn)
-      board.turns.reverse.map do |turn|
+    def self.journal(rules, board, role, foe, face, order, seen_turn)
+      drawn = drawn_by_turn(rules, board, role, order)
+      board.turns.map.with_index do |turn, played|
         Turn.new(number: turn.number, unseen: turn.number > seen_turn, mine: placed(board, turn, role, face),
-          theirs: placed(board, turn, foe, face), lanes: turn.lanes.map.with_index(1) { |struck, number| strike(struck, number, role, foe, face) })
+          theirs: placed(board, turn, foe, face), lanes: turn.lanes.map.with_index(1) { |struck, number| strike(struck, number, role, foe, face) },
+          drawn: drawn.fetch(played), standing_before: standing_before(rules, board, role, foe, played))
+      end.reverse
+    end
+
+    def self.drawn_by_turn(rules, board, role, order)
+      drawn_from = rules::HAND
+      board.turns.map do |turn|
+        count = turn.placements.fetch(role).to_a.size
+        order.slice(drawn_from, count).to_a.tap { drawn_from += count }
       end
+    end
+
+    def self.standing_before(rules, board, role, foe, played)
+      opened = rules.replay(rules.start(mode: board.mode, **board.cards), board.turns.first(played).map(&:placements))
+      own = board.turns.fetch(played).placements.fetch(role).to_a
+      joined = rules::LANES.map { |number| opened.lane(role, number) + own.select { it.lane == number }.map(&:card) }
+      rules.standing(opened.with(lanes: opened.lanes.merge(role => joined))).map { it.values_at(role, foe) }
     end
 
     def self.placed(board, turn, role, face)
@@ -92,6 +111,6 @@ module Game
       end
     end
 
-    private_class_method :faces, :side, :lanes, :journal, :placed, :strike, :committed, :outcome
+    private_class_method :faces, :side, :lanes, :journal, :drawn_by_turn, :standing_before, :placed, :strike, :committed, :outcome
   end
 end

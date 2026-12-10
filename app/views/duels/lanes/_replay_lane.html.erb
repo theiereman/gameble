@@ -1,0 +1,28 @@
+<%# locals: (board:, lane:, name:) %>
+<% place = t("duels.lanes.lane.places.#{board.lane_name(lane)}") %>
+<% before = lane.standing_before.first - lane.standing_before.last %>
+<% after = lane.mine_dealt - lane.theirs_dealt %>
+<% label = ->(mine, theirs) { t("duels.lanes.lane.name", lane: place, mine: board.signed(mine), name:, theirs: board.signed(theirs)) } %>
+<%= tag.div class: "lanes-lane", role: "group", aria: { label: label.call(*lane.standing_before) },
+  data: { lane: lane.number, after_label: label.call(lane.mine_dealt, lane.theirs_dealt), mine_dealt: lane.mine_dealt, theirs_dealt: lane.theirs_dealt } do %>
+  <div class="lanes-lane__side lanes-lane__side--theirs">
+    <% lane.theirs.each do |card| %>
+      <%= render "duels/lanes/replay_card", card:, side: "theirs" %>
+    <% end %>
+  </div>
+  <p class="lanes-lane__figure lanes-lane__figure--<%= board.standing_of(before) %>" data-stage-before><%= board.signed(before) %></p>
+  <p class="lanes-lane__figure lanes-lane__figure--<%= board.standing_of(after) %>" data-stage-after hidden><%= board.signed(after) %></p>
+  <div class="lanes-lane__side lanes-lane__side--mine">
+    <% lane.mine.each do |card| %>
+      <%= render "duels/lanes/replay_card", card:, side: "mine" %>
+    <% end %>
+  </div>
+  <span class="lanes-lane__frame" aria-hidden="true" hidden></span>
+  <span class="lanes-lane__ring" aria-hidden="true" hidden></span>
+  <span class="lanes-lane__dust" aria-hidden="true" hidden></span>
+  <% { mine: lane.mine_dealt, theirs: lane.theirs_dealt }.each do |side, dealt| %>
+    <% if dealt.positive? %>
+      <span class="lanes-score__pop" data-side="<%= side %>" aria-hidden="true" hidden><%= board.signed(dealt) %></span>
+    <% end %>
+  <% end %>
+<% end %>

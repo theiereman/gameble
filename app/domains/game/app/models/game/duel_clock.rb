@@ -10,6 +10,7 @@ module Game
     TURN = 45.seconds
     BOT_TURN = 1.second
     STAGING = 3.seconds
+    TURN_STAGING = 11.seconds
     LEASE = 5.seconds
     HEARTBEAT = 2.seconds
     JOB_DELAY = 2.seconds

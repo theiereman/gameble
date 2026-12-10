@@ -44,6 +44,10 @@ class LanesDuelPagesTest < ActionDispatch::IntegrationTest
 
   def started(opponent_attack: 1) = rigged_lanes_duel(challenger: [ 10, 1 ], opponent: [ opponent_attack, 3 ])
 
+  def watched(duel)
+    [ @lea, @hugo ].each { |player| Game::SeeDuelTurns.new.call(player:, token: duel.token, turn: 4).value! }
+  end
+
   def open_board(player, duel)
     visit_as(player, duel_path(token: duel.token, locale: :en))
     assert_response :success
@@ -88,6 +92,7 @@ class LanesDuelPagesTest < ActionDispatch::IntegrationTest
   test "after a revealed turn each seat has its own cards at the foot, signed figures, scores, wear and no card out" do
     duel = started
     play_lanes_turn(duel, challenger: [ [ 0, 1 ], [ 1, 2 ] ], opponent: [ [ 0, 1 ] ])
+    watched(duel)
 
     open_board(@lea, duel)
     assert_equal [ [ 1, 1, 0 ], [ 0, 0, 0 ] ], [ cards_by_lane(:mine), cards_by_lane(:theirs) ]
@@ -122,6 +127,7 @@ class LanesDuelPagesTest < ActionDispatch::IntegrationTest
     rig(duel, :opponent, [ [ 4, 3 ] ] * 8)
     duel.save!
     play_lanes_turn(duel, challenger: [ [ 0, 1 ], [ 1, 1 ], [ 2, 1 ] ], opponent: [ [ 0, 2 ] ])
+    watched(duel)
     duel
   end
 
@@ -144,8 +150,8 @@ class LanesDuelPagesTest < ActionDispatch::IntegrationTest
     assert_html_fixture "lanes_board_turn", "#duel-board"
 
     get duel_path(token: duel.token, locale: :fr)
-    assert_select ".lanes-score__notice[data-three=?]", "Trois cartes par tour : reprenez une carte posée."
-    assert_select ".lanes-score__notice[data-over-one=?]", "Budget dépassé : il reste %n% point ce tour."
+    assert_select ".lanes-score__notice[data-three=?]", "Trois cartes par tour : reprenez une carte posée."
+    assert_select ".lanes-score__notice[data-over-one=?]", "Budget dépassé : il reste %n% point ce tour."
     assert_select ".lanes-board__targets[aria-label=Colonnes] button[aria-label=?]", "Colonne gauche, pleine"
   end
 
@@ -194,7 +200,7 @@ class LanesDuelPagesTest < ActionDispatch::IntegrationTest
 
     assert_select "h1", "Duel contre Hugo"
     assert_select ".lanes-board__turn", "Tour 1 / 4"
-    assert_select ".lanes-lane[aria-label='Colonne gauche : vous 0, Hugo 0 ce tour']"
+    assert_select ".lanes-lane[aria-label='Colonne gauche : vous 0, Hugo 0 ce tour']"
     assert_select ".lanes-player__pile", "PIOCHE 4"
     assert_select ".lanes-player__reveal", "RÉVÉLER"
     assert_select ".lanes-score__name", "Vous"
@@ -287,6 +293,60 @@ class LanesDuelPagesTest < ActionDispatch::IntegrationTest
     assert_select ".trade-duel__verdict"
     assert_select ".trade-duel__lives, .trade-duel__score", 0
     assert_no_draw_order(response.body, duel)
+  end
+
+  def revealed
+    duel = started
+    play_lanes_turn(duel, challenger: [ [ 0, 1 ], [ 1, 2 ] ], opponent: [ [ 0, 1 ], [ 1, 3 ] ])
+    duel
+  end
+
+  def replay_lanes = css_select("template[data-duel-lanes-target=replay] .lanes-lane")
+
+  def staged(side, selector = ".lanes-card") = replay_lanes.map { it.css(".lanes-lane__side--#{side} > #{selector}").size }
+
+  test "an unseen turn is replayed from the board before it" do
+    duel = revealed
+
+    open_board(@lea, duel)
+
+    assert_select "template[data-duel-lanes-target=replay][data-turn='1'][data-mine-score='0'][data-theirs-score='0'][data-drawn='4 5']", 1
+    assert_select "template[data-seen-url=?]", duel_seen_path(token: duel.token, locale: :en)
+    assert_select "template .lanes-board__turn", "Turn 1 / 4"
+    assert_select "template .lanes-player__pile", "DRAW PILE 4"
+    assert_equal [ [ 1, 1, 0 ], [ 1, 0, 1 ] ], [ staged("mine"), staged("theirs") ]
+    assert_equal [ [ 1, 1, 0 ], [ 1, 0, 1 ] ], [ staged("mine", "[data-placed]"), staged("theirs", "[data-placed]") ]
+    assert_equal [ [ 0, 0, 0 ], [ 1, 0, 0 ] ], [ staged("mine", "[data-out]"), staged("theirs", "[data-out]") ]
+    assert_equal [ "+10", "+10", "0" ], replay_lanes.map { it.at_css("[data-stage-before]").text }
+    assert_equal [ "+4", "+10", "−1" ], replay_lanes.map { it.at_css("[data-stage-after]").text }
+    assert_equal [ [ "4", "0" ], [ "10", "0" ], [ "0", "1" ] ], replay_lanes.map { [ it["data-mine-dealt"], it["data-theirs-dealt"] ] }
+    assert_html_fixture "lanes_board_reveal", "#duel-board"
+
+    get duel_path(token: duel.token, locale: :fr)
+    assert_select "template .lanes-board__turn", "Tour 1 / 4"
+  end
+
+  test "the turn the seat has watched is not replayed again" do
+    duel = revealed
+
+    sign_in(@lea)
+    post duel_seen_path(token: duel.token, locale: :en), params: { turn: 1 }
+    assert_response :no_content
+
+    open_board(@lea, duel)
+    assert_select "template[data-duel-lanes-target=replay]", 0
+
+    open_board(@hugo, duel)
+    assert_select "template[data-duel-lanes-target=replay]", 1
+  end
+
+  test "a player with no seat cannot mark a lanes turn watched" do
+    duel = revealed
+    sign_in(accounts_players(:administrator))
+
+    post duel_seen_path(token: duel.token, locale: :en), params: { turn: 1 }
+
+    assert_response :forbidden
   end
 
   def post_placement(player, duel, cards, turn: 1, **options)

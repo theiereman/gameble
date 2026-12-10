@@ -5044,7 +5044,7 @@ fr:
       lane:
         card: "%{title}, ATQ %{attack}, DEF %{defence}"
         full_mark: "PLEINE"
-        name: "%{lane} : vous %{mine}, %{name} %{theirs} ce tour"
+        name: "%{lane} : vous %{mine}, %{name} %{theirs} ce tour"
         places:
           centre: Colonne centre
           left: Colonne gauche
@@ -5065,16 +5065,16 @@ fr:
         waiting: "Cartes posées, en attente de %{name}"
       score:
         over_budget:
-          one: "Budget dépassé : il reste %{n} point ce tour."
-          other: "Budget dépassé : il reste %{n} points ce tour."
-          zero: "Budget dépassé : il reste %{n} point ce tour."
+          one: "Budget dépassé : il reste %{n} point ce tour."
+          other: "Budget dépassé : il reste %{n} points ce tour."
+          zero: "Budget dépassé : il reste %{n} point ce tour."
         send_failed: "Envoi impossible, réessayez."
-        three: "Trois cartes par tour : reprenez une carte posée."
+        three: "Trois cartes par tour : reprenez une carte posée."
         you: "Vous"
       targets:
         full: "%{lane}, pleine"
         label: "Colonnes"
-        place: "Poser %{title}, %{lane} : vous %{mine}, %{name} %{theirs} ce tour, avant les cartes de %{name}"
+        place: "Poser %{title}, %{lane} : vous %{mine}, %{name} %{theirs} ce tour, avant les cartes de %{name}"
     show:
       title: "Duels"
     challenge:

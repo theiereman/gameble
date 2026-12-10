@@ -11,8 +11,10 @@ import {
   type Draft,
   type Turn,
 } from "../lib/duel_lanes"
+import { rememberFocus, restoreFocus } from "../lib/duel_lanes_focus"
 import { laneStops, paint, readTurn, rove, shownCards, type LaneBoard } from "../lib/duel_lanes_board"
 import { CardDrag, laneAt, pointReticle } from "../lib/duel_lanes_drag"
+import { stageReplays, type Staging } from "../lib/duel_lanes_stage_runner"
 
 type StreamDetail = { newStream: Element; render: (stream: Element) => void | Promise<void> }
 
@@ -21,8 +23,6 @@ type SubmitDetail = {
   success: boolean
   fetchResponse?: { redirected: boolean }
 }
-
-let focusAcrossBoards: { token: string; key: string } | null = null
 
 const currentBoard = () => document.getElementById("duel-board")
 
@@ -46,6 +46,7 @@ export default class extends Controller<HTMLElement> {
     "notice",
     "lead",
     "trail",
+    "replay",
   ]
 
   static values = {
@@ -76,6 +77,7 @@ export default class extends Controller<HTMLElement> {
   declare readonly noticeTarget: HTMLElement
   declare readonly leadTargets: HTMLElement[]
   declare readonly trailTargets: HTMLElement[]
+  declare readonly replayTargets: HTMLTemplateElement[]
 
   declare readonly tokenValue: string
   declare readonly budgetValue: number
@@ -90,6 +92,7 @@ export default class extends Controller<HTMLElement> {
   private aimed: number | null = null
   private drag: CardDrag | null = null
   private dragged = false
+  private staging: Staging | null = null
 
   connect(): void {
     this.turn = readTurn(this.board(), {
@@ -107,11 +110,17 @@ export default class extends Controller<HTMLElement> {
       forgetDraft(this.tokenValue)
     }
     this.refresh()
-    this.restoreFocus()
+    this.staging = stageReplays(this.element, this.replayTargets, this.tokenValue)
+    restoreFocus(this.element, this.tokenValue, shownCards(this.board()))
   }
 
   disconnect(): void {
     this.drag?.end()
+    this.abortStaging()
+  }
+
+  abortStaging(): void {
+    this.staging?.abort()
   }
 
   refresh(): void {
@@ -240,11 +249,12 @@ export default class extends Controller<HTMLElement> {
     if (stale(incoming)) return event.preventDefault()
     const render = detail.render
     detail.render = async (stream) => {
+      await this.staging?.done
       if (this.drag && incoming.dataset.turn && incoming.dataset.turn === this.element.dataset.turn)
         await this.drag.done
       else this.drag?.cancel()
       if (stale(incoming)) return
-      this.rememberFocus()
+      rememberFocus(currentBoard(), this.tokenValue)
       await render(stream)
     }
   }
@@ -372,24 +382,5 @@ export default class extends Controller<HTMLElement> {
       ;(controller as { refresh?: () => void } | null)?.refresh?.()
     }
     document.addEventListener("turbo:submit-end", answered)
-  }
-
-  private rememberFocus(): void {
-    const focused = document.activeElement as HTMLElement | null
-    if (!focused || !currentBoard()?.contains(focused)) return
-    focusAcrossBoards = {
-      token: this.tokenValue,
-      key: focused.closest<HTMLElement>("[data-focus-key]")?.dataset.focusKey ?? "",
-    }
-  }
-
-  private restoreFocus(): void {
-    if (focusAcrossBoards?.token !== this.tokenValue) return
-    const key = focusAcrossBoards.key
-    focusAcrossBoards = null
-    const kept = this.element.querySelector<HTMLElement>(`[data-focus-key="${key}"]`)
-    if (kept && !kept.hidden && !kept.closest("[hidden]")) return kept.focus()
-    const fallback = shownCards(this.board())[0] ?? this.element.querySelector<HTMLElement>("[data-focus-key='reveal']")
-    fallback?.focus()
   }
 }

@@ -52,7 +52,9 @@ class LanesDuelSecrecyTest < ActionDispatch::IntegrationTest
   end
 
   def lanes(html, side)
-    Nokogiri::HTML5.fragment(html).css(".lanes-lane__side--#{side}").map { |lane| lane.css(".card").map { it.text.squish } }
+    board = Nokogiri::HTML5.fragment(html)
+    board.css("template").remove
+    board.css(".lanes-lane__side--#{side}").map { |lane| lane.css(".card").map { it.text.squish } }
   end
 
   test "the committed cards show to their own seat alone until the reveal, then to both alike" do

@@ -181,7 +181,11 @@ class Game::LanesDuelViewTest < ActiveSupport::TestCase
     assert_predicate seen.mine.hand.first.card, :title
     assert_nil seen.mine.hand.first.card.card_id
 
+    assert_equal [ [], [ 4, 5 ] ], seen.turns.map(&:drawn)
+    assert_equal [ [ 6, 0 ], [ 6, 0 ], [ 0, 0 ] ], first.standing_before
+
     other = view(duel, :opponent)
+    assert_equal [ [], [ 6 ] ], other.turns.map(&:drawn)
     assert_equal [ [ 0, 18 ], [ 1, 0 ], [ -6, -6, 0 ] ],
       [ [ other.mine.score, other.theirs.score ], [ other.mine.cards_out, other.theirs.cards_out ], other.lanes.map(&:figure) ]
     assert_equal [ [ true, nil, [] ], [ true, [ 0 ], [ 0, 1 ] ] ],

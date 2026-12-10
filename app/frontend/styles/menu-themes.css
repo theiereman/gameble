@@ -10,6 +10,10 @@
  */
 
 [data-menu-theme] {
+  --color-lanes-lane: var(--color-panel-sunken);
+  --color-lanes-mine: var(--color-lime);
+  --color-lanes-theirs: var(--color-danger-text);
+  --color-lanes-track: var(--color-panel-raised);
   --color-chart-floor: var(--color-muted);
   --color-chart-threshold: var(--color-alert);
   --top-bar-rule: 0 2px 0 0 var(--color-line);
