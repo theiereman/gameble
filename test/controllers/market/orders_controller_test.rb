@@ -50,7 +50,7 @@ class Market::OrdersControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "h1", "Blue Depths"
     assert_select "#order-price[value='']"
-    assert_select "#order-lowest", "At least 78"
+    assert_select "#order-lowest", "At least 78, the Rare minimum"
     assert_select ".order-form__side > .order-form__card .card"
     assert_select "#order-form[action=?][method=post]", market_card_orders_path(locale: :en, slug: "blue-depths")
     assert_select "input[name=settings_token][value=?]", @settings.token
@@ -58,6 +58,32 @@ class Market::OrdersControllerTest < ActionDispatch::IntegrationTest
     assert_select ".order-reach__chip", 0
     assert_not_includes response.body, "never bids for you"
     assert_no_match(/\b#{@player.id}\b.*order/, response.body.scan(/data-[\w-]+="[^"]*"/).join(" "))
+  end
+
+  test "the form lists the card's edition with its minimum, saying nothing of a price not typed yet, in both languages" do
+    sign_in(@player)
+
+    get new_market_card_order_path(locale: :fr, slug: "blue-depths")
+
+    assert_select "#order-lowest", "Au moins 78, le minimum d'une Rare"
+    assert_select "#order-editions-label", "Éditions que votre ordre peut acheter"
+    assert_select ".order-editions__name", "Rare · S1"
+    assert_select ".order-editions__row", /minimum 78/
+    assert_select "[data-order-form-target=reached][hidden]"
+    assert_select "[data-order-form-target=missed][hidden]"
+  end
+
+  test "each edition says whether the price of the form can buy it" do
+    sign_in(@player)
+
+    place(price: "77")
+    assert_select "[data-order-form-target=missed]:not([hidden])", "price too low"
+    assert_select "[data-order-form-target=reached][hidden]"
+
+    place(price: "100")
+    open_form
+    assert_select "[data-order-form-target=reached]:not([hidden])", "included"
+    assert_select "[data-order-form-target=missed][hidden]"
   end
 
   test "an unknown card is a 404" do
@@ -104,7 +130,7 @@ class Market::OrdersControllerTest < ActionDispatch::IntegrationTest
     epic = ActiveSupport::NumberHelper.number_to_delimited(@settings.minimum_price_epic)
 
     get new_market_card_order_path(locale: :en, slug: "portal")
-    assert_select "#order-lowest", "At least #{epic}"
+    assert_select "#order-lowest", "At least #{epic}, the Epic minimum"
 
     post market_card_orders_path(locale: :fr, slug: "portal"), params: { price: (@settings.minimum_price_epic - 1).to_s, settings_token: @settings.token }
     assert_select "#order-error", "Au moins #{epic} pour une Épique."

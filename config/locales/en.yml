@@ -4078,13 +4078,17 @@ en:
         uncommon: U
       new:
         all_editions: "Every Rare or better edition of %{card}. A seller who opens an auction at your price or below makes your order its first bid."
-        at_least: "At least %{amount}"
+        at_least: "At least %{amount}, the %{rarity} minimum"
         auctions: "These are auctions: to win one, bid on its listing."
         available_now: AVAILABLE NOW
         best_order: Best current order
         current_price: Current price
         duration: Duration
         edition: "%{rarity} · S%{season}"
+        edition_minimum: "minimum %{amount}"
+        edition_missed: "price too low"
+        edition_reached: "included"
+        editions_label: "Editions your order can buy"
         free_cancel_html: "%{amount} PiCoins will be held, then returned if the order expires or if you cancel it. Free cancellation."
         goal: "You are missing this card for %{set}"
         heading: BUY ORDER
