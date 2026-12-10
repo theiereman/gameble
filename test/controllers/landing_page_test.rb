@@ -233,6 +233,12 @@ class LandingPageTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
+  test "the side gauge is captured for the browser tests" do
+    get home_path(locale: :en)
+
+    assert_html_fixture "side_gauge", "nav[data-controller=side-gauge]"
+  end
+
   test "the side gauge is a named nav after main with ten links to existing headings" do
     { en: "Position on the page", fr: "Position sur la page" }.each do |locale, name|
       get home_path(locale:)
