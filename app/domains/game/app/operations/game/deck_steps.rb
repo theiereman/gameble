@@ -92,12 +92,15 @@ module Game
 
       by_id = candidates.index_by(&:card_season_id)
       Deck::RECIPES.each do |recipe|
-        ids = DeckBuilder.call(recipe, candidates)
         deck = Deck.create!(player_id: player.id, name: I18n.t("decks.game.#{recipe}"), recipe:)
-        ids.each_with_index { |id, index| DeckCard.create!(deck_id: deck.id, card_season_id: id, card_id: by_id.fetch(id).card_id, slot: index + 1) }
+        write_game_deck_cards(deck, DeckBuilder.call(recipe, candidates), by_id)
       end
       PlayerState.mark_game_decks_created(player.id)
       Success(true)
+    end
+
+    def write_game_deck_cards(deck, ids, by_id)
+      ids.each_with_index { |id, index| DeckCard.create!(deck_id: deck.id, card_season_id: id, card_id: by_id.fetch(id).card_id, slot: index + 1) }
     end
 
     def deck_published(event, player, deck, **data)

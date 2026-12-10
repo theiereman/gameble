@@ -1,57 +1,58 @@
 module Game
-  # The best deck of 8 games a collection can field in the duel budget, for one recipe: pure, the same candidates give the same deck.
+  # The best deck a collection can field for one game deck recipe of the rules in force: pure, the same candidates give the same deck.
   module DeckBuilder
     Candidate = Data.define(:card_season_id, :card_id, :attack, :defence) do
       def cost = DuelRules.in_force.cost(attack, defence)
     end
 
-    SCORES = {
-      "stars" => ->(card) { [ card.attack, card.defence ] },
-      "cults" => ->(card) { [ card.defence, card.attack ] },
-      "balanced" => ->(card) { [ card.attack + card.defence, 0 ] }
-    }.freeze
-
-    SIZE = Deck::REQUIRED
-    SCALE = 100 # the second key weighs less than any step of the first
-
     def self.budget = DuelRules.in_force.deck_budget
 
-    # True when a deck exists at all: 8 distinct games whose cheapest editions fit the budget together.
-    def self.fieldable?(candidates)
-      cheapest = candidates.group_by(&:card_id).values.map { |editions| editions.map(&:cost).min }
-      cheapest.size >= SIZE && cheapest.sort.first(SIZE).sum <= budget
-    end
+    def self.aim_of(recipe) = DuelRules.in_force.game_deck_recipe(recipe)
+
+    def self.fieldable?(candidates) = Deck::RECIPES.all? { size_for(it, candidates) }
 
     def self.call(recipe, candidates)
-      score = SCORES.fetch(recipe.to_s)
-      games = candidates.sort_by(&:card_season_id).group_by(&:card_id).values
-      return [] if games.size < SIZE
+      aim = aim_of(recipe)
+      games = fieldable_games(aim, candidates)
+      size = size_for(recipe, candidates)
+      return [] unless size
 
-      picks = best_picks(score, games)
-      picks.map(&:card_season_id).sort
+      best_picks(aim, games, size).map(&:card_season_id).sort
     end
 
-    # Group knapsack over (cards taken, cost), one edition per game: a state keeps its heaviest picks, the earlier game wins a tie.
-    def self.best_picks(score, games)
-      room = budget
+    def self.size_for(recipe, candidates)
+      aim = aim_of(recipe)
+      games = fieldable_games(aim, candidates)
+      cheapest = games.map { |editions| editions.map(&:cost).min }.sort
+      dearest = games.map { |editions| editions.map(&:cost).max }.sort.reverse
+      sizes = DuelRules.in_force::DECK_SIZES
+      enough = (aim.size..sizes.max).find { dearest.first(it).sum >= budget } || sizes.max
+      (sizes.min..enough).select { cheapest.size >= it && cheapest.first(it).sum <= budget }.max
+    end
+
+    def self.fieldable_games(aim, candidates)
+      candidates.select { aim.costs.cover?(it.cost) }.sort_by(&:card_season_id).group_by(&:card_id).values
+    end
+    private_class_method :fieldable_games
+
+    # Group knapsack over (cards taken, cost), one edition per game: a state keeps its best picks, the earlier game wins a tie.
+    def self.best_picks(aim, games, size)
       table = { [ 0, 0 ] => [ 0, [] ] }
       games.each do |editions|
-        previous = table.dup
-        previous.each do |(count, cost), (total, picks)|
-          next if count == SIZE
+        table.dup.each do |(count, cost), (total, picks)|
+          next if count == size
 
           editions.each do |card|
-            next if cost + card.cost > room
+            next if cost + card.cost > budget
 
-            first, second = score.call(card)
             key = [ count + 1, cost + card.cost ]
-            candidate = total + first * SCALE + second
+            candidate = total + card.attack * aim.attack + card.defence * aim.defence
             table[key] = [ candidate, picks + [ card ] ] if table[key].nil? || candidate > table[key][0]
           end
         end
       end
-      full = table.select { |(count, _), _| count == SIZE }
-      full.min_by { |(_, cost), (total, picks)| [ -total, cost, picks.map(&:card_season_id) ] }&.last&.last || []
+      full = table.select { |(count, _), _| count == size }
+      full.min_by { |(_, cost), (total, picks)| [ -total, -cost, picks.map(&:card_season_id) ] }&.last&.last || []
     end
     private_class_method :best_picks
   end

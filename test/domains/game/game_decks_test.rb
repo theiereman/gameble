@@ -47,7 +47,7 @@ class Game::GameDecksTest < ActiveSupport::TestCase
     assert_equal 0, reserved_of(@player, card)
     assert_equal %w[stars cults balanced], recipes
     assert_equal 0, Game::DeckCard.count { it.deck_id == deck.id }
-    assert_equal [ 8 ] * 3, Game::Deck.where(player_id: @player.id).map { Game::DeckCard.where(deck_id: it.id).count }
+    assert_equal [ 9, 9, 9 ], Game::Deck.where(player_id: @player.id).map { Game::DeckCard.where(deck_id: it.id).count }
   end
 
   test "the rake task runs the step for every player and reports what it skipped" do

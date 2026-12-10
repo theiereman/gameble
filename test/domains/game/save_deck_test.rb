@@ -103,6 +103,6 @@ class Game::SaveDeckTest < ActiveSupport::TestCase
 
     save(before.values_at(1, 0, *2..11), name: deck.name, token: deck.token).value!
     assert_not_nil deck.reload.edited_at
-    assert_equal before.values_at(1, 0, *2..7), stored(deck).map(&:last)
+    assert_equal before.compact.values_at(1, 0, *2...before.compact.size), stored(deck).map(&:last)
   end
 end

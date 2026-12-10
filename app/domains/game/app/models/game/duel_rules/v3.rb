@@ -15,6 +15,13 @@ module Game
       DEFENCE_PRICES = [ 1, 2, 4, 5, 6 ].freeze
       DEFENCE_WEIGHT = 2
 
+      GameDeckRecipe = Data.define(:size, :costs, :attack, :defence)
+      GAME_DECKS = {
+        "stars" => GameDeckRecipe.new(size: 8, costs: ..15, attack: 100, defence: 1),
+        "cults" => GameDeckRecipe.new(size: 9, costs: ..14, attack: 1, defence: 100),
+        "balanced" => GameDeckRecipe.new(size: 10, costs: ..13, attack: 4, defence: 5)
+      }.freeze
+
       EmptyTurnRule = Data.define(:count, :in_a_row) do
         def loses?(empty_turns, turn)
           return false unless empty_turns.last == turn
@@ -70,6 +77,8 @@ module Game
       end
 
       def deck_budget = DECK_BUDGET
+
+      def game_deck_recipe(name) = GAME_DECKS.fetch(name.to_s)
 
       def turn_budget(turn)
         raise IndexError, "a duel has turns 1 to #{TURNS}, not #{turn}" unless turn.between?(1, TURNS)
