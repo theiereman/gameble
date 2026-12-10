@@ -118,7 +118,7 @@ class PlayerExport
       game.duels.map do |duel|
         { endedAt: time(duel.ended_at), score: duel.score, opponentScore: duel.opponent_score, result: duel.result,
           rounds: duel.rounds.map { duel_round(it) }, rulesVersion: duel.rules_version, mode: duel.mode, ending: duel.ending,
-          shots: duel.shots.map { duel_shot(it) }, stakes: duel_stakes(duel.stakes) }
+          shots: duel.shots.map { duel_shot(it) }, turns: duel.turns.map { duel_turn(it) }, stakes: duel_stakes(duel.stakes) }
       end
     end
 
@@ -128,16 +128,36 @@ class PlayerExport
         yourLife: shot.your_life, opponentLife: shot.opponent_life }
     end
 
+    def duel_turn(turn)
+      { number: turn.number, you: placements(turn.yours), opponent: placements(turn.theirs) }
+    end
+
+    def placements(placed)
+      placed&.map { { card: card(it.card_season_id), lane: it.lane } }
+    end
+
     def duel_stakes(stakes)
       stakes.map { { byYou: it.by_you, card: card(it.card_season_id), quantity: it.quantity } }
     end
 
     def ongoing_duels
       game.ongoing_duels.map do |ongoing|
+        next ongoing_lanes_duel(ongoing) if ongoing.kind == :lanes
+
         view = ongoing.view
         { yourTurn: view.my_turn?, shotsPlayed: view.last_shot_number, you: ongoing_side(view.mine, ongoing, :mine),
           opponent: ongoing_side(view.theirs, ongoing, :theirs), journal: view.journal.map { ongoing_entry(it, ongoing) }, stakes: duel_stakes(ongoing.stakes) }
       end
+    end
+
+    def ongoing_lanes_duel(ongoing)
+      view = ongoing.view
+      face = ->(key, it) { { card: card(ongoing.cards.fetch([ key, it.index ])), attack: it.attack, defence: it.defence } }
+      placed = ->(key, placements) { placements&.map { face.call(key, it.card).merge(lane: it.lane) } }
+      side = ->(key, seat) { { score: seat.score, cardsOut: seat.cards_out, hand: seat.hand.map { face.call(key, it) } } }
+      { turn: view.turn, you: side.call(:mine, view.mine).merge(placed: placed.call(:mine, view.committed)), opponent: side.call(:theirs, view.theirs),
+        journal: view.turns.reverse.map { { number: it.number, you: placed.call(:mine, it.mine), opponent: placed.call(:theirs, it.theirs) } },
+        stakes: duel_stakes(ongoing.stakes) }
     end
 
     def ongoing_side(side, ongoing, key)

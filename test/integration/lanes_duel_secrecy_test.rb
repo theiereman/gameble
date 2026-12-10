@@ -72,9 +72,11 @@ class LanesDuelSecrecyTest < ActionDispatch::IntegrationTest
 
     event = Rails.configuration.event_store.read.of_type(Game::DuelCardsPlaced).to_a.sole
     assert_equal %i[duel_id role turn], event.data.keys.sort
-    [ @lea, @hugo ].each do |player|
-      assert_equal [ [], [] ], PlayerExport.new(player, locale: :en).to_h.values_at(:duels, :ongoingDuels)
-    end
+    lea_export, hugo_export = [ @lea, @hugo ].map { PlayerExport.new(it, locale: :en).to_h.fetch(:ongoingDuels).sole }
+    assert_equal [ 1, 3 ], lea_export[:you][:placed].map { it[:lane] }
+    assert_nil hugo_export[:you][:placed]
+    assert_not hugo_export[:opponent].key?(:placed)
+    assert_empty hugo_export[:journal]
 
     place(@hugo, [ 0, 2 ])
 

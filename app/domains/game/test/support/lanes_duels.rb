@@ -75,6 +75,11 @@ module LanesDuels
     duel.update!(challenger_score: board.scores[:challenger], opponent_score: board.scores[:opponent])
   end
 
+  # A card committed to the turn under way, which the other seat has not seen.
+  def commit_lanes_card(duel, role, card_index:, lane:)
+    Game::DuelPlacement.create!(duel:, turn: duel.revealed_turns + 1, role:, position: 1, card_index:, lane:)
+  end
+
   def end_duel(duel)
     ended = duel.state == "challenged" ? { state: "lapsed" } : { state: "finished", result: "challenger", ending: { shooting: "life", lanes: "points" }[duel.kind] }
     Game::Duel.where(id: duel.id).update_all(**ended, ended_at: Time.current, move_deadline_at: nil)

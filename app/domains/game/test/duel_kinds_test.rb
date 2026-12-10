@@ -74,14 +74,14 @@ class Game::DuelKindsTest < ActiveSupport::TestCase
     end
   end
 
-  test "the export leaves a lanes duel out and keeps the others" do
+  test "the export lists the finished duels of every kind and the lanes duel under way" do
     KINDS.each { end_duel(duel_of(it)) }
     duel_of(:lanes)
 
     export = Game::ExportOf.call(@lea)
 
-    assert_equal [ 1, 2 ], export.duels.map(&:rules_version).sort
-    assert_empty export.ongoing_duels
+    assert_equal [ 1, 2, 3 ], export.duels.map(&:rules_version).sort
+    assert_equal [ :lanes ], export.ongoing_duels.map(&:kind)
   end
 
   { shooting: false, lanes: true }.each do |kind, lanes|

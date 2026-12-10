@@ -42,7 +42,7 @@ class LanesDuelNoticesTest < ActiveSupport::TestCase
     end
   end
 
-  test "the export's JSON of a player in lanes duels holds neither them nor a draw order" do
+  test "the export's JSON of a player in lanes duels lists them and holds no draw order" do
     finished = end_duel(duel_of(:lanes))
     active = duel_of(:lanes)
 
@@ -50,6 +50,6 @@ class LanesDuelNoticesTest < ActiveSupport::TestCase
     json = exported.to_json
 
     [ finished, active ].each { assert_no_draw_order(json, it) }
-    assert_equal [ [], [] ], exported.values_at(:duels, :ongoingDuels)
+    assert_equal [ 1, 1 ], exported.values_at(:duels, :ongoingDuels).map(&:size)
   end
 end
