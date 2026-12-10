@@ -75,7 +75,11 @@ describe("followPlayer", () => {
 
     await followPlayer(host)
 
-    expect(postMessage).toHaveBeenCalledWith({ type: STORE_BOOSTER, url: "https://gameble.test/fr/booster" })
+    expect(postMessage).toHaveBeenCalledWith({
+      type: STORE_BOOSTER,
+      url: "https://gameble.test/fr/booster",
+      scripts: [],
+    })
   })
 
   it("registers nothing on an insecure origin or without service workers", async () => {
@@ -139,7 +143,11 @@ describe("storeBoosterPage", () => {
   it("asks the worker to store the booster page again, only on the booster page of a signed-in player", async () => {
     const booster = hostWith({ address: new URL("https://gameble.test/en/booster") })
     await storeBoosterPage(booster.host)
-    expect(booster.postMessage).toHaveBeenCalledWith({ type: STORE_BOOSTER, url: "https://gameble.test/en/booster" })
+    expect(booster.postMessage).toHaveBeenCalledWith({
+      type: STORE_BOOSTER,
+      url: "https://gameble.test/en/booster",
+      scripts: [],
+    })
 
     const elsewhere = hostWith()
     await storeBoosterPage(elsewhere.host)

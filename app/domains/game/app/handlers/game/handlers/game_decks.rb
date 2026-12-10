@@ -4,14 +4,12 @@ module Game
     module GameDecks
       EVENTS = {
         Game::PackOpened => [ :player_id ],
-        Game::TradeAccepted => [ :proposer_id, :recipient_id ],
-        Game::Market::AuctionSold => [ :winner_id ],
-        Game::Market::OrderServed => [ :buyer_id ],
-        Game::Market::ArchivePurchased => [ :player_id ]
+        Game::TradeAccepted => [ :proposer_id, :recipient_id ]
       }.freeze
 
-      def self.call(event)
-        ids = NamedPlayers.of(event, EVENTS)
+      def self.call(event) = create_for(NamedPlayers.of(event, EVENTS))
+
+      def self.create_for(ids)
         (ids - PlayerState.where(player_id: ids).where.not(game_decks_created_at: nil).pluck(:player_id)).each { CreateGameDecksJob.perform_later(it) }
       end
     end

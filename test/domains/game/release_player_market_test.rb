@@ -22,7 +22,7 @@ class Game::ReleasePlayerMarketTest < ActiveSupport::TestCase
     Game::Market::Notice.record(player_id: @player.id, listing_id: @listing.id, kind: "outbid", other_player_id: @other.id, amount: 5)
     Game::Market::Notice.record(player_id: @other.id, listing_id: @listing.id, kind: "outbid", other_player_id: @player.id, amount: 5)
 
-    assert Game::ReleasePlayer.new.call(player: @player).success?
+    assert Accounts::DeletePlayer.new.call(player: @player).success?
 
     assert_equal [ @other.id ], Game::Market::Notice.pluck(:player_id)
   end

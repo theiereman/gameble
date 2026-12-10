@@ -18,7 +18,7 @@
       </ul>
     </details>
     <% unless current_player %>
-      <p class="market-shop__sign-in"><%= sign_in_button t(".sign_in"), origin: market_shop_path, class: "button button--primary" %></p>
+      <p class="market-shop__sign-in"><%= render ButtonComponent.new(href: sign_in_path(origin: market_shop_path)) do %><%= t(".sign_in") %><% end %></p>
     <% end %>
   </div>
   <% results = t(".cards", count: @counts.cards) %>

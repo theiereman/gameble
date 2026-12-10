@@ -7,6 +7,7 @@
     "format": "prettier --write app/frontend",
     "format:check": "prettier --check app/frontend",
     "lint:css": "stylelint \"app/frontend/**/*.css\"",
+    "lint:js": "npm ci --prefix tools/eslint && tools/eslint/node_modules/.bin/eslint --config tools/eslint/eslint.config.js app/frontend",
     "test:js": "vitest run"
   },
   "dependencies": {

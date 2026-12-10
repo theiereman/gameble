@@ -31,7 +31,7 @@ module FeedHelper
   def feed_types_sheet_id = "feed-types"
 
   def feed_decor(entry)
-    entry.kind == "set" && entry.tier == Catalog::SetTier::COMPLETE ? "set-complete" : entry.kind
+    entry.kind == "set" && entry.tier == Catalog::TierTable::COMPLETE ? "set-complete" : entry.kind
   end
 
   def feed_chip_link(label, path, current:, classes:)
@@ -45,7 +45,7 @@ module FeedHelper
   end
 
   def feed_tier_tag(tier, surface_class:)
-    mark = if tier == Catalog::SetTier::COMPLETE
+    mark = if tier == Catalog::TierTable::COMPLETE
       tag.span(class: "feed__tier-stamp")
     elsif TIER_NOTCHES.key?(tier)
       tag.span(class: "feed__tier-notches") { safe_join(Array.new(TIER_NOTCHES.fetch(tier)) { tag.i }) }
@@ -76,7 +76,7 @@ module FeedHelper
   def feed_set_kicker(entry)
     return t("feeds.show.headline.sets_reached", count: entry.set_count) if entry.set_count > 1
 
-    return t("feeds.show.headline.set_reached.complete") if entry.tier == Catalog::SetTier::COMPLETE
+    return t("feeds.show.headline.set_reached.complete") if entry.tier == Catalog::TierTable::COMPLETE
 
     tier = feed_tier_tag(entry.tier, surface_class: "feed__tag")
     rank_tier?(entry.tier) ? t("feeds.show.headline.set_reached.rank_html", tier:) : t("feeds.show.headline.set_reached.metal_html", tier:)
@@ -90,7 +90,7 @@ module FeedHelper
     words = { name: feed_name(item.player, item.player_title, links:, titles:, supporter: item.player_supporter), set: tag.strong(SetLabel.for(set)) }
     tier = item.entry.tier
     if item.entry.set_count > 1
-      t("feeds.show.sets_reached_html", **words, count: item.entry.set_count, tier: feed_tier_name(tier).upcase)
+      t("feeds.show.sets_reached_html", **words, count: item.entry.set_count, tier: tag.span(feed_tier_name(tier), class: "uppercase"))
     else
       t("feeds.show.set_reached.#{tier}_html", **words)
     end

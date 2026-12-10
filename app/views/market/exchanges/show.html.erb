@@ -6,7 +6,7 @@
   <% if @charts.visible?(:reactor) %>
     <section class="exchange__panel" aria-labelledby="exchange-reactor-heading" data-exchange-panel="reactor">
       <header class="exchange__panel-header">
-        <h2 class="exchange__panel-title" id="exchange-reactor-heading"><%= t("charts.reactor.heading") %></h2>
+        <h2 class="exchange__panel-title kicker" id="exchange-reactor-heading"><%= t("charts.reactor.heading") %></h2>
         <p class="exchange__window"><%= t("charts.reactor.window") %></p>
       </header>
       <% if @reactor %>
@@ -20,7 +20,7 @@
   <% if @charts.visible?(:rarity_prices) %>
     <section class="exchange__panel" aria-labelledby="exchange-rarity-prices-heading" data-exchange-panel="rarity_prices">
       <header class="exchange__panel-header">
-        <h2 class="exchange__panel-title" id="exchange-rarity-prices-heading"><%= t("charts.rarity_prices.heading") %></h2>
+        <h2 class="exchange__panel-title kicker" id="exchange-rarity-prices-heading"><%= t("charts.rarity_prices.heading") %></h2>
         <p class="exchange__window"><%= t("charts.rarity_prices.window") %></p>
       </header>
       <p class="exchange__subtitle"><%= t("charts.rarity_prices.subtitle") %></p>

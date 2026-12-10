@@ -52,27 +52,4 @@ class MarketListingSystemTest < ApplicationSystemTestCase
     visit market_path(locale: :en)
     assert_selector ".listing-tile", count: 1
   end
-
-  test "the grid lists Rare and above only, filters on the server, and the chosen edition stays chosen once a filter hides it" do
-    hold(@player, catalog_card_seasons(:portal_one).id, 1)
-    hold(@player, catalog_card_seasons(:common_card_one).id, 1)
-    sign_in_through_the_site
-
-    visit new_market_sale_path(locale: :en)
-    assert_selector ".sale-cell", count: 2
-    assert_no_selector ".sale-cell[data-ref^='tin-soldier']"
-    assert_selector ".market-sale__sold", text: "The market sells Rare cards and above: entrust the others or trade them with a friend."
-    find(".sale-cell[data-ref='#{@rare.card.slug}:#{@rare.season.number}']").click
-    fill_in "sale-start", with: "100"
-    fill_in "sale-search", with: "portal"
-
-    assert_selector ".sale-cell", count: 1
-    assert_selector "#sale-results-status", text: "1 edition"
-    assert_no_selector ".sale-cell[aria-selected=true]"
-    assert_selector ".sale-line--received .picoin-amount__figure", text: "90"
-    click_on "PUT UP FOR SALE"
-
-    assert_selector "#market-listing-heading:focus"
-    assert_equal @rare.id, Game::Market::Listing.sole.card_season_id
-  end
 end

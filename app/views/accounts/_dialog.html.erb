@@ -4,7 +4,7 @@
   <%= render PanelComponent.new(brackets: true, class: "modal__panel") do %>
     <span class="modal__handle" aria-hidden="true"></span>
     <div class="modal__head">
-      <p id="delete-dialog-title" class="modal__title modal__title--alert"><%= t("accounts.dialog.title") %></p>
+      <p id="delete-dialog-title" class="modal__title kicker modal__title--alert"><%= t("accounts.dialog.title") %></p>
       <button type="button" class="modal__close" aria-label="<%= t("accounts.dialog.close") %>" data-action="dialog#close">
         <%= pixel_icon("close", class: "modal__close-icon") %>
       </button>
@@ -22,9 +22,8 @@
             aria: { describedby: ["delete-dialog-note", ("delete-dialog-market" if deletion_note), "delete-dialog-kept"].compact.join(" ") },
             data: { confirm_word_target: "field", action: "input->confirm-word#check" } %>
       <div class="delete-dialog__actions">
-        <%= tag.button t("accounts.dialog.submit"), type: :submit, class: "button button--danger",
-              data: { confirm_word_target: "submit" } %>
-        <%= tag.button t("accounts.dialog.cancel"), type: :button, class: "button button--secondary", data: { action: "dialog#close" } %>
+        <%= render ButtonComponent.new(variant: :danger, type: :submit, data: { confirm_word_target: "submit" }) do %><%= t("accounts.dialog.submit") %><% end %>
+        <%= render ButtonComponent.new(variant: :secondary, data: { action: "dialog#close" }) do %><%= t("accounts.dialog.cancel") %><% end %>
       </div>
     <% end %>
   <% end %>

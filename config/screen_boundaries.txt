@@ -1,0 +1,5 @@
+app/frontend/controllers/bonus_arc_controller.ts
+app/frontend/controllers/tab_bar_controller.ts
+app/frontend/controllers/top_bar_slots_controller.ts
+app/frontend/lib/history_trail.ts
+app/frontend/lib/native_top_bar.ts

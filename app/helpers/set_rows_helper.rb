@@ -116,7 +116,7 @@ module SetRowsHelper
   private
 
     def before_completion?(tier)
-      tier.present? && tier != Catalog::SetTier::COMPLETE
+      tier.present? && tier != Catalog::TierTable::COMPLETE
     end
 
     def tick_thresholds(standing)

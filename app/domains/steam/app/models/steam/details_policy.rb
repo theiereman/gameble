@@ -28,7 +28,6 @@ module Steam
 
       name_en = text(english["name"])
       description_en = description(english)
-      assets = RawValue.object(english["assets"])
       details = Verdict.new(
         name_en: name_en,
         name_fr: text(french&.fetch("name", nil)) || name_en,
@@ -38,7 +37,7 @@ module Steam
         release_on: earliest_release_on(english),
         tag_ids: tag_ids_by_weight(english),
         store_url_path: RawValue.string(english["store_url_path"]).presence || "app/#{appid}/",
-        image_url: Cdn.asset_url(RawValue.string(assets["asset_url_format"]), RawValue.string(assets["library_capsule"])),
+        image_url: Cdn.cover_url(english),
         details: RawValue.scrub(english.merge("french" => {
           "name" => french&.fetch("name", nil), "short_description" => RawValue.object(french&.fetch("basic_info", nil))["short_description"]
         })),

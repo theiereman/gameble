@@ -7,7 +7,7 @@ class BrotherInvitationsController < ApplicationController
     authorize :invitation, :create?
 
     owner = Accounts::PlayerByToken.call(params[:token])
-    return render "public_profiles/unavailable", status: :not_found unless Game::Visibility.visible?(current_player, owner, staff_sees_all: false)
+    return render "public_profiles/unavailable", status: :not_found unless Game::ProfileAccess.visible?(current_player, owner, staff_sees_all: false)
 
     result = Game::SendInvitation.new.call(player: current_player, recipient_token: owner.token)
     report_on_profile(result, owner)

@@ -53,6 +53,6 @@ module SteamSignIn
   def sign_in_with_steam_id(steam_id, origin:)
     mock_steam_sign_in(steam_id)
     post "/auth/steam", params: { origin: }
-    follow_redirect!
+    post response.location
   end
 end

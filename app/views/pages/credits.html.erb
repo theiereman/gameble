@@ -18,7 +18,7 @@
   <% end %>
 
   <%= render PanelComponent.new(tag: :section, class: "legal__section", aria: { label: t(".contributors.label") }) do %>
-    <h2 class="legal__heading"><%= t(".contributors.title") %></h2>
+    <h2 class="legal__heading kicker"><%= t(".contributors.title") %></h2>
     <ul class="legal__list credits__list">
       <% Credits::CONTRIBUTORS.each do |handle, contribution| %>
         <li class="credits__person">
@@ -31,7 +31,7 @@
   <% end %>
 
   <%= render PanelComponent.new(tag: :section, class: "legal__section", aria: { label: t(".testers.label") }) do %>
-    <h2 class="legal__heading"><%= t(".testers.title") %></h2>
+    <h2 class="legal__heading kicker"><%= t(".testers.title") %></h2>
     <ul class="legal__list credits__list">
       <% Credits::BETA_TESTERS.each do |name| %>
         <li class="credits__tester"><%= name %></li>
@@ -42,7 +42,7 @@
   <% if @donors.any? %>
     <%= render PanelComponent.new(tag: :section, class: "legal__section", aria: { label: t(".donors.label") },
       data: { controller: "next-page", action: "focusout->next-page#focusLeft" }) do %>
-      <h2 class="legal__heading"><%= t(".donors.title") %></h2>
+      <h2 class="legal__heading kicker"><%= t(".donors.title") %></h2>
       <p class="credits__intro"><%= t(".donors.thanks") %></p>
       <ul id="credits-donors" class="legal__list credits__list">
         <%= render partial: "pages/donor", collection: @donors, as: :name %>

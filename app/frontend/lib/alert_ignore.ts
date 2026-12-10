@@ -1,13 +1,10 @@
+import { localStore } from "./storage"
 export const IGNORED_ALERT_PREFIX = "gameble:ignored-alert:"
 
 type AlertStorage = Pick<Storage, "getItem" | "setItem">
 
 function browserStorage(): AlertStorage | null {
-  try {
-    return window.localStorage
-  } catch {
-    return null
-  }
+  return localStore()
 }
 
 export function ignoredAlertKey(indicator: string): string {

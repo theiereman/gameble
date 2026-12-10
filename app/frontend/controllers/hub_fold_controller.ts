@@ -1,5 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 import { motionReduced } from "../lib/motion"
+import { getItem, setItem } from "../lib/storage"
 
 export const FOLD_MS = 220
 
@@ -37,19 +38,11 @@ export default class extends Controller<HTMLButtonElement> {
 
   private readSaved(): string | null {
     if (!this.rememberValue) return null
-    try {
-      return window.localStorage.getItem(this.rememberValue)
-    } catch {
-      return null
-    }
+    return getItem(this.rememberValue)
   }
 
   private save(expanded: string): void {
     if (!this.rememberValue) return
-    try {
-      window.localStorage.setItem(this.rememberValue, expanded)
-    } catch {
-      // storage blocked: the fold simply is not remembered
-    }
+    setItem(this.rememberValue, expanded)
   }
 }

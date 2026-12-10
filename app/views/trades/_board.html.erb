@@ -68,7 +68,7 @@
             <span class="trade-board__action" data-trade-board-target="editButton" data-action="click->trade-board#edit">
               <%= render ButtonComponent.new(variant: :secondary, href: counter_trade_path(token: trade.token)) do %><%= t("trades.actions.counter") %><% end %>
             </span>
-            <% if trade.duel_proposable? && local_assigns[:duel_sheet]&.ready? && !Game::Market::TiedAccounts.call(current_player).include?(trade.friend.id) %>
+            <% if trade.duel_proposable? && local_assigns[:duel_sheet]&.ready? %>
               <span class="trade-board__duel trade-board__action">
                 <%= render ButtonComponent.new(variant: :secondary, opens: "trade-duel-sheet", icon: "tab-duels") do %><%= t("trades.actions.duel") %><% end %>
               </span>

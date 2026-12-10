@@ -11,5 +11,12 @@ module Steam
 
       ASSET_BASE + asset_url_format.to_s.sub(FILENAME) { filename.to_s }
     end
+
+    def self.cover_url(item)
+      return unless item.is_a?(Hash) && item["success"] == 1
+
+      assets = RawValue.object(item["assets"])
+      asset_url(RawValue.string(assets["asset_url_format"]), RawValue.string(assets["library_capsule"]))
+    end
   end
 end

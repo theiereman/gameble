@@ -2,7 +2,7 @@
 <%= turbo_frame_tag "collection-results", class: "deck-collection__page", data: { controller: "next-page", action: "focusout->next-page#focusLeft" } do %>
   <p id="collection-results-status" class="visually-hidden" role="status"><%= t("library.grid.result", count: editor.collection_size) %></p>
   <div class="deck-collection__head">
-    <h2 id="deck-collection-heading" class="deck-collection__heading"><%= t("decks.editor.collection") %> · <%= editor.collection_size %></h2>
+    <h2 id="deck-collection-heading" class="deck-collection__heading kicker"><%= t("decks.editor.collection") %> · <%= editor.collection_size %></h2>
     <%= render "decks/sorts", sort:, dir: %>
   </div>
   <% if page.entries.empty? %>

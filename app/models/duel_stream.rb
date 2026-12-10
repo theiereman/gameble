@@ -13,6 +13,10 @@ module DuelStream
 
     def name(stream_key, locale) = streamables(stream_key, locale).join(":")
 
+    def removed(aftermath)
+      BATCH.add(aftermath.finished.map(&:duel_id))
+    end
+
     def call(event)
       batch = event.is_a?(Game::DuelPresenceChanged) ? PRESENCE_BATCH : BATCH
       batch.add([ event.data.fetch(:duel_id) ])

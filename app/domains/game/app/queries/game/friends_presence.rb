@@ -25,7 +25,7 @@ module Game
 
       friend_ids = Friendship.of(player.id)
         .select(Arel.sql(format("CASE WHEN low_player_id = %d THEN high_player_id ELSE low_player_id END", player.id)))
-      Accounts::Player.in_good_standing.where(id: friend_ids).where.not(visibility: Accounts::Player.visibilities[:private])
+      Accounts::PlayerDirectory.call.in_good_standing.where(id: friend_ids).where.not(visibility: Accounts::PlayerDirectory.call.visibilities[:private])
         .joins("LEFT JOIN game_player_states ON game_player_states.player_id = accounts_players.id")
         .where("accounts_players.last_seen_at > :since OR game_player_states.last_activity_at > :since", since: now - ONLINE_WINDOW)
         .count

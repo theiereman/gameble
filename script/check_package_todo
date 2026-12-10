@@ -1,0 +1,46 @@
+#!/usr/bin/env ruby
+# Usage: script/check_package_todo [base_ref]
+# Counts the violations recorded in every package_todo.yml and fails when there are more than at the base:
+# origin/develop, or the merge base with develop when origin is unavailable.
+
+require "open3"
+require "yaml"
+
+TODO_NAME = "package_todo.yml".freeze
+
+def git(*arguments)
+  output, status = Open3.capture2e("git", *arguments)
+  status.success? ? output : nil
+end
+
+def commit?(ref) = ref && git("rev-parse", "--verify", "--quiet", "#{ref}^{commit}")
+
+def base_ref
+  ARGV.first || [ "origin/develop", git("merge-base", "HEAD", "develop")&.strip ].find { commit?(it) }
+end
+
+def entries(content)
+  (YAML.safe_load(content) || {}).values.sum { |constants| constants.values.sum { it.fetch("files", []).size } }
+end
+
+def current_total
+  Dir.glob("**/#{TODO_NAME}").reject { it.start_with?("node_modules/", "tmp/", "vendor/") }.sum { entries(File.read(it)) }
+end
+
+def base_total(ref)
+  git("ls-tree", "-r", "--name-only", ref).to_s.lines.map(&:strip).select { it.split("/").last == TODO_NAME }
+    .sum { entries(git("show", "#{ref}:#{it}")) }
+end
+
+ref = base_ref
+abort "No origin/develop or develop to compare the package todos with" unless ref
+
+now = current_total
+before = base_total(ref)
+
+if now > before
+  puts "The package todos grew from #{before} to #{now} violations against #{ref}; use the other domain's queries, operations and events instead of recording a new violation."
+  exit 1
+end
+
+puts "#{now} violations recorded, #{before} at #{ref}"

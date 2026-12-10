@@ -75,7 +75,7 @@ module GoalsHelper
       return t("library.set_progress.complete") if standing.complete?
 
       missing = number_with_delimiter(standing.missing)
-      return t("library.entry.goals.next_complete", missing:) if standing.next_tier == Catalog::SetTier::COMPLETE
+      return t("library.entry.goals.next_complete", missing:) if standing.next_tier == Catalog::TierTable::COMPLETE
 
       t("library.entry.goals.next", missing:, tier: set_tier_name(standing.next_tier))
     end

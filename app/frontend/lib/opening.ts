@@ -1,4 +1,7 @@
 import { RARITIES, type Rarity } from "./card_types"
+import { heldFromHtml } from "./booster_held_markup"
+import { postJson } from "./request"
+import { SET_TIERS, type SetTierName } from "./set_tiers"
 
 export type OpeningCard = {
   slug: string
@@ -25,18 +28,7 @@ export type OpeningBank = {
   nextSpecialSize: number | null
 }
 
-export const SET_TIERS = [
-  "bronze",
-  "silver",
-  "gold",
-  "novice",
-  "apprentice",
-  "adept",
-  "expert",
-  "master",
-  "complete",
-] as const
-export type SetTierName = (typeof SET_TIERS)[number]
+export { SET_TIERS, type SetTierName }
 
 export type SetThreshold = { tier: SetTierName; required: number }
 
@@ -97,17 +89,14 @@ export async function sendOpening({
   signal,
   fetch: send = globalThis.fetch,
 }: SendOpening): Promise<OpeningResult> {
-  const headers: Record<string, string> = { Accept: "application/json", "Idempotency-Key": key }
-  if (csrfToken) headers["X-CSRF-Token"] = csrfToken
-
   let response: Response
   try {
     const query = new URLSearchParams(pack === undefined ? { reserve } : { pack, reserve })
-    response = await send(`${url}?${query}`, {
-      method: "POST",
-      headers,
-      credentials: "same-origin",
+    response = await postJson(`${url}?${query}`, undefined, {
+      token: csrfToken,
+      headers: { "Idempotency-Key": key },
       ...(signal ? { signal } : {}),
+      fetch: send,
     })
   } catch {
     return FAILED
@@ -120,7 +109,7 @@ export async function sendOpening({
   } catch {
     return FAILED
   }
-  if (response.ok) return isAnswer(body) ? { kind: "opened", answer: withValidNext(body) } : FAILED
+  if (response.ok) return isAnswer(body) ? { kind: "opened", answer: withParsedNext(body) } : FAILED
 
   const error = refusal(body)
   return error ? { kind: "refused", ...error } : FAILED
@@ -177,19 +166,11 @@ const isTierCounts = (value: unknown): value is Record<Rarity, number> =>
 const hasCards = (value: Record<string, unknown>): boolean =>
   Array.isArray(value.cards) && value.cards.length > 0 && value.cards.every(isCard)
 
-export function isHeld(value: unknown): value is HeldCapsule {
-  return (
-    isRecord(value) &&
-    isRecord(value.pack) &&
-    typeof value.pack.token === "string" &&
-    value.pack.token !== "" &&
-    hasCards(value) &&
-    isTierCounts(value.tierCountsBefore)
-  )
+function withParsedNext(answer: OpeningAnswer): OpeningAnswer {
+  if (!("next" in answer)) return answer
+  const { next } = answer as { next: unknown }
+  return { ...answer, next: typeof next === "string" ? heldFromHtml(next) : null }
 }
-
-const withValidNext = (answer: OpeningAnswer): OpeningAnswer =>
-  "next" in answer && answer.next !== null && !isHeld(answer.next) ? { ...answer, next: null } : answer
 
 function isAnswer(value: unknown): value is OpeningAnswer {
   return (

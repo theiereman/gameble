@@ -29,9 +29,16 @@ module Game
     def end_challenge(state, event, player, duel, seats, open: DuelClock::CHALLENGE_STATES)
       return Failure(:not_your_move) unless open.include?(duel.state)
 
-      ReleaseStakes.new.call(player:, duel:)
-      duel.update!(state:, ended_at: Time.current, move_number: next_move(duel), started_at: nil, first_caller: nil)
-      close_seats(event, player, duel, seats)
+      free_seum(duel, seats)
+      ReleaseStakes.new.call(player:, duel:).bind do
+        duel.update!(state:, ended_at: Time.current, move_number: next_move(duel), started_at: nil, first_caller: nil)
+        close_seats(event, player, duel, seats)
+      end
+    end
+
+    def free_seum(duel, seats)
+      DuelSeum.where(held_by_id: duel.id).order(:id).lock.each { it.update!(held_by_id: nil) }
+      seats.each_value { it.update!(seum_ready: false) if it.seum_ready }
     end
 
     def close_seats(event, player, duel, seats)

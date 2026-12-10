@@ -7,6 +7,10 @@ module DuelPushNotice
       PushNotices::BATCH.add(notices(event))
     end
 
+    def removed(aftermath)
+      PushNotices::BATCH.add(aftermath.endings.flat_map { ending_notices(it) })
+    end
+
     def notices(event)
       duel = Game::DuelsById.call([ event.data[:duel_id] ]).first
       return [] unless duel&.deferred?
@@ -23,6 +27,19 @@ module DuelPushNotice
     end
 
     private
+
+    def ending_notices(ending)
+      duel = Game::DuelsById.call([ ending.duel_id ]).first
+      return [] unless duel&.deferred?
+
+      case ending.kind
+      when :lapsed then pushes(ending.challenger_id, ending.opponent_id, "duel_lapsed")
+      when :finished then pushes(ending.challenger_id, ending.opponent_id, "duel_finished") + pushes(ending.opponent_id, ending.challenger_id, "duel_finished")
+      else []
+      end
+    end
+
+    def pushes(player_id, actor_id, kind) = player_id && actor_id ? [ { player_id:, actor_id:, kind: } ] : []
 
     def to(seats, role, kind)
       player_id = seats.fetch(role).player_id

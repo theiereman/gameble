@@ -1,6 +1,6 @@
 <%# locals: (sheet:, id_prefix: "challenge-deck") %>
 <fieldset class="duel-challenge__group">
-  <legend class="duel-challenge__legend"><%= t("duels.challenge.deck_legend") %></legend>
+  <legend class="duel-challenge__legend kicker"><%= t("duels.challenge.deck_legend") %></legend>
   <% sheet.decks.each do |deck| %>
     <label class="duel-challenge__deck">
       <%= radio_button_tag :deck_token, deck.token, deck.token == sheet.deck_token, id: "#{id_prefix}-#{deck.token}", disabled: !deck.pickable?, class: "duel-pick" %>

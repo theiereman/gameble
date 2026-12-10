@@ -24,12 +24,6 @@
   outline-offset: var(--focus-ring-offset);
 }
 
-.exchange-preview__title {
-  color: var(--color-gold);
-  font: var(--font-kicker);
-  letter-spacing: var(--tracking-kicker);
-}
-
 .exchange-preview__circulation {
   display: inline-flex;
   align-items: baseline;

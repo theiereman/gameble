@@ -21,11 +21,10 @@
         <% end %>
       </ol>
       <% unless condensed.fitting? %>
-        <p class="release-note-review__warning" role="alert"><%= t("back_office.release_notes.review.too_long", length: Accounts::ReleaseNote::BODY_LENGTH) %></p>
+        <p class="release-note-review__warning" role="alert"><%= t("back_office.release_notes.review.too_long", length: Accounts::ReleaseNoteContent::BODY_LENGTH) %></p>
       <% end %>
       <p>
-        <button type="button" class="button button--primary button--small" data-action="release-note-editor#apply"
-          data-release-note-editor-title-param="<%= condensed.title %>" data-release-note-editor-body-param="<%= condensed.body %>"><%= t("back_office.release_notes.review.apply") %></button>
+        <%= render ButtonComponent.new(size: :small, data: { action: "release-note-editor#apply", release_note_editor_title_param: condensed.title, release_note_editor_body_param: condensed.body }) do %><%= t("back_office.release_notes.review.apply") %><% end %>
       </p>
       <p class="ban-form__hint"><%= t("back_office.release_notes.review.apply_hint") %></p>
     </div>

@@ -1,11 +1,9 @@
 require "test_helper"
 require_relative "../../support/game_packs"
-require_relative "../../support/rake_tasks"
 
 class Game::GrantMilestoneBacksTest < ActiveSupport::TestCase
   include ActiveJob::TestHelper
   include GamePacks
-  include RakeTasks
 
   MONDAY = Time.utc(2026, 10, 5)
   WEEK = MONDAY.to_date
@@ -122,12 +120,12 @@ class Game::GrantMilestoneBacksTest < ActiveSupport::TestCase
     assert_empty unlocked
   end
 
-  test "the backfill grants the achievement backs earned before, silently, and run twice writes once" do
+  test "a retroactive grant gives the achievement backs earned before, silently, and run twice writes once" do
     record_achievement("boosters_100")
     record_achievement("three_complete_sets")
     record_achievement("first_booster")
 
-    capture_io { 2.times { rake_task("game:backfill_card_backs").execute } }
+    2.times { Game::GrantCardBacksJob.grant(@player, retroactive: true) }
 
     assert_equal %w[aurore centurion], unlocked.sort
     assert_equal 2, unlock_events.size

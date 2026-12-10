@@ -38,7 +38,7 @@ module Game
 
     def admitted(player, places, candidates)
       ids = places.compact
-      holdings = TradeLocks.holdings(player.id, ids)
+      holdings = LockedHoldings.of(player.id, ids)
       by_id = candidates.index_by(&:card_season_id)
       (ids - by_id.keys).each do |id|
         step owned(holdings[id])

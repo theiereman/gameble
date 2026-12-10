@@ -1,6 +1,6 @@
 <%# locals: (fortune:) %>
 <section class="fortune-odds" aria-labelledby="fortune-odds-heading">
-  <h3 id="fortune-odds-heading" class="fortune-odds__title"><%= t("fortunes.odds.title") %></h3>
+  <h3 id="fortune-odds-heading" class="fortune-odds__title kicker"><%= t("fortunes.odds.title") %></h3>
   <p class="fortune-odds__intro"><%= t("fortunes.odds.intro") %></p>
   <div class="fortune-odds__scroll">
     <table class="fortune-odds__table">
@@ -14,7 +14,7 @@
       </thead>
       <tbody>
         <% fortune.packs.each do |kind, count| %>
-          <% expectation = Game::LuckOdds.of(kind) %>
+          <% expectation = Game::FortuneScale.expectation(kind) %>
           <tr>
             <th scope="row"><%= t("fortunes.profile.packs.#{kind}") %></th>
             <td><%= number_with_delimiter(count) %></td>

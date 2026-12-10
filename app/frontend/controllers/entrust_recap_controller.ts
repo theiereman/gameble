@@ -43,6 +43,7 @@ export default class EntrustRecapController extends Controller<HTMLElement> {
     "setApartHeading",
     "setApartLines",
     "setApartTemplate",
+    "rareTitleTemplate",
     "setApartMore",
   ]
   static values = { locale: String, accessible: String, reasonId: String }
@@ -74,6 +75,7 @@ export default class EntrustRecapController extends Controller<HTMLElement> {
   declare readonly setApartHeadingTarget: HTMLElement
   declare readonly setApartLinesTarget: HTMLElement
   declare readonly setApartTemplateTarget: HTMLTemplateElement
+  declare readonly rareTitleTemplateTarget: HTMLTemplateElement
   declare readonly hasSetApartMoreTarget: boolean
   declare readonly setApartMoreTarget: HTMLElement
   declare readonly localeValue: string
@@ -206,8 +208,8 @@ export default class EntrustRecapController extends Controller<HTMLElement> {
     for (const { rarity, name } of rareTones) {
       const at = rare.indexOf(name, cursor)
       if (at < 0) continue
-      const span = document.createElement("span")
-      span.className = "entrust-recap__rare-title"
+      const span = cloneFirstElement<HTMLElement>(this.rareTitleTemplateTarget)
+      if (!span) continue
       span.dataset.rarity = rarity
       span.textContent = name
       parts.push(rare.slice(cursor, at), span)
@@ -249,7 +251,6 @@ export default class EntrustRecapController extends Controller<HTMLElement> {
       writeData(node, "rarity", line.rarity)
       const name = node.querySelector<HTMLElement>(".entrust-recap__set-apart-name")
       writeText(name, line.label)
-      name?.setAttribute("title", line.label)
       writeText(node.querySelector(".entrust-recap__set-apart-seekers"), line.seekers)
     })
   }

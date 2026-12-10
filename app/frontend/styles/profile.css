@@ -165,10 +165,6 @@
 
 .profile-stats__kicker {
   padding-top: var(--space-2);
-  color: var(--color-accent);
-  font: var(--font-kicker);
-  letter-spacing: var(--tracking-kicker);
-  text-transform: uppercase;
 }
 
 .profile-stats__figures {
@@ -203,10 +199,6 @@
 
 .profile-section__title {
   margin: 0;
-  color: var(--color-accent);
-  font: var(--font-kicker);
-  letter-spacing: var(--tracking-kicker);
-  text-transform: uppercase;
 }
 
 .profile-section__action {

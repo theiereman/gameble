@@ -1,0 +1,121 @@
+<div id="rarity-counter" class="rarity-counter" data-controller="rarity-counter" data-rarity-counter-delimiter-value="," data-rarity-counter-legend-url-value="/en/rarity-legend">
+  <button type="button" class="rarity-counter__button" popovertarget="rarity-legend">
+    <span class="visually-hidden">Rarities</span>
+      <span class="rarity-counter__item">
+        <svg class="pixel-icon rarity-counter__icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 7" width="14" height="14" shape-rendering="crispEdges"><path fill="#dfe6ec" d="M2 0h3v1h-3zM1 1h1v1h-1zM0 2h1v1h-1z"></path><path fill="#8f98a0" d="M2 1h4v1h-4zM1 2h6v1h-6zM0 3h7v1h-7zM0 4h6v1h-6zM1 5h4v1h-4z"></path><path fill="#4d5866" d="M6 4h1v1h-1zM5 5h1v1h-1zM2 6h3v1h-3z"></path></svg>
+        <span class="visually-hidden">Common</span>
+        <span class="rarity-counter__count" data-rarity-counter-target="count" data-tier="common">1</span>
+      </span>
+      <span class="rarity-counter__item">
+        <svg class="pixel-icon rarity-counter__icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 7" width="14" height="14" shape-rendering="crispEdges"><path fill="#b2f7d4" d="M1 0h5v1h-5zM0 1h1v1h-1zM2 2h3v1h-3z"></path><path fill="#3fcf8e" d="M6 1h1v1h-1zM0 2h1v1h-1zM6 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM0 4h1v1h-1zM6 4h1v1h-1zM0 5h1v1h-1z"></path><path fill="#16684a" d="M2 4h3v1h-3zM6 5h1v1h-1zM1 6h5v1h-5z"></path></svg>
+        <span class="visually-hidden">Uncommon</span>
+        <span class="rarity-counter__count" data-rarity-counter-target="count" data-tier="uncommon">0</span>
+      </span>
+      <span class="rarity-counter__item">
+        <svg class="pixel-icon rarity-counter__icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 7" width="14" height="14" shape-rendering="crispEdges"><path fill="#d2efff" d="M3 0h1v1h-1zM2 1h1v1h-1zM1 2h1v1h-1zM0 3h1v1h-1z"></path><path fill="#66c0f4" d="M3 1h2v1h-2zM2 2h4v1h-4zM1 3h5v1h-5zM1 4h4v1h-4zM2 5h2v1h-2z"></path><path fill="#2a6f9a" d="M6 3h1v1h-1zM5 4h1v1h-1zM4 5h1v1h-1zM3 6h1v1h-1z"></path></svg>
+        <span class="visually-hidden">Rare</span>
+        <span class="rarity-counter__count" data-rarity-counter-target="count" data-tier="rare">0</span>
+      </span>
+      <span class="rarity-counter__item">
+        <svg class="pixel-icon rarity-counter__icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 7" width="14" height="14" shape-rendering="crispEdges"><path fill="#ead9ff" d="M3 0h1v1h-1zM2 2h1v1h-1zM1 4h1v1h-1z"></path><path fill="#b47cff" d="M3 1h1v1h-1zM3 2h2v1h-2zM2 3h3v1h-3zM2 4h4v1h-4zM1 5h5v1h-5z"></path><path fill="#55308f" d="M6 5h1v1h-1zM0 6h7v1h-7z"></path></svg>
+        <span class="visually-hidden">Epic</span>
+        <span class="rarity-counter__count" data-rarity-counter-target="count" data-tier="epic">0</span>
+      </span>
+      <span class="rarity-counter__item">
+        <svg class="pixel-icon rarity-counter__icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 7" width="14" height="14" shape-rendering="crispEdges"><path fill="#fff3c4" d="M3 0h1v1h-1zM2 1h1v1h-1zM4 1h1v1h-1zM0 2h2v1h-2zM5 2h2v1h-2z"></path><path fill="#f4c542" d="M3 1h1v1h-1zM2 2h3v1h-3zM1 3h5v1h-5zM2 4h3v1h-3zM1 5h2v1h-2zM4 5h1v1h-1z"></path><path fill="#8f5e0a" d="M5 5h1v1h-1zM1 6h1v1h-1zM5 6h1v1h-1z"></path></svg>
+        <span class="visually-hidden">Legendary</span>
+        <span class="rarity-counter__count" data-rarity-counter-target="count" data-tier="legendary">0</span>
+      </span>
+  </button>
+  <section id="rarity-legend" class="rarity-legend shell-popover" popover="" aria-labelledby="rarity-legend-title">
+  <p id="rarity-legend-title" class="shell-popover__title kicker">Rarities</p>
+  <table class="rarity-legend__table">
+    <thead>
+      <tr>
+        <th scope="col" class="rarity-legend__heading">Rarity</th>
+        <th scope="col" class="rarity-legend__heading rarity-legend__season">This season</th>
+        <th scope="col" class="rarity-legend__heading">Copies</th>
+      </tr>
+    </thead>
+    <tbody>
+        <tr class="rarity-legend__row rarity-legend__row--1">
+          <th scope="row" class="rarity-legend__rarity">
+            <a class="rarity-legend__link" href="/en/library/cards?rarity%5B%5D=common">
+              <svg class="pixel-icon rarity-legend__icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 7" width="14" height="14" shape-rendering="crispEdges"><path fill="#dfe6ec" d="M2 0h3v1h-3zM1 1h1v1h-1zM0 2h1v1h-1z"></path><path fill="#8f98a0" d="M2 1h4v1h-4zM1 2h6v1h-6zM0 3h7v1h-7zM0 4h6v1h-6zM1 5h4v1h-4z"></path><path fill="#4d5866" d="M6 4h1v1h-1zM5 5h1v1h-1zM2 6h3v1h-3z"></path></svg>
+              <span class="rarity-legend__name">Common</span>
+</a>          </th>
+          <td class="rarity-legend__figure rarity-legend__season">
+  <span aria-hidden="true"><span class="rarity-legend__owned">1</span> <span class="rarity-legend__total">/ 1</span></span>
+  <span class="visually-hidden">1 of 1 owned</span>
+</td>
+<td class="rarity-legend__figure rarity-legend__copies">3</td>
+
+        </tr>
+        <tr class="rarity-legend__row rarity-legend__row--2">
+          <th scope="row" class="rarity-legend__rarity">
+            <a class="rarity-legend__link" href="/en/library/cards?rarity%5B%5D=uncommon">
+              <svg class="pixel-icon rarity-legend__icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 7" width="14" height="14" shape-rendering="crispEdges"><path fill="#b2f7d4" d="M1 0h5v1h-5zM0 1h1v1h-1zM2 2h3v1h-3z"></path><path fill="#3fcf8e" d="M6 1h1v1h-1zM0 2h1v1h-1zM6 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM0 4h1v1h-1zM6 4h1v1h-1zM0 5h1v1h-1z"></path><path fill="#16684a" d="M2 4h3v1h-3zM6 5h1v1h-1zM1 6h5v1h-5z"></path></svg>
+              <span class="rarity-legend__name">Uncommon</span>
+</a>          </th>
+          <td class="rarity-legend__figure rarity-legend__season">
+  <span aria-hidden="true"><span class="rarity-legend__owned">0</span> <span class="rarity-legend__total">/ 1</span></span>
+  <span class="visually-hidden">0 of 1 owned</span>
+</td>
+<td class="rarity-legend__figure rarity-legend__copies">0</td>
+
+        </tr>
+        <tr class="rarity-legend__row rarity-legend__row--3">
+          <th scope="row" class="rarity-legend__rarity">
+            <a class="rarity-legend__link" href="/en/library/cards?rarity%5B%5D=rare">
+              <svg class="pixel-icon rarity-legend__icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 7" width="14" height="14" shape-rendering="crispEdges"><path fill="#d2efff" d="M3 0h1v1h-1zM2 1h1v1h-1zM1 2h1v1h-1zM0 3h1v1h-1z"></path><path fill="#66c0f4" d="M3 1h2v1h-2zM2 2h4v1h-4zM1 3h5v1h-5zM1 4h4v1h-4zM2 5h2v1h-2z"></path><path fill="#2a6f9a" d="M6 3h1v1h-1zM5 4h1v1h-1zM4 5h1v1h-1zM3 6h1v1h-1z"></path></svg>
+              <span class="rarity-legend__name">Rare</span>
+</a>          </th>
+          <td class="rarity-legend__figure rarity-legend__season">
+  <span aria-hidden="true"><span class="rarity-legend__owned">0</span> <span class="rarity-legend__total">/ 1</span></span>
+  <span class="visually-hidden">0 of 1 owned</span>
+</td>
+<td class="rarity-legend__figure rarity-legend__copies">0</td>
+
+        </tr>
+        <tr class="rarity-legend__row rarity-legend__row--4">
+          <th scope="row" class="rarity-legend__rarity">
+            <a class="rarity-legend__link" href="/en/library/cards?rarity%5B%5D=epic">
+              <svg class="pixel-icon rarity-legend__icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 7" width="14" height="14" shape-rendering="crispEdges"><path fill="#ead9ff" d="M3 0h1v1h-1zM2 2h1v1h-1zM1 4h1v1h-1z"></path><path fill="#b47cff" d="M3 1h1v1h-1zM3 2h2v1h-2zM2 3h3v1h-3zM2 4h4v1h-4zM1 5h5v1h-5z"></path><path fill="#55308f" d="M6 5h1v1h-1zM0 6h7v1h-7z"></path></svg>
+              <span class="rarity-legend__name">Epic</span>
+</a>          </th>
+          <td class="rarity-legend__figure rarity-legend__season">
+  <span aria-hidden="true"><span class="rarity-legend__owned">0</span> <span class="rarity-legend__total">/ 1</span></span>
+  <span class="visually-hidden">0 of 1 owned</span>
+</td>
+<td class="rarity-legend__figure rarity-legend__copies">0</td>
+
+        </tr>
+        <tr class="rarity-legend__row rarity-legend__row--5">
+          <th scope="row" class="rarity-legend__rarity">
+            <a class="rarity-legend__link" href="/en/library/cards?rarity%5B%5D=legendary">
+              <svg class="pixel-icon rarity-legend__icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 7" width="14" height="14" shape-rendering="crispEdges"><path fill="#fff3c4" d="M3 0h1v1h-1zM2 1h1v1h-1zM4 1h1v1h-1zM0 2h2v1h-2zM5 2h2v1h-2z"></path><path fill="#f4c542" d="M3 1h1v1h-1zM2 2h3v1h-3zM1 3h5v1h-5zM2 4h3v1h-3zM1 5h2v1h-2zM4 5h1v1h-1z"></path><path fill="#8f5e0a" d="M5 5h1v1h-1zM1 6h1v1h-1zM5 6h1v1h-1z"></path></svg>
+              <span class="rarity-legend__name">Legendary</span>
+</a>          </th>
+          <td class="rarity-legend__figure rarity-legend__season">
+  <span aria-hidden="true"><span class="rarity-legend__owned">0</span> <span class="rarity-legend__total">/ 1</span></span>
+  <span class="visually-hidden">0 of 1 owned</span>
+</td>
+<td class="rarity-legend__figure rarity-legend__copies">0</td>
+
+        </tr>
+    </tbody>
+    <tfoot>
+      <tr class="rarity-legend__row rarity-legend__row--totals">
+        <th scope="row" class="rarity-legend__rarity"><span class="rarity-legend__name">Total</span></th>
+        <td class="rarity-legend__figure rarity-legend__season">
+  <span aria-hidden="true"><span class="rarity-legend__owned">1</span> <span class="rarity-legend__total">/ 5</span></span>
+  <span class="visually-hidden">1 of 5 owned</span>
+</td>
+<td class="rarity-legend__figure rarity-legend__copies">3</td>
+
+      </tr>
+    </tfoot>
+  </table>
+</section>
+
+</div>

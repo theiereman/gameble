@@ -1,0 +1,28 @@
+#!/usr/bin/env ruby
+# Usage: script/check_cross_domain_writes [root]
+# Refuses a write method chained, outside a domain, on a constant of another domain (Catalog::SomeQuery.call.update_all):
+# a domain's data is changed only by its own operations.
+
+DOMAINS = %w[Accounts Catalog Game Steam].freeze
+WRITERS = %w[
+  create create! update update! update_all update_columns update_column touch touch_all save save! delete delete_all delete_by
+  destroy destroy! destroy_all destroy_by insert insert! insert_all insert_all! upsert upsert_all increment! decrement!
+  find_or_create_by find_or_create_by! find_or_initialize_by create_or_find_by create_or_find_by!
+].freeze
+
+root = ARGV.fetch(0, ".")
+chain = /(?:\.[a-z_]+[?!]?(?:\([^()]*\))?)*/
+writer = Regexp.union(WRITERS.map { /\.#{Regexp.escape(it)}(?![\w?!])/ })
+
+found = Dir.glob("{app,lib,config}/**/*.rb", base: root).grep_v(%r{\Aapp/domains/[a-z]+/test/}).sort.flat_map do |file|
+  own = file[%r{\Aapp/domains/([a-z]+)/}, 1]&.capitalize
+  foreign = Regexp.union((DOMAINS - [ own ]).map { it == "Game" && own == "Market" ? "Game(?!::Market)" : it }.map { Regexp.new(it) } + (own == "Game" ? [ /Game::Market/ ] : []))
+  File.readlines(File.join(root, file)).each_with_index.filter_map do |line, index|
+    "#{file}:#{index + 1}: #{line.strip}" if line.match?(/\b#{foreign}::[A-Z]\w*#{chain}#{writer}/)
+  end
+end
+
+if found.any?
+  puts "A write method called on another domain's constant; change its data through that domain's operations:", found
+  exit 1
+end

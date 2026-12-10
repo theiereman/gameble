@@ -1,5 +1,6 @@
 require_relative "decks"
 require_relative "duels"
+require_relative "presences"
 
 # Builds alpha duels in the database from their models: two friends with a complete deck each, an active duel between
 # them, and rounds played by fixed moves.
@@ -11,7 +12,7 @@ module LiveDuels
 
   def befriend(first, second)
     low, high = [ first.id, second.id ].minmax
-    Accounts::Player.where(id: [ first.id, second.id ]).update_all(reachable_until: 1.day.from_now)
+    Presences.open(first, second)
     Game::Friendship.create!(low_player_id: low, high_player_id: high)
   end
 

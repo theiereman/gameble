@@ -43,7 +43,7 @@ class EventStoreMetadataTest < ActionDispatch::IntegrationTest
 
   test "an event published during a request carries the request id and no IP address" do
     post "/auth/steam", params: { origin: "/en" }, env: { "REMOTE_ADDR" => IP }
-    get "/auth/steam/callback", env: { "REMOTE_ADDR" => IP }
+    post "/auth/steam/callback", env: { "REMOTE_ADDR" => IP }
 
     registered = event_store.read.of_type(Accounts::PlayerRegistered).last
     assert_equal response.headers["X-Request-Id"], registered.metadata[:request_id]

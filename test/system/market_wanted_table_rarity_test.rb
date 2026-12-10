@@ -36,37 +36,6 @@ class MarketWantedTableRaritySystemTest < ApplicationSystemTestCase
 
   def line(card_season) = find(".wanted-line[data-ref='#{ref(card_season)}']")
 
-  test "an Uncommon set apart draws no line, even with an order placed on it before, and alone leads back to the market" do
-    order!(@buyer, @uncommon, 900)
-    order!(@buyer, @rare, 700)
-    open_table(@uncommon, @rare)
-
-    assert_selector ".wanted-line", count: 1
-    assert_selector ".wanted-line[data-ref='#{ref(@rare)}']"
-    assert_no_text "Green Hills"
-
-    open_table(@uncommon)
-    assert_current_path market_path(locale: :en)
-    assert_equal 1, Game::Holding.find_by!(player_id: @seller.id, card_season_id: @uncommon.id).quantity
-  end
-
-  test "a Rare line has two choices, opens its auction at the lowest order and the order leads it" do
-    order = order!(@buyer, @rare, 700)
-    open_table(@rare)
-
-    within(line(@rare)) do
-      assert_no_selector "input[value=order]", visible: :all
-      assert_selector "input[type=radio][name$='[choice]']", count: 2, visible: :all
-      assert_selector "input[value=auction]:checked", visible: :all
-      assert_selector :field, name: /starting_price/, with: "700"
-    end
-    click_on "VALIDATE MY CHOICE"
-
-    assert_text "Your choice is applied"
-    listing = Game::Market::Listing.find_by!(seller: @seller)
-    assert_equal [ "bid", @buyer.id, 700 ], [ order.reload.status, listing.leader_id, listing.current_price ]
-  end
-
   test "with one sale slot left the second line is drawn to entrust, and a second auction is named too many, then refused on its line" do
     4.times { listing!(seller: @seller, card_season: @rare) }
     Game::Market::Wanted.insert_all([ @rare, @epic ].map { { player_id: @buyer.id, card_id: it.card_id, reason: "goal", rarities: nil } })

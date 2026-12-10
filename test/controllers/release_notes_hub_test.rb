@@ -8,7 +8,6 @@ require_relative "../support/running_release"
 class ReleaseNotesHubTest < ActionDispatch::IntegrationTest
   include SteamSignIn
   include RunningRelease
-  include ActiveJob::TestHelper
 
   APP = "Gameble Android; Hotwire Native Android; Turbo Native Android; bridge-components: [sign-in share haptics]".freeze
 
@@ -21,9 +20,10 @@ class ReleaseNotesHubTest < ActionDispatch::IntegrationTest
     run_release("v1.3.0")
     sign_in(@player, origin: "/fr")
 
-    assert_enqueued_with(job: Accounts::SeeReleaseNoteJob, args: [ @player.id, note.id ]) { get home_path(locale: :fr) }
+    get home_path(locale: :fr)
 
-    assert_select "dialog#release-note-dialog.modal[aria-labelledby=release-note-title][data-controller=welcome]" do
+    assert_select "dialog#release-note-dialog.modal[aria-labelledby=release-note-title][data-controller='welcome seen']" \
+      "[data-seen-url-value='/fr/release-notes/#{note.token}/view']" do
       assert_select ".release-note-kicker", /Mise à jour installée · v1.3.0/
       assert_select "h2#release-note-title", "Les capsules s'ouvrent d'un coup"
       assert_select ".release-note__section-title", "Nouveautés"
@@ -33,9 +33,63 @@ class ReleaseNotesHubTest < ActionDispatch::IntegrationTest
     end
     assert_select "#release-note-dialog [style]", 0
 
-    perform_enqueued_jobs
-    assert_no_enqueued_jobs(only: Accounts::SeeReleaseNoteJob) { get home_path(locale: :fr) }
+    assert_not Accounts::ReleaseNoteRead.exists?(release_note_id: note.id, player_id: @player.id), "the hub GET wrote nothing"
+    get home_path(locale: :fr)
+    assert_select "#release-note-dialog"
+
+    post release_note_view_path(locale: :fr, token: note.token), as: :json
+    assert_response :no_content
+    assert Accounts::ReleaseNoteRead.exists?(release_note_id: note.id, player_id: @player.id)
+
+    get home_path(locale: :fr)
     assert_select "#release-note-dialog", 0
+  end
+
+  test "a prefetched hub shows its note and its pending welcome, which are seen only when posted" do
+    note = write_release_note("v1.3.0")
+    run_release("v1.3.0")
+    sign_in(@player, origin: "/fr")
+
+    get home_path(locale: :fr), headers: { "X-Sec-Purpose" => "prefetch" }
+    assert_select "#release-note-dialog"
+    assert_not Accounts::ReleaseNoteRead.exists?(release_note_id: note.id, player_id: @player.id)
+
+    @player.update_columns(welcome_pending: true)
+    get home_path(locale: :fr), headers: { "X-Sec-Purpose" => "prefetch" }
+    assert_select "#welcome-panel"
+    assert @player.reload.welcome_pending
+  end
+
+  test "viewing a note twice marks it seen once and answers no content both times" do
+    note = write_release_note("v1.3.0")
+    run_release("v1.3.0")
+    sign_in(@player)
+
+    assert_difference -> { Accounts::ReleaseNoteRead.count }, 1 do
+      2.times do
+        post release_note_view_path(locale: :en, token: note.token), as: :json
+        assert_response :no_content
+      end
+    end
+  end
+
+  test "a visitor's view is refused, a draft or an unknown note cannot be viewed, and another player's reads stay theirs" do
+    note = write_release_note("v1.3.0")
+    draft = write_release_note("v1.4.0", state: "draft")
+    run_release("v1.4.0")
+
+    post release_note_view_path(locale: :en, token: note.token), as: :json
+    assert_response :unauthorized
+
+    sign_in(@player)
+    post release_note_view_path(locale: :en, token: draft.token), as: :json
+    assert_response :not_found
+    post release_note_view_path(locale: :en, token: "z" * 24), as: :json
+    assert_response :not_found
+    assert_equal 0, Accounts::ReleaseNoteRead.count
+
+    post release_note_view_path(locale: :en, token: note.token), as: :json
+    assert_equal [ @player.id ], Accounts::ReleaseNoteRead.pluck(:player_id)
   end
 
   test "a candidate, a draft or a pending welcome shows no note" do
@@ -64,16 +118,14 @@ class ReleaseNotesHubTest < ActionDispatch::IntegrationTest
     run_release("v1.3.0")
     sign_in(@player)
 
-    assert_enqueued_with(job: Accounts::SeeReleaseNoteJob, args: [ @player.id, note.id ]) do
-      get home_path(locale: :en), headers: { "User-Agent" => APP }
-    end
+    get home_path(locale: :en), headers: { "User-Agent" => APP }
     assert_select "#release-note-dialog", 0
     assert_select "[data-controller=release-note-sheet][data-release-note-sheet-url-value='/en/me/sheets/release-note']"
 
     get release_note_sheet_path(locale: :en), headers: { "User-Agent" => APP }
 
     assert_response :success
-    assert_select "body.sheet-body .release-note-sheet" do
+    assert_select "body.sheet-body .release-note-sheet[data-controller=seen][data-seen-url-value='/en/release-notes/#{note.token}/view']" do
       assert_select ".release-note-kicker", /Update installed · v1.3.0/
       assert_select "h2.release-note__title", "Capsules open at once"
       assert_select "[data-controller='bridge--sheet-close'] a.button[data-action='bridge--sheet-close#close']", "Got it"

@@ -3,7 +3,6 @@ module Game
     module SeasonPublished
       def self.call(event)
         Goal.drop_unpublished(event.data.fetch(:season_id))
-        Market::RebuildAllWantedJob.perform_later
         HealBanksJob.perform_later
       end
     end

@@ -87,7 +87,7 @@ en:
         chart publications and the log of game actions. This cannot be undone.'
       label: Type %{word} to confirm
       market_html: "Your balance of %{balance} PiCoins is destroyed without refund once your running listings are withdrawn, your bids released and your open buy orders withdrawn."
-      note: 'Erased for good: your Steam id, your sign-in methods (and, at Clerk, the user that holds your email address), the phones your notifications go to, your name, your profile and its link,
+      note: 'Erased for good: your Steam id, your sign-in methods (and, at Clerk, the user that holds your email address), the phones your notifications go to, the pages you have open, your name, your profile and its link,
         the time of your last visit, your last data export, the announcements you closed, the release notes you saw and your latest activity,
         your collection, your showcase, your set tiers, your custom sets, your decks, your bought slots, your goals, your achievements, your
         card back unlocks, your active card back and your active menu theme, your capsules, opened or not, your luck scores, your daily bonuses and your weekly mission rewards,
@@ -137,7 +137,6 @@ en:
       boosters_500: Open 500 capsules
       a_discovery_of_ours: Repost a card you pioneered
       capital_gain: Resell an edition for at least twice what you paid for it at auction
-      certified_versatility: Win a round with each of the five stats
       client_base_diversification: Duel 5 different friends
       competitive_advantage_observed: Win a first duel
       competitive_tender: Sell a card that drew bids from 3 different players
@@ -161,12 +160,12 @@ en:
       leave_request_denied: Collect the daily bonus 7 days in a row (UTC days)
       luck_is_a_marketing_concept: 10 standard capsules in a row with no Rare or better card
       market_concentration: Hold 10 different games of the same studio at once
-      merger_by_absorption: Win a duel 10 – 0
+      merger_by_absorption: Win a duel without losing a single life
       night_owl: Open a capsule between 1 and 4 AM, your local time
       no_time_to_waste: Open 10 capsules in under 30 seconds
       packaging_irregularity: Two copies of the same game in one capsule
       quarterly_targets_met: Sell 25 cards at auction
-      settled_at_the_margin: Win a duel decided on margin
+      settled_at_the_margin: Win a duel with one life left
       statistical_non_compliance: Two Rare or better cards in one standard capsule
       streamlined_opening_procedure: 10 capsules in a row opened with "Reveal all"
       three_complete_sets: Complete 3 sets
@@ -213,7 +212,7 @@ en:
       profile_visits_10: Get 10 visits on your profile
       profile_visits_50: Get 50 visits on your profile
       profile_visits_100: Get 100 visits on your profile
-      valuation_error: Win a round with a Common card against a Legendary card
+      valuation_error: Hit a Legendary card with a Common card
     names:
       abuse_of_dominant_position: Abuse of Dominant Position
       boosters_10: Probation Period Completed
@@ -222,7 +221,6 @@ en:
       a_discovery_of_ours: A Discovery of Ours
       a_strictly_professional_relationship: A Strictly Professional Relationship
       capital_gain: Capital Gain
-      certified_versatility: Certified Versatility
       client_base_diversification: Client Base Diversification
       competitive_advantage_observed: Competitive Advantage Observed
       competitive_tender: Competitive Tender
@@ -381,9 +379,7 @@ en:
           dropped: "Dropped: %{reason}"
           forgotten: "Forgotten by Claude: check it"
       create:
-        created: "The note is created, prefilled with %{features} new features and %{fixes} fixes from the commits between %{since} and %{head}. Rewrite them for players."
-        created_blank: "The note is created. GitHub did not give the release's commits: write it from scratch."
-        preparing: "Claude is condensing the commits of %{version} and translating them: the note shows here as a draft to check within a minute. If Claude cannot, the draft starts from the commits."
+        preparing: "The commits of %{version} are being fetched from GitHub, and Claude condenses and translates them when it can: the note shows here as a draft to check within a minute. If GitHub gives no commits, the draft starts blank."
         skipped: "%{version} needs no note: the reminder is gone."
       edit:
         body: Text
@@ -391,7 +387,7 @@ en:
         heading: "The note of %{version}"
         intro:
           draft: "A draft: players see nothing. Mark it ready once it is written in both languages."
-          preparing: "Claude is still preparing this note: what you write now may be replaced when it finishes."
+          preparing: "This note is still being prepared: what you write now may be replaced when it finishes."
           ready: "Ready: players see it once, on the hub, as soon as production runs this release or a later one without its own note. Never on a release candidate."
           quiet: "In the history only: players find it among the release notes once production runs this release, but the hub does not show it."
           skipped: "This release needs no note: players see nothing for it."
@@ -424,7 +420,7 @@ en:
         states:
           draft: Draft
           live: "Shown now"
-          preparing: "Claude prepares it"
+          preparing: "Being prepared"
           ready: "Ready"
           quiet: "History only"
           skipped: "No note"
@@ -2418,6 +2414,7 @@ en:
       title: Duels
   errors:
     accounts:
+      invalid_time: "That time could not be read."
       invalid_feedback: "Write your feedback in 1000 characters at most."
       unknown_feature: "That feature is not open to feedback."
       incomplete_release_note: "A ready note needs its title and its text in both languages."
@@ -2470,6 +2467,10 @@ en:
       steam_identity_required: Link a Steam account first.
       steam_taken: This Steam account already belongs to another Gameble account.
     catalog:
+      card_not_found: "That card is not in the registry, officer."
+      invalid_image_url: "That cover address is not a secure web address, officer: the card keeps its cover."
+      empty_batch: "The staged batch holds no card yet, officer. Run an import first."
+      stale_batch: "That batch is no longer the next season's, officer. Reload the page and look again."
       already_numbered: The cards of that season are numbered already, officer.
       card_season_not_published: That card is in no published season, so it has no preview
         image.
@@ -2520,6 +2521,24 @@ en:
         Published, they would land in the UFOs and leave the franchise, studio and
         hall of fame sets short, unseen. Run steam:fill_card_sources, then publish.'
     game:
+      already_granted: "This reward has already been granted."
+      already_published: "This week's verdict is already out."
+      already_unlocked: "Everyone already holds this card back."
+      goal_not_reached: "The Brotherhood has not reached this week's goal."
+      invalid_keys: "Those notifications could not be marked as read."
+      lead_not_voidable: "This lead bid can no longer be voided."
+      library_sync_off: "Turn on your Steam library sync first."
+      listing_not_withdrawable: "This sale can no longer be withdrawn."
+      market_pending: "The market has not opened yet: nothing to forfeit."
+      not_contributor: "You did not take part in this week's goal."
+      not_deferred: "This duel is not waiting for a shot."
+      not_open_version_one: "This duel is not an open duel of the first rules."
+      not_reached: "You have not reached this achievement yet."
+      nothing_to_forfeit: "This account holds no PiCoins to forfeit."
+      order_not_due: "This order has not expired yet."
+      order_not_withdrawable: "This order can no longer be withdrawn."
+      player_not_deleted: "This player has not deleted their account."
+      steam_identity_required: "Link your Steam account first."
       unknown_chart: This chart does not exist.
       achievement_already_claimed: You have already claimed this reward.
       achievement_not_earned: You have not earned this achievement.
@@ -2593,6 +2612,7 @@ en:
       not_a_friend: This player is not one of your friends.
       invalid_days: A deferred duel allows 1, 2 or 3 days per shot.
       friend_busy: This friend is already in a duel or has a challenge waiting.
+      friend_removed: That player is no longer in the game.
       friend_unavailable: This friend is not online right now.
       friend_unreachable: This friend cannot receive a challenge right now.
       already_in_duel: You already have a duel or a challenge waiting.
@@ -4091,21 +4111,12 @@ en:
       update:
         repriced: "Order on %{card} updated: %{amount} PiCoins held."
       strings:
-        all: Your price reaches every rarity.
-        next:
-          common: Commons
-          epic: Epics
-          legendary: Legendaries
-          rare: Rares
-          uncommon: Uncommons
-        none: "%{next} from %{amount}."
         reached:
           common: commons
           epic: epics
           legendary: legendaries
           rare: rares
           uncommon: uncommons
-        some: "Your price reaches %{reached}. %{next} from %{amount}."
     rows:
       closing: "Closing…"
       labels:
@@ -5410,6 +5421,7 @@ en:
       title: Profile not available
   rate_limit:
     reading_throttled: Too many pages read in a minute. Try again in a moment.
+    writes_throttled: Too many changes in a minute. Try again in a moment.
     throttled: Too many sign-in attempts. Try again in a minute.
   reactions:
     add: Add a reaction
@@ -5646,6 +5658,8 @@ en:
       separator: or
       title: Sign in
   release_notes:
+    view:
+      throttled: Too many attempts in a minute. Try again in a moment.
     all: "All release notes"
     index:
       empty: "No release notes yet."
@@ -6171,3 +6185,10 @@ en:
       text: What you changed will be lost, and %{name}'s proposal will come back as
         it was.
       title: Discard the changes?
+  welcomes:
+    seen:
+      throttled: Too many attempts in a minute. Try again in a moment.
+  local_time:
+    clock: "%{hour}:%{minute}"
+    with_day: "%{day}, %{clock}"
+    with_weekday: "%{day} %{clock}"

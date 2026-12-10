@@ -18,6 +18,6 @@ module SetLabel
   end
 
   def self.genre(key)
-    Catalog::ThemeNames.of(key) || key.to_s.humanize
+    Catalog::ThemeName.call(key) || key.to_s.humanize
   end
 end

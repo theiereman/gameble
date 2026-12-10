@@ -1,6 +1,7 @@
 require "test_helper"
 require_relative "../support/game_packs"
 require_relative "../support/game_sets"
+require_relative "../support/market"
 require_relative "../support/steam_sign_in"
 
 # The booster screen: the `booster` root controller's markup and values,
@@ -9,6 +10,7 @@ require_relative "../support/steam_sign_in"
 class BoostersControllerTest < ActionDispatch::IntegrationTest
   include GamePacks
   include GameSets
+  include MarketSettings
   include SteamSignIn
 
   ROOT = "section#booster.booster[data-controller=booster]".freeze
@@ -29,8 +31,28 @@ class BoostersControllerTest < ActionDispatch::IntegrationTest
     JSON.parse(value("strings"))
   end
 
-  def bank_value(name)
-    JSON.parse(value("bank")).fetch(name)
+  def bank_data(name)
+    css_select("#{ROOT} template[data-booster-target=bank]").sole["data-#{name}"]
+  end
+
+  def market_template
+    css_select("#{ROOT} template[data-booster-target=market]").first
+  end
+
+  def card_template_parts
+    Nokogiri::HTML5.fragment(css_select("#{ROOT} template[data-booster-stage-target=card]").first.inner_html)
+  end
+
+  def card_actions
+    card_template_parts.css(".booster-card__action[data-market]")
+  end
+
+  def held_templates
+    css_select("#{ROOT} template[data-booster-target=held]").to_h { [ it["data-reserve"], it ] }
+  end
+
+  def held_parts(template, part)
+    Nokogiri::HTML5.fragment(template.inner_html).css("template[data-part=#{part}]")
   end
 
   def opened(name)
@@ -103,8 +125,9 @@ class BoostersControllerTest < ActionDispatch::IntegrationTest
     assert_equal "/en/booster.json", value("bank-url")
     assert_equal ",", value("delimiter")
     assert_equal [ "1", "5" ], [ value("season"), value("pack-size") ]
-    assert_equal [ 9, false, "2026-10-06T14:32:00.000Z", "2026-10-06T14:22:00.000Z", 5 ],
-      %w[available reserveFull nextAvailableAt serverTime nextPackSize].map { bank_value(it) }
+    assert_equal %w[9 false 2026-10-06T14:32:00.000Z 2026-10-06T14:22:00.000Z 5],
+      %w[available reserve-full next-available-at server-time next-pack-size].map { bank_data(it) }
+    assert_equal [ nil ] * 3, %w[bank market held].map { root["data-booster-#{it}-value"] }
     BoostersHelper::BOOSTER_ACTIONS.each do |child, events|
       events.each { |event, method| assert_includes root["data-action"].split, "#{child}:#{event}->booster##{method}" }
       assert_select "#{ROOT} [data-controller~=#{child}]"
@@ -203,13 +226,42 @@ class BoostersControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ "/en/packs-chip?reserve=true", "false" ], [ chip["data-reserve-chip-refresh-url-value"], chip["data-reserve-chip-full-value"] ]
     assert_equal({ "one" => "%{number} in reserve", "other" => "%{number} in reserve" }, JSON.parse(chip["data-reserve-chip-templates-value"]))
     assert_select ".top-bar a.packs-chip", 0
-    assert_select ".tab-bar[data-controller=navigation-lock] a.tab-bar__tab[href='/en/booster'][aria-current=page]"
+    assert_select ".tab-bar[data-controller~=navigation-lock] a.tab-bar__tab[href='/en/booster'][aria-current=page]"
 
     # Without JavaScript, the form and the way back; hidden once the screen draws.
     assert_select "#{ROOT} + .booster__fallback" do
       assert_select "form[action='/en/packs'][method=post] button.button--primary", "Open the capsule"
       assert_select "a", 0
     end
+  end
+
+  test "with the market open the root carries what a quick entrust or sale posts, the sale only for Rare and above" do
+    settings = open_market!(first_opened_at: 1.day.ago)
+    sign_in(@player)
+
+    get booster_path(locale: :en)
+
+    market = market_template
+    assert_equal [ market_entrustments_path(locale: :en), market_sales_path(locale: :en), settings.token ], %w[entrust-url sell-url settings].map { market["data-#{it}"] }
+    assert_equal settings.preselected_duration_hours.to_s, market["data-duration"]
+    assert_equal Catalog::Rarity::TIERS.values.map(&:to_s).sort, market.attributes.keys.grep(/\Adata-entrustment-/).map { it.delete_prefix("data-entrustment-") }.sort
+    assert_equal %w[epic legendary rare], market.attributes.keys.grep(/\Adata-minimum-price-/).map { it.delete_prefix("data-minimum-price-") }.sort
+    assert_equal settings.minimum_price(:rare).to_s, market["data-minimum-price-rare"]
+    assert_equal settings.entrustment(:common).to_s, market["data-entrustment-common"]
+    assert_equal %w[entrust sell], card_actions.map { it["data-market"] }
+    assert_equal "rare epic legendary", card_actions.find { it["data-market"] == "sell" }["data-tiers"]
+    assert_nil card_actions.find { it["data-market"] == "entrust" }["data-tiers"]
+  end
+
+  test "with the market closed the root carries no market" do
+    close_market!(first_opened_at: 1.day.ago)
+    sign_in(@player)
+
+    get booster_path(locale: :en)
+
+    assert_nil market_template
+    assert_empty card_actions
+    assert_equal 1, card_template_parts.css(".booster-card__repost").size
   end
 
   test "in JSON, a player gets the bank alone, as the root's values carry it, and nothing is written" do
@@ -227,7 +279,8 @@ class BoostersControllerTest < ActionDispatch::IntegrationTest
     assert_equal %w[bank held], response.parsed_body.keys
     assert_equal({ "available" => 9, "special" => 0, "openable" => 9, "reserveFull" => false, "nextSpecialKind" => nil, "nextAvailableAt" => "2026-10-06T14:32:00.000Z",
       "serverTime" => "2026-10-06T14:26:00.000Z", "nextPackSize" => 5, "nextSpecialSize" => nil }, response.parsed_body["bank"])
-    assert_equal Game::Reserve.available(@player.id, "standard", now:).first.token, response.parsed_body.dig("held", "standard", "pack", "token")
+    standard = Nokogiri::HTML5.fragment(response.parsed_body.dig("held", "standard")).at_css("template[data-booster-target=held]")
+    assert_equal Game::Reserve.available(@player.id, "standard", now:).first.token, standard["data-token"]
     assert_nil response.parsed_body.dig("held", "special")
     assert_empty json_keys(response.parsed_body).grep(/\Aid\z|Id\z/)
   end
@@ -283,7 +336,7 @@ class BoostersControllerTest < ActionDispatch::IntegrationTest
     get booster_path(locale: :fr)
 
     assert_response :success
-    assert_equal 0, bank_value("available")
+    assert_equal "0", bank_data("available")
     assert_equal "\u00A0", value("delimiter")
     assert_select "#{ROOT} .booster__empty:not([hidden]) .booster__empty-title", "Réserve vide"
     assert_select "#{ROOT} button.booster__open", /Ouvrir la capsule.*Réserve vide/
@@ -307,7 +360,7 @@ class BoostersControllerTest < ActionDispatch::IntegrationTest
     get booster_path(locale: :en)
 
     assert_response :success
-    assert_equal [ 5, 3, "5" ], [ bank_value("nextPackSize"), bank_value("nextSpecialSize"), value("pack-size") ]
+    assert_equal %w[5 3 5], [ bank_data("next-pack-size"), bank_data("next-special-size"), value("pack-size") ]
     assert_select "#{ROOT} .booster__canister-facts", "5 cards"
 
     get booster_path(locale: :en, reserve: :special)
@@ -349,7 +402,7 @@ class BoostersControllerTest < ActionDispatch::IntegrationTest
       refute_empty row.thresholds
       assert_equal row.thresholds.map { |tier, required| "#{tier}:#{required}" }.join(" "), shown_row["data-thresholds"]
     end
-    assert_equal 1, bank_value("available")
+    assert_equal "1", bank_data("available")
     assert_empty id_attributes
     assert_select ".booster__fallback form[action='/fr/packs']"
   end
@@ -377,7 +430,7 @@ class BoostersControllerTest < ActionDispatch::IntegrationTest
       assert_response :success, token
       assert_empty opened("pack"), token
       assert_empty opened("card"), token
-      assert_equal 1, bank_value("available"), token
+      assert_equal "1", bank_data("available"), token
     end
     get booster_path(locale: :en, pack: [ foreign.token ])
     assert_empty opened("pack")
@@ -390,7 +443,7 @@ class BoostersControllerTest < ActionDispatch::IntegrationTest
     get booster_path(locale: :en)
 
     assert_equal "special", value("reserve")
-    assert_equal "bonus", bank_value("nextSpecialKind")
+    assert_equal "bonus", bank_data("next-special-kind")
     assert_select "#{ROOT} [role=tab][aria-selected=true]", text: /SPECIAL · 1/
     assert_select "#{ROOT} [role=tab][data-reserve=standard][disabled]", text: /No standard capsule yet/
     assert_select "#{ROOT} .booster__origin:not([hidden])", "DAILY CAPSULE"
@@ -433,9 +486,8 @@ class BoostersControllerTest < ActionDispatch::IntegrationTest
 
   # --- The capsule each reserve holds ------------------------------
 
-  def held_value = JSON.parse(value("held"))
-
-  test "the screen and its JSON carry the held capsule of each reserve: the equipped back, the cards with their faces, the counts now" do
+  test "the screen and its JSON carry the held capsule of each reserve from one partial: the equipped back, the cards with their faces, the counts now" do
+    travel_to Time.utc(2026, 10, 6, 14, 22)
     common, portal = %i[common_card_one portal_one].map { catalog_card_seasons(it).id }
     Game::Holding.create!(player_id: @player.id, card_season_id: portal, quantity: 2)
     Game::CardBackUnlock.record(@player.id, "set-theme-rpg", Time.current)
@@ -443,6 +495,7 @@ class BoostersControllerTest < ActionDispatch::IntegrationTest
     standard = create_pack(@player, cards: [ common, portal, common, portal, portal ], available_at: 2.minutes.ago)
     create_pack(@player, available_at: 1.minute.ago)
     special = create_pack(@player, kind: :bonus, cards: fixture_tier_ids.last(3))
+    open_market!(first_opened_at: 1.day.ago)
     sign_in(@player)
 
     assert_no_difference -> { Game::Pack.where(player_id: @player.id, opened_at: nil).count } do
@@ -450,26 +503,53 @@ class BoostersControllerTest < ActionDispatch::IntegrationTest
     end
 
     assert_response :success
-    held = held_value
+    held = held_templates
     assert_equal %w[standard special], held.keys
-    assert_equal [ standard.token, special.token ], held.values.map { it.dig("pack", "token") }
-    assert_equal %w[regular bonus], held.values.map { it.dig("pack", "kind") }
-    assert_equal %w[pack cards tierCountsBefore], held["standard"].keys
-    assert_equal "/en/packs/#{standard.token}/reveal", held.dig("standard", "pack", "revealUrl")
-    assert_equal [ "set-theme-rpg" ] * 2, held.values.map { it.dig("pack", "cardBack", "key") }
-    cards = held.dig("standard", "cards")
-    assert_equal %w[tin-soldier portal tin-soldier portal portal], cards.map { it["slug"] }
-    assert_equal [ true, false, false, false, false ], cards.map { it["firstCopy"] }
-    assert_equal [ "" ] * 5, cards.map { it["goals"] }
-    assert_equal [ %w[s m xl] ] * 5, cards.map { it["faces"].keys }
-    assert_equal 1, Nokogiri::HTML5.fragment(cards.first.dig("faces", "m")).css(".card.card--m.card--booster").size
+    assert_equal [ standard.token, special.token ], held.values.map { it["data-token"] }
+    assert_equal %w[regular bonus], held.values.map { it["data-kind"] }
+    assert_equal "/en/packs/#{standard.token}/reveal", held["standard"]["data-reveal-url"]
+    assert_equal "/en/packs/#{standard.token}", held["standard"]["data-url"]
+    assert_equal [ "set-theme-rpg" ] * 2, held.values.map { it["data-card-back"] }
+    assert_equal [ true ] * 2, held.values.map { it["data-card-back-s"].present? && it["data-card-back-xl"].present? }
+    cards = held_parts(held["standard"], "card")
+    assert_equal %w[tin-soldier portal tin-soldier portal portal], cards.map { it["data-slug"] }
+    assert_equal %w[true false false false false], cards.map { it["data-first-copy"] }
+    assert_equal [ nil ] * 5, cards.map { it["data-goals"].presence }
+    assert_equal (0..4).to_a.flat_map { [ it.to_s ] * 3 }, held_parts(held["standard"], "face").map { it["data-index"] }
+    assert_equal %w[s m xl] * 5, held_parts(held["standard"], "face").map { it["data-size"] }
+    assert_equal 1, Nokogiri::HTML5.fragment(held_parts(held["standard"], "face")[1].inner_html).css(".card.card--m.card--booster").size
     counts = Game::HeldGames.by_rarity(@player).transform_keys { Catalog::Rarity::TIERS.fetch(it).to_s }
     assert_equal 1, counts.values.sum
-    assert_equal [ counts ] * 2, held.values.map { it["tierCountsBefore"] }
-    assert_empty json_keys(held).grep(/\Aid\z|Id\z/)
+    held.each_value do |template|
+      assert_equal counts, Catalog::Rarity::TIERS.values.to_h { [ it.to_s, template["data-tier-count-#{it}"].to_i ] }.select { |tier, _| counts.key?(tier) }
+    end
+    assert_empty id_attributes
+    assert_html_fixture "booster_page", ROOT
 
     get booster_path(locale: :en, format: :json)
-    assert_equal held, response.parsed_body["held"]
+    assert_equal held.values.map { Nokogiri::HTML5.fragment(it.to_html).to_html }, response.parsed_body["held"].values.map { Nokogiri::HTML5.fragment(it).to_html }
+    assert_html_fixture "booster_held", "template[data-booster-target=held]", html: response.parsed_body.dig("held", "standard")
+  end
+
+  test "a capsule of the next standard pack is captured for the browser tests" do
+    travel_to Time.utc(2026, 10, 6, 14, 22)
+    create_pack(@player, cards: [ catalog_card_seasons(:uncommon_card_one).id ] * 5, available_at: 2.minutes.ago)
+    sign_in(@player)
+
+    get booster_path(locale: :en, format: :json)
+
+    assert_html_fixture "booster_held_uncommons", "template[data-booster-target=held]", html: response.parsed_body.dig("held", "standard")
+  end
+
+  test "an empty reserve with a booster on its way is captured for the browser tests" do
+    travel_to Time.utc(2026, 10, 6, 14, 22)
+    create_pack(@player, available_at: 5.seconds.from_now)
+    sign_in(@player)
+
+    get booster_path(locale: :en)
+
+    assert_select "#{ROOT} template[data-booster-target=bank][data-available='0'][data-next-available-at]"
+    assert_html_fixture "booster_page_waiting", ROOT
   end
 
   test "an empty reserve or a capsule of an earlier season holds nothing" do
@@ -477,7 +557,7 @@ class BoostersControllerTest < ActionDispatch::IntegrationTest
     sign_in(@player)
 
     get booster_path(locale: :en)
-    assert_equal({ "standard" => nil, "special" => nil }, held_value)
+    assert_empty held_templates
 
     create_pack(@player)
     publish_sets_draft
@@ -491,12 +571,17 @@ class BoostersControllerTest < ActionDispatch::IntegrationTest
     create_pack(@player)
     sign_in(@player)
     get booster_path(locale: :en, format: :json)
-    held = response.parsed_body.dig("held", "standard")
+    held = Nokogiri::HTML5.fragment(response.parsed_body.dig("held", "standard")).at_css("template")
 
-    post packs_path(locale: :en), params: { pack: held.dig("pack", "token") },
+    post packs_path(locale: :en), params: { pack: held["data-token"] },
       headers: { "Accept" => "application/json", "Idempotency-Key" => "3c1f9a2e-7d4b-4c8a-b5e6-0f2d9e8a1b7c" }
 
     assert_response :ok
-    assert_equal held, response.parsed_body.slice("pack", "cards", "tierCountsBefore")
+    answer = response.parsed_body
+    cards = Nokogiri::HTML5.fragment(held.inner_html).css("template[data-part=card]")
+    faces = Nokogiri::HTML5.fragment(held.inner_html).css("template[data-part=face]")
+    assert_equal answer["cards"].map { it.values_at("slug", "title", "tier", "label") }, cards.map { |card| %w[slug title tier label].map { card["data-#{it}"] } }
+    assert_equal answer["cards"].flat_map { it["faces"].values }.map { Nokogiri::HTML5.fragment(it).to_html }, faces.map { Nokogiri::HTML5.fragment(it.inner_html).to_html }
+    assert_equal answer["tierCountsBefore"].transform_values(&:to_s), Catalog::Rarity::TIERS.values.to_h { [ it.to_s, held["data-tier-count-#{it}"] ] }
   end
 end

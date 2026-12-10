@@ -2,9 +2,11 @@ module Catalog
   class Season < ApplicationRecord
     self.table_name = "catalog_seasons"
 
-    NAME_LENGTH = 60
+    NAME_LENGTH = NameLimits::SEASON
 
     enum :status, { draft: "draft", published: "published" }, default: :draft, validate: true
+
+    scope :facts, -> { select(:id, :number, :status) }
 
     has_many :card_seasons, class_name: "Catalog::CardSeason", inverse_of: :season, dependent: nil
     has_many :sets, class_name: "Catalog::Set", inverse_of: :season, dependent: nil

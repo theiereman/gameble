@@ -30,7 +30,7 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
   def sign_in_with_steam(origin: "/en")
     post "/auth/steam", params: { origin: origin }
     assert_redirected_to "http://www.example.com/auth/steam/callback"
-    follow_redirect!
+    post response.location
   end
 
   # The players created by these tests, beside the fixture players.
@@ -149,10 +149,10 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     player = new_players.sole
     assert_equal 10, bank_of(player).count
     assert bank_of(player).all? { |pack| pack.card_season_ids.size == 5 && pack.available_at <= Time.current }
-    assert_equal [ { player_id: player.id } ], bank_filled_events.map(&:data)
+    assert_empty bank_filled_events
   end
 
-  test "a first sign-in, on the GET callback, creates the new player's game state row" do
+  test "a first sign-in, on the callback, creates the new player's game state row" do
     sign_in_with_steam
 
     player = new_players.sole
@@ -167,10 +167,10 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     sign_in_with_steam
 
     assert_equal 10, bank_of(new_players.sole).count
-    assert_equal 1, bank_filled_events.size
+    assert_empty bank_filled_events
   end
 
-  test "a sign-up with no published season succeeds with an empty bank and no BankFilled" do
+  test "a sign-up with no published season succeeds with an empty bank" do
     catalog_seasons(:one).update_columns(status: "draft", published_at: nil)
 
     sign_in_with_steam
@@ -249,7 +249,7 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "a callback this browser did not start is refused" do
-    get steam_callback_path
+    post steam_callback_path
 
     assert_equal 0, new_players.count
     assert_empty registered_events
@@ -263,7 +263,7 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     delete session_path(locale: :en)
     mock_steam_sign_in("76561197960287931")
 
-    get steam_callback_path
+    post steam_callback_path
 
     assert_nil signed_in_player_id
     assert_equal 1, new_players.count

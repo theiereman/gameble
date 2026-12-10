@@ -29,7 +29,7 @@ class AuthorizationTest < ActionDispatch::IntegrationTest
         get "unguarded" => "unguarded#show"
         get "staff_only" => "staff_only#show"
         resource :session, only: :destroy
-        get "auth/steam/callback" => "sessions#create"
+        post "auth/steam/callback" => "sessions#create"
       end
       yield
     end
@@ -110,7 +110,7 @@ class AuthorizationTest < ActionDispatch::IntegrationTest
 
     mock_steam_sign_in(banned.steam_id)
     post "/auth/steam", params: { origin: "/en" }
-    follow_redirect!
+    post response.location
 
     assert_nil session[:player_id]
     assert_response :forbidden
@@ -125,7 +125,7 @@ class AuthorizationTest < ActionDispatch::IntegrationTest
 
     mock_steam_sign_in(player.steam_id)
     post "/auth/steam", params: { origin: "/en" }
-    follow_redirect!
+    post response.location
 
     assert_nil session[:player_id]
     assert_response :forbidden

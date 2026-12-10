@@ -1,9 +1,11 @@
 require "test_helper"
+require_relative "../../support/market_core_handlers"
 require_relative "../../support/game_packs"
 require_relative "../../support/rake_tasks"
 require_relative "../../support/holdings"
 
 class Game::AchievementsTest < ActiveSupport::TestCase
+  include MarketCoreHandlers
   include Holdings
   include ActionCable::TestHelper
   include ActiveJob::TestHelper
@@ -755,10 +757,11 @@ class Game::AchievementsTest < ActiveSupport::TestCase
   test "every trigger enqueues the grant for its players" do
     data = { player_id: @player.id, proposer_id: @player.id, recipient_id: @other.id, seller_id: @player.id, winner_id: @other.id,
       author_id: @other.id, partner_id: nil, kind: "thumb", sender_id: @player.id, viewer_id: @player.id, visited_id: @other.id,
-      buyer_id: @other.id, sales: [ { buyer_id: @other.id } ] }
+      buyer_id: @other.id, challenger_id: @player.id, opponent_id: @other.id, sales: [ { buyer_id: @other.id } ] }
 
-    assert_enqueued_jobs 30, only: Game::GrantAchievementsJob do
+    assert_enqueued_jobs 32, only: Game::GrantAchievementsJob do
       Game::Handlers::Achievements::EVENTS.each_key { Game::Handlers::Achievements.call(it.new(data:)) }
+      market_core_events(:achievements).each { market_core_handler(:achievements).call(it.new(data:)) }
     end
   end
 

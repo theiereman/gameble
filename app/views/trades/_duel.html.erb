@@ -7,7 +7,7 @@
     <% unless duel.finished? %>
       <%= pixel_icon("tab-duels", class: "trade-duel__swords trade-board__phone-only") %>
     <% end %>
-    <h3 id="trade-duel-heading" class="trade-duel__kicker">
+    <h3 id="trade-duel-heading" class="trade-duel__kicker kicker">
       <% if duel.proposed? %>
         <%= t(duel.by_you ? "trades.duel.proposed_to" : "trades.duel.proposed_by", name:) %>
       <% elsif duel.active? %>

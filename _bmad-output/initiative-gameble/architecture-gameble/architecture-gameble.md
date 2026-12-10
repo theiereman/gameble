@@ -4,7 +4,7 @@ type: architecture-spine
 purpose: build-substrate
 altitude: initiative
 paradigm: 'modular monolith with an operations layer'
-scope: 'gameble as a whole: one Rails application, its four domains, its web layer, the Steam import, the deployment, the market release, the duels release, market volume, the duel beta, the social release and the lanes duel.'
+scope: 'gameble as a whole: one Rails application, its five domains, its web layer, the Steam import, the deployment, the market release, the duels release, market volume, the duel beta, the social release and the lanes duel.'
 status: final
 created: '2026-10-02'
 updated: '2026-12-09'
@@ -31,14 +31,15 @@ companions: []
 
 ## Design Paradigm
 
-A **modular monolith with an operations layer**: one Rails application, four domains with a fixed dependency direction, and a thin web layer. Every state change is a named operation.
+A **modular monolith with an operations layer**: one Rails application, five domains with a fixed dependency direction, and a thin web layer. Every state change is a named operation.
 
 | Layer | Directory | Holds |
 | --- | --- | --- |
 | `Catalog` | `app/domains/catalog` | Cards, card texts per locale, the theme list, seasons, a card's rarity and number for a season, sets and their tiers, the share preview images, the roadmap's milestones and their stories |
 | `Steam` | `app/domains/steam` | Steam API client, import jobs, raw Steam data, import runs, sign-in verification |
-| `Accounts` | `app/domains/accounts` | Players, staff roles, last seen, reachability, profile visibility, preferences, bans, reports, data controls |
-| `Game` | `app/domains/game` | Pack bank, owned cards, trades, invitations, friendships, set tiers reached, custom sets and the Steam library set, active goals, card backs, profile titles, menu themes, weekly goal, daily bonus, achievements, feed, presence activity, the market and its PiCoins (`Game::Market`), decks, duels with their stakes and notices, and their records, squads and their weekly wars (`Game::Squads`), conversations (`Game::Conversations`), `Game::Connections`, events and their handlers |
+| `Accounts` | `app/domains/accounts` | Players and their identities (AD-34), staff roles, last seen, reachability, profile visibility, preferences, bans, reports, feedback, announcements, release notes with their writer clients (Claude, GitHub), donors, push devices, data controls |
+| `Game` | `app/domains/game` | Pack bank, owned cards, trades, invitations, friendships, set tiers reached, custom sets and the Steam library set, active goals, card backs, profile titles, menu themes, weekly goal, daily bonus, achievements, feed, presence activity, decks, duels with their stakes and notices, and their records, squads and their weekly wars (`Game::Squads`), conversations (`Game::Conversations`), `Game::Connections`, events and their handlers |
+| `Market` | `app/domains/market` | The market and its PiCoins: auctions, buy orders, the Archives, wanted cards, the ledger and its settings. Its constants keep the `Game::Market` namespace, so event types and job names stored before the split still load. It reaches the game's copies, locks, feed, goals and achievements through `Game`'s queries and operations, and the game asks it questions only through `Game::MarketPort`, which the market answers |
 | Web layer | `app/` | Controllers, policies, view components, Stimulus controllers and the screen modules behind them, jobs that chain several domains (`app/jobs`), back-office, legal page |
 | Image filter | `app/frontend/lib/card_art` | The card-art worker and renderer, on the `pixelcrush` npm package |
 
@@ -50,30 +51,38 @@ graph TD
   Web --> Accounts
   Web --> Catalog
   Web --> Steam
+  Web --> Market
+  Market --> Game
+  Market --> Catalog
+  Market --> Accounts
   Game --> Catalog
   Game --> Accounts
   Steam --> Catalog
 ```
 
-### AD-1 — Four domains and a thin web layer `[ADOPTED]`
+### AD-1 — Five domains and a thin web layer `[ADOPTED]`
 
 - **Binds:** all
 - **Prevents:** game rules scattered across controllers, callbacks, jobs and components.
+- **Amended 2026-12-09:** the market leaves `Game` for its own `Market` domain, which depends on `Game`, `Catalog` and `Accounts`; `Game` never names it and asks it through `Game::MarketPort`, and a slot's PiCoins are destroyed by a `Market` handler of `Game::SlotBought` inside the purchase.
 - **Amended 2026-10-27:** the four packs are now domains (AD-32); the rule below says domain where it said pack, and its reasons stand.
-- **Rule:** Domain code lives in one of the four domains. The web layer holds no game rule: it calls operations and queries, renders, and authorizes. Nothing anywhere takes real money: no purchase, no ad, no cash-out.
+- **Amended 2026-12-09 (author):** the one exception to "nothing takes real money" is the voluntary donation link: a player who donated holds a supporter status that unlocks cosmetic perks only (the avatar animation, the supporter badge), checked by `Game::SupporterStatus.perks?`. A perk never touches cards, packs, PiCoins, duels or any ranking, and nothing is sold.
+- **Rule:** Domain code lives in one of the five domains. The web layer holds no game rule: it calls operations and queries, renders, and authorizes. Nothing anywhere takes real money: no purchase, no ad, no cash-out.
 
 ### AD-2 — Dependency direction, enforced `[ADOPTED]`
 
 - **Binds:** all
 - **Amended 2026-10-27:** the packs are domains (AD-32); the arrows are unchanged.
 - **Prevents:** Steam leaking into the engine; domains growing circular references.
+- **Amended 2026-12-09:** `Market` depends on `Game`, `Catalog` and `Accounts`; no domain depends on `Market` but the web layer.
 - **Rule:** Only the arrows of the diagram above are allowed. `Catalog` and `Accounts` depend on no pack. No domain depends on the web layer. Packwerk checks this in CI, naming each domain by its path under `app/domains`; a violation fails the build.
 
 ### AD-3 — Every state change is an operation `[ADOPTED]`
 
 - **Binds:** all
 - **Prevents:** two sessions mutating the same state by different paths.
-- **Rule:** A state change is a `dry-operation` class in the pack that owns the data, wrapped in one database transaction, returning `Success` or `Failure(code)`. Controllers, jobs, handlers and components never write a model directly. Reads go through queries owned by the pack. An operation may call another operation of its own pack; across packs it follows the allowed direction or reacts to an event (AD-10).
+- **Amended 2026-12-09 (author ratified):** an import may write a page of cards in one transaction with a savepoint per card, and housekeeping operations may act for a player without a transaction of their own.
+- **Rule:** A state change is a `dry-operation` class in the pack that owns the data, wrapped in one database transaction, returning `Success` or `Failure(code)`. Controllers, jobs, handlers and components never write a model directly. Reads go through queries owned by the pack. An operation may call another operation of its own pack; across packs it follows the allowed direction or reacts to an event (AD-10). An import may write a page of cards in one transaction with a savepoint per card, so that one refused card leaves the others; each accepted card publishes its own event. Housekeeping operations that publish nothing (`NoteDuelPresence`, `SeeDuelShots`, `OpenPresence`, `RenewPresence`, `ClosePresence`, `PurgePresences`) may inherit `ApplicationOperation` while acting for a player, and then take no transaction of their own beyond a single write.
 
 ### AD-4 — Steam is an adapter `[ADOPTED]`
 
@@ -153,9 +162,10 @@ graph TD
 - **Amended 2026-11-20:** the lock order places buy orders, Archive stock rows and capacity rows (market volume).
 - **Amended 2026-12-02 (social release):** the lock order places squad rows and war rows, a player's `accounts_players` row where an operation rechecks standing, and a step a handler calls publishes no event of its own.
 - **Amended 2026-12-08 (lanes duel):** seum rows leave the lock order (AD-68 is retired); a duel's placements are inserted under the duel lock and never locked themselves.
+- **Amended 2026-12-09 (author ratified):** a data-protection purge may rewrite an event's metadata, and `Game::OpenPack` also publishes one `Game::CardDiscovered` per first discovery.
 - **Rule:**
-  - An operation that changes state publishes one primary Rails Event Store event inside its transaction; an operation that changes nothing publishes nothing, and housekeeping writes (last seen, the NOUVEAU watermark) publish none. Events are never modified.
-  - An operation that raises a player's quantities then inserts a set-tier row (unique per player, set and tier) with `ON CONFLICT DO NOTHING` for each tier of a published-season set whose required count the player now holds, counting any edition of each member (AD-5); it finds those sets through each credited card's card-season in the published season, so an earlier edition received by trade crosses current tiers. Each new row records once how it was reached (a pack, a trade or the allocation): the opening's response and its replay read the rows of that pack, the allocation screen reads the allocation's rows, the season recap reads the rows reached in play. Each new row publishes exactly one event: `complete` publishes `Game::SetCompleted`, any other tier `Game::SetTierReached`. Every set has a `complete` row, at 100 % of its cards, after its other tiers. A tier once reached stays reached when cards leave. `game_set_tiers` replaces `game_set_completions`, with no backfill. A tier row's season is its set's season: that is the tier's mark. Sets of earlier seasons earn no new tier. Achievements that count sets (first complete set, three complete sets) count distinct set kind and key; those that count cards count games (AD-5).
+  - An operation that changes state publishes one primary Rails Event Store event inside its transaction; an operation that changes nothing publishes nothing, and housekeeping writes (last seen, the NOUVEAU watermark) publish none. Events are never modified, except by a data-protection purge of personal data from their metadata, run as a migration (the request's IP address was removed once, 2026-10-09).
+  - An operation that raises a player's quantities then inserts a set-tier row (unique per player, set and tier) with `ON CONFLICT DO NOTHING` for each tier of a published-season set whose required count the player now holds, counting any edition of each member (AD-5); it finds those sets through each credited card's card-season in the published season, so an earlier edition received by trade crosses current tiers. Each new row records once how it was reached (a pack, a trade or the allocation): the opening's response and its replay read the rows of that pack, the allocation screen reads the allocation's rows, the season recap reads the rows reached in play. Each new row publishes exactly one event: `complete` publishes `Game::SetCompleted`, any other tier `Game::SetTierReached`. Every set has a `complete` row, at 100 % of its cards, after its other tiers. A tier once reached stays reached when cards leave. `game_set_tiers` replaces `game_set_completions`, with no backfill. A tier row's season is its set's season: that is the tier's mark. Sets of earlier seasons earn no new tier. Achievements that count sets (first complete set, three complete sets) count distinct set kind and key; those that count cards count games (AD-5). `Game::OpenPack` also publishes one `Game::CardDiscovered` for each card whose first-discovery row it inserts, as it publishes one event per new tier row.
   - `Game::ReceiveSeasonAllocation` runs once per player and published season. It inserts the tier rows the player already meets in the published season's sets, records the received season even when nothing is carried, and publishes one `Game::SeasonAllocationReceived` carrying the inserted rows; the carried rows publish no `Game::SetTierReached` or `Game::SetCompleted`. The card back and achievement handlers answer it; the feed handler does not. A player with no holding from an earlier season receives nothing.
   - Every operation that raises a player's quantities (`Game::OpenPack`, `Game::AcceptTrade` for both players, and a market settlement for the winner, AD-45) reads the published season once, right after its bank locks, and passes it to the receipt, the draw (`Game::DrawPool` for that season), the tier pass and its response. It then receives each player's pending allocation as a step of its own transaction, before any credit, so it celebrates only the tiers it crosses itself; the allocation's event precedes the caller's. The received season is checked under the bank lock, so concurrent operations receive once.
   - The allocation is received and seen apart. While the player's last seen season is below the published one and they hold a card-season of an earlier season, the hub and the booster page redirect to the allocation screen (a GET that writes nothing, AD-11, reading this check from the primary); the screen's POST receives the allocation if still pending and marks it seen, a housekeeping write that publishes nothing.
@@ -182,9 +192,10 @@ graph TD
 
 - **Binds:** CAP-8, CAP-10, CAP-11, CAP-12, CAP-13, CAP-20, CAP-31, CAP-33
 - **Prevents:** broadcasts of uncommitted state; one message per event at high load; a per-friend fan-out; a hidden player shown.
+- **Amended 2026-12-09 (author ratified):** the private stream also keeps the player's own screens current: balance, daily bonus, seen marks, market lines, duel turns and a friend removed.
 - **Rule:**
-  - Jobs are enqueued only after their transaction commits (`enqueue_after_transaction_commit`). Broadcasts are sent by a job, never inside a transaction. The gauge is broadcast about every ten seconds; feed entries leave in small batches. Feed and gauge streams are public. The choice of what enters the feed lives in one handler. A set feed entry names the player, the set (season, kind, key) and the tier, with no pack or card.
-  - Each player has one private Turbo Stream, named by an opaque random key held in `Accounts` and rotated on ban and deletion. It carries only what calls for an answer: trade proposals and their state changes, friend invitations, duel challenges and their outcomes (AD-55), outbid notices (AD-44), and achievements and card backs unlocked outside an opening. The cable connection identifies the player from the session and refuses a banned one.
+  - Jobs are enqueued only after their transaction commits (`enqueue_after_transaction_commit`). Broadcasts are sent by a job, never inside a transaction. The gauge is broadcast about every ten seconds; feed entries leave in small batches. Feed and gauge streams are public. The choice of what enters the feed lives in `Game::FeedEntry`'s `record_*` methods, called by thin handlers. A set feed entry names the player, the set (season, kind, key) and the tier, with no pack or card.
+  - Each player has one private Turbo Stream, named by an opaque random key held in `Accounts` and rotated on ban and deletion. It carries only what calls for an answer or keeps the player's own screens current: trade proposals, their state changes and the trade seen mark; friend invitations and a friend removed; duel challenges, shots and reminders, and their outcomes (AD-55); outbid and other market notices (AD-44); the player's own PiCoin balance, which the market, order, wanted-table, Archive and slot events change; the daily bonus; and achievements and card backs unlocked outside an opening. The cable connection identifies the player from the session and refuses a banned one.
   - The feed's Friends tab and friends' presence are read when the page renders; nothing is broadcast to every friend.
   - Every surface that names a player beside their cards asks one question, `Game::Visibility.visible?(viewer, owner)`, at render or at broadcast; nothing is stored on the entry. Public surfaces show an entry only if every player it names is public and not banned or deleted, name-only surfaces excepted (AD-49); the Friends tab also shows friends-only friends.
   - A second question, `Game::Visibility.open_to_friends?(player)`, is false for a private player (and a banned or deleted one). Trades (AD-8), presence (AD-24), duels (AD-54) and the trade and duel actions on the friend row and friend profile ask it; nothing else needs it, since `visible?` already hides a private player from friends.
@@ -194,10 +205,11 @@ graph TD
 - **Binds:** CAP-1, CAP-8, CAP-14, CAP-15, CAP-18
 - **Prevents:** a second sign-in path; an unprotected mutation; a ban that takes effect late; a private profile shown; data left behind by a deletion.
 - **Amended 2026-12-08:** brought in line with the code: a removed player's duels end through `LoseByRemoval` and a private player's challenges through `EndChallengesOf`; the seum rows leave the deletion list (AD-68 retired).
+- **Amended 2026-12-09 (author ratified):** sign-in is no longer Steam only: AD-34 makes each provider an identity. The session carries technical marks beside the player id.
 - **Rule:**
-  - Sign-in is Steam only, through OmniAuth and `omniauth-openid`; the Steam-specific verification lives in `Steam` and hands a Steam id to `Accounts`. The only link to it is Valve's official sign-in image. Signing in and out are full page loads.
-  - The session is an encrypted cookie holding only the player id. Each request reloads the player and checks the ban.
-  - Every controller action has a Pundit policy; a signed-out player is refused with `sign_in_required`. Every `Game` operation acts for one player given as input; work over many players is a job running that operation once per player, or an `ApplicationOperation` that writes only rows belonging to no player.
+  - Sign-in is Steam through OmniAuth and `omniauth-openid` (the Steam-specific verification lives in `Steam` and hands a Steam id to `Accounts`), or Discord, Google, Apple or an email code proved by Clerk (AD-34). The only link to Steam is Valve's official sign-in image. Signing in and out are full page loads.
+  - The session is an encrypted cookie holding the player id and short-lived technical marks, none of which is read for a decision about the player: when their presence was last noted (AD-24), a nonce binding a sign-in or a Steam link to the browser that began it (AD-34), and a push device mark. Each request reloads the player and checks the ban.
+  - Every controller action has a Pundit policy; a signed-out player is refused with `sign_in_required`. A record owned by a player is found through a query scoped to the current player (`TradesOf.find(current_player, token)`), so another player's token is a not-found; the policy only gates the action. Every `Game` operation acts for one player given as input; work over many players is a job running that operation once per player, or an `ApplicationOperation` that writes only rows belonging to no player.
   - Roles: signed-out visitor, player, moderator, administrator.
   - Profile visibility is public, friends only or private, stored in `Accounts`. The profile policy and AD-13's visibility questions combine it with `Game`'s friendship query. Setting it to private publishes `Accounts::VisibilityChanged`; `Game` handles it by cancelling the player's open trades and releasing their reservations under AD-10's lock order (bank locks of both players in ascending id, taken before any trade row), (an open challenge to or from them ends through `EndChallengesOf`, as a lapse does, releasing its stakes (AD-67); a duel already started goes on, and a ban ends it as the banned player's loss through `LoseByRemoval`, AD-56), and `PlayerStream` tells the partners, as it does for a deletion.
   - Deleting an account publishes `Accounts::PlayerDeleted`; `Game` handles it by cancelling open trades, releasing reservations and dropping friendships, invitations, set tiers, card back unlocks, custom sets with their games (the Steam library list included), active goals, decks, duel notices and its private key; before deleting holdings it settles the player's staked duels and ends their staked challenges (AD-67); every other duel in progress ends at once as the player's loss (AD-56), the finishing step nulls a deleted seat's player, and the handler nulls the player on seats of duels already finished, so the opponent's history reads "anonyme". First discoveries keep their player, so the card's first discoverer reads as anonymous (AD-49). AD-46 takes the player out of the market. A ban hides the player everywhere through AD-13. The data export is assembled in the web layer from `Accounts` and `Game` queries, custom sets, the Steam library list, active goals, decks and duel history included.
@@ -240,7 +252,7 @@ graph TD
 - **Binds:** all
 - **Prevents:** strings translated in two places; a locale shipped incomplete; plurals or numbers formatted per screen.
 - **Rule:**
-  - All interface copy lives in Rails locale files, in French and English, and follows `brotherhood-tone.md` (copy says "vous"). The interface says "booster", "réserve" and "objectif communautaire"; code and docs keep pack, bank and weekly goal. The locale is the first segment of the URL. Card text and the roadmap's wording per locale live in `Catalog`. CI fails on a key missing in either locale.
+  - All interface copy lives in Rails locale files, in French and English, and follows `brotherhood-tone.md` (copy says "vous"; the back-office's French is not bound by it, since only staff read it). The interface says "booster", "réserve" and "objectif communautaire"; code and docs keep pack, bank and weekly goal. The locale is the first segment of the URL. Card text and the roadmap's wording per locale live in `Catalog`. CI fails on a key missing in either locale.
   - Copy is rendered by the server. A fixed string a screen switches between is rendered in each of its variants and shown by CSS from the screen's `data-*`. Only a string that takes a count or a value at run time is composed in the browser: its templates, with `zero`/`one`/`other` forms and named `%{…}` placeholders, reach the controller that composes it as a Stimulus value, read by one shared `t()` that applies Rails' plural rule and falls back to `other`. A rich screen's templates live under one scope, `<screen>.strings`, and reach its root alone.
   - Strings are stored in natural case; uppercase is applied by CSS. Numbers are formatted by one helper on each side that groups digits with U+00A0.
   - Relative times are server-rendered `<time>` elements refreshed by a Stimulus controller.
@@ -271,7 +283,7 @@ graph TD
   - App instances are stateless. Configuration comes from environment variables only; production refuses to boot without a valid `PUBLIC_URL`.
   - Web answers a health check at `/up`; web and job processes drain on `SIGTERM`.
   - PostgreSQL has four logical databases: primary, queue, cache, cable. Each can move to its own server.
-  - Nothing slow runs on `default`: share image renders run on `share_images`, one thread in the jobs process (`config/queue.yml` lists it); Steam calls run on `import` and `steam_library`, both served by the import worker's single thread (`config/queue_import.yml`). `CardShareImageJob`, built on `default`, moves to `share_images`.
+  - Nothing slow runs on `default`: share image renders run on `share_images`, and the calls to Claude, GitHub and Clerk run on `external`, which shares that one thread because a worker costs 14 of the 80 connections (`config/queue.yml` lists them); Steam calls run on `import` and `steam_library`, both served by the import worker's single thread (`config/queue_import.yml`). `CardShareImageJob`, built on `default`, moves to `share_images`.
   - Files are Active Storage attachments; only AD-39's share images exist. Today they sit on the `local` disk service under `/rails/storage`, the `gameble_storage` volume of each destination. The author's S3-compatible object storage is the chosen target (2026-10-30): one private bucket per destination, its credentials in `.kamal/secrets.<destination>`, the disk service kept in development and test. The images are derived data, so moving copies no file: the service changes and `CardShareImage::RENDER_VERSION` is bumped.
   - Every schema change is expand/contract; `strong_migrations` refuses a migration that would block the database.
   - Cloudflare sits in front. Sentry receives errors. Backups exist before launch.
@@ -281,16 +293,18 @@ graph TD
 
 - **Binds:** all
 - **Prevents:** untested rules in a language without static types.
-- **Rule:** Tests are Minitest with fixtures. Each operation is tested for success and for every failure. The draw has a statistical test against the published odds. Each policy is tested, including for the signed-out visitor. Each key flow of `EXPERIENCE.md` has one end-to-end test. CI fails on a test failure, a pack boundary violation, a missing translation, an unsafe migration or a reference to `Friendship` outside `Game::Connections` and the friendship operations (AD-71).
+- **Amended 2026-12-09 (author ratified):** the `Friendship` reference check belongs to the social release.
+- **Rule:** Tests are Minitest with fixtures. Each operation is tested for success and for every failure. The draw has a statistical test against the published odds. Each policy is tested, including for the signed-out visitor. Each key flow of `EXPERIENCE.md` has one end-to-end test. CI fails on a test failure, a pack boundary violation, a missing translation, an unsafe migration or, from the social release (AD-71), a reference to `Friendship` outside `Game::Connections` and the friendship operations.
 
 ### AD-23 — The opening exchange `[ADOPTED]`
 
 - **Binds:** CAP-4, CAP-5, CAP-6, CAP-20
 - **Prevents:** each session inventing its own opening request; a lost response costing a reveal; a double activation opening two packs.
+- **Amended 2026-12-09 (author ratified):** the response no longer carries an unlocked card back, and the request and its failures name the reserve and the special pack.
 - **Rule:**
-  - The booster sends `POST /:locale/packs` as JSON with an idempotency key generated per activation, and locks its trigger until the answer.
-  - Success returns the pack's kind and its 3 or 5 cards in drawn order (each as its `CardComponent` faces, one per size the booster's layouts show, plus slug, tier and cover URL), the bank count and availability times, the server time, the pack's card back, the per-tier counts before the opening, the set tiers reached and sets completed by it (each with the set's kind, key, name and tier), and any card back unlocked by it.
-  - Failure uses the JSON error convention with the codes `no_pack_available`, `throttled`, `sign_in_required`.
+  - The booster sends `POST /:locale/packs` as JSON with an idempotency key generated per activation, the `reserve` it opens from (`standard` or `special`) and, to open one given special pack, that pack's `pack` token, and locks its trigger until the answer.
+  - Success returns the pack's kind and its 3 or 5 cards in drawn order (each as its `CardComponent` faces, one per size the booster's layouts show, plus slug, tier and cover URL), the bank count and availability times, the server time, the pack's card back, the per-tier counts before the opening, the set tiers reached and sets completed by it (each with the set's kind, key, name and tier). A card back unlocked by the opening reaches the player on their private stream (AD-13, AD-25).
+  - Failure uses the JSON error convention with the codes `no_pack_available`, `pack_not_available`, `invalid_reserve`, `invalid_idempotency_key`, `throttled`, `sign_in_required`.
   - The key and the active card back, with the season mark it wears, are stored on the opened pack; the key is unique per player. A repeated key returns that pack as it was opened, before any throttle or availability check, and opens nothing more.
   - The opened pack's page (`/:locale/packs/:token`) stays as "mon dernier booster": cards face up, no reveal.
   - When the last card is face up, the booster sends `POST /:locale/packs/:token/reveal` with the mode: `all` when "Tout révéler" was used at all, `one_by_one` otherwise. It is accepted only for the player's most recently opened pack while its mode is null; a repeat answers success and changes nothing; it answers no content (amended 2026-10-30).
@@ -312,13 +326,14 @@ graph TD
 - **Amended 2026-12-07:** a menu theme per theme set, held on that set's `complete` row, replaces the themes held on counts of 3, 10 and 25 complete sets (author).
 - **Amended 2026-12-07:** the active menu theme moves from `game_player_states` to the player's own row, beside the other display settings, so that no page reads it with a query of its own; that it is held is checked when it is chosen, not at each render (author).
 - **Amended 2026-12-07:** a theme's colours are no longer derived from its set's back: one hand-composed scheme per theme key, turning every colour token but the rarities' and the goals' (author).
+- **Amended 2026-12-09 (author ratified):** unlocks go through a job and there is no group operation; an unlock is announced on the private stream only; the active back also shows on the flip side of its owner's profile stage, public profiles included (author, 2026-12-09).
 - **Rule:**
   - The back catalogue is one constant in `Game`: each back has a key, an exported asset file and an unlock rule. Adding a back is a commit. A set's back unlocks on that set's back tier, once: in each season, the first of the set's tiers whose required count is at least half its distinct cards (`gold` in seasons published before the table). The seasons it was earned in are read from the player's rows of that tier of that set, and the active back records the season whose mark it wears.
   - Menu themes (CAP-22) are read from the player's set-tier rows, not stored as unlocks: one theme per theme key of the back catalogue, held when the player has a `complete` row for a set of kind `theme` and that key, in any season. The active menu theme is a display setting on the player's row in `Accounts`, read with the player on every request: `Game` checks that the theme is held when the player chooses it and writes it through `Accounts`' settings operation in the same transaction. A `complete` row is deleted only with the account, so the choice is not checked again at render; a stored key outside the catalogue reads as the default theme. A theme's colour scheme (the hue of its accent, the tint of its grounds and the hue of its primary button) is one constant in code keyed by theme key, composed by hand; the export script turns every colour token but the rarities' and the goals' by it into a generated stylesheet, contrast checked over every key. The layout names the active theme on the root element; server HTML carries no colour. Profile titles are AD-64's.
   - Unlocks are rows per player and back, unique. The active back is a column of the player's `game_player_states` row. Every account has `standard`.
-  - Unlocks are granted only by `Game` handlers on events (AD-10), and by one administrator operation run from the console that grants a back to a group of players, one player per transaction.
-  - An unlock is announced by the opening's response (AD-23) or the private stream (AD-13).
-  - The active back shows only to its owner, on their face-down cards at opening, as stored on the pack; never on the detail of a card, nor on another player's cards or profile (author, 2026-10-28).
+  - Unlocks are written only by `Game::UnlockCardBack`, which publishes `Game::CardBackUnlocked`. The `Game` handlers of the events that can earn a back enqueue `Game::GrantCardBacksJob` after commit; the job computes what the player has earned and calls the operation once per back, one transaction each. A release that adds a back runs `Game::BackfillCardBacksJob` as a data step; its grants are retroactive (no toast).
+  - An unlock is announced on the player's private stream (AD-13); a retroactive grant is not announced.
+  - The active back shows on its owner's face-down cards at opening, as stored on the pack, and on the flip side of the showcase of the owner's profile, public profile included (author, 2026-12-09); never on the detail of a card nor on another player's cards in a trade, the market or a duel.
 
 ### AD-26 — NOUVEAU is a watermark `[ADOPTED]`
 
@@ -334,6 +349,7 @@ graph TD
 - **Binds:** every screen
 - **Prevents:** layouts guessed from the mocks; navigation motion fighting Turbo; unbounded animation cost; procedural art at runtime; a CSP that blocks the app.
 - **Amended 2026-12-08 (lanes duel):** the duel board is the one screen that fits the viewport instead of scrolling, and it has no landscape layout of its own (author).
+- **Amended 2026-12-09 (author ratified):** the policy names its third-party origins.
 - **Rule:**
   - Nothing is scaled. The document scrolls, with the top bar and the ticker; the phone tab bar is fixed with safe-area padding. Breakpoints are 720, 900 (the booster's narrow row) and 1180 px, content is capped at 1280 px, the phone is a column of at most 480 px with `viewport-fit=cover`, and the body clears the side safe areas. No orientation is locked, in the manifest or in the native apps: a phone held sideways takes the layout of its width, the duel board included. The duel board is the exception to scrolling: from 360 × 640 CSS px it fits the viewport, each side pinned and the lanes taking the room left; below that size it scrolls.
   - Screen changes use View Transitions through Turbo's `view-transition` meta tag, rendered only when motion is allowed. Phone sub-views are Turbo Frames that advance the URL, wrapped in a View Transition by one Stimulus controller. The star field, scanlines and vignette are `data-turbo-permanent` and absent from the back-office. Lock-in animations are skipped on Turbo previews. Booster and trade pages are never cached by Turbo. Browser Back is always allowed.
@@ -341,7 +357,7 @@ graph TD
   - Infinite animations animate only `transform` or `opacity`; animation loops stop when nothing moves or the page is hidden; at most six infinite animations show at once on a phone view, not counting a Légendaire's glitter, which twinkles in three stepped opacity animations per face and only on faces in the viewport; offscreen grid cards use `content-visibility: auto`. Listeners and timers are removed on disconnect or cleanup. Mocks are a reference, never source.
   - Pixel-art assets (backs, canister, icons, avatars, planet, logo) are exported once by a script to static files under `app/frontend/images/pixel/`.
   - Fonts are self-hosted subsetted woff2 files.
-  - The production Content-Security-Policy has no inline script and `script-src 'self'`; nonces cover styles only; `img-src` and `connect-src` allow the Steam image hosts, `connect-src` the cable's `wss:` origin, `worker-src 'self' blob:`, `font-src 'self'`. Development has its own policy for the Vite server. It runs report-only for one release first.
+  - The production Content-Security-Policy has no inline script and `script-src 'self'` plus, for sign-in, the Clerk bot-protection origins and the Cloudflare analytics beacon, named in `config/initializers/content_security_policy.rb`; nonces cover styles only, except on the Mission Control Jobs pages of the back-office, whose own scripts carry a nonce; `img-src` and `connect-src` allow the Steam image hosts, `connect-src` the cable's `wss:` origin and also the Clerk API and probes and Cloudflare analytics; `frame-src` allows the Clerk bot-protection origins; `worker-src 'self' blob:`; `font-src 'self'` and `data:`. Development has its own policy for the Vite server. It runs report-only for one release first.
   - Supported browsers are Rails' `allow_browser :modern`, except the public pages a link can open.
 
 ### AD-28 — Reworking the first direction `[ADOPTED]`
@@ -357,9 +373,9 @@ graph TD
 
 - **Binds:** CAP-25
 - **Prevents:** a generated roadmap every contributor must keep in step with the initiative; an automatic pass overwriting what staff wrote.
+- **Amended 2026-12-09 (author ratified):** the roadmap is no longer generated from the epics.
 - **Rule:**
-  - `Catalog` owns the roadmap: its milestones and the player-facing stories under each, each with its wording in French and English, whether it is shown, its status (done, in progress, to come) and its position. The web layer reads them through `Catalog` queries and changes them only through `Catalog` operations, from administrator back-office pages.
-  - One milestone per epic of the initiative's `tickets.toml` is created automatically on every deploy, by an idempotent operation keyed by the epic's slug, with the epic's title as its wording and to come as its status; it creates only the missing milestones and never edits or deletes one, so renaming an epic duplicates nothing.
+  - `Catalog` owns the roadmap: its milestones and the player-facing stories under each, each with its wording in French and English, whether it is shown, its status (done, in progress, to come) and its position. The web layer reads them through `Catalog` queries and changes them only through `Catalog` operations, from administrator back-office pages. Staff write the whole roadmap, milestones and stories, in one back-office form; nothing is generated from the initiative.
   - A roadmap left stale is accepted: nothing in CI compares it with the initiative.
 
 ### AD-30 — Anatomy of a rich screen `[ADOPTED]`
@@ -417,7 +433,7 @@ graph TD
 - **Binds:** CAP-18 (sign-in), CAP-19 (privacy and deletion); the author's decisions of 2026-10-29: Discord and Google beside Steam, a player without Steam allowed, Clerk for the identity step only, the free plan.
 - **Prevents:** `steam_id` as the player's key; a provider's verdict deciding bans or roles; two sign-ins merging a player behind their back.
 - **Rule (approved by the author on 2026-10-29, with the add-a-sign-in and email-hash rules):**
-  - A player is still `accounts_players` (`id`, public token, role, ban, deletion). Each way in is a row of `accounts_identities` (`player_id`, `provider` in `steam`, `discord`, `google`, `email`, `uid`, unique on provider and uid). Steam's row is backfilled from `steam_id`; `steam_id` stays for now and is null for a player without Steam. The check that ties `steam_id` to deletion becomes "a deleted account has no `steam_id`".
+  - A player is still `accounts_players` (`id`, public token, role, ban, deletion). Each way in is a row of `accounts_identities` (`player_id`, `provider` in `steam`, `apple`, `discord`, `google`, `email`, `uid`, unique on provider and uid; Apple's identity is keyed like Discord's and Google's, and the same email-hash check applies). Steam's row is backfilled from `steam_id`; `steam_id` stays for now and is null for a player without Steam. The check that ties `steam_id` to deletion becomes "a deleted account has no `steam_id`".
   - One sign-in operation takes a provider and a uid, finds or creates the player through the identity, refuses a banned one and registers a new one, exactly as `Accounts::SignIn` does for Steam today. Steam keeps its OpenID path and calls it with `steam` and the Steam id.
   - Clerk proves the identity only: the player is sent to Clerk's sign-in, and the app verifies Clerk's session token with Clerk's keys, reads the external account's provider and provider user id from Clerk's backend API, and opens its own session as today. Bans, roles, deletion and the public token never depend on Clerk. The identity is keyed on the provider's uid, not on the Clerk user id, so a Clerk user that the provider's email would merge still gives one player per provider.
   - No merging of two existing players for now (author, 2026-10-29), and Clerk's automatic account linking is switched off. A signed-in player can add a sign-in to their own account from the settings (an identity row for the same player); it is refused when that identity already belongs to another player. Merging two existing players is a later decision.
@@ -437,12 +453,13 @@ graph TD
 - **Binds:** CAP-6, CAP-11, CAP-27, CAP-28
 - **Prevents:** a custom set stored as a catalog set and earning rewards; goals that bend the draw; each screen computing a goal's missing cards its own way; a player's private set shown to others.
 - **Amended 2026-11-20:** goal positions run 1 to 10 and both limits read `Game::Capacity` (AD-62); `OrderServed`, `WantedChoicesApplied` and `ArchivePurchased` also remove a completed goal.
+- **Amended 2026-12-09 (author ratified):** the Steam library set can be an active goal; its missing games feed suggestions and the wanted table.
 - **Rule:**
   - `Game` owns custom sets: `game_custom_sets` (player, public token, name, kind `custom` or `steam_library`, the library's sync state) and `game_custom_set_games` (custom set, `catalog_cards` id), unique per set and game. A set lists only games with a card-season in a published regular season, through one `Catalog::PublishedCardIds` query that both the picker and `Steam::OwnedGames` filter by; a game later seasons drop keeps counting (any edition held counts) and its empty slot shows its card-season of the latest published season that holds it. A custom set lists games, never card-seasons, and is never a `catalog_sets` row: it earns no `game_set_tiers` row, title, back, celebration, feed entry or allocation.
   - Limits are checked by the operations under the player's bank lock: a `custom` set holds 3 to 50 games and a player at most `Game::Capacity.limit(player, :custom_set)` of them (AD-62); one `steam_library` set per player (a partial unique index), with no size cap, outside the custom-set limit. Only AD-36's sync writes a library set's games.
   - A custom set's progress and album read `Game::HeldGames`, as a game set's do (AD-5: any edition counts), through one `Game::CustomSetStandings` query that the album, the sets list, the hub and `Game::GoalNeeds` share. A set's games and goals reference it with `ON DELETE CASCADE`. A custom set and the library set have no tiers (author, 2026-10-30): only owned / total is read; nothing about progress is stored.
   - A custom set shows to its owner only: its pages, its name and its goals are refused to anyone else by policy, and nothing names it on a public or friends' surface.
-  - Active goals are `game_goals` rows (player, position checked between 1 and 10, unique per player and position, so the database caps them at the ceiling of ten; the operations hold a player to `Game::Capacity.limit(player, :goal)`, AD-62), each targeting exactly one of a game set by kind and key (checked) or a `custom` set, unique per player and target; a library set and a tribute set are never a goal. A goal is addressed by its target (a game set by season, kind and key, a custom set by token), never by position; goals are never reordered: a goal keeps its position until removed and a new goal takes the lowest free one (author, 2026-10-30). A goal whose set becomes complete is removed by the `Game` handler of the event that credited the card (`Game::PackOpened`, `Game::TradeAccepted` for each player, `Game::Market::AuctionSold`, `Game::Market::OrderServed`, `Game::Market::WantedChoicesApplied` and `Game::Market::ArchivePurchased` for each buyer), in that transaction, freeing its position; as every handler, it publishes nothing. A game set goal reads the published season's set of that kind and key; when a newly published season has none, the goal leaves by itself, removed by the handler of the season's publication event in its transaction, with no notice (author, 2026-10-30).
+  - Active goals are `game_goals` rows (player, position checked between 1 and 10, unique per player and position, so the database caps them at the ceiling of ten; the operations hold a player to `Game::Capacity.limit(player, :goal)`, AD-62), each targeting exactly one of a game set by kind and key (checked) or a `custom` set, unique per player and target; a tribute set is never a goal; the Steam library set may be one, once it holds a game (`Failure(:library_set_empty)` otherwise). A goal is addressed by its target (a game set by season, kind and key, a custom set by token), never by position; goals are never reordered: a goal keeps its position until removed and a new goal takes the lowest free one (author, 2026-10-30). A goal whose set becomes complete is removed by the `Game` handler of the event that credited the card (`Game::PackOpened`, `Game::TradeAccepted` for each player, `Game::Market::AuctionSold`, `Game::Market::OrderServed`, `Game::Market::WantedChoicesApplied` and `Game::Market::ArchivePurchased` for each buyer), in that transaction, freeing its position; as every handler, it publishes nothing. A game set goal reads the published season's set of that kind and key; when a newly published season has none, the goal leaves by itself, removed by the handler of the season's publication event in its transaction, with no notice (author, 2026-10-30).
   - One query, `Game::GoalNeeds(player)`, returns each goal's games, owned or not, and its missing ones; the collection grid, the albums, the capsule reveal, the card detail, the profile and AD-38 read it, and marking stores nothing. The hub reads no goal (author, 2026-10-30). The profile shows the goals on game sets only, under `Game::Visibility.visible?` (AD-13).
   - Draws never read goals or custom sets: `Game::DrawPool` and the odds take no player input, and the draw's statistical test is unchanged.
 - **Costs:** `game_goals_position_check` is widened to 1 to 10 expand/contract (AD-5's way); `Game::CustomSet::PER_PLAYER` gives way to `Game::Capacity`, in its callers too (AD-62).
@@ -451,6 +468,7 @@ graph TD
 
 - **Binds:** CAP-27, CAP-14
 - **Prevents:** a new dependency arrow into or out of `Steam`; play waiting on Steam; a private or failing Steam answer erasing a library; the library list kept as raw Steam data or frozen in an event; the key's daily quota spent by the sync.
+- **Amended 2026-12-09 (author):** besides the daily run, a player may sync their own library set on demand from the settings, at most once every 5 minutes per player (`throttle_player`). These calls sit outside `STEAM_LIBRARY_DAILY_SYNCS`; the author accepts that share of the key's quota.
 - **Rule:**
   - `Steam::OwnedGames` calls `IPlayerService/GetOwnedGames` with the key from the environment, `include_appinfo=false`, `include_played_free_games=true` and `skip_unvetted_apps=false` (without it, profile-limited games are left out), and returns the `catalog_cards` ids of the owned games present in the catalog, `Failure(:library_private)` only when Steam answers 200 without a games list, or `Failure(:steam_unavailable)` on a timeout, a 429 or a 5xx, which the job retries later and which leaves the set and its state unchanged. An empty answer is never read as an empty library.
   - `SyncSteamLibrariesJob` in `app/jobs`, scheduled once a day in `config/recurring.yml` (AD-12), enqueues one `SyncSteamLibraryJob` per player with a library set on the `steam_library` queue, served by the import worker's single thread (`config/queue_import.yml` lists `[import, steam_library]`), so Steam is called one request at a time. Each job takes the player id and the set's token only, never a Steam id or a games list, so no list sits in a job's arguments. It reads the Steam id through an `Accounts` query, calls `Steam::OwnedGames`, then `Game::SyncLibrarySet`, which takes the bank lock first (refusing a deleted player), re-finds the set by token, succeeds without writing when it is gone, never creates one, and applies the difference to the set's games in one transaction, or, on `:library_private`, `Game::MarkLibraryPrivate`, which keeps the last list and records since when Steam stopped sharing it. The set is created automatically (author, 2026-10-30): after a Steam sign-in commits, the web layer enqueues `CreateSteamLibrarySetJob`, which creates the player's library set through a `Game` operation when they have none and does nothing otherwise; the new set waits for the next daily run, where a set never synced comes first, so creating it adds no Steam call outside `STEAM_LIBRARY_DAILY_SYNCS`. No domain calls another to do this; only the arrows of AD-2 are used.
@@ -476,10 +494,11 @@ graph TD
 
 - **Binds:** CAP-8, CAP-11, CAP-28
 - **Prevents:** a suggestion table drifting from holdings and goals; the list and the prefilled proposal disagreeing on what is spare; a second way to create a trade; a private player exposed; a sent suggestion offered again; a look at a suggestion wiping a hand-built draft.
+- **Amended 2026-12-09 (author ratified):** a library set that is a goal feeds the player's suggestions; a game the friend declined is not offered again.
 - **Rule:**
   - `Game::TradeSuggestions(player)` computes the suggestions on read, on the reading role (AD-11), from `Game::GoalNeeds` of the player (all their goals) and of each friend for whom `Game::Visibility.open_to_friends?` holds (their goals on game sets only, so a private custom set never shows through), and from their holdings. Nothing is stored or broadcast; a private player neither appears nor sees suggestions.
-  - A spare is a free copy of a game (`quantity - reserved`, summed over its editions) beyond the one its holder keeps. The holder keeps a copy at their best minted rarity; the edition placed is the one with the most free copies among the rest, then the earliest season. The same rule reads the player's own spares, and only this query applies it. A game already on the friend's side of an open trade between the two players, whoever's turn it is, is not a spare of that friend for the player's suggestions; a game already on the player's side of such a trade is not one of the player's spares for that friend.
-  - The query returns at most 3 suggestions, one per friend (author, 2026-10-31). Friends are ordered by mutual first, then the number of distinct games they spare for the player's goals before the cap of 4, then the friendship's creation, then the friend's token. A suggestion's friend side holds up to 4 games: a game ranks by the lowest position of the player's goals that hold it, then its placed edition's rarity, rarest first, then its slug. A mutual one also holds every spare of the player that the friend's game-set goals miss, up to 4, ranked the same way on the friend's goals. Each placed line has quantity 1. The query fills the suggestions in friend order: a game already placed on the friend's side of a higher suggestion, and a copy of the player's already placed on the player's side of one, is not placed again; a suggestion left with no friend card is not shown, and the next friend takes its place. A suggestion names the friend and the cards, never the friend's goal, set or tier. The library set never feeds them: they read goals only. Suggestions are never dismissed, so nothing about them is stored.
+  - A spare is a free copy of a game (`quantity - reserved`, summed over its editions) beyond the one its holder keeps. The holder keeps a copy at their best minted rarity; the edition placed is the one with the most free copies among the rest, then the earliest season. The same rule reads the player's own spares, and only this query applies it. A game already on the friend's side of an open trade between the two players, whoever's turn it is, is not a spare of that friend for the player's suggestions; a game already on the player's side of such a trade is not one of the player's spares for that friend. A game that appeared in a trade the friend has declined is not offered to that friend again (author, 2026-11-02); this reads the declined trades, so nothing about suggestions is stored.
+  - The query returns at most 3 suggestions, one per friend (author, 2026-10-31). Friends are ordered by mutual first, then the number of distinct games they spare for the player's goals before the cap of 4, then the friendship's creation, then the friend's token. A suggestion's friend side holds up to 4 games: a game ranks by the lowest position of the player's goals that hold it, then its placed edition's rarity, rarest first, then its slug. A mutual one also holds every spare of the player that the friend's game-set goals miss, up to 4, ranked the same way on the friend's goals. Each placed line has quantity 1. The query fills the suggestions in friend order: a game already placed on the friend's side of a higher suggestion, and a copy of the player's already placed on the player's side of one, is not placed again; a suggestion left with no friend card is not shown, and the next friend takes its place. A suggestion names the friend and the cards, never the friend's goal, set or tier. A library set that is one of the player's goals feeds the player's side like any goal, through `GoalNeeds`; a friend's side reads game-set goals only. Suggestions are never dismissed by the player.
   - A suggestion row's send posts its card-seasons to `Game::ProposeTrade` like any other proposal, checked by AD-8 at send and acceptance. Its opener is a link whose address carries the friend's token and the suggestion's card-seasons (slug and season, AD-15), whatever trades are open between the two friends; the board renders that prefill and does not write it. The stored new-proposal draft for that friend is replaced only when the player changes the prefilled board or sends it; the board then replaces its address with the friend's plain new-trade address, so a reload or Back resumes the stored draft and never re-applies the suggestion. A suggestion left unsent stays a suggestion.
 
 ### AD-39 — The share preview image is rendered once and stored `[ADOPTED]`
@@ -498,12 +517,12 @@ graph TD
 
 - **Binds:** CAP-29, CAP-30, CAP-31, CAP-32, CAP-33, CAP-34, CAP-35, CAP-36, CAP-37, CAP-44, CAP-45, CAP-46, CAP-47, CAP-48, CAP-49
 - **Prevents:** two domains locking the same rows in different orders; a fifth domain reaching into `Game`'s holdings, tiers and allocation.
-- **Amended 2026-11-20:** binds market volume; orders, direct sales, the wanted table's validation and Archive and slot purchases are rate limited; `:market_busy` covers every ledger post; one refusal code for missing PiCoins; forms carry no id.
+- **Amended 2026-11-20:** binds market volume; orders, direct sales (removed, see AD-60, amended 2026-12-08), the wanted table's validation and Archive and slot purchases are rate limited; `:market_busy` covers every ledger post; one refusal code for missing PiCoins; forms carry no id.
 - **Rule:**
   - Market models, operations, queries and jobs live in `Game` under `Game::Market`, in tables prefixed `game_market_`. Back-office pages stay in the web layer and call `Game::Market` operations. The 100-6-Tron is `Game::Market::Mint`; `bank` keeps meaning the capsule reserve.
   - Every player-acting operation is a `Game::Operation` taking `player:`. An operation with no acting player inherits `ApplicationOperation`, as `Game::SumWeeklyGoal` does.
-  - `Failure(:market_busy)` answers `ActiveRecord::Deadlocked` in every operation that calls `Ledger.post`, `Game::BuySlot` included; the player can retry. A price above `available` answers `Failure(:more_than_available)`, as `PlaceBid` does, in `PlaceOrder`, `BuyFromArchives` and `BuySlot`. Listing, bidding, entrusting, placing and cancelling orders, selling to an order, validating the wanted table, buying from the Archives and buying a slot are rate limited per player with explicit limits.
-  - A card-season with no rarity can be neither entrusted, listed, sold to an order nor bought from the Archives.
+  - `Failure(:market_busy)` answers `ActiveRecord::Deadlocked` in every operation that calls `Ledger.post`, `Game::BuySlot` included; the player can retry. A price above `available` answers `Failure(:more_than_available)`, as `PlaceBid` does, in `PlaceOrder`, `BuyFromArchives` and `BuySlot`. Listing, bidding, entrusting, placing and cancelling orders, validating the wanted table, buying from the Archives and buying a slot are rate limited per player with explicit limits.
+  - A card-season with no rarity can be neither entrusted, listed nor bought from the Archives.
   - Market forms name an edition by card slug and season number and an order by its token; the controller resolves the ids (AD-15).
   - Player-facing words are locale keys (AD-18), and every amount goes through one `picoins` helper giving the compact form, never a euro sign.
 
@@ -526,7 +545,7 @@ graph TD
     | `sale` | seller | `+final price` | 0 |
     | `commission` | seller | `-commission` | 0 |
     | `forfeit` | deleted account | `-remaining available` | 0 |
-    | `archive_purchase` | Archive buyer (AD-60) | `-price` | 0 |
+    | `archive_purchase` | Archive buyer (AD-60) or winner of an Archive auction (AD-44) | `-price` | 0 |
     | `slot_purchase` | slot buyer (AD-62) | `-price` | 0 |
 
   - `Game::Market::Ledger.post(entries)` is the only writer of both tables, and a test refuses any other reference to their write methods. One transaction makes one call, after every other lock: it upserts missing wallets and locks them in ascending player id, nets the deltas per wallet, applies them, then inserts every entry. The model raises on update and destroy; `db/schema.rb` cannot carry a trigger.
@@ -541,30 +560,31 @@ graph TD
 ### AD-42 — Economy settings are versioned `[ADOPTED]`
 
 - **Binds:** CAP-13, CAP-29, CAP-30, CAP-31, CAP-32, CAP-34, CAP-35
-- **Prevents:** a live auction changing rules midway; two app instances reading different values; a change with no author; two changes overwriting each other; an Archive price under the player minimum.
-- **Amended 2026-11-20:** the version holds the Archive prices, the slot prices and the order duration; orders, direct sales, Archive and slot purchases submit the version they drew; a direct sale's commission reads the version the seller confirmed.
-- **Amended 2026-11-24:** the version also holds the Archive purchase caps and their windows.
+- **Prevents:** a live auction changing rules midway; two app instances reading different values; a change with no author; two changes overwriting each other.
+- **Amended 2026-11-20:** the version holds the Archive prices, the slot prices and the order duration; orders, direct sales (removed, see AD-60, amended 2026-12-08), Archive and slot purchases submit the version they drew; a direct sale's commission reads the version the seller confirmed.
+- **Amended 2026-12-09 (author ratified):** the Archive price is a weekly figure, not a bounded column (the Archive shop became the PiCoin sink, `change-archive-weekly-showcase`, approved 2026-11-24). The per-rarity purchase caps and windows are gone from the version: a player buys at most `Game::Market::ArchiveCaps::WEEKLY_PURCHASES` (5) editions from the Archives per UTC week, whatever the rarity, counted from `game_market_archive_withdrawals` since Monday 00:00 UTC under the bank lock (the `archive_cap_*` columns are ignored and await their drop).
 - **Rule:**
   - `game_market_settings` is insert-only, one row per version, holding every value of `market-economy.md` and whether the market is open. Each row names the version it replaces, unique, so of two concurrent changes the second refuses with `Failure(:settings_changed)`. The highest id is current, read from the database by each operation, never cached in process.
   - `Game::Market::ChangeSettings`, taking the administrator as `player:`, validates the whole candidate row, the no-loss floor included. The double-or-halve bound of `market-economy.md` covers amounts, minimums and the cap; commission, percents and durations have ranges of their own.
   - The form carries the Brotherhood's announcement, typed by staff in both languages. The same transaction publishes it through `Accounts::CreateAnnouncement`, which replaces the announcement currently shown.
   - A listing stores its version at creation, and that auction's durations, increment, soft close and commission read it. Entrustment values, the cap, the stamp and minimum at listing, the feed threshold, the average-price window and the unusual-maximum confirmation threshold read the current version. A form drawing settings-derived amounts submits the version it drew; entrusting and listing refuse a stale version with `Failure(:amounts_changed)`, charging and paying nothing.
-  - Market volume values are columns of the version: `archive_price_<rarity>` per rarity, nullable (null: the rarity is absent from the shop), checked `archive_price_<rarity> IS NULL OR archive_price_<rarity> >= minimum_price_<rarity>`; `slot_price_goal_<n>` and `slot_price_custom_set_<n>` for slots 6 to 10 and `slot_price_deck_<n>` for slots 4 and 5, the price by slot number; and `order_duration_days`. `ChangeSettings` validates the Archive bound both ways (a minimum raised over an Archive price is refused), and the double-or-halve bound covers both price families; setting a null Archive price is bounded by the minimum only `[ASSUMPTION: a rarity entering the shop has no previous value to double or halve]`.
-  - The shop's caps are columns of the version: `archive_cap_<rarity>` and `archive_cap_window_days_<rarity>` for each rarity above Uncommon, both at least 1, defaults 1 Rare a day and 1 Epic a week; a Common and an Uncommon have none. `ChangeSettings` bounds them (the double-or-halve rule covers the cap and the window) and the back-office edits them. `BuyFromArchives` reads the current version (AD-60).
-  - An order stores its version at placement, and its reachable rarities and `expires_at` read it (AD-58). A direct sale's commission reads the version the seller confirmed (its `settings_token`), checked current under the locks; an Archive price and a slot price read the current version. `PlaceOrder`, `SellToOrder`, `ApplyWantedChoices`, `BuyFromArchives` and `BuySlot` refuse a stale version with `Failure(:amounts_changed)`.
-- **Costs:** the Archive bound's check is added `NOT VALID` then validated; the expand migration adds the Archive prices null on every existing version, so the shop opens when an administrator sets them through `ChangeSettings`, and adds the slot prices and the order duration with `market-economy.md`'s values as defaults `[ASSUMPTION: the slot prices and the 7-day duration need no administrator's change to start]`.
+  - Market volume values are columns of the version: `archive_price_<rarity>` per rarity, nullable: the rarity's back-office reference, used only while the rarity has fewer than five auction sales in 90 days (a null reads as the default in code), with no check against the minimum and no double-or-halve bound; `slot_price_goal_<n>` and `slot_price_custom_set_<n>` for slots 6 to 10 and `slot_price_deck_<n>` for slots 4 and 5, the price by slot number; and `order_duration_days`. The double-or-halve bound covers the slot prices.
+  - `Game::Market::ArchivePrices` gives each rarity one price for a whole week from Monday 00:00 UTC: a coefficient times the rarity's reference (the median auction sale over 90 days, the top and bottom tenth left out, from five sales), never under five times the rarity's entrustment value. The coefficient starts at 6, stays between 2 and 10 and moves each Monday by at most a fifth toward the share of minted PiCoins the market destroys over four weeks (set point 60 %). The Archive price is therefore not read from the version a form drew: the purchase confirms the week's price (`:amounts_changed` when it moved).
+  - An order stores its version at placement, and its reachable rarities and `expires_at` read it (AD-58). A slot price reads the current version (direct sales: removed, see AD-60, amended 2026-12-08). `PlaceOrder`, `ApplyWantedChoices`, `BuyFromArchives` and `BuySlot` refuse a stale version with `Failure(:amounts_changed)`.
+- **Costs:** the expand migration adds the Archive prices null on every existing version, which the code reads as the default reference, and adds the slot prices and the order duration with `market-economy.md`'s values as defaults `[ASSUMPTION: the slot prices and the 7-day duration need no administrator's change to start]`.
 
 ### AD-43 — Entrusting and the Archives `[ADOPTED]`
 
 - **Binds:** CAP-29, CAP-48
 - **Prevents:** a popular card's row locked by every player; a batch half applied; holdings that lower by a path other than trades; a stock recomputed over a purchase.
 - **Amended 2026-11-20:** the Archives sell (AD-60): a stock is deposits less withdrawals, summed and decremented under one lock order; no write sets a stock to zero.
+- **Amended 2026-12-09 (author ratified):** a stock is deposits less withdrawals less open or sold Archive auctions (AD-44).
 - **Rule:**
   - `Game::Market::EntrustCards` takes one player and an ordered list of card-seasons and quantities, under the player's bank lock, then their holdings (AD-10). Only `quantity - reserved` can be entrusted.
   - The daily cap is read from the player's `mint` entries of the current UTC day. The batch applies in the given order, whole cards only; a card that does not fit is skipped and later cheaper ones may fit. It returns what was entrusted and what stayed, posts one `mint` entry, and publishes one `Game::Market::CardsEntrusted` listing the cards.
   - Lowering a holding uses the same step as a trade, shared by both, and removes unheld showcase entries.
   - `game_market_archive_deposits` holds one row per player and card-season with a quantity. Deposits survive account deletion. `game_market_archive_stocks`, one row per card-season, is summed by a periodic job. Nothing writes a stock row per entrustment (AD-9).
-  - `game_market_archive_withdrawals` holds one row per Archive purchase (AD-60); withdrawals survive account deletion. A stock is the card-season's deposits less its withdrawals. `SumArchiveStocks` runs in one `READ COMMITTED` transaction: it locks the existing stock rows in ascending card-season, upserts only the card-seasons whose deposits less withdrawals is above zero and deletes the rows whose net is zero or less, so no write sets `quantity` to 0 (its check `quantity > 0` is not deferrable). `BuyFromArchives` deletes the row it locked when its quantity is 1 and decrements it otherwise.
+  - `game_market_archive_withdrawals` holds one row per Archive purchase (AD-60); withdrawals survive account deletion. A stock is the card-season's deposits less its withdrawals less its Archive auctions that are open or sold (AD-44); an auction nobody wins gives its copy back to the stock. `SumArchiveStocks` runs in one `READ COMMITTED` transaction: it locks the existing stock rows in ascending card-season, upserts only the card-seasons whose deposits less withdrawals and auctions is above zero and deletes the rows whose net is zero or less, so no write sets `quantity` to 0 (its check `quantity > 0` is not deferrable). `BuyFromArchives` deletes the row it locked when its quantity is 1 and decrements it otherwise.
 - **Costs:** `SumArchiveStocks` is rewritten: its one upsert of deposits and its delete of rows without a deposit become the positive-net upsert and the non-positive delete.
 
 ### AD-44 — Listings and bids `[ADOPTED]`
@@ -573,6 +593,7 @@ graph TD
 - **Prevents:** a copy sold and traded at once; a price computed in two places; a maximum leaking; deadlock between a bid and a settlement; a wanted card announced once per listing in the bell; an order's end notice dropped or a line outliving its order; each notice story deciding its own push.
 - **Amended 2026-11-20:** notices carry an order; order kinds and their lifecycle; one grouped wanted line, its seen state a bell read; the device push ratified; tied accounts join the staff-only reads.
 - **Amended 2026-11-24:** `ListCard` turns the eligible orders at or above the starting price into bids (the conversion below); two notice kinds, `order_leads` and `order_beaten`.
+- **Amended 2026-12-09 (author ratified):** the Archives auction Epics and Legendaries every week, as listings with no seller.
 - **Rule:**
   - A listing is one copy of one card-season: `game_market_listings`, reached by token, with status `open`, `sold`, `unsold`, `cancelled` or `withdrawn`, and `sold_at` and `final_price` once sold. An open listing carries `reserved + 1` on the seller's holding (AD-6), so trades and entrustment see it as taken. Going private does not touch listings.
   - `Game::Market::ListCard` runs under the seller's bank lock, then the holding, then the ledger (`stamp`). `CancelListing` requires `leader_id` to be null.
@@ -596,6 +617,7 @@ graph TD
   - A new listing's handler (`CardListed`, and each listing of `WantedChoicesApplied`, AD-45) writes, for each player `WantingPlayers` returns (AD-61) except the seller, `listed_above_order` on that player's open order on the game when the order reaches the listed edition's rarity (AD-58) and the starting price is above the order's price (an order at or above the starting price was converted, and gets its conversion notice instead), replacing the order's previous listing, else a `wanted` notice. The handlers of the listing's end (`ListingCancelled`, `ListingWithdrawn`, `AuctionSold`, `AuctionUnsold`) delete the notices of kind `listed_above_order` pointing at it, and only those.
   - The bell shows every `wanted` notice of an open listing as one grouped line, computed on load: it counts distinct cards, a card holding a `listed_above_order` line counted there instead, and is unseen when a listing of it was created after the player last saw the line. The last time seen is the `read_at` of one fixed `game_bell_reads` key (`wanted:grouped`), written by the bell's read POST (`Game::MarkBellRead`, AD-11), whose pruning to `BellRead::KEPT_PER_PLAYER` never drops that key.
   - Device pushes ratify the code: a web-layer subscriber adds an event's notices to an `AfterCommitBatch`, whose job pushes them from the notices table. `MarketPushNotice` pushes every market line of the bell that is not a wanted card, `order_served` and `order_expired` included (it hears `OrderServed`, `OrderExpired` and `WantedChoicesApplied`'s sales); `WantedCardNotice` pushes `wanted` and `listed_above_order` lines for each new listing of `CardListed` and `WantedChoicesApplied`, under its quiet window (`WantedCardNotice::QUIET_FOR`, one hour).
+  - **Archive auctions (`change-archive-weekly-showcase`).** Each Monday `Game::OpenArchiveAuctionsJob` draws, at random from the Archives' stock, up to five Epic and one Legendary editions (none once that week's auctions are open), and `Game::Market::OpenArchiveAuction` (an `ApplicationOperation`, no acting player) opens one listing per edition with no seller, for 48 hours, at the least `ArchivePrices.reserve` allows (twice the rarity's reference, never under the entrustment floor). It pays no stamp and converts no order, takes the copy out of the stock, and publishes `CardListed` with `seller_id` nil. `CloseAuction` closes it like any listing, with no acting player; on a sale the winner receives the copy through the settlement step, the winner's maximum is released and `archive_purchase` is posted, so the price is destroyed (no `sale`, no `commission`), `AuctionSold` is published and the sale counts for `EditionPrice` and the feed; unsold, the copy returns to the stock. A listing may therefore have no seller: every reader that names or locks the seller treats nil as the Brotherhood's Archives.
 - **Costs:** `game_market_notices` gains `order_id` (foreign key added `validate: false` then validated) and the kind check its three kinds, expand then validate; `listing_id` becomes nullable and the "at least one" check is added `NOT VALID` then validated; the unique index on player and listing becomes partial (`order_id IS NULL`) beside the two order indexes, each built concurrently in its own migration; `Notice` declares `belongs_to :listing, optional: true` and `Notice.record` upserts with `unique_by:` the index name its row needs, never columns; `MarketPushNotice::EVENTS` and `WantedCardNotice::EVENTS` gain the events above.
 
 ### AD-45 — An auction closes once `[ADOPTED]`
@@ -605,7 +627,7 @@ graph TD
 - **Amended 2026-11-20:** the event table gains the order, Archive and slot events and the two summary events; a direct sale's feed entry carries its order; a move names what it releases.
 - **Amended 2026-11-24:** `CardListed` carries the converted orders (AD-44); its handlers write their `order_leads` and `order_beaten` notices and refresh their owners' wanted rows; `ApplyWantedChoices`' listings do the same.
 - **Rule:**
-  - `Game::Market::CloseDueAuctionsJob` calls `CloseAuction(player: seller, listing_id:)` once per due listing, one per transaction, with `require_account` as `Game::ExpireTrade` does, reporting an error and moving on. A bid at or past `ends_at` is refused.
+  - `Game::Market::CloseDueAuctionsJob` calls `CloseAuction(player: seller, listing_id:)` (no player for an Archive auction, AD-44) once per due listing, one per transaction, with `require_account` as `Game::ExpireTrade` does, reporting an error and moving on. A bid at or past `ends_at` is refused.
   - `CloseAuction` reads seller and leader without a lock, takes their bank locks, locks the listing, reads `now` and rechecks that it is open, due and has that leader; otherwise it does nothing and the next run retries. Removal is read after the bank locks, for both `banned_at` and `deleted_at`.
   - With no leader, the listing becomes `unsold` and the reservation is released. A removed seller makes it `withdrawn`, releasing the leader's maximum. A removed leader's maximum is released and the listing becomes `unsold`.
   - The settlement step reads the published season, receives the winner's allocation, moves one copy with its `reserved`, records set tiers with `reached_by: "trade"`, removes unheld showcase entries and refreshes the edition price (AD-47). It returns entries rather than posting them: `purchase`, `release` of the maximum less the price when there is a surplus, `sale` and `commission`. The caller makes the single `Ledger.post` and publishes one `Game::Market::AuctionSold`.
@@ -626,6 +648,7 @@ graph TD
     | `OrderExpired` | the end of the order's `listed_above_order` notice, `order_expired` notice and its push, wanted refresh | feed |
     | `OrderCancelled`, `OrderWithdrawn` | the end of the order's `listed_above_order` notice, wanted refresh | feed, other notices |
     | `OrderPlaced` | wanted refresh | feed, notices |
+    | `OrderRepriced` | the end of the replaced order's `listed_above_order` notice, wanted refresh | feed |
     | `Game::SlotBought` | with a goal, what `GoalAdded` hears (wanted refresh) | feed |
 
 - **Costs:** `Game::MoveHoldings#move` serves trades, entrustment, settlement, direct sales and Archive purchases, given what it releases; the `game_feed_entries` kind check gains `sale`, expand then validate; `FeedEntries.visible`, `NewFeedEntries` and `VisibleFeedEntry` let this kind through (AD-49); `BankLock`'s comment follows AD-10. For direct sales, `game_feed_entries` gains `order_id` (foreign key added `validate: false` then validated, unique index built concurrently): a `sale` entry carries exactly one of listing and order, unique per order as per listing, its check swapped expand/contract, the old check dropped before any code writes an order's entry (AD-50). `SaleFeed`, `GoalsReached`, `Achievements`, `WantedNotices`, the push subscribers and `PlayerStream` subscribe to the new events as the table says.
@@ -649,10 +672,11 @@ graph TD
 - **Binds:** CAP-34, CAP-47
 - **Prevents:** a collection sort computing averages per row; two formulas; a stale average after concurrent sales; a direct sale missing from the average.
 - **Amended 2026-11-20:** served orders are sales: the average, its refresh, `rarity_average` and `EditionSales` read them beside sold listings.
+- **Amended 2026-12-09 (author ratified):** the rarity average reads sales, not edition averages.
 - **Rule:**
   - `game_market_edition_prices` holds one row per card-season, with the average and the number of sales used. `Game::Market::EditionPrice` is the only formula, reading one sales source: sold listings (`sold_at`, `final_price`) and served orders of the card-season (`served_at`, `price`), merged in time order, then source and id, which `EditionSales` (AD-51) and `rarity_average` read too: no sale is dropped under 3 sales, and the result is floored to an integer. A settlement upserts and locks the card-season's row, before the ledger post (AD-10), then reads the sales. A nightly job refreshes the rows whose window moved. The collection joins this table to filter and sort.
   - The settlement, and a direct sale (AD-59), also stores the row's new average on the sold listing or the served order (`average_after_sale`), so a sale keeps the average it produced.
-  - A rarity's average price is the median of the averages of that rarity's edition rows with at least the minimum sale count, null when there is none, computed only by `Game::Market::EditionPrice.rarity_average`.
+  - A rarity's average price is the median of the final prices of all its sales in the average window, null when there are none, computed only by `Game::Market::EditionPrice.rarity_average`. The Archives' reference (AD-42) is a different, assumed formula: a 90-day median with its top and bottom tenth left out.
 
 ### AD-48 — Indicators and signals are computed by jobs `[ADOPTED]`
 
@@ -681,8 +705,9 @@ graph TD
 - **Binds:** CAP-32, CAP-33, CAP-35, CAP-36
 - **Prevents:** a market opened before its legal conditions; no way to stop it; a stuck close going unnoticed; two recurring schedules chosen ad hoc; an order placed before it can be served.
 - **Amended 2026-11-20:** order expiry joins the schedule and the health check; market volume's rollout.
+- **Amended 2026-12-09 (author ratified):** the Archive auctions' weekly job joins the schedule.
 - **Rule:**
-  - Every deploy creates, idempotently, a first closed settings version with the starting values (as AD-29 does for milestones). Until a first opening is recorded, the market address shows the teaser; after it, a closed version shows the suspended banner above readable listings. In both cases entrusting, listing and bidding refuse with `Failure(:market_closed)`; cancelling a listing stays allowed.
+  - Every deploy creates, idempotently, a first closed settings version with the starting values. Until a first opening is recorded, the market address shows the teaser; after it, a closed version shows the suspended banner above readable listings. In both cases entrusting, listing and bidding refuse with `Failure(:market_closed)`; cancelling a listing stays allowed.
   - `Game::Market::OpenMarket`, for administrators, opens it, and refuses unless the administrator confirms that the terms forbid real-money trading and that the draw odds are published; the confirmation is recorded on the version. `ChangeSettings` copies `open` from version to version and can close the market; closing, order expiry and removal jobs keep running.
   - Rollout: expand migrations and the feed check first, deploy closed, exercise on staging, then open.
   - Market volume rollout: expand migrations first; the contract migrations (old feed, notice and ledger checks dropped, the notices' `listing_id` nullable) ship before any code writes an order row; the slot grant (AD-62) and `RebuildAllWantedJob` (AD-61) run as data steps of the deploy, before the wanted reads take traffic. No feature flag: market volume ships whole in one release, cut only once all its stories are on `develop` (author, 2026-11-20).
@@ -696,6 +721,7 @@ graph TD
     | `ArchiveStocksJob` | every hour |
     | `ReconcileWalletsJob`: reconciliation, edition price refresh, then `WriteDailySnapshot`, in that order in one job | every day at 00:10 UTC |
     | `RefreshAltSignalsJob` | every day at 00:40 UTC |
+    | `OpenArchiveAuctionsJob` (AD-44) | every Monday at 00:05 UTC |
     | `CheckMarketHealthJob` | every 5 minutes |
 
   - `CheckMarketHealthJob` reports to the error tracker when the oldest due open listing or the oldest due open order is over 5 minutes old, and the back-office shows both ages.
@@ -777,7 +803,7 @@ graph TD
 - **Amended 2026-12-02 (duel beta):** seats carry the mode; deferred seats keep no lease and are not limited.
 - **Amended 2026-12-08 (lanes duel):** a seat's committed placement reaches the other seat as "ready" only. Brought in line with the code: a challenge has no launch or withdrawal.
 - **Rule:**
-  - Whether a player can receive a live challenge is `reachable_until` on their `Accounts` row, set by `PlayerStreamChannel` through `Accounts::NoteReachable` (45 s ahead, every 30 s), a housekeeping write with no event. One query, `Game::ReachableFriends`, feeds every live "DÉFIER" and a live `ChallengeFriend`. A deferred challenge goes to any friend `open_to_friends?`.
+  - Whether a player can receive a live challenge is read from `accounts_presences`: one row per open player stream, opened by `PlayerStreamChannel` on subscribe through `Accounts::OpenPresence`, renewed every 2 minutes on a 5-minute lease, closed on unsubscribe, expired rows purged every minute by `Accounts::PurgePresencesJob`; housekeeping writes with no event, never on the `accounts_players` row the market locks. `Accounts::ReachablePlayerIds` is the only reader and counts players in good standing only. (Amended 2026-12-09, author: replaces `reachable_until` and `NoteReachable`; the column is dropped in a later release.) One query, `Game::ReachableFriends`, feeds every live "DÉFIER" and a live `ChallengeFriend`. A deferred challenge goes to any friend `open_to_friends?`.
   - A challenge, its cancellation, acceptance and lapse reach both players on their private streams (AD-13). A refusal changes nothing the challenger's seat can observe: no `move_number`, no broadcast, no notice (a challenge from a trade is handed back instead, AD-67).
   - Each seat has its own Turbo Stream, named by the seat's opaque random key (`stream_key`) and the locale, subscribed only by that seat's player (`DuelSeatChannel`). After commit, `DuelStreamJob` on the `duels` queue renders `DuelView.for(duel, seat)` for each human seat and pushes it to that seat's stream only. Each view carries `move_number`, everything a seat must see raises it, and the screen drops a view whose number is not greater than the one it shows. A reload renders the same view.
   - A placement is secret until its turn is revealed. After `PlaceCards` commits, the job renders each seat its own view: the seat that placed sees its cards as committed, and the other seat's view says that seat is ready and nothing more (AD-54). The cards and lanes of an unrevealed placement appear in no stream, page, JSON, event data, log line or export that the other seat can read; the reveal is the view after `DuelTurnRevealed`, pushed to both seats by one job. A placement not yet committed never leaves the browser (AD-16), and a pushed view never discards it: the board's root controller applies the view (AD-30) and keeps the cards the player is laying out while the awaited turn is the same.
@@ -824,11 +850,12 @@ graph TD
 - **Binds:** CAP-44, CAP-46, CAP-47
 - **Prevents:** an order's money spent twice; two open orders of one player on one game; reachable rarities moving with the settings; an order bidding on an auction already open; an order left open past its end.
 - **Amended 2026-11-24:** two statuses, `bid` and `beaten`, written only by `ListCard`'s conversion (AD-44).
+- **Amended 2026-12-09 (author ratified):** `RepriceOrder` replaces an open order by one at a new price.
 - **Rule:**
   - `game_market_orders`: token, player, `catalog_cards` id, `price` (`bigint`, `> 0`), settings version, status `open`, `served`, `expired`, `cancelled`, `withdrawn`, `bid` or `beaten`, `expires_at`, `created_at`, and once served `seller_id`, `served_card_season_id`, `served_at` and `average_after_sale`, set together (checked, as a listing's sold columns, AD-44). A partial unique index on player and card where `status = 'open'` holds one open order per player and game; `PlaceOrder` checks for one under the bank lock before inserting (`Failure(:order_already_open)`), the index the backstop.
   - An order is open while `status = 'open'` and `expires_at > now`. Every reader of orders (`EligibleOrders`, `BestVisibleOrder`, the order screens) treats a due order as ended, and every serving operation rechecks it under the order's lock with `now` read once after its locks. Only `ExpireOrder` writes `expired`; a due order not yet expired still blocks a new order on its game until the job runs, and its wanted row goes with `OrderExpired`.
   - An order reaches a rarity when that rarity's `minimum_price_<rarity>` in the order's stored version is at or below its price; `Game::Market::Order.reaching(rarity)` is the only formula. An order reaching no rarity is refused (`Failure(:order_below_minimum)`).
-  - `Game::Market::PlaceOrder(player:, card:, price:, settings_token:)` runs under the player's bank lock: it refuses a closed market (`:market_closed`), a stale version (`:amounts_changed`), a game with no card-season in a published season (`Catalog::PublishedCardIds`, `:card_not_published`), and a price above `available` (`:more_than_available`); it sets `expires_at` from the version's `order_duration_days`, posts `hold` with `order_id` and publishes `Game::Market::OrderPlaced`. `CancelOrder` runs under the owner's bank lock, then the order row: an open order becomes `cancelled`, posts `release` and publishes `OrderCancelled`; it is allowed while the market is closed, as cancelling a listing is (AD-50).
+  - `Game::Market::PlaceOrder(player:, card:, price:, settings_token:)` runs under the player's bank lock: it refuses a closed market (`:market_closed`), a stale version (`:amounts_changed`), a game with no card-season in a published season (`Catalog::PublishedCardIds`, `:card_not_published`), and a price above `available` (`:more_than_available`); it sets `expires_at` from the version's `order_duration_days`, posts `hold` with `order_id` and publishes `Game::Market::OrderPlaced`. `CancelOrder` runs under the owner's bank lock, then the order row: an open order becomes `cancelled`, posts `release` and publishes `OrderCancelled`; it is allowed while the market is closed, as cancelling a listing is (AD-50). `RepriceOrder(player:, order_id:, price:, settings_token:)` runs under the owner's bank lock, then the order row: it refuses a stale version and an order that is not open, and does nothing at the same price; otherwise the order becomes `cancelled`, a new open order is created on the game at the new price with its own token and an `expires_at` drawn from the current version, one `release` of the old hold and one `hold` of the new price are posted (`:not_covered` when `available` plus the old hold cannot pay), and `OrderRepriced` is published.
   - `Game::Market::ExpireDueOrdersJob`, running while the market is closed too (AD-50), calls `ExpireOrder(player: owner, order_id:)` once per due open order, one per transaction, with `require_account`, reporting an error and moving on (AD-45's close). Under the owner's bank lock and the order row it rechecks that the order is open and due, then makes it `expired`, posts `release` and publishes `OrderExpired`; otherwise it does nothing.
   - Every order operation locks the owner's bank lock, then the order row (AD-10), and changes an order's status only from `open`. Only `ListCard`'s conversion (AD-44) moves an order into a bid: the leading order becomes `bid`, its held PiCoins becoming the listing leader's maximum, and the others become `beaten` with their PiCoins released. A `bid` or `beaten` order is ended: when its bid is later outbid, the maximum is released as any maximum is and the order does not reopen. `PlaceBid` and `CloseAuction` never read orders.
 - **Costs:** besides the open unique index, each built concurrently in its own migration: a partial index on `expires_at` where open (the expiry job), one on card, price descending, `created_at` and id where open (`EligibleOrders`), one on `served_card_season_id` and `served_at` where served (`EditionPrice`, `EditionSales`); `ExpireDueOrdersJob` joins both blocks of `config/recurring.yml`.
@@ -854,23 +881,26 @@ graph TD
 - **Binds:** CAP-37, CAP-48
 - **Prevents:** a copy sold that the Archives do not hold; a stock recomputed over a purchase; a row per Archive copy; an Archive purchase in the feed or the average price; a player buying every copy above Uncommon with PiCoins alone.
 - **Amended 2026-11-24:** a purchase is capped per player, rarity and window above Uncommon.
+- **Amended 2026-12-09 (author ratified):** the shop is a weekly list at the week's prices with one weekly purchase limit; Epics and Legendaries are auctioned (AD-44).
 - **Rule:**
-  - `Game::Market::BuyFromArchives(player:, card_season_id:, settings_token:)` runs under the player's bank lock: it refuses a closed market (`:market_closed`), a stale version (`:amounts_changed`), a rarity whose Archive price is null in the version (`:not_in_shop`), above Uncommon a purchase past its rarity's cap, checked before the balance: it counts, under the bank lock, the player's `game_market_archive_withdrawals` of that rarity in the version's window and refuses at the cap (`:archive_cap_reached`), and a price above `available` (`:more_than_available`); it locks the player's holding, then the card-season's stock row, refusing a missing row (`:out_of_stock`).
+  - The shop is a weekly list. Every Monday 00:00 UTC the Brotherhood lists the same editions for every player, `archive_list_size` of them (back-office setting): up to 10 editions wanted by players, most sought first, then up to 10 Rares, then Uncommons and Commons drawn for the week, from the editions the Archives hold or sold since Monday (`Game::Market::ArchiveOffers`). Epics and Legendaries are not in the list; they are auctioned (AD-44).
+  - `Game::Market::BuyFromArchives(player:, card_season_id:, purchase_token:, settings_token:, price:)` runs under the player's bank lock: it refuses a closed market (`:market_closed`), a stale version (`:amounts_changed`), an edition that is not on the week's list (`:not_in_shop`, or `:out_of_stock` when the Archives hold none), a price that is not the week's (`:amounts_changed`), a sixth purchase in the UTC week (`:archive_cap_reached`, checked before the balance), a price above `available` (`:more_than_available`) and an edition the player already bought this week (`:already_bought`); it locks the player's holding, then the card-season's stock row, refusing a missing row (`:out_of_stock`).
   - The confirmation carries a single-use purchase token; `game_market_archive_withdrawals` is unique on player and token, so a double click or a retried POST finds the purchase already made and buys nothing more (as a repeated trade send creates nothing, AD-8) (author, 2026-11-20).
   - It inserts a `game_market_archive_withdrawals` row (player, card-season, purchase token, price, settings version, time), decrements or deletes the stock row (AD-43), and moves one copy in, releasing nothing, as AD-45's settlement step does for a winner: allocation received, set tiers with `reached_by: "trade"`. It posts `archive_purchase` (`available` less the price), destroyed, and publishes `Game::Market::ArchivePurchased`, which no feed handler hears. It refreshes no edition price: an Archive purchase is not a sale.
   - Deposits per player and card-season stay the record of who entrusted; no row per copy (AD-6, AD-9). An Archive copy's provenance is the set of its edition's depositors: no copy or withdrawal is attributed to one depositor, and AD-63's signal names the tied depositor. Staff read deposits and withdrawals in the back-office; no player-facing query reads a depositor.
-  - The shop and the market search read stock rows of the rarities the current version prices, each at its Archive price, and read what is left of each cap for the viewer. The count needs an index on `game_market_archive_withdrawals` by player and time, built concurrently in its own migration, and a rarity on the row or a join to the edition's rarity.
+  - The shop reads the week's list at the week's prices and, for the viewer, what is left of the weekly limit. The count needs an index on `game_market_archive_withdrawals` by player and time, built concurrently in its own migration, and a rarity on the row or a join to the edition's rarity.
 
 ### AD-61 — Wanted is a table one operation writes
 
 - **Binds:** CAP-29, CAP-44, CAP-45, CAP-46
 - **Prevents:** two definitions of a wanted card; a count scanning every goal and custom set per card; a seeker's name reaching another player; a removed player counted; a row left by a goal removed without its event; two refreshes of one player racing.
 - **Amended 2026-11-20:** the refresh after an event runs in a job, not in the event's transaction.
+- **Amended 2026-12-09 (author ratified):** the event list is wider and the unban handler enqueues `RefreshWantedJob`.
 - **Rule:**
   - `game_market_wanted` holds one row per player, `catalog_cards` id and reason (`goal` or `order`), unique on the three, and for `order` the order's reachable rarities (`rarities`, a `smallint[]` of tier integers written only from `Order.reaching`, null for `goal`) `[ASSUMPTION: stored so a count by edition needs no join to orders and settings]`.
   - Only `Game::Market::RefreshWanted.call(player)` writes it: it replaces the player's rows from `Game::GoalNeeds(player)`'s missing games and the player's open orders, writes none for a banned or deleted player, and publishes nothing. It runs only while its player's bank lock is held (it asserts the lock and never takes one) and inserts with `ON CONFLICT DO NOTHING`. A test refuses any other writer, as AD-41's does for the ledger.
-  - The handler of every event that changes a player's goals, custom sets, holdings or orders enqueues after commit `Game::Market::RefreshWantedJob` for each player concerned (one job per player, deduplicated while one is pending), which runs `RebuildWanted` for that player; the table may lag a commit by the queue's delay, never a pack opening's request time (author, 2026-11-20, POST /packs p95): `PackOpened`, `TradeAccepted` and `AuctionSold` (both players), `OrderServed` (both), `WantedChoicesApplied` (the seller and each buyer), `CardsEntrusted`, `ArchivePurchased`, `GoalAdded`, `GoalRemoved`, `SlotBought` with a goal, `CustomSetEdited`, `CustomSetDeleted`, `OrderPlaced`, `OrderCancelled`, `OrderExpired`, `OrderWithdrawn` and a staked `DuelFinished` (both players, AD-67).
-  - `Game::Market::RebuildWanted(player:)`, an `ApplicationOperation`, takes the bank lock, calls `RefreshWanted` and publishes nothing, a housekeeping write (AD-10). `Catalog::SeasonPublished`'s handler enqueues after commit `Game::Market::RebuildAllWantedJob` (queue `default`), which runs it for every player not removed, one per transaction, as `HealBanksJob` runs its operations (AD-7); the release runs the same job as a data step of its deploy. `Accounts::PlayerUnbanned`'s `Game` handler enqueues after commit `Game::Market::RebuildWantedJob`, which runs it for that player.
+  - The handler of every event that changes a player's goals, custom sets, holdings or orders enqueues after commit `Game::Market::RefreshWantedJob` for each player concerned (one job per player, deduplicated while one is pending), which runs `RebuildWanted` for that player; the table may lag a commit by the queue's delay, never a pack opening's request time (author, 2026-11-20, POST /packs p95): `PackOpened`, `TradeAccepted` and `AuctionSold` (both players), `OrderServed` (both), `WantedChoicesApplied` (the seller and each buyer), `CardsEntrusted`, `ArchivePurchased`, `GoalAdded`, `GoalRemoved`, `SlotBought` with a goal, `CustomSetEdited`, `CustomSetDeleted`, `OrderPlaced`, `OrderRepriced`, `OrderCancelled`, `OrderExpired`, `OrderWithdrawn`, `LibrarySetSynced`, `CardListed` (the owners of the orders it converts) and every `DuelFinished` (both players).
+  - `Game::Market::RebuildWanted(player:)`, an `ApplicationOperation`, takes the bank lock, calls `RefreshWanted` and publishes nothing, a housekeeping write (AD-10). `Catalog::SeasonPublished`'s handler enqueues after commit `Game::Market::RebuildAllWantedJob` (queue `default`), which runs it for every player not removed, one per transaction, as `HealBanksJob` runs its operations (AD-7); the release runs the same job as a data step of its deploy. `Accounts::PlayerUnbanned`'s `Game` handler enqueues after commit `Game::Market::RefreshWantedJob` for that player.
   - A test compares `game_market_wanted` with a fresh `RefreshWanted` after every path that changes goals without `GoalRemoved`: goal completion, the season's goal removal and the custom set cascade.
   - Two queries read it, both skipping banned and deleted players and the given player, and both counting a `goal` row at every rarity and an `order` row at its `rarities` only: `WantingPlayers(card_season, except:)`, for the wanted notices' handler only, and `WantedCounts(card_ids, except: viewer)`, the distinct players per card and rarity. Pages get counts only; the player's own rows (the VOULUE tag, the market's wanted filter and its count) are read for their owner alone.
 - **Costs:** `WantingPlayers` reads the table instead of goals, custom sets and holdings; `MarketsController#wanted_card_ids` and `ListingFilters.wanted` read the viewer's own rows instead of `goal_marks`.
@@ -1196,56 +1226,68 @@ graph TD
 
 ## Stack
 
-Verified against the RubyGems and npm registries on 2026-10-02, and against the lockfiles on 2026-10-22; browser APIs (View Transitions in Turbo 8, `OffscreenCanvas` in workers) checked on 2026-10-05. If a gem lags behind Ruby 4.0 at scaffold time, fall back to Ruby 3.4.11.
+Verified against the RubyGems and npm registries on 2026-10-02, and against the lockfiles (`Gemfile.lock`, `package-lock.json`) on 2026-12-09; browser APIs (View Transitions in Turbo 8, `OffscreenCanvas` in workers) checked on 2026-10-05. If a gem lags behind Ruby 4.0 at scaffold time, fall back to Ruby 3.4.11.
 
 | Name | Version |
 | --- | --- |
-| Ruby | 4.0.7 |
-| Rails | 8.1.4 |
+| Ruby | 4.0.10 |
+| Rails | 8.1.4.1 |
 | PostgreSQL | 18 |
 | pg | 1.7.0 |
 | Node.js | 24.15.0 |
-| Puma | 8.0.2 |
-| Thruster | 0.1.27 |
+| Puma | 8.1.4 |
+| Thruster | 0.1.28 |
 | Kamal | 2.12.0 |
-| Solid Queue | 1.7.0 |
+| Solid Queue | 1.7.2 |
 | Solid Cache | 1.0.10 |
 | Solid Cable | 4.1.0 |
 | Mission Control Jobs | 1.3.1 |
 | Turbo (turbo-rails) | 2.0.23 |
 | Stimulus (stimulus-rails) | 1.3.4 |
-| ViewComponent | 4.15.0 |
+| ViewComponent | 4.25.0 |
 | Vite Rails | 3.11.1 |
-| vite-plugin-ruby | 5.2.5 |
-| Vite | 8.3.4 |
+| vite-plugin-ruby | 5.2.6 |
+| Vite | 8.4.0 |
 | TypeScript | 7.0.2 |
-| Vitest | 5.0.4 |
-| happy-dom (Vitest environment for the test of the shared server-HTML helper only) | 20.14.5 |
+| Vitest | 5.1.2 |
+| happy-dom (Vitest environment for the test of the shared server-HTML helper only) | 21.0.4 |
 | @hotwired/turbo-rails (npm) | 8.0.23 |
 | @hotwired/stimulus (npm) | 3.2.2 |
-| Capybara, selenium-webdriver (system tests) | 3.40.0, 4.51.0 |
+| Capybara, selenium-webdriver (system tests) | 3.40.0, 4.54.0 |
 | stimulus-vite-helpers | 3.1.0 |
-| dry-operation | 1.1.0 |
+| dry-operation | 1.2.0 |
 | Rails Event Store | 3.2.0 |
-| Packwerk | 3.3.1 |
-| packs-rails | 0.1.0 |
-| OmniAuth | 2.1.4 |
+| Packwerk | 3.4.0 |
+| packs-rails | 0.1.1 |
+| OmniAuth | 2.4.2 |
 | omniauth-openid | 2.0.2 |
 | omniauth-rails_csrf_protection | 2.0.1 |
 | rexml (needed by ruby-openid; Ruby 4 no longer bundles it) | 3.4.4 |
 | cgi (needed by ruby-openid for `CGI.parse`; Ruby 4 keeps only `cgi/escape`) | 0.5.2 |
 | Pundit | 2.5.2 |
 | FriendlyId | 5.7.0 |
-| Pagy | 43.6.3 |
-| Faraday | 2.14.4 |
+| Pagy | 43.8.8 |
+| Faraday | 2.15.1 |
 | faraday-retry | 2.4.0 |
 | strong_migrations | 2.8.0 |
-| i18n-tasks | 1.1.2 |
+| i18n-tasks | 1.2.1 |
 | http_accept_language | 2.1.1 |
-| sentry-rails | 7.1.0 |
+| sentry-rails | 7.3.0 |
 | rack-attack | 6.8.0 |
 | ruby-vips (libvips in the image; share preview rendering) | 2.3.0 |
-| chart.js (economy charts, AD-51; ESM with types, no date adapter on purpose; verified on npm 2026-11-10) | 4.6.1 |
+| chart.js (economy charts, AD-51; ESM with types, no date adapter on purpose; verified on npm 2026-11-10) | 4.6.2 |
+| anthropic (release note and roadmap writing) | 2.15.0 |
+| tomlrb | 3.0.0 |
+| action_push_native | 0.3.1 |
+| jwt (Clerk session token) | 3.3.2 |
+| image_processing | 2.2.2 |
+| @clerk/clerk-js (npm) | 6.48.1 |
+| @hotwired/hotwire-native-bridge (npm) | 1.2.2 |
+| sortablejs (npm) | 1.15.7 |
+| pixelcrush (npm; AD-17) | 0.2.1 |
+| @resvg/resvg-js (npm) | 2.6.2 |
+| prettier (npm) | 3.10.1 |
+| stylelint (npm) | 18.1.0 |
 
 ## Structural Seed
 
@@ -1314,13 +1356,13 @@ gameble/
       lib/            # screen modules and shared modules: filter client, tilt, motion, t(), DOM events
       images/pixel/   # exported pixel-art assets
     views/
-  app/domains/        # not an autoload root; each domain's own app/ is
+  app/domains/        # not an autoload root; each domain's own app/ is, its test/ is not
     catalog/app/      # <kind>/Catalog/...: models, queries, operations
     steam/app/        # <kind>/Steam/...: API client, import jobs, raw data, sign-in verification
-    accounts/app/     # <kind>/Accounts/...: models, operations
+    accounts/app/     # <kind>/Accounts/...: clients, events, jobs, models, operations, queries
     game/app/         # <kind>/Game/...: models, queries, operations, events, handlers, jobs, card backs
   config/locales/     # fr, en
-  test/               # Minitest, fixtures
+  test/               # Minitest, fixtures, web layer tests; a domain's tests are in its test/
 ```
 
 ## Capability → Architecture Map

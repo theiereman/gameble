@@ -1,8 +1,8 @@
 module Catalog
   module CardDetail
-    Detail = Data.define(:view, :short_description, :publisher, :store_url, :steam_reviews, :sets, :card_season_id, :card_id, :current_season)
+    Detail = Data.define(:view, :short_description, :publisher, :store_url, :reviews, :sets, :card_season_id, :card_id, :current_season)
 
-    SteamReviews = Data.define(:count, :positive_percent)
+    Reviews = Data.define(:count, :positive_percent)
 
     LATEST = "(SELECT MAX(published.number) FROM catalog_seasons published WHERE published.status = 'published')".freeze
 
@@ -23,8 +23,8 @@ module Catalog
         number, genre, review_count, rating, card_id, attack, defence = row
       view = CardView.new(id: slug, title:, publisher:, year: release_date.year, season_number:,
         rarity:, image_url:, number:, genre:, card_id:, attack:, defence:)
-      steam_reviews = review_count && SteamReviews.new(count: review_count, positive_percent: rating)
-      Detail.new(view:, short_description: description.presence, publisher:, store_url:, steam_reviews:,
+      reviews = review_count && Reviews.new(count: review_count, positive_percent: rating)
+      Detail.new(view:, short_description: description.presence, publisher:, store_url:, reviews:,
         sets: sets(id, main_theme: genre), card_season_id: id, card_id:, current_season: current)
     end
 

@@ -20,7 +20,7 @@ class FeedbacksController < ApplicationController
 
   private
     def known_feature
-      Accounts::Feedback::FEATURES.find { it == params[:feature].to_s } or raise ActiveRecord::RecordNotFound
+      Accounts::FeedbackFeatures::ALL.find { it == params[:feature].to_s } or raise ActiveRecord::RecordNotFound
     end
 
     def origin(feature)

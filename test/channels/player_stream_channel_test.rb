@@ -36,8 +36,7 @@ class PlayerStreamChannelTest < ActionCable::Channel::TestCase
 
   test "a name made before the key rotated is refused" do
     old = signed(*PlayerStream.streamables(@player, :en))
-    @player.update!(banned_at: Time.current)
-    @player.update!(banned_at: nil)
+    @player.update!(stream_key: Accounts::Player.new_stream_key)
     stub_connection current_player: @player.reload
 
     subscribe signed_stream_name: old
@@ -53,32 +52,55 @@ class PlayerStreamChannelTest < ActionCable::Channel::TestCase
     assert subscription.rejected?
   end
 
-  test "subscribing leases reachability for 45 seconds, rejecting writes nothing" do
-    stub_connection current_player: @player
-    travel_to(Time.utc(2026, 11, 16, 12)) do
-      subscribe signed_stream_name: signed(*PlayerStream.streamables(accounts_players(:moderator), :en))
-      assert_nil @player.reload.reachable_until
+  def subscribe_own(player = @player) = subscribe(signed_stream_name: signed(*PlayerStream.streamables(player, :en)))
 
-      subscribe signed_stream_name: signed(*PlayerStream.streamables(@player, :en))
-      assert_equal Time.current + 45.seconds, @player.reload.reachable_until
+  test "subscribing opens a presence leased for 5 minutes" do
+    stub_connection current_player: @player
+    travel_to(Time.utc(2026, 12, 9, 12)) do
+      assert_difference -> { Accounts::Presence.where(player_id: @player.id).count }, 1 do
+        subscribe_own
+      end
+
+      assert_equal Time.current + 5.minutes, Accounts::Presence.find_by!(player_id: @player.id).expires_at
+      assert Accounts::ReachablePlayerIds.reachable?(@player)
     end
   end
 
-  test "a 30 second timer renews the lease and leaving writes nothing" do
+  test "a rejected subscription writes nothing" do
+    stub_connection current_player: @player
+
+    assert_no_difference -> { Accounts::Presence.count } do
+      subscribe signed_stream_name: signed(*PlayerStream.streamables(accounts_players(:moderator), :en))
+    end
+    assert subscription.rejected?
+  end
+
+  test "a 2 minute timer renews the lease and leaving closes the presence" do
     stub_connection current_player: @player
     renew, options = PlayerStreamChannel.periodic_timers.sole
-    assert_equal 30.seconds, options[:every]
+    assert_equal 2.minutes, options[:every]
 
-    travel_to(Time.utc(2026, 11, 16, 12)) do
-      subscribe signed_stream_name: signed(*PlayerStream.streamables(@player, :en))
-      travel 30.seconds
+    travel_to(Time.utc(2026, 12, 9, 12)) do
+      subscribe_own
+      travel 2.minutes
       subscription.instance_exec(&renew)
-      assert_equal Time.current + 45.seconds, @player.reload.reachable_until
+      assert_equal Time.current + 5.minutes, Accounts::Presence.sole.expires_at
 
-      travel 5.seconds
-      expected = @player.reload.reachable_until
       unsubscribe
-      assert_equal expected, @player.reload.reachable_until
+      assert_equal 0, Accounts::Presence.count
+      assert_not Accounts::ReachablePlayerIds.reachable?(@player)
     end
+  end
+
+  test "closing one of two tabs keeps the player reachable" do
+    stub_connection current_player: @player
+    Accounts::OpenPresence.new.call(player_id: @player.id, token: "other-tab").value!
+    subscribe_own
+    assert_equal 2, Accounts::Presence.where(player_id: @player.id).count
+
+    unsubscribe
+
+    assert_equal [ "other-tab" ], Accounts::Presence.pluck(:token)
+    assert Accounts::ReachablePlayerIds.reachable?(@player)
   end
 end

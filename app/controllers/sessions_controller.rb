@@ -6,19 +6,14 @@ class SessionsController < ApplicationController
 
   # rack-openid relabels Steam's GET return as POST, so it carries no authenticity token.
   skip_forgery_protection only: :create
-  # OmniAuth's test mode sends the callback as a real GET, and signing in writes.
-  skip_around_action :read_only_unless_writing, only: :create
-
-  ORIGIN_PATH = %r{\A/(?:#{I18n.available_locales.join("|")})(?:/[^\\\s]*)?\z}
-  INVITE_PATH = %r{\A/(?:#{I18n.available_locales.join("|")})/invite/[1-9A-HJ-NP-Za-km-z]{24}\z}
 
   def create
     authorize :session
     link_nonce = take_steam_link_request
     return fail_sign_in("errors.steam.sign_in_failed") unless sign_in_started_in_this_browser?
 
-    result = Steam::SignInIdentity.steam_id_from(request.env["omniauth.auth"])
-    return fail_sign_in(Steam::SignInIdentity.failure_key(result.failure)) if result.failure?
+    result = Steam::ClaimedSteamId.call(request.env["omniauth.auth"])
+    return fail_sign_in(Steam::ClaimedSteamId.failure_key(result.failure)) if result.failure?
 
     steam_id = result.value!
     return fail_sign_in("errors.steam.sign_in_failed") if params.key?(:link) && !link_answered?(link_nonce)
@@ -75,7 +70,7 @@ class SessionsController < ApplicationController
     end
 
     def link_reporting_failure(steam_id)
-      Accounts::AddSteamSignIn.new.call(player: current_player, steam_id:, persona_name: persona_name_or_nil(steam_id))
+      Accounts::AddSteamSignIn.new.call(player: current_player, steam_id:, persona_name: Steam::PersonaName.call(steam_id))
     rescue StandardError => error
       Rails.error.report(error)
       nil
@@ -87,20 +82,7 @@ class SessionsController < ApplicationController
     end
 
     def sign_in_reporting_failure(steam_id)
-      Accounts::SignIn.new.call(steam_id:, persona_name: persona_name_or_nil(steam_id))
-    rescue StandardError => error
-      Rails.error.report(error)
-      nil
-    end
-
-    def persona_name_or_nil(steam_id)
-      Steam::WebApi.new.get_player_summary(steamid: steam_id)
-    rescue Steam::WebApi::BrokenKey => error
-      Rails.error.report(error)
-      nil
-    rescue Steam::WebApi::Error => error
-      Rails.logger.warn("Steam persona name not read at sign-in: #{error.message}")
-      nil
+      Accounts::SignIn.new.call(steam_id:, persona_name: Steam::PersonaName.call(steam_id))
     rescue StandardError => error
       Rails.error.report(error)
       nil
@@ -132,8 +114,7 @@ class SessionsController < ApplicationController
     end
 
     def invite_origin
-      origin = origin_path
-      origin if origin && INVITE_PATH.match?(origin)
+      invite_target(origin_path)
     end
 
     def native_sign_in_origin
@@ -146,10 +127,6 @@ class SessionsController < ApplicationController
     end
 
     def origin_path
-      origin = request.env["omniauth.origin"] || params[:origin]
-      return nil unless origin.is_a?(String)
-
-      path = origin.split(/[?#]/, 2).first
-      path if ORIGIN_PATH.match?(path)
+      safe_origin_path(request.env["omniauth.origin"] || params[:origin])
     end
 end

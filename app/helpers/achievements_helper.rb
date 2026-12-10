@@ -29,8 +29,7 @@ module AchievementsHelper
     profile_visits_10: "showcase", profile_visits_50: "showcase", profile_visits_100: "showcase",
     first_dispute_settled_amicably: "blades", competitive_advantage_observed: "flag", dominant_position: "tower",
     abuse_of_dominant_position: "crown", de_facto_monopoly: "briefcase", valuation_error: "outlier",
-    merger_by_absorption: "takeover", settled_at_the_margin: "gavel", client_base_diversification: "fan",
-    certified_versatility: "set"
+    merger_by_absorption: "takeover", settled_at_the_margin: "gavel", client_base_diversification: "fan"
   }.freeze
 
   def achievement_icon(tile)
@@ -39,7 +38,7 @@ module AchievementsHelper
   end
 
   def achievement_back_reward(tile)
-    back = Game::CardBacks.for_achievement(tile.key)
+    back = Game::CardBackCatalog.for_achievement(tile.key)
     return unless back
 
     image = image_tag(vite_asset_path("images/pixel/#{back.asset}-xs.png"), alt: "", width: 25, height: 38, class: "achievement__back-image")
@@ -47,7 +46,7 @@ module AchievementsHelper
   end
 
   def achievement_avatar_reward(tile)
-    avatar = Game::Avatars.for_achievement(tile.key)
+    avatar = Game::AvatarCatalog.for_achievement(tile.key)
     return unless avatar
 
     image = pixel_icon(avatar.icon, class: "achievement__avatar-image")

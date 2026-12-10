@@ -47,7 +47,7 @@ module Game
 
       items = TradeItem.where(trade_id: trades.map(&:id)).order(:card_season_id).group_by(&:trade_id)
       others = trades.map { |trade| other_id(trade, player) }.uniq
-      friends = Accounts::Player.where(id: others, banned_at: nil).index_by(&:id)
+      friends = Accounts::PlayerDirectory.call.where(id: others, banned_at: nil).index_by(&:id)
       titles = ActiveProfileTitle.for_players([ player, *friends.values ])
       duels = TradeDuels.for(player, trades)
 

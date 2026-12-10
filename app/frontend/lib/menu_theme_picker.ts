@@ -1,3 +1,5 @@
+import { postJson } from "./request"
+
 export const DEFAULT_THEME = "default"
 
 export function tileKey(theme: string | null): string {
@@ -37,16 +39,8 @@ export async function sendChoice({
   csrfToken,
   fetch: send = globalThis.fetch,
 }: SendChoice): Promise<ChoiceResult> {
-  const headers: Record<string, string> = { "Content-Type": "application/json", Accept: "application/json" }
-  if (csrfToken) headers["X-CSRF-Token"] = csrfToken
-
   try {
-    const response = await send(url, {
-      method: "PATCH",
-      headers,
-      body: JSON.stringify({ theme }),
-      credentials: "same-origin",
-    })
+    const response = await postJson(url, { theme }, { method: "PATCH", token: csrfToken, fetch: send })
     const body: unknown = await response.json()
     if (!isRecord(body)) return { kind: "failed" }
     return response.ok ? choice(body) : refusal(body)

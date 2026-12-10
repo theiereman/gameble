@@ -15,8 +15,6 @@ import {
   phoneSwell,
   pileDepth,
   pileOrder,
-  pilePose,
-  pileTransform,
   swipeStores,
 } from "./booster_motion"
 

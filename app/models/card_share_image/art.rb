@@ -24,7 +24,7 @@ module CardShareImage
 
     def self.steam_image?(url)
       uri = URI.parse(url.to_s)
-      Steam::Cdn::IMAGE_SOURCES.any? do |source|
+      Steam::ImageSources.call.any? do |source|
         scheme, host = source.split("://", 2)
         uri.scheme == scheme && uri.host.present? && host_matches?(uri.host, host)
       end

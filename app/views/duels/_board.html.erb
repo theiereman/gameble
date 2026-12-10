@@ -44,7 +44,7 @@
         <% if board.exposed?(board.mine) %>
           <p class="duel-exposed duel-exposed--mine" data-side="mine" data-index="x"><span class="duel-exposed__label"><%= t("duels.shooting.exposed") %></span></p>
         <% else %>
-          <p class="duel-side__heading"><%= t("duels.shooting.lineup.mine_heading") %></p>
+          <p class="duel-side__heading kicker"><%= t("duels.shooting.lineup.mine_heading") %></p>
           <%= render "duels/lineup", side: board.mine, owner: :mine, draggable: board.my_turn? %>
         <% end %>
         <%= render "duels/side_life", side: board.mine, name: t("duels.shooting.you"), owner: :mine %>
@@ -66,8 +66,8 @@
                 <span class="duel-phone-only"><%= t("duels.shooting.seum_toggle", points: Game::DuelRules.shooting::SEUM_POINTS) %></span>
               </label>
             <% end %>
-            <button type="button" class="button button--secondary duel-shoot__cancel" data-action="duel#cancel"><%= t("duels.shooting.cancel") %></button>
-            <button type="submit" class="button button--primary duel-shoot__fire" data-duel-target="shoot" data-rest="<%= t("duels.shooting.shoot") %>" disabled><%= t("duels.shooting.shoot") %></button>
+            <%= render ButtonComponent.new(variant: :secondary, class: "duel-shoot__cancel", data: { action: "duel#cancel" }) do %><%= t("duels.shooting.cancel") %><% end %>
+            <%= render ButtonComponent.new(type: :submit, disabled: true, class: "duel-shoot__fire", data: { duel_target: "shoot", rest: t("duels.shooting.shoot") }) do %><%= t("duels.shooting.shoot") %><% end %>
           <% end %>
           <%= form_with url: duel_passes_path(token: board.token), class: "duel-pass" do |form| %>
             <%= form.hidden_field :move_number, value: view.move_number %>

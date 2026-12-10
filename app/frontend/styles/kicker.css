@@ -1,0 +1,7 @@
+/* The one section title: a heading above or inside a panel. Layout (margin, display) stays with the screen's own class. */
+.kicker {
+  color: var(--color-accent);
+  font: var(--font-kicker);
+  letter-spacing: var(--tracking-kicker);
+  text-transform: uppercase;
+}

@@ -6,7 +6,7 @@
     <% choice = board.period == :week ? :week : :season %>
     <% mine = viewer && board.rows.any? { it.player == viewer } %>
     <%= render PanelComponent.new(tag: :section, class: "pioneer-board", aria: { labelledby: heading_id }) do %>
-      <h2 id="<%= heading_id %>" class="pioneer-board__title">
+      <h2 id="<%= heading_id %>" class="pioneer-board__title kicker">
         <%= t("pioneer_rankings.boards.title", period: t("pioneer_rankings.periods.#{board.period}")) %>
       </h2>
       <% if board.rows.empty? %>
@@ -33,7 +33,7 @@
   <% unless viewer %>
     <p class="pioneer-boards__visitor">
       <span><%= t("pioneer_rankings.visitor") %></span>
-      <%= sign_in_button t("shell.top_bar.sign_in"), origin: request.path, class: "button button--primary" %>
+      <%= render ButtonComponent.new(href: sign_in_path(origin: request.path)) do %><%= t("shell.top_bar.sign_in") %><% end %>
     </p>
   <% end %>
 </div>

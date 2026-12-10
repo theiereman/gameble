@@ -3,9 +3,9 @@ module FortunesHelper
     index.positive? ? "+#{index}" : index.to_s
   end
 
-  def fortune_label_title(index) = t("fortunes.labels.#{Game::FortuneIndex.label(index)}.title")
+  def fortune_label_title(index) = t("fortunes.labels.#{Game::FortuneScale.label(index)}.title")
 
-  def fortune_label_text(index) = t("fortunes.labels.#{Game::FortuneIndex.label(index)}.text")
+  def fortune_label_text(index) = t("fortunes.labels.#{Game::FortuneScale.label(index)}.text")
 
   def fortune_index_tone(index)
     if index.positive? then "fortune-index--up"

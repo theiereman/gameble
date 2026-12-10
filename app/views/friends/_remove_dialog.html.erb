@@ -5,7 +5,7 @@
   <%= render PanelComponent.new(brackets: true, class: "modal__panel") do %>
     <span class="modal__handle" aria-hidden="true"></span>
     <div class="modal__head">
-      <p id="<%= dialog_id %>-title" class="modal__title"><%= t(".title", name:) %></p>
+      <p id="<%= dialog_id %>-title" class="modal__title kicker"><%= t(".title", name:) %></p>
       <button type="button" class="modal__close" aria-label="<%= t(".close") %>" data-action="dialog#close">
         <%= pixel_icon("close", class: "modal__close-icon") %>
       </button>
@@ -18,8 +18,8 @@
         <% end %>
       </div>
       <div class="remove-friend-dialog__actions">
-        <%= tag.button t(".confirm"), type: :submit, class: "button button--primary" %>
-        <%= tag.button t(".cancel"), type: :button, class: "button button--secondary", data: { action: "dialog#close" } %>
+        <%= render ButtonComponent.new(type: :submit) do %><%= t(".confirm") %><% end %>
+        <%= render ButtonComponent.new(variant: :secondary, data: { action: "dialog#close" }) do %><%= t(".cancel") %><% end %>
       </div>
     <% end %>
   <% end %>

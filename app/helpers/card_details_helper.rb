@@ -30,7 +30,7 @@ module CardDetailsHelper
     url
   end
 
-  def card_detail_steam_reviews(reviews)
+  def card_detail_reviews(reviews)
     t("card_details.steam_reviews", count: reviews.count, reviews: number_with_delimiter(reviews.count),
       percent: number_to_percentage(reviews.positive_percent.floor, precision: 0))
   end

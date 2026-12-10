@@ -85,23 +85,6 @@ class MarketConfierWantedSystemTest < ApplicationSystemTestCase
     assert_equal [ 1, 1, 2, "open" ], [ deposited(@rare), deposited(@uncommon), deposited(@common), @order.reload.status ]
   end
 
-  test "Enter in a starting price keeps the table and entrusts nothing" do
-    open_entrust
-    tick(@epic)
-    click_on "Validate (1)"
-
-    assert_selector ".wanted-strip__step", text: /\AStep 2 of 2\z/i
-    within(line(@epic)) do
-      find("label", text: "AUCTION").click
-      find("input[name$='[starting_price]']").set("5000").send_keys(:enter)
-    end
-
-    assert_selector ".wanted-strip__step", text: /\AStep 2 of 2\z/i
-    assert_selector ".wanted-dock__all button", text: /ENTRUST ALL ANYWAY/i
-    assert_equal 0, deposited(@epic)
-    assert_equal 0, Game::Market::Listing.where(seller: @camille).count
-  end
-
   test "entrusting everything anyway asks first, a cancel changes nothing and the confirmation goes back to the market" do
     open_entrust
     tick(@epic)

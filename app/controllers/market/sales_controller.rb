@@ -5,6 +5,7 @@ module Market
     include DeckHoldingLoading
 
     throttle_player to: 10, only: :create, path: -> { new_market_sale_path }, alert: "market.sales.create.throttled"
+    throttle_player to: 240, only: :preview, path: -> { new_market_sale_path }, alert: "market.sales.create.throttled"
 
     def new
       authorize %i[market sale], :new?
@@ -16,6 +17,14 @@ module Market
         format.html
         format.turbo_stream
       end
+    end
+
+    # The figures under a typed starting price, read from the settings in force and the orders the auction would convert.
+    def preview
+      authorize %i[market sale], :preview?
+      @settings = Game::Market::CurrentSettings.call
+      @open = @settings&.open.present?
+      render json: figures_for(order_prices([ params[:ref].to_s ]).values.first, params[:starting_price]).to_h
     end
 
     def create
@@ -32,6 +41,15 @@ module Market
     end
 
     private
+      def figures_for(order_prices, typed_start)
+        return Game::Market::SalePreview::EMPTY unless @settings
+
+        Game::Market::SalePreview.call(starting_price: Game::Market::TypedAmount.price(typed_start), settings: @settings, order_prices: order_prices.to_a)
+      end
+
+      def sale_figures = figures_for(@order_prices[@chosen_ref], @values[:start])
+      helper_method :sale_figures
+
       # A form posted through Turbo follows its redirect here still preferring a stream; only the grid's next page is answered with one.
       def redirect_followed_by_turbo? = request.format.turbo_stream? && params[:page].blank?
 
@@ -111,16 +129,9 @@ module Market
         ids.transform_values { found[it] }.compact
       end
 
-      # The start the seller has not typed: the lowest eligible order's price, raised to the edition's minimum, which turns every order into a bid.
+      # The start the seller has not typed: the one an untouched form carries.
       def fill_start(typed)
-        @values[:start] = typed.presence || lowest_order_start.to_s
-      end
-
-      def lowest_order_start
-        lowest = @order_prices[@chosen_ref]&.last
-        return unless lowest
-
-        [ lowest, @settings.minimum_price(@chosen_copy.card.rarity.to_sym) ].max
+        @values[:start] = typed.presence || Game::Market::SalePreview.prefilled_start(@order_prices.fetch(@chosen_ref, []), @settings.minimum_price(@chosen_copy.card.rarity.to_sym)).to_s
       end
 
       def asked_card_slug(slug)
@@ -153,7 +164,7 @@ module Market
         @refusal = Game::Market::ListCard.failure_message(code, **refusal_values(code))
         @signed_out = code == :player_required
         status = @signed_out ? :unauthorized : :unprocessable_content
-        return render(json: { error: { message: @refusal } }, status:) if request.format.json?
+        return render(json: { error: { code:, message: @refusal } }, status:) if request.format.json?
 
         render :new, status:
       end

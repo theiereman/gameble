@@ -1,7 +1,6 @@
-export const LEGACY_SEEN_KEY = "gameble:bell-seen"
-export const READ_KEYS_PER_POST = 100
+import { postJson } from "./request"
 
-export type BellStorage = Pick<Storage, "getItem" | "removeItem">
+export const READ_KEYS_PER_POST = 100
 
 export type BellLine = { key: string; path?: string; lasting: boolean; read: boolean }
 
@@ -26,31 +25,6 @@ export function keysToSend(keys: string[], lines: BellLine[], readHere: Set<stri
   return [...new Set(keys)].filter((key) => key && !readOnServer.has(key) && !readHere.has(key))
 }
 
-export function legacyStorageKey(owner: string): string {
-  return `${LEGACY_SEEN_KEY}:${owner}`
-}
-
-export function takeLegacySeen(storage: BellStorage | null, owner: string): string[] {
-  try {
-    const raw = storage?.getItem(legacyStorageKey(owner))
-    if (raw == null) return []
-    storage?.removeItem(legacyStorageKey(owner))
-    const stored: unknown = JSON.parse(raw)
-    if (!Array.isArray(stored)) return []
-    return stored.filter((key): key is string => typeof key === "string" && key !== "").slice(-READ_KEYS_PER_POST)
-  } catch {
-    return []
-  }
-}
-
-export function bellStorage(): BellStorage | null {
-  try {
-    return window.localStorage
-  } catch {
-    return null
-  }
-}
-
 export type SendRead = {
   url: string
   keys: string[]
@@ -61,16 +35,12 @@ export type SendRead = {
 export async function sendRead({ url, keys, csrfToken, fetch: send = globalThis.fetch }: SendRead): Promise<boolean> {
   if (keys.length === 0) return true
 
-  const headers: Record<string, string> = { Accept: "application/json", "Content-Type": "application/json" }
-  if (csrfToken) headers["X-CSRF-Token"] = csrfToken
   try {
-    const response = await send(url, {
-      method: "POST",
-      headers,
-      credentials: "same-origin",
-      keepalive: true,
-      body: JSON.stringify({ keys: keys.slice(-READ_KEYS_PER_POST) }),
-    })
+    const response = await postJson(
+      url,
+      { keys: keys.slice(-READ_KEYS_PER_POST) },
+      { token: csrfToken, keepalive: true, fetch: send },
+    )
     return response.ok
   } catch {
     return false

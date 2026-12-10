@@ -1,7 +1,7 @@
 <%# locals: (editor:) %>
 <%= render PanelComponent.new(tag: :section, class: "deck-formation", aria: { labelledby: "deck-formation-heading" }) do %>
   <div class="deck-formation__head">
-    <h2 id="deck-formation-heading" class="deck-editor__label"><%= t("decks.editor.deck") %></h2>
+    <h2 id="deck-formation-heading" class="deck-editor__label kicker"><%= t("decks.editor.deck") %></h2>
     <p class="deck-formation__count" data-sheet="count"></p>
   </div>
   <div class="deck-formation__budget">

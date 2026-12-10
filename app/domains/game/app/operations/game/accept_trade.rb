@@ -17,7 +17,7 @@ module Game
         step current_terms(trade, revision)
         now = Time.current
         step not_expired(trade, now)
-        step friends(player, Accounts::Player.find(trade.proposer_id))
+        step friends(player, Accounts::PlayerDirectory.call.find(trade.proposer_id))
         offer = side_of(trade, "offer")
         request = side_of(trade, "request")
         step no_empty_side(offer, request)
@@ -45,14 +45,14 @@ module Game
 
     def receive_allocations(trade, season)
       [ trade.low_player_id, trade.high_player_id ].each do |player_id|
-        step ReceiveSeasonAllocation.new.call(player: Accounts::Player.find(player_id), season:)
+        step ReceiveSeasonAllocation.new.call(player: Accounts::PlayerDirectory.call.find(player_id), season:)
       end
       Success()
     end
 
     def lock_holdings(trade, offer, request)
       cards = (offer.keys | request.keys).sort
-      [ trade.low_player_id, trade.high_player_id ].to_h { |player_id| [ player_id, TradeLocks.holdings(player_id, cards) ] }
+      [ trade.low_player_id, trade.high_player_id ].to_h { |player_id| [ player_id, LockedHoldings.of(player_id, cards) ] }
     end
 
     def tiers_reached(trade, offer, request, season, now)

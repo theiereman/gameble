@@ -6,7 +6,7 @@
     <% %w[artists narrators developers].each do |role| %>
       <li class="landing-role">
         <%= render PanelComponent.new(class: "landing-role__panel") do %>
-          <p class="landing-kicker">
+          <p class="landing-kicker kicker">
             <span class="landing-light" aria-hidden="true"></span>
             <span><%= t("landings.show.open_source.open_role") %></span>
           </p>

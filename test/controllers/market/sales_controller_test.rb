@@ -108,6 +108,7 @@ class Market::SalesControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :unprocessable_content
     assert_equal "The market sells Rare cards and above. Entrust this card or trade it with a friend.", response.parsed_body.dig("error", "message")
+    assert_predicate response.parsed_body.dig("error", "code"), :present?
   end
 
   test "the direct sale to an order has no address" do
@@ -731,7 +732,12 @@ class Market::SalesControllerTest < ActionDispatch::IntegrationTest
     hold(@player, @epic.id, 2)
     sign_in(@player)
 
+    get new_market_sale_path(locale: :en, ref: ref(@rare))
+    assert_html_fixture "sale_form", "form#listing-form"
+    assert_html_fixture "sale_filter", "form#sale-filter"
+
     get new_market_sale_path(locale: :en, ref: ref(@rare), filter: { query: "", doubles: "1" })
+    assert_html_fixture "sale_results_filtered", "turbo-frame#sale-results"
 
     assert_select "[role=option]", 1
     assert_select "[role=option][data-ref=?]", ref(@epic)
@@ -758,7 +764,7 @@ class Market::SalesControllerTest < ActionDispatch::IntegrationTest
     order!(player, card, price)
   end
 
-  test "an edition with orders says how many wait, prefills the start at the lowest, and carries every price in its cell and its template" do
+  test "an edition with orders says how many wait, prefills the start at the lowest, and carries the prefilled start in its cell and every price in its template" do
     hold(@player, @rare.id, 1)
     hold(@player, @epic.id, 1)
     order = buyer_order(900, card: @rare)
@@ -769,8 +775,8 @@ class Market::SalesControllerTest < ActionDispatch::IntegrationTest
 
     assert_select ".sale-orders-slot[data-ref=?] .sale-orders", ref(@rare), text: /2 buy orders, the best at 900/
     assert_select "#sale-start[value=?]", "700"
-    assert_select "[role=option][data-ref=?][data-orders=?]", ref(@rare), "900,700"
-    assert_select "[role=option][data-ref=?][data-orders='']", ref(@epic)
+    assert_select "[role=option][data-ref=?][data-start=?]", ref(@rare), "700"
+    assert_select "[role=option][data-ref=?][data-start='']", ref(@epic)
     assert_select "template[data-listing-form-target=ordersTemplate][data-ref=?] .sale-orders", ref(@rare)
     assert_select "template[data-listing-form-target=ordersTemplate][data-ref=?]", ref(@epic), false
     assert_select "button[name=order]", false
@@ -830,7 +836,7 @@ class Market::SalesControllerTest < ActionDispatch::IntegrationTest
     get new_market_sale_path(locale: :en, ref: ref(@rare))
 
     assert_select ".sale-orders-slot", false
-    assert_select "[data-orders='']"
+    assert_select "[role=option][data-start='']"
   end
 
   def wanted_by_goal(card_season, *players)
@@ -893,6 +899,34 @@ class Market::SalesControllerTest < ActionDispatch::IntegrationTest
   end
 
   private
+
+  test "the preview sends the commission, the amount received and the opening over the edition's orders" do
+    hold(@player, @rare.id, 1)
+    buyer_order(900, card: @rare)
+    buyer_order(700, card: @rare, player: accounts_players(:administrator))
+    sign_in(@player)
+
+    assert_no_difference [ -> { Game::Market::Listing.count }, -> { Game::Market::LedgerEntry.count } ] do
+      get market_sale_preview_path(locale: :en), params: { ref: ref(@rare), starting_price: "1 000" }
+    end
+
+    assert_response :success
+    commission = Game::Market::AuctionMath.commission(1_000, @settings.commission_basis_points)
+    assert_equal({ "commission" => commission, "received" => 1_000 - commission, "opening" => nil, "left" => [ 900, 700 ] }, response.parsed_body)
+  end
+
+  test "the preview has no figure for a start that is not a price" do
+    sign_in(@player)
+    get market_sale_preview_path(locale: :en), params: { ref: ref(@rare), starting_price: "abc" }
+
+    assert_equal({ "commission" => nil, "received" => nil, "opening" => nil, "left" => [] }, response.parsed_body)
+  end
+
+  test "a visitor gets no preview" do
+    get market_sale_preview_path(locale: :en), params: { ref: ref(@rare), starting_price: "700" }
+
+    assert_response :unauthorized
+  end
 
   def number_orders_far_from_page_numbers
     Game::Market::Order.connection.execute("SELECT setval(pg_get_serial_sequence('game_market_orders', 'id'), 900000000)")

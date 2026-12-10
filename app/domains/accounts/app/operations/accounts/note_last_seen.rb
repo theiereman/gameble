@@ -2,6 +2,8 @@ module Accounts
   class NoteLastSeen < ApplicationOperation
     THROTTLE = 1.minute
 
+    def self.later(player_id, at) = NoteLastSeenJob.perform_later(player_id, at)
+
     def call(player_id:, at:)
       at = step check_time(at)
 

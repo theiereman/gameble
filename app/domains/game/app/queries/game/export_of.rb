@@ -1,5 +1,6 @@
 module Game
   module ExportOf
+    SlotRow = Data.define(:kind, :bought)
     HeldCard = Data.define(:card_season_id, :quantity, :last_gained_at)
     ShowcaseCard = Data.define(:card_season_id, :position)
     PackRow = Data.define(:token, :kind, :season_number, :card_back, :card_back_season, :available_at, :opened_at, :reveal_mode, :card_season_ids)
@@ -39,7 +40,7 @@ module Game
     Markers = Data.define(:profiles_viewed, :profile_visits, :goals_completed, :source_code_opened_at, :support_opened_at, :code_contribution_at, :discord_member_at, :supporter_at)
 
     Result = Data.define(:friend_code, :held_cards, :showcase, :packs, :daily_bonus_days, :goal_reward_weeks, :contributions,
-      :set_tiers, :discoveries, :feed_entries, :reactions, :unlocks, :card_backs, :menu_theme, :friend_count, :invitations, :trades, :custom_sets, :steam_library, :goals, :markers, :decks, :duels, :ongoing_duels, :market) do
+      :set_tiers, :discoveries, :feed_entries, :reactions, :unlocks, :card_backs, :menu_theme, :friend_count, :invitations, :trades, :custom_sets, :steam_library, :goals, :markers, :decks, :duels, :ongoing_duels, :market, :bought_slots) do
       def card_season_ids
         (held_cards.map(&:card_season_id) + showcase.map(&:card_season_id) + packs.flat_map(&:card_season_ids) + discoveries.map(&:card_season_id) +
           feed_entries.filter_map(&:card_season_id) + trades.flat_map { |trade| trade.offered.map(&:card_season_id) } + decks.flat_map(&:card_season_ids) + duels.flat_map(&:card_season_ids) + ongoing_duels.flat_map(&:card_season_ids) +
@@ -77,9 +78,12 @@ module Game
         decks: decks(player),
         duels: duels(player),
         ongoing_duels: ongoing_duels(player),
-        market: Market::ExportOf.call(player)
+        market: MarketPort.export_of(player),
+        bought_slots: bought_slots(player)
       )
     end
+
+    def self.bought_slots(player) = CapacitySlot.where(player_id: player.id).order(:kind).pluck(:kind, :bought).map { SlotRow.new(*it) }
 
     def self.held_cards(player)
       Holding.where(player_id: player.id).where(Holding.arel_table[:quantity].gt(0)).order(:card_season_id)
@@ -95,7 +99,7 @@ module Game
     def self.packs(player)
       rows = Pack.where(player_id: player.id).order(:available_at, :id)
         .pluck(:token, :kind, :season_id, :card_back, :card_back_season, :available_at, :opened_at, :reveal_mode, :card_season_ids)
-      numbers = Catalog::Season.where(id: rows.map { it[2] }.uniq).pluck(:id, :number).to_h
+      numbers = Catalog::SeasonFacts.call.where(id: rows.map { it[2] }.uniq).pluck(:id, :number).to_h
       rows.map do |token, kind, season_id, card_back, card_back_season, available_at, opened_at, reveal_mode, card_season_ids|
         unopened = opened_at.nil?
         PackRow.new(token:, kind:, season_number: numbers[season_id], available_at:, opened_at:, reveal_mode: unopened ? nil : reveal_mode,
@@ -142,8 +146,8 @@ module Game
     def self.set_refs(set_ids)
       return {} if set_ids.empty?
 
-      Catalog::Set.where(id: set_ids.uniq).joins(:season).pluck(:id, "catalog_seasons.number", :kind, :key)
-        .to_h { |id, season_number, kind, key| [ id, SetRef.new(season_number:, kind:, key:) ] }
+      Catalog::SetFacts.call.with_season_number.where(id: set_ids.uniq)
+        .to_h { |set| [ set.id, SetRef.new(season_number: set.season_number, kind: set.kind, key: set.key) ] }
     end
 
     def self.trades(player, now)
@@ -245,6 +249,6 @@ module Game
         opponent_automatic: round[:"#{theirs}_automatic"])
     end
 
-    private_class_method :duel_row, :duel_round, :markers, :held_cards, :showcase, :packs, :set_tiers, :card_backs, :feed_entries, :reactions, :set_refs, :trades, :custom_sets, :steam_library, :goals, :decks, :duels, :ongoing_duels, :ongoing_duel, :stakes, :duel_shot
+    private_class_method :duel_row, :duel_round, :markers, :held_cards, :bought_slots, :showcase, :packs, :set_tiers, :card_backs, :feed_entries, :reactions, :set_refs, :trades, :custom_sets, :steam_library, :goals, :decks, :duels, :ongoing_duels, :ongoing_duel, :stakes, :duel_shot
   end
 end

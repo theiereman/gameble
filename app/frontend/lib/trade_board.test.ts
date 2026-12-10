@@ -21,7 +21,6 @@ import {
   openPicker,
   pickerView,
   place,
-  remove,
   removeLine,
   restore,
   sendable,

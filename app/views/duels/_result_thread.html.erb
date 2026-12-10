@@ -6,7 +6,7 @@
 <%= render PanelComponent.new(tag: :section, class: "duel-thread", aria: { labelledby: "duel-thread-heading" }) do %>
   <details class="duel-thread__fold" open>
     <summary class="duel-thread__head">
-      <h3 id="duel-thread-heading" class="duel-thread__heading"><%= t("duels.shooting.result.thread", count: shots.size) %></h3>
+      <h3 id="duel-thread-heading" class="duel-thread__heading kicker"><%= t("duels.shooting.result.thread", count: shots.size) %></h3>
       <p class="duel-thread__legend" aria-hidden="true">
         <span data-owner="mine"><i></i><%= t("duels.shooting.result.legend.mine") %></span>
         <span data-owner="theirs"><i></i><%= t("duels.shooting.result.legend.theirs", name:) %></span>

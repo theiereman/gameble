@@ -25,3 +25,8 @@
     --space-stack-page: var(--space-6);
   }
 }
+
+/* A word shown in capitals while its text stays as written. */
+.uppercase {
+  text-transform: uppercase;
+}

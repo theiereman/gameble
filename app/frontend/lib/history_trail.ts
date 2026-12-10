@@ -1,3 +1,5 @@
+import { sessionStore } from "./storage"
+
 export const TRAIL_KEY = "gameble:history-trail"
 export const TRAIL_SPAN = 100
 export const ROUTED_LOCALES = ["en", "fr"]
@@ -111,11 +113,7 @@ export function previousScreen(
 }
 
 export function sessionTrailStorage(): TrailStorage | null {
-  try {
-    return window.sessionStorage
-  } catch {
-    return null
-  }
+  return sessionStore()
 }
 
 export function currentIndex(): number {

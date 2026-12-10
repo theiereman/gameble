@@ -164,10 +164,6 @@
 
 .me-sheet__heading {
   margin: 0 0 calc(-1 * var(--space-3));
-  color: var(--color-accent);
-  font: var(--font-kicker);
-  letter-spacing: var(--tracking-kicker);
-  text-transform: uppercase;
 }
 
 .me-sheet__link {

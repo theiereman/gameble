@@ -16,7 +16,7 @@ module Game
         step closable(trade, now)
         step EndTradeChallenge.new.call(player:, trade:)
         offer = side_of(trade, "offer")
-        release(offer, TradeLocks.holdings(trade.proposer_id, offer.keys), now)
+        release(offer, LockedHoldings.of(trade.proposer_id, offer.keys), now)
         trade.update!(status: self.class::STATUS, closed_at: now)
         step publish(self.class::EVENT.new(data: { trade_id: trade.id, proposer_id: trade.proposer_id, recipient_id: trade.recipient_id }),
           stream_name: stream_name(trade.proposer_id))

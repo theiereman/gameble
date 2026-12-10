@@ -1,0 +1,173 @@
+<form class="filters market-filters" data-controller="collection-filters" data-turbo-frame="collection-results" data-action="input-&gt;collection-filters#typed compositionend-&gt;collection-filters#typed change-&gt;collection-filters#changed submit-&gt;collection-filters#submitted turbo:frame-load-&gt;collection-filters#setsLoaded turbo:frame-load@document-&gt;collection-filters#resultsLoaded" role="search" action="/en/market" accept-charset="UTF-8" method="get">
+  <input type="hidden" name="sort" value="ending">
+  <div class="filters__search">
+    <label class="visually-hidden" for="market-search">Search a game</label>
+    <input type="search" name="q" id="market-search" value="" class="filters__search-field" autocomplete="off" maxlength="100" placeholder="Search a game" data-collection-filters-target="search">
+  </div>
+  <ul class="filter-row" aria-label="Filters">
+      <li>
+        <a href="#filters-rarity" aria-haspopup="dialog" aria-controls="filters-rarity" data-bottom-sheet-opens="filters-rarity" class="filter-chip filter-row__pastille">
+          <span class="filter-chip__text">
+            Rarity
+            <span class="filter-row__count" data-collection-filters-target="pastilleCount" data-groups="rarity" hidden=""><span class="visually-hidden">Active filters:</span> <span data-pastille-number="">0</span></span>
+          </span>
+</a>      </li>
+      <li>
+        <a href="#filters-price" aria-haspopup="dialog" aria-controls="filters-price" data-bottom-sheet-opens="filters-price" class="filter-chip filter-row__pastille">
+          <span class="filter-chip__text">
+            Price
+            <span class="filter-row__count" data-collection-filters-target="pastilleCount" data-groups="price" hidden=""><span class="visually-hidden">Active filters:</span> <span data-pastille-number="">0</span></span>
+          </span>
+</a>      </li>
+      <li>
+        <a href="#filters-more" aria-haspopup="dialog" aria-controls="filters-more" data-bottom-sheet-opens="filters-more" class="filter-chip filter-row__pastille">
+          <span class="filter-chip__text">
+            More
+            <span class="filter-row__count" data-collection-filters-target="pastilleCount" data-groups="sets genre season mine" hidden=""><span class="visually-hidden">Active filters:</span> <span data-pastille-number="">0</span></span>
+          </span>
+</a>      </li>
+  </ul>
+    <dialog id="filters-rarity" class="modal bottom-sheet" aria-labelledby="filters-rarity-title" data-controller="bottom-sheet" data-action="click@document-&gt;bottom-sheet#openFrom click-&gt;bottom-sheet#closeOnScrim keydown-&gt;bottom-sheet#keydown pointermove-&gt;bottom-sheet#move pointerup-&gt;bottom-sheet#release pointercancel-&gt;bottom-sheet#cancelDrag">
+  <div class="panel panel--brackets modal__panel bottom-sheet__panel" data-bottom-sheet-target="panel">
+    <div class="bottom-sheet__grip" data-action="pointerdown-&gt;bottom-sheet#grab">
+      <span class="modal__handle" aria-hidden="true"></span>
+      <div class="modal__head">
+        <p id="filters-rarity-title" class="modal__title kicker">Rarity</p>
+        <button type="button" class="modal__close" aria-label="Close" data-bottom-sheet-target="close" data-action="bottom-sheet#close">
+          <svg class="pixel-icon modal__close-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 7" width="14" height="14" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM5 1h1v1h-1zM2 2h1v1h-1zM4 2h1v1h-1zM3 3h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM1 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM6 6h1v1h-1z"></path></svg>
+        </button>
+      </div>
+    </div>
+    <div class="bottom-sheet__body" data-bottom-sheet-target="body">
+      <div class="filter-sheet">
+          <fieldset class="filters__group" data-collection-filters-target="group" data-group="rarity">
+  <legend class="filters__legend kicker visually-hidden">Rarity</legend>
+    <label class="filter-chip">
+      <input type="checkbox" name="rarity[]" value="common" class="filter-chip__box">
+      <span class="filter-chip__text">Common</span>
+    </label>
+    <label class="filter-chip">
+      <input type="checkbox" name="rarity[]" value="uncommon" class="filter-chip__box">
+      <span class="filter-chip__text">Uncommon</span>
+    </label>
+    <label class="filter-chip">
+      <input type="checkbox" name="rarity[]" value="rare" class="filter-chip__box">
+      <span class="filter-chip__text">Rare</span>
+    </label>
+    <label class="filter-chip">
+      <input type="checkbox" name="rarity[]" value="epic" class="filter-chip__box">
+      <span class="filter-chip__text">Epic</span>
+    </label>
+    <label class="filter-chip">
+      <input type="checkbox" name="rarity[]" value="legendary" class="filter-chip__box">
+      <span class="filter-chip__text">Legendary</span>
+    </label>
+</fieldset>
+
+        <p class="filter-sheet__status" role="status" data-collection-filters-target="sheetStatus">3 listings</p>
+      </div>
+</div>
+</div>
+</dialog>
+    <dialog id="filters-price" class="modal bottom-sheet" aria-labelledby="filters-price-title" data-controller="bottom-sheet" data-action="click@document-&gt;bottom-sheet#openFrom click-&gt;bottom-sheet#closeOnScrim keydown-&gt;bottom-sheet#keydown pointermove-&gt;bottom-sheet#move pointerup-&gt;bottom-sheet#release pointercancel-&gt;bottom-sheet#cancelDrag">
+  <div class="panel panel--brackets modal__panel bottom-sheet__panel" data-bottom-sheet-target="panel">
+    <div class="bottom-sheet__grip" data-action="pointerdown-&gt;bottom-sheet#grab">
+      <span class="modal__handle" aria-hidden="true"></span>
+      <div class="modal__head">
+        <p id="filters-price-title" class="modal__title kicker">Price</p>
+        <button type="button" class="modal__close" aria-label="Close" data-bottom-sheet-target="close" data-action="bottom-sheet#close">
+          <svg class="pixel-icon modal__close-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 7" width="14" height="14" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM5 1h1v1h-1zM2 2h1v1h-1zM4 2h1v1h-1zM3 3h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM1 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM6 6h1v1h-1z"></path></svg>
+        </button>
+      </div>
+    </div>
+    <div class="bottom-sheet__body" data-bottom-sheet-target="body">
+      <div class="filter-sheet">
+          <div data-collection-filters-target="group" data-group="price">
+            <fieldset class="filters__group price-filter" data-group="price">
+  <legend class="filters__legend kicker">Price</legend>
+  <div class="price-filter__fields">
+    <label class="price-filter__field">
+      <span class="price-filter__label">Minimum price</span>
+      <input type="text" name="min_price" id="min_price" value="" inputmode="numeric" autocomplete="off" class="filters__search-field price-filter__input" data-controller="amount-field" data-action="beforeinput-&gt;amount-field#remember input-&gt;amount-field#group">
+    </label>
+    <label class="price-filter__field">
+      <span class="price-filter__label">Maximum price</span>
+      <input type="text" name="max_price" id="max_price" value="" inputmode="numeric" autocomplete="off" class="filters__search-field price-filter__input" data-controller="amount-field" data-action="beforeinput-&gt;amount-field#remember input-&gt;amount-field#group">
+    </label>
+  </div>
+</fieldset>
+
+          </div>
+        <p class="filter-sheet__status" role="status" data-collection-filters-target="sheetStatus">3 listings</p>
+      </div>
+</div>
+</div>
+</dialog>
+    <dialog id="filters-more" class="modal bottom-sheet" aria-labelledby="filters-more-title" data-controller="bottom-sheet" data-action="click@document-&gt;bottom-sheet#openFrom click-&gt;bottom-sheet#closeOnScrim keydown-&gt;bottom-sheet#keydown pointermove-&gt;bottom-sheet#move pointerup-&gt;bottom-sheet#release pointercancel-&gt;bottom-sheet#cancelDrag">
+  <div class="panel panel--brackets modal__panel bottom-sheet__panel" data-bottom-sheet-target="panel">
+    <div class="bottom-sheet__grip" data-action="pointerdown-&gt;bottom-sheet#grab">
+      <span class="modal__handle" aria-hidden="true"></span>
+      <div class="modal__head">
+        <p id="filters-more-title" class="modal__title kicker">More filters</p>
+        <button type="button" class="modal__close" aria-label="Close" data-bottom-sheet-target="close" data-action="bottom-sheet#close">
+          <svg class="pixel-icon modal__close-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 7" width="14" height="14" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM5 1h1v1h-1zM2 2h1v1h-1zM4 2h1v1h-1zM3 3h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM1 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM6 6h1v1h-1z"></path></svg>
+        </button>
+      </div>
+    </div>
+    <div class="bottom-sheet__body" data-bottom-sheet-target="body">
+      <div class="filter-sheet">
+            <fieldset class="filters__group set-filter" data-collection-filters-target="group" data-group="sets">
+  <legend class="filters__legend kicker">Set</legend>
+  <fieldset class="set-filter__kinds">
+    <legend class="visually-hidden">Kind</legend>
+      <label class="filter-chip">
+        <input type="radio" name="set_kind" value="theme" class="filter-chip__box" checked="checked">
+        <span class="filter-chip__text">Theme</span>
+      </label>
+      <label class="filter-chip">
+        <input type="radio" name="set_kind" value="studio" class="filter-chip__box">
+        <span class="filter-chip__text">Studio</span>
+      </label>
+  </fieldset>
+  <div class="set-filter__search">
+    <label class="set-filter__label" for="collection-set-search">Find a set</label>
+    <input type="search" name="set_q" id="collection-set-search" value="" class="filters__search-field" autocomplete="off" maxlength="100" data-collection-filters-target="setQuery" data-action="keydown-&gt;collection-filters#setKeydown">
+  </div>
+  <p class="set-filter__status" role="status" data-collection-filters-target="setStatus">1 set found</p>
+  <turbo-frame class="set-filter__options" id="collection-set-options">
+    <span hidden="" data-set-filter-summary="">1 set found</span>
+      <label class="filter-chip">
+        <input type="checkbox" name="sets[]" value="theme:roguelike" class="filter-chip__box">
+        <span class="filter-chip__text">Roguelike</span>
+      </label>
+</turbo-frame></fieldset>
+
+            <fieldset class="filters__group" data-collection-filters-target="group" data-group="season">
+              <legend class="filters__legend kicker">Season</legend>
+                <label class="filter-chip">
+                  <input type="checkbox" name="season[]" value="1" class="filter-chip__box">
+                  <span class="filter-chip__text">Season 1</span>
+                </label>
+            </fieldset>
+            <fieldset class="filters__group" data-collection-filters-target="group" data-group="mine">
+              <legend class="filters__legend kicker">Your cards</legend>
+                <label class="filter-chip market-filters__wanted">
+                  <input type="checkbox" name="wanted" value="1" class="filter-chip__box">
+                  <span class="filter-chip__text">
+                    <svg class="pixel-icon market-filters__wanted-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 11 7" width="22" height="14" shape-rendering="crispEdges"><path fill="currentColor" d="M3 0h5v1h-5zM1 1h2v1h-2zM8 1h2v1h-2zM0 2h1v1h-1zM4 2h3v1h-3zM10 2h1v1h-1zM0 3h1v1h-1zM4 3h3v1h-3zM10 3h1v1h-1zM0 4h1v1h-1zM4 4h3v1h-3zM10 4h1v1h-1zM1 5h2v1h-2zM8 5h2v1h-2zM3 6h5v1h-5z"></path></svg>
+                    <span>Wanted cards <span class="market-filters__wanted-count">1</span></span>
+                  </span>
+                </label>
+              <label class="filter-chip market-filters__mine">
+                <input type="checkbox" name="hide_mine" value="1" class="filter-chip__box">
+                <span class="filter-chip__text">Hide my sales</span>
+              </label>
+            </fieldset>
+        <p class="filter-sheet__status" role="status" data-collection-filters-target="sheetStatus">3 listings</p>
+      </div>
+</div>
+</div>
+</dialog>
+  <a class="filters__clear" data-turbo-frame="_top" data-collection-filters-target="clear" hidden="hidden" href="/en/market?sort=ending">Clear all</a>
+  <noscript><input type="submit" value="Apply" class="filters__apply" data-disable-with="Apply"></noscript>
+</form>

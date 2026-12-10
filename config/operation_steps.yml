@@ -1,0 +1,3 @@
+# Operation calls that skip `step` on purpose, per file and operation; written by script/check_operation_steps --update.
+---
+'app/domains/accounts/app/operations/accounts/sign_in_through_clerk.rb: AddIdentity': 1

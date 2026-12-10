@@ -1,8 +1,9 @@
 #!/usr/bin/env ruby
 # Usage: script/check_planning_references [path ...]
-# Fails on planning ids in the code; without arguments it scans the repository's code directories.
+# Fails on planning ids in the code; without arguments it scans the repository's code directories and root config files.
 
-DEFAULT_ROOTS = %w[app config db lib script test packs].freeze
+DEFAULT_ROOTS = %w[app config db lib script test packs .github].freeze
+PROSE_AT_ROOT = /\A(LICENSE.*|.+\.md)\z/
 PLANNING_REFERENCE = Regexp.union(
   /\bAD-\d+/, /\bCAP-\d+/, /\bR-\d+/,
   /\bstory \d+\.\d+/i, /\bepic \d+/i,
@@ -26,7 +27,11 @@ def offending_lines(file)
   end
 end
 
-roots = ARGV.empty? ? DEFAULT_ROOTS.select { |root| File.exist?(root) } : ARGV
+def root_files
+  `git ls-files`.lines(chomp: true).reject { |path| path.include?("/") || path.match?(PROSE_AT_ROOT) }
+end
+
+roots = ARGV.empty? ? DEFAULT_ROOTS.select { |root| File.exist?(root) } + root_files : ARGV
 offenders = roots.flat_map { |root| files_under(root) }.sort.flat_map { |file| offending_lines(file) }
 
 if offenders.any?

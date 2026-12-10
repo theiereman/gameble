@@ -203,7 +203,7 @@ class TradesController < ApplicationController
     end
 
     def prefill_keys(keys)
-      keys.is_a?(Array) ? keys.grep(String).uniq.first(Game::TradeItem::MAX_CARDS_PER_SIDE) : []
+      keys.is_a?(Array) ? keys.grep(String).uniq.first(Game::TradeRules.max_cards_per_side) : []
     end
 
     def load_board(trade)

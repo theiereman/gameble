@@ -55,7 +55,7 @@ module Game
     end
 
     def self.record_repost(player_id:, card_season_id:, at:)
-      rarity = Catalog::CardSeason.where(id: card_season_id).pick(:rarity)
+      rarity = Catalog::CardSeasonFacts.call.where(id: card_season_id).pick(:rarity)
       create!(kind: "repost", player_id:, card_season_id:, rarity: Catalog::Rarity::TIERS.key(rarity.to_sym),
         notable: true, occurred_at: at)
     end
@@ -84,7 +84,7 @@ module Game
     end
 
     def self.record_sale(buyer_id:, card_season_id:, price:, settings:, at:, listing_id: nil, order_id: nil)
-      rarity = Catalog::Rarity::TIERS.key(Catalog::CardSeason.where(id: card_season_id).pick(:rarity)&.to_sym)
+      rarity = Catalog::Rarity::TIERS.key(Catalog::CardSeasonFacts.call.where(id: card_season_id).pick(:rarity)&.to_sym)
       return unless rarity && notable_sale?(rarity, price, settings)
 
       row = { kind: "sale", player_id: buyer_id, listing_id:, order_id:, card_season_id:, rarity:, notable: true,

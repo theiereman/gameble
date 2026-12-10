@@ -16,6 +16,7 @@ module PlayerStream
     Game::DuelChallengeSent => "sent", Game::DuelChallengeAccepted => "accepted", Game::DuelChallengeLapsed => "lapsed",
     Game::DuelChallengeRefused => "refused", Game::DuelChallengeCancelled => "cancelled", Game::DuelFinished => "finished"
   }.freeze
+  DUEL_KINDS_BY_ENDING = { finished: "finished", lapsed: "lapsed", cancelled: "cancelled" }.freeze
   DUEL_EVENTS = DUEL_KINDS.keys.freeze
   DUEL_TURN_EVENTS = [ Game::DuelShotPlayed, Game::DuelShotReminded ].freeze
   EVENTS = (TRADE_EVENTS + SEEN_EVENTS + INVITATION_EVENTS + FRIENDSHIP_EVENTS +
@@ -42,6 +43,13 @@ module PlayerStream
 
     def call(event)
       BATCH.add(notices(event))
+    end
+
+    def removed(aftermath)
+      BATCH.add(aftermath.endings.flat_map do |ending|
+        duel_notices_of(DUEL_KINDS_BY_ENDING.fetch(ending.kind), ending.data, %w[challenger opponent]) +
+          (ending.finished? ? capsule_notices(ending.data) : [])
+      end)
     end
 
     def reacted(owner_ids)
@@ -114,11 +122,14 @@ module PlayerStream
     private
 
     def duel_notices(event)
-      data = event.data
-      seats = { "challenger" => data[:challenger_id], "opponent" => data[:opponent_id] }
-      seats = seats.slice("opponent") if event.is_a?(Game::DuelChallengeRefused)
+      roles = event.is_a?(Game::DuelChallengeRefused) ? %w[opponent] : %w[challenger opponent]
+      duel_notices_of(DUEL_KINDS.fetch(event.class), event.data, roles)
+    end
+
+    def duel_notices_of(kind, data, roles)
+      seats = { "challenger" => data[:challenger_id], "opponent" => data[:opponent_id] }.slice(*roles)
       notices = seats.filter_map do |role, player_id|
-        { player_id:, topic: "duels", duel_id: data[:duel_id], kind: DUEL_KINDS.fetch(event.class), role: } if player_id
+        { player_id:, topic: "duels", duel_id: data[:duel_id], kind:, role: } if player_id
       end
       notices + (data[:trade_id] ? seats.values.compact.map { trades_notice(it) } : [])
     end

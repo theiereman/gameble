@@ -4,7 +4,7 @@ module HowItWorksHelper
   WHOLE_DAYS_FROM_HOURS = 48
 
   def odds_percent(parts)
-    share_percent(parts, Game::DrawOdds::TOTAL)
+    share_percent(parts, Game::PackRules.call.odds_total)
   end
 
   def odds_rows(odds)
@@ -20,11 +20,11 @@ module HowItWorksHelper
   end
 
   def pack_interval_minutes
-    Game::Pack::INTERVAL.in_minutes.to_i
+    Game::PackRules.call.interval.in_minutes.to_i
   end
 
   def bank_refill_minutes
-    (Game::Pack::BANK_SIZE * Game::Pack::INTERVAL).in_minutes.to_i
+    (Game::PackRules.call.bank_size * Game::PackRules.call.interval).in_minutes.to_i
   end
 
   def basis_points_percent(basis_points)

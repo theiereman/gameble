@@ -67,8 +67,9 @@ module Game
     private_class_method :listed
 
     def self.priced(items)
-      listing_prices = prices(Market::Listing, :final_price, items.filter_map { it.entry.listing_id })
-      order_prices = prices(Market::Order, :price, items.filter_map { it.entry.order_id })
+      found = MarketPort.sale_prices(listing_ids: items.filter_map { it.entry.listing_id }, order_ids: items.filter_map { it.entry.order_id })
+      listing_prices = found.fetch(:listing)
+      order_prices = found.fetch(:order)
       items.map do |item|
         if item.entry.listing_id then item.with(price: listing_prices[item.entry.listing_id])
         elsif item.entry.order_id then item.with(price: order_prices[item.entry.order_id])
@@ -76,9 +77,6 @@ module Game
         end
       end
     end
-
-    def self.prices(model, column, ids) = ids.empty? ? {} : model.where(id: ids).pluck(:id, column).to_h
-    private_class_method :prices
 
     def self.titled(items)
       titles = ActiveProfileTitle.for_players(items.flat_map { [ it.player, it.partner ] }.compact.uniq)
@@ -101,7 +99,7 @@ module Game
         page = page.where(cursor.condition, *cursor.position) if cursor
         entries = page.limit(WINDOW).to_a
         missing = entries.flat_map { [ it.player_id, it.partner_id ] }.compact.uniq - players.keys
-        players.merge!(Accounts::Player.where(id: missing).index_by(&:id)) if missing.any?
+        players.merge!(Accounts::PlayerDirectory.call.where(id: missing).index_by(&:id)) if missing.any?
         entries.each do |entry|
           next unless owner_shown?(entry, shown) && (entry.partner_id.nil? || shown[[ entry.partner_id, false ]])
 

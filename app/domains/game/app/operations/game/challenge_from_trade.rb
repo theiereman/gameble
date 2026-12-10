@@ -12,7 +12,7 @@ module Game
       transaction do
         trade = lock_trade(trade)
         step proposal_open(trade, player)
-        friend = Accounts::Player.find(trade.proposer_id)
+        friend = Accounts::PlayerDirectory.call.find(trade.proposer_id)
         step befriended(player, friend)
         request = side_of(trade, "request")
         offer = side_of(trade, "offer")
@@ -37,10 +37,10 @@ module Game
     def never_duelled(trade) = Duel.where(trade_id: trade.id).where.not(started_at: nil).exists? ? Failure(:duel_played) : Success()
 
     def stakeable(player, friend, request)
-      return Failure(:stake_unavailable) if Market::TiedAccounts.call(player).include?(friend.id)
+      return Failure(:stake_unavailable) if MarketPort.tied_accounts(player).include?(friend.id)
 
-      holdings = TradeLocks.holdings(player.id, request.keys)
-      enough_copies(request, holdings).fmap { holdings }
+      holdings = LockedHoldings.of(player.id, request.keys)
+      enough_copies(request, holdings, :stake_unavailable).fmap { holdings }
     end
 
     def stake_both_sides(duel, request, offer, holdings)

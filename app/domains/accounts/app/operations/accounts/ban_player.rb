@@ -21,7 +21,7 @@ module Accounts
         now = Time.current
         Report.unhandled.where(reported: player).update_all(handled_at: now, updated_at: now)
         ModerationAction.create!(kind: :ban, player:, staff:, reason:, created_at: now)
-        player.update!(banned_at: now)
+        player.update!(banned_at: now, stream_key: Player.new_stream_key)
         player
       end
     end

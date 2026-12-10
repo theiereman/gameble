@@ -1,5 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
-import { dispatchGameble, type BankChangedDetail } from "../lib/events"
+import { askChromeElement, dispatchGameble, type BankChangedDetail } from "../lib/events"
 import { arcPoints, type Point } from "../lib/arc"
 import { motionReduced } from "../lib/motion"
 
@@ -10,7 +10,6 @@ const ICON_SIZE = 24
 const PANEL = "#daily-booster"
 const CHIP = "#packs-chip"
 const SPECIAL_CHIP = "#special-chip"
-const BOOSTER_TAB = ".tab-bar a.tab-bar__tab[href*='/booster']"
 
 type StreamElementLike = HTMLElement & { templateContent?: DocumentFragment }
 
@@ -52,7 +51,7 @@ export default class extends Controller<HTMLElement> {
     const origin = visible(document.querySelector(`${PANEL} .button`))
       ? document.querySelector(`${PANEL} .button`)
       : document.querySelector(PANEL)
-    const tab = document.querySelector(BOOSTER_TAB)
+    const tab = askChromeElement("gameble:booster-tab-requested")
     const destination = visible(tab) ? tab : document.querySelector(SPECIAL_CHIP)
     const source = document.querySelector<SVGElement>(`${CHIP} .packs-chip__icon`)
     if (!origin || !visible(destination) || !source || typeof document.documentElement.animate !== "function") {

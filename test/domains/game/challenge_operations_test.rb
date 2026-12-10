@@ -50,19 +50,64 @@ class Game::ChallengeOperationsTest < ActiveSupport::TestCase
   end
 
   test "a friend with no page open, past their lease, a stranger or a private friend is refused" do
-    @hugo.update_columns(reachable_until: nil)
+    Accounts::Presence.where(player_id: @hugo.id).delete_all
     assert_failure :friend_unreachable, send_challenge
 
-    @hugo.update_columns(reachable_until: 1.second.ago)
+    Presences.open(@hugo, expires_at: 1.second.ago)
     assert_failure :friend_unreachable, send_challenge
 
-    @hugo.update_columns(reachable_until: 1.day.from_now, visibility: Accounts::Player.visibilities[:private])
-    assert_failure :not_a_friend, send_challenge
+    Presences.open(@hugo)
+    @hugo.update_columns(visibility: Accounts::Player.visibilities[:private])
+    assert_failure :friend_duels_closed, send_challenge
 
     Game::Friendship.delete_all
     @hugo.update_columns(visibility: Accounts::Player.visibilities[:friends_only])
     assert_failure :not_a_friend, send_challenge
     assert_equal 0, Game::Duel.count
+  end
+
+  test "a private challenger cannot challenge a friend" do
+    @lea.update_columns(visibility: Accounts::Player.visibilities[:private])
+
+    assert_failure :own_duels_closed, send_challenge
+    assert_equal 0, Game::Duel.count
+  end
+
+  test "a removed friend cannot be challenged" do
+    @hugo.update_columns(banned_at: Time.current)
+
+    assert_failure :friend_removed, send_challenge
+    assert_equal 0, Game::Duel.count
+  end
+
+  test "an unknown player is not a friend" do
+    assert_failure :not_a_friend, Game::ChallengeFriend.new.call(player: @lea, friend_token: "nobody")
+  end
+
+  test "each refusal of a challenge reads in both languages" do
+    %i[not_a_friend own_duels_closed friend_duels_closed friend_removed].each do |code|
+      %i[en fr].each do |locale|
+        I18n.with_locale(locale) { assert_not_includes Game::ChallengeFriend.failure_message(code), "Translation missing", "#{locale} #{code}" }
+      end
+    end
+  end
+
+  test "accepting is refused once the friendship ended or either player went private" do
+    duel = challenge
+    Game::Friendship.delete_all
+    assert_failure :not_a_friend, answer(Game::AcceptChallenge, duel)
+
+    befriend(@lea, @hugo)
+    @hugo.update_columns(visibility: Accounts::Player.visibilities[:private])
+    assert_failure :own_duels_closed, answer(Game::AcceptChallenge, duel)
+
+    @hugo.update_columns(visibility: Accounts::Player.visibilities[:friends_only])
+    @lea.update_columns(visibility: Accounts::Player.visibilities[:private])
+    assert_failure :friend_duels_closed, answer(Game::AcceptChallenge, duel)
+
+    @lea.update_columns(visibility: Accounts::Player.visibilities[:friends_only], banned_at: Time.current)
+    assert_failure :friend_removed, answer(Game::AcceptChallenge, duel)
+    assert_equal "challenged", duel.reload.state
   end
 
   test "a player or a friend already seated or invited in a live seat is busy" do

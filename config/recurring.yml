@@ -16,6 +16,12 @@ recover_stalled_imports: &recover_stalled_imports
   queue: default
   schedule: every 5 minutes
 
+# A connection that died without closing leaves its presence behind; expired rows are dropped within a minute.
+purge_presences: &purge_presences
+  class: Accounts::PurgePresencesJob
+  queue: default
+  schedule: every minute
+
 # The weekly goal's total is summed from the players' own contribution rows;
 # the gauge moves about every ten seconds.
 sum_weekly_goal: &sum_weekly_goal
@@ -35,7 +41,7 @@ expire_trades: &expire_trades
 
 # A due auction closes within seconds of its end; a close stuck for minutes is reported.
 close_due_auctions: &close_due_auctions
-  class: Game::CloseDueAuctionsJob
+  class: Game::Market::CloseDueAuctionsJob
   queue: default
   schedule: every 10 seconds
 
@@ -52,7 +58,7 @@ expire_due_orders: &expire_due_orders
   schedule: every minute
 
 check_market_health: &check_market_health
-  class: Game::CheckMarketHealthJob
+  class: Game::Market::CheckMarketHealthJob
   queue: default
   schedule: every 5 minutes
 
@@ -76,7 +82,7 @@ sync_steam_libraries: &sync_steam_libraries
 
 # Every wallet is checked against its ledger entries, and the circulation against what was minted less destroyed.
 reconcile_wallets: &reconcile_wallets
-  class: Game::ReconcileWalletsJob
+  class: Game::Market::ReconcileWalletsJob
   queue: default
   schedule: every day at 12:10am
 
@@ -88,24 +94,32 @@ sweep_duel_deadlines: &sweep_duel_deadlines
 
 # The Archives' stock of each edition is summed from the players' deposits.
 sum_archive_stocks: &sum_archive_stocks
-  class: Game::ArchiveStocksJob
+  class: Game::Market::ArchiveStocksJob
   queue: default
   schedule: every hour
 
 # The Archives put a few Epics and one Legendary up for auction each Monday; a run already done this week opens nothing.
 open_archive_auctions: &open_archive_auctions
-  class: Game::OpenArchiveAuctionsJob
+  class: Game::Market::OpenArchiveAuctionsJob
   queue: default
   schedule: every monday at 00:05 UTC
 
 # Staff's alt-account signals are replaced every night, after the reconciliation.
 refresh_alt_signals: &refresh_alt_signals
-  class: Game::RefreshAltSignalsJob
+  class: Game::Market::RefreshAltSignalsJob
   queue: default
   schedule: every day at 12:40am
 
+# Steam rotates its CDN addresses: every published card's cover is read again each week, on the import queue.
+refresh_covers: &refresh_covers
+  class: Steam::RefreshCoversJob
+  queue: import
+  schedule: every sunday at 3am
+
 development:
   recover_stalled_imports: *recover_stalled_imports
+  refresh_covers: *refresh_covers
+  purge_presences: *purge_presences
   sum_weekly_goal: *sum_weekly_goal
   broadcast_goal: *broadcast_goal
   expire_trades: *expire_trades
@@ -124,6 +138,8 @@ development:
 
 production:
   recover_stalled_imports: *recover_stalled_imports
+  refresh_covers: *refresh_covers
+  purge_presences: *purge_presences
   sum_weekly_goal: *sum_weekly_goal
   broadcast_goal: *broadcast_goal
   expire_trades: *expire_trades

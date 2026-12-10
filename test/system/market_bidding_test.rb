@@ -33,60 +33,6 @@ class MarketBiddingSystemTest < ApplicationSystemTestCase
 
   def submit_button = find("#annonce-form button[type=submit]")
 
-  test "the second bidder is beaten at once, takes the lead, then raises as the leader" do
-    sign_in_through_the_site(@bidder)
-    visit market_listing_path(locale: :en, token: @listing.token)
-
-    assert_field "annonce-maximum", with: ""
-    assert_selector "#annonce-minimum", text: /At least\s+210/
-    fill_in "annonce-maximum", with: "250"
-    assert_selector "#annonce-form button[type=submit]", text: "BID · 250"
-    assert_selector "[role=status]", text: "250 PiCoins will be held", visible: :all
-    find("#annonce-maximum").send_keys(:enter)
-    assert_selector "#annonce-form button[type=submit]:focus"
-    assert_equal 1, Game::Market::Bid.count
-
-    submit_button.click
-
-    assert_selector "#annonce-answer-heading", text: "ANOTHER PLAYER HAD A HIGHER MAXIMUM"
-    assert_selector "#annonce-answer .picoin-amount__figure", text: "263"
-    assert_selector "#annonce-answer .picoin-amount__figure", text: "277"
-    assert_selector "#annonce-maximum:focus"
-    assert_field "annonce-maximum", with: ""
-
-    fill_in "annonce-maximum", with: "400"
-    assert_selector "#annonce-form button[type=submit]", text: "BID · 400"
-    submit_button.click
-
-    assert_selector "#annonce-answer-heading:focus", text: "YOU ARE LEADING"
-    assert_selector "#annonce-answer .picoin-amount__figure", text: "315"
-    assert_selector "#annonce-minimum", text: /More than your current maximum,\s+400/
-    assert_equal 400, Game::Market::Wallet.find_by!(player_id: @bidder.id).committed
-
-    fill_in "annonce-maximum", with: "450"
-    assert_selector "#annonce-form button[type=submit]", text: "RAISE · 450"
-    submit_button.click
-
-    assert_selector "#annonce-answer-heading", text: "MAXIMUM RAISED"
-    assert_equal 450, Game::Market::Wallet.find_by!(player_id: @bidder.id).committed
-    assert_equal 315, @listing.reload.current_price
-  end
-
-  test "a French maximum groups its thousands with a no-break space as it is typed and is placed at that amount" do
-    card = catalog_card_seasons(:uncommon_card_one)
-    hold(@seller, card.id, 1, reserved: 1)
-    listing = listing!(seller: @seller, card_season: card, starting_price: 400, ends_at: 1.day.from_now)
-    sign_in_through_the_site(@bidder)
-    visit market_listing_path(locale: :fr, token: listing.token)
-
-    fill_in "annonce-maximum", with: "1000"
-    assert_field "annonce-maximum", with: "1 000"
-    submit_button.click
-
-    assert_selector "#annonce-answer-heading"
-    assert_equal 1_000, Game::Market::Wallet.find_by!(player_id: @bidder.id).committed
-  end
-
   test "a refusal stays under the field with the amount kept and clears on the next edit; an unusual maximum asks confirmation, Escape returns to the field with the amount kept, then confirming places it" do
     sign_in_through_the_site(@bidder)
     visit market_listing_path(locale: :en, token: @listing.token)

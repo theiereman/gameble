@@ -21,6 +21,16 @@ class RarityLegendsControllerTest < ActionDispatch::IntegrationTest
     assert_not_includes response.body, "rarity-counter__count"
   end
 
+  test "the top bar's rarity counter is captured for the browser tests" do
+    player = accounts_players(:player)
+    hold(player, catalog_card_seasons(:common_card_one).id, 3)
+    sign_in(player)
+
+    get booster_path(locale: :en)
+
+    assert_html_fixture "rarity_counter", "#rarity-counter"
+  end
+
   test "a visitor is refused" do
     get rarity_legend_path(locale: :en), as: :turbo_stream
 

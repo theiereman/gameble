@@ -47,7 +47,7 @@ class ConnectionBudgetTest < ActiveSupport::TestCase
       "web (#{STAGING}) Solid Queue supervisor" => 5,
       "web (#{STAGING}) Solid Queue dispatcher" => 5,
       "web (#{STAGING}) Solid Queue worker (duels, duel_bots, default)" => 14,
-      "web (#{STAGING}) Solid Queue worker (share_images)" => 14,
+      "web (#{STAGING}) Solid Queue worker (share_images, external)" => 14,
       "web (#{STAGING}) Solid Queue scheduler" => 5,
       "import (#{STAGING}) Solid Queue supervisor" => 5,
       "import (#{STAGING}) Solid Queue worker (import, steam_library)" => 14
@@ -63,7 +63,7 @@ class ConnectionBudgetTest < ActiveSupport::TestCase
     host = "ssh.gameble.net"
 
     assert_equal [ "web (#{host}) Puma", "web (#{host}) Solid Queue supervisor", "web (#{host}) Solid Queue dispatcher",
-      "web (#{host}) Solid Queue worker (duels, duel_bots, default)", "web (#{host}) Solid Queue worker (share_images)", "web (#{host}) Solid Queue scheduler",
+      "web (#{host}) Solid Queue worker (duels, duel_bots, default)", "web (#{host}) Solid Queue worker (share_images, external)", "web (#{host}) Solid Queue scheduler",
       "import (#{host}) Solid Queue supervisor", "import (#{host}) Solid Queue worker (import, steam_library)" ], production.processes.map(&:name)
     assert_equal 79, production.total
     assert_not production.over_limit?, "production opens #{production.total} connections, over the limit of #{ConnectionBudget::LIMIT}"

@@ -1,4 +1,5 @@
 require "test_helper"
+require_relative "../../support/market_core_handlers"
 require_relative "../../support/custom_sets"
 require_relative "../../support/feed_reactions"
 require_relative "../../support/game_packs"
@@ -6,6 +7,7 @@ require_relative "../../support/game_sets"
 require_relative "../../support/holdings"
 
 class Game::MoreAchievementsTest < ActiveSupport::TestCase
+  include MarketCoreHandlers
   include ActiveJob::TestHelper
   include CustomSets
   include FeedReactions
@@ -194,11 +196,15 @@ class Game::MoreAchievementsTest < ActiveSupport::TestCase
     Game::Handlers::Achievements.call(Game::InvitationAccepted.new(data: { invitation_id: 1, sender_id: @player.id, recipient_id: @other.id }))
     assert_equal [ @player.id, @other.id ], grant_jobs
 
-    [ Game::Market::CardsEntrusted, Game::ShowcaseCardAdded, Game::ShowcaseCardRemoved, Game::CustomSetCreated, Game::CustomSetEdited ].each do |event|
+    [ Game::ShowcaseCardAdded, Game::ShowcaseCardRemoved, Game::CustomSetCreated, Game::CustomSetEdited ].each do |event|
       clear_enqueued_jobs
       Game::Handlers::Achievements.call(event.new(data: { player_id: @player.id }))
       assert_equal [ @player.id ], grant_jobs, event.name
     end
+
+    clear_enqueued_jobs
+    market_core_handler(:achievements).call(Game::Market::CardsEntrusted.new(data: { player_id: @player.id }))
+    assert_equal [ @player.id ], grant_jobs
   end
 
   test "a showcase of five cards is full, four is not" do

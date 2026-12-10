@@ -1,3 +1,4 @@
+import { localStore } from "./storage"
 export const TOAST_BASE_MS = 5000
 export const TOAST_MS_PER_TEN_WORDS = 1000
 
@@ -16,11 +17,7 @@ export const TOAST_ONCE_PREFIX = "gameble:toast-once:"
 type OnceStorage = Pick<Storage, "getItem" | "setItem">
 
 function browserStorage(): OnceStorage | null {
-  try {
-    return window.localStorage
-  } catch {
-    return null
-  }
+  return localStore()
 }
 
 export function firstShowing(key: string, storage: OnceStorage | null = browserStorage()): boolean {

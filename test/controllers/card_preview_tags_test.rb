@@ -365,7 +365,7 @@ class CardPreviewTagsTest < ActionDispatch::IntegrationTest
     get home_path(locale: :en), headers: old
     assert_response :success
 
-    get steam_callback_path, headers: old
+    post steam_callback_path, headers: old
     assert_response :not_acceptable
 
     delete session_path(locale: :en), headers: old

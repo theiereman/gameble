@@ -2,15 +2,15 @@
 <% editing = !custom_set.nil? %>
 <% name = editing ? custom_set.name : "" %>
 <% strings = screen_strings("custom_sets.editor.strings") %>
-<% limit = Game::CustomSet::NAME_LIMIT %>
+<% limit = Game::CustomSetRules.name_limit %>
 <%= tag.dialog id: "custom-set-editor", class: "modal modal--wide custom-set-editor", open:, aria: { labelledby: "custom-set-editor-title" },
       data: { controller: "dialog custom-set-editor", action: "click->custom-set-editor#closeOnScrim cancel->custom-set-editor#cancel close->custom-set-editor#closed",
-              custom_set_editor_games_url_value: custom_set_games_path, custom_set_editor_max_value: Game::CustomSet::GAMES.max,
+              custom_set_editor_games_url_value: custom_set_games_path, custom_set_editor_max_value: Game::CustomSetRules.games.max,
               custom_set_editor_name_limit_value: limit, custom_set_editor_strings_value: strings } do %>
   <div class="panel panel--brackets modal__panel custom-set-editor__panel">
     <span class="modal__handle" aria-hidden="true"></span>
     <div class="modal__head">
-      <p id="custom-set-editor-title" class="modal__title"><%= editing ? t(".edit_title") : t(".new_title") %></p>
+      <p id="custom-set-editor-title" class="modal__title kicker"><%= editing ? t(".edit_title") : t(".new_title") %></p>
       <button type="button" class="modal__close" aria-label="<%= t(".close") %>" data-action="custom-set-editor#requestClose">
         <%= pixel_icon("close", class: "modal__close-icon") %>
       </button>
@@ -58,12 +58,12 @@
     <div class="custom-set-editor__foot">
       <p class="custom-set-editor__count" aria-live="polite">
         <b data-custom-set-editor-target="count"><%= t("custom_sets.editor.strings.games", count: picks.size) %></b>
-        <span class="custom-set-editor__range"><%= t(".range", min: Game::CustomSet::GAMES.min, max: Game::CustomSet::GAMES.max) %></span>
+        <span class="custom-set-editor__range"><%= t(".range", min: Game::CustomSetRules.games.min, max: Game::CustomSetRules.games.max) %></span>
       </p>
       <p id="<%= CustomSetEditing::REFUSAL %>" class="custom-set-editor__refusal" role="alert" data-custom-set-editor-target="refusal"></p>
       <div class="custom-set-editor__actions">
-        <%= tag.button t(".cancel"), type: :button, class: "button button--secondary", data: { action: "dialog#close" } %>
-        <%= tag.button t(".save"), type: :submit, form: "custom-set-editor-form", class: "button button--primary" %>
+        <%= render ButtonComponent.new(variant: :secondary, data: { action: "dialog#close" }) do %><%= t(".cancel") %><% end %>
+        <%= render ButtonComponent.new(type: :submit, form: "custom-set-editor-form") do %><%= t(".save") %><% end %>
       </div>
     </div>
   </div>
@@ -71,7 +71,7 @@
           data-controller="dialog" data-action="click->dialog#closeOnScrim" data-custom-set-editor-target="discard">
     <%= render PanelComponent.new(brackets: true, class: "modal__panel") do %>
       <div class="modal__head">
-        <p id="custom-set-discard-title" class="modal__title"><%= t(".discard.title") %></p>
+        <p id="custom-set-discard-title" class="modal__title kicker"><%= t(".discard.title") %></p>
         <button type="button" class="modal__close" aria-label="<%= t(".discard.close") %>" data-action="dialog#close">
           <%= pixel_icon("close", class: "modal__close-icon") %>
         </button>
@@ -79,8 +79,8 @@
       <div class="custom-set-discard">
         <p id="custom-set-discard-text" class="custom-set-discard__text"><%= t(".discard.text") %></p>
         <div class="custom-set-discard__actions">
-          <%= tag.button t(".discard.keep"), type: :button, class: "button button--primary", autofocus: true, data: { action: "dialog#close" } %>
-          <%= tag.button t(".discard.confirm"), type: :button, class: "button button--secondary", data: { action: "custom-set-editor#discard" } %>
+          <%= render ButtonComponent.new(autofocus: true, data: { action: "dialog#close" }) do %><%= t(".discard.keep") %><% end %>
+          <%= render ButtonComponent.new(variant: :secondary, data: { action: "custom-set-editor#discard" }) do %><%= t(".discard.confirm") %><% end %>
         </div>
       </div>
     <% end %>

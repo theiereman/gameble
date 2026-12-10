@@ -55,6 +55,7 @@ class LibraryFilterRowTest < ActionDispatch::IntegrationTest
     assert_select "form.filters > a.filters__clear[hidden]"
     assert_select "form.filters > noscript"
     assert_select "[style]", false
+    assert_html_fixture "library_filters", "form.filters"
   end
 
   test "a player without goals has no Goals pastille; a visitor has Rarity and More alone" do
@@ -82,6 +83,9 @@ class LibraryFilterRowTest < ActionDispatch::IntegrationTest
 
     get cards_path(sets: %w[theme:horror theme:rpg], genre: %w[rpg], goals: %w[theme:horror], state: %w[all])
     assert_equal [ [ "Goals", 1 ], [ "Rarity", nil ], [ "State", nil ], [ "More", 3 ] ], pastilles
+
+    get cards_path(q: "no such game")
+    assert_html_fixture "library_results_none", "turbo-frame#collection-results"
   end
 
   test "a public profile's collection and a player's set album keep their folded FILTRES zone, without the row" do

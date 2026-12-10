@@ -1,8 +1,8 @@
 module Catalog
   module SetBuilder
     UFOS = "ufos".freeze
-    MIN_GAMES = 3
-    STUDIO_REVIEW_FLOOR = 20_000
+    MIN_GAMES = SetRules::MIN_GAMES
+    STUDIO_REVIEW_FLOOR = SetRules::STUDIO_REVIEW_FLOOR
 
     def self.call(rows)
       themes(rows) + franchises(rows) + studios(rows) + hall_of_fame(rows) + ufos(rows)

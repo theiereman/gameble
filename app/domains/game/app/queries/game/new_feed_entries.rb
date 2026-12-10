@@ -20,7 +20,7 @@ module Game
     end
 
     def self.visible_items(entries)
-      players = Accounts::Player.where(id: entries.flat_map { [ it.player_id, it.partner_id ] }.compact.uniq).index_by(&:id)
+      players = Accounts::PlayerDirectory.call.where(id: entries.flat_map { [ it.player_id, it.partner_id ] }.compact.uniq).index_by(&:id)
       entries.filter_map do |entry|
         player = players[entry.player_id]
         partner = players[entry.partner_id]

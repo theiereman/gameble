@@ -19,7 +19,7 @@ module Game
         now = Time.current
         step not_expired(trade, now)
         other_id = trade.proposer_id
-        step friends(player, Accounts::Player.find(other_id))
+        step friends(player, Accounts::PlayerDirectory.call.find(other_id))
         step requestable(request, other_id)
         previous = side_of(trade, "offer")
         holdings = lock_holdings(other_id => previous.keys, player.id => offer.keys)
@@ -38,7 +38,7 @@ module Game
     private
 
     def lock_holdings(cards_by_player)
-      cards_by_player.sort.to_h { |player_id, cards| [ player_id, TradeLocks.holdings(player_id, cards) ] }
+      cards_by_player.sort.to_h { |player_id, cards| [ player_id, LockedHoldings.of(player_id, cards) ] }
     end
   end
 end

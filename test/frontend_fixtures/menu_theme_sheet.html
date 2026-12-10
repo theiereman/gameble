@@ -1,0 +1,666 @@
+<div class="menu-theme-picker" data-controller="menu-theme-picker" data-menu-theme-picker-active-value="rpg" data-action="keydown-&gt;menu-theme-picker#move submit-&gt;menu-theme-picker#choose">
+  <template data-menu-theme-picker-target="failure">The menu theme could not be applied. Try again.</template>
+  <div class="menu-theme-picker__grid" role="radiogroup" aria-labelledby="me-theme-sheet-title">
+      <div class="menu-theme-picker__tile" data-menu-theme-picker-target="tile" data-key="default" data-name="Original blue" data-menu-theme="default">
+    <form class="me-choices__form" method="post" action="/en/personalization/theme"><input type="hidden" name="_method" value="patch"><button class="menu-theme-picker__option" role="radio" aria-checked="false" data-menu-theme-picker-target="option" type="submit">
+        <span class="menu-theme-picker__sample" aria-hidden="true">
+    <span class="menu-theme-picker__accent"></span>
+    <span class="menu-theme-picker__button"></span>
+  </span>
+  <span class="menu-theme-picker__name">Original blue</span>
+
+      <span class="menu-theme-picker__state">
+          <span class="back-picker__chip back-picker__chip--active"><svg class="pixel-icon back-picker__chip-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 6" width="14" height="12" shape-rendering="crispEdges"><path fill="currentColor" d="M6 0h1v1h-1zM5 1h2v1h-2zM0 2h1v1h-1zM4 2h2v1h-2zM0 3h2v1h-2zM3 3h2v1h-2zM1 4h3v1h-3zM2 5h1v1h-1z"></path></svg>Active</span>
+
+        <span class="button button--link menu-theme-picker__choose">Choose</span>
+      </span>
+      <span class="menu-theme-picker__note menu-theme-picker__note--refusal" data-menu-theme-picker-target="note" hidden=""></span>
+</button><input type="hidden" name="theme" value=""></form></div>
+      <div class="menu-theme-picker__tile" data-menu-theme-picker-target="tile" data-key="souls_like" data-name="Souls-like" data-menu-theme="souls_like">
+    <button type="button" class="menu-theme-picker__option" role="radio" aria-checked="false" aria-disabled="true" data-menu-theme-picker-target="option" data-action="menu-theme-picker#explain">
+        <span class="menu-theme-picker__sample" aria-hidden="true">
+    <span class="menu-theme-picker__accent"></span>
+    <span class="menu-theme-picker__button"></span>
+  </span>
+  <span class="menu-theme-picker__name">Souls-like</span>
+
+      <span class="menu-theme-picker__state">
+        <span class="menu-theme-picker__progress" aria-hidden="true">Set not in the current season</span>
+        <span class="visually-hidden">Locked. Set not in the current season.</span>
+      </span>
+      <span class="menu-theme-picker__note" data-menu-theme-picker-target="note" hidden="">Complete the Souls-like set at 100% to unlock this theme.</span>
+    </button>
+</div>
+      <div class="menu-theme-picker__tile" data-menu-theme-picker-target="tile" data-key="metroidvania" data-name="Metroidvania" data-menu-theme="metroidvania">
+    <button type="button" class="menu-theme-picker__option" role="radio" aria-checked="false" aria-disabled="true" data-menu-theme-picker-target="option" data-action="menu-theme-picker#explain">
+        <span class="menu-theme-picker__sample" aria-hidden="true">
+    <span class="menu-theme-picker__accent"></span>
+    <span class="menu-theme-picker__button"></span>
+  </span>
+  <span class="menu-theme-picker__name">Metroidvania</span>
+
+      <span class="menu-theme-picker__state">
+        <span class="menu-theme-picker__progress" aria-hidden="true">Set not in the current season</span>
+        <span class="visually-hidden">Locked. Set not in the current season.</span>
+      </span>
+      <span class="menu-theme-picker__note" data-menu-theme-picker-target="note" hidden="">Complete the Metroidvania set at 100% to unlock this theme.</span>
+    </button>
+</div>
+      <div class="menu-theme-picker__tile" data-menu-theme-picker-target="tile" data-key="roguelike" data-name="Roguelike" data-menu-theme="roguelike">
+    <button type="button" class="menu-theme-picker__option" role="radio" aria-checked="false" aria-disabled="true" data-menu-theme-picker-target="option" data-action="menu-theme-picker#explain">
+        <span class="menu-theme-picker__sample" aria-hidden="true">
+    <span class="menu-theme-picker__accent"></span>
+    <span class="menu-theme-picker__button"></span>
+  </span>
+  <span class="menu-theme-picker__name">Roguelike</span>
+
+      <span class="menu-theme-picker__state">
+        <span class="menu-theme-picker__progress" aria-hidden="true">Set not in the current season</span>
+        <span class="visually-hidden">Locked. Set not in the current season.</span>
+      </span>
+      <span class="menu-theme-picker__note" data-menu-theme-picker-target="note" hidden="">Complete the Roguelike set at 100% to unlock this theme.</span>
+    </button>
+</div>
+      <div class="menu-theme-picker__tile" data-menu-theme-picker-target="tile" data-key="deckbuilder" data-name="Deckbuilder" data-menu-theme="deckbuilder">
+    <button type="button" class="menu-theme-picker__option" role="radio" aria-checked="false" aria-disabled="true" data-menu-theme-picker-target="option" data-action="menu-theme-picker#explain">
+        <span class="menu-theme-picker__sample" aria-hidden="true">
+    <span class="menu-theme-picker__accent"></span>
+    <span class="menu-theme-picker__button"></span>
+  </span>
+  <span class="menu-theme-picker__name">Deckbuilder</span>
+
+      <span class="menu-theme-picker__state">
+        <span class="menu-theme-picker__progress" aria-hidden="true">Set not in the current season</span>
+        <span class="visually-hidden">Locked. Set not in the current season.</span>
+      </span>
+      <span class="menu-theme-picker__note" data-menu-theme-picker-target="note" hidden="">Complete the Deckbuilder set at 100% to unlock this theme.</span>
+    </button>
+</div>
+      <div class="menu-theme-picker__tile" data-menu-theme-picker-target="tile" data-key="cosy" data-name="Cosy" data-menu-theme="cosy">
+    <button type="button" class="menu-theme-picker__option" role="radio" aria-checked="false" aria-disabled="true" data-menu-theme-picker-target="option" data-action="menu-theme-picker#explain">
+        <span class="menu-theme-picker__sample" aria-hidden="true">
+    <span class="menu-theme-picker__accent"></span>
+    <span class="menu-theme-picker__button"></span>
+  </span>
+  <span class="menu-theme-picker__name">Cosy</span>
+
+      <span class="menu-theme-picker__state">
+        <span class="menu-theme-picker__progress" aria-hidden="true">Set not in the current season</span>
+        <span class="visually-hidden">Locked. Set not in the current season.</span>
+      </span>
+      <span class="menu-theme-picker__note" data-menu-theme-picker-target="note" hidden="">Complete the Cosy set at 100% to unlock this theme.</span>
+    </button>
+</div>
+      <div class="menu-theme-picker__tile" data-menu-theme-picker-target="tile" data-key="farming" data-name="Farming" data-menu-theme="farming">
+    <button type="button" class="menu-theme-picker__option" role="radio" aria-checked="false" aria-disabled="true" data-menu-theme-picker-target="option" data-action="menu-theme-picker#explain">
+        <span class="menu-theme-picker__sample" aria-hidden="true">
+    <span class="menu-theme-picker__accent"></span>
+    <span class="menu-theme-picker__button"></span>
+  </span>
+  <span class="menu-theme-picker__name">Farming</span>
+
+      <span class="menu-theme-picker__state">
+        <span class="menu-theme-picker__progress" aria-hidden="true">Set not in the current season</span>
+        <span class="visually-hidden">Locked. Set not in the current season.</span>
+      </span>
+      <span class="menu-theme-picker__note" data-menu-theme-picker-target="note" hidden="">Complete the Farming set at 100% to unlock this theme.</span>
+    </button>
+</div>
+      <div class="menu-theme-picker__tile" data-menu-theme-picker-target="tile" data-key="horror" data-name="Horror" data-menu-theme="horror">
+    <button type="button" class="menu-theme-picker__option" role="radio" aria-checked="false" aria-disabled="true" data-menu-theme-picker-target="option" data-action="menu-theme-picker#explain">
+        <span class="menu-theme-picker__sample" aria-hidden="true">
+    <span class="menu-theme-picker__accent"></span>
+    <span class="menu-theme-picker__button"></span>
+  </span>
+  <span class="menu-theme-picker__name">Horror</span>
+
+      <span class="menu-theme-picker__state">
+        <span class="menu-theme-picker__progress" aria-hidden="true">Horror set · 1/4 cards</span>
+        <span class="visually-hidden">Locked. Horror set, 1 of 4 cards.</span>
+      </span>
+      <span class="menu-theme-picker__note" data-menu-theme-picker-target="note" hidden="">Complete the Horror set at 100% to unlock this theme.</span>
+    </button>
+</div>
+      <div class="menu-theme-picker__tile" data-menu-theme-picker-target="tile" data-key="zombies" data-name="Zombies" data-menu-theme="zombies">
+    <button type="button" class="menu-theme-picker__option" role="radio" aria-checked="false" aria-disabled="true" data-menu-theme-picker-target="option" data-action="menu-theme-picker#explain">
+        <span class="menu-theme-picker__sample" aria-hidden="true">
+    <span class="menu-theme-picker__accent"></span>
+    <span class="menu-theme-picker__button"></span>
+  </span>
+  <span class="menu-theme-picker__name">Zombies</span>
+
+      <span class="menu-theme-picker__state">
+        <span class="menu-theme-picker__progress" aria-hidden="true">Set not in the current season</span>
+        <span class="visually-hidden">Locked. Set not in the current season.</span>
+      </span>
+      <span class="menu-theme-picker__note" data-menu-theme-picker-target="note" hidden="">Complete the Zombies set at 100% to unlock this theme.</span>
+    </button>
+</div>
+      <div class="menu-theme-picker__tile" data-menu-theme-picker-target="tile" data-key="pirates" data-name="Pirates" data-menu-theme="pirates">
+    <button type="button" class="menu-theme-picker__option" role="radio" aria-checked="false" aria-disabled="true" data-menu-theme-picker-target="option" data-action="menu-theme-picker#explain">
+        <span class="menu-theme-picker__sample" aria-hidden="true">
+    <span class="menu-theme-picker__accent"></span>
+    <span class="menu-theme-picker__button"></span>
+  </span>
+  <span class="menu-theme-picker__name">Pirates</span>
+
+      <span class="menu-theme-picker__state">
+        <span class="menu-theme-picker__progress" aria-hidden="true">Set not in the current season</span>
+        <span class="visually-hidden">Locked. Set not in the current season.</span>
+      </span>
+      <span class="menu-theme-picker__note" data-menu-theme-picker-target="note" hidden="">Complete the Pirates set at 100% to unlock this theme.</span>
+    </button>
+</div>
+      <div class="menu-theme-picker__tile" data-menu-theme-picker-target="tile" data-key="space" data-name="Space" data-menu-theme="space">
+    <button type="button" class="menu-theme-picker__option" role="radio" aria-checked="false" aria-disabled="true" data-menu-theme-picker-target="option" data-action="menu-theme-picker#explain">
+        <span class="menu-theme-picker__sample" aria-hidden="true">
+    <span class="menu-theme-picker__accent"></span>
+    <span class="menu-theme-picker__button"></span>
+  </span>
+  <span class="menu-theme-picker__name">Space</span>
+
+      <span class="menu-theme-picker__state">
+        <span class="menu-theme-picker__progress" aria-hidden="true">Set not in the current season</span>
+        <span class="visually-hidden">Locked. Set not in the current season.</span>
+      </span>
+      <span class="menu-theme-picker__note" data-menu-theme-picker-target="note" hidden="">Complete the Space set at 100% to unlock this theme.</span>
+    </button>
+</div>
+      <div class="menu-theme-picker__tile" data-menu-theme-picker-target="tile" data-key="cyberpunk" data-name="Cyberpunk" data-menu-theme="cyberpunk">
+    <button type="button" class="menu-theme-picker__option" role="radio" aria-checked="false" aria-disabled="true" data-menu-theme-picker-target="option" data-action="menu-theme-picker#explain">
+        <span class="menu-theme-picker__sample" aria-hidden="true">
+    <span class="menu-theme-picker__accent"></span>
+    <span class="menu-theme-picker__button"></span>
+  </span>
+  <span class="menu-theme-picker__name">Cyberpunk</span>
+
+      <span class="menu-theme-picker__state">
+        <span class="menu-theme-picker__progress" aria-hidden="true">Set not in the current season</span>
+        <span class="visually-hidden">Locked. Set not in the current season.</span>
+      </span>
+      <span class="menu-theme-picker__note" data-menu-theme-picker-target="note" hidden="">Complete the Cyberpunk set at 100% to unlock this theme.</span>
+    </button>
+</div>
+      <div class="menu-theme-picker__tile" data-menu-theme-picker-target="tile" data-key="fps" data-name="FPS" data-menu-theme="fps">
+    <button type="button" class="menu-theme-picker__option" role="radio" aria-checked="false" aria-disabled="true" data-menu-theme-picker-target="option" data-action="menu-theme-picker#explain">
+        <span class="menu-theme-picker__sample" aria-hidden="true">
+    <span class="menu-theme-picker__accent"></span>
+    <span class="menu-theme-picker__button"></span>
+  </span>
+  <span class="menu-theme-picker__name">FPS</span>
+
+      <span class="menu-theme-picker__state">
+        <span class="menu-theme-picker__progress" aria-hidden="true">Set not in the current season</span>
+        <span class="visually-hidden">Locked. Set not in the current season.</span>
+      </span>
+      <span class="menu-theme-picker__note" data-menu-theme-picker-target="note" hidden="">Complete the FPS set at 100% to unlock this theme.</span>
+    </button>
+</div>
+      <div class="menu-theme-picker__tile" data-menu-theme-picker-target="tile" data-key="third_person_shooter" data-name="Third-person shooter" data-menu-theme="third_person_shooter">
+    <button type="button" class="menu-theme-picker__option" role="radio" aria-checked="false" aria-disabled="true" data-menu-theme-picker-target="option" data-action="menu-theme-picker#explain">
+        <span class="menu-theme-picker__sample" aria-hidden="true">
+    <span class="menu-theme-picker__accent"></span>
+    <span class="menu-theme-picker__button"></span>
+  </span>
+  <span class="menu-theme-picker__name">Third-person shooter</span>
+
+      <span class="menu-theme-picker__state">
+        <span class="menu-theme-picker__progress" aria-hidden="true">Set not in the current season</span>
+        <span class="visually-hidden">Locked. Set not in the current season.</span>
+      </span>
+      <span class="menu-theme-picker__note" data-menu-theme-picker-target="note" hidden="">Complete the Third-person shooter set at 100% to unlock this theme.</span>
+    </button>
+</div>
+      <div class="menu-theme-picker__tile" data-menu-theme-picker-target="tile" data-key="platformer" data-name="Platformer" data-menu-theme="platformer">
+    <button type="button" class="menu-theme-picker__option" role="radio" aria-checked="false" aria-disabled="true" data-menu-theme-picker-target="option" data-action="menu-theme-picker#explain">
+        <span class="menu-theme-picker__sample" aria-hidden="true">
+    <span class="menu-theme-picker__accent"></span>
+    <span class="menu-theme-picker__button"></span>
+  </span>
+  <span class="menu-theme-picker__name">Platformer</span>
+
+      <span class="menu-theme-picker__state">
+        <span class="menu-theme-picker__progress" aria-hidden="true">Set not in the current season</span>
+        <span class="visually-hidden">Locked. Set not in the current season.</span>
+      </span>
+      <span class="menu-theme-picker__note" data-menu-theme-picker-target="note" hidden="">Complete the Platformer set at 100% to unlock this theme.</span>
+    </button>
+</div>
+      <div class="menu-theme-picker__tile" data-menu-theme-picker-target="tile" data-key="puzzle" data-name="Puzzle" data-menu-theme="puzzle">
+    <button type="button" class="menu-theme-picker__option" role="radio" aria-checked="false" aria-disabled="true" data-menu-theme-picker-target="option" data-action="menu-theme-picker#explain">
+        <span class="menu-theme-picker__sample" aria-hidden="true">
+    <span class="menu-theme-picker__accent"></span>
+    <span class="menu-theme-picker__button"></span>
+  </span>
+  <span class="menu-theme-picker__name">Puzzle</span>
+
+      <span class="menu-theme-picker__state">
+        <span class="menu-theme-picker__progress" aria-hidden="true">Set not in the current season</span>
+        <span class="visually-hidden">Locked. Set not in the current season.</span>
+      </span>
+      <span class="menu-theme-picker__note" data-menu-theme-picker-target="note" hidden="">Complete the Puzzle set at 100% to unlock this theme.</span>
+    </button>
+</div>
+      <div class="menu-theme-picker__tile" data-menu-theme-picker-target="tile" data-key="racing" data-name="Racing" data-menu-theme="racing">
+    <button type="button" class="menu-theme-picker__option" role="radio" aria-checked="false" aria-disabled="true" data-menu-theme-picker-target="option" data-action="menu-theme-picker#explain">
+        <span class="menu-theme-picker__sample" aria-hidden="true">
+    <span class="menu-theme-picker__accent"></span>
+    <span class="menu-theme-picker__button"></span>
+  </span>
+  <span class="menu-theme-picker__name">Racing</span>
+
+      <span class="menu-theme-picker__state">
+        <span class="menu-theme-picker__progress" aria-hidden="true">Set not in the current season</span>
+        <span class="visually-hidden">Locked. Set not in the current season.</span>
+      </span>
+      <span class="menu-theme-picker__note" data-menu-theme-picker-target="note" hidden="">Complete the Racing set at 100% to unlock this theme.</span>
+    </button>
+</div>
+      <div class="menu-theme-picker__tile" data-menu-theme-picker-target="tile" data-key="sports" data-name="Sports" data-menu-theme="sports">
+    <button type="button" class="menu-theme-picker__option" role="radio" aria-checked="false" aria-disabled="true" data-menu-theme-picker-target="option" data-action="menu-theme-picker#explain">
+        <span class="menu-theme-picker__sample" aria-hidden="true">
+    <span class="menu-theme-picker__accent"></span>
+    <span class="menu-theme-picker__button"></span>
+  </span>
+  <span class="menu-theme-picker__name">Sports</span>
+
+      <span class="menu-theme-picker__state">
+        <span class="menu-theme-picker__progress" aria-hidden="true">Set not in the current season</span>
+        <span class="visually-hidden">Locked. Set not in the current season.</span>
+      </span>
+      <span class="menu-theme-picker__note" data-menu-theme-picker-target="note" hidden="">Complete the Sports set at 100% to unlock this theme.</span>
+    </button>
+</div>
+      <div class="menu-theme-picker__tile" data-menu-theme-picker-target="tile" data-key="strategy" data-name="Strategy" data-menu-theme="strategy">
+    <button type="button" class="menu-theme-picker__option" role="radio" aria-checked="false" aria-disabled="true" data-menu-theme-picker-target="option" data-action="menu-theme-picker#explain">
+        <span class="menu-theme-picker__sample" aria-hidden="true">
+    <span class="menu-theme-picker__accent"></span>
+    <span class="menu-theme-picker__button"></span>
+  </span>
+  <span class="menu-theme-picker__name">Strategy</span>
+
+      <span class="menu-theme-picker__state">
+        <span class="menu-theme-picker__progress" aria-hidden="true">Set not in the current season</span>
+        <span class="visually-hidden">Locked. Set not in the current season.</span>
+      </span>
+      <span class="menu-theme-picker__note" data-menu-theme-picker-target="note" hidden="">Complete the Strategy set at 100% to unlock this theme.</span>
+    </button>
+</div>
+      <div class="menu-theme-picker__tile" data-menu-theme-picker-target="tile" data-key="rpg" data-name="RPG" data-menu-theme="rpg">
+    <form class="me-choices__form" method="post" action="/en/personalization/theme"><input type="hidden" name="_method" value="patch"><button class="menu-theme-picker__option" role="radio" aria-checked="true" data-menu-theme-picker-target="option" type="submit">
+        <span class="menu-theme-picker__sample" aria-hidden="true">
+    <span class="menu-theme-picker__accent"></span>
+    <span class="menu-theme-picker__button"></span>
+  </span>
+  <span class="menu-theme-picker__name">RPG</span>
+
+      <span class="menu-theme-picker__state">
+          <span class="back-picker__chip back-picker__chip--active"><svg class="pixel-icon back-picker__chip-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 6" width="14" height="12" shape-rendering="crispEdges"><path fill="currentColor" d="M6 0h1v1h-1zM5 1h2v1h-2zM0 2h1v1h-1zM4 2h2v1h-2zM0 3h2v1h-2zM3 3h2v1h-2zM1 4h3v1h-3zM2 5h1v1h-1z"></path></svg>Active</span>
+
+        <span class="button button--link menu-theme-picker__choose">Choose</span>
+      </span>
+      <span class="menu-theme-picker__note menu-theme-picker__note--refusal" data-menu-theme-picker-target="note" hidden=""></span>
+</button><input type="hidden" name="theme" value="rpg"></form></div>
+      <div class="menu-theme-picker__tile" data-menu-theme-picker-target="tile" data-key="survival" data-name="Survival" data-menu-theme="survival">
+    <button type="button" class="menu-theme-picker__option" role="radio" aria-checked="false" aria-disabled="true" data-menu-theme-picker-target="option" data-action="menu-theme-picker#explain">
+        <span class="menu-theme-picker__sample" aria-hidden="true">
+    <span class="menu-theme-picker__accent"></span>
+    <span class="menu-theme-picker__button"></span>
+  </span>
+  <span class="menu-theme-picker__name">Survival</span>
+
+      <span class="menu-theme-picker__state">
+        <span class="menu-theme-picker__progress" aria-hidden="true">Set not in the current season</span>
+        <span class="visually-hidden">Locked. Set not in the current season.</span>
+      </span>
+      <span class="menu-theme-picker__note" data-menu-theme-picker-target="note" hidden="">Complete the Survival set at 100% to unlock this theme.</span>
+    </button>
+</div>
+      <div class="menu-theme-picker__tile" data-menu-theme-picker-target="tile" data-key="city_builder" data-name="City builder" data-menu-theme="city_builder">
+    <button type="button" class="menu-theme-picker__option" role="radio" aria-checked="false" aria-disabled="true" data-menu-theme-picker-target="option" data-action="menu-theme-picker#explain">
+        <span class="menu-theme-picker__sample" aria-hidden="true">
+    <span class="menu-theme-picker__accent"></span>
+    <span class="menu-theme-picker__button"></span>
+  </span>
+  <span class="menu-theme-picker__name">City builder</span>
+
+      <span class="menu-theme-picker__state">
+        <span class="menu-theme-picker__progress" aria-hidden="true">Set not in the current season</span>
+        <span class="visually-hidden">Locked. Set not in the current season.</span>
+      </span>
+      <span class="menu-theme-picker__note" data-menu-theme-picker-target="note" hidden="">Complete the City builder set at 100% to unlock this theme.</span>
+    </button>
+</div>
+      <div class="menu-theme-picker__tile" data-menu-theme-picker-target="tile" data-key="visual_novel" data-name="Visual novel" data-menu-theme="visual_novel">
+    <button type="button" class="menu-theme-picker__option" role="radio" aria-checked="false" aria-disabled="true" data-menu-theme-picker-target="option" data-action="menu-theme-picker#explain">
+        <span class="menu-theme-picker__sample" aria-hidden="true">
+    <span class="menu-theme-picker__accent"></span>
+    <span class="menu-theme-picker__button"></span>
+  </span>
+  <span class="menu-theme-picker__name">Visual novel</span>
+
+      <span class="menu-theme-picker__state">
+        <span class="menu-theme-picker__progress" aria-hidden="true">Set not in the current season</span>
+        <span class="visually-hidden">Locked. Set not in the current season.</span>
+      </span>
+      <span class="menu-theme-picker__note" data-menu-theme-picker-target="note" hidden="">Complete the Visual novel set at 100% to unlock this theme.</span>
+    </button>
+</div>
+      <div class="menu-theme-picker__tile" data-menu-theme-picker-target="tile" data-key="point_and_click" data-name="Point &amp; click" data-menu-theme="point_and_click">
+    <button type="button" class="menu-theme-picker__option" role="radio" aria-checked="false" aria-disabled="true" data-menu-theme-picker-target="option" data-action="menu-theme-picker#explain">
+        <span class="menu-theme-picker__sample" aria-hidden="true">
+    <span class="menu-theme-picker__accent"></span>
+    <span class="menu-theme-picker__button"></span>
+  </span>
+  <span class="menu-theme-picker__name">Point &amp; click</span>
+
+      <span class="menu-theme-picker__state">
+        <span class="menu-theme-picker__progress" aria-hidden="true">Set not in the current season</span>
+        <span class="visually-hidden">Locked. Set not in the current season.</span>
+      </span>
+      <span class="menu-theme-picker__note" data-menu-theme-picker-target="note" hidden="">Complete the Point &amp; click set at 100% to unlock this theme.</span>
+    </button>
+</div>
+      <div class="menu-theme-picker__tile" data-menu-theme-picker-target="tile" data-key="adventure" data-name="Adventure" data-menu-theme="adventure">
+    <button type="button" class="menu-theme-picker__option" role="radio" aria-checked="false" aria-disabled="true" data-menu-theme-picker-target="option" data-action="menu-theme-picker#explain">
+        <span class="menu-theme-picker__sample" aria-hidden="true">
+    <span class="menu-theme-picker__accent"></span>
+    <span class="menu-theme-picker__button"></span>
+  </span>
+  <span class="menu-theme-picker__name">Adventure</span>
+
+      <span class="menu-theme-picker__state">
+        <span class="menu-theme-picker__progress" aria-hidden="true">Set not in the current season</span>
+        <span class="visually-hidden">Locked. Set not in the current season.</span>
+      </span>
+      <span class="menu-theme-picker__note" data-menu-theme-picker-target="note" hidden="">Complete the Adventure set at 100% to unlock this theme.</span>
+    </button>
+</div>
+      <div class="menu-theme-picker__tile" data-menu-theme-picker-target="tile" data-key="fighting" data-name="Fighting" data-menu-theme="fighting">
+    <button type="button" class="menu-theme-picker__option" role="radio" aria-checked="false" aria-disabled="true" data-menu-theme-picker-target="option" data-action="menu-theme-picker#explain">
+        <span class="menu-theme-picker__sample" aria-hidden="true">
+    <span class="menu-theme-picker__accent"></span>
+    <span class="menu-theme-picker__button"></span>
+  </span>
+  <span class="menu-theme-picker__name">Fighting</span>
+
+      <span class="menu-theme-picker__state">
+        <span class="menu-theme-picker__progress" aria-hidden="true">Set not in the current season</span>
+        <span class="visually-hidden">Locked. Set not in the current season.</span>
+      </span>
+      <span class="menu-theme-picker__note" data-menu-theme-picker-target="note" hidden="">Complete the Fighting set at 100% to unlock this theme.</span>
+    </button>
+</div>
+      <div class="menu-theme-picker__tile" data-menu-theme-picker-target="tile" data-key="stealth" data-name="Stealth" data-menu-theme="stealth">
+    <button type="button" class="menu-theme-picker__option" role="radio" aria-checked="false" aria-disabled="true" data-menu-theme-picker-target="option" data-action="menu-theme-picker#explain">
+        <span class="menu-theme-picker__sample" aria-hidden="true">
+    <span class="menu-theme-picker__accent"></span>
+    <span class="menu-theme-picker__button"></span>
+  </span>
+  <span class="menu-theme-picker__name">Stealth</span>
+
+      <span class="menu-theme-picker__state">
+        <span class="menu-theme-picker__progress" aria-hidden="true">Set not in the current season</span>
+        <span class="visually-hidden">Locked. Set not in the current season.</span>
+      </span>
+      <span class="menu-theme-picker__note" data-menu-theme-picker-target="note" hidden="">Complete the Stealth set at 100% to unlock this theme.</span>
+    </button>
+</div>
+      <div class="menu-theme-picker__tile" data-menu-theme-picker-target="tile" data-key="rhythm" data-name="Rhythm" data-menu-theme="rhythm">
+    <button type="button" class="menu-theme-picker__option" role="radio" aria-checked="false" aria-disabled="true" data-menu-theme-picker-target="option" data-action="menu-theme-picker#explain">
+        <span class="menu-theme-picker__sample" aria-hidden="true">
+    <span class="menu-theme-picker__accent"></span>
+    <span class="menu-theme-picker__button"></span>
+  </span>
+  <span class="menu-theme-picker__name">Rhythm</span>
+
+      <span class="menu-theme-picker__state">
+        <span class="menu-theme-picker__progress" aria-hidden="true">Set not in the current season</span>
+        <span class="visually-hidden">Locked. Set not in the current season.</span>
+      </span>
+      <span class="menu-theme-picker__note" data-menu-theme-picker-target="note" hidden="">Complete the Rhythm set at 100% to unlock this theme.</span>
+    </button>
+</div>
+      <div class="menu-theme-picker__tile" data-menu-theme-picker-target="tile" data-key="shoot_em_up" data-name="Shoot 'em up" data-menu-theme="shoot_em_up">
+    <button type="button" class="menu-theme-picker__option" role="radio" aria-checked="false" aria-disabled="true" data-menu-theme-picker-target="option" data-action="menu-theme-picker#explain">
+        <span class="menu-theme-picker__sample" aria-hidden="true">
+    <span class="menu-theme-picker__accent"></span>
+    <span class="menu-theme-picker__button"></span>
+  </span>
+  <span class="menu-theme-picker__name">Shoot 'em up</span>
+
+      <span class="menu-theme-picker__state">
+        <span class="menu-theme-picker__progress" aria-hidden="true">Set not in the current season</span>
+        <span class="visually-hidden">Locked. Set not in the current season.</span>
+      </span>
+      <span class="menu-theme-picker__note" data-menu-theme-picker-target="note" hidden="">Complete the Shoot 'em up set at 100% to unlock this theme.</span>
+    </button>
+</div>
+      <div class="menu-theme-picker__tile" data-menu-theme-picker-target="tile" data-key="hack_and_slash" data-name="Hack and slash" data-menu-theme="hack_and_slash">
+    <button type="button" class="menu-theme-picker__option" role="radio" aria-checked="false" aria-disabled="true" data-menu-theme-picker-target="option" data-action="menu-theme-picker#explain">
+        <span class="menu-theme-picker__sample" aria-hidden="true">
+    <span class="menu-theme-picker__accent"></span>
+    <span class="menu-theme-picker__button"></span>
+  </span>
+  <span class="menu-theme-picker__name">Hack and slash</span>
+
+      <span class="menu-theme-picker__state">
+        <span class="menu-theme-picker__progress" aria-hidden="true">Set not in the current season</span>
+        <span class="visually-hidden">Locked. Set not in the current season.</span>
+      </span>
+      <span class="menu-theme-picker__note" data-menu-theme-picker-target="note" hidden="">Complete the Hack and slash set at 100% to unlock this theme.</span>
+    </button>
+</div>
+      <div class="menu-theme-picker__tile" data-menu-theme-picker-target="tile" data-key="post_apocalyptic" data-name="Post-apocalyptic" data-menu-theme="post_apocalyptic">
+    <button type="button" class="menu-theme-picker__option" role="radio" aria-checked="false" aria-disabled="true" data-menu-theme-picker-target="option" data-action="menu-theme-picker#explain">
+        <span class="menu-theme-picker__sample" aria-hidden="true">
+    <span class="menu-theme-picker__accent"></span>
+    <span class="menu-theme-picker__button"></span>
+  </span>
+  <span class="menu-theme-picker__name">Post-apocalyptic</span>
+
+      <span class="menu-theme-picker__state">
+        <span class="menu-theme-picker__progress" aria-hidden="true">Set not in the current season</span>
+        <span class="visually-hidden">Locked. Set not in the current season.</span>
+      </span>
+      <span class="menu-theme-picker__note" data-menu-theme-picker-target="note" hidden="">Complete the Post-apocalyptic set at 100% to unlock this theme.</span>
+    </button>
+</div>
+      <div class="menu-theme-picker__tile" data-menu-theme-picker-target="tile" data-key="war" data-name="War" data-menu-theme="war">
+    <button type="button" class="menu-theme-picker__option" role="radio" aria-checked="false" aria-disabled="true" data-menu-theme-picker-target="option" data-action="menu-theme-picker#explain">
+        <span class="menu-theme-picker__sample" aria-hidden="true">
+    <span class="menu-theme-picker__accent"></span>
+    <span class="menu-theme-picker__button"></span>
+  </span>
+  <span class="menu-theme-picker__name">War</span>
+
+      <span class="menu-theme-picker__state">
+        <span class="menu-theme-picker__progress" aria-hidden="true">Set not in the current season</span>
+        <span class="visually-hidden">Locked. Set not in the current season.</span>
+      </span>
+      <span class="menu-theme-picker__note" data-menu-theme-picker-target="note" hidden="">Complete the War set at 100% to unlock this theme.</span>
+    </button>
+</div>
+      <div class="menu-theme-picker__tile" data-menu-theme-picker-target="tile" data-key="medieval" data-name="Medieval" data-menu-theme="medieval">
+    <button type="button" class="menu-theme-picker__option" role="radio" aria-checked="false" aria-disabled="true" data-menu-theme-picker-target="option" data-action="menu-theme-picker#explain">
+        <span class="menu-theme-picker__sample" aria-hidden="true">
+    <span class="menu-theme-picker__accent"></span>
+    <span class="menu-theme-picker__button"></span>
+  </span>
+  <span class="menu-theme-picker__name">Medieval</span>
+
+      <span class="menu-theme-picker__state">
+        <span class="menu-theme-picker__progress" aria-hidden="true">Set not in the current season</span>
+        <span class="visually-hidden">Locked. Set not in the current season.</span>
+      </span>
+      <span class="menu-theme-picker__note" data-menu-theme-picker-target="note" hidden="">Complete the Medieval set at 100% to unlock this theme.</span>
+    </button>
+</div>
+      <div class="menu-theme-picker__tile" data-menu-theme-picker-target="tile" data-key="anime" data-name="Anime" data-menu-theme="anime">
+    <button type="button" class="menu-theme-picker__option" role="radio" aria-checked="false" aria-disabled="true" data-menu-theme-picker-target="option" data-action="menu-theme-picker#explain">
+        <span class="menu-theme-picker__sample" aria-hidden="true">
+    <span class="menu-theme-picker__accent"></span>
+    <span class="menu-theme-picker__button"></span>
+  </span>
+  <span class="menu-theme-picker__name">Anime</span>
+
+      <span class="menu-theme-picker__state">
+        <span class="menu-theme-picker__progress" aria-hidden="true">Set not in the current season</span>
+        <span class="visually-hidden">Locked. Set not in the current season.</span>
+      </span>
+      <span class="menu-theme-picker__note" data-menu-theme-picker-target="note" hidden="">Complete the Anime set at 100% to unlock this theme.</span>
+    </button>
+</div>
+      <div class="menu-theme-picker__tile" data-menu-theme-picker-target="tile" data-key="sandbox" data-name="Sandbox" data-menu-theme="sandbox">
+    <button type="button" class="menu-theme-picker__option" role="radio" aria-checked="false" aria-disabled="true" data-menu-theme-picker-target="option" data-action="menu-theme-picker#explain">
+        <span class="menu-theme-picker__sample" aria-hidden="true">
+    <span class="menu-theme-picker__accent"></span>
+    <span class="menu-theme-picker__button"></span>
+  </span>
+  <span class="menu-theme-picker__name">Sandbox</span>
+
+      <span class="menu-theme-picker__state">
+        <span class="menu-theme-picker__progress" aria-hidden="true">Set not in the current season</span>
+        <span class="visually-hidden">Locked. Set not in the current season.</span>
+      </span>
+      <span class="menu-theme-picker__note" data-menu-theme-picker-target="note" hidden="">Complete the Sandbox set at 100% to unlock this theme.</span>
+    </button>
+</div>
+      <div class="menu-theme-picker__tile" data-menu-theme-picker-target="tile" data-key="tower_defense" data-name="Tower defense" data-menu-theme="tower_defense">
+    <button type="button" class="menu-theme-picker__option" role="radio" aria-checked="false" aria-disabled="true" data-menu-theme-picker-target="option" data-action="menu-theme-picker#explain">
+        <span class="menu-theme-picker__sample" aria-hidden="true">
+    <span class="menu-theme-picker__accent"></span>
+    <span class="menu-theme-picker__button"></span>
+  </span>
+  <span class="menu-theme-picker__name">Tower defense</span>
+
+      <span class="menu-theme-picker__state">
+        <span class="menu-theme-picker__progress" aria-hidden="true">Set not in the current season</span>
+        <span class="visually-hidden">Locked. Set not in the current season.</span>
+      </span>
+      <span class="menu-theme-picker__note" data-menu-theme-picker-target="note" hidden="">Complete the Tower defense set at 100% to unlock this theme.</span>
+    </button>
+</div>
+      <div class="menu-theme-picker__tile" data-menu-theme-picker-target="tile" data-key="mystery" data-name="Mystery" data-menu-theme="mystery">
+    <button type="button" class="menu-theme-picker__option" role="radio" aria-checked="false" aria-disabled="true" data-menu-theme-picker-target="option" data-action="menu-theme-picker#explain">
+        <span class="menu-theme-picker__sample" aria-hidden="true">
+    <span class="menu-theme-picker__accent"></span>
+    <span class="menu-theme-picker__button"></span>
+  </span>
+  <span class="menu-theme-picker__name">Mystery</span>
+
+      <span class="menu-theme-picker__state">
+        <span class="menu-theme-picker__progress" aria-hidden="true">Set not in the current season</span>
+        <span class="visually-hidden">Locked. Set not in the current season.</span>
+      </span>
+      <span class="menu-theme-picker__note" data-menu-theme-picker-target="note" hidden="">Complete the Mystery set at 100% to unlock this theme.</span>
+    </button>
+</div>
+      <div class="menu-theme-picker__tile" data-menu-theme-picker-target="tile" data-key="simulation" data-name="Simulation" data-menu-theme="simulation">
+    <button type="button" class="menu-theme-picker__option" role="radio" aria-checked="false" aria-disabled="true" data-menu-theme-picker-target="option" data-action="menu-theme-picker#explain">
+        <span class="menu-theme-picker__sample" aria-hidden="true">
+    <span class="menu-theme-picker__accent"></span>
+    <span class="menu-theme-picker__button"></span>
+  </span>
+  <span class="menu-theme-picker__name">Simulation</span>
+
+      <span class="menu-theme-picker__state">
+        <span class="menu-theme-picker__progress" aria-hidden="true">Set not in the current season</span>
+        <span class="visually-hidden">Locked. Set not in the current season.</span>
+      </span>
+      <span class="menu-theme-picker__note" data-menu-theme-picker-target="note" hidden="">Complete the Simulation set at 100% to unlock this theme.</span>
+    </button>
+</div>
+      <div class="menu-theme-picker__tile" data-menu-theme-picker-target="tile" data-key="comedy" data-name="Comedy" data-menu-theme="comedy">
+    <button type="button" class="menu-theme-picker__option" role="radio" aria-checked="false" aria-disabled="true" data-menu-theme-picker-target="option" data-action="menu-theme-picker#explain">
+        <span class="menu-theme-picker__sample" aria-hidden="true">
+    <span class="menu-theme-picker__accent"></span>
+    <span class="menu-theme-picker__button"></span>
+  </span>
+  <span class="menu-theme-picker__name">Comedy</span>
+
+      <span class="menu-theme-picker__state">
+        <span class="menu-theme-picker__progress" aria-hidden="true">Set not in the current season</span>
+        <span class="visually-hidden">Locked. Set not in the current season.</span>
+      </span>
+      <span class="menu-theme-picker__note" data-menu-theme-picker-target="note" hidden="">Complete the Comedy set at 100% to unlock this theme.</span>
+    </button>
+</div>
+      <div class="menu-theme-picker__tile" data-menu-theme-picker-target="tile" data-key="open_world" data-name="Open world" data-menu-theme="open_world">
+    <button type="button" class="menu-theme-picker__option" role="radio" aria-checked="false" aria-disabled="true" data-menu-theme-picker-target="option" data-action="menu-theme-picker#explain">
+        <span class="menu-theme-picker__sample" aria-hidden="true">
+    <span class="menu-theme-picker__accent"></span>
+    <span class="menu-theme-picker__button"></span>
+  </span>
+  <span class="menu-theme-picker__name">Open world</span>
+
+      <span class="menu-theme-picker__state">
+        <span class="menu-theme-picker__progress" aria-hidden="true">Set not in the current season</span>
+        <span class="visually-hidden">Locked. Set not in the current season.</span>
+      </span>
+      <span class="menu-theme-picker__note" data-menu-theme-picker-target="note" hidden="">Complete the Open world set at 100% to unlock this theme.</span>
+    </button>
+</div>
+      <div class="menu-theme-picker__tile" data-menu-theme-picker-target="tile" data-key="idle" data-name="Idle" data-menu-theme="idle">
+    <button type="button" class="menu-theme-picker__option" role="radio" aria-checked="false" aria-disabled="true" data-menu-theme-picker-target="option" data-action="menu-theme-picker#explain">
+        <span class="menu-theme-picker__sample" aria-hidden="true">
+    <span class="menu-theme-picker__accent"></span>
+    <span class="menu-theme-picker__button"></span>
+  </span>
+  <span class="menu-theme-picker__name">Idle</span>
+
+      <span class="menu-theme-picker__state">
+        <span class="menu-theme-picker__progress" aria-hidden="true">Set not in the current season</span>
+        <span class="visually-hidden">Locked. Set not in the current season.</span>
+      </span>
+      <span class="menu-theme-picker__note" data-menu-theme-picker-target="note" hidden="">Complete the Idle set at 100% to unlock this theme.</span>
+    </button>
+</div>
+      <div class="menu-theme-picker__tile" data-menu-theme-picker-target="tile" data-key="walking_simulator" data-name="Walking simulator" data-menu-theme="walking_simulator">
+    <button type="button" class="menu-theme-picker__option" role="radio" aria-checked="false" aria-disabled="true" data-menu-theme-picker-target="option" data-action="menu-theme-picker#explain">
+        <span class="menu-theme-picker__sample" aria-hidden="true">
+    <span class="menu-theme-picker__accent"></span>
+    <span class="menu-theme-picker__button"></span>
+  </span>
+  <span class="menu-theme-picker__name">Walking simulator</span>
+
+      <span class="menu-theme-picker__state">
+        <span class="menu-theme-picker__progress" aria-hidden="true">Set not in the current season</span>
+        <span class="visually-hidden">Locked. Set not in the current season.</span>
+      </span>
+      <span class="menu-theme-picker__note" data-menu-theme-picker-target="note" hidden="">Complete the Walking simulator set at 100% to unlock this theme.</span>
+    </button>
+</div>
+      <div class="menu-theme-picker__tile" data-menu-theme-picker-target="tile" data-key="vr" data-name="VR" data-menu-theme="vr">
+    <button type="button" class="menu-theme-picker__option" role="radio" aria-checked="false" aria-disabled="true" data-menu-theme-picker-target="option" data-action="menu-theme-picker#explain">
+        <span class="menu-theme-picker__sample" aria-hidden="true">
+    <span class="menu-theme-picker__accent"></span>
+    <span class="menu-theme-picker__button"></span>
+  </span>
+  <span class="menu-theme-picker__name">VR</span>
+
+      <span class="menu-theme-picker__state">
+        <span class="menu-theme-picker__progress" aria-hidden="true">Set not in the current season</span>
+        <span class="visually-hidden">Locked. Set not in the current season.</span>
+      </span>
+      <span class="menu-theme-picker__note" data-menu-theme-picker-target="note" hidden="">Complete the VR set at 100% to unlock this theme.</span>
+    </button>
+</div>
+      <div class="menu-theme-picker__tile" data-menu-theme-picker-target="tile" data-key="adult" data-name="Adult" data-menu-theme="adult">
+    <button type="button" class="menu-theme-picker__option" role="radio" aria-checked="false" aria-disabled="true" data-menu-theme-picker-target="option" data-action="menu-theme-picker#explain">
+        <span class="menu-theme-picker__sample" aria-hidden="true">
+    <span class="menu-theme-picker__accent"></span>
+    <span class="menu-theme-picker__button"></span>
+  </span>
+  <span class="menu-theme-picker__name">Adult</span>
+
+      <span class="menu-theme-picker__state">
+        <span class="menu-theme-picker__progress" aria-hidden="true">Set not in the current season</span>
+        <span class="visually-hidden">Locked. Set not in the current season.</span>
+      </span>
+      <span class="menu-theme-picker__note" data-menu-theme-picker-target="note" hidden="">Complete the Adult set at 100% to unlock this theme.</span>
+    </button>
+</div>
+  </div>
+  <p class="visually-hidden" role="status" data-menu-theme-picker-target="status"></p>
+</div>

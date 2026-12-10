@@ -32,7 +32,7 @@ module LandingsHelper
   def landing_module_heading(key, id:, modifier: nil)
     tag.h2(id:, tabindex: -1, class: class_names("landing-module__heading", "landing-module__heading--#{modifier}" => modifier)) do
       safe_join([
-        tag.span(t("landings.show.#{key}.label"), class: "landing-module__label"),
+        tag.span(t("landings.show.#{key}.label"), class: "landing-module__label kicker"),
         tag.span(", ", class: "visually-hidden"),
         tag.span(t("landings.show.#{key}.title"), class: "landing-module__title")
       ])
@@ -82,7 +82,7 @@ module LandingsHelper
 
   def landing_card_back(size, **options)
     width, height = size == :m ? [ 160, 240 ] : [ 112, 168 ]
-    image_tag(vite_asset_path("images/pixel/back-#{Game::CardBacks::STANDARD}-#{size}.png"), alt: "", width:, height:,
+    image_tag(vite_asset_path("images/pixel/back-#{Game::CardBackCatalog.standard}-#{size}.png"), alt: "", width:, height:,
       class: [ "landing-card-back", options.delete(:class) ], **options)
   end
 

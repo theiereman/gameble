@@ -208,6 +208,7 @@ class Market::BuyersControllerTest < ActionDispatch::IntegrationTest
       get market_buyers_path(locale: :en, kind: "goals", rarity: "epic")
       assert_select ".wanted-panel__tile", 1
       assert_select "#wanted-pages a[rel=next][href^='/en/market/buyers?'][href*='kind=goals'][href*='rarity=epic'][href*='page=2']"
+      assert_html_fixture "wanted_pages", "[data-controller~=next-page]"
 
       get market_buyers_path(locale: :en, kind: "goals", rarity: "epic", page: 2), headers: ROW_PAGE_STREAM
       assert_select "turbo-stream[action=append][target=wanted-tiles] .wanted-panel__tile", 1

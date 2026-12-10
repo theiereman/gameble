@@ -15,7 +15,7 @@ module Game
         step not_already_sent(player, recipient, { "offer" => offer, "request" => request }, now)
         step friends(player, recipient)
         step requestable(request, recipient.id)
-        holdings = TradeLocks.holdings(player.id, offer.keys)
+        holdings = LockedHoldings.of(player.id, offer.keys)
         step enough_copies(offer, holdings)
         trade = create_trade(player, recipient, now)
         create_items(trade, offer, request, now)
@@ -29,7 +29,7 @@ module Game
     private
 
     def other_player(player, recipient)
-      recipient.is_a?(Accounts::Player) && recipient.persisted? && recipient.id != player.id ? Success() : Failure(:not_friends)
+      Accounts::PlayerKind.player?(recipient) && recipient.persisted? && recipient.id != player.id ? Success() : Failure(:not_friends)
     end
 
     def not_already_sent(player, recipient, terms, now)

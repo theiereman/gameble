@@ -5,7 +5,7 @@
 
   <% back_office_groups.each do |group, tiles| %>
     <section class="office-group" aria-labelledby="office-group-<%= group %>">
-      <h2 class="office-group__heading" id="office-group-<%= group %>"><%= t(".groups.#{group}") %></h2>
+      <h2 class="office-group__heading kicker" id="office-group-<%= group %>"><%= t(".groups.#{group}") %></h2>
       <ul class="office-tiles">
         <% tiles.each do |tile| %>
           <li><%= render BackOfficeTileComponent.new(tile:) %></li>

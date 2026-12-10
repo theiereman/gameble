@@ -6,14 +6,16 @@ module Game
     end
     Recap = Data.define(:season_number, :ended_season_number, :earned, :achievements, :backs, :received)
 
-    SETS_OF_SEASON = "JOIN catalog_sets ON catalog_sets.id = game_set_tiers.set_id " \
-      "JOIN catalog_seasons ON catalog_seasons.id = catalog_sets.season_id".freeze
+    def self.sets_of_season
+      "JOIN (#{Catalog::SetFacts.call.to_sql}) AS sets ON sets.id = game_set_tiers.set_id " \
+        "JOIN (#{Catalog::SeasonFacts.call.to_sql}) AS seasons ON seasons.id = sets.season_id"
+    end
 
     def self.call(player)
       published = Catalog::PublishedSeason.call
       state = PlayerState.find_by(player_id: player.id)
       ended_number = published.number - 1
-      ended = Catalog::Season.find_by(number: ended_number)
+      ended = Catalog::SeasonFacts.call.find_by(number: ended_number)
 
       Recap.new(season_number: published.number, ended_season_number: ended_number,
         earned: earned_tiers(player, ended_number), achievements: achievements(player, ended, published),
@@ -21,16 +23,16 @@ module Game
     end
 
     def self.earned_tiers(player, ended_number)
-      rows = SetTier.where(player_id: player.id, reached_by: %w[pack trade]).joins(SETS_OF_SEASON)
-        .where(catalog_seasons: { number: ended_number }).order(:reached_at, :id).pluck(:set_id, :tier)
+      rows = SetTier.where(player_id: player.id, reached_by: %w[pack trade]).joins(sets_of_season)
+        .where(seasons: { number: ended_number }).order(:reached_at, :id).pluck(:set_id, :tier)
       tiers_reached(rows)
     end
-    private_class_method :earned_tiers
+    private_class_method :sets_of_season, :earned_tiers
 
     def self.received_tiers(player, published, state)
       rows = if received_season(state) >= published.number
-        SetTier.where(player_id: player.id, reached_by: "allocation").joins(SETS_OF_SEASON)
-          .where(catalog_sets: { season_id: published.id }).order(:id).pluck(:set_id, :tier)
+        SetTier.where(player_id: player.id, reached_by: "allocation").joins(sets_of_season)
+          .where(sets: { season_id: published.id }).order(:id).pluck(:set_id, :tier)
       else
         SetTier.carried(player_id: player.id, season_id: published.id)
       end

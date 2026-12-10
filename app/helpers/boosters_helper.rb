@@ -11,35 +11,35 @@ module BoostersHelper
     "booster-celebration" => { leave: :leaveForAlbum, step: :stepCelebration, dismiss: :dismissCelebration }
   }.freeze
 
-  def booster_root_data(bank:, season:, next_pack_sizes:, reserve:, held:, market_open: false)
-    values = booster_bank(bank:, next_pack_sizes:)
+  def booster_root_data(bank:, season:, reserve:)
     {
       controller: "booster", action: "#{screen_actions("booster", BOOSTER_ACTIONS)} gameble:bank-updated@window->booster#bankUpdated",
       booster_open_url_value: packs_path, booster_card_url_value: card_path(slug: "SLUG"),
       booster_repost_url_value: season ? card_repost_path(slug: "SLUG", number: "NUMBER") : "",
-      booster_market_value: (market_open && booster_market) || {},
       booster_bank_url_value: booster_path(format: :json), booster_delimiter_value: t("number.format.delimiter"),
-      booster_pack_size_value: Game::Pack::SIZE, booster_season_value: season&.number || 0,
-      booster_season_name_value: booster_canister_name(season), booster_bank_value: booster_bank_values(values),
-      booster_reserve_value: reserve, booster_held_value: held,
+      booster_pack_size_value: Game::PackRules.call.size, booster_season_value: season&.number || 0,
+      booster_season_name_value: booster_canister_name(season),
+      booster_reserve_value: reserve,
       booster_strings_value: screen_strings("booster.strings"), origin: booster_origin_kind(bank, reserve)
     }.merge(screen_outlets("booster", BOOSTER_ACTIONS.keys + BOOSTER_CHILDREN))
   end
 
   # What a card's quick entrust or sale posts, at the amounts of the settings version in force.
-  def booster_market
+  def booster_market_data
     settings = Game::Market::CurrentSettings.call
     return unless settings
 
-    { entrustUrl: market_entrustments_path, sellUrl: market_sales_path, settings: settings.token, duration: settings.preselected_duration_hours,
-      entrustment: Game::Market::SettingsRules::RARITIES.index_with { settings.entrustment(it) },
-      minimumPrice: Game::Market::SoldRarities::RARITIES.index_with { settings.minimum_price(it) } }
+    { booster_target: "market", entrust_url: market_entrustments_path, sell_url: market_sales_path, settings: settings.token,
+      duration: settings.preselected_duration_hours,
+      **Game::Market::SettingsRules::RARITIES.to_h { [ :"entrustment_#{it}", settings.entrustment(it) ] },
+      **Game::Market::SoldRarities::RARITIES.to_h { [ :"minimum_price_#{it}", settings.minimum_price(it) ] } }
   end
 
-  def booster_bank_values(values)
-    values.slice(:available, :special, :openable, :reserveFull, :serverTime)
-      .merge(nextAvailableAt: values[:nextAvailableAt] || "", nextPackSize: values[:nextPackSize] || 0,
-        nextSpecialSize: values[:nextSpecialSize] || 0, nextSpecialKind: values[:nextSpecialKind] || "")
+  def booster_bank_data(bank:, next_pack_sizes:)
+    values = booster_bank(bank:, next_pack_sizes:)
+    { booster_target: "bank", available: values[:available], special: values[:special], openable: values[:openable],
+      reserve_full: values[:reserveFull], next_special_kind: values[:nextSpecialKind], next_available_at: values[:nextAvailableAt],
+      server_time: values[:serverTime], next_pack_size: values[:nextPackSize], next_special_size: values[:nextSpecialSize] }
   end
 
   def booster_bank(bank:, next_pack_sizes:)

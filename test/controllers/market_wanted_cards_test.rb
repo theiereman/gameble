@@ -51,6 +51,15 @@ class MarketWantedCardsTest < ActionDispatch::IntegrationTest
     assert_select ".market-filters__wanted", /Cartes voulues\s+1/
   end
 
+  test "the filters the market mounts its controller on" do
+    aim
+    sign_in(@player)
+
+    get market_path(locale: :en)
+
+    assert_html_fixture "market_filters", "form.market-filters"
+  end
+
   test "the wanted chip keeps the listings of the cards the goals miss, and the sort keeps it" do
     aim
     sign_in(@player)

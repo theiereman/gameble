@@ -3,7 +3,7 @@
 <section id="goals" class="set-entry__section goals" aria-labelledby="goals-title">
   <%= render PanelComponent.new(brackets: true, class: "goals__panel") do %>
     <div class="goals__head">
-      <h2 id="goals-title" class="set-entry__title"><%= t("library.entry.goals.title") %></h2>
+      <h2 id="goals-title" class="set-entry__title kicker"><%= t("library.entry.goals.title") %></h2>
       <span class="goals__count"><%= t("library.entry.goals.count_html", count: goals.size, max: slots) %></span>
     </div>
     <% if goals.any? %>

@@ -73,6 +73,9 @@ jobs:
       - name: Check for missing translations
         run: bundle exec i18n-tasks missing
 
+      - name: Check for unused translations
+        run: bundle exec i18n-tasks unused
+
   test:
     runs-on: ubuntu-latest
 
@@ -122,17 +125,40 @@ jobs:
       - name: Check no script builds markup from a string
         run: script/check_markup_apis
 
+      - name: Check screens stay off the page chrome and browser storage
+        run: script/check_screen_boundaries
+
       - name: Check the frontend formatting
         run: npm run format:check
 
       - name: Lint the CSS
         run: npm run lint:css
 
+      - name: Lint the TypeScript
+        run: npm run lint:js
+
       - name: Check no planning id is written in the code
         run: script/check_planning_references
 
       - name: Check no source file is over its size limit
         run: script/check_file_sizes
+
+      - name: Check no domain writes more raw SQL into another domain's tables
+        run: script/check_cross_domain_sql
+
+      - name: Check operations call other operations through step
+        run: script/check_operation_steps
+
+      - name: Check no write goes through another domain's constants
+        run: script/check_cross_domain_writes
+
+      - name: Check the Game core does not name the market
+        run: script/check_core_market_references
+
+      - name: Check the package todos only shrink
+        run: |
+          git fetch --no-tags --depth=1 origin develop:refs/remotes/origin/develop
+          script/check_package_todo
 
       - name: Check the migrations build db/schema.rb
         env:

@@ -7,7 +7,7 @@
       data-hub-fold-remember-value="shop-panel-<%= Game::Market::ArchivePrices.week_start.to_date.iso8601 %>">
       <span class="visually-hidden"><%= t("pages.home.fold", title: t("markets.shop_panel.heading")) %></span><%= pixel_icon("arrow-small-right", class: "hub-fold__chevron") %>
     </button>
-    <h2 id="shop-panel-heading" class="market-screen__section shop-panel__heading">
+    <h2 id="shop-panel-heading" class="market-screen__section kicker shop-panel__heading">
       <%= t("markets.shop_panel.heading") %> <span class="shop-panel__count"><%= t("markets.shop_panel.count", count:) %></span>
     </h2>
     <p class="shop-panel__line"><%= t("markets.shop_panel.line") %></p>

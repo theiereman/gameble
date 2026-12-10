@@ -63,6 +63,20 @@ module BackOffice
       assert_select ".market-health__rarity-chips [aria-current]", "Epic"
     end
 
+    test "the days of income summary reads the chosen rarity's latest figure" do
+      7.times do |ago|
+        snapshot!(@yesterday - ago, created: 100, destroyed_total: 56, median_daily_earnings: 8_000, average_price_epic: 12_000, average_price_rare: 6_000)
+      end
+      sign_in(accounts_players(:moderator))
+
+      get back_office_market_health_path(locale: :en)
+      assert_select "#health-chart-days-of-income .chart__summary", /1\.5 d/
+
+      get back_office_market_health_path(locale: :en, rarity: "rare")
+      assert_select "#health-chart-days-of-income h3", "PRICE IN DAYS OF INCOME · Rare"
+      assert_select "#health-chart-days-of-income .chart__summary", /0\.8 d/
+    end
+
     test "staff read each indicator with its three lines, the reconciliation, the snapshot and the oldest due listing" do
       week_of_snapshots
       listing!(seller: accounts_players(:player), card_season: catalog_card_seasons(:common_card_one), ends_at: 15.minutes.ago)

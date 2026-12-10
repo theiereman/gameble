@@ -6,6 +6,7 @@ class EnvExampleTest < ActiveSupport::TestCase
 
   test "every variable the code reads is listed in .env.example" do
     read = SOURCES.flat_map { |dir| Dir[Rails.root.join(dir, "**/*.{rb,yml,erb,ru}")] }
+      .grep_v(%r{/app/domains/\w+/test/})
       .flat_map { |path| File.read(path).scan(READ).flatten.compact }.uniq
     listed = File.read(Rails.root.join(".env.example")).scan(/^#?\s*([A-Z][A-Z0-9_]*)=/).flatten
 

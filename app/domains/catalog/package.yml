@@ -1,3 +1,10 @@
 enforce_dependencies: true
 dependencies:
   - lib
+enforce_privacy: true
+metadata:
+  public_paths:
+    - app/queries
+    - app/operations
+    - app/events
+    - app/values

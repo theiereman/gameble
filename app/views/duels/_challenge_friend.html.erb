@@ -12,7 +12,7 @@
         <%= form_with url: duel_challenges_path, method: :post, class: "duel-challenge",
               html: { hidden: waiting.present? }, data: { challenge_sheet_target: "form", action: "change->challenge-sheet#mode" } do %>
           <fieldset class="duel-challenge__group">
-            <legend class="duel-challenge__legend"><%= t("duels.challenge.friend_legend") %></legend>
+            <legend class="duel-challenge__legend kicker"><%= t("duels.challenge.friend_legend") %></legend>
             <% if sheet.friends.empty? %>
               <p class="duel-sheet__reason"><%= t("duels.challenge.deferred.no_friends") %></p>
             <% elsif sheet.online.empty? %>

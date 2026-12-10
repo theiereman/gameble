@@ -50,6 +50,20 @@ class Market::EntrustmentsControllerTest < ActionDispatch::IntegrationTest
     assert_select "[name^=copies]", false
   end
 
+  test "the entrust screen with every free copy shown is captured for the browser tests" do
+    travel_to Time.utc(2026, 1, 14, 12)
+    settings = open_market!
+    hold(@player, catalog_card_seasons(:legendary_card_one).id, 1)
+    hold(@player, catalog_card_seasons(:uncommon_card_one).id, 2)
+    hold(@player, @common.id, 3)
+    Game::Market::Ledger.post(Game::Market::Mint.credit(player_id: @player.id, amount: 11_500, settings_id: settings.id))
+    sign_in(@player)
+
+    get new_market_entrustment_path(locale: :en, filter: { query: "" })
+
+    assert_html_fixture "entrust_screen", "#market-entrust-region"
+  end
+
   test "the page carries the wide layout, the bar, the sheet, one recap, one submit and two status lines" do
     open_market!
     hold(@player, @rare.id, 2)
@@ -220,6 +234,7 @@ class Market::EntrustmentsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :unprocessable_content
     assert_match(/amounts changed/, response.parsed_body.dig("error", "message"))
+    assert_predicate response.parsed_body.dig("error", "code"), :present?
     assert_equal 0, Game::Market::LedgerEntry.count
   end
 
@@ -232,6 +247,7 @@ class Market::EntrustmentsControllerTest < ActionDispatch::IntegrationTest
     end
 
     assert_response :too_many_requests
+    assert_equal "throttled", response.parsed_body.dig("error", "code")
     assert_predicate response.parsed_body.dig("error", "message"), :present?
   end
 
@@ -284,6 +300,16 @@ class Market::EntrustmentsControllerTest < ActionDispatch::IntegrationTest
     get new_market_entrustment_path(locale: :fr)
 
     assert_select ".market-entrust__notice", /Aucune carte à confier\./
+  end
+
+  test "with no free copy the screen says so and offers to open a capsule" do
+    open_market!
+    sign_in(@player)
+
+    get new_market_entrustment_path(locale: :en)
+
+    assert_select ".market-entrust__notice", /No card to entrust\./
+    assert_select "a[href=?]", booster_path(locale: :en), "Open capsules"
   end
 
   test "the thirty-first validation of a minute is throttled" do

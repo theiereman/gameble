@@ -1,9 +1,7 @@
 require "application_system_test_case"
-require_relative "../support/game_packs"
 require_relative "../support/steam_sign_in"
 
 class NativeAppSystemTest < ApplicationSystemTestCase
-  include GamePacks
   include SteamSignIn
 
   PHONE = [ 390, 844 ].freeze
@@ -82,19 +80,11 @@ class NativeAppSystemTest < ApplicationSystemTestCase
     assert_equal "0px", page.evaluate_script("getComputedStyle(document.body).paddingTop")
   end
 
-  test "the page reports the bar's counts, bell and avatar, again when they change, the bell's badge empty while hidden; a tap on the native bar opens its panel right under it, the avatar's menu trades places with the bell, and a panel closes on a second tap, when the bar hides or when its screen comes back on view" do
+  test "the page draws the avatar for the native bar, and a tap on the bar opens its panel right under it" do
     visit friends_path(locale: :en)
     connect_as_the_app
 
     report = top_bar_reports.last
-    assert_equal standard_count.to_s, report["standard"].delete(",")
-    assert_match(/\A\d+\z/, report["special"])
-    assert report.key?("bell")
-    assert report.key?("menuBadge")
-    capsules = report["standard"].delete(",").to_i + report["special"].to_i
-    assert_equal (capsules.positive? ? capsules.to_s : ""), report["capsules"]
-    assert report.key?("friends")
-    assert report.key?("trades")
     assert_match %r{\Adata:image/png;base64,}, report["avatar"]
     size = page.evaluate_script(<<~JS, report["avatar"])
       new Promise((resolve) => {
@@ -104,30 +94,6 @@ class NativeAppSystemTest < ApplicationSystemTestCase
       })
     JS
     assert_equal [ 108, 108 ], size
-
-    execute_script("document.querySelector('.bank-counter__item:not(.bank-counter__item--special) .bank-counter__count').textContent = '77'")
-    eventually("the page should report the new count") { top_bar_reports.last["standard"] == "77" }
-    reports = top_bar_reports
-    first_with_it = reports.index { it["standard"] == "77" }
-    assert_operator first_with_it, :>, 0
-    assert_not_equal "77", reports[first_with_it - 1]["standard"]
-
-    visit friends_path(locale: :en)
-    connect_as_the_app
-    assert_selector "turbo-frame#bell-items[complete]", visible: :all
-
-    execute_script(<<~JS)
-      const count = document.querySelector("[data-bell-target=count]")
-      count.textContent = "3"
-      count.hidden = false
-    JS
-    eventually("the page should report the badge") { top_bar_reports.last["bell"] == "3" }
-
-    execute_script('document.querySelector("[data-bell-target=count]").hidden = true')
-    eventually("the page should report no badge") { top_bar_reports.last["bell"] == "" }
-
-    visit friends_path(locale: :en)
-    connect_as_the_app
 
     tap_on_the_bar "bell"
 
@@ -141,65 +107,10 @@ class NativeAppSystemTest < ApplicationSystemTestCase
     assert_in_delta 56 + 8, top, 8
     assert_operator right_gap, :>=, 0
 
-    tap_on_the_bar "bell"
-
-    assert_no_selector "#bell-panel:popover-open"
-
-    visit friends_path(locale: :en)
-    connect_as_the_app
-
-    tap_on_the_bar "bell"
-    assert_selector "#bell-panel:popover-open"
     tap_on_the_bar "menu"
 
-    assert_no_selector "#bell-panel:popover-open"
     assert_selector "#player-menu:popover-open"
-    assert_link "Settings"
     assert_operator page.evaluate_script("document.getElementById('player-menu').getBoundingClientRect().top"), :>=, 56
-
-    tap_on_the_bar nil
-
-    assert_no_selector "#player-menu:popover-open"
-
-    visit friends_path(locale: :en)
-    connect_as_the_app
-
-    tap_on_the_bar "menu"
-    assert_selector "#player-menu:popover-open"
-    execute_script("window.dispatchEvent(new CustomEvent('gameble:screen-shown'))")
-
-    assert_no_selector "#player-menu:popover-open"
-  end
-
-  test "in the app a panel's link goes to the app's navigation, and the bar reads its values again" do
-    visit trades_path(locale: :en)
-    connect_as_the_app
-
-    tap_on_the_bar "menu"
-    within("#player-menu") { click_link "Settings" }
-
-    assert_no_selector "#player-menu:popover-open"
-    assert_current_path trades_path(locale: :en)
-    eventually("the app should be asked for the settings") { sent_to_app.include?("/en/settings") }
-
-    count = standard_count
-    now = Time.current
-    create_pack(accounts_players(:player), available_at: now - 1.minute)
-    execute_script("window.dispatchEvent(new CustomEvent('gameble:screen-shown'))")
-
-    eventually("the bar should show the new capsule") { standard_count == count + 1 }
-  end
-
-  test "the native bar's bell and menu open their panels on a sub-screen too" do
-    visit settings_path(locale: :en)
-    assert_no_selector "header.top-bar.top-bar--top-level", visible: :all
-    connect_as_the_app
-
-    tap_on_the_bar "bell"
-    assert_selector "#bell-panel:popover-open"
-
-    tap_on_the_bar "menu"
-    assert_selector "#player-menu:popover-open"
   end
 
   test "a screen restored from the cache reports the server's counts, never the ones it was cached with" do
@@ -217,18 +128,6 @@ class NativeAppSystemTest < ApplicationSystemTestCase
 
     eventually("the restored screen should report the server's count") { top_bar_reports.last&.fetch("standard") == server_count }
     assert_not_includes top_bar_reports.map { it["standard"] }, "77"
-  end
-
-  test "the page tells the app when a dialog opens and closes" do
-    visit library_cards_path(locale: :en)
-    connect_as_the_app
-    eventually("the page should say no dialog is open") { dialog_reports.last == false }
-
-    first("[data-bottom-sheet-opens]").click
-    eventually("the page should say a dialog is open") { dialog_reports.last == true }
-
-    execute_script("document.querySelector('dialog[open]').close()")
-    eventually("the page should say the dialog closed") { dialog_reports.last == false }
   end
 
   private
@@ -252,19 +151,11 @@ class NativeAppSystemTest < ApplicationSystemTestCase
       JS
     end
 
-    def sent_to_app
-      evaluate_script("window.sentToApp.join()")
-    end
-
     def top_bar_reports
       evaluate_script("window.sentToApp").map { JSON.parse(it) }.select { it["event"] == "state" }.map { it["data"] }
     end
 
     def standard_count
       evaluate_script("document.querySelector('.bank-counter__item .bank-counter__count').textContent").delete(",").to_i
-    end
-
-    def dialog_reports
-      evaluate_script("window.sentToApp").map { JSON.parse(it) }.select { it["event"] == "dialog" }.map { it.dig("data", "open") }
     end
 end

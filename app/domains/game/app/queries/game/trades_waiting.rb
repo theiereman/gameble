@@ -10,7 +10,7 @@ module Game
       Trade.in_progress
         .where(recipient_id: player.id)
         .where(Trade.arel_table[:expires_at].gt(now))
-        .where(proposer_id: Accounts::Player.in_good_standing.select(:id))
+        .where(proposer_id: Accounts::PlayerDirectory.call.in_good_standing.select(:id))
         .where.not(id: proposed_duels)
     end
 
@@ -18,7 +18,7 @@ module Game
       Trade.in_progress
         .where(proposer_id: player.id, id: proposed_duels)
         .where(Trade.arel_table[:expires_at].gt(now))
-        .where(recipient_id: Accounts::Player.in_good_standing.select(:id))
+        .where(recipient_id: Accounts::PlayerDirectory.call.in_good_standing.select(:id))
     end
 
     def self.proposed_duels = Duel.where(state: "challenged").where.not(trade_id: nil).select(:trade_id)

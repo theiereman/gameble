@@ -9,7 +9,7 @@
 
 <% if @pulse.soonest.any? && !@filters.any? %>
   <section class="market-soon" aria-labelledby="market-soon-heading">
-    <h2 id="market-soon-heading" class="market-screen__section">
+    <h2 id="market-soon-heading" class="market-screen__section kicker">
       <%= t(".soon_heading") %> <span class="market-screen__section-note"><%= t(".soon_note") %></span>
     </h2>
     <ul class="market-soon__list" aria-label="<%= t(".soon_label") %>">
@@ -21,7 +21,7 @@
 <% if @listings.rows.empty? %>
   <%= render "markets/empty", filters: @filters, sort: @sort, searched: @searched, orderable: @orderable, buyable: @buyable %>
 <% else %>
-  <h2 class="market-screen__section">
+  <h2 class="market-screen__section kicker">
     <%= @filters.any? ? t(".found_heading") : t(".all_heading") %>
     <span class="market-screen__section-note"><%= @filters.any? ? market_found_note(@found) : number_with_delimiter(@pulse.open) %></span>
   </h2>

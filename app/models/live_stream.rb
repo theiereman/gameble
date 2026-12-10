@@ -21,6 +21,10 @@ module LiveStream
       BATCH.add(notices(event))
     end
 
+    def removed(aftermath)
+      BATCH.add(aftermath.completed_tiers.map { { player_id: it.player_id, set_id: it.set_id, tier: "complete" } })
+    end
+
     def notices(event)
       data = event.data
       case event

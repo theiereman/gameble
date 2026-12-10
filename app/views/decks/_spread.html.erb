@@ -1,5 +1,5 @@
 <section class="deck-spread" aria-labelledby="deck-spread-heading">
-  <h3 id="deck-spread-heading" class="deck-editor__label"><%= t("decks.editor.spread.heading") %></h3>
+  <h3 id="deck-spread-heading" class="deck-editor__label kicker"><%= t("decks.editor.spread.heading") %></h3>
   <div class="deck-spread__charts" aria-hidden="true">
     <% DeckEditorHelper::SPREADS.each do |stat, range| %>
       <figure class="deck-hist" data-spread="<%= stat %>" hidden>

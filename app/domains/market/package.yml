@@ -1,0 +1,14 @@
+# Market -> Game, Catalog, Accounts.
+enforce_dependencies: true
+dependencies:
+  - lib
+  - app/domains/accounts
+  - app/domains/catalog
+  - app/domains/game
+enforce_privacy: true
+metadata:
+  public_paths:
+    - app/queries
+    - app/operations
+    - app/events
+    - app/values

@@ -21,7 +21,7 @@
       <%= render "available", card:, listings: @shown_listings, pagy: @listing_pagy, archive_offers: @archive_offers, buyable: @buyable, caps: @caps %>
     </div>
     <%= render PanelComponent.new(tag: :section, class: "order-form__panel", aria: { labelledby: "order-form-yours" }) do %>
-      <h2 id="order-form-yours" class="order-form__kicker"><%= t(".yours") %></h2>
+      <h2 id="order-form-yours" class="order-form__kicker kicker"><%= t(".yours") %></h2>
       <% if @orderable %>
         <p class="order-form__lead"><%= t(".all_editions", card: card.title) %></p>
         <%= render "form", card: %>

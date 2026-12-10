@@ -3,7 +3,7 @@ module Game
     queue_as :default
 
     def self.players_without_a_code
-      Accounts::Player.where(deleted_at: nil).where.not(id: FriendCode.select(:player_id)).count
+      Accounts::PlayerDirectory.call.where(deleted_at: nil).where.not(id: FriendCode.select(:player_id)).count
     end
 
     def perform

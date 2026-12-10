@@ -4,6 +4,11 @@ module Game
 
     ATTEMPTS = 3
 
+    def initialize(end_trade_challenge: EndTradeChallenge.new)
+      super()
+      @end_trade_challenge = end_trade_challenge
+    end
+
     def call(player:, partner: nil)
       player = step require_account(player)
       attempts = 0
@@ -17,12 +22,16 @@ module Game
       end
     end
 
+    class Silent < CancelOpenTrades
+      def initialize(end_trade_challenge: EndTradeChallenge::Silent.new) = super
+    end
+
     private
 
     def cancel(player, partner)
       now = Time.current
       trades = lock_open_trades(player, partner)
-      trades.each { step EndTradeChallenge.new.call(player:, trade: it) }
+      trades.each { step @end_trade_challenge.call(player:, trade: it) }
       release_offers(trades, now)
       Trade.where(id: trades.map(&:id)).update_all(status: "cancelled", closed_at: now, updated_at: now)
       trades
@@ -54,7 +63,7 @@ module Game
       lines = TradeItem.where(trade_id: proposers.keys, side: "offer").pluck(:trade_id, :card_season_id, :quantity)
       lines.group_by { |trade_id, _, _| proposers.fetch(trade_id) }.sort.each do |proposer_id, offered|
         offer = offered.each_with_object(Hash.new(0)) { |(_, card_season_id, quantity), sum| sum[card_season_id] += quantity }
-        release(offer, TradeLocks.holdings(proposer_id, offer.keys), now)
+        release(offer, LockedHoldings.of(proposer_id, offer.keys), now)
       end
     end
   end

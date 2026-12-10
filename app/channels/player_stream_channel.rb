@@ -1,16 +1,20 @@
 class PlayerStreamChannel < Turbo::StreamsChannel
-  RENEWAL = 30.seconds
+  RENEWAL = 2.minutes
 
-  periodically :note_reachable, every: RENEWAL
+  periodically :renew_presence, every: RENEWAL
 
   def subscribed
     name = verified_stream_name_from_params
     if name && own_stream?(name)
       stream_from name
-      note_reachable
+      open_presence
     else
       reject
     end
+  end
+
+  def unsubscribed
+    Accounts::ClosePresence.new.call(token: @presence_token) if @presence_token
   end
 
   private
@@ -19,7 +23,12 @@ class PlayerStreamChannel < Turbo::StreamsChannel
     current_player.present? && PlayerStream.names(current_player).include?(name)
   end
 
-  def note_reachable
-    Accounts::NoteReachable.new.call(player_id: current_player.id) if current_player && !subscription_rejected?
+  def open_presence
+    @presence_token = SecureRandom.urlsafe_base64(16)
+    Accounts::OpenPresence.new.call(player_id: current_player.id, token: @presence_token).value!
+  end
+
+  def renew_presence
+    Accounts::RenewPresence.new.call(token: @presence_token) if @presence_token
   end
 end

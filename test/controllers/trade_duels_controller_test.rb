@@ -46,6 +46,16 @@ class TradeDuelsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "the duel is offered to a tied pair as to any other, the refusal never naming the tie" do
+    low, high = [ @lea.id, @hugo.id ].minmax
+    Game::Market::TiedAccount.create!(low_account_id: low, high_account_id: high, signal: "one_way_trades", facts: {}, refreshed_at: Time.current)
+    sign_in(@lea)
+
+    get trade_path(token: @trade.token, locale: :en)
+
+    assert_select ".trade-board__duel button[data-dialog-opener-dialog-value=trade-duel-sheet]", 1
+  end
+
   test "proposing writes a deferred challenge at the days chosen and the board waits for the answer" do
     sign_in(@lea)
 

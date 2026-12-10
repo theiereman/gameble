@@ -22,7 +22,7 @@
       <p class="duel-result__margin"><%= t("duels.board.decided_on_margin", margin: duel_points(screen.margin_gap)) %></p>
     <% end %>
   <% end %>
-  <%= tag.button t("duels.board.see_rounds"), type: :button, class: "button button--link", data: { unfold_target: "button", action: "unfold#show" } %>
+  <%= render ButtonComponent.new(variant: :link, data: { unfold_target: "button", action: "unfold#show" }) do %><%= t("duels.board.see_rounds") %><% end %>
   <div class="duel-result__rounds" hidden tabindex="-1" data-unfold-target="content">
     <%= render "duels/rounds", screen: screen %>
   </div>

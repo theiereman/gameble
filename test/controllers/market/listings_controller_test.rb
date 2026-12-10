@@ -398,10 +398,11 @@ class Market::ListingsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "an outbid player reads the outbid panel above the field, and no one else does" do
+    travel_to Time.utc(2026, 6, 1, 12)
     rival = accounts_players(:moderator)
     rival.update_columns(persona_name: "Bob")
     reader = accounts_players(:administrator)
-    @listing.update_columns(leader_id: rival.id, leader_maximum: 90, current_price: 80)
+    @listing.update_columns(leader_id: rival.id, leader_maximum: 90, current_price: 80, created_at: 1.hour.ago, ends_at: 2.hours.from_now)
     Game::Market::Notice.record(player_id: reader.id, listing_id: @listing.id, kind: "outbid", other_player_id: rival.id, amount: 78)
     sign_in(reader)
     annonce
@@ -410,6 +411,7 @@ class Market::ListingsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#annonce-outbid .market-event__body", /Bob moved ahead on Blue Depths\. Your 78 are available again\./
     assert_select "#annonce-outbid a.button--link[href=?]", market_listing_path(locale: :en, token: @listing.token, focus: "maximum")
     assert_select "#annonce-outbid ~ form#annonce-form"
+    assert_html_fixture "annonce", "#annonce"
     assert_select "#annonce-outbid [autofocus], #annonce-outbid [data-focus-name]", false
 
     reset!

@@ -42,10 +42,6 @@
 
 .feedback-form__feature {
   margin: 0;
-  color: var(--color-accent);
-  font: var(--font-kicker);
-  letter-spacing: var(--tracking-kicker);
-  text-transform: uppercase;
 }
 
 .feedback-form__form {

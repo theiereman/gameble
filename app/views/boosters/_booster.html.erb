@@ -1,7 +1,7 @@
 <%# locals: (bank:, season:, next_pack_sizes:, opened_pack:, opened_cards:, reserve:, held:, opened_first_copies: [], opened_goals: GoalMarks::NONE, market_open: false) %>
-<% next_size = next_pack_sizes[reserve] || Game::Pack::SIZE %>
+<% next_size = next_pack_sizes[reserve] || Game::PackRules.call.size %>
 <% size = opened_cards&.size || next_size %>
-<%= tag.section id: "booster", class: "booster page page--wide", aria: { labelledby: "booster-panel-title" }, data: booster_root_data(bank:, season:, next_pack_sizes:, reserve:, held:, market_open:) do %>
+<%= tag.section id: "booster", class: "booster page page--wide", aria: { labelledby: "booster-panel-title" }, data: booster_root_data(bank:, season:, reserve:) do %>
   <%= render("boosters/strip", season:, bank:) %>
   <%= render("boosters/reserves", bank:, reserve:) %>
   <div class="tabs__panel booster__body" data-controller="fit-viewport">
@@ -16,6 +16,10 @@
   <% booster_rarities.each do |rarity| %>
     <%= tag.template rarity[:icon], data: { booster_target: "rarity", tier: rarity[:code], name: rarity[:name], label: rarity[:label] } %>
   <% end %>
+  <%= tag.template data: booster_bank_data(bank:, next_pack_sizes:) %>
+  <% market = market_open && booster_market_data %>
+  <%= tag.template data: market if market %>
+  <% held.each_value { |capsule| concat capsule if capsule } %>
   <% if opened_pack %>
     <%= render "boosters/opened", pack: opened_pack, cards: opened_cards, first_copies: opened_first_copies, goals: opened_goals %>
   <% end %>

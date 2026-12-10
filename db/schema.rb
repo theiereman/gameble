@@ -124,6 +124,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_200009) do
     t.check_constraint "visibility::text = 'public'::text OR visibility::text = 'friends_only'::text OR visibility::text = 'private'::text", name: "accounts_players_visibility_check"
   end
 
+  create_table "accounts_presences", force: :cascade do |t|
+    t.bigint "player_id", null: false
+    t.string "token", null: false
+    t.datetime "expires_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["expires_at"], name: "index_accounts_presences_on_expires_at"
+    t.index ["player_id", "expires_at"], name: "index_accounts_presences_on_player_id_and_expires_at"
+    t.index ["token"], name: "index_accounts_presences_on_token", unique: true
+  end
+
   create_table "accounts_push_devices", force: :cascade do |t|
     t.bigint "player_id", null: false
     t.string "platform", null: false
@@ -415,6 +426,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_200009) do
     t.datetime "updated_at", null: false
     t.datetime "claimed_at"
     t.index ["player_id", "achievement"], name: "index_game_achievement_unlocks_on_player_id_and_achievement", unique: true
+  end
+
+  create_table "game_avatar_choices", force: :cascade do |t|
+    t.bigint "player_id", null: false
+    t.uuid "event_id", null: false
+    t.string "avatar"
+    t.datetime "created_at", null: false
+    t.index ["event_id"], name: "index_game_avatar_choices_on_event_id", unique: true
+    t.index ["player_id"], name: "index_game_avatar_choices_on_player_id"
   end
 
   create_table "game_bell_reads", force: :cascade do |t|
@@ -1019,6 +1039,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_200009) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.bigint "average_after_sale"
+    t.index ["card_season_id", "ends_at"], name: "index_game_market_listings_open_card_season", where: "((status)::text = 'open'::text)"
     t.index ["card_season_id", "sold_at"], name: "index_game_market_listings_sold_card_season", where: "((status)::text = 'sold'::text)"
     t.index ["current_price", "id"], name: "index_game_market_listings_open_current_price", where: "((status)::text = 'open'::text)"
     t.index ["ends_at"], name: "index_game_market_listings_open_ends_at", where: "((status)::text = 'open'::text)"
@@ -1439,6 +1460,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_200009) do
   add_foreign_key "accounts_identities", "accounts_players", column: "player_id"
   add_foreign_key "accounts_moderation_actions", "accounts_players", column: "player_id"
   add_foreign_key "accounts_moderation_actions", "accounts_players", column: "staff_id"
+  add_foreign_key "accounts_presences", "accounts_players", column: "player_id"
   add_foreign_key "accounts_push_devices", "accounts_players", column: "player_id"
   add_foreign_key "accounts_release_note_reads", "accounts_players", column: "player_id"
   add_foreign_key "accounts_release_note_reads", "accounts_release_notes", column: "release_note_id", on_delete: :cascade
@@ -1459,6 +1481,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_200009) do
   add_foreign_key "catalog_tag_classifications", "catalog_themes", column: "theme_id"
   add_foreign_key "event_store_events_in_streams", "event_store_events", column: "event_id", primary_key: "event_id"
   add_foreign_key "game_achievement_unlocks", "accounts_players", column: "player_id"
+  add_foreign_key "game_avatar_choices", "accounts_players", column: "player_id"
   add_foreign_key "game_bell_reads", "accounts_players", column: "player_id"
   add_foreign_key "game_capacity_slots", "accounts_players", column: "player_id"
   add_foreign_key "game_custom_set_games", "catalog_cards", column: "card_id"

@@ -241,10 +241,6 @@
   margin: 0;
   padding-top: var(--space-4);
   box-shadow: 0 -1px 0 var(--color-line-soft);
-  color: var(--color-accent);
-  font: var(--font-kicker);
-  letter-spacing: var(--tracking-kicker);
-  text-transform: uppercase;
 }
 
 .duel-challenge__cards {

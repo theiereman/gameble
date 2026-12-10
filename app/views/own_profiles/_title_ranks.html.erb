@@ -1,6 +1,6 @@
 <%# locals: (titles:, active:) %>
 <% titles.group_by(&:rank).each do |rank, group| %>
-  <h3 class="me-sheet__heading"><%= t("profile_titles.ranks.#{rank}") %></h3>
+  <h3 class="me-sheet__heading kicker"><%= t("profile_titles.ranks.#{rank}") %></h3>
   <ul id="me-title-rank-<%= rank %>" class="me-choices">
     <%= render "own_profiles/title_choices", titles: group, active: %>
   </ul>

@@ -20,10 +20,15 @@ Steam::WebApi.adapter = [ :test, Faraday::Adapter::Test::Stubs.new ]
 CardShareImage::Art.adapter = [ :test, Faraday::Adapter::Test::Stubs.new ]
 
 require_relative "support/rated_cards"
+require_relative "support/get_enqueue_guard"
+require_relative "support/html_fixtures"
+
+GetEnqueueGuard.install
 
 module ActiveSupport
   class TestCase
     include RatedCards
+    include HtmlFixtures
 
     # Run tests in parallel with specified workers
     parallelize(workers: :number_of_processors)
@@ -33,6 +38,11 @@ module ActiveSupport
 
     # The draw pool is held per process and outlives the transaction each test rolls back.
     setup { Game::DrawPool.reset! }
+
+    setup { GetEnqueueGuard.reset }
+    teardown do
+      assert_empty GetEnqueueGuard.violations, "a GET enqueued a job outside GetEnqueueGuard::ALLOWED_JOBS"
+    end
 
     # A test that commits for real leaves the pending wanted refreshes of its events, which no job clears here.
     # Cleared before its teardown, which may delete the players they name.

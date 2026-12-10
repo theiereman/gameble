@@ -126,6 +126,8 @@ fr:
         loading: "Chargement des options de connexion…"
         signing_in: "Connexion en cours…"
   release_notes:
+    view:
+      throttled: "Trop de tentatives en une minute. Réessayez dans un instant."
     all: "Toutes les notes de version"
     index:
       empty: "Aucune note de version pour l'instant."
@@ -809,9 +811,7 @@ fr:
           dropped: "Écarté : %{reason}"
           forgotten: "Oublié par Claude : à vérifier"
       create:
-        created: "La note est créée, préremplie avec %{features} nouveautés et %{fixes} corrections tirées des commits entre %{since} et %{head}. Réécrivez-les pour les joueurs."
-        created_blank: "La note est créée. GitHub n'a pas donné les commits de la version : écrivez-la de zéro."
-        preparing: "Claude condense les commits de %{version} et les traduit : la note s'affiche ici en brouillon à relire d'ici une minute. Si Claude n'y arrive pas, le brouillon part des commits."
+        preparing: "Les commits de %{version} arrivent de GitHub, et Claude les condense et les traduit s'il le peut : la note s'affiche ici en brouillon à relire d'ici une minute. Si GitHub ne donne aucun commit, le brouillon part de zéro."
         skipped: "%{version} n'a pas besoin de note : le rappel a disparu."
       edit:
         body: Texte
@@ -819,7 +819,7 @@ fr:
         heading: "La note de %{version}"
         intro:
           draft: "Un brouillon : les joueurs ne voient rien. Marquez-la prête une fois écrite dans les deux langues."
-          preparing: "Claude prépare encore cette note : ce que vous écrivez maintenant peut être remplacé quand il aura fini."
+          preparing: "Cette note est encore en préparation : ce que vous écrivez maintenant peut être remplacé quand elle sera prête."
           ready: "Prête : les joueurs la voient une fois, sur le hub, dès que la production tourne cette version ou une suivante sans note à elle. Jamais sur une version candidate."
           quiet: "Dans l'historique seulement : les joueurs la trouvent parmi les notes de version dès que la production tourne cette version, mais le hub ne la montre pas."
           skipped: "Cette version n'a pas besoin de note : les joueurs ne voient rien pour elle."
@@ -853,7 +853,7 @@ fr:
         states:
           draft: Brouillon
           live: "Affichée"
-          preparing: "Claude la prépare"
+          preparing: "En préparation"
           ready: "Prête"
           quiet: "Historique seulement"
           skipped: "Sans note"
@@ -3076,21 +3076,12 @@ fr:
       update:
         repriced: "Ordre sur %{card} modifié : %{amount} PiCoins bloqués."
       strings:
-        all: "Votre prix atteint toutes les raretés."
-        next:
-          common: "communes"
-          epic: "épiques"
-          legendary: "légendaires"
-          rare: "rares"
-          uncommon: "peu communes"
-        none: "Les %{next} à partir de %{amount}."
         reached:
           common: "communes"
           epic: "épiques"
           legendary: "légendaires"
           rare: "rares"
           uncommon: "peu communes"
-        some: "Votre prix atteint les %{reached}. Les %{next} à partir de %{amount}."
     rows:
       closing: "Clôture en cours…"
       labels:
@@ -3919,7 +3910,6 @@ fr:
       merger_by_absorption: "Fusion-absorption"
       settled_at_the_margin: "Arbitrage à la marge"
       client_base_diversification: "Diversification de la clientèle"
-      certified_versatility: "Polyvalence certifiée"
     show:
       title: "Succès"
       summary:
@@ -4010,11 +4000,10 @@ fr:
       dominant_position: "Gagner 10 duels"
       abuse_of_dominant_position: "Gagner 50 duels"
       de_facto_monopoly: "Gagner 100 duels"
-      valuation_error: "Gagner une manche avec une carte Commune contre une carte Légendaire"
-      merger_by_absorption: "Gagner un duel 10 à 0"
-      settled_at_the_margin: "Gagner un duel départagé à l'écart"
+      valuation_error: "Toucher une carte Légendaire avec une carte Commune"
+      merger_by_absorption: "Gagner un duel sans perdre une seule vie"
+      settled_at_the_margin: "Gagner un duel avec une seule vie restante"
       client_base_diversification: "Affronter 5 amis différents"
-      certified_versatility: "Gagner une manche avec chacune des cinq caractéristiques"
   invite_links:
     show:
       title: "%{name} vous invite"
@@ -4344,7 +4333,7 @@ fr:
       title: "Supprimer mon compte"
       close: "Fermer"
       market_html: "Votre solde de %{balance} PiCoins est détruit sans remboursement une fois vos annonces en cours retirées, vos offres libérées et vos ordres d'achat en cours retirés."
-      note: "Seront effacés définitivement : votre identifiant Steam, vos modes de connexion (et, chez Clerk, l'utilisateur qui détient votre adresse e-mail), les téléphones où vont vos notifications, votre nom, votre profil et son lien, l'heure de votre dernière visite, votre dernier export de données, les annonces que vous avez fermées, les notes de version que vous avez vues et votre dernière activité, votre collection, votre vitrine, vos paliers de sets, vos sets perso, vos decks, vos emplacements achetés, vos objectifs, vos succès, vos dos de carte débloqués, votre dos de carte actif et votre thème de menu actif, vos capsules, ouvertes ou non, vos scores de chance, vos bonus du jour et vos récompenses de la mission hebdo, vos amis, vos invitations, votre code ami, vos jauges de seum, vos feedbacks, vos visites de profils, la dernière ouverture de chacun de vos échanges, les notifications que vous avez lues, vos réactions aux entrées du fil et vos entrées du fil d'activité : tirages, découvertes, reposts, achats annoncés dans le fil et tous les échanges qui vous nomment. Vos échanges en cours seront annulés."
+      note: "Seront effacés définitivement : votre identifiant Steam, vos modes de connexion (et, chez Clerk, l'utilisateur qui détient votre adresse e-mail), les téléphones où vont vos notifications, les pages que vous avez ouvertes, votre nom, votre profil et son lien, l'heure de votre dernière visite, votre dernier export de données, les annonces que vous avez fermées, les notes de version que vous avez vues et votre dernière activité, votre collection, votre vitrine, vos paliers de sets, vos sets perso, vos decks, vos emplacements achetés, vos objectifs, vos succès, vos dos de carte débloqués, votre dos de carte actif et votre thème de menu actif, vos capsules, ouvertes ou non, vos scores de chance, vos bonus du jour et vos récompenses de la mission hebdo, vos amis, vos invitations, votre code ami, vos jauges de seum, vos feedbacks, vos visites de profils, la dernière ouverture de chacun de vos échanges, les notifications que vous avez lues, vos réactions aux entrées du fil et vos entrées du fil d'activité : tirages, découvertes, reposts, achats annoncés dans le fil et tous les échanges qui vous nomment. Vos échanges en cours seront annulés."
       kept: "Restent, sans votre identifiant Steam ni votre nom : vos échanges passés, vos duels passés, vos premières découvertes, vos contributions à la mission hebdo, votre historique du marché (annonces, enchères, ordres d'achat et ventes à des ordres, cartes confiées, achats aux Archives, avis et mouvements de PiCoins, votre portefeuille vidé), les signalements, l'historique de modération, les signaux de comptes alternatifs, les versions des réglages du marché et les publications des graphes, et le journal des actions du jeu. Cette action est irréversible."
       word: "SUPPRIMER"
       label: "Tapez %{word} pour confirmer"
@@ -5573,6 +5562,7 @@ fr:
   rate_limit:
     throttled: "Trop de tentatives de connexion. Réessayez dans une minute."
     reading_throttled: "Trop de pages consultées en une minute. Réessayez dans un instant."
+    writes_throttled: "Trop de modifications en une minute. Réessayez dans un instant."
   # Number formats (number_with_delimiter, number_with_precision,
   # number_to_percentage). Defined here so test and production render the
   # same (production falls back to en). The delimiter is a no-break space
@@ -5659,6 +5649,7 @@ fr:
         other_season: "appartient à une autre saison"
   errors:
     accounts:
+      invalid_time: "Cette heure n'a pas pu être lue."
       invalid_feedback: "Écrivez votre feedback en 1000 caractères au plus."
       unknown_feature: "Cette fonctionnalité n'est pas ouverte aux feedbacks."
       incomplete_release_note: "Une note prête a besoin de son titre et de son texte dans les deux langues."
@@ -5710,6 +5701,10 @@ fr:
       reason_too_long: "La raison d'un bannissement tient en 500 caractères au plus, officier."
       invalid_role: "Ce rôle n'existe pas : player, moderator ou administrator."
     catalog:
+      card_not_found: "Cette carte n'est pas au registre, officier."
+      invalid_image_url: "Cette adresse de couverture n'est pas une adresse web sécurisée, officier : la carte garde sa couverture."
+      empty_batch: "Le lot en attente ne contient encore aucune carte, officier. Lance d'abord un import."
+      stale_batch: "Ce lot n'est plus celui de la prochaine saison, officier. Recharge la page et regarde à nouveau."
       missing_text: "Les scribes ont besoin du titre de la carte dans chaque langue de la Confrérie avant de l'inscrire au registre."
       invalid_card: "Les scribes ne peuvent pas inscrire cette carte au registre : ses particularités sont incomplètes ou en désordre."
       no_draft: "Il n'y a aucune saison en brouillon à publier, officier."
@@ -5738,6 +5733,24 @@ fr:
       invalid_share_image: "L'image d'aperçu de cette carte n'est pas un PNG de carte, dans une des langues de la Confrérie."
       stale_render: "Cette carte a changé pendant que son image d'aperçu était dessinée : cette image n'a pas été gardée."
     game:
+      already_granted: "Cette récompense a déjà été accordée."
+      already_published: "Le verdict de la semaine est déjà tombé."
+      already_unlocked: "Tout le monde possède déjà ce dos de carte."
+      goal_not_reached: "La Confrérie n'a pas atteint l'objectif de la semaine."
+      invalid_keys: "Ces notifications n'ont pas pu être marquées comme lues."
+      lead_not_voidable: "Cette enchère en tête ne peut plus être annulée."
+      library_sync_off: "Activez d'abord la synchronisation de votre bibliothèque Steam."
+      listing_not_withdrawable: "Cette vente ne peut plus être retirée."
+      market_pending: "Le marché n'est pas encore ouvert : il n'y a rien à abandonner."
+      not_contributor: "Vous n'avez pas participé à l'objectif de la semaine."
+      not_deferred: "Ce duel n'attend aucun tir."
+      not_open_version_one: "Ce duel n'est pas un duel ouvert des premières règles."
+      not_reached: "Vous n'avez pas encore atteint ce succès."
+      nothing_to_forfeit: "Ce compte ne détient aucun PiCoin à abandonner."
+      order_not_due: "Cet ordre n'a pas encore expiré."
+      order_not_withdrawable: "Cet ordre ne peut plus être retiré."
+      player_not_deleted: "Ce joueur n'a pas supprimé son compte."
+      steam_identity_required: "Liez d'abord votre compte Steam."
       unknown_chart: "Ce graphe n'existe pas."
       achievement_already_claimed: "Vous avez déjà récupéré cette récompense."
       achievement_not_earned: "Vous n'avez pas obtenu ce succès."
@@ -5784,6 +5797,7 @@ fr:
       not_a_friend: "Ce joueur ne fait pas partie de vos amis."
       invalid_days: "Un duel différé laisse 1, 2 ou 3 jours par tir."
       friend_busy: "Cet ami est déjà en duel ou a déjà un défi en attente."
+      friend_removed: "Ce joueur a quitté le jeu."
       friend_unavailable: "Cet ami n'est pas en ligne pour l'instant."
       friend_unreachable: "Cet ami ne peut pas recevoir de défi pour l'instant."
       already_in_duel: "Vous avez déjà un duel ou un défi en attente."
@@ -5927,3 +5941,10 @@ fr:
       stale_batch: "La saison sur laquelle cette passe a commencé a été publiée depuis, officier. Ses cartes en réserve sont jetées : lance un nouvel import."
       not_completed: "Seule une passe d'import terminée ou promue peut être recalculée, officier."
       already_published: "Les cartes de cette passe sont déjà publiées dans une saison, officier. Lance un nouvel import pour remplir le prochain brouillon."
+  welcomes:
+    seen:
+      throttled: "Trop de tentatives en une minute. Réessayez dans un instant."
+  local_time:
+    clock: "%{hour}h%{minute}"
+    with_day: "%{day} à %{clock}"
+    with_weekday: "%{day} à %{clock}"

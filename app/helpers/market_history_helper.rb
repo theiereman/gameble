@@ -28,7 +28,7 @@ module MarketHistoryHelper
 
   def outcome_title(outcome)
     case outcome.kind
-    when :won then t("market.listings.outcome.won.title", card: outcome.card.title.upcase)
+    when :won then t("market.listings.outcome.won.title", card: outcome.card.title)
     when :lost then t("market.listings.outcome.lost.title")
     when :viewer_sold then t("market.listings.outcome.viewer.title")
     when :seller_sold then t("market.listings.outcome.seller.title")

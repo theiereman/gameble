@@ -2,11 +2,11 @@ module Accounts
   class ReleaseNote < ApplicationRecord
     self.table_name = "accounts_release_notes"
 
-    TITLE_LENGTH = 80
-    BODY_LENGTH = 1500
-    TEXTS = %i[title_fr title_en body_fr body_en].freeze
+    TITLE_LENGTH = ReleaseNoteContent::TITLE_LENGTH
+    BODY_LENGTH = ReleaseNoteContent::BODY_LENGTH
+    TEXTS = ReleaseNoteContent::TEXTS
     PUBLISHED_STATES = %w[ready quiet].freeze
-    CHOSEN_STATES = %w[draft ready quiet skipped].freeze
+    CHOSEN_STATES = ReleaseNoteContent::CHOSEN_STATES
 
     has_secure_token :token, length: 24
 
@@ -18,16 +18,9 @@ module Accounts
       "Accounts::ReleaseNotes"
     end
 
-    def self.clean(texts)
-      {
-        title_fr: texts[:title_fr].to_s.squish, title_en: texts[:title_en].to_s.squish,
-        body_fr: clean_body(texts[:body_fr]), body_en: clean_body(texts[:body_en])
-      }
-    end
+    def self.clean(texts) = ReleaseNoteContent.clean(texts)
 
-    def self.clean_body(body)
-      body.to_s.gsub("\r\n", "\n").lines.map(&:rstrip).join("\n").gsub(/\n{3,}/, "\n\n").strip
-    end
+    def self.clean_body(body) = ReleaseNoteContent.clean_body(body)
 
     def self.fitting?(texts)
       texts[:title_fr].length <= TITLE_LENGTH && texts[:title_en].length <= TITLE_LENGTH &&

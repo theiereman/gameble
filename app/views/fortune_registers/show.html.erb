@@ -15,7 +15,7 @@
   <%= render PanelComponent.new(brackets: true, class: "register__overview") do %>
     <% if @mine&.opened? && @mine.rank %>
       <div class="register__mine">
-        <p class="register__mine-label"><%= t(".mine.label", period: t(".periods.#{@period}")) %></p>
+        <p class="register__mine-label kicker"><%= t(".mine.label", period: t(".periods.#{@period}")) %></p>
         <p class="<%= class_names("register__mine-index", "fortune-index", fortune_index_tone(@mine.index)) %>"><%= fortune_index_text(@mine.index) %></p>
         <p class="register__mine-rank">
           <% if @mine.privileged %><span class="fortune__privileged"><%= t("fortunes.privileged") %></span><% end %>

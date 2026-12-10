@@ -1,12 +1,13 @@
 import type { ChartConfiguration, Plugin, PointStyle, TooltipItem } from "chart.js"
 import { t } from "../i18n"
 import { animation, categoryAxis, dayTitle, labelFont, lastPoint, LINE_WIDTH, tooltipFrame } from "./base"
+import { RARITIES, type Rarity } from "../card_types"
 import { indexValue } from "./format"
 import type { ChartData, DrawOptions, Point } from "./types"
 
-export const RARITY_KEYS = ["common", "uncommon", "rare", "epic", "legendary"] as const
+export const RARITY_KEYS = RARITIES
 
-type RarityKey = (typeof RARITY_KEYS)[number]
+type RarityKey = Rarity
 
 type RarityShape = { style: PointStyle; hollow: boolean }
 

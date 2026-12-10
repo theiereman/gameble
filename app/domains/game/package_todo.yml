@@ -1,0 +1,180 @@
+# This file contains a list of dependencies that are not part of the long term plan for the
+# 'app/domains/game' package.
+# We should generally work to reduce this list over time.
+#
+# You can regenerate this file using the following command:
+#
+# bin/packwerk update-todo
+---
+app/domains/accounts:
+  "::Accounts::Identity":
+    violations:
+    - privacy
+    files:
+    - app/domains/game/test/bank_races_test.rb
+    - app/domains/game/test/delete_player_concurrency_test.rb
+  "::Accounts::Player":
+    violations:
+    - privacy
+    files:
+    - app/domains/game/app/models/game/duel_capsule.rb
+    - app/domains/game/app/operations/game/duel_challenging.rb
+    - app/domains/game/app/operations/game/duel_pot.rb
+    - app/domains/game/app/operations/game/duel_steps.rb
+    - app/domains/game/test/bank_lock_order_races_test.rb
+    - app/domains/game/test/bank_races_test.rb
+    - app/domains/game/test/collect_daily_bonus_concurrency_test.rb
+    - app/domains/game/test/custom_set_operations_test.rb
+    - app/domains/game/test/deck_operations_test.rb
+    - app/domains/game/test/delete_player_concurrency_test.rb
+    - app/domains/game/test/drop_friends_and_trades_test.rb
+    - app/domains/game/test/duel_achievements_test.rb
+    - app/domains/game/test/erase_library_set_test.rb
+    - app/domains/game/test/export_of_test.rb
+    - app/domains/game/test/feed_reaction_summaries_test.rb
+    - app/domains/game/test/first_discovery_concurrency_test.rb
+    - app/domains/game/test/first_session_guarantee_test.rb
+    - app/domains/game/test/fortune_board_test.rb
+    - app/domains/game/test/fortune_distribution_test.rb
+    - app/domains/game/test/fortune_verdict_test.rb
+    - app/domains/game/test/friend_code_test.rb
+    - app/domains/game/test/friends_presence_test.rb
+    - app/domains/game/test/goal_operations_test.rb
+    - app/domains/game/test/goal_reward_test.rb
+    - app/domains/game/test/grant_achievement_concurrency_test.rb
+    - app/domains/game/test/grant_code_contribution_test.rb
+    - app/domains/game/test/grant_supporter_test.rb
+    - app/domains/game/test/heal_banks_job_test.rb
+    - app/domains/game/test/lapse_challenge_test.rb
+    - app/domains/game/test/library_set_operations_test.rb
+    - app/domains/game/test/mark_collection_seen_test.rb
+    - app/domains/game/test/open_pack_concurrency_test.rb
+    - app/domains/game/test/operation_test.rb
+    - app/domains/game/test/pioneer_board_test.rb
+    - app/domains/game/test/player_state_test.rb
+    - app/domains/game/test/practice_duel_test.rb
+    - app/domains/game/test/publish_weekly_verdict_job_test.rb
+    - app/domains/game/test/reachable_friends_test.rb
+    - app/domains/game/test/receive_season_allocation_races_test.rb
+    - app/domains/game/test/record_reveal_test.rb
+    - app/domains/game/test/remove_friend_test.rb
+    - app/domains/game/test/trade_concurrency_test.rb
+    - app/domains/game/test/trade_suggestions_test.rb
+    - app/domains/game/test/trade_test.rb
+    - app/domains/game/test/visibility_test.rb
+  "::Accounts::Presence":
+    violations:
+    - privacy
+    files:
+    - app/domains/game/test/deferred_duel_notices_test.rb
+    - app/domains/game/test/deferred_duel_test.rb
+    - app/domains/game/test/reachable_friends_test.rb
+app/domains/catalog:
+  "::Catalog::Card":
+    violations:
+    - privacy
+    files:
+    - app/domains/game/test/custom_set_operations_test.rb
+    - app/domains/game/test/library_set_operations_test.rb
+  "::Catalog::CardSeason":
+    violations:
+    - privacy
+    files:
+    - app/domains/game/app/models/game/bot_deck.rb
+    - app/domains/game/app/operations/game/deck_steps.rb
+    - app/domains/game/app/queries/game/duel_achievement_metrics.rb
+    - app/domains/game/test/add_to_showcase_test.rb
+    - app/domains/game/test/collection_states_test.rb
+    - app/domains/game/test/collection_summary_test.rb
+    - app/domains/game/test/collection_tiles_test.rb
+    - app/domains/game/test/custom_set_operations_test.rb
+    - app/domains/game/test/custom_set_standings_test.rb
+    - app/domains/game/test/draw_pool_test.rb
+    - app/domains/game/test/draw_test.rb
+    - app/domains/game/test/duel_achievements_test.rb
+    - app/domains/game/test/export_of_test.rb
+    - app/domains/game/test/friends_holding_test.rb
+    - app/domains/game/test/goal_needs_test.rb
+    - app/domains/game/test/goal_operations_test.rb
+    - app/domains/game/test/grand_inventory_test.rb
+    - app/domains/game/test/heal_banks_job_test.rb
+    - app/domains/game/test/held_editions_test.rb
+    - app/domains/game/test/held_games_test.rb
+    - app/domains/game/test/library_set_operations_test.rb
+    - app/domains/game/test/open_pack_test.rb
+    - app/domains/game/test/pioneer_board_test.rb
+    - app/domains/game/test/pioneer_of_test.rb
+    - app/domains/game/test/practice_decks_test.rb
+    - app/domains/game/test/rarity_legend_test.rb
+    - app/domains/game/test/receive_season_allocation_races_test.rb
+    - app/domains/game/test/receive_season_allocation_test.rb
+    - app/domains/game/test/reserved_copies_test.rb
+    - app/domains/game/test/save_deck_test.rb
+    - app/domains/game/test/set_showcases_test.rb
+    - app/domains/game/test/set_tier_test.rb
+    - app/domains/game/test/sets_in_progress_test.rb
+    - app/domains/game/test/spare_copies_test.rb
+    - app/domains/game/test/tier_counts_test.rb
+    - app/domains/game/test/trade_accept_counter_expire_test.rb
+    - app/domains/game/test/trade_suggestion_spares_test.rb
+    - app/domains/game/test/trade_suggestions_test.rb
+    - app/domains/game/test/trade_test.rb
+  "::Catalog::Season":
+    violations:
+    - privacy
+    files:
+    - app/domains/game/test/add_to_showcase_test.rb
+    - app/domains/game/test/card_back_seasons_test.rb
+    - app/domains/game/test/card_back_shelf_test.rb
+    - app/domains/game/test/card_backs_earned_in_test.rb
+    - app/domains/game/test/collection_states_test.rb
+    - app/domains/game/test/collection_summary_test.rb
+    - app/domains/game/test/collection_tiles_test.rb
+    - app/domains/game/test/custom_set_operations_test.rb
+    - app/domains/game/test/custom_set_standings_test.rb
+    - app/domains/game/test/grand_inventory_test.rb
+    - app/domains/game/test/grant_card_backs_test.rb
+    - app/domains/game/test/held_editions_test.rb
+    - app/domains/game/test/held_games_test.rb
+    - app/domains/game/test/landing_queries_test.rb
+    - app/domains/game/test/library_set_operations_test.rb
+    - app/domains/game/test/menu_theme_shelf_test.rb
+    - app/domains/game/test/menu_themes_test.rb
+    - app/domains/game/test/pioneer_board_test.rb
+    - app/domains/game/test/pioneer_of_test.rb
+    - app/domains/game/test/rarity_legend_test.rb
+    - app/domains/game/test/receive_season_allocation_races_test.rb
+    - app/domains/game/test/receive_season_allocation_test.rb
+    - app/domains/game/test/reserved_copies_test.rb
+    - app/domains/game/test/season_allocation_test.rb
+    - app/domains/game/test/set_tier_test.rb
+    - app/domains/game/test/tier_counts_test.rb
+    - app/domains/game/test/trade_suggestion_spares_test.rb
+    - app/domains/game/test/trade_suggestions_test.rb
+  "::Catalog::Set":
+    violations:
+    - privacy
+    files:
+    - app/domains/game/test/collection_summary_test.rb
+    - app/domains/game/test/grant_card_backs_test.rb
+    - app/domains/game/test/receive_season_allocation_races_test.rb
+    - app/domains/game/test/receive_season_allocation_test.rb
+    - app/domains/game/test/season_allocation_test.rb
+    - app/domains/game/test/set_tier_test.rb
+  "::Catalog::SetMembership":
+    violations:
+    - privacy
+    files:
+    - app/domains/game/test/collection_summary_test.rb
+    - app/domains/game/test/first_discovery_and_complete_set_test.rb
+    - app/domains/game/test/receive_season_allocation_races_test.rb
+    - app/domains/game/test/receive_season_allocation_test.rb
+    - app/domains/game/test/set_tier_test.rb
+  "::Catalog::SetTier":
+    violations:
+    - privacy
+    files:
+    - app/domains/game/test/first_discovery_and_complete_set_test.rb
+    - app/domains/game/test/receive_season_allocation_races_test.rb
+    - app/domains/game/test/receive_season_allocation_test.rb
+    - app/domains/game/test/set_tier_test.rb

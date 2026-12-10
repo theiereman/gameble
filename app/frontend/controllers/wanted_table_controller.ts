@@ -1,18 +1,16 @@
 import { Controller } from "@hotwired/stimulus"
-import { writeChecked, writeDisabled, writeHidden, writeValue } from "../lib/dom_writes"
+import { writeChecked, writeDisabled, writeHidden } from "../lib/dom_writes"
+import { FiguresFeed } from "../lib/figures_feed"
 import type { Template } from "../lib/i18n"
-import { picoins } from "../lib/picoins"
 import {
   choose,
   pending,
-  prefill,
   setDuration,
   setStart,
   start,
-  totals,
   type Choice,
   type Picked,
-  type WantedLine,
+  type Totals,
   type WantedTableState,
 } from "../lib/wanted_table"
 import type WantedDockController from "./wanted_dock_controller"
@@ -28,20 +26,6 @@ export type WantedStrings = {
 }
 
 const CHOICES: readonly Choice[] = ["auction", "entrust"]
-
-function lineFrom(element: HTMLElement): WantedLine {
-  const data = element.dataset
-  return {
-    ref: data.ref ?? "",
-    title: data.title ?? "",
-    copies: Number(data.copies),
-    value: Number(data.value),
-    minimum: Number(data.minimum),
-    stamp: Number(data.stamp),
-    average: data.average ? Number(data.average) : null,
-    orders: (data.orders ?? "").split(",").filter(Boolean).map(Number),
-  }
-}
 
 function choiceInputs(line: HTMLElement): HTMLInputElement[] {
   return Array.from(line.querySelectorAll<HTMLInputElement>('input[type="radio"][name$="[choice]"]'))
@@ -62,10 +46,8 @@ export default class WantedTableController extends Controller<HTMLFormElement> {
   static targets = ["line"]
   static values = {
     locale: String,
-    capLeft: Number,
-    available: Number,
-    basisPoints: Number,
-    saleRoom: Number,
+    previewUrl: String,
+    totals: Object,
     strings: Object,
     focus: String,
   }
@@ -73,10 +55,8 @@ export default class WantedTableController extends Controller<HTMLFormElement> {
 
   declare readonly lineTargets: HTMLElement[]
   declare readonly localeValue: string
-  declare readonly capLeftValue: number
-  declare readonly availableValue: number
-  declare readonly basisPointsValue: number
-  declare readonly saleRoomValue: number
+  declare readonly previewUrlValue: string
+  declare readonly totalsValue: Totals
   declare readonly stringsValue: WantedStrings
   declare readonly focusValue: string
   declare readonly hasWantedDockOutlet: boolean
@@ -84,6 +64,8 @@ export default class WantedTableController extends Controller<HTMLFormElement> {
 
   private state?: WantedTableState
   private submitting = false
+  private totals?: Totals
+  private feed?: FiguresFeed<Totals>
 
   // Esc here closes an overlay and nothing else: it never drops the choices nor leaves the screen.
   private readonly guardEscape = (event: KeyboardEvent): void => {
@@ -99,23 +81,22 @@ export default class WantedTableController extends Controller<HTMLFormElement> {
   }
 
   connect(): void {
-    const lines = this.lineTargets.map(lineFrom)
     const picked = Object.fromEntries(this.lineTargets.map((line) => [line.dataset.ref ?? "", pickedFrom(line)]))
-    this.state = prefill(
-      start(lines, picked, {
-        capLeft: this.capLeftValue,
-        basisPoints: this.basisPointsValue,
-        available: this.availableValue,
-        saleRoom: this.saleRoomValue,
-      }),
-    )
+    this.state = start(picked)
+    this.totals = this.totalsValue
+    this.feed = new FiguresFeed<Totals>(this.previewUrlValue, (totals) => {
+      this.totals = totals
+      this.render()
+    })
     document.addEventListener("keydown", this.guardEscape, true)
-    this.render(true)
+    this.render()
     this.focusOnArrival()
   }
 
   disconnect(): void {
     document.removeEventListener("keydown", this.guardEscape, true)
+    this.feed?.stop()
+    this.feed = undefined
     this.state = undefined
   }
 
@@ -127,19 +108,19 @@ export default class WantedTableController extends Controller<HTMLFormElement> {
     const input = event.target as HTMLInputElement
     const choice = CHOICES.find((each) => each === input.value)
     const ref = this.refOf(input)
-    if (this.state && choice && ref) this.apply(choose(this.state, ref, choice))
+    if (this.state && choice && ref) this.apply(choose(this.state, ref, choice), true)
   }
 
   typeStart(event: Event): void {
     const input = event.target as HTMLInputElement
     const ref = this.refOf(input)
-    if (this.state && ref) this.apply(setStart(this.state, ref, input.value))
+    if (this.state && ref) this.apply(setStart(this.state, ref, input.value), false)
   }
 
   pickDuration(event: Event): void {
     const input = event.target as HTMLInputElement
     const ref = this.refOf(input)
-    if (this.state && ref) this.apply(setDuration(this.state, ref, input.value))
+    if (this.state && ref) this.apply(setDuration(this.state, ref, input.value), null)
   }
 
   // Enter in a field never submits: the form's first submit button entrusts every line.
@@ -157,38 +138,43 @@ export default class WantedTableController extends Controller<HTMLFormElement> {
     this.submitting = false
   }
 
-  private apply(next: WantedTableState): void {
+  // The server works the dock's figures out from the form: a choice is asked at once, a price being typed once it rests.
+  private apply(next: WantedTableState, now: boolean | null): void {
     if (next === this.state) return
     this.state = next
     this.render()
+    if (now !== null) this.feed?.ask(this.formParams(), now)
+  }
+
+  private formParams(): URLSearchParams {
+    const params = new URLSearchParams()
+    for (const [name, value] of new FormData(this.element)) if (typeof value === "string") params.append(name, value)
+    return params
   }
 
   private refOf(input: Element): string | undefined {
     return input.closest<HTMLElement>("[data-wanted-table-target~='line']")?.dataset.ref
   }
 
-  private render(drawing = false): void {
+  private render(): void {
     const state = this.state
-    if (!state) return
-    const sums = totals(state)
+    const sums = this.totals
+    if (!state || !sums) return
     for (const line of this.lineTargets) {
       const ref = line.dataset.ref ?? ""
       const picked = state.picked[ref]
       if (!picked) continue
-      this.reflectLine(line, picked, drawing)
+      this.reflectLine(line, picked)
     }
     if (this.hasWantedDockOutlet) this.wantedDockOutlet.render(sums, this.stringsValue)
   }
 
-  private reflectLine(line: HTMLElement, picked: Picked, drawing: boolean): void {
+  private reflectLine(line: HTMLElement, picked: Picked): void {
     for (const input of choiceInputs(line)) writeChecked(input, input.value === picked.choice)
     const auction = picked.choice === "auction"
     const fields = line.querySelector<HTMLElement>("[data-wanted-table-target~='auction']")
     writeHidden(fields, !auction)
     fields?.querySelectorAll<HTMLInputElement>("input").forEach((input) => writeDisabled(input, !auction))
-    const startField = line.querySelector<HTMLInputElement>("[data-wanted-table-target~='start']")
-    if (drawing && startField && startField.value.trim() === "" && picked.start !== "")
-      writeValue(startField, picoins(Number(picked.start), { locale: this.localeValue }))
   }
 
   // On arrival the heading takes focus; after a refusal, the first invalid field the server named.

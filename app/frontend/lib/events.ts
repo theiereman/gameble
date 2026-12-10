@@ -39,6 +39,10 @@ export type TopBarPanelDetail = { panel: TopBarPanel | null }
 
 export type MenuThemeChosenDetail = { theme: string | null }
 
+export type PhoneBackChangedDetail = { href: string }
+
+export type ChromeElementRequest = { answer: (element: HTMLElement | null) => void }
+
 export interface GamebleEventMap {
   "gameble:toast": ToastDetail
   "gameble:tier-revealed": TierRevealedDetail
@@ -62,6 +66,9 @@ export interface GamebleEventMap {
   "gameble:booster-changed": null
   "gameble:top-bar-panel": TopBarPanelDetail
   "gameble:menu-theme-chosen": MenuThemeChosenDetail
+  "gameble:phone-back-changed": PhoneBackChangedDetail
+  "gameble:home-link-requested": ChromeElementRequest
+  "gameble:booster-tab-requested": ChromeElementRequest
 }
 
 export type GamebleEventName = keyof GamebleEventMap
@@ -72,6 +79,18 @@ export function dispatchGameble<K extends GamebleEventName>(
   target: EventTarget = window,
 ): void {
   target.dispatchEvent(new CustomEvent(name, { detail }))
+}
+
+export function askChromeElement(
+  name: "gameble:home-link-requested" | "gameble:booster-tab-requested",
+): HTMLElement | null {
+  let found: HTMLElement | null = null
+  dispatchGameble(name, {
+    answer: (element) => {
+      found = element
+    },
+  })
+  return found
 }
 
 export function onGameble<K extends GamebleEventName>(

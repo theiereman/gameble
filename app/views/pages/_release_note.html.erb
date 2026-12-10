@@ -3,7 +3,8 @@
   <span hidden data-controller="release-note-sheet" data-release-note-sheet-url-value="<%= release_note_sheet_path %>"></span>
 <% else %>
   <dialog id="release-note-dialog" class="modal release-note-dialog" aria-labelledby="release-note-title" data-turbo-permanent
-          data-controller="welcome" data-welcome-heading-value="hub-title"
+          data-controller="welcome seen" data-welcome-heading-value="hub-title"
+          data-seen-url-value="<%= release_note_view_path(token: note.token) %>"
           data-action="click->welcome#closeOnScrim close->welcome#closed">
     <%= render PanelComponent.new(brackets: true, class: "modal__panel release-note-dialog__panel") do %>
       <span class="modal__handle" aria-hidden="true"></span>
@@ -18,7 +19,7 @@
       </div>
       <p class="release-note-dialog__foot">
         <%= render ButtonComponent.new(variant: :link, href: release_notes_path) do %><%= t("release_notes.all") %><% end %>
-        <button type="button" class="button button--primary" autofocus data-action="welcome#close"><%= t("release_notes.done") %></button>
+        <%= render ButtonComponent.new(autofocus: true, data: { action: "welcome#close" }) do %><%= t("release_notes.done") %><% end %>
       </p>
     <% end %>
   </dialog>

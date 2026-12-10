@@ -22,7 +22,7 @@
         <%= render "language", locale:, texts: @texts %>
       <% end %>
     </div>
-    <p class="ban-form__hint"><%= t(".format_hint", length: Accounts::ReleaseNote::BODY_LENGTH) %></p>
+    <p class="ban-form__hint"><%= t(".format_hint", length: Accounts::ReleaseNoteContent::BODY_LENGTH) %></p>
 
     <section class="stack release-note-editor__preview" aria-labelledby="release-note-preview-heading">
       <h2 id="release-note-preview-heading"><%= t(".preview_heading") %></h2>
@@ -53,7 +53,7 @@
   <section class="stack" aria-labelledby="release-note-state-heading">
     <h2 id="release-note-state-heading"><%= t(".state_heading") %></h2>
     <p class="announcement-editor__actions">
-      <% (Accounts::ReleaseNote::CHOSEN_STATES - [ @release_note.state ]).each do |state| %>
+      <% (Accounts::ReleaseNoteContent::CHOSEN_STATES - [ @release_note.state ]).each do |state| %>
         <%= render ButtonComponent.new(variant: state == "ready" ? :primary : :secondary, size: :small, method: :post,
               href: state_back_office_release_note_path(token: @release_note.token), params: { state: }) do %><%= t(".to_#{state}") %><% end %>
       <% end %>

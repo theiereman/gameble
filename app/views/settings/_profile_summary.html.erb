@@ -1,6 +1,6 @@
 <%# locals: (player:, card_count:, visibility:, title: nil) %>
 <%= render PanelComponent.new(tag: :section, class: "settings-summary", aria: { labelledby: "settings-summary-heading" }) do %>
-  <h2 id="settings-summary-heading" class="settings-summary__title"><%= t("settings.show.summary.title") %></h2>
+  <h2 id="settings-summary-heading" class="settings-summary__title kicker"><%= t("settings.show.summary.title") %></h2>
   <div class="settings-summary__who">
     <%= player_avatar(player, class_name: "settings-summary__avatar") %>
     <div class="settings-summary__identity">

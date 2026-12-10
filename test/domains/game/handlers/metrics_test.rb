@@ -1,7 +1,9 @@
 require "test_helper"
+require_relative "../../../support/market_core_handlers"
 require_relative "../../../support/singleton_stub"
 
 class Game::Handlers::MetricsTest < ActiveSupport::TestCase
+  include MarketCoreHandlers
   include SingletonStub
 
   test "a served order counts once and records its price, naming no player" do
@@ -11,7 +13,7 @@ class Game::Handlers::MetricsTest < ActiveSupport::TestCase
   end
 
   test "a slot purchase counts with its kind and nothing else" do
-    counted = capture_metrics { publish(Game::SlotBought.with(player_id: 1, kind: "deck")) }
+    counted = capture_metrics { publish(Game::SlotBought.with(player_id: 1, kind: "deck", price: 0, settings_id: 0)) }
 
     assert_equal [ [ :count, "slot.bought", { kind: "deck" } ] ], counted
   end
@@ -39,7 +41,10 @@ class Game::Handlers::MetricsTest < ActiveSupport::TestCase
   end
 
   private
-    def publish(event) = Game::Handlers::Metrics.call(event)
+    def publish(event)
+      handler = market_core_events(:metrics).include?(event.class) ? market_core_handler(:metrics) : Game::Handlers::Metrics
+      handler.call(event)
+    end
 
     def capture_metrics
       @seen = []

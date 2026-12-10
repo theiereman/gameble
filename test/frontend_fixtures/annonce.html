@@ -1,0 +1,173 @@
+<section id="annonce" class="market-listing" aria-labelledby="market-listing-heading" data-controller="annonce live-refresh" data-live-refresh-signal-value="listing-updated" data-action="annonce-field:typed-&gt;annonce#typed annonce-field:entered-&gt;annonce#entered annonce-field:retermed-&gt;annonce#retermed annonce-foot:raise-&gt;annonce#raise annonce-dialog:confirmed-&gt;annonce#confirmed listing-clock:ended-&gt;annonce#ended turbo:morph@document-&gt;annonce#morphed" data-annonce-locale-value="en" data-annonce-strings-value="{&quot;buttonBid&quot;:&quot;BID · %{amount}&quot;,&quot;buttonIdle&quot;:&quot;BID&quot;,&quot;buttonName&quot;:&quot;Bid, maximum %{amount} PiCoins&quot;,&quot;buttonRaise&quot;:&quot;RAISE · %{amount}&quot;,&quot;liveHold&quot;:&quot;%{amount} PiCoins will be held, then returned if another player does better.&quot;,&quot;liveRaise&quot;:&quot;%{amount} more PiCoins will be held. The price does not change.&quot;}" data-annonce-annonce-field-outlet="#annonce [data-controller~='annonce-field']" data-annonce-annonce-foot-outlet="#annonce [data-controller~='annonce-foot']" data-annonce-annonce-dialog-outlet="#annonce [data-controller~='annonce-dialog']" data-annonce-annonce-status-outlet="#annonce [data-controller~='annonce-status']">
+  <p class="visually-hidden" role="status" aria-live="polite" data-controller="annonce-status"></p>
+  <div hidden="hidden" data-status-text="Price 80 PiCoins, leading Bob. Ends at 14:00 UTC." data-status-ends-at="TIME" data-status-bidder="false"></div>
+  <template data-annonce-target="notRecorded"><p class="market-bid__note">Your amount was not recorded.</p></template>
+  <header class="market-listing__header">
+    <p class="market-listing__kicker market-listing__kicker--rare">
+      Rare · Season 1
+    </p>
+    <h1 id="market-listing-heading" class="market-listing__title" tabindex="-1" autofocus="autofocus">Blue Depths</h1>
+      <div class="balance-chip balance-chip--header" role="group" aria-label="Balance">
+    <span class="picoin-amount balance-chip__available" role="img" aria-label="0 PiCoins">
+  <svg class="pixel-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8" width="16" height="16" shape-rendering="crispEdges"><path fill="#ffe58f" d="M2 0h4v1h-4zM1 1h1v1h-1zM6 1h1v1h-1zM0 2h1v1h-1zM7 2h1v1h-1zM0 3h1v1h-1zM0 4h1v1h-1zM0 5h1v1h-1zM1 6h1v1h-1zM2 7h1v1h-1z"></path><path fill="#f4c542" d="M2 1h4v1h-4zM1 3h1v1h-1zM3 3h1v1h-1zM5 3h2v1h-2zM1 4h1v1h-1zM3 4h1v1h-1zM5 4h2v1h-2zM1 5h1v1h-1zM3 5h1v1h-1zM6 5h1v1h-1zM2 6h4v1h-4z"></path><path fill="#120d05" d="M1 2h6v1h-6zM2 3h1v1h-1zM4 3h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM2 5h1v1h-1zM4 5h2v1h-2z"></path><path fill="#b5851a" d="M7 3h1v1h-1zM7 4h1v1h-1zM7 5h1v1h-1zM6 6h1v1h-1zM3 7h3v1h-3z"></path></svg>
+  <span class="picoin-amount__figure">0</span>
+</span>
+<span class="balance-chip__divider" aria-hidden="true"></span>
+<span class="balance-chip__committed">
+  <span aria-hidden="true">0 committed</span>
+  <span class="visually-hidden">0 committed</span>
+</span>
+
+  </div>
+
+  </header>
+
+  <div id="annonce-suspension" class="market-listing__suspension"></div>
+
+  <div class="market-listing__layout">
+    <div class="market-listing__card">
+      <a class="card-link" aria-label="Blue Depths" data-turbo-prefetch="false" href="/en/cards/blue-depths/seasons/1">
+        <span class="card card--l card--rarity-rare" data-controller="tilt" data-tilt-max-value="10">
+  <span class="card__body">
+    <span class="card__band">
+      <span class="card__title">Blue Depths</span>
+    </span>
+    <span class="card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/403.jpg" data-card-art-width-value="94" data-card-art-height-value="97" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112">
+      <canvas class="card__canvas" width="94" height="97" aria-hidden="true" data-card-art-target="canvas"></canvas>
+      <span class="card__missing">
+        <svg class="pixel-icon card__missing-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 8" width="20" height="16" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h10v1h-10zM0 1h1v1h-1zM9 1h1v1h-1zM0 2h1v1h-1zM6 2h2v1h-2zM9 2h1v1h-1zM0 3h1v1h-1zM6 3h2v1h-2zM9 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM9 4h1v1h-1zM0 5h1v1h-1zM3 5h3v1h-3zM7 5h1v1h-1zM9 5h1v1h-1zM0 6h1v1h-1zM2 6h8v1h-8zM0 7h10v1h-10z"></path></svg>
+        <span class="card__missing-text">Image unavailable</span>
+      </span>
+    </span>
+    <span class="card__line">
+      <span class="card__year">2014</span>
+    </span>
+    <span class="card__line card__line--rarity">
+      <svg class="pixel-icon card__rarity-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 7" width="14" height="14" shape-rendering="crispEdges"><path fill="#d2efff" d="M3 0h1v1h-1zM2 1h1v1h-1zM1 2h1v1h-1zM0 3h1v1h-1z"></path><path fill="#66c0f4" d="M3 1h2v1h-2zM2 2h4v1h-4zM1 3h5v1h-5zM1 4h4v1h-4zM2 5h2v1h-2z"></path><path fill="#2a6f9a" d="M6 3h1v1h-1zM5 4h1v1h-1zM4 5h1v1h-1zM3 6h1v1h-1z"></path></svg>
+      <span class="card__rarity">Rare</span>
+      <span class="card__number">S1 · #3</span>
+    </span>
+  </span>
+    <span class="card__effects" aria-hidden="true">
+      <span class="card__reflection card__reflection--ceiling"></span>
+      <span class="card__reflection card__reflection--strips"></span>
+    </span>
+</span>
+
+</a>      <dl class="market-listing__facts">
+          <div class="market-listing__fact market-listing__fact--price">
+            <dt>Average price</dt>
+            <dd>
+              <span class="average-price average-price--none">
+    No sale
+</span>
+            </dd>
+          </div>
+        <div class="market-listing__fact">
+          <dt>Seller</dt>
+          <dd><a class="player-name player-name--linked" href="/en/brothers/TOKEN">Alice</a></dd>
+        </div>
+      </dl>
+    </div>
+
+    <div id="annonce-figures" class="market-listing__figures">
+  <div class="market-listing__figure">
+    <p class="market-listing__label">CURRENT PRICE</p>
+    <span class="picoin-amount picoin-amount--large market-listing__price" role="img" aria-label="80 PiCoins">
+  <svg class="pixel-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 11 11" width="22" height="22" shape-rendering="crispEdges"><path fill="#ffe58f" d="M3 0h5v1h-5zM2 1h1v1h-1zM8 1h1v1h-1zM1 2h1v1h-1zM9 2h1v1h-1zM0 3h1v1h-1zM10 3h1v1h-1zM0 4h1v1h-1zM0 5h1v1h-1zM0 6h1v1h-1zM0 7h1v1h-1zM1 8h1v1h-1zM2 9h1v1h-1zM3 10h1v1h-1z"></path><path fill="#f4c542" d="M3 1h5v1h-5zM2 2h7v1h-7zM1 3h1v1h-1zM9 3h1v1h-1zM1 4h2v1h-2zM4 4h2v1h-2zM7 4h3v1h-3zM1 5h2v1h-2zM4 5h2v1h-2zM7 5h3v1h-3zM1 6h2v1h-2zM4 6h2v1h-2zM7 6h3v1h-3zM1 7h2v1h-2zM4 7h2v1h-2zM8 7h2v1h-2zM2 8h7v1h-7zM3 9h5v1h-5z"></path><path fill="#120d05" d="M2 3h7v1h-7zM3 4h1v1h-1zM6 4h1v1h-1zM3 5h1v1h-1zM6 5h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1zM3 7h1v1h-1zM6 7h2v1h-2z"></path><path fill="#b5851a" d="M10 4h1v1h-1zM10 5h1v1h-1zM10 6h1v1h-1zM10 7h1v1h-1zM9 8h1v1h-1zM8 9h1v1h-1zM4 10h4v1h-4z"></path></svg>
+  <span class="picoin-amount__figure">80</span>
+</span>
+      <p class="market-listing__leader">Leading: <a class="player-name player-name--linked" href="/en/brothers/TOKEN">Bob</a></p>
+  </div>
+  <div class="market-listing__figure market-listing__figure--time" data-controller="listing-clock" data-listing-clock-seconds-value="SECONDS" data-listing-clock-days-template-value="%{days} d %{hours} h" data-listing-clock-hours-template-value="%{hours} h %{minutes}" data-listing-clock-minutes-template-value="%{minutes} min" data-listing-clock-under-template-value="under a minute" data-listing-clock-ended-template-value="ended">
+    <p class="market-listing__label">ENDS IN</p>
+    <p class="market-listing__time" data-listing-clock-target="label">2 h 00</p>
+</div>  <div class="market-listing__timeline">
+      <progress class="market-listing__progress" max="10800" value="3600" aria-hidden="true"></progress>
+    <p class="market-listing__start">Listed <time datetime="TIME" data-controller="local-time" data-local-time-style-value="datetime">2026-06-01 11:00 UTC</time></p>
+    <p class="market-listing__ends">Ends <time datetime="TIME" data-controller="local-time" data-local-time-style-value="datetime">2026-06-01 14:00 UTC</time></p>
+  </div>
+</div>
+
+
+    <div id="annonce-bid" class="market-listing__bid" data-annonce-target="region">
+      <div id="annonce-outbid" class="market-event market-event--outbid">
+    <h2 class="market-event__title">YOU WERE OUTBID</h2>
+    <p class="market-event__body"><a class="player-name player-name--linked" href="/en/brothers/TOKEN">Bob</a> moved ahead on Blue Depths. Your <span class="picoin-amount" role="img" aria-label="78 PiCoins">
+  <svg class="pixel-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8" width="16" height="16" shape-rendering="crispEdges"><path fill="#ffe58f" d="M2 0h4v1h-4zM1 1h1v1h-1zM6 1h1v1h-1zM0 2h1v1h-1zM7 2h1v1h-1zM0 3h1v1h-1zM0 4h1v1h-1zM0 5h1v1h-1zM1 6h1v1h-1zM2 7h1v1h-1z"></path><path fill="#f4c542" d="M2 1h4v1h-4zM1 3h1v1h-1zM3 3h1v1h-1zM5 3h2v1h-2zM1 4h1v1h-1zM3 4h1v1h-1zM5 4h2v1h-2zM1 5h1v1h-1zM3 5h1v1h-1zM6 5h1v1h-1zM2 6h4v1h-4z"></path><path fill="#120d05" d="M1 2h6v1h-6zM2 3h1v1h-1zM4 3h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM2 5h1v1h-1zM4 5h2v1h-2z"></path><path fill="#b5851a" d="M7 3h1v1h-1zM7 4h1v1h-1zM7 5h1v1h-1zM6 6h1v1h-1zM3 7h3v1h-3z"></path></svg>
+  <span class="picoin-amount__figure">78</span>
+</span> are available again. The Brotherhood never bids for you.</p>
+    <a class="button button--link" href="/en/market/listings/TOKEN?focus=maximum">SEE THE LISTING</a>
+
+  </div>
+
+    <form id="annonce-form" class="market-bid" data-action="submit-&gt;annonce#submit turbo:submit-end-&gt;annonce#submitted" action="/en/market/listings/TOKEN/bids" accept-charset="UTF-8" method="post">
+  <input type="hidden" name="drawn_minimum" value="84">
+  <div class="market-bid__field" data-controller="annonce-field" data-annonce-field-minimum-value="84" data-annonce-field-available-value="0" data-annonce-field-own-maximum-value="0" data-annonce-field-price-value="80" data-annonce-field-unusual-multiple-value="3" data-annonce-field-answered-value="false">
+    <div class="market-bid__field-head">
+      <label for="annonce-maximum" class="market-bid__label">MY MAXIMUM</label>
+      <p class="market-bid__available market-bid__available--short">
+        <span class="market-bid__available-label">AVAILABLE</span>
+        <span class="picoin-amount market-bid__available-amount" role="img" aria-label="0 PiCoins">
+  <svg class="pixel-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8" width="16" height="16" shape-rendering="crispEdges"><path fill="#ffe58f" d="M2 0h4v1h-4zM1 1h1v1h-1zM6 1h1v1h-1zM0 2h1v1h-1zM7 2h1v1h-1zM0 3h1v1h-1zM0 4h1v1h-1zM0 5h1v1h-1zM1 6h1v1h-1zM2 7h1v1h-1z"></path><path fill="#f4c542" d="M2 1h4v1h-4zM1 3h1v1h-1zM3 3h1v1h-1zM5 3h2v1h-2zM1 4h1v1h-1zM3 4h1v1h-1zM5 4h2v1h-2zM1 5h1v1h-1zM3 5h1v1h-1zM6 5h1v1h-1zM2 6h4v1h-4z"></path><path fill="#120d05" d="M1 2h6v1h-6zM2 3h1v1h-1zM4 3h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM2 5h1v1h-1zM4 5h2v1h-2z"></path><path fill="#b5851a" d="M7 3h1v1h-1zM7 4h1v1h-1zM7 5h1v1h-1zM6 6h1v1h-1zM3 7h3v1h-3z"></path></svg>
+  <span class="picoin-amount__figure">0</span>
+</span>
+      </p>
+    </div>
+    <input type="text" name="maximum" id="annonce-maximum" value="" inputmode="numeric" autocomplete="off" aria-describedby="annonce-minimum" data-turbo-permanent="true" data-controller="amount-field" data-annonce-field-target="input" data-focus-name="field" data-action="beforeinput-&gt;amount-field#remember input-&gt;amount-field#group input-&gt;annonce-field#type keydown-&gt;annonce-field#keydown">
+    <p id="annonce-minimum" class="market-bid__minimum">At least <span class="picoin-amount" role="img" aria-label="84 PiCoins">
+  <svg class="pixel-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8" width="16" height="16" shape-rendering="crispEdges"><path fill="#ffe58f" d="M2 0h4v1h-4zM1 1h1v1h-1zM6 1h1v1h-1zM0 2h1v1h-1zM7 2h1v1h-1zM0 3h1v1h-1zM0 4h1v1h-1zM0 5h1v1h-1zM1 6h1v1h-1zM2 7h1v1h-1z"></path><path fill="#f4c542" d="M2 1h4v1h-4zM1 3h1v1h-1zM3 3h1v1h-1zM5 3h2v1h-2zM1 4h1v1h-1zM3 4h1v1h-1zM5 4h2v1h-2zM1 5h1v1h-1zM3 5h1v1h-1zM6 5h1v1h-1zM2 6h4v1h-4z"></path><path fill="#120d05" d="M1 2h6v1h-6zM2 3h1v1h-1zM4 3h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM2 5h1v1h-1zM4 5h2v1h-2z"></path><path fill="#b5851a" d="M7 3h1v1h-1zM7 4h1v1h-1zM7 5h1v1h-1zM6 6h1v1h-1zM3 7h3v1h-3z"></path></svg>
+  <span class="picoin-amount__figure">84</span>
+</span></p>
+      <div class="market-bid__shortcuts" role="group" aria-label="Quick amounts">
+          <button type="button" class="market-bid__shortcut" data-action="annonce-field#fill" data-annonce-field-amount-param="84">MINIMUM · 84</button>
+          <button type="button" class="market-bid__shortcut" data-action="annonce-field#fill" data-annonce-field-amount-param="93">+10% · 93</button>
+          <button type="button" class="market-bid__shortcut" data-action="annonce-field#fill" data-annonce-field-amount-param="105">+25% · 105</button>
+      </div>
+    <p id="annonce-error" class="market-bid__error" role="alert" data-annonce-field-target="error" hidden=""></p>
+</div>  <div class="market-bid__foot" data-controller="annonce-foot">
+  <div class="market-bid__sentences" data-annonce-foot-target="sentences">
+    <p class="market-bid__fixed">It is the most you accept to pay. If you win, you will pay as little as possible.</p>
+    <p class="market-bid__live" data-annonce-foot-target="live"></p>
+    <div class="market-bid__submit">
+      <button type="submit" class="button button--primary" data-annonce-foot-target="button">BID</button>
+
+      <p class="market-bid__small">A bid cannot be cancelled.</p>
+    </div>
+    <p class="market-bid__small">A bid in the last 3 minutes moves the end to 3 minutes after that bid.</p>
+</div></div>
+
+</form><dialog id="annonce-unusual" class="modal" aria-labelledby="annonce-unusual-title" aria-describedby="annonce-unusual-text" data-controller="dialog annonce-dialog" data-annonce-dialog-kind-value="unusual" data-action="click-&gt;dialog#closeOnScrim">
+  <div class="panel panel--brackets modal__panel">
+    <span class="modal__handle" aria-hidden="true"></span>
+    <div class="modal__head">
+      <h2 id="annonce-unusual-title" class="modal__title kicker" tabindex="-1" autofocus="">UNUSUAL AMOUNT</h2>
+      <button type="button" class="modal__close" aria-label="Close" data-action="dialog#close">
+        <svg class="pixel-icon modal__close-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 7" width="14" height="14" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM5 1h1v1h-1zM2 2h1v1h-1zM4 2h1v1h-1zM3 3h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM1 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM6 6h1v1h-1z"></path></svg>
+      </button>
+    </div>
+    <p id="annonce-unusual-text" class="market-dialog__text"><span data-annonce-dialog-target="amount"></span> PiCoins is <span data-annonce-dialog-target="multiple"></span> times the current price. This amount will be held on your balance and a bid cannot be cancelled.</p>
+    <div class="market-dialog__actions">
+      <button type="button" class="button button--primary" data-action="annonce-dialog#confirm">CONFIRM <span data-annonce-dialog-target="amount"></span></button>
+
+      <button type="button" class="button button--secondary" data-action="dialog#close">CANCEL</button>
+
+    </div>
+</div>
+</dialog>
+
+
+</div>
+
+    <section id="annonce-history" class="market-history" aria-labelledby="market-history-heading">
+  <h2 id="market-history-heading" class="market-history__heading kicker">HISTORY</h2>
+  <ol class="market-history__lines">
+      <li class="market-history__line market-history__line--created">
+          <span class="market-history__text">Listed by <a class="player-name player-name--linked" href="/en/brothers/TOKEN">Alice</a></span>
+          <span class="market-history__time"><time datetime="TIME" data-controller="local-time" data-local-time-style-value="datetime">2026-06-01 11:00 UTC</time></span>
+      </li>
+  </ol>
+</section>
+
+  </div>
+</section>

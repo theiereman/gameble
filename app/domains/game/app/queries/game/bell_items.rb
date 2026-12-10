@@ -22,7 +22,7 @@ module Game
       updates = TradeUpdates.call(player, now:)
       invitations = invitations_waiting(player).to_a
       duels = duel_seats(player, now)
-      senders = Accounts::Player.where(id: trades.map(&:proposer_id) | invitations.map(&:sender_id) | updates.map(&:recipient_id) |
+      senders = Accounts::PlayerDirectory.call.where(id: trades.map(&:proposer_id) | invitations.map(&:sender_id) | updates.map(&:recipient_id) |
         duels.filter_map { |seat| other_seat(seat).player_id }).index_by(&:id)
 
       Result.new(
@@ -30,9 +30,7 @@ module Game
         updates: updates.map { UpdateLine.new(token: it.token, player: senders[it.recipient_id], outcome: it.status, closed_at: it.closed_at) },
         invitations: invitations.map { InvitationLine.new(token: it.token, player: senders[it.sender_id]) },
         reactions: reaction_lines(ReactionUpdates.call(player, now:), locale),
-        market: Market::MarketNotices.call(player:, locale:),
-        orders: Market::OrderNoticeLines.call(player:, locale:),
-        wanted: Market::GroupedWanted.call(player:, locale:),
+        **MarketPort.bell_notices(player, locale:),
         daily: daily(player, now),
         goal: goal(player, now),
         duels: duels.map { duel_line(it, senders) }

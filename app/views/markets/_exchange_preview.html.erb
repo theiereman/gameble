@@ -1,7 +1,7 @@
 <% cache exchange_preview_cache_key do %>
   <% circulation = exchange_preview_circulation %>
   <%= link_to market_exchange_path, class: "exchange-preview" do %>
-    <span class="exchange-preview__title"><%= t("markets.screen.exchange.title") %></span>
+    <span class="exchange-preview__title kicker"><%= t("markets.screen.exchange.title") %></span>
     <% if circulation %>
       <span class="exchange-preview__circulation">
         <%= render PicoinAmountComponent.new(amount: circulation, compact: true, class: "exchange-preview__value") %>

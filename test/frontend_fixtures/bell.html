@@ -1,0 +1,14 @@
+<div id="bell-TOKEN" class="bell" data-turbo-permanent="true" data-controller="bell" data-action="turbo:morph@document-&gt;bell#show turbo:load@document-&gt;bell#show" data-bell-labels-value="{&quot;zero&quot;:&quot;What is new, all seen&quot;,&quot;one&quot;:&quot;What is new, %{count} unseen&quot;,&quot;other&quot;:&quot;What is new, %{count} unseen&quot;}" data-bell-owner-value="TOKEN" data-bell-read-url-value="/en/bell/read">
+  <button type="button" class="bell__button" popovertarget="bell-panel">
+    <svg class="pixel-icon bell__icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 8" width="14" height="16" shape-rendering="crispEdges"><path fill="#fff3c4" d="M2 0h1v1h-1zM1 1h1v1h-1zM1 2h1v1h-1zM1 3h1v1h-1zM0 4h1v1h-1zM2 7h1v1h-1z"></path><path fill="#f4c542" d="M3 0h1v1h-1zM2 1h3v1h-3zM2 2h3v1h-3zM2 3h3v1h-3zM1 4h5v1h-5zM3 7h1v1h-1z"></path><path fill="#8f5e0a" d="M4 0h1v1h-1zM5 1h1v1h-1zM5 2h1v1h-1zM5 3h1v1h-1zM6 4h1v1h-1zM0 5h7v1h-7zM4 7h1v1h-1z"></path></svg>
+    <span class="visually-hidden" data-bell-target="label">What is new</span>
+    <span class="bell__count" data-bell-target="count" aria-hidden="true" hidden=""></span>
+  </button>
+  <div id="bell-panel" class="bell__panel shell-popover" popover="" aria-labelledby="bell-title">
+    <p id="bell-title" class="shell-popover__title kicker">What is new</p>
+    <turbo-frame id="bell-items" src="/en/bell" target="_top" refresh="morph" data-bell-target="frame" data-action="turbo:frame-render-&gt;bell#show turbo:frame-missing-&gt;bell#keep"></turbo-frame>
+    <button type="button" class="button button--small bell__read-all" data-bell-target="readAll" data-action="bell#readAll" hidden="">
+      Mark all as read
+    </button>
+  </div>
+</div>

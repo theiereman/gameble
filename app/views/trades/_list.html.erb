@@ -12,7 +12,7 @@
   <% preload_avatars([ *trades.yours, *trades.theirs, *trades.recent ].map(&:friend)) %>
   <% trade_groups(trades).each do |group, rows| %>
     <% next if rows.empty? %>
-    <h2 class="trades__group" id="trades-group-<%= group %>"><%= t("trades.list.#{group}") %></h2>
+    <h2 class="trades__group kicker" id="trades-group-<%= group %>"><%= t("trades.list.#{group}") %></h2>
     <ul class="trades__rows" aria-labelledby="trades-group-<%= group %>">
       <% rows.each do |row| %>
         <% tone, chip = trade_chip(row) %>

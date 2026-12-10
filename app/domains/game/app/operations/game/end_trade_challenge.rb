@@ -12,5 +12,9 @@ module Game
         Success()
       end
     end
+
+    class Silent < EndTradeChallenge
+      include Game::Silent
+    end
   end
 end

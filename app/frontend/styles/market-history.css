@@ -32,10 +32,6 @@
 
 .market-history__heading {
   margin: 0;
-  color: var(--color-accent);
-  font: var(--font-kicker);
-  letter-spacing: var(--tracking-kicker);
-  text-transform: uppercase;
 }
 
 .market-history__lines {
@@ -125,6 +121,7 @@
   color: var(--color-text-max);
   font: var(--font-label);
   letter-spacing: var(--tracking-kicker);
+  text-transform: uppercase;
 }
 
 .market-outcome--success .market-outcome__title {

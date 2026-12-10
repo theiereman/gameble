@@ -3,7 +3,7 @@ namespace :game do
   task replace_alpha_decks: :environment do
     skipped = []
     failed = []
-    Accounts::Player.where(deleted_at: nil).order(:id).find_each do |player|
+    Accounts::PlayerDirectory.call.where(deleted_at: nil).order(:id).find_each do |player|
       result = Game::ReplaceAlphaDecks.new.call(player:)
       result.success? ? skipped.concat(result.value!) : failed << player.id
     end
@@ -57,20 +57,6 @@ namespace :game do
     puts "game:backfill_achievements: done; any failure went to the error tracker, and a rerun grants only what is missing"
   end
 
-  desc "Creates the first, closed market settings version if there is none; idempotent"
-  task create_first_market_settings: :environment do
-    Game::Market::CreateFirstSettings.new.call.value!
-
-    puts "game:create_first_market_settings: the market has its settings"
-  end
-
-  desc "Runs Game::BackfillCardBacksJob now: the back of every set whose back tier a player in good standing already reached is unlocked, without a toast; idempotent"
-  task backfill_card_backs: :environment do
-    Game::BackfillCardBacksJob.perform_now
-
-    puts "game:backfill_card_backs: done; any failure went to the error tracker, and a rerun unlocks only what is missing"
-  end
-
   desc "Runs Game::DropFriendsAndTradesJob now: deleted or banned players' open trades cancelled, their friendships and invitations dropped; idempotent"
   task drop_friends_and_trades: :environment do
     Game::DropFriendsAndTradesJob.perform_now
@@ -83,11 +69,11 @@ namespace :game do
     puts "game:drop_friends_and_trades: no deleted or banned player has friends, invitations or open trades left"
   end
 
-  desc "Runs Game::BackfillExchangesTabs now: the friends tab kept for players with an accepted friend trade closed in the last 30 days and no stored tab; idempotent"
-  task backfill_exchanges_tabs: :environment do
-    players = Game::BackfillExchangesTabs.new.call.value!
+  desc "Runs Game::RecordPastAvatarChoicesJob now: every avatar choice already published gets its row, player by player; idempotent"
+  task backfill_avatar_choices: :environment do
+    Game::RecordPastAvatarChoicesJob.perform_now
 
-    puts "game:backfill_exchanges_tabs: #{players} player(s) now open the exchanges on the friends tab"
+    puts "game:backfill_avatar_choices: done; any failure went to the error tracker, and a rerun records only what is missing"
   end
 
   desc "Ends every open version-1 duel with no result and no capsule: a challenge lapses, a duel under way is cancelled; idempotent"

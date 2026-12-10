@@ -34,7 +34,7 @@ class ReadOnlyProbeController < ApplicationController
 end
 
 # GET and HEAD requests run under the reading role with writes prevented;
-# other verbs write; the Steam callback is the one GET exempt.
+# other verbs write; no GET is exempt (the Steam return reaches the controller as a POST).
 class ReadOnlyRequestsTest < ActionDispatch::IntegrationTest
   include ActiveJob::TestHelper
 

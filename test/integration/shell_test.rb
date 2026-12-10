@@ -261,7 +261,7 @@ class ShellTest < ActionDispatch::IntegrationTest
     assert_select "a.tab-bar__tab[href='/fr/duels']:not([aria-current])", /Duels/
     assert_select "a.tab-bar__tab[href='/fr/duels'] .beta-tag", "BÊTA"
     assert_select "span.tab-bar__tab[aria-disabled=true], button.tab-bar__tab, .tab-bar__list--visitor", 0
-    assert_select "nav.tab-bar[data-controller=navigation-lock]"
+    assert_select "nav.tab-bar[data-controller~=navigation-lock]"
     assert_select ".top-bar__start[data-controller=navigation-lock]"
     assert_select ".tab-bar__tab svg.pixel-icon.tab-bar__icon", 5
 
@@ -300,6 +300,7 @@ class ShellTest < ActionDispatch::IntegrationTest
 
     get home_path(locale: :en)
     assert_select ".toasts > .toast", 0
+    assert_html_fixture "toasts", ".toasts"
   end
 
   test "an alert is an alert toast" do

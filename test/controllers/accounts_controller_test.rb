@@ -30,6 +30,7 @@ class AccountsControllerTest < ActionDispatch::IntegrationTest
     "accounts_release_note_reads" => { fr: [ "les notes de version que vous avez vues" ], en: [ "the release notes you saw" ] },
     "accounts_identities" => { fr: [ "vos modes de connexion" ], en: [ "your sign-in methods" ] },
     "accounts_feedbacks" => { fr: [ "vos feedbacks" ], en: [ "your feedback" ] },
+    "accounts_presences" => { fr: [ "les pages que vous avez ouvertes" ], en: [ "the pages you have open" ] },
     "accounts_push_devices" => { fr: [ "les téléphones où vont vos notifications" ], en: [ "the phones your notifications go to" ] },
     "game_player_states" => { fr: [ "votre dernière activité" ], en: [ "your latest activity" ] },
     "game_holdings" => { fr: [ "votre collection" ], en: [ "your collection" ] },
@@ -42,6 +43,7 @@ class AccountsControllerTest < ActionDispatch::IntegrationTest
     "game_market_wanted" => { fr: [ "vos objectifs" ], en: [ "your goals" ] },
     "game_market_pending_wanted_refreshes" => { fr: [ "vos objectifs" ], en: [ "your goals" ] },
     "game_achievement_unlocks" => { fr: [ "vos succès" ], en: [ "your achievements" ] },
+    "game_avatar_choices" => { fr: [ "vos succès" ], en: [ "your achievements" ] },
     "game_packs" => { fr: [ "vos capsules, ouvertes ou non" ], en: [ "your capsules, opened or not" ] },
     "game_fortunes" => { fr: [ "vos scores de chance" ], en: [ "your luck scores" ] },
     "game_daily_bonus_claims" => { fr: [ "vos bonus du jour" ], en: [ "your daily bonuses" ] },
@@ -179,7 +181,7 @@ class AccountsControllerTest < ActionDispatch::IntegrationTest
     sign_in(@player)
     other_browser = open_session
     other_browser.post "/auth/steam", params: { origin: "/en" }
-    other_browser.follow_redirect!
+    other_browser.post other_browser.response.location
     assert other_browser.session[:player_id]
 
     delete account_path(locale: :en), params: { confirmation: "DELETE" }

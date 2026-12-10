@@ -53,12 +53,6 @@
   text-transform: uppercase;
 }
 
-.card-detail__kicker {
-  color: var(--color-accent);
-  font: var(--font-kicker);
-  letter-spacing: var(--tracking-kicker);
-}
-
 .card-detail__number {
   color: var(--color-muted);
   font: var(--font-label);

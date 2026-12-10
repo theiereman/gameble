@@ -1,4 +1,5 @@
 import type { Line } from "./trade_board"
+import { localStore } from "./storage"
 
 export const DRAFT_PREFIX = "gameble:trade-draft:"
 
@@ -8,11 +9,7 @@ export type DraftSides = Partial<Record<DraftField, Line[]>>
 type DraftStorage = Pick<Storage, "getItem" | "setItem" | "removeItem">
 
 function browserStorage(): DraftStorage | null {
-  try {
-    return window.localStorage
-  } catch {
-    return null
-  }
+  return localStore()
 }
 
 export function readDraft(key: string, storage: DraftStorage | null = browserStorage()): DraftSides | null {

@@ -87,6 +87,8 @@ class CustomSetsControllerTest < ActionDispatch::IntegrationTest
     assert_select "header.top-bar[data-screen-label=Set]"
     assert_select "[style]", false
     assert_equal [ "Portal", "Blue Depths" ], css_select(".set-album__grid > li .card--not-owned .card__title").map { it.text.squish }
+    assert_html_fixture "custom_set_editor", "dialog#custom-set-editor"
+    assert_html_fixture "set_album", ".set-album"
   end
 
   test "a game gained since the collection was last seen carries the New tag on the custom album" do
@@ -187,6 +189,7 @@ class CustomSetsControllerTest < ActionDispatch::IntegrationTest
       assert_select ".custom-set-editor__more", false
     end
     assert_select "[style]", false
+    assert_html_fixture "custom_set_games", "turbo-frame#custom-set-games"
   end
 
   test "the chips narrow the frame to the owned games, the missing ones, or the picked ones in pick order; the search to a title or a studio" do
@@ -234,6 +237,7 @@ class CustomSetsControllerTest < ActionDispatch::IntegrationTest
     get_games(q: "seed", page: 2, frame: "custom-set-games-page-2")
     assert_select "turbo-frame#custom-set-games-page-2 > ul.custom-set-editor__grid[data-custom-set-editor-target=page]"
     assert_equal slugs.last(2), shown_games
+    assert_html_fixture "custom_set_games_page", "ul[data-custom-set-editor-target=page]"
     assert_select ".custom-set-editor__more", false
 
     get_games(state: "picked", games: slugs)
@@ -319,6 +323,12 @@ class CustomSetsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".custom-sets__note", "Visible to you only · 5 / 5 · remove a set to create another"
     assert_select ".custom-sets a.set-tile", 5
     assert_select ".new-set-tile, #custom-set-editor", false
+
+    Game::CapacitySlot.create!(player_id: @player.id, kind: "custom_set", bought: 1)
+    create_custom_set(@player, name: "Set 5")
+    get library_path(locale: :en)
+    assert_select ".custom-sets__note", "Visible to you only · 6 / 6 · remove a set to create another"
+    assert_select ".custom-sets a.set-tile", 6
   end
 
   test "five sets with a slot price: the new set tile opens the slot purchase, described by its price, with no editor" do

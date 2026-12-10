@@ -66,6 +66,7 @@ export default class extends Controller<HTMLElement> {
     this.forgetCachedArtState()
     if (this.fluidValue) this.watchResizes()
     if (typeof IntersectionObserver === "undefined") {
+      this.element.setAttribute("data-near", "")
       this.draw()
       return
     }
@@ -91,6 +92,7 @@ export default class extends Controller<HTMLElement> {
   }
 
   private sighted(near: boolean): void {
+    this.element.toggleAttribute("data-near", near)
     const step = sighted(this.approach, near)
     this.approach = step.approach
     if (step.act === "draw") this.draw()

@@ -2,7 +2,7 @@
 <% record = sheet.head_to_head.fetch(friend.id) %>
 <% gauge = sheet.seum.fetch(friend.id) %>
 <div class="duel-challenge__group">
-  <p class="duel-challenge__legend"><%= t("duels.challenge.friend_legend") %></p>
+  <p class="duel-challenge__legend kicker"><%= t("duels.challenge.friend_legend") %></p>
   <div class="trade-duel-friend">
     <p class="trade-duel-friend__who">
       <%= player_avatar(friend, class_name: "trade-duel-friend__avatar") %>

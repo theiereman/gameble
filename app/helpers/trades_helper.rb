@@ -24,8 +24,8 @@ module TradesHelper
   end
 
   def trades_refusal(friend)
-    if !Game::Visibility.open_to_friends?(current_player) then :own_profile_private
-    elsif !Game::Visibility.open_to_friends?(friend) then :friend_profile_private
+    if !Game::ProfileAccess.open_to_friends?(current_player) then :own_profile_private
+    elsif !Game::ProfileAccess.open_to_friends?(friend) then :friend_profile_private
     end
   end
 
@@ -309,7 +309,7 @@ module TradesHelper
     def trade_board_initial_lines(received, picks_by_id)
       received.each_with_object([]) do |line, lines|
         pick = picks_by_id[line.card_season_id]
-        next if pick.nil? || pick.unavailable? || lines.any? { it.key == pick.key } || lines.size >= Game::TradeItem::MAX_CARDS_PER_SIDE
+        next if pick.nil? || pick.unavailable? || lines.any? { it.key == pick.key } || lines.size >= Game::TradeRules.max_cards_per_side
 
         lines << BoardLine.new(pick:, quantity: line.quantity.clamp(1, pick.max))
       end

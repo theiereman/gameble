@@ -10,6 +10,7 @@ class PrepareReleaseNoteJobTest < ActiveSupport::TestCase
   setup do
     @administrator = accounts_players(:administrator)
     @note = write_release_note("v1.3.0", state: "preparing")
+    with_anthropic_key
   end
 
   def changes
@@ -43,11 +44,26 @@ class PrepareReleaseNoteJobTest < ActiveSupport::TestCase
     assert_broadcasts(BackOffice::ReleaseNotesController::LIST_STREAM, 1)
   end
 
-  test "without Claude's answer the draft keeps the commits it was created with" do
+  test "without Claude's answer the draft is written from the commits" do
     prepare(condense: ->(_changes) { nil })
 
     @note.reload
     assert_predicate @note, :draft?
+    assert_equal "## Nouveautés\n- A capsule opens at once", @note.body_fr
+    assert_equal "## New\n- A capsule opens at once", @note.body_en
+  end
+
+  test "without a key Claude is not asked and the draft is written from the commits" do
+    without_anthropic_key
+    prepare(condense: ->(_changes) { flunk "Claude is asked without a key" })
+
+    assert_equal "## Nouveautés\n- A capsule opens at once", @note.reload.body_fr
+  end
+
+  test "when GitHub gives no commits the note becomes a blank draft" do
+    stub_singleton(Accounts::GithubReleaseChanges, :for, ->(_version) { nil }) { PrepareReleaseNoteJob.perform_now(@administrator, @note.token) }
+
+    assert_predicate @note.reload, :draft?
     assert_equal "## Nouveautés\n- Les capsules s'ouvrent d'un coup", @note.body_fr
   end
 

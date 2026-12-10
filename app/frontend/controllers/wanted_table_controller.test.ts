@@ -16,20 +16,34 @@ const STRINGS: WantedStrings = {
 
 const attr = (value: unknown): string => JSON.stringify(value).replace(/"/g, "&quot;")
 
-const choice = (value: string): string =>
-  `<input type="radio" name="lines[0][choice]" value="${value}" data-action="change->wanted-table#choose">`
+const TOTALS = {
+  now: 0,
+  entrusted: 0,
+  listed: 1,
+  listedGross: 78,
+  listedCommission: 7,
+  listedAmount: 71,
+  stamps: 20,
+  allEntrust: 50,
+  over: 0,
+  overTitles: [],
+  overSlots: 0,
+}
 
-const markup = (saleRoom: number): string => `
+const choice = (value: string, checked: boolean): string =>
+  `<input type="radio" name="lines[0][choice]" value="${value}" ${checked ? "checked" : ""} data-action="change->wanted-table#choose">`
+
+const markup = (): string => `
   <form id="table" data-controller="wanted-table" data-action="keydown.enter->wanted-table#holdEnter"
-        data-wanted-table-locale-value="en" data-wanted-table-cap-left-value="12000" data-wanted-table-available-value="5000"
-        data-wanted-table-basis-points-value="1000" data-wanted-table-sale-room-value="${saleRoom}" data-wanted-table-strings-value="${attr(STRINGS)}">
+        data-wanted-table-locale-value="en" data-wanted-table-preview-url-value="/en/market/entrust/wanted/preview"
+        data-wanted-table-totals-value="${attr(TOTALS)}" data-wanted-table-strings-value="${attr(STRINGS)}">
+    <input type="hidden" name="selection" value="a:1">
     <table>
-      <tbody data-wanted-table-target="line" data-ref="a" data-title="A" data-copies="1" data-value="50"
-             data-minimum="78" data-stamp="20" data-average="" data-orders="">
+      <tbody data-wanted-table-target="line" data-ref="a">
         <tr><td>
-          ${choice("auction")}${choice("entrust")}
-          <div data-wanted-table-target="auction" hidden>
-            <input id="start" name="lines[0][starting_price]" data-wanted-table-target="start" data-action="input->wanted-table#typeStart">
+          ${choice("auction", true)}${choice("entrust", false)}
+          <div data-wanted-table-target="auction">
+            <input id="start" name="lines[0][starting_price]" value="78" data-wanted-table-target="start" data-action="input->wanted-table#typeStart">
           </div>
         </td></tr>
       </tbody>
@@ -60,8 +74,15 @@ const openPopover = (): void => {
     selector.includes(":popover-open") ? document.body : query(selector)) as typeof document.querySelector)
 }
 
-const mount = async (saleRoom = 5): Promise<void> => {
-  document.body.replaceChildren(serverTemplate(markup(saleRoom)).content)
+const asked: URL[] = []
+
+const mount = async (): Promise<void> => {
+  asked.length = 0
+  vi.stubGlobal("fetch", async (url: string) => {
+    asked.push(new URL(url, "https://gameble.test"))
+    return { ok: true, json: async () => TOTALS }
+  })
+  document.body.replaceChildren(serverTemplate(markup()).content)
   application = new Application()
   application.register("wanted-table", WantedTableController)
   application.start()
@@ -70,21 +91,43 @@ const mount = async (saleRoom = 5): Promise<void> => {
 
 afterEach(() => {
   vi.restoreAllMocks()
+  vi.unstubAllGlobals()
+  vi.useRealTimers()
   application.unload("wanted-table")
   application.stop()
 })
 
-describe("the choice the wanted table draws", () => {
-  it("opens an auction at the minimum while a sale slot is left", async () => {
-    await mount(1)
+describe("the figures of the wanted table", () => {
+  it("shows the choices the server drew without asking it", async () => {
+    await mount()
     expect(radio("auction").checked).toBe(true)
     expect(document.querySelector<HTMLInputElement>("#start")!.value).toBe("78")
+    expect(asked).toHaveLength(0)
   })
 
-  it("entrusts the line once no sale slot is left", async () => {
-    await mount(0)
-    expect(radio("entrust").checked).toBe(true)
-    expect(document.querySelector<HTMLInputElement>("#start")!.value).toBe("")
+  it("asks the server for the totals of the whole form once a choice moves", async () => {
+    await mount()
+    pick("entrust")
+    await vi.waitFor(() => expect(asked).toHaveLength(1))
+    expect(asked[0].pathname).toBe("/en/market/entrust/wanted/preview")
+    expect(asked[0].searchParams.get("selection")).toBe("a:1")
+    expect(asked[0].searchParams.get("lines[0][choice]")).toBe("entrust")
+  })
+
+  it("asks once the typing of a price rests", async () => {
+    await mount()
+    vi.useFakeTimers()
+    const start = document.querySelector<HTMLInputElement>("#start")!
+    for (const value of ["9", "90", "900"]) {
+      start.value = value
+      start.dispatchEvent(new Event("input", { bubbles: true }))
+      await vi.advanceTimersByTimeAsync(50)
+    }
+    expect(asked).toHaveLength(0)
+
+    await vi.advanceTimersByTimeAsync(300)
+    expect(asked).toHaveLength(1)
+    expect(asked[0].searchParams.get("lines[0][starting_price]")).toBe("900")
   })
 })
 

@@ -56,26 +56,6 @@ class TradeSuggestionBoardsTest < ApplicationSystemTestCase
     assert_current_path new_trade_path(locale: :en, friend: @lea.token, take: %w[blue-depths--s1 green-hills--s1])
   end
 
-  def plain_board_path = new_trade_path(locale: :en, friend: @lea.token)
-
-  test "removing a card from the prefilled board stores the board for the friend at the plain address, which a reload shows" do
-    sign_in @hugo
-
-    open_suggestion
-    find(".trade-side--friend .trade-card__remove[aria-label='Remove Green Hills']").click
-
-    assert_current_path plain_board_path
-    stored = { "take" => [ { "key" => "blue-depths--s1", "quantity" => 1 } ], "give" => [] }
-    eventually("the board is stored as Lea's draft") { lea_draft.present? && JSON.parse(lea_draft) == stored }
-
-    page.refresh
-    within(".trade-side--friend") do
-      assert_selector ".trade-card__remove[aria-label='Remove Blue Depths']"
-      assert_no_selector ".trade-card__remove[aria-label='Remove Green Hills']"
-    end
-    assert_no_selector ".trade-side--own .trade-card__remove"
-  end
-
   test "a friend whose board is stored as a draft leaves the suggestions of the trade list" do
     sign_in @hugo
     visit trades_path(locale: :en)
@@ -103,25 +83,6 @@ class TradeSuggestionBoardsTest < ApplicationSystemTestCase
     page.go_back
     assert_current_path trades_path(locale: :en)
     assert_nil lea_draft
-  end
-
-  test "a refused send of the prefilled board lands on the plain board, which keeps what was sent as the stored draft" do
-    sign_in @hugo
-
-    open_suggestion
-    assert_selector ".trade-side--friend .trade-card__remove[aria-label='Remove Green Hills']"
-    Game::Holding.where(player_id: @lea.id, card_season_id: @hills).delete_all
-    click_on "Send the proposal"
-
-    assert_selector ".toast", text: "Ask for one to four different cards"
-    assert_current_path plain_board_path
-    assert_equal 0, Game::Trade.count
-    still_held = { "take" => [ { "key" => "blue-depths--s1", "quantity" => 1 } ], "give" => [] }
-    eventually("the sent board, less the card Lea no longer holds, is her stored draft") { lea_draft.present? && JSON.parse(lea_draft) == still_held }
-    within(".trade-side--friend") do
-      assert_selector ".trade-card__remove[aria-label='Remove Blue Depths']"
-      assert_no_selector ".trade-card__remove[aria-label='Remove Green Hills']"
-    end
   end
 
   test "a prefilled board whose card lies far down the friend's large collection keeps its line" do

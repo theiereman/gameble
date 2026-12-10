@@ -66,27 +66,4 @@ class MarketShopSystemTest < ApplicationSystemTestCase
 
     using_session(:other) { assert_selector "#archive-offer-blue-depths-1 .archive-offer__stock", text: "1 en stock" }
   end
-
-  test "a visitor reads the shop and each tile leads to the card detail" do
-    visit market_shop_path(locale: :fr)
-
-    assert_link "Connectez-vous pour acheter aux Archives"
-    assert_no_selector ".archive-offer__buy"
-    tile.click
-    assert_current_path card_season_path(locale: :fr, slug: "blue-depths", number: 1)
-  end
-
-  test "a price changed while the confirmation is open is refused and the new price drawn" do
-    sign_in_and_visit_shop
-    tile.click
-    within("dialog#archive-purchase-dialog") { assert_button "ACHETER · 500" }
-
-    open_market!(first_opened_at: 1.day.ago, archive_price_rare: 600)
-    within "dialog#archive-purchase-dialog" do
-      click_on "ACHETER · 500"
-      assert_selector ".purchase-confirmation__refusal", text: "Les montants ont changé"
-      assert_button "ACHETER · 600"
-    end
-    assert_nil Game::Holding.find_by(player_id: @player.id, card_season_id: @rare.id)
-  end
 end

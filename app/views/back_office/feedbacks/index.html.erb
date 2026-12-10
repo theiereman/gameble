@@ -7,7 +7,7 @@
     <%= t(".intro") %>
   <% end %>
 
-  <% Accounts::Feedback::FEATURES.each do |feature| %>
+  <% Accounts::FeedbackFeatures::ALL.each do |feature| %>
     <% feedbacks = @by_feature.fetch(feature, []) %>
     <section class="stack" aria-labelledby="feedback-<%= feature %>" data-feedback-feature="<%= feature %>">
       <h2 id="feedback-<%= feature %>"><%= t("feedbacks.features.#{feature}") %> · <%= t(".count", count: feedbacks.size) %></h2>

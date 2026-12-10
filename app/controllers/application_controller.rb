@@ -24,17 +24,38 @@ class ApplicationController < ActionController::Base
 
   helper_method :current_player, :forced_motion, :motion_reduced?, :rarity_aura_hidden?, :running_release
 
+  WRITES_PER_MINUTE = 60
+
+  class_attribute :own_write_limit, default: false, instance_predicate: false
+
+  def self.rate_limit(**options)
+    self.own_write_limit = true unless self == ApplicationController
+    super
+  end
+
+  rate_limit to: WRITES_PER_MINUTE, within: 1.minute, name: "writes", unless: -> { request.get? || request.head? || own_write_limit },
+    by: -> { current_player&.id || request.remote_ip },
+    with: -> {
+      next render_throttled("rate_limit.writes_throttled") if request.format.json?
+
+      redirect_back_or_to home_path, alert: t("rate_limit.writes_throttled"), status: :see_other
+    }
+
   def self.throttle_player(to:, only:, path:, alert:, within: 1.minute)
     rate_limit to:, within:, only:,
       by: -> { current_player&.id || request.remote_ip },
       with: -> {
-        next render(json: { error: { message: t(alert) } }, status: :too_many_requests) if request.format.json?
+        next render_throttled(alert) if request.format.json?
 
         redirect_to instance_exec(&path), alert: t(alert), status: :see_other
       }
   end
 
   private
+    def render_throttled(message_key)
+      render json: { error: { code: "throttled", message: t(message_key) } }, status: :too_many_requests
+    end
+
     def public_read?
       false
     end
@@ -138,7 +159,7 @@ class ApplicationController < ActionController::Base
       return if current_player.last_seen_at && current_player.last_seen_at > now - throttle
 
       # Solid Queue writes on its own connection, so enqueueing is not a write under prevent_writes.
-      Accounts::NoteLastSeenJob.perform_later(current_player.id, now)
+      Accounts::NoteLastSeen.later(current_player.id, now)
       session[PRESENCE_MARK] = now.to_i
     end
 

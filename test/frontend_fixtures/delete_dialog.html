@@ -1,0 +1,22 @@
+<dialog id="delete-dialog" class="modal delete-dialog" aria-labelledby="delete-dialog-title" data-controller="dialog" data-action="click-&gt;dialog#closeOnScrim">
+  <div class="panel panel--brackets modal__panel">
+    <span class="modal__handle" aria-hidden="true"></span>
+    <div class="modal__head">
+      <p id="delete-dialog-title" class="modal__title kicker modal__title--alert">Supprimer mon compte</p>
+      <button type="button" class="modal__close" aria-label="Fermer" data-action="dialog#close">
+        <svg class="pixel-icon modal__close-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 7" width="14" height="14" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM5 1h1v1h-1zM2 2h1v1h-1zM4 2h1v1h-1zM3 3h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM1 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM6 6h1v1h-1z"></path></svg>
+      </button>
+    </div>
+    <form class="delete-dialog__form" data-turbo="false" data-controller="confirm-word" data-confirm-word-word-value="SUPPRIMER" action="/fr/account" accept-charset="UTF-8" method="post"><input type="hidden" name="_method" value="delete">
+      <p id="delete-dialog-note" class="delete-dialog__note">Seront effacés définitivement : votre identifiant Steam, vos modes de connexion (et, chez Clerk, l'utilisateur qui détient votre adresse e-mail), les téléphones où vont vos notifications, les pages que vous avez ouvertes, votre nom, votre profil et son lien, l'heure de votre dernière visite, votre dernier export de données, les annonces que vous avez fermées, les notes de version que vous avez vues et votre dernière activité, votre collection, votre vitrine, vos paliers de sets, vos sets perso, vos decks, vos emplacements achetés, vos objectifs, vos succès, vos dos de carte débloqués, votre dos de carte actif et votre thème de menu actif, vos capsules, ouvertes ou non, vos scores de chance, vos bonus du jour et vos récompenses de la mission hebdo, vos amis, vos invitations, votre code ami, vos jauges de seum, vos feedbacks, vos visites de profils, la dernière ouverture de chacun de vos échanges, les notifications que vous avez lues, vos réactions aux entrées du fil et vos entrées du fil d'activité : tirages, découvertes, reposts, achats annoncés dans le fil et tous les échanges qui vous nomment. Vos échanges en cours seront annulés.</p>
+      <p id="delete-dialog-kept" class="delete-dialog__note">Restent, sans votre identifiant Steam ni votre nom : vos échanges passés, vos duels passés, vos premières découvertes, vos contributions à la mission hebdo, votre historique du marché (annonces, enchères, ordres d'achat et ventes à des ordres, cartes confiées, achats aux Archives, avis et mouvements de PiCoins, votre portefeuille vidé), les signalements, l'historique de modération, les signaux de comptes alternatifs, les versions des réglages du marché et les publications des graphes, et le journal des actions du jeu. Cette action est irréversible.</p>
+      <label for="delete-confirmation" class="delete-dialog__label">Tapez SUPPRIMER pour confirmer</label>
+      <input type="text" name="confirmation" id="delete-confirmation" class="delete-dialog__input" required="required" autocomplete="off" autocapitalize="characters" spellcheck="false" autofocus="autofocus" aria-describedby="delete-dialog-note delete-dialog-kept" data-confirm-word-target="field" data-action="input-&gt;confirm-word#check">
+      <div class="delete-dialog__actions">
+        <button type="submit" class="button button--danger" data-confirm-word-target="submit">Supprimer définitivement</button>
+
+        <button type="button" class="button button--secondary" data-action="dialog#close">Annuler</button>
+
+      </div>
+</form></div>
+</dialog>

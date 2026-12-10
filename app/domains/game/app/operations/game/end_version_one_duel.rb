@@ -18,6 +18,10 @@ module Game
       end
     end
 
+    class Silent < EndVersionOneDuel
+      include Game::Silent
+    end
+
     private
 
     def version_one(duel) = duel ? Success(duel) : Failure(:not_open_version_one)
