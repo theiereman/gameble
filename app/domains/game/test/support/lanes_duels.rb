@@ -88,6 +88,8 @@ module LanesDuels
     Game::Duel.find(duel.id)
   end
 
+  def sweep_duel_deadlines = Game::SweepDuelDeadlinesJob.perform_now
+
   def deferred_duel_sent = Game::Duel.where(mode: "deferred").sole
 
   def next_hand_card(token, role = :challenger)

@@ -1,12 +1,10 @@
 require "test_helper"
-require "support/holdings"
 require_relative "support/lanes_duels"
 
 # A deferred lanes duel: 48 hours for the answer and the first turn together, then its days a turn.
 class Game::LanesDeferredDuelTest < ActiveSupport::TestCase
   include ActiveJob::TestHelper
   include LanesDuels
-  include Holdings
 
   setup do
     travel_to Time.zone.now.change(usec: 0)
@@ -77,22 +75,6 @@ class Game::LanesDeferredDuelTest < ActiveSupport::TestCase
     assert_equal kept, frozen(duel)
     assert_equal [ nil, %w[left left] ], [ duel.capsule, duel.seats.map(&:status) ]
     assert_equal 1, events(Game::DuelChallengeLapsed).size
-  end
-
-  test "a trade duel lapsed after its acceptance is still the duel its trade shows" do
-    mine = catalog_card_seasons(:portal_one).id
-    theirs = ranked_cards(@hugo, 1, quantity: 2).sole
-    hold(@lea, mine, 3)
-    trade = Game::ProposeTrade.new.call(player: @hugo, recipient: @lea, offer: { theirs => 1 }, request: { mine => 2 }).value!
-    challenged = Game::ChallengeFromTrade.new.call(player: @lea, trade_id: trade.id, days: 1).value!
-    duel = Game::AcceptChallenge.new.call(player: @hugo, token: challenged.token, move_number: challenged.move_number).value!
-    travel 49.hours
-
-    sweep
-
-    assert_equal "lapsed", duel.reload.state
-    shown = Game::TradeDuels.for(@lea, [ trade ]).fetch(trade.id)
-    assert_equal [ duel.token, true ], [ shown.token, shown.active? ]
   end
 
   test "a missed deadline is an empty turn and the second one loses, even when it does not follow the first" do

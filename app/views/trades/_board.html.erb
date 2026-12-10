@@ -34,7 +34,7 @@
           <%= trade_outcome_age(trade) %>
         <% end %>
       </p>
-      <% if trade.duel && (trade.duel.finished? || !%i[yours theirs].include?(trade.state)) %>
+      <% if trade.duel && (trade.duel.over? || !%i[yours theirs].include?(trade.state)) %>
         <%= render "trades/duel", trade:, duel_sheet: local_assigns[:duel_sheet] %>
       <% end %>
     </header>

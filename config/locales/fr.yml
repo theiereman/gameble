@@ -4273,6 +4273,10 @@ fr:
       your_turn: "À vous de jouer"
       their_turn: "Au tour de %{name}"
       left_html: "Il reste %{time} pour tirer"
+      play_left_html: "Encore %{time} pour jouer"
+      lanes_turn:
+        yours: 'Tour %{number} : à vous de jouer'
+        theirs: "Tour %{number} : au tour de %{name}"
       hours_left:
         zero: "%{count} h"
         one: "%{count} h"
@@ -4283,10 +4287,13 @@ fr:
         other: "%{count} min"
       shot: "Tir %{number}"
       lives: "PV : vous %{mine}, %{name} %{theirs}"
+      scores: 'Points : vous %{mine}, %{name} %{theirs}'
+      score_caption: Points
       over: "Fin du duel"
       verdict:
         won: "Victoire"
         lost: "Défaite"
+        unplayed: Non joué
         draw: "Égalité"
       against_html: "contre %{name}"
       you: "Vous"
@@ -4297,7 +4304,10 @@ fr:
       seum: "Seum"
       versus_mark: "VS"
       final_lives: "PV finaux : vous %{mine}, %{name} %{theirs}"
+      final_scores: 'Points à la fin : vous %{mine}, %{name} %{theirs}'
+      final_score_caption: Points à la fin
       draw_yours: "Le pari est annulé : personne ne perd de carte. L'offre de %{name} est de nouveau ouverte, à vous de répondre."
+      called_off: 'Le pari est annulé : personne ne perd de carte.'
       draw_theirs: "Le pari est annulé : personne ne perd de carte. Votre offre attend de nouveau la réponse de %{name}."
       settled:
         won: "Vous remportez le pari : les cartes de %{name} rejoignent votre collection et vous gardez les vôtres."

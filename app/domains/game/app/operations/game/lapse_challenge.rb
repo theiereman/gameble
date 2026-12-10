@@ -1,6 +1,7 @@
 module Game
   class LapseChallenge < Operation
     include DuelSteps
+    include DuelPot
 
     def call(player:, token:, move_number:)
       duel = step seated_duel(player, token)
@@ -17,8 +18,10 @@ module Game
     private
 
     def lapse_unplayed(player, duel, seats)
-      duel.update!(state: "lapsed", ended_at: Time.current, move_number: next_move(duel))
-      close_seats(DuelChallengeLapsed, player, duel, seats)
+      settle_stakes(duel, seats, :draw).bind do
+        duel.update!(state: "lapsed", ended_at: Time.current, move_number: next_move(duel))
+        close_seats(DuelChallengeLapsed, player, duel, seats)
+      end
     end
   end
 end

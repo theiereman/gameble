@@ -6224,8 +6224,15 @@ en:
       draw_rule: 'Draw: the trade stays open'
       draw_theirs: 'The bet is off: nobody loses a card. Your offer is waiting for %{name}''s answer again.'
       draw_yours: 'The bet is off: nobody loses a card. %{name}''s offer is open again, your turn to answer.'
+      called_off: 'The bet is off: nobody loses a card.'
       final_lives: 'Final lives: you %{mine}, %{name} %{theirs}'
+      final_scores: 'Final scores: you %{mine}, %{name} %{theirs}'
+      final_score_caption: Final scores
       left_html: "%{time} left to shoot"
+      play_left_html: "%{time} left to play"
+      lanes_turn:
+        yours: 'Turn %{number}: your turn'
+        theirs: "Turn %{number}: %{name}'s turn"
       hours_left:
         one: "%{count} h"
         other: "%{count} h"
@@ -6233,12 +6240,15 @@ en:
         one: "%{count} min"
         other: "%{count} min"
       lives: 'Lives: you %{mine}, %{name} %{theirs}'
+      scores: 'Scores: you %{mine}, %{name} %{theirs}'
+      score_caption: Scores
       offer_html:
         one: "%{name} offers to play this trade as a duel instead of accepting it. Each side stakes its own cards; the winner takes the card."
         other: "%{name} offers to play this trade as a duel instead of accepting it. Each side stakes its own cards; the winner takes all %{count} cards."
       verdict:
         draw: Draw
         lost: Defeat
+        unplayed: Not played
         won: Victory
       against_html: against %{name}
       you: You

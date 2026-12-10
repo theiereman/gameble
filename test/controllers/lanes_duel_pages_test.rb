@@ -731,21 +731,24 @@ class LanesDuelPagesTest < ActionDispatch::IntegrationTest
     assert_no_draw_order(response.body, duel)
   end
 
-  test "a trade whose lanes duel lapsed unplayed still renders" do
+  test "a trade whose lanes duel lapsed unplayed is open again and says nobody played" do
     duel = trade_challenge
     accept(duel)
     travel 49.hours
-    Game::SweepDuelDeadlinesJob.perform_now
+    sweep_duel_deadlines
 
     visit_as(@lea, trade_path(token: @trade.token, locale: :en))
     assert_response :success
-    assert_select ".trade-duel__fact", I18n.t("trades.duel.deferred", count: 3, locale: :en)
+    assert_select ".trade-duel__verdict", I18n.t("trades.duel.verdict.unplayed", locale: :en)
+    assert_select ".trade-duel__lives, .trade-duel__score, .trade-duel__play", 0
+    assert_select "form[action='#{accept_trade_path(token: @trade.token, locale: :en)}']"
+    assert_select "#trade-duel-sheet", 0
 
     get trades_path(locale: :en)
     assert_response :success
   end
 
-  test "a trade played as a lanes duel renders at each state, with its days and no lives, shot or score" do
+  test "a trade played as a lanes duel renders at each state, with its turn and scores and no lives or shot" do
     duel = trade_challenge
     days = I18n.t("trades.duel.deferred", count: 3, locale: :en)
 
@@ -761,14 +764,16 @@ class LanesDuelPagesTest < ActionDispatch::IntegrationTest
       visit_as(player, trade_path(token: @trade.token, locale: :en))
       assert_response :success
       assert_select ".trade-duel__fact", days
-      assert_select ".trade-duel__lives, .trade-duel__score, .trade-duel__turn, .trade-duel__play", 0
+      assert_select ".trade-duel__turn", I18n.t("trades.duel.lanes_turn.yours", number: 1, locale: :en)
+      assert_select ".trade-duel__lives", I18n.t("trades.duel.scores", mine: 0, theirs: 0, name: (player == @lea ? @hugo : @lea).persona_name, locale: :en)
+      assert_select ".trade-duel__fact", { text: /to shoot/, count: 0 }
       assert_select ".trade-duel__fact", { text: /Shot/, count: 0 }
       assert_no_draw_order(response.body, duel)
 
       get trades_path(locale: :en)
       assert_response :success
       friend = player == @lea ? @hugo : @lea
-      assert_includes css_select("body").text, I18n.t("trades.duel.running", name: friend.persona_name, locale: :en)
+      assert_includes css_select("body").text, I18n.t("trades.row.duel_your_turn", locale: :en)
       assert_not_includes css_select("body").text, I18n.t("trades.row.duel_their_turn", name: friend.persona_name, locale: :en)
     end
 
@@ -776,7 +781,7 @@ class LanesDuelPagesTest < ActionDispatch::IntegrationTest
     visit_as(@lea, trade_path(token: @trade.token, locale: :en))
     assert_response :success
     assert_select ".trade-duel__verdict"
-    assert_select ".trade-duel__lives, .trade-duel__score", 0
+    assert_select ".trade-duel__lives", I18n.t("trades.duel.final_scores", mine: 0, theirs: 0, name: @hugo.persona_name, locale: :en)
     assert_no_draw_order(response.body, duel)
   end
 

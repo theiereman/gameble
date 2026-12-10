@@ -14,8 +14,6 @@ module TradeDuelsHelper
   end
 
   def trade_row_turn(row)
-    return t("trades.duel.running", name: friend_name(row.friend)) if row.duel&.lanes?
-
     row.duel&.your_turn ? t("trades.row.duel_your_turn") : t("trades.row.duel_their_turn", name: friend_name(row.friend))
   end
 
