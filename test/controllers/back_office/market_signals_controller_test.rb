@@ -15,11 +15,11 @@ module BackOffice
       @alice = accounts_players(:player)
       @bob = accounts_players(:administrator)
       @now = Time.utc(2026, 11, 10, 0, 40)
-      Game::Market::AltSignal.create!(account: @alice, signal: "near_maximum_opening", facts: { "days" => 4, "peak" => 130, "per_day" => 120 }, refreshed_at: @now)
-      Game::Market::AltSignal.create!(account: @alice, signal: "one_way_trades", other_account: @bob,
+      Game::Market::AltSignal.create!(account_id: @alice.id, signal: "near_maximum_opening", facts: { "days" => 4, "peak" => 130, "per_day" => 120 }, refreshed_at: @now)
+      Game::Market::AltSignal.create!(account_id: @alice.id, signal: "one_way_trades", other_account_id: @bob.id,
         facts: { "trades" => 12, "given" => 48, "received" => 12 }, refreshed_at: @now)
       low, high = [ @alice, @bob ].minmax_by(&:id)
-      Game::Market::TiedAccount.create!(low_account: low, high_account: high, signal: "one_way_trades",
+      Game::Market::TiedAccount.create!(low_account_id: low.id, high_account_id: high.id, signal: "one_way_trades",
         facts: { "trades" => 12, "given" => 48, "received" => 12 }, refreshed_at: @now)
     end
 
@@ -56,9 +56,9 @@ module BackOffice
     end
 
     test "staff read a direct sale to a tied account's order and an Archive purchase of a tied deposit with their facts" do
-      Game::Market::AltSignal.create!(account: @alice, signal: "order_sale_to_tied_buyer", other_account: @bob,
+      Game::Market::AltSignal.create!(account_id: @alice.id, signal: "order_sale_to_tied_buyer", other_account_id: @bob.id,
         facts: { "card" => "1984", "season" => 1, "price" => 1_500 }, refreshed_at: @now)
-      Game::Market::AltSignal.create!(account: @bob, signal: "archive_purchase_of_tied_deposit", other_account: @alice,
+      Game::Market::AltSignal.create!(account_id: @bob.id, signal: "archive_purchase_of_tied_deposit", other_account_id: @alice.id,
         facts: { "card" => "portal", "season" => 2, "price" => 500, "deposited" => 3, "deposited_on" => "2026-11-02" }, refreshed_at: @now)
       sign_in(accounts_players(:moderator))
 

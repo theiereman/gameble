@@ -192,7 +192,7 @@ class Market::WantedChoicesControllerTest < ActionDispatch::IntegrationTest
     assert_select "turbo-stream[action=gameble-visit][location=?]", market_path(locale: :fr)
     assert_match(/Vos 3 choix sont appliqués\. Vous avez reçu 1.150 PiCoins\./, flash[:notice])
     assert_equal [ "open", 1, 1 ], [ @order.reload.status, deposited(@epic), deposited(@legendary) ]
-    assert_equal [ @rare.id ], Game::Market::Listing.where(seller: @player).pluck(:card_season_id)
+    assert_equal [ @rare.id ], Game::Market::Listing.where(seller_id: @player.id).pluck(:card_season_id)
   end
 
   test "an auction at or below an order converts it and the listing is led by the order" do
@@ -202,7 +202,7 @@ class Market::WantedChoicesControllerTest < ActionDispatch::IntegrationTest
     validate([ line(@epic, "auction", price: "800", hours: "24") ], selected: [ @epic ])
 
     assert_select "turbo-stream[action=gameble-visit][location=?]", market_path(locale: :fr)
-    assert_equal [ "bid", @buyer.id ], [ @order.reload.status, Game::Market::Listing.find_by!(seller: @player).leader_id ]
+    assert_equal [ "bid", @buyer.id ], [ @order.reload.status, Game::Market::Listing.find_by!(seller_id: @player.id).leader_id ]
   end
 
   test "fields refused on submit are named under each field and counted in the dock" do

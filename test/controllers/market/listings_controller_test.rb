@@ -113,8 +113,8 @@ class Market::ListingsControllerTest < ActionDispatch::IntegrationTest
   test "a visitor reads the bids newest first, the leader's mark and no raise line, and no maximum" do
     bidder = accounts_players(:moderator)
     bidder.update_columns(persona_name: "Bob")
-    Game::Market::Bid.create!(listing: @listing, player: bidder, maximum: 19_876, price_after: 78, outcome: "leading")
-    Game::Market::Bid.create!(listing: @listing, player: bidder, maximum: 18_765, price_after: 78, outcome: "raise")
+    Game::Market::Bid.create!(listing: @listing, player_id: bidder.id, maximum: 19_876, price_after: 78, outcome: "leading")
+    Game::Market::Bid.create!(listing: @listing, player_id: bidder.id, maximum: 18_765, price_after: 78, outcome: "raise")
     @listing.update_columns(leader_id: bidder.id, leader_maximum: 18_765)
     annonce
 
@@ -127,8 +127,8 @@ class Market::ListingsControllerTest < ActionDispatch::IntegrationTest
 
   test "the leader reads their raise line and never the maximum it replaced" do
     bidder = accounts_players(:moderator)
-    Game::Market::Bid.create!(listing: @listing, player: bidder, maximum: 19_876, price_after: 78, outcome: "leading")
-    Game::Market::Bid.create!(listing: @listing, player: bidder, maximum: 18_765, price_after: 78, outcome: "raise")
+    Game::Market::Bid.create!(listing: @listing, player_id: bidder.id, maximum: 19_876, price_after: 78, outcome: "leading")
+    Game::Market::Bid.create!(listing: @listing, player_id: bidder.id, maximum: 18_765, price_after: 78, outcome: "raise")
     @listing.update_columns(leader_id: bidder.id, leader_maximum: 18_765)
     sign_in(bidder)
     annonce
@@ -146,7 +146,7 @@ class Market::ListingsControllerTest < ActionDispatch::IntegrationTest
 
   test "a sold listing reads the outcome for a visitor and keeps the history" do
     bidder = accounts_players(:moderator)
-    Game::Market::Bid.create!(listing: @listing, player: bidder, maximum: 9_872, price_after: 78, outcome: "won")
+    Game::Market::Bid.create!(listing: @listing, player_id: bidder.id, maximum: 9_872, price_after: 78, outcome: "won")
     @listing.update_columns(status: "sold", sold_at: Time.current, final_price: 78, leader_id: bidder.id, leader_maximum: 9_872)
     annonce
 
@@ -423,7 +423,7 @@ class Market::ListingsControllerTest < ActionDispatch::IntegrationTest
   test "an extended auction shows the extended panel to a visitor, and the page subscribes to the listing's stream and refreshes on it" do
     ends_at = 2.minutes.from_now.change(usec: 0)
     @listing.update_columns(ends_at:)
-    Game::Market::Bid.create!(listing: @listing, player: accounts_players(:moderator), maximum: 90, price_after: 78, outcome: "leading", extended_until: ends_at)
+    Game::Market::Bid.create!(listing: @listing, player_id: accounts_players(:moderator).id, maximum: 90, price_after: 78, outcome: "leading", extended_until: ends_at)
     annonce
 
     assert_select "#annonce-bid #annonce-extended.market-event--extended h2", "AUCTION EXTENDED"

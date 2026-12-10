@@ -13,7 +13,7 @@ module Game
           settings = step current_settings(settings_token)
           step published(card_id)
           step none_open(player, card_id)
-          order = Order.create!(player:, card_id:, settings:, price:, expires_at: settings.order_duration_days.days.from_now)
+          order = Order.create!(player_id: player.id, card_id:, settings:, price:, expires_at: settings.order_duration_days.days.from_now)
           step reaches_a_rarity(order)
           step covered(player, price)
           Ledger.post(Ledger::Entry.new(player_id: player.id, kind: :hold, available_delta: -price, committed_delta: price, order_id: order.id, settings_id: settings.id))

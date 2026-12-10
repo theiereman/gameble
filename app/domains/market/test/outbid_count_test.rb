@@ -76,7 +76,7 @@ class Game::Market::OutbidCountTest < ActiveSupport::TestCase
 
   test "the seller's own listing is not counted" do
     mine = listing
-    Game::Market::Bid.create!(listing: mine, player: @seller, maximum: 30_000, price_after: 20_000, outcome: "beaten")
+    Game::Market::Bid.create!(listing: mine, player_id: @seller.id, maximum: 30_000, price_after: 20_000, outcome: "beaten")
 
     assert_equal 0, count(@seller)
   end

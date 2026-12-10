@@ -6,7 +6,6 @@ module Game
       OUTCOMES = %w[leading outbid beaten raise won lost voided].freeze
 
       belongs_to :listing
-      belongs_to :player, class_name: "Accounts::Player"
 
       scope :history_visible, -> { where.not(outcome: "raise") }
       scope :public_outcomes, -> { where.not(outcome: %w[raise voided]) }

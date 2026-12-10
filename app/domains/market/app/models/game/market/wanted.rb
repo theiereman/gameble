@@ -6,9 +6,6 @@ module Game
 
       REASONS = %w[goal order].freeze
 
-      belongs_to :player, class_name: "Accounts::Player"
-      belongs_to :card, class_name: "Catalog::Card"
-
       scope :in_play, -> { where.not(player_id: Accounts::PlayerDirectory.call.removed.select(:id)) }
       scope :counting_at, ->(rarity_name) do
         tier = Catalog::Rarity::TIERS.key(rarity_name&.to_sym)

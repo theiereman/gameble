@@ -45,7 +45,7 @@ class Game::Market::ListingTest < ActiveSupport::TestCase
   end
 
   test "a ledger entry cannot point at both a listing and an order" do
-    order = Game::Market::Order.create!(player: @player, card_id: catalog_cards(:common_card).id, settings: @settings, price: 100, expires_at: 7.days.from_now)
+    order = Game::Market::Order.create!(player_id: @player.id, card_id: catalog_cards(:common_card).id, settings: @settings, price: 100, expires_at: 7.days.from_now)
 
     assert_raises(ActiveRecord::StatementInvalid) do
       ActiveRecord::Base.transaction(requires_new: true) do

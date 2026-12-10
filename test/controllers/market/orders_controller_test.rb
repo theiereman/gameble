@@ -350,7 +350,7 @@ class Market::OrdersControllerTest < ActionDispatch::IntegrationTest
     other = buyer!.tap { fund!(it, 1_000) }
     tied = buyer!.tap { fund!(it, 1_000) }.tap { it.update!(persona_name: "Twin") }
     low, high = [ @player, tied ].sort_by(&:id)
-    Game::Market::TiedAccount.create!(low_account: low, high_account: high, signal: "one_way_trades", facts: {}, refreshed_at: Time.current)
+    Game::Market::TiedAccount.create!(low_account_id: low.id, high_account_id: high.id, signal: "one_way_trades", facts: {}, refreshed_at: Time.current)
     order!(other, catalog_card_seasons(:rare_card_one), 80, created_at: 2.hours.ago)
     order!(tied, catalog_card_seasons(:rare_card_one), 120, created_at: 2.hours.ago)
     sign_in(@player)

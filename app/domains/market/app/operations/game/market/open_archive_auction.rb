@@ -11,7 +11,7 @@ module Game
           rarity = step rarity_of(card_season_id)
           stock = step locked_stock(card_season_id)
           price = ArchivePrices.reserve(settings, rarity, now:)
-          listing = Listing.create!(seller: nil, card_season_id:, settings_id: settings.id, starting_price: price, current_price: price,
+          listing = Listing.create!(seller_id: nil, card_season_id:, settings_id: settings.id, starting_price: price, current_price: price,
             duration_hours: DURATION_HOURS, ends_at: now + DURATION_HOURS.hours)
           stock.take_one(now)
           step publish(CardListed.with(listing_id: listing.id, seller_id: nil, card_season_id:), stream_name: Operation.stream_name(nil))

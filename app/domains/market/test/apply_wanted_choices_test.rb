@@ -64,7 +64,7 @@ class Game::Market::ApplyWantedChoicesTest < ActiveSupport::TestCase
     result = apply([ auction(@rare, copies: 2, price: 100, hours: 72), entrust(@common, copies: 2) ])
 
     applied = result.value!
-    listings = Game::Market::Listing.where(seller: @seller).order(:id)
+    listings = Game::Market::Listing.where(seller_id: @seller.id).order(:id)
     assert_equal listings.map { Choices::Listed.new(line: 0, listing: it) }, applied.listed
     assert_equal [ Choices::Entrusted.new(line: 1, copies: 2, minted: 20) ], applied.entrusted
     assert_empty applied.skipped

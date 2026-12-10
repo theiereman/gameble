@@ -53,7 +53,7 @@ class Game::ReleasePlayerMarketTest < ActiveSupport::TestCase
     Game::Market::ArchiveWithdrawal.create!(player_id: @player.id, card_season_id: card.id, settings_id: settings.id, purchase_token: SecureRandom.base58(24), price: 100)
     Game::CapacitySlot.create!(player_id: @player.id, kind: "goal", bought: 1)
     low, high = [ @player, @other ].sort_by(&:id)
-    Game::Market::TiedAccount.create!(low_account: low, high_account: high, signal: "one_way_trades", facts: {}, refreshed_at: Time.current)
+    Game::Market::TiedAccount.create!(low_account_id: low.id, high_account_id: high.id, signal: "one_way_trades", facts: {}, refreshed_at: Time.current)
 
     assert Accounts::DeletePlayer.new.call(player: @player).success?
     perform_enqueued_jobs(only: Game::Market::RefreshWantedJob)

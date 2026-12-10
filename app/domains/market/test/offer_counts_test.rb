@@ -16,7 +16,7 @@ class Game::Market::OfferCountsTest < ActiveSupport::TestCase
   end
 
   def add(listing, outcome)
-    Game::Market::Bid.create!(listing:, player: @bidder, maximum: 5_000, price_after: 1_300, outcome:)
+    Game::Market::Bid.create!(listing:, player_id: @bidder.id, maximum: 5_000, price_after: 1_300, outcome:)
   end
 
   test "counts the public bids of each listing and ignores raises and voided rows" do

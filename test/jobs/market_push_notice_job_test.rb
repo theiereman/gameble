@@ -45,7 +45,7 @@ class MarketPushNoticeJobTest < ActiveJob::TestCase
   end
 
   test "an owner's devices hear of the order served, never of a listing above it" do
-    order = Game::Market::Order.create!(player: @outbid, card_id: catalog_card_seasons(:common_card_one).card_id, settings: Game::Market::CurrentSettings.call,
+    order = Game::Market::Order.create!(player_id: @outbid.id, card_id: catalog_card_seasons(:common_card_one).card_id, settings: Game::Market::CurrentSettings.call,
       price: 100, expires_at: 7.days.from_now)
     Game::Market::Notice.record(player_id: @outbid.id, listing_id: @listing.id, order_id: order.id, kind: "listed_above_order", amount: 20_000)
     perform_configured([ { player_id: @outbid.id, order_id: order.id } ])

@@ -9,7 +9,6 @@ module Game
 
       has_secure_token :token, length: 24
 
-      belongs_to :player, class_name: "Accounts::Player"
       belongs_to :settings, class_name: "Game::Market::Settings"
       belongs_to :listing, optional: true
 

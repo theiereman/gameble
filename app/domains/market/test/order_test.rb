@@ -12,7 +12,7 @@ class Game::Market::OrderTest < ActiveSupport::TestCase
   end
 
   def order!(player: @player, card: @card, settings: @settings, price: 100, expires_at: @now + 7.days, **)
-    Game::Market::Order.create!(player:, card_id: card.id, settings:, price:, expires_at:, **)
+    Game::Market::Order.create!(player_id: player.id, card_id: card.id, settings:, price:, expires_at:, **)
   end
 
   def refused(error, &) = assert_raises(error) { ActiveRecord::Base.transaction(requires_new: true, &) }
