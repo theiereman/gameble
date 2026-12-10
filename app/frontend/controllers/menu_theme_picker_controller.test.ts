@@ -11,8 +11,8 @@ const radio = (key: string) => tile(key).querySelector<HTMLButtonElement>("[role
 const note = (key: string) => tile(key).querySelector<HTMLElement>("[data-menu-theme-picker-target=note]")!
 const status = () => document.querySelector("[role=status]")!.textContent
 const checked = () =>
-  [...document.querySelectorAll("[role=radio][aria-checked=true]")].map((option) =>
-    option.closest<HTMLElement>("[data-key]")!.dataset.key,
+  [...document.querySelectorAll("[role=radio][aria-checked=true]")].map(
+    (option) => option.closest<HTMLElement>("[data-key]")!.dataset.key,
   )
 const settled = () => new Promise((resolve) => setTimeout(resolve, 30))
 
@@ -87,9 +87,18 @@ describe("the menu theme picker on the server markup", () => {
   })
 
   it.each([
-    ["the server's words when it refuses", answer({ error: { message: "This menu theme is still locked." } }, 422),
-      "This menu theme is still locked."],
-    ["the network's loss", () => { throw new TypeError("offline") }, "The menu theme could not be applied. Try again."],
+    [
+      "the server's words when it refuses",
+      answer({ error: { message: "This menu theme is still locked." } }, 422),
+      "This menu theme is still locked.",
+    ],
+    [
+      "the network's loss",
+      () => {
+        throw new TypeError("offline")
+      },
+      "The menu theme could not be applied. Try again.",
+    ],
   ])("says %s in the tile, the active theme kept", async (_, route, message) => {
     const { chosen, stopListening } = await mountSheet(route as FakeRoute)
 

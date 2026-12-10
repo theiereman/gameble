@@ -19,7 +19,12 @@ async function mountStage() {
   const { calls } = fakeFetch({})
   await mount(meHtml, { "stage-order": StageOrderController })
   slots().forEach((slot, index) => {
-    for (const [property, value] of Object.entries({ offsetLeft: index * 200, offsetTop: 0, offsetWidth: 100, offsetHeight: 100 }))
+    for (const [property, value] of Object.entries({
+      offsetLeft: index * 200,
+      offsetTop: 0,
+      offsetWidth: 100,
+      offsetHeight: 100,
+    }))
       Object.defineProperty(slot, property, { configurable: true, value })
   })
   return calls

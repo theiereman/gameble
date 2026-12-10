@@ -7,6 +7,14 @@ import TabCapsulesController from "./tab_capsules_controller"
 
 const badge = () => document.querySelector<HTMLElement>(".tab-bar__capsules")!
 const number = () => badge().querySelector(".tab-bar__badge")?.textContent
+const bankChanged = (available: number, special: number) =>
+  dispatchGameble("gameble:bank-changed", {
+    available,
+    special,
+    reserveFull: false,
+    nextAvailableAt: null,
+    serverTime: "",
+  })
 const spoken = () => badge().querySelector(".visually-hidden")?.textContent
 
 describe("the Capsule tab's badge on the server markup", () => {
@@ -14,12 +22,12 @@ describe("the Capsule tab's badge on the server markup", () => {
     await mount(badgeHtml, { "tab-capsules": TabCapsulesController })
     expect(number()).toBe("1")
 
-    dispatchGameble("gameble:bank-changed", { available: 7, special: 3 })
+    bankChanged(7, 3)
     expect(number()).toBe("10")
     expect(spoken()).toBe("10 capsules ready to open")
     expect(badge().hidden).toBe(false)
 
-    dispatchGameble("gameble:bank-changed", { available: 0, special: 0 })
+    bankChanged(0, 0)
     expect(badge().hidden).toBe(true)
   })
 })

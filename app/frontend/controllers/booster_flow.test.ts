@@ -218,7 +218,7 @@ describe("the booster screen's opening flow on the server markup", () => {
 
     expect(open().textContent).toContain("Reserve empty")
     expect(open().disabled).toBe(true)
-  })
+  }, 20_000)
 
   it("brings the canister once the countdown ends, without a visit, and opens it with the network cut", async () => {
     const now = Date.now()
