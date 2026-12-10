@@ -9,12 +9,11 @@ class Game::TradeDuelTest < ActiveSupport::TestCase
   include ActiveJob::TestHelper
   include LiveDuels
   include ShootingDuels
-  include Holdings
   include TradeDuelScenario
 
   def answer(operation, duel, player: @hugo) = operation.new.call(player:, token: duel.token, move_number: duel.reload.move_number)
   def reserved = [ @lea_holding, @hugo_holding ].map { it.reload.reserved }
-  def started_duel = answer(Game::AcceptChallenge, challenge.value!).value!
+  def started_duel = answer(Game::AcceptChallenge, challenge_from_trade.value!).value!
 
   def settling_operation
     Class.new(Game::Operation) do
@@ -29,7 +28,7 @@ class Game::TradeDuelTest < ActiveSupport::TestCase
   end
 
   test "the receiver's request is the challenger's stake and the offer the friend's, kept reserved by the trade" do
-    duel = challenge.value!
+    duel = challenge_from_trade.value!
 
     assert_equal [ @trade.id, @trade.revision, "challenged", "deferred", 1 ], [ duel.trade_id, duel.trade_revision, duel.state, duel.mode, duel.shot_days ]
     assert_equal [ [ "challenger", @mine, 2, true ], [ "opponent", @theirs, 1, false ] ],
@@ -39,39 +38,39 @@ class Game::TradeDuelTest < ActiveSupport::TestCase
 
   test "a private player or a non-friend cannot challenge from a trade, nor accept one" do
     @lea.update_columns(visibility: Accounts::Player.visibilities[:private])
-    assert_equal Dry::Monads::Failure(:own_duels_closed), challenge
+    assert_equal Dry::Monads::Failure(:own_duels_closed), challenge_from_trade
 
     @lea.update_columns(visibility: Accounts::Player.visibilities[:friends_only])
     Game::Friendship.delete_all
-    assert_equal Dry::Monads::Failure(:not_a_friend), challenge
+    assert_equal Dry::Monads::Failure(:not_a_friend), challenge_from_trade
     assert_equal 0, Game::Duel.count
 
-    befriend(@lea, @hugo)
-    duel = challenge.value!
+    befriend_online(@lea, @hugo)
+    duel = challenge_from_trade.value!
     Game::Friendship.delete_all
     assert_equal Dry::Monads::Failure(:not_a_friend), answer(Game::AcceptChallenge, duel)
     @hugo.update_columns(visibility: Accounts::Player.visibilities[:private])
-    befriend(@lea, @hugo)
+    befriend_online(@lea, @hugo)
     assert_equal Dry::Monads::Failure(:own_duels_closed), answer(Game::AcceptChallenge, duel)
   end
 
   test "a trade duel is always deferred, at a time per shot the clock allows" do
-    [ nil, 0, 4 ].each { assert_equal Dry::Monads::Failure(:invalid_days), challenge(days: it) }
+    [ nil, 0, 4 ].each { assert_equal Dry::Monads::Failure(:invalid_days), challenge_from_trade(days: it) }
 
     assert_equal 0, Game::Duel.count
   end
 
   test "only the receiver of an open proposal with both sides filled can challenge, and only once at a time" do
-    assert_equal Dry::Monads::Failure(:not_allowed), challenge(player: @hugo)
-    challenge.value!
-    assert_equal Dry::Monads::Failure(:in_duel), challenge
+    assert_equal Dry::Monads::Failure(:not_allowed), challenge_from_trade(player: @hugo)
+    challenge_from_trade.value!
+    assert_equal Dry::Monads::Failure(:in_duel), challenge_from_trade
 
     open = Game::ProposeTrade.new.call(player: @hugo, recipient: @lea, offer: {}, request: { @mine => 1 }).value!
-    assert_equal Dry::Monads::Failure(:open_request), challenge(open)
+    assert_equal Dry::Monads::Failure(:open_request), challenge_from_trade(open)
   end
 
   test "the trade cannot be accepted or countered while the proposal is open" do
-    challenge.value!
+    challenge_from_trade.value!
 
     assert_equal Dry::Monads::Failure(:in_duel), Game::AcceptTrade.new.call(player: @lea, trade_id: @trade.id, revision: @trade.revision)
     assert_equal Dry::Monads::Failure(:in_duel),
@@ -89,7 +88,7 @@ class Game::TradeDuelTest < ActiveSupport::TestCase
   end
 
   test "an accept refused when the trade is no longer open at its proposal changes nothing" do
-    duel = challenge.value!
+    duel = challenge_from_trade.value!
     @trade.update_columns(expires_at: 1.minute.ago)
 
     assert_equal Dry::Monads::Failure(:trade_changed), answer(Game::AcceptChallenge, duel)
@@ -97,16 +96,16 @@ class Game::TradeDuelTest < ActiveSupport::TestCase
   end
 
   test "refusing the duel hands the trade back at its terms, free to be played again" do
-    duel = challenge.value!
+    duel = challenge_from_trade.value!
 
     answer(Game::RefuseChallenge, duel).value!
 
     assert_equal [ "cancelled", "open", [ 0, 1 ] ], [ duel.reload.state, @trade.reload.status, reserved ]
-    assert_predicate challenge, :success?
+    assert_predicate challenge_from_trade, :success?
   end
 
   test "the receiver withdraws the proposal and the trade is theirs to answer again" do
-    duel = challenge.value!
+    duel = challenge_from_trade.value!
 
     assert_equal Dry::Monads::Failure(:not_your_move), answer(Game::CancelChallenge, duel)
     answer(Game::CancelChallenge, duel, player: @lea).value!
@@ -116,7 +115,7 @@ class Game::TradeDuelTest < ActiveSupport::TestCase
   end
 
   test "a proposal left unanswered lapses and leaves the trade open at its terms" do
-    duel = challenge.value!
+    duel = challenge_from_trade.value!
     travel Game::DuelClock::DEFERRED_START + 3.seconds
 
     Game::DuelDeadlineJob.perform_now(duel.token, duel.move_number)
@@ -127,20 +126,20 @@ class Game::TradeDuelTest < ActiveSupport::TestCase
   test "cancelling, declining or expiring the trade ends the proposal and frees everything" do
     [ [ Game::CancelTrade, @hugo, "cancelled" ], [ Game::DeclineTrade, @lea, "declined" ] ].each do |operation, player, status|
       trade = @trade
-      duel = challenge.value!
+      duel = challenge_from_trade.value!
       assert_predicate operation.new.call(player:, trade_id: trade.id, revision: trade.revision), :success?
       assert_equal [ "cancelled", status, [ 0, 0 ], 0 ], [ duel.reload.state, trade.reload.status, reserved, Game::DuelStake.reserved.count ]
       @trade = propose
     end
 
-    duel = challenge.value!
+    duel = challenge_from_trade.value!
     travel 8.days
     assert_predicate Game::ExpireTrade.new.call(player: @hugo, trade_id: @trade.id), :success?
     assert_equal [ "cancelled", "expired", [ 0, 0 ] ], [ duel.reload.state, @trade.reload.status, reserved ]
   end
 
   test "hiding a profile cancels the trade and its proposal" do
-    duel = challenge.value!
+    duel = challenge_from_trade.value!
 
     Game::CancelOpenTrades.new.call(player: @hugo).value!
 
@@ -165,7 +164,7 @@ class Game::TradeDuelTest < ActiveSupport::TestCase
 
     assert_equal [ "open", nil, Time.current + Game::Trade::LIFETIME, [ 0, 1 ] ], [ @trade.reload.status, @trade.closed_at, @trade.expires_at, reserved ]
     assert_empty Game::DuelStake.reserved
-    assert_equal Dry::Monads::Failure(:duel_played), challenge
+    assert_equal Dry::Monads::Failure(:duel_played), challenge_from_trade
     assert_predicate Game::AcceptTrade.new.call(player: @lea, trade_id: @trade.id, revision: @trade.revision), :success?
   end
 
@@ -174,7 +173,7 @@ class Game::TradeDuelTest < ActiveSupport::TestCase
     assert_equal [ :yours, :theirs ], rows.call.map(&:state)
     assert_predicate rows.call.first, :duel_proposable?
 
-    duel = challenge.value!
+    duel = challenge_from_trade.value!
     assert_equal [ :duel_sent, :duel_received ], rows.call.map(&:state)
     assert_equal [ 0, 1 ], [ Game::TradesWaiting.call(@lea), Game::TradesWaiting.call(@hugo) ]
 

@@ -1,8 +1,10 @@
 require "test_helper"
 require_relative "../support/steam_sign_in"
+require_relative "../../app/domains/accounts/test/support/feedback_records"
 
 class FeedbacksControllerTest < ActionDispatch::IntegrationTest
   include SteamSignIn
+  include FeedbackRecords
 
   setup { @player = accounts_players(:player) }
 
@@ -29,7 +31,7 @@ class FeedbacksControllerTest < ActionDispatch::IntegrationTest
   test "sending a feedback saves it and returns to the feature with a thanks" do
     sign_in(@player)
 
-    assert_difference -> { Accounts::Feedback.count }, 1 do
+    assert_difference -> { feedback_count }, 1 do
       post feedback_path(locale: :en), params: { feature: "duels", message: "The clock is too short." }
     end
 
@@ -40,7 +42,7 @@ class FeedbacksControllerTest < ActionDispatch::IntegrationTest
   test "an empty feedback comes back to the form with the reason" do
     sign_in(@player)
 
-    assert_no_difference -> { Accounts::Feedback.count } do
+    assert_no_difference -> { feedback_count } do
       post feedback_path(locale: :en), params: { feature: "duels", message: " " }
     end
 
@@ -49,7 +51,7 @@ class FeedbacksControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "a visitor cannot send one" do
-    assert_no_difference -> { Accounts::Feedback.count } do
+    assert_no_difference -> { feedback_count } do
       post feedback_path(locale: :en), params: { feature: "duels", message: "Hello" }
     end
   end

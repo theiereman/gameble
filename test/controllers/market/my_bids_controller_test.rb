@@ -6,13 +6,10 @@ require_relative "../../support/market_listings"
 require_relative "../../support/market_auctions"
 require_relative "../../support/market_bidding"
 require_relative "../../support/market_row_pages"
-require_relative "../../../app/domains/market/test/support/market_records"
 require_relative "../../../app/domains/market/test/support/market_history"
 
 class Market::MyBidsControllerTest < ActionDispatch::IntegrationTest
-  include MarketRecords
   include MarketHistory
-  include Holdings
   include MarketAuctions
   include MarketBidding
   include MarketListings

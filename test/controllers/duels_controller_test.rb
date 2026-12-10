@@ -124,7 +124,7 @@ class DuelsControllerTest < ActionDispatch::IntegrationTest
 
   test "a deferred duel waiting in French reads the time left" do
     hugo = accounts_players(:moderator)
-    befriend(@player, hugo)
+    befriend_online(@player, hugo)
     complete_deck(@player, "Mine")
     complete_deck(hugo, "Theirs")
     under_shooting_rules { Game::ChallengeFriend.new.call(player: @player, friend_token: hugo.token, days: 2).value! }
@@ -203,7 +203,7 @@ class DuelsControllerTest < ActionDispatch::IntegrationTest
 
   test "a duel is shown to the players holding its seats only" do
     hugo = accounts_players(:moderator)
-    befriend(@player, hugo)
+    befriend_online(@player, hugo)
     complete_deck(@player, "Lea")
     complete_deck(hugo, "Hugo")
     duel = start_duel(@player, hugo)
@@ -258,7 +258,7 @@ class DuelsControllerTest < ActionDispatch::IntegrationTest
   test "the last results hold finished duels of both rules versions, newest first" do
     old = finished_duel("challenger", ended_at: 2.hours.ago)
     friend = accounts_players(:moderator)
-    befriend(@player, friend)
+    befriend_online(@player, friend)
     complete_deck(@player, "Mine")
     complete_deck(friend, "Theirs")
     current = under_shooting_rules { Game::ChallengeFriend.new.call(player: @player, friend_token: friend.token).value! }
@@ -273,7 +273,7 @@ class DuelsControllerTest < ActionDispatch::IntegrationTest
 
   test "a challenge received is answered from À VOUS DE JOUER, a challenge sent waits and cancels from EN ATTENTE, a duel in progress resumes" do
     friend = accounts_players(:moderator)
-    befriend(@player, friend)
+    befriend_online(@player, friend)
     complete_deck(@player, "Mine")
     complete_deck(friend, "Theirs")
     duel = under_shooting_rules { Game::ChallengeFriend.new.call(player: @player, friend_token: friend.token).value! }
@@ -321,7 +321,7 @@ class DuelsControllerTest < ActionDispatch::IntegrationTest
 
   test "a finished duel's result opens for its two seats and not for a third player" do
     hugo = accounts_players(:moderator)
-    befriend(@player, hugo)
+    befriend_online(@player, hugo)
     complete_deck(@player, "Lea")
     complete_deck(hugo, "Hugo")
     duel = start_duel(@player, hugo)
@@ -345,7 +345,7 @@ class DuelsControllerTest < ActionDispatch::IntegrationTest
 
   test "a finished version-1 duel won by forfeit opens with its score and who gave up" do
     hugo = accounts_players(:moderator).tap { it.update!(persona_name: "Hugo") }
-    befriend(@player, hugo)
+    befriend_online(@player, hugo)
     complete_deck(@player, "Lea")
     complete_deck(hugo, "Hugo")
     duel = start_duel(@player, hugo)

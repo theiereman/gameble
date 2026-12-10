@@ -6,6 +6,7 @@ require "support/market_auctions"
 require "support/market_bidding"
 require "support/market_listings"
 require "support/market_orders"
+require_relative "../../game/test/support/capacity_slots"
 
 class Game::Market::ApplyWantedChoicesTest < ActiveSupport::TestCase
   include SingletonStub
@@ -15,6 +16,7 @@ class Game::Market::ApplyWantedChoicesTest < ActiveSupport::TestCase
   include MarketListings
   include MarketOrders
   include MarketSettings
+  include CapacitySlots
 
   Choices = Game::Market::ApplyWantedChoices
 
@@ -39,12 +41,12 @@ class Game::Market::ApplyWantedChoicesTest < ActiveSupport::TestCase
 
   def entrust(card, copies: 1) = { card_season_id: card.id, copies:, choice: "entrust" }
 
-  def copies(player, card) = Game::Holding.find_by(player_id: player.id, card_season_id: card.id)&.attributes&.values_at("quantity", "reserved")
+  def copies(player, card) = Game::HoldingFacts.call.find_by(player_id: player.id, card_season_id: card.id)&.attributes&.values_at("quantity", "reserved")
 
   def deposited(card) = Game::Market::ArchiveDeposit.find_by(player_id: @seller.id, card_season_id: card.id)&.quantity
 
   def nothing_moves(&)
-    assert_no_difference([ -> { Game::Market::LedgerEntry.count }, -> { Game::Holding.sum(:quantity) }, -> { Game::Holding.sum(:reserved) },
+    assert_no_difference([ -> { Game::Market::LedgerEntry.count }, -> { Game::HoldingFacts.call.sum(:quantity) }, -> { Game::HoldingFacts.call.sum(:reserved) },
       -> { Game::Market::Listing.count }, -> { Game::Market::ArchiveDeposit.sum(:quantity) }, -> { Game::Market::Order.where(status: "open").count },
       -> { Rails.configuration.event_store.read.count } ], &)
   end
@@ -79,9 +81,9 @@ class Game::Market::ApplyWantedChoicesTest < ActiveSupport::TestCase
     assert_equal [ 100 - 2 * @settings.stamp(:rare) + 20, 0 ], figures(@seller)
     assert Game::Market::ReconcileWallets.call.balanced?
     assert_equal [ { seller_id: @seller.id, sales: [], listing_ids: listings.map(&:id), entrusted: [ { card_season_id: @common.id, quantity: 2 } ], converted: [] } ],
-      events(Game::Market::WantedChoicesApplied).map(&:data)
+      events_of_type(Game::Market::WantedChoicesApplied).map(&:data)
     assert_equal 1, Rails.configuration.event_store.read.stream(Game::Operation.stream_name(@seller.id)).of_type(Game::Market::WantedChoicesApplied).count
-    assert_empty [ Game::Market::CardListed, Game::Market::CardsEntrusted, Game::Market::OrderServed ].flat_map { events(it) }
+    assert_empty [ Game::Market::CardListed, Game::Market::CardsEntrusted, Game::Market::OrderServed ].flat_map { events_of_type(it) }
   end
 
   test "an auction line on a Common or an Uncommon is refused with its line and its code, and nothing moves" do
@@ -108,11 +110,11 @@ class Game::Market::ApplyWantedChoicesTest < ActiveSupport::TestCase
     assert_equal [ @buyer.id, 900, 800, "bid" ], listing.attributes.values_at("leader_id", "leader_maximum", "current_price") + [ leader.reload.status ]
     assert_equal [ { order_id: leader.id, owner_id: @buyer.id, listing_id: listing.id, price: 900, status: "bid" } ], applied.converted
     assert_equal [ { order_id: leader.id, owner_id: @buyer.id, listing_id: listing.id, price: 900, status: "bid" } ],
-      events(Game::Market::WantedChoicesApplied).sole.data[:converted]
-    assert_equal [ [ @buyer.id, 900 ] ], entries_of(listing).where(kind: "hold").pluck(:player_id, :committed_delta)
+      events_of_type(Game::Market::WantedChoicesApplied).sole.data[:converted]
+    assert_equal [ [ @buyer.id, 900 ] ], entries_of(listing, kind: "hold").pluck(:player_id, :committed_delta)
     assert_equal [ [ @buyer.id, -900 ] ], Game::Market::LedgerEntry.where(order_id: leader.id, kind: "release").pluck(:player_id, :committed_delta)
     assert_equal [ 9_100, 900 ], figures(@buyer)
-    assert_equal [ 1, 1 ], [ Game::Market::Bid.where(listing_id: listing.id).count, events(Game::Market::WantedChoicesApplied).size ]
+    assert_equal [ 1, 1 ], [ Game::Market::Bid.where(listing_id: listing.id).count, events_of_type(Game::Market::WantedChoicesApplied).size ]
     assert Game::Market::ReconcileWallets.call.balanced?
   end
 
@@ -176,7 +178,7 @@ class Game::Market::ApplyWantedChoicesTest < ActiveSupport::TestCase
     hold(@seller, @common.id, 9)
     fund!(@seller, 1_000)
     4.times { listing!(seller: @seller, card_season: @rare, starting_price: 78) }
-    Game::CapacitySlot.create!(player_id: @seller.id, kind: "sale", bought: 1)
+    own_slots(@seller, kind: :sale, bought: 1)
 
     applied = apply([ auction(@rare, copies: 2), entrust(@common, copies: 9) ]).value!
 

@@ -1,9 +1,13 @@
 require_relative "market_auctions"
+require_relative "../../app/domains/market/test/support/market_settings"
+require_relative "../../app/domains/game/test/support/holdings"
 
 module CardListingScenario
   extend ActiveSupport::Concern
 
   include MarketAuctions
+  include MarketSettings
+  include Holdings
 
   included do
     setup do

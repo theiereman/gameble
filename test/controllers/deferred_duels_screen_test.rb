@@ -15,7 +15,7 @@ class DeferredDuelsScreenTest < ActionDispatch::IntegrationTest
     @hugo = accounts_players(:moderator)
     shooting_deck(@lea, name: "Lea deck")
     shooting_deck(@hugo, name: "Hugo deck")
-    befriend(@lea, @hugo)
+    befriend_online(@lea, @hugo)
     Accounts::Presence.where(player_id: @hugo.id).delete_all
   end
 

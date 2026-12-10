@@ -1,11 +1,9 @@
-require_relative "../../app/domains/game/test/support/pack_histories"
-require_relative "../../app/domains/game/test/support/trade_records"
 require_relative "../../app/domains/market/test/support/market_history"
+require_relative "../../app/domains/game/test/support/game_trades"
 
 module AltSignalSeeds
-  include PackHistories
-  include TradeRecords
   include MarketHistory
+  include GameTrades
 
   def settled_stake!(loser, winner, quantity: 4, closed_at: 1.day.ago)
     trade = trade!(winner, loser, offered: 1, requested: quantity, closed_at:, status: "duelled")

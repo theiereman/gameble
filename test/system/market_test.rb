@@ -8,15 +8,13 @@ require_relative "../support/market_bidding"
 
 # Before the first opening the market address shows the teaser; after it a visitor reads the listings and opens an Annonce.
 class MarketTest < ApplicationSystemTestCase
-  include Holdings
   include MarketAuctions
-  include MarketBidding
   include MarketListings
   include MarketSettings
   include SteamSignIn
 
   setup do
-    Game::Market::Settings.delete_all
+    delete_market_settings!
     @seller = accounts_players(:player)
     @seller.update_columns(persona_name: "Alice")
   end

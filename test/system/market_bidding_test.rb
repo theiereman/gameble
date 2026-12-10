@@ -19,7 +19,7 @@ class MarketBiddingSystemTest < ApplicationSystemTestCase
     @first = accounts_players(:moderator)
     @bidder = accounts_players(:administrator)
     @card = catalog_card_seasons(:common_card_one)
-    Game::Market::Settings.delete_all
+    delete_market_settings!
     open_market!(first_opened_at: 1.day.ago, increment_basis_points: 500, soft_close_seconds: 180)
     hold(@seller, @card.id, 1, reserved: 1)
     @listing = listing!(seller: @seller, card_season: @card, starting_price: 200, ends_at: 1.day.from_now)
@@ -61,12 +61,12 @@ class MarketBiddingSystemTest < ApplicationSystemTestCase
     assert_no_selector "#annonce-unusual[open]"
     assert_selector "#annonce-maximum:focus"
     assert_field "annonce-maximum", with: "600"
-    assert_equal 1, Game::Market::Bid.count
+    assert_equal 1, bid_count
 
     submit_button.click
     within("#annonce-unusual") { click_on "CONFIRM 600" }
 
     assert_selector "#annonce-answer-heading", text: "YOU ARE LEADING"
-    assert_equal 2, Game::Market::Bid.count
+    assert_equal 2, bid_count
   end
 end

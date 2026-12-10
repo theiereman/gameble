@@ -2,11 +2,13 @@ require "test_helper"
 require_relative "../support/steam_api_stubs"
 require_relative "../support/steam_sign_in"
 require_relative "../support/clerk_fake"
+require_relative "../../app/domains/accounts/test/support/player_records"
 
 class SteamLinksControllerTest < ActionDispatch::IntegrationTest
   include ClerkFake
   include SteamApiStubs
   include SteamSignIn
+  include PlayerRecords
 
   CLERK_USER = "user_discord".freeze
   STEAM_ID = "76561197960287930".freeze
@@ -25,7 +27,7 @@ class SteamLinksControllerTest < ActionDispatch::IntegrationTest
     })
     cookies["__session"] = ClerkFake.session_token(user_id: CLERK_USER)
     post clerk_session_path(locale: :en)
-    Accounts::Player.find(session[:player_id])
+    Accounts::PlayerById.call(session[:player_id])
   end
 
   def ask_to_link(locale: :en)
@@ -70,13 +72,13 @@ class SteamLinksControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to home_path(locale: :en)
     come_back_from_steam
     assert_redirected_to home_path(locale: :en)
-    assert_equal STEAM_ID, Accounts::Player.find(session[:player_id]).steam_id
+    assert_equal STEAM_ID, Accounts::PlayerById.call(session[:player_id]).steam_id
   end
 
   test "a player coming back from Steam has Steam on their own account, in the same session" do
     player = sign_in_through_clerk
 
-    assert_no_difference -> { Accounts::Player.count } do
+    assert_no_difference -> { Accounts::PlayerDirectory.call.count } do
       link_steam
     end
 
@@ -107,7 +109,7 @@ class SteamLinksControllerTest < ActionDispatch::IntegrationTest
     sign_in_through_clerk
     link_steam
 
-    assert_no_difference -> { Accounts::Identity.count } do
+    assert_no_difference -> { identity_count } do
       link_steam
     end
 
@@ -119,7 +121,7 @@ class SteamLinksControllerTest < ActionDispatch::IntegrationTest
     player = sign_in_through_clerk
     taken = accounts_players(:player).steam_id
 
-    assert_no_difference -> { Accounts::Identity.count } do
+    assert_no_difference -> { identity_count } do
       link_steam(taken)
     end
 
@@ -147,7 +149,7 @@ class SteamLinksControllerTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to home_path(locale: :en)
     assert_not_equal player.id, session[:player_id]
-    assert_equal STEAM_ID, Accounts::Player.find(session[:player_id]).steam_id
+    assert_equal STEAM_ID, Accounts::PlayerById.call(session[:player_id]).steam_id
   end
 
   test "a Steam sign-in cancelled after asking to link drops the request: its return replayed later is refused" do

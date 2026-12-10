@@ -4,6 +4,10 @@ require_relative "../support/custom_sets"
 require_relative "../support/game_sets"
 require_relative "../support/library_requests"
 require_relative "../support/steam_sign_in"
+require_relative "../../app/domains/catalog/test/support/catalog_sets"
+require_relative "../../app/domains/game/test/support/player_states"
+require_relative "../../app/domains/game/test/support/set_tiers"
+require_relative "../../app/domains/catalog/test/support/card_seasons"
 
 # The collection. Its entry: OBJECTIFS, the ways to all the cards and all the
 # sets, then the six sets closest to their next tier across kinds, a frame
@@ -21,18 +25,22 @@ class LibraryControllerTest < ActionDispatch::IntegrationTest
   include GameSets
   include LibraryRequests
   include SteamSignIn
+  include CatalogSets
+  include PlayerStates
+  include SetTiers
+  include CardSeasons
 
   # The season's cards in grid order.
-  def season_cards(season) = Catalog::CardSeason.where(season_id: season.id).where.not(rarity: nil).order(:number, :id).ids
+  def season_cards(season) = Catalog::CardSeasonFacts.call.where(season_id: season.id).where.not(rarity: nil).order(:number, :id).ids
 
   def title(card_season_id, locale = "en")
-    Catalog::CardText.find_by!(card_id: Catalog::CardSeason.find(card_season_id).card_id, locale:).title
+    Catalog::CardTextFacts.call.find_by!(card_id: Catalog::CardSeasonFacts.call.find(card_season_id).card_id, locale:).title
   end
 
-  def year(card_season_id) = Catalog::CardSeason.find(card_season_id).card.release_date.year
+  def year(card_season_id) = Catalog::CardSeasonFacts.call.find(card_season_id).card.release_date.year
 
   # The season's cards whose main theme is `theme`.
-  def main_theme_cards(season, theme) = Catalog::CardSeason.where(season_id: season.id, main_theme: theme).ids
+  def main_theme_cards(season, theme) = Catalog::CardSeasonFacts.call.where(season_id: season.id, main_theme: theme).ids
 
   # The set group's kinds as [ name, value, checked ], in order.
   def set_kinds
@@ -123,7 +131,7 @@ class LibraryControllerTest < ActionDispatch::IntegrationTest
     assert_select ".set-row, .collection-sets, .collection-kind", false
     assert_select ".collection__aside > .report--panel"
 
-    games = Catalog::CardSeason.where(id: [ first, second, third ]).pluck(:rarity).tally
+    games = Catalog::CardSeasonFacts.call.where(id: [ first, second, third ]).pluck(:rarity).tally
     tiers = Catalog::Rarity::TIERS.values.to_h { [ I18n.t("catalog.rarity.#{it}", locale: :en), games.fetch(it.to_s, 0).to_s ] }
     assert_equal({ "Total cards" => "5", "Duplicates" => "2" }.merge(tiers), report)
     assert_select ".report--fold summary .report__line", "5 cards · 2 duplicates"
@@ -149,7 +157,7 @@ class LibraryControllerTest < ActionDispatch::IntegrationTest
     assert_select ".collection-grid .card:not(.card--not-owned)[data-controller=tilt]", 60 - not_owned
     # Every face leads to its card's detail in this season,
     # carrying the grid's filters and search, so the detail walks this grid.
-    slugs = Catalog::CardSeason.where(id: cards.first(60)).includes(:card).index_by(&:id).transform_values { it.card.slug }
+    slugs = Catalog::CardSeasonFacts.call.where(id: cards.first(60)).includes(:card).index_by(&:id).transform_values { it.card.slug }
     links = css_select(".collection-grid > li > a.card-link")
     assert_equal cards.first(60).map { |id|
       "/en/cards/#{slugs.fetch(id)}/seasons/#{season.number}?grid%5Bq%5D=&grid%5Bstate%5D%5B%5D=all"
@@ -192,7 +200,7 @@ class LibraryControllerTest < ActionDispatch::IntegrationTest
     hold(player, held, 1)
     sign_in(player)
     query = ->(params) { { grid: params }.to_query }
-    href = ->(id, params) { "/en/cards/#{Catalog::CardSeason.find(id).card.slug}/seasons/#{season.number}?#{query.(params)}" }
+    href = ->(id, params) { "/en/cards/#{Catalog::CardSeasonFacts.call.find(id).card.slug}/seasons/#{season.number}?#{query.(params)}" }
 
     get library_cards_path(locale: :en, state: %w[all], rarity: %w[nope], q: " seed ", kind: "studio", page: 1)
 
@@ -218,7 +226,7 @@ class LibraryControllerTest < ActionDispatch::IntegrationTest
     hold(player, first, 1, gained_at: 2.hours.ago)
     hold(player, second, 1, gained_at: 1.minute.ago)
     watermark = Time.utc(2026, 10, 8, 9, 30, 15.123456r)
-    Game::PlayerState.where(player_id: player.id).update_all(collection_seen_up_to: watermark)
+    mark_collection_seen!(player, watermark)
     sign_in(player)
 
     # The seventeen of a player's grid, the state asked sparing the count
@@ -233,7 +241,7 @@ class LibraryControllerTest < ActionDispatch::IntegrationTest
 
     # A player who has seen no card yet: a watermark before any gain, so
     # the detail still finds every card new once the grid has moved it.
-    Game::PlayerState.where(player_id: player.id).update_all(collection_seen_up_to: nil)
+    mark_collection_seen!(player, nil)
     get library_cards_path(locale: :en, state: %w[new])
     seen = css_select(".collection-grid a.card-link").map { Rack::Utils.parse_nested_query(URI(it["href"]).query).dig("grid", "seen") }
     assert_equal [ "1970-01-01T00:00:00.000000Z" ] * 2, seen
@@ -323,7 +331,7 @@ class LibraryControllerTest < ActionDispatch::IntegrationTest
 
     get library_cards_path(locale: :en, page: 2), headers: STREAM
 
-    oldest = Game::Holding.find_by!(player_id: player.id, card_season_id: held.last).last_gained_at
+    oldest = last_gained_at(player, held.last)
     assert_equal [ :owned, title(held.last), "x1", "New" ], appended_slots.first
     assert_select "turbo-stream[action=append][target=collection-results] template > [data-controller=collection-seen][data-collection-seen-up-to-value=?]",
       oldest.utc.iso8601(6)
@@ -400,7 +408,7 @@ class LibraryControllerTest < ActionDispatch::IntegrationTest
     hold(player, second, 1, gained_at: latest)
     hold(player, third, 1)
     hold(player, fourth, 1, gained_at: 3.hours.ago)
-    Game::PlayerState.where(player_id: player.id).update_all(collection_seen_up_to: 150.minutes.ago)
+    mark_collection_seen!(player, 150.minutes.ago)
     sign_in(player)
 
     get library_cards_path(locale: :fr)
@@ -428,7 +436,7 @@ class LibraryControllerTest < ActionDispatch::IntegrationTest
     hold(player, season_cards(season).first, 1, gained_at: 1.minute.ago)
     sign_in(player)
 
-    assert_no_changes -> { Game::PlayerState.find_by!(player_id: player.id).attributes } do
+    assert_no_changes -> { player_state_snapshot(player) } do
       get library_cards_path(locale: :en)
       get library_set_path(locale: :en, kind: "theme", key: "rpg")
     end
@@ -610,8 +618,8 @@ class LibraryControllerTest < ActionDispatch::IntegrationTest
 
   test "rarity and genre, or rarity and a set, narrow the grid together" do
     season = publish_sets_draft
-    rare_rpg = Catalog::CardSeason.where(season_id: season.id, main_theme: "rpg", rarity: "rare").ids
-    epic_roguelike = Catalog::CardSeason.where(id: set_members(season, "roguelike"), rarity: "epic").ids
+    rare_rpg = Catalog::CardSeasonFacts.call.where(season_id: season.id, main_theme: "rpg", rarity: "rare").ids
+    epic_roguelike = Catalog::CardSeasonFacts.call.where(id: set_members(season, "roguelike"), rarity: "epic").ids
     assert rare_rpg.any? && epic_roguelike.any?
 
     get library_cards_path(locale: :en, genre: %w[rpg], rarity: %w[rare])
@@ -709,7 +717,7 @@ class LibraryControllerTest < ActionDispatch::IntegrationTest
     player = accounts_players(:player)
     hold(player, season_cards(season).first, 2, gained_at: 1.minute.ago)
     sign_in(player)
-    ids = Catalog::Set.where(season_id: season.id).ids + Catalog::CardSeason.where(season_id: season.id).ids
+    ids = Catalog::SetFacts.call.where(season_id: season.id).ids + Catalog::CardSeasonFacts.call.where(season_id: season.id).ids
 
     get library_cards_path(locale: :en)
 
@@ -808,7 +816,7 @@ class LibraryControllerTest < ActionDispatch::IntegrationTest
     hold(player, first, 2, gained_at: 2.hours.ago)
     hold(player, second, 1, gained_at: 1.minute.ago)
     hold(player, third, 3)
-    Game::PlayerState.where(player_id: player.id).update_all(collection_seen_up_to: 1.hour.ago)
+    mark_collection_seen!(player, 1.hour.ago)
     sign_in(player)
 
     get library_cards_path(locale: :en, state: %w[new])
@@ -841,8 +849,8 @@ class LibraryControllerTest < ActionDispatch::IntegrationTest
     get library_cards_path(locale: :en, genre: %w[rpg roguelike])
     assert_equal sample.size, owned_slots.size
 
-    rarity = Catalog::CardSeason.where(id: sample).pick(:rarity)
-    both = Catalog::CardSeason.where(id: sample, rarity:).count
+    rarity = Catalog::CardSeasonFacts.call.where(id: sample).pick(:rarity)
+    both = Catalog::CardSeasonFacts.call.where(id: sample, rarity:).count(:all)
     get library_cards_path(locale: :en, genre: %w[rpg roguelike], rarity: [ rarity ])
     assert_equal both, owned_slots.size
     assert_operator both, :<, sample.size
@@ -868,8 +876,8 @@ class LibraryControllerTest < ActionDispatch::IntegrationTest
   test "a search over title and publisher narrows the grid with the other filters; an empty result shows the empty-filter line" do
     season = publish_sets_draft
     player = accounts_players(:player)
-    titled = Catalog::CardSeason.where(season_id: season.id).joins(card: :texts).where(catalog_card_texts: { locale: "en", title: "Seed 5" }).pick(:id)
-    published = Catalog::CardSeason.where(season_id: season.id).joins(:card).where(catalog_cards: { publisher: "P" }).ids
+    titled = Catalog::CardSeasonFacts.call.where(season_id: season.id).joins(card: :texts).where(catalog_card_texts: { locale: "en", title: "Seed 5" }).pick(:id)
+    published = Catalog::CardSeasonFacts.call.where(season_id: season.id).joins(:card).where(catalog_cards: { publisher: "P" }).ids
     ([ titled ] + published).each { hold(player, it, 1) }
     sign_in(player)
 
@@ -885,7 +893,7 @@ class LibraryControllerTest < ActionDispatch::IntegrationTest
     assert slots.any?
     assert slots.all? { it.first == :not_owned && it.second.start_with?("Seed 5") && it.second != "Seed 5" }
 
-    not_held = Catalog::CardSeason.where(season_id: season.id).joins(card: :texts)
+    not_held = Catalog::CardSeasonFacts.call.where(season_id: season.id).joins(card: :texts)
       .where(catalog_card_texts: { locale: "en", title: "Seed 50" }).pick(:id)
     get library_cards_path(locale: :en, q: "seed 50")
     assert_equal [ [ :not_owned, "Seed 50", year(not_held) ] ], slots
@@ -936,8 +944,8 @@ class LibraryControllerTest < ActionDispatch::IntegrationTest
 
   test "a visitor's search, rarity and set filters narrow the grid as a player's do; an empty result shows the empty-filter line" do
     season = publish_sets_draft
-    rare = Catalog::CardSeason.where(season_id: season.id, rarity: "rare").ids
-    epic_roguelike = Catalog::CardSeason.where(id: set_members(season, "roguelike"), rarity: "epic").ids
+    rare = Catalog::CardSeasonFacts.call.where(season_id: season.id, rarity: "rare").ids
+    epic_roguelike = Catalog::CardSeasonFacts.call.where(id: set_members(season, "roguelike"), rarity: "epic").ids
     assert rare.any? && epic_roguelike.any?
 
     get library_cards_path(locale: :en, q: "seed 50", state: %w[owned])
@@ -1078,8 +1086,8 @@ class LibraryControllerTest < ActionDispatch::IntegrationTest
     player = accounts_players(:player)
     halo = named("franchise", "Halo", 3)
     roguelike = theme("roguelike", 62)
-    Catalog::CardSeason.where(id: halo[2]).update_all(rarity: Catalog::Rarity::TIERS.key(:epic))
-    Catalog::CardSeason.where(id: roguelike[20]).update_all(rarity: Catalog::Rarity::TIERS.key(:legendary))
+    rate(halo[2], Catalog::Rarity::TIERS.key(:epic))
+    rate(roguelike[20], Catalog::Rarity::TIERS.key(:legendary))
     hold_all(player, halo.first(2), gained_at: 2.days.ago)
     hold_all(player, roguelike.first(29), gained_at: 3.hours.ago)
     sign_in(player)
@@ -1152,7 +1160,7 @@ class LibraryControllerTest < ActionDispatch::IntegrationTest
     horror = theme("horror", 20)
     fresh = named("franchise", "Fresh", 2)
     hold_all(player, halo.first(2) + roguelike.first(29) + supergiant.first(3) + fresh, gained_at: latest)
-    Game::SetTier.insert_all!([ { player_id: player.id, set_id: Catalog::Set.find_by!(key: "fresh").id, tier: "complete", reached_by: "trade",
+    insert_reached_tiers!([ { player_id: player.id, set_id: Catalog::SetFacts.call.find_by!(key: "fresh").id, tier: "complete", reached_by: "trade",
       reached_at: latest, created_at: latest, updated_at: latest } ])
     hold_all(player, portal, gained_at: latest - 3.days)
     hold_all(player, horror, gained_at: latest - 1.day)
@@ -1202,7 +1210,7 @@ class LibraryControllerTest < ActionDispatch::IntegrationTest
     assert_empty tiles
     assert_select "a.set-tile", false
 
-    Game::Holding.where(player_id: player.id).delete_all
+    delete_holdings!(player)
     hold_all(player, halo.first(2))
 
     get_in_progress
@@ -1359,8 +1367,8 @@ class LibraryControllerTest < ActionDispatch::IntegrationTest
     hold_all(player, closest.first(2))
     hold_all(player, raised.first(11), gained_at: latest - 1.day)
     hold_all(player, [ raised[11], touched.first ], gained_at: latest)
-    set_id = Catalog::Set.find_by!(season_id: @season.id, key: "roguelike").id
-    Game::SetTier.insert_all!([ { player_id: player.id, set_id:, tier: "bronze", reached_by: "trade", reached_at: latest, created_at: latest, updated_at: latest } ])
+    set_id = Catalog::SetFacts.call.find_by!(season_id: @season.id, key: "roguelike").id
+    insert_reached_tiers!([ { player_id: player.id, set_id:, tier: "bronze", reached_by: "trade", reached_at: latest, created_at: latest, updated_at: latest } ])
     sign_in(player)
 
     get_in_progress(locale: :fr)
@@ -1372,8 +1380,7 @@ class LibraryControllerTest < ActionDispatch::IntegrationTest
 
   test "a game held only in an earlier edition counts in the published season's set" do
     entry_season
-    portal = Catalog::CardSeason.insert_all!([ { card_id: catalog_cards(:portal).id, season_id: @season.id, prestige_score: 0.9, rating: 95 } ],
-      returning: :id).rows.flatten.sole
+    portal = insert_card_season!(card_id: catalog_cards(:portal).id, season_id: @season.id, prestige_score: 0.9, rating: 95)
     others = take(19)
     insert_theme([ portal ] + others, key: "puzzle", season: @season)
     player = accounts_players(:player)
@@ -1564,7 +1571,7 @@ class LibraryControllerTest < ActionDispatch::IntegrationTest
   test "All sets holds the player's own sets and goals: a My sets kind, a goal chip, the tile's goal mark" do
     entry_season(30)
     player = accounts_players(:player)
-    create_custom_set(player, name: "Mes favoris", card_ids: Catalog::CardSeason.where(id: take(3)).pluck(:card_id))
+    create_custom_set(player, name: "Mes favoris", card_ids: Catalog::CardSeasonFacts.call.where(id: take(3)).pluck(:card_id))
     theme("roguelike", 5)
     Game::AddGoal.new.call(player:, kind: "theme", key: "roguelike").value!
     sign_in(player)
@@ -1604,9 +1611,9 @@ class LibraryControllerTest < ActionDispatch::IntegrationTest
     cards = theme("roguelike", 30) + theme("rpg", 30)
     hold_all(player, cards.first(5), gained_at: 1.minute.ago)
     sign_in(player)
-    ids = Catalog::Set.where(season_id: @season.id).ids + Catalog::CardSeason.where(season_id: @season.id).ids
+    ids = Catalog::SetFacts.call.where(season_id: @season.id).ids + Catalog::CardSeasonFacts.call.where(season_id: @season.id).ids
 
-    assert_no_changes -> { [ Game::SetTier.count, Game::PlayerState.find_by!(player_id: player.id).attributes ] } do
+    assert_no_changes -> { [ set_tier_count, player_state_snapshot(player) ] } do
       get library_sets_path(locale: :en, q: "r")
     end
 
@@ -1615,7 +1622,7 @@ class LibraryControllerTest < ActionDispatch::IntegrationTest
     without_figures = html.gsub(/\d+\/\d+|\d+ (cards?|sets?) |out of \d+|at \d+|value="\d+"|max="\d+"|maxlength="\d+"/, "")
     ids.each { |id| assert_no_match(/\b#{id}\b/, without_figures) }
 
-    assert_no_changes -> { [ Game::SetTier.count, Game::PlayerState.find_by!(player_id: player.id).attributes ] } do
+    assert_no_changes -> { [ set_tier_count, player_state_snapshot(player) ] } do
       get_in_progress
     end
 
@@ -1627,9 +1634,8 @@ class LibraryControllerTest < ActionDispatch::IntegrationTest
   end
 
   def earlier_edition(card_season_id, rarity:)
-    card_id = Catalog::CardSeason.find(card_season_id).card_id
-    Catalog::CardSeason.insert_all!([ { card_id:, season_id: catalog_seasons(:one).id, prestige_score: 0.5, rating: 90, rarity:, number: 900 } ],
-      returning: :id).rows.flatten.sole
+    card_id = Catalog::CardSeasonFacts.call.find(card_season_id).card_id
+    insert_card_season!(card_id:, season_id: catalog_seasons(:one).id, prestige_score: 0.5, rating: 90, rarity:, number: 900)
   end
 
   def editions_badges = css_select(".collection-slot__editions").map(&:text)
@@ -1637,11 +1643,11 @@ class LibraryControllerTest < ActionDispatch::IntegrationTest
   def tile_hrefs = css_select(".collection-grid a.card-link").map { it["href"][%r{/seasons/\d+}] }
 
   def two_editions(season, player)
-    epic = Catalog::CardSeason.where(season_id: season.id, rarity: "epic").order(:number, :id).first.id
+    epic = Catalog::CardSeasonFacts.call.where(season_id: season.id, rarity: "epic").order(:number, :id).first.id
     rare = earlier_edition(epic, rarity: "rare")
     hold(player, rare, 1, gained_at: 3.hours.ago)
     hold(player, epic, 1, gained_at: 4.hours.ago)
-    Game::PlayerState.where(player_id: player.id).update_all(collection_seen_up_to: 2.hours.ago)
+    mark_collection_seen!(player, 2.hours.ago)
     [ epic, rare ]
   end
 
@@ -1683,7 +1689,7 @@ class LibraryControllerTest < ActionDispatch::IntegrationTest
     season = publish_sets_draft
     player = accounts_players(:player)
     epic, rare = two_editions(season, player)
-    Game::Holding.where(player_id: player.id, card_season_id: rare).update_all(last_gained_at: 1.minute.ago)
+    set_last_gained_at(player, rare, 1.minute.ago)
     sign_in(player)
 
     get library_cards_path(locale: :en, state: %w[owned], rarity: %w[rare])
@@ -1696,7 +1702,7 @@ class LibraryControllerTest < ActionDispatch::IntegrationTest
 
     get library_cards_path(locale: :en, state: %w[new])
     assert_equal [ [ :owned, title(epic), "x2", "New" ] ], slots
-    seen = Game::Holding.find_by!(player_id: player.id, card_season_id: rare).last_gained_at
+    seen = last_gained_at(player, rare)
     assert_equal seen.utc.iso8601(6), css_select("[data-controller=collection-seen]").sole["data-collection-seen-up-to-value"]
 
     get library_cards_path(locale: :en, state: %w[missing])
@@ -1706,7 +1712,7 @@ class LibraryControllerTest < ActionDispatch::IntegrationTest
   test "a game held twice at one rarity shows the published season's edition" do
     season = publish_sets_draft
     player = accounts_players(:player)
-    card = Catalog::CardSeason.where(season_id: season.id, rarity: "rare").order(:number, :id).first.id
+    card = Catalog::CardSeasonFacts.call.where(season_id: season.id, rarity: "rare").order(:number, :id).first.id
     hold(player, earlier_edition(card, rarity: "rare"), 1)
     hold(player, card, 1)
     sign_in(player)

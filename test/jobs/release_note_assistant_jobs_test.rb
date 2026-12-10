@@ -1,12 +1,14 @@
 require "test_helper"
 require_relative "../support/running_release"
 require_relative "../support/claude_writer_stubs"
+require_relative "../../app/domains/accounts/test/support/release_note_stubs"
 
 # Claude's answers for the release-note editor, asked in a job and sent to the one page that asked.
 class ReleaseNoteAssistantJobsTest < ActiveSupport::TestCase
   include ActionCable::TestHelper
   include RunningRelease
   include ClaudeWriterStubs
+  include ReleaseNoteStubs
 
   PAGE = "0f1e2d3c-4b5a-4968-8776-a5b4c3d2e1f0".freeze
 
@@ -28,14 +30,14 @@ class ReleaseNoteAssistantJobsTest < ActiveSupport::TestCase
   end
 
   def changes
-    Accounts::ReleaseChanges.new(since: "v1.2.1", head: "v1.3.0-rc.1", commits: [
+    release_changes(since: "v1.2.1", head: "v1.3.0-rc.1", commits: [
       { subject: "feat(booster): a capsule opens at once", credits: [ "ana" ] },
       { subject: "fix: a typo", credits: [] }
     ])
   end
 
   def condensed
-    Accounts::CondensedChanges.new(changes, {
+    condensed_changes(changes, {
       "title" => "Les capsules s'ouvrent à l'instant", "intro" => "",
       "lines" => [ { "section" => "features", "text" => "Une capsule s'ouvre tout de suite.", "sources" => %w[f1] } ], "dropped" => []
     })
@@ -48,8 +50,8 @@ class ReleaseNoteAssistantJobsTest < ActiveSupport::TestCase
   test "condensing sends Claude's note beside every commit, with the note to use in one click" do
     changes = self.changes
     suggestion = condensed
-    stub_singleton(Accounts::GithubReleaseChanges, :for, ->(version) { changes if version.to_s == "v1.3.0" }) do
-      stub_singleton(Accounts::ClaudeWriter, :condense, ->(_changes) { suggestion }) do
+    stubbing_release_changes(->(version) { changes if version.to_s == "v1.3.0" }) do
+      stubbing_condense(->(_changes) { suggestion }) do
         I18n.with_locale(:fr) { CondenseReleaseNoteJob.perform_now(@stream, @note.token) }
       end
     end
@@ -67,7 +69,7 @@ class ReleaseNoteAssistantJobsTest < ActiveSupport::TestCase
   end
 
   test "condensing says so when GitHub gives no changes for the version" do
-    stub_singleton(Accounts::GithubReleaseChanges, :for, ->(_version) { nil }) do
+    stubbing_release_changes(->(_version) { nil }) do
       CondenseReleaseNoteJob.perform_now(@stream, @note.token)
     end
 
@@ -77,7 +79,7 @@ class ReleaseNoteAssistantJobsTest < ActiveSupport::TestCase
 
   test "translating fills the English fields and the preview, without saving" do
     translate = ->(title:, body:) { { title: "Capsules open (#{title.size})", body: "## New\n#{body.lines.last}" } }
-    stub_singleton(Accounts::ClaudeWriter, :translate, translate) do
+    stubbing_translate(translate) do
       I18n.with_locale(:fr) { TranslateReleaseNoteJob.perform_now(@stream, texts, "en") }
     end
 
@@ -100,7 +102,7 @@ class ReleaseNoteAssistantJobsTest < ActiveSupport::TestCase
   end
 
   test "an unexpected error still tells the page Claude could not answer, then fails the job" do
-    stub_singleton(Accounts::GithubReleaseChanges, :for, ->(_version) { raise ArgumentError, "broken" }) do
+    stubbing_release_changes(->(_version) { raise ArgumentError, "broken" }) do
       assert_raises(ArgumentError) { CondenseReleaseNoteJob.perform_now(@stream, @note.token) }
     end
 
@@ -109,7 +111,7 @@ class ReleaseNoteAssistantJobsTest < ActiveSupport::TestCase
 
   test "the answer goes to the asking page only" do
     other_page = ReleaseNoteAssistantStream.streamables(accounts_players(:administrator), ReleaseNoteAssistantStream.new_page)
-    stub_singleton(Accounts::GithubReleaseChanges, :for, ->(_version) { nil }) do
+    stubbing_release_changes(->(_version) { nil }) do
       CondenseReleaseNoteJob.perform_now(@stream, @note.token)
     end
 

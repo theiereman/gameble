@@ -1,8 +1,10 @@
 require "test_helper"
 require "support/second_season"
+require_relative "../../catalog/test/support/season_records"
 
 class Game::SeasonAllocationTest < ActiveSupport::TestCase
   include SecondSeason
+  include SeasonRecords
 
   setup do
     @player = accounts_players(:player)
@@ -44,9 +46,8 @@ class Game::SeasonAllocationTest < ActiveSupport::TestCase
   end
 
   test "the recap lists tiers earned in the ended season and its achievements, not the weekly rewards" do
-    first_set = Catalog::Set.where(season_id: Catalog::Season.find_by!(number: 1).id).first
-    first_set ||= Catalog::Set.create!(season: Catalog::Season.find_by!(number: 1), kind: "theme", key: "old", params: { "theme" => "old" })
-    Game::SetTier.insert_all!([ { player_id: @player.id, set_id: first_set.id, tier: "bronze", held: 1, reached_by: "trade", reached_at: 1.day.ago, created_at: Time.current, updated_at: Time.current } ])
+    first_set_id = any_set_id(Catalog::SeasonFacts.call.find_by!(number: 1))
+    Game::SetTier.insert_all!([ { player_id: @player.id, set_id: first_set_id, tier: "bronze", held: 1, reached_by: "trade", reached_at: 1.day.ago, created_at: Time.current, updated_at: Time.current } ])
     Game::AchievementUnlock.record(@player.id, Game::Achievements::CATALOGUE.first.key, 1.day.ago)
 
     recap = Game::SeasonAllocationRecap.call(@player)
@@ -100,7 +101,7 @@ class Game::SeasonAllocationTest < ActiveSupport::TestCase
   end
 
   test "after skipped seasons the recap speaks of the season that ended, not the last one seen" do
-    Catalog::Season.create!(status: :published, number: 3, published_at: 1.minute.from_now)
+    published_season!(number: 3, published_at: 1.minute.from_now)
 
     assert_equal [ 3, 2 ], Game::SeasonAllocationRecap.call(@player).then { [ it.season_number, it.ended_season_number ] }
   end

@@ -1,21 +1,24 @@
 require "test_helper"
 require "support/holdings"
 require "support/custom_sets"
+require_relative "../../catalog/test/support/season_records"
+require_relative "../../catalog/test/support/card_seasons"
 
 # A player's own sets as their album and list read them: oldest first, each
 # with its games in the order picked and the games held in any edition.
 class Game::CustomSetStandingsTest < ActiveSupport::TestCase
   include Holdings
   include CustomSets
+  include SeasonRecords
+  include CardSeasons
 
   setup do
     @player = accounts_players(:player)
   end
 
   def earlier_edition(card)
-    season = Catalog::Season.create!(status: :published, number: Catalog::Season.next_number, published_at: Time.current)
-    Catalog::CardSeason.insert_all!([ { card_id: card.id, season_id: season.id, prestige_score: 0.5, rating: 80.0, rarity: "rare", number: 1 } ],
-      returning: :id).rows.flatten.sole
+    season = published_season!
+    insert_card_seasons!([ { card_id: card.id, season_id: season.id, prestige_score: 0.5, rating: 80.0, rarity: "rare", number: 1 } ]).sole
   end
 
   test "each set, oldest first, with its games in their order, the games held in any edition, its count and no tiers, in three queries" do

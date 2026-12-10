@@ -38,7 +38,7 @@ class Game::BankRacesTest < ActiveSupport::TestCase
 
   teardown do
     Game::DrawPool.define_singleton_method(:current, @current)
-    players = Accounts::Player.pluck(:id)
+    players = Accounts::PlayerDirectory.call.pluck(:id)
     trades = Game::Trade.where(proposer_id: players).or(Game::Trade.where(recipient_id: players))
     Game::FeedEntry.where(trade_id: trades.select(:id)).delete_all
     Game::TradeItem.where(trade_id: trades.select(:id)).delete_all
@@ -53,8 +53,8 @@ class Game::BankRacesTest < ActiveSupport::TestCase
     Game::Deck.where(player_id: @created).delete_all
     Game::PlayerState.where(player_id: @created).delete_all
     Game::FriendCode.where(player_id: @created).delete_all
-    Accounts::Identity.where(player_id: @created).delete_all
-    Accounts::Player.where(id: @created).delete_all
+    delete_identities(@created)
+    delete_players(@created)
     streams = players.map { |id| Game::Operation.stream_name(id) } + @created.map { |id| "Accounts::Player$#{id}" }
     connection = ActiveRecord::Base.connection
     event_ids = connection.select_values(ActiveRecord::Base.sanitize_sql_array([ "SELECT event_id FROM event_store_events_in_streams WHERE stream IN (?)", streams ]))
@@ -65,7 +65,7 @@ class Game::BankRacesTest < ActiveSupport::TestCase
   # Runs the blocks at once (LockRaces#together), each with a fresh copy of
   # the player, and returns their results in order.
   def race(*blocks)
-    together(*blocks.map { |block| -> { block.call(Accounts::Player.find(@player.id)) } })
+    together(*blocks.map { |block| -> { block.call(Accounts::PlayerById.call(@player.id)) } })
   end
 
   def heal = ->(player) { Game::HealBank.new.call(player:) }
@@ -249,12 +249,12 @@ class Game::BankRacesTest < ActiveSupport::TestCase
     steam_id = "76561197960287998"
 
     results = race(*Array.new(2) { ->(_player) { Accounts::SignIn.new.call(steam_id:) } })
-    @created.concat(Accounts::Player.where(steam_id:).ids)
+    @created.concat(Accounts::PlayerDirectory.call.where(steam_id:).ids)
 
     assert results.all?(&:success?), results.inspect
     signed_up = results.first.value!
     assert_equal [ signed_up.id ], results.map { |result| result.value!.id }.uniq
-    assert_equal [ signed_up.id ], Accounts::Player.where(steam_id:).pluck(:id)
+    assert_equal [ signed_up.id ], Accounts::PlayerDirectory.call.where(steam_id:).pluck(:id)
     assert_equal 10, bank(signed_up).count
     assert_equal 0, filled(signed_up)
     assert_equal 1, Rails.configuration.event_store.read.stream("Accounts::Player$#{signed_up.id}").of_type([ Accounts::PlayerRegistered ]).count
@@ -264,7 +264,7 @@ class Game::BankRacesTest < ActiveSupport::TestCase
 
   test "two friends opening, collecting, healing and trading at once: every copy accounted for" do
     alice = @player
-    bob = Accounts::Player.find(accounts_players(:moderator).id)
+    bob = Accounts::PlayerById.call(accounts_players(:moderator).id)
     portal = catalog_card_seasons(:portal_one).id
     rare = catalog_card_seasons(:rare_card_one).id
     low, high = [ alice.id, bob.id ].minmax
@@ -279,8 +279,8 @@ class Game::BankRacesTest < ActiveSupport::TestCase
 
     results = race(
       ->(player) { [ open.call(player), bonus.call(player) ] },
-      ->(_player) { [ open.call(Accounts::Player.find(bob.id)), heal.call(Accounts::Player.find(bob.id)) ] },
-      ->(_player) { [ Game::AcceptTrade.new.call(player: Accounts::Player.find(bob.id), trade_id: trade.id, revision: trade.revision) ] }
+      ->(_player) { [ open.call(Accounts::PlayerById.call(bob.id)), heal.call(Accounts::PlayerById.call(bob.id)) ] },
+      ->(_player) { [ Game::AcceptTrade.new.call(player: Accounts::PlayerById.call(bob.id), trade_id: trade.id, revision: trade.revision) ] }
     ).flatten
 
     assert results.all?(&:success?), results.inspect

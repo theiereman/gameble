@@ -6,7 +6,6 @@ require_relative "../../support/counting_rate_limit"
 require_relative "../../support/singleton_stub"
 require_relative "../../support/market_auctions"
 require_relative "../../support/market_orders"
-require_relative "../../../app/domains/market/test/support/market_records"
 require_relative "../../../app/domains/market/test/support/market_wallets"
 require_relative "../../../app/domains/game/test/support/capacity_slots"
 require_relative "../../../app/domains/market/test/support/market_prices"
@@ -15,9 +14,9 @@ require_relative "../../../app/domains/catalog/test/support/season_records"
 require_relative "../../../app/domains/game/test/support/holdings"
 require_relative "../../../app/domains/market/test/support/market_auctions"
 require_relative "../../../app/domains/market/test/support/market_listings"
+require_relative "../../../app/domains/catalog/test/support/card_seasons"
 
 class Market::SalesControllerTest < ActionDispatch::IntegrationTest
-  include MarketRecords
   include MarketWallets
   include CapacitySlots
   include MarketPrices
@@ -33,6 +32,7 @@ class Market::SalesControllerTest < ActionDispatch::IntegrationTest
   include SingletonStub
   include MarketAuctions
   include MarketOrders
+  include CardSeasons
 
   setup do
     number_orders_far_from_page_numbers
@@ -392,7 +392,7 @@ class Market::SalesControllerTest < ActionDispatch::IntegrationTest
     sign_in(@player)
 
     assert_difference -> { listing_count }, 1 do
-      assert_difference -> { ledger_entry_count(kind: "stamp") }, 1 do
+      assert_difference -> { stamp_entry_count }, 1 do
         post_sale(starting_price: "250", duration_hours: "72")
       end
     end

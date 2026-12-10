@@ -1,20 +1,25 @@
 require "test_helper"
 require "support/holdings"
+require_relative "../../catalog/test/support/season_records"
+require_relative "../../catalog/test/support/card_seasons"
 
 # Game::CollectionTiles: one tile per game, over the season's games and
 # every game held in any edition, at the edition the game shows.
 class Game::CollectionTilesTest < ActiveSupport::TestCase
   include Holdings
+  include SeasonRecords
+  include CardSeasons
+
   setup do
     @player = accounts_players(:player)
     @one = catalog_seasons(:one)
-    @two = Catalog::Season.create!(status: :published, number: 2, published_at: Time.current)
+    @two = published_season!(number: 2)
   end
 
   def edition(name, season:, rarity:)
     one = catalog_card_seasons(name)
-    Catalog::CardSeason.insert_all!([ { card_id: one.card_id, season_id: season.id, prestige_score: one.prestige_score, rating: one.rating,
-      rarity:, number: one.number } ], returning: :id).rows.flatten.sole
+    insert_card_seasons!([ { card_id: one.card_id, season_id: season.id, prestige_score: one.prestige_score, rating: one.rating,
+      rarity:, number: one.number } ]).sole
   end
 
   def tiles(player = @player, season = @two) = Game::CollectionTiles.call(player, season).pluck(:id).sort

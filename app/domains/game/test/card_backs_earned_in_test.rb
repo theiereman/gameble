@@ -7,7 +7,7 @@ class Game::CardBacksEarnedInTest < ActiveSupport::TestCase
   setup do
     @player = accounts_players(:player)
     @second, @set = publish_second_season(@player)
-    @first = Catalog::Season.find_by!(number: 1)
+    @first = catalog_seasons(:one)
     @first.update!(published_at: 10.days.ago)
     @second.update!(published_at: 1.hour.ago)
   end

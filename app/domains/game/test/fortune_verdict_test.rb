@@ -1,9 +1,12 @@
 require "test_helper"
+require_relative "../../accounts/test/support/player_records"
 
 class Game::FortuneVerdictTest < ActiveSupport::TestCase
+  include PlayerRecords
+
   MONDAY = Time.utc(2026, 11, 2)
 
-  def player(number, **attributes) = Accounts::Player.create!(steam_id: (76561197960600000 + number).to_s, **attributes)
+  def player(number, **attributes) = create_player(steam_id: (76561197960600000 + number).to_s, **attributes)
 
   def luck(player, z_score)
     Game::Fortune.insert_all!([ { player_id: player.id, week_start: MONDAY.to_date - 7, regular_packs: 1, actual_points: (z_score * 100).round,

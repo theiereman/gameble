@@ -46,6 +46,4 @@ module Decks
     slug, number = Catalog::CardSeason.joins(:card, :season).where(id: card_season_id).pick("catalog_cards.slug", "catalog_seasons.number")
     "#{slug}:#{number}"
   end
-
-  def reserved_of(player, card_season_id) = Game::Holding.find_by!(player_id: player.id, card_season_id:).reserved
 end

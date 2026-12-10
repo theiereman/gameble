@@ -24,33 +24,31 @@ class Game::Market::OrderSaleFeedTest < ActiveSupport::TestCase
     fund!(@other, 10_000)
   end
 
-  def sales = Game::FeedEntry.where(kind: "sale")
-
   def sell!(card, price, buyer: @buyer) = serve!(order!(buyer, card, price), card, seller: @seller)
 
   def insert(**row)
     now = Time.current
     base = { kind: "sale", player_id: @buyer.id, card_season_id: @common.id, rarity: 1, notable: true, occurred_at: now, created_at: now, updated_at: now }
-    Game::FeedEntry.transaction(requires_new: true) { Game::FeedEntry.insert_all!([ base.merge(row) ]) }
+    insert_feed_entry!(base.merge(row))
   end
 
   test "an uncommon sold to a buy order above the threshold is one entry naming the buyer and carrying the order" do
     order = sell!(@uncommon, 400)
 
-    entry = sales.sole
+    entry = sale_entry
     assert_equal [ @buyer.id, order.id, nil, @uncommon.id, 2 ], [ entry.player_id, entry.order_id, entry.listing_id, entry.card_season_id, entry.rarity ]
   end
 
   test "a common sold to an order just below the threshold is not an entry" do
     sell!(@common, 129)
 
-    assert_empty sales
+    assert_equal 0, sale_entry_count
   end
 
   test "a common sold to an order at the threshold is an entry written in the sale's transaction" do
     order = sell!(@common, 130)
 
-    assert_equal [ order.id ], sales.pluck(:order_id)
+    assert_equal [ order.id ], sale_entry_values(:order_id)
   end
 
   test "the wanted table writes one entry per notable sale, by buyer then order, and never twice" do
@@ -60,10 +58,10 @@ class Game::Market::OrderSaleFeedTest < ActiveSupport::TestCase
     serve_from_table!({ @uncommon => uncommon, @common => common }, seller: @seller)
 
     expected = [ [ @buyer.id, uncommon.id ], [ @other.id, common.id ] ].sort
-    assert_equal expected, sales.order(:id).pluck(:player_id, :order_id)
+    assert_equal expected, sale_entry_values(:player_id, :order_id)
     event = Rails.configuration.event_store.read.of_type(Game::Market::WantedChoicesApplied).last
     market_core_handler(:sales).call(event)
-    assert_equal 2, sales.count
+    assert_equal 2, sale_entry_count
   end
 
   test "the database refuses a sale with both references, with neither, an order on another kind and an unknown order" do
@@ -87,10 +85,10 @@ class Game::Market::OrderSaleFeedTest < ActiveSupport::TestCase
 
     assert_equal [ [ @buyer.id, 900 ] ], Game::NewFeedEntries.call(order_ids: [ order.id ]).map { [ it.player.id, it.price ] }
     assert_equal [ @buyer.id ], Game::FeedEntries.call(@other).select { it.entry.kind == "sale" }.map { it.player.id }
-    assert_equal sales.sole, Game::VisibleFeedEntry.call(nil, sales.sole.token)
+    assert_equal sale_entry, Game::VisibleFeedEntry.call(nil, sale_entry.token)
 
     @buyer.update_columns(banned_at: Time.current)
     assert_empty Game::NewFeedEntries.call(order_ids: [ order.id ])
-    assert_nil Game::VisibleFeedEntry.call(nil, sales.sole.token)
+    assert_nil Game::VisibleFeedEntry.call(nil, sale_entry.token)
   end
 end

@@ -1,11 +1,21 @@
 require "application_system_test_case"
 require_relative "../support/game_packs"
 require_relative "../support/steam_sign_in"
+require_relative "../../app/domains/game/test/support/friendships"
+require_relative "../../app/domains/game/test/support/holdings"
+require_relative "../../app/domains/game/test/support/game_trades"
+require_relative "../../app/domains/game/test/support/weekly_goals"
+require_relative "../../app/domains/game/test/support/feed_entries"
 
 class LiveUpdatesTest < ApplicationSystemTestCase
   include ActiveJob::TestHelper
   include GamePacks
   include SteamSignIn
+  include Friendships
+  include Holdings
+  include GameTrades
+  include WeeklyGoals
+  include FeedEntries
 
   setup do
     @hugo = accounts_players(:player)
@@ -19,8 +29,7 @@ class LiveUpdatesTest < ApplicationSystemTestCase
   end
 
   def befriend(first, second)
-    low, high = [ first.id, second.id ].minmax
-    Game::Friendship.create!(low_player_id: low, high_player_id: high)
+    make_friends(first, second)
   end
 
   def sign_in(player)
@@ -55,8 +64,8 @@ class LiveUpdatesTest < ApplicationSystemTestCase
 
   test "a proposal and a counter reach the other player without a reload and move the badge" do
     befriend(@hugo, @lea)
-    Game::Holding.create!(player_id: @hugo.id, card_season_id: @portal, quantity: 4, reserved: 0)
-    Game::Holding.create!(player_id: @lea.id, card_season_id: @depths, quantity: 2, reserved: 0)
+    hold(@hugo, @portal, 4)
+    hold(@lea, @depths, 2)
 
     sign_in @hugo
     assert_selector ".hub-menu a.menu-item #menu-trades-badge", visible: :all
@@ -81,7 +90,7 @@ class LiveUpdatesTest < ApplicationSystemTestCase
       assert not_reloaded?
     end
 
-    Game::CounterTrade.new.call(player: @hugo, trade_id: trade.id, revision: Game::Trade.find(trade.id).revision, offer: { @portal => 1 }, request: { @depths => 1 }).value!
+    Game::CounterTrade.new.call(player: @hugo, trade_id: trade.id, revision: trade_revision(trade.id), offer: { @portal => 1 }, request: { @depths => 1 }).value!
     deliver
 
     assert_no_selector "#menu-trades-badge .menu-item__badge", visible: :all
@@ -104,7 +113,7 @@ class LiveUpdatesTest < ApplicationSystemTestCase
     assert not_reloaded?
 
     Game::SendInvitation.new.call(player: @hugo, code: "8F2D-K9XM").value!
-    invitation = Game::Invitation.pending.find_by!(sender_id: @hugo.id)
+    invitation = pending_invitation_from(@hugo)
     Game::AcceptInvitation.new.call(player: @lea, token: invitation.token).value!
     deliver
 
@@ -114,7 +123,7 @@ class LiveUpdatesTest < ApplicationSystemTestCase
   end
 
   test "a public player's opening moves the other browsers' gauge at the next tick and tops their feed, without a reload" do
-    Game::SumWeeklyGoalJob.new.perform
+    sum_weekly_goal!
     sign_in @max
     assert_selector "#community-goal .hub-goal__figures", text: goal_figures
     listening_to_all
@@ -126,7 +135,7 @@ class LiveUpdatesTest < ApplicationSystemTestCase
 
     open_epic(@hugo)
     perform_enqueued_jobs(only: LiveFeedJob)
-    Game::SumWeeklyGoalJob.new.perform
+    sum_weekly_goal!
     LiveGoalJob.perform_now
 
     assert_equal 1, Game::CurrentGoal.call[:total]
@@ -148,7 +157,7 @@ class LiveUpdatesTest < ApplicationSystemTestCase
     visit feed_path(locale: :en)
     assert_selector "#feed-entries > li.feed__entry", count: Game::FeedEntries::LIMIT
     page.execute_script("document.querySelector('.feed__pages').scrollIntoView()")
-    total = Game::FeedEntry.where(notable: true).count
+    total = notable_feed_entry_count
     assert_selector "#feed-entries > li.feed__entry", count: total
     listening_to_all
 

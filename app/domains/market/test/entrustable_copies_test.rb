@@ -1,10 +1,12 @@
 require "test_helper"
 require "support/holdings"
 require "support/market"
+require_relative "../../catalog/test/support/catalog_cards"
 
 class Game::Market::EntrustableCopiesTest < ActiveSupport::TestCase
   include Holdings
   include MarketSettings
+  include CatalogCards
 
   setup do
     @player = accounts_players(:player)
@@ -56,7 +58,7 @@ class Game::Market::EntrustableCopiesTest < ActiveSupport::TestCase
   test "the search ignores accents and case on both sides" do
     hold(@player, @common.id, 1)
     hold(@player, @rare.id, 1)
-    Catalog::CardText.where(card_id: @common.card_id).update_all(title: "Éclair")
+    retitle_card(@common.card_id, "Éclair")
     found = ->(query) { Game::Market::EntrustableCopies.call(@player, settings: @settings, locale: :fr, filter: Game::Market::CopyFilter.new(query:)).map(&:rarity) }
 
     assert_equal [ :common ], found.("eclair")

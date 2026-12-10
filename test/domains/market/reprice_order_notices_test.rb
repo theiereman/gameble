@@ -6,7 +6,6 @@ require_relative "../../support/repriced_order"
 class Game::Market::RepriceOrderNoticesTest < ActiveSupport::TestCase
   include ActiveJob::TestHelper
   include MarketAuctions
-  include MarketSettings
   include RepricedOrder
 
   test "the balance notice leaves once the reprice commits" do

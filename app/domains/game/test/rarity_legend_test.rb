@@ -1,20 +1,25 @@
 require "test_helper"
 require "support/holdings"
+require_relative "../../catalog/test/support/season_records"
+require_relative "../../catalog/test/support/card_seasons"
 
 class Game::RarityLegendTest < ActiveSupport::TestCase
   include Holdings
+  include SeasonRecords
+  include CardSeasons
+
   setup do
     @player = accounts_players(:player)
   end
 
   def season(number, status: :published)
-    Catalog::Season.create!(status:, number:, published_at: (Time.current if status == :published))
+    status == :published ? published_season!(number:) : draft_season!(number:)
   end
 
   def edition(name, season:, rarity:)
     one = catalog_card_seasons(name)
-    Catalog::CardSeason.insert_all!([ { card_id: one.card_id, season_id: season.id, prestige_score: one.prestige_score, rating: one.rating,
-      rarity:, number: one.number } ], returning: :id).rows.flatten.sole
+    insert_card_seasons!([ { card_id: one.card_id, season_id: season.id, prestige_score: one.prestige_score, rating: one.rating,
+      rarity:, number: one.number } ]).sole
   end
 
   def figures(row) = [ row.season.owned, row.season.total, row.overall.owned, row.overall.total ]

@@ -1,8 +1,13 @@
 require "test_helper"
+require_relative "../../catalog/test/support/season_records"
+require_relative "../../catalog/test/support/card_seasons"
 
 # Game::PioneerOf: who first discovered one edition of a card (a
 # card-season), for the card detail's pioneer row.
 class Game::PioneerOfTest < ActiveSupport::TestCase
+  include SeasonRecords
+  include CardSeasons
+
   setup do
     @portal_one = catalog_card_seasons(:portal_one)
   end
@@ -15,9 +20,8 @@ class Game::PioneerOfTest < ActiveSupport::TestCase
   end
 
   test "each edition of a card has its own pioneer, whichever season is published" do
-    season = Catalog::Season.create!(status: :published, number: 2, published_at: Time.current)
-    newer = Catalog::CardSeason.insert_all!([ { card_id: @portal_one.card_id, season_id: season.id, prestige_score: 0.5, rating: 90, rarity: 5, number: 1 } ],
-      returning: :id).rows.flatten.sole
+    season = published_season!(number: 2)
+    newer = insert_card_seasons!([ { card_id: @portal_one.card_id, season_id: season.id, prestige_score: 0.5, rating: 90, rarity: 5, number: 1 } ]).sole
     assert_nil Game::PioneerOf.call(newer)
 
     Game::FirstDiscovery.create!(card_season_id: newer, player_id: accounts_players(:player).id, discovered_at: Time.current)

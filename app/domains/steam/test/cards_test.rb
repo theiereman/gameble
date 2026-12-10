@@ -1,10 +1,19 @@
 require "test_helper"
+require_relative "../../catalog/test/support/staged_card_records"
+require_relative "../../catalog/test/support/catalog_cards"
+require_relative "../../catalog/test/support/card_seasons"
+require_relative "../../catalog/test/support/catalog_sets"
 
 # The cards step of an import run: the prestige score, the
 # mapping of a ready game onto the card keywords, and the pages that stage
 # the cards beside the draft season.
 class Steam::CardsTest < ActiveSupport::TestCase
   include ActiveJob::TestHelper
+  include Dry::Monads[:result]
+  include StagedCardRecords
+  include CatalogCards
+  include CardSeasons
+  include CatalogSets
   include Dry::Monads[:result]
 
   def events_of(run)
@@ -47,7 +56,7 @@ class Steam::CardsTest < ActiveSupport::TestCase
   end
 
   def card_of(appid)
-    Catalog::Card.find_by!(source_key: "steam:#{appid}")
+    card_by_source_key("steam:#{appid}")
   end
 
   def draft
@@ -59,17 +68,8 @@ class Steam::CardsTest < ActiveSupport::TestCase
     Catalog::PromoteStagedBatch.new.call(batch_token: run.token, season_number: run.season_number).value!
   end
 
-  def staged(run)
-    Catalog::StagedCardSeason.where(batch_token: run.token)
-  end
-
   def staged_scores(run)
-    staged(run).joins(:card).order("catalog_cards.source_key").pluck("catalog_cards.source_key", :prestige_score).to_h
-  end
-
-  # The cards this step wrote, not the fixtures'.
-  def steam_cards
-    Catalog::Card.where("source_key LIKE 'steam:%'")
+    staged_scores_by_source_key(run.token)
   end
 
   # PrestigeScore
@@ -123,7 +123,7 @@ class Steam::CardsTest < ActiveSupport::TestCase
     result = Catalog::PublishSeason.new.call(number: season.number, name_en: "Spring", name_fr: "Printemps")
     assert result.success?, result.inspect
 
-    rarities = Catalog::CardSeason.where(season:).joins(:card).pluck("catalog_cards.source_key", :rarity).to_h
+    rarities = rarities_by_source_key(season.id)
     expected = { 1 => "legendary", 2 => "epic", 3 => "rare", 4 => "rare", 5 => "uncommon", 21 => "common" }
     expected.each { |appid, rarity| assert_equal rarity, rarities.fetch("steam:#{appid}"), "steam:#{appid}" }
     assert_equal [ "uncommon" ] * 4, (6..9).map { |appid| rarities.fetch("steam:#{appid}") }
@@ -248,11 +248,11 @@ class Steam::CardsTest < ActiveSupport::TestCase
 
     assert Catalog::PublishSeason.new.call(number: season.number, name_en: "Spring", name_fr: "Printemps").success?
 
-    dreamfall = Catalog::CardSeason.find_by!(season:, card: card_of(6300))
+    dreamfall = card_season_for(season.id, card_of(6300).id)
     assert_equal "adventure", dreamfall.main_theme
-    memberships = Catalog::SetMembership.where(card_season: dreamfall).joins(:set).pluck("catalog_sets.kind", "catalog_sets.key")
+    memberships = set_kinds_and_keys_of(dreamfall.id)
     assert_includes memberships, [ "theme", "adventure" ]
-    assert_empty Catalog::Set.where(season:, kind: "ufo")
+    assert_equal 0, set_count(season_id: season.id, kind: "ufo")
   end
 
   test "a game without a review score or count is refused" do
@@ -288,7 +288,7 @@ class Steam::CardsTest < ActiveSupport::TestCase
 
     assert result.success?
     assert_nil draft
-    assert_equal 3, staged(run).count
+    assert_equal 3, staged_row_count(run.token)
     card = card_of(20)
     assert_equal [ Date.new(2011, 4, 19), "https://example.test/20.jpg", "https://store.steampowered.com/app/20/Game_20/" ],
       [ card.release_date, card.image_url, card.store_url ]
@@ -297,7 +297,7 @@ class Steam::CardsTest < ActiveSupport::TestCase
     assert_equal({ "en" => [ "Game 20", "The game 20." ], "fr" => [ "Jeu 20", "Le jeu 20." ] },
       card.texts.to_h { |text| [ text.locale, [ text.title, text.short_description ] ] })
     assert_empty card.card_seasons
-    row = staged(run).find_by!(card:)
+    row = staged_row(run.token, card.id)
     assert_in_delta Steam::PrestigeScore.call(percent_positive: 90, review_count: 1_020), row.prestige_score
     assert_equal Steam::PrestigeScore::VERSION, row.prestige_score_version
     assert_equal BigDecimal("90"), row.rating
@@ -309,7 +309,7 @@ class Steam::CardsTest < ActiveSupport::TestCase
     assert_equal [ 7, 1 ], [ run.cards_written, run.cards_refused ]
     assert_equal [ Steam::CardsPageImported ], events_of(run).map(&:class)
     assert_equal({ import_run_id: run.id, last_appid: 30 }, events_of(run).first.data)
-    assert_equal 3, Rails.configuration.event_store.read.stream(Catalog::StagedCardSeason.stream_name(run.token)).of_type(Catalog::CardSeasonStaged).count
+    assert_equal 3, staged_event_count(run.token)
   end
 
   test "a cards page takes the next ready games after the cursor, never one the run did not carry through" do
@@ -319,7 +319,7 @@ class Steam::CardsTest < ActiveSupport::TestCase
 
     cards_page(run, page_size: 3)
 
-    assert_equal %w[steam:3 steam:5 steam:6], steam_cards.order(:source_key).pluck(:source_key)
+    assert_equal %w[steam:3 steam:5 steam:6], imported_card_values(:source_key)
     assert_equal 6, run.reload.last_appid
   end
 
@@ -329,7 +329,7 @@ class Steam::CardsTest < ActiveSupport::TestCase
     cards_page(first)
     promote_batch(first)
     ids = draft.card_seasons.order(:card_id).pluck(:card_id)
-    counts = [ Catalog::Card.count, Catalog::CardText.count ]
+    counts = [ card_count, card_text_count ]
     before = draft.card_seasons.order(:card_id).pluck(:card_id, :prestige_score, :rating)
 
     Steam::App.update_all(review_percent_positive: 70, review_count: 50_000)
@@ -337,7 +337,7 @@ class Steam::CardsTest < ActiveSupport::TestCase
     second = rerun([ 10, 20, 30 ])
     cards_page(second)
 
-    assert_equal counts, [ Catalog::Card.count, Catalog::CardText.count ]
+    assert_equal counts, [ card_count, card_text_count ]
     assert_equal before, draft.card_seasons.order(:card_id).pluck(:card_id, :prestige_score, :rating)
     assert_equal "Renamed", card_of(20).texts.find_by!(locale: "en").title
     assert_equal "game-20", card_of(20).slug
@@ -354,9 +354,9 @@ class Steam::CardsTest < ActiveSupport::TestCase
     ready(first, 10, 20)
     cards_page(first)
     published = promote_batch(first)
-    rate(Catalog::CardSeason.where(season: published), 1)
+    rate(card_season_ids(published.id), 1)
     published.update_columns(status: "published", published_at: Time.current)
-    frozen = Catalog::CardSeason.where(season: published).order(:id).pluck(:id, :prestige_score, :rating, :review_count, :updated_at)
+    frozen = card_season_values(:id, :prestige_score, :rating, :review_count, :updated_at, season_id: published.id)
 
     Steam::App.update_all(review_percent_positive: 50, review_count: 7_000, name_fr: "Nouveau",
       details: { "basic_info" => { "developers" => [ { "name" => "New Studio" } ], "franchises" => [] } })
@@ -367,30 +367,31 @@ class Steam::CardsTest < ActiveSupport::TestCase
     promote_batch(second)
 
     assert_not_equal published, draft
-    assert_equal frozen, Catalog::CardSeason.where(season: published).order(:id).pluck(:id, :prestige_score, :rating, :review_count, :updated_at)
+    assert_equal frozen, card_season_values(:id, :prestige_score, :rating, :review_count, :updated_at, season_id: published.id)
     assert_equal [ 1_010, 1_020 ], frozen.map { |row| row[3] }
     assert_equal 2, draft.card_seasons.count
     assert_equal [ BigDecimal("50") ] * 2, draft.card_seasons.pluck(:rating)
     assert_equal [ 7_000 ] * 2, draft.card_seasons.pluck(:review_count)
-    assert_equal [ [ [ "New Studio" ], [] ] ] * 2, steam_cards.pluck(:developers, :franchises)
-    assert_equal 2, steam_cards.count
-    assert_equal [ "Nouveau" ] * 2, Catalog::CardText.where(locale: "fr", card: steam_cards).pluck(:title)
+    assert_equal [ [ [ "New Studio" ], [] ] ] * 2, imported_card_values(:developers, :franchises)
+    assert_equal 2, imported_card_count
+    assert_equal [ "Nouveau" ] * 2, imported_card_titles("fr")
   end
 
   test "a card the staging refuses after its identity is written is rolled back with its event; the others are staged and the refusal recorded" do
     run = run_on("cards")
     ready(run, 10, 20, 30)
     real = Catalog::StageCardSeason.new
+    source_key = method(:source_key_of)
     refused = Failure(:invalid_card)
     stage = Object.new
     stage.define_singleton_method(:call) do |**attributes|
       result = real.call(**attributes)
-      Catalog::Card.find(attributes[:card_id]).source_key == "steam:20" ? refused : result
+      source_key.call(attributes[:card_id]) == "steam:20" ? refused : result
     end
 
     assert cards_page(run, stage: stage).success?
 
-    assert_equal %w[steam:10 steam:30], steam_cards.order(:source_key).pluck(:source_key)
+    assert_equal %w[steam:10 steam:30], imported_card_values(:source_key)
     assert_equal %w[steam:10 steam:30], staged_scores(run).keys
     assert_equal 2, Rails.configuration.event_store.read.of_type(Catalog::CardIdentityUpserted).count
     assert_equal 2, Rails.configuration.event_store.read.of_type(Catalog::CardSeasonStaged).count
@@ -429,7 +430,7 @@ class Steam::CardsTest < ActiveSupport::TestCase
 
     cards_page(run)
 
-    assert_equal [ "steam:10" ], steam_cards.pluck(:source_key)
+    assert_equal [ "steam:10" ], imported_card_values(:source_key)
     assert_equal [ "appid 20: missing_text" ], run.reload.latest_errors.map(&:message)
   end
 
@@ -446,8 +447,8 @@ class Steam::CardsTest < ActiveSupport::TestCase
 
     assert_raises(RuntimeError) { cards_page(run, upsert: upsert) }
 
-    assert_empty steam_cards
-    assert_empty staged(run)
+    assert_equal 0, imported_card_count
+    assert_equal 0, staged_row_count(run.token)
     run.reload
     assert_equal [ 0, 0, 0 ], [ run.last_appid, run.cards_written, run.cards_refused ]
     assert_empty events_of(run)
@@ -522,7 +523,7 @@ class Steam::CardsTest < ActiveSupport::TestCase
     second.reload
     assert_predicate second, :ready?
     assert_equal [ 0, 2 ], [ second.cards_written, second.cards_refused ]
-    assert_empty staged(second)
+    assert_equal 0, staged_row_count(second.token)
     assert_equal :empty_batch, Steam::PromoteImport.new.call(import_run_id: second.id).failure
     assert_equal 2, draft.card_seasons.count
   end
@@ -546,7 +547,7 @@ class Steam::CardsTest < ActiveSupport::TestCase
     result = Steam::ImportCardsPage.new.call(import_run_id: run.id, cursor: { "step" => "details", "last_appid" => 0 })
 
     assert_equal :cursor_moved, result.failure
-    assert_empty steam_cards
+    assert_equal 0, imported_card_count
   end
 
   test "a cards page whose cursor moved before it locked the run writes nothing" do
@@ -559,7 +560,7 @@ class Steam::CardsTest < ActiveSupport::TestCase
     end
 
     assert_equal :cursor_moved, page.call(import_run_id: run.id, cursor: run.cursor).failure
-    assert_empty steam_cards
+    assert_equal 0, imported_card_count
     assert_empty events_of(run)
   end
 
@@ -592,7 +593,7 @@ class Steam::CardsTest < ActiveSupport::TestCase
     assert_predicate run, :failed?
     assert_equal({ "step" => "cards", "last_appid" => 0 }, run.cursor)
     assert_includes run.latest_errors.first.message, "RuntimeError: boom"
-    assert_empty steam_cards
+    assert_equal 0, imported_card_count
   end
 
   test "the details step hands over to the cards, whose last page readies the run" do

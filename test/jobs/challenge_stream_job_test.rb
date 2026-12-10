@@ -14,7 +14,7 @@ class ChallengeStreamJobTest < ActiveSupport::TestCase
     @hugo = accounts_players(:moderator)
     shooting_deck(@lea, name: "Lea secret deck")
     shooting_deck(@hugo)
-    befriend(@lea, @hugo)
+    befriend_online(@lea, @hugo)
     @duel = Game::ChallengeFriend.new.call(player: @lea, friend_token: @hugo.token).value!
   end
 

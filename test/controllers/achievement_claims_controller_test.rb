@@ -1,8 +1,10 @@
 require "test_helper"
 require_relative "../support/steam_sign_in"
+require_relative "../../app/domains/game/test/support/achievement_records"
 
 class AchievementClaimsControllerTest < ActionDispatch::IntegrationTest
   include SteamSignIn
+  include AchievementRecords
 
   setup do
     @player = accounts_players(:player)
@@ -10,7 +12,7 @@ class AchievementClaimsControllerTest < ActionDispatch::IntegrationTest
   end
 
   def unlock(key, player: @player, claimed: false)
-    Game::AchievementUnlock.record(player.id, key, Time.current, claimed:)
+    record_achievement!(player, key, claimed:)
   end
 
   test "the achievements screen shows a Claim button on an unclaimed reward only, and a GET writes nothing" do
@@ -18,7 +20,7 @@ class AchievementClaimsControllerTest < ActionDispatch::IntegrationTest
     unlock("first_legendary", claimed: true)
     sign_in(@player)
 
-    assert_no_difference -> { Game::AchievementUnlock.claimed.count } do
+    assert_no_difference -> { claimed_achievement_count } do
       get achievements_path(locale: :en)
     end
 
@@ -102,6 +104,6 @@ class AchievementClaimsControllerTest < ActionDispatch::IntegrationTest
     post claim_achievement_path(locale: :en, achievement: "boosters_100")
 
     assert_response :redirect
-    assert_equal 0, Game::AchievementUnlock.claimed.where(achievement: "boosters_100").count
+    assert_equal 0, claimed_achievement_count("boosters_100")
   end
 end

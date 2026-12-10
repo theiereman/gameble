@@ -18,7 +18,7 @@ class TradeDuelsControllerTest < ActionDispatch::IntegrationTest
     @hugo.update!(persona_name: "Hugo")
     shooting_deck(@lea, name: "Lea deck")
     shooting_deck(@hugo, name: "Hugo deck")
-    befriend(@lea, @hugo)
+    befriend_online(@lea, @hugo)
     @mine = catalog_card_seasons(:portal_one).id
     @theirs = catalog_card_seasons(:rare_card_one).id
     hold(@lea, @mine, 3)

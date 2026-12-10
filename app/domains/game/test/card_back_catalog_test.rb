@@ -2,8 +2,6 @@ require "test_helper"
 require "support/game_packs"
 
 class Game::CardBackCatalogTest < ActiveSupport::TestCase
-  include GamePacks
-
   setup do
     @player = accounts_players(:player)
     Game::CreatePlayerState.new.call(player: @player).value!

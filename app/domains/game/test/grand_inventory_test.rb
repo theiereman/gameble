@@ -1,8 +1,13 @@
 require "test_helper"
+require_relative "../../catalog/test/support/season_records"
+require_relative "../../catalog/test/support/card_seasons"
 
 # Game::GrandInventory: the published season's cards judged by every
 # player's first discoveries, over all seasons or the current one.
 class Game::GrandInventoryTest < ActiveSupport::TestCase
+  include SeasonRecords
+  include CardSeasons
+
   setup do
     @player = accounts_players(:player)
     @banned = accounts_players(:banned)
@@ -15,11 +20,11 @@ class Game::GrandInventoryTest < ActiveSupport::TestCase
   # A second published season holding a new edition of Portal, found by the
   # player now, and of Tin Soldier, found by nobody yet.
   def publish_second_season
-    season = Catalog::Season.create!(status: :published, number: 2, published_at: Time.current)
+    season = published_season!(number: 2)
     rows = [ [ :portal_one, 5, 1 ], [ :common_card_one, 1, 2 ] ].map do |name, rarity, number|
       { card_id: card_id(name), season_id: season.id, prestige_score: 0.5, rating: 90, rarity:, number: }
     end
-    portal_two, = Catalog::CardSeason.insert_all!(rows, returning: :id).rows.flatten
+    portal_two, = insert_card_seasons!(rows)
     Game::FirstDiscovery.create!(card_season_id: portal_two, player_id: @player.id, discovered_at: Time.current)
     season
   end
@@ -97,7 +102,7 @@ class Game::GrandInventoryTest < ActiveSupport::TestCase
     discovery(:portal_one).update!(discovered_at: 1.hour.ago)
     discovery(:common_card_one).update!(player_id: @player.id)
     inventory = Game::GrandInventory.new(seasons: :all)
-    cards = Catalog::CardSeason.where(season_id: catalog_seasons(:one).id)
+    cards = Catalog::CardSeasonFacts.call.where(season_id: catalog_seasons(:one).id)
     order = ->(states, viewer = nil) { inventory.cards_in_order(cards, states:, viewer:).map(&:id) }
 
     assert_equal %i[portal_one common_card_one uncommon_card_one rare_card_one legendary_card_one].map { catalog_card_seasons(it).id }, order.([])

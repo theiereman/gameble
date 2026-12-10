@@ -99,7 +99,7 @@ class Game::DeckOperationsTest < ActiveSupport::TestCase
 
     assert_not Game::Deck.exists?(deck.id)
     assert_equal [ shared ], Game::DeckCard.pluck(:card_season_id)
-    assert_equal [ 0, 0, 0 ], [ alone, shared, last ].map { reserved_of(@player, it) }
+    assert_equal [ 0, 0, 0 ], [ alone, shared, last ].map { reserved_copies_of(@player, it) }
     assert_equal [ { player_id: @player.id, deck_id: deck.id } ], game_events(@player, Game::DeckDeleted).map(&:data)
   end
 

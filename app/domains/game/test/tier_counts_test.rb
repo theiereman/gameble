@@ -1,10 +1,14 @@
 require "test_helper"
 require "support/holdings"
+require_relative "../../catalog/test/support/season_records"
+require_relative "../../catalog/test/support/card_seasons"
 
 # Game::TierCounts: the copies a player holds per rarity tier, every
 # edition counted, for the rarity legend's copies.
 class Game::TierCountsTest < ActiveSupport::TestCase
   include Holdings
+  include SeasonRecords
+  include CardSeasons
 
   setup do
     @player = accounts_players(:player)
@@ -28,8 +32,8 @@ class Game::TierCountsTest < ActiveSupport::TestCase
 
   test "every edition counts, at the rarity it was minted in: publishing a season changes nothing" do
     hold(@player, catalog_card_seasons(:common_card_one).id, 3)
-    newer = Catalog::Season.create!(status: :draft, number: Catalog::Season.next_number)
-    reprint = Catalog::CardSeason.create!(card: catalog_cards(:common_card), season: newer, prestige_score: 0.5, rating: 90, rarity: :rare, number: 1)
+    newer = draft_season!
+    reprint = edition!(card: catalog_cards(:common_card), season: newer, prestige_score: 0.5, rating: 90, rarity: :rare, number: 1)
     Game::Holding.create!(player_id: @player.id, card_season_id: reprint.id, quantity: 2)
     newer.update!(status: :published, published_at: Time.current)
 

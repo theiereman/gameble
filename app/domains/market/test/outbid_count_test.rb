@@ -6,7 +6,6 @@ require "support/market_auctions"
 require "support/market_bidding"
 
 class Game::Market::OutbidCountTest < ActiveSupport::TestCase
-  include Holdings
   include MarketAuctions
   include MarketBidding
   include MarketListings

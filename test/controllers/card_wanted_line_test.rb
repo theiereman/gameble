@@ -4,6 +4,9 @@ require_relative "../support/market"
 require_relative "../support/market_auctions"
 require_relative "../support/market_orders"
 require_relative "../support/steam_sign_in"
+require_relative "../../app/domains/market/test/support/market_archive"
+require_relative "../../app/domains/catalog/test/support/card_seasons"
+require_relative "../../app/domains/catalog/test/support/season_records"
 
 # A card detail tells a player holding a free copy that other players want it, with the best order a copy of theirs can serve,
 # above CONFIER and METTRE EN VENTE.
@@ -13,9 +16,12 @@ class CardWantedLineTest < ActionDispatch::IntegrationTest
   include MarketOrders
   include MarketSettings
   include SteamSignIn
+  include MarketArchive
+  include CardSeasons
+  include SeasonRecords
 
   setup do
-    Game::Market::Settings.delete_all
+    delete_market_settings!
     open_market!(first_opened_at: 1.day.ago)
     @player = accounts_players(:player)
     @portal = catalog_card_seasons(:portal_one)
@@ -23,7 +29,7 @@ class CardWantedLineTest < ActionDispatch::IntegrationTest
   end
 
   def want_by_goal(*players)
-    Game::Market::Wanted.insert_all(players.map { { player_id: it.id, card_id: @portal.card_id, reason: "goal", rarities: nil } })
+    insert_wanted!(players.map { { player_id: it.id, card_id: @portal.card_id, reason: "goal", rarities: nil } })
   end
 
   test "the line counts the seekers and names the best order, above the market buttons" do
@@ -53,11 +59,11 @@ class CardWantedLineTest < ActionDispatch::IntegrationTest
   end
 
   test "the line counts the seekers of the edition shown, not of another edition held" do
-    season = Catalog::Season.create!(number: 2)
-    rare_portal = Catalog::CardSeason.create!(card_id: @portal.card_id, season:, prestige_score: 0.9, rating: 95.5, rarity: :rare, number: 4)
+    season = draft_season!(number: 2)
+    rare_portal = edition!(card_id: @portal.card_id, season:, prestige_score: 0.9, rating: 95.5, rarity: :rare, number: 4)
     hold(@player, rare_portal.id, 1)
     want_by_goal(accounts_players(:moderator))
-    Game::Market::Wanted.insert_all([ { player_id: accounts_players(:administrator).id, card_id: @portal.card_id, reason: "order", rarities: [ 3 ] } ])
+    insert_wanted!([ { player_id: accounts_players(:administrator).id, card_id: @portal.card_id, reason: "order", rarities: [ 3 ] } ])
     sign_in(@player)
 
     get card_season_path(locale: :en, slug: "portal", number: 1)
@@ -68,7 +74,7 @@ class CardWantedLineTest < ActionDispatch::IntegrationTest
   test "a Common other players want draws no line: the market does not sell it" do
     common = catalog_card_seasons(:common_card_one)
     hold(@player, common.id, 1)
-    Game::Market::Wanted.insert_all([ { player_id: accounts_players(:moderator).id, card_id: common.card_id, reason: "goal", rarities: nil } ])
+    insert_wanted!([ { player_id: accounts_players(:moderator).id, card_id: common.card_id, reason: "goal", rarities: nil } ])
     sign_in(@player)
 
     get card_path(locale: :en, slug: "tin-soldier")

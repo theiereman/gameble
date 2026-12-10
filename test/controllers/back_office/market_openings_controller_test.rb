@@ -2,12 +2,10 @@ require "test_helper"
 require_relative "../../support/hidden_back_office"
 require_relative "../../support/market"
 require_relative "../../support/steam_sign_in"
-require_relative "../../../app/domains/market/test/support/market_records"
 require_relative "../../../app/domains/accounts/test/support/announcement_records"
 
 module BackOffice
   class MarketOpeningsControllerTest < ActionDispatch::IntegrationTest
-    include MarketRecords
     include AnnouncementRecords
     include HiddenBackOffice
     include MarketSettings

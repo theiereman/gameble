@@ -1,9 +1,11 @@
 require "test_helper"
 require "support/game_packs"
 require "support/rake_tasks"
+require_relative "../../accounts/test/support/player_records"
 
 class Game::PlayerStateTest < ActiveSupport::TestCase
   include GamePacks
+  include PlayerRecords
 
   setup do
     @player = accounts_players(:player)
@@ -30,7 +32,7 @@ class Game::PlayerStateTest < ActiveSupport::TestCase
 
     assert create(banned).success?
     assert Game::PlayerState.exists?(player_id: banned.id)
-    [ nil, Accounts::Player.new(steam_id: "76561197960287888") ].each do |player|
+    [ nil, unsaved_player(steam_id: "76561197960287888") ].each do |player|
       assert_equal :player_required, create(player).failure
     end
   end
@@ -41,14 +43,14 @@ class Game::PlayerStateTest < ActiveSupport::TestCase
 
   test "a player deleted since their row was read fails player_required and keeps no row" do
     stale = @player
-    Accounts::DeletePlayer.new.call(player: Accounts::Player.find(stale.id)).value!
+    Accounts::DeletePlayer.new.call(player: Accounts::PlayerById.call(stale.id)).value!
 
     assert_equal Dry::Monads::Failure(:player_required), create(stale)
     assert_not Game::PlayerState.exists?(player_id: stale.id)
   end
 
   test "the sign-up handler creates the new player's row after their bank" do
-    player = Accounts::Player.create!(steam_id: "76561197960287889")
+    player = create_player(steam_id: "76561197960287889")
 
     Game::Handlers::PlayerRegistered.call(Accounts::PlayerRegistered.new(data: { player_id: player.id }))
 
@@ -65,17 +67,18 @@ end
 
 class Game::BackfillPlayerStatesJobTest < ActiveSupport::TestCase
   include RakeTasks
+  include PlayerRecords
 
   setup { rake_task("game:backfill_player_states") }
 
   test "every player without a row gets one, banned included; those with a row cost nothing; a rerun is a no-op" do
     Game::PlayerState.where(player_id: [ accounts_players(:player).id, accounts_players(:banned).id ]).delete_all
-    newcomer = Accounts::Player.create!(steam_id: "76561197960287891")
+    newcomer = create_player(steam_id: "76561197960287891")
     kept = Game::PlayerState.find_by!(player_id: accounts_players(:moderator).id)
 
     Game::BackfillPlayerStatesJob.perform_now
 
-    players = Accounts::Player.pluck(:id).sort
+    players = Accounts::PlayerDirectory.call.pluck(:id).sort
     assert_equal players, Game::PlayerState.pluck(:player_id).sort
     assert Game::PlayerState.exists?(player_id: newcomer.id)
     assert_equal kept, Game::PlayerState.find_by!(player_id: accounts_players(:moderator).id)
@@ -119,7 +122,7 @@ class Game::BackfillPlayerStatesJobTest < ActiveSupport::TestCase
   end
 
   test "a player deleted since their batch was read is skipped unreported" do
-    stale = Accounts::Player.find(accounts_players(:player).id)
+    stale = Accounts::PlayerById.call(accounts_players(:player).id)
     Accounts::DeletePlayer.new.call(player: accounts_players(:player)).value!
 
     reading_the_batch([ stale ]) do

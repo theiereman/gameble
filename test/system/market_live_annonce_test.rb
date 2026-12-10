@@ -23,7 +23,7 @@ class MarketLiveAnnonceSystemTest < ApplicationSystemTestCase
     @rival = accounts_players(:administrator)
     @rival.update!(persona_name: "Rival")
     @card = catalog_card_seasons(:common_card_one)
-    Game::Market::Settings.delete_all
+    delete_market_settings!
     open_market!(first_opened_at: 1.day.ago, increment_basis_points: 500, soft_close_seconds: 180)
     hold(@seller, @card.id, 1, reserved: 1)
     @listing = listing!(seller: @seller, card_season: @card, starting_price: 20_000, ends_at: 1.day.from_now)
@@ -64,7 +64,7 @@ class MarketLiveAnnonceSystemTest < ApplicationSystemTestCase
     open_annonce
     find_field("annonce-maximum").click
     fill_in "annonce-maximum", with: "26000"
-    bids = Game::Market::Bid.count
+    bids = bid_count
 
     ends_at = 5.seconds.from_now
     @listing.update_columns(ends_at:)
@@ -78,7 +78,7 @@ class MarketLiveAnnonceSystemTest < ApplicationSystemTestCase
     assert_selector "#listing-outcome-heading:focus"
     assert_selector "#annonce-bid .market-bid__note", text: "Your amount was not recorded."
     assert_no_field "annonce-maximum"
-    assert_equal bids, Game::Market::Bid.count
+    assert_equal bids, bid_count
     assert_selector "[role=status]", text: "AUCTION ENDED", visible: :all
   end
 end

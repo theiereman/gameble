@@ -15,7 +15,7 @@ class GoalOrdersTest < ApplicationSystemTestCase
 
   setup do
     @player = accounts_players(:player)
-    Game::Market::Settings.delete_all
+    delete_market_settings!
     open_market!(first_opened_at: 1.day.ago)
     fund!(@player, 1_000)
     insert_set(%i[rare_card_one portal_one].map { catalog_card_seasons(it).id }, { complete: 2 }, key: "roguelike", params: { "theme" => "roguelike" })

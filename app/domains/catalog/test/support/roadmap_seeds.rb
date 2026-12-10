@@ -1,4 +1,9 @@
+require_relative "row_digests"
+
+# The public roadmap, written and read straight.
 module RoadmapSeeds
+  include RowDigests
+
   def create_roadmap_milestones(*names)
     names.map do |name|
       Catalog::RoadmapMilestone.create!(wording_fr: "Étape #{name}", wording_en: "Step #{name}", status: "to_come", shown: false,
@@ -21,4 +26,9 @@ module RoadmapSeeds
     stories.each { |name, status, visible| add_roadmap_story(shown.first, name, status:, shown: visible) }
     shown
   end
+
+  def roadmap_milestone_count = Catalog::RoadmapMilestone.count
+  def roadmap_milestone_wordings = Catalog::RoadmapMilestone.order(:position).pluck(:wording_en)
+  def roadmap_story_wordings = Catalog::RoadmapStory.pluck(:wording_en)
+  def roadmap_digests = digests_of(Catalog::RoadmapMilestone, Catalog::RoadmapStory)
 end

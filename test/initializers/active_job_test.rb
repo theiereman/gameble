@@ -1,19 +1,23 @@
 require "test_helper"
+require_relative "../../app/domains/game/test/support/game_internals"
 
 # Jobs leave only once their transaction commits
 # (config/initializers/active_job.rb): every job class, the packs' own
 # (inheriting ActiveJob::Base) and the frameworks' included.
 class ActiveJobInitializerTest < ActiveSupport::TestCase
   include ActiveJob::TestHelper
+  include GameInternals
 
   class SampleJob < ActiveJob::Base
     def perform = nil
   end
 
   test "every job class enqueues after commit" do
-    [ ActiveJob::Base, ApplicationJob, SampleJob, Game::HealBanksJob, Game::BackfillPlayerStatesJob,
-      ActionMailer::MailDeliveryJob, Turbo::Streams::BroadcastJob ].each do |job|
-      assert job.enqueue_after_transaction_commit, "#{job} enqueues inside the transaction"
+    jobs = [ ActiveJob::Base, ApplicationJob, SampleJob, ActionMailer::MailDeliveryJob, Turbo::Streams::BroadcastJob ]
+    settings = jobs.map { [ it, it.enqueue_after_transaction_commit ] } + game_job_commit_settings
+
+    settings.each do |job, after_commit|
+      assert after_commit, "#{job} enqueues inside the transaction"
     end
   end
 

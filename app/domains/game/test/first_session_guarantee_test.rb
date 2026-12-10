@@ -1,10 +1,12 @@
 require "test_helper"
 require "support/game_packs"
+require_relative "../../accounts/test/support/player_records"
 
 # The first-session guarantee (R3): a rare or better by the tenth pack,
 # forced into the tenth only when the first nine have none.
 class Game::FirstSessionGuaranteeTest < ActiveSupport::TestCase
   include GamePacks
+  include PlayerRecords
 
   setup do
     @pool = Game::DrawPool.current
@@ -14,7 +16,7 @@ class Game::FirstSessionGuaranteeTest < ActiveSupport::TestCase
   def rare?(cards) = cards.any? { |id| @pool.tier_of(id) >= 3 }
 
   def new_player_with_packs(*cards)
-    Accounts::Player.create!(steam_id: "76561197960400201").tap do |player|
+    create_player(steam_id: "76561197960400201").tap do |player|
       cards.each { |card| create_pack(player, cards: Array.new(5, card)) }
     end
   end

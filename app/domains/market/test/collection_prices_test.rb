@@ -58,7 +58,7 @@ class Game::Market::CollectionPricesTest < ActiveSupport::TestCase
 
   test "an owner's most valuable copy is compared, shown with its own state" do
     season, = publish_second_season(@player, held: [])
-    dearer = Catalog::CardSeason.find_by!(card_id: @common.card_id, season_id: season.id)
+    dearer = Catalog::CardSeasonFacts.call.find_by!(card_id: @common.card_id, season_id: season.id)
     price!(dearer, 50_000, 1)
     hold(@player, @common.id, 1)
     hold(@player, dearer.id, 1)
@@ -83,7 +83,7 @@ class Game::Market::CollectionPricesTest < ActiveSupport::TestCase
 
   test "a held card with no sale is no sale, not the published season's price" do
     season, = publish_second_season(@player, held: [])
-    unsold = Catalog::CardSeason.find_by!(card_id: @common.card_id, season_id: season.id)
+    unsold = Catalog::CardSeasonFacts.call.find_by!(card_id: @common.card_id, season_id: season.id)
     hold(@player, unsold.id, 1)
 
     price = Game::Market::CollectionPrices.for_cards([ [ unsold.id, unsold.card_id ] ], owner: @player).fetch(unsold.card_id)

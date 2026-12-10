@@ -1,10 +1,13 @@
 require "test_helper"
+require_relative "../../app/domains/catalog/test/support/catalog_sets"
 
 # SetLabel: a set's name from its kind and params, per locale, and a card's
 # genre from its main theme.
 class SetLabelTest < ActiveSupport::TestCase
+  include CatalogSets
+
   def label(kind, params, locale)
-    I18n.with_locale(locale) { SetLabel.for(Catalog::Set.new(kind:, key: "k", params:)) }
+    I18n.with_locale(locale) { SetLabel.for(unsaved_set(kind:, key: "k", params:)) }
   end
 
   test "a theme set is its theme's name in the locale" do
@@ -34,7 +37,7 @@ class SetLabelTest < ActiveSupport::TestCase
   end
 
   test "a hall of fame set without its key is refused" do
-    assert_raises(ArgumentError) { SetLabel.for(Catalog::Set.new(kind: "hall_of_fame", key: "k", params: {})) }
+    assert_raises(ArgumentError) { SetLabel.for(unsaved_set(kind: "hall_of_fame", key: "k", params: {})) }
   end
 
   test "the UFOs are named in the locale" do
@@ -57,17 +60,17 @@ class SetLabelTest < ActiveSupport::TestCase
   end
 
   test "a theme set without theme is refused" do
-    assert_raises(ArgumentError) { SetLabel.for(Catalog::Set.new(kind: "theme", key: "k", params: {})) }
+    assert_raises(ArgumentError) { SetLabel.for(unsaved_set(kind: "theme", key: "k", params: {})) }
   end
 
   test "a set of unknown kind is refused" do
-    set = Catalog::Set.new(key: "k", params: {})
+    set = unsaved_set(key: "k", params: {})
     set.define_singleton_method(:kind) { "nope" }
     assert_raises(ArgumentError) { SetLabel.for(set) }
   end
 
   test "a set whose params are nil is refused, not a NoMethodError" do
-    assert_raises(ArgumentError) { SetLabel.for(Catalog::Set.new(kind: "theme", key: "k", params: nil)) }
-    assert_raises(ArgumentError) { SetLabel.for(Catalog::Set.new(kind: "hall_of_fame", key: "k", params: nil)) }
+    assert_raises(ArgumentError) { SetLabel.for(unsaved_set(kind: "theme", key: "k", params: nil)) }
+    assert_raises(ArgumentError) { SetLabel.for(unsaved_set(kind: "hall_of_fame", key: "k", params: nil)) }
   end
 end

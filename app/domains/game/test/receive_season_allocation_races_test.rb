@@ -3,6 +3,9 @@ require "support/catalog_seeds"
 require "support/game_packs"
 require "support/holdings"
 require "support/lock_races"
+require_relative "../../catalog/test/support/season_records"
+require_relative "../../catalog/test/support/catalog_sets"
+require_relative "../../catalog/test/support/card_seasons"
 
 # The allocation of a newly published season, received by an opening and by an
 # accepted trade of the same player at once: whichever runs first receives
@@ -15,6 +18,9 @@ class Game::ReceiveSeasonAllocationRacesTest < ActiveSupport::TestCase
   include CatalogSeeds
   include GamePacks
   include LockRaces
+  include SeasonRecords
+  include CatalogSets
+  include CardSeasons
 
   self.use_transactional_tests = false
 
@@ -30,11 +36,9 @@ class Game::ReceiveSeasonAllocationRacesTest < ActiveSupport::TestCase
     @alice = accounts_players(:player)
     @bob = accounts_players(:moderator)
     @common, @uncommon, @rare, @portal, @legendary = fixture_tier_ids
-    @season_two = Catalog::Season.create!(status: :published, number: 2, published_at: Time.current)
+    @season_two = published_season!(number: 2)
     @cards_two = season_two_cards
-    @set = Catalog::Set.insert_all!([ { season_id: @season_two.id, kind: "theme", key: "roguelike", params: { "theme" => "roguelike" } } ], returning: :id).rows.flatten.sole
-    Catalog::SetMembership.insert_all!(@cards_two.each_with_index.map { |id, index| { set_id: @set, card_season_id: id, position: index + 1 } })
-    Catalog::SetTier.insert_all!({ novice: 1, apprentice: 2, adept: 3, complete: 5 }.map { |tier, required| { set_id: @set, tier: tier.to_s, required: } })
+    @set = insert_set(@cards_two, { novice: 1, apprentice: 2, adept: 3, complete: 5 }, season: @season_two)
     [ @common, @uncommon, @rare ].each { hold(@alice, it) }
     hold(@alice, @portal)
     hold(@bob, @legendary)
@@ -54,11 +58,7 @@ class Game::ReceiveSeasonAllocationRacesTest < ActiveSupport::TestCase
     Game::FirstDiscovery.where(pack_id: Game::Pack.where(player_id: players).select(:id)).delete_all
     [ Game::Holding, Game::FeedEntry, Game::WeeklyContribution, Game::Fortune, Game::SetTier, Game::Pack ].each { |model| model.where(player_id: players).delete_all }
     Game::PlayerState.where(player_id: players).update_all(allocation_received_season: 1, allocation_seen_season: 1)
-    Catalog::SetMembership.where(set_id: @set).delete_all
-    Catalog::SetTier.where(set_id: @set).delete_all
-    Catalog::Set.where(id: @set).delete_all
-    Catalog::CardSeason.where(season_id: @season_two.id).delete_all
-    Catalog::Season.where(id: @season_two.id).delete_all
+    delete_season_and_set!(season_id: @season_two.id, set_id: @set)
     streams = players.map { |id| Game::Operation.stream_name(id) }
     connection = ActiveRecord::Base.connection
     event_ids = connection.select_values(ActiveRecord::Base.sanitize_sql_array([ "SELECT event_id FROM event_store_events_in_streams WHERE stream IN (?)", streams ]))
@@ -71,7 +71,7 @@ class Game::ReceiveSeasonAllocationRacesTest < ActiveSupport::TestCase
       one = catalog_card_seasons(name)
       { card_id: one.card_id, season_id: @season_two.id, prestige_score: one.prestige_score, rating: one.rating, rarity: one.rarity, number: one.number }
     end
-    Catalog::CardSeason.insert_all!(rows, returning: :id).rows.flatten
+    insert_card_seasons!(rows)
   end
 
   def received(player) = Rails.configuration.event_store.read.stream(Game::Operation.stream_name(player.id)).of_type([ Game::SeasonAllocationReceived ]).count
@@ -83,8 +83,8 @@ class Game::ReceiveSeasonAllocationRacesTest < ActiveSupport::TestCase
     trade = Game::ProposeTrade.new.call(player: @alice, recipient: @bob, offer: { @portal => 1 }, request: { @legendary => 1 }).value!
 
     results = together(
-      -> { Game::OpenPack.new.call(player: Accounts::Player.find(@alice.id)) },
-      -> { Game::AcceptTrade.new.call(player: Accounts::Player.find(@bob.id), trade_id: trade.id, revision: trade.revision) }
+      -> { Game::OpenPack.new.call(player: Accounts::PlayerById.call(@alice.id)) },
+      -> { Game::AcceptTrade.new.call(player: Accounts::PlayerById.call(@bob.id), trade_id: trade.id, revision: trade.revision) }
     )
 
     assert results.all?(&:success?), results.inspect
@@ -99,8 +99,8 @@ class Game::ReceiveSeasonAllocationRacesTest < ActiveSupport::TestCase
     2.times { create_pack(@alice, cards: Array.new(Game::Pack::SIZE, @portal), season: @season_two) }
 
     results = together(
-      -> { Game::OpenPack.new.call(player: Accounts::Player.find(@alice.id)) },
-      -> { Game::OpenPack.new.call(player: Accounts::Player.find(@alice.id)) }
+      -> { Game::OpenPack.new.call(player: Accounts::PlayerById.call(@alice.id)) },
+      -> { Game::OpenPack.new.call(player: Accounts::PlayerById.call(@alice.id)) }
     )
 
     assert results.all?(&:success?), results.inspect
@@ -111,8 +111,8 @@ class Game::ReceiveSeasonAllocationRacesTest < ActiveSupport::TestCase
 
   test "two receipts of the same player at once publish the allocation once" do
     results = together(
-      -> { Game::ReceiveSeasonAllocation.new.call(player: Accounts::Player.find(@alice.id)) },
-      -> { Game::ReceiveSeasonAllocation.new.call(player: Accounts::Player.find(@alice.id)) }
+      -> { Game::ReceiveSeasonAllocation.new.call(player: Accounts::PlayerById.call(@alice.id)) },
+      -> { Game::ReceiveSeasonAllocation.new.call(player: Accounts::PlayerById.call(@alice.id)) }
     )
 
     assert results.all?(&:success?), results.inspect

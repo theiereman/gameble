@@ -1,8 +1,10 @@
 require "test_helper"
 require "support/game_packs"
+require_relative "../../accounts/test/support/player_records"
 
 class Game::RecordRevealTest < ActiveSupport::TestCase
   include GamePacks
+  include PlayerRecords
 
   setup do
     @player = accounts_players(:player)
@@ -124,7 +126,7 @@ class Game::RecordRevealConcurrencyTest < ActiveSupport::TestCase
       Thread.new do
         ActiveRecord::Base.connection_pool.with_connection do
           gate.pop
-          Game::RecordReveal.new.call(player: Accounts::Player.find(@player.id), token: @pack.token, mode:)
+          Game::RecordReveal.new.call(player: Accounts::PlayerById.call(@player.id), token: @pack.token, mode:)
         end
       end
     end

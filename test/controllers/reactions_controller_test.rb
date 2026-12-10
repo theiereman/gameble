@@ -20,7 +20,7 @@ class ReactionsControllerTest < ActionDispatch::IntegrationTest
 
   def reaction_path(entry = @entry, locale: :en) = feed_entry_reaction_path(locale:, token: entry.token)
 
-  def reactions = Game::FeedReaction.where(feed_entry_id: @entry.id)
+  def reactions = reaction_rows(@entry)
 
   def bar(token = @entry.token) = css_select("turbo-stream[action=replace][target=reactions-#{token}] template").first
 

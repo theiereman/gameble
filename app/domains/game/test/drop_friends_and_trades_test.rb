@@ -1,11 +1,13 @@
 require "test_helper"
 require "support/rake_tasks"
 require "support/holdings"
+require_relative "../../accounts/test/support/player_records"
 
 class Game::DropFriendsAndTradesTest < ActiveSupport::TestCase
   include Holdings
   include ActiveJob::TestHelper
   include RakeTasks
+  include PlayerRecords
 
   setup do
     @alice = accounts_players(:player)
@@ -83,7 +85,7 @@ class Game::DropFriendsAndTradesTest < ActiveSupport::TestCase
   end
 
   test "the player's invitations go in both directions, whatever their status; the others' stay" do
-    stranger = Accounts::Player.create!(steam_id: "76561197960299001", persona_name: "Sam")
+    stranger = create_player(steam_id: "76561197960299001", persona_name: "Sam")
     sent = invite(@bob, stranger)
     received = invite(stranger, @bob)
     accepted = invite(@carol, @bob, status: "accepted")
@@ -121,7 +123,7 @@ class Game::DropFriendsAndTradesTest < ActiveSupport::TestCase
 
   test "only a saved player is accepted" do
     assert_equal Dry::Monads::Failure(:player_required), Game::DropFriendsAndTrades.new.call(player: nil)
-    assert_equal Dry::Monads::Failure(:player_required), Game::DropFriendsAndTrades.new.call(player: Accounts::Player.new)
+    assert_equal Dry::Monads::Failure(:player_required), Game::DropFriendsAndTrades.new.call(player: unsaved_player)
   end
 
   test "the sweep cuts off players banned from the console and deleted before, and leaves the others" do

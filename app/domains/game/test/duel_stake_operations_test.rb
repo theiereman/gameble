@@ -16,7 +16,7 @@ class Game::DuelStakeOperationsTest < ActiveSupport::TestCase
     @hugo = accounts_players(:moderator)
     shooting_deck(@lea, values: Array.new(8) { |index| [ index + 3, 2 ] })
     shooting_deck(@hugo)
-    befriend(@lea, @hugo)
+    befriend_online(@lea, @hugo)
     @mine = catalog_card_seasons(:portal_one).id
     @theirs = catalog_card_seasons(:rare_card_one).id
     @lea_holding = hold(@lea, @mine, 3)
@@ -53,7 +53,7 @@ class Game::DuelStakeOperationsTest < ActiveSupport::TestCase
   test "a staked copy cannot be traded, only the free ones can" do
     proposed.value!
     other = accounts_players(:administrator)
-    befriend(@lea, other)
+    befriend_online(@lea, other)
     hold(other, @theirs, 1)
 
     result = Game::ProposeTrade.new.call(player: @lea, recipient: other, offer: { @mine => 2 }, request: { @theirs => 1 })
@@ -63,7 +63,7 @@ class Game::DuelStakeOperationsTest < ActiveSupport::TestCase
 
   test "a copy already staked in another trade duel cannot be staked again" do
     other = accounts_players(:administrator)
-    befriend(@lea, other)
+    befriend_online(@lea, other)
     hold(other, @theirs, 1)
     second = Game::ProposeTrade.new.call(player: other, recipient: @lea, offer: { @theirs => 1 }, request: { @mine => 2 }).value!
     proposed.value!

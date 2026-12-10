@@ -1,15 +1,19 @@
 require "test_helper"
 require_relative "../support/steam_sign_in"
+require_relative "../../app/domains/game/test/support/achievement_records"
+require_relative "../../app/domains/game/test/support/player_states"
 
 class ProfileAvatarsControllerTest < ActionDispatch::IntegrationTest
   include SteamSignIn
+  include AchievementRecords
+  include PlayerStates
 
   setup do
     @player = accounts_players(:player)
-    Game::AchievementUnlock.record(@player.id, "first_booster", Time.current)
+    record_achievement!(@player, "first_booster", claimed: true)
   end
 
-  def stored = Game::PlayerState.where(player_id: @player.id).pick(:active_avatar)
+  def stored = player_state_values(@player, :active_avatar)
 
   test "a visitor is sent to sign in" do
     patch personalization_avatar_path(locale: :en), params: { avatar: "novice" }

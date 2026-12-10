@@ -103,7 +103,7 @@ class FeedReactionsTest < ApplicationSystemTestCase
 
     assert_equal scrolled, scroll_y
     assert not_reloaded?
-    assert_empty Game::FeedReaction.all
+    assert_empty reactions_made
 
     page.execute_script("window.scrollTo(0, 0)")
 

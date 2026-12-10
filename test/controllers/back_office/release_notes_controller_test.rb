@@ -3,6 +3,7 @@ require_relative "../../support/hidden_back_office"
 require_relative "../../support/steam_sign_in"
 require_relative "../../support/running_release"
 require_relative "../../support/claude_writer_stubs"
+require_relative "../../../app/domains/accounts/test/support/release_note_stubs"
 
 module BackOffice
   # The release notes of the back-office, administrators only: one per
@@ -14,15 +15,15 @@ module BackOffice
     include RunningRelease
     include ClaudeWriterStubs
     include ActiveJob::TestHelper
+    include ReleaseNoteStubs
 
     setup do
       @administrator = accounts_players(:administrator)
       @stubs = Faraday::Adapter::Test::Stubs.new
-      @adapter_was = Accounts::GithubReleaseChanges.connection_adapter
-      Accounts::GithubReleaseChanges.connection_adapter = [ :test, @stubs ]
+      @adapter_was = swap_release_changes_adapter([ :test, @stubs ])
     end
 
-    teardown { Accounts::GithubReleaseChanges.connection_adapter = @adapter_was }
+    teardown { swap_release_changes_adapter(@adapter_was) }
 
     def stub_github(tags:, range:, subjects:)
       json = { "Content-Type" => "application/json" }
@@ -76,7 +77,7 @@ module BackOffice
       post back_office_release_notes_path(locale: :en), params: { version: "v1.3.0" }
       note = Accounts::ReleaseNotes.by_version("v1.3.0")
 
-      assert_no_difference -> { Accounts::ReleaseNote.count } do
+      assert_no_difference -> { release_note_count } do
         post back_office_release_notes_path(locale: :en), params: { version: "v1.3.0" }
       end
       assert_redirected_to "/en/back-office/release-notes/#{note.token}/edit"

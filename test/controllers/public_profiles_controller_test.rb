@@ -4,6 +4,12 @@ require_relative "../support/game_packs"
 require_relative "../support/game_sets"
 require_relative "../support/library_requests"
 require_relative "../support/steam_sign_in"
+require_relative "../../app/domains/catalog/test/support/catalog_sets"
+require_relative "../../app/domains/accounts/test/support/player_records"
+require_relative "../../app/domains/game/test/support/game_trades"
+require_relative "../../app/domains/game/test/support/discoveries"
+require_relative "../../app/domains/game/test/support/achievement_records"
+require_relative "../../app/domains/catalog/test/support/card_seasons"
 
 class PublicProfilesControllerTest < ActionDispatch::IntegrationTest
   include CatalogSeeds
@@ -11,6 +17,12 @@ class PublicProfilesControllerTest < ActionDispatch::IntegrationTest
   include GameSets
   include LibraryRequests
   include SteamSignIn
+  include CatalogSets
+  include PlayerRecords
+  include GameTrades
+  include Discoveries
+  include AchievementRecords
+  include CardSeasons
 
   setup do
     @owner = accounts_players(:player)
@@ -29,9 +41,9 @@ class PublicProfilesControllerTest < ActionDispatch::IntegrationTest
     css_select(".profile-sets.set-tiles > li > a.set-tile").map { [ it.at_css(".set-tile__name").text, it.at_css(".set-tile__count").text, it["href"] ] }
   end
 
-  def card_total(season) = Catalog::CardSeason.where(season_id: season.id).where.not(rarity: nil).count
+  def card_total(season) = Catalog::CardSeasonFacts.call.where(season_id: season.id).where.not(rarity: nil).count(:all)
 
-  def unlock(key, at) = Game::AchievementUnlock.create!(player_id: @owner.id, achievement: key, unlocked_at: at, claimed_at: at)
+  def unlock(key, at) = claim_achievement_straight!(@owner, key, at:)
 
   def written_statements(&request)
     statements = []
@@ -51,14 +63,14 @@ class PublicProfilesControllerTest < ActionDispatch::IntegrationTest
   def open_packs(season, count)
     card = set_members(season, "rpg").first
     count.times do
-      Game::Pack.create!(player_id: @owner.id, kind: :regular, season_id: season.id, card_season_ids: Array.new(Game::Pack::SIZE, card),
+      create_pack_row!(player_id: @owner.id, kind: :regular, season_id: season.id, card_season_ids: Array.new(Game::PackRules.call.size, card),
         available_at: 1.hour.ago, opened_at: 1.hour.ago)
     end
   end
 
   def conclude_trade_with(partner)
     low, high = [ @owner.id, partner.id ].minmax
-    Game::Trade.create!(low_player_id: low, high_player_id: high, proposer_id: partner.id, recipient_id: @owner.id, status: "accepted",
+    create_trade_row!(partner, @owner, status: "accepted",
       proposed_at: 1.day.ago, expires_at: 6.days.from_now)
   end
 
@@ -68,7 +80,7 @@ class PublicProfilesControllerTest < ActionDispatch::IntegrationTest
     @owner.update_columns(created_at: Time.zone.local(2026, 3, 14, 12))
     { "first_booster" => 5, "first_epic" => 4, "first_complete_set" => 1, "boosters_10" => 2, "first_trade" => 3 }.each { |key, days| unlock(key, days.days.ago) }
     open_packs(season, 2)
-    Game::FirstDiscovery.create!(card_season_id: set_members(season, "pirates").first, player_id: @owner.id, discovered_at: Time.current)
+    discover!(@owner, set_members(season, "pirates").first, Time.current)
     conclude_trade_with(accounts_players(:moderator))
 
     written = written_statements { get brother_path(locale: :en, token: @owner.token) }
@@ -86,7 +98,7 @@ class PublicProfilesControllerTest < ActionDispatch::IntegrationTest
     assert_select ".profile-band__identity > button.button--secondary.button--small[type=button][disabled][aria-label=?]", "Trade with Gabe the Brave",
       text: "TRADE"
     assert_select ".profile-band [aria-haspopup], .profile-band a", false
-    assert_equal [ [ "Cards", "11/#{card_total(season)}" ], [ "Complete sets", "1" ], [ "Achievements", "5/#{Game::Achievements.offered.size}" ] ], keys
+    assert_equal [ [ "Cards", "11/#{card_total(season)}" ], [ "Complete sets", "1" ], [ "Achievements", "5/#{offered_achievement_count}" ] ], keys
 
     assert_select "section.profile-stats[aria-label=Statistics]"
     rarities = figures(".profile-stats__grid--rarities")
@@ -97,7 +109,7 @@ class PublicProfilesControllerTest < ActionDispatch::IntegrationTest
       figures(".profile-stats__grid:not(.profile-stats__grid--rarities):not(.profile-stats__grid--duels)")
 
     assert_equal [ "Showcase", "Fortune", "Achievements", "Sets" ], css_select("h2").map(&:text)
-    assert_select ".profile-section:has(#profile-achievements-heading) .achievements__head .visually-hidden", "5 achievements earned out of #{Game::Achievements.offered.size}"
+    assert_select ".profile-section:has(#profile-achievements-heading) .achievements__head .visually-hidden", "5 achievements earned out of #{offered_achievement_count}"
     assert_select ".profile-section:has(#profile-achievements-heading) .achievements__head .achievements__segment--lit", 5
     assert_select ".profile-section__label", "Latest earned"
     assert_equal [ "File Closed in Full", "Probation Period Completed", "Approved Mutual Assistance", "Noted Above Expectations" ],
@@ -162,8 +174,8 @@ class PublicProfilesControllerTest < ActionDispatch::IntegrationTest
   test "an owner with more started sets than the profile shows: the most complete ones, under a count of them all" do
     season = publish_sets_draft
     hold_started_sets(season)
-    held = Game::Holding.where(player_id: @owner.id).pluck(:card_season_id)
-    unheld = Catalog::CardSeason.where(season_id: season.id).where.not(id: held).order(:id).ids
+    held = held_card_season_ids(@owner)
+    unheld = Catalog::CardSeasonFacts.call.where(season_id: season.id).where.not(id: held).order(:id).ids
     17.times { insert_set([ held.first, *unheld.first(2) ], {}, kind: "franchise", key: "third-#{it}", params: { "franchise" => "Third #{it}" }, season:) }
 
     get brother_path(locale: :en, token: @owner.token)
@@ -179,9 +191,9 @@ class PublicProfilesControllerTest < ActionDispatch::IntegrationTest
     get brother_path(locale: :en, token: @owner.token)
 
     assert_response :success
-    assert_equal [ [ "Cards", "0/#{card_total(season)}" ], [ "Complete sets", "0" ], [ "Achievements", "0/#{Game::Achievements.offered.size}" ] ], keys
+    assert_equal [ [ "Cards", "0/#{card_total(season)}" ], [ "Complete sets", "0" ], [ "Achievements", "0/#{offered_achievement_count}" ] ], keys
     assert_equal [ 0 ] * 5, figures(".profile-stats__grid--rarities").map { it.last.to_i }
-    assert_select ".achievements__segment", Game::Achievements.offered.size
+    assert_select ".achievements__segment", offered_achievement_count
     assert_select ".achievements__segment--lit", false
     assert_select ".profile-section__label, .profile-achievements", false
     assert_select ".profile-section__aside", "0 sets started"
@@ -195,7 +207,7 @@ class PublicProfilesControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select ".profile__no-season", "No season of cards is published yet."
-    assert_equal [ [ "Cards", "0" ], [ "Complete sets", "0" ], [ "Achievements", "0/#{Game::Achievements.offered.size}" ] ], keys
+    assert_equal [ [ "Cards", "0" ], [ "Complete sets", "0" ], [ "Achievements", "0/#{offered_achievement_count}" ] ], keys
     assert_select ".profile-stats, .profile-section", false
   end
 
@@ -224,7 +236,7 @@ class PublicProfilesControllerTest < ActionDispatch::IntegrationTest
     assert_select ".top-bar__end .collection-status", false
     assert_select ".profile-band, .collection-kind, .collection-sets", false
     assert_select "[style]", false
-    slugs = Catalog::CardSeason.where(id: members).includes(:card).index_by(&:id).transform_values { it.card.slug }
+    slugs = Catalog::CardSeasonFacts.call.where(id: members).includes(:card).index_by(&:id).transform_values { it.card.slug }
     assert_equal members.map { "/en/cards/#{slugs.fetch(it)}/seasons/#{season.number}?brother=#{@owner.token}&set_key=horror&set_kind=theme" },
       css_select(".set-album__grid > li > a.card-link").map { it["href"] }
   end
@@ -257,9 +269,9 @@ class PublicProfilesControllerTest < ActionDispatch::IntegrationTest
   test "an owner's album shows their earlier editions and their copies of every edition" do
     season = publish_sets_draft
     members = set_members(season, "pirates")
-    older = Catalog::CardSeason.find(members[1])
-    earlier = Catalog::CardSeason.insert_all!([ { card_id: older.card_id, season_id: catalog_seasons(:one).id, prestige_score: 0.5, rating: 80.0,
-      rarity: Catalog::Rarity::TIERS.key(:legendary), number: 900 } ], returning: :id).rows.flatten.sole
+    older = Catalog::CardSeasonFacts.call.find(members[1])
+    earlier = insert_card_season!(card_id: older.card_id, season_id: catalog_seasons(:one).id, prestige_score: 0.5, rating: 80.0,
+      rarity: Catalog::Rarity::TIERS.key(:legendary), number: 900)
     hold(@owner, earlier, 1)
     hold(@owner, members[1], 2)
 
@@ -339,7 +351,7 @@ class PublicProfilesControllerTest < ActionDispatch::IntegrationTest
 
   test "a visitor opens an owner's whole collection: the owner's holdings, the cards they lack faded, read-only" do
     season = publish_sets_draft
-    held = Catalog::CardSeason.where(season_id: season.id).order(:number, :id).first(3).map(&:id)
+    held = Catalog::CardSeasonFacts.call.where(season_id: season.id).order(:number, :id).first(3).map(&:id)
     hold(@owner, held[0], 2, gained_at: 1.minute.ago)
     hold(@owner, held[1], 1, gained_at: 1.minute.ago)
 
@@ -369,7 +381,7 @@ class PublicProfilesControllerTest < ActionDispatch::IntegrationTest
 
   test "the grid follows the owner's holdings, never the signed-in viewer's" do
     season = publish_sets_draft
-    cards = Catalog::CardSeason.where(season_id: season.id).order(:number, :id).first(2).map(&:id)
+    cards = Catalog::CardSeasonFacts.call.where(season_id: season.id).order(:number, :id).first(2).map(&:id)
     viewer = accounts_players(:moderator)
     hold(viewer, cards[0], 3)
     hold(@owner, cards[1], 1)
@@ -383,7 +395,7 @@ class PublicProfilesControllerTest < ActionDispatch::IntegrationTest
 
   test "the states owned, missing and duplicates narrow the owner's grid; new is ignored" do
     season = publish_sets_draft
-    cards = Catalog::CardSeason.where(season_id: season.id).order(:number, :id).first(3).map(&:id)
+    cards = Catalog::CardSeasonFacts.call.where(season_id: season.id).order(:number, :id).first(3).map(&:id)
     hold(@owner, cards[0], 2, gained_at: 1.minute.ago)
     hold(@owner, cards[1], 1, gained_at: 1.minute.ago)
 
@@ -537,7 +549,7 @@ class PublicProfilesControllerTest < ActionDispatch::IntegrationTest
 
   test "a private or friends-only owner is the unavailable page for a visitor and a stranger, not for the owner" do
     publish_sets_draft
-    stranger = Accounts::Player.create!(steam_id: "76561197960390101")
+    stranger = create_player(steam_id: "76561197960390101")
     get brother_path(locale: :en, token: "A" * 24)
     unknown = css_select("main").to_html
 
@@ -566,8 +578,8 @@ class PublicProfilesControllerTest < ActionDispatch::IntegrationTest
 
   test "a friends-only owner is shown to a friend, a private one is not" do
     publish_sets_draft
-    friend = Accounts::Player.create!(steam_id: "76561197960390102")
-    Game::Friendship.create!(low_player_id: [ @owner.id, friend.id ].min, high_player_id: [ @owner.id, friend.id ].max)
+    friend = create_player(steam_id: "76561197960390102")
+    make_friends(@owner, friend)
     @owner.update!(visibility: "friends_only")
     sign_in(friend)
 
@@ -646,13 +658,13 @@ class PublicProfilesControllerTest < ActionDispatch::IntegrationTest
     assert_select "title", "Joueur #{code}"
     assert_select "h1", "Joueur #{code}"
     assert_select ".profile-band__since", "Membre depuis mars 2026"
-    assert_equal [ [ "Cartes", "0/#{card_total(season)}" ], [ "Sets complets", "0" ], [ "Succès", "0/#{Game::Achievements.offered.size}" ] ], keys
+    assert_equal [ [ "Cartes", "0/#{card_total(season)}" ], [ "Sets complets", "0" ], [ "Succès", "0/#{offered_achievement_count}" ] ], keys
     assert_select "section.profile-stats[aria-label=Statistiques]"
     assert_equal [ "Raretés", "Activité", "Duels" ], css_select(".profile-stats__kicker").map(&:text)
     assert_equal [ "Capsules ouvertes", "Premières découvertes", "Échanges conclus" ],
       figures(".profile-stats__grid:not(.profile-stats__grid--rarities):not(.profile-stats__grid--duels)").map(&:first)
     assert_equal [ "Fortune", "Succès", "Sets" ], css_select("h2").map(&:text)
-    assert_select ".profile-section:has(#profile-achievements-heading) .achievements__head .visually-hidden", "0 succès obtenu sur #{Game::Achievements.offered.size}"
+    assert_select ".profile-section:has(#profile-achievements-heading) .achievements__head .visually-hidden", "0 succès obtenu sur #{offered_achievement_count}"
     assert_select ".profile-section__aside", "0 set entamé"
 
     set_members(season, "pirates").each { |id| hold(@owner, id, 1) }
@@ -712,7 +724,7 @@ class PublicProfilesControllerTest < ActionDispatch::IntegrationTest
   test "no database id, no Steam id; the token only in URLs" do
     season = publish_sets_draft
     hold(@owner, set_members(season, "rpg").first, 2)
-    ids = [ @owner.id ] + Catalog::Set.where(season_id: season.id).ids + Catalog::CardSeason.where(season_id: season.id).ids
+    ids = [ @owner.id ] + Catalog::SetFacts.call.where(season_id: season.id).ids + Catalog::CardSeasonFacts.call.where(season_id: season.id).ids
 
     [ brother_path(locale: :en, token: @owner.token), brother_set_path(locale: :en, token: @owner.token, kind: "theme", key: "rpg") ].each do |path|
       get path
@@ -761,7 +773,7 @@ class PublicProfilesControllerTest < ActionDispatch::IntegrationTest
     assert_request_queries(40) { get brother_path(locale: :en, token: @owner.token) }
 
     # The chosen cards' views, however many.
-    held = Game::Holding.where(player_id: @owner.id).limit(Game::ChosenShowcase::SIZE).pluck(:card_season_id)
+    held = held_card_season_ids(@owner, limit: Game::ChosenShowcase::SIZE)
     held.each { Game::AddToShowcase.new.call(player: @owner, card_season_id: it).value! }
     assert_request_queries(39) { get brother_path(locale: :en, token: @owner.token) }
     assert_select ".profile-stage .card", held.size
@@ -776,8 +788,8 @@ class PublicProfilesControllerTest < ActionDispatch::IntegrationTest
   test "the summary counts every edition: a game gone from the season, and a set completed through an earlier edition of a member" do
     season = publish_sets_draft
     pirates = set_members(season, "pirates")
-    earlier = Catalog::CardSeason.insert_all!([ { card_id: Catalog::CardSeason.find(pirates.first).card_id, season_id: catalog_seasons(:one).id,
-      prestige_score: 0.5, rating: 90, rarity: "rare", number: 900 } ], returning: :id).rows.flatten.sole
+    earlier = insert_card_season!(card_id: Catalog::CardSeasonFacts.call.find(pirates.first).card_id, season_id: catalog_seasons(:one).id,
+      prestige_score: 0.5, rating: 90, rarity: "rare", number: 900)
     hold(@owner, earlier, 1)
     pirates.drop(1).each { hold(@owner, it, 1) }
     hold(@owner, catalog_card_seasons(:portal_one).id, 2)
@@ -789,7 +801,7 @@ class PublicProfilesControllerTest < ActionDispatch::IntegrationTest
 
   test "the card count stops at the season's total when older editions add games" do
     season = publish_sets_draft
-    Catalog::CardSeason.where(season_id: season.id).where.not(rarity: nil).pluck(:id).each { hold(@owner, it, 1) }
+    Catalog::CardSeasonFacts.call.where(season_id: season.id).where.not(rarity: nil).pluck(:id).each { hold(@owner, it, 1) }
     hold(@owner, catalog_card_seasons(:portal_one).id, 1)
 
     get brother_path(locale: :en, token: @owner.token)
@@ -822,7 +834,7 @@ class PublicProfilesControllerTest < ActionDispatch::IntegrationTest
     cards = set_members(season, "pirates").first(3)
     cards.each { hold(@owner, it, 1) }
     [ cards[2], cards[0], cards[1] ].each { Game::AddToShowcase.new.call(player: @owner, card_season_id: it).value! }
-    slugs = Catalog::CardSeason.where(id: cards).includes(:card).to_h { [ it.id, it.card.slug ] }
+    slugs = Catalog::CardSeasonFacts.call.where(id: cards).includes(:card).to_h { [ it.id, it.card.slug ] }
 
     written = written_statements { get brother_path(locale: :fr, token: @owner.token) }
 
@@ -916,7 +928,7 @@ class PublicProfilesControllerTest < ActionDispatch::IntegrationTest
 
   test "no one but the owner can drag or edit the showcase: not another player, not staff, not a visitor" do
     choose_three
-    stranger = Accounts::Player.create!(steam_id: "76561197960390188")
+    stranger = create_player(steam_id: "76561197960390188")
     owner_only = ".profile-stage a[href$='/me/showcase'], [data-controller=stage-order], [data-stage-order-target]"
 
     get brother_path(locale: :en, token: @owner.token)

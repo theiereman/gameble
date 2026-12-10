@@ -1,5 +1,11 @@
+require_relative "shooting_duels"
+require_relative "live_duels"
+
 module ChallengeScenario
   extend ActiveSupport::Concern
+
+  include ShootingDuels
+  include LiveDuels
 
   included do
     setup do
@@ -8,7 +14,7 @@ module ChallengeScenario
       @hugo = accounts_players(:moderator)
       shooting_deck(@lea, values: Array.new(8) { |index| [ index + 3, 2 ] }, name: "Lea deck")
       shooting_deck(@hugo, name: "Hugo deck")
-      befriend(@lea, @hugo)
+      befriend_online(@lea, @hugo)
     end
   end
 

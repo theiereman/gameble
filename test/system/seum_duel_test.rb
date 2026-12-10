@@ -8,14 +8,13 @@ class SeumDuelTest < ApplicationSystemTestCase
   include SteamSignIn
   include LiveDuels
   include ShootingDuels
-  include Holdings
 
   setup do
     @lea = accounts_players(:player)
     @hugo = accounts_players(:moderator)
     shooting_deck(@lea)
     shooting_deck(@hugo)
-    befriend(@lea, @hugo)
+    befriend_online(@lea, @hugo)
     Game::DuelSeum.create!(player_id: @lea.id, opponent_id: @hugo.id, notches: 3)
   end
 

@@ -4,6 +4,7 @@ require "support/game_trades"
 require "support/game_sets"
 require "support/catalog_seeds"
 require "support/feed_scenario"
+require_relative "support/feed_entries"
 
 class Game::FeedTest < ActiveSupport::TestCase
   include GamePacks
@@ -11,6 +12,7 @@ class Game::FeedTest < ActiveSupport::TestCase
   include GameSets
   include CatalogSeeds
   include FeedScenario
+  include FeedEntries
 
   def trade_cards(proposer, recipient, offer: { fixture_tier_ids[3] => 1 }, request: { fixture_tier_ids[2] => 1 })
     conclude_trade(proposer, recipient, offer:, request:)
@@ -33,7 +35,7 @@ class Game::FeedTest < ActiveSupport::TestCase
 
     pack = open_pack(@player, [ common, epic, rare, legendary, common ])
 
-    assert_equal [ [ 1, true, 4 ], [ 3, true, 5 ] ], entries
+    assert_equal [ [ 1, true, 4 ], [ 3, true, 5 ] ], card_feed_entries
     assert_equal [ pack.id ], Game::FeedEntry.where(kind: "pull").pluck(:pack_id).uniq
     assert_equal [ @player.id ], Game::FeedEntry.pluck(:player_id).uniq
   end
@@ -43,7 +45,7 @@ class Game::FeedTest < ActiveSupport::TestCase
 
     open_pack(@player, [ common, rare, uncommon, rare, common ])
 
-    assert_equal [ [ 1, false, 3 ] ], entries
+    assert_equal [ [ 1, false, 3 ] ], card_feed_entries
   end
 
   test "the same event handled twice adds nothing and never fails" do
@@ -319,7 +321,7 @@ class Game::FeedTest < ActiveSupport::TestCase
 
     open_pack(@player, [ fixture_tier_ids[0] ] * 5)
 
-    assert_empty set_entries
+    assert_empty set_feed_entries
   end
 
   test "a completion is one set entry at the opening's time, counting the other tiers the opening reached" do
@@ -330,7 +332,7 @@ class Game::FeedTest < ActiveSupport::TestCase
 
     pack = open_pack(@player, members)
 
-    entry = set_entries.sole
+    entry = set_feed_entries.sole
     assert_equal [ @player.id, franchise, "complete", 10, true, nil, nil, nil, nil ], set_values(entry)
     assert_equal pack.opened_at, entry.occurred_at
     assert_equal [ "set" ], Game::FeedEntries.call(nil).reject(&:filler).map { it.entry.kind }
@@ -344,7 +346,7 @@ class Game::FeedTest < ActiveSupport::TestCase
 
     open_pack(@player, [ common, *unheld ])
 
-    assert_equal [ [ first, "complete", 2 ] ], set_entries.pluck(:set_id, :tier, :set_count)
+    assert_equal [ [ first, "complete", 2 ] ], set_feed_entries.pluck(:set_id, :tier, :set_count)
   end
 
   test "each opening that completes a set is its own set entry" do
@@ -356,7 +358,7 @@ class Game::FeedTest < ActiveSupport::TestCase
 
     open_pack(@player, [ uncommon ] * 5)
 
-    assert_equal [ [ first, "complete" ], [ second, "complete" ] ], set_entries.pluck(:set_id, :tier)
+    assert_equal [ [ first, "complete" ], [ second, "complete" ] ], set_feed_entries.pluck(:set_id, :tier)
   end
 
   test "a completion event handled again adds no row, changes nothing and publishes nothing" do
@@ -366,7 +368,7 @@ class Game::FeedTest < ActiveSupport::TestCase
     events = game_events(@player, Game::SetCompleted)
     assert_equal 1, events.size
 
-    assert_no_changes -> { [ set_entries.map(&:attributes), game_events(@player).size ] } do
+    assert_no_changes -> { [ set_feed_entries.map(&:attributes), game_events(@player).size ] } do
       events.each { Game::Handlers::SetTierFeed.call(it) }
     end
   end
@@ -379,8 +381,8 @@ class Game::FeedTest < ActiveSupport::TestCase
 
     conclude_trade(@player, @other, offer: { common => 1 }, request: { uncommon => 1 })
 
-    assert_equal [ [ @player.id, horror, "complete", 1 ] ], set_entries.pluck(:player_id, :set_id, :tier, :set_count)
-    assert_equal [ nil ], set_entries.pluck(:trade_id).uniq
+    assert_equal [ [ @player.id, horror, "complete", 1 ] ], set_feed_entries.pluck(:player_id, :set_id, :tier, :set_count)
+    assert_equal [ nil ], set_feed_entries.pluck(:trade_id).uniq
   end
 
   test "the database keeps a set, its tier and count for set entries only, with no card, one per player and time" do

@@ -9,7 +9,7 @@ class Game::BellDuelLinesTest < ActiveSupport::TestCase
     @lea = accounts_players(:player)
     @hugo = accounts_players(:moderator)
     @hugo.update!(persona_name: "Hugo")
-    befriend(@lea, @hugo)
+    befriend_online(@lea, @hugo)
     complete_deck(@lea, "Lea")
     complete_deck(@hugo, "Hugo")
     @duel = start_duel(@lea, @hugo)
@@ -29,7 +29,7 @@ class Game::BellDuelLinesTest < ActiveSupport::TestCase
 
   test "a challenge not yet accepted is no line" do
     other = accounts_players(:administrator)
-    befriend(@lea, other)
+    befriend_online(@lea, other)
     Game::DuelSeat.where(duel_id: @duel.id).update_all(status: "left")
     Game::Duel.where(id: @duel.id).update_all(state: "lapsed", ended_at: Time.current, started_at: nil, first_caller: nil, challenger_cards: nil,
       opponent_cards: nil, challenger_draw_order: nil, opponent_draw_order: nil)

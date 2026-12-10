@@ -1,6 +1,11 @@
 require "test_helper"
+require_relative "../../catalog/test/support/season_records"
+require_relative "../../catalog/test/support/card_seasons"
 
 class Game::Market::WantingPlayersTest < ActiveSupport::TestCase
+  include SeasonRecords
+  include CardSeasons
+
   setup do
     @player = accounts_players(:player)
     @other = accounts_players(:moderator)
@@ -12,8 +17,8 @@ class Game::Market::WantingPlayersTest < ActiveSupport::TestCase
   end
 
   def rare_edition
-    season = Catalog::Season.create!(status: :draft, number: Catalog::Season.next_number)
-    Catalog::CardSeason.create!(card_id: @common.card_id, season_id: season.id, prestige_score: 0.5, rating: 80.0, rarity: "rare", number: 1)
+    season = draft_season!
+    edition!(card_id: @common.card_id, season_id: season.id, prestige_score: 0.5, rating: 80.0, rarity: "rare", number: 1)
   end
 
   test "an order counts at the rarities it reaches, a goal at every rarity" do

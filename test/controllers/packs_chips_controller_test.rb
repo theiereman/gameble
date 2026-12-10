@@ -39,7 +39,7 @@ class PacksChipsControllerTest < ActionDispatch::IntegrationTest
     sign_in(@player)
 
     travel_to(now) do
-      assert_no_difference -> { Game::Pack.count } do
+      assert_no_difference -> { pack_count } do
         get_chip
       end
     end

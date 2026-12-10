@@ -7,10 +7,7 @@ require_relative "../../support/sold_auction"
 
 class Game::Market::CloseAuctionNoticesTest < ActiveSupport::TestCase
   include ActiveJob::TestHelper
-  include Holdings
   include MarketAuctions
-  include MarketListings
-  include MarketSettings
   include SoldAuction
 
   test "balance notices are enqueued after the commit" do

@@ -1,9 +1,11 @@
-require_relative "../../app/domains/game/test/support/feed_records"
+require_relative "../../app/domains/game/test/support/game_packs"
+
 
 module FeedScenario
   extend ActiveSupport::Concern
 
-  include FeedRecords
+  include GamePacks
+
 
   included do
     setup do

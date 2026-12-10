@@ -2,18 +2,20 @@ require "application_system_test_case"
 require_relative "../support/market"
 require_relative "../support/market_snapshots"
 require_relative "../support/steam_sign_in"
+require_relative "../../app/domains/market/test/support/market_notices"
 
 class MarketExchangeTest < ApplicationSystemTestCase
   include MarketSettings
   include MarketSnapshots
   include SteamSignIn
+  include MarketNotices
 
   CHART_CHUNK = /registration-[^\/]*\.js/
 
   setup do
     page.driver.browser.execute_cdp("Network.clearBrowserCache")
     clear_snapshots
-    Game::Market::ChartPublication.delete_all
+    forget_chart_publications!
     open_market!(first_opened_at: 40.days.ago)
     @yesterday = Time.current.utc.to_date - 1
     30.times do |ago|

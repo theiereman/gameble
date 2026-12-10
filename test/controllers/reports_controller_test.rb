@@ -1,14 +1,18 @@
 require "test_helper"
 require_relative "../support/counting_rate_limit"
 require_relative "../support/steam_sign_in"
+require_relative "../../app/domains/game/test/support/friendships"
+require_relative "../../app/domains/accounts/test/support/moderation_records"
 
 class ReportsControllerTest < ActionDispatch::IntegrationTest
   include CountingRateLimit
   include SteamSignIn
+  include Friendships
+  include ModerationRecords
 
   setup do
     @owner = accounts_players(:player)
-    @reporter = Accounts::Player.create!(steam_id: "76561197960390201")
+    @reporter = create_player(steam_id: "76561197960390201")
   end
 
   def report_path_of(owner, locale: :en) = brother_report_path(locale:, token: owner.token)
@@ -43,12 +47,12 @@ class ReportsControllerTest < ActionDispatch::IntegrationTest
   test "a player reports a profile with one reason and is thanked; the reported player learns nothing" do
     sign_in(@reporter)
 
-    assert_difference "Accounts::Report.count", 1 do
+    assert_difference -> { report_count }, 1 do
       post report_path_of(@owner), params: { reason: "harassment" }
     end
 
     assert_redirected_to brother_path(locale: :en, token: @owner.token)
-    report = Accounts::Report.sole
+    report = sole_report
     assert_equal [ @reporter, @owner, "harassment" ], [ report.reporter, report.reported, report.reason ]
     follow_redirect!
     assert_select ".toast", text: /The moderation team will review this profile\. The player will not see who reported them\./
@@ -65,7 +69,7 @@ class ReportsControllerTest < ActionDispatch::IntegrationTest
     sign_in(@reporter)
     post report_path_of(@owner), params: { reason: "cheating" }
 
-    assert_no_difference "Accounts::Report.count" do
+    assert_no_difference -> { report_count } do
       post report_path_of(@owner), params: { reason: "other" }
     end
     assert_redirected_to brother_path(locale: :en, token: @owner.token)
@@ -77,7 +81,7 @@ class ReportsControllerTest < ActionDispatch::IntegrationTest
     sign_in(@reporter)
 
     [ {}, { reason: "spam" } ].each do |params|
-      assert_no_difference "Accounts::Report.count" do
+      assert_no_difference -> { report_count } do
         post report_path_of(@owner), params:
       end
       assert_redirected_to brother_path(locale: :en, token: @owner.token)
@@ -86,7 +90,7 @@ class ReportsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "a visitor is refused and sent to the landing; nothing is stored" do
-    assert_no_difference "Accounts::Report.count" do
+    assert_no_difference -> { report_count } do
       post report_path_of(@owner), params: { reason: "cheating" }
     end
 
@@ -97,7 +101,7 @@ class ReportsControllerTest < ActionDispatch::IntegrationTest
   test "reporting oneself is refused" do
     sign_in(@owner)
 
-    assert_no_difference "Accounts::Report.count" do
+    assert_no_difference -> { report_count } do
       post report_path_of(@owner), params: { reason: "cheating" }
     end
     assert_equal "You cannot report your own profile.", flash[:alert]
@@ -107,7 +111,7 @@ class ReportsControllerTest < ActionDispatch::IntegrationTest
     sign_in(@reporter)
     @owner.update!(visibility: "private")
 
-    assert_no_difference "Accounts::Report.count" do
+    assert_no_difference -> { report_count } do
       post report_path_of(@owner), params: { reason: "cheating" }
       assert_response :not_found
       post brother_report_path(locale: :en, token: "1" * 24), params: { reason: "cheating" }
@@ -117,11 +121,10 @@ class ReportsControllerTest < ActionDispatch::IntegrationTest
 
   test "a friend whose profile is private can still be reported from Amis" do
     @owner.update!(visibility: "private")
-    low, high = [ @owner.id, @reporter.id ].minmax
-    Game::Friendship.create!(low_player_id: low, high_player_id: high)
+    make_friends(@owner, @reporter)
     sign_in(@reporter)
 
-    assert_difference "Accounts::Report.count", 1 do
+    assert_difference -> { report_count }, 1 do
       post report_path_of(@owner), params: { reason: "inappropriate_name", from: "friends" }
     end
 
@@ -132,7 +135,7 @@ class ReportsControllerTest < ActionDispatch::IntegrationTest
     banned = accounts_players(:banned)
     sign_in(accounts_players(:moderator))
 
-    assert_difference "Accounts::Report.count", 2 do
+    assert_difference -> { report_count }, 2 do
       @owner.update!(visibility: "private")
       post report_path_of(@owner), params: { reason: "cheating" }
       assert_redirected_to brother_path(locale: :en, token: @owner.token)
@@ -145,11 +148,11 @@ class ReportsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "a report sent from a friend's profile comes back to the Friends screen" do
-    Game::Friendship.create!(low_player_id: [ @owner.id, @reporter.id ].min, high_player_id: [ @owner.id, @reporter.id ].max)
+    make_friends(@owner, @reporter)
     @owner.update!(visibility: "friends_only")
     sign_in(@reporter)
 
-    assert_difference "Accounts::Report.count", 1 do
+    assert_difference -> { report_count }, 1 do
       post report_path_of(@owner), params: { reason: "harassment", from: "friends" }
     end
     assert_redirected_to friends_path(locale: :en)

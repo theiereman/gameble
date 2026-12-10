@@ -4,6 +4,7 @@ require "support/market"
 require "support/market_listings"
 require "support/market_auctions"
 require "support/market_bidding"
+require_relative "../../accounts/test/support/player_records"
 
 class Game::Market::BidHistoryTest < ActiveSupport::TestCase
   include Holdings
@@ -11,6 +12,7 @@ class Game::Market::BidHistoryTest < ActiveSupport::TestCase
   include MarketBidding
   include MarketListings
   include MarketSettings
+  include PlayerRecords
 
   setup do
     @seller = accounts_players(:player)
@@ -118,7 +120,7 @@ class Game::Market::BidHistoryTest < ActiveSupport::TestCase
   end
 
   test "the leader named on a covered bid is the one leading when it came, not today's" do
-    third = Accounts::Player.create!(steam_id: "76561197960287999")
+    third = create_player(steam_id: "76561197960287999")
     fund!(third, 1_000)
     bid(@first, 300)
     bid(@second, 250)

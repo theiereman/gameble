@@ -1,13 +1,15 @@
 require "test_helper"
 require "support/alt_signal_seeds"
+require_relative "../../game/test/support/game_packs"
 
 class Game::Market::AltSignalsTest < ActiveSupport::TestCase
   include AltSignalSeeds
+  include GamePacks
 
   setup do
     @alice = accounts_players(:player)
     @bob = accounts_players(:moderator)
-    Game::Pack.update_all(opened_at: nil)
+    unopen_all_packs!
     @now = Time.utc(2026, 11, 10, 0, 40)
     @yesterday = Date.new(2026, 11, 9)
   end
@@ -82,7 +84,7 @@ class Game::Market::AltSignalsTest < ActiveSupport::TestCase
   test "stakes of a draw, of an old duel, and of a duel whose trade is not duelled are not a signal" do
     4.times { settled_stake!(@alice, @bob, closed_at: @now - 8.days) }
     3.times { settled_stake!(@alice, @bob, closed_at: @now - 1.day).update_columns(result: "draw") }
-    3.times { Game::Trade.where(id: settled_stake!(@alice, @bob, closed_at: @now - 1.day).trade_id).update_all(status: "cancelled") }
+    3.times { change_trade_status(settled_stake!(@alice, @bob, closed_at: @now - 1.day).trade_id, "cancelled") }
     3.times { settled_stake!(@alice, @bob, closed_at: @now - 1.day) }
 
     assert_empty detected("one_way_trades")
@@ -91,7 +93,7 @@ class Game::Market::AltSignalsTest < ActiveSupport::TestCase
   test "detection writes nothing" do
     10.times { one_way_trade!(@alice, @bob, closed_at: @now - 1.day) }
 
-    assert_no_difference -> { Game::Trade.count + Game::TradeItem.count + Game::Holding.count + Game::Pack.count } do
+    assert_no_difference -> { trade_count + trade_item_count + Game::HoldingFacts.call.count(:all) + pack_count } do
       detected
     end
   end

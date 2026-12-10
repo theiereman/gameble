@@ -13,7 +13,7 @@ class DuelsBetaTest < ApplicationSystemTestCase
   setup do
     @player = accounts_players(:player)
     @friend = accounts_players(:moderator)
-    befriend(@player, @friend)
+    befriend_online(@player, @friend)
   end
 
   teardown { resize_to(*SCREEN_SIZE) }

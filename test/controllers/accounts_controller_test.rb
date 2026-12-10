@@ -6,7 +6,6 @@ require_relative "../support/custom_sets"
 class AccountsControllerTest < ActionDispatch::IntegrationTest
   include GamePacks
   include SteamSignIn
-  include CustomSets
 
   setup do
     @player = accounts_players(:player)
@@ -132,7 +131,7 @@ class AccountsControllerTest < ActionDispatch::IntegrationTest
       assert_response :see_other
       assert_nil session[:player_id]
       assert_predicate @player.reload, :deleted?
-      assert_equal 0, Game::Pack.where(player_id: @player.id).count
+      assert_equal 0, pack_count(@player)
       follow_redirect!
       assert_select ".landing-hero"
       assert_select ".toast", /Votre compte a été supprimé/
@@ -164,7 +163,7 @@ class AccountsControllerTest < ActionDispatch::IntegrationTest
       assert_redirected_to settings_path(locale: :fr)
       assert_equal "Tapez SUPPRIMER pour confirmer la suppression. Rien n'a été effacé.", flash[:alert]
       assert_not @player.reload.deleted?
-      assert_equal 1, Game::Pack.where(player_id: @player.id).count
+      assert_equal 1, pack_count(@player)
       assert session[:player_id]
     end
   end

@@ -3,6 +3,8 @@ require_relative "../support/custom_sets"
 require_relative "../support/game_sets"
 require_relative "../support/holdings"
 require_relative "../support/steam_sign_in"
+require_relative "../../app/domains/game/test/support/friendships"
+require_relative "../../app/domains/game/test/support/game_trades"
 
 # A board opened from a suggestion and sent as it is, and Back from the trade it proposes.
 class TradeSuggestionBoardsTest < ApplicationSystemTestCase
@@ -10,6 +12,8 @@ class TradeSuggestionBoardsTest < ApplicationSystemTestCase
   include GameSets
   include Holdings
   include SteamSignIn
+  include Friendships
+  include GameTrades
 
   setup do
     @hugo = accounts_players(:player)
@@ -22,15 +26,14 @@ class TradeSuggestionBoardsTest < ApplicationSystemTestCase
     @depths = catalog_card_seasons(:rare_card_one).id
     hold(@hugo, soldier)
     hold(@hugo, catalog_card_seasons(:portal_one).id, 2)
-    card_ids = Catalog::CardSeason.where(id: [ soldier, @hills, @depths ]).pluck(:card_id)
+    card_ids = Catalog::CardSeasonFacts.call.where(id: [ soldier, @hills, @depths ]).pluck(:card_id)
     Game::AddGoal.new.call(player: @hugo, custom_set: create_custom_set(@hugo, card_ids:).token).value!
     hold(@lea, @depths, 2)
     hold(@lea, @hills, 2)
   end
 
   def befriend(first, second)
-    low, high = [ first.id, second.id ].minmax
-    Game::Friendship.create!(low_player_id: low, high_player_id: high)
+    make_friends(first, second)
   end
 
   def sign_in(player)
@@ -53,7 +56,7 @@ class TradeSuggestionBoardsTest < ApplicationSystemTestCase
     click_on "Send the proposal"
 
     assert_selector ".toast .toast__title", text: /PROPOSAL SENT/i
-    trade = Game::Trade.sole
+    trade = sole_trade
     assert_equal [ [ "request", @hills, 1 ], [ "request", @depths, 1 ] ].sort, trade.items.map { [ it.side, it.card_season_id, it.quantity ] }.sort
     assert_current_path trade_path(locale: :en, token: trade.token)
     eventually("the sent draft is forgotten") { lea_draft.nil? }

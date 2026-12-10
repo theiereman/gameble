@@ -19,8 +19,8 @@ class Game::Market::OrderConversionRaceTest < ActiveSupport::TestCase
   PAUSE = 0.3
 
   setup do
-    @first = Accounts::Player.create!(steam_id: "76561197960299101", persona_name: "Crossed first")
-    @second = Accounts::Player.create!(steam_id: "76561197960299102", persona_name: "Crossed second")
+    @first = create_player(steam_id: "76561197960299101", persona_name: "Crossed first")
+    @second = create_player(steam_id: "76561197960299102", persona_name: "Crossed second")
     @rare = catalog_card_seasons(:rare_card_one)
     @epic = catalog_card_seasons(:portal_one)
     @settings = open_market!
@@ -37,12 +37,12 @@ class Game::Market::OrderConversionRaceTest < ActiveSupport::TestCase
   end
 
   def list(player, card, price) = -> do
-    Game::Market::ListCard.new.call(player: Accounts::Player.find(player.id), card_season_id: card.id, starting_price: price, duration_hours: 24,
+    Game::Market::ListCard.new.call(player: Accounts::PlayerById.call(player.id), card_season_id: card.id, starting_price: price, duration_hours: 24,
       settings_token: @settings.token)
   end
 
   def confier(player, card, price) = -> do
-    Game::Market::ApplyWantedChoices.new.call(player: Accounts::Player.find(player.id), settings_token: @settings.token,
+    Game::Market::ApplyWantedChoices.new.call(player: Accounts::PlayerById.call(player.id), settings_token: @settings.token,
       lines: [ { card_season_id: card.id, copies: 1, choice: "auction", starting_price: price, duration_hours: 24 } ])
   end
 

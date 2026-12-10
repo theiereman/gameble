@@ -3,7 +3,6 @@ require "support/game_packs"
 
 class Game::DeletedPlayerPartnerTest < ActiveSupport::TestCase
   include ActiveJob::TestHelper
-  include GamePacks
 
   setup do
     @alice = accounts_players(:player)

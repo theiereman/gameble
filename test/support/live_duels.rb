@@ -10,7 +10,7 @@ module LiveDuels
 
   LETTERS = ("A".."L").to_a.freeze
 
-  def befriend(first, second)
+  def befriend_online(first, second)
     low, high = [ first.id, second.id ].minmax
     Presences.open(first, second)
     Game::Friendship.create!(low_player_id: low, high_player_id: high)

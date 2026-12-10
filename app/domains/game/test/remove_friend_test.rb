@@ -1,8 +1,11 @@
 require "test_helper"
 require "support/holdings"
+require_relative "../../accounts/test/support/player_records"
 
 class Game::RemoveFriendTest < ActiveSupport::TestCase
   include Holdings
+  include PlayerRecords
+
   setup do
     @alice = accounts_players(:player)
     @bob = accounts_players(:moderator)
@@ -79,10 +82,10 @@ class Game::RemoveFriendTest < ActiveSupport::TestCase
   end
 
   test "a player who is not a friend, a missing one or oneself is refused and nothing changes" do
-    stranger = Accounts::Player.create!(steam_id: "76561197960299001", persona_name: "Sam")
+    stranger = create_player(steam_id: "76561197960299001", persona_name: "Sam")
     trade = propose(@alice, @bob, { @portal => 1 }, { @depths => 1 })
 
-    [ stranger, nil, Accounts::Player.new, @alice, "not a player" ].each do |friend|
+    [ stranger, nil, unsaved_player, @alice, "not a player" ].each do |friend|
       assert_equal Dry::Monads::Failure(:not_a_friend), remove(@alice, friend), friend.inspect
     end
 

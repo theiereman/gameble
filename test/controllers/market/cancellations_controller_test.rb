@@ -5,11 +5,10 @@ require_relative "../../support/market"
 require_relative "../../support/market_listings"
 require_relative "../../support/market_auctions"
 require_relative "../../support/counting_rate_limit"
-require_relative "../../../app/domains/market/test/support/market_records"
 require_relative "../../../app/domains/game/test/support/holdings"
+require_relative "../../../app/domains/market/test/support/market_wallets"
 
 class Market::CancellationsControllerTest < ActionDispatch::IntegrationTest
-  include MarketRecords
   include Holdings
   include CountingRateLimit
   include Holdings
@@ -17,6 +16,7 @@ class Market::CancellationsControllerTest < ActionDispatch::IntegrationTest
   include MarketListings
   include MarketSettings
   include SteamSignIn
+  include MarketWallets
 
   setup do
     @seller = accounts_players(:player)

@@ -1,10 +1,8 @@
 require "test_helper"
 require_relative "../support/market"
 require_relative "../support/market_listings"
-require_relative "../../app/domains/market/test/support/market_records"
 
 class MarketFiltersTest < ActionDispatch::IntegrationTest
-  include MarketRecords
   include MarketListings
   include MarketSettings
 

@@ -14,7 +14,7 @@ class Accounts::DeletePlayerTest < ActiveSupport::TestCase
     @player.update!(persona_name: "Gabe", menu_theme: "rpg")
     token = @player.token
 
-    result = travel_to(Time.utc(2026, 10, 7, 12)) { delete }
+    result = travel_to(Time.utc(2026, 10, 7, 12)) { delete_account }
 
     assert_equal @player, result.value!
     @player.reload
@@ -36,7 +36,7 @@ class Accounts::DeletePlayerTest < ActiveSupport::TestCase
     Accounts::SendFeedback.new.call(player: @player, feature: "duels", message: "Mine").value!
     Accounts::SendFeedback.new.call(player: @other, feature: "duels", message: "Theirs").value!
 
-    assert delete.success?
+    assert delete_account.success?
 
     assert_equal [ "Theirs" ], Accounts::Feedback.pluck(:message)
   end
@@ -45,7 +45,7 @@ class Accounts::DeletePlayerTest < ActiveSupport::TestCase
     Accounts::Identity.create!(player: @player, provider: "google", uid: "g-1")
     other_rows = Accounts::Identity.where(player_id: @other.id).count
 
-    assert delete.success?
+    assert delete_account.success?
 
     assert_not Accounts::Identity.exists?(player_id: @player.id)
     assert_equal other_rows, Accounts::Identity.where(player_id: @other.id).count
@@ -54,7 +54,7 @@ class Accounts::DeletePlayerTest < ActiveSupport::TestCase
   test "the last-seen time and the last export are erased, and a last-seen write queued before the deletion writes nothing" do
     @player.update_columns(last_seen_at: 10.minutes.ago)
     Accounts::RecordExport.new.call(player: @player, at: 1.day.ago) { "{}" }.value!
-    delete
+    delete_account
     assert_not Accounts::DataExport.exists?(player_id: @player.id)
 
     assert_nil @player.reload.last_seen_at
@@ -64,21 +64,21 @@ class Accounts::DeletePlayerTest < ActiveSupport::TestCase
   end
 
   test "no player, an unsaved, a banned or a deleted one is refused, and nothing is published" do
-    assert_equal Dry::Monads::Failure(:player_required), delete(nil)
-    assert_equal Dry::Monads::Failure(:player_required), delete(Accounts::Player.new)
-    assert_equal Dry::Monads::Failure(:player_required), delete(accounts_players(:banned))
+    assert_equal Dry::Monads::Failure(:player_required), delete_account(nil)
+    assert_equal Dry::Monads::Failure(:player_required), delete_account(Accounts::Player.new)
+    assert_equal Dry::Monads::Failure(:player_required), delete_account(accounts_players(:banned))
     assert_empty deleted_events
 
-    delete
-    assert_equal Dry::Monads::Failure(:player_required), delete
+    delete_account
+    assert_equal Dry::Monads::Failure(:player_required), delete_account
     assert_equal 1, deleted_events.size
   end
 
   test "a stale copy of a player deleted meanwhile is refused under the row lock" do
     stale = Accounts::Player.find(@player.id)
-    delete
+    delete_account
 
-    assert_equal Dry::Monads::Failure(:player_required), delete(stale)
+    assert_equal Dry::Monads::Failure(:player_required), delete_account(stale)
     assert_equal 1, deleted_events.size
   end
 

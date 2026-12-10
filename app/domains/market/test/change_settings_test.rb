@@ -1,10 +1,12 @@
 require "test_helper"
 require "support/market"
 require "support/singleton_stub"
+require_relative "../../accounts/test/support/announcement_records"
 
 class Game::Market::ChangeSettingsTest < ActiveSupport::TestCase
   include MarketSettings
   include SingletonStub
+  include AnnouncementRecords
 
   setup do
     Game::Market::Settings.delete_all
@@ -21,7 +23,7 @@ class Game::Market::ChangeSettingsTest < ActiveSupport::TestCase
   end
 
   def nothing_is_written(&)
-    assert_no_difference([ -> { Game::Market::Settings.count }, -> { Accounts::Announcement.count } ], &)
+    assert_no_difference([ -> { Game::Market::Settings.count }, -> { announcement_count } ], &)
   end
 
   test "a valid change inserts the next version, records the author and shows the announcement" do
@@ -32,7 +34,7 @@ class Game::Market::ChangeSettingsTest < ActiveSupport::TestCase
     assert_equal 84, settings.minimum_price_rare
     assert_equal @current.id, settings.replaces_id
     assert_equal @administrator.id, settings.author_id
-    assert_equal [ "The settings change" ], Accounts::Announcement.where(shown: true).pluck(:message_en)
+    assert_equal [ "The settings change" ], shown_announcement_messages
   end
 
   test "the list size of the Archives is saved with the next version, within its range" do
@@ -137,7 +139,7 @@ class Game::Market::ChangeSettingsTest < ActiveSupport::TestCase
   test "an announcement empty or too long rolls the whole change back" do
     nothing_is_written do
       assert_equal :invalid_announcement, change(fr: " ").failure
-      assert_equal :invalid_announcement, change(en: "x" * (Accounts::Announcement::MESSAGE_LENGTH + 1)).failure
+      assert_equal :invalid_announcement, change(en: "x" * (announcement_message_limit + 1)).failure
     end
   end
 
@@ -177,7 +179,7 @@ class Game::Market::ChangeSettingsTest < ActiveSupport::TestCase
 
     close
 
-    assert_equal [ "The market closes" ], Accounts::Announcement.where(shown: true).pluck(:message_en)
+    assert_equal [ "The market closes" ], shown_announcement_messages
     assert_not previous.reload.shown
   end
 
@@ -214,7 +216,7 @@ class Game::Market::ChangeSettingsTest < ActiveSupport::TestCase
   test "closing with an empty or too long announcement rolls the version back" do
     nothing_is_written do
       assert_equal :invalid_announcement, close(fr: " ").failure
-      assert_equal :invalid_announcement, close(en: "x" * (Accounts::Announcement::MESSAGE_LENGTH + 1)).failure
+      assert_equal :invalid_announcement, close(en: "x" * (announcement_message_limit + 1)).failure
     end
     assert Game::Market::CurrentSettings.call.open
   end

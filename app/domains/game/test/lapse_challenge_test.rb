@@ -1,6 +1,7 @@
 require "test_helper"
 require "support/live_duels"
 require "support/shooting_duels"
+require_relative "../../accounts/test/support/player_records"
 
 # Game::LapseChallenge and Game::EndChallengesOf: a challenge ends with no result, on its deadline or when a player's
 # situation changes, and an accepted duel is left alone.
@@ -8,6 +9,7 @@ class Game::LapseChallengeTest < ActiveSupport::TestCase
   include ActiveJob::TestHelper
   include LiveDuels
   include ShootingDuels
+  include PlayerRecords
 
   setup do
     travel_to Time.zone.now.change(usec: 0)
@@ -16,7 +18,7 @@ class Game::LapseChallengeTest < ActiveSupport::TestCase
     @other = accounts_players(:administrator)
     shooting_deck(@lea, values: Array.new(8) { |index| [ index + 3, 2 ] })
     shooting_deck(@hugo)
-    befriend(@lea, @hugo)
+    befriend_online(@lea, @hugo)
   end
 
   def challenge = Game::ChallengeFriend.new.call(player: @lea, friend_token: @hugo.token).value!
@@ -110,6 +112,6 @@ class Game::LapseChallengeTest < ActiveSupport::TestCase
 
   test "something other than a saved player is refused" do
     assert_equal :player_required, end_challenges(nil).failure
-    assert_equal :player_required, end_challenges(Accounts::Player.new).failure
+    assert_equal :player_required, end_challenges(unsaved_player).failure
   end
 end

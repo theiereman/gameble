@@ -3,6 +3,7 @@ require_relative "../support/steam_sign_in"
 require_relative "../support/clerk_fake"
 require_relative "../support/counting_rate_limit"
 require_relative "../support/custom_sets"
+require_relative "../../app/domains/game/test/support/game_trades"
 
 # The settings screen and the motion switch: the player's setting, else the
 # cookie, else the system, rendered as `html[data-motion]` ("reduced", "full"
@@ -13,6 +14,7 @@ class SettingsControllerTest < ActionDispatch::IntegrationTest
   include CountingRateLimit
   include CustomSets
   include SteamSignIn
+  include GameTrades
 
   setup do
     @player = accounts_players(:player)
@@ -23,12 +25,11 @@ class SettingsControllerTest < ActionDispatch::IntegrationTest
   def transition_meta? = css_select("meta[name=view-transition]").any?
 
   def open_trade(proposer:, recipient:)
-    low, high = [ proposer.id, recipient.id ].minmax
-    Game::Friendship.find_or_create_by!(low_player_id: low, high_player_id: high)
+    make_friends(proposer, recipient) unless Game::FriendshipBetween.call(proposer, recipient)
     offered = catalog_card_seasons(:portal_one).id
     requested = catalog_card_seasons(:rare_card_one).id
-    Game::Holding.find_or_create_by!(player_id: proposer.id, card_season_id: offered).increment!(:quantity)
-    Game::Holding.find_or_create_by!(player_id: recipient.id, card_season_id: requested).increment!(:quantity)
+    add_one_copy!(proposer, offered)
+    add_one_copy!(recipient, requested)
     Game::ProposeTrade.new.call(player: proposer, recipient:, offer: { offered => 1 }, request: { requested => 1 }).value!
   end
 
@@ -200,7 +201,7 @@ class SettingsControllerTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to settings_path(locale: :fr)
     assert_equal "public", @player.reload.visibility
-    assert_equal "open", Game::Trade.sole.status
+    assert_equal "open", sole_trade.status
     follow_redirect!
     assert_select "dialog#private-dialog[open]" do
       assert_select ".private-dialog__text", "Passer en privé annule votre échange en cours."
@@ -234,7 +235,7 @@ class SettingsControllerTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to settings_path(locale: :fr)
     assert_equal "private", @player.reload.visibility
-    assert_equal [ "cancelled", "cancelled" ], Game::Trade.order(:created_at).pluck(:status)
+    assert_equal [ "cancelled", "cancelled" ], trade_statuses
     assert_nil flash[:notice]
     follow_redirect!
     assert_select "dialog#private-dialog", 0
@@ -261,7 +262,7 @@ class SettingsControllerTest < ActionDispatch::IntegrationTest
       patch settings_visibility_path(locale: :en), params: { visibility: "private", confirmed_trades: confirmed }
 
       assert_equal "public", @player.reload.visibility
-      assert_equal "open", Game::Trade.sole.status
+      assert_equal "open", sole_trade.status
     end
   end
 
@@ -279,9 +280,9 @@ class SettingsControllerTest < ActionDispatch::IntegrationTest
 
   test "with trades open, PRIVÉ first opens a dialog that says how many going private cancels" do
     bob = accounts_players(:moderator)
-    Game::Friendship.create!(low_player_id: [ @player.id, bob.id ].min, high_player_id: [ @player.id, bob.id ].max)
-    Game::Holding.create!(player_id: @player.id, card_season_id: catalog_card_seasons(:portal_one).id, quantity: 1)
-    Game::Holding.create!(player_id: bob.id, card_season_id: catalog_card_seasons(:rare_card_one).id, quantity: 1)
+    make_friends(@player, bob)
+    hold(@player, catalog_card_seasons(:portal_one).id, 1)
+    hold(bob, catalog_card_seasons(:rare_card_one).id, 1)
     Game::ProposeTrade.new.call(player: @player, recipient: bob, offer: { catalog_card_seasons(:portal_one).id => 1 },
       request: { catalog_card_seasons(:rare_card_one).id => 1 }).value!
     sign_in(@player)
@@ -301,7 +302,7 @@ class SettingsControllerTest < ActionDispatch::IntegrationTest
     end
 
     patch settings_visibility_path(locale: :fr), params: { visibility: "private", confirmed_trades: "1" }
-    assert_equal "cancelled", Game::Trade.sole.status
+    assert_equal "cancelled", sole_trade.status
     follow_redirect!
     assert_select "dialog#private-dialog", 0
     assert_select "button[name=visibility][value=private]:not([data-dialog-opener-dialog-value])"
@@ -548,7 +549,7 @@ class SettingsControllerTest < ActionDispatch::IntegrationTest
   test "before the settings, beside them on a wide screen, the public profile in brief: the avatar, the name leading to the profile, the card count and who may see it" do
     @player.update_columns(persona_name: "Gabe the Brave")
     common, rare, portal = catalog_card_seasons(:common_card_one, :rare_card_one, :portal_one).map(&:id)
-    [ common, rare, portal ].each { Game::Holding.create!(player_id: @player.id, card_season_id: it, quantity: 1) }
+    [ common, rare, portal ].each { hold(@player, it, 1) }
     sign_in(@player)
 
     get settings_path(locale: :fr)
@@ -611,7 +612,7 @@ class SettingsControllerTest < ActionDispatch::IntegrationTest
     ClerkFake.install(users: { "user_discord" => ClerkFake.api_user("user_discord", accounts: [ { provider: "discord", uid: "discord-1" } ]) })
     cookies["__session"] = ClerkFake.session_token(user_id: "user_discord")
     post clerk_session_path(locale: :en)
-    Accounts::Player.find(session.fetch(:player_id))
+    Accounts::PlayerById.call(session.fetch(:player_id))
   end
 
   test "a Steam player's sync row: the label, the line under it, OUI pressed and NON opening the dialog" do
@@ -687,7 +688,7 @@ class SettingsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#settings-steam-library-last-sync", /Last sync:/
     assert_select "#settings-steam-library-last-sync time"
 
-    Game::CustomSet.steam_library.where(player_id: @player.id).update_all(synced_at: nil)
+    unsync_library_sets!(@player)
     get settings_path(locale: :en)
 
     assert_select "#settings-steam-library-last-sync", "Not synced yet."
@@ -774,7 +775,7 @@ class SettingsControllerTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to settings_path(locale: :fr)
     assert @player.reload.steam_library_sync
-    assert Game::CustomSet.exists?(library_set.id)
+    assert custom_set?(library_set.id)
     assert_nil flash[:alert]
     follow_redirect!
     assert_select "dialog#library-sync-dialog[open] input[name=confirmed][value='1']"
@@ -795,8 +796,8 @@ class SettingsControllerTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to settings_path(locale: :fr)
     assert_not @player.reload.steam_library_sync
-    assert_not Game::CustomSet.exists?(library_set.id)
-    assert_equal 0, Game::CustomSetGame.where(custom_set_id: library_set.id).count
+    assert_not custom_set?(library_set.id)
+    assert_equal 0, custom_set_game_count(library_set.id)
     follow_redirect!
     assert_nil flash[:notice]
     assert_select "button[name=steam_library_sync][value=off][aria-pressed=true]"
@@ -848,7 +849,7 @@ class SettingsControllerTest < ActionDispatch::IntegrationTest
       assert_redirected_to settings_path(locale: :fr)
       assert_equal I18n.t("errors.accounts.invalid_setting", locale: :fr), flash[:alert]
       assert @player.reload.steam_library_sync
-      assert Game::CustomSet.exists?(library_set.id)
+      assert custom_set?(library_set.id)
     end
   end
 
@@ -862,7 +863,7 @@ class SettingsControllerTest < ActionDispatch::IntegrationTest
     sign_in(@player)
     get settings_path(locale: :en, steam_library_sync: "off", confirmed: "1")
     assert @player.reload.steam_library_sync
-    assert Game::CustomSet.exists?(library_set.id)
+    assert custom_set?(library_set.id)
   end
 
   test "a player banned since they signed in cannot set the sync" do
@@ -873,6 +874,6 @@ class SettingsControllerTest < ActionDispatch::IntegrationTest
     patch settings_steam_library_path(locale: :en), params: { steam_library_sync: "off", confirmed: "1" }
 
     assert @player.reload.steam_library_sync
-    assert Game::CustomSet.exists?(library_set.id)
+    assert custom_set?(library_set.id)
   end
 end

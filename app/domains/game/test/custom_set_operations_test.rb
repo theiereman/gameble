@@ -2,6 +2,10 @@ require "test_helper"
 require "support/game_packs"
 require "support/game_sets"
 require "support/custom_sets"
+require_relative "../../catalog/test/support/season_records"
+require_relative "../../accounts/test/support/player_records"
+require_relative "../../catalog/test/support/catalog_cards"
+require_relative "../../catalog/test/support/card_seasons"
 
 # Creating, editing and deleting a player's own sets: a named list of 3 to
 # 50 published games, as many sets as their capacity, a name unique to the player whatever
@@ -10,6 +14,10 @@ class Game::CustomSetOperationsTest < ActiveSupport::TestCase
   include GamePacks
   include GameSets
   include CustomSets
+  include SeasonRecords
+  include PlayerRecords
+  include CatalogCards
+  include CardSeasons
 
   setup do
     @player = accounts_players(:player)
@@ -73,7 +81,7 @@ class Game::CustomSetOperationsTest < ActiveSupport::TestCase
 
   test "two games, or fifty-one counted once, are refused; fifty are kept" do
     _season, card_season_ids = published_cards(51)
-    ids = Catalog::CardSeason.where(id: card_season_ids).order(:id).pluck(:card_id)
+    ids = Catalog::CardSeasonFacts.call.where(id: card_season_ids).order(:id).pluck(:card_id)
 
     assert_refused(:too_few_games) { create(card_ids: fixture_card_ids.first(2) * 2) }
     assert_refused(:too_many_games) { create(card_ids: ids) }
@@ -105,10 +113,10 @@ class Game::CustomSetOperationsTest < ActiveSupport::TestCase
   end
 
   test "a game unknown, or with no rated card-season in a published season, is refused" do
-    draft = Catalog::Season.create!(number: Catalog::Season.next_number)
-    unpublished = Catalog::Card.create!(source_key: "src:901", release_date: Date.new(2000, 1, 1),
+    draft = draft_season!
+    unpublished = card!(source_key: "src:901", release_date: Date.new(2000, 1, 1),
       image_url: "https://images.example.test/901.jpg", store_url: "https://store.example.test/901")
-    Catalog::CardSeason.create!(card: unpublished, season: draft, prestige_score: 0.5, rating: 80, rarity: :rare, number: 1)
+    edition!(card: unpublished, season: draft, prestige_score: 0.5, rating: 80, rarity: :rare, number: 1)
 
     assert_refused(:game_not_in_catalog) { create(card_ids: fixture_card_ids.first(2) + [ unpublished.id ]) }
     assert_refused(:game_not_in_catalog) { create(card_ids: fixture_card_ids.first(2) + [ -1 ]) }
@@ -120,7 +128,7 @@ class Game::CustomSetOperationsTest < ActiveSupport::TestCase
     deleted = accounts_players(:moderator)
     deleted.update_columns(deleted_at: Time.current, steam_id: nil)
 
-    [ nil, Accounts::Player.new, accounts_players(:banned), deleted ].each do |player|
+    [ nil, unsaved_player, accounts_players(:banned), deleted ].each do |player|
       assert_refused(:player_required) { create(player:) }
       assert_refused(:player_required) { edit(token, name: "Autre", player:) }
       assert_refused(:player_required) { delete(token, player:) }
@@ -147,7 +155,7 @@ class Game::CustomSetOperationsTest < ActiveSupport::TestCase
 
   test "an edit to another set's name, blank or too long, or to too few, too many or unpublished games is refused and changes nothing" do
     _season, card_season_ids = published_cards(51)
-    many = Catalog::CardSeason.where(id: card_season_ids).order(:id).pluck(:card_id)
+    many = Catalog::CardSeasonFacts.call.where(id: card_season_ids).order(:id).pluck(:card_id)
     create(name: "Autre").value!
     custom_set = create.value!
 

@@ -7,8 +7,6 @@ require_relative "../support/steam_sign_in"
 # The shell's toasts in a real browser, kept in order through a morph refresh.
 class ShellTest < ApplicationSystemTestCase
   include CatalogSeeds
-  include GamePacks
-  include Holdings
   include SteamSignIn
 
   def sign_in(player, locale: :en)

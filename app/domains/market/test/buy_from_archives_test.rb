@@ -6,6 +6,7 @@ require "support/market"
 require "support/market_auctions"
 require "support/market_bidding"
 require "support/archive_at_reference"
+require_relative "../../game/test/support/game_internals"
 
 class Game::Market::BuyFromArchivesTest < ActiveSupport::TestCase
   include ArchiveAtReference
@@ -15,6 +16,7 @@ class Game::Market::BuyFromArchivesTest < ActiveSupport::TestCase
   include MarketAuctions
   include MarketBidding
   include MarketSettings
+  include GameInternals
 
   setup do
     @player = accounts_players(:player)
@@ -26,18 +28,18 @@ class Game::Market::BuyFromArchivesTest < ActiveSupport::TestCase
 
   def token = @token ||= SecureRandom.base58(24)
 
-  def price_of(card_season_id) = Game::Market::ArchivePrices.call(Game::Market::CurrentSettings.call)[Catalog::CardSeason.find_by(id: card_season_id)&.rarity&.to_sym]
+  def price_of(card_season_id) = Game::Market::ArchivePrices.call(Game::Market::CurrentSettings.call)[Catalog::CardSeasonFacts.call.find_by(id: card_season_id)&.rarity&.to_sym]
 
   def buy(player: @player, card_season_id: @card.id, purchase_token: token, settings_token: Game::Market::CurrentSettings.call.token, price: price_of(card_season_id))
     Game::Market::BuyFromArchives.new.call(player:, card_season_id:, purchase_token:, settings_token:, price:)
   end
 
-  def copies = Game::Holding.find_by(player_id: @player.id, card_season_id: @card.id)&.attributes&.values_at("quantity", "reserved")
+  def copies = Game::HoldingFacts.call.find_by(player_id: @player.id, card_season_id: @card.id)&.attributes&.values_at("quantity", "reserved")
 
   def stock = Game::Market::ArchiveStock.find_by(card_season_id: @card.id)&.quantity
 
   def nothing_moves(&)
-    assert_no_difference([ -> { Game::Market::LedgerEntry.count }, -> { Game::Holding.sum(:quantity) }, -> { Game::Market::ArchiveWithdrawal.count },
+    assert_no_difference([ -> { Game::Market::LedgerEntry.count }, -> { Game::HoldingFacts.call.sum(:quantity) }, -> { Game::Market::ArchiveWithdrawal.count },
       -> { Game::Market::ArchiveStock.sum(:quantity) }, -> { Rails.configuration.event_store.read.count } ], &)
   end
 
@@ -68,12 +70,12 @@ class Game::Market::BuyFromArchivesTest < ActiveSupport::TestCase
       Game::Market::LedgerEntry.where(player_id: @player.id, kind: "archive_purchase").pluck(:kind, :available_delta, :committed_delta, :settings_id)
     assert_equal destroyed + 500, Game::Market::ReconcileWallets.call.destroyed
     assert Game::Market::ReconcileWallets.call.balanced?
-    assert_equal [ { player_id: @player.id, card_season_id: @card.id, price: 500 } ], events(Game::Market::ArchivePurchased).map(&:data)
+    assert_equal [ { player_id: @player.id, card_season_id: @card.id, price: 500 } ], events_of_type(Game::Market::ArchivePurchased).map(&:data)
     assert_equal 1, Rails.configuration.event_store.read.stream(Game::Operation.stream_name(@player.id)).of_type(Game::Market::ArchivePurchased).count
   end
 
   test "a purchase is neither in the feed nor in the edition's price" do
-    assert_no_difference([ -> { Game::FeedEntry.count }, -> { Game::Market::EditionPrice.count } ]) do
+    assert_no_difference([ -> { feed_entry_count }, -> { Game::Market::EditionPrice.count } ]) do
       assert buy.success?
     end
   end
@@ -90,7 +92,7 @@ class Game::Market::BuyFromArchivesTest < ActiveSupport::TestCase
   end
 
   test "a set tier reached by the copy is recorded as a trade" do
-    stub_singleton(Game::SetTier, :record, ->(**arguments) { Thread.current[:tier_args] = arguments; {} }) { buy }
+    with_set_tier_record(->(**arguments) { Thread.current[:tier_args] = arguments; {} }) { buy }
 
     assert_equal "trade", Thread.current[:tier_args][:reached_by]
     assert_equal [ @card.id ], Thread.current[:tier_args][:card_season_ids]

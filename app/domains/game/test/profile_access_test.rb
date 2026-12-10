@@ -1,10 +1,13 @@
 require "test_helper"
+require_relative "../../accounts/test/support/player_records"
 
 class Game::ProfileAccessTest < ActiveSupport::TestCase
+  include PlayerRecords
+
   setup do
     @owner = accounts_players(:player)
-    @stranger = Accounts::Player.create!(steam_id: "76561197960390001")
-    @friend = Accounts::Player.create!(steam_id: "76561197960390002")
+    @stranger = create_player(steam_id: "76561197960390001")
+    @friend = create_player(steam_id: "76561197960390002")
     @moderator = accounts_players(:moderator)
     @administrator = accounts_players(:administrator)
   end
@@ -102,7 +105,7 @@ class Game::ProfileAccessTest < ActiveSupport::TestCase
   test "a banned or deleted member of staff is no staff" do
     @owner.visibility_private!
     banned_moderator = @moderator.tap { it.update!(banned_at: Time.current) }
-    deleted_administrator = Accounts::Player.create!(steam_id: "76561197960390003", role: :administrator)
+    deleted_administrator = create_player(steam_id: "76561197960390003", role: :administrator)
     Accounts::DeletePlayer.new.call(player: deleted_administrator).value!
 
     assert_not visible?(banned_moderator)

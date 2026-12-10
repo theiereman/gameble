@@ -1,6 +1,7 @@
 require "application_system_test_case"
 require_relative "../support/game_packs"
 require_relative "../support/steam_sign_in"
+require_relative "../../app/domains/game/test/support/feed_entries"
 
 # The booster screen where only a real browser can prove it: the wide opening
 # smoke, the layout of the phone's tray, pile and next capsule, the toast
@@ -10,6 +11,7 @@ require_relative "../support/steam_sign_in"
 class BoosterTest < ApplicationSystemTestCase
   include GamePacks
   include SteamSignIn
+  include FeedEntries
 
   PHONE = [ 390, 844 ].freeze
 
@@ -115,7 +117,7 @@ class BoosterTest < ApplicationSystemTestCase
   end
 
   def opened_packs
-    Game::Pack.where(player_id: @player.id).where.not(opened_at: nil).count
+    opened_pack_count(@player)
   end
 
   test "an opening deals the cards face down; each reveal shows its card, says it, and raises the top bar's count then" do
@@ -152,7 +154,7 @@ class BoosterTest < ApplicationSystemTestCase
     assert_selector "#{card(4)} .booster-card__front .card.card--m.card--booster.card--rarity-epic"
   end
 
-  def reposts = Game::FeedEntry.where(kind: "repost").pluck(:card_season_id)
+  def reposts = reposted_card_season_ids
 
   # ---- The phone, the narrow row and the rebuild ----
 
@@ -335,7 +337,7 @@ class BoosterTest < ApplicationSystemTestCase
 
   test "on the wide layout the set celebration waits for the last reveal, is announced once, and comes back still from its album; the capsule turned card by card records one_by_one once its last card is face up" do
     open_screen(card_ids(:common_card_one, :uncommon_card_one, :rare_card_one, :portal_one, :common_card_one), more: true)
-    pack = Game::Pack.where(player_id: @player.id).order(:available_at).first
+    pack = oldest_pack(@player)
     record_reveal_posts
     open_canister
     assert_dealt(5)

@@ -3,6 +3,7 @@ require "support/custom_sets"
 require "support/game_sets"
 require "support/holdings"
 require "support/market"
+require_relative "../../game/test/support/goals"
 
 class Game::Market::WantedNoticesTest < ActiveSupport::TestCase
   include ActiveJob::TestHelper
@@ -10,6 +11,7 @@ class Game::Market::WantedNoticesTest < ActiveSupport::TestCase
   include GameSets
   include Holdings
   include MarketSettings
+  include Goals
 
   setup do
     @seller = accounts_players(:player)
@@ -42,7 +44,7 @@ class Game::Market::WantedNoticesTest < ActiveSupport::TestCase
 
   test "a player who holds the card, the seller and a removed player are not noticed" do
     [ @wanting, @holder, @seller ].each { aim(it) }
-    Game::Goal.create!(player_id: accounts_players(:banned).id, position: 1, set_kind: "theme", set_key: "roguelike")
+    own_goal(accounts_players(:banned), set_key: "roguelike")
     hold(@holder, @card.id, 1)
     Game::Market::RebuildWanted.new.call(player: @holder).value!
 

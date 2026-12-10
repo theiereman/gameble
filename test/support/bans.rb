@@ -1,9 +1,10 @@
+require_relative "published_events"
 require_relative "../../app/domains/accounts/test/support/moderation_records"
 
 module Bans
   extend ActiveSupport::Concern
 
-  include ModerationRecords
+  include PublishedEvents
 
   included do
     setup do
@@ -16,5 +17,4 @@ module Bans
   end
 
   def ban(player = @target, staff: @moderator, reason: "Insults in the name") = Accounts::BanPlayer.new.call(staff:, player:, reason:)
-  def events(type) = Rails.configuration.event_store.read.of_type(type).to_a
 end

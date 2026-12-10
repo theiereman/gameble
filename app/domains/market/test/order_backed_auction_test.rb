@@ -32,7 +32,7 @@ class Game::Market::OrderBackedAuctionTest < ActiveSupport::TestCase
 
   def notices(player, kind) = Game::Market::Notice.where(player_id: player.id, kind:)
 
-  def listed_event = events(Game::Market::CardListed).last
+  def listed_event = events_of_type(Game::Market::CardListed).last
 
   def orders_reading(player) = Game::Market::PlayerOrders.call(player:, locale: :en)
 
@@ -53,7 +53,7 @@ class Game::Market::OrderBackedAuctionTest < ActiveSupport::TestCase
     assert_equal [ @first.id, 400, 368 ], listing.reload.attributes.values_at("leader_id", "leader_maximum", "current_price")
     assert_equal %w[bid beaten], [ best, other ].map { it.reload.status }
     assert_equal [ [ 600, 400 ], [ 1_000, 0 ] ], [ figures(@first), figures(@second) ]
-    assert_equal [ [ @first.id, 400 ] ], entries_of(listing).where(kind: "hold").pluck(:player_id, :committed_delta)
+    assert_equal [ [ @first.id, 400 ] ], entries_of(listing, kind: "hold").pluck(:player_id, :committed_delta)
     assert_equal [ [ "beaten", 368 ], [ "leading", 368 ] ], Game::Market::Bid.where(listing_id: listing.id).pluck(:outcome, :price_after).sort
     assert_equal destroyed + @settings.stamp_rare, Game::Market::ReconcileWallets.call.destroyed
     assert Game::Market::ReconcileWallets.call.balanced?
@@ -236,7 +236,7 @@ class Game::Market::OrderBackedAuctionTest < ActiveSupport::TestCase
     assert_equal %w[bid beaten], [ best, other ].map { it.reload.status }
     assert_equal [ { order_id: best.id, owner_id: @first.id, listing_id: listing.id, price: 400, status: "bid" },
       { order_id: other.id, owner_id: @second.id, listing_id: listing.id, price: 350, status: "beaten" } ],
-      events(Game::Market::WantedChoicesApplied).sole.data.fetch(:converted)
+      events_of_type(Game::Market::WantedChoicesApplied).sole.data.fetch(:converted)
     assert_equal [ [ listing.id, 400 ] ], notices(@first, "order_leads").pluck(:listing_id, :amount)
     assert_equal [ [ listing.id, 350 ] ], notices(@second, "order_beaten").pluck(:listing_id, :amount)
     assert_empty notices(@first, "wanted") + notices(@second, "wanted")
@@ -270,7 +270,7 @@ class Game::Market::OrderBackedAuctionTest < ActiveSupport::TestCase
     assert Game::Market::CloseAuction.new.call(player: @seller, listing_id: @listing.id).success?
 
     assert_equal [ "won" ], orders_reading(@first).recent.map(&:status)
-    assert_equal [ 1, 0 ], Game::Holding.find_by!(player_id: @first.id, card_season_id: @card.id).attributes.values_at("quantity", "reserved")
+    assert_equal [ 1, 0 ], Game::HoldingFacts.call.find_by!(player_id: @first.id, card_season_id: @card.id).attributes.values_at("quantity", "reserved")
     assert Game::Market::ReconcileWallets.call.balanced?
   end
 

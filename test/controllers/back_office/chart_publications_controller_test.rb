@@ -2,15 +2,17 @@ require "test_helper"
 require_relative "../../support/hidden_back_office"
 require_relative "../../support/market"
 require_relative "../../support/steam_sign_in"
+require_relative "../../../app/domains/market/test/support/market_notices"
 
 module BackOffice
   class ChartPublicationsControllerTest < ActionDispatch::IntegrationTest
     include HiddenBackOffice
     include MarketSettings
     include SteamSignIn
+    include MarketNotices
 
     setup do
-      Game::Market::ChartPublication.delete_all
+      forget_chart_publications!
       open_market!(first_opened_at: 3.days.ago)
     end
 

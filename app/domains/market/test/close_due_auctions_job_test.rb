@@ -39,7 +39,7 @@ class Game::Market::CloseDueAuctionsJobTest < ActiveSupport::TestCase
     due!(@cards.first)
     Game::Market::CloseDueAuctionsJob.perform_now
 
-    assert_no_difference([ -> { Game::Market::LedgerEntry.count }, -> { Game::Holding.sum(:reserved) }, -> { Game::Market::Listing.where(status: "unsold").count } ]) do
+    assert_no_difference([ -> { Game::Market::LedgerEntry.count }, -> { Game::HoldingFacts.call.sum(:reserved) }, -> { Game::Market::Listing.where(status: "unsold").count } ]) do
       assert_no_error_reported { Game::Market::CloseDueAuctionsJob.perform_now }
     end
   end
@@ -48,7 +48,7 @@ class Game::Market::CloseDueAuctionsJobTest < ActiveSupport::TestCase
     undue = due!(@cards.first, ends_at: 1.hour.from_now)
     closed = due!(@cards.second, status: "sold").tap { it.update_columns(sold_at: Time.current, final_price: 1_300) }
 
-    assert_no_difference -> { Game::Holding.sum(:reserved) } do
+    assert_no_difference -> { Game::HoldingFacts.call.sum(:reserved) } do
       Game::Market::CloseDueAuctionsJob.perform_now
     end
 

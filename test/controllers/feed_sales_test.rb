@@ -4,6 +4,7 @@ require_relative "../support/market_auctions"
 require_relative "../support/market_feed"
 require_relative "../support/market_orders"
 require_relative "../support/steam_sign_in"
+require_relative "../../app/domains/game/test/support/friendships"
 
 class FeedSalesTest < ActionDispatch::IntegrationTest
   include MarketAuctions
@@ -11,6 +12,7 @@ class FeedSalesTest < ActionDispatch::IntegrationTest
   include MarketOrders
   include MarketSettings
   include SteamSignIn
+  include Friendships
 
   setup do
     open_market!(first_opened_at: 1.day.ago)
@@ -77,8 +79,8 @@ class FeedSalesTest < ActionDispatch::IntegrationTest
 
   test "the friends tab keeps a friend's purchase" do
     sign_in_new_player("76561197960287990")
-    me = Accounts::Player.find_by!(steam_id: "76561197960287990")
-    Game::Friendship.create!(low_player_id: [ me.id, @buyer.id ].min, high_player_id: [ me.id, @buyer.id ].max)
+    me = Accounts::PlayerDirectory.call.find_by!(steam_id: "76561197960287990")
+    make_friends(me, @buyer)
 
     get feed_path(locale: :en, tab: "friends")
 

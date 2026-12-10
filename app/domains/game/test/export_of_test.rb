@@ -2,11 +2,13 @@ require "test_helper"
 require "support/game_packs"
 require "support/game_trades"
 require "support/holdings"
+require_relative "../../accounts/test/support/player_records"
 
 class Game::ExportOfTest < ActiveSupport::TestCase
   include Holdings
   include GamePacks
   include GameTrades
+  include PlayerRecords
 
   setup do
     @player = accounts_players(:player)
@@ -95,7 +97,7 @@ class Game::ExportOfTest < ActiveSupport::TestCase
   test "friends and pending invitations are counts" do
     Game::Friendship.create!(low_player_id: [ @player.id, @friend.id ].min, high_player_id: [ @player.id, @friend.id ].max)
     Game::Invitation.create!(sender_id: @stranger.id, recipient_id: @player.id)
-    Game::Invitation.create!(sender_id: @player.id, recipient_id: Accounts::Player.create!(steam_id: "76561197960287099").id)
+    Game::Invitation.create!(sender_id: @player.id, recipient_id: create_player(steam_id: "76561197960287099").id)
     Game::Invitation.create!(sender_id: @player.id, recipient_id: accounts_players(:banned).id)
 
     export = Game::ExportOf.call(@player)
@@ -174,7 +176,7 @@ class Game::ExportOfTest < ActiveSupport::TestCase
     Game::Deck.create!(player_id: @player.id, name: "Vide")
     Game::Deck.create!(player_id: @friend.id, name: "Secret garden")
     Game::DeckCard.insert_all!([ [ @rare, 3 ], [ @portal, 1 ] ].map do |card_season_id, slot|
-      { deck_id: first.id, card_season_id:, card_id: Catalog::CardSeason.where(id: card_season_id).pick(:card_id), slot: }
+      { deck_id: first.id, card_season_id:, card_id: Catalog::CardSeasonFacts.call.where(id: card_season_id).pick(:card_id), slot: }
     end)
 
     export = Game::ExportOf.call(@player)

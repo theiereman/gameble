@@ -2,11 +2,9 @@ require "test_helper"
 require_relative "../../support/steam_sign_in"
 require_relative "../../support/holdings"
 require_relative "../../support/market"
-require_relative "../../../app/domains/market/test/support/market_records"
 require_relative "../../../app/domains/market/test/support/market_wallets"
 
 class Market::BalanceChipTest < ActionDispatch::IntegrationTest
-  include MarketRecords
   include MarketWallets
   include SteamSignIn
   include Holdings

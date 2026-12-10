@@ -20,13 +20,13 @@ class Game::DeletePlayerConcurrencyTest < ActiveSupport::TestCase
   STEAM_ID = "76561197960299878".freeze
 
   setup do
-    @player = Accounts::Player.create!(steam_id: STEAM_ID, persona_name: "Dana")
+    @player = create_player(steam_id: STEAM_ID, persona_name: "Dana")
     Game::FillBank.new.call(player: @player).value!
   end
 
   teardown do
-    created = [ @player.id ] + Accounts::Player.where(steam_id: STEAM_ID).where.not(id: @player.id).pluck(:id)
-    players = Accounts::Player.pluck(:id)
+    created = [ @player.id ] + Accounts::PlayerDirectory.call.where(steam_id: STEAM_ID).where.not(id: @player.id).pluck(:id)
+    players = Accounts::PlayerDirectory.call.pluck(:id)
     Game::WeeklyGoal.where(week_start: Date.current.beginning_of_week).delete_all
     Game::Invitation.where(sender_id: players).or(Game::Invitation.where(recipient_id: players)).delete_all
     Game::FirstDiscovery.where(player_id: created).delete_all
@@ -39,8 +39,8 @@ class Game::DeletePlayerConcurrencyTest < ActiveSupport::TestCase
     event_ids = connection.select_values(ActiveRecord::Base.sanitize_sql_array([ "SELECT event_id FROM event_store_events_in_streams WHERE stream IN (?)", streams ]))
     connection.exec_delete(ActiveRecord::Base.sanitize_sql_array([ "DELETE FROM event_store_events_in_streams WHERE stream IN (?)", streams ]))
     connection.exec_delete(ActiveRecord::Base.sanitize_sql_array([ "DELETE FROM event_store_events WHERE event_id IN (?)", event_ids ])) if event_ids.any?
-    Accounts::Identity.where(player_id: created).delete_all
-    Accounts::Player.where(id: created).delete_all
+    delete_identities(created)
+    delete_players(created)
   end
 
   # Every table Game::ReleasePlayer empties of the player's rows.
@@ -51,20 +51,20 @@ class Game::DeletePlayerConcurrencyTest < ActiveSupport::TestCase
 
   def none_left = released.to_h { |model| [ model.name, 0 ] }
 
-  def delete_player = -> { Accounts::DeletePlayer.new.call(player: Accounts::Player.find(@player.id)) }
+  def delete_player = -> { Accounts::DeletePlayer.new.call(player: Accounts::PlayerById.call(@player.id)) }
 
   # The opening's player is read before the deletion, as a request would.
-  def open_pack(player = Accounts::Player.find(@player.id)) = -> { Game::OpenPack.new.call(player:) }
+  def open_pack(player = Accounts::PlayerById.call(@player.id)) = -> { Game::OpenPack.new.call(player:) }
 
-  def collect_bonus(player = Accounts::Player.find(@player.id)) = -> { Game::CollectDailyBonus.new.call(player:) }
+  def collect_bonus(player = Accounts::PlayerById.call(@player.id)) = -> { Game::CollectDailyBonus.new.call(player:) }
 
-  def heal(player = Accounts::Player.find(@player.id)) = -> { Game::HealBank.new.call(player:) }
+  def heal(player = Accounts::PlayerById.call(@player.id)) = -> { Game::HealBank.new.call(player:) }
 
   def invite(sender, **recipient) = -> { Game::SendInvitation.new.call(player: sender, **recipient) }
 
   def invitations_left = Game::Invitation.where(sender_id: @player.id).or(Game::Invitation.where(recipient_id: @player.id)).count
 
-  def friend = Accounts::Player.find(accounts_players(:player).id)
+  def friend = Accounts::PlayerById.call(accounts_players(:player).id)
 
   def shorten_bank(by: 3)
     Game::Pack.where(id: Game::Pack.bank(@player.id).limit(by).select(:id)).delete_all
@@ -100,7 +100,7 @@ class Game::DeletePlayerConcurrencyTest < ActiveSupport::TestCase
   end
 
   test "an opening that waits on the deletion's bank lock writes nothing" do
-    player = Accounts::Player.find(@player.id)
+    player = Accounts::PlayerById.call(@player.id)
 
     deletion, opening = first_holding_the_lock(delete_player, open_pack(player))
 
@@ -118,7 +118,7 @@ class Game::DeletePlayerConcurrencyTest < ActiveSupport::TestCase
     }
     operations.each_with_index do |(operation, arguments), index|
       @player.update_columns(steam_id: "7656119796029#{9880 + index}", deleted_at: nil) if index.positive?
-      player = Accounts::Player.find(@player.id)
+      player = Accounts::PlayerById.call(@player.id)
 
       deletion, result = first_holding_the_lock(delete_player, -> { operation.new.call(player:, **arguments) })
 
@@ -170,7 +170,7 @@ class Game::DeletePlayerConcurrencyTest < ActiveSupport::TestCase
   end
 
   test "an invitation sent by a player being deleted waits, then is refused" do
-    sender = Accounts::Player.find(@player.id)
+    sender = Accounts::PlayerById.call(@player.id)
 
     deletion, invitation = first_holding_the_lock(delete_player, invite(sender, recipient_token: accounts_players(:player).token))
 
@@ -181,7 +181,7 @@ class Game::DeletePlayerConcurrencyTest < ActiveSupport::TestCase
 
   test "a collection mark that waits on the deletion recreates no state row" do
     Game::CreatePlayerState.new.call(player: @player)
-    player = Accounts::Player.find(@player.id)
+    player = Accounts::PlayerById.call(@player.id)
 
     deletion, mark = first_holding_the_lock(delete_player, -> { Game::MarkCollectionSeen.new.call(player:, up_to: Time.current) })
 
@@ -191,7 +191,7 @@ class Game::DeletePlayerConcurrencyTest < ActiveSupport::TestCase
   end
 
   test "a player-state backfill that waits on the deletion recreates no row" do
-    player = Accounts::Player.find(@player.id)
+    player = Accounts::PlayerById.call(@player.id)
 
     deletion, state = first_holding_the_lock(delete_player, -> { Game::CreatePlayerState.new.call(player:) })
 
@@ -201,7 +201,7 @@ class Game::DeletePlayerConcurrencyTest < ActiveSupport::TestCase
   end
 
   test "a friend-code backfill that waits on the deletion recreates no code" do
-    player = Accounts::Player.find(@player.id)
+    player = Accounts::PlayerById.call(@player.id)
 
     deletion, code = first_holding_the_lock(delete_player, -> { Game::CreateFriendCode.new.call(player:) })
 
@@ -212,7 +212,7 @@ class Game::DeletePlayerConcurrencyTest < ActiveSupport::TestCase
 
   test "openings and a deletion started together leave no row of the deleted player" do
     3.times { Game::OpenPack.new.call(player: @player) }
-    player = Accounts::Player.find(@player.id)
+    player = Accounts::PlayerById.call(@player.id)
 
     results = together(open_pack(player), open_pack(player), delete_player)
 
@@ -227,7 +227,7 @@ class Game::DeletePlayerConcurrencyTest < ActiveSupport::TestCase
     Game::Pack.where(player_id: @player.id).delete_all
     2.times { |index| create_pack(@player, available_at: (index + 1).minutes.ago) }
     3.times { |index| create_pack(@player, available_at: (index + 1).minutes.from_now) }
-    player = Accounts::Player.find(@player.id)
+    player = Accounts::PlayerById.call(@player.id)
     bank_operations = [ Game::OpenPack, Game::CollectDailyBonus, Game::HealBank ]
 
     deletion, *results = together(delete_player, *bank_operations.map { |operation| -> { operation.new.call(player:) } })

@@ -8,9 +8,7 @@ require_relative "../support/market_bidding"
 
 class MarketSalesSystemTest < ApplicationSystemTestCase
   include SteamSignIn
-  include Holdings
   include MarketAuctions
-  include MarketBidding
   include MarketListings
   include MarketSettings
 
@@ -19,7 +17,7 @@ class MarketSalesSystemTest < ApplicationSystemTestCase
     @bidder = accounts_players(:moderator)
     @common = catalog_card_seasons(:common_card_one)
     @rare = catalog_card_seasons(:rare_card_one)
-    Game::Market::Settings.delete_all
+    delete_market_settings!
     open_market!(first_opened_at: 1.day.ago)
     fund!(@seller, 50_000)
     fund!(@bidder, 100_000)

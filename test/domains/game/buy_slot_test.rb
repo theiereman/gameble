@@ -7,6 +7,9 @@ require_relative "../../support/holdings"
 require_relative "../../support/market"
 require_relative "../../support/market_auctions"
 require_relative "../../support/market_bidding"
+require_relative "../../../app/domains/game/test/support/capacity_slots"
+require_relative "../../../app/domains/game/test/support/goals"
+require_relative "../../../app/domains/game/test/support/player_footprint"
 
 # Buying the next goal, custom set, deck or sale slot: the price of the settings version read is destroyed, the slot is kept for
 # good, and a goal slot makes the aimed set that goal in the same purchase; a refusal moves nothing.
@@ -19,6 +22,9 @@ class Game::BuySlotTest < ActiveSupport::TestCase
   include MarketAuctions
   include MarketBidding
   include MarketSettings
+  include CapacitySlots
+  include Goals
+  include PlayerFootprint
 
   setup do
     @player = accounts_players(:player)
@@ -37,13 +43,13 @@ class Game::BuySlotTest < ActiveSupport::TestCase
     Game::BuySlot.new.call(player:, kind:, slot:, settings_token:, aim:)
   end
 
-  def bought(kind) = Game::CapacitySlot.where(player_id: @player.id, kind:).pick(:bought)
+  def bought(kind) = bought_slots(@player, kind)
 
-  def slot_entries = Game::Market::LedgerEntry.where(player_id: @player.id, kind: "slot_purchase").pluck(:available_delta, :settings_id)
+  def slot_entries = slot_purchase_entries(@player)
 
   def nothing_moves(&)
-    assert_no_difference([ -> { Game::CapacitySlot.count }, -> { Game::CapacitySlot.sum(:bought) }, -> { Game::Market::LedgerEntry.count },
-      -> { Game::Market::Wallet.sum(:available) }, -> { Game::Goal.count }, -> { Rails.configuration.event_store.read.count } ], &)
+    assert_no_difference([ -> { capacity_slot_count }, -> { bought_slot_total }, -> { ledger_entry_count },
+      -> { available_total }, -> { goal_count }, -> { Rails.configuration.event_store.read.count } ], &)
   end
 
   def refused(code, **)
@@ -72,7 +78,7 @@ class Game::BuySlotTest < ActiveSupport::TestCase
   test "a custom set or deck slot is kept with no set or deck created, a second one adding to the first" do
     fund!(@player, 1_500)
 
-    assert_no_difference([ -> { Game::CustomSet.count }, -> { Game::Deck.count } ]) do
+    assert_no_difference([ -> { custom_set_count }, -> { deck_count } ]) do
       assert_equal 1, buy(kind: :custom_set, slot: 6, aim: nil).value!.bought
       assert_equal 2, buy(kind: "custom_set", slot: 7).value!.bought
       assert_equal 1, buy(kind: :deck, slot: 4).value!.bought
@@ -114,7 +120,7 @@ class Game::BuySlotTest < ActiveSupport::TestCase
   end
 
   test "a slot past the ceiling, or with every slot bought, is refused" do
-    Game::CapacitySlot.create!(player_id: @player.id, kind: "deck", bought: 2)
+    own_slots(@player, kind: :deck, bought: 2)
 
     refused(:slot_ceiling, kind: :deck, slot: 6)
     refused(:slot_ceiling, kind: :deck, slot: 5)
@@ -160,7 +166,7 @@ class Game::BuySlotTest < ActiveSupport::TestCase
     refused(:player_required, kind: :deck, slot: 4)
     @player.update_columns(banned_at: nil)
 
-    stub_singleton(Game::Market::Ledger, :post, ->(*) { raise ActiveRecord::Deadlocked }) do
+    with_ledger_deadlock do
       refused(:market_busy, kind: :deck, slot: 4)
     end
   end

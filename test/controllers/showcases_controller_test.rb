@@ -1,12 +1,18 @@
 require "test_helper"
 require_relative "../support/steam_sign_in"
 require_relative "../support/holdings"
+require_relative "../../app/domains/game/test/support/showcases"
+require_relative "../../app/domains/catalog/test/support/card_seasons"
+require_relative "../../app/domains/catalog/test/support/season_records"
 
 # Adding a card to the profile showcase and taking it out, from its detail:
 # the answers in Turbo Stream, HTML and JSON, and every refusal.
 class ShowcasesControllerTest < ActionDispatch::IntegrationTest
   include Holdings
   include SteamSignIn
+  include Showcases
+  include CardSeasons
+  include SeasonRecords
 
   setup do
     @player = accounts_players(:player)
@@ -63,7 +69,7 @@ class ShowcasesControllerTest < ActionDispatch::IntegrationTest
     sign_in(@player)
     post showcase_path, as: :json
 
-    assert_no_difference -> { Game::ShowcaseEntry.count + Rails.configuration.event_store.read.count } do
+    assert_no_difference -> { showcase_entry_count + Rails.configuration.event_store.read.count } do
       post showcase_path, as: :json
       assert_json_error :unprocessable_content, "card_already_showcased", "This card is already in your showcase."
 
@@ -84,10 +90,10 @@ class ShowcasesControllerTest < ActionDispatch::IntegrationTest
     hold(@player, @portal)
     sign_in(@player)
     ids = catalog_card_seasons(:common_card_one, :uncommon_card_one, :rare_card_one, :legendary_card_one).map(&:id)
-    ids.each_with_index { |id, position| Game::ShowcaseEntry.create!(player_id: @player.id, card_season_id: id, position:) }
-    season = Catalog::Season.create!(status: :draft, number: Catalog::Season.next_number)
-    extra = Catalog::CardSeason.create!(card: catalog_cards(:common_card), season:, prestige_score: 0.5, rating: 80.0)
-    Game::ShowcaseEntry.create!(player_id: @player.id, card_season_id: extra.id, position: 4)
+    fill_showcase(@player, ids)
+    season = draft_season!
+    extra = edition!(card: catalog_cards(:common_card), season:, prestige_score: 0.5, rating: 80.0)
+    showcase_entry!(@player, extra.id, position: 4)
 
     post showcase_path, as: :json
 
@@ -113,7 +119,7 @@ class ShowcasesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "a visitor is sent to the landing, or answered 401 in JSON; nothing written" do
-    assert_no_difference -> { Game::ShowcaseEntry.count } do
+    assert_no_difference -> { showcase_entry_count } do
       post showcase_path
       assert_redirected_to home_path(locale: :en)
       assert_nil flash[:alert]
@@ -207,7 +213,7 @@ class ShowcasesControllerTest < ActionDispatch::IntegrationTest
     choose(:portal_one, :common_card_one)
     sign_in(@player)
 
-    assert_no_changes -> { Game::ShowcaseEntry.order(:id).pluck(:position, :updated_at) + [ Rails.configuration.event_store.read.count ] } do
+    assert_no_changes -> { showcase_entry_stamps + [ Rails.configuration.event_store.read.count ] } do
       patch showcase_path, params: { direction: "earlier" }, as: :json
       assert_json_error :unprocessable_content, "showcase_edge", "This card cannot move any further."
 
@@ -259,7 +265,7 @@ class ShowcasesControllerTest < ActionDispatch::IntegrationTest
     choose(:portal_one, :common_card_one)
     sign_in(@player)
 
-    assert_no_changes -> { Game::ShowcaseEntry.order(:id).pluck(:position, :updated_at) + [ Rails.configuration.event_store.read.count ] } do
+    assert_no_changes -> { showcase_entry_stamps + [ Rails.configuration.event_store.read.count ] } do
       [ 2, -1, "first", "" ].each do |position|
         patch showcase_path, params: { position: }, as: :json
         assert_json_error :unprocessable_content, "position_out_of_range", "The showcase has no such place."

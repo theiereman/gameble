@@ -1,16 +1,18 @@
 require "test_helper"
 require_relative "../support/steam_sign_in"
+require_relative "../../app/domains/accounts/test/support/last_seen_jobs"
 
 class PresenceTest < ActionDispatch::IntegrationTest
   include ActiveJob::TestHelper
   include SteamSignIn
+  include LastSeenJobs
 
   setup do
     @player = accounts_players(:player)
     @now = Time.utc(2026, 10, 7, 15, 0)
   end
 
-  def last_seen_jobs = enqueued_jobs.count { it["job_class"] == "Accounts::NoteLastSeenJob" }
+  def last_seen_jobs = last_seen_job_count
 
   test "a GET enqueues the write without writing; the job writes the request's time" do
     travel_to(@now) do
@@ -19,7 +21,7 @@ class PresenceTest < ActionDispatch::IntegrationTest
       travel 2.minutes
 
       assert_no_difference -> { @player.reload.last_seen_at.to_i } do
-        assert_enqueued_with(job: Accounts::NoteLastSeenJob, args: [ @player.id, Time.current ]) { get friends_path(locale: :fr) }
+        assert_last_seen_enqueued(@player, Time.current) { get friends_path(locale: :fr) }
       end
       assert_response :success
 

@@ -1,19 +1,23 @@
 require "application_system_test_case"
 require_relative "../support/game_sets"
 require_relative "../support/steam_sign_in"
+require_relative "../../app/domains/accounts/test/support/player_records"
+require_relative "../../app/domains/game/test/support/discoveries"
 
 # The pioneer ranking: the viewer's place pinned while their row is off
 # screen leads to that row on its page, and a period chip keeps focus.
 class PioneerRankingTest < ApplicationSystemTestCase
   include GameSets
   include SteamSignIn
+  include PlayerRecords
+  include Discoveries
 
   setup do
     @player = accounts_players(:player)
     @player.update!(persona_name: "Hugo")
     _season, cards = published_cards(109)
     54.times do |index|
-      pioneer = Accounts::Player.create!(steam_id: (76561197960800000 + index).to_s, persona_name: "Pioneer #{index}")
+      pioneer = create_player(steam_id: (76561197960800000 + index).to_s, persona_name: "Pioneer #{index}")
       discover(pioneer, cards[index * 2, 2])
     end
     discover(@player, cards[108])
@@ -21,10 +25,7 @@ class PioneerRankingTest < ApplicationSystemTestCase
   end
 
   def discover(player, card_season_ids)
-    now = Time.current
-    Game::FirstDiscovery.insert_all!(Array(card_season_ids).map do |card_season_id|
-      { card_season_id:, player_id: player.id, discovered_at: now, created_at: now, updated_at: now }
-    end)
+    discoveries!(player, card_season_ids)
   end
 
   def link_position = evaluate_script("getComputedStyle(document.querySelector('.pioneer-place__link')).position")

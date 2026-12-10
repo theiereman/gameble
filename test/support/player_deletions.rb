@@ -8,5 +8,5 @@ module PlayerDeletions
     end
   end
 
-  def delete(player = @player) = Accounts::DeletePlayer.new.call(player:)
+  def delete_account(player = @player) = Accounts::DeletePlayer.new.call(player:)
 end

@@ -18,7 +18,7 @@ class Game::Market::CancelOrderTest < ActiveSupport::TestCase
     assert_equal [ 1_000, 0 ], figures(@player)
     release = Game::Market::LedgerEntry.find_by!(order_id: @order.id, kind: "release")
     assert_equal [ 300, -300, @settings.id ], release.attributes.values_at("available_delta", "committed_delta", "settings_id")
-    assert_equal [ @order.id ], events(Game::Market::OrderCancelled).map { it.data[:order_id] }
+    assert_equal [ @order.id ], events_of_type(Game::Market::OrderCancelled).map { it.data[:order_id] }
   end
 
   test "a cancel works while the market is closed" do

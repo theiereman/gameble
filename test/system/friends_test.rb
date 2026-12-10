@@ -1,19 +1,25 @@
 require "application_system_test_case"
 require_relative "../support/catalog_seeds"
 require_relative "../support/steam_sign_in"
+require_relative "../../app/domains/game/test/support/friendships"
+require_relative "../../app/domains/game/test/support/holdings"
+require_relative "../../app/domains/accounts/test/support/moderation_records"
 
 class FriendsTest < ApplicationSystemTestCase
   include CatalogSeeds
   include SteamSignIn
+  include Friendships
+  include Holdings
+  include ModerationRecords
 
   setup do
     @player = accounts_players(:player)
     @friend = accounts_players(:moderator)
     @friend.update_columns(persona_name: "Lea", visibility: "friends_only")
-    Game::Friendship.create!(low_player_id: [ @player.id, @friend.id ].min, high_player_id: [ @player.id, @friend.id ].max)
+    make_friends(@player, @friend)
     season = publish_sets_draft
-    Catalog::CardSeason.where(season_id: season.id).order(rarity: :desc, id: :asc).limit(4).pluck(:id).each do |id|
-      Game::Holding.create!(player_id: @friend.id, card_season_id: id, quantity: 1)
+    Catalog::CardSeasonFacts.call.where(season_id: season.id).order(rarity: :desc, id: :asc).limit(4).pluck(:id).each do |id|
+      hold(@friend, id)
     end
     mock_steam_sign_in(@player.steam_id)
   end
@@ -52,7 +58,7 @@ class FriendsTest < ApplicationSystemTestCase
 
     assert_current_path friends_path(locale: :en)
     assert_selector ".toast", text: /moderation team will review this profile/i
-    assert_equal 1, Accounts::Report.where(reporter_id: @player.id, reported_id: @friend.id).count
+    assert_equal 1, report_count_between(reporter: @player, reported: @friend)
 
     visit friends_path(locale: :en)
 

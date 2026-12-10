@@ -18,8 +18,8 @@ class Game::Market::ForfeitBalanceRaceTest < ActiveSupport::TestCase
   self.use_transactional_tests = false
 
   setup do
-    @seller = Accounts::Player.create!(steam_id: "76561197960299021", persona_name: "Forfeit seller")
-    @leader = Accounts::Player.create!(steam_id: "76561197960299022", persona_name: "Forfeit leader")
+    @seller = create_player(steam_id: "76561197960299021", persona_name: "Forfeit seller")
+    @leader = create_player(steam_id: "76561197960299022", persona_name: "Forfeit leader")
     @card = catalog_card_seasons(:common_card_one)
     @settings = open_market!
     hold(@seller, @card.id, 1, reserved: 1)
@@ -35,8 +35,8 @@ class Game::Market::ForfeitBalanceRaceTest < ActiveSupport::TestCase
   end
 
   test "a forfeit that waits on the void either refuses or takes the whole released balance, and the money balances" do
-    void = -> { Game::Market::VoidLead.new.call(player: Accounts::Player.find(@seller.id), listing_id: @listing.id) }
-    forfeit = -> { Game::Market::ForfeitBalance.new.call(player: Accounts::Player.find(@leader.id)) }
+    void = -> { Game::Market::VoidLead.new.call(player: Accounts::PlayerById.call(@seller.id), listing_id: @listing.id) }
+    forfeit = -> { Game::Market::ForfeitBalance.new.call(player: Accounts::PlayerById.call(@leader.id)) }
 
     voiding, forfeiting = first_holding_the_lock(-> { void.call.value! }, forfeit)
 

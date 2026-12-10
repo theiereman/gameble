@@ -3,6 +3,7 @@ require_relative "../support/catalog_seeds"
 require_relative "../support/game_packs"
 require_relative "../support/game_sets"
 require_relative "../support/steam_sign_in"
+require_relative "../../app/domains/game/test/support/holdings"
 
 # The collection: EN COURS previews six sets and leads to All sets, every set
 # behind a search and a filter row; the grid of every card narrows from its filter row and search without
@@ -11,23 +12,22 @@ require_relative "../support/steam_sign_in"
 # are new until a grid has shown them.
 class LibraryTest < ApplicationSystemTestCase
   include CatalogSeeds
-  include GamePacks
   include GameSets
   include SteamSignIn
+  include Holdings
 
   setup do
     @season = publish_sets_draft
     @player = accounts_players(:player)
     @theme = members("horror")
     @theme.first(3).each_with_index do |card_season_id, index|
-      Game::Holding.create!(player_id: @player.id, card_season_id:, quantity: index == 1 ? 2 : 1)
+      hold(@player, card_season_id, index == 1 ? 2 : 1)
     end
     mock_steam_sign_in(@player.steam_id)
   end
 
   def members(key)
-    set = Catalog::Set.find_by!(season_id: @season.id, key:)
-    Catalog::SetMembership.where(set_id: set.id).order(:position, :id).pluck(:card_season_id)
+    set_members(@season, key)
   end
 
   def sign_in
@@ -39,7 +39,7 @@ class LibraryTest < ApplicationSystemTestCase
 
   # More sets in progress than a page holds: themes of three cards, two held.
   def start_more_sets(count)
-    cards = Catalog::CardSeason.where(season_id: @season.id).where.not(id: @theme).order(:id).ids.last(count * 3)
+    cards = Catalog::CardSeasonFacts.call.where(season_id: @season.id).where.not(id: @theme).order(:id).ids.last(count * 3)
     count.times do |index|
       members = cards.slice(index * 3, 3)
       insert_theme(members, key: "extra-#{index}", season: @season)

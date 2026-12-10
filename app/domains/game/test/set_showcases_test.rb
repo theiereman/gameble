@@ -2,6 +2,8 @@ require "test_helper"
 require "support/catalog_seeds"
 require "support/game_sets"
 require "support/custom_sets"
+require_relative "../../catalog/test/support/season_records"
+require_relative "../../catalog/test/support/card_seasons"
 
 # Game::SetShowcases: what a set progress tile shows of a player's sets,
 # game sets by id and their own sets (custom and Steam library) by token.
@@ -9,6 +11,7 @@ class Game::SetShowcasesTest < ActiveSupport::TestCase
   include CatalogSeeds
   include GameSets
   include CustomSets
+  include CardSeasons
 
   setup do
     @player = accounts_players(:player)
@@ -22,7 +25,7 @@ class Game::SetShowcasesTest < ActiveSupport::TestCase
 
   def showcases(set_ids, player: @player) = Game::SetShowcases.call(player, set_ids:, season: @season, locale: :en)
 
-  def slug(card_season_id) = Catalog::CardSeason.find(card_season_id).card.slug
+  def slug(card_season_id) = Catalog::CardSeasonFacts.call.find(card_season_id).card.slug
 
   def small_set(members, key) = insert_set(members, { complete: members.size }, kind: "franchise", key:, params: { "franchise" => key }, season: @season)
 
@@ -45,9 +48,9 @@ class Game::SetShowcasesTest < ActiveSupport::TestCase
     rarity([ members[2], members[8] ], :rare)
     rarity([ members[5] ], :legendary)
     hold_all(@player, members.first(9))
-    card_id = Catalog::CardSeason.find(members[0]).card_id
-    epic_edition = Catalog::CardSeason.insert_all!([ { card_id:, season_id: catalog_seasons(:one).id, prestige_score: 0.5, rating: 90,
-      rarity: Catalog::Rarity::TIERS.key(:epic), number: 900 } ], returning: :id).rows.flatten.sole
+    card_id = Catalog::CardSeasonFacts.call.find(members[0]).card_id
+    epic_edition = insert_card_seasons!([ { card_id:, season_id: catalog_seasons(:one).id, prestige_score: 0.5, rating: 90,
+      rarity: Catalog::Rarity::TIERS.key(:epic), number: 900 } ]).sole
     hold_all(@player, [ epic_edition ])
 
     view_queries = []
@@ -87,7 +90,7 @@ class Game::SetShowcasesTest < ActiveSupport::TestCase
     assert_queries_count(0) { assert_equal({}, showcases([])) }
   end
 
-  def card_ids(card_season_ids) = Catalog::CardSeason.where(id: card_season_ids).in_order_of(:id, card_season_ids).pluck(:card_id)
+  def card_ids(card_season_ids) = Catalog::CardSeasonFacts.call.where(id: card_season_ids).in_order_of(:id, card_season_ids).pluck(:card_id)
 
   def own_showcases(tokens, player: @player) = Game::SetShowcases.custom_sets(player, tokens:, season: @season, locale: :en)
 
@@ -95,7 +98,7 @@ class Game::SetShowcasesTest < ActiveSupport::TestCase
     members = take(3)
     custom_set = create_custom_set(@player, name: "Petit", card_ids: card_ids(members))
     rarity([ members[1] ], :epic)
-    Catalog::CardSeason.insert_all!([ { card_id: card_ids([ members[1] ]).sole, season_id: catalog_seasons(:one).id, prestige_score: 0.5, rating: 90,
+    insert_card_seasons!([ { card_id: card_ids([ members[1] ]).sole, season_id: catalog_seasons(:one).id, prestige_score: 0.5, rating: 90,
       rarity: Catalog::Rarity::TIERS.key(:legendary), number: 901 } ])
     hold_all(@player, [ members[0] ])
 

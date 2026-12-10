@@ -1,8 +1,10 @@
 require "test_helper"
 require "support/game_sets"
+require_relative "../../catalog/test/support/season_records"
 
 class Game::MenuThemeShelfTest < ActiveSupport::TestCase
   include GameSets
+  include SeasonRecords
 
   setup do
     @player = accounts_players(:player)
@@ -70,7 +72,7 @@ class Game::MenuThemeShelfTest < ActiveSupport::TestCase
   end
 
   test "a locked theme whose set is not in the published season has no progress" do
-    insert_set([], { complete: 4 }, key: "horror", season: Catalog::Season.create!(status: :draft, number: 2))
+    insert_set([], { complete: 4 }, key: "horror", season: draft_season!(number: 2))
 
     assert_nil row("horror").progress
     assert_nil row("rpg").progress

@@ -1,12 +1,14 @@
 require "test_helper"
 require_relative "../support/counting_rate_limit"
 require_relative "../support/steam_sign_in"
+require_relative "../../app/domains/game/test/support/feed_reactions"
 
 # POST /:locale/bell/read: the bell posts the keys of the lines the player read,
 # so every other device hides them too; 204 and no body, 422 for bad keys.
 class BellReadsControllerTest < ActionDispatch::IntegrationTest
   include CountingRateLimit
   include SteamSignIn
+  include FeedReactions
 
   setup do
     @hugo = accounts_players(:player)
@@ -27,7 +29,7 @@ class BellReadsControllerTest < ActionDispatch::IntegrationTest
   test "malformed keys are refused and nothing is written" do
     sign_in(@hugo)
 
-    assert_no_difference -> { Game::BellRead.count } do
+    assert_no_difference -> { bell_read_count } do
       mark([ "<b>" ])
       assert_response :unprocessable_content
       post bell_read_path(locale: :en), params: { keys: "trade:abc:1" }, as: :json
@@ -36,7 +38,7 @@ class BellReadsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "a visitor writes nothing" do
-    assert_no_difference -> { Game::BellRead.count } do
+    assert_no_difference -> { bell_read_count } do
       mark
     end
 

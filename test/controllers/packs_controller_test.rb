@@ -3,6 +3,12 @@ require_relative "../support/catalog_seeds"
 require_relative "../support/counting_rate_limit"
 require_relative "../support/game_packs"
 require_relative "../support/steam_sign_in"
+require_relative "../../app/domains/game/test/support/holdings"
+require_relative "../../app/domains/catalog/test/support/card_seasons"
+require_relative "../../app/domains/catalog/test/support/catalog_sets"
+require_relative "../../app/domains/game/test/support/cosmetics"
+require_relative "../../app/domains/game/test/support/goals"
+require_relative "../../app/domains/game/test/support/player_states"
 
 # Opening a pack: the booster's opening exchange (JSON),
 # the form the booster screen falls back to without JavaScript, the pack's
@@ -12,6 +18,12 @@ class PacksControllerTest < ActionDispatch::IntegrationTest
   include CountingRateLimit
   include GamePacks
   include SteamSignIn
+  include Holdings
+  include CardSeasons
+  include CatalogSets
+  include Cosmetics
+  include Goals
+  include PlayerStates
 
   NEW_STEAM_ID = "76561197960287930".freeze
 
@@ -30,14 +42,14 @@ class PacksControllerTest < ActionDispatch::IntegrationTest
 
   test "a new player opens a pack with the form: it lands on the pack's page, face up, on every visit" do
     sign_in_new_player(NEW_STEAM_ID)
-    player = Accounts::Player.find_by!(steam_id: NEW_STEAM_ID)
+    player = Accounts::PlayerDirectory.call.find_by!(steam_id: NEW_STEAM_ID)
 
     get home_path(locale: :en)
     assert_select ".hub-menu a.menu-item[href='/en/booster'] .menu-item__badge", "10"
 
     post packs_path(locale: :en)
 
-    pack = Game::Pack.where(player_id: player.id).where.not(opened_at: nil).sole
+    pack = sole_opened_pack(player)
     assert_redirected_to "/en/packs/#{pack.token}"
     assert_response :see_other
     follow_redirect!
@@ -102,8 +114,8 @@ class PacksControllerTest < ActionDispatch::IntegrationTest
 
   test "an opening answers the equipped back with its drawing at the three sizes; the standard back too, and the pack's page carries them" do
     player = accounts_players(:player)
-    Game::CardBackUnlock.record(player.id, "set-theme-rpg", Time.current)
-    Game::PlayerState.where(player_id: player.id).update_all(active_card_back: "set-theme-rpg")
+    unlock_card_back!(player, "set-theme-rpg")
+    wear_card_back!(player, "set-theme-rpg")
     create_pack(player, cards: [ catalog_card_seasons(:legendary_card_one).id ] * 5, available_at: 1.day.ago)
     sign_in(player)
 
@@ -115,7 +127,7 @@ class PacksControllerTest < ActionDispatch::IntegrationTest
     back["urls"].each { |size, url| assert_match(%r{back-theme-rpg-#{size}[-.\w]*\.png\z}, url) }
 
     follow_up = create_pack(player, cards: [ catalog_card_seasons(:legendary_card_one).id ] * 5, available_at: 1.hour.ago)
-    Game::PlayerState.where(player_id: player.id).update_all(active_card_back: nil)
+    wear_card_back!(player, nil)
     post packs_path(locale: :en), headers: { "Accept" => "application/json", "Idempotency-Key" => "11111111-1111-4111-8111-111111111111" }
     assert_equal "standard", body.dig("pack", "cardBack", "key")
     assert_match(/back-standard-m/, body.dig("pack", "cardBack", "urls", "m"))
@@ -198,13 +210,13 @@ class PacksControllerTest < ActionDispatch::IntegrationTest
     # The form is the booster screen's fallback: its refusal goes back there.
     assert_redirected_to booster_path(locale: :fr)
     assert_equal I18n.t("errors.game.no_pack_available", locale: :fr), flash[:alert]
-    assert_equal 0, Game::Holding.where(player_id: player.id).count
+    assert_equal 0, holding_count(player)
   end
 
   test "an opening records its hour in the reader's time zone cookie, and none for an unknown zone" do
     freeze_time
     sign_in_new_player(NEW_STEAM_ID)
-    player = Accounts::Player.find_by!(steam_id: NEW_STEAM_ID)
+    player = Accounts::PlayerDirectory.call.find_by!(steam_id: NEW_STEAM_ID)
 
     cookies[LocalTimeHelper::TIME_ZONE_COOKIE] = "Asia/Tokyo"
     post packs_path(locale: :en)
@@ -212,11 +224,11 @@ class PacksControllerTest < ActionDispatch::IntegrationTest
     post packs_path(locale: :en)
 
     assert_equal({ Time.current.in_time_zone("Asia/Tokyo").hour => 1, nil => 1 },
-      Game::Pack.where(player_id: player.id).where.not(opened_at: nil).pluck(:opened_local_hour).tally)
+      opening_hours(player).tally)
   end
 
   test "a visitor's opening is refused; nothing changes" do
-    assert_no_difference [ -> { Game::Pack.count }, -> { Game::Pack.where.not(opened_at: nil).count }, -> { Game::Holding.count } ] do
+    assert_no_difference [ -> { pack_count }, -> { opened_pack_count }, -> { holding_count } ] do
       post packs_path(locale: :en)
     end
 
@@ -350,8 +362,8 @@ class PacksControllerTest < ActionDispatch::IntegrationTest
 
   # Everything an opening writes for the player.
   def written(player)
-    [ Game::Pack.where(player_id: player.id).order(:id).pluck(:id, :opened_at, :idempotency_key, :card_back),
-      Game::Holding.where(player_id: player.id).order(:card_season_id).pluck(:card_season_id, :quantity),
+    [ pack_openings(player),
+      held_quantities(player),
       game_events(player).size ]
   end
 
@@ -362,9 +374,9 @@ class PacksControllerTest < ActionDispatch::IntegrationTest
 
   test "the counts before an opening are the games held: an earlier season's game counts once a new one is published" do
     player = accounts_players(:player)
-    Game::Holding.create!(player_id: player.id, card_season_id: catalog_card_seasons(:rare_card_one).id, quantity: 3)
+    hold(player, catalog_card_seasons(:rare_card_one).id, 3)
     publish_sets_draft
-    Game::DrawPool.reset!
+    reset_draw_pool!
     now = Time.utc(2026, 10, 6, 14, 22)
     travel_to(now) { Game::FillBank.new.call(player:).value! }
     sign_in(player)
@@ -379,7 +391,7 @@ class PacksControllerTest < ActionDispatch::IntegrationTest
     player = accounts_players(:player)
     now = Time.utc(2026, 10, 6, 14, 22)
     travel_to(now) { Game::FillBank.new.call(player:).value! }
-    oldest = Game::Pack.where(player_id: player.id).available(now).first
+    oldest = first_available_pack(player, now)
     counts_before = Game::HeldGames.by_rarity(player)
     sign_in(player)
 
@@ -434,10 +446,9 @@ class PacksControllerTest < ActionDispatch::IntegrationTest
   test "a JSON opening answers the set tiers it reached, named in the locale and with no id; a 3-card metal theme reaches completion alone, with no thresholds" do
     player = accounts_players(:player)
     common, uncommon, rare, = fixture_tier_ids
-    theme = Catalog::Set.insert_all!([ { season_id: catalog_seasons(:one).id, kind: "theme", key: "roguelike", params: { "theme" => "roguelike" } } ],
-      returning: :id).rows.flatten.sole
-    Catalog::SetMembership.insert_all!([ common, uncommon, rare ].each_with_index.map { |id, index| { set_id: theme, card_season_id: id, position: index + 1 } })
-    Catalog::SetTier.insert_all!({ bronze: 1, silver: 1, gold: 2, complete: 3 }.map { |tier, required| { set_id: theme, tier:, required: } })
+    theme = insert_set_row!(season_id: catalog_seasons(:one).id, kind: "theme", key: "roguelike", params: { "theme" => "roguelike" })
+    insert_set_memberships!([ common, uncommon, rare ].each_with_index.map { |id, index| { set_id: theme, card_season_id: id, position: index + 1 } })
+    insert_set_requirements!({ bronze: 1, silver: 1, gold: 2, complete: 3 }.map { |tier, required| { set_id: theme, tier:, required: } })
     create_pack(player, cards: [ common, uncommon, rare, rare, rare ])
     sign_in(player)
 
@@ -456,11 +467,10 @@ class PacksControllerTest < ActionDispatch::IntegrationTest
   test "a JSON opening answers a ranked set's tier with the set's ranks before completion, the fewest cards first" do
     player = accounts_players(:player)
     ids = fixture_tier_ids
-    theme = Catalog::Set.insert_all!([ { season_id: catalog_seasons(:one).id, kind: "theme", key: "roguelike", params: { "theme" => "roguelike" } } ],
-      returning: :id).rows.flatten.sole
-    Catalog::SetMembership.insert_all!(ids.each_with_index.map { |id, index| { set_id: theme, card_season_id: id, position: index + 1 } })
-    Catalog::SetTier.insert_all!({ master: 3, expert: 2, complete: 5 }.map { |tier, required| { set_id: theme, tier:, required: } })
-    Game::Holding.create!(player_id: player.id, card_season_id: ids[1], quantity: 1)
+    theme = insert_set_row!(season_id: catalog_seasons(:one).id, kind: "theme", key: "roguelike", params: { "theme" => "roguelike" })
+    insert_set_memberships!(ids.each_with_index.map { |id, index| { set_id: theme, card_season_id: id, position: index + 1 } })
+    insert_set_requirements!({ master: 3, expert: 2, complete: 5 }.map { |tier, required| { set_id: theme, tier:, required: } })
+    hold(player, ids[1], 1)
     create_pack(player, cards: [ ids[0] ] * 5)
     sign_in(player)
 
@@ -520,7 +530,7 @@ class PacksControllerTest < ActionDispatch::IntegrationTest
 
     with_counting_rate_limit(PacksController) do
       keys.first(29).each { open_json(it) }
-      first_token = Game::Pack.find_by!(player_id: player.id, idempotency_key: keys.first).token
+      first_token = pack_with_key(player, keys.first).token
       3.times do
         open_json(keys.first)
         assert_response :ok
@@ -572,7 +582,7 @@ class PacksControllerTest < ActionDispatch::IntegrationTest
   test "a visitor's JSON opening answers 401 sign_in_required and writes nothing" do
     create_pack(accounts_players(:player))
 
-    assert_no_difference [ -> { Game::Pack.where.not(opened_at: nil).count }, -> { Game::Holding.count } ] do
+    assert_no_difference [ -> { opened_pack_count }, -> { holding_count } ] do
       open_json
     end
 
@@ -596,7 +606,7 @@ class PacksControllerTest < ActionDispatch::IntegrationTest
     player = accounts_players(:player)
     create_pack(player, kind: :bonus, cards: fixture_tier_ids.last(3), available_at: 1.day.ago)
     # Portal's main theme, its genre, ends its spoken label.
-    Catalog::CardSeason.where(id: catalog_card_seasons(:portal_one).id).update_all(main_theme: "puzzle")
+    set_main_theme(catalog_card_seasons(:portal_one).id, "puzzle")
     sign_in(player)
 
     open_json
@@ -667,7 +677,7 @@ class PacksControllerTest < ActionDispatch::IntegrationTest
 
   test "an opening that completes goals names them in its answer and in toasts on the pack's page; a replay names none" do
     player = accounts_players(:player)
-    portals = Array.new(Game::Pack::SIZE, catalog_card_seasons(:portal_one).id)
+    portals = Array.new(Game::PackRules.call.size, catalog_card_seasons(:portal_one).id)
     Game::AddGoal.new.call(player:, kind: "studio", key: "valve").value!
     create_pack(player, cards: portals)
     sign_in(player)
@@ -675,13 +685,13 @@ class PacksControllerTest < ActionDispatch::IntegrationTest
     open_json
 
     assert_equal [ "Valve" ], body["goalsReached"]
-    assert_equal [ "goal 1: Valve" ] * Game::Pack::SIZE, body["cards"].map { it["goals"] }
+    assert_equal [ "goal 1: Valve" ] * Game::PackRules.call.size, body["cards"].map { it["goals"] }
     assert_equal [ "1" ], Nokogiri::HTML5.fragment(body["cards"].first["faces"]["m"]).css(".card__goals > .goal-bookmark").map(&:text)
-    assert_empty Game::Goal.where(player_id: player.id)
+    assert_equal 0, goal_count(player)
     open_json
     assert_equal [], body["goalsReached"]
 
-    Game::Holding.where(player_id: player.id).delete_all
+    delete_holdings!(player)
     Game::AddGoal.new.call(player:, kind: "studio", key: "valve").value!
     create_pack(player, cards: portals)
     post packs_path(locale: :fr)

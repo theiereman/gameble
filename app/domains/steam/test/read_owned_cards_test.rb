@@ -1,10 +1,12 @@
 require "test_helper"
 require "support/steam_api_stubs"
 require "support/catalog_seeds"
+require_relative "../../catalog/test/support/card_seasons"
 
 class Steam::ReadOwnedCardsTest < ActiveSupport::TestCase
   include SteamApiStubs
   include CatalogSeeds
+  include CardSeasons
 
   STEAM_ID = "76561197960287930".freeze
   PORTAL_APPID, RARE_APPID, DRAFT_ONLY_APPID, UNKNOWN_APPID = 400, 403, 500, 999
@@ -14,7 +16,7 @@ class Steam::ReadOwnedCardsTest < ActiveSupport::TestCase
     catalog_cards(:portal).update_column(:source_key, Steam::CardMapping.source_key(PORTAL_APPID))
     catalog_cards(:rare_card).update_column(:source_key, Steam::CardMapping.source_key(RARE_APPID))
     draft_season = seed_card_seasons([ 0.5 ], prefix: "draft-only")
-    draft_only = Catalog::CardSeason.find_by!(season: draft_season)
+    draft_only = sole_card_season_of(draft_season.id)
     draft_only.update!(rarity: :rare, number: 1)
     draft_only.card.update_column(:source_key, Steam::CardMapping.source_key(DRAFT_ONLY_APPID))
   end

@@ -24,7 +24,7 @@ class Game::DrawPoolTest < ActiveSupport::TestCase
 
   test "every test builds its own pool, so a card an earlier test added to the published season and rolled back is never drawn" do
     seed_card_seasons([ 0.5 ], season: catalog_seasons(:one), prefix: "rolled-back")
-    added = Catalog::CardSeason.where(season_id: catalog_seasons(:one).id).maximum(:id)
+    added = Catalog::CardSeasonFacts.call.where(season_id: catalog_seasons(:one).id).maximum(:id)
     rate(added, Catalog::Rarity::TIERS.keys.first)
 
     assert_includes Game::DrawPool.current.tier_by_id.keys, added
@@ -52,7 +52,7 @@ class Game::DrawPoolTest < ActiveSupport::TestCase
     first = Game::DrawPool.current
     season = catalog_seasons(:one)
     seed_card_seasons([ 0.1 ], season:)
-    added = Catalog::CardSeason.where(season_id: season.id, rarity: nil).sole
+    added = Catalog::CardSeasonFacts.call.where(season_id: season.id, rarity: nil).sole
     rate(added.id, 1)
     season.update_columns(published_at: season.published_at + 1.day)
 

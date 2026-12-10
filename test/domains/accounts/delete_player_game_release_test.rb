@@ -4,6 +4,16 @@ require_relative "../../support/game_trades"
 require_relative "../../support/custom_sets"
 require_relative "../../support/feed_reactions"
 require_relative "../../support/player_deletions"
+require_relative "../../../app/domains/game/test/support/holdings"
+require_relative "../../../app/domains/game/test/support/capacity_slots"
+require_relative "../../../app/domains/game/test/support/player_footprint"
+require_relative "../../../app/domains/game/test/support/cosmetics"
+require_relative "../../../app/domains/game/test/support/set_tiers"
+require_relative "../../../app/domains/game/test/support/feed_entries"
+require_relative "../../../app/domains/game/test/support/discoveries"
+require_relative "../../../app/domains/game/test/support/weekly_goals"
+require_relative "../../../app/domains/game/test/support/game_internals"
+require_relative "../../../app/domains/accounts/test/support/player_records"
 
 # What Accounts::DeletePlayer has Game release (Game::Handlers::PlayerDeleted, Game::ReleasePlayer).
 class Accounts::DeletePlayerGameReleaseTest < ActiveSupport::TestCase
@@ -12,6 +22,16 @@ class Accounts::DeletePlayerGameReleaseTest < ActiveSupport::TestCase
   include CustomSets
   include FeedReactions
   include PlayerDeletions
+  include Holdings
+  include CapacitySlots
+  include PlayerFootprint
+  include Cosmetics
+  include SetTiers
+  include FeedEntries
+  include Discoveries
+  include WeeklyGoals
+  include GameInternals
+  include PlayerRecords
 
   # A player with a bank, an opened pack (holdings, feed entries, a weekly
   # contribution), a card of it in their showcase, a daily bonus claim and
@@ -19,23 +39,9 @@ class Accounts::DeletePlayerGameReleaseTest < ActiveSupport::TestCase
   def play(player)
     Game::FillBank.new.call(player:).value!
     Game::OpenPack.new.call(player:).value!
-    Game::AddToShowcase.new.call(player:, card_season_id: Game::Holding.where(player_id: player.id).pick(:card_season_id)).value!
+    Game::AddToShowcase.new.call(player:, card_season_id: held_card_season_id(player)).value!
     Game::CollectDailyBonus.new.call(player:)
     Game::CreateFriendCode.new.call(player:).value!
-  end
-
-  def game_rows(player)
-    { packs: Game::Pack.where(player_id: player.id).count,
-      holdings: Game::Holding.where(player_id: player.id).count,
-      showcase: Game::ShowcaseEntry.where(player_id: player.id).count,
-      feed: Game::FeedEntry.where(player_id: player.id).count,
-      claims: Game::DailyBonusClaim.where(player_id: player.id).count,
-      codes: Game::FriendCode.where(player_id: player.id).count,
-      rewards: Game::GoalReward.where(player_id: player.id).count,
-      achievements: Game::AchievementUnlock.where(player_id: player.id).count,
-      card_backs: Game::CardBackUnlock.where(player_id: player.id).count,
-      avatar_choices: Game::AvatarChoice.where(player_id: player.id).count,
-      states: Game::PlayerState.where(player_id: player.id).count }
   end
 
   test "the reactions a player made go with the account, and so do those on their entries; others' stay" do
@@ -46,44 +52,43 @@ class Accounts::DeletePlayerGameReleaseTest < ActiveSupport::TestCase
     stranger = accounts_players(:administrator)
     react(stranger, other_entry, "gg")
 
-    assert delete.success?
+    assert delete_account.success?
 
-    assert_equal [ [ stranger.id, "gg" ] ], Game::FeedReaction.pluck(:player_id, :kind)
-    assert_not Game::FeedEntry.exists?(own_entry.id)
+    assert_equal [ [ stranger.id, "gg" ] ], reactions_made
+    assert_not feed_entry_exists?(own_entry.id)
   end
 
   test "what the player held is released, goal rewards, achievements and the state row included; the weekly contribution stays; another player is untouched" do
     play(@player)
     play(@other)
-    [ @player, @other ].each { Game::GrantAchievementsJob.perform_now(it.id) }
-    [ @player, @other ].each { Game::CardBackUnlock.record(it.id, "aurore", Time.current) }
-    [ @player, @other ].each { Game::AvatarChoice.create!(player_id: it.id, event_id: SecureRandom.uuid, avatar: "aurore") }
+    [ @player, @other ].each { grant_achievements!(it) }
+    [ @player, @other ].each { unlock_card_back!(it, "aurore") }
+    [ @player, @other ].each { choose_avatar!(it, "aurore") }
     Game::CreatePlayerState.new.call(player: @player).value!
     Game::CreatePlayerState.new.call(player: @other).value!
-    week = Game::WeeklyContribution.where(player_id: @player.id).pick(:week_start)
-    Game::WeeklyGoal.create!(week_start: week, total: 1, target: 1)
+    week = contributed_week_of(@player)
+    weekly_goal!(week_start: week, total: 1, target: 1)
     [ @player, @other ].each { |player| Game::GrantGoalReward.new.call(player:, week_start: week).value! }
     before = game_rows(@other)
     assert game_rows(@player).values.all?(&:positive?), game_rows(@player).inspect
 
-    assert delete.success?
+    assert delete_account.success?
 
     assert_equal({ packs: 0, holdings: 0, showcase: 0, feed: 0, claims: 0, codes: 0, rewards: 0, achievements: 0, card_backs: 0, avatar_choices: 0, states: 0 }, game_rows(@player))
-    assert Game::WeeklyContribution.exists?(player_id: @player.id)
+    assert weekly_contributor?(@player)
     assert_equal before, game_rows(@other)
   end
 
   test "the player's custom sets and the Steam library set are erased with their games; another player's stay" do
     mine = create_custom_set(@player)
-    library = Game::CustomSet.create!(player_id: @player.id, kind: Game::CustomSet::STEAM_LIBRARY)
-    Game::CustomSetGame.insert_all!(fixture_card_ids.map { { custom_set_id: library.id, card_id: it } })
+    library = create_library_set(@player, card_ids: fixture_card_ids)
     theirs = create_custom_set(@other)
 
-    assert delete.success?
+    assert delete_account.success?
 
-    assert_not Game::CustomSet.exists?(player_id: @player.id)
-    assert_not Game::CustomSetGame.exists?(custom_set_id: [ mine.id, library.id ])
-    assert_equal 3, Game::CustomSetGame.where(custom_set_id: theirs.id).count
+    assert_not custom_set_of?(@player)
+    assert_equal 0, custom_set_game_count([ mine.id, library.id ])
+    assert_equal 3, custom_set_game_count(theirs.id)
   end
 
   test "the player's decks are erased with their cards, the copies they blocked and the bought slots; another player's stay" do
@@ -91,16 +96,16 @@ class Accounts::DeletePlayerGameReleaseTest < ActiveSupport::TestCase
     [ @player, @other ].each do |player|
       deck = Game::Deck.create!(player_id: player.id, name: "Vieux briscards")
       Game::DeckCard.insert_all!([ { deck_id: deck.id, card_season_id: portal.id, card_id: portal.card_id, slot: 1 } ])
-      Game::Holding.create!(player_id: player.id, card_season_id: portal.id, quantity: 1, reserved: 1)
-      Game::CapacitySlot.create!(player_id: player.id, kind: "deck", bought: 1)
+      hold(player, portal.id, reserved: 1)
+      own_slots(player, kind: "deck", bought: 1)
     end
 
-    assert delete.success?
+    assert delete_account.success?
 
     assert_not Game::Deck.exists?(player_id: @player.id)
-    assert_not Game::Holding.exists?(player_id: @player.id)
-    assert_not Game::CapacitySlot.exists?(player_id: @player.id)
-    assert Game::CapacitySlot.exists?(player_id: @other.id)
+    assert_not held_card_season_id(@player)
+    assert_not capacity_slot?(@player)
+    assert capacity_slot?(@other)
     assert_equal 1, Game::DeckCard.where(deck_id: Game::Deck.where(player_id: @other.id).select(:id)).count
   end
 
@@ -112,27 +117,27 @@ class Accounts::DeletePlayerGameReleaseTest < ActiveSupport::TestCase
     conclude_trade(@other, @player, offer: { portal => 1 }, request: { rare => 1 })
     kept = conclude_trade(@other, third, offer: { portal => 1 }, request: { rare => 1 })
 
-    assert delete.success?
+    assert delete_account.success?
 
-    assert_equal [ kept.id ], Game::FeedEntry.where(kind: "trade").pluck(:trade_id)
+    assert_equal [ kept.id ], feed_trade_ids
   end
 
   test "set tiers are deleted; first discoveries stay, their pack forgotten, so the card is not discovered again" do
     common = fixture_tier_ids[0]
-    Game::FirstDiscovery.where(card_season_id: common).delete_all
+    forget_discoveries!(common)
     create_pack(@player, cards: [ common ] * 5)
     Game::OpenPack.new.call(player: @player).value!
     create_pack(@player, cards: [ catalog_card_seasons(:portal_one).id ] * 5)
     Game::OpenPack.new.call(player: @player).value!
     create_pack(@other, cards: [ catalog_card_seasons(:portal_one).id ] * 5)
     Game::OpenPack.new.call(player: @other).value!
-    assert Game::SetTier.exists?(player_id: @player.id)
+    assert set_tier_reached?(@player)
 
-    assert delete.success?
+    assert delete_account.success?
 
-    assert_equal [ [ @player.id, nil ] ], Game::FirstDiscovery.where(card_season_id: common).pluck(:player_id, :pack_id)
-    assert_not Game::SetTier.exists?(player_id: @player.id)
-    assert Game::SetTier.exists?(player_id: @other.id)
+    assert_equal [ [ @player.id, nil ] ], discoveries_of(common)
+    assert_not set_tier_reached?(@player)
+    assert set_tier_reached?(@other)
     create_pack(@other, cards: [ common ] * 5)
     Game::OpenPack.new.call(player: @other).value!
     assert_empty game_events(@other, Game::CardDiscovered)
@@ -141,7 +146,7 @@ class Accounts::DeletePlayerGameReleaseTest < ActiveSupport::TestCase
   test "the Steam id signs up again as a new player, with a new bank" do
     steam_id = @player.steam_id
     play(@player)
-    delete
+    delete_account
 
     result = Accounts::SignIn.new.call(steam_id:)
 
@@ -150,17 +155,17 @@ class Accounts::DeletePlayerGameReleaseTest < ActiveSupport::TestCase
     assert_not_equal @player.id, newcomer.id
     assert_equal steam_id, newcomer.steam_id
     assert_not newcomer.deleted?
-    assert_equal Game::Pack::BANK_SIZE, Game::Pack.where(player_id: newcomer.id).count
-    assert_equal 0, Game::Pack.where(player_id: @player.id).count
+    assert_equal bank_size, pack_count(newcomer)
+    assert_equal 0, pack_count(@player)
   end
 
   test "jobs walking the players skip a deleted one, banned included or not, and the backfills do not count it" do
     Game::CreateFriendCode.new.call(player: @player).value!
     Game::CreatePlayerState.new.call(player: @player).value!
-    without_code = Game::BackfillFriendCodesJob.players_without_a_code
-    without_row = Game::BackfillPlayerStatesJob.players_without_a_row
+    without_code = players_without_a_friend_code
+    without_row = players_without_a_state_row
 
-    delete
+    delete_account
 
     [ false, true ].each do |include_banned|
       ids = []
@@ -168,22 +173,22 @@ class Accounts::DeletePlayerGameReleaseTest < ActiveSupport::TestCase
       assert_not_includes ids, @player.id
       assert_includes ids, @other.id
     end
-    assert_equal without_code, Game::BackfillFriendCodesJob.players_without_a_code
-    assert_equal without_row, Game::BackfillPlayerStatesJob.players_without_a_row
+    assert_equal without_code, players_without_a_friend_code
+    assert_equal without_row, players_without_a_state_row
   end
 
   test "every bank operation refuses a deleted player" do
-    delete
+    delete_account
 
     [ Game::OpenPack, Game::CollectDailyBonus, Game::FillBank, Game::HealBank ].each do |operation|
       assert_equal Dry::Monads::Failure(:player_required), operation.new.call(player: @player), operation.name
     end
     assert_equal Dry::Monads::Failure(:player_required), Game::GrantGoalReward.new.call(player: @player, week_start: Date.current.beginning_of_week)
-    assert_equal 0, Game::Pack.where(player_id: @player.id).count
+    assert_equal 0, pack_count(@player)
   end
 
   test "Game releases only a saved player" do
     assert_equal Dry::Monads::Failure(:player_required), Game::ReleasePlayer.new.call(player: nil)
-    assert_equal Dry::Monads::Failure(:player_required), Game::ReleasePlayer.new.call(player: Accounts::Player.new)
+    assert_equal Dry::Monads::Failure(:player_required), Game::ReleasePlayer.new.call(player: unsaved_player)
   end
 end

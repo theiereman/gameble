@@ -3,12 +3,24 @@ require_relative "../support/game_packs"
 require_relative "../support/game_trades"
 require_relative "../support/custom_sets"
 require_relative "../support/feed_reactions"
+require_relative "../../app/domains/game/test/support/achievement_records"
+require_relative "../../app/domains/catalog/test/support/catalog_sets"
+require_relative "../../app/domains/accounts/test/support/player_records"
+require_relative "../../app/domains/game/test/support/cosmetics"
+require_relative "../../app/domains/game/test/support/showcases"
+require_relative "../../app/domains/game/test/support/set_tiers"
 
 class PlayerExportTest < ActiveSupport::TestCase
   include GamePacks
   include GameTrades
   include CustomSets
   include FeedReactions
+  include AchievementRecords
+  include CatalogSets
+  include PlayerRecords
+  include Cosmetics
+  include Showcases
+  include SetTiers
 
   SECTIONS = %i[exportedAt profile identities collection showcase packs dailyBonusDays goalRewardWeeks weeklyContributions setTiers
     firstDiscoveries feedEntries feedReactions achievements cardBacks menuTheme friends pendingInvitations trades customSets steamLibrary goals goalsCompleted profilesViewed profileVisitsReceived linksOpened codeContributionGrantedAt discordMemberAt supporterGrantedAt decks duels ongoingDuels wallet picoinEntries listings bids buyOrders salesToOrders archivePurchases boughtSlots reportsFiled reportsReceived
@@ -66,7 +78,7 @@ class PlayerExportTest < ActiveSupport::TestCase
   end
 
   test "the identities are listed by provider and date, with no uid and no hash" do
-    Accounts::Identity.create!(player: @player, provider: "discord", uid: "d-secret-uid", email_hash: "feedbeef")
+    create_identity!(@player, provider: "discord", uid: "d-secret-uid", email_hash: "feedbeef")
 
     hash = export.to_h
 
@@ -80,9 +92,8 @@ class PlayerExportTest < ActiveSupport::TestCase
     opened = create_pack(@player, cards: [ @portal, @portal, @common, @rare, @portal ], available_at: 2.minutes.ago)
     Game::OpenPack.new.call(player: @player).value!
     conclude_trade(@friend, @player, offer: { @rare => 1 }, request: { @common => 1 })
-    Game::AchievementUnlock.record(@player.id, :first_booster, Time.utc(2026, 10, 7))
-    Game::ShowcaseEntry.create!(player_id: @player.id, card_season_id: @portal, position: 1)
-    Game::ShowcaseEntry.create!(player_id: @player.id, card_season_id: @rare, position: 0)
+    record_achievement!(@player, :first_booster, at: Time.utc(2026, 10, 7))
+    fill_showcase(@player, [ @rare, @portal ])
 
     hash = export.to_h
 
@@ -154,7 +165,7 @@ class PlayerExportTest < ActiveSupport::TestCase
   test "the player's decks are listed by name with their cards by slug and season in slot order, never another player's" do
     deck = Game::Deck.create!(player_id: @player.id, name: "Vieux briscards")
     Game::DeckCard.insert_all!([ [ @rare, 1 ], [ @portal, 2 ] ].map do |card_season_id, slot|
-      { deck_id: deck.id, card_season_id:, card_id: Catalog::CardSeason.where(id: card_season_id).pick(:card_id), slot: }
+      { deck_id: deck.id, card_season_id:, card_id: Catalog::CardSeasonFacts.call.where(id: card_season_id).pick(:card_id), slot: }
     end)
     Game::Deck.create!(player_id: @friend.id, name: "Secret garden")
 
@@ -226,7 +237,7 @@ class PlayerExportTest < ActiveSupport::TestCase
   end
 
   test "the export names the card backs unlocked and the active one" do
-    Game::CardBackUnlock.record(@player.id, "set-theme-rpg", Time.utc(2026, 10, 10, 8))
+    unlock_card_back!(@player, "set-theme-rpg", at: Time.utc(2026, 10, 10, 8))
     Game::ChooseCardBack.new.call(player: @player, back: "set-theme-rpg").value!
 
     hash = export.to_h
@@ -235,8 +246,8 @@ class PlayerExportTest < ActiveSupport::TestCase
   end
 
   test "the export names the active menu theme, and the default one once it is taken off" do
-    set_id = Catalog::Set.insert_all!([ { season_id: catalog_seasons(:one).id, kind: "theme", key: "rpg", params: { "theme" => "rpg" } } ], returning: :id).rows.flatten.sole
-    Game::SetTier.create!(player_id: @player.id, set_id:, tier: "complete", reached_by: "trade", reached_at: Time.current)
+    set_id = insert_set([], {}, key: "rpg")
+    record_set_tier!(@player, set_id, "complete")
     Game::ChooseMenuTheme.new.call(player: @player, theme: "rpg").value!
 
     assert_equal "rpg", export.to_h[:menuTheme]

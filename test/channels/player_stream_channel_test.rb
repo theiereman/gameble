@@ -1,6 +1,11 @@
 require "test_helper"
+require_relative "../../app/domains/accounts/test/support/presence_records"
+require_relative "../../app/domains/accounts/test/support/player_records"
 
 class PlayerStreamChannelTest < ActionCable::Channel::TestCase
+  include PresenceRecords
+  include PlayerRecords
+
   setup do
     @player = accounts_players(:player)
   end
@@ -36,7 +41,7 @@ class PlayerStreamChannelTest < ActionCable::Channel::TestCase
 
   test "a name made before the key rotated is refused" do
     old = signed(*PlayerStream.streamables(@player, :en))
-    @player.update!(stream_key: Accounts::Player.new_stream_key)
+    @player.update!(stream_key: new_stream_key)
     stub_connection current_player: @player.reload
 
     subscribe signed_stream_name: old
@@ -57,11 +62,11 @@ class PlayerStreamChannelTest < ActionCable::Channel::TestCase
   test "subscribing opens a presence leased for 5 minutes" do
     stub_connection current_player: @player
     travel_to(Time.utc(2026, 12, 9, 12)) do
-      assert_difference -> { Accounts::Presence.where(player_id: @player.id).count }, 1 do
+      assert_difference -> { presence_count(@player) }, 1 do
         subscribe_own
       end
 
-      assert_equal Time.current + 5.minutes, Accounts::Presence.find_by!(player_id: @player.id).expires_at
+      assert_equal Time.current + 5.minutes, presence_expiry(@player)
       assert Accounts::ReachablePlayerIds.reachable?(@player)
     end
   end
@@ -69,7 +74,7 @@ class PlayerStreamChannelTest < ActionCable::Channel::TestCase
   test "a rejected subscription writes nothing" do
     stub_connection current_player: @player
 
-    assert_no_difference -> { Accounts::Presence.count } do
+    assert_no_difference -> { presence_count } do
       subscribe signed_stream_name: signed(*PlayerStream.streamables(accounts_players(:moderator), :en))
     end
     assert subscription.rejected?
@@ -84,10 +89,10 @@ class PlayerStreamChannelTest < ActionCable::Channel::TestCase
       subscribe_own
       travel 2.minutes
       subscription.instance_exec(&renew)
-      assert_equal Time.current + 5.minutes, Accounts::Presence.sole.expires_at
+      assert_equal Time.current + 5.minutes, sole_presence_expiry
 
       unsubscribe
-      assert_equal 0, Accounts::Presence.count
+      assert_equal 0, presence_count
       assert_not Accounts::ReachablePlayerIds.reachable?(@player)
     end
   end
@@ -96,11 +101,11 @@ class PlayerStreamChannelTest < ActionCable::Channel::TestCase
     stub_connection current_player: @player
     Accounts::OpenPresence.new.call(player_id: @player.id, token: "other-tab").value!
     subscribe_own
-    assert_equal 2, Accounts::Presence.where(player_id: @player.id).count
+    assert_equal 2, presence_count(@player)
 
     unsubscribe
 
-    assert_equal [ "other-tab" ], Accounts::Presence.pluck(:token)
+    assert_equal [ "other-tab" ], presence_tokens
     assert Accounts::ReachablePlayerIds.reachable?(@player)
   end
 end

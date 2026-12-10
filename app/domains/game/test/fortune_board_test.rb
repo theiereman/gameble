@@ -1,9 +1,12 @@
 require "test_helper"
+require_relative "../../accounts/test/support/player_records"
 
 class Game::FortuneBoardTest < ActiveSupport::TestCase
+  include PlayerRecords
+
   NOW = Time.utc(2026, 10, 28, 12)
 
-  def player(number) = Accounts::Player.create!(steam_id: (76561197960400000 + number).to_s)
+  def player(number) = create_player(steam_id: (76561197960400000 + number).to_s)
 
   def luck(player, z_score, week: true, all_time: true)
     weeks = [ (Game::WeeklyGoal.week_start(NOW) if week), (:all_time if all_time) ].compact
@@ -59,7 +62,7 @@ class Game::FortuneBoardTest < ActiveSupport::TestCase
     players = Array.new(11) { player(it) }
     players.each_with_index { |each, index| luck(each, index.to_f) }
 
-    assert_equal players.last(2).to_set, Game::Privileged.ids(now: NOW).map { Accounts::Player.find(it) }.to_set
+    assert_equal players.last(2).to_set, Game::Privileged.ids(now: NOW).map { Accounts::PlayerById.call(it) }.to_set
     assert Game::Privileged.call(players.last, now: NOW)
     assert_not Game::Privileged.call(players.first, now: NOW)
 

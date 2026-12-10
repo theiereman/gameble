@@ -2,11 +2,15 @@ require "test_helper"
 require_relative "../support/game_packs"
 require_relative "../support/game_sets"
 require_relative "../support/steam_sign_in"
+require_relative "../../app/domains/catalog/test/support/catalog_sets"
+require_relative "../../app/domains/game/test/support/set_tiers"
 
 class MenuThemesControllerTest < ActionDispatch::IntegrationTest
   include GamePacks
   include GameSets
   include SteamSignIn
+  include CatalogSets
+  include SetTiers
 
   APP = "Gameble Android; Hotwire Native Android; Turbo Native Android; bridge-components: [sign-in share haptics]".freeze
 
@@ -17,7 +21,7 @@ class MenuThemesControllerTest < ActionDispatch::IntegrationTest
 
   def complete(key, player: @player)
     set_id = insert_set([], { complete: 5 }, key:)
-    Game::SetTier.create!(player_id: player.id, set_id:, tier: "complete", reached_by: "trade", reached_at: Time.current)
+    record_set_tier!(player, set_id, "complete", reached_by: "trade")
     set_id
   end
 

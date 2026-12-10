@@ -20,7 +20,7 @@ class LiveDuelTest < ApplicationSystemTestCase
     @hugo.update!(persona_name: "Hugo")
     shooting_deck(@lea, name: "Lea deck")
     shooting_deck(@hugo, name: "Hugo deck")
-    befriend(@lea, @hugo)
+    befriend_online(@lea, @hugo)
   end
 
   def sessions = { @lea => "lea", @hugo => "hugo" }

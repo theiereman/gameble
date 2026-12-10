@@ -1,8 +1,12 @@
 require "test_helper"
 require_relative "../support/steam_sign_in"
+require_relative "../../app/domains/game/test/support/friendships"
+require_relative "../../app/domains/game/test/support/achievement_records"
 
 class HotwireNativeTest < ActionDispatch::IntegrationTest
   include SteamSignIn
+  include Friendships
+  include AchievementRecords
 
   APP = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 " \
     "Hotwire Native iOS; Turbo Native iOS; bridge-components: [haptics push-permission share]".freeze
@@ -58,7 +62,7 @@ class HotwireNativeTest < ActionDispatch::IntegrationTest
   end
 
   test "the native bar carries the trades and duels badges for their tabs and the invitations for the older apps" do
-    Game::Invitation.create!(sender_id: accounts_players(:moderator).id, recipient_id: accounts_players(:player).id)
+    invite!(accounts_players(:moderator), accounts_players(:player))
 
     get booster_path(locale: :en), headers: { "User-Agent" => APP_WITH_BAR }
 
@@ -103,7 +107,7 @@ class HotwireNativeTest < ActionDispatch::IntegrationTest
   end
 
   test "the menu the native bar's avatar opens leads to the rewards its badge counts" do
-    Game::AchievementUnlock.record(accounts_players(:player).id, "boosters_100", Time.current, claimed: false)
+    record_achievement!(accounts_players(:player), "boosters_100")
 
     get me_path(locale: :en), headers: { "User-Agent" => APP_WITH_BAR }
 

@@ -1,10 +1,12 @@
 require "test_helper"
 require_relative "../support/steam_sign_in"
 require_relative "../support/clerk_fake"
+require_relative "../../app/domains/accounts/test/support/player_records"
 
 class SignInMethodsControllerTest < ActionDispatch::IntegrationTest
   include ClerkFake
   include SteamSignIn
+  include PlayerRecords
 
   CLERK_USER = "user_google".freeze
 
@@ -38,7 +40,7 @@ class SignInMethodsControllerTest < ActionDispatch::IntegrationTest
     sign_in(player)
     present_clerk_session
 
-    assert_no_difference -> { Accounts::Identity.count } do
+    assert_no_difference -> { identity_count } do
       post settings_sign_ins_path(locale: :en)
     end
 
@@ -50,7 +52,7 @@ class SignInMethodsControllerTest < ActionDispatch::IntegrationTest
     sign_in(accounts_players(:player))
     cookies["__session"] = "forged"
 
-    assert_no_difference -> { Accounts::Identity.count } do
+    assert_no_difference -> { identity_count } do
       post settings_sign_ins_path(locale: :en)
     end
 
@@ -61,7 +63,7 @@ class SignInMethodsControllerTest < ActionDispatch::IntegrationTest
   test "a visitor is refused and nothing is written" do
     present_clerk_session
 
-    assert_no_difference -> { Accounts::Identity.count } do
+    assert_no_difference -> { identity_count } do
       post settings_sign_ins_path(locale: :en)
     end
 

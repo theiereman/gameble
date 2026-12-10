@@ -8,6 +8,7 @@ require "support/holdings"
 require "support/market"
 require "support/market_auctions"
 require "support/market_listings"
+require_relative "../../game/test/support/goals"
 
 # After every change to a player's goals, custom sets, holdings or orders, once the refresh jobs it queued ran, their wanted
 # rows are those a fresh rebuild writes.
@@ -22,6 +23,7 @@ class Game::Market::WantedRefreshTest < ActiveSupport::TestCase
   include MarketAuctions
   include MarketListings
   include MarketSettings
+  include Goals
 
   setup do
     @player = accounts_players(:player)
@@ -147,7 +149,7 @@ class Game::Market::WantedRefreshTest < ActiveSupport::TestCase
     Game::Market::BuyFromArchives.new.call(player: @player, card_season_id: @rare.id, purchase_token: SecureRandom.base58(24), settings_token: settings.token,
       price: Game::Market::ArchivePrices.call(settings)[:rare]).value!
 
-    assert_empty Game::Goal.where(player_id: @player.id)
+    assert_empty goal_set_keys(@player)
     assert_empty rows
     assert_fresh(@player)
   end
@@ -164,7 +166,7 @@ class Game::Market::WantedRefreshTest < ActiveSupport::TestCase
 
   test "an opening that brings a wanted game takes its row out" do
     aim
-    create_pack(@player, cards: Array.new(Game::Pack::SIZE, @common.id))
+    create_pack(@player, cards: pack_of(@common.id))
 
     Game::OpenPack.new.call(player: @player).value!
 
@@ -175,11 +177,11 @@ class Game::Market::WantedRefreshTest < ActiveSupport::TestCase
   test "an opening that completes the goal drops it and its rows" do
     insert_set([ @common.id ], { complete: 1 }, key: "solo", params: { "theme" => "solo" })
     aim(key: "solo")
-    create_pack(@player, cards: Array.new(Game::Pack::SIZE, @common.id))
+    create_pack(@player, cards: pack_of(@common.id))
 
     Game::OpenPack.new.call(player: @player).value!
 
-    assert_empty Game::Goal.where(player_id: @player.id)
+    assert_empty goal_set_keys(@player)
     assert_empty rows
     assert_fresh(@player)
   end
@@ -251,7 +253,7 @@ class Game::Market::WantedRefreshTest < ActiveSupport::TestCase
     assert_enqueued_with(job: Game::Market::RebuildAllWantedJob) { publish_sets_draft }
     perform_enqueued_jobs(only: Game::Market::RebuildAllWantedJob)
 
-    assert_empty Game::Goal.where(player_id: @player.id, set_key: "cosy")
+    assert_not_includes goal_set_keys(@player), "cosy"
     assert_not_includes rows.map(&:first), @common.card_id
     assert_fresh(@player)
   end
@@ -269,7 +271,7 @@ class Game::Market::WantedRefreshTest < ActiveSupport::TestCase
   test "a slot bought with a goal refreshes its player, one bought without a goal does not" do
     aim
     assert_equal goal_rows(@common, @rare), rows
-    Game::Goal.where(player_id: @player.id).delete_all
+    forget_goals(@player)
 
     publish_locked(Game::SlotBought.with(player_id: @player.id, kind: "deck", price: 0, settings_id: 0), @player)
     assert_equal goal_rows(@common, @rare), rows
@@ -292,7 +294,7 @@ class Game::Market::WantedRefreshTest < ActiveSupport::TestCase
 
   test "a removed player's refresh deletes their rows and writes none" do
     banned = accounts_players(:banned)
-    Game::Goal.create!(player_id: banned.id, position: 1, set_kind: "theme", set_key: "roguelike")
+    own_goal(banned, set_key: "roguelike")
     Game::Market::Wanted.insert_all([ { player_id: banned.id, card_id: @common.card_id, reason: "goal", rarities: nil } ])
 
     Game::Market::RebuildWanted.new.call(player: banned).value!

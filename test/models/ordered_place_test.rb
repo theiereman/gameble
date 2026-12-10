@@ -2,7 +2,7 @@ require "test_helper"
 
 class OrderedPlaceTest < ActiveSupport::TestCase
   test "a row's place follows the relation's own order, with its neighbours and the total" do
-    relation = Catalog::Card.order(slug: :desc, id: :asc)
+    relation = Catalog::CardFacts.call.order(slug: :desc, id: :asc)
     ids = relation.pluck(:id)
     assert_operator ids.size, :>=, 3
 
@@ -15,7 +15,7 @@ class OrderedPlaceTest < ActiveSupport::TestCase
   end
 
   test "a row outside the relation has no place" do
-    relation = Catalog::Card.order(:id)
+    relation = Catalog::CardFacts.call.order(:id)
 
     assert_nil OrderedPlace.of(relation.where.not(id: relation.first.id), relation.first.id)
   end

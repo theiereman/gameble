@@ -15,7 +15,7 @@ class DuelRecordSystemTest < ApplicationSystemTestCase
     @hugo = accounts_players(:moderator)
     @lea.update!(persona_name: "Léa")
     @hugo.update!(persona_name: "Hugo")
-    befriend(@lea, @hugo)
+    befriend_online(@lea, @hugo)
     complete_deck(@lea, "Lea")
     complete_deck(@hugo, "Hugo")
     Game::MarkAllocationSeen.new.call(player: @lea).value!

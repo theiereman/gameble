@@ -41,18 +41,18 @@ class Game::Market::VoidLeadTest < ActiveSupport::TestCase
     assert_equal %w[outbid voided], outcomes(@leader)
     voided = Game::Market::Bid.find_by!(listing: @listing, outcome: "voided")
     assert_equal [ 30_000, 20_000 ], [ voided.maximum, voided.price_after ]
-    assert_equal %w[hold release], entries_of.where(player_id: @leader.id).pluck(:kind)
+    assert_equal %w[hold release], entries_of(player: @leader).pluck(:kind)
     assert Game::Market::ReconcileWallets.call.balanced?
   end
 
   test "it publishes one event on the seller's stream and writes the seller's notice" do
     ban
 
-    assert_difference -> { events(Game::Market::LeadVoided).size }, 1 do
+    assert_difference -> { events_of_type(Game::Market::LeadVoided).size }, 1 do
       void
     end
 
-    assert_equal({ listing_id: @listing.id, seller_id: @seller.id, leader_id: @leader.id, released: 30_000 }, events(Game::Market::LeadVoided).last.data)
+    assert_equal({ listing_id: @listing.id, seller_id: @seller.id, leader_id: @leader.id, released: 30_000 }, events_of_type(Game::Market::LeadVoided).last.data)
     assert_equal "lead_voided", Game::Market::Notice.find_by!(player_id: @seller.id, listing_id: @listing.id).kind
   end
 
@@ -72,7 +72,7 @@ class Game::Market::VoidLeadTest < ActiveSupport::TestCase
     assert void.success?
 
     assert_equal [ 100_000, 0 ], figures(@leader)
-    assert_equal 1, entries_of.where(kind: "release").count
+    assert_equal 1, entries_of(kind: "release").count
     assert_nil Game::Market::Notice.find_by(player_id: @seller.id)
   end
 
@@ -84,7 +84,7 @@ class Game::Market::VoidLeadTest < ActiveSupport::TestCase
 
     assert_equal [ 100_000, 0 ], figures(@leader)
     assert_nil @listing.reload.leader_id
-    assert_equal({ listing_id: @listing.id, seller_id: nil, leader_id: @leader.id, released: 30_000 }, events(Game::Market::LeadVoided).last.data)
+    assert_equal({ listing_id: @listing.id, seller_id: nil, leader_id: @leader.id, released: 30_000 }, events_of_type(Game::Market::LeadVoided).last.data)
     assert_equal 0, Game::Market::Notice.where(listing_id: @listing.id).count
   end
 
@@ -121,7 +121,7 @@ class Game::Market::VoidLeadTest < ActiveSupport::TestCase
     answer = bid(@rival, 20_000).value!
 
     assert_equal [ 20_000, @rival.id ], [ answer.price, @listing.reload.leader_id ]
-    assert_equal 1, entries_of.where(player_id: @leader.id, kind: "release").count
+    assert_equal 1, entries_of(player: @leader, kind: "release").count
   end
 
   test "the history keeps the voided line for every viewer without a name" do

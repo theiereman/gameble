@@ -4,14 +4,19 @@ require "support/holdings"
 require "support/market"
 require "support/market_listings"
 require "support/market_auctions"
+require_relative "../../game/test/support/game_internals"
+require_relative "../../game/test/support/achievement_records"
+require_relative "../../game/test/support/showcases"
 
 class Game::Market::CloseAuctionTest < ActiveSupport::TestCase
   include SingletonStub
-
   include Holdings
   include MarketAuctions
   include MarketListings
   include MarketSettings
+  include GameInternals
+  include Showcases
+
 
   setup do
     @seller = accounts_players(:player)
@@ -29,7 +34,7 @@ class Game::Market::CloseAuctionTest < ActiveSupport::TestCase
 
   def wallet(player) = Game::Market::Wallet.find_by!(player_id: player.id)
 
-  def holding(player) = Game::Holding.find_by(player_id: player.id, card_season_id: @card.id)
+  def holding(player) = Game::HoldingFacts.call.find_by(player_id: player.id, card_season_id: @card.id)
 
   def figures(player) = wallet(player).attributes.values_at("available", "committed")
 
@@ -38,7 +43,7 @@ class Game::Market::CloseAuctionTest < ActiveSupport::TestCase
   def kinds(player) = Game::Market::LedgerEntry.where(listing_id: @listing.id, player_id: player.id).order(:id).pluck(:kind)
 
   def nothing_moves(&)
-    assert_no_difference([ -> { Game::Market::LedgerEntry.count }, -> { Game::Holding.sum(:quantity) }, -> { Game::Holding.sum(:reserved) } ], &)
+    assert_no_difference([ -> { Game::Market::LedgerEntry.count }, -> { Game::HoldingFacts.call.sum(:quantity) }, -> { Game::HoldingFacts.call.sum(:reserved) } ], &)
   end
 
   def events(type) = Rails.configuration.event_store.read.of_type(type).to_a
@@ -122,7 +127,7 @@ class Game::Market::CloseAuctionTest < ActiveSupport::TestCase
 
   test "a set tier reached by the copy is recorded as a trade" do
     lead
-    stub_singleton(Game::SetTier, :record, ->(**arguments) { Thread.current[:tier_args] = arguments; {} }) { close }
+    with_set_tier_record(->(**arguments) { Thread.current[:tier_args] = arguments; {} }) { close }
 
     assert_equal "trade", Thread.current[:tier_args][:reached_by]
     assert_equal [ @card.id ], Thread.current[:tier_args][:card_season_ids]
@@ -130,11 +135,11 @@ class Game::Market::CloseAuctionTest < ActiveSupport::TestCase
 
   test "the seller's showcase entry for the sold copy is removed" do
     lead
-    Game::ShowcaseEntry.create!(player_id: @seller.id, card_season_id: @card.id, position: 0)
+    fill_showcase(@seller, [ @card.id ])
 
     close
 
-    assert_not Game::ShowcaseEntry.exists?(player_id: @seller.id, card_season_id: @card.id)
+    assert_not showcased?(@seller, @card.id)
   end
 
   test "one sold event carries identifiers and amounts" do

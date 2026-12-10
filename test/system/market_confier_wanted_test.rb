@@ -4,6 +4,9 @@ require_relative "../support/holdings"
 require_relative "../support/market"
 require_relative "../support/market_auctions"
 require_relative "../support/market_orders"
+require_relative "../../app/domains/market/test/support/market_archive"
+require_relative "../../app/domains/market/test/support/market_prices"
+require_relative "../../app/domains/market/test/support/market_listings"
 
 class MarketConfierWantedSystemTest < ApplicationSystemTestCase
   include SteamSignIn
@@ -11,6 +14,9 @@ class MarketConfierWantedSystemTest < ApplicationSystemTestCase
   include MarketAuctions
   include MarketOrders
   include MarketSettings
+  include MarketArchive
+  include MarketPrices
+  include MarketListings
 
   setup do
     @camille = accounts_players(:player)
@@ -20,7 +26,7 @@ class MarketConfierWantedSystemTest < ApplicationSystemTestCase
     @uncommon = catalog_card_seasons(:uncommon_card_one)
     @epic = catalog_card_seasons(:portal_one)
     @common = catalog_card_seasons(:common_card_one)
-    Game::Market::Settings.delete_all
+    delete_market_settings!
     open_market!(first_opened_at: 1.day.ago)
     [ @rare, @uncommon, @epic ].each { hold(@camille, it.id) }
     hold(@camille, @common.id, 2)
@@ -28,8 +34,8 @@ class MarketConfierWantedSystemTest < ApplicationSystemTestCase
     fund!(@buyer, 10_000)
     @order = order!(@buyer, @epic, 900)
     Game::Market::RebuildWanted.new.call(player: @buyer).value!
-    Game::Market::Wanted.insert_all([ @rare, @uncommon ].map { { player_id: @seeker.id, card_id: it.card_id, reason: "goal", rarities: nil } })
-    Game::Market::EditionPrice.create!(card_season_id: @epic.id, average: 950, sales_used: 5)
+    [ @rare, @uncommon ].each { wanted_by!([ @seeker ], it) }
+    average_price!(@epic, average: 950)
     sign_in_browser(@camille.steam_id)
   end
 
@@ -39,7 +45,7 @@ class MarketConfierWantedSystemTest < ApplicationSystemTestCase
 
   def line(card_season) = find(".wanted-line[data-ref='#{card_season.card.slug}:#{card_season.season.number}']")
 
-  def deposited(card_season) = Game::Market::ArchiveDeposit.find_by(player_id: @camille.id, card_season_id: card_season.id)&.quantity.to_i
+  def deposited(card_season) = deposited_copies(@camille, card_season)
 
   def assert_dock_now(figure)
     assert_selector ".wanted-dock [data-wanted-dock-target=now] .picoin-amount__figure", text: /\A#{figure}\z/
@@ -81,7 +87,7 @@ class MarketConfierWantedSystemTest < ApplicationSystemTestCase
 
     assert_text "Your 2 choices are applied"
     assert_current_path market_path(locale: :en)
-    assert_equal [ @epic.id ], Game::Market::Listing.where(seller_id: @camille.id, status: "open").pluck(:card_season_id)
+    assert_equal [ @epic.id ], open_listed_card_season_ids(@camille)
     assert_equal [ 1, 1, 2, "open" ], [ deposited(@rare), deposited(@uncommon), deposited(@common), @order.reload.status ]
   end
 end

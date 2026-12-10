@@ -30,10 +30,6 @@ class CapsuleFlowTest < ApplicationSystemTestCase
     assert_selector ".booster[data-layout]"
   end
 
-  def opened_packs
-    Game::Pack.where(player_id: @player.id).where.not(opened_at: nil)
-  end
-
   test "the daily capsule is collected on the capsule screen, then opened by the same button" do
     reduce_motion(true)
     create_pack(@player, opened_at: 1.minute.ago)
@@ -52,8 +48,8 @@ class CapsuleFlowTest < ApplicationSystemTestCase
     assert_selector ".booster[data-reserve=special][data-phase=sealed]"
     find("#{OPEN}[data-open=open]").click
 
-    assert_selector ".booster-card[data-dealt]", count: Game::Pack::BONUS_SIZE, wait: 10
-    eventually("the daily capsule should be opened") { opened_packs.where(kind: "bonus").count == 1 }
+    assert_selector ".booster-card[data-dealt]", count: bonus_pack_size, wait: 10
+    eventually("the daily capsule should be opened") { opened_pack_count(@player, kind: "bonus") == 1 }
   end
 
   test "a daily capsule collected elsewhere reaches an open capsule screen without a reload" do

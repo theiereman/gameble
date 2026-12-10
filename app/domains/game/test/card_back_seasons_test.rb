@@ -1,10 +1,12 @@
 require "test_helper"
 require "support/game_packs"
 require "support/game_sets"
+require_relative "../../catalog/test/support/season_records"
 
 class Game::CardBackSeasonsTest < ActiveSupport::TestCase
   include GamePacks
   include GameSets
+  include SeasonRecords
 
   BACK = "set-theme-roguelike".freeze
 
@@ -12,7 +14,7 @@ class Game::CardBackSeasonsTest < ActiveSupport::TestCase
     @player = accounts_players(:player)
     tiers = { novice: 1, apprentice: 2, adept: 3, complete: 5 }
     @first = insert_set([], tiers, key: "roguelike", season: catalog_seasons(:one))
-    @latest_season = Catalog::Season.create!(status: :published, number: 2, published_at: Time.current)
+    @latest_season = published_season!(number: 2)
     @second = insert_set([], tiers, key: "roguelike", season: @latest_season)
   end
 

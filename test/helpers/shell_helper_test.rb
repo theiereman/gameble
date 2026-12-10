@@ -1,5 +1,7 @@
 require "test_helper"
 require_relative "../support/game_packs"
+require_relative "../../app/domains/game/test/support/holdings"
+require_relative "../../app/domains/game/test/support/friendships"
 
 # The shell's helpers: pixel icons inlined, the back-office
 # switch, and the top bar's figures read once per request.
@@ -7,6 +9,8 @@ class ShellHelperTest < ActionView::TestCase
   include GamePacks
   include ExchangesHelper
   include ApplicationHelper
+  include Holdings
+  include Friendships
 
   attr_accessor :current_player
 
@@ -170,7 +174,7 @@ class ShellHelperTest < ActionView::TestCase
   test "a player's reserve and games per tier are read once per request, the reserve alone" do
     self.current_player = accounts_players(:player)
     create_pack(current_player)
-    Game::Holding.create!(player_id: current_player.id, card_season_id: catalog_card_seasons(:legendary_card_one).id, quantity: 2)
+    hold(current_player, catalog_card_seasons(:legendary_card_one).id, 2)
 
     assert_queries_count(2) do
       assert_equal({ available: 1, special: 0, openable: 1, reserve_full: false, next_available_at: nil, next_special_kind: nil }, shell_bank)
@@ -187,7 +191,7 @@ class ShellHelperTest < ActionView::TestCase
 
     remove_instance_variable(:@shell_invitations_waiting)
     self.current_player = accounts_players(:player)
-    Game::Invitation.create!(sender_id: accounts_players(:moderator).id, recipient_id: current_player.id)
+    invite!(accounts_players(:moderator), current_player)
 
     assert_queries_count(1) { assert_equal 1, shell_invitations_waiting }
     assert_queries_count(0) { assert_equal 1, shell_invitations_waiting }

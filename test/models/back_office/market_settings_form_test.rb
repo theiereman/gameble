@@ -6,7 +6,7 @@ module BackOffice
     include MarketSettings
 
     setup do
-      Game::Market::Settings.delete_all
+      delete_market_settings!
       @settings = open_market!
     end
 

@@ -3,7 +3,6 @@ require "support/catalog_seeds"
 require "support/holdings"
 
 class Game::FriendProfileQueriesTest < ActiveSupport::TestCase
-  include Holdings
   include CatalogSeeds
 
   setup do

@@ -1,17 +1,21 @@
 require "test_helper"
 require_relative "../support/steam_sign_in"
 require_relative "../support/supporters"
+require_relative "../../app/domains/accounts/test/support/player_records"
+require_relative "../../app/domains/game/test/support/discoveries"
 
 class HubGrandInventoryPanelTest < ActionDispatch::IntegrationTest
   include SteamSignIn
   include Supporters
+  include PlayerRecords
+  include Discoveries
 
   setup do
     freeze_time
     @player = accounts_players(:player)
   end
 
-  def other(**attributes) = Accounts::Player.create!({ steam_id: "76561197960800001", persona_name: "Explorer" }.merge(attributes))
+  def other(**attributes) = create_player(**{ steam_id: "76561197960800001", persona_name: "Explorer" }.merge(attributes))
 
   def discover_latest(player)
     game_first_discoveries(:common_card_one).update_columns(player_id: player.id, discovered_at: 12.minutes.ago)
@@ -82,7 +86,7 @@ class HubGrandInventoryPanelTest < ActionDispatch::IntegrationTest
   end
 
   test "with nothing discovered yet the panel keeps its shape: a zero count, an unlit gauge and the empty line" do
-    Game::FirstDiscovery.delete_all
+    forget_discoveries!
 
     show_hub
 

@@ -2,6 +2,8 @@ require "application_system_test_case"
 require_relative "../support/catalog_seeds"
 require_relative "../support/game_packs"
 require_relative "../support/steam_sign_in"
+require_relative "../../app/domains/game/test/support/holdings"
+require_relative "../../app/domains/catalog/test/support/catalog_sets"
 
 # A card's detail on a phone, the sub-view of a grid: its heading takes the
 # focus as it opens, ◀ ▶ step through the grid replacing the URL, and
@@ -10,8 +12,9 @@ require_relative "../support/steam_sign_in"
 # across its pages and the way back keeps its filters.
 class CardDetailTest < ApplicationSystemTestCase
   include CatalogSeeds
-  include GamePacks
   include SteamSignIn
+  include Holdings
+  include CatalogSets
 
   PHONE = [ 390, 844 ].freeze
 
@@ -20,13 +23,12 @@ class CardDetailTest < ApplicationSystemTestCase
   end
 
   def members(season, key)
-    set = Catalog::Set.find_by!(season_id: season.id, key:)
-    Catalog::SetMembership.where(set_id: set.id).order(:position, :id).pluck(:card_season_id)
+    set_members(season, key)
   end
 
-  def slug(id) = Catalog::CardSeason.find(id).card.slug
+  def slug(id) = Catalog::CardFacts.call.find(Catalog::CardSeasonFacts.call.find(id).card_id).slug
 
-  def title(id) = Catalog::CardSeason.find(id).card.texts.find_by!(locale: "en").title
+  def title(id) = Catalog::CardTextFacts.call.find_by!(card_id: Catalog::CardSeasonFacts.call.find(id).card_id, locale: "en").title
 
   def in_set_path(id, season) = "/en/cards/#{slug(id)}/seasons/#{season.number}?set_key=horror&set_kind=theme"
 
@@ -64,7 +66,7 @@ class CardDetailTest < ApplicationSystemTestCase
     season = publish_sets_draft
     player = accounts_players(:player)
     ids = members(season, "horror")
-    ids.first(6).each { Game::Holding.create!(player_id: player.id, card_season_id: it, quantity: 1) }
+    ids.first(6).each { hold(player, it) }
     sign_in(player)
     page.driver.browser.manage.window.resize_to(*PHONE)
     grid_path = library_set_path(locale: :en, kind: "theme", key: "horror", state: %w[all])

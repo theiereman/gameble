@@ -1,11 +1,13 @@
 require "test_helper"
 require_relative "../support/supporters"
+require_relative "../../app/domains/accounts/test/support/player_records"
 
 class PlayerNameComponentTest < ViewComponent::TestCase
   include Supporters
+  include PlayerRecords
 
   setup do
-    @owner = Accounts::Player.create!(steam_id: "76561198000001111", persona_name: "Alice")
+    @owner = create_player(steam_id: "76561198000001111", persona_name: "Alice")
     @viewer = accounts_players(:player)
   end
 
@@ -24,7 +26,7 @@ class PlayerNameComponentTest < ViewComponent::TestCase
   end
 
   test "a private player shows as a bare name with no link" do
-    @owner.update_columns(visibility: Accounts::Player.visibilities.fetch("private"))
+    @owner.update_columns(visibility: visibility_value("private"))
     name_for(@owner)
 
     assert_selector "span.player-name", text: "Alice"
@@ -33,7 +35,7 @@ class PlayerNameComponentTest < ViewComponent::TestCase
   end
 
   test "a friends-only player is bare for a stranger" do
-    @owner.update_columns(visibility: Accounts::Player.visibilities.fetch("friends_only"))
+    @owner.update_columns(visibility: visibility_value("friends_only"))
     name_for(@owner)
 
     assert_selector "span.player-name", text: "Alice"
@@ -56,7 +58,7 @@ class PlayerNameComponentTest < ViewComponent::TestCase
     name_for(@owner, nil)
     assert_selector "a.player-name--linked", text: "Alice"
 
-    @owner.update_columns(visibility: Accounts::Player.visibilities.fetch("private"))
+    @owner.update_columns(visibility: visibility_value("private"))
     name_for(@owner, nil)
     assert_no_selector "a"
   end

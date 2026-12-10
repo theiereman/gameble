@@ -1,22 +1,28 @@
 require "test_helper"
 require_relative "../support/steam_sign_in"
+require_relative "../../app/domains/accounts/test/support/player_records"
+require_relative "../../app/domains/game/test/support/weekly_goals"
+require_relative "../../app/domains/game/test/support/fortunes"
 
 class HubFortunePanelTest < ActionDispatch::IntegrationTest
   include SteamSignIn
+  include PlayerRecords
+  include WeeklyGoals
+  include Fortunes
 
   MONDAY = Time.utc(2026, 11, 2, 9)
   THURSDAY = Time.utc(2026, 11, 5, 9)
 
   setup { @player = accounts_players(:player) }
 
-  def other(number, **attributes) = Accounts::Player.create!({ steam_id: (76561197960700000 + number).to_s, persona_name: "Player#{number}" }.merge(attributes))
+  def other(number, **attributes) = create_player(**{ steam_id: (76561197960700000 + number).to_s, persona_name: "Player#{number}" }.merge(attributes))
 
   def luck(player, z_score, week_start:)
-    Game::Fortune.insert_all!([ { player_id: player.id, week_start:, regular_packs: 1, actual_points: (z_score * 100).round,
+    insert_fortunes!([ { player_id: player.id, week_start:, regular_packs: 1, actual_points: (z_score * 100).round,
       expected_points: 0, variance: 10_000, created_at: MONDAY, updated_at: MONDAY } ])
   end
 
-  def this_week(time) = Game::WeeklyGoal.week_start(time)
+  def this_week(time) = week_of(time)
 
   test "the hub panel reads this week only: the player's index, one marker in the gauge, the top 3 and the link to the register" do
     4.times { |number| luck(other(number), 3.0 - number, week_start: this_week(THURSDAY)) }

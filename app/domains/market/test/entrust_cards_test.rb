@@ -2,11 +2,16 @@ require "test_helper"
 require "support/holdings"
 require "support/market"
 require "support/singleton_stub"
+require_relative "../../game/test/support/achievement_records"
+require_relative "../../catalog/test/support/card_seasons"
+require_relative "../../game/test/support/showcases"
 
 class Game::Market::EntrustCardsTest < ActiveSupport::TestCase
   include Holdings
   include MarketSettings
   include SingletonStub
+  include CardSeasons
+  include Showcases
 
   setup do
     @player = accounts_players(:player)
@@ -25,12 +30,12 @@ class Game::Market::EntrustCardsTest < ActiveSupport::TestCase
     Game::Market::EntrustCards.new.call(player:, lines:, settings_token: token)
   end
 
-  def quantity(card_season) = Game::Holding.find_by(player_id: @player.id, card_season_id: card_season.id)&.quantity.to_i
+  def quantity(card_season) = Game::HoldingFacts.call.find_by(player_id: @player.id, card_season_id: card_season.id)&.quantity.to_i
 
   def wallet = Game::Market::Wallet.find_by(player_id: @player.id)
 
   def nothing_moves(&)
-    assert_no_difference([ -> { Game::Holding.sum(:quantity) }, -> { Game::Market::LedgerEntry.count }, -> { Game::Market::ArchiveDeposit.count } ], &)
+    assert_no_difference([ -> { Game::HoldingFacts.call.sum(:quantity) }, -> { Game::Market::LedgerEntry.count }, -> { Game::Market::ArchiveDeposit.count } ], &)
   end
 
   test "a batch lowers the holdings, mints one entry, records the deposits and publishes the event" do
@@ -64,11 +69,11 @@ class Game::Market::EntrustCardsTest < ActiveSupport::TestCase
 
   test "an entrusted card leaves the showcase once no copy is left" do
     hold(@player, @common.id, 1)
-    Game::ShowcaseEntry.create!(player_id: @player.id, card_season_id: @common.id, position: 0)
+    fill_showcase(@player, [ @common.id ])
 
     entrust({ @common.id => 1 }).value!
 
-    assert_not Game::ShowcaseEntry.exists?(player_id: @player.id, card_season_id: @common.id)
+    assert_not showcased?(@player, @common.id)
   end
 
   test "the amounts are those of the version in force" do
@@ -114,7 +119,7 @@ class Game::Market::EntrustCardsTest < ActiveSupport::TestCase
 
   test "a card-season with no rarity cannot be entrusted" do
     hold(@player, @common.id, 1)
-    Catalog::CardSeason.where(id: @common.id).update_all(rarity: nil)
+    unrate!(@common.id)
 
     nothing_moves { assert_equal :no_rarity, entrust({ @common.id => 1 }).failure }
   end

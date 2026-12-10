@@ -1,10 +1,12 @@
 require "test_helper"
 require "support/game_packs"
 require "support/holdings"
+require_relative "../../catalog/test/support/catalog_sets"
 
 class Game::FirstDiscoveryAndCompleteSetTest < ActiveSupport::TestCase
   include Holdings
   include GamePacks
+  include CatalogSets
 
   setup do
     @player = accounts_players(:player)
@@ -26,8 +28,8 @@ class Game::FirstDiscoveryAndCompleteSetTest < ActiveSupport::TestCase
 
   # The valve set gains `ids` beside portal_one, and its complete tier asks for every card.
   def add_to_valve(*ids)
-    Catalog::SetMembership.insert_all!(ids.each_with_index.map { |id, index| { set_id: @valve, card_season_id: id, position: index + 2 } })
-    Catalog::SetTier.where(set_id: @valve, tier: "complete").update_all(required: ids.size + 1)
+    append_set_members(@valve, ids, from: 2)
+    require_cards_for_tier(@valve, "complete", ids.size + 1)
   end
 
   def completed(player) = Game::SetTier.where(player_id: player.id, tier: "complete").pluck(:set_id)

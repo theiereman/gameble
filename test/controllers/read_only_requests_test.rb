@@ -1,8 +1,11 @@
 require "test_helper"
+require_relative "../../app/domains/accounts/test/support/player_records"
 
 # A test-only controller probing the database role a request runs on.
 # It takes no policy decision: it exists to write where no page should.
 class ReadOnlyProbeController < ApplicationController
+  include PlayerRecords
+
   skip_after_action :verify_authorized
 
   class ProbeJob < ActiveJob::Base
@@ -16,7 +19,7 @@ class ReadOnlyProbeController < ApplicationController
 
   # Writes an ApplicationRecord row.
   def write
-    Accounts::Player.create!(steam_id: "76561197960287777")
+    create_player(steam_id: "76561197960287777")
     render plain: "written"
   end
 
@@ -65,12 +68,12 @@ class ReadOnlyRequestsTest < ActionDispatch::IntegrationTest
 
   test "a GET or HEAD that writes a row raises ReadOnlyError and writes nothing; a POST writes" do
     with_probe_routes do
-      assert_no_difference -> { Accounts::Player.count } do
+      assert_no_difference -> { Accounts::PlayerDirectory.call.count } do
         assert_raises(ActiveRecord::ReadOnlyError) { get "/probe/write" }
         assert_raises(ActiveRecord::ReadOnlyError) { head "/probe/write" }
       end
 
-      assert_difference -> { Accounts::Player.count }, 1 do
+      assert_difference -> { Accounts::PlayerDirectory.call.count }, 1 do
         post "/probe/write"
       end
       assert_equal "written", response.body

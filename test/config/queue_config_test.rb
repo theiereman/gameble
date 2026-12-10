@@ -1,10 +1,17 @@
 require "test_helper"
+require_relative "../../app/domains/steam/test/support/steam_references"
+require_relative "../../app/domains/game/test/support/game_internals"
+require_relative "../../app/domains/accounts/test/support/player_records"
 
 # The import worker: one process, one thread, the import and Steam library
 # queues only; the jobs process leaves those queues alone, and dispatches and serves
 # the queues of the other jobs, the share image renders with one worker of
 # one thread.
 class QueueConfigTest < ActiveSupport::TestCase
+  include SteamReferences
+  include GameInternals
+  include PlayerRecords
+
   def load_config(name)
     YAML.safe_load(ERB.new(Rails.root.join("config", name).read).result, aliases: true)
   end
@@ -33,7 +40,7 @@ class QueueConfigTest < ActiveSupport::TestCase
 
   test "the jobs process dispatches and serves the default queue, the bank healing's and the stalled-import recovery's" do
     recurring = YAML.safe_load(Rails.root.join("config/recurring.yml").read, aliases: true)
-    queues = [ "default", Game::HealBanksJob.new.queue_name, Steam::RecoverStalledImportsJob.new.queue_name ]
+    queues = [ "default", heal_banks_queue, stalled_imports_queue ]
 
     %w[development production].each do |env|
       config = load_config("queue.yml").fetch(env)
@@ -57,8 +64,8 @@ class QueueConfigTest < ActiveSupport::TestCase
   end
 
   test "the calls to Claude, GitHub and Clerk run on the external queue, off the default worker, in every environment" do
-    jobs = [ PrepareReleaseNoteJob, ReleaseNoteAssistantJob, CondenseReleaseNoteJob, TranslateReleaseNoteJob, TranslateRoadmapJob, Accounts::DeleteClerkUserJob ]
-    assert_equal [ "external" ], jobs.map { it.new.queue_name }.uniq
+    jobs = [ PrepareReleaseNoteJob, ReleaseNoteAssistantJob, CondenseReleaseNoteJob, TranslateReleaseNoteJob, TranslateRoadmapJob ]
+    assert_equal [ "external" ], (jobs.map { it.new.queue_name } + [ delete_clerk_user_queue ]).uniq
 
     %w[development test production].each do |env|
       workers = load_config("queue.yml").fetch(env).fetch("workers")

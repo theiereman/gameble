@@ -1,12 +1,15 @@
 require "test_helper"
 require "support/catalog_seeds"
 require "support/game_sets"
+require_relative "../../catalog/test/support/season_records"
+require_relative "../../catalog/test/support/card_seasons"
 
 # Game::SetsInProgress: every set of the season a player has started,
 # measured in one statement.
 class Game::SetsInProgressTest < ActiveSupport::TestCase
   include CatalogSeeds
   include GameSets
+  include CardSeasons
 
   setup do
     @player = accounts_players(:player)
@@ -31,8 +34,7 @@ class Game::SetsInProgressTest < ActiveSupport::TestCase
   end
 
   test "a game held only in an earlier edition counts in the published season's set" do
-    portal_two = Catalog::CardSeason.insert_all!([ { card_id: catalog_cards(:portal).id, season_id: @season.id, prestige_score: 0.9, rating: 95 } ],
-      returning: :id).rows.flatten.sole
+    portal_two = insert_card_seasons!([ { card_id: catalog_cards(:portal).id, season_id: @season.id, prestige_score: 0.9, rating: 95 } ]).sole
     set = insert_theme([ portal_two, @cards.first ], key: "puzzle", season: @season)
     Game::Holding.create!(player_id: @player.id, card_season_id: catalog_card_seasons(:portal_one).id, quantity: 2)
 

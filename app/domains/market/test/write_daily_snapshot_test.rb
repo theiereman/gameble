@@ -14,7 +14,7 @@ class Game::Market::WriteDailySnapshotTest < ActiveSupport::TestCase
     @carol = accounts_players(:administrator)
     Game::Market::LedgerEntry.connection.execute("DELETE FROM game_market_ledger_entries")
     Game::Market::Wallet.delete_all
-    Game::Pack.update_all(opened_at: nil)
+    unopen_all_packs!
     @settings = open_market!(first_opened_at: Date.new(2026, 11, 1).in_time_zone("UTC"))
     @first = Date.new(2026, 11, 3)
   end
@@ -160,7 +160,7 @@ class Game::Market::WriteDailySnapshotTest < ActiveSupport::TestCase
   end
 
   test "the top share is the richest hundredth of the wallets holding PiCoins" do
-    players = Accounts::Player.order(:id).limit(3).to_a
+    players = Accounts::PlayerDirectory.call.order(:id).limit(3).to_a
     Game::Market::Ledger.post(players.zip([ 700, 200, 100 ]).map { |player, amount| Game::Market::Ledger::Entry.new(player_id: player.id, kind: :mint, available_delta: amount, settings_id: @settings.id) })
 
     assert_equal 7_000, write(@first).top_share_basis_points

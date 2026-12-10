@@ -9,7 +9,7 @@ class MarketSalesHelperTest < ActionView::TestCase
 
   setup do
     controller.request.path_parameters[:locale] = "en"
-    Game::Market::Settings.delete_all
+    delete_market_settings!
     @settings = open_market!
   end
 

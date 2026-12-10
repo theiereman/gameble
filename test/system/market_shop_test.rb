@@ -3,12 +3,14 @@ require_relative "../support/steam_sign_in"
 require_relative "../support/market"
 require_relative "../support/market_auctions"
 require_relative "../support/archive_at_reference"
+require_relative "../../app/domains/market/test/support/market_archive"
 
 class MarketShopSystemTest < ApplicationSystemTestCase
   include ArchiveAtReference
   include SteamSignIn
   include MarketAuctions
   include MarketSettings
+  include MarketArchive
 
   setup do
     @player = accounts_players(:player)
@@ -16,7 +18,7 @@ class MarketShopSystemTest < ApplicationSystemTestCase
     forget_market!
     @settings = open_market!(first_opened_at: 1.day.ago, archive_price_rare: 500)
     fund!(@player, 1_000)
-    Game::Market::ArchiveStock.create!(card_season_id: @rare.id, quantity: 2)
+    stock!(@rare, quantity: 2)
   end
 
   def sign_in_and_visit_shop

@@ -4,8 +4,6 @@ require_relative "../../support/market"
 require_relative "../../support/card_listing_scenario"
 
 class Game::Market::ListCardNoticesTest < ActiveSupport::TestCase
-  include Holdings
-  include MarketSettings
   include ActiveJob::TestHelper
   include CardListingScenario
 

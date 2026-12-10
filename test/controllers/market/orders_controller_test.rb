@@ -10,12 +10,11 @@ require_relative "../../support/custom_sets"
 require_relative "../../support/game_sets"
 require_relative "../../support/singleton_stub"
 require_relative "../../support/archive_at_reference"
-require_relative "../../../app/domains/market/test/support/market_records"
 require_relative "../../../app/domains/market/test/support/market_archive"
 require_relative "../../../app/domains/market/test/support/market_signals"
+require_relative "../../../app/domains/market/test/support/market_wallets"
 
 class Market::OrdersControllerTest < ActionDispatch::IntegrationTest
-  include MarketRecords
   include MarketArchive
   include MarketSignals
   include ArchiveAtReference
@@ -29,6 +28,7 @@ class Market::OrdersControllerTest < ActionDispatch::IntegrationTest
   include MarketSettings
   include SingletonStub
   include SteamSignIn
+  include MarketWallets
 
   setup do
     @player = accounts_players(:player)

@@ -1,11 +1,11 @@
 require "vips"
-require_relative "../../app/domains/catalog/test/support/card_art"
+require_relative "../../app/domains/catalog/test/support/catalog_cards"
 
 # Stubs the fetch of a card's Steam art with Faraday's test adapter, and
 # makes the covers and PNGs the share image tests need. Call
 # `stub_share_image_art` in setup and `unstub_share_image_art` in teardown.
 module ShareImageArt
-  include CardArt
+  include CatalogCards
 
   STEAM_ART = "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/403/library_600x900.jpg".freeze
 

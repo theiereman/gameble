@@ -1,6 +1,9 @@
 require "test_helper"
 require "support/steam_api_stubs"
 require "support/catalog_seeds"
+require_relative "../../catalog/test/support/staged_card_records"
+require_relative "../../catalog/test/support/catalog_cards"
+require_relative "../../catalog/test/support/card_seasons"
 
 # The operations of an import run: each one's success and every
 # failure, and the event each publishes.
@@ -8,6 +11,9 @@ class Steam::ImportOperationsTest < ActiveSupport::TestCase
   include ActiveJob::TestHelper
   include SteamApiStubs
   include CatalogSeeds
+  include StagedCardRecords
+  include CatalogCards
+  include CardSeasons
 
   setup { stub_steam_api }
   teardown { unstub_steam_api }
@@ -405,13 +411,13 @@ class Steam::ImportOperationsTest < ActiveSupport::TestCase
     run = failed_run
     run.update!(step: "cards", cursor: { "step" => "cards", "last_appid" => 40 }, counts: { "cards_written" => 2 })
     draft = seed_card_seasons([ 0.5, 0.6 ])
-    card = Catalog::Card.first
-    Catalog::StageCardSeason.new.call(batch_token: run.token, card_id: card.id, prestige_score: 0.9, prestige_score_version: 1, rating: 90.0)
+    card_id = first_card_id
+    Catalog::StageCardSeason.new.call(batch_token: run.token, card_id:, prestige_score: 0.9, prestige_score_version: 1, rating: 90.0)
 
     assert abandon(run).success?
     assert_predicate run.reload, :abandoned?
-    assert_empty Catalog::StagedCardSeason.where(batch_token: run.token)
-    assert_equal 2, Catalog::CardSeason.where(season: draft).count
+    assert_equal 0, staged_row_count(run.token)
+    assert_equal 2, card_season_count(season_id: draft.id)
   end
 
   [ :running, :completed, :pending, :abandoned ].each do |status|

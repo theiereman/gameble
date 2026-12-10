@@ -1,5 +1,15 @@
+require_relative "../../app/domains/market/test/support/market_settings"
+require_relative "../../app/domains/market/test/support/market_auctions"
+require_relative "../../app/domains/market/test/support/market_listings"
+require_relative "../../app/domains/game/test/support/holdings"
+
 module SoldAuction
   extend ActiveSupport::Concern
+
+  include MarketSettings
+  include MarketAuctions
+  include MarketListings
+  include Holdings
 
   included do
     setup do

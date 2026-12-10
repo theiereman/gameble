@@ -1,13 +1,15 @@
 require "test_helper"
 require "support/alt_signal_seeds"
+require_relative "../../game/test/support/game_packs"
 
 class Game::Market::RefreshAltSignalsTest < ActiveSupport::TestCase
   include AltSignalSeeds
+  include GamePacks
 
   setup do
     @alice = accounts_players(:player)
     @bob = accounts_players(:moderator)
-    Game::Pack.update_all(opened_at: nil)
+    unopen_all_packs!
     @now = Time.utc(2026, 11, 10, 0, 40)
     Game::Market::AltSignal.delete_all
     Game::Market::TiedAccount.delete_all
@@ -52,7 +54,7 @@ class Game::Market::RefreshAltSignalsTest < ActiveSupport::TestCase
 
   test "no account, trade, holding or pack changes" do
     seed_signals
-    watched = -> { [ Accounts::Player.pluck(:id, :banned_at, :role), Game::Trade.pluck(:id, :status), Game::Holding.pluck(:id, :quantity), Game::Pack.count ] }
+    watched = -> { [ Accounts::PlayerDirectory.call.pluck(:id, :banned_at, :role), trade_ids_and_statuses, holding_rows, pack_count ] }
 
     assert_no_changes watched do
       refresh

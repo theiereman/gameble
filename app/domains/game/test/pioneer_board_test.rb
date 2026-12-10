@@ -1,13 +1,19 @@
 require "test_helper"
 require "support/game_sets"
+require_relative "../../accounts/test/support/player_records"
+require_relative "../../catalog/test/support/season_records"
+require_relative "../../catalog/test/support/card_seasons"
 
 class Game::PioneerBoardTest < ActiveSupport::TestCase
   include GameSets
+  include PlayerRecords
+  include SeasonRecords
+  include CardSeasons
 
   NOW = Time.utc(2026, 11, 18, 12)
   MONDAY = Time.utc(2026, 11, 16)
 
-  def player(number, **attributes) = Accounts::Player.create!({ steam_id: (76561197960500000 + number).to_s }.merge(attributes))
+  def player(number, **attributes) = create_player(steam_id: (76561197960500000 + number).to_s, **attributes)
 
   def discover(player, card_season_ids, at: NOW)
     Game::FirstDiscovery.insert_all!(Array(card_season_ids).map do |card_season_id|
@@ -53,11 +59,11 @@ class Game::PioneerBoardTest < ActiveSupport::TestCase
     _old, old_cards = published_cards(2)
     earliest, later = player(1), player(2)
     discover(earliest, old_cards, at: NOW - 1.day)
-    season = Catalog::Season.create!(status: :published, number: Catalog::Season.maximum(:number) + 1, published_at: Time.current)
-    rows = Catalog::CardSeason.where(id: old_cards).order(:id).pluck(:card_id).each_with_index.map do |card_id, index|
+    season = published_season!
+    rows = Catalog::CardSeasonFacts.call.where(id: old_cards).order(:id).pluck(:card_id).each_with_index.map do |card_id, index|
       { card_id:, season_id: season.id, prestige_score: 0.5, rating: 90, rarity: 1, number: index + 1 }
     end
-    discover(later, Catalog::CardSeason.insert_all!(rows, returning: :id).rows.flatten)
+    discover(later, insert_card_seasons!(rows))
 
     assert_equal [ [ later, 1, 2 ] ], standings(:season)
     assert_equal [ [ earliest, 1, 2 ] ], standings(:total)

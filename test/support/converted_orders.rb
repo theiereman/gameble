@@ -1,5 +1,11 @@
+require_relative "../../app/domains/market/test/support/market_settings"
+require_relative "../../app/domains/market/test/support/market_listings"
+
 module ConvertedOrders
   extend ActiveSupport::Concern
+
+  include MarketSettings
+  include MarketListings
 
   included do
     setup do

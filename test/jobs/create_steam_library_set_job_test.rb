@@ -1,10 +1,12 @@
 require "test_helper"
 require_relative "../support/game_packs"
+require_relative "../../app/domains/game/test/support/custom_sets"
 
 # The library set made after a Steam sign-in: once per player, never a Steam
 # call, never a sync of its own.
 class CreateSteamLibrarySetJobTest < ActiveJob::TestCase
   include GamePacks
+  include CustomSets
 
   setup { @player = accounts_players(:player) }
 
@@ -13,7 +15,7 @@ class CreateSteamLibrarySetJobTest < ActiveJob::TestCase
       2.times { CreateSteamLibrarySetJob.perform_now(@player.id) }
     end
 
-    assert_equal 1, Game::CustomSet.steam_library.where(player_id: @player.id).count
+    assert_equal 1, library_set_count(@player)
     assert_equal 1, game_events(@player, Game::LibrarySetCreated).size
   end
 
@@ -22,7 +24,7 @@ class CreateSteamLibrarySetJobTest < ActiveJob::TestCase
 
     [ @player.id, accounts_players(:banned).id, -1 ].each { CreateSteamLibrarySetJob.perform_now(it) }
 
-    assert_not Game::CustomSet.steam_library.exists?
+    assert_not any_library_set?
   end
 
   test "a first sync, asked when the player turns the sync back on, enqueues one sync of the new set" do
@@ -30,7 +32,7 @@ class CreateSteamLibrarySetJobTest < ActiveJob::TestCase
       CreateSteamLibrarySetJob.perform_now(@player.id, first_sync: true)
     end
 
-    library_set = Game::CustomSet.steam_library.find_by!(player_id: @player.id)
+    library_set = library_set_of(@player)
     assert_enqueued_with job: SyncSteamLibraryJob, args: [ @player.id, library_set.token ]
   end
 
@@ -42,7 +44,7 @@ class CreateSteamLibrarySetJobTest < ActiveJob::TestCase
       CreateSteamLibrarySetJob.perform_now(@player.id, first_sync: true)
     end
 
-    assert_not Game::CustomSet.steam_library.exists?
+    assert_not any_library_set?
     assert_empty game_events(@player, Game::LibrarySetCreated)
   end
 end

@@ -1,11 +1,15 @@
 require "test_helper"
 require "support/rake_tasks"
+require_relative "../../catalog/test/support/catalog_cards"
+require_relative "../../catalog/test/support/card_seasons"
 
 # steam:fill_card_sources: the cards and card-seasons an import wrote before
 # they carried developers, franchises, themes and review counts get them
 # from the stored Steam apps, without a new import.
 class Steam::FillCardSourcesTaskTest < ActiveSupport::TestCase
   include RakeTasks
+  include CatalogCards
+  include CardSeasons
 
   setup { rake_task("steam:fill_card_sources") }
 
@@ -30,18 +34,18 @@ class Steam::FillCardSourcesTaskTest < ActiveSupport::TestCase
     end)
     Steam::ImportCardsPage.new.call(import_run_id: run.id, cursor: run.reload.cursor)
     Catalog::PromoteStagedBatch.new.call(batch_token: run.token, season_number: Catalog::DraftSeasonNumber.call).value!
-    Catalog::Card.where("source_key LIKE 'steam:%'").update_all(developers: [], franchises: [])
-    Catalog::CardSeason.update_all(review_count: nil)
+    clear_imported_card_credits!
+    clear_review_counts!
   end
 
   def card(appid)
-    Catalog::Card.find_by!(source_key: "steam:#{appid}")
+    card_by_source_key("steam:#{appid}")
   end
 
   test "a first run fills the cards and every card-season without a count, published ones included; a second changes nothing" do
     imported_before(10, 20)
     published = Catalog::DraftSeason.call
-    rate(Catalog::CardSeason.where(season: published), 1)
+    rate(card_season_ids(published.id), 1)
     published.update_columns(status: "published", published_at: Time.current)
     Steam::App.insert_all([ { appid: 30, name: "No card", import_run_id: Steam::ImportRun.last.id, review_count: 5,
       details: details("Elsewhere", "Nothing") } ])
@@ -52,9 +56,9 @@ class Steam::FillCardSourcesTaskTest < ActiveSupport::TestCase
     assert_equal [ [ "Studio & 10" ], [ "Series 10" ] ], [ card(10).developers, card(10).franchises ]
     assert_equal [ 1_010 ], card(10).card_seasons.pluck(:review_count)
     assert_equal [ 1_020 ], card(20).card_seasons.pluck(:review_count)
-    assert_not Catalog::Card.exists?(source_key: "steam:30")
+    assert_not card_with_source_key?("steam:30")
 
-    snapshot = -> { [ Catalog::Card.order(:id).pluck(:developers, :franchises, :updated_at), Catalog::CardSeason.order(:id).pluck(:review_count, :updated_at) ] }
+    snapshot = -> { [ card_values(:developers, :franchises, :updated_at), card_season_values(:review_count, :updated_at) ] }
     before = snapshot.call
 
     assert_includes fill_card_sources, "0 card(s) and 0 card-season(s) filled"
@@ -66,7 +70,7 @@ class Steam::FillCardSourcesTaskTest < ActiveSupport::TestCase
     Steam::Tag.insert_all([ { tagid: 1664, name: "Puzzle" }, { tagid: 492, name: "Indie" }, { tagid: 122, name: "RPG" },
       { tagid: 1, name: "Action" }, { tagid: 2, name: "Casual" }, { tagid: 3, name: "Singleplayer" }, { tagid: 4, name: "Multiplayer" } ])
     Steam::App.where(appid: 10).update_all(tag_ids: [ 492, 1664, 1, 2, 3, 4, 122 ])
-    Catalog::Card.where(source_key: %w[steam:10 steam:20]).update_all(genres: [ "action" ])
+    set_card_genres(%w[steam:10 steam:20], [ "action" ])
 
     fill_card_sources
 
@@ -87,9 +91,9 @@ class Steam::FillCardSourcesTaskTest < ActiveSupport::TestCase
     imported_before(10)
     Steam::App.insert_all((1_001..2_100).map { |appid| { appid:, name: "Game #{appid}", import_run_id: Steam::ImportRun.last.id, review_count: 1, details: {} } })
     Steam::App.where(appid: 10).update_all(appid: 2_200)
-    Catalog::Card.where(source_key: "steam:10").update_all(source_key: "steam:2200")
+    rename_card_source_key("steam:10", "steam:2200")
 
     assert_includes fill_card_sources, "1 card(s) and 1 card-season(s) filled"
-    assert_equal [ "Studio & 10" ], Catalog::Card.find_by!(source_key: "steam:2200").developers
+    assert_equal [ "Studio & 10" ], card_by_source_key("steam:2200").developers
   end
 end

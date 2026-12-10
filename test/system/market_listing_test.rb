@@ -2,18 +2,22 @@ require "application_system_test_case"
 require_relative "../support/steam_sign_in"
 require_relative "../support/holdings"
 require_relative "../support/market"
+require_relative "../../app/domains/market/test/support/market_listings"
+require_relative "../../app/domains/market/test/support/market_wallets"
 
 class MarketListingSystemTest < ApplicationSystemTestCase
   include SteamSignIn
   include Holdings
   include MarketSettings
+  include MarketListings
+  include MarketWallets
 
   setup do
     @player = accounts_players(:player)
     @rare = catalog_card_seasons(:rare_card_one)
-    Game::Market::Settings.delete_all
+    delete_market_settings!
     @settings = open_market!(first_opened_at: 1.day.ago)
-    Game::Market::Ledger.post(Game::Market::Mint.credit(player_id: @player.id, amount: 20, settings_id: @settings.id))
+    mint!(@player, 20, settings: @settings)
     hold(@player, @rare.id, 1)
   end
 
@@ -31,7 +35,7 @@ class MarketListingSystemTest < ApplicationSystemTestCase
     assert_selector "#sale-start-error", text: "At least 78 for a rare."
     assert_selector "#sale-start[aria-invalid=true]"
     assert_field "sale-start", with: "70"
-    assert_equal 0, Game::Market::Listing.count
+    assert_equal 0, listing_count
 
     visit card_path(locale: :en, slug: @rare.card.slug)
     click_on "Put up for sale"
@@ -43,12 +47,12 @@ class MarketListingSystemTest < ApplicationSystemTestCase
     assert_selector ".sale-line:nth-child(2) .picoin-amount__figure", text: "10"
     find("#sale-start").send_keys(:enter)
     assert_selector "input[name=duration_hours][value='24']:focus", visible: :all
-    assert_equal 0, Game::Market::Listing.count
+    assert_equal 0, listing_count
 
     click_on "PUT UP FOR SALE"
 
     assert_selector "#market-listing-heading:focus"
-    assert_equal 1, Game::Market::Listing.count
+    assert_equal 1, listing_count
     visit market_path(locale: :en)
     assert_selector ".listing-tile", count: 1
   end

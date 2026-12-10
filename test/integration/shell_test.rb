@@ -2,6 +2,7 @@ require "test_helper"
 require_relative "../support/game_packs"
 require_relative "../support/steam_sign_in"
 require_relative "../support/holdings"
+require_relative "../../app/domains/catalog/test/support/season_records"
 
 # The shell around every page: the head's metas and font preloads, the top bar for
 # a visitor and for a player, the phone tab bar, the atmosphere, the toasts
@@ -10,6 +11,7 @@ class ShellTest < ActionDispatch::IntegrationTest
   include Holdings
   include GamePacks
   include SteamSignIn
+  include SeasonRecords
 
   def assert_wordmark_sweeps_on_hover(brand = "a.top-bar__home")
     sweep = "#{brand}[data-controller=wordmark-shine]"
@@ -218,12 +220,12 @@ class ShellTest < ActionDispatch::IntegrationTest
 
   test "a full reserve shows instead of the countdown" do
     player = accounts_players(:player)
-    Game::Pack::BANK_SIZE.times { create_pack(player) }
+    Game::PackRules.call.bank_size.times { create_pack(player) }
     sign_in(player)
 
     get home_path(locale: :fr)
 
-    assert_select ".packs-chip__count", Game::Pack::BANK_SIZE.to_s
+    assert_select ".packs-chip__count", Game::PackRules.call.bank_size.to_s
     assert_select ".packs-chip__next--full", "Réserve pleine"
     assert_select ".packs-chip [data-controller=countdown]", false
   end
@@ -231,7 +233,7 @@ class ShellTest < ActionDispatch::IntegrationTest
   test "a new season's publication leaves the rarity counter as it stood: it counts the games held, not the copies" do
     player = accounts_players(:player)
     hold(player, catalog_card_seasons(:common_card_one).id, 3)
-    newer = Catalog::Season.create!(status: :draft, number: Catalog::Season.next_number)
+    newer = draft_season!
     newer.update!(status: :published, published_at: Time.current)
     sign_in(player)
 

@@ -1,21 +1,25 @@
 require "test_helper"
 require "support/catalog_seeds"
 require "support/holdings"
+require_relative "../../catalog/test/support/season_records"
+require_relative "../../catalog/test/support/card_seasons"
 
 # Game::CollectionSummary: a player's games, in any edition, and the
 # season's sets they complete.
 class Game::CollectionSummaryTest < ActiveSupport::TestCase
   include Holdings
   include CatalogSeeds
+  include SeasonRecords
+  include CardSeasons
 
   setup do
     @season = publish_sets_draft
-    @sets = Catalog::Set.where(season_id: @season.id).index_by(&:key)
+    @sets = Catalog::SetFacts.call.where(season_id: @season.id).index_by(&:key)
     @player = accounts_players(:player)
   end
 
   def members(key)
-    Catalog::SetMembership.where(set_id: @sets.fetch(key).id).order(:position).pluck(:card_season_id)
+    Catalog::SetMembershipFacts.call.where(set_id: @sets.fetch(key).id).order(:position).pluck(:card_season_id)
   end
 
   def summary(player = @player)
@@ -44,9 +48,9 @@ class Game::CollectionSummaryTest < ActiveSupport::TestCase
 
   test "a set completes with a member's game held in another edition only" do
     pirates = members("pirates")
-    reprint = Catalog::Season.create!(status: :draft, number: Catalog::Season.next_number)
-    old = Catalog::CardSeason.find(pirates.first)
-    other = Catalog::CardSeason.create!(card_id: old.card_id, season: reprint, prestige_score: 0.5, rating: 90, rarity: :rare, number: 1)
+    reprint = draft_season!
+    old = Catalog::CardSeasonFacts.call.find(pirates.first)
+    other = edition!(card_id: old.card_id, season: reprint, prestige_score: 0.5, rating: 90, rarity: :rare, number: 1)
     hold(@player, other.id, 1)
     pirates.drop(1).each { hold(@player, it, 1) }
 
@@ -55,9 +59,9 @@ class Game::CollectionSummaryTest < ActiveSupport::TestCase
 
   test "the complete sets figure equals the complete rows of the set list, editions mixed" do
     pirates = members("pirates")
-    reprint = Catalog::Season.create!(status: :draft, number: Catalog::Season.next_number)
-    old = Catalog::CardSeason.find(pirates.first)
-    other = Catalog::CardSeason.create!(card_id: old.card_id, season: reprint, prestige_score: 0.5, rating: 90, rarity: :rare, number: 1)
+    reprint = draft_season!
+    old = Catalog::CardSeasonFacts.call.find(pirates.first)
+    other = edition!(card_id: old.card_id, season: reprint, prestige_score: 0.5, rating: 90, rarity: :rare, number: 1)
     hold(@player, other.id, 1)
     pirates.drop(1).each { hold(@player, it, 1) }
     members("rpg").first(2).each { hold(@player, it, 1) }
@@ -75,7 +79,7 @@ class Game::CollectionSummaryTest < ActiveSupport::TestCase
   end
 
   test "every set complete" do
-    Game::Holding.insert_all!(Catalog::CardSeason.where(season_id: @season.id).ids.map { { player_id: @player.id, card_season_id: it, quantity: 1 } })
+    Game::Holding.insert_all!(Catalog::CardSeasonFacts.call.where(season_id: @season.id).ids.map { { player_id: @player.id, card_season_id: it, quantity: 1 } })
 
     assert_equal Game::CollectionSummary::Summary.new(distinct_cards: 150, complete_sets: @sets.size), summary
   end

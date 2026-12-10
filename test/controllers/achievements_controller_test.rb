@@ -3,19 +3,21 @@ require_relative "../support/game_packs"
 require_relative "../support/steam_sign_in"
 require_relative "../support/market"
 require_relative "../support/market_sales"
+require_relative "../../app/domains/game/test/support/achievement_records"
 
 class AchievementsControllerTest < ActionDispatch::IntegrationTest
   include GamePacks
   include SteamSignIn
   include MarketSales
   include MarketSettings
+  include AchievementRecords
 
   setup do
     @player = accounts_players(:player)
   end
 
   def unlock(*keys)
-    keys.each { |key| Game::AchievementUnlock.create!(player_id: @player.id, achievement: key, unlocked_at: Time.current, claimed_at: Time.current) }
+    keys.each { |key| claim_achievement_straight!(@player, key) }
   end
 
   def opened_packs(count)
@@ -87,7 +89,7 @@ class AchievementsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".achievements__segment--lit", 0
     assert_select "#achievements-earned", false
     assert_select "h2#achievements-to_earn", "To earn · #{total_achievements}"
-    assert_equal Game::Achievements.offered.select { it.threshold > 1 }.map { [ "0", it.threshold.to_s ] },
+    assert_equal offered_achievement_thresholds.select { it > 1 }.map { [ "0", it.to_s ] },
       css_select("progress.achievement__bar").map { [ it["value"], it["max"] ] }
     assert_equal [ "0 / 10", "0 / 100", "0 / 500", "0 / 3", "0 / 10", "0 / 7", "0 / 10", "0 / 10", "0 / 5", "0 / 10", "0 / 3",
       "0 / 3", "0 / 25", "0 / 5" ], css_select(".achievement__progress").map(&:text).first(14)
@@ -97,7 +99,7 @@ class AchievementsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "every achievement earned: a full gauge and no group to earn" do
-    unlock(*Game::Achievements::CATALOGUE.map(&:key))
+    unlock(*every_achievement_key)
     sign_in(@player)
 
     get achievements_path(locale: :en)
@@ -237,5 +239,5 @@ class AchievementsControllerTest < ActionDispatch::IntegrationTest
     assert_match "Executive", insider.at_css(".achievement__avatar").text
   end
 
-  def total_achievements = Game::Achievements.offered.size
+  def total_achievements = offered_achievement_count
 end

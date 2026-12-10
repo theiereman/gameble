@@ -2,15 +2,14 @@ require "test_helper"
 require_relative "../../support/market"
 require_relative "../../support/market_listings"
 require_relative "../../support/steam_sign_in"
-require_relative "../../../app/domains/market/test/support/market_records"
 require_relative "../../../app/domains/market/test/support/market_notices"
 require_relative "../../../app/domains/market/test/support/market_prices"
 require_relative "../../../app/domains/market/test/support/market_archive"
 require_relative "../../../app/domains/market/test/support/market_history"
 require_relative "../../../app/domains/market/test/support/market_auctions"
+require_relative "../../../app/domains/market/test/support/market_wallets"
 
 class Market::ListingsControllerTest < ActionDispatch::IntegrationTest
-  include MarketRecords
   include MarketNotices
   include MarketPrices
   include MarketArchive
@@ -19,6 +18,7 @@ class Market::ListingsControllerTest < ActionDispatch::IntegrationTest
   include MarketListings
   include MarketSettings
   include SteamSignIn
+  include MarketWallets
 
   setup do
     open_market!(first_opened_at: 1.day.ago)

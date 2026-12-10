@@ -1,5 +1,8 @@
 require "test_helper"
 require "support/steam_api_stubs"
+require_relative "../../../catalog/test/support/staged_card_records"
+require_relative "../../../catalog/test/support/catalog_cards"
+require_relative "../../../catalog/test/support/catalog_sets"
 
 # The import job: one page per job, the next page enqueued after the
 # commit, each step handing over to the next, the run failed once retries are
@@ -7,6 +10,9 @@ require "support/steam_api_stubs"
 # going on from its cursor without duplicates.
 class SteamImportStepJobTest < ActiveJob::TestCase
   include SteamApiStubs
+  include StagedCardRecords
+  include CatalogCards
+  include CatalogSets
 
   setup { stub_steam_api }
   teardown { unstub_steam_api }
@@ -298,7 +304,7 @@ class SteamImportStepJobTest < ActiveJob::TestCase
     assert [ app.name_en, app.name_fr, app.release_on, app.store_url, app.image_url ].all?(&:present?)
     assert_equal [ 1, 0 ], [ run.cards_written, run.cards_refused ]
     assert_nil Catalog::DraftSeason.call
-    card = Catalog::StagedCardSeason.where(batch_token: run.token).sole.card
+    card = sole_staged_card(run.token)
     assert_equal [ "steam:10", %w[puzzle fps] ], [ card.source_key, card.genres ]
   end
 
@@ -350,7 +356,7 @@ class SteamImportStepJobTest < ActiveJob::TestCase
     expected = [ 20, 30 ].to_h { |appid| [ "steam:#{appid}", reviews.fetch(appid).fdiv(1_000_000) ] }
     assert_equal expected.keys, draft_scores.keys
     expected.each { |key, score| assert_in_delta score, draft_scores.fetch(key), 1e-9, key }
-    assert_predicate Catalog::Card.find_by(source_key: "steam:10"), :present?, "a card the draft lost keeps its row"
+    assert card_with_source_key?("steam:10"), "a card the draft lost keeps its row"
   end
 
   test "a full stubbed run with a repeated appid and a malformed review percent is ready, the malformed app without a card" do
@@ -373,7 +379,7 @@ class SteamImportStepJobTest < ActiveJob::TestCase
     assert_equal [ 3, 3, 2, 1 ], [ run.apps_listed, run.apps_reviewed, run.apps_kept, run.apps_excluded ]
     assert_equal [ nil, "malformed_reviews" ], Steam::App.find_by!(appid: 20).slice(:review_percent_positive, :review_exclusion).values
     assert_equal %w[steam:10 steam:30], draft_scores.keys
-    assert_nil Catalog::Card.find_by(source_key: "steam:20")
+    assert_not card_with_source_key?("steam:20")
     assert_includes run.latest_errors.map(&:message), "appid 10: repeated_in_page"
   end
 
@@ -410,11 +416,9 @@ class SteamImportStepJobTest < ActiveJob::TestCase
     draft = Catalog::DraftSeason.call
     assert Catalog::PublishSeason.new.call(number: draft.number, name_en: "Spring", name_fr: "Printemps").success?
 
-    main_themes = Catalog::CardSeason.where(season_id: draft.id).where.not(main_theme: nil).joins(:card)
-      .pluck(:main_theme, "catalog_cards.source_key").group_by(&:first).transform_values { |pairs| pairs.map(&:last).sort }
+    main_themes = main_theme_source_keys(draft.id)
     assert_equal({ "puzzle" => [ "steam:1" ], "rpg" => ([ 2, 3 ] + (5..21).to_a).map { |appid| "steam:#{appid}" }.sort }, main_themes)
-    sets = Catalog::Set.where(season_id: draft.id).includes(memberships: { card_season: :card })
-      .to_h { |set| [ set.key, set.memberships.map { |membership| membership.card_season.card.source_key }.sort ] }
+    sets = set_source_keys(draft.id)
     assert_equal({ "puzzle" => [ "steam:1" ], "fps" => [ "steam:1", "steam:2" ], "rpg" => ([ 2, 3 ] + (5..21).to_a).map { |appid| "steam:#{appid}" }.sort,
       "ufos" => [ "steam:4" ] }, sets)
   end

@@ -1,10 +1,12 @@
 require "test_helper"
 require "support/decks"
+require_relative "../../catalog/test/support/card_seasons"
 
 # A spare is a free copy of a game, over its editions with a rarity, beyond the one its holder keeps. The trade
 # suggestions and the collection report count it this way; a deck reserves nothing.
 class Game::SpareCopiesTest < ActiveSupport::TestCase
   include Decks
+  include CardSeasons
 
   setup do
     @player = accounts_players(:player)
@@ -45,7 +47,7 @@ class Game::SpareCopiesTest < ActiveSupport::TestCase
     put_in_deck(first)
     hold(@lea, second_editions([ first ]).sole, 2)
     unrated = second_editions([ other ]).sole
-    Catalog::CardSeason.where(id: unrated).update_all(rarity: nil)
+    unrate!(unrated)
     hold(@lea, unrated, 3)
 
     assert_equal({ [ @lea.id, card_of(first) ] => 2 }, Game::SpareCopies.by_game([ @lea.id ]))
@@ -56,7 +58,7 @@ class Game::SpareCopiesTest < ActiveSupport::TestCase
   test "a rated and an unrated free copy of a wanted game make no spare, and the game is not suggested" do
     card = ranked_cards(@lea, 1).sole
     unrated = second_editions([ card ]).sole
-    Catalog::CardSeason.where(id: unrated).update_all(rarity: nil)
+    unrate!(unrated)
     hold(@lea, unrated)
 
     assert_empty suggested([ card_of(card) ])

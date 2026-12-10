@@ -3,12 +3,18 @@ require "support/catalog_seeds"
 require "support/game_packs"
 require "support/game_trades"
 require "support/holdings"
+require_relative "../../catalog/test/support/season_records"
+require_relative "../../catalog/test/support/catalog_sets"
+require_relative "../../catalog/test/support/card_seasons"
 
 class Game::ReceiveSeasonAllocationTest < ActiveSupport::TestCase
   include Holdings
   include CatalogSeeds
   include GamePacks
   include GameTrades
+  include SeasonRecords
+  include CatalogSets
+  include CardSeasons
 
   setup do
     @player = accounts_players(:player)
@@ -16,20 +22,18 @@ class Game::ReceiveSeasonAllocationTest < ActiveSupport::TestCase
     @common, @uncommon, @rare, @portal, @legendary = fixture_tier_ids
     @held_before = [ @common, @uncommon, @rare ]
     @season_two, @cards_two = publish_season_two
-    @set = Catalog::Set.insert_all!([ { season_id: @season_two.id, kind: "theme", key: "roguelike", params: { "theme" => "roguelike" } } ], returning: :id).rows.flatten.sole
-    Catalog::SetMembership.insert_all!(@cards_two.each_with_index.map { |id, index| { set_id: @set, card_season_id: id, position: index + 1 } })
-    Catalog::SetTier.insert_all!({ novice: 1, apprentice: 2, adept: 3, complete: 5 }.map { |tier, required| { set_id: @set, tier: tier.to_s, required: } })
+    @set = insert_set(@cards_two, { novice: 1, apprentice: 2, adept: 3, complete: 5 }, season: @season_two)
     @held_before.each { hold(@player, it) }
     Game::PlayerState.where(player_id: [ @player.id, @friend.id ]).update_all(allocation_received_season: 1, allocation_seen_season: 1)
   end
 
   def publish_season_two
-    season = Catalog::Season.create!(status: :published, number: 2, published_at: Time.current)
+    season = published_season!(number: 2)
     rows = %i[common_card_one uncommon_card_one rare_card_one portal_one legendary_card_one].map do |name|
       one = catalog_card_seasons(name)
       { card_id: one.card_id, season_id: season.id, prestige_score: one.prestige_score, rating: one.rating, rarity: one.rarity, number: one.number }
     end
-    [ season, Catalog::CardSeason.insert_all!(rows, returning: :id).rows.flatten ]
+    [ season, insert_card_seasons!(rows) ]
   end
 
   def tiers(player) = Game::SetTier.where(player_id: player.id).order(:id).pluck(:tier, :reached_by, :pack_id)

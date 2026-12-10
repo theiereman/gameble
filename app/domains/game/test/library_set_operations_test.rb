@@ -1,6 +1,10 @@
 require "test_helper"
 require "support/game_packs"
 require "support/custom_sets"
+require_relative "../../catalog/test/support/season_records"
+require_relative "../../accounts/test/support/player_records"
+require_relative "../../catalog/test/support/catalog_cards"
+require_relative "../../catalog/test/support/card_seasons"
 
 # A player's Steam library set: created once for a player with a Steam
 # identity, its games replaced by each sync with the published ones Steam
@@ -9,6 +13,10 @@ require "support/custom_sets"
 class Game::LibrarySetOperationsTest < ActiveSupport::TestCase
   include GamePacks
   include CustomSets
+  include SeasonRecords
+  include PlayerRecords
+  include CatalogCards
+  include CardSeasons
 
   setup do
     @player = accounts_players(:player)
@@ -51,7 +59,7 @@ class Game::LibrarySetOperationsTest < ActiveSupport::TestCase
   end
 
   test "a player who turned the sync off since they were loaded gets no set: the setting is read fresh" do
-    stale = Accounts::Player.find(@player.id)
+    stale = Accounts::PlayerById.call(@player.id)
     @player.update_column(:steam_library_sync, false)
 
     assert_equal :library_sync_off, assert_nothing_written { create(player: stale) }.failure
@@ -66,7 +74,7 @@ class Game::LibrarySetOperationsTest < ActiveSupport::TestCase
   test "no player, an unsaved, a banned or a deleted one is refused by every operation" do
     token = create.value!.token
 
-    [ nil, Accounts::Player.new, accounts_players(:banned), deleted_player ].each do |player|
+    [ nil, unsaved_player, accounts_players(:banned), deleted_player ].each do |player|
       assert_equal :player_required, assert_nothing_written { create(player:) }.failure
       assert_equal :player_required, assert_nothing_written { sync(token, fixture_card_ids, player:) }.failure
       assert_equal :player_required, assert_nothing_written { mark_private(token, player:) }.failure
@@ -91,10 +99,10 @@ class Game::LibrarySetOperationsTest < ActiveSupport::TestCase
 
   test "a sync keeps only the published games listed, each once" do
     library_set = create.value!
-    draft = Catalog::Season.create!(number: Catalog::Season.next_number)
-    unpublished = Catalog::Card.create!(source_key: "src:901", release_date: Date.new(2000, 1, 1),
+    draft = draft_season!
+    unpublished = card!(source_key: "src:901", release_date: Date.new(2000, 1, 1),
       image_url: "https://images.example.test/901.jpg", store_url: "https://store.example.test/901")
-    Catalog::CardSeason.create!(card: unpublished, season: draft, prestige_score: 0.5, rating: 80, rarity: :rare, number: 1)
+    edition!(card: unpublished, season: draft, prestige_score: 0.5, rating: 80, rarity: :rare, number: 1)
     portal = catalog_cards(:portal).id
 
     sync(library_set.token, [ portal, portal, unpublished.id, -1, nil, "1" ]).value!
@@ -167,7 +175,7 @@ class Game::LibrarySetOperationsTest < ActiveSupport::TestCase
 
   test "a player deleted after they were read is refused under the bank lock" do
     token = create.value!.token
-    Accounts::Player.where(id: @player.id).update_all(deleted_at: Time.current, steam_id: nil)
+    erase_straight!(@player.id)
 
     assert_equal :player_required, assert_nothing_written { sync(token, fixture_card_ids) }.failure
     assert_equal :player_required, assert_nothing_written { mark_private(token) }.failure

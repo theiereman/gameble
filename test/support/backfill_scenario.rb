@@ -1,6 +1,7 @@
 require_relative "../../app/domains/game/test/support/achievement_records"
 require_relative "game_packs"
 require_relative "holdings"
+require_relative "rake_tasks"
 
 module BackfillScenario
   extend ActiveSupport::Concern
@@ -8,6 +9,7 @@ module BackfillScenario
   include AchievementRecords
   include GamePacks
   include Holdings
+  include RakeTasks
 
   included do
     setup do
@@ -20,8 +22,6 @@ module BackfillScenario
       hold(@player, fixture_tier_ids.last, 5)
     end
   end
-
-  def unlocked = all_unlocked_achievements
 
   def expected
     (%w[first_booster first_legendary statistical_non_compliance packaging_irregularity excellence_in_mediocrity diversified_portfolio].map { [ @player.id, it ] } +

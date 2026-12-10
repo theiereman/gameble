@@ -6,7 +6,7 @@ class MarketRulesPagesTest < ApplicationSystemTestCase
 
   PHONE = [ 390, 844 ].freeze
 
-  setup { Game::Market::Settings.delete_all }
+  setup { delete_market_settings! }
 
   test "on a phone the market table of Comment ça marche fits the page" do
     window = page.driver.browser.manage.window

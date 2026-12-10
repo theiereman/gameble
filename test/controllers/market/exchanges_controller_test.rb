@@ -2,11 +2,9 @@ require "test_helper"
 require_relative "../../support/market"
 require_relative "../../support/market_snapshots"
 require_relative "../../support/steam_sign_in"
-require_relative "../../../app/domains/market/test/support/market_records"
 require_relative "../../../app/domains/market/test/support/market_notices"
 
 class Market::ExchangesControllerTest < ActionDispatch::IntegrationTest
-  include MarketRecords
   include MarketNotices
   include MarketSettings
   include MarketSnapshots

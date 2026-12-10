@@ -1,8 +1,10 @@
 require "test_helper"
 require "support/game_sets"
+require_relative "../../catalog/test/support/season_records"
 
 class Game::MenuThemesTest < ActiveSupport::TestCase
   include GameSets
+  include SeasonRecords
 
   setup do
     @player = accounts_players(:player)
@@ -25,7 +27,7 @@ class Game::MenuThemesTest < ActiveSupport::TestCase
   end
 
   test "a theme is held once its set is complete, in any season, once, and only by the player who completed it" do
-    another_season = Catalog::Season.create!(status: :published, number: 2, published_at: Time.current)
+    another_season = published_season!(number: 2)
     reach("rpg")
     reach("rpg", season: another_season)
     reach("horror", season: another_season)

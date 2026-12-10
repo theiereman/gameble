@@ -2,20 +2,26 @@ require "test_helper"
 require_relative "../support/catalog_seeds"
 require_relative "../support/game_sets"
 require_relative "../support/steam_sign_in"
+require_relative "../../app/domains/catalog/test/support/catalog_sets"
+require_relative "../../app/domains/game/test/support/player_states"
+require_relative "../../app/domains/game/test/support/set_tiers"
 
 class ProfileTitlesControllerTest < ActionDispatch::IntegrationTest
   include CatalogSeeds
   include GameSets
   include SteamSignIn
+  include CatalogSets
+  include PlayerStates
+  include SetTiers
 
   setup do
     @player = accounts_players(:player)
     season, cards = published_cards(5)
     @valve = insert_set(cards, { novice: 1, adept: 3, complete: 5 }, kind: "studio", key: "valve", params: { "studio" => "Valve" }, season:)
-    Game::SetTier.insert_all!(%w[novice adept].map { |tier| { player_id: @player.id, set_id: @valve, tier:, reached_by: "trade", reached_at: Time.current } })
+    insert_reached_tiers!(%w[novice adept].map { |tier| { player_id: @player.id, set_id: @valve, tier:, reached_by: "trade", reached_at: Time.current } })
   end
 
-  def stored = Game::PlayerState.where(player_id: @player.id).pick(:active_title_kind, :active_title_key, :active_title_rank)
+  def stored = player_state_values(@player, :active_title_kind, :active_title_key, :active_title_rank)
 
   test "a visitor is sent to sign in" do
     patch personalization_title_path(locale: :en), params: { title: "adept:studio:valve" }
@@ -40,7 +46,7 @@ class ProfileTitlesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "a player with no earned title sees how to earn one and only the no title choice" do
-    Game::SetTier.where(player_id: @player.id).delete_all
+    forget_set_tiers!(@player)
     sign_in(@player)
 
     get me_path(locale: :en)
