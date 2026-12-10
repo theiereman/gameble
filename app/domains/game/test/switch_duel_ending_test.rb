@@ -1,9 +1,11 @@
 require "test_helper"
 require "support/trade_duel_scenario"
+require_relative "support/stranded_trades"
 
 class Game::SwitchDuelEndingTest < ActiveSupport::TestCase
   include ActiveJob::TestHelper
   include TradeDuelScenario
+  include StrandedTrades
 
   def challenge_friend(days: nil) = Game::ChallengeFriend.new.call(player: @lea, friend_token: @hugo.token, days:).value!
 
@@ -82,14 +84,6 @@ class Game::SwitchDuelEndingTest < ActiveSupport::TestCase
     assert_equal "challenged", duel.reload.state
   ensure
     force_shooting_rules
-  end
-
-  def strand_trade
-    duel = challenge_from_trade.value!
-    Game::AcceptChallenge.new.call(player: @hugo, token: duel.token, move_number: duel.move_number).value!
-    travel Game::DuelClock::DEFERRED_START + Game::DuelClock::JOB_DELAY
-    Game::SweepDuelDeadlinesJob.perform_now
-    assert_equal [ "lapsed", "duelled", nil ], [ duel.reload.state, @trade.reload.status, @trade.closed_at ]
   end
 
   test "a stranded trade closes cancelled, releasing nothing and noticing nobody" do

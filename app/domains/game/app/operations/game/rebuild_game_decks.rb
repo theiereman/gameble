@@ -2,6 +2,8 @@ module Game
   class RebuildGameDecks < Operation
     include DeckSteps
 
+    Rebuilt = Data.define(:recipes, :over_budget)
+
     def call(player:)
       player = step require_account(player)
 
@@ -9,7 +11,7 @@ module Game
         step lock_bank(player)
         rebuilt = rebuild(player)
         step publish(GameDecksRebuilt.new(data: { player_id: player.id, recipes: rebuilt }), stream_name: stream_name(player.id)) if rebuilt.any?
-        PlayerDecks.listing(player).select(&:over_budget)
+        Rebuilt.new(recipes: rebuilt, over_budget: PlayerDecks.listing(player).select(&:over_budget))
       end
     end
 

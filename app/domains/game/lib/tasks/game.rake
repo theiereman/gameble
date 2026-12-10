@@ -84,4 +84,53 @@ namespace :game do
 
     puts "game:end_version_one_duels: #{open.size} open version-1 duel(s) ended"
   end
+
+  desc "Counts what the switch to rules version 3 will end, delete and close, writing nothing"
+  task count_switch_leftovers: :environment do
+    say = ->(line) { puts "game:count_switch_leftovers: #{line}" }
+
+    ApplicationRecord.connected_to(role: :reading, prevent_writes: true) do
+      duels = Game::SwitchLeftovers.open_duels
+      by_kind = duels.map { "#{it.state} #{it.mode}" }.tally.sort.map { |kind, count| "#{kind} #{count}" }
+      over = Game::SwitchLeftovers.over_budget
+
+      say.("#{duels.size} open version-2 duel(s)#{": #{by_kind.join(", ")}" if by_kind.any?}; #{duels.count(&:staked)} with a stake")
+      say.("#{Game::SwitchLeftovers.seum_gauges} seum gauge(s)")
+      say.("#{over.total} stored deck(s) over the budget of #{Game::DeckBuilder.budget}: #{over.own} of players' own, #{over.game_made} game deck(s)")
+      say.("#{Game::SwitchLeftovers.stranded_trade_tokens.size} stranded trade(s)")
+    end
+  end
+
+  desc "The switch to rules version 3: version-2 duels ended, seum deleted, game decks rebuilt, stranded trades closed; idempotent"
+  task switch_to_rules_version_3: :environment do
+    say = ->(line) { puts "game:switch_to_rules_version_3: #{line}" }
+    failed = []
+    done = ->(result, what) { result.success? || !failed.push("#{what} (#{result.failure})") }
+
+    Rake::Task["game:count_switch_leftovers"].execute
+
+    ended = Game::SwitchLeftovers.open_duels.count { done.(Game::EndSupersededDuel.new.call(token: it.token), "duel #{it.token}") }
+    say.("#{ended} open version-2 duel(s) ended")
+
+    gauges = Game::RetireSeum.new.call.value!
+    say.("#{gauges} seum gauge(s) deleted")
+
+    rebuilt = []
+    over = 0
+    Game::SwitchLeftovers.deck_owners.each do |player|
+      result = Game::RebuildGameDecks.new.call(player:)
+      next unless done.(result, "decks of player #{player.token}")
+
+      rebuilt << player if result.value!.recipes.any?
+      over += result.value!.over_budget.size
+    end
+    say.("game decks rebuilt for #{rebuilt.size} player(s); #{over} stored deck(s) still over the budget of #{Game::DeckBuilder.budget}")
+
+    closed = Game::SwitchLeftovers.stranded_trade_tokens.count { done.(Game::CloseStrandedTrade.new.call(token: it), "trade #{it}") }
+    say.("#{closed} stranded trade(s) closed")
+
+    abort "game:switch_to_rules_version_3: could not handle #{failed.join(", ")}; fix them and rerun" if failed.any?
+
+    say.([ ended, gauges, rebuilt.size, closed ].all?(&:zero?) ? "nothing left to do" : "done")
+  end
 end

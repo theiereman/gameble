@@ -33,7 +33,7 @@ class Game::RebuildGameDecksTest < ActiveSupport::TestCase
     strong_cards(8)
 
     assert_difference -> { game_events(@player, Game::GameDecksRebuilt).size }, 1 do
-      assert_empty rebuild
+      assert_empty rebuild.over_budget
     end
 
     assert_equal kept, cards_of(edited)
@@ -74,7 +74,7 @@ class Game::RebuildGameDecksTest < ActiveSupport::TestCase
     Game::CreateGameDecks.new.call(player: @player).value!
     give_duel_values(held, attack: 10, defence: 5)
 
-    over = rebuild
+    over = rebuild.over_budget
 
     assert_equal Game::Deck.where(player_id: @player.id).pluck(:token).sort, over.map(&:token).sort
   end
