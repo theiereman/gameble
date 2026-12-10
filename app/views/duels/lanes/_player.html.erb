@@ -1,7 +1,12 @@
 <%# locals: (board:, name:) %>
 <% inert = !board.accepting_cards? %>
 <div class="lanes-player">
-  <p class="lanes-player__pile"><%= board.pile_count.zero? ? t(".empty_pile") : t(".pile", number: board.pile_count) %></p>
+  <div class="lanes-player__pile-box">
+    <p id="lanes-pile-count" class="lanes-player__pile"><%= board.pile_count.zero? ? t(".empty_pile") : t(".pile", number: board.pile_count) %></p>
+    <% if board.pile.any? %>
+      <button type="button" class="lanes-player__pile-open" aria-labelledby="lanes-pile-count" data-card-key="pile" data-focus-key="pile" data-action="duel-lanes#showCard"></button>
+    <% end %>
+  </div>
   <div class="lanes-player__hand" role="toolbar" aria-label="<%= t(".hand") %>" data-action="keydown->duel-lanes#arrows">
     <ul class="lanes-player__cards">
       <% first = board.hand_places.find(&:itself) %>

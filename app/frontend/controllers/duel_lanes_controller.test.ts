@@ -560,4 +560,42 @@ describe("a card's details on the server markup", () => {
     expect(document.activeElement).toBe(side[1])
     expect(side.map((button) => button.tabIndex)).toEqual([-1, 0, -1])
   })
+
+  const side = (lane: number, whose: "mine" | "theirs") =>
+    one<HTMLButtonElement>(`.lanes-lane[data-lane="${lane}"] .lanes-lane__tap--${whose}`)
+
+  it("lists every card of a side in one sheet for a tap on the side", async () => {
+    await open(turnHtml)
+    const cards = all('.lanes-lane[data-lane="1"] .lanes-lane__side--mine .lanes-card')
+
+    click(side(1, "mine"))
+
+    expect(sheet().open).toBe(true)
+    expect(body().querySelectorAll(".lanes-details")).toHaveLength(cards.length)
+  })
+
+  it("takes the last card laid on a side back by a tap on it", async () => {
+    await open(turnHtml)
+    click(card(3))
+    click(target(2))
+    await stimulusToBindClonedCards()
+
+    click(side(2, "mine"))
+
+    expect(sheet().open).toBe(false)
+    expect(laid(2)).toHaveLength(0)
+  })
+
+  it("opens the journal under its own title, and the draw pile under its own", async () => {
+    await open(turnHtml)
+    const title = () => one("#lanes-card-sheet .modal__title").textContent
+
+    click(one('[data-card-key="journal"]'))
+    expect(title()).toBe("LOG")
+    sheet().close()
+
+    click(one(".lanes-player__pile-open"))
+    expect(title()).toBe("Draw pile")
+    expect(body().querySelectorAll(".lanes-player__drawn").length).toBeGreaterThan(0)
+  })
 })

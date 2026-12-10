@@ -24,13 +24,21 @@
     <% if board.clock_seconds %>
       <%= render "duels/lanes/clock", seconds: board.clock_seconds, cap: board.clock_cap %>
     <% end %>
+    <% unless over %>
+      <%= render ButtonComponent.new(variant: :link, class: "lanes-board__journal", data: { card_key: "journal", focus_key: "journal", action: "duel-lanes#showCard" }).with_content(t("duels.lanes.journal.title")) %>
+    <% end %>
   </header>
   <% unless over %>
     <%= render PanelComponent.new(tag: :section, padding: :compact, class: "lanes-opponent", aria: { labelledby: "lanes-opponent-title" }) do %>
-      <h2 id="lanes-opponent-title" class="lanes-opponent__title kicker"><%= t("duels.lanes.opponent.title", name:) %></h2>
-      <% if board.practice %>
-        <p class="lanes-opponent__note"><%= t("duels.lanes.opponent.deck_drawn") %></p>
-      <% end %>
+      <div class="lanes-opponent__head">
+        <h2 id="lanes-opponent-title" class="lanes-opponent__title kicker"><%= t("duels.lanes.opponent.title", name:) %></h2>
+        <% if board.practice %>
+          <p class="lanes-opponent__note"><%= t("duels.lanes.opponent.deck_drawn") %></p>
+        <% end %>
+        <% if board.other_ready %>
+          <p class="lanes-board__ready lanes-opponent__ready"><%= pixel_icon "check" %><%= t(".ready") %></p>
+        <% end %>
+      </div>
       <%= render "duels/lanes/opponent_cards", hand: board.opponent_hand %>
     <% end %>
     <div class="lanes-board__main">
@@ -54,7 +62,15 @@
         </div>
       <% end %>
     </div>
-    <%= render "duels/lanes/journal", rows: board.journal, name: %>
+    <%= render "duels/lanes/journal", rows: board.journal, name:, title_id: "lanes-journal-title" %>
+    <template data-duel-lanes-target="details" data-key="journal" data-title="<%= t("duels.lanes.journal.title") %>">
+      <%= render "duels/lanes/journal", rows: board.journal, name:, title_id: "lanes-journal-sheet-title" %>
+    </template>
+    <% if board.pile.any? %>
+      <template data-duel-lanes-target="details" data-key="pile" data-title="<%= t("duels.lanes.player.pile_list") %>">
+        <%= render "duels/lanes/pile", pile: board.pile %>
+      </template>
+    <% end %>
     <% board.detail_cards.each do |key, face| %>
       <%= render "duels/lanes/details", key:, face: %>
     <% end %>

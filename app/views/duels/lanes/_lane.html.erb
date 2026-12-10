@@ -24,4 +24,7 @@
       <%= render "duels/lanes/lane_card", face:, key: board.card_key(:mine, face), committed: true %>
     <% end %>
   </div>
+  <% %w[theirs mine].each do |side| %>
+    <button type="button" class="lanes-lane__tap lanes-lane__tap--<%= side %>" tabindex="-1" aria-hidden="true" data-side="<%= side %>" data-action="duel-lanes#tapSide"></button>
+  <% end %>
 <% end %>

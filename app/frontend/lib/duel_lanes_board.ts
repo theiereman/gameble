@@ -75,6 +75,12 @@ export const shownCards = (board: Pick<LaneBoard, "card">): HTMLButtonElement[] 
 export const laneStops = (side: HTMLElement): HTMLElement[] =>
   Array.from(side.querySelectorAll<HTMLElement>(".lanes-card__button"))
 
+export function tappedSide(tap: HTMLElement): { cards: HTMLElement[]; lastLaid: HTMLElement | undefined } {
+  const lane = tap.closest("[data-lane]")!
+  const cards = laneStops(lane.querySelector<HTMLElement>(`.lanes-lane__side--${tap.dataset.side}`)!)
+  return { cards, lastLaid: cards.filter((card) => card.closest(".lanes-card--laid")).at(-1) }
+}
+
 export function rove(items: HTMLElement[]): void {
   const stop =
     items.find((item) => item === document.activeElement) ?? items.find((item) => item.tabIndex === 0) ?? items[0]

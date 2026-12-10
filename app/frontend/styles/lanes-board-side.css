@@ -157,13 +157,6 @@
   text-overflow: ellipsis;
 }
 
-@media (max-width: 719px) {
-  .lanes-player__draw {
-    grid-column: 1 / -1;
-    grid-row: 3;
-  }
-}
-
 /* ---- The journal: one line a turn, mirrored around the turn's number ---- */
 
 .lanes-journal__head {

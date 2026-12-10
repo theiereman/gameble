@@ -209,9 +209,9 @@ class LanesDuelPagesTest < ActionDispatch::IntegrationTest
 
   def opposing = css_select(".lanes-opponent__card").map { it["aria-label"] }
 
-  def pile_titles = css_select(".lanes-player__drawn-title").map(&:text)
+  def pile_titles = css_select(".lanes-player > .lanes-player__draw .lanes-player__drawn-title").map(&:text)
 
-  def journal_rows = css_select(".lanes-journal__row .visually-hidden").map(&:text)
+  def journal_rows = css_select(".lanes-board > .lanes-journal .lanes-journal__row .visually-hidden").map(&:text)
 
   def season_of(duel, role, index) = duel.snapshot(role).fetch(index)[:card_season_id]
 
@@ -237,10 +237,10 @@ class LanesDuelPagesTest < ActionDispatch::IntegrationTest
     open_board(@lea, duel)
 
     assert_select ".lanes-player__pile", "DRAW PILE 4"
-    assert_select ".lanes-player__draw img[alt=''][loading=lazy]", 4
+    assert_select ".lanes-player > .lanes-player__draw img[alt=''][loading=lazy]", 4
     assert_equal pile_titles.sort, pile_titles
     assert_equal 4, pile_titles.size
-    assert_select ".lanes-player__draw", 1
+    assert_select ".lanes-player > .lanes-player__draw", 1
   end
 
   test "at turn 1 the journal holds its heading only" do
@@ -260,11 +260,11 @@ class LanesDuelPagesTest < ActionDispatch::IntegrationTest
 
     open_board(@lea, duel)
 
-    assert_select "ol.lanes-journal__rows li", 2
-    assert_equal %w[2 1], css_select(".lanes-journal__row").map { it["data-turn"] }
+    assert_select ".lanes-board > .lanes-journal ol.lanes-journal__rows li", 2
+    assert_equal %w[2 1], css_select(".lanes-board > .lanes-journal .lanes-journal__row").map { it["data-turn"] }
     assert_match(/\ATurn 2: you place nothing, \+\d+; Hugo places .+, \+\d+\.\z/, journal_rows.first)
     assert_match(/\ATurn 1: you place .+ and .+, \+\d+; Hugo places .+, \+0\.\z/, journal_rows.last)
-    assert_select ".lanes-journal__row:last-child img[alt='']", 3
+    assert_select ".lanes-board > .lanes-journal .lanes-journal__row:last-child img[alt='']", 3
 
     get duel_path(token: duel.token, locale: :fr)
     assert_match(/\ATour 2\u202F: vous ne posez rien, \+\d+\u202F; Hugo pose .+, \+\d+\.\z/, journal_rows.first)
@@ -899,13 +899,13 @@ class LanesDuelPagesTest < ActionDispatch::IntegrationTest
     open_board(@hugo, duel)
 
     assert_select ".lanes-board__header .lanes-board__ready", "READY"
-    assert_select ".lanes-board__ready .pixel-icon", 1
+    assert_select ".lanes-board__header .lanes-board__ready .pixel-icon", 1
     assert_equal [ [ 0, 0, 0 ], [ 0, 0, 0 ] ], [ cards_by_lane(:mine), cards_by_lane(:theirs) ]
     assert_select ".lanes-player__reveal", "REVEAL"
     assert_select ".lanes-player__budget", "BUDGET 0 / 20"
 
     get duel_path(token: duel.token, locale: :fr)
-    assert_select ".lanes-board__ready", "PRÊT"
+    assert_select ".lanes-board__header .lanes-board__ready", "PRÊT"
   end
 
   test "a refused placement redirects to the duel with its reason" do

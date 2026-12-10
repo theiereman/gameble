@@ -83,22 +83,6 @@
   min-height: var(--space-button-height-lg);
 }
 
-@media (max-width: 719px) {
-  .lanes-player {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-
-  .lanes-player__hand {
-    grid-column: 1 / -1;
-    grid-row: 1;
-  }
-
-  .lanes-player__cards {
-    gap: var(--space-3);
-    padding-inline: var(--space-2);
-  }
-}
-
 /* A missing art's words stand above the duel values on cards this small. */
 .lanes-board .lanes-card .card__art[data-art="failed"] .card__missing {
   justify-content: flex-start;

@@ -53,8 +53,8 @@
   display: grid;
   flex: none;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  width: 2.5rem;
+  height: 2.5rem;
   color: var(--color-text);
 }
 
@@ -211,21 +211,4 @@
   align-self: stretch;
   width: 2px;
   background: var(--color-text);
-}
-
-@media (max-width: 719px) {
-  .lanes-board__table {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .lanes-score {
-    flex-wrap: wrap;
-    justify-content: space-between;
-    padding-block: var(--space-3);
-  }
-
-  .lanes-score__track {
-    order: 1;
-    flex-basis: 100%;
-  }
 }

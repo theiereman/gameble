@@ -1,8 +1,8 @@
-<%# locals: (rows:, name:) %>
-<%= render PanelComponent.new(tag: :section, padding: :compact, class: "lanes-journal", aria: { labelledby: "lanes-journal-title" }) do %>
+<%# locals: (rows:, name:, title_id:) %>
+<%= render PanelComponent.new(tag: :section, padding: :compact, class: "lanes-journal", aria: { labelledby: title_id }) do %>
   <div class="lanes-journal__head">
     <span class="lanes-journal__who"><%= t("duels.lanes.journal.you") %></span>
-    <h2 id="lanes-journal-title" class="kicker"><%= t("duels.lanes.journal.title") %></h2>
+    <h2 id="<%= title_id %>" class="lanes-journal__title kicker"><%= t("duels.lanes.journal.title") %></h2>
     <span class="lanes-journal__who lanes-journal__who--theirs"><%= name %></span>
   </div>
   <% if rows.any? %>

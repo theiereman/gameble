@@ -1,0 +1,464 @@
+/* ---- The lanes board below a desktop: a row of the other hand on a narrow window, and the phone's screenful. ---- */
+
+.lanes-board__journal,
+.lanes-board .lanes-opponent__ready,
+.lanes-player__pile-open,
+.lanes-lane__tap {
+  display: none;
+}
+
+@media (max-width: 1179px) {
+  .lanes-opponent__cards {
+    flex-direction: row;
+    gap: var(--space-touch-gap);
+  }
+
+  .lanes-opponent__cards > li {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+}
+
+/* The opponent stays on top and the player at the foot; the lanes take the height left. */
+@media (max-width: 719px) {
+  body:has(.lanes-board:not([data-result="shown"])) .top-bar {
+    display: none;
+  }
+
+  body:has(.lanes-board) .main {
+    display: flex;
+    flex-direction: column;
+    padding: var(--space-2) var(--space-3) calc(var(--space-2) + env(safe-area-inset-bottom, 0px));
+  }
+
+  body:has(.lanes-board) .page {
+    flex: 1 0 auto;
+    gap: 0;
+  }
+
+  .lanes-board {
+    flex: 1 0 auto;
+    gap: var(--space-2);
+  }
+
+  .lanes-board__header {
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    min-height: var(--space-touch-min);
+  }
+
+  .lanes-board:not([data-result="shown"]) .lanes-board__title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+
+  .lanes-board:not([data-result="shown"]) .lanes-board__header :is(.beta-tag, .lanes-board__ready) {
+    display: none;
+  }
+
+  .lanes-board:not([data-result="shown"]) .lanes-board__turn {
+    margin-left: 0;
+  }
+
+  .lanes-board:not([data-result="shown"]) .lanes-board__journal {
+    display: inline-flex;
+    order: 1;
+    align-items: center;
+    justify-content: flex-end;
+    min-width: var(--space-touch-min);
+    min-height: var(--space-touch-min);
+    margin: 0 0 0 auto;
+  }
+
+  /* The other hand: four cells, their titles left to the card's details. */
+  .lanes-board .lanes-opponent {
+    padding: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  .lanes-opponent__head {
+    display: flex;
+    align-items: center;
+    gap: 0 var(--space-3);
+    margin-bottom: var(--space-2);
+  }
+
+  .lanes-opponent__head :is(.lanes-opponent__title, .lanes-opponent__note) {
+    margin: 0;
+    font: var(--font-kicker-phone);
+  }
+
+  .lanes-opponent__title {
+    flex: none;
+  }
+
+  .lanes-opponent__note {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .lanes-board .lanes-opponent__ready {
+    display: flex;
+    margin-left: auto;
+    padding-block: 0;
+  }
+
+  /* Larger text puts the four cells on two rows rather than cutting their figures. */
+  .lanes-board .lanes-opponent__cards:not([hidden]) {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(3.75rem, 1fr));
+  }
+
+  .lanes-opponent__card {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-content: center;
+    column-gap: var(--space-2);
+    padding: var(--space-1);
+  }
+
+  .lanes-opponent__card .lanes-thumb {
+    grid-row: span 3;
+    width: 24px;
+    height: 36px;
+  }
+
+  .lanes-opponent__name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+
+  .lanes-opponent__figure {
+    flex-direction: row;
+    justify-content: space-between;
+    min-width: 0;
+    line-height: 0.875rem;
+  }
+
+  .lanes-opponent__label {
+    font: var(--font-card-meta);
+    line-height: 0.875rem;
+  }
+
+  .lanes-opponent__value {
+    font: 700 0.8125rem / 0.875rem var(--font-family-jetbrains-mono);
+  }
+
+  .lanes-journal {
+    display: none;
+  }
+
+  .bottom-sheet__body .lanes-journal {
+    display: block;
+    margin-top: var(--space-4);
+  }
+
+  .bottom-sheet__body .lanes-journal__title {
+    visibility: hidden;
+  }
+
+  /* ---- The three lanes side by side, each side taking half the height left ---- */
+
+  .lanes-board__main,
+  .lanes-board__field {
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .lanes-board__table {
+    flex: 1 0 auto;
+    grid-auto-rows: 1fr;
+    gap: var(--space-touch-gap);
+    padding: var(--space-2);
+  }
+
+  .lanes-board__targets {
+    gap: var(--space-touch-gap);
+    padding: var(--space-2);
+  }
+
+  .lanes-lane {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(104px, 1fr) minmax(36px, auto) minmax(104px, 1fr);
+  }
+
+  .lanes-lane__side {
+    display: block;
+    grid-column: 1;
+    position: relative;
+    container-type: size;
+    min-height: 0;
+    padding: 0;
+  }
+
+  .lanes-lane__side--theirs {
+    grid-row: 1;
+  }
+
+  .lanes-lane__side--mine {
+    grid-row: 3;
+  }
+
+  .lanes-lane__figure {
+    grid-column: 1;
+    grid-row: 2;
+    height: auto;
+  }
+
+  .lanes-lane__full {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 4;
+  }
+
+  /* A cascade: each card is set a step aside and a step away from the strip, so the top of every one stays in view. */
+  .lanes-lane .lanes-card {
+    --lane-card-step: 16px;
+    --lane-card-width: min(
+      (100cqb - 8px - 2 * var(--lane-card-step)) * 2 / 3,
+      100cqi - 2 * var(--lane-card-step) - 4px
+    );
+    --lane-card-offset: calc((var(--lane-card-rank, 1) - 1) * var(--lane-card-step));
+
+    position: absolute;
+    left: calc(
+      (100cqi - var(--lane-card-width) - (var(--lane-card-count, 1) - 1) * var(--lane-card-step)) / 2 +
+        var(--lane-card-offset)
+    );
+    width: var(--lane-card-width);
+    height: calc(var(--lane-card-width) * 1.5);
+  }
+
+  .lanes-lane__side--mine .lanes-card {
+    top: calc(var(--space-2) + var(--lane-card-offset));
+    z-index: var(--lane-card-rank, 1);
+  }
+
+  .lanes-lane__side--theirs .lanes-card {
+    bottom: calc(var(--space-2) + var(--lane-card-offset));
+    z-index: calc(4 - var(--lane-card-rank, 1));
+  }
+
+  .lanes-lane .lanes-card__button,
+  .lanes-board__field.is-holding .lanes-card--laid {
+    pointer-events: none;
+  }
+
+  .lanes-lane__tap {
+    display: block;
+    z-index: 4;
+    grid-column: 1;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .lanes-lane__tap--theirs {
+    grid-row: 1;
+  }
+
+  .lanes-lane__tap--mine {
+    grid-row: 3;
+  }
+
+  .lanes-lane__side--theirs:not(:has(.lanes-card)) ~ .lanes-lane__tap--theirs,
+  .lanes-lane__side--mine:not(:has(.lanes-card)) ~ .lanes-lane__tap--mine {
+    display: none;
+  }
+
+  .lanes-lane .lanes-card--laid .lanes-card__button {
+    outline-offset: var(--space-1);
+  }
+
+  /* A lane card is its frame, its art and its two values, which stand at its top. */
+  .lanes-board .lanes-lane .duel-face .card.card--grid {
+    --card-frame: 3px;
+    --card-padding: 0px;
+    --card-art-height: calc(var(--card-height) - var(--card-inset));
+  }
+
+  .lanes-board .lanes-lane .duel-face :is(.card__band, .card__missing-text) {
+    display: none;
+  }
+
+  .lanes-board .lanes-lane .duel-face .card__duel {
+    top: 0;
+    bottom: auto;
+    padding: 0 var(--space-1) var(--space-3);
+    background: linear-gradient(to top, transparent, rgb(0 0 0 / 0.85) 40%);
+  }
+
+  .lanes-board .lanes-lane .duel-face .card__duel-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .lanes-board .lanes-lane .duel-face .card__duel-number {
+    font: 700 0.8125rem / 0.8125rem var(--font-family-jetbrains-mono);
+    white-space: nowrap;
+  }
+
+  .lanes-lane .card__duel-worn {
+    width: 7px;
+    margin-right: 0;
+  }
+
+  /* ---- The score's band: one row, which an error or a warning takes over ---- */
+
+  .lanes-score {
+    column-gap: var(--space-3);
+    min-height: 40px;
+    padding: 0 var(--space-2);
+  }
+
+  .lanes-score__name {
+    max-width: 7ch;
+  }
+
+  .lanes-score__track,
+  .lanes-score__half {
+    gap: 1px;
+  }
+
+  .lanes-score:has(
+      .lanes-score__notice:not(:empty),
+      .lanes-score__lost:not([hidden]),
+      .lanes-score__warning:not([hidden])
+    )
+    > :is(.lanes-score__side, .lanes-score__track) {
+    display: none;
+  }
+
+  /* ---- The player's side: the hand, then the budget, the draw pile and RÉVÉLER on one row ---- */
+
+  .lanes-player {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+    padding: var(--space-2);
+  }
+
+  .lanes-player__hand {
+    flex-basis: 100%;
+    order: -1;
+    min-width: 0;
+  }
+
+  .lanes-player__cards {
+    gap: var(--space-touch-gap);
+    padding: var(--space-4) 0 var(--space-2);
+  }
+
+  .lanes-player__hand .lanes-card {
+    max-width: 87px;
+  }
+
+  .lanes-player__turn {
+    display: contents;
+  }
+
+  .lanes-player__hand .card__missing-text {
+    display: none;
+  }
+
+  .lanes-player__budget {
+    font: var(--font-button);
+  }
+
+  .lanes-player__pile-box {
+    position: relative;
+    display: flex;
+    flex: 1 1 4rem;
+    order: 1;
+    min-width: 0;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--space-touch-min);
+  }
+
+  .lanes-player__pile {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .lanes-player__pile-open {
+    display: block;
+    position: absolute;
+    inset: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .lanes-player__pile-open:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: calc(-1 * var(--focus-ring-width));
+  }
+
+  .lanes-player__reveal {
+    width: 136px;
+    max-width: 100%;
+    min-height: var(--space-button-height-phone);
+    order: 2;
+    margin: 0 0 0 auto;
+  }
+
+  .lanes-board .lanes-player__draw {
+    display: none;
+  }
+
+  /* ---- Sheets opened from the board ---- */
+
+  .bottom-sheet__body .lanes-player__draw {
+    flex-direction: column;
+    align-items: flex-start;
+    margin: var(--space-4) 0 0;
+  }
+
+  .lanes-details__card .card--m {
+    --card-width: var(--card-s-width);
+    --card-height: var(--card-s-height);
+    --card-art-width: 100px;
+    --card-art-height: 102px;
+  }
+}
+
+/* On a hand card too narrow for its two words at the reader's text size, the values stand alone. */
+@container (width < 4.5rem) {
+  .lanes-player__hand .duel-face .card__duel-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+@media (max-width: 343px) {
+  .lanes-opponent__card .lanes-thumb {
+    display: none;
+  }
+
+  .lanes-opponent__card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

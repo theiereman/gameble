@@ -31,11 +31,11 @@
     display: inline;
   }
 
-  body:has(#duel-board:not([data-turn="none"]), .duel-replay) .top-bar {
+  body:has(#duel-board:not([data-turn="none"], .lanes-board), .duel-replay) .top-bar {
     display: none;
   }
 
-  body:has(#duel-board:not([data-turn="none"]), .duel-replay) .main {
+  body:has(#duel-board:not([data-turn="none"], .lanes-board), .duel-replay) .main {
     padding: max(var(--space-3), env(safe-area-inset-top, 0px)) var(--space-3)
       max(var(--space-3), env(safe-area-inset-bottom, 0px));
   }

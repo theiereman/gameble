@@ -2,9 +2,13 @@
   <header class="lanes-board__header">
     <h1 id="duel-heading" class="lanes-board__title">Duel against Hugo</h1>
     <span class="beta-tag">BETA</span>
+      <button type="button" class="button button--link lanes-board__journal" data-card-key="journal" data-focus-key="journal" data-action="duel-lanes#showCard">LOG</button>
+
   </header>
     <section class="panel panel--compact lanes-opponent" aria-labelledby="lanes-opponent-title">
-      <h2 id="lanes-opponent-title" class="lanes-opponent__title kicker">Hugo's hand</h2>
+      <div class="lanes-opponent__head">
+        <h2 id="lanes-opponent-title" class="lanes-opponent__title kicker">Hugo's hand</h2>
+      </div>
       <ul class="lanes-opponent__cards" aria-labelledby="lanes-opponent-title" data-opponent-hand="">
     <li>
       <button type="button" class="lanes-opponent__card" aria-label="Seed 4, ATK 1, DEF 6, cost 5" data-card-key="theirs:4" data-focus-key="card:theirs:4" data-action="duel-lanes#showCard">
@@ -88,6 +92,8 @@
 
 </button></span>
   </div>
+    <button type="button" class="lanes-lane__tap lanes-lane__tap--theirs" tabindex="-1" aria-hidden="true" data-side="theirs" data-action="duel-lanes#tapSide"></button>
+    <button type="button" class="lanes-lane__tap lanes-lane__tap--mine" tabindex="-1" aria-hidden="true" data-side="mine" data-action="duel-lanes#tapSide"></button>
 </div>
             <div class="lanes-lane" role="group" aria-label="Centre lane: you +10, Hugo 0 this turn" data-duel-lanes-target="lane" data-lane="2" data-count="1" data-mine-attack="10" data-mine-defence="1" data-theirs-attack="0" data-theirs-defence="0" data-name-template="Centre lane: you %mine%, Hugo %theirs% this turn">
   <div class="lanes-lane__side lanes-lane__side--theirs" data-duel-lanes-target="side" data-action="keydown-&gt;duel-lanes#arrows">
@@ -137,6 +143,8 @@
 
 </button></span>
   </div>
+    <button type="button" class="lanes-lane__tap lanes-lane__tap--theirs" tabindex="-1" aria-hidden="true" data-side="theirs" data-action="duel-lanes#tapSide"></button>
+    <button type="button" class="lanes-lane__tap lanes-lane__tap--mine" tabindex="-1" aria-hidden="true" data-side="mine" data-action="duel-lanes#tapSide"></button>
 </div>
             <div class="lanes-lane" role="group" aria-label="Right lane: you +10, Hugo 0 this turn" data-duel-lanes-target="lane" data-lane="3" data-count="1" data-mine-attack="10" data-mine-defence="1" data-theirs-attack="0" data-theirs-defence="0" data-name-template="Right lane: you %mine%, Hugo %theirs% this turn">
   <div class="lanes-lane__side lanes-lane__side--theirs" data-duel-lanes-target="side" data-action="keydown-&gt;duel-lanes#arrows">
@@ -186,6 +194,8 @@
 
 </button></span>
   </div>
+    <button type="button" class="lanes-lane__tap lanes-lane__tap--theirs" tabindex="-1" aria-hidden="true" data-side="theirs" data-action="duel-lanes#tapSide"></button>
+    <button type="button" class="lanes-lane__tap lanes-lane__tap--mine" tabindex="-1" aria-hidden="true" data-side="mine" data-action="duel-lanes#tapSide"></button>
 </div>
         </div>
       </div>
@@ -212,7 +222,9 @@
 </div>
 
       <div class="lanes-player">
-  <p class="lanes-player__pile">Draw pile empty</p>
+  <div class="lanes-player__pile-box">
+    <p id="lanes-pile-count" class="lanes-player__pile">Draw pile empty</p>
+  </div>
   <div class="lanes-player__hand" role="toolbar" aria-label="Your hand" data-action="keydown-&gt;duel-lanes#arrows">
     <ul class="lanes-player__cards">
           <li class="lanes-card">
@@ -375,7 +387,7 @@
     <section class="panel panel--compact lanes-journal" aria-labelledby="lanes-journal-title">
   <div class="lanes-journal__head">
     <span class="lanes-journal__who">YOU</span>
-    <h2 id="lanes-journal-title" class="kicker">LOG</h2>
+    <h2 id="lanes-journal-title" class="lanes-journal__title kicker">LOG</h2>
     <span class="lanes-journal__who lanes-journal__who--theirs">Hugo</span>
   </div>
     <ol class="lanes-journal__rows">
@@ -470,7 +482,107 @@
     </ol>
 </section>
 
-      <template data-duel-lanes-target="details" data-key="mine:3">
+    <template data-duel-lanes-target="details" data-key="journal" data-title="LOG">
+      <section class="panel panel--compact lanes-journal" aria-labelledby="lanes-journal-sheet-title">
+  <div class="lanes-journal__head">
+    <span class="lanes-journal__who">YOU</span>
+    <h2 id="lanes-journal-sheet-title" class="lanes-journal__title kicker">LOG</h2>
+    <span class="lanes-journal__who lanes-journal__who--theirs">Hugo</span>
+  </div>
+    <ol class="lanes-journal__rows">
+        <li class="lanes-journal__row" data-turn="4">
+          <span class="visually-hidden">Turn 4: you place Seed 3, +34; Hugo places Seed 3, +0.</span>
+          <span class="lanes-journal__cards" aria-hidden="true">
+                <span class="lanes-journal__thumb"></span>
+
+                <span class="lanes-journal__thumb"></span>
+
+                <img class="lanes-journal__thumb" src="https://images.example.test/board-2-3.jpg" alt="" width="20" height="30" loading="lazy" decoding="async">
+
+          </span>
+          <span class="lanes-journal__points lanes-journal__points--mine" aria-hidden="true">+34</span>
+          <span class="lanes-journal__turn" aria-hidden="true">T4</span>
+          <span class="lanes-journal__points lanes-journal__points--theirs" aria-hidden="true">+0</span>
+          <span class="lanes-journal__cards" aria-hidden="true">
+                <img class="lanes-journal__thumb" src="https://images.example.test/board-3-3.jpg" alt="" width="20" height="30" loading="lazy" decoding="async">
+
+                <span class="lanes-journal__thumb"></span>
+
+                <span class="lanes-journal__thumb"></span>
+
+          </span>
+        </li>
+        <li class="lanes-journal__row" data-turn="3">
+          <span class="visually-hidden">Turn 3: you place Seed 2, +24; Hugo places Seed 2, +0.</span>
+          <span class="lanes-journal__cards" aria-hidden="true">
+                <span class="lanes-journal__thumb"></span>
+
+                <span class="lanes-journal__thumb"></span>
+
+                <img class="lanes-journal__thumb" src="https://images.example.test/board-2-2.jpg" alt="" width="20" height="30" loading="lazy" decoding="async">
+
+          </span>
+          <span class="lanes-journal__points lanes-journal__points--mine" aria-hidden="true">+24</span>
+          <span class="lanes-journal__turn" aria-hidden="true">T3</span>
+          <span class="lanes-journal__points lanes-journal__points--theirs" aria-hidden="true">+0</span>
+          <span class="lanes-journal__cards" aria-hidden="true">
+                <img class="lanes-journal__thumb" src="https://images.example.test/board-3-2.jpg" alt="" width="20" height="30" loading="lazy" decoding="async">
+
+                <span class="lanes-journal__thumb"></span>
+
+                <span class="lanes-journal__thumb"></span>
+
+          </span>
+        </li>
+        <li class="lanes-journal__row" data-turn="2">
+          <span class="visually-hidden">Turn 2: you place Seed 1, +14; Hugo places Seed 1, +0.</span>
+          <span class="lanes-journal__cards" aria-hidden="true">
+                <span class="lanes-journal__thumb"></span>
+
+                <span class="lanes-journal__thumb"></span>
+
+                <img class="lanes-journal__thumb" src="https://images.example.test/board-2-1.jpg" alt="" width="20" height="30" loading="lazy" decoding="async">
+
+          </span>
+          <span class="lanes-journal__points lanes-journal__points--mine" aria-hidden="true">+14</span>
+          <span class="lanes-journal__turn" aria-hidden="true">T2</span>
+          <span class="lanes-journal__points lanes-journal__points--theirs" aria-hidden="true">+0</span>
+          <span class="lanes-journal__cards" aria-hidden="true">
+                <img class="lanes-journal__thumb" src="https://images.example.test/board-3-1.jpg" alt="" width="20" height="30" loading="lazy" decoding="async">
+
+                <span class="lanes-journal__thumb"></span>
+
+                <span class="lanes-journal__thumb"></span>
+
+          </span>
+        </li>
+        <li class="lanes-journal__row" data-turn="1">
+          <span class="visually-hidden">Turn 1: you place Seed 0, +4; Hugo places Seed 0, +0.</span>
+          <span class="lanes-journal__cards" aria-hidden="true">
+                <span class="lanes-journal__thumb"></span>
+
+                <span class="lanes-journal__thumb"></span>
+
+                <img class="lanes-journal__thumb" src="https://images.example.test/board-2-0.jpg" alt="" width="20" height="30" loading="lazy" decoding="async">
+
+          </span>
+          <span class="lanes-journal__points lanes-journal__points--mine" aria-hidden="true">+4</span>
+          <span class="lanes-journal__turn" aria-hidden="true">T1</span>
+          <span class="lanes-journal__points lanes-journal__points--theirs" aria-hidden="true">+0</span>
+          <span class="lanes-journal__cards" aria-hidden="true">
+                <img class="lanes-journal__thumb" src="https://images.example.test/board-3-0.jpg" alt="" width="20" height="30" loading="lazy" decoding="async">
+
+                <span class="lanes-journal__thumb"></span>
+
+                <span class="lanes-journal__thumb"></span>
+
+          </span>
+        </li>
+    </ol>
+</section>
+
+    </template>
+      <template data-duel-lanes-target="details" data-key="mine:3" data-title="Card">
   <div class="lanes-details">
     <div class="lanes-details__card"><span class="duel-face">
   <span class="card card--m card--rarity-common">
@@ -518,7 +630,7 @@
   </div>
 </template>
 
-      <template data-duel-lanes-target="details" data-key="mine:1">
+      <template data-duel-lanes-target="details" data-key="mine:1" data-title="Card">
   <div class="lanes-details">
     <div class="lanes-details__card"><span class="duel-face">
   <span class="card card--m card--rarity-common">
@@ -571,7 +683,7 @@
   </div>
 </template>
 
-      <template data-duel-lanes-target="details" data-key="mine:2">
+      <template data-duel-lanes-target="details" data-key="mine:2" data-title="Card">
   <div class="lanes-details">
     <div class="lanes-details__card"><span class="duel-face">
   <span class="card card--m card--rarity-common">
@@ -624,7 +736,7 @@
   </div>
 </template>
 
-      <template data-duel-lanes-target="details" data-key="theirs:4">
+      <template data-duel-lanes-target="details" data-key="theirs:4" data-title="Card">
   <div class="lanes-details">
     <div class="lanes-details__card"><span class="duel-face">
   <span class="card card--m card--rarity-common">
@@ -672,7 +784,7 @@
   </div>
 </template>
 
-      <template data-duel-lanes-target="details" data-key="theirs:5">
+      <template data-duel-lanes-target="details" data-key="theirs:5" data-title="Card">
   <div class="lanes-details">
     <div class="lanes-details__card"><span class="duel-face">
   <span class="card card--m card--rarity-common">
@@ -720,7 +832,7 @@
   </div>
 </template>
 
-      <template data-duel-lanes-target="details" data-key="theirs:6">
+      <template data-duel-lanes-target="details" data-key="theirs:6" data-title="Card">
   <div class="lanes-details">
     <div class="lanes-details__card"><span class="duel-face">
   <span class="card card--m card--rarity-common">
@@ -768,7 +880,7 @@
   </div>
 </template>
 
-      <template data-duel-lanes-target="details" data-key="theirs:7">
+      <template data-duel-lanes-target="details" data-key="theirs:7" data-title="Card">
   <div class="lanes-details">
     <div class="lanes-details__card"><span class="duel-face">
   <span class="card card--m card--rarity-common">

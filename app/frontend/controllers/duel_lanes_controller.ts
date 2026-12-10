@@ -3,7 +3,7 @@ import { draftFor, forgetDraft, laneFull, refusal, refusalSentence, type Draft, 
 import { CardDetails, type CardSheet } from "../lib/duel_lanes_details"
 import { restoreFocus } from "../lib/duel_lanes_focus"
 import { awaitAnswer, fillForm } from "../lib/duel_lanes_form"
-import { laneStops, paint, readTurn, rove, shownCards, type LaneBoard } from "../lib/duel_lanes_board"
+import { laneStops, paint, readTurn, rove, shownCards, tappedSide, type LaneBoard } from "../lib/duel_lanes_board"
 import { CardDrag, laneAt, pointReticle } from "../lib/duel_lanes_drag"
 import { focusResult, revealResult } from "../lib/duel_lanes_result"
 import { stageReplays, type Staging } from "../lib/duel_lanes_stage_runner"
@@ -171,16 +171,23 @@ export default class extends Controller<HTMLElement> {
   }
 
   takeBack(event: Event): void {
+    this.withdraw(event.currentTarget as HTMLElement)
+  }
+
+  tapSide(event: Event): void {
+    const { cards, lastLaid } = tappedSide(event.currentTarget as HTMLElement)
+    if (lastLaid) return this.withdraw(lastLaid)
+    if (cards.length > 0 && !this.element.hasAttribute("data-staging")) this.details?.show(cards[0], cards)
+  }
+
+  private withdraw(laid: HTMLElement): void {
     if (this.draft.sending) return
     this.say("")
-    const index = Number((event.currentTarget as HTMLElement).dataset.index)
+    const index = Number(laid.dataset.index)
     this.draft.layout = this.draft.layout.filter((placed) => placed.index !== index)
     this.draft.selected = null
     this.paint()
-    this.focus(
-      this.cardTargets.find((card) => Number(card.dataset.index) === index),
-      shownCards(this.board()),
-    )
+    this.focusHandCard(index)
   }
 
   aim(event: Event): void {
@@ -218,10 +225,7 @@ export default class extends Controller<HTMLElement> {
     event.preventDefault()
     this.draft.selected = null
     this.paint()
-    this.focus(
-      this.cardTargets.find((card) => Number(card.dataset.index) === index),
-      shownCards(this.board()),
-    )
+    this.focusHandCard(index)
   }
 
   reveal(): void {
@@ -380,6 +384,11 @@ export default class extends Controller<HTMLElement> {
     if (!item) return
     item.focus()
     if (group.includes(item)) rove(group)
+  }
+
+  private focusHandCard(index: number): void {
+    const card = this.cardTargets.find((candidate) => Number(candidate.dataset.index) === index)
+    this.focus(card, shownCards(this.board()))
   }
 
   private focusHand(): void {

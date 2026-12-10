@@ -1,5 +1,5 @@
 <%# locals: (key:, face:) %>
-<template data-duel-lanes-target="details" data-key="<%= key %>">
+<template data-duel-lanes-target="details" data-key="<%= key %>" data-title="<%= t("duels.lanes.details.title") %>">
   <div class="lanes-details">
     <div class="lanes-details__card"><%= render "duels/lanes/face", face:, cost: face.cost, size: :m %></div>
     <p class="lanes-details__title"><%= face.card.title %></p>
