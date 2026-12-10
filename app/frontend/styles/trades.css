@@ -110,7 +110,6 @@
 }
 
 .trade-row:focus-visible {
-  outline: none;
   box-shadow:
     var(--focus-ring-gap),
     inset 0 0 0 2px var(--color-line-soft);

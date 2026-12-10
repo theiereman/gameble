@@ -161,12 +161,6 @@
   summary: Warming the next capsule's art before the player presses the button is not built; the next opening is sent while the previous hand sinks away instead.
   evidence: the next capsule's cards reach the browser only in its opening answer, and `OpenPack` may redraw them; rendering them earlier would show an unopened capsule's cards in the network panel. Waits on the author (pending-approvals, entry 33.6).
 
-## Deferred from: build of story-social-opens-on-trades-and-friends-plan (2026-11-03)
-
-- source_plan: `_bmad-output/initiative-gameble/epic-phone-first-web/story-social-opens-on-trades-and-friends-plan.md`
-  summary: Keyboard focus on a trade row is nearly invisible; `.trade-row:focus-visible` sets `outline: none` and keeps only the near-black focus gap, on the trade list and, by reuse, on the Social rows.
-  evidence: `app/frontend/styles/trades.css:126` overrides the global white ring of `shell.css` `:focus-visible`; predates this story.
-
 ## Deferred from: build of story-a-card-list-that-scrolls-without-end-plan (2026-11-03)
 
 - source_plan: `_bmad-output/initiative-gameble/epic-phone-first-web/story-a-card-list-that-scrolls-without-end-plan.md`
