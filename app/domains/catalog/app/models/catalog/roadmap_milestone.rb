@@ -4,7 +4,7 @@ module Catalog
 
     self.ignored_columns += %w[epic_slug]
 
-    STATUSES = %w[done in_progress to_come].freeze
+    STATUSES = RoadmapDraft::STATUSES
 
     include RoadmapWording::Localized
 

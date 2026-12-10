@@ -23,9 +23,6 @@ app/domains/accounts:
     violations:
     - privacy
     files:
-    - app/views/back_office/announcements/_fields.html.erb
-    - app/views/back_office/announcements/index.html.erb
-    - app/views/back_office/markets/_announcement.html.erb
     - test/domains/market/change_settings_test.rb
     - test/domains/market/open_market_test.rb
   "::Accounts::AnnouncementDismissal":
@@ -38,20 +35,10 @@ app/domains/accounts:
     - privacy
     files:
     - test/jobs/apply_retention_job_test.rb
-  "::Accounts::BanReason::LENGTH":
-    violations:
-    - privacy
-    files:
-    - app/views/back_office/bans/_ban_action.html.erb
   "::Accounts::ClaudeWriter":
     violations:
     - privacy
     files:
-    - app/helpers/release_notes_helper.rb
-    - app/jobs/condense_release_note_job.rb
-    - app/jobs/prepare_release_note_job.rb
-    - app/jobs/translate_release_note_job.rb
-    - app/jobs/translate_roadmap_job.rb
     - test/controllers/back_office/release_note_assistant_test.rb
     - test/controllers/back_office/roadmap_translation_test.rb
     - test/domains/accounts/claude_writer_test.rb
@@ -95,7 +82,6 @@ app/domains/accounts:
     violations:
     - privacy
     files:
-    - app/views/back_office/credit_donors/index.html.erb
     - test/domains/accounts/credit_donors_test.rb
   "::Accounts::DataExport":
     violations:
@@ -135,23 +121,10 @@ app/domains/accounts:
     - test/controllers/feedbacks_controller_test.rb
     - test/domains/accounts/delete_player_test.rb
     - test/domains/accounts/send_feedback_test.rb
-  "::Accounts::Feedback::FEATURES":
-    violations:
-    - privacy
-    files:
-    - app/controllers/feedbacks_controller.rb
-    - app/views/back_office/feedbacks/index.html.erb
-  "::Accounts::Feedback::MESSAGE_LENGTH":
-    violations:
-    - privacy
-    files:
-    - app/views/feedbacks/new.html.erb
   "::Accounts::GithubReleaseChanges":
     violations:
     - privacy
     files:
-    - app/jobs/condense_release_note_job.rb
-    - app/jobs/prepare_release_note_job.rb
     - test/controllers/back_office/release_note_assistant_test.rb
     - test/controllers/back_office/release_notes_controller_test.rb
     - test/domains/accounts/github_release_changes_test.rb
@@ -207,7 +180,6 @@ app/domains/accounts:
     violations:
     - privacy
     files:
-    - app/controllers/application_controller.rb
     - test/controllers/back_office/import_runs_controller_test.rb
     - test/controllers/presence_test.rb
     - test/controllers/share_images_controller_test.rb
@@ -216,7 +188,6 @@ app/domains/accounts:
     violations:
     - privacy
     files:
-    - app/views/settings/show.html.erb
     - db/seeds/economy_history.rb
     - test/channels/player_stream_channel_test.rb
     - test/components/player_name_component_test.rb
@@ -352,11 +323,6 @@ app/domains/accounts:
     - test/system/bell_test.rb
     - test/system/pioneer_ranking_test.rb
     - test/system/trade_suggestions_journey_test.rb
-  "::Accounts::Player::EXPORT_INTERVAL":
-    violations:
-    - privacy
-    files:
-    - app/views/settings/show.html.erb
   "::Accounts::Presence":
     violations:
     - privacy
@@ -374,14 +340,6 @@ app/domains/accounts:
     - test/models/duel_push_notice_test.rb
     - test/support/presences.rb
     - test/system/duel_counters_test.rb
-  "::Accounts::PublicProfile":
-    violations:
-    - privacy
-    files:
-    - app/helpers/public_profiles_helper.rb
-    - test/controllers/back_office/history_controller_test.rb
-    - test/controllers/public_profiles_controller_test.rb
-    - test/domains/accounts/public_profile_test.rb
   "::Accounts::PurgePresencesJob":
     violations:
     - privacy
@@ -411,66 +369,17 @@ app/domains/accounts:
     violations:
     - privacy
     files:
-    - app/controllers/back_office/release_notes_controller.rb
     - test/controllers/back_office/release_notes_controller_test.rb
     - test/domains/accounts/release_notes_test.rb
-  "::Accounts::ReleaseNote::BODY_LENGTH":
-    violations:
-    - privacy
-    files:
-    - app/jobs/prepare_release_note_job.rb
-    - app/views/back_office/release_notes/_language.html.erb
-    - app/views/back_office/release_notes/_review.html.erb
-    - app/views/back_office/release_notes/edit.html.erb
-  "::Accounts::ReleaseNote::CHOSEN_STATES":
-    violations:
-    - privacy
-    files:
-    - app/views/back_office/release_notes/edit.html.erb
-  "::Accounts::ReleaseNote::TEXTS":
-    violations:
-    - privacy
-    files:
-    - app/controllers/back_office/release_notes_controller.rb
-  "::Accounts::ReleaseNote::TITLE_LENGTH":
-    violations:
-    - privacy
-    files:
-    - app/views/back_office/release_notes/_language.html.erb
   "::Accounts::ReleaseNoteRead":
     violations:
     - privacy
     files:
     - test/controllers/release_notes_hub_test.rb
-  "::Accounts::ReleaseNoteText":
-    violations:
-    - privacy
-    files:
-    - app/components/release_note_component.rb
-    - test/domains/accounts/release_notes_test.rb
-  "::Accounts::ReleaseNoteText::Paragraph":
-    violations:
-    - privacy
-    files:
-    - app/components/release_note_component.rb
-  "::Accounts::ReleaseNoteText::Section":
-    violations:
-    - privacy
-    files:
-    - app/components/release_note_component.rb
-  "::Accounts::ReleaseVersion":
-    violations:
-    - privacy
-    files:
-    - app/controllers/application_controller.rb
-    - test/domains/accounts/github_release_changes_test.rb
-    - test/domains/accounts/release_notes_test.rb
   "::Accounts::Report":
     violations:
     - privacy
     files:
-    - app/views/back_office/reports/index.html.erb
-    - app/views/reports/_dialog.html.erb
     - test/controllers/back_office/bans_controller_test.rb
     - test/controllers/back_office/dashboard_controller_test.rb
     - test/controllers/back_office/hidden_test.rb
@@ -692,25 +601,6 @@ app/domains/catalog:
     - privacy
     files:
     - test/domains/catalog/duel_deciles_test.rb
-  "::Catalog::HallOfFame":
-    violations:
-    - privacy
-    files:
-    - app/views/pages/how_it_works.html.erb
-    - test/components/set_label_test.rb
-    - test/controllers/how_it_works_test.rb
-    - test/domains/catalog/set_builder_test.rb
-    - test/domains/game/card_backs_test.rb
-  "::Catalog::RoadmapDraft":
-    violations:
-    - privacy
-    files:
-    - app/controllers/back_office/roadmaps_controller.rb
-    - app/helpers/roadmap_editor_helper.rb
-    - app/jobs/translate_roadmap_job.rb
-    - db/seeds.rb
-    - test/components/roadmap_preview_component_test.rb
-    - test/domains/catalog/save_roadmap_test.rb
   "::Catalog::RoadmapMilestone":
     violations:
     - privacy
@@ -720,11 +610,6 @@ app/domains/catalog:
     - test/domains/catalog/save_roadmap_test.rb
     - test/support/roadmap_seeds.rb
     - test/system/back_office_roadmap_test.rb
-  "::Catalog::RoadmapMilestone::STATUSES":
-    violations:
-    - privacy
-    files:
-    - app/helpers/roadmap_editor_helper.rb
   "::Catalog::RoadmapStory":
     violations:
     - privacy
@@ -733,15 +618,6 @@ app/domains/catalog:
     - test/domains/catalog/save_roadmap_test.rb
     - test/support/roadmap_seeds.rb
     - test/system/back_office_roadmap_test.rb
-  "::Catalog::RoadmapWording::LENGTH":
-    violations:
-    - privacy
-    files:
-    - app/controllers/back_office/roadmaps_controller.rb
-    - app/jobs/translate_roadmap_job.rb
-    - app/views/back_office/roadmaps/_english_wording.html.erb
-    - app/views/back_office/roadmaps/_fields.html.erb
-    - app/views/back_office/roadmaps/_translated.turbo_stream.erb
   "::Catalog::Season":
     violations:
     - privacy
@@ -822,16 +698,10 @@ app/domains/catalog:
     - test/support/decks.rb
     - test/support/second_season.rb
     - test/system/market_entrust_test.rb
-  "::Catalog::Season::NAME_LENGTH":
-    violations:
-    - privacy
-    files:
-    - app/views/back_office/seasons/_name_fields.html.erb
   "::Catalog::Set":
     violations:
     - privacy
     files:
-    - app/views/back_office/seasons/index.html.erb
     - test/components/set_label_test.rb
     - test/controllers/back_office/seasons_controller_test.rb
     - test/controllers/card_order_button_test.rb
@@ -872,7 +742,6 @@ app/domains/catalog:
     violations:
     - privacy
     files:
-    - app/controllers/goals_controller.rb
     - test/domains/catalog/set_builder_test.rb
     - test/domains/catalog/themes_test.rb
   "::Catalog::SetBuilder":
@@ -884,13 +753,11 @@ app/domains/catalog:
     violations:
     - privacy
     files:
-    - app/views/pages/how_it_works.html.erb
     - test/controllers/how_it_works_test.rb
   "::Catalog::SetBuilder::STUDIO_REVIEW_FLOOR":
     violations:
     - privacy
     files:
-    - app/views/pages/how_it_works.html.erb
     - test/controllers/how_it_works_test.rb
   "::Catalog::SetMembership":
     violations:
@@ -944,9 +811,6 @@ app/domains/catalog:
     violations:
     - privacy
     files:
-    - app/helpers/feed_helper.rb
-    - app/helpers/goals_helper.rb
-    - app/helpers/set_rows_helper.rb
     - test/helpers/feed_helper_test.rb
   "::Catalog::SetTier::TIERS":
     violations:
@@ -986,16 +850,6 @@ app/domains/catalog:
     - db/seeds.rb
     - test/controllers/back_office/themes_controller_test.rb
     - test/domains/catalog/theme_operations_test.rb
-  "::Catalog::Theme::NAME_LENGTH":
-    violations:
-    - privacy
-    files:
-    - app/views/back_office/themes/index.html.erb
-  "::Catalog::ThemeNames":
-    violations:
-    - privacy
-    files:
-    - app/components/set_label.rb
 app/domains/game:
   "::Game::AchievementUnlock":
     violations:
@@ -3608,7 +3462,6 @@ app/domains/steam:
     violations:
     - privacy
     files:
-    - app/models/card_share_image/art.rb
     - config/initializers/content_security_policy.rb
   "::Steam::DetailsPolicy":
     violations:
@@ -3661,7 +3514,6 @@ app/domains/steam:
     violations:
     - privacy
     files:
-    - app/jobs/sync_steam_library_job.rb
     - test/domains/steam/owned_games_test.rb
   "::Steam::PlainText":
     violations:
@@ -3727,13 +3579,11 @@ app/domains/steam:
     violations:
     - privacy
     files:
-    - app/views/pages/how_it_works.html.erb
     - test/controllers/how_it_works_test.rb
   "::Steam::SignInIdentity":
     violations:
     - privacy
     files:
-    - app/controllers/sessions_controller.rb
     - test/domains/steam/sign_in_identity_test.rb
   "::Steam::Tag":
     violations:
@@ -3750,7 +3600,6 @@ app/domains/steam:
     violations:
     - privacy
     files:
-    - app/controllers/sessions_controller.rb
     - test/domains/steam/import_operations_test.rb
     - test/domains/steam/review_pass_test.rb
     - test/domains/steam/store_details_test.rb
@@ -3761,7 +3610,6 @@ app/domains/steam:
     violations:
     - privacy
     files:
-    - app/controllers/sessions_controller.rb
     - test/controllers/sessions_controller_test.rb
     - test/domains/steam/web_api_test.rb
     - test/jobs/sync_steam_library_job_test.rb
@@ -3769,7 +3617,6 @@ app/domains/steam:
     violations:
     - privacy
     files:
-    - app/controllers/sessions_controller.rb
     - test/domains/steam/import_operations_test.rb
     - test/domains/steam/review_pass_test.rb
     - test/domains/steam/store_details_test.rb

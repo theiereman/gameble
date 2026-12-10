@@ -79,9 +79,9 @@
                   <% return_params.each do |name, value| %><%= hidden_field_tag name, value, id: nil %><% end %>
                   <%= hidden_field_tag :tag_key, tag.key, id: nil %>
                   <%= text_field_tag :name_en, tag.name, id: "create-en-#{tag.key}", class: "ban-form__field", lang: "en", required: true,
-                        maxlength: Catalog::Theme::NAME_LENGTH, autocomplete: "off", aria: { label: t(".name_en_label", tag: tag.name) } %>
+                        maxlength: Catalog::NameLimits::THEME, autocomplete: "off", aria: { label: t(".name_en_label", tag: tag.name) } %>
                   <%= text_field_tag :name_fr, nil, id: "create-fr-#{tag.key}", class: "ban-form__field", lang: "fr", required: true,
-                        maxlength: Catalog::Theme::NAME_LENGTH, autocomplete: "off", aria: { label: t(".name_fr_label", tag: tag.name) } %>
+                        maxlength: Catalog::NameLimits::THEME, autocomplete: "off", aria: { label: t(".name_fr_label", tag: tag.name) } %>
                   <%= render ButtonComponent.new(variant: :secondary, size: :small, type: :submit) do %><%= t(".create_submit") %><% end %>
                 <% end %>
               </td>
@@ -133,9 +133,9 @@
               <%= form_with url: back_office_theme_path(theme), method: :patch do %>
                 <% return_params.each do |name, value| %><%= hidden_field_tag name, value, id: nil %><% end %>
                 <%= text_field_tag :name_en, theme.name_en, id: "theme-en-#{theme.key}", class: "ban-form__field", lang: "en", required: true,
-                      maxlength: Catalog::Theme::NAME_LENGTH, autocomplete: "off", aria: { label: t(".rename_en_label", theme: theme.name_en) } %>
+                      maxlength: Catalog::NameLimits::THEME, autocomplete: "off", aria: { label: t(".rename_en_label", theme: theme.name_en) } %>
                 <%= text_field_tag :name_fr, theme.name_fr, id: "theme-fr-#{theme.key}", class: "ban-form__field", lang: "fr", required: true,
-                      maxlength: Catalog::Theme::NAME_LENGTH, autocomplete: "off", aria: { label: t(".rename_fr_label", theme: theme.name_en) } %>
+                      maxlength: Catalog::NameLimits::THEME, autocomplete: "off", aria: { label: t(".rename_fr_label", theme: theme.name_en) } %>
                 <%= render ButtonComponent.new(variant: :secondary, size: :small, type: :submit) do %><%= t(".rename") %><% end %>
               <% end %>
             </td>

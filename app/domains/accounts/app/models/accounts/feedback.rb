@@ -2,9 +2,8 @@ module Accounts
   class Feedback < ApplicationRecord
     self.table_name = "accounts_feedbacks"
 
-    # The features staff asked players to test; add one here to open it to feedback.
-    FEATURES = %w[duels].freeze
-    MESSAGE_LENGTH = 1000
+    FEATURES = FeedbackFeatures::ALL
+    MESSAGE_LENGTH = TextLimits::FEEDBACK_MESSAGE
 
     has_secure_token :token, length: 24
 

@@ -2,7 +2,7 @@ module Catalog
   class Season < ApplicationRecord
     self.table_name = "catalog_seasons"
 
-    NAME_LENGTH = 60
+    NAME_LENGTH = NameLimits::SEASON
 
     enum :status, { draft: "draft", published: "published" }, default: :draft, validate: true
 

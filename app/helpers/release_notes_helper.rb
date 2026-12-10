@@ -7,6 +7,6 @@ module ReleaseNotesHelper
   end
 
   def claude_writer_available?
-    Accounts::ClaudeWriter.available?
+    Accounts::WritingHelp.available?
   end
 end

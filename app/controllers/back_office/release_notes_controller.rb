@@ -51,7 +51,7 @@ module BackOffice
 
     def preview
       authorize [ :back_office, :release_notes ], :preview?
-      texts = Accounts::ReleaseNote.clean(sent_texts)
+      texts = Accounts::ReleaseNoteContent.clean(sent_texts)
       locale = preview_locale
       component = ReleaseNoteComponent.new(title: texts[:"title_#{locale}"], body: texts[:"body_#{locale}"], locale:)
       render turbo_stream: turbo_stream.update(PREVIEW_ID, component)
@@ -64,7 +64,7 @@ module BackOffice
 
     def translate
       authorize [ :back_office, :release_notes ], :translate?
-      texts = Accounts::ReleaseNote.clean(sent_texts)
+      texts = Accounts::ReleaseNoteContent.clean(sent_texts)
       return assistant_failure(:nothing_to_translate) if texts[:title_fr].blank? && texts[:body_fr].blank?
 
       ask_claude(TranslateReleaseNoteJob, texts, preview_locale, working: t("back_office.release_notes.assistant.translating"))
@@ -128,7 +128,7 @@ module BackOffice
       end
 
       def sent_texts
-        Accounts::ReleaseNote::TEXTS.index_with { params[it].to_s }
+        Accounts::ReleaseNoteContent::TEXTS.index_with { params[it].to_s }
       end
 
       def preview_locale

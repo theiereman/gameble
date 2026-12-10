@@ -10,7 +10,7 @@ class TranslateRoadmapJob < ApplicationJob
 
   def perform(stream, milestones, preview_locale)
     draft = Catalog::RoadmapDraft.from_form(milestones)
-    translations = Accounts::ClaudeWriter.translate_wordings(draft.untranslated_wordings, length: Catalog::RoadmapWording::LENGTH)
+    translations = Accounts::WritingHelp.translate_wordings(draft.untranslated_wordings, length: Catalog::RoadmapWording::LENGTH)
     return answer(stream, "translation_failure") unless translations
 
     answer(stream, "translated", draft:, translations:, preview_locale:)

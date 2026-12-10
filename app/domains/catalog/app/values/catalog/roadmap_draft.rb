@@ -3,6 +3,7 @@ module Catalog
   # each row under the key the form gave it. Built from what a form sent
   # or from the saved rows, it knows which rows it refuses and why.
   class RoadmapDraft
+    STATUSES = %w[done in_progress to_come].freeze
     DEFAULT_STATUS = "to_come".freeze
 
     Entry = Data.define(:key, :token, :wording_fr, :wording_en, :status, :shown, :stories) do
@@ -13,7 +14,7 @@ module Catalog
       def refusal
         return :invalid_wording unless attributes.values_at(:wording_fr, :wording_en).all? { RoadmapWording.valid?(it) }
 
-        :invalid_status unless RoadmapMilestone::STATUSES.include?(status)
+        :invalid_status unless STATUSES.include?(status)
       end
     end
 

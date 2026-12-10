@@ -9,7 +9,7 @@
       <%= hidden_field_tag :feature, @feature, id: nil %>
       <label for="feedback-message"><%= t(".message") %></label>
       <%= text_area_tag :message, nil, id: "feedback-message", class: "feedback-form__message", rows: 8, required: true,
-            maxlength: Accounts::Feedback::MESSAGE_LENGTH %>
+            maxlength: Accounts::TextLimits::FEEDBACK_MESSAGE %>
       <%= render ButtonComponent.new(type: :submit) do %><%= t(".send") %><% end %>
     <% end %>
   <% end %>

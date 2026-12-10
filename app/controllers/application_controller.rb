@@ -159,7 +159,7 @@ class ApplicationController < ActionController::Base
       return if current_player.last_seen_at && current_player.last_seen_at > now - throttle
 
       # Solid Queue writes on its own connection, so enqueueing is not a write under prevent_writes.
-      Accounts::NoteLastSeenJob.perform_later(current_player.id, now)
+      Accounts::NoteLastSeen.later(current_player.id, now)
       session[PRESENCE_MARK] = now.to_i
     end
 

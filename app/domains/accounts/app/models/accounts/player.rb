@@ -6,7 +6,7 @@ module Accounts
 
     IDLE_PERIOD = 3.years
 
-    EXPORT_INTERVAL = 5.minutes
+    EXPORT_INTERVAL = ExportPolicy::INTERVAL
 
     has_secure_token :token
 
@@ -19,7 +19,7 @@ module Accounts
 
     enum :role, RANKS.index_by(&:to_sym), default: :player, validate: true
 
-    enum :visibility, { public: "public", friends_only: "friends_only", private: "private" },
+    enum :visibility, VisibilityLevels::ALL.index_by(&:to_sym),
       default: :public, prefix: :visibility, validate: true
 
     has_many :identities, class_name: "Accounts::Identity", foreign_key: :player_id, inverse_of: :player

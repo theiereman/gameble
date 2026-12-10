@@ -27,7 +27,7 @@
             <p id="settings-visibility" class="settings-row__label"><%= t(".visibility.label") %></p>
             <%= form_with url: settings_visibility_path, method: :patch, class: "settings-row__form", data: { turbo: false } do %>
               <div class="segmented" role="group" aria-labelledby="settings-visibility">
-                <% Accounts::Player.visibilities.each_key do |choice| %>
+                <% Accounts::VisibilityLevels::ALL.each do |choice| %>
                   <% confirm = choice == "private" && @visibility != choice && @open_trades.positive? %>
                   <%= tag.button t(".visibility.#{choice}"), type: :submit, name: "visibility", value: choice, class: "segmented__option",
                         aria: { pressed: (@visibility == choice).to_s, haspopup: ("dialog" if confirm) },
@@ -140,7 +140,7 @@
                           data_export_preparing_value: t(".data.preparing"), data_export_retry_value: t(".data.retry"),
                           data_export_failed_value: t(".data.failed"), data_export_ready_title_value: t(".data.ready_title"),
                           data_export_ready_value: t(".data.ready"), data_export_download_value: t(".data.download"),
-                          data_export_interval_value: Accounts::Player::EXPORT_INTERVAL.to_i,
+                          data_export_interval_value: Accounts::ExportPolicy::INTERVAL.to_i,
                           data_export_next_export_at_value: @next_export_at&.utc&.iso8601 } do %>
               <div class="settings-row__actions">
                 <%= render ButtonComponent.new(variant: :secondary, size: :small, type: :submit, disabled: @next_export_at.present?) do %><%= t(".data.export") %><% end %>

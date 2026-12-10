@@ -28,7 +28,7 @@
 
   <%= render PanelComponent.new(tag: :section, class: "how-it-works__section", aria: { labelledby: "how-it-works-selection" }) do %>
     <h2 id="how-it-works-selection" class="how-it-works__heading kicker"><%= t(".selection.title") %></h2>
-    <p class="how-it-works__review-floor"><%= t(".selection.rule", reviews: number_with_delimiter(Steam::ReviewPolicy::MIN_REVIEWS)) %></p>
+    <p class="how-it-works__review-floor"><%= t(".selection.rule", reviews: number_with_delimiter(Steam::ReviewFloor.call)) %></p>
     <p><%= t(".selection.seasons") %></p>
   <% end %>
 
@@ -83,8 +83,8 @@
     <p><%= t(".sets.intro") %></p>
     <ul class="how-it-works__list">
       <li class="how-it-works__themes"><%= t(".sets.themes", count: Catalog::Themes.keys.size) %></li>
-      <li class="how-it-works__franchises"><%= t(".sets.franchises", count: Catalog::SetBuilder::MIN_GAMES) %></li>
-      <li class="how-it-works__studios"><%= t(".sets.studios", count: Catalog::SetBuilder::MIN_GAMES, reviews: number_with_delimiter(Catalog::SetBuilder::STUDIO_REVIEW_FLOOR)) %></li>
+      <li class="how-it-works__franchises"><%= t(".sets.franchises", count: Catalog::SetRules::MIN_GAMES) %></li>
+      <li class="how-it-works__studios"><%= t(".sets.studios", count: Catalog::SetRules::MIN_GAMES, reviews: number_with_delimiter(Catalog::SetRules::STUDIO_REVIEW_FLOOR)) %></li>
       <li>
         <%= t(".sets.hall_of_fame.intro") %>
         <ul class="how-it-works__list how-it-works__hall-of-fame">

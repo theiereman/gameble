@@ -12,7 +12,7 @@
       <%= hidden_field_tag :from, local_assigns[:from], id: nil if local_assigns[:from] %>
       <fieldset class="report-dialog__reasons">
         <legend class="report-dialog__legend"><%= t("reports.dialog.legend") %></legend>
-        <% Accounts::Report.reasons.each_key do |reason| %>
+        <% Accounts::ReportReasons::ALL.each do |reason| %>
           <label class="report-dialog__reason">
             <%= radio_button_tag "reason", reason, false, required: true, class: "report-dialog__radio", id: "#{id}-#{reason}" %>
             <span><%= t("reports.reasons.#{reason}") %></span>

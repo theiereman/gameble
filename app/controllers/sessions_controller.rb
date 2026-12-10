@@ -12,8 +12,8 @@ class SessionsController < ApplicationController
     link_nonce = take_steam_link_request
     return fail_sign_in("errors.steam.sign_in_failed") unless sign_in_started_in_this_browser?
 
-    result = Steam::SignInIdentity.steam_id_from(request.env["omniauth.auth"])
-    return fail_sign_in(Steam::SignInIdentity.failure_key(result.failure)) if result.failure?
+    result = Steam::ClaimedSteamId.call(request.env["omniauth.auth"])
+    return fail_sign_in(Steam::ClaimedSteamId.failure_key(result.failure)) if result.failure?
 
     steam_id = result.value!
     return fail_sign_in("errors.steam.sign_in_failed") if params.key?(:link) && !link_answered?(link_nonce)
@@ -70,7 +70,7 @@ class SessionsController < ApplicationController
     end
 
     def link_reporting_failure(steam_id)
-      Accounts::AddSteamSignIn.new.call(player: current_player, steam_id:, persona_name: persona_name_or_nil(steam_id))
+      Accounts::AddSteamSignIn.new.call(player: current_player, steam_id:, persona_name: Steam::PersonaName.call(steam_id))
     rescue StandardError => error
       Rails.error.report(error)
       nil
@@ -82,20 +82,7 @@ class SessionsController < ApplicationController
     end
 
     def sign_in_reporting_failure(steam_id)
-      Accounts::SignIn.new.call(steam_id:, persona_name: persona_name_or_nil(steam_id))
-    rescue StandardError => error
-      Rails.error.report(error)
-      nil
-    end
-
-    def persona_name_or_nil(steam_id)
-      Steam::WebApi.new.get_player_summary(steamid: steam_id)
-    rescue Steam::WebApi::BrokenKey => error
-      Rails.error.report(error)
-      nil
-    rescue Steam::WebApi::Error => error
-      Rails.logger.warn("Steam persona name not read at sign-in: #{error.message}")
-      nil
+      Accounts::SignIn.new.call(steam_id:, persona_name: Steam::PersonaName.call(steam_id))
     rescue StandardError => error
       Rails.error.report(error)
       nil

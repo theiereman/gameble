@@ -17,17 +17,17 @@ class PrepareReleaseNoteJob < ApplicationJob
 
   def prepared_texts(token)
     version = Accounts::ReleaseNotes.by_token(token)&.release_version
-    changes = version && Accounts::GithubReleaseChanges.for(version)
+    changes = version && Accounts::PublishedChanges.for(version)
     return if changes.blank?
 
     claude_texts(changes) || commit_texts(changes)
   end
 
   def claude_texts(changes)
-    return unless Accounts::ClaudeWriter.available?
+    return unless Accounts::WritingHelp.available?
 
-    condensed = Accounts::ClaudeWriter.condense(changes)
-    translation = Accounts::ClaudeWriter.translate(title: condensed.title, body: condensed.body) if condensed&.fitting?
+    condensed = Accounts::WritingHelp.condense(changes)
+    translation = Accounts::WritingHelp.translate(title: condensed.title, body: condensed.body) if condensed&.fitting?
     translation && { title_fr: condensed.title, body_fr: condensed.body, title_en: translation[:title], body_en: translation[:body] }
   end
 
@@ -36,7 +36,7 @@ class PrepareReleaseNoteJob < ApplicationJob
   end
 
   def draft_body(changes, locale)
-    changes.draft_body(locale).truncate(Accounts::ReleaseNote::BODY_LENGTH, separator: "\n", omission: "")
+    changes.draft_body(locale).truncate(Accounts::ReleaseNoteContent::BODY_LENGTH, separator: "\n", omission: "")
   end
 
   def finish(staff, token, texts = nil)
