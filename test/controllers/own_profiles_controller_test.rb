@@ -182,6 +182,19 @@ class OwnProfilesControllerTest < ActionDispatch::IntegrationTest
     assert_select ".top-bar__title"
   end
 
+  test "the Me page with a stage of two chosen cards is captured for the browser tests" do
+    travel_to Time.utc(2026, 1, 14, 12)
+    choose(:common_card_one, :rare_card_one)
+    Game::CardBackUnlock.record(@player.id, "set-theme-rpg", Time.current)
+    sign_in(@player)
+
+    get me_path(locale: :en)
+
+    page = Nokogiri::HTML5(response.body)
+    page.css("dialog").remove
+    assert_html_fixture "me_page", ".me", html: page.to_html
+  end
+
   test "each unlocked back has a template of its look for the preview, the locked ones none" do
     Game::CardBackUnlock.record(@player.id, "set-theme-rpg", Time.current)
     sign_in(@player)
