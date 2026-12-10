@@ -3,6 +3,7 @@ require_relative "../support/steam_sign_in"
 require_relative "../support/market"
 require_relative "../support/live_duels"
 require_relative "../support/decks"
+require_relative "../../app/domains/game/test/support/lanes_duels"
 
 # The DUELS tab and the trades tab's two sub-tabs, at phone width: Duels lists the player's decks and opens their
 # editor, the trades tab opens the sub-tab last used, a visitor keeps two tabs; on desktop, menus 03 to 05 and no sub-tab bar.
@@ -11,6 +12,7 @@ class DuelsTest < ApplicationSystemTestCase
   include MarketSettings
   include LiveDuels
   include Decks
+  include LanesDuels
 
   PHONE = [ 390, 844 ].freeze
 
@@ -49,6 +51,21 @@ class DuelsTest < ApplicationSystemTestCase
     assert_current_path deck_path(locale: :en, token: first.token)
     assert_selector ".top-bar__phone-back", text: "DUELS"
     assert_selector ".tab-bar a.tab-bar__tab[aria-current=true]", text: "DUELS"
+  end
+
+  test "at phone and desktop widths, a live lanes duel is resumed from Duels, beside the practice entry" do
+    befriended_with_decks
+    duel = duel_of(:lanes)
+    sign_in(@player)
+
+    [ PHONE, [ 1440, 900 ] ].each do |width, height|
+      resize_to(width, height)
+      visit duels_path(locale: :en)
+      assert_button "Practice against the bot"
+      find(".duel-agenda a", text: "RESUME").click
+      assert_current_path duel_path(token: duel.token, locale: :en)
+      assert_selector "#duel-board"
+    end
   end
 
   test "the deck list shows the game decks, a new deck is built, named, saved and deleted, and a fourth deck goes through the slot purchase" do

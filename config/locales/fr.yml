@@ -707,7 +707,20 @@ fr:
         once: "Une complétion n'est enregistrée qu'une fois : une carte échangée puis récupérée ne complète rien de nouveau. Votre profil compte les sets que vous possédez complets en ce moment."
       duels:
         title: "Les duels"
-        decks: "Un deck compte exactement %{cards} cartes que vous possédez, un jeu au plus une fois, et vous pouvez garder %{free} decks, jusqu'à %{ceiling} avec des emplacements achetés. Une carte dans un deck bloque un exemplaire de son édition : cet exemplaire ne peut être ni échangé, ni vendu, ni confié tant que vous ne retirez pas la carte de tous les decks qui la contiennent. Vos autres exemplaires restent libres."
+        turns: "Un duel se joue en %{turns} tours, sur %{lanes} colonnes."
+        decks: "Votre deck : %{min} à %{max} cartes, un jeu une seule fois, %{budget} points au plus. Une carte coûte son ATQ, plus %{prices} selon sa DEF de 1 à %{levels}."
+        slots: "Vous pouvez garder %{free} decks, jusqu'à %{ceiling} avec des emplacements achetés. Une carte dans un deck bloque un exemplaire de son édition : cet exemplaire ne peut être ni échangé, ni vendu, ni confié tant que vous ne retirez pas la carte de tous les decks qui la contiennent. Vos autres exemplaires restent libres."
+        draw: "Le deck est mélangé à chaque duel : %{cards} cartes en main, puis vous repiochez après chaque tour."
+        placing: "À chaque tour, les deux joueurs posent en secret 1 à %{most} cartes, dans le budget du tour : %{budgets}. %{places} cartes au plus par joueur dans une colonne."
+        no_room: "Si vos colonnes sont pleines, ou si aucune carte de votre main ne rentre dans le budget, vous révélez sans poser."
+        reveal: "Les cartes sont révélées en même temps. Elles restent en place et frappent à chaque tour."
+        strike: "Dans chaque colonne, vous marquez votre ATQ totale moins la DEF totale d'en face. En duel, la DEF d'une carte est multipliée par %{weight}."
+        wear: "Une carte perd la DEF avec laquelle elle bloque. À 0 de DEF, elle sort du duel."
+        end: "Après le dernier tour, le plus de points gagne ; à points égaux, c'est une égalité."
+        live: "En direct, un tour dure %{seconds} secondes pour les deux joueurs. À 0, ce que vous avez posé est révélé. %{turns} tours de suite où le chrono arrive à 0 sans carte posée, ou %{absence} secondes hors connexion, et vous perdez le duel."
+        deferred: "En différé, un tour dure %{days} jours et chacun pose quand il veut. Un tour non joué dans le délai est vide ; après %{turns} tours vides, vous perdez le duel."
+        or: " ou "
+        then: " puis "
       market:
         title: "Le marché"
         picoins: "Les PiCoins sont la monnaie du jeu. Le 100-6-Tron n'en crée que lorsqu'une carte est confiée à la Confrérie ; ils ne s'achètent jamais, ne se retirent jamais et n'ont aucune valeur en dehors de Gameble."
@@ -5472,6 +5485,7 @@ fr:
       result_margin: ", départagée à l'écart de %{margin} points de centile"
       decided_on_margin: "Départagé à l'écart : %{margin} points de centile"
       ended: "Ce défi est terminé."
+    without_clock: "Pour jouer sans chrono : le duel différé ou l'entraînement contre le bot."
   exchanges:
     tabs:
       label: "Commerce"

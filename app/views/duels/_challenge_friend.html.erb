@@ -26,6 +26,7 @@
           </fieldset>
           <%= render("duels/challenge_decks", sheet:) %>
           <%= render "duels/challenge_days", live_allowed: true, live_checked: live, days: sheet.days || 1 %>
+          <p class="duel-lobby__line duel-lobby__line--muted duel-challenge__clockless"><%= t("duels.without_clock") %></p>
           <%= render ButtonComponent.new(type: :submit) do %><%= t("duels.challenge.send") %><% end %>
         <% end %>
       </div>

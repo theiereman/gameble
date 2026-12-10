@@ -2511,6 +2511,7 @@ en:
       you_exposed: You are exposed.
     show:
       title: Duels
+    without_clock: "To play without the clock: a deferred duel or practice against the bot."
   errors:
     accounts:
       changes_unavailable: "GitHub gave no changes for that release."
@@ -4798,8 +4799,21 @@ en:
           even when your standard reserve is full.'
         title: The daily capsule
       duels:
-        decks: 'A deck holds exactly %{cards} cards you own, a game at most once, and you can keep %{free} decks, up to %{ceiling} with bought slots. A card in a deck blocks one copy of its edition: that copy cannot be traded, sold or entrusted until you take the card out of every deck that holds it. Your other copies stay free.'
         title: Duels
+        turns: "A duel is played over %{turns} turns, on %{lanes} lanes."
+        decks: "Your deck: %{min} to %{max} cards, a game at most once, %{budget} points at most. A card costs its ATK, plus %{prices} for a DEF of 1 to %{levels}."
+        slots: "You can keep %{free} decks, up to %{ceiling} with bought slots. A card in a deck blocks one copy of its edition: that copy cannot be traded, sold or entrusted until you take the card out of every deck that holds it. Your other copies stay free."
+        draw: "The deck is shuffled for each duel: %{cards} cards in hand, then you draw again after each turn."
+        placing: "Each turn, both players place 1 to %{most} cards in secret, within the turn's budget: %{budgets}. At most %{places} cards a player in a lane."
+        no_room: "If your lanes are full, or no card in your hand fits the budget, you reveal without placing."
+        reveal: "The cards are revealed together. They stay in place and strike every turn."
+        strike: "In each lane, you score your total ATK minus the total DEF facing it. In a duel, a card's DEF is multiplied by %{weight}."
+        wear: "A card loses the DEF it blocks with. At 0 DEF, it leaves the duel."
+        end: "After the last turn, the most points wins; level points make a draw."
+        live: "Live, a turn lasts %{seconds} seconds for both players. At 0, what you have placed is revealed. %{turns} turns in a row where the clock reaches 0 with no card placed, or %{absence} seconds offline, and you lose the duel."
+        deferred: "Deferred, a turn lasts %{days} days and each player places when they want. A turn not played in time is empty; after %{turns} empty turns, you lose the duel."
+        or: " or "
+        then: " then "
       goal:
         counts: Every capsule opened counts toward it, and so does every completed
           trade, which makes both players contributors.

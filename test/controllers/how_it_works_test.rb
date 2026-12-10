@@ -104,10 +104,21 @@ class HowItWorksTest < ActionDispatch::IntegrationTest
   end
 
   def assert_duel_numbers(locale)
+    rules = Game::LanesRules
     assert_select "#how-it-works-duels"
-    assert_select ".how-it-works__duel-decks", /\b#{Game::DeckLimits.required}\b.*\b#{Game::Capacity::FREE[:deck]}\b.*\b#{Game::Capacity::CEILING[:deck]}\b/m
+    assert_duel_line "decks", rules.deck_sizes.min, rules.deck_sizes.max, rules.deck_budget, *rules.defence_prices
+    assert_duel_line "placing", rules.most_cards_a_turn, *rules.turn_budgets, rules.cards_a_lane
+    assert_duel_line "strike", rules.defence_weight
+    assert_duel_line "live", rules.live_turn.to_i, rules.absence.to_i
+    assert_duel_line "deferred", *rules.deferred_turn_days
+    assert_duel_line "slots", Game::Capacity::FREE[:deck], Game::Capacity::CEILING[:deck]
     assert_select ".how-it-works__duel-capsule", 0
     assert_select "#how-it-works-duels ~ table.how-it-works__odds, table.how-it-works__odds[data-odds=duel]", 0
+    assert_no_match(/\b(shots?|life|tirs?|PV)\b/i, css_select("section[aria-labelledby=how-it-works-duels]").text, locale.to_s)
+  end
+
+  def assert_duel_line(name, *numbers)
+    assert_select ".how-it-works__duel-#{name}", Regexp.new(numbers.map { "\\b#{it}\\b" }.join(".*"))
   end
 
   # The tier sentence's rows, by their sizes, with the ranks each names.

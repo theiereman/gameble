@@ -106,7 +106,22 @@
 
   <%= render PanelComponent.new(tag: :section, class: "how-it-works__section", aria: { labelledby: "how-it-works-duels" }) do %>
     <h2 id="how-it-works-duels" class="how-it-works__heading kicker"><%= t(".duels.title") %></h2>
-    <p class="how-it-works__duel-decks"><%= t(".duels.decks", cards: Game::DeckLimits.required, free: Game::Capacity::FREE[:deck], ceiling: Game::Capacity::CEILING[:deck]) %></p>
+    <% lanes = Game::LanesRules %>
+    <% either = ->(figures) { figures.to_sentence(two_words_connector: t(".duels.or"), last_word_connector: t(".duels.or")) } %>
+    <% in_turn = ->(figures) { figures.to_sentence(words_connector: ", ", two_words_connector: t(".duels.then"), last_word_connector: t(".duels.then")) } %>
+    <p><%= t(".duels.turns", turns: lanes.turns, lanes: lanes.lanes) %></p>
+    <p class="how-it-works__duel-decks"><%= t(".duels.decks", min: lanes.deck_sizes.min, max: lanes.deck_sizes.max, budget: lanes.deck_budget, prices: either.(lanes.defence_prices), levels: lanes.defence_prices.size) %></p>
+    <p class="how-it-works__duel-slots"><%= t(".duels.slots", free: Game::Capacity::FREE[:deck], ceiling: Game::Capacity::CEILING[:deck]) %></p>
+    <p><%= t(".duels.draw", cards: lanes.hand_size) %></p>
+    <p class="how-it-works__duel-placing"><%= t(".duels.placing", most: lanes.most_cards_a_turn, budgets: in_turn.(lanes.turn_budgets), places: lanes.cards_a_lane) %></p>
+    <p><%= t(".duels.no_room") %></p>
+    <p><%= t(".duels.reveal") %></p>
+    <p class="how-it-works__duel-strike"><%= t(".duels.strike", weight: lanes.defence_weight) %></p>
+    <p><%= t(".duels.wear") %></p>
+    <p><%= t(".duels.end") %></p>
+    <p class="how-it-works__duel-live"><%= t(".duels.live", seconds: lanes.live_turn.to_i, turns: lanes.empty_turns_to_lose(:live), absence: lanes.absence.to_i) %></p>
+    <p class="how-it-works__duel-deferred"><%= t(".duels.deferred", days: either.(lanes.deferred_turn_days), turns: lanes.empty_turns_to_lose(:deferred)) %></p>
+    <p><%= t("duels.without_clock") %></p>
   <% end %>
 
   <% if @market_rules %>
