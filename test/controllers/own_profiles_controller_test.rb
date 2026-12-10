@@ -148,6 +148,7 @@ class OwnProfilesControllerTest < ActionDispatch::IntegrationTest
     assert_select "#me-theme-sheet .me-sheet__count .visually-hidden", "2 of 44 unlocked"
     assert_select "[data-controller=menu-theme-picker][data-menu-theme-picker-active-value=rpg]"
     assert_select "[data-key=rpg] form input[name=theme][value=rpg]", 1
+    assert_html_fixture "menu_theme_sheet", "[data-controller=menu-theme-picker]"
     assert_select "[data-key=rpg] button[role=radio][aria-checked=true]", 1
     assert_select "[data-key=default] button[role=radio][aria-checked=false]", 1
     assert_select "[data-key=horror] button[aria-disabled=true]" do
