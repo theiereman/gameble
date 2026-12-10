@@ -4,7 +4,9 @@ module Game
     extend Dry::Monads[:result]
 
     SIZE = Deck::REQUIRED
-    Frozen = Data.define(:deck_token, :card_season_ids, :cards)
+    Frozen = Data.define(:deck_token, :card_season_ids, :cards, :recipe) do
+      def initialize(recipe: nil, **) = super
+    end
 
     def self.for(player, deck_token: nil, rules: DuelRules.in_force)
       candidates = OwnedCandidates.call(player)
@@ -19,7 +21,8 @@ module Game
           over_budget = true
           next
         end
-        return Success(Frozen.new(deck_token: deck.token, card_season_ids: places.compact, cards: values(places.compact, candidates)))
+        return Success(Frozen.new(deck_token: deck.token, card_season_ids: places.compact, cards: values(places.compact, candidates),
+          recipe: (deck.recipe if deck.edited_at.nil?)))
       end
       Failure(over_budget ? :deck_over_budget : :deck_incomplete)
     end

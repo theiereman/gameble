@@ -4,7 +4,6 @@ module Game
 
     def call(player:, friend_token:, days: nil, deck_token: nil)
       player = step require_player(player)
-      step startable
       step shot_days(days)
       friend = step befriended(player, Accounts::PlayerByToken.call(friend_token))
 
@@ -40,9 +39,9 @@ module Game
 
     def open_challenge(player, friend, deck, days, link = {})
       mode = days ? "deferred" : "live"
-      duel = Duel.create!(state: "challenged", rules_version: DuelRules.current, mode:, shot_days: days, challenger_cards: snapshot(deck),
+      duel = Duel.create!(state: "challenged", rules_version: DuelRules.current, mode:, days_column => days, challenger_cards: snapshot(deck),
         move_deadline_at: Time.current + (days ? DuelClock::DEFERRED_START : DuelClock::ACCEPT), **link)
-      DuelSeat.create!(duel:, role: "challenger", player_id: player.id, deck_token: deck.deck_token, status: "seated", mode:)
+      DuelSeat.create!(duel:, role: "challenger", player_id: player.id, deck_token: deck.deck_token, recipe: deck.recipe, status: "seated", mode:)
       DuelSeat.create!(duel:, role: "opponent", player_id: friend.id, status: "invited", mode:)
       duel.reload
     end

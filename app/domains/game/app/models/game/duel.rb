@@ -24,6 +24,8 @@ module Game
 
     def shooting? = kind == :shooting
 
+    def lanes? = kind == :lanes
+
     def current_rules? = rules_version == DuelRules.current
 
     def cards(role) = (self[:"#{role}_cards"] || []).map { DuelCard.from_snapshot(it) }

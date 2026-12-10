@@ -7,6 +7,8 @@ module Game
     DEFERRED_SHOT_DAYS = (1..3).freeze
     REMINDER = 2.hours
     SHOT = 30.seconds
+    TURN = 45.seconds
+    BOT_TURN = 1.second
     STAGING = 3.seconds
     LEASE = 5.seconds
     HEARTBEAT = 2.seconds

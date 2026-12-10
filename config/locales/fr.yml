@@ -5807,7 +5807,6 @@ fr:
       nothing_to_pass: "Vous n'avez plus de carte pour passer."
       duel_over: "Ce duel est terminé."
       superseded: "Ce duel a été joué avec des règles qui ne s'appliquent plus."
-      duel_start_unavailable: "Les duels ne peuvent pas encore commencer, les nouvelles règles sont en construction."
       duel_not_found: "Ce duel est introuvable."
       invalid_move: "Ce coup n'a pas pu être lu. Rechargez la page."
       already_sent: "Invitation déjà envoyée."
