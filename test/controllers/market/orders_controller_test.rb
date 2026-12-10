@@ -10,8 +10,14 @@ require_relative "../../support/custom_sets"
 require_relative "../../support/game_sets"
 require_relative "../../support/singleton_stub"
 require_relative "../../support/archive_at_reference"
+require_relative "../../../app/domains/market/test/support/market_records"
+require_relative "../../../app/domains/market/test/support/market_archive"
+require_relative "../../../app/domains/market/test/support/market_signals"
 
 class Market::OrdersControllerTest < ActionDispatch::IntegrationTest
+  include MarketRecords
+  include MarketArchive
+  include MarketSignals
   include ArchiveAtReference
   include CountingRateLimit
   include CustomSets
@@ -38,7 +44,7 @@ class Market::OrdersControllerTest < ActionDispatch::IntegrationTest
     get new_market_card_order_path(locale: :en, slug: "blue-depths")
     assert_redirected_to home_path(locale: :en)
 
-    assert_no_difference(-> { Game::Market::Order.count }) { place }
+    assert_no_difference(-> { order_count }) { place }
     assert_redirected_to home_path(locale: :en)
   end
 
@@ -97,9 +103,9 @@ class Market::OrdersControllerTest < ActionDispatch::IntegrationTest
   test "a placed order leads to MES ORDRES with the order named in the flash" do
     sign_in(@player)
 
-    assert_difference(-> { Game::Market::Order.count }) { place }
+    assert_difference(-> { order_count }) { place }
 
-    order = Game::Market::Order.last
+    order = latest_order
     assert_redirected_to market_my_orders_path(locale: :en)
     assert_equal order.token, flash[:placed_order]
     assert_not_includes response.location, order.id.to_s
@@ -118,7 +124,7 @@ class Market::OrdersControllerTest < ActionDispatch::IntegrationTest
   test "a price under the lowest sold rarity's minimum names that rarity, in both languages" do
     sign_in(@player)
 
-    assert_no_difference(-> { Game::Market::Order.count }) { place(price: "77") }
+    assert_no_difference(-> { order_count }) { place(price: "77") }
     assert_select "#order-error", "At least 78 for a Rare."
 
     place(price: "77", locale: :fr)
@@ -156,7 +162,7 @@ class Market::OrdersControllerTest < ActionDispatch::IntegrationTest
   test "an order posted on a card published only below Rare is refused whatever its price, holds nothing and redraws the line" do
     sign_in(@player)
 
-    assert_no_difference([ -> { Game::Market::Order.count }, -> { Game::Market::LedgerEntry.count } ]) do
+    assert_no_difference([ -> { order_count }, -> { ledger_entry_count } ]) do
       post market_card_orders_path(locale: :en, slug: "tin-soldier"), params: { price: "900", settings_token: @settings.token }
     end
 
@@ -183,7 +189,7 @@ class Market::OrdersControllerTest < ActionDispatch::IntegrationTest
   test "a running order draws the form prefilled with its price, posting a reprice, with its cancel beside and no MY ORDERS link" do
     sign_in(@player)
     place(price: "100")
-    order = Game::Market::Order.last
+    order = latest_order
 
     open_form(from: "my_orders")
 
@@ -201,7 +207,7 @@ class Market::OrdersControllerTest < ActionDispatch::IntegrationTest
     sign_in(@player)
     place(price: "100")
 
-    assert_no_difference(-> { Game::Market::LedgerEntry.count }) { place(price: "200") }
+    assert_no_difference(-> { ledger_entry_count }) { place(price: "200") }
 
     assert_response :unprocessable_content
     assert_select "#order-error[tabindex='-1'][autofocus]", "You already have an order on Blue Depths: 100, 7 d left."
@@ -216,14 +222,14 @@ class Market::OrdersControllerTest < ActionDispatch::IntegrationTest
   test "a reprice moves the held amount and returns to the order screen with its origin and a flash line" do
     sign_in(@player)
     place(price: "100")
-    order = Game::Market::Order.last
+    order = latest_order
 
     reprice(order, price: "150", from: "my_orders")
 
     assert_redirected_to new_market_card_order_path(locale: :en, slug: "blue-depths", from: "my_orders")
     assert_equal "Order on Blue Depths updated: 150 PiCoins held.", flash[:notice]
     assert_equal "cancelled", order.reload.status
-    assert_equal 150, Game::Market::Order.find_by!(status: "open").price
+    assert_equal 150, open_order.price
     follow_redirect!
     assert_select "#order-price[value='150']"
   end
@@ -232,7 +238,7 @@ class Market::OrdersControllerTest < ActionDispatch::IntegrationTest
     sign_in(@player)
     place(price: "100")
 
-    reprice(Game::Market::Order.last, price: "120", goal: "1", of: "3")
+    reprice(latest_order, price: "120", goal: "1", of: "3")
 
     assert_redirected_to new_market_card_order_path(locale: :en, slug: "blue-depths", goal: "1", of: "3")
   end
@@ -240,9 +246,9 @@ class Market::OrdersControllerTest < ActionDispatch::IntegrationTest
   test "a reprice the balance does not cover is refused in the field and moves nothing" do
     sign_in(@player)
     place(price: "100")
-    order = Game::Market::Order.last
+    order = latest_order
 
-    assert_no_difference(-> { Game::Market::LedgerEntry.count }) { reprice(order, price: "1,200") }
+    assert_no_difference(-> { ledger_entry_count }) { reprice(order, price: "1,200") }
 
     assert_response :unprocessable_content
     assert_select "#order-error[autofocus]", "You can commit at most 900 more."
@@ -253,7 +259,7 @@ class Market::OrdersControllerTest < ActionDispatch::IntegrationTest
   test "a reprice of an order no longer open redraws the form as a new order" do
     sign_in(@player)
     place(price: "100")
-    order = Game::Market::Order.last
+    order = latest_order
     Game::Market::CancelOrder.new.call(player: @player, order_id: order.id).value!
 
     reprice(order, price: "150")
@@ -267,9 +273,9 @@ class Market::OrdersControllerTest < ActionDispatch::IntegrationTest
   test "a reprice posted under another card's slug is a 404 and moves nothing" do
     sign_in(@player)
     place(price: "100")
-    order = Game::Market::Order.last
+    order = latest_order
 
-    assert_no_difference(-> { Game::Market::LedgerEntry.count }) { reprice(order, price: "150", slug: "portal") }
+    assert_no_difference(-> { ledger_entry_count }) { reprice(order, price: "150", slug: "portal") }
 
     assert_response :not_found
     assert_equal [ "open", 100 ], order.reload.attributes.values_at("status", "price")
@@ -287,8 +293,8 @@ class Market::OrdersControllerTest < ActionDispatch::IntegrationTest
   test "an order refused as already open while none is open any more redraws the form with the retry line" do
     sign_in(@player)
 
-    stub_singleton(Game::Market::Order, :create!, proc { raise ActiveRecord::RecordNotUnique }) do
-      assert_no_difference(-> { Game::Market::LedgerEntry.count }) { place(price: "200") }
+    with_open_order_conflict do
+      assert_no_difference(-> { ledger_entry_count }) { place(price: "200") }
     end
 
     assert_response :unprocessable_content
@@ -350,7 +356,7 @@ class Market::OrdersControllerTest < ActionDispatch::IntegrationTest
     other = buyer!.tap { fund!(it, 1_000) }
     tied = buyer!.tap { fund!(it, 1_000) }.tap { it.update!(persona_name: "Twin") }
     low, high = [ @player, tied ].sort_by(&:id)
-    Game::Market::TiedAccount.create!(low_account_id: low.id, high_account_id: high.id, signal: "one_way_trades", facts: {}, refreshed_at: Time.current)
+    tie_accounts!(low, high, "one_way_trades")
     order!(other, catalog_card_seasons(:rare_card_one), 80, created_at: 2.hours.ago)
     order!(tied, catalog_card_seasons(:rare_card_one), 120, created_at: 2.hours.ago)
     sign_in(@player)
@@ -418,7 +424,7 @@ class Market::OrdersControllerTest < ActionDispatch::IntegrationTest
     sign_in(@player)
     close_market!(first_opened_at: 1.day.ago)
 
-    assert_no_difference(-> { Game::Market::Order.count }) { place }
+    assert_no_difference(-> { order_count }) { place }
 
     assert_response :unprocessable_content
     assert_select "#market-suspended-banner"
@@ -447,7 +453,7 @@ class Market::OrdersControllerTest < ActionDispatch::IntegrationTest
 
   test "with no listing, the form lists the Archives' editions of the game, each opening the purchase confirmation" do
     open_market!(first_opened_at: 1.day.ago, archive_price_rare: 500)
-    Game::Market::ArchiveStock.create!(card_season_id: catalog_card_seasons(:rare_card_one).id, quantity: 1)
+    stock!(catalog_card_seasons(:rare_card_one))
     sign_in(@player)
 
     get new_market_card_order_path(locale: :fr, slug: "blue-depths")
@@ -463,14 +469,14 @@ class Market::OrdersControllerTest < ActionDispatch::IntegrationTest
 
   test "an Archive offer carries no cap line under the week's limit, then the next Monday" do
     open_market!(first_opened_at: 1.day.ago, archive_price_rare: 500)
-    Game::Market::ArchiveStock.create!(card_season_id: catalog_card_seasons(:rare_card_one).id, quantity: 1)
+    stock!(catalog_card_seasons(:rare_card_one))
     sign_in(@player)
 
     get new_market_card_order_path(locale: :fr, slug: "blue-depths")
     assert_select ".order-archive .archive-offer__cap", ""
 
     5.times do
-      Game::Market::ArchiveWithdrawal.create!(player_id: @player.id, card_season_id: catalog_card_seasons(:common_card_one).id, purchase_token: SecureRandom.base58(24),
+      withdrawal!(@player, catalog_card_seasons(:common_card_one),
         price: 50, settings_id: Game::Market::CurrentSettings.call.id, created_at: Time.current)
     end
     get new_market_card_order_path(locale: :en, slug: "blue-depths")
@@ -479,7 +485,7 @@ class Market::OrdersControllerTest < ActionDispatch::IntegrationTest
 
   test "a game with an open listing shows the listing and no Archives line" do
     open_market!(first_opened_at: 1.day.ago, archive_price_rare: 500)
-    Game::Market::ArchiveStock.create!(card_season_id: catalog_card_seasons(:rare_card_one).id, quantity: 1)
+    stock!(catalog_card_seasons(:rare_card_one))
     listing!(seller: accounts_players(:moderator), card_season: catalog_card_seasons(:rare_card_one))
     sign_in(@player)
 
@@ -492,7 +498,7 @@ class Market::OrdersControllerTest < ActionDispatch::IntegrationTest
 
   test "a suspended market keeps the Archives lines with ACHETER disabled" do
     close_market!(first_opened_at: 1.day.ago, archive_price_rare: 500)
-    Game::Market::ArchiveStock.create!(card_season_id: catalog_card_seasons(:rare_card_one).id, quantity: 1)
+    stock!(catalog_card_seasons(:rare_card_one))
     sign_in(@player)
 
     get new_market_card_order_path(locale: :fr, slug: "blue-depths")
@@ -567,7 +573,7 @@ class Market::OrdersControllerTest < ActionDispatch::IntegrationTest
     place_in_chain(goal: 7)
 
     assert_redirected_to market_my_orders_path(locale: :en)
-    assert_equal Game::Market::Order.last.token, flash[:placed_order]
+    assert_equal latest_order.token, flash[:placed_order]
   end
 
   def form_page(page) = new_market_card_order_path(locale: :en, slug: "blue-depths", page:)

@@ -3,16 +3,18 @@ require_relative "../../support/hidden_back_office"
 require_relative "../../support/market"
 require_relative "../../support/market_snapshots"
 require_relative "../../support/steam_sign_in"
+require_relative "../../../app/domains/market/test/support/market_records"
 
 module BackOffice
   class MarketsControllerTest < ActionDispatch::IntegrationTest
+    include MarketRecords
     include HiddenBackOffice
     include MarketSettings
     include MarketSnapshots
     include SteamSignIn
 
     setup do
-      Game::Market::Settings.delete_all
+      delete_market_settings!
       close_market!
     end
 
@@ -138,7 +140,7 @@ module BackOffice
       alerting_market!
       sign_in(accounts_players(:administrator))
 
-      assert_no_difference -> { Game::Market::Settings.count } do
+      assert_no_difference -> { market_settings_count } do
         get back_office_market_path(locale: :en, prepare: "destroyed_share")
       end
 

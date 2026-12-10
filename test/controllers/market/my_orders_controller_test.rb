@@ -6,8 +6,12 @@ require_relative "../../support/market_auctions"
 require_relative "../../support/market_listings"
 require_relative "../../support/market_orders"
 require_relative "../../support/market_row_pages"
+require_relative "../../../app/domains/market/test/support/market_notices"
+require_relative "../../../app/domains/accounts/test/support/player_records"
 
 class Market::MyOrdersControllerTest < ActionDispatch::IntegrationTest
+  include MarketNotices
+  include PlayerRecords
   include Holdings
   include MarketAuctions
   include MarketListings
@@ -67,7 +71,7 @@ class Market::MyOrdersControllerTest < ActionDispatch::IntegrationTest
     seller = accounts_players(:moderator)
     seller.update_columns(persona_name: "Max")
     listing = listing!(seller:, card_season: catalog_card_seasons(:rare_card_one), starting_price: 150)
-    Game::Market::Notice.record(player_id: @player.id, listing_id: listing.id, order_id: order.id, kind: "listed_above_order", other_player_id: seller.id,
+    market_notice!(player_id: @player.id, listing_id: listing.id, order_id: order.id, kind: "listed_above_order", other_player_id: seller.id,
       amount: 150)
     sign_in(@player)
 
@@ -88,7 +92,7 @@ class Market::MyOrdersControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "orders ended this week are rows under RECENTLY ENDED, the latest first, with their chip and line and no cancel" do
-    @seller = Accounts::Player.create!(persona_name: "Ada")
+    @seller = create_player(persona_name: "Ada")
     open = order!(@player, catalog_card_seasons(:legendary_card_one), 100)
     ended!(catalog_card_seasons(:rare_card_one), "served", 1.hour.ago)
     ended!(catalog_card_seasons(:common_card_one), "expired", 2.days.ago)
@@ -196,7 +200,7 @@ class Market::MyOrdersControllerTest < ActionDispatch::IntegrationTest
   def row_tokens(selector) = css_select("#{selector} [data-row-token]").map { it["data-row-token"] }
 
   test "orders arrive a page at a time, every one once, the in-progress ones first and the ended ones under their single heading" do
-    @seller = Accounts::Player.create!(persona_name: "Ada")
+    @seller = create_player(persona_name: "Ada")
     open = %i[common_card_one uncommon_card_one rare_card_one].each_with_index.map do |name, index|
       order!(@player, catalog_card_seasons(name), 100, expires_at: (index + 1).days.from_now)
     end
@@ -247,7 +251,7 @@ class Market::MyOrdersControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "orders that ended at the same moment keep one order from page to page" do
-    @seller = Accounts::Player.create!(persona_name: "Ada")
+    @seller = create_player(persona_name: "Ada")
     at = 1.hour.ago
     tokens = %i[common_card_one uncommon_card_one rare_card_one].map { ended!(catalog_card_seasons(it), "expired", at).token }
     sign_in(@player)

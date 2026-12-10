@@ -3,8 +3,18 @@ require_relative "../../support/steam_sign_in"
 require_relative "../../support/holdings"
 require_relative "../../support/market"
 require_relative "../../support/counting_rate_limit"
+require_relative "../../../app/domains/market/test/support/market_records"
+require_relative "../../../app/domains/market/test/support/market_wallets"
+require_relative "../../../app/domains/catalog/test/support/season_records"
+require_relative "../../../app/domains/game/test/support/holdings"
+require_relative "../../../app/domains/market/test/support/market_auctions"
 
 class Market::EntrustmentsControllerTest < ActionDispatch::IntegrationTest
+  include MarketRecords
+  include MarketWallets
+  include SeasonRecords
+  include Holdings
+  include MarketAuctions
   include SteamSignIn
   include Holdings
   include MarketSettings
@@ -17,7 +27,7 @@ class Market::EntrustmentsControllerTest < ActionDispatch::IntegrationTest
     @player = accounts_players(:player)
     @common = catalog_card_seasons(:common_card_one)
     @rare = catalog_card_seasons(:rare_card_one)
-    Game::Market::Settings.delete_all
+    delete_market_settings!
   end
 
   def ref(card_season) = "#{card_season.card.slug}:#{card_season.season.number}"
@@ -30,7 +40,7 @@ class Market::EntrustmentsControllerTest < ActionDispatch::IntegrationTest
     hold(@player, @common.id, 1)
     sign_in(@player)
 
-    assert_no_difference [ -> { Game::Holding.sum(:quantity) }, -> { Game::Market::LedgerEntry.count }, -> { Game::Market::Wallet.count } ] do
+    assert_no_difference [ -> { Game::HoldingFacts.call.sum(:quantity) }, -> { ledger_entry_count }, -> { wallet_count } ] do
       get new_market_entrustment_path(locale: :en, filter: { query: "" })
     end
 
@@ -56,7 +66,7 @@ class Market::EntrustmentsControllerTest < ActionDispatch::IntegrationTest
     hold(@player, catalog_card_seasons(:legendary_card_one).id, 1)
     hold(@player, catalog_card_seasons(:uncommon_card_one).id, 2)
     hold(@player, @common.id, 3)
-    Game::Market::Ledger.post(Game::Market::Mint.credit(player_id: @player.id, amount: 11_500, settings_id: settings.id))
+    fund!(@player, 11_500, settings:)
     sign_in(@player)
 
     get new_market_entrustment_path(locale: :en, filter: { query: "" })
@@ -146,7 +156,7 @@ class Market::EntrustmentsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
 
     sign_in(@player)
-    assert_no_difference -> { Game::Market::LedgerEntry.count } do
+    assert_no_difference -> { ledger_entry_count } do
       get new_market_entrustment_path(locale: :en)
     end
     assert_response :success
@@ -188,7 +198,7 @@ class Market::EntrustmentsControllerTest < ActionDispatch::IntegrationTest
     hold(@player, @common.id, 2)
     sign_in(@player)
 
-    assert_no_difference -> { Game::Market::LedgerEntry.count } do
+    assert_no_difference -> { ledger_entry_count } do
       post market_entrustments_path(locale: :en), params: { settings: "any", selection: selection({ ref(@common) => "1" }) }
     end
 
@@ -209,8 +219,8 @@ class Market::EntrustmentsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select ".entrust-result[role=status] .entrust-result__minted .picoin-amount[aria-label=?]", "70 PiCoins"
     assert_select ".entrust-result__copies", "3 copies entrusted"
-    assert_equal 0, Game::Holding.find_by(player_id: @player.id, card_season_id: @common.id).quantity
-    assert_equal 70, Game::Market::Wallet.find_by!(player_id: @player.id).available
+    assert_equal 0, copies_of(@player, @common.id)
+    assert_equal 70, wallet(@player).available
   end
 
   test "a quick entrust asked in JSON entrusts the copy and answers created" do
@@ -221,7 +231,7 @@ class Market::EntrustmentsControllerTest < ActionDispatch::IntegrationTest
     post market_entrustments_path(locale: :en), params: { settings: settings.token, selection: selection({ ref(@common) => "1" }) }, headers: JSON_ANSWER
 
     assert_response :created
-    assert_equal 1, Game::Holding.find_by(player_id: @player.id, card_season_id: @common.id).quantity
+    assert_equal 1, copies_of(@player, @common.id)
   end
 
   test "a quick entrust refused in JSON answers the refusal's message and moves nothing" do
@@ -235,7 +245,7 @@ class Market::EntrustmentsControllerTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_content
     assert_match(/amounts changed/, response.parsed_body.dig("error", "message"))
     assert_predicate response.parsed_body.dig("error", "code"), :present?
-    assert_equal 0, Game::Market::LedgerEntry.count
+    assert_equal 0, ledger_entry_count
   end
 
   test "a throttled quick entrust answers its message in JSON" do
@@ -256,7 +266,7 @@ class Market::EntrustmentsControllerTest < ActionDispatch::IntegrationTest
     hold(@player, @common.id, 2)
     sign_in(@player)
 
-    assert_no_difference -> { Game::Market::LedgerEntry.count } do
+    assert_no_difference -> { ledger_entry_count } do
       post market_entrustments_path(locale: :fr), params: { settings: "any", selection: selection({ ref(@common) => "1" }) }
     end
 
@@ -266,7 +276,7 @@ class Market::EntrustmentsControllerTest < ActionDispatch::IntegrationTest
     assert_select "aside .market-entrust__refusal, dialog .market-entrust__refusal", false
     assert_nil flash[:alert]
     assert_select ".entrust-cell[data-ref=?][data-ticked=1]", ref(@common)
-    assert_equal 2, Game::Holding.find_by(player_id: @player.id, card_season_id: @common.id).quantity
+    assert_equal 2, copies_of(@player, @common.id)
   end
 
   test "a stale version redraws the new amounts, keeps the ticks and charges nothing" do
@@ -282,7 +292,7 @@ class Market::EntrustmentsControllerTest < ActionDispatch::IntegrationTest
     assert_select "input[name=selection][value=?]", "#{ref(@common)}=2"
     assert_select ".market-entrust__refusal", /amounts changed/
     assert_select ".entrust-cell__value .picoin-amount[aria-label=?]", "15 PiCoins"
-    assert_equal 0, Game::Market::LedgerEntry.count
+    assert_equal 0, ledger_entry_count
   end
 
   test "a visitor cannot validate" do
@@ -327,15 +337,15 @@ class Market::EntrustmentsControllerTest < ActionDispatch::IntegrationTest
     settings = open_market!
     hold(@player, @common.id, 1)
     hold(@player, @rare.id, 1)
-    Game::Market::Ledger.post(Game::Market::Mint.credit(player_id: @player.id, amount: 11_950, settings_id: settings.id))
+    fund!(@player, 11_950, settings:)
     sign_in(@player)
 
     post market_entrustments_path(locale: :en), params: { settings: settings.token, selection: selection({ ref(@common) => "1", ref(@rare) => "1" }) }
 
     assert_response :success
     assert_select ".entrust-result__minted .picoin-amount[aria-label=?]", "50 PiCoins"
-    assert_equal 1, Game::Holding.find_by(player_id: @player.id, card_season_id: @common.id).quantity
-    assert_equal 0, Game::Holding.find_by(player_id: @player.id, card_season_id: @rare.id).quantity
+    assert_equal 1, copies_of(@player, @common.id)
+    assert_equal 0, copies_of(@player, @rare.id)
   end
 
   test "a ticked ref that is no longer a free copy goes last and the batch is refused" do
@@ -343,7 +353,7 @@ class Market::EntrustmentsControllerTest < ActionDispatch::IntegrationTest
     hold(@player, @common.id, 1)
     sign_in(@player)
 
-    assert_no_difference -> { Game::Market::LedgerEntry.count } do
+    assert_no_difference -> { ledger_entry_count } do
       post market_entrustments_path(locale: :en), params: { settings: settings.token, selection: selection({ ref(@rare) => "1", ref(@common) => "1" }) }
     end
 
@@ -359,7 +369,7 @@ class Market::EntrustmentsControllerTest < ActionDispatch::IntegrationTest
     legendary = catalog_card_seasons(:legendary_card_one)
     hold(@player, legendary.id, 1)
     hold(@player, @common.id, 1)
-    Game::Market::Ledger.post(Game::Market::Mint.credit(player_id: @player.id, amount: 11_500, settings_id: settings.id))
+    fund!(@player, 11_500, settings:)
     sign_in(@player)
 
     post market_entrustments_path(locale: :en), params: { settings: settings.token, selection: selection({ ref(legendary) => "1", ref(@common) => "1" }) }
@@ -371,16 +381,16 @@ class Market::EntrustmentsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".entrust-result__stayed-line .picoin-amount[aria-label=?]", "1,000 PiCoins"
     assert_select ".entrust-result__stayed-cap", /500/
     assert_select "[style]", false
-    assert_equal 1, Game::Holding.find_by(player_id: @player.id, card_season_id: legendary.id).quantity
+    assert_equal 1, copies_of(@player, legendary.id)
   end
 
   test "when nothing fits the page answers 422 with the renewal line and keeps the ticks" do
     settings = open_market!
     hold(@player, @common.id, 1)
-    Game::Market::Ledger.post(Game::Market::Mint.credit(player_id: @player.id, amount: 12_000, settings_id: settings.id))
+    fund!(@player, 12_000, settings:)
     sign_in(@player)
 
-    assert_no_difference -> { Game::Market::LedgerEntry.count } do
+    assert_no_difference -> { ledger_entry_count } do
       post market_entrustments_path(locale: :fr), params: { settings: settings.token, selection: selection({ ref(@common) => "1" }) }
     end
 
@@ -408,7 +418,7 @@ class Market::EntrustmentsControllerTest < ActionDispatch::IntegrationTest
   test "the cap left drawn is the daily cap less what was minted today" do
     settings = open_market!
     hold(@player, @common.id, 1)
-    Game::Market::Ledger.post(Game::Market::Mint.credit(player_id: @player.id, amount: 11_500, settings_id: settings.id))
+    fund!(@player, 11_500, settings:)
     sign_in(@player)
 
     get new_market_entrustment_path(locale: :en)
@@ -418,9 +428,9 @@ class Market::EntrustmentsControllerTest < ActionDispatch::IntegrationTest
   end
 
   def second_edition_of(card_season)
-    season = Catalog::Season.create!(status: :published, number: 2, published_at: Time.current)
+    season = published_season!(number: 2)
     rows = [ { card_id: card_season.card_id, season_id: season.id, prestige_score: 0.5, rating: 50, rarity: card_season.rarity, number: 1 } ]
-    Catalog::CardSeason.find(Catalog::CardSeason.insert_all!(rows, returning: :id).rows.flatten.sole)
+    Catalog::CardSeasonFacts.call.find(insert_card_seasons!(rows).sole)
   end
 
   test "the filtered page lists only that card's editions with doubles off and nothing ticked when there are two" do
@@ -431,7 +441,7 @@ class Market::EntrustmentsControllerTest < ActionDispatch::IntegrationTest
     hold(@player, @common.id, 3)
     sign_in(@player)
 
-    assert_no_difference [ -> { Game::Holding.sum(:quantity) }, -> { Game::Market::LedgerEntry.count } ] do
+    assert_no_difference [ -> { Game::HoldingFacts.call.sum(:quantity) }, -> { ledger_entry_count } ] do
       get new_market_card_entrustment_path(locale: :en, slug: @rare.card.slug)
     end
 
@@ -570,7 +580,7 @@ class Market::EntrustmentsControllerTest < ActionDispatch::IntegrationTest
     hold(@player, @common.id, 2)
     sign_in(@player)
 
-    assert_no_difference -> { Game::Market::LedgerEntry.count } do
+    assert_no_difference -> { ledger_entry_count } do
       post market_entrustments_path(locale: :en), headers: STREAM, params: { settings: drawn.token, selection: selection({ ref(@common) => "2" }) }
     end
 
@@ -587,10 +597,10 @@ class Market::EntrustmentsControllerTest < ActionDispatch::IntegrationTest
 
   def editions_of(card_season, count)
     numbers = (2..count + 1).to_a
-    seasons = Catalog::Season.insert_all!(numbers.map { { status: :published, number: it, published_at: Time.current } }, returning: :id).rows.flatten
+    seasons = published_seasons!(numbers)
     rows = seasons.each_with_index.map { |season_id, index| { card_id: card_season.card_id, season_id:, prestige_score: 0.5, rating: 50, rarity: card_season.rarity, number: index + 1 } }
-    card_seasons = Catalog::CardSeason.insert_all!(rows, returning: :id).rows.flatten
-    Game::Holding.insert_all!(card_seasons.map { { player_id: @player.id, card_season_id: it, quantity: 2, reserved: 0 } })
+    card_seasons = insert_card_seasons!(rows)
+    hold_all(@player, card_seasons, quantity: 2)
     card_seasons.zip(numbers).map { |_, number| "#{card_season.card.slug}:#{number}" }
   end
 
@@ -603,7 +613,7 @@ class Market::EntrustmentsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select ".entrust-result__copies", "42 copies entrusted"
-    assert_equal 420, Game::Market::Wallet.find_by!(player_id: @player.id).available
+    assert_equal 420, wallet(@player).available
   end
 
   test "a malformed pair of the selection is left out" do
@@ -617,7 +627,7 @@ class Market::EntrustmentsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select ".entrust-result__copies", "2 copies entrusted"
-    assert_equal 1, Game::Holding.find_by(player_id: @player.id, card_season_id: @rare.id).quantity
+    assert_equal 1, copies_of(@player, @rare.id)
   end
 
   test "a selection that is not a string entrusts nothing" do
@@ -628,7 +638,7 @@ class Market::EntrustmentsControllerTest < ActionDispatch::IntegrationTest
     post market_entrustments_path(locale: :en), params: { settings: settings.token, selection: { ref(@common) => "1" } }
 
     assert_response :unprocessable_content
-    assert_equal 2, Game::Holding.find_by(player_id: @player.id, card_season_id: @common.id).quantity
+    assert_equal 2, copies_of(@player, @common.id)
   end
 
   test "the result of a big batch names thirty cards that stayed and counts the rest" do

@@ -2,15 +2,19 @@ require "test_helper"
 require_relative "../../support/market"
 require_relative "../../support/market_snapshots"
 require_relative "../../support/steam_sign_in"
+require_relative "../../../app/domains/market/test/support/market_records"
+require_relative "../../../app/domains/market/test/support/market_notices"
 
 class Market::ExchangesControllerTest < ActionDispatch::IntegrationTest
+  include MarketRecords
+  include MarketNotices
   include MarketSettings
   include MarketSnapshots
   include SteamSignIn
 
   setup do
     clear_snapshots
-    Game::Market::ChartPublication.delete_all
+    forget_chart_publications!
     open_market!(first_opened_at: 40.days.ago)
     @yesterday = Time.current.utc.to_date - 1
   end
@@ -152,7 +156,7 @@ class Market::ExchangesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "before the market's first opening nobody, staff included, finds the exchange" do
-    Game::Market::Settings.delete_all
+    delete_market_settings!
     close_market!
     publish("reactor")
 

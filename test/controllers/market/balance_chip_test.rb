@@ -2,8 +2,12 @@ require "test_helper"
 require_relative "../../support/steam_sign_in"
 require_relative "../../support/holdings"
 require_relative "../../support/market"
+require_relative "../../../app/domains/market/test/support/market_records"
+require_relative "../../../app/domains/market/test/support/market_wallets"
 
 class Market::BalanceChipTest < ActionDispatch::IntegrationTest
+  include MarketRecords
+  include MarketWallets
   include SteamSignIn
   include Holdings
   include MarketSettings
@@ -11,18 +15,12 @@ class Market::BalanceChipTest < ActionDispatch::IntegrationTest
   setup do
     @player = accounts_players(:player)
     @rare = catalog_card_seasons(:rare_card_one)
-    Game::Market::Settings.delete_all
+    delete_market_settings!
   end
 
   def open_first_time!(**overrides) = open_market!(first_opened_at: Time.current, **overrides)
 
-  def give(available:, committed:)
-    settings = Game::Market::CurrentSettings.call
-    Game::Market::Ledger.post([ Game::Market::Ledger::Entry.new(player_id: @player.id, kind: :mint, available_delta: available + committed,
-      committed_delta: 0, settings_id: settings.id) ])
-    Game::Market::Ledger.post([ Game::Market::Ledger::Entry.new(player_id: @player.id, kind: :hold, available_delta: -committed,
-      committed_delta: committed, settings_id: settings.id) ])
-  end
+  def give(available:, committed:) = give_picoins(@player, available:, committed:)
 
   test "after the first opening a page has the bar chip and Confier the header chip, with compact and exact amounts" do
     open_first_time!
@@ -85,7 +83,7 @@ class Market::BalanceChipTest < ActionDispatch::IntegrationTest
     open_first_time!
     sign_in(@player)
 
-    assert_no_difference -> { Game::Market::Wallet.count } do
+    assert_no_difference -> { wallet_count } do
       get home_path(locale: :en)
     end
     assert_select ".balance-chip__available .picoin-amount__figure", "0"

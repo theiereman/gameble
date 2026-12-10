@@ -1,5 +1,11 @@
+require_relative "../../app/domains/game/test/support/achievement_records"
+require_relative "../../app/domains/game/test/support/friendships"
+
 module MoreAchievementScenario
   extend ActiveSupport::Concern
+
+  include AchievementRecords
+  include Friendships
 
   included do
     setup do
@@ -15,16 +21,9 @@ module MoreAchievementScenario
 
   def metric(name, player = @player) = Game::AchievementProgress.call(player, [ name ]).fetch(name)
   def grant(key, player = @player) = Game::GrantAchievement.new.call(player:, achievement: key)
-  def unlocked(player = @player) = Game::AchievementUnlock.where(player_id: player.id).pluck(:achievement)
+  def unlocked(player = @player) = unlocked_achievements(player)
   def weeks_ago(count) = THIS_WEEK - (7 * count)
-  def grant_jobs = enqueued_jobs.select { it[:job] == Game::GrantAchievementsJob }.map { it[:args].first }
-
-  def befriend(one, two)
-    low, high = [ one.id, two.id ].minmax
-    Game::Friendship.create!(low_player_id: low, high_player_id: high)
-  end
-
-  def showcase(card_season_ids)
-    card_season_ids.each_with_index { |card_season_id, position| Game::ShowcaseEntry.create!(player_id: @player.id, card_season_id:, position:) }
-  end
+  def befriend(one, two) = make_friends(one, two)
+  def grant_jobs = enqueued_achievement_grants
+  def showcase(card_season_ids) = fill_showcase(@player, card_season_ids)
 end

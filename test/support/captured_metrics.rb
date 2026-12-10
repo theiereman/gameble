@@ -1,7 +1,12 @@
+require_relative "../../app/domains/game/test/support/game_metrics"
+require_relative "market_core_handlers"
+
 module CapturedMetrics
+  include GameMetrics
+  include MarketCoreHandlers
+
   def publish(event)
-    handler = market_core_events(:metrics).include?(event.class) ? market_core_handler(:metrics) : Game::Handlers::Metrics
-    handler.call(event)
+    market_core_events(:metrics).include?(event.class) ? handle_market_event(:metrics, event) : handle_game_metrics(event)
   end
 
   def capture_metrics

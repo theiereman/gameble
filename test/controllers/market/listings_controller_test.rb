@@ -2,8 +2,20 @@ require "test_helper"
 require_relative "../../support/market"
 require_relative "../../support/market_listings"
 require_relative "../../support/steam_sign_in"
+require_relative "../../../app/domains/market/test/support/market_records"
+require_relative "../../../app/domains/market/test/support/market_notices"
+require_relative "../../../app/domains/market/test/support/market_prices"
+require_relative "../../../app/domains/market/test/support/market_archive"
+require_relative "../../../app/domains/market/test/support/market_history"
+require_relative "../../../app/domains/market/test/support/market_auctions"
 
 class Market::ListingsControllerTest < ActionDispatch::IntegrationTest
+  include MarketRecords
+  include MarketNotices
+  include MarketPrices
+  include MarketArchive
+  include MarketHistory
+  include MarketAuctions
   include MarketListings
   include MarketSettings
   include SteamSignIn
@@ -113,8 +125,8 @@ class Market::ListingsControllerTest < ActionDispatch::IntegrationTest
   test "a visitor reads the bids newest first, the leader's mark and no raise line, and no maximum" do
     bidder = accounts_players(:moderator)
     bidder.update_columns(persona_name: "Bob")
-    Game::Market::Bid.create!(listing: @listing, player_id: bidder.id, maximum: 19_876, price_after: 78, outcome: "leading")
-    Game::Market::Bid.create!(listing: @listing, player_id: bidder.id, maximum: 18_765, price_after: 78, outcome: "raise")
+    bid_record!(bidder, @listing, maximum: 19_876, price_after: 78, outcome: "leading")
+    bid_record!(bidder, @listing, maximum: 18_765, price_after: 78, outcome: "raise")
     @listing.update_columns(leader_id: bidder.id, leader_maximum: 18_765)
     annonce
 
@@ -127,8 +139,8 @@ class Market::ListingsControllerTest < ActionDispatch::IntegrationTest
 
   test "the leader reads their raise line and never the maximum it replaced" do
     bidder = accounts_players(:moderator)
-    Game::Market::Bid.create!(listing: @listing, player_id: bidder.id, maximum: 19_876, price_after: 78, outcome: "leading")
-    Game::Market::Bid.create!(listing: @listing, player_id: bidder.id, maximum: 18_765, price_after: 78, outcome: "raise")
+    bid_record!(bidder, @listing, maximum: 19_876, price_after: 78, outcome: "leading")
+    bid_record!(bidder, @listing, maximum: 18_765, price_after: 78, outcome: "raise")
     @listing.update_columns(leader_id: bidder.id, leader_maximum: 18_765)
     sign_in(bidder)
     annonce
@@ -146,7 +158,7 @@ class Market::ListingsControllerTest < ActionDispatch::IntegrationTest
 
   test "a sold listing reads the outcome for a visitor and keeps the history" do
     bidder = accounts_players(:moderator)
-    Game::Market::Bid.create!(listing: @listing, player_id: bidder.id, maximum: 9_872, price_after: 78, outcome: "won")
+    bid_record!(bidder, @listing, maximum: 9_872, price_after: 78, outcome: "won")
     @listing.update_columns(status: "sold", sold_at: Time.current, final_price: 78, leader_id: bidder.id, leader_maximum: 9_872)
     annonce
 
@@ -192,7 +204,7 @@ class Market::ListingsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "the form carries the price and the unusual multiple of the current settings, and the unusual dialog only" do
-    Game::Market::Ledger.post(Game::Market::Mint.credit(player_id: accounts_players(:administrator).id, amount: 500, settings_id: Game::Market::CurrentSettings.call.id))
+    fund!(accounts_players(:administrator), 500)
     sign_in(accounts_players(:administrator))
     annonce
 
@@ -204,7 +216,7 @@ class Market::ListingsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "quick amounts fill the minimum or a raise above it" do
-    Game::Market::Ledger.post(Game::Market::Mint.credit(player_id: accounts_players(:administrator).id, amount: 500, settings_id: Game::Market::CurrentSettings.call.id))
+    fund!(accounts_players(:administrator), 500)
     sign_in(accounts_players(:administrator))
     annonce
 
@@ -230,7 +242,7 @@ class Market::ListingsControllerTest < ActionDispatch::IntegrationTest
   test "the unusual multiple of the shared fixture is the settings value" do
     rows = JSON.parse(Rails.root.join("test/fixtures/files/unusual_maximums.json").read)
 
-    assert_includes rows.map { it["multiple"] }, Game::Market::StartingSettings::ATTRIBUTES.fetch(:unusual_maximum_multiple)
+    assert_includes rows.map { it["multiple"] }, starting_setting(:unusual_maximum_multiple)
   end
 
   test "the seller and a visitor read no bid dialog" do
@@ -281,7 +293,7 @@ class Market::ListingsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "a GET writes nothing, the markup carries the token and never a database id or a style attribute" do
-    assert_no_difference [ -> { Game::Market::Listing.count }, -> { Game::Market::LedgerEntry.count } ] do
+    assert_no_difference [ -> { listing_count }, -> { ledger_entry_count } ] do
       annonce
     end
     assert_select "[style]", false
@@ -403,7 +415,7 @@ class Market::ListingsControllerTest < ActionDispatch::IntegrationTest
     rival.update_columns(persona_name: "Bob")
     reader = accounts_players(:administrator)
     @listing.update_columns(leader_id: rival.id, leader_maximum: 90, current_price: 80, created_at: 1.hour.ago, ends_at: 2.hours.from_now)
-    Game::Market::Notice.record(player_id: reader.id, listing_id: @listing.id, kind: "outbid", other_player_id: rival.id, amount: 78)
+    market_notice!(player_id: reader.id, listing_id: @listing.id, kind: "outbid", other_player_id: rival.id, amount: 78)
     sign_in(reader)
     annonce
 
@@ -423,7 +435,7 @@ class Market::ListingsControllerTest < ActionDispatch::IntegrationTest
   test "an extended auction shows the extended panel to a visitor, and the page subscribes to the listing's stream and refreshes on it" do
     ends_at = 2.minutes.from_now.change(usec: 0)
     @listing.update_columns(ends_at:)
-    Game::Market::Bid.create!(listing: @listing, player_id: accounts_players(:moderator).id, maximum: 90, price_after: 78, outcome: "leading", extended_until: ends_at)
+    bid_record!(accounts_players(:moderator), @listing, maximum: 90, price_after: 78, outcome: "leading", extended_until: ends_at)
     annonce
 
     assert_select "#annonce-bid #annonce-extended.market-event--extended h2", "AUCTION EXTENDED"
@@ -471,7 +483,7 @@ class Market::ListingsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "the Annonce shows the edition's average price with its sale count, before the seller" do
-    Game::Market::EditionPrice.create!(card_season_id: catalog_card_seasons(:rare_card_one).id, average: 150, sales_used: 5)
+    average_price!(catalog_card_seasons(:rare_card_one), average: 150, sales_used: 5)
 
     annonce
 
@@ -482,13 +494,13 @@ class Market::ListingsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "an edition with few sales says so, one with none says No sale in French" do
-    Game::Market::EditionPrice.create!(card_season_id: catalog_card_seasons(:rare_card_one).id, average: 90, sales_used: 2)
+    average_price!(catalog_card_seasons(:rare_card_one), average: 90, sales_used: 2)
 
     annonce
     assert_select ".market-listing__fact--price .average-price__few", "few sales"
     assert_select ".market-listing__fact--price .average-price__basis", "Based on 2 sales"
 
-    Game::Market::EditionPrice.delete_all
+    forget_average_prices!
     annonce(locale: :fr)
     assert_select ".market-listing__fact--price dt", "Prix moyen"
     assert_select ".market-listing__fact--price .average-price--none", "Sans vente"
@@ -496,7 +508,7 @@ class Market::ListingsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "no average price shows before the market's first opening" do
-    Game::Market::Settings.update_all(first_opened_at: nil)
+    mark_market_never_opened!
 
     annonce
 
@@ -504,7 +516,7 @@ class Market::ListingsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "an auction of the Archives names them as its seller, in the facts and the history" do
-    Game::Market::ArchiveStock.create!(card_season_id: catalog_card_seasons(:portal_one).id, quantity: 1)
+    stock!(catalog_card_seasons(:portal_one))
     listing = Game::Market::OpenArchiveAuction.new.call(card_season_id: catalog_card_seasons(:portal_one).id).value!
 
     get market_listing_path(locale: :fr, token: listing.token)

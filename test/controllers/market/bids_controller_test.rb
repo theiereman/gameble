@@ -6,8 +6,10 @@ require_relative "../../support/market_listings"
 require_relative "../../support/market_auctions"
 require_relative "../../support/market_bidding"
 require_relative "../../support/counting_rate_limit"
+require_relative "../../../app/domains/market/test/support/market_records"
 
 class Market::BidsControllerTest < ActionDispatch::IntegrationTest
+  include MarketRecords
   include CountingRateLimit
   include Holdings
   include MarketAuctions
@@ -38,7 +40,7 @@ class Market::BidsControllerTest < ActionDispatch::IntegrationTest
   def refusal = css_select("p#annonce-error, p.market-bid__refusal").first&.text
 
   test "a visitor is sent home and nothing is placed" do
-    assert_no_difference -> { Game::Market::Bid.count } do
+    assert_no_difference -> { bid_count } do
       post_bid("300")
     end
 
@@ -49,7 +51,7 @@ class Market::BidsControllerTest < ActionDispatch::IntegrationTest
     sign_in(@second)
     @second.update_columns(banned_at: Time.current)
 
-    assert_no_difference -> { Game::Market::Bid.count } do
+    assert_no_difference -> { bid_count } do
       post_bid("300")
     end
 
@@ -176,7 +178,7 @@ class Market::BidsControllerTest < ActionDispatch::IntegrationTest
     sign_in(@second)
 
     [ "12,5", "30,0000" ].each do |maximum|
-      assert_no_difference -> { Game::Market::Bid.count } do
+      assert_no_difference -> { bid_count } do
         post_bid(maximum)
       end
       assert_equal "Enter a whole number of PiCoins, above zero.", refusal

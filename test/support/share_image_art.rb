@@ -1,9 +1,12 @@
 require "vips"
+require_relative "../../app/domains/catalog/test/support/card_art"
 
 # Stubs the fetch of a card's Steam art with Faraday's test adapter, and
 # makes the covers and PNGs the share image tests need. Call
 # `stub_share_image_art` in setup and `unstub_share_image_art` in teardown.
 module ShareImageArt
+  include CardArt
+
   STEAM_ART = "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/403/library_600x900.jpg".freeze
 
   attr_reader :art_stubs
@@ -55,7 +58,7 @@ module ShareImageArt
   end
 
   def use_steam_art(card_season_id, url = STEAM_ART)
-    Catalog::Card.joins(:card_seasons).where(catalog_card_seasons: { id: card_season_id }).update_all(image_url: url)
+    set_card_art(card_season_id, url)
   end
 
   def current_fingerprint(card_season_id, locale)

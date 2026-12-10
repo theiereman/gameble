@@ -5,8 +5,12 @@ require_relative "../../support/market"
 require_relative "../../support/market_listings"
 require_relative "../../support/market_auctions"
 require_relative "../../support/counting_rate_limit"
+require_relative "../../../app/domains/market/test/support/market_records"
+require_relative "../../../app/domains/game/test/support/holdings"
 
 class Market::CancellationsControllerTest < ActionDispatch::IntegrationTest
+  include MarketRecords
+  include Holdings
   include CountingRateLimit
   include Holdings
   include MarketAuctions
@@ -26,7 +30,7 @@ class Market::CancellationsControllerTest < ActionDispatch::IntegrationTest
   def cancel(token: @listing.token, locale: :en, **params) = post(market_listing_cancellation_path(locale:, token:), params:)
 
   def nothing_moves(&)
-    assert_no_difference([ -> { Game::Market::LedgerEntry.count }, -> { Game::Holding.sum(:reserved) } ], &)
+    assert_no_difference([ -> { ledger_entry_count }, -> { Game::HoldingFacts.call.sum(:reserved) } ], &)
     assert_equal "open", @listing.reload.status
   end
 
@@ -58,14 +62,14 @@ class Market::CancellationsControllerTest < ActionDispatch::IntegrationTest
   test "the seller cancels from MES VENTES and lands on it with the notice and the next row" do
     sign_in(@seller)
 
-    assert_no_difference -> { Game::Market::LedgerEntry.count } do
+    assert_no_difference -> { ledger_entry_count } do
       cancel(return_to: "sales", landing: "NEXTROWTOKEN")
     end
 
     assert_redirected_to market_my_sales_path(locale: :en, landing: "NEXTROWTOKEN")
     assert_equal "Sale cancelled.", flash[:notice]
     assert_equal "cancelled", @listing.reload.status
-    assert_equal 0, Game::Holding.find_by!(player_id: @seller.id, card_season_id: @card.id).reserved
+    assert_equal 0, reserved_copies_of(@seller, @card.id)
   end
 
   test "the last row sends an empty landing so the group heading takes focus" do

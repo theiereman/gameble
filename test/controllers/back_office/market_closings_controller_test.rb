@@ -2,15 +2,19 @@ require "test_helper"
 require_relative "../../support/hidden_back_office"
 require_relative "../../support/market"
 require_relative "../../support/steam_sign_in"
+require_relative "../../../app/domains/market/test/support/market_records"
+require_relative "../../../app/domains/accounts/test/support/announcement_records"
 
 module BackOffice
   class MarketClosingsControllerTest < ActionDispatch::IntegrationTest
+    include MarketRecords
+    include AnnouncementRecords
     include HiddenBackOffice
     include MarketSettings
     include SteamSignIn
 
     setup do
-      Game::Market::Settings.delete_all
+      delete_market_settings!
       @current = open_market!(first_opened_at: 2.days.ago)
     end
 
@@ -30,13 +34,13 @@ module BackOffice
       assert_redirected_to back_office_market_path(locale: :en)
       assert_equal "The market is closed and the announcement is on the banner.", flash[:notice]
       assert_not Game::Market::MarketState.call.open?
-      assert_equal [ "The market closes" ], Accounts::Announcement.where(shown: true).pluck(:message_en)
+      assert_equal [ "The market closes" ], shown_announcement_messages
     end
 
     test "a missing announcement closes nothing and keeps what was typed" do
       sign_in(accounts_players(:administrator))
 
-      assert_no_difference -> { Game::Market::Settings.count } do
+      assert_no_difference -> { market_settings_count } do
         close_market_with(message_fr: "", message_en: "Typed text")
       end
 
@@ -49,7 +53,7 @@ module BackOffice
     test "a stale page closes nothing and is redrawn with the stale line" do
       sign_in(accounts_players(:administrator))
 
-      assert_no_difference -> { Game::Market::Settings.count } do
+      assert_no_difference -> { market_settings_count } do
         close_market_with(token: "stale")
       end
 
@@ -61,7 +65,7 @@ module BackOffice
     test "no token at all is a stale page" do
       sign_in(accounts_players(:administrator))
 
-      assert_no_difference -> { Game::Market::Settings.count } do
+      assert_no_difference -> { market_settings_count } do
         post back_office_market_closing_path(locale: :en)
       end
 
@@ -72,7 +76,7 @@ module BackOffice
     test "a moderator is refused and nothing is written" do
       sign_in(accounts_players(:moderator))
 
-      assert_no_difference -> { Game::Market::Settings.count } do
+      assert_no_difference -> { market_settings_count } do
         close_market_with
       end
 

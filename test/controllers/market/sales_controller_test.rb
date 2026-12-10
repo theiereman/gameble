@@ -6,8 +6,26 @@ require_relative "../../support/counting_rate_limit"
 require_relative "../../support/singleton_stub"
 require_relative "../../support/market_auctions"
 require_relative "../../support/market_orders"
+require_relative "../../../app/domains/market/test/support/market_records"
+require_relative "../../../app/domains/market/test/support/market_wallets"
+require_relative "../../../app/domains/game/test/support/capacity_slots"
+require_relative "../../../app/domains/market/test/support/market_prices"
+require_relative "../../../app/domains/market/test/support/market_archive"
+require_relative "../../../app/domains/catalog/test/support/season_records"
+require_relative "../../../app/domains/game/test/support/holdings"
+require_relative "../../../app/domains/market/test/support/market_auctions"
+require_relative "../../../app/domains/market/test/support/market_listings"
 
 class Market::SalesControllerTest < ActionDispatch::IntegrationTest
+  include MarketRecords
+  include MarketWallets
+  include CapacitySlots
+  include MarketPrices
+  include MarketArchive
+  include SeasonRecords
+  include Holdings
+  include MarketAuctions
+  include MarketListings
   include SteamSignIn
   include Holdings
   include MarketSettings
@@ -22,12 +40,12 @@ class Market::SalesControllerTest < ActionDispatch::IntegrationTest
     @epic = catalog_card_seasons(:portal_one)
     @rare = catalog_card_seasons(:rare_card_one)
     @common = catalog_card_seasons(:common_card_one)
-    Game::Market::Settings.delete_all
+    delete_market_settings!
     @settings = open_market!
     fund(500)
   end
 
-  def fund(amount) = Game::Market::Ledger.post(Game::Market::Mint.credit(player_id: @player.id, amount:, settings_id: @settings.id))
+  def fund(amount) = fund!(@player, amount, settings: @settings)
 
   def ref(card_season) = "#{card_season.card.slug}:#{card_season.season.number}"
 
@@ -37,7 +55,7 @@ class Market::SalesControllerTest < ActionDispatch::IntegrationTest
   end
 
   def nothing_moves(&)
-    assert_no_difference([ -> { Game::Market::Listing.count }, -> { Game::Market::LedgerEntry.count }, -> { Game::Holding.sum(:reserved) } ], &)
+    assert_no_difference([ -> { listing_count }, -> { ledger_entry_count }, -> { Game::HoldingFacts.call.sum(:reserved) } ], &)
   end
 
   test "the page draws one cell per edition with a free copy, and a GET writes nothing" do
@@ -46,7 +64,7 @@ class Market::SalesControllerTest < ActionDispatch::IntegrationTest
     hold(@player, catalog_card_seasons(:uncommon_card_one).id, 1, reserved: 1)
     sign_in(@player)
 
-    assert_no_difference [ -> { Game::Holding.sum(:quantity) }, -> { Game::Market::LedgerEntry.count }, -> { Game::Market::Wallet.count } ] do
+    assert_no_difference [ -> { Game::HoldingFacts.call.sum(:quantity) }, -> { ledger_entry_count }, -> { wallet_count } ] do
       get new_market_sale_path(locale: :en)
     end
 
@@ -121,8 +139,7 @@ class Market::SalesControllerTest < ActionDispatch::IntegrationTest
 
   def open_sales!(count)
     count.times do
-      Game::Market::Listing.create!(seller_id: @player.id, card_season_id: @rare.id, settings_id: @settings.id, starting_price: 78, current_price: 78,
-        duration_hours: 24, ends_at: 1.day.from_now, status: "open")
+      listing!(seller: @player, card_season: @rare, settings: @settings, starting_price: 78, ends_at: 1.day.from_now)
     end
   end
 
@@ -187,7 +204,7 @@ class Market::SalesControllerTest < ActionDispatch::IntegrationTest
   test "a bought slot lets the sixth sale open, and under the limit nothing about slots shows" do
     hold(@player, @rare.id, 2)
     open_sales!(5)
-    Game::CapacitySlot.create!(player_id: @player.id, kind: "sale", bought: 1)
+    own_slots(@player, kind: :sale, bought: 1)
     sign_in(@player)
 
     get new_market_sale_path(locale: :en, ref: ref(@rare))
@@ -195,7 +212,7 @@ class Market::SalesControllerTest < ActionDispatch::IntegrationTest
     assert_select ".sale-summary button[type=submit]:not([disabled])"
     assert_select "[data-controller=purchase-dialog]", false
 
-    assert_difference(-> { Game::Market::Listing.count }, 1) { post_sale(@rare, starting_price: "78") }
+    assert_difference(-> { listing_count }, 1) { post_sale(@rare, starting_price: "78") }
     assert_response :see_other
   end
 
@@ -211,7 +228,7 @@ class Market::SalesControllerTest < ActionDispatch::IntegrationTest
     assert_select "[data-controller=purchase-dialog]", false
 
     open_sales!(3)
-    Game::CapacitySlot.create!(player_id: @player.id, kind: "sale", bought: 5)
+    own_slots(@player, kind: :sale, bought: 5)
     get new_market_sale_path(locale: :fr, ref: ref(@rare))
 
     assert_select ".sale-summary__submit a", false
@@ -374,17 +391,17 @@ class Market::SalesControllerTest < ActionDispatch::IntegrationTest
     hold(@player, @epic.id, 2)
     sign_in(@player)
 
-    assert_difference -> { Game::Market::Listing.count }, 1 do
-      assert_difference -> { Game::Market::LedgerEntry.where(kind: "stamp").count }, 1 do
+    assert_difference -> { listing_count }, 1 do
+      assert_difference -> { ledger_entry_count(kind: "stamp") }, 1 do
         post_sale(starting_price: "250", duration_hours: "72")
       end
     end
 
-    listing = Game::Market::Listing.order(:id).last
+    listing = latest_listing
     assert_redirected_to market_listing_path(locale: :en, token: listing.token)
     assert_response :see_other
     assert_equal [ 250, 72 ], [ listing.starting_price, listing.duration_hours ]
-    assert_equal 1, Game::Holding.find_by!(player_id: @player.id, card_season_id: @epic.id).reserved
+    assert_equal 1, reserved_copies_of(@player, @epic.id)
     assert_equal 450, Game::Market::Balance.call(@player).available
   end
 
@@ -392,7 +409,7 @@ class Market::SalesControllerTest < ActionDispatch::IntegrationTest
     hold(@player, @epic.id, 1)
     sign_in(@player)
 
-    assert_difference -> { Game::Market::Listing.count }, 1 do
+    assert_difference -> { listing_count }, 1 do
       post_sale(headers: { "Accept" => "application/json" })
     end
 
@@ -400,7 +417,7 @@ class Market::SalesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "a quick sale refused in JSON answers the refusal's message, its amount filled in" do
-    Game::Market::Wallet.where(player_id: @player.id).update_all(available: 1)
+    set_available(@player, 1)
     hold(@player, @rare.id, 1)
     sign_in(@player)
 
@@ -426,7 +443,7 @@ class Market::SalesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "a short stamp names the shortfall, not the stamp, and links to Confier" do
-    Game::Market::Wallet.where(player_id: @player.id).update_all(available: 1)
+    set_available(@player, 1)
     hold(@player, @rare.id, 1)
     sign_in(@player)
 
@@ -439,7 +456,7 @@ class Market::SalesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "a stamp the balance cannot pay shows in red with its shortfall before any post, the button described by it" do
-    Game::Market::Wallet.where(player_id: @player.id).update_all(available: 1)
+    set_available(@player, 1)
     hold(@player, @rare.id, 1)
     sign_in(@player)
 
@@ -471,7 +488,7 @@ class Market::SalesControllerTest < ActionDispatch::IntegrationTest
 
     [ "1,800", "1 800", "1\u00A0800" ].each { post_sale(starting_price: it, duration_hours: "72") }
 
-    assert_equal [ 1_800 ] * 3, Game::Market::Listing.order(:id).last(3).map(&:starting_price)
+    assert_equal [ 1_800 ] * 3, latest_listings(3).map(&:starting_price)
   end
 
   test "a start grouped wrongly is refused like any other non-price, and comes back as typed" do
@@ -557,7 +574,7 @@ class Market::SalesControllerTest < ActionDispatch::IntegrationTest
     hold(@player, @epic.id, 1)
     sign_in(@player)
 
-    stub_singleton(Game::Market::Ledger, :post, ->(_entries) { raise ActiveRecord::Deadlocked }) do
+    with_ledger_deadlock do
       nothing_moves { post_sale(starting_price: "250") }
     end
 
@@ -622,8 +639,8 @@ class Market::SalesControllerTest < ActionDispatch::IntegrationTest
 
   test "after the first opening each cell carries its edition's price and its words, and a template per edition feeds the form" do
     after_the_first_opening
-    Game::Market::EditionPrice.create!(card_season_id: @rare.id, average: 150, sales_used: 5)
-    Game::Market::EditionPrice.create!(card_season_id: @epic.id, average: 800, sales_used: 2)
+    average_price!(@rare, average: 150, sales_used: 5)
+    average_price!(@epic, average: 800, sales_used: 2)
     hold(@player, @rare.id, 1)
     hold(@player, @epic.id, 1)
     sign_in(@player)
@@ -653,7 +670,7 @@ class Market::SalesControllerTest < ActionDispatch::IntegrationTest
 
   test "a single free edition opens chosen with its price already in the form, with its sale count" do
     after_the_first_opening
-    Game::Market::EditionPrice.create!(card_season_id: @rare.id, average: 150, sales_used: 5)
+    average_price!(@rare, average: 150, sales_used: 5)
     hold(@player, @rare.id, 1)
     sign_in(@player)
 
@@ -665,7 +682,7 @@ class Market::SalesControllerTest < ActionDispatch::IntegrationTest
 
   test "a refused post keeps the chosen edition's price in the form" do
     after_the_first_opening
-    Game::Market::EditionPrice.create!(card_season_id: @rare.id, average: 150, sales_used: 5)
+    average_price!(@rare, average: 150, sales_used: 5)
     hold(@player, @rare.id, 1)
     hold(@player, @epic.id, 1)
     sign_in(@player)
@@ -677,7 +694,7 @@ class Market::SalesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "no price, slot or template shows before the market's first opening" do
-    Game::Market::EditionPrice.create!(card_season_id: @rare.id, average: 150, sales_used: 5)
+    average_price!(@rare, average: 150, sales_used: 5)
     hold(@player, @rare.id, 1)
     sign_in(@player)
 
@@ -691,9 +708,9 @@ class Market::SalesControllerTest < ActionDispatch::IntegrationTest
 
   def editions_of(card_season, count)
     numbers = (2..count + 1).to_a
-    seasons = Catalog::Season.insert_all!(numbers.map { { status: :published, number: it, published_at: Time.current } }, returning: :id).rows.flatten
+    seasons = published_seasons!(numbers)
     rows = seasons.each_with_index.map { |season_id, index| { card_id: card_season.card_id, season_id:, prestige_score: 0.5, rating: 50, rarity: card_season.rarity, number: index + 1 } }
-    Catalog::CardSeason.insert_all!(rows, returning: :id).rows.flatten.each { hold(@player, it, 1) }
+    insert_card_seasons!(rows).each { hold(@player, it, 1) }
   end
 
   test "the page draws sixty cells and links the next page, which answers a stream that appends its cells" do
@@ -729,8 +746,8 @@ class Market::SalesControllerTest < ActionDispatch::IntegrationTest
 
   test "the sale form over editions with prices the browser tests are mounted on" do
     after_the_first_opening
-    Game::Market::EditionPrice.create!(card_season_id: @rare.id, average: 150, sales_used: 5)
-    Game::Market::EditionPrice.create!(card_season_id: @epic.id, average: 800, sales_used: 3)
+    average_price!(@rare, average: 150, sales_used: 5)
+    average_price!(@epic, average: 800, sales_used: 3)
     hold(@player, @rare.id, 1)
     hold(@player, @epic.id, 1)
     sign_in(@player)
@@ -853,7 +870,7 @@ class Market::SalesControllerTest < ActionDispatch::IntegrationTest
   end
 
   def wanted_by_goal(card_season, *players)
-    Game::Market::Wanted.insert_all(players.map { { player_id: it.id, card_id: card_season.card_id, reason: "goal", rarities: nil } })
+    wanted_by!(players, card_season)
   end
 
   test "a wanted cell carries its seeker count as a badge and in its name, and the chip counts the wanted editions" do
@@ -919,12 +936,12 @@ class Market::SalesControllerTest < ActionDispatch::IntegrationTest
     buyer_order(700, card: @rare, player: accounts_players(:administrator))
     sign_in(@player)
 
-    assert_no_difference [ -> { Game::Market::Listing.count }, -> { Game::Market::LedgerEntry.count } ] do
+    assert_no_difference [ -> { listing_count }, -> { ledger_entry_count } ] do
       get market_sale_preview_path(locale: :en), params: { ref: ref(@rare), starting_price: "1 000" }
     end
 
     assert_response :success
-    commission = Game::Market::AuctionMath.commission(1_000, @settings.commission_basis_points)
+    commission = commission_on(1_000, @settings)
     assert_equal({ "commission" => commission, "received" => 1_000 - commission, "opening" => nil, "left" => [ 900, 700 ] }, response.parsed_body)
   end
 
@@ -942,6 +959,6 @@ class Market::SalesControllerTest < ActionDispatch::IntegrationTest
   end
 
   def number_orders_far_from_page_numbers
-    Game::Market::Order.connection.execute("SELECT setval(pg_get_serial_sequence('game_market_orders', 'id'), 900000000)")
+    skip_order_ids_to(900_000_000)
   end
 end

@@ -4,9 +4,11 @@ require_relative "../support/market"
 require_relative "../support/market_auctions"
 require_relative "../support/market_orders"
 require_relative "../support/steam_sign_in"
+require_relative "../../app/domains/market/test/support/market_archive"
 
 # On every market tab, the last chip counts how many of the player's copies a buy order can take.
 class MarketWantedPanelTest < ActionDispatch::IntegrationTest
+  include MarketArchive
   include Holdings
   include MarketAuctions
   include MarketOrders
@@ -19,7 +21,7 @@ class MarketWantedPanelTest < ActionDispatch::IntegrationTest
   end
 
   def want_by_goal(card_season, *players)
-    Game::Market::Wanted.insert_all(players.map { { player_id: it.id, card_id: card_season.card_id, reason: "goal", rarities: nil } })
+    wanted_by!(players, card_season)
   end
 
   def buyers_chip = css_select(".market-screen__chips .tabs__tab").last

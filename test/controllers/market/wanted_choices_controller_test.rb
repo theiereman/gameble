@@ -6,8 +6,18 @@ require_relative "../../support/market_auctions"
 require_relative "../../support/market_listings"
 require_relative "../../support/market_orders"
 require_relative "../../support/counting_rate_limit"
+require_relative "../../../app/domains/market/test/support/market_records"
+require_relative "../../../app/domains/market/test/support/market_archive"
+require_relative "../../../app/domains/market/test/support/market_prices"
+require_relative "../../../app/domains/market/test/support/market_wallets"
+require_relative "../../../app/domains/game/test/support/holdings"
 
 class Market::WantedChoicesControllerTest < ActionDispatch::IntegrationTest
+  include MarketRecords
+  include MarketArchive
+  include MarketPrices
+  include MarketWallets
+  include Holdings
   include SteamSignIn
   include Holdings
   include MarketSettings
@@ -19,7 +29,7 @@ class Market::WantedChoicesControllerTest < ActionDispatch::IntegrationTest
   STREAM = { "Accept" => "text/vnd.turbo-stream.html, text/html, application/xhtml+xml" }.freeze
 
   setup do
-    Game::Market::Settings.delete_all
+    delete_market_settings!
     @settings = open_market!(first_opened_at: 1.day.ago)
     @player = accounts_players(:player)
     @buyer = accounts_players(:moderator)
@@ -31,7 +41,7 @@ class Market::WantedChoicesControllerTest < ActionDispatch::IntegrationTest
     fund!(@buyer, 5_000)
     @order = order!(@buyer, @epic, 900)
     Game::Market::RebuildWanted.new.call(player: @buyer).value!
-    Game::Market::Wanted.insert_all([ @rare, @legendary, @common ].map { { player_id: @seeker.id, card_id: it.card_id, reason: "goal", rarities: nil } })
+    [ @rare, @legendary, @common ].each { wanted_by!([ @seeker ], it) }
     [ @rare, @epic, @legendary, @common ].each { hold(@player, it.id, 1) }
   end
 
@@ -39,7 +49,7 @@ class Market::WantedChoicesControllerTest < ActionDispatch::IntegrationTest
 
   def selection(*cards) = cards.map { "#{ref(it)}=1" }.join(",")
 
-  def deposited(card) = Game::Market::ArchiveDeposit.find_by(player_id: @player.id, card_season_id: card.id)&.quantity.to_i
+  def deposited(card) = deposited_copies(@player, card)
 
   def line(card, choice, price: nil, hours: nil)
     { ref: ref(card), copies: 1, choice:, starting_price: price, duration_hours: hours }.compact
@@ -51,8 +61,8 @@ class Market::WantedChoicesControllerTest < ActionDispatch::IntegrationTest
   end
 
   def nothing_moves(&)
-    assert_no_difference([ -> { Game::Market::LedgerEntry.count }, -> { Game::Holding.sum(:quantity) }, -> { Game::Market::Listing.count },
-      -> { Game::Market::ArchiveDeposit.sum(:quantity) } ], &)
+    assert_no_difference([ -> { ledger_entry_count }, -> { Game::HoldingFacts.call.sum(:quantity) }, -> { listing_count },
+      -> { deposited_total } ], &)
   end
 
   def drawn_totals = JSON.parse(css_select("form#wanted-table").first["data-wanted-table-totals-value"])
@@ -71,14 +81,14 @@ class Market::WantedChoicesControllerTest < ActionDispatch::IntegrationTest
     fund!(@player, 1_000)
     sign_in(@player)
 
-    assert_no_difference [ -> { Game::Market::LedgerEntry.count }, -> { Game::Holding.sum(:quantity) } ] do
+    assert_no_difference [ -> { ledger_entry_count }, -> { Game::HoldingFacts.call.sum(:quantity) } ] do
       get market_wanted_choices_preview_path(locale: :fr), params: { selection: selection(@epic, @rare),
         lines: { "0" => line(@epic, "auction", price: "1 000", hours: "24"), "1" => line(@rare, "entrust") } }
     end
 
     assert_response :success
     totals = response.parsed_body
-    commission = Game::Market::AuctionMath.commission(1_000, @settings.commission_basis_points)
+    commission = commission_on(1_000, @settings)
     assert_equal [ 1, 1_000, commission, 1_000 - commission ], totals.values_at("listed", "listedGross", "listedCommission", "listedAmount")
     assert_equal [ 1, @settings.entrustment(:rare) ], totals.values_at("entrusted", "now")
     assert_no_match(/#{@order.token}/, response.body)
@@ -111,7 +121,7 @@ class Market::WantedChoicesControllerTest < ActionDispatch::IntegrationTest
   test "a Common or an Uncommon set apart draws no line, and alone leads to the market" do
     uncommon = catalog_card_seasons(:uncommon_card_one)
     hold(@player, uncommon.id, 1)
-    Game::Market::Wanted.insert_all([ { player_id: @seeker.id, card_id: uncommon.card_id, reason: "goal", rarities: nil } ])
+    wanted_by!([ @seeker ], uncommon)
     sign_in(@player)
 
     get new_market_wanted_choice_path(locale: :fr, selection: selection(@common, uncommon, @rare))
@@ -126,7 +136,7 @@ class Market::WantedChoicesControllerTest < ActionDispatch::IntegrationTest
 
   test "a refusal whose table is gone meanwhile leads to the market with the refusal" do
     sign_in(@player)
-    Game::Holding.where(player_id: @player.id).update_all("reserved = quantity")
+    reserve_all_copies(@player)
 
     nothing_moves { validate([ line(@epic, "entrust") ], selected: [ @epic ]) }
 
@@ -135,11 +145,11 @@ class Market::WantedChoicesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "the table draws each line, best order first, with two choices, the sale room, no order token nor database id, and a GET writes nothing" do
-    Game::Market::EditionPrice.create!(card_season_id: @epic.id, average: 1_000, sales_used: 5)
+    average_price!(@epic, average: 1_000, sales_used: 5)
     fund!(@player, 1_000)
     sign_in(@player)
 
-    assert_no_difference [ -> { Game::Market::LedgerEntry.count }, -> { Game::Holding.sum(:quantity) } ] do
+    assert_no_difference [ -> { ledger_entry_count }, -> { Game::HoldingFacts.call.sum(:quantity) } ] do
       get new_market_wanted_choice_path(locale: :fr, selection: selection(@rare, @epic, @legendary))
     end
 
@@ -192,7 +202,7 @@ class Market::WantedChoicesControllerTest < ActionDispatch::IntegrationTest
     assert_select "turbo-stream[action=gameble-visit][location=?]", market_path(locale: :fr)
     assert_match(/Vos 3 choix sont appliqués\. Vous avez reçu 1.150 PiCoins\./, flash[:notice])
     assert_equal [ "open", 1, 1 ], [ @order.reload.status, deposited(@epic), deposited(@legendary) ]
-    assert_equal [ @rare.id ], Game::Market::Listing.where(seller_id: @player.id).pluck(:card_season_id)
+    assert_equal [ @rare.id ], listed_card_season_ids(@player)
   end
 
   test "an auction at or below an order converts it and the listing is led by the order" do
@@ -202,7 +212,7 @@ class Market::WantedChoicesControllerTest < ActionDispatch::IntegrationTest
     validate([ line(@epic, "auction", price: "800", hours: "24") ], selected: [ @epic ])
 
     assert_select "turbo-stream[action=gameble-visit][location=?]", market_path(locale: :fr)
-    assert_equal [ "bid", @buyer.id ], [ @order.reload.status, Game::Market::Listing.find_by!(seller_id: @player.id).leader_id ]
+    assert_equal [ "bid", @buyer.id ], [ @order.reload.status, listing_of(@player).leader_id ]
   end
 
   test "fields refused on submit are named under each field and counted in the dock" do
@@ -245,7 +255,7 @@ class Market::WantedChoicesControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ ref(@rare) ], css_select(".wanted-line").map { it["data-ref"] }
     assert_select "#{line_of(@rare)} [id$='-choice'] input[value=entrust][checked]"
     assert_select "#wanted-dock-refusal", "Certains choix sont à corriger. Rien n'a été mis en vente ni confié."
-    assert_equal 1, Game::Holding.find_by!(player_id: @player.id, card_season_id: @common.id).quantity
+    assert_equal 1, copies_of(@player, @common.id)
   end
 
   test "an order choice, which the table no longer offers, is refused on its line and nothing moves" do
@@ -338,7 +348,7 @@ class Market::WantedChoicesControllerTest < ActionDispatch::IntegrationTest
 
   test "a line the cap lets only part of through counts as applied" do
     @settings = open_market!(first_opened_at: 1.day.ago, daily_cap: @settings.entrustment(:rare))
-    Game::Holding.where(player_id: @player.id, card_season_id: @rare.id).update_all(quantity: 2)
+    set_copies(@player, @rare.id, 2)
     sign_in(@player)
 
     validate([ line(@epic, "auction", price: "300", hours: "24"), line(@rare, "entrust").merge(copies: 2) ], selected: [ @epic, @rare ])

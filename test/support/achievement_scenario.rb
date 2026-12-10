@@ -1,5 +1,11 @@
+require_relative "../../app/domains/game/test/support/achievement_records"
+require_relative "game_packs"
+
 module AchievementScenario
   extend ActiveSupport::Concern
+
+  include AchievementRecords
+  include GamePacks
 
   included do
     setup do
@@ -9,9 +15,9 @@ module AchievementScenario
     end
   end
 
-  def unlocked(player = @player) = Game::AchievementUnlock.where(player_id: player.id).order(:id).pluck(:achievement)
+  def unlocked(player = @player) = unlocked_achievements(player)
   def unlock_events(player = @player) = game_events(player, Game::AchievementUnlocked)
-  def commons(kind = :regular) = Array.new(kind.to_s == "bonus" ? Game::Pack::BONUS_SIZE : Game::Pack::SIZE, @common)
+  def commons(kind = :regular) = pack_of(@common, kind:)
 
   def open_with_jobs(cards, player: @player)
     create_pack(player, cards:)
@@ -21,7 +27,7 @@ module AchievementScenario
   def claim_days(days, player: @player)
     days.each do |day|
       pack = create_pack(player, kind: :bonus)
-      Game::DailyBonusClaim.create!(player_id: player.id, day:, pack_id: pack.id)
+      record_daily_bonus_claim(player, day:, pack:)
     end
   end
 

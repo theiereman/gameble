@@ -1,5 +1,9 @@
+require_relative "../../app/domains/game/test/support/feed_records"
+
 module FeedScenario
   extend ActiveSupport::Concern
+
+  include FeedRecords
 
   included do
     setup do
@@ -13,9 +17,4 @@ module FeedScenario
     create_pack(player, cards:)
     Game::OpenPack.new.call(player:).value!
   end
-
-  # The opening's card entries, without the set entry of a set it reaches.
-  def entries = Game::FeedEntry.where.not(kind: "set").order(:id).pluck(:position, :notable, :rarity)
-
-  def set_entries = Game::FeedEntry.where(kind: "set").order(:id)
 end

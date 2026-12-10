@@ -5,8 +5,12 @@ require_relative "../../support/market"
 require_relative "../../support/market_auctions"
 require_relative "../../support/counting_rate_limit"
 require_relative "../../support/archive_at_reference"
+require_relative "../../../app/domains/market/test/support/market_records"
+require_relative "../../../app/domains/market/test/support/market_archive"
 
 class Market::ArchivePurchasesControllerTest < ActionDispatch::IntegrationTest
+  include MarketRecords
+  include MarketArchive
   include ArchiveAtReference
   include ArchiveEditions
   include CountingRateLimit
@@ -21,7 +25,7 @@ class Market::ArchivePurchasesControllerTest < ActionDispatch::IntegrationTest
     @rare = catalog_card_seasons(:rare_card_one)
     @settings = open_market!(first_opened_at: 1.day.ago, archive_price_rare: 500)
     fund!(@player, 1_000)
-    @stock = Game::Market::ArchiveStock.create!(card_season_id: @rare.id, quantity: 2)
+    @stock = stock!(@rare, quantity: 2)
   end
 
   def confirmation(locale: :fr) = get new_market_archive_purchase_path(locale:, slug: "blue-depths", number: 1)
@@ -34,13 +38,13 @@ class Market::ArchivePurchasesControllerTest < ActionDispatch::IntegrationTest
 
   def frame = css_select("turbo-stream[action=update][target=archive-purchase] template").first
 
-  def copies = Game::Holding.find_by(player_id: @player.id, card_season_id: @rare.id)&.quantity
+  def copies = Game::HoldingFacts.call.where(player_id: @player.id, card_season_id: @rare.id).pick(:quantity)
 
   test "a visitor is refused the confirmation and the purchase" do
     confirmation
     assert_redirected_to home_path(locale: :fr)
 
-    assert_no_difference(-> { Game::Market::ArchiveWithdrawal.count }) { buy }
+    assert_no_difference(-> { withdrawal_count }) { buy }
   end
 
   test "the confirmation draws the card, its edition, the price, the balance after and a fresh purchase token" do
@@ -58,7 +62,7 @@ class Market::ArchivePurchasesControllerTest < ActionDispatch::IntegrationTest
     assert_select ".purchase-confirmation__note", "Prix fixe de la Confrérie. La carte garde sa rareté et sa saison."
     assert_select "input[name=settings_token][value=?]", @settings.token
     assert_select "button[type=submit]", "ACHETER · 500"
-    assert_match Game::Market::ArchiveWithdrawal::PURCHASE_TOKEN_FORMAT, first
+    assert_purchase_token first
 
     confirmation
     assert_not_equal first, purchase_token
@@ -110,7 +114,7 @@ class Market::ArchivePurchasesControllerTest < ActionDispatch::IntegrationTest
   def withdraw!(count = 1)
     @history ||= another_edition!(:rare_card, :rare)
     count.times do
-      Game::Market::ArchiveWithdrawal.create!(player_id: @player.id, card_season_id: @history.id, purchase_token: SecureRandom.base58(24), price: 500,
+      withdrawal!(@player, @history, price: 500,
         settings_id: @settings.id, created_at: Time.current)
     end
     Time.current.utc.beginning_of_week + 1.week
@@ -144,7 +148,7 @@ class Market::ArchivePurchasesControllerTest < ActionDispatch::IntegrationTest
     withdraw!(5)
     sign_in(@player)
 
-    assert_no_difference([ -> { Game::Market::LedgerEntry.count }, -> { Game::Market::ArchiveWithdrawal.count } ]) { buy(locale: :en) }
+    assert_no_difference([ -> { ledger_entry_count }, -> { withdrawal_count } ]) { buy(locale: :en) }
 
     assert_response :unprocessable_content
     assert_includes Nokogiri::HTML.fragment(frame.inner_html).at_css(".purchase-confirmation__refusal").text,
@@ -203,7 +207,7 @@ class Market::ArchivePurchasesControllerTest < ActionDispatch::IntegrationTest
     sign_in(@player)
     @stock.delete
 
-    assert_no_difference(-> { Game::Market::LedgerEntry.count }) { buy }
+    assert_no_difference(-> { ledger_entry_count }) { buy }
 
     assert_response :unprocessable_content
     assert_includes frame.inner_html, "Cette carte n'est plus disponible. Un autre joueur vient de prendre le dernier exemplaire. Rien n'est débité."
@@ -214,13 +218,13 @@ class Market::ArchivePurchasesControllerTest < ActionDispatch::IntegrationTest
     sign_in(@player)
     newer = open_market!(first_opened_at: 1.day.ago, archive_price_rare: 600)
 
-    assert_no_difference(-> { Game::Market::ArchiveWithdrawal.count }) { buy(locale: :en) }
+    assert_no_difference(-> { withdrawal_count }) { buy(locale: :en) }
 
     assert_response :unprocessable_content
     html = Nokogiri::HTML.fragment(frame.inner_html)
     assert_includes html.css(".purchase-confirmation__refusal").text, "The amounts changed while you were choosing."
     assert_equal newer.token, html.at_css("input[name=settings_token]")["value"]
-    assert_match Game::Market::ArchiveWithdrawal::PURCHASE_TOKEN_FORMAT, html.at_css("input[name=purchase_token]")["value"]
+    assert_purchase_token html.at_css("input[name=purchase_token]")["value"]
     assert_equal "BUY · 600", html.at_css("button[type=submit]").text.strip
   end
 

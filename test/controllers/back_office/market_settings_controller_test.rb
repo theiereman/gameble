@@ -3,16 +3,20 @@ require_relative "../../support/hidden_back_office"
 require_relative "../../support/market"
 require_relative "../../support/singleton_stub"
 require_relative "../../support/steam_sign_in"
+require_relative "../../../app/domains/market/test/support/market_records"
+require_relative "../../../app/domains/accounts/test/support/announcement_records"
 
 module BackOffice
   class MarketSettingsControllerTest < ActionDispatch::IntegrationTest
+    include MarketRecords
+    include AnnouncementRecords
     include HiddenBackOffice
     include MarketSettings
     include SingletonStub
     include SteamSignIn
 
     setup do
-      Game::Market::Settings.delete_all
+      delete_market_settings!
       @current = open_market!(first_opened_at: 2.days.ago)
     end
 
@@ -30,7 +34,7 @@ module BackOffice
     end
 
     def nothing_is_written(&)
-      assert_no_difference([ -> { Game::Market::Settings.count }, -> { Accounts::Announcement.count } ], &)
+      assert_no_difference([ -> { market_settings_count }, -> { announcement_count } ], &)
     end
 
     def refusal_lines = css_select("#market-settings ul[role=alert] li").map(&:text)
@@ -42,7 +46,7 @@ module BackOffice
 
       assert_redirected_to back_office_market_path(locale: :en)
       assert_equal 25, Game::Market::CurrentSettings.call.stamp_rare
-      assert_equal [ "The settings change" ], Accounts::Announcement.where(shown: true).pluck(:message_en)
+      assert_equal [ "The settings change" ], shown_announcement_messages
     end
 
     test "a save from a form without the order duration keeps the version's order duration" do
@@ -320,7 +324,7 @@ module BackOffice
     end
 
     test "with no version the page draws the hint and no form, for an administrator and a moderator" do
-      Game::Market::Settings.delete_all
+      delete_market_settings!
 
       [ :administrator, :moderator ].each do |role|
         sign_in(accounts_players(role))
@@ -336,7 +340,7 @@ module BackOffice
     end
 
     test "a forced post with no version re-renders the hint with 422" do
-      Game::Market::Settings.delete_all
+      delete_market_settings!
       sign_in(accounts_players(:administrator))
 
       post back_office_market_settings_path(locale: :en), params: { market_settings: { token: "x", message_fr: "a", message_en: "b" } }

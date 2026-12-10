@@ -6,8 +6,12 @@ require_relative "../../support/market_listings"
 require_relative "../../support/market_auctions"
 require_relative "../../support/market_bidding"
 require_relative "../../support/market_row_pages"
+require_relative "../../../app/domains/market/test/support/market_records"
+require_relative "../../../app/domains/market/test/support/market_history"
 
 class Market::MyBidsControllerTest < ActionDispatch::IntegrationTest
+  include MarketRecords
+  include MarketHistory
   include Holdings
   include MarketAuctions
   include MarketBidding
@@ -59,7 +63,7 @@ class Market::MyBidsControllerTest < ActionDispatch::IntegrationTest
     assert bid(@bidder, 30_000, leading).success?
     assert bid(@rival, 90_000, outbid).success?
     assert bid(@bidder, 40_000, outbid).success?
-    Game::Market::Bid.create!(listing: ended, player_id: @bidder.id, maximum: 25_000, price_after: 1_300, outcome: "lost")
+    bid_record!(@bidder, ended, maximum: 25_000, price_after: 1_300, outcome: "lost")
     sign_in(@bidder)
 
     bids
@@ -85,7 +89,7 @@ class Market::MyBidsControllerTest < ActionDispatch::IntegrationTest
     assert bid(@bidder, 30_000, leading).success?
     assert bid(@rival, 90_000, outbid).success?
     assert bid(@bidder, 40_000, outbid).success?
-    Game::Market::Bid.create!(listing: ended, player_id: @bidder.id, maximum: 25_000, price_after: 1_300, outcome: "lost")
+    bid_record!(@bidder, ended, maximum: 25_000, price_after: 1_300, outcome: "lost")
     sign_in(@bidder)
 
     bids
@@ -110,7 +114,7 @@ class Market::MyBidsControllerTest < ActionDispatch::IntegrationTest
 
   test "a due open row says the close is under way and has no action" do
     due = listing!(seller: @seller, card_season: @rare, ends_at: 1.minute.ago)
-    Game::Market::Bid.create!(listing: due, player_id: @bidder.id, maximum: 25_000, price_after: 1_300, outcome: "beaten")
+    bid_record!(@bidder, due, maximum: 25_000, price_after: 1_300, outcome: "beaten")
     sign_in(@bidder)
 
     bids
@@ -135,7 +139,7 @@ class Market::MyBidsControllerTest < ActionDispatch::IntegrationTest
     assert bid(@bidder, 30_000, listing).success?
     sign_in(@bidder)
 
-    assert_no_difference [ -> { Game::Market::Bid.count }, -> { Game::Market::LedgerEntry.count } ] do
+    assert_no_difference [ -> { bid_count }, -> { ledger_entry_count } ] do
       bids
     end
 
@@ -159,7 +163,7 @@ class Market::MyBidsControllerTest < ActionDispatch::IntegrationTest
 
   def row_tokens(selector) = css_select("#{selector} [data-row-token]").map { it["data-row-token"] }
 
-  def bid_on!(listing, outcome) = Game::Market::Bid.create!(listing:, player_id: @bidder.id, maximum: 25_000, price_after: 1_300, outcome:)
+  def bid_on!(listing, outcome) = bid_record!(@bidder, listing, maximum: 25_000, price_after: 1_300, outcome:)
 
   test "bids arrive a page at a time, the summary counting every outbid one, each group's rows appended under its single heading" do
     open = Array.new(3) { |index| listing!(seller: @seller, card_season: @common, hours: index + 1).tap { bid_on!(it, "outbid") } }

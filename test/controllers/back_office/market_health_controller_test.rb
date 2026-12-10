@@ -7,9 +7,13 @@ require_relative "../../support/market_orders"
 require_relative "../../support/market_snapshots"
 require_relative "../../support/steam_sign_in"
 require_relative "../../support/singleton_stub"
+require_relative "../../../app/domains/market/test/support/market_records"
+require_relative "../../../app/domains/market/test/support/market_archive"
 
 module BackOffice
   class MarketHealthControllerTest < ActionDispatch::IntegrationTest
+    include MarketRecords
+    include MarketArchive
     include SingletonStub
     include HiddenBackOffice
     include MarketAuctions
@@ -21,7 +25,7 @@ module BackOffice
 
     setup do
       clear_snapshots
-      Game::Market::Settings.delete_all
+      delete_market_settings!
       @settings = open_market!(first_opened_at: 10.days.ago, alert_destroyed_share_basis_points: 4_000, income_days_target_epic: BigDecimal("1.5"))
       @yesterday = Time.current.utc.to_date - 1
     end
@@ -149,7 +153,7 @@ module BackOffice
       week_of_snapshots
       sign_in(accounts_players(:moderator))
 
-      assert_no_difference -> { Game::Market::DailySnapshot.count + Game::Market::Settings.count } do
+      assert_no_difference -> { daily_snapshot_count + market_settings_count } do
         get back_office_market_health_path(locale: :en)
       end
     end
@@ -202,7 +206,7 @@ module BackOffice
     end
 
     test "the Archive shop's week reads its sell-through, its coefficient and its prices" do
-      Game::Market::ArchiveStock.create!(card_season_id: catalog_card_seasons(:rare_card_one).id, quantity: 1)
+      stock!(catalog_card_seasons(:rare_card_one))
       sign_in(accounts_players(:moderator))
 
       get back_office_market_health_path(locale: :en)
