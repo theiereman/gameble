@@ -82,7 +82,7 @@ module LandingsHelper
 
   def landing_card_back(size, **options)
     width, height = size == :m ? [ 160, 240 ] : [ 112, 168 ]
-    image_tag(vite_asset_path("images/pixel/back-#{Game::CardBacks::STANDARD}-#{size}.png"), alt: "", width:, height:,
+    image_tag(vite_asset_path("images/pixel/back-#{Game::CardBackCatalog.standard}-#{size}.png"), alt: "", width:, height:,
       class: [ "landing-card-back", options.delete(:class) ], **options)
   end
 

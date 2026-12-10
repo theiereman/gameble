@@ -1,5 +1,5 @@
 <%# locals: (bank:, season:, next_pack_sizes:, opened_pack:, opened_cards:, reserve:, held:, opened_first_copies: [], opened_goals: GoalMarks::NONE, market_open: false) %>
-<% next_size = next_pack_sizes[reserve] || Game::Pack::SIZE %>
+<% next_size = next_pack_sizes[reserve] || Game::PackRules.call.size %>
 <% size = opened_cards&.size || next_size %>
 <%= tag.section id: "booster", class: "booster page page--wide", aria: { labelledby: "booster-panel-title" }, data: booster_root_data(bank:, season:, reserve:) do %>
   <%= render("boosters/strip", season:, bank:) %>

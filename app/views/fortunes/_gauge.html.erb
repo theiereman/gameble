@@ -18,6 +18,6 @@
     <% end %>
   </div>
   <p class="fortune-gauge__scale" aria-hidden="true">
-    <span><%= fortune_index_text(-Game::FortuneIndex::LIMIT) %></span><span>0</span><span><%= fortune_index_text(Game::FortuneIndex::LIMIT) %></span>
+    <span><%= fortune_index_text(-Game::FortuneScale.limit) %></span><span>0</span><span><%= fortune_index_text(Game::FortuneScale.limit) %></span>
   </p>
 </div>

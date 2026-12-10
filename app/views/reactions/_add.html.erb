@@ -19,7 +19,7 @@
       <span class="feed__reaction-picker-who" data-reaction-names="<%= ReactionStream.slot(token, mine) %>"><%= render "reactions/who", kind: mine, count: summary.counts.fetch(mine), names: summary.names.fetch(mine) %></span>
     <% end %>
     <span class="feed__reaction-choices">
-      <% Game::FeedReaction::KINDS.each do |kind| %>
+      <% Game::ReactionKinds.call.each do |kind| %>
         <% chosen = kind == mine %>
         <%= button_to feed_entry_reaction_path(token:), method: (chosen ? :delete : :post), params: ({ kind: } unless chosen),
               class: "feed__reaction-choice", form_class: "feed__reaction-form", form: { data: { turbo_frame: "_top" } },

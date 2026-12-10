@@ -20,7 +20,7 @@ class CardBacksController < ApplicationController
           refresh_or_redirect_to me_path, status: :see_other
         end
         format.json do
-          season = Game::CardBacks.active_with_season(current_player).last
+          season = Game::CardBackCatalog.active_with_season(current_player).last
           render json: { back: back.key, season:, announcement: helpers.card_back_equipped(back, season) }
         end
       end

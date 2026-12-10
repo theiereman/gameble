@@ -17,7 +17,7 @@ module BoostersHelper
       booster_open_url_value: packs_path, booster_card_url_value: card_path(slug: "SLUG"),
       booster_repost_url_value: season ? card_repost_path(slug: "SLUG", number: "NUMBER") : "",
       booster_bank_url_value: booster_path(format: :json), booster_delimiter_value: t("number.format.delimiter"),
-      booster_pack_size_value: Game::Pack::SIZE, booster_season_value: season&.number || 0,
+      booster_pack_size_value: Game::PackRules.call.size, booster_season_value: season&.number || 0,
       booster_season_name_value: booster_canister_name(season),
       booster_reserve_value: reserve,
       booster_strings_value: screen_strings("booster.strings"), origin: booster_origin_kind(bank, reserve)

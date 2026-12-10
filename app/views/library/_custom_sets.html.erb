@@ -24,7 +24,7 @@
           <span class="new-set-tile__plus"><%= pixel_icon("plus") %></span>
           <span class="new-set-tile__text">
             <b class="new-set-tile__title"><%= t("library.entry.custom_sets.new") %></b>
-            <span class="new-set-tile__rule"><%= t("library.entry.custom_sets.new_rule", min: Game::CustomSet::GAMES.min, max: Game::CustomSet::GAMES.max,
+            <span class="new-set-tile__rule"><%= t("library.entry.custom_sets.new_rule", min: Game::CustomSetRules.games.min, max: Game::CustomSetRules.games.max,
               sets: slots) %></span>
           </span>
         <% end %>

@@ -81,7 +81,7 @@ class PagesController < ApplicationController
       authorize :landing, :show?
       send_markdown(LandingMarkdown.new(
         samples: Catalog::LandingSampleCards.call(locale: I18n.locale),
-        odds: helpers.odds_rows(Game::DrawOdds::REGULAR),
+        odds: helpers.odds_rows(Game::PackRules.call.regular_odds),
         roadmap: Catalog::LandingRoadmap.call(locale: I18n.locale),
         season_facts: readable { Game::LandingSeasonFacts.call(locale: I18n.locale) },
         links: landing_markdown_links

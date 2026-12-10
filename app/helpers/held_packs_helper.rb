@@ -20,6 +20,6 @@ module HeldPacksHelper
     def held_capsule_html(pack, player:, goals:, views:, reserve: nil)
       render partial: "boosters/held", formats: [ :html ],
         locals: { pack:, reserve:, cards: pack.card_season_ids.map { views.fetch(it) }, first_copies: Game::FirstCopies.before_opening(player, pack), goals:,
-                  card_back: card_back_json(*Game::CardBacks.active_with_season(player)), tier_counts: tier_counts_json(Game::HeldGames.by_rarity(player)) }
+                  card_back: card_back_json(*Game::CardBackCatalog.active_with_season(player)), tier_counts: tier_counts_json(Game::HeldGames.by_rarity(player)) }
     end
 end

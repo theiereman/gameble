@@ -11,7 +11,7 @@ module PacksHelper
   end
 
   def card_back_json(key, season)
-    back = Game::CardBacks.find(key) || Game::CardBacks.find(Game::CardBacks::STANDARD)
+    back = Game::CardBackCatalog.find(key) || Game::CardBackCatalog.find(Game::CardBackCatalog.standard)
     { key: back.key, season:, urls: BACK_SIZES.to_h { |size| [ size, vite_asset_path("images/pixel/#{back.asset}-#{size}.png") ] } }
   end
 

@@ -1,0 +1,12 @@
+module Game
+  module PackRules
+    Rules = Data.define(:size, :bonus_size, :bank_size, :interval, :regular_odds, :bonus_odds, :reward_odds,
+      :epic_or_better_odds, :odds_total, :reward_min_tier)
+
+    def self.call
+      Rules.new(size: Pack::SIZE, bonus_size: Pack::BONUS_SIZE, bank_size: Pack::BANK_SIZE, interval: Pack::INTERVAL,
+        regular_odds: DrawOdds::REGULAR, bonus_odds: DrawOdds::BONUS, reward_odds: DrawOdds::REWARD,
+        epic_or_better_odds: DrawOdds::EPIC_OR_BETTER, odds_total: DrawOdds::TOTAL, reward_min_tier: RewardDraw::MIN_TIER)
+    end
+  end
+end

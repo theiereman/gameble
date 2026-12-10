@@ -39,7 +39,7 @@
         after_reveal: true) %>
 <% end %>
 <% card_backs.each do |key| %>
-  <%= turbo_stream.append "toasts", ToastComponent.new(title: t("card_backs.unlocked.title"), message: card_back_name(Game::CardBacks.find(key)),
+  <%= turbo_stream.append "toasts", ToastComponent.new(title: t("card_backs.unlocked.title"), message: card_back_name(Game::CardBackCatalog.find(key)),
         after_reveal: true) %>
 <% end %>
 <% if received_changed %>

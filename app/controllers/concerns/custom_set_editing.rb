@@ -11,7 +11,7 @@ module CustomSetEditing
 
   private
     def picked_slugs
-      Array(params[:games]).grep(String).uniq.first(Game::CustomSet::GAMES.max + 1)
+      Array(params[:games]).grep(String).uniq.first(Game::CustomSetRules.games.max + 1)
     end
 
     def picked_card_ids(slugs)
@@ -55,6 +55,6 @@ module CustomSetEditing
     end
 
     def refusal_values(code, card_ids)
-      code == :too_few_games ? { count: Game::CustomSet::GAMES.min - card_ids.compact.uniq.size } : {}
+      code == :too_few_games ? { count: Game::CustomSetRules.games.min - card_ids.compact.uniq.size } : {}
     end
 end

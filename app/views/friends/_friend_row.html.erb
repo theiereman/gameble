@@ -15,7 +15,7 @@
             href: new_trade_path(friend: player.token),
             aria_label: t(".trade_with", name:)) do %><%= t(".trade") %><% end %>
     <% end %>
-    <% if Game::Visibility.open_to_friends?(player) %>
+    <% if Game::ProfileAccess.open_to_friends?(player) %>
       <%= render ButtonComponent.new(variant: :secondary, size: :small, href: duels_path(friend: player.token),
             aria_label: t(".challenge_name", name:)) do %><%= t(".challenge") %><% end %>
       <%= render ButtonComponent.new(variant: :secondary, size: :small, href: brother_collection_path(token: player.token),
@@ -23,5 +23,5 @@
     <% end %>
   </div>
   <%= render "friends/more_actions", player:, menu_id: friend_actions_menu_id(player.token), remove_dialog_id: remove_friend_dialog_id(player.token),
-        report_dialog_id: (friend_report_dialog_id(player.token) unless Game::Visibility.open_to_friends?(player)) %>
+        report_dialog_id: (friend_report_dialog_id(player.token) unless Game::ProfileAccess.open_to_friends?(player)) %>
 </li>

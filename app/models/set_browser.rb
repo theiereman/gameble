@@ -71,7 +71,7 @@ class SetBrowser
       standings = Game::SetsInProgress.call(@player, season: @season)
       figures = Catalog::SetFigures.call(sets.map(&:id).reject { standings.key?(it) })
       SetSearch.named(sets).filter_map do |set, name|
-        standing = standings[set.id] || figures[set.id]&.then { Game::SetStanding.unstarted(set_id: set.id, total: it.total, tiers: it.tiers) }
+        standing = standings[set.id] || figures[set.id]&.then { Game::SetStandings.unstarted(set_id: set.id, total: it.total, tiers: it.tiers) }
         Entry.new(set:, own_set: nil, standing:, name:) if standing
       end
     end

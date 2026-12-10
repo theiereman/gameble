@@ -203,7 +203,7 @@ class CardsController < ApplicationController
       return unless token.is_a?(String)
 
       player = Accounts::PlayerByToken.call(token)
-      player if player && Game::Visibility.visible?(current_player, player)
+      player if player && Game::ProfileAccess.visible?(current_player, player)
     end
 
     def profile_browse

@@ -913,12 +913,6 @@ app/domains/game:
     - test/domains/accounts/delete_player_test.rb
     - test/domains/game/choose_avatar_test.rb
     - test/domains/game/record_past_avatar_choices_test.rb
-  "::Game::Avatars":
-    violations:
-    - privacy
-    files:
-    - app/helpers/achievements_helper.rb
-    - app/helpers/avatars_helper.rb
   "::Game::BackfillAchievementsJob":
     violations:
     - privacy
@@ -951,11 +945,6 @@ app/domains/game:
     - test/controllers/bell_reads_controller_test.rb
     - test/domains/game/mark_bell_read_test.rb
     - test/system/market_orders_test.rb
-  "::Game::BellRead::GROUPED_WANTED_KEY":
-    violations:
-    - privacy
-    files:
-    - app/helpers/bell_helper.rb
   "::Game::BellRead::KEPT_PER_PLAYER":
     violations:
     - privacy
@@ -1013,12 +1002,6 @@ app/domains/game:
     violations:
     - privacy
     files:
-    - app/controllers/card_backs_controller.rb
-    - app/controllers/public_profiles_controller.rb
-    - app/helpers/achievements_helper.rb
-    - app/helpers/held_packs_helper.rb
-    - app/helpers/packs_helper.rb
-    - app/views/player_streams/_update.turbo_stream.erb
     - test/controllers/season_allocations_controller_test.rb
     - test/domains/game/card_back_seasons_test.rb
     - test/domains/game/card_backs_earned_in_test.rb
@@ -1063,8 +1046,6 @@ app/domains/game:
     violations:
     - privacy
     files:
-    - app/helpers/landings_helper.rb
-    - app/helpers/packs_helper.rb
     - test/domains/game/open_pack_test.rb
   "::Game::CardBacks::THEME_KEYS":
     violations:
@@ -1115,15 +1096,7 @@ app/domains/game:
     violations:
     - privacy
     files:
-    - app/controllers/concerns/custom_set_editing.rb
-    - app/views/custom_sets/_editor.html.erb
-    - app/views/library/_custom_sets.html.erb
     - test/system/trade_suggestions_journey_test.rb
-  "::Game::CustomSet::NAME_LIMIT":
-    violations:
-    - privacy
-    files:
-    - app/views/custom_sets/_editor.html.erb
   "::Game::CustomSet::STEAM_LIBRARY":
     violations:
     - privacy
@@ -1261,7 +1234,6 @@ app/domains/game:
     violations:
     - privacy
     files:
-    - app/views/pages/how_it_works.html.erb
     - test/controllers/how_it_works_test.rb
     - test/domains/game/draw_test.rb
     - test/domains/game/luck_odds_test.rb
@@ -1274,7 +1246,6 @@ app/domains/game:
     violations:
     - privacy
     files:
-    - app/views/pages/how_it_works.html.erb
     - test/controllers/how_it_works_test.rb
     - test/domains/game/draw_test.rb
   "::Game::DrawOdds::GUARANTEE":
@@ -1286,9 +1257,6 @@ app/domains/game:
     violations:
     - privacy
     files:
-    - app/controllers/pages_controller.rb
-    - app/views/landings/_concept.html.erb
-    - app/views/pages/how_it_works.html.erb
     - test/controllers/how_it_works_test.rb
     - test/domains/game/draw_test.rb
     - test/domains/game/first_session_guarantee_test.rb
@@ -1297,14 +1265,12 @@ app/domains/game:
     violations:
     - privacy
     files:
-    - app/views/pages/how_it_works.html.erb
     - test/controllers/how_it_works_test.rb
     - test/domains/game/draw_test.rb
   "::Game::DrawOdds::TOTAL":
     violations:
     - privacy
     files:
-    - app/helpers/how_it_works_helper.rb
     - test/controllers/how_it_works_test.rb
     - test/domains/game/draw_test.rb
     - test/domains/game/first_session_guarantee_test.rb
@@ -1716,8 +1682,6 @@ app/domains/game:
     violations:
     - privacy
     files:
-    - app/views/reactions/_add.html.erb
-    - app/views/reactions/_bar.html.erb
     - test/controllers/feeds_controller_test.rb
     - test/controllers/reactions_controller_test.rb
     - test/domains/game/react_to_feed_entry_test.rb
@@ -1799,7 +1763,6 @@ app/domains/game:
     violations:
     - privacy
     files:
-    - app/helpers/fortunes_helper.rb
     - test/domains/game/fortune_index_test.rb
     - test/domains/game/fortune_verdict_test.rb
   "::Game::FortuneIndex::LABELS":
@@ -1807,12 +1770,6 @@ app/domains/game:
     - privacy
     files:
     - test/domains/game/fortune_index_test.rb
-  "::Game::FortuneIndex::LIMIT":
-    violations:
-    - privacy
-    files:
-    - app/views/fortunes/_gauge.html.erb
-    - app/views/public_profiles/_fortune.html.erb
   "::Game::FortuneIndex::LUCKLESS":
     violations:
     - privacy
@@ -2293,7 +2250,6 @@ app/domains/game:
     violations:
     - privacy
     files:
-    - app/views/public_profiles/_fortune_odds.html.erb
     - test/domains/game/fortune_test.rb
     - test/domains/game/luck_odds_test.rb
   "::Game::Pack":
@@ -2356,8 +2312,6 @@ app/domains/game:
     violations:
     - privacy
     files:
-    - app/helpers/how_it_works_helper.rb
-    - app/views/pages/how_it_works.html.erb
     - test/controllers/how_it_works_test.rb
     - test/domains/accounts/delete_player_test.rb
     - test/integration/shell_test.rb
@@ -2365,7 +2319,6 @@ app/domains/game:
     violations:
     - privacy
     files:
-    - app/views/pages/how_it_works.html.erb
     - test/controllers/how_it_works_test.rb
     - test/domains/game/achievements_test.rb
     - test/domains/game/collect_daily_bonus_test.rb
@@ -2382,16 +2335,11 @@ app/domains/game:
     violations:
     - privacy
     files:
-    - app/helpers/how_it_works_helper.rb
-    - app/views/shell/_packs_next.html.erb
     - test/controllers/how_it_works_test.rb
   "::Game::Pack::SIZE":
     violations:
     - privacy
     files:
-    - app/helpers/boosters_helper.rb
-    - app/views/boosters/_booster.html.erb
-    - app/views/pages/how_it_works.html.erb
     - test/controllers/how_it_works_test.rb
     - test/controllers/packs_controller_test.rb
     - test/controllers/pages_controller_test.rb
@@ -2496,15 +2444,12 @@ app/domains/game:
     violations:
     - privacy
     files:
-    - app/views/pages/how_it_works.html.erb
     - test/domains/game/draw_test.rb
     - test/domains/game/heal_banks_job_test.rb
   "::Game::SetStanding":
     violations:
     - privacy
     files:
-    - app/controllers/concerns/set_album_loading.rb
-    - app/models/set_browser.rb
     - test/domains/game/set_standing_test.rb
     - test/helpers/set_rows_helper_test.rb
   "::Game::SetTier":
@@ -2664,13 +2609,6 @@ app/domains/game:
     - test/domains/game/trade_concurrency_test.rb
     - test/domains/market/alt_signals_test.rb
     - test/support/alt_signal_seeds.rb
-  "::Game::TradeItem::MAX_CARDS_PER_SIDE":
-    violations:
-    - privacy
-    files:
-    - app/controllers/trades_controller.rb
-    - app/helpers/trades_helper.rb
-    - app/views/trades/_edit_side.html.erb
   "::Game::TradeView":
     violations:
     - privacy
@@ -2690,18 +2628,7 @@ app/domains/game:
     violations:
     - privacy
     files:
-    - app/components/player_name_component.rb
-    - app/controllers/brother_invitations_controller.rb
-    - app/controllers/cards_controller.rb
-    - app/controllers/friend_profiles_controller.rb
-    - app/controllers/public_profiles_controller.rb
-    - app/controllers/reports_controller.rb
-    - app/helpers/trades_helper.rb
     - app/models/duel_challenge_sheet.rb
-    - app/views/friends/_collection_link.html.erb
-    - app/views/friends/_friend_row.html.erb
-    - app/views/friends/_public_profile_link.html.erb
-    - app/views/friends/show.html.erb
     - test/domains/game/visibility_test.rb
   "::Game::WeeklyContribution":
     violations:

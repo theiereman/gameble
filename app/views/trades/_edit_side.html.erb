@@ -13,7 +13,7 @@
         <%= render "trades/line", line:, field:, form:, priced: %>
       <% end %>
     <% end %>
-    <%= tag.li class: "trade-card", hidden: lines.size >= Game::TradeItem::MAX_CARDS_PER_SIDE, data: { trade_board_side_target: "addSlot" } do %>
+    <%= tag.li class: "trade-card", hidden: lines.size >= Game::TradeRules.max_cards_per_side, data: { trade_board_side_target: "addSlot" } do %>
       <button type="button" class="trade-add" aria-haspopup="dialog" data-trade-board-side-target="add" data-action="trade-board-side#add">
         <span class="trade-add__plus" aria-hidden="true">+</span>
         <span class="trade-add__label"><%= side == :own ? t("trade_board.add.own") : t("trade_board.add.friend") %></span>

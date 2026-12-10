@@ -14,7 +14,7 @@
       </thead>
       <tbody>
         <% fortune.packs.each do |kind, count| %>
-          <% expectation = Game::LuckOdds.of(kind) %>
+          <% expectation = Game::FortuneScale.expectation(kind) %>
           <tr>
             <th scope="row"><%= t("fortunes.profile.packs.#{kind}") %></th>
             <td><%= number_with_delimiter(count) %></td>

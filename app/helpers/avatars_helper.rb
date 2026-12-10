@@ -10,7 +10,7 @@ module AvatarsHelper
 
   private
     def portrait_of(player)
-      return Game::ActiveAvatar::Portrait.new(avatar: Game::Avatars.default, animated: false) if player.nil?
+      return Game::ActiveAvatar::Portrait.new(avatar: Game::AvatarCatalog.default, animated: false) if player.nil?
 
       preload_avatars([ player ])
       known_portraits.fetch(player.id)
