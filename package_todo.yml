@@ -479,23 +479,6 @@ app/domains/game:
     - test/domains/accounts/delete_player_game_release_test.rb
     - test/models/player_export_test.rb
     - test/system/me_page_test.rb
-  "::Game::CardBacks":
-    violations:
-    - privacy
-    files:
-    - test/controllers/season_allocations_controller_test.rb
-    - test/domains/game/milestone_back_notices_test.rb
-    - test/helpers/card_backs_helper_test.rb
-  "::Game::CardBacks::KEYS":
-    violations:
-    - privacy
-    files:
-    - test/controllers/card_backs_controller_test.rb
-  "::Game::CardBacks::THEME_KEYS":
-    violations:
-    - privacy
-    files:
-    - test/lib/menu_themes_export_test.rb
   "::Game::CustomSet":
     violations:
     - privacy
@@ -823,12 +806,10 @@ app/domains/game:
     - test/domains/game/removal_aftermath_test.rb
     - test/helpers/feed_helper_test.rb
     - test/jobs/live_feed_job_test.rb
-    - test/jobs/live_feed_sale_test.rb
     - test/models/live_stream_test.rb
     - test/support/feed_reactions.rb
     - test/support/feed_scenario.rb
     - test/support/market.rb
-    - test/support/market_feed.rb
     - test/system/booster_test.rb
     - test/system/live_updates_test.rb
   "::Game::FeedEntry::KINDS":
@@ -842,16 +823,6 @@ app/domains/game:
     files:
     - test/controllers/reactions_controller_test.rb
     - test/domains/accounts/delete_player_game_release_test.rb
-    - test/system/feed_reactions_test.rb
-  "::Game::FeedReaction::KINDS":
-    violations:
-    - privacy
-    files:
-    - test/controllers/feeds_controller_test.rb
-    - test/controllers/reactions_controller_test.rb
-    - test/jobs/live_feed_job_test.rb
-    - test/lib/reaction_icons_export_test.rb
-    - test/models/reaction_stream_test.rb
     - test/system/feed_reactions_test.rb
   "::Game::FirstDiscovery":
     violations:
@@ -1146,11 +1117,6 @@ app/domains/game:
     files:
     - test/controllers/bells_controller_test.rb
     - test/domains/game/reaction_notices_test.rb
-  "::Game::SetStanding":
-    violations:
-    - privacy
-    files:
-    - test/helpers/set_rows_helper_test.rb
   "::Game::SetTier":
     violations:
     - privacy
@@ -1229,11 +1195,6 @@ app/domains/game:
     - test/controllers/bells_controller_test.rb
     - test/controllers/trade_seens_controller_test.rb
     - test/controllers/trades_controller_test.rb
-  "::Game::Visibility":
-    violations:
-    - privacy
-    files:
-    - app/models/duel_challenge_sheet.rb
   "::Game::WeeklyContribution":
     violations:
     - privacy

@@ -6,7 +6,7 @@ module Game
     end
 
     def self.call(player, card_id:, card_season_id:, now: Time.current)
-      return [] unless Visibility.open_to_friends?(player)
+      return [] unless ProfileAccess.open_to_friends?(player)
 
       friends = FriendsPresence.call(player, now:).reject { it.state == :private }
       return [] if friends.empty?

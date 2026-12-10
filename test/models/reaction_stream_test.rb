@@ -80,7 +80,7 @@ class ReactionStreamTest < ActiveSupport::TestCase
 
     sent = received
     assert_equal({ "thumb" => "", "heart" => "1", "gg" => "", "wow" => "1", "middle_finger" => "", "poop" => "", "want" => "" },
-      Game::FeedReaction::KINDS.index_with { count_update(sent, it) })
+      Game::ReactionKinds::KINDS.index_with { count_update(sent, it) })
     assert_no_match(/#{@reader.token}|#{@author.token}/, sent.to_html)
   end
 

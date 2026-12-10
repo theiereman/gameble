@@ -10,9 +10,9 @@ module Game
       owner_ids = [ entry.player_id, entry.partner_id ].compact
       owners = Accounts::PlayerDirectory.call.where(id: owner_ids).index_by(&:id)
       listed = if entry.kind == "sale"
-        Visibility.sale_listed?(owners[entry.player_id])
+        ProfileAccess.sale_listed?(owners[entry.player_id])
       else
-        owner_ids.all? { Visibility.visible?(viewer, owners[it], staff_sees_all: false) }
+        owner_ids.all? { ProfileAccess.visible?(viewer, owners[it], staff_sees_all: false) }
       end
       entry if listed
     end

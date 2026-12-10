@@ -16,7 +16,7 @@ module SetAlbumLoading
 
       editions = Game::HeldGames.editions(owner, card_ids: album.members.map(&:last), season:)
       @set = album.set
-      @standing = Game::SetStandings.measured(set_id: album.set.id, held: album.members.count { editions.key?(it.last) },
+      @standing = Game::SetStanding.measured(set_id: album.set.id, held: album.members.count { editions.key?(it.last) },
         total: album.members.size, tiers: album.tiers)
       load_album_slots(album.members, editions, number: season.number, viewing_owner: (owner if own))
     end

@@ -9,7 +9,7 @@ module Catalog
       transaction do
         theme = Theme.create!(key: free_key(tag_keys.first), **names)
         step classify(tag_keys, theme)
-        ThemeNames.reload
+        ThemeName.reload
         step publish_change(ThemeCreated.new(data: { theme_id: theme.id, tag_key: }))
         theme
       end

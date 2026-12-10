@@ -89,7 +89,7 @@ module BellHelper
   end
 
   def bell_wanted_line(wanted)
-    BellLine.new(key: "#{Game::BellKeys.grouped_wanted}:#{wanted.newest_at.utc.iso8601(6)}", path: nil, href: market_path(wanted: "1"),
+    BellLine.new(key: "#{Game::BellReadKeys::GROUPED_WANTED_KEY}:#{wanted.newest_at.utc.iso8601(6)}", path: nil, href: market_path(wanted: "1"),
       sentence: t("shell.bell.market.wanted_grouped", count: wanted.count, card: wanted.card), action: t("shell.bell.see"), read: wanted.seen)
   end
 

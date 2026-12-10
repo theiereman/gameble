@@ -13,7 +13,7 @@ module Game
     end
 
     def self.call(player, progress: nil)
-      active, active_season = CardBacks.active_with_season(player)
+      active, active_season = CardBackCatalog.active_with_season(player)
       unlocks = CardBackUnlock.where(player_id: player.id).pluck(:back, :unlocked_at).to_h
       earned = EarnedSetBacks.rows(player)
       seasons = CardBackSeasons.of(earned)
@@ -32,12 +32,12 @@ module Game
 
     def self.offered_backs
       achievements = Achievements.offered_keys
-      CardBacks::CATALOGUE.reject { it.unlock.kind == :achievement && !achievements.include?(it.unlock.target) }
+      CardBackCatalog::CATALOGUE.reject { it.unlock.kind == :achievement && !achievements.include?(it.unlock.target) }
     end
 
     def self.state(back, active:, unlocked:)
       if back.key == active then :active
-      elsif CardBacks.held_by_everyone?(back) || unlocked.key?(back.key) then :unlocked
+      elsif CardBackCatalog.held_by_everyone?(back) || unlocked.key?(back.key) then :unlocked
       else :locked
       end
     end
@@ -51,7 +51,7 @@ module Game
     end
 
     def self.latest_tiers(earned)
-      earned.group_by { |kind, key, _, _| CardBacks.set_key(kind, key) }.transform_values do |rows|
+      earned.group_by { |kind, key, _, _| CardBackCatalog.set_key(kind, key) }.transform_values do |rows|
         rows.max_by { |_, _, number, tier| [ number, Catalog::TierTable::ALL.index(tier) || -1 ] }.last
       end
     end

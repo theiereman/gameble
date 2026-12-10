@@ -205,7 +205,7 @@ class Game::FeedTest < ActiveSupport::TestCase
     assert_equal [ @other ] * 2, Game::FeedEntries.call(@player, kind: "pull", players: [ @other.id ]).map(&:player)
   end
 
-  test "players keeps Game::Visibility: a private one of them stays hidden" do
+  test "players keeps Game::ProfileAccess: a private one of them stays hidden" do
     add_entries(@other, 2)
     @other.update!(visibility: :private)
 

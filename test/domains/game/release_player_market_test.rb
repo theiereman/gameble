@@ -28,7 +28,7 @@ class Game::ReleasePlayerMarketTest < ActiveSupport::TestCase
   end
 
   test "the sale entries naming the buyer go with the feed entries" do
-    Game::FeedEntry.record_sale(listing_id: @listing.id, buyer_id: @player.id, card_season_id: catalog_card_seasons(:rare_card_one).id, price: 10_000_000,
+    Game::RecordSale.call(listing_id: @listing.id, buyer_id: @player.id, card_season_id: catalog_card_seasons(:rare_card_one).id, price: 10_000_000,
       settings: Game::Market::CurrentSettings.call, at: Time.current)
     assert_equal 1, Game::FeedEntry.where(player_id: @player.id, kind: "sale").count
 

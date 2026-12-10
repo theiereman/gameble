@@ -1,6 +1,6 @@
 require "test_helper"
 
-class Game::VisibilityTest < ActiveSupport::TestCase
+class Game::ProfileAccessTest < ActiveSupport::TestCase
   setup do
     @owner = accounts_players(:player)
     @stranger = Accounts::Player.create!(steam_id: "76561197960390001")
@@ -9,7 +9,7 @@ class Game::VisibilityTest < ActiveSupport::TestCase
     @administrator = accounts_players(:administrator)
   end
 
-  def visible?(viewer, owner = @owner, **options) = Game::Visibility.visible?(viewer, owner, **options)
+  def visible?(viewer, owner = @owner, **options) = Game::ProfileAccess.visible?(viewer, owner, **options)
 
   def befriend(one, other)
     Game::Friendship.create!(low_player_id: [ one.id, other.id ].min, high_player_id: [ one.id, other.id ].max)
@@ -110,18 +110,18 @@ class Game::VisibilityTest < ActiveSupport::TestCase
   end
 
   test "a public or friends-only player is open to friends, a private one is not" do
-    assert Game::Visibility.open_to_friends?(@owner)
+    assert Game::ProfileAccess.open_to_friends?(@owner)
     @owner.visibility_friends_only!
-    assert Game::Visibility.open_to_friends?(@owner)
+    assert Game::ProfileAccess.open_to_friends?(@owner)
     @owner.visibility_private!
-    assert_not Game::Visibility.open_to_friends?(@owner)
+    assert_not Game::ProfileAccess.open_to_friends?(@owner)
   end
 
   test "a banned, deleted or missing player is open to no one" do
     Accounts::DeletePlayer.new.call(player: @friend).value!
 
-    assert_not Game::Visibility.open_to_friends?(accounts_players(:banned))
-    assert_not Game::Visibility.open_to_friends?(@friend.reload)
-    assert_not Game::Visibility.open_to_friends?(nil)
+    assert_not Game::ProfileAccess.open_to_friends?(accounts_players(:banned))
+    assert_not Game::ProfileAccess.open_to_friends?(@friend.reload)
+    assert_not Game::ProfileAccess.open_to_friends?(nil)
   end
 end

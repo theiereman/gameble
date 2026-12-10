@@ -222,7 +222,7 @@ class Game::OpenPackTest < ActiveSupport::TestCase
     pack = create_pack(@player, opened_at: 1.minute.ago)
 
     assert_nil pack.card_back
-    assert_equal Game::CardBacks::STANDARD, pack.card_back_key
+    assert_equal Game::CardBackCatalog::STANDARD, pack.card_back_key
   end
 
   test "replay? is true only for a well-formed key a pack of the player's carries" do

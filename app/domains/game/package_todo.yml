@@ -56,6 +56,7 @@ app/domains/accounts:
     - app/domains/game/test/pioneer_board_test.rb
     - app/domains/game/test/player_state_test.rb
     - app/domains/game/test/practice_duel_test.rb
+    - app/domains/game/test/profile_access_test.rb
     - app/domains/game/test/publish_weekly_verdict_job_test.rb
     - app/domains/game/test/reachable_friends_test.rb
     - app/domains/game/test/receive_season_allocation_races_test.rb
@@ -65,7 +66,6 @@ app/domains/accounts:
     - app/domains/game/test/trade_duel_test.rb
     - app/domains/game/test/trade_suggestions_test.rb
     - app/domains/game/test/trade_test.rb
-    - app/domains/game/test/visibility_test.rb
   "::Accounts::Presence":
     violations:
     - privacy

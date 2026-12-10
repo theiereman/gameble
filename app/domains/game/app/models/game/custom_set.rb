@@ -5,9 +5,6 @@ module Game
     CUSTOM = "custom"
     STEAM_LIBRARY = "steam_library"
 
-    NAME_LIMIT = 40
-    GAMES = (3..50)
-
     has_secure_token :token, length: 24
 
     has_many :games, class_name: "Game::CustomSetGame", inverse_of: :custom_set

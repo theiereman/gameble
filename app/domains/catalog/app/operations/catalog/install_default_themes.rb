@@ -9,7 +9,7 @@ module Catalog
 
         installed = themes.map { |key, default| step install(key, default) }
         step classify(step(validate_tag_keys(dismissed_tags)), nil)
-        ThemeNames.reload
+        ThemeName.reload
         step publish_change(DefaultThemesInstalled.new(data: { theme_ids: installed.map(&:id) }))
         installed
       end

@@ -2,8 +2,6 @@ module Game
   class ShowcaseEntry < ApplicationRecord
     self.table_name = "game_showcase_entries"
 
-    SIZE = 5
-
     RENUMBER_SQL = <<~SQL.squish.freeze
       UPDATE game_showcase_entries SET position = ranked.place, updated_at = :now
         FROM (SELECT id, ROW_NUMBER() OVER (ORDER BY position, id) - 1 AS place

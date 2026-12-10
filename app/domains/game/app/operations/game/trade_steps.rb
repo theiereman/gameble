@@ -11,7 +11,7 @@ module Game
     end
 
     def normalise(side, code, fewest:)
-      return Failure(code) unless side.is_a?(Hash) && side.size.between?(fewest, TradeItem::MAX_CARDS_PER_SIDE)
+      return Failure(code) unless side.is_a?(Hash) && side.size.between?(fewest, TradeRules::MAX_CARDS_PER_SIDE)
 
       lines = side.to_h { |id, quantity| [ integer(id), integer(quantity) ] }
       return Failure(code) unless lines.size == side.size && lines.all? { |id, quantity| id&.positive? && quantity&.between?(1, TradeItem::MAX_QUANTITY) }
@@ -37,8 +37,8 @@ module Game
       fresh_other = current[other.id]
       return Failure(:not_friends) unless fresh_other && !fresh_other.removed? && FriendshipBetween.call(player, fresh_other)
 
-      if !Visibility.open_to_friends?(current[player.id]) then Failure(:own_profile_private)
-      elsif !Visibility.open_to_friends?(fresh_other) then Failure(:friend_profile_private)
+      if !ProfileAccess.open_to_friends?(current[player.id]) then Failure(:own_profile_private)
+      elsif !ProfileAccess.open_to_friends?(fresh_other) then Failure(:friend_profile_private)
       else Success()
       end
     end

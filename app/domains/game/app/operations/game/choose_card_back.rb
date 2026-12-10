@@ -17,12 +17,12 @@ module Game
     private
 
     def known(key)
-      back = CardBacks.find(key)
+      back = CardBackCatalog.find(key)
       back ? Success(back) : Failure(:unknown_back)
     end
 
     def unlocked(player, back)
-      return Success() if CardBacks.held_by_everyone?(back)
+      return Success() if CardBackCatalog.held_by_everyone?(back)
 
       CardBackUnlock.exists?(player_id: player.id, back: back.key) ? Success() : Failure(:back_locked)
     end

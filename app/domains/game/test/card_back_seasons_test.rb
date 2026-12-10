@@ -48,7 +48,7 @@ class Game::CardBackSeasonsTest < ActiveSupport::TestCase
 
     assert choose(1).success?
     assert_equal [ BACK, 1 ], stored
-    assert_equal [ BACK, 1 ], Game::CardBacks.active_with_season(@player)
+    assert_equal [ BACK, 1 ], Game::CardBackCatalog.active_with_season(@player)
   end
 
   test "choosing it without a season stores the latest one" do

@@ -14,10 +14,10 @@ module Game
     private
 
     def known(key)
-      back = CardBacks.find(key)
+      back = CardBackCatalog.find(key)
       return Failure(:unknown_back) unless back
 
-      CardBacks.held_by_everyone?(back) ? Failure(:already_unlocked) : Success(back)
+      CardBackCatalog.held_by_everyone?(back) ? Failure(:already_unlocked) : Success(back)
     end
 
     def unlock(player, back)

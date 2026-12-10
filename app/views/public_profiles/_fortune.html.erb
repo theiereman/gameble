@@ -16,7 +16,7 @@
       <div class="fortune__verdict">
         <p class="<%= class_names("fortune-index", fortune_index_tone(fortune.index)) %>">
           <span class="fortune-index__value"><%= fortune_index_text(fortune.index) %></span>
-          <span class="fortune-index__scale"><%= t("fortunes.scale", limit: Game::FortuneScale.limit) %></span>
+          <span class="fortune-index__scale"><%= t("fortunes.scale", limit: Game::FortuneScale::LIMIT) %></span>
         </p>
         <div class="fortune__words">
           <% if fortune.shareable? %>

@@ -10,11 +10,11 @@ module Game
       EVENTS = PLAYERS.keys.freeze
 
       def self.call(event)
-        Goal.drop_reached(NamedPlayers.of(event, PLAYERS))
+        DropReachedGoals.call(NamedPlayers.of(event, PLAYERS))
       end
 
       def self.removed(aftermath)
-        Goal.drop_reached(aftermath.finished_player_ids)
+        DropReachedGoals.call(aftermath.finished_player_ids)
       end
     end
   end

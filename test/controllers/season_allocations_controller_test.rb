@@ -68,7 +68,7 @@ class SeasonAllocationsControllerTest < ActionDispatch::IntegrationTest
   test "the screen shows the card backs earned in the ended season, each with its picture, name, condition and date, and names no id" do
     Catalog::Season.find_by!(number: 1).update!(published_at: 10.days.ago)
     @season.update!(published_at: 1.hour.ago)
-    Game::CardBackUnlock.record(@player.id, Game::CardBacks.set_key("theme", "horror"), 3.days.ago)
+    Game::CardBackUnlock.record(@player.id, Game::CardBackCatalog.set_key("theme", "horror"), 3.days.ago)
     Game::CardBackUnlock.record(@player.id, "centurion", 20.days.ago)
     sign_in(@player)
 

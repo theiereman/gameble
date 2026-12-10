@@ -34,7 +34,7 @@ module Game
     end
 
     def card_back_key
-      card_back || CardBacks::STANDARD
+      card_back || CardBackCatalog::STANDARD
     end
   end
 end

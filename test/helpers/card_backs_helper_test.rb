@@ -2,7 +2,7 @@ require "test_helper"
 
 class CardBacksHelperTest < ActionView::TestCase
   def row(key, state: :unlocked, unlocked_at: nil, seasons: [], tier: nil, progress: nil, season: nil)
-    back = Game::CardBacks.find(key)
+    back = Game::CardBackCatalog.find(key)
     Game::CardBackShelf::Row.new(back:, state:, season:, seasons:, unlocked_at:, tier:, progress:, group: :base)
   end
 
@@ -75,10 +75,10 @@ class CardBacksHelperTest < ActionView::TestCase
   end
 
   test "equipping is announced with the season mark the back wears" do
-    back = Game::CardBacks.find("set-theme-roguelike")
+    back = Game::CardBackCatalog.find("set-theme-roguelike")
 
     I18n.with_locale(:fr) do
-      assert_equal "Dos équipé. « Centurion » apparaîtra sur vos cartes face cachée.", card_back_equipped(Game::CardBacks.find("centurion"), nil)
+      assert_equal "Dos équipé. « Centurion » apparaîtra sur vos cartes face cachée.", card_back_equipped(Game::CardBackCatalog.find("centurion"), nil)
       assert_equal "Dos équipé. « Roguelike », marque de la saison 1, apparaîtra sur vos cartes face cachée.", card_back_equipped(back, 1)
       assert_equal "Équiper Roguelike avec la marque de la saison 1", card_back_season_label(back, 1)
     end

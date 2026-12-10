@@ -103,7 +103,7 @@ module Game
       rows.map do |token, kind, season_id, card_back, card_back_season, available_at, opened_at, reveal_mode, card_season_ids|
         unopened = opened_at.nil?
         PackRow.new(token:, kind:, season_number: numbers[season_id], available_at:, opened_at:, reveal_mode: unopened ? nil : reveal_mode,
-          card_back: unopened ? nil : card_back || CardBacks::STANDARD, card_back_season: unopened ? nil : card_back_season,
+          card_back: unopened ? nil : card_back || CardBackCatalog::STANDARD, card_back_season: unopened ? nil : card_back_season,
           card_season_ids: unopened ? [] : card_season_ids)
       end
     end
@@ -120,7 +120,7 @@ module Game
     def self.card_backs(player)
       unlocks = CardBackUnlock.where(player_id: player.id).order(:unlocked_at, :back)
         .pluck(:back, :unlocked_at).map { |back, unlocked_at| BackUnlock.new(back:, unlocked_at:) }
-      active, active_season = CardBacks.active_with_season(player)
+      active, active_season = CardBackCatalog.active_with_season(player)
       CardBackChoice.new(active:, active_season:, unlocks:)
     end
 

@@ -32,10 +32,6 @@ module Accounts
       where(role: :player).in_good_standing.where("GREATEST(last_seen_at, updated_at) < ?", now - IDLE_PERIOD)
     }
 
-    def self.acting_staff?(player)
-      player.is_a?(Player) && player.persisted? && player.staff? && !player.removed?
-    end
-
     def bot? = bot_of_id.present?
 
     def banned?

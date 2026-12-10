@@ -57,7 +57,7 @@ module Game
       Achievement.new(:reactions_500, :reactions_given, 500),
       Achievement.new(:self_assessment, :reactions_to_own_posts, 1),
       Achievement.new(:viral_memo, :most_reactions_on_a_post, 10),
-      Achievement.new(:showcase_full, :showcase_cards, ShowcaseEntry::SIZE),
+      Achievement.new(:showcase_full, :showcase_cards, ChosenShowcase::SIZE),
       Achievement.new(:everything_must_go, :showcase_cleared_after_full, 1),
       Achievement.new(:entrusted_100, :cards_entrusted, 100),
       Achievement.new(:entrusted_1000, :cards_entrusted, 1_000),

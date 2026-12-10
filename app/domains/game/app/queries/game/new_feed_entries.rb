@@ -24,8 +24,8 @@ module Game
       entries.filter_map do |entry|
         player = players[entry.player_id]
         partner = players[entry.partner_id]
-        next unless entry.kind == "sale" ? Visibility.sale_listed?(player) : Visibility.visible?(nil, player)
-        next if entry.partner_id && !Visibility.visible?(nil, partner)
+        next unless entry.kind == "sale" ? ProfileAccess.sale_listed?(player) : ProfileAccess.visible?(nil, player)
+        next if entry.partner_id && !ProfileAccess.visible?(nil, partner)
 
         FeedEntries::Entry.new(entry:, player:, partner:, filler: false)
       end

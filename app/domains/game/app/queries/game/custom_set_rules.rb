@@ -1,7 +1,10 @@
 module Game
   module CustomSetRules
-    def self.games = CustomSet::GAMES
+    GAMES = (3..50)
+    NAME_LIMIT = 40
 
-    def self.name_limit = CustomSet::NAME_LIMIT
+    def self.games = GAMES
+
+    def self.name_limit = NAME_LIMIT
   end
 end

@@ -99,7 +99,6 @@ app/domains/game:
     - privacy
     files:
     - app/domains/market/test/cards_to_order_test.rb
-    - app/domains/market/test/close_auction_events_test.rb
     - app/domains/market/test/order_notices_test.rb
     - app/domains/market/test/refresh_wanted_job_test.rb
     - app/domains/market/test/wanted_notices_test.rb

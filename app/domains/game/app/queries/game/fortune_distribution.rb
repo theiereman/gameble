@@ -6,7 +6,7 @@ module Game
 
     HEAT_CEILINGS = { cold: 0.12, cool: 0.5, warm: 0.8 }.freeze
 
-    BAND_SQL = "ROUND((#{FortuneIndex::LIMIT} * TANH(game_fortunes.z_score / 2) + #{FortuneIndex::LIMIT}) * #{BANDS - 1} / #{2 * FortuneIndex::LIMIT})::integer".freeze
+    BAND_SQL = "ROUND((#{FortuneScale::LIMIT} * TANH(game_fortunes.z_score / 2) + #{FortuneScale::LIMIT}) * #{BANDS - 1} / #{2 * FortuneScale::LIMIT})::integer".freeze
 
     Column = Data.define(:level, :heat)
 
@@ -25,9 +25,9 @@ module Game
       Result.new(counts: Rails.cache.fetch(key, expires_in: CACHE_LIFETIME) { read(period, now) })
     end
 
-    def self.band_of(index) = ((index + FortuneIndex::LIMIT) * (BANDS - 1) / (2.0 * FortuneIndex::LIMIT)).round
+    def self.band_of(index) = ((index + FortuneScale::LIMIT) * (BANDS - 1) / (2.0 * FortuneScale::LIMIT)).round
 
-    def self.index_of(band) = ((band * 2.0 * FortuneIndex::LIMIT / (BANDS - 1)) - FortuneIndex::LIMIT).round
+    def self.index_of(band) = ((band * 2.0 * FortuneScale::LIMIT / (BANDS - 1)) - FortuneScale::LIMIT).round
 
     def self.column(count, peak)
       share = peak.positive? ? count.fdiv(peak) : 0.0

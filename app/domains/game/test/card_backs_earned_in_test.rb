@@ -18,17 +18,17 @@ class Game::CardBacksEarnedInTest < ActiveSupport::TestCase
 
   test "the backs unlocked during the season come in unlock order, with their unlock time" do
     Game::CardBackUnlock.record(@player.id, "centurion", 3.days.ago)
-    Game::CardBackUnlock.record(@player.id, Game::CardBacks.set_key("theme", "horror"), 5.days.ago)
+    Game::CardBackUnlock.record(@player.id, Game::CardBackCatalog.set_key("theme", "horror"), 5.days.ago)
 
     earned = Game::CardBacksEarnedIn.call(@player, @first, before: @second.published_at)
 
-    assert_equal [ Game::CardBacks.set_key("theme", "horror"), "centurion" ], earned.map { it.back.key }
+    assert_equal [ Game::CardBackCatalog.set_key("theme", "horror"), "centurion" ], earned.map { it.back.key }
     assert_in_delta 5.days.ago, earned.first.unlocked_at, 5
   end
 
   test "a back unlocked before the season began or after it ended is left out" do
     Game::CardBackUnlock.record(@player.id, "centurion", 20.days.ago)
-    Game::CardBackUnlock.record(@player.id, Game::CardBacks.set_key("theme", "horror"), 30.minutes.ago)
+    Game::CardBackUnlock.record(@player.id, Game::CardBackCatalog.set_key("theme", "horror"), 30.minutes.ago)
 
     assert_empty earned_keys
   end

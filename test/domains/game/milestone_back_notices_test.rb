@@ -14,8 +14,8 @@ class Game::MilestoneBackNoticesTest < ActiveSupport::TestCase
     "abuse_of_dominant_position" => "duelliste"
   }.each do |achievement, back|
     test "the achievement #{achievement} names #{back} in the catalogue and tells its player in play, not from the backfill" do
-      assert_equal [ :achievement, achievement ], Game::CardBacks.find(back).unlock.to_h.values_at(:kind, :target)
-      assert_equal back, Game::CardBacks.for_achievement(achievement).key
+      assert_equal [ :achievement, achievement ], Game::CardBackCatalog.find(back).unlock.to_h.values_at(:kind, :target)
+      assert_equal back, Game::CardBackCatalog.for_achievement(achievement).key
 
       assert_enqueued_with(job: PlayerStreamJob, args: [ [ { player_id: @player.id, card_back: back } ] ]) do
         Game::UnlockCardBack.new.call(player: @player, back:).value!

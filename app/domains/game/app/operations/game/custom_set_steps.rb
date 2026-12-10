@@ -6,7 +6,7 @@ module Game
       name = VisibleName.call(name)
       if name.empty?
         Failure(:name_required)
-      elsif name.length > CustomSet::NAME_LIMIT
+      elsif name.length > CustomSetRules::NAME_LIMIT
         Failure(:name_too_long)
       else
         Success(name)
@@ -15,9 +15,9 @@ module Game
 
     def games_in_range(card_ids)
       card_ids = Array(card_ids).uniq
-      if card_ids.size < CustomSet::GAMES.min
+      if card_ids.size < CustomSetRules::GAMES.min
         Failure(:too_few_games)
-      elsif card_ids.size > CustomSet::GAMES.max
+      elsif card_ids.size > CustomSetRules::GAMES.max
         Failure(:too_many_games)
       else
         Success(card_ids)

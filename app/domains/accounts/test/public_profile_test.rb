@@ -1,7 +1,7 @@
 require "test_helper"
 
 # Accounts::PublicProfile: the code naming a player without a persona
-# name. Whose profile may be shown is Game::Visibility's question.
+# name. Whose profile may be shown is Game::ProfileAccess's question.
 class Accounts::PublicProfileTest < ActiveSupport::TestCase
   test "the code is the first six Crockford base32 characters of the token's SHA-256" do
     token = "8fRbREJutTNEvhJdRHHihZ78"

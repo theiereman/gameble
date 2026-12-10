@@ -23,7 +23,7 @@ class Game::Market::CloseAuctionEventsTest < ActiveSupport::TestCase
   test "goals hear the sale for the winner only, achievements for the seller and the winner" do
     dropped = []
     achieved = []
-    stub_singleton(Game::Goal, :drop_reached, ->(ids) { dropped << ids }) do
+    stub_singleton(Game::DropReachedGoals, :call, ->(ids) { dropped << ids }) do
       stub_singleton(Game::GrantAchievementsJob, :perform_later, ->(id) { achieved << id }) do
         market_core_handler(:goals).call(sold_event)
         market_core_handler(:achievements).call(sold_event)

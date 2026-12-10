@@ -10,7 +10,7 @@ module Game
       def total = counts.values.sum
     end
 
-    NONE = Summary.new(counts: FeedReaction::KINDS.index_with { 0 }.freeze, mine: nil, names: FeedReaction::KINDS.index_with { [].freeze }.freeze)
+    NONE = Summary.new(counts: ReactionKinds::KINDS.index_with { 0 }.freeze, mine: nil, names: ReactionKinds::KINDS.index_with { [].freeze }.freeze)
 
     def self.call(entry_ids, viewer: nil)
       return {} if entry_ids.empty?
