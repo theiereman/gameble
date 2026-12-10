@@ -4,7 +4,7 @@
   <h1><%= t(".heading") %></h1>
 
   <%= render PanelComponent.new(tag: :p) do %>
-    <%= t(".intro") %>
+    <%= t(".intro.#{@report.kind}") %>
   <% end %>
 
   <%= form_with url: back_office_duels_path, method: :get, class: "ledger-search" do %>
@@ -19,7 +19,10 @@
       <% if figures.finished.zero? %>
         <%= render PanelComponent.new(tag: :p, quiet: true, data: { duel_empty: scope }) do %><%= t(".#{scope}.empty") %><% end %>
       <% else %>
-        <%= render "back_office/duels/figures", scope:, figures: %>
+        <%= render "back_office/duels/#{@report.kind}_figures", scope:, figures: %>
+      <% end %>
+      <% if scope == :live && @report.regulars %>
+        <p data-duel-regulars><%= t(".live.regulars", players: @report.regulars, duels: Game::DuelBalance::REGULAR_DUELS) %></p>
       <% end %>
     </section>
   <% end %>

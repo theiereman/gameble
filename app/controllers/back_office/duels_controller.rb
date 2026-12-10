@@ -4,7 +4,7 @@ module BackOffice
       authorize [ :back_office, :duels ], :show?
       @versions = Game::DuelBalance.versions
       version = Integer(params[:version], exception: false)
-      @version = @versions.include?(version) ? version : Game::ShootingRules.version
+      @version = @versions.include?(version) ? version : @versions.first
       @report = Game::DuelBalance.call(@version)
     end
   end

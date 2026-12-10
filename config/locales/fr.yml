@@ -884,21 +884,28 @@ fr:
       show:
         columns:
           absence_losses: "Perdus par absence"
+          bot_wins: "Gagnés par le joueur"
           draws: "Égalités"
+          empty_turns: "Tours vides"
           finished: "Duels terminés"
           first_shooter_wins: "Victoires du premier tireur"
           ko: "Finis par un KO"
           long_shots: "Tirs longs réussis"
+          mean_gap: "Écart moyen"
+          mean_score: "Score moyen"
           own_riposte_ko: "Finis par la propre riposte du perdant"
           passed_turns: "Tours passés par duel"
           shots_per_duel: "Tirs par duel"
           staked: "Avec mise"
         heading: "Comment se jouent les duels"
-        intro: "Les duels terminés d'une version des règles. Chaque part est calculée sur les duels terminés ; un tir long a moins de 30 % de chances de toucher."
+        intro:
+          lanes: "Les duels terminés d'une version des règles. Le score moyen et l'écart moyen portent sur les duels terminés aux points ; un tour vide est un joueur qui n'a rien posé ni confirmé à un tour révélé."
+          shooting: "Les duels terminés d'une version des règles. Chaque part est calculée sur les duels terminés ; un tir long a moins de 30 % de chances de toucher."
         live:
           caption: "Duels contre des joueurs, en direct ou en différé"
           empty: "Aucun duel contre un joueur n'est terminé sous ces règles."
           heading: "Duels contre des joueurs"
+          regulars: "Joueurs avec %{duels} duels terminés contre des joueurs : %{players}."
         long_shots_value: "%{landed} sur %{total}"
         pairs:
           heading: "Capsules par paire d'amis"

@@ -438,21 +438,28 @@ en:
       show:
         columns:
           absence_losses: "Lost by absence"
+          bot_wins: "Won by the player"
           draws: "Draws"
+          empty_turns: "Empty turns"
           finished: "Duels finished"
           first_shooter_wins: "First shooter wins"
           ko: "Ended by a KO"
           long_shots: "Long shots landed"
+          mean_gap: "Mean gap"
+          mean_score: "Mean score"
           own_riposte_ko: "Ended by the loser's own riposte"
           passed_turns: "Passed turns per duel"
           shots_per_duel: "Shots per duel"
           staked: "Staked"
         heading: "How duels play"
-        intro: "The finished duels of one rules version. Every share is of the duels finished; a long shot is one under 30 % to land."
+        intro:
+          lanes: "The finished duels of one rules version. The mean score and the mean gap are of the duels ended on points; an empty turn is a seat that placed nothing and confirmed nothing on a revealed turn."
+          shooting: "The finished duels of one rules version. Every share is of the duels finished; a long shot is one under 30 % to land."
         live:
           caption: "Duels against players, live or deferred"
           empty: "No duel against a player has finished under these rules."
           heading: "Duels against players"
+          regulars: "Players with %{duels} finished duels against players: %{players}."
         long_shots_value: "%{landed} of %{total}"
         pairs:
           heading: "Capsules per friend pair"

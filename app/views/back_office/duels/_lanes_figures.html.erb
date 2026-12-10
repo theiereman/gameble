@@ -1,0 +1,26 @@
+<%# locals: (scope:, figures:) %>
+<% played = figures.finished %>
+<% last_column = scope == :practice ? :bot_wins : :staked %>
+<div class="ledger-scroll">
+  <table class="ledger">
+    <caption class="visually-hidden"><%= t("back_office.duels.show.#{scope}.caption") %></caption>
+    <thead>
+      <tr>
+        <% [ :finished, :draws, :mean_score, :mean_gap, :empty_turns, :absence_losses, last_column ].each do |column| %>
+          <th scope="col"><%= t("back_office.duels.show.columns.#{column}") %></th>
+        <% end %>
+      </tr>
+    </thead>
+    <tbody>
+      <tr data-duel-figures="<%= scope %>">
+        <td data-duel-figure="finished"><%= played %></td>
+        <td data-duel-figure="draws"><%= duel_share(figures.draws, played) %></td>
+        <td data-duel-figure="mean_score"><%= duel_average(figures.points_scored, 2 * figures.on_points) %></td>
+        <td data-duel-figure="mean_gap"><%= duel_average(figures.points_gap, figures.on_points) %></td>
+        <td data-duel-figure="empty_turns"><%= duel_share(figures.empty_turns, figures.seat_turns) %></td>
+        <td data-duel-figure="absence_losses"><%= duel_share(figures.absence_losses, played) %></td>
+        <td data-duel-figure="<%= last_column %>"><%= duel_share(scope == :practice ? figures.challenger_wins : figures.staked, played) %></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
