@@ -55,7 +55,9 @@ describe("the roadmap editor on the server's markup", () => {
     expect(story.contains(document.activeElement)).toBe(true)
 
     vi.advanceTimersByTime(1000)
-    expect(previews).toHaveBeenCalledExactlyOnceWith(document.querySelector("[data-roadmap-editor-target=previewButton]"))
+    expect(previews).toHaveBeenCalledExactlyOnceWith(
+      document.querySelector("[data-roadmap-editor-target=previewButton]"),
+    )
   })
 
   it("moves a milestone up to the top, where moving up is refused and the focus goes to moving down", async () => {
