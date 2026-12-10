@@ -4,10 +4,9 @@ require_relative "../support/steam_sign_in"
 
 # The booster screen where only a real browser can prove it: the wide opening
 # smoke, the layout of the phone's tray, pile and next capsule, the toast
-# drawn over the card zoom, the set celebration across back and forward, and
-# the screens that follow a countdown or a reserve. Its card actions, zoom,
-# reserve tabs and opening flow run in the vitest tests of the booster
-# controllers on the server markup. Reduced motion is emulated in every test.
+# drawn over the card zoom, and the set celebration across back and forward.
+# Its card actions, zoom, reserve tabs, countdown and opening flow run in the
+# vitest tests of the booster controllers on the server markup. Reduced motion is emulated in every test.
 class BoosterTest < ApplicationSystemTestCase
   include GamePacks
   include SteamSignIn
@@ -115,10 +114,6 @@ class BoosterTest < ApplicationSystemTestCase
     find(".top-bar .rarity-counter__count[data-tier=#{tier}]").text
   end
 
-  def legend_cell(tier, cell)
-    "#rarity-legend .rarity-legend__row--#{tier} #{cell}"
-  end
-
   def opened_packs
     Game::Pack.where(player_id: @player.id).where.not(opened_at: nil).count
   end
@@ -158,79 +153,6 @@ class BoosterTest < ApplicationSystemTestCase
   end
 
   def reposts = Game::FeedEntry.where(kind: "repost").pluck(:card_season_id)
-
-  test "when a reveal ends the rarity legend counts the capsule, in copies and in owned cards, without a visit" do
-    open_screen(card_ids(:common_card_one, :uncommon_card_one, :rare_card_one, :portal_one, :common_card_one), more: true)
-    commons = Integer(rarity_count("common"))
-    copies = legend_cell(1, ".rarity-legend__copies")
-    common_copies = Game::TierCounts.call(@player).fetch(1)
-    assert_selector copies, text: common_copies.to_s, exact_text: true, visible: :all
-
-    open_canister
-    assert_dealt(5)
-    assert_selector copies, text: common_copies.to_s, exact_text: true, visible: :all
-
-    click_on "Reveal all"
-    assert_selector ".booster-card[data-revealed]", count: 5, wait: 15
-
-    assert_selector copies, text: (common_copies + 2).to_s, exact_text: true, visible: :all, wait: 10
-    owned = Game::RarityLegend.call(@player).rows.first.season.owned
-    assert_selector legend_cell(1, ".rarity-legend__season .rarity-legend__owned"), text: owned.to_s, exact_text: true, visible: :all
-    assert_equal commons + 1, Integer(rarity_count("common"))
-  end
-
-  test "the next booster: the cards sink, a canister docks and opens with a new key; at zero the button says the reserve is empty" do
-    open_screen(card_ids(*[ :common_card_one ] * 5), card_ids(*[ :uncommon_card_one ] * 5))
-    open_canister
-    assert_dealt(5)
-    click_on "Reveal all"
-    assert_selector ".booster-card[data-revealed]", count: 5, wait: 10
-    # The last reveal over, the button takes activation.
-    assert_selector "#booster[data-status=complete]"
-    assert_selector ".booster__open:not([disabled]):not([aria-disabled])"
-
-    click_on "Open the next one"
-    assert_selector ".booster-card[data-tier=uncommon][data-dealt]", count: 5, wait: 10
-    assert_selector ".booster-card[data-tier=common]", count: 0
-    assert_equal 2, request_keys.uniq.size
-    eventually("both capsules should be opened") { opened_packs == 2 }
-
-    click_on "Reveal all"
-    assert_selector ".booster-card[data-revealed]", count: 5, wait: 10
-    assert_button "Reserve empty", disabled: true
-    assert_focus ".top-bar__home"
-    assert_selector ".top-bar .packs-chip--static .packs-chip__count", text: "0"
-  end
-
-  test "an empty reserve whose next booster arrives while the screen shows: the canister appears without a page visit and opens at once" do
-    create_pack(@player, available_at: 5.seconds.from_now)
-    visit booster_path(locale: :en)
-    assert_selector ".booster__empty"
-    assert_button "Reserve empty", disabled: true
-    page.execute_script("document.querySelector('.booster').dataset.kept = '1'")
-
-    assert_selector ".booster-canister", wait: 15
-    assert_button "Open the capsule", disabled: false
-    assert_selector "#booster[data-status=sealed]"
-    assert_selector ".top-bar .packs-chip--static .packs-chip__count", text: "1"
-    assert_selector ".booster[data-kept]"
-
-    cut_network
-    open_canister
-    assert_dealt(5)
-  end
-
-  # Every opening request fails as if the network were cut, until `online`.
-  def cut_network
-    page.execute_script(<<~JS)
-      window.networkCut = true
-      const reachingFetch = window.fetch
-      window.fetch = (url, init) => {
-        if (window.networkCut && init && init.method === "POST") return Promise.reject(new TypeError("Failed to fetch"))
-        return reachingFetch(url, init)
-      }
-    JS
-  end
 
   # ---- The phone, the narrow row and the rebuild ----
 

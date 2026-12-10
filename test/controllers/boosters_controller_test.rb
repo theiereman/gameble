@@ -531,6 +531,27 @@ class BoostersControllerTest < ActionDispatch::IntegrationTest
     assert_html_fixture "booster_held", "template[data-booster-target=held]", html: response.parsed_body.dig("held", "standard")
   end
 
+  test "a capsule of the next standard pack is captured for the browser tests" do
+    travel_to Time.utc(2026, 10, 6, 14, 22)
+    create_pack(@player, cards: [ catalog_card_seasons(:uncommon_card_one).id ] * 5, available_at: 2.minutes.ago)
+    sign_in(@player)
+
+    get booster_path(locale: :en, format: :json)
+
+    assert_html_fixture "booster_held_uncommons", "template[data-booster-target=held]", html: response.parsed_body.dig("held", "standard")
+  end
+
+  test "an empty reserve with a booster on its way is captured for the browser tests" do
+    travel_to Time.utc(2026, 10, 6, 14, 22)
+    create_pack(@player, available_at: 5.seconds.from_now)
+    sign_in(@player)
+
+    get booster_path(locale: :en)
+
+    assert_select "#{ROOT} template[data-booster-target=bank][data-available='0'][data-next-available-at]"
+    assert_html_fixture "booster_page_waiting", ROOT
+  end
+
   test "an empty reserve or a capsule of an earlier season holds nothing" do
     create_pack(@player, available_at: 1.hour.from_now)
     sign_in(@player)

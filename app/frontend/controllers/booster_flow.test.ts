@@ -1,6 +1,11 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from "vitest"
+import heldHtml from "../../../test/frontend_fixtures/booster_held.html?raw"
+import uncommonsHtml from "../../../test/frontend_fixtures/booster_held_uncommons.html?raw"
 import pageHtml from "../../../test/frontend_fixtures/booster_page.html?raw"
+import waitingHtml from "../../../test/frontend_fixtures/booster_page_waiting.html?raw"
+import { heldFromHtml } from "../lib/booster_held_markup"
+import { onGameble } from "../lib/events"
 import { serverTemplate, templateMarkup } from "../lib/server_html"
 import {
   activateCanister,
@@ -21,6 +26,38 @@ const status = () => document.querySelector("#booster")?.getAttribute("data-stat
 const reason = () => document.querySelector<HTMLElement>(".booster__reason")!
 const openingRequests = (calls: Request[]) => calls.filter((call) => new URL(call.url).pathname === "/en/packs")
 const keyOf = (call: Request) => call.headers.get("Idempotency-Key")
+
+const bankAnswer = (available: number, held: string | null) => ({
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({
+    bank: {
+      available,
+      special: 0,
+      openable: available,
+      reserveFull: false,
+      nextSpecialKind: null,
+      nextAvailableAt: null,
+      serverTime: new Date().toISOString(),
+      nextPackSize: 5,
+      nextSpecialSize: null,
+    },
+    held: { standard: held, special: null },
+  }),
+})
+const secondCapsule = uncommonsHtml.replaceAll("TOKEN", "SECOND")
+// What the server answers a held capsule's opening with, the next capsule to hold included.
+const openingAnswer = (opened: string, available: number, next: string | null) => ({
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({
+    ...heldFromHtml(opened),
+    bank: { available, special: 0, openable: available, reserveFull: false, nextSpecialKind: null },
+    serverTime: new Date().toISOString(),
+    setTiers: [],
+    goalsReached: [],
+    next,
+  }),
+})
+const dealt = (tier: string) => document.querySelectorAll(`.booster-card[data-tier=${tier}][data-dealt]`)
 
 const toasts: CustomEvent[] = []
 const collect = (event: Event) => toasts.push(event as CustomEvent)
@@ -43,6 +80,8 @@ describe("the booster screen's opening flow on the server markup", () => {
     await openBooster()
     await reveal(1)
     expect(announcements().at(-1)).toBe("Card 1: Tin Soldier — 2024. Common.")
+    const revealing: boolean[] = []
+    const stopListening = onGameble("gameble:opening-revealing", (detail) => revealing.push(detail.revealing))
 
     revealAll().click()
     await vi.advanceTimersByTimeAsync(10)
@@ -57,6 +96,8 @@ describe("the booster screen's opening flow on the server markup", () => {
     expect(status()).toBe("complete")
     expect(document.activeElement).toBe(open())
     expect(open().textContent).toContain("Open the next one")
+    expect(revealing.at(-1)).toBe(false)
+    stopListening()
   })
 
   it("with the network cut, a held capsule deals and reveals its cards and is confirmed once the network returns", async () => {
@@ -150,5 +191,59 @@ describe("the booster screen's opening flow on the server markup", () => {
     expect(sent).toHaveLength(2)
     expect(keyOf(sent[0])).toBeTruthy()
     expect(keyOf(sent[1])).toBe(keyOf(sent[0]))
+  })
+
+  it("docks the next capsule under a new key, and says the reserve is empty at zero", async () => {
+    const { calls } = await openBooster({
+      "POST /en/packs": (request) =>
+        new URL(request.url).searchParams.get("pack") === "SECOND"
+          ? openingAnswer(secondCapsule, 0, null)
+          : openingAnswer(heldHtml, 1, secondCapsule),
+    })
+    await settle(10)
+    revealAll().click()
+    await settle(60000)
+    expect(status()).toBe("complete")
+    expect(open().disabled).toBe(false)
+
+    open().click()
+    await settle()
+
+    expect(dealt("uncommon")).toHaveLength(5)
+    expect(dealt("common")).toHaveLength(0)
+    expect(new Set(openingRequests(calls).map(keyOf)).size).toBe(2)
+
+    revealAll().click()
+    await settle(60000)
+
+    expect(open().textContent).toContain("Reserve empty")
+    expect(open().disabled).toBe(true)
+  })
+
+  it("brings the canister once the countdown ends, without a visit, and opens it with the network cut", async () => {
+    const now = Date.now()
+    const waiting = waitingHtml
+      .replace('data-next-available-at="TIME"', `data-next-available-at="${new Date(now + 5000).toISOString()}"`)
+      .replace('data-server-time="TIME"', `data-server-time="${new Date(now).toISOString()}"`)
+    const { turbo } = await mountBooster(
+      {
+        "GET /en/booster.json": () => bankAnswer(1, uncommonsHtml),
+        "POST /en/packs": () => {
+          throw new TypeError("Failed to fetch")
+        },
+      },
+      waiting,
+    )
+    expect(document.querySelector<HTMLElement>(".booster__empty")?.hidden).toBe(false)
+    expect(open().disabled).toBe(true)
+
+    await settle(7000)
+
+    expect(status()).toBe("sealed")
+    expect(open().textContent).toContain("Open the capsule")
+    expect(turbo.visit).not.toHaveBeenCalled()
+    activateCanister()
+    await settle()
+    expect(dealt("uncommon")).toHaveLength(5)
   })
 })
