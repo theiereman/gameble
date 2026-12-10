@@ -59,7 +59,6 @@ module Game
 
     def end_lanes_duel(duel, seats, removed)
       winner = DuelRules.other(removed)
-      step settle_seum(duel, seats, winner)
       finish(duel, seats, ending: :removed, winner:, attributes: { move_number: next_move(duel), move_deadline_at: nil })
     end
   end

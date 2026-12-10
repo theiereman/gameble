@@ -32,7 +32,6 @@ module Game
         step overdue(duel, seats, :forfeit)
         roles = DuelClock.new(duel, seats.values).forfeiting_roles(Time.current)
         winner = DuelRules.for(duel.rules_version).lose(duel.revealed_board, roles, :absence).result
-        step settle_seum(duel, seats, winner)
         step finish(duel, seats, ending: :absence, winner:, attributes: { move_number: next_move(duel), move_deadline_at: nil })
         duel
       end
