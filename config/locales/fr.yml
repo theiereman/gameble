@@ -914,6 +914,25 @@ fr:
           caption: "Duels d'entraînement contre le bot"
           empty: "Aucun duel d'entraînement n'est terminé sous ces règles."
           heading: "Duels d'entraînement"
+        styles:
+          bands:
+            balanced: "Équilibrés"
+            leaning_strikers: "Plutôt attaquants"
+            leaning_walls: "Plutôt murs"
+            strikers: "Attaquants"
+            walls: "Murs"
+          captions:
+            defence: "Style selon la DEF moyenne par carte"
+            size: "Style selon la taille du deck"
+          duels: "Duels"
+          empty: "Aucun duel contre un joueur ne s'est terminé aux points sous ces règles."
+          heading: "Styles de deck"
+          intro: "Le taux de victoire de chaque ligne contre chaque autre style, avec le nombre de duels derrière, sur les duels contre des joueurs terminés aux points. Un nul n'est pas une victoire, et un duel entre deux decks d'un même style est écarté."
+          overall: "Contre les autres"
+          size:
+            one: "%{count} carte"
+            other: "%{count} cartes"
+            zero: "%{count} carte"
         version_label: "Version des règles"
         version_submit: "Afficher"
     feedbacks:

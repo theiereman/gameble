@@ -468,6 +468,24 @@ en:
           caption: "Practice duels against the bot"
           empty: "No practice duel has finished under these rules."
           heading: "Practice duels"
+        styles:
+          bands:
+            balanced: "Balanced"
+            leaning_strikers: "Leaning strikers"
+            leaning_walls: "Leaning walls"
+            strikers: "Strikers"
+            walls: "Walls"
+          captions:
+            defence: "Style by mean DEF a card"
+            size: "Style by deck size"
+          duels: "Duels"
+          empty: "No duel against a player has ended on points under these rules."
+          heading: "Deck styles"
+          intro: "Each row’s win rate against each other style, with the number of duels behind it, over the duels against players ended on points. A draw is not a win, and a duel between two decks of one style is left out."
+          overall: "Against others"
+          size:
+            one: "%{count} card"
+            other: "%{count} cards"
         version_label: "Rules version"
         version_submit: "Show"
     feedbacks:

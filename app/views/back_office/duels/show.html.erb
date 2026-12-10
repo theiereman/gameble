@@ -27,6 +27,18 @@
     </section>
   <% end %>
 
+  <% if @shapes %>
+    <section class="stack" aria-labelledby="duels-styles">
+      <h2 id="duels-styles"><%= t(".styles.heading") %></h2>
+      <% if @styles %>
+        <p><%= t(".styles.intro") %></p>
+        <%= render partial: "back_office/duels/styles", collection: @styles, as: :table %>
+      <% else %>
+        <%= render PanelComponent.new(tag: :p, quiet: true, data: { duel_empty: :styles }) do %><%= t(".styles.empty") %><% end %>
+      <% end %>
+    </section>
+  <% end %>
+
   <section class="stack" aria-labelledby="duels-pairs">
     <h2 id="duels-pairs"><%= t(".pairs.heading") %></h2>
     <p data-duel-pairs><%= t(".pairs.summary", pairs: @report.pairs.pairs, capsules: @report.pairs.capsules, most: @report.pairs.most_capsules) %></p>
