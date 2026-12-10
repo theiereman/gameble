@@ -237,4 +237,93 @@ class LanesDuelPagesTest < ActionDispatch::IntegrationTest
     assert_select ".trade-duel__lives, .trade-duel__score", 0
     assert_no_draw_order(response.body, duel)
   end
+
+  def post_placement(player, duel, cards, turn: 1, **options)
+    sign_in(player)
+    post duel_placements_path(token: duel.token, locale: :en), params: { turn:, cards: cards.map { |card, lane| { card:, lane: } } }, **options
+  end
+
+  def placed_rows(duel) = Game::DuelByToken.call(duel.token).placements.map { [ it.role, it.card_index, it.lane ] }
+
+  test "a placement replaces the board, or redirects to the duel, with the seat's own cards laid" do
+    duel = started
+
+    post_placement(@lea, duel, [ [ 0, 1 ] ], as: :turbo_stream)
+    assert_response :success
+    assert_select "turbo-stream[action=replace][target=duel-board]"
+    assert_equal [ [ "challenger", 0, 1 ] ], placed_rows(duel)
+
+    post_placement(@lea, duel, [ [ 1, 2 ] ])
+    assert_redirected_to duel_path(token: duel.token, locale: :en)
+    assert_response :see_other
+    assert_equal [ [ "challenger", 0, 1 ] ], placed_rows(duel)
+  end
+
+  test "after its commit a seat reads its cards in their lanes, empty places, the budget spent and READY" do
+    duel = started
+    post_placement(@lea, duel, [ [ 1, 3 ] ])
+
+    open_board(@lea, duel)
+
+    assert_equal [ 0, 0, 1 ], cards_by_lane(:mine)
+    assert_select ".lanes-lane__side--mine .card__cost", 0
+    assert_select ".lanes-player__hand .card", 3
+    assert_select ".lanes-player__hand .lanes-card:nth-child(2).lanes-card--empty", 1
+    assert_select ".lanes-player__budget", "BUDGET 11 / 20"
+    assert_select ".lanes-player__reveal.button--ready[aria-disabled=true]", "READY"
+    assert_select ".lanes-player__reveal .pixel-icon", 1
+    assert_select ".lanes-board__ready", 0
+    assert_select "turbo-cable-stream-source[channel=DuelSeatChannel]", 1
+    assert_equal %w[0 0 0], figures
+  end
+
+  test "the other seat reads only that its opponent is ready, in each locale" do
+    duel = started
+    post_placement(@lea, duel, [ [ 1, 3 ] ])
+
+    open_board(@hugo, duel)
+
+    assert_select ".lanes-board__header .lanes-board__ready", "READY"
+    assert_select ".lanes-board__ready .pixel-icon", 1
+    assert_equal [ [ 0, 0, 0 ], [ 0, 0, 0 ] ], [ cards_by_lane(:mine), cards_by_lane(:theirs) ]
+    assert_select ".lanes-player__reveal", "REVEAL"
+    assert_select ".lanes-player__budget", "BUDGET 0 / 20"
+
+    get duel_path(token: duel.token, locale: :fr)
+    assert_select ".lanes-board__ready", "PRÊT"
+  end
+
+  test "a refused placement redirects to the duel with its reason" do
+    duel = started
+
+    post_placement(@lea, duel, [])
+
+    assert_redirected_to duel_path(token: duel.token, locale: :en)
+    assert_equal I18n.t("errors.game.no_card", locale: :en), flash[:alert]
+  end
+
+  test "hostile placement parameters are refused without an error" do
+    duel = started
+    sign_in(@lea)
+
+    [ { turn: "1", cards: "x" }, { turn: { a: 1 }, cards: [ "x" ] }, { turn: "1", cards: { card: "9", lane: "1" } },
+      { turn: "1", cards: [ { card: [ 1 ], lane: { x: 1 } } ] }, { turn: "9" * 40, cards: [ { card: "9" * 40, lane: "a" } ] }, {} ].each do |params|
+      post duel_placements_path(token: duel.token, locale: :en), params: params
+
+      assert_response :see_other, params.inspect
+    end
+    assert_empty placed_rows(duel)
+  end
+
+  test "a placement by a player with no seat or on an unknown duel is forbidden" do
+    duel = started
+
+    post_placement(accounts_players(:administrator), duel, [ [ 0, 1 ] ])
+    assert_response :forbidden
+
+    sign_in(@lea)
+    post duel_placements_path(token: "x" * 24, locale: :en), params: { turn: 1 }
+    assert_response :forbidden
+    assert_empty placed_rows(duel)
+  end
 end

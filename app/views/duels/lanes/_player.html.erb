@@ -10,8 +10,14 @@
       <% end %>
     <% end %>
   </ul>
-  <div class="lanes-player__turn">
-    <p class="lanes-player__budget"><%= t(".budget", spent: board.spent, budget: board.budget) %></p>
-    <%= render ButtonComponent.new(aria_disabled: true, class: "lanes-player__reveal").with_content(t(".reveal")) %>
-  </div>
+  <% if board.turn %>
+    <div class="lanes-player__turn">
+      <p class="lanes-player__budget"><%= t(".budget", spent: board.spent, budget: board.budget) %></p>
+      <% if board.ready? %>
+        <%= render ButtonComponent.new(variant: :ready, icon: "check", aria_disabled: true, class: "lanes-player__reveal").with_content(t(".ready")) %>
+      <% else %>
+        <%= render ButtonComponent.new(aria_disabled: true, class: "lanes-player__reveal").with_content(t(".reveal")) %>
+      <% end %>
+    </div>
+  <% end %>
 </div>

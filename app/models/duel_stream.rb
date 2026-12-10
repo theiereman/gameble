@@ -1,8 +1,8 @@
-# Each seat of a shooting duel has its own stream, named by the seat's key and the locale; a job renders the seat's
-# board once a shot or a change of presence commits.
+# Each seat of a duel has its own stream, named by the seat's key and the locale; a job renders the seat's board once
+# a shot, a placement, a reveal or a change of presence commits.
 module DuelStream
-  EVENTS = [ Game::PracticeDuelStarted, Game::DuelChallengeAccepted, Game::DuelShotPlayed, Game::DuelFinished,
-    Game::DuelPresenceChanged ].freeze
+  EVENTS = [ Game::PracticeDuelStarted, Game::DuelChallengeAccepted, Game::DuelShotPlayed, Game::DuelCardsPlaced,
+    Game::DuelTurnRevealed, Game::DuelFinished, Game::DuelPresenceChanged ].freeze
 
   BATCH = AfterCommitBatch.new(:duel_stream_batches) { |duel_ids| duel_ids.uniq.each { DuelStreamJob.perform_later(it) } }
 

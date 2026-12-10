@@ -38,8 +38,8 @@ class LanesDuelNoticesTest < ActiveSupport::TestCase
     end
   end
 
-  test "the seats' stream job broadcasts a shooting duel alone" do
-    { rounds: 0, shooting: 1, lanes: 0 }.each do |kind, count|
+  test "the seats' stream job broadcasts a shooting and a lanes duel, never a rounds one" do
+    { rounds: 0, shooting: 1, lanes: 1 }.each do |kind, count|
       duel = duel_of(kind)
       names = duel.seats.reload.map { DuelStream.name(it.stream_key, :en) }
       before = names.map { broadcasts(it).size }

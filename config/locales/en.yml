@@ -2240,6 +2240,7 @@ en:
         win: Win
     lanes:
       board:
+        ready: READY
         title: "Duel against %{name}"
         turn: "Turn %{number} / %{total}"
       lane:
@@ -2253,6 +2254,7 @@ en:
         empty_pile: Draw pile empty
         hand: Your hand
         pile: "DRAW PILE %{number}"
+        ready: READY
         reveal: REVEAL
       score:
         you: You
@@ -2646,6 +2648,11 @@ en:
       not_due: This move still has time.
       stat_already_called: You have already called this stat.
       card_not_in_hand: This card is not in play.
+      turn_over: This turn is over.
+      no_card: You still have room for a card.
+      too_many_cards: Three cards a turn.
+      lane_full: This lane is full.
+      over_turn_budget: These cards cost more than the budget of this turn.
       duel_in_progress: You already have a duel in progress.
       own_duels_closed: Your duels are closed while your profile is private.
       friend_duels_closed: Duels closed while this profile is private.

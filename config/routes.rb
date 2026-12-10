@@ -119,6 +119,7 @@ Rails.application.routes.draw do
     post "duels/practice" => "duel_practices#create", as: :duel_practice
     get "duels/:token" => "duels#play", as: :duel, constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
     post "duels/:token/shots" => "duel_shots#create", as: :duel_shots, constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
+    post "duels/:token/placements" => "duel_placements#create", as: :duel_placements, constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
     post "duels/:token/seen" => "duel_seens#create", as: :duel_seen, constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
     post "duels/:token/passes" => "duel_passes#create", as: :duel_passes, constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
     post "duels/challenges" => "duel_challenges#create", as: :duel_challenges

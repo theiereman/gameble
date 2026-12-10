@@ -27,6 +27,18 @@
   text-overflow: ellipsis;
 }
 
+.lanes-board__ready {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  box-shadow: inset 0 0 0 2px var(--color-lanes-theirs);
+  color: var(--color-lanes-theirs);
+  font: var(--font-label);
+  letter-spacing: var(--tracking-label);
+}
+
 .lanes-board .lanes-board__turn {
   margin-left: auto;
   color: var(--color-text-bright);

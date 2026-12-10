@@ -5,7 +5,7 @@ class LanesBoard
   SCORE_SEGMENTS = 30
   LANE_NAMES = %i[left centre right].freeze
 
-  delegate :turn, :turn_count, :budget, :lanes, to: :view
+  delegate :turn, :turn_count, :budget, :lanes, :stream_key, :move_number, :other_ready, to: :view
 
   def initialize(duel, seat, locale:)
     @duel = duel
@@ -20,9 +20,14 @@ class LanesBoard
     @opponent = other&.player_id && Accounts::PlayerById.call(other.player_id)
   end
 
-  def hand = view.mine.hand
+  def ready? = !view.committed.nil?
 
-  def hand_places = Array.new(view.hand_size) { hand[it] }
+  def hand_places
+    placed = committed.map { it.card.index }
+    Array.new(view.hand_size) { view.mine.hand[it] }.map { |face| face unless placed.include?(face&.index) }
+  end
+
+  def own_cards(lane) = lane.mine + committed.filter_map { it.card if it.lane == lane.number }
 
   def pile_count = view.mine.pile_count
 
@@ -30,7 +35,7 @@ class LanesBoard
 
   def opponent_score = view.theirs.score
 
-  def spent = 0
+  def spent = committed.sum { it.card.cost }
 
   def lead_segments = (score - opponent_score).clamp(0, SCORE_SEGMENTS)
 
@@ -52,4 +57,6 @@ class LanesBoard
 
   private
     attr_reader :view
+
+    def committed = view.committed.to_a
 end

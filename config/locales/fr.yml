@@ -5038,6 +5038,7 @@ fr:
     feedback: "Envoyer un feedback"
     lanes:
       board:
+        ready: PRÊT
         title: "Duel contre %{name}"
         turn: "Tour %{number} / %{total}"
       lane:
@@ -5051,6 +5052,7 @@ fr:
         empty_pile: "Pioche vide"
         hand: "Votre main"
         pile: "PIOCHE %{number}"
+        ready: PRÊT
         reveal: "RÉVÉLER"
       score:
         you: "Vous"
@@ -5831,6 +5833,11 @@ fr:
       not_due: "Ce coup a encore du temps."
       stat_already_called: "Vous avez déjà annoncé cette caractéristique."
       card_not_in_hand: "Cette carte n'est pas en jeu."
+      turn_over: "Ce tour est terminé."
+      no_card: "Vous avez encore de la place pour une carte."
+      too_many_cards: "Trois cartes par tour."
+      lane_full: "Cette colonne est pleine."
+      over_turn_budget: "Ces cartes dépassent le budget de ce tour."
       duel_in_progress: "Vous avez déjà un duel en cours."
       own_duels_closed: "Vos duels sont fermés tant que votre profil est privé."
       friend_duels_closed: "Duels fermés tant que ce profil est privé."

@@ -1,6 +1,6 @@
 # class: positions the button in its layout and never changes its look.
 class ButtonComponent < ViewComponent::Base
-  VARIANTS = %i[primary secondary quiet danger beta link].freeze
+  VARIANTS = %i[primary secondary quiet danger beta link ready].freeze
   SIZES = %i[default small].freeze
 
   def initialize(variant: :primary, href: nil, type: :button, method: nil, params: {}, turbo: true, confirm: nil,

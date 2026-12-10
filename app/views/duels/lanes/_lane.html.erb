@@ -8,7 +8,7 @@
   </div>
   <p class="lanes-lane__figure lanes-lane__figure--<%= board.standing(lane) %>"><%= board.signed(lane.figure) %></p>
   <div class="lanes-lane__side lanes-lane__side--mine" data-duel-lanes-target="side">
-    <% lane.mine.each do |face| %>
+    <% board.own_cards(lane).each do |face| %>
       <span class="lanes-card"><%= render "duels/lanes/face", face: %></span>
     <% end %>
   </div>

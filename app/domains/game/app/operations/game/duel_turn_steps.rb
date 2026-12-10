@@ -29,6 +29,31 @@ module Game
       Success()
     end
 
+    def reveal(duel, seats)
+      duel.revealed_turns += 1
+      board = duel.revealed_board
+      attributes = revealed_attributes(duel, board)
+      return finish(duel, seats, ending: board.ending, winner: board.result, attributes:) if board.over?
+
+      duel.update!(attributes)
+      step turn_published(DuelTurnRevealed, duel, seats)
+      enqueue_deadline(duel) if duel.move_deadline_at
+      enqueue_bot(duel) if duel.practice?
+      Success()
+    end
+
+    def revealed_attributes(duel, board)
+      { revealed_turns: duel.revealed_turns, move_number: next_move(duel), move_deadline_at: (next_turn_deadline(duel) unless board.over?),
+        challenger_score: board.scores.fetch(:challenger), opponent_score: board.scores.fetch(:opponent),
+        challenger_cards_out: board.cards_out(:challenger), opponent_cards_out: board.cards_out(:opponent) }
+    end
+
+    def next_turn_deadline(duel)
+      return if duel.practice?
+
+      Time.current + (duel.deferred? ? duel.turn_days.days : DuelClock::TURN)
+    end
+
     def turn_published(event, duel, seats)
       data = { duel_id: duel.id, challenger_id: seats[:challenger].player_id, opponent_id: seats[:opponent].player_id }
       data[:trade_id] = duel.trade_id if duel.trade_id
