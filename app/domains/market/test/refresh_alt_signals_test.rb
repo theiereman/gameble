@@ -34,7 +34,7 @@ class Game::Market::RefreshAltSignalsTest < ActiveSupport::TestCase
   end
 
   test "yesterday's rows are dropped when the account no longer matches" do
-    Game::Market::AltSignal.create!(account: @bob, signal: "near_maximum_opening", facts: { "days" => 3 }, refreshed_at: 1.day.ago)
+    Game::Market::AltSignal.create!(account_id: @bob.id, signal: "near_maximum_opening", facts: { "days" => 3 }, refreshed_at: 1.day.ago)
     seed_signals
 
     refresh
@@ -43,7 +43,7 @@ class Game::Market::RefreshAltSignalsTest < ActiveSupport::TestCase
   end
 
   test "with nothing detected the table is emptied" do
-    Game::Market::AltSignal.create!(account: @bob, signal: "near_maximum_opening", facts: {}, refreshed_at: 1.day.ago)
+    Game::Market::AltSignal.create!(account_id: @bob.id, signal: "near_maximum_opening", facts: {}, refreshed_at: 1.day.ago)
 
     assert_equal 0, refresh
 
@@ -60,13 +60,13 @@ class Game::Market::RefreshAltSignalsTest < ActiveSupport::TestCase
   end
 
   test "an unknown signal is refused by the model" do
-    assert_raises(ActiveRecord::RecordInvalid) { Game::Market::AltSignal.create!(account: @bob, signal: "other", facts: {}, refreshed_at: @now) }
+    assert_raises(ActiveRecord::RecordInvalid) { Game::Market::AltSignal.create!(account_id: @bob.id, signal: "other", facts: {}, refreshed_at: @now) }
   end
 
   test "releasing an account drops the rows that name it" do
-    Game::Market::AltSignal.create!(account: @alice, signal: "one_way_trades", other_account: @bob, facts: {}, refreshed_at: @now)
-    Game::Market::AltSignal.create!(account: @bob, signal: "near_maximum_opening", facts: {}, refreshed_at: @now)
-    Game::Market::TiedAccount.create!(low_account: @low, high_account: @high, signal: "one_way_trades", facts: {}, refreshed_at: @now)
+    Game::Market::AltSignal.create!(account_id: @alice.id, signal: "one_way_trades", other_account_id: @bob.id, facts: {}, refreshed_at: @now)
+    Game::Market::AltSignal.create!(account_id: @bob.id, signal: "near_maximum_opening", facts: {}, refreshed_at: @now)
+    Game::Market::TiedAccount.create!(low_account_id: @low.id, high_account_id: @high.id, signal: "one_way_trades", facts: {}, refreshed_at: @now)
 
     Accounts::DeletePlayer.new.call(player: @bob).value!
 
@@ -128,7 +128,7 @@ class Game::Market::RefreshAltSignalsTest < ActiveSupport::TestCase
 
   test "the database refuses a tie with the higher account id first" do
     assert_raises(ActiveRecord::StatementInvalid) do
-      Game::Market::TiedAccount.create!(low_account: @high, high_account: @low, signal: "one_way_trades", facts: {}, refreshed_at: @now)
+      Game::Market::TiedAccount.create!(low_account_id: @high.id, high_account_id: @low.id, signal: "one_way_trades", facts: {}, refreshed_at: @now)
     end
   end
 

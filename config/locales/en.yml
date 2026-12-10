@@ -788,7 +788,7 @@ en:
           duration_long_hours: "Long auction (hours)"
           duration_medium_hours: "Medium auction (hours)"
           duration_short_hours: "Short auction (hours)"
-          feed_threshold_multiple: "Feed threshold (multiple of the average)"
+          feed_threshold_multiple: "Feed threshold (multiple of the rarity's minimum price)"
           increment_basis_points: "Minimum raise of a bid (%)"
           order_duration_days: "Duration of a buy order (days)"
           preselected_duration_hours: "Preselected auction duration (hours)"
@@ -810,7 +810,7 @@ en:
           slot_price_sale_9: "Sale slot 9 (PiCoins)"
           slot_price_sale_10: "Sale slot 10 (PiCoins)"
           soft_close_seconds: "Soft close (seconds)"
-          unusual_maximum_multiple: "Unusual maximum (multiple of the average)"
+          unusual_maximum_multiple: "Unusual maximum (multiple of the current price)"
         moments:
           auction_creation: "Applies from the next auction created."
           close: "Applies to the sales that close from now on."
@@ -2503,6 +2503,8 @@ en:
       title: Duels
   errors:
     accounts:
+      changes_unavailable: "GitHub gave no changes for that release."
+      writing_unavailable: "Claude could not answer. Try again in a moment."
       invalid_time: "That time could not be read."
       invalid_feedback: "Write your feedback in 1000 characters at most."
       unknown_feature: "That feature is not open to feedback."
@@ -2520,6 +2522,8 @@ en:
       credit_donor_already_listed: "That donor is already on the credits page."
       credit_donor_not_found: "That donor could not be found."
       invalid_push_device: That device could not be registered for notifications. Try again.
+      invalid_sign_in_ticket: "That sign-in link is not valid. Sign in again."
+      sign_in_ticket_spent: "That sign-in link has already been used. Sign in again."
       administrator_required: Only an administrator can do that, officer.
       already_banned: That player is already banned, officer.
       banned: This account has been suspended. You can no longer sign in.
@@ -2818,6 +2822,8 @@ en:
       invalid_purchase_token: This purchase could not be read. Reload the page.
       already_bought: "You already bought this card from the Archives this week. It can be bought again from Monday."
     steam:
+      library_private: "That Steam library is private."
+      steam_unavailable: "Steam is not answering. Try again in a moment."
       already_published: The cards of that run are already published in a season,
         officer. Start a new import to fill the next draft.
       cursor_moved: That page of the import was already copied.
@@ -4174,13 +4180,17 @@ en:
         uncommon: U
       new:
         all_editions: "Every Rare or better edition of %{card}. A seller who opens an auction at your price or below makes your order its first bid."
-        at_least: "At least %{amount}"
+        at_least: "At least %{amount}, the %{rarity} minimum"
         auctions: "These are auctions: to win one, bid on its listing."
         available_now: AVAILABLE NOW
         best_order: Best current order
         current_price: Current price
         duration: Duration
         edition: "%{rarity} · S%{season}"
+        edition_minimum: "minimum %{amount}"
+        edition_missed: "price too low"
+        edition_reached: "included"
+        editions_label: "Editions your order can buy"
         free_cancel_html: "%{amount} PiCoins will be held, then returned if the order expires or if you cancel it. Free cancellation."
         goal: "You are missing this card for %{set}"
         heading: BUY ORDER

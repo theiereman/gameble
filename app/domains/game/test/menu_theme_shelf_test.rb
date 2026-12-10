@@ -21,7 +21,7 @@ class Game::MenuThemeShelfTest < ActiveSupport::TestCase
   def choose(key) = Game::ChooseMenuTheme.new.call(player: @player, theme: key).value!
 
   test "the default theme comes first, then the 43 themes in the back catalogue's order" do
-    assert_equal [ "default", *Game::CardBacks::THEME_KEYS ], shelf.map(&:key)
+    assert_equal [ "default", *Game::CardBackCatalog::THEME_KEYS ], shelf.map(&:key)
     assert_equal 44, shelf.size
   end
 

@@ -16,7 +16,7 @@ module Game
     BackUnlock = Data.define(:back, :unlocked_at)
     CardBackChoice = Data.define(:active, :active_season, :unlocks)
     Line = Data.define(:card_season_id, :quantity)
-    TradeRow = Data.define(:status, :proposed_at, :closed_at, :offered)
+    TradeRow = Data.define(:status, :proposed_at, :closed_at, :last_opened_at, :offered)
     Invitations = Data.define(:received, :sent)
     CustomSetRow = Data.define(:token, :name, :kind, :created_at, :card_ids)
     LibraryRow = Data.define(:token, :created_at, :synced_at, :library_private_since, :card_ids)
@@ -103,7 +103,7 @@ module Game
       rows.map do |token, kind, season_id, card_back, card_back_season, available_at, opened_at, reveal_mode, card_season_ids|
         unopened = opened_at.nil?
         PackRow.new(token:, kind:, season_number: numbers[season_id], available_at:, opened_at:, reveal_mode: unopened ? nil : reveal_mode,
-          card_back: unopened ? nil : card_back || CardBacks::STANDARD, card_back_season: unopened ? nil : card_back_season,
+          card_back: unopened ? nil : card_back || CardBackCatalog::STANDARD, card_back_season: unopened ? nil : card_back_season,
           card_season_ids: unopened ? [] : card_season_ids)
       end
     end
@@ -120,7 +120,7 @@ module Game
     def self.card_backs(player)
       unlocks = CardBackUnlock.where(player_id: player.id).order(:unlocked_at, :back)
         .pluck(:back, :unlocked_at).map { |back, unlocked_at| BackUnlock.new(back:, unlocked_at:) }
-      active, active_season = CardBacks.active_with_season(player)
+      active, active_season = CardBackCatalog.active_with_season(player)
       CardBackChoice.new(active:, active_season:, unlocks:)
     end
 
@@ -153,12 +153,13 @@ module Game
     def self.trades(player, now)
       trades = Trade.where(proposer_id: player.id).or(Trade.where(recipient_id: player.id)).order(:proposed_at, :id).to_a
       items = TradeItem.where(trade_id: trades.map(&:id)).order(:card_season_id).group_by(&:trade_id)
+      opened_at = TradeView.where(player_id: player.id).pluck(:trade_id, :seen_at).to_h
       trades.map do |trade|
         side = trade.proposer_id == player.id ? "offer" : "request"
         offered = items.fetch(trade.id, []).select { it.side == side }
           .map { Line.new(card_season_id: it.card_season_id, quantity: it.quantity) }
         status = trade.open? && trade.expired?(now) ? "expired" : trade.status
-        TradeRow.new(status:, proposed_at: trade.proposed_at, closed_at: trade.closed_at, offered:)
+        TradeRow.new(status:, proposed_at: trade.proposed_at, closed_at: trade.closed_at, last_opened_at: opened_at[trade.id], offered:)
       end
     end
 

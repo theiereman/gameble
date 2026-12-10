@@ -6,9 +6,19 @@ module Game
 
       Figures = Data.define(:created, :destroyed, :forfeited, :active_players, :median_daily_earnings, :top_share_basis_points)
 
-      def self.of(day)
+      def self.written?(day) = DailySnapshot.exists?(day:)
+
+      def self.entries_on?(day) = LedgerEntry.where(created_at: period_of(day)).exists?
+
+      def self.circulation_before(cutoff) = LedgerEntry.where(created_at: ...cutoff).sum("available_delta + committed_delta").to_i
+
+      def self.period_of(day)
         from = day.in_time_zone("UTC")
-        period = from...(from + 1.day)
+        from...(from + 1.day)
+      end
+
+      def self.of(day)
+        period = period_of(day)
         entries = LedgerEntry.where(created_at: period)
         Figures.new(
           created: entries.where(kind: "mint").sum(:available_delta),
@@ -37,7 +47,7 @@ module Game
         (top * 10_000).div(total.to_i)
       end
 
-      private_class_method :median_daily_earnings, :top_share_basis_points
+      private_class_method :period_of, :median_daily_earnings, :top_share_basis_points
     end
   end
 end

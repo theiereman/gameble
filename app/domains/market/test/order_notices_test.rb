@@ -175,7 +175,7 @@ class Game::Market::OrderNoticesTest < ActiveSupport::TestCase
 
   test "a removed owner is not noticed" do
     banned = accounts_players(:banned)
-    order = Game::Market::Order.create!(player: banned, card_id: @rare.card_id, settings: @settings, price: 100, expires_at: 1.minute.ago)
+    order = Game::Market::Order.create!(player_id: banned.id, card_id: @rare.card_id, settings: @settings, price: 100, expires_at: 1.minute.ago)
 
     Game::Market::Handlers::OrderNotices.call(Game::Market::OrderExpired.about(order))
 

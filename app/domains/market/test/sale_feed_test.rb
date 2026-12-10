@@ -20,7 +20,7 @@ class Game::Market::SaleFeedTest < ActiveSupport::TestCase
   end
 
   def record(card, price, listing_id: 1, buyer: @buyer)
-    Game::FeedEntry.record_sale(listing_id:, buyer_id: buyer.id, card_season_id: card.id, price:, settings: @settings, at: Time.current)
+    Game::RecordSale.call(listing_id:, buyer_id: buyer.id, card_season_id: card.id, price:, settings: @settings, at: Time.current)
   end
 
   def sales = Game::FeedEntry.where(kind: "sale")

@@ -145,7 +145,7 @@ openings counts...). `Game::Achievements` lists them,
 `Game::GrantAchievement` unlocks one, `Game::AchievementUnlock` stores it.
 
 **Card back.** The cosmetic back of a pack. Only the standard one exists today.
-`Game::CardBacks`.
+`Game::CardBackCatalog`.
 
 **Menu theme.** The colours of the interface a player chooses on Me: the
 original ones, or one per theme set, unlocked by completing that set. A theme
@@ -164,11 +164,11 @@ contain at least one rare or better. `Game::FirstSessionGuarantee`.
 
 **Player.** A person signed in through Steam. Has a role (`player`, `moderator`,
 `administrator`), a visibility and a last-seen time. `Accounts::Player`,
-`Accounts::SignIn`, identity in `Steam::SignInIdentity`.
+`Accounts::SignIn`, identity in `Steam::ClaimedSteamId`.
 
 **Visibility.** Who can see a player: `public`, `friends_only` or `private`.
 Changing it can cancel trades. `Accounts::SetVisibility`,
-`Game::Visibility`, `Game::Handlers::VisibilityChanged`.
+`Game::ProfileAccess`, `Game::Handlers::VisibilityChanged`.
 
 **Ban, report, moderation.** Staff can ban a player with a reason, and any player
 can report another; staff work a report queue. `Accounts::BanPlayer`,

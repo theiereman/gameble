@@ -33,6 +33,9 @@ export const celebrationMarked = (href: string): boolean => new URL(href).search
 
 export const celebrationRemembered = (): boolean => typeof location !== "undefined" && celebrationMarked(location.href)
 
+export const rememberedPack = (): string | null =>
+  typeof location === "undefined" ? null : new URL(location.href).searchParams.get(PACK_PARAM)
+
 export function rememberPack(token: string | null, celebration = false): void {
   const href = withPack(location.href, token, celebration)
   if (href !== location.href) history.replaceState(history.state, "", href)

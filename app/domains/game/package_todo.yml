@@ -23,6 +23,8 @@ app/domains/accounts:
     - app/domains/game/app/operations/game/duel_steps.rb
     - app/domains/game/test/bank_lock_order_races_test.rb
     - app/domains/game/test/bank_races_test.rb
+    - app/domains/game/test/bell_items_test.rb
+    - app/domains/game/test/challenge_operations_test.rb
     - app/domains/game/test/collect_daily_bonus_concurrency_test.rb
     - app/domains/game/test/custom_set_operations_test.rb
     - app/domains/game/test/deck_operations_test.rb
@@ -48,24 +50,27 @@ app/domains/accounts:
     - app/domains/game/test/lapse_challenge_test.rb
     - app/domains/game/test/library_set_operations_test.rb
     - app/domains/game/test/mark_collection_seen_test.rb
+    - app/domains/game/test/more_achievements_test.rb
     - app/domains/game/test/open_pack_concurrency_test.rb
     - app/domains/game/test/operation_test.rb
     - app/domains/game/test/pioneer_board_test.rb
     - app/domains/game/test/player_state_test.rb
     - app/domains/game/test/practice_duel_test.rb
+    - app/domains/game/test/profile_access_test.rb
     - app/domains/game/test/publish_weekly_verdict_job_test.rb
     - app/domains/game/test/reachable_friends_test.rb
     - app/domains/game/test/receive_season_allocation_races_test.rb
     - app/domains/game/test/record_reveal_test.rb
     - app/domains/game/test/remove_friend_test.rb
     - app/domains/game/test/trade_concurrency_test.rb
+    - app/domains/game/test/trade_duel_test.rb
     - app/domains/game/test/trade_suggestions_test.rb
     - app/domains/game/test/trade_test.rb
-    - app/domains/game/test/visibility_test.rb
   "::Accounts::Presence":
     violations:
     - privacy
     files:
+    - app/domains/game/test/challenge_operations_test.rb
     - app/domains/game/test/deferred_duel_notices_test.rb
     - app/domains/game/test/deferred_duel_test.rb
     - app/domains/game/test/reachable_friends_test.rb
@@ -74,6 +79,7 @@ app/domains/catalog:
     violations:
     - privacy
     files:
+    - app/domains/game/test/achievements_test.rb
     - app/domains/game/test/custom_set_operations_test.rb
     - app/domains/game/test/library_set_operations_test.rb
   "::Catalog::CardSeason":
@@ -83,6 +89,7 @@ app/domains/catalog:
     - app/domains/game/app/models/game/bot_deck.rb
     - app/domains/game/app/operations/game/deck_steps.rb
     - app/domains/game/app/queries/game/duel_achievement_metrics.rb
+    - app/domains/game/test/achievements_test.rb
     - app/domains/game/test/add_to_showcase_test.rb
     - app/domains/game/test/collection_states_test.rb
     - app/domains/game/test/collection_summary_test.rb
@@ -101,6 +108,7 @@ app/domains/catalog:
     - app/domains/game/test/held_editions_test.rb
     - app/domains/game/test/held_games_test.rb
     - app/domains/game/test/library_set_operations_test.rb
+    - app/domains/game/test/more_achievements_test.rb
     - app/domains/game/test/open_pack_test.rb
     - app/domains/game/test/pioneer_board_test.rb
     - app/domains/game/test/pioneer_of_test.rb
@@ -123,6 +131,7 @@ app/domains/catalog:
     violations:
     - privacy
     files:
+    - app/domains/game/test/achievements_test.rb
     - app/domains/game/test/add_to_showcase_test.rb
     - app/domains/game/test/card_back_seasons_test.rb
     - app/domains/game/test/card_back_shelf_test.rb
@@ -155,6 +164,7 @@ app/domains/catalog:
     violations:
     - privacy
     files:
+    - app/domains/game/test/achievements_test.rb
     - app/domains/game/test/collection_summary_test.rb
     - app/domains/game/test/grant_card_backs_test.rb
     - app/domains/game/test/receive_season_allocation_races_test.rb

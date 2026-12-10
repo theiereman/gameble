@@ -167,7 +167,7 @@ class PlayerExport
 
     def trades
       game.trades.map do |trade|
-        { status: trade.status, proposedAt: time(trade.proposed_at), closedAt: time(trade.closed_at),
+        { status: trade.status, proposedAt: time(trade.proposed_at), closedAt: time(trade.closed_at), lastOpenedAt: time(trade.last_opened_at),
           offered: trade.offered.filter_map { |line| card(line.card_season_id)&.merge(quantity: line.quantity) } }
       end
     end

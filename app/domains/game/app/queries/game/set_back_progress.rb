@@ -21,7 +21,7 @@ module Game
       return {} if season.nil? || keys&.empty?
 
       every_set = Catalog::SeasonSets.every_kind(season:).where(kind: EarnedSetBacks::KINDS).pluck(:kind, :key, :id)
-        .to_h { |kind, key, id| [ CardBacks.set_key(kind, key), id ] }
+        .to_h { |kind, key, id| [ CardBackCatalog.set_key(kind, key), id ] }
       keys ? every_set.slice(*keys) : every_set
     end
 

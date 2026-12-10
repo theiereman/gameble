@@ -7,7 +7,7 @@ module Game
     Row = Data.define(:rank, :ranked_count, :player, :shown, :index, :privileged, :packs_opened, :rarities) do
       include LuckShare
 
-      def label = FortuneIndex.label(index)
+      def label = FortuneScale.label(index)
     end
 
     Summary = Data.define(:ranked_count, :active_count, :privileged_count, :packs_opened)
@@ -28,7 +28,7 @@ module Game
       friends = viewer ? Friendship.other_ids(viewer.id).to_set : Set.new
       fortunes.map do |fortune|
         player = players.fetch(fortune.player_id)
-        Row.new(rank: fortune.luck_rank, ranked_count:, player:, shown: Visibility.visible?(viewer, player, friends:), index: FortuneIndex.of(fortune.z_score),
+        Row.new(rank: fortune.luck_rank, ranked_count:, player:, shown: ProfileAccess.visible?(viewer, player, friends:), index: FortuneScale.of(fortune.z_score),
           privileged: privileged.include?(fortune.player_id), packs_opened: fortune.packs_by_kind.values.sum,
           rarities: fortune.cards_by_tier)
       end
@@ -37,7 +37,7 @@ module Game
     def self.summary(period = :week, now: Time.current)
       ranked = of_period(period, now).ranked
       active = Fortune.week_of(now).ranked.count
-      Summary.new(ranked_count: ranked.count, active_count: active, privileged_count: FortuneIndex.privileged_count(active),
+      Summary.new(ranked_count: ranked.count, active_count: active, privileged_count: FortuneScale.privileged_count(active),
         packs_opened: ranked.sum(Arel.sql(PACKS)))
     end
 

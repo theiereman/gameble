@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_09_200009) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_10_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -184,6 +184,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_200009) do
     t.index ["reporter_id", "created_at"], name: "index_accounts_reports_on_reporter_id_and_created_at"
     t.index ["reporter_id", "reported_id"], name: "index_accounts_reports_on_reporter_id_and_reported_id", unique: true
     t.check_constraint "reason::text = 'inappropriate_name'::text OR reason::text = 'cheating'::text OR reason::text = 'harassment'::text OR reason::text = 'other'::text", name: "accounts_reports_reason_check"
+  end
+
+  create_table "accounts_spent_sign_in_tickets", force: :cascade do |t|
+    t.string "nonce", null: false
+    t.datetime "expires_at", null: false
+    t.index ["expires_at"], name: "index_accounts_spent_sign_in_tickets_on_expires_at"
+    t.index ["nonce"], name: "index_accounts_spent_sign_in_tickets_on_nonce", unique: true
   end
 
   create_table "active_storage_attachments", force: :cascade do |t|

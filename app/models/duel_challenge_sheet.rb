@@ -7,7 +7,7 @@ class DuelChallengeSheet
     @days = days
   end
 
-  def friends = @friends ||= Game::FriendsOf.call(@player).select { Game::Visibility.open_to_friends?(it) }
+  def friends = @friends ||= Game::FriendsOf.call(@player).select { Game::ProfileAccess.open_to_friends?(it) }
 
   def online = @online ||= Game::ReachableFriends.call(@player)
 

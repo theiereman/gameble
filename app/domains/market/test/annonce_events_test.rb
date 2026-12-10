@@ -46,7 +46,7 @@ class Game::Market::AnnonceEventsTest < ActiveSupport::TestCase
   test "an extension is reported to every viewer while the latest extending bid's end is the listing's end" do
     ends_at = 2.minutes.from_now.change(usec: 0)
     @listing.update_columns(ends_at:)
-    Game::Market::Bid.create!(listing: @listing, player: @rival, maximum: 40_000, price_after: 31_500, outcome: "leading", extended_until: ends_at)
+    Game::Market::Bid.create!(listing: @listing, player_id: @rival.id, maximum: 40_000, price_after: 31_500, outcome: "leading", extended_until: ends_at)
 
     [ nil, @reader, @rival ].each do |viewer|
       extended = events(viewer).extended
@@ -57,13 +57,13 @@ class Game::Market::AnnonceEventsTest < ActiveSupport::TestCase
   test "no extension is reported once the end moved on or when no bid extended" do
     assert_nil events(nil).extended
 
-    Game::Market::Bid.create!(listing: @listing, player: @rival, maximum: 40_000, price_after: 31_500, outcome: "leading", extended_until: 1.hour.from_now)
+    Game::Market::Bid.create!(listing: @listing, player_id: @rival.id, maximum: 40_000, price_after: 31_500, outcome: "leading", extended_until: 1.hour.from_now)
 
     assert_nil events(nil).extended
   end
 
   test "a viewer who has bid on the listing is a bidder, a visitor and a reader who never bid are not" do
-    Game::Market::Bid.create!(listing: @listing, player: @rival, maximum: 40_000, price_after: 31_500, outcome: "leading")
+    Game::Market::Bid.create!(listing: @listing, player_id: @rival.id, maximum: 40_000, price_after: 31_500, outcome: "leading")
 
     assert events(@rival).bidder
     assert_not events(@reader).bidder

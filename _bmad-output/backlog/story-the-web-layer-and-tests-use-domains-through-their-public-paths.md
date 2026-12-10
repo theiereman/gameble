@@ -38,12 +38,13 @@ Counted as constant and file pairs, `app/` went from 153 entries to 40, the whol
 
 ## Done: domain tests live in their packages (option 3, chosen by the author)
 
-A domain's tests are in `app/domains/<domain>/test`, the job, model and rake task tests of its internals included, so they may use those internals. A test that reaches a domain its package does not depend on, or the web layer, is an integration test and stays in `test/domains/<domain>`. `bin/rails` sets `DEFAULT_TEST` so that `bin/rails test`, `bin/ci` and CI run both. Nothing is excluded from packwerk, no `package.yml` changed and no dependency violation is recorded.
+A domain's tests are in `app/domains/<domain>/test`, the job, model and rake task tests of its internals included, so they may use those internals. A test that reaches a domain its package does not depend on, or the web layer, is an integration test and stays in `test/domains/<domain>`. A file where only some tests reach out is split: those tests keep a file of their own in `test/domains/<domain>`, and the setup both halves need is a module in `test/support`. `bin/rails` sets `DEFAULT_TEST` so that `bin/rails test`, `bin/ci` and CI run both. Nothing is excluded from packwerk, no `package.yml` changed and no dependency violation is recorded.
 
-Across all `package_todo.yml` files the entries went from 2333 to 1379.
+Across all `package_todo.yml` files the entries went from 2333 to 1283.
 
 ## Remaining in the tests
 
-- 227 entries from the tests inside the packages: other domains' internals.
-- 206 from `test/domains` (30 integration tests), 473 from `test/controllers`, 126 from `test/system`, 107 from `test/support`, about 80 from the other folders of `test/`.
+- 246 entries from the tests inside the packages: other domains' internals.
+- 106 from `test/domains` (30 files), 473 from `test/controllers`, 126 from `test/support`, 92 from `test/system`, about 100 from the other folders of `test/`.
+- Files left whole in `test/domains`: those whose every test, setup or teardown reaches out (`ban_player_concurrency`, `moderation_rank_concurrency`, `buy_slot`, `export_of_shooting_duels`, `release_player_market`), those where one or two tests would stay in the package on top of the whole setup (`export_of_duels`, `reaction_notices`, `removal_aftermath`), and `market_job_aliases`, whose subject is the web layer's jobs.
 - Going further means publishing test builders per domain and converting tests over time (option 4).

@@ -24,7 +24,7 @@ class Game::Market::BidderListingsTest < ActiveSupport::TestCase
   def groups = Game::Market::BidderListings.call(player: @bidder, locale: :en)
 
   def record(listing, player: @bidder, maximum: 30_000, outcome: "lost")
-    Game::Market::Bid.create!(listing:, player:, maximum:, price_after: listing.starting_price, outcome:)
+    Game::Market::Bid.create!(listing:, player_id: player.id, maximum:, price_after: listing.starting_price, outcome:)
   end
 
   def row_of(listing) = (groups.in_progress + groups.recent).find { it.token == listing.token }

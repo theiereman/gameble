@@ -83,22 +83,6 @@ module Game
       insert_all([ row ], unique_by: :index_game_feed_entries_one_verdict_per_week, record_timestamps: false)
     end
 
-    def self.record_sale(buyer_id:, card_season_id:, price:, settings:, at:, listing_id: nil, order_id: nil)
-      rarity = Catalog::Rarity::TIERS.key(Catalog::CardSeasonFacts.call.where(id: card_season_id).pick(:rarity)&.to_sym)
-      return unless rarity && notable_sale?(rarity, price, settings)
-
-      row = { kind: "sale", player_id: buyer_id, listing_id:, order_id:, card_season_id:, rarity:, notable: true,
-        occurred_at: at, created_at: at, updated_at: at }
-      unique_by = order_id ? :index_game_feed_entries_one_sale_per_order : :index_game_feed_entries_one_sale_per_listing
-      insert_all([ row ], unique_by:, record_timestamps: false)
-    end
-
-    def self.notable_sale?(rarity, price, settings)
-      rarity >= NOTABLE_TIER ||
-        price >= settings.feed_threshold_multiple * settings.minimum_price(Catalog::Rarity::TIERS.fetch(rarity))
-    end
-    private_class_method :notable_sale?
-
     def self.best_card(card_season_ids, rarities)
       card_season_ids.select { rarities[it] }.min_by { |id| [ -rarities[id], id ] }
     end

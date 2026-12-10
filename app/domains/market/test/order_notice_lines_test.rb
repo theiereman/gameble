@@ -15,7 +15,7 @@ class Game::Market::OrderNoticeLinesTest < ActiveSupport::TestCase
     @rare = catalog_card_seasons(:rare_card_one)
   end
 
-  def order(status: "open") = Game::Market::Order.create!(player: @reader, card_id: @rare.card_id, settings: @settings, price: 100, status:,
+  def order(status: "open") = Game::Market::Order.create!(player_id: @reader.id, card_id: @rare.card_id, settings: @settings, price: 100, status:,
     expires_at: 7.days.from_now)
 
   def lines = Game::Market::OrderNoticeLines.call(player: @reader, locale: :en)

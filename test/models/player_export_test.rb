@@ -108,7 +108,7 @@ class PlayerExportTest < ActiveSupport::TestCase
     assert_equal({ count: 1 }, hash[:friends])
     trade = hash[:trades].sole
     assert_equal [ "accepted", [ { slug: "tin-soldier", season: 1, quantity: 1 } ] ], trade.values_at(:status, :offered)
-    assert_equal %i[status proposedAt closedAt offered], trade.keys
+    assert_equal %i[status proposedAt closedAt lastOpenedAt offered], trade.keys
     assert_no_database_id(hash)
     assert_names_nobody_else(hash, @friend)
   end

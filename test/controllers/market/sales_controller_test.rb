@@ -121,7 +121,7 @@ class Market::SalesControllerTest < ActionDispatch::IntegrationTest
 
   def open_sales!(count)
     count.times do
-      Game::Market::Listing.create!(seller: @player, card_season_id: @rare.id, settings_id: @settings.id, starting_price: 78, current_price: 78,
+      Game::Market::Listing.create!(seller_id: @player.id, card_season_id: @rare.id, settings_id: @settings.id, starting_price: 78, current_price: 78,
         duration_hours: 24, ends_at: 1.day.from_now, status: "open")
     end
   end

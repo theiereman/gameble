@@ -8,7 +8,7 @@ class Game::Market::OrderEventsTest < ActiveSupport::TestCase
     @buyer = accounts_players(:player)
     @seller = accounts_players(:moderator)
     @season = catalog_card_seasons(:common_card_one)
-    @order = Game::Market::Order.create!(player: @buyer, card_id: @season.card_id, settings: open_market!, price: 120, expires_at: 7.days.from_now,
+    @order = Game::Market::Order.create!(player_id: @buyer.id, card_id: @season.card_id, settings: open_market!, price: 120, expires_at: 7.days.from_now,
       status: "served", seller_id: @seller.id, served_card_season_id: @season.id, served_at: Time.current, average_after_sale: 110)
   end
 

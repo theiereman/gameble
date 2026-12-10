@@ -14,8 +14,6 @@ module Game
       SQL
       NEWEST_FIRST = { sold_at: :desc, source: :desc, id: :desc }.freeze
 
-      belongs_to :card_season, class_name: "Catalog::CardSeason"
-
       def self.average_of(prices)
         return if prices.empty?
 

@@ -206,7 +206,7 @@ class PlayerStreamTest < ActiveSupport::TestCase
     listing = listing!(seller: @alice, card_season: portal, settings:)
     Game::Market::Notice.record(player_id: @bob.id, listing_id: listing.id, kind: "wanted", amount: 1_300)
     carol = accounts_players(:administrator)
-    order = Game::Market::Order.create!(player: carol, card_id: portal.card_id, settings:, price: 100, expires_at: 7.days.from_now)
+    order = Game::Market::Order.create!(player_id: carol.id, card_id: portal.card_id, settings:, price: 100, expires_at: 7.days.from_now)
     Game::Market::Notice.record(player_id: carol.id, listing_id: listing.id, order_id: order.id, kind: "listed_above_order", amount: 1_300)
 
     applied = Game::Market::WantedChoicesApplied.with(seller_id: @alice.id, sales: [], listing_ids: [ listing.id ], entrusted: [])
@@ -442,7 +442,7 @@ class PlayerStreamTest < ActiveSupport::TestCase
     carol = accounts_players(:administrator)
     open_market!
     listing = listing!(seller: @alice, card_season: catalog_card_seasons(:portal_one))
-    [ @bob, carol ].each { Game::Market::Bid.create!(listing:, player: it, maximum: 30_000, price_after: 20_000, outcome: "beaten") }
+    [ @bob, carol ].each { Game::Market::Bid.create!(listing:, player_id: it.id, maximum: 30_000, price_after: 20_000, outcome: "beaten") }
     sold = Game::Market::AuctionSold.new(data: { listing_id: listing.id, seller_id: @alice.id, winner_id: @bob.id, card_season_id: @one, final_price: 10, surplus: 0 })
     withdrawn = Game::Market::ListingWithdrawn.new(data: { listing_id: listing.id, seller_id: @alice.id, leader_id: nil, released: 0 })
 
@@ -470,7 +470,7 @@ class PlayerStreamTest < ActiveSupport::TestCase
     carol = accounts_players(:administrator)
     open_market!
     listing = listing!(seller: @alice, card_season: catalog_card_seasons(:portal_one))
-    [ @bob, carol ].each { Game::Market::Bid.create!(listing:, player: it, maximum: 30_000, price_after: 20_000, outcome: "outbid") }
+    [ @bob, carol ].each { Game::Market::Bid.create!(listing:, player_id: it.id, maximum: 30_000, price_after: 20_000, outcome: "outbid") }
     cancelled = Game::Market::ListingCancelled.new(data: { listing_id: listing.id, seller_id: @alice.id })
 
     assert_includes PlayerStream::EVENTS, Game::Market::ListingCancelled

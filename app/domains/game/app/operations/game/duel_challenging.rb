@@ -18,8 +18,8 @@ module Game
       return Failure(:friend_removed) if fresh_other.removed?
       return Failure(:not_a_friend) unless FriendshipBetween.call(player, fresh_other)
 
-      if !Visibility.open_to_friends?(current[player.id]) then Failure(:own_duels_closed)
-      elsif !Visibility.open_to_friends?(fresh_other) then Failure(:friend_duels_closed)
+      if !ProfileAccess.open_to_friends?(current[player.id]) then Failure(:own_duels_closed)
+      elsif !ProfileAccess.open_to_friends?(fresh_other) then Failure(:friend_duels_closed)
       else Success(fresh_other)
       end
     end

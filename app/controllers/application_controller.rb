@@ -1,6 +1,7 @@
 class ApplicationController < ActionController::Base
   include Pundit::Authorization
   include AppUserAgent
+  include PushDeviceSession
 
   before_action :leave_session_unwritten, if: :prefetch?
   allow_browser versions: :modern, unless: :public_read?, block: :refuse_unsupported_browser

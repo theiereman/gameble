@@ -30,7 +30,7 @@
 # See the Securing Rails Applications Guide:
 # https://guides.rubyonrails.org/security.html#content-security-policy-header
 Rails.application.configure do
-  steam_images = -> { Steam::Cdn::IMAGE_SOURCES }
+  steam_images = -> { Steam::ImageSources.call }
   # The cable's origin: the public base with http(s) turned into ws(s); none
   # when PUBLIC_URL is unset (then 'self' covers same-origin in recent
   # browsers).

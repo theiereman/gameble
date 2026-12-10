@@ -81,7 +81,7 @@ class MarketConfierWantedSystemTest < ApplicationSystemTestCase
 
     assert_text "Your 2 choices are applied"
     assert_current_path market_path(locale: :en)
-    assert_equal [ @epic.id ], Game::Market::Listing.where(seller: @camille, status: "open").pluck(:card_season_id)
+    assert_equal [ @epic.id ], Game::Market::Listing.where(seller_id: @camille.id, status: "open").pluck(:card_season_id)
     assert_equal [ 1, 1, 2, "open" ], [ deposited(@rare), deposited(@uncommon), deposited(@common), @order.reload.status ]
   end
 end

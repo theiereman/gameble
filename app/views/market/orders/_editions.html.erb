@@ -1,0 +1,16 @@
+<%# locals: (editions:, minimums:, price:) %>
+<div class="order-form__editions">
+  <p id="order-editions-label" class="market-bid__label"><%= t("market.orders.new.editions_label") %></p>
+  <ul class="order-editions" aria-labelledby="order-editions-label">
+    <% editions.each do |edition| %>
+      <% minimum = minimums.fetch(edition.rarity) %>
+      <li class="order-editions__row">
+        <span class="order-editions__name"><%= t("market.orders.new.edition", rarity: CardStrings.new.rarity_name(edition.rarity), season: edition.season_number) %></span>
+        <span><%= t("market.orders.new.edition_minimum", amount: picoins(minimum)) %></span>
+        <%= tag.span t("market.orders.new.edition_reached"), class: "order-editions__reached",
+              data: { order_form_target: "reached", minimum: }, hidden: price.nil? || price < minimum %>
+        <%= tag.span t("market.orders.new.edition_missed"), data: { order_form_target: "missed", minimum: }, hidden: price.nil? || price >= minimum %>
+      </li>
+    <% end %>
+  </ul>
+</div>

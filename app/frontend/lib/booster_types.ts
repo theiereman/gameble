@@ -97,6 +97,7 @@ export type BoosterState = Readonly<{
   rebuilds: number
   zoom: number | null
   celebrationPending: readonly OpeningSetTier[] | null
+  celebrationOwed: readonly OpeningSetTier[]
   celebration: readonly CelebrationResult[] | null
   celebrationStill: boolean
   celebrationAnnounced: boolean

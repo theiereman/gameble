@@ -1,5 +1,7 @@
 module Accounts
   module ActingStaff
-    def self.call(player) = Player.acting_staff?(player)
+    def self.call(player)
+      player.is_a?(Player) && player.persisted? && player.staff? && !player.removed?
+    end
   end
 end

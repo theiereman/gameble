@@ -8,6 +8,6 @@ class CustomSetPolicy < ApplicationPolicy
 
   private
     def author?
-      player? && record.is_a?(Game::CustomSet) && record.player_id == player.id
+      player? && Game::CustomSetByToken.authored_by?(record, player)
     end
 end

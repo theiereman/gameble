@@ -20,7 +20,7 @@ class Game::ChooseCardBackTest < ActiveSupport::TestCase
 
     assert result.success?
     assert_equal "set-theme-rpg", stored
-    assert_equal "set-theme-rpg", Game::CardBacks.active_key(@player)
+    assert_equal "set-theme-rpg", Game::CardBackCatalog.active_key(@player)
     assert_equal [ { player_id: @player.id, back: "set-theme-rpg", season: nil } ], events.map(&:data)
   end
 
@@ -28,13 +28,13 @@ class Game::ChooseCardBackTest < ActiveSupport::TestCase
     choose("set-theme-rpg")
 
     assert choose("standard").success?
-    assert_equal "standard", Game::CardBacks.active_key(@player)
+    assert_equal "standard", Game::CardBackCatalog.active_key(@player)
     assert_equal 2, events.size
   end
 
   test "every base back needs no unlock" do
     assert choose("emeraude").success?
-    assert_equal "emeraude", Game::CardBacks.active_key(@player)
+    assert_equal "emeraude", Game::CardBackCatalog.active_key(@player)
   end
 
   test "a back in the catalogue that is not unlocked is refused and writes nothing" do

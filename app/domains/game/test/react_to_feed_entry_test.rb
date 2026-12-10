@@ -46,7 +46,7 @@ class Game::ReactToFeedEntryTest < ActiveSupport::TestCase
   end
 
   test "each of the five kinds is accepted" do
-    Game::FeedReaction::KINDS.each { assert react(@reader, @entry, it).success?, it }
+    Game::ReactionKinds::KINDS.each { assert react(@reader, @entry, it).success?, it }
   end
 
   test "a kind outside the five fails" do

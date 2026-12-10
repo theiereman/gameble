@@ -1,5 +1,7 @@
 module Game
   module ReactionKinds
-    def self.call = FeedReaction::KINDS
+    KINDS = %w[thumb heart gg wow middle_finger poop want].freeze
+
+    def self.call = KINDS
   end
 end

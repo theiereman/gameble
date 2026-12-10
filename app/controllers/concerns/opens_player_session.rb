@@ -14,6 +14,7 @@ module OpensPlayerSession
 
     def open_session_for(player)
       player = carry_visitor_motion_switch(player)
+      forget_push_device
       reset_session
       session[:player_id] = player.id
       share_one_authenticity_token_with_pages_loaded_side_by_side

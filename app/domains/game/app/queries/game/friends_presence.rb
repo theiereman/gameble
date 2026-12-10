@@ -32,7 +32,7 @@ module Game
     end
 
     def self.row(friend, activity = nil, activity_at = nil, now:)
-      return Row.new(player: friend, state: :private, activity: nil, seen_at: nil) unless Visibility.open_to_friends?(friend)
+      return Row.new(player: friend, state: :private, activity: nil, seen_at: nil) unless ProfileAccess.open_to_friends?(friend)
 
       seen_at = [ friend.last_seen_at, activity_at ].compact.max
       if activity && activity_at && activity_at > now - ACTIVITY_WINDOW

@@ -18,7 +18,7 @@ module Game
     private
 
     def known(player, key)
-      avatar = Avatars.find(key)
+      avatar = AvatarCatalog.find(key)
       avatar&.available_to?(player) ? Success(avatar) : Failure(:unknown_avatar)
     end
 

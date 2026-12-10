@@ -16,7 +16,7 @@ class DeckPolicyTest < ActiveSupport::TestCase
   end
 
   test "only its owner may open, change or delete a deck, staff included" do
-    deck = Game::Deck.create!(player_id: accounts_players(:player).id, name: "Vieux briscards")
+    deck = Game::CreateDeck.new.call(player: accounts_players(:player), name: "Vieux briscards").value!
 
     %i[show? update? destroy?].each do |query|
       assert policy_for(:player, deck).public_send(query)

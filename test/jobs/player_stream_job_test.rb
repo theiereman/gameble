@@ -147,7 +147,7 @@ class PlayerStreamJobTest < ActiveSupport::TestCase
   def market_listing(seller)
     Game::Market::Settings.delete_all
     Game::Market::Settings.create!(Game::Market::StartingSettings::ATTRIBUTES.merge(open: true))
-    Game::Market::Listing.create!(seller:, card_season_id: catalog_card_seasons(:portal_one).id, settings_id: Game::Market::CurrentSettings.call.id,
+    Game::Market::Listing.create!(seller_id: seller.id, card_season_id: catalog_card_seasons(:portal_one).id, settings_id: Game::Market::CurrentSettings.call.id,
       starting_price: 20_000, current_price: 20_000, duration_hours: 24, ends_at: 1.day.from_now)
   end
 
@@ -157,7 +157,7 @@ class PlayerStreamJobTest < ActiveSupport::TestCase
     assert_empty template(streams(received(@lea, :en), "update", "subtab-market-badge").sole).children
 
     listing = market_listing(accounts_players(:administrator))
-    Game::Market::Bid.create!(listing:, player: @hugo, maximum: 30_000, price_after: 20_000, outcome: "beaten")
+    Game::Market::Bid.create!(listing:, player_id: @hugo.id, maximum: 30_000, price_after: 20_000, outcome: "beaten")
     clear_messages(PlayerStream.name(@hugo, :en))
     clear_messages(PlayerStream.name(@hugo, :fr))
     PlayerStreamJob.perform_now([ { player_id: @hugo.id, topic: "market" } ])

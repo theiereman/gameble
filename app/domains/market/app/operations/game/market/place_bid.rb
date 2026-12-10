@@ -92,7 +92,7 @@ module Game
       end
 
       def record(terms, outcome:, price_after:, extended_until: nil)
-        Bid.create!(listing: terms.listing, player: terms.player, maximum: terms.maximum, price_after:, outcome:, extended_until:)
+        Bid.create!(listing: terms.listing, player_id: terms.player.id, maximum: terms.maximum, price_after:, outcome:, extended_until:)
       end
 
       def hold(terms, amount)

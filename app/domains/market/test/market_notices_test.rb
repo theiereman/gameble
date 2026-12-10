@@ -62,7 +62,7 @@ class Game::Market::MarketNoticesTest < ActiveSupport::TestCase
     noticed = listing
     notice(@reader, kept, at: 2.hours.ago)
     notice(@reader, noticed, at: 1.hour.ago, kind: "wanted")
-    order = Game::Market::Order.create!(player: @reader, card_id: @card.card_id, settings: Game::Market::CurrentSettings.call, price: 100,
+    order = Game::Market::Order.create!(player_id: @reader.id, card_id: @card.card_id, settings: Game::Market::CurrentSettings.call, price: 100,
       expires_at: 7.days.from_now)
     Game::Market::Notice.record(player_id: @reader.id, listing_id: noticed.id, order_id: order.id, kind: "listed_above_order", amount: 20_000)
     Game::Market::Notice.record(player_id: @reader.id, order_id: order.id, kind: "order_expired", amount: 100)

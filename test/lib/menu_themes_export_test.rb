@@ -14,7 +14,7 @@ class MenuThemesExportTest < ActiveSupport::TestCase
   test "every theme set has one rule, and the default theme has the only other one" do
     themes = STYLESHEET.read.scan(/^\[data-menu-theme="([^"]+)"\] \{$/).flatten
 
-    assert_equal [ *Game::CardBacks::THEME_KEYS, "default" ].sort, themes.sort
+    assert_equal [ *Game::CardBackCatalog::THEME_KEYS, "default" ].sort, themes.sort
   end
 
   test "a second export changes nothing, not even the modification time; the check names a stylesheet that differs" do

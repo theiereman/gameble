@@ -86,7 +86,7 @@ class Game::Market::BidHistoryTest < ActiveSupport::TestCase
 
   test "a voided line is visible to every viewer and carries no player" do
     bid(@first, 300)
-    Game::Market::Bid.create!(listing: @listing, player: @first, maximum: 300, price_after: 200, outcome: "voided")
+    Game::Market::Bid.create!(listing: @listing, player_id: @first.id, maximum: 300, price_after: 200, outcome: "voided")
 
     [ nil, @second, @first ].each do |viewer|
       lines = history(viewer)

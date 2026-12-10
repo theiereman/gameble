@@ -62,7 +62,7 @@ class Game::ClaimAchievementTest < ActiveSupport::TestCase
   end
 
   test "an achievement without a reward is born claimed" do
-    assert_nil Game::CardBacks.for_achievement(:first_booster)
+    assert_nil Game::CardBackCatalog.for_achievement(:first_booster)
 
     opened_packs(1)
     perform_enqueued_jobs { Game::GrantAchievement.new.call(player: @player, achievement: :first_booster).value! }

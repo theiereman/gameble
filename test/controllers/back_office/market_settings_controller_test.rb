@@ -283,6 +283,18 @@ module BackOffice
       assert_select "[style]", false
     end
 
+    test "each multiple is labelled with the price it multiplies, in both languages" do
+      sign_in(accounts_players(:administrator))
+
+      { en: [ "Feed threshold (multiple of the rarity's minimum price)", "Unusual maximum (multiple of the current price)" ],
+        fr: [ "Seuil du fil (multiple du prix minimum de la rareté)", "Maximum inhabituel (multiple du prix actuel)" ] }.each do |locale, (feed, unusual)|
+        get back_office_market_path(locale:)
+
+        assert_select "label[for=market-settings-feed-threshold-multiple]", feed
+        assert_select "label[for=market-settings-unusual-maximum-multiple]", unusual
+      end
+    end
+
     test "every market settings help text exists in both languages" do
       keys = MarketSettingsForm::SINGLE_GROUPS.except(:slots).values.flatten + %i[entrustment stamp minimum_price archive_price income_days_target slots]
 

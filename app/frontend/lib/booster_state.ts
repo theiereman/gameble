@@ -10,6 +10,7 @@ import {
   type HeldCapsules,
 } from "./booster_types"
 import { NO_MARKS } from "./opening_timings"
+import type { OpeningAnswer } from "./opening"
 import { celebrationResults, restoredCelebration, type CelebrationResult } from "./celebration"
 
 export function start({
@@ -66,6 +67,7 @@ export function start({
     rebuilds: 0,
     zoom: null,
     celebrationPending: null,
+    celebrationOwed: [],
     celebration: null,
     celebrationStill: false,
     celebrationAnnounced: false,
@@ -77,22 +79,28 @@ export function start({
     marketMoves: {},
   }
   if (!opened) return fresh
-  const revealed = opened.cards.map(() => true)
   const celebration = restoredCelebration(opened.setTiers, celebrationRemembered)
   return {
-    ...fresh,
-    phase: "dealt",
-    status: "complete",
-    answer: opened,
-    revealed,
-    revealedAt: opened.cards.map(() => now - REVEAL_GUARD),
-    stored: storedAfterRebuild(revealed, [], layout),
-    dealt: true,
-    headShown: true,
-    canisterAway: true,
+    ...shownHand(fresh, opened, now),
     celebration,
     celebrationStill: celebration !== null,
     celebrationAnnounced: celebration !== null,
+  }
+}
+
+export function shownHand(state: BoosterState, answer: OpeningAnswer, now: number): BoosterState {
+  const revealed = answer.cards.map(() => true)
+  return {
+    ...state,
+    phase: "dealt",
+    status: "complete",
+    answer,
+    revealed,
+    revealedAt: answer.cards.map(() => now - REVEAL_GUARD),
+    stored: storedAfterRebuild(revealed, [], state.layout),
+    dealt: true,
+    headShown: true,
+    canisterAway: true,
   }
 }
 
@@ -165,13 +173,13 @@ export function goalsAnnounced(state: BoosterState): BoosterState {
 
 export function celebrate(before: BoosterState): BoosterState {
   const state = goalsAnnounced(before)
-  const reached = state.celebrationPending
-  if (reached === null) return state
-  const results = celebrationResults(reached)
-  if (results.length === 0) return { ...state, celebrationPending: null }
+  const owed = state.celebration === null && !state.provisional ? state.celebrationOwed : []
+  if (state.celebrationPending === null && owed.length === 0) return state
+  const results = celebrationResults([...owed, ...(state.celebrationPending ?? [])])
+  const taken = { ...state, celebrationPending: null, celebrationOwed: owed.length > 0 ? [] : state.celebrationOwed }
+  if (results.length === 0) return taken
   return {
-    ...state,
-    celebrationPending: null,
+    ...taken,
     celebration: results,
     celebrationStill: false,
     celebrationAnnounced: false,

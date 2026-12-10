@@ -128,7 +128,7 @@ class Game::DuelAchievementsTest < ActiveSupport::TestCase
   end
 
   test "50 wins grant Abuse of Dominant Position, which unlocks the Duelliste back" do
-    assert_equal [ :achievement, "abuse_of_dominant_position" ], Game::CardBacks.find("duelliste").unlock.to_h.values_at(:kind, :target)
+    assert_equal [ :achievement, "abuse_of_dominant_position" ], Game::CardBackCatalog.find("duelliste").unlock.to_h.values_at(:kind, :target)
 
     50.times { finished_duel }
     Game::GrantAchievementsJob.grant(@lea)

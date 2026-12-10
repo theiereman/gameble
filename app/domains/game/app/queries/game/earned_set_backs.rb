@@ -1,6 +1,6 @@
 module Game
   module EarnedSetBacks
-    KINDS = CardBacks::SET_KEYS.keys.freeze
+    KINDS = CardBackCatalog::SET_KEYS.keys.freeze
 
     def self.earned_sql
       <<~SQL.squish
@@ -22,14 +22,14 @@ module Game
     private_class_method :earned_sql
 
     def self.call(player)
-      rows(player).map { |kind, key, _| CardBacks.set_key(kind, key) }.uniq
+      rows(player).map { |kind, key, _| CardBackCatalog.set_key(kind, key) }.uniq
     end
 
     def self.rows(player)
       sql = Catalog::SetFacts.call.sanitize_sql_array([ earned_sql, { player_id: player.id, kinds: KINDS } ])
       Catalog::SetFacts.call.connection.select_rows(sql, "Game::EarnedSetBacks")
         .map { |kind, key, number, tier| [ kind, key, Integer(number), tier ] }
-        .select { |kind, key, _, _| CardBacks.find(CardBacks.set_key(kind, key)) }
+        .select { |kind, key, _, _| CardBackCatalog.find(CardBackCatalog.set_key(kind, key)) }
     end
   end
 end

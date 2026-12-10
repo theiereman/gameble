@@ -4,6 +4,7 @@ import { writeText } from "../lib/dom_writes"
 import type { Terms } from "../lib/annonce"
 
 const MINIMUM_ID = "annonce-minimum"
+const TOUCH_POINTER_QUERY = "(pointer: coarse)"
 const TERMS_ATTRIBUTES = ["minimum", "available", "own-maximum", "price", "unusual-multiple", "answered"].map(
   (name) => `data-annonce-field-${name}-value`,
 )
@@ -90,7 +91,7 @@ export default class AnnonceFieldController extends Controller<HTMLElement> {
     if (params.amount === undefined) return
     this.inputTarget.value = groupDigits(String(params.amount), document.documentElement.lang)
     this.type()
-    this.inputTarget.focus()
+    if (!window.matchMedia(TOUCH_POINTER_QUERY).matches) this.inputTarget.focus()
   }
 
   keydown(event: KeyboardEvent): void {

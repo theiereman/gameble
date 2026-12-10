@@ -22,7 +22,7 @@ class Game::Market::BestVisibleOrderTest < ActiveSupport::TestCase
 
   def tie!(one, other)
     low, high = [ one, other ].sort_by(&:id)
-    Game::Market::TiedAccount.create!(low_account: low, high_account: high, signal: "one_way_trades", facts: {}, refreshed_at: @now)
+    Game::Market::TiedAccount.create!(low_account_id: low.id, high_account_id: high.id, signal: "one_way_trades", facts: {}, refreshed_at: @now)
   end
 
   test "the best price of the others' open orders standing over an hour" do

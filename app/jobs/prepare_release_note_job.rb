@@ -17,7 +17,7 @@ class PrepareReleaseNoteJob < ApplicationJob
 
   def prepared_texts(token)
     version = Accounts::ReleaseNotes.by_token(token)&.release_version
-    changes = version && Accounts::PublishedChanges.for(version)
+    changes = version && Accounts::ReadPublishedChanges.new.call(version:).value_or(nil)
     return if changes.blank?
 
     claude_texts(changes) || commit_texts(changes)
@@ -26,9 +26,13 @@ class PrepareReleaseNoteJob < ApplicationJob
   def claude_texts(changes)
     return unless Accounts::WritingHelp.available?
 
-    condensed = Accounts::WritingHelp.condense(changes)
-    translation = Accounts::WritingHelp.translate(title: condensed.title, body: condensed.body) if condensed&.fitting?
+    condensed = Accounts::CondenseReleaseChanges.new.call(changes:).value_or(nil)
+    translation = translate(condensed) if condensed&.fitting?
     translation && { title_fr: condensed.title, body_fr: condensed.body, title_en: translation[:title], body_en: translation[:body] }
+  end
+
+  def translate(condensed)
+    Accounts::TranslateReleaseText.new.call(title: condensed.title, body: condensed.body).value_or(nil)
   end
 
   def commit_texts(changes)

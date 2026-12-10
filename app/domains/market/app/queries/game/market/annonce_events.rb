@@ -20,7 +20,8 @@ module Game
         return if viewer.nil? || listing.leader_id == viewer.id
 
         notice = Notice.find_by(player_id: viewer.id, listing_id: listing.id, kind: "outbid")
-        Outbid.new(other: notice.other_player, amount: notice.amount) if notice&.other_player
+        other = Accounts::PlayerById.call(notice&.other_player_id)
+        Outbid.new(other:, amount: notice.amount) if other
       end
 
       def self.bidder?(listing, viewer) = !viewer.nil? && Bid.where(listing_id: listing.id, player_id: viewer.id).exists?

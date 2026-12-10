@@ -19,7 +19,7 @@ class Game::FortuneVerdictTest < ActiveSupport::TestCase
     verdict = Game::FortuneVerdict.winner(now: MONDAY)
 
     assert_equal public_player, verdict.player
-    assert_equal Game::FortuneIndex.of(1.0), verdict.index
+    assert_equal Game::FortuneScale.of(1.0), verdict.index
   end
 
 

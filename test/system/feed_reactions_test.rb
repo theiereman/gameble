@@ -56,7 +56,7 @@ class FeedReactionsTest < ApplicationSystemTestCase
     using_session("other browser") do
       visit feed_path(locale: :en)
       assert_selector "turbo-cable-stream-source[connected]", visible: :all
-      assert_selector "#{@bar} .feed__reaction--static", count: Game::FeedReaction::KINDS.size, visible: :all
+      assert_selector "#{@bar} .feed__reaction--static", count: Game::ReactionKinds::KINDS.size, visible: :all
       assert_no_selector "#{@bar} .feed__reaction"
       assert_no_selector "#{@bar} button", visible: :all
       page.execute_script("window.liveMark = true")

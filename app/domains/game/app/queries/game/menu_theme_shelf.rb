@@ -16,7 +16,7 @@ module Game
       states.map { |key, state| Row.new(key:, state:, progress: progress[back_key(key)]) }
     end
 
-    def self.back_key(theme) = CardBacks.set_key(MenuThemes::SET_KIND, theme)
+    def self.back_key(theme) = CardBackCatalog.set_key(MenuThemes::SET_KIND, theme)
 
     def self.state(key, active:, held:)
       if key == active then :active

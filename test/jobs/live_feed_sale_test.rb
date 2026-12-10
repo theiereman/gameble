@@ -44,7 +44,7 @@ class LiveFeedSaleTest < ActiveSupport::TestCase
   test "a direct sale to an order is prepended to the feed" do
     fund!(@buyer, 400)
     order = order!(@buyer, @legendary, 400)
-    Game::FeedEntry.record_sale(order_id: order.id, buyer_id: @buyer.id, card_season_id: @legendary.id, price: 400,
+    Game::RecordSale.call(order_id: order.id, buyer_id: @buyer.id, card_season_id: @legendary.id, price: 400,
       settings: Game::Market::CurrentSettings.call, at: Time.current)
 
     LiveFeedJob.perform_now([ { order_id: order.id } ])

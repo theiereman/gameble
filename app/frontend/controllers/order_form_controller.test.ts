@@ -10,6 +10,8 @@ const markup = (refused: boolean): string => `
       ${refused ? 'aria-invalid="true" aria-describedby="order-lowest order-error"' : 'aria-describedby="order-lowest"'}>
     <p id="order-error" data-order-form-target="error" ${refused ? "" : "hidden"}>refused</p>
     <span id="held" data-order-form-target="amount">0</span>
+    <span id="reached" data-order-form-target="reached" data-minimum="78" hidden>included</span>
+    <span id="missed" data-order-form-target="missed" data-minimum="78" hidden>price too low</span>
     <button id="go" type="submit" data-order-form-target="button">PLACE<span id="go-amount" data-order-form-target="buttonAmount" hidden> · <span data-order-form-target="amount">0</span></span></button>
   </form>`
 
@@ -51,6 +53,18 @@ describe("typing a price", () => {
 
     expect(el("held").textContent).toBe("100")
     expect(el("go-amount").hidden).toBe(false)
+  })
+
+  it("says whether the price reaches an edition, and nothing of an empty field", async () => {
+    await mount()
+    const shown = () => [!el("reached").hidden, !el("missed").hidden]
+
+    type("77")
+    expect(shown()).toEqual([false, true])
+    type("78")
+    expect(shown()).toEqual([true, false])
+    type("")
+    expect(shown()).toEqual([false, false])
   })
 
   it("hides the refusal and drops aria-invalid once the player types again", async () => {

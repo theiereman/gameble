@@ -1,13 +1,80 @@
 module Game
   module CardBackCatalog
-    def self.standard = CardBacks::STANDARD
+    STANDARD = "standard".freeze
+    BASE_KEYS = [ STANDARD, "emeraude", "amethyste", "rubis", "argent" ].freeze
 
-    def self.find(key) = CardBacks.find(key)
+    def self.set_key(kind, key) = "set-#{kind}-#{key}"
 
-    def self.for_achievement(achievement) = CardBacks.for_achievement(achievement)
+    Back = Data.define(:key, :asset, :unlock)
+    Unlock = Data.define(:kind, :target)
 
-    def self.active_key(player) = CardBacks.active_key(player)
+    THEME_KEYS = %w[
+      souls_like metroidvania roguelike deckbuilder cosy farming horror zombies pirates space cyberpunk fps
+      third_person_shooter platformer puzzle racing sports strategy rpg survival city_builder visual_novel
+      point_and_click adventure fighting stealth rhythm shoot_em_up hack_and_slash post_apocalyptic war medieval
+      anime sandbox tower_defense mystery simulation comedy open_world idle walking_simulator vr adult
+    ].freeze
+    HALL_OF_FAME_KEYS = %w[intouchables pepites mal-aimes phenomenes].freeze
 
-    def self.active_with_season(player) = CardBacks.active_with_season(player)
+    SET_KEYS = { "theme" => THEME_KEYS, "hall_of_fame" => HALL_OF_FAME_KEYS }.freeze
+
+    SET_BACKS = SET_KEYS.flat_map do |kind, keys|
+      keys.map do |key|
+        Back.new(key: set_key(kind, key), asset: "back-#{kind}-#{key}", unlock: Unlock.new(kind: :set_tier, target: [ kind, key ]))
+      end
+    end.freeze
+
+    ACHIEVEMENT_BACKS = {
+      "boosters_100" => "centurion",
+      "first_legendary" => "etoile-dor",
+      "three_complete_sets" => "aurore",
+      "luck_is_a_marketing_concept" => "trefle-fane",
+      "leave_request_denied" => "assidu",
+      "market_concentration" => "siege-social",
+      "a_strictly_professional_relationship" => "contrat",
+      "abuse_of_dominant_position" => "duelliste"
+    }.freeze
+
+    MILESTONE_BACKS = ACHIEVEMENT_BACKS.map do |achievement, key|
+      Back.new(key:, asset: "back-#{key}", unlock: Unlock.new(kind: :achievement, target: achievement))
+    end.freeze
+
+    BASE_BACKS = BASE_KEYS.map { Back.new(key: it, asset: "back-#{it}", unlock: Unlock.new(kind: :always, target: nil)) }.freeze
+
+    CATALOGUE = [
+      *BASE_BACKS,
+      *SET_BACKS,
+      *MILESTONE_BACKS
+    ].freeze
+
+    BY_KEY = CATALOGUE.index_by(&:key).freeze
+    KEYS = BY_KEY.keys.freeze
+
+    ACTIVE_HELD_SQL = <<~SQL.squish.freeze
+      game_player_states.active_card_back IN (:base) OR EXISTS (
+        SELECT 1 FROM game_card_back_unlocks AS unlocks
+        WHERE unlocks.player_id = game_player_states.player_id AND unlocks.back = game_player_states.active_card_back
+      )
+    SQL
+
+    def self.find(key)
+      BY_KEY[key.to_s]
+    end
+
+    def self.for_achievement(achievement)
+      find(ACHIEVEMENT_BACKS[achievement.to_s])
+    end
+
+    def self.held_by_everyone?(back)
+      back.unlock.kind == :always
+    end
+
+    def self.active_key(player)
+      active_with_season(player).first
+    end
+
+    def self.active_with_season(player)
+      PlayerState.where(player_id: player.id, active_card_back: KEYS).where(ACTIVE_HELD_SQL, base: BASE_KEYS).pick(:active_card_back, :active_card_back_season) || [ STANDARD, nil ]
+    end
   end
 end

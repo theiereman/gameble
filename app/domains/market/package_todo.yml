@@ -23,16 +23,10 @@ app/domains/accounts:
     violations:
     - privacy
     files:
-    - app/domains/market/app/models/game/market/alt_signal.rb
-    - app/domains/market/app/models/game/market/bid.rb
-    - app/domains/market/app/models/game/market/listing.rb
-    - app/domains/market/app/models/game/market/notice.rb
-    - app/domains/market/app/models/game/market/order.rb
-    - app/domains/market/app/models/game/market/tied_account.rb
-    - app/domains/market/app/models/game/market/wanted.rb
     - app/domains/market/test/bid_history_test.rb
     - app/domains/market/test/cancel_listing_race_test.rb
     - app/domains/market/test/forfeit_balance_race_test.rb
+    - app/domains/market/test/list_card_test.rb
     - app/domains/market/test/market_achievements_test.rb
     - app/domains/market/test/order_conversion_race_test.rb
     - app/domains/market/test/place_bid_race_test.rb
@@ -47,17 +41,18 @@ app/domains/catalog:
     violations:
     - privacy
     files:
-    - app/domains/market/app/models/game/market/wanted.rb
+    - app/domains/market/test/place_order_test.rb
+    - app/domains/market/test/reprice_order_test.rb
   "::Catalog::CardSeason":
     violations:
     - privacy
     files:
-    - app/domains/market/app/models/game/market/edition_price.rb
     - app/domains/market/test/buy_from_archives_test.rb
     - app/domains/market/test/card_entrustment_test.rb
     - app/domains/market/test/card_listings_test.rb
     - app/domains/market/test/collection_prices_test.rb
     - app/domains/market/test/entrust_cards_test.rb
+    - app/domains/market/test/list_card_test.rb
     - app/domains/market/test/listing_filters_test.rb
     - app/domains/market/test/open_listings_test.rb
     - app/domains/market/test/wanted_copies_test.rb
@@ -91,6 +86,7 @@ app/domains/game:
     - privacy
     files:
     - app/domains/market/test/apply_wanted_choices_test.rb
+    - app/domains/market/test/list_card_test.rb
   "::Game::FeedEntry":
     violations:
     - privacy
@@ -111,6 +107,7 @@ app/domains/game:
     violations:
     - privacy
     files:
+    - app/domains/market/test/close_auction_events_test.rb
     - app/domains/market/test/market_achievements_test.rb
   "::Game::Holding":
     violations:
@@ -127,6 +124,7 @@ app/domains/game:
     - app/domains/market/test/edition_price_settlement_test.rb
     - app/domains/market/test/entrust_cards_test.rb
     - app/domains/market/test/entrust_preview_cases_test.rb
+    - app/domains/market/test/list_card_test.rb
     - app/domains/market/test/order_backed_auction_test.rb
     - app/domains/market/test/place_bid_race_test.rb
     - app/domains/market/test/refresh_alt_signals_test.rb
@@ -169,3 +167,8 @@ app/domains/game:
     - privacy
     files:
     - app/domains/market/test/alt_signals_test.rb
+  "::Game::WeeklyContribution":
+    violations:
+    - privacy
+    files:
+    - app/domains/market/test/close_auction_events_test.rb

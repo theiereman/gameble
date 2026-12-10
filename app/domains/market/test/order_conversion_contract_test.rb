@@ -38,19 +38,19 @@ class Game::Market::OrderConversionContractTest < ActiveSupport::TestCase
   end
 
   test "an order has one end notice whichever kind it is" do
-    Game::Market::Notice.create!(player: @owner, order: @order, kind: "order_leads", noticed_at: Time.current)
+    Game::Market::Notice.create!(player_id: @owner.id, order: @order, kind: "order_leads", noticed_at: Time.current)
 
     %w[order_beaten order_served order_expired order_leads].each do |kind|
       assert_raises(ActiveRecord::RecordNotUnique) do
-        Game::Market::Notice.create!(player: @owner, order: @order, kind:, noticed_at: Time.current)
+        Game::Market::Notice.create!(player_id: @owner.id, order: @order, kind:, noticed_at: Time.current)
       end
     end
   end
 
   test "a notice about the listing of a cheaper order stays beside the end notice" do
-    Game::Market::Notice.create!(player: @owner, order: @order, kind: "listed_above_order", noticed_at: Time.current)
+    Game::Market::Notice.create!(player_id: @owner.id, order: @order, kind: "listed_above_order", noticed_at: Time.current)
 
-    assert_nothing_raised { Game::Market::Notice.create!(player: @owner, order: @order, kind: "order_beaten", noticed_at: Time.current) }
+    assert_nothing_raised { Game::Market::Notice.create!(player_id: @owner.id, order: @order, kind: "order_beaten", noticed_at: Time.current) }
   end
 
   test "Archive withdrawals are indexed by player and time" do

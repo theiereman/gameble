@@ -1,7 +1,7 @@
 module Accounts
   class UnbanPlayer < ApplicationOperation
     def self.refusal(staff:, player:)
-      return :staff_required unless Player.acting_staff?(staff)
+      return :staff_required unless ActingStaff.call(staff)
       return :player_not_found unless player.is_a?(Player) && player.persisted? && !player.deleted?
       return :outranked unless staff.outranks?(player)
 

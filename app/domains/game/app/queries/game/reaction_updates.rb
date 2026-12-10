@@ -68,7 +68,7 @@ module Game
         .group(:feed_entry_id, :kind)
         .pluck(:feed_entry_id, :kind, Arel.sql("COUNT(*)"))
         .group_by(&:first)
-        .transform_values { |rows| rows.sort_by { |_, kind, count| [ -count, FeedReaction::KINDS.index(kind) ] }.to_h { |_, kind, count| [ kind, count ] } }
+        .transform_values { |rows| rows.sort_by { |_, kind, count| [ -count, ReactionKinds::KINDS.index(kind) ] }.to_h { |_, kind, count| [ kind, count ] } }
     end
     private_class_method :kinds_by_entry
 

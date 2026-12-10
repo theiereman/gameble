@@ -31,6 +31,29 @@ class PushDevicesControllerTest < ActionDispatch::IntegrationTest
     assert_equal 0, Accounts::PushDevice.count
   end
 
+  test "another player signing in over a session forgets the device of the previous one" do
+    sign_in(@player)
+    post push_devices_path(locale: :en), params: { platform: "apple", token: "apns-token" }
+
+    sign_in(accounts_players(:moderator))
+
+    assert_equal 0, Accounts::PushDevice.count
+  end
+
+  test "the app is asked for its device again a day after it registered, so a lost link is restored" do
+    app = { "User-Agent" => "Hotwire Native iOS; Turbo Native iOS; bridge-components: [push-permission]" }
+    asking = "[data-controller='bridge--push-permission'][data-bridge--push-permission-ask-once-value=true]"
+    sign_in(@player)
+    post push_devices_path(locale: :en), params: { platform: "apple", token: "apns-token" }, headers: app
+
+    get booster_path(locale: :en), headers: app
+    assert_select asking, 0
+
+    travel 1.day + 1.minute
+    get booster_path(locale: :en), headers: app
+    assert_select asking
+  end
+
   test "signing out forgets the device this session registered, so it no longer gets the player's notifications" do
     sign_in(@player)
     post push_devices_path(locale: :en), params: { platform: "apple", token: "apns-token" }

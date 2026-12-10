@@ -1,11 +1,10 @@
 name: CI
 
-# A push to develop runs only the quick jobs (lint and the non-system tests),
-# to spare the Actions minutes; the security scans run on main, on pull
-# requests, on demand (workflow_dispatch), and on every release candidate,
-# whose staging deploy calls this whole workflow first (workflow_call, where
-# github.event_name is the caller's release). The system tests are not part of
-# it: they run once, in system-tests.yml, before a release goes to production.
+# A push to develop runs the quick jobs (security scans, lint and the non-system
+# tests), as do pushes to main, pull requests, manual runs (workflow_dispatch)
+# and every release candidate, whose staging deploy calls this whole workflow
+# first (workflow_call). The system tests are not part of it: they run once, in
+# system-tests.yml, before a release goes to production.
 on:
   pull_request:
   push:
@@ -23,7 +22,6 @@ concurrency:
 
 jobs:
   scan_ruby:
-    if: ${{ !(github.event_name == 'push' && github.ref_name == 'develop') }}
     runs-on: ubuntu-latest
 
     steps:

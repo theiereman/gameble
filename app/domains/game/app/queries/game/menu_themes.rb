@@ -1,7 +1,7 @@
 module Game
   module MenuThemes
     DEFAULT = "default".freeze
-    KEYS = CardBacks::THEME_KEYS
+    KEYS = CardBackCatalog::THEME_KEYS
     SET_KIND = "theme".freeze
     SET_KEY = "sets.key".freeze
 

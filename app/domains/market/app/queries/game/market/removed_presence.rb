@@ -2,11 +2,11 @@ module Game
   module Market
     module RemovedPresence
       def self.sellers
-        Listing.open_now.joins(:seller).merge(Accounts::PlayerDirectory.call.removed).pluck(:id, :seller_id)
+        Listing.open_now.where(seller_id: removed_ids).pluck(:id, :seller_id)
       end
 
       def self.orders
-        Order.where(status: "open").joins(:player).merge(Accounts::PlayerDirectory.call.removed).pluck(:id, :player_id)
+        Order.where(status: "open", player_id: removed_ids).pluck(:id, :player_id)
       end
 
       def self.wallets
@@ -15,8 +15,11 @@ module Game
       end
 
       def self.leaders(now: Time.current)
-        Listing.open_now.where(ends_at: now..).where.not(leader_id: nil).joins(:leader).merge(Accounts::PlayerDirectory.call.removed).pluck(:id, :seller_id)
+        Listing.open_now.where(ends_at: now..).where(leader_id: removed_ids).pluck(:id, :seller_id)
       end
+
+      def self.removed_ids = Accounts::PlayerDirectory.call.removed.select(:id)
+      private_class_method :removed_ids
     end
   end
 end

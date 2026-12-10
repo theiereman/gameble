@@ -10,13 +10,17 @@ class TranslateRoadmapJob < ApplicationJob
 
   def perform(stream, milestones, preview_locale)
     draft = Catalog::RoadmapDraft.from_form(milestones)
-    translations = Accounts::WritingHelp.translate_wordings(draft.untranslated_wordings, length: Catalog::RoadmapWording::LENGTH)
+    translations = translate(draft.untranslated_wordings)
     return answer(stream, "translation_failure") unless translations
 
     answer(stream, "translated", draft:, translations:, preview_locale:)
   end
 
   private
+
+  def translate(wordings)
+    Accounts::TranslateRoadmapWordings.new.call(wordings:, length: Catalog::RoadmapWording::LENGTH).value_or(nil)
+  end
 
   def answer(stream, partial, **locals)
     content = ApplicationController.render(partial: "back_office/roadmaps/#{partial}", formats: [ :turbo_stream ], locals:)

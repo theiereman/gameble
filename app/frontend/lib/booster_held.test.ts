@@ -160,6 +160,27 @@ describe("openingConfirmed", () => {
     expect(confirmed.goalsReached).toEqual(["Rpg"])
   })
 
+  it("celebrates at once the sets of a hand no longer on the table", () => {
+    const away = retracted(retracting(revealedOneByOne(dealtHeld())))
+    const confirmed = openingConfirmed(away, "held-1", confirmationOf(HELD, { setTiers: [VALVE] }))
+
+    expect(confirmed.celebration).toMatchObject([{ name: VALVE.name }])
+    expect(confirmed.celebrationOwed).toEqual([])
+  })
+
+  it("keeps those sets for the next hand when another one is on the table", () => {
+    const first = { token: "first", key: "k0", reserve: "standard" as const }
+    const state = { ...dealtHeld(), confirming: [first, ...dealtHeld().confirming] }
+
+    const earlier = openingConfirmed(state, "first", confirmationOf(heldOf(FIVE, "first"), { setTiers: [VALVE] }))
+    const done = revealedOneByOne(earlier)
+    expect(done.celebration).toBeNull()
+
+    const confirmed = openingConfirmed(done, "held-1", confirmationOf(HELD))
+    expect(confirmed.celebration).toMatchObject([{ name: VALVE.name }])
+    expect(confirmed.celebrationOwed).toEqual([])
+  })
+
   it("does not offer a next capsule that is itself still waiting for its confirmation", () => {
     const first = { token: "first", key: "k0", reserve: "standard" as const }
     const state = { ...dealtHeld(), confirming: [first, ...dealtHeld().confirming] }

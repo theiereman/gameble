@@ -15,7 +15,7 @@ class Game::Market::LedgerTest < ActiveSupport::TestCase
       settings_id: @settings.id)
   end
 
-  def order!(player) = Game::Market::Order.create!(player:, card_id: catalog_cards(:common_card).id, settings: @settings, price: 300, expires_at: 7.days.from_now)
+  def order!(player) = Game::Market::Order.create!(player_id: player.id, card_id: catalog_cards(:common_card).id, settings: @settings, price: 300, expires_at: 7.days.from_now)
 
   def wallet(player) = Game::Market::Wallet.find_by(player_id: player.id)
 

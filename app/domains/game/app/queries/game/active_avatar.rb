@@ -16,7 +16,7 @@ module Game
       ids = players.map(&:id).uniq
       dressed = PlayerState.where(player_id: ids).merge(PlayerState.where.not(active_avatar: nil).or(PlayerState.where(avatar_animated: true)))
         .pluck(:player_id, :active_avatar, :avatar_animated)
-      chosen = dressed.to_h { |id, key, _| [ id, Avatars.find(key) ] }.compact
+      chosen = dressed.to_h { |id, key, _| [ id, AvatarCatalog.find(key) ] }.compact
       animated = dressed.select(&:last).to_set(&:first)
       administrators = administrators_among(chosen.select { |_, avatar| avatar.administrator_only }.keys)
       ids.index_with { |id| Portrait.new(avatar: wearable(chosen[id], administrator: administrators.include?(id)), animated: animated.include?(id)) }
@@ -27,7 +27,7 @@ module Game
     end
 
     def self.wearable(avatar, administrator:)
-      return Avatars.default if avatar.nil? || (avatar.administrator_only && !administrator)
+      return AvatarCatalog.default if avatar.nil? || (avatar.administrator_only && !administrator)
 
       avatar
     end

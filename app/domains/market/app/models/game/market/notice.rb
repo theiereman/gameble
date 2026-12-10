@@ -9,10 +9,8 @@ module Game
       LISTED_ABOVE_INDEX = :index_game_market_notices_listed_above_order
       ORDER_END_INDEX = :index_game_market_notices_order_end
 
-      belongs_to :player, class_name: "Accounts::Player"
       belongs_to :listing, optional: true
       belongs_to :order, optional: true
-      belongs_to :other_player, class_name: "Accounts::Player", optional: true
 
       scope :listed_above_order, -> { where(kind: "listed_above_order") }
 

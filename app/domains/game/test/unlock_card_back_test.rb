@@ -5,7 +5,7 @@ class Game::UnlockCardBackTest < ActiveSupport::TestCase
   include GamePacks
 
   def aurore
-    Game::CardBacks::Back.new(key: "aurore", asset: "back-aurore", unlock: Game::CardBacks::Unlock.new(kind: :achievement, target: "three_complete_sets"))
+    Game::CardBackCatalog::Back.new(key: "aurore", asset: "back-aurore", unlock: Game::CardBackCatalog::Unlock.new(kind: :achievement, target: "three_complete_sets"))
   end
 
   setup do
@@ -19,12 +19,12 @@ class Game::UnlockCardBackTest < ActiveSupport::TestCase
   def unlocked(player = @player) = Game::CardBackUnlock.where(player_id: player.id).pluck(:back)
 
   def with_catalogue_back
-    original = Game::CardBacks.method(:find)
+    original = Game::CardBackCatalog.method(:find)
     extra = aurore
-    Game::CardBacks.define_singleton_method(:find) { |key| key.to_s == "aurore" ? extra : original.call(key) }
+    Game::CardBackCatalog.define_singleton_method(:find) { |key| key.to_s == "aurore" ? extra : original.call(key) }
     yield
   ensure
-    Game::CardBacks.define_singleton_method(:find, original)
+    Game::CardBackCatalog.define_singleton_method(:find, original)
   end
 
   test "an unlock writes one row and publishes one event" do

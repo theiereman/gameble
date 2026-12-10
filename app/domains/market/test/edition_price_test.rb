@@ -81,7 +81,7 @@ class Game::Market::EditionPriceTest < ActiveSupport::TestCase
     sold!(@card, 30_000, sold_at: at)
     served!(@card, 40_000, served_at: at)
     served!(@other, 99_000, served_at: at)
-    Game::Market::Order.create!(player: accounts_players(:moderator), card_id: @card.card_id, settings: @settings, price: 50_000, expires_at: 1.day.from_now)
+    Game::Market::Order.create!(player_id: accounts_players(:moderator).id, card_id: @card.card_id, settings: @settings, price: 50_000, expires_at: 1.day.from_now)
 
     assert_equal [ 40_000, 30_000, 20_000, 10_000 ], window
   end
@@ -89,7 +89,7 @@ class Game::Market::EditionPriceTest < ActiveSupport::TestCase
   test "another edition's sales and unsold listings are ignored" do
     sold!(@other, 99_000, sold_at: 1.day.ago)
     sold!(@card, 10_000, sold_at: 1.day.ago)
-    Game::Market::Listing.create!(seller: accounts_players(:player), card_season_id: @card.id, settings_id: @settings.id, starting_price: 1_300, current_price: 1_300,
+    Game::Market::Listing.create!(seller_id: accounts_players(:player).id, card_season_id: @card.id, settings_id: @settings.id, starting_price: 1_300, current_price: 1_300,
       duration_hours: 24, ends_at: 1.hour.from_now)
 
     assert_equal [ 10_000 ], window

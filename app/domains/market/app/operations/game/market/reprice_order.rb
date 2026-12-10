@@ -18,7 +18,7 @@ module Game
           next replaced if price == replaced.price
 
           replaced.update!(status: "cancelled")
-          order = Order.create!(player:, card_id: replaced.card_id, settings:, price:, expires_at: settings.order_duration_days.days.from_now)
+          order = Order.create!(player_id: player.id, card_id: replaced.card_id, settings:, price:, expires_at: settings.order_duration_days.days.from_now)
           step reaches_a_rarity(order)
           step covered(player, price, freed: replaced.price)
           Ledger.post([ entry(replaced, :release, replaced.price), entry(order, :hold, -price) ])

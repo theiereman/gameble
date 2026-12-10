@@ -18,9 +18,9 @@ class Game::MenuThemesTest < ActiveSupport::TestCase
   def choose(key, player: @player) = player.update!(menu_theme: key)
 
   test "every theme set has a menu theme, a hall of fame set has none, and no theme is named as the default is" do
-    assert_equal Game::CardBacks::THEME_KEYS, Game::MenuThemes::KEYS
+    assert_equal Game::CardBackCatalog::THEME_KEYS, Game::MenuThemes::KEYS
     assert_equal 43, Game::MenuThemes::KEYS.size
-    assert_empty Game::MenuThemes::KEYS & Game::CardBacks::HALL_OF_FAME_KEYS
+    assert_empty Game::MenuThemes::KEYS & Game::CardBackCatalog::HALL_OF_FAME_KEYS
     assert_not_includes Game::MenuThemes::KEYS, Game::MenuThemes::DEFAULT
   end
 

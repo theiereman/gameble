@@ -10,7 +10,7 @@ class Game::Market::OrderRaritiesTest < ActiveSupport::TestCase
     minimums = fixture["minimums"].transform_keys { :"minimum_price_#{it}" }
     settings = open_market!(**minimums)
     orders = fixture["cases"].to_h do |row|
-      order = Game::Market::Order.create!(player: accounts_players(:player), card_id: catalog_cards(:rare_card).id, settings:, price: row["price"],
+      order = Game::Market::Order.create!(player_id: accounts_players(:player).id, card_id: catalog_cards(:rare_card).id, settings:, price: row["price"],
         expires_at: 1.day.from_now, status: "cancelled")
       [ order.id, row ]
     end
@@ -22,9 +22,9 @@ class Game::Market::OrderRaritiesTest < ActiveSupport::TestCase
 
   test "an order on a card published only as a rare reaches nothing below the rare minimum" do
     settings = open_market!
-    below = Game::Market::Order.create!(player: accounts_players(:player), card_id: catalog_cards(:rare_card).id, settings:,
+    below = Game::Market::Order.create!(player_id: accounts_players(:player).id, card_id: catalog_cards(:rare_card).id, settings:,
       price: settings.minimum_price_rare - 1, expires_at: 1.day.from_now, status: "cancelled")
-    at = Game::Market::Order.create!(player: accounts_players(:player), card_id: catalog_cards(:rare_card).id, settings:,
+    at = Game::Market::Order.create!(player_id: accounts_players(:player).id, card_id: catalog_cards(:rare_card).id, settings:,
       price: settings.minimum_price_rare, expires_at: 1.day.from_now, status: "cancelled")
 
     assert_equal({ below.id => [], at.id => [ :rare ] }, Game::Market::OrderRarities.call([ below.id, at.id ]))
@@ -33,7 +33,7 @@ class Game::Market::OrderRaritiesTest < ActiveSupport::TestCase
   test "an order on a card published only below Rare reaches nothing, whatever its price" do
     settings = open_market!
     orders = %i[common_card uncommon_card].map do |card|
-      Game::Market::Order.create!(player: accounts_players(:player), card_id: catalog_cards(card).id, settings:, price: settings.minimum_price_legendary,
+      Game::Market::Order.create!(player_id: accounts_players(:player).id, card_id: catalog_cards(card).id, settings:, price: settings.minimum_price_legendary,
         expires_at: 1.day.from_now, status: "cancelled")
     end
 
