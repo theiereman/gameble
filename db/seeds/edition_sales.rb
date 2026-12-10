@@ -8,7 +8,7 @@ class EditionSalesSeed
 
   def call
     players = (1..SALES + 1).map { player(it) }
-    return puts("Edition sales already seeded.") if Game::Market::Listing.sold.where(seller_id: players.map(&:id)).count >= SALES
+    return puts("Edition sales already seeded.") if Game::Market::SellerListings.sold_count(players) >= SALES
 
     edition = first_free_edition(players.first)
     return puts("No free copy to sell: skipped the edition sales.") unless edition
@@ -27,8 +27,8 @@ class EditionSalesSeed
   end
 
   def first_free_edition(player)
-    free = Game::Holding.where(player_id: player.id).where("quantity > reserved").order(:card_season_id).pluck(:card_season_id)
-    Catalog::CardSeason.where(id: free, rarity: Game::Market::SoldRarities.tiers).order(:rarity, :id).pick(:id, :rarity)
+    free = Game::HeldCopies.call(player).select { |_, copy| copy.free.positive? }.keys
+    Catalog::CardSeasonFacts.call.where(id: free, rarity: Game::Market::SoldRarities.tiers).order(:rarity, :id).pick(:id, :rarity)
   end
 
   def list_with_a_bid((card_season_id, rarity), seller, buyer, markup)

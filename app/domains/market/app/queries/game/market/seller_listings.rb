@@ -23,6 +23,8 @@ module Game
         Groups.new(in_progress: open.filter_map(&build), ended: ended.filter_map(&build))
       end
 
+      def self.sold_count(sellers) = Listing.sold.where(seller_id: sellers.map(&:id)).count
+
       def self.row(listing, card, now:, received:, relistable:)
         return unless card
 

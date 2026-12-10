@@ -79,6 +79,8 @@ module Game
       end
       private_class_method :above_row
 
+      def self.any_open?(player) = Order.exists?(player_id: player.id, status: "open")
+
       def self.open_on(player, card_id) = Order.find_by(player_id: player.id, card_id:, status: "open")
     end
   end

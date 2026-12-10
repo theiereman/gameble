@@ -5,15 +5,10 @@
 # The themes and the classification of their tags a fresh database starts
 # with, in every environment; once a theme exists, the administrators own
 # the list and this leaves it alone.
-if Catalog::Theme.none?
-  YAML.load_file(Rails.root.join("db/default_themes.yml")).each do |key, default|
-    theme = Catalog::Theme.create!(key:, name_en: default["en"], name_fr: default["fr"])
-    Catalog::TagClassification.insert_all!(default["tags"].map { |tag_key| { tag_key:, theme_id: theme.id, not_a_theme: false } })
-  end
-  Catalog::TagClassification.insert_all!(YAML.load_file(Rails.root.join("db/default_dismissed_tags.yml")).map do |tag_key|
-    { tag_key:, theme_id: nil, not_a_theme: true }
-  end)
-end
+Catalog::InstallDefaultThemes.new.call(
+  themes: YAML.load_file(Rails.root.join("db/default_themes.yml")),
+  dismissed_tags: YAML.load_file(Rails.root.join("db/default_dismissed_tags.yml"))
+).value!
 
 # The market's first settings version, closed, with the starting values; once any version exists this leaves it alone.
 Game::Market::CreateFirstSettings.new.call.value!
@@ -76,15 +71,18 @@ if Rails.env.development? && Catalog::PublishedSeason.call
     Accounts::SignIn.new.call(steam_id: DevSignInsController.steam_id(number),
       persona_name: DevSignInsController.persona_name(number)).value!
   end
-  Game::HealBanksJob.perform_now
+  players.each do |player|
+    Game::FillBank.new.call(player:)
+    Game::HealBank.new.call(player:)
+  end
 
-  already_opened = Game::Pack.where(player_id: players.map(&:id)).where.not(opened_at: nil).distinct.pluck(:player_id)
+  already_opened = Game::PackOpenings.call.where(player_id: players.map(&:id)).where.not(opened_at: nil).distinct.pluck(:player_id)
   opened = players.each_with_index.sum do |player, number|
     next 0 if already_opened.include?(player.id)
 
     (2 + (number * 5) % 9).times.count { Game::OpenPack.new.call(player:).success? }
   end
-  Game::BackfillFortunesJob.perform_now
+  players.each { |player| Game::RebuildFortune.new.call(player:) }
   puts "Seeded #{players.size} fake players who opened #{opened} packs."
 end
 
@@ -111,10 +109,10 @@ if Rails.env.development? && Game::Market::MarketState.call.open?
 
   listed = DevSignInsController::FAKE_PLAYER_COUNT.times.to_a.drop(1).first(6).each_with_index.count do |number, index|
     player = Accounts::SignIn.new.call(steam_id: DevSignInsController.steam_id(number), persona_name: DevSignInsController.persona_name(number)).value!
-    held = Game::Holding.where(player_id: player.id).where("quantity > reserved").pluck(:card_season_id, Arel.sql("quantity - reserved"))
-    rarities = Catalog::CardSeason.where(id: held.map(&:first)).where.not(rarity: nil).pluck(:id, :rarity).to_h
-    copies = held.filter_map { |id, free| copy_of.new(id, rarities[id].to_sym, free) if rarities[id] }
-    already = Game::Market::Listing.open_now.where(seller_id: player.id).pluck(:card_season_id)
+    held = Game::HeldCopies.call(player).select { |_, copy| copy.free.positive? }
+    rarities = Catalog::CardSeasonFacts.call.rated.where(id: held.keys).pluck(:id, :rarity).to_h
+    copies = held.filter_map { |id, copy| copy_of.new(id, rarities[id].to_sym, copy.free) if rarities[id] }
+    already = Game::Market::OpenSales.card_season_ids(player)
     offered = copies.find { Game::Market::SoldRarities.rarity?(it.rarity) && !already.include?(it.card_season_id) }
     spare = copies.find { |copy| copy.free >= (copy == offered ? 2 : 1) }
     next false unless offered && spare
@@ -139,10 +137,10 @@ if Rails.env.development? && Game::Market::MarketState.call.open?
   settings = Game::Market::CurrentSettings.call
   placed = DevSignInsController::FAKE_PLAYER_COUNT.times.to_a.drop(1).first(2).count do |number|
     player = Accounts::SignIn.new.call(steam_id: DevSignInsController.steam_id(number), persona_name: DevSignInsController.persona_name(number)).value!
-    next false if Game::Market::Order.where(player_id: player.id, status: "open").exists?
+    next false if Game::Market::PlayerOrders.any_open?(player)
 
-    held = Catalog::CardSeason.where(id: Game::Holding.where(player_id: player.id).where("quantity > 0").select(:card_season_id)).select(:card_id)
-    sold_cards = Catalog::CardSeason.where(rarity: Game::Market::SoldRarities.tiers).where.not(card_id: held).limit(50).pluck(:card_id)
+    held = Catalog::CardSeasonFacts.call.where(id: Game::HeldCopies.call(player).keys).pluck(:card_id)
+    sold_cards = Catalog::CardSeasonFacts.call.where(rarity: Game::Market::SoldRarities.tiers).where.not(card_id: held).limit(50).pluck(:card_id)
     card_id, sold = Game::Market::SoldRarities.of_cards(sold_cards).first
     card_id && Game::Market::PlaceOrder.new.call(player:, card_id:, price: settings.minimum_price(sold.first), settings_token: settings.token).success?
   end
@@ -166,7 +164,7 @@ end
 # Development only: a few generic roadmap milestones with stories, all three
 # statuses, shown and hidden, so the landing's roadmap module and the roadmap
 # page have something to show. A roadmap staff already started is left alone.
-if Rails.env.development? && Catalog::RoadmapMilestone.none?
+if Rails.env.development? && Catalog::RoadmapMilestones.call.milestones.empty?
   roadmap = [
     { status: "done", shown: true,
       fr: "Les fondations du jeu", en: "Game foundations",

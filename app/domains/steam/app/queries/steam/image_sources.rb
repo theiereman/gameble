@@ -1,5 +1,7 @@
 module Steam
   module ImageSources
-    def self.call = Cdn::IMAGE_SOURCES
+    SOURCES = %w[https://*.steamstatic.com].freeze
+
+    def self.call = SOURCES
   end
 end

@@ -142,4 +142,26 @@ class Catalog::ThemeOperationsTest < ActiveSupport::TestCase
     assert_equal [], card.reload.genres
     assert Catalog::DraftRescoreNeeded.call
   end
+
+  test "the default themes are installed on a database without themes, publishing one event" do
+    Catalog::TagClassification.delete_all
+    Catalog::Theme.delete_all
+    themes = { "cosy" => { "en" => "Cosy", "fr" => "Cosy", "tags" => %w[cozy relaxing] } }
+
+    installed = Catalog::InstallDefaultThemes.new.call(themes:, dismissed_tags: %w[indie]).value!
+
+    assert_equal [ "cosy" ], installed.map(&:key)
+    assert_equal installed.first, classification_of("relaxing").theme
+    assert classification_of("indie").not_a_theme
+    assert_equal [ Catalog::DefaultThemesInstalled ], events.map(&:class)
+  end
+
+  test "the default themes are left alone once a theme exists" do
+    themes = { "other" => { "en" => "Other", "fr" => "Autre", "tags" => %w[other] } }
+
+    assert_no_changes -> { rows } do
+      assert_equal [], Catalog::InstallDefaultThemes.new.call(themes:, dismissed_tags: %w[indie]).value!
+    end
+    assert_empty events
+  end
 end

@@ -10,6 +10,6 @@ class DeckPolicy < ApplicationPolicy
 
   private
     def owner?
-      player? && record.is_a?(Game::Deck) && record.player_id == player.id
+      player? && Game::DeckByToken.owned_by?(record, player)
     end
 end
