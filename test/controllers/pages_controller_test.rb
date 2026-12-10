@@ -115,6 +115,15 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     assert_select ".hub-showcase form[action='/en/cards/portal/seasons/1/repost'] button", "Repost"
   end
 
+  test "the hub's menu is captured for the browser tests" do
+    sign_in(@player)
+
+    get home_path(locale: :en)
+    get home_path(locale: :en)
+
+    assert_html_fixture "hub", ".hub"
+  end
+
   test "the hub's extras list, hidden behind its back button: how it works, the release notes, then support, GitHub and Discord in a new tab" do
     sign_in(@player)
 
