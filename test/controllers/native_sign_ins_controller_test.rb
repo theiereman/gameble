@@ -33,8 +33,8 @@ class NativeSignInsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :see_other
     assert response.location.start_with?("gameble://sign-in?ticket=")
-    assert_equal @player, NativeSignIn.player_for(callback_ticket, state: STATE)
-    assert_nil NativeSignIn.player_for(callback_ticket, state: "t" * 43)
+    assert_nil NativeSignIn.redeem(callback_ticket, state: "t" * 43)
+    assert_equal @player, NativeSignIn.redeem(callback_ticket, state: STATE)
   end
 
   test "a state that is not the app's format is not routed" do

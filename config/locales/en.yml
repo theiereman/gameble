@@ -2429,6 +2429,8 @@ en:
       credit_donor_already_listed: "That donor is already on the credits page."
       credit_donor_not_found: "That donor could not be found."
       invalid_push_device: That device could not be registered for notifications. Try again.
+      invalid_sign_in_ticket: "That sign-in link is not valid. Sign in again."
+      sign_in_ticket_spent: "That sign-in link has already been used. Sign in again."
       administrator_required: Only an administrator can do that, officer.
       already_banned: That player is already banned, officer.
       banned: This account has been suspended. You can no longer sign in.

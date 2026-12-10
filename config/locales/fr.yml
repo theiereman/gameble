@@ -5665,6 +5665,8 @@ fr:
       credit_donor_already_listed: "Ce donateur est déjà sur la page des crédits."
       credit_donor_not_found: "Ce donateur est introuvable."
       invalid_push_device: "Cet appareil n'a pas pu être inscrit aux notifications. Réessayez."
+      invalid_sign_in_ticket: "Ce lien de connexion n'est pas valide. Reconnectez-vous."
+      sign_in_ticket_spent: "Ce lien de connexion a déjà servi. Reconnectez-vous."
       player_required: "Connectez-vous avec un compte actif pour faire cela."
       export_too_soon: "Un export toutes les 5 minutes au plus. Réessayez dans quelques minutes."
       no_longer_idle: "Ce joueur n'est plus inactif : son compte n'est pas supprimé."
