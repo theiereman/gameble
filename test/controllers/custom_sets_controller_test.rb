@@ -323,6 +323,12 @@ class CustomSetsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".custom-sets__note", "Visible to you only · 5 / 5 · remove a set to create another"
     assert_select ".custom-sets a.set-tile", 5
     assert_select ".new-set-tile, #custom-set-editor", false
+
+    Game::CapacitySlot.create!(player_id: @player.id, kind: "custom_set", bought: 1)
+    create_custom_set(@player, name: "Set 5")
+    get library_path(locale: :en)
+    assert_select ".custom-sets__note", "Visible to you only · 6 / 6 · remove a set to create another"
+    assert_select ".custom-sets a.set-tile", 6
   end
 
   test "five sets with a slot price: the new set tile opens the slot purchase, described by its price, with no editor" do

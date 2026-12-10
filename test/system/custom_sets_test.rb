@@ -78,21 +78,6 @@ class CustomSetsTest < ApplicationSystemTestCase
     end
   end
 
-  test "OBJECTIFS and MES SETS count against the free slots, and a bought custom set slot makes room for a sixth set" do
-    5.times { Game::AddGoal.new.call(player: @player, custom_set: create_set(name: "Set #{it}").token).value! }
-    sign_in(@player)
-    visit library_path(locale: :en)
-    assert_selector ".goals__count", text: "5 / 5"
-    assert_selector ".custom-sets__note", text: "Visible to you only · 5 / 5 · remove a set to create another"
-    assert_no_selector ".new-set-tile"
-
-    Game::CapacitySlot.create!(player_id: @player.id, kind: "custom_set", bought: 1)
-    create_set(name: "Set 5")
-    visit library_path(locale: :en)
-    assert_selector ".custom-sets__note", text: "Visible to you only · 6 / 6 · remove a set to create another"
-    assert_selector "section.custom-sets a.set-tile", count: 6
-  end
-
   test "on the phone MES SETS shows two sets and the new set tile, and Tout voir unfolds the others in place, focusing the third" do
     4.times { create_set(name: "Set #{it}") }
     sign_in(@player)
