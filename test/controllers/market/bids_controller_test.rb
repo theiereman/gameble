@@ -6,10 +6,8 @@ require_relative "../../support/market_listings"
 require_relative "../../support/market_auctions"
 require_relative "../../support/market_bidding"
 require_relative "../../support/counting_rate_limit"
-require_relative "../../../app/domains/market/test/support/market_records"
 
 class Market::BidsControllerTest < ActionDispatch::IntegrationTest
-  include MarketRecords
   include CountingRateLimit
   include Holdings
   include MarketAuctions

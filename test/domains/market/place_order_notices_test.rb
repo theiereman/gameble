@@ -6,7 +6,6 @@ require_relative "../../support/order_placement"
 class Game::Market::PlaceOrderNoticesTest < ActiveSupport::TestCase
   include ActiveJob::TestHelper
   include MarketAuctions
-  include MarketSettings
   include OrderPlacement
 
   test "the balance notice leaves once the order commits" do

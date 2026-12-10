@@ -4,15 +4,16 @@ require_relative "../../support/game_trades"
 require_relative "../../support/custom_sets"
 require_relative "../../support/feed_reactions"
 require_relative "../../support/player_deletions"
-require_relative "../../../app/domains/game/test/support/player_game_rows"
-require_relative "../../../app/domains/game/test/support/custom_set_reads"
-require_relative "../../../app/domains/game/test/support/feed_reads"
-require_relative "../../../app/domains/game/test/support/discovery_records"
-require_relative "../../../app/domains/game/test/support/weekly_records"
-require_relative "../../../app/domains/game/test/support/game_jobs"
 require_relative "../../../app/domains/game/test/support/holdings"
 require_relative "../../../app/domains/game/test/support/capacity_slots"
-require_relative "../../../app/domains/accounts/test/support/player_lookups"
+require_relative "../../../app/domains/game/test/support/player_footprint"
+require_relative "../../../app/domains/game/test/support/cosmetics"
+require_relative "../../../app/domains/game/test/support/set_tiers"
+require_relative "../../../app/domains/game/test/support/feed_entries"
+require_relative "../../../app/domains/game/test/support/discoveries"
+require_relative "../../../app/domains/game/test/support/weekly_goals"
+require_relative "../../../app/domains/game/test/support/game_internals"
+require_relative "../../../app/domains/accounts/test/support/player_records"
 
 # What Accounts::DeletePlayer has Game release (Game::Handlers::PlayerDeleted, Game::ReleasePlayer).
 class Accounts::DeletePlayerGameReleaseTest < ActiveSupport::TestCase
@@ -21,15 +22,16 @@ class Accounts::DeletePlayerGameReleaseTest < ActiveSupport::TestCase
   include CustomSets
   include FeedReactions
   include PlayerDeletions
-  include PlayerGameRows
-  include CustomSetReads
-  include FeedReads
-  include DiscoveryRecords
-  include WeeklyRecords
-  include GameJobs
   include Holdings
   include CapacitySlots
-  include PlayerLookups
+  include PlayerFootprint
+  include Cosmetics
+  include SetTiers
+  include FeedEntries
+  include Discoveries
+  include WeeklyGoals
+  include GameInternals
+  include PlayerRecords
 
   # A player with a bank, an opened pack (holdings, feed entries, a weekly
   # contribution), a card of it in their showcase, a daily bonus claim and
@@ -50,7 +52,7 @@ class Accounts::DeletePlayerGameReleaseTest < ActiveSupport::TestCase
     stranger = accounts_players(:administrator)
     react(stranger, other_entry, "gg")
 
-    assert delete.success?
+    assert delete_account.success?
 
     assert_equal [ [ stranger.id, "gg" ] ], reactions_made
     assert_not feed_entry_exists?(own_entry.id)
@@ -70,7 +72,7 @@ class Accounts::DeletePlayerGameReleaseTest < ActiveSupport::TestCase
     before = game_rows(@other)
     assert game_rows(@player).values.all?(&:positive?), game_rows(@player).inspect
 
-    assert delete.success?
+    assert delete_account.success?
 
     assert_equal({ packs: 0, holdings: 0, showcase: 0, feed: 0, claims: 0, codes: 0, rewards: 0, achievements: 0, card_backs: 0, avatar_choices: 0, states: 0 }, game_rows(@player))
     assert weekly_contributor?(@player)
@@ -82,7 +84,7 @@ class Accounts::DeletePlayerGameReleaseTest < ActiveSupport::TestCase
     library = create_library_set(@player, card_ids: fixture_card_ids)
     theirs = create_custom_set(@other)
 
-    assert delete.success?
+    assert delete_account.success?
 
     assert_not custom_set_of?(@player)
     assert_equal 0, custom_set_game_count([ mine.id, library.id ])
@@ -98,7 +100,7 @@ class Accounts::DeletePlayerGameReleaseTest < ActiveSupport::TestCase
       own_slots(player, kind: "deck", bought: 1)
     end
 
-    assert delete.success?
+    assert delete_account.success?
 
     assert_not Game::Deck.exists?(player_id: @player.id)
     assert_not held_card_season_id(@player)
@@ -115,7 +117,7 @@ class Accounts::DeletePlayerGameReleaseTest < ActiveSupport::TestCase
     conclude_trade(@other, @player, offer: { portal => 1 }, request: { rare => 1 })
     kept = conclude_trade(@other, third, offer: { portal => 1 }, request: { rare => 1 })
 
-    assert delete.success?
+    assert delete_account.success?
 
     assert_equal [ kept.id ], feed_trade_ids
   end
@@ -131,7 +133,7 @@ class Accounts::DeletePlayerGameReleaseTest < ActiveSupport::TestCase
     Game::OpenPack.new.call(player: @other).value!
     assert set_tier_reached?(@player)
 
-    assert delete.success?
+    assert delete_account.success?
 
     assert_equal [ [ @player.id, nil ] ], discoveries_of(common)
     assert_not set_tier_reached?(@player)
@@ -144,7 +146,7 @@ class Accounts::DeletePlayerGameReleaseTest < ActiveSupport::TestCase
   test "the Steam id signs up again as a new player, with a new bank" do
     steam_id = @player.steam_id
     play(@player)
-    delete
+    delete_account
 
     result = Accounts::SignIn.new.call(steam_id:)
 
@@ -163,7 +165,7 @@ class Accounts::DeletePlayerGameReleaseTest < ActiveSupport::TestCase
     without_code = players_without_a_friend_code
     without_row = players_without_a_state_row
 
-    delete
+    delete_account
 
     [ false, true ].each do |include_banned|
       ids = []
@@ -176,7 +178,7 @@ class Accounts::DeletePlayerGameReleaseTest < ActiveSupport::TestCase
   end
 
   test "every bank operation refuses a deleted player" do
-    delete
+    delete_account
 
     [ Game::OpenPack, Game::CollectDailyBonus, Game::FillBank, Game::HealBank ].each do |operation|
       assert_equal Dry::Monads::Failure(:player_required), operation.new.call(player: @player), operation.name

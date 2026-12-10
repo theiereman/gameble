@@ -6,7 +6,6 @@ require_relative "../support/library_requests"
 require_relative "../support/steam_sign_in"
 require_relative "../../app/domains/catalog/test/support/catalog_sets"
 require_relative "../../app/domains/game/test/support/holdings"
-require_relative "../../app/domains/game/test/support/progress_rows"
 
 # The player's own sets on the collection entry: MES SETS as set progress
 # tiles without tiers, closed by the new set tile, the Steam library set's
@@ -21,7 +20,6 @@ class LibraryOwnSetsTest < ActionDispatch::IntegrationTest
   include SteamSignIn
   include CatalogSets
   include Holdings
-  include ProgressRows
 
   setup do
     @player = accounts_players(:player)

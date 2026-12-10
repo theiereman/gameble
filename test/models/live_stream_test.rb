@@ -2,7 +2,7 @@ require "test_helper"
 require_relative "../support/game_packs"
 require_relative "../support/game_trades"
 require_relative "../../app/domains/game/test/support/holdings"
-require_relative "../../app/domains/game/test/support/feed_reads"
+require_relative "../../app/domains/game/test/support/feed_entries"
 
 class LiveStreamTest < ActiveSupport::TestCase
   include ActionCable::TestHelper
@@ -10,7 +10,7 @@ class LiveStreamTest < ActiveSupport::TestCase
   include GamePacks
   include GameTrades
   include Holdings
-  include FeedReads
+  include FeedEntries
 
   setup do
     @hugo = accounts_players(:player)
@@ -97,7 +97,7 @@ class LiveStreamTest < ActiveSupport::TestCase
   test "a pack of fillers only is not broadcast" do
     perform_enqueued_jobs(only: LiveFeedJob) { open_pack(cards: [ catalog_card_seasons(:rare_card_one).id ] * 5) }
 
-    assert_operator feed_entry_count(notable: false), :positive?
+    assert_operator ordinary_feed_entry_count, :positive?
     assert_no_broadcasts live(:en)
   end
 

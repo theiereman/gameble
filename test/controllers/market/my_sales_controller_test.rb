@@ -4,17 +4,17 @@ require_relative "../../support/holdings"
 require_relative "../../support/market"
 require_relative "../../support/market_listings"
 require_relative "../../support/market_row_pages"
-require_relative "../../../app/domains/market/test/support/market_records"
 require_relative "../../../app/domains/market/test/support/market_auctions"
+require_relative "../../../app/domains/market/test/support/market_wallets"
 
 class Market::MySalesControllerTest < ActionDispatch::IntegrationTest
-  include MarketRecords
   include MarketAuctions
   include Holdings
   include MarketListings
   include MarketRowPages
   include MarketSettings
   include SteamSignIn
+  include MarketWallets
 
   setup do
     @seller = accounts_players(:player)

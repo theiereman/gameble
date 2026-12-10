@@ -1,13 +1,13 @@
 require "test_helper"
 require_relative "../support/counting_rate_limit"
 require_relative "../support/steam_sign_in"
-require_relative "../../app/domains/game/test/support/progress_rows"
+require_relative "../../app/domains/game/test/support/player_states"
 
 # POST /:locale/links/:link/opened: the first click on the source code or support link; 204, 404 for an unknown link.
 class ExternalLinkOpensControllerTest < ActionDispatch::IntegrationTest
   include CountingRateLimit
   include SteamSignIn
-  include ProgressRows
+  include PlayerStates
 
   setup { @player = accounts_players(:player) }
 

@@ -4,6 +4,7 @@ require "support/market"
 require "support/market_auctions"
 require "support/market_orders"
 require_relative "../../catalog/test/support/season_records"
+require_relative "../../catalog/test/support/card_seasons"
 
 class Game::Market::WantedTableTest < ActiveSupport::TestCase
   include Holdings
@@ -11,6 +12,7 @@ class Game::Market::WantedTableTest < ActiveSupport::TestCase
   include MarketOrders
   include MarketSettings
   include SeasonRecords
+  include CardSeasons
 
   setup do
     @settings = open_market!(first_opened_at: 1.day.ago)

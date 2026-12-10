@@ -1,12 +1,16 @@
 require "test_helper"
 require "support/bans"
+require "support/published_events"
+require_relative "support/moderation_records"
 
 class Accounts::BanPlayerTest < ActiveSupport::TestCase
   include Bans
+  include PublishedEvents
+  include ModerationRecords
 
   def assert_unchanged(player, code, staff: @moderator, reason: "Insults in the name")
     banned_at = player.reload.banned_at
-    assert_no_difference [ -> { events(Accounts::PlayerBanned).size }, -> { Accounts::ModerationAction.count } ] do
+    assert_no_difference [ -> { events_of_type(Accounts::PlayerBanned).size }, -> { Accounts::ModerationAction.count } ] do
       assert_equal Dry::Monads::Failure(code), ban(player, staff:, reason:)
     end
     assert_equal [ banned_at ], [ player.reload.banned_at ]
@@ -86,7 +90,7 @@ class Accounts::BanPlayerTest < ActiveSupport::TestCase
     stale = Accounts::Player.find(@target.id)
     ban.value!
 
-    assert_no_difference -> { events(Accounts::PlayerBanned).size } do
+    assert_no_difference -> { events_of_type(Accounts::PlayerBanned).size } do
       assert_equal Dry::Monads::Failure(:already_banned), ban(stale)
     end
   end

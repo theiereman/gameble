@@ -2,9 +2,9 @@ require "test_helper"
 require_relative "../../support/counting_rate_limit"
 require_relative "../../support/hidden_back_office"
 require_relative "../../support/steam_sign_in"
-require_relative "../../../app/domains/accounts/test/support/account_rows"
-require_relative "../../../app/domains/steam/test/support/import_run_rows"
-require_relative "../../../app/domains/catalog/test/support/catalog_rows"
+require_relative "../../../app/domains/accounts/test/support/moderation_records"
+require_relative "../../../app/domains/steam/test/support/import_runs"
+require_relative "../../../app/domains/catalog/test/support/season_records"
 
 module BackOffice
   # To whoever is not staff, every back-office address, Mission Control's
@@ -14,9 +14,9 @@ module BackOffice
     include CountingRateLimit
     include HiddenBackOffice
     include SteamSignIn
-    include AccountRows
-    include ImportRunRows
-    include CatalogRows
+    include ModerationRecords
+    include ImportRuns
+    include SeasonRecords
 
     TOKEN = "A" * 24
     VERBS = %i[get head post patch put delete].freeze

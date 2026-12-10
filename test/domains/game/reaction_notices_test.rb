@@ -1,8 +1,7 @@
 require "test_helper"
 require_relative "../../support/feed_reactions"
 require_relative "../../support/game_trades"
-require_relative "../../../app/domains/game/test/support/sale_entries"
-require_relative "../../../app/domains/game/test/support/removal_records"
+require_relative "../../../app/domains/game/test/support/feed_entries"
 
 # The first reaction of each player to someone else's feed entry, recorded once and kept when withdrawn,
 # and the owners told only when a new player reacts.
@@ -10,8 +9,7 @@ class Game::ReactionNoticesTest < ActiveSupport::TestCase
   include ActiveJob::TestHelper
   include FeedReactions
   include GameTrades
-  include SaleEntries
-  include RemovalRecords
+  include FeedEntries
 
   setup do
     @ana = accounts_players(:player)
@@ -99,7 +97,7 @@ class Game::ReactionNoticesTest < ActiveSupport::TestCase
 
     Game::ReleasePlayer.new.call(player: @lea).value!
 
-    assert_equal 0, reaction_notice_count(reactor_id: @lea.id)
+    assert_equal 0, reaction_notice_count(@lea)
     assert_equal [ @max.id ], notices
   end
 

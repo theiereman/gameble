@@ -1,12 +1,12 @@
 require "test_helper"
-require_relative "../../app/domains/accounts/test/support/account_rows"
+require_relative "../../app/domains/accounts/test/support/player_records"
 
 # The real OmniAuth OpenID flow against a stand-in for Steam: the request
 # phase, then a positive assertion through ruby-openid's discovery,
 # return_to and check_authentication code. OmniAuth test mode skips all of
 # that; this test is what catches ruby-openid breaking on a Ruby upgrade.
 class SteamOpenIdTest < ActionDispatch::IntegrationTest
-  include AccountRows
+  include PlayerRecords
 
   STEAM_ID = "76561197960287930".freeze
   CLAIMED_ID = "https://steamcommunity.com/openid/id/#{STEAM_ID}".freeze
@@ -116,7 +116,7 @@ class SteamOpenIdTest < ActionDispatch::IntegrationTest
     return_to = start_sign_in
     get URI(return_to).request_uri, params: assertion_params(return_to)
     player = Accounts::PlayerBySteamId.call(STEAM_ID)
-    delete_identities!(player)
+    delete_identities(player.id)
     player.update_columns(steam_id: nil)
 
     get "/en/settings"

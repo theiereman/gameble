@@ -1,9 +1,10 @@
 require "test_helper"
 require "support/game_packs"
 require "support/custom_sets"
-require_relative "../../accounts/test/support/player_changes"
 require_relative "../../catalog/test/support/season_records"
-require_relative "../../catalog/test/support/edition_records"
+require_relative "../../accounts/test/support/player_records"
+require_relative "../../catalog/test/support/catalog_cards"
+require_relative "../../catalog/test/support/card_seasons"
 
 # A player's Steam library set: created once for a player with a Steam
 # identity, its games replaced by each sync with the published ones Steam
@@ -12,9 +13,10 @@ require_relative "../../catalog/test/support/edition_records"
 class Game::LibrarySetOperationsTest < ActiveSupport::TestCase
   include GamePacks
   include CustomSets
-  include PlayerChanges
   include SeasonRecords
-  include EditionRecords
+  include PlayerRecords
+  include CatalogCards
+  include CardSeasons
 
   setup do
     @player = accounts_players(:player)
@@ -173,7 +175,7 @@ class Game::LibrarySetOperationsTest < ActiveSupport::TestCase
 
   test "a player deleted after they were read is refused under the bank lock" do
     token = create.value!.token
-    change_players(@player.id, deleted_at: Time.current, steam_id: nil)
+    erase_straight!(@player.id)
 
     assert_equal :player_required, assert_nothing_written { sync(token, fixture_card_ids) }.failure
     assert_equal :player_required, assert_nothing_written { mark_private(token) }.failure

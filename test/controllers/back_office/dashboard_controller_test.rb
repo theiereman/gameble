@@ -1,13 +1,15 @@
 require "test_helper"
 require_relative "../../support/hidden_back_office"
 require_relative "../../support/steam_sign_in"
-require_relative "../../../app/domains/accounts/test/support/account_rows"
+require_relative "../../../app/domains/accounts/test/support/announcement_records"
+require_relative "../../../app/domains/accounts/test/support/moderation_records"
 
 module BackOffice
   class DashboardControllerTest < ActionDispatch::IntegrationTest
     include HiddenBackOffice
     include SteamSignIn
-    include AccountRows
+    include AnnouncementRecords
+    include ModerationRecords
 
     def sign_in_origin = "/fr"
 

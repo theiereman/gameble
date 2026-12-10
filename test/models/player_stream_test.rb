@@ -4,12 +4,11 @@ require_relative "../support/market"
 require_relative "../support/market_listings"
 require_relative "../../app/domains/game/test/support/friendships"
 require_relative "../../app/domains/game/test/support/holdings"
-require_relative "../../app/domains/game/test/support/social_records"
 require_relative "../../app/domains/game/test/support/game_packs"
-require_relative "../../app/domains/market/test/support/market_records"
 require_relative "../../app/domains/market/test/support/market_history"
 require_relative "../../app/domains/market/test/support/market_notices"
-require_relative "../../app/domains/market/test/support/market_rows"
+require_relative "../../app/domains/game/test/support/game_trades"
+require_relative "../../app/domains/market/test/support/market_orders"
 
 class PlayerStreamTest < ActiveSupport::TestCase
   include ActionCable::TestHelper
@@ -19,12 +18,11 @@ class PlayerStreamTest < ActiveSupport::TestCase
   include MarketSettings
   include Friendships
   include Holdings
-  include SocialRecords
   include GamePacks
-  include MarketRecords
   include MarketHistory
   include MarketNotices
-  include MarketRows
+  include GameTrades
+  include MarketOrders
 
   setup do
     @alice = accounts_players(:player)

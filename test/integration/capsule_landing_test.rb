@@ -2,15 +2,14 @@ require "test_helper"
 require_relative "../support/game_packs"
 require_relative "../support/steam_sign_in"
 require_relative "../support/clerk_fake"
-require_relative "../../app/domains/game/test/support/play_rows"
+require_relative "../../app/domains/game/test/support/daily_bonuses"
 
 # The capsule screen offers the daily capsule while it waits; signing in lands
 # on the hub, never on this screen.
 class CapsuleLandingTest < ActionDispatch::IntegrationTest
   include ClerkFake
-  include GamePacks
   include SteamSignIn
-  include PlayRows
+  include DailyBonuses
 
   SLOT = "section#booster section#booster-daily.booster-daily".freeze
 

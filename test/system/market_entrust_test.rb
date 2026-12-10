@@ -2,15 +2,15 @@ require "application_system_test_case"
 require_relative "../support/steam_sign_in"
 require_relative "../support/holdings"
 require_relative "../support/market"
-require_relative "../../app/domains/market/test/support/market_records"
 require_relative "../../app/domains/catalog/test/support/season_records"
+require_relative "../../app/domains/catalog/test/support/card_seasons"
 
 class MarketEntrustSystemTest < ApplicationSystemTestCase
   include SteamSignIn
   include Holdings
   include MarketSettings
-  include MarketRecords
   include SeasonRecords
+  include CardSeasons
 
   setup do
     @player = accounts_players(:player)

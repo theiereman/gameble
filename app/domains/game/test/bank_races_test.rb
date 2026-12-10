@@ -1,7 +1,6 @@
 require "test_helper"
 require "support/game_packs"
 require "support/lock_races"
-require_relative "../../accounts/test/support/player_changes"
 
 # Bank operations raced against each other: an opening (Game::OpenPack), a
 # sign-up (Accounts::SignIn, whose handler fills the bank), a daily bonus
@@ -17,7 +16,6 @@ require_relative "../../accounts/test/support/player_changes"
 class Game::BankRacesTest < ActiveSupport::TestCase
   include GamePacks
   include LockRaces
-  include PlayerChanges
 
   self.use_transactional_tests = false
 

@@ -3,12 +3,16 @@ require_relative "../../support/bans"
 require_relative "../../../app/domains/game/test/support/friendships"
 require_relative "../../../app/domains/game/test/support/holdings"
 require_relative "../../../app/domains/game/test/support/ban_handler_failure"
+require "support/published_events"
+require_relative "../../../app/domains/accounts/test/support/moderation_records"
 
 class Accounts::BanPlayerGameEffectsTest < ActiveSupport::TestCase
   include Bans
   include Friendships
   include Holdings
   include BanHandlerFailure
+  include PublishedEvents
+  include ModerationRecords
 
   def befriend(first, second)
     make_friends(first, second)
@@ -38,7 +42,7 @@ class Accounts::BanPlayerGameEffectsTest < ActiveSupport::TestCase
     end
 
     assert_not @target.reload.banned?
-    assert_empty events(Accounts::PlayerBanned)
+    assert_empty events_of_type(Accounts::PlayerBanned)
     assert_empty history
     assert_nil open.reload.handled_at
   end

@@ -2,13 +2,15 @@ require "test_helper"
 require_relative "../support/market"
 require_relative "../support/market_sales"
 require_relative "../support/steam_sign_in"
-require_relative "../../app/domains/market/test/support/market_rows"
+require_relative "../../app/domains/market/test/support/market_prices"
+require_relative "../../app/domains/market/test/support/market_notices"
 
 class CardEditionSalesTest < ActionDispatch::IntegrationTest
   include MarketSettings
   include MarketSales
   include SteamSignIn
-  include MarketRows
+  include MarketPrices
+  include MarketNotices
 
   setup do
     forget_chart_publications!

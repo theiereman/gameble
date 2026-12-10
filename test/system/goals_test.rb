@@ -9,7 +9,6 @@ require_relative "../support/steam_sign_in"
 # its set, after the cards are shown.
 class GoalsTest < ApplicationSystemTestCase
   include CustomSets
-  include GamePacks
   include GameSets
   include SteamSignIn
 

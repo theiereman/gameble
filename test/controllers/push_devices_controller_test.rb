@@ -1,10 +1,10 @@
 require "test_helper"
 require_relative "../support/steam_sign_in"
-require_relative "../../app/domains/accounts/test/support/account_rows"
+require_relative "../../app/domains/accounts/test/support/presence_records"
 
 class PushDevicesControllerTest < ActionDispatch::IntegrationTest
   include SteamSignIn
-  include AccountRows
+  include PresenceRecords
 
   setup { @player = accounts_players(:player) }
 

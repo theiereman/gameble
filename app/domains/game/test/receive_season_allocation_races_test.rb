@@ -4,8 +4,8 @@ require "support/game_packs"
 require "support/holdings"
 require "support/lock_races"
 require_relative "../../catalog/test/support/season_records"
-require_relative "../../catalog/test/support/set_changes"
 require_relative "../../catalog/test/support/catalog_sets"
+require_relative "../../catalog/test/support/card_seasons"
 
 # The allocation of a newly published season, received by an opening and by an
 # accepted trade of the same player at once: whichever runs first receives
@@ -19,8 +19,8 @@ class Game::ReceiveSeasonAllocationRacesTest < ActiveSupport::TestCase
   include GamePacks
   include LockRaces
   include SeasonRecords
-  include SetChanges
   include CatalogSets
+  include CardSeasons
 
   self.use_transactional_tests = false
 

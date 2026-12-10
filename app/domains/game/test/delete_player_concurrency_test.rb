@@ -1,7 +1,6 @@
 require "test_helper"
 require "support/game_packs"
 require "support/lock_races"
-require_relative "../../accounts/test/support/player_changes"
 
 # Deleting an account against the operations that write a player's rows: the
 # deletion locks the player's row, then releases the bank under the bank lock
@@ -15,7 +14,6 @@ require_relative "../../accounts/test/support/player_changes"
 class Game::DeletePlayerConcurrencyTest < ActiveSupport::TestCase
   include GamePacks
   include LockRaces
-  include PlayerChanges
 
   self.use_transactional_tests = false
 

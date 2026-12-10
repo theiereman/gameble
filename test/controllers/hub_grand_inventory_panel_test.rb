@@ -2,13 +2,13 @@ require "test_helper"
 require_relative "../support/steam_sign_in"
 require_relative "../support/supporters"
 require_relative "../../app/domains/accounts/test/support/player_records"
-require_relative "../../app/domains/game/test/support/social_rows"
+require_relative "../../app/domains/game/test/support/discoveries"
 
 class HubGrandInventoryPanelTest < ActionDispatch::IntegrationTest
   include SteamSignIn
   include Supporters
   include PlayerRecords
-  include SocialRows
+  include Discoveries
 
   setup do
     freeze_time

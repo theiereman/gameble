@@ -1,12 +1,12 @@
 require "test_helper"
 require "support/decks"
-require_relative "../../catalog/test/support/edition_records"
+require_relative "../../catalog/test/support/card_seasons"
 
 # A spare is a free copy of a game, over its editions with a rarity, beyond the one its holder keeps. The trade
 # suggestions and the collection report count it this way; a deck reserves nothing.
 class Game::SpareCopiesTest < ActiveSupport::TestCase
   include Decks
-  include EditionRecords
+  include CardSeasons
 
   setup do
     @player = accounts_players(:player)

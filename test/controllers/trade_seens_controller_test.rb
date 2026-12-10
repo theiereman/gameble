@@ -1,14 +1,14 @@
 require "test_helper"
 require_relative "../support/counting_rate_limit"
 require_relative "../support/steam_sign_in"
-require_relative "../../app/domains/game/test/support/social_rows"
+require_relative "../../app/domains/game/test/support/game_trades"
 
 # POST /:locale/trades/:token/seen: the board posts it when it shows an answer
 # the player has not seen; 204 and no body, 404 for a trade that is not theirs.
 class TradeSeensControllerTest < ActionDispatch::IntegrationTest
   include CountingRateLimit
   include SteamSignIn
-  include SocialRows
+  include GameTrades
 
   setup do
     @hugo = accounts_players(:player)

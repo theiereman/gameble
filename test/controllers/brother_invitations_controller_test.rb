@@ -1,14 +1,14 @@
 require "test_helper"
 require_relative "../support/steam_sign_in"
-require_relative "../../app/domains/game/test/support/social_rows"
 require_relative "../../app/domains/accounts/test/support/player_records"
 require_relative "../../app/domains/game/test/support/holdings"
+require_relative "../../app/domains/game/test/support/friendships"
 
 class BrotherInvitationsControllerTest < ActionDispatch::IntegrationTest
   include SteamSignIn
-  include SocialRows
   include PlayerRecords
   include Holdings
+  include Friendships
 
   setup do
     @owner = accounts_players(:player)

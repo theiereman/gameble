@@ -3,20 +3,24 @@ require_relative "../support/game_packs"
 require_relative "../support/game_trades"
 require_relative "../support/custom_sets"
 require_relative "../support/feed_reactions"
-require_relative "../../app/domains/accounts/test/support/player_lookups"
-require_relative "../../app/domains/game/test/support/player_game_rows"
 require_relative "../../app/domains/game/test/support/achievement_records"
 require_relative "../../app/domains/catalog/test/support/catalog_sets"
+require_relative "../../app/domains/accounts/test/support/player_records"
+require_relative "../../app/domains/game/test/support/cosmetics"
+require_relative "../../app/domains/game/test/support/showcases"
+require_relative "../../app/domains/game/test/support/set_tiers"
 
 class PlayerExportTest < ActiveSupport::TestCase
   include GamePacks
   include GameTrades
   include CustomSets
   include FeedReactions
-  include PlayerLookups
-  include PlayerGameRows
   include AchievementRecords
   include CatalogSets
+  include PlayerRecords
+  include Cosmetics
+  include Showcases
+  include SetTiers
 
   SECTIONS = %i[exportedAt profile identities collection showcase packs dailyBonusDays goalRewardWeeks weeklyContributions setTiers
     firstDiscoveries feedEntries feedReactions achievements cardBacks menuTheme friends pendingInvitations trades customSets steamLibrary goals goalsCompleted profilesViewed profileVisitsReceived linksOpened codeContributionGrantedAt discordMemberAt supporterGrantedAt decks duels ongoingDuels wallet picoinEntries listings bids buyOrders salesToOrders archivePurchases boughtSlots reportsFiled reportsReceived
@@ -88,7 +92,7 @@ class PlayerExportTest < ActiveSupport::TestCase
     opened = create_pack(@player, cards: [ @portal, @portal, @common, @rare, @portal ], available_at: 2.minutes.ago)
     Game::OpenPack.new.call(player: @player).value!
     conclude_trade(@friend, @player, offer: { @rare => 1 }, request: { @common => 1 })
-    record_achievement!(@player, :first_booster, Time.utc(2026, 10, 7))
+    record_achievement!(@player, :first_booster, at: Time.utc(2026, 10, 7))
     fill_showcase(@player, [ @rare, @portal ])
 
     hash = export.to_h
@@ -233,7 +237,7 @@ class PlayerExportTest < ActiveSupport::TestCase
   end
 
   test "the export names the card backs unlocked and the active one" do
-    unlock_card_back!(@player, "set-theme-rpg", Time.utc(2026, 10, 10, 8))
+    unlock_card_back!(@player, "set-theme-rpg", at: Time.utc(2026, 10, 10, 8))
     Game::ChooseCardBack.new.call(player: @player, back: "set-theme-rpg").value!
 
     hash = export.to_h
@@ -243,7 +247,7 @@ class PlayerExportTest < ActiveSupport::TestCase
 
   test "the export names the active menu theme, and the default one once it is taken off" do
     set_id = insert_set([], {}, key: "rpg")
-    award_set_tier(@player, set_id, "complete")
+    record_set_tier!(@player, set_id, "complete")
     Game::ChooseMenuTheme.new.call(player: @player, theme: "rpg").value!
 
     assert_equal "rpg", export.to_h[:menuTheme]

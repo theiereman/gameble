@@ -1,9 +1,13 @@
 require_relative "../../app/domains/game/test/support/friendships"
+require_relative "decks"
+require_relative "../../app/domains/game/test/support/holdings"
 
 module DeckBlockScenario
   extend ActiveSupport::Concern
 
   include Friendships
+  include Decks
+  include Holdings
 
   included do
     setup do
@@ -18,7 +22,7 @@ module DeckBlockScenario
   end
 
   def assert_deck_block_kept
-    assert_equal 0, reserved_of(@player, @card)
+    assert_equal 0, reserved_copies_of(@player, @card)
     assert_equal({ 1 => @card }, Game::DeckSlots.call(@deck))
   end
 end

@@ -3,7 +3,6 @@ require_relative "../support/game_sets"
 require_relative "../support/market"
 require_relative "../support/market_auctions"
 require_relative "../support/steam_sign_in"
-require_relative "../../app/domains/market/test/support/market_records"
 
 # A player chasing a goal sees its missing cards under OBJECTIFS, then orders
 # them one after the other from the goal's album, each form saying how the
@@ -13,7 +12,6 @@ class GoalOrdersTest < ApplicationSystemTestCase
   include MarketAuctions
   include MarketSettings
   include SteamSignIn
-  include MarketRecords
 
   setup do
     @player = accounts_players(:player)

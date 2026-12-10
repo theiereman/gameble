@@ -1,15 +1,15 @@
 require "test_helper"
 require_relative "../support/game_packs"
 require_relative "../support/game_sets"
-require_relative "../../app/domains/game/test/support/feed_reads"
-require_relative "../../app/domains/game/test/support/discovery_records"
+require_relative "../../app/domains/game/test/support/feed_entries"
+require_relative "../../app/domains/game/test/support/discoveries"
 
 class LiveFeedJobTest < ActiveSupport::TestCase
   include ActionCable::TestHelper
   include GamePacks
   include GameSets
-  include FeedReads
-  include DiscoveryRecords
+  include FeedEntries
+  include Discoveries
 
   setup do
     @hugo = accounts_players(:player)

@@ -2,7 +2,6 @@ require "test_helper"
 require_relative "../support/counting_rate_limit"
 require_relative "../support/game_packs"
 require_relative "../support/steam_sign_in"
-require_relative "../../app/domains/game/test/support/play_rows"
 
 # POST /:locale/packs/:token/reveal: the booster says how the player's latest
 # capsule was revealed once its last card is face up. JSON in, 204 or a JSON
@@ -11,7 +10,6 @@ class PackRevealsControllerTest < ActionDispatch::IntegrationTest
   include CountingRateLimit
   include GamePacks
   include SteamSignIn
-  include PlayRows
 
   setup do
     @player = accounts_players(:player)

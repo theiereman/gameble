@@ -2,11 +2,13 @@ require "test_helper"
 require "support/market"
 require "support/market_listings"
 require_relative "../../catalog/test/support/season_records"
+require_relative "../../catalog/test/support/card_seasons"
 
 class Game::Market::ListingFiltersTest < ActiveSupport::TestCase
   include MarketListings
   include MarketSettings
   include SeasonRecords
+  include CardSeasons
 
   setup do
     open_market!(first_opened_at: 1.day.ago)

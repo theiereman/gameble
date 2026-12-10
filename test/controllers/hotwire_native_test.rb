@@ -1,12 +1,12 @@
 require "test_helper"
 require_relative "../support/steam_sign_in"
-require_relative "../../app/domains/game/test/support/social_rows"
-require_relative "../../app/domains/game/test/support/progress_rows"
+require_relative "../../app/domains/game/test/support/friendships"
+require_relative "../../app/domains/game/test/support/achievement_records"
 
 class HotwireNativeTest < ActionDispatch::IntegrationTest
   include SteamSignIn
-  include SocialRows
-  include ProgressRows
+  include Friendships
+  include AchievementRecords
 
   APP = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 " \
     "Hotwire Native iOS; Turbo Native iOS; bridge-components: [haptics push-permission share]".freeze

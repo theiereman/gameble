@@ -1,11 +1,9 @@
 require_relative "catalog_seeds"
-require_relative "set_reads"
 
-# Builds sets of the fixture season straight into the catalog, with their
-# members and the tiers they ask, for tests of what a player's tiers show.
+# The sets of a season: built straight into the catalog with their members
+# and the tiers they ask, changed as publication would not, and read.
 module CatalogSets
   include CatalogSeeds
-  include SetReads
 
   # A set holding `members` (card-season ids), asking `tiers` ({ tier => required }); its id.
   def insert_set(members, tiers, kind: "theme", key: "roguelike", params: { kind => key }, season: catalog_seasons(:one))
@@ -73,4 +71,60 @@ module CatalogSets
     set_id = insert_set(cards, { novice: 1, apprentice: 2, adept: 3, complete: 5 }, season:)
     [ season, cards, set_id ]
   end
+
+  # The card-season ids of the set `key` of `season`, in slot order.
+  def set_members(season, key)
+    set = Catalog::Set.find_by!(season_id: season.id, key:)
+    Catalog::SetMembership.where(set_id: set.id).order(:position, :id).pluck(:card_season_id)
+  end
+
+  # Their ids, in the order given.
+  def insert_sets!(rows) = Catalog::Set.insert_all!(rows, returning: :id).rows.flatten
+
+  def append_set_members(set_id, card_season_ids, from:)
+    Catalog::SetMembership.insert_all!(card_season_ids.each_with_index.map { |card_season_id, index| { set_id:, card_season_id:, position: index + from } })
+  end
+
+  def require_cards_for_tier(set_id, tier, required) = Catalog::SetTier.where(set_id:, tier: tier.to_s).update_all(required:)
+  def rekey_sets(season, key, params) = Catalog::Set.where(season_id: season.id).update_all(key:, params:)
+
+  # The id of a set of the season, created if the season has none.
+  def any_set_id(season)
+    (Catalog::Set.where(season_id: season.id).first || Catalog::Set.create!(season_id: season.id, kind: "theme", key: "old", params: { "theme" => "old" })).id
+  end
+
+  # Removes a season committed for real, with its set and card editions.
+  def delete_season_and_set!(season_id:, set_id:)
+    Catalog::SetMembership.where(set_id:).delete_all
+    Catalog::SetTier.where(set_id:).delete_all
+    Catalog::Set.where(id: set_id).delete_all
+    Catalog::CardSeason.where(season_id:).delete_all
+    Catalog::Season.where(id: season_id).delete_all
+  end
+
+  def set_kinds_and_keys_of(card_season_id)
+    Catalog::SetMembership.where(card_season_id:).joins(:set).pluck("catalog_sets.kind", "catalog_sets.key")
+  end
+
+  def set_count(season_id:, kind:) = Catalog::Set.where(season_id:, kind:).count
+
+  # { set key => the source keys of its cards, sorted }
+  def set_source_keys(season_id)
+    Catalog::Set.where(season_id:).includes(memberships: { card_season: :card })
+      .to_h { |set| [ set.key, set.memberships.map { |membership| membership.card_season.card.source_key }.sort ] }
+  end
+
+  # { main theme => the source keys of its cards, sorted }
+  def main_theme_source_keys(season_id)
+    Catalog::CardSeason.where(season_id:).where.not(main_theme: nil).joins(:card)
+      .pluck(:main_theme, "catalog_cards.source_key").group_by(&:first).transform_values { |pairs| pairs.map(&:last).sort }
+  end
+
+  def insert_set_row!(**attributes) = Catalog::Set.insert_all!([ attributes ], returning: :id).rows.flatten.sole
+  def insert_set_memberships!(rows) = Catalog::SetMembership.insert_all!(rows)
+  def insert_set_requirements!(rows) = Catalog::SetTier.insert_all!(rows)
+  def smallest_franchise_set = Catalog::SetBuilder::MIN_GAMES
+  def studio_set_review_floor = Catalog::SetBuilder::STUDIO_REVIEW_FLOOR
+  def unsaved_set(**attributes) = Catalog::Set.new(**attributes)
+  def complete_tier = Catalog::SetTier::COMPLETE
 end

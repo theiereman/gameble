@@ -14,7 +14,7 @@ class Game::DeckBlockReleasesTest < ActiveSupport::TestCase
   test "a trade may offer every copy, the decked one too" do
     assert Game::ProposeTrade.new.call(player: @player, recipient: @friend, offer: { @card => 2 }, request: { @wanted => 1 }).success?
 
-    assert_equal 2, reserved_of(@player, @card)
+    assert_equal 2, reserved_copies_of(@player, @card)
   end
 
   test "a friend may ask for every copy, the decked one too" do

@@ -1,7 +1,7 @@
 require "test_helper"
 require_relative "../support/share_image_art"
 require_relative "../support/steam_sign_in"
-require_relative "../../app/domains/accounts/test/support/account_rows"
+require_relative "../../app/domains/accounts/test/support/last_seen_jobs"
 
 # A shared card's preview image, by token: a PNG for any browser or
 # crawler, signed out or in, cacheable by anyone for a year, no cookie;
@@ -9,7 +9,7 @@ require_relative "../../app/domains/accounts/test/support/account_rows"
 class ShareImagesControllerTest < ActionDispatch::IntegrationTest
   include ShareImageArt
   include SteamSignIn
-  include AccountRows
+  include LastSeenJobs
 
   USER_AGENTS = [
     "Mozilla/5.0 (compatible; Discordbot/2.0; +https://discordapp.com)",

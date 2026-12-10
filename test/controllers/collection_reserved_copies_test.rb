@@ -4,8 +4,8 @@ require_relative "../support/library_requests"
 require_relative "../support/market"
 require_relative "../support/market_listings"
 require_relative "../support/steam_sign_in"
-require_relative "../../app/domains/catalog/test/support/catalog_rows"
 require_relative "../../app/domains/game/test/support/holdings"
+require_relative "../../app/domains/catalog/test/support/catalog_sets"
 
 # A copy on sale or in a pending trade stays owned but is set apart: its
 # reasons under the owner's tile, out of the duplicates, in the detail's copies.
@@ -15,8 +15,8 @@ class CollectionReservedCopiesTest < ActionDispatch::IntegrationTest
   include MarketListings
   include MarketSettings
   include SteamSignIn
-  include CatalogRows
   include Holdings
+  include CatalogSets
 
   setup do
     open_market!

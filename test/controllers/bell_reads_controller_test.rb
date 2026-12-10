@@ -1,14 +1,14 @@
 require "test_helper"
 require_relative "../support/counting_rate_limit"
 require_relative "../support/steam_sign_in"
-require_relative "../../app/domains/game/test/support/feed_rows"
+require_relative "../../app/domains/game/test/support/feed_reactions"
 
 # POST /:locale/bell/read: the bell posts the keys of the lines the player read,
 # so every other device hides them too; 204 and no body, 422 for bad keys.
 class BellReadsControllerTest < ActionDispatch::IntegrationTest
   include CountingRateLimit
   include SteamSignIn
-  include FeedRows
+  include FeedReactions
 
   setup do
     @hugo = accounts_players(:player)

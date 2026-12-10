@@ -1,9 +1,9 @@
 require "test_helper"
 require "support/steam_api_stubs"
 require "support/catalog_seeds"
-require_relative "../../catalog/test/support/catalog_records"
-require_relative "../../catalog/test/support/card_season_records"
 require_relative "../../catalog/test/support/staged_card_records"
+require_relative "../../catalog/test/support/catalog_cards"
+require_relative "../../catalog/test/support/card_seasons"
 
 # The operations of an import run: each one's success and every
 # failure, and the event each publishes.
@@ -11,9 +11,9 @@ class Steam::ImportOperationsTest < ActiveSupport::TestCase
   include ActiveJob::TestHelper
   include SteamApiStubs
   include CatalogSeeds
-  include CatalogRecords
-  include CardSeasonRecords
   include StagedCardRecords
+  include CatalogCards
+  include CardSeasons
 
   setup { stub_steam_api }
   teardown { unstub_steam_api }

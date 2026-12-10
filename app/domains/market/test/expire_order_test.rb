@@ -32,7 +32,7 @@ class Game::Market::ExpireOrderTest < ActiveSupport::TestCase
     assert_equal [ 1_000, 0 ], figures(@player)
     release = Game::Market::LedgerEntry.find_by!(order_id: @order.id, kind: "release")
     assert_equal [ 300, -300, @settings.id ], release.attributes.values_at("available_delta", "committed_delta", "settings_id")
-    assert_equal [ @order.id ], events(Game::Market::OrderExpired).map { it.data[:order_id] }
+    assert_equal [ @order.id ], events_of_type(Game::Market::OrderExpired).map { it.data[:order_id] }
     stream = Rails.configuration.event_store.read.stream(Game::Operation.stream_name(@player.id)).of_type(Game::Market::OrderExpired).to_a
     assert_equal 1, stream.size
   end

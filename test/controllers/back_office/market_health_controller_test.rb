@@ -7,12 +7,10 @@ require_relative "../../support/market_orders"
 require_relative "../../support/market_snapshots"
 require_relative "../../support/steam_sign_in"
 require_relative "../../support/singleton_stub"
-require_relative "../../../app/domains/market/test/support/market_records"
 require_relative "../../../app/domains/market/test/support/market_archive"
 
 module BackOffice
   class MarketHealthControllerTest < ActionDispatch::IntegrationTest
-    include MarketRecords
     include MarketArchive
     include SingletonStub
     include HiddenBackOffice

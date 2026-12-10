@@ -13,7 +13,6 @@ require_relative "../support/steam_sign_in"
 class LibraryGoalOrdersTest < ActionDispatch::IntegrationTest
   include CustomSets
   include GameSets
-  include Holdings
   include MarketAuctions
   include MarketOrders
   include MarketSettings

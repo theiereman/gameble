@@ -1,15 +1,16 @@
 require_relative "../../app/domains/game/test/support/achievement_records"
+require_relative "../../app/domains/game/test/support/set_tiers"
 
 # Gives a player an earned profile title and, optionally, makes it their
 # active one: the Adept rank of the fixture Valve studio set.
 module ActiveTitles
-  include AchievementRecords
+  include SetTiers
 
   ACTIVE_TITLE_TEXT = "Adept · Valve".freeze
 
   def earn_title(player, equip: true)
     set_id = valve_set_id
-    award_set_tier(player, set_id, "silver")
+    record_set_tier!(player, set_id, "silver")
     Game::ChooseProfileTitle.new.call(player:, rank: "adept", kind: "studio", key: "valve").value! if equip
   end
 

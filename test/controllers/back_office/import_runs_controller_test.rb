@@ -4,9 +4,11 @@ require_relative "../../support/catalog_seeds"
 require_relative "../../support/counting_rate_limit"
 require_relative "../../support/hidden_back_office"
 require_relative "../../support/steam_sign_in"
-require_relative "../../../app/domains/steam/test/support/import_run_rows"
-require_relative "../../../app/domains/catalog/test/support/catalog_rows"
-require_relative "../../../app/domains/accounts/test/support/account_rows"
+require_relative "../../../app/domains/steam/test/support/import_runs"
+require_relative "../../../app/domains/catalog/test/support/catalog_cards"
+require_relative "../../../app/domains/catalog/test/support/staged_card_records"
+require_relative "../../../app/domains/catalog/test/support/season_records"
+require_relative "../../../app/domains/accounts/test/support/last_seen_jobs"
 
 module BackOffice
   class ImportRunsControllerTest < ActionDispatch::IntegrationTest
@@ -16,9 +18,11 @@ module BackOffice
     include CountingRateLimit
     include HiddenBackOffice
     include SteamSignIn
-    include ImportRunRows
-    include CatalogRows
-    include AccountRows
+    include ImportRuns
+    include CatalogCards
+    include StagedCardRecords
+    include SeasonRecords
+    include LastSeenJobs
 
     def sign_in_origin = "/fr"
 

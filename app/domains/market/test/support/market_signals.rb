@@ -10,8 +10,10 @@ module MarketSignals
   end
 
   def forget_alt_signals! = Game::Market::AltSignal.delete_all
-
   def forget_tied_accounts! = Game::Market::TiedAccount.delete_all
-
   def alt_signal_row_count = Game::Market::AltSignal.count + Game::Market::TiedAccount.count
+
+  def tied_account_count(player)
+    Game::Market::TiedAccount.where(low_account_id: player.id).or(Game::Market::TiedAccount.where(high_account_id: player.id)).count
+  end
 end

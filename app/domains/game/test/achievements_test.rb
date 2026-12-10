@@ -6,8 +6,9 @@ require "support/rake_tasks"
 require "support/achievement_scenario"
 require "support/backfill_scenario"
 require_relative "../../catalog/test/support/season_records"
-require_relative "../../catalog/test/support/edition_records"
-require_relative "../../catalog/test/support/set_changes"
+require_relative "../../catalog/test/support/card_seasons"
+require_relative "../../catalog/test/support/catalog_cards"
+require_relative "../../catalog/test/support/catalog_sets"
 
 class Game::AchievementsTest < ActiveSupport::TestCase
   include MarketCoreHandlers
@@ -16,8 +17,9 @@ class Game::AchievementsTest < ActiveSupport::TestCase
   include GamePacks
   include AchievementScenario
   include SeasonRecords
-  include EditionRecords
-  include SetChanges
+  include CardSeasons
+  include CatalogCards
+  include CatalogSets
 
   def grant(key, player: @player, retroactive: false) = Game::GrantAchievement.new.call(player:, achievement: key, retroactive:)
   def progress(player = @player, metrics = Game::AchievementProgress::METRICS) = Game::AchievementProgress.call(player, metrics)
@@ -175,8 +177,8 @@ class Game::AchievementsTest < ActiveSupport::TestCase
     Game::GrantAchievementsJob.perform_now(@player.id)
 
     assert_equal 2, progress[:sets_completed]
-    assert_includes unlocked, "first_complete_set"
-    assert_not_includes unlocked, "three_complete_sets"
+    assert_includes unlocked_achievements, "first_complete_set"
+    assert_not_includes unlocked_achievements, "three_complete_sets"
   end
 
   test "trades accepted count the accepted trades on either side, never an open one" do
@@ -238,7 +240,7 @@ class Game::AchievementsTest < ActiveSupport::TestCase
 
     assert_equal :statistical_non_compliance, grant(:statistical_non_compliance).value!.key
     assert_equal :already_unlocked, grant(:statistical_non_compliance).failure
-    assert_equal [ "statistical_non_compliance" ], unlocked
+    assert_equal [ "statistical_non_compliance" ], unlocked_achievements
   end
 
   def card_id_of(card_season_id) = Catalog::CardSeasonFacts.call.find(card_season_id).card_id
@@ -537,11 +539,11 @@ class Game::AchievementsTest < ActiveSupport::TestCase
     Game::FirstDiscovery.where(card_season_id: @common).delete_all
 
     open_with_jobs([ @common ] * 5)
-    assert_includes unlocked, "first_claim_all_rights_reserved"
-    assert_not_includes unlocked, "a_discovery_of_ours"
+    assert_includes unlocked_achievements, "first_claim_all_rights_reserved"
+    assert_not_includes unlocked_achievements, "a_discovery_of_ours"
 
     perform_enqueued_jobs { Game::RepostCard.new.call(player: @player, card_season_id: @common).value! }
-    assert_includes unlocked, "a_discovery_of_ours"
+    assert_includes unlocked_achievements, "a_discovery_of_ours"
   end
 
   def reveal_streak(metric, player = @player) = capsule_metric(metric, player)
@@ -617,7 +619,7 @@ class Game::AchievementsTest < ActiveSupport::TestCase
 
     assert_not_includes reads.first, :two_rare_or_better_capsules
     assert_equal (Game::Achievements.metrics(Game::Achievements.offered) - [ :two_rare_or_better_capsules ]).sort, reads.first.sort
-    assert_equal %w[statistical_non_compliance first_booster packaging_irregularity], unlocked
+    assert_equal %w[statistical_non_compliance first_booster packaging_irregularity], unlocked_achievements
 
     Game::Achievements::CATALOGUE.each { Game::AchievementUnlock.record(@player.id, it.key, Time.current) }
     assert_equal [ [] ], progress_reads { Game::GrantAchievementsJob.perform_now(@player.id) }
@@ -647,11 +649,11 @@ class Game::AchievementsTest < ActiveSupport::TestCase
   test "an Épique pulled unlocks the first Épique; a Légendaire alone unlocks the first Légendaire only" do
     open_with_jobs([ @legendary ] + [ @common ] * 4)
 
-    assert_equal %w[first_booster first_legendary packaging_irregularity], unlocked
+    assert_equal %w[first_booster first_legendary packaging_irregularity], unlocked_achievements
 
     open_with_jobs([ @epic ] + [ @common ] * 4)
 
-    assert_includes unlocked, "first_epic"
+    assert_includes unlocked_achievements, "first_epic"
   end
 
   test "the tenth opening unlocks ten boosters once, and the eleventh nothing more" do
@@ -659,24 +661,24 @@ class Game::AchievementsTest < ActiveSupport::TestCase
     travel 1.minute
 
     open_with_jobs([ @common ] * 5)
-    assert_equal %w[first_booster boosters_10 packaging_irregularity excellence_in_mediocrity luck_is_a_marketing_concept diversified_portfolio], unlocked
+    assert_equal %w[first_booster boosters_10 packaging_irregularity excellence_in_mediocrity luck_is_a_marketing_concept diversified_portfolio], unlocked_achievements
 
     assert_no_difference -> { unlock_events.size } do
       open_with_jobs([ @common ] * 5)
     end
-    assert_equal %w[first_booster boosters_10 packaging_irregularity excellence_in_mediocrity luck_is_a_marketing_concept diversified_portfolio], unlocked
+    assert_equal %w[first_booster boosters_10 packaging_irregularity excellence_in_mediocrity luck_is_a_marketing_concept diversified_portfolio], unlocked_achievements
   end
 
   test "a first set completed unlocks the first complete set, the third three complete sets" do
     open_with_jobs([ @epic ] + [ @common ] * 4, player: @other)
-    assert_includes unlocked(@other), "first_complete_set"
-    assert_not_includes unlocked(@other), "three_complete_sets"
+    assert_includes unlocked_achievements(@other), "first_complete_set"
+    assert_not_includes unlocked_achievements(@other), "three_complete_sets"
 
     complete_sets(2)
     open_with_jobs([ @epic ] + [ @common ] * 4)
 
     assert_equal 1, game_events(@player, Game::SetCompleted).size
-    assert_includes unlocked, "three_complete_sets"
+    assert_includes unlocked_achievements, "three_complete_sets"
   end
 
   test "an accepted trade unlocks the first trade for both players" do
@@ -685,8 +687,8 @@ class Game::AchievementsTest < ActiveSupport::TestCase
 
     perform_enqueued_jobs { accept_trade(trade) }
 
-    assert_includes unlocked(@player), "first_trade"
-    assert_includes unlocked(@other), "first_trade"
+    assert_includes unlocked_achievements(@player), "first_trade"
+    assert_includes unlocked_achievements(@other), "first_trade"
   end
 
   test "every trigger enqueues the grant for its players" do
@@ -709,9 +711,9 @@ class Game::AchievementsTest < ActiveSupport::TestCase
     Game::GrantAchievementsJob.perform_now(banned.id)
     Game::GrantAchievementsJob.perform_now(0)
 
-    assert_equal %w[first_booster packaging_irregularity excellence_in_mediocrity], unlocked
+    assert_equal %w[first_booster packaging_irregularity excellence_in_mediocrity], unlocked_achievements
     assert_equal 3, unlock_events.size
-    assert_empty unlocked(banned)
+    assert_empty unlocked_achievements(banned)
   end
 
   test "the account's deletion deletes its unlocks" do
@@ -721,14 +723,13 @@ class Game::AchievementsTest < ActiveSupport::TestCase
 
     Accounts::DeletePlayer.new.call(player: @player).value!
 
-    assert_empty unlocked
-    assert_equal %w[first_booster packaging_irregularity excellence_in_mediocrity], unlocked(@other)
+    assert_empty unlocked_achievements
+    assert_equal %w[first_booster packaging_irregularity excellence_in_mediocrity], unlocked_achievements(@other)
   end
 end
 
 class Game::BackfillAchievementsJobTest < ActiveSupport::TestCase
   include ActiveJob::TestHelper
-  include GamePacks
   include RakeTasks
   include BackfillScenario
 
@@ -745,7 +746,7 @@ class Game::BackfillAchievementsJobTest < ActiveSupport::TestCase
 
     assert_error_reported(RuntimeError) { Game::BackfillAchievementsJob.perform_now }
 
-    assert_equal %w[first_booster packaging_irregularity excellence_in_mediocrity].map { [ @other.id, it ] }.sort, unlocked
+    assert_equal %w[first_booster packaging_irregularity excellence_in_mediocrity].map { [ @other.id, it ] }.sort, all_unlocked_achievements
   ensure
     Game::GrantAchievementsJob.define_singleton_method(:grant, grant)
   end
@@ -753,7 +754,7 @@ class Game::BackfillAchievementsJobTest < ActiveSupport::TestCase
   test "the rake task runs the backfill and says so" do
     output, = capture_io { 2.times { run_task } }
 
-    assert_equal expected, unlocked
+    assert_equal expected, all_unlocked_achievements
     assert_match "game:backfill_achievements", output
   end
 end

@@ -4,7 +4,7 @@ require "support/holdings"
 require "support/market"
 require "support/market_auctions"
 require "support/market_orders"
-require_relative "../../game/test/support/goal_records"
+require_relative "../../game/test/support/goals"
 
 class Game::Market::CardsToOrderTest < ActiveSupport::TestCase
   include GameSets
@@ -12,7 +12,7 @@ class Game::Market::CardsToOrderTest < ActiveSupport::TestCase
   include MarketAuctions
   include MarketOrders
   include MarketSettings
-  include GoalRecords
+  include Goals
 
   setup do
     @player = accounts_players(:player)

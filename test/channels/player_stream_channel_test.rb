@@ -1,10 +1,10 @@
 require "test_helper"
-require_relative "../../app/domains/accounts/test/support/player_lookups"
 require_relative "../../app/domains/accounts/test/support/presence_records"
+require_relative "../../app/domains/accounts/test/support/player_records"
 
 class PlayerStreamChannelTest < ActionCable::Channel::TestCase
-  include PlayerLookups
   include PresenceRecords
+  include PlayerRecords
 
   setup do
     @player = accounts_players(:player)

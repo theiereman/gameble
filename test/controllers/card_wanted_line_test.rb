@@ -4,8 +4,9 @@ require_relative "../support/market"
 require_relative "../support/market_auctions"
 require_relative "../support/market_orders"
 require_relative "../support/steam_sign_in"
-require_relative "../../app/domains/market/test/support/market_rows"
-require_relative "../../app/domains/catalog/test/support/catalog_rows"
+require_relative "../../app/domains/market/test/support/market_archive"
+require_relative "../../app/domains/catalog/test/support/card_seasons"
+require_relative "../../app/domains/catalog/test/support/season_records"
 
 # A card detail tells a player holding a free copy that other players want it, with the best order a copy of theirs can serve,
 # above CONFIER and METTRE EN VENTE.
@@ -15,8 +16,9 @@ class CardWantedLineTest < ActionDispatch::IntegrationTest
   include MarketOrders
   include MarketSettings
   include SteamSignIn
-  include MarketRows
-  include CatalogRows
+  include MarketArchive
+  include CardSeasons
+  include SeasonRecords
 
   setup do
     delete_market_settings!
@@ -58,7 +60,7 @@ class CardWantedLineTest < ActionDispatch::IntegrationTest
 
   test "the line counts the seekers of the edition shown, not of another edition held" do
     season = draft_season!(number: 2)
-    rare_portal = create_card_season!(card_id: @portal.card_id, season:, prestige_score: 0.9, rating: 95.5, rarity: :rare, number: 4)
+    rare_portal = edition!(card_id: @portal.card_id, season:, prestige_score: 0.9, rating: 95.5, rarity: :rare, number: 4)
     hold(@player, rare_portal.id, 1)
     want_by_goal(accounts_players(:moderator))
     insert_wanted!([ { player_id: accounts_players(:administrator).id, card_id: @portal.card_id, reason: "order", rarities: [ 3 ] } ])

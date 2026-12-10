@@ -4,6 +4,7 @@ require "support/game_packs"
 require "support/holdings"
 require_relative "../../catalog/test/support/season_records"
 require_relative "../../catalog/test/support/catalog_sets"
+require_relative "../../catalog/test/support/card_seasons"
 
 class Game::SetTierTest < ActiveSupport::TestCase
   include Holdings
@@ -11,6 +12,7 @@ class Game::SetTierTest < ActiveSupport::TestCase
   include GamePacks
   include SeasonRecords
   include CatalogSets
+  include CardSeasons
 
   setup do
     @player = accounts_players(:player)

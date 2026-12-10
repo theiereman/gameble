@@ -1,12 +1,12 @@
 require "test_helper"
 require "support/market"
 require "support/market_listings"
-require_relative "../../catalog/test/support/edition_records"
+require_relative "../../catalog/test/support/card_seasons"
 
 class Game::Market::OpenListingsTest < ActiveSupport::TestCase
   include MarketSettings
   include MarketListings
-  include EditionRecords
+  include CardSeasons
 
   setup do
     @player = accounts_players(:player)

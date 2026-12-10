@@ -4,20 +4,19 @@ require "support/holdings"
 require "support/market"
 require "support/market_listings"
 require "support/market_auctions"
-require_relative "../../game/test/support/removal_records"
 require_relative "../../game/test/support/game_internals"
 require_relative "../../game/test/support/achievement_records"
+require_relative "../../game/test/support/showcases"
 
 class Game::Market::CloseAuctionTest < ActiveSupport::TestCase
   include SingletonStub
-
   include Holdings
   include MarketAuctions
   include MarketListings
   include MarketSettings
-  include RemovalRecords
   include GameInternals
-  include AchievementRecords
+  include Showcases
+
 
   setup do
     @seller = accounts_players(:player)

@@ -3,9 +3,9 @@ require_relative "../support/game_packs"
 require_relative "../support/steam_sign_in"
 require_relative "../../app/domains/game/test/support/friendships"
 require_relative "../../app/domains/game/test/support/holdings"
-require_relative "../../app/domains/game/test/support/social_records"
-require_relative "../../app/domains/game/test/support/game_jobs"
-require_relative "../../app/domains/game/test/support/feed_reads"
+require_relative "../../app/domains/game/test/support/game_trades"
+require_relative "../../app/domains/game/test/support/weekly_goals"
+require_relative "../../app/domains/game/test/support/feed_entries"
 
 class LiveUpdatesTest < ApplicationSystemTestCase
   include ActiveJob::TestHelper
@@ -13,9 +13,9 @@ class LiveUpdatesTest < ApplicationSystemTestCase
   include SteamSignIn
   include Friendships
   include Holdings
-  include SocialRecords
-  include GameJobs
-  include FeedReads
+  include GameTrades
+  include WeeklyGoals
+  include FeedEntries
 
   setup do
     @hugo = accounts_players(:player)
@@ -157,7 +157,7 @@ class LiveUpdatesTest < ApplicationSystemTestCase
     visit feed_path(locale: :en)
     assert_selector "#feed-entries > li.feed__entry", count: Game::FeedEntries::LIMIT
     page.execute_script("document.querySelector('.feed__pages').scrollIntoView()")
-    total = feed_entry_count(notable: true)
+    total = notable_feed_entry_count
     assert_selector "#feed-entries > li.feed__entry", count: total
     listening_to_all
 

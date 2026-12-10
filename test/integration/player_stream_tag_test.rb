@@ -1,12 +1,12 @@
 require "test_helper"
 require_relative "../support/steam_sign_in"
-require_relative "../../app/domains/game/test/support/social_rows"
 require_relative "../../app/domains/game/test/support/holdings"
+require_relative "../../app/domains/game/test/support/friendships"
 
 class PlayerStreamTagTest < ActionDispatch::IntegrationTest
   include SteamSignIn
-  include SocialRows
   include Holdings
+  include Friendships
 
   setup do
     @player = accounts_players(:player)

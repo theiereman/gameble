@@ -6,7 +6,6 @@ require_relative "../support/market_auctions"
 require_relative "../support/market_orders"
 require_relative "../support/singleton_stub"
 require_relative "../../app/domains/market/test/support/market_notices"
-require_relative "../../app/domains/market/test/support/market_rows"
 
 class MarketPushNoticeJobTest < ActiveJob::TestCase
   include Holdings
@@ -16,7 +15,6 @@ class MarketPushNoticeJobTest < ActiveJob::TestCase
   include MarketSettings
   include SingletonStub
   include MarketNotices
-  include MarketRows
 
   setup do
     @seller = accounts_players(:player)

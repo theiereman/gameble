@@ -4,15 +4,14 @@ require_relative "../support/market"
 require_relative "../support/market_auctions"
 require_relative "../support/market_listings"
 require_relative "../support/steam_sign_in"
-require_relative "../../app/domains/market/test/support/market_records"
+require_relative "../../app/domains/market/test/support/market_wallets"
 
 class MarketsControllerTest < ActionDispatch::IntegrationTest
-  include Holdings
   include MarketAuctions
   include MarketListings
-  include MarketRecords
   include MarketSettings
   include SteamSignIn
+  include MarketWallets
 
   def open_for_good(**overrides) = open_market!(first_opened_at: 1.day.ago, **overrides)
 

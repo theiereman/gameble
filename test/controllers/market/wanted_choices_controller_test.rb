@@ -6,14 +6,12 @@ require_relative "../../support/market_auctions"
 require_relative "../../support/market_listings"
 require_relative "../../support/market_orders"
 require_relative "../../support/counting_rate_limit"
-require_relative "../../../app/domains/market/test/support/market_records"
 require_relative "../../../app/domains/market/test/support/market_archive"
 require_relative "../../../app/domains/market/test/support/market_prices"
 require_relative "../../../app/domains/market/test/support/market_wallets"
 require_relative "../../../app/domains/game/test/support/holdings"
 
 class Market::WantedChoicesControllerTest < ActionDispatch::IntegrationTest
-  include MarketRecords
   include MarketArchive
   include MarketPrices
   include MarketWallets

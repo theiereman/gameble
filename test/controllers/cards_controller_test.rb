@@ -7,12 +7,12 @@ require_relative "../support/game_sets"
 require_relative "../support/steam_sign_in"
 require_relative "../support/holdings"
 require_relative "../support/market"
-require_relative "../../app/domains/catalog/test/support/catalog_rows"
 require_relative "../../app/domains/catalog/test/support/catalog_sets"
-require_relative "../../app/domains/game/test/support/social_rows"
-require_relative "../../app/domains/accounts/test/support/account_rows"
-require_relative "../../app/domains/market/test/support/market_records"
-require_relative "../../app/domains/game/test/support/progress_rows"
+require_relative "../../app/domains/catalog/test/support/card_seasons"
+require_relative "../../app/domains/catalog/test/support/season_records"
+require_relative "../../app/domains/game/test/support/discoveries"
+require_relative "../../app/domains/accounts/test/support/moderation_records"
+require_relative "../../app/domains/game/test/support/player_states"
 
 # A card's detail page ("FICHE DE LA CARTE"): every fact in the viewer's
 # language, the viewer's copies, the sets leading to their grids, the Steam
@@ -33,12 +33,12 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
   include SteamSignIn
   include Holdings
   include MarketSettings
-  include CatalogRows
   include CatalogSets
-  include SocialRows
-  include AccountRows
-  include MarketRecords
-  include ProgressRows
+  include CardSeasons
+  include SeasonRecords
+  include Discoveries
+  include ModerationRecords
+  include PlayerStates
 
   setup do
     # A PUBLIC_URL exported in the shell would replace the request's base.
@@ -73,7 +73,7 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
   # Gives a card-season of the fixture season a main theme, as a season
   # published with themes would have.
   def with_main_theme(card_season, theme)
-    update_card_seasons!(catalog_card_seasons(card_season).id, main_theme: theme)
+    set_main_theme(catalog_card_seasons(card_season).id, theme)
   end
 
   def in_theme(slug, locale: :en, number: 1) = card_season_path(locale:, slug:, number:, set_kind: "theme", set_key: "puzzle")
@@ -201,7 +201,7 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "a card-season with a review count shows its Steam reviews last, in each locale's number format; the visitor's page and the face do not" do
-    update_card_seasons!(catalog_card_seasons(:portal_one).id, review_count: 12_345, rating: 93.4)
+    set_review_figures(catalog_card_seasons(:portal_one).id, review_count: 12_345, rating: 93.4)
 
     get card_path(locale: :en, slug: "portal")
     assert_select ".public-card"
@@ -217,7 +217,7 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ "Avis Steam", "93 % positifs · 12 345 avis" ], facts.last
     assert_includes response.body, "93\u00A0% positifs · 12\u00A0345 avis"
 
-    update_card_seasons!(catalog_card_seasons(:portal_one).id, review_count: 1, rating: 99.8)
+    set_review_figures(catalog_card_seasons(:portal_one).id, review_count: 1, rating: 99.8)
     get card_path(locale: :en, slug: "portal")
     assert_equal [ "Steam reviews", "99% positive · 1 review" ], facts.last
   end
@@ -882,14 +882,14 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     player = accounts_players(:player)
     cards = Catalog::CardSeasonFacts.call.where(season_id: season.id).order(:number, :id).ids
     cards.first(3).each_with_index { |id, index| hold(player, id, 1, gained_at: (index + 1).hours.ago) }
-    update_player_state!(player, collection_seen_up_to: 1.day.ago)
+    mark_collection_seen!(player, 1.day.ago)
     sign_in(player)
 
     get library_cards_path(locale: :en, state: %w[new])
     links = css_select(".collection-grid a.card-link").map { it["href"] }
     assert_equal 3, links.size
     # The grid posts the latest gain it showed: none of its cards is new any more.
-    update_player_state!(player, collection_seen_up_to: Time.current)
+    mark_collection_seen!(player, Time.current)
 
     get links[1]
     assert_equal links.values_at(0, 2), navs.map(&:second)
@@ -972,7 +972,7 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
 
   # Makes `player` the first to have pulled portal in the fixture season, on `day`.
   def pioneered_by(player, day: Time.utc(2026, 3, 14, 12))
-    update_discovery!(catalog_card_seasons(:portal_one).id, player_id: player.id, discovered_at: day)
+    reassign_discovery!(catalog_card_seasons(:portal_one).id, player, at: day)
   end
 
   test "the pioneer is named with a link to their profile and the discovery date" do
@@ -1000,7 +1000,7 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
 
     assert_select ".card-detail__pioneer span.player-name", "Léa"
     assert_select ".card-detail__pioneer a", false
-    pioneer.update_columns(deleted_at: Time.current, steam_id: nil, visibility: stored_visibility(:public))
+    pioneer.update_columns(deleted_at: Time.current, steam_id: nil, visibility: visibility_value(:public))
     get card_path(locale: :en, slug: "portal")
     assert_select ".card-detail__pioneer .player-name--anonymous", "An anonymous player"
     assert_select ".card-detail__pioneer", text: /Léa/, count: 0
@@ -1219,7 +1219,7 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
 
     fixture_tier_ids.excluding(catalog_card_seasons(:portal_one).id).each { Game::AddToShowcase.new.call(player:, card_season_id: it).value! }
     season = draft_season!
-    extra = create_card_season!(card: catalog_cards(:portal), season:, prestige_score: 0.5, rating: 80.0)
+    extra = edition!(card: catalog_cards(:portal), season:, prestige_score: 0.5, rating: 80.0)
     Game::RemoveFromShowcase.new.call(player:, card_season_id: catalog_card_seasons(:portal_one).id).value!
     hold(player, extra.id, 1)
     Game::AddToShowcase.new.call(player:, card_season_id: extra.id).value!

@@ -1,16 +1,18 @@
 require "test_helper"
 require_relative "../support/steam_sign_in"
 require_relative "../support/holdings"
-require_relative "../../app/domains/game/test/support/progress_rows"
-require_relative "../../app/domains/catalog/test/support/catalog_rows"
+require_relative "../../app/domains/game/test/support/showcases"
+require_relative "../../app/domains/catalog/test/support/card_seasons"
+require_relative "../../app/domains/catalog/test/support/season_records"
 
 # Adding a card to the profile showcase and taking it out, from its detail:
 # the answers in Turbo Stream, HTML and JSON, and every refusal.
 class ShowcasesControllerTest < ActionDispatch::IntegrationTest
   include Holdings
   include SteamSignIn
-  include ProgressRows
-  include CatalogRows
+  include Showcases
+  include CardSeasons
+  include SeasonRecords
 
   setup do
     @player = accounts_players(:player)
@@ -90,7 +92,7 @@ class ShowcasesControllerTest < ActionDispatch::IntegrationTest
     ids = catalog_card_seasons(:common_card_one, :uncommon_card_one, :rare_card_one, :legendary_card_one).map(&:id)
     fill_showcase(@player, ids)
     season = draft_season!
-    extra = create_card_season!(card: catalog_cards(:common_card), season:, prestige_score: 0.5, rating: 80.0)
+    extra = edition!(card: catalog_cards(:common_card), season:, prestige_score: 0.5, rating: 80.0)
     showcase_entry!(@player, extra.id, position: 4)
 
     post showcase_path, as: :json

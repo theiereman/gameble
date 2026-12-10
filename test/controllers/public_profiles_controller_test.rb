@@ -4,13 +4,12 @@ require_relative "../support/game_packs"
 require_relative "../support/game_sets"
 require_relative "../support/library_requests"
 require_relative "../support/steam_sign_in"
-require_relative "../../app/domains/game/test/support/social_rows"
 require_relative "../../app/domains/catalog/test/support/catalog_sets"
-require_relative "../../app/domains/game/test/support/holding_rows"
-require_relative "../../app/domains/game/test/support/progress_rows"
 require_relative "../../app/domains/accounts/test/support/player_records"
-require_relative "../../app/domains/catalog/test/support/catalog_rows"
-require_relative "../../app/domains/game/test/support/play_rows"
+require_relative "../../app/domains/game/test/support/game_trades"
+require_relative "../../app/domains/game/test/support/discoveries"
+require_relative "../../app/domains/game/test/support/achievement_records"
+require_relative "../../app/domains/catalog/test/support/card_seasons"
 
 class PublicProfilesControllerTest < ActionDispatch::IntegrationTest
   include CatalogSeeds
@@ -18,13 +17,12 @@ class PublicProfilesControllerTest < ActionDispatch::IntegrationTest
   include GameSets
   include LibraryRequests
   include SteamSignIn
-  include SocialRows
   include CatalogSets
-  include HoldingRows
-  include ProgressRows
   include PlayerRecords
-  include CatalogRows
-  include PlayRows
+  include GameTrades
+  include Discoveries
+  include AchievementRecords
+  include CardSeasons
 
   setup do
     @owner = accounts_players(:player)

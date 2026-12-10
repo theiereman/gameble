@@ -5,7 +5,6 @@ require "support/game_trades"
 require "support/holdings"
 require "support/second_season"
 require_relative "../../catalog/test/support/season_records"
-require_relative "../../catalog/test/support/set_changes"
 
 class Game::GrantCardBacksTest < ActiveSupport::TestCase
   include ActiveJob::TestHelper
@@ -15,7 +14,6 @@ class Game::GrantCardBacksTest < ActiveSupport::TestCase
   include Holdings
   include SecondSeason
   include SeasonRecords
-  include SetChanges
 
   BACK_TIER_BY_SIZE = { 4 => "complete", 5 => "master", 9 => "master", 10 => "master", 19 => "master", 20 => "expert", 59 => "expert", 60 => "expert", 199 => "expert", 200 => "adept" }.freeze
 

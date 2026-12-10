@@ -1,12 +1,14 @@
 require "test_helper"
 require "support/holdings"
 require_relative "../../catalog/test/support/season_records"
+require_relative "../../catalog/test/support/card_seasons"
 
 # Whether given cards of one holder are still spared for one other player:
 # any free copy (or a minimum of free copies), and the game on no open trade between the two.
 class Game::TradeSuggestionSparesTest < ActiveSupport::TestCase
   include Holdings
   include SeasonRecords
+  include CardSeasons
 
   setup do
     @player = accounts_players(:player)

@@ -1,12 +1,14 @@
 require "test_helper"
 require "support/holdings"
 require_relative "../../catalog/test/support/season_records"
+require_relative "../../catalog/test/support/card_seasons"
 
 # Game::CollectionTiles: one tile per game, over the season's games and
 # every game held in any edition, at the edition the game shows.
 class Game::CollectionTilesTest < ActiveSupport::TestCase
   include Holdings
   include SeasonRecords
+  include CardSeasons
 
   setup do
     @player = accounts_players(:player)

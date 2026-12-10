@@ -1,8 +1,8 @@
-# Builds packs straight into a player's bank, for tests of opening and of the
-# bank, in the fixture season unless another is given (a pack of an older
+# A player's packs: built straight into the bank, counted and read. Packs are
+# built in the fixture season unless another is given (a pack of an older
 # season is re-drawn when it opens). Cards default to the fixture season's
-# portal_one, as many times as the database allows the kind: five, three
-# for a daily bonus or a duel pack, which also carries the day it was won. Also
+# portal_one, as many times as the database allows the kind: five, three for a
+# daily bonus or a duel pack, which also carries the day it was won. Also
 # leaves a bank short and checks that no pack was spent twice, for the races
 # between bank operations.
 module GamePacks
@@ -55,5 +55,37 @@ module GamePacks
     assert_opened_once(player)
     cards = Game::Pack.where(player_id: player.id).where.not(opened_at: nil).pluck(:card_season_ids).sum(&:size)
     assert_equal cards, Game::Holding.where(player_id: player.id).sum(:quantity), "the opened packs' cards should be credited once"
+  end
+
+  def open_capsules!(player, count, on:)
+    opened_at = on.in_time_zone("UTC") + 9.hours
+    rows = Array.new(count) do
+      Game::Pack.row(player_id: player.id, kind: :regular, season_id: catalog_seasons(:one).id,
+        card_season_ids: pack_of(catalog_card_seasons(:portal_one).id), available_at: opened_at).merge(opened_at:)
+    end
+    Game::Pack.insert_all!(rows)
+  end
+
+  def latest_opened_pack_token(player) = Game::Pack.where(player_id: player.id).order(:opened_at, :id).last.token
+  def oldest_pack(player) = Game::Pack.where(player_id: player.id).order(:available_at).first
+  def unopen_all_packs! = Game::Pack.update_all(opened_at: nil)
+  def bank_size = Game::Pack::BANK_SIZE
+  def bonus_pack_size = Game::Pack::BONUS_SIZE
+  def create_pack_row!(**attributes) = Game::Pack.create!(attributes)
+  def bank_packs(player) = Game::Pack.where(player_id: player.id).to_a
+  def unopened_pack_count(player) = Game::Pack.where(player_id: player.id, opened_at: nil).count
+  def reward_pack_count_of(player) = Game::Pack.where(player_id: player.id).reward.count
+  def sole_bonus_pack(player) = Game::Pack.where(player_id: player.id).bonus.sole
+  def sole_opened_pack(player) = Game::Pack.where(player_id: player.id).where.not(opened_at: nil).sole
+  def first_available_pack(player, at) = Game::Pack.where(player_id: player.id).available(at).first
+  def pack_with_key(player, idempotency_key) = Game::Pack.find_by!(player_id: player.id, idempotency_key:)
+  def pack_reveal_modes(player) = Game::Pack.where(player_id: player.id).order(:id).pluck(:reveal_mode)
+  def pack_openings(player) = Game::Pack.where(player_id: player.id).order(:id).pluck(:id, :opened_at, :idempotency_key, :card_back)
+  def opening_hours(player) = Game::Pack.where(player_id: player.id).where.not(opened_at: nil).pluck(:opened_local_hour)
+
+  def pack_count(player = nil) = Game::Pack.where({ player_id: player&.id }.compact).count
+
+  def opened_pack_count(player = nil, kind: nil)
+    Game::Pack.where({ player_id: player&.id, kind: }.compact).where.not(opened_at: nil).count
   end
 end

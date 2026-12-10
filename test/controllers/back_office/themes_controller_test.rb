@@ -2,8 +2,9 @@ require "test_helper"
 require_relative "../../support/hidden_back_office"
 require_relative "../../support/catalog_seeds"
 require_relative "../../support/steam_sign_in"
-require_relative "../../../app/domains/catalog/test/support/catalog_rows"
-require_relative "../../../app/domains/steam/test/support/import_run_rows"
+require_relative "../../../app/domains/catalog/test/support/catalog_cards"
+require_relative "../../../app/domains/catalog/test/support/theme_records"
+require_relative "../../../app/domains/steam/test/support/import_runs"
 
 module BackOffice
   # The themes page of the back-office, administrators only: the tags the
@@ -12,8 +13,9 @@ module BackOffice
     include HiddenBackOffice
     include CatalogSeeds
     include SteamSignIn
-    include CatalogRows
-    include ImportRunRows
+    include CatalogCards
+    include ThemeRecords
+    include ImportRuns
 
     def sign_in_origin = "/fr"
 

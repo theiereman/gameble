@@ -81,9 +81,9 @@ class Game::Market::ApplyWantedChoicesTest < ActiveSupport::TestCase
     assert_equal [ 100 - 2 * @settings.stamp(:rare) + 20, 0 ], figures(@seller)
     assert Game::Market::ReconcileWallets.call.balanced?
     assert_equal [ { seller_id: @seller.id, sales: [], listing_ids: listings.map(&:id), entrusted: [ { card_season_id: @common.id, quantity: 2 } ], converted: [] } ],
-      events(Game::Market::WantedChoicesApplied).map(&:data)
+      events_of_type(Game::Market::WantedChoicesApplied).map(&:data)
     assert_equal 1, Rails.configuration.event_store.read.stream(Game::Operation.stream_name(@seller.id)).of_type(Game::Market::WantedChoicesApplied).count
-    assert_empty [ Game::Market::CardListed, Game::Market::CardsEntrusted, Game::Market::OrderServed ].flat_map { events(it) }
+    assert_empty [ Game::Market::CardListed, Game::Market::CardsEntrusted, Game::Market::OrderServed ].flat_map { events_of_type(it) }
   end
 
   test "an auction line on a Common or an Uncommon is refused with its line and its code, and nothing moves" do
@@ -110,11 +110,11 @@ class Game::Market::ApplyWantedChoicesTest < ActiveSupport::TestCase
     assert_equal [ @buyer.id, 900, 800, "bid" ], listing.attributes.values_at("leader_id", "leader_maximum", "current_price") + [ leader.reload.status ]
     assert_equal [ { order_id: leader.id, owner_id: @buyer.id, listing_id: listing.id, price: 900, status: "bid" } ], applied.converted
     assert_equal [ { order_id: leader.id, owner_id: @buyer.id, listing_id: listing.id, price: 900, status: "bid" } ],
-      events(Game::Market::WantedChoicesApplied).sole.data[:converted]
-    assert_equal [ [ @buyer.id, 900 ] ], entries_of(listing).where(kind: "hold").pluck(:player_id, :committed_delta)
+      events_of_type(Game::Market::WantedChoicesApplied).sole.data[:converted]
+    assert_equal [ [ @buyer.id, 900 ] ], entries_of(listing, kind: "hold").pluck(:player_id, :committed_delta)
     assert_equal [ [ @buyer.id, -900 ] ], Game::Market::LedgerEntry.where(order_id: leader.id, kind: "release").pluck(:player_id, :committed_delta)
     assert_equal [ 9_100, 900 ], figures(@buyer)
-    assert_equal [ 1, 1 ], [ Game::Market::Bid.where(listing_id: listing.id).count, events(Game::Market::WantedChoicesApplied).size ]
+    assert_equal [ 1, 1 ], [ Game::Market::Bid.where(listing_id: listing.id).count, events_of_type(Game::Market::WantedChoicesApplied).size ]
     assert Game::Market::ReconcileWallets.call.balanced?
   end
 

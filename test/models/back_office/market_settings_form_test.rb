@@ -1,10 +1,8 @@
 require "test_helper"
 require_relative "../../support/market"
-require_relative "../../../app/domains/market/test/support/market_records"
 
 module BackOffice
   class MarketSettingsFormTest < ActiveSupport::TestCase
-    include MarketRecords
     include MarketSettings
 
     setup do

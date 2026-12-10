@@ -3,9 +3,7 @@ require_relative "../support/steam_sign_in"
 require_relative "../support/clerk_fake"
 require_relative "../support/counting_rate_limit"
 require_relative "../support/custom_sets"
-require_relative "../../app/domains/game/test/support/social_rows"
-require_relative "../../app/domains/game/test/support/progress_rows"
-require_relative "../../app/domains/game/test/support/holding_rows"
+require_relative "../../app/domains/game/test/support/game_trades"
 
 # The settings screen and the motion switch: the player's setting, else the
 # cookie, else the system, rendered as `html[data-motion]` ("reduced", "full"
@@ -16,9 +14,7 @@ class SettingsControllerTest < ActionDispatch::IntegrationTest
   include CountingRateLimit
   include CustomSets
   include SteamSignIn
-  include SocialRows
-  include ProgressRows
-  include HoldingRows
+  include GameTrades
 
   setup do
     @player = accounts_players(:player)
@@ -779,7 +775,7 @@ class SettingsControllerTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to settings_path(locale: :fr)
     assert @player.reload.steam_library_sync
-    assert custom_set_exists?(library_set.id)
+    assert custom_set?(library_set.id)
     assert_nil flash[:alert]
     follow_redirect!
     assert_select "dialog#library-sync-dialog[open] input[name=confirmed][value='1']"
@@ -800,8 +796,8 @@ class SettingsControllerTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to settings_path(locale: :fr)
     assert_not @player.reload.steam_library_sync
-    assert_not custom_set_exists?(library_set.id)
-    assert_equal 0, custom_set_game_count(library_set)
+    assert_not custom_set?(library_set.id)
+    assert_equal 0, custom_set_game_count(library_set.id)
     follow_redirect!
     assert_nil flash[:notice]
     assert_select "button[name=steam_library_sync][value=off][aria-pressed=true]"
@@ -853,7 +849,7 @@ class SettingsControllerTest < ActionDispatch::IntegrationTest
       assert_redirected_to settings_path(locale: :fr)
       assert_equal I18n.t("errors.accounts.invalid_setting", locale: :fr), flash[:alert]
       assert @player.reload.steam_library_sync
-      assert custom_set_exists?(library_set.id)
+      assert custom_set?(library_set.id)
     end
   end
 
@@ -867,7 +863,7 @@ class SettingsControllerTest < ActionDispatch::IntegrationTest
     sign_in(@player)
     get settings_path(locale: :en, steam_library_sync: "off", confirmed: "1")
     assert @player.reload.steam_library_sync
-    assert custom_set_exists?(library_set.id)
+    assert custom_set?(library_set.id)
   end
 
   test "a player banned since they signed in cannot set the sync" do
@@ -878,6 +874,6 @@ class SettingsControllerTest < ActionDispatch::IntegrationTest
     patch settings_steam_library_path(locale: :en), params: { steam_library_sync: "off", confirmed: "1" }
 
     assert @player.reload.steam_library_sync
-    assert custom_set_exists?(library_set.id)
+    assert custom_set?(library_set.id)
   end
 end

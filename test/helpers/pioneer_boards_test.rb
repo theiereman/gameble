@@ -1,13 +1,13 @@
 require "test_helper"
 require_relative "../support/game_sets"
 require_relative "../../app/domains/accounts/test/support/player_records"
-require_relative "../../app/domains/game/test/support/discovery_records"
+require_relative "../../app/domains/game/test/support/discoveries"
 
 class PioneerBoardsTest < ActionView::TestCase
   include GameSets
   include PioneerRankingsHelper
   include PlayerRecords
-  include DiscoveryRecords
+  include Discoveries
 
   setup { controller.request.path_parameters[:locale] = "en" }
 

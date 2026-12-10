@@ -4,7 +4,7 @@ require_relative "../support/library_requests"
 require_relative "../support/steam_sign_in"
 require_relative "../../app/domains/game/test/support/friendships"
 require_relative "../../app/domains/game/test/support/holdings"
-require_relative "../../app/domains/catalog/test/support/catalog_rows"
+require_relative "../../app/domains/catalog/test/support/card_seasons"
 
 class FriendProfilesControllerTest < ActionDispatch::IntegrationTest
   include CatalogSeeds
@@ -12,7 +12,7 @@ class FriendProfilesControllerTest < ActionDispatch::IntegrationTest
   include SteamSignIn
   include Friendships
   include Holdings
-  include CatalogRows
+  include CardSeasons
 
   setup do
     @player = accounts_players(:player)

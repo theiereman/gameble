@@ -1,11 +1,11 @@
 require "test_helper"
 require_relative "../../support/steam_sign_in"
-require_relative "../../../app/domains/game/test/support/progress_rows"
+require_relative "../../../app/domains/game/test/support/player_states"
 
 module BackOffice
   class CodeContributionsControllerTest < ActionDispatch::IntegrationTest
     include SteamSignIn
-    include ProgressRows
+    include PlayerStates
 
     def sign_in_origin = "/fr"
 

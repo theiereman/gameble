@@ -1,15 +1,14 @@
 require "test_helper"
 require "support/game_packs"
 require "support/custom_sets"
-require_relative "../../accounts/test/support/player_changes"
+require_relative "../../accounts/test/support/player_records"
 
 # The Steam library set erased when its player turns the sync off: the set
 # and its games go, the player's custom sets and other players' library sets
 # stay, and the erase publishes nothing of its own.
 class Game::EraseLibrarySetTest < ActiveSupport::TestCase
-  include GamePacks
   include CustomSets
-  include PlayerChanges
+  include PlayerRecords
 
   setup { @player = accounts_players(:player) }
 

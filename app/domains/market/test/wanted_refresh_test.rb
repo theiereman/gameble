@@ -8,7 +8,7 @@ require "support/holdings"
 require "support/market"
 require "support/market_auctions"
 require "support/market_listings"
-require_relative "../../game/test/support/goal_records"
+require_relative "../../game/test/support/goals"
 
 # After every change to a player's goals, custom sets, holdings or orders, once the refresh jobs it queued ran, their wanted
 # rows are those a fresh rebuild writes.
@@ -23,7 +23,7 @@ class Game::Market::WantedRefreshTest < ActiveSupport::TestCase
   include MarketAuctions
   include MarketListings
   include MarketSettings
-  include GoalRecords
+  include Goals
 
   setup do
     @player = accounts_players(:player)

@@ -2,17 +2,16 @@ require "test_helper"
 require "support/holdings"
 require "support/market"
 require "support/singleton_stub"
-require_relative "../../catalog/test/support/edition_records"
-require_relative "../../game/test/support/removal_records"
 require_relative "../../game/test/support/achievement_records"
+require_relative "../../catalog/test/support/card_seasons"
+require_relative "../../game/test/support/showcases"
 
 class Game::Market::EntrustCardsTest < ActiveSupport::TestCase
   include Holdings
   include MarketSettings
   include SingletonStub
-  include EditionRecords
-  include RemovalRecords
-  include AchievementRecords
+  include CardSeasons
+  include Showcases
 
   setup do
     @player = accounts_players(:player)

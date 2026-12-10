@@ -3,10 +3,12 @@ require_relative "../support/catalog_seeds"
 require_relative "../support/counting_rate_limit"
 require_relative "../support/game_packs"
 require_relative "../support/steam_sign_in"
-require_relative "../../app/domains/game/test/support/play_rows"
-require_relative "../../app/domains/game/test/support/holding_rows"
-require_relative "../../app/domains/catalog/test/support/catalog_rows"
-require_relative "../../app/domains/game/test/support/progress_rows"
+require_relative "../../app/domains/game/test/support/holdings"
+require_relative "../../app/domains/catalog/test/support/card_seasons"
+require_relative "../../app/domains/catalog/test/support/catalog_sets"
+require_relative "../../app/domains/game/test/support/cosmetics"
+require_relative "../../app/domains/game/test/support/goals"
+require_relative "../../app/domains/game/test/support/player_states"
 
 # Opening a pack: the booster's opening exchange (JSON),
 # the form the booster screen falls back to without JavaScript, the pack's
@@ -16,10 +18,12 @@ class PacksControllerTest < ActionDispatch::IntegrationTest
   include CountingRateLimit
   include GamePacks
   include SteamSignIn
-  include PlayRows
-  include HoldingRows
-  include CatalogRows
-  include ProgressRows
+  include Holdings
+  include CardSeasons
+  include CatalogSets
+  include Cosmetics
+  include Goals
+  include PlayerStates
 
   NEW_STEAM_ID = "76561197960287930".freeze
 
@@ -110,8 +114,8 @@ class PacksControllerTest < ActionDispatch::IntegrationTest
 
   test "an opening answers the equipped back with its drawing at the three sizes; the standard back too, and the pack's page carries them" do
     player = accounts_players(:player)
-    unlock_back!(player, "set-theme-rpg")
-    update_player_state!(player, active_card_back: "set-theme-rpg")
+    unlock_card_back!(player, "set-theme-rpg")
+    wear_card_back!(player, "set-theme-rpg")
     create_pack(player, cards: [ catalog_card_seasons(:legendary_card_one).id ] * 5, available_at: 1.day.ago)
     sign_in(player)
 
@@ -123,7 +127,7 @@ class PacksControllerTest < ActionDispatch::IntegrationTest
     back["urls"].each { |size, url| assert_match(%r{back-theme-rpg-#{size}[-.\w]*\.png\z}, url) }
 
     follow_up = create_pack(player, cards: [ catalog_card_seasons(:legendary_card_one).id ] * 5, available_at: 1.hour.ago)
-    update_player_state!(player, active_card_back: nil)
+    wear_card_back!(player, nil)
     post packs_path(locale: :en), headers: { "Accept" => "application/json", "Idempotency-Key" => "11111111-1111-4111-8111-111111111111" }
     assert_equal "standard", body.dig("pack", "cardBack", "key")
     assert_match(/back-standard-m/, body.dig("pack", "cardBack", "urls", "m"))
@@ -602,7 +606,7 @@ class PacksControllerTest < ActionDispatch::IntegrationTest
     player = accounts_players(:player)
     create_pack(player, kind: :bonus, cards: fixture_tier_ids.last(3), available_at: 1.day.ago)
     # Portal's main theme, its genre, ends its spoken label.
-    update_card_seasons!(catalog_card_seasons(:portal_one).id, main_theme: "puzzle")
+    set_main_theme(catalog_card_seasons(:portal_one).id, "puzzle")
     sign_in(player)
 
     open_json

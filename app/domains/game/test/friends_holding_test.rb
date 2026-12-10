@@ -3,12 +3,13 @@ require "support/game_sets"
 require "support/holdings"
 require_relative "../../accounts/test/support/player_records"
 require_relative "../../catalog/test/support/season_records"
+require_relative "../../catalog/test/support/card_seasons"
 
 class Game::FriendsHoldingTest < ActiveSupport::TestCase
   include GameSets
   include Holdings
   include PlayerRecords
-  include SeasonRecords
+  include CardSeasons
 
   setup do
     @player = accounts_players(:player)

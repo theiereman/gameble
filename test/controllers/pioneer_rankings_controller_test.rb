@@ -4,7 +4,7 @@ require_relative "../support/steam_sign_in"
 require_relative "../support/supporters"
 require_relative "../../app/domains/accounts/test/support/player_records"
 require_relative "../../app/domains/catalog/test/support/catalog_sets"
-require_relative "../../app/domains/game/test/support/social_rows"
+require_relative "../../app/domains/game/test/support/discoveries"
 
 class PioneerRankingsControllerTest < ActionDispatch::IntegrationTest
   include GameSets
@@ -12,7 +12,7 @@ class PioneerRankingsControllerTest < ActionDispatch::IntegrationTest
   include Supporters
   include PlayerRecords
   include CatalogSets
-  include SocialRows
+  include Discoveries
 
   STREAM = { "Accept" => "text/vnd.turbo-stream.html" }.freeze
 

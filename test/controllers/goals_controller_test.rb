@@ -5,7 +5,7 @@ require_relative "../support/game_sets"
 require_relative "../support/market"
 require_relative "../support/steam_sign_in"
 require_relative "../../app/domains/catalog/test/support/catalog_sets"
-require_relative "../../app/domains/game/test/support/progress_rows"
+require_relative "../../app/domains/game/test/support/goals"
 
 # Marking and unmarking goals from an album: a Turbo Stream answer redraws
 # the goal control alone, a refusal at five goals is written under it, and
@@ -18,7 +18,7 @@ class GoalsControllerTest < ActionDispatch::IntegrationTest
   include MarketSettings
   include SteamSignIn
   include CatalogSets
-  include ProgressRows
+  include Goals
 
   STREAM = { "Accept" => "text/vnd.turbo-stream.html, text/html" }.freeze
 

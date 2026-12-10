@@ -1,12 +1,10 @@
 require "test_helper"
 require "support/lock_races"
 require "support/holdings"
-require_relative "../../accounts/test/support/player_changes"
 
 class Game::TradeConcurrencyTest < ActiveSupport::TestCase
   include Holdings
   include LockRaces
-  include PlayerChanges
 
   self.use_transactional_tests = false
 
@@ -31,7 +29,7 @@ class Game::TradeConcurrencyTest < ActiveSupport::TestCase
     Game::Friendship.delete_all
     Game::Invitation.delete_all
     delete_players(@created.map(&:id)) if @created
-    change_players(@players.map(&:id), visibility: "public")
+    make_public!(@players.map(&:id))
     delete_events
   end
 

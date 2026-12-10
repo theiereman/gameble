@@ -12,4 +12,7 @@ module StagedCardRecords
   def staged_event_count(batch_token)
     Rails.configuration.event_store.read.stream(Catalog::StagedCardSeason.stream_name(batch_token)).of_type(Catalog::CardSeasonStaged).count
   end
+
+  def staged_cards(batch_token) = Catalog::StagedCardSeason.where(batch_token:).to_a
+  def delete_staged_cards! = Catalog::StagedCardSeason.delete_all
 end

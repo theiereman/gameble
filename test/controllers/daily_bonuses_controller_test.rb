@@ -2,7 +2,8 @@ require "test_helper"
 require_relative "../support/counting_rate_limit"
 require_relative "../support/game_packs"
 require_relative "../support/steam_sign_in"
-require_relative "../../app/domains/game/test/support/play_rows"
+require_relative "../../app/domains/game/test/support/daily_bonuses"
+require_relative "../../app/domains/game/test/support/weekly_goals"
 
 # The hub's daily booster panel and its collection: end to
 # end, the result page of a bonus pack, and every refusal.
@@ -10,7 +11,8 @@ class DailyBonusesControllerTest < ActionDispatch::IntegrationTest
   include CountingRateLimit
   include GamePacks
   include SteamSignIn
-  include PlayRows
+  include DailyBonuses
+  include WeeklyGoals
 
   setup do
     @player = accounts_players(:player)

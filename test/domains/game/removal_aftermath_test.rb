@@ -3,11 +3,11 @@ require_relative "../../support/live_duels"
 require_relative "../../support/shooting_duels"
 require_relative "../../support/holdings"
 require_relative "../../support/singleton_stub"
-require_relative "../../../app/domains/game/test/support/sale_entries"
-require_relative "../../../app/domains/game/test/support/pack_reads"
-require_relative "../../../app/domains/game/test/support/removal_records"
 require_relative "../../../app/domains/game/test/support/game_internals"
-require_relative "../../../app/domains/market/test/support/market_account_reads"
+require_relative "../../../app/domains/game/test/support/feed_entries"
+require_relative "../../../app/domains/game/test/support/game_packs"
+require_relative "../../../app/domains/game/test/support/set_tiers"
+require_relative "../../../app/domains/market/test/support/market_archive"
 
 # A ban, a deletion or a switch to private ends duels through steps that publish nothing: each subscriber of the
 # duel events does its part once, on the outer event, from the rows those steps left.
@@ -17,11 +17,11 @@ class Game::RemovalAftermathTest < ActiveSupport::TestCase
   include ShootingDuels
   include Holdings
   include SingletonStub
-  include SaleEntries
-  include PackReads
-  include RemovalRecords
   include GameInternals
-  include MarketAccountReads
+  include FeedEntries
+  include GamePacks
+  include SetTiers
+  include MarketArchive
 
   setup do
     travel_to Time.zone.now.change(usec: 0)
@@ -30,7 +30,7 @@ class Game::RemovalAftermathTest < ActiveSupport::TestCase
     @staff = accounts_players(:administrator)
     shooting_deck(@lea, values: Array.new(8) { |index| [ index + 3, 2 ] })
     shooting_deck(@hugo)
-    befriend(@lea, @hugo)
+    befriend_online(@lea, @hugo)
     @mine = catalog_card_seasons(:portal_one).id
     @theirs = catalog_card_seasons(:rare_card_one).id
     hold(@lea, @mine, 3)
@@ -179,7 +179,7 @@ class Game::RemovalAftermathTest < ActiveSupport::TestCase
     metrics = counted { Accounts::SignIn.new.call(steam_id:).value! }
 
     player = Accounts::PlayerDirectory.call.find_by!(steam_id:)
-    assert_equal 10, pack_count(player_id: player.id)
+    assert_equal 10, pack_count(player)
     assert_equal 0, events(Game::BankFilled)
     assert_equal 0, events(Game::GameDecksCreated)
     assert_equal [ "player.registered" ], metrics.grep("player.registered")
@@ -190,14 +190,14 @@ class Game::RemovalAftermathTest < ActiveSupport::TestCase
     since = Time.current
     Game::LoseByRemoval::Silent.new.call(player: @lea).value!
     valve = catalog_sets(:valve_one)
-    reach_set_tier(@hugo, valve.id, "complete", reached_at: since)
+    record_set_tier!(@hugo, valve.id, "complete", reached_at: since, held: 1)
     clear_enqueued_jobs
     banned = Accounts::PlayerBanned.new(data: { player_id: @lea.id, staff_id: @staff.id }, metadata: { timestamp: since })
 
     handle_removal_follow_ups(banned)
     RemovalNotices.call(banned)
 
-    assert_equal 1, feed_entry_count(player_id: @hugo.id, kind: "set")
+    assert_equal 1, set_entry_count_of(@hugo)
     assert_equal 1, jobs(LiveFeedJob).size
     assert_includes card_back_jobs, [ @hugo.id, false ]
     assert_equal 1, achievement_jobs_for(@hugo)

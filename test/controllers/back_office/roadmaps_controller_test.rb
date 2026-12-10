@@ -2,7 +2,6 @@ require "test_helper"
 require_relative "../../support/hidden_back_office"
 require_relative "../../support/roadmap_seeds"
 require_relative "../../support/steam_sign_in"
-require_relative "../../../app/domains/catalog/test/support/catalog_rows"
 
 module BackOffice
   # The roadmap editor of the back-office, administrators only: every
@@ -12,7 +11,6 @@ module BackOffice
     include HiddenBackOffice
     include RoadmapSeeds
     include SteamSignIn
-    include CatalogRows
 
     def sign_in_origin = "/en"
 

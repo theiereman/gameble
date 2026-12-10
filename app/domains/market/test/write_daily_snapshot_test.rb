@@ -2,13 +2,11 @@ require "test_helper"
 require "support/game_packs"
 require "support/market"
 require "support/market_sales"
-require_relative "../../game/test/support/pack_reads"
 
 class Game::Market::WriteDailySnapshotTest < ActiveSupport::TestCase
   include GamePacks
   include MarketSales
   include MarketSettings
-  include PackReads
 
   setup do
     @alice = accounts_players(:player)

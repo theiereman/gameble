@@ -4,6 +4,7 @@ require "support/market"
 require "support/market_auctions"
 require "support/market_orders"
 require_relative "../../catalog/test/support/season_records"
+require_relative "../../catalog/test/support/card_seasons"
 
 class Game::Market::WantedCopiesTest < ActiveSupport::TestCase
   include Holdings
@@ -11,6 +12,7 @@ class Game::Market::WantedCopiesTest < ActiveSupport::TestCase
   include MarketOrders
   include MarketSettings
   include SeasonRecords
+  include CardSeasons
 
   setup do
     open_market!

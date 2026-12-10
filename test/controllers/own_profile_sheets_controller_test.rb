@@ -2,13 +2,13 @@ require "test_helper"
 require_relative "../support/game_sets"
 require_relative "../support/steam_sign_in"
 require_relative "../../app/domains/catalog/test/support/catalog_sets"
-require_relative "../../app/domains/game/test/support/progress_rows"
+require_relative "../../app/domains/game/test/support/set_tiers"
 
 class OwnProfileSheetsControllerTest < ActionDispatch::IntegrationTest
   include GameSets
   include SteamSignIn
   include CatalogSets
-  include ProgressRows
+  include SetTiers
 
   STREAM = { "Accept" => "text/vnd.turbo-stream.html" }.freeze
   APP = "Gameble Android; Hotwire Native Android; Turbo Native Android; bridge-components: [sign-in share haptics]".freeze

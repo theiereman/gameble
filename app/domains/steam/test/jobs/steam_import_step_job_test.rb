@@ -1,8 +1,8 @@
 require "test_helper"
 require "support/steam_api_stubs"
-require_relative "../../../catalog/test/support/catalog_records"
-require_relative "../../../catalog/test/support/card_season_records"
 require_relative "../../../catalog/test/support/staged_card_records"
+require_relative "../../../catalog/test/support/catalog_cards"
+require_relative "../../../catalog/test/support/catalog_sets"
 
 # The import job: one page per job, the next page enqueued after the
 # commit, each step handing over to the next, the run failed once retries are
@@ -10,9 +10,9 @@ require_relative "../../../catalog/test/support/staged_card_records"
 # going on from its cursor without duplicates.
 class SteamImportStepJobTest < ActiveJob::TestCase
   include SteamApiStubs
-  include CatalogRecords
-  include CardSeasonRecords
   include StagedCardRecords
+  include CatalogCards
+  include CatalogSets
 
   setup { stub_steam_api }
   teardown { unstub_steam_api }

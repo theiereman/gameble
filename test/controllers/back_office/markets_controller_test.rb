@@ -3,11 +3,9 @@ require_relative "../../support/hidden_back_office"
 require_relative "../../support/market"
 require_relative "../../support/market_snapshots"
 require_relative "../../support/steam_sign_in"
-require_relative "../../../app/domains/market/test/support/market_records"
 
 module BackOffice
   class MarketsControllerTest < ActionDispatch::IntegrationTest
-    include MarketRecords
     include HiddenBackOffice
     include MarketSettings
     include MarketSnapshots

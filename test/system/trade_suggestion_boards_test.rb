@@ -4,7 +4,7 @@ require_relative "../support/game_sets"
 require_relative "../support/holdings"
 require_relative "../support/steam_sign_in"
 require_relative "../../app/domains/game/test/support/friendships"
-require_relative "../../app/domains/game/test/support/social_records"
+require_relative "../../app/domains/game/test/support/game_trades"
 
 # A board opened from a suggestion and sent as it is, and Back from the trade it proposes.
 class TradeSuggestionBoardsTest < ApplicationSystemTestCase
@@ -13,7 +13,7 @@ class TradeSuggestionBoardsTest < ApplicationSystemTestCase
   include Holdings
   include SteamSignIn
   include Friendships
-  include SocialRecords
+  include GameTrades
 
   setup do
     @hugo = accounts_players(:player)

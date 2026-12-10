@@ -1,12 +1,12 @@
 require "test_helper"
 require_relative "../support/game_packs"
-require_relative "../../app/domains/game/test/support/custom_set_reads"
+require_relative "../../app/domains/game/test/support/custom_sets"
 
 # The library set made after a Steam sign-in: once per player, never a Steam
 # call, never a sync of its own.
 class CreateSteamLibrarySetJobTest < ActiveJob::TestCase
   include GamePacks
-  include CustomSetReads
+  include CustomSets
 
   setup { @player = accounts_players(:player) }
 

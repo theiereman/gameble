@@ -14,7 +14,7 @@ class Game::ExportOfShootingDuelsTest < ActiveSupport::TestCase
     @hugo.update!(persona_name: "Hugo")
     shooting_deck(@lea, name: "Lea deck")
     shooting_deck(@hugo, name: "Hugo deck")
-    befriend(@lea, @hugo)
+    befriend_online(@lea, @hugo)
     Accounts::Presence.where(player_id: @hugo.id).delete_all
     challenge = Game::ChallengeFriend.new.call(player: @lea, friend_token: @hugo.token, days: 2).value!
     @duel = Game::AcceptChallenge.new.call(player: @hugo, token: challenge.token, move_number: challenge.move_number, first: :challenger).value!

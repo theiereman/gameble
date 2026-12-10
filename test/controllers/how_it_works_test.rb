@@ -1,8 +1,8 @@
 require "test_helper"
 require_relative "../support/market"
 require_relative "../support/steam_sign_in"
-require_relative "../../app/domains/catalog/test/support/catalog_rows"
-require_relative "../../app/domains/market/test/support/market_records"
+require_relative "../../app/domains/catalog/test/support/season_records"
+require_relative "../../app/domains/catalog/test/support/catalog_sets"
 
 # The how-it-works screen: the rules of the game for a visitor and a player,
 # every number checked against the constant the game applies, computed here
@@ -10,8 +10,8 @@ require_relative "../../app/domains/market/test/support/market_records"
 class HowItWorksTest < ActionDispatch::IntegrationTest
   include SteamSignIn
   include MarketSettings
-  include CatalogRows
-  include MarketRecords
+  include SeasonRecords
+  include CatalogSets
 
   setup { delete_market_settings! }
 

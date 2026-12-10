@@ -3,7 +3,7 @@ require "support/custom_sets"
 require "support/game_sets"
 require "support/holdings"
 require "support/market"
-require_relative "../../game/test/support/goal_records"
+require_relative "../../game/test/support/goals"
 
 class Game::Market::WantedNoticesTest < ActiveSupport::TestCase
   include ActiveJob::TestHelper
@@ -11,7 +11,7 @@ class Game::Market::WantedNoticesTest < ActiveSupport::TestCase
   include GameSets
   include Holdings
   include MarketSettings
-  include GoalRecords
+  include Goals
 
   setup do
     @seller = accounts_players(:player)

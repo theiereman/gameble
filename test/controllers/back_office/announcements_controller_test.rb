@@ -1,7 +1,7 @@
 require "test_helper"
 require_relative "../../support/hidden_back_office"
 require_relative "../../support/steam_sign_in"
-require_relative "../../../app/domains/accounts/test/support/account_rows"
+require_relative "../../../app/domains/accounts/test/support/announcement_records"
 
 module BackOffice
   # The announcements of the back-office, administrators only: written in
@@ -9,7 +9,7 @@ module BackOffice
   class AnnouncementsControllerTest < ActionDispatch::IntegrationTest
     include HiddenBackOffice
     include SteamSignIn
-    include AccountRows
+    include AnnouncementRecords
 
     setup do
       @administrator = accounts_players(:administrator)

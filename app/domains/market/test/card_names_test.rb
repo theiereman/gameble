@@ -1,8 +1,8 @@
 require "test_helper"
-require_relative "../../catalog/test/support/edition_records"
+require_relative "../../catalog/test/support/catalog_cards"
 
 class Game::Market::CardNamesTest < ActiveSupport::TestCase
-  include EditionRecords
+  include CatalogCards
 
   setup { @common = catalog_card_seasons(:common_card_one) }
 

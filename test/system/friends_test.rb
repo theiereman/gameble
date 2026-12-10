@@ -3,14 +3,14 @@ require_relative "../support/catalog_seeds"
 require_relative "../support/steam_sign_in"
 require_relative "../../app/domains/game/test/support/friendships"
 require_relative "../../app/domains/game/test/support/holdings"
-require_relative "../../app/domains/accounts/test/support/moderation_cleanup"
+require_relative "../../app/domains/accounts/test/support/moderation_records"
 
 class FriendsTest < ApplicationSystemTestCase
   include CatalogSeeds
   include SteamSignIn
   include Friendships
   include Holdings
-  include ModerationCleanup
+  include ModerationRecords
 
   setup do
     @player = accounts_players(:player)
@@ -58,7 +58,7 @@ class FriendsTest < ApplicationSystemTestCase
 
     assert_current_path friends_path(locale: :en)
     assert_selector ".toast", text: /moderation team will review this profile/i
-    assert_equal 1, report_count(reporter: @player, reported: @friend)
+    assert_equal 1, report_count_between(reporter: @player, reported: @friend)
 
     visit friends_path(locale: :en)
 

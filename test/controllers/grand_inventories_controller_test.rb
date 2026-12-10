@@ -2,8 +2,9 @@ require "test_helper"
 require_relative "../support/game_sets"
 require_relative "../support/steam_sign_in"
 require_relative "../support/supporters"
-require_relative "../../app/domains/game/test/support/social_rows"
 require_relative "../../app/domains/catalog/test/support/catalog_sets"
+require_relative "../../app/domains/game/test/support/discoveries"
+require_relative "../../app/domains/game/test/support/friendships"
 
 # Le Grand Inventaire, open without an account: the fixture season's five
 # cards, each first found by the banned player long ago.
@@ -11,8 +12,9 @@ class GrandInventoriesControllerTest < ActionDispatch::IntegrationTest
   include GameSets
   include SteamSignIn
   include Supporters
-  include SocialRows
   include CatalogSets
+  include Discoveries
+  include Friendships
 
   STREAM = { "Accept" => "text/vnd.turbo-stream.html" }.freeze
 

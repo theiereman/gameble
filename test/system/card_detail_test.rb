@@ -2,8 +2,8 @@ require "application_system_test_case"
 require_relative "../support/catalog_seeds"
 require_relative "../support/game_packs"
 require_relative "../support/steam_sign_in"
-require_relative "../../app/domains/catalog/test/support/set_reads"
 require_relative "../../app/domains/game/test/support/holdings"
+require_relative "../../app/domains/catalog/test/support/catalog_sets"
 
 # A card's detail on a phone, the sub-view of a grid: its heading takes the
 # focus as it opens, ◀ ▶ step through the grid replacing the URL, and
@@ -12,10 +12,9 @@ require_relative "../../app/domains/game/test/support/holdings"
 # across its pages and the way back keeps its filters.
 class CardDetailTest < ApplicationSystemTestCase
   include CatalogSeeds
-  include GamePacks
   include SteamSignIn
-  include SetReads
   include Holdings
+  include CatalogSets
 
   PHONE = [ 390, 844 ].freeze
 

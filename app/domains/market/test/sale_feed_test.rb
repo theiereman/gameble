@@ -4,7 +4,6 @@ require "support/market"
 require "support/market_listings"
 require "support/market_auctions"
 require "support/market_bidding"
-require_relative "../../game/test/support/sale_entries"
 
 class Game::Market::SaleFeedTest < ActiveSupport::TestCase
   include Holdings
@@ -12,7 +11,6 @@ class Game::Market::SaleFeedTest < ActiveSupport::TestCase
   include MarketBidding
   include MarketListings
   include MarketSettings
-  include SaleEntries
 
   setup do
     @seller = accounts_players(:player)

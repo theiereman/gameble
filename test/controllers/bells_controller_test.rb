@@ -5,10 +5,10 @@ require_relative "../support/market"
 require_relative "../support/market_auctions"
 require_relative "../support/market_listings"
 require_relative "../support/market_orders"
-require_relative "../../app/domains/game/test/support/social_rows"
-require_relative "../../app/domains/game/test/support/play_rows"
-require_relative "../../app/domains/game/test/support/feed_rows"
 require_relative "../../app/domains/market/test/support/market_notices"
+require_relative "../../app/domains/game/test/support/game_trades"
+require_relative "../../app/domains/game/test/support/daily_bonuses"
+require_relative "../../app/domains/game/test/support/weekly_goals"
 
 class BellsControllerTest < ActionDispatch::IntegrationTest
   include SteamSignIn
@@ -17,10 +17,10 @@ class BellsControllerTest < ActionDispatch::IntegrationTest
   include MarketListings
   include MarketOrders
   include MarketSettings
-  include SocialRows
-  include PlayRows
-  include FeedRows
   include MarketNotices
+  include GameTrades
+  include DailyBonuses
+  include WeeklyGoals
 
   FRAME = "turbo-frame#bell-items[target=_top]".freeze
 

@@ -4,7 +4,6 @@ require "support/market"
 require "support/market_listings"
 require "support/market_auctions"
 require "support/market_bidding"
-require_relative "../../game/test/support/holding_changes"
 
 class Game::Market::WithdrawListingTest < ActiveSupport::TestCase
   include Holdings
@@ -12,7 +11,6 @@ class Game::Market::WithdrawListingTest < ActiveSupport::TestCase
   include MarketBidding
   include MarketListings
   include MarketSettings
-  include HoldingChanges
 
   setup do
     @seller = accounts_players(:player)
@@ -44,7 +42,7 @@ class Game::Market::WithdrawListingTest < ActiveSupport::TestCase
     assert_equal [ "withdrawn", nil, nil ], @listing.reload.attributes.values_at("status", "leader_id", "leader_maximum")
     assert_equal [ 100_000, 0 ], figures(@leader)
     assert_equal 0, reserved
-    assert_equal 1, entries_of.where(player_id: @leader.id, kind: "release").count
+    assert_equal 1, entries_of(player: @leader, kind: "release").count
     assert Game::Market::ReconcileWallets.call.balanced?
   end
 
@@ -76,7 +74,7 @@ class Game::Market::WithdrawListingTest < ActiveSupport::TestCase
       assert withdraw.success?
     end
 
-    assert_empty entries_of.where(player_id: @seller.id)
+    assert_empty entries_of(player: @seller)
   end
 
   test "a removed seller and a removed leader are withdrawn together with one release" do
@@ -87,18 +85,18 @@ class Game::Market::WithdrawListingTest < ActiveSupport::TestCase
     assert withdraw.success?
 
     assert_equal [ 100_000, 0 ], figures(@leader)
-    assert_equal 1, entries_of.where(kind: "release").count
+    assert_equal 1, entries_of(kind: "release").count
   end
 
   test "it publishes one withdrawal with the released amount" do
     bid(@leader, 30_000)
     ban
 
-    assert_difference -> { events(Game::Market::ListingWithdrawn).size }, 1 do
+    assert_difference -> { events_of_type(Game::Market::ListingWithdrawn).size }, 1 do
       withdraw
     end
 
-    assert_equal({ listing_id: @listing.id, seller_id: @seller.id, leader_id: @leader.id, released: 30_000 }, events(Game::Market::ListingWithdrawn).last.data)
+    assert_equal({ listing_id: @listing.id, seller_id: @seller.id, leader_id: @leader.id, released: 30_000 }, events_of_type(Game::Market::ListingWithdrawn).last.data)
   end
 
   test "a listing past its end is withdrawn too" do

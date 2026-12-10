@@ -2,7 +2,6 @@ require "test_helper"
 require_relative "../support/market"
 require_relative "../support/roadmap_seeds"
 require_relative "../support/steam_sign_in"
-require_relative "../../app/domains/market/test/support/market_records"
 
 # A client that asks for text/markdown reads the public pages as markdown;
 # every other request keeps HTML, and nothing player-specific turns markdown.
@@ -10,7 +9,6 @@ class MarkdownNegotiationTest < ActionDispatch::IntegrationTest
   include MarketSettings
   include RoadmapSeeds
   include SteamSignIn
-  include MarketRecords
 
   MARKDOWN = { "Accept" => "text/markdown" }.freeze
   BROWSER_ACCEPT = "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8"

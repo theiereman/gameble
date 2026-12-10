@@ -3,7 +3,9 @@ require_relative "../../support/market_core_handlers"
 require_relative "../../support/game_packs"
 require_relative "../../support/more_achievement_scenario"
 require_relative "../../../app/domains/game/test/support/game_internals"
-require_relative "../../../app/domains/market/test/support/market_account_reads"
+require_relative "../../../app/domains/game/test/support/feed_entries"
+require_relative "../../../app/domains/market/test/support/market_wallets"
+require_relative "../../../app/domains/market/test/support/market_archive"
 
 class Game::MoreAchievementsMarketTest < ActiveSupport::TestCase
   include MarketCoreHandlers
@@ -11,7 +13,9 @@ class Game::MoreAchievementsMarketTest < ActiveSupport::TestCase
   include GamePacks
   include MoreAchievementScenario
   include GameInternals
-  include MarketAccountReads
+  include FeedEntries
+  include MarketWallets
+  include MarketArchive
 
   test "PiCoins held add the coins committed to bids to the available ones" do
     assert_equal 0, metric(:picoins_held)
@@ -51,11 +55,11 @@ class Game::MoreAchievementsMarketTest < ActiveSupport::TestCase
   end
 
   test "the deploy backfill grants what history already meets, without a toast" do
-    record_verdict_entry(@player, week_start: weeks_ago(1), now: NOW)
-    befriend(@player, @other)
+    verdict_entry!(@player, week_start: weeks_ago(1), now: NOW)
+    make_friends(@player, @other)
 
     assert_no_enqueued_jobs(only: PlayerStreamJob) { backfill_achievements! }
 
-    assert_includes unlocked, "employee_of_the_week"
+    assert_includes unlocked_achievements, "employee_of_the_week"
   end
 end

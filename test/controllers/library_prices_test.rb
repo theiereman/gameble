@@ -2,13 +2,15 @@ require "test_helper"
 require_relative "../support/library_requests"
 require_relative "../support/market"
 require_relative "../support/steam_sign_in"
-require_relative "../../app/domains/market/test/support/market_rows"
+require_relative "../../app/domains/market/test/support/market_prices"
+require_relative "../../app/domains/market/test/support/market_wallets"
 
 class LibraryPricesTest < ActionDispatch::IntegrationTest
   include LibraryRequests
   include MarketSettings
   include SteamSignIn
-  include MarketRows
+  include MarketPrices
+  include MarketWallets
 
   setup do
     open_market!(first_opened_at: 1.day.ago)

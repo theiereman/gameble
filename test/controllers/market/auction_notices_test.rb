@@ -5,11 +5,9 @@ require_relative "../../support/market"
 require_relative "../../support/market_listings"
 require_relative "../../support/market_auctions"
 require_relative "../../support/market_bidding"
-require_relative "../../../app/domains/market/test/support/market_records"
 require_relative "../../../app/domains/market/test/support/market_notices"
 
 class Market::AuctionNoticesTest < ActionDispatch::IntegrationTest
-  include MarketRecords
   include MarketNotices
   include SteamSignIn
   include Holdings

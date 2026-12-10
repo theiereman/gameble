@@ -5,17 +5,17 @@ require "support/market"
 require "support/market_listings"
 require "support/market_auctions"
 require "support/market_bidding"
-require_relative "../../accounts/test/support/player_changes"
+require_relative "../../accounts/test/support/player_records"
 
 class Game::Market::PlaceBidTest < ActiveSupport::TestCase
   include SingletonStub
-
   include Holdings
   include MarketAuctions
   include MarketBidding
   include MarketListings
   include MarketSettings
-  include PlayerChanges
+  include PlayerRecords
+
 
   setup do
     @seller = accounts_players(:player)
@@ -66,7 +66,7 @@ class Game::Market::PlaceBidTest < ActiveSupport::TestCase
 
     assert_equal [ :new_leader, 200, 300, 210 ], [ answer.branch, answer.price, answer.maximum, answer.minimum ]
     assert_equal [ 700, 300 ], figures(@first)
-    assert_equal %w[hold], entries_of.where(player_id: @first.id).pluck(:kind)
+    assert_equal %w[hold], entries_of(player: @first).pluck(:kind)
     assert_equal [ [ @first.id, 300, 200, "leading" ] ], Game::Market::Bid.pluck(:player_id, :maximum, :price_after, :outcome)
   end
 
@@ -77,7 +77,7 @@ class Game::Market::PlaceBidTest < ActiveSupport::TestCase
 
     assert_equal [ :beaten, 263, nil, false ], [ answer.branch, answer.price, answer.maximum, answer.equal_maximum ]
     assert_equal [ 1_000, 0 ], figures(@second)
-    assert_empty entries_of.where(player_id: @second.id)
+    assert_empty entries_of(player: @second)
     assert_equal [ "beaten" ], outcomes(@second)
     assert_equal 263, Game::Market::Bid.where(player_id: @second.id).pick(:price_after)
   end
@@ -92,7 +92,7 @@ class Game::Market::PlaceBidTest < ActiveSupport::TestCase
     assert_equal [ 1_000, 0 ], figures(@first)
     assert_equal [ "outbid" ], outcomes(@first)
     assert_equal %w[beaten leading], outcomes(@second)
-    assert_equal %w[release], entries_of.where(player_id: @first.id, kind: "release").pluck(:kind)
+    assert_equal %w[release], entries_of(player: @first, kind: "release").pluck(:kind)
   end
 
   test "equal maximums keep the leader and set the price to the maximum" do
@@ -114,7 +114,7 @@ class Game::Market::PlaceBidTest < ActiveSupport::TestCase
     assert_equal [ :raise, 200, 350 ], [ answer.branch, answer.price, answer.maximum ]
     assert_equal [ 650, 350 ], figures(@first)
     assert_equal [ 200, ends_at ], [ reloaded.current_price, reloaded.ends_at ]
-    assert_equal [ 50 ], entries_of.where(player_id: @first.id, kind: "hold").order(:id).pluck(:committed_delta).last(1)
+    assert_equal [ 50 ], entries_of(player: @first, kind: "hold").pluck(:committed_delta).last(1)
     assert_equal %w[leading raise], outcomes(@first)
   end
 
@@ -196,10 +196,10 @@ class Game::Market::PlaceBidTest < ActiveSupport::TestCase
 
     bid(@second, 400)
 
-    data = events(Game::Market::BidPlaced).last.data
-    assert_equal 2, events(Game::Market::BidPlaced).size
+    data = events_of_type(Game::Market::BidPlaced).last.data
+    assert_equal 2, events_of_type(Game::Market::BidPlaced).size
     assert_equal [ @second.id, "new_leader", @first.id, 300 ], data.values_at(:bidder_id, :branch, :outbid_player_id, :outbid_released)
-    assert_equal [ @first.id, "new_leader", nil, 0 ], events(Game::Market::BidPlaced).first.data.values_at(:bidder_id, :branch, :outbid_player_id, :outbid_released)
+    assert_equal [ @first.id, "new_leader", nil, 0 ], events_of_type(Game::Market::BidPlaced).first.data.values_at(:bidder_id, :branch, :outbid_player_id, :outbid_released)
   end
 
   test "a beaten bid and a raise name nobody" do
@@ -207,8 +207,8 @@ class Game::Market::PlaceBidTest < ActiveSupport::TestCase
     bid(@second, 250)
     bid(@first, 350)
 
-    assert_equal [ "beaten", "raise" ], events(Game::Market::BidPlaced).last(2).map { it.data[:branch] }
-    assert(events(Game::Market::BidPlaced).last(2).all? { it.data[:outbid_player_id].nil? && it.data[:outbid_released].zero? })
+    assert_equal [ "beaten", "raise" ], events_of_type(Game::Market::BidPlaced).last(2).map { it.data[:branch] }
+    assert(events_of_type(Game::Market::BidPlaced).last(2).all? { it.data[:outbid_player_id].nil? && it.data[:outbid_released].zero? })
   end
 
   test "a removed leader counts as no leader and is released in the same post" do
@@ -299,7 +299,7 @@ class Game::Market::PlaceBidTest < ActiveSupport::TestCase
 
   test "a bidder removed while waiting on the bank lock is refused" do
     stale = Accounts::PlayerById.call(@first.id)
-    stub_singleton(Game::TradeLocks, :players, ->(*) { change_players(@first.id, banned_at: Time.current) }) do
+    stub_singleton(Game::TradeLocks, :players, ->(*) { ban_straight!(@first.id) }) do
       nothing_changes { assert_equal :player_required, bid(stale, 300).failure }
     end
   end

@@ -1,10 +1,12 @@
 require "test_helper"
 require_relative "../../catalog/test/support/season_records"
+require_relative "../../catalog/test/support/card_seasons"
 
 # Game::PioneerOf: who first discovered one edition of a card (a
 # card-season), for the card detail's pioneer row.
 class Game::PioneerOfTest < ActiveSupport::TestCase
   include SeasonRecords
+  include CardSeasons
 
   setup do
     @portal_one = catalog_card_seasons(:portal_one)

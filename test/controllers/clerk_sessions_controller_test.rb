@@ -1,12 +1,12 @@
 require "test_helper"
 require_relative "../support/steam_sign_in"
 require_relative "../support/clerk_fake"
-require_relative "../../app/domains/accounts/test/support/account_rows"
+require_relative "../../app/domains/accounts/test/support/moderation_records"
 
 class ClerkSessionsControllerTest < ActionDispatch::IntegrationTest
   include ClerkFake
   include SteamSignIn
-  include AccountRows
+  include ModerationRecords
 
   CLERK_USER = "user_discord".freeze
 

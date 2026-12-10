@@ -3,7 +3,7 @@ require "support/live_duels"
 require "support/shooting_duels"
 require "support/challenge_scenario"
 require_relative "../../accounts/test/support/player_records"
-require_relative "../../accounts/test/support/player_changes"
+require_relative "../../accounts/test/support/presence_records"
 
 # A live challenge between friends: sent, accepted, refused in silence, cancelled and lapsed under the shooting rules.
 class Game::ChallengeOperationsTest < ActiveSupport::TestCase
@@ -12,7 +12,7 @@ class Game::ChallengeOperationsTest < ActiveSupport::TestCase
   include ShootingDuels
   include ChallengeScenario
   include PlayerRecords
-  include PlayerChanges
+  include PresenceRecords
 
   def assert_failure(code, result) = assert_equal([ :failure, code ], [ result.failure? && :failure, result.failure ])
   def events(type) = Rails.configuration.event_store.read.of_type([ type ]).count
@@ -85,7 +85,7 @@ class Game::ChallengeOperationsTest < ActiveSupport::TestCase
     Game::Friendship.delete_all
     assert_failure :not_a_friend, answer(Game::AcceptChallenge, duel)
 
-    befriend(@lea, @hugo)
+    befriend_online(@lea, @hugo)
     force_visibility(@hugo, :private)
     assert_failure :own_duels_closed, answer(Game::AcceptChallenge, duel)
 
@@ -105,8 +105,8 @@ class Game::ChallengeOperationsTest < ActiveSupport::TestCase
 
     other = accounts_players(:administrator)
     shooting_deck(other)
-    befriend(other, @lea)
-    befriend(other, @hugo)
+    befriend_online(other, @lea)
+    befriend_online(other, @hugo)
     assert_failure :friend_busy, send_challenge(other, @hugo)
     assert_failure :friend_busy, send_challenge(other, @lea)
     assert_equal 1, Game::Duel.count

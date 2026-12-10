@@ -4,8 +4,6 @@ require_relative "../../support/market"
 require_relative "../../support/converted_orders"
 
 class Game::Market::ConvertedOrderStreamsTest < ActiveSupport::TestCase
-  include MarketListings
-  include MarketSettings
   include ConvertedOrders
 
   test "the stream and the push readers read no converted order" do

@@ -1,14 +1,14 @@
 require "test_helper"
 require_relative "../support/game_packs"
 require_relative "../support/steam_sign_in"
-require_relative "../../app/domains/game/test/support/social_rows"
-require_relative "../../app/domains/game/test/support/progress_rows"
+require_relative "../../app/domains/game/test/support/friendships"
+require_relative "../../app/domains/game/test/support/achievement_records"
 
 class PhoneTabsTest < ActionDispatch::IntegrationTest
   include GamePacks
   include SteamSignIn
-  include SocialRows
-  include ProgressRows
+  include Friendships
+  include AchievementRecords
 
   FORMER_MORE_DESTINATIONS = %w[
     /en/library/cards /en/trades /en/friends /en/feed /en/achievements /en/settings /en/how-it-works

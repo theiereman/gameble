@@ -2,7 +2,7 @@ require "test_helper"
 require_relative "../support/counting_rate_limit"
 require_relative "../support/steam_sign_in"
 require_relative "../support/holdings"
-require_relative "../../app/domains/game/test/support/feed_rows"
+require_relative "../../app/domains/game/test/support/feed_entries"
 
 # Reposting a card from its detail, the booster and the hub: the answers in
 # Turbo Stream, HTML and JSON, and every refusal.
@@ -10,7 +10,7 @@ class RepostsControllerTest < ActionDispatch::IntegrationTest
   include Holdings
   include CountingRateLimit
   include SteamSignIn
-  include FeedRows
+  include FeedEntries
 
   setup do
     @player = accounts_players(:player)
@@ -19,7 +19,7 @@ class RepostsControllerTest < ActionDispatch::IntegrationTest
 
   def repost_path(slug: "portal", number: 1, locale: :en) = card_repost_path(locale:, slug:, number:)
 
-  def repost_count = feed_entry_count(kind: "repost")
+  def repost_count = repost_entry_count
 
   def assert_json_error(status, code, message)
     assert_response status
@@ -39,7 +39,7 @@ class RepostsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_toast :notice, "Carte repostée dans le fil."
-    entry = sole_feed_entry(kind: "repost")
+    entry = sole_repost_entry
     assert_equal [ @player.id, @portal ], [ entry.player_id, entry.card_season_id ]
   end
 
@@ -96,7 +96,7 @@ class RepostsControllerTest < ActionDispatch::IntegrationTest
       assert_json_error :unprocessable_content, "already_reposted", "You reposted this card today. Try again tomorrow."
     end
 
-    delete_feed_entries!(kind: "repost")
+    delete_reposts!
     Game::RepostCard::HOURLY_LIMIT.times do
       create_feed_entry!(kind: "repost", player_id: @player.id, card_season_id: @portal, rarity: 1, notable: true,
         occurred_at: 1.minute.ago)

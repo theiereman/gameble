@@ -1,10 +1,10 @@
 require "test_helper"
-require_relative "../../app/domains/catalog/test/support/catalog_records"
+require_relative "../../app/domains/catalog/test/support/catalog_sets"
 
 # SetLabel: a set's name from its kind and params, per locale, and a card's
 # genre from its main theme.
 class SetLabelTest < ActiveSupport::TestCase
-  include CatalogRecords
+  include CatalogSets
 
   def label(kind, params, locale)
     I18n.with_locale(locale) { SetLabel.for(unsaved_set(kind:, key: "k", params:)) }

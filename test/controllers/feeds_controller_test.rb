@@ -5,11 +5,9 @@ require_relative "../support/game_sets"
 require_relative "../support/steam_sign_in"
 require_relative "../support/feed_reactions"
 require_relative "../support/supporters"
-require_relative "../../app/domains/game/test/support/feed_rows"
 require_relative "../../app/domains/catalog/test/support/catalog_sets"
-require_relative "../../app/domains/game/test/support/holding_rows"
-require_relative "../../app/domains/game/test/support/social_rows"
-require_relative "../../app/domains/game/test/support/play_rows"
+require_relative "../../app/domains/game/test/support/feed_entries"
+require_relative "../../app/domains/game/test/support/discoveries"
 
 # The activity feed, readable without an account: newest pulls and first
 # discoveries first, under the All and Friends tabs (Friends a player's)
@@ -22,11 +20,9 @@ class FeedsControllerTest < ActionDispatch::IntegrationTest
   include SteamSignIn
   include FeedReactions
   include Supporters
-  include FeedRows
   include CatalogSets
-  include HoldingRows
-  include SocialRows
-  include PlayRows
+  include FeedEntries
+  include Discoveries
 
   setup do
     @player = accounts_players(:player)
@@ -746,7 +742,7 @@ class FeedsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "a visitor sees a counter per reaction on each entry and cannot react" do
-    entry = open_epic.then { first_feed_entry(kind: "pull") }
+    entry = open_epic.then { first_pull_entry }
     react(accounts_players(:moderator), entry, "heart")
     reset!
 
@@ -762,7 +758,7 @@ class FeedsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "a player reacts from each entry, the own reaction marked" do
-    entry = open_epic.then { first_feed_entry(kind: "pull") }
+    entry = open_epic.then { first_pull_entry }
     react(@player, entry, "wow")
     sign_in(@player)
 
@@ -798,7 +794,7 @@ class FeedsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "no name and no database id comes with a counter" do
-    entry = open_epic.then { first_feed_entry(kind: "pull") }
+    entry = open_epic.then { first_pull_entry }
     react(accounts_players(:moderator), entry, "heart")
 
     get feed_path(locale: :en)

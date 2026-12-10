@@ -2,13 +2,10 @@ require "test_helper"
 require_relative "../support/game_packs"
 require_relative "../support/steam_sign_in"
 require_relative "../support/custom_sets"
-require_relative "../../app/domains/game/test/support/play_rows"
 
 class AccountsControllerTest < ActionDispatch::IntegrationTest
   include GamePacks
   include SteamSignIn
-  include CustomSets
-  include PlayRows
 
   setup do
     @player = accounts_players(:player)

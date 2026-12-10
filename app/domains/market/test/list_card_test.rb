@@ -1,13 +1,12 @@
 require "test_helper"
-require_relative "../../game/test/support/holding_changes"
 require "support/holdings"
 require "support/market_listings"
 require "support/market"
 require "support/singleton_stub"
 require "support/card_listing_scenario"
 require_relative "../../accounts/test/support/player_records"
-require_relative "../../catalog/test/support/edition_records"
 require_relative "../../game/test/support/capacity_slots"
+require_relative "../../catalog/test/support/card_seasons"
 
 class Game::Market::ListCardTest < ActiveSupport::TestCase
   include Holdings
@@ -17,9 +16,8 @@ class Game::Market::ListCardTest < ActiveSupport::TestCase
   include ActiveJob::TestHelper
   include CardListingScenario
   include PlayerRecords
-  include EditionRecords
   include CapacitySlots
-  include HoldingChanges
+  include CardSeasons
 
   def holding = Game::HoldingFacts.call.find_by!(player_id: @player.id, card_season_id: @rare.id)
   def wallet = Game::Market::Wallet.find_by!(player_id: @player.id)

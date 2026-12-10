@@ -2,9 +2,10 @@ require "test_helper"
 require "support/game_packs"
 require "support/game_sets"
 require "support/custom_sets"
-require_relative "../../accounts/test/support/player_changes"
 require_relative "../../catalog/test/support/season_records"
-require_relative "../../catalog/test/support/edition_records"
+require_relative "../../accounts/test/support/player_records"
+require_relative "../../catalog/test/support/catalog_cards"
+require_relative "../../catalog/test/support/card_seasons"
 
 # Creating, editing and deleting a player's own sets: a named list of 3 to
 # 50 published games, as many sets as their capacity, a name unique to the player whatever
@@ -13,9 +14,10 @@ class Game::CustomSetOperationsTest < ActiveSupport::TestCase
   include GamePacks
   include GameSets
   include CustomSets
-  include PlayerChanges
   include SeasonRecords
-  include EditionRecords
+  include PlayerRecords
+  include CatalogCards
+  include CardSeasons
 
   setup do
     @player = accounts_players(:player)

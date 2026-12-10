@@ -1,10 +1,10 @@
 require "test_helper"
 require_relative "../support/supporters"
-require_relative "../../app/domains/accounts/test/support/player_lookups"
+require_relative "../../app/domains/accounts/test/support/player_records"
 
 class PlayerNameComponentTest < ViewComponent::TestCase
   include Supporters
-  include PlayerLookups
+  include PlayerRecords
 
   setup do
     @owner = create_player(steam_id: "76561198000001111", persona_name: "Alice")

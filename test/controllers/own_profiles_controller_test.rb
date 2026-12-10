@@ -3,16 +3,18 @@ require_relative "../support/catalog_seeds"
 require_relative "../support/game_sets"
 require_relative "../support/steam_sign_in"
 require_relative "../../app/domains/catalog/test/support/catalog_sets"
-require_relative "../../app/domains/game/test/support/progress_rows"
 require_relative "../../app/domains/game/test/support/holdings"
+require_relative "../../app/domains/game/test/support/set_tiers"
+require_relative "../../app/domains/game/test/support/cosmetics"
 
 class OwnProfilesControllerTest < ActionDispatch::IntegrationTest
   include CatalogSeeds
   include GameSets
   include SteamSignIn
   include CatalogSets
-  include ProgressRows
   include Holdings
+  include SetTiers
+  include Cosmetics
 
   setup do
     @player = accounts_players(:player)
@@ -191,7 +193,7 @@ class OwnProfilesControllerTest < ActionDispatch::IntegrationTest
   test "the Me page with a stage of two chosen cards is captured for the browser tests" do
     travel_to Time.utc(2026, 1, 14, 12)
     choose(:common_card_one, :rare_card_one)
-    unlock_back!(@player, "set-theme-rpg")
+    unlock_card_back!(@player, "set-theme-rpg")
     sign_in(@player)
 
     get me_path(locale: :en)
@@ -202,7 +204,7 @@ class OwnProfilesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "each unlocked back has a template of its look for the preview, the locked ones none" do
-    unlock_back!(@player, "set-theme-rpg")
+    unlock_card_back!(@player, "set-theme-rpg")
     sign_in(@player)
 
     get me_path(locale: :en)
@@ -364,7 +366,7 @@ class OwnProfilesControllerTest < ActionDispatch::IntegrationTest
 
   test "no database id in the openers, the sheets' forms or the templates" do
     choose(:portal_one, :rare_card_one)
-    unlock_back!(@player, "set-theme-rpg")
+    unlock_card_back!(@player, "set-theme-rpg")
     sign_in(@player)
 
     get me_path(locale: :en)

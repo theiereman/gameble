@@ -6,7 +6,6 @@ require_relative "../support/library_requests"
 require_relative "../support/steam_sign_in"
 require_relative "../../app/domains/catalog/test/support/catalog_sets"
 require_relative "../../app/domains/game/test/support/holdings"
-require_relative "../../app/domains/game/test/support/progress_rows"
 
 # The numbered bookmarks of the signed-in player's goals on every card of a
 # goal's set, owned or not, on their own pages only: the grid and its
@@ -22,7 +21,6 @@ class GoalBookmarksPagesTest < ActionDispatch::IntegrationTest
   include SteamSignIn
   include CatalogSets
   include Holdings
-  include ProgressRows
 
   setup do
     @player = accounts_players(:player)

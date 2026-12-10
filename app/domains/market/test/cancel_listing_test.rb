@@ -42,7 +42,7 @@ class Game::Market::CancelListingTest < ActiveSupport::TestCase
 
     assert_equal "cancelled", @listing.reload.status
     assert_equal 0, reserved
-    published = events(Game::Market::ListingCancelled)
+    published = events_of_type(Game::Market::ListingCancelled)
     assert_equal 1, published.size
     assert_equal({ listing_id: @listing.id, seller_id: @seller.id }, published.first.data)
   end

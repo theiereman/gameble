@@ -4,10 +4,11 @@ require_relative "../support/game_sets"
 require_relative "../support/market"
 require_relative "../support/steam_sign_in"
 require_relative "../../app/domains/catalog/test/support/catalog_sets"
-require_relative "../../app/domains/game/test/support/progress_rows"
 require_relative "../../app/domains/catalog/test/support/season_records"
 require_relative "../../app/domains/game/test/support/holdings"
-require_relative "../../app/domains/game/test/support/play_rows"
+require_relative "../../app/domains/game/test/support/set_tiers"
+require_relative "../../app/domains/game/test/support/cosmetics"
+require_relative "../../app/domains/game/test/support/player_states"
 
 # The booster screen: the `booster` root controller's markup and values,
 # an opened pack shown again, the booster top bar, the no-JavaScript
@@ -18,10 +19,11 @@ class BoostersControllerTest < ActionDispatch::IntegrationTest
   include MarketSettings
   include SteamSignIn
   include CatalogSets
-  include ProgressRows
   include SeasonRecords
   include Holdings
-  include PlayRows
+  include SetTiers
+  include Cosmetics
+  include PlayerStates
 
   ROOT = "section#booster.booster[data-controller=booster]".freeze
 
@@ -500,8 +502,8 @@ class BoostersControllerTest < ActionDispatch::IntegrationTest
     travel_to Time.utc(2026, 10, 6, 14, 22)
     common, portal = %i[common_card_one portal_one].map { catalog_card_seasons(it).id }
     hold(@player, portal, 2)
-    unlock_back!(@player, "set-theme-rpg")
-    update_player_state!(@player, active_card_back: "set-theme-rpg")
+    unlock_card_back!(@player, "set-theme-rpg")
+    wear_card_back!(@player, "set-theme-rpg")
     standard = create_pack(@player, cards: [ common, portal, common, portal, portal ], available_at: 2.minutes.ago)
     create_pack(@player, available_at: 1.minute.ago)
     special = create_pack(@player, kind: :bonus, cards: fixture_tier_ids.last(3))

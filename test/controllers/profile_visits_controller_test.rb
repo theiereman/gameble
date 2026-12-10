@@ -1,13 +1,13 @@
 require "test_helper"
 require_relative "../support/counting_rate_limit"
 require_relative "../support/steam_sign_in"
-require_relative "../../app/domains/game/test/support/social_rows"
+require_relative "../../app/domains/game/test/support/friendships"
 
 # POST /:locale/brothers/:token/visit: 204 when counted or already counted this hour, 404 for a profile the viewer may not see.
 class ProfileVisitsControllerTest < ActionDispatch::IntegrationTest
   include CountingRateLimit
   include SteamSignIn
-  include SocialRows
+  include Friendships
 
   setup do
     @viewer = accounts_players(:player)

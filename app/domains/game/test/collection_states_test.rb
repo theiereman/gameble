@@ -1,12 +1,14 @@
 require "test_helper"
 require "support/catalog_seeds"
 require_relative "../../catalog/test/support/season_records"
+require_relative "../../catalog/test/support/card_seasons"
 
 # Game::CollectionStates: the state filter of the
 # collection grid and its newest-first order.
 class Game::CollectionStatesTest < ActiveSupport::TestCase
   include CatalogSeeds
   include SeasonRecords
+  include CardSeasons
 
   setup do
     @season = publish_sets_draft

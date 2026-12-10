@@ -3,14 +3,14 @@ require_relative "../support/game_packs"
 require_relative "../support/game_sets"
 require_relative "../support/steam_sign_in"
 require_relative "../../app/domains/catalog/test/support/catalog_sets"
-require_relative "../../app/domains/game/test/support/progress_rows"
+require_relative "../../app/domains/game/test/support/set_tiers"
 
 class MenuThemesControllerTest < ActionDispatch::IntegrationTest
   include GamePacks
   include GameSets
   include SteamSignIn
   include CatalogSets
-  include ProgressRows
+  include SetTiers
 
   APP = "Gameble Android; Hotwire Native Android; Turbo Native Android; bridge-components: [sign-in share haptics]".freeze
 

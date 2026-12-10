@@ -1,10 +1,10 @@
 require "test_helper"
 require "support/holdings"
-require_relative "../../catalog/test/support/edition_records"
+require_relative "../../catalog/test/support/catalog_cards"
 
 class Game::Market::SellableCopiesTest < ActiveSupport::TestCase
   include Holdings
-  include EditionRecords
+  include CatalogCards
 
   setup do
     @player = accounts_players(:player)

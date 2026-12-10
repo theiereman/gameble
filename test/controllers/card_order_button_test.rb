@@ -2,15 +2,15 @@ require "test_helper"
 require_relative "../support/holdings"
 require_relative "../support/market"
 require_relative "../support/steam_sign_in"
-require_relative "../../app/domains/catalog/test/support/catalog_rows"
 require_relative "../../app/domains/game/test/support/friendships"
+require_relative "../../app/domains/catalog/test/support/catalog_sets"
 
 class CardOrderButtonTest < ActionDispatch::IntegrationTest
   include Holdings
   include MarketSettings
   include SteamSignIn
-  include CatalogRows
   include Friendships
+  include CatalogSets
 
   def order_buttons = css_select(".card-detail__market .button--primary")
 

@@ -2,7 +2,7 @@ require "test_helper"
 require "support/catalog_seeds"
 require "support/holdings"
 require_relative "../../catalog/test/support/season_records"
-require_relative "../../catalog/test/support/edition_records"
+require_relative "../../catalog/test/support/card_seasons"
 
 # Game::CollectionSummary: a player's games, in any edition, and the
 # season's sets they complete.
@@ -10,7 +10,7 @@ class Game::CollectionSummaryTest < ActiveSupport::TestCase
   include Holdings
   include CatalogSeeds
   include SeasonRecords
-  include EditionRecords
+  include CardSeasons
 
   setup do
     @season = publish_sets_draft

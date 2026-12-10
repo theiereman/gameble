@@ -62,7 +62,7 @@ class Game::Market::ListingOutcomeTest < ActiveSupport::TestCase
   test "the seller reads the amount received, the sale less the commission" do
     sell_to_winner
     result = outcome(@seller)
-    ledger = entries_of.where(player_id: @seller.id, kind: %w[sale commission]).sum(:available_delta)
+    ledger = entries_of(player: @seller, kind: %w[sale commission]).sum(&:available_delta)
 
     assert_equal :seller_sold, result.kind
     assert_equal ledger, result.received

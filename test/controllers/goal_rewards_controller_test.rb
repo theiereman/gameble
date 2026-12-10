@@ -2,7 +2,7 @@ require "test_helper"
 require_relative "../support/counting_rate_limit"
 require_relative "../support/game_packs"
 require_relative "../support/steam_sign_in"
-require_relative "../../app/domains/game/test/support/play_rows"
+require_relative "../../app/domains/game/test/support/weekly_goals"
 
 # Claiming a weekly goal reward from the hub's goal panel: end to end, in
 # Turbo Stream and in HTML, and every refusal.
@@ -10,7 +10,7 @@ class GoalRewardsControllerTest < ActionDispatch::IntegrationTest
   include CountingRateLimit
   include GamePacks
   include SteamSignIn
-  include PlayRows
+  include WeeklyGoals
 
   setup do
     @player = accounts_players(:player)

@@ -1,12 +1,10 @@
 require "test_helper"
 require "support/holdings"
 require_relative "../../accounts/test/support/player_records"
-require_relative "../../accounts/test/support/player_changes"
 
 class Game::TradeTest < ActiveSupport::TestCase
   include Holdings
   include PlayerRecords
-  include PlayerChanges
 
   setup do
     @alice = accounts_players(:player)

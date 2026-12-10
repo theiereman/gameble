@@ -5,9 +5,9 @@ require_relative "../support/custom_sets"
 require_relative "../support/market"
 require_relative "../support/market_auctions"
 require_relative "../support/counting_rate_limit"
-require_relative "../../app/domains/game/test/support/progress_rows"
 require_relative "../../app/domains/catalog/test/support/catalog_sets"
-require_relative "../../app/domains/market/test/support/market_records"
+require_relative "../../app/domains/game/test/support/capacity_slots"
+require_relative "../../app/domains/market/test/support/market_wallets"
 
 # The slot purchase confirmation and the purchase: the next goal, custom set, deck or sale slot at its price; bought, the goal
 # control redraws with the goal, or the custom set editor, the new deck's editor or the sale form opens.
@@ -18,9 +18,9 @@ class SlotPurchasesControllerTest < ActionDispatch::IntegrationTest
   include MarketAuctions
   include MarketSettings
   include SteamSignIn
-  include ProgressRows
   include CatalogSets
-  include MarketRecords
+  include CapacitySlots
+  include MarketWallets
 
   STREAM = { "Accept" => "text/vnd.turbo-stream.html, text/html" }.freeze
 

@@ -1,14 +1,14 @@
 require "test_helper"
 require "support/holdings"
 require_relative "../../catalog/test/support/season_records"
-require_relative "../../catalog/test/support/edition_records"
+require_relative "../../catalog/test/support/card_seasons"
 
 # Game::TierCounts: the copies a player holds per rarity tier, every
 # edition counted, for the rarity legend's copies.
 class Game::TierCountsTest < ActiveSupport::TestCase
   include Holdings
   include SeasonRecords
-  include EditionRecords
+  include CardSeasons
 
   setup do
     @player = accounts_players(:player)

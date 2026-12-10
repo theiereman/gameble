@@ -3,12 +3,14 @@ require "support/holdings"
 require "support/market"
 require "support/market_listings"
 require_relative "../../catalog/test/support/season_records"
+require_relative "../../catalog/test/support/card_seasons"
 
 class Game::ReservedCopiesTest < ActiveSupport::TestCase
   include Holdings
   include MarketListings
   include MarketSettings
   include SeasonRecords
+  include CardSeasons
 
   setup do
     open_market!

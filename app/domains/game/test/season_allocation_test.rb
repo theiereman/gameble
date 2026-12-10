@@ -1,12 +1,10 @@
 require "test_helper"
 require "support/second_season"
 require_relative "../../catalog/test/support/season_records"
-require_relative "../../catalog/test/support/set_changes"
 
 class Game::SeasonAllocationTest < ActiveSupport::TestCase
   include SecondSeason
   include SeasonRecords
-  include SetChanges
 
   setup do
     @player = accounts_players(:player)

@@ -3,16 +3,16 @@ require_relative "../support/holdings"
 require_relative "../support/market"
 require_relative "../support/steam_sign_in"
 require_relative "../support/trade_picker_index"
-require_relative "../../app/domains/game/test/support/social_rows"
-require_relative "../../app/domains/market/test/support/market_rows"
+require_relative "../../app/domains/game/test/support/game_trades"
+require_relative "../../app/domains/market/test/support/market_prices"
 
 class TradePricesTest < ActionDispatch::IntegrationTest
   include Holdings
   include MarketSettings
   include SteamSignIn
   include TradePickerIndex
-  include SocialRows
-  include MarketRows
+  include GameTrades
+  include MarketPrices
 
   def sign_in_origin = "/en"
 
@@ -94,14 +94,14 @@ class TradePricesTest < ActionDispatch::IntegrationTest
     assert_equal [ "9,400" ], side_prices(:friend)
     assert_equal [ "8,100" ], side_prices(:own)
 
-    assert Game::DeclineTrade.new.call(player: @lea, trade_id: sent.id, revision: trade_revision(sent)).success?
+    assert Game::DeclineTrade.new.call(player: @lea, trade_id: sent.id, revision: trade_revision(sent.id)).success?
     get trade_path(token: sent.token, locale: :en)
     assert_select ".trade-chip--muted"
     assert_equal [ "9,400" ], side_prices(:friend)
     assert_equal [ "8,100" ], side_prices(:own)
 
     concluded = from_lea
-    assert Game::AcceptTrade.new.call(player: @hugo, trade_id: concluded.id, revision: trade_revision(concluded)).success?
+    assert Game::AcceptTrade.new.call(player: @hugo, trade_id: concluded.id, revision: trade_revision(concluded.id)).success?
     price!(@crown, 31_900, 4)
     get trade_path(token: concluded.token, locale: :en)
     assert_select ".trade-chip--lime"

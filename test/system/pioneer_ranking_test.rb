@@ -2,7 +2,7 @@ require "application_system_test_case"
 require_relative "../support/game_sets"
 require_relative "../support/steam_sign_in"
 require_relative "../../app/domains/accounts/test/support/player_records"
-require_relative "../../app/domains/game/test/support/discovery_records"
+require_relative "../../app/domains/game/test/support/discoveries"
 
 # The pioneer ranking: the viewer's place pinned while their row is off
 # screen leads to that row on its page, and a period chip keeps focus.
@@ -10,7 +10,7 @@ class PioneerRankingTest < ApplicationSystemTestCase
   include GameSets
   include SteamSignIn
   include PlayerRecords
-  include DiscoveryRecords
+  include Discoveries
 
   setup do
     @player = accounts_players(:player)

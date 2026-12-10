@@ -3,14 +3,14 @@ require_relative "../support/steam_sign_in"
 require_relative "../support/holdings"
 require_relative "../support/active_titles"
 require_relative "../../app/domains/game/test/support/friendships"
-require_relative "../../app/domains/game/test/support/social_records"
+require_relative "../../app/domains/game/test/support/game_trades"
 
 class TradesTest < ApplicationSystemTestCase
   include Holdings
   include ActiveTitles
   include SteamSignIn
   include Friendships
-  include SocialRecords
+  include GameTrades
 
   setup do
     @hugo = accounts_players(:player)

@@ -3,16 +3,18 @@ require_relative "../support/roadmap_seeds"
 require_relative "../support/steam_sign_in"
 require_relative "../support/catalog_seeds"
 require_relative "../support/game_packs"
-require_relative "../../app/domains/game/test/support/play_rows"
-require_relative "../../app/domains/catalog/test/support/catalog_rows"
+require_relative "../../app/domains/game/test/support/weekly_goals"
+require_relative "../../app/domains/catalog/test/support/season_records"
+require_relative "../../app/domains/catalog/test/support/card_seasons"
 
 class LandingPageTest < ActionDispatch::IntegrationTest
-  include RoadmapSeeds
   include SteamSignIn
   include CatalogSeeds
   include GamePacks
-  include PlayRows
-  include CatalogRows
+  include WeeklyGoals
+  include SeasonRecords
+  include CardSeasons
+  include RoadmapSeeds
 
   MODULES = %w[concept brotherhood how live unlock roadmap open_source free boarding].freeze
 

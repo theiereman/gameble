@@ -1,7 +1,6 @@
 require "test_helper"
 require_relative "../support/steam_api_stubs"
 require_relative "../support/custom_sets"
-require_relative "../../app/domains/game/test/support/custom_set_reads"
 require_relative "../../app/domains/steam/test/support/steam_references"
 
 # One player's Steam library set synced from Steam, on the queue the import
@@ -10,7 +9,6 @@ require_relative "../../app/domains/steam/test/support/steam_references"
 class SyncSteamLibraryJobTest < ActiveJob::TestCase
   include SteamApiStubs
   include CustomSets
-  include CustomSetReads
   include SteamReferences
 
   PORTAL_APPID, RARE_APPID, UNKNOWN_APPID = 400, 403, 999

@@ -4,7 +4,6 @@ require_relative "../support/game_packs"
 require_relative "../support/holdings"
 require_relative "../support/steam_sign_in"
 require_relative "../../app/domains/game/test/support/friendships"
-require_relative "../../app/domains/game/test/support/progress_rows"
 
 # The title a player wears shows beside their name on the profile screens,
 # in the feed and on both sides of a trade, always through the one markup.
@@ -14,7 +13,6 @@ class ActiveTitleDisplayTest < ActionDispatch::IntegrationTest
   include Holdings
   include SteamSignIn
   include Friendships
-  include ProgressRows
 
   FRENCH_TEXT = "Adepte · Valve".freeze
 

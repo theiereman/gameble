@@ -1,8 +1,6 @@
 require "test_helper"
 require_relative "../../support/lock_races"
-require_relative "../../../app/domains/accounts/test/support/player_lookups"
 require_relative "../../../app/domains/accounts/test/support/moderation_records"
-require_relative "../../../app/domains/accounts/test/support/moderation_cleanup"
 
 # The rank rule and the reports under the player's lock: a promotion that
 # commits while a ban or a dismissal waits makes it refuse, as does a
@@ -12,9 +10,7 @@ require_relative "../../../app/domains/accounts/test/support/moderation_cleanup"
 # own and removes them afterwards.
 class Accounts::ModerationRankConcurrencyTest < ActiveSupport::TestCase
   include LockRaces
-  include PlayerLookups
   include ModerationRecords
-  include ModerationCleanup
 
   self.use_transactional_tests = false
 

@@ -1,10 +1,10 @@
 require "test_helper"
 require_relative "../../support/lock_races"
-require_relative "../../../app/domains/accounts/test/support/player_lookups"
-require_relative "../../../app/domains/accounts/test/support/moderation_cleanup"
 require_relative "../../../app/domains/game/test/support/friendships"
 require_relative "../../../app/domains/game/test/support/holdings"
-require_relative "../../../app/domains/game/test/support/social_records"
+require_relative "../../../app/domains/accounts/test/support/moderation_records"
+require_relative "../../../app/domains/game/test/support/game_trades"
+require_relative "../../../app/domains/game/test/support/committed_game_rows"
 
 # A ban against a trade acceptance between the banned player and a friend,
 # and against an invitation to or from the banned player.
@@ -12,11 +12,11 @@ require_relative "../../../app/domains/game/test/support/social_records"
 # players of its own and removes them afterwards.
 class Accounts::BanPlayerConcurrencyTest < ActiveSupport::TestCase
   include LockRaces
-  include PlayerLookups
-  include ModerationCleanup
   include Friendships
   include Holdings
-  include SocialRecords
+  include ModerationRecords
+  include GameTrades
+  include CommittedGameRows
 
   self.use_transactional_tests = false
 

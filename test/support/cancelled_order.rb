@@ -1,5 +1,11 @@
+require_relative "../../app/domains/market/test/support/market_settings"
+require_relative "../../app/domains/market/test/support/market_auctions"
+
 module CancelledOrder
   extend ActiveSupport::Concern
+
+  include MarketSettings
+  include MarketAuctions
 
   included do
     setup do

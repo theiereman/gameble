@@ -6,19 +6,13 @@ require_relative "../support/market_orders"
 require_relative "../support/market_listings"
 require_relative "../support/holdings"
 require_relative "../support/market_sales"
-require_relative "../../app/domains/market/test/support/market_records"
-require_relative "../../app/domains/market/test/support/market_rows"
 
 class MarketOrdersSystemTest < ApplicationSystemTestCase
   include SteamSignIn
-  include Holdings
   include MarketAuctions
-  include MarketListings
   include MarketOrders
   include MarketSales
   include MarketSettings
-  include MarketRecords
-  include MarketRows
 
   setup do
     @player = accounts_players(:player)

@@ -3,14 +3,13 @@ require_relative "../../support/steam_sign_in"
 require_relative "../../support/holdings"
 require_relative "../../support/market"
 require_relative "../../support/counting_rate_limit"
-require_relative "../../../app/domains/market/test/support/market_records"
 require_relative "../../../app/domains/market/test/support/market_wallets"
 require_relative "../../../app/domains/catalog/test/support/season_records"
 require_relative "../../../app/domains/game/test/support/holdings"
 require_relative "../../../app/domains/market/test/support/market_auctions"
+require_relative "../../../app/domains/catalog/test/support/card_seasons"
 
 class Market::EntrustmentsControllerTest < ActionDispatch::IntegrationTest
-  include MarketRecords
   include MarketWallets
   include SeasonRecords
   include Holdings
@@ -19,6 +18,7 @@ class Market::EntrustmentsControllerTest < ActionDispatch::IntegrationTest
   include Holdings
   include MarketSettings
   include CountingRateLimit
+  include CardSeasons
 
   STREAM = { "Accept" => "text/vnd.turbo-stream.html, text/html, application/xhtml+xml" }.freeze
   JSON_ANSWER = { "Accept" => "application/json" }.freeze

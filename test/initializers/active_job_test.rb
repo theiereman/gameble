@@ -1,12 +1,12 @@
 require "test_helper"
-require_relative "../../app/domains/game/test/support/game_jobs"
+require_relative "../../app/domains/game/test/support/game_internals"
 
 # Jobs leave only once their transaction commits
 # (config/initializers/active_job.rb): every job class, the packs' own
 # (inheriting ActiveJob::Base) and the frameworks' included.
 class ActiveJobInitializerTest < ActiveSupport::TestCase
   include ActiveJob::TestHelper
-  include GameJobs
+  include GameInternals
 
   class SampleJob < ActiveJob::Base
     def perform = nil

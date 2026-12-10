@@ -1,10 +1,10 @@
 require "test_helper"
 require_relative "../support/steam_sign_in"
-require_relative "../../app/domains/game/test/support/progress_rows"
+require_relative "../../app/domains/game/test/support/achievement_records"
 
 class AchievementClaimsControllerTest < ActionDispatch::IntegrationTest
   include SteamSignIn
-  include ProgressRows
+  include AchievementRecords
 
   setup do
     @player = accounts_players(:player)
@@ -104,6 +104,6 @@ class AchievementClaimsControllerTest < ActionDispatch::IntegrationTest
     post claim_achievement_path(locale: :en, achievement: "boosters_100")
 
     assert_response :redirect
-    assert_equal 0, claimed_achievement_count(achievement: "boosters_100")
+    assert_equal 0, claimed_achievement_count("boosters_100")
   end
 end

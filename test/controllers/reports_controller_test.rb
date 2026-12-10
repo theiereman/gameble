@@ -1,14 +1,14 @@
 require "test_helper"
 require_relative "../support/counting_rate_limit"
 require_relative "../support/steam_sign_in"
-require_relative "../../app/domains/accounts/test/support/account_rows"
 require_relative "../../app/domains/game/test/support/friendships"
+require_relative "../../app/domains/accounts/test/support/moderation_records"
 
 class ReportsControllerTest < ActionDispatch::IntegrationTest
   include CountingRateLimit
   include SteamSignIn
-  include AccountRows
   include Friendships
+  include ModerationRecords
 
   setup do
     @owner = accounts_players(:player)

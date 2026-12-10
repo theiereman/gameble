@@ -5,8 +5,6 @@ require "support/converted_orders"
 
 # An event stored before an opening converted orders carries no converted key; every reader of it reads none.
 class Game::Market::ConvertedOrdersTest < ActiveSupport::TestCase
-  include MarketListings
-  include MarketSettings
   include ConvertedOrders
 
   test "the reader gives no rows and no owners" do

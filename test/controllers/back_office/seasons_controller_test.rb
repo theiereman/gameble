@@ -2,8 +2,10 @@ require "test_helper"
 require_relative "../../support/hidden_back_office"
 require_relative "../../support/catalog_seeds"
 require_relative "../../support/steam_sign_in"
-require_relative "../../../app/domains/catalog/test/support/catalog_rows"
-require_relative "../../../app/domains/steam/test/support/import_run_rows"
+require_relative "../../../app/domains/catalog/test/support/season_records"
+require_relative "../../../app/domains/catalog/test/support/card_seasons"
+require_relative "../../../app/domains/catalog/test/support/catalog_cards"
+require_relative "../../../app/domains/steam/test/support/import_runs"
 
 module BackOffice
   # The catalog seasons page of the back-office, administrators only.
@@ -11,8 +13,10 @@ module BackOffice
     include HiddenBackOffice
     include CatalogSeeds
     include SteamSignIn
-    include CatalogRows
-    include ImportRunRows
+    include SeasonRecords
+    include CardSeasons
+    include CatalogCards
+    include ImportRuns
 
     def sign_in_origin = "/fr"
 
@@ -166,7 +170,7 @@ module BackOffice
     test "a draft whose cards carry unclassified tags shows the verdict with their count in the preview, and publishing it is refused with the same message" do
       sign_in(accounts_players(:administrator))
       draft = seed_card_seasons(distinct_scores(150))
-      update_season_cards!(draft, tags: %w[rpg pixel_graphics 2d])
+      retag_season(draft, %w[rpg pixel_graphics 2d])
       message = I18n.t("errors.catalog.unclassified_tags", count: 2, locale: :fr)
 
       get back_office_seasons_path(locale: :fr)
@@ -202,7 +206,7 @@ module BackOffice
     test "a draft whose genres differ from what its tags give now says a rescore is needed" do
       sign_in(accounts_players(:administrator))
       draft = seed_card_seasons(distinct_scores(150))
-      update_season_cards!(draft, tags: %w[roguelite])
+      retag_season(draft, %w[roguelite])
 
       get back_office_seasons_path(locale: :en)
 
@@ -387,7 +391,7 @@ module BackOffice
       sign_in(accounts_players(:administrator))
       season = seed_sets_draft
       post publish_back_office_seasons_path(locale: :fr), params: { number: season.number, name_en: "Spring", name_fr: "Printemps" }
-      update_card_seasons!(Catalog::CardSeasonFacts.call.where(season_id: season.id).order(:id).limit(10).ids, prestige_score_version: 2)
+      set_prestige_score_version(Catalog::CardSeasonFacts.call.where(season_id: season.id).order(:id).limit(10).ids, 2)
 
       get back_office_season_path(season.number, locale: :fr)
 

@@ -5,8 +5,8 @@ require_relative "../support/game_packs"
 require_relative "../support/steam_sign_in"
 require_relative "../support/share_image_art"
 require_relative "../../app/domains/game/test/support/holdings"
-require_relative "../../app/domains/game/test/support/feed_rows"
-require_relative "../../app/domains/catalog/test/support/catalog_rows"
+require_relative "../../app/domains/game/test/support/feed_entries"
+require_relative "../../app/domains/catalog/test/support/share_image_records"
 
 # A card's page as a share link opens it: only the card, never who shared
 # or holds it; the preview tags (title and rarity, and the card's image
@@ -23,8 +23,8 @@ class CardPreviewTagsTest < ActionDispatch::IntegrationTest
   include SteamSignIn
   include ShareImageArt
   include Holdings
-  include FeedRows
-  include CatalogRows
+  include FeedEntries
+  include ShareImageRecords
 
   # Discordbot, the old Firefox Discord also fetches with, Twitterbot,
   # WhatsApp and an iOS 16 Safari.

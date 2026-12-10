@@ -1,16 +1,18 @@
 require "test_helper"
 require_relative "../support/steam_sign_in"
 require_relative "../support/holdings"
-require_relative "../../app/domains/game/test/support/social_rows"
-require_relative "../../app/domains/catalog/test/support/catalog_rows"
 require_relative "../../app/domains/accounts/test/support/player_records"
+require_relative "../../app/domains/game/test/support/game_trades"
+require_relative "../../app/domains/catalog/test/support/card_seasons"
+require_relative "../../app/domains/catalog/test/support/season_records"
 
 class CardTradeSheetTest < ActionDispatch::IntegrationTest
   include Holdings
   include SteamSignIn
-  include SocialRows
-  include CatalogRows
   include PlayerRecords
+  include GameTrades
+  include CardSeasons
+  include SeasonRecords
 
   APP = "Gameble Android; Hotwire Native Android; Turbo Native Android; bridge-components: [sign-in share haptics]".freeze
 

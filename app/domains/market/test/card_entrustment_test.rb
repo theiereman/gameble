@@ -2,11 +2,13 @@ require "test_helper"
 require "support/holdings"
 require "support/market"
 require_relative "../../catalog/test/support/season_records"
+require_relative "../../catalog/test/support/card_seasons"
 
 class Game::Market::CardEntrustmentTest < ActiveSupport::TestCase
   include Holdings
   include MarketSettings
   include SeasonRecords
+  include CardSeasons
 
   setup do
     Game::Market::Settings.delete_all

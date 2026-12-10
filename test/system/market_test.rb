@@ -5,17 +5,13 @@ require_relative "../support/market"
 require_relative "../support/market_listings"
 require_relative "../support/market_auctions"
 require_relative "../support/market_bidding"
-require_relative "../../app/domains/market/test/support/market_records"
 
 # Before the first opening the market address shows the teaser; after it a visitor reads the listings and opens an Annonce.
 class MarketTest < ApplicationSystemTestCase
-  include Holdings
   include MarketAuctions
-  include MarketBidding
   include MarketListings
   include MarketSettings
   include SteamSignIn
-  include MarketRecords
 
   setup do
     delete_market_settings!

@@ -1,8 +1,8 @@
 require "test_helper"
-require_relative "../../accounts/test/support/player_changes"
+require_relative "../../accounts/test/support/player_records"
 
 class Game::OperationTest < ActiveSupport::TestCase
-  include PlayerChanges
+  include PlayerRecords
 
   class Act < Game::Operation
     def call(player:)

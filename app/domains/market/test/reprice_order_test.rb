@@ -3,7 +3,7 @@ require "support/market_auctions"
 require "support/market_bidding"
 require "support/market"
 require "support/repriced_order"
-require_relative "../../catalog/test/support/edition_records"
+require_relative "../../catalog/test/support/catalog_cards"
 
 class Game::Market::RepriceOrderTest < ActiveSupport::TestCase
   include ActiveJob::TestHelper
@@ -11,7 +11,7 @@ class Game::Market::RepriceOrderTest < ActiveSupport::TestCase
   include MarketBidding
   include MarketSettings
   include RepricedOrder
-  include EditionRecords
+  include CatalogCards
 
   def nothing_written(&)
     assert_no_difference([ -> { Game::Market::Order.count }, -> { Game::Market::LedgerEntry.count }, -> { Rails.configuration.event_store.read.count } ], &)
@@ -38,7 +38,7 @@ class Game::Market::RepriceOrderTest < ActiveSupport::TestCase
     assert_equal [ -150, 150 ], entry(order, :hold)
     assert_equal [ 200, 150 ], figures(@player)
     assert_equal [ { replaced_order_id: @order.id, order_id: order.id, player_id: @player.id, card_id: @order.card_id, previous_amount: 100, amount: 150 } ],
-      events(Game::Market::OrderRepriced).map(&:data)
+      events_of_type(Game::Market::OrderRepriced).map(&:data)
   end
 
   test "a lower price holds only the new price" do

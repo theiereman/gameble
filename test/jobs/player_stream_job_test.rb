@@ -1,9 +1,7 @@
 require "test_helper"
 require_relative "../../app/domains/game/test/support/friendships"
 require_relative "../../app/domains/game/test/support/holdings"
-require_relative "../../app/domains/game/test/support/social_records"
 require_relative "../../app/domains/market/test/support/market_settings"
-require_relative "../../app/domains/market/test/support/market_records"
 require_relative "../../app/domains/market/test/support/market_wallets"
 require_relative "../../app/domains/market/test/support/market_listings"
 require_relative "../../app/domains/market/test/support/market_history"
@@ -13,9 +11,7 @@ class PlayerStreamJobTest < ActiveSupport::TestCase
   include ActionCable::TestHelper
   include Friendships
   include Holdings
-  include SocialRecords
   include MarketSettings
-  include MarketRecords
   include MarketWallets
   include MarketListings
   include MarketHistory

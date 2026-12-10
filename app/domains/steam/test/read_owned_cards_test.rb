@@ -1,12 +1,12 @@
 require "test_helper"
 require "support/steam_api_stubs"
 require "support/catalog_seeds"
-require_relative "../../catalog/test/support/card_season_records"
+require_relative "../../catalog/test/support/card_seasons"
 
 class Steam::ReadOwnedCardsTest < ActiveSupport::TestCase
   include SteamApiStubs
   include CatalogSeeds
-  include CardSeasonRecords
+  include CardSeasons
 
   STEAM_ID = "76561197960287930".freeze
   PORTAL_APPID, RARE_APPID, DRAFT_ONLY_APPID, UNKNOWN_APPID = 400, 403, 500, 999

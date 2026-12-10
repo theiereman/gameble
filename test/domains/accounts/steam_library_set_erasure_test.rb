@@ -1,14 +1,12 @@
 require "test_helper"
 require_relative "../../support/custom_sets"
 require_relative "../../support/library_sync_settings"
-require_relative "../../../app/domains/game/test/support/custom_set_reads"
-require_relative "../../../app/domains/accounts/test/support/player_lookups"
+require_relative "../../../app/domains/accounts/test/support/player_records"
 
 class Accounts::SteamLibrarySetErasureTest < ActiveSupport::TestCase
   include CustomSets
   include LibrarySyncSettings
-  include CustomSetReads
-  include PlayerLookups
+  include PlayerRecords
 
   def writes = Accounts::PlayerDirectory.call.maximum(:updated_at).to_f + Rails.configuration.event_store.read.count + custom_set_count
 

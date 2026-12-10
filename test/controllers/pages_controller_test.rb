@@ -7,13 +7,14 @@ require_relative "../support/steam_sign_in"
 require_relative "../support/holdings"
 require_relative "../support/market"
 require_relative "../support/market_listings"
-require_relative "../../app/domains/game/test/support/play_rows"
-require_relative "../../app/domains/game/test/support/progress_rows"
 require_relative "../../app/domains/catalog/test/support/catalog_sets"
-require_relative "../../app/domains/market/test/support/market_rows"
-require_relative "../../app/domains/game/test/support/holding_rows"
-require_relative "../../app/domains/game/test/support/social_rows"
-require_relative "../../app/domains/catalog/test/support/catalog_rows"
+require_relative "../../app/domains/game/test/support/weekly_goals"
+require_relative "../../app/domains/game/test/support/achievement_records"
+require_relative "../../app/domains/game/test/support/set_tiers"
+require_relative "../../app/domains/market/test/support/market_wallets"
+require_relative "../../app/domains/game/test/support/discoveries"
+require_relative "../../app/domains/catalog/test/support/card_seasons"
+require_relative "../../app/domains/game/test/support/player_states"
 
 # The hub, "Pont de commandement", a player's page, as the server renders
 # it; a visitor is sent to the landing.
@@ -26,13 +27,14 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
   include GameSets
   include GameTrades
   include SteamSignIn
-  include PlayRows
-  include ProgressRows
   include CatalogSets
-  include MarketRows
-  include HoldingRows
-  include SocialRows
-  include CatalogRows
+  include WeeklyGoals
+  include AchievementRecords
+  include SetTiers
+  include MarketWallets
+  include Discoveries
+  include CardSeasons
+  include PlayerStates
 
   COPY = {
     "fr" => {
@@ -88,7 +90,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     set_copies(@player, card_season_id, 0)
     received = fixture_tier_ids.first
     conclude_trade(@player, accounts_players(:moderator), offer: { card_season_id => 1 }, request: { received => 1 })
-    update_holdings!(@player, received, last_gained_at: 1.day.ago)
+    set_last_gained_at(@player, received, 1.day.ago)
   end
 
   def written_statements(&request)
@@ -104,7 +106,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
 
   test "the showcase's line names the card's main theme as its genre" do
     hold(@player, catalog_card_seasons(:portal_one).id, gained_at: 1.hour.ago)
-    update_card_seasons!(catalog_card_seasons(:portal_one).id, main_theme: "puzzle")
+    set_main_theme(catalog_card_seasons(:portal_one).id, "puzzle")
     sign_in(@player)
 
     get home_path(locale: :fr)
@@ -417,7 +419,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     player = accounts_players(:player)
     hold(player, catalog_card_seasons(:portal_one).id, 1)
     published = publish_sets_draft
-    update_player_state!(player, allocation_seen_season: published.number)
+    mark_allocation_seen!(player, published.number)
     sign_in(player)
 
     get home_path(locale: :en)
@@ -466,7 +468,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
   test "the hub shows the goal panel with the Brotherhood line and the real target, in both languages" do
     weekly_contribution!(@player, week_start: week_of(Time.current) - 7, openings: 1)
     sum_weekly_goal!
-    update_weekly_goal!(week_of(Time.current), total: 100, target: 50_000)
+    change_weekly_goal!(week_of(Time.current), total: 100, target: 50_000)
     sign_in(accounts_players(:moderator))
 
     get home_path(locale: :en)
@@ -516,7 +518,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     assert_select "#community-goal .gauge__segment--lit", count: 0
     assert_select "#community-goal .hub-goal__previous", text: "Semaine dernière\u202F: 180\u00A0/\u00A0200, manquée"
 
-    update_weekly_goal!(week - 7, total: 260)
+    change_weekly_goal!(week - 7, total: 260)
     get home_path(locale: :en)
     assert_select "#community-goal .hub-goal__previous", text: "Last week: 260\u00A0/\u00A0200"
   end

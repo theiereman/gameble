@@ -1,18 +1,18 @@
 require "test_helper"
 require_relative "../support/steam_api_stubs"
 require_relative "../support/steam_sign_in"
-require_relative "../../app/domains/accounts/test/support/account_rows"
-require_relative "../../app/domains/steam/test/support/import_run_rows"
-require_relative "../../app/domains/game/test/support/play_rows"
-require_relative "../../app/domains/game/test/support/progress_rows"
+require_relative "../../app/domains/accounts/test/support/moderation_records"
+require_relative "../../app/domains/steam/test/support/import_runs"
+require_relative "../../app/domains/game/test/support/game_packs"
+require_relative "../../app/domains/game/test/support/player_states"
 
 class SessionsControllerTest < ActionDispatch::IntegrationTest
   include SteamApiStubs
   include SteamSignIn
-  include AccountRows
-  include ImportRunRows
-  include PlayRows
-  include ProgressRows
+  include ModerationRecords
+  include ImportRuns
+  include GamePacks
+  include PlayerStates
 
   STEAM_ID = "76561197960287930".freeze
 
@@ -115,7 +115,7 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
 
   test "a sign-in with the switch on overrides an explicit no on a returning account" do
     sign_in_with_steam
-    update_player!(new_players.sole, reduced_motion: false)
+    turn_reduced_motion_off!(new_players.sole)
     delete session_path(locale: :en)
     cookies[:motion] = "reduced"
 
@@ -126,7 +126,7 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
 
   test "a sign-in with the switch off leaves the account's setting as it was" do
     sign_in_with_steam
-    update_player!(new_players.sole, reduced_motion: false)
+    turn_reduced_motion_off!(new_players.sole)
     delete session_path(locale: :en)
     cookies.delete(:motion)
 

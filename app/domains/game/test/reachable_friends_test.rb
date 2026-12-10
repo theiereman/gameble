@@ -1,18 +1,18 @@
 require "test_helper"
 require "support/live_duels"
 require_relative "../../accounts/test/support/player_records"
-require_relative "../../accounts/test/support/player_changes"
+require_relative "../../accounts/test/support/presence_records"
 
 # Who a live challenge can reach now: friends open to friends, with a page open, outside any live duel.
 class Game::ReachableFriendsTest < ActiveSupport::TestCase
   include LiveDuels
   include PlayerRecords
-  include PlayerChanges
+  include PresenceRecords
 
   setup do
     @lea = accounts_players(:player)
     @hugo = accounts_players(:moderator)
-    befriend(@lea, @hugo)
+    befriend_online(@lea, @hugo)
   end
 
   def reachable = Game::ReachableFriends.call(@lea)

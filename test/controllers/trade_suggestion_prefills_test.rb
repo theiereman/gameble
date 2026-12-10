@@ -3,10 +3,9 @@ require_relative "../support/custom_sets"
 require_relative "../support/game_sets"
 require_relative "../support/holdings"
 require_relative "../support/steam_sign_in"
-require_relative "../../app/domains/game/test/support/holding_rows"
 require_relative "../../app/domains/game/test/support/friendships"
 require_relative "../../app/domains/catalog/test/support/catalog_sets"
-require_relative "../../app/domains/game/test/support/progress_rows"
+require_relative "../../app/domains/game/test/support/goals"
 
 # A suggestion's opener's prefilled board keeps
 # only the cards still spared when it is followed, not when the list was read.
@@ -15,10 +14,9 @@ class TradeSuggestionPrefillsTest < ActionDispatch::IntegrationTest
   include GameSets
   include Holdings
   include SteamSignIn
-  include HoldingRows
   include Friendships
   include CatalogSets
-  include ProgressRows
+  include Goals
 
   def sign_in_origin = "/fr"
 
@@ -124,7 +122,8 @@ class TradeSuggestionPrefillsTest < ActionDispatch::IntegrationTest
     sign_in @alice
     href = opener_href
 
-    update_holdings!(@bob, @hills, quantity: 2, reserved: 1)
+    set_copies(@bob, @hills, 2)
+    set_reserved_copies(@bob, @hills, 1)
     get href
     assert_equal taken(@depths), board_lines
   end

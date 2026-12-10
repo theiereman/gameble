@@ -1,12 +1,12 @@
 require "test_helper"
 require "support/game_packs"
 require "support/holdings"
-require_relative "../../catalog/test/support/set_changes"
+require_relative "../../catalog/test/support/catalog_sets"
 
 class Game::FirstDiscoveryAndCompleteSetTest < ActiveSupport::TestCase
   include Holdings
   include GamePacks
-  include SetChanges
+  include CatalogSets
 
   setup do
     @player = accounts_players(:player)

@@ -4,7 +4,7 @@ require "support/market_auctions"
 require "support/market_bidding"
 require "support/market"
 require "support/order_placement"
-require_relative "../../catalog/test/support/edition_records"
+require_relative "../../catalog/test/support/catalog_cards"
 
 class Game::Market::PlaceOrderTest < ActiveSupport::TestCase
   include ActiveJob::TestHelper
@@ -13,7 +13,7 @@ class Game::Market::PlaceOrderTest < ActiveSupport::TestCase
   include MarketBidding
   include MarketSettings
   include OrderPlacement
-  include EditionRecords
+  include CatalogCards
 
   def nothing_written(&)
     assert_no_difference([ -> { Game::Market::Order.count }, -> { Game::Market::LedgerEntry.count }, -> { Rails.configuration.event_store.read.count } ], &)
@@ -33,7 +33,7 @@ class Game::Market::PlaceOrderTest < ActiveSupport::TestCase
       assert_equal [ 900, 100 ], figures(@player)
       entry = Game::Market::LedgerEntry.find_by!(order_id: order.id)
       assert_equal [ "hold", -100, 100, @settings.id ], entry.attributes.values_at("kind", "available_delta", "committed_delta", "settings_id")
-      assert_equal [ { order_id: order.id, player_id: @player.id, card_id: @card.id, amount: 100 } ], events(Game::Market::OrderPlaced).map(&:data)
+      assert_equal [ { order_id: order.id, player_id: @player.id, card_id: @card.id, amount: 100 } ], events_of_type(Game::Market::OrderPlaced).map(&:data)
     end
   end
 

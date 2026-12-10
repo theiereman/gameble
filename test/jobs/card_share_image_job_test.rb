@@ -1,7 +1,7 @@
 require "test_helper"
 require_relative "../support/catalog_seeds"
 require_relative "../support/share_image_art"
-require_relative "../../app/domains/catalog/test/support/catalog_records"
+require_relative "../../app/domains/catalog/test/support/share_image_records"
 
 # CardShareImageJob: renders and stores a published card-season's image in
 # one language; a rerun on the stored fingerprint fetches and writes
@@ -10,7 +10,7 @@ require_relative "../../app/domains/catalog/test/support/catalog_records"
 class CardShareImageJobTest < ActiveJob::TestCase
   include CatalogSeeds
   include ShareImageArt
-  include CatalogRecords
+  include ShareImageRecords
 
   setup do
     stub_share_image_art
@@ -38,7 +38,7 @@ class CardShareImageJobTest < ActiveJob::TestCase
     Rails.cache = ActiveSupport::Cache::MemoryStore.new
     view = Catalog::CardViews.call([ card_season_id ], locale: "en").fetch(card_season_id)
     art_stubs.get(STEAM_ART) do
-      retitle_card(catalog_cards(:rare_card), "en", "Bluer Depths")
+      retitle_card(catalog_cards(:rare_card).id, "Bluer Depths", locale: "en")
       [ 200, { "Content-Type" => "image/jpeg" }, cover_jpeg ]
     end
 
@@ -80,7 +80,7 @@ class CardShareImageJobTest < ActiveJob::TestCase
     stub_art
     CardShareImageJob.perform_now(card_season_id, "en")
     token = stored.token
-    retitle_card(catalog_cards(:rare_card), "en", "Bluer Depths")
+    retitle_card(catalog_cards(:rare_card).id, "Bluer Depths", locale: "en")
 
     CardShareImageJob.perform_now(card_season_id, "en")
 
@@ -108,7 +108,7 @@ class CardShareImageJobTest < ActiveJob::TestCase
     CardShareImageJob.perform_now(card_season_id, "en")
     CardShareImageJob.perform_now(card_season_id, "fr")
     english, french = stored("en").token, stored("fr").token
-    retitle_card(catalog_cards(:rare_card), "fr", "Profondeurs plus bleues")
+    retitle_card(catalog_cards(:rare_card).id, "Profondeurs plus bleues", locale: "fr")
 
     perform_enqueued_jobs(only: CardShareImageJob) do
       CardShareImage::Refresh.call(Catalog::CardIdentityUpserted.new(data: { card_id: catalog_cards(:rare_card).id }))

@@ -1,5 +1,4 @@
 require "test_helper"
-require_relative "../../game/test/support/holding_changes"
 require "support/singleton_stub"
 require "support/holdings"
 require "support/market"
@@ -9,13 +8,12 @@ require "support/market_sales"
 
 class Game::Market::EditionPriceSettlementTest < ActiveSupport::TestCase
   include SingletonStub
-
   include Holdings
   include MarketAuctions
   include MarketListings
   include MarketSales
   include MarketSettings
-  include HoldingChanges
+
 
   setup do
     @seller = accounts_players(:player)

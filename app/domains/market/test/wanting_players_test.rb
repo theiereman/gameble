@@ -1,10 +1,10 @@
 require "test_helper"
 require_relative "../../catalog/test/support/season_records"
-require_relative "../../catalog/test/support/edition_records"
+require_relative "../../catalog/test/support/card_seasons"
 
 class Game::Market::WantingPlayersTest < ActiveSupport::TestCase
   include SeasonRecords
-  include EditionRecords
+  include CardSeasons
 
   setup do
     @player = accounts_players(:player)

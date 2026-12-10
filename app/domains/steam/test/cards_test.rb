@@ -1,7 +1,8 @@
 require "test_helper"
-require_relative "../../catalog/test/support/catalog_records"
-require_relative "../../catalog/test/support/card_season_records"
 require_relative "../../catalog/test/support/staged_card_records"
+require_relative "../../catalog/test/support/catalog_cards"
+require_relative "../../catalog/test/support/card_seasons"
+require_relative "../../catalog/test/support/catalog_sets"
 
 # The cards step of an import run: the prestige score, the
 # mapping of a ready game onto the card keywords, and the pages that stage
@@ -9,9 +10,11 @@ require_relative "../../catalog/test/support/staged_card_records"
 class Steam::CardsTest < ActiveSupport::TestCase
   include ActiveJob::TestHelper
   include Dry::Monads[:result]
-  include CatalogRecords
-  include CardSeasonRecords
   include StagedCardRecords
+  include CatalogCards
+  include CardSeasons
+  include CatalogSets
+  include Dry::Monads[:result]
 
   def events_of(run)
     Rails.configuration.event_store.read.stream(Steam::ImportRun.stream_name(run.id)).to_a

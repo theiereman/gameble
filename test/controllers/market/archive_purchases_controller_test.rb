@@ -5,11 +5,10 @@ require_relative "../../support/market"
 require_relative "../../support/market_auctions"
 require_relative "../../support/counting_rate_limit"
 require_relative "../../support/archive_at_reference"
-require_relative "../../../app/domains/market/test/support/market_records"
 require_relative "../../../app/domains/market/test/support/market_archive"
+require_relative "../../../app/domains/market/test/support/market_wallets"
 
 class Market::ArchivePurchasesControllerTest < ActionDispatch::IntegrationTest
-  include MarketRecords
   include MarketArchive
   include ArchiveAtReference
   include ArchiveEditions
@@ -17,6 +16,7 @@ class Market::ArchivePurchasesControllerTest < ActionDispatch::IntegrationTest
   include MarketAuctions
   include MarketSettings
   include SteamSignIn
+  include MarketWallets
 
   STREAM = "text/vnd.turbo-stream.html, text/html".freeze
 

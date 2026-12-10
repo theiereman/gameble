@@ -2,8 +2,7 @@ require "test_helper"
 require "support/game_sets"
 require "support/singleton_stub"
 require_relative "../../accounts/test/support/player_records"
-require_relative "../../accounts/test/support/player_changes"
-require_relative "../../game/test/support/goal_records"
+require_relative "../../game/test/support/goals"
 
 # An event that changes a player's wanted cards queues, once it commits, one rebuild of their rows per player it names.
 class Game::Market::RefreshWantedJobTest < ActiveSupport::TestCase
@@ -11,8 +10,7 @@ class Game::Market::RefreshWantedJobTest < ActiveSupport::TestCase
   include GameSets
   include SingletonStub
   include PlayerRecords
-  include PlayerChanges
-  include GoalRecords
+  include Goals
 
   setup do
     @player = accounts_players(:player)

@@ -4,9 +4,10 @@ require_relative "../support/game_sets"
 require_relative "../support/library_requests"
 require_relative "../support/market"
 require_relative "../support/steam_sign_in"
-require_relative "../../app/domains/game/test/support/progress_rows"
 require_relative "../../app/domains/catalog/test/support/catalog_sets"
 require_relative "../../app/domains/game/test/support/holdings"
+require_relative "../../app/domains/game/test/support/goals"
+require_relative "../../app/domains/game/test/support/capacity_slots"
 
 # The player's goals in the collection: OBJECTIFS at the head of their own
 # entry, one row per goal in number order, then the free slot or the empty
@@ -19,9 +20,10 @@ class LibraryGoalsTest < ActionDispatch::IntegrationTest
   include LibraryRequests
   include MarketSettings
   include SteamSignIn
-  include ProgressRows
   include CatalogSets
   include Holdings
+  include Goals
+  include CapacitySlots
 
   def sign_in_origin = "/fr"
 

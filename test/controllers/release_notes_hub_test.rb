@@ -1,7 +1,7 @@
 require "test_helper"
 require_relative "../support/steam_sign_in"
 require_relative "../support/running_release"
-require_relative "../../app/domains/accounts/test/support/account_rows"
+require_relative "../../app/domains/accounts/test/support/release_note_stubs"
 
 # The notes of the running release: a dialog over the hub on the web, a native
 # sheet in the app, shown once to each player; a reminder for administrators
@@ -9,7 +9,7 @@ require_relative "../../app/domains/accounts/test/support/account_rows"
 class ReleaseNotesHubTest < ActionDispatch::IntegrationTest
   include SteamSignIn
   include RunningRelease
-  include AccountRows
+  include ReleaseNoteStubs
 
   APP = "Gameble Android; Hotwire Native Android; Turbo Native Android; bridge-components: [sign-in share haptics]".freeze
 

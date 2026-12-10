@@ -1,14 +1,14 @@
 require "application_system_test_case"
 require_relative "../support/catalog_seeds"
 require_relative "../support/game_sets"
-require_relative "../../app/domains/game/test/support/discovery_records"
+require_relative "../../app/domains/game/test/support/discoveries"
 
 # A set judged by the Brotherhood, open to a visitor: its filters narrow it
 # under an unchanged header, and a card opened from it leads back to it.
 class BrotherhoodSetTest < ApplicationSystemTestCase
   include CatalogSeeds
   include GameSets
-  include DiscoveryRecords
+  include Discoveries
 
   test "a visitor narrows a Brotherhood set to its cards to discover, clears it, and opens a found card whose back leads to the set" do
     season, cards = published_cards(6)

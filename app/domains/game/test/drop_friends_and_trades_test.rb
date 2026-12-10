@@ -2,14 +2,12 @@ require "test_helper"
 require "support/rake_tasks"
 require "support/holdings"
 require_relative "../../accounts/test/support/player_records"
-require_relative "../../accounts/test/support/player_changes"
 
 class Game::DropFriendsAndTradesTest < ActiveSupport::TestCase
   include Holdings
   include ActiveJob::TestHelper
   include RakeTasks
   include PlayerRecords
-  include PlayerChanges
 
   setup do
     @alice = accounts_players(:player)

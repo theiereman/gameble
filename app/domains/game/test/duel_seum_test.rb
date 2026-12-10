@@ -15,7 +15,7 @@ class Game::DuelSeumTest < ActiveSupport::TestCase
     @hugo = accounts_players(:moderator)
     shooting_deck(@lea)
     shooting_deck(@hugo)
-    befriend(@lea, @hugo)
+    befriend_online(@lea, @hugo)
     @mine = catalog_card_seasons(:portal_one).id
     @theirs = catalog_card_seasons(:rare_card_one).id
     hold(@lea, @mine, 30)

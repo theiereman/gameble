@@ -2,14 +2,14 @@ require "test_helper"
 require_relative "../../support/counting_rate_limit"
 require_relative "../../support/hidden_back_office"
 require_relative "../../support/steam_sign_in"
-require_relative "../../../app/domains/accounts/test/support/account_rows"
+require_relative "../../../app/domains/accounts/test/support/moderation_records"
 
 module BackOffice
   class PlayersControllerTest < ActionDispatch::IntegrationTest
     include CountingRateLimit
     include HiddenBackOffice
     include SteamSignIn
-    include AccountRows
+    include ModerationRecords
 
     def sign_in_origin = "/fr"
 
@@ -61,9 +61,10 @@ module BackOffice
     end
 
     test "the list opens on the count of every player, the new and the recently seen ones, then each row's dates and sign-ins" do
-      update_every_player!(created_at: 30.days.ago, last_seen_at: nil)
+      backdate_every_player!(30.days.ago)
+      forget_every_last_seen!
       @target.update!(created_at: 2.days.ago, last_seen_at: 1.hour.ago)
-      add_identity!(@target, provider: "discord", uid: "discord-gabe")
+      create_identity!(@target, provider: "discord", uid: "discord-gabe")
       sign_in(@moderator)
 
       get back_office_players_path(locale: :fr)
@@ -209,7 +210,7 @@ module BackOffice
     end
 
     test "the second page holds the 51st player, the oldest account, and keeps the search" do
-      update_every_player!(created_at: 1.week.ago)
+      backdate_every_player!(1.week.ago)
       oldest = create_player(steam_id: "76561197960381000", persona_name: "Bulk oldest", created_at: 1.day.ago)
       50.times do |index|
         create_player(steam_id: "765611979603810#{(index + 1).to_s.rjust(2, "0")}", persona_name: "Bulk #{index}",

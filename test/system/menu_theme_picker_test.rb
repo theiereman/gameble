@@ -2,6 +2,7 @@ require "application_system_test_case"
 require_relative "../support/game_sets"
 require_relative "../support/steam_sign_in"
 require_relative "../../app/domains/game/test/support/achievement_records"
+require_relative "../../app/domains/game/test/support/set_tiers"
 
 # The menu theme picker of the Me page: a theme picked in its sheet recolours
 # the open screen at once and is still worn after a reload, and the default
@@ -9,7 +10,7 @@ require_relative "../../app/domains/game/test/support/achievement_records"
 class MenuThemePickerTest < ApplicationSystemTestCase
   include GameSets
   include SteamSignIn
-  include AchievementRecords
+  include SetTiers
 
   OPENER = "a.me-opener[href='#me-theme-sheet']"
   SHEET = "#me-theme-sheet"
@@ -42,7 +43,7 @@ class MenuThemePickerTest < ApplicationSystemTestCase
 
   def complete(key)
     set_id = insert_set([], { complete: 5 }, key:)
-    award_set_tier(@player, set_id, "complete")
+    record_set_tier!(@player, set_id, "complete")
   end
 
   def stored_theme = @player.reload.menu_theme

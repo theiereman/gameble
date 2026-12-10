@@ -42,7 +42,7 @@ class Game::Market::VoidLeadRaceTest < ActiveSupport::TestCase
     together(place, void)
 
     assert_equal [ 100_000, 0 ], figures(@leader)
-    assert_equal 1, entries_of.where(player_id: @leader.id, kind: "release").count
+    assert_equal 1, entries_of(player: @leader, kind: "release").count
     assert Game::Market::ReconcileWallets.call.balanced?
   end
 end

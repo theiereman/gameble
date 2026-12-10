@@ -2,6 +2,7 @@ require "test_helper"
 require "support/game_packs"
 require "support/holdings"
 require_relative "../../catalog/test/support/season_records"
+require_relative "../../catalog/test/support/card_seasons"
 
 # Adding a held card to the player's profile showcase: at the end, five at
 # most, once each, and only a card they hold.
@@ -9,6 +10,7 @@ class Game::AddToShowcaseTest < ActiveSupport::TestCase
   include Holdings
   include GamePacks
   include SeasonRecords
+  include CardSeasons
 
   setup do
     @player = accounts_players(:player)

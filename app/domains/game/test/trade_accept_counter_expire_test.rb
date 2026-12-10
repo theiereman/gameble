@@ -4,7 +4,6 @@ require_relative "../../accounts/test/support/player_records"
 
 class Game::TradeAcceptCounterExpireTest < ActiveSupport::TestCase
   include Holdings
-  include PlayerRecords
 
   setup do
     @alice = accounts_players(:player)

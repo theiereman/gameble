@@ -3,7 +3,7 @@ require_relative "../support/catalog_seeds"
 require_relative "../support/game_sets"
 require_relative "../support/steam_sign_in"
 require_relative "../../app/domains/game/test/support/holdings"
-require_relative "../../app/domains/game/test/support/player_game_rows"
+require_relative "../../app/domains/game/test/support/cosmetics"
 
 # The Me page in a real browser: its showcase reordered by dragging the cards of
 # its stage, by mouse or by a held touch, and a card back equipped in its sheet
@@ -13,7 +13,7 @@ class MePageTest < ApplicationSystemTestCase
   include GameSets
   include SteamSignIn
   include Holdings
-  include PlayerGameRows
+  include Cosmetics
 
   PHONE = [ 390, 844 ].freeze
 
@@ -118,7 +118,7 @@ class MePageTest < ApplicationSystemTestCase
   end
 
   test "a back equipped in its sheet shows in the band's preview at once, the page kept, and stays in the preview once the page is restored from the cache by Back, equipping going on from there" do
-    unlock_card_back!(@player, "set-theme-rpg", Time.current)
+    unlock_card_back!(@player, "set-theme-rpg", at: Time.current)
     sign_in_to_me
     assert_selector ".me-back-opener [data-me-target=preview] .me-opener__value", text: "Standard"
     execute_script("window.stayedOnPage = true")

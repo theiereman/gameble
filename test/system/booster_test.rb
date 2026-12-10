@@ -1,8 +1,7 @@
 require "application_system_test_case"
 require_relative "../support/game_packs"
 require_relative "../support/steam_sign_in"
-require_relative "../../app/domains/game/test/support/pack_reads"
-require_relative "../../app/domains/game/test/support/feed_reads"
+require_relative "../../app/domains/game/test/support/feed_entries"
 
 # The booster screen where only a real browser can prove it: the wide opening
 # smoke, the layout of the phone's tray, pile and next capsule, the toast
@@ -12,8 +11,7 @@ require_relative "../../app/domains/game/test/support/feed_reads"
 class BoosterTest < ApplicationSystemTestCase
   include GamePacks
   include SteamSignIn
-  include PackReads
-  include FeedReads
+  include FeedEntries
 
   PHONE = [ 390, 844 ].freeze
 

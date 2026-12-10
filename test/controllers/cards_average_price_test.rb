@@ -3,14 +3,14 @@ require_relative "../support/holdings"
 require_relative "../support/market"
 require_relative "../support/second_season"
 require_relative "../support/steam_sign_in"
-require_relative "../../app/domains/market/test/support/market_rows"
+require_relative "../../app/domains/market/test/support/market_prices"
 
 class CardsAveragePriceTest < ActionDispatch::IntegrationTest
   include Holdings
   include MarketSettings
   include SecondSeason
   include SteamSignIn
-  include MarketRows
+  include MarketPrices
 
   setup do
     @priced = catalog_card_seasons(:portal_one)

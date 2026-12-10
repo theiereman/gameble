@@ -3,6 +3,7 @@ require "support/catalog_seeds"
 require "support/game_sets"
 require "support/custom_sets"
 require_relative "../../catalog/test/support/season_records"
+require_relative "../../catalog/test/support/card_seasons"
 
 # Game::SetShowcases: what a set progress tile shows of a player's sets,
 # game sets by id and their own sets (custom and Steam library) by token.
@@ -10,7 +11,7 @@ class Game::SetShowcasesTest < ActiveSupport::TestCase
   include CatalogSeeds
   include GameSets
   include CustomSets
-  include SeasonRecords
+  include CardSeasons
 
   setup do
     @player = accounts_players(:player)

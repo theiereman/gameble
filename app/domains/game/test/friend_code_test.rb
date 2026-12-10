@@ -1,10 +1,8 @@
 require "test_helper"
 require_relative "../../accounts/test/support/player_records"
-require_relative "../../accounts/test/support/player_changes"
 
 class Game::FriendCodeTest < ActiveSupport::TestCase
   include PlayerRecords
-  include PlayerChanges
 
   setup { @player = accounts_players(:player) }
 

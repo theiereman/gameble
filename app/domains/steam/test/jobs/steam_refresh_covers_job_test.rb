@@ -1,15 +1,15 @@
 require "test_helper"
 require "support/steam_api_stubs"
-require_relative "../../../catalog/test/support/catalog_records"
-require_relative "../../../catalog/test/support/card_season_records"
+require_relative "../../../catalog/test/support/catalog_cards"
+require_relative "../../../catalog/test/support/card_seasons"
 
 # The weekly cover refresh: published cards walked in batches of 100 through the
 # import queue, each card's cover replaced through the Catalog operation, a failing
 # card or batch never stopping the walk.
 class SteamRefreshCoversJobTest < ActiveJob::TestCase
   include SteamApiStubs
-  include CatalogRecords
-  include CardSeasonRecords
+  include CatalogCards
+  include CardSeasons
 
   setup { stub_steam_api }
   teardown { unstub_steam_api }
@@ -19,7 +19,7 @@ class SteamRefreshCoversJobTest < ActiveJob::TestCase
   end
 
   def published_card(appid, source_key: "steam:#{appid}")
-    card = create_catalog_card!(source_key:, release_date: Date.new(2020, 1, 1), image_url: "https://old.example.test/#{appid}.jpg",
+    card = card!(source_key:, release_date: Date.new(2020, 1, 1), image_url: "https://old.example.test/#{appid}.jpg",
       store_url: "https://store.example.test/#{appid}")
     save_card_season_unvalidated!(card:, season: catalog_seasons(:one), prestige_score: 0.5, rating: 90, rarity: "common", number: appid)
     card

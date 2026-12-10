@@ -1,13 +1,13 @@
 require "test_helper"
-require_relative "../../app/domains/accounts/test/support/player_lookups"
-require_relative "../../app/domains/game/test/support/feed_reads"
-require_relative "../../app/domains/catalog/test/support/catalog_records"
+require_relative "../../app/domains/accounts/test/support/player_records"
+require_relative "../../app/domains/game/test/support/feed_entries"
+require_relative "../../app/domains/catalog/test/support/catalog_sets"
 
 class FeedHelperTest < ActionView::TestCase
   include PublicProfilesHelper
-  include PlayerLookups
-  include FeedReads
-  include CatalogRecords
+  include PlayerRecords
+  include FeedEntries
+  include CatalogSets
 
   def entry(kind, tier: nil) = unsaved_feed_entry(kind:, tier:)
 

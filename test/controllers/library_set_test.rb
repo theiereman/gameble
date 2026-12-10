@@ -4,9 +4,10 @@ require_relative "../support/game_sets"
 require_relative "../support/library_requests"
 require_relative "../support/steam_sign_in"
 require_relative "../../app/domains/catalog/test/support/catalog_sets"
-require_relative "../../app/domains/catalog/test/support/catalog_rows"
 require_relative "../../app/domains/game/test/support/holdings"
-require_relative "../../app/domains/game/test/support/progress_rows"
+require_relative "../../app/domains/catalog/test/support/card_seasons"
+require_relative "../../app/domains/catalog/test/support/catalog_cards"
+require_relative "../../app/domains/game/test/support/player_states"
 
 class LibrarySetTest < ActionDispatch::IntegrationTest
   include CatalogSeeds
@@ -14,9 +15,10 @@ class LibrarySetTest < ActionDispatch::IntegrationTest
   include LibraryRequests
   include SteamSignIn
   include CatalogSets
-  include CatalogRows
   include Holdings
-  include ProgressRows
+  include CardSeasons
+  include CatalogCards
+  include PlayerStates
 
   def title(card_season_id, locale = "en")
     Catalog::CardTextFacts.call.find_by!(card_id: Catalog::CardSeasonFacts.call.find(card_season_id).card_id, locale:).title
@@ -197,7 +199,7 @@ class LibrarySetTest < ActionDispatch::IntegrationTest
     season = publish_sets_draft
     player = accounts_players(:player)
     members = set_members(season, "horror")
-    update_card_seasons!(members[4], rarity: Catalog::Rarity::TIERS.key(:epic))
+    rate(members[4], Catalog::Rarity::TIERS.key(:epic))
     hold(player, earlier_edition(members[4], rarity: :rare), 1)
     hold(player, members[4], 2)
     sign_in(player)
@@ -216,7 +218,7 @@ class LibrarySetTest < ActionDispatch::IntegrationTest
     season = publish_sets_draft
     player = accounts_players(:player)
     members = set_members(season, "horror")
-    update_player_state!(player, collection_seen_up_to: 1.hour.ago)
+    mark_collection_seen!(player, 1.hour.ago)
     hold(player, members[0], 1, gained_at: 1.minute.ago)
     hold(player, earlier_edition(members[1], rarity: :rare), 1, gained_at: 1.minute.ago)
     hold(player, members[2], 1, gained_at: 2.hours.ago)
@@ -437,7 +439,7 @@ class LibrarySetTest < ActionDispatch::IntegrationTest
   def forty_card_theme(player)
     season, cards = published_cards(40)
     insert_theme(cards, key: "roguelike", season:)
-    update_card_seasons!(cards.first(10), rarity: Catalog::Rarity::TIERS.key(:rare))
+    rate(cards.first(10), Catalog::Rarity::TIERS.key(:rare))
     hold(player, earlier_edition(cards[0], rarity: :legendary), 1)
     [ 5, 12, 20, 33 ].each { hold(player, cards[it], 1) }
     [ season, cards ]
@@ -517,8 +519,8 @@ class LibrarySetTest < ActionDispatch::IntegrationTest
   test "the search finds a game of the set by its name, case and accents ignored, never by its publisher" do
     player = accounts_players(:player)
     _season, cards = forty_card_theme(player)
-    update_card_texts!(Catalog::CardSeasonFacts.call.find(cards[7]).card_id, "fr", title: "Élan Vital")
-    update_cards!(Catalog::CardSeasonFacts.call.find(cards[8]).card_id, publisher: "Vital Works")
+    retitle_card(Catalog::CardSeasonFacts.call.find(cards[7]).card_id, "Élan Vital", locale: "fr")
+    set_card_publisher(Catalog::CardSeasonFacts.call.find(cards[8]).card_id, "Vital Works")
     sign_in(player)
 
     get library_set_path(locale: :fr, kind: "theme", key: "roguelike", q: " ELAN vit ")

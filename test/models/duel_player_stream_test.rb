@@ -13,7 +13,7 @@ class DuelPlayerStreamTest < ActiveSupport::TestCase
     @hugo = accounts_players(:moderator)
     shooting_deck(@lea, name: "Lea deck")
     shooting_deck(@hugo, name: "Hugo deck")
-    befriend(@lea, @hugo)
+    befriend_online(@lea, @hugo)
     Accounts::Presence.where(player_id: @hugo.id).delete_all
     add_a_card_of_each_other_tier(Catalog::PublishedSeason.call)
     challenge = Game::ChallengeFriend.new.call(player: @lea, friend_token: @hugo.token, days: 2).value!

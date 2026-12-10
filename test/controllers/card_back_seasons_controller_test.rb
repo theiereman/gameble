@@ -1,18 +1,22 @@
 require "test_helper"
 require_relative "../support/game_sets"
 require_relative "../support/steam_sign_in"
-require_relative "../../app/domains/game/test/support/progress_rows"
 require_relative "../../app/domains/catalog/test/support/season_records"
 require_relative "../../app/domains/catalog/test/support/catalog_sets"
-require_relative "../../app/domains/game/test/support/play_rows"
+require_relative "../../app/domains/game/test/support/player_states"
+require_relative "../../app/domains/game/test/support/set_tiers"
+require_relative "../../app/domains/game/test/support/cosmetics"
+require_relative "../../app/domains/game/test/support/game_packs"
 
 class CardBackSeasonsControllerTest < ActionDispatch::IntegrationTest
   include GameSets
   include SteamSignIn
-  include ProgressRows
   include SeasonRecords
   include CatalogSets
-  include PlayRows
+  include PlayerStates
+  include SetTiers
+  include Cosmetics
+  include GamePacks
 
   BACK = "set-theme-roguelike".freeze
 
@@ -21,7 +25,7 @@ class CardBackSeasonsControllerTest < ActionDispatch::IntegrationTest
     tiers = { novice: 1, apprentice: 2, adept: 3, complete: 5 }
     @first = insert_set([], tiers, key: "roguelike", season: catalog_seasons(:one))
     @second = insert_set([], tiers, key: "roguelike", season: published_season!(number: 2))
-    unlock_back!(@player, BACK)
+    unlock_card_back!(@player, BACK)
     sign_in(@player)
   end
 
@@ -54,7 +58,7 @@ class CardBackSeasonsControllerTest < ActionDispatch::IntegrationTest
     reach(@first)
     reach(@second, reached_by: "allocation")
     patch personalization_back_path(locale: :en), params: { back: BACK }
-    update_player_state!(@player, active_card_back_season: nil)
+    forget_card_back_season!(@player)
 
     get me_path(locale: :en)
 

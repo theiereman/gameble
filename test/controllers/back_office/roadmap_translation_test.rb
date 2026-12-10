@@ -1,7 +1,7 @@
 require "test_helper"
 require_relative "../../support/steam_sign_in"
 require_relative "../../support/claude_writer_stubs"
-require_relative "../../../app/domains/accounts/test/support/account_rows"
+require_relative "../../../app/domains/accounts/test/support/release_note_stubs"
 
 module BackOffice
   # A job asks Claude to fill the English of the roadmap lines that have none, from their French, without saving.
@@ -10,7 +10,7 @@ module BackOffice
     include ClaudeWriterStubs
     include ActiveJob::TestHelper
     include ActionCable::TestHelper
-    include AccountRows
+    include ReleaseNoteStubs
 
     TURBO_STREAM = { "Accept" => "text/vnd.turbo-stream.html" }.freeze
     PAGE = "0f1e2d3c-4b5a-4968-8776-a5b4c3d2e1f0".freeze

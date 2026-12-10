@@ -44,7 +44,7 @@ class Game::GameDecksTest < ActiveSupport::TestCase
 
     2.times { assert_empty Game::ReplaceAlphaDecks.new.call(player: @player).value! }
 
-    assert_equal 0, reserved_of(@player, card)
+    assert_equal 0, reserved_copies_of(@player, card)
     assert_equal %w[stars cults balanced], recipes
     assert_equal 0, Game::DeckCard.count { it.deck_id == deck.id }
     assert_equal [ 8 ] * 3, Game::Deck.where(player_id: @player.id).map { Game::DeckCard.where(deck_id: it.id).count }

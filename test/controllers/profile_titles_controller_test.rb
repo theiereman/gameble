@@ -2,15 +2,17 @@ require "test_helper"
 require_relative "../support/catalog_seeds"
 require_relative "../support/game_sets"
 require_relative "../support/steam_sign_in"
-require_relative "../../app/domains/game/test/support/progress_rows"
 require_relative "../../app/domains/catalog/test/support/catalog_sets"
+require_relative "../../app/domains/game/test/support/player_states"
+require_relative "../../app/domains/game/test/support/set_tiers"
 
 class ProfileTitlesControllerTest < ActionDispatch::IntegrationTest
   include CatalogSeeds
   include GameSets
   include SteamSignIn
-  include ProgressRows
   include CatalogSets
+  include PlayerStates
+  include SetTiers
 
   setup do
     @player = accounts_players(:player)

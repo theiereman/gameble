@@ -5,12 +5,12 @@ require_relative "../support/holdings"
 require_relative "../support/custom_sets"
 require_relative "../support/game_sets"
 require_relative "../support/trade_picker_index"
-require_relative "../../app/domains/game/test/support/social_rows"
-require_relative "../../app/domains/catalog/test/support/catalog_rows"
-require_relative "../../app/domains/game/test/support/holding_rows"
 require_relative "../../app/domains/catalog/test/support/catalog_sets"
 require_relative "../../app/domains/accounts/test/support/player_records"
-require_relative "../../app/domains/game/test/support/progress_rows"
+require_relative "../../app/domains/game/test/support/game_trades"
+require_relative "../../app/domains/catalog/test/support/card_seasons"
+require_relative "../../app/domains/catalog/test/support/season_records"
+require_relative "../../app/domains/game/test/support/goals"
 
 class TradesControllerTest < ActionDispatch::IntegrationTest
   include Holdings
@@ -19,12 +19,12 @@ class TradesControllerTest < ActionDispatch::IntegrationTest
   include CountingRateLimit
   include SteamSignIn
   include TradePickerIndex
-  include SocialRows
-  include CatalogRows
-  include HoldingRows
   include CatalogSets
   include PlayerRecords
-  include ProgressRows
+  include GameTrades
+  include CardSeasons
+  include SeasonRecords
+  include Goals
 
   def sign_in_origin = "/fr"
 
@@ -49,7 +49,7 @@ class TradesControllerTest < ActionDispatch::IntegrationTest
 
   def holding(player, card_season_id) = holding_of(player, card_season_id)
 
-  def revision(trade) = { revision: trade_revision(trade) }
+  def revision(trade) = { revision: trade_revision(trade.id) }
 
   def propose(player, recipient, offer:, request:)
     Game::ProposeTrade.new.call(player:, recipient:, offer:, request:).value!
@@ -619,7 +619,7 @@ class TradesControllerTest < ActionDispatch::IntegrationTest
 
   test "unknown, malformed and draft-season keys get no face" do
     draft_season = draft_season!(number: 2)
-    create_card_season!(card: catalog_cards(:portal), season: draft_season, prestige_score: 0.5, rating: 90)
+    edition!(card: catalog_cards(:portal), season: draft_season, prestige_score: 0.5, rating: 90)
     sign_in @alice
 
     faces = faces_of([ "portal--s1", "portal--s2", "no-such-card--s1", "portal", "portal--sx", "--s1", "portal--s1\n" ])
@@ -799,8 +799,8 @@ class TradesControllerTest < ActionDispatch::IntegrationTest
     get new_trade_path(locale: :fr, friend: @bob.token)
     assert_select "#trade-picker-filter-sheet input[data-trade-board-picker-target=genre]", 0
 
-    update_card_seasons!(@portal, main_theme: "puzzle")
-    update_card_seasons!(@depths, main_theme: "horror")
+    set_main_theme(@portal, "puzzle")
+    set_main_theme(@depths, "horror")
     goal_on(@portal, @depths)
     token = Game::GoalNeeds.targets(@alice).sole.custom_set_token
 
@@ -1347,7 +1347,7 @@ class TradesControllerTest < ActionDispatch::IntegrationTest
     assert_html_fixture "trade_suggestions", ".trade-suggestions"
 
     trade = from_lea
-    Game::DeclineTrade.new.call(player: @alice, trade_id: trade.id, revision: trade_revision(trade)).value!
+    Game::DeclineTrade.new.call(player: @alice, trade_id: trade.id, revision: trade_revision(trade.id)).value!
     sign_in @bob
     get trade_path(token: trade.token, locale: :en)
     assert_html_fixture "trade_seen_beacon", "[data-controller~=beacon]"

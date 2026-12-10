@@ -1,12 +1,12 @@
 require "test_helper"
 require "support/alt_signal_seeds"
 require "support/market"
-require_relative "../../game/test/support/pack_reads"
+require_relative "../../game/test/support/game_packs"
 
 class Game::Market::AltSignalsDirectSalesTest < ActiveSupport::TestCase
   include AltSignalSeeds
   include MarketSettings
-  include PackReads
+  include GamePacks
 
   setup do
     @alice = accounts_players(:player)

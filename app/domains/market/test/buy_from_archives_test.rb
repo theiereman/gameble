@@ -6,7 +6,6 @@ require "support/market"
 require "support/market_auctions"
 require "support/market_bidding"
 require "support/archive_at_reference"
-require_relative "../../game/test/support/sale_entries"
 require_relative "../../game/test/support/game_internals"
 
 class Game::Market::BuyFromArchivesTest < ActiveSupport::TestCase
@@ -17,7 +16,6 @@ class Game::Market::BuyFromArchivesTest < ActiveSupport::TestCase
   include MarketAuctions
   include MarketBidding
   include MarketSettings
-  include SaleEntries
   include GameInternals
 
   setup do
@@ -72,7 +70,7 @@ class Game::Market::BuyFromArchivesTest < ActiveSupport::TestCase
       Game::Market::LedgerEntry.where(player_id: @player.id, kind: "archive_purchase").pluck(:kind, :available_delta, :committed_delta, :settings_id)
     assert_equal destroyed + 500, Game::Market::ReconcileWallets.call.destroyed
     assert Game::Market::ReconcileWallets.call.balanced?
-    assert_equal [ { player_id: @player.id, card_season_id: @card.id, price: 500 } ], events(Game::Market::ArchivePurchased).map(&:data)
+    assert_equal [ { player_id: @player.id, card_season_id: @card.id, price: 500 } ], events_of_type(Game::Market::ArchivePurchased).map(&:data)
     assert_equal 1, Rails.configuration.event_store.read.stream(Game::Operation.stream_name(@player.id)).of_type(Game::Market::ArchivePurchased).count
   end
 

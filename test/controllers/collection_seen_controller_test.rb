@@ -2,7 +2,7 @@ require "test_helper"
 require_relative "../support/counting_rate_limit"
 require_relative "../support/library_requests"
 require_relative "../support/steam_sign_in"
-require_relative "../../app/domains/game/test/support/progress_rows"
+require_relative "../../app/domains/game/test/support/player_states"
 
 # POST /:locale/library/seen: the collection page posts
 # the latest gain it showed as new; the watermark keeps the greater value,
@@ -11,7 +11,7 @@ class CollectionSeenControllerTest < ActionDispatch::IntegrationTest
   include CountingRateLimit
   include LibraryRequests
   include SteamSignIn
-  include ProgressRows
+  include PlayerStates
 
   setup do
     @player = accounts_players(:player)

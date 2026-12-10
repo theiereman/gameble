@@ -3,7 +3,6 @@ require_relative "../support/catalog_seeds"
 require_relative "../support/game_packs"
 require_relative "../support/game_sets"
 require_relative "../support/steam_sign_in"
-require_relative "../../app/domains/catalog/test/support/set_reads"
 require_relative "../../app/domains/game/test/support/holdings"
 
 # The collection: EN COURS previews six sets and leads to All sets, every set
@@ -13,10 +12,8 @@ require_relative "../../app/domains/game/test/support/holdings"
 # are new until a grid has shown them.
 class LibraryTest < ApplicationSystemTestCase
   include CatalogSeeds
-  include GamePacks
   include GameSets
   include SteamSignIn
-  include SetReads
   include Holdings
 
   setup do

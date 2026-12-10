@@ -62,10 +62,10 @@ class Game::MoreAchievementsTest < ActiveSupport::TestCase
 
   test "friends count the friendships on either side, never one between two other players" do
     third = member(1)
-    befriend(@player, @other)
-    befriend(@player, third)
-    befriend(@other, third)
-    befriend(member(2), member(3))
+    make_friends(@player, @other)
+    make_friends(@player, third)
+    make_friends(@other, third)
+    make_friends(member(2), member(3))
 
     assert_equal [ 2, 2, 2 ], [ @player, @other, third ].map { metric(:friends, it) }
   end
@@ -90,7 +90,7 @@ class Game::MoreAchievementsTest < ActiveSupport::TestCase
 
     assert_equal [ @player.id ], grant_jobs
     perform_enqueued_jobs
-    assert_includes unlocked, "self_assessment"
+    assert_includes unlocked_achievements, "self_assessment"
   end
 
   test "the tenth reaction on an entry re-checks its author, who gets Viral Memo" do
@@ -102,7 +102,7 @@ class Game::MoreAchievementsTest < ActiveSupport::TestCase
     perform_enqueued_jobs(only: Game::GrantAchievementsJob) { react(member(9), entry, "gg").value! }
 
     assert_equal 10, metric(:most_reactions_on_a_post)
-    assert_includes unlocked, "viral_memo"
+    assert_includes unlocked_achievements, "viral_memo"
   end
 
   test "most reactions on a post is the best of the player's entries, neither their sum nor someone else's" do
@@ -190,13 +190,13 @@ class Game::MoreAchievementsTest < ActiveSupport::TestCase
     perform_enqueued_jobs(only: Game::GrantAchievementsJob) do
       fixture_tier_ids.each { Game::AddToShowcase.new.call(player: @player, card_season_id: it).value! }
     end
-    assert_includes unlocked, "showcase_full"
-    assert_not_includes unlocked, "everything_must_go"
+    assert_includes unlocked_achievements, "showcase_full"
+    assert_not_includes unlocked_achievements, "everything_must_go"
 
     perform_enqueued_jobs(only: Game::GrantAchievementsJob) do
       fixture_tier_ids.each { Game::RemoveFromShowcase.new.call(player: @player, card_season_id: it).value! }
     end
-    assert_includes unlocked, "everything_must_go"
+    assert_includes unlocked_achievements, "everything_must_go"
   end
 
   test "verdicts won count the weeks the player was named the luckiest" do
@@ -318,9 +318,9 @@ class Game::MoreAchievementsTest < ActiveSupport::TestCase
 
     perform_enqueued_jobs(only: Game::GrantAchievementsJob) { Game::PublishWeeklyVerdictJob.perform_now }
 
-    assert_includes unlocked(@player), "employee_of_the_week"
-    assert_includes unlocked(@other), "room_for_improvement"
-    assert_not_includes unlocked(@player), "room_for_improvement"
+    assert_includes unlocked_achievements(@player), "employee_of_the_week"
+    assert_includes unlocked_achievements(@other), "room_for_improvement"
+    assert_not_includes unlocked_achievements(@player), "room_for_improvement"
   end
 
   test "avatar choices count the player's own rows, a repeated choice included" do

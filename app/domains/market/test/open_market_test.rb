@@ -2,13 +2,11 @@ require "test_helper"
 require "support/market"
 require "support/singleton_stub"
 require_relative "../../accounts/test/support/announcement_records"
-require_relative "../../accounts/test/support/announcement_limits"
 
 class Game::Market::OpenMarketTest < ActiveSupport::TestCase
   include MarketSettings
   include SingletonStub
   include AnnouncementRecords
-  include AnnouncementLimits
 
   setup do
     Game::Market::Settings.delete_all

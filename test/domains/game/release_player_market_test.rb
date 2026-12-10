@@ -3,10 +3,7 @@ require_relative "../../support/market"
 require_relative "../../support/market_auctions"
 require_relative "../../support/market_listings"
 require_relative "../../support/market_orders"
-require_relative "../../../app/domains/game/test/support/sale_entries"
-require_relative "../../../app/domains/game/test/support/removal_records"
 require_relative "../../../app/domains/game/test/support/capacity_slots"
-require_relative "../../../app/domains/market/test/support/market_account_reads"
 require_relative "../../../app/domains/market/test/support/market_archive"
 require_relative "../../../app/domains/market/test/support/market_notices"
 require_relative "../../../app/domains/market/test/support/market_signals"
@@ -18,10 +15,7 @@ class Game::ReleasePlayerMarketTest < ActiveSupport::TestCase
   include MarketListings
   include MarketOrders
   include MarketSettings
-  include SaleEntries
-  include RemovalRecords
   include CapacitySlots
-  include MarketAccountReads
   include MarketArchive
   include MarketNotices
   include MarketSignals
@@ -46,11 +40,11 @@ class Game::ReleasePlayerMarketTest < ActiveSupport::TestCase
   test "the sale entries naming the buyer go with the feed entries" do
     Game::RecordSale.call(listing_id: @listing.id, buyer_id: @player.id, card_season_id: catalog_card_seasons(:rare_card_one).id, price: 10_000_000,
       settings: Game::Market::CurrentSettings.call, at: Time.current)
-    assert_equal 1, feed_entry_count(player_id: @player.id, kind: "sale")
+    assert_equal 1, sale_entry_count_of(@player)
 
     assert Game::ReleasePlayer.new.call(player: @player).success?
 
-    assert_equal 0, feed_entry_count(kind: "sale", listing_id: @listing.id)
+    assert_equal 0, sale_entry_count_of_listing(@listing.id)
   end
 
   test "the wallet and the ledger stay so the balance can still be forfeited" do
@@ -78,7 +72,7 @@ class Game::ReleasePlayerMarketTest < ActiveSupport::TestCase
     assert_equal [ 0, 0 ], figures(@player)
     assert_equal 0, wanted_count(@player)
     assert_equal 0, tied_account_count(@player)
-    assert_equal 0, capacity_slot_count(player_id: @player.id)
+    assert_equal 0, capacity_slot_count(@player)
     assert_equal [ @player.id ], order_player_ids(order)
     assert_equal 1, withdrawal_count_of(@player)
     assert_equal %w[forfeit hold mint release], ledger_kinds(@player)

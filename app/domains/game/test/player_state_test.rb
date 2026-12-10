@@ -2,12 +2,10 @@ require "test_helper"
 require "support/game_packs"
 require "support/rake_tasks"
 require_relative "../../accounts/test/support/player_records"
-require_relative "../../accounts/test/support/player_changes"
 
 class Game::PlayerStateTest < ActiveSupport::TestCase
   include GamePacks
   include PlayerRecords
-  include PlayerChanges
 
   setup do
     @player = accounts_players(:player)

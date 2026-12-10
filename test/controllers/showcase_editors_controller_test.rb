@@ -4,7 +4,7 @@ require_relative "../support/game_sets"
 require_relative "../support/holdings"
 require_relative "../support/steam_sign_in"
 require_relative "../../app/domains/catalog/test/support/catalog_sets"
-require_relative "../../app/domains/game/test/support/progress_rows"
+require_relative "../../app/domains/game/test/support/showcases"
 
 class ShowcaseEditorsControllerTest < ActionDispatch::IntegrationTest
   include CatalogSeeds
@@ -12,7 +12,7 @@ class ShowcaseEditorsControllerTest < ActionDispatch::IntegrationTest
   include Holdings
   include SteamSignIn
   include CatalogSets
-  include ProgressRows
+  include Showcases
 
   setup do
     @player = accounts_players(:player)

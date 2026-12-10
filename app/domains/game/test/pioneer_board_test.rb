@@ -2,11 +2,13 @@ require "test_helper"
 require "support/game_sets"
 require_relative "../../accounts/test/support/player_records"
 require_relative "../../catalog/test/support/season_records"
+require_relative "../../catalog/test/support/card_seasons"
 
 class Game::PioneerBoardTest < ActiveSupport::TestCase
   include GameSets
   include PlayerRecords
   include SeasonRecords
+  include CardSeasons
 
   NOW = Time.utc(2026, 11, 18, 12)
   MONDAY = Time.utc(2026, 11, 16)

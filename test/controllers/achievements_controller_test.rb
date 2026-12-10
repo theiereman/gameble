@@ -3,14 +3,14 @@ require_relative "../support/game_packs"
 require_relative "../support/steam_sign_in"
 require_relative "../support/market"
 require_relative "../support/market_sales"
-require_relative "../../app/domains/game/test/support/progress_rows"
+require_relative "../../app/domains/game/test/support/achievement_records"
 
 class AchievementsControllerTest < ActionDispatch::IntegrationTest
   include GamePacks
   include SteamSignIn
   include MarketSales
   include MarketSettings
-  include ProgressRows
+  include AchievementRecords
 
   setup do
     @player = accounts_players(:player)

@@ -1,10 +1,12 @@
 require "test_helper"
 require_relative "../support/steam_sign_in"
-require_relative "../../app/domains/game/test/support/progress_rows"
+require_relative "../../app/domains/game/test/support/achievement_records"
+require_relative "../../app/domains/game/test/support/player_states"
 
 class ProfileAvatarsControllerTest < ActionDispatch::IntegrationTest
   include SteamSignIn
-  include ProgressRows
+  include AchievementRecords
+  include PlayerStates
 
   setup do
     @player = accounts_players(:player)

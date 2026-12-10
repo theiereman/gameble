@@ -1,14 +1,14 @@
 require "test_helper"
 require "support/catalog_seeds"
-require_relative "../../catalog/test/support/catalog_records"
-require_relative "../../catalog/test/support/card_season_records"
+require_relative "../../catalog/test/support/catalog_cards"
+require_relative "../../catalog/test/support/season_records"
 
 # Steam::DraftTags: the tags of the draft's cards, named as Steam names them,
 # with the games that carry each.
 class Steam::DraftTagsTest < ActiveSupport::TestCase
   include CatalogSeeds
-  include CatalogRecords
-  include CardSeasonRecords
+  include CatalogCards
+  include SeasonRecords
 
   setup do
     draft = seed_card_seasons(distinct_scores(3))

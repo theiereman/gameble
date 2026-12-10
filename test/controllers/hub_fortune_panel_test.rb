@@ -1,12 +1,14 @@
 require "test_helper"
 require_relative "../support/steam_sign_in"
-require_relative "../../app/domains/game/test/support/play_rows"
 require_relative "../../app/domains/accounts/test/support/player_records"
+require_relative "../../app/domains/game/test/support/weekly_goals"
+require_relative "../../app/domains/game/test/support/fortunes"
 
 class HubFortunePanelTest < ActionDispatch::IntegrationTest
   include SteamSignIn
-  include PlayRows
   include PlayerRecords
+  include WeeklyGoals
+  include Fortunes
 
   MONDAY = Time.utc(2026, 11, 2, 9)
   THURSDAY = Time.utc(2026, 11, 5, 9)

@@ -3,7 +3,7 @@ require "support/game_packs"
 require "support/game_sets"
 require "support/custom_sets"
 require "support/holdings"
-require_relative "../../accounts/test/support/player_changes"
+require_relative "../../accounts/test/support/player_records"
 
 # Marking and unmarking goals: as many as the player's goal capacity, each on a game set of the
 # published season or one of the player's custom sets, taking the lowest
@@ -14,7 +14,7 @@ class Game::GoalOperationsTest < ActiveSupport::TestCase
   include GameSets
   include CustomSets
   include Holdings
-  include PlayerChanges
+  include PlayerRecords
 
   setup do
     @player = accounts_players(:player)

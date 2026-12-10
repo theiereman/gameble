@@ -2,17 +2,19 @@ require "test_helper"
 require_relative "../support/counting_rate_limit"
 require_relative "../support/second_season"
 require_relative "../support/steam_sign_in"
-require_relative "../../app/domains/game/test/support/progress_rows"
-require_relative "../../app/domains/game/test/support/holding_rows"
-require_relative "../../app/domains/catalog/test/support/catalog_rows"
+require_relative "../../app/domains/game/test/support/achievement_records"
+require_relative "../../app/domains/game/test/support/set_tiers"
+require_relative "../../app/domains/game/test/support/cosmetics"
+require_relative "../../app/domains/catalog/test/support/season_records"
 
 class SeasonAllocationsControllerTest < ActionDispatch::IntegrationTest
   include CountingRateLimit
   include SecondSeason
   include SteamSignIn
-  include ProgressRows
-  include HoldingRows
-  include CatalogRows
+  include AchievementRecords
+  include SetTiers
+  include Cosmetics
+  include SeasonRecords
 
   setup do
     @player = accounts_players(:player)
@@ -74,8 +76,8 @@ class SeasonAllocationsControllerTest < ActionDispatch::IntegrationTest
   test "the screen shows the card backs earned in the ended season, each with its picture, name, condition and date, and names no id" do
     republish_season!(1, published_at: 10.days.ago)
     @season.update!(published_at: 1.hour.ago)
-    unlock_back!(@player, Game::CardBackCatalog.set_key("theme", "horror"), at: 3.days.ago)
-    unlock_back!(@player, "centurion", at: 20.days.ago)
+    unlock_card_back!(@player, Game::CardBackCatalog.set_key("theme", "horror"), at: 3.days.ago)
+    unlock_card_back!(@player, "centurion", at: 20.days.ago)
     sign_in(@player)
 
     get season_allocation_path(locale: :en)

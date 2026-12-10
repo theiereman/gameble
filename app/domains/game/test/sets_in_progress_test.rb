@@ -2,13 +2,14 @@ require "test_helper"
 require "support/catalog_seeds"
 require "support/game_sets"
 require_relative "../../catalog/test/support/season_records"
+require_relative "../../catalog/test/support/card_seasons"
 
 # Game::SetsInProgress: every set of the season a player has started,
 # measured in one statement.
 class Game::SetsInProgressTest < ActiveSupport::TestCase
   include CatalogSeeds
   include GameSets
-  include SeasonRecords
+  include CardSeasons
 
   setup do
     @player = accounts_players(:player)

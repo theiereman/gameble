@@ -3,9 +3,9 @@ require_relative "../support/catalog_seeds"
 require_relative "../support/game_sets"
 require_relative "../support/library_requests"
 require_relative "../support/steam_sign_in"
-require_relative "../../app/domains/game/test/support/social_rows"
 require_relative "../../app/domains/catalog/test/support/catalog_sets"
-require_relative "../../app/domains/catalog/test/support/catalog_rows"
+require_relative "../../app/domains/game/test/support/discoveries"
+require_relative "../../app/domains/catalog/test/support/card_seasons"
 
 # One set judged by the whole Brotherhood's first discoveries, open to
 # visitors: no tiers, no goal, each found card with its pioneer.
@@ -14,9 +14,9 @@ class BrotherhoodSetsControllerTest < ActionDispatch::IntegrationTest
   include GameSets
   include LibraryRequests
   include SteamSignIn
-  include SocialRows
   include CatalogSets
-  include CatalogRows
+  include Discoveries
+  include CardSeasons
 
   def discover(player, card_season_id, at: Time.current)
     discover!(player, card_season_id, at)

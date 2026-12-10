@@ -2,6 +2,7 @@ require "test_helper"
 require "support/holdings"
 require "support/custom_sets"
 require_relative "../../catalog/test/support/season_records"
+require_relative "../../catalog/test/support/card_seasons"
 
 # A player's own sets as their album and list read them: oldest first, each
 # with its games in the order picked and the games held in any edition.
@@ -9,6 +10,7 @@ class Game::CustomSetStandingsTest < ActiveSupport::TestCase
   include Holdings
   include CustomSets
   include SeasonRecords
+  include CardSeasons
 
   setup do
     @player = accounts_players(:player)

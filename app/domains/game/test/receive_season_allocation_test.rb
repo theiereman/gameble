@@ -5,6 +5,7 @@ require "support/game_trades"
 require "support/holdings"
 require_relative "../../catalog/test/support/season_records"
 require_relative "../../catalog/test/support/catalog_sets"
+require_relative "../../catalog/test/support/card_seasons"
 
 class Game::ReceiveSeasonAllocationTest < ActiveSupport::TestCase
   include Holdings
@@ -13,6 +14,7 @@ class Game::ReceiveSeasonAllocationTest < ActiveSupport::TestCase
   include GameTrades
   include SeasonRecords
   include CatalogSets
+  include CardSeasons
 
   setup do
     @player = accounts_players(:player)

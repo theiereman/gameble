@@ -2,17 +2,17 @@ require "test_helper"
 require_relative "../../support/steam_sign_in"
 require_relative "../../support/holdings"
 require_relative "../../support/market"
-require_relative "../../../app/domains/market/test/support/market_records"
 require_relative "../../../app/domains/market/test/support/market_archive"
 require_relative "../../../app/domains/game/test/support/holdings"
+require_relative "../../../app/domains/market/test/support/market_wallets"
 
 class Market::EntrustSetApartTest < ActionDispatch::IntegrationTest
-  include MarketRecords
   include MarketArchive
   include Holdings
   include SteamSignIn
   include Holdings
   include MarketSettings
+  include MarketWallets
 
   setup do
     delete_market_settings!

@@ -36,7 +36,7 @@ class Game::DeckCardOperationsTest < ActiveSupport::TestCase
 
     assert_equal [ 1, 1 ], [ placed.slot, placed.count ]
     assert_equal({ 1 => card }, slots)
-    assert_equal 0, reserved_of(@player, card)
+    assert_equal 0, reserved_copies_of(@player, card)
     assert_equal [ { player_id: @player.id, deck_id: @deck.id, card_season_id: card } ], game_events(@player, Game::DeckCardAdded).map(&:data)
     assert_no_difference -> { writes } do
       assert_equal 1, add(card).value!.slot
@@ -52,7 +52,7 @@ class Game::DeckCardOperationsTest < ActiveSupport::TestCase
     remove(card).value!
     remove(card, deck: other).value!
 
-    assert_equal 0, reserved_of(@player, card)
+    assert_equal 0, reserved_copies_of(@player, card)
     assert_equal 2, game_events(@player, Game::DeckCardRemoved).size
   end
 
@@ -75,7 +75,7 @@ class Game::DeckCardOperationsTest < ActiveSupport::TestCase
     assert add(traded).success?
     Game::DeleteDeck.new.call(player: @player, token: @deck.token).value!
 
-    assert_equal 1, reserved_of(@player, traded)
+    assert_equal 1, reserved_copies_of(@player, traded)
   end
 
   test "an edition the player does not own, or no longer holds, is refused" do

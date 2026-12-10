@@ -1,11 +1,13 @@
 require_relative "../../app/domains/game/test/support/achievement_records"
 require_relative "game_packs"
+require_relative "../../app/domains/game/test/support/daily_bonuses"
 
 module AchievementScenario
   extend ActiveSupport::Concern
 
   include AchievementRecords
   include GamePacks
+  include DailyBonuses
 
   included do
     setup do
@@ -15,7 +17,6 @@ module AchievementScenario
     end
   end
 
-  def unlocked(player = @player) = unlocked_achievements(player)
   def unlock_events(player = @player) = game_events(player, Game::AchievementUnlocked)
   def commons(kind = :regular) = pack_of(@common, kind:)
 

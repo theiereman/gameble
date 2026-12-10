@@ -7,11 +7,9 @@ require_relative "../../support/holdings"
 require_relative "../../support/market"
 require_relative "../../support/market_auctions"
 require_relative "../../support/market_bidding"
-require_relative "../../../app/domains/game/test/support/goal_records"
-require_relative "../../../app/domains/game/test/support/removal_records"
 require_relative "../../../app/domains/game/test/support/capacity_slots"
-require_relative "../../../app/domains/market/test/support/market_account_reads"
-require_relative "../../../app/domains/market/test/support/market_records"
+require_relative "../../../app/domains/game/test/support/goals"
+require_relative "../../../app/domains/game/test/support/player_footprint"
 
 # Buying the next goal, custom set, deck or sale slot: the price of the settings version read is destroyed, the slot is kept for
 # good, and a goal slot makes the aimed set that goal in the same purchase; a refusal moves nothing.
@@ -24,11 +22,9 @@ class Game::BuySlotTest < ActiveSupport::TestCase
   include MarketAuctions
   include MarketBidding
   include MarketSettings
-  include GoalRecords
-  include RemovalRecords
   include CapacitySlots
-  include MarketAccountReads
-  include MarketRecords
+  include Goals
+  include PlayerFootprint
 
   setup do
     @player = accounts_players(:player)
@@ -47,7 +43,7 @@ class Game::BuySlotTest < ActiveSupport::TestCase
     Game::BuySlot.new.call(player:, kind:, slot:, settings_token:, aim:)
   end
 
-  def bought(kind) = bought_slots(@player, kind:)
+  def bought(kind) = bought_slots(@player, kind)
 
   def slot_entries = slot_purchase_entries(@player)
 

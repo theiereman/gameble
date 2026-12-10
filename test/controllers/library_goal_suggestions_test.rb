@@ -4,9 +4,11 @@ require_relative "../support/custom_sets"
 require_relative "../support/game_sets"
 require_relative "../support/library_requests"
 require_relative "../support/steam_sign_in"
-require_relative "../../app/domains/game/test/support/progress_rows"
 require_relative "../../app/domains/catalog/test/support/catalog_sets"
 require_relative "../../app/domains/game/test/support/holdings"
+require_relative "../../app/domains/game/test/support/player_states"
+require_relative "../../app/domains/game/test/support/set_tiers"
+require_relative "../../app/domains/game/test/support/goals"
 
 # OBJECTIFS at the head of the collection entry: with no goal, the three
 # started sets closest to complete, each one tap from being a goal. EN COURS
@@ -17,9 +19,11 @@ class LibraryGoalSuggestionsTest < ActionDispatch::IntegrationTest
   include GameSets
   include LibraryRequests
   include SteamSignIn
-  include ProgressRows
   include CatalogSets
   include Holdings
+  include PlayerStates
+  include SetTiers
+  include Goals
 
   setup do
     @player = accounts_players(:player)

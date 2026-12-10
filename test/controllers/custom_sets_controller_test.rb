@@ -5,9 +5,11 @@ require_relative "../support/holdings"
 require_relative "../support/custom_sets"
 require_relative "../support/steam_sign_in"
 require_relative "../support/market"
-require_relative "../../app/domains/game/test/support/progress_rows"
-require_relative "../../app/domains/catalog/test/support/catalog_rows"
 require_relative "../../app/domains/catalog/test/support/catalog_sets"
+require_relative "../../app/domains/game/test/support/capacity_slots"
+require_relative "../../app/domains/catalog/test/support/season_records"
+require_relative "../../app/domains/catalog/test/support/card_seasons"
+require_relative "../../app/domains/game/test/support/player_states"
 
 # A player's own sets through HTTP: the album, its author's only, with the
 # editor and the delete dialog; the editor's games frame, its search, chips
@@ -19,9 +21,11 @@ class CustomSetsControllerTest < ActionDispatch::IntegrationTest
   include CustomSets
   include SteamSignIn
   include MarketSettings
-  include ProgressRows
-  include CatalogRows
   include CatalogSets
+  include CapacitySlots
+  include SeasonRecords
+  include CardSeasons
+  include PlayerStates
 
   STREAM = { "Accept" => "text/vnd.turbo-stream.html, text/html, application/xhtml+xml" }.freeze
 
@@ -99,7 +103,7 @@ class CustomSetsControllerTest < ActionDispatch::IntegrationTest
 
   test "a game gained since the collection was last seen carries the New tag on the custom album" do
     custom_set = create_custom_set(@player, card_ids: %i[portal common_card rare_card].map { catalog_cards(it).id })
-    update_player_state!(@player, collection_seen_up_to: 1.hour.ago)
+    mark_collection_seen!(@player, 1.hour.ago)
     hold(@player, catalog_card_seasons(:common_card_one).id, 1, gained_at: 1.minute.ago)
     hold(@player, catalog_card_seasons(:portal_one).id, 1, gained_at: 2.hours.ago)
     sign_in(@player)
@@ -415,7 +419,7 @@ class CustomSetsControllerTest < ActionDispatch::IntegrationTest
     delete custom_set_path(locale: :fr, token: custom_set.token)
 
     assert_redirected_to library_path(locale: :fr)
-    assert_not custom_set_exists?(custom_set.id)
+    assert_not custom_set?(custom_set.id)
     assert_equal "Set supprimé", flash[:toast_title]
     assert_equal "« Mes favoris » ne fait plus partie de vos sets.", flash[:notice]
   end
@@ -469,7 +473,7 @@ class CustomSetsControllerTest < ActionDispatch::IntegrationTest
     delete custom_set_path(locale: :en, token: library.token)
 
     assert_response :not_found
-    assert custom_set_exists?(library.id)
+    assert custom_set?(library.id)
   end
 
   test "a set deleted after the policy check is not found" do

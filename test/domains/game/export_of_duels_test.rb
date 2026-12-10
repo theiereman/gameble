@@ -10,7 +10,7 @@ class Game::ExportOfDuelsTest < ActiveSupport::TestCase
     @hugo = accounts_players(:moderator)
     @lea.update!(persona_name: "Léa")
     @hugo.update!(persona_name: "Hugo")
-    befriend(@lea, @hugo)
+    befriend_online(@lea, @hugo)
     complete_deck(@lea, "Lea")
     complete_deck(@hugo, "Hugo")
   end

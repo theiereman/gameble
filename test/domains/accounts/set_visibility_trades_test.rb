@@ -1,12 +1,12 @@
 require "test_helper"
 require_relative "../../../app/domains/game/test/support/friendships"
 require_relative "../../../app/domains/game/test/support/holdings"
-require_relative "../../../app/domains/game/test/support/social_records"
+require_relative "../../../app/domains/game/test/support/game_trades"
 
 class Accounts::SetVisibilityTradesTest < ActiveSupport::TestCase
   include Friendships
   include Holdings
-  include SocialRecords
+  include GameTrades
 
   setup { @player = accounts_players(:player) }
 

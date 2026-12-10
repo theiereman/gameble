@@ -2,7 +2,6 @@ require "test_helper"
 require_relative "../support/counting_rate_limit"
 require_relative "../support/feed_reactions"
 require_relative "../support/steam_sign_in"
-require_relative "../../app/domains/game/test/support/feed_rows"
 
 # Reacting to a feed entry from the feed: the answers in Turbo Stream and
 # HTML, the bar a lazy frame loads, and every refusal.
@@ -10,7 +9,6 @@ class ReactionsControllerTest < ActionDispatch::IntegrationTest
   include CountingRateLimit
   include FeedReactions
   include SteamSignIn
-  include FeedRows
 
   setup do
     @author = accounts_players(:player)

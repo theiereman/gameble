@@ -1,12 +1,12 @@
 require "test_helper"
 require "support/game_packs"
-require_relative "../../accounts/test/support/player_changes"
+require_relative "../../accounts/test/support/player_records"
 
 # Game::MarkCollectionSeen: the collection's watermark
 # only moves forward, never past now, in one upsert that publishes nothing.
 class Game::MarkCollectionSeenTest < ActiveSupport::TestCase
   include GamePacks
-  include PlayerChanges
+  include PlayerRecords
 
   setup do
     @player = accounts_players(:player)

@@ -1,15 +1,15 @@
 require "test_helper"
 require "support/rake_tasks"
-require_relative "../../catalog/test/support/catalog_records"
-require_relative "../../catalog/test/support/card_season_records"
+require_relative "../../catalog/test/support/catalog_cards"
+require_relative "../../catalog/test/support/card_seasons"
 
 # steam:fill_card_sources: the cards and card-seasons an import wrote before
 # they carried developers, franchises, themes and review counts get them
 # from the stored Steam apps, without a new import.
 class Steam::FillCardSourcesTaskTest < ActiveSupport::TestCase
   include RakeTasks
-  include CatalogRecords
-  include CardSeasonRecords
+  include CatalogCards
+  include CardSeasons
 
   setup { rake_task("steam:fill_card_sources") }
 
@@ -70,7 +70,7 @@ class Steam::FillCardSourcesTaskTest < ActiveSupport::TestCase
     Steam::Tag.insert_all([ { tagid: 1664, name: "Puzzle" }, { tagid: 492, name: "Indie" }, { tagid: 122, name: "RPG" },
       { tagid: 1, name: "Action" }, { tagid: 2, name: "Casual" }, { tagid: 3, name: "Singleplayer" }, { tagid: 4, name: "Multiplayer" } ])
     Steam::App.where(appid: 10).update_all(tag_ids: [ 492, 1664, 1, 2, 3, 4, 122 ])
-    update_cards!(%w[steam:10 steam:20], genres: [ "action" ])
+    set_card_genres(%w[steam:10 steam:20], [ "action" ])
 
     fill_card_sources
 
@@ -91,7 +91,7 @@ class Steam::FillCardSourcesTaskTest < ActiveSupport::TestCase
     imported_before(10)
     Steam::App.insert_all((1_001..2_100).map { |appid| { appid:, name: "Game #{appid}", import_run_id: Steam::ImportRun.last.id, review_count: 1, details: {} } })
     Steam::App.where(appid: 10).update_all(appid: 2_200)
-    update_cards!("steam:10", source_key: "steam:2200")
+    rename_card_source_key("steam:10", "steam:2200")
 
     assert_includes fill_card_sources, "1 card(s) and 1 card-season(s) filled"
     assert_equal [ "Studio & 10" ], card_by_source_key("steam:2200").developers

@@ -2,16 +2,16 @@ require "test_helper"
 require_relative "../support/counting_rate_limit"
 require_relative "../support/steam_sign_in"
 require_relative "../support/supporters"
-require_relative "../../app/domains/game/test/support/holding_rows"
 require_relative "../../app/domains/game/test/support/friendships"
+require_relative "../../app/domains/game/test/support/holdings"
 
 class FriendsControllerTest < ActionDispatch::IntegrationTest
   include ActiveJob::TestHelper
   include CountingRateLimit
   include SteamSignIn
   include Supporters
-  include HoldingRows
   include Friendships
+  include Holdings
 
   setup do
     @player = accounts_players(:player)

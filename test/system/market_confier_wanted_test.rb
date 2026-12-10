@@ -4,10 +4,9 @@ require_relative "../support/holdings"
 require_relative "../support/market"
 require_relative "../support/market_auctions"
 require_relative "../support/market_orders"
-require_relative "../../app/domains/market/test/support/market_records"
 require_relative "../../app/domains/market/test/support/market_archive"
 require_relative "../../app/domains/market/test/support/market_prices"
-require_relative "../../app/domains/market/test/support/market_rows"
+require_relative "../../app/domains/market/test/support/market_listings"
 
 class MarketConfierWantedSystemTest < ApplicationSystemTestCase
   include SteamSignIn
@@ -15,10 +14,9 @@ class MarketConfierWantedSystemTest < ApplicationSystemTestCase
   include MarketAuctions
   include MarketOrders
   include MarketSettings
-  include MarketRecords
   include MarketArchive
   include MarketPrices
-  include MarketRows
+  include MarketListings
 
   setup do
     @camille = accounts_players(:player)

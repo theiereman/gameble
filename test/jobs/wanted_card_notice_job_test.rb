@@ -3,16 +3,16 @@ require_relative "../support/game_sets"
 require_relative "../support/holdings"
 require_relative "../support/market"
 require_relative "../support/singleton_stub"
-require_relative "../../app/domains/market/test/support/market_rows"
 require_relative "../../app/domains/market/test/support/market_archive"
+require_relative "../../app/domains/market/test/support/market_wallets"
 
 class WantedCardNoticeJobTest < ActiveJob::TestCase
   include GameSets
   include Holdings
   include MarketSettings
   include SingletonStub
-  include MarketRows
   include MarketArchive
+  include MarketWallets
 
   setup do
     @seller = accounts_players(:player)

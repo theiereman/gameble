@@ -1,12 +1,12 @@
 require "test_helper"
 require_relative "../support/steam_sign_in"
-require_relative "../../app/domains/accounts/test/support/account_rows"
+require_relative "../../app/domains/accounts/test/support/announcement_records"
 
 # The red banner of the shown announcement, under the top bar of every screen
 # but the back-office's, and its close button.
 class AnnouncementDismissalsControllerTest < ActionDispatch::IntegrationTest
   include SteamSignIn
-  include AccountRows
+  include AnnouncementRecords
 
   setup do
     @player = accounts_players(:player)

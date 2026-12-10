@@ -1,16 +1,16 @@
 require "test_helper"
-require_relative "../../app/domains/game/test/support/game_jobs"
 require_relative "../../app/domains/steam/test/support/steam_references"
-require_relative "../../app/domains/accounts/test/support/player_lookups"
+require_relative "../../app/domains/game/test/support/game_internals"
+require_relative "../../app/domains/accounts/test/support/player_records"
 
 # The import worker: one process, one thread, the import and Steam library
 # queues only; the jobs process leaves those queues alone, and dispatches and serves
 # the queues of the other jobs, the share image renders with one worker of
 # one thread.
 class QueueConfigTest < ActiveSupport::TestCase
-  include GameJobs
   include SteamReferences
-  include PlayerLookups
+  include GameInternals
+  include PlayerRecords
 
   def load_config(name)
     YAML.safe_load(ERB.new(Rails.root.join("config", name).read).result, aliases: true)

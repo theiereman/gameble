@@ -1,8 +1,8 @@
 require "test_helper"
 require "support/steam_api_stubs"
-require_relative "../../catalog/test/support/card_season_records"
 require_relative "../../catalog/test/support/staged_card_records"
 require_relative "../../catalog/test/support/season_records"
+require_relative "../../catalog/test/support/card_seasons"
 
 # Steam::RescoreCards: the latest completed or promoted run stages its cards
 # again, so a change of the prestige formula reaches the draft, once the
@@ -10,9 +10,9 @@ require_relative "../../catalog/test/support/season_records"
 class Steam::RescoreCardsTest < ActiveSupport::TestCase
   include ActiveJob::TestHelper
   include SteamApiStubs
-  include CardSeasonRecords
   include StagedCardRecords
   include SeasonRecords
+  include CardSeasons
 
   # Every Steam request meets the empty Faraday stubs and raises.
   setup { stub_steam_api }

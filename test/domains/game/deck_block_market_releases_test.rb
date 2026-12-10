@@ -21,7 +21,7 @@ class Game::DeckBlockMarketReleasesTest < ActiveSupport::TestCase
 
   test "a cancelled listing frees only its copy" do
     listing = list
-    assert_equal 1, reserved_of(@player, @card)
+    assert_equal 1, reserved_copies_of(@player, @card)
 
     assert Game::Market::CancelListing.new.call(player: @player, listing_id: listing.id).success?
 

@@ -14,7 +14,7 @@ class DuelChallengesControllerTest < ActionDispatch::IntegrationTest
     @hugo = accounts_players(:moderator)
     shooting_deck(@lea, values: Array.new(8) { |index| [ index + 3, 2 ] }, name: "Lea secret deck")
     shooting_deck(@hugo)
-    befriend(@lea, @hugo)
+    befriend_online(@lea, @hugo)
   end
 
   def challenge = Game::ChallengeFriend.new.call(player: @lea, friend_token: @hugo.token).value!

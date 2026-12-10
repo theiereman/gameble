@@ -1,13 +1,11 @@
 require "test_helper"
 require_relative "../support/market"
-require_relative "../../app/domains/market/test/support/market_records"
 
 class MarketSalesHelperTest < ActionView::TestCase
   include MarketSettings
   include ScreenWiringHelper
   include PicoinsHelper
   include AveragePriceHelper
-  include MarketRecords
 
   setup do
     controller.request.path_parameters[:locale] = "en"

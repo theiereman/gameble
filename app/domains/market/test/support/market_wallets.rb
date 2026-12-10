@@ -1,9 +1,11 @@
-# PiCoins given to and read from a player's wallet.
+require "support/singleton_stub"
+
+# PiCoins given to and read from players' wallets, and the ledger behind them.
 module MarketWallets
+  include SingletonStub
+
   def wallet(player) = Game::Market::Wallet.find_by!(player_id: player.id)
-
   def figures(player) = wallet(player).attributes.values_at("available", "committed")
-
   def set_available(player, amount) = Game::Market::Wallet.where(player_id: player.id).update_all(available: amount)
 
   # Minted PiCoins, `committed` of them already held.
@@ -17,6 +19,26 @@ module MarketWallets
   def minimum_bid_on(price:, starting_price:, settings:)
     Game::Market::AuctionMath.minimum_bid(price:, starting_price:, basis_points: settings.increment_basis_points)
   end
+
+  def create_wallet!(player, **figures) = Game::Market::Wallet.create!(player_id: player.id, **figures)
+  def available_total = Game::Market::Wallet.sum(:available)
+
+  def slot_purchase_entries(player)
+    Game::Market::LedgerEntry.where(player_id: player.id, kind: "slot_purchase").pluck(:available_delta, :settings_id)
+  end
+
+  def ledger_kinds(player) = Game::Market::LedgerEntry.where(player_id: player.id).distinct.order(:kind).pluck(:kind)
+
+  def mint!(player, amount, settings: Game::Market::CurrentSettings.call)
+    Game::Market::Ledger.post(Game::Market::Mint.credit(player_id: player.id, amount:, settings_id: settings.id))
+  end
+
+  def wallet_count = Game::Market::Wallet.count
+  def with_ledger_deadlock(&) = stub_singleton(Game::Market::Ledger, :post, ->(_entries) { raise ActiveRecord::Deadlocked }, &)
+
+  def ledger_entry_count = Game::Market::LedgerEntry.count
+
+  def stamp_entry_count = Game::Market::LedgerEntry.where(kind: "stamp").count
 
   private
 

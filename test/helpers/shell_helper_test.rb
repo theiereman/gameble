@@ -1,7 +1,7 @@
 require "test_helper"
 require_relative "../support/game_packs"
 require_relative "../../app/domains/game/test/support/holdings"
-require_relative "../../app/domains/game/test/support/social_records"
+require_relative "../../app/domains/game/test/support/friendships"
 
 # The shell's helpers: pixel icons inlined, the back-office
 # switch, and the top bar's figures read once per request.
@@ -10,7 +10,7 @@ class ShellHelperTest < ActionView::TestCase
   include ExchangesHelper
   include ApplicationHelper
   include Holdings
-  include SocialRecords
+  include Friendships
 
   attr_accessor :current_player
 

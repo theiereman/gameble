@@ -1,7 +1,6 @@
 require "application_system_test_case"
 require_relative "../support/game_packs"
 require_relative "../support/steam_sign_in"
-require_relative "../../app/domains/game/test/support/pack_reads"
 
 # The daily capsule collected on the capsule screen, then opened by the same
 # button.
@@ -9,7 +8,6 @@ class CapsuleFlowTest < ApplicationSystemTestCase
   include ActiveJob::TestHelper
   include GamePacks
   include SteamSignIn
-  include PackReads
   OPEN = "button.booster__open".freeze
 
   setup do

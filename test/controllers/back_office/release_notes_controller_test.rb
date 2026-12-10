@@ -3,7 +3,7 @@ require_relative "../../support/hidden_back_office"
 require_relative "../../support/steam_sign_in"
 require_relative "../../support/running_release"
 require_relative "../../support/claude_writer_stubs"
-require_relative "../../../app/domains/accounts/test/support/account_rows"
+require_relative "../../../app/domains/accounts/test/support/release_note_stubs"
 
 module BackOffice
   # The release notes of the back-office, administrators only: one per
@@ -15,7 +15,7 @@ module BackOffice
     include RunningRelease
     include ClaudeWriterStubs
     include ActiveJob::TestHelper
-    include AccountRows
+    include ReleaseNoteStubs
 
     setup do
       @administrator = accounts_players(:administrator)

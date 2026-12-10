@@ -5,9 +5,9 @@ require_relative "../support/game_sets"
 require_relative "../support/library_requests"
 require_relative "../support/steam_sign_in"
 require_relative "../../app/domains/catalog/test/support/catalog_sets"
-require_relative "../../app/domains/game/test/support/holding_rows"
-require_relative "../../app/domains/game/test/support/progress_rows"
-require_relative "../../app/domains/catalog/test/support/catalog_rows"
+require_relative "../../app/domains/game/test/support/player_states"
+require_relative "../../app/domains/game/test/support/set_tiers"
+require_relative "../../app/domains/catalog/test/support/card_seasons"
 
 # The collection. Its entry: OBJECTIFS, the ways to all the cards and all the
 # sets, then the six sets closest to their next tier across kinds, a frame
@@ -26,9 +26,9 @@ class LibraryControllerTest < ActionDispatch::IntegrationTest
   include LibraryRequests
   include SteamSignIn
   include CatalogSets
-  include HoldingRows
-  include ProgressRows
-  include CatalogRows
+  include PlayerStates
+  include SetTiers
+  include CardSeasons
 
   # The season's cards in grid order.
   def season_cards(season) = Catalog::CardSeasonFacts.call.where(season_id: season.id).where.not(rarity: nil).order(:number, :id).ids
@@ -226,7 +226,7 @@ class LibraryControllerTest < ActionDispatch::IntegrationTest
     hold(player, first, 1, gained_at: 2.hours.ago)
     hold(player, second, 1, gained_at: 1.minute.ago)
     watermark = Time.utc(2026, 10, 8, 9, 30, 15.123456r)
-    update_player_state!(player, collection_seen_up_to: watermark)
+    mark_collection_seen!(player, watermark)
     sign_in(player)
 
     # The seventeen of a player's grid, the state asked sparing the count
@@ -241,7 +241,7 @@ class LibraryControllerTest < ActionDispatch::IntegrationTest
 
     # A player who has seen no card yet: a watermark before any gain, so
     # the detail still finds every card new once the grid has moved it.
-    update_player_state!(player, collection_seen_up_to: nil)
+    mark_collection_seen!(player, nil)
     get library_cards_path(locale: :en, state: %w[new])
     seen = css_select(".collection-grid a.card-link").map { Rack::Utils.parse_nested_query(URI(it["href"]).query).dig("grid", "seen") }
     assert_equal [ "1970-01-01T00:00:00.000000Z" ] * 2, seen
@@ -408,7 +408,7 @@ class LibraryControllerTest < ActionDispatch::IntegrationTest
     hold(player, second, 1, gained_at: latest)
     hold(player, third, 1)
     hold(player, fourth, 1, gained_at: 3.hours.ago)
-    update_player_state!(player, collection_seen_up_to: 150.minutes.ago)
+    mark_collection_seen!(player, 150.minutes.ago)
     sign_in(player)
 
     get library_cards_path(locale: :fr)
@@ -816,7 +816,7 @@ class LibraryControllerTest < ActionDispatch::IntegrationTest
     hold(player, first, 2, gained_at: 2.hours.ago)
     hold(player, second, 1, gained_at: 1.minute.ago)
     hold(player, third, 3)
-    update_player_state!(player, collection_seen_up_to: 1.hour.ago)
+    mark_collection_seen!(player, 1.hour.ago)
     sign_in(player)
 
     get library_cards_path(locale: :en, state: %w[new])
@@ -1086,8 +1086,8 @@ class LibraryControllerTest < ActionDispatch::IntegrationTest
     player = accounts_players(:player)
     halo = named("franchise", "Halo", 3)
     roguelike = theme("roguelike", 62)
-    update_card_seasons!(halo[2], rarity: Catalog::Rarity::TIERS.key(:epic))
-    update_card_seasons!(roguelike[20], rarity: Catalog::Rarity::TIERS.key(:legendary))
+    rate(halo[2], Catalog::Rarity::TIERS.key(:epic))
+    rate(roguelike[20], Catalog::Rarity::TIERS.key(:legendary))
     hold_all(player, halo.first(2), gained_at: 2.days.ago)
     hold_all(player, roguelike.first(29), gained_at: 3.hours.ago)
     sign_in(player)
@@ -1647,7 +1647,7 @@ class LibraryControllerTest < ActionDispatch::IntegrationTest
     rare = earlier_edition(epic, rarity: "rare")
     hold(player, rare, 1, gained_at: 3.hours.ago)
     hold(player, epic, 1, gained_at: 4.hours.ago)
-    update_player_state!(player, collection_seen_up_to: 2.hours.ago)
+    mark_collection_seen!(player, 2.hours.ago)
     [ epic, rare ]
   end
 
@@ -1689,7 +1689,7 @@ class LibraryControllerTest < ActionDispatch::IntegrationTest
     season = publish_sets_draft
     player = accounts_players(:player)
     epic, rare = two_editions(season, player)
-    update_holdings!(player, rare, last_gained_at: 1.minute.ago)
+    set_last_gained_at(player, rare, 1.minute.ago)
     sign_in(player)
 
     get library_cards_path(locale: :en, state: %w[owned], rarity: %w[rare])
