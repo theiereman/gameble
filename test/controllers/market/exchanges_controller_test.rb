@@ -142,7 +142,7 @@ class Market::ExchangesControllerTest < ActionDispatch::IntegrationTest
 
     get market_exchange_path(locale: :en)
 
-    assert_equal "Epic 16k ≈ 1.6 d1.6 days of capsules +38.5%plus 38.5% in 90 d", css_select(".rarity-tile--epic").sole.text.squish
+    assert_select ".rarity-tile--epic", text: /\AEpic\s+16k\s+≈ 1\.6 d\s*1\.6 days\s+of capsules\s+\+38\.5%\s*plus 38\.5%\s+in 90 d\z/
     assert_select ".rarity-tile--epic .chart--spark"
     assert_select ".rarity-tile--rare .chart--spark", false
     assert_select "#rarity-index .chart__legend-item", text: /Epic · 138\.5/
