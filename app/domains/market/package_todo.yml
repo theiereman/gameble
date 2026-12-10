@@ -23,13 +23,6 @@ app/domains/accounts:
     violations:
     - privacy
     files:
-    - app/domains/market/app/models/game/market/alt_signal.rb
-    - app/domains/market/app/models/game/market/bid.rb
-    - app/domains/market/app/models/game/market/listing.rb
-    - app/domains/market/app/models/game/market/notice.rb
-    - app/domains/market/app/models/game/market/order.rb
-    - app/domains/market/app/models/game/market/tied_account.rb
-    - app/domains/market/app/models/game/market/wanted.rb
     - app/domains/market/test/bid_history_test.rb
     - app/domains/market/test/cancel_listing_race_test.rb
     - app/domains/market/test/forfeit_balance_race_test.rb
@@ -48,14 +41,12 @@ app/domains/catalog:
     violations:
     - privacy
     files:
-    - app/domains/market/app/models/game/market/wanted.rb
     - app/domains/market/test/place_order_test.rb
     - app/domains/market/test/reprice_order_test.rb
   "::Catalog::CardSeason":
     violations:
     - privacy
     files:
-    - app/domains/market/app/models/game/market/edition_price.rb
     - app/domains/market/test/buy_from_archives_test.rb
     - app/domains/market/test/card_entrustment_test.rb
     - app/domains/market/test/card_listings_test.rb
