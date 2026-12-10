@@ -1,0 +1,62 @@
+# This file contains a list of dependencies that are not part of the long term plan for the
+# 'app/domains/steam' package.
+# We should generally work to reduce this list over time.
+#
+# You can regenerate this file using the following command:
+#
+# bin/packwerk update-todo
+---
+app/domains/catalog:
+  "::Catalog::Card":
+    violations:
+    - privacy
+    files:
+    - app/domains/steam/test/cards_test.rb
+    - app/domains/steam/test/draft_tags_test.rb
+    - app/domains/steam/test/fill_card_sources_task_test.rb
+    - app/domains/steam/test/import_operations_test.rb
+    - app/domains/steam/test/jobs/steam_import_step_job_test.rb
+    - app/domains/steam/test/jobs/steam_refresh_covers_job_test.rb
+  "::Catalog::CardSeason":
+    violations:
+    - privacy
+    files:
+    - app/domains/steam/test/cards_test.rb
+    - app/domains/steam/test/draft_tags_test.rb
+    - app/domains/steam/test/fill_card_sources_task_test.rb
+    - app/domains/steam/test/import_operations_test.rb
+    - app/domains/steam/test/jobs/steam_import_step_job_test.rb
+    - app/domains/steam/test/jobs/steam_refresh_covers_job_test.rb
+    - app/domains/steam/test/owned_games_test.rb
+    - app/domains/steam/test/rescore_cards_test.rb
+  "::Catalog::CardText":
+    violations:
+    - privacy
+    files:
+    - app/domains/steam/test/cards_test.rb
+  "::Catalog::Season":
+    violations:
+    - privacy
+    files:
+    - app/domains/steam/test/draft_tags_test.rb
+    - app/domains/steam/test/rescore_cards_test.rb
+  "::Catalog::Set":
+    violations:
+    - privacy
+    files:
+    - app/domains/steam/test/cards_test.rb
+    - app/domains/steam/test/jobs/steam_import_step_job_test.rb
+  "::Catalog::SetMembership":
+    violations:
+    - privacy
+    files:
+    - app/domains/steam/test/cards_test.rb
+  "::Catalog::StagedCardSeason":
+    violations:
+    - privacy
+    files:
+    - app/domains/steam/test/cards_test.rb
+    - app/domains/steam/test/import_operations_test.rb
+    - app/domains/steam/test/jobs/steam_import_step_job_test.rb
+    - app/domains/steam/test/rescore_cards_test.rb
+    - app/domains/steam/test/staged_import_test.rb

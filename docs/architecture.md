@@ -22,7 +22,7 @@ app/
   jobs/                    broadcast jobs
   frontend/                Vite entrypoint, Stimulus controllers, TypeScript state modules
 lib/                       shared base classes: ApplicationOperation, ApplicationRecord
-test/domains/<name>/       domain tests; test/system for browser tests
+app/domains/<name>/test/   domain tests; web layer tests are in test/, browser tests in test/system
 ```
 
 ## Domains

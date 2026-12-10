@@ -17,7 +17,7 @@ end
 def counts(domains, tables)
   domains.each_with_object({}) do |domain, found|
     foreign = Regexp.union((tables.keys - [ domain ]).flat_map { tables[it] }.map { /\b#{it}\b/ })
-    Dir.glob(File.join(DOMAINS_ROOT, domain, "**", "*.rb")).sort.each do |file|
+    Dir.glob(File.join(DOMAINS_ROOT, domain, "{app,lib}", "**", "*.rb")).sort.each do |file|
       count = File.read(file).scan(foreign).size
       found[file] = count if count.positive?
     end

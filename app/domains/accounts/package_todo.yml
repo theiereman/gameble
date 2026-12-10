@@ -1,0 +1,302 @@
+# This file contains a list of dependencies that are not part of the long term plan for the
+# 'app/domains/accounts' package.
+# We should generally work to reduce this list over time.
+#
+# You can regenerate this file using the following command:
+#
+# bin/packwerk update-todo
+---
+".":
+  "::ApplicationPushNotification":
+    violations:
+    - dependency
+    files:
+    - app/domains/accounts/test/push_devices_test.rb
+app/domains/game:
+  "::Game::AcceptTrade":
+    violations:
+    - dependency
+    files:
+    - app/domains/accounts/test/ban_player_concurrency_test.rb
+  "::Game::AchievementUnlock":
+    violations:
+    - dependency
+    - privacy
+    files:
+    - app/domains/accounts/test/delete_player_test.rb
+  "::Game::AddToShowcase":
+    violations:
+    - dependency
+    files:
+    - app/domains/accounts/test/delete_player_test.rb
+  "::Game::AvatarChoice":
+    violations:
+    - dependency
+    - privacy
+    files:
+    - app/domains/accounts/test/delete_player_test.rb
+  "::Game::BackfillFriendCodesJob":
+    violations:
+    - dependency
+    - privacy
+    files:
+    - app/domains/accounts/test/delete_player_test.rb
+  "::Game::BackfillPlayerStatesJob":
+    violations:
+    - dependency
+    - privacy
+    files:
+    - app/domains/accounts/test/delete_player_test.rb
+  "::Game::CapacitySlot":
+    violations:
+    - dependency
+    - privacy
+    files:
+    - app/domains/accounts/test/delete_player_test.rb
+  "::Game::CardBackUnlock":
+    violations:
+    - dependency
+    - privacy
+    files:
+    - app/domains/accounts/test/delete_player_test.rb
+  "::Game::CardDiscovered":
+    violations:
+    - dependency
+    files:
+    - app/domains/accounts/test/delete_player_test.rb
+  "::Game::CollectDailyBonus":
+    violations:
+    - dependency
+    files:
+    - app/domains/accounts/test/delete_player_test.rb
+  "::Game::CreateFriendCode":
+    violations:
+    - dependency
+    files:
+    - app/domains/accounts/test/delete_player_test.rb
+  "::Game::CreatePlayerState":
+    violations:
+    - dependency
+    files:
+    - app/domains/accounts/test/delete_player_test.rb
+  "::Game::CustomSet":
+    violations:
+    - dependency
+    - privacy
+    files:
+    - app/domains/accounts/test/delete_player_test.rb
+    - app/domains/accounts/test/set_steam_library_sync_test.rb
+  "::Game::CustomSet::STEAM_LIBRARY":
+    violations:
+    - dependency
+    - privacy
+    files:
+    - app/domains/accounts/test/delete_player_test.rb
+  "::Game::CustomSetGame":
+    violations:
+    - dependency
+    - privacy
+    files:
+    - app/domains/accounts/test/delete_player_test.rb
+    - app/domains/accounts/test/set_steam_library_sync_test.rb
+  "::Game::DailyBonusClaim":
+    violations:
+    - dependency
+    - privacy
+    files:
+    - app/domains/accounts/test/delete_player_test.rb
+  "::Game::Deck":
+    violations:
+    - dependency
+    - privacy
+    files:
+    - app/domains/accounts/test/delete_player_test.rb
+  "::Game::DeckCard":
+    violations:
+    - dependency
+    - privacy
+    files:
+    - app/domains/accounts/test/delete_player_test.rb
+  "::Game::FeedEntry":
+    violations:
+    - dependency
+    - privacy
+    files:
+    - app/domains/accounts/test/ban_player_concurrency_test.rb
+    - app/domains/accounts/test/delete_player_test.rb
+  "::Game::FeedReaction":
+    violations:
+    - dependency
+    - privacy
+    files:
+    - app/domains/accounts/test/delete_player_test.rb
+  "::Game::FillBank":
+    violations:
+    - dependency
+    files:
+    - app/domains/accounts/test/delete_inactive_player_test.rb
+    - app/domains/accounts/test/delete_player_test.rb
+  "::Game::FirstDiscovery":
+    violations:
+    - dependency
+    - privacy
+    files:
+    - app/domains/accounts/test/delete_player_test.rb
+  "::Game::Fortune":
+    violations:
+    - dependency
+    - privacy
+    files:
+    - app/domains/accounts/test/ban_player_concurrency_test.rb
+  "::Game::FriendCode":
+    violations:
+    - dependency
+    - privacy
+    files:
+    - app/domains/accounts/test/delete_player_test.rb
+  "::Game::Friendship":
+    violations:
+    - dependency
+    - privacy
+    files:
+    - app/domains/accounts/test/ban_player_concurrency_test.rb
+    - app/domains/accounts/test/ban_player_test.rb
+    - app/domains/accounts/test/set_visibility_test.rb
+  "::Game::FriendshipBetween":
+    violations:
+    - dependency
+    files:
+    - app/domains/accounts/test/ban_player_concurrency_test.rb
+    - app/domains/accounts/test/ban_player_test.rb
+    - app/domains/accounts/test/set_visibility_test.rb
+  "::Game::GoalReward":
+    violations:
+    - dependency
+    - privacy
+    files:
+    - app/domains/accounts/test/delete_player_test.rb
+  "::Game::GrantAchievementsJob":
+    violations:
+    - dependency
+    - privacy
+    files:
+    - app/domains/accounts/test/delete_player_test.rb
+  "::Game::GrantGoalReward":
+    violations:
+    - dependency
+    files:
+    - app/domains/accounts/test/delete_player_test.rb
+  "::Game::Handlers::PlayerBanned":
+    violations:
+    - dependency
+    - privacy
+    files:
+    - app/domains/accounts/test/ban_player_test.rb
+  "::Game::HealBank":
+    violations:
+    - dependency
+    files:
+    - app/domains/accounts/test/delete_player_test.rb
+  "::Game::Holding":
+    violations:
+    - dependency
+    - privacy
+    files:
+    - app/domains/accounts/test/ban_player_concurrency_test.rb
+    - app/domains/accounts/test/ban_player_test.rb
+    - app/domains/accounts/test/delete_player_test.rb
+    - app/domains/accounts/test/set_visibility_test.rb
+  "::Game::Invitation":
+    violations:
+    - dependency
+    - privacy
+    files:
+    - app/domains/accounts/test/ban_player_concurrency_test.rb
+    - app/domains/accounts/test/delete_inactive_player_test.rb
+  "::Game::OpenPack":
+    violations:
+    - dependency
+    files:
+    - app/domains/accounts/test/delete_player_test.rb
+  "::Game::Operation":
+    violations:
+    - dependency
+    files:
+    - app/domains/accounts/test/ban_player_concurrency_test.rb
+    - app/domains/accounts/test/moderation_rank_concurrency_test.rb
+  "::Game::Pack":
+    violations:
+    - dependency
+    - privacy
+    files:
+    - app/domains/accounts/test/delete_inactive_player_test.rb
+    - app/domains/accounts/test/delete_player_test.rb
+  "::Game::Pack::BANK_SIZE":
+    violations:
+    - dependency
+    - privacy
+    files:
+    - app/domains/accounts/test/delete_player_test.rb
+  "::Game::PlayerState":
+    violations:
+    - dependency
+    - privacy
+    files:
+    - app/domains/accounts/test/ban_player_concurrency_test.rb
+    - app/domains/accounts/test/delete_player_test.rb
+  "::Game::ProposeTrade":
+    violations:
+    - dependency
+    files:
+    - app/domains/accounts/test/ban_player_concurrency_test.rb
+    - app/domains/accounts/test/ban_player_test.rb
+    - app/domains/accounts/test/set_visibility_test.rb
+  "::Game::ReleasePlayer":
+    violations:
+    - dependency
+    files:
+    - app/domains/accounts/test/delete_player_test.rb
+  "::Game::SendInvitation":
+    violations:
+    - dependency
+    files:
+    - app/domains/accounts/test/ban_player_concurrency_test.rb
+  "::Game::SetTier":
+    violations:
+    - dependency
+    - privacy
+    files:
+    - app/domains/accounts/test/ban_player_concurrency_test.rb
+    - app/domains/accounts/test/delete_player_test.rb
+  "::Game::ShowcaseEntry":
+    violations:
+    - dependency
+    - privacy
+    files:
+    - app/domains/accounts/test/delete_player_test.rb
+  "::Game::Trade":
+    violations:
+    - dependency
+    - privacy
+    files:
+    - app/domains/accounts/test/ban_player_concurrency_test.rb
+    - app/domains/accounts/test/set_visibility_test.rb
+  "::Game::TradeItem":
+    violations:
+    - dependency
+    - privacy
+    files:
+    - app/domains/accounts/test/ban_player_concurrency_test.rb
+  "::Game::WeeklyContribution":
+    violations:
+    - dependency
+    - privacy
+    files:
+    - app/domains/accounts/test/ban_player_concurrency_test.rb
+    - app/domains/accounts/test/delete_player_test.rb
+  "::Game::WeeklyGoal":
+    violations:
+    - dependency
+    - privacy
+    files:
+    - app/domains/accounts/test/delete_player_test.rb

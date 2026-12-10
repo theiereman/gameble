@@ -14,6 +14,8 @@ search:
     - app/domains/
     # The sign-in throttle's 429 body (rack_attack.rb).
     - config/initializers/
+  exclude:
+    - "app/domains/*/test"
 
 # Failure keys are built from failure codes at runtime (Steam::SignInIdentity.failure_key,
 # Accounts::SignIn.failure_key, Game::Operation), which the static search cannot see.
