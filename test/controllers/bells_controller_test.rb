@@ -122,6 +122,23 @@ class BellsControllerTest < ActionDispatch::IntegrationTest
       text: /This week's mission is accomplished: 1,500 capsules opened together\.\s+See/
   end
 
+  test "the bell and its lines are captured for the browser tests" do
+    travel_to Time.utc(2026, 1, 14, 12)
+    Game::Invitation.create!(sender_id: @eve.id, recipient_id: @hugo.id, status: "pending")
+    Game::WeeklyGoal.create!(week_start: Game::WeeklyGoal.week_start(Time.current), total: 0, target: 1_500)
+    @max.update!(persona_name: "Max")
+    react(@max, feed_entry_of(@hugo, at: 2.hours.ago), "heart").value!
+    rare = catalog_card_seasons(:rare_card_one).id
+    react(@max, Game::FeedEntry.record_repost(player_id: @hugo.id, card_season_id: rare, at: 1.hour.ago), "heart").value!
+    sign_in(@hugo)
+
+    get library_path(locale: :en)
+    assert_html_fixture "bell", ".bell"
+
+    get_bell
+    assert_html_fixture "bell_lines", "turbo-frame#bell-items"
+  end
+
   test "a line read on any device is marked read, a lasting line never is" do
     invitation = Game::Invitation.create!(sender_id: @eve.id, recipient_id: @hugo.id, status: "pending")
     today = Time.current.utc.to_date.iso8601
