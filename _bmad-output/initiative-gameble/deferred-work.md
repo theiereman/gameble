@@ -262,9 +262,6 @@
   summary: A push device stays linked to the last player who registered it after the session ends, and the shell does not register again after a new sign-in.
   evidence: the device token is remembered in the session and forgotten only on sign-out; settle in the shells story and the push story on real devices.
 - source_plan: `_bmad-output/initiative-gameble/epic-instant-capsule-opening/story-a-capsule-opens-and-reveals-at-once-while-its-confirmation-g-plan.md`
-  summary: Leaving an unconfirmed (offline) hand for a card's detail loses the hand on return, since the booster page only restores an opened capsule by token.
-  evidence: `CardExit.leaveFor` calls `rememberPack(token)` and `BoostersController#show` reads `OpenedPackByToken`, which finds nothing for an unopened capsule.
-- source_plan: `_bmad-output/initiative-gameble/epic-instant-capsule-opening/story-a-capsule-opens-and-reveals-at-once-while-its-confirmation-g-plan.md`
   summary: The opening confirmation queue in localStorage is not tied to a player; after another account signs in on the same browser, the first player's queued token is sent, refused and dropped (nothing is lost on the server, the capsule stays unopened).
   evidence: `QUEUE_STORAGE_KEY` in `app/frontend/lib/opening_queue.ts` is a single key; clearing it on sign-out belongs with the offline-screen story's sign-out cleanup.
 

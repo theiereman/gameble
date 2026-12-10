@@ -1,8 +1,8 @@
 import { RESERVES, bankAfterHeld, countsKept, heldSkippingQueued } from "./booster_bank"
 import { bankOfAnswer, handOpened } from "./booster_opening"
 import { NO_COUNTS, allRevealed, countsAfterReveal, handDone, owedRevealOf } from "./booster_rules"
-import { bankFetched, celebrate } from "./booster_state"
-import type { BoosterState, OwedReveal, Reserve } from "./booster_types"
+import { bankFetched, celebrate, shownHand } from "./booster_state"
+import type { BoosterState, HeldCapsules, OwedReveal, Reserve } from "./booster_types"
 import type { HeldCapsule, OpeningAnswer, OpeningBank } from "./opening"
 import { withQueued, withoutQueued, type QueuedOpening } from "./opening_queue"
 
@@ -55,6 +55,20 @@ export function heldOpened(state: BoosterState, entry: QueuedOpening): BoosterSt
     goalsPending: [],
     confirming: withQueued(state.confirming, entry),
   }
+}
+
+// No reveal URL: the reveals made before leaving the page are not known any more, so none is recorded.
+export function handRestored(
+  state: BoosterState,
+  serverHeld: HeldCapsules,
+  token: string | null,
+  now: number,
+): BoosterState {
+  const entry = state.confirming.find((queued) => queued.token === token)
+  const held = entry && serverHeld[entry.reserve]
+  if (state.answer || !held || held.pack.token !== token) return state
+  const answer = provisionalAnswer({ ...held, pack: { ...held.pack, revealUrl: undefined } }, state)
+  return { ...shownHand(state, answer, now), status: "complete", provisional: true, focus: state.focus && "card" }
 }
 
 export function openingConfirmed(state: BoosterState, token: string, answer: OpeningAnswer): BoosterState {

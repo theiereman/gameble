@@ -35,6 +35,10 @@ function leftUnconfirmed(search: string) {
   history.replaceState(null, "", `/en/booster${search}`)
 }
 
+const cut = () => {
+  throw new TypeError("Failed to fetch")
+}
+
 const revealedCards = () => document.querySelectorAll(".booster-card[data-revealed]")
 const banner = () => document.querySelector(".booster-celebration__banner")
 
@@ -43,6 +47,23 @@ describe("coming back to the booster page with a capsule still to confirm", () =
     cleanBoosterScreen()
     localStorage.clear()
     history.replaceState(null, "", "/")
+  })
+
+  it("brings back the hand the address names, and celebrates once its confirmation lands", async () => {
+    leftUnconfirmed("?pack=TOKEN")
+    let online = false
+    await mountBooster({ "POST /en/packs": () => (online ? confirmation : cut()) })
+    await settle(10)
+
+    expect(revealedCards()).toHaveLength(5)
+    expect(banner()).toBeNull()
+
+    online = true
+    window.dispatchEvent(new Event("online"))
+    await settle(10)
+
+    expect(revealedCards()).toHaveLength(5)
+    expect(banner()).not.toBeNull()
   })
 
   it("celebrates a set reached by a confirmation whose hand is not on the screen", async () => {

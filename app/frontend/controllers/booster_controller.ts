@@ -168,6 +168,7 @@ export class BoosterController extends Controller<HTMLElement> {
       cards: this.cardTargets.map((card) => card.dataset),
       setTiers: this.setTierTargets.map((row) => row.dataset),
     })
+    if (this.state.provisional && this.state.answer) this.faces.keepFaces(this.state.answer)
     this.countdown = browserCountdown({
       left: (seconds) => this.countdownLeft(seconds),
       zero: () => this.openings?.bankRefresh.atZero(),

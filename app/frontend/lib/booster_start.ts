@@ -1,7 +1,7 @@
-import { start, type BoosterState, type Reserve } from "./booster"
+import { handRestored, start, type BoosterState, type Reserve } from "./booster"
 import type { HeldCapsules } from "./booster_types"
 import { bankFrom, openedFrom, type Dataset } from "./booster_markup"
-import { celebrationRemembered, readLayout } from "./booster_page"
+import { celebrationRemembered, readLayout, rememberedPack } from "./booster_page"
 import { loadOpened, loadQueue } from "./opening_queue"
 
 export type ServerMarkup = Readonly<{
@@ -15,7 +15,8 @@ export type ServerMarkup = Readonly<{
 
 export function startingState({ bank: bankData, reserve, held, pack, cards, setTiers }: ServerMarkup): BoosterState {
   const bank = bankFrom(bankData)
-  return start({
+  const now = performance.now()
+  const fresh = start({
     bank,
     reserve,
     held,
@@ -23,8 +24,9 @@ export function startingState({ bank: bankData, reserve, held, pack, cards, setT
     openedTokens: loadOpened(),
     opened: openedFrom({ pack, cards, setTiers, bank }),
     layout: readLayout(),
-    now: performance.now(),
+    now,
     celebrationRemembered: celebrationRemembered(),
     preview: document.documentElement.hasAttribute("data-turbo-preview"),
   })
+  return handRestored(fresh, held, rememberedPack(), now)
 }

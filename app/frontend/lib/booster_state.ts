@@ -10,6 +10,7 @@ import {
   type HeldCapsules,
 } from "./booster_types"
 import { NO_MARKS } from "./opening_timings"
+import type { OpeningAnswer } from "./opening"
 import { celebrationResults, restoredCelebration, type CelebrationResult } from "./celebration"
 
 export function start({
@@ -78,22 +79,28 @@ export function start({
     marketMoves: {},
   }
   if (!opened) return fresh
-  const revealed = opened.cards.map(() => true)
   const celebration = restoredCelebration(opened.setTiers, celebrationRemembered)
   return {
-    ...fresh,
-    phase: "dealt",
-    status: "complete",
-    answer: opened,
-    revealed,
-    revealedAt: opened.cards.map(() => now - REVEAL_GUARD),
-    stored: storedAfterRebuild(revealed, [], layout),
-    dealt: true,
-    headShown: true,
-    canisterAway: true,
+    ...shownHand(fresh, opened, now),
     celebration,
     celebrationStill: celebration !== null,
     celebrationAnnounced: celebration !== null,
+  }
+}
+
+export function shownHand(state: BoosterState, answer: OpeningAnswer, now: number): BoosterState {
+  const revealed = answer.cards.map(() => true)
+  return {
+    ...state,
+    phase: "dealt",
+    status: "complete",
+    answer,
+    revealed,
+    revealedAt: answer.cards.map(() => now - REVEAL_GUARD),
+    stored: storedAfterRebuild(revealed, [], state.layout),
+    dealt: true,
+    headShown: true,
+    canisterAway: true,
   }
 }
 
