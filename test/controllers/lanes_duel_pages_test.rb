@@ -434,7 +434,7 @@ class LanesDuelPagesTest < ActionDispatch::IntegrationTest
     duel = won_duel
     watched(duel)
     ana = accounts_players(:administrator)
-    befriend(@lea, ana)
+    befriend_online(@lea, ana)
     deck_of(ana, name: "Ana deck")
     go_online(ana)
     other = Game::ChallengeFriend.new.call(player: @lea, friend_token: ana.token).value!

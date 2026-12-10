@@ -15,7 +15,7 @@ class Game::DuelRulesEntryTest < ActiveSupport::TestCase
     @hugo = accounts_players(:moderator)
     shooting_deck(@lea)
     shooting_deck(@hugo)
-    befriend(@lea, @hugo)
+    befriend_online(@lea, @hugo)
   end
 
   def with_current(version)

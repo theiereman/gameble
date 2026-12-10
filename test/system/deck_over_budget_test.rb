@@ -12,7 +12,7 @@ class DeckOverBudgetTest < ApplicationSystemTestCase
     @player = accounts_players(:player)
     @friend = accounts_players(:moderator)
     @friend.update!(persona_name: "Hugo")
-    befriend(@player, @friend)
+    befriend_online(@player, @friend)
     @cards = ranked_cards(@player, 10, titles: Array.new(10) { format("Game %02d", it + 1) })
     @deck = Game::CreateDeck.new.call(player: @player, name: "Vieux briscards").value!
     Game::SaveDeck.new.call(player: @player, token: @deck.token, name: @deck.name, places: @cards.first(8) + [ nil ] * (Game::DeckLimits.places - 8)).value!

@@ -11,7 +11,7 @@ class Game::LanesDuelStartTest < ActiveSupport::TestCase
     travel_to Time.zone.now.change(usec: 0)
     @lea = accounts_players(:player)
     @hugo = accounts_players(:moderator)
-    befriend(@lea, @hugo)
+    befriend_online(@lea, @hugo)
   end
 
   def deck_of(player, size, name: "Deck", attack: 3, defence: 2)

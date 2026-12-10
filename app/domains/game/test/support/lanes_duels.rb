@@ -8,7 +8,7 @@ module LanesDuels
   def befriended_with_decks
     @lea = accounts_players(:player)
     @hugo = accounts_players(:moderator)
-    befriend(@lea, @hugo)
+    befriend_online(@lea, @hugo)
     deck_of(@lea, name: "Lea deck")
     deck_of(@hugo, name: "Hugo deck")
     add_a_card_of_each_other_tier(Catalog::PublishedSeason.call)
