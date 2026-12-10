@@ -9,6 +9,14 @@ module LanesHelper
       theirs: lanes_journal_side(:theirs, row.theirs, name), theirs_points: t("duels.lanes.journal.points", points: row.theirs_points))
   end
 
+  def lanes_result_sentence(turn, name)
+    row = turn.row
+    t("duels.lanes.result.turn", number: row.number,
+      mine: lanes_journal_side(:mine, row.mine, name), mine_points: t("duels.lanes.journal.points", points: row.mine_points),
+      theirs: lanes_journal_side(:theirs, row.theirs, name), theirs_points: t("duels.lanes.journal.points", points: row.theirs_points),
+      mine_score: turn.mine_score, theirs_score: turn.theirs_score)
+  end
+
   private
     def lanes_journal_side(side, faces, name)
       return side == :mine ? t("duels.lanes.journal.mine_none") : t("duels.lanes.journal.theirs_none", name:) if faces.empty?

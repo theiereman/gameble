@@ -5086,6 +5086,32 @@ fr:
         reveal: "RÉVÉLER"
         sending: "Envoi…"
         waiting: "Cartes posées, en attente de %{name}"
+      result:
+        busy: "Duel en cours"
+        no_capsule: "Pas de capsule : adversaire retiré du jeu."
+        on_points: "aux points : %{mine} – %{theirs}"
+        outcomes:
+          draw: "Égalité avec %{name}"
+          loss: "Défaite contre %{name}"
+          win: "Victoire contre %{name}"
+        pot:
+          lost: "Mise perdue"
+          quantity: "× %{number}"
+          returned: "Mises rendues"
+          won: "POT GAGNÉ"
+        rematch: "REJOUER"
+        rematch_name: "Rejouer contre %{name}"
+        score_after: "%{mine} – %{theirs}"
+        spoken:
+          draw: "Égalité avec %{name}, %{mine} à %{theirs}"
+          loss: "Défaite contre %{name}, %{mine} à %{theirs}"
+          win: "Victoire contre %{name}, %{mine} à %{theirs}"
+        spoken_points:
+          draw: "Égalité avec %{name} aux points, %{mine} à %{theirs}"
+          loss: "Défaite contre %{name} aux points, %{mine} à %{theirs}"
+          win: "Victoire contre %{name} aux points, %{mine} à %{theirs}"
+        turn: "Tour %{number} : %{mine}, %{mine_points} ; %{theirs}, %{theirs_points} ; score %{mine_score} à %{theirs_score}."
+        turns: "Les tours"
       score:
         over_budget:
           one: "Budget dépassé : il reste %{n} point ce tour."

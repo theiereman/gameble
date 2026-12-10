@@ -12,6 +12,7 @@ class LanesBoard
   def initialize(duel, seat, locale:)
     @duel = duel
     @seat = seat
+    @locale = locale
     @view = Game::LanesSeatView.call(duel, seat, locale:)
   end
 
@@ -24,7 +25,13 @@ class LanesBoard
 
   def ready? = !view.committed.nil?
 
-  def replays = LanesReplay.unseen(view)
+  def replays = @replays ||= LanesReplay.unseen(view)
+
+  def finished? = view.state == :finished
+
+  def result
+    @result ||= LanesResult.new(@duel, @seat, view:, opponent:, journal:, locale: @locale)
+  end
 
   def accepting_cards? = !turn.nil? && !ready?
 

@@ -194,6 +194,64 @@ class LanesDuelTest < ApplicationSystemTestCase
     assert page.evaluate_script("document.documentElement.scrollWidth <= window.innerWidth")
   end
 
+  def played_to_the_last_turn
+    duel = rigged_lanes_duel(challenger: [ 10, 1 ], opponent: [ 1, 3 ])
+    [ 1, 2, 3 ].each do |turn|
+      [ @lea, @hugo ].each do |player|
+        result = Game::PlaceCards.new.call(player:, token: duel.token, turn:, cards: [ { card: turn - 1, lane: turn } ])
+        assert_predicate result, :success?
+      end
+    end
+    [ @lea, @hugo ].each { |player| Game::SeeDuelTurns.new.call(player:, token: duel.token, turn: 3).value! }
+    duel
+  end
+
+  def final_scores = all(".lanes-result__figure").map(&:text)
+
+  test "a duel played to its fourth turn reads its result in both seats and offers a rematch" do
+    duel = played_to_the_last_turn
+    [ @lea, @hugo ].each do |player|
+      seat(player) do
+        open_board(duel, player)
+        resize_to(1440, 1400)
+        assert_selector "turbo-cable-stream-source[channel=DuelSeatChannel][connected]", visible: :all
+      end
+    end
+    go_online(@hugo)
+
+    [ @lea, @hugo ].each do |player|
+      seat(player) do
+        hand_card(3).send_keys(:enter)
+        focused.send_keys(:enter)
+        click_button "REVEAL"
+        assert_selector player == @lea ? ".lanes-player__reveal.button--ready" : "#duel-board[data-result]"
+      end
+      push_streams
+    end
+
+    scores = seat(@lea) do
+      assert_selector "#lanes-result-heading", text: "Win against Hugo", wait: STAGING_WAIT
+      assert_equal "lanes-result-heading", focused.attribute("id")
+      assert_selector ".lanes-result .duel-capsule__link", text: "DUEL CAPSULE WON"
+      assert_selector ".lanes-result__record", text: "You 1 – 0 Hugo"
+      assert_no_selector ".lanes-board__table"
+      assert_empty text_sizes_under_the_smallest
+      assert page.evaluate_script("document.documentElement.scrollWidth <= window.innerWidth")
+      final_scores
+    end
+    seat(@hugo) do
+      assert_selector "#lanes-result-heading", text: "Loss against Lea", wait: STAGING_WAIT
+      assert_equal "lanes-result-heading", focused.attribute("id")
+      assert_equal scores.reverse, final_scores
+    end
+
+    seat(@lea) do
+      find(".lanes-result__rematch button[aria-label='Rematch Hugo']").click
+      assert_current_path duels_path(locale: :en)
+    end
+    assert_not_equal duel.token, Game::PendingChallenge.received(@hugo).token
+  end
+
   def record_the_staging
     execute_script(<<~JS)
       window.staging = []

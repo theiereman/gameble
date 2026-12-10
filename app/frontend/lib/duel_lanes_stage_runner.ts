@@ -94,7 +94,7 @@ class Run {
   private keep(): void {
     const texts = [this.value("mine"), this.value("theirs"), this.one(".lanes-player__pile")!]
     const words = texts.map((element) => element.textContent)
-    const segments = effect.all(this.root, ".lanes-score__segment")
+    const segments = effect.all(this.root, ".lanes-score .lanes-score__segment")
     const lit = segments.map((segment) => segment.classList.contains("is-lit"))
     const first = Number(this.replays[0].dataset.turn)
     const pending = effect.all(this.root, ".lanes-journal__row").filter((row) => Number(row.dataset.turn) >= first)
@@ -256,17 +256,24 @@ class Run {
     const lit = litSegments(this.score.mine - this.score.theirs)
     const halves = { mine: lit.lead, theirs: lit.trail }
     for (const side of SIDES) {
-      effect.all(this.root, `.lanes-score__half--${side} .lanes-score__segment`).forEach((segment, index) => {
-        const on = index < halves[side]
-        if (on && !segment.classList.contains("is-lit"))
-          this.effects.animate(segment, [{ background: "var(--color-text-max)" }, {}], { duration: 80 })
-        segment.classList.toggle("is-lit", on)
-      })
+      effect
+        .all(this.root, `.lanes-score .lanes-score__half--${side} .lanes-score__segment`)
+        .forEach((segment, index) => {
+          const on = index < halves[side]
+          if (on && !segment.classList.contains("is-lit"))
+            this.effects.animate(segment, [{ background: "var(--color-text-max)" }, {}], { duration: 80 })
+          segment.classList.toggle("is-lit", on)
+        })
     }
   }
 }
 
-export function stageReplays(root: HTMLElement, replays: HTMLTemplateElement[], token: string): Staging | null {
+export function stageReplays(
+  root: HTMLElement,
+  replays: HTMLTemplateElement[],
+  token: string,
+  played: () => void,
+): Staging | null {
   const pending = replays.filter((replay) => unwatched(token, Number(replay.dataset.turn)))
   if (pending.length === 0 || document.documentElement.hasAttribute("data-turbo-preview")) return null
   const run = new Run(root, pending)
@@ -282,6 +289,7 @@ export function stageReplays(root: HTMLElement, replays: HTMLTemplateElement[], 
     end()
     const seen = new URLSearchParams({ turn: last.dataset.turn! })
     postForm(last.dataset.seenUrl!, seen, { keepalive: true }).catch(() => {})
+    played()
   })
   return { done, abort: end }
 }

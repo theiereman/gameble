@@ -9,6 +9,7 @@ class LanesDuelPagesTest < ActionDispatch::IntegrationTest
   include LanesDuels
   include Holdings
   include HtmlFixtures
+  include ActionCable::TestHelper
 
   setup do
     befriended_with_decks
@@ -294,15 +295,240 @@ class LanesDuelPagesTest < ActionDispatch::IntegrationTest
     assert_html_fixture "lanes_card_sheet", "#lanes-card-sheet"
   end
 
-  test "a finished lanes duel sends each seat back to the duels screen" do
-    duel = end_duel(duel_of(:lanes))
+  def place(player, duel, turn, card, lane)
+    result = Game::PlaceCards.new.call(player:, token: duel.token, turn:, cards: [ { card:, lane: } ])
+    assert_predicate result, :success?, result.inspect
+  end
+
+  # One card a turn each, in the same lanes, until the fourth turn ends the duel.
+  def play_out(duel)
+    [ 1, 2, 3, 1 ].each.with_index do |lane, index|
+      place(@lea, duel, index + 1, index, lane)
+      place(@hugo, duel, index + 1, index, lane)
+    end
+    Game::DuelByToken.call(duel.token)
+  end
+
+  def won_duel = play_out(started)
+
+  def result_text = css_select(".lanes-result").text.squish
+
+  def final_scores = css_select(".lanes-result__figure").map { it.text.to_i }
+
+  test "a lanes duel won on points reads the outcome, mirrored scores, the capsule, the head-to-head and its turns" do
+    duel = won_duel
+    watched(duel)
+
+    open_board(@lea, duel)
+    mine, theirs = final_scores
+    assert_operator mine, :>, theirs
+    assert_select "#duel-board[data-result=shown]"
+    assert_select ".lanes-board__table, .lanes-player, .lanes-score, .lanes-journal, .lanes-opponent", 0
+    assert_select "h1", "Duel against Hugo"
+    assert_select "#lanes-result-heading[tabindex='-1'] .visually-hidden", "Win against Hugo on points, #{mine} to #{theirs}"
+    assert_select "#lanes-result-heading [aria-hidden]", "Win against Hugo"
+    assert_select ".lanes-result__how", "on points: #{mine} – #{theirs}"
+    assert_select ".lanes-result__bar .lanes-score__half--mine .is-lit", (mine - theirs).clamp(0, 30)
+    assert_select ".lanes-result__bar [data-duel-lanes-target]", 0
+    assert_select ".lanes-result .duel-capsule__link", text: /DUEL CAPSULE WON/
+    assert_select ".lanes-result__record", "You 1 – 0 Hugo"
+    assert_select ".lanes-result .button--beta", 1
+    assert_select "ol.lanes-result__turns li", 4
+    sentences = css_select(".lanes-result__turn .visually-hidden").map(&:text)
+    assert_match(/\ATurn 1: you place .+, \+\d+; Hugo places .+, \+\d+; score \d+ to \d+\.\z/, sentences.first)
+    assert sentences.last.end_with?("score #{mine} to #{theirs}.")
+    assert_equal "#{mine} – #{theirs}", css_select(".lanes-result__after").last.text
+
+    open_board(@hugo, duel)
+    assert_equal [ theirs, mine ], final_scores
+    assert_select "#lanes-result-heading [aria-hidden]", "Loss against Lea"
+    assert_select ".lanes-result .duel-capsule, .lanes-result .duel-capsule-spent, [data-result-flash], [data-result-burst]", 0
+
+    get duel_path(token: duel.token, locale: :fr)
+    assert_select "#lanes-result-heading [aria-hidden]", "Défaite contre Lea"
+    assert_select ".lanes-result__how", "aux points\u202F: #{theirs} – #{mine}"
+  end
+
+  test "a second win of the day says the capsule is already won" do
+    watched(won_duel)
+    duel = won_duel
+    watched(duel)
+
+    open_board(@lea, duel)
+
+    assert_select ".lanes-result .duel-capsule-spent", text: /Duel capsule already won today\./
+  end
+
+  test "equal scores are a draw with no segment lit and no capsule" do
+    duel = play_out(rigged_lanes_duel(challenger: [ 3, 3 ], opponent: [ 3, 3 ]))
+    watched(duel)
+
+    open_board(@lea, duel)
+
+    assert_select "#lanes-result-heading [aria-hidden]", "Draw with Hugo"
+    assert_select ".lanes-result__bar .is-lit, .duel-capsule, .duel-capsule-spent, [data-result-flash]", 0
+  end
+
+  def staked_duel(challenger:, opponent:)
+    duel = trade_challenge
+    accept(duel)
+    duel.reload
+    { challenger:, opponent: }.each do |role, values|
+      rig(duel, role, [ values ] * 8)
+      duel[:"#{role}_draw_order"] = (0...8).to_a
+    end
+    duel.save!
+    play_out(duel).tap { watched(it) }
+  end
+
+  test "a staked win shows the cards received, the loser the cards given" do
+    duel = staked_duel(challenger: [ 10, 3 ], opponent: [ 1, 1 ])
+    given = Catalog::CardViews.call([ catalog_card_seasons(:rare_card_one).id ], locale: :en).values.sole
+
+    open_board(@lea, duel)
+    assert_select ".lanes-pot--won h3", "POT WON"
+    assert_select ".lanes-pot--won .card--s", 1
+    assert_select ".lanes-pot--won [data-result-burst]", 1
+
+    open_board(@hugo, duel)
+    assert_select ".lanes-pot--lost h3", "Stake lost"
+    assert_select ".lanes-pot .card", 0
+    assert_select ".lanes-pot__name", text: /#{Regexp.escape(given.title)}/
+  end
+
+  test "a staked draw returns the stakes" do
+    duel = staked_duel(challenger: [ 3, 3 ], opponent: [ 3, 3 ])
+
+    open_board(@lea, duel)
+
+    assert_select ".lanes-pot--returned h3", "Stakes returned"
+    assert_select ".lanes-pot__card", 0
+  end
+
+  test "a win by removal says why there is no capsule and nothing about points" do
+    duel = started
+    Game::LoseByRemoval.new.call(player: @hugo).value!
+
+    open_board(@lea, duel)
+
+    assert_select ".lanes-result__how", 0
+    assert_select "#lanes-result-heading .visually-hidden", "Win against Hugo, 0 to 0"
+    assert_select ".lanes-result__note", "No capsule: opponent removed from the game."
+    assert_select ".lanes-result__turns", 0
+  end
+
+  test "a live duel's rematch challenges the online friend again" do
+    duel = won_duel
+    watched(duel)
+
+    open_board(@lea, duel)
+    assert_select "form[action='#{duel_challenges_path(locale: :en)}'] input[name=friend_token][value='#{@hugo.token}']"
+    assert_select ".lanes-result__rematch button[aria-label='Rematch Hugo']", "REMATCH"
+
+    post duel_challenges_path(locale: :en), params: { friend_token: @hugo.token, mode: "live" }
+
+    assert_not_equal duel.token, Game::PendingChallenge.received(@hugo).token
+  end
+
+  test "a rematch waits while the player is in another live duel" do
+    duel = won_duel
+    watched(duel)
+    ana = accounts_players(:administrator)
+    befriend(@lea, ana)
+    deck_of(ana, name: "Ana deck")
+    go_online(ana)
+    other = Game::ChallengeFriend.new.call(player: @lea, friend_token: ana.token).value!
+    Game::AcceptChallenge.new.call(player: ana, token: other.token, move_number: other.move_number).value!
+    go_online(@hugo)
+
+    open_board(@lea, duel)
+
+    assert_select ".lanes-result__rematch button[aria-disabled=true][aria-describedby=lanes-rematch-busy]", "REMATCH"
+    assert_select "#lanes-rematch-busy", "Duel in progress"
+  end
+
+  test "a rematch with an offline friend opens the challenge sheet on a deferred duel" do
+    duel = won_duel
+    watched(duel)
+    go_offline(@hugo)
+
+    open_board(@lea, duel)
+    path = duels_path(locale: :en, friend: @hugo.token, days: 1)
+    assert_select ".lanes-result__rematch a[aria-label='Rematch Hugo'][href=?]", path
+
+    get path
+    follow_redirect!
+    assert_select "#challenge-friend-sheet[open] input[name=friend_token][value='#{@hugo.token}'][checked]"
+    assert_select "#challenge-friend-sheet input[name=mode][value=deferred][checked]"
+  end
+
+  test "a deferred duel's rematch keeps its days per turn, even with the friend online" do
+    duel = end_duel(duel_of(:lanes, deferred: true))
+    go_online(@hugo)
+
+    open_board(@lea, duel)
+    path = duels_path(locale: :en, friend: @hugo.token, days: 2)
+    assert_select ".lanes-result__rematch a[href=?]", path
+
+    get path
+    follow_redirect!
+    assert_select "#challenge-friend-sheet input[name=mode][value=deferred][checked]"
+    assert_select "#challenge-friend-sheet input[name=days][value='2'][checked]"
+  end
+
+  test "no rematch once the friendship is gone" do
+    duel = won_duel
+    watched(duel)
+    Game::RemoveFriend.new.call(player: @lea, friend: @hugo).value!
+
+    open_board(@lea, duel)
+
+    assert_select ".lanes-result__rematch", 0
+  end
+
+  test "the last turn unwatched is staged before the result, and listed in the history" do
+    duel = won_duel
+    Game::SeeDuelTurns.new.call(player: @lea, token: duel.token, turn: 3).value!
+
+    open_board(@lea, duel)
+
+    assert_select "#duel-board[data-result=pending]"
+    assert_select "template[data-duel-lanes-target=replay][data-turn='4']", 1
+    assert_select ".lanes-board__table"
+    assert_select ".lanes-result"
+    assert_html_fixture "lanes_board_result", "#duel-board"
+
+    get duels_path(locale: :en)
+    assert_select ".duel-history a[href=?]", duel_path(token: duel.token, locale: :en)
+  end
+
+  test "the job renders each seat its finished board" do
+    duel = won_duel
+    key = duel.seat_of(@hugo).stream_key
+
+    html = capture_broadcasts(DuelStream.name(key, :fr)) { DuelStreamJob.perform_now(duel.id) }.join
+
+    assert_includes html, "Défaite contre Lea"
+    assert_includes html, duels_path(locale: :fr)
+    assert_no_draw_order(html, duel)
+  end
+
+  test "a lapsed lanes challenge still sends each seat back" do
+    duel = end_duel(challenge_of(:lanes))
 
     [ @lea, @hugo ].each do |player|
       visit_as(player, duel_path(token: duel.token, locale: :en))
-
       assert_redirected_to duels_path(locale: :en)
-      assert_no_draw_order(response.body, duel)
     end
+  end
+
+  test "a finished shooting duel keeps its own result" do
+    duel = end_by_absence(duel_of(:shooting))
+
+    visit_as(@lea, duel_path(token: duel.token, locale: :en))
+
+    assert_select "#duel-result"
+    assert_select ".lanes-result", 0
   end
 
   test "a challenged lanes duel opens on its challenge for each seat" do

@@ -82,6 +82,12 @@ module LanesDuels
     Game::Duel.find(duel.id)
   end
 
+  def end_by_absence(duel)
+    end_duel(duel)
+    Game::Duel.where(id: duel.id).update_all(ending: "absence")
+    Game::Duel.find(duel.id)
+  end
+
   def assert_no_draw_order(text, duel)
     assert_no_match(/draw_?order/i, text)
     %i[challenger opponent].map { duel.reload.draw_order(it) }.reject(&:empty?).each do |order|

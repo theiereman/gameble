@@ -1,6 +1,6 @@
 <%# locals: (sheet:, waiting: nil) %>
 <% picked = sheet.picked_friend %>
-<% live = picked.nil? || sheet.reachable?(picked) %>
+<% live = !sheet.days && (picked.nil? || sheet.reachable?(picked)) %>
 <div class="duel-practice">
   <% if sheet.ready? %>
     <%= tag.a(t("duels.challenge.button"), **bottom_sheet_opener("challenge-friend-sheet"), class: "button button--primary") %>
@@ -25,7 +25,7 @@
             </ul>
           </fieldset>
           <%= render("duels/challenge_decks", sheet:) %>
-          <%= render "duels/challenge_days", live_allowed: true, live_checked: live %>
+          <%= render "duels/challenge_days", live_allowed: true, live_checked: live, days: sheet.days || 1 %>
           <%= render ButtonComponent.new(type: :submit) do %><%= t("duels.challenge.send") %><% end %>
         <% end %>
       </div>

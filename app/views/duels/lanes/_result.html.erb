@@ -1,0 +1,48 @@
+<%# locals: (result:, name:) %>
+<% figures = { name:, mine: result.score, theirs: result.opponent_score } %>
+<%= tag.section class: "lanes-result", data: { lanes_result: true, outcome: result.outcome }, aria: { labelledby: "lanes-result-heading" } do %>
+  <h2 id="lanes-result-heading" class="lanes-result__heading" tabindex="-1">
+    <span class="visually-hidden"><%= t("duels.lanes.result.#{result.on_points? ? "spoken_points" : "spoken"}.#{result.outcome}", **figures) %></span>
+    <span aria-hidden="true"><%= t("duels.lanes.result.outcomes.#{result.outcome}", name:) %></span>
+  </h2>
+  <% if result.on_points? %>
+    <p class="lanes-result__how" aria-hidden="true"><%= t("duels.lanes.result.on_points", **figures.except(:name)) %></p>
+  <% end %>
+  <div class="lanes-result__scores" aria-hidden="true">
+    <p class="lanes-result__side lanes-result__side--mine">
+      <span class="lanes-result__who"><%= t("duels.lanes.score.you") %></span>
+      <span class="lanes-result__figure"><%= result.score %></span>
+    </p>
+    <span class="lanes-result__dash">–</span>
+    <p class="lanes-result__side lanes-result__side--theirs">
+      <span class="lanes-result__who"><%= name %></span>
+      <span class="lanes-result__figure"><%= result.opponent_score %></span>
+    </p>
+    <%= render "duels/lanes/widest_margin" %>
+    <% if result.won? %><%= render "duels/lanes/burst" %><% end %>
+  </div>
+  <div class="lanes-result__bar" aria-hidden="true">
+    <%= render "duels/lanes/score_track", lead: (result.score - result.opponent_score).clamp(0, LanesBoard::SCORE_SEGMENTS),
+          trail: (result.opponent_score - result.score).clamp(0, LanesBoard::SCORE_SEGMENTS), targets: false %>
+  </div>
+  <% if result.pot %><%= render "duels/lanes/pot", pot: result.pot %><% end %>
+  <% if result.capsule %>
+    <%= render "duels/capsule", capsule: result.capsule %>
+  <% elsif result.capsule_lost_to_removal? %>
+    <p class="lanes-result__note"><%= t("duels.lanes.result.no_capsule") %></p>
+  <% end %>
+  <% if result.head_to_head %>
+    <p class="lanes-result__record"><%= head_to_head_line(result.head_to_head, result.opponent) %></p>
+  <% end %>
+  <% if result.rematch %><%= render "duels/lanes/rematch", result:, name: %><% end %>
+  <% if result.turns.any? %>
+    <h3 id="lanes-result-turns" class="kicker"><%= t("duels.lanes.result.turns") %></h3>
+    <ol class="lanes-result__turns" aria-labelledby="lanes-result-turns">
+      <% result.turns.each do |turn| %>
+        <%= render "duels/lanes/result_turn", turn:, name: %>
+      <% end %>
+    </ol>
+  <% end %>
+  <%= render "duels/feedback_link" %>
+  <% if result.won? %><span class="lanes-stage__flash" data-result-flash aria-hidden="true" hidden></span><% end %>
+<% end %>

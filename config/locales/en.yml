@@ -2288,6 +2288,32 @@ en:
         reveal: REVEAL
         sending: Sending…
         waiting: "Cards placed, waiting for %{name}"
+      result:
+        busy: Duel in progress
+        no_capsule: "No capsule: opponent removed from the game."
+        on_points: "on points: %{mine} – %{theirs}"
+        outcomes:
+          draw: "Draw with %{name}"
+          loss: "Loss against %{name}"
+          win: "Win against %{name}"
+        pot:
+          lost: Stake lost
+          quantity: "× %{number}"
+          returned: Stakes returned
+          won: POT WON
+        rematch: REMATCH
+        rematch_name: "Rematch %{name}"
+        score_after: "%{mine} – %{theirs}"
+        spoken:
+          draw: "Draw with %{name}, %{mine} to %{theirs}"
+          loss: "Loss against %{name}, %{mine} to %{theirs}"
+          win: "Win against %{name}, %{mine} to %{theirs}"
+        spoken_points:
+          draw: "Draw with %{name} on points, %{mine} to %{theirs}"
+          loss: "Loss against %{name} on points, %{mine} to %{theirs}"
+          win: "Win against %{name} on points, %{mine} to %{theirs}"
+        turn: "Turn %{number}: %{mine}, %{mine_points}; %{theirs}, %{theirs_points}; score %{mine_score} to %{theirs_score}."
+        turns: The turns
       score:
         over_budget:
           one: "Over budget: %{n} point left this turn."

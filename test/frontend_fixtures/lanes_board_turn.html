@@ -4,9 +4,9 @@
     <span class="beta-tag">BETA</span>
       <p class="lanes-board__turn">Turn 2 / 4</p>
   </header>
-  <section class="panel panel--compact lanes-opponent" aria-labelledby="lanes-opponent-title">
-    <h2 id="lanes-opponent-title" class="lanes-opponent__title kicker">Hugo's hand</h2>
-    <ul class="lanes-opponent__cards" aria-labelledby="lanes-opponent-title" data-opponent-hand="">
+    <section class="panel panel--compact lanes-opponent" aria-labelledby="lanes-opponent-title">
+      <h2 id="lanes-opponent-title" class="lanes-opponent__title kicker">Hugo's hand</h2>
+      <ul class="lanes-opponent__cards" aria-labelledby="lanes-opponent-title" data-opponent-hand="">
     <li>
       <button type="button" class="lanes-opponent__card" aria-label="Seed 1, ATK 4, DEF 6, cost 8" data-card-key="theirs:1" data-focus-key="card:theirs:1" data-action="duel-lanes#showCard">
         <img class="lanes-thumb" src="https://images.example.test/board-3-1.jpg" alt="" width="28" height="42" loading="lazy" decoding="async">
@@ -42,10 +42,10 @@
 </ul>
 
 </section>
-  <div class="lanes-board__main">
-    <div class="lanes-board__field">
-      <div class="lanes-board__table">
-          <div class="lanes-lane" role="group" aria-label="Left lane: you +3, Hugo 0 this turn" data-duel-lanes-target="lane" data-lane="1" data-count="3" data-mine-attack="3" data-mine-defence="6" data-theirs-attack="0" data-theirs-defence="0" data-name-template="Left lane: you %mine%, Hugo %theirs% this turn">
+    <div class="lanes-board__main">
+      <div class="lanes-board__field">
+        <div class="lanes-board__table">
+            <div class="lanes-lane" role="group" aria-label="Left lane: you +3, Hugo 0 this turn" data-duel-lanes-target="lane" data-lane="1" data-count="3" data-mine-attack="3" data-mine-defence="6" data-theirs-attack="0" data-theirs-defence="0" data-name-template="Left lane: you %mine%, Hugo %theirs% this turn">
   <div class="lanes-lane__side lanes-lane__side--theirs" data-duel-lanes-target="side" data-action="keydown-&gt;duel-lanes#arrows">
   </div>
   <p class="lanes-lane__figure lanes-lane__figure--ahead" data-duel-lanes-figure="">+3</p>
@@ -164,7 +164,7 @@
 </button></span>
   </div>
 </div>
-          <div class="lanes-lane" role="group" aria-label="Centre lane: you 0, Hugo +4 this turn" data-duel-lanes-target="lane" data-lane="2" data-count="0" data-mine-attack="0" data-mine-defence="0" data-theirs-attack="4" data-theirs-defence="6" data-name-template="Centre lane: you %mine%, Hugo %theirs% this turn">
+            <div class="lanes-lane" role="group" aria-label="Centre lane: you 0, Hugo +4 this turn" data-duel-lanes-target="lane" data-lane="2" data-count="0" data-mine-attack="0" data-mine-defence="0" data-theirs-attack="4" data-theirs-defence="6" data-name-template="Centre lane: you %mine%, Hugo %theirs% this turn">
   <div class="lanes-lane__side lanes-lane__side--theirs" data-duel-lanes-target="side" data-action="keydown-&gt;duel-lanes#arrows">
       <span class="lanes-card">
   <button type="button" class="lanes-card__button" aria-label="Seed 0, ATK 4, DEF 6" data-card-key="theirs:0" data-focus-key="card:theirs:0" data-action="duel-lanes#showCard">
@@ -209,7 +209,7 @@
   <div class="lanes-lane__side lanes-lane__side--mine" data-duel-lanes-target="side mine" data-action="keydown-&gt;duel-lanes#arrows">
   </div>
 </div>
-          <div class="lanes-lane" role="group" aria-label="Right lane: you 0, Hugo 0 this turn" data-duel-lanes-target="lane" data-lane="3" data-count="0" data-mine-attack="0" data-mine-defence="0" data-theirs-attack="0" data-theirs-defence="0" data-name-template="Right lane: you %mine%, Hugo %theirs% this turn">
+            <div class="lanes-lane" role="group" aria-label="Right lane: you 0, Hugo 0 this turn" data-duel-lanes-target="lane" data-lane="3" data-count="0" data-mine-attack="0" data-mine-defence="0" data-theirs-attack="0" data-theirs-defence="0" data-name-template="Right lane: you %mine%, Hugo %theirs% this turn">
   <div class="lanes-lane__side lanes-lane__side--theirs" data-duel-lanes-target="side" data-action="keydown-&gt;duel-lanes#arrows">
   </div>
   <p class="lanes-lane__figure lanes-lane__figure--even" data-duel-lanes-figure="">0</p>
@@ -217,28 +217,29 @@
   <div class="lanes-lane__side lanes-lane__side--mine" data-duel-lanes-target="side mine" data-action="keydown-&gt;duel-lanes#arrows">
   </div>
 </div>
-      </div>
-        <div class="lanes-board__targets" role="toolbar" aria-label="Lanes" hidden="" data-duel-lanes-target="targets" data-action="keydown-&gt;duel-lanes#arrows">
+        </div>
+          <div class="lanes-board__targets" role="toolbar" aria-label="Lanes" hidden="" data-duel-lanes-target="targets" data-action="keydown-&gt;duel-lanes#arrows">
     <button type="button" class="lanes-board__target" tabindex="-1" aria-label="Left lane, full" data-duel-lanes-target="target" data-lane="1" data-focus-key="lane:1" data-action="duel-lanes#placeAt focus-&gt;duel-lanes#aim blur-&gt;duel-lanes#unaim" data-full-name="Left lane, full" data-name-template="Place %title%, left lane: you %mine%, Hugo %theirs% this turn, before Hugo's cards"></button>
     <button type="button" class="lanes-board__target" tabindex="-1" aria-label="Centre lane, full" data-duel-lanes-target="target" data-lane="2" data-focus-key="lane:2" data-action="duel-lanes#placeAt focus-&gt;duel-lanes#aim blur-&gt;duel-lanes#unaim" data-full-name="Centre lane, full" data-name-template="Place %title%, centre lane: you %mine%, Hugo %theirs% this turn, before Hugo's cards"></button>
     <button type="button" class="lanes-board__target" tabindex="-1" aria-label="Right lane, full" data-duel-lanes-target="target" data-lane="3" data-focus-key="lane:3" data-action="duel-lanes#placeAt focus-&gt;duel-lanes#aim blur-&gt;duel-lanes#unaim" data-full-name="Right lane, full" data-name-template="Place %title%, right lane: you %mine%, Hugo %theirs% this turn, before Hugo's cards"></button>
 </div>
 
-    </div>
-    <div class="lanes-score">
+      </div>
+      <div class="lanes-score">
   <p class="lanes-score__side lanes-score__side--theirs">
     <span class="lanes-score__name">Hugo</span>
     <span class="lanes-score__value">4</span>
   </p>
   <div class="lanes-score__track" aria-hidden="true">
-    <span class="lanes-score__half lanes-score__half--theirs">
-      <span class="lanes-score__segment is-lit" data-duel-lanes-target="trail"></span><span class="lanes-score__segment" data-duel-lanes-target="trail"></span><span class="lanes-score__segment" data-duel-lanes-target="trail"></span><span class="lanes-score__segment" data-duel-lanes-target="trail"></span><span class="lanes-score__segment" data-duel-lanes-target="trail"></span><span class="lanes-score__segment" data-duel-lanes-target="trail"></span><span class="lanes-score__segment" data-duel-lanes-target="trail"></span><span class="lanes-score__segment" data-duel-lanes-target="trail"></span><span class="lanes-score__segment" data-duel-lanes-target="trail"></span><span class="lanes-score__segment" data-duel-lanes-target="trail"></span><span class="lanes-score__segment" data-duel-lanes-target="trail"></span><span class="lanes-score__segment" data-duel-lanes-target="trail"></span><span class="lanes-score__segment" data-duel-lanes-target="trail"></span><span class="lanes-score__segment" data-duel-lanes-target="trail"></span><span class="lanes-score__segment" data-duel-lanes-target="trail"></span><span class="lanes-score__segment" data-duel-lanes-target="trail"></span><span class="lanes-score__segment" data-duel-lanes-target="trail"></span><span class="lanes-score__segment" data-duel-lanes-target="trail"></span><span class="lanes-score__segment" data-duel-lanes-target="trail"></span><span class="lanes-score__segment" data-duel-lanes-target="trail"></span><span class="lanes-score__segment" data-duel-lanes-target="trail"></span><span class="lanes-score__segment" data-duel-lanes-target="trail"></span><span class="lanes-score__segment" data-duel-lanes-target="trail"></span><span class="lanes-score__segment" data-duel-lanes-target="trail"></span><span class="lanes-score__segment" data-duel-lanes-target="trail"></span><span class="lanes-score__segment" data-duel-lanes-target="trail"></span><span class="lanes-score__segment" data-duel-lanes-target="trail"></span><span class="lanes-score__segment" data-duel-lanes-target="trail"></span><span class="lanes-score__segment" data-duel-lanes-target="trail"></span><span class="lanes-score__segment" data-duel-lanes-target="trail"></span>
-    </span>
-    <span class="lanes-score__centre"></span>
-    <span class="lanes-score__half lanes-score__half--mine">
-      <span class="lanes-score__segment" data-duel-lanes-target="lead"></span><span class="lanes-score__segment" data-duel-lanes-target="lead"></span><span class="lanes-score__segment" data-duel-lanes-target="lead"></span><span class="lanes-score__segment" data-duel-lanes-target="lead"></span><span class="lanes-score__segment" data-duel-lanes-target="lead"></span><span class="lanes-score__segment" data-duel-lanes-target="lead"></span><span class="lanes-score__segment" data-duel-lanes-target="lead"></span><span class="lanes-score__segment" data-duel-lanes-target="lead"></span><span class="lanes-score__segment" data-duel-lanes-target="lead"></span><span class="lanes-score__segment" data-duel-lanes-target="lead"></span><span class="lanes-score__segment" data-duel-lanes-target="lead"></span><span class="lanes-score__segment" data-duel-lanes-target="lead"></span><span class="lanes-score__segment" data-duel-lanes-target="lead"></span><span class="lanes-score__segment" data-duel-lanes-target="lead"></span><span class="lanes-score__segment" data-duel-lanes-target="lead"></span><span class="lanes-score__segment" data-duel-lanes-target="lead"></span><span class="lanes-score__segment" data-duel-lanes-target="lead"></span><span class="lanes-score__segment" data-duel-lanes-target="lead"></span><span class="lanes-score__segment" data-duel-lanes-target="lead"></span><span class="lanes-score__segment" data-duel-lanes-target="lead"></span><span class="lanes-score__segment" data-duel-lanes-target="lead"></span><span class="lanes-score__segment" data-duel-lanes-target="lead"></span><span class="lanes-score__segment" data-duel-lanes-target="lead"></span><span class="lanes-score__segment" data-duel-lanes-target="lead"></span><span class="lanes-score__segment" data-duel-lanes-target="lead"></span><span class="lanes-score__segment" data-duel-lanes-target="lead"></span><span class="lanes-score__segment" data-duel-lanes-target="lead"></span><span class="lanes-score__segment" data-duel-lanes-target="lead"></span><span class="lanes-score__segment" data-duel-lanes-target="lead"></span><span class="lanes-score__segment" data-duel-lanes-target="lead"></span>
-    </span>
-  </div>
+  <span class="lanes-score__half lanes-score__half--theirs">
+    <span class="lanes-score__segment is-lit" data-duel-lanes-target="trail"></span><span class="lanes-score__segment" data-duel-lanes-target="trail"></span><span class="lanes-score__segment" data-duel-lanes-target="trail"></span><span class="lanes-score__segment" data-duel-lanes-target="trail"></span><span class="lanes-score__segment" data-duel-lanes-target="trail"></span><span class="lanes-score__segment" data-duel-lanes-target="trail"></span><span class="lanes-score__segment" data-duel-lanes-target="trail"></span><span class="lanes-score__segment" data-duel-lanes-target="trail"></span><span class="lanes-score__segment" data-duel-lanes-target="trail"></span><span class="lanes-score__segment" data-duel-lanes-target="trail"></span><span class="lanes-score__segment" data-duel-lanes-target="trail"></span><span class="lanes-score__segment" data-duel-lanes-target="trail"></span><span class="lanes-score__segment" data-duel-lanes-target="trail"></span><span class="lanes-score__segment" data-duel-lanes-target="trail"></span><span class="lanes-score__segment" data-duel-lanes-target="trail"></span><span class="lanes-score__segment" data-duel-lanes-target="trail"></span><span class="lanes-score__segment" data-duel-lanes-target="trail"></span><span class="lanes-score__segment" data-duel-lanes-target="trail"></span><span class="lanes-score__segment" data-duel-lanes-target="trail"></span><span class="lanes-score__segment" data-duel-lanes-target="trail"></span><span class="lanes-score__segment" data-duel-lanes-target="trail"></span><span class="lanes-score__segment" data-duel-lanes-target="trail"></span><span class="lanes-score__segment" data-duel-lanes-target="trail"></span><span class="lanes-score__segment" data-duel-lanes-target="trail"></span><span class="lanes-score__segment" data-duel-lanes-target="trail"></span><span class="lanes-score__segment" data-duel-lanes-target="trail"></span><span class="lanes-score__segment" data-duel-lanes-target="trail"></span><span class="lanes-score__segment" data-duel-lanes-target="trail"></span><span class="lanes-score__segment" data-duel-lanes-target="trail"></span><span class="lanes-score__segment" data-duel-lanes-target="trail"></span>
+  </span>
+  <span class="lanes-score__centre"></span>
+  <span class="lanes-score__half lanes-score__half--mine">
+    <span class="lanes-score__segment" data-duel-lanes-target="lead"></span><span class="lanes-score__segment" data-duel-lanes-target="lead"></span><span class="lanes-score__segment" data-duel-lanes-target="lead"></span><span class="lanes-score__segment" data-duel-lanes-target="lead"></span><span class="lanes-score__segment" data-duel-lanes-target="lead"></span><span class="lanes-score__segment" data-duel-lanes-target="lead"></span><span class="lanes-score__segment" data-duel-lanes-target="lead"></span><span class="lanes-score__segment" data-duel-lanes-target="lead"></span><span class="lanes-score__segment" data-duel-lanes-target="lead"></span><span class="lanes-score__segment" data-duel-lanes-target="lead"></span><span class="lanes-score__segment" data-duel-lanes-target="lead"></span><span class="lanes-score__segment" data-duel-lanes-target="lead"></span><span class="lanes-score__segment" data-duel-lanes-target="lead"></span><span class="lanes-score__segment" data-duel-lanes-target="lead"></span><span class="lanes-score__segment" data-duel-lanes-target="lead"></span><span class="lanes-score__segment" data-duel-lanes-target="lead"></span><span class="lanes-score__segment" data-duel-lanes-target="lead"></span><span class="lanes-score__segment" data-duel-lanes-target="lead"></span><span class="lanes-score__segment" data-duel-lanes-target="lead"></span><span class="lanes-score__segment" data-duel-lanes-target="lead"></span><span class="lanes-score__segment" data-duel-lanes-target="lead"></span><span class="lanes-score__segment" data-duel-lanes-target="lead"></span><span class="lanes-score__segment" data-duel-lanes-target="lead"></span><span class="lanes-score__segment" data-duel-lanes-target="lead"></span><span class="lanes-score__segment" data-duel-lanes-target="lead"></span><span class="lanes-score__segment" data-duel-lanes-target="lead"></span><span class="lanes-score__segment" data-duel-lanes-target="lead"></span><span class="lanes-score__segment" data-duel-lanes-target="lead"></span><span class="lanes-score__segment" data-duel-lanes-target="lead"></span><span class="lanes-score__segment" data-duel-lanes-target="lead"></span>
+  </span>
+</div>
+
   <p class="lanes-score__side lanes-score__side--mine">
     <span class="lanes-score__value">3</span>
     <span class="lanes-score__name">You</span>
@@ -246,7 +247,7 @@
   <p class="lanes-score__notice" role="status" data-duel-lanes-target="notice" data-three="Three cards a turn: take a placed card back." data-send-failed="Could not send, try again." data-over-zero="Over budget: %n% points left this turn." data-over-one="Over budget: %n% point left this turn." data-over-other="Over budget: %n% points left this turn."></p>
 </div>
 
-    <div class="lanes-player">
+      <div class="lanes-player">
   <p class="lanes-player__pile">DRAW PILE 1</p>
   <div class="lanes-player__hand" role="toolbar" aria-label="Your hand" data-action="keydown-&gt;duel-lanes#arrows">
     <ul class="lanes-player__cards">
@@ -572,16 +573,16 @@
     </div>
 </div>
 
-      <form hidden="hidden" data-duel-lanes-target="form" action="/en/duels/TOKEN/placements" accept-charset="UTF-8" method="post">
+        <form hidden="hidden" data-duel-lanes-target="form" action="/en/duels/TOKEN/placements" accept-charset="UTF-8" method="post">
   <input type="hidden" name="turn" value="2">
   <template data-duel-lanes-target="field"><input type="hidden" name="cards[][card]"><input type="hidden" name="cards[][lane]"></template>
 </form>
-      <div class="lanes-reticle" aria-hidden="true" hidden="" data-duel-lanes-target="reticle">
-        <span class="lanes-reticle__line"></span>
-        <span class="lanes-reticle__sight"></span>
-      </div>
-  </div>
-  <section class="panel panel--compact lanes-journal" aria-labelledby="lanes-journal-title">
+        <div class="lanes-reticle" aria-hidden="true" hidden="" data-duel-lanes-target="reticle">
+          <span class="lanes-reticle__line"></span>
+          <span class="lanes-reticle__sight"></span>
+        </div>
+    </div>
+    <section class="panel panel--compact lanes-journal" aria-labelledby="lanes-journal-title">
   <div class="lanes-journal__head">
     <span class="lanes-journal__who">YOU</span>
     <h2 id="lanes-journal-title" class="kicker">LOG</h2>
@@ -613,7 +614,7 @@
     </ol>
 </section>
 
-    <template data-duel-lanes-target="details" data-key="mine:0">
+      <template data-duel-lanes-target="details" data-key="mine:0">
   <div class="lanes-details">
     <div class="lanes-details__card"><span class="duel-face">
   <span class="card card--m card--rarity-common">
@@ -661,7 +662,7 @@
   </div>
 </template>
 
-    <template data-duel-lanes-target="details" data-key="mine:1">
+      <template data-duel-lanes-target="details" data-key="mine:1">
   <div class="lanes-details">
     <div class="lanes-details__card"><span class="duel-face">
   <span class="card card--m card--rarity-common">
@@ -709,7 +710,7 @@
   </div>
 </template>
 
-    <template data-duel-lanes-target="details" data-key="mine:2">
+      <template data-duel-lanes-target="details" data-key="mine:2">
   <div class="lanes-details">
     <div class="lanes-details__card"><span class="duel-face">
   <span class="card card--m card--rarity-common">
@@ -757,7 +758,7 @@
   </div>
 </template>
 
-    <template data-duel-lanes-target="details" data-key="theirs:0">
+      <template data-duel-lanes-target="details" data-key="theirs:0">
   <div class="lanes-details">
     <div class="lanes-details__card"><span class="duel-face">
   <span class="card card--m card--rarity-common">
@@ -805,7 +806,7 @@
   </div>
 </template>
 
-    <template data-duel-lanes-target="details" data-key="theirs:1">
+      <template data-duel-lanes-target="details" data-key="theirs:1">
   <div class="lanes-details">
     <div class="lanes-details__card"><span class="duel-face">
   <span class="card card--m card--rarity-common">
@@ -853,7 +854,7 @@
   </div>
 </template>
 
-    <template data-duel-lanes-target="details" data-key="theirs:2">
+      <template data-duel-lanes-target="details" data-key="theirs:2">
   <div class="lanes-details">
     <div class="lanes-details__card"><span class="duel-face">
   <span class="card card--m card--rarity-common">
@@ -901,7 +902,7 @@
   </div>
 </template>
 
-    <template data-duel-lanes-target="details" data-key="theirs:3">
+      <template data-duel-lanes-target="details" data-key="theirs:3">
   <div class="lanes-details">
     <div class="lanes-details__card"><span class="duel-face">
   <span class="card card--m card--rarity-common">
@@ -949,7 +950,7 @@
   </div>
 </template>
 
-    <template data-duel-lanes-target="details" data-key="theirs:4">
+      <template data-duel-lanes-target="details" data-key="theirs:4">
   <div class="lanes-details">
     <div class="lanes-details__card"><span class="duel-face">
   <span class="card card--m card--rarity-common">

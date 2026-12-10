@@ -90,7 +90,7 @@ class LanesDuelSecrecyTest < ActionDispatch::IntegrationTest
 
     html = pushed(@lea, :en)
 
-    assert_includes html, "lanes-score__value"
+    assert_includes html, "lanes-result__figure"
     assert_no_match(/lanes-board__turn|lanes-player__budget|lanes-player__reveal/, html)
   end
 

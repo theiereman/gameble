@@ -5,6 +5,7 @@ import { rememberFocus, restoreFocus } from "../lib/duel_lanes_focus"
 import { awaitAnswer, fillForm } from "../lib/duel_lanes_form"
 import { laneStops, paint, readTurn, rove, shownCards, type LaneBoard } from "../lib/duel_lanes_board"
 import { CardDrag, laneAt, pointReticle } from "../lib/duel_lanes_drag"
+import { focusResult, revealResult } from "../lib/duel_lanes_result"
 import { stageReplays, type Staging } from "../lib/duel_lanes_stage_runner"
 
 type StreamDetail = { newStream: Element; render: (stream: Element) => void | Promise<void> }
@@ -63,6 +64,7 @@ export default class extends Controller<HTMLElement> {
   declare readonly fieldTarget: HTMLTemplateElement
   declare readonly reticleTarget: HTMLElement
   declare readonly noticeTarget: HTMLElement
+  declare readonly hasNoticeTarget: boolean
   declare readonly leadTargets: HTMLElement[]
   declare readonly trailTargets: HTMLElement[]
   declare readonly replayTargets: HTMLTemplateElement[]
@@ -103,8 +105,9 @@ export default class extends Controller<HTMLElement> {
       forgetDraft(this.tokenValue)
     }
     this.refresh()
-    this.staging = stageReplays(this.element, this.replayTargets, this.tokenValue)
+    this.staging = stageReplays(this.element, this.replayTargets, this.tokenValue, () => this.showResult(true))
     restoreFocus(this.element, this.tokenValue, shownCards(this.board()))
+    if (!this.staging) this.showResult(false)
     this.ready = true
     this.syncDetails()
   }
@@ -116,6 +119,7 @@ export default class extends Controller<HTMLElement> {
       templates: () => this.detailsTargets,
       shown: () => shownCards(this.board()),
     })
+    if (this.element.dataset.result === "shown") return focusResult(this.element, sheet)
     if (this.ready) this.syncDetails()
   }
 
@@ -325,8 +329,12 @@ export default class extends Controller<HTMLElement> {
     return true
   }
 
+  private showResult(live: boolean): void {
+    revealResult(this.element, this.hasBottomSheetOutlet ? this.bottomSheetOutlet : null, live)
+  }
+
   private say(sentence: string): void {
-    this.noticeTarget.textContent = sentence
+    if (this.hasNoticeTarget) this.noticeTarget.textContent = sentence
   }
 
   private inert(card: HTMLElement): boolean {

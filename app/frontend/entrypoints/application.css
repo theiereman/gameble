@@ -166,6 +166,7 @@
 @import "../styles/lanes-board-placing.css";
 @import "../styles/lanes-board-impact.css";
 @import "../styles/lanes-board-side.css";
+@import "../styles/lanes-board-result.css";
 @import "../styles/feedback.css";
 @import "../styles/deck-holding.css";
 @import "../styles/live-strip.css";

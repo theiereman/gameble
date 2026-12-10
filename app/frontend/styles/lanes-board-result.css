@@ -1,0 +1,242 @@
+/* ---- The result of a lanes duel, in place of its board once the last turn has been played out. ---- */
+
+.lanes-board[data-result="pending"] > .lanes-result {
+  display: none;
+}
+
+.lanes-board[data-result="shown"] {
+  display: flex;
+  align-items: stretch;
+  max-width: var(--page-width-regular);
+}
+
+.lanes-board[data-result="shown"] > :not(.lanes-board__header, .lanes-result) {
+  display: none;
+}
+
+.lanes-result {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-5);
+  min-width: 0;
+  text-align: center;
+}
+
+.lanes-result :where(h2, h3, p, ol, ul) {
+  margin: 0;
+}
+
+.lanes-result__heading {
+  color: var(--color-text-max);
+  font: var(--font-body-large);
+  overflow-wrap: anywhere;
+}
+
+.lanes-result__heading:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.lanes-result__how,
+.lanes-result__who,
+.lanes-result__after {
+  color: var(--color-muted);
+  font: var(--font-label);
+  letter-spacing: var(--tracking-label);
+}
+
+.lanes-result__scores {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: center;
+  gap: var(--space-6);
+}
+
+.lanes-result__side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 16ch;
+  overflow-wrap: anywhere;
+}
+
+.lanes-result__figure {
+  font: var(--font-count-large);
+}
+
+.lanes-result__side--mine .lanes-result__figure,
+.lanes-result__played--mine .lanes-result__points {
+  color: var(--color-lanes-mine);
+}
+
+.lanes-result__side--theirs .lanes-result__figure,
+.lanes-result__played--theirs .lanes-result__points {
+  color: var(--color-lanes-theirs);
+}
+
+.lanes-result__dash {
+  color: var(--color-muted);
+  font: var(--font-count-large);
+}
+
+.lanes-result__bar {
+  display: flex;
+  width: 100%;
+  max-width: var(--page-width-reading);
+}
+
+.lanes-result__note {
+  color: var(--color-muted);
+  font: var(--font-body-small);
+}
+
+.lanes-result__record {
+  font: var(--font-body-small);
+}
+
+.lanes-result__rematch {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.lanes-result .button {
+  min-width: var(--space-touch-min);
+  min-height: var(--space-touch-min);
+}
+
+.lanes-result > .duel-capsule,
+.lanes-result > .duel-capsule-spent,
+.lanes-pot {
+  width: 100%;
+  max-width: var(--page-width-reading);
+}
+
+.lanes-pot {
+  position: relative;
+}
+
+.lanes-pot--won {
+  box-shadow: inset 0 0 0 2px var(--color-gold);
+}
+
+.lanes-pot--won .lanes-pot__title {
+  color: var(--color-gold);
+}
+
+.lanes-pot__cards {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-4);
+  padding: var(--space-3) 0 0;
+  list-style: none;
+}
+
+.lanes-pot__card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  font: var(--font-body-small);
+}
+
+.lanes-result__turns {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: 100%;
+  padding: 0;
+  list-style: none;
+}
+
+.lanes-result__turn {
+  display: grid;
+  grid-template-columns: 3ch minmax(0, 1fr) minmax(0, 1fr) 9ch;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--space-touch-min);
+  padding: var(--space-2) var(--space-4);
+  background: var(--color-panel);
+}
+
+.lanes-result__number,
+.lanes-result__points {
+  font: var(--font-number);
+}
+
+.lanes-result__played {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+}
+
+.lanes-result__played--theirs {
+  flex-direction: row-reverse;
+}
+
+.lanes-result__after {
+  text-align: right;
+}
+
+@media (max-width: 719px) {
+  .lanes-result__figure,
+  .lanes-result__dash {
+    font: var(--font-count-large-phone);
+  }
+
+  .lanes-result__turn {
+    grid-template-columns: 3ch minmax(0, 1fr) 9ch;
+  }
+
+  .lanes-result__number,
+  .lanes-result__after {
+    grid-row: 1 / span 2;
+  }
+
+  .lanes-result__played {
+    flex-direction: row;
+    grid-column: 2;
+    justify-content: flex-start;
+  }
+
+  .lanes-result__after {
+    grid-column: 3;
+  }
+}
+
+/* ---- The burst of pixel squares: lime and white for a win, gold for its pot ---- */
+
+.lanes-burst {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 6;
+  pointer-events: none;
+}
+
+.lanes-burst[hidden] {
+  display: none;
+}
+
+.lanes-burst__square {
+  position: absolute;
+  top: -4px;
+  left: -4px;
+  width: 8px;
+  height: 8px;
+  background: var(--color-lanes-mine);
+}
+
+.lanes-burst__square:nth-child(even) {
+  background: var(--color-text-max);
+}
+
+.lanes-burst--pot .lanes-burst__square {
+  background: var(--color-gold);
+}

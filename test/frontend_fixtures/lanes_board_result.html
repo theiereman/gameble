@@ -1,0 +1,1340 @@
+<div id="duel-board" class="lanes-board" data-controller="duel-lanes" data-action="turbo:before-stream-render@document-&gt;duel-lanes#beforeStream keydown@window-&gt;duel-lanes#escape turbo:before-cache@document-&gt;duel-lanes#abortStaging" data-move-number="9" data-duel-lanes-token-value="TOKEN" data-duel-lanes-budget-value="0" data-duel-lanes-spent-value="0" data-duel-lanes-most-cards-value="3" data-duel-lanes-lane-places-value="3" data-duel-lanes-lead-value="76" data-duel-lanes-open-value="false" data-duel-lanes-bottom-sheet-outlet="#lanes-card-sheet" data-result="pending">
+  <header class="lanes-board__header">
+    <h1 id="duel-heading" class="lanes-board__title">Duel against Hugo</h1>
+    <span class="beta-tag">BETA</span>
+  </header>
+    <section class="panel panel--compact lanes-opponent" aria-labelledby="lanes-opponent-title">
+      <h2 id="lanes-opponent-title" class="lanes-opponent__title kicker">Hugo's hand</h2>
+      <ul class="lanes-opponent__cards" aria-labelledby="lanes-opponent-title" data-opponent-hand="">
+    <li>
+      <button type="button" class="lanes-opponent__card" aria-label="Seed 4, ATK 1, DEF 6, cost 5" data-card-key="theirs:4" data-focus-key="card:theirs:4" data-action="duel-lanes#showCard">
+        <img class="lanes-thumb" src="https://images.example.test/board-3-4.jpg" alt="" width="28" height="42" loading="lazy" decoding="async">
+        <span class="lanes-opponent__name">Seed 4</span>
+        <span class="lanes-opponent__figure"><span class="lanes-opponent__label">ATK</span> <span class="lanes-opponent__value">1</span></span>
+        <span class="lanes-opponent__figure"><span class="lanes-opponent__label">DEF</span> <span class="lanes-opponent__value">6</span></span>
+        <span class="lanes-opponent__figure lanes-opponent__figure--cost"><span class="lanes-opponent__label">Cost</span> <span class="lanes-opponent__value">5</span></span>
+</button>    </li>
+    <li>
+      <button type="button" class="lanes-opponent__card" aria-label="Seed 5, ATK 1, DEF 6, cost 5" data-card-key="theirs:5" data-focus-key="card:theirs:5" data-action="duel-lanes#showCard">
+        <img class="lanes-thumb" src="https://images.example.test/board-3-5.jpg" alt="" width="28" height="42" loading="lazy" decoding="async">
+        <span class="lanes-opponent__name">Seed 5</span>
+        <span class="lanes-opponent__figure"><span class="lanes-opponent__label">ATK</span> <span class="lanes-opponent__value">1</span></span>
+        <span class="lanes-opponent__figure"><span class="lanes-opponent__label">DEF</span> <span class="lanes-opponent__value">6</span></span>
+        <span class="lanes-opponent__figure lanes-opponent__figure--cost"><span class="lanes-opponent__label">Cost</span> <span class="lanes-opponent__value">5</span></span>
+</button>    </li>
+    <li>
+      <button type="button" class="lanes-opponent__card" aria-label="Seed 6, ATK 1, DEF 6, cost 5" data-card-key="theirs:6" data-focus-key="card:theirs:6" data-action="duel-lanes#showCard">
+        <img class="lanes-thumb" src="https://images.example.test/board-3-6.jpg" alt="" width="28" height="42" loading="lazy" decoding="async">
+        <span class="lanes-opponent__name">Seed 6</span>
+        <span class="lanes-opponent__figure"><span class="lanes-opponent__label">ATK</span> <span class="lanes-opponent__value">1</span></span>
+        <span class="lanes-opponent__figure"><span class="lanes-opponent__label">DEF</span> <span class="lanes-opponent__value">6</span></span>
+        <span class="lanes-opponent__figure lanes-opponent__figure--cost"><span class="lanes-opponent__label">Cost</span> <span class="lanes-opponent__value">5</span></span>
+</button>    </li>
+    <li>
+      <button type="button" class="lanes-opponent__card" aria-label="Seed 7, ATK 1, DEF 6, cost 5" data-card-key="theirs:7" data-focus-key="card:theirs:7" data-action="duel-lanes#showCard">
+        <img class="lanes-thumb" src="https://images.example.test/board-3-7.jpg" alt="" width="28" height="42" loading="lazy" decoding="async">
+        <span class="lanes-opponent__name">Seed 7</span>
+        <span class="lanes-opponent__figure"><span class="lanes-opponent__label">ATK</span> <span class="lanes-opponent__value">1</span></span>
+        <span class="lanes-opponent__figure"><span class="lanes-opponent__label">DEF</span> <span class="lanes-opponent__value">6</span></span>
+        <span class="lanes-opponent__figure lanes-opponent__figure--cost"><span class="lanes-opponent__label">Cost</span> <span class="lanes-opponent__value">5</span></span>
+</button>    </li>
+</ul>
+
+</section>
+    <div class="lanes-board__main">
+      <div class="lanes-board__field">
+        <div class="lanes-board__table">
+            <div class="lanes-lane" role="group" aria-label="Left lane: you +10, Hugo 0 this turn" data-duel-lanes-target="lane" data-lane="1" data-count="1" data-mine-attack="10" data-mine-defence="2" data-theirs-attack="0" data-theirs-defence="0" data-name-template="Left lane: you %mine%, Hugo %theirs% this turn">
+  <div class="lanes-lane__side lanes-lane__side--theirs" data-duel-lanes-target="side" data-action="keydown-&gt;duel-lanes#arrows">
+  </div>
+  <p class="lanes-lane__figure lanes-lane__figure--ahead" data-duel-lanes-figure="">+10</p>
+  <p class="lanes-lane__full" aria-hidden="true" hidden="" data-duel-lanes-full="">FULL</p>
+  <div class="lanes-lane__side lanes-lane__side--mine" data-duel-lanes-target="side mine" data-action="keydown-&gt;duel-lanes#arrows">
+      <span class="lanes-card">
+  <button type="button" class="lanes-card__button" aria-label="Seed 3, ATK 10, DEF 2" data-card-key="mine:3" data-focus-key="card:mine:3" data-action="duel-lanes#showCard">
+    <span class="duel-face">
+  <span class="card card--grid card--rarity-common">
+  <span class="card__body">
+    <span class="card__band">
+      <span class="card__title">Seed 3</span>
+    </span>
+    <span class="card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/board-2-3.jpg" data-card-art-width-value="72" data-card-art-height-value="74" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112" data-card-art-fluid-value="true">
+      <canvas class="card__canvas" width="72" height="74" aria-hidden="true" data-card-art-target="canvas"></canvas>
+      <span class="card__missing">
+        <svg class="pixel-icon card__missing-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 8" width="20" height="16" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h10v1h-10zM0 1h1v1h-1zM9 1h1v1h-1zM0 2h1v1h-1zM6 2h2v1h-2zM9 2h1v1h-1zM0 3h1v1h-1zM6 3h2v1h-2zM9 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM9 4h1v1h-1zM0 5h1v1h-1zM3 5h3v1h-3zM7 5h1v1h-1zM9 5h1v1h-1zM0 6h1v1h-1zM2 6h8v1h-8zM0 7h10v1h-10z"></path></svg>
+        <span class="card__missing-text">Image unavailable</span>
+      </span>
+        <span class="card__duel">
+          <span class="card__duel-value card__duel-value--attack"><span class="card__duel-label">ATK</span> <span class="card__duel-number">10</span></span>
+            <span class="card__duel-value card__duel-value--defence"><span class="card__duel-label">DEF</span> <span class="card__duel-number">2</span></span>
+        </span>
+    </span>
+    <span class="card__line">
+      <span class="card__year">2000</span>
+    </span>
+    <span class="card__line card__line--rarity">
+      <svg class="pixel-icon card__rarity-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5 5" width="10" height="10" shape-rendering="crispEdges"><path fill="#dfe6ec" d="M1 0h3v1h-3zM0 1h1v1h-1z"></path><path fill="#8f98a0" d="M1 1h4v1h-4zM0 2h5v1h-5zM0 3h4v1h-4z"></path><path fill="#4d5866" d="M4 3h1v1h-1zM1 4h3v1h-3z"></path></svg>
+      <span class="card__rarity">Common</span>
+      <span class="card__number">#4</span>
+    </span>
+  </span>
+    <span class="card__effects" aria-hidden="true">
+      <span class="card__reflection card__reflection--ceiling"></span>
+      <span class="card__reflection card__reflection--strips"></span>
+    </span>
+</span>
+
+</span>
+
+</button></span>
+  </div>
+</div>
+            <div class="lanes-lane" role="group" aria-label="Centre lane: you +10, Hugo 0 this turn" data-duel-lanes-target="lane" data-lane="2" data-count="1" data-mine-attack="10" data-mine-defence="1" data-theirs-attack="0" data-theirs-defence="0" data-name-template="Centre lane: you %mine%, Hugo %theirs% this turn">
+  <div class="lanes-lane__side lanes-lane__side--theirs" data-duel-lanes-target="side" data-action="keydown-&gt;duel-lanes#arrows">
+  </div>
+  <p class="lanes-lane__figure lanes-lane__figure--ahead" data-duel-lanes-figure="">+10</p>
+  <p class="lanes-lane__full" aria-hidden="true" hidden="" data-duel-lanes-full="">FULL</p>
+  <div class="lanes-lane__side lanes-lane__side--mine" data-duel-lanes-target="side mine" data-action="keydown-&gt;duel-lanes#arrows">
+      <span class="lanes-card">
+  <button type="button" class="lanes-card__button" aria-label="Seed 1, ATK 10, DEF 1 of 2" data-card-key="mine:1" data-focus-key="card:mine:1" data-action="duel-lanes#showCard">
+    <span class="duel-face">
+  <span class="card card--grid card--rarity-common">
+  <span class="card__body">
+    <span class="card__band">
+      <span class="card__title">Seed 1</span>
+    </span>
+    <span class="card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/board-2-1.jpg" data-card-art-width-value="72" data-card-art-height-value="74" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112" data-card-art-fluid-value="true">
+      <canvas class="card__canvas" width="72" height="74" aria-hidden="true" data-card-art-target="canvas"></canvas>
+      <span class="card__missing">
+        <svg class="pixel-icon card__missing-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 8" width="20" height="16" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h10v1h-10zM0 1h1v1h-1zM9 1h1v1h-1zM0 2h1v1h-1zM6 2h2v1h-2zM9 2h1v1h-1zM0 3h1v1h-1zM6 3h2v1h-2zM9 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM9 4h1v1h-1zM0 5h1v1h-1zM3 5h3v1h-3zM7 5h1v1h-1zM9 5h1v1h-1zM0 6h1v1h-1zM2 6h8v1h-8zM0 7h10v1h-10z"></path></svg>
+        <span class="card__missing-text">Image unavailable</span>
+      </span>
+        <span class="card__duel">
+          <span class="card__duel-value card__duel-value--attack"><span class="card__duel-label">ATK</span> <span class="card__duel-number">10</span></span>
+            <span class="card__duel-value card__duel-value--defence card__duel-value--worn">
+              <span class="card__duel-label" aria-hidden="true">DEF</span>
+              <span class="card__duel-number" aria-hidden="true"><svg class="pixel-icon card__duel-worn" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5 3" width="10" height="6" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h5v1h-5zM1 1h3v1h-3zM2 2h1v1h-1z"></path></svg>1</span>
+              <span class="visually-hidden">DEF 1 of 2</span>
+            </span>
+        </span>
+    </span>
+    <span class="card__line">
+      <span class="card__year">2000</span>
+    </span>
+    <span class="card__line card__line--rarity">
+      <svg class="pixel-icon card__rarity-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5 5" width="10" height="10" shape-rendering="crispEdges"><path fill="#dfe6ec" d="M1 0h3v1h-3zM0 1h1v1h-1z"></path><path fill="#8f98a0" d="M1 1h4v1h-4zM0 2h5v1h-5zM0 3h4v1h-4z"></path><path fill="#4d5866" d="M4 3h1v1h-1zM1 4h3v1h-3z"></path></svg>
+      <span class="card__rarity">Common</span>
+      <span class="card__number">#2</span>
+    </span>
+  </span>
+    <span class="card__effects" aria-hidden="true">
+      <span class="card__reflection card__reflection--ceiling"></span>
+      <span class="card__reflection card__reflection--strips"></span>
+    </span>
+</span>
+
+</span>
+
+</button></span>
+  </div>
+</div>
+            <div class="lanes-lane" role="group" aria-label="Right lane: you +10, Hugo 0 this turn" data-duel-lanes-target="lane" data-lane="3" data-count="1" data-mine-attack="10" data-mine-defence="1" data-theirs-attack="0" data-theirs-defence="0" data-name-template="Right lane: you %mine%, Hugo %theirs% this turn">
+  <div class="lanes-lane__side lanes-lane__side--theirs" data-duel-lanes-target="side" data-action="keydown-&gt;duel-lanes#arrows">
+  </div>
+  <p class="lanes-lane__figure lanes-lane__figure--ahead" data-duel-lanes-figure="">+10</p>
+  <p class="lanes-lane__full" aria-hidden="true" hidden="" data-duel-lanes-full="">FULL</p>
+  <div class="lanes-lane__side lanes-lane__side--mine" data-duel-lanes-target="side mine" data-action="keydown-&gt;duel-lanes#arrows">
+      <span class="lanes-card">
+  <button type="button" class="lanes-card__button" aria-label="Seed 2, ATK 10, DEF 1 of 2" data-card-key="mine:2" data-focus-key="card:mine:2" data-action="duel-lanes#showCard">
+    <span class="duel-face">
+  <span class="card card--grid card--rarity-common">
+  <span class="card__body">
+    <span class="card__band">
+      <span class="card__title">Seed 2</span>
+    </span>
+    <span class="card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/board-2-2.jpg" data-card-art-width-value="72" data-card-art-height-value="74" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112" data-card-art-fluid-value="true">
+      <canvas class="card__canvas" width="72" height="74" aria-hidden="true" data-card-art-target="canvas"></canvas>
+      <span class="card__missing">
+        <svg class="pixel-icon card__missing-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 8" width="20" height="16" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h10v1h-10zM0 1h1v1h-1zM9 1h1v1h-1zM0 2h1v1h-1zM6 2h2v1h-2zM9 2h1v1h-1zM0 3h1v1h-1zM6 3h2v1h-2zM9 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM9 4h1v1h-1zM0 5h1v1h-1zM3 5h3v1h-3zM7 5h1v1h-1zM9 5h1v1h-1zM0 6h1v1h-1zM2 6h8v1h-8zM0 7h10v1h-10z"></path></svg>
+        <span class="card__missing-text">Image unavailable</span>
+      </span>
+        <span class="card__duel">
+          <span class="card__duel-value card__duel-value--attack"><span class="card__duel-label">ATK</span> <span class="card__duel-number">10</span></span>
+            <span class="card__duel-value card__duel-value--defence card__duel-value--worn">
+              <span class="card__duel-label" aria-hidden="true">DEF</span>
+              <span class="card__duel-number" aria-hidden="true"><svg class="pixel-icon card__duel-worn" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5 3" width="10" height="6" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h5v1h-5zM1 1h3v1h-3zM2 2h1v1h-1z"></path></svg>1</span>
+              <span class="visually-hidden">DEF 1 of 2</span>
+            </span>
+        </span>
+    </span>
+    <span class="card__line">
+      <span class="card__year">2000</span>
+    </span>
+    <span class="card__line card__line--rarity">
+      <svg class="pixel-icon card__rarity-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5 5" width="10" height="10" shape-rendering="crispEdges"><path fill="#dfe6ec" d="M1 0h3v1h-3zM0 1h1v1h-1z"></path><path fill="#8f98a0" d="M1 1h4v1h-4zM0 2h5v1h-5zM0 3h4v1h-4z"></path><path fill="#4d5866" d="M4 3h1v1h-1zM1 4h3v1h-3z"></path></svg>
+      <span class="card__rarity">Common</span>
+      <span class="card__number">#3</span>
+    </span>
+  </span>
+    <span class="card__effects" aria-hidden="true">
+      <span class="card__reflection card__reflection--ceiling"></span>
+      <span class="card__reflection card__reflection--strips"></span>
+    </span>
+</span>
+
+</span>
+
+</button></span>
+  </div>
+</div>
+        </div>
+      </div>
+      <div class="lanes-score">
+  <p class="lanes-score__side lanes-score__side--theirs">
+    <span class="lanes-score__name">Hugo</span>
+    <span class="lanes-score__value">0</span>
+  </p>
+  <div class="lanes-score__track" aria-hidden="true">
+  <span class="lanes-score__half lanes-score__half--theirs">
+    <span class="lanes-score__segment" data-duel-lanes-target="trail"></span><span class="lanes-score__segment" data-duel-lanes-target="trail"></span><span class="lanes-score__segment" data-duel-lanes-target="trail"></span><span class="lanes-score__segment" data-duel-lanes-target="trail"></span><span class="lanes-score__segment" data-duel-lanes-target="trail"></span><span class="lanes-score__segment" data-duel-lanes-target="trail"></span><span class="lanes-score__segment" data-duel-lanes-target="trail"></span><span class="lanes-score__segment" data-duel-lanes-target="trail"></span><span class="lanes-score__segment" data-duel-lanes-target="trail"></span><span class="lanes-score__segment" data-duel-lanes-target="trail"></span><span class="lanes-score__segment" data-duel-lanes-target="trail"></span><span class="lanes-score__segment" data-duel-lanes-target="trail"></span><span class="lanes-score__segment" data-duel-lanes-target="trail"></span><span class="lanes-score__segment" data-duel-lanes-target="trail"></span><span class="lanes-score__segment" data-duel-lanes-target="trail"></span><span class="lanes-score__segment" data-duel-lanes-target="trail"></span><span class="lanes-score__segment" data-duel-lanes-target="trail"></span><span class="lanes-score__segment" data-duel-lanes-target="trail"></span><span class="lanes-score__segment" data-duel-lanes-target="trail"></span><span class="lanes-score__segment" data-duel-lanes-target="trail"></span><span class="lanes-score__segment" data-duel-lanes-target="trail"></span><span class="lanes-score__segment" data-duel-lanes-target="trail"></span><span class="lanes-score__segment" data-duel-lanes-target="trail"></span><span class="lanes-score__segment" data-duel-lanes-target="trail"></span><span class="lanes-score__segment" data-duel-lanes-target="trail"></span><span class="lanes-score__segment" data-duel-lanes-target="trail"></span><span class="lanes-score__segment" data-duel-lanes-target="trail"></span><span class="lanes-score__segment" data-duel-lanes-target="trail"></span><span class="lanes-score__segment" data-duel-lanes-target="trail"></span><span class="lanes-score__segment" data-duel-lanes-target="trail"></span>
+  </span>
+  <span class="lanes-score__centre"></span>
+  <span class="lanes-score__half lanes-score__half--mine">
+    <span class="lanes-score__segment is-lit" data-duel-lanes-target="lead"></span><span class="lanes-score__segment is-lit" data-duel-lanes-target="lead"></span><span class="lanes-score__segment is-lit" data-duel-lanes-target="lead"></span><span class="lanes-score__segment is-lit" data-duel-lanes-target="lead"></span><span class="lanes-score__segment is-lit" data-duel-lanes-target="lead"></span><span class="lanes-score__segment is-lit" data-duel-lanes-target="lead"></span><span class="lanes-score__segment is-lit" data-duel-lanes-target="lead"></span><span class="lanes-score__segment is-lit" data-duel-lanes-target="lead"></span><span class="lanes-score__segment is-lit" data-duel-lanes-target="lead"></span><span class="lanes-score__segment is-lit" data-duel-lanes-target="lead"></span><span class="lanes-score__segment is-lit" data-duel-lanes-target="lead"></span><span class="lanes-score__segment is-lit" data-duel-lanes-target="lead"></span><span class="lanes-score__segment is-lit" data-duel-lanes-target="lead"></span><span class="lanes-score__segment is-lit" data-duel-lanes-target="lead"></span><span class="lanes-score__segment is-lit" data-duel-lanes-target="lead"></span><span class="lanes-score__segment is-lit" data-duel-lanes-target="lead"></span><span class="lanes-score__segment is-lit" data-duel-lanes-target="lead"></span><span class="lanes-score__segment is-lit" data-duel-lanes-target="lead"></span><span class="lanes-score__segment is-lit" data-duel-lanes-target="lead"></span><span class="lanes-score__segment is-lit" data-duel-lanes-target="lead"></span><span class="lanes-score__segment is-lit" data-duel-lanes-target="lead"></span><span class="lanes-score__segment is-lit" data-duel-lanes-target="lead"></span><span class="lanes-score__segment is-lit" data-duel-lanes-target="lead"></span><span class="lanes-score__segment is-lit" data-duel-lanes-target="lead"></span><span class="lanes-score__segment is-lit" data-duel-lanes-target="lead"></span><span class="lanes-score__segment is-lit" data-duel-lanes-target="lead"></span><span class="lanes-score__segment is-lit" data-duel-lanes-target="lead"></span><span class="lanes-score__segment is-lit" data-duel-lanes-target="lead"></span><span class="lanes-score__segment is-lit" data-duel-lanes-target="lead"></span><span class="lanes-score__segment is-lit" data-duel-lanes-target="lead"></span>
+  </span>
+</div>
+
+  <p class="lanes-score__side lanes-score__side--mine">
+    <span class="lanes-score__value">76</span>
+    <span class="lanes-score__name">You</span>
+  </p>
+  <p class="lanes-score__notice" role="status" data-duel-lanes-target="notice" data-three="Three cards a turn: take a placed card back." data-send-failed="Could not send, try again." data-over-zero="Over budget: %n% points left this turn." data-over-one="Over budget: %n% point left this turn." data-over-other="Over budget: %n% points left this turn."></p>
+</div>
+
+      <div class="lanes-player">
+  <p class="lanes-player__pile">Draw pile empty</p>
+  <div class="lanes-player__hand" role="toolbar" aria-label="Your hand" data-action="keydown-&gt;duel-lanes#arrows">
+    <ul class="lanes-player__cards">
+          <li class="lanes-card">
+            <button type="button" class="lanes-card__button" tabindex="0" aria-label="Seed 4, ATK 10, DEF 2, cost 11" aria-disabled="true" data-duel-lanes-target="card" data-index="4" data-attack="10" data-defence="2" data-cost="11" data-title="Seed 4" data-over-budget="over budget" data-focus-key="hand:4" data-action="duel-lanes#pickCard pointerdown-&gt;duel-lanes#press">
+              <span class="duel-face">
+  <span class="card card--grid card--rarity-common">
+  <span class="card__body">
+    <span class="card__band">
+      <span class="card__title">Seed 4</span>
+    </span>
+    <span class="card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/board-2-4.jpg" data-card-art-width-value="72" data-card-art-height-value="74" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112" data-card-art-fluid-value="true">
+      <canvas class="card__canvas" width="72" height="74" aria-hidden="true" data-card-art-target="canvas"></canvas>
+      <span class="card__missing">
+        <svg class="pixel-icon card__missing-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 8" width="20" height="16" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h10v1h-10zM0 1h1v1h-1zM9 1h1v1h-1zM0 2h1v1h-1zM6 2h2v1h-2zM9 2h1v1h-1zM0 3h1v1h-1zM6 3h2v1h-2zM9 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM9 4h1v1h-1zM0 5h1v1h-1zM3 5h3v1h-3zM7 5h1v1h-1zM9 5h1v1h-1zM0 6h1v1h-1zM2 6h8v1h-8zM0 7h10v1h-10z"></path></svg>
+        <span class="card__missing-text">Image unavailable</span>
+      </span>
+        <span class="card__duel">
+          <span class="card__duel-value card__duel-value--attack"><span class="card__duel-label">ATK</span> <span class="card__duel-number">10</span></span>
+            <span class="card__duel-value card__duel-value--defence"><span class="card__duel-label">DEF</span> <span class="card__duel-number">2</span></span>
+        </span>
+    </span>
+    <span class="card__line">
+      <span class="card__year">2000</span>
+    </span>
+    <span class="card__line card__line--rarity">
+      <svg class="pixel-icon card__rarity-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5 5" width="10" height="10" shape-rendering="crispEdges"><path fill="#dfe6ec" d="M1 0h3v1h-3zM0 1h1v1h-1z"></path><path fill="#8f98a0" d="M1 1h4v1h-4zM0 2h5v1h-5zM0 3h4v1h-4z"></path><path fill="#4d5866" d="M4 3h1v1h-1zM1 4h3v1h-3z"></path></svg>
+      <span class="card__rarity">Common</span>
+      <span class="card__number">#5</span>
+    </span>
+  </span>
+    <span class="card__cost"><span class="visually-hidden">Cost </span>11</span>
+    <span class="card__effects" aria-hidden="true">
+      <span class="card__reflection card__reflection--ceiling"></span>
+      <span class="card__reflection card__reflection--strips"></span>
+    </span>
+</span>
+
+</span>
+
+</button>          </li>
+          <li class="lanes-card">
+            <button type="button" class="lanes-card__button" tabindex="-1" aria-label="Seed 5, ATK 10, DEF 2, cost 11" aria-disabled="true" data-duel-lanes-target="card" data-index="5" data-attack="10" data-defence="2" data-cost="11" data-title="Seed 5" data-over-budget="over budget" data-focus-key="hand:5" data-action="duel-lanes#pickCard pointerdown-&gt;duel-lanes#press">
+              <span class="duel-face">
+  <span class="card card--grid card--rarity-common">
+  <span class="card__body">
+    <span class="card__band">
+      <span class="card__title">Seed 5</span>
+    </span>
+    <span class="card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/board-2-5.jpg" data-card-art-width-value="72" data-card-art-height-value="74" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112" data-card-art-fluid-value="true">
+      <canvas class="card__canvas" width="72" height="74" aria-hidden="true" data-card-art-target="canvas"></canvas>
+      <span class="card__missing">
+        <svg class="pixel-icon card__missing-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 8" width="20" height="16" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h10v1h-10zM0 1h1v1h-1zM9 1h1v1h-1zM0 2h1v1h-1zM6 2h2v1h-2zM9 2h1v1h-1zM0 3h1v1h-1zM6 3h2v1h-2zM9 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM9 4h1v1h-1zM0 5h1v1h-1zM3 5h3v1h-3zM7 5h1v1h-1zM9 5h1v1h-1zM0 6h1v1h-1zM2 6h8v1h-8zM0 7h10v1h-10z"></path></svg>
+        <span class="card__missing-text">Image unavailable</span>
+      </span>
+        <span class="card__duel">
+          <span class="card__duel-value card__duel-value--attack"><span class="card__duel-label">ATK</span> <span class="card__duel-number">10</span></span>
+            <span class="card__duel-value card__duel-value--defence"><span class="card__duel-label">DEF</span> <span class="card__duel-number">2</span></span>
+        </span>
+    </span>
+    <span class="card__line">
+      <span class="card__year">2000</span>
+    </span>
+    <span class="card__line card__line--rarity">
+      <svg class="pixel-icon card__rarity-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5 5" width="10" height="10" shape-rendering="crispEdges"><path fill="#dfe6ec" d="M1 0h3v1h-3zM0 1h1v1h-1z"></path><path fill="#8f98a0" d="M1 1h4v1h-4zM0 2h5v1h-5zM0 3h4v1h-4z"></path><path fill="#4d5866" d="M4 3h1v1h-1zM1 4h3v1h-3z"></path></svg>
+      <span class="card__rarity">Common</span>
+      <span class="card__number">#6</span>
+    </span>
+  </span>
+    <span class="card__cost"><span class="visually-hidden">Cost </span>11</span>
+    <span class="card__effects" aria-hidden="true">
+      <span class="card__reflection card__reflection--ceiling"></span>
+      <span class="card__reflection card__reflection--strips"></span>
+    </span>
+</span>
+
+</span>
+
+</button>          </li>
+          <li class="lanes-card">
+            <button type="button" class="lanes-card__button" tabindex="-1" aria-label="Seed 6, ATK 10, DEF 2, cost 11" aria-disabled="true" data-duel-lanes-target="card" data-index="6" data-attack="10" data-defence="2" data-cost="11" data-title="Seed 6" data-over-budget="over budget" data-focus-key="hand:6" data-action="duel-lanes#pickCard pointerdown-&gt;duel-lanes#press">
+              <span class="duel-face">
+  <span class="card card--grid card--rarity-common">
+  <span class="card__body">
+    <span class="card__band">
+      <span class="card__title">Seed 6</span>
+    </span>
+    <span class="card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/board-2-6.jpg" data-card-art-width-value="72" data-card-art-height-value="74" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112" data-card-art-fluid-value="true">
+      <canvas class="card__canvas" width="72" height="74" aria-hidden="true" data-card-art-target="canvas"></canvas>
+      <span class="card__missing">
+        <svg class="pixel-icon card__missing-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 8" width="20" height="16" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h10v1h-10zM0 1h1v1h-1zM9 1h1v1h-1zM0 2h1v1h-1zM6 2h2v1h-2zM9 2h1v1h-1zM0 3h1v1h-1zM6 3h2v1h-2zM9 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM9 4h1v1h-1zM0 5h1v1h-1zM3 5h3v1h-3zM7 5h1v1h-1zM9 5h1v1h-1zM0 6h1v1h-1zM2 6h8v1h-8zM0 7h10v1h-10z"></path></svg>
+        <span class="card__missing-text">Image unavailable</span>
+      </span>
+        <span class="card__duel">
+          <span class="card__duel-value card__duel-value--attack"><span class="card__duel-label">ATK</span> <span class="card__duel-number">10</span></span>
+            <span class="card__duel-value card__duel-value--defence"><span class="card__duel-label">DEF</span> <span class="card__duel-number">2</span></span>
+        </span>
+    </span>
+    <span class="card__line">
+      <span class="card__year">2000</span>
+    </span>
+    <span class="card__line card__line--rarity">
+      <svg class="pixel-icon card__rarity-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5 5" width="10" height="10" shape-rendering="crispEdges"><path fill="#dfe6ec" d="M1 0h3v1h-3zM0 1h1v1h-1z"></path><path fill="#8f98a0" d="M1 1h4v1h-4zM0 2h5v1h-5zM0 3h4v1h-4z"></path><path fill="#4d5866" d="M4 3h1v1h-1zM1 4h3v1h-3z"></path></svg>
+      <span class="card__rarity">Common</span>
+      <span class="card__number">#7</span>
+    </span>
+  </span>
+    <span class="card__cost"><span class="visually-hidden">Cost </span>11</span>
+    <span class="card__effects" aria-hidden="true">
+      <span class="card__reflection card__reflection--ceiling"></span>
+      <span class="card__reflection card__reflection--strips"></span>
+    </span>
+</span>
+
+</span>
+
+</button>          </li>
+          <li class="lanes-card">
+            <button type="button" class="lanes-card__button" tabindex="-1" aria-label="Seed 7, ATK 10, DEF 2, cost 11" aria-disabled="true" data-duel-lanes-target="card" data-index="7" data-attack="10" data-defence="2" data-cost="11" data-title="Seed 7" data-over-budget="over budget" data-focus-key="hand:7" data-action="duel-lanes#pickCard pointerdown-&gt;duel-lanes#press">
+              <span class="duel-face">
+  <span class="card card--grid card--rarity-common">
+  <span class="card__body">
+    <span class="card__band">
+      <span class="card__title">Seed 7</span>
+    </span>
+    <span class="card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/board-2-7.jpg" data-card-art-width-value="72" data-card-art-height-value="74" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112" data-card-art-fluid-value="true">
+      <canvas class="card__canvas" width="72" height="74" aria-hidden="true" data-card-art-target="canvas"></canvas>
+      <span class="card__missing">
+        <svg class="pixel-icon card__missing-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 8" width="20" height="16" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h10v1h-10zM0 1h1v1h-1zM9 1h1v1h-1zM0 2h1v1h-1zM6 2h2v1h-2zM9 2h1v1h-1zM0 3h1v1h-1zM6 3h2v1h-2zM9 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM9 4h1v1h-1zM0 5h1v1h-1zM3 5h3v1h-3zM7 5h1v1h-1zM9 5h1v1h-1zM0 6h1v1h-1zM2 6h8v1h-8zM0 7h10v1h-10z"></path></svg>
+        <span class="card__missing-text">Image unavailable</span>
+      </span>
+        <span class="card__duel">
+          <span class="card__duel-value card__duel-value--attack"><span class="card__duel-label">ATK</span> <span class="card__duel-number">10</span></span>
+            <span class="card__duel-value card__duel-value--defence"><span class="card__duel-label">DEF</span> <span class="card__duel-number">2</span></span>
+        </span>
+    </span>
+    <span class="card__line">
+      <span class="card__year">2000</span>
+    </span>
+    <span class="card__line card__line--rarity">
+      <svg class="pixel-icon card__rarity-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5 5" width="10" height="10" shape-rendering="crispEdges"><path fill="#dfe6ec" d="M1 0h3v1h-3zM0 1h1v1h-1z"></path><path fill="#8f98a0" d="M1 1h4v1h-4zM0 2h5v1h-5zM0 3h4v1h-4z"></path><path fill="#4d5866" d="M4 3h1v1h-1zM1 4h3v1h-3z"></path></svg>
+      <span class="card__rarity">Common</span>
+      <span class="card__number">#8</span>
+    </span>
+  </span>
+    <span class="card__cost"><span class="visually-hidden">Cost </span>11</span>
+    <span class="card__effects" aria-hidden="true">
+      <span class="card__reflection card__reflection--ceiling"></span>
+      <span class="card__reflection card__reflection--strips"></span>
+    </span>
+</span>
+
+</span>
+
+</button>          </li>
+    </ul>
+  </div>
+</div>
+
+    </div>
+    <section class="panel panel--compact lanes-journal" aria-labelledby="lanes-journal-title">
+  <div class="lanes-journal__head">
+    <span class="lanes-journal__who">YOU</span>
+    <h2 id="lanes-journal-title" class="kicker">LOG</h2>
+    <span class="lanes-journal__who lanes-journal__who--theirs">Hugo</span>
+  </div>
+    <ol class="lanes-journal__rows">
+        <li class="lanes-journal__row" data-turn="4">
+          <span class="visually-hidden">Turn 4: you place Seed 3, +34; Hugo places Seed 3, +0.</span>
+          <span class="lanes-journal__cards" aria-hidden="true">
+                <span class="lanes-journal__thumb"></span>
+
+                <span class="lanes-journal__thumb"></span>
+
+                <img class="lanes-journal__thumb" src="https://images.example.test/board-2-3.jpg" alt="" width="20" height="30" loading="lazy" decoding="async">
+
+          </span>
+          <span class="lanes-journal__points lanes-journal__points--mine" aria-hidden="true">+34</span>
+          <span class="lanes-journal__turn" aria-hidden="true">T4</span>
+          <span class="lanes-journal__points lanes-journal__points--theirs" aria-hidden="true">+0</span>
+          <span class="lanes-journal__cards" aria-hidden="true">
+                <img class="lanes-journal__thumb" src="https://images.example.test/board-3-3.jpg" alt="" width="20" height="30" loading="lazy" decoding="async">
+
+                <span class="lanes-journal__thumb"></span>
+
+                <span class="lanes-journal__thumb"></span>
+
+          </span>
+        </li>
+        <li class="lanes-journal__row" data-turn="3">
+          <span class="visually-hidden">Turn 3: you place Seed 2, +24; Hugo places Seed 2, +0.</span>
+          <span class="lanes-journal__cards" aria-hidden="true">
+                <span class="lanes-journal__thumb"></span>
+
+                <span class="lanes-journal__thumb"></span>
+
+                <img class="lanes-journal__thumb" src="https://images.example.test/board-2-2.jpg" alt="" width="20" height="30" loading="lazy" decoding="async">
+
+          </span>
+          <span class="lanes-journal__points lanes-journal__points--mine" aria-hidden="true">+24</span>
+          <span class="lanes-journal__turn" aria-hidden="true">T3</span>
+          <span class="lanes-journal__points lanes-journal__points--theirs" aria-hidden="true">+0</span>
+          <span class="lanes-journal__cards" aria-hidden="true">
+                <img class="lanes-journal__thumb" src="https://images.example.test/board-3-2.jpg" alt="" width="20" height="30" loading="lazy" decoding="async">
+
+                <span class="lanes-journal__thumb"></span>
+
+                <span class="lanes-journal__thumb"></span>
+
+          </span>
+        </li>
+        <li class="lanes-journal__row" data-turn="2">
+          <span class="visually-hidden">Turn 2: you place Seed 1, +14; Hugo places Seed 1, +0.</span>
+          <span class="lanes-journal__cards" aria-hidden="true">
+                <span class="lanes-journal__thumb"></span>
+
+                <span class="lanes-journal__thumb"></span>
+
+                <img class="lanes-journal__thumb" src="https://images.example.test/board-2-1.jpg" alt="" width="20" height="30" loading="lazy" decoding="async">
+
+          </span>
+          <span class="lanes-journal__points lanes-journal__points--mine" aria-hidden="true">+14</span>
+          <span class="lanes-journal__turn" aria-hidden="true">T2</span>
+          <span class="lanes-journal__points lanes-journal__points--theirs" aria-hidden="true">+0</span>
+          <span class="lanes-journal__cards" aria-hidden="true">
+                <img class="lanes-journal__thumb" src="https://images.example.test/board-3-1.jpg" alt="" width="20" height="30" loading="lazy" decoding="async">
+
+                <span class="lanes-journal__thumb"></span>
+
+                <span class="lanes-journal__thumb"></span>
+
+          </span>
+        </li>
+        <li class="lanes-journal__row" data-turn="1">
+          <span class="visually-hidden">Turn 1: you place Seed 0, +4; Hugo places Seed 0, +0.</span>
+          <span class="lanes-journal__cards" aria-hidden="true">
+                <span class="lanes-journal__thumb"></span>
+
+                <span class="lanes-journal__thumb"></span>
+
+                <img class="lanes-journal__thumb" src="https://images.example.test/board-2-0.jpg" alt="" width="20" height="30" loading="lazy" decoding="async">
+
+          </span>
+          <span class="lanes-journal__points lanes-journal__points--mine" aria-hidden="true">+4</span>
+          <span class="lanes-journal__turn" aria-hidden="true">T1</span>
+          <span class="lanes-journal__points lanes-journal__points--theirs" aria-hidden="true">+0</span>
+          <span class="lanes-journal__cards" aria-hidden="true">
+                <img class="lanes-journal__thumb" src="https://images.example.test/board-3-0.jpg" alt="" width="20" height="30" loading="lazy" decoding="async">
+
+                <span class="lanes-journal__thumb"></span>
+
+                <span class="lanes-journal__thumb"></span>
+
+          </span>
+        </li>
+    </ol>
+</section>
+
+      <template data-duel-lanes-target="details" data-key="mine:3">
+  <div class="lanes-details">
+    <div class="lanes-details__card"><span class="duel-face">
+  <span class="card card--m card--rarity-common">
+  <span class="card__body">
+    <span class="card__band">
+      <span class="card__title">Seed 3</span>
+    </span>
+    <span class="card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/board-2-3.jpg" data-card-art-width-value="72" data-card-art-height-value="74" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112">
+      <canvas class="card__canvas" width="72" height="74" aria-hidden="true" data-card-art-target="canvas"></canvas>
+      <span class="card__missing">
+        <svg class="pixel-icon card__missing-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 8" width="20" height="16" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h10v1h-10zM0 1h1v1h-1zM9 1h1v1h-1zM0 2h1v1h-1zM6 2h2v1h-2zM9 2h1v1h-1zM0 3h1v1h-1zM6 3h2v1h-2zM9 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM9 4h1v1h-1zM0 5h1v1h-1zM3 5h3v1h-3zM7 5h1v1h-1zM9 5h1v1h-1zM0 6h1v1h-1zM2 6h8v1h-8zM0 7h10v1h-10z"></path></svg>
+        <span class="card__missing-text">Image unavailable</span>
+      </span>
+        <span class="card__duel">
+          <span class="card__duel-value card__duel-value--attack"><span class="card__duel-label">ATK</span> <span class="card__duel-number">10</span></span>
+            <span class="card__duel-value card__duel-value--defence"><span class="card__duel-label">DEF</span> <span class="card__duel-number">2</span></span>
+        </span>
+    </span>
+    <span class="card__line">
+      <span class="card__year">2000</span>
+    </span>
+    <span class="card__line card__line--rarity">
+      <svg class="pixel-icon card__rarity-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5 5" width="10" height="10" shape-rendering="crispEdges"><path fill="#dfe6ec" d="M1 0h3v1h-3zM0 1h1v1h-1z"></path><path fill="#8f98a0" d="M1 1h4v1h-4zM0 2h5v1h-5zM0 3h4v1h-4z"></path><path fill="#4d5866" d="M4 3h1v1h-1zM1 4h3v1h-3z"></path></svg>
+      <span class="card__rarity">Common</span>
+      <span class="card__number">#4</span>
+    </span>
+  </span>
+    <span class="card__cost"><span class="visually-hidden">Cost </span>11</span>
+    <span class="card__effects" aria-hidden="true">
+      <span class="card__reflection card__reflection--ceiling"></span>
+      <span class="card__reflection card__reflection--strips"></span>
+    </span>
+</span>
+
+</span>
+</div>
+    <p class="lanes-details__title">Seed 3</p>
+    <dl class="lanes-details__figures">
+      <div><dt>ATK</dt><dd>10</dd></div>
+      <div><dt>DEF</dt><dd>2</dd></div>
+      <div><dt>Cost</dt><dd>11</dd></div>
+    </dl>
+      <p class="lanes-details__reviews">1,000 Steam reviews</p>
+        <p class="lanes-details__reviews">80% positive</p>
+  </div>
+</template>
+
+      <template data-duel-lanes-target="details" data-key="mine:1">
+  <div class="lanes-details">
+    <div class="lanes-details__card"><span class="duel-face">
+  <span class="card card--m card--rarity-common">
+  <span class="card__body">
+    <span class="card__band">
+      <span class="card__title">Seed 1</span>
+    </span>
+    <span class="card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/board-2-1.jpg" data-card-art-width-value="72" data-card-art-height-value="74" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112">
+      <canvas class="card__canvas" width="72" height="74" aria-hidden="true" data-card-art-target="canvas"></canvas>
+      <span class="card__missing">
+        <svg class="pixel-icon card__missing-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 8" width="20" height="16" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h10v1h-10zM0 1h1v1h-1zM9 1h1v1h-1zM0 2h1v1h-1zM6 2h2v1h-2zM9 2h1v1h-1zM0 3h1v1h-1zM6 3h2v1h-2zM9 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM9 4h1v1h-1zM0 5h1v1h-1zM3 5h3v1h-3zM7 5h1v1h-1zM9 5h1v1h-1zM0 6h1v1h-1zM2 6h8v1h-8zM0 7h10v1h-10z"></path></svg>
+        <span class="card__missing-text">Image unavailable</span>
+      </span>
+        <span class="card__duel">
+          <span class="card__duel-value card__duel-value--attack"><span class="card__duel-label">ATK</span> <span class="card__duel-number">10</span></span>
+            <span class="card__duel-value card__duel-value--defence card__duel-value--worn">
+              <span class="card__duel-label" aria-hidden="true">DEF</span>
+              <span class="card__duel-number" aria-hidden="true"><svg class="pixel-icon card__duel-worn" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5 3" width="10" height="6" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h5v1h-5zM1 1h3v1h-3zM2 2h1v1h-1z"></path></svg>1</span>
+              <span class="visually-hidden">DEF 1 of 2</span>
+            </span>
+        </span>
+    </span>
+    <span class="card__line">
+      <span class="card__year">2000</span>
+    </span>
+    <span class="card__line card__line--rarity">
+      <svg class="pixel-icon card__rarity-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5 5" width="10" height="10" shape-rendering="crispEdges"><path fill="#dfe6ec" d="M1 0h3v1h-3zM0 1h1v1h-1z"></path><path fill="#8f98a0" d="M1 1h4v1h-4zM0 2h5v1h-5zM0 3h4v1h-4z"></path><path fill="#4d5866" d="M4 3h1v1h-1zM1 4h3v1h-3z"></path></svg>
+      <span class="card__rarity">Common</span>
+      <span class="card__number">#2</span>
+    </span>
+  </span>
+    <span class="card__cost"><span class="visually-hidden">Cost </span>11</span>
+    <span class="card__effects" aria-hidden="true">
+      <span class="card__reflection card__reflection--ceiling"></span>
+      <span class="card__reflection card__reflection--strips"></span>
+    </span>
+</span>
+
+</span>
+</div>
+    <p class="lanes-details__title">Seed 1</p>
+    <dl class="lanes-details__figures">
+      <div><dt>ATK</dt><dd>10</dd></div>
+      <div><dt>DEF</dt><dd>1</dd></div>
+        <div><dt>DEF at the start</dt><dd>2</dd></div>
+      <div><dt>Cost</dt><dd>11</dd></div>
+    </dl>
+      <p class="lanes-details__reviews">1,000 Steam reviews</p>
+        <p class="lanes-details__reviews">80% positive</p>
+  </div>
+</template>
+
+      <template data-duel-lanes-target="details" data-key="mine:2">
+  <div class="lanes-details">
+    <div class="lanes-details__card"><span class="duel-face">
+  <span class="card card--m card--rarity-common">
+  <span class="card__body">
+    <span class="card__band">
+      <span class="card__title">Seed 2</span>
+    </span>
+    <span class="card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/board-2-2.jpg" data-card-art-width-value="72" data-card-art-height-value="74" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112">
+      <canvas class="card__canvas" width="72" height="74" aria-hidden="true" data-card-art-target="canvas"></canvas>
+      <span class="card__missing">
+        <svg class="pixel-icon card__missing-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 8" width="20" height="16" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h10v1h-10zM0 1h1v1h-1zM9 1h1v1h-1zM0 2h1v1h-1zM6 2h2v1h-2zM9 2h1v1h-1zM0 3h1v1h-1zM6 3h2v1h-2zM9 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM9 4h1v1h-1zM0 5h1v1h-1zM3 5h3v1h-3zM7 5h1v1h-1zM9 5h1v1h-1zM0 6h1v1h-1zM2 6h8v1h-8zM0 7h10v1h-10z"></path></svg>
+        <span class="card__missing-text">Image unavailable</span>
+      </span>
+        <span class="card__duel">
+          <span class="card__duel-value card__duel-value--attack"><span class="card__duel-label">ATK</span> <span class="card__duel-number">10</span></span>
+            <span class="card__duel-value card__duel-value--defence card__duel-value--worn">
+              <span class="card__duel-label" aria-hidden="true">DEF</span>
+              <span class="card__duel-number" aria-hidden="true"><svg class="pixel-icon card__duel-worn" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5 3" width="10" height="6" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h5v1h-5zM1 1h3v1h-3zM2 2h1v1h-1z"></path></svg>1</span>
+              <span class="visually-hidden">DEF 1 of 2</span>
+            </span>
+        </span>
+    </span>
+    <span class="card__line">
+      <span class="card__year">2000</span>
+    </span>
+    <span class="card__line card__line--rarity">
+      <svg class="pixel-icon card__rarity-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5 5" width="10" height="10" shape-rendering="crispEdges"><path fill="#dfe6ec" d="M1 0h3v1h-3zM0 1h1v1h-1z"></path><path fill="#8f98a0" d="M1 1h4v1h-4zM0 2h5v1h-5zM0 3h4v1h-4z"></path><path fill="#4d5866" d="M4 3h1v1h-1zM1 4h3v1h-3z"></path></svg>
+      <span class="card__rarity">Common</span>
+      <span class="card__number">#3</span>
+    </span>
+  </span>
+    <span class="card__cost"><span class="visually-hidden">Cost </span>11</span>
+    <span class="card__effects" aria-hidden="true">
+      <span class="card__reflection card__reflection--ceiling"></span>
+      <span class="card__reflection card__reflection--strips"></span>
+    </span>
+</span>
+
+</span>
+</div>
+    <p class="lanes-details__title">Seed 2</p>
+    <dl class="lanes-details__figures">
+      <div><dt>ATK</dt><dd>10</dd></div>
+      <div><dt>DEF</dt><dd>1</dd></div>
+        <div><dt>DEF at the start</dt><dd>2</dd></div>
+      <div><dt>Cost</dt><dd>11</dd></div>
+    </dl>
+      <p class="lanes-details__reviews">1,000 Steam reviews</p>
+        <p class="lanes-details__reviews">80% positive</p>
+  </div>
+</template>
+
+      <template data-duel-lanes-target="details" data-key="theirs:4">
+  <div class="lanes-details">
+    <div class="lanes-details__card"><span class="duel-face">
+  <span class="card card--m card--rarity-common">
+  <span class="card__body">
+    <span class="card__band">
+      <span class="card__title">Seed 4</span>
+    </span>
+    <span class="card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/board-3-4.jpg" data-card-art-width-value="72" data-card-art-height-value="74" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112">
+      <canvas class="card__canvas" width="72" height="74" aria-hidden="true" data-card-art-target="canvas"></canvas>
+      <span class="card__missing">
+        <svg class="pixel-icon card__missing-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 8" width="20" height="16" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h10v1h-10zM0 1h1v1h-1zM9 1h1v1h-1zM0 2h1v1h-1zM6 2h2v1h-2zM9 2h1v1h-1zM0 3h1v1h-1zM6 3h2v1h-2zM9 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM9 4h1v1h-1zM0 5h1v1h-1zM3 5h3v1h-3zM7 5h1v1h-1zM9 5h1v1h-1zM0 6h1v1h-1zM2 6h8v1h-8zM0 7h10v1h-10z"></path></svg>
+        <span class="card__missing-text">Image unavailable</span>
+      </span>
+        <span class="card__duel">
+          <span class="card__duel-value card__duel-value--attack"><span class="card__duel-label">ATK</span> <span class="card__duel-number">1</span></span>
+            <span class="card__duel-value card__duel-value--defence"><span class="card__duel-label">DEF</span> <span class="card__duel-number">6</span></span>
+        </span>
+    </span>
+    <span class="card__line">
+      <span class="card__year">2000</span>
+    </span>
+    <span class="card__line card__line--rarity">
+      <svg class="pixel-icon card__rarity-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5 5" width="10" height="10" shape-rendering="crispEdges"><path fill="#dfe6ec" d="M1 0h3v1h-3zM0 1h1v1h-1z"></path><path fill="#8f98a0" d="M1 1h4v1h-4zM0 2h5v1h-5zM0 3h4v1h-4z"></path><path fill="#4d5866" d="M4 3h1v1h-1zM1 4h3v1h-3z"></path></svg>
+      <span class="card__rarity">Common</span>
+      <span class="card__number">#5</span>
+    </span>
+  </span>
+    <span class="card__cost"><span class="visually-hidden">Cost </span>5</span>
+    <span class="card__effects" aria-hidden="true">
+      <span class="card__reflection card__reflection--ceiling"></span>
+      <span class="card__reflection card__reflection--strips"></span>
+    </span>
+</span>
+
+</span>
+</div>
+    <p class="lanes-details__title">Seed 4</p>
+    <dl class="lanes-details__figures">
+      <div><dt>ATK</dt><dd>1</dd></div>
+      <div><dt>DEF</dt><dd>6</dd></div>
+      <div><dt>Cost</dt><dd>5</dd></div>
+    </dl>
+      <p class="lanes-details__reviews">1,000 Steam reviews</p>
+        <p class="lanes-details__reviews">80% positive</p>
+  </div>
+</template>
+
+      <template data-duel-lanes-target="details" data-key="theirs:5">
+  <div class="lanes-details">
+    <div class="lanes-details__card"><span class="duel-face">
+  <span class="card card--m card--rarity-common">
+  <span class="card__body">
+    <span class="card__band">
+      <span class="card__title">Seed 5</span>
+    </span>
+    <span class="card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/board-3-5.jpg" data-card-art-width-value="72" data-card-art-height-value="74" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112">
+      <canvas class="card__canvas" width="72" height="74" aria-hidden="true" data-card-art-target="canvas"></canvas>
+      <span class="card__missing">
+        <svg class="pixel-icon card__missing-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 8" width="20" height="16" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h10v1h-10zM0 1h1v1h-1zM9 1h1v1h-1zM0 2h1v1h-1zM6 2h2v1h-2zM9 2h1v1h-1zM0 3h1v1h-1zM6 3h2v1h-2zM9 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM9 4h1v1h-1zM0 5h1v1h-1zM3 5h3v1h-3zM7 5h1v1h-1zM9 5h1v1h-1zM0 6h1v1h-1zM2 6h8v1h-8zM0 7h10v1h-10z"></path></svg>
+        <span class="card__missing-text">Image unavailable</span>
+      </span>
+        <span class="card__duel">
+          <span class="card__duel-value card__duel-value--attack"><span class="card__duel-label">ATK</span> <span class="card__duel-number">1</span></span>
+            <span class="card__duel-value card__duel-value--defence"><span class="card__duel-label">DEF</span> <span class="card__duel-number">6</span></span>
+        </span>
+    </span>
+    <span class="card__line">
+      <span class="card__year">2000</span>
+    </span>
+    <span class="card__line card__line--rarity">
+      <svg class="pixel-icon card__rarity-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5 5" width="10" height="10" shape-rendering="crispEdges"><path fill="#dfe6ec" d="M1 0h3v1h-3zM0 1h1v1h-1z"></path><path fill="#8f98a0" d="M1 1h4v1h-4zM0 2h5v1h-5zM0 3h4v1h-4z"></path><path fill="#4d5866" d="M4 3h1v1h-1zM1 4h3v1h-3z"></path></svg>
+      <span class="card__rarity">Common</span>
+      <span class="card__number">#6</span>
+    </span>
+  </span>
+    <span class="card__cost"><span class="visually-hidden">Cost </span>5</span>
+    <span class="card__effects" aria-hidden="true">
+      <span class="card__reflection card__reflection--ceiling"></span>
+      <span class="card__reflection card__reflection--strips"></span>
+    </span>
+</span>
+
+</span>
+</div>
+    <p class="lanes-details__title">Seed 5</p>
+    <dl class="lanes-details__figures">
+      <div><dt>ATK</dt><dd>1</dd></div>
+      <div><dt>DEF</dt><dd>6</dd></div>
+      <div><dt>Cost</dt><dd>5</dd></div>
+    </dl>
+      <p class="lanes-details__reviews">1,000 Steam reviews</p>
+        <p class="lanes-details__reviews">80% positive</p>
+  </div>
+</template>
+
+      <template data-duel-lanes-target="details" data-key="theirs:6">
+  <div class="lanes-details">
+    <div class="lanes-details__card"><span class="duel-face">
+  <span class="card card--m card--rarity-common">
+  <span class="card__body">
+    <span class="card__band">
+      <span class="card__title">Seed 6</span>
+    </span>
+    <span class="card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/board-3-6.jpg" data-card-art-width-value="72" data-card-art-height-value="74" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112">
+      <canvas class="card__canvas" width="72" height="74" aria-hidden="true" data-card-art-target="canvas"></canvas>
+      <span class="card__missing">
+        <svg class="pixel-icon card__missing-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 8" width="20" height="16" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h10v1h-10zM0 1h1v1h-1zM9 1h1v1h-1zM0 2h1v1h-1zM6 2h2v1h-2zM9 2h1v1h-1zM0 3h1v1h-1zM6 3h2v1h-2zM9 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM9 4h1v1h-1zM0 5h1v1h-1zM3 5h3v1h-3zM7 5h1v1h-1zM9 5h1v1h-1zM0 6h1v1h-1zM2 6h8v1h-8zM0 7h10v1h-10z"></path></svg>
+        <span class="card__missing-text">Image unavailable</span>
+      </span>
+        <span class="card__duel">
+          <span class="card__duel-value card__duel-value--attack"><span class="card__duel-label">ATK</span> <span class="card__duel-number">1</span></span>
+            <span class="card__duel-value card__duel-value--defence"><span class="card__duel-label">DEF</span> <span class="card__duel-number">6</span></span>
+        </span>
+    </span>
+    <span class="card__line">
+      <span class="card__year">2000</span>
+    </span>
+    <span class="card__line card__line--rarity">
+      <svg class="pixel-icon card__rarity-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5 5" width="10" height="10" shape-rendering="crispEdges"><path fill="#dfe6ec" d="M1 0h3v1h-3zM0 1h1v1h-1z"></path><path fill="#8f98a0" d="M1 1h4v1h-4zM0 2h5v1h-5zM0 3h4v1h-4z"></path><path fill="#4d5866" d="M4 3h1v1h-1zM1 4h3v1h-3z"></path></svg>
+      <span class="card__rarity">Common</span>
+      <span class="card__number">#7</span>
+    </span>
+  </span>
+    <span class="card__cost"><span class="visually-hidden">Cost </span>5</span>
+    <span class="card__effects" aria-hidden="true">
+      <span class="card__reflection card__reflection--ceiling"></span>
+      <span class="card__reflection card__reflection--strips"></span>
+    </span>
+</span>
+
+</span>
+</div>
+    <p class="lanes-details__title">Seed 6</p>
+    <dl class="lanes-details__figures">
+      <div><dt>ATK</dt><dd>1</dd></div>
+      <div><dt>DEF</dt><dd>6</dd></div>
+      <div><dt>Cost</dt><dd>5</dd></div>
+    </dl>
+      <p class="lanes-details__reviews">1,000 Steam reviews</p>
+        <p class="lanes-details__reviews">80% positive</p>
+  </div>
+</template>
+
+      <template data-duel-lanes-target="details" data-key="theirs:7">
+  <div class="lanes-details">
+    <div class="lanes-details__card"><span class="duel-face">
+  <span class="card card--m card--rarity-common">
+  <span class="card__body">
+    <span class="card__band">
+      <span class="card__title">Seed 7</span>
+    </span>
+    <span class="card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/board-3-7.jpg" data-card-art-width-value="72" data-card-art-height-value="74" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112">
+      <canvas class="card__canvas" width="72" height="74" aria-hidden="true" data-card-art-target="canvas"></canvas>
+      <span class="card__missing">
+        <svg class="pixel-icon card__missing-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 8" width="20" height="16" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h10v1h-10zM0 1h1v1h-1zM9 1h1v1h-1zM0 2h1v1h-1zM6 2h2v1h-2zM9 2h1v1h-1zM0 3h1v1h-1zM6 3h2v1h-2zM9 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM9 4h1v1h-1zM0 5h1v1h-1zM3 5h3v1h-3zM7 5h1v1h-1zM9 5h1v1h-1zM0 6h1v1h-1zM2 6h8v1h-8zM0 7h10v1h-10z"></path></svg>
+        <span class="card__missing-text">Image unavailable</span>
+      </span>
+        <span class="card__duel">
+          <span class="card__duel-value card__duel-value--attack"><span class="card__duel-label">ATK</span> <span class="card__duel-number">1</span></span>
+            <span class="card__duel-value card__duel-value--defence"><span class="card__duel-label">DEF</span> <span class="card__duel-number">6</span></span>
+        </span>
+    </span>
+    <span class="card__line">
+      <span class="card__year">2000</span>
+    </span>
+    <span class="card__line card__line--rarity">
+      <svg class="pixel-icon card__rarity-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5 5" width="10" height="10" shape-rendering="crispEdges"><path fill="#dfe6ec" d="M1 0h3v1h-3zM0 1h1v1h-1z"></path><path fill="#8f98a0" d="M1 1h4v1h-4zM0 2h5v1h-5zM0 3h4v1h-4z"></path><path fill="#4d5866" d="M4 3h1v1h-1zM1 4h3v1h-3z"></path></svg>
+      <span class="card__rarity">Common</span>
+      <span class="card__number">#8</span>
+    </span>
+  </span>
+    <span class="card__cost"><span class="visually-hidden">Cost </span>5</span>
+    <span class="card__effects" aria-hidden="true">
+      <span class="card__reflection card__reflection--ceiling"></span>
+      <span class="card__reflection card__reflection--strips"></span>
+    </span>
+</span>
+
+</span>
+</div>
+    <p class="lanes-details__title">Seed 7</p>
+    <dl class="lanes-details__figures">
+      <div><dt>ATK</dt><dd>1</dd></div>
+      <div><dt>DEF</dt><dd>6</dd></div>
+      <div><dt>Cost</dt><dd>5</dd></div>
+    </dl>
+      <p class="lanes-details__reviews">1,000 Steam reviews</p>
+        <p class="lanes-details__reviews">80% positive</p>
+  </div>
+</template>
+
+      <template data-duel-lanes-target="replay" data-turn="4" data-mine-score="42" data-theirs-score="0" data-drawn="7" data-seen-url="/en/duels/TOKEN/seen">
+  <p class="lanes-board__turn">Turn 4 / 4</p>
+  <p class="lanes-player__pile">DRAW PILE 1</p>
+  <ul class="lanes-opponent__cards" aria-labelledby="lanes-opponent-title" data-opponent-hand="">
+    <li>
+      <button type="button" class="lanes-opponent__card" aria-label="Seed 3, ATK 1, DEF 6, cost 5" data-card-key="theirs:3" data-focus-key="card:theirs:3" data-action="duel-lanes#showCard">
+        <img class="lanes-thumb" src="https://images.example.test/board-3-3.jpg" alt="" width="28" height="42" loading="lazy" decoding="async">
+        <span class="lanes-opponent__name">Seed 3</span>
+        <span class="lanes-opponent__figure"><span class="lanes-opponent__label">ATK</span> <span class="lanes-opponent__value">1</span></span>
+        <span class="lanes-opponent__figure"><span class="lanes-opponent__label">DEF</span> <span class="lanes-opponent__value">6</span></span>
+        <span class="lanes-opponent__figure lanes-opponent__figure--cost"><span class="lanes-opponent__label">Cost</span> <span class="lanes-opponent__value">5</span></span>
+</button>    </li>
+    <li>
+      <button type="button" class="lanes-opponent__card" aria-label="Seed 4, ATK 1, DEF 6, cost 5" data-card-key="theirs:4" data-focus-key="card:theirs:4" data-action="duel-lanes#showCard">
+        <img class="lanes-thumb" src="https://images.example.test/board-3-4.jpg" alt="" width="28" height="42" loading="lazy" decoding="async">
+        <span class="lanes-opponent__name">Seed 4</span>
+        <span class="lanes-opponent__figure"><span class="lanes-opponent__label">ATK</span> <span class="lanes-opponent__value">1</span></span>
+        <span class="lanes-opponent__figure"><span class="lanes-opponent__label">DEF</span> <span class="lanes-opponent__value">6</span></span>
+        <span class="lanes-opponent__figure lanes-opponent__figure--cost"><span class="lanes-opponent__label">Cost</span> <span class="lanes-opponent__value">5</span></span>
+</button>    </li>
+    <li>
+      <button type="button" class="lanes-opponent__card" aria-label="Seed 5, ATK 1, DEF 6, cost 5" data-card-key="theirs:5" data-focus-key="card:theirs:5" data-action="duel-lanes#showCard">
+        <img class="lanes-thumb" src="https://images.example.test/board-3-5.jpg" alt="" width="28" height="42" loading="lazy" decoding="async">
+        <span class="lanes-opponent__name">Seed 5</span>
+        <span class="lanes-opponent__figure"><span class="lanes-opponent__label">ATK</span> <span class="lanes-opponent__value">1</span></span>
+        <span class="lanes-opponent__figure"><span class="lanes-opponent__label">DEF</span> <span class="lanes-opponent__value">6</span></span>
+        <span class="lanes-opponent__figure lanes-opponent__figure--cost"><span class="lanes-opponent__label">Cost</span> <span class="lanes-opponent__value">5</span></span>
+</button>    </li>
+    <li>
+      <button type="button" class="lanes-opponent__card" aria-label="Seed 6, ATK 1, DEF 6, cost 5" data-card-key="theirs:6" data-focus-key="card:theirs:6" data-action="duel-lanes#showCard">
+        <img class="lanes-thumb" src="https://images.example.test/board-3-6.jpg" alt="" width="28" height="42" loading="lazy" decoding="async">
+        <span class="lanes-opponent__name">Seed 6</span>
+        <span class="lanes-opponent__figure"><span class="lanes-opponent__label">ATK</span> <span class="lanes-opponent__value">1</span></span>
+        <span class="lanes-opponent__figure"><span class="lanes-opponent__label">DEF</span> <span class="lanes-opponent__value">6</span></span>
+        <span class="lanes-opponent__figure lanes-opponent__figure--cost"><span class="lanes-opponent__label">Cost</span> <span class="lanes-opponent__value">5</span></span>
+</button>    </li>
+</ul>
+
+  <div class="lanes-board__table lanes-board__table--staged">
+      <div class="lanes-lane" role="group" aria-label="Left lane: you +20, Hugo 0 this turn" data-lane="1" data-after-label="Left lane: you +14, Hugo 0 this turn" data-mine-dealt="14" data-theirs-dealt="0">
+  <div class="lanes-lane__side lanes-lane__side--theirs">
+      <span class="lanes-card" data-side="theirs" data-placed="true" data-out="true">
+  <span class="duel-face">
+  <span class="card card--grid card--rarity-common">
+  <span class="card__body">
+    <span class="card__band">
+      <span class="card__title">Seed 3</span>
+    </span>
+    <span class="card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/board-3-3.jpg" data-card-art-width-value="72" data-card-art-height-value="74" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112" data-card-art-fluid-value="true">
+      <canvas class="card__canvas" width="72" height="74" aria-hidden="true" data-card-art-target="canvas"></canvas>
+      <span class="card__missing">
+        <svg class="pixel-icon card__missing-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 8" width="20" height="16" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h10v1h-10zM0 1h1v1h-1zM9 1h1v1h-1zM0 2h1v1h-1zM6 2h2v1h-2zM9 2h1v1h-1zM0 3h1v1h-1zM6 3h2v1h-2zM9 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM9 4h1v1h-1zM0 5h1v1h-1zM3 5h3v1h-3zM7 5h1v1h-1zM9 5h1v1h-1zM0 6h1v1h-1zM2 6h8v1h-8zM0 7h10v1h-10z"></path></svg>
+        <span class="card__missing-text">Image unavailable</span>
+      </span>
+        <span class="card__duel">
+          <span class="card__duel-value card__duel-value--attack"><span class="card__duel-label">ATK</span> <span class="card__duel-number">1</span></span>
+            <span class="card__duel-value card__duel-value--defence"><span class="card__duel-label">DEF</span> <span class="card__duel-number">6</span></span>
+        </span>
+    </span>
+    <span class="card__line">
+      <span class="card__year">2000</span>
+    </span>
+    <span class="card__line card__line--rarity">
+      <svg class="pixel-icon card__rarity-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5 5" width="10" height="10" shape-rendering="crispEdges"><path fill="#dfe6ec" d="M1 0h3v1h-3zM0 1h1v1h-1z"></path><path fill="#8f98a0" d="M1 1h4v1h-4zM0 2h5v1h-5zM0 3h4v1h-4z"></path><path fill="#4d5866" d="M4 3h1v1h-1zM1 4h3v1h-3z"></path></svg>
+      <span class="card__rarity">Common</span>
+      <span class="card__number">#4</span>
+    </span>
+  </span>
+    <span class="card__effects" aria-hidden="true">
+      <span class="card__reflection card__reflection--ceiling"></span>
+      <span class="card__reflection card__reflection--strips"></span>
+    </span>
+</span>
+
+</span>
+
+    <template><span class="duel-face">
+  <span class="card card--grid card--rarity-common">
+  <span class="card__body">
+    <span class="card__band">
+      <span class="card__title">Seed 3</span>
+    </span>
+    <span class="card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/board-3-3.jpg" data-card-art-width-value="72" data-card-art-height-value="74" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112" data-card-art-fluid-value="true">
+      <canvas class="card__canvas" width="72" height="74" aria-hidden="true" data-card-art-target="canvas"></canvas>
+      <span class="card__missing">
+        <svg class="pixel-icon card__missing-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 8" width="20" height="16" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h10v1h-10zM0 1h1v1h-1zM9 1h1v1h-1zM0 2h1v1h-1zM6 2h2v1h-2zM9 2h1v1h-1zM0 3h1v1h-1zM6 3h2v1h-2zM9 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM9 4h1v1h-1zM0 5h1v1h-1zM3 5h3v1h-3zM7 5h1v1h-1zM9 5h1v1h-1zM0 6h1v1h-1zM2 6h8v1h-8zM0 7h10v1h-10z"></path></svg>
+        <span class="card__missing-text">Image unavailable</span>
+      </span>
+        <span class="card__duel">
+          <span class="card__duel-value card__duel-value--attack"><span class="card__duel-label">ATK</span> <span class="card__duel-number">1</span></span>
+            <span class="card__duel-value card__duel-value--defence card__duel-value--worn">
+              <span class="card__duel-label" aria-hidden="true">DEF</span>
+              <span class="card__duel-number" aria-hidden="true"><svg class="pixel-icon card__duel-worn" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5 3" width="10" height="6" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h5v1h-5zM1 1h3v1h-3zM2 2h1v1h-1z"></path></svg>0</span>
+              <span class="visually-hidden">DEF 0 of 6</span>
+            </span>
+        </span>
+    </span>
+    <span class="card__line">
+      <span class="card__year">2000</span>
+    </span>
+    <span class="card__line card__line--rarity">
+      <svg class="pixel-icon card__rarity-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5 5" width="10" height="10" shape-rendering="crispEdges"><path fill="#dfe6ec" d="M1 0h3v1h-3zM0 1h1v1h-1z"></path><path fill="#8f98a0" d="M1 1h4v1h-4zM0 2h5v1h-5zM0 3h4v1h-4z"></path><path fill="#4d5866" d="M4 3h1v1h-1zM1 4h3v1h-3z"></path></svg>
+      <span class="card__rarity">Common</span>
+      <span class="card__number">#4</span>
+    </span>
+  </span>
+    <span class="card__effects" aria-hidden="true">
+      <span class="card__reflection card__reflection--ceiling"></span>
+      <span class="card__reflection card__reflection--strips"></span>
+    </span>
+</span>
+
+</span>
+</template>
+  <span class="lanes-card__flash" aria-hidden="true" hidden=""></span>
+</span>
+  </div>
+  <p class="lanes-lane__figure lanes-lane__figure--ahead" data-stage-before="">+20</p>
+  <p class="lanes-lane__figure lanes-lane__figure--ahead" data-stage-after="" hidden="">+14</p>
+  <div class="lanes-lane__side lanes-lane__side--mine">
+      <span class="lanes-card" data-side="mine" data-out="true">
+  <span class="duel-face">
+  <span class="card card--grid card--rarity-common">
+  <span class="card__body">
+    <span class="card__band">
+      <span class="card__title">Seed 0</span>
+    </span>
+    <span class="card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/board-2-0.jpg" data-card-art-width-value="72" data-card-art-height-value="74" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112" data-card-art-fluid-value="true">
+      <canvas class="card__canvas" width="72" height="74" aria-hidden="true" data-card-art-target="canvas"></canvas>
+      <span class="card__missing">
+        <svg class="pixel-icon card__missing-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 8" width="20" height="16" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h10v1h-10zM0 1h1v1h-1zM9 1h1v1h-1zM0 2h1v1h-1zM6 2h2v1h-2zM9 2h1v1h-1zM0 3h1v1h-1zM6 3h2v1h-2zM9 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM9 4h1v1h-1zM0 5h1v1h-1zM3 5h3v1h-3zM7 5h1v1h-1zM9 5h1v1h-1zM0 6h1v1h-1zM2 6h8v1h-8zM0 7h10v1h-10z"></path></svg>
+        <span class="card__missing-text">Image unavailable</span>
+      </span>
+        <span class="card__duel">
+          <span class="card__duel-value card__duel-value--attack"><span class="card__duel-label">ATK</span> <span class="card__duel-number">10</span></span>
+            <span class="card__duel-value card__duel-value--defence card__duel-value--worn">
+              <span class="card__duel-label" aria-hidden="true">DEF</span>
+              <span class="card__duel-number" aria-hidden="true"><svg class="pixel-icon card__duel-worn" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5 3" width="10" height="6" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h5v1h-5zM1 1h3v1h-3zM2 2h1v1h-1z"></path></svg>1</span>
+              <span class="visually-hidden">DEF 1 of 2</span>
+            </span>
+        </span>
+    </span>
+    <span class="card__line">
+      <span class="card__year">2000</span>
+    </span>
+    <span class="card__line card__line--rarity">
+      <svg class="pixel-icon card__rarity-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5 5" width="10" height="10" shape-rendering="crispEdges"><path fill="#dfe6ec" d="M1 0h3v1h-3zM0 1h1v1h-1z"></path><path fill="#8f98a0" d="M1 1h4v1h-4zM0 2h5v1h-5zM0 3h4v1h-4z"></path><path fill="#4d5866" d="M4 3h1v1h-1zM1 4h3v1h-3z"></path></svg>
+      <span class="card__rarity">Common</span>
+      <span class="card__number">#1</span>
+    </span>
+  </span>
+    <span class="card__effects" aria-hidden="true">
+      <span class="card__reflection card__reflection--ceiling"></span>
+      <span class="card__reflection card__reflection--strips"></span>
+    </span>
+</span>
+
+</span>
+
+    <template><span class="duel-face">
+  <span class="card card--grid card--rarity-common">
+  <span class="card__body">
+    <span class="card__band">
+      <span class="card__title">Seed 0</span>
+    </span>
+    <span class="card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/board-2-0.jpg" data-card-art-width-value="72" data-card-art-height-value="74" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112" data-card-art-fluid-value="true">
+      <canvas class="card__canvas" width="72" height="74" aria-hidden="true" data-card-art-target="canvas"></canvas>
+      <span class="card__missing">
+        <svg class="pixel-icon card__missing-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 8" width="20" height="16" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h10v1h-10zM0 1h1v1h-1zM9 1h1v1h-1zM0 2h1v1h-1zM6 2h2v1h-2zM9 2h1v1h-1zM0 3h1v1h-1zM6 3h2v1h-2zM9 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM9 4h1v1h-1zM0 5h1v1h-1zM3 5h3v1h-3zM7 5h1v1h-1zM9 5h1v1h-1zM0 6h1v1h-1zM2 6h8v1h-8zM0 7h10v1h-10z"></path></svg>
+        <span class="card__missing-text">Image unavailable</span>
+      </span>
+        <span class="card__duel">
+          <span class="card__duel-value card__duel-value--attack"><span class="card__duel-label">ATK</span> <span class="card__duel-number">10</span></span>
+            <span class="card__duel-value card__duel-value--defence card__duel-value--worn">
+              <span class="card__duel-label" aria-hidden="true">DEF</span>
+              <span class="card__duel-number" aria-hidden="true"><svg class="pixel-icon card__duel-worn" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5 3" width="10" height="6" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h5v1h-5zM1 1h3v1h-3zM2 2h1v1h-1z"></path></svg>0</span>
+              <span class="visually-hidden">DEF 0 of 2</span>
+            </span>
+        </span>
+    </span>
+    <span class="card__line">
+      <span class="card__year">2000</span>
+    </span>
+    <span class="card__line card__line--rarity">
+      <svg class="pixel-icon card__rarity-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5 5" width="10" height="10" shape-rendering="crispEdges"><path fill="#dfe6ec" d="M1 0h3v1h-3zM0 1h1v1h-1z"></path><path fill="#8f98a0" d="M1 1h4v1h-4zM0 2h5v1h-5zM0 3h4v1h-4z"></path><path fill="#4d5866" d="M4 3h1v1h-1zM1 4h3v1h-3z"></path></svg>
+      <span class="card__rarity">Common</span>
+      <span class="card__number">#1</span>
+    </span>
+  </span>
+    <span class="card__effects" aria-hidden="true">
+      <span class="card__reflection card__reflection--ceiling"></span>
+      <span class="card__reflection card__reflection--strips"></span>
+    </span>
+</span>
+
+</span>
+</template>
+  <span class="lanes-card__flash" aria-hidden="true" hidden=""></span>
+</span>
+      <span class="lanes-card" data-side="mine" data-placed="true">
+  <span class="duel-face">
+  <span class="card card--grid card--rarity-common">
+  <span class="card__body">
+    <span class="card__band">
+      <span class="card__title">Seed 3</span>
+    </span>
+    <span class="card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/board-2-3.jpg" data-card-art-width-value="72" data-card-art-height-value="74" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112" data-card-art-fluid-value="true">
+      <canvas class="card__canvas" width="72" height="74" aria-hidden="true" data-card-art-target="canvas"></canvas>
+      <span class="card__missing">
+        <svg class="pixel-icon card__missing-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 8" width="20" height="16" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h10v1h-10zM0 1h1v1h-1zM9 1h1v1h-1zM0 2h1v1h-1zM6 2h2v1h-2zM9 2h1v1h-1zM0 3h1v1h-1zM6 3h2v1h-2zM9 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM9 4h1v1h-1zM0 5h1v1h-1zM3 5h3v1h-3zM7 5h1v1h-1zM9 5h1v1h-1zM0 6h1v1h-1zM2 6h8v1h-8zM0 7h10v1h-10z"></path></svg>
+        <span class="card__missing-text">Image unavailable</span>
+      </span>
+        <span class="card__duel">
+          <span class="card__duel-value card__duel-value--attack"><span class="card__duel-label">ATK</span> <span class="card__duel-number">10</span></span>
+            <span class="card__duel-value card__duel-value--defence"><span class="card__duel-label">DEF</span> <span class="card__duel-number">2</span></span>
+        </span>
+    </span>
+    <span class="card__line">
+      <span class="card__year">2000</span>
+    </span>
+    <span class="card__line card__line--rarity">
+      <svg class="pixel-icon card__rarity-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5 5" width="10" height="10" shape-rendering="crispEdges"><path fill="#dfe6ec" d="M1 0h3v1h-3zM0 1h1v1h-1z"></path><path fill="#8f98a0" d="M1 1h4v1h-4zM0 2h5v1h-5zM0 3h4v1h-4z"></path><path fill="#4d5866" d="M4 3h1v1h-1zM1 4h3v1h-3z"></path></svg>
+      <span class="card__rarity">Common</span>
+      <span class="card__number">#4</span>
+    </span>
+  </span>
+    <span class="card__effects" aria-hidden="true">
+      <span class="card__reflection card__reflection--ceiling"></span>
+      <span class="card__reflection card__reflection--strips"></span>
+    </span>
+</span>
+
+</span>
+
+  <span class="lanes-card__flash" aria-hidden="true" hidden=""></span>
+</span>
+  </div>
+  <span class="lanes-lane__frame" aria-hidden="true" hidden=""></span>
+  <span class="lanes-lane__ring" aria-hidden="true" hidden=""></span>
+  <span class="lanes-lane__dust" aria-hidden="true" hidden=""></span>
+      <span class="lanes-score__pop" data-side="mine" aria-hidden="true" hidden="">+14</span>
+</div>
+      <div class="lanes-lane" role="group" aria-label="Centre lane: you +10, Hugo 0 this turn" data-lane="2" data-after-label="Centre lane: you +10, Hugo 0 this turn" data-mine-dealt="10" data-theirs-dealt="0">
+  <div class="lanes-lane__side lanes-lane__side--theirs">
+  </div>
+  <p class="lanes-lane__figure lanes-lane__figure--ahead" data-stage-before="">+10</p>
+  <p class="lanes-lane__figure lanes-lane__figure--ahead" data-stage-after="" hidden="">+10</p>
+  <div class="lanes-lane__side lanes-lane__side--mine">
+      <span class="lanes-card" data-side="mine">
+  <span class="duel-face">
+  <span class="card card--grid card--rarity-common">
+  <span class="card__body">
+    <span class="card__band">
+      <span class="card__title">Seed 1</span>
+    </span>
+    <span class="card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/board-2-1.jpg" data-card-art-width-value="72" data-card-art-height-value="74" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112" data-card-art-fluid-value="true">
+      <canvas class="card__canvas" width="72" height="74" aria-hidden="true" data-card-art-target="canvas"></canvas>
+      <span class="card__missing">
+        <svg class="pixel-icon card__missing-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 8" width="20" height="16" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h10v1h-10zM0 1h1v1h-1zM9 1h1v1h-1zM0 2h1v1h-1zM6 2h2v1h-2zM9 2h1v1h-1zM0 3h1v1h-1zM6 3h2v1h-2zM9 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM9 4h1v1h-1zM0 5h1v1h-1zM3 5h3v1h-3zM7 5h1v1h-1zM9 5h1v1h-1zM0 6h1v1h-1zM2 6h8v1h-8zM0 7h10v1h-10z"></path></svg>
+        <span class="card__missing-text">Image unavailable</span>
+      </span>
+        <span class="card__duel">
+          <span class="card__duel-value card__duel-value--attack"><span class="card__duel-label">ATK</span> <span class="card__duel-number">10</span></span>
+            <span class="card__duel-value card__duel-value--defence card__duel-value--worn">
+              <span class="card__duel-label" aria-hidden="true">DEF</span>
+              <span class="card__duel-number" aria-hidden="true"><svg class="pixel-icon card__duel-worn" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5 3" width="10" height="6" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h5v1h-5zM1 1h3v1h-3zM2 2h1v1h-1z"></path></svg>1</span>
+              <span class="visually-hidden">DEF 1 of 2</span>
+            </span>
+        </span>
+    </span>
+    <span class="card__line">
+      <span class="card__year">2000</span>
+    </span>
+    <span class="card__line card__line--rarity">
+      <svg class="pixel-icon card__rarity-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5 5" width="10" height="10" shape-rendering="crispEdges"><path fill="#dfe6ec" d="M1 0h3v1h-3zM0 1h1v1h-1z"></path><path fill="#8f98a0" d="M1 1h4v1h-4zM0 2h5v1h-5zM0 3h4v1h-4z"></path><path fill="#4d5866" d="M4 3h1v1h-1zM1 4h3v1h-3z"></path></svg>
+      <span class="card__rarity">Common</span>
+      <span class="card__number">#2</span>
+    </span>
+  </span>
+    <span class="card__effects" aria-hidden="true">
+      <span class="card__reflection card__reflection--ceiling"></span>
+      <span class="card__reflection card__reflection--strips"></span>
+    </span>
+</span>
+
+</span>
+
+  <span class="lanes-card__flash" aria-hidden="true" hidden=""></span>
+</span>
+  </div>
+  <span class="lanes-lane__frame" aria-hidden="true" hidden=""></span>
+  <span class="lanes-lane__ring" aria-hidden="true" hidden=""></span>
+  <span class="lanes-lane__dust" aria-hidden="true" hidden=""></span>
+      <span class="lanes-score__pop" data-side="mine" aria-hidden="true" hidden="">+10</span>
+</div>
+      <div class="lanes-lane" role="group" aria-label="Right lane: you +10, Hugo 0 this turn" data-lane="3" data-after-label="Right lane: you +10, Hugo 0 this turn" data-mine-dealt="10" data-theirs-dealt="0">
+  <div class="lanes-lane__side lanes-lane__side--theirs">
+  </div>
+  <p class="lanes-lane__figure lanes-lane__figure--ahead" data-stage-before="">+10</p>
+  <p class="lanes-lane__figure lanes-lane__figure--ahead" data-stage-after="" hidden="">+10</p>
+  <div class="lanes-lane__side lanes-lane__side--mine">
+      <span class="lanes-card" data-side="mine">
+  <span class="duel-face">
+  <span class="card card--grid card--rarity-common">
+  <span class="card__body">
+    <span class="card__band">
+      <span class="card__title">Seed 2</span>
+    </span>
+    <span class="card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/board-2-2.jpg" data-card-art-width-value="72" data-card-art-height-value="74" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112" data-card-art-fluid-value="true">
+      <canvas class="card__canvas" width="72" height="74" aria-hidden="true" data-card-art-target="canvas"></canvas>
+      <span class="card__missing">
+        <svg class="pixel-icon card__missing-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 8" width="20" height="16" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h10v1h-10zM0 1h1v1h-1zM9 1h1v1h-1zM0 2h1v1h-1zM6 2h2v1h-2zM9 2h1v1h-1zM0 3h1v1h-1zM6 3h2v1h-2zM9 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM9 4h1v1h-1zM0 5h1v1h-1zM3 5h3v1h-3zM7 5h1v1h-1zM9 5h1v1h-1zM0 6h1v1h-1zM2 6h8v1h-8zM0 7h10v1h-10z"></path></svg>
+        <span class="card__missing-text">Image unavailable</span>
+      </span>
+        <span class="card__duel">
+          <span class="card__duel-value card__duel-value--attack"><span class="card__duel-label">ATK</span> <span class="card__duel-number">10</span></span>
+            <span class="card__duel-value card__duel-value--defence card__duel-value--worn">
+              <span class="card__duel-label" aria-hidden="true">DEF</span>
+              <span class="card__duel-number" aria-hidden="true"><svg class="pixel-icon card__duel-worn" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5 3" width="10" height="6" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h5v1h-5zM1 1h3v1h-3zM2 2h1v1h-1z"></path></svg>1</span>
+              <span class="visually-hidden">DEF 1 of 2</span>
+            </span>
+        </span>
+    </span>
+    <span class="card__line">
+      <span class="card__year">2000</span>
+    </span>
+    <span class="card__line card__line--rarity">
+      <svg class="pixel-icon card__rarity-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5 5" width="10" height="10" shape-rendering="crispEdges"><path fill="#dfe6ec" d="M1 0h3v1h-3zM0 1h1v1h-1z"></path><path fill="#8f98a0" d="M1 1h4v1h-4zM0 2h5v1h-5zM0 3h4v1h-4z"></path><path fill="#4d5866" d="M4 3h1v1h-1zM1 4h3v1h-3z"></path></svg>
+      <span class="card__rarity">Common</span>
+      <span class="card__number">#3</span>
+    </span>
+  </span>
+    <span class="card__effects" aria-hidden="true">
+      <span class="card__reflection card__reflection--ceiling"></span>
+      <span class="card__reflection card__reflection--strips"></span>
+    </span>
+</span>
+
+</span>
+
+  <span class="lanes-card__flash" aria-hidden="true" hidden=""></span>
+</span>
+  </div>
+  <span class="lanes-lane__frame" aria-hidden="true" hidden=""></span>
+  <span class="lanes-lane__ring" aria-hidden="true" hidden=""></span>
+  <span class="lanes-lane__dust" aria-hidden="true" hidden=""></span>
+      <span class="lanes-score__pop" data-side="mine" aria-hidden="true" hidden="">+10</span>
+</div>
+  </div>
+  <span class="lanes-stage__flash" aria-hidden="true" hidden=""></span>
+  <span class="lanes-stage__spark lanes-stage__spark--mine" aria-hidden="true" hidden=""></span>
+  <span class="lanes-stage__spark lanes-stage__spark--theirs" aria-hidden="true" hidden=""></span>
+</template>
+    <section class="lanes-result" data-lanes-result="true" data-outcome="win" aria-labelledby="lanes-result-heading">
+  <h2 id="lanes-result-heading" class="lanes-result__heading" tabindex="-1">
+    <span class="visually-hidden">Win against Hugo on points, 76 to 0</span>
+    <span aria-hidden="true">Win against Hugo</span>
+  </h2>
+    <p class="lanes-result__how" aria-hidden="true">on points: 76 – 0</p>
+  <div class="lanes-result__scores" aria-hidden="true">
+    <p class="lanes-result__side lanes-result__side--mine">
+      <span class="lanes-result__who">You</span>
+      <span class="lanes-result__figure">76</span>
+    </p>
+    <span class="lanes-result__dash">–</span>
+    <p class="lanes-result__side lanes-result__side--theirs">
+      <span class="lanes-result__who">Hugo</span>
+      <span class="lanes-result__figure">0</span>
+    </p>
+    
+    <span class="lanes-burst lanes-burst--win" data-result-burst="" aria-hidden="true" hidden="">
+  <span class="lanes-burst__square"></span><span class="lanes-burst__square"></span><span class="lanes-burst__square"></span><span class="lanes-burst__square"></span><span class="lanes-burst__square"></span><span class="lanes-burst__square"></span><span class="lanes-burst__square"></span><span class="lanes-burst__square"></span><span class="lanes-burst__square"></span><span class="lanes-burst__square"></span><span class="lanes-burst__square"></span><span class="lanes-burst__square"></span><span class="lanes-burst__square"></span><span class="lanes-burst__square"></span><span class="lanes-burst__square"></span><span class="lanes-burst__square"></span>
+</span>
+
+  </div>
+  <div class="lanes-result__bar" aria-hidden="true">
+    <div class="lanes-score__track" aria-hidden="true">
+  <span class="lanes-score__half lanes-score__half--theirs">
+    <span class="lanes-score__segment"></span><span class="lanes-score__segment"></span><span class="lanes-score__segment"></span><span class="lanes-score__segment"></span><span class="lanes-score__segment"></span><span class="lanes-score__segment"></span><span class="lanes-score__segment"></span><span class="lanes-score__segment"></span><span class="lanes-score__segment"></span><span class="lanes-score__segment"></span><span class="lanes-score__segment"></span><span class="lanes-score__segment"></span><span class="lanes-score__segment"></span><span class="lanes-score__segment"></span><span class="lanes-score__segment"></span><span class="lanes-score__segment"></span><span class="lanes-score__segment"></span><span class="lanes-score__segment"></span><span class="lanes-score__segment"></span><span class="lanes-score__segment"></span><span class="lanes-score__segment"></span><span class="lanes-score__segment"></span><span class="lanes-score__segment"></span><span class="lanes-score__segment"></span><span class="lanes-score__segment"></span><span class="lanes-score__segment"></span><span class="lanes-score__segment"></span><span class="lanes-score__segment"></span><span class="lanes-score__segment"></span><span class="lanes-score__segment"></span>
+  </span>
+  <span class="lanes-score__centre"></span>
+  <span class="lanes-score__half lanes-score__half--mine">
+    <span class="lanes-score__segment is-lit"></span><span class="lanes-score__segment is-lit"></span><span class="lanes-score__segment is-lit"></span><span class="lanes-score__segment is-lit"></span><span class="lanes-score__segment is-lit"></span><span class="lanes-score__segment is-lit"></span><span class="lanes-score__segment is-lit"></span><span class="lanes-score__segment is-lit"></span><span class="lanes-score__segment is-lit"></span><span class="lanes-score__segment is-lit"></span><span class="lanes-score__segment is-lit"></span><span class="lanes-score__segment is-lit"></span><span class="lanes-score__segment is-lit"></span><span class="lanes-score__segment is-lit"></span><span class="lanes-score__segment is-lit"></span><span class="lanes-score__segment is-lit"></span><span class="lanes-score__segment is-lit"></span><span class="lanes-score__segment is-lit"></span><span class="lanes-score__segment is-lit"></span><span class="lanes-score__segment is-lit"></span><span class="lanes-score__segment is-lit"></span><span class="lanes-score__segment is-lit"></span><span class="lanes-score__segment is-lit"></span><span class="lanes-score__segment is-lit"></span><span class="lanes-score__segment is-lit"></span><span class="lanes-score__segment is-lit"></span><span class="lanes-score__segment is-lit"></span><span class="lanes-score__segment is-lit"></span><span class="lanes-score__segment is-lit"></span><span class="lanes-score__segment is-lit"></span>
+  </span>
+</div>
+
+  </div>
+  
+      <div class="panel duel-capsule">
+    <a class="duel-capsule__link" href="/en/booster">
+      <svg class="pixel-icon duel-capsule__icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 11" width="16" height="22" shape-rendering="crispEdges"><path fill="#06090d" d="M1 0h6v1h-6zM0 1h1v1h-1zM7 1h1v1h-1zM0 2h1v1h-1zM7 2h1v1h-1zM0 3h1v1h-1zM7 3h1v1h-1zM0 4h1v1h-1zM7 4h1v1h-1zM0 5h1v1h-1zM7 5h1v1h-1zM0 6h1v1h-1zM7 6h1v1h-1zM0 7h1v1h-1zM7 7h1v1h-1zM0 8h1v1h-1zM7 8h1v1h-1zM0 9h1v1h-1zM7 9h1v1h-1zM1 10h6v1h-6z"></path><path fill="#dfe6ec" d="M1 1h6v1h-6zM1 8h6v1h-6z"></path><path fill="#5d6b7c" d="M1 2h6v1h-6zM1 9h6v1h-6z"></path><path fill="#4a6580" d="M1 3h5v1h-5zM1 5h2v1h-2zM4 5h2v1h-2zM1 7h5v1h-5z"></path><path fill="#3b5167" d="M6 3h1v1h-1zM6 5h1v1h-1zM6 7h1v1h-1z"></path><path fill="#9ec3e6" d="M1 4h6v1h-6zM1 6h6v1h-6z"></path><path fill="#e8f1f8" d="M3 5h1v1h-1z"></path></svg>
+      <span class="duel-capsule__text">DUEL CAPSULE WON</span>
+      <svg class="chevron-icon duel-capsule__chevron" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"></path></svg>
+</a></div>
+
+    <p class="lanes-result__record">You 1 – 0 Hugo</p>
+  <div class="lanes-result__rematch">
+    <form class="button-form" method="post" action="/en/duels/challenges"><button class="button button--primary" aria-label="Rematch Hugo" type="submit">REMATCH</button><input type="hidden" name="friend_token" value="TOKEN"><input type="hidden" name="mode" value="live"></form>
+
+</div>
+
+    <h3 id="lanes-result-turns" class="kicker">The turns</h3>
+    <ol class="lanes-result__turns" aria-labelledby="lanes-result-turns">
+        <li class="lanes-result__turn">
+  <span class="visually-hidden">Turn 1: you place Seed 0, +4; Hugo places Seed 0, +0; score 4 to 0.</span>
+  <span class="lanes-result__number" aria-hidden="true">1</span>
+    <span class="lanes-result__played lanes-result__played--mine" aria-hidden="true">
+      <span class="lanes-journal__cards">
+            <span class="lanes-journal__thumb"></span>
+
+            <span class="lanes-journal__thumb"></span>
+
+            <img class="lanes-journal__thumb" src="https://images.example.test/board-2-0.jpg" alt="" width="20" height="30" loading="lazy" decoding="async">
+
+      </span>
+      <span class="lanes-result__points">+4</span>
+    </span>
+    <span class="lanes-result__played lanes-result__played--theirs" aria-hidden="true">
+      <span class="lanes-journal__cards">
+            <img class="lanes-journal__thumb" src="https://images.example.test/board-3-0.jpg" alt="" width="20" height="30" loading="lazy" decoding="async">
+
+            <span class="lanes-journal__thumb"></span>
+
+            <span class="lanes-journal__thumb"></span>
+
+      </span>
+      <span class="lanes-result__points">+0</span>
+    </span>
+  <span class="lanes-result__after" aria-hidden="true">4 – 0</span>
+</li>
+
+        <li class="lanes-result__turn">
+  <span class="visually-hidden">Turn 2: you place Seed 1, +14; Hugo places Seed 1, +0; score 18 to 0.</span>
+  <span class="lanes-result__number" aria-hidden="true">2</span>
+    <span class="lanes-result__played lanes-result__played--mine" aria-hidden="true">
+      <span class="lanes-journal__cards">
+            <span class="lanes-journal__thumb"></span>
+
+            <span class="lanes-journal__thumb"></span>
+
+            <img class="lanes-journal__thumb" src="https://images.example.test/board-2-1.jpg" alt="" width="20" height="30" loading="lazy" decoding="async">
+
+      </span>
+      <span class="lanes-result__points">+14</span>
+    </span>
+    <span class="lanes-result__played lanes-result__played--theirs" aria-hidden="true">
+      <span class="lanes-journal__cards">
+            <img class="lanes-journal__thumb" src="https://images.example.test/board-3-1.jpg" alt="" width="20" height="30" loading="lazy" decoding="async">
+
+            <span class="lanes-journal__thumb"></span>
+
+            <span class="lanes-journal__thumb"></span>
+
+      </span>
+      <span class="lanes-result__points">+0</span>
+    </span>
+  <span class="lanes-result__after" aria-hidden="true">18 – 0</span>
+</li>
+
+        <li class="lanes-result__turn">
+  <span class="visually-hidden">Turn 3: you place Seed 2, +24; Hugo places Seed 2, +0; score 42 to 0.</span>
+  <span class="lanes-result__number" aria-hidden="true">3</span>
+    <span class="lanes-result__played lanes-result__played--mine" aria-hidden="true">
+      <span class="lanes-journal__cards">
+            <span class="lanes-journal__thumb"></span>
+
+            <span class="lanes-journal__thumb"></span>
+
+            <img class="lanes-journal__thumb" src="https://images.example.test/board-2-2.jpg" alt="" width="20" height="30" loading="lazy" decoding="async">
+
+      </span>
+      <span class="lanes-result__points">+24</span>
+    </span>
+    <span class="lanes-result__played lanes-result__played--theirs" aria-hidden="true">
+      <span class="lanes-journal__cards">
+            <img class="lanes-journal__thumb" src="https://images.example.test/board-3-2.jpg" alt="" width="20" height="30" loading="lazy" decoding="async">
+
+            <span class="lanes-journal__thumb"></span>
+
+            <span class="lanes-journal__thumb"></span>
+
+      </span>
+      <span class="lanes-result__points">+0</span>
+    </span>
+  <span class="lanes-result__after" aria-hidden="true">42 – 0</span>
+</li>
+
+        <li class="lanes-result__turn">
+  <span class="visually-hidden">Turn 4: you place Seed 3, +34; Hugo places Seed 3, +0; score 76 to 0.</span>
+  <span class="lanes-result__number" aria-hidden="true">4</span>
+    <span class="lanes-result__played lanes-result__played--mine" aria-hidden="true">
+      <span class="lanes-journal__cards">
+            <span class="lanes-journal__thumb"></span>
+
+            <span class="lanes-journal__thumb"></span>
+
+            <img class="lanes-journal__thumb" src="https://images.example.test/board-2-3.jpg" alt="" width="20" height="30" loading="lazy" decoding="async">
+
+      </span>
+      <span class="lanes-result__points">+34</span>
+    </span>
+    <span class="lanes-result__played lanes-result__played--theirs" aria-hidden="true">
+      <span class="lanes-journal__cards">
+            <img class="lanes-journal__thumb" src="https://images.example.test/board-3-3.jpg" alt="" width="20" height="30" loading="lazy" decoding="async">
+
+            <span class="lanes-journal__thumb"></span>
+
+            <span class="lanes-journal__thumb"></span>
+
+      </span>
+      <span class="lanes-result__points">+0</span>
+    </span>
+  <span class="lanes-result__after" aria-hidden="true">76 – 0</span>
+</li>
+
+    </ol>
+  <a class="button button--beta button--small" href="/en/feedback/new?feature=duels">Send feedback</a>
+
+
+  <span class="lanes-stage__flash" data-result-flash="" aria-hidden="true" hidden=""></span>
+</section>
+</div>

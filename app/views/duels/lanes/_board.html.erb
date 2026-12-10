@@ -1,5 +1,7 @@
 <%# locals: (board:) %>
 <% name = duel_plain_name(board.opponent) %>
+<% replays = board.replays %>
+<% over = board.finished? && replays.empty? %>
 <%= tag.div id: "duel-board", class: "lanes-board", data: {
   controller: "duel-lanes",
   action: "turbo:before-stream-render@document->duel-lanes#beforeStream keydown@window->duel-lanes#escape turbo:before-cache@document->duel-lanes#abortStaging",
@@ -7,7 +9,8 @@
   duel_lanes_token_value: board.token, duel_lanes_budget_value: board.budget.to_i, duel_lanes_spent_value: board.spent,
   duel_lanes_most_cards_value: board.most_cards_a_turn, duel_lanes_lane_places_value: board.lane_places,
   duel_lanes_lead_value: board.lead, duel_lanes_open_value: board.accepting_cards?,
-  duel_lanes_bottom_sheet_outlet: "#lanes-card-sheet"
+  duel_lanes_bottom_sheet_outlet: "#lanes-card-sheet",
+  result: ((over ? "shown" : "pending") if board.finished?)
 } do %>
   <header class="lanes-board__header">
     <h1 id="duel-heading" class="lanes-board__title"><%= t(".title", name:) %></h1>
@@ -19,36 +22,41 @@
       <p class="lanes-board__turn"><%= t(".turn", number: board.turn, total: board.turn_count) %></p>
     <% end %>
   </header>
-  <%= render PanelComponent.new(tag: :section, padding: :compact, class: "lanes-opponent", aria: { labelledby: "lanes-opponent-title" }) do %>
-    <h2 id="lanes-opponent-title" class="lanes-opponent__title kicker"><%= t("duels.lanes.opponent.title", name:) %></h2>
-    <%= render "duels/lanes/opponent_cards", hand: board.opponent_hand %>
-  <% end %>
-  <div class="lanes-board__main">
-    <div class="lanes-board__field">
-      <div class="lanes-board__table">
-        <% board.lanes.each do |lane| %>
-          <%= render "duels/lanes/lane", board:, lane:, name: %>
+  <% unless over %>
+    <%= render PanelComponent.new(tag: :section, padding: :compact, class: "lanes-opponent", aria: { labelledby: "lanes-opponent-title" }) do %>
+      <h2 id="lanes-opponent-title" class="lanes-opponent__title kicker"><%= t("duels.lanes.opponent.title", name:) %></h2>
+      <%= render "duels/lanes/opponent_cards", hand: board.opponent_hand %>
+    <% end %>
+    <div class="lanes-board__main">
+      <div class="lanes-board__field">
+        <div class="lanes-board__table">
+          <% board.lanes.each do |lane| %>
+            <%= render "duels/lanes/lane", board:, lane:, name: %>
+          <% end %>
+        </div>
+        <% if board.accepting_cards? %>
+          <%= render "duels/lanes/targets", board:, name: %>
         <% end %>
       </div>
+      <%= render "duels/lanes/score", board:, name: %>
+      <%= render "duels/lanes/player", board:, name: %>
       <% if board.accepting_cards? %>
-        <%= render "duels/lanes/targets", board:, name: %>
+        <%= render "duels/lanes/form", board: %>
+        <div class="lanes-reticle" aria-hidden="true" hidden data-duel-lanes-target="reticle">
+          <span class="lanes-reticle__line"></span>
+          <span class="lanes-reticle__sight"></span>
+        </div>
       <% end %>
     </div>
-    <%= render "duels/lanes/score", board:, name: %>
-    <%= render "duels/lanes/player", board:, name: %>
-    <% if board.accepting_cards? %>
-      <%= render "duels/lanes/form", board: %>
-      <div class="lanes-reticle" aria-hidden="true" hidden data-duel-lanes-target="reticle">
-        <span class="lanes-reticle__line"></span>
-        <span class="lanes-reticle__sight"></span>
-      </div>
+    <%= render "duels/lanes/journal", rows: board.journal, name: %>
+    <% board.detail_cards.each do |key, face| %>
+      <%= render "duels/lanes/details", key:, face: %>
     <% end %>
-  </div>
-  <%= render "duels/lanes/journal", rows: board.journal, name: %>
-  <% board.detail_cards.each do |key, face| %>
-    <%= render "duels/lanes/details", key:, face: %>
+    <% replays.each do |replay| %>
+      <%= render "duels/lanes/replay", board:, replay:, name: %>
+    <% end %>
   <% end %>
-  <% board.replays.each do |replay| %>
-    <%= render "duels/lanes/replay", board:, replay:, name: %>
+  <% if board.finished? %>
+    <%= render "duels/lanes/result", result: board.result, name: %>
   <% end %>
 <% end %>

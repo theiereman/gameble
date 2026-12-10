@@ -1,0 +1,18 @@
+<%# locals: (pot:) %>
+<%= render PanelComponent.new(tag: :section, class: "lanes-pot lanes-pot--#{pot.kind}", aria: { labelledby: "lanes-pot-title" }) do %>
+  <h3 id="lanes-pot-title" class="lanes-pot__title kicker"><%= t("duels.lanes.result.pot.#{pot.kind}") %></h3>
+  <% if pot.lines.any? %>
+    <ul class="lanes-pot__cards">
+      <% pot.lines.each do |line| %>
+        <li class="lanes-pot__card">
+          <% if pot.kind == :won %><%= render CardComponent.new(card: line.card, size: :s, tilt: false) %><% end %>
+          <span class="<%= class_names("lanes-pot__name", "visually-hidden": pot.kind == :won && line.quantity == 1) %>">
+            <%= line.card.title %>
+            <% if line.quantity > 1 %><%= t("duels.lanes.result.pot.quantity", number: line.quantity) %><% end %>
+          </span>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+  <% if pot.kind == :won %><%= render "duels/lanes/burst", tone: :pot %><% end %>
+<% end %>

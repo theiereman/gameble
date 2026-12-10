@@ -4,15 +4,7 @@
     <span class="lanes-score__name"><%= name %></span>
     <span class="lanes-score__value"><%= board.opponent_score %></span>
   </p>
-  <div class="lanes-score__track" aria-hidden="true">
-    <span class="lanes-score__half lanes-score__half--theirs">
-      <% LanesBoard::SCORE_SEGMENTS.times do |index| %><span class="<%= class_names("lanes-score__segment", "is-lit": index < board.trail_segments) %>" data-duel-lanes-target="trail"></span><% end %>
-    </span>
-    <span class="lanes-score__centre"></span>
-    <span class="lanes-score__half lanes-score__half--mine">
-      <% LanesBoard::SCORE_SEGMENTS.times do |index| %><span class="<%= class_names("lanes-score__segment", "is-lit": index < board.lead_segments) %>" data-duel-lanes-target="lead"></span><% end %>
-    </span>
-  </div>
+  <%= render "duels/lanes/score_track", lead: board.lead_segments, trail: board.trail_segments, targets: true %>
   <p class="lanes-score__side lanes-score__side--mine">
     <span class="lanes-score__value"><%= board.score %></span>
     <span class="lanes-score__name"><%= t(".you") %></span>

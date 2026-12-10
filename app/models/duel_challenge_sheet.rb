@@ -1,14 +1,18 @@
 class DuelChallengeSheet
-  def initialize(player, decks: nil, friends: nil, picked: nil)
+  def initialize(player, decks: nil, friends: nil, picked: nil, days: nil)
     @player = player
     @decks = decks
     @friends = friends
     @picked = picked
+    @days = days
   end
 
   def friends = @friends ||= Game::FriendsOf.call(@player).select { Game::Visibility.open_to_friends?(it) }
 
   def online = @online ||= Game::ReachableFriends.call(@player)
+
+  # The days per turn a rematch asks for, which opens the sheet on a deferred duel.
+  def days = (@days.to_i if @days.present?)
 
   def picked_friend = @picked && friends.find { it.token == @picked }
 

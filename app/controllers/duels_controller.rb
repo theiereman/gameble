@@ -3,13 +3,14 @@ class DuelsController < ApplicationController
     authorize :duel, :show?
     if params[:friend].present?
       flash[:challenge_friend] = params[:friend].to_s.first(64)
+      flash[:challenge_days] = params[:days].to_s.first(2) if params[:days].present?
       return redirect_to duels_path
     end
 
     @decks = DeckList.new(current_player, locale: I18n.locale)
     @history = DuelHistory.new(current_player)
     @agenda = DuelsAgenda.new(current_player)
-    @challenge = DuelChallengeSheet.new(current_player, decks: @decks, picked: flash[:challenge_friend])
+    @challenge = DuelChallengeSheet.new(current_player, decks: @decks, picked: flash[:challenge_friend], days: flash[:challenge_days])
     @waiting = DuelChallenge.sent(current_player, flash[:challenge_sent], locale: I18n.locale)
     @landing = flash[:deck_deleted] ? "" : nil
   end
@@ -32,7 +33,7 @@ class DuelsController < ApplicationController
 
     def show_lanes_duel(duel, seat)
       return show_challenge(duel, seat) if challenging?(duel)
-      return redirect_to(duels_path) unless duel.state == "active"
+      return redirect_to(duels_path) unless duel.started?
 
       @lanes_board = LanesBoard.new(duel, seat, locale: I18n.locale)
     end
