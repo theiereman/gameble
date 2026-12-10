@@ -2,6 +2,7 @@ require "test_helper"
 require "support/game_packs"
 require "support/feed_reactions"
 require "support/bell_scenario"
+require_relative "../../accounts/test/support/player_records"
 
 # The bell's lines, from current state: the friend requests received, the
 # trades waiting on the player, the daily capsule while collectable, and the
@@ -11,6 +12,7 @@ class Game::BellItemsTest < ActiveSupport::TestCase
   include GamePacks
   include FeedReactions
   include BellScenario
+  include PlayerRecords
 
   def invite(from, to, status: "pending")
     Game::Invitation.create!(sender_id: from.id, recipient_id: to.id, status:)
@@ -64,7 +66,7 @@ class Game::BellItemsTest < ActiveSupport::TestCase
   end
 
   test "each kind holds five lines at most: the trades expiring soonest, the newest requests" do
-    players = Array.new(6) { |index| Accounts::Player.create!(steam_id: "7656119800000#{format("%04d", index)}") }
+    players = Array.new(6) { |index| create_player(steam_id: "7656119800000#{format("%04d", index)}") }
     trades = players.each_with_index.map { |player, index| trade(player, @hugo, expires_at: NOW + (6 - index).hours) }
     invitations = players.map { |player| invite(player, @hugo) }
 
@@ -157,7 +159,7 @@ class Game::BellItemsTest < ActiveSupport::TestCase
     entry = feed_entry_of(@hugo)
     react(@max, entry, "wow")
     react(@eve, entry, "heart")
-    react(Accounts::Player.create!(steam_id: "76561198000001234"), entry, "heart")
+    react(create_player(steam_id: "76561198000001234"), entry, "heart")
 
     line = reactions.sole
 
@@ -188,7 +190,7 @@ class Game::BellItemsTest < ActiveSupport::TestCase
     before = reactions.sole.noticed_at
 
     Game::ReleasePlayer.new.call(player: @eve).value!
-    react(Accounts::Player.create!(steam_id: "76561198000001234"), entry, "wow")
+    react(create_player(steam_id: "76561198000001234"), entry, "wow")
 
     assert_operator reactions.sole.noticed_at, :>, before
   end

@@ -5,6 +5,7 @@ require "support/market"
 require "support/market_auctions"
 require "support/market_orders"
 require "support/market_sales"
+require_relative "../../game/test/support/goal_records"
 
 class Game::Market::OrderNoticesTest < ActiveSupport::TestCase
   include GameSets
@@ -13,6 +14,7 @@ class Game::Market::OrderNoticesTest < ActiveSupport::TestCase
   include MarketOrders
   include MarketSales
   include MarketSettings
+  include GoalRecords
 
   setup do
     @seller = accounts_players(:player)
@@ -71,7 +73,7 @@ class Game::Market::OrderNoticesTest < ActiveSupport::TestCase
     epic = catalog_card_seasons(:portal_one)
     hold(@seller, epic.id, 1)
     insert_set([ epic.id, *unheld_cards(2) ], { complete: 3 }, key: "roguelike", params: { "theme" => "roguelike" })
-    Game::Goal.create!(player_id: @buyer.id, position: 1, set_kind: "theme", set_key: "roguelike")
+    own_goal(@buyer, set_key: "roguelike")
     place!(epic, 100)
 
     list(epic, starting_price: 500)

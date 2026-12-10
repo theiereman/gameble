@@ -1,6 +1,9 @@
 require "test_helper"
+require_relative "../../accounts/test/support/player_changes"
 
 class Game::OperationTest < ActiveSupport::TestCase
+  include PlayerChanges
+
   class Act < Game::Operation
     def call(player:)
       step require_player(player)
@@ -32,7 +35,7 @@ class Game::OperationTest < ActiveSupport::TestCase
   end
 
   test "a missing, unsaved or banned player fails with player_required" do
-    [ nil, Accounts::Player.new(steam_id: "76561197960287999"), accounts_players(:banned), :player ].each do |player|
+    [ nil, unsaved_player(steam_id: "76561197960287999"), accounts_players(:banned), :player ].each do |player|
       result = Act.new.call(player: player)
 
       assert result.failure?, player.inspect

@@ -1,6 +1,9 @@
 require "test_helper"
+require_relative "../../catalog/test/support/edition_records"
 
 class Game::Market::CardNamesTest < ActiveSupport::TestCase
+  include EditionRecords
+
   setup { @common = catalog_card_seasons(:common_card_one) }
 
   test "it names a card-season with its title and season number" do
@@ -15,7 +18,7 @@ class Game::Market::CardNamesTest < ActiveSupport::TestCase
   end
 
   test "it falls back to the English title when the locale has none" do
-    Catalog::CardText.where(card_id: @common.card_id, locale: "fr").delete_all
+    delete_card_texts(@common.card_id, locale: "fr")
 
     assert_equal "Tin Soldier", Game::Market::CardNames.call([ @common.id ], locale: :fr).fetch(@common.id).title
   end

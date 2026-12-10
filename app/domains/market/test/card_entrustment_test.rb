@@ -1,10 +1,12 @@
 require "test_helper"
 require "support/holdings"
 require "support/market"
+require_relative "../../catalog/test/support/season_records"
 
 class Game::Market::CardEntrustmentTest < ActiveSupport::TestCase
   include Holdings
   include MarketSettings
+  include SeasonRecords
 
   setup do
     Game::Market::Settings.delete_all
@@ -66,8 +68,8 @@ class Game::Market::CardEntrustmentTest < ActiveSupport::TestCase
 
   test "the sums run over the editions of the card" do
     open_market!(first_opened_at: Time.current)
-    other = Catalog::Season.create!(status: :published, number: 2, published_at: Time.current)
-    second = Catalog::CardSeason.find(Catalog::CardSeason.insert_all!([ { card_id: @rare.card_id, season_id: other.id, prestige_score: 0.5, rating: 50, rarity: @rare.rarity, number: 1 } ], returning: :id).rows.flatten.sole)
+    other = published_season!(number: 2)
+    second = Catalog::CardSeasonFacts.call.find(insert_card_seasons!([ { card_id: @rare.card_id, season_id: other.id, prestige_score: 0.5, rating: 50, rarity: @rare.rarity, number: 1 } ]).sole)
     hold(@player, @rare.id, 2, reserved: 2)
     hold(@player, second.id, 3, reserved: 1)
 

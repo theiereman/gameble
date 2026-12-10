@@ -1,6 +1,7 @@
 require "test_helper"
 require "support/game_packs"
 require "support/game_trades"
+require_relative "../../accounts/test/support/player_records"
 
 # The weekly goal's reward: a reached goal earns each contributor of its week
 # one reward, once, which waits until the player claims it; the claim draws
@@ -12,6 +13,7 @@ class Game::GoalRewardTest < ActiveSupport::TestCase
   include ActiveJob::TestHelper
   include GamePacks
   include GameTrades
+  include PlayerRecords
 
   MONDAY = Time.utc(2026, 10, 5)
   WEEK = MONDAY.to_date
@@ -232,7 +234,7 @@ class Game::GoalRewardTest < ActiveSupport::TestCase
     # An unchanged total enqueues nothing.
     assert_no_enqueued_jobs(only: Game::GrantGoalRewardsJob) { Game::SumWeeklyGoalJob.new.perform(now:) }
 
-    late = Accounts::Player.create!(steam_id: "76561198000000999")
+    late = create_player(steam_id: "76561198000000999")
     contribute(late)
     perform_enqueued_jobs(only: Game::GrantGoalRewardsJob) { Game::SumWeeklyGoalJob.new.perform(now:) }
     assert_equal [ @player.id, @other.id, late.id ].sort, Game::GoalReward.pluck(:player_id).sort

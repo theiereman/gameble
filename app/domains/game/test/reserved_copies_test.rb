@@ -2,11 +2,13 @@ require "test_helper"
 require "support/holdings"
 require "support/market"
 require "support/market_listings"
+require_relative "../../catalog/test/support/season_records"
 
 class Game::ReservedCopiesTest < ActiveSupport::TestCase
   include Holdings
   include MarketListings
   include MarketSettings
+  include SeasonRecords
 
   setup do
     open_market!
@@ -20,10 +22,10 @@ class Game::ReservedCopiesTest < ActiveSupport::TestCase
   end
 
   def second_edition(name)
-    season = Catalog::Season.create!(status: :published, number: 2, published_at: Time.current)
+    season = published_season!(number: 2)
     one = catalog_card_seasons(name)
-    Catalog::CardSeason.insert_all!([ { card_id: one.card_id, season_id: season.id, prestige_score: one.prestige_score, rating: one.rating,
-      rarity: one.rarity, number: one.number } ], returning: :id).rows.flatten.sole
+    insert_card_seasons!([ { card_id: one.card_id, season_id: season.id, prestige_score: one.prestige_score, rating: one.rating,
+      rarity: one.rarity, number: one.number } ]).sole
   end
 
   def set_apart(on_sale:, in_trade:) = Game::ReservedCopies::Reserved.new(on_sale:, at_stake: 0, in_trade:)

@@ -1,6 +1,7 @@
 require "test_helper"
 require "support/catalog_seeds"
 require "support/game_packs"
+require_relative "../../accounts/test/support/player_records"
 
 # Game::HealBanksJob: a season published later fills the banks of the
 # players who never had a pack, heals those left short of ten (an emptied
@@ -11,6 +12,7 @@ class Game::HealBanksJobTest < ActiveSupport::TestCase
   include ActiveJob::TestHelper
   include CatalogSeeds
   include GamePacks
+  include PlayerRecords
 
   test "publishing a season enqueues the job once the publication commits" do
     season = seed_card_seasons(distinct_scores(150))
@@ -87,7 +89,7 @@ class Game::HealBanksJobTest < ActiveSupport::TestCase
     assert_equal before, packs_by_tier(player)
     packs = Game::Pack.where(player_id: player.id)
     assert_equal [ season.id ], packs.distinct.pluck(:season_id)
-    assert_equal [ season.id ], Catalog::CardSeason.where(id: packs.pluck(:card_season_ids).flatten).distinct.pluck(:season_id)
+    assert_equal [ season.id ], Catalog::CardSeasonFacts.call.where(id: packs.pluck(:card_season_ids).flatten).distinct.pluck(:season_id)
     assert_operator Catalog::CardSeasonTiers.call(packs.reward.sole.card_season_ids).values.max, :>=, Game::RewardDraw::MIN_TIER
     assert_equal [ { player_id: player.id, packs: 0, redrawn: 12 } ], game_events(player, Game::BankToppedUp).map(&:data)
   end
@@ -203,7 +205,7 @@ class Game::HealBanksJobTest < ActiveSupport::TestCase
     assert_empty calls
 
     3.times do |index|
-      player = Accounts::Player.create!(steam_id: "7656119796028710#{index}")
+      player = create_player(steam_id: "7656119796028710#{index}")
       Game::FillBank.new.call(player:).value!
     end
     calls = recording_operations { assert_queries_count(3) { Game::HealBanksJob.perform_now } }

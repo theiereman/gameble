@@ -4,6 +4,7 @@ require "support/market"
 require "support/market_listings"
 require "support/market_auctions"
 require "support/market_bidding"
+require_relative "../../game/test/support/holding_changes"
 
 class Game::Market::WithdrawListingTest < ActiveSupport::TestCase
   include Holdings
@@ -11,6 +12,7 @@ class Game::Market::WithdrawListingTest < ActiveSupport::TestCase
   include MarketBidding
   include MarketListings
   include MarketSettings
+  include HoldingChanges
 
   setup do
     @seller = accounts_players(:player)
@@ -26,12 +28,12 @@ class Game::Market::WithdrawListingTest < ActiveSupport::TestCase
 
   def delete(player = @seller)
     player.update_columns(deleted_at: Time.current, steam_id: nil)
-    Game::Holding.where(player_id: player.id).delete_all
+    forget_holdings(player)
   end
 
   def withdraw(listing = @listing) = Game::Market::WithdrawListing.new.call(player: @seller, listing_id: listing.id)
 
-  def reserved = Game::Holding.find_by(player_id: @seller.id, card_season_id: @card.id)&.reserved
+  def reserved = Game::HoldingFacts.call.find_by(player_id: @seller.id, card_season_id: @card.id)&.reserved
 
   test "a banned seller's listing with a bid is withdrawn, the leader's maximum released and the card released" do
     bid(@leader, 30_000)

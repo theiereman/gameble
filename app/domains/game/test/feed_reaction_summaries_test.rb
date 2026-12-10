@@ -1,8 +1,10 @@
 require "test_helper"
 require "support/feed_reactions"
+require_relative "../../accounts/test/support/player_records"
 
 class Game::FeedReactionSummariesTest < ActiveSupport::TestCase
   include FeedReactions
+  include PlayerRecords
 
   setup do
     @author = accounts_players(:player)
@@ -60,7 +62,7 @@ class Game::FeedReactionSummariesTest < ActiveSupport::TestCase
   end
 
   test "each kind names its latest public players, three at most, in the same query" do
-    others = Array.new(3) { |index| Accounts::Player.create!(steam_id: "7656119796029#{index}010", persona_name: "Fan #{index}") }
+    others = Array.new(3) { |index| create_player(steam_id: "7656119796029#{index}010", persona_name: "Fan #{index}") }
     @first.update!(persona_name: "Sam")
     @second.update!(persona_name: "Lea")
     react(@first, @entry, "heart")

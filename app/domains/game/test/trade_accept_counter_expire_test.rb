@@ -1,8 +1,11 @@
 require "test_helper"
 require "support/holdings"
+require_relative "../../accounts/test/support/player_records"
 
 class Game::TradeAcceptCounterExpireTest < ActiveSupport::TestCase
   include Holdings
+  include PlayerRecords
+
   setup do
     @alice = accounts_players(:player)
     @bob = accounts_players(:moderator)
@@ -270,7 +273,7 @@ class Game::TradeAcceptCounterExpireTest < ActiveSupport::TestCase
     assert_equal Dry::Monads::Failure(:invalid_request), counter(trade, request: {})
     assert_equal Dry::Monads::Failure(:invalid_request), counter(trade, offer: {}, request: {})
     assert_equal Dry::Monads::Failure(:invalid_request), counter(trade, request: { @one => 0 })
-    assert_equal Dry::Monads::Failure(:invalid_request), counter(trade, request: { Catalog::CardSeason.maximum(:id) + 1 => 1 })
+    assert_equal Dry::Monads::Failure(:invalid_request), counter(trade, request: { Catalog::CardSeasonFacts.call.maximum(:id) + 1 => 1 })
     assert_equal Dry::Monads::Failure(:not_allowed), counter(trade, @alice)
     assert_equal Dry::Monads::Failure(:trade_not_found), counter(trade, @carol)
     assert_equal before, snapshot

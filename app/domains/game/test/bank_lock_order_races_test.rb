@@ -25,7 +25,7 @@ class Game::BankLockOrderRacesTest < ActiveSupport::TestCase
 
   setup do
     @first, @second, @third = %w[76561197960310001 76561197960310002 76561197960310003].each_with_index.map do |steam_id, index|
-      Accounts::Player.create!(steam_id:, persona_name: "Racer #{index + 1}")
+      create_player(steam_id:, persona_name: "Racer #{index + 1}")
     end
     @created = [ @first, @second, @third ]
     @rare = catalog_card_seasons(:rare_card_one).id
@@ -41,7 +41,7 @@ class Game::BankLockOrderRacesTest < ActiveSupport::TestCase
 
   teardown do
     Game::DrawPool.define_singleton_method(:current, @current)
-    players = Accounts::Player.pluck(:id)
+    players = Accounts::PlayerDirectory.call.pluck(:id)
     created = @created.map(&:id)
     trades = Game::Trade.where(proposer_id: created).or(Game::Trade.where(recipient_id: created))
     Game::FeedEntry.where(trade_id: trades.select(:id)).delete_all
@@ -57,17 +57,17 @@ class Game::BankLockOrderRacesTest < ActiveSupport::TestCase
     event_ids = connection.select_values(ActiveRecord::Base.sanitize_sql_array([ "SELECT event_id FROM event_store_events_in_streams WHERE stream IN (?)", streams ]))
     connection.exec_delete(ActiveRecord::Base.sanitize_sql_array([ "DELETE FROM event_store_events_in_streams WHERE stream IN (?)", streams ]))
     connection.exec_delete(ActiveRecord::Base.sanitize_sql_array([ "DELETE FROM event_store_events WHERE event_id IN (?)", event_ids ])) if event_ids.any?
-    Accounts::Player.where(id: created).delete_all
+    delete_players(created)
   end
 
 
-  def open(player) = -> { Game::OpenPack.new.call(player: Accounts::Player.find(player.id)) }
-  def bonus(player) = -> { Game::CollectDailyBonus.new.call(player: Accounts::Player.find(player.id)) }
+  def open(player) = -> { Game::OpenPack.new.call(player: Accounts::PlayerById.call(player.id)) }
+  def bonus(player) = -> { Game::CollectDailyBonus.new.call(player: Accounts::PlayerById.call(player.id)) }
   def accept(player, trade)
     revision = Game::Trade.find(trade.id).revision
-    -> { Game::AcceptTrade.new.call(player: Accounts::Player.find(player.id), trade_id: trade.id, revision:) }
+    -> { Game::AcceptTrade.new.call(player: Accounts::PlayerById.call(player.id), trade_id: trade.id, revision:) }
   end
-  def delete(player) = -> { Accounts::DeletePlayer.new.call(player: Accounts::Player.find(player.id)) }
+  def delete(player) = -> { Accounts::DeletePlayer.new.call(player: Accounts::PlayerById.call(player.id)) }
 
   # The job reports a player's failure and goes on: a deadlock it swallowed
   # fails the test here.

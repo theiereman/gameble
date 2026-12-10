@@ -4,6 +4,7 @@ require "support/holdings"
 require "support/market"
 require "support/market_auctions"
 require "support/market_orders"
+require_relative "../../game/test/support/goal_records"
 
 class Game::Market::CardsToOrderTest < ActiveSupport::TestCase
   include GameSets
@@ -11,6 +12,7 @@ class Game::Market::CardsToOrderTest < ActiveSupport::TestCase
   include MarketAuctions
   include MarketOrders
   include MarketSettings
+  include GoalRecords
 
   setup do
     @player = accounts_players(:player)
@@ -29,7 +31,7 @@ class Game::Market::CardsToOrderTest < ActiveSupport::TestCase
   test "the missing cards the market sells of each goal in set order, as card views by slug" do
     hold(@player, @epic.id)
 
-    assert_equal [ Game::Goal.sole.id ], cards.keys
+    assert_equal [ sole_goal_id ], cards.keys
     assert_equal [ "Blue Depths", "Golden Crown" ], titles
     assert_equal %w[blue-depths golden-crown], cards.values.sole.map(&:id)
   end

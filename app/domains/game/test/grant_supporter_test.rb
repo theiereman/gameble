@@ -1,6 +1,9 @@
 require "test_helper"
+require_relative "../../accounts/test/support/player_records"
 
 class Game::GrantSupporterTest < ActiveSupport::TestCase
+  include PlayerRecords
+
   setup do
     @administrator = accounts_players(:administrator)
     @player = accounts_players(:player)
@@ -40,7 +43,7 @@ class Game::GrantSupporterTest < ActiveSupport::TestCase
 
   test "a banned, deleted or unknown player is refused and nothing is written" do
     banned = accounts_players(:banned)
-    deleted = Accounts::Player.create!(steam_id: "76561197960999999")
+    deleted = create_player(steam_id: "76561197960999999")
     deleted.update_columns(deleted_at: Time.current, steam_id: nil)
 
     [ banned, deleted, nil ].each { assert_equal :player_not_found, grant(player: it).failure }

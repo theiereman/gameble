@@ -1,6 +1,8 @@
 require "test_helper"
 require_relative "../../support/feed_reactions"
 require_relative "../../support/game_trades"
+require_relative "../../../app/domains/game/test/support/sale_entries"
+require_relative "../../../app/domains/game/test/support/removal_records"
 
 # The first reaction of each player to someone else's feed entry, recorded once and kept when withdrawn,
 # and the owners told only when a new player reacts.
@@ -8,6 +10,8 @@ class Game::ReactionNoticesTest < ActiveSupport::TestCase
   include ActiveJob::TestHelper
   include FeedReactions
   include GameTrades
+  include SaleEntries
+  include RemovalRecords
 
   setup do
     @ana = accounts_players(:player)
@@ -16,7 +20,7 @@ class Game::ReactionNoticesTest < ActiveSupport::TestCase
     @entry = feed_entry_of(@ana)
   end
 
-  def notices(entry = @entry) = Game::ReactionNotice.where(feed_entry_id: entry.id).order(:id).pluck(:reactor_id)
+  def notices(entry = @entry) = reaction_reactor_ids(entry)
 
   def told = enqueued_jobs.select { it[:job] == PlayerStreamJob }.flat_map { ActiveJob::Arguments.deserialize(it[:args]).first }
 
@@ -77,7 +81,7 @@ class Game::ReactionNoticesTest < ActiveSupport::TestCase
 
   test "a reaction to a trade entry tells both of its players; theirs to it tells no one" do
     conclude_trade(@ana, @max, offer: { catalog_card_seasons(:portal_one).id => 1 }, request: { catalog_card_seasons(:rare_card_one).id => 1 })
-    entry = Game::FeedEntry.find_by!(kind: "trade")
+    entry = trade_entry
     clear_enqueued_jobs
 
     react(@max, entry, "heart")
@@ -95,15 +99,15 @@ class Game::ReactionNoticesTest < ActiveSupport::TestCase
 
     Game::ReleasePlayer.new.call(player: @lea).value!
 
-    assert_not Game::ReactionNotice.exists?(reactor_id: @lea.id)
+    assert_equal 0, reaction_notice_count(reactor_id: @lea.id)
     assert_equal [ @max.id ], notices
   end
 
   test "an entry removed takes its notices with it" do
     react(@lea, @entry, "heart")
 
-    Game::FeedEntry.where(id: @entry.id).delete_all
+    delete_feed_entry(@entry)
 
-    assert_empty Game::ReactionNotice.all
+    assert_equal 0, reaction_notice_count
   end
 end

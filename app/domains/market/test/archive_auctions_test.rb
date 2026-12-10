@@ -53,7 +53,7 @@ class Game::Market::ArchiveAuctionsTest < ActiveSupport::TestCase
     assert close(listing).success?
 
     assert_equal [ "sold", 8_400 ], listing.reload.values_at(:status, :final_price)
-    assert_equal 1, Game::Holding.find_by!(player_id: @winner.id, card_season_id: @legendary.id).quantity
+    assert_equal 1, Game::HoldingFacts.call.find_by!(player_id: @winner.id, card_season_id: @legendary.id).quantity
     assert_equal [ 1_600, 0 ], Game::Market::Wallet.find_by!(player_id: @winner.id).values_at(:available, :committed)
     assert_equal(-8_400, Game::Market::LedgerEntry.where(listing_id: listing.id, kind: "archive_purchase").sum(:available_delta))
     assert_nil stock(@legendary)

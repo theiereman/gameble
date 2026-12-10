@@ -1,8 +1,10 @@
 require "test_helper"
 require "support/game_sets"
+require_relative "../../catalog/test/support/season_records"
 
 class Game::CardBackShelfTest < ActiveSupport::TestCase
   include GameSets
+  include SeasonRecords
 
   setup do
     @player = accounts_players(:player)
@@ -59,7 +61,7 @@ class Game::CardBackShelfTest < ActiveSupport::TestCase
   end
 
   test "an earned set back carries every season it was earned in and the back tier of the latest" do
-    later = Catalog::Season.create!(status: :published, number: 2, published_at: Time.current)
+    later = published_season!(number: 2)
     first = insert_set([], { novice: 1, apprentice: 2, adept: 3, complete: 5 }, key: "roguelike", season: catalog_seasons(:one))
     second = insert_set([], { novice: 1, adept: 2, expert: 3, complete: 5 }, key: "roguelike", season: later)
     { first => "adept", second => "expert" }.each do |set_id, tier|
@@ -96,7 +98,7 @@ class Game::CardBackShelfTest < ActiveSupport::TestCase
   end
 
   test "a locked set back whose set is not in the published season has no progress" do
-    insert_set([], { complete: 4 }, key: "horror", season: Catalog::Season.create!(status: :draft, number: 2))
+    insert_set([], { complete: 4 }, key: "horror", season: draft_season!(number: 2))
 
     assert_nil row("set-theme-horror").progress
     assert_nil row("set-theme-rpg").progress

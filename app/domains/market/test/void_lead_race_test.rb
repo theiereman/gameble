@@ -18,9 +18,9 @@ class Game::Market::VoidLeadRaceTest < ActiveSupport::TestCase
   self.use_transactional_tests = false
 
   setup do
-    @seller = Accounts::Player.create!(steam_id: "76561197960299011", persona_name: "Void seller")
-    @leader = Accounts::Player.create!(steam_id: "76561197960299012", persona_name: "Void leader")
-    @bidder = Accounts::Player.create!(steam_id: "76561197960299013", persona_name: "Void bidder")
+    @seller = create_player(steam_id: "76561197960299011", persona_name: "Void seller")
+    @leader = create_player(steam_id: "76561197960299012", persona_name: "Void leader")
+    @bidder = create_player(steam_id: "76561197960299013", persona_name: "Void bidder")
     @card = catalog_card_seasons(:common_card_one)
     @settings = open_market!
     hold(@seller, @card.id, 1, reserved: 1)
@@ -36,8 +36,8 @@ class Game::Market::VoidLeadRaceTest < ActiveSupport::TestCase
   end
 
   test "a bid and a void at once release the removed leader once and leave the money balanced" do
-    void = -> { Game::Market::VoidLead.new.call(player: Accounts::Player.find(@seller.id), listing_id: @listing.id) }
-    place = -> { bid(Accounts::Player.find(@bidder.id), 40_000) }
+    void = -> { Game::Market::VoidLead.new.call(player: Accounts::PlayerById.call(@seller.id), listing_id: @listing.id) }
+    place = -> { bid(Accounts::PlayerById.call(@bidder.id), 40_000) }
 
     together(place, void)
 

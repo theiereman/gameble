@@ -17,7 +17,7 @@ class Game::Market::SaleSlotRaceTest < ActiveSupport::TestCase
   self.use_transactional_tests = false
 
   setup do
-    @seller = Accounts::Player.create!(steam_id: "76561197960299201", persona_name: "Last slot")
+    @seller = create_player(steam_id: "76561197960299201", persona_name: "Last slot")
     @rare = catalog_card_seasons(:rare_card_one)
     @settings = open_market!
     hold(@seller, @rare.id, 2)
@@ -30,12 +30,12 @@ class Game::Market::SaleSlotRaceTest < ActiveSupport::TestCase
   end
 
   def list = -> do
-    Game::Market::ListCard.new.call(player: Accounts::Player.find(@seller.id), card_season_id: @rare.id, starting_price: 78, duration_hours: 24,
+    Game::Market::ListCard.new.call(player: Accounts::PlayerById.call(@seller.id), card_season_id: @rare.id, starting_price: 78, duration_hours: 24,
       settings_token: @settings.token)
   end
 
   def table = -> do
-    Game::Market::ApplyWantedChoices.new.call(player: Accounts::Player.find(@seller.id), settings_token: @settings.token,
+    Game::Market::ApplyWantedChoices.new.call(player: Accounts::PlayerById.call(@seller.id), settings_token: @settings.token,
       lines: [ { card_season_id: @rare.id, copies: 1, choice: "auction", starting_price: 78, duration_hours: 24 } ])
   end
 
@@ -52,6 +52,6 @@ class Game::Market::SaleSlotRaceTest < ActiveSupport::TestCase
 
     assert_equal 1, results.count(&:success?)
     assert_equal 5, Game::Market::OpenSales.call(@seller)
-    assert_equal 1, Game::Holding.find_by!(player_id: @seller.id, card_season_id: @rare.id).reserved
+    assert_equal 1, Game::HoldingFacts.call.find_by!(player_id: @seller.id, card_season_id: @rare.id).reserved
   end
 end

@@ -1,10 +1,12 @@
 require "test_helper"
 require "support/market"
 require "support/market_listings"
+require_relative "../../catalog/test/support/season_records"
 
 class Game::Market::ListingFiltersTest < ActiveSupport::TestCase
   include MarketListings
   include MarketSettings
+  include SeasonRecords
 
   setup do
     open_market!(first_opened_at: 1.day.ago)
@@ -52,11 +54,10 @@ class Game::Market::ListingFiltersTest < ActiveSupport::TestCase
   end
 
   test "a season keeps the listings of the editions of that season" do
-    second = Catalog::Season.create!(status: :published, number: 2, published_at: Time.current)
+    second = published_season!(number: 2)
     common = catalog_card_seasons(:common_card_one)
-    edition = Catalog::CardSeason.insert_all!([ { card_id: common.card_id, season_id: second.id, prestige_score: 0.2, rating: 80.0, rarity: "common", number: 1 } ],
-      returning: :id).rows.flatten.sole
-    later = listing!(seller: @seller, card_season: Catalog::CardSeason.find(edition), starting_price: 1_300)
+    edition = insert_card_seasons!([ { card_id: common.card_id, season_id: second.id, prestige_score: 0.2, rating: 80.0, rarity: "common", number: 1 } ]).sole
+    later = listing!(seller: @seller, card_season: Catalog::CardSeasonFacts.call.find(edition), starting_price: 1_300)
 
     assert_equal [ later.token ], tokens(season: [ "2" ])
     assert_equal [ @tin, @hills, @blue, @portal ].map(&:token), tokens(season: [ "1" ])

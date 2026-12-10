@@ -1,8 +1,13 @@
 require "test_helper"
 require "support/holdings"
+require_relative "../../accounts/test/support/player_records"
+require_relative "../../accounts/test/support/player_changes"
 
 class Game::TradeTest < ActiveSupport::TestCase
   include Holdings
+  include PlayerRecords
+  include PlayerChanges
+
   setup do
     @alice = accounts_players(:player)
     @bob = accounts_players(:moderator)
@@ -55,7 +60,7 @@ class Game::TradeTest < ActiveSupport::TestCase
     befriend(@alice, accounts_players(:banned))
     assert_equal Dry::Monads::Failure(:not_friends), propose(@alice, accounts_players(:banned))
     assert_equal Dry::Monads::Failure(:not_friends), propose(@alice, nil)
-    assert_equal Dry::Monads::Failure(:player_required), propose(Accounts::Player.new)
+    assert_equal Dry::Monads::Failure(:player_required), propose(unsaved_player)
     assert_equal 0, reserved(@alice, @one)
     assert_empty events(Game::TradeProposed)
   end
@@ -71,7 +76,7 @@ class Game::TradeTest < ActiveSupport::TestCase
   end
 
   test "the privacy check reads the visibility under the lock, not the player loaded before" do
-    stale_bob = Accounts::Player.find(@bob.id)
+    stale_bob = Accounts::PlayerById.call(@bob.id)
     @bob.update_columns(visibility: "private")
 
     assert_equal Dry::Monads::Failure(:friend_profile_private), propose(@alice, stale_bob)
@@ -79,7 +84,7 @@ class Game::TradeTest < ActiveSupport::TestCase
   end
 
   test "a friend banned since they were loaded is no friend, whatever their visibility" do
-    stale_bob = Accounts::Player.find(@bob.id)
+    stale_bob = Accounts::PlayerById.call(@bob.id)
     @bob.update_columns(banned_at: Time.current, visibility: "private")
 
     assert_equal Dry::Monads::Failure(:not_friends), propose(@alice, stale_bob)
@@ -146,7 +151,7 @@ class Game::TradeTest < ActiveSupport::TestCase
     assert_equal Dry::Monads::Failure(:invalid_request), propose(request: {})
     assert_equal Dry::Monads::Failure(:invalid_request), propose(offer: {}, request: {})
     assert_equal Dry::Monads::Failure(:invalid_request), propose(request: { 0 => 1 })
-    assert_equal Dry::Monads::Failure(:invalid_request), propose(request: { Catalog::CardSeason.maximum(:id) + 1 => 1 })
+    assert_equal Dry::Monads::Failure(:invalid_request), propose(request: { Catalog::CardSeasonFacts.call.maximum(:id) + 1 => 1 })
     assert_equal 0, Game::Trade.count
   end
 
@@ -190,7 +195,7 @@ class Game::TradeTest < ActiveSupport::TestCase
 
     assert_equal Dry::Monads::Failure(:insufficient_copies), propose(@alice, carol, offer: { @one => 2 })
     assert propose(@alice, carol, offer: { @one => 1 }).success?
-    dave = Accounts::Player.create!(steam_id: "76561197960287099", persona_name: "Dave")
+    dave = create_player(steam_id: "76561197960287099", persona_name: "Dave")
     befriend(@alice, dave)
     hold(dave, @three, 1)
     assert_equal Dry::Monads::Failure(:insufficient_copies), propose(@alice, dave, offer: { @one => 1 }), "all three copies are reserved"

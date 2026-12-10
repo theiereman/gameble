@@ -1,9 +1,13 @@
 require "test_helper"
 require "support/live_duels"
+require_relative "../../accounts/test/support/player_records"
+require_relative "../../accounts/test/support/player_changes"
 
 # Who a live challenge can reach now: friends open to friends, with a page open, outside any live duel.
 class Game::ReachableFriendsTest < ActiveSupport::TestCase
   include LiveDuels
+  include PlayerRecords
+  include PlayerChanges
 
   setup do
     @lea = accounts_players(:player)
@@ -18,12 +22,12 @@ class Game::ReachableFriendsTest < ActiveSupport::TestCase
   end
 
   test "no page open, a lapsed lease or a private profile makes a friend unreachable" do
-    Accounts::Presence.where(player_id: @hugo.id).delete_all
+    forget_presence(@hugo)
     assert_empty reachable
     Presences.open(@hugo, expires_at: 1.second.ago)
     assert_empty reachable
     Presences.open(@hugo)
-    @hugo.update_columns(visibility: Accounts::Player.visibilities[:private])
+    force_visibility(@hugo, :private)
     assert_empty reachable
   end
 

@@ -1,10 +1,14 @@
 require "test_helper"
 require "support/game_sets"
 require "support/holdings"
+require_relative "../../accounts/test/support/player_records"
+require_relative "../../catalog/test/support/season_records"
 
 class Game::FriendsHoldingTest < ActiveSupport::TestCase
   include GameSets
   include Holdings
+  include PlayerRecords
+  include SeasonRecords
 
   setup do
     @player = accounts_players(:player)
@@ -104,9 +108,8 @@ class Game::FriendsHoldingTest < ActiveSupport::TestCase
 
   test "the shown edition is requested when the friend has a free copy of it, else the one with most copies" do
     season = seed_published_sets([ [ "theme", "puzzle", { "theme" => "puzzle" } ] ])
-    other_id = Catalog::CardSeason.insert_all!([ { card_id: @portal.card_id, season_id: season.id, prestige_score: 0.99, rating: 99, rarity: 5, number: 1 } ],
-      returning: :id).rows.flatten.first
-    other = Catalog::CardSeason.find(other_id)
+    other_id = insert_card_seasons!([ { card_id: @portal.card_id, season_id: season.id, prestige_score: 0.99, rating: 99, rarity: 5, number: 1 } ]).first
+    other = Catalog::CardSeasonFacts.call.find(other_id)
     hold(@lea, other.id, 3)
     assert_equal [ other.id ], holders.map(&:card_season_id)
 

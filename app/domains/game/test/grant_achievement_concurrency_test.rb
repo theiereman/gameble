@@ -29,7 +29,7 @@ class Game::GrantAchievementConcurrencyTest < ActiveSupport::TestCase
       Thread.new do
         ActiveRecord::Base.connection_pool.with_connection do
           gate.pop
-          Game::GrantAchievement.new.call(player: Accounts::Player.find(@player.id), achievement: :first_booster)
+          Game::GrantAchievement.new.call(player: Accounts::PlayerById.call(@player.id), achievement: :first_booster)
         end
       end
     end
@@ -56,7 +56,7 @@ class Game::GrantAchievementDeletionConcurrencyTest < ActiveSupport::TestCase
   STEAM_ID = "76561197960299555".freeze
 
   setup do
-    @player = Accounts::Player.create!(steam_id: STEAM_ID, persona_name: "Dana")
+    @player = create_player(steam_id: STEAM_ID, persona_name: "Dana")
     create_pack(@player, opened_at: Time.current)
   end
 
@@ -69,14 +69,14 @@ class Game::GrantAchievementDeletionConcurrencyTest < ActiveSupport::TestCase
     event_ids = connection.select_values(ActiveRecord::Base.sanitize_sql_array([ "SELECT event_id FROM event_store_events_in_streams WHERE stream IN (?)", streams ]))
     connection.exec_delete(ActiveRecord::Base.sanitize_sql_array([ "DELETE FROM event_store_events_in_streams WHERE stream IN (?)", streams ]))
     connection.exec_delete(ActiveRecord::Base.sanitize_sql_array([ "DELETE FROM event_store_events WHERE event_id IN (?)", event_ids ])) if event_ids.any?
-    Accounts::Player.where(id: @player.id).delete_all
+    delete_players(@player.id)
   end
 
   test "a grant that waits on the deletion's bank lock leaves no unlock and no event" do
-    player = Accounts::Player.find(@player.id)
+    player = Accounts::PlayerById.call(@player.id)
 
     deletion, grant = first_holding_the_lock(
-      -> { Accounts::DeletePlayer.new.call(player: Accounts::Player.find(@player.id)) },
+      -> { Accounts::DeletePlayer.new.call(player: Accounts::PlayerById.call(@player.id)) },
       -> { Game::GrantAchievement.new.call(player:, achievement: :first_booster) }
     )
 

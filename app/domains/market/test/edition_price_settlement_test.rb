@@ -1,4 +1,5 @@
 require "test_helper"
+require_relative "../../game/test/support/holding_changes"
 require "support/singleton_stub"
 require "support/holdings"
 require "support/market"
@@ -14,6 +15,7 @@ class Game::Market::EditionPriceSettlementTest < ActiveSupport::TestCase
   include MarketListings
   include MarketSales
   include MarketSettings
+  include HoldingChanges
 
   setup do
     @seller = accounts_players(:player)
@@ -24,8 +26,7 @@ class Game::Market::EditionPriceSettlementTest < ActiveSupport::TestCase
   end
 
   def due_listing(card = @card, price: 20_000)
-    held = Game::Holding.find_by(player_id: @seller.id, card_season_id: card.id)
-    held ? held.update!(quantity: held.quantity + 1, reserved: held.reserved + 1) : hold(@seller, card.id, 1, reserved: 1)
+    add_reserved_copy(@seller, card.id)
     listing = listing!(seller: @seller, card_season: card, starting_price: price, ends_at: 1.minute.ago)
     lead!(listing, @winner, price, price:)
     listing

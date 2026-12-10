@@ -1,6 +1,9 @@
 require "test_helper"
+require_relative "../../accounts/test/support/player_records"
 
 class Game::FriendsPresenceTest < ActiveSupport::TestCase
+  include PlayerRecords
+
   setup do
     @player = accounts_players(:player)
     @now = Time.utc(2026, 10, 7, 15, 0)
@@ -73,8 +76,8 @@ class Game::FriendsPresenceTest < ActiveSupport::TestCase
   end
 
   test "friends come most recently seen first, then the never seen and private ones by name" do
-    zoe = befriend(Accounts::Player.create!(steam_id: "76561197960390301"), "Zoe")
-    bob = befriend(Accounts::Player.create!(steam_id: "76561197960390302"), "Bob")
+    zoe = befriend(create_player(steam_id: "76561197960390301"), "Zoe")
+    bob = befriend(create_player(steam_id: "76561197960390302"), "Bob")
     @ada.update_columns(last_seen_at: @now - 2.days)
     zoe.update_columns(last_seen_at: @now - 3.hours)
     acted(@sam, "trading", @now - 1.minute)

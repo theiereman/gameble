@@ -19,9 +19,9 @@ class Game::Market::PlaceBidRaceTest < ActiveSupport::TestCase
   self.use_transactional_tests = false
 
   setup do
-    @seller = Accounts::Player.create!(steam_id: "76561197960299001", persona_name: "Race seller")
-    @leader = Accounts::Player.create!(steam_id: "76561197960299002", persona_name: "Race leader")
-    @bidder = Accounts::Player.create!(steam_id: "76561197960299003", persona_name: "Race bidder")
+    @seller = create_player(steam_id: "76561197960299001", persona_name: "Race seller")
+    @leader = create_player(steam_id: "76561197960299002", persona_name: "Race leader")
+    @bidder = create_player(steam_id: "76561197960299003", persona_name: "Race bidder")
     @card = catalog_card_seasons(:common_card_one)
     @settings = open_market!(commission_basis_points: 1_000)
     hold(@seller, @card.id, 1, reserved: 1)
@@ -36,14 +36,14 @@ class Game::Market::PlaceBidRaceTest < ActiveSupport::TestCase
     purge_market_race(players, listing: @listing, settings: @settings, card: @card)
   end
 
-  def place = -> { bid(Accounts::Player.find(@bidder.id), 40_000) }
+  def place = -> { bid(Accounts::PlayerById.call(@bidder.id), 40_000) }
 
-  def close = -> { Game::Market::CloseAuction.new.call(player: Accounts::Player.find(@seller.id), listing_id: @listing.id) }
+  def close = -> { Game::Market::CloseAuction.new.call(player: Accounts::PlayerById.call(@seller.id), listing_id: @listing.id) }
 
   def settled_once
     assert_equal [ "sold" ], [ @listing.reload.status ]
-    assert_equal [ 0, 0 ], Game::Holding.find_by(player_id: @seller.id, card_season_id: @card.id).attributes.values_at("quantity", "reserved")
-    assert_equal 1, Game::Holding.where(card_season_id: @card.id, player_id: [ @leader.id, @bidder.id ]).sum(:quantity)
+    assert_equal [ 0, 0 ], Game::HoldingFacts.call.find_by(player_id: @seller.id, card_season_id: @card.id).attributes.values_at("quantity", "reserved")
+    assert_equal 1, Game::HoldingFacts.call.where(card_season_id: @card.id, player_id: [ @leader.id, @bidder.id ]).sum(:quantity)
     assert Game::Market::ReconcileWallets.call.balanced?
   end
 

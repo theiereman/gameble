@@ -30,7 +30,7 @@ class Game::Market::CancelListingTest < ActiveSupport::TestCase
     failure
   end
 
-  def reserved = Game::Holding.find_by!(player_id: @seller.id, card_season_id: @card.id).reserved
+  def reserved = Game::HoldingFacts.call.find_by!(player_id: @seller.id, card_season_id: @card.id).reserved
 
   test "cancelling frees the copy, writes no ledger entry and publishes one event" do
     assert_no_difference -> { Game::Market::LedgerEntry.count } do

@@ -1,10 +1,12 @@
 require "test_helper"
 require "support/market"
 require "support/market_listings"
+require_relative "../../catalog/test/support/edition_records"
 
 class Game::Market::OpenListingsTest < ActiveSupport::TestCase
   include MarketSettings
   include MarketListings
+  include EditionRecords
 
   setup do
     @player = accounts_players(:player)
@@ -58,7 +60,7 @@ class Game::Market::OpenListingsTest < ActiveSupport::TestCase
   end
 
   test "a listing whose card-season has no view is left out" do
-    Catalog::CardSeason.where(id: @rare.id).update_all(rarity: nil)
+    unrate!(@rare.id)
     assert_equal [ @middle, @late ].map(&:token), tokens("ending")
   end
 end

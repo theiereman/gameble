@@ -2,11 +2,15 @@ require "test_helper"
 require "support/catalog_seeds"
 require "support/game_packs"
 require "support/holdings"
+require_relative "../../catalog/test/support/season_records"
+require_relative "../../catalog/test/support/catalog_sets"
 
 class Game::SetTierTest < ActiveSupport::TestCase
   include Holdings
   include CatalogSeeds
   include GamePacks
+  include SeasonRecords
+  include CatalogSets
 
   setup do
     @player = accounts_players(:player)
@@ -16,17 +20,10 @@ class Game::SetTierTest < ActiveSupport::TestCase
   end
 
   # A set of `season` holding `members`, asking `tiers` ({ tier => required }); its id.
-  def insert_set(members, tiers, kind: "theme", key: "roguelike", params: { "theme" => "roguelike" }, season: @season)
-    set_id = Catalog::Set.insert_all!([ { season_id: season.id, kind:, key:, params: } ], returning: :id).rows.flatten.sole
-    Catalog::SetMembership.insert_all!(members.each_with_index.map { |id, index| { set_id:, card_season_id: id, position: index + 1 } })
-    Catalog::SetTier.insert_all!(tiers.map { |tier, required| { set_id:, tier: tier.to_s, required: } }) if tiers.any?
-    set_id
-  end
-
   # More common card-seasons in the fixture season, drawable; their ids.
   def more_commons(count)
     seed_card_seasons(Array.new(count) { 0.1 + (it * 0.001) }, season: @season)
-    ids = Catalog::CardSeason.where(season_id: @season.id, rarity: nil).order(:id).ids
+    ids = Catalog::CardSeasonFacts.call.where(season_id: @season.id, rarity: nil).order(:id).ids
     rate(ids, 1)
     ids
   end
@@ -34,12 +31,12 @@ class Game::SetTierTest < ActiveSupport::TestCase
   # Season 2, published: the fixture cards again at their rarities; the
   # season and its card-seasons in fixture_tier_ids order.
   def publish_season_two
-    season = Catalog::Season.create!(status: :published, number: 2, published_at: Time.current)
+    season = published_season!(number: 2)
     rows = %i[common_card_one uncommon_card_one rare_card_one portal_one legendary_card_one].map do |name|
       one = catalog_card_seasons(name)
       { card_id: one.card_id, season_id: season.id, prestige_score: one.prestige_score, rating: one.rating, rarity: one.rarity, number: one.number }
     end
-    [ season, Catalog::CardSeason.insert_all!(rows, returning: :id).rows.flatten ]
+    [ season, insert_card_seasons!(rows) ]
   end
 
   def open_pack(player, cards, season: @season, idempotency_key: nil)

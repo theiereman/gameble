@@ -5,6 +5,9 @@ require "support/game_packs"
 require "support/rake_tasks"
 require "support/achievement_scenario"
 require "support/backfill_scenario"
+require_relative "../../catalog/test/support/season_records"
+require_relative "../../catalog/test/support/edition_records"
+require_relative "../../catalog/test/support/set_changes"
 
 class Game::AchievementsTest < ActiveSupport::TestCase
   include MarketCoreHandlers
@@ -12,6 +15,9 @@ class Game::AchievementsTest < ActiveSupport::TestCase
   include ActiveJob::TestHelper
   include GamePacks
   include AchievementScenario
+  include SeasonRecords
+  include EditionRecords
+  include SetChanges
 
   def grant(key, player: @player, retroactive: false) = Game::GrantAchievement.new.call(player:, achievement: key, retroactive:)
   def progress(player = @player, metrics = Game::AchievementProgress::METRICS) = Game::AchievementProgress.call(player, metrics)
@@ -37,13 +43,12 @@ class Game::AchievementsTest < ActiveSupport::TestCase
 
   # Completes `count` franchise sets of the season, each under a key of its own unless `keys` names them.
   def complete_sets(count, player: @player, season: catalog_seasons(:one), keys: nil)
-    keys ||= Array.new(count) { "done-#{player.id}-#{Catalog::Set.count + it}" }
-    set_ids = Catalog::Set.insert_all!(keys.map { |key| { season_id: season.id, kind: "franchise", key:, params: { "franchise" => key } } },
-      returning: :id).rows.flatten
+    keys ||= Array.new(count) { "done-#{player.id}-#{Catalog::SetFacts.call.count(:all) + it}" }
+    set_ids = insert_sets!(keys.map { |key| { season_id: season.id, kind: "franchise", key:, params: { "franchise" => key } } })
     Game::SetTier.insert_all!(set_ids.map { |set_id| { player_id: player.id, set_id:, tier: "complete", reached_by: "trade", reached_at: Time.current } })
   end
 
-  def second_season = Catalog::Season.create!(status: :published, number: 2, published_at: Time.current)
+  def second_season = published_season!(number: 2)
 
   def befriend(one, two)
     low, high = [ one.id, two.id ].minmax
@@ -140,8 +145,8 @@ class Game::AchievementsTest < ActiveSupport::TestCase
   end
 
   test "an Épique held in two seasons is one game obtained" do
-    portal_two = Catalog::CardSeason.insert_all!([ { card_id: catalog_cards(:portal).id, season_id: second_season.id, prestige_score: 0.9,
-      rating: 95, rarity: 4, number: 1 } ], returning: :id).rows.flatten.sole
+    portal_two = insert_card_seasons!([ { card_id: catalog_cards(:portal).id, season_id: second_season.id, prestige_score: 0.9,
+      rating: 95, rarity: 4, number: 1 } ]).sole
     hold(@player, @epic)
     hold(@player, portal_two)
 
@@ -236,7 +241,7 @@ class Game::AchievementsTest < ActiveSupport::TestCase
     assert_equal [ "statistical_non_compliance" ], unlocked
   end
 
-  def card_id_of(card_season_id) = Catalog::CardSeason.find(card_season_id).card_id
+  def card_id_of(card_season_id) = Catalog::CardSeasonFacts.call.find(card_season_id).card_id
   def capsule_metric(metric, player = @player) = progress(player, [ metric ]).fetch(metric)
 
   def open_regular(*cards_per_pack, player: @player, kind: :regular)
@@ -248,7 +253,7 @@ class Game::AchievementsTest < ActiveSupport::TestCase
   def days_from(first, count) = Array.new(count) { Date.new(2026, 3, 1) + first + it }
   def luck_streak(player = @player) = capsule_metric(:capsules_without_rare_streak, player)
   def bonus_streak(player = @player) = capsule_metric(:daily_bonus_streak, player)
-  def release!(card_season_id, date) = Catalog::Card.where(id: card_id_of(card_season_id)).update_all(release_date: date)
+  def release!(card_season_id, date) = set_release_date(card_id_of(card_season_id), date)
 
   test "a capsule of any kind holding the same game twice counts, a near miss never" do
     opened_packs(1, cards: [ @common, @uncommon, @rare, @epic, @legendary ])
@@ -387,20 +392,20 @@ class Game::AchievementsTest < ActiveSupport::TestCase
   end
 
   def published_edition(season, card_id, number)
-    Catalog::CardSeason.insert_all!([ { card_id:, season_id: season.id, prestige_score: 0.5, rating: 80.0,
-      rarity: Catalog::Rarity::TIERS.invert.fetch(:common), number: } ], returning: :id).rows.flatten.sole
+    insert_card_seasons!([ { card_id:, season_id: season.id, prestige_score: 0.5, rating: 80.0,
+      rarity: Catalog::Rarity::TIERS.invert.fetch(:common), number: } ]).sole
   end
 
   def hold_edition(card_id, quantity, reserved: 0)
-    season = Catalog::Season.create!(status: :published, number: Catalog::Season.next_number, published_at: Time.current)
+    season = published_season!
     hold(@player, published_edition(season, card_id, 1), quantity, reserved:)
   end
 
   def studio_games(count, developer: [ "Acme Studios" ], player: @player)
-    season = Catalog::Season.create!(status: :published, number: Catalog::Season.next_number, published_at: Time.current)
+    season = published_season!
     Array.new(count) do |index|
-      slug = "studio-#{developer.first.to_s.parameterize}-#{player.id}-#{Catalog::Card.count}-#{index}"
-      card = Catalog::Card.create!(source_key: "src:#{slug}", slug:, release_date: Date.new(2020, 1, 1), developers: developer,
+      slug = "studio-#{developer.first.to_s.parameterize}-#{player.id}-#{Catalog::CardFacts.call.count(:all)}-#{index}"
+      card = card!(source_key: "src:#{slug}", slug:, release_date: Date.new(2020, 1, 1), developers: developer,
         image_url: "https://images.example.test/#{slug}.jpg", store_url: "https://store.example.test/#{slug}")
       hold(player, published_edition(season, card.id, index + 1))
       card
@@ -444,7 +449,7 @@ class Game::AchievementsTest < ActiveSupport::TestCase
   test "held games of a studio count once however many editions and copies, and only while held" do
     games = studio_games(3)
     hold_edition(games.first.id, 2)
-    Game::Holding.where(player_id: @player.id).where(card_season_id: Catalog::CardSeason.where(card_id: games.last.id).select(:id)).update_all(quantity: 0)
+    Game::Holding.where(player_id: @player.id).where(card_season_id: Catalog::CardSeasonFacts.call.where(card_id: games.last.id).ids).update_all(quantity: 0)
 
     assert_equal 2, most_studio_games
     assert_equal 0, most_studio_games(@other)

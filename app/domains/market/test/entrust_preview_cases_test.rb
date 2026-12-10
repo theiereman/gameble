@@ -21,7 +21,7 @@ class Game::Market::EntrustPreviewCasesTest < ActiveSupport::TestCase
       example.fetch("lines").each { |line| hold(player, card_seasons.fetch(line.fetch("rarity")).id, line.fetch("copies")) }
       lines = example.fetch("lines").to_h { [ card_seasons.fetch(it.fetch("rarity")).id, it.fetch("copies") ] }
       rarity_of = card_seasons.to_h { |rarity, card_season| [ card_season.id, rarity ] }
-      before = [ Game::Holding.sum(:quantity), Game::Market::LedgerEntry.count, Game::Market::ArchiveDeposit.count ]
+      before = [ Game::HoldingFacts.call.sum(:quantity), Game::Market::LedgerEntry.count, Game::Market::ArchiveDeposit.count ]
 
       result = Game::Market::EntrustCards.new.call(player:, lines:, settings_token: settings.token)
 
@@ -35,7 +35,7 @@ class Game::Market::EntrustPreviewCasesTest < ActiveSupport::TestCase
         entrusted = {}
         stayed = example.fetch("lines").to_h { [ it.fetch("rarity"), it.fetch("copies") ] }
         received = 0
-        assert_equal before, [ Game::Holding.sum(:quantity), Game::Market::LedgerEntry.count, Game::Market::ArchiveDeposit.count ]
+        assert_equal before, [ Game::HoldingFacts.call.sum(:quantity), Game::Market::LedgerEntry.count, Game::Market::ArchiveDeposit.count ]
       end
 
       assert_equal example.fetch("entrusted"), entrusted

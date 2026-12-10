@@ -1,10 +1,14 @@
 require "test_helper"
 require "support/market"
 require "support/market_listings"
+require_relative "../../catalog/test/support/season_records"
+require_relative "../../catalog/test/support/edition_records"
 
 class Game::Market::CardListingsTest < ActiveSupport::TestCase
   include MarketListings
   include MarketSettings
+  include SeasonRecords
+  include EditionRecords
 
   setup do
     open_market!
@@ -13,8 +17,8 @@ class Game::Market::CardListingsTest < ActiveSupport::TestCase
   end
 
   def rare_edition
-    season = Catalog::Season.create!(status: :draft, number: Catalog::Season.next_number)
-    Catalog::CardSeason.create!(card_id: @common.card_id, season_id: season.id, prestige_score: 0.5, rating: 80.0, rarity: "rare", number: 1)
+    season = draft_season!
+    edition!(card_id: @common.card_id, season_id: season.id, prestige_score: 0.5, rating: 80.0, rarity: "rare", number: 1)
   end
 
   test "the open listings of every edition of the card, with their seller, the soonest to end first" do

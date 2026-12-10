@@ -2,6 +2,8 @@ require "test_helper"
 require "support/custom_sets"
 require "support/game_sets"
 require "support/holdings"
+require_relative "../../accounts/test/support/player_records"
+require_relative "../../catalog/test/support/season_records"
 
 # Which friends hold, as a duplicate, the games the player's goals miss: at
 # most three suggestions, one per friend and at most one per goal, up to four
@@ -10,6 +12,8 @@ class Game::TradeSuggestionsTest < ActiveSupport::TestCase
   include CustomSets
   include GameSets
   include Holdings
+  include PlayerRecords
+  include SeasonRecords
 
   setup do
     @player = accounts_players(:player)
@@ -28,18 +32,18 @@ class Game::TradeSuggestionsTest < ActiveSupport::TestCase
   end
 
   def new_friend(number, at: Time.current)
-    Accounts::Player.create!(steam_id: "7656119796099#{number.to_s.rjust(4, "0")}").tap { befriend(it, at:) }
+    create_player(steam_id: "7656119796099#{number.to_s.rjust(4, "0")}").tap { befriend(it, at:) }
   end
 
   def goal(*card_season_ids, name: "Mes favoris #{SecureRandom.hex(8)}")
-    card_ids = padded_to_three(Catalog::CardSeason.where(id: card_season_ids).pluck(:card_id))
+    card_ids = padded_to_three(Catalog::CardSeasonFacts.call.where(id: card_season_ids).pluck(:card_id))
     Game::AddGoal.new.call(player: @player, custom_set: create_custom_set(@player, name:, card_ids:).token).value!
   end
 
   def padded_to_three(card_ids)
     return card_ids if card_ids.size >= 3
 
-    card_ids + Catalog::CardSeason.where(id: unheld_cards(3 - card_ids.size)).pluck(:card_id)
+    card_ids + Catalog::CardSeasonFacts.call.where(id: unheld_cards(3 - card_ids.size)).pluck(:card_id)
   end
 
   def spare(friend, *card_season_ids, copies: 2)
@@ -47,10 +51,9 @@ class Game::TradeSuggestionsTest < ActiveSupport::TestCase
   end
 
   def second_edition(card_season, rarity:)
-    season = Catalog::Season.find_by(number: 2) || Catalog::Season.create!(status: :published, number: 2, published_at: Time.current)
-    Catalog::CardSeason.insert_all!([ { card_id: card_season.card_id, season_id: season.id, prestige_score: 0.5, rating: 80.0,
-      rarity: Catalog::Rarity::TIERS.invert.fetch(rarity), number: Catalog::CardSeason.where(season_id: season.id).count + 1 } ],
-      returning: :id).rows.flatten.sole
+    season = Catalog::SeasonFacts.call.find_by(number: 2) || published_season!(number: 2)
+    insert_card_seasons!([ { card_id: card_season.card_id, season_id: season.id, prestige_score: 0.5, rating: 80.0,
+      rarity: Catalog::Rarity::TIERS.invert.fetch(rarity), number: Catalog::CardSeasonFacts.call.where(season_id: season.id).count(:all) + 1 } ]).sole
   end
 
   def suggestions = Game::TradeSuggestions.call(@player).suggestions
@@ -305,7 +308,7 @@ class Game::TradeSuggestionsTest < ActiveSupport::TestCase
     goal(@portal.id, @depths.id, @hills.id)
     spare(@player, @soldier.id)
     spare(@lea, @portal.id)
-    card_ids = Catalog::CardSeason.where(id: [ @soldier.id, *unheld_cards(2) ]).pluck(:card_id)
+    card_ids = Catalog::CardSeasonFacts.call.where(id: [ @soldier.id, *unheld_cards(2) ]).pluck(:card_id)
     Game::AddGoal.new.call(player: @lea, custom_set: create_custom_set(@lea, name: "Private", card_ids:).token).value!
 
     suggestion = suggestions.sole
@@ -441,7 +444,7 @@ class Game::TradeSuggestionsTest < ActiveSupport::TestCase
     offered.each_slice(50).with_index { |members, index| insert_set(members, { complete: 50 }, key: "offered-#{index}", params: { "theme" => "offered-#{index}" }) }
     hold_all(@player, offered.each_slice(50).flat_map { it.first(10) }, quantity: 2)
     now = Time.current
-    friends = Array.new(100) { |index| Accounts::Player.create!(steam_id: "7656119796098#{index.to_s.rjust(4, "0")}") }
+    friends = Array.new(100) { |index| create_player(steam_id: "7656119796098#{index.to_s.rjust(4, "0")}") }
     Game::Friendship.insert_all!(friends.map { |friend| low, high = [ @player.id, friend.id ].minmax; { low_player_id: low, high_player_id: high, created_at: now } })
     Game::Goal.insert_all!(friends.flat_map do |friend|
       5.times.map { |index| { player_id: friend.id, position: index + 1, set_kind: "theme", set_key: "offered-#{index}", created_at: now, updated_at: now } }

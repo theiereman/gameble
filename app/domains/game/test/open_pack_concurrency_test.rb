@@ -33,7 +33,7 @@ class Game::OpenPackConcurrencyTest < ActiveSupport::TestCase
       Thread.new do
         ActiveRecord::Base.connection_pool.with_connection do
           gate.pop
-          Game::OpenPack.new.call(player: Accounts::Player.find(@player.id), idempotency_key:)
+          Game::OpenPack.new.call(player: Accounts::PlayerById.call(@player.id), idempotency_key:)
         end
       end
     end

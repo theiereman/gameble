@@ -1,15 +1,17 @@
 require "test_helper"
 require "support/catalog_seeds"
+require_relative "../../catalog/test/support/season_records"
 
 # Game::CollectionStates: the state filter of the
 # collection grid and its newest-first order.
 class Game::CollectionStatesTest < ActiveSupport::TestCase
   include CatalogSeeds
+  include SeasonRecords
 
   setup do
     @season = publish_sets_draft
     @player = accounts_players(:player)
-    @cards = Catalog::CardSeason.where(season_id: @season.id).where.not(rarity: nil).order(:number, :id)
+    @cards = Catalog::CardSeasonFacts.call.where(season_id: @season.id).where.not(rarity: nil).order(:number, :id)
     @a, @b, @c, @d = @cards.ids.first(4)
     Game::Holding.create!(player_id: @player.id, card_season_id: @a, quantity: 1, last_gained_at: 3.hours.ago)
     Game::Holding.create!(player_id: @player.id, card_season_id: @b, quantity: 2, last_gained_at: 1.hour.ago)
@@ -108,10 +110,9 @@ class Game::CollectionStatesTest < ActiveSupport::TestCase
   end
 
   def reprint(card_season_id)
-    season = Catalog::Season.create!(status: :published, number: Catalog::Season.next_number, published_at: Time.current)
-    card = Catalog::CardSeason.find(card_season_id)
-    Catalog::CardSeason.insert_all!([ { card_id: card.card_id, season_id: season.id, prestige_score: 0.5, rating: 90, rarity: "common", number: 1 } ],
-      returning: :id).rows.flatten.sole
+    season = published_season!
+    card = Catalog::CardSeasonFacts.call.find(card_season_id)
+    insert_card_seasons!([ { card_id: card.card_id, season_id: season.id, prestige_score: 0.5, rating: 90, rarity: "common", number: 1 } ]).sole
   end
 
   test "a state reads the game across its editions: owned, duplicates and new through another edition, newest first by its latest gain" do

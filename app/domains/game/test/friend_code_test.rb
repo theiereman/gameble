@@ -1,10 +1,15 @@
 require "test_helper"
+require_relative "../../accounts/test/support/player_records"
+require_relative "../../accounts/test/support/player_changes"
 
 class Game::FriendCodeTest < ActiveSupport::TestCase
+  include PlayerRecords
+  include PlayerChanges
+
   setup { @player = accounts_players(:player) }
 
   def new_player
-    Accounts::Player.create!(steam_id: "7656119#{SecureRandom.random_number(10**10).to_s.rjust(10, "0")}", persona_name: "Zed")
+    create_player(steam_id: "7656119#{SecureRandom.random_number(10**10).to_s.rjust(10, "0")}", persona_name: "Zed")
   end
 
   test "a random code is two groups of four characters from the alphabet" do
@@ -33,12 +38,12 @@ class Game::FriendCodeTest < ActiveSupport::TestCase
   end
 
   test "a missing player has no code" do
-    assert_equal Dry::Monads::Failure(:player_required), Game::CreateFriendCode.new.call(player: Accounts::Player.new)
+    assert_equal Dry::Monads::Failure(:player_required), Game::CreateFriendCode.new.call(player: unsaved_player)
   end
 
   test "an account deleted after it was read gets no code and recreates none" do
     player = new_player
-    stale = Accounts::Player.find(player.id)
+    stale = Accounts::PlayerById.call(player.id)
 
     Accounts::DeletePlayer.new.call(player:).value!
 
@@ -108,7 +113,7 @@ class Game::FriendCodeTest < ActiveSupport::TestCase
 
   test "the backfill skips unreported a player deleted since their batch was read" do
     player = new_player
-    stale = Accounts::Player.find(player.id)
+    stale = Accounts::PlayerById.call(player.id)
     Accounts::DeletePlayer.new.call(player:).value!
 
     reading_the_batch([ stale ]) do

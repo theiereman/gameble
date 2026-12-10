@@ -3,6 +3,7 @@ require "support/game_packs"
 require "support/game_sets"
 require "support/custom_sets"
 require "support/holdings"
+require_relative "../../accounts/test/support/player_changes"
 
 # Marking and unmarking goals: as many as the player's goal capacity, each on a game set of the
 # published season or one of the player's custom sets, taking the lowest
@@ -13,6 +14,7 @@ class Game::GoalOperationsTest < ActiveSupport::TestCase
   include GameSets
   include CustomSets
   include Holdings
+  include PlayerChanges
 
   setup do
     @player = accounts_players(:player)
@@ -165,7 +167,7 @@ class Game::GoalOperationsTest < ActiveSupport::TestCase
   test "a custom set whose every game the player holds is refused" do
     ids = fixture_card_ids.first(3)
     custom_set = create_custom_set(@player, card_ids: ids)
-    ids.each { |card_id| hold(@player, Catalog::CardSeason.find_by!(card_id:).id) }
+    ids.each { |card_id| hold(@player, Catalog::CardSeasonFacts.call.find_by!(card_id:).id) }
 
     assert_refused(:goal_set_complete) { add(custom_set: custom_set.token) }
   end
@@ -175,7 +177,7 @@ class Game::GoalOperationsTest < ActiveSupport::TestCase
     deleted = accounts_players(:moderator)
     deleted.update_columns(deleted_at: Time.current, steam_id: nil)
 
-    [ nil, Accounts::Player.new, accounts_players(:banned), deleted ].each do |player|
+    [ nil, unsaved_player, accounts_players(:banned), deleted ].each do |player|
       assert_refused(:player_required) { add(player:, kind: "theme", key: "roguelike") }
       assert_refused(:player_required) { remove(player:, kind: "theme", key: "roguelike") }
     end

@@ -1,9 +1,13 @@
 require "test_helper"
+require_relative "../../game/test/support/holding_changes"
 require "support/holdings"
 require "support/market_listings"
 require "support/market"
 require "support/singleton_stub"
 require "support/card_listing_scenario"
+require_relative "../../accounts/test/support/player_records"
+require_relative "../../catalog/test/support/edition_records"
+require_relative "../../game/test/support/capacity_slots"
 
 class Game::Market::ListCardTest < ActiveSupport::TestCase
   include Holdings
@@ -12,12 +16,16 @@ class Game::Market::ListCardTest < ActiveSupport::TestCase
   include SingletonStub
   include ActiveJob::TestHelper
   include CardListingScenario
+  include PlayerRecords
+  include EditionRecords
+  include CapacitySlots
+  include HoldingChanges
 
-  def holding = Game::Holding.find_by!(player_id: @player.id, card_season_id: @rare.id)
+  def holding = Game::HoldingFacts.call.find_by!(player_id: @player.id, card_season_id: @rare.id)
   def wallet = Game::Market::Wallet.find_by!(player_id: @player.id)
 
   def nothing_moves(&)
-    assert_no_difference([ -> { Game::Market::Listing.count }, -> { Game::Market::LedgerEntry.count }, -> { Game::Holding.sum(:reserved) } ], &)
+    assert_no_difference([ -> { Game::Market::Listing.count }, -> { Game::Market::LedgerEntry.count }, -> { Game::HoldingFacts.call.sum(:reserved) } ], &)
   end
 
   def refused(code, **arguments)
@@ -61,7 +69,7 @@ class Game::Market::ListCardTest < ActiveSupport::TestCase
   end
 
   test "a card-season without a rarity cannot be listed" do
-    Catalog::CardSeason.where(id: @rare.id).update_all(rarity: nil)
+    unrate!(@rare.id)
     refused :no_rarity
   end
 
@@ -88,9 +96,9 @@ class Game::Market::ListCardTest < ActiveSupport::TestCase
   end
 
   test "a bought slot opens the sixth sale, and the seventh is refused" do
-    holding.update!(quantity: 3)
+    set_copies(@player, @rare.id, 3)
     open_sales!(5)
-    Game::CapacitySlot.create!(player_id: @player.id, kind: "sale", bought: 1)
+    own_slots(@player, kind: :sale, bought: 1)
 
     assert list.success?
     refused :sale_slots_full
@@ -109,7 +117,7 @@ class Game::Market::ListCardTest < ActiveSupport::TestCase
   end
 
   test "a cancelled sale makes room for the next one" do
-    holding.update!(quantity: 2)
+    set_copies(@player, @rare.id, 2)
     open_sales!(4)
     listing = list.value!
     refused :sale_slots_full
@@ -128,7 +136,7 @@ class Game::Market::ListCardTest < ActiveSupport::TestCase
 
   test "no holding, or a copy already reserved, is not free" do
     refused :copy_not_free, card_season_id: catalog_card_seasons(:legendary_card_one).id, starting_price: @settings.minimum_price_legendary
-    holding.update_columns(reserved: 1)
+    set_reserved_copies(@player, @rare.id, 1)
     refused :copy_not_free
   end
 
@@ -160,7 +168,7 @@ class Game::Market::ListCardTest < ActiveSupport::TestCase
   test "a stamp the wallet does not cover is refused, and a missing wallet reads as zero" do
     Game::Market::Wallet.where(player_id: @player.id).update_all(available: @stamp - 1)
     refused :stamp_not_covered
-    stranger = Accounts::Player.create!(steam_id: "76561198000002222", persona_name: "Bob")
+    stranger = create_player(steam_id: "76561198000002222", persona_name: "Bob")
     hold(stranger, @rare.id, 1)
     nothing_moves { assert_equal :stamp_not_covered, list(player: stranger).failure }
   end

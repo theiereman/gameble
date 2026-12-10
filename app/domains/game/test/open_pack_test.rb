@@ -129,9 +129,9 @@ class Game::OpenPackTest < ActiveSupport::TestCase
       pack.reload
       assert_equal season.id, pack.season_id
       assert_equal tiers, Catalog::CardSeasonTiers.call(pack.card_season_ids).values_at(*pack.card_season_ids)
-      assert_equal [ season.id ], Catalog::CardSeason.where(id: pack.card_season_ids).distinct.pluck(:season_id)
+      assert_equal [ season.id ], Catalog::CardSeasonFacts.call.where(id: pack.card_season_ids).distinct.pluck(:season_id)
     end
-    assert_equal [ season.id ], Catalog::CardSeason.where(id: holdings.map(&:first)).distinct.pluck(:season_id)
+    assert_equal [ season.id ], Catalog::CardSeasonFacts.call.where(id: holdings.map(&:first)).distinct.pluck(:season_id)
   end
 
   test "a pack of the published season opens with the cards it was drawn with" do

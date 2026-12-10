@@ -1,6 +1,7 @@
 require "test_helper"
 require "support/game_packs"
 require "support/custom_sets"
+require_relative "../../accounts/test/support/player_changes"
 
 # The Steam library set erased when its player turns the sync off: the set
 # and its games go, the player's custom sets and other players' library sets
@@ -8,6 +9,7 @@ require "support/custom_sets"
 class Game::EraseLibrarySetTest < ActiveSupport::TestCase
   include GamePacks
   include CustomSets
+  include PlayerChanges
 
   setup { @player = accounts_players(:player) }
 
@@ -39,7 +41,7 @@ class Game::EraseLibrarySetTest < ActiveSupport::TestCase
     assert_predicate erase(player: banned), :success?
     assert_not Game::CustomSet.exists?(library_set.id)
     assert_equal :player_required, erase(player: nil).failure
-    assert_equal :player_required, erase(player: Accounts::Player.new).failure
+    assert_equal :player_required, erase(player: unsaved_player).failure
   end
 
   test "a sync that runs after the erase finds no set and writes nothing" do

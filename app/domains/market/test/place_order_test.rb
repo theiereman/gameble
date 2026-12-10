@@ -4,6 +4,7 @@ require "support/market_auctions"
 require "support/market_bidding"
 require "support/market"
 require "support/order_placement"
+require_relative "../../catalog/test/support/edition_records"
 
 class Game::Market::PlaceOrderTest < ActiveSupport::TestCase
   include ActiveJob::TestHelper
@@ -12,6 +13,7 @@ class Game::Market::PlaceOrderTest < ActiveSupport::TestCase
   include MarketBidding
   include MarketSettings
   include OrderPlacement
+  include EditionRecords
 
   def nothing_written(&)
     assert_no_difference([ -> { Game::Market::Order.count }, -> { Game::Market::LedgerEntry.count }, -> { Rails.configuration.event_store.read.count } ], &)
@@ -46,7 +48,7 @@ class Game::Market::PlaceOrderTest < ActiveSupport::TestCase
   end
 
   test "a card with no rarity in a published season refuses" do
-    card = Catalog::Card.create!(source_key: "src:901", release_date: Date.new(2000, 1, 1), image_url: "https://images.example.test/901.jpg",
+    card = card!(source_key: "src:901", release_date: Date.new(2000, 1, 1), image_url: "https://images.example.test/901.jpg",
       store_url: "https://store.example.test/901")
 
     refused(:card_not_published, card_id: card.id)

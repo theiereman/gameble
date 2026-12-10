@@ -3,6 +3,7 @@ require "support/market_auctions"
 require "support/market_bidding"
 require "support/market"
 require "support/repriced_order"
+require_relative "../../catalog/test/support/edition_records"
 
 class Game::Market::RepriceOrderTest < ActiveSupport::TestCase
   include ActiveJob::TestHelper
@@ -10,6 +11,7 @@ class Game::Market::RepriceOrderTest < ActiveSupport::TestCase
   include MarketBidding
   include MarketSettings
   include RepricedOrder
+  include EditionRecords
 
   def nothing_written(&)
     assert_no_difference([ -> { Game::Market::Order.count }, -> { Game::Market::LedgerEntry.count }, -> { Rails.configuration.event_store.read.count } ], &)
@@ -87,7 +89,7 @@ class Game::Market::RepriceOrderTest < ActiveSupport::TestCase
   end
 
   test "an order on a card no longer published refuses" do
-    card = Catalog::Card.create!(source_key: "src:902", release_date: Date.new(2000, 1, 1), image_url: "https://images.example.test/902.jpg",
+    card = card!(source_key: "src:902", release_date: Date.new(2000, 1, 1), image_url: "https://images.example.test/902.jpg",
       store_url: "https://store.example.test/902")
     @order.update_columns(card_id: card.id)
 

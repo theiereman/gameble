@@ -1,10 +1,12 @@
 require "test_helper"
 require "support/alt_signal_seeds"
 require "support/market"
+require_relative "../../game/test/support/pack_reads"
 
 class Game::Market::AltSignalsDirectSalesTest < ActiveSupport::TestCase
   include AltSignalSeeds
   include MarketSettings
+  include PackReads
 
   setup do
     @alice = accounts_players(:player)
@@ -12,7 +14,7 @@ class Game::Market::AltSignalsDirectSalesTest < ActiveSupport::TestCase
     @carol = accounts_players(:administrator)
     @card = catalog_card_seasons(:common_card_one)
     open_market!(first_opened_at: 90.days.ago)
-    Game::Pack.update_all(opened_at: nil)
+    unopen_all_packs!
     Game::Market::AltSignal.delete_all
     Game::Market::TiedAccount.delete_all
     @now = Time.current

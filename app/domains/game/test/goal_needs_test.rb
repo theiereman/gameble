@@ -33,7 +33,7 @@ class Game::GoalNeedsTest < ActiveSupport::TestCase
 
     assert_equal [ 1, 2, 3 ], needs.map(&:position)
     assert_equal [ "theme", "roguelike", false ], [ roguelike.kind, roguelike.key, roguelike.custom? ]
-    assert_equal Catalog::CardSeason.where(id: members).order(:id).pluck(:card_id).sort, roguelike.card_ids.sort
+    assert_equal Catalog::CardSeasonFacts.call.where(id: members).order(:id).pluck(:card_id).sort, roguelike.card_ids.sort
     assert_equal [ catalog_cards(:common_card).id ], roguelike.held_card_ids
     assert_equal [ 1, 5, false ], [ roguelike.held, roguelike.total, roguelike.complete? ]
     assert_equal roguelike.card_ids - [ catalog_cards(:common_card).id ], roguelike.missing_card_ids

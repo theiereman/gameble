@@ -1,12 +1,14 @@
 require "test_helper"
 require "support/game_packs"
 require "support/holdings"
+require_relative "../../catalog/test/support/season_records"
 
 # Adding a held card to the player's profile showcase: at the end, five at
 # most, once each, and only a card they hold.
 class Game::AddToShowcaseTest < ActiveSupport::TestCase
   include Holdings
   include GamePacks
+  include SeasonRecords
 
   setup do
     @player = accounts_players(:player)
@@ -18,9 +20,8 @@ class Game::AddToShowcaseTest < ActiveSupport::TestCase
   end
 
   def second_edition
-    season = Catalog::Season.create!(status: :draft, number: Catalog::Season.next_number)
-    Catalog::CardSeason.insert_all!([ { card_id: catalog_cards(:portal).id, season_id: season.id, prestige_score: 0.5, rating: 80.0 } ],
-      returning: :id).rows.flatten.sole
+    season = draft_season!
+    insert_card_seasons!([ { card_id: catalog_cards(:portal).id, season_id: season.id, prestige_score: 0.5, rating: 80.0 } ]).sole
   end
 
   def chosen = Game::ChosenShowcase.call(@player)

@@ -2,6 +2,8 @@ require "test_helper"
 require "support/live_duels"
 require "support/shooting_duels"
 require "support/challenge_scenario"
+require_relative "../../accounts/test/support/player_records"
+require_relative "../../accounts/test/support/player_changes"
 
 # A live challenge between friends: sent, accepted, refused in silence, cancelled and lapsed under the shooting rules.
 class Game::ChallengeOperationsTest < ActiveSupport::TestCase
@@ -9,6 +11,8 @@ class Game::ChallengeOperationsTest < ActiveSupport::TestCase
   include LiveDuels
   include ShootingDuels
   include ChallengeScenario
+  include PlayerRecords
+  include PlayerChanges
 
   def assert_failure(code, result) = assert_equal([ :failure, code ], [ result.failure? && :failure, result.failure ])
   def events(type) = Rails.configuration.event_store.read.of_type([ type ]).count
@@ -34,24 +38,24 @@ class Game::ChallengeOperationsTest < ActiveSupport::TestCase
   end
 
   test "a friend with no page open, past their lease, a stranger or a private friend is refused" do
-    Accounts::Presence.where(player_id: @hugo.id).delete_all
+    forget_presence(@hugo)
     assert_failure :friend_unreachable, send_challenge
 
     Presences.open(@hugo, expires_at: 1.second.ago)
     assert_failure :friend_unreachable, send_challenge
 
     Presences.open(@hugo)
-    @hugo.update_columns(visibility: Accounts::Player.visibilities[:private])
+    force_visibility(@hugo, :private)
     assert_failure :friend_duels_closed, send_challenge
 
     Game::Friendship.delete_all
-    @hugo.update_columns(visibility: Accounts::Player.visibilities[:friends_only])
+    force_visibility(@hugo, :friends_only)
     assert_failure :not_a_friend, send_challenge
     assert_equal 0, Game::Duel.count
   end
 
   test "a private challenger cannot challenge a friend" do
-    @lea.update_columns(visibility: Accounts::Player.visibilities[:private])
+    force_visibility(@lea, :private)
 
     assert_failure :own_duels_closed, send_challenge
     assert_equal 0, Game::Duel.count
@@ -82,14 +86,14 @@ class Game::ChallengeOperationsTest < ActiveSupport::TestCase
     assert_failure :not_a_friend, answer(Game::AcceptChallenge, duel)
 
     befriend(@lea, @hugo)
-    @hugo.update_columns(visibility: Accounts::Player.visibilities[:private])
+    force_visibility(@hugo, :private)
     assert_failure :own_duels_closed, answer(Game::AcceptChallenge, duel)
 
-    @hugo.update_columns(visibility: Accounts::Player.visibilities[:friends_only])
-    @lea.update_columns(visibility: Accounts::Player.visibilities[:private])
+    force_visibility(@hugo, :friends_only)
+    force_visibility(@lea, :private)
     assert_failure :friend_duels_closed, answer(Game::AcceptChallenge, duel)
 
-    @lea.update_columns(visibility: Accounts::Player.visibilities[:friends_only], banned_at: Time.current)
+    force_visibility(@lea, :friends_only, banned_at: Time.current)
     assert_failure :friend_removed, answer(Game::AcceptChallenge, duel)
     assert_equal "challenged", duel.reload.state
   end

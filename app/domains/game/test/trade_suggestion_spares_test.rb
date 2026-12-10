@@ -1,10 +1,12 @@
 require "test_helper"
 require "support/holdings"
+require_relative "../../catalog/test/support/season_records"
 
 # Whether given cards of one holder are still spared for one other player:
 # any free copy (or a minimum of free copies), and the game on no open trade between the two.
 class Game::TradeSuggestionSparesTest < ActiveSupport::TestCase
   include Holdings
+  include SeasonRecords
 
   setup do
     @player = accounts_players(:player)
@@ -23,11 +25,10 @@ class Game::TradeSuggestionSparesTest < ActiveSupport::TestCase
   end
 
   def second_edition(card_season_id, rarity:)
-    card_season = Catalog::CardSeason.find(card_season_id)
-    season = Catalog::Season.find_by(number: 2) || Catalog::Season.create!(status: :published, number: 2, published_at: Time.current)
-    Catalog::CardSeason.insert_all!([ { card_id: card_season.card_id, season_id: season.id, prestige_score: 0.5, rating: 80.0,
-      rarity: Catalog::Rarity::TIERS.invert.fetch(rarity), number: Catalog::CardSeason.where(season_id: season.id).count + 1 } ],
-      returning: :id).rows.flatten.sole
+    card_season = Catalog::CardSeasonFacts.call.find(card_season_id)
+    season = Catalog::SeasonFacts.call.find_by(number: 2) || published_season!(number: 2)
+    insert_card_seasons!([ { card_id: card_season.card_id, season_id: season.id, prestige_score: 0.5, rating: 80.0,
+      rarity: Catalog::Rarity::TIERS.invert.fetch(rarity), number: Catalog::CardSeasonFacts.call.where(season_id: season.id).count(:all) + 1 } ]).sole
   end
 
   def propose(player, recipient, offer:, request:)
@@ -103,7 +104,7 @@ class Game::TradeSuggestionSparesTest < ActiveSupport::TestCase
 
   test "the given order is kept and unknown ids are dropped" do
     [ @hills, @portal, @depths ].each { hold(@lea, it, 2) }
-    unknown = Catalog::CardSeason.maximum(:id) + 1
+    unknown = Catalog::CardSeasonFacts.call.maximum(:id) + 1
 
     assert_equal [ @hills, @portal, @depths ], spared_by_lea(@hills, unknown, @portal, @depths)
   end

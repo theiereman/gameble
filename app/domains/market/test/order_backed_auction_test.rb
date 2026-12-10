@@ -270,7 +270,7 @@ class Game::Market::OrderBackedAuctionTest < ActiveSupport::TestCase
     assert Game::Market::CloseAuction.new.call(player: @seller, listing_id: @listing.id).success?
 
     assert_equal [ "won" ], orders_reading(@first).recent.map(&:status)
-    assert_equal [ 1, 0 ], Game::Holding.find_by!(player_id: @first.id, card_season_id: @card.id).attributes.values_at("quantity", "reserved")
+    assert_equal [ 1, 0 ], Game::HoldingFacts.call.find_by!(player_id: @first.id, card_season_id: @card.id).attributes.values_at("quantity", "reserved")
     assert Game::Market::ReconcileWallets.call.balanced?
   end
 

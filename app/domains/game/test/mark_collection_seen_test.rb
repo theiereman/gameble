@@ -1,10 +1,12 @@
 require "test_helper"
 require "support/game_packs"
+require_relative "../../accounts/test/support/player_changes"
 
 # Game::MarkCollectionSeen: the collection's watermark
 # only moves forward, never past now, in one upsert that publishes nothing.
 class Game::MarkCollectionSeenTest < ActiveSupport::TestCase
   include GamePacks
+  include PlayerChanges
 
   setup do
     @player = accounts_players(:player)
@@ -95,7 +97,7 @@ class Game::MarkCollectionSeenTest < ActiveSupport::TestCase
   end
 
   test "a visitor, an unsaved or a banned player fails with player_required" do
-    [ nil, Accounts::Player.new(steam_id: "76561197960287888"), accounts_players(:banned) ].each do |player|
+    [ nil, unsaved_player(steam_id: "76561197960287888"), accounts_players(:banned) ].each do |player|
       assert_equal :player_required, mark(1.minute.ago, player:).failure
     end
     assert_nil watermark

@@ -1,12 +1,18 @@
 require "test_helper"
 require "support/game_sets"
 require "support/singleton_stub"
+require_relative "../../accounts/test/support/player_records"
+require_relative "../../accounts/test/support/player_changes"
+require_relative "../../game/test/support/goal_records"
 
 # An event that changes a player's wanted cards queues, once it commits, one rebuild of their rows per player it names.
 class Game::Market::RefreshWantedJobTest < ActiveSupport::TestCase
   include ActiveJob::TestHelper
   include GameSets
   include SingletonStub
+  include PlayerRecords
+  include PlayerChanges
+  include GoalRecords
 
   setup do
     @player = accounts_players(:player)
@@ -87,7 +93,7 @@ class Game::Market::RefreshWantedJobTest < ActiveSupport::TestCase
 
   test "a removed player gets no refresh" do
     banned = accounts_players(:banned)
-    deleted = Accounts::Player.create!(deleted_at: 1.day.ago)
+    deleted = create_player(deleted_at: 1.day.ago)
 
     assert_enqueued_jobs(1, only: Game::Market::RefreshWantedJob) do
       hear(trade(banned, @player))
@@ -97,7 +103,7 @@ class Game::Market::RefreshWantedJobTest < ActiveSupport::TestCase
   end
 
   test "the job rebuilds the player's rows under their bank lock and clears their pending refresh" do
-    Game::Goal.create!(player_id: @player.id, position: 1, set_kind: "theme", set_key: "solo")
+    own_goal(@player, set_key: "solo")
     Game::Market::PendingWantedRefresh.mark([ @player.id ])
 
     Game::Market::RefreshWantedJob.perform_now(@player.id)
@@ -107,7 +113,7 @@ class Game::Market::RefreshWantedJobTest < ActiveSupport::TestCase
   end
 
   test "the job skips a missing or a deleted player" do
-    deleted = Accounts::Player.create!(deleted_at: 1.day.ago)
+    deleted = create_player(deleted_at: 1.day.ago)
 
     assert_nothing_raised { [ 0, deleted.id ].each { Game::Market::RefreshWantedJob.perform_now(it) } }
     assert_empty Game::Market::Wanted.where(player_id: deleted.id)
@@ -132,11 +138,11 @@ class Game::Market::RefreshWantedJobTest < ActiveSupport::TestCase
   end
 
   test "a player who left before their rebuild is skipped" do
-    assert_nothing_raised { Game::Market::RefreshWantedJob.refresh(Accounts::Player.new) }
+    assert_nothing_raised { Game::Market::RefreshWantedJob.refresh(unsaved_player) }
   end
 
   test "rebuilding every player reports one who raises with their id, rebuilds the others and returns the failed ids" do
-    Game::Goal.create!(player_id: @other.id, position: 1, set_kind: "theme", set_key: "solo")
+    own_goal(@other, set_key: "solo")
 
     failed = nil
     report = assert_error_reported(RuntimeError) do

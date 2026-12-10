@@ -30,13 +30,4 @@ module Holdings
   end
 
   def set_copies(player, card_season_id, quantity) = Game::Holding.where(player_id: player.id, card_season_id:).update_all(quantity:)
-
-  def reserved_copies_of(player, card_season_id) = Game::Holding.find_by!(player_id: player.id, card_season_id:).reserved
-
-  # Every copy of the player's holdings, or of one card-season, held back.
-  def reserve_all_copies(player, card_season_id = nil)
-    Game::Holding.where({ player_id: player.id, card_season_id: }.compact).update_all("reserved = quantity")
-  end
-
-  def set_copies(player, card_season_id, quantity) = Game::Holding.where(player_id: player.id, card_season_id:).update_all(quantity:)
 end

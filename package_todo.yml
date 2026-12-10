@@ -119,7 +119,6 @@ app/domains/accounts:
     - test/domains/accounts/steam_library_set_erasure_test.rb
     - test/domains/game/export_of_duels_test.rb
     - test/domains/game/export_of_shooting_duels_test.rb
-    - test/domains/game/removal_aftermath_test.rb
     - test/helpers/duels_helper_test.rb
     - test/helpers/feed_helper_test.rb
     - test/helpers/pioneer_boards_test.rb
@@ -377,12 +376,6 @@ app/domains/game:
     - privacy
     files:
     - test/domains/accounts/delete_player_game_release_test.rb
-  "::Game::BackfillAchievementsJob":
-    violations:
-    - privacy
-    files:
-    - test/domains/game/achievement_toasts_test.rb
-    - test/domains/game/more_achievements_market_test.rb
   "::Game::BackfillFriendCodesJob":
     violations:
     - privacy
@@ -408,8 +401,6 @@ app/domains/game:
     - test/controllers/library_goals_test.rb
     - test/controllers/slot_purchases_controller_test.rb
     - test/domains/accounts/delete_player_game_release_test.rb
-    - test/domains/game/buy_slot_test.rb
-    - test/domains/game/release_player_market_test.rb
     - test/models/player_export_market_test.rb
     - test/system/duels_test.rb
   "::Game::CardBackUnlock":
@@ -436,7 +427,6 @@ app/domains/game:
     - test/controllers/slot_purchases_controller_test.rb
     - test/domains/accounts/delete_player_game_release_test.rb
     - test/domains/accounts/steam_library_set_erasure_test.rb
-    - test/domains/game/buy_slot_test.rb
     - test/jobs/create_steam_library_set_job_test.rb
     - test/jobs/sync_steam_library_job_test.rb
   "::Game::CustomSet::STEAM_LIBRARY":
@@ -465,7 +455,6 @@ app/domains/game:
     - test/controllers/bells_controller_test.rb
     - test/controllers/daily_bonuses_controller_test.rb
     - test/domains/accounts/delete_player_game_release_test.rb
-    - test/domains/game/achievement_toasts_test.rb
     - test/integration/capsule_landing_test.rb
   "::Game::Deck":
     violations:
@@ -476,7 +465,6 @@ app/domains/game:
     - test/controllers/duels_controller_test.rb
     - test/controllers/slot_purchases_controller_test.rb
     - test/domains/accounts/delete_player_game_release_test.rb
-    - test/domains/game/buy_slot_test.rb
     - test/models/player_export_test.rb
     - test/support/live_duels.rb
     - test/system/deck_blocked_copies_test.rb
@@ -741,10 +729,6 @@ app/domains/game:
     - test/controllers/reposts_controller_test.rb
     - test/domains/accounts/ban_player_concurrency_test.rb
     - test/domains/accounts/delete_player_game_release_test.rb
-    - test/domains/game/more_achievements_market_test.rb
-    - test/domains/game/reaction_notices_test.rb
-    - test/domains/game/release_player_market_test.rb
-    - test/domains/game/removal_aftermath_test.rb
     - test/helpers/feed_helper_test.rb
     - test/jobs/live_feed_job_test.rb
     - test/models/live_stream_test.rb
@@ -842,7 +826,6 @@ app/domains/game:
     - test/controllers/packs_controller_test.rb
     - test/controllers/trade_suggestion_prefills_test.rb
     - test/controllers/trades_controller_test.rb
-    - test/domains/game/buy_slot_test.rb
   "::Game::GoalReward":
     violations:
     - privacy
@@ -855,27 +838,11 @@ app/domains/game:
     - privacy
     files:
     - test/domains/accounts/delete_player_game_release_test.rb
-    - test/domains/game/removal_aftermath_test.rb
-  "::Game::GrantCardBacksJob":
-    violations:
-    - privacy
-    files:
-    - test/domains/game/removal_aftermath_test.rb
-  "::Game::Handlers::Achievements":
-    violations:
-    - privacy
-    files:
-    - test/domains/game/more_achievements_market_test.rb
   "::Game::Handlers::PlayerBanned":
     violations:
     - privacy
     files:
     - test/domains/accounts/ban_player_game_effects_test.rb
-  "::Game::Handlers::RemovalFollowUps":
-    violations:
-    - privacy
-    files:
-    - test/domains/game/removal_aftermath_test.rb
   "::Game::HealBanksJob":
     violations:
     - privacy
@@ -955,8 +922,6 @@ app/domains/game:
     - test/controllers/sessions_controller_test.rb
     - test/domains/accounts/delete_inactive_player_game_rows_test.rb
     - test/domains/accounts/delete_player_game_release_test.rb
-    - test/domains/game/achievement_toasts_test.rb
-    - test/domains/game/removal_aftermath_test.rb
     - test/models/player_stream_test.rb
     - test/system/booster_test.rb
     - test/system/capsule_flow_test.rb
@@ -1023,7 +988,6 @@ app/domains/game:
     - privacy
     files:
     - test/controllers/bells_controller_test.rb
-    - test/domains/game/reaction_notices_test.rb
   "::Game::SetTier":
     violations:
     - privacy
@@ -1041,7 +1005,6 @@ app/domains/game:
     - test/controllers/season_allocations_controller_test.rb
     - test/domains/accounts/ban_player_concurrency_test.rb
     - test/domains/accounts/delete_player_game_release_test.rb
-    - test/domains/game/removal_aftermath_test.rb
     - test/models/player_export_test.rb
     - test/system/menu_theme_picker_test.rb
   "::Game::ShowcaseEntry":
@@ -1121,16 +1084,10 @@ app/domains/game:
     - test/domains/accounts/delete_player_game_release_test.rb
     - test/jobs/live_goal_job_test.rb
 app/domains/market:
-  "::Game::ArchiveStocksJob":
-    violations:
-    - privacy
-    files:
-    - test/domains/game/market_job_aliases_test.rb
   "::Game::Market::ArchiveDeposit":
     violations:
     - privacy
     files:
-    - test/domains/game/more_achievements_market_test.rb
     - test/system/market_confier_wanted_test.rb
   "::Game::Market::ArchiveStock":
     violations:
@@ -1142,7 +1099,6 @@ app/domains/market:
     violations:
     - privacy
     files:
-    - test/domains/game/release_player_market_test.rb
     - test/models/player_export_market_test.rb
   "::Game::Market::Bid":
     violations:
@@ -1161,11 +1117,6 @@ app/domains/market:
     - test/controllers/chart_fragments_controller_test.rb
     - test/system/chart_publication_test.rb
     - test/system/market_exchange_test.rb
-  "::Game::Market::DropPresenceJob":
-    violations:
-    - privacy
-    files:
-    - test/domains/game/release_player_market_test.rb
   "::Game::Market::EditionPrice":
     violations:
     - privacy
@@ -1181,8 +1132,6 @@ app/domains/market:
     files:
     - db/seeds/economy_history.rb
     - test/controllers/pages_controller_test.rb
-    - test/domains/game/buy_slot_test.rb
-    - test/domains/game/release_player_market_test.rb
     - test/jobs/player_stream_job_test.rb
     - test/jobs/wanted_card_notice_job_test.rb
     - test/system/market_listing_test.rb
@@ -1198,13 +1147,10 @@ app/domains/market:
     files:
     - test/controllers/library_prices_test.rb
     - test/controllers/slot_purchases_controller_test.rb
-    - test/domains/game/buy_slot_test.rb
-    - test/domains/game/release_player_market_test.rb
   "::Game::Market::Listing":
     violations:
     - privacy
     files:
-    - test/domains/game/bell_items_market_test.rb
     - test/jobs/player_stream_job_test.rb
     - test/system/market_confier_wanted_test.rb
     - test/system/market_listing_test.rb
@@ -1213,7 +1159,6 @@ app/domains/market:
     - privacy
     files:
     - test/controllers/pages_controller_test.rb
-    - test/domains/game/release_player_market_test.rb
     - test/jobs/wanted_card_notice_job_test.rb
     - test/system/market_listing_test.rb
   "::Game::Market::Notice":
@@ -1221,8 +1166,6 @@ app/domains/market:
     - privacy
     files:
     - test/controllers/bells_controller_test.rb
-    - test/domains/game/bell_items_market_test.rb
-    - test/domains/game/release_player_market_test.rb
     - test/jobs/market_push_notice_job_test.rb
     - test/jobs/player_stream_job_test.rb
     - test/models/player_stream_test.rb
@@ -1230,7 +1173,6 @@ app/domains/market:
     violations:
     - privacy
     files:
-    - test/domains/game/release_player_market_test.rb
     - test/jobs/market_push_notice_job_test.rb
     - test/models/player_stream_test.rb
     - test/system/market_orders_test.rb
@@ -1243,8 +1185,6 @@ app/domains/market:
     violations:
     - privacy
     files:
-    - test/domains/game/release_player_market_test.rb
-    - test/domains/game/removal_aftermath_test.rb
     - test/jobs/wanted_card_notice_job_test.rb
   "::Game::Market::Settings":
     violations:
@@ -1256,7 +1196,6 @@ app/domains/market:
     - test/controllers/library_prices_test.rb
     - test/controllers/markdown_negotiation_test.rb
     - test/controllers/pages_controller_test.rb
-    - test/domains/game/bell_items_market_test.rb
     - test/helpers/market_sales_helper_test.rb
     - test/jobs/player_stream_job_test.rb
     - test/models/back_office/market_settings_form_test.rb
@@ -1278,28 +1217,18 @@ app/domains/market:
     violations:
     - privacy
     files:
-    - test/domains/game/bell_items_market_test.rb
     - test/jobs/player_stream_job_test.rb
   "::Game::Market::TiedAccount":
     violations:
     - privacy
     files:
     - test/controllers/trade_duels_controller_test.rb
-    - test/domains/game/release_player_market_test.rb
     - test/domains/game/trade_duel_tied_accounts_test.rb
-  "::Game::Market::Wallet":
-    violations:
-    - privacy
-    files:
-    - test/domains/game/buy_slot_test.rb
-    - test/domains/game/more_achievements_market_test.rb
-    - test/domains/game/release_player_market_test.rb
   "::Game::Market::Wanted":
     violations:
     - privacy
     files:
     - test/controllers/card_wanted_line_test.rb
-    - test/domains/game/release_player_market_test.rb
     - test/system/market_confier_wanted_test.rb
 app/domains/steam:
   "::Steam::App":

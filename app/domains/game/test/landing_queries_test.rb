@@ -1,6 +1,9 @@
 require "test_helper"
+require_relative "../../catalog/test/support/edition_records"
 
 class Game::LandingQueriesTest < ActiveSupport::TestCase
+  include EditionRecords
+
   NOW = Time.utc(2026, 10, 14, 12, 0)
   WEEK = Date.new(2026, 10, 12)
 
@@ -68,7 +71,7 @@ class Game::LandingQueriesTest < ActiveSupport::TestCase
   end
 
   test "no published season gives no season number" do
-    Catalog::Season.update_all(status: "draft")
+    unpublish_all_seasons!
 
     assert_equal [ nil, nil ], Game::LandingSeasonFacts.call(locale: :en, now: NOW).values_at(:season_number, :season_name)
   end

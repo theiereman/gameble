@@ -3,12 +3,14 @@ require "support/holdings"
 require "support/market"
 require "support/market_auctions"
 require "support/market_orders"
+require_relative "../../catalog/test/support/season_records"
 
 class Game::Market::WantedCopiesTest < ActiveSupport::TestCase
   include Holdings
   include MarketAuctions
   include MarketOrders
   include MarketSettings
+  include SeasonRecords
 
   setup do
     open_market!
@@ -97,9 +99,9 @@ class Game::Market::WantedCopiesTest < ActiveSupport::TestCase
 
   test "the most sought come first, then the best order, then the ref" do
     legendary = catalog_card_seasons(:legendary_card_one)
-    season = Catalog::Season.create!(status: :published, number: 2, published_at: Time.current)
-    later = Catalog::CardSeason.find(Catalog::CardSeason.insert_all!([ { card_id: @rare.card_id, season_id: season.id, prestige_score: 0.7, rating: 80.0,
-      rarity: @rare.rarity_before_type_cast, number: @rare.number } ], returning: :id).rows.flatten.sole)
+    season = published_season!(number: 2)
+    later = Catalog::CardSeasonFacts.call.find(insert_card_seasons!([ { card_id: @rare.card_id, season_id: season.id, prestige_score: 0.7, rating: 80.0,
+      rarity: @rare.rarity_before_type_cast, number: @rare.number } ]).sole)
     [ @rare, later, @epic, legendary ].each { hold(@viewer, it.id) }
     place(@buyer, @rare, 100)
     place(@goal_seeker, @epic, 300)

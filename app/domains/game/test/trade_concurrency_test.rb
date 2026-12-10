@@ -1,10 +1,12 @@
 require "test_helper"
 require "support/lock_races"
 require "support/holdings"
+require_relative "../../accounts/test/support/player_changes"
 
 class Game::TradeConcurrencyTest < ActiveSupport::TestCase
   include Holdings
   include LockRaces
+  include PlayerChanges
 
   self.use_transactional_tests = false
 
@@ -28,8 +30,8 @@ class Game::TradeConcurrencyTest < ActiveSupport::TestCase
     Game::SetTier.where(player_id: @players.map(&:id)).delete_all
     Game::Friendship.delete_all
     Game::Invitation.delete_all
-    Accounts::Player.where(id: @created.map(&:id)).delete_all if @created
-    Accounts::Player.where(id: @players.map(&:id)).update_all(visibility: "public")
+    delete_players(@created.map(&:id)) if @created
+    change_players(@players.map(&:id), visibility: "public")
     delete_events
   end
 
@@ -52,12 +54,12 @@ class Game::TradeConcurrencyTest < ActiveSupport::TestCase
 
 
   def propose(from, to, offer, request)
-    -> { Game::ProposeTrade.new.call(player: Accounts::Player.find(from.id), recipient: Accounts::Player.find(to.id), offer:, request:) }
+    -> { Game::ProposeTrade.new.call(player: Accounts::PlayerById.call(from.id), recipient: Accounts::PlayerById.call(to.id), offer:, request:) }
   end
 
   def accept(player, trade)
     revision = Game::Trade.find(trade.id).revision
-    -> { Game::AcceptTrade.new.call(player: Accounts::Player.find(player.id), trade_id: trade.id, revision:) }
+    -> { Game::AcceptTrade.new.call(player: Accounts::PlayerById.call(player.id), trade_id: trade.id, revision:) }
   end
 
   test "two proposals of the same copies to two friends at once: one reserves them, the other is refused" do
@@ -76,7 +78,7 @@ class Game::TradeConcurrencyTest < ActiveSupport::TestCase
   end
 
   test "a deletion racing proposals to the deleted player: no trade stays open, nothing stays reserved, no deadlock" do
-    dave = Accounts::Player.create!(steam_id: "76561197960288101", persona_name: "Dave")
+    dave = create_player(steam_id: "76561197960288101", persona_name: "Dave")
     @players += [ dave ]
     @created = [ dave ]
     befriend(@alice, dave)
@@ -86,7 +88,7 @@ class Game::TradeConcurrencyTest < ActiveSupport::TestCase
     hold(dave, @other, 1)
     hold(dave, @card, 1)
 
-    results = together(-> { Accounts::DeletePlayer.new.call(player: Accounts::Player.find(dave.id)) },
+    results = together(-> { Accounts::DeletePlayer.new.call(player: Accounts::PlayerById.call(dave.id)) },
       propose(@alice, dave, { @card => 2 }, { @other => 1 }), propose(@carol, dave, { @other => 1 }, { @card => 1 }))
 
     assert results.first.success?
@@ -98,7 +100,7 @@ class Game::TradeConcurrencyTest < ActiveSupport::TestCase
   end
 
   def go_private(player)
-    -> { Accounts::SetVisibility.new.call(player: Accounts::Player.find(player.id), visibility: "private") }
+    -> { Accounts::SetVisibility.new.call(player: Accounts::PlayerById.call(player.id), visibility: "private") }
   end
 
   test "a proposal committed before its recipient goes private is cancelled by it, nothing left reserved" do
@@ -145,7 +147,7 @@ class Game::TradeConcurrencyTest < ActiveSupport::TestCase
   end
 
   test "many proposals of single copies at once never reserve more than owned" do
-    friends = Array.new(5) { |index| Accounts::Player.create!(steam_id: "7656119796028800#{index}", persona_name: "Friend #{index}") }
+    friends = Array.new(5) { |index| create_player(steam_id: "7656119796028800#{index}", persona_name: "Friend #{index}") }
     @players += friends
     @created = friends
     friends.each { |friend| befriend(@alice, friend) }
@@ -199,7 +201,7 @@ class Game::TradeConcurrencyTest < ActiveSupport::TestCase
 
       assert results.all?(&:success?), results.inspect
       assert_equal [ 1, 1, 1 ], @players.map { |player| reserved(player, @card) }
-      cancels = together(*Game::Trade.uncached { Game::Trade.in_progress.to_a }.map { |trade| -> { Game::CancelTrade.new.call(player: Accounts::Player.find(trade.proposer_id), trade_id: trade.id) } })
+      cancels = together(*Game::Trade.uncached { Game::Trade.in_progress.to_a }.map { |trade| -> { Game::CancelTrade.new.call(player: Accounts::PlayerById.call(trade.proposer_id), trade_id: trade.id) } })
       assert cancels.all?(&:success?), cancels.inspect
       assert_equal [ 0, 0, 0 ], @players.map { |player| reserved(player, @card) }
     end
@@ -213,8 +215,8 @@ class Game::TradeConcurrencyTest < ActiveSupport::TestCase
     revision = Game::Trade.find(trade.id).revision
 
     results = together(
-      -> { Game::CancelTrade.new.call(player: Accounts::Player.find(@alice.id), trade_id: trade.id) },
-      -> { Game::DeclineTrade.new.call(player: Accounts::Player.find(@bob.id), trade_id: trade.id, revision:) }
+      -> { Game::CancelTrade.new.call(player: Accounts::PlayerById.call(@alice.id), trade_id: trade.id) },
+      -> { Game::DeclineTrade.new.call(player: Accounts::PlayerById.call(@bob.id), trade_id: trade.id, revision:) }
     )
 
     assert_equal 1, results.count(&:success?)
@@ -232,7 +234,7 @@ class Game::TradeConcurrencyTest < ActiveSupport::TestCase
     trade = propose(@alice, @bob, { @card => 2 }, { @other => 1 }).call.value!
 
     together(
-      -> { Game::CancelTrade.new.call(player: Accounts::Player.find(@alice.id), trade_id: trade.id) },
+      -> { Game::CancelTrade.new.call(player: Accounts::PlayerById.call(@alice.id), trade_id: trade.id) },
       propose(@alice, @carol, { @card => 2 }, { @other => 1 })
     )
 
@@ -284,13 +286,13 @@ class Game::TradeConcurrencyTest < ActiveSupport::TestCase
       revision = Game::Trade.find(trade.id).revision
       results = together(
         accept(@bob, trade),
-        -> { Game::CounterTrade.new.call(player: Accounts::Player.find(@bob.id), trade_id: trade.id, revision:, offer: { @other => 1 }, request: { @card => 1 }) },
-        -> { Game::CancelTrade.new.call(player: Accounts::Player.find(@alice.id), trade_id: trade.id) }
+        -> { Game::CounterTrade.new.call(player: Accounts::PlayerById.call(@bob.id), trade_id: trade.id, revision:, offer: { @other => 1 }, request: { @card => 1 }) },
+        -> { Game::CancelTrade.new.call(player: Accounts::PlayerById.call(@alice.id), trade_id: trade.id) }
       )
 
       assert_equal 1, results.count(&:success?), results.inspect
       trade.reload
-      Game::CancelTrade.new.call(player: Accounts::Player.find(trade.proposer_id), trade_id: trade.id).value! if trade.open?
+      Game::CancelTrade.new.call(player: Accounts::PlayerById.call(trade.proposer_id), trade_id: trade.id).value! if trade.open?
       [ @alice, @bob ].each do |player|
         assert_equal [ 0, 0 ], [ reserved(player, @card), reserved(player, @other) ], results.inspect
       end
@@ -309,7 +311,7 @@ class Game::TradeConcurrencyTest < ActiveSupport::TestCase
     end
     trades = [ [ @alice, @bob ], [ @bob, @carol ], [ @carol, @alice ] ].map { |from, to| propose(from, to, { @card => 1 }, { @other => 1 }).call.value! }
 
-    results = together(*trades.map { |trade| accept(Accounts::Player.find(trade.recipient_id), trade) })
+    results = together(*trades.map { |trade| accept(Accounts::PlayerById.call(trade.recipient_id), trade) })
 
     assert results.all?(&:success?), results.inspect
     assert_equal [ 1, 1, 1 ], @players.map { |player| quantity(player, @card) }
@@ -324,8 +326,8 @@ class Game::TradeConcurrencyTest < ActiveSupport::TestCase
   test "two players inviting each other at once become friends once, with no invitation left open" do
     3.times do
       results = together(
-        -> { Game::SendInvitation.new.call(player: Accounts::Player.find(@alice.id), recipient_token: @bob.token) },
-        -> { Game::SendInvitation.new.call(player: Accounts::Player.find(@bob.id), recipient_token: @alice.token) }
+        -> { Game::SendInvitation.new.call(player: Accounts::PlayerById.call(@alice.id), recipient_token: @bob.token) },
+        -> { Game::SendInvitation.new.call(player: Accounts::PlayerById.call(@bob.id), recipient_token: @alice.token) }
       )
 
       assert results.all?(&:success?), results.inspect
@@ -344,8 +346,8 @@ class Game::TradeConcurrencyTest < ActiveSupport::TestCase
       bobs = Game::Invitation.create!(sender_id: @bob.id, recipient_id: @alice.id)
 
       results = together(
-        -> { Game::AcceptInvitation.new.call(player: Accounts::Player.find(@bob.id), token: alices.token) },
-        -> { Game::AcceptInvitation.new.call(player: Accounts::Player.find(@alice.id), token: bobs.token) }
+        -> { Game::AcceptInvitation.new.call(player: Accounts::PlayerById.call(@bob.id), token: alices.token) },
+        -> { Game::AcceptInvitation.new.call(player: Accounts::PlayerById.call(@alice.id), token: bobs.token) }
       )
 
       assert_equal 1, results.count(&:success?), results.inspect
@@ -368,8 +370,8 @@ class Game::TradeConcurrencyTest < ActiveSupport::TestCase
       befriend(@alice, @bob)
 
       results = together(
-        -> { Game::RemoveFriend.new.call(player: Accounts::Player.find(@alice.id), friend: Accounts::Player.find(@bob.id)) },
-        -> { Game::RemoveFriend.new.call(player: Accounts::Player.find(@bob.id), friend: Accounts::Player.find(@alice.id)) }
+        -> { Game::RemoveFriend.new.call(player: Accounts::PlayerById.call(@alice.id), friend: Accounts::PlayerById.call(@bob.id)) },
+        -> { Game::RemoveFriend.new.call(player: Accounts::PlayerById.call(@bob.id), friend: Accounts::PlayerById.call(@alice.id)) }
       )
 
       assert_equal 1, results.count(&:success?), results.inspect
@@ -384,8 +386,8 @@ class Game::TradeConcurrencyTest < ActiveSupport::TestCase
     befriend(@alice, @bob)
 
     first, second = first_holding_the_lock(
-      -> { Game::RemoveFriend.new.call(player: Accounts::Player.find(@alice.id), friend: Accounts::Player.find(@bob.id)) },
-      -> { Game::RemoveFriend.new.call(player: Accounts::Player.find(@bob.id), friend: Accounts::Player.find(@alice.id)) }
+      -> { Game::RemoveFriend.new.call(player: Accounts::PlayerById.call(@alice.id), friend: Accounts::PlayerById.call(@bob.id)) },
+      -> { Game::RemoveFriend.new.call(player: Accounts::PlayerById.call(@bob.id), friend: Accounts::PlayerById.call(@alice.id)) }
     )
 
     assert_predicate first, :success?

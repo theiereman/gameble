@@ -5,6 +5,7 @@ require "support/market"
 require "support/market_listings"
 require "support/market_auctions"
 require "support/market_bidding"
+require_relative "../../accounts/test/support/player_changes"
 
 class Game::Market::PlaceBidTest < ActiveSupport::TestCase
   include SingletonStub
@@ -14,6 +15,7 @@ class Game::Market::PlaceBidTest < ActiveSupport::TestCase
   include MarketBidding
   include MarketListings
   include MarketSettings
+  include PlayerChanges
 
   setup do
     @seller = accounts_players(:player)
@@ -296,8 +298,8 @@ class Game::Market::PlaceBidTest < ActiveSupport::TestCase
   end
 
   test "a bidder removed while waiting on the bank lock is refused" do
-    stale = Accounts::Player.find(@first.id)
-    stub_singleton(Game::TradeLocks, :players, ->(*) { Accounts::Player.where(id: @first.id).update_all(banned_at: Time.current) }) do
+    stale = Accounts::PlayerById.call(@first.id)
+    stub_singleton(Game::TradeLocks, :players, ->(*) { change_players(@first.id, banned_at: Time.current) }) do
       nothing_changes { assert_equal :player_required, bid(stale, 300).failure }
     end
   end

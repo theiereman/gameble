@@ -44,8 +44,8 @@ class Game::DrawTest < ActiveSupport::TestCase
     assert Catalog::PublishSeason.new.call(number: season.number, name_en: "Spring", name_fr: "Printemps").success?
     pool = Game::DrawPool.current
     assert_equal season.id, pool.season_id
-    rarity_of = Catalog::CardSeason.where(season_id: season.id).pluck(:id, :rarity)
-      .to_h { |id, rarity| [ id, Catalog::CardSeason.rarities.fetch(rarity) ] }
+    rarity_of = Catalog::CardSeasonFacts.call.where(season_id: season.id).pluck(:id, :rarity)
+      .to_h { |id, rarity| [ id, Catalog::Rarity::TIERS.invert.fetch(rarity.to_sym) ] }
     n = 200_000
 
     ids = Game::Draw.pack(odds: Game::DrawOdds::REGULAR, size: n, random: Random.new(20_261_002), pool:)
@@ -71,8 +71,8 @@ class Game::DrawTest < ActiveSupport::TestCase
     season = seed_card_seasons(distinct_scores(150))
     assert Catalog::PublishSeason.new.call(number: season.number, name_en: "Spring", name_fr: "Printemps").success?
     pool = Game::DrawPool.current
-    rarity_of = Catalog::CardSeason.where(season_id: season.id).pluck(:id, :rarity)
-      .to_h { |id, rarity| [ id, Catalog::CardSeason.rarities.fetch(rarity) ] }
+    rarity_of = Catalog::CardSeasonFacts.call.where(season_id: season.id).pluck(:id, :rarity)
+      .to_h { |id, rarity| [ id, Catalog::Rarity::TIERS.invert.fetch(rarity.to_sym) ] }
     n = 100_000
 
     ids = Game::Draw.pack(odds: Game::DrawOdds::BONUS, size: n, random: Random.new(20_261_003), pool:)

@@ -5,6 +5,9 @@ require "support/market_listings"
 require "support/market_auctions"
 require "support/market_bidding"
 require "support/market_sales"
+require_relative "../../accounts/test/support/player_records"
+require_relative "../../game/test/support/game_internals"
+require_relative "../../game/test/support/achievement_records"
 
 class Game::Market::MarketAchievementsTest < ActiveSupport::TestCase
   include ActiveJob::TestHelper
@@ -14,6 +17,9 @@ class Game::Market::MarketAchievementsTest < ActiveSupport::TestCase
   include MarketListings
   include MarketSales
   include MarketSettings
+  include PlayerRecords
+  include GameInternals
+  include AchievementRecords
 
   setup do
     @seller = accounts_players(:player)
@@ -25,8 +31,8 @@ class Game::Market::MarketAchievementsTest < ActiveSupport::TestCase
 
   def metric(name, player) = Game::AchievementProgress.call(player, [ name ]).fetch(name)
   def grant(key, player) = Game::GrantAchievement.new.call(player:, achievement: key)
-  def unlocked(player) = Game::AchievementUnlock.where(player_id: player.id).pluck(:achievement)
-  def rival(name) = Accounts::Player.create!(steam_id: "76561197960288#{name.sum % 1000}", persona_name: name)
+  def unlocked(player) = unlocked_achievements(player)
+  def rival(name) = create_player(steam_id: "76561197960288#{name.sum % 1000}", persona_name: name)
 
   def auction!(card: @card, starting_price: 20_000)
     hold(@seller, card.id, 1, reserved: 1)
@@ -159,7 +165,7 @@ class Game::Market::MarketAchievementsTest < ActiveSupport::TestCase
 
     close!
 
-    granted = enqueued_jobs.select { it[:job] == Game::GrantAchievementsJob }.map { it[:args].first }
+    granted = enqueued_achievement_grants
     assert_equal [ @seller.id, @first.id ].sort, granted.sort
   end
 
@@ -176,7 +182,7 @@ class Game::Market::MarketAchievementsTest < ActiveSupport::TestCase
     lead!(@listing, @first, 12_000, price: 10_000)
     assert_equal :avatar_locked, Game::ChooseAvatar.new.call(player: @seller, avatar: "executive").failure
 
-    perform_enqueued_jobs(only: Game::GrantAchievementsJob) { close! }
+    performing_achievement_grants { close! }
 
     assert_includes unlocked(@seller), "insider_trading"
     assert Game::ChooseAvatar.new.call(player: @seller, avatar: "executive").success?

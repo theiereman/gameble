@@ -6,6 +6,7 @@ require "support/market_auctions"
 require "support/market_bidding"
 require "support/market_listings"
 require "support/market_orders"
+require_relative "../../game/test/support/capacity_slots"
 
 class Game::Market::ApplyWantedChoicesTest < ActiveSupport::TestCase
   include SingletonStub
@@ -15,6 +16,7 @@ class Game::Market::ApplyWantedChoicesTest < ActiveSupport::TestCase
   include MarketListings
   include MarketOrders
   include MarketSettings
+  include CapacitySlots
 
   Choices = Game::Market::ApplyWantedChoices
 
@@ -39,12 +41,12 @@ class Game::Market::ApplyWantedChoicesTest < ActiveSupport::TestCase
 
   def entrust(card, copies: 1) = { card_season_id: card.id, copies:, choice: "entrust" }
 
-  def copies(player, card) = Game::Holding.find_by(player_id: player.id, card_season_id: card.id)&.attributes&.values_at("quantity", "reserved")
+  def copies(player, card) = Game::HoldingFacts.call.find_by(player_id: player.id, card_season_id: card.id)&.attributes&.values_at("quantity", "reserved")
 
   def deposited(card) = Game::Market::ArchiveDeposit.find_by(player_id: @seller.id, card_season_id: card.id)&.quantity
 
   def nothing_moves(&)
-    assert_no_difference([ -> { Game::Market::LedgerEntry.count }, -> { Game::Holding.sum(:quantity) }, -> { Game::Holding.sum(:reserved) },
+    assert_no_difference([ -> { Game::Market::LedgerEntry.count }, -> { Game::HoldingFacts.call.sum(:quantity) }, -> { Game::HoldingFacts.call.sum(:reserved) },
       -> { Game::Market::Listing.count }, -> { Game::Market::ArchiveDeposit.sum(:quantity) }, -> { Game::Market::Order.where(status: "open").count },
       -> { Rails.configuration.event_store.read.count } ], &)
   end
@@ -176,7 +178,7 @@ class Game::Market::ApplyWantedChoicesTest < ActiveSupport::TestCase
     hold(@seller, @common.id, 9)
     fund!(@seller, 1_000)
     4.times { listing!(seller: @seller, card_season: @rare, starting_price: 78) }
-    Game::CapacitySlot.create!(player_id: @seller.id, kind: "sale", bought: 1)
+    own_slots(@seller, kind: :sale, bought: 1)
 
     applied = apply([ auction(@rare, copies: 2), entrust(@common, copies: 9) ]).value!
 

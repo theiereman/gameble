@@ -1,10 +1,14 @@
 require "test_helper"
 require "support/market"
 require "support/singleton_stub"
+require_relative "../../accounts/test/support/announcement_records"
+require_relative "../../accounts/test/support/announcement_limits"
 
 class Game::Market::OpenMarketTest < ActiveSupport::TestCase
   include MarketSettings
   include SingletonStub
+  include AnnouncementRecords
+  include AnnouncementLimits
 
   setup do
     Game::Market::Settings.delete_all
@@ -17,7 +21,7 @@ class Game::Market::OpenMarketTest < ActiveSupport::TestCase
   end
 
   def nothing_is_written(&)
-    assert_no_difference([ -> { Game::Market::Settings.count }, -> { Accounts::Announcement.count } ], &)
+    assert_no_difference([ -> { Game::Market::Settings.count }, -> { announcement_count } ], &)
   end
 
   test "the first opening inserts an open version, records the confirmations and the first opening, and shows the announcement" do
@@ -31,7 +35,7 @@ class Game::Market::OpenMarketTest < ActiveSupport::TestCase
     assert_equal @administrator.id, settings.author_id
     assert settings.terms_confirmed_at && settings.odds_confirmed_at && settings.first_opened_at
     assert_equal @closed.daily_cap, settings.daily_cap
-    assert_equal [ "The market opens" ], Accounts::Announcement.where(shown: true).pluck(:message_en)
+    assert_equal [ "The market opens" ], shown_announcement_messages
     assert_not previous.reload.shown
   end
 
@@ -71,7 +75,7 @@ class Game::Market::OpenMarketTest < ActiveSupport::TestCase
   test "an announcement in a language that is empty or too long rolls the version back" do
     nothing_is_written do
       assert_equal :invalid_announcement, open_market(fr: " ").failure
-      assert_equal :invalid_announcement, open_market(en: "x" * (Accounts::Announcement::MESSAGE_LENGTH + 1)).failure
+      assert_equal :invalid_announcement, open_market(en: "x" * (announcement_message_limit + 1)).failure
     end
   end
 

@@ -4,6 +4,8 @@ require "support/game_sets"
 require "support/game_trades"
 require "support/holdings"
 require "support/second_season"
+require_relative "../../catalog/test/support/season_records"
+require_relative "../../catalog/test/support/set_changes"
 
 class Game::GrantCardBacksTest < ActiveSupport::TestCase
   include ActiveJob::TestHelper
@@ -12,6 +14,8 @@ class Game::GrantCardBacksTest < ActiveSupport::TestCase
   include GameTrades
   include Holdings
   include SecondSeason
+  include SeasonRecords
+  include SetChanges
 
   BACK_TIER_BY_SIZE = { 4 => "complete", 5 => "master", 9 => "master", 10 => "master", 19 => "master", 20 => "expert", 59 => "expert", 60 => "expert", 199 => "expert", 200 => "adept" }.freeze
 
@@ -93,7 +97,7 @@ class Game::GrantCardBacksTest < ActiveSupport::TestCase
     set_id, = sized_theme(4)
     reach(set_id, "complete")
     grant
-    season = Catalog::Season.create!(status: :published, number: 2, published_at: Time.current)
+    season = published_season!(number: 2)
     later_id, = sized_theme(4, season:)
     reach(later_id, "complete")
     grant
@@ -127,7 +131,7 @@ class Game::GrantCardBacksTest < ActiveSupport::TestCase
 
   test "a tier received at the allocation unlocks its back silently" do
     season, = publish_second_season(@player, held: [ @common, @uncommon, @rare ])
-    Catalog::Set.where(season_id: season.id).update_all(key: "cosy", params: { "theme" => "cosy" })
+    rekey_sets(season, "cosy", { "theme" => "cosy" })
 
     perform_enqueued_jobs { Game::ReceiveSeasonAllocation.new.call(player: @player).value! }
 

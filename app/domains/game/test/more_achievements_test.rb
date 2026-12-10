@@ -5,6 +5,7 @@ require "support/game_packs"
 require "support/game_sets"
 require "support/holdings"
 require "support/more_achievement_scenario"
+require_relative "../../accounts/test/support/player_records"
 
 class Game::MoreAchievementsTest < ActiveSupport::TestCase
   include ActiveJob::TestHelper
@@ -14,9 +15,10 @@ class Game::MoreAchievementsTest < ActiveSupport::TestCase
   include GameSets
   include Holdings
   include MoreAchievementScenario
+  include PlayerRecords
 
-  def member(number, **attributes) = Accounts::Player.create!(steam_id: (76561197960900000 + number).to_s, **attributes)
-  def card_ids_of(card_season_ids) = Catalog::CardSeason.where(id: card_season_ids).order(:id).pluck(:card_id)
+  def member(number, **attributes) = create_player(steam_id: (76561197960900000 + number).to_s, **attributes)
+  def card_ids_of(card_season_ids) = Catalog::CardSeasonFacts.call.where(id: card_season_ids).order(:id).pluck(:card_id)
 
   def luck(player, week_start, z_score)
     Game::Fortune.insert_all!([ { player_id: player.id, week_start:, regular_packs: 1, actual_points: (z_score * 100).round,

@@ -1,8 +1,10 @@
 require "test_helper"
 require "support/holdings"
+require_relative "../../catalog/test/support/edition_records"
 
 class Game::Market::SellableCopiesTest < ActiveSupport::TestCase
   include Holdings
+  include EditionRecords
 
   setup do
     @player = accounts_players(:player)
@@ -79,7 +81,7 @@ class Game::Market::SellableCopiesTest < ActiveSupport::TestCase
 
   test "the search ignores accents" do
     hold(@player, @epic.id, 1)
-    Catalog::CardText.where(card_id: @epic.card_id).update_all(title: "Éclair")
+    retitle_card(@epic.card_id, "Éclair")
 
     assert_equal 1, Game::Market::SellableCopies.call(@player, locale: :en, filter: Game::Market::CopyFilter.new(query: "eclair")).size
   end
