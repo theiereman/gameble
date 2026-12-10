@@ -7,7 +7,7 @@ class LanesReplay
   end
 
   Lane = Data.define(:number, :mine, :theirs, :mine_dealt, :theirs_dealt, :standing_before)
-  Turn = Data.define(:number, :mine_score, :theirs_score, :pile_count, :drawn, :lanes)
+  Turn = Data.define(:number, :mine_score, :theirs_score, :pile_count, :drawn, :their_hand, :lanes)
 
   def self.unseen(view) = view.turns.select(&:unseen).reverse.map { turn_of(view, it) }
 
@@ -17,7 +17,7 @@ class LanesReplay
       mine_score: view.mine.score - since.sum { it.lanes.sum(&:mine_dealt) },
       theirs_score: view.theirs.score - since.sum { it.lanes.sum(&:theirs_dealt) },
       pile_count: view.mine.pile_count + since.sum { it.drawn.size },
-      drawn: turn.drawn, lanes: lanes_of(turn))
+      drawn: turn.drawn, their_hand: turn.their_hand, lanes: lanes_of(turn))
   end
 
   def self.lanes_of(turn)

@@ -119,6 +119,45 @@ class Game::LanesDuelViewTest < ActiveSupport::TestCase
     assert_nothing_hidden(duel)
   end
 
+  test "the own draw pile is listed by title whatever the draw order, and the other side's never" do
+    duel = started
+    duel.update!(challenger_draw_order: ORDER.reverse)
+
+    seen = view(duel, :challenger, locale: :en)
+
+    assert_equal [ 0, 1, 2, 3 ], seen.mine.pile.map(&:index).sort
+    titles = seen.mine.pile.map { it.card.title }
+    assert_equal titles.sort_by { I18n.transliterate(it).downcase }, titles
+    assert_equal seen.mine.pile_count, seen.mine.pile.size
+    assert_equal [ [], 4 ], [ seen.theirs.pile, seen.theirs.pile_count ]
+    assert_equal [ 0, 1, 2, 3 ], view(duel, :challenger).mine.pile.map(&:index)
+    assert_nothing_hidden(duel)
+  end
+
+  test "a turn keeps the other hand as it stood when it opened, at full defence" do
+    duel = started
+    commit(duel, :challenger, [ 0, 1 ])
+    commit(duel, :opponent, [ 0, 1 ])
+    reveal(duel)
+
+    seen = view(duel, :challenger)
+
+    assert_equal OTHER_ORDER.first(4), seen.turns.first.their_hand.map(&:index)
+    assert_equal [ 6 ], seen.turns.first.their_hand.map(&:defence).uniq
+    assert_equal OTHER_ORDER.first(5) - [ 0 ], seen.theirs.hand.map(&:index)
+  end
+
+  test "a card shown in a language carries its Steam review figures" do
+    duel = started
+    season_id = duel.snapshot(:challenger).first[:card_season_id]
+    give_review_figures(season_id, count: 1200, positive_percent: 91)
+
+    face = view(duel, :challenger, locale: :en).mine.hand.first
+
+    assert_equal [ 1200, 91 ], [ face.reviews.count, face.reviews.positive_percent.to_i ]
+    assert_nil view(duel, :challenger).mine.hand.first.reviews
+  end
+
   test "the other seat's commit changes only its ready mark and the move number" do
     duel = started
     before = view(duel, :opponent, locale: :en)

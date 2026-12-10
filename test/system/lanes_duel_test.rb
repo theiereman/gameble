@@ -147,6 +147,53 @@ class LanesDuelTest < ApplicationSystemTestCase
     end
   end
 
+  def commit(player, duel, card, lane)
+    result = Game::PlaceCards.new.call(player:, token: duel.token, turn: 1, cards: [ { card:, lane: } ])
+    assert_predicate result, :success?
+    push_streams
+  end
+
+  def other_hand = all(".lanes-opponent__card").map { it["aria-label"] }
+
+  def assert_worn_details
+    assert_selector "#lanes-card-sheet[open] .lanes-details__figures", text: /DEF AT THE START\s*2/i
+    assert_selector "#lanes-card-sheet[open] .lanes-details__figures", text: /DEF\s*1/
+  end
+
+  test "the other hand holds until the reveal, the pile reads by title, the journal fills and a worn card opens" do
+    duel = rigged_lanes_duel(challenger: [ 1, 1 ], opponent: [ 1, 1 ])
+    open_board(duel, @hugo)
+    assert_selector "turbo-cable-stream-source[channel=DuelSeatChannel][connected]", visible: :all
+
+    titles = all(".lanes-player__drawn-title").map(&:text)
+    assert_equal [ 4, titles.sort ], [ titles.size, titles ]
+    before = other_hand
+    assert_equal 4, before.size
+    assert_no_selector ".lanes-journal__row"
+    assert_operator left_edges(".lanes-opponent").first, :>, left_edges(".lanes-board__main").first
+
+    commit(@lea, duel, 0, 1)
+    assert_selector ".lanes-board__ready", text: "READY"
+    assert_equal before, other_hand
+
+    commit(@hugo, duel, 0, 1)
+    assert_selector ".lanes-board__turn", text: "Turn 2 / 4", wait: STAGING_WAIT
+    assert_no_selector "#duel-board[data-staging]", wait: STAGING_WAIT
+    assert_selector ".lanes-journal__row", count: 1
+    assert_not_equal before, other_hand
+    assert_empty text_sizes_under_the_smallest
+
+    worn = "[data-card-key='mine:0']"
+    find(worn).click
+    assert_worn_details
+    focused.send_keys(:escape)
+    assert_no_selector "#lanes-card-sheet[open]"
+    assert_equal "mine:0", focused.attribute("data-card-key")
+    focused.send_keys(:enter)
+    assert_worn_details
+    assert page.evaluate_script("document.documentElement.scrollWidth <= window.innerWidth")
+  end
+
   def record_the_staging
     execute_script(<<~JS)
       window.staging = []

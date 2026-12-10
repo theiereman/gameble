@@ -169,6 +169,10 @@ a.button--link::after {
   color: var(--color-text);
 }
 
+.panel--compact {
+  padding: var(--space-4) var(--space-5);
+}
+
 .panel--quiet {
   background: var(--color-panel-sunken);
   box-shadow: var(--panel-soft-border);

@@ -31,6 +31,9 @@
       <% end %>
     </ul>
   </div>
+  <% if board.pile.any? %>
+    <%= render "duels/lanes/pile", pile: board.pile %>
+  <% end %>
   <% if board.turn %>
     <div class="lanes-player__turn">
       <p class="lanes-player__budget" data-duel-lanes-target="budget" data-template="<%= t(".budget", spent: "%spent%", budget: board.budget) %>"><%= t(".budget", spent: board.spent, budget: board.budget) %></p>

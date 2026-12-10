@@ -107,3 +107,17 @@ export function draftFor(token: string, turn: string): Draft {
 export const draftOf = (token: string): Draft | undefined => drafts.get(token)
 
 export const forgetDraft = (token: string): void => void drafts.delete(token)
+
+// What the notice says of a refused card; a full lane is already marked on the board.
+export function refusalSentence(
+  words: DOMStringMap,
+  turn: Turn,
+  layout: Placement[],
+  refused: "turn_full" | "lane_full" | "over_budget",
+): string {
+  if (refused === "turn_full") return words.three!
+  if (refused === "lane_full") return ""
+  const left = remaining(turn, layout)
+  const forms = { zero: words.overZero!, one: words.overOne!, other: words.overOther! }
+  return fill(forms[pluralForm(left)], { n: String(left) })
+}

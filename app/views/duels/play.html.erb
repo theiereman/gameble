@@ -6,9 +6,10 @@
 <% content_for :no_tab_bar, true %>
 <% content_for :phone_back do %><%= phone_back_link t("shell.screens.duels"), duels_path, every_width: true %><% end %>
 <% if @lanes_board %>
-  <section class="page page--regular" aria-labelledby="duel-heading">
+  <section class="page page--wide" aria-labelledby="duel-heading">
     <%= turbo_stream_from(*DuelStream.streamables(@lanes_board.stream_key), channel: DuelSeatChannel) %>
     <%= render "duels/lanes/board", board: @lanes_board %>
+    <%= render BottomSheetComponent.new(id: "lanes-card-sheet", title: t("duels.lanes.details.title")) do %><% end %>
   </section>
 <% else %>
   <section class="duel page page--wide" aria-labelledby="duel-heading">

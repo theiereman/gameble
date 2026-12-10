@@ -1,11 +1,13 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import sheetHtml from "../../../test/frontend_fixtures/lanes_card_sheet.html?raw"
 import boardHtml from "../../../test/frontend_fixtures/lanes_board.html?raw"
 import readyHtml from "../../../test/frontend_fixtures/lanes_board_ready.html?raw"
 import turnHtml from "../../../test/frontend_fixtures/lanes_board_turn.html?raw"
 import { forgetDraft } from "../lib/duel_lanes"
 import { serverTemplate } from "../lib/server_html"
 import { mount, stopMounted } from "../test/mount"
+import BottomSheetController from "./bottom_sheet_controller"
 import DuelLanesController from "./duel_lanes_controller"
 
 const one = <T extends HTMLElement = HTMLElement>(selector: string) => document.querySelector<T>(selector)!
@@ -215,7 +217,7 @@ describe("laying out a turn on the server markup", () => {
     expect(figures()).toEqual(["+3", "0", "+5"])
     click(card(5))
     expect(all(".lanes-board__targets, .is-open")).toHaveLength(0)
-    expect(all(".lanes-card--committed").map((committed) => committed.tabIndex)).toEqual([0, 0])
+    expect(all(".lanes-card--committed button").map((committed) => committed.tabIndex)).toEqual([0, 0])
   })
 })
 
@@ -361,5 +363,91 @@ describe("a pushed board", () => {
     release(50)
     expect(laid(2)).toHaveLength(1)
     expect(one(".lanes-reticle").hidden).toBe(true)
+  })
+})
+
+describe("a card's details on the server markup", () => {
+  beforeEach(() => forgetDraft("TOKEN"))
+  afterEach(stopMounted)
+
+  const open = async (html = boardHtml) => {
+    await mount(html + sheetHtml, { "duel-lanes": DuelLanesController, "bottom-sheet": BottomSheetController })
+  }
+  const sheet = () => one<HTMLDialogElement>("#lanes-card-sheet")
+  const opener = (key: string) => one<HTMLButtonElement>(`#duel-board [data-card-key="${key}"]`)
+  const body = () => one("#lanes-card-sheet .bottom-sheet__body")
+  const pushed = () => serverTemplate(boardHtml).content.querySelector("#duel-board")!
+  const push = async (board: Element) => {
+    one("#duel-board").replaceWith(board)
+    await new Promise((resolve) => setTimeout(resolve))
+  }
+  const without = (key: string) => {
+    const board = pushed()
+    board.querySelector(`template[data-key="${key}"]`)!.remove()
+    board.querySelector(`[data-card-key="${key}"]`)!.parentElement!.remove()
+    return board
+  }
+
+  it("opens on a tap of a lane card or of a card of the other hand, and gives the focus back", async () => {
+    await open()
+
+    click(opener("mine:0"))
+    expect(sheet().open).toBe(true)
+    expect(body().textContent).toContain("DEF at the start")
+
+    one("#lanes-card-sheet .modal__close").click()
+    await new Promise((resolve) => setTimeout(resolve))
+    expect(sheet().open).toBe(false)
+    expect(document.activeElement).toBe(opener("mine:0"))
+
+    const theirs = one(".lanes-opponent__card")
+    activateByKeyboard(theirs)
+    expect(sheet().open).toBe(true)
+    expect(body().querySelectorAll(".card")).toHaveLength(1)
+  })
+
+  it("places the held card on a tapped lane card instead", async () => {
+    await open(turnHtml)
+
+    click(card(3))
+    click(one<HTMLButtonElement>('.lanes-lane[data-lane="2"] [data-card-key^="theirs:"]'))
+    await stimulusToBindClonedCards()
+
+    expect(sheet().open).toBe(false)
+    expect(laid(2)).toHaveLength(1)
+  })
+
+  it("stays open over a pushed board that still holds the card", async () => {
+    await open()
+    click(opener("mine:0"))
+
+    await push(pushed())
+
+    expect(sheet().open).toBe(true)
+    sheet().close()
+    await new Promise((resolve) => setTimeout(resolve))
+    expect(document.activeElement).toBe(opener("mine:0"))
+  })
+
+  it("closes when a pushed board no longer holds the card, focus landing on the board", async () => {
+    await open()
+    click(opener("mine:0"))
+
+    await push(without("mine:0"))
+
+    expect(sheet().open).toBe(false)
+    expect(document.activeElement).not.toBe(document.body)
+    expect(one("#duel-board").contains(document.activeElement)).toBe(true)
+  })
+
+  it("moves one tab stop a side with the arrows", async () => {
+    await open(turnHtml)
+    const side = all<HTMLButtonElement>('.lanes-lane[data-lane="1"] .lanes-lane__side--mine button')
+
+    side[0].focus()
+    key(side[0], "ArrowRight")
+
+    expect(document.activeElement).toBe(side[1])
+    expect(side.map((button) => button.tabIndex)).toEqual([-1, 0, -1])
   })
 })

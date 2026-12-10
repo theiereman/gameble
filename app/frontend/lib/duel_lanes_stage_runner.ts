@@ -81,7 +81,7 @@ class Run {
 
   private lock(): void {
     this.root.dataset.staging = ""
-    const buttons = effect.all(this.root, ".lanes-player__hand button, .lanes-player__reveal")
+    const buttons = effect.all(this.root, ".lanes-player__hand button, .lanes-player__reveal, .lanes-opponent__card")
     const locked = buttons.filter((button) => !button.hasAttribute("aria-disabled"))
     locked.forEach((button) => button.setAttribute("aria-disabled", "true"))
     this.undo.push(() => {
@@ -96,13 +96,43 @@ class Run {
     const words = texts.map((element) => element.textContent)
     const segments = effect.all(this.root, ".lanes-score__segment")
     const lit = segments.map((segment) => segment.classList.contains("is-lit"))
-    const hidden = [this.one(".lanes-board__table")!, this.one(".lanes-board__header .lanes-board__turn")]
+    const first = Number(this.replays[0].dataset.turn)
+    const pending = effect.all(this.root, ".lanes-journal__row").filter((row) => Number(row.dataset.turn) >= first)
+    const hidden = [
+      this.one(".lanes-board__table")!,
+      this.one(".lanes-board__header .lanes-board__turn"),
+      this.opponentHand(),
+      this.one(".lanes-player__draw"),
+      ...pending,
+    ]
     hidden.forEach((element) => element && (element.hidden = true))
     this.undo.push(() => {
       texts.forEach((element, index) => (element.textContent = words[index]))
       segments.forEach((segment, index) => segment.classList.toggle("is-lit", lit[index]))
       hidden.forEach((element) => element && (element.hidden = false))
     })
+  }
+
+  private opponentHand(): HTMLElement {
+    return this.one("[data-opponent-hand]")!
+  }
+
+  private stageOpponentHand(replay: DocumentFragment): HTMLElement {
+    const hand = replay.querySelector<HTMLElement>("[data-opponent-hand]")!
+    effect.all(hand, "button").forEach((button) => button.setAttribute("aria-disabled", "true"))
+    this.opponentHand().after(hand)
+    return hand
+  }
+
+  // What the turn leaves behind shows once its cards are drawn: its journal line, and the hands and pile as they are now.
+  private settleTurn(turn: string, next: HTMLTemplateElement | undefined, staged: HTMLElement): void {
+    const row = this.one(`.lanes-journal__row[data-turn="${turn}"]`)
+    if (row) row.hidden = false
+    if (next) return void staged.replaceChildren(...cloneContent(next).querySelector("[data-opponent-hand]")!.children)
+    staged.hidden = true
+    this.opponentHand().hidden = false
+    const draw = this.one(".lanes-player__draw")
+    if (draw) draw.hidden = false
   }
 
   private mount(replay: HTMLTemplateElement) {
@@ -112,7 +142,8 @@ class Run {
     const label = part(".lanes-board__turn")
     const flash = part(".lanes-stage__flash")
     const sparks = { mine: part(".lanes-stage__spark--mine"), theirs: part(".lanes-stage__spark--theirs") }
-    const mounted = [table, label, flash, sparks.mine, sparks.theirs]
+    const hand = this.stageOpponentHand(content)
+    const mounted = [hand, table, label, flash, sparks.mine, sparks.theirs]
     this.one(".lanes-player__pile")!.textContent = part(".lanes-player__pile").textContent
     this.one(".lanes-board__table")!.after(table)
     this.one(".lanes-board__header")!.append(label)
@@ -128,7 +159,7 @@ class Run {
       effect.all(this.root, ".lanes-score__side .lanes-score__pop").forEach((pop) => pop.remove())
     }
     this.undo.unshift(unmount)
-    return { table, flash, sparks, unmount }
+    return { hand, table, flash, sparks, unmount }
   }
 
   private play(position: number, finished: () => void): void {
@@ -180,9 +211,10 @@ class Run {
             const place = this.place(index)
             if (place) effect.draw(this.effects, place)
           }
-          return
+          return this.settleTurn(replay.dataset.turn!, next, stage.hand)
         }
         case "end":
+          this.settleTurn(replay.dataset.turn!, next, stage.hand)
           if (!next) return finished()
           stage.unmount()
           return this.play(position + 1, finished)

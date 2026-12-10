@@ -34,6 +34,12 @@ module Decks
     Catalog::CardSeason.where(id: card_season_ids).update_all(duel_attack: attack, duel_defence: defence)
   end
 
+  # The database allows duel values only beside a review count.
+  def give_review_figures(card_season_id, count:, positive_percent: nil)
+    values = count ? { review_count: count, rating: positive_percent } : { review_count: nil, duel_attack: nil, duel_defence: nil }
+    Catalog::CardSeason.where(id: card_season_id).update_all(values)
+  end
+
   def card_of(card_season_id) = Catalog::CardSeason.where(id: card_season_id).pick(:card_id)
 
   def ref_of(card_season_id)

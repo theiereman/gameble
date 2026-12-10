@@ -1,28 +1,13 @@
 import { Controller } from "@hotwired/stimulus"
-import {
-  draftFor,
-  draftOf,
-  fill,
-  forgetDraft,
-  laneFull,
-  pluralForm,
-  refusal,
-  remaining,
-  type Draft,
-  type Turn,
-} from "../lib/duel_lanes"
+import { draftFor, forgetDraft, laneFull, refusal, refusalSentence, type Draft, type Turn } from "../lib/duel_lanes"
+import { CardDetails, type CardSheet } from "../lib/duel_lanes_details"
 import { rememberFocus, restoreFocus } from "../lib/duel_lanes_focus"
+import { awaitAnswer, fillForm } from "../lib/duel_lanes_form"
 import { laneStops, paint, readTurn, rove, shownCards, type LaneBoard } from "../lib/duel_lanes_board"
 import { CardDrag, laneAt, pointReticle } from "../lib/duel_lanes_drag"
 import { stageReplays, type Staging } from "../lib/duel_lanes_stage_runner"
 
 type StreamDetail = { newStream: Element; render: (stream: Element) => void | Promise<void> }
-
-type SubmitDetail = {
-  formSubmission: { formElement: HTMLFormElement }
-  success: boolean
-  fetchResponse?: { redirected: boolean }
-}
 
 const currentBoard = () => document.getElementById("duel-board")
 
@@ -47,7 +32,10 @@ export default class extends Controller<HTMLElement> {
     "lead",
     "trail",
     "replay",
+    "details",
   ]
+
+  static outlets = ["bottom-sheet"]
 
   static values = {
     token: String,
@@ -78,6 +66,9 @@ export default class extends Controller<HTMLElement> {
   declare readonly leadTargets: HTMLElement[]
   declare readonly trailTargets: HTMLElement[]
   declare readonly replayTargets: HTMLTemplateElement[]
+  declare readonly detailsTargets: HTMLTemplateElement[]
+  declare readonly bottomSheetOutlet: CardSheet
+  declare readonly hasBottomSheetOutlet: boolean
 
   declare readonly tokenValue: string
   declare readonly budgetValue: number
@@ -93,6 +84,8 @@ export default class extends Controller<HTMLElement> {
   private drag: CardDrag | null = null
   private dragged = false
   private staging: Staging | null = null
+  private details: CardDetails | null = null
+  private ready = false
 
   connect(): void {
     this.turn = readTurn(this.board(), {
@@ -112,11 +105,31 @@ export default class extends Controller<HTMLElement> {
     this.refresh()
     this.staging = stageReplays(this.element, this.replayTargets, this.tokenValue)
     restoreFocus(this.element, this.tokenValue, shownCards(this.board()))
+    this.ready = true
+    this.syncDetails()
+  }
+
+  bottomSheetOutletConnected(sheet: CardSheet): void {
+    this.details?.release()
+    this.details = new CardDetails(sheet, {
+      root: this.element,
+      templates: () => this.detailsTargets,
+      shown: () => shownCards(this.board()),
+    })
+    if (this.ready) this.syncDetails()
+  }
+
+  bottomSheetOutletDisconnected(): void {
+    this.details?.release()
+    this.details = null
   }
 
   disconnect(): void {
     this.drag?.end()
     this.abortStaging()
+    this.ready = false
+    this.details?.release()
+    this.details = null
   }
 
   abortStaging(): void {
@@ -147,6 +160,13 @@ export default class extends Controller<HTMLElement> {
   placeAt(event: Event): void {
     const lane = Number((event.currentTarget as HTMLElement).dataset.lane)
     if (this.draft.selected !== null) this.place(this.draft.selected, lane)
+  }
+
+  showCard(event: Event): void {
+    const card = event.currentTarget as HTMLElement
+    const lane = card.closest<HTMLElement>("[data-lane]")
+    if (this.draft.selected !== null && lane) return void this.place(this.draft.selected, Number(lane.dataset.lane))
+    if (!this.element.hasAttribute("data-staging")) this.details?.show(card)
   }
 
   takeBack(event: Event): void {
@@ -186,6 +206,7 @@ export default class extends Controller<HTMLElement> {
 
   escape(event: KeyboardEvent): void {
     if (event.key !== "Escape") return
+    if (this.hasBottomSheetOutlet && this.bottomSheetOutlet.element.hasAttribute("open")) return
     this.say("")
     if (this.drag?.active) {
       event.preventDefault()
@@ -208,10 +229,10 @@ export default class extends Controller<HTMLElement> {
     this.say("")
     this.draft.sending = true
     this.draft.selected = null
-    this.fillForm()
+    fillForm(this.formTarget, this.fieldTarget, this.draft.layout)
     this.focusHand()
     this.paint()
-    this.awaitAnswer(this.formTarget, this.tokenValue)
+    awaitAnswer(this.formTarget, this.tokenValue, () => this.refreshed())
     this.formTarget.requestSubmit()
   }
 
@@ -259,6 +280,17 @@ export default class extends Controller<HTMLElement> {
     }
   }
 
+  private syncDetails(): void {
+    this.details?.sync()
+    this.staging?.done.then(() => this.details?.sync())
+  }
+
+  private refreshed(): void {
+    const board = currentBoard()
+    const controller = board && this.application.getControllerForElementAndIdentifier(board, this.identifier)
+    ;(controller as { refresh?: () => void } | null)?.refresh?.()
+  }
+
   private dragOver(drag: CardDrag, x: number, y: number): void {
     this.aimed = laneAt(this.laneTargets, x, y)
     this.paint()
@@ -279,7 +311,7 @@ export default class extends Controller<HTMLElement> {
     this.say("")
     const refused = refusal(this.turn, this.draft.layout, index, lane)
     if (refused) {
-      this.sayRefusal(refused)
+      this.say(refusalSentence(this.noticeTarget.dataset, this.turn, this.draft.layout, refused))
       return false
     }
     const after = this.cardTargets.findIndex((card) => Number(card.dataset.index) === index)
@@ -291,15 +323,6 @@ export default class extends Controller<HTMLElement> {
     const next = [...cards.slice(after + 1), ...cards.slice(0, after)].find((card) => !card.hidden)
     this.focus(next ?? this.revealTarget, next ? shownCards(this.board()) : [])
     return true
-  }
-
-  private sayRefusal(refused: "turn_full" | "lane_full" | "over_budget"): void {
-    const words = this.noticeTarget.dataset
-    if (refused === "turn_full") this.say(words.three!)
-    if (refused !== "over_budget") return
-    const left = remaining(this.turn, this.draft.layout)
-    const forms = { zero: words.overZero!, one: words.overOne!, other: words.overOther! }
-    this.say(fill(forms[pluralForm(left)], { n: String(left) }))
   }
 
   private say(sentence: string): void {
@@ -341,7 +364,7 @@ export default class extends Controller<HTMLElement> {
 
   private groupOf(container: HTMLElement): HTMLElement[] {
     if (this.hasTargetsTarget && container === this.targetsTarget) return this.targetTargets
-    return this.mineTargets.includes(container) ? laneStops(container) : shownCards(this.board())
+    return this.sideTargets.includes(container) ? laneStops(container) : shownCards(this.board())
   }
 
   private focus(item: HTMLElement | undefined, group: HTMLElement[]): void {
@@ -355,32 +378,5 @@ export default class extends Controller<HTMLElement> {
     const stop = cards.find((card) => card.tabIndex === 0) ?? cards[0]
     if (stop) stop.focus()
     else this.revealTarget.focus()
-  }
-
-  private fillForm(): void {
-    this.formTarget.querySelectorAll("input[name^='cards']").forEach((input) => input.remove())
-    for (const { index, lane } of this.draft.layout) {
-      const field = this.fieldTarget.content.cloneNode(true) as DocumentFragment
-      field.querySelector<HTMLInputElement>("[name='cards[][card]']")!.value = String(index)
-      field.querySelector<HTMLInputElement>("[name='cards[][lane]']")!.value = String(lane)
-      this.formTarget.append(field)
-    }
-  }
-
-  private awaitAnswer(form: HTMLFormElement, token: string): void {
-    const { application, identifier } = this
-    const answered = (event: Event): void => {
-      const { formSubmission, success, fetchResponse } = (event as CustomEvent<SubmitDetail>).detail
-      if (formSubmission.formElement !== form) return
-      document.removeEventListener("turbo:submit-end", answered)
-      const draft = draftOf(token)
-      if (!draft || (success && fetchResponse && !fetchResponse.redirected)) return
-      draft.sending = false
-      draft.failed = !fetchResponse
-      const board = currentBoard()
-      const controller = board && application.getControllerForElementAndIdentifier(board, identifier)
-      ;(controller as { refresh?: () => void } | null)?.refresh?.()
-    }
-    document.addEventListener("turbo:submit-end", answered)
   }
 }

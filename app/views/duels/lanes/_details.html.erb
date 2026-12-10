@@ -1,0 +1,21 @@
+<%# locals: (key:, face:) %>
+<template data-duel-lanes-target="details" data-key="<%= key %>">
+  <div class="lanes-details">
+    <div class="lanes-details__card"><%= render "duels/lanes/face", face:, cost: face.cost, size: :m %></div>
+    <p class="lanes-details__title"><%= face.card.title %></p>
+    <dl class="lanes-details__figures">
+      <div><dt><%= t("cards.face.attack") %></dt><dd><%= face.attack %></dd></div>
+      <div><dt><%= t("cards.face.defence") %></dt><dd><%= face.defence %></dd></div>
+      <% if face.defence < face.full_defence %>
+        <div><dt><%= t("duels.lanes.details.defence_at_start") %></dt><dd><%= face.full_defence %></dd></div>
+      <% end %>
+      <div><dt><%= t("cards.face.cost") %></dt><dd><%= face.cost %></dd></div>
+    </dl>
+    <% if face.reviews %>
+      <p class="lanes-details__reviews"><%= t("duels.lanes.details.reviews", count: face.reviews.count, number: number_with_delimiter(face.reviews.count)) %></p>
+      <% if face.reviews.positive_percent %>
+        <p class="lanes-details__reviews"><%= t("duels.lanes.details.positive", percent: face.reviews.positive_percent.floor) %></p>
+      <% end %>
+    <% end %>
+  </div>
+</template>

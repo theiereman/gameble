@@ -5,6 +5,8 @@ class LanesBoard
   SCORE_SEGMENTS = 30
   LANE_NAMES = %i[left centre right].freeze
 
+  JournalRow = Data.define(:number, :mine, :theirs, :mine_points, :theirs_points)
+
   delegate :token, :turn, :turn_count, :budget, :most_cards_a_turn, :lane_places, :lanes, :stream_key, :move_number, :other_ready, to: :view
 
   def initialize(duel, seat, locale:)
@@ -37,6 +39,26 @@ class LanesBoard
 
   def pile_count = view.mine.pile_count
 
+  def pile = view.mine.pile
+
+  def opponent_hand = view.theirs.hand
+
+  def journal
+    view.turns.map do |turn|
+      JournalRow.new(number: turn.number, mine: placed_faces(turn.mine), theirs: placed_faces(turn.theirs),
+        mine_points: turn.lanes.sum(&:mine_dealt), theirs_points: turn.lanes.sum(&:theirs_dealt))
+    end
+  end
+
+  # Every card the seat may open, keyed by the side and the card's place in that side's deck.
+  def detail_cards
+    mine = lanes.flat_map { own_cards(it) }.to_h { [ card_key(:mine, it), it ] }
+    theirs = (lanes.flat_map(&:theirs) + opponent_hand).to_h { [ card_key(:theirs, it), it ] }
+    mine.merge(theirs)
+  end
+
+  def card_key(side, face) = "#{side}:#{face.index}"
+
   def score = view.mine.score
 
   def opponent_score = view.theirs.score
@@ -67,6 +89,8 @@ class LanesBoard
 
   private
     attr_reader :view
+
+    def placed_faces(placed) = placed.to_a.map(&:card)
 
     def committed = view.committed.to_a
 end

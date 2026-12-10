@@ -5037,12 +5037,34 @@ fr:
     beta_warning: "Attention, ce mode est en bêta. Il peut contenir des bugs et des problèmes d'équilibrage. Vos parties sont analysées pour équilibrer les règles."
     feedback: "Envoyer un feedback"
     lanes:
+      details:
+        defence_at_start: "DEF au départ"
+        positive: "%{percent} % positives"
+        reviews:
+          one: "%{number} avis Steam"
+          other: "%{number} avis Steam"
+          zero: "%{number} avis Steam"
+        title: "Carte"
+      journal:
+        and: " et "
+        mine_none: "vous ne posez rien"
+        mine_placed: "vous posez %{cards}"
+        points: "+%{points}"
+        row: "Tour %{number} : %{mine}, %{mine_points} ; %{theirs}, %{theirs_points}."
+        theirs_none: "%{name} ne pose rien"
+        theirs_placed: "%{name} pose %{cards}"
+        title: "JOURNAL"
+        turn: "T%{number}"
+        you: "VOUS"
+      opponent:
+        title: "Main de %{name}"
       board:
         ready: PRÊT
         title: "Duel contre %{name}"
         turn: "Tour %{number} / %{total}"
       lane:
         card: "%{title}, ATQ %{attack}, DEF %{defence}"
+        card_worn: "%{title}, ATQ %{attack}, DEF %{left} sur %{full}"
         full_mark: "PLEINE"
         name: "%{lane} : vous %{mine}, %{name} %{theirs} ce tour"
         places:
@@ -5059,6 +5081,7 @@ fr:
         nothing: "Posez au moins une carte"
         over_budget_mark: "hors budget"
         pile: "PIOCHE %{number}"
+        pile_list: "Pioche"
         ready: PRÊT
         reveal: "RÉVÉLER"
         sending: "Envoi…"

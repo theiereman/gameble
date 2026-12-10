@@ -61,6 +61,10 @@ export default class extends Controller<HTMLDialogElement> {
       event.target instanceof Element ? event.target.closest<HTMLAnchorElement>("a[data-bottom-sheet-opens]") : null
     if (!opener || opener.dataset.bottomSheetOpens !== this.element.id) return
     event.preventDefault()
+    this.open(opener)
+  }
+
+  open(opener: HTMLElement): void {
     this.element.dataset[OPENED_HERE] = ""
     openDialog(this.element, opener)
     dispatchGameble("gameble:sheet-shown", { shown: true })

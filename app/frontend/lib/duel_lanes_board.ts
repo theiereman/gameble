@@ -72,7 +72,7 @@ export const shownCards = (board: Pick<LaneBoard, "card">): HTMLButtonElement[] 
   board.card.filter((card) => !card.hidden)
 
 export const laneStops = (side: HTMLElement): HTMLElement[] =>
-  Array.from(side.querySelectorAll<HTMLElement>(".lanes-card--committed, .lanes-card--laid button"))
+  Array.from(side.querySelectorAll<HTMLElement>(".lanes-card__button"))
 
 export function rove(items: HTMLElement[]): void {
   const stop =
@@ -90,7 +90,7 @@ export function paint(board: LaneBoard, state: Placing): void {
   paintReveal(board, state)
   for (const side of board.side) placeSide(Array.from(side.children) as HTMLElement[])
   rove(shownCards(board))
-  for (const side of board.mine) rove(laneStops(side))
+  for (const side of board.side) rove(laneStops(side))
   if (board.target.length > 0) rove(board.target)
 }
 

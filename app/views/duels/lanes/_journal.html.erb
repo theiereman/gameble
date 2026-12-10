@@ -1,0 +1,30 @@
+<%# locals: (rows:, name:) %>
+<%= render PanelComponent.new(tag: :section, padding: :compact, class: "lanes-journal", aria: { labelledby: "lanes-journal-title" }) do %>
+  <div class="lanes-journal__head">
+    <span class="lanes-journal__who"><%= t("duels.lanes.journal.you") %></span>
+    <h2 id="lanes-journal-title" class="kicker"><%= t("duels.lanes.journal.title") %></h2>
+    <span class="lanes-journal__who lanes-journal__who--theirs"><%= name %></span>
+  </div>
+  <% if rows.any? %>
+    <ol class="lanes-journal__rows">
+      <% rows.each do |row| %>
+        <li class="lanes-journal__row" data-turn="<%= row.number %>">
+          <span class="visually-hidden"><%= lanes_journal_sentence(row, name) %></span>
+          <span class="lanes-journal__cards" aria-hidden="true">
+            <% lanes_journal_places(row.mine).reverse_each do |face| %>
+              <%= render "duels/lanes/journal_card", face: %>
+            <% end %>
+          </span>
+          <span class="lanes-journal__points lanes-journal__points--mine" aria-hidden="true"><%= t("duels.lanes.journal.points", points: row.mine_points) %></span>
+          <span class="lanes-journal__turn" aria-hidden="true"><%= t("duels.lanes.journal.turn", number: row.number) %></span>
+          <span class="lanes-journal__points lanes-journal__points--theirs" aria-hidden="true"><%= t("duels.lanes.journal.points", points: row.theirs_points) %></span>
+          <span class="lanes-journal__cards" aria-hidden="true">
+            <% lanes_journal_places(row.theirs).each do |face| %>
+              <%= render "duels/lanes/journal_card", face: %>
+            <% end %>
+          </span>
+        </li>
+      <% end %>
+    </ol>
+  <% end %>
+<% end %>

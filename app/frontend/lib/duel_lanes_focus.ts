@@ -10,8 +10,18 @@ export function restoreFocus(board: HTMLElement, token: string, shown: HTMLEleme
   if (focusAcrossBoards?.token !== token) return
   const key = focusAcrossBoards.key
   focusAcrossBoards = null
-  const kept = board.querySelector<HTMLElement>(`[data-focus-key="${key}"]`)
-  if (kept && !kept.hidden && !kept.closest("[hidden]")) return kept.focus()
-  const fallback = shown[0] ?? board.querySelector<HTMLElement>("[data-focus-key='reveal']")
+  focusFirst(board, `[data-focus-key="${key}"]`, shown)
+}
+
+// The card wherever it stands on the board now, which after a pushed board may be another place than where it was.
+export function focusCard(board: HTMLElement, cardKey: string, shown: HTMLElement[]): void {
+  focusFirst(board, `[data-card-key="${cardKey}"]`, shown)
+}
+
+function focusFirst(board: HTMLElement, selector: string, shown: HTMLElement[]): void {
+  const kept = Array.from(board.querySelectorAll<HTMLElement>(selector)).find(
+    (element) => !element.hidden && !element.closest("[hidden]"),
+  )
+  const fallback = kept ?? shown[0] ?? board.querySelector<HTMLElement>("[data-focus-key='reveal']")
   fallback?.focus()
 }

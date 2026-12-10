@@ -163,7 +163,7 @@ class LanesDuelPagesTest < ActionDispatch::IntegrationTest
 
     assert_select ".lanes-board__targets, .lanes-player__hand button[aria-pressed], template[data-duel-lanes-target=laid], form[data-duel-lanes-target=form]", 0
     assert_select ".lanes-player__hand button[aria-disabled=true]", 2
-    assert_select ".lanes-card--committed[role=img][tabindex='-1']", 2
+    assert_select ".lanes-card--committed button[data-card-key]", 2
     assert_select ".lanes-player__reveal[aria-describedby=lanes-reveal-waiting]", "READY"
     assert_select "#lanes-reveal-waiting", "Cards placed, waiting for Hugo"
     assert_html_fixture "lanes_board_ready", "#duel-board"
@@ -204,6 +204,94 @@ class LanesDuelPagesTest < ActionDispatch::IntegrationTest
     assert_select ".lanes-player__pile", "PIOCHE 4"
     assert_select ".lanes-player__reveal", "RÉVÉLER"
     assert_select ".lanes-score__name", "Vous"
+  end
+
+  def opposing = css_select(".lanes-opponent__card").map { it["aria-label"] }
+
+  def pile_titles = css_select(".lanes-player__drawn-title").map(&:text)
+
+  def journal_rows = css_select(".lanes-journal__row .visually-hidden").map(&:text)
+
+  def season_of(duel, role, index) = duel.snapshot(role).fetch(index)[:card_season_id]
+
+  test "the other hand reads the same before and after the other seat commits" do
+    duel = started
+
+    open_board(@hugo, duel)
+    before = opposing
+    assert_select ".lanes-opponent h2", "Lea's hand"
+    assert_select "ul.lanes-opponent__cards[aria-labelledby=lanes-opponent-title] button.lanes-opponent__card img[alt='']", 4
+    assert_match(/, ATK 10, DEF 2, cost \d+\z/, before.first)
+
+    post_placement(@lea, duel, [ [ 0, 1 ] ])
+    open_board(@hugo, duel)
+
+    assert_equal before, opposing
+    assert_select "[title]", 0
+  end
+
+  test "the draw pile is listed by title under its count, the other pile nowhere" do
+    duel = started
+
+    open_board(@lea, duel)
+
+    assert_select ".lanes-player__pile", "DRAW PILE 4"
+    assert_select ".lanes-player__draw img[alt=''][loading=lazy]", 4
+    assert_equal pile_titles.sort, pile_titles
+    assert_equal 4, pile_titles.size
+    assert_select ".lanes-player__draw", 1
+  end
+
+  test "at turn 1 the journal holds its heading only" do
+    duel = started
+
+    open_board(@lea, duel)
+
+    assert_select ".lanes-journal__head", text: /YOU\s+LOG\s+Hugo/
+    assert_select ".lanes-journal ol", 0
+  end
+
+  test "the journal has one row a revealed turn, newest first, with its sentence" do
+    duel = started
+    play_lanes_turn(duel, challenger: [ [ 0, 1 ], [ 1, 2 ] ], opponent: [ [ 0, 1 ] ])
+    play_lanes_turn(duel, opponent: [ [ 1, 3 ] ])
+    watched(duel)
+
+    open_board(@lea, duel)
+
+    assert_select "ol.lanes-journal__rows li", 2
+    assert_equal %w[2 1], css_select(".lanes-journal__row").map { it["data-turn"] }
+    assert_match(/\ATurn 2: you place nothing, \+\d+; Hugo places .+, \+\d+\.\z/, journal_rows.first)
+    assert_match(/\ATurn 1: you place .+ and .+, \+\d+; Hugo places .+, \+0\.\z/, journal_rows.last)
+    assert_select ".lanes-journal__row:last-child img[alt='']", 3
+
+    get duel_path(token: duel.token, locale: :fr)
+    assert_match(/\ATour 2\u202F: vous ne posez rien, \+\d+\u202F; Hugo pose .+, \+\d+\.\z/, journal_rows.first)
+  end
+
+  test "each card of a lane and of the other hand has its details, a worn card both its defences" do
+    duel = revealed
+    watched(duel)
+    give_review_figures(season_of(duel, :challenger, 0), count: 1234, positive_percent: 87)
+    give_review_figures(season_of(duel, :challenger, 1), count: nil)
+
+    open_board(@lea, duel)
+
+    keys = css_select("button[data-card-key]").map { it["data-card-key"] }
+    templates = css_select("template[data-duel-lanes-target=details]")
+    assert_equal keys.sort, templates.map { it["data-key"] }.sort
+    assert keys.any? { it.start_with?("theirs:") }
+    assert_select ".lanes-lane__side--mine button[data-card-key='mine:0'][aria-label*='DEF 1 of 2']"
+    assert_select "template[data-key='mine:0']" do
+      assert_select ".card--m"
+      assert_select "dt", "DEF at the start"
+      assert_select ".lanes-details__reviews", "1,234 Steam reviews"
+      assert_select ".lanes-details__reviews", "87% positive"
+    end
+    assert_select "template[data-key='mine:1'] .lanes-details__reviews", 0
+    assert_select "#lanes-card-sheet"
+    assert_select "#duel-board #lanes-card-sheet", 0
+    assert_html_fixture "lanes_card_sheet", "#lanes-card-sheet"
   end
 
   test "a finished lanes duel sends each seat back to the duels screen" do
@@ -312,6 +400,7 @@ class LanesDuelPagesTest < ActionDispatch::IntegrationTest
 
     assert_select "template[data-duel-lanes-target=replay][data-turn='1'][data-mine-score='0'][data-theirs-score='0'][data-drawn='4 5']", 1
     assert_select "template[data-seen-url=?]", duel_seen_path(token: duel.token, locale: :en)
+    assert_select "template[data-duel-lanes-target=replay] ul[data-opponent-hand] button", 4
     assert_select "template .lanes-board__turn", "Turn 1 / 4"
     assert_select "template .lanes-player__pile", "DRAW PILE 4"
     assert_equal [ [ 1, 1, 0 ], [ 1, 0, 1 ] ], [ staged("mine"), staged("theirs") ]

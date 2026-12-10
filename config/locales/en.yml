@@ -2239,12 +2239,34 @@ en:
         loss: Loss
         win: Win
     lanes:
+      details:
+        defence_at_start: DEF at the start
+        positive: "%{percent}% positive"
+        reviews:
+          one: "%{number} Steam review"
+          other: "%{number} Steam reviews"
+          zero: "%{number} Steam reviews"
+        title: Card
+      journal:
+        and: " and "
+        mine_none: you place nothing
+        mine_placed: "you place %{cards}"
+        points: "+%{points}"
+        row: "Turn %{number}: %{mine}, %{mine_points}; %{theirs}, %{theirs_points}."
+        theirs_none: "%{name} places nothing"
+        theirs_placed: "%{name} places %{cards}"
+        title: LOG
+        turn: "T%{number}"
+        you: YOU
+      opponent:
+        title: "%{name}'s hand"
       board:
         ready: READY
         title: "Duel against %{name}"
         turn: "Turn %{number} / %{total}"
       lane:
         card: "%{title}, ATK %{attack}, DEF %{defence}"
+        card_worn: "%{title}, ATK %{attack}, DEF %{left} of %{full}"
         full_mark: FULL
         name: "%{lane}: you %{mine}, %{name} %{theirs} this turn"
         places:
@@ -2261,6 +2283,7 @@ en:
         nothing: Place at least one card
         over_budget_mark: over budget
         pile: "DRAW PILE %{number}"
+        pile_list: "Draw pile"
         ready: READY
         reveal: REVEAL
         sending: Sending…

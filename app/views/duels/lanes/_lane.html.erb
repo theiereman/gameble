@@ -9,19 +9,19 @@
     theirs_attack: lane.theirs.sum(&:attack), theirs_defence: lane.theirs.sum(&:defence),
     name_template: t(".name", lane: place, mine: "%mine%", name:, theirs: "%theirs%")
   } do %>
-  <div class="lanes-lane__side lanes-lane__side--theirs" data-duel-lanes-target="side">
+  <div class="lanes-lane__side lanes-lane__side--theirs" data-duel-lanes-target="side" data-action="keydown->duel-lanes#arrows">
     <% lane.theirs.each do |face| %>
-      <span class="lanes-card"><%= render "duels/lanes/face", face: %></span>
+      <%= render "duels/lanes/lane_card", face:, key: board.card_key(:theirs, face) %>
     <% end %>
   </div>
   <p class="lanes-lane__figure lanes-lane__figure--<%= board.standing(lane) %>" data-duel-lanes-figure><%= board.signed(lane.figure) %></p>
   <p class="lanes-lane__full" aria-hidden="true" hidden data-duel-lanes-full><%= t(".full_mark") %></p>
   <div class="lanes-lane__side lanes-lane__side--mine" data-duel-lanes-target="side mine" data-action="keydown->duel-lanes#arrows">
     <% lane.mine.each do |face| %>
-      <span class="lanes-card"><%= render "duels/lanes/face", face: %></span>
+      <%= render "duels/lanes/lane_card", face:, key: board.card_key(:mine, face) %>
     <% end %>
     <% board.committed_cards(lane).each do |face| %>
-      <span class="lanes-card lanes-card--committed" role="img" tabindex="-1" data-focus-key="committed:<%= face.index %>" aria-label="<%= t(".card", title: face.card.title, attack: face.attack, defence: face.defence) %>"><%= render "duels/lanes/face", face: %></span>
+      <%= render "duels/lanes/lane_card", face:, key: board.card_key(:mine, face), committed: true %>
     <% end %>
   </div>
 <% end %>

@@ -1,0 +1,9 @@
+<%# locals: (pile:) %>
+<ul class="lanes-player__draw" aria-label="<%= t("duels.lanes.player.pile_list") %>">
+  <% pile.each do |face| %>
+    <li class="lanes-player__drawn">
+      <img class="lanes-thumb" src="<%= face.card.image_url %>" alt="" width="28" height="42" loading="lazy" decoding="async">
+      <span class="lanes-player__drawn-title"><%= face.card.title %></span>
+    </li>
+  <% end %>
+</ul>

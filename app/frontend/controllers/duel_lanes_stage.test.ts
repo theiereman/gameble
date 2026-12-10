@@ -128,6 +128,30 @@ describe("a revealed turn on the server markup", () => {
     expect(hand().some((button) => button.hasAttribute("aria-disabled"))).toBe(false)
   })
 
+  it("keeps the other hand of the turn and hides its journal line until the cards are drawn", async () => {
+    const at = timeline(false)
+    await start()
+    const names = (hand: Element) =>
+      Array.from(hand.querySelectorAll("button"), (card) => card.getAttribute("aria-label"))
+    const [settled, staged_] = all("#duel-board > .lanes-opponent [data-opponent-hand]")
+    const row = one(".lanes-journal__row")
+
+    expect(settled.hidden).toBe(true)
+    expect(names(staged_)).not.toEqual(names(settled))
+    expect(staged_.querySelector("button")!.getAttribute("aria-disabled")).toBe("true")
+    expect(row.hidden).toBe(true)
+    expect(one(".lanes-player__draw").hidden).toBe(true)
+
+    await until(at("draw"))
+    expect(settled.hidden).toBe(false)
+    expect(staged_.hidden).toBe(true)
+    expect(row.hidden).toBe(false)
+    expect(one(".lanes-player__draw").hidden).toBe(false)
+
+    await until(at("end"))
+    expect(all("#duel-board > .lanes-opponent [data-opponent-hand]")).toEqual([settled])
+  })
+
   it("posts the turn watched once and does not replay it in this page", async () => {
     const at = timeline(false)
     await start()

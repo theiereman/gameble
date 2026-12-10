@@ -1,0 +1,289 @@
+/* ---- Beside the lanes board: the other hand and the journal, the draw pile under the hand and a card's details. ---- */
+
+.lanes-board {
+  max-width: var(--page-width-regular);
+  margin-inline: auto;
+}
+
+.lanes-board__main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-width: 0;
+}
+
+@media (min-width: 1180px) {
+  .lanes-board {
+    display: grid;
+    grid-template-columns: minmax(0, var(--page-width-regular)) 280px;
+    grid-template-rows: auto auto 1fr;
+    align-items: start;
+    justify-content: center;
+    column-gap: var(--space-column-gap-wide);
+    max-width: none;
+  }
+
+  .lanes-board__header {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .lanes-board__main {
+    grid-column: 1;
+    grid-row: 2 / span 2;
+  }
+
+  .lanes-opponent {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  .lanes-journal {
+    grid-column: 2;
+    grid-row: 3;
+  }
+}
+
+.lanes-thumb {
+  flex: none;
+  width: 28px;
+  height: 42px;
+  object-fit: cover;
+}
+
+/* ---- The other hand ---- */
+
+.lanes-opponent__title {
+  margin-bottom: var(--space-3);
+}
+
+.lanes-opponent__cards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: 0;
+  list-style: none;
+}
+
+.lanes-opponent__cards[hidden] {
+  display: none;
+}
+
+.lanes-opponent__card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: var(--space-touch-min);
+  padding: 0;
+  border: 0;
+  background: var(--color-panel-sunken);
+  color: var(--color-text);
+  font: var(--font-body-small);
+  text-align: left;
+  cursor: pointer;
+}
+
+.lanes-opponent__card[aria-disabled="true"] {
+  cursor: default;
+}
+
+.lanes-opponent__card:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.lanes-opponent__name {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.lanes-opponent__figure {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  min-width: 28px;
+  color: var(--color-text-max);
+}
+
+.lanes-opponent__figure--cost {
+  color: var(--color-gold);
+}
+
+.lanes-opponent__label {
+  font: var(--font-card-meta);
+  text-transform: uppercase;
+}
+
+/* ---- The draw pile, under the hand ---- */
+
+.lanes-player__draw {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 2;
+  grid-row: 2;
+  justify-content: center;
+  gap: var(--space-3) var(--space-4);
+  padding: 0;
+  list-style: none;
+}
+
+.lanes-player__draw[hidden] {
+  display: none;
+}
+
+.lanes-player__drawn {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  font: var(--font-body-small);
+}
+
+.lanes-player__drawn-title {
+  max-width: 16ch;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 719px) {
+  .lanes-player__draw {
+    grid-column: 1 / -1;
+    grid-row: 3;
+  }
+}
+
+/* ---- The journal: one line a turn, mirrored around the turn's number ---- */
+
+.lanes-journal__head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: baseline;
+  gap: var(--space-3);
+  font: var(--font-label);
+  text-transform: uppercase;
+}
+
+.lanes-journal__who {
+  color: var(--color-lanes-mine);
+}
+
+.lanes-journal__who--theirs {
+  overflow: hidden;
+  color: var(--color-lanes-theirs);
+  text-align: right;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.lanes-journal__rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lanes-journal__row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 28px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 36px;
+  font: var(--font-body-small);
+}
+
+.lanes-journal__row[hidden] {
+  display: none;
+}
+
+.lanes-journal__cards {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.lanes-journal__thumb {
+  display: block;
+  width: 20px;
+  height: 30px;
+  object-fit: cover;
+}
+
+.lanes-journal__points {
+  text-align: center;
+}
+
+.lanes-journal__points--mine {
+  color: var(--color-lanes-mine);
+}
+
+.lanes-journal__points--theirs {
+  color: var(--color-lanes-theirs);
+}
+
+.lanes-journal__turn {
+  color: var(--color-muted);
+  text-align: center;
+}
+
+/* ---- A card's details, in their sheet ---- */
+
+.lanes-details {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  padding-top: var(--space-4);
+}
+
+.lanes-details p,
+.lanes-details dl,
+.lanes-details dd {
+  margin: 0;
+}
+
+.lanes-details__card {
+  align-self: stretch;
+}
+
+.lanes-details .duel-face {
+  margin-inline: auto;
+}
+
+.lanes-details .duel-face .card__duel-label {
+  font-size: 0.625rem;
+}
+
+.lanes-details__title {
+  color: var(--color-text-max);
+  font: var(--font-body-large);
+  text-align: center;
+}
+
+.lanes-details__figures {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-5);
+  text-align: center;
+}
+
+.lanes-details__figures dt {
+  color: var(--color-muted);
+  font: var(--font-label);
+  text-transform: uppercase;
+}
+
+.lanes-details__figures dd {
+  font: var(--font-number);
+}
+
+.lanes-details__reviews {
+  font: var(--font-body-small);
+}

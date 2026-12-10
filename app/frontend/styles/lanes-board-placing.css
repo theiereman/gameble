@@ -57,8 +57,7 @@
   outline: none;
 }
 
-.lanes-card__button:focus-visible,
-.lanes-card--committed:focus-visible {
+.lanes-card__button:focus-visible {
   outline: var(--focus-ring-width) solid var(--focus-ring-color);
   outline-offset: var(--focus-ring-offset);
 }

@@ -1,0 +1,12 @@
+<%# locals: (face:, key:, committed: false) %>
+<% label = if face.defence < face.full_defence
+  t("duels.lanes.lane.card_worn", title: face.card.title, attack: face.attack, left: face.defence, full: face.full_defence)
+else
+  t("duels.lanes.lane.card", title: face.card.title, attack: face.attack, defence: face.defence)
+end %>
+<%= tag.span class: class_names("lanes-card", "lanes-card--committed": committed) do %>
+  <%= tag.button type: "button", class: "lanes-card__button", aria: { label: },
+    data: { card_key: key, focus_key: (committed ? "committed:#{face.index}" : "card:#{key}"), action: "duel-lanes#showCard" } do %>
+    <%= render "duels/lanes/face", face: %>
+  <% end %>
+<% end %>
