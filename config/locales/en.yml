@@ -2684,6 +2684,7 @@ en:
       not_contributor: "You did not take part in this week's goal."
       not_deferred: "This duel is not waiting for a shot."
       not_open_version_one: "This duel is not an open duel of the first rules."
+      not_open_version_two: "This duel is not an open duel of the shooting rules."
       not_reached: "You have not reached this achievement yet."
       nothing_to_forfeit: "This account holds no PiCoins to forfeit."
       order_not_due: "This order has not expired yet."
@@ -2824,6 +2825,7 @@ en:
       trade_not_expired: That trade has not expired yet.
       trade_not_found: That trade could not be found.
       trade_not_open: That trade is already closed.
+      trade_not_stranded: "This trade is not left stranded by a duel."
       trade_side_empty: 'Nothing to receive yet: choose what you want from %{name}''s
         collection, then send it back.'
       unknown_achievement: That achievement does not exist.

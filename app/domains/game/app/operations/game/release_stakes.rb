@@ -5,7 +5,7 @@ module Game
     def call(player:, duel:)
       transaction do
         seats = DuelSeat.where(duel_id: duel.id).index_by(&:role)
-        TradeLocks.players(*seats.values.filter_map(&:player_id), player.id)
+        TradeLocks.players(*seats.values.filter_map(&:player_id), *player&.id)
         now = Time.current
         DuelStake::SIDES.each { release_side(duel, it, seats[it]&.player_id, now) }
         Success(duel)
