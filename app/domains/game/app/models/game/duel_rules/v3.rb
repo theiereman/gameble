@@ -126,6 +126,8 @@ module Game
           turns: board.turns + [ Turn.new(number: board.turn, placements:, lanes: strikes) ]))
       end
 
+      def standing(board) = LANES.map { strike(board, it).dealt }
+
       def replay(board, turns) = turns.reduce(board) { |played, turn| reveal(played, **turn) }
 
       def lose(board, roles, ending)

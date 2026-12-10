@@ -19,7 +19,7 @@ class Game::DuelKindsTest < ActiveSupport::TestCase
   def seats(duel) = duel.seats.reload.sort_by(&:role)
 
   test "a seat's view follows the duel's kind and never holds a draw order" do
-    views = { rounds: Game::VersionOneDuelView, shooting: Game::DuelView, lanes: Game::ChallengeView }
+    views = { rounds: Game::VersionOneDuelView, shooting: Game::DuelView, lanes: Game::LanesDuelView }
     KINDS.each do |kind|
       duel = duel_of(kind)
       assert_equal kind, duel.kind
@@ -32,13 +32,13 @@ class Game::DuelKindsTest < ActiveSupport::TestCase
     end
   end
 
-  test "a lanes challenge shows the other deck to each seat, and nothing once the duel starts" do
+  test "a lanes challenge shows the other deck to each seat, and a board once the duel starts" do
     duel = challenge_of(:lanes)
     assert_equal [ 0, 8 ], seats(duel).map { Game::DuelView.for(duel, it, locale: :en).theirs.size }
 
     started = Game::AcceptChallenge.new.call(player: @hugo, token: duel.token, move_number: duel.move_number).value!
 
-    seats(started).each { assert_empty Game::DuelView.for(started, it, locale: :en).theirs }
+    seats(started).each { assert_instance_of Game::LanesDuelView, Game::DuelView.for(started, it, locale: :en) }
   end
 
   test "a live lanes challenge waits on both players as a shooting one does" do

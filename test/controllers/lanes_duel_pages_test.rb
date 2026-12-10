@@ -31,6 +31,15 @@ class LanesDuelPagesTest < ActionDispatch::IntegrationTest
     Game::ChallengeFromTrade.new.call(player: @lea, trade_id: @trade.id, days: 3).value!
   end
 
+  test "a player with no seat is refused a lanes duel" do
+    duel = duel_of(:lanes)
+
+    visit_as(accounts_players(:administrator), duel_path(token: duel.token, locale: :en))
+
+    assert_response :forbidden
+    assert_no_draw_order(response.body, duel)
+  end
+
   test "a started or finished lanes duel sends each seat back to the duels screen" do
     duel = duel_of(:lanes)
 

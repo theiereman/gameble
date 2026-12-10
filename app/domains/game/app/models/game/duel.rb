@@ -42,6 +42,13 @@ module Game
 
     def snapshot(role) = self[:"#{role}_cards"].map { it.symbolize_keys }
 
+    def revealed_board
+      rules = DuelRules.for(rules_version)
+      cards = rules::ROLES.index_with { |role| snapshot(role).map { rules::Card.new(attack: it[:attack], defence: it[:defence]) } }
+      turns = (1..revealed_turns).map { |turn| rules::ROLES.index_with { placements_of(turn, it) } }
+      rules.replay(rules.start(mode: mode.to_sym, **cards), turns)
+    end
+
     def engine_start
       cards = DuelRules.shooting::ROLES.index_with { |role| snapshot(role).map { DuelRules.shooting::Card.new(attack: it[:attack], defence: it[:defence]) } }
       DuelRules.shooting.start(first_shooter: first_caller.to_sym, **cards)
@@ -57,6 +64,14 @@ module Game
     end
 
     private
+
+    def placements_of(turn, role)
+      rows = placements.select { it.turn == turn && it.role == role.to_s }
+      return if rows.empty?
+
+      placement = DuelRules.for(rules_version)::Placement
+      rows.reject(&:no_card?).map { placement.new(card: it.card_index, lane: it.lane) }
+    end
 
     def shot_of(row)
       return DuelRules.shooting::Shot.pass(row.shooter.to_sym) if row.passed
