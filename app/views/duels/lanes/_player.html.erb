@@ -1,0 +1,17 @@
+<%# locals: (board:) %>
+<div class="lanes-player">
+  <p class="lanes-player__pile"><%= board.pile_count.zero? ? t(".empty_pile") : t(".pile", number: board.pile_count) %></p>
+  <ul class="lanes-player__hand" aria-label="<%= t(".hand") %>">
+    <% board.hand_places.each do |face| %>
+      <% if face %>
+        <li class="lanes-card"><%= render "duels/lanes/face", face:, cost: face.cost %></li>
+      <% else %>
+        <li class="lanes-card lanes-card--empty" aria-hidden="true"></li>
+      <% end %>
+    <% end %>
+  </ul>
+  <div class="lanes-player__turn">
+    <p class="lanes-player__budget"><%= t(".budget", spent: board.spent, budget: board.budget) %></p>
+    <%= render ButtonComponent.new(aria_disabled: true, class: "lanes-player__reveal").with_content(t(".reveal")) %>
+  </div>
+</div>

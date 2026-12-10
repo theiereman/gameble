@@ -5036,6 +5036,24 @@ fr:
     beta: "BÊTA"
     beta_warning: "Attention, ce mode est en bêta. Il peut contenir des bugs et des problèmes d'équilibrage. Vos parties sont analysées pour équilibrer les règles."
     feedback: "Envoyer un feedback"
+    lanes:
+      board:
+        title: "Duel contre %{name}"
+        turn: "Tour %{number} / %{total}"
+      lane:
+        name: "%{lane} : vous %{mine}, %{name} %{theirs} ce tour"
+        places:
+          centre: Colonne centre
+          left: Colonne gauche
+          right: Colonne droite
+      player:
+        budget: "BUDGET %{spent} / %{budget}"
+        empty_pile: "Pioche vide"
+        hand: "Votre main"
+        pile: "PIOCHE %{number}"
+        reveal: "RÉVÉLER"
+      score:
+        you: "Vous"
     show:
       title: "Duels"
     challenge:
@@ -5498,6 +5516,7 @@ fr:
       image_missing: "Image indisponible"
       loading: "Chargement"
       no_duel_values: "—"
+      worn_defence: "DEF %{left} sur %{full}"
     show:
       invitation: "Ouvrez des capsules, complétez des sets, échangez avec vos amis."
       pitch_title: "Vos jeux Steam, en cartes à collectionner."

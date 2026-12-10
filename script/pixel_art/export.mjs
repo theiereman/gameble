@@ -456,6 +456,14 @@ const ICONS = {
       "c..",
     ],
   },
+  // ▾, the sign of a value worn down.
+  "arrow-down": {
+    grid: [
+      "ccccc",
+      ".ccc.",
+      "..c..",
+    ],
+  },
   // ✕
   close: {
     grid: [
@@ -1899,6 +1907,7 @@ const DESCRIPTIONS = {
   "arrow-left.svg": "◀ arrow (text colour)",
   "arrow-right.svg": "▶ arrow (text colour)",
   "arrow-small-right.svg": "▸ small arrow for links (text colour)",
+  "arrow-down.svg": "▾ a duel value worn down (text colour)",
   "close.svg": "✕ close and remove (text colour)",
   "check.svg": "✓ check mark (text colour)",
   "plus.svg": "+ add mark, the new set tile's, 8 × 8 (text colour)",

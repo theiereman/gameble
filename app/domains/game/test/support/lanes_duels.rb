@@ -52,6 +52,29 @@ module LanesDuels
     duel
   end
 
+  # Both decks at the given [ attack, defence ], drawn in the order of the snapshot.
+  def rigged_lanes_duel(challenger:, opponent:)
+    duel = duel_of(:lanes)
+    { challenger:, opponent: }.each do |role, (attack, defence)|
+      duel[:"#{role}_cards"] = duel.snapshot(role).map { it.merge(attack:, defence:) }
+      duel[:"#{role}_draw_order"] = (0...duel.snapshot(role).size).to_a
+    end
+    duel.save!
+    duel
+  end
+
+  # One revealed turn: each side's [ card index, lane ] pairs, none of them for a side that placed nothing.
+  def play_lanes_turn(duel, challenger: [], opponent: [])
+    { "challenger" => challenger, "opponent" => opponent }.each do |role, cards|
+      (cards.empty? ? [ [ nil, nil ] ] : cards).each.with_index(1) do |(card_index, lane), position|
+        Game::DuelPlacement.create!(duel:, turn: duel.revealed_turns + 1, role:, position:, card_index:, lane:)
+      end
+    end
+    duel.update!(revealed_turns: duel.revealed_turns + 1, move_number: duel.move_number + 2)
+    board = Game::Duel.find(duel.id).revealed_board
+    duel.update!(challenger_score: board.scores[:challenger], opponent_score: board.scores[:opponent])
+  end
+
   def end_duel(duel)
     ended = duel.state == "challenged" ? { state: "lapsed" } : { state: "finished", result: "challenger", ending: { shooting: "life", lanes: "points" }[duel.kind] }
     Game::Duel.where(id: duel.id).update_all(**ended, ended_at: Time.current, move_deadline_at: nil)

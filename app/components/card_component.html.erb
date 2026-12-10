@@ -21,7 +21,15 @@
       <% if duel %>
         <span class="card__duel">
           <span class="card__duel-value card__duel-value--attack"><span class="card__duel-label"><%= t("cards.face.attack") %></span> <span class="card__duel-number"><%= card.attack || t("cards.face.no_duel_values") %></span></span>
-          <span class="card__duel-value card__duel-value--defence"><span class="card__duel-label"><%= t("cards.face.defence") %></span> <span class="card__duel-number"><%= card.defence || t("cards.face.no_duel_values") %></span></span>
+          <% if worn? %>
+            <span class="card__duel-value card__duel-value--defence card__duel-value--worn">
+              <span class="card__duel-label" aria-hidden="true"><%= t("cards.face.defence") %></span>
+              <span class="card__duel-number" aria-hidden="true"><%= helpers.pixel_icon("arrow-down", class: "card__duel-worn") %><%= card.defence %></span>
+              <span class="visually-hidden"><%= t("cards.face.worn_defence", left: card.defence, full: full_defence) %></span>
+            </span>
+          <% else %>
+            <span class="card__duel-value card__duel-value--defence"><span class="card__duel-label"><%= t("cards.face.defence") %></span> <span class="card__duel-number"><%= card.defence || t("cards.face.no_duel_values") %></span></span>
+          <% end %>
         </span>
       <% end %>
     </span>

@@ -43,6 +43,14 @@
   align-items: flex-end;
 }
 
+:is(.duel-card, .duel-log__card, .deck-face, .duel-face) .card__duel-value--worn {
+  --value-colour: var(--color-alert);
+}
+
+.card__duel-worn {
+  margin-right: var(--space-1);
+}
+
 :is(.duel-card, .duel-log__card, .deck-face, .duel-face) .card__duel-label {
   font-size: 0.5rem;
 }

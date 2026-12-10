@@ -2,11 +2,13 @@ require "test_helper"
 require_relative "../support/steam_sign_in"
 require_relative "../../app/domains/game/test/support/lanes_duels"
 require_relative "../support/holdings"
+require_relative "../support/html_fixtures"
 
 class LanesDuelPagesTest < ActionDispatch::IntegrationTest
   include SteamSignIn
   include LanesDuels
   include Holdings
+  include HtmlFixtures
 
   setup do
     befriended_with_decks
@@ -40,17 +42,121 @@ class LanesDuelPagesTest < ActionDispatch::IntegrationTest
     assert_no_draw_order(response.body, duel)
   end
 
-  test "a started or finished lanes duel sends each seat back to the duels screen" do
-    duel = duel_of(:lanes)
+  def started(opponent_attack: 1) = rigged_lanes_duel(challenger: [ 10, 1 ], opponent: [ opponent_attack, 3 ])
 
-    [ [], [ :end_duel ] ].each do |steps|
-      steps.each { send(it, duel) }
-      [ @lea, @hugo ].each do |player|
-        visit_as(player, duel_path(token: duel.token, locale: :en))
+  def open_board(player, duel)
+    visit_as(player, duel_path(token: duel.token, locale: :en))
+    assert_response :success
+    assert_select "#duel-board"
+    assert_select "[style]", 0
+    assert_no_draw_order(response.body, duel)
+  end
 
-        assert_redirected_to duels_path(locale: :en)
-        assert_no_draw_order(response.body, duel)
-      end
+  def figures = css_select(".lanes-lane__figure").map { it.text.strip }
+
+  def scores = css_select(".lanes-score__value").map { it.text.strip }
+
+  def lit(side) = css_select(".lanes-score__half--#{side} .is-lit").size
+
+  def cards_by_lane(side) = css_select(".lanes-lane__side--#{side}").map { it.css(".card").size }
+
+  test "at turn 1 each seat reads the empty board, its own hand and nothing of the other's" do
+    duel = started(opponent_attack: 7)
+
+    { @lea => [ "Hugo", "10", "2" ], @hugo => [ "Lea", "7", "6" ] }.each do |player, (name, attack, defence)|
+      open_board(player, duel)
+
+      assert_select "h1", text: "Duel against #{name}", count: 1
+      assert_select ".lanes-board__header .beta-tag", "BETA"
+      assert_select ".beta-banner", 0
+      assert_select ".lanes-board__turn", "Turn 1 / 4"
+      assert_select ".lanes-lane", 3
+      assert_select ".lanes-lane[role=group][aria-label='Left lane: you 0, #{name} 0 this turn']"
+      assert_select ".lanes-lane__figure--even", 3
+      assert_equal [ %w[0 0 0], %w[0 0], 0, 0 ], [ figures, scores, lit(:mine), lit(:theirs) ]
+      assert_select ".lanes-board .card", 4
+      assert_select ".lanes-player__hand[aria-label='Your hand'] .card", 4
+      assert_select ".lanes-player__hand .card__cost", 4
+      assert_equal [ [ attack ] * 4, [ defence ] * 4 ], %w[attack defence].map { |value| css_select(".card__duel-value--#{value} .card__duel-number").map(&:text) }
+      assert_select ".card__duel-value--worn", 0
+      assert_select ".lanes-player__budget", "BUDGET 0 / 20"
+      assert_select ".lanes-player__reveal[aria-disabled=true]", "REVEAL"
+      assert_select ".lanes-player__pile", "DRAW PILE 4"
+    end
+  end
+
+  test "after a revealed turn each seat has its own cards at the foot, signed figures, scores, wear and no card out" do
+    duel = started
+    play_lanes_turn(duel, challenger: [ [ 0, 1 ], [ 1, 2 ] ], opponent: [ [ 0, 1 ] ])
+
+    open_board(@lea, duel)
+    assert_equal [ [ 1, 1, 0 ], [ 0, 0, 0 ] ], [ cards_by_lane(:mine), cards_by_lane(:theirs) ]
+    assert_equal [ [ "+10", "+10", "0" ], [ "0", "14" ] ], [ figures, scores ]
+    assert_equal [ 14, 0 ], [ lit(:mine), lit(:theirs) ]
+    assert_select ".lanes-lane__figure--ahead", 2
+    assert_select ".lanes-lane[aria-label='Left lane: you +10, Hugo 0 this turn']"
+    assert_select ".lanes-lane__side--mine .card__duel-value--worn", 1 do
+      assert_select ".card__duel-worn"
+      assert_select ".visually-hidden", "DEF 1 of 2"
+    end
+    assert_select ".lanes-player__turn .lanes-player__budget", "BUDGET 0 / 20"
+    assert_select ".lanes-player__hand .card", 4
+    assert_select ".lanes-board .card", 6
+
+    assert_html_fixture "lanes_board", "#duel-board"
+
+    open_board(@hugo, duel)
+    assert_equal [ [ 0, 0, 0 ], [ 1, 1, 0 ] ], [ cards_by_lane(:mine), cards_by_lane(:theirs) ]
+    assert_equal [ [ "−10", "−10", "0" ], [ "14", "0" ] ], [ figures, scores ]
+    assert_equal [ 0, 14 ], [ lit(:mine), lit(:theirs) ]
+    assert_select ".lanes-lane__figure--behind", 2
+  end
+
+  test "a lead of more than thirty fills the bar's side" do
+    duel = started
+    play_lanes_turn(duel, challenger: [ [ 0, 1 ], [ 1, 2 ] ], opponent: [ [ 0, 1 ] ])
+    play_lanes_turn(duel, opponent: [ [ 1, 3 ] ])
+
+    open_board(@lea, duel)
+
+    assert_operator scores.last.to_i, :>, 30
+    assert_equal [ 30, 0 ], [ lit(:mine), lit(:theirs) ]
+  end
+
+  test "an emptied draw pile says so and keeps four places in the hand" do
+    duel = started
+    play_lanes_turn(duel, challenger: [ [ 0, 1 ], [ 1, 2 ] ], opponent: [ [ 0, 1 ] ])
+    play_lanes_turn(duel, challenger: [ [ 2, 3 ], [ 3, 3 ] ], opponent: [ [ 1, 3 ] ])
+    play_lanes_turn(duel, challenger: [ [ 4, 1 ] ], opponent: [ [ 2, 2 ] ])
+
+    open_board(@lea, duel)
+
+    assert_select ".lanes-player__pile", "Draw pile empty"
+    assert_select ".lanes-player__hand .lanes-card", 4
+    assert_select ".lanes-player__hand .lanes-card--empty[aria-hidden=true]", 1
+  end
+
+  test "the board speaks French" do
+    duel = started
+
+    visit_as(@lea, duel_path(token: duel.token, locale: :fr))
+
+    assert_select "h1", "Duel contre Hugo"
+    assert_select ".lanes-board__turn", "Tour 1 / 4"
+    assert_select ".lanes-lane[aria-label='Colonne gauche : vous 0, Hugo 0 ce tour']"
+    assert_select ".lanes-player__pile", "PIOCHE 4"
+    assert_select ".lanes-player__reveal", "RÉVÉLER"
+    assert_select ".lanes-score__name", "Vous"
+  end
+
+  test "a finished lanes duel sends each seat back to the duels screen" do
+    duel = end_duel(duel_of(:lanes))
+
+    [ @lea, @hugo ].each do |player|
+      visit_as(player, duel_path(token: duel.token, locale: :en))
+
+      assert_redirected_to duels_path(locale: :en)
+      assert_no_draw_order(response.body, duel)
     end
   end
 

@@ -1,0 +1,173 @@
+/* ---- The lanes duel board on a desktop window: header, the three lanes, the score bar and the player's side. ---- */
+
+.lanes-board {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  width: 100%;
+}
+
+.lanes-board :where(p, h1, ul) {
+  margin: 0;
+}
+
+.lanes-board__header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: 40px;
+}
+
+.lanes-board__title {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--color-text-max);
+  font: var(--font-screen-title);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.lanes-board .lanes-board__turn {
+  margin-left: auto;
+  color: var(--color-text-bright);
+  font: var(--font-number);
+  white-space: nowrap;
+}
+
+.lanes-board__table {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-5);
+  padding: var(--space-3);
+  background: var(--color-panel);
+  box-shadow: var(--panel-soft-border);
+}
+
+.lanes-lane {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-lanes-lane);
+}
+
+.lanes-lane__figure {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 56px;
+  font: var(--font-count-large-phone);
+}
+
+.lanes-lane__figure--ahead {
+  color: var(--color-lanes-mine);
+}
+
+.lanes-lane__figure--behind {
+  color: var(--color-lanes-theirs);
+}
+
+.lanes-lane__figure--even {
+  color: var(--color-muted);
+}
+
+/* ---- Score bar: one segment a point of lead, from the centre toward the leader ---- */
+
+.lanes-score {
+  display: flex;
+  align-items: center;
+  align-self: center;
+  box-sizing: border-box;
+  gap: var(--space-4);
+  width: 100%;
+  max-width: var(--page-width-reading);
+  min-height: 48px;
+  padding: 0 var(--space-3);
+  background: var(--color-panel-sunken);
+  border-block: 1px solid var(--color-line);
+}
+
+.lanes-score__side {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  min-width: 0;
+  font: var(--font-body-small);
+}
+
+.lanes-score__name {
+  max-width: 12ch;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.lanes-score__value {
+  font: var(--font-number);
+}
+
+.lanes-score__side--theirs {
+  color: var(--color-lanes-theirs);
+}
+
+.lanes-score__side--mine .lanes-score__value {
+  color: var(--color-lanes-mine);
+}
+
+.lanes-score__track {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  height: 10px;
+  background: var(--color-lanes-track);
+  box-shadow: inset 0 0 0 1px var(--color-line-deep);
+}
+
+.lanes-score__half {
+  display: flex;
+  flex: 1 1 0;
+  gap: 2px;
+  min-width: 0;
+}
+
+.lanes-score__half--theirs {
+  flex-direction: row-reverse;
+}
+
+.lanes-score__segment {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 8px;
+}
+
+.lanes-score__half--mine .is-lit {
+  background: var(--color-lanes-mine);
+}
+
+.lanes-score__half--theirs .is-lit {
+  background: var(--color-lanes-theirs);
+}
+
+.lanes-score__centre {
+  align-self: stretch;
+  width: 2px;
+  background: var(--color-text);
+}
+
+@media (max-width: 719px) {
+  .lanes-board__table {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lanes-score {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    padding-block: var(--space-3);
+  }
+
+  .lanes-score__track {
+    order: 1;
+    flex-basis: 100%;
+  }
+}

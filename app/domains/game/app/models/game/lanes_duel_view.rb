@@ -1,7 +1,7 @@
 module Game
   class LanesDuelView < Data.define(:token, :stream_key, :state, :practice, :move_number, :role, :turn, :budget, :most_cards_a_turn,
-    :lane_places, :mine, :theirs, :lanes, :turns, :board, :committed, :other_ready, :deadline, :away_until, :ending, :outcome)
-    Face = Data.define(:index, :attack, :defence, :cost, :card)
+    :lane_places, :turn_count, :hand_size, :mine, :theirs, :lanes, :turns, :board, :committed, :other_ready, :deadline, :away_until, :ending, :outcome)
+    Face = Data.define(:index, :attack, :defence, :full_defence, :cost, :card)
     Side = Data.define(:role, :hand, :pile_count, :score, :cards_out)
     Lane = Data.define(:number, :mine, :theirs, :mine_dealt, :theirs_dealt, :figure)
     Placed = Data.define(:card, :lane)
@@ -26,7 +26,7 @@ module Game
 
       new(token: duel.token, stream_key: seat.stream_key, state: duel.state.to_sym, practice: duel.practice?,
         move_number: duel.move_number, role:, turn: (board.turn if active), budget: (board.budget if active),
-        most_cards_a_turn: rules::MOST_CARDS_A_TURN, lane_places: rules::LANE_PLACES,
+        most_cards_a_turn: rules::MOST_CARDS_A_TURN, lane_places: rules::LANE_PLACES, turn_count: rules::TURNS, hand_size: rules::HAND,
         mine: side(board, role, hands, face), theirs: side(board, foe, hands, face),
         lanes: lanes(rules, board, role, foe, face), turns: journal(board, role, foe, face, seat.seen_turn), board:,
         committed: (committed(own, role, face) if own.any?), other_ready:,
@@ -41,7 +41,7 @@ module Game
       cards = locale ? Catalog::CardViews.call(shown, locale:).transform_values { it.with(card_id: nil) } : {}
       lambda do |of, index, defence = board.defence_left(of, index)|
         card = board.card(of, index)
-        Face.new(index:, attack: card.attack, defence:, cost: card.cost, card: cards[snapshots.fetch(of).fetch(index)[:card_season_id]])
+        Face.new(index:, attack: card.attack, defence:, full_defence: card.play_defence, cost: card.cost, card: cards[snapshots.fetch(of).fetch(index)[:card_season_id]])
       end
     end
 

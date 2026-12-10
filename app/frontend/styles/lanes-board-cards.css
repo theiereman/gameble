@@ -1,0 +1,103 @@
+/* ---- The lanes board's cards, in the lanes and in the hand, and what stands around the hand. ---- */
+
+/* A side keeps the height of a card while empty: a card is a third of the lane less the gaps, one and a half tall. */
+.lanes-lane__side {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-content: start;
+  box-sizing: border-box;
+  gap: var(--space-3);
+  min-height: calc((100cqi - 24px) / 2 + 2 * var(--space-4));
+  padding: var(--space-4) var(--space-2);
+}
+
+.lanes-card {
+  container-type: inline-size;
+  aspect-ratio: 2 / 3;
+}
+
+.lanes-lane .lanes-card {
+  grid-column-start: var(--lane-card-rank, auto);
+}
+
+.lanes-card .duel-face,
+.lanes-card .card {
+  display: block;
+}
+
+.lanes-board .duel-face .card__duel-label {
+  font-size: 0.625rem;
+}
+
+.lanes-player {
+  display: grid;
+  grid-template-columns: minmax(120px, 1fr) minmax(0, 608px) minmax(144px, 1fr);
+  align-items: end;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  background: var(--color-panel);
+  box-shadow: var(--panel-soft-border);
+}
+
+.lanes-player__pile {
+  color: var(--color-text);
+  font: var(--font-button);
+  letter-spacing: var(--tracking-button);
+}
+
+.lanes-player__hand {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-5);
+  padding: var(--space-4) var(--space-3) var(--space-2);
+  list-style: none;
+}
+
+.lanes-player__hand .lanes-card {
+  flex: 1 1 0;
+  max-width: 140px;
+}
+
+.lanes-card--empty {
+  box-sizing: border-box;
+  border: 2px dashed var(--color-dim);
+}
+
+.lanes-player__turn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  align-self: center;
+  justify-self: end;
+  gap: var(--space-3);
+}
+
+.lanes-player__budget {
+  color: var(--color-gold);
+  font: var(--font-number);
+  white-space: nowrap;
+}
+
+.lanes-player__reveal {
+  width: 144px;
+  min-height: var(--space-button-height-lg);
+}
+
+@media (max-width: 719px) {
+  .lanes-player {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .lanes-player__hand {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    gap: var(--space-3);
+    padding-inline: var(--space-2);
+  }
+}
+
+/* A missing art's words stand above the duel values on cards this small. */
+.lanes-board .lanes-card .card__art[data-art="failed"] .card__missing {
+  justify-content: flex-start;
+  padding-top: var(--space-4);
+}

@@ -1,0 +1,4 @@
+<%# locals: (face:, cost: nil) %>
+<span class="duel-face">
+  <%= render CardComponent.new(card: face.card.with(attack: face.attack, defence: face.defence), size: :grid, tilt: false, duel: true, cost:, full_defence: face.full_defence) %>
+</span>

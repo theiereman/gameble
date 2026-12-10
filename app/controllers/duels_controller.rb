@@ -31,7 +31,10 @@ class DuelsController < ApplicationController
     end
 
     def show_lanes_duel(duel, seat)
-      challenging?(duel) ? show_challenge(duel, seat) : redirect_to(duels_path)
+      return show_challenge(duel, seat) if challenging?(duel)
+      return redirect_to(duels_path) unless duel.state == "active"
+
+      @lanes_board = LanesBoard.new(duel, seat, locale: I18n.locale)
     end
 
     def challenging?(duel) = Game::DuelClock::CHALLENGE_STATES.include?(duel.state)

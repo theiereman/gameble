@@ -109,12 +109,13 @@ class Game::LanesDuelViewTest < ActiveSupport::TestCase
       assert_equal [ 4, 4, 0, 0, 0, 0 ], [ seen.mine.pile_count, seen.theirs.pile_count, seen.mine.score, seen.theirs.score,
         seen.mine.cards_out, seen.theirs.cards_out ]
       assert_equal [ [ 1, [], [], 0 ], [ 2, [], [], 0 ], [ 3, [], [], 0 ] ], seen.lanes.map { [ it.number, it.mine, it.theirs, it.figure ] }
-      assert_equal [ :active, 1, 20, 3, 3, duel.move_deadline_at ],
-        [ seen.state, seen.turn, seen.budget, seen.most_cards_a_turn, seen.lane_places, seen.deadline ]
+      assert_equal [ :active, 1, 20, 3, 3, 4, 4, duel.move_deadline_at ],
+        [ seen.state, seen.turn, seen.budget, seen.most_cards_a_turn, seen.lane_places, seen.turn_count, seen.hand_size, seen.deadline ]
       assert_equal [ nil, false, [], nil, nil, false ], [ seen.committed, seen.other_ready, seen.turns, seen.ending, seen.outcome, seen.practice ]
     end
     assert_equal [ [ 6, 2, 7 ], [ 1, 6, 5 ] ],
       [ view(duel, :challenger).mine.hand.first, view(duel, :opponent).mine.hand.first ].map { [ it.attack, it.defence, it.cost ] }
+    assert_equal [ 2, 6 ], [ view(duel, :challenger), view(duel, :opponent) ].map { it.mine.hand.first.full_defence }
     assert_nothing_hidden(duel)
   end
 
@@ -162,6 +163,7 @@ class Game::LanesDuelViewTest < ActiveSupport::TestCase
     assert_equal [ duel.challenger_cards_out, duel.opponent_cards_out ], [ seen.mine.cards_out, seen.theirs.cards_out ]
     assert_equal [ 0, 1 ], [ seen.mine.cards_out, seen.theirs.cards_out ]
     assert_equal [ [ [ 0, 1 ] ], [ [ 1, 2 ] ], [] ], seen.lanes.map { |lane| lane.mine.map { [ it.index, it.defence ] } }
+    assert_equal [ 2, 2 ], seen.lanes.flat_map(&:mine).map(&:full_defence)
     assert_equal [ [], [], [] ], seen.lanes.map(&:theirs)
     assert_equal [ [ 6, 0, 6 ], [ 6, 0, 6 ], [ 0, 0, 0 ] ], seen.lanes.map { [ it.mine_dealt, it.theirs_dealt, it.figure ] }
     assert_equal [ 2, 3 ], seen.mine.hand.map(&:index).first(2)

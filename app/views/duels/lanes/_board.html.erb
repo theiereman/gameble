@@ -1,0 +1,16 @@
+<%# locals: (board:) %>
+<% name = duel_plain_name(board.opponent) %>
+<div id="duel-board" class="lanes-board" data-controller="duel-lanes">
+  <header class="lanes-board__header">
+    <h1 id="duel-heading" class="lanes-board__title"><%= t(".title", name:) %></h1>
+    <span class="beta-tag"><%= t("duels.beta") %></span>
+    <p class="lanes-board__turn"><%= t(".turn", number: board.turn, total: board.turn_count) %></p>
+  </header>
+  <div class="lanes-board__table">
+    <% board.lanes.each do |lane| %>
+      <%= render "duels/lanes/lane", board:, lane:, name: %>
+    <% end %>
+  </div>
+  <%= render "duels/lanes/score", board:, name: %>
+  <%= render "duels/lanes/player", board: %>
+</div>

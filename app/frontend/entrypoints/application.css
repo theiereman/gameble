@@ -161,6 +161,8 @@
 @import "../styles/duel-result-thread.css";
 @import "../styles/duel-result-phone.css";
 @import "../styles/duel-phone.css";
+@import "../styles/lanes-board.css";
+@import "../styles/lanes-board-cards.css";
 @import "../styles/feedback.css";
 @import "../styles/deck-holding.css";
 @import "../styles/live-strip.css";

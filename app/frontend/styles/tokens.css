@@ -62,6 +62,10 @@
   --color-tier-bronze: #c4945e;
   --color-tier-silver: #bcc8d4;
   --color-alert: #e8833a;
+  --color-lanes-lane: var(--color-panel-sunken);
+  --color-lanes-mine: var(--color-lime);
+  --color-lanes-theirs: var(--color-danger-text);
+  --color-lanes-track: var(--color-panel-raised);
   --color-chart-minted: #f4c542;
   --color-chart-destroyed: #66c0f4;
   --color-chart-floor: var(--color-muted);

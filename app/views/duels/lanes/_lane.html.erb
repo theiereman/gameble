@@ -1,0 +1,15 @@
+<%# locals: (board:, lane:, name:) %>
+<% places = { left: t(".places.left"), centre: t(".places.centre"), right: t(".places.right") } %>
+<div class="lanes-lane" role="group" aria-label="<%= t(".name", lane: places.fetch(board.lane_name(lane)), mine: board.signed(lane.mine_dealt), name:, theirs: board.signed(lane.theirs_dealt)) %>">
+  <div class="lanes-lane__side lanes-lane__side--theirs" data-duel-lanes-target="side">
+    <% lane.theirs.each do |face| %>
+      <span class="lanes-card"><%= render "duels/lanes/face", face: %></span>
+    <% end %>
+  </div>
+  <p class="lanes-lane__figure lanes-lane__figure--<%= board.standing(lane) %>"><%= board.signed(lane.figure) %></p>
+  <div class="lanes-lane__side lanes-lane__side--mine" data-duel-lanes-target="side">
+    <% lane.mine.each do |face| %>
+      <span class="lanes-card"><%= render "duels/lanes/face", face: %></span>
+    <% end %>
+  </div>
+</div>

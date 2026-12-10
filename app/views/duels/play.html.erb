@@ -5,23 +5,29 @@
 <% content_for :no_back, true %>
 <% content_for :no_tab_bar, true %>
 <% content_for :phone_back do %><%= phone_back_link t("shell.screens.duels"), duels_path, every_width: true %><% end %>
-<section class="duel page page--wide" aria-labelledby="duel-heading">
-  <h1 id="duel-heading" class="visually-hidden"><%= t(".title") %></h1>
-  <% if @board %>
-    <%= turbo_stream_from(*DuelStream.streamables(@board.view.stream_key), channel: DuelSeatChannel) %>
-    <% if @board.unseen.any? %>
-      <%= render "duels/replay", board: @board %>
+<% if @lanes_board %>
+  <section class="page page--regular" aria-labelledby="duel-heading">
+    <%= render "duels/lanes/board", board: @lanes_board %>
+  </section>
+<% else %>
+  <section class="duel page page--wide" aria-labelledby="duel-heading">
+    <h1 id="duel-heading" class="visually-hidden"><%= t(".title") %></h1>
+    <% if @board %>
+      <%= turbo_stream_from(*DuelStream.streamables(@board.view.stream_key), channel: DuelSeatChannel) %>
+      <% if @board.unseen.any? %>
+        <%= render "duels/replay", board: @board %>
+      <% else %>
+        <%= render "duels/board", board: @board %>
+      <% end %>
+    <% elsif @challenge %>
+      <%= render "duels/challenge_waiting", challenge: @challenge %>
     <% else %>
-      <%= render "duels/board", board: @board %>
+      <%= render "duels/beta" %>
+      <% if @screen&.finished? %>
+        <%= render "duels/result", screen: @screen %>
+      <% else %>
+        <p class="duel-board__line"><%= t("duels.board.ended") %></p>
+      <% end %>
     <% end %>
-  <% elsif @challenge %>
-    <%= render "duels/challenge_waiting", challenge: @challenge %>
-  <% else %>
-    <%= render "duels/beta" %>
-    <% if @screen&.finished? %>
-      <%= render "duels/result", screen: @screen %>
-    <% else %>
-      <p class="duel-board__line"><%= t("duels.board.ended") %></p>
-    <% end %>
-  <% end %>
-</section>
+  </section>
+<% end %>

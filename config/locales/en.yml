@@ -1617,6 +1617,7 @@ en:
       image_missing: Image unavailable
       loading: Loading
       no_duel_values: "—"
+      worn_defence: "DEF %{left} of %{full}"
     show:
       booster: Capsule
       grid: Grid
@@ -2237,6 +2238,24 @@ en:
         draw: Draw
         loss: Loss
         win: Win
+    lanes:
+      board:
+        title: "Duel against %{name}"
+        turn: "Turn %{number} / %{total}"
+      lane:
+        name: "%{lane}: you %{mine}, %{name} %{theirs} this turn"
+        places:
+          centre: Centre lane
+          left: Left lane
+          right: Right lane
+      player:
+        budget: "BUDGET %{spent} / %{budget}"
+        empty_pile: Draw pile empty
+        hand: Your hand
+        pile: "DRAW PILE %{number}"
+        reveal: REVEAL
+      score:
+        you: You
     online:
       challenge: CHALLENGE
       challenge_spoken: Challenge %{name}
