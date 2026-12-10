@@ -32,6 +32,12 @@ class HotwireNativeTest < ActionDispatch::IntegrationTest
     assert_select "div[hidden][data-controller~='bridge--screen'][data-bridge--screen-label-value=Pont]"
   end
 
+  test "the native bar's markup on a screen is captured for the browser tests" do
+    get friends_path(locale: :en), headers: { "User-Agent" => APP_WITH_BAR }
+
+    assert_html_fixture "native_top_bar", ".top-bar__end[data-controller='bridge--top-bar']"
+  end
+
   test "an app with the native bar gets the same counts, bell and menu on every screen, without a page bar of its own" do
     [ home_path(locale: :en), library_path(locale: :en), booster_path(locale: :en), me_path(locale: :en) ].each do |path|
       get path, headers: { "User-Agent" => APP_WITH_BAR }

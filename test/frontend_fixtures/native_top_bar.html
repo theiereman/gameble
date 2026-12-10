@@ -1,0 +1,94 @@
+<div class="top-bar__end" data-controller="bridge--top-bar" data-action="click-&gt;bridge--top-bar#navigate" data-bridge--top-bar-url-value="/en/top-bar">
+          
+            <div id="packs-chip" class="packs-chips" data-controller="reserve-chip" data-reserve-chip-delimiter-value="," data-reserve-chip-special-templates-value="{&quot;one&quot;:&quot;special&quot;,&quot;other&quot;:&quot;special&quot;}">
+  <a class="packs-chip" data-turbo-prefetch="false" href="/en/booster">
+    <svg class="pixel-icon packs-chip__icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 11" width="16" height="22" shape-rendering="crispEdges"><path fill="#06090d" d="M1 0h6v1h-6zM0 1h1v1h-1zM7 1h1v1h-1zM0 2h1v1h-1zM7 2h1v1h-1zM0 3h1v1h-1zM7 3h1v1h-1zM0 4h1v1h-1zM7 4h1v1h-1zM0 5h1v1h-1zM7 5h1v1h-1zM0 6h1v1h-1zM7 6h1v1h-1zM0 7h1v1h-1zM7 7h1v1h-1zM0 8h1v1h-1zM7 8h1v1h-1zM0 9h1v1h-1zM7 9h1v1h-1zM1 10h6v1h-6z"></path><path fill="#dfe6ec" d="M1 1h6v1h-6zM1 8h6v1h-6z"></path><path fill="#5d6b7c" d="M1 2h6v1h-6zM1 9h6v1h-6z"></path><path fill="#2f4f6c" d="M1 3h5v1h-5zM1 5h2v1h-2zM4 5h2v1h-2zM1 7h5v1h-5z"></path><path fill="#1b2838" d="M6 3h1v1h-1zM6 5h1v1h-1zM6 7h1v1h-1z"></path><path fill="#66c0f4" d="M1 4h6v1h-6zM1 6h6v1h-6z"></path><path fill="#f4c542" d="M3 5h1v1h-1z"></path></svg>
+    <span class="packs-chip__count" data-reserve-chip-target="count">0</span>
+    <span class="packs-chip__label">Capsules</span>
+    
+</a>  <a id="special-chip" class="packs-chip packs-chip--special" href="/en/booster?reserve=special" data-reserve-chip-target="special" data-empty="" data-turbo-prefetch="false" aria-disabled="true" tabindex="-1">
+  <svg class="pixel-icon packs-chip__icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 11" width="14" height="22" shape-rendering="crispEdges"><path fill="#06090d" d="M2 0h3v1h-3zM1 1h1v1h-1zM5 1h1v1h-1zM0 2h1v1h-1zM6 2h1v1h-1zM0 3h1v1h-1zM6 3h1v1h-1zM0 4h1v1h-1zM6 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM0 6h1v1h-1zM6 6h1v1h-1zM0 7h1v1h-1zM6 7h1v1h-1zM0 8h1v1h-1zM6 8h1v1h-1zM1 9h1v1h-1zM5 9h1v1h-1zM2 10h3v1h-3z"></path><path fill="#a4d007" d="M2 1h3v1h-3zM1 2h2v1h-2zM4 2h2v1h-2zM1 3h1v1h-1zM5 3h1v1h-1zM1 4h2v1h-2zM4 4h2v1h-2z"></path><path fill="#f4ffd6" d="M3 2h1v1h-1zM2 3h3v1h-3zM3 4h1v1h-1z"></path><path fill="#5c7a0c" d="M1 5h5v1h-5zM1 6h5v1h-5zM1 7h5v1h-5zM1 8h5v1h-5zM2 9h3v1h-3z"></path></svg>
+  <span class="packs-chip__special-count" data-reserve-chip-target="specialCount">0</span>
+  <span class="packs-chip__label packs-chip__special-label" data-reserve-chip-target="specialLabel">special</span>
+  <span class="visually-hidden" data-reserve-chip-target="specialReason">No special capsule</span>
+</a>
+  <div class="bank-counter" data-controller="reserve-chip" data-reserve-chip-delimiter-value=",">
+  <button type="button" class="bank-counter__button" popovertarget="bank-detail">
+    <span class="visually-hidden">Capsule reserve</span>
+    <span class="bank-counter__item">
+      <svg class="pixel-icon bank-counter__icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 11" width="14" height="22" shape-rendering="crispEdges"><path fill="#06090d" d="M2 0h3v1h-3zM1 1h1v1h-1zM5 1h1v1h-1zM0 2h1v1h-1zM6 2h1v1h-1zM0 3h1v1h-1zM6 3h1v1h-1zM0 4h1v1h-1zM6 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM0 6h1v1h-1zM6 6h1v1h-1zM0 7h1v1h-1zM6 7h1v1h-1zM0 8h1v1h-1zM6 8h1v1h-1zM1 9h1v1h-1zM5 9h1v1h-1zM2 10h3v1h-3z"></path><path fill="#66c0f4" d="M2 1h3v1h-3zM1 2h5v1h-5zM1 3h5v1h-5zM1 4h5v1h-5z"></path><path fill="#2f4f6c" d="M1 5h5v1h-5zM1 6h5v1h-5zM1 7h5v1h-5zM1 8h5v1h-5zM2 9h3v1h-3z"></path></svg>
+      <span class="visually-hidden">Capsules</span>
+      <span class="bank-counter__count" data-reserve-chip-target="count">0</span>
+    </span>
+    <span class="bank-counter__item bank-counter__item--special">
+      <svg class="pixel-icon bank-counter__icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 11" width="14" height="22" shape-rendering="crispEdges"><path fill="#06090d" d="M2 0h3v1h-3zM1 1h1v1h-1zM5 1h1v1h-1zM0 2h1v1h-1zM6 2h1v1h-1zM0 3h1v1h-1zM6 3h1v1h-1zM0 4h1v1h-1zM6 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM0 6h1v1h-1zM6 6h1v1h-1zM0 7h1v1h-1zM6 7h1v1h-1zM0 8h1v1h-1zM6 8h1v1h-1zM1 9h1v1h-1zM5 9h1v1h-1zM2 10h3v1h-3z"></path><path fill="#a4d007" d="M2 1h3v1h-3zM1 2h2v1h-2zM4 2h2v1h-2zM1 3h1v1h-1zM5 3h1v1h-1zM1 4h2v1h-2zM4 4h2v1h-2z"></path><path fill="#f4ffd6" d="M3 2h1v1h-1zM2 3h3v1h-3zM3 4h1v1h-1z"></path><path fill="#5c7a0c" d="M1 5h5v1h-5zM1 6h5v1h-5zM1 7h5v1h-5zM1 8h5v1h-5zM2 9h3v1h-3z"></path></svg>
+      <span class="visually-hidden">Special</span>
+      <span class="bank-counter__count" data-reserve-chip-target="specialCount">0</span>
+    </span>
+  </button>
+  <div id="bank-detail" class="bank-detail shell-popover" popover="">
+    <p class="shell-popover__title kicker">Capsule reserve</p>
+    <ul class="bank-detail__list">
+      <li class="bank-detail__row">
+        <svg class="pixel-icon bank-counter__icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 11" width="14" height="22" shape-rendering="crispEdges"><path fill="#06090d" d="M2 0h3v1h-3zM1 1h1v1h-1zM5 1h1v1h-1zM0 2h1v1h-1zM6 2h1v1h-1zM0 3h1v1h-1zM6 3h1v1h-1zM0 4h1v1h-1zM6 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM0 6h1v1h-1zM6 6h1v1h-1zM0 7h1v1h-1zM6 7h1v1h-1zM0 8h1v1h-1zM6 8h1v1h-1zM1 9h1v1h-1zM5 9h1v1h-1zM2 10h3v1h-3z"></path><path fill="#66c0f4" d="M2 1h3v1h-3zM1 2h5v1h-5zM1 3h5v1h-5zM1 4h5v1h-5z"></path><path fill="#2f4f6c" d="M1 5h5v1h-5zM1 6h5v1h-5zM1 7h5v1h-5zM1 8h5v1h-5zM2 9h3v1h-3z"></path></svg>
+        <span class="bank-detail__name">Capsules</span>
+        <span class="bank-counter__count" data-reserve-chip-target="count">0</span>
+      </li>
+      <li class="bank-detail__row">
+        <svg class="pixel-icon bank-counter__icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 11" width="14" height="22" shape-rendering="crispEdges"><path fill="#06090d" d="M2 0h3v1h-3zM1 1h1v1h-1zM5 1h1v1h-1zM0 2h1v1h-1zM6 2h1v1h-1zM0 3h1v1h-1zM6 3h1v1h-1zM0 4h1v1h-1zM6 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM0 6h1v1h-1zM6 6h1v1h-1zM0 7h1v1h-1zM6 7h1v1h-1zM0 8h1v1h-1zM6 8h1v1h-1zM1 9h1v1h-1zM5 9h1v1h-1zM2 10h3v1h-3z"></path><path fill="#a4d007" d="M2 1h3v1h-3zM1 2h2v1h-2zM4 2h2v1h-2zM1 3h1v1h-1zM5 3h1v1h-1zM1 4h2v1h-2zM4 4h2v1h-2z"></path><path fill="#f4ffd6" d="M3 2h1v1h-1zM2 3h3v1h-3zM3 4h1v1h-1z"></path><path fill="#5c7a0c" d="M1 5h5v1h-5zM1 6h5v1h-5zM1 7h5v1h-5zM1 8h5v1h-5zM2 9h3v1h-3z"></path></svg>
+        <span class="bank-detail__name">Special</span>
+        <span class="bank-counter__count" data-reserve-chip-target="specialCount">0</span>
+      </li>
+    </ul>
+    <a class="button button--secondary button--small bank-detail__open" data-turbo-prefetch="false" href="/en/booster">Open a capsule</a>
+
+  </div>
+</div>
+</div>
+        
+        <div id="bell-TOKEN" class="bell" data-turbo-permanent="true" data-controller="bell" data-action="turbo:morph@document-&gt;bell#show turbo:load@document-&gt;bell#show" data-bell-labels-value="{&quot;zero&quot;:&quot;What is new, all seen&quot;,&quot;one&quot;:&quot;What is new, %{count} unseen&quot;,&quot;other&quot;:&quot;What is new, %{count} unseen&quot;}" data-bell-owner-value="TOKEN" data-bell-read-url-value="/en/bell/read">
+  <button type="button" class="bell__button" popovertarget="bell-panel">
+    <svg class="pixel-icon bell__icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 8" width="14" height="16" shape-rendering="crispEdges"><path fill="#fff3c4" d="M2 0h1v1h-1zM1 1h1v1h-1zM1 2h1v1h-1zM1 3h1v1h-1zM0 4h1v1h-1zM2 7h1v1h-1z"></path><path fill="#f4c542" d="M3 0h1v1h-1zM2 1h3v1h-3zM2 2h3v1h-3zM2 3h3v1h-3zM1 4h5v1h-5zM3 7h1v1h-1z"></path><path fill="#8f5e0a" d="M4 0h1v1h-1zM5 1h1v1h-1zM5 2h1v1h-1zM5 3h1v1h-1zM6 4h1v1h-1zM0 5h7v1h-7zM4 7h1v1h-1z"></path></svg>
+    <span class="visually-hidden" data-bell-target="label">What is new</span>
+    <span class="bell__count" data-bell-target="count" aria-hidden="true" hidden=""></span>
+  </button>
+  <div id="bell-panel" class="bell__panel shell-popover" popover="" aria-labelledby="bell-title">
+    <p id="bell-title" class="shell-popover__title kicker">What is new</p>
+    <turbo-frame id="bell-items" src="/en/bell" target="_top" refresh="morph" data-bell-target="frame" data-action="turbo:frame-render-&gt;bell#show turbo:frame-missing-&gt;bell#keep"></turbo-frame>
+    <button type="button" class="button button--small bell__read-all" data-bell-target="readAll" data-action="bell#readAll" hidden="">
+      Mark all as read
+    </button>
+  </div>
+</div>
+        <div class="player-chip">
+  <button type="button" class="player-chip__button" popovertarget="player-menu">
+    <svg class="pixel-icon player-chip__avatar" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="32" height="32" shape-rendering="crispEdges"><path fill="#1b2838" d="M0 0h16v1h-16zM0 1h16v1h-16zM0 2h6v1h-6zM10 2h6v1h-6zM0 3h5v1h-5zM11 3h5v1h-5zM0 4h4v1h-4zM12 4h4v1h-4zM0 5h4v1h-4zM12 5h4v1h-4zM0 6h4v1h-4zM12 6h4v1h-4zM0 7h4v1h-4zM12 7h4v1h-4zM0 8h5v1h-5zM11 8h5v1h-5zM0 9h6v1h-6zM10 9h6v1h-6zM0 10h7v1h-7zM9 10h7v1h-7zM0 11h4v1h-4zM12 11h4v1h-4zM0 12h3v1h-3zM13 12h3v1h-3zM0 13h2v1h-2zM14 13h2v1h-2zM0 14h1v1h-1zM15 14h1v1h-1zM0 15h1v1h-1zM15 15h1v1h-1z"></path><path fill="#66c0f4" d="M6 2h4v1h-4zM5 3h6v1h-6zM4 4h8v1h-8zM4 5h1v1h-1zM7 5h2v1h-2zM11 5h1v1h-1zM4 6h8v1h-8zM4 7h8v1h-8zM5 8h6v1h-6zM6 9h4v1h-4zM7 10h2v1h-2z"></path><path fill="#0b1520" d="M5 5h2v1h-2zM9 5h2v1h-2z"></path><path fill="#2a6f9a" d="M4 11h8v1h-8zM3 12h10v1h-10zM2 13h12v1h-12zM1 14h14v1h-14zM1 15h14v1h-14z"></path></svg>
+    <span class="player-chip__name">Player</span>
+    <span id="player-menu-badge" class="stream-slot"></span>
+  </button>
+  <nav id="player-menu" class="player-menu shell-popover" popover="" aria-label="Player menu">
+    <ul class="player-menu__list">
+      <li>
+        <a class="player-menu__item" data-turbo-prefetch="false" href="/en/me">
+          <span class="player-menu__label">My profile</span>
+          <span id="player-menu-achievements-badge" class="stream-slot"></span>
+</a>      </li>
+      <li>
+        <a class="player-menu__item" data-turbo-prefetch="false" href="/en/friends">
+          <span class="player-menu__label">Friends</span>
+          <span class="player-menu__meta">0 online</span>
+          <span id="player-menu-invitations-badge" class="stream-slot"></span>
+</a>      </li>
+      <li><a class="player-menu__item" data-turbo-prefetch="false" href="/en/settings">Settings</a></li>
+      <li><a rel="noopener noreferrer external" target="_blank" class="player-menu__item" data-controller="link-open" data-action="click-&gt;link-open#record auxclick-&gt;link-open#record" data-link-open-url-value="/en/links/support/opened" href="https://fr.tipeee.com/gameble-trading-card-game"><span class="menu-item__label">Support</span><span class="visually-hidden"> (new tab)</span><svg class="pixel-icon menu-item__external" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 7" width="14" height="14" shape-rendering="crispEdges"><path fill="currentColor" d="M2 0h5v1h-5zM5 1h2v1h-2zM4 2h1v1h-1zM6 2h1v1h-1zM3 3h1v1h-1zM6 3h1v1h-1zM2 4h1v1h-1zM1 5h1v1h-1zM0 6h1v1h-1z"></path></svg></a></li>
+      <li><form data-turbo="false" class="player-menu__form" method="post" action="/session?locale=en"><input type="hidden" name="_method" value="delete"><button class="player-menu__item" type="submit">Sign out</button></form></li>
+    </ul>
+  </nav>
+</div>
+
+        <div class="native-tab-badges" hidden="">
+  <span id="tab-trades-badge" class="stream-slot"></span>
+  <span id="tab-duels-badge" class="stream-slot"></span>
+</div>
+
+    </div>
