@@ -36,11 +36,16 @@ Counted as constant and file pairs, `app/` went from 153 entries to 40, the whol
 - `config/initializers/event_store.rb` composes the handlers: the composition root names them by design.
 - `db/seeds*` write records directly. Moving them onto operations is a separate change, and some seeded states have no operation.
 
-## Test entries (about 2,200): option 3 chosen by the author
+## Done: domain tests live in their packages (option 3, chosen by the author)
 
-Most are in `test/domains` (1354) and `test/controllers` (471), which build records and assert on models. The author chose option 3 on 2026-12-10:
+Each domain's tests are in `app/domains/<domain>/test`, the job, model and rake task tests of a domain's internals included, so they may use that domain's internals. `bin/rails` sets `DEFAULT_TEST` so that `bin/rails test`, `bin/ci` and CI run them with `test/`. Nothing is excluded from packwerk and no public path was widened.
 
-1. Keep them recorded. Nothing changes; the file stays long and hides a new violation among the old ones.
-2. Exclude `test/**` from packwerk. The file shrinks to the real debt; tests may then use any internal.
-3. Move each domain's tests inside its package (`app/domains/<domain>/test`). A domain's own tests become legitimate; the test runner, CI and paths change, and controller tests stay recorded.
-4. Publish test builders per domain and convert tests over time. The strictest, and by far the most work.
+Across all `package_todo.yml` files the entries went from 2333 to 1318.
+
+51 of the 1318 are newly recorded: a domain's test that sets up its case through a domain it does not depend on, or through the web layer (an Accounts test calling Game operations, a Game test asserting on `PlayerStreamJob`). The root package could do that freely; a package cannot.
+
+## Remaining in the tests
+
+- 372 entries from domain tests: other domains' internals, and the 51 above.
+- 473 from `test/controllers`, 126 from `test/system`, 107 from `test/support`, about 80 from the other folders of `test/`.
+- Going further means publishing test builders per domain and converting tests over time (option 4).

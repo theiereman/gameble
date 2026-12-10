@@ -1303,13 +1303,13 @@ gameble/
       lib/            # screen modules and shared modules: filter client, tilt, motion, t(), DOM events
       images/pixel/   # exported pixel-art assets
     views/
-  app/domains/        # not an autoload root; each domain's own app/ is
+  app/domains/        # not an autoload root; each domain's own app/ is, its test/ is not
     catalog/app/      # <kind>/Catalog/...: models, queries, operations
     steam/app/        # <kind>/Steam/...: API client, import jobs, raw data, sign-in verification
     accounts/app/     # <kind>/Accounts/...: clients, events, jobs, models, operations, queries
     game/app/         # <kind>/Game/...: models, queries, operations, events, handlers, jobs, card backs
   config/locales/     # fr, en
-  test/               # Minitest, fixtures
+  test/               # Minitest, fixtures, web layer tests; a domain's tests are in its test/
 ```
 
 ## Capability → Architecture Map
