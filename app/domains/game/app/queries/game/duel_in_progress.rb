@@ -18,6 +18,7 @@ module Game
     BADGE_SQL = <<~SQL.squish.freeze
       (game_duel_seats.mode = 'live' AND game_duel_seats.status = 'seated' AND game_duels.state = 'active')
       OR (game_duel_seats.mode = 'deferred' AND game_duel_seats.status IN ('seated', 'invited') AND game_duels.move_deadline_at > ?
+        AND game_duels.rules_version <> #{DuelRules.of_kind(:lanes)::VERSION}
         AND ((game_duels.state = 'challenged' AND game_duel_seats.role = 'opponent')
           OR (game_duels.state = 'accepted' AND game_duel_seats.role = 'challenger')
           OR (game_duels.state = 'active' AND game_duels.shooter = game_duel_seats.role)))

@@ -3,11 +3,12 @@ module Game
   module TradeDuels
     SHOWN_STATES = %w[challenged active finished].freeze
 
-    Duelled = Data.define(:token, :move_number, :state, :by_you, :deck_token, :shot_days, :your_turn, :deadline, :your_life, :their_life, :shots, :outcome) do
+    Duelled = Data.define(:token, :move_number, :state, :by_you, :deck_token, :lanes, :days_per_move, :your_turn, :deadline, :your_life, :their_life, :shots, :outcome) do
       def proposed? = state == "challenged"
       def active? = state == "active"
       def finished? = state == "finished"
       def draw? = outcome == :draw
+      def lanes? = lanes
     end
 
     def self.for(player, trades)
@@ -23,8 +24,8 @@ module Game
       return unless seat
 
       role = seat.role
-      other = DuelRules.shooting.other(role.to_sym).to_s
-      Duelled.new(token: duel.token, move_number: duel.move_number, state: duel.state, by_you: role == "challenger", deck_token: seat.deck_token, shot_days: duel.shot_days,
+      other = DuelRules.other(role).to_s
+      Duelled.new(token: duel.token, move_number: duel.move_number, state: duel.state, by_you: role == "challenger", deck_token: seat.deck_token, lanes: duel.lanes?, days_per_move: duel.days_per_move,
         your_turn: duel.shooter == role, deadline: duel.move_deadline_at, your_life: duel[:"#{role}_life"], their_life: duel[:"#{other}_life"],
         shots:, outcome: outcome(duel, role))
     end

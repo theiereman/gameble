@@ -19,7 +19,7 @@
       <dt class="duel-challenge__legend kicker"><%= t("duels.challenge.mode.label") %></dt>
       <dd class="duel-sent__value">
         <%= render "duels/challenge_mode", challenge: %>
-        <% if challenge.deferred? %><span class="duel-sent__hint"><%= t("duels.challenge.deferred.days", count: challenge.shot_days) %></span><% end %>
+        <% if challenge.deferred? %><span class="duel-sent__hint"><%= t("duels.challenge.deferred.days", count: challenge.days_per_move) %></span><% end %>
       </dd>
     </div>
   </dl>

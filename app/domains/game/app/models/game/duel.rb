@@ -26,6 +26,8 @@ module Game
 
     def lanes? = kind == :lanes
 
+    def days_per_move = lanes? ? turn_days : shot_days
+
     def current_rules? = rules_version == DuelRules.current
 
     def cards(role) = (self[:"#{role}_cards"] || []).map { DuelCard.from_snapshot(it) }

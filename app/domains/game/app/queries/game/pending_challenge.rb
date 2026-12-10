@@ -8,7 +8,7 @@ module Game
       return if player.nil?
 
       seats = DuelSeat.where(player_id: player.id, mode: "live", status:, role:).select(:duel_id)
-      Duel.includes(:seats).where(id: seats, state: states, rules_version: DuelRules.shooting::VERSION)
+      Duel.includes(:seats).where(id: seats, state: states, rules_version: [ DuelRules.shooting::VERSION, DuelRules.of_kind(:lanes)::VERSION ])
         .where("move_deadline_at > ?", Time.current).first
     end
     private_class_method :find

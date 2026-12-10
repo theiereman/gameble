@@ -6,7 +6,7 @@ module Game
     belongs_to :duel, class_name: "Game::Duel"
 
     def self.follow(duel, seats)
-      return unless duel.deferred?
+      return if !duel.deferred? || duel.lanes?
 
       wanted = wanted_kinds(duel, seats)
       now = Time.current

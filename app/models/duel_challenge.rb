@@ -23,7 +23,7 @@ class DuelChallenge
 
   def deferred? = @duel.deferred?
 
-  def shot_days = @duel.shot_days
+  def days_per_move = @duel.days_per_move
 
   def challenger? = @seat.role == "challenger"
 

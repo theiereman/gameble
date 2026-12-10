@@ -136,7 +136,7 @@ module PlayerStream
 
     def turn_notices(event)
       duel = duel_of(event.data)
-      return [] unless duel&.deferred?
+      return [] unless duel&.deferred? && duel.shooting?
 
       roles = event.is_a?(Game::DuelShotReminded) ? [ duel.shooter ] : %w[challenger opponent]
       event.data.values_at(*roles.map { :"#{it}_id" }).compact.map { duels_notice(it) }

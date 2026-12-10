@@ -13,7 +13,7 @@ module DuelPushNotice
 
     def notices(event)
       duel = Game::DuelsById.call([ event.data[:duel_id] ]).first
-      return [] unless duel&.deferred?
+      return [] unless duel&.deferred? && !duel.lanes?
 
       seats = duel.seats.index_by(&:role)
       case event
@@ -30,7 +30,7 @@ module DuelPushNotice
 
     def ending_notices(ending)
       duel = Game::DuelsById.call([ ending.duel_id ]).first
-      return [] unless duel&.deferred?
+      return [] unless duel&.deferred? && !duel.lanes?
 
       case ending.kind
       when :lapsed then pushes(ending.challenger_id, ending.opponent_id, "duel_lapsed")

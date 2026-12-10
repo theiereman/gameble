@@ -9,7 +9,7 @@
     <div class="duel-offer__text">
       <% if challenge.deferred? %>
         <p id="<%= prefix %>-text" class="duel-offer__line"><%= t("duels.challenge.received.deferred_text_html", name:, left: t("duels.challenge.deferred.days_short", count: days)) %></p>
-        <p class="duel-sent__hint"><%= t("duels.challenge.deferred.days", count: challenge.shot_days) %></p>
+        <p class="duel-sent__hint"><%= t("duels.challenge.deferred.days", count: challenge.days_per_move) %></p>
       <% else %>
         <p id="<%= prefix %>-text" class="duel-offer__line"><%= t("duels.challenge.received.text_html", name:) %></p>
       <% end %>

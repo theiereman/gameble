@@ -197,6 +197,7 @@ module Game
 
     def self.duels(player)
       seats = DuelSeat.where(player_id: player.id).joins(:duel).where(game_duels: { state: "finished" }).where.not(game_duels: { mode: "practice" })
+        .where.not(game_duels: { rules_version: DuelRules.of_kind(:lanes)::VERSION })
         .includes(duel: [ :rounds, :shots, :stakes ]).order("game_duels.ended_at", :id)
       seats.map { |seat| duel_row(seat.duel, seat.role) }
     end

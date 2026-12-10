@@ -17,14 +17,28 @@ class DuelsController < ApplicationController
   def play
     duel = authorize(Game::DuelByToken.call(params[:token]) || :duel, :play?, policy_class: DuelPolicy)
     seat = duel.seat_of(current_player)
-    if duel.shooting?
-      @board = DuelBoard.new(duel, seat, locale: I18n.locale) if duel.started?
-      challenging = Game::DuelClock::CHALLENGE_STATES.include?(duel.state)
-      return redirect_to duels_path if challenging && seat.status == "left"
-
-      @challenge = DuelChallenge.new(duel, seat, locale: I18n.locale) if challenging
-    else
-      @screen = DuelScreen.new(duel, seat, locale: I18n.locale)
+    case duel.kind
+    when :rounds then @screen = DuelScreen.new(duel, seat, locale: I18n.locale)
+    when :shooting then show_shooting_duel(duel, seat)
+    when :lanes then show_lanes_duel(duel, seat)
     end
   end
+
+  private
+    def show_shooting_duel(duel, seat)
+      @board = DuelBoard.new(duel, seat, locale: I18n.locale) if duel.started?
+      show_challenge(duel, seat) if challenging?(duel)
+    end
+
+    def show_lanes_duel(duel, seat)
+      challenging?(duel) ? show_challenge(duel, seat) : redirect_to(duels_path)
+    end
+
+    def challenging?(duel) = Game::DuelClock::CHALLENGE_STATES.include?(duel.state)
+
+    def show_challenge(duel, seat)
+      return redirect_to(duels_path) if seat.status == "left"
+
+      @challenge = DuelChallenge.new(duel, seat, locale: I18n.locale)
+    end
 end

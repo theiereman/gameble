@@ -11,8 +11,8 @@ module Game
 
     def self.for(duel, seat, locale: nil)
       raise ArgumentError, "the seat is not at this duel" unless seat.duel_id == duel.id
-      return VersionOneDuelView.for(duel, seat) unless duel.shooting?
-      return ChallengeView.for(duel, seat, locale:) unless duel.started?
+      return VersionOneDuelView.for(duel, seat) if duel.kind == :rounds
+      return ChallengeView.for(duel, seat, locale:) if duel.lanes? || !duel.started?
 
       role = seat.role.to_sym
       state = duel.engine_state

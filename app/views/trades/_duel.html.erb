@@ -22,7 +22,7 @@
       <%= duel.by_you ? t("trades.duel.waiting_html", name: tag.b(name)) : t("trades.duel.offer_html", name: tag.b(name), count: trade_stake_count(trade)) %>
     </p>
     <ul class="trade-duel__facts">
-      <li class="trade-duel__fact"><%= t("trades.duel.deferred", count: duel.shot_days) %></li>
+      <li class="trade-duel__fact"><%= t("trades.duel.deferred", count: duel.days_per_move) %></li>
       <% if !duel.by_you %>
         <li class="trade-duel__fact"><%= t("trades.duel.draw_rule") %></li>
       <% elsif (deck = duel_sheet&.decks&.find { it.token == duel.deck_token }) %>
@@ -30,26 +30,34 @@
       <% end %>
     </ul>
   <% elsif duel.active? %>
-    <p class="trade-duel__turn"><%= duel.your_turn ? t("trades.duel.your_turn") : t("trades.duel.their_turn", name:) %></p>
+    <% unless duel.lanes? %>
+      <p class="trade-duel__turn"><%= duel.your_turn ? t("trades.duel.your_turn") : t("trades.duel.their_turn", name:) %></p>
+    <% end %>
     <ul class="trade-duel__facts">
       <li class="trade-duel__fact"><%= t("trades.duel.left_html", time: tag.b(trade_duel_time_left(duel))) %></li>
-      <li class="trade-duel__fact"><%= t("trades.duel.shot", number: duel.shots + 1) %></li>
-      <li class="trade-duel__fact trade-board__wide-only"><%= t("trades.duel.deferred", count: duel.shot_days) %></li>
+      <% unless duel.lanes? %>
+        <li class="trade-duel__fact"><%= t("trades.duel.shot", number: duel.shots + 1) %></li>
+      <% end %>
+      <li class="trade-duel__fact trade-board__wide-only"><%= t("trades.duel.deferred", count: duel.days_per_move) %></li>
     </ul>
-    <p class="trade-duel__lives"><%= t("trades.duel.lives", mine: duel.your_life, theirs: duel.their_life, name:) %></p>
-    <%= render "trades/duel_score", duel:, name:, caption: t("trades.duel.life_caption") %>
-    <% if duel.your_turn %>
-      <div class="trade-duel__play trade-board__phone-only">
-        <%= render ButtonComponent.new(href: duel_path(token: duel.token)) do %><%= t("trades.duel.actions.play") %><% end %>
-      </div>
+    <% unless duel.lanes? %>
+      <p class="trade-duel__lives"><%= t("trades.duel.lives", mine: duel.your_life, theirs: duel.their_life, name:) %></p>
+      <%= render "trades/duel_score", duel:, name:, caption: t("trades.duel.life_caption") %>
+      <% if duel.your_turn %>
+        <div class="trade-duel__play trade-board__phone-only">
+          <%= render ButtonComponent.new(href: duel_path(token: duel.token)) do %><%= t("trades.duel.actions.play") %><% end %>
+        </div>
+      <% end %>
     <% end %>
   <% else %>
     <p class="trade-duel__turn">
       <span class="trade-duel__verdict"><%= t("trades.duel.verdict.#{duel.outcome}") %></span>
       <span class="trade-duel__against"><%= t("trades.duel.against_html", name: tag.b(name)) %></span>
     </p>
-    <p class="trade-duel__lives"><%= t("trades.duel.final_lives", mine: duel.your_life, theirs: duel.their_life, name:) %></p>
-    <%= render "trades/duel_score", duel:, name:, caption: t("trades.duel.final_life_caption") %>
+    <% unless duel.lanes? %>
+      <p class="trade-duel__lives"><%= t("trades.duel.final_lives", mine: duel.your_life, theirs: duel.their_life, name:) %></p>
+      <%= render "trades/duel_score", duel:, name:, caption: t("trades.duel.final_life_caption") %>
+    <% end %>
     <p class="trade-duel__text">
       <% if duel.draw? %>
         <%= trade.state == :yours ? t("trades.duel.draw_yours", name:) : t("trades.duel.draw_theirs", name:) %>

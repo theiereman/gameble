@@ -22,10 +22,10 @@
       <% end %>
       <p class="trade-board__expiry">
         <% if trade.state == :in_duel %>
-          <span class="trade-board__wide-only"><%= t("trades.duel.deferred", count: trade.duel.shot_days) %></span>
+          <span class="trade-board__wide-only"><%= t("trades.duel.deferred", count: trade.duel.days_per_move) %></span>
           <span class="trade-board__phone-only trade-board__pace">
             <%= pixel_icon("tab-duels", class: "trade-board__pace-icon") %>
-            <span><%= t("trades.duel.pace_html", days: tag.b(t("trades.board.days", count: trade.duel.shot_days))) %></span>
+            <span><%= t("trades.duel.pace_html", days: tag.b(t("trades.board.days", count: trade.duel.days_per_move))) %></span>
           </span>
         <% elsif trade.open? %>
           <%= pixel_icon("hourglass", class: "trade-board__hourglass") %>

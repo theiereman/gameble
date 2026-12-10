@@ -8,9 +8,15 @@ module TradeDuelsHelper
   def trade_row_when(row)
     case row.state
     when :duel_received, :duel_sent then t("trades.row.duel_proposed", count: trade_days_left(row))
-    when :in_duel then row.duel&.your_turn ? t("trades.row.duel_your_turn") : t("trades.row.duel_their_turn", name: friend_name(row.friend))
+    when :in_duel then trade_row_turn(row)
     else row.open? ? t("trades.row.expires", count: trade_days_left(row)) : trade_outcome_age(row)
     end
+  end
+
+  def trade_row_turn(row)
+    return t("trades.duel.running", name: friend_name(row.friend)) if row.duel&.lanes?
+
+    row.duel&.your_turn ? t("trades.row.duel_your_turn") : t("trades.row.duel_their_turn", name: friend_name(row.friend))
   end
 
   def trade_duel_time_left(duel, now: Time.current)
