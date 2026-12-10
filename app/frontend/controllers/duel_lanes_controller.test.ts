@@ -198,6 +198,48 @@ describe("laying out a turn on the server markup", () => {
     expect(laid(2)).toHaveLength(1)
   })
 
+  const answerWith = (status: number, redirected: boolean) => {
+    const form = one<HTMLFormElement>("form")
+    const fetchResponse = { succeeded: status < 400, redirected }
+    const received = new CustomEvent("turbo:before-fetch-response", {
+      detail: { fetchResponse },
+      bubbles: true,
+      cancelable: true,
+    })
+    form.dispatchEvent(received)
+    form.dispatchEvent(
+      new CustomEvent("turbo:submit-end", {
+        detail: { formSubmission: { formElement: form }, success: status < 400, fetchResponse },
+        bubbles: true,
+      }),
+    )
+    return received
+  }
+
+  it("keeps the board and says so when the send is answered by an error", async () => {
+    await start()
+    await place(3, 2)
+    click(reveal())
+
+    const received = answerWith(500, false)
+
+    expect(received.defaultPrevented).toBe(true)
+    expect(notice()).toBe("Could not send, try again.")
+    expect(reveal().hasAttribute("aria-disabled")).toBe(false)
+    expect(laid(2)).toHaveLength(1)
+  })
+
+  it("leaves a redirected refusal to Turbo and its flash", async () => {
+    await start()
+    await place(3, 2)
+    click(reveal())
+
+    const received = answerWith(200, true)
+
+    expect(received.defaultPrevented).toBe(false)
+    expect(notice()).toBe("")
+  })
+
   it("opens RÉVÉLER with no card when none can be placed", async () => {
     const submit = await start(
       turnHtml.replace('data-duel-lanes-budget-value="20"', 'data-duel-lanes-budget-value="1"'),
@@ -218,6 +260,74 @@ describe("laying out a turn on the server markup", () => {
     click(card(5))
     expect(all(".lanes-board__targets, .is-open")).toHaveLength(0)
     expect(all(".lanes-card--committed button").map((committed) => committed.tabIndex)).toEqual([0, 0])
+  })
+})
+
+describe("the turn clock at 0", () => {
+  beforeEach(() => forgetDraft("TOKEN"))
+  afterEach(stopMounted)
+
+  const timeUp = () =>
+    one(".lanes-board__header").dispatchEvent(new CustomEvent("duel-lanes-clock:expired", { bubbles: true }))
+
+  it("sends what is laid out once, as RÉVÉLER would, the selection dropped", async () => {
+    const submit = await start()
+    await place(3, 2)
+    click(card(4))
+
+    timeUp()
+    timeUp()
+
+    expect(submit).toHaveBeenCalledTimes(1)
+    expect(all<HTMLInputElement>("form input[name^=cards]").map((input) => input.value)).toEqual(["3", "2"])
+    expect(card(4).getAttribute("aria-pressed")).toBe("false")
+    expect(one(".lanes-board__targets").hidden).toBe(true)
+  })
+
+  it("drops a drag and a selection and sends nothing when nothing is laid out", async () => {
+    const submit = await start()
+    card(3).dispatchEvent(new MouseEvent("pointerdown", { bubbles: true, button: 0 }))
+    window.dispatchEvent(new MouseEvent("pointermove", { clientX: 50, clientY: 50 }))
+
+    timeUp()
+
+    expect(one(".lanes-reticle").hidden).toBe(true)
+    expect(card(3).getAttribute("aria-pressed")).toBe("false")
+    expect(submit).not.toHaveBeenCalled()
+  })
+
+  it("drops a drag when the connection is lost", async () => {
+    await start()
+    card(3).dispatchEvent(new MouseEvent("pointerdown", { bubbles: true, button: 0 }))
+    window.dispatchEvent(new MouseEvent("pointermove", { clientX: 50, clientY: 50 }))
+
+    window.dispatchEvent(new CustomEvent("duel-lanes-link:lost"))
+
+    expect(one(".lanes-reticle").hidden).toBe(true)
+  })
+
+  it("sends nothing on a board already confirmed", async () => {
+    const submit = await start(readyHtml)
+
+    timeUp()
+
+    expect(submit).not.toHaveBeenCalled()
+  })
+
+  it("hides the empty-turn warning once a card is laid out", async () => {
+    await start(
+      turnHtml.replace(
+        '<div class="lanes-score__link"',
+        '<p class="lanes-score__warning" data-duel-lanes-target="warning">Empty turn</p><div class="lanes-score__link"',
+      ),
+    )
+    expect(one(".lanes-score__warning").hidden).toBe(false)
+
+    await place(3, 2)
+
+    expect(one(".lanes-score__warning").hidden).toBe(true)
+    click(one(".lanes-card--laid button"))
+    expect(one(".lanes-score__warning").hidden).toBe(false)
   })
 })
 

@@ -4,7 +4,7 @@
 <% over = board.finished? && replays.empty? %>
 <%= tag.div id: "duel-board", class: "lanes-board", data: {
   controller: "duel-lanes",
-  action: "turbo:before-stream-render@document->duel-lanes#beforeStream keydown@window->duel-lanes#escape turbo:before-cache@document->duel-lanes#abortStaging",
+  action: "turbo:before-stream-render@document->duel-lanes#beforeStream duel-lanes-clock:expired->duel-lanes#timeUp duel-lanes-link:lost@window->duel-lanes#linkLost keydown@window->duel-lanes#escape turbo:before-cache@document->duel-lanes#abortStaging",
   move_number: board.move_number, turn: board.turn,
   duel_lanes_token_value: board.token, duel_lanes_budget_value: board.budget.to_i, duel_lanes_spent_value: board.spent,
   duel_lanes_most_cards_value: board.most_cards_a_turn, duel_lanes_lane_places_value: board.lane_places,
@@ -20,6 +20,9 @@
     <% end %>
     <% if board.turn %>
       <p class="lanes-board__turn"><%= t(".turn", number: board.turn, total: board.turn_count) %></p>
+    <% end %>
+    <% if board.clock_seconds %>
+      <%= render "duels/lanes/clock", seconds: board.clock_seconds, cap: board.clock_cap %>
     <% end %>
   </header>
   <% unless over %>

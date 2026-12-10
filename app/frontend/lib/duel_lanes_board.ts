@@ -27,6 +27,7 @@ export type LaneBoard = {
   reveal: HTMLButtonElement | null
   lead: HTMLElement[]
   trail: HTMLElement[]
+  warning: HTMLElement | null
 }
 
 export type Placing = {
@@ -88,6 +89,7 @@ export function paint(board: LaneBoard, state: Placing): void {
   paintScore(board, state)
   paintBudget(board, state)
   paintReveal(board, state)
+  if (board.warning) board.warning.hidden = state.layout.length > 0 || state.committed
   for (const side of board.side) placeSide(Array.from(side.children) as HTMLElement[])
   rove(shownCards(board))
   for (const side of board.side) rove(laneStops(side))

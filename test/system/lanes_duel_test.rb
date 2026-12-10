@@ -325,4 +325,80 @@ class LanesDuelTest < ApplicationSystemTestCase
     assert_not_includes events, "flash"
     assert_equal 0, evaluate_script("window.animations")
   end
+
+  def live_board_of(duel, player)
+    open_board(duel, player)
+    assert_selector "turbo-cable-stream-source[channel=DuelSeatChannel][connected]", visible: :all
+  end
+
+  # A duel nobody has opened yet, so that opening it does not restart its turn clock.
+  def unopened_duel
+    rigged_lanes_duel(challenger: [ 1, 1 ], opponent: [ 1, 1 ]).tap { |duel| duel.seats.each { it.update!(present_until: nil) } }
+  end
+
+  def place_for(player, duel, turn:, card:, lane:)
+    Game::PlaceCards.new.call(player:, token: duel.token, turn:, cards: [ { card:, lane: } ]).value!
+  end
+
+  def end_the_turn_clock(duel) = duel.reload.update!(move_deadline_at: 5.seconds.ago)
+
+  test "at 0 s of the turn clock the card laid out is sent and shows revealed" do
+    duel = unopened_duel
+    place_for(@hugo, duel, turn: 1, card: 0, lane: 1)
+    duel.reload.update!(move_deadline_at: 8.seconds.from_now)
+
+    live_board_of(duel, @lea)
+    assert_selector ".lanes-clock[data-alert]", text: /\A\d s\z/
+    drag_to_lane(0, 2)
+    assert_selector ".lanes-card--laid", count: 1
+
+    assert_selector ".lanes-board__turn", text: "Turn 2 / 4", wait: STAGING_WAIT
+    assert_selector ".lanes-lane[data-lane='2'] .lanes-lane__side--mine .card", count: 1
+  end
+
+  test "a player who places nothing is warned, and twice in a row reads that time ran out" do
+    duel = unopened_duel
+    place_for(@hugo, duel, turn: 1, card: 0, lane: 1)
+    live_board_of(duel, @lea)
+    assert_no_selector ".lanes-score__warning"
+
+    end_the_turn_clock(duel)
+    Game::RevealOverdueTurn.new.call(token: duel.token, turn: 1).value!
+    place_for(@hugo, duel, turn: 2, card: 1, lane: 2)
+    push_streams
+
+    assert_selector ".lanes-score__warning", text: "Empty turn: one more and you lose the duel.", wait: STAGING_WAIT
+    assert_empty text_sizes_under_the_smallest
+
+    end_the_turn_clock(duel)
+    Game::RevealOverdueTurn.new.call(token: duel.token, turn: 2).value!
+    push_streams
+
+    assert_selector "#lanes-result-heading", text: /Defeat: time ran out/i, wait: STAGING_WAIT
+  end
+
+  test "a friend who leaves is waited for on screen, then the duel is won by forfeit" do
+    duel = rigged_lanes_duel(challenger: [ 1, 1 ], opponent: [ 1, 1 ])
+    [ @lea, @hugo ].each { |player| seat(player) { live_board_of(duel, player) } }
+    place_for(@lea, duel, turn: 1, card: 0, lane: 1)
+    push_streams
+
+    seat(@hugo) { visit "about:blank" }
+    duel.seat_of(@hugo).update!(present_until: 1.second.ago)
+    Game::NoteDuelPresence.new.call(stream_key: duel.seat_of(@lea).stream_key).value!
+    push_streams
+
+    seat(@lea) do
+      assert_selector ".lanes-score__lost", text: /Hugo's connection lost…\s*\d+ s/
+      assert_selector ".lanes-clock"
+      assert_empty text_sizes_under_the_smallest
+    end
+
+    duel.seat_of(@hugo).update!(present_until: 70.seconds.ago)
+    end_the_turn_clock(duel)
+    Game::ForfeitByAbsence.new.call(token: duel.token, turn: 1).value!
+    push_streams
+
+    seat(@lea) { assert_selector "#lanes-result-heading", text: /VICTORY BY FORFEIT/i, wait: STAGING_WAIT }
+  end
 end

@@ -502,6 +502,163 @@ class LanesDuelPagesTest < ActionDispatch::IntegrationTest
     assert_select ".duel-history a[href=?]", duel_path(token: duel.token, locale: :en)
   end
 
+  def clock_seconds = css_select(".lanes-clock").map { [ it["data-duel-lanes-clock-seconds-value"].to_i, it.text.squish ] }
+
+  def present(duel, player, until_at = 1.hour.from_now) = duel.seat_of(player).update!(present_until: until_at)
+
+  def placements_for(duel, player, turn, cards = [ { card: turn - 1, lane: turn } ])
+    assert_predicate Game::PlaceCards.new.call(player:, token: duel.token, turn:, cards:), :success?
+  end
+
+  test "an open live turn shows its clock in the header, never above 45, before and after RÉVÉLER" do
+    freeze_time
+    duel = started
+
+    open_board(@lea, duel)
+
+    assert_select ".lanes-board__header .lanes-clock[aria-hidden=true][data-duel-lanes-clock-cap-value='45']", 1
+    assert_equal [ [ 45, "45 s" ] ], clock_seconds
+
+    duel.update!(move_deadline_at: 56.seconds.from_now)
+    open_board(@lea, duel)
+    assert_equal [ [ 56, "45 s" ] ], clock_seconds
+
+    duel.update!(move_deadline_at: 8.seconds.from_now)
+    placements_for(duel, @lea, 1)
+    open_board(@lea, duel)
+    assert_equal [ [ 8, "8 s" ] ], clock_seconds
+  end
+
+  test "a practice, a deferred and a finished duel have no clock and no connection line" do
+    practice = Game::StartPracticeDuel.new.call(player: @lea).value!
+    open_board(@lea, practice)
+    assert_select ".lanes-clock, .lanes-score__link", 0
+
+    deferred = duel_of(:lanes, deferred: true)
+    open_board(@lea, deferred)
+    assert_select ".lanes-board__turn", 1
+    assert_select ".lanes-clock, .lanes-score__link", 0
+
+    finished = end_duel(deferred)
+    open_board(@lea, finished)
+    assert_select ".lanes-clock, .lanes-score__link", 0
+  end
+
+  test "the connection lines name an absent friend until they are back or ready" do
+    freeze_time
+    duel = started
+    present(duel, @lea)
+    present(duel, @hugo)
+
+    open_board(@lea, duel)
+    assert_select "section[data-controller=duel-lanes-link] .lanes-score__link[role=status]", 1
+    assert_select "[data-duel-lanes-link-target=own][hidden][data-seconds='60']", text: /Connection lost…/
+    assert_select "[data-duel-lanes-link-target=friend]", 0
+
+    present(duel, @hugo, 10.seconds.ago)
+    open_board(@lea, duel)
+    assert_select "[data-duel-lanes-link-target=friend][data-seconds='50']", text: /Hugo's connection lost…\s+50 s/
+    assert_select "[data-duel-lanes-link-target=friend] .lanes-score__left[aria-hidden=true]", "50 s"
+    assert_select ".lanes-clock", 1
+
+    get duel_path(token: duel.token, locale: :fr)
+    assert_select "[data-duel-lanes-link-target=friend]", text: /Connexion de Hugo perdue…\s+50 s/
+
+    placements_for(duel, @hugo, 1)
+    open_board(@lea, duel)
+    assert_select "[data-duel-lanes-link-target=friend]", 0
+  end
+
+  test "a player whose last turn was empty is warned, the other is not" do
+    duel = started
+    present(duel, @lea)
+    present(duel, @hugo)
+    placements_for(duel, @hugo, 1, [ { card: 0, lane: 1 } ])
+    travel 2.minutes
+    present(duel, @lea)
+    present(duel, @hugo)
+    assert_predicate Game::RevealOverdueTurn.new.call(token: duel.token, turn: 1), :success?
+    watched(duel)
+
+    open_board(@lea, duel)
+    assert_select ".lanes-score__warning", "Empty turn: one more and you lose the duel."
+
+    get duel_path(token: duel.token, locale: :fr)
+    assert_select ".lanes-score__warning", "Tour vide\u202F: encore un et vous perdez le duel."
+
+    open_board(@hugo, duel)
+    assert_select ".lanes-score__warning", 0
+  end
+
+  test "a turn confirmed with no card is played, not empty" do
+    duel = started
+    play_lanes_turn(duel, opponent: [ [ 0, 1 ] ])
+    watched(duel)
+
+    open_board(@lea, duel)
+
+    assert_select ".lanes-score__warning", 0
+  end
+
+  test "a win and a loss by absence are headed by their line, without points" do
+    duel = started
+    placements_for(duel, @lea, 1)
+    travel 2.minutes
+    open_move = duel.reload.move_number
+
+    assert_predicate Game::ForfeitByAbsence.new.call(token: duel.token, turn: 1), :success?
+
+    open_board(@lea, duel)
+    assert_select "#lanes-result-heading > .lanes-result__absence.kicker:first-child", "VICTORY BY FORFEIT"
+    assert_select "#lanes-result-heading [aria-hidden]", "Win against Hugo"
+    assert_select ".lanes-result__how", 0
+    assert_equal [ 0, 0 ], final_scores
+    assert_select ".lanes-clock", 0
+
+    get duel_path(token: duel.token, locale: :fr)
+    assert_select ".lanes-result__absence", "VICTOIRE PAR ABANDON"
+
+    open_board(@hugo, duel)
+    assert_select ".lanes-result__absence", "Defeat: time ran out"
+    get duel_path(token: duel.token, locale: :fr)
+    assert_select ".lanes-result__absence", "Défaite\u202F: temps écoulé"
+
+    html = capture_broadcasts(DuelStream.name(duel.seat_of(@lea).stream_key, :en)) { DuelStreamJob.perform_now(duel.id) }.join
+    assert_operator Integer(html[/data-move-number=\\?"(\d+)/, 1]), :>, open_move
+  end
+
+  test "a second empty turn ends the duel by absence on a newer board" do
+    duel = started
+    present(duel, @lea)
+    present(duel, @hugo)
+    travel 2.minutes
+    present(duel, @lea)
+    present(duel, @hugo)
+    assert_predicate Game::RevealOverdueTurn.new.call(token: duel.token, turn: 1), :success?
+    placements_for(duel, @hugo, 2, [ { card: 0, lane: 1 } ])
+    open_move = duel.reload.move_number
+    travel 2.minutes
+    present(duel, @lea)
+    present(duel, @hugo)
+    assert_predicate Game::RevealOverdueTurn.new.call(token: duel.token, turn: 2), :success?
+
+    html = capture_broadcasts(DuelStream.name(duel.seat_of(@lea).stream_key, :en)) { DuelStreamJob.perform_now(duel.id) }.join
+
+    assert_includes html, "Defeat: time ran out"
+    assert_operator Integer(html[/data-move-number=\\?"(\d+)/, 1]), :>, open_move
+  end
+
+  test "a draw by absence has no absence line" do
+    duel = started
+    travel 2.minutes
+    assert_predicate Game::ForfeitByAbsence.new.call(token: duel.token, turn: 1), :success?
+
+    open_board(@lea, duel)
+
+    assert_select "#lanes-result-heading [aria-hidden]", "Draw with Hugo"
+    assert_select ".lanes-result__absence", 0
+  end
+
   test "the job renders each seat its finished board" do
     duel = won_duel
     key = duel.seat_of(@hugo).stream_key

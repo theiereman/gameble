@@ -5041,6 +5041,9 @@ fr:
     beta_warning: "Attention, ce mode est en bêta. Il peut contenir des bugs et des problèmes d'équilibrage. Vos parties sont analysées pour équilibrer les règles."
     feedback: "Envoyer un feedback"
     lanes:
+      connection:
+        friend_lost: "Connexion de %{name} perdue…"
+        lost: Connexion perdue…
       details:
         defence_at_start: "DEF au départ"
         positive: "%{percent} % positives"
@@ -5091,6 +5094,9 @@ fr:
         sending: "Envoi…"
         waiting: "Cartes posées, en attente de %{name}"
       result:
+        absence:
+          loss: "Défaite : temps écoulé"
+          win: VICTOIRE PAR ABANDON
         busy: "Duel en cours"
         no_capsule: "Pas de capsule : adversaire retiré du jeu."
         on_points: "aux points : %{mine} – %{theirs}"
@@ -5117,6 +5123,7 @@ fr:
         turn: "Tour %{number} : %{mine}, %{mine_points} ; %{theirs}, %{theirs_points} ; score %{mine_score} à %{theirs_score}."
         turns: "Les tours"
       score:
+        empty_turn: "Tour vide : encore un et vous perdez le duel."
         over_budget:
           one: "Budget dépassé : il reste %{n} point ce tour."
           other: "Budget dépassé : il reste %{n} points ce tour."
@@ -5124,6 +5131,7 @@ fr:
         send_failed: "Envoi impossible, réessayez."
         three: "Trois cartes par tour : reprenez une carte posée."
         you: "Vous"
+      seconds: "%{seconds} s"
       targets:
         full: "%{lane}, pleine"
         label: "Colonnes"

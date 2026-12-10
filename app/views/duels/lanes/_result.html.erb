@@ -2,6 +2,9 @@
 <% figures = { name:, mine: result.score, theirs: result.opponent_score } %>
 <%= tag.section class: "lanes-result", data: { lanes_result: true, outcome: result.outcome }, aria: { labelledby: "lanes-result-heading" } do %>
   <h2 id="lanes-result-heading" class="lanes-result__heading" tabindex="-1">
+    <% if result.by_absence? %>
+      <span class="lanes-result__absence kicker"><%= result.won? ? t("duels.lanes.result.absence.win") : t("duels.lanes.result.absence.loss") %></span>
+    <% end %>
     <span class="visually-hidden"><%= t("duels.lanes.result.#{result.on_points? ? "spoken_points" : "spoken"}.#{result.outcome}", **figures) %></span>
     <span aria-hidden="true"><%= t("duels.lanes.result.outcomes.#{result.outcome}", name:) %></span>
   </h2>

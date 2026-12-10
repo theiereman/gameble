@@ -2239,6 +2239,9 @@ en:
         loss: Loss
         win: Win
     lanes:
+      connection:
+        friend_lost: "%{name}'s connection lost…"
+        lost: Connection lost…
       details:
         defence_at_start: DEF at the start
         positive: "%{percent}% positive"
@@ -2289,6 +2292,9 @@ en:
         sending: Sending…
         waiting: "Cards placed, waiting for %{name}"
       result:
+        absence:
+          loss: "Defeat: time ran out"
+          win: VICTORY BY FORFEIT
         busy: Duel in progress
         no_capsule: "No capsule: opponent removed from the game."
         on_points: "on points: %{mine} – %{theirs}"
@@ -2315,6 +2321,7 @@ en:
         turn: "Turn %{number}: %{mine}, %{mine_points}; %{theirs}, %{theirs_points}; score %{mine_score} to %{theirs_score}."
         turns: The turns
       score:
+        empty_turn: "Empty turn: one more and you lose the duel."
         over_budget:
           one: "Over budget: %{n} point left this turn."
           other: "Over budget: %{n} points left this turn."
@@ -2322,6 +2329,7 @@ en:
         send_failed: Could not send, try again.
         three: "Three cards a turn: take a placed card back."
         you: You
+      seconds: "%{seconds} s"
       targets:
         full: "%{lane}, full"
         label: Lanes

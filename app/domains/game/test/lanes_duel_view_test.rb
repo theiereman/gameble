@@ -290,4 +290,26 @@ class Game::LanesDuelViewTest < ActiveSupport::TestCase
     assert_raises(ArgumentError) { Game::DuelView.for(duel, stranger) }
     assert_raises(ArgumentError) { Game::LanesDuelView.for(duel, stranger) }
   end
+
+  test "the viewer is warned while their last revealed turn was empty and the duel goes on" do
+    duel = started
+    commit(duel, :challenger, [ 0, 1 ])
+    reveal(duel)
+
+    assert_equal [ false, true ], %i[challenger opponent].map { view(duel, it).empty_turn_warning }
+
+    commit(duel, :challenger, [ 1, 2 ])
+    commit(duel, :opponent)
+    reveal(duel)
+
+    assert_equal [ false, false ], %i[challenger opponent].map { view(duel, it).empty_turn_warning }
+  end
+
+  test "a finished duel warns nobody" do
+    duel = started
+    reveal(duel)
+    finish(duel, ending: "absence", result: "draw")
+
+    assert_not view(duel, :challenger).empty_turn_warning
+  end
 end

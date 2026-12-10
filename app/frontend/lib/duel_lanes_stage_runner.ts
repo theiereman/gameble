@@ -101,6 +101,7 @@ class Run {
     const hidden = [
       this.one(".lanes-board__table")!,
       this.one(".lanes-board__header .lanes-board__turn"),
+      this.one(".lanes-board__header .lanes-clock"),
       this.opponentHand(),
       this.one(".lanes-player__draw"),
       ...pending,

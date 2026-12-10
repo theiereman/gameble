@@ -1,19 +1,13 @@
 import { Controller } from "@hotwired/stimulus"
 import { draftFor, forgetDraft, laneFull, refusal, refusalSentence, type Draft, type Turn } from "../lib/duel_lanes"
 import { CardDetails, type CardSheet } from "../lib/duel_lanes_details"
-import { rememberFocus, restoreFocus } from "../lib/duel_lanes_focus"
+import { restoreFocus } from "../lib/duel_lanes_focus"
 import { awaitAnswer, fillForm } from "../lib/duel_lanes_form"
 import { laneStops, paint, readTurn, rove, shownCards, type LaneBoard } from "../lib/duel_lanes_board"
 import { CardDrag, laneAt, pointReticle } from "../lib/duel_lanes_drag"
 import { focusResult, revealResult } from "../lib/duel_lanes_result"
 import { stageReplays, type Staging } from "../lib/duel_lanes_stage_runner"
-
-type StreamDetail = { newStream: Element; render: (stream: Element) => void | Promise<void> }
-
-const currentBoard = () => document.getElementById("duel-board")
-
-const stale = (incoming: HTMLElement) =>
-  Number(incoming.dataset.moveNumber) <= Number(currentBoard()?.dataset.moveNumber)
+import { currentBoard, holdPushedBoard } from "../lib/duel_lanes_stream"
 
 export default class extends Controller<HTMLElement> {
   static targets = [
@@ -30,6 +24,7 @@ export default class extends Controller<HTMLElement> {
     "field",
     "reticle",
     "notice",
+    "warning",
     "lead",
     "trail",
     "replay",
@@ -65,6 +60,8 @@ export default class extends Controller<HTMLElement> {
   declare readonly reticleTarget: HTMLElement
   declare readonly noticeTarget: HTMLElement
   declare readonly hasNoticeTarget: boolean
+  declare readonly warningTarget: HTMLElement
+  declare readonly hasWarningTarget: boolean
   declare readonly leadTargets: HTMLElement[]
   declare readonly trailTargets: HTMLElement[]
   declare readonly replayTargets: HTMLTemplateElement[]
@@ -267,21 +264,24 @@ export default class extends Controller<HTMLElement> {
   }
 
   beforeStream(event: Event): void {
-    const detail = (event as CustomEvent<StreamDetail>).detail
-    if (detail.newStream.getAttribute("target") !== "duel-board") return
-    const incoming = detail.newStream.querySelector("template")?.content.querySelector<HTMLElement>("#duel-board")
-    if (!incoming) return
-    if (stale(incoming)) return event.preventDefault()
-    const render = detail.render
-    detail.render = async (stream) => {
-      await this.staging?.done
-      if (this.drag && incoming.dataset.turn && incoming.dataset.turn === this.element.dataset.turn)
-        await this.drag.done
-      else this.drag?.cancel()
-      if (stale(incoming)) return
-      rememberFocus(currentBoard(), this.tokenValue)
-      await render(stream)
-    }
+    holdPushedBoard(event, {
+      element: this.element,
+      token: this.tokenValue,
+      staging: () => this.staging,
+      drag: () => this.drag,
+    })
+  }
+
+  // The turn clock reached 0: what is laid out goes, nothing else is played for the player.
+  timeUp(): void {
+    this.drag?.cancel()
+    this.draft.selected = null
+    this.paint()
+    if (this.openValue && !this.draft.sending && this.draft.layout.length > 0) this.reveal()
+  }
+
+  linkLost(): void {
+    this.drag?.cancel()
   }
 
   private syncDetails(): void {
@@ -367,6 +367,7 @@ export default class extends Controller<HTMLElement> {
       reveal: this.hasRevealTarget ? this.revealTarget : null,
       lead: this.leadTargets,
       trail: this.trailTargets,
+      warning: this.hasWarningTarget ? this.warningTarget : null,
     }
   }
 

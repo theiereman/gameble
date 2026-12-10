@@ -46,6 +46,50 @@
   white-space: nowrap;
 }
 
+.lanes-clock {
+  --clock-left: 1;
+
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  color: var(--color-text);
+}
+
+.lanes-clock[hidden] {
+  display: none;
+}
+
+.lanes-clock[data-alert] {
+  color: var(--color-alert);
+}
+
+.lanes-clock__ring {
+  position: absolute;
+  inset: 0;
+  fill: none;
+  stroke-width: 3;
+  shape-rendering: crispedges;
+  transform: rotate(-90deg);
+}
+
+.lanes-clock__track {
+  stroke: var(--color-line);
+}
+
+.lanes-clock__arc {
+  stroke: currentcolor;
+  stroke-dasharray: calc(var(--clock-left) * 100) 100;
+}
+
+.lanes-clock__seconds {
+  font: 700 0.8125rem / 1 var(--font-family-jetbrains-mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
 .lanes-board__table {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

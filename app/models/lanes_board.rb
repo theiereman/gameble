@@ -29,6 +29,18 @@ class LanesBoard
 
   def finished? = view.state == :finished
 
+  def live? = view.state == :active && !view.practice && !@duel.deferred?
+
+  def clock_seconds = (seconds_until(view.deadline) if live?)
+
+  def clock_cap = Game::LanesSeatView::TURN_SECONDS
+
+  def away_seconds = (seconds_until(view.away_until) if live?)
+
+  def absence_seconds = Game::LanesSeatView::ABSENCE_SECONDS
+
+  def empty_turn_warning? = view.empty_turn_warning
+
   def result
     @result ||= LanesResult.new(@duel, @seat, view:, opponent:, journal:, locale: @locale)
   end
@@ -96,6 +108,8 @@ class LanesBoard
 
   private
     attr_reader :view
+
+    def seconds_until(time) = time && [ (time - Time.current).ceil, 0 ].max
 
     def placed_faces(placed) = placed.to_a.map(&:card)
 

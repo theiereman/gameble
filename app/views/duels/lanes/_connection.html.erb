@@ -1,0 +1,14 @@
+<%# locals: (board:, name:) %>
+<% seconds_format = t("duels.lanes.seconds", seconds: "%{seconds}") %>
+<div class="lanes-score__link" role="status">
+  <p class="lanes-score__lost" data-duel-lanes-link-target="own" data-seconds="<%= board.absence_seconds %>" data-format="<%= seconds_format %>" hidden>
+    <span><%= t("duels.lanes.connection.lost") %></span>
+    <span class="lanes-score__left" aria-hidden="true"><%= t("duels.lanes.seconds", seconds: board.absence_seconds) %></span>
+  </p>
+  <% if board.away_seconds %>
+    <p class="lanes-score__lost" data-duel-lanes-link-target="friend" data-seconds="<%= board.away_seconds %>" data-format="<%= seconds_format %>">
+      <span><%= t("duels.lanes.connection.friend_lost", name:) %></span>
+      <span class="lanes-score__left" aria-hidden="true"><%= t("duels.lanes.seconds", seconds: board.away_seconds) %></span>
+    </p>
+  <% end %>
+</div>

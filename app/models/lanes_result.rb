@@ -24,6 +24,8 @@ class LanesResult
 
   def on_points? = ending == :points
 
+  def by_absence? = ending == :absence && outcome != :draw
+
   def won? = outcome == :win
 
   def capsule = (@duel.capsule.to_sym if won? && @duel.capsule)

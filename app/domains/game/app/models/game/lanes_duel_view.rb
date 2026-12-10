@@ -1,6 +1,6 @@
 module Game
   class LanesDuelView < Data.define(:token, :stream_key, :state, :practice, :move_number, :role, :turn, :budget, :most_cards_a_turn,
-    :lane_places, :turn_count, :hand_size, :mine, :theirs, :lanes, :turns, :board, :committed, :other_ready, :deadline, :away_until, :ending, :outcome)
+    :lane_places, :turn_count, :hand_size, :mine, :theirs, :lanes, :turns, :board, :committed, :other_ready, :deadline, :away_until, :empty_turn_warning, :ending, :outcome)
     Face = Data.define(:index, :attack, :defence, :full_defence, :cost, :card, :reviews)
     # `pile` is the viewer's own cards left to draw, in title order so that it tells nothing of the draw order; empty for the other side.
     Side = Data.define(:role, :hand, :pile, :pile_count, :score, :cards_out)
@@ -37,6 +37,7 @@ module Game
         committed: (committed(own, role, face) if own.any?), other_ready:,
         deadline: (duel.move_deadline_at if active && !duel.practice?),
         away_until: (duel.clock.away_until(foe) unless other_ready),
+        empty_turn_warning: active && board.empty_turns.fetch(role).last == board.revealed_turns,
         ending: duel.ending&.to_sym, outcome: outcome(duel.result, role))
     end
 

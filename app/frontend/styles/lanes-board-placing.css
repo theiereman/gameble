@@ -168,6 +168,39 @@
   text-align: center;
 }
 
+/* ---- What the band says besides an error: a lost connection, then an empty turn, one at a time ---- */
+
+.lanes-score__link,
+.lanes-score__warning {
+  order: 2;
+  flex-basis: 100%;
+  font: var(--font-body-small);
+  text-align: center;
+}
+
+.lanes-score__lost {
+  color: var(--color-text-max);
+}
+
+.lanes-score__lost[hidden],
+.lanes-score__warning[hidden] {
+  display: none;
+}
+
+.lanes-score__left {
+  font: var(--font-number);
+}
+
+.lanes-score__warning {
+  color: var(--color-alert);
+}
+
+.lanes-score:has(.lanes-score__notice:not(:empty)) :is(.lanes-score__link, .lanes-score__warning),
+.lanes-score:has(.lanes-score__lost:not([hidden])) .lanes-score__warning,
+.lanes-board[data-staging] .lanes-score__warning {
+  display: none;
+}
+
 /* ---- The drag's line and reticle ---- */
 
 .lanes-reticle {

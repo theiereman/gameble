@@ -33,6 +33,10 @@
   overflow-wrap: anywhere;
 }
 
+.lanes-result__absence {
+  display: block;
+}
+
 .lanes-result__heading:focus-visible {
   outline: var(--focus-ring-width) solid var(--focus-ring-color);
   outline-offset: var(--focus-ring-offset);
