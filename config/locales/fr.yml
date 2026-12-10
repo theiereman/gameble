@@ -23,10 +23,10 @@ fr:
       body: "%{name} vous défie en duel différé."
       title: "Duel différé"
     duel_reminder:
-      body: "Votre tir contre %{name} doit être joué dans les 2 heures."
+      body: "Votre tour contre %{name} doit être joué dans les 2 heures."
       title: "Plus que deux heures"
-    duel_your_shot:
-      body: "%{name} a tiré. C'est à vous de jouer."
+    duel_your_turn:
+      body: "Votre tour contre %{name} vous attend."
       title: "À vous de jouer"
     invitation_sent:
       body: "%{name} veut devenir votre ami."
@@ -213,10 +213,10 @@ fr:
       see: "Voir"
       resume: "Reprendre"
       collect: "Récupérer"
-      duel_reminder: "Plus que deux heures pour répondre au tir de %{name}."
+      duel_reminder: "Plus que deux heures pour jouer votre tour contre %{name}."
       duel_resume: "Votre duel contre %{name} attend votre retour."
       duel_received: "%{name} vous défie en duel différé."
-      duel_your_shot: "%{name} a tiré. C'est à vous de jouer."
+      duel_your_turn: "C'est à vous de jouer contre %{name}."
       duel_lapsed: "Votre défi à %{name} a expiré : il n'a pas été lancé à temps."
       duel_ended: "Duel contre %{name} terminé : %{outcome}."
       duel_finished: "Duel contre %{name} terminé : %{outcome}, %{score} à %{other_score}."

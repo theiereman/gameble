@@ -22,7 +22,6 @@ app/domains/accounts:
     - test/controllers/duel_challenges_controller_test.rb
     - test/domains/game/export_of_shooting_duels_test.rb
     - test/models/duel_player_stream_test.rb
-    - test/models/duel_push_notice_test.rb
     - test/support/presences.rb
     - test/system/duel_counters_test.rb
 app/domains/catalog:
@@ -171,7 +170,6 @@ app/domains/game:
     violations:
     - privacy
     files:
-    - test/models/duel_player_stream_test.rb
     - test/models/duel_push_notice_test.rb
   "::Game::DuelRules":
     violations:
@@ -268,7 +266,6 @@ app/domains/game:
     - privacy
     files:
     - test/models/duel_player_stream_test.rb
-    - test/models/duel_push_notice_test.rb
     - test/system/duel_counters_test.rb
   "::Game::Trade":
     violations:

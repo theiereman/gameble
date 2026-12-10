@@ -15,27 +15,18 @@ class LanesDuelNoticesTest < ActiveSupport::TestCase
 
   def event(type, duel) = type.new(data: { duel_id: duel.id, challenger_id: @lea.id, opponent_id: @hugo.id })
 
-  test "a deferred lanes duel pushes nothing, from its challenge to a removal" do
-    duel = challenge_of(:lanes, deferred: true)
-    Game::AcceptChallenge.new.call(player: @hugo, token: duel.token, move_number: duel.move_number).value!
-    Game::LoseByRemoval.new.call(player: @hugo).value!
-    DuelPushNotice.removed(Struct.new(:endings).new(Game::DuelsEndedByRemoval.call(player_id: @hugo.id, since: 1.minute.ago)))
+  test "a turn refreshes the screens of a deferred lanes duel only, the placer's alone for a placement" do
+    deferred = duel_of(:lanes, deferred: true)
+    refreshed = ->(type, duel, **data) { PlayerStream.notices(type.new(data: { duel_id: duel.id, **data })).map { it[:player_id] } }
 
-    assert_empty pushed
-    DuelPushNotice::EVENTS.each { assert_empty DuelPushNotice.notices(event(it, duel)), it.name }
-  end
+    assert_equal [ @hugo.id ], refreshed.call(Game::DuelCardsPlaced, deferred, role: "opponent")
+    assert_equal [ @lea.id, @hugo.id ], refreshed.call(Game::DuelTurnRevealed, deferred)
+    assert_equal [ @lea.id, @hugo.id ], refreshed.call(Game::DuelTurnReminded, deferred)
 
-  test "a turn notice goes out for a shooting duel only, a challenge and a finish for a lanes duel too" do
-    shooting = duel_of(:shooting, deferred: true)
-    lanes = duel_of(:lanes, deferred: true)
-
-    PlayerStream::DUEL_TURN_EVENTS.each do |type|
-      assert_not_empty PlayerStream.notices(event(type, shooting)), type.name
-      assert_empty PlayerStream.notices(event(type, lanes)), type.name
-    end
-    [ Game::DuelChallengeSent, Game::DuelFinished ].each do |type|
-      assert_equal [ @lea.id, @hugo.id ], PlayerStream.notices(event(type, lanes)).map { it[:player_id] }, type.name
-    end
+    end_duel(deferred)
+    live = duel_of(:lanes)
+    PlayerStream::DUEL_TURN_EVENTS.each { assert_empty refreshed.call(it, live, role: "challenger"), it.name }
+    assert_empty DuelPushNotice.notices(event(Game::DuelTurnRevealed, live))
   end
 
   test "the seats' stream job broadcasts a shooting and a lanes duel, never a rounds one" do

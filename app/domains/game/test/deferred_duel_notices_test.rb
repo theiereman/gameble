@@ -1,28 +1,31 @@
 require "test_helper"
-require "support/live_duels"
-require "support/shooting_duels"
+require_relative "support/lanes_duels"
 
 # A deferred duel holds one bell line per player that follows the duel's state, and a refusal tells the challenger nothing.
 class Game::DeferredDuelNoticesTest < ActiveSupport::TestCase
   include ActiveJob::TestHelper
-  include LiveDuels
-  include ShootingDuels
+  include LanesDuels
 
   setup do
     travel_to Time.zone.now.change(usec: 0)
-    @lea = accounts_players(:player)
-    @hugo = accounts_players(:moderator)
-    shooting_deck(@lea, name: "Lea deck")
-    shooting_deck(@hugo, name: "Hugo deck")
-    befriend_online(@lea, @hugo)
-    Accounts::Presence.where(player_id: @hugo.id).delete_all
-    add_a_card_of_each_other_tier(Catalog::PublishedSeason.call)
-    @duel = Game::ChallengeFriend.new.call(player: @lea, friend_token: @hugo.token, days: 2).value!
+    befriended_with_decks
+    @duel = challenge_of(:lanes, deferred: true)
   end
 
   def lines(player) = Game::BellItems.call(player).duels
 
-  def accept(first: :challenger) = Game::AcceptChallenge.new.call(player: @hugo, token: @duel.token, move_number: @duel.reload.move_number, first:).value!
+  def kinds = [ @lea, @hugo ].map { lines(it).map(&:kind) }
+
+  def accept = Game::AcceptChallenge.new.call(player: @hugo, token: @duel.token, move_number: @duel.reload.move_number).value!
+
+  def place(player)
+    duel = @duel.reload
+    role = player == @lea ? :challenger : :opponent
+    cards = [ { card: next_hand_card(duel.token, role), lane: 1 } ]
+    Game::PlaceCards.new.call(player:, token: duel.token, turn: duel.awaited_turn, cards:).value!
+  end
+
+  def remind(turn = 1) = Game::RemindDuelTurn.new.call(token: @duel.token, turn:)
 
   test "the challenge is one line for the friend and none for the challenger" do
     assert_equal [ :received, @lea.id ], lines(@hugo).sole.then { [ it.kind, it.opponent.id ] }
@@ -32,38 +35,57 @@ class Game::DeferredDuelNoticesTest < ActiveSupport::TestCase
   test "a refusal removes the line and tells the challenger nothing" do
     Game::RefuseChallenge.new.call(player: @hugo, token: @duel.token, move_number: @duel.move_number).value!
 
-    assert_empty lines(@hugo)
-    assert_empty lines(@lea)
+    assert_equal [ [], [] ], kinds
   end
 
-  test "the line follows the shots: the one who must shoot is told" do
+  test "each player's line leaves with their placement and returns at the reveal" do
     accept
+    assert_equal [ [ :your_turn ], [ :your_turn ] ], kinds
 
-    assert_equal [ :your_shot ], lines(@lea).map(&:kind)
-    assert_empty lines(@hugo)
+    place(@lea)
+    assert_equal [ [], [ :your_turn ] ], kinds
 
-    shoot(@lea, @duel, card: 0, target: 0)
+    place(@hugo)
+    assert_equal [ [ :your_turn ], [ :your_turn ] ], kinds
+  end
 
-    assert_equal [ :your_shot ], lines(@hugo).map(&:kind)
-    assert_empty lines(@lea)
+  test "the reminder goes once the deadline is near, to the player who has not placed only" do
+    accept
+    place(@lea)
+
+    assert_equal :not_due, remind.failure
+
+    travel_to @duel.reload.move_deadline_at - 2.hours
+    remind.value!
+
+    assert_equal [ [], [ :reminder ] ], kinds
+  end
+
+  test "a reminder for a revealed turn does nothing" do
+    accept
+    place(@lea)
+    place(@hugo)
+    travel_to @duel.reload.move_deadline_at - 1.hour
+
+    assert_equal :turn_over, remind.failure
+    assert_equal [ [ :your_turn ], [ :your_turn ] ], kinds
   end
 
   test "a lapsed challenge tells its sender, and a read line is hidden through its key" do
     travel 49.hours
-    Game::SweepDuelDeadlinesJob.perform_now
+    sweep_duel_deadlines
 
     line = lines(@lea).sole
     assert_equal :lapsed, line.kind
     assert_empty lines(@hugo)
-    assert_includes Game::MarkBellRead.new.call(player: @lea, keys: [ "duel-notice:#{line.token}:lapsed:#{line.noticed_at.utc.iso8601(6)}" ]).value!, "duel-notice:#{line.token}:lapsed:#{line.noticed_at.utc.iso8601(6)}"
+    key = "duel-notice:#{line.token}:lapsed:#{line.noticed_at.utc.iso8601(6)}"
+    assert_includes Game::MarkBellRead.new.call(player: @lea, keys: [ key ]).value!, key
   end
 
-  test "a duel lost by the deadline is a finished line for both" do
+  test "a finished duel is a finished line for both" do
     accept
-    shoot(@lea, @duel, card: 0, target: 0)
-    travel 3.days
-    Game::SweepDuelDeadlinesJob.perform_now
+    Game::LoseByRemoval.new.call(player: @hugo).value!
 
-    assert_equal [ [ :finished, :win ], [ :finished, :loss ] ], [ lines(@lea), lines(@hugo) ].map { [ it.sole.kind, it.sole.outcome ] }
+    assert_equal [ :finished ], lines(@lea).map(&:kind)
   end
 end

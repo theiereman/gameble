@@ -3,7 +3,7 @@ module Game
     queue_as :duels
 
     def perform(token, stamp)
-      RemindDuelShot.new.call(token:, move_number: stamp)
+      RemindDuelTurn.new.call(token:, turn: stamp)
     end
   end
 end

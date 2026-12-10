@@ -6,7 +6,7 @@ module Game
     belongs_to :duel, class_name: "Game::Duel"
 
     def self.follow(duel, seats)
-      return if !duel.deferred? || duel.lanes?
+      return unless duel.deferred?
 
       wanted = wanted_kinds(duel, seats)
       now = Time.current
@@ -22,9 +22,16 @@ module Game
       end
     end
 
+    def self.leave(duel, seat)
+      where(player_id: seat.player_id, duel_id: duel.id).delete_all
+    end
+
     def self.remind(duel, seats)
-      seat = seats.fetch(duel.shooter.to_sym)
-      write(seat.player_id, duel, "reminder", Time.current)
+      now = Time.current
+      DeferredDuels.awaited_roles(duel).each do |role|
+        player_id = seats.fetch(role.to_sym).player_id
+        write(player_id, duel, "reminder", now) if player_id
+      end
     end
 
     def self.write(player_id, duel, kind, noticed_at)
@@ -35,7 +42,7 @@ module Game
     def self.wanted_kinds(duel, seats)
       case duel.state
       when "challenged" then seats[:opponent].status == "invited" ? { "opponent" => "received" } : {}
-      when "active" then { duel.shooter => "your_shot" }
+      when "active" then duel.lanes? ? DeferredDuels.awaited_roles(duel).index_with("your_turn") : {}
       when "lapsed" then { "challenger" => "lapsed" }
       when "finished" then { "challenger" => "finished", "opponent" => "finished" }
       else {}

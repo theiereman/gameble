@@ -18,7 +18,7 @@ module PlayerStream
   }.freeze
   DUEL_KINDS_BY_ENDING = { finished: "finished", lapsed: "lapsed", cancelled: "cancelled" }.freeze
   DUEL_EVENTS = DUEL_KINDS.keys.freeze
-  DUEL_TURN_EVENTS = [ Game::DuelShotPlayed, Game::DuelShotReminded ].freeze
+  DUEL_TURN_EVENTS = [ Game::DuelCardsPlaced, Game::DuelTurnRevealed, Game::DuelTurnReminded ].freeze
   EVENTS = (TRADE_EVENTS + SEEN_EVENTS + INVITATION_EVENTS + FRIENDSHIP_EVENTS +
     [ Game::AchievementUnlocked, Game::AchievementClaimed, Game::CardBackUnlocked, Game::DailyBonusCollected ] + BALANCE_EVENTS + MARKET_EVENTS +
     DUEL_EVENTS + DUEL_TURN_EVENTS).freeze
@@ -136,10 +136,18 @@ module PlayerStream
 
     def turn_notices(event)
       duel = duel_of(event.data)
-      return [] unless duel&.deferred? && duel.shooting?
+      return [] unless duel&.deferred? && duel.lanes?
 
-      roles = event.is_a?(Game::DuelShotReminded) ? [ duel.shooter ] : %w[challenger opponent]
-      event.data.values_at(*roles.map { :"#{it}_id" }).compact.map { duels_notice(it) }
+      roles = turn_roles(duel, event)
+      duel.seats.filter_map { duels_notice(it.player_id) if it.player_id && roles.include?(it.role) }
+    end
+
+    def turn_roles(duel, event)
+      case event
+      when Game::DuelCardsPlaced then [ event.data[:role] ]
+      when Game::DuelTurnReminded then Game::DeferredDuels.awaited_roles(duel)
+      else %w[challenger opponent]
+      end
     end
 
     def capsule_notices(data)

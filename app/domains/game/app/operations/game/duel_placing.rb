@@ -26,6 +26,7 @@ module Game
       return reveal(duel, seats) if placement_of(duel, turn, DuelRules.for(duel.rules_version).other(role)).any?
 
       duel.update!(move_number: next_move(duel))
+      DuelNotice.leave(duel, seats.fetch(role))
       extend_first_turn(duel, seats) if duel.deferred? && duel.revealed_turns.zero?
       publish(DuelCardsPlaced.new(data: { duel_id: duel.id, role: role.to_s, turn: }), stream_name: Operation.stream_name(seats.fetch(role).player_id))
     end

@@ -22,10 +22,10 @@ en:
       body: "%{name} challenges you to a deferred duel."
       title: "Deferred duel"
     duel_reminder:
-      body: "Your shot against %{name} must be played within 2 hours."
+      body: "Your turn against %{name} ends within 2 hours."
       title: "Two hours left"
-    duel_your_shot:
-      body: "%{name} has shot. It is your turn."
+    duel_your_turn:
+      body: "Your turn against %{name} is waiting."
       title: "Your turn"
     invitation_sent:
       body: "%{name} wants to be your friend."
@@ -5870,9 +5870,9 @@ en:
         loss: defeat
         win: victory
       duel_received: "%{name} challenges you to a deferred duel."
-      duel_reminder: "Two hours left to answer %{name}'s shot."
+      duel_reminder: "Two hours left to play your turn against %{name}."
       duel_resume: "Your duel against %{name} awaits your return."
-      duel_your_shot: "%{name} has shot. It is your turn."
+      duel_your_turn: "It is your turn against %{name}."
       empty: Nothing new for now.
       invitation: "%{name} invites you to be friends."
       label:

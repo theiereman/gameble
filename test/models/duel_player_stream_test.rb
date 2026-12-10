@@ -26,17 +26,6 @@ class DuelPlayerStreamTest < ActiveSupport::TestCase
 
   def shoot_first = shoot(@lea, @duel, card: 0, target: 0).value!
 
-  test "a deferred shot pushes the duels topic to both players" do
-    assert_enqueued_with(job: PlayerStreamJob, args: [ duels_for(@lea, @hugo) ]) { shoot_first }
-  end
-
-  test "the deferred reminder pushes the duels topic to the shooter alone" do
-    shoot_first
-    travel 2.days - 1.hour
-
-    assert_enqueued_with(job: PlayerStreamJob, args: [ duels_for(@hugo) ]) { Game::DuelReminderJob.perform_now(@duel.token, @duel.reload.move_number) }
-  end
-
   test "a deadline missed, settled by the job, ends the duel for both and refreshes the winner's capsule counters" do
     shoot_first
     travel 3.days

@@ -70,7 +70,7 @@ class Game::DuelRulesEntryTest < ActiveSupport::TestCase
         Game::Shoot.new.call(player: @lea, token: duel.token, move_number: duel.move_number, card: 0, target: 0),
         Game::PassOverdueTurn.new.call(token: duel.token, move_number: duel.move_number),
         Game::ForfeitByAbsence.new.call(token: duel.token, move_number: duel.move_number),
-        Game::RemindDuelShot.new.call(token: duel.token, move_number: duel.move_number)
+        Game::RemindDuelTurn.new.call(token: duel.token, turn: duel.awaited_turn)
       ].map(&:failure)
     end
   end

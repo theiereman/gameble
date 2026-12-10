@@ -1,5 +1,5 @@
 module DuelPushNotice
-  EVENTS = [ Game::DuelChallengeSent, Game::DuelChallengeAccepted, Game::DuelShotPlayed, Game::DuelShotReminded,
+  EVENTS = [ Game::DuelChallengeSent, Game::DuelChallengeAccepted, Game::DuelTurnRevealed, Game::DuelTurnReminded,
     Game::DuelChallengeLapsed, Game::DuelFinished ].freeze
 
   class << self
@@ -13,14 +13,14 @@ module DuelPushNotice
 
     def notices(event)
       duel = Game::DuelsById.call([ event.data[:duel_id] ]).first
-      return [] unless duel&.deferred? && !duel.lanes?
+      return [] unless duel&.deferred?
 
       seats = duel.seats.index_by(&:role)
       case event
       when Game::DuelChallengeSent then to(seats, "opponent", "duel_received")
       when Game::DuelChallengeAccepted then to(seats, "challenger", "duel_accepted")
-      when Game::DuelShotPlayed then to(seats, duel.shooter, "duel_your_shot")
-      when Game::DuelShotReminded then to(seats, duel.shooter, "duel_reminder")
+      when Game::DuelTurnRevealed then seats.keys.flat_map { to(seats, it, "duel_your_turn") }
+      when Game::DuelTurnReminded then Game::DeferredDuels.awaited_roles(duel).flat_map { to(seats, it, "duel_reminder") }
       when Game::DuelChallengeLapsed then to(seats, "challenger", "duel_lapsed")
       when Game::DuelFinished then seats.keys.flat_map { to(seats, it, "duel_finished") }
       end
@@ -30,7 +30,7 @@ module DuelPushNotice
 
     def ending_notices(ending)
       duel = Game::DuelsById.call([ ending.duel_id ]).first
-      return [] unless duel&.deferred? && !duel.lanes?
+      return [] unless duel&.deferred?
 
       case ending.kind
       when :lapsed then pushes(ending.challenger_id, ending.opponent_id, "duel_lapsed")

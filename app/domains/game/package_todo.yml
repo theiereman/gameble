@@ -23,7 +23,6 @@ app/domains/accounts:
     violations:
     - privacy
     files:
-    - app/domains/game/test/deferred_duel_notices_test.rb
     - app/domains/game/test/deferred_duel_test.rb
 app/domains/catalog:
   "::Catalog::CardSeason":

@@ -64,16 +64,6 @@ class Game::DuelKindsTest < ActiveSupport::TestCase
     assert_equal 1, Game::DuelInProgress.badge(@lea)
   end
 
-  test "a deferred lanes duel writes no bell notice at any state" do
-    duel = challenge_of(:lanes, deferred: true)
-    assert_empty Game::DuelNotice.where(duel_id: duel.id)
-
-    Game::AcceptChallenge.new.call(player: @hugo, token: duel.token, move_number: duel.move_number).value!
-    Game::LoseByRemoval.new.call(player: @hugo)
-
-    assert_empty Game::DuelNotice.where(duel_id: duel.id)
-  end
-
   test "the bell line of a finished live duel gives the scores its kind keeps, own first" do
     { rounds: [ 6, 4 ], shooting: [ nil, nil ], lanes: [ 6, 4 ] }.each do |kind, scores|
       duel = end_duel(duel_of(kind))
@@ -118,7 +108,7 @@ class Game::DuelKindsTest < ActiveSupport::TestCase
       Game::NoteDuelPresence.new.call(stream_key: seat.stream_key)
       before = duel.reload.attributes
 
-      Game::RemindDuelShot.new.call(token: duel.token, move_number: duel.move_number)
+      Game::RemindDuelTurn.new.call(token: duel.token, turn: duel.move_number)
       Game::DuelBotJob.perform_now(duel.token, duel.move_number)
       unless kind == :lanes
         travel 5.minutes
