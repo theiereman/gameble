@@ -176,12 +176,6 @@
   summary: In an open filter sheet, CLEAR ALL sits behind the modal, and the sheet has no done or per-group clear button; it closes only by its ✕, its scrim or a drag.
   evidence: `_filter_row.html.erb` puts each group, then its status line, in the sheet; the form's clear link stays below the pastille row. A done button or a per-group clear is a UX choice for the author.
 
-## Deferred from: build of story-a-trade-updated-since-you-last-looked-plan (2026-11-03)
-
-- source_plan: `_bmad-output/initiative-gameble/epic-phone-first-web/story-a-trade-updated-since-you-last-looked-plan.md`
-  summary: The player data export does not list the trade-seen markers.
-  evidence: `Game::ExportOf` exports feed reactions and the daily claims; `game_trade_views` rows hold only a timestamp per trade and the deletion dialog names them, so the export was left unchanged.
-
 ## Deferred from: code review of story-a-header-that-fits-on-a-phone-plan (2026-11-04)
 
 - iOS rubber-band scroll at the page bottom may reveal the header, the header stays pinned after keyboard focus, and toasts sit at the header offset while it is hidden. Settle on a real iPhone.
@@ -237,7 +231,6 @@
 
 ## Deferred from: code review of story-a-trade-updated-since-you-last-looked-plan (2026-11-04)
 
-- The trade seen marker is missing from the player data export while the deletion text lists it — deferred: add it to the export or say so on the privacy page
 - A reconnecting trade-seen controller posts again and each post publishes an event; a failed post is ignored — deferred: low until noticed, publish only when the marker changes
 - An answer older than seven days leaves the bell unseen, against the commit title — deferred: the window is the plan's decision, confirm with the author
 - The trade_id foreign key has no index of its own — deferred: add with the next migration touching the table

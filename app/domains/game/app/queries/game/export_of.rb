@@ -16,7 +16,7 @@ module Game
     BackUnlock = Data.define(:back, :unlocked_at)
     CardBackChoice = Data.define(:active, :active_season, :unlocks)
     Line = Data.define(:card_season_id, :quantity)
-    TradeRow = Data.define(:status, :proposed_at, :closed_at, :offered)
+    TradeRow = Data.define(:status, :proposed_at, :closed_at, :last_opened_at, :offered)
     Invitations = Data.define(:received, :sent)
     CustomSetRow = Data.define(:token, :name, :kind, :created_at, :card_ids)
     LibraryRow = Data.define(:token, :created_at, :synced_at, :library_private_since, :card_ids)
@@ -153,12 +153,13 @@ module Game
     def self.trades(player, now)
       trades = Trade.where(proposer_id: player.id).or(Trade.where(recipient_id: player.id)).order(:proposed_at, :id).to_a
       items = TradeItem.where(trade_id: trades.map(&:id)).order(:card_season_id).group_by(&:trade_id)
+      opened_at = TradeView.where(player_id: player.id).pluck(:trade_id, :seen_at).to_h
       trades.map do |trade|
         side = trade.proposer_id == player.id ? "offer" : "request"
         offered = items.fetch(trade.id, []).select { it.side == side }
           .map { Line.new(card_season_id: it.card_season_id, quantity: it.quantity) }
         status = trade.open? && trade.expired?(now) ? "expired" : trade.status
-        TradeRow.new(status:, proposed_at: trade.proposed_at, closed_at: trade.closed_at, offered:)
+        TradeRow.new(status:, proposed_at: trade.proposed_at, closed_at: trade.closed_at, last_opened_at: opened_at[trade.id], offered:)
       end
     end
 

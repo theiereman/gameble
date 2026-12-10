@@ -117,7 +117,16 @@ class Game::ExportOfTest < ActiveSupport::TestCase
     assert_equal [ "accepted", [ [ @common, 2 ] ] ], [ accepted.status, accepted.offered.map { [ it.card_season_id, it.quantity ] } ]
     assert_not_nil accepted.closed_at
     assert_equal [ "open", nil, [ [ @portal, 1 ] ] ], [ open.status, open.closed_at, open.offered.map { [ it.card_season_id, it.quantity ] } ]
-    assert_equal [ :status, :proposed_at, :closed_at, :offered ], open.to_h.keys
+    assert_equal [ :status, :proposed_at, :closed_at, :last_opened_at, :offered ], open.to_h.keys
+  end
+
+  test "a trade gives when the player last opened it, never when the other side did" do
+    conclude_trade(@friend, @player, offer: { @rare => 1 }, request: { @common => 1 })
+    trade = Game::Trade.sole
+    Game::TradeView.create!(player_id: @player.id, trade_id: trade.id, seen_at: Time.utc(2026, 10, 6))
+    Game::TradeView.create!(player_id: @friend.id, trade_id: trade.id, seen_at: Time.utc(2026, 10, 7))
+
+    assert_equal [ Time.utc(2026, 10, 6) ], Game::ExportOf.call(@player).trades.map(&:last_opened_at)
   end
 
   test "an open trade past its expiry reads as expired" do
