@@ -57,6 +57,12 @@
   margin-bottom: var(--space-3);
 }
 
+.lanes-opponent__note {
+  margin-bottom: var(--space-3);
+  color: var(--color-muted);
+  font: var(--font-body-small);
+}
+
 .lanes-opponent__cards {
   display: flex;
   flex-direction: column;

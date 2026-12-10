@@ -28,6 +28,9 @@
     <%= render "duels/lanes/score_track", lead: (result.score - result.opponent_score).clamp(0, LanesBoard::SCORE_SEGMENTS),
           trail: (result.opponent_score - result.score).clamp(0, LanesBoard::SCORE_SEGMENTS), targets: false %>
   </div>
+  <% if result.practice %>
+    <p class="lanes-result__note"><%= t("duels.lanes.result.practice") %></p>
+  <% end %>
   <% if result.pot %><%= render "duels/lanes/pot", pot: result.pot %><% end %>
   <% if result.capsule %>
     <%= render "duels/capsule", capsule: result.capsule %>

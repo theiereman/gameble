@@ -766,6 +766,38 @@ class LanesDuelPagesTest < ActionDispatch::IntegrationTest
     assert_no_draw_order(response.body, duel)
   end
 
+  def practice_duel = Game::StartPracticeDuel.new.call(player: @lea).value!
+
+  test "a practice board is the live one with no clock and says where the bot's deck comes from" do
+    duel = practice_duel
+
+    open_board(@lea, duel)
+
+    assert_select "h1", "Duel against Bot"
+    assert_select ".lanes-opponent__note", "Deck drawn from the catalog"
+    assert_select ".lanes-clock", 0
+    assert_select ".lanes-lane", 3
+    visit_as(@lea, duel_path(token: duel.token, locale: :fr))
+    assert_select ".lanes-opponent__note", "Deck tiré du catalogue"
+  end
+
+  test "a finished practice duel says it counts for nothing, with no capsule, record or rematch" do
+    duel = practice_duel
+    1.upto(4) do |turn|
+      Game::PlaceBotCards.new.call(token: duel.token, turn:).value!
+      card = next_hand_card(duel.token)
+      Game::PlaceCards.new.call(player: @lea, token: duel.token, turn:, cards: [ { card:, lane: turn.clamp(1, 3) } ]).value!
+    end
+    Game::SeeDuelTurns.new.call(player: @lea, token: duel.token, turn: 4).value!
+
+    open_board(@lea, duel)
+
+    assert_select ".lanes-result__note", "Practice: counts for nothing."
+    assert_select ".lanes-result .duel-capsule__link, .lanes-result__record, .lanes-result__rematch", 0
+    assert_equal Game::DuelRecord::NONE, Game::DuelRecord.call(@lea)
+    assert_empty Game::RecentDuels.call(@lea)
+  end
+
   def revealed
     duel = started
     play_lanes_turn(duel, challenger: [ [ 0, 1 ], [ 1, 2 ] ], opponent: [ [ 0, 1 ], [ 1, 3 ] ])

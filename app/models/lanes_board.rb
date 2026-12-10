@@ -7,7 +7,7 @@ class LanesBoard
 
   JournalRow = Data.define(:number, :mine, :theirs, :mine_points, :theirs_points)
 
-  delegate :token, :turn, :turn_count, :budget, :most_cards_a_turn, :lane_places, :lanes, :stream_key, :move_number, :other_ready, to: :view
+  delegate :token, :turn, :turn_count, :budget, :most_cards_a_turn, :lane_places, :lanes, :stream_key, :move_number, :other_ready, :practice, to: :view
 
   def initialize(duel, seat, locale:)
     @duel = duel

@@ -5064,6 +5064,7 @@ fr:
         turn: "T%{number}"
         you: "VOUS"
       opponent:
+        deck_drawn: Deck tiré du catalogue
         title: "Main de %{name}"
       board:
         ready: PRÊT
@@ -5109,6 +5110,7 @@ fr:
           quantity: "× %{number}"
           returned: "Mises rendues"
           won: "POT GAGNÉ"
+        practice: "Entraînement : ne compte pour rien."
         rematch: "REJOUER"
         rematch_name: "Rejouer contre %{name}"
         score_after: "%{mine} – %{theirs}"

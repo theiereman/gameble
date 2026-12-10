@@ -28,6 +28,9 @@
   <% unless over %>
     <%= render PanelComponent.new(tag: :section, padding: :compact, class: "lanes-opponent", aria: { labelledby: "lanes-opponent-title" }) do %>
       <h2 id="lanes-opponent-title" class="lanes-opponent__title kicker"><%= t("duels.lanes.opponent.title", name:) %></h2>
+      <% if board.practice %>
+        <p class="lanes-opponent__note"><%= t("duels.lanes.opponent.deck_drawn") %></p>
+      <% end %>
       <%= render "duels/lanes/opponent_cards", hand: board.opponent_hand %>
     <% end %>
     <div class="lanes-board__main">

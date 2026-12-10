@@ -1,0 +1,39 @@
+module Game
+  # How a seat's placement of a turn is checked, written and closed, whoever places: a player or the practice bot.
+  module DuelPlacing
+    include DuelTurnSteps
+
+    private
+
+    def placement_of(duel, turn, role) = duel.placements.select { it.turn == turn && it.role == role.to_s }
+
+    def awaiting(duel, turn)
+      return Failure(:superseded) unless duel.current_rules?
+
+      duel.state == "active" && turn == duel.revealed_turns + 1 ? Success() : Failure(:turn_over)
+    end
+
+    def placeable(duel, role, cards)
+      rules = DuelRules.for(duel.rules_version)
+      board = duel.revealed_board
+      hand = rules.hand(board, role, duel.draw_order(role))
+      refusal = rules.refusal(board, hand, role, cards.map { rules::Placement.new(card: it[:card], lane: it[:lane]) })
+      refusal ? Failure(refusal) : Success()
+    end
+
+    def place_turn(duel, seats, turn, role, cards)
+      write_placement(duel, turn, role, cards)
+      return reveal(duel, seats) if placement_of(duel, turn, DuelRules.for(duel.rules_version).other(role)).any?
+
+      duel.update!(move_number: next_move(duel))
+      publish(DuelCardsPlaced.new(data: { duel_id: duel.id, role: role.to_s, turn: }), stream_name: Operation.stream_name(seats.fetch(role).player_id))
+    end
+
+    def write_placement(duel, turn, role, cards)
+      (cards.presence || [ { card: nil, lane: nil } ]).each.with_index(1) do |placed, position|
+        DuelPlacement.create!(duel:, turn:, role: role.to_s, position:, card_index: placed[:card], lane: placed[:lane])
+      end
+      duel.placements.reload
+    end
+  end
+end

@@ -88,6 +88,17 @@ module LanesDuels
     Game::Duel.find(duel.id)
   end
 
+  def next_hand_card(token, role = :challenger)
+    duel = Game::DuelByToken.call(token)
+    Game::DuelRules.for(duel.rules_version).hand(duel.revealed_board, role, duel.draw_order(role)).first
+  end
+
+  def perform_the_bot = perform_enqueued_jobs(only: Game::DuelBotJob)
+
+  def practice_duel_state = Game::Duel.practice.sole.state
+
+  def duel_capsules_granted = Game::Pack.where(kind: "duel").count
+
   def assert_no_draw_order(text, duel)
     assert_no_match(/draw_?order/i, text)
     %i[challenger opponent].map { duel.reload.draw_order(it) }.reject(&:empty?).each do |order|

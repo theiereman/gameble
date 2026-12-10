@@ -7,7 +7,7 @@ class LanesResult
 
   attr_reader :opponent
 
-  delegate :outcome, :ending, :token, to: :view
+  delegate :outcome, :ending, :token, :practice, to: :view
 
   def initialize(duel, seat, view:, opponent:, journal:, locale:)
     @duel = duel

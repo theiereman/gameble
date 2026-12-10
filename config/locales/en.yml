@@ -2262,6 +2262,7 @@ en:
         turn: "T%{number}"
         you: YOU
       opponent:
+        deck_drawn: Deck drawn from the catalog
         title: "%{name}'s hand"
       board:
         ready: READY
@@ -2307,6 +2308,7 @@ en:
           quantity: "× %{number}"
           returned: Stakes returned
           won: POT WON
+        practice: "Practice: counts for nothing."
         rematch: REMATCH
         rematch_name: "Rematch %{name}"
         score_after: "%{mine} – %{theirs}"

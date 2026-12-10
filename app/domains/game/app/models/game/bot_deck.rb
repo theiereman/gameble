@@ -31,6 +31,6 @@ module Game
       rows.shuffle(random:).uniq { it[1] }.first(POOL).map { Candidate.new(card_season_id: it[0], attack: it[2], defence: it[3]) }
     end
 
-    private_class_method :pick, :candidates
+    private_class_method :candidates
   end
 end
