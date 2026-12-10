@@ -1,0 +1,19 @@
+<section class="invite-panel__add" aria-labelledby="friend-add-label">
+    <p class="friends__label" id="friend-add-label">Add a friend</p>
+    <div data-controller="friend-search" data-friend-search-frame-value="friend-search-results" data-action="turbo:frame-load@document-&gt;friend-search#loaded">
+      <form class="invite-panel__form" data-friend-search-target="form" data-turbo-frame="friend-search-results" data-action="input-&gt;friend-search#typed compositionend-&gt;friend-search#typed keydown-&gt;friend-search#escape submit-&gt;friend-search#submitted" role="search" action="/en/friends/search" accept-charset="UTF-8" method="get">
+        <label class="visually-hidden" for="friend-search-field">Search for a player by name</label>
+        <input type="search" name="q" id="friend-search-field" value="" class="friends__input invite-panel__search" autocomplete="off" spellcheck="false" maxlength="64" placeholder="Search a name" data-friend-search-target="field">
+        <noscript><input type="submit" value="Search" class="button button--secondary button--small" data-disable-with="Search"></noscript>
+</form>      <p class="visually-hidden" role="status" data-friend-search-target="status"></p>
+      <turbo-frame class="invite-panel__results" id="friend-search-results" target="_top"></turbo-frame>
+    </div>
+
+    <p class="invite-panel__or"><span>or with their friend code</span></p>
+    <form class="invite-panel__form" data-turbo="false" action="/en/friends/invitations" accept-charset="UTF-8" method="post">
+      <label class="visually-hidden" for="code">Friend code</label>
+      <input class="friends__input invite-panel__code-field" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD-1234" aria-describedby="invite-message" data-controller="friend-code-field" data-action="input-&gt;friend-code-field#format" size="9" type="text" name="code" id="code">
+      <button type="submit" class="button button--primary button--small">Add</button>
+
+</form>    <p id="invite-message" role="status" class="friends__message invite-panel__message"></p>
+  </section>
