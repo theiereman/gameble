@@ -1,8 +1,8 @@
 require "test_helper"
-require "support/singleton_stub"
-require "support/market"
-require "support/market_auctions"
-require "support/market_bidding"
+require_relative "../../support/singleton_stub"
+require_relative "../../support/market"
+require_relative "../../support/market_auctions"
+require_relative "../../support/market_bidding"
 
 class Game::Market::PlaceOrderTest < ActiveSupport::TestCase
   include ActiveJob::TestHelper

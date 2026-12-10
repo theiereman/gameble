@@ -1,5 +1,5 @@
 require "test_helper"
-require "support/game_packs"
+require_relative "../../support/game_packs"
 
 class Game::GrantMilestoneBacksTest < ActiveSupport::TestCase
   include ActiveJob::TestHelper

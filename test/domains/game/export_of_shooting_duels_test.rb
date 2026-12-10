@@ -1,6 +1,6 @@
 require "test_helper"
-require "support/live_duels"
-require "support/shooting_duels"
+require_relative "../../support/live_duels"
+require_relative "../../support/shooting_duels"
 
 # The data export lists a finished shooting duel with every shot and stake, the opponent unnamed, and a duel in progress as the
 # player's own view of it.

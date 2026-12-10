@@ -1,7 +1,7 @@
 require "test_helper"
-require "support/market"
-require "support/market_auctions"
-require "support/market_bidding"
+require_relative "../../support/market"
+require_relative "../../support/market_auctions"
+require_relative "../../support/market_bidding"
 
 class Game::Market::CancelOrderTest < ActiveSupport::TestCase
   include ActiveJob::TestHelper

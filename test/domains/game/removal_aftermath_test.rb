@@ -1,8 +1,8 @@
 require "test_helper"
-require "support/live_duels"
-require "support/shooting_duels"
-require "support/holdings"
-require "support/singleton_stub"
+require_relative "../../support/live_duels"
+require_relative "../../support/shooting_duels"
+require_relative "../../support/holdings"
+require_relative "../../support/singleton_stub"
 
 # A ban, a deletion or a switch to private ends duels through steps that publish nothing: each subscriber of the
 # duel events does its part once, on the outer event, from the rows those steps left.

@@ -1,6 +1,6 @@
 require "test_helper"
-require "support/game_packs"
-require "support/feed_reactions"
+require_relative "../../support/game_packs"
+require_relative "../../support/feed_reactions"
 
 # The bell's lines, from current state: the friend requests received, the
 # trades waiting on the player, the daily capsule while collectable, and the

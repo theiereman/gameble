@@ -1,5 +1,5 @@
 require "test_helper"
-require "support/singleton_stub"
+require_relative "../../support/singleton_stub"
 
 class Accounts::PushDevicesTest < ActiveSupport::TestCase
   include SingletonStub

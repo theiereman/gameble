@@ -1,5 +1,5 @@
 require "test_helper"
-require "support/custom_sets"
+require_relative "../../support/custom_sets"
 
 class Accounts::SetSteamLibrarySyncTest < ActiveSupport::TestCase
   include CustomSets

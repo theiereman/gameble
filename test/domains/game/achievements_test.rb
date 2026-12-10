@@ -1,8 +1,8 @@
 require "test_helper"
-require "support/market_core_handlers"
-require "support/game_packs"
-require "support/rake_tasks"
-require "support/holdings"
+require_relative "../../support/market_core_handlers"
+require_relative "../../support/game_packs"
+require_relative "../../support/rake_tasks"
+require_relative "../../support/holdings"
 
 class Game::AchievementsTest < ActiveSupport::TestCase
   include MarketCoreHandlers

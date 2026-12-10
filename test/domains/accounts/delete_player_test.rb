@@ -1,8 +1,8 @@
 require "test_helper"
-require "support/game_packs"
-require "support/game_trades"
-require "support/custom_sets"
-require "support/feed_reactions"
+require_relative "../../support/game_packs"
+require_relative "../../support/game_trades"
+require_relative "../../support/custom_sets"
+require_relative "../../support/feed_reactions"
 
 # Accounts::DeletePlayer and the Game handler it triggers
 # (Game::Handlers::PlayerDeleted, Game::ReleasePlayer): the record stays,

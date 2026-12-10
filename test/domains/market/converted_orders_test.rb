@@ -1,6 +1,6 @@
 require "test_helper"
-require "support/market"
-require "support/market_listings"
+require_relative "../../support/market"
+require_relative "../../support/market_listings"
 
 # An event stored before an opening converted orders carries no converted key; every reader of it reads none.
 class Game::Market::ConvertedOrdersTest < ActiveSupport::TestCase

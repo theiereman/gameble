@@ -1,5 +1,5 @@
 require "test_helper"
-require "support/lock_races"
+require_relative "../../support/lock_races"
 
 # A ban against a trade acceptance between the banned player and a friend,
 # and against an invitation to or from the banned player.

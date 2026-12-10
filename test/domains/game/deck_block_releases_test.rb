@@ -1,7 +1,7 @@
 require "test_helper"
-require "support/decks"
-require "support/market"
-require "support/market_auctions"
+require_relative "../../support/decks"
+require_relative "../../support/market"
+require_relative "../../support/market_auctions"
 
 # A deck reserves nothing: a trade or a listing reserves and releases its own copies, and the deck keeps its card
 # whether the trade is declined, cancelled, expired or dropped as its proposer goes private, and whether the listing is

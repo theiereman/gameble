@@ -1,10 +1,10 @@
 require "test_helper"
-require "support/market_core_handlers"
-require "support/singleton_stub"
-require "support/holdings"
-require "support/market"
-require "support/market_listings"
-require "support/market_auctions"
+require_relative "../../support/market_core_handlers"
+require_relative "../../support/singleton_stub"
+require_relative "../../support/holdings"
+require_relative "../../support/market"
+require_relative "../../support/market_listings"
+require_relative "../../support/market_auctions"
 
 class Game::Market::CloseAuctionEventsTest < ActiveSupport::TestCase
   include MarketCoreHandlers

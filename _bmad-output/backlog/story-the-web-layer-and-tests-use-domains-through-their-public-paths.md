@@ -38,14 +38,12 @@ Counted as constant and file pairs, `app/` went from 153 entries to 40, the whol
 
 ## Done: domain tests live in their packages (option 3, chosen by the author)
 
-Each domain's tests are in `app/domains/<domain>/test`, the job, model and rake task tests of a domain's internals included, so they may use that domain's internals. `bin/rails` sets `DEFAULT_TEST` so that `bin/rails test`, `bin/ci` and CI run them with `test/`. Nothing is excluded from packwerk and no public path was widened.
+A domain's tests are in `app/domains/<domain>/test`, the job, model and rake task tests of its internals included, so they may use those internals. A test that reaches a domain its package does not depend on, or the web layer, is an integration test and stays in `test/domains/<domain>`. `bin/rails` sets `DEFAULT_TEST` so that `bin/rails test`, `bin/ci` and CI run both. Nothing is excluded from packwerk, no `package.yml` changed and no dependency violation is recorded.
 
-Across all `package_todo.yml` files the entries went from 2333 to 1318.
-
-51 of the 1318 are newly recorded: a domain's test that sets up its case through a domain it does not depend on, or through the web layer (an Accounts test calling Game operations, a Game test asserting on `PlayerStreamJob`). The root package could do that freely; a package cannot.
+Across all `package_todo.yml` files the entries went from 2333 to 1379.
 
 ## Remaining in the tests
 
-- 372 entries from domain tests: other domains' internals, and the 51 above.
-- 473 from `test/controllers`, 126 from `test/system`, 107 from `test/support`, about 80 from the other folders of `test/`.
+- 227 entries from the tests inside the packages: other domains' internals.
+- 206 from `test/domains` (30 integration tests), 473 from `test/controllers`, 126 from `test/system`, 107 from `test/support`, about 80 from the other folders of `test/`.
 - Going further means publishing test builders per domain and converting tests over time (option 4).

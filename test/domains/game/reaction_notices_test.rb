@@ -1,6 +1,6 @@
 require "test_helper"
-require "support/feed_reactions"
-require "support/game_trades"
+require_relative "../../support/feed_reactions"
+require_relative "../../support/game_trades"
 
 # The first reaction of each player to someone else's feed entry, recorded once and kept when withdrawn,
 # and the owners told only when a new player reacts.

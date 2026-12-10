@@ -1,8 +1,8 @@
 require "test_helper"
-require "support/game_packs"
-require "support/game_trades"
-require "support/game_sets"
-require "support/catalog_seeds"
+require_relative "../../support/game_packs"
+require_relative "../../support/game_trades"
+require_relative "../../support/game_sets"
+require_relative "../../support/catalog_seeds"
 
 class Game::FeedTest < ActiveSupport::TestCase
   include GamePacks

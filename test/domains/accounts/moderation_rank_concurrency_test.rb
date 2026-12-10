@@ -1,5 +1,5 @@
 require "test_helper"
-require "support/lock_races"
+require_relative "../../support/lock_races"
 
 # The rank rule and the reports under the player's lock: a promotion that
 # commits while a ban or a dismissal waits makes it refuse, as does a

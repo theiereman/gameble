@@ -1,6 +1,6 @@
 require "test_helper"
-require "support/market_core_handlers"
-require "support/singleton_stub"
+require_relative "../../../support/market_core_handlers"
+require_relative "../../../support/singleton_stub"
 
 class Game::Handlers::MetricsTest < ActiveSupport::TestCase
   include MarketCoreHandlers

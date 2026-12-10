@@ -1,6 +1,6 @@
 require "test_helper"
-require "support/live_duels"
-require "support/shooting_duels"
+require_relative "../../support/live_duels"
+require_relative "../../support/shooting_duels"
 
 # A live challenge between friends: sent, accepted, refused in silence, cancelled and lapsed under the shooting rules.
 class Game::ChallengeOperationsTest < ActiveSupport::TestCase

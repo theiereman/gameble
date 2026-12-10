@@ -1,7 +1,7 @@
 require "test_helper"
-require "support/live_duels"
-require "support/shooting_duels"
-require "support/holdings"
+require_relative "../../support/live_duels"
+require_relative "../../support/shooting_duels"
+require_relative "../../support/holdings"
 
 # A received trade proposal played as a deferred duel: proposed by the receiver, accepted or refused by the proposer, settled at its end.
 class Game::TradeDuelTest < ActiveSupport::TestCase

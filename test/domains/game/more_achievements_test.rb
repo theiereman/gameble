@@ -1,10 +1,10 @@
 require "test_helper"
-require "support/market_core_handlers"
-require "support/custom_sets"
-require "support/feed_reactions"
-require "support/game_packs"
-require "support/game_sets"
-require "support/holdings"
+require_relative "../../support/market_core_handlers"
+require_relative "../../support/custom_sets"
+require_relative "../../support/feed_reactions"
+require_relative "../../support/game_packs"
+require_relative "../../support/game_sets"
+require_relative "../../support/holdings"
 
 class Game::MoreAchievementsTest < ActiveSupport::TestCase
   include MarketCoreHandlers

@@ -1,5 +1,5 @@
 require "test_helper"
-require "support/live_duels"
+require_relative "../../support/live_duels"
 
 # The data export lists a player's finished duels with their date, score, result and rounds, and never the opponent.
 class Game::ExportOfDuelsTest < ActiveSupport::TestCase

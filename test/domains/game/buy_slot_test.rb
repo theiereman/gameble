@@ -1,12 +1,12 @@
 require "test_helper"
-require "support/singleton_stub"
-require "support/game_packs"
-require "support/game_sets"
-require "support/custom_sets"
-require "support/holdings"
-require "support/market"
-require "support/market_auctions"
-require "support/market_bidding"
+require_relative "../../support/singleton_stub"
+require_relative "../../support/game_packs"
+require_relative "../../support/game_sets"
+require_relative "../../support/custom_sets"
+require_relative "../../support/holdings"
+require_relative "../../support/market"
+require_relative "../../support/market_auctions"
+require_relative "../../support/market_bidding"
 
 # Buying the next goal, custom set, deck or sale slot: the price of the settings version read is destroyed, the slot is kept for
 # good, and a goal slot makes the aimed set that goal in the same purchase; a refusal moves nothing.
