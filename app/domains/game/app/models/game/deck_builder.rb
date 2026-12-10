@@ -1,5 +1,5 @@
 module Game
-  # The best deck a collection can field for one game deck recipe of the rules in force: pure, the same candidates give the same deck.
+  # The best deck a collection can field for one game deck recipe of the lanes rules: pure, the same candidates give the same deck.
   module DeckBuilder
     Candidate = Data.define(:card_season_id, :card_id, :attack, :defence) do
       def cost = DuelRules.in_force.cost(attack, defence)
@@ -7,7 +7,11 @@ module Game
 
     def self.budget = DuelRules.in_force.deck_budget
 
-    def self.aim_of(recipe) = DuelRules.in_force.game_deck_recipe(recipe)
+    def self.rules = DuelRules.of_kind(:lanes)
+
+    def self.aim_of(recipe) = rules.game_deck_recipe(recipe)
+
+    def self.price(card) = rules.cost(card.attack, card.defence)
 
     def self.fieldable?(candidates) = Deck::RECIPES.all? { size_for(it, candidates) }
 
@@ -23,15 +27,15 @@ module Game
     def self.size_for(recipe, candidates)
       aim = aim_of(recipe)
       games = fieldable_games(aim, candidates)
-      cheapest = games.map { |editions| editions.map(&:cost).min }.sort
-      dearest = games.map { |editions| editions.map(&:cost).max }.sort.reverse
-      sizes = DuelRules.in_force::DECK_SIZES
-      enough = (aim.size..sizes.max).find { dearest.first(it).sum >= budget } || sizes.max
-      (sizes.min..enough).select { cheapest.size >= it && cheapest.first(it).sum <= budget }.max
+      cheapest = games.map { |editions| editions.map { price(it) }.min }.sort
+      dearest = games.map { |editions| editions.map { price(it) }.max }.sort.reverse
+      sizes = rules::DECK_SIZES
+      enough = (aim.size..sizes.max).find { dearest.first(it).sum >= rules.deck_budget } || sizes.max
+      (sizes.min..enough).select { cheapest.size >= it && cheapest.first(it).sum <= rules.deck_budget }.max
     end
 
     def self.fieldable_games(aim, candidates)
-      candidates.select { aim.costs.cover?(it.cost) }.sort_by(&:card_season_id).group_by(&:card_id).values
+      candidates.select { aim.costs.cover?(price(it)) }.sort_by(&:card_season_id).group_by(&:card_id).values
     end
     private_class_method :fieldable_games
 
@@ -43,9 +47,9 @@ module Game
           next if count == size
 
           editions.each do |card|
-            next if cost + card.cost > budget
+            next if cost + price(card) > rules.deck_budget
 
-            key = [ count + 1, cost + card.cost ]
+            key = [ count + 1, cost + price(card) ]
             candidate = total + card.attack * aim.attack + card.defence * aim.defence
             table[key] = [ candidate, picks + [ card ] ] if table[key].nil? || candidate > table[key][0]
           end
