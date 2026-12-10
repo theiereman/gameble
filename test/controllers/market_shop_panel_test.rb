@@ -3,9 +3,11 @@ require_relative "../support/market"
 require_relative "../support/market_listings"
 require_relative "../support/steam_sign_in"
 require_relative "../support/archive_at_reference"
+require_relative "../../app/domains/market/test/support/market_archive"
 
 # On ANNONCES, the Brotherhood's shop shows a few Archive offers above the listings, and the grid holds the listings alone.
 class MarketShopPanelTest < ActionDispatch::IntegrationTest
+  include MarketArchive
   include ArchiveAtReference
   include MarketListings
   include MarketSettings
@@ -18,10 +20,10 @@ class MarketShopPanelTest < ActionDispatch::IntegrationTest
     @uncommon = catalog_card_seasons(:uncommon_card_one)
     @rare = catalog_card_seasons(:rare_card_one)
     open_market!(first_opened_at: 1.day.ago, archive_price_common: 50, archive_price_rare: 500)
-    Game::Market::ArchiveStock.create!(card_season_id: @common.id, quantity: 4)
-    Game::Market::ArchiveStock.create!(card_season_id: @rare.id, quantity: 1)
-    Game::Market::ArchiveDeposit.create!(player_id: @seller.id, card_season_id: @common.id, quantity: 4, updated_at: 3.days.ago)
-    Game::Market::ArchiveDeposit.create!(player_id: @seller.id, card_season_id: @rare.id, quantity: 1, updated_at: 1.day.ago)
+    stock!(@common, quantity: 4)
+    stock!(@rare, quantity: 1)
+    deposit!(@seller, @common, quantity: 4, updated_at: 3.days.ago)
+    deposit!(@seller, @rare, quantity: 1, updated_at: 1.day.ago)
   end
 
   def panel_tiles = css_select(".shop-panel__list > li a")
@@ -60,7 +62,7 @@ class MarketShopPanelTest < ActionDispatch::IntegrationTest
   end
 
   test "a wanted card comes first in the panel" do
-    Game::Market::Wanted.create!(player_id: @player.id, card_id: @common.card_id, reason: "goal")
+    want!(@player, @common)
     sign_in(@player)
 
     get market_path(locale: :fr)
@@ -71,7 +73,7 @@ class MarketShopPanelTest < ActionDispatch::IntegrationTest
   end
 
   test "with nothing in the Archives the panel counts zero, draws its empty line and no link" do
-    Game::Market::ArchiveStock.delete_all
+    empty_archive_stock!
 
     get market_path(locale: :fr)
 
@@ -114,7 +116,7 @@ class MarketShopPanelTest < ActionDispatch::IntegrationTest
 
   test "after a week's purchases the panel's tiles carry the limit line" do
     5.times do
-      Game::Market::ArchiveWithdrawal.create!(player_id: @player.id, card_season_id: @rare.id, purchase_token: SecureRandom.base58(24),
+      withdrawal!(@player, @rare,
         price: 50, settings_id: Game::Market::CurrentSettings.call.id, created_at: Time.current)
     end
     sign_in(@player)

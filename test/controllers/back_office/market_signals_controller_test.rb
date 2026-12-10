@@ -2,24 +2,25 @@ require "test_helper"
 require_relative "../../support/alt_signal_seeds"
 require_relative "../../support/hidden_back_office"
 require_relative "../../support/steam_sign_in"
+require_relative "../../../app/domains/market/test/support/market_signals"
 
 module BackOffice
   class MarketSignalsControllerTest < ActionDispatch::IntegrationTest
+    include MarketSignals
     include AltSignalSeeds
     include HiddenBackOffice
     include SteamSignIn
 
     setup do
-      Game::Market::AltSignal.delete_all
-      Game::Market::TiedAccount.delete_all
+      forget_alt_signals!
+      forget_tied_accounts!
       @alice = accounts_players(:player)
       @bob = accounts_players(:administrator)
       @now = Time.utc(2026, 11, 10, 0, 40)
-      Game::Market::AltSignal.create!(account_id: @alice.id, signal: "near_maximum_opening", facts: { "days" => 4, "peak" => 130, "per_day" => 120 }, refreshed_at: @now)
-      Game::Market::AltSignal.create!(account_id: @alice.id, signal: "one_way_trades", other_account_id: @bob.id,
+      signal!(@alice, "near_maximum_opening", facts: { "days" => 4, "peak" => 130, "per_day" => 120 }, refreshed_at: @now)
+      signal!(@alice, "one_way_trades", other: @bob,
         facts: { "trades" => 12, "given" => 48, "received" => 12 }, refreshed_at: @now)
-      low, high = [ @alice, @bob ].minmax_by(&:id)
-      Game::Market::TiedAccount.create!(low_account_id: low.id, high_account_id: high.id, signal: "one_way_trades",
+      tie_accounts!(@alice, @bob, "one_way_trades",
         facts: { "trades" => 12, "given" => 48, "received" => 12 }, refreshed_at: @now)
     end
 
@@ -56,9 +57,9 @@ module BackOffice
     end
 
     test "staff read a direct sale to a tied account's order and an Archive purchase of a tied deposit with their facts" do
-      Game::Market::AltSignal.create!(account_id: @alice.id, signal: "order_sale_to_tied_buyer", other_account_id: @bob.id,
+      signal!(@alice, "order_sale_to_tied_buyer", other: @bob,
         facts: { "card" => "1984", "season" => 1, "price" => 1_500 }, refreshed_at: @now)
-      Game::Market::AltSignal.create!(account_id: @bob.id, signal: "archive_purchase_of_tied_deposit", other_account_id: @alice.id,
+      signal!(@bob, "archive_purchase_of_tied_deposit", other: @alice,
         facts: { "card" => "portal", "season" => 2, "price" => 500, "deposited" => 3, "deposited_on" => "2026-11-02" }, refreshed_at: @now)
       sign_in(accounts_players(:moderator))
 
@@ -81,7 +82,7 @@ module BackOffice
     end
 
     test "with signals but no tie the page says no signal ties two accounts, in French too" do
-      Game::Market::TiedAccount.delete_all
+      forget_tied_accounts!
       sign_in(accounts_players(:moderator))
 
       get back_office_market_signals_path(locale: :fr)
@@ -90,7 +91,7 @@ module BackOffice
     end
 
     test "with no signal the page says so, in French too" do
-      Game::Market::AltSignal.delete_all
+      forget_alt_signals!
       sign_in(accounts_players(:moderator))
 
       get back_office_market_signals_path(locale: :fr)
@@ -109,7 +110,7 @@ module BackOffice
     test "the page writes nothing" do
       sign_in(accounts_players(:moderator))
 
-      assert_no_difference -> { Game::Market::AltSignal.count + Game::Market::TiedAccount.count + Accounts::Player.where.not(banned_at: nil).count } do
+      assert_no_difference -> { alt_signal_row_count + Accounts::BannedPlayers.call.count } do
         get back_office_market_signals_path(locale: :en)
       end
     end

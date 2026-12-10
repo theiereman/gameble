@@ -5,8 +5,10 @@ require_relative "../../support/market"
 require_relative "../../support/market_listings"
 require_relative "../../support/market_auctions"
 require_relative "../../support/market_bidding"
+require_relative "../../../app/domains/market/test/support/market_records"
 
 class Market::AuctionHistoryTest < ActionDispatch::IntegrationTest
+  include MarketRecords
   include SteamSignIn
   include Holdings
   include MarketAuctions
@@ -18,7 +20,7 @@ class Market::AuctionHistoryTest < ActionDispatch::IntegrationTest
     @seller = accounts_players(:player)
     @loser = accounts_players(:moderator)
     @winner = accounts_players(:administrator)
-    Game::Market::Settings.delete_all
+    delete_market_settings!
     open_market!(first_opened_at: 1.day.ago, increment_basis_points: 500, soft_close_seconds: 180)
     hold(@seller, catalog_card_seasons(:common_card_one).id, 1, reserved: 1)
     @listing = listing!(seller: @seller, card_season: catalog_card_seasons(:common_card_one), starting_price: 20_000, ends_at: 1.day.from_now)

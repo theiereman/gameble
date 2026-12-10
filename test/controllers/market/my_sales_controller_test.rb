@@ -4,8 +4,12 @@ require_relative "../../support/holdings"
 require_relative "../../support/market"
 require_relative "../../support/market_listings"
 require_relative "../../support/market_row_pages"
+require_relative "../../../app/domains/market/test/support/market_records"
+require_relative "../../../app/domains/market/test/support/market_auctions"
 
 class Market::MySalesControllerTest < ActionDispatch::IntegrationTest
+  include MarketRecords
+  include MarketAuctions
   include Holdings
   include MarketListings
   include MarketRowPages
@@ -145,7 +149,7 @@ class Market::MySalesControllerTest < ActionDispatch::IntegrationTest
     listing = listing!(seller: @seller, card_season: @common)
     sign_in(@seller)
 
-    assert_no_difference [ -> { Game::Market::Listing.count }, -> { Game::Market::LedgerEntry.count }, -> { Game::Holding.count } ] do
+    assert_no_difference [ -> { listing_count }, -> { ledger_entry_count }, -> { Game::HoldingFacts.call.count(:all) } ] do
       sales
     end
 
@@ -185,7 +189,7 @@ class Market::MySalesControllerTest < ActionDispatch::IntegrationTest
     sales
     assert_select ".market-summary__lead", "2 sales in progress out of 5, no bid yet."
 
-    Game::Market::Ledger.post(Game::Market::Mint.credit(player_id: @seller.id, amount: 500, settings_id: Game::Market::CurrentSettings.call.id))
+    fund!(@seller, 500)
     Game::BuySlot.new.call(player: @seller, kind: :sale, slot: 6, settings_token: Game::Market::CurrentSettings.call.token).value!
 
     sales

@@ -1,12 +1,15 @@
+require_relative "../../app/domains/game/test/support/friendships"
+
 module DeckBlockScenario
   extend ActiveSupport::Concern
+
+  include Friendships
 
   included do
     setup do
       @player = accounts_players(:player)
       @friend = accounts_players(:moderator)
-      low, high = [ @player.id, @friend.id ].minmax
-      Game::Friendship.create!(low_player_id: low, high_player_id: high)
+      make_friends(@player, @friend)
       @card, @wanted = ranked_cards(@player, 2, quantity: 2)
       hold(@friend, @wanted)
       @deck = Game::CreateDeck.new.call(player: @player, name: "Vieux briscards").value!

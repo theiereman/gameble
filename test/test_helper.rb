@@ -10,16 +10,16 @@ require "rails/test_help"
 # time, and one empties the output while another reads the manifest.
 abort "Vite build failed: see log/test.log" unless ViteRuby.commands.build
 
-# No test reaches Steam: outside production the Web API key is read from
-# config/steam_api.key, which may hold the author's real key. The client
-# answers from an empty set of Faraday test stubs unless a test stubs it
-# (SteamApiStubs, which restores this on unstub); an unstubbed call raises.
-# Set here, before the parallel workers fork.
-Steam::WebApi.adapter = [ :test, Faraday::Adapter::Test::Stubs.new ]
+require_relative "../app/domains/steam/test/support/steam_network_block"
+require_relative "../app/domains/game/test/support/draw_pool_isolation"
+require_relative "../app/domains/market/test/support/wanted_refresh_isolation"
+
+# Blocked here, before the parallel workers fork.
+SteamNetworkBlock.install
 # Nor does a card's art fetch (ShareImageArt stubs it).
 CardShareImage::Art.adapter = [ :test, Faraday::Adapter::Test::Stubs.new ]
 
-require_relative "support/rated_cards"
+require_relative "../app/domains/catalog/test/support/rated_cards"
 require_relative "support/get_enqueue_guard"
 require_relative "support/html_fixtures"
 
@@ -28,6 +28,8 @@ GetEnqueueGuard.install
 module ActiveSupport
   class TestCase
     include RatedCards
+    include DrawPoolIsolation
+    include WantedRefreshIsolation
     include HtmlFixtures
 
     # Run tests in parallel with specified workers
@@ -36,19 +38,17 @@ module ActiveSupport
     # Setup all fixtures in test/fixtures/*.yml for all tests in alphabetical order.
     fixtures :all
 
-    # The draw pool is held per process and outlives the transaction each test rolls back.
-    setup { Game::DrawPool.reset! }
+    setup { reset_draw_pool! }
 
     setup { GetEnqueueGuard.reset }
     teardown do
       assert_empty GetEnqueueGuard.violations, "a GET enqueued a job outside GetEnqueueGuard::ALLOWED_JOBS"
     end
 
-    # A test that commits for real leaves the pending wanted refreshes of its events, which no job clears here.
-    # Cleared before its teardown, which may delete the players they name.
+    # Cleared before a test's teardown, which may delete the players they name.
     def before_teardown
       super
-      Game::Market::PendingWantedRefresh.delete_all unless use_transactional_tests
+      forget_pending_wanted_refreshes unless use_transactional_tests
     end
 
     # Add more helper methods to be used by all tests here...

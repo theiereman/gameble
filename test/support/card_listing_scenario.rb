@@ -1,5 +1,9 @@
+require_relative "market_auctions"
+
 module CardListingScenario
   extend ActiveSupport::Concern
+
+  include MarketAuctions
 
   included do
     setup do
@@ -14,7 +18,7 @@ module CardListingScenario
   end
 
   def fund(player, amount)
-    Game::Market::Ledger.post(Game::Market::Mint.credit(player_id: player.id, amount:, settings_id: @settings.id))
+    fund!(player, amount, settings: @settings)
   end
 
   def list(card_season_id: @rare.id, starting_price: @minimum, duration_hours: 24, token: @settings.token, player: @player)

@@ -1,8 +1,10 @@
 require "test_helper"
 require_relative "../support/market"
 require_relative "../support/market_listings"
+require_relative "../../app/domains/market/test/support/market_records"
 
 class MarketFiltersTest < ActionDispatch::IntegrationTest
+  include MarketRecords
   include MarketListings
   include MarketSettings
 
@@ -79,7 +81,7 @@ class MarketFiltersTest < ActionDispatch::IntegrationTest
     get market_path(locale: :fr, rarity: [ "epic" ])
     assert_select ".market-screen__empty", "Aucune annonce ne correspond à ces filtres."
 
-    Game::Market::Listing.delete_all
+    delete_listings!
     get market_path(locale: :en)
     assert_select ".market-screen__empty", "No listings for now."
   end
@@ -101,7 +103,7 @@ class MarketFiltersTest < ActionDispatch::IntegrationTest
   end
 
   test "a GET writes nothing and the markup holds no style attribute" do
-    assert_no_difference -> { Game::Market::Listing.count + Rails.configuration.event_store.read.count } do
+    assert_no_difference -> { listing_count + Rails.configuration.event_store.read.count } do
       get market_path(locale: :en, rarity: [ "rare" ])
     end
     assert_select "[style]", false
