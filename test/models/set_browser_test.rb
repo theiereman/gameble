@@ -22,7 +22,7 @@ class SetBrowserTest < ActiveSupport::TestCase
 
   def named(kind, name, size) = take(size).tap { insert_set(it, { complete: size }, kind:, key: name.parameterize, params: { kind => name }, season: @season) }
 
-  def card_ids(card_season_ids) = Catalog::CardSeason.where(id: card_season_ids).in_order_of(:id, card_season_ids).pluck(:card_id)
+  def card_ids(card_season_ids) = Catalog::CardSeasonFacts.call.where(id: card_season_ids).in_order_of(:id, card_season_ids).pluck(:card_id)
 
   def own_set(name, members) = create_custom_set(@player, name:, card_ids: card_ids(members))
 

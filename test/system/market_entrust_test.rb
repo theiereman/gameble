@@ -2,18 +2,22 @@ require "application_system_test_case"
 require_relative "../support/steam_sign_in"
 require_relative "../support/holdings"
 require_relative "../support/market"
+require_relative "../../app/domains/market/test/support/market_records"
+require_relative "../../app/domains/catalog/test/support/season_records"
 
 class MarketEntrustSystemTest < ApplicationSystemTestCase
   include SteamSignIn
   include Holdings
   include MarketSettings
+  include MarketRecords
+  include SeasonRecords
 
   setup do
     @player = accounts_players(:player)
     @common = catalog_card_seasons(:common_card_one)
     @uncommon = catalog_card_seasons(:uncommon_card_one)
     @rare = catalog_card_seasons(:rare_card_one)
-    Game::Market::Settings.delete_all
+    delete_market_settings!
   end
 
   def sign_in_through_the_site
@@ -50,8 +54,8 @@ class MarketEntrustSystemTest < ApplicationSystemTestCase
 
     assert_selector ".entrust-result__minted .picoin-amount__figure", text: "50"
     assert_selector ".entrust-recap__cap-text", text: "60 of 12,000 today"
-    assert_equal 2, Game::Holding.find_by(player_id: @player.id, card_season_id: @common.id).quantity
-    assert_equal 2, Game::Holding.find_by(player_id: @player.id, card_season_id: @rare.id).quantity
+    assert_equal 2, copies_of(@player, @common.id)
+    assert_equal 2, copies_of(@player, @rare.id)
   end
 
   test "on a phone Confier ticks in two columns, sets copies in the sheet and validates from it" do
@@ -88,13 +92,13 @@ class MarketEntrustSystemTest < ApplicationSystemTestCase
     assert_no_selector "dialog[open]"
     assert_selector ".entrust-result__minted .picoin-amount__figure", text: "70"
     assert_selector ".market-entrust__notice", text: "No card to entrust."
-    assert_equal 0, Game::Holding.where(player_id: @player.id).sum(:quantity)
+    assert_equal 0, Game::HoldingFacts.call.where(player_id: @player.id).sum(:quantity)
   end
 
   def editions_of(card_season, count)
-    seasons = Catalog::Season.insert_all!((2..count + 1).map { { status: :published, number: it, published_at: Time.current } }, returning: :id).rows.flatten
+    seasons = published_seasons!(2..count + 1)
     rows = seasons.each_with_index.map { |season_id, index| { card_id: card_season.card_id, season_id:, prestige_score: 0.5, rating: 50, rarity: card_season.rarity, number: index + 1 } }
-    Catalog::CardSeason.insert_all!(rows, returning: :id).rows.flatten.each { hold(@player, it, 2) }
+    insert_card_seasons!(rows).each { hold(@player, it, 2) }
   end
 
   test "the recap dock draws over the stepper of a ticked card scrolled under it" do

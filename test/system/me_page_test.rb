@@ -2,6 +2,8 @@ require "application_system_test_case"
 require_relative "../support/catalog_seeds"
 require_relative "../support/game_sets"
 require_relative "../support/steam_sign_in"
+require_relative "../../app/domains/game/test/support/holdings"
+require_relative "../../app/domains/game/test/support/player_game_rows"
 
 # The Me page in a real browser: its showcase reordered by dragging the cards of
 # its stage, by mouse or by a held touch, and a card back equipped in its sheet
@@ -10,6 +12,8 @@ class MePageTest < ApplicationSystemTestCase
   include CatalogSeeds
   include GameSets
   include SteamSignIn
+  include Holdings
+  include PlayerGameRows
 
   PHONE = [ 390, 844 ].freeze
 
@@ -39,7 +43,7 @@ class MePageTest < ApplicationSystemTestCase
 
   def choose_two_cards
     [ catalog_card_seasons(:common_card_one), catalog_card_seasons(:rare_card_one) ].each do |card|
-      Game::Holding.create!(player_id: @player.id, card_season_id: card.id, quantity: 1)
+      hold(@player, card.id)
       Game::AddToShowcase.new.call(player: @player, card_season_id: card.id).value!
     end
   end
@@ -114,7 +118,7 @@ class MePageTest < ApplicationSystemTestCase
   end
 
   test "a back equipped in its sheet shows in the band's preview at once, the page kept, and stays in the preview once the page is restored from the cache by Back, equipping going on from there" do
-    Game::CardBackUnlock.record(@player.id, "set-theme-rpg", Time.current)
+    unlock_card_back!(@player, "set-theme-rpg", Time.current)
     sign_in_to_me
     assert_selector ".me-back-opener [data-me-target=preview] .me-opener__value", text: "Standard"
     execute_script("window.stayedOnPage = true")
@@ -127,7 +131,7 @@ class MePageTest < ApplicationSystemTestCase
     assert_selector ".me-back-opener [data-me-target=preview] .me-opener__value", text: "RPG", visible: :all
     assert_selector ".me[data-worn-back='set-theme-rpg']"
     assert evaluate_script("window.stayedOnPage")
-    assert_equal "set-theme-rpg", Game::PlayerState.where(player_id: @player.id).pick(:active_card_back)
+    assert_equal "set-theme-rpg", active_card_back_of(@player)
 
     page.send_keys(:escape)
     assert_selector ".me-back-opener .me-opener__value", text: "RPG"
@@ -154,6 +158,6 @@ class MePageTest < ApplicationSystemTestCase
     assert_selector ".me-back-opener .me-opener__value", text: "Standard", visible: :all
     find("[data-key='set-theme-rpg'] .back-picker__back").click
     assert_selector ".me-back-opener .me-opener__value", text: "RPG", visible: :all
-    assert_equal "set-theme-rpg", Game::PlayerState.where(player_id: @player.id).pick(:active_card_back)
+    assert_equal "set-theme-rpg", active_card_back_of(@player)
   end
 end

@@ -6,6 +6,8 @@ require_relative "../support/market_orders"
 require_relative "../support/market_listings"
 require_relative "../support/holdings"
 require_relative "../support/market_sales"
+require_relative "../../app/domains/market/test/support/market_records"
+require_relative "../../app/domains/market/test/support/market_rows"
 
 class MarketOrdersSystemTest < ApplicationSystemTestCase
   include SteamSignIn
@@ -15,10 +17,12 @@ class MarketOrdersSystemTest < ApplicationSystemTestCase
   include MarketOrders
   include MarketSales
   include MarketSettings
+  include MarketRecords
+  include MarketRows
 
   setup do
     @player = accounts_players(:player)
-    Game::Market::Settings.delete_all
+    delete_market_settings!
     open_market!(first_opened_at: 1.day.ago)
     fund!(@player, 1_000)
   end
@@ -51,7 +55,7 @@ class MarketOrdersSystemTest < ApplicationSystemTestCase
     committed("300 committed")
 
     find("button[aria-label='Cancel the order, Blue Depths']").click
-    order = Game::Market::Order.sole
+    order = sole_order
     assert_selector "dialog#cancel-order-#{order.token}[open] h2:focus", text: "CANCEL THIS ORDER?"
     within("dialog#cancel-order-#{order.token}") { click_button "CANCEL THE ORDER" }
 

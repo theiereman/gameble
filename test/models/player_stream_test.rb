@@ -2,6 +2,14 @@ require "test_helper"
 require_relative "../support/feed_reactions"
 require_relative "../support/market"
 require_relative "../support/market_listings"
+require_relative "../../app/domains/game/test/support/friendships"
+require_relative "../../app/domains/game/test/support/holdings"
+require_relative "../../app/domains/game/test/support/social_records"
+require_relative "../../app/domains/game/test/support/game_packs"
+require_relative "../../app/domains/market/test/support/market_records"
+require_relative "../../app/domains/market/test/support/market_history"
+require_relative "../../app/domains/market/test/support/market_notices"
+require_relative "../../app/domains/market/test/support/market_rows"
 
 class PlayerStreamTest < ActiveSupport::TestCase
   include ActionCable::TestHelper
@@ -9,17 +17,24 @@ class PlayerStreamTest < ActiveSupport::TestCase
   include FeedReactions
   include MarketListings
   include MarketSettings
+  include Friendships
+  include Holdings
+  include SocialRecords
+  include GamePacks
+  include MarketRecords
+  include MarketHistory
+  include MarketNotices
+  include MarketRows
 
   setup do
     @alice = accounts_players(:player)
     @bob = accounts_players(:moderator)
     @one = catalog_card_seasons(:portal_one).id
     @three = catalog_card_seasons(:rare_card_one).id
-    low, high = [ @alice.id, @bob.id ].minmax
-    Game::Friendship.create!(low_player_id: low, high_player_id: high)
-    Game::Market::Settings.delete_all
-    Game::Holding.create!(player_id: @alice.id, card_season_id: @one, quantity: 3, reserved: 0)
-    Game::Holding.create!(player_id: @bob.id, card_season_id: @three, quantity: 2, reserved: 0)
+    make_friends(@alice, @bob)
+    delete_market_settings!
+    hold(@alice, @one, 3)
+    hold(@bob, @three, 2)
   end
 
   def propose(player = @alice, recipient = @bob)
@@ -91,7 +106,7 @@ class PlayerStreamTest < ActiveSupport::TestCase
   end
 
   test "ignoring an invitation enqueues the recipient's notice once it commits" do
-    invitation = Game::Invitation.create!(sender_id: accounts_players(:administrator).id, recipient_id: @bob.id)
+    invitation = invite!(accounts_players(:administrator), @bob)
 
     assert_enqueued_with(job: PlayerStreamJob, args: [ [ { player_id: @bob.id, topic: "friends" } ] ]) do
       Game::IgnoreInvitation.new.call(player: @bob, token: invitation.token).value!
@@ -106,8 +121,7 @@ class PlayerStreamTest < ActiveSupport::TestCase
   end
 
   test "an unlock enqueues its notice once it commits; a retroactive one enqueues nothing" do
-    Game::Pack.create!(player_id: @alice.id, kind: :regular, season_id: catalog_seasons(:one).id, available_at: 1.minute.ago,
-      opened_at: Time.current, card_season_ids: [ @one ] * Game::Pack::SIZE)
+    create_pack(@alice, cards: pack_of(@one), opened_at: Time.current)
 
     assert_enqueued_with(job: PlayerStreamJob, args: [ [ { player_id: @alice.id, achievement: "first_booster" } ] ]) do
       Game::GrantAchievement.new.call(player: @alice, achievement: :first_booster).value!
@@ -170,7 +184,7 @@ class PlayerStreamTest < ActiveSupport::TestCase
 
   test "a listing refreshes the market of the players it noticed as wanted" do
     listing = listing!(seller: @alice, card_season: catalog_card_seasons(:portal_one), settings: open_market!)
-    Game::Market::Notice.record(player_id: @bob.id, listing_id: listing.id, kind: "wanted", amount: 1_300)
+    market_notice!(player_id: @bob.id, listing_id: listing.id, kind: "wanted", amount: 1_300)
 
     assert_equal [ { player_id: @alice.id, balance: true }, { player_id: @bob.id, topic: "market" } ],
       PlayerStream.notices(Game::Market::CardListed.new(data: { listing_id: listing.id, seller_id: @alice.id, card_season_id: @one }))
@@ -204,10 +218,10 @@ class PlayerStreamTest < ActiveSupport::TestCase
     settings = open_market!
     portal = catalog_card_seasons(:portal_one)
     listing = listing!(seller: @alice, card_season: portal, settings:)
-    Game::Market::Notice.record(player_id: @bob.id, listing_id: listing.id, kind: "wanted", amount: 1_300)
+    market_notice!(player_id: @bob.id, listing_id: listing.id, kind: "wanted", amount: 1_300)
     carol = accounts_players(:administrator)
-    order = Game::Market::Order.create!(player_id: carol.id, card_id: portal.card_id, settings:, price: 100, expires_at: 7.days.from_now)
-    Game::Market::Notice.record(player_id: carol.id, listing_id: listing.id, order_id: order.id, kind: "listed_above_order", amount: 1_300)
+    order = unfunded_order!(carol, portal, price: 100, settings:)
+    market_notice!(player_id: carol.id, listing_id: listing.id, order_id: order.id, kind: "listed_above_order", amount: 1_300)
 
     applied = Game::Market::WantedChoicesApplied.with(seller_id: @alice.id, sales: [], listing_ids: [ listing.id ], entrusted: [])
     assert_equal [ { player_id: @alice.id, balance: true } ] + [ @bob.id, carol.id ].sort.map { { player_id: it, topic: "market" } },
@@ -232,7 +246,7 @@ class PlayerStreamTest < ActiveSupport::TestCase
     assert_enqueued_with(job: PlayerStreamJob, args: [ [ { player_id: stranger.id, topic: "friends" }, { player_id: @alice.id, topic: "friends" } ] ]) do
       Game::SendInvitation.new.call(player: stranger, code: "7K2Q-F3NX").value!
     end
-    invitation = Game::Invitation.pending.find_by!(sender_id: stranger.id)
+    invitation = pending_invitation_from(stranger)
     assert_enqueued_with(job: PlayerStreamJob,
       args: [ [ { player_id: stranger.id, topic: "friends", friend_id: @alice.id }, { player_id: @alice.id, topic: "friends" } ] ]) do
       Game::AcceptInvitation.new.call(player: @alice, token: invitation.token).value!
@@ -301,7 +315,7 @@ class PlayerStreamTest < ActiveSupport::TestCase
 
     assert_empty stream_jobs
     assert_empty batches
-    assert_not Game::Trade.exists?
+    assert_equal 0, trade_count
   end
 
   test "deleting a player tells their trade partners and friends, found before they are dropped" do
@@ -314,7 +328,7 @@ class PlayerStreamTest < ActiveSupport::TestCase
 
     expected = [ { player_id: @bob.id, topic: "trades" }, { player_id: @bob.id, topic: "friends" }, { player_id: stranger.id, topic: "friends" } ]
     assert_equal [ expected ], stream_jobs.map { ActiveJob::Arguments.deserialize(it[:args]).first }
-    assert_equal "cancelled", Game::Trade.sole.status
+    assert_equal "cancelled", sole_trade.status
   end
 
   test "deleting a player tells a stranger whose invitation they ignored, still pending on the stranger's side" do
@@ -332,9 +346,8 @@ class PlayerStreamTest < ActiveSupport::TestCase
 
   test "going private tells the player and their trade partners on either side, found before the trades are cancelled" do
     carol = accounts_players(:administrator)
-    low, high = [ @alice.id, carol.id ].minmax
-    Game::Friendship.create!(low_player_id: low, high_player_id: high)
-    Game::Holding.create!(player_id: carol.id, card_season_id: @three, quantity: 1, reserved: 0)
+    make_friends(@alice, carol)
+    hold(carol, @three)
     propose.value!
     Game::ProposeTrade.new.call(player: carol, recipient: @alice, offer: { @three => 1 }, request: { @one => 1 }).value!
     clear_enqueued_jobs
@@ -343,7 +356,7 @@ class PlayerStreamTest < ActiveSupport::TestCase
 
     notices = stream_jobs.map { ActiveJob::Arguments.deserialize(it[:args]).first }.sole
     assert_equal trades_for(@alice, @bob, carol).sort_by { it[:player_id] }, notices.sort_by { it[:player_id] }
-    assert_equal %w[cancelled cancelled], Game::Trade.pluck(:status)
+    assert_equal %w[cancelled cancelled], trade_statuses
   end
 
   test "going friends only or public tells no one" do
@@ -364,7 +377,7 @@ class PlayerStreamTest < ActiveSupport::TestCase
         Rails.configuration.event_store.publish(banned, stream_name: "Accounts::Player-#{@alice.id}")
       end
     end
-    assert_not Game::Friendship.of(@alice.id).exists?
+    assert_equal 0, friendship_count_of(@alice)
   end
 
   test "a new player's first reaction to an entry tells its owner once it commits; reacting again, changing or withdrawing tells no one" do
@@ -442,7 +455,7 @@ class PlayerStreamTest < ActiveSupport::TestCase
     carol = accounts_players(:administrator)
     open_market!
     listing = listing!(seller: @alice, card_season: catalog_card_seasons(:portal_one))
-    [ @bob, carol ].each { Game::Market::Bid.create!(listing:, player_id: it.id, maximum: 30_000, price_after: 20_000, outcome: "beaten") }
+    [ @bob, carol ].each { bid_record!(it, listing, maximum: 30_000, price_after: 20_000, outcome: "beaten") }
     sold = Game::Market::AuctionSold.new(data: { listing_id: listing.id, seller_id: @alice.id, winner_id: @bob.id, card_season_id: @one, final_price: 10, surplus: 0 })
     withdrawn = Game::Market::ListingWithdrawn.new(data: { listing_id: listing.id, seller_id: @alice.id, leader_id: nil, released: 0 })
 
@@ -470,7 +483,7 @@ class PlayerStreamTest < ActiveSupport::TestCase
     carol = accounts_players(:administrator)
     open_market!
     listing = listing!(seller: @alice, card_season: catalog_card_seasons(:portal_one))
-    [ @bob, carol ].each { Game::Market::Bid.create!(listing:, player_id: it.id, maximum: 30_000, price_after: 20_000, outcome: "outbid") }
+    [ @bob, carol ].each { bid_record!(it, listing, maximum: 30_000, price_after: 20_000, outcome: "outbid") }
     cancelled = Game::Market::ListingCancelled.new(data: { listing_id: listing.id, seller_id: @alice.id })
 
     assert_includes PlayerStream::EVENTS, Game::Market::ListingCancelled

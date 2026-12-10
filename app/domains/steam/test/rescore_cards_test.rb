@@ -1,5 +1,8 @@
 require "test_helper"
 require "support/steam_api_stubs"
+require_relative "../../catalog/test/support/card_season_records"
+require_relative "../../catalog/test/support/staged_card_records"
+require_relative "../../catalog/test/support/season_records"
 
 # Steam::RescoreCards: the latest completed or promoted run stages its cards
 # again, so a change of the prestige formula reaches the draft, once the
@@ -7,6 +10,9 @@ require "support/steam_api_stubs"
 class Steam::RescoreCardsTest < ActiveSupport::TestCase
   include ActiveJob::TestHelper
   include SteamApiStubs
+  include CardSeasonRecords
+  include StagedCardRecords
+  include SeasonRecords
 
   # Every Steam request meets the empty Faraday stubs and raises.
   setup { stub_steam_api }
@@ -89,11 +95,11 @@ class Steam::RescoreCardsTest < ActiveSupport::TestCase
     assert_equal [ 3, 0 ], [ run.cards_written, run.cards_refused ]
     assert_empty run.error_messages
     assert_equal before, draft_scores, "the draft is untouched until the batch is promoted"
-    assert_equal 3, Catalog::StagedCardSeason.where(batch_token: run.token).count
+    assert_equal 3, staged_row_count(run.token)
 
     assert Steam::PromoteImport.new.call(import_run_id: run.id).success?
     assert_equal({ "steam:10" => 0.01, "steam:20" => 0.02, "steam:30" => 0.03 }, draft_scores)
-    assert_empty Catalog::StagedCardSeason.where(batch_token: run.token)
+    assert_equal 0, staged_row_count(run.token)
   end
 
   test "a draft scored partly by an earlier formula is stamped with the current version by the rescore, and then publishes" do
@@ -138,7 +144,7 @@ class Steam::RescoreCardsTest < ActiveSupport::TestCase
   end
 
   test "a completed run, from before staging, can be rescored too" do
-    Catalog::Season.create!(status: :draft, number: Catalog::Season.next_number)
+    draft_season!
     run = completed_run
 
     assert_enqueued_with(job: Steam::ImportStepJob) { assert rescore(run).success? }
@@ -146,7 +152,7 @@ class Steam::RescoreCardsTest < ActiveSupport::TestCase
   end
 
   test "a ready run is refused with run_awaiting_promotion" do
-    Catalog::Season.create!(status: :draft, number: Catalog::Season.next_number)
+    draft_season!
     run = completed_run(status: :ready)
 
     assert_no_enqueued_jobs { assert_equal :run_awaiting_promotion, rescore(run).failure }
@@ -154,7 +160,7 @@ class Steam::RescoreCardsTest < ActiveSupport::TestCase
   end
 
   test "an abandoned run is refused with not_completed" do
-    Catalog::Season.create!(status: :draft, number: Catalog::Season.next_number)
+    draft_season!
     run = completed_run(status: :abandoned)
 
     assert_no_enqueued_jobs { assert_equal :not_completed, rescore(run).failure }
@@ -178,7 +184,7 @@ class Steam::RescoreCardsTest < ActiveSupport::TestCase
   end
 
   test "while another run is unfinished the rescore is refused with run_in_progress" do
-    Catalog::Season.create!(status: :draft, number: Catalog::Season.next_number)
+    draft_season!
     Steam::ImportRun.create!(status: :running, step: "app_list", started_at: 1.day.ago, created_at: 1.day.ago)
     run = completed_run
 
@@ -191,15 +197,15 @@ class Steam::RescoreCardsTest < ActiveSupport::TestCase
     ready(run, 10, 20)
     run_pages_and_promote(run)
     season = Catalog::DraftSeason.call
-    rate(Catalog::CardSeason.where(season:), 1)
+    rate(card_season_ids(season.id), 1)
     season.update_columns(status: "published", published_at: Time.current)
-    before = [ run.reload.attributes, Catalog::Season.count, Catalog::CardSeason.count, events_of(run).size ]
+    before = [ run.reload.attributes, season_count, card_season_count, events_of(run).size ]
 
     assert_no_enqueued_jobs { assert_equal :already_published, rescore(run).failure }
-    assert_equal before, [ run.reload.attributes, Catalog::Season.count, Catalog::CardSeason.count, events_of(run).size ]
+    assert_equal before, [ run.reload.attributes, season_count, card_season_count, events_of(run).size ]
 
     # A draft opened since (by another writer) does not make the run's cards unpublished.
-    Catalog::Season.create!(status: :draft, number: Catalog::Season.next_number)
+    draft_season!
     assert_equal :already_published, rescore(run).failure
   end
 
@@ -221,7 +227,7 @@ class Steam::RescoreCardsTest < ActiveSupport::TestCase
     assert Steam::DiscardImport.new.call(import_run_id: run.id).success?
 
     assert_predicate run.reload, :promoted?
-    assert_empty Catalog::StagedCardSeason.where(batch_token: run.token)
+    assert_equal 0, staged_row_count(run.token)
     assert_equal before, draft_scores
     assert rescore(run).success?
   end

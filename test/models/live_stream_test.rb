@@ -1,12 +1,16 @@
 require "test_helper"
 require_relative "../support/game_packs"
 require_relative "../support/game_trades"
+require_relative "../../app/domains/game/test/support/holdings"
+require_relative "../../app/domains/game/test/support/feed_reads"
 
 class LiveStreamTest < ActiveSupport::TestCase
   include ActionCable::TestHelper
   include ActiveJob::TestHelper
   include GamePacks
   include GameTrades
+  include Holdings
+  include FeedReads
 
   setup do
     @hugo = accounts_players(:player)
@@ -74,7 +78,7 @@ class LiveStreamTest < ActiveSupport::TestCase
 
     assert_empty live_jobs
     assert_empty batches
-    assert_not Game::FeedEntry.exists?
+    assert_equal 0, feed_entry_count
   end
 
   test "a private player's opening is not broadcast, nor one whose player is banned before it leaves" do
@@ -93,12 +97,12 @@ class LiveStreamTest < ActiveSupport::TestCase
   test "a pack of fillers only is not broadcast" do
     perform_enqueued_jobs(only: LiveFeedJob) { open_pack(cards: [ catalog_card_seasons(:rare_card_one).id ] * 5) }
 
-    assert Game::FeedEntry.where(notable: false).exists?
+    assert_operator feed_entry_count(notable: false), :positive?
     assert_no_broadcasts live(:en)
   end
 
   test "a repost is prepended to the feed but never queued on the ticker" do
-    Game::Holding.create!(player_id: @hugo.id, card_season_id: @epic, quantity: 1)
+    hold(@hugo, @epic)
 
     perform_enqueued_jobs(only: LiveFeedJob) { Game::RepostCard.new.call(player: @hugo, card_season_id: @epic).value! }
 

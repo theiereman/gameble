@@ -5,6 +5,7 @@ require_relative "../support/market"
 require_relative "../support/market_listings"
 require_relative "../support/market_auctions"
 require_relative "../support/market_bidding"
+require_relative "../../app/domains/market/test/support/market_records"
 
 class MarketBadgesSystemTest < ApplicationSystemTestCase
   include ActiveJob::TestHelper
@@ -14,6 +15,7 @@ class MarketBadgesSystemTest < ApplicationSystemTestCase
   include MarketBidding
   include MarketListings
   include MarketSettings
+  include MarketRecords
 
   setup do
     @seller = accounts_players(:player)
@@ -21,7 +23,7 @@ class MarketBadgesSystemTest < ApplicationSystemTestCase
     @rival = accounts_players(:administrator)
     @rival.update!(persona_name: "Rival")
     @card = catalog_card_seasons(:common_card_one)
-    Game::Market::Settings.delete_all
+    delete_market_settings!
     open_market!(first_opened_at: 1.day.ago, increment_basis_points: 500)
     hold(@seller, @card.id, 1, reserved: 1)
     @listing = listing!(seller: @seller, card_season: @card, starting_price: 20_000, ends_at: 1.day.from_now)

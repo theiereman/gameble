@@ -5,6 +5,7 @@ require_relative "../support/market"
 require_relative "../support/market_listings"
 require_relative "../support/market_auctions"
 require_relative "../support/market_bidding"
+require_relative "../../app/domains/market/test/support/market_records"
 
 # Before the first opening the market address shows the teaser; after it a visitor reads the listings and opens an Annonce.
 class MarketTest < ApplicationSystemTestCase
@@ -14,9 +15,10 @@ class MarketTest < ApplicationSystemTestCase
   include MarketListings
   include MarketSettings
   include SteamSignIn
+  include MarketRecords
 
   setup do
-    Game::Market::Settings.delete_all
+    delete_market_settings!
     @seller = accounts_players(:player)
     @seller.update_columns(persona_name: "Alice")
   end

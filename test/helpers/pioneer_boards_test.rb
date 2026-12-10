@@ -1,18 +1,20 @@
 require "test_helper"
 require_relative "../support/game_sets"
+require_relative "../../app/domains/accounts/test/support/player_records"
+require_relative "../../app/domains/game/test/support/discovery_records"
 
 class PioneerBoardsTest < ActionView::TestCase
   include GameSets
   include PioneerRankingsHelper
+  include PlayerRecords
+  include DiscoveryRecords
 
   setup { controller.request.path_parameters[:locale] = "en" }
 
-  def pioneer(number, name) = Accounts::Player.create!(steam_id: (76561197960700000 + number).to_s, persona_name: name)
+  def pioneer(number, name) = create_player(steam_id: (76561197960700000 + number).to_s, persona_name: name)
 
   def discover(player, card_season_ids, at: Time.current)
-    Game::FirstDiscovery.insert_all!(Array(card_season_ids).map do |card_season_id|
-      { card_season_id:, player_id: player.id, discovered_at: at, created_at: at, updated_at: at }
-    end)
+    discoveries!(player, card_season_ids, at:)
   end
 
   def boards(viewer, inventory_scope: :all)

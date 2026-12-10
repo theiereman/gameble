@@ -21,7 +21,14 @@ module MarketRows
   def average_price_count = Game::Market::EditionPrice.count
   def insert_wanted!(rows) = Game::Market::Wanted.insert_all(rows)
 
-  def mint!(player, amount)
-    Game::Market::Ledger.post(Game::Market::Mint.credit(player_id: player.id, amount:, settings_id: Game::Market::CurrentSettings.call.id))
+  def mint!(player, amount, settings: Game::Market::CurrentSettings.call)
+    Game::Market::Ledger.post(Game::Market::Mint.credit(player_id: player.id, amount:, settings_id: settings.id))
   end
+
+  def unfunded_order!(player, card_season, price:, settings: Game::Market::CurrentSettings.call, expires_at: 7.days.from_now)
+    Game::Market::Order.create!(player_id: player.id, card_id: card_season.card_id, settings:, price:, expires_at:)
+  end
+
+  def sole_order = Game::Market::Order.sole
+  def open_listed_card_season_ids(seller) = Game::Market::Listing.where(seller_id: seller.id, status: "open").pluck(:card_season_id)
 end

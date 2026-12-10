@@ -5,6 +5,8 @@ require_relative "../support/market_listings"
 require_relative "../support/market_auctions"
 require_relative "../support/market_orders"
 require_relative "../support/singleton_stub"
+require_relative "../../app/domains/market/test/support/market_notices"
+require_relative "../../app/domains/market/test/support/market_rows"
 
 class MarketPushNoticeJobTest < ActiveJob::TestCase
   include Holdings
@@ -13,6 +15,8 @@ class MarketPushNoticeJobTest < ActiveJob::TestCase
   include MarketOrders
   include MarketSettings
   include SingletonStub
+  include MarketNotices
+  include MarketRows
 
   setup do
     @seller = accounts_players(:player)
@@ -35,7 +39,7 @@ class MarketPushNoticeJobTest < ActiveJob::TestCase
   def notice = [ { player_id: @outbid.id, listing_id: @listing.id } ]
 
   test "an outbid player's devices hear who went past their maximum" do
-    Game::Market::Notice.record(player_id: @outbid.id, listing_id: @listing.id, kind: "outbid", other_player_id: @bidder.id, amount: 30_000)
+    market_notice!(player_id: @outbid.id, listing_id: @listing.id, kind: "outbid", other_player_id: @bidder.id, amount: 30_000)
     perform_configured(notice)
 
     _class_name, attributes, device = pushes.sole[:args]
@@ -45,13 +49,12 @@ class MarketPushNoticeJobTest < ActiveJob::TestCase
   end
 
   test "an owner's devices hear of the order served, never of a listing above it" do
-    order = Game::Market::Order.create!(player_id: @outbid.id, card_id: catalog_card_seasons(:common_card_one).card_id, settings: Game::Market::CurrentSettings.call,
-      price: 100, expires_at: 7.days.from_now)
-    Game::Market::Notice.record(player_id: @outbid.id, listing_id: @listing.id, order_id: order.id, kind: "listed_above_order", amount: 20_000)
+    order = unfunded_order!(@outbid, catalog_card_seasons(:common_card_one), price: 100)
+    market_notice!(player_id: @outbid.id, listing_id: @listing.id, order_id: order.id, kind: "listed_above_order", amount: 20_000)
     perform_configured([ { player_id: @outbid.id, order_id: order.id } ])
     assert_empty pushes
 
-    Game::Market::Notice.record(player_id: @outbid.id, order_id: order.id, kind: "order_expired", amount: 100)
+    market_notice!(player_id: @outbid.id, order_id: order.id, kind: "order_expired", amount: 100)
     perform_configured([ { player_id: @outbid.id, order_id: order.id } ])
 
     _class_name, attributes, _device = pushes.sole[:args]
@@ -59,7 +62,7 @@ class MarketPushNoticeJobTest < ActiveJob::TestCase
   end
 
   test "a player without a device, an unconfigured platform or only a wanted line receive nothing" do
-    Game::Market::Notice.record(player_id: @outbid.id, listing_id: @listing.id, kind: "wanted", amount: 20_000)
+    market_notice!(player_id: @outbid.id, listing_id: @listing.id, kind: "wanted", amount: 20_000)
     perform_configured(notice)
     perform_configured([ { player_id: @bidder.id, listing_id: @listing.id } ])
     MarketPushNoticeJob.perform_now(notice)

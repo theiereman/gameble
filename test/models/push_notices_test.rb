@@ -1,19 +1,24 @@
 require "test_helper"
 require_relative "../support/singleton_stub"
+require_relative "../../app/domains/game/test/support/friendships"
+require_relative "../../app/domains/game/test/support/holdings"
+require_relative "../../app/domains/accounts/test/support/presence_records"
 
 class PushNoticesTest < ActiveSupport::TestCase
   include ActiveJob::TestHelper
   include SingletonStub
+  include Friendships
+  include Holdings
+  include PresenceRecords
 
   setup do
     @alice = accounts_players(:player)
     @bob = accounts_players(:moderator)
     @one = catalog_card_seasons(:portal_one).id
     @three = catalog_card_seasons(:rare_card_one).id
-    low, high = [ @alice.id, @bob.id ].minmax
-    Game::Friendship.create!(low_player_id: low, high_player_id: high)
-    Game::Holding.create!(player_id: @alice.id, card_season_id: @one, quantity: 3, reserved: 0)
-    Game::Holding.create!(player_id: @bob.id, card_season_id: @three, quantity: 2, reserved: 0)
+    make_friends(@alice, @bob)
+    hold(@alice, @one, 3)
+    hold(@bob, @three, 2)
   end
 
   def propose
@@ -46,7 +51,7 @@ class PushNoticesTest < ActiveSupport::TestCase
   end
 
   test "a platform without its keys gets nothing" do
-    device = Accounts::PushDevice.new(platform: "apple")
+    device = unsaved_push_device("apple")
 
     stub_singleton(ActionPushNative, :config, -> { { apple: { key_id: "K", encryption_key: "E", team_id: "T" } } }) { assert PushNotices.deliverable?(device) }
     stub_singleton(ActionPushNative, :config, -> { { apple: { key_id: "", encryption_key: "E", team_id: "T" } } }) { assert_not PushNotices.deliverable?(device) }

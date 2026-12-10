@@ -5,6 +5,7 @@ require_relative "../support/market"
 require_relative "../support/market_listings"
 require_relative "../support/market_auctions"
 require_relative "../support/market_bidding"
+require_relative "../../app/domains/market/test/support/market_records"
 
 class MarketSalesSystemTest < ApplicationSystemTestCase
   include SteamSignIn
@@ -13,13 +14,14 @@ class MarketSalesSystemTest < ApplicationSystemTestCase
   include MarketBidding
   include MarketListings
   include MarketSettings
+  include MarketRecords
 
   setup do
     @seller = accounts_players(:player)
     @bidder = accounts_players(:moderator)
     @common = catalog_card_seasons(:common_card_one)
     @rare = catalog_card_seasons(:rare_card_one)
-    Game::Market::Settings.delete_all
+    delete_market_settings!
     open_market!(first_opened_at: 1.day.ago)
     fund!(@seller, 50_000)
     fund!(@bidder, 100_000)

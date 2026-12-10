@@ -1,12 +1,14 @@
 require "application_system_test_case"
 require_relative "../support/market"
+require_relative "../../app/domains/market/test/support/market_records"
 
 class MarketRulesPagesTest < ApplicationSystemTestCase
   include MarketSettings
+  include MarketRecords
 
   PHONE = [ 390, 844 ].freeze
 
-  setup { Game::Market::Settings.delete_all }
+  setup { delete_market_settings! }
 
   test "on a phone the market table of Comment ça marche fits the page" do
     window = page.driver.browser.manage.window

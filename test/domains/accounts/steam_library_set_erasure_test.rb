@@ -1,12 +1,16 @@
 require "test_helper"
 require_relative "../../support/custom_sets"
 require_relative "../../support/library_sync_settings"
+require_relative "../../../app/domains/game/test/support/custom_set_reads"
+require_relative "../../../app/domains/accounts/test/support/player_lookups"
 
 class Accounts::SteamLibrarySetErasureTest < ActiveSupport::TestCase
   include CustomSets
   include LibrarySyncSettings
+  include CustomSetReads
+  include PlayerLookups
 
-  def writes = Accounts::Player.maximum(:updated_at).to_f + Rails.configuration.event_store.read.count + Game::CustomSet.count
+  def writes = Accounts::PlayerDirectory.call.maximum(:updated_at).to_f + Rails.configuration.event_store.read.count + custom_set_count
 
   test "setting the value the player already has writes nothing and publishes nothing" do
     assert_no_difference(-> { writes }) { assert_equal @player, set(true).value! }
@@ -26,7 +30,7 @@ class Accounts::SteamLibrarySetErasureTest < ActiveSupport::TestCase
   test "no player, an unsaved player and a banned one are refused" do
     assert_no_difference(-> { writes }) do
       assert_equal Dry::Monads::Failure(:player_required), set(false, player: nil)
-      assert_equal Dry::Monads::Failure(:player_required), set(false, player: Accounts::Player.new)
+      assert_equal Dry::Monads::Failure(:player_required), set(false, player: unsaved_player)
       assert_equal Dry::Monads::Failure(:player_required), set(false, player: accounts_players(:banned))
     end
   end
@@ -45,10 +49,10 @@ class Accounts::SteamLibrarySetErasureTest < ActiveSupport::TestCase
 
     set(false).value!
 
-    assert_not Game::CustomSet.exists?(library_set.id)
-    assert_not Game::CustomSetGame.exists?(custom_set_id: library_set.id)
-    assert Game::CustomSet.exists?(custom_set.id)
-    assert_equal 3, Game::CustomSetGame.where(custom_set_id: theirs.id).count
+    assert_not custom_set?(library_set.id)
+    assert_equal 0, custom_set_game_count(library_set.id)
+    assert custom_set?(custom_set.id)
+    assert_equal 3, custom_set_game_count(theirs.id)
   end
 
   test "turning it on erases nothing" do
@@ -57,6 +61,6 @@ class Accounts::SteamLibrarySetErasureTest < ActiveSupport::TestCase
 
     set(true).value!
 
-    assert Game::CustomSet.exists?(library_set.id)
+    assert custom_set?(library_set.id)
   end
 end

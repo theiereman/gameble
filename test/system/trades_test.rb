@@ -2,11 +2,15 @@ require "application_system_test_case"
 require_relative "../support/steam_sign_in"
 require_relative "../support/holdings"
 require_relative "../support/active_titles"
+require_relative "../../app/domains/game/test/support/friendships"
+require_relative "../../app/domains/game/test/support/social_records"
 
 class TradesTest < ApplicationSystemTestCase
   include Holdings
   include ActiveTitles
   include SteamSignIn
+  include Friendships
+  include SocialRecords
 
   setup do
     @hugo = accounts_players(:player)
@@ -24,8 +28,7 @@ class TradesTest < ApplicationSystemTestCase
   end
 
   def befriend(first, second)
-    low, high = [ first.id, second.id ].minmax
-    Game::Friendship.create!(low_player_id: low, high_player_id: high)
+    make_friends(first, second)
   end
 
   def propose(player, recipient, offer:, request:)
@@ -71,7 +74,7 @@ class TradesTest < ApplicationSystemTestCase
 
     visit home_path(locale: :en)
     assert_signed_in
-    assert_equal 0, Game::Trade.count
+    assert_equal 0, trade_count
     visit new_trade_path(locale: :en, friend: @lea.token)
     within(".trade-side--own") { assert_selector ".stepper[aria-label='Copies of Portal'][aria-valuenow='2']" }
     within(".trade-side--friend") { assert_selector ".trade-card__remove[aria-label='Remove Blue Depths']" }
@@ -79,7 +82,7 @@ class TradesTest < ApplicationSystemTestCase
     assert_selector ".toast", text: /Lea has 7 days to answer/
     assert_selector ".trade-board .trade-chip--accent", text: /WAITING/i
     assert_empty draft_entries
-    trade = Game::Trade.sole
+    trade = sole_trade
     assert_equal [ [ "offer", @portal, 2 ], [ "request", @depths, 1 ] ], trade.items.order(:side).map { [ it.side, it.card_season_id, it.quantity ] }
 
     find(".toast .toast__close").click

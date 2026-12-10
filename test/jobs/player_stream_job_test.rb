@@ -1,18 +1,35 @@
 require "test_helper"
+require_relative "../../app/domains/game/test/support/friendships"
+require_relative "../../app/domains/game/test/support/holdings"
+require_relative "../../app/domains/game/test/support/social_records"
+require_relative "../../app/domains/market/test/support/market_settings"
+require_relative "../../app/domains/market/test/support/market_records"
+require_relative "../../app/domains/market/test/support/market_wallets"
+require_relative "../../app/domains/market/test/support/market_listings"
+require_relative "../../app/domains/market/test/support/market_history"
+require_relative "../../app/domains/market/test/support/market_notices"
 
 class PlayerStreamJobTest < ActiveSupport::TestCase
   include ActionCable::TestHelper
+  include Friendships
+  include Holdings
+  include SocialRecords
+  include MarketSettings
+  include MarketRecords
+  include MarketWallets
+  include MarketListings
+  include MarketHistory
+  include MarketNotices
 
   setup do
     @hugo = accounts_players(:player)
     @lea = accounts_players(:moderator)
     @lea.update!(persona_name: "Léa")
-    low, high = [ @hugo.id, @lea.id ].minmax
-    Game::Friendship.create!(low_player_id: low, high_player_id: high)
+    make_friends(@hugo, @lea)
     one = catalog_card_seasons(:portal_one).id
     three = catalog_card_seasons(:rare_card_one).id
-    Game::Holding.create!(player_id: @lea.id, card_season_id: one, quantity: 3, reserved: 0)
-    Game::Holding.create!(player_id: @hugo.id, card_season_id: three, quantity: 2, reserved: 0)
+    hold(@lea, one, 3)
+    hold(@hugo, three, 2)
     Game::ProposeTrade.new.call(player: @lea, recipient: @hugo, offer: { one => 1 }, request: { three => 1 }).value!
   end
 
@@ -55,11 +72,7 @@ class PlayerStreamJobTest < ActiveSupport::TestCase
   end
 
   def post_wallet(player, available:, committed:)
-    settings = Game::Market::Settings.create!(Game::Market::StartingSettings::ATTRIBUTES.merge(open: true))
-    Game::Market::Ledger.post([ Game::Market::Ledger::Entry.new(player_id: player.id, kind: :mint, available_delta: available + committed,
-      committed_delta: 0, settings_id: settings.id) ])
-    Game::Market::Ledger.post([ Game::Market::Ledger::Entry.new(player_id: player.id, kind: :hold, available_delta: -committed,
-      committed_delta: committed, settings_id: settings.id) ])
+    give_picoins(player, available:, committed:, settings: open_market!)
   end
 
   test "a balance notice redraws every balance chip with the compact amounts and the exact twins, in each locale" do
@@ -145,10 +158,9 @@ class PlayerStreamJobTest < ActiveSupport::TestCase
   end
 
   def market_listing(seller)
-    Game::Market::Settings.delete_all
-    Game::Market::Settings.create!(Game::Market::StartingSettings::ATTRIBUTES.merge(open: true))
-    Game::Market::Listing.create!(seller_id: seller.id, card_season_id: catalog_card_seasons(:portal_one).id, settings_id: Game::Market::CurrentSettings.call.id,
-      starting_price: 20_000, current_price: 20_000, duration_hours: 24, ends_at: 1.day.from_now)
+    delete_market_settings!
+    open_market!
+    listing!(seller:, card_season: catalog_card_seasons(:portal_one), starting_price: 20_000, ends_at: 1.day.from_now)
   end
 
   test "a market notice sums the outbid auctions with the trades waiting on the tab, splits them between menus 03 and 04, and gives the market sub-tab its own count" do
@@ -157,7 +169,7 @@ class PlayerStreamJobTest < ActiveSupport::TestCase
     assert_empty template(streams(received(@lea, :en), "update", "subtab-market-badge").sole).children
 
     listing = market_listing(accounts_players(:administrator))
-    Game::Market::Bid.create!(listing:, player_id: @hugo.id, maximum: 30_000, price_after: 20_000, outcome: "beaten")
+    bid_record!(@hugo, listing, maximum: 30_000, price_after: 20_000, outcome: "beaten")
     clear_messages(PlayerStream.name(@hugo, :en))
     clear_messages(PlayerStream.name(@hugo, :fr))
     PlayerStreamJob.perform_now([ { player_id: @hugo.id, topic: "market" } ])
@@ -187,7 +199,7 @@ class PlayerStreamJobTest < ActiveSupport::TestCase
 
   test "an outbid notice appends the line once, in the viewer's language, by listing token" do
     listing = market_listing(accounts_players(:administrator))
-    Game::Market::Notice.record(player_id: @hugo.id, listing_id: listing.id, kind: "outbid", other_player_id: @lea.id, amount: 5_000)
+    market_notice!(player_id: @hugo.id, listing_id: listing.id, kind: "outbid", other_player_id: @lea.id, amount: 5_000)
     notice = { player_id: @hugo.id, topic: "market", outbid_listing_id: listing.id }
 
     PlayerStreamJob.perform_now([ notice, notice ])
@@ -213,7 +225,7 @@ class PlayerStreamJobTest < ActiveSupport::TestCase
 
   test "a friends notice sends the invitations to their line of the player menu and the sum to the avatar, in each locale" do
     max = accounts_players(:administrator)
-    Game::Invitation.create!(sender_id: max.id, recipient_id: @hugo.id)
+    invite!(max, @hugo)
 
     PlayerStreamJob.perform_now([ { player_id: @hugo.id, topic: "friends" }, { player_id: max.id, topic: "friends" } ])
 

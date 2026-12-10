@@ -1,6 +1,13 @@
 require "test_helper"
+require_relative "../../../app/domains/game/test/support/friendships"
+require_relative "../../../app/domains/game/test/support/holdings"
+require_relative "../../../app/domains/game/test/support/social_records"
 
 class Accounts::SetVisibilityTradesTest < ActiveSupport::TestCase
+  include Friendships
+  include Holdings
+  include SocialRecords
+
   setup { @player = accounts_players(:player) }
 
   def set(visibility, player: @player) = Accounts::SetVisibility.new.call(player:, visibility:)
@@ -9,7 +16,7 @@ class Accounts::SetVisibilityTradesTest < ActiveSupport::TestCase
     with_open_trades do |bob, carol, offered, asked|
       assert set("private").success?
 
-      assert_equal %w[cancelled cancelled], Game::Trade.order(:id).pluck(:status)
+      assert_equal %w[cancelled cancelled], trade_statuses
       assert_equal [ 0, 0 ], [ holding(@player, offered).reserved, holding(carol, asked).reserved ]
       assert Game::FriendshipBetween.call(@player, bob), "the friendships stay"
     end
@@ -19,11 +26,11 @@ class Accounts::SetVisibilityTradesTest < ActiveSupport::TestCase
     with_open_trades do
       set("friends_only").value!
       set("public").value!
-      assert_equal %w[open open], Game::Trade.order(:id).pluck(:status)
+      assert_equal %w[open open], trade_statuses
 
       set("private").value!
       set("public").value!
-      assert_equal %w[cancelled cancelled], Game::Trade.order(:id).pluck(:status)
+      assert_equal %w[cancelled cancelled], trade_statuses
     end
   end
 
@@ -35,17 +42,16 @@ class Accounts::SetVisibilityTradesTest < ActiveSupport::TestCase
     offered = catalog_card_seasons(:portal_one).id
     asked = catalog_card_seasons(:rare_card_one).id
     [ bob, carol ].each do |friend|
-      low, high = [ @player.id, friend.id ].minmax
-      Game::Friendship.create!(low_player_id: low, high_player_id: high)
+      make_friends(@player, friend)
     end
-    Game::Holding.create!(player_id: @player.id, card_season_id: offered, quantity: 2)
-    Game::Holding.create!(player_id: bob.id, card_season_id: asked, quantity: 1)
-    Game::Holding.create!(player_id: carol.id, card_season_id: asked, quantity: 1)
+    hold(@player, offered, 2)
+    hold(bob, asked)
+    hold(carol, asked)
     Game::ProposeTrade.new.call(player: @player, recipient: bob, offer: { offered => 1 }, request: { asked => 1 }).value!
     Game::ProposeTrade.new.call(player: carol, recipient: @player, offer: { asked => 1 }, request: { offered => 1 }).value!
     assert_equal [ 1, 1 ], [ holding(@player, offered).reserved, holding(carol, asked).reserved ]
     yield bob, carol, offered, asked
   end
 
-  def holding(player, card_season_id) = Game::Holding.find_by!(player_id: player.id, card_season_id:)
+  def holding(player, card_season_id) = Game::HoldingFacts.call.find_by!(player_id: player.id, card_season_id:)
 end

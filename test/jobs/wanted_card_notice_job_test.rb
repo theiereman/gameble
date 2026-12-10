@@ -3,22 +3,26 @@ require_relative "../support/game_sets"
 require_relative "../support/holdings"
 require_relative "../support/market"
 require_relative "../support/singleton_stub"
+require_relative "../../app/domains/market/test/support/market_rows"
+require_relative "../../app/domains/market/test/support/market_archive"
 
 class WantedCardNoticeJobTest < ActiveJob::TestCase
   include GameSets
   include Holdings
   include MarketSettings
   include SingletonStub
+  include MarketRows
+  include MarketArchive
 
   setup do
     @seller = accounts_players(:player)
     @wanting = accounts_players(:moderator)
     @card = catalog_card_seasons(:rare_card_one)
     @settings = open_market!
-    Game::Market::Ledger.post(Game::Market::Mint.credit(player_id: @seller.id, amount: 1_000, settings_id: @settings.id))
+    mint!(@seller, 1_000, settings: @settings)
     hold(@seller, @card.id, 2)
     insert_set([ @card.id, *unheld_cards(2) ], { complete: 3 }, key: "roguelike", params: { "theme" => "roguelike" })
-    perform_enqueued_jobs(only: Game::Market::RefreshWantedJob) { Game::AddGoal.new.call(player: @wanting, kind: "theme", key: "roguelike").value! }
+    performing_wanted_refreshes { Game::AddGoal.new.call(player: @wanting, kind: "theme", key: "roguelike").value! }
     @phone = Accounts::RegisterPushDevice.new.call(player: @wanting, platform: "apple", token: "wanting-phone", locale: "en").value!
   end
 

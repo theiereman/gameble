@@ -1,5 +1,8 @@
 require "test_helper"
 require_relative "../../support/lock_races"
+require_relative "../../../app/domains/accounts/test/support/player_lookups"
+require_relative "../../../app/domains/accounts/test/support/moderation_records"
+require_relative "../../../app/domains/accounts/test/support/moderation_cleanup"
 
 # The rank rule and the reports under the player's lock: a promotion that
 # commits while a ban or a dismissal waits makes it refuse, as does a
@@ -9,34 +12,37 @@ require_relative "../../support/lock_races"
 # own and removes them afterwards.
 class Accounts::ModerationRankConcurrencyTest < ActiveSupport::TestCase
   include LockRaces
+  include PlayerLookups
+  include ModerationRecords
+  include ModerationCleanup
 
   self.use_transactional_tests = false
 
   setup do
     @moderator = accounts_players(:moderator)
-    @target = Accounts::Player.create!(steam_id: "76561197960390301")
-    @reporter = Accounts::Player.create!(steam_id: "76561197960390302")
-    @report = Accounts::Report.create!(reporter: @reporter, reported: @target, reason: "cheating")
+    @target = create_player(steam_id: "76561197960390301")
+    @reporter = create_player(steam_id: "76561197960390302")
+    @report = report(@target, reporter: @reporter)
   end
 
   teardown do
     ids = [ @target.id, @reporter.id, @staff&.id ].compact
-    Accounts::Report.where(reported_id: ids).or(Accounts::Report.where(reporter_id: ids)).delete_all
+    purge_reports(ids)
     connection = ActiveRecord::Base.connection
     streams = ids.flat_map { |id| [ Game::Operation.stream_name(id), "Accounts::Player$#{id}" ] }
     event_ids = connection.select_values(ActiveRecord::Base.sanitize_sql_array([ "SELECT event_id FROM event_store_events_in_streams WHERE stream IN (?)", streams ]))
     connection.exec_delete(ActiveRecord::Base.sanitize_sql_array([ "DELETE FROM event_store_events_in_streams WHERE event_id IN (?)", event_ids ])) if event_ids.any?
     connection.exec_delete(ActiveRecord::Base.sanitize_sql_array([ "DELETE FROM event_store_events WHERE event_id IN (?)", event_ids ])) if event_ids.any?
-    Accounts::ModerationAction.where(player_id: ids).delete_all
-    Accounts::Player.where(id: ids).delete_all
+    purge_moderation_actions(ids)
+    delete_players(ids)
   end
 
   def events(type) = Rails.configuration.event_store.read.stream("Accounts::Player$#{@target.id}").of_type(type).to_a
 
   # The target as a request read it, before the race.
-  def stale_target = Accounts::Player.find(@target.id)
+  def stale_target = fresh_player(@target.id)
 
-  def promote = -> { Accounts::Player.find(@target.id).update!(role: :moderator) }
+  def promote = -> { fresh_player(@target.id).update!(role: :moderator) }
 
   test "a promotion that commits while a ban waits on the row refuses the ban" do
     stale = stale_target
@@ -50,8 +56,8 @@ class Accounts::ModerationRankConcurrencyTest < ActiveSupport::TestCase
   end
 
   test "a demotion of the member of staff that commits while a ban waits on their row refuses the ban" do
-    @staff = Accounts::Player.create!(steam_id: "76561197960390303", role: :moderator)
-    stale_staff = Accounts::Player.find(@staff.id)
+    @staff = create_player(steam_id: "76561197960390303", role: :moderator)
+    stale_staff = fresh_player(@staff.id)
     demote = -> { Accounts::SetRole.new.call(steam_id: @staff.steam_id, role: "player").value! }
 
     _, banning = first_holding_the_lock(demote, -> { Accounts::BanPlayer.new.call(staff: stale_staff, player: stale_target, reason: "Rude name") })
@@ -74,7 +80,7 @@ class Accounts::ModerationRankConcurrencyTest < ActiveSupport::TestCase
 
   test "a dismissal that waits on a ban finds the reports handled" do
     stale = stale_target
-    ban = -> { Accounts::BanPlayer.new.call(staff: @moderator, player: Accounts::Player.find(@target.id), reason: "Rude name") }
+    ban = -> { Accounts::BanPlayer.new.call(staff: @moderator, player: fresh_player(@target.id), reason: "Rude name") }
 
     banning, dismissal = first_holding_the_lock(ban, -> { Accounts::DismissReports.new.call(staff: @moderator, player: stale) })
 

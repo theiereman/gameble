@@ -1,6 +1,7 @@
 require "application_system_test_case"
 require_relative "../support/feed_reactions"
 require_relative "../support/steam_sign_in"
+require_relative "../../app/domains/game/test/support/feed_reads"
 
 # Reacting from the feed through the +: the reaction, its change and its
 # removal update the bar in place, keep the scroll and the focus, and every
@@ -9,6 +10,7 @@ class FeedReactionsTest < ApplicationSystemTestCase
   include ActiveJob::TestHelper
   include FeedReactions
   include SteamSignIn
+  include FeedReads
 
   setup do
     @author = accounts_players(:player)
@@ -103,7 +105,7 @@ class FeedReactionsTest < ApplicationSystemTestCase
 
     assert_equal scrolled, scroll_y
     assert not_reloaded?
-    assert_empty Game::FeedReaction.all
+    assert_empty reactions_made
 
     page.execute_script("window.scrollTo(0, 0)")
 

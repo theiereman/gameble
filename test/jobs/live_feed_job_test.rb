@@ -1,11 +1,15 @@
 require "test_helper"
 require_relative "../support/game_packs"
 require_relative "../support/game_sets"
+require_relative "../../app/domains/game/test/support/feed_reads"
+require_relative "../../app/domains/game/test/support/discovery_records"
 
 class LiveFeedJobTest < ActiveSupport::TestCase
   include ActionCable::TestHelper
   include GamePacks
   include GameSets
+  include FeedReads
+  include DiscoveryRecords
 
   setup do
     @hugo = accounts_players(:player)
@@ -35,7 +39,7 @@ class LiveFeedJobTest < ActiveSupport::TestCase
     feed = template(received(:en), "prepend", "feed-entries")
     frames = feed.css("li.feed__entry turbo-frame.feed__reactions")
     assert_equal 5, frames.size
-    token = Game::FeedEntry.find_by!(pack_id: pack.id, position: 0).token
+    token = feed_entry_token(pack_id: pack.id, position: 0)
     frame = frames.find { it["id"] == "reactions-#{token}" }
     assert_equal "lazy", frame["loading"]
     assert_equal "/en/feed/entries/#{token}/reactions", frame["src"]
@@ -75,7 +79,7 @@ class LiveFeedJobTest < ActiveSupport::TestCase
 
   test "a first discovery joins the ticker behind its words" do
     rare = fixture_tier_ids[2]
-    Game::FirstDiscovery.where(card_season_id: rare).delete_all
+    forget_discoveries!(rare)
     pack = open_pack(cards: [ rare ] * 5)
 
     LiveFeedJob.perform_now([ { pack_id: pack.id } ])

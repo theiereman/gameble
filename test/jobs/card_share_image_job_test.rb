@@ -1,6 +1,7 @@
 require "test_helper"
 require_relative "../support/catalog_seeds"
 require_relative "../support/share_image_art"
+require_relative "../../app/domains/catalog/test/support/catalog_records"
 
 # CardShareImageJob: renders and stores a published card-season's image in
 # one language; a rerun on the stored fingerprint fetches and writes
@@ -9,6 +10,7 @@ require_relative "../support/share_image_art"
 class CardShareImageJobTest < ActiveJob::TestCase
   include CatalogSeeds
   include ShareImageArt
+  include CatalogRecords
 
   setup do
     stub_share_image_art
@@ -36,7 +38,7 @@ class CardShareImageJobTest < ActiveJob::TestCase
     Rails.cache = ActiveSupport::Cache::MemoryStore.new
     view = Catalog::CardViews.call([ card_season_id ], locale: "en").fetch(card_season_id)
     art_stubs.get(STEAM_ART) do
-      Catalog::CardText.where(card: catalog_cards(:rare_card), locale: "en").update_all(title: "Bluer Depths")
+      retitle_card(catalog_cards(:rare_card), "en", "Bluer Depths")
       [ 200, { "Content-Type" => "image/jpeg" }, cover_jpeg ]
     end
 
@@ -53,7 +55,7 @@ class CardShareImageJobTest < ActiveJob::TestCase
   test "an image whose file is lost renders again under a new token" do
     stub_art
     CardShareImageJob.perform_now(card_season_id, "en")
-    share_image = Catalog::ShareImage.find_by!(card_season_id:, locale: "en")
+    share_image = share_image_of(card_season_id, "en")
     share_image.image.blob.service.delete(share_image.image.blob.key)
 
     CardShareImageJob.perform_now(card_season_id, "en")
@@ -78,7 +80,7 @@ class CardShareImageJobTest < ActiveJob::TestCase
     stub_art
     CardShareImageJob.perform_now(card_season_id, "en")
     token = stored.token
-    Catalog::CardText.where(card: catalog_cards(:rare_card), locale: "en").update_all(title: "Bluer Depths")
+    retitle_card(catalog_cards(:rare_card), "en", "Bluer Depths")
 
     CardShareImageJob.perform_now(card_season_id, "en")
 
@@ -106,7 +108,7 @@ class CardShareImageJobTest < ActiveJob::TestCase
     CardShareImageJob.perform_now(card_season_id, "en")
     CardShareImageJob.perform_now(card_season_id, "fr")
     english, french = stored("en").token, stored("fr").token
-    Catalog::CardText.where(card: catalog_cards(:rare_card), locale: "fr").update_all(title: "Profondeurs plus bleues")
+    retitle_card(catalog_cards(:rare_card), "fr", "Profondeurs plus bleues")
 
     perform_enqueued_jobs(only: CardShareImageJob) do
       CardShareImage::Refresh.call(Catalog::CardIdentityUpserted.new(data: { card_id: catalog_cards(:rare_card).id }))
@@ -138,7 +140,7 @@ class CardShareImageJobTest < ActiveJob::TestCase
     stub_art
 
     assert_error_reported(CardShareImageJob::NotStored) { CardShareImageJob.perform_now(draft.id, "en") }
-    assert_equal 0, Catalog::ShareImage.count
+    assert_equal 0, share_image_count
   end
 
   test "a card-season outside a published season, an unknown one or an unknown locale renders nothing" do
@@ -149,6 +151,6 @@ class CardShareImageJobTest < ActiveJob::TestCase
       CardShareImageJob.perform_now(0, "en")
       CardShareImageJob.perform_now(card_season_id, "de")
     end
-    assert_equal 0, Catalog::ShareImage.count
+    assert_equal 0, share_image_count
   end
 end

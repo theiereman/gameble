@@ -19,7 +19,7 @@ class CustomSetsTest < ApplicationSystemTestCase
     sign_in_browser(player.steam_id)
   end
 
-  def title(index) = Catalog::CardText.find_by!(card_id: Catalog::CardSeason.find(@cards[index]).card_id, locale: "en").title
+  def title(index) = Catalog::CardTextFacts.call.find_by!(card_id: Catalog::CardSeasonFacts.call.find(@cards[index]).card_id, locale: "en").title
 
   def editor = find("dialog#custom-set-editor[open]")
 
@@ -30,7 +30,7 @@ class CustomSetsTest < ApplicationSystemTestCase
   def shown_titles = all(".custom-set-game .card__title").map { it.text.downcase }
 
   def create_set(name: "Mes favoris", cards: @cards.first(3))
-    Game::CreateCustomSet.new.call(player: @player, name:, card_ids: Catalog::CardSeason.where(id: cards).order(:id).pluck(:card_id)).value!
+    Game::CreateCustomSet.new.call(player: @player, name:, card_ids: Catalog::CardSeasonFacts.call.where(id: cards).order(:id).pluck(:card_id)).value!
   end
 
   test "a player names a set, searches and picks three games, one not owned, saves, and finds it in MES SETS" do

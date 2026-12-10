@@ -1,17 +1,17 @@
 require "test_helper"
 require_relative "../../support/inactive_accounts"
+require_relative "../../../app/domains/game/test/support/social_records"
+require_relative "../../../app/domains/game/test/support/pack_reads"
 
 class Accounts::DeleteInactivePlayerGameRowsTest < ActiveSupport::TestCase
   include InactiveAccounts
-
-  def invitations_of(player)
-    Game::Invitation.where(sender_id: player.id).or(Game::Invitation.where(recipient_id: player.id))
-  end
+  include SocialRecords
+  include PackReads
 
   test "a player last seen three years and a second ago is deleted as they would delete themselves, their game released" do
     Game::FillBank.new.call(player: @player).value!
-    Game::Invitation.create!(sender_id: @player.id, recipient_id: accounts_players(:moderator).id, status: "pending")
-    Game::Invitation.create!(sender_id: accounts_players(:administrator).id, recipient_id: @player.id, status: "pending")
+    invite!(@player, accounts_players(:moderator), status: "pending")
+    invite!(accounts_players(:administrator), @player, status: "pending")
     seen(@player, 3.years + 1.second)
 
     assert_equal @player, delete.value!
@@ -21,7 +21,7 @@ class Accounts::DeleteInactivePlayerGameRowsTest < ActiveSupport::TestCase
     assert_nil @player.steam_id
     assert_nil @player.last_seen_at
     assert_equal [ { player_id: @player.id } ], deleted_events(@player).map(&:data)
-    assert_equal 0, Game::Pack.where(player_id: @player.id).count
-    assert_empty invitations_of(@player)
+    assert_equal 0, pack_count(@player)
+    assert_equal 0, invitation_count_naming(@player)
   end
 end

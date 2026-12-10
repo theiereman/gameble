@@ -3,6 +3,7 @@ require_relative "../support/game_sets"
 require_relative "../support/market"
 require_relative "../support/market_auctions"
 require_relative "../support/steam_sign_in"
+require_relative "../../app/domains/market/test/support/market_records"
 
 # A player chasing a goal sees its missing cards under OBJECTIFS, then orders
 # them one after the other from the goal's album, each form saying how the
@@ -12,10 +13,11 @@ class GoalOrdersTest < ApplicationSystemTestCase
   include MarketAuctions
   include MarketSettings
   include SteamSignIn
+  include MarketRecords
 
   setup do
     @player = accounts_players(:player)
-    Game::Market::Settings.delete_all
+    delete_market_settings!
     open_market!(first_opened_at: 1.day.ago)
     fund!(@player, 1_000)
     insert_set(%i[rare_card_one portal_one].map { catalog_card_seasons(it).id }, { complete: 2 }, key: "roguelike", params: { "theme" => "roguelike" })

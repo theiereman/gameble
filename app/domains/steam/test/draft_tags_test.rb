@@ -1,15 +1,18 @@
 require "test_helper"
 require "support/catalog_seeds"
+require_relative "../../catalog/test/support/catalog_records"
+require_relative "../../catalog/test/support/card_season_records"
 
 # Steam::DraftTags: the tags of the draft's cards, named as Steam names them,
 # with the games that carry each.
 class Steam::DraftTagsTest < ActiveSupport::TestCase
   include CatalogSeeds
+  include CatalogRecords
+  include CardSeasonRecords
 
   setup do
     draft = seed_card_seasons(distinct_scores(3))
-    cards = Catalog::Card.joins(:card_seasons).where(catalog_card_seasons: { season_id: draft.id }).order(:id)
-    cards.zip([ %w[roguelite pixel_graphics], %w[roguelite], %w[unlisted_tag] ]).each { |card, tags| card.update_columns(tags:) }
+    tag_season_cards(draft.id, [ %w[roguelite pixel_graphics], %w[roguelite], %w[unlisted_tag] ])
     Steam::Tag.insert_all([ { tagid: 1, name: "Roguelite" }, { tagid: 2, name: "Pixel Graphics" } ])
   end
 
@@ -21,8 +24,7 @@ class Steam::DraftTagsTest < ActiveSupport::TestCase
   end
 
   test "without a draft there is no tag" do
-    Catalog::CardSeason.where(season_id: Catalog::Season.draft.select(:id)).delete_all
-    Catalog::Season.draft.delete_all
+    delete_draft_seasons!
 
     assert_empty Steam::DraftTags.call
   end

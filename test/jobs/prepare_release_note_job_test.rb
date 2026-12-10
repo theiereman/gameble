@@ -1,11 +1,13 @@
 require "test_helper"
 require_relative "../support/running_release"
 require_relative "../support/claude_writer_stubs"
+require_relative "../../app/domains/accounts/test/support/release_note_stubs"
 
 class PrepareReleaseNoteJobTest < ActiveSupport::TestCase
   include ActionCable::TestHelper
   include RunningRelease
   include ClaudeWriterStubs
+  include ReleaseNoteStubs
 
   setup do
     @administrator = accounts_players(:administrator)
@@ -14,11 +16,11 @@ class PrepareReleaseNoteJobTest < ActiveSupport::TestCase
   end
 
   def changes
-    Accounts::ReleaseChanges.new(since: "v1.2.1", head: "v1.3.0-rc.1", commits: [ { subject: "feat(booster): a capsule opens at once", credits: [] } ])
+    release_changes(since: "v1.2.1", head: "v1.3.0-rc.1", commits: [ { subject: "feat(booster): a capsule opens at once", credits: [] } ])
   end
 
   def condensed
-    Accounts::CondensedChanges.new(changes, {
+    condensed_changes(changes, {
       "title" => "Les capsules s'ouvrent à l'instant", "intro" => "",
       "lines" => [ { "section" => "features", "text" => "Une capsule s'ouvre tout de suite.", "sources" => %w[f1] } ], "dropped" => []
     })
@@ -26,9 +28,9 @@ class PrepareReleaseNoteJobTest < ActiveSupport::TestCase
 
   def prepare(condense:, translate: ->(**) { { title: "Capsules open at once", body: "## New\n- A capsule opens right away." } })
     changes = self.changes
-    stub_singleton(Accounts::GithubReleaseChanges, :for, ->(_version) { changes }) do
-      stub_singleton(Accounts::ClaudeWriter, :condense, condense) do
-        stub_singleton(Accounts::ClaudeWriter, :translate, translate) { PrepareReleaseNoteJob.perform_now(@administrator, @note.token) }
+    stubbing_release_changes(->(_version) { changes }) do
+      stubbing_condense(condense) do
+        stubbing_translate(translate) { PrepareReleaseNoteJob.perform_now(@administrator, @note.token) }
       end
     end
   end
@@ -61,7 +63,7 @@ class PrepareReleaseNoteJobTest < ActiveSupport::TestCase
   end
 
   test "when GitHub gives no commits the note becomes a blank draft" do
-    stub_singleton(Accounts::GithubReleaseChanges, :for, ->(_version) { nil }) { PrepareReleaseNoteJob.perform_now(@administrator, @note.token) }
+    stubbing_release_changes(->(_version) { nil }) { PrepareReleaseNoteJob.perform_now(@administrator, @note.token) }
 
     assert_predicate @note.reload, :draft?
     assert_equal "## Nouveautés\n- Les capsules s'ouvrent d'un coup", @note.body_fr

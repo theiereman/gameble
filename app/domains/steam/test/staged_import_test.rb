@@ -1,11 +1,13 @@
 require "test_helper"
 require "support/catalog_seeds"
+require_relative "../../catalog/test/support/staged_card_records"
 
 # The staged import: a run that ends its cards pass waits for promotion, is
 # promoted or discarded, and blocks a new run meanwhile.
 class Steam::StagedImportTest < ActiveSupport::TestCase
   include ActiveJob::TestHelper
   include CatalogSeeds
+  include StagedCardRecords
 
   def events_of(run)
     Rails.configuration.event_store.read.stream(Steam::ImportRun.stream_name(run.id)).to_a
@@ -54,7 +56,7 @@ class Steam::StagedImportTest < ActiveSupport::TestCase
     assert_equal run, result.value!
     assert_predicate run.reload, :promoted?
     assert_equal({ card.id => 0.9 }, draft.card_seasons.pluck(:card_id, :prestige_score).to_h)
-    assert_empty Catalog::StagedCardSeason.where(batch_token: run.token)
+    assert_equal 0, staged_row_count(run.token)
     assert_equal [ Steam::ImportRunPromoted ], events_of(run).map(&:class)
     assert_equal({ import_run_id: run.id }, events_of(run).first.data)
     assert_nil Steam::UnfinishedImportRun.call
@@ -70,7 +72,7 @@ class Steam::StagedImportTest < ActiveSupport::TestCase
     assert_equal :stale_batch, Steam::PromoteImport.new.call(import_run_id: run.id).failure
 
     assert_predicate run.reload, :abandoned?
-    assert_empty Catalog::StagedCardSeason.where(batch_token: run.token)
+    assert_equal 0, staged_row_count(run.token)
     assert_equal 1, draft.card_seasons.count
     assert_equal [ Steam::ImportRunAbandoned ], events_of(run).map(&:class)
   end
@@ -108,8 +110,8 @@ class Steam::StagedImportTest < ActiveSupport::TestCase
     assert_equal run, Steam::DiscardImport.new.call(import_run_id: run.id).value!
 
     assert_predicate run.reload, :abandoned?
-    assert_empty Catalog::StagedCardSeason.where(batch_token: run.token)
-    assert_equal 1, Catalog::StagedCardSeason.where(batch_token: other.token).count
+    assert_equal 0, staged_row_count(run.token)
+    assert_equal 1, staged_row_count(other.token)
     assert_equal before, draft.card_seasons.order(:id).pluck(:id, :card_id, :prestige_score).first(2)
     assert_equal [ Steam::ImportRunAbandoned ], events_of(run).map(&:class)
     assert_nil Steam::UnfinishedImportRun.call
