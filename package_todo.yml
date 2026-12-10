@@ -959,6 +959,7 @@ app/domains/game:
     violations:
     - privacy
     files:
+    - test/controllers/custom_sets_controller_test.rb
     - test/controllers/duels_controller_test.rb
     - test/controllers/library_goals_test.rb
     - test/controllers/market/sales_controller_test.rb
@@ -973,7 +974,6 @@ app/domains/game:
     - test/domains/market/apply_wanted_choices_test.rb
     - test/domains/market/list_card_test.rb
     - test/models/player_export_market_test.rb
-    - test/system/custom_sets_test.rb
     - test/system/duels_test.rb
   "::Game::CardBackUnlock":
     violations:
@@ -1141,7 +1141,6 @@ app/domains/game:
     - test/domains/game/delete_player_concurrency_test.rb
     - test/domains/game/queries_test.rb
     - test/integration/capsule_landing_test.rb
-    - test/system/bell_test.rb
   "::Game::Deck":
     violations:
     - privacy
@@ -1624,6 +1623,7 @@ app/domains/game:
     violations:
     - privacy
     files:
+    - test/controllers/bells_controller_test.rb
     - test/controllers/card_preview_tags_test.rb
     - test/controllers/feeds_controller_test.rb
     - test/controllers/reposts_controller_test.rb
@@ -1661,7 +1661,6 @@ app/domains/game:
     - test/support/feed_reactions.rb
     - test/support/market.rb
     - test/support/market_feed.rb
-    - test/system/bell_test.rb
     - test/system/booster_test.rb
     - test/system/live_updates_test.rb
   "::Game::FeedEntry::KINDS":
@@ -2214,7 +2213,6 @@ app/domains/game:
     - test/system/market_entrust_test.rb
     - test/system/market_shop_test.rb
     - test/system/me_page_test.rb
-    - test/system/menu_theme_picker_test.rb
     - test/system/share_card_test.rb
     - test/system/trade_suggestions_journey_test.rb
   "::Game::Invitation":
