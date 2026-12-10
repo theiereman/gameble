@@ -74,10 +74,10 @@ class LanesDuelPagesTest < ActionDispatch::IntegrationTest
       assert_select ".lanes-lane[role=group][aria-label='Left lane: you 0, #{name} 0 this turn']"
       assert_select ".lanes-lane__figure--even", 3
       assert_equal [ %w[0 0 0], %w[0 0], 0, 0 ], [ figures, scores, lit(:mine), lit(:theirs) ]
-      assert_select ".lanes-board .card", 4
-      assert_select ".lanes-player__hand[aria-label='Your hand'] .card", 4
-      assert_select ".lanes-player__hand .card__cost", 4
-      assert_equal [ [ attack ] * 4, [ defence ] * 4 ], %w[attack defence].map { |value| css_select(".card__duel-value--#{value} .card__duel-number").map(&:text) }
+      assert_select ".lanes-lane .card", 0
+      assert_select ".lanes-player__hand[aria-label='Your hand'] [data-duel-lanes-target=card] > .duel-face", 4
+      assert_select ".lanes-player__hand [data-duel-lanes-target=card] .card__cost", 4
+      assert_equal [ [ attack ] * 4, [ defence ] * 4 ], %w[attack defence].map { |value| css_select("[data-duel-lanes-target=card] .card__duel-value--#{value} .card__duel-number").map(&:text) }
       assert_select ".card__duel-value--worn", 0
       assert_select ".lanes-player__budget", "BUDGET 0 / 20"
       assert_select ".lanes-player__reveal[aria-disabled=true]", "REVEAL"
@@ -100,8 +100,8 @@ class LanesDuelPagesTest < ActionDispatch::IntegrationTest
       assert_select ".visually-hidden", "DEF 1 of 2"
     end
     assert_select ".lanes-player__turn .lanes-player__budget", "BUDGET 0 / 20"
-    assert_select ".lanes-player__hand .card", 4
-    assert_select ".lanes-board .card", 6
+    assert_select ".lanes-player__hand [data-duel-lanes-target=card] .card", 4
+    assert_select ".lanes-lane .card", 2
 
     assert_html_fixture "lanes_board", "#duel-board"
 
@@ -110,6 +110,57 @@ class LanesDuelPagesTest < ActionDispatch::IntegrationTest
     assert_equal [ [ "−10", "−10", "0" ], [ "14", "0" ] ], [ figures, scores ]
     assert_equal [ 0, 14 ], [ lit(:mine), lit(:theirs) ]
     assert_select ".lanes-lane__figure--behind", 2
+  end
+
+  def rig(duel, role, values)
+    duel[:"#{role}_cards"] = duel.snapshot(role).map.with_index { |card, index| card.merge(%i[attack defence].zip(values.fetch(index)).to_h) }
+  end
+
+  def second_turn
+    duel = started
+    rig(duel, :challenger, [ [ 1, 1 ], [ 1, 1 ], [ 1, 1 ], [ 5, 2 ], [ 6, 2 ], [ 9, 3 ], [ 1, 1 ], [ 1, 1 ] ])
+    rig(duel, :opponent, [ [ 4, 3 ] ] * 8)
+    duel.save!
+    play_lanes_turn(duel, challenger: [ [ 0, 1 ], [ 1, 1 ], [ 2, 1 ] ], opponent: [ [ 0, 2 ] ])
+    duel
+  end
+
+  test "a turn to lay out carries the figures, the words and the form the script works with" do
+    duel = second_turn
+
+    open_board(@lea, duel)
+
+    assert_select "#duel-board[data-controller=duel-lanes][data-move-number][data-turn='2'][data-duel-lanes-budget-value='20'][data-duel-lanes-most-cards-value='3'][data-duel-lanes-lane-places-value='3']"
+    assert_select ".lanes-lane[data-lane='1'][data-count='3'][data-mine-attack='3']"
+    assert_select ".lanes-lane[data-lane='2'][data-theirs-attack='4'][data-theirs-defence]"
+    assert_select ".lanes-player__hand[role=toolbar] button[aria-pressed=false]", 4
+    assert_select ".lanes-player__hand button[tabindex='0']", 1
+    assert_select ".lanes-player__hand button[aria-label*=', ATK 5, DEF 4, cost 7']", 1
+    assert_select ".lanes-player__hand template[data-duel-lanes-target=laid]", 4
+    assert_select ".lanes-board__targets[role=toolbar][aria-label=Lanes][hidden] button", 3
+    assert_select "form[action='#{duel_placements_path(token: duel.token, locale: :en)}'][hidden] input[name=turn][value='2']"
+    assert_select ".lanes-score__notice[role=status]", ""
+    assert_select ".lanes-player__reveal[aria-disabled=true][aria-describedby=lanes-reveal-nothing]", "REVEAL"
+    assert_html_fixture "lanes_board_turn", "#duel-board"
+
+    get duel_path(token: duel.token, locale: :fr)
+    assert_select ".lanes-score__notice[data-three=?]", "Trois cartes par tour : reprenez une carte posée."
+    assert_select ".lanes-score__notice[data-over-one=?]", "Budget dépassé : il reste %n% point ce tour."
+    assert_select ".lanes-board__targets[aria-label=Colonnes] button[aria-label=?]", "Colonne gauche, pleine"
+  end
+
+  test "a committed seat's board holds nothing to lay out" do
+    duel = second_turn
+    post_placement(@lea, duel, [ [ 3, 3 ], [ 4, 2 ] ], turn: 2)
+
+    open_board(@lea, duel)
+
+    assert_select ".lanes-board__targets, .lanes-player__hand button[aria-pressed], template[data-duel-lanes-target=laid], form[data-duel-lanes-target=form]", 0
+    assert_select ".lanes-player__hand button[aria-disabled=true]", 2
+    assert_select ".lanes-card--committed[role=img][tabindex='-1']", 2
+    assert_select ".lanes-player__reveal[aria-describedby=lanes-reveal-waiting]", "READY"
+    assert_select "#lanes-reveal-waiting", "Cards placed, waiting for Hugo"
+    assert_html_fixture "lanes_board_ready", "#duel-board"
   end
 
   test "a lead of more than thirty fills the bar's side" do
@@ -132,7 +183,7 @@ class LanesDuelPagesTest < ActionDispatch::IntegrationTest
     open_board(@lea, duel)
 
     assert_select ".lanes-player__pile", "Draw pile empty"
-    assert_select ".lanes-player__hand .lanes-card", 4
+    assert_select ".lanes-player__cards > li", 4
     assert_select ".lanes-player__hand .lanes-card--empty[aria-hidden=true]", 1
   end
 
@@ -267,14 +318,14 @@ class LanesDuelPagesTest < ActionDispatch::IntegrationTest
 
     assert_equal [ 0, 0, 1 ], cards_by_lane(:mine)
     assert_select ".lanes-lane__side--mine .card__cost", 0
-    assert_select ".lanes-player__hand .card", 3
+    assert_select ".lanes-player__hand [data-duel-lanes-target=card] .card", 3
     assert_select ".lanes-player__hand .lanes-card:nth-child(2).lanes-card--empty", 1
     assert_select ".lanes-player__budget", "BUDGET 11 / 20"
     assert_select ".lanes-player__reveal.button--ready[aria-disabled=true]", "READY"
     assert_select ".lanes-player__reveal .pixel-icon", 1
     assert_select ".lanes-board__ready", 0
     assert_select "turbo-cable-stream-source[channel=DuelSeatChannel]", 1
-    assert_equal %w[0 0 0], figures
+    assert_equal %w[0 0 0], figures, "the script adds the committed cards to the figures"
   end
 
   test "the other seat reads only that its opponent is ready, in each locale" do

@@ -1,6 +1,13 @@
 <%# locals: (board:) %>
 <% name = duel_plain_name(board.opponent) %>
-<div id="duel-board" class="lanes-board" data-controller="duel-lanes" data-move-number="<%= board.move_number %>">
+<%= tag.div id: "duel-board", class: "lanes-board", data: {
+  controller: "duel-lanes",
+  action: "turbo:before-stream-render@document->duel-lanes#beforeStream keydown@window->duel-lanes#escape",
+  move_number: board.move_number, turn: board.turn,
+  duel_lanes_token_value: board.token, duel_lanes_budget_value: board.budget.to_i, duel_lanes_spent_value: board.spent,
+  duel_lanes_most_cards_value: board.most_cards_a_turn, duel_lanes_lane_places_value: board.lane_places,
+  duel_lanes_lead_value: board.lead, duel_lanes_open_value: board.accepting_cards?
+} do %>
   <header class="lanes-board__header">
     <h1 id="duel-heading" class="lanes-board__title"><%= t(".title", name:) %></h1>
     <span class="beta-tag"><%= t("duels.beta") %></span>
@@ -11,11 +18,23 @@
       <p class="lanes-board__turn"><%= t(".turn", number: board.turn, total: board.turn_count) %></p>
     <% end %>
   </header>
-  <div class="lanes-board__table">
-    <% board.lanes.each do |lane| %>
-      <%= render "duels/lanes/lane", board:, lane:, name: %>
+  <div class="lanes-board__field">
+    <div class="lanes-board__table">
+      <% board.lanes.each do |lane| %>
+        <%= render "duels/lanes/lane", board:, lane:, name: %>
+      <% end %>
+    </div>
+    <% if board.accepting_cards? %>
+      <%= render "duels/lanes/targets", board:, name: %>
     <% end %>
   </div>
   <%= render "duels/lanes/score", board:, name: %>
-  <%= render "duels/lanes/player", board: %>
-</div>
+  <%= render "duels/lanes/player", board:, name: %>
+  <% if board.accepting_cards? %>
+    <%= render "duels/lanes/form", board: %>
+    <div class="lanes-reticle" aria-hidden="true" hidden data-duel-lanes-target="reticle">
+      <span class="lanes-reticle__line"></span>
+      <span class="lanes-reticle__sight"></span>
+    </div>
+  <% end %>
+<% end %>

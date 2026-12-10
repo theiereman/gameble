@@ -45,7 +45,7 @@
   letter-spacing: var(--tracking-button);
 }
 
-.lanes-player__hand {
+.lanes-player__cards {
   display: flex;
   justify-content: center;
   gap: var(--space-5);
@@ -91,6 +91,9 @@
   .lanes-player__hand {
     grid-column: 1 / -1;
     grid-row: 1;
+  }
+
+  .lanes-player__cards {
     gap: var(--space-3);
     padding-inline: var(--space-2);
   }

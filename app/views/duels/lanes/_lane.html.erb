@@ -1,15 +1,27 @@
 <%# locals: (board:, lane:, name:) %>
 <% places = { left: t(".places.left"), centre: t(".places.centre"), right: t(".places.right") } %>
-<div class="lanes-lane" role="group" aria-label="<%= t(".name", lane: places.fetch(board.lane_name(lane)), mine: board.signed(lane.mine_dealt), name:, theirs: board.signed(lane.theirs_dealt)) %>">
+<% place = places.fetch(board.lane_name(lane)) %>
+<%= tag.div class: "lanes-lane", role: "group",
+  aria: { label: t(".name", lane: place, mine: board.signed(lane.mine_dealt), name:, theirs: board.signed(lane.theirs_dealt)) },
+  data: {
+    duel_lanes_target: "lane", lane: lane.number, count: board.own_cards(lane).size,
+    mine_attack: board.own_cards(lane).sum(&:attack), mine_defence: board.own_cards(lane).sum(&:defence),
+    theirs_attack: lane.theirs.sum(&:attack), theirs_defence: lane.theirs.sum(&:defence),
+    name_template: t(".name", lane: place, mine: "%mine%", name:, theirs: "%theirs%")
+  } do %>
   <div class="lanes-lane__side lanes-lane__side--theirs" data-duel-lanes-target="side">
     <% lane.theirs.each do |face| %>
       <span class="lanes-card"><%= render "duels/lanes/face", face: %></span>
     <% end %>
   </div>
-  <p class="lanes-lane__figure lanes-lane__figure--<%= board.standing(lane) %>"><%= board.signed(lane.figure) %></p>
-  <div class="lanes-lane__side lanes-lane__side--mine" data-duel-lanes-target="side">
-    <% board.own_cards(lane).each do |face| %>
+  <p class="lanes-lane__figure lanes-lane__figure--<%= board.standing(lane) %>" data-duel-lanes-figure><%= board.signed(lane.figure) %></p>
+  <p class="lanes-lane__full" aria-hidden="true" hidden data-duel-lanes-full><%= t(".full_mark") %></p>
+  <div class="lanes-lane__side lanes-lane__side--mine" data-duel-lanes-target="side mine" data-action="keydown->duel-lanes#arrows">
+    <% lane.mine.each do |face| %>
       <span class="lanes-card"><%= render "duels/lanes/face", face: %></span>
     <% end %>
+    <% board.committed_cards(lane).each do |face| %>
+      <span class="lanes-card lanes-card--committed" role="img" tabindex="-1" data-focus-key="committed:<%= face.index %>" aria-label="<%= t(".card", title: face.card.title, attack: face.attack, defence: face.defence) %>"><%= render "duels/lanes/face", face: %></span>
+    <% end %>
   </div>
-</div>
+<% end %>

@@ -1,22 +1,46 @@
-<%# locals: (board:) %>
+<%# locals: (board:, name:) %>
+<% inert = !board.accepting_cards? %>
 <div class="lanes-player">
   <p class="lanes-player__pile"><%= board.pile_count.zero? ? t(".empty_pile") : t(".pile", number: board.pile_count) %></p>
-  <ul class="lanes-player__hand" aria-label="<%= t(".hand") %>">
-    <% board.hand_places.each do |face| %>
-      <% if face %>
-        <li class="lanes-card"><%= render "duels/lanes/face", face:, cost: face.cost %></li>
-      <% else %>
-        <li class="lanes-card lanes-card--empty" aria-hidden="true"></li>
+  <div class="lanes-player__hand" role="toolbar" aria-label="<%= t(".hand") %>" data-action="keydown->duel-lanes#arrows">
+    <ul class="lanes-player__cards">
+      <% first = board.hand_places.find(&:itself) %>
+      <% board.hand_places.each do |face| %>
+        <% if face %>
+          <li class="lanes-card">
+            <%= tag.button type: "button", class: "lanes-card__button", tabindex: (face == first ? 0 : -1),
+              aria: { label: t(".card", title: face.card.title, attack: face.attack, defence: face.defence, cost: face.cost), pressed: ("false" unless inert), disabled: (true if inert) },
+              data: {
+                duel_lanes_target: "card", index: face.index, attack: face.attack, defence: face.defence, cost: face.cost,
+                title: face.card.title, over_budget: t(".over_budget_mark"), focus_key: "hand:#{face.index}",
+                action: "duel-lanes#pickCard pointerdown->duel-lanes#press"
+              } do %>
+              <%= render "duels/lanes/face", face:, cost: face.cost %>
+            <% end %>
+            <% unless inert %>
+              <template data-duel-lanes-target="laid" data-index="<%= face.index %>">
+                <span class="lanes-card lanes-card--laid">
+                  <button type="button" class="lanes-card__button" tabindex="-1" data-index="<%= face.index %>" data-focus-key="laid:<%= face.index %>" data-action="duel-lanes#takeBack" aria-label="<%= t(".card_laid", title: face.card.title, attack: face.attack, defence: face.defence) %>"><%= render "duels/lanes/face", face: %></button>
+                </span>
+              </template>
+            <% end %>
+          </li>
+        <% else %>
+          <li class="lanes-card lanes-card--empty" aria-hidden="true"></li>
+        <% end %>
       <% end %>
-    <% end %>
-  </ul>
+    </ul>
+  </div>
   <% if board.turn %>
     <div class="lanes-player__turn">
-      <p class="lanes-player__budget"><%= t(".budget", spent: board.spent, budget: board.budget) %></p>
+      <p class="lanes-player__budget" data-duel-lanes-target="budget" data-template="<%= t(".budget", spent: "%spent%", budget: board.budget) %>"><%= t(".budget", spent: board.spent, budget: board.budget) %></p>
       <% if board.ready? %>
-        <%= render ButtonComponent.new(variant: :ready, icon: "check", aria_disabled: true, class: "lanes-player__reveal").with_content(t(".ready")) %>
+        <%= render ButtonComponent.new(variant: :ready, icon: "check", aria_disabled: true, describedby: "lanes-reveal-waiting", class: "lanes-player__reveal", data: { duel_lanes_target: "ready", focus_key: "reveal" }).with_content(t(".ready")) %>
+        <span id="lanes-reveal-waiting" class="visually-hidden"><%= t(".waiting", name:) %></span>
       <% else %>
-        <%= render ButtonComponent.new(aria_disabled: true, class: "lanes-player__reveal").with_content(t(".reveal")) %>
+        <%= render ButtonComponent.new(aria_disabled: true, describedby: "lanes-reveal-nothing", class: "lanes-player__reveal", data: { duel_lanes_target: "reveal", focus_key: "reveal", action: "duel-lanes#reveal", label: t(".reveal"), sending: t(".sending") }).with_content(t(".reveal")) %>
+        <span id="lanes-reveal-nothing" class="visually-hidden"><%= t(".nothing") %></span>
+        <span id="lanes-reveal-no-room" class="visually-hidden"><%= t(".no_room") %></span>
       <% end %>
     </div>
   <% end %>

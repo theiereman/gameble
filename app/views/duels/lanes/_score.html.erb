@@ -6,15 +6,18 @@
   </p>
   <div class="lanes-score__track" aria-hidden="true">
     <span class="lanes-score__half lanes-score__half--theirs">
-      <% LanesBoard::SCORE_SEGMENTS.times do |index| %><span class="<%= class_names("lanes-score__segment", "is-lit": index < board.trail_segments) %>"></span><% end %>
+      <% LanesBoard::SCORE_SEGMENTS.times do |index| %><span class="<%= class_names("lanes-score__segment", "is-lit": index < board.trail_segments) %>" data-duel-lanes-target="trail"></span><% end %>
     </span>
     <span class="lanes-score__centre"></span>
     <span class="lanes-score__half lanes-score__half--mine">
-      <% LanesBoard::SCORE_SEGMENTS.times do |index| %><span class="<%= class_names("lanes-score__segment", "is-lit": index < board.lead_segments) %>"></span><% end %>
+      <% LanesBoard::SCORE_SEGMENTS.times do |index| %><span class="<%= class_names("lanes-score__segment", "is-lit": index < board.lead_segments) %>" data-duel-lanes-target="lead"></span><% end %>
     </span>
   </div>
   <p class="lanes-score__side lanes-score__side--mine">
     <span class="lanes-score__value"><%= board.score %></span>
     <span class="lanes-score__name"><%= t(".you") %></span>
   </p>
+  <p class="lanes-score__notice" role="status" data-duel-lanes-target="notice"
+    data-three="<%= t(".three") %>" data-send-failed="<%= t(".send_failed") %>"
+    data-over-zero="<%= t(".over_budget", count: 0, n: "%n%") %>" data-over-one="<%= t(".over_budget", count: 1, n: "%n%") %>" data-over-other="<%= t(".over_budget", count: 2, n: "%n%") %>"></p>
 </div>

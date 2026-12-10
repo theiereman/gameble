@@ -1,0 +1,255 @@
+/* ---- Laying out a turn: held cards, open and aimed lanes, the drag reticle and what is refused. ---- */
+
+.lanes-card__button {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  cursor: pointer;
+}
+
+.lanes-card__button[hidden] {
+  display: none;
+}
+
+.lanes-card__button[aria-disabled="true"] {
+  cursor: default;
+}
+
+.lanes-player__hand .lanes-card__button {
+  position: relative;
+  touch-action: none;
+  user-select: none;
+}
+
+.lanes-card__button[aria-pressed="true"] {
+  transform: translateY(-12px);
+  outline: 2px solid var(--color-accent);
+  outline-offset: 4px;
+}
+
+.lanes-card__button[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  inset: -12px;
+  box-shadow: 0 0 0 2px var(--color-accent);
+  pointer-events: none;
+  animation: lanes-halo 1s steps(1) infinite;
+}
+
+@keyframes lanes-halo {
+  50% {
+    box-shadow: 0 0 0 2px transparent;
+  }
+}
+
+.lanes-card--laid .lanes-card__button {
+  outline: 3px dashed var(--color-accent);
+  outline-offset: 5px;
+}
+
+.lanes-board[data-sending] .lanes-card--laid .lanes-card__button {
+  outline: none;
+}
+
+.lanes-card__button:focus-visible,
+.lanes-card--committed:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.is-over-budget .card__cost {
+  background: var(--color-panel-sunken);
+  box-shadow: inset 0 0 0 2px var(--color-alert);
+  color: var(--color-alert);
+}
+
+.is-over-budget .card__canvas {
+  filter: brightness(0.45) saturate(0.4);
+}
+
+/* ---- Lanes while a card is held: the buttons lie under the table, which lets the clicks through ---- */
+
+.lanes-board__field {
+  position: relative;
+}
+
+.lanes-board__table {
+  position: relative;
+  z-index: 1;
+}
+
+.lanes-board__field.is-holding .lanes-board__table {
+  pointer-events: none;
+}
+
+.lanes-board__field.is-holding .lanes-card--laid {
+  pointer-events: auto;
+}
+
+.lanes-board__targets {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-5);
+  padding: var(--space-3);
+}
+
+.lanes-board__targets[hidden] {
+  display: none;
+}
+
+.lanes-board__target {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.lanes-board__target[aria-disabled="true"] {
+  cursor: default;
+}
+
+.lanes-board__target[aria-disabled="true"]:focus-visible {
+  position: relative;
+}
+
+.lanes-board__target[aria-disabled="true"]:focus-visible::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: calc(-1 * var(--focus-ring-width));
+  pointer-events: none;
+}
+
+.lanes-lane.is-open {
+  box-shadow: inset 0 0 0 2px var(--color-accent);
+}
+
+.lanes-lane.is-aimed {
+  background: var(--color-panel);
+  box-shadow: inset 0 0 0 3px var(--color-text-max);
+}
+
+.lanes-lane__full {
+  color: var(--color-text-bright);
+  font: var(--font-label);
+  letter-spacing: var(--tracking-label);
+  text-align: center;
+}
+
+/* ---- The score the lanes would add, hatched so that it reads without colour ---- */
+
+.lanes-score__segment.is-stretch {
+  background-image: repeating-linear-gradient(135deg, var(--color-text-max) 0 2px, transparent 2px 4px);
+  animation: lanes-stretch 1s steps(1) infinite;
+}
+
+@keyframes lanes-stretch {
+  50% {
+    filter: brightness(0.6);
+  }
+}
+
+.lanes-score__notice {
+  order: 2;
+  flex-basis: 100%;
+  color: var(--color-alert);
+  font: var(--font-body-small);
+  text-align: center;
+}
+
+/* ---- The drag's line and reticle ---- */
+
+.lanes-reticle {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 40;
+  pointer-events: none;
+}
+
+.lanes-reticle[hidden] {
+  display: none;
+}
+
+.lanes-reticle__line {
+  position: fixed;
+  top: var(--y0);
+  left: var(--x0);
+  width: var(--len);
+  height: 3px;
+  background: repeating-linear-gradient(90deg, var(--color-text-max) 0 6px, transparent 6px 10px);
+  filter: drop-shadow(0 0 1px var(--color-outline)) drop-shadow(0 0 1px var(--color-outline));
+  transform: translateY(-1.5px) rotate(var(--angle));
+  transform-origin: 0 1.5px;
+}
+
+.lanes-reticle__sight {
+  --reticle-colour: var(--color-accent);
+  --reticle-dot: var(--color-accent-hi);
+  --reticle-tick: linear-gradient(var(--reticle-colour), var(--reticle-colour));
+
+  position: fixed;
+  top: var(--y);
+  left: var(--x);
+  width: 40px;
+  height: 40px;
+  background:
+    var(--reticle-tick) 0 0 / 12px 2px no-repeat,
+    var(--reticle-tick) 0 0 / 2px 12px no-repeat,
+    var(--reticle-tick) 100% 0 / 12px 2px no-repeat,
+    var(--reticle-tick) 100% 0 / 2px 12px no-repeat,
+    var(--reticle-tick) 0 100% / 12px 2px no-repeat,
+    var(--reticle-tick) 0 100% / 2px 12px no-repeat,
+    var(--reticle-tick) 100% 100% / 12px 2px no-repeat,
+    var(--reticle-tick) 100% 100% / 2px 12px no-repeat;
+  filter: drop-shadow(0 0 1px var(--color-outline)) drop-shadow(0 0 1px var(--color-outline));
+  transform: translate(-50%, -50%);
+}
+
+.lanes-reticle__sight::after {
+  content: "";
+  position: absolute;
+  top: calc(50% - 2px);
+  left: calc(50% - 2px);
+  width: 4px;
+  height: 4px;
+  background: var(--reticle-dot);
+}
+
+.lanes-reticle[data-locked] .lanes-reticle__sight {
+  --reticle-colour: var(--color-text-max);
+  --reticle-dot: var(--color-text-max);
+
+  width: 28px;
+  height: 28px;
+}
+
+@media (max-width: 719px) {
+  .lanes-board__targets {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+html[data-motion="reduced"] .lanes-board *,
+html[data-motion="reduced"] .lanes-board *::after {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-motion="full"]) .lanes-board *,
+  html:not([data-motion="full"]) .lanes-board *::after {
+    animation: none;
+  }
+}

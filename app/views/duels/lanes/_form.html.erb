@@ -1,0 +1,5 @@
+<%# locals: (board:) %>
+<%= form_with url: duel_placements_path(token: board.token, locale: I18n.locale), method: :post, html: { hidden: true, data: { duel_lanes_target: "form" } } do %>
+  <input type="hidden" name="turn" value="<%= board.turn %>">
+  <template data-duel-lanes-target="field"><input type="hidden" name="cards[][card]"><input type="hidden" name="cards[][lane]"></template>
+<% end %>

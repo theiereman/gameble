@@ -5042,6 +5042,8 @@ fr:
         title: "Duel contre %{name}"
         turn: "Tour %{number} / %{total}"
       lane:
+        card: "%{title}, ATQ %{attack}, DEF %{defence}"
+        full_mark: "PLEINE"
         name: "%{lane} : vous %{mine}, %{name} %{theirs} ce tour"
         places:
           centre: Colonne centre
@@ -5049,13 +5051,30 @@ fr:
           right: Colonne droite
       player:
         budget: "BUDGET %{spent} / %{budget}"
+        card: "%{title}, ATQ %{attack}, DEF %{defence}, coût %{cost}"
+        card_laid: "%{title}, ATQ %{attack}, DEF %{defence}, posée ce tour, Entrée pour la reprendre"
         empty_pile: "Pioche vide"
         hand: "Votre main"
+        no_room: "Aucune carte ne peut être posée ce tour"
+        nothing: "Posez au moins une carte"
+        over_budget_mark: "hors budget"
         pile: "PIOCHE %{number}"
         ready: PRÊT
         reveal: "RÉVÉLER"
+        sending: "Envoi…"
+        waiting: "Cartes posées, en attente de %{name}"
       score:
+        over_budget:
+          one: "Budget dépassé : il reste %{n} point ce tour."
+          other: "Budget dépassé : il reste %{n} points ce tour."
+          zero: "Budget dépassé : il reste %{n} point ce tour."
+        send_failed: "Envoi impossible, réessayez."
+        three: "Trois cartes par tour : reprenez une carte posée."
         you: "Vous"
+      targets:
+        full: "%{lane}, pleine"
+        label: "Colonnes"
+        place: "Poser %{title}, %{lane} : vous %{mine}, %{name} %{theirs} ce tour, avant les cartes de %{name}"
     show:
       title: "Duels"
     challenge:

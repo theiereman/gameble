@@ -2244,6 +2244,8 @@ en:
         title: "Duel against %{name}"
         turn: "Turn %{number} / %{total}"
       lane:
+        card: "%{title}, ATK %{attack}, DEF %{defence}"
+        full_mark: FULL
         name: "%{lane}: you %{mine}, %{name} %{theirs} this turn"
         places:
           centre: Centre lane
@@ -2251,13 +2253,30 @@ en:
           right: Right lane
       player:
         budget: "BUDGET %{spent} / %{budget}"
+        card: "%{title}, ATK %{attack}, DEF %{defence}, cost %{cost}"
+        card_laid: "%{title}, ATK %{attack}, DEF %{defence}, played this turn, Enter to take it back"
         empty_pile: Draw pile empty
         hand: Your hand
+        no_room: No card can be placed this turn
+        nothing: Place at least one card
+        over_budget_mark: over budget
         pile: "DRAW PILE %{number}"
         ready: READY
         reveal: REVEAL
+        sending: Sending…
+        waiting: "Cards placed, waiting for %{name}"
       score:
+        over_budget:
+          one: "Over budget: %{n} point left this turn."
+          other: "Over budget: %{n} points left this turn."
+          zero: "Over budget: %{n} points left this turn."
+        send_failed: Could not send, try again.
+        three: "Three cards a turn: take a placed card back."
         you: You
+      targets:
+        full: "%{lane}, full"
+        label: Lanes
+        place: "Place %{title}, %{lane}: you %{mine}, %{name} %{theirs} this turn, before %{name}'s cards"
     online:
       challenge: CHALLENGE
       challenge_spoken: Challenge %{name}

@@ -89,7 +89,9 @@
   align-items: center;
   align-self: center;
   box-sizing: border-box;
-  gap: var(--space-4);
+  flex-wrap: wrap;
+  align-content: center;
+  column-gap: var(--space-4);
   width: 100%;
   max-width: var(--page-width-reading);
   min-height: 48px;

@@ -1,0 +1,14 @@
+<%# locals: (board:, name:) %>
+<div class="lanes-board__targets" role="toolbar" aria-label="<%= t(".label") %>" hidden data-duel-lanes-target="targets" data-action="keydown->duel-lanes#arrows">
+  <% board.lanes.each do |lane| %>
+    <% place = t("duels.lanes.lane.places.#{board.lane_name(lane)}") %>
+    <% full = t(".full", lane: place) %>
+    <%= tag.button type: "button", class: "lanes-board__target", tabindex: -1, aria: { label: full },
+      data: {
+        duel_lanes_target: "target", lane: lane.number, focus_key: "lane:#{lane.number}",
+        action: "duel-lanes#placeAt focus->duel-lanes#aim blur->duel-lanes#unaim",
+        full_name: full,
+        name_template: t(".place", title: "%title%", lane: place.downcase_first, mine: "%mine%", name:, theirs: "%theirs%")
+      } do %><% end %>
+  <% end %>
+</div>
