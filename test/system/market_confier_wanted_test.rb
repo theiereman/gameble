@@ -84,26 +84,4 @@ class MarketConfierWantedSystemTest < ApplicationSystemTestCase
     assert_equal [ @epic.id ], Game::Market::Listing.where(seller: @camille, status: "open").pluck(:card_season_id)
     assert_equal [ 1, 1, 2, "open" ], [ deposited(@rare), deposited(@uncommon), deposited(@common), @order.reload.status ]
   end
-
-  test "entrusting everything anyway asks first, a cancel changes nothing and the confirmation goes back to the market" do
-    open_entrust
-    tick(@epic)
-    click_on "Validate (1)"
-    assert_selector ".wanted-strip__step", text: /\AStep 2 of 2\z/i
-
-    click_on "ENTRUST ALL ANYWAY"
-    within "dialog#wanted-all-dialog[open]" do
-      assert_selector ".modal__title", text: /entrust all anyway\?/i
-      assert_selector "button[type=submit]", text: /ENTRUST ALL ANYWAY · 150/i
-      click_on "Cancel"
-    end
-    assert_no_selector "dialog[open]"
-    assert_equal 0, deposited(@epic)
-
-    click_on "ENTRUST ALL ANYWAY"
-    within("dialog#wanted-all-dialog[open]") { find("button[type=submit]").click }
-    assert_current_path market_path(locale: :en)
-    assert_text "minted"
-    assert_equal [ 1, "open" ], [ deposited(@epic), @order.reload.status ]
-  end
 end

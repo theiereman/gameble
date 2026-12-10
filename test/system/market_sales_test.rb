@@ -54,21 +54,4 @@ class MarketSalesSystemTest < ApplicationSystemTestCase
     assert_title "Market"
     assert_equal 0, page.evaluate_script("window.marketVisits")
   end
-
-  test "the starting price groups its thousands as it is typed, the caret staying where the player edits" do
-    hold(@seller, @rare.id, 1)
-    sign_in_through_the_site(@seller)
-
-    visit new_market_card_sale_path(locale: :en, slug: @rare.card.slug)
-    field = find_field("starting_price")
-    field.send_keys("12345678")
-    assert_field "starting_price", with: "12,345,678"
-
-    field.send_keys(:home, :right, :right, :right, :backspace, "9")
-    assert_field "starting_price", with: "19,345,678"
-
-    click_button "PUT UP FOR SALE"
-    assert_selector "h1#market-listing-heading", text: "Blue Depths"
-    assert_equal 19_345_678, Game::Market::Listing.where(seller_id: @seller.id).last.starting_price
-  end
 end

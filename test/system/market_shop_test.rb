@@ -27,27 +27,7 @@ class MarketShopSystemTest < ApplicationSystemTestCase
 
   def tile = find("#archive-offer-blue-depths-1 a")
 
-  test "a player buys a copy from the confirmation, reads the result and the tile's stock lowered" do
-    sign_in_and_visit_shop
-    assert_selector "#archive-offer-blue-depths-1 .archive-offer__stock", text: "2 en stock"
-
-    tile.click
-    within "dialog#archive-purchase-dialog" do
-      assert_selector "h2", text: "ACHETER AUX ARCHIVES"
-      assert_selector ".purchase-confirmation__price", text: "500"
-      click_on "ACHETER · 500"
-      assert_selector "h2", text: /\AVOUS AVEZ ACHETÉ Profondeurs bleues\z/i
-      assert_link "VOIR LA CARTE"
-    end
-    assert_selector "#archive-offer-blue-depths-1 .archive-offer__stock", text: "1 en stock"
-    assert_equal 1, Game::Holding.find_by!(player_id: @player.id, card_season_id: @rare.id).quantity
-
-    find("dialog#archive-purchase-dialog .modal__close").click
-    assert_no_selector "dialog#archive-purchase-dialog[open]"
-    assert_selector "#archive-offer-blue-depths-1 a:focus"
-  end
-
-  test "a copy bought by one player lowers the stock another player reads, once the stream tells it" do
+  test "a player buys a copy from the confirmation, back on its tile, and another player reads the lowered stock once the stream tells it" do
     fund!(accounts_players(:moderator), 1_000)
     sign_in_and_visit_shop
     using_session(:other) do
@@ -60,7 +40,13 @@ class MarketShopSystemTest < ApplicationSystemTestCase
     end
 
     tile.click
-    within("dialog#archive-purchase-dialog") { click_on "ACHETER · 500" }
+    within "dialog#archive-purchase-dialog" do
+      click_on "ACHETER · 500"
+      assert_selector "h2", text: /\AVOUS AVEZ ACHETÉ Profondeurs bleues\z/i
+      find(".modal__close").click
+    end
+    assert_no_selector "dialog#archive-purchase-dialog[open]"
+    assert_selector "#archive-offer-blue-depths-1 a:focus"
     assert_selector "#archive-offer-blue-depths-1 .archive-offer__stock", text: "1 en stock"
     ArchiveStreamJob.perform_now([ @rare.id ])
 

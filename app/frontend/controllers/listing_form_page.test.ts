@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import saleFilter from "../../../test/frontend_fixtures/sale_filter.html?raw"
 import filtered from "../../../test/frontend_fixtures/sale_results_filtered.html?raw"
 import saleForm from "../../../test/frontend_fixtures/sale_form.html?raw"
+import pricedForm from "../../../test/frontend_fixtures/sale_form_priced.html?raw"
 import { serverTemplate } from "../lib/server_html"
 import { fakeFetch } from "../test/fake_fetch"
 import { useFakeTimers } from "../test/fake_timers"
@@ -73,6 +74,25 @@ describe("the sale page on the server's markup", () => {
     expect(ref().value).toBe("blue-depths:1")
     expect(cells().find((cell) => cell.getAttribute("aria-selected") === "true")?.dataset.ref).toBe("blue-depths:1")
     expect(document.querySelector("#sale-start-hint")?.textContent).toContain("78")
+  })
+
+  it("shows the price of whichever edition is chosen", async () => {
+    await mount(pricedForm, CONTROLLERS)
+    await settle()
+    const price = () => document.querySelector(".sale-price")!.textContent!.replace(/\s+/g, " ").trim()
+    const choose = async (edition: string) => {
+      document.querySelector<HTMLElement>(`.sale-cell[data-ref="${edition}"]`)!.click()
+      await settle()
+    }
+    expect(price()).toContain("150")
+    expect(price()).toContain("5 sales")
+
+    await choose("portal:1")
+    expect(price()).toContain("800")
+    expect(price()).toContain("3 sales")
+
+    await choose("blue-depths:1")
+    expect(price()).toContain("150")
   })
 
   it("keeps the chosen edition, its typed start and the amount received when a filter hides its cell", async () => {
