@@ -974,152 +974,22 @@ app/domains/game:
     violations:
     - privacy
     files:
-    - config/initializers/event_store.rb
     - test/domains/game/more_achievements_market_test.rb
-  "::Game::Handlers::Achievements::EVENTS":
-    violations:
-    - privacy
-    files:
-    - config/initializers/event_store.rb
-  "::Game::Handlers::CardBacks":
-    violations:
-    - privacy
-    files:
-    - config/initializers/event_store.rb
-  "::Game::Handlers::CardBacks::EVENTS":
-    violations:
-    - privacy
-    files:
-    - config/initializers/event_store.rb
-  "::Game::Handlers::CardRepostedFeed":
-    violations:
-    - privacy
-    files:
-    - config/initializers/event_store.rb
-  "::Game::Handlers::GameDecks":
-    violations:
-    - privacy
-    files:
-    - config/initializers/event_store.rb
-  "::Game::Handlers::GameDecks::EVENTS":
-    violations:
-    - privacy
-    files:
-    - config/initializers/event_store.rb
-  "::Game::Handlers::GoalsReached":
-    violations:
-    - privacy
-    files:
-    - config/initializers/event_store.rb
-  "::Game::Handlers::GoalsReached::EVENTS":
-    violations:
-    - privacy
-    files:
-    - config/initializers/event_store.rb
   "::Game::Handlers::Metrics":
     violations:
     - privacy
     files:
-    - config/initializers/event_store.rb
     - test/support/captured_metrics.rb
-  "::Game::Handlers::Metrics::EVENTS":
-    violations:
-    - privacy
-    files:
-    - config/initializers/event_store.rb
-  "::Game::Handlers::PackOpened":
-    violations:
-    - privacy
-    files:
-    - config/initializers/event_store.rb
-  "::Game::Handlers::PackOpenedFeed":
-    violations:
-    - privacy
-    files:
-    - config/initializers/event_store.rb
-  "::Game::Handlers::PlayerActivity":
-    violations:
-    - privacy
-    files:
-    - config/initializers/event_store.rb
-  "::Game::Handlers::PlayerActivity::EVENTS":
-    violations:
-    - privacy
-    files:
-    - config/initializers/event_store.rb
   "::Game::Handlers::PlayerBanned":
     violations:
     - privacy
     files:
-    - config/initializers/event_store.rb
     - test/domains/accounts/ban_player_game_effects_test.rb
-    - test/initializers/event_store_order_test.rb
-  "::Game::Handlers::PlayerDeleted":
-    violations:
-    - privacy
-    files:
-    - config/initializers/event_store.rb
-    - test/initializers/event_store_order_test.rb
-  "::Game::Handlers::PlayerRegistered":
-    violations:
-    - privacy
-    files:
-    - config/initializers/event_store.rb
-  "::Game::Handlers::ReactionNotices":
-    violations:
-    - privacy
-    files:
-    - config/initializers/event_store.rb
   "::Game::Handlers::RemovalFollowUps":
     violations:
     - privacy
     files:
-    - config/initializers/event_store.rb
     - test/domains/game/removal_aftermath_test.rb
-    - test/initializers/event_store_order_test.rb
-  "::Game::Handlers::RemovalFollowUps::EVENTS":
-    violations:
-    - privacy
-    files:
-    - config/initializers/event_store.rb
-  "::Game::Handlers::SeasonPublished":
-    violations:
-    - privacy
-    files:
-    - config/initializers/event_store.rb
-    - test/initializers/event_store_order_test.rb
-  "::Game::Handlers::SetTierFeed":
-    violations:
-    - privacy
-    files:
-    - config/initializers/event_store.rb
-  "::Game::Handlers::SetTierFeed::EVENTS":
-    violations:
-    - privacy
-    files:
-    - config/initializers/event_store.rb
-  "::Game::Handlers::SteamLibrarySyncChanged":
-    violations:
-    - privacy
-    files:
-    - config/initializers/event_store.rb
-    - test/initializers/event_store_order_test.rb
-  "::Game::Handlers::TradeAccepted":
-    violations:
-    - privacy
-    files:
-    - config/initializers/event_store.rb
-  "::Game::Handlers::VisibilityChanged":
-    violations:
-    - privacy
-    files:
-    - config/initializers/event_store.rb
-    - test/initializers/event_store_order_test.rb
-  "::Game::Handlers::WeeklyVerdictFeed":
-    violations:
-    - privacy
-    files:
-    - config/initializers/event_store.rb
   "::Game::HealBanksJob":
     violations:
     - privacy
@@ -1517,56 +1387,11 @@ app/domains/market:
     - privacy
     files:
     - test/support/alt_signal_seeds.rb
-  "::Game::Market::Handlers::CoreSubscriptions":
-    violations:
-    - privacy
-    files:
-    - config/initializers/event_store.rb
   "::Game::Market::Handlers::CoreSubscriptions::SECTIONS":
     violations:
     - privacy
     files:
     - test/support/market_core_handlers.rb
-  "::Game::Market::Handlers::OrderNotices":
-    violations:
-    - privacy
-    files:
-    - config/initializers/event_store.rb
-  "::Game::Market::Handlers::OrderNotices::EVENTS":
-    violations:
-    - privacy
-    files:
-    - config/initializers/event_store.rb
-  "::Game::Market::Handlers::OutbidNotices":
-    violations:
-    - privacy
-    files:
-    - config/initializers/event_store.rb
-  "::Game::Market::Handlers::OutcomeNotices":
-    violations:
-    - privacy
-    files:
-    - config/initializers/event_store.rb
-  "::Game::Market::Handlers::RemovalNotices":
-    violations:
-    - privacy
-    files:
-    - config/initializers/event_store.rb
-  "::Game::Market::Handlers::WantedNotices":
-    violations:
-    - privacy
-    files:
-    - config/initializers/event_store.rb
-  "::Game::Market::Handlers::WantedRefresh":
-    violations:
-    - privacy
-    files:
-    - config/initializers/event_store.rb
-  "::Game::Market::Handlers::WantedRefresh::EVENTS":
-    violations:
-    - privacy
-    files:
-    - config/initializers/event_store.rb
   "::Game::Market::Ledger":
     violations:
     - privacy

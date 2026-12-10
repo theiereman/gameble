@@ -2,7 +2,7 @@ require "test_helper"
 require "support/steam_api_stubs"
 require "support/catalog_seeds"
 
-class Steam::OwnedGamesTest < ActiveSupport::TestCase
+class Steam::ReadOwnedCardsTest < ActiveSupport::TestCase
   include SteamApiStubs
   include CatalogSeeds
 

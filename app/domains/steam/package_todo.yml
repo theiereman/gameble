@@ -27,7 +27,7 @@ app/domains/catalog:
     - app/domains/steam/test/import_operations_test.rb
     - app/domains/steam/test/jobs/steam_import_step_job_test.rb
     - app/domains/steam/test/jobs/steam_refresh_covers_job_test.rb
-    - app/domains/steam/test/owned_games_test.rb
+    - app/domains/steam/test/read_owned_cards_test.rb
     - app/domains/steam/test/rescore_cards_test.rb
   "::Catalog::CardText":
     violations:
