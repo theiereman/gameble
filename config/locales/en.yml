@@ -2071,12 +2071,10 @@ en:
       challenged_by_html: "<b>%{name}</b> challenges you to a duel."
       deferred_challenged_html: "<b>%{name}</b> challenges you to a deferred duel."
       deferred_move_html: "Your move against <b>%{name}</b>."
+      deferred_score_html: "<b>%{name}</b> · %{own} – %{theirs}"
       deferred_waiting_html: "Waiting for <b>%{name}</b>."
       time_left: "%{left} left"
       time_to_answer: "%{left} to answer"
-      deferred:
-        one: DEFERRED · %{count}
-        other: DEFERRED · %{count}
       in_progress: "Duel in progress against %{name}"
       open: OPEN
       play: PLAY
@@ -2088,6 +2086,7 @@ en:
       waiting:
         one: WAITING · %{count}
         other: WAITING · %{count}
+      waiting_until: "Waiting for %{name} · until %{time}"
     beta: BETA
     beta_warning: "Careful: this mode is in beta. It may contain bugs and balance problems. Your games are analysed to balance the rules."
     feedback: Send feedback

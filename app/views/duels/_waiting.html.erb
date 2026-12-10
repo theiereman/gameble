@@ -1,22 +1,20 @@
 <%# locals: (agenda:) %>
-<% if agenda.sent %>
+<% if agenda.waiting? %>
   <%= render PanelComponent.new(tag: :section, class: "duel-agenda", aria: { labelledby: "duel-waiting-heading" }) do %>
-    <h2 id="duel-waiting-heading" class="duel-lobby__heading"><%= t("duels.agenda.waiting", count: 1) %></h2>
-    <ul class="duel-online__list">
-      <%= render "duels/agenda_row", opponent: agenda.sent.opponent, line: t("duels.challenge.waiting_html", name: friend_name(agenda.sent.opponent)) do %>
-        <%= render ButtonComponent.new(size: :small, variant: :quiet, href: cancel_duel_challenge_path(token: agenda.sent.token), method: :post, params: { move_number: agenda.sent.move_number }) do %><%= t("duels.agenda.cancel") %><% end %>
-      <% end %>
-    </ul>
-  <% end %>
-<% end %>
-<% if agenda.deferred_waiting.any? %>
-  <%= render PanelComponent.new(tag: :section, class: "duel-agenda", aria: { labelledby: "duel-deferred-heading" }) do %>
-    <h2 id="duel-deferred-heading" class="duel-lobby__heading"><%= t("duels.agenda.deferred", count: agenda.deferred_waiting.size) %></h2>
+    <h2 id="duel-waiting-heading" class="duel-lobby__heading"><%= t("duels.agenda.waiting", count: agenda.waiting_count) %></h2>
     <ul class="duel-online__list">
       <% agenda.deferred_waiting.each do |entry| %>
-        <%= render "duels/agenda_row", opponent: entry.opponent, line: t("duels.agenda.deferred_waiting_html", name: friend_name(entry.opponent)),
-              detail: t("duels.agenda.time_left", left: distance_of_time_in_words(Time.current, entry.due_at)) do %>
+        <% name = friend_name(entry.opponent) %>
+        <% due = distance_of_time_in_words(Time.current, entry.due_at) %>
+        <%= render "duels/agenda_row", opponent: entry.opponent,
+              line: entry.scores ? t("duels.agenda.deferred_score_html", name:, own: entry.scores.first, theirs: entry.scores.last) : t("duels.agenda.deferred_waiting_html", name:),
+              detail: entry.scores ? local_time_sentence(entry.due_at) { t("duels.agenda.waiting_until", name:, time: it) } : t("duels.agenda.time_left", left: due) do %>
           <%= render ButtonComponent.new(size: :small, variant: :quiet, href: duel_path(token: entry.token)) do %><%= t("duels.agenda.open") %><% end %>
+        <% end %>
+      <% end %>
+      <% if agenda.sent %>
+        <%= render "duels/agenda_row", opponent: agenda.sent.opponent, line: t("duels.challenge.waiting_html", name: friend_name(agenda.sent.opponent)) do %>
+          <%= render ButtonComponent.new(size: :small, variant: :quiet, href: cancel_duel_challenge_path(token: agenda.sent.token), method: :post, params: { move_number: agenda.sent.move_number }) do %><%= t("duels.agenda.cancel") %><% end %>
         <% end %>
       <% end %>
     </ul>

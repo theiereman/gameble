@@ -49,6 +49,36 @@ class Game::LanesDeferredDuelTest < ActiveSupport::TestCase
     assert_equal [ "finished", "points" ], outcome(duel).first(2)
   end
 
+  def to_play(player) = Game::DeferredDuels.for(player).map { Game::DeferredDuels.waiting?(it, player) }
+
+  def badges = [ @lea, @hugo ].map { Game::DuelInProgress.badge(it) }
+
+  test "a challenge counts for the friend alone, listed on both sides" do
+    challenge
+
+    assert_equal [ [ false ], [ true ] ], [ to_play(@lea), to_play(@hugo) ]
+    assert_equal [ 0, 1 ], badges
+  end
+
+  test "a duel counts for each seat until it has placed, for neither once both have until the next turn" do
+    duel = accept(challenge)
+    assert_equal [ [ true ], [ true ], [ 1, 1 ] ], [ to_play(@lea), to_play(@hugo), badges ]
+
+    place(@lea, duel)
+    assert_equal [ [ false ], [ true ], [ 0, 1 ] ], [ to_play(@lea), to_play(@hugo), badges ]
+
+    place(@hugo, duel)
+    assert_equal [ [ true ], [ true ], [ 1, 1 ] ], [ to_play(@lea), to_play(@hugo), badges ]
+  end
+
+  test "a live challenge received counts in the tab" do
+    go_online(@hugo)
+
+    Game::ChallengeFriend.new.call(player: @lea, friend_token: @hugo.token).value!
+
+    assert_equal [ 0, 1 ], badges
+  end
+
   test "a challenge nobody answered lapses at 48 hours" do
     duel = challenge(days: 1)
     travel 47.hours

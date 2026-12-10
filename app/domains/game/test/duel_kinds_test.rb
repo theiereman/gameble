@@ -50,12 +50,12 @@ class Game::DuelKindsTest < ActiveSupport::TestCase
     end
   end
 
-  test "a deferred lanes duel is neither listed nor counted, where a shooting one is" do
+  test "a deferred lanes duel is listed and counted beside a shooting one" do
     shooting = duel_of(:shooting, deferred: true)
-    duel_of(:lanes, deferred: true)
+    lanes = duel_of(:lanes, deferred: true)
 
-    [ @lea, @hugo ].each { assert_equal [ shooting.id ], Game::DeferredDuels.for(it).map(&:id) }
-    assert_equal 1, [ @lea, @hugo ].sum { Game::DuelInProgress.badge(it) }
+    [ @lea, @hugo ].each { assert_equal [ shooting.id, lanes.id ].sort, Game::DeferredDuels.for(it).map(&:id).sort }
+    assert_equal 3, [ @lea, @hugo ].sum { Game::DuelInProgress.badge(it) }
   end
 
   test "a live lanes duel in progress still counts on the tab" do

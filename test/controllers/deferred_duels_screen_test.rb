@@ -49,7 +49,7 @@ class DeferredDuelsScreenTest < ActionDispatch::IntegrationTest
     shoot(@lea, duel, card: 0, target: 0)
 
     get duels_path(locale: :en)
-    assert_select "#duel-deferred-heading", "DEFERRED · 1"
+    assert_select "#duel-waiting-heading", "WAITING · 1"
     assert_select "#duel-to-play-heading", false
   end
 
