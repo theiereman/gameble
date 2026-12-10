@@ -22,7 +22,7 @@ class Steam::OwnedGamesTest < ActiveSupport::TestCase
   teardown { unstub_steam_api }
 
   def owned_games
-    Steam::OwnedGames.call(steam_id: STEAM_ID)
+    Steam::ReadOwnedCards.new.call(steam_id: STEAM_ID)
   end
 
   test "a public library gives the card ids of its published catalog games, sorted" do

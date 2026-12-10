@@ -8,7 +8,7 @@ class SyncSteamLibraryJob < ApplicationJob
     steam_id = Accounts::SteamIdOf.call(player)
     return if steam_id.nil?
 
-    sync(player, token, Steam::OwnedCards.call(steam_id:))
+    sync(player, token, Steam::ReadOwnedCards.new.call(steam_id:))
   end
 
   private

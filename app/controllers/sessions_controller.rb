@@ -70,7 +70,7 @@ class SessionsController < ApplicationController
     end
 
     def link_reporting_failure(steam_id)
-      Accounts::AddSteamSignIn.new.call(player: current_player, steam_id:, persona_name: Steam::PersonaName.call(steam_id))
+      Accounts::AddSteamSignIn.new.call(player: current_player, steam_id:, persona_name: persona_name_of(steam_id))
     rescue StandardError => error
       Rails.error.report(error)
       nil
@@ -82,10 +82,14 @@ class SessionsController < ApplicationController
     end
 
     def sign_in_reporting_failure(steam_id)
-      Accounts::SignIn.new.call(steam_id:, persona_name: Steam::PersonaName.call(steam_id))
+      Accounts::SignIn.new.call(steam_id:, persona_name: persona_name_of(steam_id))
     rescue StandardError => error
       Rails.error.report(error)
       nil
+    end
+
+    def persona_name_of(steam_id)
+      Steam::ReadPersonaName.new.call(steam_id:).value_or(nil)
     end
 
     def sign_in_started_in_this_browser?

@@ -2410,6 +2410,8 @@ en:
       title: Duels
   errors:
     accounts:
+      changes_unavailable: "GitHub gave no changes for that release."
+      writing_unavailable: "Claude could not answer. Try again in a moment."
       invalid_time: "That time could not be read."
       invalid_feedback: "Write your feedback in 1000 characters at most."
       unknown_feature: "That feature is not open to feedback."
@@ -2718,6 +2720,8 @@ en:
       invalid_purchase_token: This purchase could not be read. Reload the page.
       already_bought: "You already bought this card from the Archives this week. It can be bought again from Monday."
     steam:
+      library_private: "That Steam library is private."
+      steam_unavailable: "Steam is not answering. Try again in a moment."
       already_published: The cards of that run are already published in a season,
         officer. Start a new import to fill the next draft.
       cursor_moved: That page of the import was already copied.

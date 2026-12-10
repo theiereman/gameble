@@ -5642,6 +5642,8 @@ fr:
         other_season: "appartient à une autre saison"
   errors:
     accounts:
+      changes_unavailable: "GitHub n'a donné aucun changement pour cette version."
+      writing_unavailable: "Claude n'a pas pu répondre. Réessayez dans un instant."
       invalid_time: "Cette heure n'a pas pu être lue."
       invalid_feedback: "Écrivez votre feedback en 1000 caractères au plus."
       unknown_feature: "Cette fonctionnalité n'est pas ouverte aux feedbacks."
@@ -5917,6 +5919,8 @@ fr:
       invalid_purchase_token: "Cet achat n'a pas pu être lu. Rechargez la page."
       already_bought: "Vous avez déjà acheté cette carte aux Archives cette semaine. Elle pourra être rachetée dès lundi."
     steam:
+      library_private: "Cette bibliothèque Steam est privée."
+      steam_unavailable: "Steam ne répond pas. Réessayez dans un instant."
       invalid_claimed_id: "La réponse de Steam n'a pas été reconnue. Connectez-vous à nouveau."
       sign_in_failed: "La connexion n'a pas abouti. Réessayez."
       run_in_progress: "Un import est déjà en cours, officier. Laisse-le finir, ou attends qu'il s'interrompe, avant d'en lancer un autre."
