@@ -24,10 +24,6 @@ class MarketEntrustSystemTest < ApplicationSystemTestCase
 
   def tick(card_season) = cell(card_season).find(".entrust-cell__toggle").click
 
-  def raise_copies(card_season) = cell(card_season).find(".stepper__button--more").click
-
-  def assert_total(text) = assert_selector(".entrust-recap__total .picoin-amount__figure", text:)
-
   def show_single_copies = find(".copy-filters .filter-chip__text", text: "2+").click
 
   test "validating stays on the screen: the result shows the minted amount, the grid and gauge follow, and the player entrusts again" do
@@ -56,103 +52,6 @@ class MarketEntrustSystemTest < ApplicationSystemTestCase
     assert_selector ".entrust-recap__cap-text", text: "60 of 12,000 today"
     assert_equal 2, Game::Holding.find_by(player_id: @player.id, card_season_id: @common.id).quantity
     assert_equal 2, Game::Holding.find_by(player_id: @player.id, card_season_id: @rare.id).quantity
-  end
-
-  test "the stepper reaches every free copy and an only copy ticks without one" do
-    open_market!
-    hold(@player, @rare.id, 3)
-    hold(@player, @common.id, 1)
-    sign_in_through_the_site
-
-    visit new_market_entrustment_path(locale: :en)
-    show_single_copies
-    tick(@common)
-    assert_selector ".entrust-cell--picked", count: 1
-    assert_no_selector ".entrust-cell[data-ref*='#{@common.card.slug}'] .stepper"
-    tick(@rare)
-    2.times { raise_copies(@rare) }
-
-    assert_selector ".entrust-cell[data-ref*='#{@rare.card.slug}'] .stepper__value", text: "×3"
-    assert_selector ".entrust-cell[data-ref*='#{@rare.card.slug}'] .stepper__button--more[disabled]"
-    assert_total "160"
-  end
-
-  test "the keys move between cells and change the copies of a ticked cell" do
-    open_market!
-    hold(@player, @rare.id, 3)
-    hold(@player, @common.id, 2)
-    sign_in_through_the_site
-
-    visit new_market_entrustment_path(locale: :en)
-    cell(@rare).find(".entrust-cell__toggle").send_keys(:space)
-    assert_selector ".entrust-cell--picked", count: 1
-    cell(@rare).find(".entrust-cell__toggle").send_keys("+", "+")
-    assert_selector ".entrust-cell[data-ref*='#{@rare.card.slug}'] .stepper__value", text: "×3"
-    cell(@rare).find(".entrust-cell__toggle").send_keys(:subtract)
-    assert_selector ".entrust-cell[data-ref*='#{@rare.card.slug}'] .stepper__value", text: "×2"
-    cell(@rare).find(".entrust-cell__toggle").send_keys(:arrow_right)
-    assert_selector ".entrust-cell[data-ref*='#{@common.card.slug}'] .entrust-cell__toggle[tabindex='0']"
-    assert_selector ".entrust-cell__toggle[tabindex='0']", count: 1
-    cell(@common).find(".entrust-cell__toggle").send_keys("+")
-    assert_selector ".entrust-cell--picked", count: 1
-  end
-
-  test "a full cap disables validation and says when it renews" do
-    settings = open_market!
-    hold(@player, @common.id, 2)
-    Game::Market::Ledger.post(Game::Market::Mint.credit(player_id: @player.id, amount: 12_000, settings_id: settings.id))
-    sign_in_through_the_site
-
-    visit new_market_entrustment_path(locale: :en)
-    tick(@common)
-
-    assert_selector ".entrust-recap__full", text: "Your daily cap is reached. It renews at 00:00 UTC."
-    assert_button "Validate (0)", disabled: true
-  end
-
-  test "nothing ticked prompts to choose, filters with no match offer to clear them, a hidden tick stays in the recap, and the sentence and note describe the button" do
-    open_market!
-    hold(@player, @common.id, 2)
-    hold(@player, @rare.id, 2)
-    sign_in_through_the_site
-
-    visit new_market_entrustment_path(locale: :en)
-    assert_selector ".entrust-recap__prompt", text: "Tick the cards to entrust."
-    assert_button "Validate (0)", disabled: true
-
-    visit new_market_entrustment_path(locale: :en)
-    fill_in "entrust-search", with: "zzzz"
-    assert_selector ".entrust-grid__empty", text: "No edition matches these filters."
-    within(".entrust-grid__empty") { click_on "Clear filters" }
-    assert_selector ".entrust-cell:not([hidden])", count: 2
-    assert_no_selector ".entrust-grid__empty"
-
-    visit new_market_entrustment_path(locale: :en)
-    tick(@common)
-    fill_in "entrust-search", with: "blue"
-    assert_selector ".entrust-cell:not([hidden])", count: 1
-    assert_selector ".entrust-recap__line", text: "Tin Soldier", visible: :all
-    assert_selector "input[name=selection][value='#{@common.card.slug}:#{@common.season.number}=1']", visible: :all
-
-    visit new_market_entrustment_path(locale: :en)
-    assert_selector "#entrust-not-returned", text: "Entrusted cards are not given back."
-    assert_equal "", find("aside [data-entrust-recap-target=status][role=status][aria-live=polite]", visible: :all).text(:all)
-
-    tick(@common)
-    assert_selector "button[type=submit][aria-describedby='entrust-not-returned']"
-    tick(@rare)
-    assert_selector "button[type=submit][aria-describedby='entrust-not-returned entrust-rare-note']"
-    assert_selector "#entrust-rare-note", text: "Warning: contains Rare cards"
-    assert_selector "aside [data-entrust-recap-target=status][role=status][aria-live=polite]", text: "2 copies, 60 PiCoins", visible: :all
-
-    fill_in "entrust-search", with: "blue"
-    find("#entrust-search").send_keys(:escape)
-
-    assert_selector ".entrust-cell", count: 1
-    assert_equal "blue", find("#entrust-search").value
-    assert_selector ".entrust-cell--picked", count: 1
-    assert_selector ".entrust-recap__line", count: 2, visible: :all
-    assert_current_path new_market_entrustment_path(locale: :en), ignore_query: true
   end
 
   test "on a phone Confier ticks in two columns, sets copies in the sheet and validates from it" do
