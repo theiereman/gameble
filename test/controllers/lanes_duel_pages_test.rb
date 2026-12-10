@@ -731,6 +731,20 @@ class LanesDuelPagesTest < ActionDispatch::IntegrationTest
     assert_no_draw_order(response.body, duel)
   end
 
+  test "a trade whose lanes duel lapsed unplayed still renders" do
+    duel = trade_challenge
+    accept(duel)
+    travel 49.hours
+    Game::SweepDuelDeadlinesJob.perform_now
+
+    visit_as(@lea, trade_path(token: @trade.token, locale: :en))
+    assert_response :success
+    assert_select ".trade-duel__fact", I18n.t("trades.duel.deferred", count: 3, locale: :en)
+
+    get trades_path(locale: :en)
+    assert_response :success
+  end
+
   test "a trade played as a lanes duel renders at each state, with its days and no lives, shot or score" do
     duel = trade_challenge
     days = I18n.t("trades.duel.deferred", count: 3, locale: :en)

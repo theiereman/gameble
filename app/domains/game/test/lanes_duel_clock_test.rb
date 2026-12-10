@@ -242,21 +242,6 @@ class Game::LanesDuelClockTest < ActiveSupport::TestCase
     assert_empty enqueued_jobs
   end
 
-  test "an overdue deferred turn is revealed, except a first turn nobody played" do
-    go_offline(@hugo)
-    duel = duel_of(:lanes, deferred: true)
-    travel 3.days
-    assert_no_changes -> { duel.reload.attributes } do
-      Game::SweepDuelDeadlinesJob.perform_now
-    end
-    assert_equal :not_due, reveal_overdue(duel).failure
-
-    place(@lea, duel, [ duel.draw_order(:challenger).first, 1 ]).value!
-    settle(duel)
-
-    assert_equal [ "active", 1, 2.days.from_now ], [ duel.reload.state, duel.revealed_turns, duel.move_deadline_at ]
-  end
-
   test "the sweep catches a lost job" do
     duel = live_duel
     travel 47.seconds

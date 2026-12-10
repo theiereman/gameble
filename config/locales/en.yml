@@ -2157,9 +2157,9 @@ en:
       cancel: Cancel the challenge
       deferred:
         days:
-          one: "1 day per shot"
-          other: "%{count} days per shot"
-        days_label: Time per shot
+          one: "1 day per turn"
+          other: "%{count} days per turn"
+        days_label: Time per turn
         days_short:
           one: "1 day"
           other: "%{count} days"
@@ -2746,7 +2746,7 @@ en:
       no_pack_available: Your reserve is empty. The next capsule is on its way.
       no_season: No season of cards is open yet. Come back later for the daily capsule.
       not_a_friend: This player is not one of your friends.
-      invalid_days: A deferred duel allows 1, 2 or 3 days per shot.
+      invalid_days: A deferred duel allows 1, 2 or 3 days per turn.
       friend_busy: This friend is already in a duel or has a challenge waiting.
       friend_removed: That player is no longer in the game.
       friend_unavailable: This friend is not online right now.
@@ -6219,8 +6219,8 @@ en:
         withdraw: Withdraw the duel
       deck_sheet_title: Accept %{name}'s duel
       deferred:
-        one: Deferred duel · %{count} day per shot
-        other: Deferred duel · %{count} days per shot
+        one: Deferred duel · %{count} day per turn
+        other: Deferred duel · %{count} days per turn
       draw_rule: 'Draw: the trade stays open'
       draw_theirs: 'The bet is off: nobody loses a card. Your offer is waiting for %{name}''s answer again.'
       draw_yours: 'The bet is off: nobody loses a card. %{name}''s offer is open again, your turn to answer.'
@@ -6244,7 +6244,7 @@ en:
       you: You
       life_caption: Lives
       final_life_caption: Final lives
-      pace_html: Deferred duel · %{days} per shot
+      pace_html: Deferred duel · %{days} per turn
       deck_fact_html: "Your deck: %{deck}"
       seum: Seum
       versus_mark: VS

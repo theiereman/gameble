@@ -23,7 +23,7 @@ module Game
 
     def open? = CHALLENGE_STATES.include?(@duel.state) || @duel.state == "active"
 
-    def mover = challenge? ? :opponent : @duel.shooter.to_sym
+    def mover = challenge? || @duel.lanes? ? :opponent : @duel.shooter.to_sym
 
     def challenge? = CHALLENGE_STATES.include?(@duel.state)
 
@@ -62,6 +62,8 @@ module Game
       at.present? && at + (lanes_turn? ? JOB_DELAY : 0.seconds) <= now
     end
 
+    def first_turn_deadline = [ @duel.move_deadline_at, @duel.started_at + @duel.turn_days.days ].max
+
     def action(now)
       return unless due?(now)
       return turn_action(now) if lanes_turn?
@@ -82,10 +84,12 @@ module Game
 
     def turn_action(now)
       return if @duel.practice?
-      return (:reveal unless @duel.revealed_turns.zero? && @duel.placements.empty?) if deferred?
+      return unplayed? ? :lapse : :reveal if deferred?
 
       absent_seats(now).any? ? :forfeit : :reveal
     end
+
+    def unplayed? = @duel.revealed_turns.zero? && @duel.placements.empty?
 
     def absent_seats(now)
       return [] unless live?

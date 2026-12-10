@@ -88,6 +88,8 @@ module LanesDuels
     Game::Duel.find(duel.id)
   end
 
+  def deferred_duel_sent = Game::Duel.where(mode: "deferred").sole
+
   def next_hand_card(token, role = :challenger)
     duel = Game::DuelByToken.call(token)
     Game::DuelRules.for(duel.rules_version).hand(duel.revealed_board, role, duel.draw_order(role)).first
