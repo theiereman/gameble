@@ -25,7 +25,14 @@ class LanesBoard
 
   def ready? = !view.committed.nil?
 
-  def replays = @replays ||= LanesReplay.unseen(view)
+  # A deferred duel plays out the last revealed turn only: the earlier ones stay in the journal.
+  def replays = @replays ||= @duel.deferred? ? LanesReplay.unseen(view).last(1) : LanesReplay.unseen(view)
+
+  def deferred? = view.state == :active && @duel.deferred?
+
+  def deadline = view.deadline
+
+  def days_and_hours_left = (seconds_until(view.deadline).to_i / 1.hour.to_f).ceil.divmod(24)
 
   def finished? = view.state == :finished
 

@@ -28,6 +28,10 @@ class LanesResult
 
   def won? = outcome == :win
 
+  def days_per_turn = (@duel.days_per_move if @duel.deferred?)
+
+  def days_lasted = [ ((@duel.ended_at - @duel.started_at) / 1.day).ceil, 1 ].max
+
   def capsule = (@duel.capsule.to_sym if won? && @duel.capsule)
 
   def capsule_lost_to_removal? = won? && ending == :removed

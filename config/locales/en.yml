@@ -2241,6 +2241,15 @@ en:
       connection:
         friend_lost: "%{name}'s connection lost…"
         lost: Connection lost…
+      deferred:
+        back: BACK TO DUELS
+        days_left: "%{days} d %{hours} h left"
+        hours_left: "%{hours} h left"
+        leave: "You will be told when %{name} has played. You can leave this duel."
+        placed: Cards placed.
+        play_before: "Play before %{time}"
+        playing_until: "%{name} is playing… until %{time}"
+        tag: DEFERRED
       details:
         defence_at_start: DEF at the start
         positive: "%{percent}% positive"
@@ -2315,17 +2324,24 @@ en:
         sending: Sending…
         waiting: "Cards placed, waiting for %{name}"
       result:
+        deferred: "Deferred duel · %{pace} · %{duration}"
         head_to_head_spoken: "You %{mine} to %{theirs} %{name}"
         absence:
           loss: "Defeat: time ran out"
           win: VICTORY BY FORFEIT
         busy: Duel in progress
+        lasted:
+          one: "%{count} day"
+          other: "%{count} days"
         no_capsule: "No capsule: opponent removed from the game."
         on_points: "on points: %{mine} – %{theirs}"
         outcomes:
           draw: "Draw with %{name}"
           loss: "Loss against %{name}"
           win: "Win against %{name}"
+        pace:
+          one: "%{count} day per turn"
+          other: "%{count} days per turn"
         pot:
           lost: Stake lost
           quantity: "× %{number}"

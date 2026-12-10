@@ -168,6 +168,7 @@
 @import "../styles/lanes-board-side.css";
 @import "../styles/lanes-board-result.css";
 @import "../styles/lanes-board-fit.css";
+@import "../styles/lanes-board-deferred.css";
 @import "../styles/feedback.css";
 @import "../styles/deck-holding.css";
 @import "../styles/live-strip.css";

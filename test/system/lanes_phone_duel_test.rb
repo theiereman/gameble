@@ -1,11 +1,13 @@
 require "application_system_test_case"
 require_relative "../support/steam_sign_in"
+require_relative "../support/exact_viewport"
 require_relative "../../app/domains/game/test/support/lanes_duels"
 
 # What only a real browser can tell of the lanes board on a phone: whether it fits the screen, how large its targets are
 # and how small its text is drawn.
 class LanesPhoneDuelTest < ApplicationSystemTestCase
   include SteamSignIn
+  include ExactViewport
   include LanesDuels
   include ActiveJob::TestHelper
 
@@ -17,19 +19,6 @@ class LanesPhoneDuelTest < ApplicationSystemTestCase
   setup do
     befriended_with_decks
     sign_in_browser(@lea.steam_id)
-  end
-
-  # A window is larger than the page it shows, by a margin the browser settles on after the resize.
-  def viewport(width, height)
-    resize_to(width, height)
-    eventually("the page should be #{width} by #{height}") do
-      inner_width, inner_height = evaluate_script("[window.innerWidth, window.innerHeight]")
-      next true if [ inner_width, inner_height ] == [ width, height ]
-
-      window = page.driver.browser.manage.window.size
-      resize_to(window.width + width - inner_width, window.height + height - inner_height)
-      false
-    end
   end
 
   def start_practice
@@ -46,12 +35,6 @@ class LanesPhoneDuelTest < ApplicationSystemTestCase
   end
 
   def tap(selector) = find(selector, match: :first).click
-
-  def assert_no_scroll
-    assert_equal [ true, true ], evaluate_script(<<~JS)
-      [document.documentElement.scrollHeight <= window.innerHeight, document.documentElement.scrollWidth <= window.innerWidth]
-    JS
-  end
 
   def small_texts
     evaluate_script(<<~JS)

@@ -1,0 +1,19 @@
+<%# locals: (board:, name:) %>
+<div class="lanes-deferred">
+  <p class="lanes-deferred__strip">
+    <span class="lanes-deferred__tag"><%= t("duels.lanes.deferred.tag") %></span>
+    <% if board.ready? %>
+      <span><%= local_time_sentence(board.deadline) { t("duels.lanes.deferred.playing_until", name:, time: it) } %></span>
+    <% else %>
+      <% days, hours = board.days_and_hours_left %>
+      <span><%= local_time_sentence(board.deadline) { t("duels.lanes.deferred.play_before", time: it) } %></span>
+      <span class="lanes-deferred__left"><%= days.zero? ? t("duels.lanes.deferred.hours_left", hours:) : t("duels.lanes.deferred.days_left", days:, hours:) %></span>
+    <% end %>
+  </p>
+  <% if board.ready? %>
+    <div class="lanes-deferred__placed">
+      <p><strong><%= t("duels.lanes.deferred.placed") %></strong> <%= t("duels.lanes.deferred.leave", name:) %></p>
+      <%= render ButtonComponent.new(size: :small, variant: :quiet, href: duels_path) do %><%= t("duels.lanes.deferred.back") %><% end %>
+    </div>
+  <% end %>
+</div>

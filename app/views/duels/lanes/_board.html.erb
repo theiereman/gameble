@@ -14,6 +14,9 @@
   result: ((over ? "shown" : "pending") if board.finished?)
 } do %>
   <header class="lanes-board__header">
+    <% if board.deferred? %>
+      <%= render ButtonComponent.new(variant: :quiet, size: :small, icon: "arrow-left", href: duels_path, class: "lanes-board__back").with_content(t("shell.screens.duels")) %>
+    <% end %>
     <h1 id="duel-heading" class="lanes-board__title" tabindex="-1"><%= t(".title", name:) %></h1>
     <span class="beta-tag"><%= t("duels.beta") %></span>
     <% if board.other_ready %>
@@ -29,6 +32,9 @@
       <%= render ButtonComponent.new(variant: :link, class: "lanes-board__journal", data: { card_key: "journal", focus_key: "journal", action: "duel-lanes#showCard" }).with_content(t("duels.lanes.journal.title")) %>
     <% end %>
   </header>
+  <% if board.deferred? %>
+    <%= render "duels/lanes/deferred", board:, name: %>
+  <% end %>
   <% unless over %>
     <%= render PanelComponent.new(tag: :section, padding: :compact, class: "lanes-opponent", aria: { label: lanes_opponent_region(name, board.opponent_score, ready: board.other_ready) }, data: { duel_lanes_region: "theirs" }) do %>
       <div class="lanes-opponent__head">

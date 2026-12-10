@@ -11,6 +11,9 @@
   <% if result.on_points? %>
     <p class="lanes-result__how" aria-hidden="true"><%= t("duels.lanes.result.on_points", **figures.except(:name)) %></p>
   <% end %>
+  <% if result.days_per_turn %>
+    <p class="lanes-result__note"><%= t("duels.lanes.result.deferred", pace: t("duels.lanes.result.pace", count: result.days_per_turn), duration: t("duels.lanes.result.lasted", count: result.days_lasted)) %></p>
+  <% end %>
   <div class="lanes-result__scores" aria-hidden="true">
     <p class="lanes-result__side lanes-result__side--mine">
       <span class="lanes-result__who"><%= t("duels.lanes.score.you") %></span>

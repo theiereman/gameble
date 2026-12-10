@@ -5065,6 +5065,15 @@ fr:
       connection:
         friend_lost: "Connexion de %{name} perdue…"
         lost: Connexion perdue…
+      deferred:
+        back: RETOUR AUX DUELS
+        days_left: "reste %{days} j %{hours} h"
+        hours_left: "reste %{hours} h"
+        leave: "Vous serez prévenu quand %{name} aura joué. Vous pouvez quitter ce duel."
+        placed: Cartes posées.
+        play_before: "À jouer avant %{time}"
+        playing_until: "%{name} joue… jusqu'à %{time}"
+        tag: DIFFÉRÉ
       details:
         defence_at_start: "DEF au départ"
         positive: "%{percent} % positives"
@@ -5139,17 +5148,26 @@ fr:
         sending: "Envoi…"
         waiting: "Cartes posées, en attente de %{name}"
       result:
+        deferred: "Duel différé · %{pace} · %{duration}"
         head_to_head_spoken: "Vous %{mine} à %{theirs} %{name}"
         absence:
           loss: "Défaite : temps écoulé"
           win: VICTOIRE PAR ABANDON
         busy: "Duel en cours"
+        lasted:
+          zero: "%{count} jour"
+          one: "%{count} jour"
+          other: "%{count} jours"
         no_capsule: "Pas de capsule : adversaire retiré du jeu."
         on_points: "aux points : %{mine} – %{theirs}"
         outcomes:
           draw: "Égalité avec %{name}"
           loss: "Défaite contre %{name}"
           win: "Victoire contre %{name}"
+        pace:
+          zero: "%{count} jour par tour"
+          one: "%{count} jour par tour"
+          other: "%{count} jours par tour"
         pot:
           lost: "Mise perdue"
           quantity: "× %{number}"

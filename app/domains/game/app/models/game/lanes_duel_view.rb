@@ -37,8 +37,14 @@ module Game
         committed: (committed(own, role, face) if own.any?), other_ready:,
         deadline: (duel.move_deadline_at if active && !duel.practice?),
         away_until: (duel.clock.away_until(foe) unless other_ready),
-        empty_turn_warning: active && board.empty_turns.fetch(role).last == board.revealed_turns,
+        empty_turn_warning: active && warned?(duel, board, role),
         ending: duel.ending&.to_sym, outcome: outcome(duel.result, role))
+    end
+
+    # A live duel is lost on empty turns in a row; a deferred one counts them all, so its warning stays.
+    def self.warned?(duel, board, role)
+      empty = board.empty_turns.fetch(role)
+      duel.deferred? ? empty.any? : empty.last == board.revealed_turns
     end
 
     def self.faces(duel, board, hands, piles, locale)
@@ -127,6 +133,6 @@ module Game
       end
     end
 
-    private_class_method :faces, :undrawn, :side, :lanes, :journal, :drawn_by_turn, :opened_before, :standing_before, :placed, :strike, :committed, :outcome
+    private_class_method :warned?, :faces, :undrawn, :side, :lanes, :journal, :drawn_by_turn, :opened_before, :standing_before, :placed, :strike, :committed, :outcome
   end
 end
