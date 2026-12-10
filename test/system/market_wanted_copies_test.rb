@@ -4,14 +4,12 @@ require_relative "../support/holdings"
 require_relative "../support/market"
 require_relative "../support/market_auctions"
 require_relative "../support/market_orders"
-require_relative "../support/market_row_pages"
 
 class MarketWantedCopiesSystemTest < ApplicationSystemTestCase
   include SteamSignIn
   include Holdings
   include MarketAuctions
   include MarketOrders
-  include MarketRowPages
   include MarketSettings
 
   setup do
@@ -48,18 +46,5 @@ class MarketWantedCopiesSystemTest < ApplicationSystemTestCase
 
     assert_selector "[role=option]", count: 2
     assert_no_selector "input[name='filter[wanted]']:checked", visible: :all
-  end
-
-  test "the sought list loads its next page as the player scrolls to its end" do
-    Game::Market::Wanted.insert_all([ { player_id: accounts_players(:moderator).id, card_id: @epic.card_id, reason: "goal", rarities: nil } ])
-
-    with_row_page_size(1) do
-      visit market_buyers_path(locale: :en)
-      scroll_to find("#wanted-pages", visible: :all)
-
-      assert_selector "#wanted-tiles .wanted-panel__tile", count: 2
-      assert_selector "#wanted-tiles .wanted-panel__tile", text: /portal/i
-      assert_no_selector "#wanted-pages a[rel=next]", visible: :all
-    end
   end
 end

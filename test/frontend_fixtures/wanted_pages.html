@@ -1,0 +1,137 @@
+<section class="market-screen page page--wide" aria-labelledby="market-screen-heading" data-market-tab-target="screen" data-title="Sought" data-controller="next-page purchase-dialog" data-action="focusout-&gt;next-page#focusLeft">
+    <header class="market-desk">
+  <h1 id="market-screen-heading" class="visually-hidden" tabindex="-1">Market</h1>
+    <div class="market-desk__purse" role="group" aria-label="Your PiCoins">
+      <p class="market-desk__label">AVAILABLE</p>
+      <span class="picoin-amount picoin-amount--large market-desk__available" role="img" aria-label="0 PiCoins">
+  <svg class="pixel-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 11 11" width="22" height="22" shape-rendering="crispEdges"><path fill="#ffe58f" d="M3 0h5v1h-5zM2 1h1v1h-1zM8 1h1v1h-1zM1 2h1v1h-1zM9 2h1v1h-1zM0 3h1v1h-1zM10 3h1v1h-1zM0 4h1v1h-1zM0 5h1v1h-1zM0 6h1v1h-1zM0 7h1v1h-1zM1 8h1v1h-1zM2 9h1v1h-1zM3 10h1v1h-1z"></path><path fill="#f4c542" d="M3 1h5v1h-5zM2 2h7v1h-7zM1 3h1v1h-1zM9 3h1v1h-1zM1 4h2v1h-2zM4 4h2v1h-2zM7 4h3v1h-3zM1 5h2v1h-2zM4 5h2v1h-2zM7 5h3v1h-3zM1 6h2v1h-2zM4 6h2v1h-2zM7 6h3v1h-3zM1 7h2v1h-2zM4 7h2v1h-2zM8 7h2v1h-2zM2 8h7v1h-7zM3 9h5v1h-5z"></path><path fill="#120d05" d="M2 3h7v1h-7zM3 4h1v1h-1zM6 4h1v1h-1zM3 5h1v1h-1zM6 5h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1zM3 7h1v1h-1zM6 7h2v1h-2z"></path><path fill="#b5851a" d="M10 4h1v1h-1zM10 5h1v1h-1zM10 6h1v1h-1zM10 7h1v1h-1zM9 8h1v1h-1zM8 9h1v1h-1zM4 10h4v1h-4z"></path></svg>
+  <span class="picoin-amount__figure">0</span>
+</span>
+    </div>
+  <div class="market-screen__actions">
+  <a class="button button--secondary button--small" aria-label="ENTRUST CARDS" href="/en/market/entrust">
+    <span class="market-screen__long">ENTRUST CARDS</span><span class="market-screen__short" aria-hidden="true">ENTRUST</span>
+</a>
+  <a class="button button--primary button--small" aria-label="PUT UP FOR SALE" href="/en/market/sell">
+    <span class="market-screen__long">PUT UP FOR SALE</span><span class="market-screen__short" aria-hidden="true">SELL</span>
+</a>
+</div>
+
+</header>
+
+    
+    
+    <div class="shop-panel">
+  <turbo-cable-stream-source channel="Turbo::StreamsChannel" signed-stream-name="Im1hcmtldC1hcmNoaXZlOmVuIg==--b901814a94819b6abf8ea19a1358249e3fe586414f989e995606bae9b72e8719"></turbo-cable-stream-source>
+  <turbo-frame id="shop-panel-offers" target="_top">
+  <section class="panel shop-panel__frame" aria-labelledby="shop-panel-heading">
+    <button type="button" class="hub-fold" aria-expanded="true" data-controller="hub-fold" data-action="hub-fold#toggle" data-hub-fold-remember-value="shop-panel-2026-12-07">
+      <span class="visually-hidden">THE BROTHERHOOD'S SHOP: details</span><svg class="pixel-icon hub-fold__chevron" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3 5" width="6" height="10" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h1v1h-1zM0 1h2v1h-2zM0 2h3v1h-3zM0 3h2v1h-2zM0 4h1v1h-1z"></path></svg>
+    </button>
+    <h2 id="shop-panel-heading" class="market-screen__section kicker shop-panel__heading">
+      THE BROTHERHOOD'S SHOP <span class="shop-panel__count">0 cards in the Archives</span>
+    </h2>
+    <p class="shop-panel__line">Every Monday, a new list of entrusted cards.</p>
+      <div class="empty-state">
+  <p class="empty-state__line">No card in the Archives for now.</p>
+  
+</div>
+
+</section>
+</turbo-frame></div>
+
+    <nav class="tabs market-screen__chips" aria-label="Market sections" data-market-tab-target="chips" data-action="focusin-&gt;market-tab#showChip">
+      <a class="tabs__tab" data-turbo-frame="market-tab" href="/en/market">LISTINGS</a>
+      <a class="tabs__tab" data-turbo-frame="market-tab" href="/en/market/my-bids">MY BIDS<span id="market-bids-badge" class="stream-slot"></span></a>
+      <a class="tabs__tab" data-turbo-frame="market-tab" href="/en/market/my-sales">MY SALES</a>
+      <a class="tabs__tab" data-turbo-frame="market-tab" href="/en/market/my-orders">MY ORDERS</a>
+      <span class="tabs__tab tabs__tab--current" aria-current="page">SOUGHT</span>
+</nav>
+
+    <div class="tabs__panel">
+        <div class="wanted-panel">
+      <div class="wanted-panel__filters">
+        <form action="/en/market/buyers" method="get" class="segmented" role="group" aria-label="Show" data-turbo-frame="market-tab" data-turbo-action="advance">
+          <input type="hidden" name="rarity" value="epic">
+          
+            <button type="submit" class="segmented__option" name="kind" value="all" aria-pressed="false">All</button>
+            <button type="submit" class="segmented__option" name="kind" value="orders" aria-pressed="false">Buy orders</button>
+            <button type="submit" class="segmented__option" name="kind" value="goals" aria-pressed="true">Goals</button>
+</form>          <form action="/en/market/buyers" method="get" class="segmented" role="group" aria-label="Rarity" data-turbo-frame="market-tab" data-turbo-action="advance">
+            <input type="hidden" name="kind" value="goals">
+            
+            <button type="submit" class="segmented__option" name="rarity" value="" aria-pressed="false">All</button>
+              <button type="submit" class="segmented__option" name="rarity" value="rare" aria-pressed="false">Rare</button>
+              <button type="submit" class="segmented__option" name="rarity" value="epic" aria-pressed="true">Epic</button>
+</form>      </div>
+      <ul id="wanted-tiles" class="market-screen__tiles" aria-label="Your cards other players want">
+          <li class="listing-tile">
+    <a class="listing-tile__link wanted-panel__tile" aria-label="Portal, Epic, season 1, 1 player wants it, no buy order, 2 copies in your collection. Put up for sale" href="/en/market/sell/cards/portal?ref=portal%3A1">
+      <span class="listing-tile__card" aria-hidden="true"><span class="card card--grid card--rarity-epic">
+  <span class="card__body">
+    <span class="card__band">
+      <span class="card__title">Portal</span>
+        <span class="card__publisher">Valve</span>
+    </span>
+    <span class="card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/400.jpg" data-card-art-width-value="72" data-card-art-height-value="74" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112" data-card-art-fluid-value="true">
+      <canvas class="card__canvas" width="72" height="74" aria-hidden="true" data-card-art-target="canvas"></canvas>
+      <span class="card__missing">
+        <svg class="pixel-icon card__missing-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 8" width="20" height="16" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h10v1h-10zM0 1h1v1h-1zM9 1h1v1h-1zM0 2h1v1h-1zM6 2h2v1h-2zM9 2h1v1h-1zM0 3h1v1h-1zM6 3h2v1h-2zM9 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM9 4h1v1h-1zM0 5h1v1h-1zM3 5h3v1h-3zM7 5h1v1h-1zM9 5h1v1h-1zM0 6h1v1h-1zM2 6h8v1h-8zM0 7h10v1h-10z"></path></svg>
+        <span class="card__missing-text">Image unavailable</span>
+      </span>
+    </span>
+    <span class="card__line">
+      <span class="card__year">2007</span>
+    </span>
+    <span class="card__line card__line--rarity">
+      <svg class="pixel-icon card__rarity-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5 5" width="10" height="10" shape-rendering="crispEdges"><path fill="#ead9ff" d="M2 0h1v1h-1zM1 1h1v1h-1zM0 3h1v1h-1z"></path><path fill="#b47cff" d="M2 1h2v1h-2zM1 2h3v1h-3zM1 3h4v1h-4z"></path><path fill="#55308f" d="M0 4h5v1h-5z"></path></svg>
+      <span class="card__rarity">Epic</span>
+      <span class="card__number">#4</span>
+    </span>
+  </span>
+    <span class="card__effects" aria-hidden="true">
+      <span class="card__reflection card__reflection--ceiling"></span>
+      <span class="card__reflection card__reflection--strips"></span>
+    </span>
+</span>
+</span>
+      <span class="listing-tile__facts" aria-hidden="true">
+        <span class="wanted-panel__kind">GOAL</span>
+        <span class="listing-tile__line wanted-panel__seekers">1 player wants it</span>
+        <span class="listing-tile__line"><span class="listing-tile__mark listing-tile__mark--owned"><svg class="pixel-icon listing-tile__mark-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 6" width="14" height="12" shape-rendering="crispEdges"><path fill="currentColor" d="M6 0h1v1h-1zM5 1h2v1h-2zM0 2h1v1h-1zM4 2h2v1h-2zM0 3h2v1h-2zM3 3h2v1h-2zM1 4h3v1h-3zM2 5h1v1h-1z"></path></svg>Owned ×2</span></span>
+      </span>
+</a>  </li>
+
+      </ul>
+        <nav id="wanted-pages" class="list-more" aria-label="More rows" data-next-page-target="pages">
+    <a class="button button--link" rel="next" data-turbo-prefetch="false" data-turbo-stream="true" href="/en/market/buyers?kind=goals&amp;rarity=epic&amp;page=2">Load more</a>
+
+  </nav>
+
+
+      <p class="wanted-panel__foot">
+        <a class="button button--link" aria-label="See all, your wanted cards" href="/en/market/sell?filter%5Bwanted%5D=1">See all</a>
+
+      </p>
+  </div>
+
+    </div>
+    <dialog id="archive-purchase-dialog" class="modal purchase-dialog" aria-labelledby="archive-purchase-title" data-controller="dialog" data-purchase-dialog-target="dialog" data-action="click-&gt;dialog#closeOnScrim close-&gt;purchase-dialog#closed">
+  <div class="panel panel--brackets modal__panel">
+    <span class="modal__handle" aria-hidden="true"></span>
+    <turbo-frame data-purchase-dialog-target="frame" id="archive-purchase"></turbo-frame>
+</div>
+  <template data-purchase-dialog-target="loading">
+    <p class="purchase-confirmation__loading" role="status">Loading…</p>
+  </template>
+  <template data-purchase-dialog-target="failed">
+    <p class="purchase-confirmation__refusal" role="alert">The confirmation could not be loaded.</p>
+    <div class="market-dialog__actions">
+      <button type="button" class="button button--secondary" data-action="dialog#close">CANCEL</button>
+
+      <button type="button" class="button" data-action="purchase-dialog#retry">TRY AGAIN</button>
+    </div>
+  </template>
+</dialog>
+
+</section>

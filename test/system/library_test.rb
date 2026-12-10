@@ -5,7 +5,7 @@ require_relative "../support/game_sets"
 require_relative "../support/steam_sign_in"
 
 # The collection: EN COURS previews six sets and leads to All sets, every set
-# behind a search and a filter row, its pages appended as it scrolls; the grid of every card narrows from its filter row and search without
+# behind a search and a filter row; the grid of every card narrows from its filter row and search without
 # losing focus, appends its pages, moves its focus by arrow keys and comes
 # back from a card on its appended cards; the cards of a pack just opened
 # are new until a grid has shown them.
@@ -83,55 +83,6 @@ class LibraryTest < ApplicationSystemTestCase
     find(".filters__clear").click
     assert_current_path library_sets_path(locale: :en)
     assert_selector "#set-browser-tiles a.set-tile", minimum: 7
-  end
-
-  test "All sets appends its next page as the links come near and opens a filter as a bottom sheet on a phone" do
-    start_more_sets(26)
-    sign_in
-    visit library_sets_path(locale: :en, state: [ "in_progress" ])
-
-    assert_selector "#set-browser-tiles > li:nth-child(24)", visible: :all
-    assert_no_selector "#set-browser-tiles > li:nth-child(25)", visible: :all
-    scroll_to_pages
-    assert_selector "#set-browser-tiles > li:nth-child(25)", visible: :all
-    assert_selector "#collection-results-status", text: /Sets 25 to/, visible: :all
-    assert_selector "#collection-pages [aria-current=page]", text: "2", visible: :all
-    assert_current_path library_sets_path(locale: :en, state: [ "in_progress" ])
-
-    resize_to(390, 844)
-    visit library_sets_path(locale: :en)
-    open_filter_sheet(:tier)
-    within(filter_sheet(:tier)) { find(".filter-chip__text", text: /\AMaster\z/i).click }
-    assert_selector "#{pastille(:tier)} .filter-row__count", text: "1", visible: :all
-    close_filter_sheet(:tier)
-    assert_selector "#{pastille(:tier)} .filter-row__count", text: "1"
-  end
-
-  test "a player's filtered, searched grid appends its next page as its links come near, the status naming the cards shown" do
-    held = Catalog::CardSeason.where(season_id: @season.id, main_theme: "roguelike").order(:number, :id).last(2)
-    held.each { Game::Holding.create!(player_id: @player.id, card_season_id: it.id, quantity: 1) }
-    held_paths = held.map { "/en/cards/#{it.card.slug}/" }
-    sign_in
-    filters = { state: %w[missing], genre: %w[roguelike], q: "seed" }
-    visit library_cards_path(locale: :en, **filters, page: 2)
-    second_page = all(".collection-grid a.card-link", minimum: 1).map { it[:href] }
-    assert_equal 21, second_page.size
-
-    visit library_cards_path(locale: :en, **filters)
-    assert_slots 60
-    scroll_to_pages
-
-    assert_slots 81
-    appended = all(".collection-grid > li:nth-child(n+61) a.card-link", visible: :all).map { it[:href] }
-    assert_equal second_page, appended
-    assert_selector ".collection-grid > li:nth-child(n+61) .card.card--not-owned", count: 21, visible: :all
-    assert_no_selector ".collection-grid .collection-slot__copies", visible: :all
-    assert appended.none? { |href| held_paths.any? { URI(href).path.start_with?(it) } }
-    assert_selector "#collection-results-status", text: "Cards 61 to 81 of 81 shown.", visible: :all
-    assert_no_selector "#collection-pages a[rel=next]", visible: :all
-    assert_selector "#collection-pages a[rel=prev][href*='state%5B%5D=missing']", visible: :all
-    assert_selector "#collection-pages [aria-current=page]", text: "2", visible: :all
-    assert_current_path library_cards_path(locale: :en, **filters)
   end
 
   test "the grid is one tab stop: arrow keys move the focus by card and by row, into appended pages, End reaches the last card; back from a card of an appended page, the grid shows its appended cards, the focus on that card's link" do
