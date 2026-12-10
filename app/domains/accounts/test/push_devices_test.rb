@@ -48,6 +48,31 @@ class Accounts::PushDevicesTest < ActiveSupport::TestCase
     assert_empty Accounts::PushDevicesOf.call([ @player.id ])
   end
 
+  test "a device the app has not confirmed for longer than a session lasts is not read" do
+    register
+
+    travel(Accounts::PushDevice::LEASE + 1.minute) { assert_empty Accounts::PushDevicesOf.call([ @player.id ]) }
+  end
+
+  test "registering again, even unchanged, renews the device" do
+    register
+    travel Accounts::PushDevice::LEASE - 1.day
+    register
+
+    travel(2.days) { assert_equal 1, Accounts::PushDevicesOf.call([ @player.id ]).size }
+  end
+
+  test "the lease of a device is the lifetime of a session" do
+    assert_equal Rails.application.config.session_options[:expire_after], Accounts::PushDevice::LEASE
+  end
+
+  test "banning a player drops their devices, so an unban does not bring them back" do
+    register
+
+    assert Accounts::BanPlayer.new.call(staff: @other, player: @player, reason: "cheating").success?
+    assert_equal 0, Accounts::PushDevice.count
+  end
+
   test "deleting the account deletes its devices" do
     register
 

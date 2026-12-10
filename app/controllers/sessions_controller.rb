@@ -25,6 +25,7 @@ class SessionsController < ApplicationController
     return fail_sign_in(Accounts::SignIn.failure_key(result.failure)) if result.failure?
 
     player = carry_visitor_motion_switch(result.value!)
+    forget_push_device
     reset_session
     session[:player_id] = player.id
     CreateSteamLibrarySetJob.perform_later(player.id)
@@ -53,11 +54,6 @@ class SessionsController < ApplicationController
   end
 
   private
-    def forget_push_device
-      token = session[PushDevicesController::SESSION_KEY]
-      Accounts::ForgetPushDevice.new.call(token:) if token
-    end
-
     def link_steam(steam_id)
       linked_before = Accounts::IdentitiesOf.call(current_player).any? { it.provider == "steam" }
       result = link_reporting_failure(steam_id)

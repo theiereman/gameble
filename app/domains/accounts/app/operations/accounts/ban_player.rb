@@ -20,6 +20,7 @@ module Accounts
         step publish(PlayerBanned.new(data: { player_id: player.id, staff_id: staff.id }), stream_name: "Accounts::Player$#{player.id}")
         now = Time.current
         Report.unhandled.where(reported: player).update_all(handled_at: now, updated_at: now)
+        PushDevice.where(player_id: player.id).delete_all
         ModerationAction.create!(kind: :ban, player:, staff:, reason:, created_at: now)
         player.update!(banned_at: now, stream_key: Player.new_stream_key)
         player

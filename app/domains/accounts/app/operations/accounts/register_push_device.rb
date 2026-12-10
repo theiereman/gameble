@@ -6,7 +6,7 @@ module Accounts
 
       transaction do
         device = PushDevice.lock.find_or_initialize_by(token: attributes[:token])
-        device.update!(attributes.merge(player:))
+        device.update!(attributes.merge(player:, updated_at: Time.current))
         device
       end
     end
