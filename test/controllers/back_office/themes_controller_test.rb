@@ -2,6 +2,8 @@ require "test_helper"
 require_relative "../../support/hidden_back_office"
 require_relative "../../support/catalog_seeds"
 require_relative "../../support/steam_sign_in"
+require_relative "../../../app/domains/catalog/test/support/catalog_rows"
+require_relative "../../../app/domains/steam/test/support/import_run_rows"
 
 module BackOffice
   # The themes page of the back-office, administrators only: the tags the
@@ -10,23 +12,25 @@ module BackOffice
     include HiddenBackOffice
     include CatalogSeeds
     include SteamSignIn
+    include CatalogRows
+    include ImportRunRows
 
     def sign_in_origin = "/fr"
 
     setup do
       @draft = seed_card_seasons(distinct_scores(4))
       tags = [ %w[roguelite pixel_graphics 2d], %w[pixel_graphics indie], %w[pixel_graphics], %w[rpg] ]
-      Catalog::Card.joins(:card_seasons).where(catalog_card_seasons: { season_id: @draft.id }).order(:id).zip(tags).each do |card, card_tags|
+      season_card_records(@draft).zip(tags).each do |card, card_tags|
         card.update_columns(tags: card_tags, genres: Catalog::Themes.of(card_tags))
       end
-      Steam::Tag.insert_all([ { tagid: 1, name: "Pixel Graphics" }, { tagid: 2, name: "2D" }, { tagid: 3, name: "Roguelite" } ])
+      insert_steam_tags!([ { tagid: 1, name: "Pixel Graphics" }, { tagid: 2, name: "2D" }, { tagid: 3, name: "Roguelite" } ])
     end
 
-    def rows = [ Catalog::Theme, Catalog::TagClassification ].map { |model| model.order(:id).pluck(Arel.sql("md5(#{model.table_name}::text)")) }
+    def rows = theme_digests
 
     def tag_row(key) = "tr[data-theme-tag='#{key}']"
 
-    def classification_of(tag_key) = Catalog::TagClassification.find_by(tag_key:)
+    def classification_of(tag_key) = classification_of_tag(tag_key)
 
     test "an administrator sees the unclassified tags of the draft with their game count, most carried first" do
       sign_in(accounts_players(:administrator))
@@ -68,7 +72,7 @@ module BackOffice
       get back_office_themes_path(locale: :fr)
       assert_select "#{tag_row("pixel_graphics")} form[action='/fr/back-office/themes/attach']" do
         assert_select "input[name=tag_key][value=pixel_graphics]"
-        assert_select "select[name=theme] option", Catalog::Theme.count + 1
+        assert_select "select[name=theme] option", theme_count + 1
       end
 
       post attach_back_office_themes_path(locale: :fr), params: { tag_key: "pixel_graphics", theme: catalog_themes(:puzzle).token, show: "unclassified", page: "1" }
@@ -91,7 +95,7 @@ module BackOffice
 
       assert_redirected_to back_office_themes_path(locale: :en)
       assert_equal I18n.t("back_office.themes.create.created", locale: :en), flash[:notice]
-      theme = Catalog::Theme.find_by!(key: "pixel_graphics")
+      theme = theme_of_key("pixel_graphics")
       assert_equal [ "Pixel art", "Pixel art FR" ], [ theme.name_en, theme.name_fr ]
       assert_equal theme, classification_of("pixel_graphics").theme
     end
@@ -176,7 +180,7 @@ module BackOffice
     test "the tags come fifty to a page" do
       sign_in(accounts_players(:administrator))
       more = seed_card_seasons(distinct_scores(60), season: @draft, prefix: "more")
-      Catalog::Card.where("source_key LIKE 'test:more-%'").order(:id).each_with_index { |card, index| card.update_columns(tags: [ "tag_#{index}" ]) }
+      cards_from_source("test:more-").each_with_index { |card, index| card.update_columns(tags: [ "tag_#{index}" ]) }
       assert_equal @draft, more
 
       get back_office_themes_path(locale: :en)

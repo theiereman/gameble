@@ -2,6 +2,7 @@ require "test_helper"
 require_relative "../support/counting_rate_limit"
 require_relative "../support/library_requests"
 require_relative "../support/steam_sign_in"
+require_relative "../../app/domains/game/test/support/progress_rows"
 
 # POST /:locale/library/seen: the collection page posts
 # the latest gain it showed as new; the watermark keeps the greater value,
@@ -10,6 +11,7 @@ class CollectionSeenControllerTest < ActionDispatch::IntegrationTest
   include CountingRateLimit
   include LibraryRequests
   include SteamSignIn
+  include ProgressRows
 
   setup do
     @player = accounts_players(:player)
@@ -19,7 +21,7 @@ class CollectionSeenControllerTest < ActionDispatch::IntegrationTest
     post library_seen_path(locale:), params: { up_to: }.compact, as: :json
   end
 
-  def watermark = Game::PlayerState.find_by(player_id: @player.id)&.collection_seen_up_to
+  def watermark = player_state_values(@player, :collection_seen_up_to)
 
   def assert_json_error(status, code, message)
     assert_response status
@@ -41,7 +43,7 @@ class CollectionSeenControllerTest < ActionDispatch::IntegrationTest
     test "an up_to of #{up_to.inspect} writes nothing: 422 invalid_time" do
       sign_in(@player)
 
-      assert_no_changes -> { Game::PlayerState.find_by!(player_id: @player.id).attributes } do
+      assert_no_changes -> { player_state_snapshot(@player) } do
         mark(up_to, locale: :fr)
       end
       assert_json_error :unprocessable_content, "invalid_time", I18n.t("errors.game.invalid_time", locale: :fr)
@@ -49,7 +51,7 @@ class CollectionSeenControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "a visitor writes nothing: 401 sign_in_required" do
-    assert_no_changes -> { Game::PlayerState.pluck(:collection_seen_up_to) } do
+    assert_no_changes -> { collection_watermarks } do
       mark(1.minute.ago.iso8601(6))
     end
 

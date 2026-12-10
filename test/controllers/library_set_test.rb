@@ -3,20 +3,28 @@ require_relative "../support/catalog_seeds"
 require_relative "../support/game_sets"
 require_relative "../support/library_requests"
 require_relative "../support/steam_sign_in"
+require_relative "../../app/domains/catalog/test/support/catalog_sets"
+require_relative "../../app/domains/catalog/test/support/catalog_rows"
+require_relative "../../app/domains/game/test/support/holdings"
+require_relative "../../app/domains/game/test/support/progress_rows"
 
 class LibrarySetTest < ActionDispatch::IntegrationTest
   include CatalogSeeds
   include GameSets
   include LibraryRequests
   include SteamSignIn
+  include CatalogSets
+  include CatalogRows
+  include Holdings
+  include ProgressRows
 
   def title(card_season_id, locale = "en")
-    Catalog::CardText.find_by!(card_id: Catalog::CardSeason.find(card_season_id).card_id, locale:).title
+    Catalog::CardTextFacts.call.find_by!(card_id: Catalog::CardSeasonFacts.call.find(card_season_id).card_id, locale:).title
   end
 
-  def year(card_season_id) = Catalog::CardSeason.find(card_season_id).card.release_date.year
+  def year(card_season_id) = Catalog::CardSeasonFacts.call.find(card_season_id).card.release_date.year
 
-  def slug(card_season_id) = Catalog::CardSeason.find(card_season_id).card.slug
+  def slug(card_season_id) = Catalog::CardSeasonFacts.call.find(card_season_id).card.slug
 
   def slots
     css_select(".set-album__grid > li").map do |slot|
@@ -46,9 +54,9 @@ class LibrarySetTest < ActionDispatch::IntegrationTest
   def title_line = css_select(".set-album__title > *").filter_map { it["class"]&.split&.first }
 
   def earlier_edition(card_season_id, rarity:)
-    member = Catalog::CardSeason.find(card_season_id)
-    Catalog::CardSeason.insert_all!([ { card_id: member.card_id, season_id: catalog_seasons(:one).id, prestige_score: 0.5, rating: 80.0,
-      rarity: Catalog::Rarity::TIERS.key(rarity), number: 900 } ], returning: :id).rows.flatten.sole
+    member = Catalog::CardSeasonFacts.call.find(card_season_id)
+    insert_card_season!(card_id: member.card_id, season_id: catalog_seasons(:one).id, prestige_score: 0.5, rating: 80.0,
+      rarity: Catalog::Rarity::TIERS.key(rarity), number: 900)
   end
 
   test "a theme at expert: its name and count on one line, its value text, its rank ticks, its faces in set order and the missing cards set apart as not owned" do
@@ -189,7 +197,7 @@ class LibrarySetTest < ActionDispatch::IntegrationTest
     season = publish_sets_draft
     player = accounts_players(:player)
     members = set_members(season, "horror")
-    Catalog::CardSeason.where(id: members[4]).update_all(rarity: Catalog::Rarity::TIERS.key(:epic))
+    update_card_seasons!(members[4], rarity: Catalog::Rarity::TIERS.key(:epic))
     hold(player, earlier_edition(members[4], rarity: :rare), 1)
     hold(player, members[4], 2)
     sign_in(player)
@@ -208,13 +216,13 @@ class LibrarySetTest < ActionDispatch::IntegrationTest
     season = publish_sets_draft
     player = accounts_players(:player)
     members = set_members(season, "horror")
-    Game::PlayerState.find_by!(player_id: player.id).update_columns(collection_seen_up_to: 1.hour.ago)
+    update_player_state!(player, collection_seen_up_to: 1.hour.ago)
     hold(player, members[0], 1, gained_at: 1.minute.ago)
     hold(player, earlier_edition(members[1], rarity: :rare), 1, gained_at: 1.minute.ago)
     hold(player, members[2], 1, gained_at: 2.hours.ago)
     sign_in(player)
 
-    assert_no_changes -> { Game::PlayerState.find_by!(player_id: player.id).attributes } do
+    assert_no_changes -> { player_state_snapshot(player) } do
       get library_set_path(locale: :en, kind: "theme", key: "horror")
     end
 
@@ -413,7 +421,7 @@ class LibrarySetTest < ActionDispatch::IntegrationTest
     player = accounts_players(:player)
     hold(player, set_members(season, "horror").first, 2)
     sign_in(player)
-    ids = [ player.id ] + Catalog::Set.where(season_id: season.id).ids + Catalog::CardSeason.where(season_id: season.id).ids
+    ids = [ player.id ] + Catalog::SetFacts.call.where(season_id: season.id).ids + Catalog::CardSeasonFacts.call.where(season_id: season.id).ids
 
     get library_set_path(locale: :en, kind: "theme", key: "horror")
 
@@ -429,7 +437,7 @@ class LibrarySetTest < ActionDispatch::IntegrationTest
   def forty_card_theme(player)
     season, cards = published_cards(40)
     insert_theme(cards, key: "roguelike", season:)
-    Catalog::CardSeason.where(id: cards.first(10)).update_all(rarity: Catalog::Rarity::TIERS.key(:rare))
+    update_card_seasons!(cards.first(10), rarity: Catalog::Rarity::TIERS.key(:rare))
     hold(player, earlier_edition(cards[0], rarity: :legendary), 1)
     [ 5, 12, 20, 33 ].each { hold(player, cards[it], 1) }
     [ season, cards ]
@@ -509,8 +517,8 @@ class LibrarySetTest < ActionDispatch::IntegrationTest
   test "the search finds a game of the set by its name, case and accents ignored, never by its publisher" do
     player = accounts_players(:player)
     _season, cards = forty_card_theme(player)
-    Catalog::CardText.where(card_id: Catalog::CardSeason.find(cards[7]).card_id, locale: "fr").update_all(title: "Élan Vital")
-    Catalog::Card.where(id: Catalog::CardSeason.find(cards[8]).card_id).update_all(publisher: "Vital Works")
+    update_card_texts!(Catalog::CardSeasonFacts.call.find(cards[7]).card_id, "fr", title: "Élan Vital")
+    update_cards!(Catalog::CardSeasonFacts.call.find(cards[8]).card_id, publisher: "Vital Works")
     sign_in(player)
 
     get library_set_path(locale: :fr, kind: "theme", key: "roguelike", q: " ELAN vit ")

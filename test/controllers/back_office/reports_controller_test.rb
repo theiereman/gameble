@@ -2,12 +2,14 @@ require "test_helper"
 require_relative "../../support/counting_rate_limit"
 require_relative "../../support/hidden_back_office"
 require_relative "../../support/steam_sign_in"
+require_relative "../../../app/domains/accounts/test/support/account_rows"
 
 module BackOffice
   class ReportsControllerTest < ActionDispatch::IntegrationTest
     include CountingRateLimit
     include HiddenBackOffice
     include SteamSignIn
+    include AccountRows
 
     def sign_in_origin = "/fr"
 
@@ -15,7 +17,7 @@ module BackOffice
       @target = accounts_players(:player)
       @target.update!(persona_name: "Gabe")
       @administrator = accounts_players(:administrator)
-      @reporters = (1..3).map { Accounts::Player.create!(steam_id: "7656119796035000#{it}") }
+      @reporters = (1..3).map { create_player(steam_id: "7656119796035000#{it}") }
       report(@target, @reporters[0], "cheating", 2.hours.ago)
       report(@target, @reporters[1], "cheating", 3.hours.ago)
       report(@target, @reporters[2], "harassment", 4.hours.ago)
@@ -23,7 +25,7 @@ module BackOffice
     end
 
     def report(reported, reporter, reason, at)
-      Accounts::Report.create!(reporter:, reported:, reason:, created_at: at)
+      report_at!(reported, reporter:, reason:, created_at: at)
     end
 
     def row(player) = "tr[data-player-token='#{player.token}']"
@@ -56,7 +58,7 @@ module BackOffice
 
     test "a moderator sees the refusal on a reported moderator's row; an administrator sees both buttons and bans" do
       moderator = accounts_players(:moderator)
-      other_moderator = Accounts::Player.create!(steam_id: "76561197960350009", role: :moderator)
+      other_moderator = create_player(steam_id: "76561197960350009", role: :moderator)
       report(other_moderator, @reporters[1], "cheating", 30.minutes.ago)
       sign_in(moderator)
 
@@ -73,7 +75,7 @@ module BackOffice
       post back_office_dismiss_reports_path(locale: :fr, token: other_moderator.token)
       assert_equal I18n.t("errors.accounts.outranked", locale: :fr), flash[:alert]
       assert_not other_moderator.reload.banned?
-      assert Accounts::Report.where(reported: other_moderator, handled_at: nil).exists?
+      assert awaiting_report_against?(other_moderator)
 
       sign_in(@administrator)
       get back_office_reports_path(locale: :fr)
@@ -100,7 +102,7 @@ module BackOffice
     end
 
     test "an empty queue says so" do
-      Accounts::Report.update_all(handled_at: Time.current)
+      handle_all_reports!
       sign_in(accounts_players(:moderator))
 
       get back_office_reports_path(locale: :fr)
@@ -136,7 +138,7 @@ module BackOffice
     test "the second page of the queue holds the 51st player, the oldest report" do
       reporter = @reporters.first
       49.times do |index|
-        player = Accounts::Player.create!(steam_id: "765611979603510#{index.to_s.rjust(2, "0")}")
+        player = create_player(steam_id: "765611979603510#{index.to_s.rjust(2, "0")}")
         report(player, reporter, "other", (index + 1).minutes.ago)
       end
       sign_in(accounts_players(:moderator))

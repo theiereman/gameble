@@ -1,9 +1,11 @@
 require "test_helper"
 require_relative "../../support/steam_sign_in"
+require_relative "../../../app/domains/game/test/support/progress_rows"
 
 module BackOffice
   class SupportersControllerTest < ActionDispatch::IntegrationTest
     include SteamSignIn
+    include ProgressRows
 
     def sign_in_origin = "/fr"
 
@@ -13,7 +15,7 @@ module BackOffice
       @player = accounts_players(:player)
     end
 
-    def marked? = Game::PlayerState.where(player_id: @player.id).where.not(supporter_at: nil).exists?
+    def marked? = supporter_marked?(@player)
     def row(player) = "tr[data-player-token='#{player.token}']"
 
     test "an administrator marks a supporter and comes back to the list with the search" do

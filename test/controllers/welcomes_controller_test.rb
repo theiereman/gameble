@@ -6,7 +6,7 @@ class WelcomesControllerTest < ActionDispatch::IntegrationTest
 
   STEAM_ID = "76561197960287930".freeze
 
-  def new_player = Accounts::Player.find_by!(steam_id: STEAM_ID)
+  def new_player = Accounts::PlayerBySteamId.call(STEAM_ID)
 
   def sign_up(origin: "/fr")
     sign_in_new_player(STEAM_ID, origin:)

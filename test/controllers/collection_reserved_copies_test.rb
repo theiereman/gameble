@@ -4,6 +4,8 @@ require_relative "../support/library_requests"
 require_relative "../support/market"
 require_relative "../support/market_listings"
 require_relative "../support/steam_sign_in"
+require_relative "../../app/domains/catalog/test/support/catalog_rows"
+require_relative "../../app/domains/game/test/support/holdings"
 
 # A copy on sale or in a pending trade stays owned but is set apart: its
 # reasons under the owner's tile, out of the duplicates, in the detail's copies.
@@ -13,6 +15,8 @@ class CollectionReservedCopiesTest < ActionDispatch::IntegrationTest
   include MarketListings
   include MarketSettings
   include SteamSignIn
+  include CatalogRows
+  include Holdings
 
   setup do
     open_market!
@@ -34,9 +38,8 @@ class CollectionReservedCopiesTest < ActionDispatch::IntegrationTest
   end
 
   def add_puzzle_set
-    set_id = Catalog::Set.insert_all!([ { season_id: catalog_seasons(:one).id, kind: "theme", key: "puzzle", params: { "theme" => "puzzle" } } ],
-      returning: :id).rows.flatten.sole
-    Catalog::SetMembership.insert_all!([ [ :portal_one, 1 ], [ :common_card_one, 2 ] ].map do |card_season, position|
+    set_id = insert_set_row!(season_id: catalog_seasons(:one).id, kind: "theme", key: "puzzle", params: { "theme" => "puzzle" })
+    insert_set_memberships!([ [ :portal_one, 1 ], [ :common_card_one, 2 ] ].map do |card_season, position|
       { set_id:, card_season_id: catalog_card_seasons(card_season).id, position: }
     end)
   end

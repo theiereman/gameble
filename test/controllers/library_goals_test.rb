@@ -4,6 +4,9 @@ require_relative "../support/game_sets"
 require_relative "../support/library_requests"
 require_relative "../support/market"
 require_relative "../support/steam_sign_in"
+require_relative "../../app/domains/game/test/support/progress_rows"
+require_relative "../../app/domains/catalog/test/support/catalog_sets"
+require_relative "../../app/domains/game/test/support/holdings"
 
 # The player's goals in the collection: OBJECTIFS at the head of their own
 # entry, one row per goal in number order, then the free slot or the empty
@@ -16,6 +19,9 @@ class LibraryGoalsTest < ActionDispatch::IntegrationTest
   include LibraryRequests
   include MarketSettings
   include SteamSignIn
+  include ProgressRows
+  include CatalogSets
+  include Holdings
 
   def sign_in_origin = "/fr"
 
@@ -100,7 +106,7 @@ class LibraryGoalsTest < ActionDispatch::IntegrationTest
     add(kind: "studio", key: "valve")
     add(custom_set: create_custom_set(@player, name: "Autre").token)
 
-    assert_equal 5, Game::Goal.where(player_id: @player.id).count
+    assert_equal 5, goal_count(@player)
     assert_equal two, count_queries { get library_path(locale: :en) }
   end
 
@@ -137,7 +143,7 @@ class LibraryGoalsTest < ActionDispatch::IntegrationTest
     assert_select "#set-album-goal p#goal-slot-price", text: /\AEmplacements gratuits pris\u202F: le suivant coûte\s+750\s*\.\z/
     assert_select "#set-album-goal form", 0
 
-    Game::CapacitySlot.create!(player_id: @player.id, kind: "goal", bought: 5)
+    own_slots(@player, kind: :goal, bought: 5)
     keys.drop(5).each { add(kind: "theme", key: it) }
     get library_set_path(locale: :fr, kind: "theme", key: "roguelike")
     assert_select "#set-album-goal form[action='/fr/library/goals'] button.goal-button", "Marquer comme objectif"
@@ -155,8 +161,8 @@ class LibraryGoalsTest < ActionDispatch::IntegrationTest
 
   test "a custom set's album holds the goal button beside its own, and the Steam library set's holds it too" do
     custom_set = create_custom_set(@player)
-    library = Game::CustomSet.create!(player_id: @player.id, kind: Game::CustomSet::STEAM_LIBRARY)
-    Game::CustomSetGame.create!(custom_set_id: library.id, card_id: catalog_cards(:portal).id)
+    library = create_library_set(@player, card_ids: [], synced_at: nil)
+    add_custom_set_game!(library, catalog_cards(:portal).id)
     sign_in(@player)
 
     get custom_set_path(locale: :fr, token: custom_set.token)

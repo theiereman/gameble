@@ -31,7 +31,7 @@ class ProfileNamesControllerTest < ActionDispatch::IntegrationTest
     patch personalization_name_path(locale: :en), params: { name: "  Gabe the Brave " }
 
     assert_redirected_to me_path(locale: :en)
-    assert_equal "Gabe the Brave", Accounts::Player.find(session[:player_id]).persona_name
+    assert_equal "Gabe the Brave", Accounts::PlayerById.call(session[:player_id]).persona_name
     follow_redirect!
     assert_select ".profile-band__name", /Gabe the Brave/
 

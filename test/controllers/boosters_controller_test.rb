@@ -3,6 +3,11 @@ require_relative "../support/game_packs"
 require_relative "../support/game_sets"
 require_relative "../support/market"
 require_relative "../support/steam_sign_in"
+require_relative "../../app/domains/catalog/test/support/catalog_sets"
+require_relative "../../app/domains/game/test/support/progress_rows"
+require_relative "../../app/domains/catalog/test/support/season_records"
+require_relative "../../app/domains/game/test/support/holdings"
+require_relative "../../app/domains/game/test/support/play_rows"
 
 # The booster screen: the `booster` root controller's markup and values,
 # an opened pack shown again, the booster top bar, the no-JavaScript
@@ -12,6 +17,11 @@ class BoostersControllerTest < ActionDispatch::IntegrationTest
   include GameSets
   include MarketSettings
   include SteamSignIn
+  include CatalogSets
+  include ProgressRows
+  include SeasonRecords
+  include Holdings
+  include PlayRows
 
   ROOT = "section#booster.booster[data-controller=booster]".freeze
 
@@ -76,7 +86,7 @@ class BoostersControllerTest < ActionDispatch::IntegrationTest
     reached = { insert_ranked_theme(members, key: "roguelike", season: catalog_seasons(:one)) => "expert",
                 insert_theme(members, key: "horror", season: catalog_seasons(:one)) => "bronze" }
     reached.each do |set_id, tier|
-      Game::SetTier.create!(player_id: @player.id, set_id:, tier:, reached_by: "pack", pack_id: pack.id, reached_at: Time.current, held: 5)
+      record_set_tier!(@player, set_id, tier, reached_by: "pack", pack_id: pack.id, reached_at: Time.current, held: 5)
     end
   end
 
@@ -270,7 +280,7 @@ class BoostersControllerTest < ActionDispatch::IntegrationTest
     travel_to(now) { Game::OpenPack.new.call(player: @player).value! }
     sign_in(@player)
 
-    assert_no_difference -> { Game::Pack.where(player_id: @player.id, opened_at: nil).count } do
+    assert_no_difference -> { unopened_pack_count(@player) } do
       travel_to(now + 4.minutes) { get booster_path(locale: :en, format: :json) }
     end
 
@@ -375,7 +385,7 @@ class BoostersControllerTest < ActionDispatch::IntegrationTest
     create_pack(@player, available_at: 1.hour.ago)
     sign_in(@player)
 
-    assert_no_difference -> { Game::Pack.where(player_id: @player.id, opened_at: nil).count } do
+    assert_no_difference -> { unopened_pack_count(@player) } do
       get booster_path(locale: :fr, pack: pack.token)
     end
 
@@ -409,7 +419,7 @@ class BoostersControllerTest < ActionDispatch::IntegrationTest
 
   test "a pack shown again after a new season is published keeps each card's own season" do
     pack = create_pack(@player, cards: fixture_tier_ids, opened_at: 1.minute.ago)
-    Catalog::Season.create!(status: :published, number: 2, published_at: Time.current)
+    published_season!(number: 2)
     sign_in(@player)
 
     get booster_path(locale: :en, pack: pack.token)
@@ -489,16 +499,16 @@ class BoostersControllerTest < ActionDispatch::IntegrationTest
   test "the screen and its JSON carry the held capsule of each reserve from one partial: the equipped back, the cards with their faces, the counts now" do
     travel_to Time.utc(2026, 10, 6, 14, 22)
     common, portal = %i[common_card_one portal_one].map { catalog_card_seasons(it).id }
-    Game::Holding.create!(player_id: @player.id, card_season_id: portal, quantity: 2)
-    Game::CardBackUnlock.record(@player.id, "set-theme-rpg", Time.current)
-    Game::PlayerState.where(player_id: @player.id).update_all(active_card_back: "set-theme-rpg")
+    hold(@player, portal, 2)
+    unlock_back!(@player, "set-theme-rpg")
+    update_player_state!(@player, active_card_back: "set-theme-rpg")
     standard = create_pack(@player, cards: [ common, portal, common, portal, portal ], available_at: 2.minutes.ago)
     create_pack(@player, available_at: 1.minute.ago)
     special = create_pack(@player, kind: :bonus, cards: fixture_tier_ids.last(3))
     open_market!(first_opened_at: 1.day.ago)
     sign_in(@player)
 
-    assert_no_difference -> { Game::Pack.where(player_id: @player.id, opened_at: nil).count } do
+    assert_no_difference -> { unopened_pack_count(@player) } do
       get booster_path(locale: :en)
     end
 
@@ -561,7 +571,7 @@ class BoostersControllerTest < ActionDispatch::IntegrationTest
 
     create_pack(@player)
     publish_sets_draft
-    Game::DrawPool.reset!
+    reset_draw_pool!
     get booster_path(locale: :en, format: :json)
     assert_equal({ "standard" => nil, "special" => nil }, response.parsed_body["held"])
   end

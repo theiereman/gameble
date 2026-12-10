@@ -1,10 +1,12 @@
 require "test_helper"
 require_relative "../support/steam_sign_in"
 require_relative "../support/clerk_fake"
+require_relative "../../app/domains/accounts/test/support/account_rows"
 
 class ClerkSessionsControllerTest < ActionDispatch::IntegrationTest
   include ClerkFake
   include SteamSignIn
+  include AccountRows
 
   CLERK_USER = "user_discord".freeze
 
@@ -19,7 +21,7 @@ class ClerkSessionsControllerTest < ActionDispatch::IntegrationTest
   end
 
   def new_players
-    Accounts::Player.where.not(id: accounts_players.map(&:id))
+    Accounts::PlayerDirectory.call.where.not(id: accounts_players.map(&:id))
   end
 
   test "a verified Clerk session opens the app session of a new player and lands on the origin" do
@@ -59,7 +61,7 @@ class ClerkSessionsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "a missing cookie is refused with the alert, nothing is written and no session opens" do
-    assert_no_difference -> { Accounts::Player.count } do
+    assert_no_difference -> { Accounts::PlayerDirectory.call.count } do
       post clerk_session_path(locale: :fr), params: { origin: "/fr/library" }
     end
 
@@ -71,7 +73,7 @@ class ClerkSessionsControllerTest < ActionDispatch::IntegrationTest
   test "a forged cookie is refused" do
     cookies["__session"] = "forged.token.value"
 
-    assert_no_difference -> { Accounts::Player.count } do
+    assert_no_difference -> { Accounts::PlayerDirectory.call.count } do
       post clerk_session_path(locale: :en)
     end
 
@@ -101,7 +103,7 @@ class ClerkSessionsControllerTest < ActionDispatch::IntegrationTest
 
   test "an email already known through another provider is refused naming it" do
     steam_owner = accounts_players(:player)
-    steam_owner.identities.create!(provider: "google", uid: "google-9", email_hash: Accounts::EmailHash.call("mate@example.com"))
+    steam_owner.identities.create!(provider: "google", uid: "google-9", email_hash: email_hash_of("mate@example.com"))
     present_clerk_session
 
     assert_no_difference -> { new_players.count } do
@@ -128,7 +130,7 @@ class ClerkSessionsControllerTest < ActionDispatch::IntegrationTest
   test "a banned player who signed in through Clerk is shown the reason of the ban" do
     banned = accounts_players(:banned)
     banned.identities.create!(provider: "discord", uid: "discord-1", clerk_user_id: CLERK_USER)
-    Accounts::ModerationAction.create!(kind: :ban, player: banned, staff: accounts_players(:moderator), reason: "Insults in the name")
+    record_moderation_action!(kind: :ban, player: banned, staff: accounts_players(:moderator), reason: "Insults in the name")
     present_clerk_session
 
     post clerk_session_path(locale: :en)

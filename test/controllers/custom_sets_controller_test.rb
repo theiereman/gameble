@@ -5,6 +5,9 @@ require_relative "../support/holdings"
 require_relative "../support/custom_sets"
 require_relative "../support/steam_sign_in"
 require_relative "../support/market"
+require_relative "../../app/domains/game/test/support/progress_rows"
+require_relative "../../app/domains/catalog/test/support/catalog_rows"
+require_relative "../../app/domains/catalog/test/support/catalog_sets"
 
 # A player's own sets through HTTP: the album, its author's only, with the
 # editor and the delete dialog; the editor's games frame, its search, chips
@@ -16,6 +19,9 @@ class CustomSetsControllerTest < ActionDispatch::IntegrationTest
   include CustomSets
   include SteamSignIn
   include MarketSettings
+  include ProgressRows
+  include CatalogRows
+  include CatalogSets
 
   STREAM = { "Accept" => "text/vnd.turbo-stream.html, text/html, application/xhtml+xml" }.freeze
 
@@ -27,13 +33,13 @@ class CustomSetsControllerTest < ActionDispatch::IntegrationTest
 
   def slugs_of(*names) = names.map { slug(it) }
 
-  def writes = Game::CustomSet.count + Game::CustomSetGame.count + Rails.configuration.event_store.read.count
+  def writes = custom_set_count + custom_set_game_count + Rails.configuration.event_store.read.count
 
   def second_season_of(names)
-    season = Catalog::Season.create!(status: :published, number: 2, published_at: Time.current)
+    season = published_season!(number: 2)
     names.each_with_index.to_h do |name, index|
-      [ name, Catalog::CardSeason.insert_all!([ { card_id: catalog_cards(name).id, season_id: season.id, prestige_score: 0.5, rating: 80.0,
-        rarity: "common", number: index + 1 } ], returning: :id).rows.flatten.sole ]
+      [ name, insert_card_season!(card_id: catalog_cards(name).id, season_id: season.id, prestige_score: 0.5, rating: 80.0,
+        rarity: "common", number: index + 1) ]
     end
   end
 
@@ -53,7 +59,7 @@ class CustomSetsControllerTest < ActionDispatch::IntegrationTest
 
   def board_slugs(count)
     _season, card_season_ids = published_cards(count)
-    Catalog::Card.where(id: Catalog::CardSeason.where(id: card_season_ids).select(:card_id)).order(:id).pluck(:slug)
+    Catalog::CardFacts.call.where(id: Catalog::CardSeasonFacts.call.where(id: card_season_ids).pluck(:card_id)).order(:id).pluck(:slug)
   end
 
   def assert_refusal(message)
@@ -93,7 +99,7 @@ class CustomSetsControllerTest < ActionDispatch::IntegrationTest
 
   test "a game gained since the collection was last seen carries the New tag on the custom album" do
     custom_set = create_custom_set(@player, card_ids: %i[portal common_card rare_card].map { catalog_cards(it).id })
-    Game::PlayerState.find_by!(player_id: @player.id).update_columns(collection_seen_up_to: 1.hour.ago)
+    update_player_state!(@player, collection_seen_up_to: 1.hour.ago)
     hold(@player, catalog_card_seasons(:common_card_one).id, 1, gained_at: 1.minute.ago)
     hold(@player, catalog_card_seasons(:portal_one).id, 1, gained_at: 2.hours.ago)
     sign_in(@player)
@@ -120,7 +126,7 @@ class CustomSetsControllerTest < ActionDispatch::IntegrationTest
       ActiveRecord::Base.connection.execute("SELECT setval('#{sequence}', #{7_000_000_000 + SecureRandom.random_number(1_000_000)})")
     end
     custom_set = create_custom_set(@player)
-    ids = [ custom_set.id, *Game::CustomSetGame.where(custom_set_id: custom_set.id).pluck(:id, :card_id).flatten ].map(&:to_s)
+    ids = [ custom_set.id, *custom_set_game_row_ids(custom_set) ].map(&:to_s)
     sign_in(@player)
 
     [ custom_set_path(locale: :en, token: custom_set.token), library_path(locale: :en) ].each do |path|
@@ -129,9 +135,9 @@ class CustomSetsControllerTest < ActionDispatch::IntegrationTest
       ids.each { assert_no_match(/\b#{it}\b/, response.body, path) }
     end
 
-    get_games(state: "picked", games: Catalog::Card.where(id: fixture_card_ids).pluck(:slug))
+    get_games(state: "picked", games: Catalog::CardFacts.call.where(id: fixture_card_ids).pluck(:slug))
     assert_equal 5, shown_games.size
-    (ids + Catalog::CardSeason.where(card_id: fixture_card_ids).ids.map(&:to_s)).each { assert_no_match(/\b#{it}\b/, response.body, "games") }
+    (ids + Catalog::CardSeasonFacts.call.where(card_id: fixture_card_ids).ids.map(&:to_s)).each { assert_no_match(/\b#{it}\b/, response.body, "games") }
   end
 
   test "another player's set is refused without its name; a visitor is sent to the landing; an unknown token is not found" do
@@ -159,7 +165,7 @@ class CustomSetsControllerTest < ActionDispatch::IntegrationTest
 
   test "no published season, no album" do
     custom_set = create_custom_set(@player)
-    Catalog::Season.update_all(status: "draft", published_at: nil)
+    unpublish_seasons!
     sign_in(@player)
 
     get custom_set_path(locale: :en, token: custom_set.token)
@@ -263,14 +269,14 @@ class CustomSetsControllerTest < ActionDispatch::IntegrationTest
   test "saving a new set lands on the collection, where MES SETS lists it" do
     sign_in(@player)
 
-    assert_difference -> { Game::CustomSet.count }, 1 do
+    assert_difference -> { custom_set_count }, 1 do
       post custom_sets_path(locale: :en), params: { name: "Mes favoris", games: slugs_of(:portal, :rare_card, :common_card) }, headers: STREAM
     end
 
-    custom_set = Game::CustomSet.last
+    custom_set = latest_custom_set
     assert_response :see_other
     assert_redirected_to library_path(locale: :en)
-    assert_equal %i[portal rare_card common_card].map { catalog_cards(it).id }, Game::CustomSetGame.where(custom_set_id: custom_set.id).order(:id).pluck(:card_id)
+    assert_equal %i[portal rare_card common_card].map { catalog_cards(it).id }, custom_set_game_ids(custom_set)
 
     get library_path(locale: :en)
     assert_select "section.custom-sets[aria-labelledby=custom-sets-title]" do
@@ -324,7 +330,7 @@ class CustomSetsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".custom-sets a.set-tile", 5
     assert_select ".new-set-tile, #custom-set-editor", false
 
-    Game::CapacitySlot.create!(player_id: @player.id, kind: "custom_set", bought: 1)
+    own_slots(@player, kind: :custom_set, bought: 1)
     create_custom_set(@player, name: "Set 5")
     get library_path(locale: :en)
     assert_select ".custom-sets__note", "Visible to you only · 6 / 6 · remove a set to create another"
@@ -369,7 +375,7 @@ class CustomSetsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to custom_set_path(locale: :en, token: custom_set.token)
     assert_equal "Jeux du soir", custom_set.reload.name
     assert_equal %i[common_card legendary_card portal uncommon_card].map { catalog_cards(it).id },
-      Game::CustomSetGame.where(custom_set_id: custom_set.id).order(:id).pluck(:card_id)
+      custom_set_game_ids(custom_set)
 
     follow_redirect!
     assert_select "h1#set-album-heading", "Jeux du soir"
@@ -401,7 +407,7 @@ class CustomSetsControllerTest < ActionDispatch::IntegrationTest
     theirs = create_custom_set(accounts_players(:moderator))
     sign_in(@player)
 
-    assert_no_difference -> { Game::CustomSet.count } do
+    assert_no_difference -> { custom_set_count } do
       delete custom_set_path(locale: :en, token: theirs.token)
     end
     assert_response :forbidden
@@ -409,7 +415,7 @@ class CustomSetsControllerTest < ActionDispatch::IntegrationTest
     delete custom_set_path(locale: :fr, token: custom_set.token)
 
     assert_redirected_to library_path(locale: :fr)
-    assert_not Game::CustomSet.exists?(custom_set.id)
+    assert_not custom_set_exists?(custom_set.id)
     assert_equal "Set supprimé", flash[:toast_title]
     assert_equal "« Mes favoris » ne fait plus partie de vos sets.", flash[:notice]
   end
@@ -446,8 +452,7 @@ class CustomSetsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "a library set stays out of MES SETS and its count" do
-    library = Game::CustomSet.create!(player_id: @player.id, kind: Game::CustomSet::STEAM_LIBRARY)
-    Game::CustomSetGame.insert_all!(fixture_card_ids.first(3).map { { custom_set_id: library.id, card_id: it } })
+    library = create_library_set(@player, synced_at: nil)
     custom_set = create_custom_set(@player)
     sign_in(@player)
 
@@ -458,13 +463,13 @@ class CustomSetsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "deleting a library set is not found and erases nothing" do
-    library = Game::CustomSet.create!(player_id: @player.id, kind: Game::CustomSet::STEAM_LIBRARY)
+    library = create_library_set(@player, card_ids: [], synced_at: nil)
     sign_in(@player)
 
     delete custom_set_path(locale: :en, token: library.token)
 
     assert_response :not_found
-    assert Game::CustomSet.exists?(library.id)
+    assert custom_set_exists?(library.id)
   end
 
   test "a set deleted after the policy check is not found" do

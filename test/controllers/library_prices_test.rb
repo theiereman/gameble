@@ -2,11 +2,13 @@ require "test_helper"
 require_relative "../support/library_requests"
 require_relative "../support/market"
 require_relative "../support/steam_sign_in"
+require_relative "../../app/domains/market/test/support/market_rows"
 
 class LibraryPricesTest < ActionDispatch::IntegrationTest
   include LibraryRequests
   include MarketSettings
   include SteamSignIn
+  include MarketRows
 
   setup do
     open_market!(first_opened_at: 1.day.ago)
@@ -17,7 +19,7 @@ class LibraryPricesTest < ActionDispatch::IntegrationTest
   end
 
   def price!(name, average, sales)
-    Game::Market::EditionPrice.create!(card_season_id: catalog_card_seasons(name).id, average:, sales_used: sales)
+    average_price_of!(catalog_card_seasons(name).id, average:, sales_used: sales)
   end
 
   def titles = css_select(".collection-slot .card__title").map(&:text)
@@ -111,7 +113,7 @@ class LibraryPricesTest < ActionDispatch::IntegrationTest
   end
 
   test "before the first opening the group, the pastille and the parameters are absent" do
-    Game::Market::Settings.delete_all
+    delete_market_settings!
     open_market!
     sign_in(accounts_players(:moderator))
     get library_cards_path(locale: :en)
@@ -128,7 +130,7 @@ class LibraryPricesTest < ActionDispatch::IntegrationTest
   test "a GET writes nothing" do
     sign_in(accounts_players(:moderator))
 
-    assert_no_difference -> { Game::Market::EditionPrice.count + Game::Market::LedgerEntry.count } do
+    assert_no_difference -> { average_price_count + ledger_entry_count } do
       get library_cards_path(locale: :en, sort: "price_desc")
     end
   end

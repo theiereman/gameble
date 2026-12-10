@@ -1,10 +1,12 @@
 require "test_helper"
 require_relative "../support/counting_rate_limit"
 require_relative "../support/steam_sign_in"
+require_relative "../../app/domains/game/test/support/social_rows"
 
 class InvitationsControllerTest < ActionDispatch::IntegrationTest
   include CountingRateLimit
   include SteamSignIn
+  include SocialRows
 
   setup do
     @alice = accounts_players(:player)
@@ -41,7 +43,7 @@ class InvitationsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".friends__invitation", /Lea vous invite/
     assert_select ".friends__invitation button", text: "Accepter"
     assert_select ".friends__invitation button", text: "Ignorer"
-    token = Game::Invitation.last.token
+    token = latest_invitation.token
 
     post accept_invitation_path(token:, locale: :fr)
     follow_redirect!
@@ -59,14 +61,14 @@ class InvitationsControllerTest < ActionDispatch::IntegrationTest
 
     assert_select ".friends__invitation", 0
     assert_select ".friends__row", 0
-    assert_equal 0, Game::Friendship.count
+    assert_equal 0, friendship_count
   end
 
   test "the sender cancels a sent invitation: the row is gone for both and the line says so" do
     sign_in @alice
     post invitations_path(locale: :fr), params: { code: "8F2D-K9XM" }
     follow_redirect!
-    token = Game::Invitation.sole.token
+    token = sole_invitation.token
     assert_select ".friends__invitation form[action=?] button[aria-label=?]", cancel_invitation_path(token:, locale: :fr),
       "Annuler l'invitation à Sam", text: "Annuler"
 
@@ -121,7 +123,7 @@ class InvitationsControllerTest < ActionDispatch::IntegrationTest
     post invitations_path(locale: :fr), params: { code: "8F2D-K9XM" }
     follow_redirect!
     assert_select ".friends__message--error", "Invitation déjà envoyée."
-    assert_equal 1, Game::Invitation.count
+    assert_equal 1, invitation_count
   end
 
   test "a visitor cannot send, answer or cancel" do
@@ -131,7 +133,7 @@ class InvitationsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to home_path(locale: :fr)
     post cancel_invitation_path(token: "a" * 24, locale: :fr)
     assert_redirected_to home_path(locale: :fr)
-    assert_equal 0, Game::Invitation.count
+    assert_equal 0, invitation_count
   end
 
   test "answering someone else's invitation changes nothing" do
@@ -141,7 +143,7 @@ class InvitationsControllerTest < ActionDispatch::IntegrationTest
     post accept_invitation_path(token: invitation.token, locale: :fr)
 
     assert_equal "pending", invitation.reload.status
-    assert_equal 0, Game::Friendship.count
+    assert_equal 0, friendship_count
   end
 
   test "a visitor opening a link signs in and lands back on it" do
@@ -157,7 +159,7 @@ class InvitationsControllerTest < ActionDispatch::IntegrationTest
 
     assert_equal link, path
     assert_select "[data-controller=auto-submit] form[action=?][method=post] button", link, text: "Envoyer une invitation"
-    assert_equal 0, Game::Invitation.count
+    assert_equal 0, invitation_count
   end
 
   test "a signed-in player opening a link gets a form that sends itself, and the page writes nothing" do
@@ -168,7 +170,7 @@ class InvitationsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "[data-controller=auto-submit] form[action=?][method=post] button", link, text: "Envoyer une invitation"
-    assert_equal 0, Game::Invitation.count
+    assert_equal 0, invitation_count
 
     post link
     follow_redirect!
@@ -187,7 +189,7 @@ class InvitationsControllerTest < ActionDispatch::IntegrationTest
     assert_select "a[href=?]", friends_path(locale: :fr), text: "Vers vos amis"
     assert_select "[data-controller=auto-submit]", 0
     assert_select "form[action=?]", link, 0
-    assert_equal 1, Game::Invitation.count
+    assert_equal 1, invitation_count
   end
 
   test "an ignored invitation still reads as already sent on the link" do

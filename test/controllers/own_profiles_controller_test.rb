@@ -2,11 +2,17 @@ require "test_helper"
 require_relative "../support/catalog_seeds"
 require_relative "../support/game_sets"
 require_relative "../support/steam_sign_in"
+require_relative "../../app/domains/catalog/test/support/catalog_sets"
+require_relative "../../app/domains/game/test/support/progress_rows"
+require_relative "../../app/domains/game/test/support/holdings"
 
 class OwnProfilesControllerTest < ActionDispatch::IntegrationTest
   include CatalogSeeds
   include GameSets
   include SteamSignIn
+  include CatalogSets
+  include ProgressRows
+  include Holdings
 
   setup do
     @player = accounts_players(:player)
@@ -15,7 +21,7 @@ class OwnProfilesControllerTest < ActionDispatch::IntegrationTest
 
   def choose(*fixtures)
     fixtures.map { catalog_card_seasons(it).id }.each do |id|
-      Game::Holding.create!(player_id: @player.id, card_season_id: id, quantity: 1)
+      hold(@player, id, 1)
       Game::AddToShowcase.new.call(player: @player, card_season_id: id).value!
     end
   end
@@ -23,7 +29,7 @@ class OwnProfilesControllerTest < ActionDispatch::IntegrationTest
   def earn_valve_titles
     season, cards = published_cards(5)
     set_id = insert_set(cards, { novice: 1, adept: 3, complete: 5 }, kind: "studio", key: "valve", params: { "studio" => "Valve" }, season:)
-    Game::SetTier.insert_all!(%w[novice adept].map { |tier| { player_id: @player.id, set_id:, tier:, reached_by: "trade", reached_at: Time.current } })
+    insert_reached_tiers!(%w[novice adept].map { |tier| { player_id: @player.id, set_id:, tier:, reached_by: "trade", reached_at: Time.current } })
   end
 
   def written_statements(&request)
@@ -134,11 +140,11 @@ class OwnProfilesControllerTest < ActionDispatch::IntegrationTest
 
   test "a chosen theme is checked in its sheet and named by the opener; a locked theme whose set is in the season reads its progress" do
     rpg = insert_set([], { complete: 5 }, key: "rpg")
-    Game::SetTier.create!(player_id: @player.id, set_id: rpg, tier: "complete", reached_by: "trade", reached_at: Time.current)
+    record_set_tier!(@player, rpg, "complete", reached_by: "trade")
     Game::ChooseMenuTheme.new.call(player: @player, theme: "rpg").value!
     members = [ catalog_card_seasons(:common_card_one).id, catalog_card_seasons(:rare_card_one).id, *unheld_cards(2) ]
     insert_set(members, { bronze: 1, complete: 4 }, key: "horror")
-    Game::Holding.create!(player_id: @player.id, card_season_id: members.first, quantity: 1)
+    hold(@player, members.first, 1)
     sign_in(@player)
 
     get me_path(locale: :en)
@@ -185,7 +191,7 @@ class OwnProfilesControllerTest < ActionDispatch::IntegrationTest
   test "the Me page with a stage of two chosen cards is captured for the browser tests" do
     travel_to Time.utc(2026, 1, 14, 12)
     choose(:common_card_one, :rare_card_one)
-    Game::CardBackUnlock.record(@player.id, "set-theme-rpg", Time.current)
+    unlock_back!(@player, "set-theme-rpg")
     sign_in(@player)
 
     get me_path(locale: :en)
@@ -196,7 +202,7 @@ class OwnProfilesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "each unlocked back has a template of its look for the preview, the locked ones none" do
-    Game::CardBackUnlock.record(@player.id, "set-theme-rpg", Time.current)
+    unlock_back!(@player, "set-theme-rpg")
     sign_in(@player)
 
     get me_path(locale: :en)
@@ -241,7 +247,7 @@ class OwnProfilesControllerTest < ActionDispatch::IntegrationTest
 
   test "the owner drags their chosen cards on the stage: each names its card and where to send its place, the cards filling in do not move" do
     choose(:portal_one, :common_card_one)
-    Game::Holding.create!(player_id: @player.id, card_season_id: catalog_card_seasons(:rare_card_one).id, quantity: 1)
+    hold(@player, catalog_card_seasons(:rare_card_one).id, 1)
     sign_in(@player)
 
     get me_path(locale: :en)
@@ -271,8 +277,8 @@ class OwnProfilesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "an owner with no chosen card gets the stage of their rarest cards and the edit link; a visitor neither the link nor the drag" do
-    Game::Holding.create!(player_id: @player.id, card_season_id: catalog_card_seasons(:rare_card_one).id, quantity: 1)
-    Game::Holding.create!(player_id: @player.id, card_season_id: catalog_card_seasons(:portal_one).id, quantity: 1)
+    hold(@player, catalog_card_seasons(:rare_card_one).id, 1)
+    hold(@player, catalog_card_seasons(:portal_one).id, 1)
     sign_in(@player)
 
     get me_path(locale: :en)
@@ -358,7 +364,7 @@ class OwnProfilesControllerTest < ActionDispatch::IntegrationTest
 
   test "no database id in the openers, the sheets' forms or the templates" do
     choose(:portal_one, :rare_card_one)
-    Game::CardBackUnlock.record(@player.id, "set-theme-rpg", Time.current)
+    unlock_back!(@player, "set-theme-rpg")
     sign_in(@player)
 
     get me_path(locale: :en)

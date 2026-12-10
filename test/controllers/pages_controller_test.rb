@@ -7,6 +7,13 @@ require_relative "../support/steam_sign_in"
 require_relative "../support/holdings"
 require_relative "../support/market"
 require_relative "../support/market_listings"
+require_relative "../../app/domains/game/test/support/play_rows"
+require_relative "../../app/domains/game/test/support/progress_rows"
+require_relative "../../app/domains/catalog/test/support/catalog_sets"
+require_relative "../../app/domains/market/test/support/market_rows"
+require_relative "../../app/domains/game/test/support/holding_rows"
+require_relative "../../app/domains/game/test/support/social_rows"
+require_relative "../../app/domains/catalog/test/support/catalog_rows"
 
 # The hub, "Pont de commandement", a player's page, as the server renders
 # it; a visitor is sent to the landing.
@@ -19,6 +26,13 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
   include GameSets
   include GameTrades
   include SteamSignIn
+  include PlayRows
+  include ProgressRows
+  include CatalogSets
+  include MarketRows
+  include HoldingRows
+  include SocialRows
+  include CatalogRows
 
   COPY = {
     "fr" => {
@@ -71,10 +85,10 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
   end
 
   def trade_away_only_copy(card_season_id)
-    Game::Holding.where(player_id: @player.id, card_season_id:).update_all(quantity: 0)
+    set_copies(@player, card_season_id, 0)
     received = fixture_tier_ids.first
     conclude_trade(@player, accounts_players(:moderator), offer: { card_season_id => 1 }, request: { received => 1 })
-    Game::Holding.where(player_id: @player.id, card_season_id: received).update_all(last_gained_at: 1.day.ago)
+    update_holdings!(@player, received, last_gained_at: 1.day.ago)
   end
 
   def written_statements(&request)
@@ -90,7 +104,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
 
   test "the showcase's line names the card's main theme as its genre" do
     hold(@player, catalog_card_seasons(:portal_one).id, gained_at: 1.hour.ago)
-    Catalog::CardSeason.where(id: catalog_card_seasons(:portal_one).id).update_all(main_theme: "puzzle")
+    update_card_seasons!(catalog_card_seasons(:portal_one).id, main_theme: "puzzle")
     sign_in(@player)
 
     get home_path(locale: :fr)
@@ -162,8 +176,8 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
 
   test "a player's hub: the menu, the latest card held and the daily panel; without a goal, no goals block at all" do
     gained = 1.hour.ago.change(usec: 0)
-    Game::Holding.create!(player_id: @player.id, card_season_id: catalog_card_seasons(:portal_one).id, quantity: 2, last_gained_at: gained)
-    Game::SetTier.insert_all!([ { player_id: @player.id, set_id: catalog_sets(:valve_one).id, tier: "complete", reached_by: "trade",
+    hold(@player, catalog_card_seasons(:portal_one).id, 2, gained_at: gained)
+    insert_reached_tiers!([ { player_id: @player.id, set_id: catalog_sets(:valve_one).id, tier: "complete", reached_by: "trade",
       reached_at: gained, created_at: gained, updated_at: gained } ])
     3.times { create_pack(@player) }
     sign_in(@player)
@@ -217,8 +231,8 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     # 07: the achievements screen, none earned yet.
     assert_select ".hub-menu a.menu-item[href='/fr/achievements'][aria-keyshortcuts='7'][data-hub-menu-target=item][data-turbo-prefetch=false]" do
       assert_select ".menu-item__label", "Succès"
-      assert_select ".menu-item__meta[aria-hidden=true]", "0/#{Game::Achievements.offered.size}"
-      assert_select ".visually-hidden", "0 succès obtenu sur #{Game::Achievements.offered.size}"
+      assert_select ".menu-item__meta[aria-hidden=true]", "0/#{offered_achievement_count}"
+      assert_select ".visually-hidden", "0 succès obtenu sur #{offered_achievement_count}"
     end
     # 08: the extras, a button that swaps the list in place for the hidden one.
     assert_select ".hub-menu button.menu-item[type=button][aria-keyshortcuts='8'][aria-expanded=false][aria-controls=hub-menu-extras][data-hub-menu-target~=extrasEntry][data-action='hub-menu#openExtras']" do
@@ -401,9 +415,9 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
 
   test "the collection's meta counts the games held in any edition, out of the published season's cards" do
     player = accounts_players(:player)
-    Game::Holding.create!(player_id: player.id, card_season_id: catalog_card_seasons(:portal_one).id, quantity: 1)
+    hold(player, catalog_card_seasons(:portal_one).id, 1)
     published = publish_sets_draft
-    Game::PlayerState.where(player_id: player.id).update_all(allocation_seen_season: published.number)
+    update_player_state!(player, allocation_seen_season: published.number)
     sign_in(player)
 
     get home_path(locale: :en)
@@ -450,9 +464,9 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "the hub shows the goal panel with the Brotherhood line and the real target, in both languages" do
-    Game::WeeklyContribution.create!(player_id: @player.id, week_start: Game::WeeklyGoal.week_start(Time.current) - 7, openings: 1)
-    Game::SumWeeklyGoalJob.new.perform
-    Game::WeeklyGoal.where(week_start: Game::WeeklyGoal.week_start(Time.current)).update_all(total: 100, target: 50_000)
+    weekly_contribution!(@player, week_start: week_of(Time.current) - 7, openings: 1)
+    sum_weekly_goal!
+    update_weekly_goal!(week_of(Time.current), total: 100, target: 50_000)
     sign_in(accounts_players(:moderator))
 
     get home_path(locale: :en)
@@ -470,8 +484,8 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "a reached goal folds behind its title bar and reads Accomplie on its reward line with a full lime gauge, in both languages" do
-    week = Game::WeeklyGoal.week_start(Time.current)
-    Game::WeeklyGoal.create!(week_start: week, total: 210, target: 200)
+    week = week_of(Time.current)
+    weekly_goal!(week_start: week, total: 210, target: 200)
     sign_in(accounts_players(:moderator))
 
     get home_path(locale: :en)
@@ -491,9 +505,9 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "after the rollover the panel shows the new week's empty gauge and target, and last week's final count" do
-    week = Game::WeeklyGoal.week_start(Time.current)
-    Game::WeeklyGoal.create!(week_start: week - 7, total: 180, target: 200)
-    Game::WeeklyGoal.create!(week_start: week, total: 0, target: 250)
+    week = week_of(Time.current)
+    weekly_goal!(week_start: week - 7, total: 180, target: 200)
+    weekly_goal!(week_start: week, total: 0, target: 250)
     sign_in(accounts_players(:moderator))
 
     get home_path(locale: :fr)
@@ -502,22 +516,22 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     assert_select "#community-goal .gauge__segment--lit", count: 0
     assert_select "#community-goal .hub-goal__previous", text: "Semaine dernière\u202F: 180\u00A0/\u00A0200, manquée"
 
-    Game::WeeklyGoal.where(week_start: week - 7).update_all(total: 260)
+    update_weekly_goal!(week - 7, total: 260)
     get home_path(locale: :en)
     assert_select "#community-goal .hub-goal__previous", text: "Last week: 260\u00A0/\u00A0200"
   end
 
   def earn_goal_reward(player = @player)
-    week = Game::WeeklyGoal.week_start(Time.current) - 7
-    Game::WeeklyGoal.find_or_create_by!(week_start: week) { it.assign_attributes(total: 200, target: 200) }
-    Game::WeeklyContribution.create!(player_id: player.id, week_start: week, openings: 1)
+    week = week_of(Time.current) - 7
+    ensure_weekly_goal!(week_start: week, total: 200, target: 200)
+    weekly_contribution!(player, week_start: week, openings: 1)
     Game::GrantGoalReward.new.call(player:, week_start: week).value!
     week
   end
 
   test "a contributor's waiting goal reward shows its claim slot in the goal panel, outside the broadcast part" do
     week = earn_goal_reward
-    Game::WeeklyGoal.create!(week_start: week + 7, total: 0, target: 250)
+    weekly_goal!(week_start: week + 7, total: 0, target: 250)
 
     get home_path(locale: :en)
     assert_select "#goal-reward", false
@@ -554,11 +568,11 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     quiet = accounts_players(:moderator).tap { it.update!(persona_name: "Quiet") }
     open_pack_of(quiet, catalog_card_seasons(:rare_card_one).id)
     open_pack_of(@player, fixture_tier_ids[3])
-    Game::FirstDiscovery.where(card_season_id: fixture_tier_ids[2]).delete_all
+    forget_discoveries!(fixture_tier_ids[2])
     open_pack_of(@player, fixture_tier_ids[2])
     partner = accounts_players(:administrator).tap { it.update!(persona_name: "Léa") }
     conclude_trade(@player, partner, offer: { fixture_tier_ids[2] => 1 }, request: { fixture_tier_ids[1] => 1 })
-    Game::Holding.create!(player_id: @player.id, card_season_id: fixture_tier_ids[4], quantity: 1)
+    hold(@player, fixture_tier_ids[4], 1)
     Game::RepostCard.new.call(player: @player, card_season_id: fixture_tier_ids[4]).value!
     sign_in(@player)
 
@@ -603,10 +617,10 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
 
   test "a hub load costs a fixed number of queries, however long the player's history" do
     travel_to Time.current.utc.next_occurring(:thursday).change(hour: 12)
-    Game::Holding.create!(player_id: @player.id, card_season_id: catalog_card_seasons(:portal_one).id, quantity: 2)
+    hold(@player, catalog_card_seasons(:portal_one).id, 2)
     sign_in(@player)
     earn_goal_reward
-    Game::SumWeeklyGoalJob.new.perform
+    sum_weekly_goal!
 
     # Player lookup, published season, the allocation check (the seen
     # marker), the weekly goal (one read once the job
@@ -625,7 +639,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     assert_select ".hub-showcase .card"
 
     # Many more opened packs add no query.
-    common = Array.new(Game::Pack::SIZE, catalog_card_seasons(:common_card_one).id)
+    common = Array.new(Game::PackRules.call.size, catalog_card_seasons(:common_card_one).id)
     60.times { |index| create_pack(@player, cards: common, opened_at: (index + 1).minutes.ago) }
     assert_hub_queries(PLAYER_HUB_QUERIES)
     assert_select ".hub-showcase .card"
@@ -827,7 +841,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
 
   test "the terms forbid trading cards or PiCoins for real money and call PiCoins the game's currency, with the market never opened, in both languages" do
     configure_legal
-    Game::Market::Settings.delete_all
+    delete_market_settings!
 
     { fr: "fr", en: "en" }.each do |locale, loc|
       get legal_path(locale:)
@@ -1001,7 +1015,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     seller = accounts_players(:moderator)
     soon = listing!(seller:, card_season: catalog_card_seasons(:common_card_one), ends_at: 15.minutes.from_now)
     listing!(seller:, card_season: catalog_card_seasons(:rare_card_one), hours: 24)
-    Game::Market::Ledger.post(Game::Market::Mint.credit(player_id: @player.id, amount: 4_000, settings_id: Game::Market::CurrentSettings.call.id))
+    mint!(@player, 4_000)
     sign_in(@player)
 
     get home_path(locale: :en)

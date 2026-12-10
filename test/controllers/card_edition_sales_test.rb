@@ -2,14 +2,16 @@ require "test_helper"
 require_relative "../support/market"
 require_relative "../support/market_sales"
 require_relative "../support/steam_sign_in"
+require_relative "../../app/domains/market/test/support/market_rows"
 
 class CardEditionSalesTest < ActionDispatch::IntegrationTest
   include MarketSettings
   include MarketSales
   include SteamSignIn
+  include MarketRows
 
   setup do
-    Game::Market::ChartPublication.delete_all
+    forget_chart_publications!
     open_market!(first_opened_at: 60.days.ago)
     @edition = catalog_card_seasons(:rare_card_one)
     @detail_path = card_season_path(locale: :en, slug: @edition.card.slug, number: @edition.season.number)
@@ -19,8 +21,7 @@ class CardEditionSalesTest < ActionDispatch::IntegrationTest
 
   def sell(*prices)
     prices.each_with_index { |price, index| sold!(@edition, price, sold_at: (prices.size - index).days.ago, average_after_sale: price) }
-    row = Game::Market::EditionPrice.find_or_initialize_by(card_season_id: @edition.id)
-    row.update!(average: prices.sum / prices.size, sales_used: prices.size + row.sales_used, refreshed_at: Time.current)
+    fold_into_average_price!(@edition.id, prices)
   end
 
   def edition_version = ChartVersions::EditionSales.of(slug: @edition.card.slug, season_number: @edition.season.number).version

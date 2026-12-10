@@ -1,10 +1,18 @@
 require "test_helper"
 require_relative "../support/game_sets"
 require_relative "../support/steam_sign_in"
+require_relative "../../app/domains/game/test/support/progress_rows"
+require_relative "../../app/domains/catalog/test/support/season_records"
+require_relative "../../app/domains/catalog/test/support/catalog_sets"
+require_relative "../../app/domains/game/test/support/play_rows"
 
 class CardBackSeasonsControllerTest < ActionDispatch::IntegrationTest
   include GameSets
   include SteamSignIn
+  include ProgressRows
+  include SeasonRecords
+  include CatalogSets
+  include PlayRows
 
   BACK = "set-theme-roguelike".freeze
 
@@ -12,16 +20,16 @@ class CardBackSeasonsControllerTest < ActionDispatch::IntegrationTest
     @player = accounts_players(:player)
     tiers = { novice: 1, apprentice: 2, adept: 3, complete: 5 }
     @first = insert_set([], tiers, key: "roguelike", season: catalog_seasons(:one))
-    @second = insert_set([], tiers, key: "roguelike", season: Catalog::Season.create!(status: :published, number: 2, published_at: Time.current))
-    Game::CardBackUnlock.record(@player.id, BACK, Time.current)
+    @second = insert_set([], tiers, key: "roguelike", season: published_season!(number: 2))
+    unlock_back!(@player, BACK)
     sign_in(@player)
   end
 
   def reach(set_id, reached_by: "trade")
-    Game::SetTier.create!(player_id: @player.id, set_id:, tier: "adept", reached_by:, reached_at: Time.current)
+    record_set_tier!(@player, set_id, "adept", reached_by:, reached_at: Time.current)
   end
 
-  def stored = Game::PlayerState.where(player_id: @player.id).pick(:active_card_back, :active_card_back_season)
+  def stored = player_state_values(@player, :active_card_back, :active_card_back_season)
 
   test "a back earned in two seasons offers a mark per season and stamps the one it wears" do
     reach(@first)
@@ -46,7 +54,7 @@ class CardBackSeasonsControllerTest < ActionDispatch::IntegrationTest
     reach(@first)
     reach(@second, reached_by: "allocation")
     patch personalization_back_path(locale: :en), params: { back: BACK }
-    Game::PlayerState.where(player_id: @player.id).update_all(active_card_back_season: nil)
+    update_player_state!(@player, active_card_back_season: nil)
 
     get me_path(locale: :en)
 
@@ -90,7 +98,7 @@ class CardBackSeasonsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "the booster screen of an opened pack carries the season its back wore" do
-    pack = Game::Pack.create!(player_id: @player.id, kind: "regular", season_id: catalog_seasons(:one).id, card_season_ids: Array.new(5, catalog_card_seasons(:portal_one).id),
+    pack = create_pack_row!(player_id: @player.id, kind: "regular", season_id: catalog_seasons(:one).id, card_season_ids: Array.new(5, catalog_card_seasons(:portal_one).id),
       available_at: 1.minute.ago, opened_at: 1.minute.ago, card_back: BACK, card_back_season: 2)
 
     get booster_path(locale: :en, pack: pack.token)
@@ -99,7 +107,7 @@ class CardBackSeasonsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "a pack opened with a back that wore no season carries none" do
-    pack = Game::Pack.create!(player_id: @player.id, kind: "regular", season_id: catalog_seasons(:one).id, card_season_ids: Array.new(5, catalog_card_seasons(:portal_one).id),
+    pack = create_pack_row!(player_id: @player.id, kind: "regular", season_id: catalog_seasons(:one).id, card_season_ids: Array.new(5, catalog_card_seasons(:portal_one).id),
       available_at: 1.minute.ago, opened_at: 1.minute.ago, card_back: BACK)
 
     get booster_path(locale: :en, pack: pack.token)

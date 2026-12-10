@@ -4,6 +4,8 @@ require_relative "../support/custom_sets"
 require_relative "../support/game_sets"
 require_relative "../support/market"
 require_relative "../support/steam_sign_in"
+require_relative "../../app/domains/catalog/test/support/catalog_sets"
+require_relative "../../app/domains/game/test/support/progress_rows"
 
 # Marking and unmarking goals from an album: a Turbo Stream answer redraws
 # the goal control alone, a refusal at five goals is written under it, and
@@ -15,6 +17,8 @@ class GoalsControllerTest < ActionDispatch::IntegrationTest
   include GameSets
   include MarketSettings
   include SteamSignIn
+  include CatalogSets
+  include ProgressRows
 
   STREAM = { "Accept" => "text/vnd.turbo-stream.html, text/html" }.freeze
 
@@ -24,9 +28,9 @@ class GoalsControllerTest < ActionDispatch::IntegrationTest
 
   def theme(key) = insert_set(unheld_cards(3), { complete: 3 }, key:, params: { "theme" => key })
 
-  def goals = Game::Goal.where(player_id: @player.id).order(:position).pluck(:position, :set_kind, :set_key, :custom_set_id)
+  def goals = goal_rows(@player)
 
-  def writes = Game::Goal.count + Rails.configuration.event_store.read.count
+  def writes = goal_count + Rails.configuration.event_store.read.count
 
   def control = Nokogiri::HTML5.fragment(css_select("turbo-stream template").sole.inner_html)
 

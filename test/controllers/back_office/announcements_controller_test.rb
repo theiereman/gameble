@@ -1,6 +1,7 @@
 require "test_helper"
 require_relative "../../support/hidden_back_office"
 require_relative "../../support/steam_sign_in"
+require_relative "../../../app/domains/accounts/test/support/account_rows"
 
 module BackOffice
   # The announcements of the back-office, administrators only: written in
@@ -8,6 +9,7 @@ module BackOffice
   class AnnouncementsControllerTest < ActionDispatch::IntegrationTest
     include HiddenBackOffice
     include SteamSignIn
+    include AccountRows
 
     setup do
       @administrator = accounts_players(:administrator)
@@ -56,13 +58,13 @@ module BackOffice
 
       assert_redirected_to back_office_announcements_path(locale: :fr)
       assert_equal "L'annonce est enregistrée.", flash[:notice]
-      assert_predicate Accounts::Announcement.sole, :shown?
+      assert_predicate sole_announcement, :shown?
     end
 
     test "a message missing a language is refused with the reason" do
       sign_in(@administrator)
 
-      assert_no_difference -> { Accounts::Announcement.count } do
+      assert_no_difference -> { announcement_count } do
         post back_office_announcements_path(locale: :en), params: { message_fr: "Bonjour", message_en: "", shown: "0" }
       end
       assert_equal "Write the announcement in both languages, 280 characters at most each.", flash[:alert]

@@ -2,17 +2,23 @@ require "test_helper"
 require_relative "../support/catalog_seeds"
 require_relative "../support/library_requests"
 require_relative "../support/steam_sign_in"
+require_relative "../../app/domains/game/test/support/friendships"
+require_relative "../../app/domains/game/test/support/holdings"
+require_relative "../../app/domains/catalog/test/support/catalog_rows"
 
 class FriendProfilesControllerTest < ActionDispatch::IntegrationTest
   include CatalogSeeds
   include LibraryRequests
   include SteamSignIn
+  include Friendships
+  include Holdings
+  include CatalogRows
 
   setup do
     @player = accounts_players(:player)
     @friend = accounts_players(:moderator)
     @friend.update_columns(persona_name: "Léa")
-    Game::Friendship.create!(low_player_id: [ @player.id, @friend.id ].min, high_player_id: [ @player.id, @friend.id ].max)
+    make_friends(@player, @friend)
   end
 
   def frame_id(player) = "friend-profile-#{player.token}"
@@ -26,7 +32,7 @@ class FriendProfilesControllerTest < ActionDispatch::IntegrationTest
 
   test "a friend sees the name, the count, no showcase, the trade action, the profile and the collection links, and SIGNALER and RETIRER in the more-actions menu" do
     season = publish_sets_draft
-    tiers = Catalog::CardSeason.where(season_id: season.id).order(:id).pluck(:rarity, :id)
+    tiers = Catalog::CardSeasonFacts.call.where(season_id: season.id).order(:id).pluck(:rarity, :id)
       .group_by(&:first).transform_values { |rows| rows.map(&:last) }
     hold(@friend, tiers.fetch("common").first, 2)
     hold(@friend, tiers.fetch("legendary").first, 1)
@@ -74,11 +80,11 @@ class FriendProfilesControllerTest < ActionDispatch::IntegrationTest
   test "a friend's count is their games in any edition, one held twice counted once" do
     publish_sets_draft
     portal = catalog_card_seasons(:portal_one)
-    reprint = Catalog::CardSeason.find_by!(season_id: Catalog::PublishedSeason.call.id, number: 1)
+    reprint = Catalog::CardSeasonFacts.call.find_by!(season_id: Catalog::PublishedSeason.call.id, number: 1)
     hold(@friend, portal.id, 1)
     hold(@friend, reprint.id, 1)
-    hold(@friend, Catalog::CardSeason.insert_all!([ { card_id: reprint.card_id, season_id: catalog_seasons(:one).id, prestige_score: 0.5,
-      rating: 90, rarity: "rare", number: 900 } ], returning: :id).rows.flatten.sole, 1)
+    hold(@friend, insert_card_season!(card_id: reprint.card_id, season_id: catalog_seasons(:one).id, prestige_score: 0.5,
+      rating: 90, rarity: "rare", number: 900), 1)
     sign_in(@player)
 
     get friend_profile_path(locale: :en, token: @friend.token)
@@ -154,7 +160,7 @@ class FriendProfilesControllerTest < ActionDispatch::IntegrationTest
   test "a public player who is not a friend, a banned friend and an unknown token answer the same" do
     stranger = accounts_players(:administrator)
     banned = accounts_players(:banned)
-    Game::Friendship.create!(low_player_id: [ @player.id, banned.id ].min, high_player_id: [ @player.id, banned.id ].max)
+    make_friends(@player, banned)
     sign_in(@player)
 
     get friend_profile_path(locale: :en, token: "1" * 24)
@@ -168,7 +174,7 @@ class FriendProfilesControllerTest < ActionDispatch::IntegrationTest
 
   test "staff see a friend's profile as a player would: a private or banned friend is the not-available frame" do
     banned = accounts_players(:banned)
-    Game::Friendship.create!(low_player_id: [ @friend.id, banned.id ].min, high_player_id: [ @friend.id, banned.id ].max)
+    make_friends(@friend, banned)
     @player.update!(visibility: "private")
     sign_in(@friend)
 

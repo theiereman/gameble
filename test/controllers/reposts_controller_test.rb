@@ -2,6 +2,7 @@ require "test_helper"
 require_relative "../support/counting_rate_limit"
 require_relative "../support/steam_sign_in"
 require_relative "../support/holdings"
+require_relative "../../app/domains/game/test/support/feed_rows"
 
 # Reposting a card from its detail, the booster and the hub: the answers in
 # Turbo Stream, HTML and JSON, and every refusal.
@@ -9,6 +10,7 @@ class RepostsControllerTest < ActionDispatch::IntegrationTest
   include Holdings
   include CountingRateLimit
   include SteamSignIn
+  include FeedRows
 
   setup do
     @player = accounts_players(:player)
@@ -17,7 +19,7 @@ class RepostsControllerTest < ActionDispatch::IntegrationTest
 
   def repost_path(slug: "portal", number: 1, locale: :en) = card_repost_path(locale:, slug:, number:)
 
-  def reposts = Game::FeedEntry.where(kind: "repost")
+  def repost_count = feed_entry_count(kind: "repost")
 
   def assert_json_error(status, code, message)
     assert_response status
@@ -37,7 +39,7 @@ class RepostsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_toast :notice, "Carte repostée dans le fil."
-    entry = reposts.sole
+    entry = sole_feed_entry(kind: "repost")
     assert_equal [ @player.id, @portal ], [ entry.player_id, entry.card_season_id ]
   end
 
@@ -50,7 +52,7 @@ class RepostsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to card_path(locale: :en, slug: "portal")
     assert_response :see_other
     assert_equal "Card reposted to the feed.", flash[:notice]
-    assert_equal 1, reposts.count
+    assert_equal 1, repost_count
   end
 
   test "in JSON a repost answers its message, a card not held its error" do
@@ -61,7 +63,7 @@ class RepostsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_equal({ "message" => "Card reposted to the feed." }, response.parsed_body)
 
-    assert_no_difference -> { Game::FeedEntry.count } do
+    assert_no_difference -> { feed_entry_count } do
       post repost_path(slug: "golden-crown"), as: :json
     end
     assert_json_error :unprocessable_content, "card_not_owned", "You do not own this card."
@@ -71,7 +73,7 @@ class RepostsControllerTest < ActionDispatch::IntegrationTest
     hold(@player, @portal, 0)
     sign_in(@player)
 
-    assert_no_difference -> { Game::FeedEntry.count + Rails.configuration.event_store.read.of_type([ Game::CardReposted ]).count } do
+    assert_no_difference -> { feed_entry_count + Rails.configuration.event_store.read.of_type([ Game::CardReposted ]).count } do
       post repost_path(locale: :fr), as: :turbo_stream
     end
 
@@ -85,7 +87,7 @@ class RepostsControllerTest < ActionDispatch::IntegrationTest
     post repost_path, as: :json
     assert_response :success
 
-    assert_no_difference -> { Game::FeedEntry.count } do
+    assert_no_difference -> { feed_entry_count } do
       post repost_path(locale: :fr), as: :turbo_stream
       assert_response :unprocessable_content
       assert_toast :alert, "Vous avez déjà reposté cette carte aujourd'hui. Réessayez demain."
@@ -94,12 +96,12 @@ class RepostsControllerTest < ActionDispatch::IntegrationTest
       assert_json_error :unprocessable_content, "already_reposted", "You reposted this card today. Try again tomorrow."
     end
 
-    Game::FeedEntry.where(kind: "repost").delete_all
+    delete_feed_entries!(kind: "repost")
     Game::RepostCard::HOURLY_LIMIT.times do
-      Game::FeedEntry.create!(kind: "repost", player_id: @player.id, card_season_id: @portal, rarity: 1, notable: true,
+      create_feed_entry!(kind: "repost", player_id: @player.id, card_season_id: @portal, rarity: 1, notable: true,
         occurred_at: 1.minute.ago)
     end
-    assert_no_difference -> { Game::FeedEntry.count } do
+    assert_no_difference -> { feed_entry_count } do
       post repost_path, as: :json
       assert_json_error :unprocessable_content, "repost_limit_reached", "You have reposted a lot this past hour. Try again later."
     end
@@ -125,11 +127,11 @@ class RepostsControllerTest < ActionDispatch::IntegrationTest
     post repost_path(slug: "no-such-game")
     assert_response :not_found
 
-    assert_equal 0, reposts.count
+    assert_equal 0, repost_count
   end
 
   test "a visitor is sent to the landing, or answered 401 in JSON; nothing written" do
-    assert_no_difference -> { Game::FeedEntry.count } do
+    assert_no_difference -> { feed_entry_count } do
       post repost_path
 
       assert_redirected_to home_path(locale: :en)
@@ -154,6 +156,6 @@ class RepostsControllerTest < ActionDispatch::IntegrationTest
       assert_json_error :too_many_requests, "throttled", "Too many reposts in a minute. Try again in a moment."
       assert_equal "60", response.headers["Retry-After"]
     end
-    assert_equal 1, reposts.count
+    assert_equal 1, repost_count
   end
 end

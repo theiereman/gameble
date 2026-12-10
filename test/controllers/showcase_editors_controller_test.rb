@@ -3,12 +3,16 @@ require_relative "../support/catalog_seeds"
 require_relative "../support/game_sets"
 require_relative "../support/holdings"
 require_relative "../support/steam_sign_in"
+require_relative "../../app/domains/catalog/test/support/catalog_sets"
+require_relative "../../app/domains/game/test/support/progress_rows"
 
 class ShowcaseEditorsControllerTest < ActionDispatch::IntegrationTest
   include CatalogSeeds
   include GameSets
   include Holdings
   include SteamSignIn
+  include CatalogSets
+  include ProgressRows
 
   setup do
     @player = accounts_players(:player)
@@ -26,7 +30,7 @@ class ShowcaseEditorsControllerTest < ActionDispatch::IntegrationTest
     choose(portal)
     sign_in(@player)
 
-    assert_no_difference -> { Game::ShowcaseEntry.count } do
+    assert_no_difference -> { showcase_entry_count } do
       get edit_showcase_path(locale: :en)
     end
 

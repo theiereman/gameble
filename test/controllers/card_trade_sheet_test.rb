@@ -1,10 +1,16 @@
 require "test_helper"
 require_relative "../support/steam_sign_in"
 require_relative "../support/holdings"
+require_relative "../../app/domains/game/test/support/social_rows"
+require_relative "../../app/domains/catalog/test/support/catalog_rows"
+require_relative "../../app/domains/accounts/test/support/player_records"
 
 class CardTradeSheetTest < ActionDispatch::IntegrationTest
   include Holdings
   include SteamSignIn
+  include SocialRows
+  include CatalogRows
+  include PlayerRecords
 
   APP = "Gameble Android; Hotwire Native Android; Turbo Native Android; bridge-components: [sign-in share haptics]".freeze
 
@@ -22,8 +28,7 @@ class CardTradeSheetTest < ActionDispatch::IntegrationTest
   end
 
   def befriend(friend)
-    low, high = [ @player.id, friend.id ].minmax
-    Game::Friendship.create!(low_player_id: low, high_player_id: high)
+    make_friends(@player, friend)
   end
 
   def card_path(locale: :en) = card_season_path(slug: catalog_cards(:portal).slug, number: @portal.season.number, locale:)
@@ -37,7 +42,7 @@ class CardTradeSheetTest < ActionDispatch::IntegrationTest
   def ask(friend) = Game::ProposeTrade.new.call(player: @player, recipient: friend, offer: {}, request: { @portal.id => 1 }).value!
 
   def trade_sides(trade)
-    Game::TradeItem.where(trade_id: trade.id).group_by(&:side).transform_values { |items| items.to_h { [ it.card_season_id, it.quantity ] } }
+    trade_item_rows(trade).group_by(&:side).transform_values { |items| items.to_h { [ it.card_season_id, it.quantity ] } }
       .reverse_merge("offer" => {}, "request" => {})
   end
 
@@ -46,14 +51,13 @@ class CardTradeSheetTest < ActionDispatch::IntegrationTest
   def proposals = css_select(".card-trade-section .card-trade__row a.button").map { it["href"] }
 
   def befriend_new(name)
-    Accounts::Player.create!(steam_id: "765611980002#{(Accounts::Player.count + 1).to_s.rjust(5, "0")}", persona_name: name).tap { befriend(it) }
+    create_player(steam_id: "765611980002#{(Accounts::PlayerDirectory.call.count + 1).to_s.rjust(5, "0")}", persona_name: name).tap { befriend(it) }
   end
 
   def portal_edition(number, rarity:)
-    season = Catalog::Season.create!(status: :draft, number:)
+    season = draft_season!(number:)
     season.update!(status: :published, published_at: Time.current)
-    Catalog::CardSeason.insert_all!([ { card_id: catalog_cards(:portal).id, season_id: season.id, prestige_score: 0.5, rating: 90, rarity:, number: 1 } ],
-      returning: :id).rows.flatten.sole
+    insert_card_season!(card_id: catalog_cards(:portal).id, season_id: season.id, prestige_score: 0.5, rating: 90, rarity:, number: 1)
   end
 
   test "a missing card lists every friend who holds it in its own section, a single copy included, each with a way to propose" do
@@ -181,7 +185,7 @@ class CardTradeSheetTest < ActionDispatch::IntegrationTest
     hold(@lea, @portal.id, 2)
     sign_in @player
 
-    assert_no_difference -> { Game::Trade.count } do
+    assert_no_difference -> { trade_count } do
       get card_path
     end
   end
@@ -192,7 +196,7 @@ class CardTradeSheetTest < ActionDispatch::IntegrationTest
     get card_path
     opener = proposals.sole
 
-    assert_no_difference -> { Game::Trade.count } do
+    assert_no_difference -> { trade_count } do
       get opener
     end
 
@@ -217,11 +221,11 @@ class CardTradeSheetTest < ActionDispatch::IntegrationTest
     hold(@lea, @portal.id, 1)
     sign_in @player
 
-    assert_difference -> { Game::Trade.count }, 1 do
+    assert_difference -> { trade_count }, 1 do
       post trades_path(locale: :en), params: { friend: @lea.token, take: { portal_key => "1" } }
     end
 
-    trade = Game::Trade.order(:id).last
+    trade = latest_trade
     assert_equal [ @player.id, @lea.id ], [ trade.proposer_id, trade.recipient_id ]
     assert_equal({ "offer" => {}, "request" => { @portal.id => 1 } }, trade_sides(trade))
   end

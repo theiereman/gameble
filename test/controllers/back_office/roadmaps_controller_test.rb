@@ -2,6 +2,7 @@ require "test_helper"
 require_relative "../../support/hidden_back_office"
 require_relative "../../support/roadmap_seeds"
 require_relative "../../support/steam_sign_in"
+require_relative "../../../app/domains/catalog/test/support/catalog_rows"
 
 module BackOffice
   # The roadmap editor of the back-office, administrators only: every
@@ -11,6 +12,7 @@ module BackOffice
     include HiddenBackOffice
     include RoadmapSeeds
     include SteamSignIn
+    include CatalogRows
 
     def sign_in_origin = "/en"
 
@@ -29,7 +31,7 @@ module BackOffice
 
     def form(milestones, extra = {}) = { milestones:, **extra }
 
-    def tables = [ Catalog::RoadmapMilestone, Catalog::RoadmapStory ].map { |model| model.order(:id).pluck(Arel.sql("md5(#{model.table_name}::text)")) }
+    def tables = roadmap_digests
 
     test "an administrator reads every milestone and story as a form of rows identified by token, with the preview rendered" do
       sign_in(accounts_players(:administrator))
@@ -77,8 +79,8 @@ module BackOffice
 
       assert_redirected_to back_office_roadmap_path(locale: :en)
       assert_equal "The roadmap is saved, officer.", flash[:notice]
-      assert_equal [ "Beta first", "Fresh", "Alpha last" ], Catalog::RoadmapMilestone.order(:position).pluck(:wording_en)
-      assert_equal [ "Fresh story" ], Catalog::RoadmapStory.pluck(:wording_en)
+      assert_equal [ "Beta first", "Fresh", "Alpha last" ], roadmap_milestone_wordings
+      assert_equal [ "Fresh story" ], roadmap_story_wordings
       assert_equal "in_progress", @beta.reload.status
     end
 
@@ -162,7 +164,7 @@ module BackOffice
 
       post back_office_save_roadmap_path(locale: :en)
       assert_redirected_to back_office_roadmap_path(locale: :en)
-      assert_equal 0, Catalog::RoadmapMilestone.count
+      assert_equal 0, roadmap_milestone_count
     end
 
     def each_request

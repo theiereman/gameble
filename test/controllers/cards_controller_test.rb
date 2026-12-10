@@ -7,6 +7,12 @@ require_relative "../support/game_sets"
 require_relative "../support/steam_sign_in"
 require_relative "../support/holdings"
 require_relative "../support/market"
+require_relative "../../app/domains/catalog/test/support/catalog_rows"
+require_relative "../../app/domains/catalog/test/support/catalog_sets"
+require_relative "../../app/domains/game/test/support/social_rows"
+require_relative "../../app/domains/accounts/test/support/account_rows"
+require_relative "../../app/domains/market/test/support/market_records"
+require_relative "../../app/domains/game/test/support/progress_rows"
 
 # A card's detail page ("FICHE DE LA CARTE"): every fact in the viewer's
 # language, the viewer's copies, the sets leading to their grids, the Steam
@@ -27,6 +33,12 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
   include SteamSignIn
   include Holdings
   include MarketSettings
+  include CatalogRows
+  include CatalogSets
+  include SocialRows
+  include AccountRows
+  include MarketRecords
+  include ProgressRows
 
   setup do
     # A PUBLIC_URL exported in the shell would replace the request's base.
@@ -42,9 +54,9 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
   # portal and blue-depths (positions 2, 1, 3 by id), beside portal's
   # studio set.
   def add_a_theme_set
-    set_id = Catalog::Set.insert_all!([ { season_id: catalog_seasons(:one).id, kind: "theme", key: "puzzle",
-      params: { "theme" => "puzzle" } } ], returning: :id).rows.flatten.first
-    Catalog::SetMembership.insert_all!([ [ :portal_one, 2 ], [ :common_card_one, 1 ], [ :rare_card_one, 3 ] ].map do |card_season, position|
+    set_id = insert_set_row!(season_id: catalog_seasons(:one).id, kind: "theme", key: "puzzle",
+      params: { "theme" => "puzzle" })
+    insert_set_memberships!([ [ :portal_one, 2 ], [ :common_card_one, 1 ], [ :rare_card_one, 3 ] ].map do |card_season, position|
       { set_id:, card_season_id: catalog_card_seasons(card_season).id, position: }
     end)
   end
@@ -52,16 +64,16 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
   # A published season numbered 2 holding portal (legendary).
   def publish_season_two_with_portal
     season = seed_published_sets([ [ "theme", "puzzle", { "theme" => "puzzle" } ] ])
-    card_season_id = Catalog::CardSeason.insert_all!([ { card_id: catalog_cards(:portal).id, season_id: season.id, prestige_score: 0.99,
-      rating: 99, rarity: 5, number: 1 } ], returning: :id).rows.flatten.first
-    Catalog::SetMembership.insert_all!([ { set_id: Catalog::Set.find_by!(season_id: season.id).id, card_season_id:, position: 1 } ])
+    card_season_id = insert_card_season!(card_id: catalog_cards(:portal).id, season_id: season.id, prestige_score: 0.99,
+      rating: 99, rarity: 5, number: 1)
+    insert_set_memberships!([ { set_id: Catalog::SetFacts.call.find_by!(season_id: season.id).id, card_season_id:, position: 1 } ])
     season
   end
 
   # Gives a card-season of the fixture season a main theme, as a season
   # published with themes would have.
   def with_main_theme(card_season, theme)
-    Catalog::CardSeason.where(id: catalog_card_seasons(card_season).id).update_all(main_theme: theme)
+    update_card_seasons!(catalog_card_seasons(card_season).id, main_theme: theme)
   end
 
   def in_theme(slug, locale: :en, number: 1) = card_season_path(locale:, slug:, number:, set_kind: "theme", set_key: "puzzle")
@@ -189,7 +201,7 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "a card-season with a review count shows its Steam reviews last, in each locale's number format; the visitor's page and the face do not" do
-    Catalog::CardSeason.where(id: catalog_card_seasons(:portal_one).id).update_all(review_count: 12_345, rating: 93.4)
+    update_card_seasons!(catalog_card_seasons(:portal_one).id, review_count: 12_345, rating: 93.4)
 
     get card_path(locale: :en, slug: "portal")
     assert_select ".public-card"
@@ -205,7 +217,7 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ "Avis Steam", "93 % positifs · 12 345 avis" ], facts.last
     assert_includes response.body, "93\u00A0% positifs · 12\u00A0345 avis"
 
-    Catalog::CardSeason.where(id: catalog_card_seasons(:portal_one).id).update_all(review_count: 1, rating: 99.8)
+    update_card_seasons!(catalog_card_seasons(:portal_one).id, review_count: 1, rating: 99.8)
     get card_path(locale: :en, slug: "portal")
     assert_equal [ "Steam reviews", "99% positive · 1 review" ], facts.last
   end
@@ -313,7 +325,7 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
   test "a set's way back leads to the page of its album holding the card" do
     season, cards = published_cards(70)
     insert_theme(cards, key: "roguelike", season:)
-    slugs = Catalog::CardSeason.where(id: cards).includes(:card).index_by(&:id).transform_values { it.card.slug }
+    slugs = Catalog::CardSeasonFacts.call.where(id: cards).includes(:card).index_by(&:id).transform_values { it.card.slug }
     detail = ->(id) { card_season_path(locale: :en, slug: slugs.fetch(id), number: season.number, set_kind: "theme", set_key: "roguelike") }
     sign_in_viewer
 
@@ -363,7 +375,7 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     insert_theme(cards, key: "roguelike", season:)
     owner = accounts_players(:player)
     hold_all(owner, [ cards[60] ])
-    slugs = Catalog::CardSeason.where(id: cards).includes(:card).index_by(&:id).transform_values { it.card.slug }
+    slugs = Catalog::CardSeasonFacts.call.where(id: cards).includes(:card).index_by(&:id).transform_values { it.card.slug }
     detail = ->(id) { card_season_path(locale: :en, slug: slugs.fetch(id), number: season.number, set_kind: "theme", set_key: "roguelike", brother: owner.token) }
 
     get detail.(cards[60])
@@ -393,8 +405,8 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     insert_theme(cards, key: "roguelike", season:)
     owner = accounts_players(:player)
     owner.update!(visibility: :private)
-    slug = Catalog::CardSeason.find(cards[0]).card.slug
-    sign_in(Accounts::Player.create!(steam_id: "76561197960287991"))
+    slug = Catalog::CardSeasonFacts.call.find(cards[0]).card.slug
+    sign_in(create_player(steam_id: "76561197960287991"))
 
     get card_season_path(locale: :en, slug:, number: season.number, set_kind: "theme", set_key: "roguelike", brother: owner.token)
 
@@ -741,7 +753,7 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
   test "opened from the collection grid: ◀ ▶ walk the grid as shown, across its pages; the way back is the page holding the card" do
     season = publish_sets_draft
     player = accounts_players(:player)
-    cards = Catalog::CardSeason.where(season_id: season.id).order(:number, :id).ids
+    cards = Catalog::CardSeasonFacts.call.where(season_id: season.id).order(:number, :id).ids
     cards.first(3).each_with_index { |id, index| hold(player, id, 1, gained_at: index.hours.ago) }
     sign_in(player)
     slugs = grid_slugs({ state: %w[all] })
@@ -778,7 +790,7 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     season = publish_sets_draft
     owner = accounts_players(:moderator)
     viewer = accounts_players(:player)
-    cards = Catalog::CardSeason.where(season_id: season.id).order(:number, :id).ids
+    cards = Catalog::CardSeasonFacts.call.where(season_id: season.id).order(:number, :id).ids
     hold(owner, cards.first, 1, gained_at: 1.hour.ago)
     sign_in(viewer)
     get brother_collection_path(locale: :en, token: owner.token)
@@ -806,7 +818,7 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     owner = accounts_players(:moderator)
     owner.update!(visibility: "private")
     sign_in(accounts_players(:player))
-    slug = Catalog::CardSeason.where(season_id: season.id).order(:number, :id).first.card.slug
+    slug = Catalog::CardSeasonFacts.call.where(season_id: season.id).order(:number, :id).first.card.slug
 
     get card_season_path(locale: :en, slug:, number: season.number, grid: { q: "", brother: owner.token })
     assert_select ".card-detail__nav" do |navs|
@@ -849,7 +861,7 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     filtered = { q: "", rarity: %w[common rare] }
     season_slugs = grid_slugs(filtered)
     assert_operator season_slugs.size, :>, 2
-    rpg = Catalog::CardSeason.where(id: set_members(season, "rpg")).includes(:card).map { it.card.slug }
+    rpg = Catalog::CardSeasonFacts.call.where(id: set_members(season, "rpg")).includes(:card).map { it.card.slug }
     index = season_slugs[0...-1].index { it.in?(rpg) }
     rpg_slug = season_slugs[index]
     get grid_detail(rpg_slug, season.number, filtered.merge(kind: "theme", key: "rpg"))
@@ -868,16 +880,16 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
   test "a grid filtered on new cards is walked against the watermark it was shown against, though showing it moved the player's" do
     season = publish_sets_draft
     player = accounts_players(:player)
-    cards = Catalog::CardSeason.where(season_id: season.id).order(:number, :id).ids
+    cards = Catalog::CardSeasonFacts.call.where(season_id: season.id).order(:number, :id).ids
     cards.first(3).each_with_index { |id, index| hold(player, id, 1, gained_at: (index + 1).hours.ago) }
-    Game::PlayerState.where(player_id: player.id).update_all(collection_seen_up_to: 1.day.ago)
+    update_player_state!(player, collection_seen_up_to: 1.day.ago)
     sign_in(player)
 
     get library_cards_path(locale: :en, state: %w[new])
     links = css_select(".collection-grid a.card-link").map { it["href"] }
     assert_equal 3, links.size
     # The grid posts the latest gain it showed: none of its cards is new any more.
-    Game::PlayerState.where(player_id: player.id).update_all(collection_seen_up_to: Time.current)
+    update_player_state!(player, collection_seen_up_to: Time.current)
 
     get links[1]
     assert_equal links.values_at(0, 2), navs.map(&:second)
@@ -960,7 +972,7 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
 
   # Makes `player` the first to have pulled portal in the fixture season, on `day`.
   def pioneered_by(player, day: Time.utc(2026, 3, 14, 12))
-    Game::FirstDiscovery.where(card_season_id: catalog_card_seasons(:portal_one).id).update_all(player_id: player.id, discovered_at: day)
+    update_discovery!(catalog_card_seasons(:portal_one).id, player_id: player.id, discovered_at: day)
   end
 
   test "the pioneer is named with a link to their profile and the discovery date" do
@@ -988,7 +1000,7 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
 
     assert_select ".card-detail__pioneer span.player-name", "Léa"
     assert_select ".card-detail__pioneer a", false
-    pioneer.update_columns(deleted_at: Time.current, steam_id: nil, visibility: Accounts::Player.visibilities.fetch(:public))
+    pioneer.update_columns(deleted_at: Time.current, steam_id: nil, visibility: stored_visibility(:public))
     get card_path(locale: :en, slug: "portal")
     assert_select ".card-detail__pioneer .player-name--anonymous", "An anonymous player"
     assert_select ".card-detail__pioneer", text: /Léa/, count: 0
@@ -1014,10 +1026,10 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     first.update!(persona_name: "Léa")
     pioneered_by(first, day: Time.utc(2026, 3, 14, 12))
     season_two = publish_season_two_with_portal
-    portal_two = Catalog::CardSeason.find_by!(card_id: catalog_cards(:portal).id, season_id: season_two.id)
+    portal_two = Catalog::CardSeasonFacts.call.find_by!(card_id: catalog_cards(:portal).id, season_id: season_two.id)
     second = accounts_players(:player)
     second.update!(persona_name: "Max")
-    Game::FirstDiscovery.create!(card_season_id: portal_two.id, player_id: second.id, discovered_at: Time.utc(2026, 5, 2, 12))
+    discover!(second, portal_two.id, Time.utc(2026, 5, 2, 12))
     sign_in(accounts_players(:administrator))
 
     get card_season_path(locale: :en, slug: "portal", number: 1)
@@ -1033,9 +1045,9 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
 
   test "an edition with no recorded discovery shows no pioneer while another edition of the card has one" do
     season_two = publish_season_two_with_portal
-    portal_two = Catalog::CardSeason.find_by!(card_id: catalog_cards(:portal).id, season_id: season_two.id)
-    Game::FirstDiscovery.create!(card_season_id: portal_two.id, player_id: accounts_players(:moderator).id, discovered_at: Time.utc(2026, 5, 2))
-    Game::FirstDiscovery.where(card_season_id: catalog_card_seasons(:portal_one).id).delete_all
+    portal_two = Catalog::CardSeasonFacts.call.find_by!(card_id: catalog_cards(:portal).id, season_id: season_two.id)
+    discover!(accounts_players(:moderator), portal_two.id, Time.utc(2026, 5, 2))
+    forget_discoveries!(catalog_card_seasons(:portal_one).id)
     sign_in(accounts_players(:player))
 
     get card_season_path(locale: :en, slug: "portal", number: 1)
@@ -1062,7 +1074,7 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".public-card__pioneer a", false
     assert_select ".public-card__pioneer span.player-name", "Léa"
 
-    Game::FirstDiscovery.delete_all
+    forget_discoveries!
     get card_path(locale: :en, slug: "portal")
     assert_select ".public-card__pioneer", false
   end
@@ -1101,10 +1113,9 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
   end
 
   def portal_edition(number, rarity:)
-    season = Catalog::Season.create!(status: :draft, number:)
+    season = draft_season!(number:)
     season.update!(status: :published, published_at: Time.current)
-    Catalog::CardSeason.insert_all!([ { card_id: catalog_cards(:portal).id, season_id: season.id, prestige_score: 0.5, rating: 90, rarity:, number: 1 } ],
-      returning: :id).rows.flatten.sole
+    insert_card_season!(card_id: catalog_cards(:portal).id, season_id: season.id, prestige_score: 0.5, rating: 90, rarity:, number: 1)
   end
 
   def editions_row = facts.to_h["Editions"] || facts.to_h["Éditions"]
@@ -1113,7 +1124,7 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     player = accounts_players(:player)
     hold(player, catalog_card_seasons(:portal_one).id, 1)
     publish_season_two_with_portal
-    hold(player, Catalog::CardSeason.find_by!(card_id: catalog_cards(:portal).id, season_id: Catalog::Season.find_by!(number: 2).id).id, 1)
+    hold(player, Catalog::CardSeasonFacts.call.find_by!(card_id: catalog_cards(:portal).id, season_id: Catalog::SeasonFacts.call.find_by!(number: 2).id).id, 1)
     sign_in(player)
 
     get card_path(locale: :en, slug: "portal")
@@ -1207,8 +1218,8 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ [ "Retirer de la vitrine", "delete" ] ], showcase_buttons
 
     fixture_tier_ids.excluding(catalog_card_seasons(:portal_one).id).each { Game::AddToShowcase.new.call(player:, card_season_id: it).value! }
-    season = Catalog::Season.create!(status: :draft, number: Catalog::Season.next_number)
-    extra = Catalog::CardSeason.create!(card: catalog_cards(:portal), season:, prestige_score: 0.5, rating: 80.0)
+    season = draft_season!
+    extra = create_card_season!(card: catalog_cards(:portal), season:, prestige_score: 0.5, rating: 80.0)
     Game::RemoveFromShowcase.new.call(player:, card_season_id: catalog_card_seasons(:portal_one).id).value!
     hold(player, extra.id, 1)
     Game::AddToShowcase.new.call(player:, card_season_id: extra.id).value!
@@ -1257,7 +1268,7 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "CONFIER is absent before the market first opened, while it is closed and for a visitor" do
-    Game::Market::Settings.delete_all
+    delete_market_settings!
     hold(accounts_players(:player), catalog_card_seasons(:portal_one).id, 2)
     sign_in(accounts_players(:player))
 
@@ -1283,7 +1294,7 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "CONFIER links to the filtered Confier when the player holds a free copy" do
-    Game::Market::Settings.delete_all
+    delete_market_settings!
     open_market!(first_opened_at: 1.day.ago)
     hold(accounts_players(:player), catalog_card_seasons(:portal_one).id, 2, reserved: 1)
     sign_in(accounts_players(:player))
@@ -1296,7 +1307,7 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "CONFIER is greyed with the reserved count when every copy is reserved" do
-    Game::Market::Settings.delete_all
+    delete_market_settings!
     open_market!(first_opened_at: 1.day.ago)
     hold(accounts_players(:player), catalog_card_seasons(:portal_one).id, 2, reserved: 2)
     sign_in(accounts_players(:player))
@@ -1309,7 +1320,7 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "CONFIER is absent for a card the player does not hold" do
-    Game::Market::Settings.delete_all
+    delete_market_settings!
     open_market!(first_opened_at: 1.day.ago)
     hold(accounts_players(:player), catalog_card_seasons(:common_card_one).id, 2)
     sign_in(accounts_players(:player))
@@ -1320,7 +1331,7 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "METTRE EN VENTE links to the filtered Mettre en vente beside CONFIER when the player holds a free copy" do
-    Game::Market::Settings.delete_all
+    delete_market_settings!
     open_market!(first_opened_at: 1.day.ago)
     hold(accounts_players(:player), catalog_card_seasons(:portal_one).id, 2, reserved: 1)
     sign_in(accounts_players(:player))
@@ -1333,7 +1344,7 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "METTRE EN VENTE is greyed with the reserved count shown once when every copy is reserved" do
-    Game::Market::Settings.delete_all
+    delete_market_settings!
     open_market!(first_opened_at: 1.day.ago)
     hold(accounts_players(:player), catalog_card_seasons(:portal_one).id, 2, reserved: 2)
     sign_in(accounts_players(:player))
@@ -1346,7 +1357,7 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "METTRE EN VENTE is absent while the market is suspended and for a visitor" do
-    Game::Market::Settings.delete_all
+    delete_market_settings!
     open_market!(first_opened_at: 2.days.ago)
     hold(accounts_players(:player), catalog_card_seasons(:portal_one).id, 2)
 
@@ -1360,7 +1371,7 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "METTRE EN VENTE is absent for a card held only below Rare, CONFIER staying alone, with a free copy or every copy reserved" do
-    Game::Market::Settings.delete_all
+    delete_market_settings!
     open_market!(first_opened_at: 1.day.ago)
     hold(accounts_players(:player), catalog_card_seasons(:common_card_one).id, 2)
     hold(accounts_players(:player), catalog_card_seasons(:uncommon_card_one).id, 1, reserved: 1)

@@ -1,10 +1,14 @@
 require "test_helper"
 require_relative "../support/game_packs"
 require_relative "../support/steam_sign_in"
+require_relative "../../app/domains/game/test/support/social_rows"
+require_relative "../../app/domains/game/test/support/progress_rows"
 
 class PhoneTabsTest < ActionDispatch::IntegrationTest
   include GamePacks
   include SteamSignIn
+  include SocialRows
+  include ProgressRows
 
   FORMER_MORE_DESTINATIONS = %w[
     /en/library/cards /en/trades /en/friends /en/feed /en/achievements /en/settings /en/how-it-works
@@ -116,8 +120,8 @@ class PhoneTabsTest < ActionDispatch::IntegrationTest
   end
 
   test "the avatar carries one badge summing what waits, each line its own detail; the Trades tab keeps its badge" do
-    Game::Invitation.create!(sender_id: accounts_players(:moderator).id, recipient_id: @player.id)
-    Game::AchievementUnlock.record(@player.id, "boosters_100", Time.current, claimed: false)
+    invite!(accounts_players(:moderator), @player)
+    record_achievement!(@player, "boosters_100")
 
     get home_path(locale: :en)
 

@@ -4,6 +4,9 @@ require_relative "../support/library_requests"
 require_relative "../support/game_packs"
 require_relative "../support/steam_sign_in"
 require_relative "../support/share_image_art"
+require_relative "../../app/domains/game/test/support/holdings"
+require_relative "../../app/domains/game/test/support/feed_rows"
+require_relative "../../app/domains/catalog/test/support/catalog_rows"
 
 # A card's page as a share link opens it: only the card, never who shared
 # or holds it; the preview tags (title and rarity, and the card's image
@@ -19,6 +22,9 @@ class CardPreviewTagsTest < ActionDispatch::IntegrationTest
   include GamePacks
   include SteamSignIn
   include ShareImageArt
+  include Holdings
+  include FeedRows
+  include CatalogRows
 
   # Discordbot, the old Firefox Discord also fetches with, Twitterbot,
   # WhatsApp and an iOS 16 Safari.
@@ -101,7 +107,7 @@ class CardPreviewTagsTest < ActionDispatch::IntegrationTest
     Game::OpenPack.new.call(player: hidden).value!
     hidden.update!(visibility: :private)
     # Their completion of the Valve set, older than the pulls.
-    Game::FeedEntry.where(kind: "set").update_all(occurred_at: 1.hour.ago)
+    date_set_entries!(1.hour.ago)
 
     get card_page(locale: :fr)
 
@@ -136,7 +142,7 @@ class CardPreviewTagsTest < ActionDispatch::IntegrationTest
     assert_equal "en_US", og("locale")
     assert_select "head meta[name=robots]", false
     assert_text_preview
-    assert_equal 0, Catalog::ShareImage.count
+    assert_equal 0, share_image_count
   end
 
   test "the card page carries structured data naming the game and, once rendered, its image" do
@@ -220,7 +226,7 @@ class CardPreviewTagsTest < ActionDispatch::IntegrationTest
   test "a signed-in viewer's page renders no image either and writes nothing: the render waits in the queue" do
     sign_in(@sharer)
 
-    assert_no_difference [ "Catalog::ShareImage.count", "ActiveStorage::Blob.count" ] do
+    assert_no_difference [ -> { share_image_count }, "ActiveStorage::Blob.count" ] do
       assert_enqueued_jobs(1, only: CardShareImageJob) { get card_page }
     end
     assert_response :success

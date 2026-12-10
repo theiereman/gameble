@@ -1,10 +1,12 @@
 require "test_helper"
 require_relative "../support/steam_sign_in"
+require_relative "../../app/domains/accounts/test/support/account_rows"
 
 # The red banner of the shown announcement, under the top bar of every screen
 # but the back-office's, and its close button.
 class AnnouncementDismissalsControllerTest < ActionDispatch::IntegrationTest
   include SteamSignIn
+  include AccountRows
 
   setup do
     @player = accounts_players(:player)
@@ -49,7 +51,7 @@ class AnnouncementDismissalsControllerTest < ActionDispatch::IntegrationTest
     get home_path(locale: :en)
     assert_select "#announcement-banner .announcement__message", "New season tonight"
 
-    assert_no_difference -> { Accounts::AnnouncementDismissal.count } do
+    assert_no_difference -> { announcement_dismissal_count } do
       post dismissal_path
     end
 

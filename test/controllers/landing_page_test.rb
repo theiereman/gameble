@@ -3,12 +3,16 @@ require_relative "../support/roadmap_seeds"
 require_relative "../support/steam_sign_in"
 require_relative "../support/catalog_seeds"
 require_relative "../support/game_packs"
+require_relative "../../app/domains/game/test/support/play_rows"
+require_relative "../../app/domains/catalog/test/support/catalog_rows"
 
 class LandingPageTest < ActionDispatch::IntegrationTest
   include RoadmapSeeds
   include SteamSignIn
   include CatalogSeeds
   include GamePacks
+  include PlayRows
+  include CatalogRows
 
   MODULES = %w[concept brotherhood how live unlock roadmap open_source free boarding].freeze
 
@@ -88,7 +92,7 @@ class LandingPageTest < ActionDispatch::IntegrationTest
 
   test "of two cards of a rarity, the one with the higher prestige score is shown" do
     seed_card_seasons([ 0.95 ], season: catalog_seasons(:one), prefix: "bright", titles: [ "Bright Star" ])
-    rate(Catalog::CardSeason.joins(:card).where(catalog_cards: { slug: "bright-1-0" }), 4)
+    rate(Catalog::CardSeasonFacts.call.joins(:card).where(catalog_cards: { slug: "bright-1-0" }).ids, 4)
 
     get home_path(locale: :en)
 
@@ -96,7 +100,7 @@ class LandingPageTest < ActionDispatch::IntegrationTest
   end
 
   test "a rarity without a card shows the card back face down, its name and odds still" do
-    Catalog::CardSeason.where(id: catalog_card_seasons(:legendary_card_one).id).delete_all
+    delete_card_seasons!(catalog_card_seasons(:legendary_card_one).id)
 
     get home_path(locale: :en)
 
@@ -109,7 +113,7 @@ class LandingPageTest < ActionDispatch::IntegrationTest
   end
 
   test "without a published season every slot is face down, the odds stay, and there is no demo button" do
-    Catalog::Season.update_all(status: "draft", published_at: nil)
+    unpublish_seasons!
 
     get home_path(locale: :fr)
 
@@ -126,7 +130,7 @@ class LandingPageTest < ActionDispatch::IntegrationTest
   end
 
   test "the hero's lamp field shows only card backs without a published season" do
-    Catalog::Season.update_all(status: "draft", published_at: nil)
+    unpublish_seasons!
 
     get home_path(locale: :en)
 
@@ -156,7 +160,7 @@ class LandingPageTest < ActionDispatch::IntegrationTest
   end
 
   test "the moving cards skip a rarity without a sample and keep the card back" do
-    Catalog::Season.update_all(status: "draft", published_at: nil)
+    unpublish_seasons!
 
     get home_path(locale: :en)
 
@@ -178,7 +182,7 @@ class LandingPageTest < ActionDispatch::IntegrationTest
     assert_select "[style]", 0
     css_select("script:not([type='application/ld+json'])").each { |script| assert script["src"].present? || script["nonce"].present?, script.to_html }
     assert_no_match(/data:/, css_select("main, footer").map(&:to_html).join)
-    Catalog::CardSeason.pluck(:id).each { |id| assert_no_match(/\b(card[-_]?season|id)[^>]*\b#{id}\b/, response.body) }
+    Catalog::CardSeasonFacts.call.pluck(:id).each { |id| assert_no_match(/\b(card[-_]?season|id)[^>]*\b#{id}\b/, response.body) }
     assert_select "header a.button[href=?]", "/fr/sign-in?origin=%2Ffr", text: "Se connecter"
     hero = css_select("main a.landing-hero__embark[href='/fr/sign-in?origin=%2Ffr']").sole
     assert_equal "Embarquer sur le pont", hero.text.squish
@@ -257,9 +261,9 @@ class LandingPageTest < ActionDispatch::IntegrationTest
   end
 
   test "module 04 and the goal panel show the season, its figures and the goal in both languages" do
-    Game::WeeklyGoal.insert!({ week_start: Game::WeeklyGoal.week_start(Time.current), total: 30, target: 200 })
-    Game::WeeklyContribution.insert!({ player_id: accounts_players(:player).id, week_start: Game::WeeklyGoal.week_start(Time.current), openings: 1 })
-    Game::WeeklyContribution.insert!({ player_id: accounts_players(:moderator).id, week_start: Game::WeeklyGoal.week_start(Time.current), openings: 1 })
+    insert_weekly_goal!(week_start: week_of(Time.current), total: 30, target: 200)
+    insert_weekly_contribution!(player_id: accounts_players(:player).id, week_start: week_of(Time.current), openings: 1)
+    insert_weekly_contribution!(player_id: accounts_players(:moderator).id, week_start: week_of(Time.current), openings: 1)
 
     get home_path(locale: :en)
 

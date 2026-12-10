@@ -1,6 +1,7 @@
 require "test_helper"
 require_relative "../../support/steam_sign_in"
 require_relative "../../support/claude_writer_stubs"
+require_relative "../../../app/domains/accounts/test/support/account_rows"
 
 module BackOffice
   # A job asks Claude to fill the English of the roadmap lines that have none, from their French, without saving.
@@ -9,6 +10,7 @@ module BackOffice
     include ClaudeWriterStubs
     include ActiveJob::TestHelper
     include ActionCable::TestHelper
+    include AccountRows
 
     TURBO_STREAM = { "Accept" => "text/vnd.turbo-stream.html" }.freeze
     PAGE = "0f1e2d3c-4b5a-4968-8776-a5b4c3d2e1f0".freeze
@@ -39,7 +41,7 @@ module BackOffice
     end
 
     test "translating answers at once with a waiting status and leaves Claude to a job" do
-      stub_singleton(Accounts::ClaudeWriter, :translate_wordings, ->(*, **) { flunk "Claude is asked in the request" }) do
+      stubbing_wording_translations(->(*, **) { flunk "Claude is asked in the request" }) do
         post translate_back_office_roadmap_path(locale: :fr), params: form.merge(assistant_page: PAGE), headers: TURBO_STREAM
       end
 
@@ -58,7 +60,7 @@ module BackOffice
         sent = [ wordings, length ]
         { "m1" => "Trades", "s1" => "Offer a trade" }
       end
-      stub_singleton(Accounts::ClaudeWriter, :translate_wordings, translate) do
+      stubbing_wording_translations(translate) do
         TranslateRoadmapJob.perform_now(RoadmapTranslationStream.streamables(accounts_players(:administrator), PAGE), form[:milestones], "en")
       end
 
@@ -80,7 +82,7 @@ module BackOffice
       assert_no_enqueued_jobs(only: TranslateRoadmapJob)
 
       stream = RoadmapTranslationStream.streamables(accounts_players(:administrator), PAGE)
-      stub_singleton(Accounts::ClaudeWriter, :translate_wordings, ->(*, **) { nil }) do
+      stubbing_wording_translations(->(*, **) { nil }) do
         TranslateRoadmapJob.perform_now(stream, form[:milestones], "en")
       end
       html = Nokogiri::HTML.fragment(JSON.parse(broadcasts(Turbo::StreamsChannel.send(:stream_name_from, stream)).sole))

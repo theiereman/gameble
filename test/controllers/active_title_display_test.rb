@@ -3,6 +3,8 @@ require_relative "../support/active_titles"
 require_relative "../support/game_packs"
 require_relative "../support/holdings"
 require_relative "../support/steam_sign_in"
+require_relative "../../app/domains/game/test/support/friendships"
+require_relative "../../app/domains/game/test/support/progress_rows"
 
 # The title a player wears shows beside their name on the profile screens,
 # in the feed and on both sides of a trade, always through the one markup.
@@ -11,6 +13,8 @@ class ActiveTitleDisplayTest < ActionDispatch::IntegrationTest
   include GamePacks
   include Holdings
   include SteamSignIn
+  include Friendships
+  include ProgressRows
 
   FRENCH_TEXT = "Adepte · Valve".freeze
 
@@ -19,8 +23,7 @@ class ActiveTitleDisplayTest < ActionDispatch::IntegrationTest
     @bob = accounts_players(:moderator)
     @alice.update!(persona_name: "Hugo")
     @bob.update!(persona_name: "Lea")
-    low, high = [ @alice.id, @bob.id ].minmax
-    Game::Friendship.create!(low_player_id: low, high_player_id: high)
+    make_friends(@alice, @bob)
   end
 
   def shown(selector = ".profile-title") = css_select(selector).map { it.text.squish }
@@ -58,7 +61,7 @@ class ActiveTitleDisplayTest < ActionDispatch::IntegrationTest
     assert_empty shown
 
     earn_title(@alice)
-    Game::SetTier.where(player_id: @alice.id).delete_all
+    forget_set_tiers!(@alice)
 
     get brother_path(locale: :en, token: @alice.token)
     assert_empty shown

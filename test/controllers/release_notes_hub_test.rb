@@ -1,6 +1,7 @@
 require "test_helper"
 require_relative "../support/steam_sign_in"
 require_relative "../support/running_release"
+require_relative "../../app/domains/accounts/test/support/account_rows"
 
 # The notes of the running release: a dialog over the hub on the web, a native
 # sheet in the app, shown once to each player; a reminder for administrators
@@ -8,6 +9,7 @@ require_relative "../support/running_release"
 class ReleaseNotesHubTest < ActionDispatch::IntegrationTest
   include SteamSignIn
   include RunningRelease
+  include AccountRows
 
   APP = "Gameble Android; Hotwire Native Android; Turbo Native Android; bridge-components: [sign-in share haptics]".freeze
 
@@ -33,13 +35,13 @@ class ReleaseNotesHubTest < ActionDispatch::IntegrationTest
     end
     assert_select "#release-note-dialog [style]", 0
 
-    assert_not Accounts::ReleaseNoteRead.exists?(release_note_id: note.id, player_id: @player.id), "the hub GET wrote nothing"
+    assert_not release_note_read?(note, @player), "the hub GET wrote nothing"
     get home_path(locale: :fr)
     assert_select "#release-note-dialog"
 
     post release_note_view_path(locale: :fr, token: note.token), as: :json
     assert_response :no_content
-    assert Accounts::ReleaseNoteRead.exists?(release_note_id: note.id, player_id: @player.id)
+    assert release_note_read?(note, @player)
 
     get home_path(locale: :fr)
     assert_select "#release-note-dialog", 0
@@ -52,7 +54,7 @@ class ReleaseNotesHubTest < ActionDispatch::IntegrationTest
 
     get home_path(locale: :fr), headers: { "X-Sec-Purpose" => "prefetch" }
     assert_select "#release-note-dialog"
-    assert_not Accounts::ReleaseNoteRead.exists?(release_note_id: note.id, player_id: @player.id)
+    assert_not release_note_read?(note, @player)
 
     @player.update_columns(welcome_pending: true)
     get home_path(locale: :fr), headers: { "X-Sec-Purpose" => "prefetch" }
@@ -65,7 +67,7 @@ class ReleaseNotesHubTest < ActionDispatch::IntegrationTest
     run_release("v1.3.0")
     sign_in(@player)
 
-    assert_difference -> { Accounts::ReleaseNoteRead.count }, 1 do
+    assert_difference -> { release_note_read_count }, 1 do
       2.times do
         post release_note_view_path(locale: :en, token: note.token), as: :json
         assert_response :no_content
@@ -86,10 +88,10 @@ class ReleaseNotesHubTest < ActionDispatch::IntegrationTest
     assert_response :not_found
     post release_note_view_path(locale: :en, token: "z" * 24), as: :json
     assert_response :not_found
-    assert_equal 0, Accounts::ReleaseNoteRead.count
+    assert_equal 0, release_note_read_count
 
     post release_note_view_path(locale: :en, token: note.token), as: :json
-    assert_equal [ @player.id ], Accounts::ReleaseNoteRead.pluck(:player_id)
+    assert_equal [ @player.id ], release_note_reader_ids
   end
 
   test "a candidate, a draft or a pending welcome shows no note" do

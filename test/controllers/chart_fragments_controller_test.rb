@@ -2,15 +2,17 @@ require "test_helper"
 require_relative "../support/market"
 require_relative "../support/market_snapshots"
 require_relative "../support/steam_sign_in"
+require_relative "../../app/domains/market/test/support/market_notices"
 
 class ChartFragmentsControllerTest < ActionDispatch::IntegrationTest
   include MarketSettings
   include MarketSnapshots
   include SteamSignIn
+  include MarketNotices
 
   setup do
     clear_snapshots
-    Game::Market::ChartPublication.delete_all
+    forget_chart_publications!
     open_market!(first_opened_at: 40.days.ago)
     @yesterday = Time.current.utc.to_date - 1
     snapshot!(@yesterday - 1, created: 9_000, destroyed_total: 4_000, circulation: 395_000)

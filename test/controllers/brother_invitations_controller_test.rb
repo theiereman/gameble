@@ -1,8 +1,14 @@
 require "test_helper"
 require_relative "../support/steam_sign_in"
+require_relative "../../app/domains/game/test/support/social_rows"
+require_relative "../../app/domains/accounts/test/support/player_records"
+require_relative "../../app/domains/game/test/support/holdings"
 
 class BrotherInvitationsControllerTest < ActionDispatch::IntegrationTest
   include SteamSignIn
+  include SocialRows
+  include PlayerRecords
+  include Holdings
 
   setup do
     @owner = accounts_players(:player)
@@ -11,7 +17,7 @@ class BrotherInvitationsControllerTest < ActionDispatch::IntegrationTest
   end
 
   def befriend(first, second)
-    Game::Friendship.create!(low_player_id: [ first.id, second.id ].min, high_player_id: [ first.id, second.id ].max)
+    make_friends(first, second)
   end
 
   test "a signed-in viewer without relation sees ADD FRIEND posting the invitation" do
@@ -25,7 +31,7 @@ class BrotherInvitationsControllerTest < ActionDispatch::IntegrationTest
   test "adding sends the invitation and the profile shows PENDING" do
     sign_in(@viewer)
 
-    assert_difference -> { Game::Invitation.count }, 1 do
+    assert_difference -> { invitation_count }, 1 do
       post brother_invitation_path(locale: :en, token: @owner.token)
     end
     assert_redirected_to brother_path(locale: :en, token: @owner.token)
@@ -40,7 +46,7 @@ class BrotherInvitationsControllerTest < ActionDispatch::IntegrationTest
     sign_in(@viewer)
     post brother_invitation_path(locale: :en, token: @owner.token)
 
-    assert_no_difference -> { Game::Invitation.count } do
+    assert_no_difference -> { invitation_count } do
       post brother_invitation_path(locale: :en, token: @owner.token)
     end
     assert_equal "Invitation already sent.", flash[:alert]
@@ -63,8 +69,8 @@ class BrotherInvitationsControllerTest < ActionDispatch::IntegrationTest
     befriend(@owner, @viewer)
     one = catalog_card_seasons(:portal_one).id
     three = catalog_card_seasons(:rare_card_one).id
-    Game::Holding.create!(player_id: @owner.id, card_season_id: one, quantity: 2, reserved: 0)
-    Game::Holding.create!(player_id: @viewer.id, card_season_id: three, quantity: 2, reserved: 0)
+    hold(@owner, one, 2)
+    hold(@viewer, three, 2)
     trade = Game::ProposeTrade.new.call(player: @viewer, recipient: @owner, offer: { three => 1 }, request: { one => 1 }).value!
     sign_in(@viewer)
     get brother_path(locale: :en, token: @owner.token)
@@ -82,7 +88,7 @@ class BrotherInvitationsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".profile-band__identity form", 0
     assert_select ".profile-band__identity .button", 1
 
-    assert_no_difference -> { Game::Invitation.count } do
+    assert_no_difference -> { invitation_count } do
       post brother_invitation_path(locale: :en, token: @owner.token)
     end
     assert_response :not_found
@@ -92,14 +98,14 @@ class BrotherInvitationsControllerTest < ActionDispatch::IntegrationTest
     @owner.update_columns(banned_at: Time.current)
     sign_in(@viewer)
 
-    assert_no_difference -> { Game::Invitation.count } do
+    assert_no_difference -> { invitation_count } do
       post brother_invitation_path(locale: :en, token: @owner.token)
     end
     assert_response :not_found
   end
 
   test "friends with a private viewer see the trades-closed line" do
-    Game::Friendship.create!(low_player_id: [ @owner.id, @viewer.id ].min, high_player_id: [ @owner.id, @viewer.id ].max)
+    make_friends(@owner, @viewer)
     @viewer.update!(visibility: "private")
     sign_in(@viewer)
     get brother_path(locale: :en, token: @owner.token)
@@ -113,7 +119,7 @@ class BrotherInvitationsControllerTest < ActionDispatch::IntegrationTest
     get brother_path(locale: :en, token: @owner.token)
     assert_select ".profile-band__identity .button", false
 
-    assert_no_difference -> { Game::Invitation.count } do
+    assert_no_difference -> { invitation_count } do
       post brother_invitation_path(locale: :en, token: @owner.token)
     end
     assert_equal "That is your own link.", flash[:alert]
@@ -123,7 +129,7 @@ class BrotherInvitationsControllerTest < ActionDispatch::IntegrationTest
     get brother_path(locale: :en, token: @owner.token)
     assert_select ".profile-band__identity button[disabled]", "TRADE"
 
-    assert_no_difference -> { Game::Invitation.count } do
+    assert_no_difference -> { invitation_count } do
       post brother_invitation_path(locale: :en, token: @owner.token)
     end
     assert_response :redirect
@@ -131,9 +137,9 @@ class BrotherInvitationsControllerTest < ActionDispatch::IntegrationTest
 
   test "a private profile takes no invitation" do
     @owner.update!(visibility: "private")
-    sign_in(Accounts::Player.create!(steam_id: "76561197960390102"))
+    sign_in(create_player(steam_id: "76561197960390102"))
 
-    assert_no_difference -> { Game::Invitation.count } do
+    assert_no_difference -> { invitation_count } do
       post brother_invitation_path(locale: :en, token: @owner.token)
     end
     assert_response :not_found
@@ -141,7 +147,7 @@ class BrotherInvitationsControllerTest < ActionDispatch::IntegrationTest
 
   test "a GET of a profile writes nothing" do
     sign_in(@viewer)
-    assert_no_difference -> { Game::Invitation.count } do
+    assert_no_difference -> { invitation_count } do
       get brother_path(locale: :en, token: @owner.token)
     end
   end

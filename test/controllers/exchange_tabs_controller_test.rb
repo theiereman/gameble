@@ -1,11 +1,13 @@
 require "test_helper"
 require_relative "../support/counting_rate_limit"
 require_relative "../support/steam_sign_in"
+require_relative "../../app/domains/game/test/support/progress_rows"
 
 # POST /:locale/exchanges/tab: the sub-tab bar keeps the sub-tab shown. JSON in, 204 or a JSON refusal out.
 class ExchangeTabsControllerTest < ActionDispatch::IntegrationTest
   include CountingRateLimit
   include SteamSignIn
+  include ProgressRows
 
   setup do
     @player = accounts_players(:player)
@@ -15,7 +17,7 @@ class ExchangeTabsControllerTest < ActionDispatch::IntegrationTest
     post exchanges_tab_path(locale:), params: { tab: }.compact, as: :json
   end
 
-  def kept = Game::PlayerState.where(player_id: @player.id).pick(:exchanges_tab)
+  def kept = player_state_values(@player, :exchanges_tab)
 
   def assert_json_error(status, code, message)
     assert_response status

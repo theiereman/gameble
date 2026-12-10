@@ -1,6 +1,8 @@
 require "test_helper"
 require_relative "../support/market"
 require_relative "../support/steam_sign_in"
+require_relative "../../app/domains/catalog/test/support/catalog_rows"
+require_relative "../../app/domains/market/test/support/market_records"
 
 # The how-it-works screen: the rules of the game for a visitor and a player,
 # every number checked against the constant the game applies, computed here
@@ -8,8 +10,10 @@ require_relative "../support/steam_sign_in"
 class HowItWorksTest < ActionDispatch::IntegrationTest
   include SteamSignIn
   include MarketSettings
+  include CatalogRows
+  include MarketRecords
 
-  setup { Game::Market::Settings.delete_all }
+  setup { delete_market_settings! }
 
   FRENCH_HEADINGS = [
     "Quels jeux deviennent des cartes", "La rareté", "Capsules et probabilités", "Le rythme des capsules",
@@ -44,8 +48,8 @@ class HowItWorksTest < ActionDispatch::IntegrationTest
 
   def odds_tables
     {
-      "regular" => Game::DrawOdds::REGULAR, "bonus" => Game::DrawOdds::BONUS,
-      "reward" => Game::DrawOdds::REWARD, "epic_or_better" => Game::DrawOdds::EPIC_OR_BETTER
+      "regular" => Game::PackRules.call.regular_odds, "bonus" => Game::PackRules.call.bonus_odds,
+      "reward" => Game::PackRules.call.reward_odds, "epic_or_better" => Game::PackRules.call.epic_or_better_odds
     }
   end
 
@@ -56,7 +60,7 @@ class HowItWorksTest < ActionDispatch::IntegrationTest
   def assert_every_odds_table(locale)
     odds_tables.each do |name, odds|
       rows = rows_of("table.how-it-works__odds[data-odds=#{name}] tbody tr")
-      expected = odds.sort.map { |tier, parts| [ rarity_name(tier, locale), expected_percent(parts, Game::DrawOdds::TOTAL, locale) ] }
+      expected = odds.sort.map { |tier, parts| [ rarity_name(tier, locale), expected_percent(parts, Game::PackRules.call.odds_total, locale) ] }
       assert_equal expected, rows, "the #{name} odds"
       assert_equal 100, rows.sum { |_, percent| shown_value(percent) }, "the #{name} odds sum to 100"
       assert_select "table[data-odds=#{name}] tbody svg.pixel-icon", odds.size
@@ -85,20 +89,20 @@ class HowItWorksTest < ActionDispatch::IntegrationTest
 
   def assert_numbers(locale)
     minutes = ->(count) { I18n.t("pages.how_it_works.minutes", count:, locale:) }
-    reviews = ActiveSupport::NumberHelper.number_to_delimited(Steam::ReviewPolicy::MIN_REVIEWS, locale:)
+    reviews = ActiveSupport::NumberHelper.number_to_delimited(Steam::ReviewFloor.call, locale:)
 
     assert_select ".how-it-works__review-floor", /(?<![\d ,])#{Regexp.escape(reviews)}(?![\d ,])/
-    assert_select ".how-it-works__pack-size", /\b#{Game::Pack::SIZE}\b/
-    assert_select ".how-it-works__bank", /\b#{Game::Pack::BANK_SIZE}\b/
-    assert_select ".how-it-works__interval", /\b#{Regexp.escape(minutes.(Game::Pack::INTERVAL.in_minutes.to_i))}/
-    assert_select ".how-it-works__refill", /\b#{Regexp.escape(minutes.((Game::Pack::BANK_SIZE * Game::Pack::INTERVAL).in_minutes.to_i))}/
-    assert_select ".how-it-works__bonus-size", /\b#{Game::Pack::BONUS_SIZE}\b/
-    assert_select ".how-it-works__reward-size", /\b#{Game::Pack::SIZE}\b/
+    assert_select ".how-it-works__pack-size", /\b#{Game::PackRules.call.size}\b/
+    assert_select ".how-it-works__bank", /\b#{Game::PackRules.call.bank_size}\b/
+    assert_select ".how-it-works__interval", /\b#{Regexp.escape(minutes.(Game::PackRules.call.interval.in_minutes.to_i))}/
+    assert_select ".how-it-works__refill", /\b#{Regexp.escape(minutes.((Game::PackRules.call.bank_size * Game::PackRules.call.interval).in_minutes.to_i))}/
+    assert_select ".how-it-works__bonus-size", /\b#{Game::PackRules.call.bonus_size}\b/
+    assert_select ".how-it-works__reward-size", /\b#{Game::PackRules.call.size}\b/
     assert_select ".how-it-works__reserve", I18n.t("pages.how_it_works.daily.special", locale:)
     assert_select ".how-it-works__themes", /\b#{Catalog::Themes.keys.size}\b/
-    assert_select ".how-it-works__franchises", /\b#{Catalog::SetBuilder::MIN_GAMES}\b/
+    assert_select ".how-it-works__franchises", /\b#{smallest_franchise_set}\b/
     assert_select ".how-it-works__studios",
-      /#{Regexp.escape(ActiveSupport::NumberHelper.number_to_delimited(Catalog::SetBuilder::STUDIO_REVIEW_FLOOR, locale:))}/
+      /#{Regexp.escape(ActiveSupport::NumberHelper.number_to_delimited(studio_set_review_floor, locale:))}/
     assert_select ".how-it-works__set-tiers", I18n.t("pages.how_it_works.sets.tiers", locale:)
     assert_duel_numbers(locale)
   end
@@ -206,7 +210,7 @@ class HowItWorksTest < ActionDispatch::IntegrationTest
     get how_it_works_path(locale: :en)
     published = css_select("main").sole.to_html
 
-    Catalog::Season.update_all(status: "draft", published_at: nil)
+    unpublish_seasons!
     get how_it_works_path(locale: :en)
 
     assert_response :success

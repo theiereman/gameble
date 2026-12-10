@@ -5,6 +5,11 @@ require_relative "../support/game_sets"
 require_relative "../support/steam_sign_in"
 require_relative "../support/feed_reactions"
 require_relative "../support/supporters"
+require_relative "../../app/domains/game/test/support/feed_rows"
+require_relative "../../app/domains/catalog/test/support/catalog_sets"
+require_relative "../../app/domains/game/test/support/holding_rows"
+require_relative "../../app/domains/game/test/support/social_rows"
+require_relative "../../app/domains/game/test/support/play_rows"
 
 # The activity feed, readable without an account: newest pulls and first
 # discoveries first, under the All and Friends tabs (Friends a player's)
@@ -17,6 +22,11 @@ class FeedsControllerTest < ActionDispatch::IntegrationTest
   include SteamSignIn
   include FeedReactions
   include Supporters
+  include FeedRows
+  include CatalogSets
+  include HoldingRows
+  include SocialRows
+  include PlayRows
 
   setup do
     @player = accounts_players(:player)
@@ -30,7 +40,7 @@ class FeedsControllerTest < ActionDispatch::IntegrationTest
   end
 
   def befriend(first, second)
-    Game::Friendship.create!(low_player_id: [ first.id, second.id ].min, high_player_id: [ first.id, second.id ].max)
+    make_friends(first, second)
   end
 
   def friends_and_strangers
@@ -137,13 +147,13 @@ class FeedsControllerTest < ActionDispatch::IntegrationTest
   test "a GET writes no row" do
     open_epic
 
-    assert_no_difference -> { Game::FeedEntry.count + Rails.configuration.event_store.read.count + Game::Pack.count } do
+    assert_no_difference -> { feed_entry_count + Rails.configuration.event_store.read.count + pack_count } do
       get feed_path(locale: :en)
     end
   end
 
   test "each kind of entry but the sets and the verdict has its filter" do
-    assert_equal Game::FeedEntry::KINDS - %w[set verdict], FeedsController::FILTERS.values
+    assert_equal feed_entry_kinds - %w[set verdict], FeedsController::FILTERS.values
   end
 
   test "pulls shows the pulls under the chosen filter and keeps the tab" do
@@ -195,7 +205,7 @@ class FeedsControllerTest < ActionDispatch::IntegrationTest
 
   test "a first discovery shows with its gold chip under the whole feed and Discoveries, in French and English" do
     rare = fixture_tier_ids[2]
-    Game::FirstDiscovery.where(card_season_id: rare).delete_all
+    forget_discoveries!(rare)
     create_pack(@player, cards: [ rare ] * 5)
     Game::OpenPack.new.call(player: @player).value!
 
@@ -224,7 +234,7 @@ class FeedsControllerTest < ActionDispatch::IntegrationTest
   end
 
   def repost(card_season_id)
-    Game::Holding.create!(player_id: @player.id, card_season_id:, quantity: 1)
+    hold(@player, card_season_id)
     Game::RepostCard.new.call(player: @player, card_season_id:).value!
   end
 
@@ -497,7 +507,7 @@ class FeedsControllerTest < ActionDispatch::IntegrationTest
 
   def add_repost(player)
     card_season_id = catalog_card_seasons(:portal_one).id
-    Game::Holding.find_or_create_by!(player_id: player.id, card_season_id:) { it.quantity = 1 }
+    ensure_held!(player, card_season_id)
     Game::RepostCard.new.call(player:, card_season_id:).value!
   end
 
@@ -557,13 +567,13 @@ class FeedsControllerTest < ActionDispatch::IntegrationTest
   end
 
   def record_legacy_tier_entry(player, set_id, tier)
-    Game::FeedEntry.create!(kind: "set", player_id: player.id, set_id:, tier:, set_count: 1, notable: true, occurred_at: Time.current)
+    create_feed_entry!(kind: "set", player_id: player.id, set_id:, tier:, set_count: 1, notable: true, occurred_at: Time.current)
   end
 
   def reach_roguelike_silver(player = @player)
     common, uncommon, rare, = fixture_tier_ids
     theme = insert_set([ common, uncommon, rare, *unheld_cards(2) ], { silver: 2, gold: 3, complete: 5 })
-    Game::Holding.create!(player_id: player.id, card_season_id: uncommon, quantity: 1)
+    hold(player, uncommon, 1)
     create_pack(player, cards: [ common ] * 5)
     Game::OpenPack.new.call(player:).value!
     record_legacy_tier_entry(player, theme, "silver")
@@ -592,7 +602,7 @@ class FeedsControllerTest < ActionDispatch::IntegrationTest
   test "a rank reached shows its rank's badge in the headline only, behind its rank's mark" do
     common, uncommon, rare, legendary = fixture_tier_ids.values_at(0, 1, 2, 4)
     theme = insert_set([ common, uncommon, rare, legendary, fixture_tier_ids[3] ], Catalog::TierTable.tiers(5))
-    [ uncommon, rare ].each { Game::Holding.create!(player_id: @player.id, card_season_id: it, quantity: 1) }
+    [ uncommon, rare ].each { hold(@player, it, 1) }
     create_pack(@player, cards: [ common ] * 5)
     Game::OpenPack.new.call(player: @player).value!
     record_legacy_tier_entry(@player, theme, "master")
@@ -635,7 +645,7 @@ class FeedsControllerTest < ActionDispatch::IntegrationTest
       { kind: "pull", player_id: @player.id, pack_id: pack.id, card_season_id: fixture_tier_ids[3], position: index, rarity: 4,
         notable: true, occurred_at: at, created_at: at, updated_at: at }
     end
-    Game::FeedEntry.insert_all!(rows)
+    insert_feed_entries!(rows)
   end
 
   def next_link = css_select(".feed__pages a[rel=next]").first
@@ -671,7 +681,7 @@ class FeedsControllerTest < ActionDispatch::IntegrationTest
 
   test "an entry on the first page opens the live feed as it is, that entry marked" do
     add_pulls(5)
-    target = Game::FeedEntry.newest_first.second
+    target = newest_feed_entries.second
 
     get feed_path(locale: :en, entry: target.token)
 
@@ -684,7 +694,7 @@ class FeedsControllerTest < ActionDispatch::IntegrationTest
 
   test "an entry deeper down opens the feed around it: a page of newer entries above, the older below, read at render" do
     add_pulls(Game::FeedEntries::LIMIT * 3)
-    ordered = Game::FeedEntry.newest_first.to_a
+    ordered = newest_feed_entries
     target = ordered[Game::FeedEntries::LIMIT * 2]
 
     get feed_path(locale: :en, entry: target.token)
@@ -705,7 +715,7 @@ class FeedsControllerTest < ActionDispatch::IntegrationTest
 
   test "an entry nobody may see opens the feed's first page" do
     add_pulls(Game::FeedEntries::LIMIT + 5)
-    target = Game::FeedEntry.newest_first.last
+    target = newest_feed_entries.last
     @player.update!(visibility: :private)
     open_epic(accounts_players(:moderator))
 
@@ -736,7 +746,7 @@ class FeedsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "a visitor sees a counter per reaction on each entry and cannot react" do
-    entry = open_epic.then { Game::FeedEntry.where(kind: "pull").first }
+    entry = open_epic.then { first_feed_entry(kind: "pull") }
     react(accounts_players(:moderator), entry, "heart")
     reset!
 
@@ -752,7 +762,7 @@ class FeedsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "a player reacts from each entry, the own reaction marked" do
-    entry = open_epic.then { Game::FeedEntry.where(kind: "pull").first }
+    entry = open_epic.then { first_feed_entry(kind: "pull") }
     react(@player, entry, "wow")
     sign_in(@player)
 
@@ -788,7 +798,7 @@ class FeedsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "no name and no database id comes with a counter" do
-    entry = open_epic.then { Game::FeedEntry.where(kind: "pull").first }
+    entry = open_epic.then { first_feed_entry(kind: "pull") }
     react(accounts_players(:moderator), entry, "heart")
 
     get feed_path(locale: :en)
@@ -799,7 +809,7 @@ class FeedsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "the weekly verdict names its player and links to the register, with no card and no reactions" do
-    Game::FeedEntry.record_verdict(player_id: @player.id, week_start: Date.new(2026, 11, 2), now: Time.utc(2026, 11, 2))
+    verdict_entry!(@player, week_start: Date.new(2026, 11, 2), now: Time.utc(2026, 11, 2))
 
     get feed_path(locale: :fr)
 
@@ -816,10 +826,10 @@ class FeedsControllerTest < ActionDispatch::IntegrationTest
     post = { notable: true, occurred_at: now, created_at: now, updated_at: now }
 
     assert_raises(ActiveRecord::CheckViolation) do
-      Game::FeedEntry.transaction(requires_new: true) { Game::FeedEntry.insert_all!([ post.merge(kind: "duel_stats", player_id: @player.id) ]) }
+      insert_feed_entry_in_savepoint!(post.merge(kind: "duel_stats", player_id: @player.id))
     end
     assert_raises(ActiveRecord::NotNullViolation) do
-      Game::FeedEntry.transaction(requires_new: true) { Game::FeedEntry.insert_all!([ post.merge(kind: "verdict") ]) }
+      insert_feed_entry_in_savepoint!(post.merge(kind: "verdict"))
     end
   end
 end

@@ -2,6 +2,7 @@ require "test_helper"
 require_relative "../support/game_packs"
 require_relative "../support/steam_sign_in"
 require_relative "../support/clerk_fake"
+require_relative "../../app/domains/game/test/support/play_rows"
 
 # The capsule screen offers the daily capsule while it waits; signing in lands
 # on the hub, never on this screen.
@@ -9,6 +10,7 @@ class CapsuleLandingTest < ActionDispatch::IntegrationTest
   include ClerkFake
   include GamePacks
   include SteamSignIn
+  include PlayRows
 
   SLOT = "section#booster section#booster-daily.booster-daily".freeze
 
@@ -22,7 +24,7 @@ class CapsuleLandingTest < ActionDispatch::IntegrationTest
     post clerk_session_path(locale: :en)
     assert_redirected_to "/en"
 
-    Accounts::Player.find(session[:player_id]).update!(welcome_pending: false)
+    Accounts::PlayerById.call(session[:player_id]).update!(welcome_pending: false)
     delete session_path(locale: :en)
     cookies["__session"] = ClerkFake.session_token(user_id: "user_mail")
     post clerk_session_path(locale: :fr), params: { origin: "/fr" }
@@ -49,7 +51,7 @@ class CapsuleLandingTest < ActionDispatch::IntegrationTest
     get booster_path(locale: :fr)
     assert_select "#booster-daily", 0
 
-    Game::DailyBonusClaim.delete_all
+    forget_daily_bonus_claims!
     catalog_seasons(:one).update_columns(status: "draft", published_at: nil)
     get booster_path(locale: :fr)
     assert_select "#booster-daily", 0
@@ -67,7 +69,7 @@ class CapsuleLandingTest < ActionDispatch::IntegrationTest
         assert_select ".booster-daily", 0
       end
     end
-    assert_equal 1, Game::DailyBonusClaim.where(player_id: @player.id).count
+    assert_equal 1, daily_bonus_claim_count(@player)
   end
 
   test "collecting without Turbo comes back to the capsule screen" do
@@ -76,6 +78,6 @@ class CapsuleLandingTest < ActionDispatch::IntegrationTest
     post daily_bonus_path(locale: :en), headers: { "Referer" => booster_url(locale: :en) }
 
     assert_redirected_to booster_url(locale: :en)
-    assert_equal 1, Game::DailyBonusClaim.where(player_id: @player.id).count
+    assert_equal 1, daily_bonus_claim_count(@player)
   end
 end

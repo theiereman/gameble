@@ -2,12 +2,16 @@ require "test_helper"
 require_relative "../support/counting_rate_limit"
 require_relative "../support/steam_sign_in"
 require_relative "../support/supporters"
+require_relative "../../app/domains/game/test/support/holding_rows"
+require_relative "../../app/domains/game/test/support/friendships"
 
 class FriendsControllerTest < ActionDispatch::IntegrationTest
   include ActiveJob::TestHelper
   include CountingRateLimit
   include SteamSignIn
   include Supporters
+  include HoldingRows
+  include Friendships
 
   setup do
     @player = accounts_players(:player)
@@ -33,7 +37,7 @@ class FriendsControllerTest < ActionDispatch::IntegrationTest
   test "each friend's name opens their profile and their row proposes a trade, both named for them" do
     sam = accounts_players(:moderator)
     sam.update!(persona_name: "Sam", visibility: "public")
-    Game::Friendship.create!(low_player_id: [ @player.id, sam.id ].min, high_player_id: [ @player.id, sam.id ].max)
+    make_friends(@player, sam)
     sign_in(@player)
 
     get friends_path(locale: :fr)
@@ -51,11 +55,11 @@ class FriendsControllerTest < ActionDispatch::IntegrationTest
   test "a friend's row opens a new draft even while a trade with them is in progress" do
     sam = accounts_players(:moderator)
     sam.update!(persona_name: "Sam", visibility: "public")
-    Game::Friendship.create!(low_player_id: [ @player.id, sam.id ].min, high_player_id: [ @player.id, sam.id ].max)
+    make_friends(@player, sam)
     portal = catalog_card_seasons(:portal_one).id
     soldier = catalog_card_seasons(:common_card_one).id
-    Game::Holding.create!(player_id: sam.id, card_season_id: portal, quantity: 1, reserved: 0)
-    Game::Holding.create!(player_id: @player.id, card_season_id: soldier, quantity: 1, reserved: 0)
+    hold(sam, portal, 1)
+    hold(@player, soldier, 1)
     trade = Game::ProposeTrade.new.call(player: sam, recipient: @player, offer: { portal => 1 }, request: { soldier => 1 }).value!
     sign_in(@player)
 
@@ -67,7 +71,7 @@ class FriendsControllerTest < ActionDispatch::IntegrationTest
   test "a friend's row says trades are closed instead of proposing one when either profile is private" do
     lea = accounts_players(:administrator)
     lea.update!(persona_name: "Léa", visibility: "private")
-    Game::Friendship.create!(low_player_id: [ @player.id, lea.id ].min, high_player_id: [ @player.id, lea.id ].max)
+    make_friends(@player, lea)
     sign_in(@player)
 
     get friends_path(locale: :fr)
@@ -88,8 +92,7 @@ class FriendsControllerTest < ActionDispatch::IntegrationTest
     friends = { moderator: "Ada", administrator: "Bob" }.map do |key, name|
       friend = accounts_players(key)
       friend.update_columns(persona_name: name)
-      low, high = [ @player.id, friend.id ].minmax
-      Game::Friendship.create!(low_player_id: low, high_player_id: high)
+      make_friends(@player, friend)
       friend
     end
     ada, bob = friends
@@ -124,8 +127,7 @@ class FriendsControllerTest < ActionDispatch::IntegrationTest
   test "a private friend reads Profil privé and is left out of the player menu's count" do
     ada = accounts_players(:moderator)
     ada.update_columns(persona_name: "Ada", last_seen_at: Time.current, visibility: "private")
-    low, high = [ @player.id, ada.id ].minmax
-    Game::Friendship.create!(low_player_id: low, high_player_id: high)
+    make_friends(@player, ada)
     sign_in(@player)
 
     get friends_path(locale: :fr)
@@ -143,7 +145,7 @@ class FriendsControllerTest < ActionDispatch::IntegrationTest
   test "a friend's profile button opens their profile dialog, whose frame loads the profile lazily" do
     other = accounts_players(:moderator)
     other.update!(persona_name: "Sam")
-    Game::Friendship.create!(low_player_id: [ @player.id, other.id ].min, high_player_id: [ @player.id, other.id ].max)
+    make_friends(@player, other)
     sign_in(@player)
 
     get friends_path(locale: :fr)
@@ -160,25 +162,25 @@ class FriendsControllerTest < ActionDispatch::IntegrationTest
     sam = accounts_players(:moderator)
     sam.update!(persona_name: "Sam", visibility: "public")
     @player.update!(persona_name: "Lea")
-    Game::Friendship.create!(low_player_id: [ @player.id, sam.id ].min, high_player_id: [ @player.id, sam.id ].max)
+    make_friends(@player, sam)
     sam
   end
 
   def open_trade_with(sam)
     portal = catalog_card_seasons(:portal_one).id
     soldier = catalog_card_seasons(:common_card_one).id
-    Game::Holding.create!(player_id: @player.id, card_season_id: portal, quantity: 2, reserved: 0)
-    Game::Holding.create!(player_id: sam.id, card_season_id: soldier, quantity: 1, reserved: 0)
+    hold(@player, portal, 2)
+    hold(sam, soldier, 1)
     trade = Game::ProposeTrade.new.call(player: @player, recipient: sam, offer: { portal => 2 }, request: { soldier => 1 }).value!
-    [ trade, Game::Holding.find_by(player_id: @player.id, card_season_id: portal) ]
+    [ trade, holding_of(@player, portal) ]
   end
 
   def trade_from(sam)
     portal = catalog_card_seasons(:portal_one).id
     depths = catalog_card_seasons(:rare_card_one).id
-    Game::Holding.create!(player_id: sam.id, card_season_id: depths, quantity: 1, reserved: 0)
+    hold(sam, depths, 1)
     trade = Game::ProposeTrade.new.call(player: sam, recipient: @player, offer: { depths => 1 }, request: { portal => 1 }).value!
-    [ trade, Game::Holding.find_by(player_id: sam.id, card_season_id: depths) ]
+    [ trade, holding_of(sam, depths) ]
   end
 
   test "each friend's more-actions menu offers to remove them, through a dialog that posts to their token and warns of a trade in progress only when there is one" do
@@ -252,7 +254,7 @@ class FriendsControllerTest < ActionDispatch::IntegrationTest
   test "a friend whose profile is private shows no collection button" do
     sam = accounts_players(:moderator)
     sam.update!(persona_name: "Sam", visibility: "private")
-    Game::Friendship.create!(low_player_id: [ @player.id, sam.id ].min, high_player_id: [ @player.id, sam.id ].max)
+    make_friends(@player, sam)
     sign_in(@player)
 
     get friends_path(locale: :fr)
@@ -351,7 +353,7 @@ class FriendsControllerTest < ActionDispatch::IntegrationTest
   test "a supporter friend carries the VIP badge after their name; another friend none" do
     sam = accounts_players(:moderator).tap { it.update!(persona_name: "Sam") }
     lea = accounts_players(:administrator).tap { it.update!(persona_name: "Lea") }
-    [ sam, lea ].each { Game::Friendship.create!(low_player_id: [ @player.id, it.id ].min, high_player_id: [ @player.id, it.id ].max) }
+    [ sam, lea ].each { make_friends(@player, it) }
     grant_supporter(sam)
     sign_in(@player)
 

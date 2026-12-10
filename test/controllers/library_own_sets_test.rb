@@ -4,6 +4,9 @@ require_relative "../support/custom_sets"
 require_relative "../support/game_sets"
 require_relative "../support/library_requests"
 require_relative "../support/steam_sign_in"
+require_relative "../../app/domains/catalog/test/support/catalog_sets"
+require_relative "../../app/domains/game/test/support/holdings"
+require_relative "../../app/domains/game/test/support/progress_rows"
 
 # The player's own sets on the collection entry: MES SETS as set progress
 # tiles without tiers, closed by the new set tile, the Steam library set's
@@ -16,6 +19,9 @@ class LibraryOwnSetsTest < ActionDispatch::IntegrationTest
   include GameSets
   include LibraryRequests
   include SteamSignIn
+  include CatalogSets
+  include Holdings
+  include ProgressRows
 
   setup do
     @player = accounts_players(:player)
@@ -24,7 +30,7 @@ class LibraryOwnSetsTest < ActionDispatch::IntegrationTest
 
   def take(count) = @cards.shift(count)
 
-  def card_ids(card_season_ids) = Catalog::CardSeason.where(id: card_season_ids).in_order_of(:id, card_season_ids).pluck(:card_id)
+  def card_ids(card_season_ids) = Catalog::CardSeasonFacts.call.where(id: card_season_ids).in_order_of(:id, card_season_ids).pluck(:card_id)
 
   def own_set(name, members) = create_custom_set(@player, name:, card_ids: card_ids(members))
 
@@ -145,7 +151,7 @@ class LibraryOwnSetsTest < ActionDispatch::IntegrationTest
     get library_sets_path(locale: :fr, q: "studio")
     assert_equal [ "Steamworks" ], result_names
 
-    Game::CustomSet.where(player_id: @player.id, kind: Game::CustomSet::STEAM_LIBRARY).update_all(synced_at: nil)
+    unsync_library_sets!(@player)
     get library_sets_path(locale: :fr, q: "biblio")
     assert_equal "Aucun set affiché.", found
   end
@@ -170,7 +176,7 @@ class LibraryOwnSetsTest < ActionDispatch::IntegrationTest
     end
 
     sign_in(@player)
-    card = Catalog::CardSeason.find(members.first)
+    card = Catalog::CardSeasonFacts.call.find(members.first)
     [ home_path(locale: :en), card_season_path(locale: :en, slug: card.card.slug, number: @season.number),
       library_cards_path(locale: :en, set_kind: "studio") ].each do |path|
       get path

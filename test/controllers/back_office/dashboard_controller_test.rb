@@ -1,11 +1,13 @@
 require "test_helper"
 require_relative "../../support/hidden_back_office"
 require_relative "../../support/steam_sign_in"
+require_relative "../../../app/domains/accounts/test/support/account_rows"
 
 module BackOffice
   class DashboardControllerTest < ActionDispatch::IntegrationTest
     include HiddenBackOffice
     include SteamSignIn
+    include AccountRows
 
     def sign_in_origin = "/fr"
 
@@ -33,11 +35,11 @@ module BackOffice
     end
 
     test "the back-office counts the reported players awaiting the staff" do
-      reporters = (1..2).map { Accounts::Player.create!(steam_id: "7656119796037000#{it}") }
+      reporters = (1..2).map { create_player(steam_id: "7656119796037000#{it}") }
       [ accounts_players(:player), accounts_players(:administrator) ].each do |reported|
-        reporters.each { |reporter| Accounts::Report.create!(reporter:, reported:, reason: "cheating") }
+        reporters.each { |reporter| report(reported, reporter:, reason: "cheating") }
       end
-      Accounts::Report.create!(reporter: reporters.first, reported: accounts_players(:banned), reason: "other")
+      report(accounts_players(:banned), reporter: reporters.first, reason: "other")
       sign_in(accounts_players(:moderator))
 
       get back_office_path(locale: :fr)
@@ -66,7 +68,7 @@ module BackOffice
     end
 
     test "the back-office shows a live announcement on its tile" do
-      Accounts::Announcement.create!(message_en: "Hello", message_fr: "Bonjour", shown: true)
+      show_announcement!(message_en: "Hello", message_fr: "Bonjour")
       sign_in(accounts_players(:administrator))
 
       get back_office_path(locale: :fr)

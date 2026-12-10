@@ -2,11 +2,15 @@ require "test_helper"
 require_relative "../support/holdings"
 require_relative "../support/market"
 require_relative "../support/steam_sign_in"
+require_relative "../../app/domains/catalog/test/support/catalog_rows"
+require_relative "../../app/domains/game/test/support/friendships"
 
 class CardOrderButtonTest < ActionDispatch::IntegrationTest
   include Holdings
   include MarketSettings
   include SteamSignIn
+  include CatalogRows
+  include Friendships
 
   def order_buttons = css_select(".card-detail__market .button--primary")
 
@@ -25,8 +29,7 @@ class CardOrderButtonTest < ActionDispatch::IntegrationTest
     open_market!(first_opened_at: 1.day.ago)
     player = accounts_players(:moderator)
     friend = accounts_players(:administrator)
-    low, high = [ player.id, friend.id ].minmax
-    Game::Friendship.create!(low_player_id: low, high_player_id: high)
+    make_friends(player, friend)
     hold(friend, catalog_card_seasons(:rare_card_one).id, 1)
     sign_in(player)
 
@@ -38,9 +41,8 @@ class CardOrderButtonTest < ActionDispatch::IntegrationTest
 
   test "a card published only below Rare draws no order button, for a player or a visitor browsing a set" do
     open_market!(first_opened_at: 1.day.ago)
-    set_id = Catalog::Set.insert_all!([ { season_id: catalog_seasons(:one).id, kind: "theme", key: "puzzle", params: { "theme" => "puzzle" } } ],
-      returning: :id).rows.flatten.first
-    Catalog::SetMembership.insert_all!([ { set_id:, card_season_id: catalog_card_seasons(:uncommon_card_one).id, position: 1 } ])
+    set_id = insert_set_row!(season_id: catalog_seasons(:one).id, kind: "theme", key: "puzzle", params: { "theme" => "puzzle" })
+    insert_set_memberships!([ { set_id:, card_season_id: catalog_card_seasons(:uncommon_card_one).id, position: 1 } ])
 
     get card_season_path(locale: :en, slug: "green-hills", number: 1, set_kind: "theme", set_key: "puzzle")
     assert_response :success
@@ -68,9 +70,8 @@ class CardOrderButtonTest < ActionDispatch::IntegrationTest
 
   test "a visitor browsing a set sees the button disabled" do
     open_market!(first_opened_at: 1.day.ago)
-    set_id = Catalog::Set.insert_all!([ { season_id: catalog_seasons(:one).id, kind: "theme", key: "puzzle", params: { "theme" => "puzzle" } } ],
-      returning: :id).rows.flatten.first
-    Catalog::SetMembership.insert_all!([ { set_id:, card_season_id: catalog_card_seasons(:rare_card_one).id, position: 1 } ])
+    set_id = insert_set_row!(season_id: catalog_seasons(:one).id, kind: "theme", key: "puzzle", params: { "theme" => "puzzle" })
+    insert_set_memberships!([ { set_id:, card_season_id: catalog_card_seasons(:rare_card_one).id, position: 1 } ])
 
     get card_season_path(locale: :en, slug: "blue-depths", number: 1, set_kind: "theme", set_key: "puzzle")
 

@@ -1,17 +1,19 @@
 require "test_helper"
 require_relative "../support/steam_sign_in"
+require_relative "../../app/domains/game/test/support/progress_rows"
 
 class CardBacksControllerTest < ActionDispatch::IntegrationTest
   include SteamSignIn
+  include ProgressRows
 
   setup do
     @player = accounts_players(:player)
-    Game::CardBackUnlock.record(@player.id, "set-theme-rpg", Time.current)
+    unlock_back!(@player, "set-theme-rpg")
   end
 
   def achievement(key, locale) = "#{I18n.t("achievements.names.#{key}", locale:)} · #{I18n.t("achievements.conditions.#{key}", locale:)}"
 
-  def stored = Game::PlayerState.where(player_id: @player.id).pick(:active_card_back)
+  def stored = player_state_values(@player, :active_card_back)
 
   test "a visitor is sent to sign in" do
     patch personalization_back_path(locale: :en), params: { back: "set-theme-rpg" }
@@ -50,7 +52,7 @@ class CardBacksControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "each back says how it was earned, in English and in French" do
-    Game::CardBackUnlock.record(@player.id, "centurion", Time.zone.local(2026, 10, 24, 10))
+    unlock_back!(@player, "centurion", at: Time.zone.local(2026, 10, 24, 10))
     sign_in(@player)
 
     get me_path(locale: :en)

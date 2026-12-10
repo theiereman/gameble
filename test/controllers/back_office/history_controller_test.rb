@@ -1,11 +1,13 @@
 require "test_helper"
 require_relative "../../support/hidden_back_office"
 require_relative "../../support/steam_sign_in"
+require_relative "../../../app/domains/accounts/test/support/account_rows"
 
 module BackOffice
   class HistoryControllerTest < ActionDispatch::IntegrationTest
     include HiddenBackOffice
     include SteamSignIn
+    include AccountRows
 
     def sign_in_origin = "/fr"
 
@@ -20,7 +22,7 @@ module BackOffice
     end
 
     def action(kind, player, at, staff: @moderator, reason: nil)
-      Accounts::ModerationAction.create!(kind:, player:, staff:, reason:, created_at: at)
+      record_moderation_action!(kind:, player:, staff:, reason:, created_at: at)
     end
 
     def history_path(**params) = back_office_history_path(locale: :fr, **params)
@@ -60,8 +62,8 @@ module BackOffice
     end
 
     test "a deleted account keeps its lines, named as deleted, with no link" do
-      ghost = Accounts::Player.create!(steam_id: "76561197960396001", persona_name: "Ghost")
-      former = Accounts::Player.create!(steam_id: "76561197960396002", role: :moderator, persona_name: "Former officer")
+      ghost = create_player(steam_id: "76561197960396001", persona_name: "Ghost")
+      former = create_player(steam_id: "76561197960396002", role: :moderator, persona_name: "Former officer")
       action(:ban, ghost, 2.hours.ago, staff: former, reason: "Spam")
       action(:unban, @banned, 1.hour.ago, staff: former)
       Accounts::DeletePlayer.new.call(player: ghost).value!
@@ -101,7 +103,7 @@ module BackOffice
 
     test "a token matching no account, or a deleted one, says the player is not found" do
       action(:ban, @target, 1.hour.ago, reason: "Spam")
-      deleted = Accounts::Player.create!(steam_id: "76561197960396003")
+      deleted = create_player(steam_id: "76561197960396003")
       Accounts::DeletePlayer.new.call(player: deleted).value!
       sign_in(@moderator)
 

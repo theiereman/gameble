@@ -5,6 +5,9 @@ require_relative "../support/custom_sets"
 require_relative "../support/market"
 require_relative "../support/market_auctions"
 require_relative "../support/counting_rate_limit"
+require_relative "../../app/domains/game/test/support/progress_rows"
+require_relative "../../app/domains/catalog/test/support/catalog_sets"
+require_relative "../../app/domains/market/test/support/market_records"
 
 # The slot purchase confirmation and the purchase: the next goal, custom set, deck or sale slot at its price; bought, the goal
 # control redraws with the goal, or the custom set editor, the new deck's editor or the sale form opens.
@@ -15,6 +18,9 @@ class SlotPurchasesControllerTest < ActionDispatch::IntegrationTest
   include MarketAuctions
   include MarketSettings
   include SteamSignIn
+  include ProgressRows
+  include CatalogSets
+  include MarketRecords
 
   STREAM = { "Accept" => "text/vnd.turbo-stream.html, text/html" }.freeze
 
@@ -41,13 +47,13 @@ class SlotPurchasesControllerTest < ActionDispatch::IntegrationTest
 
   def frame = Nokogiri::HTML5.fragment(css_select("turbo-stream[action=update][target=slot-purchase] template").sole.inner_html)
 
-  def bought(kind) = Game::CapacitySlot.where(player_id: @player.id, kind:).pick(:bought)
+  def bought(kind) = bought_slots(@player, kind)
 
   test "a visitor is refused the confirmation and the purchase" do
     confirmation(**aim)
     assert_redirected_to home_path(locale: :fr)
 
-    assert_no_difference(-> { Game::CapacitySlot.count }) { buy(capacity: "decks", slot: 4) }
+    assert_no_difference(-> { capacity_slot_count }) { buy(capacity: "decks", slot: 4) }
   end
 
   test "the goal confirmation draws the slot's title, the free count, the price, the balance after and the aim" do
@@ -72,7 +78,7 @@ class SlotPurchasesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "English titles name the slot with its ordinal and article" do
-    Game::CapacitySlot.create!(player_id: @player.id, kind: "custom_set", bought: 2)
+    own_slots(@player, kind: :custom_set, bought: 2)
     sign_in(@player)
 
     confirmation(capacity: "custom-sets", slot: 8, locale: :en)
@@ -104,7 +110,7 @@ class SlotPurchasesControllerTest < ActionDispatch::IntegrationTest
     confirmation(capacity: "decks", slot: 5)
     assert_response :not_found
 
-    assert_no_difference(-> { Game::CapacitySlot.count }) { buy(capacity: "decks", slot: 5) }
+    assert_no_difference(-> { capacity_slot_count }) { buy(capacity: "decks", slot: 5) }
     assert_response :not_found
   end
 
@@ -128,7 +134,7 @@ class SlotPurchasesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "a slot bought meanwhile is drawn closed, with the line that says so" do
-    Game::CapacitySlot.create!(player_id: @player.id, kind: "deck", bought: 1)
+    own_slots(@player, kind: :deck, bought: 1)
     sign_in(@player)
 
     confirmation(capacity: "decks", slot: 4)
@@ -136,7 +142,7 @@ class SlotPurchasesControllerTest < ActionDispatch::IntegrationTest
     assert_select ".purchase-confirmation__refusal", "Cet emplacement est déjà acheté."
     assert_select ".purchase-confirmation form", 0
 
-    assert_no_difference(-> { Game::Market::LedgerEntry.count }) { buy(capacity: "decks", slot: 4) }
+    assert_no_difference(-> { ledger_entry_count }) { buy(capacity: "decks", slot: 4) }
     assert_response :unprocessable_content
     assert_equal "Cet emplacement est déjà acheté.", frame.at_css(".purchase-confirmation__refusal").text
   end
@@ -145,7 +151,7 @@ class SlotPurchasesControllerTest < ActionDispatch::IntegrationTest
     sign_in(@player)
     newer = open_market!(first_opened_at: 1.day.ago, slot_price_deck_4: 900)
 
-    assert_no_difference(-> { Game::CapacitySlot.count }) { buy(capacity: "decks", slot: 4, locale: :en) }
+    assert_no_difference(-> { capacity_slot_count }) { buy(capacity: "decks", slot: 4, locale: :en) }
 
     assert_response :unprocessable_content
     assert_includes frame.at_css(".purchase-confirmation__refusal").text, "The amounts changed while you were choosing."
@@ -185,7 +191,7 @@ class SlotPurchasesControllerTest < ActionDispatch::IntegrationTest
     5.times { create_custom_set(@player, name: "Set #{it}") }
     sign_in(@player)
 
-    assert_no_difference(-> { Game::CustomSet.count }) { buy(capacity: "custom-sets") }
+    assert_no_difference(-> { custom_set_count }) { buy(capacity: "custom-sets") }
 
     assert_redirected_to "/fr/library"
     follow_redirect!
@@ -237,7 +243,7 @@ class SlotPurchasesControllerTest < ActionDispatch::IntegrationTest
       assert_response :not_found
     end
 
-    assert_no_difference(-> { Game::CapacitySlot.count }) { buy(capacity: "sales", slot: 7) }
+    assert_no_difference(-> { capacity_slot_count }) { buy(capacity: "sales", slot: 7) }
     assert_response :not_found
   end
 
@@ -245,7 +251,7 @@ class SlotPurchasesControllerTest < ActionDispatch::IntegrationTest
     confirmation(capacity: "sales", slot: 6, ref: "blue-depths:1")
     assert_redirected_to home_path(locale: :fr)
 
-    assert_no_difference([ -> { Game::CapacitySlot.count }, -> { Game::Market::LedgerEntry.count } ]) { buy(capacity: "sales", slot: 6, ref: "blue-depths:1") }
+    assert_no_difference([ -> { capacity_slot_count }, -> { ledger_entry_count } ]) { buy(capacity: "sales", slot: 6, ref: "blue-depths:1") }
     assert_equal 5, Game::Capacity.limit(@player, :sale)
   end
 
@@ -296,7 +302,7 @@ class SlotPurchasesControllerTest < ActionDispatch::IntegrationTest
     drawn = css_select("input[name=settings_token]").sole["value"]
     newer = open_market!(first_opened_at: 1.day.ago, slot_price_sale_6: 700)
 
-    assert_no_difference([ -> { Game::CapacitySlot.count }, -> { Game::Market::LedgerEntry.count } ]) do
+    assert_no_difference([ -> { capacity_slot_count }, -> { ledger_entry_count } ]) do
       buy(capacity: "sales", slot: 6, locale: :en, settings_token: drawn, ref: "blue-depths:1")
     end
 

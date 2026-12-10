@@ -4,6 +4,9 @@ require_relative "../support/custom_sets"
 require_relative "../support/game_sets"
 require_relative "../support/library_requests"
 require_relative "../support/steam_sign_in"
+require_relative "../../app/domains/game/test/support/progress_rows"
+require_relative "../../app/domains/catalog/test/support/catalog_sets"
+require_relative "../../app/domains/game/test/support/holdings"
 
 # OBJECTIFS at the head of the collection entry: with no goal, the three
 # started sets closest to complete, each one tap from being a goal. EN COURS
@@ -14,6 +17,9 @@ class LibraryGoalSuggestionsTest < ActionDispatch::IntegrationTest
   include GameSets
   include LibraryRequests
   include SteamSignIn
+  include ProgressRows
+  include CatalogSets
+  include Holdings
 
   setup do
     @player = accounts_players(:player)
@@ -28,7 +34,7 @@ class LibraryGoalSuggestionsTest < ActionDispatch::IntegrationTest
 
   def add(**aim) = Game::AddGoal.new.call(player: @player, **aim).value!
 
-  def card_ids(card_season_ids) = Catalog::CardSeason.where(id: card_season_ids).in_order_of(:id, card_season_ids).pluck(:card_id)
+  def card_ids(card_season_ids) = Catalog::CardSeasonFacts.call.where(id: card_season_ids).in_order_of(:id, card_season_ids).pluck(:card_id)
 
   def goal_rows = css_select(".set-entry > section#goals ol.goals__list > li > a.goal-row")
 
@@ -145,10 +151,10 @@ class LibraryGoalSuggestionsTest < ActionDispatch::IntegrationTest
     add(kind: "theme", key: "roguelike")
     add(custom_set: custom_set.token)
     sign_in(@player)
-    ids = Catalog::Set.where(season_id: @season.id).ids + Catalog::CardSeason.where(season_id: @season.id).ids + Catalog::Card.ids +
-      Game::Goal.where(player_id: @player.id).ids + [ custom_set.id ]
+    ids = Catalog::SetFacts.call.where(season_id: @season.id).ids + Catalog::CardSeasonFacts.call.where(season_id: @season.id).ids + Catalog::CardFacts.call.ids +
+      goal_ids(@player) + [ custom_set.id ]
 
-    assert_no_changes -> { [ Game::Goal.count, Game::SetTier.count, Game::PlayerState.find_by!(player_id: @player.id).attributes ] } do
+    assert_no_changes -> { [ goal_count, set_tier_count, player_state_snapshot(@player) ] } do
       get library_path(locale: :en)
     end
 

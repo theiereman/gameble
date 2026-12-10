@@ -2,12 +2,14 @@ require "test_helper"
 require_relative "../../support/counting_rate_limit"
 require_relative "../../support/hidden_back_office"
 require_relative "../../support/steam_sign_in"
+require_relative "../../../app/domains/accounts/test/support/account_rows"
 
 module BackOffice
   class PlayersControllerTest < ActionDispatch::IntegrationTest
     include CountingRateLimit
     include HiddenBackOffice
     include SteamSignIn
+    include AccountRows
 
     def sign_in_origin = "/fr"
 
@@ -30,7 +32,7 @@ module BackOffice
       assert_response :success
       assert_select "h1", "Les joueurs"
       assert_select "form.ledger-search[method=get][action='/fr/back-office/players'] input[type=search][name=q]"
-      assert_select "tbody tr", Accounts::Player.where(deleted_at: nil).count
+      assert_select "tbody tr", Accounts::PlayerDirectory.call.where(deleted_at: nil).count
       assert_select "#{row(@target)} a[href='/fr/brothers/#{@target.token}']", "Gabe the Rude"
       assert_select "#{row(@target)} td[data-player-role=player]", "Joueur"
       assert_select "#{row(@target)} td[data-player-visibility=friends_only]", "Amis uniquement"
@@ -59,17 +61,17 @@ module BackOffice
     end
 
     test "the list opens on the count of every player, the new and the recently seen ones, then each row's dates and sign-ins" do
-      Accounts::Player.update_all(created_at: 30.days.ago, last_seen_at: nil)
+      update_every_player!(created_at: 30.days.ago, last_seen_at: nil)
       @target.update!(created_at: 2.days.ago, last_seen_at: 1.hour.ago)
-      Accounts::Identity.create!(player: @target, provider: "discord", uid: "discord-gabe")
+      add_identity!(@target, provider: "discord", uid: "discord-gabe")
       sign_in(@moderator)
 
       get back_office_players_path(locale: :fr)
 
-      total = Accounts::Player.where(deleted_at: nil).count
+      total = Accounts::PlayerDirectory.call.where(deleted_at: nil).count
       assert_select "dl[data-player-census] dd[data-player-census-total]", total.to_s
       assert_select "dl[data-player-census] dd[data-player-census-joined]", "1"
-      assert_select "dl[data-player-census] dd[data-player-census-active]", Accounts::Player.where(last_seen_at: 7.days.ago..).count.to_s
+      assert_select "dl[data-player-census] dd[data-player-census-active]", Accounts::PlayerDirectory.call.where(last_seen_at: 7.days.ago..).count.to_s
       assert_select "dl[data-player-census] dd[data-player-census-matching]", false
       assert_select "#{row(@target)} td[data-player-joined-at] time[datetime=?]", @target.created_at.utc.iso8601
       assert_select "#{row(@target)} td[data-player-last-seen-at] time[datetime=?]", @target.last_seen_at.utc.iso8601
@@ -84,7 +86,7 @@ module BackOffice
     end
 
     test "a moderator sees the refusal on another moderator's row; an administrator sees BANNIR there" do
-      other_moderator = Accounts::Player.create!(steam_id: "76561197960380001", role: :moderator, persona_name: "Deputy")
+      other_moderator = create_player(steam_id: "76561197960380001", role: :moderator, persona_name: "Deputy")
       sign_in(@moderator)
 
       get back_office_players_path(locale: :fr, q: "deputy")
@@ -137,7 +139,7 @@ module BackOffice
     end
 
     test "a deleted account is not listed, even searched by its old name" do
-      deleted = Accounts::Player.create!(steam_id: "76561197960380002", persona_name: "Ghost")
+      deleted = create_player(steam_id: "76561197960380002", persona_name: "Ghost")
       token = deleted.token
       Accounts::DeletePlayer.new.call(player: deleted).value!
       sign_in(@moderator)
@@ -207,10 +209,10 @@ module BackOffice
     end
 
     test "the second page holds the 51st player, the oldest account, and keeps the search" do
-      Accounts::Player.update_all(created_at: 1.week.ago)
-      oldest = Accounts::Player.create!(steam_id: "76561197960381000", persona_name: "Bulk oldest", created_at: 1.day.ago)
+      update_every_player!(created_at: 1.week.ago)
+      oldest = create_player(steam_id: "76561197960381000", persona_name: "Bulk oldest", created_at: 1.day.ago)
       50.times do |index|
-        Accounts::Player.create!(steam_id: "765611979603810#{(index + 1).to_s.rjust(2, "0")}", persona_name: "Bulk #{index}",
+        create_player(steam_id: "765611979603810#{(index + 1).to_s.rjust(2, "0")}", persona_name: "Bulk #{index}",
           created_at: (index + 1).minutes.ago)
       end
       sign_in(@moderator)
@@ -256,7 +258,7 @@ module BackOffice
       assert_equal "Le compte de Exile est effacé.", flash[:notice]
       assert_predicate @banned.reload, :deleted?
       assert_predicate @banned, :banned?
-      assert_equal "erasure", Accounts::ModerationAction.where(player: @banned).order(:id).last.kind
+      assert_equal "erasure", last_moderation_kind(@banned)
       get back_office_players_path(locale: :fr, q: "exile")
       assert_select row(@banned), false
     end

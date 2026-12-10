@@ -2,18 +2,24 @@ require "test_helper"
 require_relative "../support/counting_rate_limit"
 require_relative "../support/second_season"
 require_relative "../support/steam_sign_in"
+require_relative "../../app/domains/game/test/support/progress_rows"
+require_relative "../../app/domains/game/test/support/holding_rows"
+require_relative "../../app/domains/catalog/test/support/catalog_rows"
 
 class SeasonAllocationsControllerTest < ActionDispatch::IntegrationTest
   include CountingRateLimit
   include SecondSeason
   include SteamSignIn
+  include ProgressRows
+  include HoldingRows
+  include CatalogRows
 
   setup do
     @player = accounts_players(:player)
     @season, @set = publish_second_season(@player)
   end
 
-  def seen_season = Game::PlayerState.find_by!(player_id: @player.id).allocation_seen_season
+  def seen_season = player_state_values(@player, :allocation_seen_season)
 
   test "a visitor is sent to sign in and is never redirected to the screen" do
     get season_allocation_path(locale: :en)
@@ -58,7 +64,7 @@ class SeasonAllocationsControllerTest < ActionDispatch::IntegrationTest
     get season_allocation_path(locale: :en)
     assert_select "#allocation-unlocked-heading", 0
 
-    Game::AchievementUnlock.record(@player.id, :first_booster, 1.day.ago)
+    record_achievement!(@player, :first_booster, at: 1.day.ago, claimed: true)
     get season_allocation_path(locale: :fr)
 
     assert_select "#allocation-unlocked-heading", "Débloqué pendant la saison 1"
@@ -66,10 +72,10 @@ class SeasonAllocationsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "the screen shows the card backs earned in the ended season, each with its picture, name, condition and date, and names no id" do
-    Catalog::Season.find_by!(number: 1).update!(published_at: 10.days.ago)
+    republish_season!(1, published_at: 10.days.ago)
     @season.update!(published_at: 1.hour.ago)
-    Game::CardBackUnlock.record(@player.id, Game::CardBackCatalog.set_key("theme", "horror"), 3.days.ago)
-    Game::CardBackUnlock.record(@player.id, "centurion", 20.days.ago)
+    unlock_back!(@player, Game::CardBackCatalog.set_key("theme", "horror"), at: 3.days.ago)
+    unlock_back!(@player, "centurion", at: 20.days.ago)
     sign_in(@player)
 
     get season_allocation_path(locale: :en)
@@ -101,7 +107,7 @@ class SeasonAllocationsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "a player without an earlier card goes straight to the hub" do
-    Game::Holding.where(player_id: @player.id).delete_all
+    delete_holdings!(@player)
     sign_in(@player)
 
     get home_path(locale: :en)
@@ -145,7 +151,7 @@ class SeasonAllocationsControllerTest < ActionDispatch::IntegrationTest
 
   test "a player without a state row is led to the screen, which renders, and continuing creates the row" do
     sign_in(@player)
-    Game::PlayerState.where(player_id: @player.id).delete_all
+    delete_player_state!(@player)
 
     get season_allocation_path(locale: :en)
     assert_response :success
@@ -170,10 +176,10 @@ class SeasonAllocationsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "continuing when nothing is pending changes nothing and leads to the hub" do
-    Game::Holding.where(player_id: @player.id).delete_all
+    delete_holdings!(@player)
     sign_in(@player)
 
-    assert_no_difference "Game::SetTier.count" do
+    assert_no_difference -> { set_tier_count } do
       post season_allocation_path(locale: :en)
     end
 
@@ -181,11 +187,11 @@ class SeasonAllocationsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "the section of the ended season lists its tiers with no season mark or season count on a tier" do
-    ended = Catalog::Season.find_by!(number: 1)
-    old_set = Catalog::Set.find_by(season_id: ended.id) ||
-      Catalog::Set.find(Catalog::Set.insert_all!([ { season_id: ended.id, kind: "theme", key: "old", params: { "theme" => "old" } } ], returning: :id).rows.flatten.sole)
+    ended = Catalog::SeasonFacts.call.find_by!(number: 1)
+    old_set = Catalog::SetFacts.call.find_by(season_id: ended.id) ||
+      Catalog::SetFacts.call.find(insert_set_row!(season_id: ended.id, kind: "theme", key: "old", params: { "theme" => "old" }))
     now = Time.current
-    Game::SetTier.insert_all!([ { player_id: @player.id, set_id: old_set.id, tier: "bronze", held: 1, reached_by: "trade", reached_at: 1.day.ago, created_at: now, updated_at: now } ])
+    insert_reached_tiers!([ { player_id: @player.id, set_id: old_set.id, tier: "bronze", held: 1, reached_by: "trade", reached_at: 1.day.ago, created_at: now, updated_at: now } ])
     sign_in(@player)
 
     get season_allocation_path(locale: :en)

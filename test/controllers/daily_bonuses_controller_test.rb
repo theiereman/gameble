@@ -2,6 +2,7 @@ require "test_helper"
 require_relative "../support/counting_rate_limit"
 require_relative "../support/game_packs"
 require_relative "../support/steam_sign_in"
+require_relative "../../app/domains/game/test/support/play_rows"
 
 # The hub's daily booster panel and its collection: end to
 # end, the result page of a bonus pack, and every refusal.
@@ -9,6 +10,7 @@ class DailyBonusesControllerTest < ActionDispatch::IntegrationTest
   include CountingRateLimit
   include GamePacks
   include SteamSignIn
+  include PlayRows
 
   setup do
     @player = accounts_players(:player)
@@ -52,7 +54,7 @@ class DailyBonusesControllerTest < ActionDispatch::IntegrationTest
 
       assert_redirected_to home_path(locale: :en)
       assert_equal "You have already collected today's capsule. The next one will be ready on 2026-10-03 00:00 UTC.", flash[:alert]
-      assert_equal 1, Game::DailyBonusClaim.where(player_id: @player.id).count
+      assert_equal 1, daily_bonus_claim_count(@player)
     end
 
     travel_to(Time.utc(2026, 10, 3, 0, 0, 1)) do
@@ -77,7 +79,7 @@ class DailyBonusesControllerTest < ActionDispatch::IntegrationTest
     sign_in(@player)
 
     travel_to(now) do
-      assert_difference -> { Game::DailyBonusClaim.count }, 1 do
+      assert_difference -> { daily_bonus_claim_count }, 1 do
         stream_post
       end
 
@@ -103,9 +105,9 @@ class DailyBonusesControllerTest < ActionDispatch::IntegrationTest
   test "from Turbo, a second claim the same day is refused in Turbo Stream: the countdown panel without the arc, an alert toast" do
     sign_in(@player)
     stream_post
-    assert_equal 1, Game::DailyBonusClaim.count
+    assert_equal 1, daily_bonus_claim_count
 
-    assert_no_difference -> { Game::Pack.count } do
+    assert_no_difference -> { pack_count } do
       stream_post
     end
 
@@ -115,27 +117,27 @@ class DailyBonusesControllerTest < ActionDispatch::IntegrationTest
     assert_select "turbo-stream[action=append][target=toasts] template .toast.toast--alert .toast__message",
       I18n.t("errors.game.already_collected", locale: :en, time: next_day.strftime("%Y-%m-%d %H:%M UTC"))
     assert_select "turbo-stream[action=append][target=toasts] template .toast__message time[datetime='#{next_day.iso8601}']"
-    assert_equal 1, Game::DailyBonusClaim.count
+    assert_equal 1, daily_bonus_claim_count
   end
 
   test "from Turbo, a claim at a full standard reserve succeeds: the capsule joins the special reserve" do
     Game::FillBank.new.call(player: @player).value!
     sign_in(@player)
 
-    assert_difference -> { Game::Pack.count }, 1 do
+    assert_difference -> { pack_count }, 1 do
       stream_post
     end
 
     assert_select "turbo-stream[action=replace][target=daily-booster] template .daily-booster--collected[data-bonus-arc-collected]"
     assert_select "turbo-stream[action=replace][target=packs-chip] template div#packs-chip .packs-chip__next--full", "Reserve full"
     assert_select "turbo-stream[action=replace][target=packs-chip] template div#packs-chip .packs-chip__special-count", "1"
-    assert_equal 1, Game::DailyBonusClaim.count
+    assert_equal 1, daily_bonus_claim_count
   end
 
   def earn_goal_reward
-    week = Game::WeeklyGoal.week_start(Time.current) - 7
-    Game::WeeklyGoal.create!(week_start: week, total: 200, target: 200)
-    Game::WeeklyContribution.create!(player_id: @player.id, week_start: week, openings: 1)
+    week = week_of(Time.current) - 7
+    weekly_goal!(week_start: week, total: 200, target: 200)
+    weekly_contribution!(@player, week_start: week, openings: 1)
     Game::GrantGoalReward.new.call(player: @player, week_start: week).value!
   end
 
@@ -158,20 +160,20 @@ class DailyBonusesControllerTest < ActionDispatch::IntegrationTest
     assert_select ".daily-booster.daily-booster--ready .daily-booster__state", "Ready"
     assert_select ".daily-booster form button", "Collect"
 
-    assert_difference -> { Game::Pack.count }, 1 do
+    assert_difference -> { pack_count }, 1 do
       post daily_bonus_path(locale: :fr)
     end
 
     assert_redirected_to home_path(locale: :fr)
-    assert_equal 1, Game::DailyBonusClaim.count
+    assert_equal 1, daily_bonus_claim_count
   end
 
   test "a visitor sees no panel, and a visitor's POST is refused with the sign-in message; nothing written" do
     get home_path(locale: :en)
     assert_empty panel
 
-    assert_no_difference -> { Game::Pack.count } do
-      assert_no_difference -> { Game::DailyBonusClaim.count } do
+    assert_no_difference -> { pack_count } do
+      assert_no_difference -> { daily_bonus_claim_count } do
         post daily_bonus_path(locale: :en)
       end
     end
@@ -191,7 +193,7 @@ class DailyBonusesControllerTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to home_path(locale: :fr)
     assert_equal I18n.t("errors.game.no_season", locale: :fr), flash[:alert]
-    assert_equal 0, Game::DailyBonusClaim.count
+    assert_equal 0, daily_bonus_claim_count
   end
 
   test "more than 5 collections a minute by one player are sent back with their own message" do
@@ -213,7 +215,7 @@ class DailyBonusesControllerTest < ActionDispatch::IntegrationTest
   test "an opened bonus pack's page is titled the daily bonus and shows its three cards" do
     sign_in(@player)
     post daily_bonus_path(locale: :en)
-    bonus = Game::Pack.where(player_id: @player.id).bonus.sole
+    bonus = sole_bonus_pack(@player)
     bonus.update_columns(available_at: 1.year.ago)
     post packs_path(locale: :en)
 

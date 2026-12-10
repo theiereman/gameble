@@ -2,6 +2,7 @@ require "test_helper"
 require_relative "../../support/steam_sign_in"
 require_relative "../../support/running_release"
 require_relative "../../support/claude_writer_stubs"
+require_relative "../../../app/domains/accounts/test/support/account_rows"
 
 module BackOffice
   # Claude's help in the release-note editor: asking answers at once and leaves Claude to a job, whose answer
@@ -11,6 +12,7 @@ module BackOffice
     include RunningRelease
     include ClaudeWriterStubs
     include ActiveJob::TestHelper
+    include AccountRows
 
     TURBO_STREAM = { "Accept" => "text/vnd.turbo-stream.html" }.freeze
     PAGE = "0f1e2d3c-4b5a-4968-8776-a5b4c3d2e1f0".freeze
@@ -42,7 +44,7 @@ module BackOffice
     end
 
     test "translating answers at once with a waiting status and leaves Claude to a job" do
-      stub_singleton(Accounts::ClaudeWriter, :translate, ->(**) { flunk "Claude is asked in the request" }) do
+      stubbing_translation(->(**) { flunk "Claude is asked in the request" }) do
         post translate_back_office_release_notes_path(locale: :fr), params: texts, headers: TURBO_STREAM
       end
 
@@ -66,7 +68,7 @@ module BackOffice
     end
 
     test "condensing answers at once with a waiting status and leaves GitHub and Claude to a job" do
-      stub_singleton(Accounts::GithubReleaseChanges, :for, ->(_version) { flunk "GitHub is asked in the request" }) do
+      stubbing_release_changes(->(_version) { flunk "GitHub is asked in the request" }) do
         post condense_back_office_release_note_path(locale: :en, token: @note.token), params: texts, headers: TURBO_STREAM
       end
 

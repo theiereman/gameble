@@ -2,6 +2,7 @@ require "test_helper"
 require_relative "../support/counting_rate_limit"
 require_relative "../support/game_packs"
 require_relative "../support/steam_sign_in"
+require_relative "../../app/domains/game/test/support/play_rows"
 
 # Claiming a weekly goal reward from the hub's goal panel: end to end, in
 # Turbo Stream and in HTML, and every refusal.
@@ -9,12 +10,13 @@ class GoalRewardsControllerTest < ActionDispatch::IntegrationTest
   include CountingRateLimit
   include GamePacks
   include SteamSignIn
+  include PlayRows
 
   setup do
     @player = accounts_players(:player)
-    @week = Game::WeeklyGoal.week_start(Time.current) - 7
-    Game::WeeklyGoal.create!(week_start: @week, total: 200, target: 200)
-    Game::WeeklyContribution.create!(player_id: @player.id, week_start: @week, openings: 1)
+    @week = week_of(Time.current) - 7
+    weekly_goal!(week_start: @week, total: 200, target: 200)
+    weekly_contribution!(@player, week_start: @week, openings: 1)
     Game::GrantGoalReward.new.call(player: @player, week_start: @week).value!
   end
 
@@ -24,7 +26,7 @@ class GoalRewardsControllerTest < ActionDispatch::IntegrationTest
     css_select("#hub-menu-booster .menu-item__badge--#{kind}").sole.text
   end
 
-  def reward_pack_count = Game::Pack.where(player_id: @player.id).reward.count
+  def reward_pack_count = reward_pack_count_of(@player)
 
   test "a player claims the reward from the hub: one more pack, the slot collected, and it stays so on reload" do
     Game::FillBank.new.call(player: @player).value!
@@ -108,17 +110,17 @@ class GoalRewardsControllerTest < ActionDispatch::IntegrationTest
 
   test "without a published season the claim is refused and the reward waits" do
     catalog_seasons(:one).update_columns(status: "draft", published_at: nil)
-    Game::DrawPool.reset!
+    reset_draw_pool!
     sign_in(@player)
 
     post claim_path(locale: :fr)
 
     assert_equal "Aucune saison de cartes n'est ouverte. Revenez plus tard pour votre capsule rare.", flash[:alert]
-    assert_equal [ nil ], Game::GoalReward.where(player_id: @player.id).pluck(:pack_id)
+    assert_equal [ nil ], goal_reward_pack_ids(@player)
   end
 
   test "a visitor's claim is redirected with the sign-in message, nothing written" do
-    assert_no_difference -> { Game::Pack.count } do
+    assert_no_difference -> { pack_count } do
       post claim_path
     end
     assert_redirected_to home_path(locale: :en)

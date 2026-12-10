@@ -1,12 +1,14 @@
 require "test_helper"
 require_relative "../support/counting_rate_limit"
 require_relative "../support/steam_sign_in"
+require_relative "../../app/domains/game/test/support/social_rows"
 
 # POST /:locale/trades/:token/seen: the board posts it when it shows an answer
 # the player has not seen; 204 and no body, 404 for a trade that is not theirs.
 class TradeSeensControllerTest < ActionDispatch::IntegrationTest
   include CountingRateLimit
   include SteamSignIn
+  include SocialRows
 
   setup do
     @hugo = accounts_players(:player)
@@ -17,7 +19,7 @@ class TradeSeensControllerTest < ActionDispatch::IntegrationTest
 
   def trade_between(proposer, recipient)
     low, high = [ proposer.id, recipient.id ].minmax
-    Game::Trade.create!(low_player_id: low, high_player_id: high, proposer_id: proposer.id, recipient_id: recipient.id,
+    create_trade_row!(proposer, recipient,
       status: "declined", proposed_at: 2.hours.ago, expires_at: 1.day.from_now, closed_at: 1.hour.ago)
   end
 
@@ -26,7 +28,7 @@ class TradeSeensControllerTest < ActionDispatch::IntegrationTest
   test "the proposer's marker is written: 204, no body, no id" do
     sign_in(@hugo)
 
-    assert_difference -> { Game::TradeView.count }, 1 do
+    assert_difference -> { trade_view_count }, 1 do
       mark
     end
 
@@ -40,13 +42,13 @@ class TradeSeensControllerTest < ActionDispatch::IntegrationTest
 
     2.times { mark and assert_response :no_content }
 
-    assert_equal 1, Game::TradeView.count
+    assert_equal 1, trade_view_count
   end
 
   test "another pair's trade and an unknown token are 404, nothing written" do
     sign_in(@eve)
 
-    assert_no_difference -> { Game::TradeView.count } do
+    assert_no_difference -> { trade_view_count } do
       mark
       assert_response :not_found
       mark("A" * 24)
@@ -55,7 +57,7 @@ class TradeSeensControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "a visitor writes nothing" do
-    assert_no_difference -> { Game::TradeView.count } do
+    assert_no_difference -> { trade_view_count } do
       mark
     end
 

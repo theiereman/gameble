@@ -5,6 +5,12 @@ require_relative "../support/holdings"
 require_relative "../support/custom_sets"
 require_relative "../support/game_sets"
 require_relative "../support/trade_picker_index"
+require_relative "../../app/domains/game/test/support/social_rows"
+require_relative "../../app/domains/catalog/test/support/catalog_rows"
+require_relative "../../app/domains/game/test/support/holding_rows"
+require_relative "../../app/domains/catalog/test/support/catalog_sets"
+require_relative "../../app/domains/accounts/test/support/player_records"
+require_relative "../../app/domains/game/test/support/progress_rows"
 
 class TradesControllerTest < ActionDispatch::IntegrationTest
   include Holdings
@@ -13,6 +19,12 @@ class TradesControllerTest < ActionDispatch::IntegrationTest
   include CountingRateLimit
   include SteamSignIn
   include TradePickerIndex
+  include SocialRows
+  include CatalogRows
+  include HoldingRows
+  include CatalogSets
+  include PlayerRecords
+  include ProgressRows
 
   def sign_in_origin = "/fr"
 
@@ -33,14 +45,11 @@ class TradesControllerTest < ActionDispatch::IntegrationTest
     hold(@carol, @depths, 1)
   end
 
-  def befriend(first, second)
-    low, high = [ first.id, second.id ].minmax
-    Game::Friendship.create!(low_player_id: low, high_player_id: high)
-  end
+  def befriend(first, second) = make_friends(first, second)
 
-  def holding(player, card_season_id) = Game::Holding.find_by(player_id: player.id, card_season_id:)
+  def holding(player, card_season_id) = holding_of(player, card_season_id)
 
-  def revision(trade) = { revision: Game::Trade.find(trade.id).revision }
+  def revision(trade) = { revision: trade_revision(trade) }
 
   def propose(player, recipient, offer:, request:)
     Game::ProposeTrade.new.call(player:, recipient:, offer:, request:).value!
@@ -87,7 +96,7 @@ class TradesControllerTest < ActionDispatch::IntegrationTest
     assert Game::DeclineTrade.new.call(player: @bob, trade_id: trade.id, revision: revision(trade)[:revision]).success?
     sign_in @alice
 
-    assert_no_difference -> { Game::TradeView.count + Rails.configuration.event_store.read.count } do
+    assert_no_difference -> { trade_view_count + Rails.configuration.event_store.read.count } do
       get trade_path(token: trade.token, locale: :en)
     end
 
@@ -240,7 +249,7 @@ class TradesControllerTest < ActionDispatch::IntegrationTest
 
   test "an acceptance refused shows the reason on the board and in a toast; nothing moves" do
     trade = from_lea
-    Game::Holding.where(player_id: @alice.id, card_season_id: @portal).update_all(quantity: 1)
+    set_copies(@alice, @portal, 1)
     sign_in @alice
 
     post accept_trade_path(token: trade.token, locale: :fr), params: revision(trade)
@@ -337,7 +346,7 @@ class TradesControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to new_trade_path(friend: @bob.token, locale: :fr)
     follow_redirect!
     assert_select ".trade-board__error[role=alert]", "Vous avez déjà envoyé cette proposition à Lea."
-    assert_equal 1, Game::Trade.count
+    assert_equal 1, trade_count
     assert_equal 2, holding(@alice, @portal).reserved
   end
 
@@ -349,7 +358,7 @@ class TradesControllerTest < ActionDispatch::IntegrationTest
     get trade_path(token: trade.token, locale: :fr)
     assert_select ".trade-board__actions a.button--primary[href=?]", new_trade_path(locale: :fr, friend: @bob.token), "Nouvel échange avec Lea"
 
-    Game::Friendship.delete_all
+    delete_every_friendship!
     get trade_path(token: trade.token, locale: :fr)
     assert_select ".trade-board__actions a", 0
   end
@@ -577,7 +586,7 @@ class TradesControllerTest < ActionDispatch::IntegrationTest
     trade = from_lea
     goal_on(@portal, @soldier, catalog_card_seasons(:uncommon_card_one).id)
     abysses = [ @depths, @soldier, catalog_card_seasons(:legendary_card_one).id ]
-    Game::AddGoal.new.call(player: @bob, custom_set: create_custom_set(@bob, name: "Abysses", card_ids: Catalog::CardSeason.where(id: abysses).pluck(:card_id)).token).value!
+    Game::AddGoal.new.call(player: @bob, custom_set: create_custom_set(@bob, name: "Abysses", card_ids: Catalog::CardSeasonFacts.call.where(id: abysses).pluck(:card_id)).token).value!
     sign_in @bob
 
     get trade_path(token: trade.token, locale: :fr)
@@ -609,8 +618,8 @@ class TradesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "unknown, malformed and draft-season keys get no face" do
-    draft_season = Catalog::Season.create!(number: 2)
-    Catalog::CardSeason.create!(card: catalog_cards(:portal), season: draft_season, prestige_score: 0.5, rating: 90)
+    draft_season = draft_season!(number: 2)
+    create_card_season!(card: catalog_cards(:portal), season: draft_season, prestige_score: 0.5, rating: 90)
     sign_in @alice
 
     faces = faces_of([ "portal--s1", "portal--s2", "no-such-card--s1", "portal", "portal--sx", "--s1", "portal--s1\n" ])
@@ -694,7 +703,7 @@ class TradesControllerTest < ActionDispatch::IntegrationTest
     propose(@alice, @carol, offer: { @soldier => 1 }, request: { @depths => 1 })
     sign_in @alice
 
-    assert_no_difference -> { Game::Trade.count } do
+    assert_no_difference -> { trade_count } do
       get new_trade_path(locale: :fr, friend: @bob.token)
     end
 
@@ -749,10 +758,8 @@ class TradesControllerTest < ActionDispatch::IntegrationTest
   end
 
   def second_edition(card_season_id)
-    season = Catalog::Season.find_by(number: 2) || Catalog::Season.create!(status: :published, number: 2, published_at: Time.current)
-    one = Catalog::CardSeason.find(card_season_id)
-    Catalog::CardSeason.insert_all!([ { card_id: one.card_id, season_id: season.id, prestige_score: one.prestige_score, rating: one.rating,
-      rarity: one.rarity, number: one.number } ], returning: :id).rows.flatten.sole
+    season = Catalog::SeasonFacts.call.find_by(number: 2) || published_season!(number: 2)
+    insert_edition!(card_season_id, season_id: season.id)
   end
 
   test "each card of a draft carries both players' copies of its game, over every edition" do
@@ -792,8 +799,8 @@ class TradesControllerTest < ActionDispatch::IntegrationTest
     get new_trade_path(locale: :fr, friend: @bob.token)
     assert_select "#trade-picker-filter-sheet input[data-trade-board-picker-target=genre]", 0
 
-    Catalog::CardSeason.where(id: @portal).update_all(main_theme: "puzzle")
-    Catalog::CardSeason.where(id: @depths).update_all(main_theme: "horror")
+    update_card_seasons!(@portal, main_theme: "puzzle")
+    update_card_seasons!(@depths, main_theme: "horror")
     goal_on(@portal, @depths)
     token = Game::GoalNeeds.targets(@alice).sole.custom_set_token
 
@@ -814,7 +821,7 @@ class TradesControllerTest < ActionDispatch::IntegrationTest
   test "a draft for someone who is not a friend is refused and leads back to the trades" do
     sign_in @alice
     befriend(@alice, accounts_players(:banned))
-    Game::Friendship.where(low_player_id: [ @alice.id, @carol.id ].min).delete_all
+    unfriend!(@alice, @carol)
 
     [ @alice.token, "1" * 24, "", accounts_players(:banned).token, @carol.token ].each do |token|
       get new_trade_path(locale: :fr, friend: token)
@@ -878,7 +885,7 @@ class TradesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "the chooser of a player without friends points to the invite panel" do
-    Game::Friendship.delete_all
+    delete_every_friendship!
     sign_in @alice
 
     get new_trade_path(locale: :fr)
@@ -923,7 +930,7 @@ class TradesControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to trades_path(locale: :fr)
     follow_redirect!
     assert_select ".toast--alert", /Votre profil est privé\u202F: les échanges sont fermés\./
-    assert_equal 0, Game::Trade.count
+    assert_equal 0, trade_count
     assert_equal 0, holding(@alice, @portal).reserved
   end
 
@@ -945,7 +952,7 @@ class TradesControllerTest < ActionDispatch::IntegrationTest
 
     post trades_path(locale: :fr), params: { friend: @bob.token, give: { "portal--s1" => "2" }, take: { "blue-depths--s1" => "1" } }
 
-    trade = Game::Trade.sole
+    trade = sole_trade
     assert_redirected_to trade_path(token: trade.token, locale: :fr)
     assert_equal [ @alice.id, @bob.id ], [ trade.proposer_id, trade.recipient_id ]
     assert_equal({ "offer" => [ [ @portal, 2 ] ], "request" => [ [ @depths, 1 ] ] },
@@ -963,7 +970,7 @@ class TradesControllerTest < ActionDispatch::IntegrationTest
 
     post trades_path(locale: :fr), params: { friend: @bob.token, take: { "blue-depths--s1" => "1" } }
 
-    trade = Game::Trade.sole
+    trade = sole_trade
     assert_redirected_to trade_path(token: trade.token, locale: :fr)
     assert_equal [ "request" ], trade.items.map(&:side)
     assert_equal [ 0, 0 ], [ holding(@alice, @portal).reserved, holding(@alice, @soldier).reserved ]
@@ -1040,7 +1047,7 @@ class TradesControllerTest < ActionDispatch::IntegrationTest
     post trades_path(locale: :fr), params: { friend: "1" * 24, give: { "portal--s1" => "1" }, take: { "blue-depths--s1" => "1" } }
     assert_redirected_to trades_path(locale: :fr)
     assert_equal I18n.t("errors.game.not_friends", locale: :fr), flash[:alert]
-    assert_equal 0, Game::Trade.count
+    assert_equal 0, trade_count
   end
 
   test "someone else's trade, or an unknown token, is not found" do
@@ -1151,8 +1158,8 @@ class TradesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "an accepted trade that completes goals of both players toasts the accepting player's alone" do
-    roguelike = Catalog::Set.insert_all!([ { season_id: catalog_seasons(:one).id, kind: "theme", key: "roguelike", params: { "theme" => "roguelike" } } ], returning: :id).rows.flatten.sole
-    Catalog::SetMembership.insert_all!([ { set_id: roguelike, card_season_id: @depths, position: 1 } ])
+    roguelike = insert_set_row!(season_id: catalog_seasons(:one).id, kind: "theme", key: "roguelike", params: { "theme" => "roguelike" })
+    insert_set_memberships!([ { set_id: roguelike, card_season_id: @depths, position: 1 } ])
     Game::AddGoal.new.call(player: @alice, kind: "theme", key: "roguelike").value!
     Game::AddGoal.new.call(player: @bob, kind: "studio", key: "valve").value!
     trade = from_lea
@@ -1163,13 +1170,13 @@ class TradesControllerTest < ActionDispatch::IntegrationTest
 
     assert_select "#toasts .toast", /Objectif atteint.*Roguelike/m
     assert_select "#toasts .toast", text: /Valve/, count: 0
-    assert_empty Game::Goal.where(player_id: [ @alice.id, @bob.id ])
+    assert_equal [ 0, 0 ], [ goal_count(@alice), goal_count(@bob) ]
   end
 
   def goal_on(*card_season_ids)
-    card_ids = Catalog::CardSeason.where(id: card_season_ids).pluck(:card_id)
-    card_ids += Catalog::CardSeason.where(id: unheld_cards(3 - card_ids.size)).pluck(:card_id) if card_ids.size < 3
-    name = "Objectif #{Game::Goal.where(player_id: @alice.id).count + 1}"
+    card_ids = Catalog::CardSeasonFacts.call.where(id: card_season_ids).pluck(:card_id)
+    card_ids += Catalog::CardSeasonFacts.call.where(id: unheld_cards(3 - card_ids.size)).pluck(:card_id) if card_ids.size < 3
+    name = "Objectif #{goal_count(@alice) + 1}"
     Game::AddGoal.new.call(player: @alice, custom_set: create_custom_set(@alice, name:, card_ids:).token).value!
   end
 
@@ -1180,7 +1187,7 @@ class TradesControllerTest < ActionDispatch::IntegrationTest
   end
 
   def new_friend(steam_id)
-    Accounts::Player.create!(steam_id:).tap { befriend(@alice, it) }
+    create_player(steam_id:).tap { befriend(@alice, it) }
   end
 
   def count_queries(&request)
@@ -1240,7 +1247,7 @@ class TradesControllerTest < ActionDispatch::IntegrationTest
   test "every screen of the trade list shows the suggestions; none for a private player or without a spare" do
     suggest_from_lea
     trade = from_lea
-    Game::Holding.where(player_id: @carol.id).update_all(reserved: 1)
+    reserve_one_copy!([ @carol ])
     sign_in @alice
 
     [ trades_path(locale: :fr), trade_path(locale: :fr, token: trade.token), new_trade_path(locale: :fr),
@@ -1249,12 +1256,12 @@ class TradesControllerTest < ActionDispatch::IntegrationTest
       assert_select ".trade-suggestions .trade-suggestion", { count: 1 }, path
     end
 
-    Game::Holding.where(player_id: [ @bob.id, @carol.id ]).update_all("reserved = quantity")
+    hold_back_every_copy!([ @bob, @carol ])
     get trades_path(locale: :fr)
     assert_select ".trade-suggestions, .trade-suggestions__heading", 0
 
-    Game::Holding.where(player_id: @bob.id, card_season_id: @hills).update_all(reserved: 0)
-    Game::Holding.where(player_id: @bob.id, card_season_id: @depths).update_all(reserved: 1)
+    unreserve_copies!(@bob, @hills)
+    reserve_one_copy!([ @bob ], @depths)
     @alice.update_columns(visibility: "private")
     get trades_path(locale: :fr)
     assert_select ".trade-suggestions", 0
@@ -1269,7 +1276,7 @@ class TradesControllerTest < ActionDispatch::IntegrationTest
     one = count_queries { get trades_path(locale: :fr) }
     assert_select ".trade-suggestion", 1
 
-    Game::Holding.where(player_id: @alice.id, card_season_id: portal).delete_all
+    delete_holdings!(@alice, portal)
     goal_on(@soldier, portal)
     hold(@carol, crown, 2)
     hold(new_friend("76561197960299003"), portal, 2)
@@ -1282,7 +1289,7 @@ class TradesControllerTest < ActionDispatch::IntegrationTest
     suggest_from_lea
     sign_in @alice
 
-    assert_no_difference -> { Game::Trade.count } do
+    assert_no_difference -> { trade_count } do
       get new_trade_path(locale: :fr, friend: @bob.token, take: %w[blue-depths--s1 green-hills--s1])
     end
 
@@ -1340,7 +1347,7 @@ class TradesControllerTest < ActionDispatch::IntegrationTest
     assert_html_fixture "trade_suggestions", ".trade-suggestions"
 
     trade = from_lea
-    Game::DeclineTrade.new.call(player: @alice, trade_id: trade.id, revision: Game::Trade.find(trade.id).revision).value!
+    Game::DeclineTrade.new.call(player: @alice, trade_id: trade.id, revision: trade_revision(trade)).value!
     sign_in @bob
     get trade_path(token: trade.token, locale: :en)
     assert_html_fixture "trade_seen_beacon", "[data-controller~=beacon]"

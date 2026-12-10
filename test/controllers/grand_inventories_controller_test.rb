@@ -2,6 +2,8 @@ require "test_helper"
 require_relative "../support/game_sets"
 require_relative "../support/steam_sign_in"
 require_relative "../support/supporters"
+require_relative "../../app/domains/game/test/support/social_rows"
+require_relative "../../app/domains/catalog/test/support/catalog_sets"
 
 # Le Grand Inventaire, open without an account: the fixture season's five
 # cards, each first found by the banned player long ago.
@@ -9,6 +11,8 @@ class GrandInventoriesControllerTest < ActionDispatch::IntegrationTest
   include GameSets
   include SteamSignIn
   include Supporters
+  include SocialRows
+  include CatalogSets
 
   STREAM = { "Accept" => "text/vnd.turbo-stream.html" }.freeze
 
@@ -82,7 +86,7 @@ class GrandInventoriesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "with nothing discovered, the count reads 0 and the pace line gives the empty line" do
-    Game::FirstDiscovery.delete_all
+    forget_discoveries!
 
     get grand_inventory_path(locale: :fr)
 
@@ -106,7 +110,7 @@ class GrandInventoriesControllerTest < ActionDispatch::IntegrationTest
     @player.update!(visibility: :friends_only)
     pioneer(:portal_one, @player)
     friend = accounts_players(:moderator)
-    Game::Friendship.create!(low_player_id: [ @player.id, friend.id ].min, high_player_id: [ @player.id, friend.id ].max)
+    make_friends(@player, friend)
     sign_in(friend)
 
     get grand_inventory_path(locale: :en)
@@ -153,7 +157,7 @@ class GrandInventoriesControllerTest < ActionDispatch::IntegrationTest
     { "alpha" => cards[0, 2], "beta" => cards[2, 4], "gamma" => cards, "delta" => cards[2, 2], "epsilon" => [ cards[4] ] }
       .each { |key, members| insert_set(members, {}, key:, season: Catalog::PublishedSeason.call) }
     { 0 => 5.hours, 2 => 4.hours, 3 => 3.hours, 4 => 1.hour }.each do |index, age|
-      Game::FirstDiscovery.create!(card_season_id: cards[index], player_id: @player.id, discovered_at: age.ago)
+      discover!(@player, cards[index], age.ago)
     end
 
     get grand_inventory_path(locale: :en)
@@ -178,7 +182,7 @@ class GrandInventoriesControllerTest < ActionDispatch::IntegrationTest
 
   test "a card past the first page of the grid goes back to its page" do
     season, cards = published_cards(61)
-    last = Catalog::CardSeason.where(id: cards).order(:number, :id).last
+    last = Catalog::CardSeasonFacts.call.where(id: cards).order(:number, :id).last
 
     get card_season_path(locale: :en, slug: last.card.slug, number: season.number, inventory: { seasons: "current" })
 
@@ -206,7 +210,7 @@ class GrandInventoriesControllerTest < ActionDispatch::IntegrationTest
   # 32 studios of a discovered card (complete) then 3 of a card to discover (closest), keyed studio-00 to studio-34.
   def insert_studios
     season, cards = published_cards(2)
-    Game::FirstDiscovery.create!(card_season_id: cards[0], player_id: @player.id, discovered_at: 1.hour.ago)
+    discover!(@player, cards[0], 1.hour.ago)
     35.times do |index|
       key = format("studio-%02d", index)
       insert_set([ cards[index < 32 ? 0 : 1] ], {}, kind: "studio", key:, params: { "studio" => key }, season:)

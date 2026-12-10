@@ -1,6 +1,7 @@
 require "test_helper"
 require_relative "../support/share_image_art"
 require_relative "../support/steam_sign_in"
+require_relative "../../app/domains/accounts/test/support/account_rows"
 
 # A shared card's preview image, by token: a PNG for any browser or
 # crawler, signed out or in, cacheable by anyone for a year, no cookie;
@@ -8,6 +9,7 @@ require_relative "../support/steam_sign_in"
 class ShareImagesControllerTest < ActionDispatch::IntegrationTest
   include ShareImageArt
   include SteamSignIn
+  include AccountRows
 
   USER_AGENTS = [
     "Mozilla/5.0 (compatible; Discordbot/2.0; +https://discordapp.com)",
@@ -63,7 +65,7 @@ class ShareImagesControllerTest < ActionDispatch::IntegrationTest
   test "a signed-in player gets the same image, and the request leaves their session alone" do
     sign_in(accounts_players(:player))
 
-    assert_no_enqueued_jobs(only: Accounts::NoteLastSeenJob) { get image_path }
+    assert_no_last_seen_job { get image_path }
 
     assert_response :success
     assert_equal @png, response.body
