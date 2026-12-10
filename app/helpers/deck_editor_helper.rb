@@ -10,22 +10,22 @@ module DeckEditorHelper
   end
 
   def deck_editor_rules
-    { budget: Game::DeckBuilder.budget, places: Game::Deck::SLOTS.size, required: Game::Deck::REQUIRED,
-      turnBudget: Game::DuelRules.in_force.turn_budget(1) }
+    { budget: Game::DeckLimits.budget, places: Game::DeckLimits.places, required: Game::DeckLimits.required,
+      turnBudget: Game::DeckLimits.first_turn_budget }
   end
 
   def deck_credits_figure(editor)
-    figure = safe_join([ tag.b(editor.cost, data: { sheet: "spent" }), " / #{Game::DeckBuilder.budget}" ])
+    figure = safe_join([ tag.b(editor.cost, data: { sheet: "spent" }), " / #{Game::DeckLimits.budget}" ])
     t("decks.editor.budget_html", figure:)
   end
 
   def deck_stat_tier(value) = (value / 10).clamp(0, 9)
 
-  def deck_place_requirement(position) = position > Game::Deck::REQUIRED ? "optional" : "required"
+  def deck_place_requirement(position) = position > Game::DeckLimits.required ? "optional" : "required"
 
   def deck_place_label(entry, position)
     return t("decks.editor.strings.place_filled", card: entry.title, cost: entry.cost) if entry
 
-    t("decks.editor.strings.place_empty_#{position > Game::Deck::REQUIRED ? "optional" : "required"}")
+    t("decks.editor.strings.place_empty_#{position > Game::DeckLimits.required ? "optional" : "required"}")
   end
 end

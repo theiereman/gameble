@@ -1,7 +1,7 @@
 <%# locals: (side:, owner:, draggable:) %>
 <% mine = owner == :mine %>
-<% front = side.hand.first(Game::DuelRules.shooting::FRONT_ROW) %>
-<% backup = side.hand[Game::DuelRules.shooting::FRONT_ROW] %>
+<% front = side.hand.first(Game::ShootingRules.front_row) %>
+<% backup = side.hand[Game::ShootingRules.front_row] %>
 <div class="duel-lineup">
   <div class="duel-lineup__front">
     <p class="duel-zone" data-owner="<%= owner %>">

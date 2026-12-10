@@ -30,6 +30,10 @@ module Decks
     Catalog::CardSeason.where(id: card_season_ids).update_all(review_count: 1_000, duel_attack: 5, duel_defence: 3)
   end
 
+  def give_duel_values(card_season_ids, attack:, defence:)
+    Catalog::CardSeason.where(id: card_season_ids).update_all(duel_attack: attack, duel_defence: defence)
+  end
+
   def card_of(card_season_id) = Catalog::CardSeason.where(id: card_season_id).pick(:card_id)
 
   def ref_of(card_season_id)

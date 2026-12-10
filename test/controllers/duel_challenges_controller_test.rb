@@ -223,8 +223,7 @@ class DuelChallengesControllerTest < ActionDispatch::IntegrationTest
     assert_equal 0, Game::Duel.count
 
     duel = challenge
-    Catalog::CardSeason.where(id: Game::DeckCard.where(deck_id: Game::Deck.find_by!(player_id: @hugo.id).id).select(:card_season_id))
-      .update_all(duel_attack: 8, duel_defence: 4)
+    give_duel_values(Game::DeckCard.where(deck_id: Game::Deck.find_by!(player_id: @hugo.id).id).select(:card_season_id), attack: 8, defence: 4)
     sign_in(@hugo)
     get duels_path(locale: :en)
     assert_select "input[name=deck_token][disabled]"

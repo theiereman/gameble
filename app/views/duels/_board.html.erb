@@ -63,7 +63,7 @@
                 <%= check_box_tag :seum, "1" %>
                 <span class="duel-wide-only"><%= t("duels.shooting.spend_seum") %></span>
                 <span class="duel-shoot__notches" aria-hidden="true"><i></i><i></i><i></i></span>
-                <span class="duel-phone-only"><%= t("duels.shooting.seum_toggle", points: Game::DuelRules.shooting::SEUM_POINTS) %></span>
+                <span class="duel-phone-only"><%= t("duels.shooting.seum_toggle", points: Game::ShootingRules.seum_points) %></span>
               </label>
             <% end %>
             <%= render ButtonComponent.new(variant: :secondary, class: "duel-shoot__cancel", data: { action: "duel#cancel" }) do %><%= t("duels.shooting.cancel") %><% end %>
@@ -71,7 +71,7 @@
           <% end %>
           <%= form_with url: duel_passes_path(token: board.token), class: "duel-pass" do |form| %>
             <%= form.hidden_field :move_number, value: view.move_number %>
-            <%= render ButtonComponent.new(variant: :link, type: :submit) do %><%= t("duels.shooting.pass", used: board.mine.passes, max: Game::DuelRules.shooting::MAX_PASSES) %><% end %>
+            <%= render ButtonComponent.new(variant: :link, type: :submit) do %><%= t("duels.shooting.pass", used: board.mine.passes, max: Game::ShootingRules.max_passes) %><% end %>
           <% end %>
         </div>
       <% end %>

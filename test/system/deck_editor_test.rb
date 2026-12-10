@@ -17,7 +17,7 @@ class DeckEditorTest < ApplicationSystemTestCase
     sign_in_browser(@player.steam_id)
   end
 
-  def store(cards, deck: @deck) = Game::SaveDeck.new.call(player: @player, token: deck.token, name: deck.name, places: cards + [ nil ] * (Game::Deck::SLOTS.size - cards.size)).value!
+  def store(cards, deck: @deck) = Game::SaveDeck.new.call(player: @player, token: deck.token, name: deck.name, places: cards + [ nil ] * (Game::DeckLimits.places - cards.size)).value!
 
   def open_editor(deck = @deck, locale: :en) = visit(deck_path(locale:, token: deck.token))
 

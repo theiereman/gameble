@@ -16,7 +16,7 @@ class Game::LanesDuelStartTest < ActiveSupport::TestCase
 
   def deck_of(player, size, name: "Deck", attack: 3, defence: 2)
     ids = ranked_cards(player, size)
-    Catalog::CardSeason.where(id: ids).update_all(duel_attack: attack, duel_defence: defence)
+    give_duel_values(ids, attack: attack, defence: defence)
     deck = Game::CreateDeck.new.call(player:, name:).value!
     ids.each.with_index(1) { |id, slot| Game::DeckCard.create!(deck:, slot:, card_season_id: id, card_id: card_of(id)) }
     deck
@@ -94,7 +94,7 @@ class Game::LanesDuelStartTest < ActiveSupport::TestCase
     duel = challenge.value!
     frozen = duel.snapshot(:challenger)
 
-    Catalog::CardSeason.where(id: Game::DeckCard.where(deck_id: mine.id).select(:card_season_id)).update_all(duel_attack: 1, duel_defence: 1)
+    give_duel_values(Game::DeckCard.where(deck_id: mine.id).select(:card_season_id), attack: 1, defence: 1)
     Game::DeckCard.where(deck_id: mine.id, slot: 1).destroy_all
 
     assert_equal frozen, Game::Duel.find(duel.id).snapshot(:challenger)
@@ -108,7 +108,7 @@ class Game::LanesDuelStartTest < ActiveSupport::TestCase
     assert_equal :deck_over_budget, challenge(deck_token: dear.token).failure
     assert_equal :deck_over_budget, Game::StartPracticeDuel.new.call(player: @lea).failure
     assert_equal :deck_over_budget, challenge.failure
-    Catalog::CardSeason.where(id: Game::DeckCard.where(deck_id: dear.id).select(:card_season_id)).update_all(duel_attack: 5, duel_defence: 3)
+    give_duel_values(Game::DeckCard.where(deck_id: dear.id).select(:card_season_id), attack: 5, defence: 3)
     duel = challenge.value!
     deck_of(@hugo, 8, name: "Dear too", attack: 8, defence: 4)
     assert_equal :deck_over_budget, accept(duel, deck_token: Game::Deck.find_by!(name: "Dear too").token).failure
@@ -124,7 +124,7 @@ class Game::LanesDuelStartTest < ActiveSupport::TestCase
     dear = deck_of(@lea, 8, name: "Dear", attack: 8, defence: 4)
 
     assert_equal :deck_over_budget, Game::ChallengeFromTrade.new.call(player: @lea, trade_id: trade.id, days: 1, deck_token: dear.token).failure
-    Catalog::CardSeason.where(id: Game::DeckCard.where(deck_id: dear.id).select(:card_season_id)).update_all(duel_attack: 5, duel_defence: 3)
+    give_duel_values(Game::DeckCard.where(deck_id: dear.id).select(:card_season_id), attack: 5, defence: 3)
     duel = Game::ChallengeFromTrade.new.call(player: @lea, trade_id: trade.id, days: 1).value!
 
     assert_equal [ 1, nil, "challenged" ], [ duel.turn_days, duel.shot_days, duel.state ]

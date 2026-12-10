@@ -4896,11 +4896,11 @@ fr:
         cancel: "Annuler"
         close: "Fermer"
       strings:
-        delete_title: "Supprimer le deck « %{deck} » ?"
+        delete_title: "Supprimer le deck « %{deck} » ?"
         over_budget:
           zero: "Hors budget."
-          one: "Hors budget : 1 point à retirer pour revenir à %{budget}."
-          other: "Hors budget : %{count} points à retirer pour revenir à %{budget}."
+          one: "Hors budget : 1 point à retirer pour revenir à %{budget}."
+          other: "Hors budget : %{count} points à retirer pour revenir à %{budget}."
         place_filled: "%{card}, coût %{cost}"
         place_empty_required: "Place vide, à compléter"
         place_empty_optional: "Place vide, facultative"
@@ -4912,7 +4912,7 @@ fr:
         too_expensive: "Trop cher"
         game_in_deck: "Déjà dans le deck"
         full: "Le deck est complet."
-        keep_minimum: "Un deck garde au moins %{required} cartes : remplacez une carte."
+        keep_minimum: "Un deck garde au moins %{required} cartes : remplacez une carte."
         replaces: "%{card} remplace %{old}, coût %{total} sur %{budget}"
         joins: "%{card} entre dans le deck, coût %{total} sur %{budget}"
         leaves: "%{card} sort du deck, coût %{total} sur %{budget}"
@@ -4933,7 +4933,7 @@ fr:
           zero: "aucune carte ne se pose que seule"
           one: "%{count} carte ne se pose que seule"
           other: "%{count} cartes ne se posent que seules"
-        leave_unsaved: "Quitter sans enregistrer ? Vos modifications seront perdues."
+        leave_unsaved: "Quitter sans enregistrer ? Vos modifications seront perdues."
     holding:
       tag: "Dans un deck"
       names: "Dans : %{decks}"

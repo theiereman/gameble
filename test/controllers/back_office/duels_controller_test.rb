@@ -8,7 +8,7 @@ module BackOffice
     include HiddenBackOffice
     include SteamSignIn
 
-    def finished_duel(ending:, result:, mode: "live", capsule: nil, rules_version: Game::DuelRules.shooting::VERSION, shots: [], staked: false)
+    def finished_duel(ending:, result:, mode: "live", capsule: nil, rules_version: Game::ShootingRules.version, shots: [], staked: false)
       duel = Game::Duel.create!(state: "finished", result:, ending:, ended_at: Time.current, started_at: 1.hour.ago, first_caller: "challenger",
         rules_version:, mode:, capsule:, challenger_life: 3, opponent_life: 3, shooter: "challenger")
       players = [ accounts_players(:player), accounts_players(:moderator) ]
@@ -59,7 +59,7 @@ module BackOffice
       get back_office_duels_path(locale: :en, version: "abc")
 
       assert_response :success
-      assert_select "#duel-version option[selected]", text: Game::DuelRules.shooting::VERSION.to_s
+      assert_select "#duel-version option[selected]", text: Game::ShootingRules.version.to_s
       assert_select "[data-duel-empty=live]"
       assert_select "[data-duel-empty=practice]"
     end

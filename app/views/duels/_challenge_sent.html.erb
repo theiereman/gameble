@@ -12,7 +12,7 @@
       <dt class="duel-challenge__legend kicker"><%= t("duels.challenge.deck_legend") %></dt>
       <dd class="duel-sent__value">
         <b class="duel-sent__deck"><%= deck&.name %></b>
-        <% if deck %><span class="duel-sent__hint"><%= t("duels.decks.cost", cost: deck.cost, budget: Game::DeckBuilder.budget) %></span><% end %>
+        <% if deck %><span class="duel-sent__hint"><%= t("duels.decks.cost", cost: deck.cost, budget: Game::DeckLimits.budget) %></span><% end %>
       </dd>
     </div>
     <div class="duel-sent__fact">

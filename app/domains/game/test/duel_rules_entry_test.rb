@@ -108,7 +108,7 @@ class Game::DuelRulesEntryTest < ActiveSupport::TestCase
   end
 
   test "no file outside the rules names a rules version's class" do
-    allowed = %r{app/domains/game/app/models/game/duel_rules|test/domains/game/duel_rules}
+    allowed = %r{app/domains/game/(?:app/models/game|test)/duel_rules}
     offenders = Dir.glob(Rails.root.join("{app,lib,config,test,script}/**/*.{rb,erb,rake,ts,js}")).filter_map do |path|
       relative = Pathname(path).relative_path_from(Rails.root).to_s
       relative if !relative.match?(allowed) && File.read(path).match?(/DuelRules::V\d/)

@@ -2,17 +2,17 @@ module Game
   module DuelAchievementMetrics
     FINISHED_DUEL = "game_duels AS duel JOIN game_duel_seats AS seat ON seat.duel_id = duel.id".freeze
     OWN_FINISHED_DUELS = "#{FINISHED_DUEL} WHERE duel.state = 'finished' AND duel.mode <> 'practice' AND seat.player_id = :player_id".freeze
-    OWN_DUELS = "#{OWN_FINISHED_DUELS} AND duel.rules_version >= #{DuelRules::V2::VERSION}".freeze
+    OWN_DUELS = "#{OWN_FINISHED_DUELS} AND duel.rules_version >= #{DuelRules.shooting::VERSION}".freeze
     OWN_WINS = "#{OWN_DUELS} AND duel.result = seat.role".freeze
     OWN_FOUGHT_WINS = "#{OWN_WINS} AND duel.ending IN ('ko', 'own_riposte_ko', 'life')".freeze
 
     OWN_LIFE = "CASE seat.role WHEN 'challenger' THEN duel.challenger_life ELSE duel.opponent_life END".freeze
-    STARTING_LIFE = "CASE WHEN duel.first_caller = seat.role THEN #{DuelRules::V2::FIRST_LIFE} ELSE #{DuelRules::V2::SECOND_LIFE} END".freeze
+    STARTING_LIFE = "CASE WHEN duel.first_caller = seat.role THEN #{DuelRules.shooting::FIRST_LIFE} ELSE #{DuelRules.shooting::SECOND_LIFE} END".freeze
 
     OPPONENTS_SQL = <<~SQL.squish.freeze
       SELECT COUNT(DISTINCT COALESCE(other.player_id::text, 'deleted')) FROM #{FINISHED_DUEL}
         JOIN game_duel_seats AS other ON other.duel_id = duel.id AND other.role <> seat.role
-       WHERE duel.state = 'finished' AND duel.mode <> 'practice' AND duel.rules_version >= #{DuelRules::V2::VERSION} AND seat.player_id = :player_id
+       WHERE duel.state = 'finished' AND duel.mode <> 'practice' AND duel.rules_version >= #{DuelRules.shooting::VERSION} AND seat.player_id = :player_id
     SQL
 
     HITS_SQL = <<~SQL.squish.freeze
@@ -22,7 +22,7 @@ module Game
         FROM game_duel_shots AS shot
         JOIN game_duels AS duel ON duel.id = shot.duel_id
         JOIN game_duel_seats AS seat ON seat.duel_id = duel.id AND seat.role = shot.shooter
-       WHERE duel.state = 'finished' AND duel.mode <> 'practice' AND duel.rules_version >= #{DuelRules::V2::VERSION}
+       WHERE duel.state = 'finished' AND duel.mode <> 'practice' AND duel.rules_version >= #{DuelRules.shooting::VERSION}
          AND seat.player_id = :player_id AND shot.hit
        GROUP BY 1, 2
     SQL

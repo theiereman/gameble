@@ -19,7 +19,7 @@ class Game::RebuildGameDecksTest < ActiveSupport::TestCase
 
   def strong_cards(count)
     ids = ranked_cards(@player, count)
-    Catalog::CardSeason.where(id: ids).update_all(duel_attack: 10, duel_defence: 1)
+    give_duel_values(ids, attack: 10, defence: 1)
     ids
   end
 
@@ -72,7 +72,7 @@ class Game::RebuildGameDecksTest < ActiveSupport::TestCase
   test "it reports the player's decks that are over budget, the rows of a recipe that cannot be fielded kept" do
     held = ranked_cards(@player, 8)
     Game::CreateGameDecks.new.call(player: @player).value!
-    Catalog::CardSeason.where(id: held).update_all(duel_attack: 10, duel_defence: 5)
+    give_duel_values(held, attack: 10, defence: 5)
 
     over = rebuild
 

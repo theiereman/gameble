@@ -5,7 +5,7 @@ require_relative "../support/live_duels"
 require_relative "../support/duels"
 require_relative "../support/market"
 require_relative "../support/supporters"
-require_relative "../support/shooting_rules_in_force"
+require_relative "../../app/domains/game/test/support/shooting_rules_in_force"
 
 # GET /:locale/duels: the DUELS tab's root, the challenge block above the player's decks in creation order, each a link
 # to its editor with its eight thumbnails, and the way to a new deck while fewer than five. GET /:locale/duels/:token: a

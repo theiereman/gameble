@@ -14,11 +14,11 @@ class DeckOverBudgetTest < ApplicationSystemTestCase
     @friend.update!(persona_name: "Hugo")
     befriend(@player, @friend)
     @cards = ranked_cards(@player, 10, titles: Array.new(10) { format("Game %02d", it + 1) })
-    Catalog::CardSeason.where(id: @cards.first(7)).update_all(duel_attack: 8, duel_defence: 3)
-    Catalog::CardSeason.where(id: @cards[7]).update_all(duel_attack: 10, duel_defence: 3)
-    Catalog::CardSeason.where(id: @cards.last(2)).update_all(duel_attack: 2, duel_defence: 1)
     @deck = Game::CreateDeck.new.call(player: @player, name: "Vieux briscards").value!
-    @cards.first(8).each.with_index(1) { |id, slot| Game::DeckCard.create!(deck: @deck, slot:, card_season_id: id, card_id: card_of(id)) }
+    Game::SaveDeck.new.call(player: @player, token: @deck.token, name: @deck.name, places: @cards.first(8) + [ nil ] * (Game::DeckLimits.places - 8)).value!
+    give_duel_values(@cards.first(7), attack: 8, defence: 3)
+    give_duel_values(@cards[7], attack: 10, defence: 3)
+    give_duel_values(@cards.last(2), attack: 2, defence: 1)
     sign_in_browser(@player.steam_id)
   end
 

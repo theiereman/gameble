@@ -32,7 +32,7 @@ class DuelsAgenda
 
     def live_duel_in_progress
       seat = Game::DuelInProgress.call(@player)
-      seat&.duel if seat&.duel&.rules_version == Game::DuelRules.shooting::VERSION
+      seat&.duel if seat&.duel&.rules_version == Game::ShootingRules.version
     end
 
     def entry(duel)

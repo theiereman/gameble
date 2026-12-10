@@ -36,7 +36,7 @@ class Game::FrozenDeckBudgetTest < ActiveSupport::TestCase
 
   test "the deck is frozen once it fits" do
     deck = shooting_deck(@lea, values: Array.new(8) { [ 8, 4 ] })
-    Catalog::CardSeason.where(id: Game::DeckCard.where(deck_id: deck.id).select(:card_season_id)).update_all(duel_attack: 5, duel_defence: 3)
+    give_duel_values(Game::DeckCard.where(deck_id: deck.id).select(:card_season_id), attack: 5, defence: 3)
 
     assert_equal deck.token, Game::FrozenDeck.for(@lea, rules: @rules).value!.deck_token
   end

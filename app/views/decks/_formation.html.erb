@@ -6,7 +6,7 @@
   </div>
   <div class="deck-formation__budget">
     <p class="deck-formation__credits" data-sheet="credits"><%= deck_credits_figure(editor) %></p>
-    <%= tag.progress class: "deck-formation__bar", max: Game::DeckBuilder.budget, value: [ editor.cost, Game::DeckBuilder.budget ].min,
+    <%= tag.progress class: "deck-formation__bar", max: Game::DeckLimits.budget, value: [ editor.cost, Game::DeckLimits.budget ].min,
           aria: { hidden: true }, data: { sheet: "bar" } %>
   </div>
   <p class="deck-formation__status" role="status" data-deck-editor-target="status"></p>

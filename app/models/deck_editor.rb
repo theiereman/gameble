@@ -22,7 +22,7 @@ class DeckEditor
     @places ||= begin
       entries = entries_of(place_ids.compact)
       held = place_ids.filter_map { entries[it] }.sort_by { [ -it.cost, it.ref.to_s ] }
-      held + [ nil ] * (Game::Deck::SLOTS.size - held.size)
+      held + [ nil ] * (Game::DeckLimits.places - held.size)
     end
   end
 

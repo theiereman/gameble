@@ -1,5 +1,5 @@
 require_relative "decks"
-require_relative "shooting_rules_in_force"
+require_relative "../../app/domains/game/test/support/shooting_rules_in_force"
 
 # Builds version-2 duels: a player's deck of eight ranked editions, a practice duel against the bot, and a duel whose
 # frozen cards a test chooses.

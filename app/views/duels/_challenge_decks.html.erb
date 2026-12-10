@@ -5,7 +5,7 @@
     <label class="duel-challenge__deck">
       <%= radio_button_tag :deck_token, deck.token, deck.token == sheet.deck_token, id: "#{id_prefix}-#{deck.token}", disabled: !deck.pickable?, class: "duel-pick" %>
       <span class="duel-challenge__deck-name"><%= deck.name %></span>
-      <span class="duel-challenge__deck-cost"><%= if !deck.complete? then t("duels.challenge.deck_incomplete") elsif deck.over_budget then t("duels.challenge.deck_over_budget") else t("duels.decks.cost", cost: deck.cost, budget: Game::DeckBuilder.budget) end %></span>
+      <span class="duel-challenge__deck-cost"><%= if !deck.complete? then t("duels.challenge.deck_incomplete") elsif deck.over_budget then t("duels.challenge.deck_over_budget") else t("duels.decks.cost", cost: deck.cost, budget: Game::DeckLimits.budget) end %></span>
     </label>
   <% end %>
 </fieldset>

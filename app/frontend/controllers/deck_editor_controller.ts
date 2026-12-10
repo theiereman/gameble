@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
+import { DeckActions } from "../lib/deck_actions"
 import { refusalWords, writeDock, type Chosen } from "../lib/deck_dock"
 import {
   cardData,
@@ -79,7 +80,7 @@ export default class extends Controller<HTMLElement> {
     () => this.stringsValue.leaveUnsaved ?? "",
   )
   private selection: Selection = null
-  private actionsHost: HTMLElement | null = null
+  private readonly actions = new DeckActions()
   private hovered: Card | null = null
   private dragged: Card | null = null
   private sheet: DeckSheet | null = null
@@ -142,14 +143,15 @@ export default class extends Controller<HTMLElement> {
 
   outside(event: Event): void {
     const target = event.target as Node
-    if (!this.actionsHost || !target.isConnected) return
-    if (this.actionsHost.contains(target) || this.dockTarget.contains(target)) return
+    const host = this.actions.host
+    if (!host || !target.isConnected) return
+    if (host.contains(target) || this.dockTarget.contains(target)) return
     if (target instanceof Element && target.closest(".deck-place, .deck-entry__button")) return
     this.select(null)
   }
 
   clear(): void {
-    const host = this.actionsHost
+    const host = this.actions.host
     if (!host) return
     const refocus = host.contains(document.activeElement) || this.dockTarget.contains(document.activeElement)
     this.select(null)
@@ -307,7 +309,7 @@ export default class extends Controller<HTMLElement> {
     this.placeFieldTargets.forEach((field, index) => writeValue(field, places[index]?.ref ?? ""))
     const candidate = this.candidate()
     const replacing = this.chosenPlace()
-    const preview = candidate && previewed(this.formation, candidate, rules, this.chosenPlace())
+    const preview = candidate && previewed(this.formation, candidate, rules, replacing)
     this.sheet?.show(places, preview ? placesOf(preview, rules) : null)
     const over = costOf(places) > rules.budget
     writeDisabled(this.saveTarget.querySelector("button"), over)
@@ -361,18 +363,7 @@ export default class extends Controller<HTMLElement> {
           ? this.placeActionsTarget
           : null
         : this.entryActionsTarget
-    const kind = place !== null ? "place" : "entry"
-    if (host !== this.actionsHost || (host && (host.dataset.actions ?? "") !== (template ? kind : ""))) {
-      this.actionsHost?.querySelector(".deck-actions")?.remove()
-      if (this.actionsHost) {
-        delete this.actionsHost.dataset.selected
-        delete this.actionsHost.dataset.actions
-      }
-      if (host && template) host.append(template.content.cloneNode(true))
-      if (host) host.dataset.selected = ""
-      if (host && template) host.dataset.actions = kind
-      this.actionsHost = host
-    }
+    this.actions.show(host, template, place !== null ? "place" : "entry")
     writeDock(this.dockTarget, this.formation, this.dockChoice(), this.rulesValue, this.stringsValue)
     if (chosen && "entry" in chosen && host) {
       const add = host.querySelector(".deck-actions button")

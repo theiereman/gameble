@@ -90,7 +90,7 @@ module DuelBoardHelper
     return duel_entry_line(entry, name) unless entry.pass
 
     side = entry.mine ? board.mine : board.theirs
-    t("duels.shooting.turn_passed", count: side.passes, max: Game::DuelRules.shooting::MAX_PASSES)
+    t("duels.shooting.turn_passed", count: side.passes, max: Game::ShootingRules.max_passes)
   end
 
   def duel_plate_row(kind, word, name, owner, amount)

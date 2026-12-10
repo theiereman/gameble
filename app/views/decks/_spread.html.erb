@@ -7,7 +7,7 @@
         <div class="deck-hist__bins">
           <% range.each do |value| %>
             <span class="deck-hist__bin" hidden>
-              <span class="deck-hist__cells"><% Game::Deck::SLOTS.size.times do %><span class="deck-hist__cell"></span><% end %></span>
+              <span class="deck-hist__cells"><% Game::DeckLimits.places.times do %><span class="deck-hist__cell"></span><% end %></span>
               <span class="deck-hist__label"><%= value %></span>
             </span>
           <% end %>

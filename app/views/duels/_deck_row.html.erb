@@ -1,16 +1,16 @@
 <%# locals: (row:) %>
-<% slots = Game::Deck::REQUIRED %>
+<% slots = Game::DeckLimits.required %>
 <% stats = deck_row_stats(row.stats) %>
 <%= link_to deck_path(token: row.token), class: class_names("deck-row", "deck-row--incomplete": !row.complete?, "deck-row--over": row.over_budget) do %>
   <span class="deck-row__info">
     <span class="deck-row__head">
-      <span class="deck-row__name"><%= row.name %></span><span class="visually-hidden"><%= row.over_budget ? t("duels.decks.over_budget_spoken", cost: row.cost, budget: Game::DeckBuilder.budget, count: row.excess) : t("duels.decks.cost_spoken", cost: row.cost, budget: Game::DeckBuilder.budget) %><%= t("duels.decks.draft", count: row.count, total: slots) unless row.complete? %></span>
+      <span class="deck-row__name"><%= row.name %></span><span class="visually-hidden"><%= row.over_budget ? t("duels.decks.over_budget_spoken", cost: row.cost, budget: Game::DeckLimits.budget, count: row.excess) : t("duels.decks.cost_spoken", cost: row.cost, budget: Game::DeckLimits.budget) %><%= t("duels.decks.draft", count: row.count, total: slots) unless row.complete? %></span>
       <% unless row.over_budget %>
-        <span class="deck-row__cost" aria-hidden="true"><%= t("duels.decks.credits_html", figure: tag.b("#{row.cost} / #{Game::DeckBuilder.budget}", class: "deck-row__credits")) %></span>
+        <span class="deck-row__cost" aria-hidden="true"><%= t("duels.decks.credits_html", figure: tag.b("#{row.cost} / #{Game::DeckLimits.budget}", class: "deck-row__credits")) %></span>
       <% end %>
     </span>
     <% if row.over_budget %>
-      <span class="deck-row__note deck-row__note--over" aria-hidden="true"><%= t("duels.decks.over_budget", cost: row.cost, budget: Game::DeckBuilder.budget) %></span>
+      <span class="deck-row__note deck-row__note--over" aria-hidden="true"><%= t("duels.decks.over_budget", cost: row.cost, budget: Game::DeckLimits.budget) %></span>
       <span class="deck-row__excess" aria-hidden="true"><%= t("duels.decks.points_to_remove", count: row.excess) %></span>
     <% end %>
     <% if !row.complete? || row.made_by_game %>

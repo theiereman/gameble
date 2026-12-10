@@ -2,9 +2,9 @@ class DeckList
   Thumb = Data.define(:image_url, :attack, :defence, :rarity)
 
   Row = Data.define(:token, :name, :count, :cost, :made_by_game, :over_budget, :thumbs, :stats) do
-    def complete? = count >= Game::Deck::REQUIRED
+    def complete? = count >= Game::DeckLimits.required
 
-    def excess = [ cost - Game::DeckBuilder.budget, 0 ].max
+    def excess = [ cost - Game::DeckLimits.budget, 0 ].max
 
     def pickable? = complete? && !over_budget
   end
@@ -37,7 +37,7 @@ class DeckList
   private
     def decks = @decks ||= Game::PlayerDecks.listing(@player)
 
-    def covers(places) = places + [ nil ] * [ Game::Deck::REQUIRED - places.size, 0 ].max
+    def covers(places) = places + [ nil ] * [ Game::DeckLimits.required - places.size, 0 ].max
 
     def row(deck, views, averages)
       thumbs = covers(deck.places).map { |id| views[id]&.then { Thumb.new(image_url: it.image_url, attack: it.attack, defence: it.defence, rarity: it.rarity) } }

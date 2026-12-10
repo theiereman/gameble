@@ -35,7 +35,7 @@ class DuelRecordSystemTest < ApplicationSystemTestCase
       duel = start_duel(@lea, @hugo)
       duel.seats.update_all(status: "left")
       duel.update!(state: "finished", result:, ended_at: Time.current, challenger_score: 6, opponent_score: 4,
-        rules_version: Game::DuelRules.shooting::VERSION, challenger_life: 3, opponent_life: 3, shooter: "challenger", ending: "life")
+        rules_version: Game::ShootingRules.version, challenger_life: 3, opponent_life: 3, shooter: "challenger", ending: "life")
     end
   end
 

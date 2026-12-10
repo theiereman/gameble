@@ -22,13 +22,13 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
 
   def create_deck(name: nil, player: @player) = Game::CreateDeck.new.call(player:, name:).value!
 
-  def places(*card_season_ids) = card_season_ids.map { ref_of(it) } + [ "" ] * (Game::Deck::SLOTS.size - card_season_ids.size)
+  def places(*card_season_ids) = card_season_ids.map { ref_of(it) } + [ "" ] * (Game::DeckLimits.places - card_season_ids.size)
 
   def stored(deck) = Game::DeckCard.where(deck_id: deck.id).order(:slot).pluck(:card_season_id)
 
   def save_deck(name: "Deck", cards: [])
     deck = create_deck(name:)
-    Game::SaveDeck.new.call(player: @player, token: deck.token, name:, places: cards + [ nil ] * (Game::Deck::SLOTS.size - cards.size)).value!
+    Game::SaveDeck.new.call(player: @player, token: deck.token, name:, places: cards + [ nil ] * (Game::DeckLimits.places - cards.size)).value!
   end
 
   test "a visitor is sent to sign in, and refused a save" do
