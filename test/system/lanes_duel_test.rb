@@ -78,6 +78,11 @@ class LanesDuelTest < ApplicationSystemTestCase
     page.driver.browser.action.move_to(hand_card(index).native).click_and_hold.move_to(lane(number).native).release.perform
   end
 
+  def drag_placed_to(target)
+    card = find(".lanes-card--laid button")
+    page.driver.browser.action.move_to(card.native).click_and_hold.move_to(target.native).release.perform
+  end
+
   def focused = page.driver.browser.switch_to.active_element
 
   def assert_focus_kept = assert_not_equal("body", focused.tag_name)
@@ -97,6 +102,12 @@ class LanesDuelTest < ApplicationSystemTestCase
       drag_to_lane(3, 1)
       assert_selector ".lanes-lane[data-lane='1'] .lanes-card--laid", count: 1
       assert_selector ".lanes-player__budget", text: "BUDGET 13 / 20"
+      drag_placed_to(lane(3))
+      assert_selector ".lanes-lane[data-lane='3'] .lanes-card--laid", count: 1
+      drag_placed_to(find(".lanes-player__hand"))
+      assert_no_selector ".lanes-card--laid"
+      assert_selector ".lanes-player__budget", text: "BUDGET 0 / 20"
+      drag_to_lane(3, 1)
       drag_to_lane(2, 2)
       assert_selector ".lanes-score__notice", text: "Over budget: 7 points left this turn."
       assert_no_selector ".lanes-lane[data-lane='2'] .lanes-card--laid"

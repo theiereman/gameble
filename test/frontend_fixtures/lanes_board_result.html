@@ -93,7 +93,7 @@
 </button></span>
   </div>
     <button type="button" class="lanes-lane__tap lanes-lane__tap--theirs" tabindex="-1" aria-hidden="true" data-side="theirs" data-action="duel-lanes#tapSide"></button>
-    <button type="button" class="lanes-lane__tap lanes-lane__tap--mine" tabindex="-1" aria-hidden="true" data-side="mine" data-action="duel-lanes#tapSide"></button>
+    <button type="button" class="lanes-lane__tap lanes-lane__tap--mine" tabindex="-1" aria-hidden="true" data-side="mine" data-action="duel-lanes#tapSide pointerdown-&gt;duel-lanes#pressSide"></button>
 </div>
             <div class="lanes-lane" role="group" aria-label="Centre lane: you plus 10, Hugo 0 this turn" data-action="keydown-&gt;duel-lanes#arrows" data-duel-lanes-target="lane" data-lane="2" data-count="1" data-mine-attack="10" data-mine-defence="1" data-theirs-attack="0" data-theirs-defence="0" data-name-template="Centre lane: you %mine%, Hugo %theirs% this turn">
   <div class="lanes-lane__side lanes-lane__side--theirs" data-duel-lanes-target="side">
@@ -144,7 +144,7 @@
 </button></span>
   </div>
     <button type="button" class="lanes-lane__tap lanes-lane__tap--theirs" tabindex="-1" aria-hidden="true" data-side="theirs" data-action="duel-lanes#tapSide"></button>
-    <button type="button" class="lanes-lane__tap lanes-lane__tap--mine" tabindex="-1" aria-hidden="true" data-side="mine" data-action="duel-lanes#tapSide"></button>
+    <button type="button" class="lanes-lane__tap lanes-lane__tap--mine" tabindex="-1" aria-hidden="true" data-side="mine" data-action="duel-lanes#tapSide pointerdown-&gt;duel-lanes#pressSide"></button>
 </div>
             <div class="lanes-lane" role="group" aria-label="Right lane: you plus 10, Hugo 0 this turn" data-action="keydown-&gt;duel-lanes#arrows" data-duel-lanes-target="lane" data-lane="3" data-count="1" data-mine-attack="10" data-mine-defence="1" data-theirs-attack="0" data-theirs-defence="0" data-name-template="Right lane: you %mine%, Hugo %theirs% this turn">
   <div class="lanes-lane__side lanes-lane__side--theirs" data-duel-lanes-target="side">
@@ -195,7 +195,7 @@
 </button></span>
   </div>
     <button type="button" class="lanes-lane__tap lanes-lane__tap--theirs" tabindex="-1" aria-hidden="true" data-side="theirs" data-action="duel-lanes#tapSide"></button>
-    <button type="button" class="lanes-lane__tap lanes-lane__tap--mine" tabindex="-1" aria-hidden="true" data-side="mine" data-action="duel-lanes#tapSide"></button>
+    <button type="button" class="lanes-lane__tap lanes-lane__tap--mine" tabindex="-1" aria-hidden="true" data-side="mine" data-action="duel-lanes#tapSide pointerdown-&gt;duel-lanes#pressSide"></button>
 </div>
         </div>
       </div>
@@ -225,7 +225,7 @@
   <div class="lanes-player__pile-box">
     <p id="lanes-pile-count" class="lanes-player__pile">Draw pile empty</p>
   </div>
-  <div class="lanes-player__hand" role="toolbar" aria-label="Your hand" data-action="keydown-&gt;duel-lanes#arrows">
+  <div class="lanes-player__hand" role="toolbar" aria-label="Your hand" data-duel-lanes-target="hand" data-action="keydown-&gt;duel-lanes#arrows">
     <ul class="lanes-player__cards">
           <li class="lanes-card">
             <button type="button" class="lanes-card__button" tabindex="0" aria-label="Seed 4, ATK 10, DEF 2, cost 11" aria-disabled="true" data-duel-lanes-target="card" data-index="4" data-attack="10" data-defence="2" data-cost="11" data-title="Seed 4" data-over-budget="over budget" data-focus-key="hand:4" data-action="duel-lanes#pickCard pointerdown-&gt;duel-lanes#press">

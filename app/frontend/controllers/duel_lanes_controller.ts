@@ -6,15 +6,16 @@ import { focusArrival, restoreFocus, settleFocus } from "../lib/duel_lanes_focus
 import { awaitAnswer, fillForm } from "../lib/duel_lanes_form"
 import {
   arrowed,
+  boardOf,
   focusStop,
+  groupOf,
   laneStops,
   paint,
   readTurn,
   shownCards,
   tappedSide,
-  type LaneBoard,
 } from "../lib/duel_lanes_board"
-import { CardDrag, laneAt, pointReticle } from "../lib/duel_lanes_drag"
+import { dragFromHand, dragPlaced, type CardDrag, type DragHost } from "../lib/duel_lanes_drag"
 import { focusResult, revealResult } from "../lib/duel_lanes_result"
 import { stageReplays, type Staging } from "../lib/duel_lanes_stage_runner"
 import { holdPushedBoard, refreshShownBoard } from "../lib/duel_lanes_stream"
@@ -33,6 +34,7 @@ export default class extends Controller<HTMLElement> {
     "form",
     "field",
     "reticle",
+    "hand",
     "notice",
     "warning",
     "lead",
@@ -68,6 +70,7 @@ export default class extends Controller<HTMLElement> {
   declare readonly formTarget: HTMLFormElement
   declare readonly fieldTarget: HTMLTemplateElement
   declare readonly reticleTarget: HTMLElement
+  declare readonly handTarget: HTMLElement
   declare readonly noticeTarget: HTMLElement
   declare readonly hasNoticeTarget: boolean
   declare readonly warningTarget: HTMLElement
@@ -97,7 +100,7 @@ export default class extends Controller<HTMLElement> {
   private ready = false
 
   connect(): void {
-    this.turn = readTurn(this.board(), {
+    this.turn = readTurn(boardOf(this), {
       budget: this.budgetValue,
       spent: this.spentValue,
       mostCards: this.mostCardsValue,
@@ -115,11 +118,11 @@ export default class extends Controller<HTMLElement> {
     this.staging = stageReplays(this.element, this.replayTargets, this.tokenValue, {
       resolved: announce,
       played: () => {
-        settleFocus(this.hasRevealTarget ? this.revealTarget : null, shownCards(this.board()))
+        settleFocus(this.hasRevealTarget ? this.revealTarget : null, shownCards(boardOf(this)))
         this.showResult(true)
       },
     })
-    restoreFocus(this.element, this.tokenValue, shownCards(this.board()))
+    restoreFocus(this.element, this.tokenValue, shownCards(boardOf(this)))
     focusArrival(this.element, this.tokenValue)
     if (!this.staging) this.showResult(false)
     this.ready = true
@@ -131,7 +134,7 @@ export default class extends Controller<HTMLElement> {
     this.details = new CardDetails(sheet, {
       root: this.element,
       templates: () => this.detailsTargets,
-      shown: () => shownCards(this.board()),
+      shown: () => shownCards(boardOf(this)),
     })
     if (this.element.dataset.result === "shown") return focusResult(this.element, sheet)
     if (this.ready) this.syncDetails()
@@ -187,11 +190,13 @@ export default class extends Controller<HTMLElement> {
     if (!this.element.hasAttribute("data-staging")) this.details?.show(card)
   }
 
-  takeBack(event: Event): void {
+  takeBack(event: MouseEvent): void {
+    if (this.dragged && event.detail > 0) return
     this.withdraw(event.currentTarget as HTMLElement)
   }
 
-  tapSide(event: Event): void {
+  tapSide(event: MouseEvent): void {
+    if (this.dragged && event.detail > 0) return
     const { cards, lastLaid } = tappedSide(event.currentTarget as HTMLElement)
     if (lastLaid) return this.withdraw(lastLaid)
     if (cards.length > 0 && !this.element.hasAttribute("data-staging")) this.details?.show(cards[0], cards)
@@ -220,7 +225,7 @@ export default class extends Controller<HTMLElement> {
   }
 
   arrows(event: KeyboardEvent): void {
-    const items = this.groupOf(event.currentTarget as HTMLElement)
+    const items = groupOf(boardOf(this), event.currentTarget as HTMLElement)
     const next = arrowed(event, items)
     if (next) focusStop(next, items)
   }
@@ -236,8 +241,7 @@ export default class extends Controller<HTMLElement> {
     const index = this.draft.selected
     if (index === null) return
     event.preventDefault()
-    this.draft.selected = null
-    this.paint()
+    this.putDown()
     this.focusHandCard(index)
   }
 
@@ -254,29 +258,17 @@ export default class extends Controller<HTMLElement> {
   }
 
   press(event: PointerEvent): void {
-    const card = event.currentTarget as HTMLButtonElement
-    this.dragged = false
-    if (event.button !== 0 || this.inert(card)) return
-    this.drag?.end()
-    const drag = new CardDrag(card, event, {
-      started: () => {
-        this.say("")
-        this.draft.selected = drag.index
-      },
-      moved: (x, y) => this.dragOver(drag, x, y),
-      dropped: (x, y) => this.drop(drag.index, x, y),
-      cancelled: () => {
-        this.dragged = true
-        this.draft.selected = null
-        this.paint()
-      },
-      ended: () => {
-        this.drag = null
-        this.aimed = null
-        this.reticleTarget.hidden = true
-      },
-    })
-    this.drag = drag
+    this.lift(event.currentTarget as HTMLElement, event, dragFromHand)
+  }
+
+  pressPlaced(event: PointerEvent): void {
+    this.lift(event.currentTarget as HTMLElement, event, dragPlaced)
+  }
+
+  pressSide(event: PointerEvent): void {
+    const tap = event.currentTarget as HTMLElement
+    const { lastLaid } = tappedSide(tap)
+    if (lastLaid) this.lift(lastLaid, event, dragPlaced)
   }
 
   beforeStream(event: Event): void {
@@ -291,8 +283,7 @@ export default class extends Controller<HTMLElement> {
   // The turn clock reached 0: what is laid out goes, nothing else is played for the player.
   timeUp(): void {
     this.drag?.cancel()
-    this.draft.selected = null
-    this.paint()
+    this.putDown()
     if (this.openValue && !this.draft.sending && this.draft.layout.length > 0) this.reveal()
   }
 
@@ -305,19 +296,54 @@ export default class extends Controller<HTMLElement> {
     this.staging?.done.then(() => this.details?.sync())
   }
 
-  private dragOver(drag: CardDrag, x: number, y: number): void {
-    this.aimed = laneAt(this.laneTargets, x, y)
-    this.paint()
-    const locked = this.aimed !== null && !laneFull(this.turn, this.draft.layout, this.aimed)
-    pointReticle(this.reticleTarget, drag.card, x, y, locked)
+  private lift(card: HTMLElement, event: PointerEvent, start: typeof dragFromHand): void {
+    this.dragged = false
+    const staged = start === dragPlaced && this.element.hasAttribute("data-staging")
+    if (event.button !== 0 || staged || this.inert(card)) return
+    this.drag?.end()
+    this.drag = start(card, event, this.dragHost())
   }
 
-  private drop(index: number, x: number, y: number): void {
-    this.dragged = true
-    window.setTimeout(() => (this.dragged = false))
-    const lane = laneAt(this.laneTargets, x, y)
-    if (lane !== null && this.place(index, lane)) return
+  private dragHost(): DragHost {
+    return {
+      lanes: this.laneTargets,
+      hand: this.handTarget,
+      reticle: this.reticleTarget,
+      full: (lane) => laneFull(this.turn, this.draft.layout, lane),
+      hold: (index) => {
+        this.say("")
+        this.draft.selected = index
+      },
+      aim: (lane) => {
+        this.aimed = lane
+        this.paint()
+      },
+      place: (index, lane) => this.place(index, lane),
+      move: (index, lane) => this.move(index, lane),
+      takeBack: (card) => this.withdraw(card),
+      putDown: () => this.putDown(),
+      swallowClick: (brief) => {
+        this.dragged = true
+        if (brief) window.setTimeout(() => (this.dragged = false))
+      },
+      ended: () => {
+        this.drag = null
+        this.aimed = null
+      },
+    }
+  }
+
+  private putDown(): void {
     this.draft.selected = null
+    this.paint()
+  }
+
+  private move(index: number, lane: number): void {
+    const laid = this.draft.layout
+    if (laid.some((placed) => placed.index === index && placed.lane === lane)) return
+    this.draft.layout = laid.filter((placed) => placed.index !== index)
+    if (this.place(index, lane)) return
+    this.draft.layout = laid
     this.paint()
   }
 
@@ -354,7 +380,7 @@ export default class extends Controller<HTMLElement> {
 
   private paint(): void {
     this.element.toggleAttribute("data-sending", this.draft.sending)
-    paint(this.board(), {
+    paint(boardOf(this), {
       turn: this.turn,
       lead: this.leadValue,
       layout: this.draft.layout,
@@ -366,30 +392,8 @@ export default class extends Controller<HTMLElement> {
     })
   }
 
-  private board(): LaneBoard {
-    return {
-      side: this.sideTargets,
-      lane: this.laneTargets,
-      mine: this.mineTargets,
-      card: this.cardTargets,
-      laid: this.laidTargets,
-      targets: this.hasTargetsTarget ? this.targetsTarget : null,
-      target: this.targetTargets,
-      budget: this.hasBudgetTarget ? this.budgetTarget : null,
-      reveal: this.hasRevealTarget ? this.revealTarget : null,
-      lead: this.leadTargets,
-      trail: this.trailTargets,
-      warning: this.hasWarningTarget ? this.warningTarget : null,
-    }
-  }
-
-  private groupOf(container: HTMLElement): HTMLElement[] {
-    if (this.hasTargetsTarget && container === this.targetsTarget) return this.targetTargets
-    return this.laneTargets.includes(container) ? laneStops(container) : shownCards(this.board())
-  }
-
   private focusHandCard(index: number): void {
     const card = this.cardTargets.find((candidate) => Number(candidate.dataset.index) === index)
-    focusStop(card, shownCards(this.board()))
+    focusStop(card, shownCards(boardOf(this)))
   }
 }

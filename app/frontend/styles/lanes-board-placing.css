@@ -51,6 +51,39 @@
 .lanes-card--laid .lanes-card__button {
   outline: 3px dashed var(--color-accent);
   outline-offset: 5px;
+  touch-action: none;
+  user-select: none;
+}
+
+.lanes-lane__side--mine:has(.lanes-card--laid) ~ .lanes-lane__tap--mine {
+  touch-action: none;
+}
+
+.lanes-card__button img {
+  -webkit-user-drag: none;
+}
+
+/* ---- A placed card dragged back to the hand or to another lane, above everything it crosses ---- */
+
+.lanes-lane .is-lifted {
+  z-index: 6;
+  translate: var(--drag-x) var(--drag-y);
+}
+
+.lanes-lane:has(.is-lifted),
+.lanes-lane__side:has(.is-lifted) {
+  position: relative;
+  z-index: 6;
+}
+
+.lanes-player__hand.is-drop {
+  outline: 2px dashed var(--color-accent);
+  outline-offset: -2px;
+}
+
+.lanes-player__hand.is-aimed {
+  background: var(--color-panel-sunken);
+  outline-color: var(--color-text-max);
 }
 
 .lanes-board[data-sending] .lanes-card--laid .lanes-card__button {

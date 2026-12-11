@@ -480,6 +480,98 @@ describe("a pushed board", () => {
   })
 })
 
+describe("dragging a placed card on the server markup", () => {
+  beforeEach(() => forgetDraft("TOKEN"))
+  afterEach(stopMounted)
+
+  const boxed = (element: Element, left: number) => {
+    element.getBoundingClientRect = () => ({ left, right: left + 20, top: 0, bottom: 20 }) as DOMRect
+  }
+  const hand = () => one(".lanes-player__hand")
+  const wrapper = () => one(".lanes-card--laid")
+  const pointer = (on: EventTarget, type: string, x = 0) =>
+    on.dispatchEvent(new MouseEvent(type, { bubbles: true, button: 0, clientX: x, clientY: 10 }))
+  const dragTo = (element: Element, x: number) => {
+    pointer(element, "pointerdown")
+    pointer(window, "pointermove", x)
+  }
+
+  const laidOut = async () => {
+    await start()
+    await place(3, 2)
+    boxed(hand(), 100)
+    boxed(one('.lanes-lane[data-lane="2"]'), 200)
+    boxed(one('.lanes-lane[data-lane="3"]'), 300)
+  }
+
+  it("follows the pointer, offers the hand, and takes the card back when released on it", async () => {
+    await laidOut()
+
+    dragTo(laidCard(3), 110)
+    expect(wrapper().style.getPropertyValue("--drag-x")).toBe("110px")
+    expect(hand().classList.contains("is-drop")).toBe(true)
+    expect(hand().classList.contains("is-aimed")).toBe(true)
+    pointer(window, "pointerup", 110)
+
+    expect(laid(2)).toHaveLength(0)
+    expect(card(3).hidden).toBe(false)
+    expect(hand().classList.contains("is-drop")).toBe(false)
+    expect(budget()).toBe("BUDGET 0 / 20")
+  })
+
+  it("moves the card to the lane it is released on", async () => {
+    await laidOut()
+
+    dragTo(laidCard(3), 310)
+    expect(one('.lanes-lane[data-lane="3"]').classList.contains("is-aimed")).toBe(true)
+    pointer(window, "pointerup", 310)
+    await stimulusToBindClonedCards()
+
+    expect(laid(2)).toHaveLength(0)
+    expect(laid(3)).toHaveLength(1)
+    expect(all(".lanes-lane.is-aimed")).toHaveLength(0)
+  })
+
+  it("puts the card back when released elsewhere or on Escape, without taking it back by the click", async () => {
+    await laidOut()
+
+    dragTo(laidCard(3), 500)
+    pointer(window, "pointerup", 500)
+    click(laidCard(3))
+    expect(laid(2)).toHaveLength(1)
+    expect(wrapper().style.getPropertyValue("--drag-x")).toBe("")
+
+    await new Promise((resolve) => setTimeout(resolve))
+    dragTo(laidCard(3), 110)
+    key(document.body, "Escape")
+    pointer(window, "pointerup", 110)
+    click(laidCard(3))
+    expect(laid(2)).toHaveLength(1)
+    expect(hand().classList.contains("is-drop")).toBe(false)
+  })
+
+  it("drags the last card of a side from the tap that covers it on a phone", async () => {
+    await laidOut()
+
+    dragTo(one('.lanes-lane[data-lane="2"] .lanes-lane__tap--mine'), 110)
+    pointer(window, "pointerup", 110)
+
+    expect(laid(2)).toHaveLength(0)
+  })
+
+  it("leaves the card where it is once the turn is sent or being staged", async () => {
+    await laidOut()
+    one("#duel-board").setAttribute("data-staging", "")
+    dragTo(laidCard(3), 110)
+    expect(hand().classList.contains("is-drop")).toBe(false)
+
+    one("#duel-board").removeAttribute("data-staging")
+    click(reveal())
+    dragTo(laidCard(3), 110)
+    expect(hand().classList.contains("is-drop")).toBe(false)
+  })
+})
+
 describe("a card's details on the server markup", () => {
   beforeEach(() => forgetDraft("TOKEN"))
   afterEach(stopMounted)

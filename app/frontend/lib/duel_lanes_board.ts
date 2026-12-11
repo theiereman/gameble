@@ -32,6 +32,40 @@ export type LaneBoard = {
   warning: HTMLElement | null
 }
 
+export type BoardTargets = {
+  sideTargets: HTMLElement[]
+  laneTargets: HTMLElement[]
+  mineTargets: HTMLElement[]
+  cardTargets: HTMLButtonElement[]
+  laidTargets: HTMLTemplateElement[]
+  targetTargets: HTMLButtonElement[]
+  hasTargetsTarget: boolean
+  targetsTarget: HTMLElement
+  hasBudgetTarget: boolean
+  budgetTarget: HTMLElement
+  hasRevealTarget: boolean
+  revealTarget: HTMLButtonElement
+  leadTargets: HTMLElement[]
+  trailTargets: HTMLElement[]
+  hasWarningTarget: boolean
+  warningTarget: HTMLElement
+}
+
+export const boardOf = (targets: BoardTargets): LaneBoard => ({
+  side: targets.sideTargets,
+  lane: targets.laneTargets,
+  mine: targets.mineTargets,
+  card: targets.cardTargets,
+  laid: targets.laidTargets,
+  targets: targets.hasTargetsTarget ? targets.targetsTarget : null,
+  target: targets.targetTargets,
+  budget: targets.hasBudgetTarget ? targets.budgetTarget : null,
+  reveal: targets.hasRevealTarget ? targets.revealTarget : null,
+  lead: targets.leadTargets,
+  trail: targets.trailTargets,
+  warning: targets.hasWarningTarget ? targets.warningTarget : null,
+})
+
 export type Placing = {
   words: SignWords
   turn: Turn
@@ -82,6 +116,11 @@ export function tappedSide(tap: HTMLElement): { cards: HTMLElement[]; lastLaid: 
   const lane = tap.closest("[data-lane]")!
   const cards = laneStops(lane.querySelector<HTMLElement>(`.lanes-lane__side--${tap.dataset.side}`)!)
   return { cards, lastLaid: cards.filter((card) => card.closest(".lanes-card--laid")).at(-1) }
+}
+
+export function groupOf(board: LaneBoard, container: HTMLElement): HTMLElement[] {
+  if (board.targets && container === board.targets) return board.target
+  return board.lane.includes(container) ? laneStops(container) : shownCards(board)
 }
 
 export function focusStop(item: HTMLElement | undefined, group: HTMLElement[]): void {
@@ -144,7 +183,10 @@ function paintLaid(board: LaneBoard, { layout }: Placing): void {
     }
   }
   for (const [index, element] of laid) {
-    if (!layout.some((placed) => placed.index === index)) element.remove()
+    if (layout.some((placed) => placed.index === index && board.mine[placed.lane - 1] === element.parentElement))
+      continue
+    element.remove()
+    laid.delete(index)
   }
   for (const { index, lane } of layout) {
     if (laid.has(index)) continue

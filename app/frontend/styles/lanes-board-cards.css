@@ -17,6 +17,7 @@
 }
 
 .lanes-lane .lanes-card {
+  position: relative;
   grid-column-start: var(--lane-card-rank, auto);
 }
 

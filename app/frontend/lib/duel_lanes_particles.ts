@@ -22,7 +22,7 @@ type Particle = {
   life: number
 }
 
-const SIZES = [2, 4, 4]
+const SIZES = [4, 4, 6, 6, 8]
 const GRAVITY = 1500
 const FADE = 0.4
 const LONGEST_FRAME_S = 0.05

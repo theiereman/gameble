@@ -68,11 +68,13 @@ export class CardDrag {
   }
 }
 
+function within(element: HTMLElement, x: number, y: number): boolean {
+  const box = element.getBoundingClientRect()
+  return x >= box.left && x <= box.right && y >= box.top && y <= box.bottom
+}
+
 export function laneAt(lanes: HTMLElement[], x: number, y: number): number | null {
-  const lane = lanes.find((candidate) => {
-    const box = candidate.getBoundingClientRect()
-    return x >= box.left && x <= box.right && y >= box.top && y <= box.bottom
-  })
+  const lane = lanes.find((candidate) => within(candidate, x, y))
   return lane ? Number(lane.dataset.lane) : null
 }
 
@@ -88,4 +90,81 @@ export function pointReticle(reticle: HTMLElement, card: HTMLElement, x: number,
   style.setProperty("--angle", `${Math.atan2(y - from.y, x - from.x)}rad`)
   reticle.toggleAttribute("data-locked", locked)
   reticle.hidden = false
+}
+
+export type DragHost = {
+  lanes: HTMLElement[]
+  hand: HTMLElement
+  reticle: HTMLElement
+  full: (lane: number) => boolean
+  hold: (index: number) => void
+  aim: (lane: number | null) => void
+  place: (index: number, lane: number) => boolean
+  move: (index: number, lane: number) => void
+  takeBack: (card: HTMLElement) => void
+  putDown: () => void
+  swallowClick: (brief: boolean) => void
+  ended: () => void
+}
+
+export function dragFromHand(card: HTMLElement, event: PointerEvent, host: DragHost): CardDrag {
+  const drag: CardDrag = new CardDrag(card, event, {
+    started: () => host.hold(drag.index),
+    moved: (x, y) => {
+      const lane = laneAt(host.lanes, x, y)
+      host.aim(lane)
+      pointReticle(host.reticle, card, x, y, lane !== null && !host.full(lane))
+    },
+    dropped: (x, y) => {
+      host.swallowClick(true)
+      const lane = laneAt(host.lanes, x, y)
+      if (lane === null || !host.place(drag.index, lane)) host.putDown()
+    },
+    cancelled: () => {
+      host.swallowClick(false)
+      host.putDown()
+    },
+    ended: () => {
+      host.reticle.hidden = true
+      host.ended()
+    },
+  })
+  return drag
+}
+
+export function dragPlaced(card: HTMLElement, event: PointerEvent, host: DragHost): CardDrag {
+  const lifted = card.closest<HTMLElement>(".lanes-card--laid")!
+  const from = { x: event.clientX, y: event.clientY }
+  const aim = (lane: number | null, onHand: boolean) => {
+    for (const candidate of host.lanes) candidate.classList.toggle("is-aimed", Number(candidate.dataset.lane) === lane)
+    host.hand.classList.toggle("is-aimed", onHand)
+  }
+  const drag: CardDrag = new CardDrag(card, event, {
+    started: () => {
+      host.putDown()
+      lifted.classList.add("is-lifted")
+      host.hand.classList.add("is-drop")
+    },
+    moved: (x, y) => {
+      lifted.style.setProperty("--drag-x", `${x - from.x}px`)
+      lifted.style.setProperty("--drag-y", `${y - from.y}px`)
+      aim(laneAt(host.lanes, x, y), within(host.hand, x, y))
+    },
+    dropped: (x, y) => {
+      host.swallowClick(true)
+      if (within(host.hand, x, y)) return host.takeBack(card)
+      const lane = laneAt(host.lanes, x, y)
+      if (lane !== null) host.move(drag.index, lane)
+    },
+    cancelled: () => host.swallowClick(false),
+    ended: () => {
+      lifted.classList.remove("is-lifted")
+      lifted.style.removeProperty("--drag-x")
+      lifted.style.removeProperty("--drag-y")
+      host.hand.classList.remove("is-drop")
+      aim(null, false)
+      host.ended()
+    },
+  })
+  return drag
 }

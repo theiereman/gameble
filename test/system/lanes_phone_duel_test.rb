@@ -131,7 +131,7 @@ class LanesPhoneDuelTest < ApplicationSystemTestCase
     assert_selector "dialog[open] .lanes-player__drawn", minimum: 1
   end
 
-  test "a card laid on the phone is taken back by a tap on its side" do
+  test "a card laid on the phone is taken back by a tap on its side or a drag to the hand" do
     viewport(360, 640)
     start_practice
     answer_the_bot
@@ -140,6 +140,14 @@ class LanesPhoneDuelTest < ApplicationSystemTestCase
     assert_selector ".lanes-card--laid", count: 1
 
     find(".lanes-lane__tap--mine", match: :first).click
+
+    assert_no_selector ".lanes-card--laid"
+
+    tap(".lanes-player__hand .lanes-card__button")
+    tap(".lanes-board__target")
+    side = find(".lanes-lane__tap--mine", match: :first)
+    page.driver.browser.action.move_to(side.native).click_and_hold
+      .move_to(find(".lanes-player__hand").native).release.perform
 
     assert_no_selector ".lanes-card--laid"
   end

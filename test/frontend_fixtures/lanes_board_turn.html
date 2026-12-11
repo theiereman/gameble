@@ -184,7 +184,7 @@
 </button></span>
   </div>
     <button type="button" class="lanes-lane__tap lanes-lane__tap--theirs" tabindex="-1" aria-hidden="true" data-side="theirs" data-action="duel-lanes#tapSide"></button>
-    <button type="button" class="lanes-lane__tap lanes-lane__tap--mine" tabindex="-1" aria-hidden="true" data-side="mine" data-action="duel-lanes#tapSide"></button>
+    <button type="button" class="lanes-lane__tap lanes-lane__tap--mine" tabindex="-1" aria-hidden="true" data-side="mine" data-action="duel-lanes#tapSide pointerdown-&gt;duel-lanes#pressSide"></button>
 </div>
             <div class="lanes-lane" role="group" aria-label="Centre lane: you 0, Hugo plus 4 this turn" data-action="keydown-&gt;duel-lanes#arrows" data-duel-lanes-target="lane" data-lane="2" data-count="0" data-mine-attack="0" data-mine-defence="0" data-theirs-attack="4" data-theirs-defence="6" data-name-template="Centre lane: you %mine%, Hugo %theirs% this turn">
   <div class="lanes-lane__side lanes-lane__side--theirs" data-duel-lanes-target="side">
@@ -231,7 +231,7 @@
   <div class="lanes-lane__side lanes-lane__side--mine" data-duel-lanes-target="side mine">
   </div>
     <button type="button" class="lanes-lane__tap lanes-lane__tap--theirs" tabindex="-1" aria-hidden="true" data-side="theirs" data-action="duel-lanes#tapSide"></button>
-    <button type="button" class="lanes-lane__tap lanes-lane__tap--mine" tabindex="-1" aria-hidden="true" data-side="mine" data-action="duel-lanes#tapSide"></button>
+    <button type="button" class="lanes-lane__tap lanes-lane__tap--mine" tabindex="-1" aria-hidden="true" data-side="mine" data-action="duel-lanes#tapSide pointerdown-&gt;duel-lanes#pressSide"></button>
 </div>
             <div class="lanes-lane" role="group" aria-label="Right lane: you 0, Hugo 0 this turn" data-action="keydown-&gt;duel-lanes#arrows" data-duel-lanes-target="lane" data-lane="3" data-count="0" data-mine-attack="0" data-mine-defence="0" data-theirs-attack="0" data-theirs-defence="0" data-name-template="Right lane: you %mine%, Hugo %theirs% this turn">
   <div class="lanes-lane__side lanes-lane__side--theirs" data-duel-lanes-target="side">
@@ -241,7 +241,7 @@
   <div class="lanes-lane__side lanes-lane__side--mine" data-duel-lanes-target="side mine">
   </div>
     <button type="button" class="lanes-lane__tap lanes-lane__tap--theirs" tabindex="-1" aria-hidden="true" data-side="theirs" data-action="duel-lanes#tapSide"></button>
-    <button type="button" class="lanes-lane__tap lanes-lane__tap--mine" tabindex="-1" aria-hidden="true" data-side="mine" data-action="duel-lanes#tapSide"></button>
+    <button type="button" class="lanes-lane__tap lanes-lane__tap--mine" tabindex="-1" aria-hidden="true" data-side="mine" data-action="duel-lanes#tapSide pointerdown-&gt;duel-lanes#pressSide"></button>
 </div>
         </div>
       </div>
@@ -283,7 +283,7 @@
     <p id="lanes-pile-count" class="lanes-player__pile">DRAW PILE 1</p>
       <button type="button" class="lanes-player__pile-open" aria-labelledby="lanes-pile-count" data-card-key="pile" data-focus-key="pile" data-action="duel-lanes#showCard"></button>
   </div>
-  <div class="lanes-player__hand" role="toolbar" aria-label="Your hand" data-action="keydown-&gt;duel-lanes#arrows">
+  <div class="lanes-player__hand" role="toolbar" aria-label="Your hand" data-duel-lanes-target="hand" data-action="keydown-&gt;duel-lanes#arrows">
     <ul class="lanes-player__cards">
           <li class="lanes-card">
             <button type="button" class="lanes-card__button" tabindex="0" aria-label="Seed 3, ATK 5, DEF 4, cost 7" aria-pressed="false" data-duel-lanes-target="card" data-index="3" data-attack="5" data-defence="4" data-cost="7" data-title="Seed 3" data-over-budget="over budget" data-focus-key="hand:3" data-action="duel-lanes#pickCard pointerdown-&gt;duel-lanes#press">
@@ -324,7 +324,7 @@
 
 </button>              <template data-duel-lanes-target="laid" data-index="3">
                 <span class="lanes-card lanes-card--laid">
-                  <button type="button" class="lanes-card__button" tabindex="-1" data-index="3" data-focus-key="laid:3" data-action="duel-lanes#takeBack" aria-label="Seed 3, ATK 5, DEF 4, played this turn, Enter to take it back"><span class="duel-face">
+                  <button type="button" class="lanes-card__button" tabindex="-1" data-index="3" data-focus-key="laid:3" data-action="duel-lanes#takeBack pointerdown-&gt;duel-lanes#pressPlaced" aria-label="Seed 3, ATK 5, DEF 4, played this turn, Enter to take it back"><span class="duel-face">
   <span class="card card--grid card--rarity-common">
   <span class="card__body">
     <span class="card__band">
@@ -400,7 +400,7 @@
 
 </button>              <template data-duel-lanes-target="laid" data-index="4">
                 <span class="lanes-card lanes-card--laid">
-                  <button type="button" class="lanes-card__button" tabindex="-1" data-index="4" data-focus-key="laid:4" data-action="duel-lanes#takeBack" aria-label="Seed 4, ATK 6, DEF 4, played this turn, Enter to take it back"><span class="duel-face">
+                  <button type="button" class="lanes-card__button" tabindex="-1" data-index="4" data-focus-key="laid:4" data-action="duel-lanes#takeBack pointerdown-&gt;duel-lanes#pressPlaced" aria-label="Seed 4, ATK 6, DEF 4, played this turn, Enter to take it back"><span class="duel-face">
   <span class="card card--grid card--rarity-common">
   <span class="card__body">
     <span class="card__band">
@@ -476,7 +476,7 @@
 
 </button>              <template data-duel-lanes-target="laid" data-index="5">
                 <span class="lanes-card lanes-card--laid">
-                  <button type="button" class="lanes-card__button" tabindex="-1" data-index="5" data-focus-key="laid:5" data-action="duel-lanes#takeBack" aria-label="Seed 5, ATK 9, DEF 6, played this turn, Enter to take it back"><span class="duel-face">
+                  <button type="button" class="lanes-card__button" tabindex="-1" data-index="5" data-focus-key="laid:5" data-action="duel-lanes#takeBack pointerdown-&gt;duel-lanes#pressPlaced" aria-label="Seed 5, ATK 9, DEF 6, played this turn, Enter to take it back"><span class="duel-face">
   <span class="card card--grid card--rarity-common">
   <span class="card__body">
     <span class="card__band">
@@ -552,7 +552,7 @@
 
 </button>              <template data-duel-lanes-target="laid" data-index="6">
                 <span class="lanes-card lanes-card--laid">
-                  <button type="button" class="lanes-card__button" tabindex="-1" data-index="6" data-focus-key="laid:6" data-action="duel-lanes#takeBack" aria-label="Seed 6, ATK 1, DEF 2, played this turn, Enter to take it back"><span class="duel-face">
+                  <button type="button" class="lanes-card__button" tabindex="-1" data-index="6" data-focus-key="laid:6" data-action="duel-lanes#takeBack pointerdown-&gt;duel-lanes#pressPlaced" aria-label="Seed 6, ATK 1, DEF 2, played this turn, Enter to take it back"><span class="duel-face">
   <span class="card card--grid card--rarity-common">
   <span class="card__body">
     <span class="card__band">

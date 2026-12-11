@@ -25,6 +25,6 @@
     <% end %>
   </div>
   <% %w[theirs mine].each do |side| %>
-    <button type="button" class="lanes-lane__tap lanes-lane__tap--<%= side %>" tabindex="-1" aria-hidden="true" data-side="<%= side %>" data-action="duel-lanes#tapSide"></button>
+    <button type="button" class="lanes-lane__tap lanes-lane__tap--<%= side %>" tabindex="-1" aria-hidden="true" data-side="<%= side %>" data-action="duel-lanes#tapSide<%= " pointerdown->duel-lanes#pressSide" if side == "mine" %>"></button>
   <% end %>
 <% end %>

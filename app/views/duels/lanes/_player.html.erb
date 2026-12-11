@@ -7,7 +7,7 @@
       <button type="button" class="lanes-player__pile-open" aria-labelledby="lanes-pile-count" data-card-key="pile" data-focus-key="pile" data-action="duel-lanes#showCard"></button>
     <% end %>
   </div>
-  <div class="lanes-player__hand" role="toolbar" aria-label="<%= t(".hand") %>" data-action="keydown->duel-lanes#arrows">
+  <div class="lanes-player__hand" role="toolbar" aria-label="<%= t(".hand") %>" data-duel-lanes-target="hand" data-action="keydown->duel-lanes#arrows">
     <ul class="lanes-player__cards">
       <% first = board.hand_places.find(&:itself) %>
       <% board.hand_places.each do |face| %>
@@ -25,7 +25,7 @@
             <% unless inert %>
               <template data-duel-lanes-target="laid" data-index="<%= face.index %>">
                 <span class="lanes-card lanes-card--laid">
-                  <button type="button" class="lanes-card__button" tabindex="-1" data-index="<%= face.index %>" data-focus-key="laid:<%= face.index %>" data-action="duel-lanes#takeBack" aria-label="<%= t(".card_laid", title: face.card.title, attack: face.attack, defence: face.defence) %>"><%= render "duels/lanes/face", face: %></button>
+                  <button type="button" class="lanes-card__button" tabindex="-1" data-index="<%= face.index %>" data-focus-key="laid:<%= face.index %>" data-action="duel-lanes#takeBack pointerdown->duel-lanes#pressPlaced" aria-label="<%= t(".card_laid", title: face.card.title, attack: face.attack, defence: face.defence) %>"><%= render "duels/lanes/face", face: %></button>
                 </span>
               </template>
             <% end %>
