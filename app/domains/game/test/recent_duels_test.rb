@@ -14,6 +14,7 @@ module Game
       results = RecentDuels.call(@lea)
 
       assert_equal [ [ finished.token, :win, @hugo.id ] ], results.map { [ it.token, it.outcome, it.opponent_id ] }
+      assert_equal [ [ finished.ending.to_sym, finished.challenger_score, finished.opponent_score ] ], results.map { [ it.ending, it.score, it.opponent_score ] }
     end
   end
 end

@@ -2263,6 +2263,7 @@ en:
         draw: "Draw with %{name}"
         loss: "Loss against %{name}"
         win: "Win against %{name}"
+      spoken_forfeit_win: "Win against %{name} by forfeit"
       outcomes:
         draw: Draw
         loss: Loss

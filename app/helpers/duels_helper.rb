@@ -61,6 +61,16 @@ module DuelsHelper
     t("duels.seum.line", mine: gauge.mine, theirs: gauge.theirs, name: friend_name(friend))
   end
 
+  def duel_history_spoken(row)
+    name = duel_plain_name(row.opponent)
+    case row.ending
+    when :points then t("duels.lanes.result.spoken_points.#{row.outcome}", name:, mine: row.score, theirs: row.opponent_score)
+    when :absence
+      row.outcome == :win ? t("duels.history.spoken_forfeit_win", name:) : t("duels.history.spoken.#{row.outcome}", name:)
+    else t("duels.history.spoken.#{row.outcome}", name:)
+    end
+  end
+
   def duel_record_total(record) = record.wins + record.losses + record.draws
 
   def duel_win_rate(record)

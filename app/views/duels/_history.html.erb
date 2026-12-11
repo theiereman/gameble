@@ -11,7 +11,7 @@
               <span class="duel-history__name"><%= duel_player_name(row.opponent, supporters:) %></span>
               <span class="duel-history__stamp"><%= t("duels.history.outcomes.#{row.outcome}") %></span>
             </span>
-            <span class="visually-hidden"><%= t("duels.history.spoken.#{row.outcome}", name: duel_plain_name(row.opponent)) %></span>
+            <span class="visually-hidden"><%= duel_history_spoken(row) %></span>
             <%= chevron_icon(class: "duel-history__chevron") %>
           <% end %>
         </li>

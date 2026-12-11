@@ -1,5 +1,5 @@
 class DuelHistory
-  Row = Data.define(:token, :outcome, :opponent)
+  Row = Data.define(:token, :outcome, :opponent, :ending, :score, :opponent_score)
 
   def initialize(player)
     @player = player
@@ -12,7 +12,7 @@ class DuelHistory
       results = Game::RecentDuels.call(@player)
       opponents = Accounts::PlayersById.call(results.filter_map(&:opponent_id)).index_by(&:id)
       results.map do |result|
-        Row.new(token: result.token, outcome: result.outcome, opponent: opponents[result.opponent_id])
+        Row.new(opponent: opponents[result.opponent_id], **result.to_h.except(:opponent_id))
       end
     end
   end

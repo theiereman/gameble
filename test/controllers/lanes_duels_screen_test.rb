@@ -29,6 +29,18 @@ class LanesDuelsScreenTest < ActionDispatch::IntegrationTest
     assert_select ".duel-agenda", false
   end
 
+  test "a finished lanes duel is named with its score, or as a forfeit won" do
+    @hugo.update!(persona_name: "Hugo")
+    scored = end_duel(duel_of(:lanes))
+    scored.update_columns(challenger_score: 31, opponent_score: 24)
+    end_by_absence(duel_of(:lanes))
+
+    get duels_path(locale: :en)
+
+    assert_equal [ "Win against Hugo by forfeit", "Win against Hugo on points, 31 to 24" ],
+      css_select(".duel-history__row .visually-hidden").map(&:text)
+  end
+
   test "the challenge sheet says in one line how to play without the live clock" do
     %i[fr en].each do |locale|
       get duels_path(locale:)

@@ -5330,6 +5330,7 @@ fr:
         draw: "Égalité avec %{name}"
         loss: "Défaite contre %{name}"
         win: "Victoire contre %{name}"
+      spoken_forfeit_win: "Victoire contre %{name} par abandon"
       outcomes:
         win: "Victoire"
         loss: "Défaite"
