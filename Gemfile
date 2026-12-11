@@ -45,7 +45,7 @@ gem "stimulus-rails", "~> 1.3.4"
 gem "packs-rails", "~> 0.1.1"
 
 # Refuse migrations that would block the database [https://github.com/ankane/strong_migrations]
-gem "strong_migrations", "~> 2.8.0"
+gem "strong_migrations", "~> 3.0.0"
 
 # Write every state change as an operation returning Success or Failure [https://github.com/dry-rb/dry-operation]
 gem "dry-operation", "~> 1.2.0"
