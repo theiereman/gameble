@@ -58,6 +58,18 @@ class DeckEditorTest < ApplicationSystemTestCase
     assert_equal @cards.first(4), stored.sort
   end
 
+  test "offering a card writes under the places without pushing the collection down" do
+    open_editor
+    assert_selector ".deck-entry__button", count: 10
+    top = -> { evaluate_script("document.querySelector('.deck-collection').getBoundingClientRect().top + scrollY") }
+    before = top.call
+
+    entry(@cards.first).hover
+    assert_selector ".deck-place__outcome", text: /already/i, minimum: 1
+
+    assert_equal before, top.call
+  end
+
   test "no place is numbered or marked and nothing moves a card among the others" do
     open_editor
     place_of(@cards.first).click
