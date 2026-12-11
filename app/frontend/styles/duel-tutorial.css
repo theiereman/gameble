@@ -1,0 +1,80 @@
+/* ---- The lanes duel tutorial, in a sheet: a step's video, its captions, the progress and the way on. ---- */
+
+.duel-tutorial {
+  display: flex;
+  flex-direction: column;
+}
+
+.duel-tutorial__title {
+  margin: 0 0 var(--space-3);
+  color: var(--color-text-max);
+  font: var(--font-showcase-name);
+  letter-spacing: var(--tracking-showcase-name);
+  text-align: center;
+  text-transform: uppercase;
+}
+
+/* One box for every step, whatever its video's shape: the buttons below do not move from step to step. */
+.duel-tutorial__video {
+  display: block;
+  width: 100%;
+  height: clamp(200px, 30dvh, 440px);
+  background: var(--color-panel-sunken);
+  object-fit: contain;
+}
+
+@media (min-width: 720px) {
+  .duel-tutorial__video {
+    height: min(46dvh, 440px);
+  }
+}
+
+.duel-tutorial__captions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: var(--space-4) 0 0;
+  padding-left: var(--space-5);
+  color: var(--color-text);
+  font: var(--font-body);
+}
+
+/* The way on stays in reach when a phone's sheet has to scroll. */
+.duel-tutorial__foot {
+  position: sticky;
+  bottom: 0;
+  margin-top: var(--space-4);
+  background: var(--color-panel);
+}
+
+.duel-tutorial__dots {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-4);
+  padding-top: var(--space-2);
+}
+
+.duel-tutorial__dot {
+  width: var(--space-3);
+  height: var(--space-3);
+  background: var(--color-line);
+}
+
+.duel-tutorial__dot[data-current] {
+  background: var(--color-accent);
+}
+
+.duel-tutorial__actions {
+  display: flex;
+  gap: var(--space-4);
+}
+
+/* The button's own display would otherwise show it. */
+.duel-tutorial__actions [hidden] {
+  display: none;
+}
+
+.duel-tutorial__actions .duel-tutorial__next {
+  flex: 1;
+}

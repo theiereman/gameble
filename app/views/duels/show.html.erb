@@ -13,6 +13,7 @@
         <%= render "duels/challenge_friend", sheet: @challenge, waiting: @waiting %>
         <%= render "duels/practice", sheet: @challenge %>
         <%= render "duels/decks_link", decks: @decks %>
+        <%= render "duels/tutorial" %>
       </div>
       <%= render "duels/waiting", agenda: @agenda %>
       <%= render "duels/online", sheet: @challenge if @challenge.ready? %>

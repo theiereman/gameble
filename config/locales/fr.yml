@@ -5458,6 +5458,41 @@ fr:
       result_margin: ", départagée à l'écart de %{margin} points de centile"
       decided_on_margin: "Départagé à l'écart : %{margin} points de centile"
       ended: "Ce défi est terminé."
+    tutorial:
+      back: RETOUR
+      button: COMMENT JOUER
+      next: J'AI COMPRIS
+      step: "Étape %{number} sur %{total}"
+      steps:
+        deck:
+          budget: "Leurs coûts font %{deck_budget} points au plus."
+          once: "Chaque jeu une seule fois."
+          size: "Un deck contient %{min} à %{max} cartes."
+          title: Composez votre deck
+        place:
+          budget: "Jusqu'à %{most} cartes par tour, dans son budget : %{budgets}."
+          lane: "Une colonne reçoit %{places} de vos cartes, qui y restent."
+          secret: "Chacun pose en secret, depuis une main de %{hand} cartes."
+          title: Posez sur les colonnes
+        reveal:
+          order: "Les cartes sont révélées en même temps, colonne par colonne."
+          score: "Dans chaque colonne, votre ATQ qui dépasse la DEF d'en face marque des points."
+          stay: "Les cartes qui restent frappent à nouveau à chaque tour."
+          title: Révélation
+        stats:
+          cost: "Le coût, en haut à droite, monte avec l'ATQ et la DEF."
+          defence: "La DEF bloque. En colonne, elle compte ×%{weight}."
+          values: "L'ATQ est la force de frappe de la carte."
+          title: Lire une carte
+        wear:
+          block: "Une carte perd autant de DEF qu'elle en bloque, pour de bon."
+          out: "À 0 de DEF, la carte sort du duel."
+          share: "Les cartes d'une même colonne se partagent les coups."
+          title: Usure
+        win:
+          empty: "Attention : ne rien poser %{empty} tours de suite fait perdre un duel en direct."
+          points: "Après %{turns} tours, le meilleur score gagne. À égalité, match nul."
+          title: Gagner
     without_clock: "Pour jouer sans chrono : le duel différé ou l'entraînement contre le bot."
   exchanges:
     tabs:

@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# Usage: script/duel_tutorial/record [scene ...]
+# Records the duel tutorial videos (app/frontend/images/tutorial/) from the real UI. Needs Postgres (docker compose),
+# a seeded development database to copy (SOURCE_DB, default gameble_development: its "Dev Player" owns the decks
+# the game-deck seeds build), chromium, ffmpeg and a network for the card art. The copies are dropped at the end.
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+
+source_db=${SOURCE_DB:-gameble_development}
+container=${POSTGRES_CONTAINER:-gameble-postgres-1}
+port=${RECORD_PORT:-3200}
+copies=("$source_db:gameble_tutorial_rec" "${source_db}_queue:gameble_tutorial_rec_queue" "${source_db}_cable:gameble_tutorial_rec_cable")
+url=postgres://postgres:postgres@localhost:5433
+export DATABASE_URL=$url/gameble_tutorial_rec QUEUE_DATABASE_URL=$url/gameble_tutorial_rec_queue CABLE_DATABASE_URL=$url/gameble_tutorial_rec_cable
+
+cleanup() {
+  [[ -n ${server:-} ]] && kill "$server" 2>/dev/null && wait "$server" 2>/dev/null || true
+  for pair in "${copies[@]}"; do docker exec "$container" dropdb -U postgres --force --if-exists "${pair#*:}"; done
+}
+trap cleanup EXIT
+
+for pair in "${copies[@]}"; do
+  docker exec "$container" sh -c "dropdb -U postgres --force --if-exists ${pair#*:} && createdb -U postgres ${pair#*:} && pg_dump -U postgres ${pair%:*} | psql -q -U postgres ${pair#*:} >/dev/null"
+done
+
+bundle exec puma -p "$port" >log/duel_tutorial.log 2>&1 &
+server=$!
+until curl -so /dev/null "http://localhost:$port/up"; do sleep 1; done
+
+BASE_URL="http://localhost:$port" node script/duel_tutorial/record.mjs "$@"

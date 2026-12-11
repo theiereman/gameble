@@ -26,6 +26,7 @@ ignore_unused:
   - "back_office.duels.show.styles.bands.*"
   - "back_office.duels.show.styles.captions.*"
   - "decks.game.*"
+  - "duels.tutorial.steps.*"
   - "decks.editor.filters.{min,max}"
   - "charts.*.words.*"
   - "errors.*"

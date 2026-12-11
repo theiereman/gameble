@@ -1,0 +1,36 @@
+<% steps = duel_tutorial_steps %>
+<div class="duel-tutorial" data-controller="tutorial" data-tutorial-bottom-sheet-outlet="#duel-tutorial" data-action="close->tutorial#stop:capture">
+  <%= tag.a(t("duels.tutorial.button"), **bottom_sheet_opener("duel-tutorial").deep_merge(
+        class: "button button--quiet duel-tutorial__opener", data: { tutorial_target: "opener", action: "tutorial#restart" })) %>
+  <%= render BottomSheetComponent.new(id: "duel-tutorial", title: t("duels.tutorial.button")) do %>
+    <div class="duel-tutorial__steps" aria-live="polite">
+      <% steps.each.with_index(1) do |step, number| %>
+        <%= tag.section class: "duel-tutorial__step", hidden: number > 1, data: { tutorial_target: "step" } do %>
+          <h3 class="duel-tutorial__title">
+            <span class="visually-hidden"><%= t("duels.tutorial.step", number:, total: steps.size) %></span>
+            <%= step.title %>
+          </h3>
+          <%= tag.video class: "duel-tutorial__video", muted: true, loop: true, playsinline: true, preload: "none",
+                aria: { label: step.title },
+                data: { src: duel_tutorial_media(step.scene, "mp4"), poster: duel_tutorial_media(step.scene, "jpg") } %>
+          <ul class="duel-tutorial__captions">
+            <% step.captions.each do |caption| %>
+              <li><%= caption %></li>
+            <% end %>
+          </ul>
+        <% end %>
+      <% end %>
+    </div>
+    <div class="duel-tutorial__foot">
+      <p class="duel-tutorial__dots" aria-hidden="true">
+        <% steps.size.times do |index| %>
+          <%= tag.span class: "duel-tutorial__dot", data: { tutorial_target: "dot", current: (true if index.zero?) } %>
+        <% end %>
+      </p>
+      <div class="duel-tutorial__actions">
+        <%= render ButtonComponent.new(variant: :secondary, hidden: true, data: { tutorial_target: "back", action: "tutorial#back" }) do %><%= t("duels.tutorial.back") %><% end %>
+        <%= render ButtonComponent.new(class: "duel-tutorial__next", data: { tutorial_target: "next", action: "tutorial#next" }) do %><%= t("duels.tutorial.next") %><% end %>
+      </div>
+    </div>
+  <% end %>
+</div>
