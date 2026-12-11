@@ -50,7 +50,7 @@ export function reloadOnChange(field: { type: string; name: string }): Reload {
   if (field.type === "checkbox") return "grid"
   if (field.type === "radio" && field.name === SET_KIND_FIELD) return "sets"
   if (field.type === "radio" && field.name === SORT_FIELD) return "grid"
-  if (PRICE_BOUNDS.includes(field.name)) return "grid"
+  if (PRICE_BOUNDS.includes(field.name) || field.type === "number") return "grid"
   return "none"
 }
 

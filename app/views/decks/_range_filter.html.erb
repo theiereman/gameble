@@ -1,0 +1,12 @@
+<%# locals: (stat:, filters:) %>
+<fieldset class="filters__group">
+  <legend class="filters__legend kicker"><%= t("decks.editor.spread.#{stat}") %></legend>
+  <div class="price-filter__fields">
+    <% %w[min max].each do |bound| %>
+      <label class="price-filter__field">
+        <span class="price-filter__label"><%= t("decks.editor.filters.#{bound}") %></span>
+        <%= number_field_tag "#{bound}_#{stat}", filters.bound("#{bound}_#{stat}"), min: 0, inputmode: "numeric", id: nil, class: "filters__search-field price-filter__input" %>
+      </label>
+    <% end %>
+  </div>
+</fieldset>

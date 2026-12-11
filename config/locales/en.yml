@@ -1980,6 +1980,13 @@ en:
       sort_defence_asc: Defence, low first
       sort_cost_desc: Cost, high first
       sort_cost_asc: Cost, low first
+      filters:
+        fits: Fits the budget
+        stats: Values
+        stats_title: Attack, defence, cost
+        min: Minimum
+        max: Maximum
+        empty: No card matches these filters.
       delete: Delete the deck
       delete_dialog:
         cancel: Cancel

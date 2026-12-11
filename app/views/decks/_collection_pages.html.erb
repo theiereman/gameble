@@ -1,3 +1,3 @@
-<%# locals: (page:, number:, sort:, dir:) %>
+<%# locals: (page:, number:, sort:, dir:, filters:) %>
 <%= render "layouts/list_more", id: "deck-collection-pages", label: t("decks.editor.pages_label"),
-      href: (deck_collection_path(sort:, dir:, page: number + 1) if page.more) %>
+      href: (deck_collection_path(sort:, dir:, page: number + 1, **filters.to_params) if page.more) %>

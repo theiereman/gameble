@@ -16,6 +16,7 @@ import {
   type Rules,
 } from "../lib/deck_editor"
 import { entryName, outcomeWords } from "../lib/deck_words"
+import { creditsFor, followCredits, keepsSelection } from "../lib/deck_filters"
 import { DeckSheet } from "../lib/deck_sheet"
 import { DeckSortable } from "../lib/deck_sortable"
 import {
@@ -52,6 +53,7 @@ export default class extends Controller<HTMLElement> {
     "placeActions",
     "entryActions",
     "dock",
+    "credits",
   ]
   static values = { rules: Object, strings: Object, unsaved: Boolean }
 
@@ -69,6 +71,7 @@ export default class extends Controller<HTMLElement> {
   declare readonly placeActionsTarget: HTMLTemplateElement
   declare readonly entryActionsTarget: HTMLTemplateElement
   declare readonly dockTarget: HTMLElement
+  declare readonly creditsTarget: HTMLInputElement
   declare readonly rulesValue: Rules
   declare readonly stringsValue: Strings
   declare readonly unsavedValue: boolean
@@ -146,7 +149,7 @@ export default class extends Controller<HTMLElement> {
     const host = this.actions.host
     if (!host || !target.isConnected) return
     if (host.contains(target) || this.dockTarget.contains(target)) return
-    if (target instanceof Element && target.closest(".deck-place, .deck-entry__button")) return
+    if (keepsSelection(target)) return
     this.select(null)
   }
 
@@ -319,6 +322,7 @@ export default class extends Controller<HTMLElement> {
       t(this.stringsValue.overBudget ?? "", { count: pointsOver(this.formation, rules), budget: rules.budget }),
     )
     writeText(this.statusTarget, this.message)
+    followCredits(this.creditsTarget, creditsFor(this.formation, rules, replacing))
     this.renderSelection()
     this.entryTargets.forEach((entry) => this.restyleEntry(entry))
   }

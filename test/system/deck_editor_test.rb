@@ -190,6 +190,20 @@ class DeckEditorTest < ApplicationSystemTestCase
     assert_selector ".deck-formation__count", text: "8 cards · 8 to 12"
   end
 
+  test "the budget filter follows the deck, and the added card keeps the focus through the reload" do
+    store(@cards.first(7))
+    give_duel_values(@cards[7..8], attack: 9, defence: 5)
+    open_editor
+    find(".filter-chip", text: /fits the budget/i).click
+    assert_selector "#collection-results[complete]"
+
+    entry(@cards[9]).click
+    within(selected) { click_on "Add" }
+    assert_selector "#collection-results-status", text: "8 cards", visible: :all
+    assert_selector ".deck-entry__button[data-ref='#{ref_of(@cards[9])}']:focus"
+    assert_equal @cards.first(7), stored
+  end
+
   test "leaving with unsaved changes asks first, and leaving anyway keeps the deck as it was" do
     open_editor
     fill_in "Deck name", with: "Brouillon"

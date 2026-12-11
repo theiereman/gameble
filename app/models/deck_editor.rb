@@ -32,14 +32,14 @@ class DeckEditor
 
   def collection_size = candidates.size
 
-  def page(number, sort:, dir:)
-    sorted = sorted(sort, dir)
+  def page(number, sort:, dir:, filters: DeckFilters.new)
+    sorted = sorted(filters.call(candidates), sort, dir)
     slice = sorted.slice((number - 1) * PAGE_SIZE, PAGE_SIZE) || []
     entries = entries_of(slice.map(&:card_season_id))
-    Page.new(entries: slice.map { entries[it.card_season_id] }, more: sorted.size > number * PAGE_SIZE)
+    Page.new(entries: slice.map { entries[it.card_season_id] }, more: sorted.size > number * PAGE_SIZE, count: sorted.size)
   end
 
-  Page = Data.define(:entries, :more)
+  Page = Data.define(:entries, :more, :count)
 
   private
     def candidates = @candidates ||= Game::OwnedCandidates.call(@player)
@@ -53,10 +53,10 @@ class DeckEditor
       end
     end
 
-    def sorted(sort, dir)
+    def sorted(cards, sort, dir)
       sort = "attack" unless SORTS.include?(sort)
       sign = dir == "asc" ? 1 : -1
-      candidates.sort_by { [ sign * (sort == "cost" ? it.cost : it.public_send(sort)), it.card_season_id ] }
+      cards.sort_by { [ sign * (sort == "cost" ? it.cost : it.public_send(sort)), it.card_season_id ] }
     end
 
     def entries_of(card_season_ids)

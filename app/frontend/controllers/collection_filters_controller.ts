@@ -141,9 +141,10 @@ export default class extends Controller<HTMLFormElement> {
   private chipGroup(group: HTMLElement): ChipGroup {
     const name = group.dataset.group ?? ""
     if (name === PRICE_GROUP) return this.priceChips(group)
-    const checked = this.boxes(group)
-      .filter((b) => b.checked)
-      .map((b) => b.value)
+    const numbers = Array.from(group.querySelectorAll<HTMLInputElement>('input[type="number"]'))
+    const checked = [...this.boxes(group).filter((b) => b.checked), ...numbers.filter((n) => n.value !== "")].map(
+      (field) => field.value,
+    )
     return name === "state" ? { name, checked, fallback: group.dataset.default ?? ALL_STATE } : { name, checked }
   }
 

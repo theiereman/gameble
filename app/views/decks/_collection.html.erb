@@ -1,15 +1,25 @@
-<%# locals: (editor:, page:, number:, sort:, dir:) %>
+<%# locals: (editor:, page:, number:, sort:, dir:, filters:) %>
 <%= turbo_frame_tag "collection-results", class: "deck-collection__page", data: { controller: "next-page", action: "focusout->next-page#focusLeft" } do %>
-  <p id="collection-results-status" class="visually-hidden" role="status"><%= t("library.grid.result", count: editor.collection_size) %></p>
+  <p id="collection-results-status" class="visually-hidden" role="status"><%= t("library.grid.result", count: page.count) %></p>
   <div class="deck-collection__head">
-    <h2 id="deck-collection-heading" class="deck-collection__heading kicker"><%= t("decks.editor.collection") %> · <%= editor.collection_size %></h2>
-    <%= render "decks/sorts", sort:, dir: %>
+    <h2 id="deck-collection-heading" class="deck-collection__heading kicker"><%= t("decks.editor.collection") %> · <%= page.count %></h2>
+    <%= render "decks/sorts", sort:, dir:, filters: %>
+    <%= hidden_field_tag :sort, sort, id: nil, form: "deck-filters" %>
+    <%= hidden_field_tag :dir, dir, id: nil, form: "deck-filters" %>
   </div>
-  <% if page.entries.empty? %>
+  <% if editor.collection_size.zero? %>
     <p class="deck-collection__empty"><%= t("decks.editor.empty_collection") %></p>
+  <% elsif page.count.zero? %>
+    <div class="deck-collection__none">
+      <%= render EmptyStateComponent.new(line: t("decks.editor.filters.empty")) do |empty| %>
+        <% empty.with_action do %>
+          <span data-action="click->deck-filters#clear"><%= render(ButtonComponent.new(variant: :secondary)) { t("library.filters.clear") } %></span>
+        <% end %>
+      <% end %>
+    </div>
   <% end %>
   <ul id="deck-collection-entries" class="deck-collection__list" data-deck-editor-target="collectionList">
     <%= render partial: "decks/entry", collection: page.entries, as: :entry, locals: { first: number == 1 } %>
   </ul>
-  <%= render "decks/collection_pages", page:, number:, sort:, dir: %>
+  <%= render "decks/collection_pages", page:, number:, sort:, dir:, filters: %>
 <% end %>

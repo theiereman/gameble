@@ -66,7 +66,6 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
     assert_select ".deck-editor__tag[hidden]", 1
     assert_select "#delete-deck", 1
     assert_select "turbo-frame#collection-results:not([src]) .deck-entry__button", 2
-    assert_select "form[role=search]", 0
     assert_select "meta[name=turbo-cache-control][content=no-cache]"
     assert_select "[style]", 0
     assert_no_match(/data-[a-z-]*id="\d+"/, response.body)
@@ -112,6 +111,51 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
     assert_equal 1, collection_refs.size
     assert_select "turbo-stream[action=append][target=deck-collection-entries]", 1
     assert_select "turbo-stream[action=replace][target=deck-collection-pages] template nav#deck-collection-pages[hidden]", 1
+  end
+
+  test "the collection is narrowed by rarity, value ranges and the credits left, over every page" do
+    cards = ranked_cards(@player, DeckEditor::PAGE_SIZE + 3)
+    give_duel_values(cards.last(2), attack: 9, defence: 5)
+    Catalog::CardSeason.where(id: cards).update_all(rarity: "common")
+    Catalog::CardSeason.where(id: [ cards.first, cards.last ]).update_all(rarity: "epic")
+    sign_in(@player)
+
+    get deck_collection_path(locale: :en, rarity: [ "epic" ], sort: "cost"), headers: FRAME
+    assert_equal [ ref_of(cards.last), ref_of(cards.first) ], collection_refs
+    assert_select "#collection-results-status", "2 cards shown."
+
+    get deck_collection_path(locale: :en, min_attack: "9", max_defence: "5", min_cost: "", max_cost: "nope"), headers: FRAME
+    assert_equal cards.last(2).map { ref_of(it) }.sort, collection_refs.sort
+
+    get deck_collection_path(locale: :en, fits: "1", credits: "9"), headers: FRAME
+    assert_equal DeckEditor::PAGE_SIZE, collection_refs.size
+    assert_select "#deck-collection-pages a[rel=next][href=?]",
+      deck_collection_path(locale: :en, sort: "attack", dir: "desc", page: 2, fits: "1", credits: 9)
+    assert_select ".sort__option[href=?]", deck_collection_path(locale: :en, sort: "cost", dir: "asc", fits: "1", credits: 9)
+    assert_select "input[type=hidden][form=deck-filters][name=sort][value=attack]"
+
+    get deck_collection_path(locale: :en, fits: "1", credits: "9", page: 2), as: :turbo_stream
+    assert_equal 1, collection_refs.size
+
+    get deck_collection_path(locale: :fr, min_cost: "99"), headers: FRAME
+    assert_empty collection_refs
+    assert_select ".empty-state, .deck-collection__none", text: /Aucune carte ne correspond à ces filtres/
+    assert_select "#collection-results-status", "Aucune carte affichée."
+  end
+
+  test "the editor draws its filters with the credits left, outside the save form" do
+    cards = ranked_cards(@player, 2)
+    deck = save_deck(cards: [ cards.first ])
+    sign_in(@player)
+
+    get deck_path(locale: :en, token: deck.token)
+
+    assert_select "form#deck-filters[role=search][action=?]", deck_collection_path(locale: :en)
+    assert_select "form#deck-filters input[name=credits][value='76']"
+    assert_select "form#deck-filters input[name='rarity[]']", 5
+    assert_select "form#deck-filters input[type=number]", 6
+    assert_select "form.deck-save form", 0
+    assert_select "[style]", 0
   end
 
   test "an edition with no duel values never enters the collection" do

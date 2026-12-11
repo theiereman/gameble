@@ -1,4 +1,4 @@
 <%= turbo_stream.append "deck-collection-entries" do %>
   <%= render partial: "decks/entry", collection: @page.entries, as: :entry %>
 <% end %>
-<%= turbo_stream.replace "deck-collection-pages", partial: "decks/collection_pages", locals: { page: @page, number: @number, sort: @sort, dir: @dir } %>
+<%= turbo_stream.replace "deck-collection-pages", partial: "decks/collection_pages", locals: { page: @page, number: @number, sort: @sort, dir: @dir, filters: @filters } %>

@@ -4947,6 +4947,13 @@ fr:
       sort_defence_asc: "Défense, faible d'abord"
       sort_cost_desc: "Coût, élevé d'abord"
       sort_cost_asc: "Coût, faible d'abord"
+      filters:
+        fits: Dans le budget
+        stats: Valeurs
+        stats_title: Attaque, défense, coût
+        min: Minimum
+        max: Maximum
+        empty: Aucune carte ne correspond à ces filtres.
       delete: "Supprimer le deck"
       delete_dialog:
         text: "Les cartes restent dans votre collection."

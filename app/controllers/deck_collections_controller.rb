@@ -7,6 +7,7 @@ class DeckCollectionsController < ApplicationController
     @sort = DeckEditor::SORTS.include?(params[:sort]) ? params[:sort] : DeckEditor::SORTS.first
     @dir = DeckEditor::DIRECTIONS.include?(params[:dir]) ? params[:dir] : DeckEditor::DIRECTIONS.first
     @number = [ params[:page].to_i, 1 ].max
-    @page = @editor.page(@number, sort: @sort, dir: @dir)
+    @filters = DeckFilters.new(params)
+    @page = @editor.page(@number, sort: @sort, dir: @dir, filters: @filters)
   end
 end
