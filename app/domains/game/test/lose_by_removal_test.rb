@@ -1,28 +1,30 @@
 require "test_helper"
-require "support/shooting_duels"
+require_relative "support/shooting_duels"
+require "support/live_duels"
 
 class Game::LoseByRemovalTest < ActiveSupport::TestCase
+  include LiveDuels
   include ShootingDuels
 
   setup do
     @lea = accounts_players(:player)
     @hugo = accounts_players(:moderator)
-    shooting_deck(@lea)
-    shooting_deck(@hugo)
+    deck_of(@lea, values: Array.new(8) { [ 5, 3 ] })
+    deck_of(@hugo, values: Array.new(8) { [ 5, 3 ] })
   end
 
   def seated_duel(state:, mode:)
     return challenge if state == "challenged"
 
     duel = start_practice(@lea)
-    duel.update!(mode:, shot_days: (2 if mode == "deferred"), move_deadline_at: 1.hour.from_now)
+    duel.update!(mode:, turn_days: (2 if mode == "deferred"), move_deadline_at: 1.hour.from_now)
     duel.seats.find_by!(role: "challenger").update!(mode:)
     duel.seats.find_by!(role: "opponent").update!(player_id: @hugo.id, mode:)
     duel
   end
 
   def challenge
-    duel = Game::Duel.create!(state: "challenged", rules_version: Game::DuelRules.shooting::VERSION, mode: "live", move_number: 0, move_deadline_at: 60.seconds.from_now)
+    duel = Game::Duel.create!(state: "challenged", rules_version: Game::DuelRules.current, mode: "live", move_number: 0, move_deadline_at: 60.seconds.from_now)
     Game::DuelSeat.create!(duel:, role: "challenger", player_id: @lea.id, status: "seated", mode: "live")
     Game::DuelSeat.create!(duel:, role: "opponent", player_id: @hugo.id, status: "invited", mode: "live")
     duel
@@ -67,6 +69,14 @@ class Game::LoseByRemovalTest < ActiveSupport::TestCase
 
     assert_equal [ nil, @hugo.id ], duel.seats.order(:role).pluck(:player_id)
     assert_equal "removed", duel.reload.ending
+  end
+
+  test "an open version-2 duel is cancelled with no result" do
+    duel = as_shooting(seated_duel(state: "active", mode: "live"))
+
+    assert Game::ReleasePlayer.new.call(player: @lea).success?
+
+    assert_equal [ "cancelled", nil ], duel.reload.then { [ it.state, it.result ] }
   end
 
   test "banning a player through the handler ends their duel" do

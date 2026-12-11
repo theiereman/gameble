@@ -41,21 +41,17 @@ class Game::DuelKindsTest < ActiveSupport::TestCase
     seats(started).each { assert_instance_of Game::LanesDuelView, Game::DuelView.for(started, it, locale: :en) }
   end
 
-  test "a live lanes challenge waits on both players as a shooting one does" do
-    %i[shooting lanes].each do |kind|
-      duel = challenge_of(kind)
+  test "a live lanes challenge waits on both players" do
+    duel = challenge_of(:lanes)
 
-      assert_equal [ duel.id, duel.id ], [ Game::PendingChallenge.received(@hugo)&.id, Game::PendingChallenge.sent(@lea)&.id ], kind
-      end_duel(duel)
-    end
+    assert_equal [ duel.id, duel.id ], [ Game::PendingChallenge.received(@hugo)&.id, Game::PendingChallenge.sent(@lea)&.id ]
   end
 
-  test "a deferred lanes duel is listed and counted beside a shooting one" do
-    shooting = duel_of(:shooting, deferred: true)
+  test "a deferred lanes duel is listed and counted for each seat" do
     lanes = duel_of(:lanes, deferred: true)
 
-    [ @lea, @hugo ].each { assert_equal [ shooting.id, lanes.id ].sort, Game::DeferredDuels.for(it).map(&:id).sort }
-    assert_equal 3, [ @lea, @hugo ].sum { Game::DuelInProgress.badge(it) }
+    [ @lea, @hugo ].each { assert_equal [ lanes.id ], Game::DeferredDuels.for(it).map(&:id) }
+    assert_equal 2, [ @lea, @hugo ].sum { Game::DuelInProgress.badge(it) }
   end
 
   test "a live lanes duel in progress still counts on the tab" do
@@ -81,7 +77,7 @@ class Game::DuelKindsTest < ActiveSupport::TestCase
     export = Game::ExportOf.call(@lea)
 
     assert_equal [ 1, 2, 3 ], export.duels.map(&:rules_version).sort
-    assert_equal [ :lanes ], export.ongoing_duels.map(&:kind)
+    assert_equal 1, export.ongoing_duels.size
   end
 
   { shooting: false, lanes: true }.each do |kind, lanes|
@@ -92,8 +88,8 @@ class Game::DuelKindsTest < ActiveSupport::TestCase
       hold(@hugo, theirs, 5)
       go_offline(@lea)
       trade = Game::ProposeTrade.new.call(player: @hugo, recipient: @lea, offer: { theirs => 1 }, request: { mine => 1 }).value!
-      challenging = -> { Game::ChallengeFromTrade.new.call(player: @lea, trade_id: trade.id, days: 3).value! }
-      kind == :shooting ? under_shooting_rules(&challenging) : challenging.call
+      duel = Game::ChallengeFromTrade.new.call(player: @lea, trade_id: trade.id, days: 3).value!
+      as_shooting(duel) if kind == :shooting
 
       row = Game::TradeDuels.for(@hugo, [ trade ]).fetch(trade.id)
 

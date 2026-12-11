@@ -38,7 +38,7 @@ module Game
           turns.flat_map(&:card_season_ids) + stakes.map(&:card_season_id)
       end
     end
-    OngoingDuel = Data.define(:kind, :view, :cards, :stakes) do
+    OngoingDuel = Data.define(:view, :cards, :stakes) do
       def card_season_ids = cards.values + stakes.map(&:card_season_id)
     end
 
@@ -208,31 +208,22 @@ module Game
     end
 
     def self.ongoing_duels(player)
-      versions = [ DuelRules.shooting, DuelRules.of_kind(:lanes) ].map { it::VERSION }
-      seats = DuelSeat.where(player_id: player.id).joins(:duel).where(game_duels: { state: "active", rules_version: versions })
-        .where.not(game_duels: { mode: "practice" }).includes(duel: [ :seats, :shots, :placements, :stakes ]).order("game_duels.started_at", :id)
-      seats.map { |seat| seat.duel.lanes? ? ongoing_lanes_duel(seat) : ongoing_duel(seat) }
+      seats = DuelSeat.where(player_id: player.id).joins(:duel).where(game_duels: { state: "active", rules_version: DuelRules.of_kind(:lanes)::VERSION })
+        .where.not(game_duels: { mode: "practice" }).includes(duel: [ :seats, :placements, :stakes ]).order("game_duels.started_at", :id)
+      seats.map { ongoing_duel(it) }
     end
 
-    def self.ongoing_lanes_duel(seat)
+    def self.ongoing_duel(seat)
       duel = seat.duel
       view = LanesDuelView.for(duel, seat)
       placed = view.turns.flat_map { |turn| turn.mine.to_a.map { [ :mine, it.card ] } + turn.theirs.to_a.map { [ :theirs, it.card ] } }
       faces = view.mine.hand.map { [ :mine, it ] } + view.theirs.hand.map { [ :theirs, it ] } + view.committed.to_a.map { [ :mine, it.card ] } + placed
-      OngoingDuel.new(kind: :lanes, view:, cards: snapshot_ids(duel, seat.role, faces), stakes: stakes(duel, seat.role))
+      OngoingDuel.new(view:, cards: snapshot_ids(duel, seat.role, faces), stakes: stakes(duel, seat.role))
     end
 
     def self.snapshot_ids(duel, role, faces)
       foe = DuelRules.other(role).to_s
       faces.to_h { |side, face| [ [ side, face.index ], duel.snapshot(side == :mine ? role : foe).fetch(face.index)[:card_season_id] ] }
-    end
-
-    def self.ongoing_duel(seat)
-      duel = seat.duel
-      view = DuelView.for(duel, seat)
-      faces = view.mine.hand.map { [ :mine, it ] } + view.mine.queue.map { [ :mine, it ] } + view.theirs.hand.map { [ :theirs, it ] } +
-        view.journal.flat_map { |entry| entry.mine ? [ [ :mine, entry.card ], [ :theirs, entry.target ] ] : [ [ :theirs, entry.card ], [ :mine, entry.target ] ] }
-      OngoingDuel.new(kind: :shooting, view:, cards: snapshot_ids(duel, seat.role, faces.reject { it.last.nil? }), stakes: stakes(duel, seat.role))
     end
 
     def self.stakes(duel, role)
@@ -283,6 +274,6 @@ module Game
         opponent_automatic: round[:"#{theirs}_automatic"])
     end
 
-    private_class_method :duel_row, :duel_round, :markers, :held_cards, :bought_slots, :showcase, :packs, :set_tiers, :card_backs, :feed_entries, :reactions, :set_refs, :trades, :custom_sets, :steam_library, :goals, :decks, :duels, :ongoing_duels, :ongoing_duel, :ongoing_lanes_duel, :snapshot_ids, :stakes, :duel_shot, :duel_turns, :placements_of
+    private_class_method :duel_row, :duel_round, :markers, :held_cards, :bought_slots, :showcase, :packs, :set_tiers, :card_backs, :feed_entries, :reactions, :set_refs, :trades, :custom_sets, :steam_library, :goals, :decks, :duels, :ongoing_duels, :ongoing_duel, :snapshot_ids, :stakes, :duel_shot, :duel_turns, :placements_of
   end
 end

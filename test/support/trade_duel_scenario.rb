@@ -1,11 +1,9 @@
-require_relative "shooting_duels"
 require_relative "live_duels"
 require_relative "../../app/domains/game/test/support/holdings"
 
 module TradeDuelScenario
   extend ActiveSupport::Concern
 
-  include ShootingDuels
   include LiveDuels
   include Holdings
 
@@ -14,8 +12,8 @@ module TradeDuelScenario
       travel_to Time.zone.now.change(usec: 0)
       @lea = accounts_players(:player)
       @hugo = accounts_players(:moderator)
-      shooting_deck(@lea, values: Array.new(8) { |index| [ index + 3, 2 ] })
-      shooting_deck(@hugo)
+      deck_of(@lea, values: Array.new(8) { |index| [ index + 3, 2 ] })
+      deck_of(@hugo, values: Array.new(8) { [ 5, 3 ] })
       befriend_online(@lea, @hugo)
       @mine = catalog_card_seasons(:portal_one).id
       @theirs = catalog_card_seasons(:rare_card_one).id

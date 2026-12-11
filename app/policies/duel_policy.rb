@@ -5,10 +5,6 @@ class DuelPolicy < ApplicationPolicy
 
   def play? = seated?
 
-  def shoot? = seated?
-
-  def pass? = seated?
-
   def place? = seated?
 
   def see? = seated?

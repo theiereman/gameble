@@ -1,15 +1,13 @@
 require "test_helper"
 require "support/live_duels"
-require "support/shooting_duels"
 require "support/challenge_scenario"
 require_relative "../../accounts/test/support/player_records"
 require_relative "../../accounts/test/support/presence_records"
 
-# A live challenge between friends: sent, accepted, refused in silence, cancelled and lapsed under the shooting rules.
+# A live challenge between friends: sent, accepted, refused in silence, cancelled and lapsed under the rules in force.
 class Game::ChallengeOperationsTest < ActiveSupport::TestCase
   include ActiveJob::TestHelper
   include LiveDuels
-  include ShootingDuels
   include ChallengeScenario
   include PlayerRecords
   include PresenceRecords
@@ -20,7 +18,7 @@ class Game::ChallengeOperationsTest < ActiveSupport::TestCase
   test "a challenge to a reachable friend writes the challenger's snapshot, the seats and the 60 second deadline" do
     duel = challenge
 
-    assert_equal [ "challenged", 2, "live", 0, 60.seconds.from_now ],
+    assert_equal [ "challenged", Game::DuelRules.current, "live", 0, 60.seconds.from_now ],
       [ duel.state, duel.rules_version, duel.mode, duel.move_number, duel.move_deadline_at ]
     assert_equal 8, duel.snapshot(:challenger).size
     assert_nil duel.opponent_cards
@@ -104,7 +102,7 @@ class Game::ChallengeOperationsTest < ActiveSupport::TestCase
     assert_failure :already_in_duel, send_challenge(@hugo, @lea)
 
     other = accounts_players(:administrator)
-    shooting_deck(other)
+    deck_of(other, values: Array.new(8) { [ 5, 3 ] })
     befriend_online(other, @lea)
     befriend_online(other, @hugo)
     assert_failure :friend_busy, send_challenge(other, @hugo)
@@ -117,7 +115,7 @@ class Game::ChallengeOperationsTest < ActiveSupport::TestCase
     Game::DeckCard.of_player(@lea.id).delete_all
     assert_failure :deck_incomplete, send_challenge
 
-    shooting_deck(@lea, name: "Another")
+    deck_of(@lea, name: "Another")
     sent = challenge
     Game::DeckCard.of_player(@hugo.id).delete_all
     assert_failure :deck_incomplete, answer(Game::AcceptChallenge, sent)
@@ -126,38 +124,26 @@ class Game::ChallengeOperationsTest < ActiveSupport::TestCase
 
   test "a deck over the budget is refused at send and at accept" do
     Game::DeckCard.of_player(@lea.id).delete_all
-    shooting_deck(@lea, name: "Dear", values: Array.new(8) { [ 8, 4 ] })
+    deck_of(@lea, name: "Dear", values: Array.new(8) { [ 8, 4 ] })
     assert_failure :deck_over_budget, send_challenge
 
     Game::DeckCard.of_player(@lea.id).delete_all
-    shooting_deck(@lea, name: "Fitting")
+    deck_of(@lea, name: "Fitting")
     sent = challenge
     Game::DeckCard.of_player(@hugo.id).delete_all
-    shooting_deck(@hugo, name: "Dear", values: Array.new(8) { [ 8, 4 ] })
+    deck_of(@hugo, name: "Dear", values: Array.new(8) { [ 8, 4 ] })
     assert_failure :deck_over_budget, answer(Game::AcceptChallenge, sent)
     assert_equal [ "challenged", "invited" ], [ sent.reload.state, sent.seats.find_by(role: "opponent").status ]
   end
 
-  test "accepting freezes the friend's deck, draws the first shooter and opens both seats" do
+  test "accepting freezes the friend's deck, draws both orders and opens both seats" do
     accepted = answer(Game::AcceptChallenge, challenge).value!
 
-    assert_equal [ "active", 1, 30 ], [ accepted.state, accepted.move_number, (accepted.move_deadline_at - Time.current).round ]
-    assert_includes %w[challenger opponent], accepted.shooter
-    assert_equal accepted.shooter, accepted.first_caller
-    assert_equal [ 21, 22 ], [ accepted.challenger_life, accepted.opponent_life ].sort
+    assert_equal [ "active", 1, 45 ], [ accepted.state, accepted.move_number, (accepted.move_deadline_at - Time.current).round ]
+    assert_equal [ (0..7).to_a ] * 2, [ accepted.draw_order(:challenger).sort, accepted.draw_order(:opponent).sort ]
     assert_equal 8, accepted.snapshot(:opponent).size
     assert_equal %w[seated seated], accepted.seats.map(&:status)
     assert_equal 1, events(Game::DuelChallengeAccepted)
-  end
-
-  test "the first shooter is drawn at random" do
-    firsts = Array.new(30) do
-      duel = answer(Game::AcceptChallenge, challenge).value!
-      duel.seats.each { it.update!(status: "left") }
-      duel.first_caller
-    end
-
-    assert_equal %w[challenger opponent], firsts.uniq.sort
   end
 
   test "only the invited friend accepts, in time, at the move number sent" do
@@ -236,13 +222,5 @@ class Game::ChallengeOperationsTest < ActiveSupport::TestCase
     assert_equal 8, view.theirs.size
     assert_not_includes view.to_h.to_s, "Lea deck"
     assert_empty Game::DuelView.for(duel, duel.seats.find_by(role: "challenger"), locale: :en).theirs
-  end
-
-  test "shots play once the challenge is accepted" do
-    duel = answer(Game::AcceptChallenge, challenge).value!
-    shooter = duel.shooter == "challenger" ? @lea : @hugo
-
-    assert Game::Shoot.new.call(player: shooter, token: duel.token, move_number: 1, card: 0, target: 0).success?
-    assert_equal 1, duel.reload.shots.count
   end
 end

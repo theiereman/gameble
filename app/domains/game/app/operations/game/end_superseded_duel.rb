@@ -24,6 +24,11 @@ module Game
 
     private
 
+    def free_seum(duel, seats)
+      DuelSeum.where(held_by_id: duel.id).order(:id).lock.each { it.update!(held_by_id: nil) }
+      seats.each_value { it.update!(seum_ready: false) if it.seum_ready }
+    end
+
     def open_shooting(duel)
       duel&.shooting? && ENDINGS.key?(duel.state) ? Success(duel) : Failure(:not_open_version_two)
     end

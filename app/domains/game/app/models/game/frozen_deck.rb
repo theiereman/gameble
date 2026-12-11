@@ -21,7 +21,7 @@ module Game
           over_budget = true
           next
         end
-        return Success(Frozen.new(deck_token: deck.token, card_season_ids: places.compact, cards: values(places.compact, candidates),
+        return Success(Frozen.new(deck_token: deck.token, card_season_ids: places.compact, cards: values(places.compact, candidates, rules),
           recipe: (deck.recipe if deck.edited_at.nil?)))
       end
       Failure(over_budget ? :deck_over_budget : :deck_incomplete)
@@ -37,9 +37,9 @@ module Game
         .order(Arel.sql("GREATEST(game_decks.updated_at, MAX(game_deck_cards.updated_at)) DESC NULLS LAST"), id: :desc)
     end
 
-    def self.values(places, candidates)
+    def self.values(places, candidates, rules)
       by_id = candidates.index_by(&:card_season_id)
-      places.map { DuelRules.shooting::Card.new(attack: by_id.fetch(it).attack, defence: by_id.fetch(it).defence) }
+      places.map { rules::Card.new(attack: by_id.fetch(it).attack, defence: by_id.fetch(it).defence) }
     end
     private_class_method :values, :by_recency, :cost
   end

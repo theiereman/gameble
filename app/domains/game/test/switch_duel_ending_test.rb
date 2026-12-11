@@ -1,15 +1,19 @@
 require "test_helper"
 require "support/trade_duel_scenario"
 require_relative "support/stranded_trades"
+require_relative "support/shooting_duels"
 
 class Game::SwitchDuelEndingTest < ActiveSupport::TestCase
   include ActiveJob::TestHelper
   include TradeDuelScenario
+  include ShootingDuels
   include StrandedTrades
 
   def challenge_friend(days: nil) = Game::ChallengeFriend.new.call(player: @lea, friend_token: @hugo.token, days:).value!
 
   def accept(duel) = Game::AcceptChallenge.new.call(player: @hugo, token: duel.token, move_number: duel.reload.move_number).value!
+
+  def accept_from_trade = as_shooting(accept(challenge_from_trade.value!))
 
   def end_duel(duel) = Game::EndSupersededDuel.new.call(token: duel.token)
 
@@ -32,58 +36,43 @@ class Game::SwitchDuelEndingTest < ActiveSupport::TestCase
   end
 
   test "a challenge lapses" do
-    assert_ended challenge_friend, "lapsed"
+    assert_ended as_shooting(challenge_friend), "lapsed"
   end
 
   test "a live duel under way is cancelled" do
-    duel = challenge_friend
-    accept(duel)
-
-    assert_ended duel, "cancelled"
+    assert_ended as_shooting(accept(challenge_friend)), "cancelled"
   end
 
   test "a deferred duel under way is cancelled and its bell lines leave" do
-    duel = challenge_friend(days: 2)
-    accept(duel)
-    Game::DuelNotice.create!(duel:, player_id: @hugo.id, kind: "your_shot", noticed_at: Time.current)
+    duel = as_shooting(accept(challenge_friend(days: 2)))
+    assert_not_empty Game::DuelNotice.where(duel_id: duel.id)
 
     assert_ended duel, "cancelled"
   end
 
-  test "a practice duel is cancelled, whatever rules are in force" do
-    duel = start_practice(@lea)
-    release_shooting_rules
-
-    assert_ended duel, "cancelled"
-  ensure
-    force_shooting_rules
+  test "a practice duel is cancelled" do
+    assert_ended as_shooting(start_practice(@lea)), "cancelled"
   end
 
   test "a pending challenge from a trade leaves the trade open at its terms" do
-    assert_ended challenge_from_trade.value!, "lapsed"
+    assert_ended as_shooting(challenge_from_trade.value!), "lapsed"
 
     assert_equal [ "open", nil ], [ @trade.reload.status, @trade.closed_at ]
   end
 
   test "a trade duel under way closes its trade cancelled and releases both stakes" do
-    duel = challenge_from_trade.value!
-    Game::AcceptChallenge.new.call(player: @hugo, token: duel.token, move_number: duel.move_number).value!
-
-    assert_ended duel, "cancelled", held: [ 0, 0 ]
+    assert_ended accept_from_trade, "cancelled", held: [ 0, 0 ]
 
     assert_equal "cancelled", @trade.reload.status
     assert_not_nil @trade.closed_at
   end
 
   test "a duel of other rules and an unknown token are refused" do
-    release_shooting_rules
     duel = challenge_friend
 
     assert_equal :not_open_version_two, end_duel(duel).failure
     assert_equal :not_open_version_two, Game::EndSupersededDuel.new.call(token: "nope").failure
     assert_equal "challenged", duel.reload.state
-  ensure
-    force_shooting_rules
   end
 
   test "a stranded trade closes cancelled, releasing nothing and noticing nobody" do

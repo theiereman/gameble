@@ -57,9 +57,7 @@ module DuelsHelper
     t("duels.record.head_to_head", mine: record.wins, theirs: record.losses, name: friend_name(friend))
   end
 
-  def seum_line(gauge, friend)
-    t("duels.seum.line", mine: gauge.mine, theirs: gauge.theirs, name: friend_name(friend))
-  end
+  def duel_face_title(face) = face.card&.title.to_s
 
   def duel_history_spoken(row)
     name = duel_plain_name(row.opponent)

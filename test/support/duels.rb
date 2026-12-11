@@ -55,5 +55,7 @@ module Duels
     round
   end
 
+  def start_practice(player) = Game::StartPracticeDuel.new.call(player:).value!
+
   def ids(cards) = cards.map(&:card_season_id)
 end

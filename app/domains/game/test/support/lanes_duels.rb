@@ -1,9 +1,9 @@
 require "support/live_duels"
-require_relative "shooting_rules_in_force"
+require_relative "shooting_duels"
 
 module LanesDuels
   include LiveDuels
-  include ShootingRulesInForce
+  include ShootingDuels
 
   def befriended_with_decks
     @lea = accounts_players(:player)
@@ -14,22 +14,13 @@ module LanesDuels
     add_a_card_of_each_other_tier(Catalog::PublishedSeason.call)
   end
 
-  def deck_of(player, name:, size: 8)
-    ids = ranked_cards(player, size)
-    give_duel_values(ids, attack: 3, defence: 2)
-    deck = Game::CreateDeck.new.call(player:, name:).value!
-    ids.each.with_index(1) { |id, slot| Game::DeckCard.create!(deck:, slot:, card_season_id: id, card_id: card_of(id)) }
-    deck
-  end
-
   def go_offline(player) = Presences.close(player)
 
   def go_online(player) = Presences.open(player)
 
   def challenge_of(kind, deferred: false)
-    return under_shooting_rules { lanes_challenge(deferred) } if kind == :shooting
-
-    lanes_challenge(deferred)
+    duel = lanes_challenge(deferred)
+    kind == :shooting ? as_shooting(duel) : duel
   end
 
   def lanes_challenge(deferred)
@@ -40,9 +31,9 @@ module LanesDuels
   def duel_of(kind, deferred: false)
     return rounds_duel if kind == :rounds
 
-    duel = challenge_of(kind, deferred:)
-    accepting = -> { Game::AcceptChallenge.new.call(player: @hugo, token: duel.token, move_number: duel.move_number).value! }
-    kind == :shooting ? under_shooting_rules(&accepting) : accepting.call
+    duel = lanes_challenge(deferred)
+    accepted = Game::AcceptChallenge.new.call(player: @hugo, token: duel.token, move_number: duel.move_number).value!
+    kind == :shooting ? as_shooting(accepted) : accepted
   end
 
   def rounds_duel

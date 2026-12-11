@@ -27,8 +27,10 @@ class DuelsController < ApplicationController
 
   private
     def show_shooting_duel(duel, seat)
-      @board = DuelBoard.new(duel, seat, locale: I18n.locale) if duel.started?
-      show_challenge(duel, seat) if challenging?(duel)
+      return show_challenge(duel, seat) if challenging?(duel)
+      return redirect_to(duels_path) if duel.state == "active"
+
+      @shooting_result = ShootingResult.new(duel, seat, locale: I18n.locale) if duel.state == "finished"
     end
 
     def show_lanes_duel(duel, seat)

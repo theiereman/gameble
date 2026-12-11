@@ -19,11 +19,6 @@ app/domains/accounts:
     - app/domains/game/test/duel_achievements_test.rb
     - app/domains/game/test/practice_duel_test.rb
     - app/domains/game/test/trade_duel_test.rb
-  "::Accounts::Presence":
-    violations:
-    - privacy
-    files:
-    - app/domains/game/test/deferred_duel_test.rb
 app/domains/catalog:
   "::Catalog::CardSeason":
     violations:

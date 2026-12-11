@@ -29,8 +29,8 @@ class LanesDuelNoticesTest < ActiveSupport::TestCase
     assert_empty DuelPushNotice.notices(event(Game::DuelTurnRevealed, live))
   end
 
-  test "the seats' stream job broadcasts a shooting and a lanes duel, never a rounds one" do
-    { rounds: 0, shooting: 1, lanes: 1 }.each do |kind, count|
+  test "the seats' stream job broadcasts a lanes duel, never a rounds or a shooting one" do
+    { rounds: 0, shooting: 0, lanes: 1 }.each do |kind, count|
       duel = duel_of(kind)
       names = duel.seats.reload.map { DuelStream.name(it.stream_key, :en) }
       before = names.map { broadcasts(it).size }

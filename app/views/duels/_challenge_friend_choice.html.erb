@@ -16,6 +16,5 @@
   <div class="duel-challenge__about">
     <% record = sheet.head_to_head.fetch(friend.id) %>
     <% unless record == Game::DuelRecord::NONE %><p class="duel-challenge__line"><%= head_to_head_line(record, friend) %></p><% end %>
-    <%= render "duels/seum", gauge: sheet.seum.fetch(friend.id), friend: %>
   </div>
 </li>

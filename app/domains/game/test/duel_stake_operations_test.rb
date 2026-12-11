@@ -1,21 +1,19 @@
 require "test_helper"
 require "support/live_duels"
-require "support/shooting_duels"
 require "support/holdings"
 
 # The stakes of a trade played as a duel: the receiver's side reserved at the proposal, the offer held by the trade, the pot paid once.
 class Game::DuelStakeOperationsTest < ActiveSupport::TestCase
   include ActiveJob::TestHelper
   include LiveDuels
-  include ShootingDuels
   include Holdings
 
   setup do
     travel_to Time.zone.now.change(usec: 0)
     @lea = accounts_players(:player)
     @hugo = accounts_players(:moderator)
-    shooting_deck(@lea, values: Array.new(8) { |index| [ index + 3, 2 ] })
-    shooting_deck(@hugo)
+    deck_of(@lea, values: Array.new(8) { |index| [ index + 3, 2 ] })
+    deck_of(@hugo, values: Array.new(8) { [ 5, 3 ] })
     befriend_online(@lea, @hugo)
     @mine = catalog_card_seasons(:portal_one).id
     @theirs = catalog_card_seasons(:rare_card_one).id
@@ -40,7 +38,7 @@ class Game::DuelStakeOperationsTest < ActiveSupport::TestCase
 
   def settling_operation
     Class.new(Game::Operation) do
-      include Game::DuelShooting
+      include Game::DuelPot
 
       def call(player:, duel:, seats:, winner:) = transaction { settle_stakes(duel, seats, winner) }
     end

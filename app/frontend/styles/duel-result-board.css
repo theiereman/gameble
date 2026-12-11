@@ -1,9 +1,5 @@
-/* ---- The end of a shooting duel on the board: a band with the verdict, the final lives and the actions; the capsule
+/* ---- The end of a version-2 duel: a band with the verdict, the final lives and the actions; the capsule
    line; the duel shot by shot, a stepped chart of both lives over one column per shot; three tally tiles. ---- */
-
-.duel-table:has(> #duel-result) > :is(.duel-table__surface, .duel-journal) {
-  display: none;
-}
 
 .duel-result--board {
   --result-ink: var(--color-muted);
@@ -382,14 +378,6 @@
 }
 
 @media (min-width: 1180px) {
-  .duel-table.duel:has(> .duel-result--board) {
-    max-width: calc(var(--page-width-wide) - 2 * var(--space-gutter-desktop));
-  }
-
-  .duel-table.duel > .duel-result {
-    max-width: none;
-  }
-
   .duel-result__head {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 260px max-content;

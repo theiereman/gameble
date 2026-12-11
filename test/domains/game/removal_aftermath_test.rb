@@ -1,6 +1,5 @@
 require "test_helper"
 require_relative "../../support/live_duels"
-require_relative "../../support/shooting_duels"
 require_relative "../../support/holdings"
 require_relative "../../support/singleton_stub"
 require_relative "../../../app/domains/game/test/support/game_internals"
@@ -14,7 +13,6 @@ require_relative "../../../app/domains/market/test/support/market_archive"
 class Game::RemovalAftermathTest < ActiveSupport::TestCase
   include ActiveJob::TestHelper
   include LiveDuels
-  include ShootingDuels
   include Holdings
   include SingletonStub
   include GameInternals
@@ -28,8 +26,8 @@ class Game::RemovalAftermathTest < ActiveSupport::TestCase
     @lea = accounts_players(:player)
     @hugo = accounts_players(:moderator)
     @staff = accounts_players(:administrator)
-    shooting_deck(@lea, values: Array.new(8) { |index| [ index + 3, 2 ] })
-    shooting_deck(@hugo)
+    deck_of(@lea, values: Array.new(8) { |index| [ index + 3, 2 ] })
+    deck_of(@hugo, values: Array.new(8) { [ 5, 3 ] })
     befriend_online(@lea, @hugo)
     @mine = catalog_card_seasons(:portal_one).id
     @theirs = catalog_card_seasons(:rare_card_one).id

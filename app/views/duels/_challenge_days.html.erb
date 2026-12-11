@@ -4,9 +4,9 @@
       { value: "live", label: t("duels.challenge.mode.live"), checked: live_checked, disabled: !live_allowed },
       { value: "deferred", label: t("duels.challenge.mode.deferred"), checked: !live_checked }
     ]) %>
-<% chosen = Game::DuelClock::DEFERRED_SHOT_DAYS.include?(days) ? days : 1 %>
+<% chosen = Game::LanesRules.deferred_turn_days.include?(days) ? days : 1 %>
 <div class="duel-challenge__days">
   <p class="duel-challenge__legend kicker" aria-hidden="true"><%= t("duels.challenge.deferred.days_label") %></p>
   <%= render SegmentedComponent.new(name: "days", label: t("duels.challenge.deferred.days_label"),
-        options: Game::DuelClock::DEFERRED_SHOT_DAYS.map { { value: it, label: t("duels.challenge.deferred.days_short", count: it), checked: it == chosen } }) %>
+        options: Game::LanesRules.deferred_turn_days.map { { value: it, label: t("duels.challenge.deferred.days_short", count: it), checked: it == chosen } }) %>
 </div>

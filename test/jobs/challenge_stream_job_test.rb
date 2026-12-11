@@ -1,6 +1,6 @@
 require "test_helper"
 require_relative "../support/live_duels"
-require_relative "../support/shooting_duels"
+require_relative "../../app/domains/game/test/support/shooting_duels"
 
 # What a challenge pushes on each player's private stream: the dialog for the friend, the board for the challenger once
 # accepted, and nothing at all to the challenger when the friend refuses.
@@ -12,8 +12,8 @@ class ChallengeStreamJobTest < ActiveSupport::TestCase
   setup do
     @lea = accounts_players(:player)
     @hugo = accounts_players(:moderator)
-    shooting_deck(@lea, name: "Lea secret deck")
-    shooting_deck(@hugo)
+    deck_of(@lea, name: "Lea secret deck")
+    deck_of(@hugo)
     befriend_online(@lea, @hugo)
     @duel = Game::ChallengeFriend.new.call(player: @lea, friend_token: @hugo.token).value!
   end

@@ -1,8 +1,8 @@
-<%# locals: (board:, name:) %>
-<% shots = board.shots %>
-<% best = board.best_shot %>
+<%# locals: (result:, name:) %>
+<% shots = result.shots %>
+<% best = result.best_shot %>
 <% you = t("duels.shooting.you") %>
-<% chart = board.life_chart %>
+<% chart = result.life_chart %>
 <%= render PanelComponent.new(tag: :section, class: "duel-thread", aria: { labelledby: "duel-thread-heading" }) do %>
   <details class="duel-thread__fold" open>
     <summary class="duel-thread__head">
@@ -24,7 +24,7 @@
           <path class="duel-thread__line" data-owner="theirs" d="<%= chart.start_path(:theirs) %>"></path>
           <path class="duel-thread__line" data-owner="mine" d="<%= chart.start_path(:mine) %>"></path>
         </svg>
-        <svg class="duel-thread__chart" viewBox="<%= chart.view_box %>" preserveAspectRatio="none" role="img" aria-label="<%= duel_chart_spoken(board, name) %>">
+        <svg class="duel-thread__chart" viewBox="<%= chart.view_box %>" preserveAspectRatio="none" role="img" aria-label="<%= duel_chart_spoken(result, name) %>">
           <% if best %><rect class="duel-thread__band" x="<%= chart.band_x(shots.index(best)) %>" y="1" width="<%= chart.band_width %>" height="<%= DuelLifeChart::HEIGHT - 2 %>"></rect><% end %>
           <% chart.column_edges.each do |x| %><line class="duel-thread__edge" x1="<%= x %>" y1="0" x2="<%= x %>" y2="<%= DuelLifeChart::HEIGHT %>"></line><% end %>
           <% chart.levels.each do |level| %><line class="duel-thread__level" data-base="<%= level.life.zero? %>" x1="0" y1="<%= level.y %>" x2="<%= chart.width %>" y2="<%= level.y %>"></line><% end %>

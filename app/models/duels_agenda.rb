@@ -6,7 +6,7 @@ class DuelsAgenda
     @player = player
   end
 
-  def resume = @resume ||= entry(live_duel_in_progress)
+  def resume = @resume ||= entry(live_lanes_duel)
 
   def received = @received ||= entry(Game::PendingChallenge.received(@player))
 
@@ -40,10 +40,9 @@ class DuelsAgenda
       duel.seat_of(@player).role == "challenger" ? scores : scores.reverse
     end
 
-    def live_duel_in_progress
-      seat = Game::DuelInProgress.call(@player)
-      duel = seat&.duel
-      duel if duel&.lanes? || duel&.shooting?
+    def live_lanes_duel
+      duel = Game::DuelInProgress.call(@player)&.duel
+      duel if duel&.lanes?
     end
 
     def entry(duel)

@@ -1,7 +1,7 @@
 module Game
   class ChallengeView < Data.define(:token, :stream_key, :state, :move_number, :role, :theirs)
     def self.for(duel, seat, locale: nil)
-      foe = DuelRules.shooting.other(seat.role.to_sym)
+      foe = DuelRules.other(seat.role)
       rows = %w[challenged accepted].include?(duel.state) ? (duel[:"#{foe}_cards"] || []).map { it.symbolize_keys } : []
       cards = locale ? Catalog::CardViews.call(rows.map { it[:card_season_id] }, locale:) : {}
       cards = cards.transform_values { it.with(card_id: nil) } if duel.lanes?

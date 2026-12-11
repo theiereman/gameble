@@ -1,12 +1,14 @@
 require "test_helper"
-require_relative "../support/shooting_duels"
+require_relative "../support/live_duels"
+require_relative "../../app/domains/game/test/support/shooting_duels"
 
 class DuelSeatChannelTest < ActionCable::Channel::TestCase
+  include LiveDuels
   include ShootingDuels
 
   setup do
     @lea = accounts_players(:player)
-    shooting_deck(@lea)
+    deck_of(@lea)
     @duel = start_practice(@lea)
   end
 

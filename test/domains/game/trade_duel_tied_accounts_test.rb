@@ -1,13 +1,11 @@
 require "test_helper"
 require_relative "../../support/live_duels"
-require_relative "../../support/shooting_duels"
 require_relative "../../support/holdings"
 require_relative "../../support/trade_duel_scenario"
 
 class Game::TradeDuelTiedAccountsTest < ActiveSupport::TestCase
   include ActiveJob::TestHelper
   include LiveDuels
-  include ShootingDuels
   include TradeDuelScenario
 
   test "a tied pair cannot play it" do

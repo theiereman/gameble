@@ -3,7 +3,7 @@ module Game
     include DuelChallenging
     include TradeSteps
 
-    def call(player:, token:, move_number:, deck_token: nil, first: engine::ROLES[SecureRandom.random_number(engine::ROLES.size)])
+    def call(player:, token:, move_number:, deck_token: nil)
       player = step require_player(player)
       duel = step seated_duel(player, token)
 
@@ -14,7 +14,7 @@ module Game
         step befriended(player, Accounts::PlayerDirectory.call.find_by(id: seats[:challenger].player_id))
         deck = step FrozenDeck.for(player, deck_token:)
         step stake_trade(duel, seats, player) if duel.trade_id
-        start(duel, seats, first, deck:)
+        start(duel, seats, deck:)
         step duel_published(DuelChallengeAccepted, player, duel, seats)
         duel
       end

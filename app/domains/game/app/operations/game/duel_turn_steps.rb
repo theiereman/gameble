@@ -2,7 +2,6 @@ module Game
   module DuelTurnSteps
     include DuelSteps
     include DuelPot
-    include DuelSeumGauges
 
     Ending = Data.define(:ending, :winner)
 

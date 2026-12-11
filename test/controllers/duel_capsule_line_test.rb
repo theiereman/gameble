@@ -1,29 +1,22 @@
 require "test_helper"
 require_relative "../support/steam_sign_in"
-require_relative "../support/shooting_duels"
-require_relative "../support/live_duels"
+require_relative "../../app/domains/game/test/support/lanes_duels"
 
 # The finished duel's capsule line: the winner reads CAPSULE DE DUEL GAGNÉE linked to the capsule screen, or why there is
 # none; the loser reads nothing.
 class DuelCapsuleLineTest < ActionDispatch::IntegrationTest
   include SteamSignIn
-  include ShootingDuels
-  include LiveDuels
+  include LanesDuels
 
-  setup do
-    @lea = accounts_players(:player)
-    @hugo = accounts_players(:moderator)
-    shooting_deck(@lea)
-    shooting_deck(@hugo)
-    add_a_card_of_each_other_tier(Catalog::PublishedSeason.call)
-  end
+  setup { befriended_with_decks }
 
+  # A live duel past its deadline with Lea gone: her absence gives Hugo the duel.
   def won_by_hugo
-    duel = start_practice(@lea)
-    duel.update!(mode: "live", move_deadline_at: 5.minutes.ago, started_at: 5.minutes.ago, shooter: "challenger", first_caller: "challenger")
-    duel.seats.find_by!(role: "challenger").update!(mode: "live")
-    duel.seats.find_by!(role: "opponent").update!(player_id: @hugo.id, mode: "live")
-    assert Game::ForfeitByAbsence.new.call(token: duel.token, move_number: duel.move_number).success?
+    duel = duel_of(:lanes)
+    duel.update_columns(move_deadline_at: 5.minutes.ago, started_at: 5.minutes.ago)
+    duel.seats.find_by!(role: "challenger").update!(present_until: 5.minutes.ago)
+    duel.seats.find_by!(role: "opponent").update!(present_until: 1.minute.from_now)
+    assert Game::ForfeitByAbsence.new.call(token: duel.token, turn: duel.awaited_turn).success?
     duel
   end
 
@@ -37,11 +30,11 @@ class DuelCapsuleLineTest < ActionDispatch::IntegrationTest
     duel = won_by_hugo
 
     visit_as(@hugo, duel, :en)
-    assert_select "#duel-capsule-line .duel-capsule a[href='#{booster_path(locale: :en)}']", text: "DUEL CAPSULE WON"
+    assert_select ".duel-capsule a[href='#{booster_path(locale: :en)}']", text: "DUEL CAPSULE WON"
     visit_as(@hugo, duel, :fr)
-    assert_select "#duel-capsule-line .duel-capsule a", text: "CAPSULE DE DUEL GAGNÉE"
+    assert_select ".duel-capsule a", text: "CAPSULE DE DUEL GAGNÉE"
     visit_as(@lea, duel, :en)
-    assert_select "#duel-capsule-line *", 0
+    assert_select ".duel-capsule, .duel-capsule-spent", 0
   end
 
   test "a win after another win that day says so" do
@@ -49,6 +42,6 @@ class DuelCapsuleLineTest < ActionDispatch::IntegrationTest
     Game::Duel.where(id: duel.id).update_all(capsule: Game::DuelCapsule::ALREADY_WON_TODAY)
 
     visit_as(@hugo, duel, :en)
-    assert_select "#duel-capsule-line p.duel-capsule__none", text: "Duel capsule already won today."
+    assert_select ".duel-capsule-spent p.duel-capsule__none", text: "Duel capsule already won today."
   end
 end

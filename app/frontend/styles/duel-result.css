@@ -124,8 +124,3 @@
 .duel-rounds__mark {
   color: var(--color-muted);
 }
-
-.duel-forfeit {
-  display: flex;
-  justify-content: center;
-}

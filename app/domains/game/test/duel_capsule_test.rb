@@ -1,35 +1,31 @@
 require "test_helper"
-require "support/shooting_duels"
-require "support/live_duels"
+require_relative "support/lanes_duels"
 
 # The first win of the UTC day gives a duel capsule, granted by the operation that finishes the duel.
 class Game::DuelCapsuleTest < ActiveSupport::TestCase
-  include ShootingDuels
-  include LiveDuels
+  include ActiveJob::TestHelper
+  include LanesDuels
 
   setup do
-    @lea = accounts_players(:player)
-    @hugo = accounts_players(:moderator)
-    shooting_deck(@lea)
-    shooting_deck(@hugo)
-    add_a_card_of_each_other_tier(Catalog::PublishedSeason.call)
+    befriended_with_decks
   end
 
+  # A live duel past its deadline with the challenger gone, so its absence wins the opponent the duel.
   def live_duel
-    duel = start_practice(@lea)
-    duel.update!(mode: "live", move_deadline_at: 5.minutes.ago, started_at: 5.minutes.ago, shooter: "challenger", first_caller: "challenger")
-    duel.seats.find_by!(role: "challenger").update!(mode: "live")
-    duel.seats.find_by!(role: "opponent").update!(player_id: @hugo.id, mode: "live")
+    duel = duel_of(:lanes)
+    duel.update_columns(move_deadline_at: 5.minutes.ago, started_at: 5.minutes.ago)
+    seat_of(duel, :challenger).update!(present_until: 5.minutes.ago)
+    seat_of(duel, :opponent).update!(present_until: 1.minute.from_now)
     duel
   end
 
-  def forfeit(duel) = Game::ForfeitByAbsence.new.call(token: duel.token, move_number: duel.move_number)
+  def forfeit(duel) = Game::ForfeitByAbsence.new.call(token: duel.token, turn: duel.awaited_turn)
 
   def duel_packs(player) = Game::Pack.where(player_id: player.id, kind: "duel")
 
   def award(duel, ending)
-    after = Game::DuelRules.shooting.lose(duel.engine_state, :challenger, ending)
-    Game::DuelCapsule.award(duel, duel.seats.index_by { it.role.to_sym }, after, Time.current)
+    ended = Game::DuelTurnSteps::Ending.new(ending:, winner: :opponent)
+    Game::DuelCapsule.award(duel, duel.seats.index_by { it.role.to_sym }, ended, Time.current)
   end
 
   test "a win by the opponent's absence gives the winner a capsule of three cards and records it" do

@@ -1,20 +1,18 @@
 require "test_helper"
 require "support/live_duels"
-require "support/shooting_duels"
 
 # The one entry to a rules version, the version a duel keeps, and the operations that refuse a duel of another version.
 class Game::DuelRulesEntryTest < ActiveSupport::TestCase
   include ActiveJob::TestHelper
   include LiveDuels
-  include ShootingDuels
 
-  OTHER_VERSION = 3
+  OTHER_VERSION = 4
 
   setup do
     @lea = accounts_players(:player)
     @hugo = accounts_players(:moderator)
-    shooting_deck(@lea)
-    shooting_deck(@hugo)
+    deck_of(@lea, values: Array.new(8) { [ 5, 3 ] })
+    deck_of(@hugo, values: Array.new(8) { [ 5, 3 ] })
     befriend_online(@lea, @hugo)
   end
 
@@ -51,7 +49,7 @@ class Game::DuelRulesEntryTest < ActiveSupport::TestCase
     practice = start_practice(@lea)
 
     assert_equal [ Game::DuelRules.current ] * 2, [ duel.rules_version, practice.rules_version ]
-    with_current(OTHER_VERSION) { assert_equal Game::DuelRules.for(2)::VERSION, Game::Duel.find(duel.id).rules_version }
+    with_current(OTHER_VERSION) { assert_equal Game::DuelRules.for(3)::VERSION, Game::Duel.find(duel.id).rules_version }
   end
 
   test "new duels are to start under the lanes rules, which price a card and a deck" do
@@ -65,11 +63,10 @@ class Game::DuelRulesEntryTest < ActiveSupport::TestCase
     duel = active_live_duel
 
     with_current(OTHER_VERSION) do
-      assert_equal [ :superseded ] * 5, [
-        Game::PassTurn.new.call(player: @lea, token: duel.token, move_number: duel.move_number),
-        Game::Shoot.new.call(player: @lea, token: duel.token, move_number: duel.move_number, card: 0, target: 0),
-        Game::PassOverdueTurn.new.call(token: duel.token, move_number: duel.move_number),
-        Game::ForfeitByAbsence.new.call(token: duel.token, move_number: duel.move_number),
+      assert_equal [ :superseded ] * 4, [
+        Game::PlaceCards.new.call(player: @lea, token: duel.token, turn: duel.awaited_turn, cards: []),
+        Game::RevealOverdueTurn.new.call(token: duel.token, turn: duel.awaited_turn),
+        Game::ForfeitByAbsence.new.call(token: duel.token, turn: duel.awaited_turn),
         Game::RemindDuelTurn.new.call(token: duel.token, turn: duel.awaited_turn)
       ].map(&:failure)
     end
@@ -83,11 +80,11 @@ class Game::DuelRulesEntryTest < ActiveSupport::TestCase
     end
   end
 
-  test "a bot shot of a duel of another version is refused" do
-    practice = Game::StartPracticeDuel.new.call(player: @lea, first: :opponent).value!
+  test "a bot placement in a duel of another version is refused" do
+    practice = start_practice(@lea)
 
     with_current(OTHER_VERSION) do
-      assert_equal :superseded, Game::PlayBotShot.new.call(token: practice.token, move_number: practice.move_number).failure
+      assert_equal :superseded, Game::PlaceBotCards.new.call(token: practice.token, turn: practice.awaited_turn).failure
     end
   end
 

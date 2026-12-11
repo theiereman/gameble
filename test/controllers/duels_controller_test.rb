@@ -5,7 +5,6 @@ require_relative "../support/live_duels"
 require_relative "../support/duels"
 require_relative "../support/market"
 require_relative "../support/supporters"
-require_relative "../../app/domains/game/test/support/shooting_rules_in_force"
 
 # GET /:locale/duels: the DUELS tab's root, the challenge block above the player's decks in creation order, each a link
 # to its editor with its eight thumbnails, and the way to a new deck while fewer than five. GET /:locale/duels/:token: a
@@ -17,7 +16,6 @@ class DuelsControllerTest < ActionDispatch::IntegrationTest
   include Duels
   include MarketSettings
   include Supporters
-  include ShootingRulesInForce
 
   setup do
     @player = accounts_players(:player)
@@ -127,7 +125,7 @@ class DuelsControllerTest < ActionDispatch::IntegrationTest
     befriend_online(@player, hugo)
     complete_deck(@player, "Mine")
     complete_deck(hugo, "Theirs")
-    under_shooting_rules { Game::ChallengeFriend.new.call(player: @player, friend_token: hugo.token, days: 2).value! }
+    Game::ChallengeFriend.new.call(player: @player, friend_token: hugo.token, days: 2).value!
     sign_in(@player)
 
     get duels_path(locale: :fr)
@@ -261,9 +259,9 @@ class DuelsControllerTest < ActionDispatch::IntegrationTest
     befriend_online(@player, friend)
     complete_deck(@player, "Mine")
     complete_deck(friend, "Theirs")
-    current = under_shooting_rules { Game::ChallengeFriend.new.call(player: @player, friend_token: friend.token).value! }
-    under_shooting_rules { Game::AcceptChallenge.new.call(player: friend, token: current.token, move_number: current.move_number) }
-    current.reload.update!(state: "finished", result: "challenger", ending: "life", ended_at: 1.hour.ago, challenger_score: 3, opponent_score: 1)
+    current = Game::ChallengeFriend.new.call(player: @player, friend_token: friend.token).value!
+    Game::AcceptChallenge.new.call(player: friend, token: current.token, move_number: current.move_number)
+    current.reload.update!(state: "finished", result: "challenger", ending: "points", ended_at: 1.hour.ago, challenger_score: 3, opponent_score: 1)
     sign_in(@player)
 
     get duels_path(locale: :en)
@@ -276,7 +274,7 @@ class DuelsControllerTest < ActionDispatch::IntegrationTest
     befriend_online(@player, friend)
     complete_deck(@player, "Mine")
     complete_deck(friend, "Theirs")
-    duel = under_shooting_rules { Game::ChallengeFriend.new.call(player: @player, friend_token: friend.token).value! }
+    duel = Game::ChallengeFriend.new.call(player: @player, friend_token: friend.token).value!
 
     sign_in(@player)
     get duels_path(locale: :en)
@@ -290,7 +288,7 @@ class DuelsControllerTest < ActionDispatch::IntegrationTest
     assert_select "h2#duel-to-play-heading", "YOUR MOVE · 1"
     assert_select "a[href='/en/duels/#{duel.token}']", text: "ANSWER"
 
-    under_shooting_rules { Game::AcceptChallenge.new.call(player: friend, token: duel.token, move_number: duel.move_number) }
+    Game::AcceptChallenge.new.call(player: friend, token: duel.token, move_number: duel.move_number)
     get duels_path(locale: :en)
     assert_select "h2#duel-to-play-heading", "YOUR MOVE · 1"
     assert_select "a[href='/en/duels/#{duel.token}']", text: "RESUME"

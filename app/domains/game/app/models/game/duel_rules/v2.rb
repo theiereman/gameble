@@ -14,11 +14,6 @@ module Game
 
       Card = Data.define(:attack, :defence)
       Played = Data.define(:hit, :damage, :riposte)
-      Figures = Data.define(:card, :target, :chance, :damage, :riposte, :badges) do
-        def chance_percent = (chance * 100).round
-        def seum_chance_percent = ([ chance + Rational(SEUM_POINTS, 100), 1 ].min * 100).round
-      end
-
       Shot = Data.define(:shooter, :card, :target, :roll, :seum) do
         def self.pass(shooter) = new(shooter:, card: nil, target: nil, roll: nil, seum: false)
         def pass? = card.nil?
@@ -79,33 +74,6 @@ module Game
         shot.pass? ? pass(state, shot.shooter) : shoot(state, shot)
       end
 
-      def figures(state, role)
-        foe = other(role)
-        targets = state.remaining[foe].empty? ? [ nil ] : state.front_row(foe)
-        state.hand(role).product(targets).map { |card, target| pair_figures(state, role, card, target) }
-      end
-
-      def pair_figures(state, role, card_index, target_index)
-        card = state.card(role, card_index)
-        foe = other(role)
-        return exposed_figures(state, card, card_index, foe) if target_index.nil?
-
-        target = state.card(foe, target_index)
-        damage = hit_damage(card, target)
-        riposte = miss_riposte(card, target)
-        badges = []
-        badges << :ko if damage.positive? && damage >= state.lives[foe]
-        badges << :riposte_ko if riposte.positive? && riposte >= state.lives[role]
-        Figures.new(card: card_index, target: target_index, chance: Rational(card.attack, card.attack + target.defence),
-          damage:, riposte:, badges:)
-      end
-
-      def exposed_figures(state, card, card_index, foe)
-        badges = [ :exposed ]
-        badges << :ko if card.attack >= state.lives[foe]
-        Figures.new(card: card_index, target: nil, chance: Rational(1), damage: card.attack, riposte: 0, badges:)
-      end
-
       def pass(state, role)
         raise IllegalShot, :nothing_to_pass if state.hand(role).empty?
 
@@ -161,7 +129,7 @@ module Game
 
       def finish(state, ending, winner) = state.with(ending:, winner:)
 
-      private_class_method :pair_figures, :exposed_figures, :pass, :shoot, :resolve, :conclude, :hand_over, :finish
+      private_class_method :pass, :shoot, :resolve, :conclude, :hand_over, :finish
     end
   end
 end

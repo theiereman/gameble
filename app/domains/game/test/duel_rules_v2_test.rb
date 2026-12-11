@@ -62,32 +62,6 @@ class Game::DuelRulesV2Test < ActiveSupport::TestCase
     refute rules.hit?(attacker, defender, 560, seum: true)
   end
 
-  test "the chances run from 17 percent to 91 percent" do
-    low = rules.figures(start(challenger: deck([ 1, 1 ], *filler(7).map { [ 5, 3 ] }), opponent: deck(*Array.new(8) { [ 5, 5 ] })), :challenger)
-    high = rules.figures(start(challenger: deck([ 10, 1 ], *filler(7).map { [ 5, 3 ] }), opponent: deck(*Array.new(8) { [ 1, 1 ] })), :challenger)
-
-    assert_equal 17, low.map(&:chance_percent).min
-    assert_equal 91, high.map(&:chance_percent).max
-  end
-
-  test "figures give every hand and target pair its chance, damage, riposte and badges" do
-    state = start(challenger: deck([ 9, 1 ], *filler(7).map { [ 5, 3 ] }), opponent: deck([ 6, 2 ], *filler(7).map { [ 5, 3 ] }))
-    figures = rules.figures(state, :challenger)
-
-    assert_equal 12, figures.size
-    first = figures.first
-    assert_equal [ 0, 0, 7, 5 ], [ first.card, first.target, first.damage, first.riposte ]
-    assert_equal Rational(9, 11), first.chance
-  end
-
-  test "a hit that would end the duel is badged ko, a miss that would end it riposte_ko" do
-    state = start(challenger: deck([ 10, 1 ], *filler(7).map { [ 5, 3 ] }), opponent: deck([ 10, 1 ], *filler(7).map { [ 5, 3 ] }))
-    state = state.with(lives: { challenger: 9, opponent: 9 })
-    figure = rules.figures(state, :challenger).first
-
-    assert_equal [ :ko, :riposte_ko ], figure.badges
-  end
-
   test "a duel is lost on the shooter's own riposte" do
     state = start(challenger: deck([ 1, 1 ], *filler(7).map { [ 5, 3 ] }), opponent: deck([ 10, 1 ], *filler(7).map { [ 5, 3 ] }))
     state = state.with(lives: { challenger: 9, opponent: 21 })
@@ -107,10 +81,8 @@ class Game::DuelRulesV2Test < ActiveSupport::TestCase
   test "an exposed player is hit for the full ATQ with no roll and no riposte" do
     state = start(challenger: deck([ 7, 1 ], *filler(7).map { [ 5, 3 ] }), opponent: filler)
     state = state.with(remaining: state.remaining.merge(opponent: []))
-    figure = rules.figures(state, :challenger).first
     after = rules.apply(state, shot(:challenger, 0, nil, nil))
 
-    assert_equal [ 1, 7, 0, [ :exposed ] ], [ figure.chance, figure.damage, figure.riposte, figure.badges ]
     assert_equal [ 14, 22 ], [ after.lives[:opponent], after.lives[:challenger] ]
     assert_equal :challenger, after.shooter
   end
@@ -164,7 +136,7 @@ class Game::DuelRulesV2Test < ActiveSupport::TestCase
     assert_equal [ :removed, :challenger ], [ after.ending, after.winner ]
   end
 
-  test "random duels always end within bounds, replay to the same state, and a ko by a hit is a better-than-even shot or an exposed one" do
+  test "random duels always end within bounds and replay to the same state" do
     random = Random.new(2)
     200.times do
       challenger = Array.new(8) { card(random.rand(1..10), random.rand(1..5)) }
@@ -174,13 +146,12 @@ class Game::DuelRulesV2Test < ActiveSupport::TestCase
       shots = []
       until state.over?
         role = state.shooter
-        pair = rules.figures(state, role).sample(random:)
-        target_card = pair.target && state.card(rules.other(role), pair.target)
-        roll = target_card && random.rand(rules.hit_range(state.card(role, pair.card), target_card))
-        shots << shot(role, pair.card, pair.target, roll)
+        mine = state.hand(role).sample(random:)
+        target = state.front_row(rules.other(role)).sample(random:)
+        roll = target && random.rand(rules.hit_range(state.card(role, mine), state.card(rules.other(role), target)))
+        shots << shot(role, mine, target, roll)
         state = rules.apply(state, shots.last)
         assert_operator state.lives.values.min, :>=, -10
-        assert_operator pair.chance, :>, Rational(1, 2) if state.ending == :ko && pair.target
       end
       assert_operator shots.size, :<=, 16
       assert_equal state, rules.replay(start_state, shots)

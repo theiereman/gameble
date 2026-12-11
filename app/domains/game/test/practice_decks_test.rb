@@ -1,16 +1,16 @@
 require "test_helper"
-require "support/shooting_duels"
+require "support/live_duels"
 
 # The eight cards a player's duel freezes, and the eight the bot draws from the catalog.
 class Game::PracticeDecksTest < ActiveSupport::TestCase
-  include ShootingDuels
+  include LiveDuels
 
   setup { @lea = accounts_players(:player) }
 
   test "a player's effective deck is their most recently updated complete deck" do
-    shooting_deck(@lea, name: "Older", values: Array.new(8) { [ 5, 3 ] })
+    deck_of(@lea, name: "Older", values: Array.new(8) { [ 5, 3 ] })
     travel 1.hour
-    newer = shooting_deck(@lea, name: "Newer", values: Array.new(8) { |index| [ (index % 10) + 1, 2 ] })
+    newer = deck_of(@lea, name: "Newer", values: Array.new(8) { |index| [ (index % 10) + 1, 2 ] })
 
     frozen = Game::FrozenDeck.for(@lea).value!
 
@@ -20,9 +20,9 @@ class Game::PracticeDecksTest < ActiveSupport::TestCase
   end
 
   test "a deck edited later becomes the most recent" do
-    older = shooting_deck(@lea, name: "Older")
+    older = deck_of(@lea, name: "Older")
     travel 1.hour
-    shooting_deck(@lea, name: "Newer")
+    deck_of(@lea, name: "Newer")
     travel 1.hour
     Game::DeckCard.where(deck_id: older.id, slot: 8).update_all(updated_at: Time.current)
 
@@ -30,7 +30,7 @@ class Game::PracticeDecksTest < ActiveSupport::TestCase
   end
 
   test "a deck with a card that has no duel attack is not a deck" do
-    deck = shooting_deck(@lea)
+    deck = deck_of(@lea, values: Array.new(8) { [ 5, 3 ] })
     Catalog::CardSeason.where(id: Game::DeckCard.where(deck_id: deck.id, slot: 5).select(:card_season_id)).update_all(duel_attack: nil, duel_defence: nil)
 
     assert_equal Dry::Monads::Failure(:deck_incomplete), Game::FrozenDeck.for(@lea)
@@ -38,7 +38,7 @@ class Game::PracticeDecksTest < ActiveSupport::TestCase
   end
 
   test "the bot's deck is eight distinct games within the budget" do
-    shooting_deck(@lea, values: [ [ 9, 5 ], [ 8, 5 ], [ 10, 4 ], [ 7, 3 ], [ 6, 3 ], [ 5, 2 ], [ 4, 2 ], [ 3, 1 ] ])
+    deck_of(@lea, values: [ [ 9, 5 ], [ 8, 5 ], [ 10, 4 ], [ 7, 3 ], [ 6, 3 ], [ 5, 2 ], [ 4, 2 ], [ 3, 1 ] ])
 
     deck = Game::BotDeck.build(random: Random.new(1))
 

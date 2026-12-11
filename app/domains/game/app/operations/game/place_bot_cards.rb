@@ -8,13 +8,13 @@ module Game
 
       transaction do
         duel, seats = lock_duel(duel)
-        placed = placement_of(duel, turn, DuelShooting::BOT_ROLE)
+        placed = placement_of(duel, turn, DuelClock::BOT_ROLE)
         next placed if placed.any?
 
         step awaiting(duel, turn)
-        step placeable(duel, DuelShooting::BOT_ROLE, cards)
-        step place_turn(duel, seats, turn, DuelShooting::BOT_ROLE, cards)
-        placement_of(duel, turn, DuelShooting::BOT_ROLE)
+        step placeable(duel, DuelClock::BOT_ROLE, cards)
+        step place_turn(duel, seats, turn, DuelClock::BOT_ROLE, cards)
+        placement_of(duel, turn, DuelClock::BOT_ROLE)
       end
     end
 
@@ -27,10 +27,10 @@ module Game
 
     # Planned before the lock: the planner is slow and must not hold the duel's locks.
     def planned_cards(duel, turn)
-      return Success([]) if duel.placed?(DuelShooting::BOT_ROLE, turn)
+      return Success([]) if duel.placed?(DuelClock::BOT_ROLE, turn)
 
       step awaiting(duel, turn)
-      seat = duel.seats.find { it.role == DuelShooting::BOT_ROLE.to_s }
+      seat = duel.seats.find { it.role == DuelClock::BOT_ROLE.to_s }
       Success(LanesPlanner.for(DuelView.for(duel, seat)).placements.map(&:to_h))
     end
   end

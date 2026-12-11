@@ -1,7 +1,7 @@
 require "test_helper"
 require "support/live_duels"
 
-# A version-2 challenge nobody answered lapses at its deadline; a version-1 duel and a duel under way are left as they are.
+# A challenge nobody answered lapses at its deadline; a version-1 duel and a duel under way are left as they are.
 class Game::DuelDeadlinesTest < ActiveSupport::TestCase
   include LiveDuels
 
@@ -14,7 +14,7 @@ class Game::DuelDeadlinesTest < ActiveSupport::TestCase
   end
 
   def challenge
-    duel = Game::Duel.create!(state: "challenged", rules_version: 2, move_number: 0, move_deadline_at: 60.seconds.from_now)
+    duel = Game::Duel.create!(state: "challenged", rules_version: Game::DuelRules.current, move_number: 0, move_deadline_at: 60.seconds.from_now)
     Game::DuelSeat.create!(duel:, role: "challenger", player_id: @lea.id, status: "seated")
     Game::DuelSeat.create!(duel:, role: "opponent", player_id: @hugo.id, status: "invited")
     duel

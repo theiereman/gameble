@@ -26,24 +26,13 @@ module Game
       lapsed = mine.present_until.nil? || mine.present_until < at
       returned = lapsed || mine.away_noted
       gone = seats.select { it != mine && it.status == "seated" && !it.away_noted && it.present_until && it.present_until < at }
-      if lapsed
-        restart_or_resume_shot(duel, seats, mine, at)
-        restart_turn_clock(duel, mine, at)
-      end
+      restart_turn_clock(duel, mine, at) if lapsed
       mine.update_columns(present_until: at + DuelClock::LEASE, away_noted: false)
       gone.each { it.update_columns(away_noted: true) }
-      return Success() unless (returned || gone.any?) && duel.state == "active" && (duel.shooting? || duel.lanes?)
+      return Success() unless (returned || gone.any?) && duel.state == "active" && duel.lanes?
 
-      duel.update_columns(move_number: duel.move_number + 1) if duel.lanes?
+      duel.update_columns(move_number: duel.move_number + 1)
       publish(DuelPresenceChanged.new(data: { duel_id: duel.id }), stream_name: Operation.stream_name(mine.player_id))
-    end
-
-    def restart_or_resume_shot(duel, seats, seat, at)
-      return unless duel.state == "active" && duel.shooting? && duel.shooter == seat.role
-
-      deadline = DuelClock.new(duel, seats).deadline_on_return(seat, at)
-      duel.update_columns(move_deadline_at: deadline, clock_restarted_move: duel.move_number)
-      enqueue_deadline_job(duel, deadline)
     end
 
     def restart_turn_clock(duel, seat, at)

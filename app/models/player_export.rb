@@ -141,16 +141,10 @@ class PlayerExport
     end
 
     def ongoing_duels
-      game.ongoing_duels.map do |ongoing|
-        next ongoing_lanes_duel(ongoing) if ongoing.kind == :lanes
-
-        view = ongoing.view
-        { yourTurn: view.my_turn?, shotsPlayed: view.last_shot_number, you: ongoing_side(view.mine, ongoing, :mine),
-          opponent: ongoing_side(view.theirs, ongoing, :theirs), journal: view.journal.map { ongoing_entry(it, ongoing) }, stakes: duel_stakes(ongoing.stakes) }
-      end
+      game.ongoing_duels.map { ongoing_duel(it) }
     end
 
-    def ongoing_lanes_duel(ongoing)
+    def ongoing_duel(ongoing)
       view = ongoing.view
       face = ->(key, it) { { card: card(ongoing.cards.fetch([ key, it.index ])), attack: it.attack, defence: it.defence } }
       placed = ->(key, placements) { placements&.map { face.call(key, it.card).merge(lane: it.lane) } }
@@ -158,20 +152,6 @@ class PlayerExport
       { turn: view.turn, you: side.call(:mine, view.mine).merge(placed: placed.call(:mine, view.committed)), opponent: side.call(:theirs, view.theirs),
         journal: view.turns.reverse.map { { number: it.number, you: placed.call(:mine, it.mine), opponent: placed.call(:theirs, it.theirs) } },
         stakes: duel_stakes(ongoing.stakes) }
-    end
-
-    def ongoing_side(side, ongoing, key)
-      face = ->(it) { { card: card(ongoing.cards.fetch([ key, it.index ])), attack: it.attack, defence: it.defence } }
-      { life: side.life, passes: side.passes, hand: side.hand.map(&face), waiting: side.queue_count, queue: side.queue.map(&face) }
-    end
-
-    def ongoing_entry(entry, ongoing)
-      return { number: entry.number, byYou: entry.mine, passed: true, yourLife: entry.mine_life, opponentLife: entry.theirs_life } if entry.pass
-
-      by, against = entry.mine ? %i[mine theirs] : %i[theirs mine]
-      { number: entry.number, byYou: entry.mine, passed: false, card: card(ongoing.cards.fetch([ by, entry.card.index ])),
-        target: entry.target && card(ongoing.cards.fetch([ against, entry.target.index ])), chancePercent: entry.chance_percent, hit: entry.hit,
-        damage: entry.damage, riposte: entry.riposte, yourLife: entry.mine_life, opponentLife: entry.theirs_life }
     end
 
     def duel_round(round)

@@ -21,7 +21,7 @@ class BackOfficeDuelsTest < ApplicationSystemTestCase
     assert_selector "[data-duel-figures=live] [data-duel-figure=mean_gap]", exact_text: "10.0"
     assert_selector "[data-duel-styles=size] [data-duel-style='8'] [data-duel-figure=duels]", exact_text: "0"
 
-    select ShootingRulesInForce::VERSION.to_s, from: "Rules version"
+    select "2", from: "Rules version"
     click_button "Show"
 
     assert_selector "[data-duel-figures=live] [data-duel-figure=finished]", exact_text: "1"

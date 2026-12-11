@@ -1,9 +1,0 @@
-<%# locals: (board:, name:) %>
-<div class="duel-clock-ring" data-controller="duel-clock" data-duel-clock-seconds-value="<%= board.seconds_left %>"
-     data-duel-clock-total-value="<%= board.clock_total %>" data-duel-clock-format-value="<%= duel_clock_seconds("%{seconds}") %>" aria-hidden="true">
-  <span class="duel-clock-ring__who"><%= board.my_turn? ? t("duels.shooting.clock.yours") : t("duels.shooting.clock.theirs", name:) %></span>
-  <span class="duel-clock-ring__dial" data-duel-clock-target="dial">
-    <svg viewBox="0 0 36 36" focusable="false"><circle class="duel-clock-ring__track" cx="18" cy="18" r="15"></circle><circle class="duel-clock-ring__arc" cx="18" cy="18" r="15" pathLength="100"></circle></svg>
-    <span class="duel-clock-ring__seconds" data-duel-clock-target="seconds"><%= duel_clock_seconds(board.seconds_left) %></span>
-  </span>
-</div>

@@ -4,17 +4,16 @@ module Game
     LAPSABLE = (CHALLENGE_STATES + %w[active]).freeze
     ACCEPT = 60.seconds
     DEFERRED_START = 48.hours
-    DEFERRED_SHOT_DAYS = (1..3).freeze
+    DEFERRED_TURN_DAYS = (1..3).freeze
     REMINDER = 2.hours
-    SHOT = 30.seconds
     TURN = 45.seconds
     BOT_TURN = 1.second
-    STAGING = 3.seconds
     TURN_STAGING = 11.seconds
     LEASE = 5.seconds
     HEARTBEAT = 2.seconds
     JOB_DELAY = 2.seconds
     ABSENCE = 60.seconds
+    BOT_ROLE = :opponent
 
     def initialize(duel, seats)
       @duel = duel
@@ -23,11 +22,9 @@ module Game
 
     def open? = CHALLENGE_STATES.include?(@duel.state) || @duel.state == "active"
 
-    def mover = challenge? || @duel.lanes? ? :opponent : @duel.shooter.to_sym
-
     def challenge? = CHALLENGE_STATES.include?(@duel.state)
 
-    def mover_seat = seat_of(mover)
+    def mover_seat = seat_of(:opponent)
 
     def live? = @duel.mode == "live"
 
@@ -40,20 +37,7 @@ module Game
       absence_deadline(seat) if @duel.state == "active" && live? && seat && !present?(seat, now)
     end
 
-    def deadline_on_return(seat, now)
-      return [ @duel.move_deadline_at, now + SHOT ].max unless @duel.clock_restarted_move == @duel.move_number
-
-      now + [ @duel.move_deadline_at - gone_by(seat), 0 ].max
-    end
-
-    def deadline(now = Time.current)
-      return turn_deadline(now) if lanes_turn?
-
-      at = @duel.move_deadline_at
-      return at if at.nil? || @duel.state != "active" || !live? || present?(mover_seat, now)
-
-      [ at, absence_deadline(mover_seat) ].max
-    end
+    def deadline(now = Time.current) = lanes_turn? ? turn_deadline(now) : @duel.move_deadline_at
 
     def due?(now)
       return false unless open?
@@ -67,11 +51,7 @@ module Game
     def action(now)
       return unless due?(now)
       return turn_action(now) if lanes_turn?
-      return :lapse if challenge? || (deferred? && @duel.shots.none?)
-      return :forfeit if deferred?
-      return unless live?
-
-      present?(mover_seat, now) ? :pass : :forfeit
+      :lapse if challenge?
     end
 
     def forfeiting_roles(now) = absent_seats(now).select { expiry(it) <= now }.map { it.role.to_sym }
@@ -100,8 +80,6 @@ module Game
     def expiry(seat) = [ @duel.move_deadline_at, absence_deadline(seat) ].max
 
     def seat_of(role) = @seats.find { it.role == role.to_s }
-
-    def gone_by(seat) = seat.present_until - LEASE + HEARTBEAT
 
     def absence_deadline(seat) = (seat.present_until || @duel.started_at || @duel.move_deadline_at) + ABSENCE
   end

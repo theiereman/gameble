@@ -1,10 +1,8 @@
-require_relative "shooting_duels"
 require_relative "live_duels"
 
 module ChallengeScenario
   extend ActiveSupport::Concern
 
-  include ShootingDuels
   include LiveDuels
 
   included do
@@ -12,8 +10,8 @@ module ChallengeScenario
       travel_to Time.zone.now.change(usec: 0)
       @lea = accounts_players(:player)
       @hugo = accounts_players(:moderator)
-      shooting_deck(@lea, values: Array.new(8) { |index| [ index + 3, 2 ] }, name: "Lea deck")
-      shooting_deck(@hugo, name: "Hugo deck")
+      deck_of(@lea, name: "Lea deck", values: Array.new(8) { |index| [ index + 3, 2 ] })
+      deck_of(@hugo, name: "Hugo deck", values: Array.new(8) { [ 5, 3 ] })
       befriend_online(@lea, @hugo)
     end
   end

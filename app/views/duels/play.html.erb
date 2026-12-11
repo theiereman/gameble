@@ -17,13 +17,8 @@
 <% else %>
   <section class="duel page page--wide" aria-labelledby="duel-heading">
     <h1 id="duel-heading" class="visually-hidden"><%= t(".title") %></h1>
-    <% if @board %>
-      <%= turbo_stream_from(*DuelStream.streamables(@board.view.stream_key), channel: DuelSeatChannel) %>
-      <% if @board.unseen.any? %>
-        <%= render "duels/replay", board: @board %>
-      <% else %>
-        <%= render "duels/board", board: @board %>
-      <% end %>
+    <% if @shooting_result %>
+      <%= render "duels/shooting/result", result: @shooting_result %>
     <% elsif @challenge %>
       <%= render "duels/challenge_waiting", challenge: @challenge %>
     <% else %>

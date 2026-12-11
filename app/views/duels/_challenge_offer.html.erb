@@ -34,5 +34,4 @@
   <%= render "duels/challenge_decks", sheet: challenge.deck_sheet, id_prefix: "#{prefix}-deck" %>
 <% end %>
 <h3 id="<%= prefix %>-cards" class="duel-offer__heading kicker"><%= t("duels.challenge.received.cards", name:, count: challenge.theirs.size) %></h3>
-<% if challenge.other %><%= render "duels/seum", gauge: challenge.seum, friend: challenge.other, named: true %><% end %>
 <%= render "duels/challenge_cards", challenge:, labelledby: "#{prefix}-cards" %>

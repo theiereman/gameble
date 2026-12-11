@@ -1,6 +1,5 @@
 require "test_helper"
 require "support/live_duels"
-require "support/shooting_duels"
 require_relative "../../accounts/test/support/player_records"
 
 # Game::LapseChallenge and Game::EndChallengesOf: a challenge ends with no result, on its deadline or when a player's
@@ -8,7 +7,6 @@ require_relative "../../accounts/test/support/player_records"
 class Game::LapseChallengeTest < ActiveSupport::TestCase
   include ActiveJob::TestHelper
   include LiveDuels
-  include ShootingDuels
   include PlayerRecords
 
   setup do
@@ -16,8 +14,8 @@ class Game::LapseChallengeTest < ActiveSupport::TestCase
     @lea = accounts_players(:player)
     @hugo = accounts_players(:moderator)
     @other = accounts_players(:administrator)
-    shooting_deck(@lea, values: Array.new(8) { |index| [ index + 3, 2 ] })
-    shooting_deck(@hugo)
+    deck_of(@lea, values: Array.new(8) { |index| [ index + 3, 2 ] })
+    deck_of(@hugo, values: Array.new(8) { [ 5, 3 ] })
     befriend_online(@lea, @hugo)
   end
 

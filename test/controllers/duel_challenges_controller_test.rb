@@ -1,19 +1,17 @@
 require "test_helper"
 require_relative "../support/steam_sign_in"
 require_relative "../support/live_duels"
-require_relative "../support/shooting_duels"
 
 # The Duels screen's friend sheet, the challenge dialog over any screen, the waiting page, and the four answers.
 class DuelChallengesControllerTest < ActionDispatch::IntegrationTest
   include SteamSignIn
   include LiveDuels
-  include ShootingDuels
 
   setup do
     @lea = accounts_players(:player)
     @hugo = accounts_players(:moderator)
-    shooting_deck(@lea, values: Array.new(8) { |index| [ index + 3, 2 ] }, name: "Lea secret deck")
-    shooting_deck(@hugo)
+    deck_of(@lea, values: Array.new(8) { |index| [ index + 3, 2 ] }, name: "Lea secret deck")
+    deck_of(@hugo, values: Array.new(8) { [ 5, 3 ] })
     befriend_online(@lea, @hugo)
   end
 
@@ -61,16 +59,16 @@ class DuelChallengesControllerTest < ActionDispatch::IntegrationTest
     sign_in(@lea)
 
     post duel_challenges_path(locale: :en), params: { mode: "live", days: "2", friend_token: @hugo.token }
-    assert_equal [ "live", nil ], Game::Duel.sole.then { [ it.mode, it.shot_days ] }
+    assert_equal [ "live", nil ], Game::Duel.sole.then { [ it.mode, it.turn_days ] }
 
     Game::CancelChallenge.new.call(player: @lea, token: Game::Duel.sole.token, move_number: 0).value!
     post duel_challenges_path(locale: :en), params: { mode: "deferred", days: "2", friend_token: @hugo.token }
-    assert_equal 2, Game::Duel.find_by!(mode: "deferred").shot_days
+    assert_equal 2, Game::Duel.find_by!(mode: "deferred").turn_days
   end
 
   test "the challenge freezes the deck the player chose, not the latest one" do
     chosen = Game::Deck.find_by!(player_id: @lea.id, name: "Lea secret deck")
-    shooting_deck(@lea, name: "Lea newer deck")
+    deck_of(@lea, name: "Lea newer deck")
     sign_in(@lea)
 
     post duel_challenges_path(locale: :en), params: { mode: "live", friend_token: @hugo.token, deck_token: chosen.token }
@@ -211,7 +209,7 @@ class DuelChallengesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "a deck over the budget is listed unavailable in both sheets and a challenge frozen with it is refused in words" do
-    over = shooting_deck(@lea, values: Array.new(8) { [ 8, 4 ] }, name: "Lea dear deck")
+    over = deck_of(@lea, values: Array.new(8) { [ 8, 4 ] }, name: "Lea dear deck")
     sign_in(@lea)
 
     get duels_path(locale: :en)
@@ -219,7 +217,7 @@ class DuelChallengesControllerTest < ActionDispatch::IntegrationTest
     assert_select "#challenge-friend-sheet .duel-challenge__deck-cost", text: "Deck over budget"
 
     post duel_challenges_path(locale: :en), params: { friend_token: @hugo.token, deck_token: over.token }
-    assert_equal "This deck is over the budget of 90.", flash[:alert]
+    assert_equal "This deck is over the budget of 85.", flash[:alert]
     assert_equal 0, Game::Duel.count
 
     duel = challenge
@@ -229,7 +227,7 @@ class DuelChallengesControllerTest < ActionDispatch::IntegrationTest
     assert_select "input[name=deck_token][disabled]"
     assert_select ".duel-challenge__deck-cost", text: "Deck over budget"
     post accept_duel_challenge_path(token: duel.token, locale: :en), params: { move_number: 0 }
-    assert_equal "This deck is over the budget of 90.", flash[:alert]
+    assert_equal "This deck is over the budget of 85.", flash[:alert]
     assert_equal "challenged", duel.reload.state
   end
 

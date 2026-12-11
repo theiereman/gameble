@@ -1,31 +1,11 @@
 module Game
   class ForfeitByAbsence < ApplicationOperation
-    include DuelShooting
+    include DuelTurnSteps
 
-    def call(token:, move_number: nil, turn: nil)
+    def call(token:, turn:)
       duel = DuelByToken.call(token)
       step(duel ? Success() : Failure(:duel_not_found))
-      return forfeit_turn(duel, turn) if turn || duel.lanes?
 
-      forfeit_shot(token, move_number)
-    end
-
-    private
-
-    def forfeit_shot(token, move_number)
-      duel = step open_duel(token)
-
-      transaction do
-        duel, seats = lock_duel(duel)
-        step shooting_duel(duel, seats, move_number)
-        step overdue(duel, seats, :forfeit)
-        state = duel.engine_state
-        conclude(duel, seats, engine.lose(state, state.shooter, :absence))
-        duel
-      end
-    end
-
-    def forfeit_turn(duel, turn)
       transaction do
         duel, seats = lock_duel(duel)
         step open_turn(duel, turn)

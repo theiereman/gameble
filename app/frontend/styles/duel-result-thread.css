@@ -256,11 +256,6 @@
   font: 400 1.5rem / 1.25rem var(--font-family-vt323);
 }
 
-.duel-thread__loss {
-  max-width: 100%;
-  font-size: 0.75rem;
-}
-
 .duel-thread__riposte {
   margin-top: calc(-1 * var(--space-2));
   color: var(--color-muted);
@@ -332,4 +327,81 @@
 
 .duel-thread__start .duel-thread__lives b {
   color: var(--color-text-max);
+}
+
+/* ---- A card of the thread, with its hit or miss stamp, and the life a side lost. ---- */
+
+.duel-log__card {
+  position: relative;
+  display: block;
+  min-width: 0;
+  container-type: inline-size;
+}
+
+.duel-log__card[data-out="true"] > .card {
+  filter: grayscale(0.8) brightness(0.7);
+}
+
+.duel-log__blank {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 5 / 7;
+  padding: var(--space-2);
+  background: var(--color-line-soft);
+  box-shadow: inset 0 0 0 2px var(--color-outline);
+  color: var(--color-danger-text);
+  font: var(--font-label);
+  text-align: center;
+}
+
+.duel-log__stamp {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  padding: 0 var(--space-1);
+  border: 3px solid currentcolor;
+  background: color-mix(in srgb, var(--color-outline) 55%, transparent);
+  color: var(--color-live-red-hi);
+  font: 400 1.5rem / 1 var(--font-family-vt323);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  translate: -50% -50%;
+  rotate: -12deg;
+}
+
+.duel-log__stamp[data-stamp="hit"] {
+  color: var(--color-gold);
+}
+
+.duel-plate__loss {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  overflow: hidden;
+  color: var(--color-text-max);
+  font: var(--font-label);
+  text-overflow: ellipsis;
+}
+
+.duel-plate__loss[data-zero="true"] {
+  color: var(--color-muted);
+}
+
+.duel-plate__swatch {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  background: var(--color-lime);
+  box-shadow: 0 0 0 1px var(--color-outline);
+}
+
+.duel-plate__loss[data-owner="theirs"] .duel-plate__swatch {
+  background: var(--color-danger-text);
+}
+
+@media (max-width: 599px) {
+  .duel-plate__loss {
+    font-size: 0.75rem;
+  }
 }

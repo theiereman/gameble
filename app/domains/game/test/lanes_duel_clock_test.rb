@@ -259,10 +259,6 @@ class Game::LanesDuelClockTest < ActiveSupport::TestCase
       end_duel(duel)
     end
     duel = live_duel
-    under_shooting_rules do
-      assert_equal %i[superseded superseded], [ reveal_overdue(duel).failure, forfeit(duel).failure ]
-    end
-
     assert_equal :duel_not_found, Game::RevealOverdueTurn.new.call(token: "x" * 24, turn: 1).failure
     assert_equal :duel_not_found, Game::ForfeitByAbsence.new.call(token: "x" * 24, turn: 1).failure
     assert_equal %i[turn_over turn_over], [ reveal_overdue(duel, turn: 2).failure, forfeit(duel, turn: 2).failure ]

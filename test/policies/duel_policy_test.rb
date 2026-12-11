@@ -24,7 +24,7 @@ class DuelPolicyTest < ActiveSupport::TestCase
   test "only a player holding a seat may open a duel" do
     duel = duel_with_seat_of(:player)
 
-    %i[play? shoot? pass?].each do |query|
+    %i[play? place? see?].each do |query|
       assert policy_for(:player, duel).public_send(query), query
       assert_not policy_for(:moderator, duel).public_send(query), query
       assert_not policy_for(:administrator, duel).public_send(query), query

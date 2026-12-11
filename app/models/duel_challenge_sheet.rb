@@ -20,8 +20,6 @@ class DuelChallengeSheet
 
   def head_to_head = @head_to_head ||= Game::DuelRecord.against(@player, friends)
 
-  def seum = @seum ||= Game::SeumGauges.between(@player.id, friends.map(&:id))
-
   def decks = @decks.rows
 
   def deck_token = (@deck_token ||= [ Game::FrozenDeck.for(@player).value_or(nil)&.deck_token ]).first

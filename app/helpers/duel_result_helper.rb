@@ -1,6 +1,40 @@
 module DuelResultHelper
   TallyFigure = Data.define(:value, :sub, :score, :top)
 
+  def duel_opponent_name(result) = result.bot? ? t("duels.shooting.bot") : duel_plain_name(result.opponent)
+
+  def duel_ending_line(result)
+    key = result.ending == :absence ? "absence_#{result.outcome}" : result.ending
+    t("duels.shooting.ending.#{key}")
+  end
+
+  def duel_entry_line(entry, name)
+    shooter = entry.mine ? t("duels.shooting.you") : name
+    return t("duels.shooting.journal.pass", name: shooter) if entry.pass
+
+    t("duels.shooting.journal.shot", name: shooter, card: duel_face_title(entry.card), target: duel_target_title(entry),
+      percent: entry.chance_percent, outcome: duel_shot_outcome(entry))
+  end
+
+  def duel_shot_outcome(entry)
+    return t("duels.shooting.outcome.hit_destroyed") if entry.hit && entry.damage.zero?
+    return t("duels.shooting.outcome.hit", damage: entry.damage) if entry.hit
+    return t("duels.shooting.outcome.miss_riposte", riposte: entry.riposte) if entry.riposte.positive?
+
+    t("duels.shooting.outcome.miss")
+  end
+
+  def duel_target_title(entry) = entry.target ? duel_face_title(entry.target) : t("duels.shooting.exposed_target")
+
+  def duel_log_card(face, stamp: nil)
+    face_art = face.card ? render(CardComponent.new(card: face.card, size: :grid, tilt: false, duel: true)) : tag.span(duel_face_title(face), class: "duel-log__blank")
+    tag.span(class: "duel-log__card", data: { out: stamp.present? }) { safe_join([ face_art, duel_log_stamp(stamp) ].compact) }
+  end
+
+  def duel_log_stamp(stamp)
+    tag.span(t("duels.shooting.figure.#{stamp}_word"), class: "duel-log__stamp", data: { stamp: }) if stamp
+  end
+
   def duel_shot_loss(entry) = entry.hit ? entry.damage : entry.riposte
 
   def duel_shot_loser(entry) = entry.hit == entry.mine ? :theirs : :mine

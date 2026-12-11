@@ -1,4 +1,4 @@
-/* ---- A finished shooting duel on a phone: the verdict band stacked, a short chart of both lives, the shots as a
+/* ---- A finished version-2 duel on a phone: the verdict band stacked, a short chart of both lives, the shots as a
    vertical list in a panel of their own, then the tally. The same markup as the desktop's columns, reflowed. ---- */
 
 .duel-result__tag,
@@ -21,10 +21,6 @@
 }
 
 @media (max-width: 719px) {
-  .duel-table:has(> #duel-result) > .duel-table__head {
-    display: none;
-  }
-
   .duel-result--board {
     gap: var(--space-3);
   }

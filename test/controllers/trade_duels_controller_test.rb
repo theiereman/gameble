@@ -2,22 +2,20 @@ require "test_helper"
 require_relative "../support/steam_sign_in"
 require_relative "../support/holdings"
 require_relative "../support/live_duels"
-require_relative "../support/shooting_duels"
 
 # A received trade proposal played as a duel from the trade board: proposed, answered, withdrawn, then shown while it runs.
 class TradeDuelsControllerTest < ActionDispatch::IntegrationTest
   include SteamSignIn
   include Holdings
   include LiveDuels
-  include ShootingDuels
 
   setup do
     @lea = accounts_players(:player)
     @hugo = accounts_players(:moderator)
     @lea.update!(persona_name: "Lea")
     @hugo.update!(persona_name: "Hugo")
-    shooting_deck(@lea, name: "Lea deck")
-    shooting_deck(@hugo, name: "Hugo deck")
+    deck_of(@lea, name: "Lea deck")
+    deck_of(@hugo, name: "Hugo deck")
     befriend_online(@lea, @hugo)
     @mine = catalog_card_seasons(:portal_one).id
     @theirs = catalog_card_seasons(:rare_card_one).id
@@ -37,7 +35,6 @@ class TradeDuelsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#trade-duel-sheet .modal__title", "Propose a duel to Hugo"
     assert_select "#trade-duel-sheet form[action='#{duel_trade_path(token: @trade.token, locale: :en)}']" do
       assert_select ".trade-duel-friend__name", "Hugo"
-      assert_select ".trade-duel-friend__notch", 2 * Game::DuelSeum::FULL
       assert_select "input[name=deck_token][checked]", 1
       assert_select "input[name=mode][value=live][disabled]"
       assert_select "input[name=mode][value=deferred][checked]"
@@ -63,7 +60,7 @@ class TradeDuelsControllerTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to trade_path(token: @trade.token, locale: :en)
     duel = Game::Duel.sole
-    assert_equal [ "challenged", "deferred", 3, @trade.id ], [ duel.state, duel.mode, duel.shot_days, duel.trade_id ]
+    assert_equal [ "challenged", "deferred", 3, @trade.id ], [ duel.state, duel.mode, duel.turn_days, duel.trade_id ]
     follow_redirect!
     assert_select ".trade-duel__kicker", "Duel proposed to Hugo"
     assert_select "form[action='#{withdraw_duel_trade_path(token: @trade.token, locale: :en)}'] input[name=move_number][value='0']"

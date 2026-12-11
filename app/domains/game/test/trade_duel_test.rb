@@ -1,6 +1,5 @@
 require "test_helper"
 require "support/live_duels"
-require "support/shooting_duels"
 require "support/holdings"
 require "support/trade_duel_scenario"
 
@@ -8,7 +7,6 @@ require "support/trade_duel_scenario"
 class Game::TradeDuelTest < ActiveSupport::TestCase
   include ActiveJob::TestHelper
   include LiveDuels
-  include ShootingDuels
   include TradeDuelScenario
 
   def answer(operation, duel, player: @hugo) = operation.new.call(player:, token: duel.token, move_number: duel.reload.move_number)
@@ -17,7 +15,7 @@ class Game::TradeDuelTest < ActiveSupport::TestCase
 
   def settling_operation
     Class.new(Game::Operation) do
-      include Game::DuelShooting
+      include Game::DuelPot
 
       def call(player:, duel:, seats:, winner:) = transaction { settle_stakes(duel, seats, winner) }
     end
@@ -30,7 +28,7 @@ class Game::TradeDuelTest < ActiveSupport::TestCase
   test "the receiver's request is the challenger's stake and the offer the friend's, kept reserved by the trade" do
     duel = challenge_from_trade.value!
 
-    assert_equal [ @trade.id, @trade.revision, "challenged", "deferred", 1 ], [ duel.trade_id, duel.trade_revision, duel.state, duel.mode, duel.shot_days ]
+    assert_equal [ @trade.id, @trade.revision, "challenged", "deferred", 1 ], [ duel.trade_id, duel.trade_revision, duel.state, duel.mode, duel.turn_days ]
     assert_equal [ [ "challenger", @mine, 2, true ], [ "opponent", @theirs, 1, false ] ],
       Game::DuelStake.where(duel_id: duel.id).order(:side).map { [ it.side, it.card_season_id, it.quantity, it.reserved_at.present? ] }
     assert_equal [ 2, 1 ], reserved
@@ -54,7 +52,7 @@ class Game::TradeDuelTest < ActiveSupport::TestCase
     assert_equal Dry::Monads::Failure(:own_duels_closed), answer(Game::AcceptChallenge, duel)
   end
 
-  test "a trade duel is always deferred, at a time per shot the clock allows" do
+  test "a trade duel is always deferred, at a time per turn the clock allows" do
     [ nil, 0, 4 ].each { assert_equal Dry::Monads::Failure(:invalid_days), challenge_from_trade(days: it) }
 
     assert_equal 0, Game::Duel.count
@@ -182,7 +180,7 @@ class Game::TradeDuelTest < ActiveSupport::TestCase
     assert_equal [ duel.token, duel.token ], rows.call.map { it.duel.token }
 
     settle(duel, :challenger).value!
-    duel.update_columns(state: "finished", result: "challenger", ending: "life", ended_at: Time.current)
+    duel.update_columns(state: "finished", result: "challenger", ending: "points", ended_at: Time.current)
     lea_row = Game::TradesOf.find(@lea, @trade.token)
     assert_equal [ :duelled, "won", :won ], [ lea_row.state, lea_row.outcome, lea_row.duel.outcome ]
     assert_includes Game::TradesOf.call(@lea).recent.map(&:token), @trade.token

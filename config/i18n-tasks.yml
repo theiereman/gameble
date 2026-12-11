@@ -23,10 +23,10 @@ ignore_unused:
   # The lanes duel branch still reads these; they go when it merges.
   - "duel_stats.*"
   - "duels.board.*"
-  # The duel board's last shot, looked up by side and outcome (DuelBoardHelper).
-  - "duels.shooting.context.mine.*"
-  - "duels.shooting.context.theirs.*"
   - "booster.canister_kind.*"
+  - "back_office.duels.show.intro.*"
+  - "back_office.duels.show.styles.bands.*"
+  - "back_office.duels.show.styles.captions.*"
   - "decks.game.*"
   - "charts.*.words.*"
   - "errors.*"
@@ -156,8 +156,8 @@ ignore_unused:
   - "duels.lanes.result.spoken.*"
   - "duels.lanes.result.spoken_points.*"
   - "duels.record.*"
-  - "duels.shooting.badges.*"
   - "duels.shooting.ending.*"
+  - "duels.shooting.figure.{hit,miss}_word"
   - "duels.shooting.result.tally.*"
   - "feedbacks.features.*"
   - "feeds.show.filters.*"

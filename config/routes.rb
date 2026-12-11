@@ -115,13 +115,11 @@ Rails.application.routes.draw do
     get "duels/decks/collection" => "deck_collections#show", as: :deck_collection
     resources :decks, path: "duels/decks", only: %i[index new create show update destroy], param: :token,
       constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
-    # A practice duel against the bot, then a duel by its token: its board, each shot and each passed turn.
+    # A practice duel against the bot, then a duel by its token: its board and each turn's placement.
     post "duels/practice" => "duel_practices#create", as: :duel_practice
     get "duels/:token" => "duels#play", as: :duel, constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
-    post "duels/:token/shots" => "duel_shots#create", as: :duel_shots, constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
     post "duels/:token/placements" => "duel_placements#create", as: :duel_placements, constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
     post "duels/:token/seen" => "duel_seens#create", as: :duel_seen, constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
-    post "duels/:token/passes" => "duel_passes#create", as: :duel_passes, constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
     post "duels/challenges" => "duel_challenges#create", as: :duel_challenges
     # A sent challenge as its waiting sheet shows it, reloaded as the friend answers.
     get "duels/:token/challenge" => "duel_challenges#show", as: :duel_challenge, constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }

@@ -1,6 +1,6 @@
 module Game
   class LoseByRemoval < Operation
-    include DuelShooting
+    include DuelTurnSteps
 
     def self.counterpart_ids(player)
       duels = open_duels(player)
@@ -47,14 +47,9 @@ module Game
 
       case duel.kind
       when :rounds then @end_version_one_duel.call(token: duel.token)
-      when :shooting then end_shooting_duel(duel, seats, seat_role(seats, player))
-      when :lanes then end_lanes_duel(duel, seats, seat_role(seats, player))
+      when :shooting then EndSupersededDuel.new.call(token: duel.token)
+      when :lanes then end_lanes_duel(duel, seats, seats.find { |_role, seat| seat.player_id == player.id }.first)
       end
-    end
-
-    def end_shooting_duel(duel, seats, removed)
-      conclude(duel, seats, engine.lose(duel.engine_state, removed, :removed))
-      Success()
     end
 
     def end_lanes_duel(duel, seats, removed)

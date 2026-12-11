@@ -27,7 +27,7 @@ module Game
 
     def self.absence = DuelClock::ABSENCE
 
-    def self.deferred_turn_days = DuelClock::DEFERRED_SHOT_DAYS.to_a
+    def self.deferred_turn_days = DuelClock::DEFERRED_TURN_DAYS.to_a
 
     def self.rules = DuelRules.of_kind(:lanes)
     private_class_method :rules

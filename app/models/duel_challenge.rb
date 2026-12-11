@@ -42,8 +42,6 @@ class DuelChallenge
 
   def seconds_left(now = Time.current) = [ (@duel.move_deadline_at - now).ceil, 0 ].max
 
-  def seum = other && Game::SeumGauges.between(@seat.player_id, [ other.id ]).fetch(other.id)
-
   def other
     return @other if defined?(@other)
 

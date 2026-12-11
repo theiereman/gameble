@@ -1,7 +1,7 @@
-<%# locals: (board:, name:) %>
+<%# locals: (result:, name:) %>
 <section class="duel-tally" aria-labelledby="duel-tally-heading">
   <h3 id="duel-tally-heading" class="visually-hidden"><%= t("duels.shooting.result.tally.heading") %></h3>
-  <% duel_tally_figures(board).each do |key, sides| %>
+  <% duel_tally_figures(result).each do |key, sides| %>
     <% label = t("duels.shooting.result.tally.#{key}") %>
     <%= render PanelComponent.new(class: "duel-tally__tile") do %>
       <h4 class="duel-tally__label kicker"><%= label %></h4>

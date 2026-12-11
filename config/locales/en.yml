@@ -2179,6 +2179,7 @@ en:
         answer: Your answer
         call: Your call
     challenge:
+      card_stats: "ATK %{attack} · DEF %{defence}"
       button: Challenge a friend
       cancel: Cancel the challenge
       deferred:
@@ -2449,44 +2450,9 @@ en:
         one: "%{figure} win"
         other: "%{figure} wins"
       won: won
-    seum:
-      line: "Seum: you %{mine}/3 · %{name} %{theirs}/3"
-      label: "Seum"
-      you: "you"
     shooting:
-      spend_seum: Spend my seum (+20 points)
-      aiming: "Aiming: %{card}"
       quit: Leave
-      badges:
-        ko: K.O.
-        riposte_ko: "Miss: K.O."
-      banner:
-        their_turn: "%{name} is aiming…"
-        your_turn: Your shot
       bot: Bot
-      cancel: CANCEL
-      context:
-        danger: A missed shot can cost you the duel.
-        drag_hint: Drag a card onto a target.
-        mine:
-          destroyed: 'You hit: a card is destroyed.'
-          hit: 'You hit: %{name} loses %{amount} HP.'
-          impact: Hit! %{name} loses %{amount} HP.
-          missed: You missed.
-          passed: You passed your turn.
-          riposte: 'You missed: you lose %{amount} HP.'
-        no_card: '%{name} has no card left.'
-        sure_hit: 'Aim at the exposed side: a sure hit.'
-        theirs:
-          destroyed: '%{name} hit: a card is destroyed.'
-          hit: '%{name} hit: you lose %{amount} HP.'
-          impact: Hit! You lose %{amount} HP.
-          missed: '%{name} missed.'
-          passed: '%{name} passed their turn.'
-          riposte: '%{name} missed and loses %{amount} HP.'
-      continue: CONTINUE
-      deferred_due: "Play before the deadline. %{left} left."
-      deferred_tag: DEFERRED
       ending:
         absence_loss: "Defeat: time's up"
         absence_win: "VICTORY BY FORFEIT"
@@ -2496,57 +2462,25 @@ en:
         removed: Opponent removed from the game
       exposed: Exposed
       exposed_target: the exposed side
-      face_label: "%{title}, ATK %{attack}, DEF %{defence}, %{side}"
-      clock:
-        seconds: "%{seconds} s"
-        theirs: "%{name} plays"
-        yours: Your shot
       figure:
         chance: "%{percent}%"
-        chance_label: chance
         hit_word: Hit
         loss: "%{name} −%{amount}"
         miss_word: Miss
         no_loss: "%{name} 0"
-        seum_bonus: "(+20)"
-      figures: "%{title}: %{percent}% · Hit −%{damage} · Miss −%{riposte}"
-      figures_exposed: "%{title}: 100% · −%{damage} HP"
       final_lives: "Final life: %{mine} – %{theirs}"
       journal:
         exposed_short: HP
-        heading: Journal
         pass: "%{name} passes"
-        pass_word: PASS
         shot: "%{name}: %{card} on %{target}, %{percent}%: %{outcome}"
-      juice:
-        at_zero: "%{name} at 0 HP"
       life: "%{life} HP"
-      life_spoken: "%{life} hit points out of %{max}"
-      lineup:
-        backup: Backup
-        backup_mine: Can shoot, can't be targeted
-        backup_theirs: Under cover, can't be targeted
-        empty: Empty
-        front_mine: Front
-        front_mine_phone: "Your shooters · front"
-        front_theirs: Front · in range
-        mine_heading: Your shooters · Front + backup
-      live_tag: LIVE
-      opponent_away: "%{name} lost the connection: the duel waits for them."
-      opponent_deck: Deck drawn from the catalog
       outcome:
         hit: "Hit! −%{damage}"
         hit_destroyed: Hit, card destroyed
         miss: Miss
         miss_riposte: "Miss · riposte −%{riposte}"
-      pass: "Pass the turn · %{used}/%{max}"
       practice_counts_nothing: "Practice: counts for nothing."
       practice_tag: Practice
-      queue_count:
-        one: "Queue: %{count} card"
-        other: "Queue: %{count} cards"
-      queue_empty: "Queue: empty"
-      queue_next: "Next in, in order"
       result:
         after_shot: After the shot
         best: Best shot
@@ -2578,18 +2512,7 @@ en:
         thread:
           one: "The duel shot by shot · %{count} shot"
           other: "The duel shot by shot · %{count} shots"
-      seum_toggle: "Seum +%{points}"
-      shoot: SHOOT
-      shoot_at: "SHOOT AT %{card}"
-      sides:
-        mine: your side
-        theirs: their side
-      stats: "ATK %{attack} · DEF %{defence}"
-      turn_passed: "Turn passed · %{count} / %{max}"
-      unseen_heading: WHILE YOU WERE AWAY
-      versus: vs
       you: You
-      you_exposed: You are exposed.
     show:
       title: Duels
     without_clock: "To play without the clock: a deferred duel or practice against the bot."
@@ -2716,7 +2639,7 @@ en:
       listing_not_withdrawable: "This sale can no longer be withdrawn."
       market_pending: "The market has not opened yet: nothing to forfeit."
       not_contributor: "You did not take part in this week's goal."
-      not_deferred: "This duel is not waiting for a shot."
+      not_deferred: "This duel is not waiting for a turn."
       not_open_version_one: "This duel is not an open duel of the first rules."
       not_open_version_two: "This duel is not an open duel of the shooting rules."
       not_reached: "You have not reached this achievement yet."
@@ -2809,7 +2732,6 @@ en:
       duel_played: 'This trade was already played as a duel: it cannot be played a second time.'
       deck_not_ready: "A draft cannot play: it needs at least 8 cards."
       not_your_move: This move is no longer yours to play.
-      seum_unavailable: Your seum is not available for this shot.
       not_due: This move still has time.
       stat_already_called: You have already called this stat.
       card_not_in_hand: This card is not in play.
@@ -2823,8 +2745,6 @@ en:
       friend_duels_closed: Duels closed while this profile is private.
       deck_incomplete: You need a deck of at least 8 cards with attack and defence.
       deck_over_budget: This deck is over the budget of %{budget}.
-      target_not_in_front: This card is not in the front row.
-      nothing_to_pass: You have no card to pass with.
       duel_over: This duel is over.
       superseded: This duel was played under rules that no longer apply.
       duel_not_found: That duel could not be found.
@@ -6307,7 +6227,6 @@ en:
       final_life_caption: Final lives
       pace_html: Deferred duel · %{days} per turn
       deck_fact_html: "Your deck: %{deck}"
-      seum: Seum
       versus_mark: VS
       over: End of the duel
       proposed_by: Duel proposed by %{name}

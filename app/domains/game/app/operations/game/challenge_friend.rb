@@ -4,7 +4,7 @@ module Game
 
     def call(player:, friend_token:, days: nil, deck_token: nil)
       player = step require_player(player)
-      step shot_days(days)
+      step turn_days(days)
       friend = step known(Accounts::PlayerByToken.call(friend_token))
 
       transaction do
@@ -23,7 +23,7 @@ module Game
 
     def known(friend) = friend ? Success(friend) : Failure(:not_a_friend)
 
-    def shot_days(days) = days.nil? || DuelClock::DEFERRED_SHOT_DAYS.cover?(days) ? Success() : Failure(:invalid_days)
+    def turn_days(days) = days.nil? || DuelClock::DEFERRED_TURN_DAYS.cover?(days) ? Success() : Failure(:invalid_days)
 
     def free(player, friend, days)
       return Success() if days
@@ -38,7 +38,7 @@ module Game
 
     def open_challenge(player, friend, deck, days, link = {})
       mode = days ? "deferred" : "live"
-      duel = Duel.create!(state: "challenged", rules_version: DuelRules.current, mode:, days_column => days, challenger_cards: snapshot(deck),
+      duel = Duel.create!(state: "challenged", rules_version: DuelRules.current, mode:, turn_days: days, challenger_cards: snapshot(deck),
         move_deadline_at: Time.current + (days ? DuelClock::DEFERRED_START : DuelClock::ACCEPT), **link)
       DuelSeat.create!(duel:, role: "challenger", player_id: player.id, deck_token: deck.deck_token, recipe: deck.recipe, status: "seated", mode:)
       DuelSeat.create!(duel:, role: "opponent", player_id: friend.id, status: "invited", mode:)

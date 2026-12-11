@@ -2,6 +2,7 @@ require "test_helper"
 require "support/rake_tasks"
 require "support/trade_duel_scenario"
 require_relative "support/stranded_trades"
+require_relative "support/shooting_duels"
 require "support/decks"
 
 class Game::SwitchTaskTest < ActiveSupport::TestCase
@@ -9,6 +10,7 @@ class Game::SwitchTaskTest < ActiveSupport::TestCase
   include TradeDuelScenario
   include StrandedTrades
   include Decks
+  include ShootingDuels
 
   setup do
     @count = rake_task("game:count_switch_leftovers")
@@ -19,7 +21,7 @@ class Game::SwitchTaskTest < ActiveSupport::TestCase
 
   def seed
     strand_trade
-    live = Game::ChallengeFriend.new.call(player: @lea, friend_token: @hugo.token, days: 2).value!
+    live = as_shooting(Game::ChallengeFriend.new.call(player: @lea, friend_token: @hugo.token, days: 2).value!)
     Game::DuelSeum.delete_all
     Game::DuelSeum.create!(player_id: @lea.id, opponent_id: @hugo.id, notches: 2)
     @game_deck = Game::Deck.where(player_id: @lea.id).order(:id).first
@@ -31,13 +33,6 @@ class Game::SwitchTaskTest < ActiveSupport::TestCase
     live
   end
 
-  def under_new_rules
-    release_shooting_rules
-    yield
-  ensure
-    force_shooting_rules
-  end
-
   def cards_of(deck) = Game::DeckCard.where(deck_id: deck.id).order(:slot).pluck(:card_season_id)
 
   def events(type) = Rails.configuration.event_store.read.of_type([ type ]).count
@@ -47,7 +42,7 @@ class Game::SwitchTaskTest < ActiveSupport::TestCase
     prevented = []
     record = ->(*) { prevented << ApplicationRecord.current_preventing_writes }
 
-    lines = under_new_rules { ActiveSupport::Notifications.subscribed(record, "sql.active_record") { run_task(@count) } }
+    lines = ActiveSupport::Notifications.subscribed(record, "sql.active_record") { run_task(@count) }
 
     assert_equal [ true ], prevented.uniq
     assert_equal "1 open version-2 duel(s): challenged deferred 1; 0 with a stake", lines[0]
@@ -60,9 +55,9 @@ class Game::SwitchTaskTest < ActiveSupport::TestCase
   test "the switch does what was counted, and a second run finds nothing" do
     live = seed
     own_cards = cards_of(@own_deck)
-    announced = under_new_rules { run_task(@count) }
+    announced = run_task(@count)
 
-    lines = under_new_rules { run_task(@switch) }
+    lines = run_task(@switch)
 
     assert_equal announced, lines.shift(announced.size)
     assert_equal [ 8, own_cards ], [ cards_of(@game_deck).size, cards_of(@own_deck) ]
@@ -73,7 +68,7 @@ class Game::SwitchTaskTest < ActiveSupport::TestCase
     assert_equal [ "lapsed", "cancelled", 0 ], [ live.reload.state, @trade.reload.status, Game::DuelSeum.count ]
     assert_equal 1, events(Game::SeumRetired)
 
-    again = under_new_rules { run_task(@switch) }.drop(announced.size)
+    again = run_task(@switch).drop(announced.size)
 
     assert_equal [ "0 open version-2 duel(s) ended", "0 seum gauge(s) deleted" ], again.first(2)
     assert_match(/\Agame decks rebuilt for 0 player\(s\)/, again[2])
@@ -82,9 +77,9 @@ class Game::SwitchTaskTest < ActiveSupport::TestCase
   end
 
   test "an open duel with a stake is counted as one" do
-    challenge_from_trade.value!
+    as_shooting(challenge_from_trade.value!)
 
-    lines = under_new_rules { run_task(@count) }
+    lines = run_task(@count)
 
     assert_equal "1 open version-2 duel(s): challenged deferred 1; 1 with a stake", lines.first
   end

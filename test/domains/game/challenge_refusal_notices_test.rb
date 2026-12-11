@@ -1,12 +1,10 @@
 require "test_helper"
 require_relative "../../support/live_duels"
-require_relative "../../support/shooting_duels"
 require_relative "../../support/challenge_scenario"
 
 class Game::ChallengeRefusalNoticesTest < ActiveSupport::TestCase
   include ActiveJob::TestHelper
   include LiveDuels
-  include ShootingDuels
   include ChallengeScenario
 
   test "a refusal notifies the friend's stream only" do

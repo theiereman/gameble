@@ -11,7 +11,7 @@ module Game
       raise ArgumentError, "the catalog holds no eight cards within the budget" if picked.size < FrozenDeck::SIZE
 
       FrozenDeck::Frozen.new(deck_token: nil, card_season_ids: picked.map(&:card_season_id),
-        cards: picked.map { DuelRules.shooting::Card.new(attack: it.attack, defence: it.defence) })
+        cards: picked.map { DuelRules.in_force::Card.new(attack: it.attack, defence: it.defence) })
     end
 
     def self.pick(pool)

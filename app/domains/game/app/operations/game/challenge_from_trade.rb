@@ -5,7 +5,7 @@ module Game
 
     def call(player:, trade_id:, days:, deck_token: nil)
       player = step require_player(player)
-      step(DuelClock::DEFERRED_SHOT_DAYS.cover?(days) ? Success() : Failure(:invalid_days))
+      step(DuelClock::DEFERRED_TURN_DAYS.cover?(days) ? Success() : Failure(:invalid_days))
       trade = step find_trade(player, trade_id)
       step turn(trade, player, :recipient_id)
 

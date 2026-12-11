@@ -1,6 +1,5 @@
 <%# locals: (sheet:, friend:) %>
 <% record = sheet.head_to_head.fetch(friend.id) %>
-<% gauge = sheet.seum.fetch(friend.id) %>
 <div class="duel-challenge__group">
   <p class="duel-challenge__legend kicker"><%= t("duels.challenge.friend_legend") %></p>
   <div class="trade-duel-friend">
@@ -11,17 +10,6 @@
     </p>
     <p class="trade-duel-friend__facts">
       <% unless record == Game::DuelRecord::NONE %><span><%= head_to_head_line(record, friend) %></span><% end %>
-      <span class="trade-duel-friend__seum">
-        <span class="visually-hidden"><%= seum_line(gauge, friend) %></span>
-        <span aria-hidden="true"><%= t("trades.duel.seum") %></span>
-        <% [ gauge.mine, gauge.theirs ].each do |notches| %>
-          <span class="trade-duel-friend__gauge" aria-hidden="true">
-            <% Game::DuelSeum::FULL.times do |notch| %>
-              <i class="<%= class_names("trade-duel-friend__notch", "trade-duel-friend__notch--full": notch < notches) %>"></i>
-            <% end %>
-          </span>
-        <% end %>
-      </span>
     </p>
   </div>
 </div>

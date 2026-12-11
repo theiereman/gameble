@@ -6,10 +6,7 @@ module Game
     end
 
     def perform(token, stamp)
-      case DuelByToken.call(token)&.kind
-      when :lanes then PlaceBotCards.new.call(token:, turn: stamp)
-      when :shooting then PlayBotShot.new.call(token:, move_number: stamp)
-      end
+      PlaceBotCards.new.call(token:, turn: stamp) if DuelByToken.call(token)&.lanes?
     end
   end
 end
