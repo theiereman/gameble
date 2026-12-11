@@ -27,8 +27,8 @@ class DuelsTest < ApplicationSystemTestCase
   def tab(name) = find(".tab-bar a.tab-bar__tab", text: name.upcase)
 
   test "on a phone, DUELS leads to My decks, where a deck opens its editor, which leads back to Duels" do
-    first = Game::CreateDeck.new.call(player: @player, name: "Vieux briscards").value!
-    Game::CreateDeck.new.call(player: @player, name: "Brouillon").value!
+    first = new_deck(@player, name: "Vieux briscards")
+    new_deck(@player, name: "Brouillon")
     sign_in(@player)
     resize_to(*PHONE)
 

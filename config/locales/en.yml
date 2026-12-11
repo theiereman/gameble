@@ -2676,10 +2676,8 @@ en:
       deck_name_required: Name the deck.
       deck_name_too_long: 24 characters at most.
       deck_name_taken: You already have a deck with this name.
-      no_deck: No deck of at least 8 cards can be built from this.
       deck_not_found: This deck cannot be found.
       not_yet_ranked: This card has no duel values yet.
-      deck_full: The deck is full.
       game_already_in_deck: This game is already in the deck.
       over_budget: Too expensive for the budget of %{budget}.
       place_not_found: This place does not exist.

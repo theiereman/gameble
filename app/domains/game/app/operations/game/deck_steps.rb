@@ -1,6 +1,5 @@
 module Game
   module DeckSteps
-    Placed = Data.define(:slot, :count)
     DEFAULT_NAME = "Deck %d".freeze
 
     private
@@ -54,14 +53,6 @@ module Game
 
     def ranked(card_season_id)
       Catalog::CardSeason.where(id: card_season_id).where.not(duel_attack: nil).exists? ? Success() : Failure(:not_yet_ranked)
-    end
-
-    def game_not_in(cards, card_id)
-      cards.any? { it.card_id == card_id } ? Failure(:game_already_in_deck) : Success()
-    end
-
-    def room_in(cards)
-      cards.size < Deck::SLOTS.size ? Success() : Failure(:deck_full)
     end
 
     def effective_places(deck, candidates)

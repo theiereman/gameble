@@ -21,7 +21,7 @@ class DuelsControllerTest < ActionDispatch::IntegrationTest
     @player = accounts_players(:player)
   end
 
-  def create_deck(name) = Game::CreateDeck.new.call(player: @player, name:).value!
+  def create_deck(name) = new_deck(@player, name:)
 
   def fill(deck, card_season_ids)
     card_season_ids.each.with_index(1) do |card_season_id, slot|
@@ -191,7 +191,7 @@ class DuelsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "a player sees only their own decks" do
-    Game::CreateDeck.new.call(player: accounts_players(:moderator), name: "Pas le mien").value!
+    new_deck(accounts_players(:moderator), name: "Pas le mien")
     sign_in(@player)
 
     get duels_path(locale: :en)

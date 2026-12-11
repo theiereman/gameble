@@ -13,10 +13,10 @@ class Game::SpareCopiesTest < ActiveSupport::TestCase
     @lea = accounts_players(:moderator)
     low, high = [ @player.id, @lea.id ].minmax
     Game::Friendship.create!(low_player_id: low, high_player_id: high)
-    @deck = Game::CreateDeck.new.call(player: @lea).value!
+    @deck = new_deck(@lea)
   end
 
-  def put_in_deck(card_season_id) = Game::AddCardToDeck.new.call(player: @lea, token: @deck.token, card_season_id:).value!
+  def put_in_deck(card_season_id) = add_to_deck(@deck, card_season_id)
 
   def suggested(card_ids)
     wanted = card_ids.to_h { [ it, [ 1 ] ] }

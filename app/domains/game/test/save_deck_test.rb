@@ -10,7 +10,7 @@ class Game::SaveDeckTest < ActiveSupport::TestCase
 
   setup do
     @player = accounts_players(:player)
-    @deck = Game::CreateDeck.new.call(player: @player, name: "Vieux").value!
+    @deck = new_deck(@player, name: "Vieux")
     @cards = ranked_cards(@player, 4)
   end
 
@@ -48,7 +48,7 @@ class Game::SaveDeckTest < ActiveSupport::TestCase
   end
 
   test "a name is cleaned, refused empty or too long, and a name taken in any case gets a number" do
-    Game::CreateDeck.new.call(player: @player, name: "Confidentiels").value!
+    new_deck(@player, name: "Confidentiels")
 
     assert_equal "Vieux briscards", save(places, name: " Vieux  briscards ").value!.name
     assert_refused(:deck_name_required) { save(places, name: "") }

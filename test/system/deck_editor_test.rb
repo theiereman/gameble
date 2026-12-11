@@ -12,7 +12,7 @@ class DeckEditorTest < ApplicationSystemTestCase
   setup do
     @player = accounts_players(:player)
     @cards = ranked_cards(@player, 10, titles: Array.new(10) { format("Game %02d", it + 1) })
-    @deck = Game::CreateDeck.new.call(player: @player, name: "Vieux").value!
+    @deck = new_deck(@player, name: "Vieux")
     store(@cards.first(3))
     sign_in_browser(@player.steam_id)
   end

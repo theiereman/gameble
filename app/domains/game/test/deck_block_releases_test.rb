@@ -32,8 +32,8 @@ class Game::DeckBlockReleasesTest < ActiveSupport::TestCase
 
   test "the asker's own deck of the edition takes nothing from what they may ask for" do
     hold(@friend, @card)
-    their_deck = Game::CreateDeck.new.call(player: @friend).value!
-    Game::AddCardToDeck.new.call(player: @friend, token: their_deck.token, card_season_id: @card).value!
+    their_deck = new_deck(@friend)
+    add_to_deck(their_deck, @card)
 
     assert Game::ProposeTrade.new.call(player: @friend, recipient: @player, offer: {}, request: { @card => 1 }).success?
   end

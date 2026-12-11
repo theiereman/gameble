@@ -1,6 +1,8 @@
 require "test_helper"
+require_relative "../support/decks"
 
 class DeckPolicyTest < ActiveSupport::TestCase
+  include Decks
   def policy_for(role, record = :deck)
     DeckPolicy.new(role == :visitor ? nil : accounts_players(role), record)
   end
@@ -16,7 +18,7 @@ class DeckPolicyTest < ActiveSupport::TestCase
   end
 
   test "only its owner may open, change or delete a deck, staff included" do
-    deck = Game::CreateDeck.new.call(player: accounts_players(:player), name: "Vieux briscards").value!
+    deck = new_deck(accounts_players(:player), name: "Vieux briscards")
 
     %i[show? update? destroy?].each do |query|
       assert policy_for(:player, deck).public_send(query)

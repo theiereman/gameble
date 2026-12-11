@@ -1,4 +1,5 @@
 require "test_helper"
+require_relative "../support/decks"
 require_relative "../support/steam_sign_in"
 require_relative "../support/game_sets"
 require_relative "../support/custom_sets"
@@ -12,6 +13,7 @@ require_relative "../../app/domains/market/test/support/market_wallets"
 # The slot purchase confirmation and the purchase: the next goal, custom set, deck or sale slot at its price; bought, the goal
 # control redraws with the goal, or the custom set editor, the new deck's editor or the sale form opens.
 class SlotPurchasesControllerTest < ActionDispatch::IntegrationTest
+  include Decks
   include CountingRateLimit
   include CustomSets
   include GameSets
@@ -199,7 +201,7 @@ class SlotPurchasesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "a deck slot bought opens the editor on a new deck" do
-    3.times { |index| Game::CreateDeck.new.call(player: @player, name: "Deck #{index}").value! }
+    3.times { |index| new_deck(@player, name: "Deck #{index}") }
     sign_in(@player)
 
     assert_no_difference(-> { Game::Deck.count }) { buy(capacity: "decks", slot: 4) }

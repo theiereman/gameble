@@ -2,7 +2,7 @@ require "test_helper"
 require "support/game_packs"
 require "support/decks"
 
-# Creating and deleting a player's decks: as many as their capacity, a name of 1 to 24 characters unique to the player
+# Naming, limiting and deleting a player's decks: as many as their capacity, a name of 1 to 24 characters unique to the player
 # whatever its case; each change writes one event, a refusal or a change already made writes nothing.
 class Game::DeckOperationsTest < ActiveSupport::TestCase
   include GamePacks
@@ -12,11 +12,11 @@ class Game::DeckOperationsTest < ActiveSupport::TestCase
     @player = accounts_players(:player)
   end
 
-  def create(name: nil, recipe: nil, copy: nil, player: @player) = Game::CreateDeck.new.call(player:, name:, recipe:, copy:)
+  def create(name: nil, player: @player)
+    Game::SaveDeck.new.call(player:, name:, places: Array.new(Game::Deck::SLOTS.size))
+  end
 
   def delete(token, player: @player) = Game::DeleteDeck.new.call(player:, token:)
-
-  def add(token, card_season_id, player: @player) = Game::AddCardToDeck.new.call(player:, token:, card_season_id:)
 
   def writes = Game::Deck.count + Game::DeckCard.count + Rails.configuration.event_store.read.count
 
@@ -58,42 +58,29 @@ class Game::DeckOperationsTest < ActiveSupport::TestCase
     assert_equal "#{"é" * 22} 2", create(name: long).value!.name
   end
 
-  test "a recipe stocks a deck with its built eight and the game's name, a copy keeps the source's places, both edited and with one event" do
-    Game::CapacitySlot.create!(player_id: @player.id, kind: "deck", bought: 2)
-    ranked_cards(@player, 8)
-
-    stars = create(recipe: "stars").value!
-    copy = create(copy: stars.token).value!
-
-    assert_equal [ "Stars", "Stars 2" ], [ stars.name, copy.name ]
-    assert_equal [ nil, nil ], [ stars.recipe, copy.recipe ]
-    assert_not_nil stars.edited_at
-    assert_equal 8, Game::DeckCard.where(deck_id: stars.id).count
-    assert_equal Game::DeckCard.where(deck_id: stars.id).order(:slot).pluck(:slot, :card_season_id), Game::DeckCard.where(deck_id: copy.id).order(:slot).pluck(:slot, :card_season_id)
-    assert_equal 2, game_events(@player, Game::DeckCreated).size
-  end
-
-  test "a recipe with no deck to build, a copy of an empty deck and a foreign copy are refused" do
-    ranked_cards(@player, 3)
-    empty = create.value!
-
-    assert_refused(:no_deck) { create(recipe: "stars") }
-    assert_refused(:no_deck) { create(copy: empty.token) }
-    assert_refused(:deck_not_found) { create(copy: "1" * 24) }
-  end
-
   test "a fourth deck is refused at the free limit" do
     3.times { create.value! }
 
     assert_refused(:too_many_decks) { create }
   end
 
+  test "a deletion leaves a copy reserved by a trade or a listing as it was" do
+    traded = ranked_cards(@player, 1).sole
+    Game::Holding.where(player_id: @player.id, card_season_id: traded).update_all(reserved: 1)
+    deck = create.value!
+    add_to_deck(deck, traded)
+
+    delete(deck.token).value!
+
+    assert_equal 1, reserved_copies_of(@player, traded)
+  end
+
   test "a deletion drops the deck and its cards, leaves reserved alone, and writes one event" do
     alone, shared, last = ranked_cards(@player, 3)
     deck = create.value!
     other = create.value!
-    [ alone, shared, last ].each { add(deck.token, it).value! }
-    add(other.token, shared).value!
+    [ alone, shared, last ].each { add_to_deck(deck, it) }
+    add_to_deck(other, shared)
 
     assert_equal deck.name, delete(deck.token).value!
 
@@ -112,15 +99,12 @@ class Game::DeckOperationsTest < ActiveSupport::TestCase
 
   test "no player, an unsaved, a banned or a deleted one is refused by every operation" do
     token = create.value!.token
-    card_season_id = catalog_card_seasons(:portal_one).id
     deleted = accounts_players(:moderator)
     deleted.update_columns(deleted_at: Time.current, steam_id: nil)
 
     [ nil, Accounts::Player.new, accounts_players(:banned), deleted ].each do |player|
       assert_refused(:player_required) { create(player:) }
       assert_refused(:player_required) { Game::SaveDeck.new.call(player:, token:, name: "Autre", places: [ nil ] * 12) }
-      assert_refused(:player_required) { add(token, card_season_id, player:) }
-      assert_refused(:player_required) { Game::RemoveCardFromDeck.new.call(player:, token:, card_season_id:) }
       assert_refused(:player_required) { delete(token, player:) }
     end
   end

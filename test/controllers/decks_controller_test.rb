@@ -20,7 +20,7 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
 
   def collection_refs = css_select(".deck-entry__button").map { it["data-ref"] }
 
-  def create_deck(name: nil, player: @player) = Game::CreateDeck.new.call(player:, name:).value!
+  def create_deck(name: nil, player: @player) = new_deck(player, name:)
 
   def places(*card_season_ids) = card_season_ids.map { ref_of(it) } + [ "" ] * (Game::DeckLimits.places - card_season_ids.size)
 

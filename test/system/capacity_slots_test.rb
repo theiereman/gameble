@@ -1,4 +1,5 @@
 require "application_system_test_case"
+require_relative "../support/decks"
 require_relative "../support/game_sets"
 require_relative "../support/steam_sign_in"
 require_relative "../support/market"
@@ -7,6 +8,7 @@ require_relative "../support/market_auctions"
 # A player at a free limit buys the next slot where they meet it: the goal button marks the set as the new goal, and
 # + NEW DECK opens the start picker.
 class CapacitySlotsTest < ApplicationSystemTestCase
+  include Decks
   include GameSets
   include MarketAuctions
   include MarketSettings
@@ -47,7 +49,7 @@ class CapacitySlotsTest < ApplicationSystemTestCase
   end
 
   test "a player with three decks buys the fourth slot and lands on the start picker" do
-    3.times { |index| Game::CreateDeck.new.call(player: @player, name: "Deck #{index + 1}").value! }
+    3.times { |index| new_deck(@player, name: "Deck #{index + 1}") }
     sign_in
 
     visit duels_path(locale: :en)

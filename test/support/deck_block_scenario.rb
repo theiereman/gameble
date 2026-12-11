@@ -16,8 +16,8 @@ module DeckBlockScenario
       make_friends(@player, @friend)
       @card, @wanted = ranked_cards(@player, 2, quantity: 2)
       hold(@friend, @wanted)
-      @deck = Game::CreateDeck.new.call(player: @player, name: "Vieux briscards").value!
-      Game::AddCardToDeck.new.call(player: @player, token: @deck.token, card_season_id: @card).value!
+      @deck = new_deck(@player, name: "Vieux briscards")
+      add_to_deck(@deck, @card)
     end
   end
 

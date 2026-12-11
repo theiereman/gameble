@@ -9,9 +9,9 @@ class Game::DecksHoldingTest < ActiveSupport::TestCase
     @player = accounts_players(:player)
   end
 
-  def deck(name, player: @player) = Game::CreateDeck.new.call(player:, name:).value!
+  def deck(name, player: @player) = new_deck(player, name:)
 
-  def add(card_season_id, deck, player: @player) = Game::AddCardToDeck.new.call(player:, token: deck.token, card_season_id:).value!
+  def add(card_season_id, deck) = add_to_deck(deck, card_season_id)
 
   test "an edition in two decks names both, oldest first; an edition in none is absent" do
     decked, alone, loose = ranked_cards(@player, 3)
@@ -29,7 +29,7 @@ class Game::DecksHoldingTest < ActiveSupport::TestCase
     card = ranked_cards(@player, 1).sole
     other = accounts_players(:moderator)
     hold(other, card)
-    add(card, deck("Leurs cartes", player: other), player: other)
+    add(card, deck("Leurs cartes", player: other))
 
     assert_equal({}, Game::DecksHolding.call(@player))
   end

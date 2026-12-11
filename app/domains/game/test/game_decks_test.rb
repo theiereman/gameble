@@ -106,7 +106,8 @@ class Game::GameDecksTest < ActiveSupport::TestCase
     Game::CreateGameDecks.new.call(player: @player).value!
     deck = Game::Deck.find_by!(player_id: @player.id, recipe: "stars")
 
-    Game::RemoveCardFromDeck.new.call(player: @player, token: deck.token, card_season_id: Game::DeckCard.where(deck_id: deck.id).pick(:card_season_id)).value!
+    places = Game::EffectiveDeck.for(deck, Game::OwnedCandidates.call(@player))
+    Game::SaveDeck.new.call(player: @player, token: deck.token, name: deck.name, places: [ nil, *places.drop(1) ]).value!
 
     assert_not_nil deck.reload.edited_at
   end

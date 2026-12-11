@@ -17,9 +17,7 @@ class Game::LanesDuelStartTest < ActiveSupport::TestCase
   def deck_of(player, size, name: "Deck", attack: 3, defence: 2)
     ids = ranked_cards(player, size)
     give_duel_values(ids, attack: attack, defence: defence)
-    deck = Game::CreateDeck.new.call(player:, name:).value!
-    ids.each.with_index(1) { |id, slot| Game::DeckCard.create!(deck:, slot:, card_season_id: id, card_id: card_of(id)) }
-    deck
+    ids.reduce(new_deck(player, name:)) { |deck, id| add_to_deck(deck, id) }
   end
 
   def challenge(days: nil, deck_token: nil) = Game::ChallengeFriend.new.call(player: @lea, friend_token: @hugo.token, days:, deck_token:)

@@ -9,9 +9,7 @@ class Game::DeckTagsTest < ActiveSupport::TestCase
   end
 
   def full_deck(name, cards)
-    deck = Game::CreateDeck.new.call(player: @player, name:).value!
-    cards.each { Game::AddCardToDeck.new.call(player: @player, token: deck.token, card_season_id: it).value! }
-    deck
+    cards.reduce(new_deck(@player, name:)) { |deck, card| add_to_deck(deck, card) }
   end
 
   test "a last copy no other edition replaces leaves a hole in the deck that fields it" do

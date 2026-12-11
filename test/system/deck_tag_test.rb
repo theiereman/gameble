@@ -13,7 +13,7 @@ class DeckTagTest < ApplicationSystemTestCase
     low, high = [ @player.id, @friend.id ].minmax
     Game::Friendship.create!(low_player_id: low, high_player_id: high)
     @cards = ranked_cards(@player, 9, titles: Array.new(9) { format("Game %02d", it + 1) })
-    @deck = Game::CreateDeck.new.call(player: @player, name: "Vieux briscards").value!
+    @deck = new_deck(@player, name: "Vieux briscards")
     Game::SaveDeck.new.call(player: @player, token: @deck.token, name: @deck.name, places: @cards.first(8) + [ nil ] * 4).value!
     @taken = @cards.first
     sign_in_browser(@player.steam_id)

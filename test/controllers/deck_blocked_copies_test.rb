@@ -23,11 +23,9 @@ class DeckBlockedCopiesTest < ActionDispatch::IntegrationTest
     Game::Friendship.create!(low_player_id: low, high_player_id: high)
   end
 
-  def deck(player, name) = Game::CreateDeck.new.call(player:, name:).value!
+  def deck(player, name) = new_deck(player, name:)
 
-  def put_in(deck, card_season_id, player: @player)
-    Game::AddCardToDeck.new.call(player:, token: deck.token, card_season_id:).value!
-  end
+  def put_in(deck, card_season_id) = add_to_deck(deck, card_season_id)
 
   def names(decks) = I18n.t("decks.holding.names", locale: :fr, decks:)
 
@@ -35,7 +33,7 @@ class DeckBlockedCopiesTest < ActionDispatch::IntegrationTest
 
   test "a friend's decked last copy is offered in the picker, with no tag nor deck name, and can be asked for" do
     lone = ranked_cards(@friend, 1, titles: [ "Portal" ]).sole
-    put_in(deck(@friend, "Vieux briscards"), lone, player: @friend)
+    put_in(deck(@friend, "Vieux briscards"), lone)
     sign_in(@player)
 
     get new_trade_path(locale: :fr, friend: @friend.token)
