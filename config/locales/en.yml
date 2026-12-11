@@ -27,6 +27,9 @@ en:
     duel_your_turn:
       body: "Your turn against %{name} is waiting."
       title: "Your turn"
+    duel_your_shot:
+      body: "%{name} has shot. It is your turn."
+      title: "Your turn"
     invitation_sent:
       body: "%{name} wants to be your friend."
       title: Friend request
@@ -5774,6 +5777,7 @@ en:
       duel_reminder: "Two hours left to play your turn against %{name}."
       duel_resume: "Your duel against %{name} awaits your return."
       duel_your_turn: "It is your turn against %{name}."
+      duel_your_shot: "%{name} has shot. It is your turn."
       empty: Nothing new for now.
       invitation: "%{name} invites you to be friends."
       label:

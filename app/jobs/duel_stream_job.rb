@@ -1,7 +1,7 @@
 class DuelStreamJob < ApplicationJob
   queue_as :duels
 
-  def perform(duel_id)
+  def perform(duel_id, **)
     duel = Game::DuelForBoard.call(duel_id)
     return unless duel&.started? && duel.lanes?
 

@@ -28,6 +28,9 @@ fr:
     duel_your_turn:
       body: "Votre tour contre %{name} vous attend."
       title: "À vous de jouer"
+    duel_your_shot:
+      body: "%{name} a tiré. C'est à vous de jouer."
+      title: "À vous de jouer"
     invitation_sent:
       body: "%{name} veut devenir votre ami."
       title: "Demande d'ami"
@@ -217,6 +220,7 @@ fr:
       duel_resume: "Votre duel contre %{name} attend votre retour."
       duel_received: "%{name} vous défie en duel différé."
       duel_your_turn: "C'est à vous de jouer contre %{name}."
+      duel_your_shot: "%{name} a tiré. C'est à vous de jouer."
       duel_lapsed: "Votre défi à %{name} a expiré : il n'a pas été lancé à temps."
       duel_ended: "Duel contre %{name} terminé : %{outcome}."
       duel_finished: "Duel contre %{name} terminé : %{outcome}, %{score} à %{other_score}."
