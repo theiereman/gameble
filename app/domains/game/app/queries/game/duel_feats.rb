@@ -4,12 +4,9 @@ module Game
     Feats = Data.define(:widest_margin, :one_point_wins)
     NONE = Feats.new(widest_margin: 0, one_point_wins: 0)
 
-    LANES_POINT_WIN = "duel.rules_version >= #{DuelRules.of_kind(:lanes)::VERSION} AND duel.ending = 'points' AND duel.result = seat.role".freeze
-    MARGIN = "ABS(duel.challenger_score - duel.opponent_score)".freeze
-
     SQL = <<~SQL.squish.freeze
-      SELECT COALESCE(MAX(#{MARGIN}), 0), COUNT(*) FILTER (WHERE #{MARGIN} = 1)
-        FROM #{DuelAchievementMetrics::OWN_FINISHED_DUELS} AND #{LANES_POINT_WIN}
+      SELECT COALESCE(MAX(#{DuelAchievementMetrics::MARGIN}), 0), COUNT(*) FILTER (WHERE #{DuelAchievementMetrics::MARGIN} = 1)
+        FROM #{DuelAchievementMetrics::OWN_LANES_POINT_WINS}
     SQL
 
     def self.call(player)

@@ -25,12 +25,12 @@ class Game::AchievementBoardTest < ActiveSupport::TestCase
     assert_equal Game::Achievements.offered.map(&:threshold), tiles.map(&:threshold)
   end
 
-  test "the board, its summary and the earned count include the duel achievements" do
+  test "the board, its summary and the earned count leave out the withheld duel achievements" do
     unlock(:first_booster, :competitive_advantage_observed)
 
-    assert_includes Game::AchievementBoard.call(@player).map(&:key), :competitive_advantage_observed
-    assert_equal({ earned: 2, total: Game::Achievements::CATALOGUE.size }, Game::AchievementBoard.summary(@player))
-    assert_equal 2, Game::EarnedAchievements.call(@player).count
+    assert_not_includes Game::AchievementBoard.call(@player).map(&:key), :competitive_advantage_observed
+    assert_equal({ earned: 1, total: total_achievements }, Game::AchievementBoard.summary(@player))
+    assert_equal 1, Game::EarnedAchievements.call(@player).count
   end
 
   test "a visitor gets every tile unearned at zero, and a summary of nothing earned" do

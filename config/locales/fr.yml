@@ -3953,6 +3953,7 @@ fr:
       merger_by_absorption: "Fusion-absorption"
       settled_at_the_margin: "Arbitrage à la marge"
       client_base_diversification: "Diversification de la clientèle"
+      certified_versatility: "Polyvalence certifiée"
     show:
       title: "Succès"
       summary:
@@ -4043,10 +4044,11 @@ fr:
       dominant_position: "Gagner 10 duels"
       abuse_of_dominant_position: "Gagner 50 duels"
       de_facto_monopoly: "Gagner 100 duels"
-      valuation_error: "Toucher une carte Légendaire avec une carte Commune"
-      merger_by_absorption: "Gagner un duel sans perdre une seule vie"
-      settled_at_the_margin: "Gagner un duel avec une seule vie restante"
+      valuation_error: "Gagner un duel avec un deck de cartes Communes et Peu communes uniquement"
+      merger_by_absorption: "Gagner un duel sans qu'aucune de ses cartes ne sorte"
+      settled_at_the_margin: "Gagner un duel d'un point"
       client_base_diversification: "Affronter 5 amis différents"
+      certified_versatility: "Gagner un duel avec chacun des trois decks créés par le jeu"
   invite_links:
     show:
       title: "%{name} vous invite"

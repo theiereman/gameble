@@ -1,103 +1,154 @@
 require "test_helper"
+require "support/singleton_stub"
 
-# The ten duel achievements read finished version-2 duels, their seats and their shots; practice duels and version-1 duels count for none.
+# The ten duel achievements read finished duels since the beta; practice and version-1 duels count for none.
 class Game::DuelAchievementsTest < ActiveSupport::TestCase
   include ActiveJob::TestHelper
-
-  COMMON = "common".freeze
-  LEGENDARY = "legendary".freeze
+  include SingletonStub
 
   setup do
     @lea = accounts_players(:player)
     @hugo = accounts_players(:moderator)
-    @challenger_card, @opponent_card = Catalog::CardSeason.order(:id).limit(2).pluck(:id)
-    Catalog::CardSeason.where(id: [ @challenger_card, @opponent_card ]).update_all(rarity: COMMON)
+    @card_ids = Catalog::CardSeason.order(:id).limit(2).pluck(:id)
+    Catalog::CardSeason.where(id: @card_ids).update_all(rarity: "common")
   end
 
   def progress(metric, player = @lea) = Game::AchievementProgress.call(player, [ metric ]).fetch(metric)
 
-  def cards(card_season_id) = [ { card_season_id:, attack: 5, defence: 3 } ]
+  def offering_the_duel_achievements(&) = stub_singleton(Game::Achievements, :offered, -> { Game::Achievements::CATALOGUE }, &)
 
-  # A finished duel between the two; `lives` are the final lives of the challenger and the opponent, the challenger shooting first.
-  def finished_duel(challenger: @lea, opponent: @hugo, result: "challenger", lives: [ 5, 0 ], ending: "ko", version: 2, mode: "deferred", hits: [])
-    duel = Game::Duel.create!(state: "challenged", rules_version: version, mode:, shot_days: (1 if mode == "deferred" && version == 2),
-      challenger_cards: cards(@challenger_card), opponent_cards: cards(@opponent_card))
-    duel.update_columns(state: "finished", result:, ending:, ended_at: Time.current, started_at: Time.current, first_caller: "challenger", challenger_draw_order: [ 1 ], opponent_draw_order: [ 1 ],
-      shooter: (version == 2 ? "challenger" : nil), challenger_life: lives.first, opponent_life: lives.last)
-    Game::DuelSeat.create!(duel:, role: "challenger", player_id: challenger.id, status: "left")
+  def cards(card_season_ids) = Array.new(8) { { card_season_id: card_season_ids[it % card_season_ids.size], attack: 3, defence: 2 } }
+
+  def seated(duel, challenger, opponent, recipe)
+    Game::DuelSeat.create!(duel:, role: "challenger", player_id: challenger.id, status: "left", recipe:)
     Game::DuelSeat.create!(duel:, role: "opponent", player_id: opponent.id, status: "left")
-    hits.each.with_index(1) { |shooter, number| shot(duel, number, shooter) }
     duel
   end
 
-  def shot(duel, number, shooter)
-    Game::DuelShot.create!(duel:, number:, shooter:, card_index: 0, target_index: 0, attack: 5, defence: 3, roll: 10, hit: true, damage: 2, riposte: 0,
-      challenger_life_after: 5, opponent_life_after: 5)
+  # A finished lanes duel; the scores and the cards out are the challenger's then the opponent's.
+  def lanes_duel(challenger: @lea, opponent: @hugo, result: "challenger", scores: [ 9, 4 ], cards_out: [ 1, 1 ], ending: "points",
+    mode: "live", recipe: nil, deck: @card_ids)
+    duel = Game::Duel.create!(state: "challenged", rules_version: 3, mode:, challenger_cards: cards(deck), opponent_cards: cards(@card_ids))
+    duel.update_columns(state: "finished", result:, ending:, ended_at: Time.current, started_at: Time.current,
+      challenger_draw_order: (0..7).to_a, opponent_draw_order: (0..7).to_a, challenger_score: scores.first, opponent_score: scores.last,
+      challenger_cards_out: cards_out.first, opponent_cards_out: cards_out.last)
+    seated(duel, challenger, opponent, recipe)
   end
 
-  test "the catalogue lists the nine duel achievements with their thresholds, and the metrics they read" do
+  def shooting_duel(challenger: @lea, opponent: @hugo, result: "challenger", ending: "life", mode: "live")
+    duel = Game::Duel.create!(state: "challenged", rules_version: 2, mode:, challenger_cards: cards(@card_ids), opponent_cards: cards(@card_ids))
+    duel.update_columns(state: "finished", result:, ending:, ended_at: Time.current, started_at: Time.current, first_caller: "challenger",
+      shooter: "challenger", challenger_life: 1, opponent_life: 0)
+    seated(duel, challenger, opponent, nil)
+  end
+
+  def round_duel
+    duel = Game::Duel.create!(state: "challenged", rules_version: 1, mode: "live", challenger_cards: cards(@card_ids), opponent_cards: cards(@card_ids))
+    duel.update_columns(state: "finished", result: "challenger", ended_at: Time.current, started_at: Time.current, first_caller: "challenger",
+      challenger_draw_order: [ 1 ], opponent_draw_order: [ 1 ])
+    seated(duel, @lea, @hugo, nil)
+  end
+
+  def restated_progress(player = @lea)
+    %i[humble_deck_duel_wins untouched_duel_wins one_point_duel_wins].map { progress(it, player) }
+  end
+
+  test "the catalogue lists the ten duel achievements with their thresholds, none of them offered yet" do
     expected = [
       [ :first_dispute_settled_amicably, :duels_finished, 1 ], [ :competitive_advantage_observed, :duels_won, 1 ],
       [ :dominant_position, :duels_won, 10 ], [ :abuse_of_dominant_position, :duels_won, 50 ], [ :de_facto_monopoly, :duels_won, 100 ],
-      [ :valuation_error, :common_beats_legendary_shots, 1 ], [ :merger_by_absorption, :shutout_duels, 1 ],
-      [ :settled_at_the_margin, :last_life_wins, 1 ], [ :client_base_diversification, :distinct_duel_opponents, 5 ]
+      [ :valuation_error, :humble_deck_duel_wins, 1 ], [ :merger_by_absorption, :untouched_duel_wins, 1 ],
+      [ :settled_at_the_margin, :one_point_duel_wins, 1 ], [ :client_base_diversification, :distinct_duel_opponents, 5 ],
+      [ :certified_versatility, :game_decks_duel_wins, 3 ]
     ]
 
-    assert_equal expected, Game::Achievements::CATALOGUE.last(9).map { [ it.key, it.metric, it.threshold ] }
+    assert_equal expected, Game::Achievements::CATALOGUE.last(10).map { [ it.key, it.metric, it.threshold ] }
     assert expected.all? { Game::AchievementProgress::METRICS.include?(it[1]) }
-    assert_equal Game::Achievements::CATALOGUE, Game::Achievements.offered
+    assert_equal Game::Achievements::CATALOGUE - Game::Achievements::DUELS, Game::Achievements.offered
+    assert_equal expected.map(&:first), Game::Achievements::DUELS.map(&:key)
   end
 
-  test "a finished duel counts for both seats, a duel still on, a practice duel and a version-1 duel do not" do
-    finished_duel(result: "draw", ending: "life")
-    finished_duel(mode: "practice")
-    finished_duel(version: 1, lives: [ nil, nil ], ending: nil)
-    Game::Duel.create!(state: "challenged", rules_version: 2, mode: "deferred", shot_days: 1)
+  test "shooting and lanes duels count since the beta for both seats, practice, version-1 and open duels do not" do
+    shooting_duel
+    lanes_duel(result: "draw", scores: [ 4, 4 ])
+    lanes_duel(mode: "practice")
+    round_duel
 
-    assert_equal [ 1, 1, 0, 0 ], [ progress(:duels_finished), progress(:duels_finished, @hugo), progress(:duels_won), progress(:duels_won, @hugo) ]
+    assert_equal [ 2, 2, 1, 0 ], [ progress(:duels_finished), progress(:duels_finished, @hugo), progress(:duels_won), progress(:duels_won, @hugo) ]
   end
 
-  test "a win counts for the winner's seat only" do
-    finished_duel
+  test "a win with none of the winner's cards out counts, whatever the loser lost" do
+    lanes_duel(cards_out: [ 1, 0 ])
+    lanes_duel(cards_out: [ 0, 0 ], ending: "absence")
+    lanes_duel(cards_out: [ 0, 0 ], mode: "practice")
+    shooting_duel
 
-    assert_equal [ 1, 0 ], [ progress(:duels_won), progress(:duels_won, @hugo) ]
+    assert_equal [ 0, 0 ], [ progress(:untouched_duel_wins), progress(:untouched_duel_wins, @hugo) ]
+
+    lanes_duel(cards_out: [ 0, 3 ])
+    lanes_duel(result: "opponent", scores: [ 2, 8 ], cards_out: [ 2, 0 ])
+
+    assert_equal [ 1, 1 ], [ progress(:untouched_duel_wins), progress(:untouched_duel_wins, @hugo) ]
   end
 
-  test "a duel won with the starting life counts as won without losing a life, a duel won after a hit or by absence does not" do
-    finished_duel(lives: [ 21, 0 ])
-    finished_duel(lives: [ 22, 0 ], ending: "absence")
+  test "a win by one point counts for the winner only" do
+    lanes_duel(scores: [ 6, 4 ])
+    lanes_duel(scores: [ 5, 4 ], ending: "removed")
+    lanes_duel(scores: [ 5, 4 ], mode: "practice")
+    shooting_duel
 
-    assert_equal [ 0, 0 ], [ progress(:shutout_duels), progress(:shutout_duels, @hugo) ]
+    assert_equal 0, progress(:one_point_duel_wins)
 
-    finished_duel(lives: [ 22, 0 ])
-    finished_duel(result: "opponent", lives: [ 0, 21 ])
+    lanes_duel(scores: [ 5, 4 ])
 
-    assert_equal [ 1, 1 ], [ progress(:shutout_duels), progress(:shutout_duels, @hugo) ]
+    assert_equal [ 1, 0 ], [ progress(:one_point_duel_wins), progress(:one_point_duel_wins, @hugo) ]
   end
 
-  test "a win with one life left counts, a win with more life, a loss and a win by removal do not" do
-    finished_duel(lives: [ 2, 0 ])
-    finished_duel(result: "opponent", lives: [ 1, 0 ])
-    finished_duel(lives: [ 1, 0 ], ending: "removed")
+  test "a win with a deck of Common and Uncommon cards only counts, one rarer card or a win by absence does not" do
+    common, rare = @card_ids
+    Catalog::CardSeason.where(id: rare).update_all(rarity: "rare")
+    lanes_duel(deck: @card_ids)
+    lanes_duel(deck: [ common ], ending: "absence")
+    lanes_duel(deck: [ common ], mode: "practice")
+    shooting_duel
 
-    assert_equal [ 0, 0 ], [ progress(:last_life_wins), progress(:last_life_wins, @hugo) ]
+    assert_equal 0, progress(:humble_deck_duel_wins)
 
-    finished_duel(lives: [ 1, 0 ], ending: "life")
+    Catalog::CardSeason.where(id: rare).update_all(rarity: "uncommon")
 
-    assert_equal [ 1, 0 ], [ progress(:last_life_wins), progress(:last_life_wins, @hugo) ]
+    assert_equal 1, progress(:humble_deck_duel_wins)
+
+    lanes_duel(deck: [ common ])
+
+    assert_equal [ 2, 0 ], [ progress(:humble_deck_duel_wins), progress(:humble_deck_duel_wins, @hugo) ]
+  end
+
+  test "each game deck counts once when it has won, by absence included" do
+    lanes_duel(recipe: "stars")
+    lanes_duel(recipe: "stars")
+    lanes_duel(recipe: "cults", ending: "absence")
+    lanes_duel(recipe: "balanced", result: "opponent")
+    lanes_duel(recipe: "balanced", mode: "practice")
+    lanes_duel
+
+    assert_equal [ 2, 0 ], [ progress(:game_decks_duel_wins), progress(:game_decks_duel_wins, @hugo) ]
+
+    lanes_duel(recipe: "balanced")
+
+    assert_equal 3, progress(:game_decks_duel_wins)
   end
 
   test "five distinct friends count once each, however many duels they played" do
     friends = Array.new(5) { Accounts::Player.create!(steam_id: "7656119796043#{(9000 + it)}") }
-    friends.each { finished_duel(opponent: it, result: "draw", ending: "life") }
-    finished_duel(opponent: friends.first)
+    friends.each { lanes_duel(opponent: it, result: "draw") }
+    shooting_duel(opponent: friends.first)
 
     assert_equal [ 5, 1 ], [ progress(:distinct_duel_opponents), progress(:distinct_duel_opponents, friends.first) ]
   end
 
   test "opponents who deleted their account count as one opponent together" do
     friends = Array.new(3) { Accounts::Player.create!(steam_id: "7656119796044#{(9000 + it)}") }
-    friends.each { finished_duel(opponent: it, result: "draw", ending: "life") }
+    friends.each { lanes_duel(opponent: it, result: "draw") }
     assert_equal 3, progress(:distinct_duel_opponents)
 
     Game::DuelSeat.where(player_id: friends.first(2).map(&:id)).update_all(player_id: nil)
@@ -105,36 +156,47 @@ class Game::DuelAchievementsTest < ActiveSupport::TestCase
     assert_equal 2, progress(:distinct_duel_opponents)
   end
 
-  test "a hit of a Common card on a Legendary card counts for the shooter, a miss or another pairing does not" do
-    Catalog::CardSeason.where(id: @opponent_card).update_all(rarity: LEGENDARY)
-    finished_duel(hits: %w[challenger opponent])
+  test "an alpha duel earns no duel achievement" do
+    round_duel
 
-    assert_equal [ 1, 0 ], [ progress(:common_beats_legendary_shots), progress(:common_beats_legendary_shots, @hugo) ]
-
-    Game::DuelShot.update_all(hit: false, damage: 0, riposte: 2)
-    assert_equal 0, progress(:common_beats_legendary_shots)
-
-    Game::DuelShot.update_all(hit: true)
-    Catalog::CardSeason.where(id: @opponent_card).update_all(rarity: COMMON)
-    assert_equal 0, progress(:common_beats_legendary_shots)
+    assert_equal [ 0, 0, 0, 0 ], [ :duels_finished, :duels_won, :distinct_duel_opponents, :game_decks_duel_wins ].map { progress(it) }
+    assert_equal [ 0, 0, 0 ], restated_progress
   end
 
   test "a finished duel runs an achievement job for both seats" do
-    duel = finished_duel
+    duel = lanes_duel
 
     assert_enqueued_jobs 2, only: Game::GrantAchievementsJob do
       Rails.configuration.event_store.publish(Game::DuelFinished.new(data: { duel_id: duel.id, challenger_id: @lea.id, opponent_id: @hugo.id }))
     end
   end
 
-  test "50 wins grant Abuse of Dominant Position, which unlocks the Duelliste back" do
-    assert_equal [ :achievement, "abuse_of_dominant_position" ], Game::CardBackCatalog.find("duelliste").unlock.to_h.values_at(:kind, :target)
+  test "the ten are earned from duels once offered, and none while withheld" do
+    friends = Array.new(5) { Accounts::Player.create!(steam_id: "7656119796045#{(9000 + it)}") }
+    100.times { lanes_duel(opponent: friends[it % 5], scores: [ 5, 4 ], cards_out: [ 0, 2 ], recipe: %w[stars cults balanced][it % 3]) }
 
-    50.times { finished_duel }
     Game::GrantAchievementsJob.grant(@lea)
+    assert_empty unlocked(@lea) & duel_keys
 
-    assert_includes unlocked(@lea), "abuse_of_dominant_position"
+    offering_the_duel_achievements { Game::GrantAchievementsJob.grant(@lea) }
+    assert_equal duel_keys.sort, (unlocked(@lea) & duel_keys).sort
   end
+
+  test "the backfill grants what shooting wins hold without a toast, and 50 wins show the Duelliste back" do
+    50.times { shooting_duel }
+    assert_not_includes Game::CardBackShelf.call(@lea).map(&:key), "duelliste"
+
+    offering_the_duel_achievements do
+      Game::BackfillAchievementsJob.perform_now
+
+      assert_includes unlocked(@lea), "abuse_of_dominant_position"
+      assert_empty Game::AchievementUnlock.unclaimed.where(player_id: @lea.id)
+      assert_includes Game::CardBackShelf.call(@lea).map(&:key), "duelliste"
+    end
+    assert_equal [ :achievement, "abuse_of_dominant_position" ], Game::CardBackCatalog.find("duelliste").unlock.to_h.values_at(:kind, :target)
+  end
+
+  def duel_keys = Game::Achievements::DUELS.map { it.key.to_s }
 
   def unlocked(player) = Game::AchievementUnlock.where(player_id: player.id).order(:id).pluck(:achievement)
 end
