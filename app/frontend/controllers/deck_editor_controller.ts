@@ -28,6 +28,7 @@ import {
   writeText,
   writeValue,
 } from "../lib/dom_writes"
+import { settler } from "../lib/settler"
 import { rove, roveKey } from "../lib/deck_rover"
 import { t, type Vars } from "../lib/i18n"
 import { LeaveGuard } from "../lib/leave_guard"
@@ -85,6 +86,7 @@ export default class extends Controller<HTMLElement> {
   private selection: Selection = null
   private readonly actions = new DeckActions()
   private hovered: Card | null = null
+  private readonly settle = settler(200)
   private dragged: Card | null = null
   private sheet: DeckSheet | null = null
   private message = ""
@@ -108,6 +110,7 @@ export default class extends Controller<HTMLElement> {
   }
 
   disconnect(): void {
+    this.settle(() => {}, 0)
     this.sortable.disconnect()
     this.guard.disconnect()
   }
@@ -175,14 +178,23 @@ export default class extends Controller<HTMLElement> {
     chosen.entry.focus()
   }
 
+  // A pointer previews the card it rests on; the keyboard previews at once.
   hover(event: Event): void {
-    this.hovered = cardOf(event.currentTarget as HTMLElement)
-    this.render()
+    this.restOn(cardOf(event.currentTarget as HTMLElement), event.type)
   }
 
-  unhover(): void {
-    this.hovered = null
-    this.render()
+  unhover(event: Event): void {
+    this.restOn(null, event.type)
+  }
+
+  private restOn(card: Card | null, type: string): void {
+    this.settle(
+      () => {
+        this.hovered = card
+        this.render()
+      },
+      type.startsWith("focus") ? 0 : undefined,
+    )
   }
 
   retitle(): void {
