@@ -722,12 +722,14 @@ class LanesDuelPagesTest < ActionDispatch::IntegrationTest
 
   test "a deferred lanes challenge reads its days per move and the other deck" do
     duel = challenge_of(:lanes, deferred: true)
+    duel.update!(challenger_cards: duel.challenger_cards + duel.challenger_cards.first(2))
 
     visit_as(@hugo, duel_path(token: duel.token, locale: :en))
 
     assert_response :success
     assert_select ".duel-sent__hint", I18n.t("duels.challenge.deferred.days", count: 2, locale: :en)
-    assert_select ".duel-challenge__card", 8
+    assert_select ".duel-offer__heading", "Lea's 10 cards"
+    assert_select ".duel-challenge__card", 10
     assert_no_draw_order(response.body, duel)
   end
 

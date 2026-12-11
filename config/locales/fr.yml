@@ -5258,7 +5258,7 @@ fr:
       deck_over_budget: "Deck hors budget"
       friend_legend: "Ami"
       invited: "%{name} vous a défié."
-      no_deck: "Il vous faut un deck de 8 cartes avec attaque et défense pour défier un ami."
+      no_deck: "Il vous faut un deck d'au moins 8 cartes avec attaque et défense pour défier un ami."
       mode:
         deferred: "DIFFÉRÉ"
         label: "Type de duel"
@@ -5270,7 +5270,10 @@ fr:
       seconds: "s"
       received:
         accept: "Accepter"
-        cards: "Les 8 cartes de %{name}"
+        cards:
+          zero: "Les %{count} cartes de %{name}"
+          one: "La carte de %{name}"
+          other: "Les %{count} cartes de %{name}"
         refuse: "Refuser"
         text_html: "<b>%{name}</b> vous défie en duel. Répondez dans les 60 secondes."
         deferred_text_html: "<b>%{name}</b> vous défie en duel différé. %{left} pour répondre."
@@ -5362,7 +5365,7 @@ fr:
         other: "%{figure} égalités"
     practice:
       button: "S'entraîner contre le bot"
-      no_deck: "Il vous faut un deck de 8 cartes avec attaque et défense pour vous entraîner."
+      no_deck: "Il vous faut un deck d'au moins 8 cartes avec attaque et défense pour vous entraîner."
     seum:
       line: "Seum : vous %{mine}/3 · %{name} %{theirs}/3"
       label: "Seum"
@@ -6018,7 +6021,7 @@ fr:
       in_duel: "Cet échange attend un duel. Il se rouvre si le duel ne commence pas."
       open_request: "Les deux côtés d'un échange doivent contenir des cartes pour le jouer en duel."
       duel_played: "Cet échange a déjà été joué en duel : il ne peut plus l'être une seconde fois."
-      deck_not_ready: "Un brouillon ne peut pas jouer : il lui faut 8 cartes."
+      deck_not_ready: "Un brouillon ne peut pas jouer : il lui faut au moins 8 cartes."
       not_your_move: "Ce coup ne vous revient plus."
       seum_unavailable: "Votre seum n'est pas disponible pour ce coup."
       not_due: "Ce coup a encore du temps."
@@ -6032,7 +6035,7 @@ fr:
       duel_in_progress: "Vous avez déjà un duel en cours."
       own_duels_closed: "Vos duels sont fermés tant que votre profil est privé."
       friend_duels_closed: "Duels fermés tant que ce profil est privé."
-      deck_incomplete: "Il vous faut un deck de 8 cartes avec attaque et défense."
+      deck_incomplete: "Il vous faut un deck d'au moins 8 cartes avec attaque et défense."
       deck_over_budget: "Ce deck dépasse le budget de %{budget}."
       target_not_in_front: "Cette carte n'est pas au premier rang."
       nothing_to_pass: "Vous n'avez plus de carte pour passer."
@@ -6047,7 +6050,7 @@ fr:
       deck_name_required: "Donnez un nom au deck."
       deck_name_too_long: "24 caractères au plus."
       deck_name_taken: "Vous avez déjà un deck de ce nom."
-      no_deck: "Aucun deck de 8 cartes ne peut être composé avec cela."
+      no_deck: "Aucun deck d'au moins 8 cartes ne peut être composé avec cela."
       deck_not_found: "Ce deck est introuvable."
       not_yet_ranked: "Cette carte n'a pas encore de valeurs de duel."
       deck_full: "Le deck est complet."

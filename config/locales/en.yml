@@ -2195,7 +2195,7 @@ en:
       deck_over_budget: Deck over budget
       friend_legend: Friend
       invited: "%{name} challenged you."
-      no_deck: You need a deck of 8 cards with attack and defence to challenge a friend.
+      no_deck: You need a deck of at least 8 cards with attack and defence to challenge a friend.
       mode:
         deferred: DEFERRED
         label: Duel type
@@ -2207,7 +2207,10 @@ en:
       seconds: "s"
       received:
         accept: Accept
-        cards: "%{name}'s 8 cards"
+        cards:
+          zero: "%{name}'s %{count} cards"
+          one: "%{name}'s %{count} card"
+          other: "%{name}'s %{count} cards"
         refuse: Refuse
         text_html: "<b>%{name}</b> challenges you to a duel. Answer within 60 seconds."
         deferred_text_html: "<b>%{name}</b> challenges you to a deferred duel. %{left} to answer."
@@ -2419,7 +2422,7 @@ en:
       title: Duel
     practice:
       button: Practice against the bot
-      no_deck: You need a deck of 8 cards with attack and defence to practise.
+      no_deck: You need a deck of at least 8 cards with attack and defence to practise.
     record:
       draws_html:
         one: "%{figure} draw"
@@ -2749,7 +2752,7 @@ en:
       deck_name_required: Name the deck.
       deck_name_too_long: 24 characters at most.
       deck_name_taken: You already have a deck with this name.
-      no_deck: No deck of 8 cards can be built from this.
+      no_deck: No deck of at least 8 cards can be built from this.
       deck_not_found: This deck cannot be found.
       not_yet_ranked: This card has no duel values yet.
       deck_full: The deck is full.
@@ -2803,7 +2806,7 @@ en:
       in_duel: This trade is waiting on a duel. It reopens if the duel does not start.
       open_request: Both sides of a trade need cards to play it as a duel.
       duel_played: 'This trade was already played as a duel: it cannot be played a second time.'
-      deck_not_ready: "A draft cannot play: it needs 8 cards."
+      deck_not_ready: "A draft cannot play: it needs at least 8 cards."
       not_your_move: This move is no longer yours to play.
       seum_unavailable: Your seum is not available for this shot.
       not_due: This move still has time.
@@ -2817,7 +2820,7 @@ en:
       duel_in_progress: You already have a duel in progress.
       own_duels_closed: Your duels are closed while your profile is private.
       friend_duels_closed: Duels closed while this profile is private.
-      deck_incomplete: You need a deck of 8 cards with attack and defence.
+      deck_incomplete: You need a deck of at least 8 cards with attack and defence.
       deck_over_budget: This deck is over the budget of %{budget}.
       target_not_in_front: This card is not in the front row.
       nothing_to_pass: You have no card to pass with.
