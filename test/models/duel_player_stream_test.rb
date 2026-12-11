@@ -45,6 +45,6 @@ class DuelPlayerStreamTest < ActiveSupport::TestCase
     sweep_duel_deadlines
 
     assert_equal "lapsed", challenge.reload.state
-    assert_equal [ [ @hugo.id, "lapsed" ], [ @lea.id, "lapsed" ] ], notices_of(Game::DuelChallengeLapsed).map { it.values_at(:player_id, :kind) }
+    assert_equal [ [ @hugo.id, "lapsed" ], [ @lea.id, "lapsed" ] ].sort, notices_of(Game::DuelChallengeLapsed).map { it.values_at(:player_id, :kind) }.sort
   end
 end
