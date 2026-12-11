@@ -5,7 +5,6 @@ import {
   cardData,
   cardOf,
   costOf,
-  mayRemove,
   placesOf,
   pointsOver,
   previewed,
@@ -28,7 +27,6 @@ import {
   writeText,
   writeValue,
 } from "../lib/dom_writes"
-import { settler } from "../lib/settler"
 import { rove, roveKey } from "../lib/deck_rover"
 import { t, type Vars } from "../lib/i18n"
 import { LeaveGuard } from "../lib/leave_guard"
@@ -85,8 +83,6 @@ export default class extends Controller<HTMLElement> {
   )
   private selection: Selection = null
   private readonly actions = new DeckActions()
-  private hovered: Card | null = null
-  private readonly settle = settler(200)
   private dragged: Card | null = null
   private sheet: DeckSheet | null = null
   private message = ""
@@ -110,7 +106,6 @@ export default class extends Controller<HTMLElement> {
   }
 
   disconnect(): void {
-    this.settle(() => {}, 0)
     this.sortable.disconnect()
     this.guard.disconnect()
   }
@@ -176,25 +171,6 @@ export default class extends Controller<HTMLElement> {
     if (!chosen || !("entry" in chosen)) return
     this.put(cardOf(chosen.entry), this.formation.length)
     chosen.entry.focus()
-  }
-
-  // A pointer previews the card it rests on; the keyboard previews at once.
-  hover(event: Event): void {
-    this.restOn(cardOf(event.currentTarget as HTMLElement), event.type)
-  }
-
-  unhover(event: Event): void {
-    this.restOn(null, event.type)
-  }
-
-  private restOn(card: Card | null, type: string): void {
-    this.settle(
-      () => {
-        this.hovered = card
-        this.render()
-      },
-      type.startsWith("focus") ? 0 : undefined,
-    )
   }
 
   retitle(): void {
@@ -278,10 +254,6 @@ export default class extends Controller<HTMLElement> {
   private take(index: number): void {
     const card = this.formation[index]
     if (!card) return
-    if (!mayRemove(this.formation, this.rulesValue)) {
-      this.message = t(this.stringsValue.keepMinimum ?? "", { required: this.rulesValue.required })
-      return this.render()
-    }
     this.formation = removed(this.formation, index)
     this.selection = null
     this.say("leaves", { card: card.title, total: costOf(this.formation), budget: this.rulesValue.budget })
@@ -300,7 +272,6 @@ export default class extends Controller<HTMLElement> {
 
   private select(selection: Selection): void {
     this.selection = selection
-    if (!selection) this.hovered = null
     this.message = ""
     this.render()
   }
@@ -310,10 +281,10 @@ export default class extends Controller<HTMLElement> {
     this.render()
   }
 
-  // The card the deck is being offered: dragged, chosen in the collection or hovered.
+  // The card the deck is being offered: dragged or chosen in the collection.
   private candidate(): Card | null {
     const chosen = this.selection
-    return this.dragged ?? (chosen && "entry" in chosen ? cardOf(chosen.entry) : this.hovered)
+    return this.dragged ?? (chosen && "entry" in chosen ? cardOf(chosen.entry) : null)
   }
 
   private render(): void {
@@ -361,12 +332,7 @@ export default class extends Controller<HTMLElement> {
     const place = this.chosenPlace()
     const host =
       place !== null ? this.placeTargets[place]! : chosen && "entry" in chosen ? chosen.entry.closest("li") : null
-    const template =
-      place !== null
-        ? mayRemove(this.formation, this.rulesValue)
-          ? this.placeActionsTarget
-          : null
-        : this.entryActionsTarget
+    const template = place !== null ? this.placeActionsTarget : this.entryActionsTarget
     this.actions.show(host, template, place !== null ? "place" : "entry")
     writeDock(this.dockTarget, this.formation, this.dockChoice(), this.rulesValue, this.stringsValue)
     if (chosen && "entry" in chosen && host) {

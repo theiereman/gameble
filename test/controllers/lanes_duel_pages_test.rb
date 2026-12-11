@@ -335,7 +335,10 @@ class LanesDuelPagesTest < ActionDispatch::IntegrationTest
     assert_select ".lanes-result__bar [data-duel-lanes-target]", 0
     assert_select ".lanes-result .duel-capsule__link", text: /DUEL CAPSULE WON/
     assert_select ".lanes-result__record > [aria-hidden=true]", "You 1 – 0 Hugo"
-    assert_select ".lanes-result .button--beta", 1
+    assert_select ".lanes-result__feedback a[href=?]", new_feedback_path(feature: "duels", locale: :en), "Send feedback"
+    assert_select ".lanes-result__actions a[href=?]", duels_path(locale: :en), "BACK TO DUELS"
+    assert_select ".lanes-strikes__strike--mine .duel-face", minimum: 1
+    assert_select ".lanes-strikes__strike--theirs", 0
     assert_select "ol.lanes-result__turns li", 4
     sentences = css_select(".lanes-result__turn .visually-hidden").map(&:text)
     assert_match(/\ATurn 1: you place .+, plus \d+; Hugo places .+, (?:plus \d+|0); score \d+ to \d+\.\z/, sentences.first)
@@ -834,6 +837,7 @@ class LanesDuelPagesTest < ActionDispatch::IntegrationTest
     assert_select ".lanes-result__note", "Practice: counts for nothing."
     assert_select ".lanes-result__widest", 0
     assert_select ".lanes-result .duel-capsule__link, .lanes-result__record, .lanes-result__rematch", 0
+    assert_select ".lanes-result__actions form[action=?] button", duel_practice_path(locale: :en), "PLAY AGAIN"
     assert_equal Game::DuelRecord::NONE, Game::DuelRecord.call(@lea)
     assert_empty Game::RecentDuels.call(@lea)
   end

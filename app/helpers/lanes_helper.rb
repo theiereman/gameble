@@ -17,6 +17,12 @@ module LanesHelper
       mine_score: turn.mine_score, theirs_score: turn.theirs_score)
   end
 
+  def lanes_strike_sentence(strike, name)
+    t("duels.lanes.result.decisive.#{strike.mine ? "mine" : "theirs"}", name:, number: strike.turn,
+      lane: t("duels.lanes.lane.places.#{strike.lane}"), points: lanes_spoken(strike.points),
+      cards: lanes_cards_in_words(strike.faces.map { it.card.title }))
+  end
+
   def lanes_spoken(amount)
     return "0" if amount.zero?
 

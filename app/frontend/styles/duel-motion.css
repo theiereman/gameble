@@ -1,16 +1,17 @@
 /* ---- What moves on the duel screen. Every duration is scaled by --motion, which is 0 when the player asks for
    reduced motion: the animations then end at once and the screen only shows its final state. ---- */
 
-.duel {
+.duel,
+.lanes-result {
   --motion: 1;
 }
 
-html[data-motion="reduced"] .duel {
+html[data-motion="reduced"] :is(.duel, .lanes-result) {
   --motion: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html:not([data-motion="full"]) .duel {
+  html:not([data-motion="full"]) :is(.duel, .lanes-result) {
     --motion: 0;
   }
 }

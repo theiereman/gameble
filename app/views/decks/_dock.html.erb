@@ -7,6 +7,6 @@
   </div>
   <div class="deck-dock__actions" data-dock="place">
     <span data-action="click->deck-editor#clear"><%= render(ButtonComponent.new(variant: :secondary)) { t("decks.editor.cancel") } %></span>
-    <span data-dock-remove data-action="click->deck-editor#remove"><%= render(ButtonComponent.new(variant: :danger)) { t("decks.editor.remove") } %></span>
+    <span data-action="click->deck-editor#remove"><%= render(ButtonComponent.new(variant: :danger)) { t("decks.editor.remove") } %></span>
   </div>
 <% end %>

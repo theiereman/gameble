@@ -61,7 +61,7 @@ class DuelsTest < ApplicationSystemTestCase
     [ PHONE, [ 1440, 900 ] ].each do |width, height|
       resize_to(width, height)
       visit duels_path(locale: :en)
-      assert_button "Practice against the bot"
+      assert_link "Practice against the bot"
       find(".duel-agenda a", text: "RESUME").click
       assert_current_path duel_path(token: duel.token, locale: :en)
       assert_selector "#duel-board"
@@ -76,7 +76,7 @@ class DuelsTest < ApplicationSystemTestCase
     sign_in(@player)
 
     visit duels_path(locale: :fr)
-    assert_equal [ "LES STARS", "LES CULTES", "L'ÉQUILIBRÉ" ], all(".deck-row__name").map(&:text)
+    assert_equal [ "ATTAQUE", "DÉFENSE", "ÉQUILIBRÉ" ], all(".deck-row__name").map(&:text)
     assert_selector ".deck-row__note", text: "CRÉÉ PAR LE JEU", count: 3
     assert_selector ".deck-row__cost", text: "72 / 85 CRÉDITS", count: 3
 

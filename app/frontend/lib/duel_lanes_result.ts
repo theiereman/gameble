@@ -1,9 +1,9 @@
+import { COUNT_UP_MS, countedAt } from "./count_up"
 import type { CardSheet } from "./duel_lanes_details"
 import { centreOf, particlesOn, type Burst } from "./duel_lanes_particles"
 import { SCREEN_FLASH_MS } from "./duel_lanes_stage"
 import { motionReduced } from "./motion"
 
-const APPEAR_MS = 200
 const FLASH_PEAK = 0.45
 const WIN: Burst = {
   count: 90,
@@ -22,8 +22,37 @@ export function focusResult(root: HTMLElement, sheet: CardSheet | null): void {
   root.querySelector<HTMLElement>("[data-lanes-result] h2")?.focus()
 }
 
+// The scores climb to the figures the server drew; a page kept for later gets them back at once.
+function countUp(result: HTMLElement): void {
+  const figures = [...result.querySelectorAll<HTMLElement>(".lanes-result__figure")].map((element) => ({
+    element,
+    amount: Number(element.textContent),
+  }))
+  let started: number | null = null
+  let over = false
+  const show = (elapsed: number) => {
+    for (const { element, amount } of figures) element.textContent = String(countedAt(amount, elapsed))
+  }
+  const finish = () => {
+    over = true
+    show(COUNT_UP_MS)
+    delete result.dataset.counting
+  }
+  const step = (now: number) => {
+    if (over) return
+    started ??= now
+    if (now - started >= COUNT_UP_MS) return finish()
+    show(now - started)
+    window.requestAnimationFrame(step)
+  }
+  result.dataset.counting = "true"
+  show(0)
+  document.addEventListener("turbo:before-cache", finish, { once: true })
+  window.requestAnimationFrame(step)
+}
+
 function celebrate(result: HTMLElement): void {
-  result.animate([{ opacity: 0 }, { opacity: 1 }], { duration: APPEAR_MS, easing: "ease-out" })
+  countUp(result)
   const flash = result.querySelector<HTMLElement>("[data-result-flash]")
   const canvas = result.querySelector<HTMLCanvasElement>("[data-result-sparks]")
   if (!flash || !canvas) return

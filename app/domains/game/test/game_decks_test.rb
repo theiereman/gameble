@@ -25,7 +25,7 @@ class Game::GameDecksTest < ActiveSupport::TestCase
     Game::CreateGameDecks.new.call(player: @player).value!
 
     assert_equal %w[stars cults balanced], recipes
-    assert_equal [ "Stars", "Cults", "Balanced" ], Game::Deck.where(player_id: @player.id).order(:id).pluck(:name)
+    assert_equal [ "Attack", "Defence", "Balanced" ], Game::Deck.where(player_id: @player.id).order(:id).pluck(:name)
     assert_equal 1, game_events(@player, Game::GameDecksCreated).size
   end
 

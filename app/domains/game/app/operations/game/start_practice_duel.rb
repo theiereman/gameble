@@ -2,24 +2,25 @@ module Game
   class StartPracticeDuel < Operation
     include DuelTurnSteps
 
-    def call(player:)
+    def call(player:, deck_token: nil)
       player = step require_player(player)
 
       transaction do
         TradeLocks.players(player.id)
-        step(open_practice(player) || begin_practice(player))
+        step end_open_practice(player)
+        step begin_practice(player, deck_token)
       end
     end
 
     private
 
-    def open_practice(player)
-      seat = DuelSeat.find_by(player_id: player.id, mode: "practice", status: "seated")
-      Success(seat.duel) if seat
+    def end_open_practice(player)
+      open = DuelSeat.exists?(player_id: player.id, mode: "practice", status: "seated")
+      open ? EndPracticeDuel.new.call(player:) : Success()
     end
 
-    def begin_practice(player)
-      deck = step FrozenDeck.for(player)
+    def begin_practice(player, deck_token)
+      deck = step FrozenDeck.for(player, deck_token:)
       bot = PracticeBot.player_for(player)
       duel = Duel.create!(lanes_duel(deck, BotDeck.build))
       DuelSeat.create!(duel:, role: "challenger", player_id: player.id, deck_token: deck.deck_token, recipe: deck.recipe, status: "seated", mode: "practice")

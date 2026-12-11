@@ -1,37 +1,58 @@
 <%# locals: (result:, name:) %>
 <% figures = { name:, mine: result.score, theirs: result.opponent_score } %>
 <%= tag.section class: "lanes-result", data: { lanes_result: true, outcome: result.outcome }, aria: { labelledby: "lanes-result-heading" } do %>
-  <h2 id="lanes-result-heading" class="lanes-result__heading" tabindex="-1">
-    <% if result.by_absence? %>
-      <span class="lanes-result__absence kicker"><%= result.won? ? t("duels.lanes.result.absence.win") : t("duels.lanes.result.absence.loss") %></span>
+  <%= render PanelComponent.new(tag: :div, brackets: true, class: "lanes-result__banner") do %>
+    <% if result.won? %>
+      <%= pixel_icon("duel-trophy", class: "lanes-result__trophy") %>
     <% end %>
-    <span class="visually-hidden"><%= t("duels.lanes.result.#{result.on_points? ? "spoken_points" : "spoken"}.#{result.outcome}", **figures) %></span>
-    <span aria-hidden="true"><%= t("duels.lanes.result.outcomes.#{result.outcome}", name:) %></span>
-  </h2>
-  <% if result.on_points? %>
-    <p class="lanes-result__how" aria-hidden="true"><%= t("duels.lanes.result.on_points", **figures.except(:name)) %></p>
-  <% end %>
-  <% if result.days_per_turn %>
-    <p class="lanes-result__note"><%= t("duels.lanes.result.deferred", pace: t("duels.lanes.result.pace", count: result.days_per_turn), duration: t("duels.lanes.result.lasted", count: result.days_lasted)) %></p>
-  <% end %>
-  <div class="lanes-result__scores" aria-hidden="true">
-    <p class="lanes-result__side lanes-result__side--mine">
-      <span class="lanes-result__who"><%= t("duels.lanes.score.you") %></span>
-      <span class="lanes-result__figure"><%= result.score %></span>
-    </p>
-    <span class="lanes-result__dash">–</span>
-    <p class="lanes-result__side lanes-result__side--theirs">
-      <span class="lanes-result__who"><%= name %></span>
-      <span class="lanes-result__figure"><%= result.opponent_score %></span>
-    </p>
-  </div>
-  <%= render "duels/lanes/widest_margin", result: %>
-  <div class="lanes-result__bar" aria-hidden="true">
-    <%= render "duels/lanes/score_track", lead: (result.score - result.opponent_score).clamp(0, LanesBoard::SCORE_SEGMENTS),
-          trail: (result.opponent_score - result.score).clamp(0, LanesBoard::SCORE_SEGMENTS), targets: false %>
-  </div>
-  <% if result.practice %>
-    <p class="lanes-result__note"><%= t("duels.lanes.result.practice") %></p>
+    <h2 id="lanes-result-heading" class="lanes-result__heading" tabindex="-1">
+      <% if result.by_absence? %>
+        <span class="lanes-result__absence kicker"><%= result.won? ? t("duels.lanes.result.absence.win") : t("duels.lanes.result.absence.loss") %></span>
+      <% end %>
+      <span class="visually-hidden"><%= t("duels.lanes.result.#{result.on_points? ? "spoken_points" : "spoken"}.#{result.outcome}", **figures) %></span>
+      <span class="lanes-result__title" aria-hidden="true">
+        <span class="lanes-result__verdict"><%= t("duels.lanes.result.outcomes.#{result.outcome}") %></span>
+        <span class="lanes-result__versus"><%= t("duels.lanes.result.versus.#{result.outcome}", name:) %></span>
+      </span>
+    </h2>
+    <% if result.on_points? %>
+      <p class="lanes-result__how" aria-hidden="true"><%= t("duels.lanes.result.on_points", **figures.except(:name)) %></p>
+    <% end %>
+    <%= render "duels/lanes/widest_margin", result: %>
+    <div class="lanes-result__scores" aria-hidden="true">
+      <p class="lanes-result__side lanes-result__side--mine">
+        <span class="lanes-result__who"><%= t("duels.lanes.score.you") %></span>
+        <span class="lanes-result__figure"><%= result.score %></span>
+      </p>
+      <span class="lanes-result__dash">–</span>
+      <p class="lanes-result__side lanes-result__side--theirs">
+        <span class="lanes-result__who"><%= name %></span>
+        <span class="lanes-result__figure"><%= result.opponent_score %></span>
+      </p>
+    </div>
+    <div class="lanes-result__bar" aria-hidden="true">
+      <%= render "duels/lanes/score_track", lead: (result.score - result.opponent_score).clamp(0, LanesBoard::SCORE_SEGMENTS),
+            trail: (result.opponent_score - result.score).clamp(0, LanesBoard::SCORE_SEGMENTS), targets: false %>
+    </div>
+    <% if result.days_per_turn %>
+      <p class="lanes-result__note"><%= t("duels.lanes.result.deferred", pace: t("duels.lanes.result.pace", count: result.days_per_turn), duration: t("duels.lanes.result.lasted", count: result.days_lasted)) %></p>
+    <% end %>
+    <% if result.practice %>
+      <p class="lanes-result__note"><%= t("duels.lanes.result.practice") %></p>
+    <% end %>
+    <% if result.head_to_head %>
+      <p class="lanes-result__record">
+        <span aria-hidden="true"><%= head_to_head_line(result.head_to_head, result.opponent) %></span>
+        <span class="visually-hidden"><%= t("duels.lanes.result.head_to_head_spoken", mine: result.head_to_head.wins, theirs: result.head_to_head.losses, name:) %></span>
+      </p>
+    <% end %>
+    <div class="lanes-result__actions">
+      <% if result.rematch %><%= render "duels/lanes/rematch", result:, name: %><% end %>
+      <% if result.practice %>
+        <%= render ButtonComponent.new(href: duel_practice_path, method: :post) do %><%= t("duels.lanes.result.again") %><% end %>
+      <% end %>
+      <%= render ButtonComponent.new(variant: :secondary, href: duels_path) do %><%= t("duels.lanes.result.back") %><% end %>
+    </div>
   <% end %>
   <% if result.pot %><%= render "duels/lanes/pot", pot: result.pot %><% end %>
   <% if result.capsule %>
@@ -39,13 +60,9 @@
   <% elsif result.capsule_lost_to_removal? %>
     <p class="lanes-result__note"><%= t("duels.lanes.result.no_capsule") %></p>
   <% end %>
-  <% if result.head_to_head %>
-    <p class="lanes-result__record">
-      <span aria-hidden="true"><%= head_to_head_line(result.head_to_head, result.opponent) %></span>
-      <span class="visually-hidden"><%= t("duels.lanes.result.head_to_head_spoken", mine: result.head_to_head.wins, theirs: result.head_to_head.losses, name:) %></span>
-    </p>
+  <% if result.decisive_strikes.any? %>
+    <%= render "duels/lanes/result_strikes", strikes: result.decisive_strikes, name: %>
   <% end %>
-  <% if result.rematch %><%= render "duels/lanes/rematch", result:, name: %><% end %>
   <% if result.turns.any? %>
     <h3 id="lanes-result-turns" class="kicker"><%= t("duels.lanes.result.turns") %></h3>
     <ol class="lanes-result__turns" aria-labelledby="lanes-result-turns">
@@ -54,7 +71,9 @@
       <% end %>
     </ol>
   <% end %>
-  <%= render "duels/feedback_link" %>
+  <p class="lanes-result__feedback">
+    <%= render ButtonComponent.new(variant: :quiet, size: :small, href: new_feedback_path(feature: "duels")) do %><%= t("duels.feedback") %><% end %>
+  </p>
   <% if result.won? %>
     <span class="lanes-stage__flash" data-result-flash aria-hidden="true" hidden></span>
     <canvas class="lanes-stage__sparks" data-result-sparks aria-hidden="true" hidden></canvas>

@@ -43,11 +43,14 @@ describe("the value range sliders", () => {
     expect(badge().hidden).toBe(false)
   })
 
-  it("keeps the thumbs from crossing", () => {
-    slide("max_attack", "4")
+  it("lets met thumbs part downwards, and orders them once released", () => {
     slide("min_attack", "8")
-    expect(thumb("min_attack").value).toBe("4")
-    expect(shown("min_attack")).toBe("4 – 4")
+    slide("max_attack", "8")
+    slide("max_attack", "3", "input")
+    expect(shown("min_attack")).toBe("3 – 8")
+
+    slide("max_attack", "3")
+    expect([thumb("min_attack").value, thumb("max_attack").value]).toEqual(["3", "8"])
   })
 
   it("drops the limit of a thumb back at its end", () => {

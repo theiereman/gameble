@@ -1,4 +1,4 @@
-import { costAfter, mayRemove, refusal, type Card, type Formation, type Rules } from "./deck_editor"
+import { costAfter, refusal, type Card, type Formation, type Rules } from "./deck_editor"
 import { writeFlag, writeHidden, writeText } from "./dom_writes"
 import { t } from "./i18n"
 
@@ -38,7 +38,6 @@ export function writeDock(
   writeText(dock.querySelector("[data-dock-line]"), dockLine(formation, chosen, rules, strings))
   const kind = "place" in chosen ? "place" : "entry"
   for (const part of dock.querySelectorAll<HTMLElement>("[data-dock]")) writeHidden(part, part.dataset.dock !== kind)
-  writeHidden(dock.querySelector("[data-dock-remove]"), !mayRemove(formation, rules))
   const add = dock.querySelector("[data-dock-add] button")
   if (add && "card" in chosen) writeFlag(add, "aria-disabled", refusal(formation, chosen.card, rules) !== null)
 }

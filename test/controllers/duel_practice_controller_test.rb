@@ -23,7 +23,11 @@ class DuelPracticeControllerTest < ActionDispatch::IntegrationTest
   test "the Duels screen offers practice with a deck, and the reason without one" do
     sign_in(@lea)
     get duels_path(locale: :en)
-    assert_select "form[action='#{duel_practice_path(locale: :en)}'] button", "Practice against the bot"
+    assert_select ".duel-practice a", "Practice against the bot"
+    assert_select "form[action='#{duel_practice_path(locale: :en)}']" do
+      assert_select "input[type=radio][name=deck_token]"
+      assert_select "button", "Start practice"
+    end
 
     Game::DeckCard.of_player(@lea.id).delete_all
     get duels_path(locale: :en)
@@ -37,6 +41,16 @@ class DuelPracticeControllerTest < ActionDispatch::IntegrationTest
     post duel_practice_path(locale: :en)
 
     assert_redirected_to duel_path(token: Game::Duel.practice.sole.token, locale: :en)
+  end
+
+  test "the practice duel is played with the deck chosen" do
+    sign_in(@lea)
+    get duels_path(locale: :en)
+    chosen = css_select("form[action='#{duel_practice_path(locale: :en)}'] input[name=deck_token]").last["value"]
+
+    post duel_practice_path(locale: :en), params: { deck_token: chosen }
+
+    assert_equal chosen, Game::Duel.practice.sole.seat_of(@lea).deck_token
   end
 
   test "without a usable deck the start is refused on the Duels screen" do

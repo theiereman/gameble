@@ -1,7 +1,7 @@
 <%# locals: (stat:, filters:) %>
 <% range = Game::DeckLimits.value_ranges.fetch(stat) %>
 <% thumbs = { "min" => [ "low", range.begin ], "max" => [ "high", range.end ] }.map { |side, (thumb, edge)| [ side, thumb, filters.bound("#{side}_#{stat}") || edge ] } %>
-<fieldset class="filters__group range-slider" data-controller="range-slider" data-action="input->range-slider#moved">
+<fieldset class="filters__group range-slider" data-controller="range-slider" data-action="input->range-slider#moved change->range-slider#released">
   <legend class="filters__legend kicker"><%= t("decks.editor.spread.#{stat}") %></legend>
   <output class="range-slider__value" aria-hidden="true" data-range-slider-target="output"><%= thumbs.map(&:last).join(" – ") %></output>
   <div class="range-slider__track" data-range-slider-target="track">

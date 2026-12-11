@@ -71,8 +71,7 @@
   }
 
   .deck-dock[hidden],
-  .deck-dock [data-dock][hidden],
-  .deck-dock [data-dock-remove][hidden] {
+  .deck-dock [data-dock][hidden] {
     display: none;
   }
 

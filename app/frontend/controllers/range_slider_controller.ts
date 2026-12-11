@@ -1,6 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
-import { writeData, writeText } from "../lib/dom_writes"
-import { spanOf, stopAtOtherThumb } from "../lib/range_slider"
+import { writeText } from "../lib/dom_writes"
+import { orderThumbs, spanOf, valuesOf } from "../lib/range_slider"
 
 export default class extends Controller<HTMLElement> {
   static targets = ["low", "high", "track", "output"]
@@ -14,16 +14,19 @@ export default class extends Controller<HTMLElement> {
     this.draw()
   }
 
-  moved(event: Event): void {
-    stopAtOtherThumb(this.lowTarget, this.highTarget, event.target)
+  moved(): void {
+    this.draw()
+  }
+
+  released(): void {
+    orderThumbs(this.lowTarget, this.highTarget)
     this.draw()
   }
 
   private draw(): void {
-    const { from, to, lowOnTop } = spanOf(this.lowTarget, this.highTarget)
+    const { from, to } = spanOf(this.lowTarget, this.highTarget)
     this.trackTarget.style.setProperty("--from", String(from))
     this.trackTarget.style.setProperty("--to", String(to))
-    writeData(this.trackTarget, "lowOnTop", lowOnTop ? "" : null)
-    writeText(this.outputTarget, `${this.lowTarget.value} – ${this.highTarget.value}`)
+    writeText(this.outputTarget, valuesOf(this.lowTarget, this.highTarget).join(" – "))
   }
 }

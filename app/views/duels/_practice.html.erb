@@ -1,7 +1,13 @@
-<%# locals: (ready:) %>
+<%# locals: (sheet:) %>
 <div class="duel-practice">
-  <% if ready %>
-    <%= render ButtonComponent.new(variant: :secondary, href: duel_practice_path, method: :post) do %><%= t("duels.practice.button") %><% end %>
+  <% if sheet.ready? %>
+    <%= tag.a(t("duels.practice.button"), **bottom_sheet_opener("practice-sheet"), class: "button button--secondary") %>
+    <%= render BottomSheetComponent.new(id: "practice-sheet", title: t("duels.practice.button")) do %>
+      <%= form_with url: duel_practice_path, method: :post, class: "duel-challenge" do %>
+        <%= render "duels/challenge_decks", sheet:, id_prefix: "practice-deck" %>
+        <%= render ButtonComponent.new(type: :submit) do %><%= t("duels.practice.start") %><% end %>
+      <% end %>
+    <% end %>
   <% else %>
     <%= render ButtonComponent.new(variant: :secondary, disabled: true, describedby: "duel-practice-reason") do %><%= t("duels.practice.button") %><% end %>
     <p id="duel-practice-reason" class="duel-lobby__line duel-lobby__line--muted"><%= t("duels.practice.no_deck") %></p>

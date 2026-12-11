@@ -26,10 +26,10 @@ class Game::PracticeDuelTest < ActiveSupport::TestCase
     assert_equal 1, events(Game::PracticeDuelStarted)
   end
 
-  test "a second start returns the practice duel in progress and one bot serves every practice" do
+  test "a second start ends the practice duel left open and one bot serves every practice" do
     first = start_practice(@lea)
 
-    assert_equal first, start_practice(@lea)
+    assert_not_equal first, start_practice(@lea)
     assert_equal 1, Accounts::Player.where(bot_of_id: @lea.id).count
   end
 

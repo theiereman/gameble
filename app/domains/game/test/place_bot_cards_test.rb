@@ -13,6 +13,22 @@ class Game::PlaceBotCardsTest < ActiveSupport::TestCase
 
   def duel = Game::Duel.find(@duel.id)
 
+  test "starting practice again ends the open one and deals a new duel" do
+    again = Game::StartPracticeDuel.new.call(player: @lea).value!
+
+    assert_not_equal @duel.id, again.id
+    assert_equal [ "finished", "absence" ], [ duel.state, duel.ending ]
+  end
+
+  test "a practice duel is ended by its player alone, once" do
+    assert_equal :duel_not_found, Game::EndPracticeDuel.new.call(player: @hugo, token: @duel.token).failure
+
+    Game::EndPracticeDuel.new.call(player: @lea, token: @duel.token).value!
+
+    assert_equal [ "finished", "absence" ], [ duel.state, duel.ending ]
+    assert_equal :duel_not_found, Game::EndPracticeDuel.new.call(player: @lea, token: @duel.token).failure
+  end
+
   def place_bot(turn: 1) = Game::PlaceBotCards.new.call(token: @duel.token, turn:)
 
   def place_player(turn: 1, card: duel.draw_order(:challenger).first)

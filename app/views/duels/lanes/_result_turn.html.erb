@@ -2,16 +2,20 @@
 <% row = turn.row %>
 <li class="lanes-result__turn">
   <span class="visually-hidden"><%= lanes_result_sentence(turn, name) %></span>
-  <span class="lanes-result__number" aria-hidden="true"><%= row.number %></span>
-  <% { mine: [ row.mine, row.mine_points ], theirs: [ row.theirs, row.theirs_points ] }.each do |side, (faces, points)| %>
-    <span class="lanes-result__played lanes-result__played--<%= side %>" aria-hidden="true">
-      <span class="lanes-journal__cards">
-        <% lanes_journal_places(faces).then { side == :mine ? it.reverse : it }.each do |face| %>
-          <%= render "duels/lanes/journal_card", face: %>
+  <span class="lanes-result__number" aria-hidden="true"><%= t("duels.lanes.result.turn_label", number: row.number) %></span>
+  <span class="lanes-result__after" aria-hidden="true"><%= t("duels.lanes.result.score_after", mine: turn.mine_score, theirs: turn.theirs_score) %></span>
+  <% { mine: [ row.mine, row.mine_points, row.theirs_points ], theirs: [ row.theirs, row.theirs_points, row.mine_points ] }.each do |side, (faces, points, against)| %>
+    <span class="<%= class_names("lanes-result__played", "lanes-result__played--#{side}", "lanes-result__played--ahead": points > against) %>" aria-hidden="true">
+      <span class="lanes-result__who"><%= side == :mine ? t("duels.lanes.score.you") : name %></span>
+      <span class="lanes-result__points"><%= t("duels.lanes.journal.points", points:) %></span>
+      <span class="lanes-result__cards">
+        <% faces.each do |face| %>
+          <%= render "duels/lanes/face", face: %>
+        <% end %>
+        <% if faces.empty? %>
+          <span class="lanes-result__nothing"><%= t("duels.lanes.result.nothing") %></span>
         <% end %>
       </span>
-      <span class="lanes-result__points"><%= t("duels.lanes.journal.points", points:) %></span>
     </span>
   <% end %>
-  <span class="lanes-result__after" aria-hidden="true"><%= t("duels.lanes.result.score_after", mine: turn.mine_score, theirs: turn.theirs_score) %></span>
 </li>

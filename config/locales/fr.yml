@@ -4914,9 +4914,9 @@ fr:
     deleted: "Deck supprimé."
     saved: "Deck enregistré."
     game:
-      balanced: "L'équilibré"
-      cults: "Les cultes"
-      stars: "Les stars"
+      balanced: "Équilibré"
+      cults: "Défense"
+      stars: "Attaque"
     throttled: "Trop de changements en une minute. Réessayez dans un instant."
     editor:
       title: "Deck"
@@ -4976,7 +4976,6 @@ fr:
         too_expensive: "Trop cher"
         game_in_deck: "Déjà dans le deck"
         full: "Le deck est complet."
-        keep_minimum: "Un deck garde au moins %{required} cartes : remplacez une carte."
         replaces: "%{card} remplace %{old}, coût %{total} sur %{budget}"
         joins: "%{card} entre dans le deck, coût %{total} sur %{budget}"
         leaves: "%{card} sort du deck, coût %{total} sur %{budget}"
@@ -5154,22 +5153,31 @@ fr:
         sending: "Envoi…"
         waiting: "Cartes posées, en attente de %{name}"
       result:
-        deferred: "Duel différé · %{pace} · %{duration}"
-        head_to_head_spoken: "Vous %{mine} à %{theirs} %{name}"
         absence:
           loss: "Défaite : temps écoulé"
           win: VICTOIRE PAR ABANDON
+        again: "REJOUER"
+        back: "RETOUR AUX DUELS"
         busy: "Duel en cours"
+        decisive:
+          mine: "Tour %{number}, %{lane} : vous infligez %{points} avec %{cards}."
+          theirs: "Tour %{number}, %{lane} : %{name} inflige %{points} avec %{cards}."
+          title: "Le coup décisif"
+          title_both: "Les coups les plus forts"
+          where: "Tour %{number} · %{lane}"
+        deferred: "Duel différé · %{pace} · %{duration}"
+        head_to_head_spoken: "Vous %{mine} à %{theirs} %{name}"
         lasted:
           zero: "%{count} jour"
           one: "%{count} jour"
           other: "%{count} jours"
         no_capsule: "Pas de capsule : adversaire retiré du jeu."
+        nothing: "Aucune carte"
         on_points: "aux points : %{mine} – %{theirs}"
         outcomes:
-          draw: "Égalité avec %{name}"
-          loss: "Défaite contre %{name}"
-          win: "Victoire contre %{name}"
+          draw: "Égalité"
+          loss: "Défaite"
+          win: "Victoire"
         pace:
           zero: "%{count} jour par tour"
           one: "%{count} jour par tour"
@@ -5192,7 +5200,12 @@ fr:
           loss: "Défaite contre %{name} aux points, %{mine} à %{theirs}"
           win: "Victoire contre %{name} aux points, %{mine} à %{theirs}"
         turn: "Tour %{number} : %{mine}, %{mine_points} ; %{theirs}, %{theirs_points} ; score %{mine_score} à %{theirs_score}."
+        turn_label: "Tour %{number}"
         turns: "Les tours"
+        versus:
+          draw: "avec %{name}"
+          loss: "contre %{name}"
+          win: "contre %{name}"
       score:
         empty_turn: "Tour vide : encore un et vous perdez le duel."
         over_budget:
@@ -5343,6 +5356,7 @@ fr:
     practice:
       button: "S'entraîner contre le bot"
       no_deck: "Il vous faut un deck d'au moins 8 cartes avec attaque et défense pour vous entraîner."
+      start: "Lancer l'entraînement"
     shooting:
       quit: "Quitter"
       bot: "Bot"

@@ -48,8 +48,7 @@
   pointer-events: none;
 }
 
-.range-slider__input--high,
-.range-slider__track[data-low-on-top] .range-slider__input--low {
+.range-slider__input--high {
   z-index: 2;
 }
 

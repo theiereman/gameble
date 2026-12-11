@@ -4,8 +4,7 @@
         aria: { pressed: "false", label: t("decks.editor.strings.entry", card: entry.title, season: SeasonMarkComponent.label(entry.season_number), cost: entry.cost) },
         data: { deck_editor_target: "entry", ref: entry.ref, season: SeasonMarkComponent.label(entry.season_number), game: entry.game, cost: entry.cost, title: entry.title,
                 attack: entry.attack, defence: entry.defence, rarity: entry.rarity,
-                action: "click->deck-editor#pick keydown->deck-editor#entryKey focusin->deck-editor#focusEntry focusin->deck-editor#hover " \
-                  "mouseenter->deck-editor#hover mouseleave->deck-editor#unhover focusout->deck-editor#unhover" } do %>
+                action: "click->deck-editor#pick keydown->deck-editor#entryKey focusin->deck-editor#focusEntry" } do %>
     <%= render "decks/face", entry: %>
   <% end %>
   <span class="deck-entry__stamp" aria-hidden="true"></span>

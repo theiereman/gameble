@@ -290,6 +290,8 @@
 .deck-row__window {
   position: relative;
   flex: 1;
+  width: 100%;
+  min-width: 0;
   aspect-ratio: 460 / 215;
   min-height: var(--space-8);
   overflow: hidden;

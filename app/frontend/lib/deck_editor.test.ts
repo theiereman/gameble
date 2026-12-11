@@ -3,7 +3,6 @@ import {
   costAfter,
   costOf,
   inserted,
-  mayRemove,
   placesOf,
   pointsOver,
   refusal,
@@ -69,10 +68,7 @@ describe("deck editor rules", () => {
     expect(costOf(replaced(formation, 0, small))).toBe(5)
   })
 
-  it("removes a card only while the deck holds more than the required cards", () => {
-    const eight = Array.from({ length: 8 }, (_, at) => card(`g${at}:1`, `g${at}`, 1))
-    expect(mayRemove(eight, rules)).toBe(false)
-    expect(mayRemove([...eight, small], rules)).toBe(true)
+  it("removes the card of a place", () => {
     expect(removed(formation, 0)).toEqual([quake])
   })
 })

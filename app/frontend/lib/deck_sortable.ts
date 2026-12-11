@@ -65,11 +65,10 @@ export class DeckSortable {
     this.root.addEventListener("pointerdown", this.notePointer, true)
     this.formation = Sortable.create(queue, {
       ...SHARED,
-      group: { name: "deck", put: true },
+      group: { name: "deck", put: false },
       sort: false,
       draggable: FILLED,
       onStart: () => this.startLifting(),
-      onAdd: (event) => this.add(event),
       onEnd: (event) => this.endInFormation(event),
     })
   }
@@ -89,8 +88,14 @@ export class DeckSortable {
         group: { name: "deck", pull: "clone", put: false },
         sort: false,
         draggable: ".deck-entry",
-        onStart: (event) => this.start(event.item),
-        onEnd: () => this.end(),
+        // The card never enters the deck's list while dragged, which would push every place along.
+        onMove: () => false,
+        onStart: (event) => {
+          this.start(event.item)
+          document.addEventListener("pointermove", this.trackTarget)
+          document.addEventListener("touchmove", this.trackTarget)
+        },
+        onEnd: (event) => this.endFromCollection(event),
       }),
     )
   }
@@ -122,6 +127,17 @@ export class DeckSortable {
     document.querySelector(".deck-drag-float")?.toggleAttribute("data-removing", removing)
   }
 
+  private trackTarget = (event: Event): void => {
+    const place = placeUnder(event, this.formation!.el)
+    this.markTarget(place)
+  }
+
+  private markTarget(target: number | null): void {
+    Array.from(this.formation!.el.children).forEach((place, index) =>
+      place.toggleAttribute("data-drop-target", index === target),
+    )
+  }
+
   private start(item: HTMLElement | null): void {
     this.host.lifted(item)
     if (this.touch) dispatchGameble("gameble:touch-held", { held: true })
@@ -137,10 +153,13 @@ export class DeckSortable {
     window.setTimeout(() => (this.swallow = false), 0)
   }
 
-  private add(event: SortableEvent): void {
-    const place = placeUnder(originalOf(event), this.formation!.el)
-    event.clone.replaceWith(event.item)
-    if (overOf(originalOf(event), ".deck-formation")) this.host.drop(event.item, place)
+  private endFromCollection(event: SortableEvent): void {
+    document.removeEventListener("pointermove", this.trackTarget)
+    document.removeEventListener("touchmove", this.trackTarget)
+    this.markTarget(null)
+    const original = originalOf(event)
+    if (overOf(original, ".deck-formation")) this.host.drop(event.item, placeUnder(original, this.formation!.el))
+    this.end()
   }
 
   private endInFormation(event: SortableEvent): void {

@@ -217,7 +217,10 @@ class LanesDuelTest < ApplicationSystemTestCase
     duel
   end
 
-  def final_scores = all(".lanes-result__figure").map(&:text)
+  def final_scores
+    assert_no_selector "[data-lanes-result][data-counting]"
+    all(".lanes-result__figure").map(&:text)
+  end
 
   test "a duel played to its fourth turn reads its result in both seats and offers a rematch" do
     duel = played_to_the_last_turn

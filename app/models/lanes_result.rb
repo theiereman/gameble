@@ -3,6 +3,8 @@ class LanesResult
   TurnRow = Data.define(:row, :mine_score, :theirs_score)
   Pot = Data.define(:kind, :lines)
   PotLine = Data.define(:card, :quantity)
+  Strike = Data.define(:turn, :lane, :points, :faces, :mine)
+  DECIDING_SIDES = { win: [ true ], loss: [ false ], draw: [ true, false ] }.freeze
   LIVE_REMATCH_DEFERRED_DAYS = 1
 
   attr_reader :opponent
@@ -56,6 +58,9 @@ class LanesResult
     end
   end
 
+  # The lane that struck the most points for each side that settled the result on points.
+  def decisive_strikes = on_points? ? DECIDING_SIDES.fetch(outcome).filter_map { strongest_strike(mine: it) } : []
+
   def pot
     return @pot if defined?(@pot)
 
@@ -80,6 +85,15 @@ class LanesResult
 
   private
     attr_reader :view
+
+    def strongest_strike(mine:)
+      dealt = mine ? :mine_dealt : :theirs_dealt
+      turn, lane = view.turns.flat_map { |turn| turn.lanes.map { [ turn, it ] } }.max_by { |_, lane| lane.public_send(dealt) }
+      return unless lane && lane.public_send(dealt).positive?
+
+      faces = (mine ? lane.mine_cards : lane.theirs_cards).map(&:card)
+      Strike.new(turn: turn.number, lane: LanesBoard::LANE_NAMES.fetch(lane.number - 1), points: lane.public_send(dealt), faces:, mine:)
+    end
 
     def viewer = @viewer ||= Accounts::PlayerById.call(@seat.player_id)
 

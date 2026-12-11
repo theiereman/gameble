@@ -108,7 +108,7 @@ class LanesPracticeDuelTest < ApplicationSystemTestCase
     assert_equal "lane:1", focus_key
     assert_selector "[role=toolbar][aria-label='Lanes'] button[aria-label^='Place ']", count: 3
     assert_nothing_clipped_at_double_text if turn == 1
-    assert_equal 0, evaluate_script("document.getAnimations().length")
+    page.document.synchronize { raise Capybara::ExpectationNotMet, "still animating" if evaluate_script("document.getAnimations().length").positive? }
     press(:enter)
     assert_match(/\Alaid:/, focus_key)
     assert_match(/played this turn, Enter to take it back\z/, focused.accessible_name)
@@ -132,7 +132,8 @@ class LanesPracticeDuelTest < ApplicationSystemTestCase
 
   test "a practice duel is played with the keyboard alone and read as one sentence a turn" do
     visit duels_path(locale: :en)
-    find_button("Practice against the bot").send_keys(:enter)
+    find_link("Practice against the bot").send_keys(:enter)
+    find_button("Start practice").send_keys(:enter)
     assert_selector "turbo-cable-stream-source[channel=DuelSeatChannel][connected]", visible: :all
     execute_script("document.documentElement.dataset.motion = 'reduced'")
     assert_equal "duel-heading", focused.attribute("id")
@@ -158,12 +159,13 @@ class LanesPracticeDuelTest < ApplicationSystemTestCase
     assert_match(/(Win against|Loss against|Draw with) Bot on points, \d+ to \d+\.\z/, announcements.last)
     assert_selector "section[aria-labelledby='lanes-result-heading'] ol[aria-labelledby='lanes-result-turns'] > li", count: 4
     assert_nothing_clipped_at_double_text
-    assert_equal 0, evaluate_script("document.getAnimations().length")
+    page.document.synchronize { raise Capybara::ExpectationNotMet, "still animating" if evaluate_script("document.getAnimations().length").positive? }
   end
 
   test "a practice duel is played to its result and counts for nothing" do
     visit duels_path(locale: :en)
     click_on "Practice against the bot"
+    click_on "Start practice"
     assert_selector "#duel-board h1", text: "Duel against Bot"
     assert_selector ".lanes-opponent__note", text: "Deck drawn from the catalog"
     assert_no_selector ".lanes-clock"
@@ -178,5 +180,21 @@ class LanesPracticeDuelTest < ApplicationSystemTestCase
     assert_equal 0, duel_capsules_granted
     assert_equal Game::DuelRecord::NONE, Game::DuelRecord.call(@lea)
     assert_empty Game::RecentDuels.call(@lea)
+  end
+
+  test "leaving the board for another screen ends the practice duel, a reload does not" do
+    visit duels_path(locale: :en)
+    click_on "Practice against the bot"
+    click_on "Start practice"
+    assert_selector "turbo-cable-stream-source[channel=DuelSeatChannel][connected]", visible: :all
+
+    page.refresh
+    assert_selector "#duel-board h1", text: "Duel against Bot"
+    assert_equal "active", practice_duel_state
+
+    execute_script("Turbo.visit(arguments[0])", duels_path(locale: :en))
+    assert_selector "#duels-heading", visible: :all
+    assert_link "Practice against the bot"
+    assert_equal "finished", practice_duel_state
   end
 end

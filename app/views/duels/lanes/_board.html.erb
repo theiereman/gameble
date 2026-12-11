@@ -13,6 +13,10 @@
   duel_lanes_bottom_sheet_outlet: "#lanes-card-sheet",
   result: ((over ? "shown" : "pending") if board.finished?)
 } do %>
+  <% if board.practice && !board.finished? %>
+    <span hidden data-controller="duel-practice-leave" data-action="turbo:visit@document->duel-practice-leave#left"
+          data-duel-practice-leave-url-value="<%= leave_duel_practice_path(token: board.token) %>"></span>
+  <% end %>
   <header class="lanes-board__header">
     <% if board.deferred? %>
       <%= render ButtonComponent.new(variant: :quiet, size: :small, icon: "arrow-left", href: duels_path, class: "lanes-board__back").with_content(t("shell.screens.duels")) %>

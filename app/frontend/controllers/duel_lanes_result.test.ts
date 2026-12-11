@@ -50,6 +50,18 @@ describe("the result after the last turn, on the server markup", () => {
     expect(burst().hidden).toBe(true)
   })
 
+  it("counts both scores up to the figures the server drew", async () => {
+    const figures = () => [...document.querySelectorAll(".lanes-result__figure")].map((figure) => figure.textContent)
+    await start()
+    const final = figures()
+
+    while (board().hasAttribute("data-staging")) await vi.advanceTimersByTimeAsync(10)
+    expect(figures()).not.toEqual(final)
+
+    await vi.advanceTimersByTimeAsync(STAGING_MS)
+    expect(figures()).toEqual(final)
+  })
+
   it("appears with no flash or burst when motion is reduced", async () => {
     document.documentElement.dataset.motion = "reduced"
     const animate = vi.spyOn(Element.prototype, "animate")

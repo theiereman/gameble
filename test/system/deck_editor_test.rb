@@ -3,7 +3,7 @@ require_relative "../support/steam_sign_in"
 require_relative "../support/decks"
 
 # The deck editor keeps every change in the page until Save: a card added to an empty place, swapped in by a drag, two
-# taps or the keyboard, or taken out above eight cards; the budget refusing what passes it, in words; a warning before
+# taps or the keyboard, or taken out at any count; the budget refusing what passes it, in words; a warning before
 # leaving unsaved.
 class DeckEditorTest < ApplicationSystemTestCase
   include SteamSignIn
@@ -73,13 +73,12 @@ class DeckEditorTest < ApplicationSystemTestCase
     assert_selector ".deck-place[aria-label='Game 01, cost 9']"
   end
 
-  test "a ninth card is added and taken out again, RETIRER showing only above eight cards" do
+  test "a ninth card is added and taken out again, and the deck may go under eight cards" do
     store(@cards.first(8))
     open_editor
 
     place_of(@cards.first).click
-    assert_selector "[data-selected]"
-    assert_no_selector ".deck-actions"
+    assert_selector "[data-selected] .deck-actions"
     entry(@cards[8]).click
     assert_selector ".deck-formation__status", text: "Game 09 replaces Game 01, cost 72 of 85"
     assert_selector ".deck-places__place[data-filled]", count: 8
@@ -95,7 +94,16 @@ class DeckEditorTest < ApplicationSystemTestCase
     assert_selector ".deck-formation__status", text: "Game 10 leaves the deck, cost 72 of 85"
     assert_selector ".deck-places__place[data-filled]", count: 8
     place_of(@cards[1]).click
-    assert_no_selector ".deck-actions"
+    within(selected) { click_on "Remove" }
+    assert_selector ".deck-places__place[data-filled]", count: 7
+  end
+
+  test "a card of an unfinished deck leaves it by a drag down to the collection" do
+    open_editor
+
+    drag(place_of(@cards[0]), entry(@cards[8]))
+    assert_selector ".deck-formation__status", text: "Game 01 leaves the deck"
+    assert_selector ".deck-places__place[data-filled]", count: 2
   end
 
   test "a card is swapped by two taps, in either order, and by the keyboard, on a desktop and on a phone" do
@@ -203,7 +211,7 @@ class DeckEditorTest < ApplicationSystemTestCase
     assert_equal @cards.first(7), stored
   end
 
-  test "a value range thumb narrows the list, stops at the other one, and Clear all puts both back" do
+  test "a value range thumb narrows the list, may pass the other one, and Clear all puts both back" do
     give_duel_values(@cards[8..9], attack: 9, defence: 3)
     open_editor
     find(".filter-chip", text: /values/i).click
@@ -214,7 +222,7 @@ class DeckEditorTest < ApplicationSystemTestCase
     assert_selector "#collection-results-status", text: "2 cards", visible: :all
 
     find("input[aria-label='Attack, maximum']").send_keys(:home)
-    assert_selector ".range-slider__value", text: "6 – 6"
+    assert_selector ".range-slider__value", text: "1 – 6"
     page.send_keys(:escape)
     find(".filters__clear").click
     assert_selector "#collection-results-status", text: "10 cards", visible: :all

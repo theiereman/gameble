@@ -62,7 +62,7 @@ class DuelsControllerTest < ActionDispatch::IntegrationTest
     sign_in(@player)
     get duels_path(locale: :fr)
     assert_equal 3, rows.size
-    assert_equal [ "Les stars", "Les cultes", "L'équilibré" ], rows.map { it.at_css(".deck-row__name").text }
+    assert_equal [ "Attaque", "Défense", "Équilibré" ], rows.map { it.at_css(".deck-row__name").text }
     assert_equal "/fr/duels/decks/#{game.token}", rows.first["href"]
     assert_equal ", 72 crédits sur 85", rows.first.at_css(".deck-row__head > .visually-hidden").text
     assert_equal "72 / 85 crédits", rows.first.at_css(".deck-row__cost[aria-hidden=true]").text

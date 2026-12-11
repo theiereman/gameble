@@ -283,7 +283,7 @@
     outline-offset: var(--space-1);
   }
 
-  /* A lane card is its frame, its art and its two values, which stand at its top. */
+  /* A lane card is its frame, its art and its two named values, which stand at its foot. */
   .lanes-board .lanes-lane .duel-face .card.card--grid {
     --card-frame: 3px;
     --card-padding: 0px;
@@ -295,22 +295,16 @@
   }
 
   .lanes-board .lanes-lane .duel-face .card__duel {
-    top: 0;
-    bottom: auto;
-    padding: 0 var(--space-1) var(--space-3);
-    background: linear-gradient(to top, transparent, rgb(0 0 0 / 0.85) 40%);
+    padding: var(--space-5) var(--space-1) 1px;
   }
 
   .lanes-board .lanes-lane .duel-face .card__duel-label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
+    font-size: 0.625rem;
+    line-height: 1;
   }
 
   .lanes-board .lanes-lane .duel-face .card__duel-number {
-    font: 700 0.8125rem / 0.8125rem var(--font-family-jetbrains-mono);
+    font: 700 0.875rem / 1 var(--font-family-jetbrains-mono);
     white-space: nowrap;
   }
 
@@ -442,7 +436,17 @@
   }
 }
 
-/* On a hand card too narrow for its two words at the reader's text size, the values stand alone. */
+/* On a card too narrow for its two words at the reader's text size, the values stand alone. */
+@container (width < 3.25rem) {
+  .lanes-board .lanes-lane .duel-face .card__duel-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
 @container (width < 4.5rem) {
   .lanes-player__hand .duel-face .card__duel-label {
     position: absolute;

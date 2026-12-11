@@ -1948,8 +1948,8 @@ en:
     saved: Deck saved.
     game:
       balanced: Balanced
-      cults: Cults
-      stars: Stars
+      cults: Defence
+      stars: Attack
     throttled: Too many changes in a minute. Try again in a moment.
     editor:
       title: Deck
@@ -2008,7 +2008,6 @@ en:
         too_expensive: Too expensive
         game_in_deck: Already in the deck
         full: The deck is full.
-        keep_minimum: "A deck keeps at least %{required} cards: replace a card instead."
         replaces: "%{card} replaces %{old}, cost %{total} of %{budget}"
         joins: "%{card} joins the deck, cost %{total} of %{budget}"
         leaves: "%{card} leaves the deck, cost %{total} of %{budget}"
@@ -2300,21 +2299,30 @@ en:
         sending: Sending…
         waiting: "Cards placed, waiting for %{name}"
       result:
-        deferred: "Deferred duel · %{pace} · %{duration}"
-        head_to_head_spoken: "You %{mine} to %{theirs} %{name}"
         absence:
           loss: "Defeat: time ran out"
           win: VICTORY BY FORFEIT
+        again: "PLAY AGAIN"
+        back: "BACK TO DUELS"
         busy: Duel in progress
+        decisive:
+          mine: "Turn %{number}, %{lane}: you deal %{points} with %{cards}."
+          theirs: "Turn %{number}, %{lane}: %{name} deals %{points} with %{cards}."
+          title: "The decisive strike"
+          title_both: "The strongest strikes"
+          where: "Turn %{number} · %{lane}"
+        deferred: "Deferred duel · %{pace} · %{duration}"
+        head_to_head_spoken: "You %{mine} to %{theirs} %{name}"
         lasted:
           one: "%{count} day"
           other: "%{count} days"
         no_capsule: "No capsule: opponent removed from the game."
+        nothing: "No card"
         on_points: "on points: %{mine} – %{theirs}"
         outcomes:
-          draw: "Draw with %{name}"
-          loss: "Loss against %{name}"
-          win: "Win against %{name}"
+          draw: "Draw"
+          loss: "Loss"
+          win: "Win"
         pace:
           one: "%{count} day per turn"
           other: "%{count} days per turn"
@@ -2336,7 +2344,12 @@ en:
           loss: "Loss against %{name} on points, %{mine} to %{theirs}"
           win: "Win against %{name} on points, %{mine} to %{theirs}"
         turn: "Turn %{number}: %{mine}, %{mine_points}; %{theirs}, %{theirs_points}; score %{mine_score} to %{theirs_score}."
+        turn_label: "Turn %{number}"
         turns: The turns
+        versus:
+          draw: "with %{name}"
+          loss: "against %{name}"
+          win: "against %{name}"
       score:
         empty_turn: "Empty turn: one more and you lose the duel."
         over_budget:
@@ -2369,6 +2382,7 @@ en:
     practice:
       button: Practice against the bot
       no_deck: You need a deck of at least 8 cards with attack and defence to practise.
+      start: Start practice
     record:
       draws_html:
         one: "%{figure} draw"

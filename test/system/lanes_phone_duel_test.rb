@@ -24,6 +24,7 @@ class LanesPhoneDuelTest < ApplicationSystemTestCase
   def start_practice
     visit duels_path(locale: :fr)
     click_on I18n.t("duels.practice.button", locale: :fr)
+    click_on I18n.t("duels.practice.start", locale: :fr)
     assert_selector "#duel-board"
     assert_selector "turbo-cable-stream-source[channel=DuelSeatChannel][connected]", visible: :all
   end

@@ -11,7 +11,7 @@
       <%= render "duels/agenda", agenda: @agenda %>
       <div class="duels__actions">
         <%= render "duels/challenge_friend", sheet: @challenge, waiting: @waiting %>
-        <%= render "duels/practice", ready: @challenge.ready? %>
+        <%= render "duels/practice", sheet: @challenge %>
         <%= render "duels/decks_link", decks: @decks %>
       </div>
       <%= render "duels/waiting", agenda: @agenda %>

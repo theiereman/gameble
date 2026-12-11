@@ -46,8 +46,6 @@ export const replaced = (formation: Formation, index: number, card: Card): Forma
 
 export const removed = (formation: Formation, index: number): Formation => formation.filter((_, at) => at !== index)
 
-export const mayRemove = (formation: Formation, rules: Rules): boolean => formation.length > rules.required
-
 export const costAfter = (formation: Formation, card: Card, replacing: number | null): number =>
   costOf(formation.filter((_, at) => at !== replacing)) + card.cost
 
