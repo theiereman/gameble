@@ -1,7 +1,7 @@
 class DeckList
   Thumb = Data.define(:image_url, :attack, :defence, :rarity)
 
-  Row = Data.define(:token, :name, :count, :cost, :made_by_game, :over_budget, :thumbs, :stats) do
+  Row = Data.define(:token, :name, :count, :cost, :made_by_game, :over_budget, :thumbs, :defence) do
     def complete? = count >= Game::DeckLimits.required
 
     def excess = [ cost - Game::DeckLimits.budget, 0 ].max
@@ -17,8 +17,7 @@ class DeckList
   def rows
     @rows ||= begin
       views = Catalog::CardViews.call(decks.flat_map(&:places), locale: @locale)
-      averages = Catalog::DuelAverages.call if decks.any?
-      decks.map { |deck| row(deck, views, averages) }
+      decks.map { |deck| row(deck, views) }
     end
   end
 
@@ -39,9 +38,14 @@ class DeckList
 
     def covers(places) = places + [ nil ] * [ Game::DeckLimits.required - places.size, 0 ].max
 
-    def row(deck, views, averages)
+    def row(deck, views)
       thumbs = covers(deck.places).map { |id| views[id]&.then { Thumb.new(image_url: it.image_url, attack: it.attack, defence: it.defence, rarity: it.rarity) } }
       Row.new(token: deck.token, name: deck.name, count: deck.places.size, cost: deck.cost, made_by_game: deck.made_by_game, over_budget: deck.over_budget, thumbs:,
-        stats: DeckStats.of(thumbs, averages))
+        defence: average_defence(thumbs))
+    end
+
+    def average_defence(thumbs)
+      values = thumbs.filter_map { it&.defence }
+      values.empty? ? 0.0 : values.sum.fdiv(values.size)
     end
 end

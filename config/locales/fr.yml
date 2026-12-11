@@ -5292,11 +5292,8 @@ fr:
         other: "%{count} points à retirer"
       no_deck: "Il faut 8 jeux différents avec des valeurs de duel, pour un coût de %{budget} au plus, afin de composer un deck."
       stats:
-        hit: "Chance de toucher"
-        damage: "Dégâts moyens"
-        dodge: "Chance d'esquiver"
         defence: "Défense"
-      stats_spoken: ", chance de toucher %{hit}, dégâts moyens %{damage}, chance d'esquiver %{dodge}, défense %{defence}"
+      stats_spoken: ", défense %{defence}"
     history:
       heading: "Derniers duels"
       spoken:

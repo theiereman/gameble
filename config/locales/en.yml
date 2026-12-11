@@ -2194,11 +2194,8 @@ en:
         other: "%{count} to complete"
       no_deck: You need 8 different games with duel values, within a cost of %{budget}, to build a deck.
       stats:
-        damage: Average damage
         defence: Defence
-        dodge: Dodge chance
-        hit: Hit chance
-      stats_spoken: ", hit chance %{hit}, average damage %{damage}, dodge chance %{dodge}, defence %{defence}"
+      stats_spoken: ", defence %{defence}"
     history:
       heading: Recent duels
       spoken:

@@ -1,6 +1,6 @@
 <%# locals: (row:) %>
 <% slots = Game::DeckLimits.required %>
-<% stats = deck_row_stats(row.stats) %>
+<% defence = number_with_precision(row.defence, precision: 1) %>
 <%= link_to deck_path(token: row.token), class: class_names("deck-row", "deck-row--incomplete": !row.complete?, "deck-row--over": row.over_budget) do %>
   <span class="deck-row__info">
     <span class="deck-row__head">
@@ -17,11 +17,9 @@
       <span class="deck-row__note" aria-hidden="true"><%= row.complete? ? t("duels.decks.made_by_game") : t("duels.decks.incomplete", count: row.count, total: slots) %></span>
     <% end %>
     <span class="deck-row__stats" aria-hidden="true">
-      <% stats.each do |stat, value| %>
-        <span class="deck-row__stat"><span><%= t("duels.decks.stats.#{stat}") %></span><b class="deck-row__stat-value"><%= value %></b></span>
-      <% end %>
+      <span class="deck-row__stat"><span><%= t("duels.decks.stats.defence") %></span><b class="deck-row__stat-value"><%= defence %></b></span>
     </span>
-    <span class="visually-hidden"><%= t("duels.decks.stats_spoken", **stats) %></span>
+    <span class="visually-hidden"><%= t("duels.decks.stats_spoken", defence:) %></span>
   </span>
   <span class="deck-row__covers" aria-hidden="true">
     <% row.thumbs.each do |thumb| %>

@@ -90,11 +90,6 @@ module DuelsHelper
     sizes.flat_map { |kind, size| [ kind ] * size }
   end
 
-  def deck_row_stats(stats)
-    { hit: number_to_percentage(stats.hit * 100, precision: 0), damage: number_with_precision(stats.damage, precision: 1),
-      dodge: number_to_percentage(stats.dodge * 100, precision: 0), defence: number_with_precision(stats.defence, precision: 1) }
-  end
-
   def duel_result_line_spoken(row)
     t("duels.board.result_spoken.#{row.outcome}", name: duel_plain_name(row.opponent), score: row.score, other_score: row.other_score)
   end

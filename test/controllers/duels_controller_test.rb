@@ -68,9 +68,9 @@ class DuelsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "72 / 85 crédits", rows.first.at_css(".deck-row__cost[aria-hidden=true]").text
     assert_equal "72 / 85", rows.first.at_css(".deck-row__credits").text
     assert_equal "Créé par le jeu", rows.first.at_css(".deck-row__note[aria-hidden=true]").text.strip
-    assert_equal [ "Chance de toucher", "Dégâts moyens", "Chance d'esquiver", "Défense" ],
+    assert_equal [ "Défense" ],
       rows.first.css(".deck-row__stats[aria-hidden=true] .deck-row__stat > span").map(&:text)
-    assert_match(/\A, chance de toucher \d+\u00A0%, dégâts moyens \d+,\d, chance d'esquiver \d+\u00A0%, défense \d+,\d\z/,
+    assert_match(/\A, défense \d+,\d\z/,
       rows.first.at_css(".deck-row__info > .visually-hidden").text)
     assert_not rows.first.classes.include?("deck-row--incomplete")
     assert_equal 8, rows.first.css(".deck-row__cover[data-rarity]").size
