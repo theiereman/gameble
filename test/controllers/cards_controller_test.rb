@@ -524,6 +524,7 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
 
   test "the card detail with its share sheet the browser tests are mounted on" do
     travel_to Time.utc(2026, 6, 1, 12)
+    Game::FirstDiscovery.update_all(discovered_at: 2.weeks.ago)
     sign_in(accounts_players(:player))
     hold(accounts_players(:player), catalog_card_seasons(:portal_one).id, 1)
 
