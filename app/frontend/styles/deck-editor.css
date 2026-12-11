@@ -348,3 +348,16 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* The sort lives in the reloaded list, the filters outside it: on a wide screen it is lifted onto their row. */
+@media (min-width: 720px) {
+  .deck-collection {
+    position: relative;
+  }
+
+  .deck-collection__head .sort {
+    position: absolute;
+    top: 0;
+    right: 0;
+  }
+}
