@@ -4,6 +4,7 @@ import revealHtml from "../../../test/frontend_fixtures/lanes_board_reveal.html?
 import { forgetDraft } from "../lib/duel_lanes"
 import { forgetWatched, planStage, type Step } from "../lib/duel_lanes_stage"
 import { serverTemplate } from "../lib/server_html"
+import { fakeCanvas } from "../test/fake_canvas"
 import { fakeFetch } from "../test/fake_fetch"
 import { useFakeTimers } from "../test/fake_timers"
 import { mount, stopMounted } from "../test/mount"
@@ -50,6 +51,7 @@ const until = async (time: number) => {
 }
 
 let calls: Request[] = []
+let canvas: ReturnType<typeof fakeCanvas>
 
 const start = async (html = revealHtml) => {
   await mount(html, { "duel-lanes": DuelLanesController })
@@ -60,10 +62,12 @@ beforeEach(() => {
   forgetWatched("TOKEN")
   elapsed = 0
   useFakeTimers()
+  canvas = fakeCanvas()
   calls = fakeFetch({ "POST /en/duels/TOKEN/seen": { status: 204 } }).calls
 })
 afterEach(() => {
   stopMounted()
+  vi.restoreAllMocks()
   delete document.documentElement.dataset.motion
 })
 
@@ -128,6 +132,23 @@ describe("a revealed turn on the server markup", () => {
     expect(hand().some((button) => button.hasAttribute("aria-disabled"))).toBe(false)
   })
 
+  it("throws squares at the impact, leaves three afterimages a card and flies a spark with its trail", async () => {
+    const at = timeline(false)
+    await start()
+    const images = () => all(".lanes-stage__layer .lanes-stage__ghost:not([hidden])")
+
+    await until(at("dash", 0))
+    expect(images()).toHaveLength(3 * staged("[data-lane='1'] .lanes-card").length)
+
+    await until(at("hit", 0) + 80)
+    expect(images()).toHaveLength(0)
+    expect(one(".lanes-stage__sparks").hidden).toBe(false)
+    expect(canvas.fillRect).toHaveBeenCalled()
+
+    await until(at("spark", 0))
+    expect(all(".lanes-stage__spark--mine").map((square) => square.hidden)).toEqual([false, false, false])
+  })
+
   it("keeps the other hand of the turn and hides its journal line until the cards are drawn", async () => {
     const at = timeline(false)
     await start()
@@ -184,6 +205,7 @@ describe("a revealed turn on the server markup", () => {
 
     await until(at("end"))
     expect(animate).not.toHaveBeenCalled()
+    expect(canvas.fillRect).not.toHaveBeenCalled()
     expect(scores()).toEqual(["1", "14"])
     expect(one(".lanes-board__table").hidden).toBe(false)
     expect(calls).toHaveLength(1)
@@ -218,7 +240,7 @@ describe("a revealed turn on the server markup", () => {
     await until(20_000)
 
     expect(left.hasAttribute("data-staging")).toBe(false)
-    expect(left.querySelector(".lanes-board__table--staged, .lanes-stage__flash")).toBeNull()
+    expect(left.querySelector(".lanes-board__table--staged, .lanes-stage__layer")).toBeNull()
     expect(left.querySelector<HTMLElement>(".lanes-board__table")!.hidden).toBe(false)
     expect(Array.from(left.querySelectorAll(".lanes-score__value"), (value) => value.textContent)).toEqual(["1", "14"])
     expect(calls).toHaveLength(0)

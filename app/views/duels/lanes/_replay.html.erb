@@ -13,7 +13,12 @@
       <%= render "duels/lanes/replay_lane", board:, lane:, name: %>
     <% end %>
   </div>
-  <span class="lanes-stage__flash" aria-hidden="true" hidden></span>
-  <span class="lanes-stage__spark lanes-stage__spark--mine" aria-hidden="true" hidden></span>
-  <span class="lanes-stage__spark lanes-stage__spark--theirs" aria-hidden="true" hidden></span>
+  <div class="lanes-stage__layer" aria-hidden="true">
+    <span class="lanes-stage__flash" hidden></span>
+    <% %w[mine theirs].each do |side| %>
+      <% 3.times do |index| %><%= tag.span class: class_names("lanes-stage__spark", "lanes-stage__spark--#{side}", "lanes-stage__spark--trail": index.positive?), hidden: true %><% end %>
+    <% end %>
+    <span class="lanes-stage__ghost" hidden></span>
+    <canvas class="lanes-stage__sparks" hidden></canvas>
+  </div>
 <% end %>

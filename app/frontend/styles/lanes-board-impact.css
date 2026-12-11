@@ -37,6 +37,15 @@
   inset: 0;
   z-index: 4;
   background: var(--color-text-max);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Everything a turn draws over the page, in viewport coordinates. */
+.lanes-stage__layer {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
   pointer-events: none;
 }
 
@@ -45,12 +54,24 @@
   inset: 0;
   z-index: 50;
   background: var(--color-text-max);
-  opacity: 0.3;
+  opacity: 0;
   pointer-events: none;
 }
 
-.lanes-stage__flash.is-heavy {
-  opacity: 0.5;
+.lanes-stage__sparks {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 51;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.lanes-stage__ghost {
+  position: absolute;
+  box-sizing: border-box;
+  border: 4px solid var(--color-text-max);
 }
 
 /* Four corner brackets standing outside the struck lane. */
@@ -73,8 +94,7 @@
   pointer-events: none;
 }
 
-.lanes-lane__ring,
-.lanes-lane__dust {
+.lanes-lane__ring {
   position: absolute;
   top: 50%;
   left: 50%;
@@ -94,23 +114,11 @@
   border-color: var(--color-muted);
 }
 
-.lanes-lane__dust {
-  width: 4px;
-  height: 4px;
-  background: var(--color-muted);
-  box-shadow:
-    -32px 8px var(--color-muted),
-    -18px -10px var(--color-muted),
-    20px 12px var(--color-muted),
-    34px -6px var(--color-muted),
-    6px -16px var(--color-muted);
-}
-
 .lanes-stage__spark {
-  position: fixed;
+  position: absolute;
   top: -5px;
   left: -5px;
-  z-index: 50;
+  z-index: 1;
   width: 10px;
   height: 10px;
   box-shadow: 0 0 0 2px var(--color-outline);
@@ -123,6 +131,14 @@
 
 .lanes-stage__spark--theirs {
   background: var(--color-lanes-theirs);
+}
+
+.lanes-stage__spark--trail {
+  top: -3px;
+  left: -3px;
+  z-index: 0;
+  width: 6px;
+  height: 6px;
 }
 
 .lanes-score__side .lanes-score__pop {
@@ -149,14 +165,15 @@
 
 .lanes-card.is-out .card__canvas {
   filter: grayscale(1) brightness(0.45);
-  transition: filter 250ms steps(2);
+  transition: filter 250ms ease-out;
 }
 
 [hidden].lanes-card__flash,
 [hidden].lanes-stage__flash,
 [hidden].lanes-lane__frame,
 [hidden].lanes-lane__ring,
-[hidden].lanes-lane__dust,
+[hidden].lanes-stage__ghost,
+[hidden].lanes-stage__sparks,
 [hidden].lanes-stage__spark,
 [hidden].lanes-score__pop {
   display: none;

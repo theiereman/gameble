@@ -30,6 +30,7 @@ export const CLOSE_UP_MS = 240
 export const DRAW_MS = 200
 export const SHAKE_MS = 460
 export const FLASH_MS = 160
+export const SCREEN_FLASH_MS = 300
 export const HEAVY_BLOW = 10
 
 export const pace = (amount: number): number => Math.max(12, Math.min(40, Math.round(400 / amount)))

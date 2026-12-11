@@ -1211,7 +1211,6 @@
   </div>
   <span class="lanes-lane__frame" aria-hidden="true" hidden=""></span>
   <span class="lanes-lane__ring" aria-hidden="true" hidden=""></span>
-  <span class="lanes-lane__dust" aria-hidden="true" hidden=""></span>
       <span class="lanes-score__pop" data-side="mine" aria-hidden="true" hidden="">+4</span>
 </div>
       <div class="lanes-lane" role="group" aria-label="Centre lane: you plus 10, Hugo 0 this turn" data-lane="2" data-after-label="Centre lane: you plus 10, Hugo 0 this turn" data-mine-dealt="10" data-theirs-dealt="0">
@@ -1260,7 +1259,6 @@
   </div>
   <span class="lanes-lane__frame" aria-hidden="true" hidden=""></span>
   <span class="lanes-lane__ring" aria-hidden="true" hidden=""></span>
-  <span class="lanes-lane__dust" aria-hidden="true" hidden=""></span>
       <span class="lanes-score__pop" data-side="mine" aria-hidden="true" hidden="">+10</span>
 </div>
       <div class="lanes-lane" role="group" aria-label="Right lane: you 0, Hugo 0 this turn" data-lane="3" data-after-label="Right lane: you 0, Hugo plus 1 this turn" data-mine-dealt="0" data-theirs-dealt="1">
@@ -1309,12 +1307,15 @@
   </div>
   <span class="lanes-lane__frame" aria-hidden="true" hidden=""></span>
   <span class="lanes-lane__ring" aria-hidden="true" hidden=""></span>
-  <span class="lanes-lane__dust" aria-hidden="true" hidden=""></span>
       <span class="lanes-score__pop" data-side="theirs" aria-hidden="true" hidden="">+1</span>
 </div>
   </div>
-  <span class="lanes-stage__flash" aria-hidden="true" hidden=""></span>
-  <span class="lanes-stage__spark lanes-stage__spark--mine" aria-hidden="true" hidden=""></span>
-  <span class="lanes-stage__spark lanes-stage__spark--theirs" aria-hidden="true" hidden=""></span>
+  <div class="lanes-stage__layer" aria-hidden="true">
+    <span class="lanes-stage__flash" hidden=""></span>
+      <span class="lanes-stage__spark lanes-stage__spark--mine" hidden="hidden"></span><span class="lanes-stage__spark lanes-stage__spark--mine lanes-stage__spark--trail" hidden="hidden"></span><span class="lanes-stage__spark lanes-stage__spark--mine lanes-stage__spark--trail" hidden="hidden"></span>
+      <span class="lanes-stage__spark lanes-stage__spark--theirs" hidden="hidden"></span><span class="lanes-stage__spark lanes-stage__spark--theirs lanes-stage__spark--trail" hidden="hidden"></span><span class="lanes-stage__spark lanes-stage__spark--theirs lanes-stage__spark--trail" hidden="hidden"></span>
+    <span class="lanes-stage__ghost" hidden=""></span>
+    <canvas class="lanes-stage__sparks" hidden=""></canvas>
+  </div>
 </template>
 </div>

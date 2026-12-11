@@ -1,7 +1,9 @@
 import { litSegments } from "./duel_lanes"
 import { placeSide } from "./duel_lanes_board"
+import { particlesOn, type Particles } from "./duel_lanes_particles"
 import { markWatched, planStage, unwatched, type StageSide, type StageTurn, type Step } from "./duel_lanes_stage"
 import * as effect from "./duel_lanes_stage_effects"
+import * as strike from "./duel_lanes_stage_strike"
 import { motionReduced } from "./motion"
 import { postForm } from "./request"
 import { cloneContent } from "./templates"
@@ -9,6 +11,16 @@ import { cloneContent } from "./templates"
 export type Staging = { done: Promise<void>; abort: () => void }
 
 const SIDES: StageSide[] = ["mine", "theirs"]
+
+const POP_MS = 640
+const POP: Keyframe[] = [
+  { scale: ".4", translate: "0 0", opacity: 0, easing: "ease-out" },
+  { scale: "1.6", translate: "0 0", opacity: 1, offset: 0.12, easing: "ease-in-out" },
+  { scale: ".92", translate: "0 0", opacity: 1, offset: 0.24, easing: "ease-in-out" },
+  { scale: "1", translate: "0 0", opacity: 1, offset: 0.4, easing: "ease-out" },
+  { scale: "1", translate: "0 -16px", opacity: 1, offset: 0.75, easing: "ease-in" },
+  { scale: "1", translate: "0 -26px", opacity: 0 },
+]
 
 function stageTurnOf(replay: DocumentFragment, drawn: number): StageTurn {
   const cards = (root: ParentNode, selector: string) => effect.all(root, selector).length
@@ -33,6 +45,7 @@ class Run {
   private undo: Array<() => void> = []
   private readonly effects: effect.Effects
   private readonly score = { mine: 0, theirs: 0 }
+  private particles: Particles | null = null
 
   constructor(
     private readonly root: HTMLElement,
@@ -47,6 +60,9 @@ class Run {
         const animation = element.animate(frames, options)
         this.animations.push(animation)
         return animation
+      },
+      burst: (at, burst) => {
+        if (!this.effects.reduced) this.particles?.burst(at, burst)
       },
     }
   }
@@ -148,14 +164,20 @@ class Run {
     const part = (selector: string) => content.querySelector<HTMLElement>(selector)!
     const table = part(".lanes-board__table--staged")
     const label = part(".lanes-board__turn")
+    const layer = part(".lanes-stage__layer")
     const flash = part(".lanes-stage__flash")
-    const sparks = { mine: part(".lanes-stage__spark--mine"), theirs: part(".lanes-stage__spark--theirs") }
+    const sparks = {
+      mine: effect.all(layer, ".lanes-stage__spark--mine"),
+      theirs: effect.all(layer, ".lanes-stage__spark--theirs"),
+    }
+    const particles = particlesOn(layer.querySelector("canvas")!)
+    this.particles = particles
     const hand = this.stageOpponentHand(content)
-    const mounted = [hand, table, label, flash, sparks.mine, sparks.theirs]
+    const mounted = [hand, table, label, layer]
     this.one(".lanes-player__pile")!.textContent = part(".lanes-player__pile").textContent
     this.one(".lanes-board__table")!.after(table)
     this.one(".lanes-board__header")!.append(label)
-    this.root.append(flash, sparks.mine, sparks.theirs)
+    this.root.append(layer)
     for (const side of effect.all(table, ".lanes-lane__side")) placeSide(Array.from(side.children) as HTMLElement[])
     if (!this.effects.reduced)
       effect.all(table, "[data-side=theirs][data-placed]").forEach((card) => (card.dataset.pending = ""))
@@ -167,11 +189,12 @@ class Run {
     this.score.theirs = Number(replay.dataset.theirsScore)
     this.paintScore()
     const unmount = () => {
+      particles.clear()
       mounted.forEach((element) => element.remove())
       effect.all(this.root, ".lanes-score__side .lanes-score__pop").forEach((pop) => pop.remove())
     }
     this.undo.unshift(unmount)
-    return { hand, table, flash, sparks, unmount }
+    return { hand, table, layer, flash, sparks, unmount }
   }
 
   private play(position: number, finished: () => void): void {
@@ -180,7 +203,7 @@ class Run {
     const stage = this.mount(replay)
     const next = this.replays[position + 1]
     const field = this.one(".lanes-board__field")!
-    const charge = effect.charger(this.effects)
+    const charge = strike.charger(this.effects, stage.layer)
     const lane = (number: number) => stage.table.querySelector<HTMLElement>(`[data-lane="${number}"]`)!
     const dropping = () => effect.all(stage.table, "[data-side=theirs][data-placed]")
     const run = (step: Step): void => {
@@ -194,9 +217,9 @@ class Run {
         case "figures":
           return this.figures(stage.table)
         case "frame":
-          return effect.frame(this.effects, lane(step.lane))
+          return strike.frame(this.effects, lane(step.lane))
         case "unframe":
-          return void (lane(step.lane).querySelector<HTMLElement>(".lanes-lane__frame")!.hidden = true)
+          return strike.unframe(this.effects, lane(step.lane))
         case "windup":
           return charge.windup(lane(step.lane))
         case "dash":
@@ -204,16 +227,16 @@ class Run {
         case "back":
           return charge.back(lane(step.lane))
         case "hit":
-          return effect.hit(this.effects, lane(step.lane), field, stage.flash, step)
+          return strike.hit(this.effects, lane(step.lane), field, stage.flash, step)
         case "spark": {
           const end = this.one(`.lanes-score__half--${step.side}`)!
           const strip = lane(step.lane).querySelector("[data-stage-after]")!
-          return effect.spark(this.effects, stage.sparks[step.side], strip, end)
+          return strike.spark(this.effects, stage.sparks[step.side], strip, end)
         }
         case "score":
           return this.count(lane(step.lane), step.side, step.amount, step.pace)
         case "wear":
-          return effect.wear(stage.table)
+          return effect.wear(this.effects, stage.table)
         case "leave":
           return effect.leave(this.effects, stage.table)
         case "draw": {
@@ -251,16 +274,14 @@ class Run {
     const pop = words.cloneNode(true) as HTMLElement
     pop.hidden = false
     holder.append(pop)
-    this.effects.animate(pop, [{ scale: "1.6" }, { scale: "1" }], { duration: 120, easing: "steps(2)" })
+    this.effects.animate(pop, POP, { duration: POP_MS, fill: "forwards" })
     const add = (points: number) => {
       this.score[side] += points
       this.paintScore()
     }
     if (pace === 0) return add(amount)
-    this.effects.animate(this.one(".lanes-score__track")!, [{ scale: "1 1.8" }, { scale: "1 1" }], {
-      duration: 200,
-      easing: "steps(2)",
-    })
+    const end = this.one(`.lanes-score__half--${side}`)!
+    strike.strikeBar(this.effects, this.one(".lanes-score__track")!, end, this.one(".lanes-board__field")!, side)
     for (let point = 1; point <= amount; point++) this.effects.later(point * pace, () => add(1))
   }
 
@@ -274,7 +295,10 @@ class Run {
         .forEach((segment, index) => {
           const on = index < halves[side]
           if (on && !segment.classList.contains("is-lit"))
-            this.effects.animate(segment, [{ background: "var(--color-text-max)" }, {}], { duration: 80 })
+            this.effects.animate(segment, [{ filter: "saturate(0) brightness(3)" }, { filter: "none" }], {
+              duration: 120,
+              easing: "ease-out",
+            })
           segment.classList.toggle("is-lit", on)
         })
     }

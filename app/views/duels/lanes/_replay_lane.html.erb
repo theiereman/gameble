@@ -19,7 +19,6 @@
   </div>
   <span class="lanes-lane__frame" aria-hidden="true" hidden></span>
   <span class="lanes-lane__ring" aria-hidden="true" hidden></span>
-  <span class="lanes-lane__dust" aria-hidden="true" hidden></span>
   <% { mine: lane.mine_dealt, theirs: lane.theirs_dealt }.each do |side, dealt| %>
     <% if dealt.positive? %>
       <span class="lanes-score__pop" data-side="<%= side %>" aria-hidden="true" hidden><%= board.signed(dealt) %></span>

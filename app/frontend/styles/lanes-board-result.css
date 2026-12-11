@@ -51,7 +51,6 @@
 }
 
 .lanes-result__scores {
-  position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
@@ -118,10 +117,6 @@
 .lanes-pot {
   width: 100%;
   max-width: var(--page-width-reading);
-}
-
-.lanes-pot {
-  position: relative;
 }
 
 .lanes-pot--won {
@@ -212,35 +207,4 @@
   .lanes-result__after {
     grid-column: 3;
   }
-}
-
-/* ---- The burst of pixel squares: lime and white for a win, gold for its pot ---- */
-
-.lanes-burst {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  z-index: 6;
-  pointer-events: none;
-}
-
-.lanes-burst[hidden] {
-  display: none;
-}
-
-.lanes-burst__square {
-  position: absolute;
-  top: -4px;
-  left: -4px;
-  width: 8px;
-  height: 8px;
-  background: var(--color-lanes-mine);
-}
-
-.lanes-burst__square:nth-child(even) {
-  background: var(--color-text-max);
-}
-
-.lanes-burst--pot .lanes-burst__square {
-  background: var(--color-gold);
 }

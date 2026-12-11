@@ -346,7 +346,7 @@ class LanesDuelPagesTest < ActionDispatch::IntegrationTest
     assert_equal [ theirs, mine ], final_scores
     assert_select ".lanes-result__widest", 0
     assert_select "#lanes-result-heading [aria-hidden]", "Loss against Lea"
-    assert_select ".lanes-result .duel-capsule, .lanes-result .duel-capsule-spent, [data-result-flash], [data-result-burst]", 0
+    assert_select ".lanes-result .duel-capsule, .lanes-result .duel-capsule-spent, [data-result-flash], [data-result-sparks]", 0
 
     get duel_path(token: duel.token, locale: :fr)
     assert_select "#lanes-result-heading [aria-hidden]", "Défaite contre Lea"
@@ -406,7 +406,7 @@ class LanesDuelPagesTest < ActionDispatch::IntegrationTest
     open_board(@lea, duel)
     assert_select ".lanes-pot--won h3", "POT WON"
     assert_select ".lanes-pot--won .card--s", 1
-    assert_select ".lanes-pot--won [data-result-burst]", 1
+    assert_select ".lanes-result [data-result-sparks]", 1
 
     open_board(@hugo, duel)
     assert_select ".lanes-pot--lost h3", "Stake lost"

@@ -24,7 +24,6 @@
       <span class="lanes-result__who"><%= name %></span>
       <span class="lanes-result__figure"><%= result.opponent_score %></span>
     </p>
-    <% if result.won? %><%= render "duels/lanes/burst" %><% end %>
   </div>
   <%= render "duels/lanes/widest_margin", result: %>
   <div class="lanes-result__bar" aria-hidden="true">
@@ -56,5 +55,8 @@
     </ol>
   <% end %>
   <%= render "duels/feedback_link" %>
-  <% if result.won? %><span class="lanes-stage__flash" data-result-flash aria-hidden="true" hidden></span><% end %>
+  <% if result.won? %>
+    <span class="lanes-stage__flash" data-result-flash aria-hidden="true" hidden></span>
+    <canvas class="lanes-stage__sparks" data-result-sparks aria-hidden="true" hidden></canvas>
+  <% end %>
 <% end %>
