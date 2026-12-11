@@ -2003,7 +2003,6 @@ en:
         place_empty_optional: Empty place, optional
         dock_card: "%{card} · cost %{cost} · %{outcome}"
         dock_total: cost %{total} of %{budget}
-        cost_after: "Cost %{total}"
         entry: "%{card}, %{season}, cost %{cost}"
         replace_named: "Replace %{old} with %{card}, cost %{total} of %{budget}"
         too_expensive: Too expensive

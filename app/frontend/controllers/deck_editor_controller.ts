@@ -15,7 +15,7 @@ import {
   type Formation,
   type Rules,
 } from "../lib/deck_editor"
-import { entryName, outcomeWords } from "../lib/deck_words"
+import { entryName } from "../lib/deck_words"
 import { creditsFor, followCredits, keepsSelection } from "../lib/deck_filters"
 import { DeckSheet } from "../lib/deck_sheet"
 import { DeckSortable } from "../lib/deck_sortable"
@@ -342,18 +342,6 @@ export default class extends Controller<HTMLElement> {
     const label = card ? t(strings.placeFilled ?? "", { card: card.title, cost: card.cost }) : (empty ?? "")
     writeAttribute(button, "aria-label", label)
     writeAttribute(button, "aria-pressed", String(this.chosenPlace() === index))
-    this.renderOutcome(place, index, card)
-  }
-
-  // What the offered card would do from this place: the cost the deck would have, or the reason it cannot.
-  private renderOutcome(place: HTMLElement, index: number, held: Card | null): void {
-    const candidate = this.candidate()
-    const replacing = held ? index : null
-    const code = candidate && refusal(this.formation, candidate, this.rulesValue, replacing)
-    const outcome = place.querySelector(".deck-place__outcome")
-    writeData(place, "refusal", code || null)
-    if (!candidate || (held && candidate.ref === held.ref)) return writeText(outcome, "")
-    writeText(outcome, outcomeWords(this.stringsValue, this.formation, this.rulesValue, candidate, replacing))
   }
 
   private renderSelection(): void {

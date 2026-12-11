@@ -4971,7 +4971,6 @@ fr:
         place_empty_optional: "Place vide, facultative"
         dock_card: "%{card} · coût %{cost} · %{outcome}"
         dock_total: "coût %{total} sur %{budget}"
-        cost_after: "Coût %{total}"
         entry: "%{card}, %{season}, coût %{cost}"
         replace_named: "Remplacer %{old} par %{card}, coût %{total} sur %{budget}"
         too_expensive: "Trop cher"

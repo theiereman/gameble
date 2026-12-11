@@ -1,5 +1,4 @@
-import { refusalWords } from "./deck_dock"
-import { costAfter, refusal, type Card, type Formation, type Rules } from "./deck_editor"
+import { costAfter, type Card, type Formation, type Rules } from "./deck_editor"
 import { t } from "./i18n"
 
 type Strings = Record<string, string>
@@ -22,18 +21,4 @@ export function entryName(
     total: costAfter(formation, card, replacing),
     budget: rules.budget,
   })
-}
-
-// What the offered card would do from a place: the cost the deck would have, or the reason it cannot.
-export function outcomeWords(
-  strings: Strings,
-  formation: Formation,
-  rules: Rules,
-  card: Card,
-  replacing: number | null,
-): string {
-  const code = refusal(formation, card, rules, replacing)
-  return code
-    ? refusalWords(code, strings)
-    : t(strings.costAfter ?? "", { total: costAfter(formation, card, replacing) })
 }
