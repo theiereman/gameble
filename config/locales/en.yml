@@ -2028,7 +2028,6 @@ en:
       hole: 'Leaves a gap in: %{decks}'
       hole_words: 'leaves a gap in: %{decks}'
   duel_stats:
-    dated: Values of %{date}
     directions:
       circulation:
         high: Most widespread
@@ -2045,27 +2044,13 @@ en:
       release:
         high: Newest
         low: Oldest
-    heading: Duel
-    names:
-      circulation: Circulation
-      discovery: Discovery
-      popularity: Popularity
-      rating: Rating
-      release: Release
     no_value: No value
-    rarities:
-      common: Common
-      epic: Epic
-      legendary: Legendary
-      rare: Rare
-      uncommon: Uncommon
     short:
       circulation: Circ.
       discovery: Disc.
       popularity: Pop.
       rating: Rating
       release: Release
-    trump: Trump
     values:
       circulation:
         one: "%{number} player"
@@ -2074,22 +2059,6 @@ en:
         one: "%{number} review"
         other: "%{number} reviews"
       rating: "%{percent} positive"
-    words:
-      circulation:
-        high: More widespread than %{percent} of %{rarity} cards
-        low: Harder to find than %{percent} of %{rarity} cards
-      discovery:
-        high: Discovered before %{percent} of cards
-        low: Discovered after %{percent} of cards
-      popularity:
-        high: More popular than %{percent} of cards
-        low: More obscure than %{percent} of cards
-      rating:
-        high: Better rated than %{percent} of cards
-        low: Worse rated than %{percent} of cards
-      release:
-        high: Newer than %{percent} of cards
-        low: Older than %{percent} of cards
   duels:
   duels:
     agenda:
@@ -2119,19 +2088,15 @@ en:
     feedback: Send feedback
     board:
       forfeit:
-        button: "Give up the duel"
         by_them: "%{name} gave up the duel."
         by_you: "You gave up the duel."
-        confirm: "Give up this duel? Your opponent wins it."
       see_rounds: "See the rounds"
       verdict:
         draw: "DRAW"
         loss: "DEFEAT"
         win: "VICTORY!"
       versus_html: "vs %{name}"
-      answer: Answer with this card
       automatic: Move played automatically
-      call: Call
       capsule:
         already_won_today: Duel capsule already won today.
         granted: DUEL CAPSULE WON
@@ -2140,44 +2105,17 @@ en:
       decided_on_value: decided on the exact value
       directions_lowercase: false
       ended: This challenge has ended.
-      hint:
-        answer: "Play one of your cards. You do not know which stat it will be judged on."
-        call: "Pick a card, then press the side of the stat you call. Your friend will not see the stat."
-      margin: margin
-      margin_spoken:
-        even: "%{points}"
-        minus: "minus %{points}"
-        plus: "plus %{points}"
-      next: Next
       outcome:
         drawn: Draw
         lost: Lost
         won: Won
-      played: Played
       result_margin: ", decided on the margin of %{margin} percentile points"
       result_spoken:
         draw: "Draw with %{name}, %{score} to %{other_score}"
         loss: "Loss against %{name}, %{score} to %{other_score}"
         win: "Win against %{name}, %{score} to %{other_score}"
-      reveal:
-        drawn: "Round %{number} drawn: %{card}, %{value}, against %{other_card}, %{other_value}, %{direction}. %{score} to %{other_score}."
-        lost: "Round %{number} lost: %{card}, %{value}, against %{other_card}, %{other_value}, %{direction}. %{score} to %{other_score}."
-        won: "Round %{number} won: %{card}, %{value}, against %{other_card}, %{other_value}, %{direction}. %{score} to %{other_score}."
       round: "Round %{number} / 10"
-      select: "Select"
       round_line: "Round %{number}, %{name} calls %{direction}: %{card}, against %{other_card}. %{outcome}."
-      sending: Sending…
-      slot:
-        answer: Answer
-        call: Call
-      stage:
-        played: Played
-        to_play: To play
-      table: Table
-      previous: "Previous round"
-      turn:
-        answer: Your answer
-        call: Your call
     challenge:
       card_stats: "ATK %{attack} · DEF %{defence}"
       button: Challenge a friend
@@ -2675,7 +2613,6 @@ en:
       too_many_decks: 'Five decks at most: delete one to make another.'
       deck_name_required: Name the deck.
       deck_name_too_long: 24 characters at most.
-      deck_name_taken: You already have a deck with this name.
       deck_not_found: This deck cannot be found.
       not_yet_ranked: This card has no duel values yet.
       game_already_in_deck: This game is already in the deck.
@@ -2720,7 +2657,6 @@ en:
       invalid_days: A deferred duel allows 1, 2 or 3 days per turn.
       friend_busy: This friend is already in a duel or has a challenge waiting.
       friend_removed: That player is no longer in the game.
-      friend_unavailable: This friend is not online right now.
       friend_unreachable: This friend cannot receive a challenge right now.
       already_in_duel: You already have a duel or a challenge waiting.
       challenge_over: This challenge is over.
@@ -2728,17 +2664,14 @@ en:
       in_duel: This trade is waiting on a duel. It reopens if the duel does not start.
       open_request: Both sides of a trade need cards to play it as a duel.
       duel_played: 'This trade was already played as a duel: it cannot be played a second time.'
-      deck_not_ready: "A draft cannot play: it needs at least 8 cards."
       not_your_move: This move is no longer yours to play.
       not_due: This move still has time.
-      stat_already_called: You have already called this stat.
       card_not_in_hand: This card is not in play.
       turn_over: This turn is over.
       no_card: You still have room for a card.
       too_many_cards: Three cards a turn.
       lane_full: This lane is full.
       over_turn_budget: These cards cost more than the budget of this turn.
-      duel_in_progress: You already have a duel in progress.
       own_duels_closed: Your duels are closed while your profile is private.
       friend_duels_closed: Duels closed while this profile is private.
       deck_incomplete: You need a deck of at least 8 cards with attack and defence.
@@ -2746,7 +2679,6 @@ en:
       duel_over: This duel is over.
       superseded: This duel was played under rules that no longer apply.
       duel_not_found: That duel could not be found.
-      invalid_move: That move could not be read. Reload the page.
       not_allowed: That is not yours to do in this trade.
       not_found: That invitation is no longer there.
       not_friends: You can only trade with a friend.
@@ -2785,7 +2717,6 @@ en:
       unknown_code: No player has that code.
       unknown_direction: Unknown direction.
       unknown_reaction: That reaction does not exist.
-      unknown_reason: The duel stats know no such reason to be computed.
       unknown_season: You did not earn this card back in that season.
       unknown_theme: That menu theme does not exist.
       unknown_player: This invitation link is not valid.

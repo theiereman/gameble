@@ -20,12 +20,7 @@ const THEMED_TOKENS = [
   "--color-input",
 ]
 
-const OTHER_TOKENS_OF_A_THEMED_COLOUR = [
-  "--color-chart-destroyed",
-  "--color-duel-hit",
-  "--color-rarity-rare",
-  "--color-rarity-rare-lo",
-]
+const OTHER_TOKENS_OF_A_THEMED_COLOUR = ["--color-chart-destroyed", "--color-rarity-rare", "--color-rarity-rare-lo"]
 
 const SHEETS_THAT_SET_THE_TOKENS = ["styles/tokens.css", "styles/menu-themes.css"]
 

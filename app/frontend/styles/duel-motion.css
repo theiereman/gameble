@@ -27,7 +27,7 @@ html[data-motion="reduced"] .duel {
   }
 }
 
-/* Once the reveal is gone the round settles into the history, card after card. */
+/* The rounds of a finished duel settle in, card after card. */
 .duel-past__card {
   animation: duel-rise calc(320ms * var(--motion)) ease-out both;
 }

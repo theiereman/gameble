@@ -4995,16 +4995,7 @@ fr:
       hole: "Laisse un trou dans : %{decks}"
       hole_words: "laisse un trou dans : %{decks}"
   duel_stats:
-    heading: "Duel"
-    trump: "Atout"
-    dated: "Valeurs du %{date}"
     no_value: "Aucune valeur"
-    names:
-      popularity: "Popularité"
-      rating: "Note"
-      release: "Sortie"
-      discovery: "Découverte"
-      circulation: "Circulation"
     short:
       popularity: "Pop."
       rating: "Note"
@@ -5027,28 +5018,6 @@ fr:
       circulation:
         high: "La plus répandue"
         low: "La plus introuvable"
-    words:
-      popularity:
-        high: "Plus populaire que %{percent} des cartes"
-        low: "Plus confidentielle que %{percent} des cartes"
-      rating:
-        high: "Mieux notée que %{percent} des cartes"
-        low: "Moins bien notée que %{percent} des cartes"
-      release:
-        high: "Plus récente que %{percent} des cartes"
-        low: "Plus ancienne que %{percent} des cartes"
-      discovery:
-        high: "Découverte avant %{percent} des cartes"
-        low: "Découverte après %{percent} des cartes"
-      circulation:
-        high: "Plus répandue que %{percent} des cartes %{rarity}"
-        low: "Plus introuvable que %{percent} des cartes %{rarity}"
-    rarities:
-      common: "communes"
-      uncommon: "peu communes"
-      rare: "rares"
-      epic: "épiques"
-      legendary: "légendaires"
     values:
       popularity:
         zero: "%{number} avis"
@@ -5440,10 +5409,8 @@ fr:
       title: "Duel"
     board:
       forfeit:
-        button: "Abandonner le duel"
         by_them: "%{name} a abandonné le duel."
         by_you: "Vous avez abandonné le duel."
-        confirm: "Abandonner ce duel ? Votre adversaire le remporte."
       see_rounds: "Voir les manches"
       verdict:
         draw: "ÉGALITÉ"
@@ -5451,44 +5418,15 @@ fr:
         win: "VICTOIRE !"
       versus_html: "contre %{name}"
       round: "Manche %{number} / 10"
-      select: "Sélectionner"
-      margin: "écart"
-      margin_spoken:
-        plus: "plus %{points}"
-        minus: "moins %{points}"
-        even: "%{points}"
-      turn:
-        call: "À vous d'annoncer"
-        answer: "À vous de répondre"
-      call: "Annoncer"
-      sending: "Envoi…"
-      answer: "Répondre avec cette carte"
       capsule:
         granted: "CAPSULE DE DUEL GAGNÉE"
         already_won_today: "Capsule de duel déjà gagnée aujourd'hui."
       card_name: "%{title}, %{year}"
-      table: "Table"
-      previous: "Manche précédente"
-      slot:
-        call: "Annonce"
-        answer: "Réponse"
-      stage:
-        played: "Jouée"
-        to_play: "À jouer"
-      hint:
-        call: "Choisissez une carte, puis appuyez sur le côté de la stat que vous annoncez. Votre adversaire ne verra pas la stat."
-        answer: "Jouez une de vos cartes. Vous ne savez pas sur quelle stat elle sera jugée."
-      played: "Joué"
-      next: "Suivante"
       directions_lowercase: true
       outcome:
         won: "Gagnée"
         lost: "Perdue"
         drawn: "Nulle"
-      reveal:
-        won: "Manche %{number} gagnée : %{card}, %{value}, contre %{other_card}, %{other_value}, %{direction}. %{score} à %{other_score}."
-        lost: "Manche %{number} perdue : %{card}, %{value}, contre %{other_card}, %{other_value}, %{direction}. %{score} à %{other_score}."
-        drawn: "Manche %{number} nulle : %{card}, %{value}, contre %{other_card}, %{other_value}, %{direction}. %{score} à %{other_score}."
       round_line: "Manche %{number}, %{name} annonce %{direction} : %{card}, contre %{other_card}. %{outcome}."
       decided_on_value: "départagée à la valeur exacte"
       automatic: "Coup joué automatiquement"
@@ -5892,7 +5830,6 @@ fr:
       achievement_not_earned: "Vous n'avez pas obtenu ce succès."
       unknown_achievement: "Ce succès n'existe pas."
       unknown_reaction: "Cette réaction n'existe pas."
-      unknown_reason: "Les stats de duel ne connaissent pas ce motif de calcul."
       entry_not_found: "Cette entrée du fil est introuvable."
       player_required: "Connectez-vous avec un compte actif pour faire cela."
       invalid_time: "L'heure envoyée n'a pas pu être lue. Rechargez la page."
@@ -5935,7 +5872,6 @@ fr:
       invalid_days: "Un duel différé laisse 1, 2 ou 3 jours par tour."
       friend_busy: "Cet ami est déjà en duel ou a déjà un défi en attente."
       friend_removed: "Ce joueur a quitté le jeu."
-      friend_unavailable: "Cet ami n'est pas en ligne pour l'instant."
       friend_unreachable: "Cet ami ne peut pas recevoir de défi pour l'instant."
       already_in_duel: "Vous avez déjà un duel ou un défi en attente."
       challenge_over: "Ce défi est terminé."
@@ -5943,17 +5879,14 @@ fr:
       in_duel: "Cet échange attend un duel. Il se rouvre si le duel ne commence pas."
       open_request: "Les deux côtés d'un échange doivent contenir des cartes pour le jouer en duel."
       duel_played: "Cet échange a déjà été joué en duel : il ne peut plus l'être une seconde fois."
-      deck_not_ready: "Un brouillon ne peut pas jouer : il lui faut au moins 8 cartes."
       not_your_move: "Ce coup ne vous revient plus."
       not_due: "Ce coup a encore du temps."
-      stat_already_called: "Vous avez déjà annoncé cette caractéristique."
       card_not_in_hand: "Cette carte n'est pas en jeu."
       turn_over: "Ce tour est terminé."
       no_card: "Vous avez encore de la place pour une carte."
       too_many_cards: "Trois cartes par tour."
       lane_full: "Cette colonne est pleine."
       over_turn_budget: "Ces cartes dépassent le budget de ce tour."
-      duel_in_progress: "Vous avez déjà un duel en cours."
       own_duels_closed: "Vos duels sont fermés tant que votre profil est privé."
       friend_duels_closed: "Duels fermés tant que ce profil est privé."
       deck_incomplete: "Il vous faut un deck d'au moins 8 cartes avec attaque et défense."
@@ -5961,14 +5894,12 @@ fr:
       duel_over: "Ce duel est terminé."
       superseded: "Ce duel a été joué avec des règles qui ne s'appliquent plus."
       duel_not_found: "Ce duel est introuvable."
-      invalid_move: "Ce coup n'a pas pu être lu. Rechargez la page."
       already_sent: "Invitation déjà envoyée."
       not_found: "Cette invitation n'existe plus."
       card_not_owned: "Vous ne possédez pas cette carte."
       too_many_decks: "Cinq decks au plus : supprimez-en un pour en créer un autre."
       deck_name_required: "Donnez un nom au deck."
       deck_name_too_long: "24 caractères au plus."
-      deck_name_taken: "Vous avez déjà un deck de ce nom."
       deck_not_found: "Ce deck est introuvable."
       not_yet_ranked: "Cette carte n'a pas encore de valeurs de duel."
       game_already_in_deck: "Ce jeu est déjà dans le deck."

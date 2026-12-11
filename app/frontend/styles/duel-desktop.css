@@ -1,29 +1,10 @@
-/* ---- The duel screen on a desktop window: it fills the window, the player's deck on the left and the opponent's on
-   the right, each a list, the table and the call between them. The reveal and the result keep the phone column. ---- */
+/* ---- The duel screen on a desktop window: the result and the closing lines keep the phone column. ---- */
 
 @media (min-width: 1180px) {
-  .duel-board {
-    max-width: none;
-  }
-
   .duel-result,
   .duel-board__line {
     width: 100%;
     max-width: var(--space-phone-column-max);
     margin-inline: auto;
-  }
-
-  #duel-my-deck,
-  #duel-their-deck {
-    grid-row: 1 / -1;
-    align-self: stretch;
-  }
-
-  #duel-my-deck {
-    grid-column: 1;
-  }
-
-  #duel-their-deck {
-    grid-column: 4;
   }
 }

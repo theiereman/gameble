@@ -59,7 +59,6 @@
   --color-duel-ground: #081c1b;
   --color-duel-won-ground: #0c1918;
   --color-duel-text: #0ad8d0;
-  --color-duel-hit: #0daba4;
   --color-archives: #0ad8d0;
   --color-on-archives: #09201f;
   --color-capsule-daily: #0ad8d0;
@@ -112,7 +111,6 @@
   --color-duel-ground: #24101f;
   --color-duel-won-ground: #20101c;
   --color-duel-text: #ff91e1;
-  --color-duel-hit: #e450c2;
   --color-archives: #ff91e1;
   --color-on-archives: #291323;
   --color-capsule-daily: #ff91e1;
@@ -165,7 +163,6 @@
   --color-duel-ground: #081e0e;
   --color-duel-won-ground: #0c1a0f;
   --color-duel-text: #0ae26a;
-  --color-duel-hit: #0db253;
   --color-archives: #0ae26a;
   --color-on-archives: #092210;
   --color-capsule-daily: #0ae26a;
@@ -218,7 +215,6 @@
   --color-duel-ground: #251406;
   --color-duel-won-ground: #1f130a;
   --color-duel-text: #ffa556;
-  --color-duel-hit: #d87a09;
   --color-archives: #ffa556;
   --color-on-archives: #291707;
   --color-capsule-daily: #ffa556;
@@ -271,7 +267,6 @@
   --color-duel-ground: #081c1b;
   --color-duel-won-ground: #0c1918;
   --color-duel-text: #0ad8d0;
-  --color-duel-hit: #0daba4;
   --color-archives: #0ad8d0;
   --color-on-archives: #09201f;
   --color-capsule-daily: #0ad8d0;
@@ -324,7 +319,6 @@
   --color-duel-ground: #291010;
   --color-duel-won-ground: #240f0f;
   --color-duel-text: #ff9e9e;
-  --color-duel-hit: #fe485a;
   --color-archives: #ff9e9e;
   --color-on-archives: #2e1213;
   --color-capsule-daily: #ff9e9e;
@@ -377,7 +371,6 @@
   --color-duel-ground: #24101f;
   --color-duel-won-ground: #20101c;
   --color-duel-text: #ff91e1;
-  --color-duel-hit: #e450c2;
   --color-archives: #ff91e1;
   --color-on-archives: #291323;
   --color-capsule-daily: #ff91e1;
@@ -430,7 +423,6 @@
   --color-duel-ground: #1a1429;
   --color-duel-won-ground: #171324;
   --color-duel-text: #c2aeff;
-  --color-duel-hit: #a075fd;
   --color-archives: #c2aeff;
   --color-on-archives: #1d172f;
   --color-capsule-daily: #c2aeff;
@@ -483,7 +475,6 @@
   --color-duel-ground: #24101f;
   --color-duel-won-ground: #20101c;
   --color-duel-text: #ff91e1;
-  --color-duel-hit: #e450c2;
   --color-archives: #ff91e1;
   --color-on-archives: #291323;
   --color-capsule-daily: #ff91e1;
@@ -536,7 +527,6 @@
   --color-duel-ground: #081c1b;
   --color-duel-won-ground: #0c1918;
   --color-duel-text: #0ad8d0;
-  --color-duel-hit: #0daba4;
   --color-archives: #0ad8d0;
   --color-on-archives: #09201f;
   --color-capsule-daily: #0ad8d0;
@@ -589,7 +579,6 @@
   --color-duel-ground: #1a1429;
   --color-duel-won-ground: #171324;
   --color-duel-text: #c2aeff;
-  --color-duel-hit: #a075fd;
   --color-archives: #c2aeff;
   --color-on-archives: #1d172f;
   --color-capsule-daily: #c2aeff;
@@ -642,7 +631,6 @@
   --color-duel-ground: #1c1906;
   --color-duel-won-ground: #18160a;
   --color-duel-text: #fbdf0b;
-  --color-duel-hit: #efd514;
   --color-archives: #fbdf0b;
   --color-on-archives: #201c07;
   --color-capsule-daily: #fbdf0b;
@@ -695,7 +683,6 @@
   --color-duel-ground: #291010;
   --color-duel-won-ground: #240f0f;
   --color-duel-text: #ff9e9e;
-  --color-duel-hit: #fe485a;
   --color-archives: #ff9e9e;
   --color-on-archives: #2e1213;
   --color-capsule-daily: #ff9e9e;
@@ -748,7 +735,6 @@
   --color-duel-ground: #1c1906;
   --color-duel-won-ground: #18160a;
   --color-duel-text: #fbdf0b;
-  --color-duel-hit: #efd514;
   --color-archives: #fbdf0b;
   --color-on-archives: #201c07;
   --color-capsule-daily: #fbdf0b;
@@ -801,7 +787,6 @@
   --color-duel-ground: #1c1906;
   --color-duel-won-ground: #18160a;
   --color-duel-text: #fbdf0b;
-  --color-duel-hit: #efd514;
   --color-archives: #fbdf0b;
   --color-on-archives: #201c07;
   --color-capsule-daily: #fbdf0b;
@@ -854,7 +839,6 @@
   --color-duel-ground: #1a1429;
   --color-duel-won-ground: #171324;
   --color-duel-text: #c2aeff;
-  --color-duel-hit: #a075fd;
   --color-archives: #c2aeff;
   --color-on-archives: #1d172f;
   --color-capsule-daily: #c2aeff;
@@ -907,7 +891,6 @@
   --color-duel-ground: #251406;
   --color-duel-won-ground: #1f130a;
   --color-duel-text: #ffa556;
-  --color-duel-hit: #d87a09;
   --color-archives: #ffa556;
   --color-on-archives: #291707;
   --color-capsule-daily: #ffa556;
@@ -960,7 +943,6 @@
   --color-duel-ground: #291010;
   --color-duel-won-ground: #240f0f;
   --color-duel-text: #ff9e9e;
-  --color-duel-hit: #fe485a;
   --color-archives: #ff9e9e;
   --color-on-archives: #2e1213;
   --color-capsule-daily: #ff9e9e;
@@ -1013,7 +995,6 @@
   --color-duel-ground: #1c1906;
   --color-duel-won-ground: #18160a;
   --color-duel-text: #fbdf0b;
-  --color-duel-hit: #efd514;
   --color-archives: #fbdf0b;
   --color-on-archives: #201c07;
   --color-capsule-daily: #fbdf0b;
@@ -1066,7 +1047,6 @@
   --color-duel-ground: #24101f;
   --color-duel-won-ground: #20101c;
   --color-duel-text: #ff91e1;
-  --color-duel-hit: #e450c2;
   --color-archives: #ff91e1;
   --color-on-archives: #291323;
   --color-capsule-daily: #ff91e1;
@@ -1119,7 +1099,6 @@
   --color-duel-ground: #081e0e;
   --color-duel-won-ground: #0c1a0f;
   --color-duel-text: #0ae26a;
-  --color-duel-hit: #0db253;
   --color-archives: #0ae26a;
   --color-on-archives: #092210;
   --color-capsule-daily: #0ae26a;
@@ -1172,7 +1151,6 @@
   --color-duel-ground: #1c1906;
   --color-duel-won-ground: #18160a;
   --color-duel-text: #fbdf0b;
-  --color-duel-hit: #efd514;
   --color-archives: #fbdf0b;
   --color-on-archives: #201c07;
   --color-capsule-daily: #fbdf0b;
@@ -1225,7 +1203,6 @@
   --color-duel-ground: #251406;
   --color-duel-won-ground: #1f130a;
   --color-duel-text: #ffa556;
-  --color-duel-hit: #d87a09;
   --color-archives: #ffa556;
   --color-on-archives: #291707;
   --color-capsule-daily: #ffa556;
@@ -1278,7 +1255,6 @@
   --color-duel-ground: #251406;
   --color-duel-won-ground: #1f130a;
   --color-duel-text: #ffa556;
-  --color-duel-hit: #d87a09;
   --color-archives: #ffa556;
   --color-on-archives: #291707;
   --color-capsule-daily: #ffa556;
@@ -1331,7 +1307,6 @@
   --color-duel-ground: #08192b;
   --color-duel-won-ground: #0b1724;
   --color-duel-text: #87c2ff;
-  --color-duel-hit: #1c98fd;
   --color-archives: #87c2ff;
   --color-on-archives: #091d30;
   --color-capsule-daily: #87c2ff;
@@ -1384,7 +1359,6 @@
   --color-duel-ground: #1c1906;
   --color-duel-won-ground: #18160a;
   --color-duel-text: #fbdf0b;
-  --color-duel-hit: #efd514;
   --color-archives: #fbdf0b;
   --color-on-archives: #201c07;
   --color-capsule-daily: #fbdf0b;
@@ -1437,7 +1411,6 @@
   --color-duel-ground: #081c1b;
   --color-duel-won-ground: #0c1918;
   --color-duel-text: #0ad8d0;
-  --color-duel-hit: #0daba4;
   --color-archives: #0ad8d0;
   --color-on-archives: #09201f;
   --color-capsule-daily: #0ad8d0;
@@ -1490,7 +1463,6 @@
   --color-duel-ground: #08192b;
   --color-duel-won-ground: #0b1724;
   --color-duel-text: #87c2ff;
-  --color-duel-hit: #1c98fd;
   --color-archives: #87c2ff;
   --color-on-archives: #091d30;
   --color-capsule-daily: #87c2ff;
@@ -1543,7 +1515,6 @@
   --color-duel-ground: #251406;
   --color-duel-won-ground: #1f130a;
   --color-duel-text: #ffa556;
-  --color-duel-hit: #d87a09;
   --color-archives: #ffa556;
   --color-on-archives: #291707;
   --color-capsule-daily: #ffa556;
@@ -1596,7 +1567,6 @@
   --color-duel-ground: #24101f;
   --color-duel-won-ground: #20101c;
   --color-duel-text: #ff91e1;
-  --color-duel-hit: #e450c2;
   --color-archives: #ff91e1;
   --color-on-archives: #291323;
   --color-capsule-daily: #ff91e1;
@@ -1649,7 +1619,6 @@
   --color-duel-ground: #291010;
   --color-duel-won-ground: #240f0f;
   --color-duel-text: #ff9e9e;
-  --color-duel-hit: #fe485a;
   --color-archives: #ff9e9e;
   --color-on-archives: #2e1213;
   --color-capsule-daily: #ff9e9e;
@@ -1702,7 +1671,6 @@
   --color-duel-ground: #081e0e;
   --color-duel-won-ground: #0c1a0f;
   --color-duel-text: #0ae26a;
-  --color-duel-hit: #0db253;
   --color-archives: #0ae26a;
   --color-on-archives: #092210;
   --color-capsule-daily: #0ae26a;
@@ -1755,7 +1723,6 @@
   --color-duel-ground: #081e0e;
   --color-duel-won-ground: #0c1a0f;
   --color-duel-text: #0ae26a;
-  --color-duel-hit: #0db253;
   --color-archives: #0ae26a;
   --color-on-archives: #092210;
   --color-capsule-daily: #0ae26a;
@@ -1808,7 +1775,6 @@
   --color-duel-ground: #251406;
   --color-duel-won-ground: #1f130a;
   --color-duel-text: #ffa556;
-  --color-duel-hit: #d87a09;
   --color-archives: #ffa556;
   --color-on-archives: #291707;
   --color-capsule-daily: #ffa556;
@@ -1861,7 +1827,6 @@
   --color-duel-ground: #1a1429;
   --color-duel-won-ground: #171324;
   --color-duel-text: #c2aeff;
-  --color-duel-hit: #a075fd;
   --color-archives: #c2aeff;
   --color-on-archives: #1d172f;
   --color-capsule-daily: #c2aeff;
@@ -1914,7 +1879,6 @@
   --color-duel-ground: #291010;
   --color-duel-won-ground: #240f0f;
   --color-duel-text: #ff9e9e;
-  --color-duel-hit: #fe485a;
   --color-archives: #ff9e9e;
   --color-on-archives: #2e1213;
   --color-capsule-daily: #ff9e9e;
@@ -1967,7 +1931,6 @@
   --color-duel-ground: #291010;
   --color-duel-won-ground: #240f0f;
   --color-duel-text: #ff9e9e;
-  --color-duel-hit: #fe485a;
   --color-archives: #ff9e9e;
   --color-on-archives: #2e1213;
   --color-capsule-daily: #ff9e9e;
@@ -2020,7 +1983,6 @@
   --color-duel-ground: #08192b;
   --color-duel-won-ground: #0b1724;
   --color-duel-text: #87c2ff;
-  --color-duel-hit: #1c98fd;
   --color-archives: #87c2ff;
   --color-on-archives: #091d30;
   --color-capsule-daily: #87c2ff;
@@ -2073,7 +2035,6 @@
   --color-duel-ground: #291010;
   --color-duel-won-ground: #240f0f;
   --color-duel-text: #ff9e9e;
-  --color-duel-hit: #fe485a;
   --color-archives: #ff9e9e;
   --color-on-archives: #2e1213;
   --color-capsule-daily: #ff9e9e;
@@ -2126,7 +2087,6 @@
   --color-duel-ground: #081e0e;
   --color-duel-won-ground: #0c1a0f;
   --color-duel-text: #0ae26a;
-  --color-duel-hit: #0db253;
   --color-archives: #0ae26a;
   --color-on-archives: #092210;
   --color-capsule-daily: #0ae26a;
@@ -2179,7 +2139,6 @@
   --color-duel-ground: #081c1b;
   --color-duel-won-ground: #0c1918;
   --color-duel-text: #0ad8d0;
-  --color-duel-hit: #0daba4;
   --color-archives: #0ad8d0;
   --color-on-archives: #09201f;
   --color-capsule-daily: #0ad8d0;
@@ -2232,7 +2191,6 @@
   --color-duel-ground: #251406;
   --color-duel-won-ground: #1f130a;
   --color-duel-text: #ffa556;
-  --color-duel-hit: #d87a09;
   --color-archives: #ffa556;
   --color-on-archives: #291707;
   --color-capsule-daily: #ffa556;
@@ -2285,7 +2243,6 @@
   --color-duel-ground: #08192b;
   --color-duel-won-ground: #0b1724;
   --color-duel-text: #87c2ff;
-  --color-duel-hit: #1c98fd;
   --color-archives: #87c2ff;
   --color-on-archives: #091d30;
   --color-capsule-daily: #87c2ff;
@@ -2338,7 +2295,6 @@
   --color-duel-ground: #1d1806;
   --color-duel-won-ground: #14180a;
   --color-duel-text: #f0e2b0;
-  --color-duel-hit: #7aa60a;
   --color-archives: #d8c49a;
   --color-on-archives: #241a07;
   --color-capsule-daily: #f4c542;

@@ -20,9 +20,7 @@ search:
 # Failure keys are built from failure codes at runtime (Steam::ClaimedSteamId.failure_key,
 # Accounts::SignIn.failure_key, Game::Operation), which the static search cannot see.
 ignore_unused:
-  # The lanes duel branch still reads these; they go when it merges.
-  - "duel_stats.*"
-  - "duels.board.*"
+  # The booster canisters' label, looked up by the kind of a capsule.
   - "booster.canister_kind.*"
   - "back_office.duels.show.intro.*"
   - "back_office.duels.show.styles.bands.*"

@@ -17,11 +17,11 @@ class LanesDuelNoticesTest < ActiveSupport::TestCase
 
   test "a turn refreshes the screens of a deferred lanes duel only, the placer's alone for a placement" do
     deferred = duel_of(:lanes, deferred: true)
-    refreshed = ->(type, duel, **data) { PlayerStream.notices(type.new(data: { duel_id: duel.id, **data })).map { it[:player_id] } }
+    refreshed = ->(type, duel, **data) { PlayerStream.notices(type.new(data: { duel_id: duel.id, **data })).map { it[:player_id] }.sort }
 
     assert_equal [ @hugo.id ], refreshed.call(Game::DuelCardsPlaced, deferred, role: "opponent")
-    assert_equal [ @lea.id, @hugo.id ], refreshed.call(Game::DuelTurnRevealed, deferred)
-    assert_equal [ @lea.id, @hugo.id ], refreshed.call(Game::DuelTurnReminded, deferred)
+    assert_equal [ @lea.id, @hugo.id ].sort, refreshed.call(Game::DuelTurnRevealed, deferred)
+    assert_equal [ @lea.id, @hugo.id ].sort, refreshed.call(Game::DuelTurnReminded, deferred)
 
     end_duel(deferred)
     live = duel_of(:lanes)

@@ -1,0 +1,33 @@
+/* ---- A card of a finished duel's rounds, and the width a face takes on the lanes board. ---- */
+
+/* A narrow card is too narrow for the stat names: the bars keep the deck panels' order. */
+@container (width < 110px) {
+  .duel-face.deck-card .stat-bars__row {
+    grid-template-columns: minmax(0, 1fr) 20px;
+  }
+
+  .duel-face.deck-card .stat-bars__name {
+    display: none;
+  }
+
+  .duel-face.deck-card .stat-bars__value {
+    font: var(--font-card-meta);
+  }
+}
+
+/* The stat bars come first: the card art sits darker behind them. */
+.duel-face .deck-card__overlay {
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--color-panel-sunken) 30%, transparent) 20%,
+    color-mix(in srgb, var(--color-panel-sunken) 92%, transparent) 55%
+  );
+}
+
+/* A face takes the width its place gives it. */
+.duel-face {
+  display: block;
+  width: 100%;
+  max-width: 160px;
+  container-type: inline-size;
+}
