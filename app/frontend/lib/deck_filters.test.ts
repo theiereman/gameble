@@ -19,7 +19,11 @@ const form = (fits: boolean): { form: HTMLFormElement; credits: HTMLInputElement
   const element = document.createElement("form")
   const field = (type: string, name: string, value: string): HTMLInputElement =>
     Object.assign(document.createElement("input"), { type, name, value })
-  element.append(field("hidden", "credits", "85"), field("checkbox", "fits", "1"), field("number", "min_cost", "3"))
+  element.append(
+    field("hidden", "credits", "85"),
+    field("checkbox", "fits", "1"),
+    Object.assign(field("range", "min_cost", ""), { min: "2", max: "16", value: "3" }),
+  )
   element.querySelector<HTMLInputElement>('[name="fits"]')!.checked = fits
   document.body.append(element)
   const submit = vi.fn()
@@ -34,7 +38,7 @@ afterEach(() => document.body.replaceChildren())
 
 describe("the filter fields", () => {
   it("reloads the list when a value bound changes", () => {
-    expect(reloadOnChange({ type: "number", name: "min_attack" })).toBe("grid")
+    expect(reloadOnChange({ type: "range", name: "min_attack" })).toBe("grid")
   })
 })
 
@@ -79,7 +83,7 @@ describe("the credits a card must fit in", () => {
     element.addEventListener("change", changed)
     clearFilters(element)
     expect(element.querySelector<HTMLInputElement>('[name="fits"]')!.checked).toBe(false)
-    expect(element.querySelector<HTMLInputElement>('[name="min_cost"]')!.value).toBe("")
+    expect(element.querySelector<HTMLInputElement>('[name="min_cost"]')!.value).toBe("2")
     expect(changed).toHaveBeenCalledOnce()
   })
 })

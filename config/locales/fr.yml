@@ -4951,8 +4951,8 @@ fr:
         fits: Dans le budget
         stats: Valeurs
         stats_title: Attaque, défense, coût
-        min: Minimum
-        max: Maximum
+        min: "%{stat}, minimum"
+        max: "%{stat}, maximum"
         empty: Aucune carte ne correspond à ces filtres.
       delete: "Supprimer le deck"
       delete_dialog:

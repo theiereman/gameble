@@ -1,0 +1,92 @@
+/* Two native range inputs laid over one track: only their thumbs take the pointer, so each stays reachable. */
+.range-slider__value {
+  width: 100%;
+  color: var(--color-text-max);
+  font: var(--font-card-title-m);
+}
+
+.range-slider__track {
+  --from: 0;
+  --to: 1;
+
+  position: relative;
+  width: 100%;
+  height: var(--space-touch-min);
+}
+
+.range-slider__track::before,
+.range-slider__track::after {
+  content: "";
+  position: absolute;
+  top: calc(50% - var(--space-2) / 2);
+  height: var(--space-2);
+}
+
+.range-slider__track::before {
+  right: calc(var(--space-touch-min) / 2);
+  left: calc(var(--space-touch-min) / 2);
+  background: var(--color-panel-sunken);
+  box-shadow: var(--control-border);
+}
+
+/* The chosen span runs from one thumb's centre to the other's. */
+.range-slider__track::after {
+  left: calc(var(--space-touch-min) / 2 + (100% - var(--space-touch-min)) * var(--from));
+  width: calc((100% - var(--space-touch-min)) * (var(--to) - var(--from)));
+  background: var(--color-accent);
+}
+
+.range-slider__input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  background: transparent;
+  appearance: none;
+  pointer-events: none;
+}
+
+.range-slider__input--high,
+.range-slider__track[data-low-on-top] .range-slider__input--low {
+  z-index: 2;
+}
+
+.range-slider__input:focus-visible {
+  outline: 0;
+  box-shadow: none;
+}
+
+/* The thumb is a touch target; the square drawn in its middle is smaller. */
+.range-slider__input::-webkit-slider-thumb {
+  box-sizing: border-box;
+  width: var(--space-touch-min);
+  height: var(--space-touch-min);
+  border: var(--space-4) solid transparent;
+  background: var(--color-accent-hi) padding-box;
+  appearance: none;
+  cursor: grab;
+  pointer-events: auto;
+}
+
+.range-slider__input::-moz-range-thumb {
+  box-sizing: border-box;
+  width: var(--space-touch-min);
+  height: var(--space-touch-min);
+  border: var(--space-4) solid transparent;
+  border-radius: 0;
+  background: var(--color-accent-hi) padding-box;
+  cursor: grab;
+  pointer-events: auto;
+}
+
+.range-slider__input:focus-visible::-webkit-slider-thumb {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: calc(var(--space-3) * -1);
+}
+
+.range-slider__input:focus-visible::-moz-range-thumb {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: calc(var(--space-3) * -1);
+}

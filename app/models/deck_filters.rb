@@ -7,7 +7,7 @@ class DeckFilters
 
   def initialize(params = {})
     @rarities = Catalog::Rarity::TIERS.values.map(&:to_s) & Array(params[:rarity]).map(&:to_s)
-    @bounds = BOUNDS.index_with { whole(params[it]) }.compact
+    @bounds = BOUNDS.index_with { narrowing(it, params[it]) }.compact
     @fits = params[:fits] == "1"
     @credits = whole(params[:credits]) || Game::DeckLimits.budget
   end
@@ -29,6 +29,13 @@ class DeckFilters
 
   private
     def whole(value) = Integer(value.to_s, 10, exception: false)
+
+    def narrowing(name, param)
+      side, stat = name.split("_")
+      value = whole(param)
+      range = Game::DeckLimits.value_ranges.fetch(stat)
+      value if value && (side == "min" ? value > range.begin : value < range.end)
+    end
 
     def in_ranges?(card)
       STATS.all? do |stat|

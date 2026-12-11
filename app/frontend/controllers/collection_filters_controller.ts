@@ -16,6 +16,7 @@ import {
   submitToFrame,
   totalOf,
 } from "../lib/collection_filters"
+import { isRangeAtBound } from "../lib/range_slider"
 import { Debounce, summaryOf } from "../lib/set_search"
 
 const ALL_STATE = "all"
@@ -141,10 +142,9 @@ export default class extends Controller<HTMLFormElement> {
   private chipGroup(group: HTMLElement): ChipGroup {
     const name = group.dataset.group ?? ""
     if (name === PRICE_GROUP) return this.priceChips(group)
-    const numbers = Array.from(group.querySelectorAll<HTMLInputElement>('input[type="number"]'))
-    const checked = [...this.boxes(group).filter((b) => b.checked), ...numbers.filter((n) => n.value !== "")].map(
-      (field) => field.value,
-    )
+    const ranges = Array.from(group.querySelectorAll<HTMLInputElement>('input[type="range"]'))
+    const moved = ranges.filter((range) => !isRangeAtBound(range))
+    const checked = [...this.boxes(group).filter((b) => b.checked), ...moved].map((field) => field.value)
     return name === "state" ? { name, checked, fallback: group.dataset.default ?? ALL_STATE } : { name, checked }
   }
 

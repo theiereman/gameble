@@ -1,0 +1,115 @@
+<form class="filters deck-filters" data-controller="collection-filters" data-turbo-frame="collection-results" data-deck-filters-target="form" data-action="keydown.esc-&gt;deck-filters#keep:stop change-&gt;collection-filters#changed submit-&gt;collection-filters#submitted turbo:frame-load@document-&gt;collection-filters#resultsLoaded" role="search" id="deck-filters" autocomplete="off" action="/en/duels/decks/collection" accept-charset="UTF-8" method="get">
+  <input type="hidden" name="credits" value="76" data-deck-editor-target="credits">
+  <ul class="filter-row" aria-label="Filters">
+      <li>
+        <a href="#filters-rarity" aria-haspopup="dialog" aria-controls="filters-rarity" data-bottom-sheet-opens="filters-rarity" class="filter-chip filter-row__pastille">
+          <span class="filter-chip__text">
+            Rarity
+            <span class="filter-row__count" data-collection-filters-target="pastilleCount" data-groups="rarity" hidden=""><span class="visually-hidden">Active filters:</span> <span data-pastille-number="">0</span></span>
+          </span>
+</a>      </li>
+      <li>
+        <a href="#filters-stats" aria-haspopup="dialog" aria-controls="filters-stats" data-bottom-sheet-opens="filters-stats" class="filter-chip filter-row__pastille">
+          <span class="filter-chip__text">
+            Values
+            <span class="filter-row__count" data-collection-filters-target="pastilleCount" data-groups="stats" hidden=""><span class="visually-hidden">Active filters:</span> <span data-pastille-number="">0</span></span>
+          </span>
+</a>      </li>
+    <li data-collection-filters-target="group" data-group="fits">
+      <label class="filter-chip">
+        <input type="checkbox" name="fits" value="1" class="filter-chip__box">
+        <span class="filter-chip__text">Fits the budget</span>
+      </label>
+    </li>
+  </ul>
+  <dialog id="filters-rarity" class="modal bottom-sheet" aria-labelledby="filters-rarity-title" data-controller="bottom-sheet" data-action="click@document-&gt;bottom-sheet#openFrom click-&gt;bottom-sheet#closeOnScrim keydown-&gt;bottom-sheet#keydown pointermove-&gt;bottom-sheet#move pointerup-&gt;bottom-sheet#release pointercancel-&gt;bottom-sheet#cancelDrag">
+  <div class="panel panel--brackets modal__panel bottom-sheet__panel" data-bottom-sheet-target="panel">
+    <div class="bottom-sheet__grip" data-action="pointerdown-&gt;bottom-sheet#grab">
+      <span class="modal__handle" aria-hidden="true"></span>
+      <div class="modal__head">
+        <p id="filters-rarity-title" class="modal__title kicker">Rarity</p>
+        <button type="button" class="modal__close" aria-label="Close" data-bottom-sheet-target="close" data-action="bottom-sheet#close">
+          <svg class="pixel-icon modal__close-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 7" width="14" height="14" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM5 1h1v1h-1zM2 2h1v1h-1zM4 2h1v1h-1zM3 3h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM1 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM6 6h1v1h-1z"></path></svg>
+        </button>
+      </div>
+    </div>
+    <div class="bottom-sheet__body" data-bottom-sheet-target="body">
+    <div class="filter-sheet">
+      <fieldset class="filters__group" data-collection-filters-target="group" data-group="rarity">
+  <legend class="filters__legend kicker visually-hidden">Rarity</legend>
+    <label class="filter-chip">
+      <input type="checkbox" name="rarity[]" value="common" class="filter-chip__box">
+      <span class="filter-chip__text">Common</span>
+    </label>
+    <label class="filter-chip">
+      <input type="checkbox" name="rarity[]" value="uncommon" class="filter-chip__box">
+      <span class="filter-chip__text">Uncommon</span>
+    </label>
+    <label class="filter-chip">
+      <input type="checkbox" name="rarity[]" value="rare" class="filter-chip__box">
+      <span class="filter-chip__text">Rare</span>
+    </label>
+    <label class="filter-chip">
+      <input type="checkbox" name="rarity[]" value="epic" class="filter-chip__box">
+      <span class="filter-chip__text">Epic</span>
+    </label>
+    <label class="filter-chip">
+      <input type="checkbox" name="rarity[]" value="legendary" class="filter-chip__box">
+      <span class="filter-chip__text">Legendary</span>
+    </label>
+</fieldset>
+
+      <p class="filter-sheet__status" role="status" data-collection-filters-target="sheetStatus">2 cards shown.</p>
+    </div>
+</div>
+</div>
+</dialog>
+  <dialog id="filters-stats" class="modal bottom-sheet" aria-labelledby="filters-stats-title" data-controller="bottom-sheet" data-action="click@document-&gt;bottom-sheet#openFrom click-&gt;bottom-sheet#closeOnScrim keydown-&gt;bottom-sheet#keydown pointermove-&gt;bottom-sheet#move pointerup-&gt;bottom-sheet#release pointercancel-&gt;bottom-sheet#cancelDrag">
+  <div class="panel panel--brackets modal__panel bottom-sheet__panel" data-bottom-sheet-target="panel">
+    <div class="bottom-sheet__grip" data-action="pointerdown-&gt;bottom-sheet#grab">
+      <span class="modal__handle" aria-hidden="true"></span>
+      <div class="modal__head">
+        <p id="filters-stats-title" class="modal__title kicker">Attack, defence, cost</p>
+        <button type="button" class="modal__close" aria-label="Close" data-bottom-sheet-target="close" data-action="bottom-sheet#close">
+          <svg class="pixel-icon modal__close-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 7" width="14" height="14" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM5 1h1v1h-1zM2 2h1v1h-1zM4 2h1v1h-1zM3 3h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM1 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM6 6h1v1h-1z"></path></svg>
+        </button>
+      </div>
+    </div>
+    <div class="bottom-sheet__body" data-bottom-sheet-target="body">
+    <div class="filter-sheet">
+      <div class="filter-sheet" data-collection-filters-target="group" data-group="stats">
+          <fieldset class="filters__group range-slider" data-controller="range-slider" data-action="input-&gt;range-slider#moved">
+  <legend class="filters__legend kicker">Attack</legend>
+  <output class="range-slider__value" aria-hidden="true" data-range-slider-target="output">1 – 10</output>
+  <div class="range-slider__track" data-range-slider-target="track">
+      <input type="range" name="min_attack" value="1" min="1" max="10" step="1" class="range-slider__input range-slider__input--low" data-range-slider-target="low" aria-label="Attack, minimum">
+      <input type="range" name="max_attack" value="10" min="1" max="10" step="1" class="range-slider__input range-slider__input--high" data-range-slider-target="high" aria-label="Attack, maximum">
+  </div>
+</fieldset>
+
+          <fieldset class="filters__group range-slider" data-controller="range-slider" data-action="input-&gt;range-slider#moved">
+  <legend class="filters__legend kicker">Defence</legend>
+  <output class="range-slider__value" aria-hidden="true" data-range-slider-target="output">1 – 5</output>
+  <div class="range-slider__track" data-range-slider-target="track">
+      <input type="range" name="min_defence" value="1" min="1" max="5" step="1" class="range-slider__input range-slider__input--low" data-range-slider-target="low" aria-label="Defence, minimum">
+      <input type="range" name="max_defence" value="5" min="1" max="5" step="1" class="range-slider__input range-slider__input--high" data-range-slider-target="high" aria-label="Defence, maximum">
+  </div>
+</fieldset>
+
+          <fieldset class="filters__group range-slider" data-controller="range-slider" data-action="input-&gt;range-slider#moved">
+  <legend class="filters__legend kicker">Cost</legend>
+  <output class="range-slider__value" aria-hidden="true" data-range-slider-target="output">2 – 16</output>
+  <div class="range-slider__track" data-range-slider-target="track">
+      <input type="range" name="min_cost" value="2" min="2" max="16" step="1" class="range-slider__input range-slider__input--low" data-range-slider-target="low" aria-label="Cost, minimum">
+      <input type="range" name="max_cost" value="16" min="2" max="16" step="1" class="range-slider__input range-slider__input--high" data-range-slider-target="high" aria-label="Cost, maximum">
+  </div>
+</fieldset>
+
+      </div>
+      <p class="filter-sheet__status" role="status" data-collection-filters-target="sheetStatus">2 cards shown.</p>
+    </div>
+</div>
+</div>
+</dialog>
+  <button type="button" class="filters__clear" data-collection-filters-target="clear" data-action="deck-filters#clear" hidden="">Clear all</button>
+</form>

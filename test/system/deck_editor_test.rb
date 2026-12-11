@@ -204,6 +204,24 @@ class DeckEditorTest < ApplicationSystemTestCase
     assert_equal @cards.first(7), stored
   end
 
+  test "a value range thumb narrows the list, stops at the other one, and Clear all puts both back" do
+    give_duel_values(@cards[8..9], attack: 9, defence: 3)
+    open_editor
+    find(".filter-chip", text: /values/i).click
+    low = find("input[aria-label='Attack, minimum']")
+
+    low.send_keys(:arrow_right, :arrow_right, :arrow_right, :arrow_right, :arrow_right)
+    assert_selector ".range-slider__value", text: "6 – 10"
+    assert_selector "#collection-results-status", text: "2 cards", visible: :all
+
+    find("input[aria-label='Attack, maximum']").send_keys(:home)
+    assert_selector ".range-slider__value", text: "6 – 6"
+    page.send_keys(:escape)
+    find(".filters__clear").click
+    assert_selector "#collection-results-status", text: "10 cards", visible: :all
+    assert_equal %w[1 10], all("input[name$=_attack]", visible: :all).map(&:value)
+  end
+
   test "leaving with unsaved changes asks first, and leaving anyway keeps the deck as it was" do
     open_editor
     fill_in "Deck name", with: "Brouillon"

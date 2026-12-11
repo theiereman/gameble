@@ -348,13 +348,3 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
-
-/* A range's two bounds share one row, a phone's included. */
-.deck-filters .price-filter__field {
-  flex: 1 1 0;
-  min-width: 0;
-}
-
-.deck-filters .price-filter__input {
-  width: 100%;
-}
