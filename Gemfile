@@ -51,7 +51,7 @@ gem "strong_migrations", "~> 2.8.0"
 gem "dry-operation", "~> 1.2.0"
 
 # Publish domain events inside the operation's transaction [https://railseventstore.org]
-gem "rails_event_store", "~> 3.2.0"
+gem "rails_event_store", "~> 3.3.0"
 
 # Build the shared view parts as tested components [https://viewcomponent.org]
 gem "view_component", "~> 4.25.0"
