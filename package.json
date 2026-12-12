@@ -11,11 +11,11 @@
     "test:js": "vitest run"
   },
   "dependencies": {
-    "@clerk/clerk-js": "^6.48.1",
+    "@clerk/clerk-js": "^6.50.1",
     "@hotwired/hotwire-native-bridge": "1.2.2",
     "@hotwired/stimulus": "3.2.2",
     "@hotwired/turbo-rails": "8.0.23",
-    "chart.js": "4.6.2",
+    "chart.js": "4.6.3",
     "pixelcrush": "0.2.1",
     "sortablejs": "1.15.7",
     "stimulus-vite-helpers": "3.1.0"
@@ -24,11 +24,11 @@
     "@resvg/resvg-js": "2.6.2",
     "@types/sortablejs": "1.15.9",
     "happy-dom": "21.0.4",
-    "prettier": "3.10.1",
-    "stylelint": "18.1.0",
+    "prettier": "3.10.2",
+    "stylelint": "18.2.0",
     "stylelint-config-standard": "41.1.0",
     "typescript": "7.0.2",
-    "vite": "^8.4.0",
+    "vite": "^8.4.2",
     "vite-plugin-ruby": "^5.2.6",
     "vitest": "5.1.2"
   }
