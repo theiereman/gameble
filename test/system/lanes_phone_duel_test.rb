@@ -73,6 +73,12 @@ class LanesPhoneDuelTest < ApplicationSystemTestCase
     assert_empty faulty_targets
   end
 
+  def close_the_open_sheet
+    wait_for_dialog_to_finish_opening("dialog[open]")
+    find("dialog[open] .modal__close").click
+    assert_no_selector "dialog[open]"
+  end
+
   def wait_for_turn(turn)
     assert_selector ".lanes-board__turn", text: "#{turn} / 4", wait: STAGING_WAIT
     assert_no_selector "#duel-board[data-staging]", wait: STAGING_WAIT
@@ -122,11 +128,11 @@ class LanesPhoneDuelTest < ApplicationSystemTestCase
 
     find(".lanes-lane__tap", match: :first).click
     assert_selector "dialog[open] .lanes-details__title"
-    find("dialog[open] .modal__close").click
+    close_the_open_sheet
 
     click_button I18n.t("duels.lanes.journal.title", locale: :fr)
     assert_selector "dialog[open] .lanes-journal__row", count: 1
-    find("dialog[open] .modal__close").click
+    close_the_open_sheet
 
     find(".lanes-player__pile-open").click
     assert_selector "dialog[open] .lanes-player__drawn", minimum: 1
