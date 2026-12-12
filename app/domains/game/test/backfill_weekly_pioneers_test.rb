@@ -75,6 +75,19 @@ class Game::BackfillWeeklyPioneersTest < ActiveSupport::TestCase
     assert_equal [ [ WEEK_ONE, held.id ], [ WEEK_TWO, other.id ] ], pioneers
   end
 
+  test "a week whose pioneer left the game is not named again, so the runner-up earns nothing" do
+    winner, runner_up = player(1), player(2)
+    discover(winner, @cards[0, 2], at: Time.utc(2026, 10, 28))
+    discover(runner_up, @cards[2], at: Time.utc(2026, 10, 28))
+    backfill
+
+    Game::ReleasePlayer.new.call(player: winner).value!
+
+    assert_equal 0, backfill
+    assert_equal [ [ WEEK_ONE, nil ] ], pioneers
+    assert_equal 0, unlocks(runner_up)
+  end
+
   test "the task reports a failure and still succeeds, so a boot is not stopped" do
     failing = -> { Class.new { def call(**) = raise("transient") }.new }
 

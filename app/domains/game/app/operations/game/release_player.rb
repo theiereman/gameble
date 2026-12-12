@@ -44,7 +44,7 @@ module Game
         Holding.where(player_id: player.id).delete_all
         AchievementUnlock.where(player_id: player.id).delete_all
         AvatarChoice.where(player_id: player.id).delete_all
-        WeeklyPioneer.where(player_id: player.id).delete_all
+        WeeklyPioneer.where(player_id: player.id).update_all(player_id: nil, updated_at: Time.current)
         CardBackUnlock.where(player_id: player.id).delete_all
         FriendCode.where(player_id: player.id).delete_all
         PlayerState.where(player_id: player.id).delete_all

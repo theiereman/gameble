@@ -194,13 +194,13 @@ class Accounts::DeletePlayerGameReleaseTest < ActiveSupport::TestCase
     assert_equal Dry::Monads::Failure(:player_required), Game::ReleasePlayer.new.call(player: unsaved_player)
   end
 
-  test "the weeks a player was named first pioneer go with the account; another player's stay" do
+  test "the weeks a player was named first pioneer are kept without them; another player's are untouched" do
     weekly_pioneer!(@player, Date.new(2026, 11, 2))
     weekly_pioneer!(@other, Date.new(2026, 11, 9))
 
     assert delete_account.success?
 
-    assert_equal [ [ Date.new(2026, 11, 9), @other.id ] ], weekly_pioneers
+    assert_equal [ [ Date.new(2026, 11, 2), nil ], [ Date.new(2026, 11, 9), @other.id ] ], weekly_pioneers
   end
 
   test "the account's service grades, standings and weekly snapshots go with it" do

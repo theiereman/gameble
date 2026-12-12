@@ -1498,7 +1498,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_230010) do
 
   create_table "game_weekly_pioneers", force: :cascade do |t|
     t.date "week_start", null: false
-    t.bigint "player_id", null: false
+    t.bigint "player_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["player_id"], name: "index_game_weekly_pioneers_on_player_id"
