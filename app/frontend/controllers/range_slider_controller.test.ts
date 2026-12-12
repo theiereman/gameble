@@ -54,8 +54,8 @@ describe("the value range sliders", () => {
   })
 
   it("drops the limit of a thumb back at its end", () => {
-    slide("max_defence", "3")
-    slide("max_defence", "5")
+    slide("max_defence", "6")
+    slide("max_defence", "10")
     expect(badge().hidden).toBe(true)
   })
 

@@ -39,7 +39,7 @@ class DeckFilters
 
     def in_ranges?(card)
       STATS.all? do |stat|
-        value = card.public_send(stat)
+        value = stat == "defence" ? Game::LanesRules.play_defence(card.defence) : card.public_send(stat)
         value >= (bound("min_#{stat}") || value) && value <= (bound("max_#{stat}") || value)
       end
     end

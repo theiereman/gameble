@@ -39,7 +39,7 @@ class DeckList
     def covers(places) = places + [ nil ] * [ Game::DeckLimits.required - places.size, 0 ].max
 
     def row(deck, views)
-      thumbs = covers(deck.places).map { |id| views[id]&.then { Thumb.new(image_url: it.image_url, attack: it.attack, defence: it.defence, rarity: it.rarity) } }
+      thumbs = covers(deck.places).map { |id| views[id]&.then { Thumb.new(image_url: it.image_url, attack: it.attack, defence: Game::LanesRules.play_defence(it.defence), rarity: it.rarity) } }
       Row.new(token: deck.token, name: deck.name, count: deck.places.size, cost: deck.cost, made_by_game: deck.made_by_game, over_budget: deck.over_budget, thumbs:,
         defence: average_defence(thumbs))
     end

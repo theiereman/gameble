@@ -34,7 +34,7 @@ class CardComponentTest < ViewComponent::TestCase
       assert_no_selector ".card__duel"
       render_card(card(attack: 7, defence: 4), size:, duel: true)
       assert_selector ".card__art > .card__duel .card__duel-value:first-child", text: "ATK 7"
-      assert_selector ".card__art > .card__duel .card__duel-value:last-child", text: "DEF 4"
+      assert_selector ".card__art > .card__duel .card__duel-value:last-child", text: "DEF 8"
       render_card(size:, duel: true)
       assert_selector ".card__duel-value", text: "ATK —"
       assert_selector ".card__duel-value", text: "DEF —"

@@ -6,7 +6,7 @@
         <% if face.card&.image_url %><%= tag.img src: face.card.image_url, alt: "", loading: "lazy", width: 92, height: 43, class: "duel-challenge__art" %><% end %>
       </span>
       <span class="duel-challenge__title"><%= duel_face_title(face) %></span>
-      <span class="duel-challenge__stats"><%= t("duels.challenge.card_stats", attack: face.attack, defence: face.defence) %></span>
+      <span class="duel-challenge__stats"><%= t("duels.challenge.card_stats", attack: face.attack, defence: Game::LanesRules.play_defence(face.defence)) %></span>
     </li>
   <% end %>
 </ul>

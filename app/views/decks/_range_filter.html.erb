@@ -6,7 +6,7 @@
   <output class="range-slider__value" aria-hidden="true" data-range-slider-target="output"><%= thumbs.map(&:last).join(" – ") %></output>
   <div class="range-slider__track" data-range-slider-target="track">
     <% thumbs.each do |side, thumb, value| %>
-      <%= range_field_tag "#{side}_#{stat}", value, min: range.begin, max: range.end, step: 1, id: nil,
+      <%= range_field_tag "#{side}_#{stat}", value, min: range.begin, max: range.end, step: Game::DeckLimits.value_step(stat), id: nil,
         class: "range-slider__input range-slider__input--#{thumb}", data: { range_slider_target: thumb },
         aria: { label: t("decks.editor.filters.#{side}", stat: t("decks.editor.spread.#{stat}")) } %>
     <% end %>

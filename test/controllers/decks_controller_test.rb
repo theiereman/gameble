@@ -124,7 +124,7 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ ref_of(cards.last), ref_of(cards.first) ], collection_refs
     assert_select "#collection-results-status", "2 cards shown."
 
-    get deck_collection_path(locale: :en, min_attack: "9", max_defence: "5", min_cost: "", max_cost: "nope"), headers: FRAME
+    get deck_collection_path(locale: :en, min_attack: "9", max_defence: "10", min_cost: "", max_cost: "nope"), headers: FRAME
     assert_equal cards.last(2).map { ref_of(it) }.sort, collection_refs.sort
 
     get deck_collection_path(locale: :en, min_attack: "1", max_attack: "10", min_cost: "2", max_cost: "16"), headers: FRAME
@@ -158,7 +158,7 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
     assert_select "form#deck-filters input[name='rarity[]']", 5
     assert_select "form#deck-filters input[type=range]", 6
     assert_select "input[type=range][name=min_cost][min='2'][max='16'][value='2'][aria-label=?]", "Cost, minimum"
-    assert_select "input[type=range][name=max_defence][min='1'][max='5'][value='5'][aria-label=?]", "Defence, maximum"
+    assert_select "input[type=range][name=max_defence][min='2'][max='10'][step='2'][value='10'][aria-label=?]", "Defence, maximum"
     assert_html_fixture "deck_filters", "form#deck-filters"
     assert_select "form.deck-save form", 0
     assert_select "[style]", 0

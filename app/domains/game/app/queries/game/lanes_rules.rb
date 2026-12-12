@@ -13,6 +13,8 @@ module Game
 
     def self.defence_weight = rules::DEFENCE_WEIGHT
 
+    def self.play_defence(printed) = printed && printed * defence_weight
+
     def self.hand_size = rules::HAND
 
     def self.turn_budgets = rules::TURN_BUDGETS

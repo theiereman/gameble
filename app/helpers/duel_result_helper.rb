@@ -27,7 +27,7 @@ module DuelResultHelper
   def duel_target_title(entry) = entry.target ? duel_face_title(entry.target) : t("duels.shooting.exposed_target")
 
   def duel_log_card(face, stamp: nil)
-    face_art = face.card ? render(CardComponent.new(card: face.card, size: :grid, tilt: false, duel: true)) : tag.span(duel_face_title(face), class: "duel-log__blank")
+    face_art = face.card ? render(CardComponent.new(card: face.card, size: :grid, tilt: false, duel: true, in_play: false)) : tag.span(duel_face_title(face), class: "duel-log__blank")
     tag.span(class: "duel-log__card", data: { out: stamp.present? }) { safe_join([ face_art, duel_log_stamp(stamp) ].compact) }
   end
 

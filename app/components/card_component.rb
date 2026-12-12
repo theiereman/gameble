@@ -22,7 +22,7 @@ class CardComponent < ViewComponent::Base
 
   GLITTER_SEED_SEASON_STRIDE = 1_000_000
 
-  def initialize(card:, size: :m, booster: false, owned: true, goals: [], tilt: true, loader: false, duel: false, cost: nil, full_defence: nil)
+  def initialize(card:, size: :m, booster: false, owned: true, goals: [], tilt: true, loader: false, duel: false, cost: nil, full_defence: nil, in_play: true)
     raise ArgumentError, "unknown card size: #{size.inspect}" unless SIZES.include?(size)
 
     @card = card
@@ -35,12 +35,15 @@ class CardComponent < ViewComponent::Base
     @duel = duel
     @cost = cost
     @full_defence = full_defence
+    @in_play = in_play && full_defence.nil?
   end
 
   private
     attr_reader :card, :size, :booster, :owned, :goals, :loader, :duel, :cost, :full_defence
 
     def worn? = full_defence.present? && card.defence < full_defence
+
+    def defence = @in_play ? Game::LanesRules.play_defence(card.defence) : card.defence
 
     def tilted? = owned && @tilt
 

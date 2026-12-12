@@ -8,7 +8,7 @@
           <% range.each do |value| %>
             <span class="deck-hist__bin" hidden>
               <span class="deck-hist__cells"><% Game::DeckLimits.places.times do %><span class="deck-hist__cell"></span><% end %></span>
-              <span class="deck-hist__label"><%= value %></span>
+              <span class="deck-hist__label"><%= stat == :defence ? Game::LanesRules.play_defence(value) : value %></span>
             </span>
           <% end %>
         </div>
