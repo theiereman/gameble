@@ -2,6 +2,8 @@ module Accounts
   class Player < ApplicationRecord
     self.table_name = "accounts_players"
 
+    self.ignored_columns += %w[reachable_until]
+
     STEAM_ID_FORMAT = /\A\d{17}\z/
 
     IDLE_PERIOD = 3.years
