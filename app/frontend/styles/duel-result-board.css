@@ -1,0 +1,395 @@
+/* ---- The end of a version-2 duel: a band with the verdict, the final lives and the actions; the capsule
+   line; the duel shot by shot, a stepped chart of both lives over one column per shot; three tally tiles. ---- */
+
+.duel-result--board {
+  --result-ink: var(--color-muted);
+
+  align-items: stretch;
+  gap: var(--space-7);
+  width: 100%;
+  text-align: left;
+}
+
+.duel-result--board[data-outcome="win"] {
+  --result-ink: var(--color-gold);
+}
+
+.duel-result--board[data-outcome="loss"] {
+  --result-ink: var(--color-danger-text);
+}
+
+.duel-result--board[data-practice="true"] {
+  --result-ink: var(--color-accent);
+}
+
+.duel-result--board > div:empty {
+  display: none;
+}
+
+/* ---- The head band ---- */
+
+.duel-result__head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-6);
+  padding: var(--space-7) var(--space-8);
+  text-align: center;
+}
+
+.duel-result__head::before,
+.duel-result__head::after {
+  border-color: var(--result-ink);
+}
+
+.duel-result__title,
+.duel-result__final {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.duel-result__kicker {
+  margin: 0;
+  color: var(--result-ink);
+  font: var(--font-kicker);
+  letter-spacing: var(--tracking-kicker);
+  text-transform: uppercase;
+}
+
+.duel-result__final .duel-result__kicker {
+  color: var(--color-muted);
+}
+
+.duel-result--board .duel-result__heading {
+  flex-flow: row wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: var(--space-5);
+}
+
+.duel-result--board .duel-result__verdict {
+  color: var(--color-text-bright);
+  font: var(--font-banner);
+  letter-spacing: var(--tracking-banner);
+  white-space: nowrap;
+}
+
+.duel-result--board[data-outcome="win"] .duel-result__verdict {
+  color: var(--color-gold);
+  text-shadow: 3px 3px 0 var(--color-rarity-legendaire-lo);
+}
+
+.duel-result--board[data-outcome="loss"] .duel-result__verdict {
+  color: var(--color-danger-text);
+  text-shadow: 3px 3px 0 var(--color-live-red-deep);
+}
+
+.duel-result--board .duel-result__versus {
+  color: var(--color-muted);
+  font: var(--font-body-small);
+  white-space: nowrap;
+}
+
+.duel-result__how {
+  margin: 0;
+  color: var(--result-ink);
+  font: var(--font-label);
+  letter-spacing: var(--tracking-kicker);
+  text-transform: uppercase;
+}
+
+.duel-result__lives {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: var(--space-4);
+  margin: 0;
+  font: var(--font-banner);
+}
+
+.duel-result__lives small {
+  max-width: 10ch;
+  overflow: hidden;
+  color: var(--color-muted);
+  font: var(--font-label);
+  letter-spacing: var(--tracking-label);
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.duel-result__life[data-owner="mine"] {
+  color: var(--color-lime);
+}
+
+.duel-result__life[data-owner="theirs"] {
+  color: var(--color-danger-text);
+}
+
+.duel-result__dash {
+  color: var(--color-line);
+}
+
+.duel-result__practice {
+  margin: 0;
+  padding: var(--space-1) var(--space-4);
+  background: var(--color-panel-sunken);
+  box-shadow: inset 0 0 0 2px var(--color-dim);
+  color: var(--color-text);
+  font: var(--font-label);
+  letter-spacing: var(--tracking-label);
+}
+
+.duel-result__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+}
+
+/* ---- The capsule line ---- */
+
+.duel-capsule,
+.duel-capsule-spent {
+  padding: 0;
+}
+
+.duel-capsule {
+  box-shadow: inset 0 0 0 2px var(--color-capsule-duel);
+}
+
+.duel-capsule__link,
+.duel-capsule-spent {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  min-height: 64px;
+  padding: var(--space-4) var(--space-6);
+}
+
+.duel-capsule__link {
+  color: var(--color-capsule-duel);
+  font: var(--font-label);
+  letter-spacing: var(--tracking-kicker);
+  text-decoration: none;
+}
+
+.duel-capsule__link:hover {
+  background: color-mix(in srgb, var(--color-capsule-duel) 10%, var(--color-panel));
+}
+
+.duel-capsule__text {
+  flex: 1;
+}
+
+.duel-capsule__icon,
+.duel-capsule__chevron {
+  flex: none;
+}
+
+.duel-capsule-spent .duel-capsule__icon {
+  filter: grayscale(1);
+  opacity: 0.5;
+}
+
+.duel-capsule__none {
+  margin: 0;
+  color: var(--color-muted);
+  font: var(--font-label);
+  letter-spacing: var(--tracking-label);
+}
+
+/* ---- The tally ---- */
+
+.duel-tally {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: var(--space-7);
+}
+
+.duel-tally__label {
+  margin: 0 0 var(--space-4);
+}
+
+.duel-tally__row {
+  display: grid;
+  grid-template-columns: 72px 88px minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-1) var(--space-4);
+}
+
+.duel-tally__row + .duel-tally__row {
+  margin-top: var(--space-4);
+}
+
+.duel-tally__who {
+  overflow: hidden;
+  color: var(--color-muted);
+  font: var(--font-label);
+  letter-spacing: var(--tracking-label);
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.duel-tally__value {
+  color: var(--color-text);
+  font: 400 2rem / 1.75rem var(--font-family-vt323);
+}
+
+.duel-tally__row[data-owner="mine"][data-ahead="true"] .duel-tally__value {
+  color: var(--color-lime);
+}
+
+.duel-tally__row[data-owner="theirs"][data-ahead="true"] .duel-tally__value {
+  color: var(--color-danger-text);
+}
+
+.duel-tally__gauge {
+  grid-template-columns: none;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+}
+
+.duel-tally__row[data-owner="mine"] .gauge__segment--lit {
+  background: var(--color-lime);
+}
+
+.duel-tally__row[data-owner="theirs"] .gauge__segment--lit {
+  background: var(--color-danger-text);
+}
+
+.duel-tally__sub {
+  grid-column: 2 / -1;
+  color: var(--color-muted);
+  font: var(--font-kicker-phone);
+}
+
+/* ---- The verdict slams in, a defeat shudders, the blocks arrive one after the other, then the shots ---- */
+
+.duel-result--board .duel-result__verdict {
+  animation: duel-verdict calc(200ms * var(--motion)) steps(1, end) both;
+}
+
+.duel-result--board[data-outcome="loss"] .duel-result__verdict {
+  animation:
+    duel-verdict calc(200ms * var(--motion)) steps(1, end) both,
+    duel-shudder calc(240ms * var(--motion)) calc(220ms * var(--motion)) steps(1, end);
+}
+
+.duel-result--board > :not(.duel-result__head),
+.duel-result--board .duel-result__actions,
+.duel-thread__shot {
+  animation: duel-arrive calc(160ms * var(--motion)) steps(1, end) both;
+  animation-delay: calc(240ms * var(--motion));
+}
+
+.duel-result--board .duel-result__actions {
+  animation-delay: calc(280ms * var(--motion));
+}
+
+.duel-result--board > #duel-capsule-line {
+  animation-delay: calc(380ms * var(--motion));
+}
+
+.duel-result--board > .duel-thread {
+  animation-delay: calc(440ms * var(--motion));
+}
+
+.duel-result--board > .duel-tally {
+  animation-delay: calc(520ms * var(--motion));
+}
+
+.duel-thread__shot {
+  animation-delay: calc((480ms + var(--shot-delay, 0ms)) * var(--motion));
+}
+
+.duel-thread__shot:nth-child(n + 2) {
+  --shot-delay: 30ms;
+}
+
+.duel-thread__shot:nth-child(n + 4) {
+  --shot-delay: 90ms;
+}
+
+.duel-thread__shot:nth-child(n + 7) {
+  --shot-delay: 180ms;
+}
+
+.duel-thread__shot:nth-child(n + 11) {
+  --shot-delay: 300ms;
+}
+
+@keyframes duel-verdict {
+  0% {
+    opacity: 0;
+    transform: scale(3);
+  }
+
+  30% {
+    opacity: 1;
+    transform: scale(0.85);
+  }
+
+  60% {
+    transform: scale(1.12);
+  }
+
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes duel-shudder {
+  0%,
+  50% {
+    translate: -6px 0;
+  }
+
+  25%,
+  75% {
+    translate: 6px 0;
+  }
+
+  100% {
+    translate: 0 0;
+  }
+}
+
+@keyframes duel-arrive {
+  0% {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  50% {
+    opacity: 0.6;
+    transform: translateY(3px);
+  }
+
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (min-width: 1180px) {
+  .duel-result__head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 260px max-content;
+    gap: var(--space-8);
+    align-items: center;
+    padding: var(--space-7) var(--space-8);
+    text-align: left;
+  }
+
+  .duel-result__title,
+  .duel-result--board .duel-result__heading {
+    align-items: flex-start;
+    justify-content: flex-start;
+  }
+}

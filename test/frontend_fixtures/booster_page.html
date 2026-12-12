@@ -1,0 +1,978 @@
+<section id="booster" class="booster page page--wide" aria-labelledby="booster-panel-title" data-controller="booster" data-action="booster-actions:open-&gt;booster#open booster-actions:skip-&gt;booster#skip booster-actions:reveal-&gt;booster#revealAll booster-actions:back-&gt;booster#guardBack booster-reserves:select-&gt;booster#selectReserve booster-canister:open-&gt;booster#open booster-stage:activate-&gt;booster#activateCard booster-stage:repost-&gt;booster#repostCard booster-stage:market-&gt;booster#moveToMarket booster-stage:undo-&gt;booster#undoMarketMove booster-stage:press-&gt;booster#pressCard booster-stage:release-&gt;booster#releaseCard booster-tray:zoom-&gt;booster#openZoom booster-zoom:step-&gt;booster#stepZoom booster-zoom:see-&gt;booster#seeZoomed booster-zoom:repost-&gt;booster#repostZoomed booster-zoom:close-&gt;booster#closeZoom booster-celebration:leave-&gt;booster#leaveForAlbum booster-celebration:step-&gt;booster#stepCelebration booster-celebration:dismiss-&gt;booster#dismissCelebration gameble:bank-updated@window-&gt;booster#bankUpdated" data-booster-open-url-value="/en/packs" data-booster-card-url-value="/en/cards/SLUG" data-booster-repost-url-value="/en/cards/SLUG/seasons/NUMBER/repost" data-booster-bank-url-value="/en/booster.json" data-booster-delimiter-value="," data-booster-pack-size-value="5" data-booster-season-value="1" data-booster-season-name-value="grand catalogue" data-booster-reserve-value="standard" data-booster-strings-value="{&quot;announceCard&quot;:&quot;Card %{position}: %{card}. %{rarity}.&quot;,&quot;canisterFacts&quot;:{&quot;one&quot;:&quot;%{n} card&quot;,&quot;other&quot;:&quot;%{n} cards&quot;},&quot;canisterLabel&quot;:&quot;Open the capsule Season %{season}, %{name}, %{count} cards&quot;,&quot;canisterLabelPlain&quot;:&quot;Open the capsule, grand catalogue, %{count} cards&quot;,&quot;celebration&quot;:{&quot;announceComplete&quot;:&quot;Set complete: %{set}, %{owned} cards out of %{total}.&quot;,&quot;announceFolded&quot;:{&quot;one&quot;:&quot;%{count} tier reached: %{list}.&quot;,&quot;other&quot;:&quot;%{count} tiers reached: %{list}.&quot;},&quot;announceItem&quot;:&quot;%{set}, %{tier}&quot;,&quot;announceSeparator&quot;:&quot;; &quot;,&quot;announceTier&quot;:&quot;%{tier} tier reached: %{set}, %{owned} cards out of %{total}.&quot;,&quot;completeTitle&quot;:&quot;SET COMPLETE&quot;,&quot;count&quot;:&quot;%{owned}/%{total}&quot;,&quot;folded&quot;:{&quot;one&quot;:&quot;%{count} TIER REACHED&quot;,&quot;other&quot;:&quot;%{count} TIERS REACHED&quot;},&quot;foldedHint&quot;:&quot;IN PROGRESS&quot;,&quot;foldedLead&quot;:&quot;incl.&quot;,&quot;next&quot;:&quot;Next result&quot;,&quot;openInProgress&quot;:&quot;View sets in progress.&quot;,&quot;openSet&quot;:&quot;View set.&quot;,&quot;position&quot;:&quot;%{index} / %{count}&quot;,&quot;spokenTiers&quot;:{&quot;adept&quot;:&quot;adept&quot;,&quot;apprentice&quot;:&quot;apprentice&quot;,&quot;bronze&quot;:&quot;bronze&quot;,&quot;complete&quot;:&quot;complete&quot;,&quot;expert&quot;:&quot;expert&quot;,&quot;gold&quot;:&quot;gold&quot;,&quot;master&quot;:&quot;master&quot;,&quot;novice&quot;:&quot;novice&quot;,&quot;silver&quot;:&quot;silver&quot;},&quot;tierTitle&quot;:&quot;%{tier} TIER&quot;,&quot;tiers&quot;:{&quot;adept&quot;:&quot;ADEPT&quot;,&quot;apprentice&quot;:&quot;APPRENTICE&quot;,&quot;bronze&quot;:&quot;BRONZE&quot;,&quot;complete&quot;:&quot;COMPLETE&quot;,&quot;expert&quot;:&quot;EXPERT&quot;,&quot;gold&quot;:&quot;GOLD&quot;,&quot;master&quot;:&quot;MASTER&quot;,&quot;novice&quot;:&quot;NOVICE&quot;,&quot;silver&quot;:&quot;SILVER&quot;}},&quot;emptyNext&quot;:&quot;Next capsule in %{time}&quot;,&quot;faceDown&quot;:&quot;Card %{position} of %{total}, face down. Reveal.&quot;,&quot;faceUp&quot;:&quot;%{card}, %{rarity}. Enlarge.&quot;,&quot;faceUpGoals&quot;:&quot;%{card}, %{rarity}, %{goals}. Enlarge.&quot;,&quot;faceUpStore&quot;:&quot;%{card}, %{rarity}. Store the card.&quot;,&quot;faceUpStoreGoals&quot;:&quot;%{card}, %{rarity}, %{goals}. Store the card.&quot;,&quot;failed&quot;:&quot;No connection. Your capsule is safe. Try again.&quot;,&quot;goalReached&quot;:&quot;Goal reached&quot;,&quot;legendarySignal&quot;:&quot;Legendary signal&quot;,&quot;nextAt&quot;:&quot;Next capsule: %{time}&quot;,&quot;refusedTitle&quot;:&quot;Opening cancelled&quot;,&quot;repostCard&quot;:&quot;Repost %{card}&quot;,&quot;entrustCard&quot;:&quot;Entrust %{card} to the Brotherhood&quot;,&quot;sellCard&quot;:&quot;Sell %{card} on the market&quot;,&quot;entrusted&quot;:{&quot;one&quot;:&quot;Entrusted for %{amount} PiCoin&quot;,&quot;other&quot;:&quot;Entrusted for %{amount} PiCoins&quot;},&quot;listed&quot;:{&quot;one&quot;:&quot;On sale from %{amount} PiCoin&quot;,&quot;other&quot;:&quot;On sale from %{amount} PiCoins&quot;},&quot;marketFailed&quot;:&quot;The card stayed in your collection. Check your connection, then try again.&quot;,&quot;repostFailed&quot;:&quot;The repost did not go through. Check your connection, then try again.&quot;,&quot;reposted&quot;:&quot;Card reposted to the feed.&quot;,&quot;originBonus&quot;:&quot;DAILY CAPSULE&quot;,&quot;originDuel&quot;:&quot;DUEL CAPSULE&quot;,&quot;originOpening&quot;:&quot;OPENING · %{origin}&quot;,&quot;originReward&quot;:&quot;MISSION REWARD&quot;,&quot;reserveUnit&quot;:{&quot;one&quot;:&quot;capsule in reserve&quot;,&quot;other&quot;:&quot;capsules in reserve&quot;},&quot;summary&quot;:{&quot;one&quot;:&quot;%{n} card revealed: %{tiers}.&quot;,&quot;other&quot;:&quot;%{n} cards revealed: %{tiers}.&quot;},&quot;specialArrived&quot;:&quot;A special capsule has arrived.&quot;,&quot;standardReady&quot;:&quot;A standard capsule is ready.&quot;,&quot;summaryTier&quot;:&quot;%{rarity} × %{n}&quot;,&quot;tabSpecial&quot;:&quot;SPECIAL · %{n}&quot;,&quot;tabStandard&quot;:&quot;STANDARD · %{n}&quot;,&quot;trayCount&quot;:&quot;%{n} / %{total}&quot;,&quot;traySlot&quot;:&quot;%{card}, %{rarity}. Enlarge.&quot;,&quot;traySlotGoals&quot;:&quot;%{card}, %{rarity}, %{goals}. Enlarge.&quot;,&quot;zoomLine&quot;:&quot;%{rarity} · %{year}&quot;}" data-booster-booster-actions-outlet="#booster [data-controller~='booster-actions']" data-booster-booster-reserves-outlet="#booster [data-controller~='booster-reserves']" data-booster-booster-canister-outlet="#booster [data-controller~='booster-canister']" data-booster-booster-stage-outlet="#booster [data-controller~='booster-stage']" data-booster-booster-tray-outlet="#booster [data-controller~='booster-tray']" data-booster-booster-zoom-outlet="#booster [data-controller~='booster-zoom']" data-booster-booster-celebration-outlet="#booster [data-controller~='booster-celebration']" data-booster-booster-info-outlet="#booster [data-controller~='booster-info']" data-booster-booster-plate-outlet="#booster [data-controller~='booster-plate']">
+  <div class="booster-strip" data-controller="booster-info">
+  <div class="booster-strip__id">
+    <h2 id="booster-title" class="booster-strip__title">Season 1 · Grand catalogue</h2>
+    <p class="booster-strip__reserve">
+      <span class="booster-strip__pips" aria-hidden="true"><span class="booster__pip" data-lit=""></span><span class="booster__pip" data-lit=""></span><span class="booster__pip"></span><span class="booster__pip"></span><span class="booster__pip"></span><span class="booster__pip"></span><span class="booster__pip"></span><span class="booster__pip"></span><span class="booster__pip"></span><span class="booster__pip"></span></span>
+      <span class="booster-strip__next booster__next--full" data-booster-info-target="full" hidden="">Reserve full</span>
+<span class="booster-strip__next" data-booster-info-target="next" hidden=""><span aria-hidden="true">+1 in <b class="booster__clock" data-booster-info-target="clock"></b></span><span class="visually-hidden" data-booster-info-target="spoken"></span></span>
+
+    </p>
+  </div>
+</div>
+
+  <div class="tabs booster-reserves" role="tablist" aria-label="Capsule reserves" data-controller="booster-reserves">
+    <button type="button" role="tab" class="tabs__tab booster-reserves__tab" aria-selected="true" data-booster-reserves-target="tab" data-reserve="standard" data-action="booster-reserves#select">
+      <span data-booster-reserves-target="label">STANDARD · 2</span>
+      <span class="visually-hidden" data-booster-reserves-target="reason" hidden="">No standard capsule yet</span>
+</button>    <button type="button" role="tab" class="tabs__tab booster-reserves__tab" aria-selected="false" data-booster-reserves-target="tab" data-reserve="special" data-action="booster-reserves#select">
+      <span data-booster-reserves-target="label">SPECIAL · 1</span>
+      <span class="visually-hidden" data-booster-reserves-target="reason" hidden="">No special capsule yet</span>
+</button></div>
+
+  <div class="tabs__panel booster__body" data-controller="fit-viewport">
+    <aside class="booster__info" data-controller="booster-info">
+  <div class="booster__id">
+    <p class="booster__kicker kicker">Capsule · Season 1 · <span data-booster-info-target="size">5</span> cards</p>
+    <h2 id="booster-panel-title" class="booster__title">Grand catalogue</h2>
+  </div>
+  <div class="booster__reserve">
+    <p class="booster__figure">
+      <span class="booster__count" data-booster-info-target="count">2</span>
+      <span class="booster__unit" data-booster-info-target="reserve">capsules in reserve</span>
+    </p>
+    <p class="booster__source" hidden="">
+      <span class="booster__source-label">Origin</span>
+      <span class="booster__source-name" data-booster-info-target="origin"></span>
+    </p>
+    <p class="booster__reserve-head">
+      <span class="booster__next booster__next--full" data-booster-info-target="full" hidden="">Reserve full</span>
+<span class="booster__next" data-booster-info-target="next" hidden=""><span aria-hidden="true">+1 in <b class="booster__clock" data-booster-info-target="clock"></b></span><span class="visually-hidden" data-booster-info-target="spoken"></span></span>
+
+    </p>
+    <div class="booster__pips" aria-hidden="true"><span class="booster__pip" data-lit=""></span><span class="booster__pip" data-lit=""></span><span class="booster__pip"></span><span class="booster__pip"></span><span class="booster__pip"></span><span class="booster__pip"></span><span class="booster__pip"></span><span class="booster__pip"></span><span class="booster__pip"></span><span class="booster__pip"></span></div>
+  </div>
+  <div class="booster__actions" data-booster-target="panelActions">
+    <div class="booster__action-set" data-controller="booster-actions">
+  <button type="button" class="button button--primary booster__open" data-booster-actions-target="open" data-action="booster-actions#open"><span class="booster__open-label" data-variant="open">Open the capsule</span><span class="booster__open-label" data-variant="next">Open the next one</span><span class="booster__open-label" data-variant="empty">Reserve empty</span><span class="booster__open-label" data-variant="skip">Skip</span></button>
+
+  <div class="booster__actions-row" data-booster-actions-target="row">
+    <button type="button" class="button button--secondary booster__reveal-all" disabled="disabled" data-booster-actions-target="revealAll" data-action="booster-actions#revealAll">Reveal all</button>
+
+  </div>
+  <p class="booster__reason" data-booster-actions-target="reason" hidden=""></p>
+</div>
+
+  </div>
+  <div class="booster__celebration-host" data-controller="booster-celebration" data-booster-celebration-phone-value="false">
+    <template data-booster-celebration-target="list"><ul class="booster-celebration"></ul></template>
+    <template data-booster-celebration-target="item"><li></li></template>
+  <template data-booster-celebration-target="result"><a class="booster-celebration__banner" data-turbo-prefetch="false" data-action="booster-celebration#leave"><span class="booster-celebration__head" aria-hidden="true"><span class="booster-celebration__wipe"><span class="booster-celebration__ribbon"><span></span></span></span><i class="booster-celebration__fold"></i><span class="booster-celebration__glints"><i></i><i></i><i></i></span></span><span class="booster-celebration__row" aria-hidden="true"><span class="booster-celebration__name"><span class="booster-celebration__set-name"></span><span class="booster-celebration__stamp"></span></span><span class="booster-celebration__count"><span class="booster-celebration__roll"><span><span class="booster-celebration__before"></span><span class="booster-celebration__owned"></span></span></span><span class="booster-celebration__total"></span></span></span><span class="booster-celebration__gauge" aria-hidden="true"><i class="booster-celebration__fill booster-celebration__fill--new"></i><i class="booster-celebration__fill booster-celebration__fill--before"></i><i class="booster-celebration__lime"></i><i class="booster-celebration__glow"></i><span class="booster-celebration__end"></span></span><span class="booster-celebration__icon-wrap booster-celebration__hint booster-celebration__hint--arrow" aria-hidden="true"><svg class="pixel-icon booster-celebration__icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4 7" width="8" height="14" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h1v1h-1zM0 1h2v1h-2zM0 2h3v1h-3zM0 3h4v1h-4zM0 4h3v1h-3zM0 5h2v1h-2zM0 6h1v1h-1z"></path></svg></span></a></template>
+  <template data-booster-celebration-target="folded"><a href="/en/library" class="booster-celebration__banner" data-tier="folded" data-turbo-prefetch="false" data-action="booster-celebration#leave"><span class="booster-celebration__head" aria-hidden="true"><span class="booster-celebration__wipe"><span class="booster-celebration__ribbon"><span></span></span></span><i class="booster-celebration__fold"></i></span><span class="booster-celebration__marks" aria-hidden="true"></span><span class="booster-celebration__sub" aria-hidden="true"><b class="booster-celebration__set"></b></span><span class="booster-celebration__hint" aria-hidden="true">IN PROGRESS<span class="booster-celebration__icon-wrap" aria-hidden="true"><svg class="pixel-icon booster-celebration__icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3 5" width="6" height="10" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h1v1h-1zM0 1h2v1h-2zM0 2h3v1h-3zM0 3h2v1h-2zM0 4h1v1h-1z"></path></svg></span></span></a></template>
+  <template data-booster-celebration-target="tick"><i class="booster-celebration__tick"></i></template>
+  <template data-booster-celebration-target="mark"><span class="booster-celebration__mark"></span></template>
+  <template data-booster-celebration-target="notches"><span class="booster-celebration__notches"></span></template>
+  <template data-booster-celebration-target="sparks"><span class="booster-celebration__sparks"></span></template>
+  <template data-booster-celebration-target="stamp"><span class="booster-celebration__stamp"></span></template>
+  <template data-booster-celebration-target="check"><span class="booster-celebration__icon-wrap booster-celebration__check" aria-hidden="true"><svg class="pixel-icon booster-celebration__icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 6" width="14" height="12" shape-rendering="crispEdges"><path fill="currentColor" d="M6 0h1v1h-1zM5 1h2v1h-2zM0 2h1v1h-1zM4 2h2v1h-2zM0 3h2v1h-2zM3 3h2v1h-2zM1 4h3v1h-3zM2 5h1v1h-1z"></path></svg></span></template>
+    <template data-booster-celebration-target="rank" data-rank="novice"><span class="booster-celebration__icon-wrap booster-celebration__rank" aria-hidden="true"><svg class="pixel-icon rank-mark rank-mark--novice booster-celebration__icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 5" width="18" height="10" shape-rendering="crispEdges"><path fill="currentColor" d="M4 0h1v1h-1zM3 1h3v1h-3zM2 2h2v1h-2zM5 2h2v1h-2zM1 3h2v1h-2zM6 3h2v1h-2zM0 4h2v1h-2zM7 4h2v1h-2z"></path></svg></span></template>
+    <template data-booster-celebration-target="rank" data-rank="apprentice"><span class="booster-celebration__icon-wrap booster-celebration__rank" aria-hidden="true"><svg class="pixel-icon rank-mark rank-mark--apprentice booster-celebration__icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 8" width="18" height="16" shape-rendering="crispEdges"><path fill="currentColor" d="M4 0h1v1h-1zM3 1h3v1h-3zM2 2h2v1h-2zM5 2h2v1h-2zM1 3h2v1h-2zM4 3h1v1h-1zM6 3h2v1h-2zM0 4h2v1h-2zM3 4h3v1h-3zM7 4h2v1h-2zM2 5h2v1h-2zM5 5h2v1h-2zM1 6h2v1h-2zM6 6h2v1h-2zM0 7h2v1h-2zM7 7h2v1h-2z"></path></svg></span></template>
+    <template data-booster-celebration-target="rank" data-rank="adept"><span class="booster-celebration__icon-wrap booster-celebration__rank" aria-hidden="true"><svg class="pixel-icon rank-mark rank-mark--adept booster-celebration__icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 11" width="18" height="22" shape-rendering="crispEdges"><path fill="currentColor" d="M4 0h1v1h-1zM3 1h3v1h-3zM2 2h2v1h-2zM5 2h2v1h-2zM1 3h2v1h-2zM4 3h1v1h-1zM6 3h2v1h-2zM0 4h2v1h-2zM3 4h3v1h-3zM7 4h2v1h-2zM2 5h2v1h-2zM5 5h2v1h-2zM1 6h2v1h-2zM4 6h1v1h-1zM6 6h2v1h-2zM0 7h2v1h-2zM3 7h3v1h-3zM7 7h2v1h-2zM2 8h2v1h-2zM5 8h2v1h-2zM1 9h2v1h-2zM6 9h2v1h-2zM0 10h2v1h-2zM7 10h2v1h-2z"></path></svg></span></template>
+    <template data-booster-celebration-target="rank" data-rank="expert"><span class="booster-celebration__icon-wrap booster-celebration__rank" aria-hidden="true"><svg class="pixel-icon rank-mark rank-mark--expert booster-celebration__icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 9" width="18" height="18" shape-rendering="crispEdges"><path fill="currentColor" d="M4 0h1v1h-1zM3 1h3v1h-3zM3 2h3v1h-3zM0 3h9v1h-9zM1 4h7v1h-7zM2 5h5v1h-5zM2 6h5v1h-5zM1 7h3v1h-3zM5 7h3v1h-3zM1 8h2v1h-2zM6 8h2v1h-2z"></path></svg></span></template>
+    <template data-booster-celebration-target="rank" data-rank="master"><span class="booster-celebration__icon-wrap booster-celebration__rank" aria-hidden="true"><svg class="pixel-icon rank-mark rank-mark--master booster-celebration__icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 7" width="32" height="14" shape-rendering="crispEdges"><path fill="currentColor" d="M3 0h1v1h-1zM12 0h1v1h-1zM2 1h3v1h-3zM11 1h3v1h-3zM0 2h7v1h-7zM9 2h7v1h-7zM1 3h5v1h-5zM10 3h5v1h-5zM2 4h3v1h-3zM11 4h3v1h-3zM1 5h2v1h-2zM4 5h2v1h-2zM10 5h2v1h-2zM13 5h2v1h-2zM1 6h1v1h-1zM5 6h1v1h-1zM10 6h1v1h-1zM14 6h1v1h-1z"></path></svg></span></template>
+</div>
+
+</aside>
+
+      <section id="booster-daily" class="booster-daily" aria-labelledby="booster-daily-title">
+    <p class="booster-daily__head">
+      <span id="booster-daily-title" class="booster-daily__title">Daily capsule</span>
+      <span class="booster-daily__dot" aria-hidden="true">·</span>
+      <span class="booster-daily__state">Ready</span>
+    </p>
+    <form class="button-form" method="post" action="/en/daily-bonus"><button class="button button--primary button--small" type="submit">Collect</button></form>
+
+</section>
+    <div class="booster__stage" data-controller="booster-stage stage-grid" data-action="pointermove-&gt;stage-grid#move pointerleave-&gt;stage-grid#leave">
+  <canvas class="booster__grid" aria-hidden="true" data-stage-grid-target="floor"></canvas>
+  <canvas class="booster__grid booster__grid--halo" aria-hidden="true" data-stage-grid-target="halo"></canvas>
+  <div class="booster__shake" data-booster-stage-target="shake">
+    <div class="booster__dim" aria-hidden="true"></div>
+    <div class="booster__fx" aria-hidden="true" data-booster-stage-target="fx"></div>
+    <div class="booster__zone" data-controller="booster-canister" data-action="click-&gt;booster-canister#activate">
+  <p class="booster__empty" data-booster-canister-target="empty" hidden="">
+    <span class="booster__empty-title">Reserve empty</span>
+    <span class="booster__empty-next" data-booster-canister-target="emptyNext" hidden=""><span aria-hidden="true" data-booster-canister-target="emptyClock"></span><span class="visually-hidden" data-booster-canister-target="emptySpoken"></span></span>
+  </p>
+  <template data-booster-canister-target="canister">
+    <div class="booster-canister__wrap">
+      <div class="booster-canister__rays" aria-hidden="true"></div>
+      <button type="button" class="booster-canister" aria-label="Open the capsule Season 1, grand catalogue, 5 cards">
+        <span class="booster-canister__shake" aria-hidden="true">
+  <span class="booster-canister__body">
+    <span class="booster-canister__lip booster-canister__lip--top"></span>
+    <span class="booster-canister__lip booster-canister__lip--bottom"></span>
+    <span class="booster-canister__label">
+      <span class="booster-canister__label-head">
+          <span class="booster-canister__kind booster-canister__kind--standard">STANDARD</span>
+          <span class="booster-canister__kind booster-canister__kind--bonus">DAILY</span>
+          <span class="booster-canister__kind booster-canister__kind--reward">GOAL</span>
+          <span class="booster-canister__kind booster-canister__kind--duel">DUEL CAPSULE</span>
+      </span>
+      <svg class="pixel-icon booster-canister__logo" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 37 50" width="74" height="100" shape-rendering="crispEdges"><path fill="#120d05" d="M5 0h32v1h-32zM5 1h1v1h-1zM36 1h1v1h-1zM5 2h1v1h-1zM36 2h1v1h-1zM36 3h1v1h-1zM5 4h1v1h-1zM36 4h1v1h-1zM0 5h3v1h-3zM4 5h2v1h-2zM36 5h1v1h-1zM0 6h1v1h-1zM36 6h1v1h-1zM0 7h1v1h-1zM36 7h1v1h-1zM0 8h1v1h-1zM36 8h1v1h-1zM0 9h1v1h-1zM36 9h1v1h-1zM0 10h1v1h-1zM36 10h1v1h-1zM0 11h1v1h-1zM11 11h26v1h-26zM0 12h1v1h-1zM11 12h1v1h-1zM0 13h1v1h-1zM11 13h1v1h-1zM0 14h1v1h-1zM11 14h1v1h-1zM0 15h1v1h-1zM11 15h1v1h-1zM0 16h1v1h-1zM11 16h1v1h-1zM0 17h1v1h-1zM11 17h1v1h-1zM0 18h1v1h-1zM11 18h1v1h-1zM0 19h1v1h-1zM11 19h1v1h-1zM0 20h1v1h-1zM11 20h1v1h-1zM20 20h17v1h-17zM0 21h1v1h-1zM11 21h1v1h-1zM20 21h1v1h-1zM36 21h1v1h-1zM0 22h1v1h-1zM11 22h1v1h-1zM20 22h1v1h-1zM36 22h1v1h-1zM0 23h1v1h-1zM11 23h1v1h-1zM20 23h1v1h-1zM36 23h1v1h-1zM0 24h1v1h-1zM11 24h1v1h-1zM20 24h1v1h-1zM36 24h1v1h-1zM0 25h1v1h-1zM11 25h1v1h-1zM20 25h1v1h-1zM36 25h1v1h-1zM0 26h1v1h-1zM11 26h1v1h-1zM20 26h1v1h-1zM36 26h1v1h-1zM0 27h1v1h-1zM11 27h1v1h-1zM20 27h1v1h-1zM36 27h1v1h-1zM0 28h1v1h-1zM11 28h1v1h-1zM20 28h1v1h-1zM36 28h1v1h-1zM0 29h1v1h-1zM11 29h1v1h-1zM20 29h1v1h-1zM36 29h1v1h-1zM0 30h1v1h-1zM11 30h1v1h-1zM20 30h1v1h-1zM36 30h1v1h-1zM0 31h1v1h-1zM11 31h1v1h-1zM20 31h6v1h-6zM36 31h1v1h-1zM0 32h1v1h-1zM11 32h1v1h-1zM25 32h1v1h-1zM36 32h1v1h-1zM0 33h1v1h-1zM11 33h1v1h-1zM25 33h1v1h-1zM36 33h1v1h-1zM0 34h1v1h-1zM11 34h1v1h-1zM25 34h1v1h-1zM36 34h1v1h-1zM0 35h1v1h-1zM11 35h15v1h-15zM36 35h1v1h-1zM0 36h1v1h-1zM36 36h1v1h-1zM0 37h1v1h-1zM36 37h1v1h-1zM0 38h1v1h-1zM36 38h1v1h-1zM0 39h1v1h-1zM36 39h1v1h-1zM0 40h1v1h-1zM36 40h1v1h-1zM0 41h6v1h-6zM36 41h1v1h-1zM5 42h1v1h-1zM36 42h1v1h-1zM5 43h1v1h-1zM36 43h1v1h-1zM5 44h1v1h-1zM36 44h1v1h-1zM5 45h1v1h-1zM36 45h1v1h-1zM5 46h32v1h-32z"></path><path fill="#fff3c4" d="M3 1h1v1h-1zM6 1h30v1h-30zM2 2h1v1h-1zM4 2h1v1h-1zM6 2h30v1h-30zM1 3h1v1h-1zM5 3h31v1h-31zM2 4h1v1h-1zM4 4h1v1h-1zM6 4h30v1h-30zM3 5h1v1h-1zM6 5h30v1h-30zM1 6h35v1h-35zM1 7h35v1h-35zM1 8h35v1h-35zM1 9h35v1h-35zM21 21h15v1h-15zM11 36h15v1h-15z"></path><path fill="#ffffff" d="M3 2h1v1h-1zM2 3h3v1h-3zM3 4h1v1h-1z"></path><path fill="#f4c542" d="M1 10h35v1h-35zM1 11h10v1h-10zM1 12h10v1h-10zM1 13h10v1h-10zM1 14h10v1h-10zM1 15h10v1h-10zM1 16h10v1h-10zM1 17h10v1h-10zM1 18h10v1h-10zM1 19h10v1h-10zM1 20h10v1h-10zM1 21h10v1h-10zM1 22h10v1h-10zM21 22h15v1h-15zM1 23h10v1h-10zM21 23h15v1h-15zM1 24h10v1h-10zM21 24h15v1h-15z"></path><path fill="#4a3105" d="M12 12h25v1h-25zM12 13h25v1h-25zM12 14h25v1h-25zM20 32h5v1h-5zM20 33h5v1h-5zM20 34h5v1h-5zM0 42h5v1h-5zM0 43h5v1h-5zM0 44h5v1h-5zM5 47h32v1h-32zM5 48h32v1h-32zM5 49h32v1h-32z"></path><path fill="#d99a1f" d="M1 25h10v1h-10zM21 25h15v1h-15zM1 26h10v1h-10zM21 26h15v1h-15zM1 27h10v1h-10zM21 27h15v1h-15zM1 28h10v1h-10zM21 28h15v1h-15zM1 29h10v1h-10zM21 29h14v1h-14zM1 30h10v1h-10zM21 30h13v1h-13zM1 31h10v1h-10zM26 31h7v1h-7zM1 32h10v1h-10zM26 32h6v1h-6zM1 33h10v1h-10zM26 33h5v1h-5zM1 34h10v1h-10zM26 34h4v1h-4zM1 35h10v1h-10zM26 35h3v1h-3zM1 36h10v1h-10zM26 36h2v1h-2zM27 37h8v1h-8zM26 38h8v1h-8zM25 39h8v1h-8zM35 39h1v1h-1zM24 40h8v1h-8zM34 40h2v1h-2zM23 41h8v1h-8zM33 41h2v1h-2zM22 42h8v1h-8zM32 42h2v1h-2zM21 43h8v1h-8zM31 43h2v1h-2zM20 44h8v1h-8zM30 44h2v1h-2zM19 45h8v1h-8zM29 45h2v1h-2z"></path><path fill="#ffe08a" d="M35 29h1v1h-1zM34 30h2v1h-2zM33 31h3v1h-3zM32 32h4v1h-4zM31 33h5v1h-5zM30 34h6v1h-6zM29 35h7v1h-7zM28 36h8v1h-8z"></path><path fill="#8f5e0a" d="M1 37h26v1h-26zM35 37h1v1h-1zM1 38h25v1h-25zM34 38h2v1h-2zM1 39h24v1h-24zM33 39h2v1h-2zM1 40h23v1h-23zM32 40h2v1h-2zM6 41h17v1h-17zM31 41h2v1h-2zM35 41h1v1h-1zM6 42h16v1h-16zM30 42h2v1h-2zM34 42h2v1h-2zM6 43h15v1h-15zM29 43h2v1h-2zM33 43h3v1h-3zM6 44h14v1h-14zM28 44h2v1h-2zM32 44h4v1h-4zM6 45h13v1h-13zM27 45h2v1h-2zM31 45h5v1h-5z"></path></svg>
+        <span class="booster-canister__line booster-canister__line--season">Season 01</span>
+      <span class="booster-canister__line booster-canister__line--title">Grand catalogue</span>
+      <span class="booster-canister__barcode"></span>
+      <span class="booster-canister__lot"><span class="booster-canister__word"></span><span class="booster-canister__word"></span></span>
+      <span class="booster-canister__holo">
+        <span class="booster-canister__holo-sheen"></span>
+        <svg class="booster-canister__holo-check" viewBox="0 0 10 8"><path d="M8 0h2v2H9v2H8v2H7v2H5V7H4V6H3V5H1V3h2v1h1v1h1v1h1V4h1V2h1z" fill="#1b2838"></path></svg>
+      </span>
+      <span class="booster-canister__label-foot"><svg class="booster-canister__wave" viewBox="0 0 160 5"><path d="M0 1h4v3h4v-3h4v3h4v-3h4v3h4v-3h4v3h4v-3h4v3h4v-3h4v3h4v-3h4v3h4v-3h4v3h4v-3h4v3h4v-3h4v3h4v-3h4v3h4v-3h4v3h4v-3h4v3h4v-3h4v3h4v-3h4v3h4v-3h4v3h4v-3h4v3h4v-3h4v3h4v-3h4v3h4v-3h4v3h4" fill="none" stroke="#ffc21a" stroke-width="2"></path></svg></span>
+      <span class="booster-canister__curl"></span>
+    </span>
+    <span class="booster-canister__led"></span>
+  </span>
+  <span class="booster-canister__seal booster-canister__seal--low">
+    <svg class="booster-canister__signature" viewBox="0 0 5 22"><path d="M1 0v4h3v4H1v4h3v4H1v4h3v2" fill="none" stroke="#a8322a" stroke-width="2"></path></svg>
+  </span>
+  <span class="booster-canister__top">
+    <span class="booster-canister__cap booster-canister__cap--top">
+      <span class="booster-canister__bevel"></span>
+      <span class="booster-canister__notches"></span>
+      <span class="booster-canister__stencil"><span class="booster-canister__word"></span></span>
+    </span>
+    <span class="booster-canister__band booster-canister__band--top">
+      <span class="booster-canister__tape"></span>
+      <span class="booster-canister__tape-sheen"></span>
+      <span class="booster-canister__perforation"></span>
+      <span class="booster-canister__seam"></span>
+    </span>
+    <span class="booster-canister__seal booster-canister__seal--up">
+      <span class="booster-canister__stamp"></span>
+      <span class="booster-canister__stamp-dot"></span>
+      <svg class="booster-canister__signature" viewBox="0 0 5 12"><path d="M1 0v4h3v4H1v4" fill="none" stroke="#a8322a" stroke-width="2"></path></svg>
+    </span>
+  </span>
+  <span class="booster-canister__bottom">
+    <span class="booster-canister__band booster-canister__band--bottom">
+      <span class="booster-canister__tape"></span>
+      <span class="booster-canister__tape-sheen"></span>
+      <span class="booster-canister__perforation"></span>
+      <span class="booster-canister__seam"></span>
+    </span>
+    <span class="booster-canister__cap booster-canister__cap--bottom"><span class="booster-canister__notches"></span></span>
+    <span class="booster-canister__foot"></span>
+  </span>
+  <span class="booster-canister__burn booster-canister__burn--top"></span>
+  <span class="booster-canister__burn booster-canister__burn--bottom"></span>
+  <span class="booster-canister__spark booster-canister__spark--top"></span>
+  <span class="booster-canister__spark booster-canister__spark--bottom"></span>
+  <span class="booster-canister__flash booster-canister__flash--top"></span>
+  <span class="booster-canister__flash booster-canister__flash--bottom"></span>
+</span>
+
+      </button>
+      <span class="booster-canister__fx" aria-hidden="true"></span>
+      <span class="booster-canister__glow" aria-hidden="true"></span>
+    </div>
+  </template>
+  <p class="booster__origin" data-booster-canister-target="origin" hidden=""></p>
+  <div class="booster__canister-notes">
+    <p class="booster__canister-hint" aria-hidden="true" data-booster-canister-target="hint"><span class="booster__canister-hint-click">Click to open</span></p>
+    <p class="booster__canister-facts" aria-hidden="true" data-booster-canister-target="facts">5 cards</p>
+  </div>
+</div>
+
+    <div class="booster__deal-area" data-booster-stage-target="dealArea" hidden="">
+      <span class="booster__deal-fx" aria-hidden="true" data-booster-stage-target="dealFx">
+        <span class="booster__twinkle"></span><span class="booster__twinkle"></span><span class="booster__twinkle"></span><span class="booster__twinkle"></span><span class="booster__twinkle"></span>
+      </span>
+      <ol class="booster__deal" aria-label="Capsule result" data-booster-stage-target="deal" data-action="click-&gt;booster-stage#activate"></ol>
+    </div>
+    <div class="booster__pile-area" data-booster-stage-target="pileArea" hidden="">
+      <ol class="booster__pile" aria-label="Capsule result" data-booster-stage-target="pile" data-action="click-&gt;booster-stage#activate pointerdown-&gt;booster-stage#press pointermove-&gt;booster-stage#drag pointerup-&gt;booster-stage#lift pointercancel-&gt;booster-stage#cancel"></ol>
+    </div>
+    <div class="booster-plate-band" data-controller="booster-plate" hidden="">
+  <div class="booster__celebration-host" data-controller="booster-celebration" data-booster-celebration-phone-value="true">
+    <template data-booster-celebration-target="list"><div class="booster-celebration booster-celebration--phone"></div></template>
+    <template data-booster-celebration-target="step"><div class="booster-celebration__step"><span class="booster-celebration__position"></span><button type="button" class="button button--secondary booster-celebration__next" aria-label="Next result" data-action="booster-celebration#step"><span class="booster-celebration__icon-wrap" aria-hidden="true"><svg class="pixel-icon booster-celebration__icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3 5" width="6" height="10" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h1v1h-1zM0 1h2v1h-2zM0 2h3v1h-3zM0 3h2v1h-2zM0 4h1v1h-1z"></path></svg></span></button></div></template>
+    <button type="button" class="button button--secondary booster-celebration__dismiss" hidden="hidden" data-booster-celebration-target="dismiss" data-action="booster-celebration#dismiss">Continue</button>
+
+  <template data-booster-celebration-target="result"><a class="booster-celebration__banner" data-turbo-prefetch="false" data-action="booster-celebration#leave"><span class="booster-celebration__head" aria-hidden="true"><span class="booster-celebration__wipe"><span class="booster-celebration__ribbon"><span></span></span></span><i class="booster-celebration__fold"></i><span class="booster-celebration__glints"><i></i><i></i><i></i></span></span><span class="booster-celebration__row" aria-hidden="true"><span class="booster-celebration__name"><span class="booster-celebration__set-name"></span><span class="booster-celebration__stamp"></span></span><span class="booster-celebration__count"><span class="booster-celebration__roll"><span><span class="booster-celebration__before"></span><span class="booster-celebration__owned"></span></span></span><span class="booster-celebration__total"></span></span></span><span class="booster-celebration__gauge" aria-hidden="true"><i class="booster-celebration__fill booster-celebration__fill--new"></i><i class="booster-celebration__fill booster-celebration__fill--before"></i><i class="booster-celebration__lime"></i><i class="booster-celebration__glow"></i><span class="booster-celebration__end"></span></span><span class="booster-celebration__icon-wrap booster-celebration__arrow" aria-hidden="true"><svg class="pixel-icon booster-celebration__icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4 7" width="8" height="14" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h1v1h-1zM0 1h2v1h-2zM0 2h3v1h-3zM0 3h4v1h-4zM0 4h3v1h-3zM0 5h2v1h-2zM0 6h1v1h-1z"></path></svg></span></a></template>
+  <template data-booster-celebration-target="folded"><a href="/en/library" class="booster-celebration__banner" data-tier="folded" data-turbo-prefetch="false" data-action="booster-celebration#leave"><span class="booster-celebration__head" aria-hidden="true"><span class="booster-celebration__wipe"><span class="booster-celebration__ribbon"><span></span></span></span><i class="booster-celebration__fold"></i></span><span class="booster-celebration__marks" aria-hidden="true"></span><span class="booster-celebration__sub" aria-hidden="true"><b class="booster-celebration__set"></b></span><span class="booster-celebration__icon-wrap booster-celebration__arrow" aria-hidden="true"><svg class="pixel-icon booster-celebration__icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4 7" width="8" height="14" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h1v1h-1zM0 1h2v1h-2zM0 2h3v1h-3zM0 3h4v1h-4zM0 4h3v1h-3zM0 5h2v1h-2zM0 6h1v1h-1z"></path></svg></span></a></template>
+  <template data-booster-celebration-target="tick"><i class="booster-celebration__tick"></i></template>
+  <template data-booster-celebration-target="mark"><span class="booster-celebration__mark"></span></template>
+  <template data-booster-celebration-target="notches"><span class="booster-celebration__notches"></span></template>
+  <template data-booster-celebration-target="sparks"><span class="booster-celebration__sparks"></span></template>
+  <template data-booster-celebration-target="stamp"><span class="booster-celebration__stamp"></span></template>
+  <template data-booster-celebration-target="check"><span class="booster-celebration__icon-wrap booster-celebration__check" aria-hidden="true"><svg class="pixel-icon booster-celebration__icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 6" width="14" height="12" shape-rendering="crispEdges"><path fill="currentColor" d="M6 0h1v1h-1zM5 1h2v1h-2zM0 2h1v1h-1zM4 2h2v1h-2zM0 3h2v1h-2zM3 3h2v1h-2zM1 4h3v1h-3zM2 5h1v1h-1z"></path></svg></span></template>
+    <template data-booster-celebration-target="rank" data-rank="novice"><span class="booster-celebration__icon-wrap booster-celebration__rank" aria-hidden="true"><svg class="pixel-icon rank-mark rank-mark--novice booster-celebration__icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 5" width="18" height="10" shape-rendering="crispEdges"><path fill="currentColor" d="M4 0h1v1h-1zM3 1h3v1h-3zM2 2h2v1h-2zM5 2h2v1h-2zM1 3h2v1h-2zM6 3h2v1h-2zM0 4h2v1h-2zM7 4h2v1h-2z"></path></svg></span></template>
+    <template data-booster-celebration-target="rank" data-rank="apprentice"><span class="booster-celebration__icon-wrap booster-celebration__rank" aria-hidden="true"><svg class="pixel-icon rank-mark rank-mark--apprentice booster-celebration__icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 8" width="18" height="16" shape-rendering="crispEdges"><path fill="currentColor" d="M4 0h1v1h-1zM3 1h3v1h-3zM2 2h2v1h-2zM5 2h2v1h-2zM1 3h2v1h-2zM4 3h1v1h-1zM6 3h2v1h-2zM0 4h2v1h-2zM3 4h3v1h-3zM7 4h2v1h-2zM2 5h2v1h-2zM5 5h2v1h-2zM1 6h2v1h-2zM6 6h2v1h-2zM0 7h2v1h-2zM7 7h2v1h-2z"></path></svg></span></template>
+    <template data-booster-celebration-target="rank" data-rank="adept"><span class="booster-celebration__icon-wrap booster-celebration__rank" aria-hidden="true"><svg class="pixel-icon rank-mark rank-mark--adept booster-celebration__icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 11" width="18" height="22" shape-rendering="crispEdges"><path fill="currentColor" d="M4 0h1v1h-1zM3 1h3v1h-3zM2 2h2v1h-2zM5 2h2v1h-2zM1 3h2v1h-2zM4 3h1v1h-1zM6 3h2v1h-2zM0 4h2v1h-2zM3 4h3v1h-3zM7 4h2v1h-2zM2 5h2v1h-2zM5 5h2v1h-2zM1 6h2v1h-2zM4 6h1v1h-1zM6 6h2v1h-2zM0 7h2v1h-2zM3 7h3v1h-3zM7 7h2v1h-2zM2 8h2v1h-2zM5 8h2v1h-2zM1 9h2v1h-2zM6 9h2v1h-2zM0 10h2v1h-2zM7 10h2v1h-2z"></path></svg></span></template>
+    <template data-booster-celebration-target="rank" data-rank="expert"><span class="booster-celebration__icon-wrap booster-celebration__rank" aria-hidden="true"><svg class="pixel-icon rank-mark rank-mark--expert booster-celebration__icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 9" width="18" height="18" shape-rendering="crispEdges"><path fill="currentColor" d="M4 0h1v1h-1zM3 1h3v1h-3zM3 2h3v1h-3zM0 3h9v1h-9zM1 4h7v1h-7zM2 5h5v1h-5zM2 6h5v1h-5zM1 7h3v1h-3zM5 7h3v1h-3zM1 8h2v1h-2zM6 8h2v1h-2z"></path></svg></span></template>
+    <template data-booster-celebration-target="rank" data-rank="master"><span class="booster-celebration__icon-wrap booster-celebration__rank" aria-hidden="true"><svg class="pixel-icon rank-mark rank-mark--master booster-celebration__icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 7" width="32" height="14" shape-rendering="crispEdges"><path fill="currentColor" d="M3 0h1v1h-1zM12 0h1v1h-1zM2 1h3v1h-3zM11 1h3v1h-3zM0 2h7v1h-7zM9 2h7v1h-7zM1 3h5v1h-5zM10 3h5v1h-5zM2 4h3v1h-3zM11 4h3v1h-3zM1 5h2v1h-2zM4 5h2v1h-2zM10 5h2v1h-2zM13 5h2v1h-2zM1 6h1v1h-1zM5 6h1v1h-1zM10 6h1v1h-1zM14 6h1v1h-1z"></path></svg></span></template>
+</div>
+
+</div>
+
+    <div class="booster-tray" role="group" aria-label="Stored cards" data-controller="booster-tray" data-booster-tray-palette-width-value="109" data-booster-tray-palette-height-value="112" hidden="">
+  <p class="booster-tray__count">
+    <span class="booster-tray__count-label">Card</span>
+    <span class="booster-tray__count-value" data-booster-tray-target="count"></span>
+  </p>
+  <ol class="booster-tray__slots" data-booster-tray-target="slots" data-action="click-&gt;booster-tray#open"></ol>
+  <template data-booster-tray-target="empty"><li class="booster-tray__item"><span class="booster-tray__slot" aria-hidden="true"></span></li></template>
+  <template data-booster-tray-target="filled"><button type="button" class="booster-tray__slot booster-tray__slot--filled"><canvas class="booster-tray__cover" aria-hidden="true"></canvas><span class="booster-tray__icon" aria-hidden="true"></span></button></template>
+</div>
+
+  </div>
+  <template data-booster-stage-target="banner">
+    <div class="booster__banner" aria-hidden="true">
+      <div class="booster__banner-row">
+        <span class="booster__banner-icon"></span>
+        <span class="booster__banner-name"></span>
+        <span class="booster__banner-icon"></span>
+      </div>
+      <p class="booster__banner-line"></p>
+    </div>
+  </template>
+  <canvas class="booster__sparks" aria-hidden="true" data-booster-stage-target="sparks"></canvas>
+  <div class="booster__scanlines" aria-hidden="true" data-booster-stage-target="scanlines"><span class="booster__tear"></span><span class="booster__tear"></span></div>
+  <div class="booster__flash" aria-hidden="true" data-booster-stage-target="flash"></div>
+  <template data-booster-stage-target="card">
+  <li class="booster-card">
+    <div class="booster-card__frame">
+      <div class="booster-card__travel">
+        <div class="booster-card__float">
+          <div class="booster-card__hover">
+            <div class="booster-card__lift">
+              <span class="booster-card__aura" aria-hidden="true"></span>
+              <span class="booster-card__glow" aria-hidden="true"></span>
+              <span class="card-rays booster-card__rays" aria-hidden="true"></span>
+              <div class="booster-card__flip">
+                <div class="booster-card__back" aria-hidden="true"></div>
+                <div class="booster-card__front" aria-hidden="true"></div>
+                <div class="booster-card__marks" aria-hidden="true"><span class="booster-card__new">New</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="booster-card__fx" aria-hidden="true"></div>
+      <button type="button" class="booster-card__hit"></button>
+        <div class="booster-card__move" hidden="">
+          <p class="booster-card__move-label" role="status"></p>
+          <button type="button" class="button button--secondary button--small">Undo</button>
+
+        </div>
+    </div>
+    <div class="booster-card__badges">
+        <button type="button" class="booster-card__action booster-card__repost" data-tip="Repost to the feed"><svg class="pixel-icon booster-card__action-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 7" width="16" height="14" shape-rendering="crispEdges"><path fill="currentColor" d="M5 0h1v1h-1zM5 1h2v1h-2zM2 2h6v1h-6zM1 3h1v1h-1zM5 3h2v1h-2zM0 4h1v1h-1zM5 4h1v1h-1zM0 5h1v1h-1zM0 6h1v1h-1z"></path></svg></button>
+        <button type="button" class="booster-card__action booster-card__entrust" data-market="entrust" data-tip="Entrust to the Brotherhood"><svg class="pixel-icon booster-card__action-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8" width="16" height="16" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h8v1h-8zM0 1h1v1h-1zM7 1h1v1h-1zM0 2h1v1h-1zM3 2h2v1h-2zM7 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM5 3h1v1h-1zM7 3h1v1h-1zM0 4h1v1h-1zM3 4h2v1h-2zM7 4h1v1h-1zM0 5h1v1h-1zM7 5h1v1h-1zM0 6h8v1h-8zM1 7h1v1h-1zM6 7h1v1h-1z"></path></svg></button>
+        <button type="button" class="booster-card__action booster-card__sell" data-market="sell" data-tiers="rare epic legendary" data-tip="Sell on the market"><svg class="pixel-icon booster-card__action-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 7" width="16" height="14" shape-rendering="crispEdges"><path fill="currentColor" d="M4 0h4v1h-4zM3 1h3v1h-3zM7 1h1v1h-1zM2 2h6v1h-6zM1 3h6v1h-6zM0 4h6v1h-6zM1 5h4v1h-4zM2 6h2v1h-2z"></path></svg></button>
+    </div>
+  </li>
+</template>
+
+</div>
+
+    <div class="booster__phone-actions" data-booster-target="phoneActions"></div>
+  </div>
+  <dialog class="booster-zoom" aria-labelledby="booster-zoom-title" data-controller="booster-zoom" data-action="click-&gt;booster-zoom#scrim close-&gt;booster-zoom#closed">
+  <div class="booster-zoom__panel">
+    <div class="booster-zoom__stage" data-action="pointerdown-&gt;booster-zoom#press pointermove-&gt;booster-zoom#drag pointerup-&gt;booster-zoom#release pointercancel-&gt;booster-zoom#cancel">
+      <button type="button" class="booster-zoom__nav booster-zoom__nav--previous" aria-label="Previous card" data-booster-zoom-target="previous" data-action="booster-zoom#previous"><svg class="pixel-icon booster-zoom__nav-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4 7" width="8" height="14" shape-rendering="crispEdges"><path fill="currentColor" d="M3 0h1v1h-1zM2 1h2v1h-2zM1 2h3v1h-3zM0 3h4v1h-4zM1 4h3v1h-3zM2 5h2v1h-2zM3 6h1v1h-1z"></path></svg></button>
+      <div class="booster-zoom__card"><span class="card-rays card-rays--large booster-zoom__rays" aria-hidden="true" data-booster-zoom-target="rays" hidden=""></span><div class="booster-zoom__face" aria-hidden="true" data-booster-zoom-target="face"></div></div>
+      <button type="button" class="booster-zoom__nav booster-zoom__nav--next" aria-label="Next card" data-booster-zoom-target="next" data-action="booster-zoom#next"><svg class="pixel-icon booster-zoom__nav-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4 7" width="8" height="14" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h1v1h-1zM0 1h2v1h-2zM0 2h3v1h-3zM0 3h4v1h-4zM0 4h3v1h-3zM0 5h2v1h-2zM0 6h1v1h-1z"></path></svg></button>
+    </div>
+    <h2 id="booster-zoom-title" class="booster-zoom__title" data-booster-zoom-target="title"></h2>
+    <p class="booster-zoom__line">
+      <span class="booster-zoom__icon" aria-hidden="true" data-booster-zoom-target="icon"></span>
+      <span data-booster-zoom-target="line"></span>
+    </p>
+    <turbo-frame class="booster-zoom__facts" hidden="hidden" data-booster-zoom-target="facts" data-action="turbo:frame-missing-&gt;booster-zoom#factsMissing" id="card-facts" target="_top"></turbo-frame>
+    <div class="booster-zoom__actions">
+      <a class="button button--primary booster-zoom__see" data-booster-zoom-target="see" data-action="booster-zoom#see">See the card</a>
+        <button type="button" class="button button--secondary booster-zoom__repost" data-booster-zoom-target="repost" data-action="booster-zoom#repost">Repost</button>
+
+      <button type="button" class="button button--secondary booster-zoom__close" data-action="booster-zoom#shut">Close</button>
+
+    </div>
+    <p class="booster-zoom__tip">Hold the card to tilt it</p>
+      <p class="visually-hidden booster-zoom__status" role="status" data-booster-zoom-target="status"></p>
+  </div>
+</dialog>
+
+  <div class="visually-hidden" role="status" aria-live="polite" data-booster-target="live"></div>
+  <template data-booster-target="announcement"><span></span></template>
+    <template data-booster-target="rarity" data-tier="common" data-name="Common" data-label="Common"><svg class="pixel-icon booster-card__label-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 7" width="14" height="14" shape-rendering="crispEdges"><path fill="#dfe6ec" d="M2 0h3v1h-3zM1 1h1v1h-1zM0 2h1v1h-1z"></path><path fill="#8f98a0" d="M2 1h4v1h-4zM1 2h6v1h-6zM0 3h7v1h-7zM0 4h6v1h-6zM1 5h4v1h-4z"></path><path fill="#4d5866" d="M6 4h1v1h-1zM5 5h1v1h-1zM2 6h3v1h-3z"></path></svg></template>
+    <template data-booster-target="rarity" data-tier="uncommon" data-name="Uncommon" data-label="Uncommon"><svg class="pixel-icon booster-card__label-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 7" width="14" height="14" shape-rendering="crispEdges"><path fill="#b2f7d4" d="M1 0h5v1h-5zM0 1h1v1h-1zM2 2h3v1h-3z"></path><path fill="#3fcf8e" d="M6 1h1v1h-1zM0 2h1v1h-1zM6 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM0 4h1v1h-1zM6 4h1v1h-1zM0 5h1v1h-1z"></path><path fill="#16684a" d="M2 4h3v1h-3zM6 5h1v1h-1zM1 6h5v1h-5z"></path></svg></template>
+    <template data-booster-target="rarity" data-tier="rare" data-name="Rare" data-label="Rare"><svg class="pixel-icon booster-card__label-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 7" width="14" height="14" shape-rendering="crispEdges"><path fill="#d2efff" d="M3 0h1v1h-1zM2 1h1v1h-1zM1 2h1v1h-1zM0 3h1v1h-1z"></path><path fill="#66c0f4" d="M3 1h2v1h-2zM2 2h4v1h-4zM1 3h5v1h-5zM1 4h4v1h-4zM2 5h2v1h-2z"></path><path fill="#2a6f9a" d="M6 3h1v1h-1zM5 4h1v1h-1zM4 5h1v1h-1zM3 6h1v1h-1z"></path></svg></template>
+    <template data-booster-target="rarity" data-tier="epic" data-name="Epic" data-label="Epic"><svg class="pixel-icon booster-card__label-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 7" width="14" height="14" shape-rendering="crispEdges"><path fill="#ead9ff" d="M3 0h1v1h-1zM2 2h1v1h-1zM1 4h1v1h-1z"></path><path fill="#b47cff" d="M3 1h1v1h-1zM3 2h2v1h-2zM2 3h3v1h-3zM2 4h4v1h-4zM1 5h5v1h-5z"></path><path fill="#55308f" d="M6 5h1v1h-1zM0 6h7v1h-7z"></path></svg></template>
+    <template data-booster-target="rarity" data-tier="legendary" data-name="Legendary" data-label="Legendary!"><svg class="pixel-icon booster-card__label-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 7" width="14" height="14" shape-rendering="crispEdges"><path fill="#fff3c4" d="M3 0h1v1h-1zM2 1h1v1h-1zM4 1h1v1h-1zM0 2h2v1h-2zM5 2h2v1h-2z"></path><path fill="#f4c542" d="M3 1h1v1h-1zM2 2h3v1h-3zM1 3h5v1h-5zM2 4h3v1h-3zM1 5h2v1h-2zM4 5h1v1h-1z"></path><path fill="#8f5e0a" d="M5 5h1v1h-1zM1 6h1v1h-1zM5 6h1v1h-1z"></path></svg></template>
+  <template data-booster-target="bank" data-available="2" data-special="1" data-openable="3" data-reserve-full="false" data-next-special-kind="bonus" data-server-time="TIME" data-next-pack-size="5" data-next-special-size="3"></template>
+  <template data-booster-target="market" data-entrust-url="/en/market/entrust" data-sell-url="/en/market/sell" data-settings="TOKEN" data-duration="24" data-entrustment-common="10" data-entrustment-uncommon="20" data-entrustment-rare="50" data-entrustment-epic="150" data-entrustment-legendary="1000" data-minimum-price-rare="78" data-minimum-price-epic="223" data-minimum-price-legendary="70000"></template>
+<template data-booster-target="held" data-reserve="standard" data-token="TOKEN" data-kind="regular" data-url="/en/packs/TOKEN" data-reveal-url="/en/packs/TOKEN/reveal" data-card-back-s="/assets/back-theme-rpg-s.png" data-card-back-m="/assets/back-theme-rpg-m.png" data-card-back-xl="/assets/back-theme-rpg-xl.png" data-card-back="set-theme-rpg" data-tier-count-common="0" data-tier-count-uncommon="0" data-tier-count-rare="0" data-tier-count-epic="1" data-tier-count-legendary="0">
+    <template data-part="card" data-index="0" data-slug="tin-soldier" data-season="1" data-tier="common" data-cover-url="https://images.example.test/401.jpg" data-title="Tin Soldier" data-year="2024" data-label="Tin Soldier — 2024" data-goals="" data-first-copy="true"></template>
+      <template data-part="face" data-index="0" data-size="s"><span class="card card--s card--rarity-common card--booster" data-controller="tilt" data-tilt-max-value="16">
+  <span class="card__body">
+    <span class="card__band">
+      <span class="card__title">Tin Soldier</span>
+    </span>
+    <span class="card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/401.jpg" data-card-art-width-value="50" data-card-art-height-value="51" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112">
+      <canvas class="card__canvas" width="50" height="51" aria-hidden="true" data-card-art-target="canvas"></canvas>
+      <span class="card__missing">
+        <svg class="pixel-icon card__missing-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 8" width="20" height="16" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h10v1h-10zM0 1h1v1h-1zM9 1h1v1h-1zM0 2h1v1h-1zM6 2h2v1h-2zM9 2h1v1h-1zM0 3h1v1h-1zM6 3h2v1h-2zM9 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM9 4h1v1h-1zM0 5h1v1h-1zM3 5h3v1h-3zM7 5h1v1h-1zM9 5h1v1h-1zM0 6h1v1h-1zM2 6h8v1h-8zM0 7h10v1h-10z"></path></svg>
+        <span class="card__missing-text">Image unavailable</span>
+      </span>
+    </span>
+    <span class="card__line">
+      <span class="card__year">2024</span>
+    </span>
+    <span class="card__line card__line--rarity">
+      <svg class="pixel-icon card__rarity-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5 5" width="10" height="10" shape-rendering="crispEdges"><path fill="#dfe6ec" d="M1 0h3v1h-3zM0 1h1v1h-1z"></path><path fill="#8f98a0" d="M1 1h4v1h-4zM0 2h5v1h-5zM0 3h4v1h-4z"></path><path fill="#4d5866" d="M4 3h1v1h-1zM1 4h3v1h-3z"></path></svg>
+      <span class="card__rarity">Common</span>
+      <span class="card__number">#1</span>
+    </span>
+  </span>
+    <span class="card__effects" aria-hidden="true">
+      <span class="card__reflection card__reflection--ceiling"></span>
+      <span class="card__reflection card__reflection--strips"></span>
+    </span>
+</span>
+</template>
+      <template data-part="face" data-index="0" data-size="m"><span class="card card--m card--rarity-common card--booster" data-controller="tilt" data-tilt-max-value="16">
+  <span class="card__body">
+    <span class="card__band">
+      <span class="card__title">Tin Soldier</span>
+    </span>
+    <span class="card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/401.jpg" data-card-art-width-value="72" data-card-art-height-value="74" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112">
+      <canvas class="card__canvas" width="72" height="74" aria-hidden="true" data-card-art-target="canvas"></canvas>
+      <span class="card__missing">
+        <svg class="pixel-icon card__missing-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 8" width="20" height="16" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h10v1h-10zM0 1h1v1h-1zM9 1h1v1h-1zM0 2h1v1h-1zM6 2h2v1h-2zM9 2h1v1h-1zM0 3h1v1h-1zM6 3h2v1h-2zM9 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM9 4h1v1h-1zM0 5h1v1h-1zM3 5h3v1h-3zM7 5h1v1h-1zM9 5h1v1h-1zM0 6h1v1h-1zM2 6h8v1h-8zM0 7h10v1h-10z"></path></svg>
+        <span class="card__missing-text">Image unavailable</span>
+      </span>
+    </span>
+    <span class="card__line">
+      <span class="card__year">2024</span>
+    </span>
+    <span class="card__line card__line--rarity">
+      <svg class="pixel-icon card__rarity-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5 5" width="10" height="10" shape-rendering="crispEdges"><path fill="#dfe6ec" d="M1 0h3v1h-3zM0 1h1v1h-1z"></path><path fill="#8f98a0" d="M1 1h4v1h-4zM0 2h5v1h-5zM0 3h4v1h-4z"></path><path fill="#4d5866" d="M4 3h1v1h-1zM1 4h3v1h-3z"></path></svg>
+      <span class="card__rarity">Common</span>
+      <span class="card__number">#1</span>
+    </span>
+  </span>
+    <span class="card__effects" aria-hidden="true">
+      <span class="card__reflection card__reflection--ceiling"></span>
+      <span class="card__reflection card__reflection--strips"></span>
+    </span>
+</span>
+</template>
+      <template data-part="face" data-index="0" data-size="xl"><span class="card card--xl card--rarity-common card--booster" data-controller="tilt" data-tilt-max-value="16">
+  <span class="card__body">
+    <span class="card__band">
+      <span class="card__title">Tin Soldier</span>
+    </span>
+    <span class="card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/401.jpg" data-card-art-width-value="109" data-card-art-height-value="112" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112">
+      <canvas class="card__canvas" width="109" height="112" aria-hidden="true" data-card-art-target="canvas"></canvas>
+      <span class="card__missing">
+        <svg class="pixel-icon card__missing-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 8" width="20" height="16" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h10v1h-10zM0 1h1v1h-1zM9 1h1v1h-1zM0 2h1v1h-1zM6 2h2v1h-2zM9 2h1v1h-1zM0 3h1v1h-1zM6 3h2v1h-2zM9 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM9 4h1v1h-1zM0 5h1v1h-1zM3 5h3v1h-3zM7 5h1v1h-1zM9 5h1v1h-1zM0 6h1v1h-1zM2 6h8v1h-8zM0 7h10v1h-10z"></path></svg>
+        <span class="card__missing-text">Image unavailable</span>
+      </span>
+    </span>
+    <span class="card__line">
+      <span class="card__year">2024</span>
+    </span>
+    <span class="card__line card__line--rarity">
+      <svg class="pixel-icon card__rarity-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 7" width="14" height="14" shape-rendering="crispEdges"><path fill="#dfe6ec" d="M2 0h3v1h-3zM1 1h1v1h-1zM0 2h1v1h-1z"></path><path fill="#8f98a0" d="M2 1h4v1h-4zM1 2h6v1h-6zM0 3h7v1h-7zM0 4h6v1h-6zM1 5h4v1h-4z"></path><path fill="#4d5866" d="M6 4h1v1h-1zM5 5h1v1h-1zM2 6h3v1h-3z"></path></svg>
+      <span class="card__rarity">Common</span>
+      <span class="card__number">S1 · #1</span>
+    </span>
+  </span>
+    <span class="card__effects" aria-hidden="true">
+      <span class="card__reflection card__reflection--ceiling"></span>
+      <span class="card__reflection card__reflection--strips"></span>
+    </span>
+</span>
+</template>
+    <template data-part="card" data-index="1" data-slug="portal" data-season="1" data-tier="epic" data-cover-url="https://images.example.test/400.jpg" data-title="Portal" data-year="2007" data-label="Portal — Valve, 2007" data-goals="" data-first-copy="false"></template>
+      <template data-part="face" data-index="1" data-size="s"><span class="card card--s card--rarity-epic card--booster" data-controller="tilt" data-tilt-max-value="16">
+  <span class="card__body">
+    <span class="card__band">
+      <span class="card__title">Portal</span>
+    </span>
+    <span class="card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/400.jpg" data-card-art-width-value="50" data-card-art-height-value="51" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112">
+      <canvas class="card__canvas" width="50" height="51" aria-hidden="true" data-card-art-target="canvas"></canvas>
+      <span class="card__missing">
+        <svg class="pixel-icon card__missing-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 8" width="20" height="16" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h10v1h-10zM0 1h1v1h-1zM9 1h1v1h-1zM0 2h1v1h-1zM6 2h2v1h-2zM9 2h1v1h-1zM0 3h1v1h-1zM6 3h2v1h-2zM9 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM9 4h1v1h-1zM0 5h1v1h-1zM3 5h3v1h-3zM7 5h1v1h-1zM9 5h1v1h-1zM0 6h1v1h-1zM2 6h8v1h-8zM0 7h10v1h-10z"></path></svg>
+        <span class="card__missing-text">Image unavailable</span>
+      </span>
+    </span>
+    <span class="card__line">
+      <span class="card__year">2007</span>
+    </span>
+    <span class="card__line card__line--rarity">
+      <svg class="pixel-icon card__rarity-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5 5" width="10" height="10" shape-rendering="crispEdges"><path fill="#ead9ff" d="M2 0h1v1h-1zM1 1h1v1h-1zM0 3h1v1h-1z"></path><path fill="#b47cff" d="M2 1h2v1h-2zM1 2h3v1h-3zM1 3h4v1h-4z"></path><path fill="#55308f" d="M0 4h5v1h-5z"></path></svg>
+      <span class="card__rarity">Epic</span>
+      <span class="card__number">#4</span>
+    </span>
+  </span>
+    <span class="card__effects" aria-hidden="true">
+      <span class="card__reflection card__reflection--ceiling"></span>
+      <span class="card__reflection card__reflection--strips"></span>
+    </span>
+</span>
+</template>
+      <template data-part="face" data-index="1" data-size="m"><span class="card card--m card--rarity-epic card--booster" data-controller="tilt" data-tilt-max-value="16">
+  <span class="card__body">
+    <span class="card__band">
+      <span class="card__title">Portal</span>
+        <span class="card__publisher">Valve</span>
+    </span>
+    <span class="card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/400.jpg" data-card-art-width-value="72" data-card-art-height-value="74" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112">
+      <canvas class="card__canvas" width="72" height="74" aria-hidden="true" data-card-art-target="canvas"></canvas>
+      <span class="card__missing">
+        <svg class="pixel-icon card__missing-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 8" width="20" height="16" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h10v1h-10zM0 1h1v1h-1zM9 1h1v1h-1zM0 2h1v1h-1zM6 2h2v1h-2zM9 2h1v1h-1zM0 3h1v1h-1zM6 3h2v1h-2zM9 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM9 4h1v1h-1zM0 5h1v1h-1zM3 5h3v1h-3zM7 5h1v1h-1zM9 5h1v1h-1zM0 6h1v1h-1zM2 6h8v1h-8zM0 7h10v1h-10z"></path></svg>
+        <span class="card__missing-text">Image unavailable</span>
+      </span>
+    </span>
+    <span class="card__line">
+      <span class="card__year">2007</span>
+    </span>
+    <span class="card__line card__line--rarity">
+      <svg class="pixel-icon card__rarity-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5 5" width="10" height="10" shape-rendering="crispEdges"><path fill="#ead9ff" d="M2 0h1v1h-1zM1 1h1v1h-1zM0 3h1v1h-1z"></path><path fill="#b47cff" d="M2 1h2v1h-2zM1 2h3v1h-3zM1 3h4v1h-4z"></path><path fill="#55308f" d="M0 4h5v1h-5z"></path></svg>
+      <span class="card__rarity">Epic</span>
+      <span class="card__number">#4</span>
+    </span>
+  </span>
+    <span class="card__effects" aria-hidden="true">
+      <span class="card__reflection card__reflection--ceiling"></span>
+      <span class="card__reflection card__reflection--strips"></span>
+    </span>
+</span>
+</template>
+      <template data-part="face" data-index="1" data-size="xl"><span class="card card--xl card--rarity-epic card--booster" data-controller="tilt" data-tilt-max-value="16">
+  <span class="card__body">
+    <span class="card__band">
+      <span class="card__title">Portal</span>
+        <span class="card__publisher">Valve</span>
+    </span>
+    <span class="card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/400.jpg" data-card-art-width-value="109" data-card-art-height-value="112" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112">
+      <canvas class="card__canvas" width="109" height="112" aria-hidden="true" data-card-art-target="canvas"></canvas>
+      <span class="card__missing">
+        <svg class="pixel-icon card__missing-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 8" width="20" height="16" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h10v1h-10zM0 1h1v1h-1zM9 1h1v1h-1zM0 2h1v1h-1zM6 2h2v1h-2zM9 2h1v1h-1zM0 3h1v1h-1zM6 3h2v1h-2zM9 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM9 4h1v1h-1zM0 5h1v1h-1zM3 5h3v1h-3zM7 5h1v1h-1zM9 5h1v1h-1zM0 6h1v1h-1zM2 6h8v1h-8zM0 7h10v1h-10z"></path></svg>
+        <span class="card__missing-text">Image unavailable</span>
+      </span>
+    </span>
+    <span class="card__line">
+      <span class="card__year">2007</span>
+    </span>
+    <span class="card__line card__line--rarity">
+      <svg class="pixel-icon card__rarity-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 7" width="14" height="14" shape-rendering="crispEdges"><path fill="#ead9ff" d="M3 0h1v1h-1zM2 2h1v1h-1zM1 4h1v1h-1z"></path><path fill="#b47cff" d="M3 1h1v1h-1zM3 2h2v1h-2zM2 3h3v1h-3zM2 4h4v1h-4zM1 5h5v1h-5z"></path><path fill="#55308f" d="M6 5h1v1h-1zM0 6h7v1h-7z"></path></svg>
+      <span class="card__rarity">Epic</span>
+      <span class="card__number">S1 · #4</span>
+    </span>
+  </span>
+    <span class="card__effects" aria-hidden="true">
+      <span class="card__reflection card__reflection--ceiling"></span>
+      <span class="card__reflection card__reflection--strips"></span>
+    </span>
+</span>
+</template>
+    <template data-part="card" data-index="2" data-slug="tin-soldier" data-season="1" data-tier="common" data-cover-url="https://images.example.test/401.jpg" data-title="Tin Soldier" data-year="2024" data-label="Tin Soldier — 2024" data-goals="" data-first-copy="false"></template>
+      <template data-part="face" data-index="2" data-size="s"><span class="card card--s card--rarity-common card--booster" data-controller="tilt" data-tilt-max-value="16">
+  <span class="card__body">
+    <span class="card__band">
+      <span class="card__title">Tin Soldier</span>
+    </span>
+    <span class="card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/401.jpg" data-card-art-width-value="50" data-card-art-height-value="51" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112">
+      <canvas class="card__canvas" width="50" height="51" aria-hidden="true" data-card-art-target="canvas"></canvas>
+      <span class="card__missing">
+        <svg class="pixel-icon card__missing-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 8" width="20" height="16" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h10v1h-10zM0 1h1v1h-1zM9 1h1v1h-1zM0 2h1v1h-1zM6 2h2v1h-2zM9 2h1v1h-1zM0 3h1v1h-1zM6 3h2v1h-2zM9 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM9 4h1v1h-1zM0 5h1v1h-1zM3 5h3v1h-3zM7 5h1v1h-1zM9 5h1v1h-1zM0 6h1v1h-1zM2 6h8v1h-8zM0 7h10v1h-10z"></path></svg>
+        <span class="card__missing-text">Image unavailable</span>
+      </span>
+    </span>
+    <span class="card__line">
+      <span class="card__year">2024</span>
+    </span>
+    <span class="card__line card__line--rarity">
+      <svg class="pixel-icon card__rarity-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5 5" width="10" height="10" shape-rendering="crispEdges"><path fill="#dfe6ec" d="M1 0h3v1h-3zM0 1h1v1h-1z"></path><path fill="#8f98a0" d="M1 1h4v1h-4zM0 2h5v1h-5zM0 3h4v1h-4z"></path><path fill="#4d5866" d="M4 3h1v1h-1zM1 4h3v1h-3z"></path></svg>
+      <span class="card__rarity">Common</span>
+      <span class="card__number">#1</span>
+    </span>
+  </span>
+    <span class="card__effects" aria-hidden="true">
+      <span class="card__reflection card__reflection--ceiling"></span>
+      <span class="card__reflection card__reflection--strips"></span>
+    </span>
+</span>
+</template>
+      <template data-part="face" data-index="2" data-size="m"><span class="card card--m card--rarity-common card--booster" data-controller="tilt" data-tilt-max-value="16">
+  <span class="card__body">
+    <span class="card__band">
+      <span class="card__title">Tin Soldier</span>
+    </span>
+    <span class="card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/401.jpg" data-card-art-width-value="72" data-card-art-height-value="74" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112">
+      <canvas class="card__canvas" width="72" height="74" aria-hidden="true" data-card-art-target="canvas"></canvas>
+      <span class="card__missing">
+        <svg class="pixel-icon card__missing-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 8" width="20" height="16" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h10v1h-10zM0 1h1v1h-1zM9 1h1v1h-1zM0 2h1v1h-1zM6 2h2v1h-2zM9 2h1v1h-1zM0 3h1v1h-1zM6 3h2v1h-2zM9 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM9 4h1v1h-1zM0 5h1v1h-1zM3 5h3v1h-3zM7 5h1v1h-1zM9 5h1v1h-1zM0 6h1v1h-1zM2 6h8v1h-8zM0 7h10v1h-10z"></path></svg>
+        <span class="card__missing-text">Image unavailable</span>
+      </span>
+    </span>
+    <span class="card__line">
+      <span class="card__year">2024</span>
+    </span>
+    <span class="card__line card__line--rarity">
+      <svg class="pixel-icon card__rarity-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5 5" width="10" height="10" shape-rendering="crispEdges"><path fill="#dfe6ec" d="M1 0h3v1h-3zM0 1h1v1h-1z"></path><path fill="#8f98a0" d="M1 1h4v1h-4zM0 2h5v1h-5zM0 3h4v1h-4z"></path><path fill="#4d5866" d="M4 3h1v1h-1zM1 4h3v1h-3z"></path></svg>
+      <span class="card__rarity">Common</span>
+      <span class="card__number">#1</span>
+    </span>
+  </span>
+    <span class="card__effects" aria-hidden="true">
+      <span class="card__reflection card__reflection--ceiling"></span>
+      <span class="card__reflection card__reflection--strips"></span>
+    </span>
+</span>
+</template>
+      <template data-part="face" data-index="2" data-size="xl"><span class="card card--xl card--rarity-common card--booster" data-controller="tilt" data-tilt-max-value="16">
+  <span class="card__body">
+    <span class="card__band">
+      <span class="card__title">Tin Soldier</span>
+    </span>
+    <span class="card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/401.jpg" data-card-art-width-value="109" data-card-art-height-value="112" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112">
+      <canvas class="card__canvas" width="109" height="112" aria-hidden="true" data-card-art-target="canvas"></canvas>
+      <span class="card__missing">
+        <svg class="pixel-icon card__missing-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 8" width="20" height="16" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h10v1h-10zM0 1h1v1h-1zM9 1h1v1h-1zM0 2h1v1h-1zM6 2h2v1h-2zM9 2h1v1h-1zM0 3h1v1h-1zM6 3h2v1h-2zM9 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM9 4h1v1h-1zM0 5h1v1h-1zM3 5h3v1h-3zM7 5h1v1h-1zM9 5h1v1h-1zM0 6h1v1h-1zM2 6h8v1h-8zM0 7h10v1h-10z"></path></svg>
+        <span class="card__missing-text">Image unavailable</span>
+      </span>
+    </span>
+    <span class="card__line">
+      <span class="card__year">2024</span>
+    </span>
+    <span class="card__line card__line--rarity">
+      <svg class="pixel-icon card__rarity-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 7" width="14" height="14" shape-rendering="crispEdges"><path fill="#dfe6ec" d="M2 0h3v1h-3zM1 1h1v1h-1zM0 2h1v1h-1z"></path><path fill="#8f98a0" d="M2 1h4v1h-4zM1 2h6v1h-6zM0 3h7v1h-7zM0 4h6v1h-6zM1 5h4v1h-4z"></path><path fill="#4d5866" d="M6 4h1v1h-1zM5 5h1v1h-1zM2 6h3v1h-3z"></path></svg>
+      <span class="card__rarity">Common</span>
+      <span class="card__number">S1 · #1</span>
+    </span>
+  </span>
+    <span class="card__effects" aria-hidden="true">
+      <span class="card__reflection card__reflection--ceiling"></span>
+      <span class="card__reflection card__reflection--strips"></span>
+    </span>
+</span>
+</template>
+    <template data-part="card" data-index="3" data-slug="portal" data-season="1" data-tier="epic" data-cover-url="https://images.example.test/400.jpg" data-title="Portal" data-year="2007" data-label="Portal — Valve, 2007" data-goals="" data-first-copy="false"></template>
+      <template data-part="face" data-index="3" data-size="s"><span class="card card--s card--rarity-epic card--booster" data-controller="tilt" data-tilt-max-value="16">
+  <span class="card__body">
+    <span class="card__band">
+      <span class="card__title">Portal</span>
+    </span>
+    <span class="card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/400.jpg" data-card-art-width-value="50" data-card-art-height-value="51" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112">
+      <canvas class="card__canvas" width="50" height="51" aria-hidden="true" data-card-art-target="canvas"></canvas>
+      <span class="card__missing">
+        <svg class="pixel-icon card__missing-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 8" width="20" height="16" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h10v1h-10zM0 1h1v1h-1zM9 1h1v1h-1zM0 2h1v1h-1zM6 2h2v1h-2zM9 2h1v1h-1zM0 3h1v1h-1zM6 3h2v1h-2zM9 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM9 4h1v1h-1zM0 5h1v1h-1zM3 5h3v1h-3zM7 5h1v1h-1zM9 5h1v1h-1zM0 6h1v1h-1zM2 6h8v1h-8zM0 7h10v1h-10z"></path></svg>
+        <span class="card__missing-text">Image unavailable</span>
+      </span>
+    </span>
+    <span class="card__line">
+      <span class="card__year">2007</span>
+    </span>
+    <span class="card__line card__line--rarity">
+      <svg class="pixel-icon card__rarity-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5 5" width="10" height="10" shape-rendering="crispEdges"><path fill="#ead9ff" d="M2 0h1v1h-1zM1 1h1v1h-1zM0 3h1v1h-1z"></path><path fill="#b47cff" d="M2 1h2v1h-2zM1 2h3v1h-3zM1 3h4v1h-4z"></path><path fill="#55308f" d="M0 4h5v1h-5z"></path></svg>
+      <span class="card__rarity">Epic</span>
+      <span class="card__number">#4</span>
+    </span>
+  </span>
+    <span class="card__effects" aria-hidden="true">
+      <span class="card__reflection card__reflection--ceiling"></span>
+      <span class="card__reflection card__reflection--strips"></span>
+    </span>
+</span>
+</template>
+      <template data-part="face" data-index="3" data-size="m"><span class="card card--m card--rarity-epic card--booster" data-controller="tilt" data-tilt-max-value="16">
+  <span class="card__body">
+    <span class="card__band">
+      <span class="card__title">Portal</span>
+        <span class="card__publisher">Valve</span>
+    </span>
+    <span class="card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/400.jpg" data-card-art-width-value="72" data-card-art-height-value="74" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112">
+      <canvas class="card__canvas" width="72" height="74" aria-hidden="true" data-card-art-target="canvas"></canvas>
+      <span class="card__missing">
+        <svg class="pixel-icon card__missing-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 8" width="20" height="16" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h10v1h-10zM0 1h1v1h-1zM9 1h1v1h-1zM0 2h1v1h-1zM6 2h2v1h-2zM9 2h1v1h-1zM0 3h1v1h-1zM6 3h2v1h-2zM9 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM9 4h1v1h-1zM0 5h1v1h-1zM3 5h3v1h-3zM7 5h1v1h-1zM9 5h1v1h-1zM0 6h1v1h-1zM2 6h8v1h-8zM0 7h10v1h-10z"></path></svg>
+        <span class="card__missing-text">Image unavailable</span>
+      </span>
+    </span>
+    <span class="card__line">
+      <span class="card__year">2007</span>
+    </span>
+    <span class="card__line card__line--rarity">
+      <svg class="pixel-icon card__rarity-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5 5" width="10" height="10" shape-rendering="crispEdges"><path fill="#ead9ff" d="M2 0h1v1h-1zM1 1h1v1h-1zM0 3h1v1h-1z"></path><path fill="#b47cff" d="M2 1h2v1h-2zM1 2h3v1h-3zM1 3h4v1h-4z"></path><path fill="#55308f" d="M0 4h5v1h-5z"></path></svg>
+      <span class="card__rarity">Epic</span>
+      <span class="card__number">#4</span>
+    </span>
+  </span>
+    <span class="card__effects" aria-hidden="true">
+      <span class="card__reflection card__reflection--ceiling"></span>
+      <span class="card__reflection card__reflection--strips"></span>
+    </span>
+</span>
+</template>
+      <template data-part="face" data-index="3" data-size="xl"><span class="card card--xl card--rarity-epic card--booster" data-controller="tilt" data-tilt-max-value="16">
+  <span class="card__body">
+    <span class="card__band">
+      <span class="card__title">Portal</span>
+        <span class="card__publisher">Valve</span>
+    </span>
+    <span class="card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/400.jpg" data-card-art-width-value="109" data-card-art-height-value="112" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112">
+      <canvas class="card__canvas" width="109" height="112" aria-hidden="true" data-card-art-target="canvas"></canvas>
+      <span class="card__missing">
+        <svg class="pixel-icon card__missing-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 8" width="20" height="16" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h10v1h-10zM0 1h1v1h-1zM9 1h1v1h-1zM0 2h1v1h-1zM6 2h2v1h-2zM9 2h1v1h-1zM0 3h1v1h-1zM6 3h2v1h-2zM9 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM9 4h1v1h-1zM0 5h1v1h-1zM3 5h3v1h-3zM7 5h1v1h-1zM9 5h1v1h-1zM0 6h1v1h-1zM2 6h8v1h-8zM0 7h10v1h-10z"></path></svg>
+        <span class="card__missing-text">Image unavailable</span>
+      </span>
+    </span>
+    <span class="card__line">
+      <span class="card__year">2007</span>
+    </span>
+    <span class="card__line card__line--rarity">
+      <svg class="pixel-icon card__rarity-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 7" width="14" height="14" shape-rendering="crispEdges"><path fill="#ead9ff" d="M3 0h1v1h-1zM2 2h1v1h-1zM1 4h1v1h-1z"></path><path fill="#b47cff" d="M3 1h1v1h-1zM3 2h2v1h-2zM2 3h3v1h-3zM2 4h4v1h-4zM1 5h5v1h-5z"></path><path fill="#55308f" d="M6 5h1v1h-1zM0 6h7v1h-7z"></path></svg>
+      <span class="card__rarity">Epic</span>
+      <span class="card__number">S1 · #4</span>
+    </span>
+  </span>
+    <span class="card__effects" aria-hidden="true">
+      <span class="card__reflection card__reflection--ceiling"></span>
+      <span class="card__reflection card__reflection--strips"></span>
+    </span>
+</span>
+</template>
+    <template data-part="card" data-index="4" data-slug="portal" data-season="1" data-tier="epic" data-cover-url="https://images.example.test/400.jpg" data-title="Portal" data-year="2007" data-label="Portal — Valve, 2007" data-goals="" data-first-copy="false"></template>
+      <template data-part="face" data-index="4" data-size="s"><span class="card card--s card--rarity-epic card--booster" data-controller="tilt" data-tilt-max-value="16">
+  <span class="card__body">
+    <span class="card__band">
+      <span class="card__title">Portal</span>
+    </span>
+    <span class="card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/400.jpg" data-card-art-width-value="50" data-card-art-height-value="51" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112">
+      <canvas class="card__canvas" width="50" height="51" aria-hidden="true" data-card-art-target="canvas"></canvas>
+      <span class="card__missing">
+        <svg class="pixel-icon card__missing-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 8" width="20" height="16" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h10v1h-10zM0 1h1v1h-1zM9 1h1v1h-1zM0 2h1v1h-1zM6 2h2v1h-2zM9 2h1v1h-1zM0 3h1v1h-1zM6 3h2v1h-2zM9 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM9 4h1v1h-1zM0 5h1v1h-1zM3 5h3v1h-3zM7 5h1v1h-1zM9 5h1v1h-1zM0 6h1v1h-1zM2 6h8v1h-8zM0 7h10v1h-10z"></path></svg>
+        <span class="card__missing-text">Image unavailable</span>
+      </span>
+    </span>
+    <span class="card__line">
+      <span class="card__year">2007</span>
+    </span>
+    <span class="card__line card__line--rarity">
+      <svg class="pixel-icon card__rarity-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5 5" width="10" height="10" shape-rendering="crispEdges"><path fill="#ead9ff" d="M2 0h1v1h-1zM1 1h1v1h-1zM0 3h1v1h-1z"></path><path fill="#b47cff" d="M2 1h2v1h-2zM1 2h3v1h-3zM1 3h4v1h-4z"></path><path fill="#55308f" d="M0 4h5v1h-5z"></path></svg>
+      <span class="card__rarity">Epic</span>
+      <span class="card__number">#4</span>
+    </span>
+  </span>
+    <span class="card__effects" aria-hidden="true">
+      <span class="card__reflection card__reflection--ceiling"></span>
+      <span class="card__reflection card__reflection--strips"></span>
+    </span>
+</span>
+</template>
+      <template data-part="face" data-index="4" data-size="m"><span class="card card--m card--rarity-epic card--booster" data-controller="tilt" data-tilt-max-value="16">
+  <span class="card__body">
+    <span class="card__band">
+      <span class="card__title">Portal</span>
+        <span class="card__publisher">Valve</span>
+    </span>
+    <span class="card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/400.jpg" data-card-art-width-value="72" data-card-art-height-value="74" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112">
+      <canvas class="card__canvas" width="72" height="74" aria-hidden="true" data-card-art-target="canvas"></canvas>
+      <span class="card__missing">
+        <svg class="pixel-icon card__missing-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 8" width="20" height="16" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h10v1h-10zM0 1h1v1h-1zM9 1h1v1h-1zM0 2h1v1h-1zM6 2h2v1h-2zM9 2h1v1h-1zM0 3h1v1h-1zM6 3h2v1h-2zM9 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM9 4h1v1h-1zM0 5h1v1h-1zM3 5h3v1h-3zM7 5h1v1h-1zM9 5h1v1h-1zM0 6h1v1h-1zM2 6h8v1h-8zM0 7h10v1h-10z"></path></svg>
+        <span class="card__missing-text">Image unavailable</span>
+      </span>
+    </span>
+    <span class="card__line">
+      <span class="card__year">2007</span>
+    </span>
+    <span class="card__line card__line--rarity">
+      <svg class="pixel-icon card__rarity-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5 5" width="10" height="10" shape-rendering="crispEdges"><path fill="#ead9ff" d="M2 0h1v1h-1zM1 1h1v1h-1zM0 3h1v1h-1z"></path><path fill="#b47cff" d="M2 1h2v1h-2zM1 2h3v1h-3zM1 3h4v1h-4z"></path><path fill="#55308f" d="M0 4h5v1h-5z"></path></svg>
+      <span class="card__rarity">Epic</span>
+      <span class="card__number">#4</span>
+    </span>
+  </span>
+    <span class="card__effects" aria-hidden="true">
+      <span class="card__reflection card__reflection--ceiling"></span>
+      <span class="card__reflection card__reflection--strips"></span>
+    </span>
+</span>
+</template>
+      <template data-part="face" data-index="4" data-size="xl"><span class="card card--xl card--rarity-epic card--booster" data-controller="tilt" data-tilt-max-value="16">
+  <span class="card__body">
+    <span class="card__band">
+      <span class="card__title">Portal</span>
+        <span class="card__publisher">Valve</span>
+    </span>
+    <span class="card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/400.jpg" data-card-art-width-value="109" data-card-art-height-value="112" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112">
+      <canvas class="card__canvas" width="109" height="112" aria-hidden="true" data-card-art-target="canvas"></canvas>
+      <span class="card__missing">
+        <svg class="pixel-icon card__missing-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 8" width="20" height="16" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h10v1h-10zM0 1h1v1h-1zM9 1h1v1h-1zM0 2h1v1h-1zM6 2h2v1h-2zM9 2h1v1h-1zM0 3h1v1h-1zM6 3h2v1h-2zM9 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM9 4h1v1h-1zM0 5h1v1h-1zM3 5h3v1h-3zM7 5h1v1h-1zM9 5h1v1h-1zM0 6h1v1h-1zM2 6h8v1h-8zM0 7h10v1h-10z"></path></svg>
+        <span class="card__missing-text">Image unavailable</span>
+      </span>
+    </span>
+    <span class="card__line">
+      <span class="card__year">2007</span>
+    </span>
+    <span class="card__line card__line--rarity">
+      <svg class="pixel-icon card__rarity-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 7" width="14" height="14" shape-rendering="crispEdges"><path fill="#ead9ff" d="M3 0h1v1h-1zM2 2h1v1h-1zM1 4h1v1h-1z"></path><path fill="#b47cff" d="M3 1h1v1h-1zM3 2h2v1h-2zM2 3h3v1h-3zM2 4h4v1h-4zM1 5h5v1h-5z"></path><path fill="#55308f" d="M6 5h1v1h-1zM0 6h7v1h-7z"></path></svg>
+      <span class="card__rarity">Epic</span>
+      <span class="card__number">S1 · #4</span>
+    </span>
+  </span>
+    <span class="card__effects" aria-hidden="true">
+      <span class="card__reflection card__reflection--ceiling"></span>
+      <span class="card__reflection card__reflection--strips"></span>
+    </span>
+</span>
+</template>
+</template><template data-booster-target="held" data-reserve="special" data-token="TOKEN" data-kind="bonus" data-url="/en/packs/TOKEN" data-reveal-url="/en/packs/TOKEN/reveal" data-card-back-s="/assets/back-theme-rpg-s.png" data-card-back-m="/assets/back-theme-rpg-m.png" data-card-back-xl="/assets/back-theme-rpg-xl.png" data-card-back="set-theme-rpg" data-tier-count-common="0" data-tier-count-uncommon="0" data-tier-count-rare="0" data-tier-count-epic="1" data-tier-count-legendary="0">
+    <template data-part="card" data-index="0" data-slug="blue-depths" data-season="1" data-tier="rare" data-cover-url="https://images.example.test/403.jpg" data-title="Blue Depths" data-year="2014" data-label="Blue Depths — 2014" data-goals="" data-first-copy="true"></template>
+      <template data-part="face" data-index="0" data-size="s"><span class="card card--s card--rarity-rare card--booster" data-controller="tilt" data-tilt-max-value="16">
+  <span class="card__body">
+    <span class="card__band">
+      <span class="card__title">Blue Depths</span>
+    </span>
+    <span class="card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/403.jpg" data-card-art-width-value="50" data-card-art-height-value="51" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112">
+      <canvas class="card__canvas" width="50" height="51" aria-hidden="true" data-card-art-target="canvas"></canvas>
+      <span class="card__missing">
+        <svg class="pixel-icon card__missing-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 8" width="20" height="16" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h10v1h-10zM0 1h1v1h-1zM9 1h1v1h-1zM0 2h1v1h-1zM6 2h2v1h-2zM9 2h1v1h-1zM0 3h1v1h-1zM6 3h2v1h-2zM9 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM9 4h1v1h-1zM0 5h1v1h-1zM3 5h3v1h-3zM7 5h1v1h-1zM9 5h1v1h-1zM0 6h1v1h-1zM2 6h8v1h-8zM0 7h10v1h-10z"></path></svg>
+        <span class="card__missing-text">Image unavailable</span>
+      </span>
+    </span>
+    <span class="card__line">
+      <span class="card__year">2014</span>
+    </span>
+    <span class="card__line card__line--rarity">
+      <svg class="pixel-icon card__rarity-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5 5" width="10" height="10" shape-rendering="crispEdges"><path fill="#d2efff" d="M2 0h1v1h-1zM1 1h1v1h-1zM0 2h1v1h-1z"></path><path fill="#66c0f4" d="M2 1h2v1h-2zM1 2h3v1h-3zM1 3h2v1h-2z"></path><path fill="#2a6f9a" d="M4 2h1v1h-1zM3 3h1v1h-1zM2 4h1v1h-1z"></path></svg>
+      <span class="card__rarity">Rare</span>
+      <span class="card__number">#3</span>
+    </span>
+  </span>
+    <span class="card__effects" aria-hidden="true">
+      <span class="card__reflection card__reflection--ceiling"></span>
+      <span class="card__reflection card__reflection--strips"></span>
+    </span>
+</span>
+</template>
+      <template data-part="face" data-index="0" data-size="m"><span class="card card--m card--rarity-rare card--booster" data-controller="tilt" data-tilt-max-value="16">
+  <span class="card__body">
+    <span class="card__band">
+      <span class="card__title">Blue Depths</span>
+    </span>
+    <span class="card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/403.jpg" data-card-art-width-value="72" data-card-art-height-value="74" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112">
+      <canvas class="card__canvas" width="72" height="74" aria-hidden="true" data-card-art-target="canvas"></canvas>
+      <span class="card__missing">
+        <svg class="pixel-icon card__missing-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 8" width="20" height="16" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h10v1h-10zM0 1h1v1h-1zM9 1h1v1h-1zM0 2h1v1h-1zM6 2h2v1h-2zM9 2h1v1h-1zM0 3h1v1h-1zM6 3h2v1h-2zM9 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM9 4h1v1h-1zM0 5h1v1h-1zM3 5h3v1h-3zM7 5h1v1h-1zM9 5h1v1h-1zM0 6h1v1h-1zM2 6h8v1h-8zM0 7h10v1h-10z"></path></svg>
+        <span class="card__missing-text">Image unavailable</span>
+      </span>
+    </span>
+    <span class="card__line">
+      <span class="card__year">2014</span>
+    </span>
+    <span class="card__line card__line--rarity">
+      <svg class="pixel-icon card__rarity-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5 5" width="10" height="10" shape-rendering="crispEdges"><path fill="#d2efff" d="M2 0h1v1h-1zM1 1h1v1h-1zM0 2h1v1h-1z"></path><path fill="#66c0f4" d="M2 1h2v1h-2zM1 2h3v1h-3zM1 3h2v1h-2z"></path><path fill="#2a6f9a" d="M4 2h1v1h-1zM3 3h1v1h-1zM2 4h1v1h-1z"></path></svg>
+      <span class="card__rarity">Rare</span>
+      <span class="card__number">#3</span>
+    </span>
+  </span>
+    <span class="card__effects" aria-hidden="true">
+      <span class="card__reflection card__reflection--ceiling"></span>
+      <span class="card__reflection card__reflection--strips"></span>
+    </span>
+</span>
+</template>
+      <template data-part="face" data-index="0" data-size="xl"><span class="card card--xl card--rarity-rare card--booster" data-controller="tilt" data-tilt-max-value="16">
+  <span class="card__body">
+    <span class="card__band">
+      <span class="card__title">Blue Depths</span>
+    </span>
+    <span class="card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/403.jpg" data-card-art-width-value="109" data-card-art-height-value="112" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112">
+      <canvas class="card__canvas" width="109" height="112" aria-hidden="true" data-card-art-target="canvas"></canvas>
+      <span class="card__missing">
+        <svg class="pixel-icon card__missing-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 8" width="20" height="16" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h10v1h-10zM0 1h1v1h-1zM9 1h1v1h-1zM0 2h1v1h-1zM6 2h2v1h-2zM9 2h1v1h-1zM0 3h1v1h-1zM6 3h2v1h-2zM9 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM9 4h1v1h-1zM0 5h1v1h-1zM3 5h3v1h-3zM7 5h1v1h-1zM9 5h1v1h-1zM0 6h1v1h-1zM2 6h8v1h-8zM0 7h10v1h-10z"></path></svg>
+        <span class="card__missing-text">Image unavailable</span>
+      </span>
+    </span>
+    <span class="card__line">
+      <span class="card__year">2014</span>
+    </span>
+    <span class="card__line card__line--rarity">
+      <svg class="pixel-icon card__rarity-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 7" width="14" height="14" shape-rendering="crispEdges"><path fill="#d2efff" d="M3 0h1v1h-1zM2 1h1v1h-1zM1 2h1v1h-1zM0 3h1v1h-1z"></path><path fill="#66c0f4" d="M3 1h2v1h-2zM2 2h4v1h-4zM1 3h5v1h-5zM1 4h4v1h-4zM2 5h2v1h-2z"></path><path fill="#2a6f9a" d="M6 3h1v1h-1zM5 4h1v1h-1zM4 5h1v1h-1zM3 6h1v1h-1z"></path></svg>
+      <span class="card__rarity">Rare</span>
+      <span class="card__number">S1 · #3</span>
+    </span>
+  </span>
+    <span class="card__effects" aria-hidden="true">
+      <span class="card__reflection card__reflection--ceiling"></span>
+      <span class="card__reflection card__reflection--strips"></span>
+    </span>
+</span>
+</template>
+    <template data-part="card" data-index="1" data-slug="portal" data-season="1" data-tier="epic" data-cover-url="https://images.example.test/400.jpg" data-title="Portal" data-year="2007" data-label="Portal — Valve, 2007" data-goals="" data-first-copy="false"></template>
+      <template data-part="face" data-index="1" data-size="s"><span class="card card--s card--rarity-epic card--booster" data-controller="tilt" data-tilt-max-value="16">
+  <span class="card__body">
+    <span class="card__band">
+      <span class="card__title">Portal</span>
+    </span>
+    <span class="card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/400.jpg" data-card-art-width-value="50" data-card-art-height-value="51" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112">
+      <canvas class="card__canvas" width="50" height="51" aria-hidden="true" data-card-art-target="canvas"></canvas>
+      <span class="card__missing">
+        <svg class="pixel-icon card__missing-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 8" width="20" height="16" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h10v1h-10zM0 1h1v1h-1zM9 1h1v1h-1zM0 2h1v1h-1zM6 2h2v1h-2zM9 2h1v1h-1zM0 3h1v1h-1zM6 3h2v1h-2zM9 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM9 4h1v1h-1zM0 5h1v1h-1zM3 5h3v1h-3zM7 5h1v1h-1zM9 5h1v1h-1zM0 6h1v1h-1zM2 6h8v1h-8zM0 7h10v1h-10z"></path></svg>
+        <span class="card__missing-text">Image unavailable</span>
+      </span>
+    </span>
+    <span class="card__line">
+      <span class="card__year">2007</span>
+    </span>
+    <span class="card__line card__line--rarity">
+      <svg class="pixel-icon card__rarity-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5 5" width="10" height="10" shape-rendering="crispEdges"><path fill="#ead9ff" d="M2 0h1v1h-1zM1 1h1v1h-1zM0 3h1v1h-1z"></path><path fill="#b47cff" d="M2 1h2v1h-2zM1 2h3v1h-3zM1 3h4v1h-4z"></path><path fill="#55308f" d="M0 4h5v1h-5z"></path></svg>
+      <span class="card__rarity">Epic</span>
+      <span class="card__number">#4</span>
+    </span>
+  </span>
+    <span class="card__effects" aria-hidden="true">
+      <span class="card__reflection card__reflection--ceiling"></span>
+      <span class="card__reflection card__reflection--strips"></span>
+    </span>
+</span>
+</template>
+      <template data-part="face" data-index="1" data-size="m"><span class="card card--m card--rarity-epic card--booster" data-controller="tilt" data-tilt-max-value="16">
+  <span class="card__body">
+    <span class="card__band">
+      <span class="card__title">Portal</span>
+        <span class="card__publisher">Valve</span>
+    </span>
+    <span class="card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/400.jpg" data-card-art-width-value="72" data-card-art-height-value="74" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112">
+      <canvas class="card__canvas" width="72" height="74" aria-hidden="true" data-card-art-target="canvas"></canvas>
+      <span class="card__missing">
+        <svg class="pixel-icon card__missing-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 8" width="20" height="16" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h10v1h-10zM0 1h1v1h-1zM9 1h1v1h-1zM0 2h1v1h-1zM6 2h2v1h-2zM9 2h1v1h-1zM0 3h1v1h-1zM6 3h2v1h-2zM9 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM9 4h1v1h-1zM0 5h1v1h-1zM3 5h3v1h-3zM7 5h1v1h-1zM9 5h1v1h-1zM0 6h1v1h-1zM2 6h8v1h-8zM0 7h10v1h-10z"></path></svg>
+        <span class="card__missing-text">Image unavailable</span>
+      </span>
+    </span>
+    <span class="card__line">
+      <span class="card__year">2007</span>
+    </span>
+    <span class="card__line card__line--rarity">
+      <svg class="pixel-icon card__rarity-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5 5" width="10" height="10" shape-rendering="crispEdges"><path fill="#ead9ff" d="M2 0h1v1h-1zM1 1h1v1h-1zM0 3h1v1h-1z"></path><path fill="#b47cff" d="M2 1h2v1h-2zM1 2h3v1h-3zM1 3h4v1h-4z"></path><path fill="#55308f" d="M0 4h5v1h-5z"></path></svg>
+      <span class="card__rarity">Epic</span>
+      <span class="card__number">#4</span>
+    </span>
+  </span>
+    <span class="card__effects" aria-hidden="true">
+      <span class="card__reflection card__reflection--ceiling"></span>
+      <span class="card__reflection card__reflection--strips"></span>
+    </span>
+</span>
+</template>
+      <template data-part="face" data-index="1" data-size="xl"><span class="card card--xl card--rarity-epic card--booster" data-controller="tilt" data-tilt-max-value="16">
+  <span class="card__body">
+    <span class="card__band">
+      <span class="card__title">Portal</span>
+        <span class="card__publisher">Valve</span>
+    </span>
+    <span class="card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/400.jpg" data-card-art-width-value="109" data-card-art-height-value="112" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112">
+      <canvas class="card__canvas" width="109" height="112" aria-hidden="true" data-card-art-target="canvas"></canvas>
+      <span class="card__missing">
+        <svg class="pixel-icon card__missing-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 8" width="20" height="16" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h10v1h-10zM0 1h1v1h-1zM9 1h1v1h-1zM0 2h1v1h-1zM6 2h2v1h-2zM9 2h1v1h-1zM0 3h1v1h-1zM6 3h2v1h-2zM9 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM9 4h1v1h-1zM0 5h1v1h-1zM3 5h3v1h-3zM7 5h1v1h-1zM9 5h1v1h-1zM0 6h1v1h-1zM2 6h8v1h-8zM0 7h10v1h-10z"></path></svg>
+        <span class="card__missing-text">Image unavailable</span>
+      </span>
+    </span>
+    <span class="card__line">
+      <span class="card__year">2007</span>
+    </span>
+    <span class="card__line card__line--rarity">
+      <svg class="pixel-icon card__rarity-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 7" width="14" height="14" shape-rendering="crispEdges"><path fill="#ead9ff" d="M3 0h1v1h-1zM2 2h1v1h-1zM1 4h1v1h-1z"></path><path fill="#b47cff" d="M3 1h1v1h-1zM3 2h2v1h-2zM2 3h3v1h-3zM2 4h4v1h-4zM1 5h5v1h-5z"></path><path fill="#55308f" d="M6 5h1v1h-1zM0 6h7v1h-7z"></path></svg>
+      <span class="card__rarity">Epic</span>
+      <span class="card__number">S1 · #4</span>
+    </span>
+  </span>
+    <span class="card__effects" aria-hidden="true">
+      <span class="card__reflection card__reflection--ceiling"></span>
+      <span class="card__reflection card__reflection--strips"></span>
+    </span>
+</span>
+</template>
+    <template data-part="card" data-index="2" data-slug="golden-crown" data-season="1" data-tier="legendary" data-cover-url="https://images.example.test/405.jpg" data-title="Golden Crown" data-year="1998" data-label="Golden Crown — 1998" data-goals="" data-first-copy="true"></template>
+      <template data-part="face" data-index="2" data-size="s"><span class="card card--s card--rarity-legendary card--booster" data-controller="tilt" data-tilt-max-value="16">
+  <span class="card__body">
+    <span class="card__band">
+      <span class="card__title">Golden Crown</span>
+    </span>
+    <span class="card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/405.jpg" data-card-art-width-value="50" data-card-art-height-value="51" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112">
+      <canvas class="card__canvas" width="50" height="51" aria-hidden="true" data-card-art-target="canvas"></canvas>
+      <span class="card__missing">
+        <svg class="pixel-icon card__missing-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 8" width="20" height="16" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h10v1h-10zM0 1h1v1h-1zM9 1h1v1h-1zM0 2h1v1h-1zM6 2h2v1h-2zM9 2h1v1h-1zM0 3h1v1h-1zM6 3h2v1h-2zM9 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM9 4h1v1h-1zM0 5h1v1h-1zM3 5h3v1h-3zM7 5h1v1h-1zM9 5h1v1h-1zM0 6h1v1h-1zM2 6h8v1h-8zM0 7h10v1h-10z"></path></svg>
+        <span class="card__missing-text">Image unavailable</span>
+      </span>
+    </span>
+    <span class="card__line">
+      <span class="card__year">1998</span>
+    </span>
+    <span class="card__line card__line--rarity">
+      <svg class="pixel-icon card__rarity-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5 5" width="10" height="10" shape-rendering="crispEdges"><path fill="#fff3c4" d="M2 0h1v1h-1zM0 1h2v1h-2zM3 1h2v1h-2z"></path><path fill="#f4c542" d="M2 1h1v1h-1zM1 2h3v1h-3zM1 3h1v1h-1z"></path><path fill="#8f5e0a" d="M3 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1z"></path></svg>
+      <span class="card__rarity">Legendary</span>
+      <span class="card__number">#5</span>
+    </span>
+  </span>
+    <span class="card__effects" aria-hidden="true">
+      <span class="card__reflection card__reflection--ceiling"></span>
+        <span class="card__reflection card__reflection--iridescence"></span>
+      <span class="card__reflection card__reflection--strips"></span>
+        <span class="card__glitter" data-tilt-target="glitter" data-glitter-seed="1000005"></span>
+    </span>
+</span>
+</template>
+      <template data-part="face" data-index="2" data-size="m"><span class="card card--m card--rarity-legendary card--booster" data-controller="tilt" data-tilt-max-value="16">
+  <span class="card__body">
+    <span class="card__band">
+      <span class="card__title">Golden Crown</span>
+    </span>
+    <span class="card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/405.jpg" data-card-art-width-value="72" data-card-art-height-value="74" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112">
+      <canvas class="card__canvas" width="72" height="74" aria-hidden="true" data-card-art-target="canvas"></canvas>
+      <span class="card__missing">
+        <svg class="pixel-icon card__missing-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 8" width="20" height="16" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h10v1h-10zM0 1h1v1h-1zM9 1h1v1h-1zM0 2h1v1h-1zM6 2h2v1h-2zM9 2h1v1h-1zM0 3h1v1h-1zM6 3h2v1h-2zM9 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM9 4h1v1h-1zM0 5h1v1h-1zM3 5h3v1h-3zM7 5h1v1h-1zM9 5h1v1h-1zM0 6h1v1h-1zM2 6h8v1h-8zM0 7h10v1h-10z"></path></svg>
+        <span class="card__missing-text">Image unavailable</span>
+      </span>
+    </span>
+    <span class="card__line">
+      <span class="card__year">1998</span>
+    </span>
+    <span class="card__line card__line--rarity">
+      <svg class="pixel-icon card__rarity-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5 5" width="10" height="10" shape-rendering="crispEdges"><path fill="#fff3c4" d="M2 0h1v1h-1zM0 1h2v1h-2zM3 1h2v1h-2z"></path><path fill="#f4c542" d="M2 1h1v1h-1zM1 2h3v1h-3zM1 3h1v1h-1z"></path><path fill="#8f5e0a" d="M3 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1z"></path></svg>
+      <span class="card__rarity">Legendary</span>
+      <span class="card__number">#5</span>
+    </span>
+  </span>
+    <span class="card__effects" aria-hidden="true">
+      <span class="card__reflection card__reflection--ceiling"></span>
+        <span class="card__reflection card__reflection--iridescence"></span>
+      <span class="card__reflection card__reflection--strips"></span>
+        <span class="card__glitter" data-tilt-target="glitter" data-glitter-seed="1000005"></span>
+    </span>
+</span>
+</template>
+      <template data-part="face" data-index="2" data-size="xl"><span class="card card--xl card--rarity-legendary card--booster" data-controller="tilt" data-tilt-max-value="16">
+  <span class="card__body">
+    <span class="card__band">
+      <span class="card__title">Golden Crown</span>
+    </span>
+    <span class="card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/405.jpg" data-card-art-width-value="109" data-card-art-height-value="112" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112">
+      <canvas class="card__canvas" width="109" height="112" aria-hidden="true" data-card-art-target="canvas"></canvas>
+      <span class="card__missing">
+        <svg class="pixel-icon card__missing-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 8" width="20" height="16" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h10v1h-10zM0 1h1v1h-1zM9 1h1v1h-1zM0 2h1v1h-1zM6 2h2v1h-2zM9 2h1v1h-1zM0 3h1v1h-1zM6 3h2v1h-2zM9 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM9 4h1v1h-1zM0 5h1v1h-1zM3 5h3v1h-3zM7 5h1v1h-1zM9 5h1v1h-1zM0 6h1v1h-1zM2 6h8v1h-8zM0 7h10v1h-10z"></path></svg>
+        <span class="card__missing-text">Image unavailable</span>
+      </span>
+    </span>
+    <span class="card__line">
+      <span class="card__year">1998</span>
+    </span>
+    <span class="card__line card__line--rarity">
+      <svg class="pixel-icon card__rarity-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 7" width="14" height="14" shape-rendering="crispEdges"><path fill="#fff3c4" d="M3 0h1v1h-1zM2 1h1v1h-1zM4 1h1v1h-1zM0 2h2v1h-2zM5 2h2v1h-2z"></path><path fill="#f4c542" d="M3 1h1v1h-1zM2 2h3v1h-3zM1 3h5v1h-5zM2 4h3v1h-3zM1 5h2v1h-2zM4 5h1v1h-1z"></path><path fill="#8f5e0a" d="M5 5h1v1h-1zM1 6h1v1h-1zM5 6h1v1h-1z"></path></svg>
+      <span class="card__rarity">Legendary</span>
+      <span class="card__number">S1 · #5</span>
+    </span>
+  </span>
+    <span class="card__effects" aria-hidden="true">
+      <span class="card__reflection card__reflection--ceiling"></span>
+        <span class="card__reflection card__reflection--iridescence"></span>
+      <span class="card__reflection card__reflection--strips"></span>
+        <span class="card__glitter" data-tilt-target="glitter" data-glitter-seed="1000005"></span>
+    </span>
+</span>
+</template>
+</template></section>

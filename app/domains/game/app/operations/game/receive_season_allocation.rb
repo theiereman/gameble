@@ -17,6 +17,10 @@ module Game
       end
     end
 
+    class Silent < ReceiveSeasonAllocation
+      include Game::Silent
+    end
+
     private
 
     def locked_state(player)

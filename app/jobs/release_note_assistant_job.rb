@@ -1,7 +1,7 @@
 # Asks Claude for the release-note editor outside the web request, then sends the answer, or why there is
 # none, to the editor page that asked.
 class ReleaseNoteAssistantJob < ApplicationJob
-  queue_as :default
+  queue_as :external
 
   rescue_from(StandardError) do |error|
     refuse(arguments.first, :unavailable)

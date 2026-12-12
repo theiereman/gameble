@@ -3,6 +3,9 @@ require_relative "../support/catalog_seeds"
 require_relative "../support/game_sets"
 require_relative "../support/library_requests"
 require_relative "../support/steam_sign_in"
+require_relative "../../app/domains/catalog/test/support/catalog_sets"
+require_relative "../../app/domains/game/test/support/discoveries"
+require_relative "../../app/domains/catalog/test/support/card_seasons"
 
 # One set judged by the whole Brotherhood's first discoveries, open to
 # visitors: no tiers, no goal, each found card with its pioneer.
@@ -11,12 +14,15 @@ class BrotherhoodSetsControllerTest < ActionDispatch::IntegrationTest
   include GameSets
   include LibraryRequests
   include SteamSignIn
+  include CatalogSets
+  include Discoveries
+  include CardSeasons
 
   def discover(player, card_season_id, at: Time.current)
-    Game::FirstDiscovery.create!(card_season_id:, player_id: player.id, discovered_at: at)
+    discover!(player, card_season_id, at)
   end
 
-  def slug(card_season_id) = Catalog::CardSeason.find(card_season_id).card.slug
+  def slug(card_season_id) = Catalog::CardSeasonFacts.call.find(card_season_id).card.slug
 
   def view(card_season_id) =Catalog::CardViews.call([ card_season_id ], locale: :en).fetch(card_season_id)
 
@@ -30,13 +36,13 @@ class BrotherhoodSetsControllerTest < ActionDispatch::IntegrationTest
   def value_text = css_select("progress.set-album__bar").sole["aria-valuetext"]
 
   def earlier_edition(card_season_id)
-    member = Catalog::CardSeason.find(card_season_id)
-    Catalog::CardSeason.insert_all!([ { card_id: member.card_id, season_id: catalog_seasons(:one).id, prestige_score: 0.5, rating: 80.0,
-      rarity: member.rarity_before_type_cast, number: 900 } ], returning: :id).rows.flatten.sole
+    member = Catalog::CardSeasonFacts.call.find(card_season_id)
+    insert_card_season!(card_id: member.card_id, season_id: catalog_seasons(:one).id, prestige_score: 0.5, rating: 80.0,
+      rarity: member.rarity_before_type_cast, number: 900)
   end
 
   setup do
-    Game::FirstDiscovery.delete_all
+    forget_discoveries!
     @lea = accounts_players(:player)
     @lea.update_columns(persona_name: "Léa", visibility: "public")
   end

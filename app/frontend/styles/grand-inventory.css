@@ -166,10 +166,6 @@
 .grand-inventory__title,
 .grand-inventory__section-title {
   margin: 0;
-  color: var(--color-accent);
-  font: var(--font-kicker);
-  letter-spacing: var(--tracking-kicker);
-  text-transform: uppercase;
 }
 
 .grand-inventory__sets {

@@ -1,5 +1,5 @@
 /* The one tooltip: a small bubble above its host on hover or keyboard focus, read from the host's data-tip. */
-[data-tip] {
+:where([data-tip]) {
   position: relative;
 }
 

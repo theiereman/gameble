@@ -159,7 +159,7 @@ class BellHelperTest < ActionView::TestCase
   TOKEN = "a" * 24
 
   def duel_line(kind:, outcome: nil, score: 0, other_score: 0)
-    Game::BellItems::DuelLine.new(token: TOKEN, opponent: accounts_players(:moderator), kind:, outcome:, score:, other_score:, ended_at: nil)
+    Game::BellItems::DuelLine.new(token: TOKEN, opponent: accounts_players(:moderator), kind:, outcome:, score:, other_score:, ended_at: nil, noticed_at: nil)
   end
 
   test "a duel in progress is a lasting resume line to the duel, in both languages" do
@@ -171,6 +171,14 @@ class BellHelperTest < ActionView::TestCase
     I18n.with_locale(:fr) do
       assert_equal [ "Votre duel contre Hugo attend votre retour.", "Reprendre" ], [ bell_duel_line(duel_line(kind: :resume)).sentence, bell_duel_line(duel_line(kind: :resume)).action ]
     end
+  end
+
+  test "a finished shooting duel names the outcome and no score, in both languages" do
+    accounts_players(:moderator).update_columns(persona_name: "Hugo")
+    line = duel_line(kind: :finished, outcome: :win, score: nil, other_score: nil)
+
+    assert_equal "Duel against Hugo finished: victory.", bell_duel_line(line).sentence
+    I18n.with_locale(:fr) { assert_equal "Duel contre Hugo terminé\u202f: victoire.", bell_duel_line(line).sentence }
   end
 
   test "a finished duel is a result line with the player's score first, in both languages" do

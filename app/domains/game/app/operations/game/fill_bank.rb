@@ -23,6 +23,10 @@ module Game
       end
     end
 
+    class Silent < FillBank
+      include Game::Silent
+    end
+
     private
 
     def insert_packs(player, pool, now)

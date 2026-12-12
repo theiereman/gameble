@@ -2,6 +2,10 @@ require "test_helper"
 require_relative "../../support/hidden_back_office"
 require_relative "../../support/catalog_seeds"
 require_relative "../../support/steam_sign_in"
+require_relative "../../../app/domains/catalog/test/support/season_records"
+require_relative "../../../app/domains/catalog/test/support/card_seasons"
+require_relative "../../../app/domains/catalog/test/support/catalog_cards"
+require_relative "../../../app/domains/steam/test/support/import_runs"
 
 module BackOffice
   # The catalog seasons page of the back-office, administrators only.
@@ -9,6 +13,10 @@ module BackOffice
     include HiddenBackOffice
     include CatalogSeeds
     include SteamSignIn
+    include SeasonRecords
+    include CardSeasons
+    include CatalogCards
+    include ImportRuns
 
     def sign_in_origin = "/fr"
 
@@ -52,7 +60,7 @@ module BackOffice
 
       by_tier = Catalog::PublishedCardSeasonsByTier.call
       assert_equal draft.id, by_tier[:season_id]
-      assert_equal Catalog::CardSeason.where(season_id: draft.id).order(:id).ids, by_tier[:tiers].values.flatten.sort
+      assert_equal Catalog::CardSeasonFacts.call.where(season_id: draft.id).order(:id).ids, by_tier[:tiers].values.flatten.sort
     end
 
     test "the page shows a published season's sets per kind" do
@@ -138,7 +146,7 @@ module BackOffice
       assert_redirected_to back_office_seasons_path(locale: :fr)
       assert_equal message, flash[:alert]
       assert_predicate draft.reload, :draft?
-      assert_equal 0, Catalog::CardSeason.where(season_id: draft.id).where.not(rarity: nil).count
+      assert_equal 0, Catalog::CardSeasonFacts.call.where(season_id: draft.id).where.not(rarity: nil).count(:all)
     end
 
     test "a draft holding a genre from before themes shows the verdict in the preview, and publishing it is refused with the same message" do
@@ -156,13 +164,13 @@ module BackOffice
       assert_redirected_to back_office_seasons_path(locale: :fr)
       assert_equal message, flash[:alert]
       assert_predicate draft.reload, :draft?
-      assert_empty Catalog::Set.where(season_id: draft.id)
+      assert_empty Catalog::SetFacts.call.where(season_id: draft.id)
     end
 
     test "a draft whose cards carry unclassified tags shows the verdict with their count in the preview, and publishing it is refused with the same message" do
       sign_in(accounts_players(:administrator))
       draft = seed_card_seasons(distinct_scores(150))
-      Catalog::Card.joins(:card_seasons).where(catalog_card_seasons: { season_id: draft.id }).update_all(tags: %w[rpg pixel_graphics 2d])
+      retag_season(draft, %w[rpg pixel_graphics 2d])
       message = I18n.t("errors.catalog.unclassified_tags", count: 2, locale: :fr)
 
       get back_office_seasons_path(locale: :fr)
@@ -198,7 +206,7 @@ module BackOffice
     test "a draft whose genres differ from what its tags give now says a rescore is needed" do
       sign_in(accounts_players(:administrator))
       draft = seed_card_seasons(distinct_scores(150))
-      Catalog::Card.joins(:card_seasons).where(catalog_card_seasons: { season_id: draft.id }).update_all(tags: %w[roguelite])
+      retag_season(draft, %w[roguelite])
 
       get back_office_seasons_path(locale: :en)
 
@@ -236,7 +244,7 @@ module BackOffice
 
     test "the preview of a draft without card shows the empty_season verdict and no number" do
       sign_in(accounts_players(:administrator))
-      Catalog::Season.create!(status: :draft, number: Catalog::Season.next_number)
+      draft_season!
 
       get back_office_seasons_path(locale: :en)
 
@@ -255,7 +263,7 @@ module BackOffice
     test "the preview and the publish form show while an import is unfinished, with the notice" do
       sign_in(accounts_players(:administrator))
       seed_card_seasons(distinct_scores(21))
-      Steam::ImportRun.create!(status: :running, step: "cards", started_at: 1.minute.ago)
+      create_import_run!(status: :running, step: "cards", started_at: 1.minute.ago)
 
       get back_office_seasons_path(locale: :en)
 
@@ -267,21 +275,21 @@ module BackOffice
     test "publishing while a Steam import is active is refused" do
       sign_in(accounts_players(:administrator))
       draft = seed_card_seasons(distinct_scores(21))
-      Steam::ImportRun.create!(status: :running, step: "app_list", started_at: 1.minute.ago)
+      create_import_run!(status: :running, step: "app_list", started_at: 1.minute.ago)
 
       post publish_back_office_seasons_path(locale: :en), params: { number: draft.number, name_en: "Spring", name_fr: "Printemps" }
 
       assert_redirected_to back_office_seasons_path(locale: :en)
       assert_equal I18n.t("back_office.seasons.publish.import_active", locale: :en), flash[:alert]
       assert_predicate draft.reload, :draft?
-      assert_equal 0, Catalog::CardSeason.where(season_id: draft.id).where.not(rarity: nil).count
+      assert_equal 0, Catalog::CardSeasonFacts.call.where(season_id: draft.id).where.not(rarity: nil).count(:all)
     end
 
     test "an older failed run does not block publishing once the latest run completed" do
       sign_in(accounts_players(:administrator))
       draft = seed_card_seasons(distinct_scores(21))
-      Steam::ImportRun.create!(status: :failed, step: "app_list", created_at: 2.days.ago, finished_at: 2.days.ago)
-      Steam::ImportRun.create!(status: :completed, step: "reviews", created_at: 1.hour.ago, finished_at: 1.minute.ago)
+      create_import_run!(status: :failed, step: "app_list", created_at: 2.days.ago, finished_at: 2.days.ago)
+      create_import_run!(status: :completed, step: "reviews", created_at: 1.hour.ago, finished_at: 1.minute.ago)
 
       post publish_back_office_seasons_path(locale: :en), params: { number: draft.number, name_en: "Spring", name_fr: "Printemps" }
 
@@ -292,8 +300,8 @@ module BackOffice
     test "an abandoned latest run does not block publishing" do
       sign_in(accounts_players(:administrator))
       draft = seed_card_seasons(distinct_scores(21))
-      Steam::ImportRun.create!(status: :completed, step: "cards", created_at: 2.days.ago, finished_at: 2.days.ago)
-      Steam::ImportRun.create!(status: :abandoned, step: "details", created_at: 1.hour.ago, finished_at: 1.minute.ago)
+      create_import_run!(status: :completed, step: "cards", created_at: 2.days.ago, finished_at: 2.days.ago)
+      create_import_run!(status: :abandoned, step: "details", created_at: 1.hour.ago, finished_at: 1.minute.ago)
 
       get back_office_seasons_path(locale: :en)
       assert_no_match I18n.t("back_office.seasons.publish.import_active", locale: :en), response.body
@@ -334,7 +342,7 @@ module BackOffice
     end
 
     def database_rows
-      [ Catalog::Season, Catalog::CardSeason, Catalog::Set, Catalog::SetMembership ].map { |model| model.order(:id).pluck(Arel.sql("md5(#{model.table_name}::text)")) }
+      publication_digests
     end
 
     test "an administrator follows a published season from the list to its stored rarities, which match its row" do
@@ -383,7 +391,7 @@ module BackOffice
       sign_in(accounts_players(:administrator))
       season = seed_sets_draft
       post publish_back_office_seasons_path(locale: :fr), params: { number: season.number, name_en: "Spring", name_fr: "Printemps" }
-      Catalog::CardSeason.where(season_id: season.id).order(:id).limit(10).update_all(prestige_score_version: 2)
+      set_prestige_score_version(Catalog::CardSeasonFacts.call.where(season_id: season.id).order(:id).limit(10).ids, 2)
 
       get back_office_season_path(season.number, locale: :fr)
 
@@ -408,7 +416,7 @@ module BackOffice
 
     test "the page of a draft without card shows the empty_season verdict" do
       sign_in(accounts_players(:administrator))
-      draft = Catalog::Season.create!(status: :draft, number: Catalog::Season.next_number)
+      draft = draft_season!
 
       get back_office_season_path(draft.number, locale: :en)
 
@@ -481,7 +489,7 @@ module BackOffice
       assert_equal I18n.t("back_office.seasons.update.updated", number: 1, locale: :en), flash[:notice]
       assert_equal [ "Winter", "Hiver" ], catalog_seasons(:one).reload.slice(:name_en, :name_fr).values
       assert_equal [ Catalog::SeasonRenamed ],
-        Rails.configuration.event_store.read.stream(Catalog::Season.stream_name(catalog_seasons(:one).id)).to_a.map(&:class)
+        season_events(catalog_seasons(:one)).map(&:class)
 
       follow_redirect!
 

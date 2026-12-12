@@ -1,5 +1,6 @@
 import type { BoosterState } from "./booster"
-import { cardHref, csrfToken, rememberPack, visit } from "./booster_page"
+import { cardHref, rememberPack, visit } from "./booster_page"
+import { csrfToken } from "./request"
 import { dispatchGameble } from "./events"
 import { repostHref, sendRepost } from "./repost"
 

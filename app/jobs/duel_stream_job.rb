@@ -1,22 +1,21 @@
 class DuelStreamJob < ApplicationJob
   queue_as :duels
 
-  def perform(duel_ids, boards: true)
-    Game::DuelsById.call(duel_ids).each do |duel|
-      duel.seats.select(&:player_id).each do |seat|
-        I18n.available_locales.each { broadcast(duel, seat, it, boards) }
+  def perform(duel_id, **)
+    duel = Game::DuelForBoard.call(duel_id)
+    return unless duel&.started? && duel.lanes?
+
+    humans = Accounts::PlayersById.call(duel.seats.filter_map(&:player_id)).reject(&:bot?).map(&:id)
+    duel.seats.select { humans.include?(it.player_id) }.each do |seat|
+      I18n.available_locales.each do |locale|
+        I18n.with_locale(locale) { broadcast(seat, LanesBoard.new(duel, seat, locale:)) }
       end
     end
   end
 
   private
 
-  def broadcast(duel, seat, locale, boards)
-    I18n.with_locale(locale) do
-      screen = DuelScreen.new(duel, seat, locale:)
-      streamables = DuelStream.streamables(seat.stream_key, locale)
-      Turbo::StreamsChannel.broadcast_replace_to(*streamables, target: "duel-board", partial: "duels/board", locals: { screen: }) if boards
-      Turbo::StreamsChannel.broadcast_update_to(*streamables, target: "duel-connection", partial: "duels/connection", locals: { screen: })
-    end
+  def broadcast(seat, board)
+    Turbo::StreamsChannel.broadcast_replace_to(*DuelStream.streamables(seat.stream_key), target: "duel-board", partial: "duels/lanes/board", locals: { board: })
   end
 end

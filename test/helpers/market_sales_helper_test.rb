@@ -8,7 +8,8 @@ class MarketSalesHelperTest < ActionView::TestCase
   include AveragePriceHelper
 
   setup do
-    Game::Market::Settings.delete_all
+    controller.request.path_parameters[:locale] = "en"
+    delete_market_settings!
     @settings = open_market!
   end
 
@@ -49,6 +50,13 @@ class MarketSalesHelperTest < ActionView::TestCase
     assert_equal :form, sale_refusal_slot(:something_new)
   end
 
+  test "full sale slots land on the slots line, and on the form when that line is not drawn" do
+    assert_equal :slots, sale_refusal_slot(:sale_slots_full)
+    assert_equal :slots, sale_refusal_slot(:sale_slots_full, slots_drawn: true)
+    assert_equal :form, sale_refusal_slot(:sale_slots_full, slots_drawn: false)
+    assert_equal :grid, sale_refusal_slot(:copy_not_free, slots_drawn: false)
+  end
+
   test "every failure code of the operation has a message in both languages" do
     codes = %i[amounts_changed copy_not_free invalid_duration invalid_price market_busy
                market_closed no_rarity player_required stamp_not_covered start_below_minimum]
@@ -82,11 +90,12 @@ class MarketSalesHelperTest < ActionView::TestCase
     assert_equal "Portal, Rare, Season 1, 2 available, minimum 78 PiCoins, average price 150 PiCoins", sale_cell_label(copy, @settings, price)
   end
 
-  test "the root data wires the screen's controllers, its settings and the balance the stamp draws on" do
-    data = sale_root_data(open: true, basis_points: 1_000, increment: 500, available: 4_200)
+  test "the root data wires the screen's controllers, the server's figures, the preview and the balance the stamp draws on" do
+    data = sale_root_data(open: true, available: 4_200, figures: { stamp: 25 })
 
     assert_equal "listing-form", data[:controller]
-    assert_equal [ 1_000, 500 ], data.values_at(:listing_form_basis_points_value, :listing_form_increment_value)
+    assert_equal({ stamp: 25 }, data[:listing_form_figures_value])
+    assert_equal market_sale_preview_path, data[:listing_form_preview_url_value]
     assert_equal 4_200, data[:listing_form_available_value]
     assert_equal "#listing-form [data-controller~='listing-grid']", data[:listing_form_listing_grid_outlet]
     assert_includes data[:action], "listing-grid:chosen->listing-form#chosen"

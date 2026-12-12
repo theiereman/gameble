@@ -4,3 +4,9 @@ dependencies:
   - lib
   - app/domains/accounts
   - app/domains/catalog
+enforce_privacy: true
+metadata:
+  public_paths:
+    - app/queries
+    - app/operations
+    - app/events

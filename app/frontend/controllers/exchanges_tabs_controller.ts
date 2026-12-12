@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
+import { postJson } from "../lib/request"
 
 let switchedTab = false
 
@@ -26,16 +27,7 @@ export default class extends Controller<HTMLElement> {
   }
 
   private keep(): void {
-    const token = document.querySelector<HTMLMetaElement>('meta[name="csrf-token"]')?.content
-    const headers: Record<string, string> = { "Content-Type": "application/json", Accept: "application/json" }
-    if (token) headers["X-CSRF-Token"] = token
-    fetch(this.urlValue, {
-      method: "POST",
-      headers,
-      body: JSON.stringify({ tab: this.currentValue }),
-      credentials: "same-origin",
-      keepalive: true,
-    }).catch(ignoreFailedKeep)
+    postJson(this.urlValue, { tab: this.currentValue }, { keepalive: true }).catch(ignoreFailedKeep)
   }
 }
 

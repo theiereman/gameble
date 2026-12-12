@@ -3,13 +3,23 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-apis='innerHTML|outerHTML|insertAdjacentHTML|DOMParser|createContextualFragment'
-allowed='^app/frontend/lib/server_html(\.test)?\.ts:'
+# config/element_builders.txt lists the files that still build elements with createElement (one path per line).
+parsing_apis='innerHTML|outerHTML|insertAdjacentHTML|DOMParser|createContextualFragment|setHTMLUnsafe|document\.write|srcdoc'
+server_html='^app/frontend/lib/server_html(\.test)?\.ts:'
+tests='(\.test\.ts|^app/frontend/test/[^:]*):'
 
-offending=$(grep -rnIE "$apis" app/frontend | grep -vE "$allowed" || true)
+offending=$(grep -rnIE "$parsing_apis" app/frontend | grep -vE "$server_html" || true)
+building=$(grep -rnIE 'createElement' app/frontend | grep -vE "$server_html|$tests" \
+  | grep -vFf <(sed 's/$/:/' config/element_builders.txt) || true)
 
 if [ -n "$offending" ]; then
   echo "Markup built from a string outside app/frontend/lib/server_html.ts:"
   echo "$offending"
-  exit 1
 fi
+
+if [ -n "$building" ]; then
+  echo "Elements built in script; clone a server-rendered <template> instead (or add the file to config/element_builders.txt):"
+  echo "$building"
+fi
+
+[ -z "$offending$building" ]

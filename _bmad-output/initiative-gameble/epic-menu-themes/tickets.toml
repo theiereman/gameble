@@ -1,0 +1,73 @@
+# tickets.toml — the stories of the menu themes epic, in build order. tickets.py reads it.
+
+[[entry]]
+id = 1
+type = "story"
+title = "The active menu theme reaches every page"
+description = "Adds a nullable active menu theme column on game_player_states (expand only), a Game query answering which theme keys a player holds (a complete set-tier row for a set of kind theme and that key, in any season; the keys are the back catalogue's theme keys), Game::ChooseMenuTheme (PATCH personalization/theme, as the back, title and avatar choices are, Pundit policy, Failure(:theme_locked) and Failure(:unknown_theme) with errors.game.theme_locked and errors.game.unknown_theme added by hand to en.yml and fr.yml, an empty choice returning to the default theme) publishing Game::MenuThemeChosen, which no feed handler answers, a JSON answer carrying the theme key and its announcement as the card back's does, the active menu theme in the player's data export and in the notices that name the active card back (assumption, epic Notes), the root element of the application and sheet layouts naming the active theme as data-menu-theme=\"<theme key>\" when the player still holds it (no attribute for the default theme, for a signed-out visitor or on a back-office page), and a gameble:menu-theme-chosen event declared in events.ts with a chrome listener that sets or removes the root attribute on that event and keeps it in step with each page Turbo renders, as the locale is; entry 2's stylesheet answers the attribute and entry 3's picker dispatches the event."
+verify = "A request test: a player holding a complete row for the rpg theme set patches rpg and gets the JSON answer, a page of each layout then carries data-menu-theme=\"rpg\" on its root element, a back-office page, another player's pages and signed-out pages carry none, a theme the player does not hold is refused even by a forged PATCH, the empty choice removes the attribute, the data export names the theme and a GET writes nothing; a vitest suite shows the listener setting and removing the root attribute on the event and on a rendered page; db/schema.rb is regenerated from the migrations."
+covers = ["R1", "R2", "R9"]
+after = ["9.3", "13.5"]
+hitl = false
+risk = "low"
+unknown = "How the choice reaches the screen under a native sheet and the other native tabs is reasoned from the code, not tried in the apps."
+
+[[entry]]
+id = 6
+type = "story"
+title = "The accent, the lines and the primary button drawn only from their tokens"
+description = "Rewrites the five composite line tokens of tokens.css (panel border, soft panel border, control border, top bar rule, ticker rule) on var(--color-line), var(--color-line-soft) and var(--color-line-deep), moves the duel hit banner's flash off --color-primary, and routes every accent, line or primary button colour literal in the stylesheets and scripts of app/frontend through its token, with no visible change; the standard capsule's blue, particle colours, chart series, rarity, tier, picoin gold and success colours are not the accent and keep their own literals or tokens (assumption, epic Notes)."
+verify = "A test fails when a non-test file under app/frontend/styles, lib or controllers, outside tokens.css and the generated stylesheet of entry 2, holds an accent, line or primary button literal that is not in the allowlist the test names; the system tests of the screens touched pass unchanged."
+covers = ["R3"]
+after = []
+hitl = false
+risk = "low"
+unknown = "How many places draw the accent, a line or the primary button outside the tokens is not counted yet."
+
+[[entry]]
+id = 2
+type = "story"
+title = "The stylesheet of the 43 themes, generated from the set backs"
+description = "Adds an export script that reads the two colours of each theme set back from the pixel art designs and writes one generated stylesheet, never hand-edited and imported by entrypoints/application.css after tokens.css: for each theme key a rule on any element carrying data-menu-theme=\"<theme key>\" (the attribute entry 1 puts on the root element and entry 3 on its tiles) that sets the accent with its hover and pressed shades and the primary button with its hover shade, by the rules of R4 and R5, whose exceptions table in the script is the one constant of AD-25; one shared rule deriving the three line colours from the accent by color-mix, on the tokens entry 6 made the only source of lines; and one rule for data-menu-theme=\"default\" restoring the original values, which only the picker's tile carries; the script refuses a theme whose accent or shades on the seven ground tokens of tokens.css, text on an accent fill, text on the primary button and its hover, or bright text on the derived line colour is under 4.5:1, its --check mode fails on a stale stylesheet, and AGENTS.md names the generated file beside the pixel art ones."
+verify = "A Ruby test in test/lib, as pixel_art_export_test.rb runs its script: --check passes on the committed stylesheet and every key of Game::CardBacks::THEME_KEYS has a rule; a vitest suite over the derivation rule, in a place vitest.config.ts includes: the 18 themes of R4 take their secondary colour as accent, the seven dark blue and red themes get the #4096cb or #df6964 button, city_builder, war, medieval and idle keep the green button, and a back colour changed to fall under the floor is refused; npm run lint:css, npm run format:check and script/check_file_sizes pass on the generated stylesheet."
+covers = ["R1", "R3", "R4", "R5", "R6", "R7"]
+after = [6, "9.3"]
+hitl = false
+risk = "medium"
+unknown = "The hover and pressed shades and the mix of the control border colour are not drawn: the script derives each by one rule and the author judges them in entry 4."
+
+[[entry]]
+id = 3
+type = "story"
+title = "The menu theme picker on Moi"
+description = "Adds a Game query listing the default theme and the 43 themes in the back catalogue's order, each with its state (active, unlocked, locked) and, when locked, the player's progress in that theme set in the published season through Game::SetBackProgress, as the back picker's locked backs, and a \"THÈME DE MENU\" sheet opened from the Moi screen's customize panel beside the card back (assumption, epic Notes), built from the back picker's sheet and tiles: a radio group of tiles, each with the set's back, a sample of the theme's accent drawn by putting data-menu-theme on the tile (entry 2's stylesheet, its default rule for the default theme's tile), the theme's name and \"ACTIF\", \"Choisir\" or the set's progress; choosing an unlocked theme patches entry 1's controller by fetch and dispatches entry 1's gameble:menu-theme-chosen event, so the open screen is recoloured at once without a reload; a locked theme stays focusable, carries its condition in its accessible name and shows it inline when chosen; every string in en.yml and fr.yml."
+verify = "A system test: a player with the rpg theme set complete opens the sheet from Moi, picks RPG, sees ACTIF on its tile, the root element carry data-menu-theme=\"rpg\" and a primary button's computed background be the rpg theme's before any navigation, and still after a reload; a locked theme shows its set's progress and cannot be chosen; picking the default theme removes the attribute; i18n-tasks and the locale files agree."
+covers = ["R1", "R6", "R8", "R9"]
+after = [1, 2, "26.2", "33.12"]
+hitl = false
+risk = "low"
+unknown = "Whether arrow keys in the radio group choose a theme or only move the focus, since every choice is a server write."
+references = ["https://claude.ai/artifact/BMbgkRa2NkyZyc6vHxbpRF#artboard-Picker"]
+
+[[entry]]
+id = 4
+type = "story"
+title = "The author reviews the themes on real screens"
+description = "The author reviews the themes on staging with the picker (hitl): the horror and war accents, which are the danger text colour, the red button of the red themes, the comedy and adult buttons in that same colour, the souls_like, fps and shoot_em_up accents, which are the alert orange, the eight themes whose accent is a rarity colour, the derived hover, pressed and control border shades, the look-alike themes, and whether the standard capsule's blue, the particles and the chart series should follow the theme; each change they ask for goes into the export script's rules and the stylesheet is generated again."
+verify = "A system test with rpg active reads the computed colour of one accent element and one primary button on the duel, market, booster and Moi screens and finds the theme's; the author's review is recorded as dated decisions in the epic's Notes, and --check passes after the changes."
+covers = ["R3", "R7", "R9"]
+after = [3]
+hitl = true
+risk = "medium"
+references = ["https://claude.ai/artifact/BMbgkRa2NkyZyc6vHxbpRF#artboard-Main"]
+
+[[entry]]
+id = 5
+type = "story"
+title = "Refactor sweep"
+description = "Cleans up what the epic's builds and reviews deferred; its scope is set when it starts, from the build records and the review findings, and it takes cleanup only."
+verify = "The deferred findings listed when it starts are each closed or recorded as declined, and bin/ci, npm run test:js and bin/rails zeitwerk:check pass."
+covers = []
+after = [1, 6, 2, 3, 4]
+hitl = false
+risk = "low"

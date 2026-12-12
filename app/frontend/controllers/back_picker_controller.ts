@@ -12,6 +12,7 @@ import {
   unhovered,
 } from "../lib/back_picker"
 import { cloneContent } from "../lib/templates"
+import { csrfToken } from "../lib/request"
 
 const ACTIVE = "back-picker__tile--active"
 const LOCKED = "back-picker__tile--locked"
@@ -87,7 +88,7 @@ export default class extends Controller<HTMLElement> {
     if (this.saving || isCurrentChoice({ back, season }, { back: this.active, season: this.worn })) return
 
     this.saving = true
-    const result = await sendChoice({ url: form.action, back, season, csrfToken: this.csrfToken() })
+    const result = await sendChoice({ url: form.action, back, season, csrfToken: csrfToken() })
     this.saving = false
     if (result.kind === "chosen" && this.tileFor(result.back)) {
       this.equip(result.back, result.season)
@@ -172,9 +173,5 @@ export default class extends Controller<HTMLElement> {
 
   private tileFor(key: string): HTMLElement | undefined {
     return this.tileTargets.find((tile) => tile.dataset.key === key)
-  }
-
-  private csrfToken(): string | null {
-    return document.querySelector<HTMLMetaElement>('meta[name="csrf-token"]')?.content ?? null
   }
 }

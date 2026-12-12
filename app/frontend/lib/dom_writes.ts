@@ -32,3 +32,11 @@ export function writeChecked(input: HTMLInputElement, checked: boolean): void {
 export function writeValue(input: HTMLInputElement, value: string): void {
   if (input.value !== value) input.value = value
 }
+
+// A button kept focusable while it can do nothing: aria-disabled, with the label that names what it would act on.
+export function writeWrappedButton(wrapper: HTMLElement, disabled: boolean, label: string): void {
+  const button = wrapper.querySelector("button")
+  if (!button) return
+  writeFlag(button, "aria-disabled", disabled)
+  writeAttribute(button, "aria-label", label)
+}

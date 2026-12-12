@@ -67,8 +67,9 @@ module Game
     private_class_method :listed
 
     def self.priced(items)
-      listing_prices = prices(Market::Listing, :final_price, items.filter_map { it.entry.listing_id })
-      order_prices = prices(Market::Order, :price, items.filter_map { it.entry.order_id })
+      found = MarketPort.sale_prices(listing_ids: items.filter_map { it.entry.listing_id }, order_ids: items.filter_map { it.entry.order_id })
+      listing_prices = found.fetch(:listing)
+      order_prices = found.fetch(:order)
       items.map do |item|
         if item.entry.listing_id then item.with(price: listing_prices[item.entry.listing_id])
         elsif item.entry.order_id then item.with(price: order_prices[item.entry.order_id])
@@ -76,9 +77,6 @@ module Game
         end
       end
     end
-
-    def self.prices(model, column, ids) = ids.empty? ? {} : model.where(id: ids).pluck(:id, column).to_h
-    private_class_method :prices
 
     def self.titled(items)
       titles = WornTitle.for_players(items.flat_map { [ it.player, it.partner ] }.compact.uniq)
@@ -94,14 +92,14 @@ module Game
     def self.visible(scope, viewer, limit, filler:, bound: nil)
       found = []
       players = {}
-      shown = Hash.new { |seen, (id, sale)| seen[[ id, sale ]] = sale ? Visibility.sale_listed?(players[id]) : Visibility.visible?(viewer, players[id], staff_sees_all: false) }
+      shown = Hash.new { |seen, (id, sale)| seen[[ id, sale ]] = sale ? ProfileAccess.sale_listed?(players[id]) : ProfileAccess.visible?(viewer, players[id], staff_sees_all: false) }
       cursor = bound
       PASSES.times do
         page = bound&.newer? ? scope.order(occurred_at: :asc, id: :asc) : scope.newest_first
         page = page.where(cursor.condition, *cursor.position) if cursor
         entries = page.limit(WINDOW).to_a
         missing = entries.flat_map { [ it.player_id, it.partner_id ] }.compact.uniq - players.keys
-        players.merge!(Accounts::Player.where(id: missing).index_by(&:id)) if missing.any?
+        players.merge!(Accounts::PlayerDirectory.call.where(id: missing).index_by(&:id)) if missing.any?
         entries.each do |entry|
           next unless owner_shown?(entry, shown) && (entry.partner_id.nil? || shown[[ entry.partner_id, false ]])
 
@@ -116,8 +114,7 @@ module Game
     private_class_method :visible
 
     def self.owner_shown?(entry, shown)
-      return entry.kind.in?(%w[duel_stats reorganisation nomination]) if entry.player_id.nil?
-
+      return entry.kind.in?(%w[reorganisation nomination]) if entry.player_id.nil?
       shown[[ entry.player_id, entry.kind == "sale" ]]
     end
     private_class_method :owner_shown?

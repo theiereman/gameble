@@ -5,5 +5,7 @@ module Game
 
       Deck.find_by(token:)
     end
+
+    def self.owned_by?(record, player) = record.is_a?(Deck) && record.player_id == player.id
   end
 end

@@ -115,6 +115,23 @@ function boosterPageToStore(message) {
   return sameOrigin(url) && BOOSTER_PATH.test(url.pathname) && url.search === "" ? url.origin + url.pathname : null
 }
 
+function scriptsToStore(message) {
+  if (!Array.isArray(message.scripts)) return []
+  return message.scripts.flatMap((script) => {
+    try {
+      const url = new URL(script, self.location.origin)
+      return fingerprintedAsset(url) && url.pathname.endsWith(".js") ? [url.href] : []
+    } catch {
+      return []
+    }
+  })
+}
+
+async function storeScripts(hrefs) {
+  const cache = await caches.open(ASSET_CACHE)
+  await Promise.all(hrefs.map((href) => storeAsset(cache, href).catch(() => undefined)))
+}
+
 async function refreshPage(key) {
   const response = await fetch(key, { headers: { Accept: "text/html" }, credentials: "same-origin" })
   if (storablePage(response)) await storePage(key, response)
@@ -141,7 +158,9 @@ self.addEventListener("activate", (event) => event.waitUntil(self.clients.claim(
 
 self.addEventListener("message", (event) => {
   const key = boosterPageToStore(event.data)
-  if (key) event.waitUntil(refreshPage(key).catch(() => undefined))
+  if (!key) return
+  event.waitUntil(refreshPage(key).catch(() => undefined))
+  event.waitUntil(storeScripts(scriptsToStore(event.data)).catch(() => undefined))
 })
 
 self.addEventListener("fetch", (event) => {

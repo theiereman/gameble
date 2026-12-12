@@ -4,6 +4,6 @@ module Market
 
     def create? = player?
 
-    def sell? = player?
+    def preview? = player?
   end
 end

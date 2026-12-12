@@ -1,6 +1,6 @@
 import type { ChartConfiguration, Plugin, TooltipItem } from "chart.js"
 import { t } from "../i18n"
-import { animation, categoryAxis, dayTitle, labelFont, lastPoint, LINE_WIDTH, picoinAxis, tooltipFrame } from "./base"
+import { animation, categoryAxis, dayTitle, lastPoint, LINE_WIDTH, picoinAxis, tooltipFrame } from "./base"
 import { compactTick, indexValue } from "./format"
 import type { ChartData, DrawOptions, Point } from "./types"
 

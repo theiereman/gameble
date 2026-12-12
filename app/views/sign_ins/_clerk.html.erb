@@ -1,6 +1,6 @@
 <%# locals: mode ("start" or "callback"), callback_url, form_url, origin (nil when the endpoint needs none), retry_path %>
 <% if Rails.configuration.x.clerk.publishable_key.present? %>
-  <% messages = %w[generic network code_incorrect code_expired too_many_requests captcha invalid_email code_sent loading signing_in].index_with { |key| t(".messages.#{key}") }.transform_keys { |key| key.camelize(:lower) } %>
+  <% messages = %w[generic network code_incorrect code_expired password_incorrect too_many_requests captcha invalid_email code_sent loading signing_in].index_with { |key| t(".messages.#{key}") }.transform_keys { |key| key.camelize(:lower) } %>
   <% field_prefix = origin.nil? ? "clerk-settings" : "clerk-sign-in" %>
   <%= tag.div class: "clerk-sign-in",
         data: { controller: "clerk-sign-in",
@@ -23,7 +23,10 @@
           <label class="clerk-sign-in__label" for="<%= field_prefix %>-email"><%= t(".email_label") %></label>
           <%= tag.input type: :email, id: "#{field_prefix}-email", class: "clerk-sign-in__input", autocomplete: "email", inputmode: "email",
                 required: true, data: { clerk_sign_in_target: "email" } %>
-          <%= tag.button t(".send_code"), type: :submit, class: "button button--secondary" %>
+          <%= render ButtonComponent.new(variant: :secondary, type: :submit) do %><%= t(".send_code") %><% end %>
+        <% end %>
+        <% if origin %>
+          <%= render ButtonComponent.new(variant: :link, data: { action: "clerk-sign-in#usePassword" }) do %><%= t(".use_password") %><% end %>
         <% end %>
       </div>
       <div class="clerk-sign-in__step" data-clerk-sign-in-target="codeStep" hidden>
@@ -32,11 +35,27 @@
           <%= tag.input type: :text, id: "#{field_prefix}-code", class: "clerk-sign-in__input", autocomplete: "one-time-code", inputmode: "numeric",
                 required: true, data: { clerk_sign_in_target: "code" } %>
           <div class="clerk-sign-in__actions">
-            <%= tag.button t(".verify"), type: :submit, class: "button button--primary" %>
-            <%= tag.button t(".back"), type: :button, class: "button button--secondary", data: { action: "clerk-sign-in#back" } %>
+            <%= render ButtonComponent.new(type: :submit) do %><%= t(".verify") %><% end %>
+            <%= render ButtonComponent.new(variant: :secondary, data: { action: "clerk-sign-in#back" }) do %><%= t(".back") %><% end %>
           </div>
         <% end %>
       </div>
+      <% if origin %>
+        <div class="clerk-sign-in__step" data-clerk-sign-in-target="passwordStep" hidden>
+          <%= tag.form class: "clerk-sign-in__form", data: { action: "submit->clerk-sign-in#signInWithPassword" } do %>
+            <label class="clerk-sign-in__label" for="clerk-sign-in-password-email"><%= t(".email_label") %></label>
+            <%= tag.input type: :email, id: "clerk-sign-in-password-email", name: "email", class: "clerk-sign-in__input", autocomplete: "username",
+                  inputmode: "email", required: true, data: { clerk_sign_in_target: "passwordEmail" } %>
+            <label class="clerk-sign-in__label" for="clerk-sign-in-password"><%= t(".password_label") %></label>
+            <%= tag.input type: :password, id: "clerk-sign-in-password", name: "password", class: "clerk-sign-in__input", autocomplete: "current-password",
+                  required: true %>
+            <div class="clerk-sign-in__actions">
+              <%= render ButtonComponent.new(type: :submit) do %><%= t(".sign_in") %><% end %>
+              <%= render ButtonComponent.new(variant: :secondary, data: { action: "clerk-sign-in#back" }) do %><%= t(".use_code") %><% end %>
+            </div>
+          <% end %>
+        </div>
+      <% end %>
       <noscript><p class="clerk-sign-in__note"><%= t(".javascript_needed") %></p></noscript>
     <% end %>
     <p class="clerk-sign-in__status" role="status" data-clerk-sign-in-target="status"></p>

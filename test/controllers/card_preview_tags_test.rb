@@ -4,6 +4,9 @@ require_relative "../support/library_requests"
 require_relative "../support/game_packs"
 require_relative "../support/steam_sign_in"
 require_relative "../support/share_image_art"
+require_relative "../../app/domains/game/test/support/holdings"
+require_relative "../../app/domains/game/test/support/feed_entries"
+require_relative "../../app/domains/catalog/test/support/share_image_records"
 
 # A card's page as a share link opens it: only the card, never who shared
 # or holds it; the preview tags (title and rarity, and the card's image
@@ -19,6 +22,9 @@ class CardPreviewTagsTest < ActionDispatch::IntegrationTest
   include GamePacks
   include SteamSignIn
   include ShareImageArt
+  include Holdings
+  include FeedEntries
+  include ShareImageRecords
 
   # Discordbot, the old Firefox Discord also fetches with, Twitterbot,
   # WhatsApp and an iOS 16 Safari.
@@ -92,18 +98,6 @@ class CardPreviewTagsTest < ActionDispatch::IntegrationTest
     assert_no_match(/collection of|No longer in/i, response.body)
   end
 
-  test "the LIVE strip shows the weekly duel stats post as its line alone, with no tag" do
-    moves = [ { "card_season_id" => catalog_card_seasons(:portal_one).id, "stat" => "rating", "from" => 40.0, "to" => 50.0 } ]
-    Game::FeedEntry.record_duel_stats(moves:, week_start: Date.current.beginning_of_week, now: Time.current)
-
-    get card_page(locale: :en)
-
-    assert_select "#live-strip .live-strip__list > li.live-strip__entry", 1 do
-      assert_select ".live-strip__sentence", "The cards' standing has moved."
-      assert_select ".feed__tag, a", false
-    end
-  end
-
   test "the LIVE strip shows the three latest public feed entries and listens to the public stream" do
     hugo = accounts_players(:moderator).tap { it.update!(persona_name: "Hugo") }
     hidden = accounts_players(:administrator).tap { it.update!(persona_name: "Hidden") }
@@ -113,7 +107,7 @@ class CardPreviewTagsTest < ActionDispatch::IntegrationTest
     Game::OpenPack.new.call(player: hidden).value!
     hidden.update!(visibility: :private)
     # Their completion of the Valve set, older than the pulls.
-    Game::FeedEntry.where(kind: "set").update_all(occurred_at: 1.hour.ago)
+    date_set_entries!(1.hour.ago)
 
     get card_page(locale: :fr)
 
@@ -148,7 +142,7 @@ class CardPreviewTagsTest < ActionDispatch::IntegrationTest
     assert_equal "en_US", og("locale")
     assert_select "head meta[name=robots]", false
     assert_text_preview
-    assert_equal 0, Catalog::ShareImage.count
+    assert_equal 0, share_image_count
   end
 
   test "the card page carries structured data naming the game and, once rendered, its image" do
@@ -232,7 +226,7 @@ class CardPreviewTagsTest < ActionDispatch::IntegrationTest
   test "a signed-in viewer's page renders no image either and writes nothing: the render waits in the queue" do
     sign_in(@sharer)
 
-    assert_no_difference [ "Catalog::ShareImage.count", "ActiveStorage::Blob.count" ] do
+    assert_no_difference [ -> { share_image_count }, "ActiveStorage::Blob.count" ] do
       assert_enqueued_jobs(1, only: CardShareImageJob) { get card_page }
     end
     assert_response :success
@@ -377,7 +371,7 @@ class CardPreviewTagsTest < ActionDispatch::IntegrationTest
     get home_path(locale: :en), headers: old
     assert_response :success
 
-    get steam_callback_path, headers: old
+    post steam_callback_path, headers: old
     assert_response :not_acceptable
 
     delete session_path(locale: :en), headers: old

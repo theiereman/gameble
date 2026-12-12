@@ -1,7 +1,7 @@
 module Accounts
   class EraseBannedPlayer < ApplicationOperation
     def self.refusal(staff:, player:)
-      return :administrator_required unless Player.acting_staff?(staff) && staff.administrator?
+      return :administrator_required unless ActingStaff.call(staff) && staff.administrator?
       return :player_not_found unless player.is_a?(Player) && player.persisted? && !player.deleted?
       return :outranked unless staff.outranks?(player)
 

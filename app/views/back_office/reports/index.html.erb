@@ -17,7 +17,7 @@
       <thead>
         <tr>
           <th scope="col"><%= t(".player") %></th>
-          <% Accounts::Report.reasons.each_key do |reason| %>
+          <% Accounts::ReportReasons::ALL.each do |reason| %>
             <th scope="col"><%= t("reports.reasons.#{reason}") %></th>
           <% end %>
           <th scope="col"><%= t(".total") %></th>

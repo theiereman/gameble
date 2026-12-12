@@ -7,7 +7,7 @@
     <p class="market-bid__fixed"><%= t("market.bids.form.fixed") %></p>
     <p class="market-bid__live" data-annonce-foot-target="live"></p>
     <div class="market-bid__submit">
-      <button type="submit" class="button button--primary" data-annonce-foot-target="button"><%= t("market.bids.strings.button_idle") %></button>
+      <%= render ButtonComponent.new(type: :submit, data: { annonce_foot_target: "button" }) do %><%= t("market.bids.strings.button_idle") %><% end %>
       <p class="market-bid__small"><%= t("market.bids.form.final") %></p>
     </div>
     <p class="market-bid__small"><%= t("market.bids.form.soft_close", minutes: sheet.soft_close_minutes) %></p>

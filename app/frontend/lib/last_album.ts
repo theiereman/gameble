@@ -1,3 +1,5 @@
+import { sessionStore } from "./storage"
+
 export const LAST_ALBUM_KEY = "gameble:last-album"
 
 export type AlbumStorage = Pick<Storage, "getItem" | "setItem">
@@ -28,9 +30,5 @@ export function leadsTo(href: string, base: string, pathname: string | null): bo
 }
 
 export function albumStorage(): AlbumStorage | null {
-  try {
-    return window.sessionStorage
-  } catch {
-    return null
-  }
+  return sessionStore()
 }

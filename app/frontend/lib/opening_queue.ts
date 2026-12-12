@@ -1,6 +1,7 @@
 import type { Reserve } from "./booster_types"
 import type { OpeningResult } from "./opening"
 import type { ScreenTimers } from "./screen_timers"
+import { localStore } from "./storage"
 
 export type QueuedOpening = Readonly<{ token: string; key: string; reserve: Reserve }>
 
@@ -26,11 +27,7 @@ export function timeoutSignal(ms: number): AbortSignal {
 export type QueueStorage = Pick<Storage, "getItem" | "setItem" | "removeItem">
 
 function browserStorage(): QueueStorage | null {
-  try {
-    return globalThis.localStorage ?? null
-  } catch {
-    return null
-  }
+  return localStore()
 }
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>

@@ -4,10 +4,12 @@ require_relative "../support/market_listings"
 require_relative "../support/market_auctions"
 require_relative "../support/market_bidding"
 require_relative "../support/steam_sign_in"
+require_relative "../../app/domains/market/test/support/market_wallets"
 
 # Each tile of the market tells the signed-in bidder where they stand: leading with their maximum, or outbid with the
 # smallest offer that takes the lead back.
 class MarketBidStandsTest < ActionDispatch::IntegrationTest
+  include MarketWallets
   include MarketAuctions
   include MarketBidding
   include MarketListings
@@ -53,6 +55,6 @@ class MarketBidStandsTest < ActionDispatch::IntegrationTest
   def compact(amount) = ApplicationController.helpers.picoins(amount, compact: true)
 
   def to_beat
-    Game::Market::AuctionMath.minimum_bid(price: @outbid.reload.current_price, starting_price: 20_000, basis_points: @settings.increment_basis_points)
+    minimum_bid_on(price: @outbid.reload.current_price, starting_price: 20_000, settings: @settings)
   end
 end

@@ -1,5 +1,5 @@
 module Market
-  # What heads every market tab: the market's pulse, the player's purse, how many of their copies other players want, and the Archives' shop.
+  # What heads every market tab: the market's pulse, the player's PiCoins, how many of their copies other players want, and the Archives' shop.
   module DeskLoading
     extend ActiveSupport::Concern
     include GoalMarksLoading
@@ -8,7 +8,7 @@ module Market
     private
       def load_desk
         @pulse = Game::Market::MarketPulse.call(locale: I18n.locale)
-        @desk = Game::Market::PlayerDesk.call(current_player) if current_player
+        @desk = Game::Market::Balance.call(current_player) if current_player
         load_wanted_copies if current_player
         load_shop_panel
       end

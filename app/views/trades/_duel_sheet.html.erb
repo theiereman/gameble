@@ -1,0 +1,11 @@
+<%# locals: (trade:, sheet:) %>
+<% name = friend_name(trade.friend) %>
+<%= render BottomSheetComponent.new(id: "trade-duel-sheet", title: t("trades.duel.sheet_title", name:)) do %>
+  <%= form_with url: duel_trade_path(token: trade.token), method: :post, class: "duel-challenge trade-duel-form" do %>
+    <%= render "trades/duel_friend", sheet:, friend: trade.friend %>
+    <%= render "duels/challenge_decks", sheet:, id_prefix: "trade-duel-deck" %>
+    <p class="duel-challenge__legend kicker trade-duel-form__mode" aria-hidden="true"><%= t("duels.challenge.mode.label") %></p>
+    <%= render "duels/challenge_days", live_allowed: false %>
+    <%= render ButtonComponent.new(type: :submit) do %><%= t("trades.duel.actions.propose") %><% end %>
+  <% end %>
+<% end %>

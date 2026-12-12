@@ -3,6 +3,7 @@ import type { Rarity } from "../lib/card_types"
 import {
   back,
   choose,
+  figured,
   know,
   layoutAsked,
   refusal,
@@ -12,8 +13,10 @@ import {
   validate,
   type Edition,
   type Field,
+  type Figures,
   type ListingState,
 } from "../lib/listing_form"
+import { FiguresFeed } from "../lib/figures_feed"
 import { PHONE_QUERY, layoutFor } from "../lib/entrust_layout"
 import {
   fieldsViewOf,
@@ -41,31 +44,16 @@ function editionFrom(element: HTMLElement): Edition {
     free: Number(data.free),
     minimum: Number(data.minimum),
     stamp: Number(data.stamp),
-    order: data.order ? Number(data.order) : null,
-    orders: data.orders ? data.orders.split(",").map(Number) : [],
+    start: data.start ? Number(data.start) : null,
   }
 }
 
-function sellsToOrder(event: Event): boolean {
-  return (event as SubmitEvent).submitter?.getAttribute("name") === "order"
-}
-
 export default class ListingFormController extends Controller<HTMLFormElement> {
-  static targets = [
-    "cell",
-    "edition",
-    "ref",
-    "priceTemplate",
-    "orderTemplate",
-    "ordersTemplate",
-    "start",
-    "duration",
-    "step",
-  ]
+  static targets = ["cell", "edition", "ref", "priceTemplate", "ordersTemplate", "start", "duration", "step"]
   static values = {
     locale: String,
-    basisPoints: Number,
-    increment: Number,
+    previewUrl: String,
+    figures: Object,
     open: Boolean,
     available: Number,
     strings: Object,
@@ -77,15 +65,14 @@ export default class ListingFormController extends Controller<HTMLFormElement> {
   declare readonly hasRefTarget: boolean
   declare readonly refTarget: HTMLInputElement
   declare readonly priceTemplateTargets: HTMLTemplateElement[]
-  declare readonly orderTemplateTargets: HTMLTemplateElement[]
   declare readonly ordersTemplateTargets: HTMLTemplateElement[]
   declare readonly startTarget: HTMLInputElement
   declare readonly durationTargets: HTMLInputElement[]
   declare readonly hasStepTarget: boolean
   declare readonly stepTarget: HTMLElement
   declare readonly localeValue: string
-  declare readonly basisPointsValue: number
-  declare readonly incrementValue: number
+  declare readonly previewUrlValue: string
+  declare readonly figuresValue: Figures
   declare readonly openValue: boolean
   declare readonly availableValue: number
   declare readonly stringsValue: ListingStrings
@@ -102,20 +89,25 @@ export default class ListingFormController extends Controller<HTMLFormElement> {
   private media?: MediaQueryList
   private arrived: HTMLElement[] = []
   private cellsChanged = false
-  private selling = false
+  private feed?: FiguresFeed<Figures>
+  private asked = ""
 
   connect(): void {
     this.arrived = []
     this.state = this.startFromMarkup()
+    this.asked = this.questionOf(this.state)
+    this.feed = new FiguresFeed<Figures>(this.previewUrlValue, (figures) => {
+      if (this.state) this.apply(figured(this.state, figures))
+    })
     this.watchLayout()
-    window.addEventListener("pageshow", this.shown)
     this.render()
   }
 
   disconnect(): void {
     this.media?.removeEventListener("change", this.layoutChanged)
     this.media = undefined
-    window.removeEventListener("pageshow", this.shown)
+    this.feed?.stop()
+    this.feed = undefined
     this.state = undefined
   }
 
@@ -173,11 +165,6 @@ export default class ListingFormController extends Controller<HTMLFormElement> {
   submit(event: Event): void {
     const state = this.state
     if (!state) return
-    if (sellsToOrder(event)) {
-      if (state.chosen === null || this.selling) event.preventDefault()
-      else this.selling = true
-      return
-    }
     const problem = refusal(state)
     if (state.chosen === null || problem) event.preventDefault()
     if (problem) this.apply(validate(state), () => this.fields()?.focusField(problem.field))
@@ -185,15 +172,26 @@ export default class ListingFormController extends Controller<HTMLFormElement> {
 
   private apply(next: ListingState, then?: () => void): void {
     if (next !== this.state) {
+      const before = this.state
       this.state = next
       this.render()
+      this.askFigures(before, next)
     }
     then?.()
   }
 
-  // A page restored from the back-forward cache can sell again.
-  private readonly shown = (): void => {
-    this.selling = false
+  // The server works the figures out: a new edition is asked at once, a price being typed once it rests.
+  private askFigures(before: ListingState | undefined, next: ListingState): void {
+    const question = this.questionOf(next)
+    if (question === this.asked) return
+    this.asked = question
+    if (next.chosen === null) return
+    const params = new URLSearchParams({ ref: next.chosen, starting_price: next.start })
+    this.feed?.ask(params, before?.chosen !== next.chosen)
+  }
+
+  private questionOf(state: ListingState): string {
+    return `${state.chosen ?? ""}|${state.start}`
   }
 
   private readonly layoutChanged = (): void => {
@@ -232,7 +230,7 @@ export default class ListingFormController extends Controller<HTMLFormElement> {
     const duration = this.durationTargets.find((radio) => radio.checked)?.value ?? ""
     const typed = { start: this.startTarget.value, duration }
     const loaded = cells.map((cell) => cell.dataset.ref ?? "")
-    return start(editions, this.basisPointsValue, typed, chosen, "wide", loaded, this.incrementValue)
+    return start(editions, typed, chosen, "wide", loaded, chosen === null ? null : this.figuresValue)
   }
 
   private forms(): Forms {
@@ -251,9 +249,9 @@ export default class ListingFormController extends Controller<HTMLFormElement> {
     this.grid()?.render(gridViewOf(state))
     this.fields()?.render(fieldsViewOf(state, forms))
     this.fields()?.showPrice(state.chosen ?? "", this.templateFor(this.priceTemplateTargets, state.chosen))
-    this.fields()?.showOrder(state.chosen ?? "", this.templateFor(this.orderTemplateTargets, state.chosen))
     this.fields()?.showOrders(state.chosen ?? "", this.templateFor(this.ordersTemplateTargets, state.chosen))
     this.summary()?.render(summaryViewOf(state, forms, { open: this.openValue, available: this.availableValue }))
+    this.summary()?.aimSlotOffer(state.chosen)
   }
 
   private templateFor(templates: HTMLTemplateElement[], ref: string | null): HTMLTemplateElement | null {

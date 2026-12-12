@@ -7,6 +7,8 @@ module Catalog
     belongs_to :set, class_name: "Catalog::Set", inverse_of: :memberships
     belongs_to :card_season, class_name: "Catalog::CardSeason", inverse_of: :set_memberships
 
+    scope :facts, -> { select(:id, :set_id, :card_season_id, :position) }
+
     validates :position, numericality: { only_integer: true, greater_than: 0 }
     validate :same_season
     validate :frozen_once_published

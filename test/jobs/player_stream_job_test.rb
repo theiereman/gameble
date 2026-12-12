@@ -1,18 +1,31 @@
 require "test_helper"
+require_relative "../../app/domains/game/test/support/friendships"
+require_relative "../../app/domains/game/test/support/holdings"
+require_relative "../../app/domains/market/test/support/market_settings"
+require_relative "../../app/domains/market/test/support/market_wallets"
+require_relative "../../app/domains/market/test/support/market_listings"
+require_relative "../../app/domains/market/test/support/market_history"
+require_relative "../../app/domains/market/test/support/market_notices"
 
 class PlayerStreamJobTest < ActiveSupport::TestCase
   include ActionCable::TestHelper
+  include Friendships
+  include Holdings
+  include MarketSettings
+  include MarketWallets
+  include MarketListings
+  include MarketHistory
+  include MarketNotices
 
   setup do
     @hugo = accounts_players(:player)
     @lea = accounts_players(:moderator)
     @lea.update!(persona_name: "Léa")
-    low, high = [ @hugo.id, @lea.id ].minmax
-    Game::Friendship.create!(low_player_id: low, high_player_id: high)
+    make_friends(@hugo, @lea)
     one = catalog_card_seasons(:portal_one).id
     three = catalog_card_seasons(:rare_card_one).id
-    Game::Holding.create!(player_id: @lea.id, card_season_id: one, quantity: 3, reserved: 0)
-    Game::Holding.create!(player_id: @hugo.id, card_season_id: three, quantity: 2, reserved: 0)
+    hold(@lea, one, 3)
+    hold(@hugo, three, 2)
     Game::ProposeTrade.new.call(player: @lea, recipient: @hugo, offer: { one => 1 }, request: { three => 1 }).value!
   end
 
@@ -55,11 +68,7 @@ class PlayerStreamJobTest < ActiveSupport::TestCase
   end
 
   def post_wallet(player, available:, committed:)
-    settings = Game::Market::Settings.create!(Game::Market::StartingSettings::ATTRIBUTES.merge(open: true))
-    Game::Market::Ledger.post([ Game::Market::Ledger::Entry.new(player_id: player.id, kind: :mint, available_delta: available + committed,
-      committed_delta: 0, settings_id: settings.id) ])
-    Game::Market::Ledger.post([ Game::Market::Ledger::Entry.new(player_id: player.id, kind: :hold, available_delta: -committed,
-      committed_delta: committed, settings_id: settings.id) ])
+    give_picoins(player, available:, committed:, settings: open_market!)
   end
 
   test "a balance notice redraws every balance chip with the compact amounts and the exact twins, in each locale" do
@@ -118,64 +127,20 @@ class PlayerStreamJobTest < ActiveSupport::TestCase
     end
   end
 
-  def duel_between(challenger, opponent, state:, seats:)
-    duel = Game::Duel.create!(state:, ended_at: (Time.current if %w[cancelled refused lapsed].include?(state)))
-    Game::DuelSeat.create!(duel:, role: "challenger", player_id: challenger.id, status: seats.first)
-    Game::DuelSeat.create!(duel:, role: "opponent", player_id: opponent.id, status: seats.last)
-    duel
+  test "a capsule notice sends the bank's figures to the capsule counters, with the bank signal" do
+    PlayerStreamJob.perform_now([ { player_id: @hugo.id, topic: "bank", capsules: true } ])
+
+    english = received(@hugo, :en)
+    figures = JSON.parse(streams(english, "gameble-bank").sole["bank"])
+    assert_equal Game::BankSummary.reserve(@hugo).values_at(:available, :special), figures.values_at("available", "special")
+    assert_equal [ "bank-updated" ], streams(english, "gameble-event").map { it["event"] }
+    assert_empty streams(english, "update")
   end
 
-  def duel_notice(player, duel, kind, role) = { player_id: player.id, topic: "duels", duel_id: duel.id, kind:, role: }
+  test "a bank notice without capsules, as a bonus collected elsewhere, sends the signal alone" do
+    PlayerStreamJob.perform_now([ { player_id: @hugo.id, topic: "bank" } ])
 
-  test "a challenge sent to the invited player pushes the received dialog, in each locale" do
-    duel = duel_between(@lea, @hugo, state: "challenged", seats: %w[seated invited])
-
-    PlayerStreamJob.perform_now([ duel_notice(@hugo, duel, "sent", "opponent") ])
-
-    { en: "Léa challenges you to a duel.", fr: "Léa vous défie en duel." }.each do |locale, title|
-      fragment = received(@hugo, locale)
-      dialog = template(streams(fragment, "update", "duel-received").sole)
-      assert_equal title, dialog.at_css("dialog#duel-dialog .modal__title").text
-      assert_includes dialog.at_css("form[action$='/refusal']")["action"], duel.token
-      assert_empty streams(fragment, "append")
-    end
-    assert_empty broadcasts(PlayerStream.name(@lea, :en))
-  end
-
-  test "a challenge cancelled or lapsed empties the dialog and tells the invited player with a toast" do
-    cancelled = duel_between(@lea, @hugo, state: "cancelled", seats: %w[left left])
-    lapsed = duel_between(@lea, @hugo, state: "lapsed", seats: %w[left left])
-
-    PlayerStreamJob.perform_now([ duel_notice(@hugo, cancelled, "cancelled", "opponent") ])
-    PlayerStreamJob.perform_now([ duel_notice(@hugo, lapsed, "lapsed", "opponent") ])
-
-    english = broadcasts(PlayerStream.name(@hugo, :en)).map { Nokogiri::HTML5.fragment(ActiveSupport::JSON.decode(it)) }
-    english.each { assert_empty template(streams(it, "update", "duel-received").sole).children }
-    assert_equal [ "Léa cancelled their challenge.", "Léa's challenge has expired." ],
-      english.map { template(streams(it, "append", "toasts").sole).at_css(".toast__message").text }
-    french = Nokogiri::HTML5.fragment(ActiveSupport::JSON.decode(broadcasts(PlayerStream.name(@hugo, :fr)).first))
-    assert_equal "Léa a annulé son défi.", template(streams(french, "append", "toasts").sole).at_css(".toast__message").text
-  end
-
-  test "a challenge refused or lapsed tells the challenger in the open sheet, one that is accepted lands on the duel" do
-    @hugo.update!(persona_name: "Hugo")
-    refused = duel_between(@lea, @hugo, state: "refused", seats: %w[left left])
-
-    PlayerStreamJob.perform_now([ duel_notice(@lea, refused, "refused", "challenger") ])
-    line = template(streams(received(@lea, :en), "update", "duel-sheet-outcome").sole).at_css("p[data-duel-sheet-target=outcome]")
-    assert_equal "Hugo has no complete deck.", line.text, "the friend holds no complete deck"
-    assert_nil line["data-duel-sheet-landing"]
-
-    lapsed = duel_between(@lea, @hugo, state: "lapsed", seats: %w[left left])
-    PlayerStreamJob.perform_now([ duel_notice(@lea, lapsed, "lapsed", "challenger") ])
-    french = Nokogiri::HTML5.fragment(ActiveSupport::JSON.decode(broadcasts(PlayerStream.name(@lea, :fr)).last))
-    assert_equal "Hugo n'a pas répondu.", template(streams(french, "update", "duel-sheet-outcome").sole).at_css("p").text
-
-    accepted = duel_between(@lea, @hugo, state: "challenged", seats: %w[seated seated])
-    PlayerStreamJob.perform_now([ duel_notice(@lea, accepted, "accepted", "challenger") ])
-    english = Nokogiri::HTML5.fragment(ActiveSupport::JSON.decode(broadcasts(PlayerStream.name(@lea, :en)).last))
-    landing = template(streams(english, "update", "duel-sheet-outcome").sole).at_css("p")
-    assert_equal "/en/duels/#{accepted.token}", landing["data-duel-sheet-landing"]
+    assert_empty streams(received(@hugo, :en), "gameble-bank")
   end
 
   test "a market notice sends the market signal once and the trades badges" do
@@ -189,10 +154,9 @@ class PlayerStreamJobTest < ActiveSupport::TestCase
   end
 
   def market_listing(seller)
-    Game::Market::Settings.delete_all
-    Game::Market::Settings.create!(Game::Market::StartingSettings::ATTRIBUTES.merge(open: true))
-    Game::Market::Listing.create!(seller:, card_season_id: catalog_card_seasons(:portal_one).id, settings_id: Game::Market::CurrentSettings.call.id,
-      starting_price: 20_000, current_price: 20_000, duration_hours: 24, ends_at: 1.day.from_now)
+    delete_market_settings!
+    open_market!
+    listing!(seller:, card_season: catalog_card_seasons(:portal_one), starting_price: 20_000, ends_at: 1.day.from_now)
   end
 
   test "a market notice sums the outbid auctions with the trades waiting on the tab, splits them between menus 03 and 04, and gives the market sub-tab its own count" do
@@ -201,7 +165,7 @@ class PlayerStreamJobTest < ActiveSupport::TestCase
     assert_empty template(streams(received(@lea, :en), "update", "subtab-market-badge").sole).children
 
     listing = market_listing(accounts_players(:administrator))
-    Game::Market::Bid.create!(listing:, player: @hugo, maximum: 30_000, price_after: 20_000, outcome: "beaten")
+    bid_record!(@hugo, listing, maximum: 30_000, price_after: 20_000, outcome: "beaten")
     clear_messages(PlayerStream.name(@hugo, :en))
     clear_messages(PlayerStream.name(@hugo, :fr))
     PlayerStreamJob.perform_now([ { player_id: @hugo.id, topic: "market" } ])
@@ -231,7 +195,7 @@ class PlayerStreamJobTest < ActiveSupport::TestCase
 
   test "an outbid notice appends the line once, in the viewer's language, by listing token" do
     listing = market_listing(accounts_players(:administrator))
-    Game::Market::Notice.record(player_id: @hugo.id, listing_id: listing.id, kind: "outbid", other_player_id: @lea.id, amount: 5_000)
+    market_notice!(player_id: @hugo.id, listing_id: listing.id, kind: "outbid", other_player_id: @lea.id, amount: 5_000)
     notice = { player_id: @hugo.id, topic: "market", outbid_listing_id: listing.id }
 
     PlayerStreamJob.perform_now([ notice, notice ])
@@ -257,7 +221,7 @@ class PlayerStreamJobTest < ActiveSupport::TestCase
 
   test "a friends notice sends the invitations to their line of the player menu and the sum to the avatar, in each locale" do
     max = accounts_players(:administrator)
-    Game::Invitation.create!(sender_id: max.id, recipient_id: @hugo.id)
+    invite!(max, @hugo)
 
     PlayerStreamJob.perform_now([ { player_id: @hugo.id, topic: "friends" }, { player_id: max.id, topic: "friends" } ])
 

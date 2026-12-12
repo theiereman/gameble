@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest"
 import { ArtMissingError } from "./errors"
 import { createArtRenderer, type ArtRendererOptions } from "./renderer"
-import type { JobRequest, JobResult } from "./worker_job"
+import type { JobRequest, JobResponse, JobResult } from "./worker_job"
 
 class FakeWorker {
   readonly posted: JobRequest[] = []
@@ -12,8 +12,10 @@ class FakeWorker {
     this.posted.push(message)
   }
 
-  addEventListener(type: "message" | "error", listener: (event: unknown) => void): void {
-    this.#listeners[type].push(listener)
+  addEventListener(type: "message", listener: (event: MessageEvent<JobResponse>) => void): void
+  addEventListener(type: "error", listener: () => void): void
+  addEventListener(type: "message" | "error", listener: (event: never) => void): void {
+    this.#listeners[type].push(listener as (event: unknown) => void)
   }
 
   terminate(): void {

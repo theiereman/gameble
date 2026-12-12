@@ -3,6 +3,8 @@ module PushNotices
 
   REQUIRED_SETTINGS = { "apple" => %i[key_id encryption_key team_id], "google" => %i[encryption_key project_id] }.freeze
 
+  THREADS = { "trade" => "trades", "invitation" => "friends", "duel" => "duels" }.freeze
+
   BATCHES = :push_notice_batches
   BATCH = AfterCommitBatch.new(BATCHES) { |notices| PushNoticeJob.perform_later(notices) }
 
@@ -32,7 +34,7 @@ module PushNotices
         ApplicationPushNotification.with_data(path: path(kind, locale)).new(
           title: I18n.t("push_notices.#{kind}.title"),
           body: I18n.t("push_notices.#{kind}.body", name: actor_name),
-          thread_id: kind.start_with?("trade") ? "trades" : "friends"
+          thread_id: THREADS.fetch(kind.split("_").first)
         )
       end
     end
@@ -46,7 +48,11 @@ module PushNotices
 
     def path(kind, locale)
       helpers = Rails.application.routes.url_helpers
-      kind == "invitation_sent" ? helpers.friends_path(locale:) : helpers.trades_path(locale:)
+      case kind.split("_").first
+      when "invitation" then helpers.friends_path(locale:)
+      when "duel" then helpers.duels_path(locale:)
+      else helpers.trades_path(locale:)
+      end
     end
   end
 end

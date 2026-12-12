@@ -1,6 +1,8 @@
 require "test_helper"
+require_relative "../../app/domains/accounts/test/support/player_records"
 
 class OwnMetricsHelperTest < ActionView::TestCase
+  include PlayerRecords
   include ProfileTitlesHelper
   include ServiceStarsHelper
 
@@ -130,7 +132,7 @@ class OwnMetricsHelperTest < ActionView::TestCase
     assert_equal "Evolution of your position by service: Archives: top 50% then top 40%.", I18n.with_locale(:en) { evolution_sentence(chart) }
   end
 
-  def racer(rank, figure, name: "Ada", me: false, shown: true) = Game::OwnMetrics::Race::Entry.new(rank, Accounts::Player.new(persona_name: name), figure, me, shown)
+  def racer(rank, figure, name: "Ada", me: false, shown: true) = Game::OwnMetrics::Race::Entry.new(rank, unsaved_player(persona_name: name), figure, me, shown)
 
   def race(entries, state: :running, ahead: nil, behind: nil) = Game::OwnMetrics::Race.new("archives", 2, state, entries, ahead, behind)
 

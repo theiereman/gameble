@@ -1,6 +1,6 @@
 <%# locals: (card:) %>
 <% price = Game::Market::TypedAmount.price(@price_text) %>
-<% lowest = @minimums.values.min %>
+<% floor_rarity, lowest = @minimums.min_by(&:last) %>
 <% closed = !@settings.open %>
 <% closed_refusal = @refusal if @refusal_code == :market_closed %>
 <% field_refusal = @refusal unless closed_refusal %>
@@ -17,7 +17,7 @@
   <div class="market-bid__field">
     <div class="market-bid__field-head">
       <label for="order-price" class="market-bid__label"><%= t("market.orders.new.price") %></label>
-      <p id="order-lowest" class="market-bid__minimum"><%= t("market.orders.new.at_least", amount: picoins(lowest)) %></p>
+      <p id="order-lowest" class="market-bid__minimum"><%= t("market.orders.new.at_least", amount: picoins(lowest), rarity: CardStrings.new.rarity_name(floor_rarity)) %></p>
     </div>
     <%= text_field_tag :price, @price_text, id: "order-price", inputmode: "numeric", autocomplete: "off", disabled: closed,
           aria: { invalid: (field_refusal ? "true" : nil), describedby: [ "order-lowest", ("order-error" if field_refusal) ].compact.join(" ") },
@@ -26,6 +26,7 @@
     <%= tag.p field_refusal, id: "order-error", class: "market-bid__error", role: "alert", data: { order_form_target: "error" },
           hidden: field_refusal.nil?, tabindex: (-1 if field_refusal), autofocus: field_refusal.present? %>
   </div>
+  <%= render "editions", editions: @editions, minimums: @minimums, price: %>
   <dl class="order-form__facts">
     <div class="order-form__fact">
       <dt><%= t("market.orders.new.held_now") %></dt>

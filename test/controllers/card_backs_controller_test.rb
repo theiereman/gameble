@@ -1,17 +1,21 @@
 require "test_helper"
 require_relative "../support/steam_sign_in"
+require_relative "../../app/domains/game/test/support/player_states"
+require_relative "../../app/domains/game/test/support/cosmetics"
 
 class CardBacksControllerTest < ActionDispatch::IntegrationTest
   include SteamSignIn
+  include PlayerStates
+  include Cosmetics
 
   setup do
     @player = accounts_players(:player)
-    Game::CardBackUnlock.record(@player.id, "set-theme-rpg", Time.current)
+    unlock_card_back!(@player, "set-theme-rpg")
   end
 
   def achievement(key, locale) = "#{I18n.t("achievements.names.#{key}", locale:)} · #{I18n.t("achievements.conditions.#{key}", locale:)}"
 
-  def stored = Game::PlayerState.where(player_id: @player.id).pick(:active_card_back)
+  def stored = player_state_values(@player, :active_card_back)
 
   test "a visitor is sent to sign in" do
     patch personalization_back_path(locale: :en), params: { back: "set-theme-rpg" }
@@ -22,6 +26,7 @@ class CardBacksControllerTest < ActionDispatch::IntegrationTest
 
   test "the page groups the backs, names the active one in the strip and offers the unlocked ones as forms" do
     sign_in(@player)
+    shelved = Game::CardBackCatalog::KEYS.size
 
     get me_path(locale: :fr)
 
@@ -33,12 +38,12 @@ class CardBacksControllerTest < ActionDispatch::IntegrationTest
       assert_select ".back-picker__tail", "à l'inscription"
     end
     assert_equal [ "De base", "Succès", "Sets · Thèmes", "Sets · Palmarès" ], css_select(".back-picker__group-name").map(&:text)
-    assert_select "#me-back-sheet .me-sheet__count .visually-hidden", "6 sur #{Game::CardBacks::KEYS.size - 1} débloqués"
+    assert_select "#me-back-sheet .me-sheet__count .visually-hidden", "6 sur #{shelved} débloqués"
     assert_select ".me-back-opener .me-opener__kicker", "Dos de carte · vous seul"
     assert_select ".back-picker__tile--active", 1
     assert_select ".back-picker__tile--active button[aria-label=?]", "Standard, actif. Offert à tous les joueurs, à l'inscription."
-    assert_select ".back-picker__tile--locked", Game::CardBacks::KEYS.size - 7
-    assert_select ".back-picker__tile--locked button[type=button]", Game::CardBacks::KEYS.size - 7
+    assert_select ".back-picker__tile--locked", shelved - 6
+    assert_select ".back-picker__tile--locked button[type=button]", shelved - 6
     assert_select ".back-picker__tile form[action$='/personalization/back'] input[name=back][value='set-theme-rpg']"
     assert_select ".back-picker__tile[data-key='set-theme-rpg'] button[data-active-label^='RPG, actif.'][data-unlocked-label$='Équiper.']"
     assert_select ".back-picker__tile[data-key='etoile-dor'] button[aria-label=?]",
@@ -50,7 +55,7 @@ class CardBacksControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "each back says how it was earned, in English and in French" do
-    Game::CardBackUnlock.record(@player.id, "centurion", Time.zone.local(2026, 10, 24, 10))
+    unlock_card_back!(@player, "centurion", at: Time.zone.local(2026, 10, 24, 10))
     sign_in(@player)
 
     get me_path(locale: :en)

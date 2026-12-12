@@ -1,0 +1,8 @@
+<%# locals: (decks:) %>
+<% incomplete = decks.incomplete_count %>
+<%= link_to decks_path, class: "duel-decks-link" do %>
+  <span class="duel-decks-link__title" aria-hidden="true"><%= t("duels.decks.heading") %> · <%= t("duels.decks.count", count: decks.count, max: decks.limit) %></span>
+  <span class="visually-hidden"><%= t("duels.decks.heading_spoken", count: decks.count, max: decks.limit) %></span>
+  <% if incomplete.positive? %><span class="duel-decks-link__note"><%= t("duels.decks.to_complete", count: incomplete) %></span><% end %>
+  <%= chevron_icon(class: "duel-decks-link__chevron") %>
+<% end %>

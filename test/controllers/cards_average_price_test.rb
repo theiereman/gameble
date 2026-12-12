@@ -3,18 +3,20 @@ require_relative "../support/holdings"
 require_relative "../support/market"
 require_relative "../support/second_season"
 require_relative "../support/steam_sign_in"
+require_relative "../../app/domains/market/test/support/market_prices"
 
 class CardsAveragePriceTest < ActionDispatch::IntegrationTest
   include Holdings
   include MarketSettings
   include SecondSeason
   include SteamSignIn
+  include MarketPrices
 
   setup do
     @priced = catalog_card_seasons(:portal_one)
     @few = catalog_card_seasons(:rare_card_one)
-    Game::Market::EditionPrice.create!(card_season_id: @priced.id, average: 15_000, sales_used: 5)
-    Game::Market::EditionPrice.create!(card_season_id: @few.id, average: 8_000, sales_used: 2)
+    average_price_of!(@priced.id, average: 15_000, sales_used: 5)
+    average_price_of!(@few.id, average: 8_000, sales_used: 2)
   end
 
   def price_label = css_select(".card-detail__fact--price dt").sole.text
@@ -104,8 +106,8 @@ class CardsAveragePriceTest < ActionDispatch::IntegrationTest
     open_market!(first_opened_at: 1.day.ago)
     player = accounts_players(:moderator)
     season, = publish_second_season(player, held: [])
-    second = Catalog::CardSeason.find_by!(card_id: @priced.card_id, season_id: season.id)
-    Game::Market::EditionPrice.create!(card_season_id: second.id, average: 40_000, sales_used: 3)
+    second = Catalog::CardSeasonFacts.call.find_by!(card_id: @priced.card_id, season_id: season.id)
+    average_price_of!(second.id, average: 40_000, sales_used: 3)
     hold(player, @priced.id, 1)
     hold(player, second.id, 1)
     sign_in(player)

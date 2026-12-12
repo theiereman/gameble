@@ -1,17 +1,12 @@
 module Game
   module Achievements
-    DUEL_METRICS = %i[duels_finished duels_won common_beats_legendary_rounds shutout_duels margin_wins distinct_duel_opponents
-      distinct_stats_won].freeze
-
     Achievement = Data.define(:key, :metric, :threshold) do
       def met?(progress)
         progress.fetch(metric) >= threshold
       end
-
-      def duel? = DUEL_METRICS.include?(metric)
     end
 
-    CATALOGUE = [
+    ALWAYS_OFFERED = [
       Achievement.new(:first_booster, :packs_opened, 1),
       Achievement.new(:first_epic, :epics_obtained, 1),
       Achievement.new(:first_legendary, :legendaries_obtained, 1),
@@ -62,7 +57,7 @@ module Game
       Achievement.new(:reactions_500, :reactions_given, 500),
       Achievement.new(:self_assessment, :reactions_to_own_posts, 1),
       Achievement.new(:viral_memo, :most_reactions_on_a_post, 10),
-      Achievement.new(:showcase_full, :showcase_cards, ShowcaseEntry::SIZE),
+      Achievement.new(:showcase_full, :showcase_cards, ChosenShowcase::SIZE),
       Achievement.new(:everything_must_go, :showcase_cleared_after_full, 1),
       Achievement.new(:entrusted_100, :cards_entrusted, 100),
       Achievement.new(:entrusted_1000, :cards_entrusted, 1_000),
@@ -85,23 +80,27 @@ module Game
       Achievement.new(:profile_visits_10, :profile_visits, 10),
       Achievement.new(:profile_visits_50, :profile_visits, 50),
       Achievement.new(:profile_visits_100, :profile_visits, 100),
+      Achievement.new(:prospecting_targets_exceeded, :pioneer_weeks_won, 1)
+    ].freeze
+
+    DUELS = [
       Achievement.new(:first_dispute_settled_amicably, :duels_finished, 1),
       Achievement.new(:competitive_advantage_observed, :duels_won, 1),
       Achievement.new(:dominant_position, :duels_won, 10),
       Achievement.new(:abuse_of_dominant_position, :duels_won, 50),
       Achievement.new(:de_facto_monopoly, :duels_won, 100),
-      Achievement.new(:valuation_error, :common_beats_legendary_rounds, 1),
-      Achievement.new(:merger_by_absorption, :shutout_duels, 1),
-      Achievement.new(:settled_at_the_margin, :margin_wins, 1),
+      Achievement.new(:valuation_error, :humble_deck_duel_wins, 1),
+      Achievement.new(:merger_by_absorption, :untouched_duel_wins, 1),
+      Achievement.new(:settled_at_the_margin, :one_point_duel_wins, 1),
       Achievement.new(:client_base_diversification, :distinct_duel_opponents, 5),
-      Achievement.new(:certified_versatility, :distinct_stats_won, DuelStat::STATS.size),
-      Achievement.new(:prospecting_targets_exceeded, :pioneer_weeks_won, 1)
+      Achievement.new(:certified_versatility, :game_decks_duel_wins, 3)
     ].freeze
+
+    CATALOGUE = [ *ALWAYS_OFFERED, *DUELS ].freeze
 
     BY_KEY = CATALOGUE.index_by { it.key.to_s }.freeze
 
-    OFFERED = CATALOGUE.reject(&:duel?).freeze
-    OFFERED_KEYS = OFFERED.map { it.key.to_s }.freeze
+    OFFERED = CATALOGUE
 
     def self.find(key)
       BY_KEY[key.to_s]
@@ -109,10 +108,10 @@ module Game
 
     def self.offered = OFFERED
 
-    def self.offered_keys = OFFERED_KEYS
+    def self.offered_keys = offered.map { it.key.to_s }
 
     def self.unearned(unlocked_keys)
-      OFFERED.reject { unlocked_keys.include?(it.key) }
+      offered.reject { unlocked_keys.include?(it.key) }
     end
 
     def self.metrics(achievements)

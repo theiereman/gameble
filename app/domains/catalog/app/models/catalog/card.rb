@@ -9,6 +9,8 @@ module Catalog
 
     attr_readonly :slug
 
+    scope :facts, -> { select(:id, :slug, :release_date) }
+
     has_many :texts, class_name: "Catalog::CardText", inverse_of: :card, dependent: nil
     has_many :card_seasons, class_name: "Catalog::CardSeason", inverse_of: :card, dependent: nil
 

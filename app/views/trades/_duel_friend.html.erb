@@ -1,0 +1,15 @@
+<%# locals: (sheet:, friend:) %>
+<% record = sheet.head_to_head.fetch(friend.id) %>
+<div class="duel-challenge__group">
+  <p class="duel-challenge__legend kicker"><%= t("duels.challenge.friend_legend") %></p>
+  <div class="trade-duel-friend">
+    <p class="trade-duel-friend__who">
+      <%= player_avatar(friend, class_name: "trade-duel-friend__avatar") %>
+      <span class="trade-duel-friend__name"><%= friend_name(friend) %></span>
+      <% if sheet.reachable?(friend) %><span class="trade-duel-friend__online"><%= t("duels.challenge.online") %></span><% end %>
+    </p>
+    <p class="trade-duel-friend__facts">
+      <% unless record == Game::DuelRecord::NONE %><span><%= head_to_head_line(record, friend) %></span><% end %>
+    </p>
+  </div>
+</div>

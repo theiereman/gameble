@@ -1,3 +1,5 @@
+require_relative "../../app/domains/market/test/support/market_races"
+
 # Operations raced on their own connections, for tests that commit for real
 # (use_transactional_tests = false): either the first holds its transaction
 # open until the second waits on a lock, then commits, or all start at once.
@@ -5,6 +7,8 @@
 #   first, second = first_holding_the_lock(-> { ban }, -> { dismiss })
 #   results = together(-> { open_pack }, -> { delete_player })
 module LockRaces
+  include MarketRaces
+
   # Runs `first` in a transaction that stays open until `second`, started on
   # another connection, waits on a lock; then commits it. Returns both
   # results.
@@ -46,22 +50,6 @@ module LockRaces
         false
       end
     end
-  end
-
-  # Removes a committed market race's listing, its settings and every row of its players.
-  def purge_market_race(players, listing:, settings:, card: nil)
-    listing_ids = Array(listing).map(&:id)
-    Game::Market::Bid.where(listing_id: listing_ids).delete_all
-    Game::Market::LedgerEntry.where(player_id: players).delete_all
-    Game::Market::Wallet.where(player_id: players).delete_all
-    Game::Market::Notice.where(listing_id: listing_ids).delete_all
-    Game::Market::Order.where(listing_id: listing_ids).update_all(listing_id: nil)
-    Game::Market::Listing.where(id: listing_ids).delete_all
-    Game::Market::EditionPrice.where(card_season_id: card.id).delete_all if card
-    purge_player_rows(players)
-    purge_events(players)
-    Game::Market::Settings.where(id: settings.id).delete_all
-    Accounts::Player.where(id: players).delete_all
   end
 
   def purge_events(players)

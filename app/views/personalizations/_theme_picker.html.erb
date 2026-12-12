@@ -1,0 +1,12 @@
+<%# locals: (shelf:, labelledby:, page: false) %>
+<% actions = "keydown->menu-theme-picker#move" %>
+<% actions += " submit->menu-theme-picker#choose" unless page %>
+<%= tag.div class: "menu-theme-picker", data: { controller: "menu-theme-picker", menu_theme_picker_active_value: shelf.find(&:active?).key, action: actions } do %>
+  <template data-menu-theme-picker-target="failure"><%= t("personalizations.show.menu_theme.failed") %></template>
+  <div class="menu-theme-picker__grid" role="radiogroup" aria-labelledby="<%= labelledby %>">
+    <% shelf.each do |row| %>
+      <%= render "personalizations/theme_tile", row: %>
+    <% end %>
+  </div>
+  <p class="visually-hidden" role="status" data-menu-theme-picker-target="status"></p>
+<% end %>

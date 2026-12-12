@@ -63,7 +63,7 @@ The **Deploy to staging** workflow then runs:
 
 A release that is not a pre-release, or whose tag is not on `develop`, deploys nothing to staging.
 
-Before the new web container answers `/up`, its entrypoint (`bin/docker-entrypoint`) runs `bin/rails db:prepare game:backfill_weekly_pioneers game:backfill_achievements game:compute_first_duel_stats game:create_first_market_settings game:grade_members_first_run`: the migrations, the pioneers of the past weeks, the achievement backfill, the first duel profiles, the market's first settings and the members' first grading. The pioneer backfill names the first of the pioneer ranking for each past week still unnamed and runs before the achievement backfill, so the achievement it earns is granted by that backfill without a toast; it is idempotent, and a failure is reported to Sentry without stopping the boot. The first grading runs only while the feed holds no reorganisation of services: it grades every member without announcing any promotion, then posts the reorganisation, so later boots only check that the entry exists. With fewer than 20 active members it grades nobody and the nightly run does it once the cohort is reached; a first grading that fails for a member stops the boot. The backfill grants every achievement a player in good standing already meets from their history, without a toast, so an achievement a release adds reaches the players who earned it before the new code takes traffic and no live grant announces it as new. It is idempotent: a boot with nothing new to grant grants nothing. A player whose grant fails is reported to Sentry and the others still get their grants; a failure of any step as a whole stops the boot, so the container never answers and the version before keeps serving. The first duel profiles are computed only while `game_duel_stats` is empty, so only the first deploy that carries them pays for it: about 5 seconds and 50 MB per season of 12,500 cards on a development machine, every rated card of every published season ranked in one transaction; later boots only check that the table has rows. Every step counts inside Kamal's wait for `/up`: `deploy_timeout`, unset in `config/deploy.yml` and so Kamal's default of 30 seconds, and a boot that runs past it fails the deploy. The import worker runs neither, and production runs the same steps with the same image.
+Before the new web container answers `/up`, its entrypoint (`bin/docker-entrypoint`) runs `bin/rails db:prepare game:backfill_weekly_pioneers game:backfill_achievements game:create_first_market_settings game:grade_members_first_run`: the migrations, the pioneers of the past weeks, the achievement backfill, the market's first settings and the members' first grading. The pioneer backfill names the first of the pioneer ranking for each past week still unnamed and runs before the achievement backfill, so the achievement it earns is granted by that backfill without a toast; it is idempotent, and a failure is reported to Sentry without stopping the boot. The first grading runs only while the feed holds no reorganisation of services: it grades every member without announcing any promotion, then posts the reorganisation, so later boots only check that the entry exists. With fewer than 20 active members it grades nobody and the nightly run does it once the cohort is reached; a first grading that fails for a member stops the boot. The backfill grants every achievement a player in good standing already meets from their history, without a toast, so an achievement a release adds reaches the players who earned it before the new code takes traffic and no live grant announces it as new. It is idempotent: a boot with nothing new to grant grants nothing. A player whose grant fails is reported to Sentry and the others still get their grants; a failure of any step as a whole stops the boot, so the container never answers and the version before keeps serving. Every step counts inside Kamal's wait for `/up`: `deploy_timeout`, unset in `config/deploy.yml` and so Kamal's default of 30 seconds, and a boot that runs past it fails the deploy. The import worker runs neither, and production runs the same steps with the same image.
 
 ## 2. Accept the candidate
 
@@ -131,6 +131,29 @@ Then check:
 - [ ] Sentry shows no new `production` issue in the first hour.
 
 To refuse a deploy, use **Reject** in the same review. Nothing has changed on the server, `main` and the releases are untouched, and the release image stays in its package. To deploy that candidate later, re-run the rejected run from the same run, or promote it again. A candidate dropped for good is followed by the next one (`v1.0.0-rc.3`), under the same version.
+
+## The switch to the lanes duel (release 1.4.11)
+
+Release 1.4.11 changes the duel's rules, and one task ends what the shooting duel left. It is run by hand and is not part of the boot: it rebuilds every player's game decks, which would not fit in the 30 s wait for `/up`, and a later boot must not rewrite them.
+
+Before the release, count what it will end, on a restored copy of production data (production does not run the code yet). The task writes nothing:
+
+```sh
+bin/rails game:count_switch_leftovers
+```
+
+On staging after the candidate is deployed, and on production right after the deploy, run the switch twice in a row:
+
+```sh
+bin/kamal app exec -d staging --reuse "bin/rails game:switch_to_rules_version_3"
+bin/kamal app exec -d production --reuse "bin/rails game:switch_to_rules_version_3"
+```
+
+- [ ] the first run prints the counts, which match those made before the release give or take what players did since, then what it did, and ends with `done`;
+- [ ] the second run ends with `nothing left to do`;
+- [ ] a run that exits with an error names what it could not handle: fix it and run it again.
+
+Until the switch has run, the new code refuses to act on a shooting duel. Do not run it again days later: it rebuilds the unedited game decks from the collection of that day.
 
 ## When something goes wrong
 

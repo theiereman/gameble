@@ -1,6 +1,6 @@
 import type { BoosterState, MarketMove, MarketPlace } from "./booster"
 import type { Transition } from "./booster_host"
-import { csrfToken } from "./booster_page"
+import { postForm } from "./request"
 import type { Rarity } from "./card_types"
 import { dispatchGameble } from "./events"
 import type { OpeningCard } from "./opening"
@@ -69,12 +69,9 @@ export async function sendMarketMove(
   failed: string,
   send: typeof globalThis.fetch = globalThis.fetch,
 ): Promise<string | null> {
-  const headers: Record<string, string> = { Accept: "application/json" }
-  const token = csrfToken()
-  if (token) headers["X-CSRF-Token"] = token
   let response: Response
   try {
-    response = await send(url, { method: "POST", headers, body, credentials: "same-origin", keepalive: true })
+    response = await postForm(url, body, { headers: { Accept: "application/json" }, keepalive: true, fetch: send })
   } catch {
     return failed
   }

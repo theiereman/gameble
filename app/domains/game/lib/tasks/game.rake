@@ -1,4 +1,18 @@
 namespace :game do
+  desc "For every player: alpha decks deleted, their reservations released, the three game decks created once with their eight cards; it deletes every deck with no recipe and creates game decks only for a player left with no deck: run it once at deploy"
+  task replace_alpha_decks: :environment do
+    skipped = []
+    failed = []
+    Accounts::PlayerDirectory.call.where(deleted_at: nil).order(:id).find_each do |player|
+      result = Game::ReplaceAlphaDecks.new.call(player:)
+      result.success? ? skipped.concat(result.value!) : failed << player.id
+    end
+    skipped.each { puts "game:replace_alpha_decks: player #{it.player_id}, card season #{it.card_season_id}: reserved was already 0, left as is" }
+    abort "game:replace_alpha_decks: could not replace the decks of player(s) #{failed.join(", ")}; fix them and rerun" if failed.any?
+
+    puts "game:replace_alpha_decks: done, #{skipped.size} holding(s) skipped"
+  end
+
   desc "Runs Game::HealBanksJob now: ten packs for players who never had one, short banks topped up to ten, all packs available at once, unopened packs of an earlier season redrawn in the published one; idempotent"
   task top_up_banks: :environment do
     abort "game:top_up_banks heals development data only" if Rails.env.production?
@@ -43,16 +57,6 @@ namespace :game do
     puts "game:backfill_achievements: done; any failure went to the error tracker, and a rerun grants only what is missing"
   end
 
-  desc "Runs Game::ComputeDuelStatsJob now when no card has a duel profile yet; idempotent"
-  task compute_first_duel_stats: :environment do
-    if Game::DuelStat.none?
-      Game::ComputeDuelStatsJob.perform_now("first")
-      puts "game:compute_first_duel_stats: #{Game::DuelStat.count} duel profile(s) computed"
-    else
-      puts "game:compute_first_duel_stats: the duel profiles already exist; the weekly run keeps them current"
-    end
-  end
-
   desc "Runs Game::GradeMembersJob now when the reorganisation of services is not yet announced: grades every member without announcing any promotion, then announces the reorganisation; idempotent"
   task grade_members_first_run: :environment do
     if Game::FeedEntry.reorganised?
@@ -74,21 +78,6 @@ namespace :game do
     Rails.error.report(error)
     puts "game:backfill_weekly_pioneers: failed (reported to the error tracker); the next boot names the weeks still missing"
   end
-
-  desc "Creates the first, closed market settings version if there is none; idempotent"
-  task create_first_market_settings: :environment do
-    Game::Market::CreateFirstSettings.new.call.value!
-
-    puts "game:create_first_market_settings: the market has its settings"
-  end
-
-  desc "Runs Game::BackfillCardBacksJob now: the back of every set whose back tier a player in good standing already reached is unlocked, without a toast; idempotent"
-  task backfill_card_backs: :environment do
-    Game::BackfillCardBacksJob.perform_now
-
-    puts "game:backfill_card_backs: done; any failure went to the error tracker, and a rerun unlocks only what is missing"
-  end
-
   desc "Runs Game::DropFriendsAndTradesJob now: deleted or banned players' open trades cancelled, their friendships and invitations dropped; idempotent"
   task drop_friends_and_trades: :environment do
     Game::DropFriendsAndTradesJob.perform_now
@@ -101,10 +90,68 @@ namespace :game do
     puts "game:drop_friends_and_trades: no deleted or banned player has friends, invitations or open trades left"
   end
 
-  desc "Runs Game::BackfillExchangesTabs now: the friends tab kept for players with an accepted friend trade closed in the last 30 days and no stored tab; idempotent"
-  task backfill_exchanges_tabs: :environment do
-    players = Game::BackfillExchangesTabs.new.call.value!
+  desc "Runs Game::RecordPastAvatarChoicesJob now: every avatar choice already published gets its row, player by player; idempotent"
+  task backfill_avatar_choices: :environment do
+    Game::RecordPastAvatarChoicesJob.perform_now
 
-    puts "game:backfill_exchanges_tabs: #{players} player(s) now open the exchanges on the friends tab"
+    puts "game:backfill_avatar_choices: done; any failure went to the error tracker, and a rerun records only what is missing"
+  end
+
+  desc "Ends every open version-1 duel with no result and no capsule: a challenge lapses, a duel under way is cancelled; idempotent"
+  task end_version_one_duels: :environment do
+    open = Game::Duel.where(rules_version: Game::DuelRules::VERSION, state: %w[challenged active]).pluck(:token)
+    failed = open.reject { Game::EndVersionOneDuel.new.call(token: it).success? }
+    abort "game:end_version_one_duels: could not end #{failed.join(", ")}; fix them and rerun" if failed.any?
+
+    puts "game:end_version_one_duels: #{open.size} open version-1 duel(s) ended"
+  end
+
+  desc "Counts what the switch to rules version 3 will end, delete and close, writing nothing"
+  task count_switch_leftovers: :environment do
+    say = ->(line) { puts "game:count_switch_leftovers: #{line}" }
+
+    ApplicationRecord.connected_to(role: :reading, prevent_writes: true) do
+      duels = Game::SwitchLeftovers.open_duels
+      by_kind = duels.map { "#{it.state} #{it.mode}" }.tally.sort.map { |kind, count| "#{kind} #{count}" }
+      over = Game::SwitchLeftovers.over_budget
+
+      say.("#{duels.size} open version-2 duel(s)#{": #{by_kind.join(", ")}" if by_kind.any?}; #{duels.count(&:staked)} with a stake")
+      say.("#{Game::SwitchLeftovers.seum_gauges} seum gauge(s)")
+      say.("#{over.total} stored deck(s) over the budget of #{Game::DeckBuilder.budget}: #{over.own} of players' own, #{over.game_made} game deck(s)")
+      say.("#{Game::SwitchLeftovers.stranded_trade_tokens.size} stranded trade(s)")
+    end
+  end
+
+  desc "The switch to rules version 3: version-2 duels ended, seum deleted, game decks rebuilt, stranded trades closed; idempotent"
+  task switch_to_rules_version_3: :environment do
+    say = ->(line) { puts "game:switch_to_rules_version_3: #{line}" }
+    failed = []
+    done = ->(result, what) { result.success? || !failed.push("#{what} (#{result.failure})") }
+
+    Rake::Task["game:count_switch_leftovers"].execute
+
+    ended = Game::SwitchLeftovers.open_duels.count { done.(Game::EndSupersededDuel.new.call(token: it.token), "duel #{it.token}") }
+    say.("#{ended} open version-2 duel(s) ended")
+
+    gauges = Game::RetireSeum.new.call.value!
+    say.("#{gauges} seum gauge(s) deleted")
+
+    rebuilt = []
+    over = 0
+    Game::SwitchLeftovers.deck_owners.each do |player|
+      result = Game::RebuildGameDecks.new.call(player:)
+      next unless done.(result, "decks of player #{player.token}")
+
+      rebuilt << player if result.value!.recipes.any?
+      over += result.value!.over_budget.size
+    end
+    say.("game decks rebuilt for #{rebuilt.size} player(s); #{over} stored deck(s) still over the budget of #{Game::DeckBuilder.budget}")
+
+    closed = Game::SwitchLeftovers.stranded_trade_tokens.count { done.(Game::CloseStrandedTrade.new.call(token: it), "trade #{it}") }
+    say.("#{closed} stranded trade(s) closed")
+
+    abort "game:switch_to_rules_version_3: could not handle #{failed.join(", ")}; fix them and rerun" if failed.any?
+
+    say.([ ended, gauges, rebuilt.size, closed ].all?(&:zero?) ? "nothing left to do" : "done")
   end
 end

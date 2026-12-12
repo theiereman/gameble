@@ -1,20 +1,31 @@
 <%# locals: (record:) %>
-<%= render PanelComponent.new(tag: :section, class: "duel-record", aria: { label: t("duels.record.label") }) do %>
+<% rate = duel_win_rate(record) %>
+<%= render PanelComponent.new(tag: :section, class: "duel-record", aria: { labelledby: "duel-record-heading" }) do %>
+  <h2 id="duel-record-heading" class="duel-lobby__heading duel-record__heading"><%= t("duels.record.label") %></h2>
   <p class="duel-record__line visually-hidden">
     <%= t("duels.record.line_html", wins: duel_record_figure(:wins, record.wins), losses: duel_record_figure(:losses, record.losses),
           draws: duel_record_figure(:draws, record.draws)) %>
   </p>
-  <h2 class="duel-lobby__heading" aria-hidden="true"><%= t("duels.record.label") %></h2>
-  <dl class="duel-record__stats" aria-hidden="true">
-    <% { wins: record.wins, losses: record.losses, draws: record.draws }.each do |kind, count| %>
-      <div class="duel-record__stat" data-kind="<%= kind %>">
-        <dd class="duel-record__count"><%= count %></dd>
-        <dt class="duel-record__kind"><%= t("duels.record.kinds.#{kind}") %></dt>
-      </div>
-    <% end %>
-  </dl>
-  <div class="duel-record__rate" aria-hidden="true">
-    <%= tag.progress class: "duel-record__bar", max: 100, value: duel_win_rate(record) %>
-    <span class="duel-record__percent"><%= t("duels.record.rate", percent: duel_win_rate(record)) %></span>
+  <p class="visually-hidden"><%= t("duels.record.rate", percent: rate) %></p>
+  <div class="duel-record__body" aria-hidden="true">
+    <p class="duel-record__total">
+      <span class="duel-record__big"><%= duel_record_total(record) %></span>
+      <span class="duel-record__caption"><%= t("duels.record.played", count: duel_record_total(record)) %></span>
+    </p>
+    <p class="duel-record__total">
+      <span class="duel-record__big duel-record__big--rate"><%= rate %><small class="duel-record__unit">%</small></span>
+      <span class="duel-record__caption"><%= t("duels.record.won") %></span>
+    </p>
+    <div class="duel-record__split">
+      <dl class="duel-record__stats">
+        <% { wins: record.wins, losses: record.losses, draws: record.draws }.each do |kind, count| %>
+          <div class="duel-record__stat" data-kind="<%= kind %>">
+            <dd class="duel-record__count"><%= count %></dd>
+            <dt class="duel-record__kind"><%= t("duels.record.kinds.#{kind}") %></dt>
+          </div>
+        <% end %>
+      </dl>
+      <span class="duel-record__ratio"><% duel_record_segments(record).each do |kind| %><%= tag.span class: "duel-record__segment", data: { kind: } %><% end %></span>
+    </div>
   </div>
 <% end %>

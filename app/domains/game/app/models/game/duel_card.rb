@@ -3,7 +3,7 @@ module Game
     Stat = Data.define(:value, :percentile, :median_distance)
 
     def self.from_snapshot(entry)
-      stats = DuelStat::STATS.index_with do |name|
+      stats = DuelRules::STATS.index_with do |name|
         stat = entry.fetch("stats").fetch(name.to_s)
         Stat.new(value: loaded(name, stat["value"]), percentile: stat["percentile"]&.then { BigDecimal(it.to_s) },
           median_distance: stat["median_distance"])

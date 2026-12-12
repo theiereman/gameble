@@ -1,3 +1,5 @@
+import { postJson } from "./request"
+
 export type RepostResult =
   { kind: "reposted" } | { kind: "refused"; code: string; message: string } | { kind: "failed" }
 
@@ -18,12 +20,9 @@ export async function sendRepost({
   csrfToken,
   fetch: send = globalThis.fetch,
 }: SendRepost): Promise<RepostResult> {
-  const headers: Record<string, string> = { Accept: "application/json" }
-  if (csrfToken) headers["X-CSRF-Token"] = csrfToken
-
   let response: Response
   try {
-    response = await send(url, { method: "POST", headers, credentials: "same-origin" })
+    response = await postJson(url, undefined, { token: csrfToken, fetch: send })
   } catch {
     return FAILED
   }

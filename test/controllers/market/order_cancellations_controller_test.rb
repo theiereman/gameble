@@ -16,7 +16,7 @@ class Market::OrderCancellationsControllerTest < ActionDispatch::IntegrationTest
     @player = accounts_players(:player)
     @settings = open_market!(first_opened_at: 1.day.ago)
     fund!(@player, 1_000)
-    @order = Game::Market::PlaceOrder.new.call(player: @player, card_id: catalog_cards(:common_card).id, price: 300, settings_token: @settings.token).value!
+    @order = Game::Market::PlaceOrder.new.call(player: @player, card_id: catalog_cards(:portal).id, price: 300, settings_token: @settings.token).value!
   end
 
   def cancel(token: @order.token, locale: :en) = post(market_order_cancellation_path(locale:, token:))
@@ -54,7 +54,7 @@ class Market::OrderCancellationsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "an order served a moment before is refused with the served line, in both languages" do
-    @order.update_columns(status: "served", seller_id: accounts_players(:moderator).id, served_card_season_id: catalog_card_seasons(:common_card_one).id,
+    @order.update_columns(status: "served", seller_id: accounts_players(:moderator).id, served_card_season_id: catalog_card_seasons(:portal_one).id,
       served_at: Time.current, average_after_sale: 300)
     sign_in(@player)
 

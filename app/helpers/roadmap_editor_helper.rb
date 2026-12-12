@@ -3,7 +3,7 @@ module RoadmapEditorHelper
   STORY_KEY = "__story__".freeze
 
   def roadmap_status_options
-    Catalog::RoadmapMilestone::STATUSES.map { [ t("back_office.roadmaps.statuses.#{it}"), it ] }
+    Catalog::RoadmapDraft::STATUSES.map { [ t("back_office.roadmaps.statuses.#{it}"), it ] }
   end
 
   def blank_roadmap_entry(key)

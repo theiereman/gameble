@@ -1,5 +1,5 @@
 import type { CelebrationView, ResultView } from "../controllers/booster_celebration_controller"
-import { onTable, shownCelebration, shownResult, type BoosterState, type Controls } from "./booster"
+import { celebratesAlone, onTable, shownCelebration, shownResult, type BoosterState, type Controls } from "./booster"
 import type { BoosterRenderHost } from "./booster_render_host"
 import {
   countParts,
@@ -78,7 +78,9 @@ export function renderCelebrations(host: BoosterRenderHost, state: BoosterState,
   const phone = state.layout === "phone"
   for (const outlet of host.outlets().celebrations) {
     const shows =
-      results !== null && results.length > 0 && (outlet.phone ? phone && onTable(state) && view.plate === null : !phone)
+      results !== null &&
+      results.length > 0 &&
+      (outlet.phone ? phone && (celebratesAlone(state) || (onTable(state) && view.plate === null)) : !phone)
     outlet.render(shows && results ? celebrationView(host, state, results, outlet.phone) : null)
   }
 }

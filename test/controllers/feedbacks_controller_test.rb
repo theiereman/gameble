@@ -1,8 +1,10 @@
 require "test_helper"
 require_relative "../support/steam_sign_in"
+require_relative "../../app/domains/accounts/test/support/feedback_records"
 
 class FeedbacksControllerTest < ActionDispatch::IntegrationTest
   include SteamSignIn
+  include FeedbackRecords
 
   setup { @player = accounts_players(:player) }
 
@@ -29,7 +31,7 @@ class FeedbacksControllerTest < ActionDispatch::IntegrationTest
   test "sending a feedback saves it and returns to the feature with a thanks" do
     sign_in(@player)
 
-    assert_difference -> { Accounts::Feedback.count }, 1 do
+    assert_difference -> { feedback_count }, 1 do
       post feedback_path(locale: :en), params: { feature: "duels", message: "The clock is too short." }
     end
 
@@ -40,7 +42,7 @@ class FeedbacksControllerTest < ActionDispatch::IntegrationTest
   test "an empty feedback comes back to the form with the reason" do
     sign_in(@player)
 
-    assert_no_difference -> { Accounts::Feedback.count } do
+    assert_no_difference -> { feedback_count } do
       post feedback_path(locale: :en), params: { feature: "duels", message: " " }
     end
 
@@ -49,18 +51,28 @@ class FeedbacksControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "a visitor cannot send one" do
-    assert_no_difference -> { Accounts::Feedback.count } do
+    assert_no_difference -> { feedback_count } do
       post feedback_path(locale: :en), params: { feature: "duels", message: "Hello" }
     end
   end
 
-  test "the duels screen shows the alpha tag and the feedback button" do
+  test "the duels screen shows the beta tag and the feedback button" do
     sign_in(@player)
 
     get duels_path(locale: :en)
 
-    assert_select ".alpha-banner .alpha-tag", "ALPHA"
-    assert_select ".alpha-banner", text: /may contain bugs and balance problems/
-    assert_select ".alpha-banner a[href=?]", "/en/feedback/new?feature=duels", text: "Send feedback"
+    assert_select ".beta-banner .beta-tag", "BETA"
+    assert_select ".beta-banner", text: /may contain bugs and balance problems/
+    assert_select ".beta-banner__warning", text: /Your games are analysed to balance the rules\./
+    assert_select ".beta-banner a[href=?]", "/en/feedback/new?feature=duels", text: "Send feedback"
+  end
+
+  test "the duels screen shows the beta tag in French" do
+    sign_in(@player)
+
+    get duels_path(locale: :fr)
+
+    assert_select ".beta-banner .beta-tag", "BÊTA"
+    assert_select ".beta-banner", text: /ce mode est en bêta/
   end
 end

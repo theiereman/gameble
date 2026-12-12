@@ -9,7 +9,7 @@ assignee: ""
 risk: medium
 estimate: ""
 estimate_basis: ""
-status: in-progress
+status: dropped
 ---
 
 # Exotic cards: a tribute to the beta testers
@@ -47,3 +47,4 @@ The tribute cards only. Nothing in the 0.4.0 release.
 - Decision (2026-10-27, author): out of the MVP, release 1.2.0.
 - Open for the spike: the drop rate, how a seasonless set sits beside the season's sets and in the totals, the mockup, the testers' consent.
 - Decision (2026-10-29, author): the exotic cards are set aside until the official release (v1) is out. Nothing of this epic is built before: AD-33 stays adopted, the design and the mockup stay as they are.
+- Dropped: (2026-12-07, author) the exotic cards will not be made; the epic leaves release 1.2.0. Nothing of it was built. Its two started entries are dropped and its four planned entries are removed from the breakdown; AD-33 is retired and the design sections are taken out of `DESIGN.md` and `EXPERIENCE.md`, the mockup staying in `ux-gameble/mockups/exotic-card/` as a record.

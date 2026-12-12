@@ -1,0 +1,262 @@
+<form id="listing-form" class="market-sale__form" data-turbo="false" data-layout="wide" data-chosen="true" data-step="2" data-controller="listing-form" data-action="listing-grid:chosen-&gt;listing-form#chosen listing-grid:clear-&gt;listing-form#clear listing-fields:typed-&gt;listing-form#typed listing-fields:entered-&gt;listing-form#entered listing-fields:duration-&gt;listing-form#duration listing-fields:back-&gt;listing-form#back submit-&gt;listing-form#submit" data-listing-form-locale-value="en" data-listing-form-preview-url-value="/en/market/sell/preview" data-listing-form-figures-value="{&quot;commission&quot;:null,&quot;received&quot;:null,&quot;opening&quot;:null,&quot;left&quot;:[]}" data-listing-form-open-value="true" data-listing-form-available-value="500" data-listing-form-strings-value="{&quot;amount&quot;:&quot;%{amount} PiCoins&quot;,&quot;invalidPrice&quot;:&quot;Enter a whole number of PiCoins, above zero.&quot;,&quot;minimumHint&quot;:&quot;At least %{amount} for a %{rarity}&quot;,&quot;minimumRefusal&quot;:&quot;At least %{amount} for a %{rarity}.&quot;,&quot;opening&quot;:&quot;With these orders, the auction starts at %{amount}, led by a buy order.&quot;,&quot;orderLeft&quot;:&quot;The order at %{amount} stays open.&quot;,&quot;stampShort&quot;:&quot;You are short of %{amount} PiCoins for the stamp.&quot;,&quot;status&quot;:&quot;You receive %{amount} PiCoins&quot;,&quot;step&quot;:&quot;Step %{step} of 2&quot;}" data-listing-form-copy-filters-outlet="#listing-form [data-controller~='copy-filters']" data-listing-form-listing-grid-outlet="#listing-form [data-controller~='listing-grid']" data-listing-form-listing-fields-outlet="#listing-form [data-controller~='listing-fields']" data-listing-form-listing-summary-outlet="#listing-form [data-controller~='listing-summary']" action="/en/market/sell" accept-charset="UTF-8" method="post">
+        <input type="hidden" name="settings" value="TOKEN">
+        
+        <input type="hidden" name="ref" value="blue-depths:1" data-listing-form-target="ref">
+          <span hidden="hidden" data-listing-form-target="edition" data-ref="blue-depths:1" data-title="Blue Depths" data-rarity="rare" data-rarity-name="rare" data-season="1" data-free="1" data-minimum="78" data-stamp="20" data-start=""></span>
+        <p class="market-sale__step" data-listing-form-target="step">Step 2 of 2</p>
+        <p class="market-sale__sold">The market sells Rare cards and above: entrust the others or trade them with a friend.</p>
+        <div class="market-sale__layout">
+          <div class="market-sale__main">
+            <div class="copy-filters" role="search" data-controller="copy-filters" data-copy-filters-form-value="sale-filter" data-action="turbo:frame-load@document-&gt;copy-filters#reloaded">
+  <label class="visually-hidden" for="sale-search">Search your editions</label>
+  <input type="search" name="filter[query]" id="sale-search" value="" form="sale-filter" class="filters__search-field" autocomplete="off" maxlength="100" placeholder="Search a game" data-copy-filters-target="search" data-action="input-&gt;copy-filters#typed compositionend-&gt;copy-filters#typed keydown.enter-&gt;copy-filters#submitNow">
+  <fieldset class="filters__group copy-filters__chips">
+    <legend class="visually-hidden">Filter by rarity or by number of copies</legend>
+      <label class="filter-chip">
+        <input type="checkbox" name="filter[rarities][]" value="rare" form="sale-filter" class="filter-chip__box" data-copy-filters-target="rarity" data-action="change-&gt;copy-filters#changed">
+        <span class="filter-chip__text">Rare</span>
+      </label>
+      <label class="filter-chip">
+        <input type="checkbox" name="filter[rarities][]" value="epic" form="sale-filter" class="filter-chip__box" data-copy-filters-target="rarity" data-action="change-&gt;copy-filters#changed">
+        <span class="filter-chip__text">Epic</span>
+      </label>
+      <label class="filter-chip">
+        <input type="checkbox" name="filter[rarities][]" value="legendary" form="sale-filter" class="filter-chip__box" data-copy-filters-target="rarity" data-action="change-&gt;copy-filters#changed">
+        <span class="filter-chip__text">Legendary</span>
+      </label>
+    <label class="filter-chip">
+      <input type="checkbox" name="filter[doubles]" value="1" form="sale-filter" class="filter-chip__box" data-copy-filters-target="doubles" data-action="change-&gt;copy-filters#changed">
+      <span class="filter-chip__text">2+</span>
+    </label>
+    <label class="filter-chip">
+      <input type="checkbox" name="filter[triples]" value="1" form="sale-filter" class="filter-chip__box" data-copy-filters-target="triples" data-action="change-&gt;copy-filters#changed">
+      <span class="filter-chip__text">3+</span>
+    </label>
+      <label class="filter-chip">
+        <input type="checkbox" name="filter[wanted]" value="1" form="sale-filter" class="filter-chip__box" aria-label="Wanted by others, 0 cards" data-copy-filters-target="wanted" data-action="change-&gt;copy-filters#changed">
+        <span class="filter-chip__text">WANTED BY OTHERS · 0</span>
+      </label>
+  </fieldset>
+  <div class="copy-filters__foot">
+    <span class="filters__count" data-copy-filters-target="count" hidden=""><span class="visually-hidden">Active filters</span> <span data-copy-filters-target="number">0</span></span>
+    <button type="button" class="filters__clear" data-copy-filters-target="clear" data-action="copy-filters#clear" hidden="">Clear filters</button>
+  </div>
+</div>
+            <turbo-frame class="sale-results" id="sale-results">
+  <input type="hidden" name="filter[query]" value="">
+
+
+
+
+  <section class="sale-grid" aria-label="Choose the card to sell." data-controller="listing-grid next-page" data-action="focusout-&gt;next-page#focusLeft">
+    
+    <p id="sale-results-status" class="copy-grid__count" role="status">2 editions</p>
+    <ul id="sale-cells" class="sale-grid__list" role="listbox" aria-label="Choose the card to sell." data-action="keydown-&gt;listing-grid#keydown">
+      <li class="sale-cell sale-cell--epic" role="option" tabindex="-1" aria-selected="false" aria-label="Portal, Epic, Season 1, 1 available, minimum 223 PiCoins, average price 800 PiCoins" data-listing-form-target="cell" data-listing-grid-target="cell" data-action="click-&gt;listing-grid#choose" data-ref="portal:1" data-title="Portal" data-rarity="epic" data-rarity-name="epic" data-season="1" data-free="1" data-minimum="223" data-stamp="50" data-start="">
+  <span class="sale-cell__check" aria-hidden="true" hidden="">✓</span>
+  <span class="sale-cell__art" aria-hidden="true"><span class="card card--s card--rarity-epic">
+  <span class="card__body">
+    <span class="card__band">
+      <span class="card__title">Portal</span>
+    </span>
+    <span class="card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/400.jpg" data-card-art-width-value="50" data-card-art-height-value="51" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112">
+      <canvas class="card__canvas" width="50" height="51" aria-hidden="true" data-card-art-target="canvas"></canvas>
+      <span class="card__missing">
+        <svg class="pixel-icon card__missing-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 8" width="20" height="16" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h10v1h-10zM0 1h1v1h-1zM9 1h1v1h-1zM0 2h1v1h-1zM6 2h2v1h-2zM9 2h1v1h-1zM0 3h1v1h-1zM6 3h2v1h-2zM9 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM9 4h1v1h-1zM0 5h1v1h-1zM3 5h3v1h-3zM7 5h1v1h-1zM9 5h1v1h-1zM0 6h1v1h-1zM2 6h8v1h-8zM0 7h10v1h-10z"></path></svg>
+        <span class="card__missing-text">Image unavailable</span>
+      </span>
+    </span>
+    <span class="card__line">
+      <span class="card__year">2007</span>
+    </span>
+    <span class="card__line card__line--rarity">
+      <svg class="pixel-icon card__rarity-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5 5" width="10" height="10" shape-rendering="crispEdges"><path fill="#ead9ff" d="M2 0h1v1h-1zM1 1h1v1h-1zM0 3h1v1h-1z"></path><path fill="#b47cff" d="M2 1h2v1h-2zM1 2h3v1h-3zM1 3h4v1h-4z"></path><path fill="#55308f" d="M0 4h5v1h-5z"></path></svg>
+      <span class="card__rarity">Epic</span>
+      <span class="card__number">#4</span>
+    </span>
+  </span>
+    <span class="card__effects" aria-hidden="true">
+      <span class="card__reflection card__reflection--ceiling"></span>
+      <span class="card__reflection card__reflection--strips"></span>
+    </span>
+</span>
+</span>
+  <span class="sale-cell__name" aria-hidden="true">Portal</span>
+  <span class="sale-cell__edition" aria-hidden="true">Epic · Season 1</span>
+  <span class="sale-cell__free" aria-hidden="true">1 available</span>
+  <span class="sale-cell__minimum" aria-hidden="true"><span class="picoin-amount" role="img" aria-label="223 PiCoins">
+  <svg class="pixel-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8" width="16" height="16" shape-rendering="crispEdges"><path fill="#ffe58f" d="M2 0h4v1h-4zM1 1h1v1h-1zM6 1h1v1h-1zM0 2h1v1h-1zM7 2h1v1h-1zM0 3h1v1h-1zM0 4h1v1h-1zM0 5h1v1h-1zM1 6h1v1h-1zM2 7h1v1h-1z"></path><path fill="#f4c542" d="M2 1h4v1h-4zM1 3h1v1h-1zM3 3h1v1h-1zM5 3h2v1h-2zM1 4h1v1h-1zM3 4h1v1h-1zM5 4h2v1h-2zM1 5h1v1h-1zM3 5h1v1h-1zM6 5h1v1h-1zM2 6h4v1h-4z"></path><path fill="#120d05" d="M1 2h6v1h-6zM2 3h1v1h-1zM4 3h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM2 5h1v1h-1zM4 5h2v1h-2z"></path><path fill="#b5851a" d="M7 3h1v1h-1zM7 4h1v1h-1zM7 5h1v1h-1zM6 6h1v1h-1zM3 7h3v1h-3z"></path></svg>
+  <span class="picoin-amount__figure">223</span>
+</span></span>
+    <span class="sale-cell__price" aria-hidden="true"><span class="average-price">
+    <span class="picoin-amount" role="img" aria-label="800 PiCoins">
+  <svg class="pixel-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8" width="16" height="16" shape-rendering="crispEdges"><path fill="#ffe58f" d="M2 0h4v1h-4zM1 1h1v1h-1zM6 1h1v1h-1zM0 2h1v1h-1zM7 2h1v1h-1zM0 3h1v1h-1zM0 4h1v1h-1zM0 5h1v1h-1zM1 6h1v1h-1zM2 7h1v1h-1z"></path><path fill="#f4c542" d="M2 1h4v1h-4zM1 3h1v1h-1zM3 3h1v1h-1zM5 3h2v1h-2zM1 4h1v1h-1zM3 4h1v1h-1zM5 4h2v1h-2zM1 5h1v1h-1zM3 5h1v1h-1zM6 5h1v1h-1zM2 6h4v1h-4z"></path><path fill="#120d05" d="M1 2h6v1h-6zM2 3h1v1h-1zM4 3h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM2 5h1v1h-1zM4 5h2v1h-2z"></path><path fill="#b5851a" d="M7 3h1v1h-1zM7 4h1v1h-1zM7 5h1v1h-1zM6 6h1v1h-1zM3 7h3v1h-3z"></path></svg>
+  <span class="picoin-amount__figure">800</span>
+</span>
+</span></span>
+    <template data-listing-form-target="priceTemplate" data-ref="portal:1"><span class="sale-field__label">Average price</span>
+<span class="sale-price__value">
+  <span class="average-price">
+    <span class="picoin-amount" role="img" aria-label="800 PiCoins">
+  <svg class="pixel-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8" width="16" height="16" shape-rendering="crispEdges"><path fill="#ffe58f" d="M2 0h4v1h-4zM1 1h1v1h-1zM6 1h1v1h-1zM0 2h1v1h-1zM7 2h1v1h-1zM0 3h1v1h-1zM0 4h1v1h-1zM0 5h1v1h-1zM1 6h1v1h-1zM2 7h1v1h-1z"></path><path fill="#f4c542" d="M2 1h4v1h-4zM1 3h1v1h-1zM3 3h1v1h-1zM5 3h2v1h-2zM1 4h1v1h-1zM3 4h1v1h-1zM5 4h2v1h-2zM1 5h1v1h-1zM3 5h1v1h-1zM6 5h1v1h-1zM2 6h4v1h-4z"></path><path fill="#120d05" d="M1 2h6v1h-6zM2 3h1v1h-1zM4 3h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM2 5h1v1h-1zM4 5h2v1h-2z"></path><path fill="#b5851a" d="M7 3h1v1h-1zM7 4h1v1h-1zM7 5h1v1h-1zM6 6h1v1h-1zM3 7h3v1h-3z"></path></svg>
+  <span class="picoin-amount__figure">800</span>
+</span>
+</span>
+    <span class="average-price__basis">Based on 3 sales</span>
+</span>
+</template>
+</li><li class="sale-cell sale-cell--rare sale-cell--chosen" role="option" tabindex="0" aria-selected="true" aria-label="Blue Depths, Rare, Season 1, 1 available, minimum 78 PiCoins, average price 150 PiCoins" data-listing-form-target="cell" data-listing-grid-target="cell" data-action="click-&gt;listing-grid#choose" data-ref="blue-depths:1" data-title="Blue Depths" data-rarity="rare" data-rarity-name="rare" data-season="1" data-free="1" data-minimum="78" data-stamp="20" data-start="">
+  <span class="sale-cell__check" aria-hidden="true">✓</span>
+  <span class="sale-cell__art" aria-hidden="true"><span class="card card--s card--rarity-rare">
+  <span class="card__body">
+    <span class="card__band">
+      <span class="card__title">Blue Depths</span>
+    </span>
+    <span class="card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/403.jpg" data-card-art-width-value="50" data-card-art-height-value="51" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112">
+      <canvas class="card__canvas" width="50" height="51" aria-hidden="true" data-card-art-target="canvas"></canvas>
+      <span class="card__missing">
+        <svg class="pixel-icon card__missing-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 8" width="20" height="16" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h10v1h-10zM0 1h1v1h-1zM9 1h1v1h-1zM0 2h1v1h-1zM6 2h2v1h-2zM9 2h1v1h-1zM0 3h1v1h-1zM6 3h2v1h-2zM9 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM9 4h1v1h-1zM0 5h1v1h-1zM3 5h3v1h-3zM7 5h1v1h-1zM9 5h1v1h-1zM0 6h1v1h-1zM2 6h8v1h-8zM0 7h10v1h-10z"></path></svg>
+        <span class="card__missing-text">Image unavailable</span>
+      </span>
+    </span>
+    <span class="card__line">
+      <span class="card__year">2014</span>
+    </span>
+    <span class="card__line card__line--rarity">
+      <svg class="pixel-icon card__rarity-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5 5" width="10" height="10" shape-rendering="crispEdges"><path fill="#d2efff" d="M2 0h1v1h-1zM1 1h1v1h-1zM0 2h1v1h-1z"></path><path fill="#66c0f4" d="M2 1h2v1h-2zM1 2h3v1h-3zM1 3h2v1h-2z"></path><path fill="#2a6f9a" d="M4 2h1v1h-1zM3 3h1v1h-1zM2 4h1v1h-1z"></path></svg>
+      <span class="card__rarity">Rare</span>
+      <span class="card__number">#3</span>
+    </span>
+  </span>
+    <span class="card__effects" aria-hidden="true">
+      <span class="card__reflection card__reflection--ceiling"></span>
+      <span class="card__reflection card__reflection--strips"></span>
+    </span>
+</span>
+</span>
+  <span class="sale-cell__name" aria-hidden="true">Blue Depths</span>
+  <span class="sale-cell__edition" aria-hidden="true">Rare · Season 1</span>
+  <span class="sale-cell__free" aria-hidden="true">1 available</span>
+  <span class="sale-cell__minimum" aria-hidden="true"><span class="picoin-amount" role="img" aria-label="78 PiCoins">
+  <svg class="pixel-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8" width="16" height="16" shape-rendering="crispEdges"><path fill="#ffe58f" d="M2 0h4v1h-4zM1 1h1v1h-1zM6 1h1v1h-1zM0 2h1v1h-1zM7 2h1v1h-1zM0 3h1v1h-1zM0 4h1v1h-1zM0 5h1v1h-1zM1 6h1v1h-1zM2 7h1v1h-1z"></path><path fill="#f4c542" d="M2 1h4v1h-4zM1 3h1v1h-1zM3 3h1v1h-1zM5 3h2v1h-2zM1 4h1v1h-1zM3 4h1v1h-1zM5 4h2v1h-2zM1 5h1v1h-1zM3 5h1v1h-1zM6 5h1v1h-1zM2 6h4v1h-4z"></path><path fill="#120d05" d="M1 2h6v1h-6zM2 3h1v1h-1zM4 3h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM2 5h1v1h-1zM4 5h2v1h-2z"></path><path fill="#b5851a" d="M7 3h1v1h-1zM7 4h1v1h-1zM7 5h1v1h-1zM6 6h1v1h-1zM3 7h3v1h-3z"></path></svg>
+  <span class="picoin-amount__figure">78</span>
+</span></span>
+    <span class="sale-cell__price" aria-hidden="true"><span class="average-price">
+    <span class="picoin-amount" role="img" aria-label="150 PiCoins">
+  <svg class="pixel-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8" width="16" height="16" shape-rendering="crispEdges"><path fill="#ffe58f" d="M2 0h4v1h-4zM1 1h1v1h-1zM6 1h1v1h-1zM0 2h1v1h-1zM7 2h1v1h-1zM0 3h1v1h-1zM0 4h1v1h-1zM0 5h1v1h-1zM1 6h1v1h-1zM2 7h1v1h-1z"></path><path fill="#f4c542" d="M2 1h4v1h-4zM1 3h1v1h-1zM3 3h1v1h-1zM5 3h2v1h-2zM1 4h1v1h-1zM3 4h1v1h-1zM5 4h2v1h-2zM1 5h1v1h-1zM3 5h1v1h-1zM6 5h1v1h-1zM2 6h4v1h-4z"></path><path fill="#120d05" d="M1 2h6v1h-6zM2 3h1v1h-1zM4 3h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM2 5h1v1h-1zM4 5h2v1h-2z"></path><path fill="#b5851a" d="M7 3h1v1h-1zM7 4h1v1h-1zM7 5h1v1h-1zM6 6h1v1h-1zM3 7h3v1h-3z"></path></svg>
+  <span class="picoin-amount__figure">150</span>
+</span>
+</span></span>
+    <template data-listing-form-target="priceTemplate" data-ref="blue-depths:1"><span class="sale-field__label">Average price</span>
+<span class="sale-price__value">
+  <span class="average-price">
+    <span class="picoin-amount" role="img" aria-label="150 PiCoins">
+  <svg class="pixel-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8" width="16" height="16" shape-rendering="crispEdges"><path fill="#ffe58f" d="M2 0h4v1h-4zM1 1h1v1h-1zM6 1h1v1h-1zM0 2h1v1h-1zM7 2h1v1h-1zM0 3h1v1h-1zM0 4h1v1h-1zM0 5h1v1h-1zM1 6h1v1h-1zM2 7h1v1h-1z"></path><path fill="#f4c542" d="M2 1h4v1h-4zM1 3h1v1h-1zM3 3h1v1h-1zM5 3h2v1h-2zM1 4h1v1h-1zM3 4h1v1h-1zM5 4h2v1h-2zM1 5h1v1h-1zM3 5h1v1h-1zM6 5h1v1h-1zM2 6h4v1h-4z"></path><path fill="#120d05" d="M1 2h6v1h-6zM2 3h1v1h-1zM4 3h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM2 5h1v1h-1zM4 5h2v1h-2z"></path><path fill="#b5851a" d="M7 3h1v1h-1zM7 4h1v1h-1zM7 5h1v1h-1zM6 6h1v1h-1zM3 7h3v1h-3z"></path></svg>
+  <span class="picoin-amount__figure">150</span>
+</span>
+</span>
+    <span class="average-price__basis">Based on 5 sales</span>
+</span>
+</template>
+</li>
+    </ul>
+    <div id="sale-pages" class="copy-pages" data-next-page-target="pages"></div>
+</section></turbo-frame>
+          </div>
+          <div class="sale-form dock">
+            <div class="sale-fields" data-controller="listing-fields">
+  <button type="button" class="sale-fields__back" data-action="listing-fields#back">◀ Back to the cards</button>
+
+    <div class="sale-field sale-price" data-listing-fields-target="priceSlot" data-ref="blue-depths:1">
+      <span class="sale-field__label">Average price</span>
+<span class="sale-price__value">
+  <span class="average-price">
+    <span class="picoin-amount" role="img" aria-label="150 PiCoins">
+  <svg class="pixel-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8" width="16" height="16" shape-rendering="crispEdges"><path fill="#ffe58f" d="M2 0h4v1h-4zM1 1h1v1h-1zM6 1h1v1h-1zM0 2h1v1h-1zM7 2h1v1h-1zM0 3h1v1h-1zM0 4h1v1h-1zM0 5h1v1h-1zM1 6h1v1h-1zM2 7h1v1h-1z"></path><path fill="#f4c542" d="M2 1h4v1h-4zM1 3h1v1h-1zM3 3h1v1h-1zM5 3h2v1h-2zM1 4h1v1h-1zM3 4h1v1h-1zM5 4h2v1h-2zM1 5h1v1h-1zM3 5h1v1h-1zM6 5h1v1h-1zM2 6h4v1h-4z"></path><path fill="#120d05" d="M1 2h6v1h-6zM2 3h1v1h-1zM4 3h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM2 5h1v1h-1zM4 5h2v1h-2z"></path><path fill="#b5851a" d="M7 3h1v1h-1zM7 4h1v1h-1zM7 5h1v1h-1zM6 6h1v1h-1zM3 7h3v1h-3z"></path></svg>
+  <span class="picoin-amount__figure">150</span>
+</span>
+</span>
+    <span class="average-price__basis">Based on 5 sales</span>
+</span>
+
+    </div>
+
+    <div class="sale-field sale-orders-slot" data-listing-fields-target="ordersSlot" data-ref="blue-depths:1"></div>
+
+  <div class="sale-field">
+    <label for="sale-start" class="sale-field__label">STARTING PRICE</label>
+    <input type="text" name="starting_price" id="sale-start" value="" inputmode="numeric" autocomplete="off" aria-describedby="sale-start-hint" data-controller="amount-field" data-listing-fields-target="start" data-listing-form-target="start" data-action="beforeinput-&gt;amount-field#remember input-&gt;amount-field#group input-&gt;listing-fields#type keydown-&gt;listing-fields#keydown">
+    <p id="sale-start-hint" class="sale-field__hint" data-listing-fields-target="hint">At least 78 for a rare</p>
+    <p id="sale-start-error" class="sale-field__error" data-listing-fields-target="startError" hidden=""></p>
+    <div class="sale-opening" aria-hidden="true">
+      <p class="sale-opening__line" data-listing-fields-target="openingLine" hidden=""></p>
+      <p class="sale-opening__line" data-listing-fields-target="leftLine" hidden=""></p>
+    </div>
+    <p class="visually-hidden" role="status" aria-live="polite" data-listing-fields-target="status"></p>
+  </div>
+
+  <fieldset class="sale-field sale-durations" role="radiogroup" aria-describedby="sale-duration-error">
+    <legend class="sale-field__label">DURATION</legend>
+    <div class="segmented sale-durations__options">
+        <label class="segmented__option sale-durations__choice">
+          <input type="radio" name="duration_hours" value="12" class="segmented__input" data-listing-fields-target="duration" data-listing-form-target="duration" data-action="change-&gt;listing-fields#pick keydown-&gt;listing-fields#keydown">
+          <span class="segmented__label">12 H</span>
+        </label>
+        <label class="segmented__option sale-durations__choice">
+          <input type="radio" name="duration_hours" value="24" class="segmented__input" data-listing-fields-target="duration" data-listing-form-target="duration" data-action="change-&gt;listing-fields#pick keydown-&gt;listing-fields#keydown" checked="checked">
+          <span class="segmented__label">24 H</span>
+        </label>
+        <label class="segmented__option sale-durations__choice">
+          <input type="radio" name="duration_hours" value="72" class="segmented__input" data-listing-fields-target="duration" data-listing-form-target="duration" data-action="change-&gt;listing-fields#pick keydown-&gt;listing-fields#keydown">
+          <span class="segmented__label">3 DAYS</span>
+        </label>
+    </div>
+    <p id="sale-duration-error" class="sale-field__error" data-listing-fields-target="durationError" hidden=""></p>
+  </fieldset>
+</div>
+            <div class="sale-summary" data-controller="listing-summary" data-listing-summary-accessible-value="%{amount} PiCoins" data-listing-summary-locale-value="en">
+  <ul class="sale-lines">
+    <li class="sale-line" data-listing-summary-target="stampLine">
+      <span class="sale-line__name"><em>Gamebler Fiscal Stamp</em> paid now, never refunded</span>
+      <span class="picoin-amount" role="img" aria-label="20 PiCoins" data-listing-summary-target="stamp">
+  <svg class="pixel-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8" width="16" height="16" shape-rendering="crispEdges"><path fill="#ffe58f" d="M2 0h4v1h-4zM1 1h1v1h-1zM6 1h1v1h-1zM0 2h1v1h-1zM7 2h1v1h-1zM0 3h1v1h-1zM0 4h1v1h-1zM0 5h1v1h-1zM1 6h1v1h-1zM2 7h1v1h-1z"></path><path fill="#f4c542" d="M2 1h4v1h-4zM1 3h1v1h-1zM3 3h1v1h-1zM5 3h2v1h-2zM1 4h1v1h-1zM3 4h1v1h-1zM5 4h2v1h-2zM1 5h1v1h-1zM3 5h1v1h-1zM6 5h1v1h-1zM2 6h4v1h-4z"></path><path fill="#120d05" d="M1 2h6v1h-6zM2 3h1v1h-1zM4 3h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM2 5h1v1h-1zM4 5h2v1h-2z"></path><path fill="#b5851a" d="M7 3h1v1h-1zM7 4h1v1h-1zM7 5h1v1h-1zM6 6h1v1h-1zM3 7h3v1h-3z"></path></svg>
+  <span class="picoin-amount__figure">20</span>
+</span>
+    </li>
+    <li class="sale-line">
+      <span class="sale-line__name"><em>Brotherhood Effort</em> 10% of the final price, at the sale</span>
+      <span class="picoin-amount" role="img" aria-label="0 PiCoins" data-listing-summary-target="commission" hidden="hidden">
+  <svg class="pixel-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8" width="16" height="16" shape-rendering="crispEdges"><path fill="#ffe58f" d="M2 0h4v1h-4zM1 1h1v1h-1zM6 1h1v1h-1zM0 2h1v1h-1zM7 2h1v1h-1zM0 3h1v1h-1zM0 4h1v1h-1zM0 5h1v1h-1zM1 6h1v1h-1zM2 7h1v1h-1z"></path><path fill="#f4c542" d="M2 1h4v1h-4zM1 3h1v1h-1zM3 3h1v1h-1zM5 3h2v1h-2zM1 4h1v1h-1zM3 4h1v1h-1zM5 4h2v1h-2zM1 5h1v1h-1zM3 5h1v1h-1zM6 5h1v1h-1zM2 6h4v1h-4z"></path><path fill="#120d05" d="M1 2h6v1h-6zM2 3h1v1h-1zM4 3h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM2 5h1v1h-1zM4 5h2v1h-2z"></path><path fill="#b5851a" d="M7 3h1v1h-1zM7 4h1v1h-1zM7 5h1v1h-1zM6 6h1v1h-1zM3 7h3v1h-3z"></path></svg>
+  <span class="picoin-amount__figure">0</span>
+</span>
+    </li>
+    <li class="sale-line sale-line--received">
+      <span class="sale-line__name">Sold at the starting price, you receive</span>
+      <span class="picoin-amount" role="img" aria-label="0 PiCoins" data-listing-summary-target="received" hidden="hidden">
+  <svg class="pixel-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8" width="16" height="16" shape-rendering="crispEdges"><path fill="#ffe58f" d="M2 0h4v1h-4zM1 1h1v1h-1zM6 1h1v1h-1zM0 2h1v1h-1zM7 2h1v1h-1zM0 3h1v1h-1zM0 4h1v1h-1zM0 5h1v1h-1zM1 6h1v1h-1zM2 7h1v1h-1z"></path><path fill="#f4c542" d="M2 1h4v1h-4zM1 3h1v1h-1zM3 3h1v1h-1zM5 3h2v1h-2zM1 4h1v1h-1zM3 4h1v1h-1zM5 4h2v1h-2zM1 5h1v1h-1zM3 5h1v1h-1zM6 5h1v1h-1zM2 6h4v1h-4z"></path><path fill="#120d05" d="M1 2h6v1h-6zM2 3h1v1h-1zM4 3h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM2 5h1v1h-1zM4 5h2v1h-2z"></path><path fill="#b5851a" d="M7 3h1v1h-1zM7 4h1v1h-1zM7 5h1v1h-1zM6 6h1v1h-1zM3 7h3v1h-3z"></path></svg>
+  <span class="picoin-amount__figure">0</span>
+</span>
+    </li>
+  </ul>
+
+  <p id="sale-short" class="sale-summary__short" tabindex="-1" hidden="hidden" data-listing-summary-target="short">
+    <span data-listing-summary-target="shortText"></span>
+    <a class="button button--link" href="/en/market/entrust">ENTRUST CARDS</a>
+
+</p>  
+
+  <p id="sale-rules" class="sale-summary__rules">The card is reserved during the sale. You can cancel as long as no offer is leading.</p>
+  <div class="sale-summary__submit">
+      <button type="submit" class="button button--primary" aria-describedby="sale-rules">
+        PUT UP FOR SALE · <span class="picoin-amount" role="img" aria-label="20 PiCoins" data-listing-summary-target="submitStamp">
+  <svg class="pixel-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8" width="16" height="16" shape-rendering="crispEdges"><path fill="#ffe58f" d="M2 0h4v1h-4zM1 1h1v1h-1zM6 1h1v1h-1zM0 2h1v1h-1zM7 2h1v1h-1zM0 3h1v1h-1zM0 4h1v1h-1zM0 5h1v1h-1zM1 6h1v1h-1zM2 7h1v1h-1z"></path><path fill="#f4c542" d="M2 1h4v1h-4zM1 3h1v1h-1zM3 3h1v1h-1zM5 3h2v1h-2zM1 4h1v1h-1zM3 4h1v1h-1zM5 4h2v1h-2zM1 5h1v1h-1zM3 5h1v1h-1zM6 5h1v1h-1zM2 6h4v1h-4z"></path><path fill="#120d05" d="M1 2h6v1h-6zM2 3h1v1h-1zM4 3h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM2 5h1v1h-1zM4 5h2v1h-2z"></path><path fill="#b5851a" d="M7 3h1v1h-1zM7 4h1v1h-1zM7 5h1v1h-1zM6 6h1v1h-1zM3 7h3v1h-3z"></path></svg>
+  <span class="picoin-amount__figure">20</span>
+</span>
+</button>
+  </div>
+  <p class="visually-hidden" role="status" aria-live="polite" data-listing-summary-target="status"></p>
+</div>
+
+          </div>
+        </div>
+</form>

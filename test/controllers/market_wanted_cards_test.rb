@@ -5,10 +5,12 @@ require_relative "../support/market"
 require_relative "../support/market_listings"
 require_relative "../support/market_auctions"
 require_relative "../support/steam_sign_in"
+require_relative "../../app/domains/market/test/support/market_archive"
 
 # The market tells a signed-in player, on each listing, whether they own the card, and marks the cards they want, by a goal
 # missing them or an open order; a chip keeps only those, with their count.
 class MarketWantedCardsTest < ActionDispatch::IntegrationTest
+  include MarketArchive
   include ActiveJob::TestHelper
   include GameSets
   include Holdings
@@ -31,7 +33,7 @@ class MarketWantedCardsTest < ActionDispatch::IntegrationTest
 
   def aim = refreshed { Game::AddGoal.new.call(player: @player, kind: "theme", key: "roguelike").value! }
 
-  def refreshed(&) = perform_enqueued_jobs(only: Game::Market::RefreshWantedJob, &)
+  def refreshed(&) = performing_wanted_refreshes(&)
 
   def marks = css_select(".listing-tile__mark").map { it.text.strip }
 
@@ -49,6 +51,15 @@ class MarketWantedCardsTest < ActionDispatch::IntegrationTest
     assert_select ".listing-tile__link[aria-label$=', voulue']", 1
     assert_select ".listing-tile__link[aria-label$='2 exemplaires dans votre collection']", 1
     assert_select ".market-filters__wanted", /Cartes voulues\s+1/
+  end
+
+  test "the filters the market mounts its controller on" do
+    aim
+    sign_in(@player)
+
+    get market_path(locale: :en)
+
+    assert_html_fixture "market_filters", "form.market-filters"
   end
 
   test "the wanted chip keeps the listings of the cards the goals miss, and the sort keeps it" do

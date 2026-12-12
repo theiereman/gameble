@@ -11,7 +11,7 @@
   <template data-purchase-dialog-target="failed">
     <p class="purchase-confirmation__refusal" role="alert"><%= t("purchase_confirmation.failed") %></p>
     <div class="market-dialog__actions">
-      <button type="button" class="button button--secondary" data-action="dialog#close"><%= t("purchase_confirmation.cancel") %></button>
+      <%= render ButtonComponent.new(variant: :secondary, data: { action: "dialog#close" }) do %><%= t("purchase_confirmation.cancel") %><% end %>
       <button type="button" class="button" data-action="purchase-dialog#retry"><%= t("purchase_confirmation.retry") %></button>
     </div>
   </template>

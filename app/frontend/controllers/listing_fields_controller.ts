@@ -14,12 +14,10 @@ export default class ListingFieldsController extends Controller<HTMLElement> {
     "startError",
     "durationError",
     "priceSlot",
-    "orderSlot",
     "ordersSlot",
     "openingLine",
     "leftLine",
     "status",
-    "orderRefusal",
   ]
 
   declare readonly startTarget: HTMLInputElement
@@ -29,22 +27,14 @@ export default class ListingFieldsController extends Controller<HTMLElement> {
   declare readonly durationErrorTarget: HTMLElement
   declare readonly hasPriceSlotTarget: boolean
   declare readonly priceSlotTarget: HTMLElement
-  declare readonly hasOrderSlotTarget: boolean
-  declare readonly orderSlotTarget: HTMLElement
   declare readonly hasOrdersSlotTarget: boolean
   declare readonly ordersSlotTarget: HTMLElement
   declare readonly openingLineTarget: HTMLElement
   declare readonly leftLineTarget: HTMLElement
   declare readonly statusTarget: HTMLElement
-  declare readonly hasOrderRefusalTarget: boolean
-  declare readonly orderRefusalTarget: HTMLElement
 
   private pristine = true
   private timer?: ReturnType<typeof setTimeout>
-
-  connect(): void {
-    if (this.hasOrderRefusalTarget) this.orderRefusalTarget.focus()
-  }
 
   disconnect(): void {
     clearTimeout(this.timer)
@@ -95,11 +85,6 @@ export default class ListingFieldsController extends Controller<HTMLElement> {
   // The chosen edition's price, drawn from its cell's template; one already drawn stays when its cell is gone.
   showPrice(ref: string, template: HTMLTemplateElement | null): void {
     if (this.hasPriceSlotTarget) this.showIn(this.priceSlotTarget, ref, template)
-  }
-
-  // The best order waiting for the chosen edition, or the line saying there is none, as the price.
-  showOrder(ref: string, template: HTMLTemplateElement | null): void {
-    if (this.hasOrderSlotTarget) this.showIn(this.orderSlotTarget, ref, template)
   }
 
   // Every eligible buy order of the chosen edition, said above the start field.

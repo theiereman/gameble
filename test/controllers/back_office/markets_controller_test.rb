@@ -12,7 +12,7 @@ module BackOffice
     include SteamSignIn
 
     setup do
-      Game::Market::Settings.delete_all
+      delete_market_settings!
       close_market!
     end
 
@@ -138,7 +138,7 @@ module BackOffice
       alerting_market!
       sign_in(accounts_players(:administrator))
 
-      assert_no_difference -> { Game::Market::Settings.count } do
+      assert_no_difference -> { market_settings_count } do
         get back_office_market_path(locale: :en, prepare: "destroyed_share")
       end
 

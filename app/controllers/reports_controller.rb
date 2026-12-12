@@ -18,6 +18,6 @@ class ReportsController < ApplicationController
 
   private
     def reportable?(reported)
-      Game::Visibility.visible?(current_player, reported) || Game::FriendshipBetween.call(current_player, reported)
+      Game::ProfileAccess.visible?(current_player, reported) || Game::FriendshipBetween.call(current_player, reported)
     end
 end

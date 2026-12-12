@@ -3,6 +3,7 @@ export type MessageKey =
   | "network"
   | "codeIncorrect"
   | "codeExpired"
+  | "passwordIncorrect"
   | "tooManyRequests"
   | "captcha"
   | "invalidEmail"
@@ -14,7 +15,7 @@ export type Messages = Record<MessageKey, string>
 
 type Strategy = "oauth_apple" | "oauth_discord" | "oauth_google"
 type Flow = "signIn" | "signUp"
-type Step = "email" | "code"
+type Step = "email" | "code" | "password"
 
 interface Attempt {
   status: string | null
@@ -22,7 +23,9 @@ interface Attempt {
 }
 
 interface SignInLike {
-  create(params: { identifier: string; strategy: "email_code" }): Promise<unknown>
+  create(
+    params: { identifier: string; strategy: "email_code" } | { identifier: string; password: string },
+  ): Promise<Attempt>
   attemptFirstFactor(params: { strategy: "email_code"; code: string }): Promise<Attempt>
   authenticateWithRedirect(params: {
     strategy: Strategy
@@ -69,6 +72,7 @@ export type Outcome =
 const ERROR_KEYS: Record<string, MessageKey> = {
   form_code_incorrect: "codeIncorrect",
   form_code_expired: "codeExpired",
+  form_password_incorrect: "passwordIncorrect",
   verification_failed: "codeExpired",
   verification_expired: "codeExpired",
   too_many_requests: "tooManyRequests",
@@ -194,11 +198,25 @@ export class ClerkSignIn {
         this.flow === "signIn"
           ? await signIn.attemptFirstFactor({ strategy: "email_code", code: trimmed })
           : await signUp.attemptEmailAddressVerification({ code: trimmed })
-      if (result.status !== "complete" || !result.createdSessionId) {
-        return { kind: "failed", message: "generic" }
+      return this.activate(result)
+    })
+  }
+
+  usePassword(): void {
+    this.step = "password"
+  }
+
+  async signInWithPassword(email: string, password: string): Promise<Outcome> {
+    const identifier = email.trim()
+    if (identifier === "") return { kind: "failed", message: "invalidEmail" }
+    if (password === "") return { kind: "failed", message: "passwordIncorrect" }
+    return this.attempt(async () => {
+      try {
+        return await this.activate(await this.requireClient().signIn.create({ identifier, password }))
+      } catch (error) {
+        if (isUnknownIdentifier(error)) return { kind: "failed", message: "passwordIncorrect" }
+        throw error
       }
-      await this.clerk.setActive({ session: result.createdSessionId })
-      return { kind: "signedIn" }
     })
   }
 
@@ -220,6 +238,12 @@ export class ClerkSignIn {
     if (url.protocol !== "https:" || (url.origin === callback.origin && url.pathname === callback.pathname)) return null
     url.searchParams.set("redirect_url", this.config.callbackUrl)
     return url.toString()
+  }
+
+  private async activate(result: Attempt): Promise<Outcome> {
+    if (result.status !== "complete" || !result.createdSessionId) return { kind: "failed", message: "generic" }
+    await this.clerk.setActive({ session: result.createdSessionId })
+    return { kind: "signedIn" }
   }
 
   private requireClient(): NonNullable<ClerkLike["client"]> {

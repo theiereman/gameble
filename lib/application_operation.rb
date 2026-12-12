@@ -43,9 +43,14 @@ class ApplicationOperation < Dry::Operation
   # `transaction` so the event commits or rolls back with the rows. Events
   # carry identifiers only.
   def publish(event, stream_name:)
+    raise EventHandling::PublishedFromHandler, "#{event.class} published from a handler" if EventHandling.active?
+    raise "#{event.class} published outside a transaction" unless inside_transaction?
+
     event_store.publish(event, stream_name: stream_name)
     Success(event)
   end
+
+  def inside_transaction? = ApplicationRecord.with_connection(&:transaction_open?)
 
   def event_store
     Rails.configuration.event_store

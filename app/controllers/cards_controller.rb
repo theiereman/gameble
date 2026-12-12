@@ -26,12 +26,11 @@ class CardsController < ApplicationController
     @goals = goal_marks.goals_for(@detail.card_id) unless @public
     @showcase = showcase_state
     market = market_state
-    @market_open = market.open?
+    @orderable = market.open? && @copies.nil? && Game::Market::SoldRarities.of_cards([ @detail.card_id ]).any?
     @entrustment = Game::Market::CardEntrustment.call(current_player, card_id: @detail.card_id, state: market) unless @public
     @wanted = Game::Market::WantedCopies.call(current_player, card_id: @detail.card_id) if @entrustment&.free&.positive?
     @trade_holders = trade_holders unless @public || @copies
     @pioneer = pioneer_line
-    @duel_profile = Game::DuelProfiles.call([ @detail.card_season_id ])[@detail.card_season_id] unless @public
     load_prices(market)
     load_edition_sales unless @public
     @set_url = set_url
@@ -138,13 +137,12 @@ class CardsController < ApplicationController
 
       grid = collection_grid(Catalog::PublishedSeason.call, source)
       seen = grid_seen(source) unless grid_another?
-      ids = grid_cards(grid, grid_states_asked(source), seen_up_to: seen, price: grid_price(source)).pluck(:id)
-      index = ids.index(@detail.card_season_id)
-      return if index.nil?
+      place = OrderedPlace.of(grid_cards(grid, grid_states_asked(source), seen_up_to: seen, price: grid_price(source)), @detail.card_season_id)
+      return if place.nil?
 
       context = grid_context(source, seen:)
-      back = Back.new(label: t("cards.show.grid"), path: grid_page_path(context, (index / GRID_SIZE) + 1))
-      neighbours(ids, index, back:) { { grid: context } }
+      back = Back.new(label: t("cards.show.grid"), path: grid_page_path(context, ((place.position - 1) / GRID_SIZE) + 1))
+      browse_around(place, back:) { { grid: context } }
     end
 
     def inventory_browse
@@ -154,14 +152,13 @@ class CardsController < ApplicationController
       inventory = Game::GrandInventory.new(seasons: inventory_scope(source))
       return if inventory.season.nil?
 
-      ids = inventory_cards(inventory, inventory_filters(inventory, source), source).pluck(:id)
-      index = ids.index(@detail.card_season_id)
-      return if index.nil?
+      place = OrderedPlace.of(inventory_cards(inventory, inventory_filters(inventory, source), source), @detail.card_season_id)
+      return if place.nil?
 
       context = inventory_context(inventory, source)
-      page = (index / GRID_SIZE) + 1
+      page = ((place.position - 1) / GRID_SIZE) + 1
       back = Back.new(label: t("grand_inventories.show.back"), path: grand_inventory_path(**context, page: (page if page > 1)))
-      neighbours(ids, index, back:) { { inventory: context } }
+      browse_around(place, back:) { { inventory: context } }
     end
 
     def grid_page_path(context, page)
@@ -206,7 +203,7 @@ class CardsController < ApplicationController
       return unless token.is_a?(String)
 
       player = Accounts::PlayerByToken.call(token)
-      player if player && Game::Visibility.visible?(current_player, player)
+      player if player && Game::ProfileAccess.visible?(current_player, player)
     end
 
     def profile_browse
@@ -269,12 +266,17 @@ class CardsController < ApplicationController
     end
 
     def neighbours(ids, index, back:)
-      sides = { previous: (index - 1 if index.positive?), next: (index + 1 if index + 1 < ids.size) }.compact
-      views = Catalog::CardViews.call(sides.values.map { ids[it] }, locale: I18n.locale)
-      paths = sides.to_h do |side, at|
-        view = views[ids[at]]
-        [ side, view && helpers.card_detail_path(view.id, view.season_number, yield(at)) ]
+      place = OrderedPlace::Place.new(position: index + 1, total: ids.size, previous: (ids[index - 1] if index.positive?), next: ids[index + 1])
+      browse_around(place, back:) { |side| yield(side == :previous ? index - 1 : index + 1) }
+    end
+
+    def browse_around(place, back:)
+      sides = { previous: place.previous, next: place.next }.compact
+      views = Catalog::CardViews.call(sides.values, locale: I18n.locale)
+      paths = sides.to_h do |side, id|
+        view = views[id]
+        [ side, view && helpers.card_detail_path(view.id, view.season_number, yield(side)) ]
       end
-      Browse.new(position: index + 1, total: ids.size, previous: paths[:previous], next: paths[:next], back:)
+      Browse.new(position: place.position, total: place.total, previous: paths[:previous], next: paths[:next], back:)
     end
 end

@@ -1,5 +1,6 @@
 import { onGameble } from "./events"
 import { OPENED_STORAGE_KEY, QUEUE_STORAGE_KEY, type QueueStorage } from "./opening_queue"
+import { localStore } from "./storage"
 
 export const WORKER_META = "service-worker"
 
@@ -17,6 +18,7 @@ export type OfflineBoosterHost = Readonly<{
   serviceWorker: Pick<ServiceWorkerContainer, "register" | "ready" | "getRegistration"> | undefined
   caches: Pick<CacheStorage, "keys" | "delete"> | undefined
   storage: QueueStorage | null
+  loadedScripts?: () => Promise<string[]>
 }>
 
 export function workerUrl(script: string, assetBase: string): string {
@@ -34,7 +36,8 @@ export async function storeBoosterPage(host: OfflineBoosterHost): Promise<void> 
   if (!workerScript || !secure || !serviceWorker || !BOOSTER_PATH.test(address.pathname)) return
   try {
     const { active } = await serviceWorker.ready
-    active?.postMessage({ type: STORE_BOOSTER, url: address.origin + address.pathname })
+    const scripts = (await host.loadedScripts?.()) ?? []
+    active?.postMessage({ type: STORE_BOOSTER, url: address.origin + address.pathname, scripts })
   } catch {
     return
   }
@@ -88,14 +91,17 @@ export function followPlayer(host: OfflineBoosterHost): Promise<void> {
 }
 
 function browserStorage(): QueueStorage | null {
-  try {
-    return globalThis.localStorage ?? null
-  } catch {
-    return null
-  }
+  return localStore()
 }
 
-function pageHost(): OfflineBoosterHost {
+function scriptsLoadedByPage(): string[] {
+  return performance
+    .getEntriesByType("resource")
+    .map((entry) => entry.name)
+    .filter((name) => new URL(name).pathname.endsWith(".js"))
+}
+
+function pageHost(whenScreensLoaded: () => Promise<void>): OfflineBoosterHost {
   return {
     workerScript: document.querySelector<HTMLMetaElement>(`meta[name="${WORKER_META}"]`)?.content || null,
     address: new URL(location.href),
@@ -104,10 +110,14 @@ function pageHost(): OfflineBoosterHost {
     serviceWorker: navigator.serviceWorker,
     caches: globalThis.caches,
     storage: browserStorage(),
+    loadedScripts: async () => {
+      await whenScreensLoaded()
+      return scriptsLoadedByPage()
+    },
   }
 }
 
-export function keepBoosterOfflineForPlayer(): void {
+export function keepBoosterOfflineForPlayer(whenScreensLoaded: () => Promise<void>): void {
   let lastVisitAction: string | null = null
   document.addEventListener("turbo:visit", (event) => {
     lastVisitAction = (event as CustomEvent<{ action: string }>).detail.action
@@ -116,7 +126,7 @@ export function keepBoosterOfflineForPlayer(): void {
     const preview = document.documentElement.hasAttribute("data-turbo-preview")
     const fresh = freshlyRendered(lastVisitAction, preview)
     lastVisitAction = null
-    if (fresh) void followPlayer(pageHost())
+    if (fresh) void followPlayer(pageHost(whenScreensLoaded))
   })
-  onGameble("gameble:booster-changed", () => void storeBoosterPage(pageHost()))
+  onGameble("gameble:booster-changed", () => void storeBoosterPage(pageHost(whenScreensLoaded)))
 }

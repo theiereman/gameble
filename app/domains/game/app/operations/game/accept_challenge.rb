@@ -1,46 +1,37 @@
 module Game
   class AcceptChallenge < Operation
-    include DuelSteps
+    include DuelChallenging
+    include TradeSteps
 
-    def call(player:, token:, deck_token:, move_number:)
+    def call(player:, token:, move_number:, deck_token: nil)
       player = step require_player(player)
-      move_number = step whole_number(move_number)
       duel = step seated_duel(player, token)
 
       transaction do
         duel, seats = lock_duel(duel)
-        step invited(duel, seats, player, move_number)
-        step not_seated(player)
-        step own_deck(player, deck_token)
-        step friends_to_duel(player, seats[:challenger].player_id)
-        acceptor_deck = step ready_deck(player.id, deck_token)
-        challenger_deck = ready_deck(seats[:challenger].player_id, seats[:challenger].deck_token)
-        step(challenger_deck.success? ? start(player, duel, seats, [ challenger_deck.value!, acceptor_deck ], deck_token) : lapse(player, duel, seats))
+        step answerable(duel, seats, player, move_number)
+        step(duel.current_rules? ? Success() : Failure(:superseded))
+        step befriended(player, Accounts::PlayerDirectory.call.find_by(id: seats[:challenger].player_id))
+        deck = step FrozenDeck.for(player, deck_token:)
+        step stake_trade(duel, seats, player) if duel.trade_id
+        start(duel, seats, deck:)
+        step duel_published(DuelChallengeAccepted, player, duel, seats)
+        duel
       end
-      step duel.started? ? Success(duel) : Failure(:deck_not_ready)
     end
 
     private
 
-    def invited(duel, seats, player, move_number)
-      seat = seats[:opponent]
-      turn = duel.state == "challenged" && duel.move_number == move_number && seat.player_id == player.id && seat.status == "invited"
-      turn ? Success() : Failure(:not_your_move)
-    end
+    def stake_trade(duel, seats, player)
+      return Failure(:stake_unavailable) if MarketPort.tied_accounts(player).include?(seats[:challenger].player_id)
 
-    def own_deck(player, deck_token)
-      deck_token.is_a?(String) && Deck.exists?(player_id: player.id, token: deck_token) ? Success() : Failure(:deck_not_found)
-    end
+      trade = Trade.find(duel.trade_id)
+      now = Time.current
+      return Failure(:trade_changed) unless trade.open? && trade.revision == duel.trade_revision && !trade.expired?(now)
 
-    def start(player, duel, seats, decks, deck_token)
-      cards = DuelRules::ROLES.zip(decks).to_h { |role, deck| [ role, DuelSnapshot.call(deck) ] }
-      duel.update!(state: "active", rules_version: DuelRules::VERSION, started_at: Time.current,
-        first_caller: DuelRules::ROLES.sample(random: SecureRandom).to_s,
-        move_number: next_move(duel), move_deadline_at: schedule(duel, next_move(duel), DuelClock::CALL),
-        **cards.to_h { |role, deck| [ :"#{role}_cards", deck.map(&:to_snapshot) ] },
-        **cards.to_h { |role, deck| [ :"#{role}_draw_order", deck.map(&:card_season_id).shuffle(random: SecureRandom) ] })
-      seats[:opponent].update!(status: "seated", deck_token:)
-      duel_published(DuelChallengeAccepted, player, duel, seats)
+      DuelStake.where(duel_id: duel.id, side: "opponent").update_all(reserved_at: now, updated_at: now)
+      trade.update!(status: "duelled")
+      Success()
     end
   end
 end

@@ -1,6 +1,6 @@
 <div class="purchase-confirmation">
   <div class="modal__head">
-    <h2 id="<%= title_id %>" class="<%= class_names("modal__title", "modal__title--alert": short?) %>" tabindex="-1" data-purchase-dialog-target="title"><%= title %></h2>
+    <h2 id="<%= title_id %>" class="<%= class_names("modal__title kicker", "modal__title--alert": short?) %>" tabindex="-1" data-purchase-dialog-target="title"><%= title %></h2>
     <button type="button" class="modal__close" aria-label="<%= t("purchase_confirmation.close") %>" data-action="dialog#close">
       <%= helpers.pixel_icon("close", class: "modal__close-icon") %>
     </button>
@@ -30,7 +30,7 @@
   </div>
   <% if note? %><p class="purchase-confirmation__note"><%= note %></p><% end %>
   <% if refusal %><p class="purchase-confirmation__refusal" role="alert"><%= refusal %></p><% end %>
-  <% cancel = tag.button(t("purchase_confirmation.cancel"), type: :button, class: "button button--secondary", data: { action: "dialog#close" }) %>
+  <% cancel = render(ButtonComponent.new(variant: :secondary, data: { action: "dialog#close" })) { t("purchase_confirmation.cancel") } %>
   <% if state == :buyable %>
     <%= form_with url:, class: "purchase-confirmation__form" do %>
       <% fields.each do |name, value| %><%= hidden_field_tag name, value, id: nil %><% end %>

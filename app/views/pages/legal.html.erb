@@ -8,7 +8,7 @@
   <p class="legal__updated"><%= t(".updated") %></p>
 
   <%= render PanelComponent.new(tag: :section, class: "legal__section", aria: { labelledby: "legal-publisher" }) do %>
-    <h2 id="legal-publisher" class="legal__heading"><%= t(".publisher.title") %></h2>
+    <h2 id="legal-publisher" class="legal__heading kicker"><%= t(".publisher.title") %></h2>
     <dl class="legal__facts">
       <div class="legal__fact">
         <dt><%= t(".publisher.publisher") %></dt>
@@ -29,14 +29,14 @@
   <% end %>
 
   <%= render PanelComponent.new(tag: :section, class: "legal__section", aria: { labelledby: "legal-ownership" }) do %>
-    <h2 id="legal-ownership" class="legal__heading"><%= t(".ownership.title") %></h2>
+    <h2 id="legal-ownership" class="legal__heading kicker"><%= t(".ownership.title") %></h2>
     <p class="legal__affiliation"><%= t(".ownership.affiliation") %></p>
     <p class="legal__ownership"><%= t(".ownership.artwork") %></p>
     <p><%= t(".ownership.data") %></p>
   <% end %>
 
   <%= render PanelComponent.new(tag: :section, class: "legal__section", aria: { labelledby: "legal-terms" }) do %>
-    <h2 id="legal-terms" class="legal__heading"><%= t(".terms.title") %></h2>
+    <h2 id="legal-terms" class="legal__heading kicker"><%= t(".terms.title") %></h2>
     <p class="legal__acceptance"><%= t(".terms.acceptance") %></p>
     <ol class="legal__list">
       <li><%= t(".terms.free") %></li>
@@ -54,7 +54,7 @@
   <% end %>
 
   <%= render PanelComponent.new(tag: :section, class: "legal__section", aria: { labelledby: "legal-privacy" }) do %>
-    <h2 id="legal-privacy" class="legal__heading"><%= t(".privacy.title") %></h2>
+    <h2 id="legal-privacy" class="legal__heading kicker"><%= t(".privacy.title") %></h2>
     <p class="legal__controller"><%= t(".privacy.controller_html", contact:) %></p>
     <p><%= t(".privacy.stored.intro") %></p>
     <ul class="legal__list">
@@ -122,13 +122,13 @@
   <% end %>
 
   <%= render PanelComponent.new(tag: :section, class: "legal__section", aria: { labelledby: "legal-source" }) do %>
-    <h2 id="legal-source" class="legal__heading"><%= t(".source.title") %></h2>
+    <h2 id="legal-source" class="legal__heading kicker"><%= t(".source.title") %></h2>
     <p><%= t(".source.text") %></p>
     <%= source_code_link_to t(".source.link"), class: "button button--secondary button--small legal__source" %>
   <% end %>
 
   <%= render PanelComponent.new(tag: :section, class: "legal__section", aria: { labelledby: "legal-support" }) do %>
-    <h2 id="legal-support" class="legal__heading"><%= t(".support.title") %></h2>
+    <h2 id="legal-support" class="legal__heading kicker"><%= t(".support.title") %></h2>
     <p><%= t(".support.text") %></p>
     <%= donation_link_to t(".support.link"), class: "button button--secondary button--small legal__donation" %>
   <% end %>

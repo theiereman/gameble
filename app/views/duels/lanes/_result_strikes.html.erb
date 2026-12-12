@@ -1,0 +1,19 @@
+<%# locals: (strikes:, name:) %>
+<%= render PanelComponent.new(tag: :section, class: "lanes-strikes", aria: { labelledby: "lanes-strikes-title" }) do %>
+  <h3 id="lanes-strikes-title" class="kicker"><%= t("duels.lanes.result.decisive.#{strikes.one? ? "title" : "title_both"}") %></h3>
+  <% strikes.each do |strike| %>
+    <div class="lanes-strikes__strike lanes-strikes__strike--<%= strike.mine ? "mine" : "theirs" %>">
+      <p class="visually-hidden"><%= lanes_strike_sentence(strike, name) %></p>
+      <p class="lanes-strikes__head" aria-hidden="true">
+        <span class="lanes-strikes__who"><%= strike.mine ? t("duels.lanes.score.you") : name %></span>
+        <span class="lanes-strikes__points"><%= t("duels.lanes.journal.points", points: strike.points) %></span>
+        <span class="lanes-strikes__where"><%= t("duels.lanes.result.decisive.where", number: strike.turn, lane: t("duels.lanes.lane.places.#{strike.lane}")) %></span>
+      </p>
+      <div class="lanes-strikes__cards" aria-hidden="true">
+        <% strike.faces.each do |face| %>
+          <%= render "duels/lanes/face", face: %>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+<% end %>

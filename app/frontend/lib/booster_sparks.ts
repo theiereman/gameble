@@ -1,5 +1,13 @@
 export type SparkPoint = Readonly<{ x: number; y: number }>
 
+export type BurstLook = Readonly<{
+  colours?: readonly string[]
+  speed?: readonly [number, number]
+  lift?: number
+  life?: readonly [number, number]
+  bounces?: boolean
+}>
+
 type Spark = {
   x: number
   y: number
@@ -32,21 +40,22 @@ export class Sparks {
 
   constructor(private readonly canvas: () => HTMLCanvasElement | null) {}
 
-  burst(from: SparkPoint, count: number): void {
+  burst(from: SparkPoint, count: number, look: BurstLook = {}): void {
+    const { colours = BLAST_COLOURS, speed = [260, 900], lift = 380, life = [1.3, 2.4], bounces = true } = look
     for (let index = 0; index < count; index++) {
       const angle = Math.random() * Math.PI * 2
-      const speed = between(260, 900)
+      const pace = between(speed[0], speed[1])
       this.sparks.push({
         x: from.x,
         y: from.y,
-        vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed - 380,
+        vx: Math.cos(angle) * pace,
+        vy: Math.sin(angle) * pace - lift,
         size: pick(BLAST_SIZES),
-        colour: pick(BLAST_COLOURS),
-        life: between(1.3, 2.4),
+        colour: pick(colours),
+        life: between(life[0], life[1]),
         age: 0,
         gravity: 1500,
-        bounces: true,
+        bounces,
       })
     }
     this.run()

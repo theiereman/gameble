@@ -10,6 +10,27 @@ fr:
     card_wanted:
       body: "%{card}, qui manque à vos objectifs, est au marché."
       title: "Une carte voulue est en vente"
+    duel_accepted:
+      body: "%{name} a accepté votre duel différé."
+      title: "Duel accepté"
+    duel_finished:
+      body: "Votre duel contre %{name} est terminé."
+      title: "Duel terminé"
+    duel_lapsed:
+      body: "%{name} n'a pas lancé votre duel différé à temps."
+      title: "Défi expiré"
+    duel_received:
+      body: "%{name} vous défie en duel différé."
+      title: "Duel différé"
+    duel_reminder:
+      body: "Votre tour contre %{name} doit être joué dans les 2 heures."
+      title: "Plus que deux heures"
+    duel_your_turn:
+      body: "Votre tour contre %{name} vous attend."
+      title: "À vous de jouer"
+    duel_your_shot:
+      body: "%{name} a tiré. C'est à vous de jouer."
+      title: "À vous de jouer"
     invitation_sent:
       body: "%{name} veut devenir votre ami."
       title: "Demande d'ami"
@@ -89,12 +110,17 @@ fr:
       code_label: "Code reçu par e-mail"
       verify: "Confirmer"
       back: "Utiliser une autre adresse"
+      password_label: "Mot de passe"
+      sign_in: "Se connecter"
+      use_code: "Utiliser un code par e-mail"
+      use_password: "Se connecter avec un mot de passe"
       retry: "Retour à l'écran de connexion"
       javascript_needed: "Apple, Discord, Google et les codes par e-mail demandent JavaScript."
       messages:
         generic: "La connexion n'a pas abouti. Réessayez."
         network: "Le service de connexion est injoignable. Vérifiez votre connexion, puis réessayez."
         code_incorrect: "Ce code n'est pas le bon. Vérifiez-le et réessayez."
+        password_incorrect: "Cette adresse e-mail et ce mot de passe ne correspondent pas."
         code_expired: "Ce code a expiré. Demandez-en un nouveau."
         too_many_requests: "Trop de tentatives. Patientez un instant, puis réessayez."
         captcha: "Le contrôle de sécurité n'a pas abouti. Réessayez."
@@ -103,6 +129,8 @@ fr:
         loading: "Chargement des options de connexion…"
         signing_in: "Connexion en cours…"
   release_notes:
+    view:
+      throttled: "Trop de tentatives en une minute. Réessayez dans un instant."
     all: "Toutes les notes de version"
     index:
       empty: "Aucune note de version pour l'instant."
@@ -117,6 +145,11 @@ fr:
       features: "Nouveautés"
       fixes: "Corrections"
   shell:
+    confirm_dialog:
+      title: "Confirmation"
+      confirm: "Confirmer"
+      cancel: "Annuler"
+      close: "Fermer"
     release_reminder:
       label: "Rappel des notes de version"
       message: "La production tourne %{version} et les joueurs n'ont aucune note pour elle."
@@ -185,7 +218,13 @@ fr:
       see: "Voir"
       resume: "Reprendre"
       collect: "Récupérer"
+      duel_reminder: "Plus que deux heures pour jouer votre tour contre %{name}."
       duel_resume: "Votre duel contre %{name} attend votre retour."
+      duel_received: "%{name} vous défie en duel différé."
+      duel_your_turn: "C'est à vous de jouer contre %{name}."
+      duel_your_shot: "%{name} a tiré. C'est à vous de jouer."
+      duel_lapsed: "Votre défi à %{name} a expiré : il n'a pas été lancé à temps."
+      duel_ended: "Duel contre %{name} terminé : %{outcome}."
       duel_finished: "Duel contre %{name} terminé : %{outcome}, %{score} à %{other_score}."
       duel_outcome:
         win: "victoire"
@@ -469,7 +508,7 @@ fr:
         title: "Testeurs de la bêta"
     legal:
       title: "Mentions légales et confidentialité"
-      updated: "Dernière mise à jour : 23 novembre 2026"
+      updated: "Dernière mise à jour : 7 décembre 2026"
       publisher:
         title: "Éditeur et hébergeur"
         publisher: "Éditeur"
@@ -503,7 +542,7 @@ fr:
           steam: "votre identifiant Steam et votre nom de profil Steam ;"
           steam_library: "si vous vous connectez avec Steam et laissez « Synchroniser mes jeux Steam » activé dans les paramètres : la liste des jeux du catalogue que contient votre bibliothèque Steam, lue chez Steam une fois par jour pour votre set « Ma bibliothèque Steam », avec la date de sa dernière synchronisation et, quand Steam ne partage plus votre bibliothèque, depuis quand ;"
           identities: "vos modes de connexion : Steam, Apple, Discord, Google ou code par e-mail, chacun avec son identifiant chez ce fournisseur, la date de son ajout et, pour les trois derniers, une empreinte irréversible de votre adresse e-mail vérifiée, jamais l'adresse elle-même ;"
-          activity: "votre activité de jeu : collection de cartes, vitrine, paliers de sets, sets perso, objectifs et leur nombre atteint, ouverture ou non des liens du code source et du soutien, octroi ou non par l'auteur du succès de contribution au code, présence ou non (et date) de votre compte Discord lié sur le serveur gameble, visites de profils faites et reçues (qui et quand, au plus une par heure et par profil), succès, dos de carte débloqués et dos de carte actif, capsules, bonus du jour, récompenses de la mission hebdo, échanges, amitiés, invitations, code ami, entrées du fil d'activité, vos réactions aux entrées du fil et dernière activité ;"
+          activity: "votre activité de jeu : collection de cartes, vitrine, paliers de sets, sets perso, objectifs et leur nombre atteint, ouverture ou non des liens du code source et du soutien, octroi ou non par l'auteur du succès de contribution au code, présence ou non (et date) de votre compte Discord lié sur le serveur gameble, visites de profils faites et reçues (qui et quand, au plus une par heure et par profil), succès, dos de carte débloqués, dos de carte actif et thème de menu actif, capsules, bonus du jour, récompenses de la mission hebdo, échanges, amitiés, invitations, code ami, entrées du fil d'activité, vos réactions aux entrées du fil et dernière activité ;"
           market: "votre activité sur le marché : votre portefeuille de PiCoins (solde disponible et solde engagé), chaque mouvement de PiCoins, vos annonces, vos enchères avec les maximums que vous avez fixés, vos ordres d'achat, vos ventes à des ordres, vos achats aux Archives, vos emplacements achetés, et vos notifications du marché ;"
           signals: "des signaux de comptes multiples, calculés chaque jour à partir de votre activité de capsules, d'échanges, de ventes et d'enchères, que seul le personnel de modération consulte, et dont aucune décision n'est tirée automatiquement ;"
           moderation: "les signalements que vous faites, ceux qui visent votre profil (leur auteur ne vous est pas communiqué) et les décisions de modération qui vous concernent, avec leur motif ;"
@@ -545,7 +584,7 @@ fr:
           errors: "les erreurs techniques reçues par Sentry : 30 jours ;"
           backups: "les sauvegardes de la base de données, chiffrées et conservées en France : les 7 dernières sauvegardes quotidiennes, soit 7 jours en temps normal ; un compte supprimé en disparaît au bout de 7 jours, un peu plus si une sauvegarde a échoué ;"
           leftovers: "ce qu'un compte supprimé laisse et qui concerne d'autres joueurs ou la communauté (échanges passés, premières découvertes, contributions à la mission hebdo, journal des actions du jeu) : tant que le jeu existe, sans identifiant Steam ni nom."
-        deletion: "Quand vous supprimez votre compte, votre identifiant Steam, vos modes de connexion (et, chez Clerk, l'utilisateur qui détient votre adresse e-mail, supprimé là aussi), votre nom de profil, l'heure de votre dernière visite, votre dernier export de données, les annonces que vous avez fermées, les notes de version que vous avez vues, votre dernière activité, votre collection, votre vitrine, vos paliers de sets, vos sets perso, vos decks, vos emplacements achetés, la liste de votre bibliothèque Steam, vos objectifs, vos succès, vos dos de carte débloqués et votre dos de carte actif, vos capsules, vos scores de chance, vos bonus du jour, vos récompenses de la mission hebdo, vos amitiés, vos invitations, votre code ami, vos feedbacks, vos visites de profils, la dernière ouverture de chacun de vos échanges, les notifications que vous avez lues, vos entrées du fil d'activité et vos réactions sont effacés, vos échanges en cours sont annulés et votre profil disparaît. Ce qui concerne aussi d'autres joueurs, la communauté ou la modération (échanges passés, premières découvertes, contributions à la mission hebdo, signalements, historique de modération, journal des actions du jeu) est conservé sans votre identifiant Steam ni votre nom, pendant les durées indiquées plus haut."
+        deletion: "Quand vous supprimez votre compte, votre identifiant Steam, vos modes de connexion (et, chez Clerk, l'utilisateur qui détient votre adresse e-mail, supprimé là aussi), votre nom de profil, l'heure de votre dernière visite, votre dernier export de données, les annonces que vous avez fermées, les notes de version que vous avez vues, votre dernière activité, votre collection, votre vitrine, vos paliers de sets, vos sets perso, vos decks, vos emplacements achetés, la liste de votre bibliothèque Steam, vos objectifs, vos succès, vos dos de carte débloqués, votre dos de carte actif et votre thème de menu actif, vos capsules, vos scores de chance, vos bonus du jour, vos récompenses de la mission hebdo, vos amitiés, vos invitations, votre code ami, vos feedbacks, vos visites de profils, la dernière ouverture de chacun de vos échanges, les notifications que vous avez lues, vos entrées du fil d'activité et vos réactions sont effacés, vos échanges en cours sont annulés et votre profil disparaît. Ce qui concerne aussi d'autres joueurs, la communauté ou la modération (échanges passés, premières découvertes, contributions à la mission hebdo, signalements, historique de modération, journal des actions du jeu) est conservé sans votre identifiant Steam ni votre nom, pendant les durées indiquées plus haut."
         market_deletion: "Sur le marché, la suppression de votre compte supprime vos notifications du marché et les entrées du fil qui annoncent vos ventes, efface votre nom des historiques d'enchères, retire vos annonces et vos ordres d'achat en cours et libère vos maximums. Les ordres d'achat en cours d'un compte suspendu sont aussi retirés et leurs PiCoins rendus à son solde. Votre solde de PiCoins est détruit sans remboursement, une fois vos annonces, vos enchères en tête et vos ordres d'achat réglés. Le registre des PiCoins est conservé sans identité, pendant la durée indiquée plus haut."
         rights:
           intro: "Vous pouvez accéder à vos données, les faire rectifier ou effacer, en limiter le traitement, vous opposer à un traitement fondé sur l'intérêt légitime et en recevoir une copie réutilisable. Vous pouvez aussi indiquer ce que deviennent vos données après votre décès. Nous répondons sous un mois."
@@ -674,20 +713,32 @@ fr:
         once: "Une complétion n'est enregistrée qu'une fois : une carte échangée puis récupérée ne complète rien de nouveau. Votre profil compte les sets que vous possédez complets en ce moment."
       duels:
         title: "Les duels"
-        decks: "Un deck compte exactement %{cards} cartes que vous possédez, un jeu au plus une fois, et vous pouvez garder %{free} decks, jusqu'à %{ceiling} avec des emplacements achetés. Une carte dans un deck bloque un exemplaire de son édition : cet exemplaire ne peut être ni échangé, ni vendu, ni confié tant que vous ne retirez pas la carte de tous les decks qui la contiennent. Vos autres exemplaires restent libres."
-        stats: "Chaque carte est mesurée sur %{number} stats : %{names}. Chacune est un centile, la part des cartes classées que la carte bat, calculé à la publication d'une saison puis chaque lundi à minuit UTC. L'atout d'une carte est sa stat la plus extrême, dans un sens ou dans l'autre."
-        round: "Un duel compte %{rounds} manches. Les decks sont visibles des deux côtés : seules les cartes de la main restent cachées. Chaque joueur tient une main de %{hand} cartes, qui sert à annoncer comme à répondre, et pioche une carte après chaque manche. Celui qui annonce verrouille une carte de sa main, une stat et un sens ; sa carte se retourne et l'annonce reste cachée. L'autre joueur répond avec une carte de sa main. Le meilleur centile dans le sens annoncé gagne la manche ; à centiles égaux, on compare la valeur exacte ; si elle est égale aussi, personne ne marque. Chaque joueur annonce chaque stat une fois."
-        ties: "Un point par manche gagnée ; le plus haut score gagne le duel. À score égal, l'écart le plus grand l'emporte : les points de centile par lesquels les manches d'un joueur ont été gagnées. Si l'écart est égal aussi, le duel est une égalité."
-        timers: "Vous avez %{accept} secondes pour accepter un défi, %{call} secondes pour annoncer et %{answer} secondes pour répondre. Quand le temps est écoulé, ou %{absence} secondes après la coupure de la connexion d'un joueur, le jeu joue son coup : pour celui qui annonce, sa carte la plus forte sur sa stat la plus extrême parmi celles qui restent ; pour celui qui répond, sa carte la plus forte sur la stat la plus extrême de la carte montrée. Un coup joué ainsi est signalé dans le duel, et aucun duel ne se gagne par forfait."
+        turns: "Un duel se joue en %{turns} tours, sur %{lanes} colonnes."
+        decks: "Votre deck : %{min} à %{max} cartes, un jeu une seule fois, %{budget} points au plus. Une carte coûte son ATQ, plus %{prices} selon sa DEF de 1 à %{levels}."
+        slots: "Vous pouvez garder %{free} decks, jusqu'à %{ceiling} avec des emplacements achetés. Une carte dans un deck bloque un exemplaire de son édition : cet exemplaire ne peut être ni échangé, ni vendu, ni confié tant que vous ne retirez pas la carte de tous les decks qui la contiennent. Vos autres exemplaires restent libres."
+        draw: "Le deck est mélangé à chaque duel : %{cards} cartes en main, puis vous repiochez après chaque tour."
+        placing: "À chaque tour, les deux joueurs posent en secret 1 à %{most} cartes, dans le budget du tour : %{budgets}. %{places} cartes au plus par joueur dans une colonne."
+        no_room: "Si vos colonnes sont pleines, ou si aucune carte de votre main ne rentre dans le budget, vous révélez sans poser."
+        reveal: "Les cartes sont révélées en même temps. Elles restent en place et frappent à chaque tour."
+        strike: "Dans chaque colonne, vous marquez votre ATQ totale moins la DEF totale d'en face. En duel, la DEF d'une carte est multipliée par %{weight}."
+        wear: "Une carte perd la DEF avec laquelle elle bloque. À 0 de DEF, elle sort du duel."
+        end: "Après le dernier tour, le plus de points gagne ; à points égaux, c'est une égalité."
+        live: "En direct, un tour dure %{seconds} secondes pour les deux joueurs. À 0, ce que vous avez posé est révélé. %{turns} tours de suite où le chrono arrive à 0 sans carte posée, ou %{absence} secondes hors connexion, et vous perdez le duel."
+        deferred: "En différé, un tour dure %{days} jours et chacun pose quand il veut. Un tour non joué dans le délai est vide ; après %{turns} tours vides, vous perdez le duel."
+        or: " ou "
+        then: " puis "
       market:
         title: "Le marché"
         picoins: "Les PiCoins sont la monnaie du jeu. Le 100-6-Tron n'en crée que lorsqu'une carte est confiée à la Confrérie ; ils ne s'achètent jamais, ne se retirent jamais et n'ont aucune valeur en dehors de Gameble."
+        sold: "Le marché ne vend que les cartes Rares, Épiques et Légendaires. Une Commune ou une Peu commune se confie, s'échange avec un ami ou s'achète à la boutique de la Confrérie."
+        slots: "Vous gardez %{free} ventes ouvertes en même temps, jusqu'à %{ceiling} avec des emplacements achetés : le formulaire de vente propose le suivant quand tous sont pris."
         entrust: "Confier une carte aux Archives de la Confrérie la retire de votre collection et vous rapporte des PiCoins selon sa rareté, dans la limite de %{cap} PiCoins confiés par jour."
         table:
           caption: "Montants en PiCoins"
           entrustment: "Confier rapporte"
           stamp: "Timbre"
           minimum_price: "Prix minimum"
+          not_sold: "non vendue au marché"
         fees: "Mettre une carte en vente coûte un Timbre Fiscal du Gamebler, selon sa rareté, détruit pour de bon. À la vente, la Confrérie prélève son Effort de la Confrérie : %{commission} du prix final, payé par le vendeur et détruit lui aussi. La Confrérie s'est donné beaucoup de mal et tient à ce que cela se sache."
         auction: "Une enchère dure %{short}, %{medium} ou %{long}, au choix du vendeur. Chaque enchère doit dépasser le prix actuel d'au moins %{increment} de ce prix, arrondis à la centaine supérieure."
         maximum:
@@ -708,7 +759,7 @@ fr:
           one: "%{count} jour"
           other: "%{count} jours"
       wanted:
-        entrust: "Quand vous confiez des cartes, celles qui sont voulues sont mises de côté : vous choisissez pour chacune de la vendre à l'ordre, de la mettre aux enchères ou de la confier quand même."
+        entrust: "Quand vous confiez des cartes, celles qui sont voulues et que le marché vend sont mises de côté : vous choisissez pour chacune de la mettre aux enchères ou de la confier quand même."
         rule: "Une carte est voulue quand elle manque aux objectifs d'un autre joueur ou qu'un ordre d'achat la vise. Vous voyez combien de joueurs la veulent, jamais lesquels."
         title: "Les cartes voulues"
       shop:
@@ -719,11 +770,10 @@ fr:
         price: "Une carte garde son prix toute la semaine : un coefficient fois le prix médian de sa rareté aux enchères sur %{days} jours (dès %{sales} ventes). Chaque lundi, le coefficient monte ou baisse d'au plus %{step} % pour que le marché et la boutique détruisent %{target} % des PiCoins créés, entre %{min} et %{max}."
         title: "La boutique de la Confrérie"
       orders:
-        auction: "Une Rare ou mieux se vend aux enchères. Si l'enchère s'ouvre à un prix égal ou inférieur aux ordres, chaque ordre devient une enchère à son prix ; le meilleur mène, les autres sont remboursés. Un ordre sous le prix de départ reste ouvert."
-        direct: "Une Commune ou une Peu commune se vend directement à l'ordre, au meilleur prix puis au plus ancien : c'est immédiat, sans Timbre, avec l'Effort de la Confrérie."
+        auction: "Si une enchère s'ouvre à un prix égal ou inférieur aux ordres, chaque ordre devient une enchère à son prix ; le meilleur mène, les autres sont remboursés. Un ordre sous le prix de départ reste ouvert."
         held: "Les PiCoins de l'ordre sont mis de côté dès qu'il est posé. Il achète un exemplaire, dure %{days} jours et s'annule gratuitement. Un joueur a un seul ordre par jeu."
-        intro: "Un ordre d'achat dit le prix ferme que vous payez pour un jeu, toutes éditions confondues. Un joueur qui a la carte peut vous la vendre aussitôt."
-        reach: "Un ordre n'achète que les raretés dont il atteint le prix minimum ; le formulaire dit lesquelles."
+        intro: "Un ordre d'achat dit le prix ferme que vous payez pour un jeu, toutes éditions vendues au marché confondues. Il attend qu'un joueur qui a la carte la mette aux enchères."
+        reach: "Un ordre n'atteint que les raretés, à partir de Rare, dont il atteint le prix minimum ; le formulaire dit lesquelles. Une carte publiée seulement en Commune ou en Peu commune ne prend aucun ordre."
         title: "Les ordres d'achat"
   back_office:
     chart_switches:
@@ -780,9 +830,7 @@ fr:
           dropped: "Écarté : %{reason}"
           forgotten: "Oublié par Claude : à vérifier"
       create:
-        created: "La note est créée, préremplie avec %{features} nouveautés et %{fixes} corrections tirées des commits entre %{since} et %{head}. Réécrivez-les pour les joueurs."
-        created_blank: "La note est créée. GitHub n'a pas donné les commits de la version : écrivez-la de zéro."
-        preparing: "Claude condense les commits de %{version} et les traduit : la note s'affiche ici en brouillon à relire d'ici une minute. Si Claude n'y arrive pas, le brouillon part des commits."
+        preparing: "Les commits de %{version} arrivent de GitHub, et Claude les condense et les traduit s'il le peut : la note s'affiche ici en brouillon à relire d'ici une minute. Si GitHub ne donne aucun commit, le brouillon part de zéro."
         skipped: "%{version} n'a pas besoin de note : le rappel a disparu."
       edit:
         body: Texte
@@ -790,7 +838,7 @@ fr:
         heading: "La note de %{version}"
         intro:
           draft: "Un brouillon : les joueurs ne voient rien. Marquez-la prête une fois écrite dans les deux langues."
-          preparing: "Claude prépare encore cette note : ce que vous écrivez maintenant peut être remplacé quand il aura fini."
+          preparing: "Cette note est encore en préparation : ce que vous écrivez maintenant peut être remplacé quand elle sera prête."
           ready: "Prête : les joueurs la voient une fois, sur le hub, dès que la production tourne cette version ou une suivante sans note à elle. Jamais sur une version candidate."
           quiet: "Dans l'historique seulement : les joueurs la trouvent parmi les notes de version dès que la production tourne cette version, mais le hub ne la montre pas."
           skipped: "Cette version n'a pas besoin de note : les joueurs ne voient rien pour elle."
@@ -824,7 +872,7 @@ fr:
         states:
           draft: Brouillon
           live: "Affichée"
-          preparing: "Claude la prépare"
+          preparing: "En préparation"
           ready: "Prête"
           quiet: "Historique seulement"
           skipped: "Sans note"
@@ -841,33 +889,56 @@ fr:
       no_value: "—"
       show:
         columns:
-          bot_archetype: "Archétype du bot"
-          bot_wins: "Victoires du bot"
-          calls: "Appels"
-          decided_on_margin: "Décidés à la marge"
-          decks: "Decks joués"
-          direction: "Sens"
+          absence_losses: "Perdus par absence"
+          bot_wins: "Gagnés par le joueur"
+          draws: "Égalités"
+          empty_turns: "Tours vides"
           finished: "Duels terminés"
-          first_caller_wins: "Victoires du premier à appeler"
-          forfeited: "Abandonnés"
-          recipe: "Recette"
-          stat: "Stat"
-          win_rate: "Taux de victoire"
-          wins: "Victoires"
-          with_automatic_move: "Avec un coup automatique"
+          first_shooter_wins: "Victoires du premier tireur"
+          ko: "Finis par un KO"
+          long_shots: "Tirs longs réussis"
+          mean_gap: "Écart moyen"
+          mean_score: "Score moyen"
+          own_riposte_ko: "Finis par la propre riposte du perdant"
+          passed_turns: "Tours passés par duel"
+          shots_per_duel: "Tirs par duel"
+          staked: "Avec mise"
         heading: "Comment se jouent les duels"
-        intro: "Les duels terminés d'une version des règles. Un duel abandonné compte comme terminé et comme abandonné, et dans aucun taux ni aucune stat appelée ; chaque taux est une part des duels joués jusqu'au bout (le taux de victoire d'une recette, des decks qu'ils ont mis en jeu), et un nul n'est jamais une victoire."
+        intro:
+          lanes: "Les duels terminés d'une version des règles. Le score moyen et l'écart moyen portent sur les duels terminés aux points ; un tour vide est un joueur qui n'a rien posé ni confirmé à un tour révélé."
+          shooting: "Les duels terminés d'une version des règles. Chaque part est calculée sur les duels terminés ; un tir long a moins de 30 % de chances de toucher."
         live:
-          empty: "Aucun duel en ligne ne s'est terminé sous ces règles."
-          figures_caption: "Les duels en ligne terminés sous ces règles"
-          heading: "Duels en ligne"
-          recipes_heading: "Taux de victoire par recette de deck"
-          stats_heading: "Stats appelées dans les duels en ligne"
+          caption: "Duels contre des joueurs, en direct ou en différé"
+          empty: "Aucun duel contre un joueur n'est terminé sous ces règles."
+          heading: "Duels contre des joueurs"
+          regulars: "Joueurs avec %{duels} duels terminés contre des joueurs : %{players}."
+        long_shots_value: "%{landed} sur %{total}"
+        pairs:
+          heading: "Capsules par paire d'amis"
+          summary: "%{pairs} paires ont joué ; %{capsules} capsules de duel ont été accordées, au plus %{most} à une même paire."
         practice:
-          caption: "Les duels d'entraînement par archétype du bot"
-          empty: "Aucun duel d'entraînement ne s'est terminé sous ces règles."
+          caption: "Duels d'entraînement contre le bot"
+          empty: "Aucun duel d'entraînement n'est terminé sous ces règles."
           heading: "Duels d'entraînement"
-          stats_heading: "Stats appelées dans les duels d'entraînement"
+        styles:
+          bands:
+            balanced: "Équilibrés"
+            leaning_strikers: "Plutôt attaquants"
+            leaning_walls: "Plutôt murs"
+            strikers: "Attaquants"
+            walls: "Murs"
+          captions:
+            defence: "Style selon la DEF moyenne par carte"
+            size: "Style selon la taille du deck"
+          duels: "Duels"
+          empty: "Aucun duel contre un joueur ne s'est terminé aux points sous ces règles."
+          heading: "Styles de deck"
+          intro: "Le taux de victoire de chaque ligne contre chaque autre style, avec le nombre de duels derrière, sur les duels contre des joueurs terminés aux points. Un nul n'est pas une victoire, et un duel entre deux decks d'un même style est écarté."
+          overall: "Contre les autres"
+          size:
+            one: "%{count} carte"
+            other: "%{count} cartes"
+            zero: "%{count} carte"
         version_label: "Version des règles"
         version_submit: "Afficher"
     feedbacks:
@@ -1092,7 +1163,7 @@ fr:
           minimum_price: "Le plus bas prix de départ auquel une enchère de la rareté peut ouvrir ; un ordre d'achat en dessous n'est jamais servi. Il ne peut descendre sous le plancher sans perte : paie du dépôt plus timbre, majorés de la commission. Le seuil du fil en est un multiple."
           order_duration_days: "Le temps qu'un ordre d'achat reste ouvert avant d'expirer et de rendre ses PiCoins au joueur. Une durée plus longue laisse plus de temps à un vendeur pour le servir ; une plus courte libère plus tôt les PiCoins bloqués."
           preselected_duration_hours: "La durée d'enchère déjà choisie sur le formulaire de mise en vente ; elle doit être l'une des trois durées. Le vendeur peut toujours en choisir une autre."
-          slots: "Les PiCoins qu'un joueur paie pour chaque emplacement de deck, d'objectif ou de set personnalisé en plus des gratuits ; chaque ligne est le prix de cet emplacement. Les PiCoins payés sont détruits. Monter un prix fait de l'emplacement un plus gros puits de PiCoins."
+          slots: "Les PiCoins qu'un joueur paie pour chaque emplacement de deck, d'objectif, de set personnalisé ou de vente en plus des gratuits ; chaque ligne est le prix de cet emplacement. Les PiCoins payés sont détruits. Monter un prix fait de l'emplacement un plus gros puits de PiCoins."
           soft_close_seconds: "Une enchère placée dans les dernières secondes repousse la fin à ce nombre de secondes après elle. Les autres enchérisseurs ont ainsi le temps de répondre à une enchère de dernière minute. La monter rend le sniping plus difficile mais les enchères peuvent durer plus longtemps."
           stamp: "Les PiCoins qu'un vendeur paie, et perd, pour mettre en vente une carte de la rareté ; il doit pouvoir les couvrir. Il compte dans le plancher sans perte sous le prix minimum, et une alerte peut proposer de le relever de moitié. Le monter détruit plus de PiCoins et décourage les ventes à bas prix."
           unusual_maximum_multiple: "Quand le maximum d'un enchérisseur atteint ce multiple du prix courant de l'enchère, l'enchère demande d'abord une confirmation. Cela protège d'un montant mal tapé. Le baisser la demande plus souvent."
@@ -1114,7 +1185,7 @@ fr:
           duration_long_hours: "Enchère longue (heures)"
           duration_medium_hours: "Enchère moyenne (heures)"
           duration_short_hours: "Enchère courte (heures)"
-          feed_threshold_multiple: "Seuil du fil (multiple de la moyenne)"
+          feed_threshold_multiple: "Seuil du fil (multiple du prix minimum de la rareté)"
           increment_basis_points: "Surenchère minimale (%)"
           order_duration_days: "Durée d'un ordre d'achat (jours)"
           preselected_duration_hours: "Durée d'enchère présélectionnée (heures)"
@@ -1130,8 +1201,13 @@ fr:
           slot_price_goal_7: "Objectif n° 7 (PiCoins)"
           slot_price_goal_8: "Objectif n° 8 (PiCoins)"
           slot_price_goal_9: "Objectif n° 9 (PiCoins)"
+          slot_price_sale_6: "Vente n° 6 (PiCoins)"
+          slot_price_sale_7: "Vente n° 7 (PiCoins)"
+          slot_price_sale_8: "Vente n° 8 (PiCoins)"
+          slot_price_sale_9: "Vente n° 9 (PiCoins)"
+          slot_price_sale_10: "Vente n° 10 (PiCoins)"
           soft_close_seconds: "Prolongation de fin (secondes)"
-          unusual_maximum_multiple: "Maximum inhabituel (multiple de la moyenne)"
+          unusual_maximum_multiple: "Maximum inhabituel (multiple du prix actuel)"
         moments:
           auction_creation: "S'applique dès la prochaine enchère créée."
           close: "S'applique aux ventes qui se concluent à partir de maintenant."
@@ -1904,10 +1980,10 @@ fr:
       past_the_end: "Plus aucune carte ici : la grille s'arrête sur une page précédente. Revenez à la dernière page."
       new: "Nouveau"
       reserved:
-        in_deck:
-          zero: "Dans un deck"
-          one: "Dans un deck"
-          other: "%{count} dans des decks"
+        at_stake:
+          zero: "%{count} en jeu"
+          one: "%{count} en jeu"
+          other: "%{count} en jeu"
         on_sale:
           zero: "%{count} en vente"
           one: "%{count} en vente"
@@ -2021,6 +2097,26 @@ fr:
         failed: "Le dos n'a pas pu être équipé. Réessayez."
         season_label: "Équiper %{name} avec la marque de la saison %{season}"
       fraction: "%{count} sur %{total}"
+      menu_theme:
+        heading: "Thème de menu"
+        intro: "Vous seul le voyez, dans vos menus. Chaque set de thème complété à 100 % débloque le sien."
+        unlocked:
+          zero: "débloqué"
+          one: "débloqué"
+          other: "débloqués"
+        default: "Bleu d'origine"
+        choose: "Choisir"
+        locked: "Verrouillé. %{condition}."
+        progress:
+          shown: "Set %{set} · %{held}/%{total} cartes"
+          spoken:
+            zero: "Set %{set}, %{held} carte sur %{total}"
+            one: "Set %{set}, %{held} carte sur %{total}"
+            other: "Set %{set}, %{held} cartes sur %{total}"
+        condition: "Complétez le set %{set} à 100 % pour débloquer ce thème."
+        failed: "Le thème de menu n'a pas pu être appliqué. Réessayez."
+        chosen: "Thème de menu appliqué. Vos menus prennent les couleurs de « %{name} »."
+        default_chosen: "Thème de menu retiré. Vos menus retrouvent leurs couleurs d'origine."
       profile_title:
         heading: "Titre de profil"
         intro: "Votre poste s'affiche sur votre profil, dans le fil d'activité et dans vos échanges."
@@ -2099,6 +2195,24 @@ fr:
     title: "Mes indicateurs"
     unmeasured: "Pas encore mesuré\u202F: réclamez votre bonus quotidien, vos indicateurs apparaissent après la mise à jour de la nuit."
   own_profiles:
+    avatar_animation:
+      become_supporter: "(devenir VIP sur Tipeee, nouvel onglet)"
+      hint: "Votre avatar s'anime partout où il apparaît, pour vous comme pour les autres joueurs."
+      label: "Avatar animé"
+      "off": "Désactivé"
+      "on": "Activé"
+      reserved: "Réservé aux membres VIP : devenez VIP pour animer votre avatar."
+    avatar_preview:
+      hint: "Aperçu aux tailles réelles du jeu."
+      size: "%{size} px"
+    name_sheet:
+      heading: "Pseudo"
+      intro: "Le nom que les autres joueurs voient sur votre profil, dans le fil et dans les échanges."
+      limit:
+        zero: "%{count} caractère au plus."
+        one: "%{count} caractère au plus."
+        other: "%{count} caractères au plus."
+      save: "Enregistrer"
     avatar_sheet:
       heading: "Avatar"
       intro: "Votre portrait sur votre profil, dans les échanges et à côté de votre nom."
@@ -2109,10 +2223,12 @@ fr:
       change: "Modifier"
       choose_title: "Choisir un titre"
       card_back: "Dos de carte · vous seul"
+      menu_theme: "Thème de menu · vous seul"
       customize: "Personnalisation"
       title_label: "Titre"
       all_achievements: "Tout voir"
       change_avatar: "Changer d'avatar"
+      change_name: "Changer de pseudo"
   average_price:
     basis:
       zero: "Fondé sur %{count} vente"
@@ -2180,14 +2296,17 @@ fr:
         goal: "%{ordinal} OBJECTIF ?"
         custom_set: "%{ordinal} SET ?"
         deck: "%{ordinal} DECK ?"
+        sale: "%{ordinal} EMPLACEMENT DE VENTE ?"
       spoken_title:
         goal: "%{ordinal} objectif ?"
         custom_set: "%{ordinal} set ?"
         deck: "%{ordinal} deck ?"
+        sale: "%{ordinal} emplacement de vente ?"
       lead:
         goal: "Les %{free} premiers objectifs sont gratuits. Un emplacement de plus, gardé pour toujours, et %{set} devient votre objectif %{number}."
         custom_set: "Les %{free} premiers sets perso sont gratuits. Un emplacement de plus, gardé pour toujours, puis l'éditeur s'ouvre."
         deck: "Les %{free} premiers decks sont gratuits. Un emplacement de plus, gardé pour toujours, puis le nouveau deck s'ouvre."
+        sale: "Les %{free} premières ventes ouvertes en même temps sont gratuites. Un emplacement de plus, gardé pour toujours, puis votre mise en vente revient."
       short_line: "Il vous manque %{amount} PiCoins."
     price_line_html: "Emplacements gratuits pris : le suivant coûte %{price}."
     create:
@@ -2321,7 +2440,9 @@ fr:
       showcase:
         title: "Vitrine"
       stage:
+        back: "Dos de carte : %{name}"
         edit: "Modifier la vitrine"
+        flip: "Retourner les cartes"
         moved: "%{title} est maintenant à la place %{position} sur %{count}."
         move_failed: "Le nouvel ordre n'a pas pu être enregistré."
         placing: "Place %{position} sur %{count}"
@@ -2329,6 +2450,7 @@ fr:
         title: "Statistiques"
         rarities: "Raretés"
         activity: "Activité"
+        duels: "Duels"
         packs_opened: "Capsules ouvertes"
         first_discoveries: "Premières découvertes"
         trades_concluded: "Échanges conclus"
@@ -2615,9 +2737,6 @@ fr:
       session:
         label: "Session"
         sign_out: "Se déconnecter"
-      name:
-        label: "Nom"
-        save: "Enregistrer"
       sign_ins:
         label: "Connexions"
         link_steam: "Lier Steam"
@@ -2721,7 +2840,6 @@ fr:
         trade_html: "%{card} contre %{partner_card}"
         verdict: "Verdict du Chattomètre"
         verdict_title: "Le plus chanceux de la semaine passée"
-        duel_stats: "Duel"
         promotion: "Promotion"
         reorganisation: "La Direction"
         set_reached:
@@ -2740,18 +2858,9 @@ fr:
       verdict_html: "Le Chattomètre a rendu son verdict : %{name} est le membre le plus chanceux de la semaine passée. %{register}"
       verdict_register: "Voir le classement"
       verdict_tag: "Verdict"
-      duel_stats: "Le cours des cartes a bougé."
       promoted_html: "%{name} a été promu au poste %{post_after_de}."
       reorganisation: "La Direction a procédé à une réorganisation des services."
       nomination: "La Direction a le plaisir d'annoncer la composition du Comité de direction pour la saison %{number}."
-      duel_stats_rose_html: "%{card}, %{stat} en hausse, de %{from} à %{to}"
-      duel_stats_fell_html: "%{card}, %{stat} en baisse, de %{from} à %{to}"
-      duel_stats_stats:
-        popularity: "popularité"
-        rating: "note"
-        release: "sortie"
-        discovery: "découverte"
-        circulation: "circulation"
       traded_html: "%{name} et %{partner} ont échangé %{card} contre %{partner_card}"
       trade_tag: "Échange"
       set_reached:
@@ -3048,8 +3157,8 @@ fr:
         summary:
           selling:
             zero: "Aucune vente en cours."
-            one: "%{number} vente en cours"
-            other: "%{number} ventes en cours"
+            one: "%{number} vente en cours sur %{limit}"
+            other: "%{number} ventes en cours sur %{limit}"
           with_offers:
             zero: ", aucune offre pour l'instant."
             one: ", dont %{number} avec une offre."
@@ -3073,7 +3182,7 @@ fr:
         kind_goal: "OBJECTIF"
         none_filtered: "Aucune de vos cartes voulues ne correspond à ces filtres."
     my_orders:
-      all_editions: "toutes éditions"
+      all_editions: "toutes éditions Rares et plus"
       cancel: "ANNULER"
       cancel_name: "Annuler l'ordre, %{card}"
       groups:
@@ -3082,8 +3191,8 @@ fr:
       result:
         available: "%{amount} disponibles"
         balance_after: "Solde après"
-        body: "Vos %{amount} PiCoins sont bloqués. Le premier joueur qui accepte vous vend un exemplaire de %{card} à ce prix ; la carte rejoint alors votre collection."
-        closing: "Annulation sans frais. Un ordre n'enchérit jamais à votre place."
+        body: "Vos %{amount} PiCoins sont bloqués. Quand un joueur met %{card} aux enchères à ce prix ou en dessous, votre ordre devient une offre sur cette enchère, avec ce prix pour maximum."
+        closing: "Annulation sans frais. Un ordre n'enchérit jamais sur une enchère déjà ouverte."
         heading: "ORDRE PASSÉ SUR %{card}"
         reached: "Raretés atteintes"
       joins_collection: "La carte rejoint votre collection."
@@ -3132,14 +3241,18 @@ fr:
         rare: "R"
         uncommon: "PC"
       new:
-        all_editions: "Toutes éditions de %{card}. Le premier joueur qui accepte vous vend un exemplaire à ce prix."
-        at_least: "Au moins %{amount}"
+        all_editions: "Toutes les éditions Rares et plus de %{card}. Un vendeur qui ouvre une enchère à votre prix ou en dessous fait de votre ordre sa première offre."
+        at_least: "Au moins %{amount}, le minimum d'une %{rarity}"
         auctions: "Ce sont des enchères : pour les emporter, enchérissez sur l'annonce."
         available_now: "DISPONIBLE MAINTENANT"
         best_order: "Meilleur ordre en cours"
         current_price: "Prix actuel"
         duration: "Durée"
         edition: "%{rarity} · S%{season}"
+        edition_minimum: "minimum %{amount}"
+        edition_missed: "prix trop bas"
+        edition_reached: "incluse"
+        editions_label: "Éditions que votre ordre peut acheter"
         free_cancel_html: "%{amount} PiCoins seront bloqués, puis rendus si l'ordre expire ou si vous l'annulez. Annulation sans frais."
         goal: "Il vous manque cette carte pour %{set}"
         heading: "ORDRE D'ACHAT"
@@ -3148,6 +3261,7 @@ fr:
         listing_name: "Voir l'annonce, %{rarity} saison %{season}, vendue par %{name}, %{amount} PiCoins"
         no_best_order: "aucun"
         no_player_listing: "Aucune annonce de joueur pour %{card}."
+        not_sold: "%{card} n'existe qu'en dessous de Rare, et le marché vend les cartes Rares et plus : aucun ordre d'achat ne peut l'atteindre."
         archives: "ARCHIVES"
         fixed: "prix fixe"
         buy: "ACHETER · %{amount}"
@@ -3163,21 +3277,12 @@ fr:
       update:
         repriced: "Ordre sur %{card} modifié : %{amount} PiCoins bloqués."
       strings:
-        all: "Votre prix atteint toutes les raretés."
-        next:
-          common: "communes"
-          epic: "épiques"
-          legendary: "légendaires"
-          rare: "rares"
-          uncommon: "peu communes"
-        none: "Les %{next} à partir de %{amount}."
         reached:
           common: "communes"
           epic: "épiques"
           legendary: "légendaires"
           rare: "rares"
           uncommon: "peu communes"
-        some: "Votre prix atteint les %{reached}. Les %{next} à partir de %{amount}."
     rows:
       closing: "Clôture en cours…"
       labels:
@@ -3310,6 +3415,7 @@ fr:
         all_cards: "Toutes les cartes"
         average_price: "Prix moyen"
         back: "◀ Retour aux cartes"
+        buy_slot: "PRENDRE L'EMPLACEMENT %{number}"
         card_only: "Seulement %{title}."
         cell_minimum: "minimum %{amount}"
         choose: "Choisissez la carte à vendre."
@@ -3337,26 +3443,18 @@ fr:
         season: "Saison %{number}"
         sign_in: "Connectez-vous pour mettre une carte en vente."
         sign_in_action: "Se connecter"
+        slot_offer_html: "Vos %{limit} emplacements de vente sont pris : une vente qui se termine en libère un, et le suivant coûte %{price}."
+        sold_rarities: "Le marché vend les cartes Rares et plus : confiez les autres ou échangez-les avec un ami."
         stamp_name: "Timbre Fiscal du Gamebler"
         stamp_text: "payé maintenant, jamais remboursé"
         start_label: "PRIX DE DÉPART"
         step: "Étape %{step} sur 2"
         submit: "METTRE EN VENTE"
-      order:
-        better: "Un meilleur ordre vient d'arriver : %{amount}. Vérifiez-le, puis validez de nouveau."
-        none: "Aucun ordre d'achat pour cette carte."
-        submit: "VENDRE MAINTENANT"
-        submit_label: "Vendre maintenant à l'ordre d'achat, %{amount} PiCoins reçus"
-        terms_html: "Vente immédiate, sans timbre. Vous recevez %{received} (Effort de la Confrérie : %{commission})."
-        waiting_html: "Un ordre d'achat vous attend : %{amount}"
       orders:
         summary_html:
           zero: "%{number} ordre d'achat, le meilleur à %{amount}"
           one: "%{number} ordre d'achat, le meilleur à %{amount}"
           other: "%{number} ordres d'achat, le meilleur à %{amount}"
-      sold:
-        body_html: "%{card} est vendue à un ordre d'achat. Vous recevez %{amount}."
-        title: "VENDUE"
       strings:
         amount: "%{amount} PiCoins"
         invalid_price: "Entrez un nombre entier de PiCoins, au-dessus de zéro."
@@ -3364,7 +3462,6 @@ fr:
         minimum_refusal: "Au moins %{amount} pour une %{rarity}."
         opening: "Avec ces ordres, l'enchère part à %{amount}, menée par un ordre d'achat."
         order_left: "L'ordre à %{amount} reste ouvert."
-        order_waiting: "Un ordre d'achat vous attend : %{amount} PiCoins"
         stamp_short: "Il vous manque %{amount} PiCoins pour le timbre."
         status: "Vous recevez %{amount} PiCoins"
         step: "Étape %{step} sur 2"
@@ -3400,21 +3497,17 @@ fr:
         no_order: "Aucun ordre"
         group: "%{card}, %{rarity}, saison %{season} : votre choix"
         choices:
-          order: "À L'ORDRE"
           auction: "ENCHÈRES"
           entrust: "CONFIER"
-        order_label: "À l'ordre, %{amount} PiCoins"
         entrust_label: "Confier, %{amount} PiCoins"
         auction_note: "ouvre le prix de départ et la durée sous cette ligne"
-        backed_note: "Une Rare ou plus se vend aux enchères, que les ordres d'achat soutiennent."
         start_label: "Prix de départ, %{card} %{rarity}"
         duration_label: "Durée, %{card} %{rarity}"
         dock:
           label: "Vos choix"
-          now: "VOUS RECEVEZ MAINTENANT"
           listed: "MIS EN VENTE"
           all: "TOUT CONFIER QUAND MÊME"
-          finality: "Une vente à un ordre est immédiate et ne peut pas être annulée. Si vous partez sans valider, ces cartes restent dans votre collection."
+          finality: "Une carte confiée ne vous est pas rendue et le timbre d'une enchère n'est pas remboursé. Si vous partez sans valider, ces cartes restent dans votre collection."
           validate:
             zero: "VALIDER MON CHOIX"
             one: "VALIDER MON CHOIX"
@@ -3427,11 +3520,6 @@ fr:
             close: "Fermer"
             text: "Toutes les cartes mises de côté sont confiées à la Confrérie maintenant, même si d'autres joueurs les veulent. Les cartes confiées ne vous sont pas rendues, et aucun choix du tableau n'est appliqué."
             title: "Tout confier quand même ?"
-        changed:
-          zero: "Aucune ligne n'a changé."
-          one: "1 ligne a changé : %{cards}. Rien n'a été vendu, mis en vente ni confié."
-          other: "%{count} lignes ont changé : %{cards}. Rien n'a été vendu, mis en vente ni confié."
-        served_none_left: "Cet ordre d'achat vient d'être servi, et aucun autre n'atteint cette carte. Vérifiez votre choix, puis validez de nouveau."
         to_fix:
           zero: "Aucun prix à corriger"
           one: "1 prix à corriger."
@@ -3439,14 +3527,6 @@ fr:
         stamps_short: "Il vous manque %{amount} PiCoins pour les timbres des enchères."
       strings:
         amount: "%{amount} PiCoins"
-        changed_to: "Votre choix passe à %{choice}."
-        choice_order: "À L'ORDRE"
-        choice_auction: "ENCHÈRES"
-        choice_entrust: "CONFIER"
-        sales:
-          zero: "Aucune vente à un ordre"
-          one: "1 vente à un ordre"
-          other: "%{count} ventes aux ordres"
         entrusted:
           zero: "Aucune carte confiée"
           one: "1 carte confiée"
@@ -3455,6 +3535,10 @@ fr:
           zero: "Aucune carte au prix de départ"
           one: "1 carte au prix de départ"
           other: "%{count} cartes au prix de départ"
+        over_slots:
+          zero: "Aucune enchère de trop"
+          one: "1 enchère de trop pour vos emplacements de vente : confiez-la ou libérez un emplacement."
+          other: "%{count} enchères de trop pour vos emplacements de vente : confiez-les ou libérez des emplacements."
         all_entrust: "TOUT CONFIER QUAND MÊME · %{amount}"
         status: "Vous recevez maintenant %{amount}."
   markets:
@@ -3485,6 +3569,7 @@ fr:
       search_label: "Rechercher un jeu"
       search_placeholder: "Rechercher un jeu"
       groups:
+        mine: "Vos cartes"
         season: "Saison"
       season_chip: "Saison %{number}"
       no_match: "Aucune annonce ne correspond à ces filtres."
@@ -3522,36 +3607,13 @@ fr:
           one: "%{number} annonce en cours."
           other: "%{number} annonces en cours."
         available: "DISPONIBLE"
-        committed:
-          zero: "Aucun PiCoin engagé dans vos offres"
-          one: "%{amount} engagé dans vos offres"
-          other: "%{amount} engagés dans vos offres"
         purse_label: "Vos PiCoins"
       exchange:
+        circulation: "en circulation"
         title: "LA BOURSE DE LA CONFRÉRIE"
-        window: "ce que coûte une carte, en PiCoins · 90 j"
         open: "VOIR LA BOURSE"
-        empty: "Les premiers cours paraissent au lendemain des premières ventes."
       mine:
-        label: "Votre activité sur le marché"
-        outbid:
-          zero: "offre dépassée"
-          one: "offre dépassée"
-          other: "offres dépassées"
-        leading:
-          zero: "enchère en tête"
-          one: "enchère en tête"
-          other: "enchères en tête"
-        selling:
-          zero: "vente en cours"
-          one: "vente en cours"
-          other: "ventes en cours"
-        with_offers:
-          zero: "aucune offre pour l'instant"
-          one: "dont %{number} avec une offre"
-          other: "dont %{number} avec une offre"
         raise: "RELEVER"
-        see: "VOIR"
     show:
       kicker: "Chantier"
       heading: "La Confrérie construit le marché"
@@ -3887,6 +3949,8 @@ fr:
           trading: "Négocie un échange"
           making_friends: "Se fait des amis"
     friend_row:
+      challenge: "Défier"
+      challenge_name: "Défier %{name}"
       collection: "Collection"
       collection_of: "Voir la collection de %{name}"
       see_profile_of: "Voir le profil de %{name}"
@@ -4139,11 +4203,11 @@ fr:
       dominant_position: "Gagner 10 duels"
       abuse_of_dominant_position: "Gagner 50 duels"
       de_facto_monopoly: "Gagner 100 duels"
-      valuation_error: "Gagner une manche avec une carte Commune contre une carte Légendaire"
-      merger_by_absorption: "Gagner un duel 10 à 0"
-      settled_at_the_margin: "Gagner un duel départagé à l'écart"
+      valuation_error: "Gagner un duel avec un deck de cartes Communes et Peu communes uniquement"
+      merger_by_absorption: "Gagner un duel sans qu'aucune de ses cartes ne sorte"
+      settled_at_the_margin: "Gagner un duel d'un point"
       client_base_diversification: "Affronter 5 amis différents"
-      certified_versatility: "Gagner une manche avec chacune des cinq caractéristiques"
+      certified_versatility: "Gagner un duel avec chacun des trois decks créés par le jeu"
       prospecting_targets_exceeded: "Finir une semaine en tête du classement des pionniers"
   invite_links:
     show:
@@ -4273,9 +4337,21 @@ fr:
         zero: "expire dans %{count} j"
         one: "expire dans %{count} j"
         other: "expire dans %{count} j"
+      duel_proposed:
+        zero: "duel proposé · expire dans %{count} j"
+        one: "duel proposé · expire dans %{count} j"
+        other: "duel proposé · expire dans %{count} j"
+      duel_your_turn: "duel · à vous de jouer"
+      duel_their_turn: "duel · au tour de %{name}"
     chip:
       yours: "À vous"
       theirs: "En attente"
+      duel_received: "Duel proposé"
+      duel_sent: "En attente"
+      in_duel: "En duel"
+      duelled:
+        won: "Gagné"
+        lost: "Perdu"
       concluded: "Conclu"
       closed: "Clos"
       editing: "En édition"
@@ -4285,6 +4361,8 @@ fr:
       declined: "refusé %{age}"
       cancelled: "annulé %{age}"
       expired: "expiré %{age}"
+      won: "remporté en duel %{age}"
+      lost: "perdu en duel %{age}"
     age:
       now: "à l'instant"
       minutes:
@@ -4301,6 +4379,7 @@ fr:
         other: "il y a %{count} j"
     board:
       heading: "Échange avec %{name}"
+      shown_heading_html: "<span>Échange avec</span> %{name}"
       expires_html: "Expire dans %{days}"
       days:
         zero: "%{count} j"
@@ -4310,6 +4389,15 @@ fr:
       theirs: "En attente de la réponse de %{name}."
       concluded: "Échange conclu."
       closed: "Échange clos."
+      winner_takes_html:
+        zero: "Le gagnant emporte les <b>%{count} cartes</b>."
+        one: "Le gagnant emporte <b>la carte</b>."
+        other: "Le gagnant emporte les <b>%{count} cartes</b>."
+      locked:
+        zero: "Les %{count} cartes sont bloquées jusqu'à la fin du duel. L'échange ne peut plus être modifié ni annulé."
+        one: "La carte est bloquée jusqu'à la fin du duel. L'échange ne peut plus être modifié ni annulé."
+        other: "Les %{count} cartes sont bloquées jusqu'à la fin du duel. L'échange ne peut plus être modifié ni annulé."
+      duelled: "Échange réglé en duel."
       editing: "Modifiez ce que vous donnez et ce que vous demandez, puis renvoyez."
       choose: "Choisissez les cartes de chaque côté."
       valid: "Valable 7 jours après l'envoi"
@@ -4322,6 +4410,13 @@ fr:
       friend_offered: "%{name} proposait"
       you_give: "Vous donnez"
       you_received: "Vous avez reçu"
+      friend_stake: "Mise de %{name}"
+      your_stake: "Votre mise"
+      you_won: "Vous avez gagné"
+      you_keep: "Vous gardez"
+      friend_keeps: "%{name} garde"
+      you_lost: "Vous avez perdu"
+      at_stake: "En jeu"
       for_friend_to_choose: "À choisir par %{name}"
       yours_to_choose: "À vous de choisir"
       already_owned: "Possédée ×%{count}"
@@ -4342,12 +4437,82 @@ fr:
       accept: "Accepter"
       counter: "Contre-proposer"
       decline: "Refuser"
+      duel: "Proposer un duel"
       cancel: "Annuler la proposition"
       send_counter: "Renvoyer la contre-proposition"
       undo: "Annuler les modifications"
       send: "Envoyer la proposition"
       abandon: "Abandonner"
       again: "Nouvel échange avec %{name}"
+    duel:
+      proposed_by: "Duel proposé par %{name}"
+      proposed_to: "Duel proposé à %{name}"
+      offer_html:
+        zero: "%{name} propose de jouer cet échange en duel au lieu de l'accepter. Chacun mise son côté de l'échange, le gagnant emporte les %{count} cartes."
+        one: "%{name} propose de jouer cet échange en duel au lieu de l'accepter. Chacun mise son côté de l'échange, le gagnant emporte la carte."
+        other: "%{name} propose de jouer cet échange en duel au lieu de l'accepter. Chacun mise son côté de l'échange, le gagnant emporte les %{count} cartes."
+      waiting_html: "En attente de la réponse de %{name}. S'il accepte, le duel différé commence et l'échange se règle à sa fin."
+      deferred:
+        zero: "Duel différé · %{count} jour par tour"
+        one: "Duel différé · %{count} jour par tour"
+        other: "Duel différé · %{count} jours par tour"
+      draw_rule: "Égalité : l'échange reste ouvert"
+      running: "Duel en cours contre %{name}"
+      your_turn: "À vous de jouer"
+      their_turn: "Au tour de %{name}"
+      left_html: "Il reste %{time} pour tirer"
+      play_left_html: "Encore %{time} pour jouer"
+      lanes_turn:
+        yours: 'Tour %{number} : à vous de jouer'
+        theirs: "Tour %{number} : au tour de %{name}"
+      hours_left:
+        zero: "%{count} h"
+        one: "%{count} h"
+        other: "%{count} h"
+      minutes_left:
+        zero: "%{count} min"
+        one: "%{count} min"
+        other: "%{count} min"
+      shot: "Tir %{number}"
+      lives: "PV : vous %{mine}, %{name} %{theirs}"
+      scores: 'Points : vous %{mine}, %{name} %{theirs}'
+      score_caption: Points
+      over: "Fin du duel"
+      verdict:
+        won: "Victoire"
+        lost: "Défaite"
+        unplayed: Non joué
+        draw: "Égalité"
+      against_html: "contre %{name}"
+      you: "Vous"
+      life_caption: "PV"
+      final_life_caption: "PV finaux"
+      pace_html: "Duel différé · %{days} par tour"
+      deck_fact_html: "Votre deck : %{deck}"
+      versus_mark: "VS"
+      final_lives: "PV finaux : vous %{mine}, %{name} %{theirs}"
+      final_scores: 'Points à la fin : vous %{mine}, %{name} %{theirs}'
+      final_score_caption: Points à la fin
+      draw_yours: "Le pari est annulé : personne ne perd de carte. L'offre de %{name} est de nouveau ouverte, à vous de répondre."
+      called_off: 'Le pari est annulé : personne ne perd de carte.'
+      draw_theirs: "Le pari est annulé : personne ne perd de carte. Votre offre attend de nouveau la réponse de %{name}."
+      settled:
+        won: "Vous remportez le pari : les cartes de %{name} rejoignent votre collection et vous gardez les vôtres."
+        lost: "%{name} remporte le pari : vos cartes rejoignent sa collection, et %{name} garde les siennes."
+      your_deck_html: "Vous jouerez avec votre deck %{deck}."
+      refuse_note: "Refuser le duel rend l'échange à %{name} : il peut toujours l'accepter, contre-proposer ou refuser."
+      withdraw_note: "L'offre de %{name} revient telle quelle : vous pourrez l'accepter, contre-proposer ou refuser."
+      sheet_title: "Proposer un duel à %{name}"
+      deck_sheet_title: "Accepter le duel de %{name}"
+      actions:
+        accept: "Accepter le duel"
+        refuse: "Refuser le duel"
+        withdraw: "Retirer le duel"
+        propose: "Proposer le duel"
+        change_deck: "Changer"
+        play: "Jouer"
+        board: "Voir le plateau du duel"
+        replay: "Revoir le duel"
     closed:
       settings: "RÉGLAGES"
     accepted:
@@ -4382,7 +4547,7 @@ fr:
       title: "Supprimer mon compte"
       close: "Fermer"
       market_html: "Votre solde de %{balance} PiCoins est détruit sans remboursement une fois vos annonces en cours retirées, vos offres libérées et vos ordres d'achat en cours retirés."
-      note: "Seront effacés définitivement : votre identifiant Steam, vos modes de connexion (et, chez Clerk, l'utilisateur qui détient votre adresse e-mail), les téléphones où vont vos notifications, votre nom, votre profil et son lien, l'heure de votre dernière visite, votre dernier export de données, les annonces que vous avez fermées, les notes de version que vous avez vues et votre dernière activité, votre collection, votre vitrine, vos paliers de sets, vos sets perso, vos decks, vos emplacements achetés, vos objectifs, vos succès, vos dos de carte débloqués et votre dos de carte actif, vos capsules, ouvertes ou non, vos scores de chance, vos bonus du jour et vos récompenses de la mission hebdo, vos amis, vos invitations, votre code ami, vos feedbacks, vos visites de profils, la dernière ouverture de chacun de vos échanges, les notifications que vous avez lues, vos réactions aux entrées du fil et vos entrées du fil d'activité : tirages, découvertes, reposts, achats annoncés dans le fil et tous les échanges qui vous nomment. Vos échanges en cours seront annulés."
+      note: "Seront effacés définitivement : votre identifiant Steam, vos modes de connexion (et, chez Clerk, l'utilisateur qui détient votre adresse e-mail), les téléphones où vont vos notifications, les pages que vous avez ouvertes, votre nom, votre profil et son lien, l'heure de votre dernière visite, votre dernier export de données, les annonces que vous avez fermées, les notes de version que vous avez vues et votre dernière activité, votre collection, votre vitrine, vos paliers de sets, vos sets perso, vos decks, vos emplacements achetés, vos objectifs, vos succès, vos dos de carte débloqués, votre dos de carte actif et votre thème de menu actif, vos capsules, ouvertes ou non, vos scores de chance, vos bonus du jour et vos récompenses de la mission hebdo, vos amis, vos invitations, votre code ami, vos jauges de seum, vos feedbacks, vos visites de profils, la dernière ouverture de chacun de vos échanges, les notifications que vous avez lues, vos réactions aux entrées du fil et vos entrées du fil d'activité : tirages, découvertes, reposts, achats annoncés dans le fil et tous les échanges qui vous nomment. Vos échanges en cours seront annulés."
       kept: "Restent, sans votre identifiant Steam ni votre nom : vos échanges passés, vos duels passés, vos premières découvertes, vos contributions à la mission hebdo, votre historique du marché (annonces, enchères, ordres d'achat et ventes à des ordres, cartes confiées, achats aux Archives, avis et mouvements de PiCoins, votre portefeuille vidé), les signalements, l'historique de modération, les signaux de comptes alternatifs, les versions des réglages du marché et les publications des graphes, et le journal des actions du jeu. Cette action est irréversible."
       word: "SUPPRIMER"
       label: "Tapez %{word} pour confirmer"
@@ -4903,86 +5068,48 @@ fr:
     new_tab: "(nouvel onglet)"
   decks:
     deleted: "Deck supprimé."
+    saved: "Deck enregistré."
+    game:
+      balanced: "Équilibré"
+      cults: "Défense"
+      stars: "Attaque"
     throttled: "Trop de changements en une minute. Réessayez dans un instant."
     editor:
       title: "Deck"
-      info:
-        open: "Détails"
-        page: "Fiche complète"
-        title: "Détails de la carte"
       name_label: "Nom du deck"
+      made_by_game: "Créé par le jeu"
       save: "Enregistrer"
-      slots: "Emplacements"
-      empty_slot: "Emplacement vide"
+      cancel: "Annuler"
+      add: "Ajouter"
+      remove: "Retirer"
+      drop_to_remove: "Lâchez ici pour la retirer du deck"
+      sheet: "Fiche du deck"
+      deck: "Le deck"
+      budget_html: "Coût %{figure}"
+      pages_label: "Pages de vos cartes"
+      spread:
+        heading: "Répartition"
+        attack: "Attaque"
+        defence: "Défense"
+        cost: "Coût"
+      places: "Places du deck"
       collection: "Toutes vos cartes"
-      legend:
-        heading: "Légende"
-        moves: "▲ ▼ Stat en hausse ou en baisse cette semaine"
-        bars: "Barres : rang parmi toutes les cartes, de 0 à 99"
-        stats:
-          popularity: "nombre d'avis sur Steam"
-          rating: "part d'avis positifs"
-          release: "date de sortie"
-          discovery: "rapidité de découverte par la communauté"
-          circulation: "nombre de joueurs qui la possèdent"
-      recommendations: "Recommandations"
-      no_match: "Aucune carte ne correspond."
-      search:
-        label: "Rechercher dans vos cartes"
-        placeholder: "Rechercher une carte…"
       empty_collection: "Aucune carte dans votre collection pour l'instant."
-      no_stats: "Stats lundi"
-      trump: "%{trump} · %{stat}"
-      coverage:
-        advantages: "Avantages"
-        drawbacks: "Il manque"
-        many: "Beaucoup de %{cards}"
-        lacking: "Manque de %{cards}"
-        qualifiers:
-          popularity:
-            high: "forte"
-            low: "faible"
-          rating:
-            high: "haute"
-            low: "basse"
-          release:
-            high: "récente"
-            low: "ancienne"
-          discovery:
-            high: "précoce"
-            low: "tardive"
-          circulation:
-            high: "forte"
-            low: "faible"
-        gap_label: "Manque de %{cards}, trier la collection"
-        no_advantage: "Aucun pour l'instant"
-        none: "Rien ne manque"
-        cards:
-          popularity:
-            high: "cartes populaires"
-            low: "cartes peu connues"
-          rating:
-            high: "cartes bien notées"
-            low: "cartes mal notées"
-          release:
-            high: "cartes récentes"
-            low: "cartes anciennes"
-          discovery:
-            high: "cartes découvertes tôt"
-            low: "cartes découvertes tard"
-          circulation:
-            high: "cartes répandues"
-            low: "cartes introuvables"
-      sort:
-        label: "Trier"
-        by_title: "Par titre"
-        prefix: "Tri :"
-      trump_filter:
-        label: "Atout"
-        all: "Toutes"
-      moves:
-        up: "%{stat} en hausse : %{to}, contre %{from} lundi dernier"
-        down: "%{stat} en baisse : %{to}, contre %{from} lundi dernier"
+      sort_prefix: "Tri"
+      sorts_label: "Trier la collection"
+      sort_attack_desc: "Attaque, forte d'abord"
+      sort_attack_asc: "Attaque, faible d'abord"
+      sort_defence_desc: "Défense, forte d'abord"
+      sort_defence_asc: "Défense, faible d'abord"
+      sort_cost_desc: "Coût, élevé d'abord"
+      sort_cost_asc: "Coût, faible d'abord"
+      filters:
+        fits: Dans le budget
+        stats: Valeurs
+        stats_title: Attaque, défense, coût
+        min: "%{stat}, minimum"
+        max: "%{stat}, maximum"
+        empty: Aucune carte ne correspond à ces filtres.
       delete: "Supprimer le deck"
       delete_dialog:
         text: "Les cartes restent dans votre collection."
@@ -4990,50 +5117,50 @@ fr:
         cancel: "Annuler"
         close: "Fermer"
       strings:
-        add: "Ajouter"
-        in_deck: "Dans le deck"
-        in_deck_suffix: ", dans le deck"
-        remove: Retirer
-        remove_slot: "Retirer %{card} du deck"
-        added: "%{card} ajoutée, %{count} sur 12"
-        removed: "%{card} retirée, %{count} sur 12"
-        count_hidden: "%{count} sur 12"
         delete_title: "Supprimer le deck « %{deck} » ?"
+        over_budget:
+          zero: "Hors budget."
+          one: "Hors budget : 1 point à retirer pour revenir à %{budget}."
+          other: "Hors budget : %{count} points à retirer pour revenir à %{budget}."
+        place_filled: "%{card}, coût %{cost}"
+        place_empty_required: "Place vide, à compléter"
+        place_empty_optional: "Place vide, facultative"
+        dock_card: "%{card} · coût %{cost} · %{outcome}"
+        dock_total: "coût %{total} sur %{budget}"
+        entry: "%{card}, %{season}, coût %{cost}"
+        replace_named: "Remplacer %{old} par %{card}, coût %{total} sur %{budget}"
+        too_expensive: "Trop cher"
+        game_in_deck: "Déjà dans le deck"
         full: "Le deck est complet."
-        same_game: "Ce jeu est déjà dans le deck."
-        save_failed: "Enregistrement impossible, réessayez."
-        save_state_failed: "Non enregistré"
-        save_state_saved: "Enregistré"
-        save_state_saving: "Enregistrement…"
-        sorted: "Collection triée : %{call}"
+        replaces: "%{card} remplace %{old}, coût %{total} sur %{budget}"
+        joins: "%{card} entre dans le deck, coût %{total} sur %{budget}"
+        leaves: "%{card} sort du deck, coût %{total} sur %{budget}"
+        cards:
+          zero: "%{count} carte · %{required} à %{places}"
+          one: "%{count} carte · %{required} à %{places}"
+          other: "%{count} cartes · %{required} à %{places}"
+        turn_one: "Tour 1 · budget %{budget}"
+        turn_pairs:
+          zero: "aucune paire sur %{all} ne se pose ensemble"
+          one: "%{count} paire sur %{all} se pose ensemble"
+          other: "%{count} paires sur %{all} se posent ensemble"
+        turn_trios:
+          zero: "aucun trio"
+          one: "%{count} trio"
+          other: "%{count} trios"
+        turn_alone:
+          zero: "aucune carte ne se pose que seule"
+          one: "%{count} carte ne se pose que seule"
+          other: "%{count} cartes ne se posent que seules"
+        leave_unsaved: "Quitter sans enregistrer ? Vos modifications seront perdues."
     holding:
       tag: "Dans un deck"
       names: "Dans : %{decks}"
       words: "dans un deck : %{decks}"
-      remove: "Retirer des decks"
-      remove_label: "Retirer %{card} des decks"
-    removal:
-      title:
-        zero: "Retirer %{card} des decks ?"
-        one: "Retirer %{card} de %{count} deck ?"
-        other: "Retirer %{card} de %{count} decks ?"
-      text: "Un deck complet redevient un brouillon."
-      confirm: "Retirer"
-      cancel: "Annuler"
-      close: "Fermer"
-      done: "%{card} n'est plus dans aucun deck."
-      throttled: "Trop de retraits en une minute. Réessayez dans un instant."
+      hole: "Laisse un trou dans : %{decks}"
+      hole_words: "laisse un trou dans : %{decks}"
   duel_stats:
-    heading: "Duel"
-    trump: "Atout"
-    dated: "Valeurs du %{date}"
     no_value: "Aucune valeur"
-    names:
-      popularity: "Popularité"
-      rating: "Note"
-      release: "Sortie"
-      discovery: "Découverte"
-      circulation: "Circulation"
     short:
       popularity: "Pop."
       rating: "Note"
@@ -5056,28 +5183,6 @@ fr:
       circulation:
         high: "La plus répandue"
         low: "La plus introuvable"
-    words:
-      popularity:
-        high: "Plus populaire que %{percent} des cartes"
-        low: "Plus confidentielle que %{percent} des cartes"
-      rating:
-        high: "Mieux notée que %{percent} des cartes"
-        low: "Moins bien notée que %{percent} des cartes"
-      release:
-        high: "Plus récente que %{percent} des cartes"
-        low: "Plus ancienne que %{percent} des cartes"
-      discovery:
-        high: "Découverte avant %{percent} des cartes"
-        low: "Découverte après %{percent} des cartes"
-      circulation:
-        high: "Plus répandue que %{percent} des cartes %{rarity}"
-        low: "Plus introuvable que %{percent} des cartes %{rarity}"
-    rarities:
-      common: "communes"
-      uncommon: "peu communes"
-      rare: "rares"
-      epic: "épiques"
-      legendary: "légendaires"
     values:
       popularity:
         zero: "%{number} avis"
@@ -5090,73 +5195,307 @@ fr:
         other: "%{number} joueurs"
   duels:
   duels:
-    alpha: "ALPHA"
-    alpha_warning: "Attention, ce mode est en alpha. Il peut contenir des bugs et des problèmes d'équilibrage. Vos parties sont analysées pour équilibrer les règles."
-    archetypes:
-      coverage: "couverture"
-      popularity: "popularité"
-      rating: "note"
-      release: "sortie"
-      discovery: "découverte"
-      circulation: "circulation"
-      two_stats: "deux stats"
-      trumps: "atouts"
-      random: "aléatoire"
-      other: "autre"
+    agenda:
+      answer: "RÉPONDRE"
+      cancel: "ANNULER"
+      challenged_by_html: "<b>%{name}</b> vous défie en duel."
+      deferred_challenged_html: "<b>%{name}</b> vous défie en duel différé."
+      deferred_move_html: "À vous de jouer contre <b>%{name}</b>."
+      deferred_score_html: "<b>%{name}</b> · %{own} – %{theirs}"
+      deferred_waiting_html: "En attente de <b>%{name}</b>."
+      time_left: "Il reste %{left}"
+      time_to_answer: "%{left} pour répondre"
+      in_progress: "Duel en cours contre %{name}"
+      open: "OUVRIR"
+      play: "JOUER"
+      resume: "REPRENDRE"
+      resume_spoken: "Reprendre le duel contre %{name}"
+      to_play:
+        zero: "À VOUS DE JOUER · %{count}"
+        one: "À VOUS DE JOUER · %{count}"
+        other: "À VOUS DE JOUER · %{count}"
+      waiting:
+        zero: "EN ATTENTE · %{count}"
+        one: "EN ATTENTE · %{count}"
+        other: "EN ATTENTE · %{count}"
+      waiting_until: "En attente de %{name} · jusqu'à %{time}"
+    beta: "BÊTA"
+    beta_warning: "Attention, ce mode est en bêta. Il peut contenir des bugs et des problèmes d'équilibrage. Vos parties sont analysées pour équilibrer les règles."
     feedback: "Envoyer un feedback"
+    lanes:
+      connection:
+        friend_lost: "Connexion de %{name} perdue…"
+        lost: Connexion perdue…
+      deferred:
+        back: RETOUR AUX DUELS
+        days_left: "reste %{days} j %{hours} h"
+        hours_left: "reste %{hours} h"
+        leave: "Vous serez prévenu quand %{name} aura joué. Vous pouvez quitter ce duel."
+        placed: Cartes posées.
+        play_before: "À jouer avant %{time}"
+        playing_until: "%{name} joue… jusqu'à %{time}"
+        tag: DIFFÉRÉ
+      details:
+        defence_at_start: "DEF au départ"
+        positive: "%{percent} % positives"
+        reviews:
+          one: "%{number} avis Steam"
+          other: "%{number} avis Steam"
+          zero: "%{number} avis Steam"
+        title: "Carte"
+      journal:
+        and: " et "
+        mine_none: "vous ne posez rien"
+        mine_placed: "vous posez %{cards}"
+        points: "+%{points}"
+        row: "Tour %{number} : %{mine}, %{mine_points} ; %{theirs}, %{theirs_points}."
+        theirs_none: "%{name} ne pose rien"
+        theirs_placed: "%{name} pose %{cards}"
+        title: "JOURNAL"
+        turn: "T%{number}"
+        you: "VOUS"
+      opponent:
+        region:
+          one: "%{name}, %{count} point"
+          other: "%{name}, %{count} points"
+          zero: "%{name}, %{count} point"
+        region_ready:
+          one: "%{name}, %{count} point, a posé ses cartes"
+          other: "%{name}, %{count} points, a posé ses cartes"
+          zero: "%{name}, %{count} point, a posé ses cartes"
+        deck_drawn: Deck tiré du catalogue
+        title: "Main de %{name}"
+      announcement:
+        dealt: "Tour %{number} : vous %{mine}, %{name} %{theirs}"
+        next: "tour %{number}, budget %{budget}"
+        out:
+          one: "%{cards} sort"
+          other: "%{cards} sortent"
+          zero: "%{cards} sort"
+        score: "score %{mine} à %{theirs}"
+        separator: " ; "
+      board:
+        turn_spoken: "Tour %{number} sur %{total}"
+        ready: PRÊT
+        title: "Duel contre %{name}"
+        turn: "Tour %{number} / %{total}"
+      lane:
+        card: "%{title}, ATQ %{attack}, DEF %{defence}"
+        card_worn: "%{title}, ATQ %{attack}, DEF %{left} sur %{full}"
+        full_mark: "PLEINE"
+        name: "%{lane} : vous %{mine}, %{name} %{theirs} ce tour"
+        places:
+          centre: Colonne centre
+          left: Colonne gauche
+          right: Colonne droite
+      player:
+        budget_spoken: "Budget %{spent} sur %{budget}"
+        region:
+          one: "Vous, %{count} point"
+          other: "Vous, %{count} points"
+          zero: "Vous, %{count} point"
+        budget: "BUDGET %{spent} / %{budget}"
+        card: "%{title}, ATQ %{attack}, DEF %{defence}, coût %{cost}"
+        card_laid: "%{title}, ATQ %{attack}, DEF %{defence}, posée ce tour, Entrée pour la reprendre"
+        empty_pile: "Pioche vide"
+        hand: "Votre main"
+        no_room: "Aucune carte ne peut être posée ce tour"
+        nothing: "Posez au moins une carte"
+        over_budget_mark: "hors budget"
+        pile: "PIOCHE %{number}"
+        pile_list: "Pioche"
+        ready: PRÊT
+        reveal: "RÉVÉLER"
+        sending: "Envoi…"
+        waiting: "Cartes posées, en attente de %{name}"
+      result:
+        absence:
+          loss: "Défaite : temps écoulé"
+          win: VICTOIRE PAR ABANDON
+        again: "REJOUER"
+        back: "RETOUR AUX DUELS"
+        busy: "Duel en cours"
+        decisive:
+          mine: "Tour %{number}, %{lane} : vous infligez %{points} avec %{cards}."
+          theirs: "Tour %{number}, %{lane} : %{name} inflige %{points} avec %{cards}."
+          title: "Le coup décisif"
+          title_both: "Les coups les plus forts"
+          where: "Tour %{number} · %{lane}"
+        deferred: "Duel différé · %{pace} · %{duration}"
+        head_to_head_spoken: "Vous %{mine} à %{theirs} %{name}"
+        lasted:
+          zero: "%{count} jour"
+          one: "%{count} jour"
+          other: "%{count} jours"
+        no_capsule: "Pas de capsule : adversaire retiré du jeu."
+        nothing: "Aucune carte"
+        on_points: "aux points : %{mine} – %{theirs}"
+        outcomes:
+          draw: "Égalité"
+          loss: "Défaite"
+          win: "Victoire"
+        pace:
+          zero: "%{count} jour par tour"
+          one: "%{count} jour par tour"
+          other: "%{count} jours par tour"
+        pot:
+          lost: "Mise perdue"
+          quantity: "× %{number}"
+          returned: "Mises rendues"
+          won: "POT GAGNÉ"
+        practice: "Entraînement : ne compte pour rien."
+        rematch: "REJOUER"
+        rematch_name: "Rejouer contre %{name}"
+        score_after: "%{mine} – %{theirs}"
+        spoken:
+          draw: "Égalité avec %{name}, %{mine} à %{theirs}"
+          loss: "Défaite contre %{name}, %{mine} à %{theirs}"
+          win: "Victoire contre %{name}, %{mine} à %{theirs}"
+        spoken_points:
+          draw: "Égalité avec %{name} aux points, %{mine} à %{theirs}"
+          loss: "Défaite contre %{name} aux points, %{mine} à %{theirs}"
+          win: "Victoire contre %{name} aux points, %{mine} à %{theirs}"
+        turn: "Tour %{number} : %{mine}, %{mine_points} ; %{theirs}, %{theirs_points} ; score %{mine_score} à %{theirs_score}."
+        turn_label: "Tour %{number}"
+        turns: "Les tours"
+        versus:
+          draw: "avec %{name}"
+          loss: "contre %{name}"
+          win: "contre %{name}"
+      score:
+        empty_turn: "Tour vide : encore un et vous perdez le duel."
+        over_budget:
+          one: "Budget dépassé : il reste %{n} point ce tour."
+          other: "Budget dépassé : il reste %{n} points ce tour."
+          zero: "Budget dépassé : il reste %{n} point ce tour."
+        send_failed: "Envoi impossible, réessayez."
+        three: "Trois cartes par tour : reprenez une carte posée."
+        you: "Vous"
+      seconds: "%{seconds} s"
+      seconds_left_spoken: "%{seconds} secondes"
+      seconds_spoken:
+        one: "%{count} seconde"
+        other: "%{count} secondes"
+        zero: "%{count} seconde"
+      spoken:
+        minus: "moins %{number}"
+        plus: "plus %{number}"
+      targets:
+        full: "%{lane}, pleine"
+        label: "Colonnes"
+        place: "Poser %{title}, %{lane} : vous %{mine}, %{name} %{theirs} ce tour, avant les cartes de %{name}"
     show:
       title: "Duels"
-    tutorial:
-      details: "Fonctionnement détaillé"
-      heading: "Comment fonctionne un duel"
-      steps:
-        stats:
-          title: "Chaque carte a ses stats"
-          text: "Chaque carte est mesurée sur %{number} stats : %{names}. Chaque stat est un centile de 0 à 100, la part des cartes que celle-ci bat. Une carte est forte quand une stat est très haute ou très basse : c'est son atout."
-        deck:
-          title: "Votre deck, votre main"
-          text: "Composez un deck de %{cards} cartes que vous possédez, puis défiez un ami. Les deux decks sont visibles. Seule votre main de %{hand} cartes reste cachée, et vous piochez une carte après chaque manche."
-        call:
-          title: "Annoncez une stat"
-          text: "À votre tour, choisissez une carte de votre main, une stat et un sens, le plus haut ou le plus bas. Votre carte se retourne, mais votre annonce reste cachée. Chaque stat ne s'annonce qu'une fois par duel : gardez vos atouts pour le bon moment."
-        answer:
-          title: "Répondez à l'aveugle !"
-          text: "Au tour de votre adversaire, devinez sa stat et son sens d'après sa carte, puis répondez avec la carte de votre main qui le battrait. Le meilleur centile gagne la manche. Après %{rounds} manches, le plus haut score gagne."
     challenge:
-      button: "Défier"
-      button_in_duel: "Défier en duel"
-      in_duel: "Duel en cours"
-      label: "Défier %{name}"
-      label_in_duel: "Défier %{name} en duel"
-    clock:
-      seconds: "%{seconds} s"
-      spoken: "%{seconds} secondes"
-      warning: "10 secondes"
-      you: "Vous"
-    connection:
-      own_lost: "Connexion perdue… %{seconds} s"
-      own_lost_spoken: "Votre connexion est perdue."
-      other_lost: "Connexion de %{name} perdue… %{seconds} s"
-      other_lost_spoken: "La connexion de %{name} est perdue. Ses coups seront joués automatiquement dans une minute."
+      card_stats: "ATQ %{attack} · DEF %{defence}"
+      button: "Défier un ami"
+      cancel: "Annuler le défi"
+      deferred:
+        days:
+          one: "1 jour par tour"
+          other: "%{count} jours par tour"
+          zero: "0 jour par tour"
+        days_label: "Temps par tour"
+        days_short:
+          one: "1 jour"
+          other: "%{count} jours"
+          zero: "0 jour"
+        no_friends: "Aucun de vos amis ne peut recevoir de défi."
+      deck_incomplete: "Deck incomplet"
+      deck_legend: "Votre deck"
+      deck_over_budget: "Deck hors budget"
+      friend_legend: "Ami"
+      invited: "%{name} vous a défié."
+      no_deck: "Il vous faut un deck d'au moins 8 cartes avec attaque et défense pour défier un ami."
+      mode:
+        deferred: "DIFFÉRÉ"
+        label: "Type de duel"
+        live: "EN DIRECT"
+      no_friends: "Aucun de vos amis ne peut recevoir un défi pour l'instant. Un ami doit avoir une page ouverte et ne pas être en duel."
+      online: "En ligne"
+      offline: "Hors ligne"
+      deferred_only: "En différé seulement"
+      seconds: "s"
+      received:
+        accept: "Accepter"
+        cards:
+          zero: "Les %{count} cartes de %{name}"
+          one: "La carte de %{name}"
+          other: "Les %{count} cartes de %{name}"
+        refuse: "Refuser"
+        text_html: "<b>%{name}</b> vous défie en duel. Répondez dans les 60 secondes."
+        deferred_text_html: "<b>%{name}</b> vous défie en duel différé. %{left} pour répondre."
+        seconds_remaining: "restantes"
+        days_remaining:
+          zero: "restant"
+          one: "restant"
+          other: "restants"
+        title: "Défi reçu"
+      send: "DÉFIER"
+      sent:
+        to_answer: "pour répondre"
+        accepted: "%{name} a accepté le défi."
+        join: "Rejoindre le duel"
+        not_accepted: "%{name} n'a pas accepté le défi."
+        lapsed: "%{name} n'a pas répondu à temps."
+        again: "Défier quelqu'un d'autre"
+      sheet_title: "Défier un ami"
+      waiting_html: "En attente de la réponse de <b>%{name}</b>…"
     decks:
       heading: "Mes decks"
       count: "%{count} / %{max}"
       heading_spoken: "Mes decks, %{count} sur %{max}"
       new: "Nouveau deck"
-      complete:
-        zero: ", %{count} carte"
-        one: ", %{count} carte"
-        other: ", %{count} cartes"
-      draft: ", brouillon, %{count} sur %{total}"
+      to_complete:
+        zero: "%{count} à compléter"
+        one: "%{count} à compléter"
+        other: "%{count} à compléter"
+      draft: ", à compléter, %{count} sur %{total}"
+      cost: "%{cost} / %{budget} crédits"
+      cost_spoken: ", %{cost} crédits sur %{budget}"
+      credits_html: "%{figure} crédits"
+      incomplete: "À compléter · %{count} / %{total}"
+      made_by_game: "Créé par le jeu"
+      over_budget: "Hors budget · %{cost} / %{budget}"
+      over_budget_spoken:
+        zero: ", hors budget, %{cost} crédits sur %{budget}"
+        one: ", hors budget, %{cost} crédits sur %{budget}, 1 point à retirer"
+        other: ", hors budget, %{cost} crédits sur %{budget}, %{count} points à retirer"
+      points_to_remove:
+        zero: "0 point à retirer"
+        one: "1 point à retirer"
+        other: "%{count} points à retirer"
+      no_deck: "Il faut 8 jeux différents avec des valeurs de duel, pour un coût de %{budget} au plus, afin de composer un deck."
+      stats:
+        defence: "Défense"
+      stats_spoken: ", défense %{defence}"
     history:
       heading: "Derniers duels"
+      spoken:
+        draw: "Égalité avec %{name}"
+        loss: "Défaite contre %{name}"
+        win: "Victoire contre %{name}"
+      spoken_forfeit_win: "Victoire contre %{name} par abandon"
+      outcomes:
+        win: "Victoire"
+        loss: "Défaite"
+        draw: "Égalité"
     record:
-      label: "Record de duels"
+      label: "Bilan des duels"
+      played:
+        zero: "duel joué"
+        one: "duel joué"
+        other: "duels joués"
+      won: "de victoires"
+      feats:
+        one_point_wins: "Victoires d'un point"
+        widest_margin: "Plus gros écart"
       kinds:
         wins: "Victoires"
         losses: "Défaites"
         draws: "Égalités"
       rate: "%{percent} % de victoires"
+      head_to_head: "Vous %{mine} – %{theirs} %{name}"
       line_html: "Duels : %{wins}, %{losses}, %{draws}"
       wins_html:
         zero: "%{figure} victoire"
@@ -5170,49 +5509,85 @@ fr:
         zero: "%{figure} égalité"
         one: "%{figure} égalité"
         other: "%{figure} égalités"
-    lobby:
-      deck: "Votre deck"
-      friend: "Ami"
-      challenge: "Défier"
-      accept: "Accepter"
-      resume: "Reprendre"
-      resume_label: "Reprendre le duel contre %{name}"
-      received_html: "%{name} vous défie en duel."
-      waiting_html: "En attente de la réponse de %{name}…"
-      in_progress_html: "Duel en cours contre %{name}."
-      practice: "S'entraîner contre le bot"
-      practice_hint: "Entraînement seulement : il ne compte pour rien."
+    practice:
+      button: "S'entraîner contre le bot"
+      no_deck: "Il vous faut un deck d'au moins 8 cartes avec attaque et défense pour vous entraîner."
+      start: "Lancer l'entraînement"
+    shooting:
+      quit: "Quitter"
+      bot: "Bot"
+      ending:
+        absence_loss: "Défaite : temps écoulé"
+        absence_win: "VICTOIRE PAR ABANDON"
+        ko: "K.-O. !"
+        life: "Plus de cartes, décidé aux PV"
+        own_riposte_ko: "K.-O. sur riposte"
+        removed: "Adversaire retiré du jeu"
+      exposed: "À découvert"
+      exposed_target: "le côté à découvert"
+      figure:
+        chance: "%{percent} %"
+        hit_word: "Touché"
+        loss: "%{name} −%{amount}"
+        miss_word: "Raté"
+        no_loss: "%{name} 0"
+      final_lives: "PV finaux : %{mine} – %{theirs}"
+      journal:
+        exposed_short: "PV"
+        pass: "%{name} passe"
+        shot: "%{name} : %{card} sur %{target}, %{percent} % : %{outcome}"
+      life: "%{life} PV"
+      outcome:
+        hit: "Touché ! −%{damage}"
+        hit_destroyed: "Touché, carte détruite"
+        miss: "Raté"
+        miss_riposte: "Raté · riposte −%{riposte}"
+      practice_counts_nothing: "Entraînement : ne compte pour rien."
+      practice_tag: "Entraînement"
+      result:
+        after_shot: "Après le tir"
+        best: "Plus beau coup"
+        chart_spoken: "Les PV au fil des tirs : vous de %{mine_start} à %{mine_end}, %{name} de %{theirs_start} à %{theirs_end}."
+        final_lives: "PV finaux"
+        kicker: "Fin du duel"
+        legend:
+          mine: "Vos PV"
+          theirs: "PV de %{name}"
+        lives_after: "PV après le tir : vous %{mine}, %{name} %{theirs}."
+        replay: "REJOUER"
+        riposte: "riposte"
+        shooter: "Tireur"
+        start: "Départ"
+        target: "cible"
+        tally:
+          average_chance: "Chance moyenne"
+          damage: "PV retirés"
+          heading: "Le duel en chiffres"
+          hits: "Touchés"
+          hits_share: "%{percent} % des tirs"
+          hits_value: "%{hits} / %{shots}"
+          per_shot: "par tir"
+          riposte:
+            zero: "aucun en riposte"
+            one: "dont %{count} en riposte"
+            other: "dont %{count} en riposte"
+          spoken: "%{label} : vous %{mine}, %{name} %{theirs}"
+        thread:
+          zero: "Le fil du duel · %{count} tir"
+          one: "Le fil du duel · %{count} tir"
+          other: "Le fil du duel · %{count} tirs"
+      you: "Vous"
     online:
-      add_friends: "Ajouter des amis"
+      challenge: "DÉFIER"
+      challenge_spoken: "Défier %{name}"
       heading: "En ligne · %{count}"
-      no_friends: "Ajoutez des amis pour les défier."
       none: "Aucun ami en ligne pour l'instant."
     play:
       title: "Duel"
-    received:
-      cancelled: "%{name} a annulé son défi."
-      lapsed: "Le défi de %{name} a expiré."
-      refuse: "Refuser"
-      refused: "Défi refusé."
-    sheet:
-      cancel: "Annuler"
-      deck_cards: "%{count} / %{total}"
-      gone: "%{name} n'est plus disponible."
-      in_duel: "%{name}, duel en cours"
-      no_deck: "Il vous faut un deck complet de 12 cartes pour défier."
-      open: "Défier un ami"
-      outcome:
-        accepted: "%{name} a accepté."
-        lapsed: "%{name} n'a pas répondu."
-        no_deck: "%{name} n'a pas de deck complet."
-        refused: "%{name} a décliné."
-      title: "Défier un ami"
     board:
       forfeit:
-        button: "Abandonner le duel"
         by_them: "%{name} a abandonné le duel."
         by_you: "Vous avez abandonné le duel."
-        confirm: "Abandonner ce duel ? Votre adversaire le remporte."
       see_rounds: "Voir les manches"
       verdict:
         draw: "ÉGALITÉ"
@@ -5220,73 +5595,51 @@ fr:
         win: "VICTOIRE !"
       versus_html: "contre %{name}"
       round: "Manche %{number} / 10"
-      select: "Sélectionner"
-      round_spoken: "Manche %{number} sur 10"
-      score_spoken: "%{score} à %{other_score}"
-      margin: "écart"
-      margin_spoken:
-        plus: "plus %{points}"
-        minus: "moins %{points}"
-        even: "%{points}"
-      turn:
-        call: "À vous d'annoncer"
-        answer: "À vous de répondre"
-        their_call_html: "%{name} annonce…"
-        their_answer_html: "%{name} répond…"
-      call: "Annoncer"
-      sending: "Envoi…"
-      answer: "Répondre avec cette carte"
-      bot_archetype: "Le bot joue un deck %{archetype}"
-      hidden_call: "Annonce cachée"
-      called_status: "%{name} a annoncé. Sa carte : %{card}."
+      capsule:
+        granted: "CAPSULE DE DUEL GAGNÉE"
+        already_won_today: "Capsule de duel déjà gagnée aujourd'hui."
       card_name: "%{title}, %{year}"
-      table: "Table"
-      previous: "Manche précédente"
-      next_round: "Manche suivante"
-      their_deck: "Son deck"
-      slot:
-        call: "Annonce"
-        answer: "Réponse"
-      stage:
-        in_hand: "En main"
-        played: "Jouée"
-        to_play: "À jouer"
-      hint:
-        call: "Choisissez une carte, puis appuyez sur le côté de la stat que vous annoncez. Votre adversaire ne verra pas la stat."
-        answer: "Jouez une carte de votre main. Vous ne savez pas sur quelle stat elle sera jugée."
-      my_deck: "Votre deck"
-      played: "Joué"
-      next: "Suivante"
-      stat_called: "%{label}, déjà annoncée"
-      stat_label: "%{name}, %{words}, %{value}"
       directions_lowercase: true
       outcome:
         won: "Gagnée"
         lost: "Perdue"
         drawn: "Nulle"
-      reveal:
-        won: "Manche %{number} gagnée : %{card}, %{value}, contre %{other_card}, %{other_value}, %{direction}. %{score} à %{other_score}."
-        lost: "Manche %{number} perdue : %{card}, %{value}, contre %{other_card}, %{other_value}, %{direction}. %{score} à %{other_score}."
-        drawn: "Manche %{number} nulle : %{card}, %{value}, contre %{other_card}, %{other_value}, %{direction}. %{score} à %{other_score}."
       round_line: "Manche %{number}, %{name} annonce %{direction} : %{card}, contre %{other_card}. %{outcome}."
       decided_on_value: "départagée à la valeur exacte"
       automatic: "Coup joué automatiquement"
-      result:
-        win_html: "Victoire contre %{name} · %{score} – %{other_score}"
-        loss_html: "Défaite contre %{name} · %{score} – %{other_score}"
-        draw_html: "Égalité avec %{name} · %{score} – %{other_score}"
       result_spoken:
         win: "Victoire contre %{name}, %{score} à %{other_score}"
         loss: "Défaite contre %{name}, %{score} à %{other_score}"
         draw: "Égalité avec %{name}, %{score} à %{other_score}"
       result_margin: ", départagée à l'écart de %{margin} points de centile"
       decided_on_margin: "Départagé à l'écart : %{margin} points de centile"
-      rematch: "Rejouer"
-      rematch_name: "Rejouer contre %{name}"
-      rematch_offline: "%{name} n'est plus en ligne."
-      rematch_in_duel: "Duel en cours"
       ended: "Ce défi est terminé."
-    throttled: "Trop de coups en une minute. Réessayez dans un instant."
+    tutorial:
+      back: RETOUR
+      button: COMMENT JOUER
+      done: J'AI COMPRIS
+      next: CONTINUER
+      step: "Étape %{number} sur %{total}"
+      steps:
+        stats:
+          caption: "Chaque carte possède ses propres statistiques."
+          title: "Les cartes"
+        deck:
+          caption: "Composez un deck de %{min} à %{max} cartes avec un coût total limité à %{deck_budget}."
+          title: "Votre deck"
+        place:
+          caption: "À chaque tour, posez des cartes sur les colonnes sans dépasser le budget du tour."
+          title: "Jouer"
+        reveal:
+          caption: "Les cartes sont dévoilées, et l'attaque qui dépasse la défense marque des points."
+          title: "Le combat"
+        wear:
+          caption: "Une carte qui défend perd de la DEF et quitte le plateau à 0."
+          title: "L'usure"
+        win:
+          caption: "Après %{turns} tours, le joueur qui a le plus de points gagne."
+          title: "Gagner"
+    without_clock: "Pour jouer sans chrono : le duel différé ou l'entraînement contre le bot."
   exchanges:
     tabs:
       label: "Commerce"
@@ -5361,10 +5714,10 @@ fr:
     copies_reserved: "%{copies}, dont %{reserved}"
     reserved:
       and: " et "
-      in_deck:
-        zero: "%{count} dans un deck"
-        one: "%{count} dans un deck"
-        other: "%{count} dans des decks"
+      at_stake:
+        zero: "%{count} en jeu"
+        one: "%{count} en jeu"
+        other: "%{count} en jeu"
       on_sale:
         zero: "%{count} en vente"
         one: "%{count} en vente"
@@ -5409,8 +5762,13 @@ fr:
       public_page: "Voir la page publique"
   cards:
     face:
+      attack: "ATQ"
+      cost: "Coût"
+      defence: "DEF"
       image_missing: "Image indisponible"
       loading: "Chargement"
+      no_duel_values: "—"
+      worn_defence: "DEF %{left} sur %{full}"
     show:
       invitation: "Ouvrez des capsules, complétez des sets, échangez avec vos amis."
       pitch_title: "Vos jeux Steam, en cartes à collectionner."
@@ -5478,6 +5836,7 @@ fr:
   rate_limit:
     throttled: "Trop de tentatives de connexion. Réessayez dans une minute."
     reading_throttled: "Trop de pages consultées en une minute. Réessayez dans un instant."
+    writes_throttled: "Trop de modifications en une minute. Réessayez dans un instant."
   # Number formats (number_with_delimiter, number_with_precision,
   # number_to_percentage). Defined here so test and production render the
   # same (production falls back to en). The delimiter is a no-break space
@@ -5493,6 +5852,53 @@ fr:
       format:
         delimiter: ""
         format: "%n\u00A0%"
+  datetime:
+    distance_in_words:
+      half_a_minute: "une demi-minute"
+      less_than_x_seconds:
+        zero: "moins d'une seconde"
+        one: "moins d'une seconde"
+        other: "moins de %{count} secondes"
+      x_seconds:
+        zero: "%{count} seconde"
+        one: "%{count} seconde"
+        other: "%{count} secondes"
+      less_than_x_minutes:
+        zero: "moins d'une minute"
+        one: "moins d'une minute"
+        other: "moins de %{count} minutes"
+      x_minutes:
+        zero: "%{count} minute"
+        one: "%{count} minute"
+        other: "%{count} minutes"
+      about_x_hours:
+        zero: "environ %{count} heure"
+        one: "environ %{count} heure"
+        other: "environ %{count} heures"
+      x_days:
+        zero: "%{count} jour"
+        one: "%{count} jour"
+        other: "%{count} jours"
+      about_x_months:
+        zero: "environ %{count} mois"
+        one: "environ %{count} mois"
+        other: "environ %{count} mois"
+      x_months:
+        zero: "%{count} mois"
+        one: "%{count} mois"
+        other: "%{count} mois"
+      about_x_years:
+        zero: "environ %{count} an"
+        one: "environ %{count} an"
+        other: "environ %{count} ans"
+      over_x_years:
+        zero: "plus de %{count} an"
+        one: "plus de %{count} an"
+        other: "plus de %{count} ans"
+      almost_x_years:
+        zero: "presque %{count} an"
+        one: "presque %{count} an"
+        other: "presque %{count} ans"
   date:
     formats:
       chart_day: "%-d %b"
@@ -5517,6 +5923,9 @@ fr:
         other_season: "appartient à une autre saison"
   errors:
     accounts:
+      changes_unavailable: "GitHub n'a donné aucun changement pour cette version."
+      writing_unavailable: "Claude n'a pas pu répondre. Réessayez dans un instant."
+      invalid_time: "Cette heure n'a pas pu être lue."
       invalid_feedback: "Écrivez votre feedback en 1000 caractères au plus."
       unknown_feature: "Cette fonctionnalité n'est pas ouverte aux feedbacks."
       incomplete_release_note: "Une note prête a besoin de son titre et de son texte dans les deux langues."
@@ -5533,6 +5942,8 @@ fr:
       credit_donor_already_listed: "Ce donateur est déjà sur la page des crédits."
       credit_donor_not_found: "Ce donateur est introuvable."
       invalid_push_device: "Cet appareil n'a pas pu être inscrit aux notifications. Réessayez."
+      invalid_sign_in_ticket: "Ce lien de connexion n'est pas valide. Reconnectez-vous."
+      sign_in_ticket_spent: "Ce lien de connexion a déjà servi. Reconnectez-vous."
       player_required: "Connectez-vous avec un compte actif pour faire cela."
       export_too_soon: "Un export toutes les 5 minutes au plus. Réessayez dans quelques minutes."
       no_longer_idle: "Ce joueur n'est plus inactif : son compte n'est pas supprimé."
@@ -5568,6 +5979,10 @@ fr:
       reason_too_long: "La raison d'un bannissement tient en 500 caractères au plus, officier."
       invalid_role: "Ce rôle n'existe pas : player, moderator ou administrator."
     catalog:
+      card_not_found: "Cette carte n'est pas au registre, officier."
+      invalid_image_url: "Cette adresse de couverture n'est pas une adresse web sécurisée, officier : la carte garde sa couverture."
+      empty_batch: "Le lot en attente ne contient encore aucune carte, officier. Lance d'abord un import."
+      stale_batch: "Ce lot n'est plus celui de la prochaine saison, officier. Recharge la page et regarde à nouveau."
       missing_text: "Les scribes ont besoin du titre de la carte dans chaque langue de la Confrérie avant de l'inscrire au registre."
       invalid_card: "Les scribes ne peuvent pas inscrire cette carte au registre : ses particularités sont incomplètes ou en désordre."
       no_draft: "Il n'y a aucune saison en brouillon à publier, officier."
@@ -5596,14 +6011,33 @@ fr:
       invalid_share_image: "L'image d'aperçu de cette carte n'est pas un PNG de carte, dans une des langues de la Confrérie."
       stale_render: "Cette carte a changé pendant que son image d'aperçu était dessinée : cette image n'a pas été gardée."
     game:
+      already_granted: "Cette récompense a déjà été accordée."
+      already_published: "Le verdict de la semaine est déjà tombé."
+      already_unlocked: "Tout le monde possède déjà ce dos de carte."
+      goal_not_reached: "La Confrérie n'a pas atteint l'objectif de la semaine."
+      invalid_keys: "Ces notifications n'ont pas pu être marquées comme lues."
+      lead_not_voidable: "Cette enchère en tête ne peut plus être annulée."
+      library_sync_off: "Activez d'abord la synchronisation de votre bibliothèque Steam."
+      listing_not_withdrawable: "Cette vente ne peut plus être retirée."
+      market_pending: "Le marché n'est pas encore ouvert : il n'y a rien à abandonner."
+      not_contributor: "Vous n'avez pas participé à l'objectif de la semaine."
+      not_deferred: "Ce duel n'attend aucun tour."
+      not_open_version_one: "Ce duel n'est pas un duel ouvert des premières règles."
+      not_open_version_two: "Ce duel n'est pas un duel de tir encore ouvert."
+      not_reached: "Vous n'avez pas encore atteint ce succès."
+      nothing_to_forfeit: "Ce compte ne détient aucun PiCoin à abandonner."
+      order_not_due: "Cet ordre n'a pas encore expiré."
+      order_not_withdrawable: "Cet ordre ne peut plus être retiré."
+      player_not_deleted: "Ce joueur n'a pas supprimé son compte."
+      steam_identity_required: "Liez d'abord votre compte Steam."
       unknown_chart: "Ce graphe n'existe pas."
       achievement_already_claimed: "Vous avez déjà récupéré cette récompense."
       achievement_not_earned: "Vous n'avez pas obtenu ce succès."
       unknown_achievement: "Ce succès n'existe pas."
       unknown_reaction: "Cette réaction n'existe pas."
-      unknown_reason: "Les stats de duel ne connaissent pas ce motif de calcul."
       already_announced: "La réorganisation des services est déjà annoncée."
       already_awarded: "Le Comité de direction de cette saison est déjà nommé."
+      already_named: "Le premier pionnier de cette semaine est déjà désigné."
       entry_not_found: "Cette entrée du fil est introuvable."
       player_required: "Connectez-vous avec un compte actif pour faire cela."
       invalid_time: "L'heure envoyée n'a pas pu être lue. Rechargez la page."
@@ -5629,6 +6063,7 @@ fr:
       trade_not_found: "Cet échange est introuvable."
       not_allowed: "Ce n'est pas à vous d'agir dans cet échange."
       trade_not_open: "Cet échange est déjà clos."
+      trade_not_stranded: "Cet échange n'est pas resté bloqué par un duel."
       trade_expired: "Cet échange a expiré : ses 7 jours sont écoulés."
       requested_cards_unavailable: "Exemplaires insuffisants : une carte demandée n'est plus disponible. Rien n'a bougé."
       request_exceeds_holdings: "Votre ami ne possède pas autant d'exemplaires d'une carte que vous demandez."
@@ -5642,30 +6077,42 @@ fr:
       unknown_player: "Ce lien d'invitation n'est pas valide."
       already_friends: "Vous êtes déjà amis."
       not_a_friend: "Ce joueur ne fait pas partie de vos amis."
+      invalid_days: "Un duel différé laisse 1, 2 ou 3 jours par tour."
       friend_busy: "Cet ami est déjà en duel ou a déjà un défi en attente."
-      friend_unavailable: "Cet ami n'est pas en ligne pour l'instant."
-      deck_not_ready: "Un brouillon ne peut pas jouer : il lui faut 12 cartes."
+      friend_removed: "Ce joueur a quitté le jeu."
+      friend_unreachable: "Cet ami ne peut pas recevoir de défi pour l'instant."
+      already_in_duel: "Vous avez déjà un duel ou un défi en attente."
+      challenge_over: "Ce défi est terminé."
+      stake_unavailable: "Cette mise n'est pas disponible pour l'instant."
+      in_duel: "Cet échange attend un duel. Il se rouvre si le duel ne commence pas."
+      open_request: "Les deux côtés d'un échange doivent contenir des cartes pour le jouer en duel."
+      duel_played: "Cet échange a déjà été joué en duel : il ne peut plus l'être une seconde fois."
       not_your_move: "Ce coup ne vous revient plus."
       not_due: "Ce coup a encore du temps."
-      stat_already_called: "Vous avez déjà annoncé cette caractéristique."
-      card_not_in_hand: "Cette carte n'est pas dans votre main."
-      duel_in_progress: "Vous avez déjà un duel en cours."
+      card_not_in_hand: "Cette carte n'est pas en jeu."
+      turn_over: "Ce tour est terminé."
+      no_card: "Vous avez encore de la place pour une carte."
+      too_many_cards: "Trois cartes par tour."
+      lane_full: "Cette colonne est pleine."
+      over_turn_budget: "Ces cartes dépassent le budget de ce tour."
       own_duels_closed: "Vos duels sont fermés tant que votre profil est privé."
       friend_duels_closed: "Duels fermés tant que ce profil est privé."
+      deck_incomplete: "Il vous faut un deck d'au moins 8 cartes avec attaque et défense."
+      deck_over_budget: "Ce deck dépasse le budget de %{budget}."
+      duel_over: "Ce duel est terminé."
+      superseded: "Ce duel a été joué avec des règles qui ne s'appliquent plus."
       duel_not_found: "Ce duel est introuvable."
-      invalid_move: "Ce coup n'a pas pu être lu. Rechargez la page."
       already_sent: "Invitation déjà envoyée."
       not_found: "Cette invitation n'existe plus."
       card_not_owned: "Vous ne possédez pas cette carte."
       too_many_decks: "Cinq decks au plus : supprimez-en un pour en créer un autre."
       deck_name_required: "Donnez un nom au deck."
       deck_name_too_long: "24 caractères au plus."
-      deck_name_taken: "Vous avez déjà un deck de ce nom."
       deck_not_found: "Ce deck est introuvable."
-      not_yet_ranked: "Cette carte aura ses stats lundi."
-      deck_full: "Le deck est complet."
+      not_yet_ranked: "Cette carte n'a pas encore de valeurs de duel."
       game_already_in_deck: "Ce jeu est déjà dans le deck."
-      no_free_copy: "Toutes vos copies de cette carte sont réservées."
+      over_budget: "Trop cher pour le budget de %{budget}."
+      place_not_found: "Cette place n'existe pas."
       already_reposted: "Vous avez déjà reposté cette carte aujourd'hui. Réessayez demain."
       repost_limit_reached: "Vous avez beaucoup reposté depuis une heure. Réessayez plus tard."
       card_already_showcased: "Cette carte est déjà dans votre vitrine."
@@ -5692,7 +6139,9 @@ fr:
       not_staff: "Seule l'équipe peut porter un titre d'équipe."
       unknown_title: "Ce titre n'existe pas."
       back_locked: "Ce dos de carte est encore verrouillé."
+      theme_locked: "Ce thème de menu est encore verrouillé."
       avatar_locked: "Cet avatar est encore verrouillé."
+      supporter_required: "Les avatars animés sont réservés aux joueurs VIP."
       unknown_avatar: "Cet avatar n'existe pas."
       unknown_link: "Ce lien n'existe pas."
       profile_not_found: "Ce profil est introuvable."
@@ -5705,6 +6154,7 @@ fr:
       unknown_tab: "Cet onglet n'existe pas."
       unknown_back: "Ce dos de carte n'existe pas."
       unknown_season: "Vous n'avez pas obtenu ce dos de carte pendant cette saison."
+      unknown_theme: "Ce thème de menu n'existe pas."
       showcase_edge: "Cette carte ne peut pas aller plus loin."
       unknown_direction: "Direction inconnue."
       position_out_of_range: "La vitrine n'a pas cette place."
@@ -5729,9 +6179,9 @@ fr:
       market_busy: "Les Archives sont occupées pour le moment. Réessayez dans un instant."
       market_closed: "Le marché est suspendu pour le moment."
       copy_not_free: "Cette carte n'est plus disponible."
-      best_order_changed: "Cet ordre d'achat vient d'être servi. Vérifiez le nouveau meilleur ordre, puis validez de nouveau."
+      rarity_not_sold: "Le marché vend les cartes Rares et plus. Confiez cette carte ou échangez-la avec un ami."
+      sale_slots_full: "Tous vos emplacements de vente sont pris : une vente terminée, annulée ou retirée en libère un."
       archive_cap_reached: "Vous avez fait vos %{cap} achats de la semaine aux Archives. Prochain achat le %{date}."
-      direct_sale_not_for_rarity: "Une Rare ou plus se vend aux enchères, que les ordres d'achat soutiennent."
       invalid_duration: "Choisissez l'une des durées proposées."
       invalid_price: "Entrez un nombre entier de PiCoins, au-dessus de zéro."
       stamp_not_covered: "Il vous manque %{amount} PiCoins pour le timbre."
@@ -5746,13 +6196,15 @@ fr:
       no_rarity: "Une de ces cartes n'a pas encore de rareté : la Confrérie ne peut pas l'estimer."
       not_enough_copies: "Vous n'avez pas autant d'exemplaires libres d'une de ces cartes."
       nothing_fits: "Aucune carte ne tient dans votre plafond du jour. Il se renouvelle à 00:00 UTC."
-      invalid_choices: "Certains choix sont à corriger. Rien n'a été vendu, mis en vente ni confié."
+      invalid_choices: "Certains choix sont à corriger. Rien n'a été mis en vente ni confié."
       invalid_choice: "Ce choix n'existe pas."
       not_in_shop: "Cette carte n'est plus vendue aux Archives."
       out_of_stock: "Cette carte n'est plus disponible."
       invalid_purchase_token: "Cet achat n'a pas pu être lu. Rechargez la page."
       already_bought: "Vous avez déjà acheté cette carte aux Archives cette semaine. Elle pourra être rachetée dès lundi."
     steam:
+      library_private: "Cette bibliothèque Steam est privée."
+      steam_unavailable: "Steam ne répond pas. Réessayez dans un instant."
       invalid_claimed_id: "La réponse de Steam n'a pas été reconnue. Connectez-vous à nouveau."
       sign_in_failed: "La connexion n'a pas abouti. Réessayez."
       run_in_progress: "Un import est déjà en cours, officier. Laisse-le finir, ou attends qu'il s'interrompe, avant d'en lancer un autre."
@@ -5768,3 +6220,10 @@ fr:
       stale_batch: "La saison sur laquelle cette passe a commencé a été publiée depuis, officier. Ses cartes en réserve sont jetées : lance un nouvel import."
       not_completed: "Seule une passe d'import terminée ou promue peut être recalculée, officier."
       already_published: "Les cartes de cette passe sont déjà publiées dans une saison, officier. Lance un nouvel import pour remplir le prochain brouillon."
+  welcomes:
+    seen:
+      throttled: "Trop de tentatives en une minute. Réessayez dans un instant."
+  local_time:
+    clock: "%{hour}h%{minute}"
+    with_day: "%{day} à %{clock}"
+    with_weekday: "%{day} à %{clock}"

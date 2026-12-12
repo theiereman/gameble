@@ -1,0 +1,74 @@
+/* ---- A card in a duel: the footer lines go to the art, and each duel value takes a lower corner, its name over a
+   large figure, in the colour the deck's spread gives it. ---- */
+
+:where(.duel-log__card, .deck-face, .duel-face) .card.card--grid {
+  --card-art-height: round(
+    down,
+    calc(var(--card-height) - var(--card-inset) - var(--card-gap) - var(--card-band-height)),
+    2px
+  );
+}
+
+:is(.duel-log__card, .deck-face, .duel-face) .card__line {
+  display: none;
+}
+
+:is(.duel-log__card, .deck-face, .duel-face) .card__duel {
+  padding-top: var(--space-8);
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    rgb(0 0 0 / 0.08) 15%,
+    rgb(0 0 0 / 0.22) 30%,
+    rgb(0 0 0 / 0.42) 45%,
+    rgb(0 0 0 / 0.62) 60%,
+    rgb(0 0 0 / 0.78) 75%,
+    rgb(0 0 0 / 0.9)
+  );
+}
+
+:is(.duel-log__card, .deck-face, .duel-face) .card__duel-value {
+  --value-colour: var(--color-alert);
+
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  color: var(--value-colour);
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.9);
+}
+
+:is(.duel-log__card, .deck-face, .duel-face) .card__duel-value--defence {
+  --value-colour: var(--color-accent);
+
+  align-items: flex-end;
+}
+
+:is(.duel-log__card, .deck-face, .duel-face) .card__duel-value--worn {
+  --value-colour: var(--color-alert);
+}
+
+.card__duel-worn {
+  margin-right: var(--space-1);
+}
+
+:is(.duel-log__card, .deck-face, .duel-face) .card__duel-label {
+  font-size: 0.5rem;
+}
+
+:is(.duel-log__card, .deck-face, .duel-face) .card__duel-number {
+  font: 400 clamp(1.25rem, calc(var(--card-width) * 0.3), 2.25rem) / 0.9 var(--font-family-vt323);
+}
+
+/* A card's cost, on its top-right corner, passing it by 8px to the right and 12px upwards. */
+.card__cost {
+  position: absolute;
+  top: -12px;
+  right: -8px;
+  z-index: 3;
+  padding: 2px 6px;
+  background: var(--color-gold);
+  box-shadow: 0 0 0 2px var(--color-outline);
+  color: var(--color-on-gold);
+  font: var(--font-body-small);
+  line-height: 1.2;
+}

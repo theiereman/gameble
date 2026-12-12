@@ -249,3 +249,7 @@
 .market-rows__list:not(:has(> *)) {
   display: none;
 }
+
+.market-rows__count {
+  color: var(--color-text-max);
+}

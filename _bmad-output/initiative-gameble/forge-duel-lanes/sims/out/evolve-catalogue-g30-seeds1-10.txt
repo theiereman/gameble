@@ -1,0 +1,422 @@
+##### catalogue SEED=1
+gen 5 (27 s) best 0.706  10/1 6/5 10/1 6/5 9/2 6/5 10/2 7/5  ATQ 64 DEF 26
+gen 10 (55 s) best 0.615  6/5 7/4 6/5 7/4 6/5 6/5 7/5 8/4  ATQ 53 DEF 37
+gen 15 (85 s) best 0.660  6/5 6/5 10/1 7/4 6/5 6/5 7/5 8/4  ATQ 56 DEF 34
+gen 20 (116 s) best 0.749  7/4 7/4 10/2 6/5 6/5 6/5 8/3 8/4  ATQ 58 DEF 32
+gen 25 (150 s) best 0.715  6/5 6/5 10/2 7/4 7/4 6/5 7/4 8/4  ATQ 57 DEF 33
+gen 30 (183 s) best 0.699  6/5 6/5 10/2 7/4 6/5 6/5 7/4 8/4  ATQ 56 DEF 34
+
+rules budget 90 energy 22,22,23,23 life 40 defMul 2 maxSame 0 shuffle true
+field of 17 decks, 300 duels a pair, players: reader; KO 40 %, 3.68 turns
+
+everybody builds from 12450 cards, 50 pairs, 1225 of ATQ 10
+deck        share  vs meta  mean   worst  cards (queue order)
+canons       32 %   50.0   57.9    24   10/1 10/1 10/1 10/1 10/1 10/1 10/2 10/2   ATQ 80 DEF 10   costs 11 11 11 11 11 11 12 12
+gen5         23 %   50.0   44.7    26   10/1 6/5 10/1 6/5 9/2 6/5 10/2 7/5   ATQ 64 DEF 26   costs 11 11 11 11 11 11 12 12
+top8         20 %   50.0   64.2    31   6/5 6/5 10/2 7/4 7/4 6/5 6/5 7/5   ATQ 55 DEF 35   costs 11 11 11 11 11 11 12 12
+top1         14 %   50.0   64.1    37   6/5 6/5 10/2 7/4 6/5 6/5 7/4 8/4   ATQ 56 DEF 34   costs 11 11 11 11 11 11 12 12
+gen15         7 %   50.0   56.6    35   6/5 6/5 10/1 7/4 6/5 6/5 7/5 8/4   ATQ 56 DEF 34   costs 11 11 11 11 11 11 12 12
+top7          4 %   50.0   62.6    37   7/4 7/4 10/2 6/5 6/5 6/5 8/3 8/4   ATQ 58 DEF 32   costs 11 11 11 11 11 11 12 12
+top6          0 %   49.9   62.6    37   6/5 7/4 6/5 8/3 6/5 6/5 9/3 8/4   ATQ 56 DEF 34   costs 11 11 11 11 11 11 12 12
+top5          0 %   49.1   63.7    36   7/4 6/5 10/2 6/5 6/5 6/5 8/3 9/3   ATQ 58 DEF 32   costs 11 11 11 11 11 11 12 12
+top3          0 %   48.9   63.0    29   6/5 6/5 10/2 7/4 7/4 6/5 7/4 8/4   ATQ 57 DEF 33   costs 11 11 11 11 11 11 12 12
+top4          0 %   47.4   60.4    34   6/5 7/4 9/3 6/5 6/5 6/5 7/4 9/3   ATQ 56 DEF 34   costs 11 11 11 11 11 11 12 12
+mixte         0 %   47.2   43.4    24   10/1 6/5 10/1 6/5 10/2 6/5 10/2 6/5   ATQ 64 DEF 26   costs 11 11 11 11 11 11 12 12
+top2          0 %   45.1   58.9    33   6/5 7/4 6/5 7/4 6/5 6/5 9/3 8/4   ATQ 55 DEF 35   costs 11 11 11 11 11 11 12 12
+gen10         0 %   43.2   54.2    32   6/5 7/4 6/5 7/4 6/5 6/5 7/5 8/4   ATQ 53 DEF 37   costs 11 11 11 11 11 11 12 12
+murs          0 %   35.2   44.3    19   6/5 6/5 6/5 6/5 6/5 6/5 7/5 7/5   ATQ 50 DEF 40   costs 11 11 11 11 11 11 12 12
+equilibre     0 %   27.7   19.8     3   8/3 8/3 8/3 8/3 8/3 8/3 9/3 9/3   ATQ 66 DEF 24   costs 11 11 11 11 11 11 12 12
+eliteTard     0 %   22.3   15.0     4   5/2 6/2 5/2 6/2 10/5 10/5 10/5 10/5   ATQ 62 DEF 28   costs 7 7 8 8 15 15 15 15
+elite         0 %   22.1   14.6     2   10/5 10/5 5/2 6/2 10/5 10/5 5/2 6/2   ATQ 62 DEF 28   costs 7 7 8 8 15 15 15 15
+
+best deck against 80 random legal decks: 66.9 %
+
+archetype against archetype (row wins, %)
+               canons      murs equilibre     mixte     elite eliteTard
+canons              —        72        44        34        54        56
+murs               28         —        88        59        94        97
+equilibre          56        12         —        26        62        62
+mixte              66        41        74         —        76        80
+elite              46         6        38        24         —        49
+eliteTard          44         4        38        20        51         —
+RESULT {"ko":0.4017892156862745,"turns":3.6772303921568628,"games":40800,"value":0.5,"pools":["12450 cards, 50 pairs, 1225 of ATQ 10"],"tops":[{"top":[{"share":0.31936,"deck":"10/1 10/1 10/1 10/1 10/1 10/1 10/2 10/2","shape":"ATQ 80 DEF 10"},{"share":0.234975,"deck":"10/1 6/5 10/1 6/5 9/2 6/5 10/2 7/5","shape":"ATQ 64 DEF 26"},{"share":0.19589,"deck":"6/5 6/5 10/2 7/4 7/4 6/5 6/5 7/5","shape":"ATQ 55 DEF 35"},{"share":0.13571,"deck":"6/5 6/5 10/2 7/4 6/5 6/5 7/4 8/4","shape":"ATQ 56 DEF 34"},{"share":0.070695,"deck":"6/5 6/5 10/1 7/4 6/5 6/5 7/5 8/4","shape":"ATQ 56 DEF 34"}],"made":[{"name":"canons","deck":"10/1 10/1 10/1 10/1 10/1 10/1 10/2 10/2","shape":"ATQ 80 DEF 10","share":0.31936,"versus":0.49996777499999995},{"name":"murs","deck":"6/5 6/5 6/5 6/5 6/5 6/5 7/5 7/5","shape":"ATQ 50 DEF 40","share":0,"versus":0.35221033333333335},{"name":"equilibre","deck":"8/3 8/3 8/3 8/3 8/3 8/3 9/3 9/3","shape":"ATQ 66 DEF 24","share":0,"versus":0.2767337833333333},{"name":"mixte","deck":"10/1 6/5 10/1 6/5 10/2 6/5 10/2 6/5","shape":"ATQ 64 DEF 26","share":0,"versus":0.47225709166666663},{"name":"elite","deck":"10/5 10/5 5/2 6/2 10/5 10/5 5/2 6/2","shape":"ATQ 62 DEF 28","share":0,"versus":0.2205046083333333},{"name":"eliteTard","deck":"5/2 6/2 5/2 6/2 10/5 10/5 10/5 10/5","shape":"ATQ 62 DEF 28","share":0,"versus":0.2230879083333333}]}]}
+
+##### catalogue SEED=2
+gen 5 (30 s) best 0.605  10/1 10/1 10/1 10/1 10/1 9/2 10/2 9/3  ATQ 78 DEF 12
+gen 10 (54 s) best 0.648  10/2 6/5 10/1 6/5 9/2 6/5 9/3 6/5  ATQ 62 DEF 28
+gen 15 (83 s) best 0.629  6/5 7/4 8/3 6/5 6/5 6/5 7/5 7/5  ATQ 53 DEF 37
+gen 20 (113 s) best 0.694  6/5 8/3 8/3 6/5 7/4 7/4 7/5 8/4  ATQ 57 DEF 33
+gen 25 (144 s) best 0.689  7/4 6/5 7/5 8/4 6/5 6/5 6/5 8/3  ATQ 54 DEF 36
+gen 30 (175 s) best 0.679  7/4 8/3 6/5 7/4 7/4 6/5 8/4 7/5  ATQ 56 DEF 34
+
+rules budget 90 energy 22,22,23,23 life 40 defMul 2 maxSame 0 shuffle true
+field of 17 decks, 300 duels a pair, players: reader; KO 47 %, 3.51 turns
+
+everybody builds from 12450 cards, 50 pairs, 1225 of ATQ 10
+deck        share  vs meta  mean   worst  cards (queue order)
+gen5         37 %   50.0   56.0    34   10/1 10/1 10/1 10/1 10/1 9/2 10/2 9/3   ATQ 78 DEF 12   costs 11 11 11 11 11 11 12 12
+top8         23 %   50.0   59.7    47   6/5 8/3 8/3 6/5 7/4 7/4 7/5 8/4   ATQ 57 DEF 33   costs 11 11 11 11 11 11 12 12
+top7         15 %   50.0   59.6    41   10/2 6/5 10/2 6/5 8/3 7/4 7/4 6/5   ATQ 60 DEF 30   costs 11 11 11 11 11 11 12 12
+top3         14 %   50.0   60.0    34   8/3 6/5 6/5 7/4 6/5 6/5 8/4 7/5   ATQ 54 DEF 36   costs 11 11 11 11 11 11 12 12
+gen10        11 %   50.0   51.0    35   10/2 6/5 10/1 6/5 9/2 6/5 9/3 6/5   ATQ 62 DEF 28   costs 11 11 11 11 11 11 12 12
+top5          0 %   49.8   59.5    44   7/4 6/5 7/5 8/4 8/3 7/4 6/5 8/3   ATQ 57 DEF 33   costs 11 11 11 11 11 11 12 12
+top4          0 %   49.2   59.5    33   6/5 7/4 6/5 7/4 8/4 6/5 8/4 6/5   ATQ 54 DEF 36   costs 11 11 11 11 11 11 12 12
+top1          0 %   46.8   60.1    33   7/4 8/3 6/5 7/4 7/4 6/5 8/4 7/5   ATQ 56 DEF 34   costs 11 11 11 11 11 11 12 12
+top2          0 %   49.4   60.1    33   6/5 8/3 6/5 6/5 7/4 7/4 7/5 8/4   ATQ 55 DEF 35   costs 11 11 11 11 11 11 12 12
+top6          0 %   49.7   59.7    30   7/4 6/5 7/5 8/4 6/5 6/5 6/5 8/3   ATQ 54 DEF 36   costs 11 11 11 11 11 11 12 12
+mixte         0 %   45.8   47.3    30   10/1 6/5 10/1 6/5 10/2 6/5 10/2 6/5   ATQ 64 DEF 26   costs 11 11 11 11 11 11 12 12
+gen15         0 %   45.1   56.1    34   6/5 7/4 8/3 6/5 6/5 6/5 7/5 7/5   ATQ 53 DEF 37   costs 11 11 11 11 11 11 12 12
+murs          0 %   40.0   48.2    29   6/5 6/5 6/5 6/5 6/5 6/5 7/5 7/5   ATQ 50 DEF 40   costs 11 11 11 11 11 11 12 12
+canons        0 %   39.5   54.9    15   10/1 10/1 10/1 10/1 10/1 10/1 10/2 10/2   ATQ 80 DEF 10   costs 11 11 11 11 11 11 12 12
+equilibre     0 %   29.6   24.6     4   8/3 8/3 8/3 8/3 8/3 8/3 9/3 9/3   ATQ 66 DEF 24   costs 11 11 11 11 11 11 12 12
+eliteTard     0 %   19.3   16.4     4   5/2 6/2 5/2 6/2 10/5 10/5 10/5 10/5   ATQ 62 DEF 28   costs 7 7 8 8 15 15 15 15
+elite         0 %   17.3   17.3     3   10/5 10/5 5/2 6/2 10/5 10/5 5/2 6/2   ATQ 62 DEF 28   costs 7 7 8 8 15 15 15 15
+
+best deck against 80 random legal decks: 61.8 %
+
+archetype against archetype (row wins, %)
+               canons      murs equilibre     mixte     elite eliteTard
+canons              —        65        42        35        58        64
+murs               35         —        87        61        94        94
+equilibre          58        13         —        28        56        61
+mixte              65        39        72         —        82        84
+elite              42         6        44        18         —        53
+eliteTard          36         6        40        16        47         —
+RESULT {"ko":0.473578431372549,"turns":3.509877450980392,"games":40800,"value":0.5,"pools":["12450 cards, 50 pairs, 1225 of ATQ 10"],"tops":[{"top":[{"share":0.370375,"deck":"10/1 10/1 10/1 10/1 10/1 9/2 10/2 9/3","shape":"ATQ 78 DEF 12"},{"share":0.229735,"deck":"6/5 8/3 8/3 6/5 7/4 7/4 7/5 8/4","shape":"ATQ 57 DEF 33"},{"share":0.146465,"deck":"10/2 6/5 10/2 6/5 8/3 7/4 7/4 6/5","shape":"ATQ 60 DEF 30"},{"share":0.14284,"deck":"8/3 6/5 6/5 7/4 6/5 6/5 8/4 7/5","shape":"ATQ 54 DEF 36"},{"share":0.110105,"deck":"10/2 6/5 10/1 6/5 9/2 6/5 9/3 6/5","shape":"ATQ 62 DEF 28"}],"made":[{"name":"canons","deck":"10/1 10/1 10/1 10/1 10/1 10/1 10/2 10/2","shape":"ATQ 80 DEF 10","share":0,"versus":0.39502856666666675},{"name":"murs","deck":"6/5 6/5 6/5 6/5 6/5 6/5 7/5 7/5","shape":"ATQ 50 DEF 40","share":0,"versus":0.3999228666666666},{"name":"equilibre","deck":"8/3 8/3 8/3 8/3 8/3 8/3 9/3 9/3","shape":"ATQ 66 DEF 24","share":0,"versus":0.29577580000000003},{"name":"mixte","deck":"10/1 6/5 10/1 6/5 10/2 6/5 10/2 6/5","shape":"ATQ 64 DEF 26","share":0,"versus":0.4577312916666667},{"name":"elite","deck":"10/5 10/5 5/2 6/2 10/5 10/5 5/2 6/2","shape":"ATQ 62 DEF 28","share":0,"versus":0.17262109999999997},{"name":"eliteTard","deck":"5/2 6/2 5/2 6/2 10/5 10/5 10/5 10/5","shape":"ATQ 62 DEF 28","share":0,"versus":0.193131625}]}]}
+
+##### catalogue SEED=3
+gen 5 (29 s) best 0.671  10/1 10/1 10/1 10/1 10/1 10/1 10/2 10/2  ATQ 80 DEF 10
+gen 10 (57 s) best 0.742  6/5 6/5 10/2 6/5 6/5 7/4 8/4 8/3  ATQ 57 DEF 33
+gen 15 (84 s) best 0.662  6/5 6/5 10/1 7/5 6/5 6/5 8/4 8/3  ATQ 57 DEF 33
+gen 20 (114 s) best 0.685  6/5 6/5 9/3 6/5 6/5 7/4 8/4 8/3  ATQ 56 DEF 34
+gen 25 (146 s) best 0.698  6/5 6/5 10/2 6/5 6/5 6/5 8/4 7/4  ATQ 55 DEF 35
+gen 30 (182 s) best 0.661  7/4 6/5 10/2 6/5 6/5 6/5 9/3 8/3  ATQ 58 DEF 32
+
+rules budget 90 energy 22,22,23,23 life 40 defMul 2 maxSame 0 shuffle true
+field of 16 decks, 300 duels a pair, players: reader; KO 37 %, 3.69 turns
+
+everybody builds from 12450 cards, 50 pairs, 1225 of ATQ 10
+deck        share  vs meta  mean   worst  cards (queue order)
+gen5         37 %   50.0   61.5    28   10/1 10/1 10/1 10/1 10/1 10/1 10/2 10/2   ATQ 80 DEF 10   costs 11 11 11 11 11 11 12 12
+top2         34 %   50.0   63.7    32   6/5 7/4 10/2 6/5 6/5 6/5 8/4 7/4   ATQ 56 DEF 34   costs 11 11 11 11 11 11 12 12
+mixte        29 %   50.0   43.7    27   10/1 6/5 10/1 6/5 10/2 6/5 10/2 6/5   ATQ 64 DEF 26   costs 11 11 11 11 11 11 12 12
+top1          0 %   47.5   61.8    35   7/4 6/5 10/2 6/5 6/5 6/5 9/3 8/3   ATQ 58 DEF 32   costs 11 11 11 11 11 11 12 12
+top5          0 %   49.4   62.7    32   6/5 6/5 9/3 6/5 6/5 6/5 9/3 8/3   ATQ 56 DEF 34   costs 11 11 11 11 11 11 12 12
+gen15         0 %   49.2   51.9    35   6/5 6/5 10/1 7/5 6/5 6/5 8/4 8/3   ATQ 57 DEF 33   costs 11 11 11 11 11 11 12 12
+top8          0 %   48.9   62.3    33   6/5 6/5 10/2 6/5 6/5 7/4 8/4 8/3   ATQ 57 DEF 33   costs 11 11 11 11 11 11 12 12
+top6          0 %   48.8   62.2    28   6/5 6/5 10/2 6/5 6/5 6/5 9/3 8/3   ATQ 57 DEF 33   costs 11 11 11 11 11 11 12 12
+top3          0 %   48.7   60.9    32   6/5 6/5 10/2 6/5 6/5 6/5 8/4 8/3   ATQ 56 DEF 34   costs 11 11 11 11 11 11 12 12
+top4          0 %   47.2   61.5    29   6/5 6/5 10/2 6/5 6/5 6/5 8/4 7/4   ATQ 55 DEF 35   costs 11 11 11 11 11 11 12 12
+top7          0 %   46.9   58.5    35   6/5 6/5 9/3 6/5 6/5 7/4 7/5 8/3   ATQ 55 DEF 35   costs 11 11 11 11 11 11 12 12
+gen20         0 %   46.4   59.8    32   6/5 6/5 9/3 6/5 6/5 7/4 8/4 8/3   ATQ 56 DEF 34   costs 11 11 11 11 11 11 12 12
+murs          0 %   36.1   41.7    20   6/5 6/5 6/5 6/5 6/5 6/5 7/5 7/5   ATQ 50 DEF 40   costs 11 11 11 11 11 11 12 12
+equilibre     0 %   27.8   18.2     3   8/3 8/3 8/3 8/3 8/3 8/3 9/3 9/3   ATQ 66 DEF 24   costs 11 11 11 11 11 11 12 12
+elite         0 %   23.6   15.0     4   10/5 10/5 5/2 6/2 10/5 10/5 5/2 6/2   ATQ 62 DEF 28   costs 7 7 8 8 15 15 15 15
+eliteTard     0 %   22.6   14.8     2   5/2 6/2 5/2 6/2 10/5 10/5 10/5 10/5   ATQ 62 DEF 28   costs 7 7 8 8 15 15 15 15
+
+best deck against 80 random legal decks: 65.9 %
+
+archetype against archetype (row wins, %)
+                 murs equilibre     mixte     elite eliteTard
+murs                —        90        56        96        96
+equilibre          10         —        24        60        59
+mixte              44        76         —        78        78
+elite               4        41        22         —        49
+eliteTard           4        41        22        52         —
+RESULT {"ko":0.3745277777777778,"turns":3.6872777777777777,"games":36000,"value":0.5,"pools":["12450 cards, 50 pairs, 1225 of ATQ 10"],"tops":[{"top":[{"share":0.37007,"deck":"10/1 10/1 10/1 10/1 10/1 10/1 10/2 10/2","shape":"ATQ 80 DEF 10"},{"share":0.34324,"deck":"6/5 7/4 10/2 6/5 6/5 6/5 8/4 7/4","shape":"ATQ 56 DEF 34"},{"share":0.286685,"deck":"10/1 6/5 10/1 6/5 10/2 6/5 10/2 6/5","shape":"ATQ 64 DEF 26"}],"made":[{"name":"canons","deck":"10/1 10/1 10/1 10/1 10/1 10/1 10/2 10/2","shape":"ATQ 80 DEF 10","share":0.37007,"versus":0.49966886666666666},{"name":"murs","deck":"6/5 6/5 6/5 6/5 6/5 6/5 7/5 7/5","shape":"ATQ 50 DEF 40","share":0,"versus":0.36060356666666665},{"name":"equilibre","deck":"8/3 8/3 8/3 8/3 8/3 8/3 9/3 9/3","shape":"ATQ 66 DEF 24","share":0,"versus":0.277588675},{"name":"mixte","deck":"10/1 6/5 10/1 6/5 10/2 6/5 10/2 6/5","shape":"ATQ 64 DEF 26","share":0.286685,"versus":0.500091575},{"name":"elite","deck":"10/5 10/5 5/2 6/2 10/5 10/5 5/2 6/2","shape":"ATQ 62 DEF 28","share":0,"versus":0.23584125},{"name":"eliteTard","deck":"5/2 6/2 5/2 6/2 10/5 10/5 10/5 10/5","shape":"ATQ 62 DEF 28","share":0,"versus":0.22564320833333337}]}]}
+
+##### catalogue SEED=4
+gen 5 (27 s) best 0.640  10/1 10/1 10/1 10/1 10/1 10/1 10/4 9/1  ATQ 79 DEF 11
+gen 10 (54 s) best 0.650  6/5 7/4 6/5 6/5 6/5 6/5 8/4 7/5  ATQ 52 DEF 38
+gen 15 (83 s) best 0.672  7/4 7/4 7/4 6/5 6/5 6/5 10/2 7/5  ATQ 56 DEF 34
+gen 20 (113 s) best 0.733  6/5 7/4 7/4 6/5 6/5 6/5 10/2 7/5  ATQ 55 DEF 35
+gen 25 (143 s) best 0.699  6/5 6/5 7/4 6/5 6/5 6/5 10/2 7/5  ATQ 54 DEF 36
+gen 30 (175 s) best 0.713  6/5 6/5 7/4 6/5 6/5 6/5 10/2 7/5  ATQ 54 DEF 36
+
+rules budget 90 energy 22,22,23,23 life 40 defMul 2 maxSame 0 shuffle true
+field of 16 decks, 300 duels a pair, players: reader; KO 46 %, 3.52 turns
+
+everybody builds from 12450 cards, 50 pairs, 1225 of ATQ 10
+deck        share  vs meta  mean   worst  cards (queue order)
+top8         49 %   50.0   55.5    38   7/5 9/2 8/3 6/5 6/5 6/5 10/2 7/4   ATQ 59 DEF 31   costs 11 11 11 11 11 11 12 12
+gen5         40 %   50.0   61.5    35   10/1 10/1 10/1 10/1 10/1 10/1 10/4 9/1   ATQ 79 DEF 11   costs 10 11 11 11 11 11 11 14
+top3         11 %   50.0   62.7    33   7/5 7/4 7/4 6/5 6/5 6/5 10/2 7/4   ATQ 56 DEF 34   costs 11 11 11 11 11 11 12 12
+mixte         0 %   47.6   45.0    22   10/1 6/5 10/1 6/5 10/2 6/5 10/2 6/5   ATQ 64 DEF 26   costs 11 11 11 11 11 11 12 12
+top1          0 %   47.7   61.0    35   6/5 6/5 7/4 6/5 6/5 6/5 10/2 7/5   ATQ 54 DEF 36   costs 11 11 11 11 11 11 12 12
+canons        0 %   39.9   57.7    24   10/1 10/1 10/1 10/1 10/1 10/1 10/2 10/2   ATQ 80 DEF 10   costs 11 11 11 11 11 11 12 12
+top5          0 %   48.3   61.9    33   7/4 7/4 7/4 6/5 6/5 6/5 10/2 7/5   ATQ 56 DEF 34   costs 11 11 11 11 11 11 12 12
+top2          0 %   48.0   60.9    33   6/5 7/4 7/4 6/5 6/5 7/4 10/2 8/4   ATQ 57 DEF 33   costs 11 11 11 11 11 11 12 12
+top4          0 %   47.1   61.8    28   7/4 7/4 7/4 6/5 6/5 6/5 10/2 8/4   ATQ 57 DEF 33   costs 11 11 11 11 11 11 12 12
+top6          0 %   46.1   61.5    34   6/5 7/4 7/4 6/5 6/5 6/5 10/2 7/5   ATQ 55 DEF 35   costs 11 11 11 11 11 11 12 12
+top7          0 %   46.0   60.2    34   6/5 6/5 6/5 6/5 6/5 7/4 10/2 7/5   ATQ 54 DEF 36   costs 11 11 11 11 11 11 12 12
+gen10         0 %   39.4   52.1    30   6/5 7/4 6/5 6/5 6/5 6/5 8/4 7/5   ATQ 52 DEF 38   costs 11 11 11 11 11 11 12 12
+murs          0 %   34.7   42.7    21   6/5 6/5 6/5 6/5 6/5 6/5 7/5 7/5   ATQ 50 DEF 40   costs 11 11 11 11 11 11 12 12
+equilibre     0 %   32.0   22.4     2   8/3 8/3 8/3 8/3 8/3 8/3 9/3 9/3   ATQ 66 DEF 24   costs 11 11 11 11 11 11 12 12
+eliteTard     0 %   24.6   16.8     2   5/2 6/2 5/2 6/2 10/5 10/5 10/5 10/5   ATQ 62 DEF 28   costs 7 7 8 8 15 15 15 15
+elite         0 %   17.9   16.2     4   10/5 10/5 5/2 6/2 10/5 10/5 5/2 6/2   ATQ 62 DEF 28   costs 7 7 8 8 15 15 15 15
+
+best deck against 80 random legal decks: 79.4 %
+
+archetype against archetype (row wins, %)
+               canons      murs equilibre     mixte     elite eliteTard
+canons              —        70        43        36        58        60
+murs               30         —        88        55        96        94
+equilibre          57        12         —        29        60        59
+mixte              65        45        71         —        74        82
+elite              42         4        40        26         —        49
+eliteTard          40         6        41        18        51         —
+RESULT {"ko":0.46155555555555555,"turns":3.519416666666667,"games":36000,"value":0.5,"pools":["12450 cards, 50 pairs, 1225 of ATQ 10"],"tops":[{"top":[{"share":0.485225,"deck":"7/5 9/2 8/3 6/5 6/5 6/5 10/2 7/4","shape":"ATQ 59 DEF 31"},{"share":0.4049,"deck":"10/1 10/1 10/1 10/1 10/1 10/1 10/4 9/1","shape":"ATQ 79 DEF 11"},{"share":0.109785,"deck":"7/5 7/4 7/4 6/5 6/5 6/5 10/2 7/4","shape":"ATQ 56 DEF 34"}],"made":[{"name":"canons","deck":"10/1 10/1 10/1 10/1 10/1 10/1 10/2 10/2","shape":"ATQ 80 DEF 10","share":0.000005,"versus":0.398512975},{"name":"murs","deck":"6/5 6/5 6/5 6/5 6/5 6/5 7/5 7/5","shape":"ATQ 50 DEF 40","share":0,"versus":0.3465931666666666},{"name":"equilibre","deck":"8/3 8/3 8/3 8/3 8/3 8/3 9/3 9/3","shape":"ATQ 66 DEF 24","share":0,"versus":0.32009193333333336},{"name":"mixte","deck":"10/1 6/5 10/1 6/5 10/2 6/5 10/2 6/5","shape":"ATQ 64 DEF 26","share":0.00008,"versus":0.4758791333333333},{"name":"elite","deck":"10/5 10/5 5/2 6/2 10/5 10/5 5/2 6/2","shape":"ATQ 62 DEF 28","share":0,"versus":0.17880220833333335},{"name":"eliteTard","deck":"5/2 6/2 5/2 6/2 10/5 10/5 10/5 10/5","shape":"ATQ 62 DEF 28","share":0,"versus":0.246175025}]}]}
+
+##### catalogue SEED=5
+gen 5 (29 s) best 0.633  10/5 2/5 8/3 7/5 3/5 10/5 8/3 6/5  ATQ 54 DEF 36
+gen 10 (56 s) best 0.607  6/5 6/5 6/5 6/5 6/5 6/5 7/5 7/5  ATQ 50 DEF 40
+gen 15 (83 s) best 0.689  9/2 6/5 9/2 6/5 10/2 6/5 8/4 6/5  ATQ 60 DEF 30
+gen 20 (111 s) best 0.637  7/4 7/5 6/5 6/5 7/4 8/4 9/2 6/5  ATQ 56 DEF 34
+gen 25 (140 s) best 0.673  6/5 7/5 6/5 6/5 7/4 8/4 8/3 6/5  ATQ 54 DEF 36
+gen 30 (171 s) best 0.667  7/4 7/5 6/5 6/5 7/4 8/4 9/2 6/5  ATQ 56 DEF 34
+
+rules budget 90 energy 22,22,23,23 life 40 defMul 2 maxSame 0 shuffle true
+field of 16 decks, 300 duels a pair, players: reader; KO 53 %, 3.44 turns
+
+everybody builds from 12450 cards, 50 pairs, 1225 of ATQ 10
+deck        share  vs meta  mean   worst  cards (queue order)
+top5         73 %   50.0   61.9    46   10/1 10/1 10/1 10/1 10/1 7/4 10/3 10/1   ATQ 77 DEF 13   costs 11 11 11 11 11 11 11 13
+gen15        23 %   50.0   56.8    45   9/2 6/5 9/2 6/5 10/2 6/5 8/4 6/5   ATQ 60 DEF 30   costs 11 11 11 11 11 11 12 12
+mixte         4 %   49.9   48.5    31   10/1 6/5 10/1 6/5 10/2 6/5 10/2 6/5   ATQ 64 DEF 26   costs 11 11 11 11 11 11 12 12
+top6          0 %   48.4   59.5    43   8/3 7/5 6/5 6/5 6/5 8/4 9/2 7/4   ATQ 57 DEF 33   costs 11 11 11 11 11 11 12 12
+top1          0 %   43.9   60.5    39   7/4 7/5 6/5 6/5 7/4 8/4 9/2 6/5   ATQ 56 DEF 34   costs 11 11 11 11 11 11 12 12
+top7          0 %   46.6   55.9    40   8/3 7/5 7/5 6/5 6/5 7/4 9/2 7/4   ATQ 57 DEF 33   costs 11 11 11 11 11 11 12 12
+top4          0 %   44.8   56.8    40   7/4 7/5 6/5 7/4 7/4 8/4 9/2 7/4   ATQ 58 DEF 32   costs 11 11 11 11 11 11 12 12
+top8          0 %   42.0   55.4    39   10/5 2/5 9/2 6/5 3/5 10/5 9/3 7/4   ATQ 56 DEF 34   costs 7 8 11 11 11 12 15 15
+top2          0 %   41.9   58.4    37   7/4 7/5 7/5 6/5 6/5 6/5 9/2 7/4   ATQ 55 DEF 35   costs 11 11 11 11 11 11 12 12
+top3          0 %   39.7   60.6    31   6/5 7/5 6/5 6/5 7/4 8/4 8/3 6/5   ATQ 54 DEF 36   costs 11 11 11 11 11 11 12 12
+gen5          0 %   38.8   55.3    35   10/5 2/5 8/3 7/5 3/5 10/5 8/3 6/5   ATQ 54 DEF 36   costs 7 8 11 11 11 12 15 15
+gen10         0 %   35.7   50.4    32   6/5 6/5 6/5 6/5 6/5 6/5 7/5 7/5   ATQ 50 DEF 40   costs 11 11 11 11 11 11 12 12
+elite         0 %   34.0   22.0     3   10/5 10/5 5/2 6/2 10/5 10/5 5/2 6/2   ATQ 62 DEF 28   costs 7 7 8 8 15 15 15 15
+eliteTard     0 %   32.4   22.4     4   5/2 6/2 5/2 6/2 10/5 10/5 10/5 10/5   ATQ 62 DEF 28   costs 7 7 8 8 15 15 15 15
+equilibre     0 %   29.1   25.6     5   8/3 8/3 8/3 8/3 8/3 8/3 9/3 9/3   ATQ 66 DEF 24   costs 11 11 11 11 11 11 12 12
+canons        0 %   19.7   50.1    10   10/1 10/1 10/1 10/1 10/1 10/1 10/2 10/2   ATQ 80 DEF 10   costs 11 11 11 11 11 11 12 12
+
+best deck against 80 random legal decks: 66.2 %
+
+archetype against archetype (row wins, %)
+               canons equilibre     mixte     elite eliteTard
+canons              —        44        33        56        57
+equilibre          56         —        29        63        64
+mixte              67        71         —        80        76
+elite              44        37        20         —        51
+eliteTard          43        36        24        50         —
+RESULT {"ko":0.5261666666666667,"turns":3.441388888888889,"games":36000,"value":0.5,"pools":["12450 cards, 50 pairs, 1225 of ATQ 10"],"tops":[{"top":[{"share":0.732685,"deck":"10/1 10/1 10/1 10/1 10/1 7/4 10/3 10/1","shape":"ATQ 77 DEF 13"},{"share":0.22946,"deck":"9/2 6/5 9/2 6/5 10/2 6/5 8/4 6/5","shape":"ATQ 60 DEF 30"}],"made":[{"name":"canons","deck":"10/1 10/1 10/1 10/1 10/1 10/1 10/2 10/2","shape":"ATQ 80 DEF 10","share":0,"versus":0.197105525},{"name":"murs","deck":"6/5 6/5 6/5 6/5 6/5 6/5 7/5 7/5","shape":"ATQ 50 DEF 40","share":0,"versus":0.35661590833333334},{"name":"equilibre","deck":"8/3 8/3 8/3 8/3 8/3 8/3 9/3 9/3","shape":"ATQ 66 DEF 24","share":0,"versus":0.29064453333333334},{"name":"mixte","deck":"10/1 6/5 10/1 6/5 10/2 6/5 10/2 6/5","shape":"ATQ 64 DEF 26","share":0.037825,"versus":0.49947267500000003},{"name":"elite","deck":"10/5 10/5 5/2 6/2 10/5 10/5 5/2 6/2","shape":"ATQ 62 DEF 28","share":0,"versus":0.3402364583333334},{"name":"eliteTard","deck":"5/2 6/2 5/2 6/2 10/5 10/5 10/5 10/5","shape":"ATQ 62 DEF 28","share":0,"versus":0.3241321250000001}]}]}
+
+##### catalogue SEED=6
+gen 5 (28 s) best 0.667  10/5 3/5 9/5 10/5 4/5 2/5 4/5 8/5  ATQ 50 DEF 40
+gen 10 (56 s) best 0.633  10/5 4/4 9/5 10/5 4/5 2/5 4/5 8/5  ATQ 51 DEF 39
+gen 15 (84 s) best 0.652  10/5 3/5 9/5 10/5 4/5 2/5 4/5 8/5  ATQ 50 DEF 40
+gen 20 (113 s) best 0.640  9/2 6/5 10/2 6/5 9/2 7/5 6/5 6/5  ATQ 59 DEF 31
+gen 25 (142 s) best 0.719  7/4 6/5 10/2 6/5 9/3 7/4 6/5 6/5  ATQ 57 DEF 33
+gen 30 (175 s) best 0.752  7/4 6/5 10/2 6/5 9/3 6/5 6/5 7/4  ATQ 57 DEF 33
+
+rules budget 90 energy 22,22,23,23 life 40 defMul 2 maxSame 0 shuffle true
+field of 17 decks, 300 duels a pair, players: reader; KO 41 %, 3.66 turns
+
+everybody builds from 12450 cards, 50 pairs, 1225 of ATQ 10
+deck        share  vs meta  mean   worst  cards (queue order)
+canons       41 %   50.0   57.1    28   10/1 10/1 10/1 10/1 10/1 10/1 10/2 10/2   ATQ 80 DEF 10   costs 11 11 11 11 11 11 12 12
+top5         36 %   50.0   55.7    33   10/1 6/5 7/5 6/5 8/3 6/5 9/3 6/5   ATQ 58 DEF 32   costs 11 11 11 11 11 11 12 12
+top1         23 %   50.0   67.7    35   7/4 6/5 10/2 6/5 9/3 6/5 6/5 7/4   ATQ 57 DEF 33   costs 11 11 11 11 11 11 12 12
+mixte         0 %   47.9   45.7    25   10/1 6/5 10/1 6/5 10/2 6/5 10/2 6/5   ATQ 64 DEF 26   costs 11 11 11 11 11 11 12 12
+top2          0 %   48.7   67.8    35   7/4 6/5 10/2 6/5 9/3 7/4 6/5 6/5   ATQ 57 DEF 33   costs 11 11 11 11 11 11 12 12
+gen20         0 %   46.3   54.5    36   9/2 6/5 10/2 6/5 9/2 7/5 6/5 6/5   ATQ 59 DEF 31   costs 11 11 11 11 11 11 12 12
+top7          0 %   45.5   57.8    38   7/4 6/5 10/2 6/5 7/4 7/4 8/3 8/4   ATQ 59 DEF 31   costs 11 11 11 11 11 11 12 12
+top6          0 %   45.4   55.9    31   6/5 6/5 10/2 7/5 7/4 7/4 9/2 7/4   ATQ 59 DEF 31   costs 11 11 11 11 11 11 12 12
+top3          0 %   44.9   57.5    36   10/2 6/5 8/3 6/5 7/4 7/4 8/4 7/4   ATQ 59 DEF 31   costs 11 11 11 11 11 11 12 12
+top8          0 %   44.5   54.9    27   7/4 6/5 10/2 7/5 7/4 7/4 8/3 7/4   ATQ 59 DEF 31   costs 11 11 11 11 11 11 12 12
+top4          0 %   43.2   61.9    31   8/4 6/5 9/3 6/5 7/4 6/5 8/3 6/5   ATQ 56 DEF 34   costs 11 11 11 11 11 11 12 12
+gen5          0 %   41.4   55.2    32   10/5 3/5 9/5 10/5 4/5 2/5 4/5 8/5   ATQ 50 DEF 40   costs 7 8 9 9 13 14 15 15
+gen10         0 %   37.0   52.4    31   10/5 4/4 9/5 10/5 4/5 2/5 4/5 8/5   ATQ 51 DEF 39   costs 7 8 9 9 13 14 15 15
+murs          0 %   31.2   45.7    23   6/5 6/5 6/5 6/5 6/5 6/5 7/5 7/5   ATQ 50 DEF 40   costs 11 11 11 11 11 11 12 12
+equilibre     0 %   28.4   24.0     3   8/3 8/3 8/3 8/3 8/3 8/3 9/3 9/3   ATQ 66 DEF 24   costs 11 11 11 11 11 11 12 12
+eliteTard     0 %   26.4   17.7     5   5/2 6/2 5/2 6/2 10/5 10/5 10/5 10/5   ATQ 62 DEF 28   costs 7 7 8 8 15 15 15 15
+elite         0 %   25.8   18.5     4   10/5 10/5 5/2 6/2 10/5 10/5 5/2 6/2   ATQ 62 DEF 28   costs 7 7 8 8 15 15 15 15
+
+best deck against 80 random legal decks: 62.4 %
+
+archetype against archetype (row wins, %)
+               canons      murs equilibre     mixte     elite eliteTard
+canons              —        68        48        28        56        56
+murs               32         —        85        62        95        95
+equilibre          52        16         —        29        62        60
+mixte              72        39        71         —        79        80
+elite              44         5        38        21         —        55
+eliteTard          44         5        40        20        45         —
+RESULT {"ko":0.40855392156862746,"turns":3.661348039215686,"games":40800,"value":0.5,"pools":["12450 cards, 50 pairs, 1225 of ATQ 10"],"tops":[{"top":[{"share":0.414115,"deck":"10/1 10/1 10/1 10/1 10/1 10/1 10/2 10/2","shape":"ATQ 80 DEF 10"},{"share":0.360365,"deck":"10/1 6/5 7/5 6/5 8/3 6/5 9/3 6/5","shape":"ATQ 58 DEF 32"},{"share":0.225465,"deck":"7/4 6/5 10/2 6/5 9/3 6/5 6/5 7/4","shape":"ATQ 57 DEF 33"}],"made":[{"name":"canons","deck":"10/1 10/1 10/1 10/1 10/1 10/1 10/2 10/2","shape":"ATQ 80 DEF 10","share":0.414115,"versus":0.500173675},{"name":"murs","deck":"6/5 6/5 6/5 6/5 6/5 6/5 7/5 7/5","shape":"ATQ 50 DEF 40","share":0,"versus":0.31173654166666664},{"name":"equilibre","deck":"8/3 8/3 8/3 8/3 8/3 8/3 9/3 9/3","shape":"ATQ 66 DEF 24","share":0,"versus":0.28371185833333334},{"name":"mixte","deck":"10/1 6/5 10/1 6/5 10/2 6/5 10/2 6/5","shape":"ATQ 64 DEF 26","share":0.000055,"versus":0.47924571666666665},{"name":"elite","deck":"10/5 10/5 5/2 6/2 10/5 10/5 5/2 6/2","shape":"ATQ 62 DEF 28","share":0,"versus":0.2575782583333333},{"name":"eliteTard","deck":"5/2 6/2 5/2 6/2 10/5 10/5 10/5 10/5","shape":"ATQ 62 DEF 28","share":0,"versus":0.2642927416666666}]}]}
+
+##### catalogue SEED=7
+gen 5 (29 s) best 0.649  10/1 6/5 10/1 6/5 10/2 6/5 10/2 6/5  ATQ 64 DEF 26
+gen 10 (56 s) best 0.655  6/5 6/5 6/5 6/5 6/5 6/5 7/5 7/5  ATQ 50 DEF 40
+gen 15 (84 s) best 0.625  3/5 8/2 9/5 9/3 5/5 10/5 2/5 9/5  ATQ 55 DEF 35
+gen 20 (116 s) best 0.619  3/5 8/5 9/1 7/5 5/5 10/5 2/5 10/5  ATQ 54 DEF 36
+gen 25 (147 s) best 0.586  6/5 6/5 6/5 6/5 6/5 6/5 7/5 7/5  ATQ 50 DEF 40
+gen 30 (181 s) best 0.611  3/5 10/5 9/5 4/4 2/5 10/4 5/4 10/5  ATQ 53 DEF 37
+
+rules budget 90 energy 22,22,23,23 life 40 defMul 2 maxSame 0 shuffle true
+field of 16 decks, 300 duels a pair, players: reader; KO 38 %, 3.65 turns
+
+everybody builds from 12450 cards, 50 pairs, 1225 of ATQ 10
+deck        share  vs meta  mean   worst  cards (queue order)
+gen5         39 %   50.0   53.6    39   10/1 6/5 10/1 6/5 10/2 6/5 10/2 6/5   ATQ 64 DEF 26   costs 11 11 11 11 11 11 12 12
+top1         31 %   50.0   57.6    35   3/5 10/5 9/5 4/4 2/5 10/4 5/4 10/5   ATQ 53 DEF 37   costs 7 8 8 9 14 14 15 15
+canons       29 %   50.0   58.3    38   10/1 10/1 10/1 10/1 10/1 10/1 10/2 10/2   ATQ 80 DEF 10   costs 11 11 11 11 11 11 12 12
+gen10         0 %   49.4   56.7    34   6/5 6/5 6/5 6/5 6/5 6/5 7/5 7/5   ATQ 50 DEF 40   costs 11 11 11 11 11 11 12 12
+top3          0 %   49.3   57.8    35   3/4 10/5 9/5 3/5 2/5 10/5 5/4 10/5   ATQ 52 DEF 38   costs 7 7 8 9 14 15 15 15
+top6          0 %   48.2   55.0    43   3/5 9/5 10/2 10/4 5/5 10/5 2/5 6/4   ATQ 55 DEF 35   costs 7 8 10 10 12 14 14 15
+top7          0 %   47.4   55.4    36   3/5 8/5 6/4 10/5 2/5 10/5 4/4 9/5   ATQ 52 DEF 38   costs 7 8 8 10 13 14 15 15
+top8          0 %   47.2   56.5    40   3/5 8/5 8/2 7/5 5/5 10/5 2/5 10/5   ATQ 53 DEF 37   costs 7 8 10 10 12 13 15 15
+top4          0 %   46.3   55.0    36   5/4 9/5 6/2 10/4 2/5 10/5 3/5 10/5   ATQ 55 DEF 35   costs 7 8 8 9 14 14 15 15
+gen20         0 %   46.1   57.3    39   3/5 8/5 9/1 7/5 5/5 10/5 2/5 10/5   ATQ 54 DEF 36   costs 7 8 10 10 12 13 15 15
+gen15         0 %   45.8   55.5    42   3/5 8/2 9/5 9/3 5/5 10/5 2/5 9/5   ATQ 55 DEF 35   costs 7 8 10 10 12 14 14 15
+top5          0 %   45.1   53.0    42   3/5 10/3 9/3 8/2 5/5 10/5 2/5 10/5   ATQ 57 DEF 33   costs 7 8 10 10 12 13 15 15
+top2          0 %   44.4   55.0    34   3/5 9/5 9/1 10/4 2/5 10/5 3/5 9/5   ATQ 55 DEF 35   costs 7 8 8 10 14 14 14 15
+equilibre     0 %   35.2   28.8    10   8/3 8/3 8/3 8/3 8/3 8/3 9/3 9/3   ATQ 66 DEF 24   costs 11 11 11 11 11 11 12 12
+eliteTard     0 %   26.8   22.5     5   5/2 6/2 5/2 6/2 10/5 10/5 10/5 10/5   ATQ 62 DEF 28   costs 7 7 8 8 15 15 15 15
+elite         0 %   25.8   22.0     7   10/5 10/5 5/2 6/2 10/5 10/5 5/2 6/2   ATQ 62 DEF 28   costs 7 7 8 8 15 15 15 15
+
+best deck against 80 random legal decks: 70.5 %
+
+archetype against archetype (row wins, %)
+               canons equilibre     elite eliteTard
+canons              —        41        56        61
+equilibre          59         —        56        57
+elite              44        44         —        50
+eliteTard          39        43        50         —
+RESULT {"ko":0.38108333333333333,"turns":3.650138888888889,"games":36000,"value":0.5,"pools":["12450 cards, 50 pairs, 1225 of ATQ 10"],"tops":[{"top":[{"share":0.393635,"deck":"10/1 6/5 10/1 6/5 10/2 6/5 10/2 6/5","shape":"ATQ 64 DEF 26"},{"share":0.311585,"deck":"3/5 10/5 9/5 4/4 2/5 10/4 5/4 10/5","shape":"ATQ 53 DEF 37"},{"share":0.29478,"deck":"10/1 10/1 10/1 10/1 10/1 10/1 10/2 10/2","shape":"ATQ 80 DEF 10"}],"made":[{"name":"canons","deck":"10/1 10/1 10/1 10/1 10/1 10/1 10/2 10/2","shape":"ATQ 80 DEF 10","share":0.29478,"versus":0.5001576083333333},{"name":"murs","deck":"6/5 6/5 6/5 6/5 6/5 6/5 7/5 7/5","shape":"ATQ 50 DEF 40","share":0,"versus":0.49351081666666663},{"name":"equilibre","deck":"8/3 8/3 8/3 8/3 8/3 8/3 9/3 9/3","shape":"ATQ 66 DEF 24","share":0,"versus":0.35238721666666667},{"name":"mixte","deck":"10/1 6/5 10/1 6/5 10/2 6/5 10/2 6/5","shape":"ATQ 64 DEF 26","share":0.393635,"versus":0.5000886416666667},{"name":"elite","deck":"10/5 10/5 5/2 6/2 10/5 10/5 5/2 6/2","shape":"ATQ 62 DEF 28","share":0,"versus":0.2578181666666667},{"name":"eliteTard","deck":"5/2 6/2 5/2 6/2 10/5 10/5 10/5 10/5","shape":"ATQ 62 DEF 28","share":0,"versus":0.2679533666666667}]}]}
+
+##### catalogue SEED=8
+gen 5 (28 s) best 0.691  6/5 6/5 6/5 6/5 8/4 6/5 7/5 7/4  ATQ 52 DEF 38
+gen 10 (56 s) best 0.686  6/5 10/2 6/5 6/5 6/5 8/3 7/5 6/5  ATQ 55 DEF 35
+gen 15 (85 s) best 0.657  7/4 7/4 6/5 7/4 6/5 7/4 9/3 8/4  ATQ 57 DEF 33
+gen 20 (117 s) best 0.683  6/5 10/2 6/5 6/5 6/5 7/4 7/5 6/5  ATQ 54 DEF 36
+gen 25 (147 s) best 0.650  10/1 10/1 10/1 10/1 10/1 7/4 10/3 10/1  ATQ 77 DEF 13
+gen 30 (178 s) best 0.662  6/5 10/2 6/5 6/5 7/4 7/4 8/4 6/5  ATQ 56 DEF 34
+
+rules budget 90 energy 22,22,23,23 life 40 defMul 2 maxSame 0 shuffle true
+field of 18 decks, 300 duels a pair, players: reader; KO 40 %, 3.57 turns
+
+everybody builds from 12450 cards, 50 pairs, 1225 of ATQ 10
+deck        share  vs meta  mean   worst  cards (queue order)
+gen25        53 %   50.0   66.0    44   10/1 10/1 10/1 10/1 10/1 7/4 10/3 10/1   ATQ 77 DEF 13   costs 11 11 11 11 11 11 11 13
+mixte        34 %   50.0   43.2    26   10/1 6/5 10/1 6/5 10/2 6/5 10/2 6/5   ATQ 64 DEF 26   costs 11 11 11 11 11 11 12 12
+top5         13 %   49.9   59.8    35   6/5 7/4 7/4 9/3 6/5 8/4 6/5 8/3   ATQ 57 DEF 33   costs 11 11 11 11 11 11 12 12
+top8          0 %   49.7   57.8    34   6/5 7/4 8/3 9/3 6/5 8/4 6/5 7/4   ATQ 57 DEF 33   costs 11 11 11 11 11 11 12 12
+top1          0 %   49.0   61.7    33   6/5 10/2 6/5 6/5 7/4 7/4 8/4 6/5   ATQ 56 DEF 34   costs 11 11 11 11 11 11 12 12
+canons        0 %   24.4   59.1     8   10/1 10/1 10/1 10/1 10/1 10/1 10/2 10/2   ATQ 80 DEF 10   costs 11 11 11 11 11 11 12 12
+top4          0 %   49.8   60.1    34   6/5 10/2 6/5 6/5 6/5 7/4 7/4 7/5   ATQ 55 DEF 35   costs 11 11 11 11 11 11 12 12
+top6          0 %   49.7   56.4    34   7/5 6/5 7/4 6/5 6/5 7/4 7/4 9/3   ATQ 55 DEF 35   costs 11 11 11 11 11 11 12 12
+top2          0 %   48.9   58.3    33   6/5 10/2 6/5 6/5 6/5 6/5 9/3 6/5   ATQ 55 DEF 35   costs 11 11 11 11 11 11 12 12
+top7          0 %   48.2   61.1    33   6/5 10/2 6/5 6/5 6/5 7/4 8/4 6/5   ATQ 55 DEF 35   costs 11 11 11 11 11 11 12 12
+gen15         0 %   47.7   57.0    32   7/4 7/4 6/5 7/4 6/5 7/4 9/3 8/4   ATQ 57 DEF 33   costs 11 11 11 11 11 11 12 12
+gen20         0 %   47.2   60.0    34   6/5 10/2 6/5 6/5 6/5 7/4 7/5 6/5   ATQ 54 DEF 36   costs 11 11 11 11 11 11 12 12
+top3          0 %   47.0   60.3    32   6/5 10/2 6/5 6/5 6/5 8/3 7/5 6/5   ATQ 55 DEF 35   costs 11 11 11 11 11 11 12 12
+gen5          0 %   44.4   49.6    32   6/5 6/5 6/5 6/5 8/4 6/5 7/5 7/4   ATQ 52 DEF 38   costs 11 11 11 11 11 11 12 12
+murs          0 %   39.7   42.0    24   6/5 6/5 6/5 6/5 6/5 6/5 7/5 7/5   ATQ 50 DEF 40   costs 11 11 11 11 11 11 12 12
+elite         0 %   26.4   14.3     2   10/5 10/5 5/2 6/2 10/5 10/5 5/2 6/2   ATQ 62 DEF 28   costs 7 7 8 8 15 15 15 15
+equilibre     0 %   25.7   19.2     2   8/3 8/3 8/3 8/3 8/3 8/3 9/3 9/3   ATQ 66 DEF 24   costs 11 11 11 11 11 11 12 12
+eliteTard     0 %   25.6   14.2     3   5/2 6/2 5/2 6/2 10/5 10/5 10/5 10/5   ATQ 62 DEF 28   costs 7 7 8 8 15 15 15 15
+
+best deck against 80 random legal decks: 66.8 %
+
+archetype against archetype (row wins, %)
+               canons      murs equilibre     mixte     elite eliteTard
+canons              —        69        46        35        62        58
+murs               31         —        86        57        96        95
+equilibre          54        14         —        24        61        64
+mixte              66        43        76         —        78        81
+elite              38         4        39        22         —        51
+eliteTard          42         5        37        19        49         —
+RESULT {"ko":0.40272331154684093,"turns":3.572962962962963,"games":45900,"value":0.5,"pools":["12450 cards, 50 pairs, 1225 of ATQ 10"],"tops":[{"top":[{"share":0.52956,"deck":"10/1 10/1 10/1 10/1 10/1 7/4 10/3 10/1","shape":"ATQ 77 DEF 13"},{"share":0.338695,"deck":"10/1 6/5 10/1 6/5 10/2 6/5 10/2 6/5","shape":"ATQ 64 DEF 26"},{"share":0.13173,"deck":"6/5 7/4 7/4 9/3 6/5 8/4 6/5 8/3","shape":"ATQ 57 DEF 33"}],"made":[{"name":"canons","deck":"10/1 10/1 10/1 10/1 10/1 10/1 10/2 10/2","shape":"ATQ 80 DEF 10","share":0.000005,"versus":0.24353531666666667},{"name":"murs","deck":"6/5 6/5 6/5 6/5 6/5 6/5 7/5 7/5","shape":"ATQ 50 DEF 40","share":0,"versus":0.39700282500000006},{"name":"equilibre","deck":"8/3 8/3 8/3 8/3 8/3 8/3 9/3 9/3","shape":"ATQ 66 DEF 24","share":0,"versus":0.2567321416666667},{"name":"mixte","deck":"10/1 6/5 10/1 6/5 10/2 6/5 10/2 6/5","shape":"ATQ 64 DEF 26","share":0.338695,"versus":0.5001482333333334},{"name":"elite","deck":"10/5 10/5 5/2 6/2 10/5 10/5 5/2 6/2","shape":"ATQ 62 DEF 28","share":0,"versus":0.263894175},{"name":"eliteTard","deck":"5/2 6/2 5/2 6/2 10/5 10/5 10/5 10/5","shape":"ATQ 62 DEF 28","share":0,"versus":0.2564213333333334}]}]}
+
+##### catalogue SEED=9
+gen 5 (28 s) best 0.663  6/5 6/5 6/5 6/5 6/5 6/5 8/4 7/5  ATQ 51 DEF 39
+gen 10 (54 s) best 0.625  3/5 8/1 10/5 3/5 4/5 8/5 9/5 10/4  ATQ 55 DEF 35
+gen 15 (81 s) best 0.652  6/5 7/4 6/5 6/5 6/5 6/5 8/4 8/4  ATQ 53 DEF 37
+gen 20 (111 s) best 0.665  7/4 8/3 6/5 6/5 6/5 6/5 8/4 8/4  ATQ 55 DEF 35
+gen 25 (140 s) best 0.687  8/3 6/5 7/4 6/5 10/2 6/5 8/4 7/4  ATQ 58 DEF 32
+gen 30 (173 s) best 0.683  6/5 7/4 6/5 6/5 7/4 6/5 9/3 8/4  ATQ 55 DEF 35
+
+rules budget 90 energy 22,22,23,23 life 40 defMul 2 maxSame 0 shuffle true
+field of 17 decks, 300 duels a pair, players: reader; KO 36 %, 3.68 turns
+
+everybody builds from 12450 cards, 50 pairs, 1225 of ATQ 10
+deck        share  vs meta  mean   worst  cards (queue order)
+canons       40 %   50.0   59.5    27   10/1 10/1 10/1 10/1 10/1 10/1 10/2 10/2   ATQ 80 DEF 10   costs 11 11 11 11 11 11 12 12
+top7         36 %   50.0   58.1    43   6/5 8/3 8/4 6/5 6/5 7/5 9/2 7/4   ATQ 57 DEF 33   costs 11 11 11 11 11 11 12 12
+top8         17 %   50.0   63.3    41   8/3 6/5 8/3 6/5 10/2 6/5 7/5 6/5   ATQ 57 DEF 33   costs 11 11 11 11 11 11 12 12
+mixte         7 %   49.9   45.1    29   10/1 6/5 10/1 6/5 10/2 6/5 10/2 6/5   ATQ 64 DEF 26   costs 11 11 11 11 11 11 12 12
+top2          0 %   47.9   63.4    33   8/3 6/5 7/4 6/5 10/2 6/5 8/4 7/4   ATQ 58 DEF 32   costs 11 11 11 11 11 11 12 12
+top1          0 %   46.3   62.5    33   6/5 7/4 6/5 6/5 7/4 6/5 9/3 8/4   ATQ 55 DEF 35   costs 11 11 11 11 11 11 12 12
+top3          0 %   48.3   59.1    41   7/4 8/3 6/5 8/3 6/5 6/5 7/5 8/4   ATQ 56 DEF 34   costs 11 11 11 11 11 11 12 12
+gen10         0 %   46.5   55.9    44   3/5 8/1 10/5 3/5 4/5 8/5 9/5 10/4   ATQ 55 DEF 35   costs 8 8 9 9 13 14 14 15
+top6          0 %   46.4   60.6    37   7/4 8/3 6/5 7/4 6/5 6/5 8/4 8/4   ATQ 56 DEF 34   costs 11 11 11 11 11 11 12 12
+top5          0 %   45.7   57.5    44   8/3 6/5 9/2 6/5 10/2 6/5 8/4 6/5   ATQ 59 DEF 31   costs 11 11 11 11 11 11 12 12
+top4          0 %   41.6   58.3    27   7/4 8/3 6/5 6/5 6/5 6/5 8/4 8/4   ATQ 55 DEF 35   costs 11 11 11 11 11 11 12 12
+gen15         0 %   40.8   56.0    33   6/5 7/4 6/5 6/5 6/5 6/5 8/4 8/4   ATQ 53 DEF 37   costs 11 11 11 11 11 11 12 12
+gen5          0 %   37.0   50.9    24   6/5 6/5 6/5 6/5 6/5 6/5 8/4 7/5   ATQ 51 DEF 39   costs 11 11 11 11 11 11 12 12
+murs          0 %   33.9   47.1    23   6/5 6/5 6/5 6/5 6/5 6/5 7/5 7/5   ATQ 50 DEF 40   costs 11 11 11 11 11 11 12 12
+elite         0 %   27.4   17.7     4   10/5 10/5 5/2 6/2 10/5 10/5 5/2 6/2   ATQ 62 DEF 28   costs 7 7 8 8 15 15 15 15
+equilibre     0 %   26.7   19.6     4   8/3 8/3 8/3 8/3 8/3 8/3 9/3 9/3   ATQ 66 DEF 24   costs 11 11 11 11 11 11 12 12
+eliteTard     0 %   24.0   15.4     1   5/2 6/2 5/2 6/2 10/5 10/5 10/5 10/5   ATQ 62 DEF 28   costs 7 7 8 8 15 15 15 15
+
+best deck against 80 random legal decks: 60.6 %
+
+archetype against archetype (row wins, %)
+               canons      murs equilibre     mixte     elite eliteTard
+canons              —        68        53        27        55        62
+murs               32         —        90        59        94        93
+equilibre          47        10         —        27        56        61
+mixte              73        41        73         —        78        79
+elite              45         6        44        22         —        56
+eliteTard          38         7        39        21        44         —
+RESULT {"ko":0.3636029411764706,"turns":3.684044117647059,"games":40800,"value":0.5,"pools":["12450 cards, 50 pairs, 1225 of ATQ 10"],"tops":[{"top":[{"share":0.39953,"deck":"10/1 10/1 10/1 10/1 10/1 10/1 10/2 10/2","shape":"ATQ 80 DEF 10"},{"share":0.3617,"deck":"6/5 8/3 8/4 6/5 6/5 7/5 9/2 7/4","shape":"ATQ 57 DEF 33"},{"share":0.16792,"deck":"8/3 6/5 8/3 6/5 10/2 6/5 7/5 6/5","shape":"ATQ 57 DEF 33"},{"share":0.07081,"deck":"10/1 6/5 10/1 6/5 10/2 6/5 10/2 6/5","shape":"ATQ 64 DEF 26"}],"made":[{"name":"canons","deck":"10/1 10/1 10/1 10/1 10/1 10/1 10/2 10/2","shape":"ATQ 80 DEF 10","share":0.39953,"versus":0.49999598333333334},{"name":"murs","deck":"6/5 6/5 6/5 6/5 6/5 6/5 7/5 7/5","shape":"ATQ 50 DEF 40","share":0,"versus":0.33925611666666666},{"name":"equilibre","deck":"8/3 8/3 8/3 8/3 8/3 8/3 9/3 9/3","shape":"ATQ 66 DEF 24","share":0,"versus":0.26709498333333337},{"name":"mixte","deck":"10/1 6/5 10/1 6/5 10/2 6/5 10/2 6/5","shape":"ATQ 64 DEF 26","share":0.07081,"versus":0.4990925416666667},{"name":"elite","deck":"10/5 10/5 5/2 6/2 10/5 10/5 5/2 6/2","shape":"ATQ 62 DEF 28","share":0,"versus":0.2739344083333333},{"name":"eliteTard","deck":"5/2 6/2 5/2 6/2 10/5 10/5 10/5 10/5","shape":"ATQ 62 DEF 28","share":0,"versus":0.240006875}]}]}
+
+##### catalogue SEED=10
+gen 5 (28 s) best 0.638  10/1 6/5 10/1 6/5 10/2 6/5 10/2 6/5  ATQ 64 DEF 26
+gen 10 (56 s) best 0.616  3/5 2/5 10/5 2/5 9/5 10/5 10/3 6/5  ATQ 52 DEF 38
+gen 15 (88 s) best 0.600  2/5 5/5 10/5 3/5 9/4 10/5 7/5 5/5  ATQ 51 DEF 39
+gen 20 (119 s) best 0.674  10/1 6/5 10/1 6/5 8/4 7/4 10/2 6/5  ATQ 63 DEF 27
+gen 25 (150 s) best 0.607  10/2 6/5 10/1 6/5 8/4 7/4 9/2 7/4  ATQ 63 DEF 27
+gen 30 (182 s) best 0.594  1/5 2/5 10/5 2/5 10/5 10/5 9/5 6/5  ATQ 50 DEF 40
+
+rules budget 90 energy 22,22,23,23 life 40 defMul 2 maxSame 0 shuffle true
+field of 18 decks, 300 duels a pair, players: reader; KO 40 %, 3.65 turns
+
+everybody builds from 12450 cards, 50 pairs, 1225 of ATQ 10
+deck        share  vs meta  mean   worst  cards (queue order)
+top5         39 %   50.0   56.4    35   3/5 2/5 10/5 4/4 10/5 9/5 10/4 4/5   ATQ 52 DEF 38   costs 7 8 8 9 14 14 15 15
+gen20        30 %   50.0   55.6    43   10/1 6/5 10/1 6/5 8/4 7/4 10/2 6/5   ATQ 63 DEF 27   costs 11 11 11 11 11 11 12 12
+canons       19 %   50.0   56.7    29   10/1 10/1 10/1 10/1 10/1 10/1 10/2 10/2   ATQ 80 DEF 10   costs 11 11 11 11 11 11 12 12
+top6          8 %   49.9   55.0    42   10/2 6/5 10/1 6/5 8/4 7/4 8/3 7/4   ATQ 62 DEF 28   costs 11 11 11 11 11 11 12 12
+top4          4 %   50.0   56.0    37   4/5 2/5 10/5 2/5 10/5 10/5 10/3 6/3   ATQ 54 DEF 36   costs 7 7 9 9 13 15 15 15
+top1          0 %   46.3   56.0    31   1/5 2/5 10/5 2/5 10/5 10/5 9/5 6/5   ATQ 50 DEF 40   costs 6 7 7 11 14 15 15 15
+gen5          0 %   49.3   52.8    43   10/1 6/5 10/1 6/5 10/2 6/5 10/2 6/5   ATQ 64 DEF 26   costs 11 11 11 11 11 11 12 12
+top3          0 %   48.9   55.9    38   3/5 2/5 10/5 2/5 10/5 10/5 8/5 6/4   ATQ 51 DEF 39   costs 7 7 8 10 13 15 15 15
+gen25         0 %   48.0   53.5    40   10/2 6/5 10/1 6/5 8/4 7/4 9/2 7/4   ATQ 63 DEF 27   costs 11 11 11 11 11 11 12 12
+top8          0 %   47.7   55.4    34   4/5 3/5 10/5 2/5 9/5 10/5 10/3 5/4   ATQ 53 DEF 37   costs 7 8 9 9 13 14 15 15
+top7          0 %   47.7   54.7    29   3/5 2/5 10/5 3/4 9/4 10/5 10/5 5/5   ATQ 52 DEF 38   costs 7 7 8 10 13 15 15 15
+murs          0 %   47.5   57.6    35   6/5 6/5 6/5 6/5 6/5 6/5 7/5 7/5   ATQ 50 DEF 40   costs 11 11 11 11 11 11 12 12
+gen10         0 %   47.3   56.0    37   3/5 2/5 10/5 2/5 9/5 10/5 10/3 6/5   ATQ 52 DEF 38   costs 7 7 8 11 13 14 15 15
+top2          0 %   47.2   56.4    33   4/5 2/5 10/5 3/5 9/5 10/5 10/3 4/5   ATQ 52 DEF 38   costs 7 8 9 9 13 14 15 15
+gen15         0 %   45.7   54.6    34   2/5 5/5 10/5 3/5 9/4 10/5 7/5 5/5   ATQ 51 DEF 39   costs 7 8 10 10 12 13 15 15
+equilibre     0 %   28.2   26.5    11   8/3 8/3 8/3 8/3 8/3 8/3 9/3 9/3   ATQ 66 DEF 24   costs 11 11 11 11 11 11 12 12
+elite         0 %   21.8   20.9     5   10/5 10/5 5/2 6/2 10/5 10/5 5/2 6/2   ATQ 62 DEF 28   costs 7 7 8 8 15 15 15 15
+eliteTard     0 %   20.8   20.0     5   5/2 6/2 5/2 6/2 10/5 10/5 10/5 10/5   ATQ 62 DEF 28   costs 7 7 8 8 15 15 15 15
+
+best deck against 80 random legal decks: 74.9 %
+
+archetype against archetype (row wins, %)
+               canons      murs equilibre     elite eliteTard
+canons              —        65        45        61        60
+murs               35         —        88        95        95
+equilibre          55        12         —        56        64
+elite              39         5        44         —        52
+eliteTard          40         5        36        48         —
+RESULT {"ko":0.4025054466230937,"turns":3.6463398692810456,"games":45900,"value":0.5,"pools":["12450 cards, 50 pairs, 1225 of ATQ 10"],"tops":[{"top":[{"share":0.389595,"deck":"3/5 2/5 10/5 4/4 10/5 9/5 10/4 4/5","shape":"ATQ 52 DEF 38"},{"share":0.303695,"deck":"10/1 6/5 10/1 6/5 8/4 7/4 10/2 6/5","shape":"ATQ 63 DEF 27"},{"share":0.1905,"deck":"10/1 10/1 10/1 10/1 10/1 10/1 10/2 10/2","shape":"ATQ 80 DEF 10"},{"share":0.075255,"deck":"10/2 6/5 10/1 6/5 8/4 7/4 8/3 7/4","shape":"ATQ 62 DEF 28"}],"made":[{"name":"canons","deck":"10/1 10/1 10/1 10/1 10/1 10/1 10/2 10/2","shape":"ATQ 80 DEF 10","share":0.1905,"versus":0.49982992500000006},{"name":"murs","deck":"6/5 6/5 6/5 6/5 6/5 6/5 7/5 7/5","shape":"ATQ 50 DEF 40","share":0,"versus":0.47450215833333337},{"name":"equilibre","deck":"8/3 8/3 8/3 8/3 8/3 8/3 9/3 9/3","shape":"ATQ 66 DEF 24","share":0,"versus":0.28187585833333334},{"name":"mixte","deck":"10/1 6/5 10/1 6/5 10/2 6/5 10/2 6/5","shape":"ATQ 64 DEF 26","share":0,"versus":0.4934846083333334},{"name":"elite","deck":"10/5 10/5 5/2 6/2 10/5 10/5 5/2 6/2","shape":"ATQ 62 DEF 28","share":0,"versus":0.21752021666666665},{"name":"eliteTard","deck":"5/2 6/2 5/2 6/2 10/5 10/5 10/5 10/5","shape":"ATQ 62 DEF 28","share":0,"versus":0.20764715}]}]}

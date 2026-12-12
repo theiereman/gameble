@@ -2,11 +2,17 @@ require "test_helper"
 require_relative "../support/game_sets"
 require_relative "../support/steam_sign_in"
 require_relative "../support/supporters"
+require_relative "../../app/domains/accounts/test/support/player_records"
+require_relative "../../app/domains/catalog/test/support/catalog_sets"
+require_relative "../../app/domains/game/test/support/discoveries"
 
 class PioneerRankingsControllerTest < ActionDispatch::IntegrationTest
   include GameSets
   include SteamSignIn
   include Supporters
+  include PlayerRecords
+  include CatalogSets
+  include Discoveries
 
   STREAM = { "Accept" => "text/vnd.turbo-stream.html" }.freeze
 
@@ -17,11 +23,11 @@ class PioneerRankingsControllerTest < ActionDispatch::IntegrationTest
   end
 
   def pioneer(number, name, **attributes)
-    Accounts::Player.create!(steam_id: (76561197960600000 + number).to_s, persona_name: name, **attributes)
+    create_player(steam_id: (76561197960600000 + number).to_s, persona_name: name, **attributes)
   end
 
   def discover(player, card_season_ids, at: Time.current)
-    Game::FirstDiscovery.insert_all!(Array(card_season_ids).map do |card_season_id|
+    insert_discoveries!(Array(card_season_ids).map do |card_season_id|
       { card_season_id:, player_id: player.id, discovered_at: at, created_at: at, updated_at: at }
     end)
   end

@@ -1,37 +1,5 @@
 import { describe, expect, it, vi } from "vitest"
-import {
-  dismissibleKeys,
-  hiddenLines,
-  keysToSend,
-  legacyStorageKey,
-  linesSeenHere,
-  opensTarget,
-  READ_KEYS_PER_POST,
-  sendRead,
-  takeLegacySeen,
-  type BellLine,
-  type BellStorage,
-} from "./bell"
-
-const OWNER = "hugo-token"
-
-function memory(): BellStorage & { items: Map<string, string> } {
-  const items = new Map<string, string>()
-  return {
-    items,
-    getItem: (key) => items.get(key) ?? null,
-    removeItem: (key) => void items.delete(key),
-  }
-}
-
-const refusing: BellStorage = {
-  getItem: () => {
-    throw new Error("denied")
-  },
-  removeItem: () => {
-    throw new Error("denied")
-  },
-}
+import { dismissibleKeys, hiddenLines, keysToSend, linesSeenHere, opensTarget, sendRead, type BellLine } from "./bell"
 
 const trade: BellLine = { key: "trade:abc:1", path: "/en/trades/abc", lasting: false, read: false }
 const invitation: BellLine = { key: "invitation:def", path: "/en/friends", lasting: false, read: false }
@@ -79,38 +47,6 @@ describe("keysToSend", () => {
     )
     expect(keysToSend(["trade:abc:1"], [trade], new Set(["trade:abc:1"]))).toEqual([])
     expect(keysToSend(["mission:2026-10-05"], [], new Set())).toEqual(["mission:2026-10-05"])
-  })
-})
-
-describe("takeLegacySeen", () => {
-  it("hands over this browser's old seen lines once, then forgets them", () => {
-    const storage = memory()
-    storage.items.set(legacyStorageKey(OWNER), JSON.stringify(["trade:abc:1", 7, "", "mission:1"]))
-    storage.items.set(legacyStorageKey("lea-token"), JSON.stringify(["invitation:def"]))
-
-    expect(takeLegacySeen(storage, OWNER)).toEqual(["trade:abc:1", "mission:1"])
-    expect(takeLegacySeen(storage, OWNER)).toEqual([])
-    expect(storage.items.has(legacyStorageKey("lea-token"))).toBe(true)
-  })
-
-  it("finds nothing without storage, with refusing storage, or with a damaged entry", () => {
-    expect(takeLegacySeen(null, OWNER)).toEqual([])
-    expect(takeLegacySeen(refusing, OWNER)).toEqual([])
-
-    const damaged = memory()
-    damaged.items.set(legacyStorageKey(OWNER), "{not json")
-    expect(takeLegacySeen(damaged, OWNER)).toEqual([])
-    expect(damaged.items.has(legacyStorageKey(OWNER))).toBe(false)
-  })
-
-  it("keeps only the newest keys past one post", () => {
-    const storage = memory()
-    const keys = Array.from({ length: READ_KEYS_PER_POST + 5 }, (_, week) => `mission:${week}`)
-    storage.items.set(legacyStorageKey(OWNER), JSON.stringify(keys))
-
-    const taken = takeLegacySeen(storage, OWNER)
-    expect(taken).toHaveLength(READ_KEYS_PER_POST)
-    expect(taken[0]).toBe("mission:5")
   })
 })
 

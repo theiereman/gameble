@@ -1,0 +1,20 @@
+<dialog id="confirm-dialog" class="modal" aria-labelledby="confirm-dialog-title" aria-describedby="confirm-dialog-text" data-controller="dialog" data-action="click-&gt;dialog#closeOnScrim">
+  <div class="panel panel--brackets modal__panel">
+    <span class="modal__handle" aria-hidden="true"></span>
+    <div class="modal__head">
+      <p id="confirm-dialog-title" class="modal__title kicker">Please confirm</p>
+      <button type="button" class="modal__close" aria-label="Close" data-action="dialog#close">
+        <svg class="pixel-icon modal__close-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 7" width="14" height="14" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM5 1h1v1h-1zM2 2h1v1h-1zM4 2h1v1h-1zM3 3h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM1 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM6 6h1v1h-1z"></path></svg>
+      </button>
+    </div>
+    <form method="dialog" class="confirm-dialog">
+      <p id="confirm-dialog-text" class="confirm-dialog__text" data-confirm-message=""></p>
+      <div class="confirm-dialog__actions">
+        <button type="submit" class="button button--primary" value="confirm">Confirm</button>
+
+        <button type="submit" class="button button--secondary" value="cancel">Cancel</button>
+
+      </div>
+    </form>
+</div>
+</dialog>

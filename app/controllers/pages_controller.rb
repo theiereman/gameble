@@ -19,9 +19,7 @@ class PagesController < ApplicationController
     @goal_reward = Game::GoalRewardStatus.call(current_player)
     @achievements = Game::AchievementBoard.summary(current_player)
     load_showcase if @season
-    @welcome = current_player.welcome_pending
-    Accounts::CloseWelcomeJob.perform_later(current_player.id) if @welcome
-    load_release_note unless @welcome
+    load_one_time_panels
     @collection = collection if @season
     @goals = Game::GoalNeeds.call(current_player)
     @live_strip = LiveStream.strip_items
@@ -83,7 +81,7 @@ class PagesController < ApplicationController
       authorize :landing, :show?
       send_markdown(LandingMarkdown.new(
         samples: Catalog::LandingSampleCards.call(locale: I18n.locale),
-        odds: helpers.odds_rows(Game::DrawOdds::REGULAR),
+        odds: helpers.odds_rows(Game::PackRules.call.regular_odds),
         roadmap: Catalog::LandingRoadmap.call(locale: I18n.locale),
         season_facts: readable { Game::LandingSeasonFacts.call(locale: I18n.locale) },
         links: landing_markdown_links
@@ -107,10 +105,9 @@ class PagesController < ApplicationController
       nil
     end
 
-    # Shown once: seen as soon as the hub shows it, in a dialog or, in the app, by opening its sheet.
-    def load_release_note
-      @release_note = Accounts::ReleaseNotes.unseen_by(current_player, running: running_release)
-      Accounts::SeeReleaseNoteJob.perform_later(current_player.id, @release_note.id) if @release_note
+    def load_one_time_panels
+      @welcome = current_player.welcome_pending
+      @release_note = Accounts::ReleaseNotes.unseen_by(current_player, running: running_release) unless @welcome
     end
 
     def load_showcase

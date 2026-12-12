@@ -3,6 +3,7 @@ require_relative "../../support/hidden_back_office"
 require_relative "../../support/steam_sign_in"
 require_relative "../../support/running_release"
 require_relative "../../support/claude_writer_stubs"
+require_relative "../../../app/domains/accounts/test/support/release_note_stubs"
 
 module BackOffice
   # The release notes of the back-office, administrators only: one per
@@ -14,15 +15,15 @@ module BackOffice
     include RunningRelease
     include ClaudeWriterStubs
     include ActiveJob::TestHelper
+    include ReleaseNoteStubs
 
     setup do
       @administrator = accounts_players(:administrator)
       @stubs = Faraday::Adapter::Test::Stubs.new
-      @adapter_was = Accounts::GithubReleaseChanges.connection_adapter
-      Accounts::GithubReleaseChanges.connection_adapter = [ :test, @stubs ]
+      @adapter_was = swap_release_changes_adapter([ :test, @stubs ])
     end
 
-    teardown { Accounts::GithubReleaseChanges.connection_adapter = @adapter_was }
+    teardown { swap_release_changes_adapter(@adapter_was) }
 
     def stub_github(tags:, range:, subjects:)
       json = { "Content-Type" => "application/json" }
@@ -53,9 +54,8 @@ module BackOffice
       assert_includes response.body, newer.token
     end
 
-    test "with Claude, writing a note leaves it to a job to prepare and comes back to the list" do
+    test "writing a note creates it as preparing and leaves GitHub and Claude to a job, back to the list" do
       with_anthropic_key
-      stub_github(tags: %w[v1.3.0-rc.2 v1.2.1], range: "v1.2.1...v1.3.0-rc.2", subjects: [ "feat(booster): a capsule opens at once" ])
       sign_in(@administrator)
 
       post back_office_release_notes_path(locale: :fr), params: { version: "v1.3.0" }
@@ -63,43 +63,21 @@ module BackOffice
       note = Accounts::ReleaseNotes.by_version("v1.3.0")
       assert_redirected_to "/fr/back-office/release-notes"
       assert_predicate note, :preparing?
-      assert_equal "## Nouveautés\n- A capsule opens at once", note.body_fr
+      assert_equal [ "", "" ], [ note.body_fr, note.body_en ]
       assert_enqueued_with(job: PrepareReleaseNoteJob, args: [ @administrator, note.token ])
-      assert_match(/Claude condense les commits de v1.3.0/, flash[:notice])
+      assert_match(/Les commits de v1.3.0 arrivent de GitHub/, flash[:notice])
       follow_redirect!
-      assert_select "[data-release-note-version='v1.3.0'][data-release-note-state=preparing]", /Claude la prépare/
+      assert_select "[data-release-note-version='v1.3.0'][data-release-note-state=preparing]", /En préparation/
       assert_select "turbo-cable-stream-source[signed-stream-name]"
     end
 
-    test "writing a note drafts it from the release's commits and opens its editor" do
-      without_anthropic_key
-      stub_github(tags: %w[v1.3.0-rc.2 v1.2.1], range: "v1.2.1...v1.3.0-rc.2", subjects: [ "feat(booster): a capsule opens at once", "docs: notes" ])
-      sign_in(@administrator)
-
-      post back_office_release_notes_path(locale: :fr), params: { version: "v1.3.0" }
-
-      note = Accounts::ReleaseNotes.by_version("v1.3.0")
-      assert_redirected_to "/fr/back-office/release-notes/#{note.token}/edit"
-      assert_predicate note, :draft?
-      assert_equal "## Nouveautés\n- A capsule opens at once", note.body_fr
-      assert_equal "## New\n- A capsule opens at once", note.body_en
-      assert_match(/1 nouveautés et 0 corrections tirées des commits entre v1.2.1 et v1.3.0-rc.2/, flash[:notice])
-      follow_redirect!
-      assert_select "h1", "La note de v1.3.0"
-      assert_select "textarea[name=body_en]", "## New\n- A capsule opens at once"
-      assert_select "#release-note-preview .release-note__item", "A capsule opens at once"
-    end
-
-    test "a note written while GitHub is silent starts blank; a second one for the same release opens the first" do
-      @stubs.get("/repos/theiereman/gameble/tags") { [ 500, {}, "" ] }
+    test "a second note for the same release opens the first, and a badly written version is refused" do
       sign_in(@administrator)
 
       post back_office_release_notes_path(locale: :en), params: { version: "v1.3.0" }
       note = Accounts::ReleaseNotes.by_version("v1.3.0")
-      assert_equal [ "", "" ], [ note.body_fr, note.body_en ]
-      assert_match(/write it from scratch/, flash[:notice])
 
-      assert_no_difference -> { Accounts::ReleaseNote.count } do
+      assert_no_difference -> { release_note_count } do
         post back_office_release_notes_path(locale: :en), params: { version: "v1.3.0" }
       end
       assert_redirected_to "/en/back-office/release-notes/#{note.token}/edit"

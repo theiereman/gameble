@@ -38,7 +38,7 @@ class Market::BidsControllerTest < ActionDispatch::IntegrationTest
   def refusal = css_select("p#annonce-error, p.market-bid__refusal").first&.text
 
   test "a visitor is sent home and nothing is placed" do
-    assert_no_difference -> { Game::Market::Bid.count } do
+    assert_no_difference -> { bid_count } do
       post_bid("300")
     end
 
@@ -49,7 +49,7 @@ class Market::BidsControllerTest < ActionDispatch::IntegrationTest
     sign_in(@second)
     @second.update_columns(banned_at: Time.current)
 
-    assert_no_difference -> { Game::Market::Bid.count } do
+    assert_no_difference -> { bid_count } do
       post_bid("300")
     end
 
@@ -87,6 +87,15 @@ class Market::BidsControllerTest < ActionDispatch::IntegrationTest
     assert_select "input#annonce-maximum[value='']"
     assert_select "[data-annonce-field-answered-value=true]"
     assert_equal [ 700, 300 ], figures(@second)
+  end
+
+  test "a bid also replaces the price panel with its leader and the history with the new line" do
+    @first.update_columns(persona_name: "Bob")
+    sign_in(@first)
+    post_bid("300")
+
+    assert_select "turbo-stream[action=replace][target=annonce-figures] .market-listing__leader", /Leading:\s*Bob/
+    assert_select "turbo-stream[action=replace][target=annonce-history] .market-history__line--bid", count: 1
   end
 
   test "a bid beaten at once names the new price and minimum, focuses the field and shows no other maximum" do
@@ -167,7 +176,7 @@ class Market::BidsControllerTest < ActionDispatch::IntegrationTest
     sign_in(@second)
 
     [ "12,5", "30,0000" ].each do |maximum|
-      assert_no_difference -> { Game::Market::Bid.count } do
+      assert_no_difference -> { bid_count } do
         post_bid(maximum)
       end
       assert_equal "Enter a whole number of PiCoins, above zero.", refusal

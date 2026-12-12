@@ -20,7 +20,7 @@ module Game
 
     def visible_owner(viewer, token)
       owner = Accounts::PlayerByToken.call(token)
-      owner && owner != viewer && Visibility.visible?(viewer, owner, staff_sees_all: false) ? Success(owner) : Failure(:profile_not_found)
+      owner && owner != viewer && ProfileAccess.visible?(viewer, owner, staff_sees_all: false) ? Success(owner) : Failure(:profile_not_found)
     end
 
     def not_visited_recently(viewer, owner, now)

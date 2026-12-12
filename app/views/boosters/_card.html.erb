@@ -33,7 +33,7 @@
       <% end %>
       <% if market %>
         <button type="button" class="booster-card__action booster-card__entrust" data-market="entrust" data-tip="<%= t("booster.entrust_tip") %>"><%= pixel_icon("entrust", class: "booster-card__action-icon") %></button>
-        <button type="button" class="booster-card__action booster-card__sell" data-market="sell" data-tip="<%= t("booster.sell_tip") %>"><%= pixel_icon("sell", class: "booster-card__action-icon") %></button>
+        <button type="button" class="booster-card__action booster-card__sell" data-market="sell" data-tiers="<%= Game::Market::SoldRarities::NAMES.join(" ") %>" data-tip="<%= t("booster.sell_tip") %>"><%= pixel_icon("sell", class: "booster-card__action-icon") %></button>
       <% end %>
     </div>
   </li>

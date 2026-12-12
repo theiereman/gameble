@@ -2,7 +2,7 @@ module Game
   module OwnMetrics
     Race = Data.define(:service, :closing_season, :state, :entries, :ahead_gap, :behind_gap) do
       def self.for(player, focus, now:, dormant:)
-        closing = (Catalog::Season.published.maximum(:number) || 0) + 1
+        closing = (Catalog::SeasonFacts.call.published.maximum(:number) || 0) + 1
         return new(focus.service, closing, :ineligible, [], nil, nil) if (focus.grade || 0) < Services::SEATED_GRADE
 
         standings = SeatRace.call(from: Catalog::PublishedSeason.call&.published_at, to: now, service: focus.service).fetch(focus.service)
@@ -17,10 +17,10 @@ module Game
       def self.race_state(mine, dormant) = mine ? :running : (dormant ? :dormant : :outside)
 
       def self.entries_at(player, standings, positions, mine)
-        players = Accounts::Player.where(id: standings.values_at(*positions).map(&:player_id)).index_by(&:id)
+        players = Accounts::PlayerDirectory.call.where(id: standings.values_at(*positions).map(&:player_id)).index_by(&:id)
         positions.map do |position|
           racer = players.fetch(standings[position].player_id)
-          Race::Entry.new(position + 1, racer, standings[position].figure, position == mine, Visibility.visible?(player, racer))
+          Race::Entry.new(position + 1, racer, standings[position].figure, position == mine, ProfileAccess.visible?(player, racer))
         end
       end
 

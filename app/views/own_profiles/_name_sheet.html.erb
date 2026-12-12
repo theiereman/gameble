@@ -1,0 +1,13 @@
+<%# locals: (player:, page: false) %>
+<%= render BottomSheetComponent.new(id: "me-name-sheet", title: t(".heading"), page:) do %>
+  <div class="me-sheet">
+    <p id="me-name-intro" class="me-sheet__intro"><%= t(".intro") %></p>
+    <%= form_with url: personalization_name_path, method: :patch, class: "me-name" do %>
+      <%= text_field_tag :name, Accounts::PersonaName.clean(player.persona_name), id: "me-name-input", class: "me-name__input",
+            maxlength: Accounts::PersonaName::LENGTH, autocomplete: "nickname", required: true,
+            aria: { label: t(".heading"), describedby: "me-name-intro me-name-limit" } %>
+      <%= render ButtonComponent.new(variant: :secondary, type: :submit) do %><%= t(".save") %><% end %>
+    <% end %>
+    <p id="me-name-limit" class="me-sheet__note"><%= t(".limit", count: Accounts::PersonaName::LENGTH) %></p>
+  </div>
+<% end %>

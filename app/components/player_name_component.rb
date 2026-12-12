@@ -21,7 +21,7 @@ class PlayerNameComponent < ViewComponent::Base
 
   private
     def shown_name
-      if @linked && Game::Visibility.visible?(@viewer, @player, friends: @friends)
+      if @linked && Game::ProfileAccess.visible?(@viewer, @player, friends: @friends)
         link_to(name, helpers.brother_path(token: @player.token), class: "player-name player-name--linked")
       else
         tag.span(name, class: "player-name")

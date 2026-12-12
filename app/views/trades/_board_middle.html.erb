@@ -1,11 +1,20 @@
 <% edit_message = local_assigns[:edit_message] %>
-<div class="trade-board__middle">
+<% phone_message = local_assigns[:phone_message] %>
+<%= tag.div class: class_names("trade-board__middle", "trade-board__middle--staked": local_assigns[:staked], "trade-board__middle--duelled": local_assigns[:duelled]) do %>
   <%= pixel_icon("swap", class: "trade-board__swap") %>
-  <%= tag.p message, class: class_names("trade-board__message", "trade-board__read-only": edit_message), tabindex: -1 %>
+  <% if local_assigns[:staked] %>
+    <p class="trade-board__versus trade-board__phone-only" aria-hidden="true"><%= t("trades.duel.versus_mark") %></p>
+  <% elsif local_assigns[:duelled] %>
+    <%= pixel_icon("tab-duels", class: "trade-board__swords trade-board__phone-only") %>
+  <% end %>
+  <%= tag.p message, class: class_names("trade-board__message", "trade-board__read-only": edit_message, "trade-board__wide-only": phone_message), tabindex: -1 %>
+  <% if phone_message %>
+    <p class="trade-board__message trade-board__phone-only"><%= phone_message %></p>
+  <% end %>
   <% if edit_message %>
     <%= tag.p edit_message, class: "trade-board__message trade-board__edit-only", tabindex: -1 %>
   <% end %>
   <% if flash[:trade_error] %>
     <p class="trade-board__error" role="alert"><%= flash[:trade_error] %></p>
   <% end %>
-</div>
+<% end %>

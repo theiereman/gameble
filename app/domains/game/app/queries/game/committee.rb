@@ -6,10 +6,10 @@ module Game
       holders = ServiceSeat.where(season_number:).pluck(:service, :player_id).to_h
       return [] if holders.empty?
 
-      players = Accounts::Player.where(id: holders.values.compact).index_by(&:id)
+      players = Accounts::PlayerDirectory.call.where(id: holders.values.compact).index_by(&:id)
       Services::KEYS.map do |service|
         player = players[holders[service]]
-        Member.new(service:, player: (player if Visibility.visible?(viewer, player)), held: !holders[service].nil?)
+        Member.new(service:, player: (player if ProfileAccess.visible?(viewer, player)), held: !holders[service].nil?)
       end
     end
   end

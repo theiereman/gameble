@@ -1,11 +1,12 @@
 module Game
   class FeedEntry < ApplicationRecord
     self.table_name = "game_feed_entries"
+    self.ignored_columns += %w[moves]
 
     NOTABLE_TIER = 4
     DISCOVERY_TIER = 3
 
-    KINDS = %w[pull discovery trade repost set verdict sale duel_stats promotion reorganisation nomination].freeze
+    KINDS = %w[pull discovery trade repost set verdict sale promotion reorganisation nomination].freeze
 
     RECORD_COMPLETION_SQL = <<~SQL.squish.freeze
       WITH reached AS (
@@ -54,7 +55,7 @@ module Game
     end
 
     def self.record_repost(player_id:, card_season_id:, at:)
-      rarity = Catalog::CardSeason.where(id: card_season_id).pick(:rarity)
+      rarity = Catalog::CardSeasonFacts.call.where(id: card_season_id).pick(:rarity)
       create!(kind: "repost", player_id:, card_season_id:, rarity: Catalog::Rarity::TIERS.key(rarity.to_sym),
         notable: true, occurred_at: at)
     end
@@ -82,11 +83,6 @@ module Game
       insert_all([ row ], unique_by: :index_game_feed_entries_one_verdict_per_week, record_timestamps: false)
     end
 
-    def self.record_duel_stats(moves:, week_start:, now:)
-      row = { kind: "duel_stats", moves:, notable: true, occurred_at: week_start.to_time(:utc), created_at: now, updated_at: now }
-      insert_all([ row ], unique_by: :index_game_feed_entries_one_duel_stats_per_week, record_timestamps: false)
-    end
-
     def self.record_promotion(player_id:, service:, grade:, now:)
       create!(kind: "promotion", player_id:, service:, grade:, notable: true, occurred_at: now, created_at: now, updated_at: now)
     end
@@ -101,23 +97,6 @@ module Game
     def self.record_nomination(season_number:, now:)
       create!(kind: "nomination", season_number:, notable: true, occurred_at: now, created_at: now, updated_at: now)
     end
-
-    def self.record_sale(buyer_id:, card_season_id:, price:, settings:, at:, listing_id: nil, order_id: nil)
-      rarity = Catalog::Rarity::TIERS.key(Catalog::CardSeason.where(id: card_season_id).pick(:rarity)&.to_sym)
-      return unless rarity && notable_sale?(rarity, price, settings)
-
-      row = { kind: "sale", player_id: buyer_id, listing_id:, order_id:, card_season_id:, rarity:, notable: true,
-        occurred_at: at, created_at: at, updated_at: at }
-      unique_by = order_id ? :index_game_feed_entries_one_sale_per_order : :index_game_feed_entries_one_sale_per_listing
-      insert_all([ row ], unique_by:, record_timestamps: false)
-    end
-
-    def self.notable_sale?(rarity, price, settings)
-      rarity >= NOTABLE_TIER ||
-        price >= settings.feed_threshold_multiple * settings.minimum_price(Catalog::Rarity::TIERS.fetch(rarity))
-    end
-    private_class_method :notable_sale?
-
     def self.best_card(card_season_ids, rarities)
       card_season_ids.select { rarities[it] }.min_by { |id| [ -rarities[id], id ] }
     end

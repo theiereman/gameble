@@ -1,5 +1,7 @@
 module Game
   class Operation < ApplicationOperation
+    include TierPublishing
+
     def self.method_added(name)
       if name == :call && self != Game::Operation
         # dry-operation prepends a (*args, **kwargs) wrapper that a redefinition would otherwise resolve to.
@@ -13,6 +15,8 @@ module Game
       super
     end
 
+    def self.failure_message(code, **values) = super(code, budget: DeckBuilder.budget, **values)
+
     def self.stream_name(player_id)
       player_id ? "Game::Player$#{player_id}" : "Game::Archives"
     end
@@ -23,16 +27,8 @@ module Game
       Operation.stream_name(player_id)
     end
 
-    def publish_tiers(player_id, reached)
-      reached.each do |set_id, tier|
-        event = tier == "complete" ? SetCompleted.new(data: { player_id:, set_id: }) : SetTierReached.new(data: { player_id:, set_id:, tier: })
-        publish(event, stream_name: stream_name(player_id))
-      end
-      Success()
-    end
-
     def require_player(player)
-      if player.is_a?(Accounts::Player) && player.persisted? && !player.banned? && !player.deleted?
+      if Accounts::PlayerKind.player?(player) && player.persisted? && !player.banned? && !player.deleted?
         Success(player)
       else
         Failure(:player_required)
@@ -40,12 +36,12 @@ module Game
     end
 
     def require_account(player)
-      player.is_a?(Accounts::Player) && player.persisted? ? Success(player) : Failure(:player_required)
+      Accounts::PlayerKind.player?(player) && player.persisted? ? Success(player) : Failure(:player_required)
     end
 
     def lock_bank(player)
       BankLock.acquire(player.id)
-      Accounts::Player.where(id: player.id).where.not(deleted_at: nil).exists? ? Failure(:player_required) : Success()
+      Accounts::PlayerDirectory.call.where(id: player.id).where.not(deleted_at: nil).exists? ? Failure(:player_required) : Success()
     end
   end
 end

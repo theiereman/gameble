@@ -4,6 +4,8 @@ require_relative "../support/library_requests"
 require_relative "../support/market"
 require_relative "../support/market_listings"
 require_relative "../support/steam_sign_in"
+require_relative "../../app/domains/game/test/support/holdings"
+require_relative "../../app/domains/catalog/test/support/catalog_sets"
 
 # A copy on sale or in a pending trade stays owned but is set apart: its
 # reasons under the owner's tile, out of the duplicates, in the detail's copies.
@@ -13,6 +15,8 @@ class CollectionReservedCopiesTest < ActionDispatch::IntegrationTest
   include MarketListings
   include MarketSettings
   include SteamSignIn
+  include Holdings
+  include CatalogSets
 
   setup do
     open_market!
@@ -34,9 +38,8 @@ class CollectionReservedCopiesTest < ActionDispatch::IntegrationTest
   end
 
   def add_puzzle_set
-    set_id = Catalog::Set.insert_all!([ { season_id: catalog_seasons(:one).id, kind: "theme", key: "puzzle", params: { "theme" => "puzzle" } } ],
-      returning: :id).rows.flatten.sole
-    Catalog::SetMembership.insert_all!([ [ :portal_one, 1 ], [ :common_card_one, 2 ] ].map do |card_season, position|
+    set_id = insert_set_row!(season_id: catalog_seasons(:one).id, kind: "theme", key: "puzzle", params: { "theme" => "puzzle" })
+    insert_set_memberships!([ [ :portal_one, 1 ], [ :common_card_one, 2 ] ].map do |card_season, position|
       { set_id:, card_season_id: catalog_card_seasons(card_season).id, position: }
     end)
   end
@@ -119,23 +122,6 @@ class CollectionReservedCopiesTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_equal [ "1 on sale", "1 in a trade" ], reasons("Portal")
     assert_empty reasons("Tin Soldier")
-  end
-
-  test "a copy a deck blocks reads as in a deck, on the grid, the album and the detail, never as in a trade" do
-    add_puzzle_set
-    deck = Game::Deck.create!(player_id: @player.id, name: "Vieux briscards")
-    Game::DeckCard.create!(deck_id: deck.id, card_season_id: @portal.id, card_id: @portal.card_id, slot: 1)
-    Game::Holding.where(player_id: @player.id, card_season_id: @portal.id).update_all("reserved = reserved + 1")
-    sign_in(@player)
-
-    get library_cards_path(locale: :en)
-    assert_equal [ "In a deck", "1 on sale", "1 in a trade" ], reasons("Portal")
-
-    get library_set_path(locale: :fr, kind: "theme", key: "puzzle")
-    assert_equal [ "Dans un deck", "1 en vente", "1 en échange" ], reasons("Portal")
-
-    get card_season_path(locale: :en, slug: "portal", number: 1)
-    assert_select ".card-detail__copies", "3 copies, including 1 in a deck, 1 on sale, and 1 in a trade"
   end
 
   test "an only copy on sale keeps its tile owned, with its reason" do

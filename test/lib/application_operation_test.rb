@@ -61,6 +61,21 @@ class ApplicationOperationTest < ActiveSupport::TestCase
     assert_empty widget_created_events
   end
 
+  test "publishing from a handler raises" do
+    unsubscribe = event_store.subscribe(->(_event) { Sample::CreateWidget.new.call(name: "Inner") }, to: [ Sample::WidgetCreated ])
+
+    assert_raises(EventHandling::PublishedFromHandler) { Sample::CreateWidget.new.call(name: "Portal") }
+  ensure
+    unsubscribe&.call
+  end
+
+  test "publishing outside a transaction raises" do
+    operation = Sample::CreateWidget.new
+    operation.define_singleton_method(:inside_transaction?) { false }
+
+    assert_raises(RuntimeError) { operation.call(name: "Portal") }
+  end
+
   test "a failure code maps to a locale key under the operation's pack" do
     assert_equal "errors.sample.rejected", Sample::CreateWidget.failure_key(:rejected)
   end

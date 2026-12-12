@@ -1,0 +1,42 @@
+<%# locals: (editor:, filters:, count:) %>
+<%= form_with url: deck_collection_path, method: :get, class: "filters deck-filters", html: { role: "search", id: "deck-filters", autocomplete: "off" }, data: {
+  controller: "collection-filters", turbo_frame: "collection-results", deck_filters_target: "form",
+  action: "keydown.esc->deck-filters#keep:stop change->collection-filters#changed submit->collection-filters#submitted turbo:frame-load@document->collection-filters#resultsLoaded"
+} do %>
+  <%= hidden_field_tag :credits, Game::DeckLimits.budget - editor.cost, id: nil, data: { deck_editor_target: "credits" } %>
+  <ul class="filter-row" aria-label="<%= t("library.filters.title") %>">
+    <% { rarity: t("library.filters.groups.rarity"), stats: t("decks.editor.filters.stats") }.each do |group, label| %>
+      <li>
+        <%= tag.a(**bottom_sheet_opener(filter_sheet_id(group)), class: "filter-chip filter-row__pastille") do %>
+          <span class="filter-chip__text">
+            <%= label %>
+            <span class="filter-row__count" data-collection-filters-target="pastilleCount" data-groups="<%= group %>" hidden><span class="visually-hidden"><%= t("library.filters.active") %></span> <span data-pastille-number>0</span></span>
+          </span>
+        <% end %>
+      </li>
+    <% end %>
+    <li data-collection-filters-target="group" data-group="fits">
+      <label class="filter-chip">
+        <%= check_box_tag "fits", "1", false, id: nil, class: "filter-chip__box" %>
+        <span class="filter-chip__text"><%= t("decks.editor.filters.fits") %></span>
+      </label>
+    </li>
+  </ul>
+  <%= render BottomSheetComponent.new(id: filter_sheet_id(:rarity), title: t("library.filters.groups.rarity")) do %>
+    <div class="filter-sheet">
+      <%= render "library/rarity_filter", chosen: filters.rarities, titled: true %>
+      <p class="filter-sheet__status" role="status" data-collection-filters-target="sheetStatus"><%= t("library.grid.result", count:) %></p>
+    </div>
+  <% end %>
+  <%= render BottomSheetComponent.new(id: filter_sheet_id(:stats), title: t("decks.editor.filters.stats_title")) do %>
+    <div class="filter-sheet">
+      <div class="filter-sheet" data-collection-filters-target="group" data-group="stats">
+        <% DeckFilters::STATS.each do |stat| %>
+          <%= render "decks/range_filter", stat:, filters: %>
+        <% end %>
+      </div>
+      <p class="filter-sheet__status" role="status" data-collection-filters-target="sheetStatus"><%= t("library.grid.result", count:) %></p>
+    </div>
+  <% end %>
+  <button type="button" class="filters__clear" data-collection-filters-target="clear" data-action="deck-filters#clear" hidden><%= t("library.filters.clear") %></button>
+<% end %>

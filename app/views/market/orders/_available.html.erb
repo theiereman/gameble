@@ -1,6 +1,6 @@
 <%# locals: (card:, listings:, pagy:, archive_offers: [], buyable: false, caps: {}) %>
 <%= render PanelComponent.new(tag: :section, class: "order-form__panel", aria: { labelledby: "order-form-available" }) do %>
-  <h2 id="order-form-available" class="order-form__kicker"><%= t("market.orders.new.available_now") %></h2>
+  <h2 id="order-form-available" class="order-form__kicker kicker"><%= t("market.orders.new.available_now") %></h2>
   <% if listings.any? %>
     <p class="order-form__lead"><%= t("market.orders.new.auctions") %></p>
     <ul id="order-listings" class="order-listings">

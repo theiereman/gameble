@@ -5,7 +5,7 @@
   <%= render PanelComponent.new(brackets: true, class: "modal__panel") do %>
     <span class="modal__handle" aria-hidden="true"></span>
     <div class="modal__head">
-      <h2 id="<%= dialog_id %>-title" class="modal__title" tabindex="-1" autofocus><%= t("market.cancellations.dialog.title") %></h2>
+      <h2 id="<%= dialog_id %>-title" class="modal__title kicker" tabindex="-1" autofocus><%= t("market.cancellations.dialog.title") %></h2>
       <button type="button" class="modal__close" aria-label="<%= t("market.cancellations.dialog.close") %>" data-action="dialog#close">
         <%= pixel_icon("close", class: "modal__close-icon") %>
       </button>
@@ -15,8 +15,8 @@
       <%= hidden_field_tag :landing, landing, id: nil %>
       <p id="<%= dialog_id %>-text" class="market-dialog__text"><%= t("market.cancellations.dialog.text", card: card.title) %></p>
       <div class="market-dialog__actions">
-        <%= tag.button t("market.cancellations.dialog.keep"), type: :button, class: "button button--secondary", data: { action: "dialog#close" } %>
-        <%= tag.button t("market.cancellations.dialog.confirm"), type: :submit, class: "button button--primary" %>
+        <%= render ButtonComponent.new(variant: :secondary, data: { action: "dialog#close" }) do %><%= t("market.cancellations.dialog.keep") %><% end %>
+        <%= render ButtonComponent.new(type: :submit) do %><%= t("market.cancellations.dialog.confirm") %><% end %>
       </div>
     <% end %>
   <% end %>

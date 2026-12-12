@@ -2,6 +2,8 @@ module OpensPlayerSession
   extend ActiveSupport::Concern
 
   CLERK_SESSION_COOKIE = "__session".freeze
+  ORIGIN_PATH = %r{\A/(?:#{I18n.available_locales.join("|")})(?:/[^\\\s]*)?\z}
+  INVITE_PATH = %r{\A/(?:#{I18n.available_locales.join("|")})/invite/[1-9A-HJ-NP-Za-km-z]{24}\z}
 
   private
     def carry_visitor_motion_switch(player)
@@ -12,6 +14,7 @@ module OpensPlayerSession
 
     def open_session_for(player)
       player = carry_visitor_motion_switch(player)
+      forget_push_device
       reset_session
       session[:player_id] = player.id
       share_one_authenticity_token_with_pages_loaded_side_by_side
@@ -23,14 +26,15 @@ module OpensPlayerSession
     end
 
     def safe_origin_path(origin)
-      return nil unless origin.is_a?(String)
+      permitted_origin(origin)&.split(/[?#]/, 2)&.first
+    end
 
-      path = origin.split(/[?#]/, 2).first
-      path if SessionsController::ORIGIN_PATH.match?(path)
+    def permitted_origin(origin)
+      origin if origin.is_a?(String) && ORIGIN_PATH.match?(origin.split(/[?#]/, 2).first)
     end
 
     def invite_target(origin)
-      origin if origin && SessionsController::INVITE_PATH.match?(origin)
+      origin if origin && INVITE_PATH.match?(origin)
     end
 
     def redirect_signed_in(player, origin)

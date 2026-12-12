@@ -1,17 +1,56 @@
 module Game
   class NoteDuelPresence < ApplicationOperation
-    LEASE = 20.seconds
-
-    Presence = Data.define(:duel_id, :lapsed)
-
     def call(stream_key:, at: Time.current)
-      seat = DuelSeat.find_by(stream_key:) if stream_key.is_a?(String)
-      return unless seat
+      seat = DuelSeatByKey.call(stream_key)
+      return Success() unless seat&.status == "seated" && seat.duel.mode == "live"
+      return Success() if extend_lease(seat, at) && !unnoted_departure?(seat, at)
 
-      held = seat.status == "seated" && Accounts::Player.in_good_standing.exists?(id: seat.player_id)
-      lapsed = held && (seat.present_until.nil? || seat.present_until <= at)
-      DuelSeat.where(id: seat.id).update_all(present_until: at + LEASE) if held
-      Presence.new(duel_id: seat.duel_id, lapsed:)
+      transaction do
+        duel = Duel.lock.find(seat.duel_id)
+        seats = DuelSeat.where(duel_id: duel.id).order(:id).lock.to_a
+        step note_changes(duel, seats, seats.find { it.id == seat.id }, at)
+      end
+    end
+
+    private
+
+    def extend_lease(seat, at)
+      DuelSeat.where(id: seat.id, away_noted: false, present_until: at..).update_all(present_until: at + DuelClock::LEASE) == 1
+    end
+
+    def unnoted_departure?(seat, at)
+      DuelSeat.where(duel_id: seat.duel_id, status: "seated", away_noted: false, present_until: ...at).where.not(id: seat.id).exists?
+    end
+
+    def note_changes(duel, seats, mine, at)
+      lapsed = mine.present_until.nil? || mine.present_until < at
+      returned = lapsed || mine.away_noted
+      gone = seats.select { it != mine && it.status == "seated" && !it.away_noted && it.present_until && it.present_until < at }
+      restart_turn_clock(duel, mine, at) if lapsed
+      mine.update_columns(present_until: at + DuelClock::LEASE, away_noted: false)
+      gone.each { it.update_columns(away_noted: true) }
+      return Success() unless (returned || gone.any?) && duel.state == "active" && duel.lanes?
+
+      duel.update_columns(move_number: duel.move_number + 1)
+      publish(DuelPresenceChanged.new(data: { duel_id: duel.id }), stream_name: Operation.stream_name(mine.player_id))
+    end
+
+    def restart_turn_clock(duel, seat, at)
+      return unless duel.state == "active" && duel.lanes? && duel.current_rules? && seat.present_until
+      return if seat.clock_restarted_turn == duel.awaited_turn || duel.placed?(seat.role)
+
+      deadline = [ duel.move_deadline_at, at + DuelClock::TURN ].max
+      duel.update_columns(move_deadline_at: deadline)
+      seat.update_columns(clock_restarted_turn: duel.awaited_turn)
+      enqueue_deadline_job(duel, deadline)
+    end
+
+    def enqueue_deadline_job(duel, deadline)
+      token = duel.token
+      stamp = duel.job_stamp
+      ActiveRecord.after_all_transactions_commit do
+        DuelDeadlineJob.set(wait_until: deadline + DuelClock::JOB_DELAY).perform_later(token, stamp)
+      end
     end
   end
 end

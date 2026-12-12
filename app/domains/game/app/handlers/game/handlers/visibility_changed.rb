@@ -5,7 +5,9 @@ module Game
         return unless event.data.fetch(:visibility) == "private"
 
         player = Accounts::PlayerById.call(event.data.fetch(:player_id))
-        CancelOpenTrades.new.call(player:).value!
+        TradeLocks.players(*LoseByRemoval.counterpart_ids(player))
+        EndChallengesOf::Silent.new.call(player:).value!
+        CancelOpenTrades::Silent.new.call(player:).value!
       end
     end
   end

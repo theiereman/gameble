@@ -1,8 +1,17 @@
 module Game
   module DeckSteps
-    Placed = Data.define(:slot, :count)
+    DEFAULT_NAME = "Deck %d".freeze
 
     private
+
+    def room_left(player)
+      Deck.where(player_id: player.id).count < Capacity.limit(player, :deck) ? Success() : Failure(:too_many_decks)
+    end
+
+    def default_name(player)
+      used = Deck.where(player_id: player.id).pluck(Arel.sql("lower(name)")).to_set
+      format(DEFAULT_NAME, (1..).find { !used.include?(format(DEFAULT_NAME, it).downcase) })
+    end
 
     def clean_deck_name(name)
       name = VisibleName.call(name)
@@ -15,10 +24,18 @@ module Game
       end
     end
 
-    def deck_name_free(player, name, except: nil)
-      taken = Deck.where(player_id: player.id).named(name)
-      taken = taken.where.not(id: except.id) if except
-      taken.exists? ? Failure(:deck_name_taken) : Success()
+    def free_deck_name(player, name, except: nil)
+      others = Deck.where(player_id: player.id)
+      others = others.where.not(id: except.id) if except
+      taken = others.pluck(Arel.sql("lower(name)")).to_set
+      return name unless taken.include?(name.downcase)
+
+      (2..).lazy.map { |number| suffixed(name, number) }.find { !taken.include?(it.downcase) }
+    end
+
+    def suffixed(name, number)
+      suffix = " #{number}"
+      "#{name.first(Deck::NAME_LIMIT - suffix.length).rstrip}#{suffix}"
     end
 
     def locked_deck(player, token)
@@ -30,46 +47,51 @@ module Game
       DeckCard.where(deck_id: deck.id).order(:id).lock.to_a
     end
 
-    def decked_elsewhere(player, deck, card_season_ids)
-      DeckCard.where(deck_id: Deck.where(player_id: player.id).where.not(id: deck.id).select(:id), card_season_id: card_season_ids)
-        .order(:id).lock.pluck(:card_season_id).to_set
-    end
-
     def owned(holding)
       holding && holding.quantity.positive? ? Success() : Failure(:card_not_owned)
     end
 
     def ranked(card_season_id)
-      DuelProfiles.call([ card_season_id ])[card_season_id]&.ranked? ? Success() : Failure(:not_yet_ranked)
+      Catalog::CardSeason.where(id: card_season_id).where.not(duel_attack: nil).exists? ? Success() : Failure(:not_yet_ranked)
     end
 
-    def game_not_in(cards, card_id)
-      cards.any? { it.card_id == card_id } ? Failure(:game_already_in_deck) : Success()
+    def effective_places(deck, candidates)
+      locked_cards(deck)
+      EffectiveDeck.for(deck, candidates)
     end
 
-    def room_in(cards)
-      cards.size < Deck::SLOTS.size ? Success() : Failure(:deck_full)
+    def store_places(deck, places, candidates)
+      by_id = candidates.index_by(&:card_season_id)
+      DeckCard.where(deck_id: deck.id).delete_all
+      places.each_with_index do |card_season_id, index|
+        DeckCard.create!(deck_id: deck.id, card_season_id:, card_id: by_id.fetch(card_season_id).card_id, slot: index + 1) if card_season_id
+      end
+      deck.update!(edited_at: Time.current) if deck.edited_at.nil?
     end
 
-    def free_copy(holding, elsewhere)
-      elsewhere || holding.quantity - holding.reserved >= 1 ? Success() : Failure(:no_free_copy)
+    def insert_game_decks(player)
+      return Success(false) if PlayerState.game_decks_created?(player.id)
+      decks = Deck.where(player_id: player.id)
+      if decks.where.not(recipe: nil).exists?
+        PlayerState.mark_game_decks_created(player.id)
+        return Success(false)
+      end
+      return Success(false) if decks.exists?
+
+      candidates = OwnedCandidates.call(player)
+      return Success(false) unless DeckBuilder.fieldable?(candidates)
+
+      by_id = candidates.index_by(&:card_season_id)
+      Deck::RECIPES.each do |recipe|
+        deck = Deck.create!(player_id: player.id, name: I18n.t("decks.game.#{recipe}"), recipe:)
+        write_game_deck_cards(deck, DeckBuilder.call(recipe, candidates), by_id)
+      end
+      PlayerState.mark_game_decks_created(player.id)
+      Success(true)
     end
 
-    def lock_holdings(player, card_season_ids)
-      TradeLocks.holdings(player.id, card_season_ids)
-    end
-
-    def reserve_copy(player, card_season_id)
-      shift_reserved(player, [ card_season_id ], +1)
-    end
-
-    def release_copies(player, card_season_ids)
-      shift_reserved(player, card_season_ids, -1) if card_season_ids.any?
-    end
-
-    def shift_reserved(player, card_season_ids, by)
-      Holding.where(player_id: player.id, card_season_id: card_season_ids)
-        .update_all([ "reserved = reserved + ?, updated_at = ?", by, Time.current ])
+    def write_game_deck_cards(deck, ids, by_id)
+      ids.each_with_index { |id, index| DeckCard.create!(deck_id: deck.id, card_season_id: id, card_id: by_id.fetch(id).card_id, slot: index + 1) }
     end
 
     def deck_published(event, player, deck, **data)

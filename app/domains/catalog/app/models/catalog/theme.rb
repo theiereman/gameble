@@ -2,7 +2,7 @@ module Catalog
   class Theme < ApplicationRecord
     self.table_name = "catalog_themes"
 
-    NAME_LENGTH = 60
+    NAME_LENGTH = NameLimits::THEME
 
     has_secure_token :token, length: 24
 

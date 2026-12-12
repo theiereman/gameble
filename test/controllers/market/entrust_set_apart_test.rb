@@ -2,20 +2,26 @@ require "test_helper"
 require_relative "../../support/steam_sign_in"
 require_relative "../../support/holdings"
 require_relative "../../support/market"
+require_relative "../../../app/domains/market/test/support/market_archive"
+require_relative "../../../app/domains/game/test/support/holdings"
+require_relative "../../../app/domains/market/test/support/market_wallets"
 
 class Market::EntrustSetApartTest < ActionDispatch::IntegrationTest
+  include MarketArchive
+  include Holdings
   include SteamSignIn
   include Holdings
   include MarketSettings
+  include MarketWallets
 
   setup do
-    Game::Market::Settings.delete_all
+    delete_market_settings!
     @settings = open_market!
     @player = accounts_players(:player)
     @seeker = accounts_players(:moderator)
     @rare = catalog_card_seasons(:rare_card_one)
     @common = catalog_card_seasons(:common_card_one)
-    Game::Market::Wanted.insert_all([ { player_id: @seeker.id, card_id: @rare.card_id, reason: "goal", rarities: nil } ])
+    wanted_by!([ @seeker ], @rare)
     sign_in(@player)
   end
 
@@ -23,7 +29,7 @@ class Market::EntrustSetApartTest < ActionDispatch::IntegrationTest
 
   def selection(ticks) = ticks.map { |ref, copies| "#{ref}=#{copies}" }.join(",")
 
-  def deposited(card) = Game::Market::ArchiveDeposit.find_by(player_id: @player.id, card_season_id: card.id)&.quantity.to_i
+  def deposited(card) = deposited_copies(@player, card)
 
   def entrust(ticks) = post market_entrustments_path(locale: :fr), params: { settings: @settings.token, selection: selection(ticks) }
 
@@ -60,13 +66,28 @@ class Market::EntrustSetApartTest < ActionDispatch::IntegrationTest
     follow_redirect!
     assert_select ".wanted-strip__step", "Étape 2 sur 2"
     assert_select ".wanted-strip__first", "Les 4 autres exemplaires sont déjà confiés : 80 PiCoins fabriqués."
-    assert_select ".wanted-line[data-ref=?][data-copies=1]", ref(@rare)
+    assert_select ".wanted-line[data-ref=?] input[name='lines[0][copies]'][value='1']", ref(@rare)
+  end
+
+  test "a Common other players want carries no badge and is entrusted at once, never set apart" do
+    wanted_by!([ @seeker ], @common)
+    hold(@player, @common.id, 2)
+
+    get new_market_entrustment_path(locale: :fr, filter: { query: "" })
+    assert_select ".entrust-cell[data-ref='#{ref(@common)}'][data-seekers='0']"
+    assert_select ".entrust-cell[data-ref='#{ref(@common)}'] .entrust-cell__wanted", false
+
+    entrust(ref(@common) => 2)
+
+    assert_equal 2, deposited(@common)
+    assert_no_match(/wanted/, response.location.to_s)
+    assert_select ".wanted-line", false
   end
 
   test "only wanted copies ticked: nothing is entrusted and the table opens" do
     hold(@player, @rare.id, 1)
 
-    assert_no_difference -> { Game::Market::LedgerEntry.count } do
+    assert_no_difference -> { ledger_entry_count } do
       entrust(ref(@rare) => 1)
     end
 
@@ -108,7 +129,7 @@ class Market::EntrustSetApartTest < ActionDispatch::IntegrationTest
     hold(@player, @common.id, 3)
 
     entrust(ref(@rare) => 2, ref(@common) => 3)
-    Game::Holding.where(player_id: @player.id, card_season_id: @rare.id).update_all("reserved = quantity")
+    reserve_all_copies(@player, @rare.id)
     follow_redirect!
 
     assert_redirected_to market_path(locale: :fr)

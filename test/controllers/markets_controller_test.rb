@@ -4,13 +4,14 @@ require_relative "../support/market"
 require_relative "../support/market_auctions"
 require_relative "../support/market_listings"
 require_relative "../support/steam_sign_in"
+require_relative "../../app/domains/market/test/support/market_wallets"
 
 class MarketsControllerTest < ActionDispatch::IntegrationTest
-  include Holdings
   include MarketAuctions
   include MarketListings
   include MarketSettings
   include SteamSignIn
+  include MarketWallets
 
   def open_for_good(**overrides) = open_market!(first_opened_at: 1.day.ago, **overrides)
 
@@ -27,7 +28,7 @@ class MarketsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "the teaser answers while no opening was ever recorded, even with the market closed" do
-    Game::Market::Settings.delete_all
+    delete_market_settings!
     close_market!
 
     get market_path(locale: :en)
@@ -120,7 +121,7 @@ class MarketsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "while the market is suspended the sale action is disabled for a player" do
-    Game::Market::Settings.delete_all
+    delete_market_settings!
     close_market!(first_opened_at: 2.days.ago)
     sign_in(accounts_players(:player))
 
@@ -144,7 +145,7 @@ class MarketsControllerTest < ActionDispatch::IntegrationTest
     open_for_good
     listing = listing!(seller: accounts_players(:player), card_season: catalog_card_seasons(:common_card_one))
 
-    assert_no_difference [ -> { Game::Market::Listing.count }, -> { Game::Market::LedgerEntry.count }, -> { Game::Holding.count } ] do
+    assert_no_difference [ -> { listing_count }, -> { ledger_entry_count }, -> { Game::HoldingFacts.call.count(:all) } ] do
       get market_path(locale: :en)
     end
     assert_select "[style]", false
@@ -172,7 +173,7 @@ class MarketsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "a suspended market draws the banner above the chips and disables both actions with the banner as their reason" do
-    Game::Market::Settings.delete_all
+    delete_market_settings!
     close_market!(first_opened_at: 2.days.ago)
     listing = listing!(seller: accounts_players(:player), card_season: catalog_card_seasons(:common_card_one))
     sign_in(accounts_players(:player))
@@ -189,7 +190,7 @@ class MarketsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "a suspended market reads the same for a visitor, with the chips greyed" do
-    Game::Market::Settings.delete_all
+    delete_market_settings!
     close_market!(first_opened_at: 2.days.ago)
 
     get market_path(locale: :en)
@@ -200,20 +201,20 @@ class MarketsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "an open market and a never opened one draw no banner" do
-    Game::Market::Settings.delete_all
+    delete_market_settings!
     open_for_good
     get market_path(locale: :en)
     assert_select "#market-suspended-banner", false
     assert_select ".market-screen__actions [aria-describedby]", false
 
-    Game::Market::Settings.delete_all
+    delete_market_settings!
     close_market!
     get market_path(locale: :en)
     assert_select ".market-teaser"
     assert_select "#market-suspended-banner", false
   end
 
-  test "a player's counter holds the purse and the way to their bids and sales, with the outbid count first" do
+  test "a player's counter holds their available PiCoins and the ways to sell, and nothing more" do
     open_for_good
     player = accounts_players(:player)
     fund!(player, 12_000)
@@ -224,18 +225,8 @@ class MarketsControllerTest < ActionDispatch::IntegrationTest
 
     assert_select ".market-desk h1#market-screen-heading", "Market"
     assert_select ".market-desk__available .picoin-amount__figure", "12,000"
-    assert_select ".market-mine a.market-mine__item[data-turbo-frame=market-tab][data-action='market-tab#reveal'][href=?]", market_my_bids_path(locale: :en), 2
-    assert_select ".market-mine a.market-mine__item[href=?]", market_my_sales_path(locale: :en), /1\s+sale in progress/
-    assert_select ".market-mine__item--alert", false
-  end
-
-  test "a player with nothing on the market yet sees the same three counters at zero" do
-    open_for_good
-    sign_in(accounts_players(:player))
-
-    get market_path(locale: :en)
-
-    assert_select ".market-mine .market-mine__count", count: 3, text: "0"
+    assert_select ".market-desk .market-screen__actions a", 2
+    assert_select ".market-desk p", count: 1
   end
 
   test "the listings ending within the hour get a row of their own above the rest" do

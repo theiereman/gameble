@@ -1,25 +1,10 @@
-/* ---- Duels' challenge block, the sheet and the received dialog; the duel
-   screen's own board is in duel-board.css. ---- */
+/* ---- Duels' challenge block and friends; the challenge sheets are in duel-challenge.css. ---- */
 
-.duel-lobby {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-}
-
-.duel-lobby__heading,
-.duel-board__heading {
+.duel-lobby__heading {
   margin: 0;
-  color: var(--color-accent);
-  font: var(--font-kicker);
-  letter-spacing: var(--tracking-kicker);
-  text-transform: uppercase;
 }
 
-.duel-lobby__block,
-.duel-sheet__form,
-.duel-sheet__waiting,
-.duel-dialog__form {
+.duel-sheet__waiting {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -37,25 +22,6 @@
   color: var(--color-muted);
 }
 
-.duel-choices__legend {
-  width: 100%;
-  margin-bottom: var(--space-3);
-  padding: 0;
-  color: var(--color-muted);
-  font: var(--font-label);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
-}
-
-.duel-choices {
-  display: flex;
-  flex-direction: column;
-  align-self: stretch;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-
 .duel-choice {
   display: flex;
   align-items: center;
@@ -63,14 +29,6 @@
   min-height: var(--space-touch-min);
   color: var(--color-text);
   font: var(--font-body);
-}
-
-.duel-choice--disabled {
-  color: var(--color-muted);
-}
-
-.duel-choice--disabled .duel-choice__avatar {
-  opacity: 0.5;
 }
 
 .duel-choice__avatar {
@@ -85,23 +43,14 @@
   min-width: 0;
 }
 
-.duel-choice__note,
 .duel-sheet__reason {
   margin: 0;
   color: var(--color-muted);
   font: var(--font-body-small);
 }
 
-.duel-sheet__form,
-.duel-sheet__waiting,
-.duel-dialog__form {
+.duel-sheet__waiting {
   align-items: stretch;
-}
-
-.duel-sheet__line {
-  margin: 0;
-  color: var(--color-text-bright);
-  font: var(--font-body);
 }
 
 .duel-online {
@@ -115,7 +64,6 @@
   display: flex;
   flex-direction: column;
   align-self: stretch;
-  gap: var(--space-3);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -127,8 +75,13 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
+  padding-block: var(--space-2);
   color: var(--color-text);
   font: var(--font-body);
+}
+
+.duel-online__row + .duel-online__row {
+  box-shadow: 0 -1px 0 0 var(--color-line-soft);
 }
 
 .duel-online__note {
@@ -137,19 +90,13 @@
   letter-spacing: var(--tracking-label);
 }
 
-.duel-clock {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-  margin: 0;
-  color: var(--color-muted);
-  font: var(--font-label);
-}
-
-.duel-clock--alert {
-  color: var(--color-alert);
-}
-
 .duel-sheet__waiting[hidden] {
   display: none;
+}
+
+.duel-practice {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
 }

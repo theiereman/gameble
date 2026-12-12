@@ -4,6 +4,11 @@ require_relative "../../support/catalog_seeds"
 require_relative "../../support/counting_rate_limit"
 require_relative "../../support/hidden_back_office"
 require_relative "../../support/steam_sign_in"
+require_relative "../../../app/domains/steam/test/support/import_runs"
+require_relative "../../../app/domains/catalog/test/support/catalog_cards"
+require_relative "../../../app/domains/catalog/test/support/staged_card_records"
+require_relative "../../../app/domains/catalog/test/support/season_records"
+require_relative "../../../app/domains/accounts/test/support/last_seen_jobs"
 
 module BackOffice
   class ImportRunsControllerTest < ActionDispatch::IntegrationTest
@@ -13,6 +18,11 @@ module BackOffice
     include CountingRateLimit
     include HiddenBackOffice
     include SteamSignIn
+    include ImportRuns
+    include CatalogCards
+    include StagedCardRecords
+    include SeasonRecords
+    include LastSeenJobs
 
     def sign_in_origin = "/fr"
 
@@ -26,21 +36,21 @@ module BackOffice
 
     # Any request may enqueue the signed-in player's last-seen write.
     def assert_no_import_jobs(&)
-      assert_no_enqueued_jobs(except: Accounts::NoteLastSeenJob, &)
+      assert_no_jobs_besides_last_seen(&)
     end
 
     def running_run(apps_listed: 0)
-      Steam::ImportRun.create!(status: :running, step: "app_list", cursor: { "last_appid" => 42 }, counts: { "apps_listed" => apps_listed }, started_at: 1.minute.ago)
+      create_import_run!(status: :running, step: "app_list", cursor: { "last_appid" => 42 }, counts: { "apps_listed" => apps_listed }, started_at: 1.minute.ago)
     end
 
     def failed_run
-      Steam::ImportRun.create!(status: :failed, step: "app_list", cursor: { "last_appid" => 42 }, counts: { "apps_listed" => 7 }, started_at: 1.hour.ago, finished_at: 1.minute.ago,
+      create_import_run!(status: :failed, step: "app_list", cursor: { "last_appid" => 42 }, counts: { "apps_listed" => 7 }, started_at: 1.hour.ago, finished_at: 1.minute.ago,
         error_messages: [ { "at" => 1.minute.ago.utc.iso8601, "message" => "Steam::WebApi::Error: the server responded with status 503 for GET https://api.steampowered.com/?key=[FILTERED]" } ])
     end
 
     test "an administrator sees the runs, the latest first" do
       sign_in(accounts_players(:administrator))
-      old = Steam::ImportRun.create!(status: :completed, step: "app_list", counts: { "apps_listed" => 1234 }, created_at: 2.days.ago)
+      old = create_import_run!(status: :completed, step: "app_list", counts: { "apps_listed" => 1234 }, created_at: 2.days.ago)
       recent = failed_run
 
       get back_office_import_runs_path(locale: :fr)
@@ -67,11 +77,11 @@ module BackOffice
     test "an administrator starts an import and lands on its page, which shows the app_list step and polls" do
       sign_in(accounts_players(:administrator))
 
-      assert_enqueued_with(job: Steam::ImportStepJob, queue: "import") do
+      assert_import_step_enqueued(queue: "import") do
         post back_office_import_runs_path(locale: :fr)
       end
 
-      run = Steam::ImportRun.sole
+      run = sole_import_run
       assert_predicate run, :running?
       assert_redirected_to back_office_import_run_path(run, locale: :fr)
       follow_redirect!
@@ -90,7 +100,7 @@ module BackOffice
 
       assert_redirected_to back_office_import_runs_path(locale: :en)
       assert_equal I18n.t("errors.steam.run_in_progress", locale: :en), flash[:alert]
-      assert_equal 1, Steam::ImportRun.count
+      assert_equal 1, import_run_count
     end
 
     test "a running run's page shows its growing count" do
@@ -134,23 +144,23 @@ module BackOffice
 
       perform_enqueued_jobs { post back_office_import_runs_path(locale: :fr) }
 
-      run = Steam::ImportRun.sole
+      run = sole_import_run
       assert_predicate run, :ready?
-      assert_equal [ 10, 30, 60 ], Steam::App.kept_by(run).order(:appid).pluck(:appid)
+      assert_equal [ 10, 30, 60 ], kept_appids(run)
       assert_equal({ 20 => "too_few_reviews", 40 => "too_few_reviews", 50 => "unavailable" },
-        Steam::App.where.not(review_exclusion: nil).order(:appid).pluck(:appid, :review_exclusion).to_h)
+        app_exclusions(:review_exclusion))
       assert_equal({ 30 => "not_a_game", 60 => "no_vertical_image" },
-        Steam::App.where.not(details_exclusion: nil).order(:appid).pluck(:appid, :details_exclusion).to_h)
+        app_exclusions(:details_exclusion))
       assert_equal 3, items_calls.size
 
-      app = Steam::App.ready_by(run).sole
+      app = sole_ready_app(run)
       assert_equal 10, app.appid
       assert_equal [ "Portal 2", "Portal 2" ], [ app.name_en, app.name_fr ]
       assert_equal [ "The sequel & more.", "La suite." ], [ app.short_description_en, app.short_description_fr ]
       assert_equal Date.new(2011, 4, 19), app.release_on
       assert_equal [ "Valve" ], app.publishers
       assert_equal [ 492, 19 ], app.tag_ids
-      assert_equal %w[Indie Action], app.tag_ids.map { |tagid| Steam::Tag.find_by!(tagid: tagid).name }
+      assert_equal %w[Indie Action], app.tag_ids.map { |tagid| steam_tag_name(tagid) }
       assert_equal "https://store.steampowered.com/app/10/Portal_2/", app.store_url
       assert_equal "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/10/library_600x900.jpg?t=1745363004", app.image_url
 
@@ -188,13 +198,13 @@ module BackOffice
 
       perform_enqueued_jobs { post back_office_import_runs_path(locale: :en) }
 
-      run = Steam::ImportRun.sole
+      run = sole_import_run
       assert_predicate run, :ready?
       assert_equal "cards", run.step
       assert_equal [ 3, 0 ], [ run.cards_written, run.cards_refused ]
       assert_nil Catalog::DraftSeason.call
-      staged = Catalog::StagedCardSeason.where(batch_token: run.token)
-      cards = Catalog::Card.where(source_key: %w[steam:10 steam:40 steam:50]).index_by(&:source_key)
+      staged = staged_cards(run.token)
+      cards = cards_by_source_key(%w[steam:10 steam:40 steam:50])
       assert_equal 3, cards.size
       assert_equal cards.values.map(&:id).sort, staged.pluck(:card_id).sort
       portal = cards.fetch("steam:10")
@@ -211,7 +221,7 @@ module BackOffice
         assert_operator row.prestige_score, :>, 0
         assert_equal BigDecimal("90"), row.rating
       end
-      assert_operator staged.find_by!(card: cards.fetch("steam:50")).prestige_score, :>, staged.find_by!(card: cards.fetch("steam:40")).prestige_score
+      assert_operator staged.find { it.card_id == cards.fetch("steam:50").id }.prestige_score, :>, staged.find { it.card_id == cards.fetch("steam:40").id }.prestige_score
 
       get back_office_import_run_path(run, locale: :en)
 
@@ -234,7 +244,7 @@ module BackOffice
       assert_equal I18n.t("back_office.import_runs.promote.promoted", locale: :en), flash[:notice]
       assert_predicate run.reload, :promoted?
       assert_equal cards.values.map(&:id).sort, Catalog::DraftSeason.call.card_seasons.pluck(:card_id).sort
-      assert_empty Catalog::StagedCardSeason.where(batch_token: run.token)
+      assert_empty staged_cards(run.token)
 
       get back_office_import_run_path(run, locale: :en)
 
@@ -244,11 +254,11 @@ module BackOffice
 
       perform_enqueued_jobs { post back_office_import_runs_path(locale: :en) }
 
-      second = Steam::ImportRun.latest_first.first
+      second = Steam::LatestImportRun.call
       assert_not_equal run, second
       assert_predicate second, :ready?
       assert_equal 3, second.cards_written
-      assert_equal 3, Catalog::Card.where("source_key LIKE 'steam:%'").count
+      assert_equal 3, cards_from_source("steam:").size
       assert_equal 3, Catalog::DraftSeason.call.card_seasons.count
 
       get back_office_import_run_path(second, locale: :en)
@@ -265,7 +275,7 @@ module BackOffice
       sign_in(accounts_players(:administrator))
       draft = seed_card_seasons(distinct_scores(21))
       before = draft.card_seasons.order(:id).pluck(:id, :prestige_score)
-      run = Steam::ImportRun.create!(status: :ready, step: "cards", counts: { "cards_written" => 1, "season_number" => draft.number },
+      run = create_import_run!(status: :ready, step: "cards", counts: { "cards_written" => 1, "season_number" => draft.number },
         started_at: 1.hour.ago, finished_at: 1.minute.ago)
       card = draft.card_seasons.first.card
       Catalog::StageCardSeason.new.call(batch_token: run.token, card_id: card.id, prestige_score: 0.5, prestige_score_version: 1, rating: 80.0)
@@ -277,7 +287,7 @@ module BackOffice
 
       assert_no_import_jobs { post back_office_import_runs_path(locale: :en) }
       assert_equal I18n.t("errors.steam.run_awaiting_promotion", locale: :en), flash[:alert]
-      assert_equal 1, Steam::ImportRun.count
+      assert_equal 1, import_run_count
 
       post publish_back_office_seasons_path(locale: :en), params: { number: draft.number, name_en: "Spring", name_fr: "Printemps" }
       assert_equal I18n.t("back_office.seasons.publish.import_awaiting_promotion", locale: :en), flash[:alert]
@@ -288,7 +298,7 @@ module BackOffice
       assert_redirected_to back_office_import_run_path(run, locale: :en)
       assert_equal I18n.t("back_office.import_runs.discard.discarded", locale: :en), flash[:notice]
       assert_predicate run.reload, :abandoned?
-      assert_empty Catalog::StagedCardSeason.where(batch_token: run.token)
+      assert_empty staged_cards(run.token)
       assert_equal before, draft.card_seasons.order(:id).pluck(:id, :prestige_score)
 
       post publish_back_office_seasons_path(locale: :en), params: { number: draft.number, name_en: "Spring", name_fr: "Printemps" }
@@ -298,20 +308,20 @@ module BackOffice
     test "promoting a run whose season was published since refuses it as stale and throws its batch away" do
       sign_in(accounts_players(:administrator))
       season = seed_card_seasons(distinct_scores(21))
-      run = Steam::ImportRun.create!(status: :ready, step: "cards", counts: { "cards_written" => 1, "season_number" => season.number },
+      run = create_import_run!(status: :ready, step: "cards", counts: { "cards_written" => 1, "season_number" => season.number },
         started_at: 1.hour.ago, finished_at: 1.minute.ago)
-      Catalog::StageCardSeason.new.call(batch_token: run.token, card_id: Catalog::Card.first.id, prestige_score: 0.5, prestige_score_version: 1, rating: 80.0)
+      Catalog::StageCardSeason.new.call(batch_token: run.token, card_id: Catalog::CardFacts.call.first.id, prestige_score: 0.5, prestige_score_version: 1, rating: 80.0)
       assert Catalog::PublishSeason.new.call(number: season.number, name_en: "Spring", name_fr: "Printemps").failure == :staged_batch_waiting
-      Catalog::StagedCardSeason.delete_all
+      delete_staged_cards!
       assert Catalog::PublishSeason.new.call(number: season.number, name_en: "Spring", name_fr: "Printemps").success?
-      Catalog::StageCardSeason.new.call(batch_token: run.token, card_id: Catalog::Card.first.id, prestige_score: 0.5, prestige_score_version: 1, rating: 80.0)
+      Catalog::StageCardSeason.new.call(batch_token: run.token, card_id: Catalog::CardFacts.call.first.id, prestige_score: 0.5, prestige_score_version: 1, rating: 80.0)
 
       post promote_back_office_import_run_path(run, locale: :en)
 
       assert_redirected_to back_office_import_run_path(run, locale: :en)
       assert_equal I18n.t("errors.steam.stale_batch", locale: :en), flash[:alert]
       assert_predicate run.reload, :abandoned?
-      assert_empty Catalog::StagedCardSeason.where(batch_token: run.token)
+      assert_empty staged_cards(run.token)
       assert_equal 21, season.card_seasons.count
     end
 
@@ -329,7 +339,7 @@ module BackOffice
 
     test "a run on the review pass does not show the counts of the later steps" do
       sign_in(accounts_players(:administrator))
-      run = Steam::ImportRun.create!(status: :running, step: "reviews", cursor: { "step" => "reviews", "last_appid" => 0 }, started_at: 1.minute.ago)
+      run = create_import_run!(status: :running, step: "reviews", cursor: { "step" => "reviews", "last_appid" => 0 }, started_at: 1.minute.ago)
 
       get back_office_import_run_path(run, locale: :en)
 
@@ -340,7 +350,7 @@ module BackOffice
 
     test "a run on the details step shows the tags and details counts, not the cards" do
       sign_in(accounts_players(:administrator))
-      run = Steam::ImportRun.create!(status: :running, step: "details", cursor: { "step" => "details", "last_appid" => 0 }, started_at: 1.minute.ago,
+      run = create_import_run!(status: :running, step: "details", cursor: { "step" => "details", "last_appid" => 0 }, started_at: 1.minute.ago,
         counts: { "tags_named" => 450, "apps_detailed" => 1200, "apps_excluded_details" => 30 })
 
       get back_office_import_run_path(run, locale: :en)
@@ -366,7 +376,7 @@ module BackOffice
 
     test "a completed run's page neither polls nor offers to resume" do
       sign_in(accounts_players(:administrator))
-      run = Steam::ImportRun.create!(status: :completed, step: "app_list", finished_at: Time.current)
+      run = create_import_run!(status: :completed, step: "app_list", finished_at: Time.current)
 
       get back_office_import_run_path(run, locale: :en)
 
@@ -376,8 +386,8 @@ module BackOffice
 
     test "an older failed run's page does not offer to resume" do
       sign_in(accounts_players(:administrator))
-      older = Steam::ImportRun.create!(status: :failed, step: "app_list", cursor: { "last_appid" => 42 }, created_at: 2.days.ago, started_at: 2.days.ago, finished_at: 2.days.ago)
-      Steam::ImportRun.create!(status: :completed, step: "cards", finished_at: 1.minute.ago)
+      older = create_import_run!(status: :failed, step: "app_list", cursor: { "last_appid" => 42 }, created_at: 2.days.ago, started_at: 2.days.ago, finished_at: 2.days.ago)
+      create_import_run!(status: :completed, step: "cards", finished_at: 1.minute.ago)
 
       get back_office_import_run_path(older, locale: :en)
 
@@ -397,7 +407,7 @@ module BackOffice
       sign_in(accounts_players(:administrator))
       run = failed_run
 
-      assert_enqueued_with(job: Steam::ImportStepJob, args: [ run.id, run.cursor ], queue: "import") do
+      assert_import_step_enqueued(args: [ run.id, run.cursor ], queue: "import") do
         post resume_back_office_import_run_path(run, locale: :en)
       end
 
@@ -418,8 +428,8 @@ module BackOffice
 
     test "resuming a failed run that is not the latest is refused with not_latest" do
       sign_in(accounts_players(:administrator))
-      older = Steam::ImportRun.create!(status: :failed, step: "app_list", cursor: { "last_appid" => 42 }, created_at: 2.days.ago, started_at: 2.days.ago, finished_at: 2.days.ago)
-      Steam::ImportRun.create!(status: :completed, step: "cards", finished_at: 1.minute.ago)
+      older = create_import_run!(status: :failed, step: "app_list", cursor: { "last_appid" => 42 }, created_at: 2.days.ago, started_at: 2.days.ago, finished_at: 2.days.ago)
+      create_import_run!(status: :completed, step: "cards", finished_at: 1.minute.ago)
 
       assert_no_import_jobs { post resume_back_office_import_run_path(older, locale: :en) }
 
@@ -430,9 +440,9 @@ module BackOffice
 
     test "the latest completed run's page offers to rescore its cards; an older or unfinished run's does not" do
       sign_in(accounts_players(:administrator))
-      Catalog::Season.create!(status: :draft, number: Catalog::Season.next_number)
-      older = Steam::ImportRun.create!(status: :completed, step: "cards", created_at: 2.days.ago, finished_at: 2.days.ago)
-      latest = Steam::ImportRun.create!(status: :completed, step: "cards", finished_at: 1.minute.ago)
+      draft_season!
+      older = create_import_run!(status: :completed, step: "cards", created_at: 2.days.ago, finished_at: 2.days.ago)
+      latest = create_import_run!(status: :completed, step: "cards", finished_at: 1.minute.ago)
 
       get back_office_import_run_path(latest, locale: :fr)
 
@@ -447,7 +457,7 @@ module BackOffice
 
     test "the frame the poller reloads brings a finished run's actions back without a manual reload" do
       sign_in(accounts_players(:administrator))
-      Catalog::Season.create!(status: :draft, number: Catalog::Season.next_number)
+      draft_season!
       run = running_run
 
       get back_office_import_run_path(run, locale: :en)
@@ -469,13 +479,13 @@ module BackOffice
 
     test "once the draft is published the latest run's page no longer offers to rescore" do
       sign_in(accounts_players(:administrator))
-      run = Steam::ImportRun.create!(status: :completed, step: "cards", finished_at: 1.hour.ago)
-      Catalog::Season.create!(status: :published, number: Catalog::Season.next_number, published_at: 1.minute.ago)
+      run = create_import_run!(status: :completed, step: "cards", finished_at: 1.hour.ago)
+      published_season!(published_at: 1.minute.ago)
 
       get back_office_import_run_path(run, locale: :en)
       assert_select "form[action$='/rescore']", false
 
-      Catalog::Season.create!(status: :draft, number: Catalog::Season.next_number)
+      draft_season!
       get back_office_import_run_path(run, locale: :en)
       assert_select "form[action$='/rescore']", false
 
@@ -486,9 +496,9 @@ module BackOffice
 
     test "rescoring while another run is unfinished has its own message" do
       sign_in(accounts_players(:administrator))
-      Catalog::Season.create!(status: :draft, number: Catalog::Season.next_number)
-      Steam::ImportRun.create!(status: :running, step: "app_list", started_at: 1.day.ago, created_at: 1.day.ago)
-      run = Steam::ImportRun.create!(status: :completed, step: "cards", finished_at: 1.minute.ago)
+      draft_season!
+      create_import_run!(status: :running, step: "app_list", started_at: 1.day.ago, created_at: 1.day.ago)
+      run = create_import_run!(status: :completed, step: "cards", finished_at: 1.minute.ago)
 
       assert_no_import_jobs { post rescore_back_office_import_run_path(run, locale: :en) }
 
@@ -497,10 +507,10 @@ module BackOffice
 
     test "an administrator rescores the latest completed run: it goes back on its cards step" do
       sign_in(accounts_players(:administrator))
-      Catalog::Season.create!(status: :draft, number: Catalog::Season.next_number)
-      run = Steam::ImportRun.create!(status: :completed, step: "cards", cursor: { "step" => "cards", "last_appid" => 99 }, finished_at: 1.minute.ago)
+      draft_season!
+      run = create_import_run!(status: :completed, step: "cards", cursor: { "step" => "cards", "last_appid" => 99 }, finished_at: 1.minute.ago)
 
-      assert_enqueued_with(job: Steam::ImportStepJob, args: [ run.id, { "step" => "cards", "last_appid" => 0 } ], queue: "import") do
+      assert_import_step_enqueued(args: [ run.id, { "step" => "cards", "last_appid" => 0 } ], queue: "import") do
         post rescore_back_office_import_run_path(run, locale: :en)
       end
 
@@ -526,7 +536,7 @@ module BackOffice
     test "an administrator abandons the latest run that failed before its cards: the draft can be published and a new import started" do
       sign_in(accounts_players(:administrator))
       draft = seed_card_seasons(distinct_scores(21))
-      run = Steam::ImportRun.create!(status: :failed, step: "details", cursor: { "step" => "details", "last_appid" => 300 }, counts: { "apps_listed" => 7 },
+      run = create_import_run!(status: :failed, step: "details", cursor: { "step" => "details", "last_appid" => 300 }, counts: { "apps_listed" => 7 },
         started_at: 1.hour.ago, finished_at: 1.minute.ago, error_messages: [ { "at" => 1.minute.ago.utc.iso8601, "message" => "Steam::WebApi::Error: boom" } ])
 
       get back_office_import_run_path(run, locale: :fr)
@@ -548,16 +558,16 @@ module BackOffice
       assert_equal I18n.t("back_office.seasons.publish.published", number: draft.number, locale: :fr), flash[:notice]
       assert_predicate draft.reload, :published?
 
-      assert_enqueued_with(job: Steam::ImportStepJob) { post back_office_import_runs_path(locale: :fr) }
-      assert_predicate Steam::ImportRun.latest_first.first, :running?
+      assert_import_step_enqueued { post back_office_import_runs_path(locale: :fr) }
+      assert_predicate Steam::LatestImportRun.call, :running?
     end
 
     test "a latest run that failed after staging cards offers to resume or abandon; abandoning throws its batch away" do
       sign_in(accounts_players(:administrator))
       draft = seed_card_seasons([ 0.5 ])
-      run = Steam::ImportRun.create!(status: :failed, step: "cards", cursor: { "step" => "cards", "last_appid" => 620 },
+      run = create_import_run!(status: :failed, step: "cards", cursor: { "step" => "cards", "last_appid" => 620 },
         counts: { "cards_written" => 100 }, started_at: 1.hour.ago, finished_at: 1.minute.ago)
-      Catalog::StageCardSeason.new.call(batch_token: run.token, card_id: Catalog::Card.first.id, prestige_score: 0.9, prestige_score_version: 1, rating: 80.0)
+      Catalog::StageCardSeason.new.call(batch_token: run.token, card_id: Catalog::CardFacts.call.first.id, prestige_score: 0.9, prestige_score_version: 1, rating: 80.0)
 
       get back_office_import_run_path(run, locale: :en)
 
@@ -569,14 +579,14 @@ module BackOffice
       assert_redirected_to back_office_import_run_path(run, locale: :en)
       assert_equal I18n.t("back_office.import_runs.abandon.abandoned", locale: :en), flash[:notice]
       assert_predicate run.reload, :abandoned?
-      assert_empty Catalog::StagedCardSeason.where(batch_token: run.token)
+      assert_empty staged_cards(run.token)
       assert_equal [ 0.5 ], draft.card_seasons.pluck(:prestige_score)
     end
 
     test "a run that is running, completed or not the latest offers no abandon, and abandoning it is refused" do
       sign_in(accounts_players(:administrator))
-      older = Steam::ImportRun.create!(status: :failed, step: "app_list", created_at: 2.days.ago, started_at: 2.days.ago, finished_at: 2.days.ago)
-      completed = Steam::ImportRun.create!(status: :completed, step: "cards", finished_at: 1.minute.ago)
+      older = create_import_run!(status: :failed, step: "app_list", created_at: 2.days.ago, started_at: 2.days.ago, finished_at: 2.days.ago)
+      completed = create_import_run!(status: :completed, step: "cards", finished_at: 1.minute.ago)
 
       { older => "not_latest", completed => "not_abandonable" }.each do |run, code|
         get back_office_import_run_path(run, locale: :en)
@@ -654,7 +664,7 @@ module BackOffice
         assert_includes response.body, ERB::Util.html_escape(I18n.t("authorization.forbidden", locale: :fr))
       end
       assert_predicate run.reload, :failed?
-      assert_equal 1, Steam::ImportRun.count
+      assert_equal 1, import_run_count
     end
 
     test "a moderator is refused an unknown run with 403, not 404" do

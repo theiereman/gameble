@@ -78,7 +78,7 @@ class MarkdownNegotiationTest < ActionDispatch::IntegrationTest
   end
 
   test "the how-it-works page in markdown carries the market section only after the first opening" do
-    Game::Market::Settings.delete_all
+    delete_market_settings!
     open_market!(open: false, first_opened_at: nil)
 
     get how_it_works_path(locale: :en), headers: MARKDOWN

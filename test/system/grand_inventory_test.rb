@@ -59,20 +59,4 @@ class GrandInventoryTest < ApplicationSystemTestCase
     assert_selector ".grand-inventory__sets-all", visible: true
     assert_no_selector "#collection-slots", visible: true
   end
-
-  test "on a phone the sets tab shows the first page of sets and loads the next as the player scrolls to its end" do
-    35.times do |index|
-      key = format("studio-%02d", index)
-      insert_set([ catalog_card_seasons(:portal_one).id ], {}, kind: "studio", key:, params: { "studio" => key })
-    end
-    resize_to(390, 844)
-    visit grand_inventory_path(locale: :en, view: "sets")
-
-    assert_selector "#grand-inventory-set-rows > li:nth-child(30)"
-    find("#grand-inventory-sets-pages").execute_script("this.scrollIntoView({ block: 'end' })")
-
-    assert_selector "#grand-inventory-set-rows > li:nth-child(31)"
-    assert_no_selector "#grand-inventory-sets-pages a", visible: :all
-    assert_selector "#grand-inventory-set-rows a[href$='/studio/studio-34']"
-  end
 end

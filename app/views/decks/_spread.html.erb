@@ -1,0 +1,18 @@
+<section class="deck-spread" aria-labelledby="deck-spread-heading">
+  <h3 id="deck-spread-heading" class="deck-editor__label kicker"><%= t("decks.editor.spread.heading") %></h3>
+  <div class="deck-spread__charts" aria-hidden="true">
+    <% DeckEditorHelper::SPREADS.each do |stat, range| %>
+      <figure class="deck-hist" data-spread="<%= stat %>" hidden>
+        <figcaption class="deck-hist__caption"><%= t("decks.editor.spread.#{stat}") %></figcaption>
+        <div class="deck-hist__bins">
+          <% range.each do |value| %>
+            <span class="deck-hist__bin" hidden>
+              <span class="deck-hist__cells"><% Game::DeckLimits.places.times do %><span class="deck-hist__cell"></span><% end %></span>
+              <span class="deck-hist__label"><%= stat == :defence ? Game::LanesRules.play_defence(value) : value %></span>
+            </span>
+          <% end %>
+        </div>
+      </figure>
+    <% end %>
+  </div>
+</section>

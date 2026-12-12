@@ -29,7 +29,7 @@ module Game
     end
 
     def nothing_to_claim?(achievement, retroactive)
-      retroactive || CardBacks.for_achievement(achievement.key).nil?
+      retroactive || CardBackCatalog.for_achievement(achievement.key).nil?
     end
 
     def event_data(player, achievement, retroactive)

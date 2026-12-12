@@ -60,10 +60,6 @@
 
 .set-entry__title {
   margin: 0;
-  color: var(--color-accent);
-  font: var(--font-kicker);
-  letter-spacing: var(--tracking-kicker);
-  text-transform: uppercase;
 }
 
 .set-entry__in-progress .button--link {
@@ -79,11 +75,6 @@
 }
 
 /* ---- Top bar status: "Cartes uniques : 87 / 16 480" and its bar ---- */
-
-/* The status keeps its width; the screen title gives way (ellipsis). */
-.top-bar--status .top-bar__end {
-  flex-shrink: 0;
-}
 
 /* A button: it opens the rarity legend, as the rarity counter does. */
 .collection-status {
@@ -194,10 +185,6 @@
   padding-right: var(--space-5);
   align-items: center;
   gap: var(--space-3);
-  color: var(--color-accent);
-  font: var(--font-kicker);
-  letter-spacing: var(--tracking-kicker);
-  text-transform: uppercase;
 }
 
 .all-cards-tile__icon {

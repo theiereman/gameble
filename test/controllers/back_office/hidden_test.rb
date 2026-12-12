@@ -2,6 +2,9 @@ require "test_helper"
 require_relative "../../support/counting_rate_limit"
 require_relative "../../support/hidden_back_office"
 require_relative "../../support/steam_sign_in"
+require_relative "../../../app/domains/accounts/test/support/moderation_records"
+require_relative "../../../app/domains/steam/test/support/import_runs"
+require_relative "../../../app/domains/catalog/test/support/season_records"
 
 module BackOffice
   # To whoever is not staff, every back-office address, Mission Control's
@@ -11,6 +14,9 @@ module BackOffice
     include CountingRateLimit
     include HiddenBackOffice
     include SteamSignIn
+    include ModerationRecords
+    include ImportRuns
+    include SeasonRecords
 
     TOKEN = "A" * 24
     VERBS = %i[get head post patch put delete].freeze
@@ -39,7 +45,7 @@ module BackOffice
       response.body
     end
 
-    def state = [ Accounts::Player.where.not(banned_at: nil).count, Accounts::Report.unhandled.count, Steam::ImportRun.count, Catalog::Season.count ]
+    def state = [ Accounts::PlayerDirectory.call.where.not(banned_at: nil).count, unhandled_report_count, import_run_count, season_count ]
 
     def with_forgery_protection
       allowed = ActionController::Base.allow_forgery_protection
@@ -62,7 +68,7 @@ module BackOffice
 
     { visitor: nil, player: :player }.each do |who, fixture|
       test "a #{who} gets the body of an unknown address from every back-office address, with every verb, and changes nothing" do
-        Accounts::Report.create!(reporter: accounts_players(:administrator), reported: @target, reason: "cheating")
+        report(@target, reporter: accounts_players(:administrator), reason: "cheating")
         unknown = [ "/fr", "" ].index_with { unknown_address_body(it) }
         sign_in(accounts_players(fixture)) if fixture
         before = state

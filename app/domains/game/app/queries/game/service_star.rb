@@ -7,7 +7,7 @@ module Game
     end
 
     def self.for(player, viewer)
-      return unless Visibility.visible?(viewer, player)
+      return unless ProfileAccess.visible?(viewer, player)
 
       held = WornTitle.held(player)
       title = held.title

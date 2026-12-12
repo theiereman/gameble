@@ -15,13 +15,6 @@
   list-style: none;
 }
 
-.sign-in__title {
-  color: var(--color-accent);
-  font: var(--font-kicker);
-  letter-spacing: var(--tracking-kicker);
-  text-transform: uppercase;
-}
-
 .sign-in__panel {
   display: flex;
   flex-direction: column;

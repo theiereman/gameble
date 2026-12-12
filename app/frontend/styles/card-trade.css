@@ -60,10 +60,6 @@
 
 .card-trade-section__title {
   margin: 0;
-  color: var(--color-accent);
-  font: var(--font-kicker);
-  letter-spacing: var(--tracking-kicker);
-  text-transform: uppercase;
 }
 
 .card-trade__row {

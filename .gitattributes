@@ -5,5 +5,10 @@ db/schema.rb linguist-generated
 
 # Mark any vendored files as having been vendored.
 vendor/* linguist-vendored
+
+# Keep planning output and installed BMad tooling out of GitHub's language stats.
+_bmad-output/** linguist-documentation
+_bmad/** linguist-vendored
+.agents/** linguist-vendored
 config/credentials/*.yml.enc diff=rails_credentials
 config/credentials.yml.enc diff=rails_credentials

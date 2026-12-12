@@ -2,7 +2,7 @@
 <% seasons = grand_inventory_seasons(inventory) %>
 <% state_choices = current_player ? Game::GrandInventory::STATES : Game::GrandInventory::STATES - [ "mine" ] %>
 <section id="grand-inventory-cards" class="grand-inventory__cards" aria-labelledby="grand-inventory-cards-heading" data-grand-inventory-view>
-  <h2 id="grand-inventory-cards-heading" class="grand-inventory__section-title"><%= t("grand_inventories.cards.title") %></h2>
+  <h2 id="grand-inventory-cards-heading" class="grand-inventory__section-title kicker"><%= t("grand_inventories.cards.title") %></h2>
   <%= render "library/filters", filters: @filters, state_choices:, states: @states, states_asked: @states_asked, query: @query,
     clear_path: grand_inventory_path(seasons:), filter_row: true, results_count: @pagy.count, state_filter: "grand_inventories/state_filter",
     hidden: { seasons: }.compact,

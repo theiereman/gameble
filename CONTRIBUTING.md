@@ -67,7 +67,7 @@ The rules behind these, and their reasons, are in [docs/architecture.md](docs/ar
 
 1. [docs/glossary.md](docs/glossary.md) for the words (card, season, set, holding, bank).
 2. [docs/architecture.md](docs/architecture.md) for the layout, the four domains, the write and read paths, the jobs and the Stimulus screens.
-3. A domain's `app/domains/<name>/app/operations/` lists everything it can do; its `queries/` lists what it can be asked. Tests mirror the code in `test/domains/<name>/`.
+3. A domain's `app/domains/<name>/app/operations/` lists everything it can do; its `queries/` lists what it can be asked. Its tests are in `app/domains/<name>/test/`, and those that also need a domain it does not depend on, or the web layer, in `test/domains/<name>/`.
 4. [docs/operations.md](docs/operations.md) for deployment, backups, the job queue and the Steam import.
 
 ## Work with an AI agent

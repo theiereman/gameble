@@ -2,8 +2,10 @@ require "test_helper"
 require_relative "../../support/steam_sign_in"
 require_relative "../../support/market"
 require_relative "../../support/archive_at_reference"
+require_relative "../../../app/domains/market/test/support/market_archive"
 
 class Market::ShopsControllerTest < ActionDispatch::IntegrationTest
+  include MarketArchive
   include ArchiveAtReference
   include MarketSettings
   include SteamSignIn
@@ -14,7 +16,7 @@ class Market::ShopsControllerTest < ActionDispatch::IntegrationTest
     @epic = catalog_card_seasons(:portal_one)
     @rare = catalog_card_seasons(:rare_card_one)
     @settings = open_market!(first_opened_at: 1.day.ago, archive_price_common: 50, archive_price_rare: 500)
-    { @common => 4, @epic => 2, @rare => 1 }.each { |card, quantity| Game::Market::ArchiveStock.create!(card_season_id: card.id, quantity:) }
+    { @common => 4, @epic => 2, @rare => 1 }.each { |card, quantity| stock!(card, quantity:) }
   end
 
   def tiles = css_select("#archive-offers > li")
@@ -54,7 +56,7 @@ class Market::ShopsControllerTest < ActionDispatch::IntegrationTest
 
   def week_of_purchases!
     5.times do
-      Game::Market::ArchiveWithdrawal.create!(player_id: @player.id, card_season_id: @common.id, purchase_token: SecureRandom.base58(24),
+      withdrawal!(@player, @common,
         price: 50, settings_id: @settings.id, created_at: Time.current)
     end
     Time.current.utc.beginning_of_week + 1.week
@@ -100,7 +102,7 @@ class Market::ShopsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "a wanted card wears the VOULUE tag and the chip counts the wanted offers" do
-    Game::Market::Wanted.create!(player_id: @player.id, card_id: @rare.card_id, reason: "goal")
+    want!(@player, @rare)
     sign_in(@player)
 
     get market_shop_path(locale: :fr)
@@ -145,7 +147,7 @@ class Market::ShopsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".empty-state__line", "Aucune carte des Archives ne correspond à ces filtres."
     assert_select "#archive-offers", 0
 
-    Game::Market::ArchiveStock.delete_all
+    empty_archive_stock!
     get market_shop_path(locale: :fr)
 
     assert_select ".empty-state__line", "Aucune carte aux Archives pour le moment."

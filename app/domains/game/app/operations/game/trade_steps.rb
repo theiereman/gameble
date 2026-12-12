@@ -11,7 +11,7 @@ module Game
     end
 
     def normalise(side, code, fewest:)
-      return Failure(code) unless side.is_a?(Hash) && side.size.between?(fewest, TradeItem::MAX_CARDS_PER_SIDE)
+      return Failure(code) unless side.is_a?(Hash) && side.size.between?(fewest, TradeRules::MAX_CARDS_PER_SIDE)
 
       lines = side.to_h { |id, quantity| [ integer(id), integer(quantity) ] }
       return Failure(code) unless lines.size == side.size && lines.all? { |id, quantity| id&.positive? && quantity&.between?(1, TradeItem::MAX_QUANTITY) }
@@ -24,23 +24,21 @@ module Game
     end
 
     def known_cards(request)
-      Catalog::CardSeason.where(id: request.keys).count == request.size ? Success() : Failure(:invalid_request)
+      Catalog::CardSeasonFacts.call.where(id: request.keys).count(:id) == request.size ? Success() : Failure(:invalid_request)
     end
 
     def requestable(request, holder_id)
       owned = Holding.where(player_id: holder_id, card_season_id: request.keys).pluck(:card_season_id, :quantity).to_h
-      decked = DeckCard.of_player(holder_id).where(card_season_id: request.keys).distinct.pluck(:card_season_id).to_set
-      offerable = ->(card_season_id) { owned.fetch(card_season_id, 0) - (decked.include?(card_season_id) ? 1 : 0) }
-      request.all? { |card_season_id, quantity| quantity <= offerable.(card_season_id) } ? Success() : Failure(:request_exceeds_holdings)
+      request.all? { |card_season_id, quantity| quantity <= owned.fetch(card_season_id, 0) } ? Success() : Failure(:request_exceeds_holdings)
     end
 
     def friends(player, other)
-      current = Accounts::Player.where(id: [ player.id, other.id ]).index_by(&:id)
+      current = Accounts::PlayerDirectory.call.where(id: [ player.id, other.id ]).index_by(&:id)
       fresh_other = current[other.id]
       return Failure(:not_friends) unless fresh_other && !fresh_other.removed? && FriendshipBetween.call(player, fresh_other)
 
-      if !Visibility.open_to_friends?(current[player.id]) then Failure(:own_profile_private)
-      elsif !Visibility.open_to_friends?(fresh_other) then Failure(:friend_profile_private)
+      if !ProfileAccess.open_to_friends?(current[player.id]) then Failure(:own_profile_private)
+      elsif !ProfileAccess.open_to_friends?(fresh_other) then Failure(:friend_profile_private)
       else Success()
       end
     end
@@ -61,6 +59,10 @@ module Game
 
     def still_open(trade)
       trade.open? ? Success() : Failure(:trade_not_open)
+    end
+
+    def free_of_duel(trade)
+      Duel.exists?(trade_id: trade.id, state: DuelClock::CHALLENGE_STATES) ? Failure(:in_duel) : Success()
     end
 
     def current_terms(trade, revision)

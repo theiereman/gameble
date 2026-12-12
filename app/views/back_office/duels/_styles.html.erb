@@ -1,0 +1,36 @@
+<%# locals: (table:) %>
+<% name = ->(style) { table.axis == :size ? t("back_office.duels.show.styles.size", count: style) : t("back_office.duels.show.styles.bands.#{style}") } %>
+<div class="ledger-scroll">
+  <table class="ledger" data-duel-styles="<%= table.axis %>">
+    <caption class="visually-hidden"><%= t("back_office.duels.show.styles.captions.#{table.axis}") %></caption>
+    <thead>
+      <tr>
+        <th scope="col"><%= t("back_office.duels.show.styles.captions.#{table.axis}") %></th>
+        <% table.rows.each do |row| %>
+          <th scope="col"><%= name.call(row.style) %></th>
+        <% end %>
+        <th scope="col"><%= t("back_office.duels.show.styles.overall") %></th>
+        <th scope="col"><%= t("back_office.duels.show.styles.duels") %></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% table.rows.each do |row| %>
+        <tr data-duel-style="<%= row.style %>">
+          <th scope="row"><%= name.call(row.style) %></th>
+          <% row.against.each do |other, matchup| %>
+            <td data-duel-against="<%= other %>">
+              <% if other == row.style %>
+                <%= t("back_office.duels.no_value") %>
+              <% else %>
+                <%= duel_share(matchup.wins, matchup.duels) %>
+                <% if matchup.duels.positive? %>(<%= matchup.duels %>)<% end %>
+              <% end %>
+            </td>
+          <% end %>
+          <td data-duel-figure="overall"><%= duel_share(row.overall.wins, row.overall.duels) %></td>
+          <td data-duel-figure="duels"><%= row.overall.duels %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

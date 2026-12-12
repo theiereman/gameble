@@ -174,16 +174,7 @@ covers = ["CAP-20", "CAP-22"]
 after = [{ epic = 9, needs = "the back catalogue, the unlock rows and the active back (9.1), the unlocks (9.2) and the set backs drawn (9.3)" }, { epic = 24, needs = "the profile titles read from the tier rows (24.1)" }, { epic = 10, needs = "the profile and settings screen (10.4) the page sits beside" }]
 
 [[epic]]
-id = 25
-release = "1.2.0"
-slug = "epic-menu-themes"
-title = "Menu themes"
-covers = ["CAP-22"]
-after = [{ epic = 26, needs = "the Personalization page and its section pattern" }, { epic = 13, needs = "the set completion rows" }]
-
-[[epic]]
 id = 22
-release = "1.2.0"
 slug = "epic-exotic-cards"
 title = "Exotic cards: a tribute to the beta testers"
 covers = []
@@ -371,3 +362,107 @@ release = "1.5.0"
 slug = "epic-brotherhood-titles"
 title = "The Brotherhood names its members"
 covers = ["CAP-22", "CAP-13", "CAP-17", "CAP-23"]
+
+[[epic]]
+id = 49
+release = "1.4.x"
+slug = "epic-duel-values-and-decks-of-8"
+title = "Duel values on every card and decks of 8"
+covers = ["CAP-39", "CAP-40", "CAP-49", "CAP-7"]
+after = []
+
+[[epic]]
+id = 50
+release = "1.4.x"
+slug = "epic-the-shooting-duel-live-and-practice"
+title = "The shooting duel, live and against the bot"
+covers = ["CAP-41", "CAP-50"]
+after = [{ epic = 49, needs = "EffectiveDeck, DeckBuilder, game decks, incomplete decks and the card-season ATQ and DEF columns" }]
+
+[[epic]]
+id = 51
+release = "1.4.x"
+slug = "epic-deferred-duels"
+title = "Deferred duels"
+covers = ["CAP-52"]
+after = [{ epic = 50, needs = "the version-2 duel, its operations, DuelView, the clock jobs and seat modes" }]
+
+[[epic]]
+id = 52
+release = "1.4.x"
+slug = "epic-stakes-double-or-nothing-and-seum"
+title = "Stakes, double-or-nothing and seum"
+covers = ["CAP-53", "CAP-54", "CAP-11"]
+after = [{ epic = 50, needs = "the version-2 duel, commit-time snapshots and the finishing operation" }, { epic = 51, needs = "deferred challenges and their 48 hours" }]
+
+[[epic]]
+id = 53
+release = "1.4.x"
+slug = "epic-duel-beta-rewards-record-and-release"
+title = "The duel beta's rewards, record and release"
+covers = ["CAP-42", "CAP-51", "CAP-17", "CAP-20", "CAP-14"]
+after = [{ epic = 49, needs = "decks of 8 and the deck list, which the export reads" }, { epic = 50, needs = "finished duels with their shots and endings, and the Duels screen" }, { epic = 52, needs = "stakes and their settlement" }]
+
+[[epic]]
+id = 57
+release = "1.5.x"
+slug = "epic-the-lanes-rules-and-decks-at-the-new-price"
+title = "The lanes rules, and decks at the new price"
+covers = ["CAP-39", "CAP-40", "CAP-41"]
+after = [{ epic = 53, needs = "the contract release of the alpha's leftovers (entry 9), cut before the lanes build starts" }]
+
+[[epic]]
+id = 58
+release = "1.5.x"
+slug = "epic-the-lanes-board-live-and-practice"
+title = "The lanes board, live and against the bot"
+covers = ["CAP-41", "CAP-42", "CAP-50"]
+after = [{ epic = 57, needs = "the author's lock of the mode (entry 1), the version-3 engine and its exported cases, game_duel_placements, a started lanes duel with DuelTurnSteps, the kind of a rules version and the card's cost option" }]
+
+[[epic]]
+id = 59
+release = "1.5.x"
+slug = "epic-deferred-lanes-duels"
+title = "Deferred lanes duels"
+covers = ["CAP-52", "CAP-53"]
+after = [{ epic = 58, needs = "the lanes view and board, PlaceCards, SeeDuelTurns, RevealOverdueTurn with the deadline jobs, and the Duels screen and challenge sheets on the lanes duel" }]
+
+[[epic]]
+id = 60
+release = "1.5.x"
+slug = "epic-the-lanes-duel-record-measures-and-release"
+title = "The lanes duel's record, measures and release"
+covers = ["CAP-14", "CAP-17", "CAP-20", "CAP-40", "CAP-41", "CAP-42", "CAP-51", "CAP-53", "CAP-59"]
+after = [{ epic = 57, needs = "RebuildGameDecks and the epic's sweep" }, { epic = 58, needs = "finished lanes duels with their scores and ending, the result screen, empty turns and wins by absence, practice duels, and the epic's sweep" }, { epic = 59, needs = "the trade duel's settlement and lapse, and the epic's sweep" }]
+
+[[epic]]
+id = 54
+release = "1.5.x"
+slug = "epic-squads"
+title = "Squads of five inside the Brotherhood"
+covers = ["CAP-55", "CAP-8", "CAP-10", "CAP-11", "CAP-14", "CAP-15", "CAP-13"]
+after = [{ epic = 50, needs = "the challenge operations of the duel in force, ChallengeFriend and AcceptChallenge, and ReachableFriends" }, { epic = 51, needs = "deferred challenges and CancelChallenge" }, { epic = 52, needs = "stakes and ReleaseStakes" }]
+
+[[epic]]
+id = 55
+release = "1.5.x"
+slug = "epic-squad-wars"
+title = "Squads fight a weekly war"
+covers = ["CAP-56", "CAP-41", "CAP-52", "CAP-53", "CAP-4", "CAP-16", "CAP-13", "CAP-14"]
+after = [{ epic = 54, needs = "squads, rosters that can leave, the squad page and Connections" }, { epic = 47, needs = "the active-member query, entry 47.1 only" }, { epic = 52, needs = "stakes, so a war duel can be unstaked" }]
+
+[[epic]]
+id = 56
+release = "1.5.x"
+slug = "epic-trade-threads-and-the-staff-queue"
+title = "Trade threads and the staff queue"
+covers = ["CAP-57", "CAP-58", "CAP-15", "CAP-14", "CAP-13", "CAP-10"]
+after = [{ epic = 54, needs = "the report subject (entry 8) and the name review states with ConfirmNameFlag and DismissNameFlag (entry 7)" }, { epic = 55, needs = "the war and its sweep, which the release entry assembles" }]
+
+[[epic]]
+id = 25
+release = "1.2.0"
+slug = "epic-menu-themes"
+title = "Menu themes"
+covers = ["CAP-22"]
+after = [{ epic = 9, needs = "the back catalogue's theme keys and the two colours of each set back (9.3)" }, { epic = 13, needs = "the complete set-tier rows (13.5)" }, { epic = 26, needs = "the back picker's tiles and its refusal (26.2)" }, { epic = 33, needs = "the Moi screen's customize panel and its bottom sheets (33.12)" }]

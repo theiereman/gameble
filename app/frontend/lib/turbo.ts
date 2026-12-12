@@ -13,6 +13,7 @@ export interface TurboGlobal {
   navigator: { currentVisit?: unknown }
   cache: { clear(): void }
   StreamActions: Record<string, StreamAction>
+  config: { forms: { confirm: (message: string) => Promise<boolean> } }
 }
 
 declare global {

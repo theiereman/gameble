@@ -131,6 +131,11 @@
   align-self: center;
 }
 
+/* With no hand on the table, that result takes the canister's place. */
+.booster[data-layout="phone"]:not([data-phase="dealt"]):has(.booster-plate-band .booster-celebration) .booster__zone {
+  visibility: hidden;
+}
+
 .booster[data-layout="phone"] .booster-plate-band .booster__celebration-host {
   display: flex;
   flex-direction: column;

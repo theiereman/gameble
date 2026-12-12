@@ -3,12 +3,16 @@ require_relative "../support/holdings"
 require_relative "../support/market"
 require_relative "../support/steam_sign_in"
 require_relative "../support/trade_picker_index"
+require_relative "../../app/domains/game/test/support/game_trades"
+require_relative "../../app/domains/market/test/support/market_prices"
 
 class TradePricesTest < ActionDispatch::IntegrationTest
   include Holdings
   include MarketSettings
   include SteamSignIn
   include TradePickerIndex
+  include GameTrades
+  include MarketPrices
 
   def sign_in_origin = "/en"
 
@@ -17,8 +21,7 @@ class TradePricesTest < ActionDispatch::IntegrationTest
     @lea = accounts_players(:moderator)
     @hugo.update!(persona_name: "Hugo")
     @lea.update!(persona_name: "Lea")
-    low, high = [ @hugo.id, @lea.id ].minmax
-    Game::Friendship.create!(low_player_id: low, high_player_id: high)
+    make_friends(@hugo, @lea)
 
     @portal = catalog_card_seasons(:portal_one).id
     @depths = catalog_card_seasons(:rare_card_one).id
@@ -33,7 +36,7 @@ class TradePricesTest < ActionDispatch::IntegrationTest
   end
 
   def price!(card_season_id, average, sales_used)
-    Game::Market::EditionPrice.create!(card_season_id:, average:, sales_used:)
+    average_price_of!(card_season_id, average:, sales_used:)
   end
 
   def from_lea
@@ -91,14 +94,14 @@ class TradePricesTest < ActionDispatch::IntegrationTest
     assert_equal [ "9,400" ], side_prices(:friend)
     assert_equal [ "8,100" ], side_prices(:own)
 
-    assert Game::DeclineTrade.new.call(player: @lea, trade_id: sent.id, revision: Game::Trade.find(sent.id).revision).success?
+    assert Game::DeclineTrade.new.call(player: @lea, trade_id: sent.id, revision: trade_revision(sent.id)).success?
     get trade_path(token: sent.token, locale: :en)
     assert_select ".trade-chip--muted"
     assert_equal [ "9,400" ], side_prices(:friend)
     assert_equal [ "8,100" ], side_prices(:own)
 
     concluded = from_lea
-    assert Game::AcceptTrade.new.call(player: @hugo, trade_id: concluded.id, revision: Game::Trade.find(concluded.id).revision).success?
+    assert Game::AcceptTrade.new.call(player: @hugo, trade_id: concluded.id, revision: trade_revision(concluded.id)).success?
     price!(@crown, 31_900, 4)
     get trade_path(token: concluded.token, locale: :en)
     assert_select ".trade-chip--lime"

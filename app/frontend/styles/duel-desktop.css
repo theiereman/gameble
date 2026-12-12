@@ -1,77 +1,10 @@
-/* ---- The duel screen on a desktop window, or a phone turned sideways (duel-landscape.css): it fills the window, the
-   player's deck on the left and the opponent's on the right, each a list, the table and the call between them. The reveal and the result keep the phone column. ---- */
+/* ---- The duel screen on a desktop window: the result and the closing lines keep the phone column. ---- */
 
-@media (min-width: 1180px), (orientation: landscape) and (max-height: 540px) {
-  .duel.page,
-  .duel-board {
-    max-width: none;
-  }
-
-  .duel-header {
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-  }
-
-  .duel-header__hint {
-    grid-column: 1;
-  }
-
-  .duel-board__score {
-    grid-column: 2;
-    grid-row: 1 / span 2;
-    min-width: 320px;
-  }
-
-  .duel-reveal,
+@media (min-width: 1180px) {
   .duel-result,
   .duel-board__line {
     width: 100%;
     max-width: var(--space-phone-column-max);
     margin-inline: auto;
-  }
-
-  .duel-live:has(> .duel-deck):not([hidden]) {
-    display: grid;
-    grid-template-columns: minmax(0, 360px) repeat(2, minmax(0, 1fr)) minmax(0, 360px);
-    column-gap: var(--space-7);
-    align-items: start;
-    grid-template-rows: auto 1fr;
-  }
-
-  #duel-my-deck,
-  #duel-their-deck {
-    grid-row: 1 / -1;
-    align-self: stretch;
-  }
-
-  #duel-my-deck {
-    grid-column: 1;
-  }
-
-  #duel-their-deck {
-    grid-column: 4;
-  }
-
-  .duel-table {
-    grid-column: 2 / 4;
-    grid-row: 1 / -1;
-    align-self: stretch;
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-6);
-  }
-
-  .duel-table .duel-past {
-    margin-top: auto;
-  }
-
-  /* While a card of the hand unfolds its stats, every card that is not in the hand, played or still to come,
-     shrinks to its name to make room for it; the cards of the hand keep their height and their numbers. */
-  .duel-deck__cards:has(.duel-call__card:not([hidden])) > .duel-deck__card:not(.duel-deck__card--in-hand) {
-    padding-block: var(--space-1);
-  }
-
-  .duel-deck__cards:has(.duel-call__card:not([hidden])) > .duel-deck__card:not(.duel-deck__card--in-hand) .stat-bars {
-    display: none;
   }
 }

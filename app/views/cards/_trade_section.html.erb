@@ -2,7 +2,7 @@
 <% shown, folded = holders.first(CardDetailsHelper::TRADE_HOLDERS_SHOWN), holders.drop(CardDetailsHelper::TRADE_HOLDERS_SHOWN) %>
 <%= render PanelComponent.new(tag: :section, class: "card-trade-section", aria: { labelledby: "card-trade-heading" }) do %>
   <header class="card-trade-section__header">
-    <h2 id="card-trade-heading" class="card-trade-section__title"><%= t("card_details.trade.title") %></h2>
+    <h2 id="card-trade-heading" class="card-trade-section__title kicker"><%= t("card_details.trade.title") %></h2>
     <p class="card-trade__intro"><%= t("card_details.trade.intro") %></p>
   </header>
   <%= render "cards/trade_holders", holders: shown, view:, strings:, secondary: %>

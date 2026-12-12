@@ -3,16 +3,18 @@ require_relative "../../support/hidden_back_office"
 require_relative "../../support/market"
 require_relative "../../support/singleton_stub"
 require_relative "../../support/steam_sign_in"
+require_relative "../../../app/domains/accounts/test/support/announcement_records"
 
 module BackOffice
   class MarketSettingsControllerTest < ActionDispatch::IntegrationTest
+    include AnnouncementRecords
     include HiddenBackOffice
     include MarketSettings
     include SingletonStub
     include SteamSignIn
 
     setup do
-      Game::Market::Settings.delete_all
+      delete_market_settings!
       @current = open_market!(first_opened_at: 2.days.ago)
     end
 
@@ -30,7 +32,7 @@ module BackOffice
     end
 
     def nothing_is_written(&)
-      assert_no_difference([ -> { Game::Market::Settings.count }, -> { Accounts::Announcement.count } ], &)
+      assert_no_difference([ -> { market_settings_count }, -> { announcement_count } ], &)
     end
 
     def refusal_lines = css_select("#market-settings ul[role=alert] li").map(&:text)
@@ -42,7 +44,7 @@ module BackOffice
 
       assert_redirected_to back_office_market_path(locale: :en)
       assert_equal 25, Game::Market::CurrentSettings.call.stamp_rare
-      assert_equal [ "The settings change" ], Accounts::Announcement.where(shown: true).pluck(:message_en)
+      assert_equal [ "The settings change" ], shown_announcement_messages
     end
 
     test "a save from a form without the order duration keeps the version's order duration" do
@@ -55,7 +57,7 @@ module BackOffice
       assert_equal [ 13_000, 12 ], Game::Market::CurrentSettings.call.values_at(:daily_cap, :order_duration_days)
     end
 
-    test "the form draws an Archive price per rarity, the twelve slot prices and the order duration, in both languages" do
+    test "the form draws an Archive price per rarity, every slot price and the order duration, in both languages" do
       sign_in(accounts_players(:administrator))
 
       { fr: [ "Référence des Archives", "Emplacements achetés en PiCoins", "Ordres d'achat" ], en: [ "Archive reference", "Slots bought with PiCoins", "Buy orders" ] }
@@ -74,6 +76,26 @@ module BackOffice
       assert_select "#market-settings-slot-price-goal-6[value='500']"
       assert_select "#market-settings-order-duration-days[value='7']"
       assert_select "#market-settings-order-duration-days-hint", /from the next buy order placed/
+    end
+
+    test "the form draws the five sale slot prices at their starting values, labelled in both languages, and an administrator saves one" do
+      sign_in(accounts_players(:administrator))
+      starting = { 6 => 500, 7 => 1_000, 8 => 2_000, 9 => 3_000, 10 => 5_000 }
+
+      get back_office_market_path(locale: :en)
+      assert_equal starting.keys.map { "slot_price_sale_#{it}" }, Game::Market::SettingsRules::SLOT_PRICES.map(&:to_s).grep(/sale/)
+      starting.each do |slot, price|
+        assert_select "label[for=market-settings-slot-price-sale-#{slot}]", "Sale slot #{slot} (PiCoins)"
+        assert_equal price, css_select("#market-settings-slot-price-sale-#{slot}").sole["value"].delete("^0-9").to_i
+      end
+      assert_select "#market-settings legend + p, #market-settings fieldset", text: /deck, goal, custom set or sale slot/
+
+      get back_office_market_path(locale: :fr)
+      assert_select "label[for=market-settings-slot-price-sale-10]", "Vente n° 10 (PiCoins)"
+
+      save(slot_price_sale_6: "750")
+      assert_redirected_to back_office_market_path(locale: :en)
+      assert_equal [ 750, 1_000 ], Game::Market::CurrentSettings.call.values_at(:slot_price_sale_6, :slot_price_sale_7)
     end
 
     test "an administrator saves Archive prices, a slot price and the order duration through the drawn form" do
@@ -263,6 +285,18 @@ module BackOffice
       assert_select "[style]", false
     end
 
+    test "each multiple is labelled with the price it multiplies, in both languages" do
+      sign_in(accounts_players(:administrator))
+
+      { en: [ "Feed threshold (multiple of the rarity's minimum price)", "Unusual maximum (multiple of the current price)" ],
+        fr: [ "Seuil du fil (multiple du prix minimum de la rareté)", "Maximum inhabituel (multiple du prix actuel)" ] }.each do |locale, (feed, unusual)|
+        get back_office_market_path(locale:)
+
+        assert_select "label[for=market-settings-feed-threshold-multiple]", feed
+        assert_select "label[for=market-settings-unusual-maximum-multiple]", unusual
+      end
+    end
+
     test "every market settings help text exists in both languages" do
       keys = MarketSettingsForm::SINGLE_GROUPS.except(:slots).values.flatten + %i[entrustment stamp minimum_price archive_price income_days_target slots]
 
@@ -288,7 +322,7 @@ module BackOffice
     end
 
     test "with no version the page draws the hint and no form, for an administrator and a moderator" do
-      Game::Market::Settings.delete_all
+      delete_market_settings!
 
       [ :administrator, :moderator ].each do |role|
         sign_in(accounts_players(role))
@@ -304,7 +338,7 @@ module BackOffice
     end
 
     test "a forced post with no version re-renders the hint with 422" do
-      Game::Market::Settings.delete_all
+      delete_market_settings!
       sign_in(accounts_players(:administrator))
 
       post back_office_market_settings_path(locale: :en), params: { market_settings: { token: "x", message_fr: "a", message_en: "b" } }

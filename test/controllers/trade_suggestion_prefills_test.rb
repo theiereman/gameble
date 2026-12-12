@@ -3,6 +3,9 @@ require_relative "../support/custom_sets"
 require_relative "../support/game_sets"
 require_relative "../support/holdings"
 require_relative "../support/steam_sign_in"
+require_relative "../../app/domains/game/test/support/friendships"
+require_relative "../../app/domains/catalog/test/support/catalog_sets"
+require_relative "../../app/domains/game/test/support/goals"
 
 # A suggestion's opener's prefilled board keeps
 # only the cards still spared when it is followed, not when the list was read.
@@ -11,6 +14,9 @@ class TradeSuggestionPrefillsTest < ActionDispatch::IntegrationTest
   include GameSets
   include Holdings
   include SteamSignIn
+  include Friendships
+  include CatalogSets
+  include Goals
 
   def sign_in_origin = "/fr"
 
@@ -28,14 +34,11 @@ class TradeSuggestionPrefillsTest < ActionDispatch::IntegrationTest
     @crown = catalog_card_seasons(:legendary_card_one).id
   end
 
-  def befriend(first, second)
-    low, high = [ first.id, second.id ].minmax
-    Game::Friendship.create!(low_player_id: low, high_player_id: high)
-  end
+  def befriend(first, second) = make_friends(first, second)
 
   def goal_on(*card_season_ids)
-    card_ids = Catalog::CardSeason.where(id: card_season_ids).pluck(:card_id)
-    name = "Objectif #{Game::Goal.where(player_id: @alice.id).count + 1}"
+    card_ids = Catalog::CardSeasonFacts.call.where(id: card_season_ids).pluck(:card_id)
+    name = "Objectif #{goal_count(@alice) + 1}"
     Game::AddGoal.new.call(player: @alice, custom_set: create_custom_set(@alice, name:, card_ids:).token).value!
   end
 
@@ -47,8 +50,8 @@ class TradeSuggestionPrefillsTest < ActionDispatch::IntegrationTest
   end
 
   def key_of(card_season_id)
-    card_season = Catalog::CardSeason.find(card_season_id)
-    "#{Catalog::Card.find(card_season.card_id).slug}--s#{Catalog::Season.find(card_season.season_id).number}"
+    card_season = Catalog::CardSeasonFacts.call.find(card_season_id)
+    "#{Catalog::CardFacts.call.find(card_season.card_id).slug}--s#{Catalog::SeasonFacts.call.find(card_season.season_id).number}"
   end
 
   def opener_href
@@ -95,7 +98,7 @@ class TradeSuggestionPrefillsTest < ActionDispatch::IntegrationTest
     suggest_from_lea
     sign_in @alice
     href = opener_href
-    hills = Game::Holding.find_by!(player_id: @bob.id, card_season_id: @hills)
+    hills = holding_of(@bob, @hills)
 
     hills.update!(quantity: 0)
     get href
@@ -119,7 +122,8 @@ class TradeSuggestionPrefillsTest < ActionDispatch::IntegrationTest
     sign_in @alice
     href = opener_href
 
-    Game::Holding.where(player_id: @bob.id, card_season_id: @hills).update_all(quantity: 2, reserved: 1)
+    set_copies(@bob, @hills, 2)
+    set_reserved_copies(@bob, @hills, 1)
     get href
     assert_equal taken(@depths), board_lines
   end

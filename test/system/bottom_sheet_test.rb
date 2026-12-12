@@ -6,8 +6,8 @@ require_relative "../support/steam_sign_in"
 # The bottom sheet, through the card list's Rarity pastille on a 390 × 844
 # phone: opened by a tap or the keyboard as a modal dialog named by its
 # title, its focus kept inside, closed by its ✕, the scrim or Escape with the
-# focus back on its pastille; a chip ticked in it reloads the grid behind it,
-# and a page cached with it open comes back by history with no sheet open.
+# focus back on its pastille, and a page cached with it open comes back by
+# history with no sheet open.
 class BottomSheetTest < ApplicationSystemTestCase
   include CatalogSeeds
   include GameSets
@@ -19,7 +19,7 @@ class BottomSheetTest < ApplicationSystemTestCase
   RARITIES = %w[COMMON UNCOMMON RARE EPIC LEGENDARY].freeze
 
   setup do
-    @season = publish_sets_draft
+    publish_sets_draft
     @player = accounts_players(:player)
     mock_steam_sign_in(@player.steam_id)
   end
@@ -65,7 +65,7 @@ class BottomSheetTest < ApplicationSystemTestCase
       .map { it.dig("name", "value") }
   end
 
-  test "a tap opens the sheet as a modal dialog named by its title, the page behind inert, focus on its first choice; the ✕ and the scrim close it, the focus back on its opener; the keyboard opens it with Enter, keeps Tab inside it, and Escape gives the focus back to the link; a chip ticked in it reloads the grid behind it, its pastille and the sheet's status following" do
+  test "a tap opens the sheet as a modal dialog named by its title, the page behind inert, focus on its first choice; the ✕ and the scrim close it, the focus back on its opener; the keyboard opens it with Enter, keeps Tab inside it, and Escape gives the focus back to the link" do
     resize_to(*PHONE)
     sign_in
     visit_cards
@@ -112,26 +112,6 @@ class BottomSheetTest < ApplicationSystemTestCase
 
     assert_closed
     assert_focused OPENER
-
-    visit_cards
-    rare = Catalog::CardSeason.where(season_id: @season.id, rarity: "rare").count
-
-    find(OPENER).click
-    assert_open
-    within(SHEET) { find(".filter-chip__text", text: /\ARare\z/i).click }
-
-    assert_selector "#{SHEET} p.filter-sheet__status[role=status]", text: "#{rare} cards shown."
-    assert_selector ".collection-grid > li:nth-child(#{[ rare, 60 ].min})", visible: :all
-    assert_no_selector ".collection-grid > li:nth-child(#{[ rare, 60 ].min + 1})", visible: :all
-    assert_open
-    assert_selector "#{SHEET} input[value=rare]:checked", visible: :all
-    assert_selector "#{OPENER} .filter-row__count", text: "1", visible: :all
-    assert_selector ".filters__clear:not([hidden])", visible: :all
-    assert_current_path(/rarity%5B%5D=rare|rarity\[\]=rare/)
-    page.send_keys(:escape)
-    assert_closed
-    assert_selector "#{OPENER} .filter-row__count", text: "1"
-    assert_selector ".filters__clear", visible: true
   end
 
   test "a page cached with a sheet the player opened comes back by history with no sheet open" do

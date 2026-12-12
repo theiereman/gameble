@@ -1,12 +1,24 @@
 require "test_helper"
-require_relative "../../support/service_grades"
+require_relative "../../../app/domains/game/test/support/service_grades"
 require_relative "../../support/market"
 require_relative "../../support/duels"
+require_relative "../../../app/domains/game/test/support/game_trades"
+require_relative "../../../app/domains/game/test/support/discoveries"
+require_relative "../../../app/domains/game/test/support/set_tiers"
+require_relative "../../../app/domains/accounts/test/support/player_records"
+require_relative "../../../app/domains/market/test/support/market_wallets"
+require_relative "../../../app/domains/game/test/support/achievement_records"
 
 class Game::ServiceMeasuresTest < ActiveSupport::TestCase
   include ServiceGrades
   include MarketSettings
   include Duels
+  include GameTrades
+  include Discoveries
+  include SetTiers
+  include PlayerRecords
+  include MarketWallets
+  include AchievementRecords
 
   setup do
     @member = accounts_players(:player)
@@ -18,36 +30,35 @@ class Game::ServiceMeasuresTest < ActiveSupport::TestCase
   def figures_of(player) = measures.find { it.player_id == player.id }
 
   def accept_trade(one, other, status: "accepted")
-    low, high = [ one, other ].sort_by(&:id)
-    Game::Trade.insert_all!([ { low_player_id: low.id, high_player_id: high.id, proposer_id: low.id, recipient_id: high.id, status:,
-      proposed_at: Time.current, expires_at: 1.day.from_now, token: SecureRandom.base58(24) } ])
+    proposer, recipient = [ one, other ].sort_by(&:id)
+    create_trade_row!(proposer, recipient, status:, proposed_at: Time.current, expires_at: 1.day.from_now)
   end
 
   def finish_duel(player, practice: false)
     duel = active_duel
-    duel.update!(state: "finished", result: "draw", ended_at: Time.current, practice:)
+    duel.update!(state: "finished", result: "draw", ended_at: Time.current, mode: practice ? "practice" : "live")
     seat(duel, player)
   end
 
-  def unlock(player, achievement, claimed_at: nil)
-    Game::AchievementUnlock.create!(player_id: player.id, achievement:, unlocked_at: Time.current, claimed_at:)
+  def unlock(player, achievement, claimed: false)
+    record_achievement!(player, achievement, claimed:)
   end
 
   def seat(duel, player)
-    Game::DuelSeat.create!(duel_id: duel.id, role: "challenger", player_id: player.id, status: "left")
+    seat_challenger!(duel, player)
   end
 
   test "measures each service and the days of service of an active member" do
-    claim_days(@member, 3)
+    claim_bonus_days(@member, 3)
     complete_sets(@member, 2)
-    Game::SetTier.insert_all!([ { player_id: @member.id, set_id: 1, tier: "gold", reached_by: "trade", reached_at: Time.current } ])
+    record_set_tier!(@member, 1, "gold")
     settings = open_market!
     { "sale" => 100, "purchase" => -40, "mint" => 7, "commission" => -5 }.each do |kind, delta|
-      Game::Market::LedgerEntry.create!(player_id: @member.id, kind:, available_delta: delta, settings_id: settings.id)
+      ledger_line!(@member, kind, available: delta, settings:)
     end
     accept_trade(@member, @other)
     accept_trade(accounts_players(:administrator), @member)
-    Game::FirstDiscovery.where(card_season_id: catalog_card_seasons(:portal_one).id).update_all(player_id: @member.id)
+    reassign_discovery!(catalog_card_seasons(:portal_one).id, @member, at: Time.current)
     finish_duel(@member)
     finish_duel(@member, practice: true)
     accept_trade(@member, @other, status: "open")
@@ -61,10 +72,10 @@ class Game::ServiceMeasuresTest < ActiveSupport::TestCase
   end
 
   test "reads which services' top feats a member has unlocked, claimed or not, and nothing else" do
-    claim_days(@member, 1)
-    claim_days(@other, 1)
+    claim_bonus_days(@member, 1)
+    claim_bonus_days(@other, 1)
     unlock(@member, "prospecting_targets_exceeded")
-    unlock(@member, "boosters_5000", claimed_at: Time.current)
+    unlock(@member, "boosters_5000", claimed: true)
     unlock(@member, "boosters_1000")
     unlock(@other, "friends_25")
 
@@ -73,14 +84,14 @@ class Game::ServiceMeasuresTest < ActiveSupport::TestCase
   end
 
   test "only members not banned, not deleted, not bots and with a claim in the last 30 days are measured" do
-    claim_days(@member, 1, last: 29.days.ago.utc.to_date)
-    claim_days(@other, 1, last: 30.days.ago.utc.to_date)
-    claim_days(accounts_players(:banned), 1)
+    claim_bonus_days(@member, 1, last: 29.days.ago.utc.to_date)
+    claim_bonus_days(@other, 1, last: 30.days.ago.utc.to_date)
+    claim_bonus_days(accounts_players(:banned), 1)
     deleted = accounts_players(:administrator)
-    claim_days(deleted, 1)
+    claim_bonus_days(deleted, 1)
     deleted.update_columns(deleted_at: Time.current, steam_id: nil)
-    bot = Accounts::Player.create!(bot_of_id: @member.id, persona_name: "Bot", visibility: "private")
-    claim_days(bot, 1)
+    bot = create_player(bot_of_id: @member.id, persona_name: "Bot", visibility: "private")
+    claim_bonus_days(bot, 1)
 
     assert_equal [ @member.id ], measures.map(&:player_id)
     assert_equal({ "archives" => 0, "bourse" => 0, "exchanges" => 0, "exploration" => 0, "strategy" => 0 }, figures_of(@member).figures)

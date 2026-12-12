@@ -1,8 +1,14 @@
 require "test_helper"
+require_relative "../support/game_packs"
 require_relative "../support/steam_sign_in"
+require_relative "../../app/domains/game/test/support/friendships"
+require_relative "../../app/domains/game/test/support/achievement_records"
 
 class PhoneTabsTest < ActionDispatch::IntegrationTest
+  include GamePacks
   include SteamSignIn
+  include Friendships
+  include AchievementRecords
 
   FORMER_MORE_DESTINATIONS = %w[
     /en/library/cards /en/trades /en/friends /en/feed /en/achievements /en/settings /en/how-it-works
@@ -24,6 +30,16 @@ class PhoneTabsTest < ActionDispatch::IntegrationTest
     get social_path(locale: :fr)
 
     assert_redirected_to "/fr/friends"
+  end
+
+  test "the Capsule tab's badge is captured for the browser tests" do
+    player = accounts_players(:player)
+    create_pack(player)
+    sign_in(player)
+
+    get library_path(locale: :en)
+
+    assert_html_fixture "tab_capsules", ".tab-bar__capsules"
   end
 
   test "the tabs read Bridge, Capsule, Sets, Trade and Duels" do
@@ -104,8 +120,8 @@ class PhoneTabsTest < ActionDispatch::IntegrationTest
   end
 
   test "the avatar carries one badge summing what waits, each line its own detail; the Trades tab keeps its badge" do
-    Game::Invitation.create!(sender_id: accounts_players(:moderator).id, recipient_id: @player.id)
-    Game::AchievementUnlock.record(@player.id, "boosters_100", Time.current, claimed: false)
+    invite!(accounts_players(:moderator), @player)
+    record_achievement!(@player, "boosters_100")
 
     get home_path(locale: :en)
 

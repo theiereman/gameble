@@ -1,5 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 import { menuDigit } from "../lib/menu_key"
+import { getItem, removeItem, sessionStore, setItem } from "../lib/storage"
 
 const STORAGE_KEY = "gameble:hub-menu-item"
 const EXTRAS_PREFIX = "extras:"
@@ -77,11 +78,7 @@ export default class extends Controller<HTMLElement> {
   remember(event: Event): void {
     const key = (event.currentTarget as HTMLElement).getAttribute("aria-keyshortcuts")
     if (!key) return
-    try {
-      window.sessionStorage.setItem(STORAGE_KEY, this.extrasShown() ? EXTRAS_PREFIX + key : key)
-    } catch {
-      // Storage refused: the menu just does not remember the item.
-    }
+    setItem(STORAGE_KEY, this.extrasShown() ? EXTRAS_PREFIX + key : key, sessionStore())
   }
 
   private showExtras(shown: boolean): void {
@@ -110,11 +107,8 @@ export default class extends Controller<HTMLElement> {
 }
 
 function takeStored(): string | undefined {
-  try {
-    const key = window.sessionStorage.getItem(STORAGE_KEY)
-    window.sessionStorage.removeItem(STORAGE_KEY)
-    return key ?? undefined
-  } catch {
-    return undefined
-  }
+  const storage = sessionStore()
+  const key = getItem(STORAGE_KEY, storage)
+  removeItem(STORAGE_KEY, storage)
+  return key ?? undefined
 }

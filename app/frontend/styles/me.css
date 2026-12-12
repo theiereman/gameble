@@ -158,6 +158,10 @@
   color: var(--color-text-bright);
 }
 
+.me-sheet__heading {
+  margin: 0 0 calc(-1 * var(--space-3));
+}
+
 .me-sheet__link {
   align-self: flex-start;
 }

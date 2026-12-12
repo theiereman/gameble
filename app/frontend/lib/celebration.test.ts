@@ -14,7 +14,6 @@ import {
   gaugeFractions,
   gaugeTicks,
   isRank,
-  juice,
   notchCount,
   resultLinkName,
   resultTitle,

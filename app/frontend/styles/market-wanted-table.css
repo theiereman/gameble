@@ -77,10 +77,6 @@
   border-top: var(--space-unit) solid var(--color-line-soft);
 }
 
-.wanted-line--changed {
-  box-shadow: inset 3px 0 0 var(--color-alert);
-}
-
 .wanted-line__figures > * {
   padding: var(--space-5) var(--space-4);
   vertical-align: middle;
@@ -91,7 +87,7 @@
   padding: 0 var(--space-4) var(--space-5);
 }
 
-.wanted-line__more > td:not(:has(.wanted-auction:not([hidden]), .wanted-line__changed, .wanted-line__refusal)) {
+.wanted-line__more > td:not(:has(.wanted-auction:not([hidden]), .wanted-line__refusal)) {
   padding-block: 0;
 }
 
@@ -157,15 +153,6 @@
 
 .wanted-line__label {
   display: none;
-}
-
-.wanted-line__changed {
-  margin: var(--space-2) 0 0;
-  padding: var(--space-2) var(--space-3);
-  background: color-mix(in srgb, var(--color-alert) 8%, transparent);
-  box-shadow: inset 3px 0 0 var(--color-alert);
-  color: var(--color-text-bright);
-  font: var(--font-body-small);
 }
 
 .wanted-line__refusal {

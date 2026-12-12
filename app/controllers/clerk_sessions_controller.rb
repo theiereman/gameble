@@ -27,7 +27,7 @@ class ClerkSessionsController < ApplicationController
     end
 
     def refuse_banned
-      @ban_reason = Accounts::CurrentBanReason.through_clerk(clerk_session_token)
+      @ban_reason = Accounts::ReadClerkBanReason.new.call(session_token: clerk_session_token).value_or(nil)
       render "sessions/banned", status: :forbidden
     end
 

@@ -2,40 +2,38 @@ module Game
   module HeldGames
     Edition = Data.define(:card_season_id, :copies, :new, :editions, :gained_at)
 
-    SQL = <<~SQL.squish.freeze
-      SELECT catalog_card_seasons.card_id, MAX(catalog_card_seasons.rarity) AS rarity,
-             MAX(game_holdings.last_gained_at) AS gained_at
-        FROM game_holdings
-        JOIN catalog_card_seasons ON catalog_card_seasons.id = game_holdings.card_season_id
-       WHERE game_holdings.player_id = :player_id AND game_holdings.quantity > 0
-       GROUP BY catalog_card_seasons.card_id
-    SQL
+    def self.held_sql(editions = Catalog::CardSeasonFacts.call)
+      <<~SQL.squish
+        SELECT editions.card_id, MAX(editions.rarity) AS rarity, MAX(game_holdings.last_gained_at) AS gained_at
+          FROM game_holdings
+          JOIN (#{editions.to_sql}) AS editions ON editions.id = game_holdings.card_season_id
+         WHERE game_holdings.player_id = :player_id AND game_holdings.quantity > 0
+         GROUP BY editions.card_id
+      SQL
+    end
 
     EDITION_ORDER = <<~SQL.squish.freeze
-      catalog_card_seasons.rarity DESC NULLS LAST, (catalog_card_seasons.season_id = :season_id) DESC, catalog_card_seasons.id DESC
+      editions.rarity DESC NULLS LAST, (editions.season_id = :season_id) DESC, editions.id DESC
     SQL
 
     def self.call(player_id, card_ids: nil)
       return {} if card_ids&.empty?
 
-      sql = "SELECT held.card_id, held.rarity FROM (#{SQL}) AS held"
+      sql = "SELECT held.card_id, held.rarity FROM (#{held_sql}) AS held"
       sql += " WHERE held.card_id IN (:card_ids)" if card_ids
       rows = Holding.connection.select_rows(Holding.sanitize_sql_array([ sql, { player_id:, card_ids: } ]), "Game::HeldGames")
       rows.to_h { |card_id, rarity| [ card_id.to_i, rarity&.to_i ] }
     end
 
-    AMONG_PLAYERS = <<~SQL.squish.freeze
-      SELECT DISTINCT game_holdings.player_id, catalog_card_seasons.card_id
-        FROM game_holdings
-        JOIN catalog_card_seasons ON catalog_card_seasons.id = game_holdings.card_season_id
-       WHERE game_holdings.player_id IN (:player_ids) AND game_holdings.quantity > 0
-         AND catalog_card_seasons.card_id IN (:card_ids)
-    SQL
-
     def self.among_players(player_ids, card_ids:)
       return {} if card_ids.empty?
 
-      sql = Holding.sanitize_sql_array([ AMONG_PLAYERS, { player_ids:, card_ids: } ])
+      sql = Holding.sanitize_sql_array([ <<~SQL.squish, { player_ids: } ])
+        SELECT DISTINCT game_holdings.player_id, editions.card_id
+          FROM game_holdings
+          JOIN (#{Catalog::CardSeasonFacts.call.of_cards(card_ids).to_sql}) AS editions ON editions.id = game_holdings.card_season_id
+         WHERE game_holdings.player_id IN (:player_ids) AND game_holdings.quantity > 0
+      SQL
       Holding.connection.select_rows(sql, "Game::HeldGames.among_players")
         .each_with_object({}) { |(player_id, card_id), held| (held[player_id.to_i] ||= Set.new) << card_id.to_i }
     end
@@ -43,25 +41,28 @@ module Game
     def self.count(player)
       return 0 if player.nil?
 
-      sql = Holding.sanitize_sql_array([ "SELECT COUNT(*) FROM (#{SQL}) AS held", { player_id: player.id } ])
+      sql = Holding.sanitize_sql_array([ "SELECT COUNT(*) FROM (#{held_sql}) AS held", { player_id: player.id } ])
       Holding.connection.select_value(sql, "Game::HeldGames.count").to_i
     end
 
     def self.by_rarity(player)
-      tally_by_rarity(player, SQL, player_id: player&.id)
+      tally_by_rarity(player, held_sql, player_id: player&.id)
     end
 
-    HELD_BEFORE_OPENING = <<~SQL.squish.freeze
-      SELECT catalog_card_seasons.card_id, MAX(catalog_card_seasons.rarity) AS rarity
-        FROM game_holdings
-        JOIN catalog_card_seasons ON catalog_card_seasons.id = game_holdings.card_season_id
-       WHERE game_holdings.player_id = :player_id AND game_holdings.quantity > 0
-         AND game_holdings.created_at <> :opened_at
-       GROUP BY catalog_card_seasons.card_id
-    SQL
+    def self.held_before_opening
+      <<~SQL.squish
+        SELECT editions.card_id, MAX(editions.rarity) AS rarity
+          FROM game_holdings
+          JOIN (#{Catalog::CardSeasonFacts.call.to_sql}) AS editions ON editions.id = game_holdings.card_season_id
+         WHERE game_holdings.player_id = :player_id AND game_holdings.quantity > 0
+           AND game_holdings.created_at <> :opened_at
+         GROUP BY editions.card_id
+      SQL
+    end
+    private_class_method :held_before_opening
 
     def self.by_rarity_before_opening(player, pack)
-      tally_by_rarity(player, HELD_BEFORE_OPENING, player_id: player&.id, opened_at: pack.opened_at)
+      tally_by_rarity(player, held_before_opening, player_id: player&.id, opened_at: pack.opened_at)
     end
 
     def self.tally_by_rarity(player, held, **binds)
@@ -76,28 +77,30 @@ module Game
     end
     private_class_method :tally_by_rarity
 
-    EDITIONS = <<~SQL.squish.freeze
-      SELECT DISTINCT ON (catalog_card_seasons.card_id) catalog_card_seasons.card_id, game_holdings.card_season_id,
-             SUM(game_holdings.quantity) OVER games AS copies,
-             BOOL_OR(#{CollectionSlots::NEW}) OVER games AS new,
-             COUNT(*) OVER games AS editions,
-             MAX(game_holdings.last_gained_at) OVER games AS gained_at
-        FROM game_holdings
-        JOIN catalog_card_seasons ON catalog_card_seasons.id = game_holdings.card_season_id
-        LEFT JOIN game_player_states ON game_player_states.player_id = game_holdings.player_id
-       WHERE game_holdings.player_id = :player_id AND game_holdings.quantity > 0
-         AND catalog_card_seasons.card_id IN (:card_ids)
-      WINDOW games AS (PARTITION BY catalog_card_seasons.card_id)
-       ORDER BY catalog_card_seasons.card_id, #{EDITION_ORDER}
-    SQL
-
     def self.editions(player, card_ids:, season:)
       return {} if player.nil? || card_ids.empty?
 
-      sql = Holding.sanitize_sql_array([ EDITIONS, { player_id: player.id, card_ids: card_ids.uniq, season_id: season.id } ])
+      sql = Holding.sanitize_sql_array([ editions_sql(card_ids.uniq), { player_id: player.id, season_id: season.id } ])
       Holding.connection.select_all(sql, "Game::HeldGames.editions").cast_values.to_h do |card_id, card_season_id, copies, fresh, editions, gained_at|
         [ card_id, Edition.new(card_season_id:, copies: copies.to_i, new: fresh, editions: editions.to_i, gained_at:) ]
       end
     end
+
+    def self.editions_sql(card_ids)
+      <<~SQL.squish
+        SELECT DISTINCT ON (editions.card_id) editions.card_id, game_holdings.card_season_id,
+               SUM(game_holdings.quantity) OVER games AS copies,
+               BOOL_OR(#{CollectionSlots::NEW}) OVER games AS new,
+               COUNT(*) OVER games AS editions,
+               MAX(game_holdings.last_gained_at) OVER games AS gained_at
+          FROM game_holdings
+          JOIN (#{Catalog::CardSeasonFacts.call.of_cards(card_ids).to_sql}) AS editions ON editions.id = game_holdings.card_season_id
+          LEFT JOIN game_player_states ON game_player_states.player_id = game_holdings.player_id
+         WHERE game_holdings.player_id = :player_id AND game_holdings.quantity > 0
+        WINDOW games AS (PARTITION BY editions.card_id)
+         ORDER BY editions.card_id, #{EDITION_ORDER}
+      SQL
+    end
+    private_class_method :editions_sql
   end
 end

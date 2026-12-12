@@ -2,7 +2,7 @@
 <% bar_max = [ total, 1 ].max %>
 <%= link_to url, class: "all-cards-tile" do %>
   <span class="all-cards-tile__summary">
-    <span class="all-cards-tile__title"><%= pixel_icon("tab-collection", class: "all-cards-tile__icon") %><%= t("library.entry.all_cards_tile.title") %></span>
+    <span class="all-cards-tile__title kicker"><%= pixel_icon("tab-collection", class: "all-cards-tile__icon") %><%= t("library.entry.all_cards_tile.title") %></span>
     <span class="all-cards-tile__figures" aria-hidden="true">
       <span class="all-cards-tile__count"><%= number_with_delimiter(unique) %><span class="all-cards-tile__total">/<%= number_with_delimiter(total) %></span></span>
       <span class="all-cards-tile__unit"><%= t("library.entry.all_cards_tile.unique") %></span>

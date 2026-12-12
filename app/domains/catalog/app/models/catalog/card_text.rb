@@ -6,6 +6,9 @@ module Catalog
 
     belongs_to :card, class_name: "Catalog::Card", inverse_of: :texts
 
+    scope :facts, -> { select(:card_id, :locale, :title) }
+    scope :in_locale, ->(locale) { where(locale: locale.to_s) }
+
     validates :locale, inclusion: { in: LOCALES }
     validates :title, presence: true
   end

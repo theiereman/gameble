@@ -1,16 +1,17 @@
 module MarketHelper
   SOON_SECONDS = 3600
   DAY_SECONDS = 86_400
-  FILTER_ROW = { rarity: %i[rarity], price: %i[price], more: %i[sets genre season] }.freeze
+  FILTER_ROW = { rarity: %i[rarity], price: %i[price], more: %i[sets genre season mine] }.freeze
 
-  def market_filter_pastilles(sets_offered:, genres:, seasons:)
-    offered = { rarity: true, price: true, more: sets_offered || genres.any? || seasons.any? }
+  def market_filter_pastilles(toggles:, sets_offered:, genres:, seasons:)
+    offered = { rarity: true, price: true, more: toggles || sets_offered || genres.any? || seasons.any? }
     FILTER_ROW.keys.select { offered.fetch(it) }
   end
 
   def market_filter_counts(filters)
     { rarity: filters.rarities.size, price: [ filters.min_price, filters.max_price ].compact.size, sets: filters.sets.size,
-      genre: filters.genres.size, season: filters.seasons.size }
+      genre: filters.genres.size, season: filters.seasons.size,
+      mine: [ filters.wanted_only?, filters.hides_mine? ].count(true) }
   end
 
   def market_filter_row_count(counts, pastille) = FILTER_ROW.fetch(pastille).sum { counts.fetch(it) }

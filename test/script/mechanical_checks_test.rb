@@ -6,6 +6,9 @@ require "tmpdir"
 class MechanicalChecksTest < ActiveSupport::TestCase
   PLANNING_REFERENCES = Rails.root.join("script/check_planning_references")
   FILE_SIZES = Rails.root.join("script/check_file_sizes")
+  OPERATION_STEPS = Rails.root.join("script/check_operation_steps")
+  CROSS_DOMAIN_WRITES = Rails.root.join("script/check_cross_domain_writes")
+  PACKAGE_TODO = Rails.root.join("script/check_package_todo")
 
   setup { @dir = Dir.mktmpdir }
   teardown { FileUtils.remove_entry(@dir) }
@@ -58,6 +61,18 @@ class MechanicalChecksTest < ActiveSupport::TestCase
     assert_not_includes output, "fine.css"
   end
 
+  test "a view and a script are limited to 300 lines" do
+    write("app/views/big.html.erb", "<p></p>\n" * 301)
+    write("app/views/fine.html.erb", "<p></p>\n" * 300)
+    write("app/views/big.js", "const a = 1\n" * 301)
+
+    output, = run_check(FILE_SIZES)
+
+    assert_includes output, "app/views/big.html.erb"
+    assert_includes output, "app/views/big.js"
+    assert_not_includes output, "fine.html.erb"
+  end
+
   test "tests and generated schemas are exempt from the size limit" do
     write("test/big_test.rb", "x = 1\n" * 500)
     write("app/big.test.ts", "const a = 1\n" * 500)
@@ -70,7 +85,69 @@ class MechanicalChecksTest < ActiveSupport::TestCase
     assert status.success?
   end
 
+  test "an operation called without step is reported, one called through step is not" do
+    write("app/domains/game/app/operations/game/inner.rb", "module Game\n  class Inner < Operation\n    def call = Success()\n  end\nend\n")
+    write("app/domains/game/app/operations/game/outer.rb", <<~RUBY)
+      module Game
+        class Outer < Operation
+          def call
+            step Inner.new.call
+            Inner.new.call.value!
+            Inner.new.call.value_or(nil)
+            Inner.new.call
+            Success()
+          end
+        end
+      end
+    RUBY
+
+    output, status = run_check(OPERATION_STEPS, "--check")
+
+    assert_not status.success?
+    assert_equal [ 5, 6, 7 ], output.scan(%r{outer\.rb:(\d+):}).flatten.map(&:to_i)
+  end
+
+  test "a write chained on another domain's constant is reported, a read or an own write is not" do
+    write("app/domains/game/app/queries/game/bad.rb", "module Game\n  module Bad\n    def self.call = Catalog::CardSeasonFacts.call.where(id: 1).update_all(rarity: nil)\n  end\nend\n")
+    write("app/domains/game/app/queries/game/read.rb", "module Game\n  module Read\n    def self.call = Catalog::CardSeasonFacts.call.where(id: 1).pluck(:id)\n  end\nend\n")
+    write("app/domains/game/app/models/game/own.rb", "module Game\n  class Own\n    def self.call = Game::Pack.where(id: 1).delete_all\n  end\nend\n")
+    write("app/controllers/bad_controller.rb", "class BadController\n  def call = Accounts::PlayerDirectory.call.first.save!\n  def other = Accounts::PlayerDirectory.call.create!(role: 1)\nend\n")
+
+    output, status = run_check(CROSS_DOMAIN_WRITES, @dir)
+
+    assert_not status.success?
+    assert_equal %w[app/controllers/bad_controller.rb:2 app/controllers/bad_controller.rb:3 app/domains/game/app/queries/game/bad.rb:3], output.scan(%r{^(app/\S+\.rb:\d+):}).flatten.sort
+  end
+
+  test "a package todo that grew since the base is reported, one that shrank or held is not" do
+    write("app/domains/game/package_todo.yml", package_todo("app/a.rb", "app/b.rb"))
+    commit_all
+
+    write("app/domains/game/package_todo.yml", package_todo("app/a.rb", "app/b.rb", "app/c.rb"))
+    output, status = run_check(PACKAGE_TODO, "HEAD")
+
+    assert_not status.success?
+    assert_includes output, "grew from 2 to 3"
+
+    write("app/domains/game/package_todo.yml", package_todo("app/a.rb"))
+    write("package_todo.yml", package_todo("app/z.rb"))
+    _, status = run_check(PACKAGE_TODO, "HEAD")
+
+    assert status.success?
+  end
+
   private
+
+  def package_todo(*files)
+    { "app/domains/catalog" => { "::Catalog::Card" => { "violations" => [ "privacy" ], "files" => files } } }.to_yaml
+  end
+
+  def commit_all
+    git = %w[git -c user.name=test -c user.email=test@example.com]
+    Open3.capture2e("git", "init", "-q", chdir: @dir)
+    Open3.capture2e(*git, "add", ".", chdir: @dir)
+    Open3.capture2e(*git, "commit", "-q", "-m", "base", chdir: @dir)
+  end
 
   def write(path, content)
     full = File.join(@dir, path)
@@ -78,7 +155,7 @@ class MechanicalChecksTest < ActiveSupport::TestCase
     File.write(full, content)
   end
 
-  def run_check(script)
-    Open3.capture2e(script.to_s, ".", chdir: @dir)
+  def run_check(script, *arguments)
+    Open3.capture2e(script.to_s, *(arguments.presence || %w[.]), chdir: @dir)
   end
 end

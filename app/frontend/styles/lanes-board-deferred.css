@@ -1,0 +1,82 @@
+/* ---- A deferred duel: the strip that stands for the turn clock, and what the first to place reads ---- */
+
+.lanes-board__header .lanes-board__back {
+  display: none;
+}
+
+.lanes-deferred__strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-3);
+  min-height: 28px;
+  padding: 0 var(--space-2);
+  border-bottom: 1px solid var(--color-line);
+  background: var(--color-panel-sunken);
+  font: var(--font-body-small);
+}
+
+.lanes-deferred__tag {
+  padding: 0 var(--space-2);
+  border: 1px solid var(--color-gold);
+  color: var(--color-gold);
+  font: var(--font-label);
+}
+
+.lanes-deferred__left {
+  margin-left: auto;
+  color: var(--color-gold);
+  font: var(--font-number);
+}
+
+.lanes-deferred__placed {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-1) var(--space-2) 0;
+  font: var(--font-body-small);
+}
+
+.lanes-deferred__placed .button {
+  flex: none;
+}
+
+/* The strip and the lanes give up just enough height for the board to stay on one screen. */
+@media (max-width: 719px) {
+  .lanes-board__header .lanes-board__back {
+    display: inline-flex;
+    min-height: var(--space-touch-min);
+    margin: 0;
+  }
+
+  .lanes-deferred {
+    margin-top: calc(-1 * var(--space-2));
+  }
+
+  .lanes-deferred__strip {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0 var(--space-3);
+    line-height: 0.875rem;
+  }
+
+  .lanes-deferred__tag {
+    grid-row: span 2;
+  }
+
+  .lanes-deferred__left {
+    margin: 0;
+    font: var(--font-body-small);
+    line-height: 0.875rem;
+  }
+
+  .lanes-board:has(.lanes-deferred) .lanes-lane {
+    grid-template-rows: minmax(98px, 1fr) minmax(36px, auto) minmax(98px, 1fr);
+  }
+
+  /* The cards are placed: the hand has nothing left to do until the turn is revealed. */
+  .lanes-board:has(.lanes-deferred__placed) .lanes-player__hand {
+    display: none;
+  }
+}

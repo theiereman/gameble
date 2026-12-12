@@ -1,10 +1,17 @@
 require "test_helper"
+require_relative "../../app/domains/steam/test/support/steam_references"
+require_relative "../../app/domains/game/test/support/game_internals"
+require_relative "../../app/domains/accounts/test/support/player_records"
 
 # The import worker: one process, one thread, the import and Steam library
 # queues only; the jobs process leaves those queues alone, and dispatches and serves
 # the queues of the other jobs, the share image renders with one worker of
 # one thread.
 class QueueConfigTest < ActiveSupport::TestCase
+  include SteamReferences
+  include GameInternals
+  include PlayerRecords
+
   def load_config(name)
     YAML.safe_load(ERB.new(Rails.root.join("config", name).read).result, aliases: true)
   end
@@ -33,7 +40,7 @@ class QueueConfigTest < ActiveSupport::TestCase
 
   test "the jobs process dispatches and serves the default queue, the bank healing's and the stalled-import recovery's" do
     recurring = YAML.safe_load(Rails.root.join("config/recurring.yml").read, aliases: true)
-    queues = [ "default", Game::HealBanksJob.new.queue_name, Steam::RecoverStalledImportsJob.new.queue_name ]
+    queues = [ "default", heal_banks_queue, stalled_imports_queue ]
 
     %w[development production].each do |env|
       config = load_config("queue.yml").fetch(env)
@@ -50,19 +57,29 @@ class QueueConfigTest < ActiveSupport::TestCase
     %w[development test production].each do |env|
       workers = load_config("queue.yml").fetch(env).fetch("workers")
 
-      assert_equal [ { "queues" => [ "share_images" ], "threads" => 1, "processes" => 1, "polling_interval" => 1 } ],
+      assert_equal [ { "queues" => [ "share_images", "external" ], "threads" => 1, "processes" => 1, "polling_interval" => 1 } ],
         workers.select { Array(it["queues"]).include?("share_images") }, env
       assert_not_includes workers.find { Array(it["queues"]).include?("default") }.fetch("queues"), "share_images", env
     end
   end
 
-  test "the duel pushes are served first by the default worker, polling every tenth of a second, with no worker of their own" do
-    assert_equal "duels", DuelStreamJob.new.queue_name
+  test "the calls to Claude, GitHub and Clerk run on the external queue, off the default worker, in every environment" do
+    jobs = [ PrepareReleaseNoteJob, ReleaseNoteAssistantJob, CondenseReleaseNoteJob, TranslateReleaseNoteJob, TranslateRoadmapJob ]
+    assert_equal [ "external" ], (jobs.map { it.new.queue_name } + [ delete_clerk_user_queue ]).uniq
 
     %w[development test production].each do |env|
       workers = load_config("queue.yml").fetch(env).fetch("workers")
 
-      assert_equal [ [ "duels", "default" ] ], workers.map { Array(it["queues"]) }.select { it.include?("duels") }, env
+      assert_equal 1, workers.count { Array(it["queues"]).include?("external") }, env
+      assert_not_includes workers.find { Array(it["queues"]).include?("default") }.fetch("queues"), "external", env
+    end
+  end
+
+  test "the duel pushes are served first, then the bot moves, by the default worker, polling every tenth of a second, with no worker of their own" do
+    %w[development test production].each do |env|
+      workers = load_config("queue.yml").fetch(env).fetch("workers")
+
+      assert_equal [ [ "duels", "duel_bots", "default" ] ], workers.map { Array(it["queues"]) }.select { it.include?("duels") }, env
       assert_equal 0.1, workers.find { Array(it["queues"]).include?("duels") }.fetch("polling_interval"), env
     end
   end

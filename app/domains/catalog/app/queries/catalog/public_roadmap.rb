@@ -21,7 +21,7 @@ module Catalog
     end
 
     def self.status_of(entry)
-      RoadmapMilestone::STATUSES.include?(entry.status) ? entry.status : RoadmapDraft::DEFAULT_STATUS
+      RoadmapDraft::STATUSES.include?(entry.status) ? entry.status : RoadmapDraft::DEFAULT_STATUS
     end
 
     def self.read

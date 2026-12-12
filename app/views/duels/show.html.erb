@@ -4,20 +4,23 @@
 <% content_for :back_button, true %>
 <section class="duels page page--wide" aria-labelledby="duels-heading" data-controller="live-refresh" data-live-refresh-signal-value="duels-updated">
   <h1 id="duels-heading" class="visually-hidden"><%= t(".title") %></h1>
-  <%= render "duels/alpha", feedback: true %>
-  <%= render "duels/tutorial", open: @history.record.wins + @history.record.losses + @history.record.draws == 0 %>
+  <%= render "duels/beta", feedback: true %>
+  <%= render "duels/record", record: @history.record %>
   <div class="duels__grid">
     <div class="duels__side">
-      <%= render "duels/lobby", lobby: @lobby, sheet: @sheet %>
-      <% unless @lobby.closed? %>
-        <%= render "duels/online", lobby: @lobby %>
-      <% end %>
+      <%= render "duels/agenda", agenda: @agenda %>
+      <div class="duels__actions">
+        <%= render "duels/challenge_friend", sheet: @challenge, waiting: @waiting %>
+        <%= render "duels/practice", sheet: @challenge %>
+        <%= render "duels/decks_link", decks: @decks %>
+        <%= render "duels/tutorial" %>
+      </div>
+      <%= render "duels/waiting", agenda: @agenda %>
+      <%= render "duels/online", sheet: @challenge if @challenge.ready? %>
     </div>
     <div class="duels__main">
       <%= render "duels/decks", decks: @decks, landing: @landing %>
-      <%= render "duels/record", record: @history.record %>
       <%= render "duels/history", rows: @history.rows %>
     </div>
   </div>
-  <%= render "duels/sheet", sheet: @sheet, lobby: @lobby %>
 </section>

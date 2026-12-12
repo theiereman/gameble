@@ -1,0 +1,32 @@
+# This file contains a list of dependencies that are not part of the long term plan for the
+# 'app/domains/game' package.
+# We should generally work to reduce this list over time.
+#
+# You can regenerate this file using the following command:
+#
+# bin/packwerk update-todo
+---
+app/domains/accounts:
+  "::Accounts::Player":
+    violations:
+    - privacy
+    files:
+    - app/domains/game/app/models/game/duel_capsule.rb
+    - app/domains/game/app/operations/game/duel_challenging.rb
+    - app/domains/game/app/operations/game/duel_pot.rb
+    - app/domains/game/app/operations/game/duel_steps.rb
+    - app/domains/game/test/deck_operations_test.rb
+    - app/domains/game/test/duel_achievements_test.rb
+    - app/domains/game/test/practice_duel_test.rb
+    - app/domains/game/test/trade_duel_test.rb
+app/domains/catalog:
+  "::Catalog::CardSeason":
+    violations:
+    - privacy
+    files:
+    - app/domains/game/app/models/game/bot_deck.rb
+    - app/domains/game/app/operations/game/deck_steps.rb
+    - app/domains/game/app/queries/game/duel_achievement_metrics.rb
+    - app/domains/game/test/duel_achievements_test.rb
+    - app/domains/game/test/practice_decks_test.rb
+    - app/domains/game/test/save_deck_test.rb

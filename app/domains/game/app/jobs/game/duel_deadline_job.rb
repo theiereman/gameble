@@ -2,8 +2,8 @@ module Game
   class DuelDeadlineJob < ActiveJob::Base
     queue_as :duels
 
-    def perform(token, move_number)
-      DuelDeadlines.settle(token, move_number)
+    def perform(token, stamp)
+      DuelDeadlines.settle(token, stamp)
     end
   end
 end

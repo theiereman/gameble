@@ -23,7 +23,7 @@ class MarketLiveAnnonceSystemTest < ApplicationSystemTestCase
     @rival = accounts_players(:administrator)
     @rival.update!(persona_name: "Rival")
     @card = catalog_card_seasons(:common_card_one)
-    Game::Market::Settings.delete_all
+    delete_market_settings!
     open_market!(first_opened_at: 1.day.ago, increment_basis_points: 500, soft_close_seconds: 180)
     hold(@seller, @card.id, 1, reserved: 1)
     @listing = listing!(seller: @seller, card_season: @card, starting_price: 20_000, ends_at: 1.day.from_now)
@@ -59,50 +59,12 @@ class MarketLiveAnnonceSystemTest < ApplicationSystemTestCase
     assert_selector "#annonce-bid button[type=submit]", text: /BID · 26,000/
   end
 
-  test "the reader's own bid updates the price panel, the leader and the history in its answer" do
-    sign_in_through_the_site(@reader)
-    open_annonce
-    fill_in "annonce-maximum", with: "26000"
-    find("#annonce-form button[type=submit]", match: :first).click
-    assert_selector "#annonce-bid", text: /leading/i
-
-    assert_selector ".market-listing__leader", text: @reader.persona_name
-    assert_selector ".market-history__line--bid", count: 1
-  end
-
-  test "an open unusual-maximum dialog stays open through a refresh" do
-    sign_in_through_the_site(@reader)
-    open_annonce
-    fill_in "annonce-maximum", with: "100000"
-    find("#annonce-form button[type=submit]", match: :first).click
-    assert_selector "dialog[open]"
-
-    rival_bids(30_000)
-
-    assert_selector "dialog#annonce-unusual[open]"
-    assert_no_selector ".market-listing__leader"
-
-    find("#annonce-unusual .modal__close").click
-    assert_selector ".market-listing__leader", text: "Rival"
-  end
-
-  test "a bid in the last three minutes shows the extended panel and the new end to a visitor" do
-    @listing.update_columns(ends_at: 2.minutes.from_now)
-    visit market_listing_path(locale: :en, token: @listing.token)
-    assert_selector "turbo-cable-stream-source[connected]", visible: :all
-
-    rival_bids(30_000)
-
-    assert_selector "#annonce-extended h2", text: "AUCTION EXTENDED"
-    assert_selector "#annonce-extended time[datetime]"
-  end
-
   test "an auction that ends while the reader has typed gives the outcome's heading focus, with nothing submitted" do
     sign_in_through_the_site(@reader)
     open_annonce
     find_field("annonce-maximum").click
     fill_in "annonce-maximum", with: "26000"
-    bids = Game::Market::Bid.count
+    bids = bid_count
 
     ends_at = 5.seconds.from_now
     @listing.update_columns(ends_at:)
@@ -116,7 +78,7 @@ class MarketLiveAnnonceSystemTest < ApplicationSystemTestCase
     assert_selector "#listing-outcome-heading:focus"
     assert_selector "#annonce-bid .market-bid__note", text: "Your amount was not recorded."
     assert_no_field "annonce-maximum"
-    assert_equal bids, Game::Market::Bid.count
+    assert_equal bids, bid_count
     assert_selector "[role=status]", text: "AUCTION ENDED", visible: :all
   end
 end

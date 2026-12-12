@@ -1,0 +1,9 @@
+niches 30 shuffle=true energy=22,22,23,23 defMul=2 life=40; seeds 1 to 10
+
+owned40+stored: 10 seeds, 183000 duels between champions; KO 88 % (80-93), 3.00 turns; most one-sided meeting 84-16 on average, 92-8 at worst; between styles in the meta 59-41 on average, 67-33 at worst
+  styles in the meta 2.0 of 7 (1 2 2 2 2 1 2 3 2 3 2 2 2 1 4 2 2 2 1 2); fielded 6.0; the mix wins 50.0 % (sd 8.0, 34-66)
+    by style, ATQ 80 to 50: in the meta 1 2 3 5 16 13 0 times of 20; mean share 0 / 0 / 5 / 2 / 52 / 41 / 0
+
+owned150+stored: 10 seeds, 245000 duels between champions; KO 78 % (76-81), 3.08 turns; most one-sided meeting 74-26 on average, 80-20 at worst; between styles in the meta 68-32 on average, 79-21 at worst
+  styles in the meta 4.5 of 7 (5 5 3 1 7 5 4 5 6 7 2 4 5 3 5 5 3 3 7 6); fielded 7.0; the mix wins 50.0 % (sd 4.1, 43-57)
+    by style, ATQ 80 to 50: in the meta 11 12 12 7 11 18 20 times of 20; mean share 7 / 8 / 6 / 4 / 6 / 29 / 40

@@ -3,8 +3,8 @@ require_relative "../support/roadmap_seeds"
 require_relative "../support/steam_sign_in"
 
 class RoadmapsControllerTest < ActionDispatch::IntegrationTest
-  include RoadmapSeeds
   include SteamSignIn
+  include RoadmapSeeds
 
   setup { Rails.cache.clear }
   teardown { Rails.cache.clear }

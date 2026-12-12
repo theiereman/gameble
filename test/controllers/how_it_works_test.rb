@@ -1,6 +1,8 @@
 require "test_helper"
 require_relative "../support/market"
 require_relative "../support/steam_sign_in"
+require_relative "../../app/domains/catalog/test/support/season_records"
+require_relative "../../app/domains/catalog/test/support/catalog_sets"
 
 # The how-it-works screen: the rules of the game for a visitor and a player,
 # every number checked against the constant the game applies, computed here
@@ -8,8 +10,10 @@ require_relative "../support/steam_sign_in"
 class HowItWorksTest < ActionDispatch::IntegrationTest
   include SteamSignIn
   include MarketSettings
+  include SeasonRecords
+  include CatalogSets
 
-  setup { Game::Market::Settings.delete_all }
+  setup { delete_market_settings! }
 
   FRENCH_HEADINGS = [
     "Quels jeux deviennent des cartes", "La rareté", "Capsules et probabilités", "Le rythme des capsules",
@@ -44,8 +48,8 @@ class HowItWorksTest < ActionDispatch::IntegrationTest
 
   def odds_tables
     {
-      "regular" => Game::DrawOdds::REGULAR, "bonus" => Game::DrawOdds::BONUS,
-      "reward" => Game::DrawOdds::REWARD, "epic_or_better" => Game::DrawOdds::EPIC_OR_BETTER
+      "regular" => Game::PackRules.call.regular_odds, "bonus" => Game::PackRules.call.bonus_odds,
+      "reward" => Game::PackRules.call.reward_odds, "epic_or_better" => Game::PackRules.call.epic_or_better_odds
     }
   end
 
@@ -56,7 +60,7 @@ class HowItWorksTest < ActionDispatch::IntegrationTest
   def assert_every_odds_table(locale)
     odds_tables.each do |name, odds|
       rows = rows_of("table.how-it-works__odds[data-odds=#{name}] tbody tr")
-      expected = odds.sort.map { |tier, parts| [ rarity_name(tier, locale), expected_percent(parts, Game::DrawOdds::TOTAL, locale) ] }
+      expected = odds.sort.map { |tier, parts| [ rarity_name(tier, locale), expected_percent(parts, Game::PackRules.call.odds_total, locale) ] }
       assert_equal expected, rows, "the #{name} odds"
       assert_equal 100, rows.sum { |_, percent| shown_value(percent) }, "the #{name} odds sum to 100"
       assert_select "table[data-odds=#{name}] tbody svg.pixel-icon", odds.size
@@ -85,34 +89,40 @@ class HowItWorksTest < ActionDispatch::IntegrationTest
 
   def assert_numbers(locale)
     minutes = ->(count) { I18n.t("pages.how_it_works.minutes", count:, locale:) }
-    reviews = ActiveSupport::NumberHelper.number_to_delimited(Steam::ReviewPolicy::MIN_REVIEWS, locale:)
+    reviews = ActiveSupport::NumberHelper.number_to_delimited(Steam::ReviewFloor.call, locale:)
 
     assert_select ".how-it-works__review-floor", /(?<![\d ,])#{Regexp.escape(reviews)}(?![\d ,])/
-    assert_select ".how-it-works__pack-size", /\b#{Game::Pack::SIZE}\b/
-    assert_select ".how-it-works__bank", /\b#{Game::Pack::BANK_SIZE}\b/
-    assert_select ".how-it-works__interval", /\b#{Regexp.escape(minutes.(Game::Pack::INTERVAL.in_minutes.to_i))}/
-    assert_select ".how-it-works__refill", /\b#{Regexp.escape(minutes.((Game::Pack::BANK_SIZE * Game::Pack::INTERVAL).in_minutes.to_i))}/
-    assert_select ".how-it-works__bonus-size", /\b#{Game::Pack::BONUS_SIZE}\b/
-    assert_select ".how-it-works__reward-size", /\b#{Game::Pack::SIZE}\b/
+    assert_select ".how-it-works__pack-size", /\b#{Game::PackRules.call.size}\b/
+    assert_select ".how-it-works__bank", /\b#{Game::PackRules.call.bank_size}\b/
+    assert_select ".how-it-works__interval", /\b#{Regexp.escape(minutes.(Game::PackRules.call.interval.in_minutes.to_i))}/
+    assert_select ".how-it-works__refill", /\b#{Regexp.escape(minutes.((Game::PackRules.call.bank_size * Game::PackRules.call.interval).in_minutes.to_i))}/
+    assert_select ".how-it-works__bonus-size", /\b#{Game::PackRules.call.bonus_size}\b/
+    assert_select ".how-it-works__reward-size", /\b#{Game::PackRules.call.size}\b/
     assert_select ".how-it-works__reserve", I18n.t("pages.how_it_works.daily.special", locale:)
     assert_select ".how-it-works__themes", /\b#{Catalog::Themes.keys.size}\b/
-    assert_select ".how-it-works__franchises", /\b#{Catalog::SetBuilder::MIN_GAMES}\b/
+    assert_select ".how-it-works__franchises", /\b#{smallest_franchise_set}\b/
     assert_select ".how-it-works__studios",
-      /#{Regexp.escape(ActiveSupport::NumberHelper.number_to_delimited(Catalog::SetBuilder::STUDIO_REVIEW_FLOOR, locale:))}/
+      /#{Regexp.escape(ActiveSupport::NumberHelper.number_to_delimited(studio_set_review_floor, locale:))}/
     assert_select ".how-it-works__set-tiers", I18n.t("pages.how_it_works.sets.tiers", locale:)
     assert_duel_numbers(locale)
   end
 
   def assert_duel_numbers(locale)
+    rules = Game::LanesRules
     assert_select "#how-it-works-duels"
-    assert_select ".how-it-works__duel-decks", /\b#{Game::Deck::SLOTS.size}\b.*\b#{Game::Capacity::FREE[:deck]}\b.*\b#{Game::Capacity::CEILING[:deck]}\b/m
-    assert_select ".how-it-works__duel-stats", /\b#{Game::DuelStat::STATS.size}\b/
-    Game::DuelStat::STATS.each { assert_select ".how-it-works__duel-stats", /#{Regexp.escape(I18n.t("duel_stats.names.#{it}", locale:))}/ }
-    assert_select ".how-it-works__duel-round", /\b#{Game::DuelRules::ROUNDS}\b.*\b#{Game::DuelRules::HAND_SIZE}\b/m
-    clock = Game::DuelClock
-    assert_select ".how-it-works__duel-timers", /\b#{clock::ACCEPT.to_i}\b.*\b#{clock::CALL.to_i}\b.*\b#{clock::ANSWER.to_i}\b.*\b#{clock::ABSENCE.to_i}\b/m
+    assert_duel_line "decks", rules.deck_sizes.min, rules.deck_sizes.max, rules.deck_budget, *rules.defence_prices
+    assert_duel_line "placing", rules.most_cards_a_turn, *rules.turn_budgets, rules.cards_a_lane
+    assert_duel_line "strike", rules.defence_weight
+    assert_duel_line "live", rules.live_turn.to_i, rules.absence.to_i
+    assert_duel_line "deferred", *rules.deferred_turn_days
+    assert_duel_line "slots", Game::Capacity::FREE[:deck], Game::Capacity::CEILING[:deck]
     assert_select ".how-it-works__duel-capsule", 0
     assert_select "#how-it-works-duels ~ table.how-it-works__odds, table.how-it-works__odds[data-odds=duel]", 0
+    assert_no_match(/\b(shots?|life|tirs?|PV)\b/i, css_select("section[aria-labelledby=how-it-works-duels]").text, locale.to_s)
+  end
+
+  def assert_duel_line(name, *numbers)
+    assert_select ".how-it-works__duel-#{name}", Regexp.new(numbers.map { "\\b#{it}\\b" }.join(".*"))
   end
 
   # The tier sentence's rows, by their sizes, with the ranks each names.
@@ -211,7 +221,7 @@ class HowItWorksTest < ActionDispatch::IntegrationTest
     get how_it_works_path(locale: :en)
     published = css_select("main").sole.to_html
 
-    Catalog::Season.update_all(status: "draft", published_at: nil)
+    unpublish_seasons!
     get how_it_works_path(locale: :en)
 
     assert_response :success
@@ -232,9 +242,11 @@ class HowItWorksTest < ActionDispatch::IntegrationTest
 
   def assert_market_numbers(settings, locale)
     rows = css_select("[data-market=rarities] tbody tr").map { |row| [ row.at_css(".how-it-works__name").text.strip ] + row.css("td").map { it.text.strip } }
+    not_sold = "—#{I18n.t("pages.how_it_works.market.table.not_sold", locale:)}"
     expected = Catalog::Rarity::TIERS.sort.map do |_, key|
+      sold = Game::Market::SoldRarities.rarity?(key)
       [ rarity_name(Catalog::Rarity::TIERS.key(key), locale), exact(settings.public_send(:"entrustment_#{key}"), locale),
-        exact(settings.public_send(:"stamp_#{key}"), locale), exact(settings.public_send(:"minimum_price_#{key}"), locale) ]
+        sold ? exact(settings.public_send(:"stamp_#{key}"), locale) : not_sold, sold ? exact(settings.public_send(:"minimum_price_#{key}"), locale) : not_sold ]
     end
 
     assert_equal expected, rows
@@ -293,6 +305,48 @@ class HowItWorksTest < ActionDispatch::IntegrationTest
     assert_select "p + .how-it-works__maximum"
     assert_select "p", /To bid, you set My maximum/
     assert_select ".how-it-works__shop li", /auctions up to 5 Epics and 1 Legendary on the market, for 48 hours/
+  end
+
+  test "the market section says what the market sells and how many sales stay open, and the table dashes a Common's and an Uncommon's stamp and minimum" do
+    open_market!(first_opened_at: Time.current)
+
+    get how_it_works_path(locale: :en)
+
+    assert_select ".how-it-works__picoins ~ .how-it-works__sold",
+      "The market sells Rare, Epic and Legendary cards only. A Common or an Uncommon is entrusted, traded with a friend or bought at the Brotherhood's shop."
+    assert_select "[data-market=rarities] + .how-it-works__slots",
+      "You keep 5 sales open at once, up to 10 with bought slots: the sale form offers the next slot when all are taken."
+    rows = css_select("[data-market=rarities] tbody tr")
+    assert_equal %w[Common Uncommon], rows.select { it.at_css("td span[aria-hidden=true]") }.map { it.at_css(".how-it-works__name").text.strip }
+    rows.first(2).each do |row|
+      assert_match(/\A\d+\z/, row.at_css("td.how-it-works__entrustment").text.strip)
+      %w[stamp minimum].each do |cell|
+        assert_equal "—", row.at_css("td.how-it-works__#{cell} span[aria-hidden=true]").text
+        assert_equal "not sold on the market", row.at_css("td.how-it-works__#{cell} .visually-hidden").text
+      end
+    end
+  end
+
+  test "the market section's new lines and the dashes read in French" do
+    open_market!(first_opened_at: Time.current)
+
+    get how_it_works_path(locale: :fr)
+
+    assert_select ".how-it-works__sold", /\ALe marché ne vend que les cartes Rares, Épiques et Légendaires\./
+    assert_select ".how-it-works__slots", /\AVous gardez 5 ventes ouvertes en même temps, jusqu'à 10 avec des emplacements achetés/
+    assert_select "[data-market=rarities] td .visually-hidden", text: "non vendue au marché", count: 4
+  end
+
+  test "the buy orders section lists three rules, none of a direct sale, and the wanted section no sale to the order" do
+    open_market!(first_opened_at: Time.current)
+
+    get how_it_works_path(locale: :en)
+
+    assert_select ".how-it-works__orders li", 3
+    assert_select ".how-it-works__orders li", /A card published only as a Common or an Uncommon takes no order\./
+    assert_select "#how-it-works-orders + p", /It waits for a player holding the card to put it up for auction\./
+    assert_select "#how-it-works-wanted ~ p", /for each you choose to put it up for auction or to entrust it anyway\./
+    assert_no_match(/straight to the order|sell it to the order/, response.body)
   end
 
   test "a newer settings version changes the numbers shown" do

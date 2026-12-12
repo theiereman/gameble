@@ -13,12 +13,12 @@ module TradeProposals
       friend.present? && !friend.removed? && Game::FriendshipBetween.call(current_player, friend)
     end
 
-    def sent_sides(friend)
+    def sent_sides(friend, fields = params)
       own = Game::HeldCopies.call(current_player).keys
       theirs = Game::HeldCopies.call(friend).keys
       cards = Catalog::CardViews.call(own + theirs, locale: I18n.locale)
-      offer = quantities(params[:give], own, cards)
-      request = quantities(params[:take], theirs, cards)
+      offer = quantities(fields[:give], own, cards)
+      request = quantities(fields[:take], theirs, cards)
 
       if offer.nil? then Dry::Monads::Failure(:invalid_offer)
       elsif request.nil? then Dry::Monads::Failure(:invalid_request)

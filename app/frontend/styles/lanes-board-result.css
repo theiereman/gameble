@@ -1,0 +1,300 @@
+/* ---- The result of a lanes duel, in place of its board once the last turn has been played out. ---- */
+
+.lanes-board[data-result="pending"] > .lanes-result {
+  display: none;
+}
+
+.lanes-board[data-result="shown"] {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  max-width: var(--page-width-regular);
+}
+
+.lanes-board[data-result="shown"] > :not(.lanes-board__header, .lanes-result) {
+  display: none;
+}
+
+.lanes-result {
+  --result-ink: var(--color-accent);
+
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-6);
+  width: 100%;
+  min-width: 0;
+  text-align: center;
+}
+
+.lanes-result[data-outcome="win"] {
+  --result-ink: var(--color-gold);
+}
+
+.lanes-result[data-outcome="loss"] {
+  --result-ink: var(--color-danger-text);
+}
+
+.lanes-result :where(h2, h3, p, ol, ul) {
+  margin: 0;
+}
+
+/* ---- The banner: the verdict, both scores and what to do next ---- */
+
+.lanes-result > .lanes-result__banner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-5);
+  min-width: 0;
+  padding: var(--space-8) var(--space-6);
+  container-type: inline-size;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--result-ink) 26%, var(--color-panel)),
+    var(--color-panel) 65%
+  );
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--result-ink) 55%, var(--color-panel));
+}
+
+.lanes-result > .lanes-result__banner::before,
+.lanes-result > .lanes-result__banner::after {
+  border-color: var(--result-ink);
+}
+
+.lanes-result__trophy {
+  width: 56px;
+  height: 48px;
+}
+
+.lanes-result__heading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  max-width: 100%;
+  padding: var(--space-2) var(--space-5);
+  overflow-wrap: anywhere;
+}
+
+.lanes-result__absence {
+  color: var(--result-ink);
+}
+
+.lanes-result__title {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.lanes-result__verdict {
+  color: var(--result-ink);
+  font: 400 min(6rem, 24cqi) / 0.85 var(--font-family-vt323);
+  text-shadow: 4px 4px 0 var(--color-outline);
+}
+
+.lanes-result__versus {
+  color: var(--color-text-max);
+  font: var(--font-body-large);
+}
+
+.lanes-result__heading:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.lanes-result__how,
+.lanes-result__note,
+.lanes-result__who,
+.lanes-result__after {
+  color: var(--color-muted);
+}
+
+.lanes-result__how,
+.lanes-result__who,
+.lanes-result__after {
+  font: var(--font-label);
+  letter-spacing: var(--tracking-label);
+}
+
+.lanes-result__note,
+.lanes-result__record {
+  font: var(--font-body-small);
+}
+
+.lanes-result__scores {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: end;
+  gap: var(--space-5);
+  width: min(100%, 520px);
+}
+
+.lanes-result__side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.lanes-result__figure,
+.lanes-result__dash {
+  font: 400 min(7rem, 22cqi) / 0.8 var(--font-family-vt323);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.lanes-result__side--mine .lanes-result__figure {
+  color: var(--color-lanes-mine);
+}
+
+.lanes-result__side--theirs .lanes-result__figure {
+  color: var(--color-lanes-theirs);
+}
+
+.lanes-result__dash {
+  color: var(--color-muted);
+}
+
+.lanes-result__bar {
+  display: flex;
+  width: min(100%, 520px);
+}
+
+.lanes-result__bar .lanes-score__track {
+  height: 16px;
+}
+
+.lanes-result__bar .lanes-score__segment {
+  height: 14px;
+}
+
+.lanes-result__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: center;
+  gap: var(--space-4);
+}
+
+.lanes-result__rematch {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.lanes-result .button {
+  min-width: var(--space-touch-min);
+  min-height: var(--space-touch-min);
+}
+
+.lanes-result > .duel-capsule,
+.lanes-result > .duel-capsule-spent,
+.lanes-pot {
+  width: 100%;
+}
+
+.lanes-pot--won {
+  box-shadow: inset 0 0 0 2px var(--color-gold);
+}
+
+.lanes-pot--won .lanes-pot__title {
+  color: var(--color-gold);
+}
+
+.lanes-pot__cards {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-4);
+  padding: var(--space-3) 0 0;
+  list-style: none;
+}
+
+.lanes-pot__card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  font: var(--font-body-small);
+}
+
+/* ---- The banner arrives, the verdict slams in, then the rest follows; a defeat shudders. No fill is kept once
+   an animation has ended. ---- */
+
+.lanes-result > * {
+  animation: lanes-arrive calc(360ms * var(--motion)) calc(450ms * var(--motion)) ease-out backwards;
+}
+
+.lanes-result > .lanes-result__banner {
+  animation-delay: 0ms;
+}
+
+.lanes-result__verdict {
+  animation: lanes-slam calc(420ms * var(--motion)) calc(120ms * var(--motion)) cubic-bezier(0.2, 1.4, 0.4, 1) backwards;
+}
+
+.lanes-result[data-outcome="loss"] .lanes-result__title {
+  animation: lanes-shudder calc(300ms * var(--motion)) calc(520ms * var(--motion)) linear;
+}
+
+.lanes-result__trophy,
+.lanes-result__scores,
+.lanes-result__bar {
+  animation: lanes-arrive calc(360ms * var(--motion)) calc(260ms * var(--motion)) ease-out backwards;
+}
+
+@keyframes lanes-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+@keyframes lanes-slam {
+  from {
+    opacity: 0;
+    transform: scale(1.35);
+  }
+}
+
+@keyframes lanes-shudder {
+  20%,
+  60% {
+    translate: -8px 0;
+  }
+
+  40%,
+  80% {
+    translate: 8px 0;
+  }
+}
+
+@media (max-width: 719px) {
+  .lanes-result > .lanes-result__banner {
+    padding: var(--space-7) var(--space-4);
+  }
+
+  .lanes-result__actions {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+  }
+
+  .lanes-result__rematch,
+  .lanes-result__actions .button-form {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .lanes-result__actions .button {
+    box-sizing: border-box;
+    justify-content: center;
+    white-space: normal;
+  }
+}

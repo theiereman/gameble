@@ -1,6 +1,6 @@
 module Game
   module ChosenShowcase
-    SIZE = ShowcaseEntry::SIZE
+    SIZE = 5
 
     def self.call(player)
       return [] if player.nil?

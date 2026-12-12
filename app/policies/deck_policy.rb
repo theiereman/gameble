@@ -1,8 +1,8 @@
 class DeckPolicy < ApplicationPolicy
+  def index? = player?
   def new? = player?
-  def card_faces? = player?
   def create? = player?
-  def remove_card? = player?
+  def collection? = player?
 
   def show? = owner?
   def update? = owner?
@@ -10,6 +10,6 @@ class DeckPolicy < ApplicationPolicy
 
   private
     def owner?
-      player? && record.is_a?(Game::Deck) && record.player_id == player.id
+      player? && Game::DeckByToken.owned_by?(record, player)
     end
 end

@@ -2,16 +2,18 @@ require "application_system_test_case"
 require_relative "../support/market"
 require_relative "../support/market_snapshots"
 require_relative "../support/steam_sign_in"
+require_relative "../../app/domains/market/test/support/market_notices"
 
 class ChartPublicationTest < ApplicationSystemTestCase
   include MarketSettings
   include MarketSnapshots
   include SteamSignIn
+  include MarketNotices
 
   setup do
     page.driver.browser.execute_cdp("Network.clearBrowserCache")
     clear_snapshots
-    Game::Market::ChartPublication.delete_all
+    forget_chart_publications!
     open_market!(first_opened_at: 40.days.ago)
     snapshot!(Time.current.utc.to_date - 1, created: 10_000, destroyed_total: 5_600, circulation: 400_000)
   end
@@ -58,15 +60,5 @@ class ChartPublicationTest < ApplicationSystemTestCase
     assert_no_link "THE BROTHERHOOD'S EXCHANGE"
     visit market_exchange_path(locale: :en)
     assert_no_selector ".exchange"
-  end
-
-  test "a moderator sees the switches disabled with the reason" do
-    sign_in_as(accounts_players(:moderator))
-    visit back_office_market_path(locale: :en)
-
-    assert_selector "[role=switch][aria-disabled=true]", count: 3
-    assert_text "Only an administrator can publish or unpublish a chart."
-    find("[role=switch][data-chart-switch=reactor]").click
-    assert_no_selector "dialog[open]"
   end
 end

@@ -5,6 +5,11 @@ require_relative "../support/market"
 require_relative "../support/market_auctions"
 require_relative "../support/market_listings"
 require_relative "../support/market_orders"
+require_relative "../../app/domains/market/test/support/market_notices"
+require_relative "../../app/domains/game/test/support/game_trades"
+require_relative "../../app/domains/game/test/support/daily_bonuses"
+require_relative "../../app/domains/game/test/support/weekly_goals"
+require_relative "../../app/domains/game/test/support/service_grades"
 
 class BellsControllerTest < ActionDispatch::IntegrationTest
   include SteamSignIn
@@ -13,6 +18,11 @@ class BellsControllerTest < ActionDispatch::IntegrationTest
   include MarketListings
   include MarketOrders
   include MarketSettings
+  include MarketNotices
+  include GameTrades
+  include DailyBonuses
+  include WeeklyGoals
+  include ServiceGrades
 
   FRAME = "turbo-frame#bell-items[target=_top]".freeze
 
@@ -28,7 +38,7 @@ class BellsControllerTest < ActionDispatch::IntegrationTest
 
   def trade(from, to)
     low, high = [ from.id, to.id ].minmax
-    Game::Trade.create!(low_player_id: low, high_player_id: high, proposer_id: from.id, recipient_id: to.id,
+    create_trade_row!(from, to,
       proposed_at: 1.hour.ago, expires_at: 1.day.from_now)
   end
 
@@ -36,17 +46,17 @@ class BellsControllerTest < ActionDispatch::IntegrationTest
 
   test "the frame holds a line per thing new, each a link to its target, keyed without any id, writing nothing" do
     waiting = trade(@max, @hugo)
-    invitation = Game::Invitation.create!(sender_id: @eve.id, recipient_id: @hugo.id, status: "pending")
-    Game::WeeklyGoal.create!(week_start: Game::WeeklyGoal.week_start(Time.current), total: 0, target: 1_500)
+    invitation = invite!(@eve, @hugo, status: "pending")
+    weekly_goal!(week_start: week_of(Time.current), total: 0, target: 1_500)
     sign_in(@hugo)
 
-    assert_no_difference -> { Game::Trade.count + Game::Invitation.count + Game::DailyBonusClaim.count } do
+    assert_no_difference -> { trade_count + invitation_count + daily_bonus_claim_count } do
       get_bell
     end
 
     assert_response :success
     today = Time.current.utc.to_date.iso8601
-    week = Game::WeeklyGoal.week_start(Time.current).iso8601
+    week = week_of(Time.current).iso8601
     assert_equal [ "trade:#{waiting.token}:#{waiting.revision}", "invitation:#{invitation.token}", "daily:#{today}", "mission:#{week}" ], line_keys
 
     assert_select "#{FRAME} li[data-bell-path='/en/trades/#{waiting.token}'] a.bell__link[href='/en/trades/#{waiting.token}'][data-action='bell#follow']",
@@ -61,11 +71,11 @@ class BellsControllerTest < ActionDispatch::IntegrationTest
 
   test "an answered proposal is a line to its trade, keyed by token and closing time, in the request's locale" do
     low, high = [ @hugo.id, @max.id ].minmax
-    answered = Game::Trade.create!(low_player_id: low, high_player_id: high, proposer_id: @hugo.id, recipient_id: @max.id, status: "declined",
+    answered = create_trade_row!(@hugo, @max, status: "declined",
       proposed_at: 2.hours.ago, expires_at: 1.day.from_now, closed_at: 1.hour.ago)
     sign_in(@hugo)
 
-    assert_no_difference -> { Game::TradeView.count } do
+    assert_no_difference -> { trade_view_count } do
       get_bell
     end
 
@@ -77,7 +87,7 @@ class BellsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "an entry others reacted to is a line to the feed after the invitations, keyed by token and latest notice, in the request's locale" do
-    invitation = Game::Invitation.create!(sender_id: @eve.id, recipient_id: @hugo.id, status: "pending")
+    invitation = invite!(@eve, @hugo, status: "pending")
     @max.update!(persona_name: "Max")
     entry = feed_entry_of(@hugo)
     react(@max, entry, "heart").value!
@@ -87,7 +97,7 @@ class BellsControllerTest < ActionDispatch::IntegrationTest
 
     get_bell
 
-    assert_equal [ "invitation:#{invitation.token}", "reaction:#{entry.token}:#{Game::ReactionNotice.where(feed_entry_id: entry.id).maximum(:created_at).utc.iso8601(6)}" ], line_keys.first(2)
+    assert_equal [ "invitation:#{invitation.token}", "reaction:#{entry.token}:#{latest_reaction_notice_at(entry).utc.iso8601(6)}" ], line_keys.first(2)
     assert_select "#{FRAME} li:not([data-bell-path])[data-bell-lasting=false] a[href='/en/feed?entry=#{entry.token}#entry-#{entry.token}']",
       text: /Max and 1 other reacted to your post\.\s+Heart\s+1\s+Wow\s+1\s+Portal\s+See/
     assert_select "#{FRAME} li:not([data-bell-path]) .bell__reaction img[src*='heart']"
@@ -101,7 +111,7 @@ class BellsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "an unclaimed mission reward replaces the week's line, in the request's locale" do
-    Game::GoalReward.create!(player_id: @hugo.id, week_start: Date.new(2026, 9, 28))
+    goal_reward!(@hugo, week_start: Date.new(2026, 9, 28))
     sign_in(@hugo)
 
     get_bell(locale: :fr)
@@ -113,7 +123,7 @@ class BellsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "once the week's mission is accomplished, its line says so" do
-    Game::WeeklyGoal.create!(week_start: Game::WeeklyGoal.week_start(Time.current), total: 1_500, target: 1_500)
+    weekly_goal!(week_start: week_of(Time.current), total: 1_500, target: 1_500)
     sign_in(@hugo)
 
     get_bell
@@ -122,8 +132,25 @@ class BellsControllerTest < ActionDispatch::IntegrationTest
       text: /This week's mission is accomplished: 1,500 capsules opened together\.\s+See/
   end
 
+  test "the bell and its lines are captured for the browser tests" do
+    travel_to Time.utc(2026, 1, 14, 12)
+    invite!(@eve, @hugo, status: "pending")
+    weekly_goal!(week_start: week_of(Time.current), total: 0, target: 1_500)
+    @max.update!(persona_name: "Max")
+    react(@max, feed_entry_of(@hugo, at: 2.hours.ago), "heart").value!
+    rare = catalog_card_seasons(:rare_card_one).id
+    react(@max, repost_entry!(@hugo, rare, at: 1.hour.ago), "heart").value!
+    sign_in(@hugo)
+
+    get library_path(locale: :en)
+    assert_html_fixture "bell", ".bell"
+
+    get_bell
+    assert_html_fixture "bell_lines", "turbo-frame#bell-items"
+  end
+
   test "a line read on any device is marked read, a lasting line never is" do
-    invitation = Game::Invitation.create!(sender_id: @eve.id, recipient_id: @hugo.id, status: "pending")
+    invitation = invite!(@eve, @hugo, status: "pending")
     today = Time.current.utc.to_date.iso8601
     Game::MarkBellRead.new.call(player: @hugo, keys: [ "invitation:#{invitation.token}", "daily:#{today}" ])
     sign_in(@hugo)
@@ -139,13 +166,13 @@ class BellsControllerTest < ActionDispatch::IntegrationTest
     fund!(@hugo, 10_000)
     rare = catalog_card_seasons(:rare_card_one)
     order = order!(@hugo, rare, 100)
-    order!(@hugo, catalog_card_seasons(:common_card_one), 100)
+    order!(@hugo, catalog_card_seasons(:portal_one), 300)
     Game::Market::RebuildWanted.new.call(player: @hugo).value!
     above = listing!(seller: @max, card_season: rare, starting_price: 150)
-    Game::Market::Notice.record(player_id: @hugo.id, listing_id: above.id, order_id: order.id, kind: "listed_above_order", other_player_id: @max.id,
+    market_notice!(player_id: @hugo.id, listing_id: above.id, order_id: order.id, kind: "listed_above_order", other_player_id: @max.id,
       amount: 150, at: Time.utc(2026, 11, 10, 12))
-    wanted = listing!(seller: @max, card_season: catalog_card_seasons(:common_card_one))
-    Game::Market::Notice.record(player_id: @hugo.id, listing_id: wanted.id, kind: "wanted", amount: 13)
+    wanted = listing!(seller: @max, card_season: catalog_card_seasons(:portal_one), starting_price: 223)
+    market_notice!(player_id: @hugo.id, listing_id: wanted.id, kind: "wanted", amount: 223)
     sign_in(@hugo)
 
     get_bell
@@ -154,7 +181,7 @@ class BellsControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ "order:#{order.token}:2026-11-10T12:00:00.000000Z", grouped ], line_keys.grep(/\A(order|wanted):/)
     assert_select "#{FRAME} li a[href='/en/market/listings/#{above.token}']", text: /Blue Depths is on sale for .+, above your order\./
     assert_select "#{FRAME} li[data-bell-key='#{grouped}'][data-bell-read=false] a[href='/en/market?wanted=1']",
-      text: /Tin Soldier, a card you want, is on sale\./
+      text: /Portal, a card you want, is on sale\./
 
     Game::MarkBellRead.new.call(player: @hugo, keys: [ grouped ]).value!
     get_bell
@@ -163,10 +190,10 @@ class BellsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "a promotion to grade 2 of the last 7 days is a line to the member's own profile, newest first, before the daily capsule" do
-    Game::PromotionNotice.create!(player_id: @hugo.id, service: "archives", grade: 2, created_at: 2.days.ago)
-    Game::PromotionNotice.create!(player_id: @hugo.id, service: "strategy", grade: 2, created_at: 1.day.ago)
-    Game::PromotionNotice.create!(player_id: @hugo.id, service: "bourse", grade: 2, created_at: 8.days.ago)
-    Game::PromotionNotice.create!(player_id: @max.id, service: "exchanges", grade: 2)
+    promotion_notice!(@hugo, "archives", 2, at: 2.days.ago)
+    promotion_notice!(@hugo, "strategy", 2, at: 1.day.ago)
+    promotion_notice!(@hugo, "bourse", 2, at: 8.days.ago)
+    promotion_notice!(@max, "exchanges", 2)
     sign_in(@hugo)
 
     get_bell(locale: :fr)
@@ -180,10 +207,10 @@ class BellsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "a seat lost in the last 7 days is a line to the member's own profile, right after the promotions" do
-    Game::PromotionNotice.create!(player_id: @hugo.id, service: "archives", grade: 2, created_at: 3.days.ago)
-    Game::SeatNotice.create!(player_id: @hugo.id, season_number: 3, created_at: 1.day.ago)
-    Game::SeatNotice.create!(player_id: @hugo.id, season_number: 2, created_at: 8.days.ago)
-    Game::SeatNotice.create!(player_id: @max.id, season_number: 3)
+    promotion_notice!(@hugo, "archives", 2, at: 3.days.ago)
+    seat_notice!(@hugo, 3, at: 1.day.ago)
+    seat_notice!(@hugo, 2, at: 8.days.ago)
+    seat_notice!(@max, 3)
     sign_in(@hugo)
 
     get_bell(locale: :fr)

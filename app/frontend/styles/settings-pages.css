@@ -1,9 +1,5 @@
 .legal__title {
   margin: 0;
-  color: var(--color-accent);
-  font: var(--font-kicker);
-  letter-spacing: var(--tracking-kicker);
-  text-transform: uppercase;
 }
 
 .legal__updated {
@@ -26,10 +22,6 @@
 
 .legal__heading {
   margin: 0;
-  color: var(--color-accent);
-  font: var(--font-kicker);
-  letter-spacing: var(--tracking-kicker);
-  text-transform: uppercase;
 }
 
 .legal__facts {
@@ -123,10 +115,6 @@
 
 .how-it-works__title {
   margin: 0;
-  color: var(--color-accent);
-  font: var(--font-kicker);
-  letter-spacing: var(--tracking-kicker);
-  text-transform: uppercase;
 }
 
 .how-it-works__intro {
@@ -206,10 +194,6 @@
 
 .how-it-works__heading {
   margin: 0;
-  color: var(--color-accent);
-  font: var(--font-kicker);
-  letter-spacing: var(--tracking-kicker);
-  text-transform: uppercase;
 }
 
 .how-it-works__list {

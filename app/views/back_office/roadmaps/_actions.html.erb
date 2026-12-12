@@ -1,9 +1,6 @@
 <%# locals: (up:, down:, remove:, remove_confirm:) %>
 <div class="roadmap-row__actions">
-  <button type="button" class="button button--secondary button--small" data-action="roadmap-editor#move"
-    data-roadmap-editor-direction-param="up" data-roadmap-move="up"><%= up %></button>
-  <button type="button" class="button button--secondary button--small" data-action="roadmap-editor#move"
-    data-roadmap-editor-direction-param="down" data-roadmap-move="down"><%= down %></button>
-  <button type="button" class="button button--danger button--small" data-action="roadmap-editor#remove"
-    data-roadmap-editor-confirm-param="<%= remove_confirm %>"><%= remove %></button>
+  <%= render ButtonComponent.new(variant: :secondary, size: :small, data: { action: "roadmap-editor#move", roadmap_editor_direction_param: "up", roadmap_move: "up" }) do %><%= up %><% end %>
+  <%= render ButtonComponent.new(variant: :secondary, size: :small, data: { action: "roadmap-editor#move", roadmap_editor_direction_param: "down", roadmap_move: "down" }) do %><%= down %><% end %>
+  <%= render ButtonComponent.new(variant: :danger, size: :small, data: { action: "roadmap-editor#remove", roadmap_editor_confirm_param: remove_confirm }) do %><%= remove %><% end %>
 </div>

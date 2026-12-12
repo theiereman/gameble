@@ -1,8 +1,8 @@
-<%# locals: (filters:, sort:, searched: nil, buyable: false) %>
+<%# locals: (filters:, sort:, searched: nil, orderable: false, buyable: false) %>
 <div class="market-empty">
   <% if searched %>
     <%= render EmptyStateComponent.new(line: t("markets.screen.no_listing", card: searched.title)) do |empty| %>
-      <% empty.with_action do %><%= render "markets/order_prompt", card: searched, buyable: %><% end %>
+      <% empty.with_action do %><%= render "markets/order_prompt", card: searched, buyable: %><% end if orderable %>
     <% end %>
   <% elsif filters.query.present? %>
     <h2 class="market-empty__title"><%= t("markets.filters.nobody", query: filters.query) %></h2>

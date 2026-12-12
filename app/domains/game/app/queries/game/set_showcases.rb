@@ -15,15 +15,17 @@ module Game
       def card_ids = [ *shown.filter_map(&:held_id), latest&.held_id ].compact.uniq
     end
 
-    GAME_SET_MEMBERS = <<~SQL.squish.freeze
-      members AS (
-        SELECT memberships.set_id, memberships.position, memberships.id AS membership_id, member.card_id, member.rarity,
-               COUNT(*) OVER (PARTITION BY memberships.set_id) AS size
-          FROM catalog_set_memberships AS memberships
-          JOIN catalog_card_seasons AS member ON member.id = memberships.card_season_id
-         WHERE memberships.set_id IN (:set_ids)
-      )
-    SQL
+    def self.game_set_members
+      <<~SQL.squish
+        members AS (
+          SELECT memberships.set_id, memberships.position, memberships.id AS membership_id, member.card_id, member.rarity,
+                 COUNT(*) OVER (PARTITION BY memberships.set_id) AS size
+            FROM (#{Catalog::SetMembershipFacts.call.to_sql}) AS memberships
+            JOIN (#{Catalog::CardSeasonFacts.call.to_sql}) AS member ON member.id = memberships.card_season_id
+           WHERE memberships.set_id IN (:set_ids)
+        )
+      SQL
+    end
 
     CUSTOM_SET_GAMES = <<~SQL.squish.freeze
       picked AS (
@@ -43,28 +45,30 @@ module Game
       )
     SQL
 
-    SHOWN = <<~SQL.squish.freeze
-      editions AS (
-        SELECT DISTINCT ON (catalog_card_seasons.card_id) catalog_card_seasons.card_id, game_holdings.card_season_id,
-               catalog_card_seasons.rarity, MAX(game_holdings.last_gained_at) OVER games AS gained_at
-          FROM game_holdings
-          JOIN catalog_card_seasons ON catalog_card_seasons.id = game_holdings.card_season_id
-         WHERE game_holdings.player_id = :player_id AND game_holdings.quantity > 0
-           AND catalog_card_seasons.card_id IN (SELECT members.card_id FROM members)
-        WINDOW games AS (PARTITION BY catalog_card_seasons.card_id)
-         ORDER BY catalog_card_seasons.card_id, #{HeldGames::EDITION_ORDER}
-      )
-      SELECT members.set_id, members.size, members.rarity, editions.card_season_id, editions.rarity, editions.gained_at
-        FROM members
-        LEFT JOIN editions ON editions.card_id = members.card_id
-       WHERE editions.card_id IS NOT NULL OR members.size <= :small_set
-       ORDER BY members.set_id, members.position, members.membership_id
-    SQL
+    def self.shown
+      <<~SQL.squish
+        shown_editions AS (
+          SELECT DISTINCT ON (editions.card_id) editions.card_id, game_holdings.card_season_id,
+                 editions.rarity, MAX(game_holdings.last_gained_at) OVER games AS gained_at
+            FROM game_holdings
+            JOIN (#{Catalog::CardSeasonFacts.call.to_sql}) AS editions ON editions.id = game_holdings.card_season_id
+           WHERE game_holdings.player_id = :player_id AND game_holdings.quantity > 0
+             AND editions.card_id IN (SELECT members.card_id FROM members)
+          WINDOW games AS (PARTITION BY editions.card_id)
+           ORDER BY editions.card_id, #{HeldGames::EDITION_ORDER}
+        )
+        SELECT members.set_id, members.size, members.rarity, shown_editions.card_season_id, shown_editions.rarity, shown_editions.gained_at
+          FROM members
+          LEFT JOIN shown_editions ON shown_editions.card_id = members.card_id
+         WHERE shown_editions.card_id IS NOT NULL OR members.size <= :small_set
+         ORDER BY members.set_id, members.position, members.membership_id
+      SQL
+    end
 
     def self.call(player, set_ids:, season:, locale:)
       return {} if player.nil? || season.nil? || set_ids.empty?
 
-      showcases("WITH #{GAME_SET_MEMBERS}, #{SHOWN}", player:, season:, locale:, set_ids: set_ids.uniq)
+      showcases("WITH #{game_set_members}, #{shown}", player:, season:, locale:, set_ids: set_ids.uniq)
     end
 
     def self.custom_sets(player, tokens:, season:, locale:)
@@ -80,8 +84,8 @@ module Game
     end
 
     def self.custom_set_sql
-      latest = Catalog::LatestPublishedCardSeasons.rarities.where("catalog_card_seasons.card_id IN (SELECT picked.card_id FROM picked)").to_sql
-      "WITH #{CUSTOM_SET_GAMES}, latest AS (#{latest}), #{CUSTOM_SET_MEMBERS}, #{SHOWN}"
+      latest = Catalog::LatestPublishedCardSeasons.rarities.where(Catalog::CardSeasonFacts.call.arel_table[:card_id].in(Arel.sql("SELECT picked.card_id FROM picked"))).to_sql
+      "WITH #{CUSTOM_SET_GAMES}, latest AS (#{latest}), #{CUSTOM_SET_MEMBERS}, #{shown}"
     end
 
     def self.members_by_set(sql, player:, season:, **binds)
@@ -118,6 +122,6 @@ module Game
       Catalog::Rarity::TIERS[rarity]&.to_s
     end
 
-    private_class_method :showcases, :custom_set_sql, :members_by_set, :pick, :showcase, :best, :rarity_name
+    private_class_method :game_set_members, :shown, :showcases, :custom_set_sql, :members_by_set, :pick, :showcase, :best, :rarity_name
   end
 end

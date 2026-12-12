@@ -1,12 +1,22 @@
 require "test_helper"
-require_relative "../../support/service_grades"
+require_relative "../../../app/domains/game/test/support/service_grades"
 require_relative "../../support/market"
 require_relative "../../support/duels"
+require_relative "../../../app/domains/game/test/support/game_trades"
+require_relative "../../../app/domains/game/test/support/discoveries"
+require_relative "../../../app/domains/game/test/support/set_tiers"
+require_relative "../../../app/domains/accounts/test/support/player_records"
+require_relative "../../../app/domains/market/test/support/market_wallets"
 
 class Game::SeatRaceTest < ActiveSupport::TestCase
   include ServiceGrades
   include MarketSettings
   include Duels
+  include GameTrades
+  include Discoveries
+  include SetTiers
+  include PlayerRecords
+  include MarketWallets
 
   setup do
     @member = accounts_players(:player)
@@ -18,24 +28,22 @@ class Game::SeatRaceTest < ActiveSupport::TestCase
   def race = Game::SeatRace.call(from: @from, to: @to)
 
   def seat_candidate(player, *services, grade: 3)
-    claim_days(player, 1)
-    services.each { Game::ServiceGrade.create!(player_id: player.id, service: it, grade:) }
+    claim_bonus_days(player, 1)
+    services.each { give_grade!(player, it, grade) }
   end
 
-  def complete_set(player, at:, set_id: Game::SetTier.count + 900_000, tier: "complete")
-    Game::SetTier.insert_all!([ { player_id: player.id, set_id:, tier:, reached_by: "trade", reached_at: at } ])
+  def complete_set(player, at:, tier: "complete")
+    complete_sets(player, 1, first: set_tier_count + 900_000, reached_at: at, tier:)
   end
 
   def accept_trade(proposer, recipient, at:, status: "accepted")
-    low, high = [ proposer, recipient ].sort_by(&:id)
-    Game::Trade.insert_all!([ { low_player_id: low.id, high_player_id: high.id, proposer_id: proposer.id, recipient_id: recipient.id, status:,
-      proposed_at: at, closed_at: at, expires_at: at + 1.day, token: SecureRandom.base58(24) } ])
+    create_trade_row!(proposer, recipient, status:, proposed_at: at, closed_at: at, expires_at: at + 1.day)
   end
 
   def finish_duel(player, at:, practice: false)
     duel = active_duel
-    duel.update!(state: "finished", result: "draw", ended_at: at, practice:)
-    Game::DuelSeat.create!(duel_id: duel.id, role: "challenger", player_id: player.id, status: "left")
+    duel.update!(state: "finished", result: "draw", ended_at: at, mode: practice ? "practice" : "live")
+    seat_challenger!(duel, player)
   end
 
   def lapse_duel(player, at:)
@@ -43,7 +51,7 @@ class Game::SeatRaceTest < ActiveSupport::TestCase
     duel.assign_attributes(state: "lapsed", ended_at: at, started_at: nil, first_caller: nil, challenger_cards: nil, opponent_cards: nil,
       challenger_draw_order: nil, opponent_draw_order: nil)
     duel.save!(validate: false)
-    Game::DuelSeat.create!(duel_id: duel.id, role: "challenger", player_id: player.id, status: "left")
+    seat_challenger!(duel, player)
   end
 
   def standing(player, service) = race.fetch(service).find { it.player_id == player.id }
@@ -57,16 +65,15 @@ class Game::SeatRaceTest < ActiveSupport::TestCase
     complete_set(@member, at: inside, tier: "gold")
     settings = open_market!
     { "sale" => [ 100, 0 ], "purchase" => [ -40, -10 ], "mint" => [ 7, 3 ], "commission" => [ -5, 0 ] }.each do |kind, (available, committed)|
-      Game::Market::LedgerEntry.create!(player_id: @member.id, kind:, available_delta: available, committed_delta: committed, settings_id: settings.id,
-        created_at: inside)
+      ledger_line!(@member, kind, available:, committed:, settings:, at: inside)
     end
-    Game::Market::LedgerEntry.create!(player_id: @member.id, kind: "mint", available_delta: 7, settings_id: settings.id, created_at: @from - 1.day)
+    ledger_line!(@member, "mint", available: 7, settings:, at: @from - 1.day)
     accept_trade(@member, @other, at: inside)
     accept_trade(@other, @member, at: inside - 1.day)
     accept_trade(@member, @other, at: @from - 1.day)
     accept_trade(@member, @other, at: inside, status: "declined")
-    Game::FirstDiscovery.where(card_season_id: catalog_card_seasons(:portal_one).id).update_all(player_id: @member.id, discovered_at: inside)
-    Game::FirstDiscovery.where(card_season_id: catalog_card_seasons(:rare_card_one).id).update_all(player_id: @member.id, discovered_at: @from - 1.day)
+    reassign_discovery!(catalog_card_seasons(:portal_one).id, @member, at: inside)
+    reassign_discovery!(catalog_card_seasons(:rare_card_one).id, @member, at: @from - 1.day)
     finish_duel(@member, at: inside)
     finish_duel(@member, at: inside, practice: true)
     finish_duel(@member, at: @from - 1.day)
@@ -99,16 +106,16 @@ class Game::SeatRaceTest < ActiveSupport::TestCase
     seat_candidate(@member, "archives")
     seat_candidate(@other, "archives", grade: 2)
     inactive = accounts_players(:administrator)
-    Game::ServiceGrade.create!(player_id: inactive.id, service: "archives", grade: 4)
-    claim_days(inactive, 1, last: 31.days.ago.utc.to_date)
+    give_grade!(inactive, "archives", 4)
+    claim_bonus_days(inactive, 1, last: 31.days.ago.utc.to_date)
     banned = accounts_players(:banned)
     seat_candidate(banned, "archives")
-    bot = Accounts::Player.create!(bot_of_id: @member.id, persona_name: "Bot", visibility: "private")
+    bot = create_player(bot_of_id: @member.id, persona_name: "Bot", visibility: "private")
     seat_candidate(bot, "archives")
-    deleted = Accounts::Player.create!(steam_id: "76561197960700001", persona_name: "Gone")
+    deleted = create_player(steam_id: "76561197960700001", persona_name: "Gone")
     seat_candidate(deleted, "archives")
     deleted.update_columns(deleted_at: Time.current, steam_id: nil)
-    idle = Accounts::Player.create!(steam_id: "76561197960700002", persona_name: "Idle")
+    idle = create_player(steam_id: "76561197960700002", persona_name: "Idle")
     seat_candidate(idle, "archives")
     [ @member, @other, inactive, banned, bot, deleted ].each { complete_set(it, at: inside) }
 
@@ -118,7 +125,7 @@ class Game::SeatRaceTest < ActiveSupport::TestCase
   end
 
   test "ranks by figure, then the earlier last counted event, then the lower player id" do
-    third = Accounts::Player.create!(steam_id: "76561197960700003", persona_name: "Third")
+    third = create_player(steam_id: "76561197960700003", persona_name: "Third")
     [ @member, @other, third ].each { seat_candidate(it, "archives") }
     complete_set(@member, at: @to - 3.days)
     complete_set(@member, at: @to - 1.day)
@@ -126,7 +133,7 @@ class Game::SeatRaceTest < ActiveSupport::TestCase
     complete_set(@other, at: @to - 2.days)
     complete_set(third, at: @to - 4.days)
     complete_set(third, at: @to - 2.days)
-    lone = Accounts::Player.create!(steam_id: "76561197960700004", persona_name: "Lone")
+    lone = create_player(steam_id: "76561197960700004", persona_name: "Lone")
     seat_candidate(lone, "archives")
     complete_set(lone, at: @to - 5.days)
 

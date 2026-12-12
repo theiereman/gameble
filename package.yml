@@ -6,4 +6,5 @@ dependencies:
   - app/domains/accounts
   - app/domains/catalog
   - app/domains/game
+  - app/domains/market
   - app/domains/steam

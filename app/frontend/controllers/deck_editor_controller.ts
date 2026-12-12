@@ -1,311 +1,364 @@
 import { Controller } from "@hotwired/stimulus"
-import { csrfToken } from "../lib/booster_page"
-import type { Intent } from "../lib/screen"
-import { entriesFromIndex } from "../lib/deck_collection_index"
+import { DeckActions } from "../lib/deck_actions"
+import { refusalWords, writeDock, type Chosen } from "../lib/deck_dock"
 import {
-  activateFirst,
-  choose,
-  chooseGap,
-  collectionView,
-  countOf,
-  deckCoverage,
-  failed,
-  filterBy,
-  focusAfterRemoval,
-  move,
-  nextToSend,
-  noticeText,
-  refused,
-  removeSlot,
-  rename,
-  requestFor,
-  saved,
-  slotsView,
-  searchFor,
-  showMore,
-  sortBy,
-  start,
-  SLOT_COUNT,
-  type Availability,
-  type DeckState,
-  type DeckStrings,
-  type Entry,
+  cardData,
+  cardOf,
+  costOf,
+  placesOf,
+  pointsOver,
+  previewed,
+  refusal,
+  removed,
+  type Card,
+  type Formation,
+  type Rules,
 } from "../lib/deck_editor"
-import { sendChange } from "../lib/deck_editor_save"
-import { writeAttribute, writeHidden, writeText } from "../lib/dom_writes"
-import { t } from "../lib/i18n"
-import type DeckCollectionController from "./deck_collection_controller"
-import type { MoveIntent } from "./deck_collection_controller"
-import type DeckCoverageController from "./deck_coverage_controller"
-import type DeckNameController from "./deck_name_controller"
-import type DeckSlotsController from "./deck_slots_controller"
+import { entryName } from "../lib/deck_words"
+import { creditsFor, followCredits, keepsSelection } from "../lib/deck_filters"
+import { DeckSheet } from "../lib/deck_sheet"
+import { DeckSortable } from "../lib/deck_sortable"
+import {
+  writeAttribute,
+  writeData,
+  writeDisabled,
+  writeFlag,
+  writeHidden,
+  writeText,
+  writeValue,
+} from "../lib/dom_writes"
+import { rove, roveKey } from "../lib/deck_rover"
+import { t, type Vars } from "../lib/i18n"
+import { LeaveGuard } from "../lib/leave_guard"
 
-function entryFrom(element: HTMLElement): Entry {
-  const data = element.dataset
-  return {
-    ref: data.ref ?? "",
-    game: data.game ?? "",
-    title: data.title ?? "",
-    label: data.label ?? "",
-    availability: (data.availability ?? "available") as Availability,
-    percentiles: {},
-    trump: "",
-    movesText: data.movesText ?? "",
-    movesSentence: data.movesSentence ?? "",
-  }
-}
+type Strings = Record<string, string>
 
-function parsedIndex(element: HTMLElement | null): unknown {
-  try {
-    return JSON.parse(element?.textContent ?? "null")
-  } catch {
-    return null
-  }
-}
+// The chosen card: a place of the deck by its number from 0, or a card of the collection.
+type Selection = { place: number } | { entry: HTMLElement } | null
 
-export default class DeckEditorController extends Controller<HTMLElement> {
+export default class extends Controller<HTMLElement> {
   static targets = [
-    "index",
-    "slot",
-    "summaryName",
-    "count",
-    "countHidden",
+    "place",
+    "entry",
+    "queue",
+    "collectionList",
+    "name",
+    "title",
+    "placeField",
+    "save",
+    "over",
     "status",
-    "saveState",
-    "deleteArea",
-    "deleteForm",
     "deleteTitle",
+    "placeActions",
+    "entryActions",
+    "dock",
+    "credits",
   ]
-  static values = {
-    token: String,
-    name: String,
-    createUrl: String,
-    deckUrl: String,
-    strings: Object,
-    coverage: Array,
-    coverageRules: Object,
-  }
-  static outlets = ["deck-name", "deck-coverage", "deck-slots", "deck-collection"]
+  static values = { rules: Object, strings: Object, unsaved: Boolean }
 
-  declare readonly hasIndexTarget: boolean
-  declare readonly indexTarget: HTMLElement
-  declare readonly slotTargets: HTMLElement[]
-  declare readonly summaryNameTarget: HTMLElement
-  declare readonly countTarget: HTMLElement
-  declare readonly countHiddenTarget: HTMLElement
+  declare readonly placeTargets: HTMLElement[]
+  declare readonly entryTargets: HTMLElement[]
+  declare readonly queueTarget: HTMLElement
+  declare readonly nameTarget: HTMLInputElement
+  declare readonly titleTarget: HTMLElement
+  declare readonly placeFieldTargets: HTMLInputElement[]
+  declare readonly saveTarget: HTMLElement
+  declare readonly overTarget: HTMLElement
   declare readonly statusTarget: HTMLElement
-  declare readonly saveStateTarget: HTMLElement
-  declare readonly deleteAreaTarget: HTMLElement
-  declare readonly deleteFormTarget: HTMLFormElement
+  declare readonly hasDeleteTitleTarget: boolean
   declare readonly deleteTitleTarget: HTMLElement
-  declare readonly tokenValue: string
-  declare readonly nameValue: string
-  declare readonly createUrlValue: string
-  declare readonly deckUrlValue: string
-  declare readonly stringsValue: DeckStrings
-  declare readonly coverageValue: unknown
-  declare readonly coverageRulesValue: unknown
-  declare readonly hasDeckNameOutlet: boolean
-  declare readonly deckNameOutlet: DeckNameController
-  declare readonly hasDeckCoverageOutlet: boolean
-  declare readonly deckCoverageOutlet: DeckCoverageController
-  declare readonly hasDeckSlotsOutlet: boolean
-  declare readonly deckSlotsOutlet: DeckSlotsController
-  declare readonly hasDeckCollectionOutlet: boolean
-  declare readonly deckCollectionOutlet: DeckCollectionController
+  declare readonly placeActionsTarget: HTMLTemplateElement
+  declare readonly entryActionsTarget: HTMLTemplateElement
+  declare readonly dockTarget: HTMLElement
+  declare readonly creditsTarget: HTMLInputElement
+  declare readonly rulesValue: Rules
+  declare readonly stringsValue: Strings
+  declare readonly unsavedValue: boolean
 
-  private state?: DeckState
-  private announced = 0
-  private flushing = false
-  private hasSaved = false
-  private leaveTo: string | null = null
+  private formation: Formation = []
+  private loaded = ""
+  private readonly guard = new LeaveGuard(
+    () => this.unsavedValue || this.draft() !== this.loaded,
+    () => this.stringsValue.leaveUnsaved ?? "",
+  )
+  private selection: Selection = null
+  private readonly actions = new DeckActions()
+  private dragged: Card | null = null
+  private sheet: DeckSheet | null = null
+  private message = ""
+  private readonly faces = new Map<string, HTMLElement>()
+  private readonly sortable = new DeckSortable(this.element, {
+    lifted: (item) => this.lift(item),
+    dropped: () => this.offer(null),
+    drop: (item, place) => this.place(item, place),
+    remove: (index) => this.take(index),
+  })
 
   connect(): void {
-    this.state = start({
-      token: this.tokenValue,
-      url: this.deckUrlValue,
-      name: this.nameValue,
-      slots: this.slotTargets.map((slot) => slot.dataset.ref || null),
-      entries: entriesFromIndex(parsedIndex(this.hasIndexTarget ? this.indexTarget : null)),
-      slotted: this.slotTargets.filter((slot) => slot.dataset.ref).map(entryFrom),
-      coverage: this.coverageValue,
-      coverageRules: this.coverageRulesValue,
-    })
-    this.announced = 0
+    this.placeTargets.forEach((place) => this.learn(this.button(place)))
+    this.formation = this.placeTargets.map((place) => cardOf(this.button(place))).filter((card) => card.ref !== "")
+    this.loaded = this.draft()
+    this.sortable.connect(this.queueTarget)
+    this.sheet = new DeckSheet(this.element, this.rulesValue, this.stringsValue)
+    this.guard.connect()
     this.render()
+    this.sheet.intro()
   }
 
   disconnect(): void {
-    this.state = undefined
+    this.sortable.disconnect()
+    this.guard.disconnect()
   }
 
-  deckNameOutletConnected(): void {
+  collectionListTargetConnected(list: HTMLElement): void {
+    this.sortable.attach(list)
+  }
+
+  collectionListTargetDisconnected(list: HTMLElement): void {
+    this.sortable.detach(list)
+  }
+
+  entryTargetConnected(button: HTMLElement): void {
+    this.learn(button)
+    this.restyleEntry(button)
+    const first = this.entryTargets.find((entry) => !entry.hidden)
+    if (!this.entryTargets.some((entry) => entry.tabIndex === 0)) rove(this.entryTargets, first)
+  }
+
+  entryTargetDisconnected(button: HTMLElement): void {
+    const chosen = this.selection
+    if (chosen && "entry" in chosen && chosen.entry === button && !button.isConnected && this.element.isConnected)
+      this.select(null)
+  }
+
+  pick(event: Event): void {
+    if (this.sortable.consumeClick()) return
+    const button = event.currentTarget as HTMLElement
+    const index = this.indexOf(button)
+    const chosen = this.selection
+    if (index === -1) return this.pickEntry(button, chosen)
+    if (chosen && "entry" in chosen) return this.put(cardOf(chosen.entry), index)
+    const again = chosen && "place" in chosen && chosen.place === index
+    this.select(index < this.formation.length && !again ? { place: index } : null)
+  }
+
+  outside(event: Event): void {
+    const target = event.target as Node
+    const host = this.actions.host
+    if (!host || !target.isConnected) return
+    if (host.contains(target) || this.dockTarget.contains(target)) return
+    if (keepsSelection(target)) return
+    this.select(null)
+  }
+
+  clear(): void {
+    const host = this.actions.host
+    if (!host) return
+    const refocus = host.contains(document.activeElement) || this.dockTarget.contains(document.activeElement)
+    this.select(null)
+    if (refocus) host.querySelector<HTMLElement>(".deck-place, .deck-entry__button")?.focus()
+  }
+
+  remove(): void {
+    const index = this.chosenPlace()
+    if (index === null) return
+    this.take(index)
+    this.button(this.placeTargets[Math.min(index, this.formation.length)]!).focus()
+  }
+
+  add(): void {
+    const chosen = this.selection
+    if (!chosen || !("entry" in chosen)) return
+    this.put(cardOf(chosen.entry), this.formation.length)
+    chosen.entry.focus()
+  }
+
+  retitle(): void {
+    const name = this.nameTarget.value
+    writeText(this.titleTarget, name)
+    this.guard.changed()
+    if (this.hasDeleteTitleTarget)
+      writeText(this.deleteTitleTarget, t(this.stringsValue.deleteTitle ?? "", { deck: name }))
+  }
+
+  leave(): void {
+    this.guard.release()
+  }
+
+  entryKey(event: KeyboardEvent): void {
+    roveKey(event, this.entryTargets)
+  }
+
+  focusEntry(event: FocusEvent): void {
+    rove(this.entryTargets, event.currentTarget as HTMLElement)
+  }
+
+  private draft(): string {
+    return JSON.stringify([this.nameTarget.value.trim(), this.formation.map((card) => card.ref)])
+  }
+
+  private button(place: HTMLElement): HTMLElement {
+    return place.querySelector<HTMLElement>(".deck-place")!
+  }
+
+  private indexOf(button: HTMLElement): number {
+    return this.placeTargets.findIndex((place) => place.contains(button))
+  }
+
+  private learn(button: HTMLElement): void {
+    const ref = button.dataset.ref
+    const face = button.querySelector<HTMLElement>(".deck-face")
+    if (ref && face) this.faces.set(ref, face)
+  }
+
+  private chosenPlace(): number | null {
+    const chosen = this.selection
+    return chosen && "place" in chosen && chosen.place < this.formation.length ? chosen.place : null
+  }
+
+  private pickEntry(button: HTMLElement, chosen: Selection): void {
+    const place = this.chosenPlace()
+    if (place !== null) return this.put(cardOf(button), place)
+    this.select(chosen && "entry" in chosen && chosen.entry === button ? null : { entry: button })
+  }
+
+  // A card onto a place of the deck: it takes the place of the card there, or joins the deck from an empty place.
+  private put(card: Card, place: number): void {
+    const replacing = place < this.formation.length ? place : null
+    const refused = refusal(this.formation, card, this.rulesValue, replacing)
+    if (refused) return this.refuse(refused)
+    const old = replacing === null ? null : this.formation[replacing]!
+    this.formation = previewed(this.formation, card, this.rulesValue, replacing)!
+    this.selection = null
+    const total = costOf(this.formation)
+    this.say(old ? "replaces" : "joins", {
+      card: card.title,
+      old: old?.title ?? "",
+      total,
+      budget: this.rulesValue.budget,
+    })
+  }
+
+  private place(item: HTMLElement, place: number | null): void {
+    const button = item.matches(".deck-entry__button") ? item : item.querySelector<HTMLElement>(".deck-entry__button")
+    if (!button) return
+    this.learn(button)
+    this.put(cardOf(button), place ?? this.formation.length)
+  }
+
+  private refuse(code: NonNullable<ReturnType<typeof refusal>>): void {
+    this.message = refusalWords(code, this.stringsValue)
     this.render()
   }
 
-  deckCoverageOutletConnected(): void {
+  private take(index: number): void {
+    const card = this.formation[index]
+    if (!card) return
+    this.formation = removed(this.formation, index)
+    this.selection = null
+    this.say("leaves", { card: card.title, total: costOf(this.formation), budget: this.rulesValue.budget })
+  }
+
+  private lift(item: HTMLElement | null): void {
+    this.select(null)
+    const button = item?.querySelector<HTMLElement>(".deck-entry__button")
+    this.offer(button ? cardOf(button) : null)
+  }
+
+  private offer(card: Card | null): void {
+    this.dragged = card
     this.render()
   }
 
-  deckSlotsOutletConnected(): void {
+  private select(selection: Selection): void {
+    this.selection = selection
+    this.message = ""
     this.render()
   }
 
-  deckCollectionOutletConnected(): void {
+  private say(key: string, vars: Vars = {}): void {
+    this.message = t(this.stringsValue[key] ?? "", vars)
     this.render()
   }
 
-  choose({ detail: { ref } }: Intent<{ ref: string }>): void {
-    if (!this.state) return
-    this.apply(choose(this.state, ref))
-    this.flush()
-  }
-
-  removeSlot({ detail: { slot } }: Intent<{ slot: number }>): void {
-    if (!this.state) return
-    const next = removeSlot(this.state, slot)
-    if (next === this.state) return
-    const focus = focusAfterRemoval(next, slot)
-    this.apply(focus === null ? activateFirst(next) : next)
-    if (focus === null) this.collection()?.focusActive()
-    else this.slots()?.focusSlot(focus)
-    this.flush()
-  }
-
-  rename({ detail: { name } }: Intent<{ name: string }>): void {
-    if (!this.state) return
-    this.apply(rename(this.state, name))
-    this.flush()
-  }
-
-  chooseGap({ detail: { call } }: Intent<{ call: string }>): void {
-    if (!this.state) return
-    this.apply(chooseGap(this.state, call))
-  }
-
-  search({ detail: { query } }: Intent<{ query: string }>): void {
-    if (this.state) this.apply(searchFor(this.state, query))
-  }
-
-  more(): void {
-    if (this.state) this.apply(showMore(this.state))
-  }
-
-  sortBy({ detail: { sort } }: Intent<{ sort: string }>): void {
-    if (!this.state) return
-    this.apply(sortBy(this.state, sort))
-  }
-
-  filterBy({ detail: { trump } }: Intent<{ trump: string }>): void {
-    if (!this.state) return
-    this.apply(filterBy(this.state, trump))
-  }
-
-  move(event: Intent<MoveIntent>): void {
-    if (!this.state) return
-    const next = move(this.state, event.detail.key, event.detail.columns)
-    if (next === this.state) return
-    event.preventDefault()
-    this.apply(next)
-    this.collection()?.focusActive()
-  }
-
-  // "Save" leaves for the duels screen, once the changes still on their way have been saved.
-  finish(event: Event): void {
-    const link = (event.target as Element).closest("a")
-    if (!link || !this.state || (!this.flushing && this.state.pending.length === 0)) return
-    event.preventDefault()
-    this.leaveTo = link.href
-    void this.flush()
-  }
-
-  private async flush(): Promise<void> {
-    if (this.flushing) return
-    this.flushing = true
-    try {
-      for (let change = this.state && nextToSend(this.state); this.state && change; change = nextToSend(this.state)) {
-        const request = requestFor(this.state, change, this.createUrlValue)
-        if (!request) break
-        const result = await sendChange({ ...request, csrfToken: csrfToken() })
-        if (!this.state) return
-        if (result.kind === "failed") {
-          this.apply(failed(this.state))
-          break
-        }
-        const wasNew = this.state.token === null
-        if (result.kind === "saved") this.hasSaved = true
-        this.apply(
-          result.kind === "saved" ? saved(this.state, result.body) : refused(this.state, result.code, result.message),
-        )
-        if (wasNew && this.state.url) window.history.replaceState(window.history.state, "", this.state.url)
-      }
-    } finally {
-      this.flushing = false
-      if (this.leaveTo && this.state?.pending.length === 0) window.Turbo.visit(this.leaveTo)
-    }
-  }
-
-  private apply(next: DeckState): void {
-    if (next === this.state) return
-    this.state = next
-    this.render()
+  // The card the deck is being offered: dragged or chosen in the collection.
+  private candidate(): Card | null {
+    const chosen = this.selection
+    return this.dragged ?? (chosen && "entry" in chosen ? cardOf(chosen.entry) : null)
   }
 
   private render(): void {
-    const state = this.state
-    if (!state) return
+    const rules = this.rulesValue
+    const places = placesOf(this.formation, rules)
+    this.guard.changed()
+    this.placeTargets.forEach((place, index) => this.renderPlace(place, index, places[index] ?? null))
+    this.placeFieldTargets.forEach((field, index) => writeValue(field, places[index]?.ref ?? ""))
+    const candidate = this.candidate()
+    const replacing = this.chosenPlace()
+    const preview = candidate && previewed(this.formation, candidate, rules, replacing)
+    this.sheet?.show(places, preview ? placesOf(preview, rules) : null)
+    const over = costOf(places) > rules.budget
+    writeDisabled(this.saveTarget.querySelector("button"), over)
+    writeHidden(this.overTarget, !over)
+    writeText(
+      this.overTarget,
+      t(this.stringsValue.overBudget ?? "", { count: pointsOver(this.formation, rules), budget: rules.budget }),
+    )
+    writeText(this.statusTarget, this.message)
+    followCredits(this.creditsTarget, creditsFor(this.formation, rules, replacing))
+    this.renderSelection()
+    this.entryTargets.forEach((entry) => this.restyleEntry(entry))
+  }
+
+  private renderPlace(place: HTMLElement, index: number, card: Card | null): void {
+    const button = this.button(place)
+    const drawn = card?.ref ?? ""
+    if ((button.dataset.face ?? button.dataset.ref ?? "") !== drawn) {
+      const face = this.faces.get(drawn)
+      button.querySelector(".deck-place__face")!.replaceChildren(...(face ? [face.cloneNode(true)] : []))
+      button.dataset.face = drawn
+    }
+    if ((button.dataset.ref ?? "") !== drawn) Object.assign(button.dataset, cardData(card))
+    writeData(place, "filled", card ? "" : null)
     const strings = this.stringsValue
-    const count = countOf(state)
-    this.deckName()?.render({ name: state.name, refusal: state.nameRefusal })
-    const coverage = deckCoverage(state)
-    if (coverage) this.coverage()?.render(coverage)
-    this.slots()?.render(slotsView(state, strings))
-    this.collection()?.render(collectionView(state), strings)
-    writeText(this.summaryNameTarget, state.name)
-    writeText(this.countTarget, `${count} / ${SLOT_COUNT}`)
-    writeText(this.countHiddenTarget, t(strings.countHidden, { count }))
-    writeText(this.deleteTitleTarget, t(strings.deleteTitle, { deck: state.savedName }))
-    this.renderSaveState(state, strings)
-    writeHidden(this.deleteAreaTarget, state.url === null)
-    if (state.url) writeAttribute(this.deleteFormTarget, "action", state.url)
-    this.announce(state)
+    const empty = index < this.rulesValue.required ? strings.placeEmptyRequired : strings.placeEmptyOptional
+    const label = card ? t(strings.placeFilled ?? "", { card: card.title, cost: card.cost }) : (empty ?? "")
+    writeAttribute(button, "aria-label", label)
+    writeAttribute(button, "aria-pressed", String(this.chosenPlace() === index))
   }
 
-  private renderSaveState(state: DeckState, strings: DeckStrings): void {
-    const saveState =
-      state.notice?.kind === "save_failed"
-        ? "failed"
-        : state.pending.length > 0
-          ? "saving"
-          : this.hasSaved
-            ? "saved"
-            : ""
-    const label = { failed: strings.saveStateFailed, saving: strings.saveStateSaving, saved: strings.saveStateSaved }
-    writeAttribute(this.saveStateTarget, "data-state", saveState)
-    writeText(this.saveStateTarget, saveState ? label[saveState] : "")
+  private renderSelection(): void {
+    const chosen = this.selection
+    const place = this.chosenPlace()
+    const host =
+      place !== null ? this.placeTargets[place]! : chosen && "entry" in chosen ? chosen.entry.closest("li") : null
+    const template = place !== null ? this.placeActionsTarget : this.entryActionsTarget
+    this.actions.show(host, template, place !== null ? "place" : "entry")
+    writeDock(this.dockTarget, this.formation, this.dockChoice(), this.rulesValue, this.stringsValue)
+    if (chosen && "entry" in chosen && host) {
+      const add = host.querySelector(".deck-actions button")
+      if (add) writeFlag(add, "aria-disabled", refusal(this.formation, cardOf(chosen.entry), this.rulesValue) !== null)
+    }
   }
 
-  private announce(state: DeckState): void {
-    if (state.noticeCount === this.announced) return
-    this.announced = state.noticeCount
-    const message = noticeText(state, this.stringsValue)
-    this.statusTarget.textContent = ""
-    window.requestAnimationFrame(() => writeText(this.statusTarget, message))
+  private dockChoice(): Chosen {
+    const place = this.chosenPlace()
+    if (place !== null) return { place }
+    const chosen = this.selection
+    return chosen && "entry" in chosen ? { card: cardOf(chosen.entry) } : null
   }
 
-  private deckName(): DeckNameController | null {
-    return this.hasDeckNameOutlet ? this.deckNameOutlet : null
-  }
-
-  private coverage(): DeckCoverageController | null {
-    return this.hasDeckCoverageOutlet ? this.deckCoverageOutlet : null
-  }
-
-  private slots(): DeckSlotsController | null {
-    return this.hasDeckSlotsOutlet ? this.deckSlotsOutlet : null
-  }
-
-  private collection(): DeckCollectionController | null {
-    return this.hasDeckCollectionOutlet ? this.deckCollectionOutlet : null
+  private restyleEntry(button: HTMLElement): void {
+    const strings = this.stringsValue
+    const card = cardOf(button)
+    const replacing = this.chosenPlace()
+    const code = refusal(this.formation, card, this.rulesValue, replacing)
+    const entry = button.closest("li")!
+    writeData(entry, "refusal", code)
+    writeText(entry.querySelector(".deck-entry__stamp"), refusalWords(code, strings))
+    const name = entryName(strings, card, button.dataset.season ?? "", this.formation, this.rulesValue, replacing)
+    writeAttribute(button, "aria-label", name)
+    const chosen = this.selection
+    writeAttribute(button, "aria-pressed", String(chosen !== null && "entry" in chosen && chosen.entry === button))
   }
 }

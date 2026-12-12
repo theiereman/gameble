@@ -6,7 +6,7 @@ module Game
     end
 
     def self.call(player, card_id:, card_season_id:, now: Time.current)
-      return [] unless Visibility.open_to_friends?(player)
+      return [] unless ProfileAccess.open_to_friends?(player)
 
       friends = FriendsPresence.call(player, now:).reject { it.state == :private }
       return [] if friends.empty?
@@ -25,7 +25,7 @@ module Game
     end
 
     def self.asked_friend_ids(player, friend_ids, card_id, now)
-      requesting = TradeItem.where(side: "request", card_season_id: Catalog::CardSeason.where(card_id:).select(:id)).select(:trade_id)
+      requesting = TradeItem.where(side: "request", card_season_id: Catalog::CardSeasonFacts.call.where(card_id:).reselect(:id)).select(:trade_id)
       Trade.in_progress.where(proposer_id: player.id, recipient_id: friend_ids).where(Trade.arel_table[:expires_at].gt(now))
         .where(id: requesting).where.not(id: TradeItem.where(side: "offer").select(:trade_id)).pluck(:recipient_id).to_set
     end

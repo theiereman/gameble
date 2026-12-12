@@ -37,8 +37,10 @@ sheet and haptics.
   cookie into its web views, and reloads its tabs.
 - **Push notifications.** Devices are stored in `accounts_push_devices`.
   `PushNotices` turns trade offers, counter-offers, accepted trades and friend
-  requests into notifications through `action_push_native`. Signing out
-  forgets the device the session registered.
+  requests into notifications through `action_push_native`. Signing out, or
+  opening a session over another, forgets the device the session registered,
+  and a ban drops the player's devices. A device the app has not confirmed for
+  the lifetime of a session is no longer notified; the app confirms it daily.
 
 ## Server configuration
 

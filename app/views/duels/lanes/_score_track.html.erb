@@ -1,0 +1,10 @@
+<%# locals: (lead:, trail:, targets:) %>
+<div class="lanes-score__track" aria-hidden="true">
+  <span class="lanes-score__half lanes-score__half--theirs">
+    <% LanesBoard::SCORE_SEGMENTS.times do |index| %><%= tag.span class: class_names("lanes-score__segment", "is-lit": index < trail), data: ({ duel_lanes_target: "trail" } if targets) %><% end %>
+  </span>
+  <span class="lanes-score__centre"></span>
+  <span class="lanes-score__half lanes-score__half--mine">
+    <% LanesBoard::SCORE_SEGMENTS.times do |index| %><%= tag.span class: class_names("lanes-score__segment", "is-lit": index < lead), data: ({ duel_lanes_target: "lead" } if targets) %><% end %>
+  </span>
+</div>

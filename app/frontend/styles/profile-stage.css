@@ -55,6 +55,7 @@
   width: var(--fan-width);
   margin-inline: -6cqi;
   container-type: inline-size;
+  perspective: 1000px;
   transform-origin: 50% 100%;
   rotate: var(--fan-rotate);
   translate: 0 var(--fan-drop);
@@ -70,9 +71,58 @@
   display: block;
   width: 100cqi;
   height: calc(1.5 * 100cqi);
+}
+
+/* The flip button turns every card over, one after the other, to the back
+   its owner wears. */
+.profile-stage__slot > .card-link,
+.profile-stage__back {
+  rotate: y 0deg;
+  backface-visibility: hidden;
   transition:
     scale 160ms ease-out,
-    filter 160ms ease-out;
+    filter 160ms ease-out,
+    rotate 420ms var(--ease-out) var(--fan-delay);
+}
+
+.profile-stage__back {
+  position: absolute;
+  inset: 0;
+  rotate: y -180deg;
+  pointer-events: none;
+}
+
+.profile-stage__back-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+.profile-stage[data-flipped] .profile-stage__slot > .card-link {
+  rotate: y 180deg;
+}
+
+.profile-stage[data-flipped] .profile-stage__back {
+  rotate: y 0deg;
+}
+
+.profile-stage[data-flipped] .profile-stage__slot {
+  pointer-events: none;
+}
+
+/* Firefox drops a turn under perspective from the compositor near 90°, replaying stale frames. */
+@supports (-moz-appearance: none) {
+  .profile-stage__slot {
+    perspective: none;
+  }
+}
+
+.profile-stage__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
 }
 
 /* Hovered, a card rises in place and stays behind its neighbours; keyboard
@@ -151,7 +201,8 @@
   order: 3;
 }
 
-.profile-stage__slot--1 > .card-link {
+.profile-stage__slot--1 > .card-link,
+.profile-stage__slot--1 > .profile-stage__back {
   animation: card-idle-float 14s ease-in-out 700ms infinite;
 }
 
@@ -287,6 +338,7 @@
 @media (prefers-reduced-motion: reduce) {
   html:not([data-motion="full"]) .profile-stage__slot,
   html:not([data-motion="full"]) .profile-stage__slot > .card-link,
+  html:not([data-motion="full"]) .profile-stage__back,
   html:not([data-motion="full"]) .profile-stage__slot--1 > .card-link {
     transition: none;
     animation: none;
@@ -295,6 +347,7 @@
 
 html[data-motion="reduced"] .profile-stage__slot,
 html[data-motion="reduced"] .profile-stage__slot > .card-link,
+html[data-motion="reduced"] .profile-stage__back,
 html[data-motion="reduced"] .profile-stage__slot--1 > .card-link {
   transition: none;
   animation: none;

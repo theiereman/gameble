@@ -2,7 +2,7 @@ module Accounts
   class Announcement < ApplicationRecord
     self.table_name = "accounts_announcements"
 
-    MESSAGE_LENGTH = 280
+    MESSAGE_LENGTH = TextLimits::ANNOUNCEMENT_MESSAGE
 
     has_secure_token :token, length: 24
 

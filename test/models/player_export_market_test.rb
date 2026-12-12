@@ -5,6 +5,9 @@ require_relative "../support/market_listings"
 require_relative "../support/market_auctions"
 require_relative "../support/market_bidding"
 require_relative "../support/market_orders"
+require_relative "../../app/domains/accounts/test/support/player_records"
+require_relative "../../app/domains/game/test/support/capacity_slots"
+require_relative "../../app/domains/market/test/support/market_archive"
 
 class PlayerExportMarketTest < ActiveSupport::TestCase
   include Holdings
@@ -13,6 +16,9 @@ class PlayerExportMarketTest < ActiveSupport::TestCase
   include MarketListings
   include MarketOrders
   include MarketSettings
+  include PlayerRecords
+  include CapacitySlots
+  include MarketArchive
 
   setup do
     @seller = accounts_players(:player)
@@ -62,7 +68,7 @@ class PlayerExportMarketTest < ActiveSupport::TestCase
   end
 
   test "an account that never used the market exports a zero wallet and empty lists" do
-    stranger = Accounts::Player.create!(steam_id: "76561197960287999", persona_name: "Nobody")
+    stranger = create_player(steam_id: "76561197960287999", persona_name: "Nobody")
 
     hash = export(stranger)
 
@@ -77,9 +83,8 @@ class PlayerExportMarketTest < ActiveSupport::TestCase
     order.update_columns(status: "served", seller_id: @seller.id, served_card_season_id: @card.id, served_at: Time.utc(2026, 11, 9, 8), average_after_sale: 300)
     fund!(@seller, 1_000)
     open = order!(@seller, rare, 900, expires_at: Time.utc(2026, 11, 17))
-    Game::Market::ArchiveWithdrawal.create!(player_id: @seller.id, card_season_id: rare.id, settings_id: Game::Market::CurrentSettings.call.id,
-      purchase_token: SecureRandom.base58(24), price: 100, created_at: Time.utc(2026, 11, 8))
-    Game::CapacitySlot.create!(player_id: @seller.id, kind: "deck", bought: 1)
+    withdrawal!(@seller, rare, settings_id: Game::Market::CurrentSettings.call.id, price: 100, created_at: Time.utc(2026, 11, 8))
+    own_slots(@seller, kind: "deck", bought: 1)
 
     hash = export(@seller)
 

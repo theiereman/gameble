@@ -2,6 +2,8 @@ require "application_system_test_case"
 require_relative "../support/catalog_seeds"
 require_relative "../support/game_packs"
 require_relative "../support/steam_sign_in"
+require_relative "../../app/domains/game/test/support/holdings"
+require_relative "../../app/domains/catalog/test/support/catalog_sets"
 
 # A card's detail on a phone, the sub-view of a grid: its heading takes the
 # focus as it opens, ◀ ▶ step through the grid replacing the URL, and
@@ -10,8 +12,9 @@ require_relative "../support/steam_sign_in"
 # across its pages and the way back keeps its filters.
 class CardDetailTest < ApplicationSystemTestCase
   include CatalogSeeds
-  include GamePacks
   include SteamSignIn
+  include Holdings
+  include CatalogSets
 
   PHONE = [ 390, 844 ].freeze
 
@@ -20,13 +23,12 @@ class CardDetailTest < ApplicationSystemTestCase
   end
 
   def members(season, key)
-    set = Catalog::Set.find_by!(season_id: season.id, key:)
-    Catalog::SetMembership.where(set_id: set.id).order(:position, :id).pluck(:card_season_id)
+    set_members(season, key)
   end
 
-  def slug(id) = Catalog::CardSeason.find(id).card.slug
+  def slug(id) = Catalog::CardFacts.call.find(Catalog::CardSeasonFacts.call.find(id).card_id).slug
 
-  def title(id) = Catalog::CardSeason.find(id).card.texts.find_by!(locale: "en").title
+  def title(id) = Catalog::CardTextFacts.call.find_by!(card_id: Catalog::CardSeasonFacts.call.find(id).card_id, locale: "en").title
 
   def in_set_path(id, season) = "/en/cards/#{slug(id)}/seasons/#{season.number}?set_key=horror&set_kind=theme"
 
@@ -48,11 +50,23 @@ class CardDetailTest < ApplicationSystemTestCase
   end
 
 
+  def assert_art_loader_only_while_drawing
+    art = ".card-detail .card__art"
+    assert_selector "#{art}[data-art=failed] .card__missing", text: "IMAGE UNAVAILABLE"
+    assert_no_selector "#{art} .card__loader"
+
+    page.execute_script("delete document.querySelector(#{art.to_json}).dataset.art")
+    assert_selector "#{art} .card__loader", text: "LOADING"
+
+    page.execute_script("document.querySelector(#{art.to_json}).dataset.art = 'drawn'")
+    assert_no_selector "#{art} .card__loader"
+  end
+
   test "on a phone: ▶ steps through the theme's grid replacing the URL; ◀ Grille and Back return to the grid, the focus on the card last shown" do
     season = publish_sets_draft
     player = accounts_players(:player)
     ids = members(season, "horror")
-    ids.first(6).each { Game::Holding.create!(player_id: player.id, card_season_id: it, quantity: 1) }
+    ids.first(6).each { hold(player, it) }
     sign_in(player)
     page.driver.browser.manage.window.resize_to(*PHONE)
     grid_path = library_set_path(locale: :en, kind: "theme", key: "horror", state: %w[all])
@@ -69,6 +83,7 @@ class CardDetailTest < ApplicationSystemTestCase
     assert_selector ".top-bar__phone-back", text: "GRID"
     assert_selector ".top-bar__start > a.top-bar__bridge[href='/en'] .top-bar__back-g"
     assert_equal [ [ "Repost", true ], [ "Add to showcase", false ], [ "Share", false ], [ "See on Steam (new tab)", false ] ], action_buttons
+    assert_art_loader_only_while_drawing
 
     find(".card-detail__nav--next").click
     assert_selector ".card-detail__position", text: "· 5 / 16 ·"
@@ -139,20 +154,5 @@ class CardDetailTest < ApplicationSystemTestCase
 
     assert_selector ".card-detail__position", text: "· 3 / 16 ·"
     assert_focused ".card-detail__nav--next"
-  end
-
-  test "the art loader shows while the art is drawing and leaves once it is drawn or missing" do
-    season = publish_sets_draft
-    visit in_set_path(members(season, "horror").first, season)
-    art = ".card-detail .card__art"
-
-    assert_selector "#{art}[data-art=failed] .card__missing", text: "IMAGE UNAVAILABLE"
-    assert_no_selector "#{art} .card__loader"
-
-    page.execute_script("delete document.querySelector(#{art.to_json}).dataset.art")
-    assert_selector "#{art} .card__loader", text: "LOADING"
-
-    page.execute_script("document.querySelector(#{art.to_json}).dataset.art = 'drawn'")
-    assert_no_selector "#{art} .card__loader"
   end
 end

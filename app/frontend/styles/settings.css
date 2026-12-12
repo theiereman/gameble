@@ -36,10 +36,6 @@
 
 .settings__title {
   margin: 0;
-  color: var(--color-accent);
-  font: var(--font-kicker);
-  letter-spacing: var(--tracking-kicker);
-  text-transform: uppercase;
 }
 
 .settings__list {
@@ -277,29 +273,6 @@
   .delete-dialog__actions {
     flex-direction: column;
   }
-}
-
-.settings-name {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.settings-name__input {
-  min-width: 0;
-  min-height: var(--space-touch-min);
-  margin: 0;
-  padding: 0 var(--space-3);
-  border: var(--space-unit) solid var(--color-line);
-  border-radius: 0;
-  background: var(--color-input);
-  color: var(--color-text-bright);
-  font: var(--font-body);
-}
-
-.settings-name__input:focus-visible {
-  border-color: var(--color-accent);
-  outline: 2px solid var(--color-accent);
 }
 
 .settings__version {

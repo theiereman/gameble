@@ -32,6 +32,8 @@ export const nextCapsuleWaiting = (state: BoosterState): boolean =>
 
 export const canisterDocks = (state: BoosterState): number => state.docks + (nextCapsuleWaiting(state) ? 1 : 0)
 
+export const celebratesAlone = (state: BoosterState): boolean => state.answer === null && state.celebration !== null
+
 export function layoutAsked(state: BoosterState, layout: Layout): BoosterState {
   return state.pendingLayout === layout ? state : { ...state, pendingLayout: layout }
 }

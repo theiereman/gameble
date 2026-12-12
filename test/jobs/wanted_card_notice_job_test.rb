@@ -3,26 +3,30 @@ require_relative "../support/game_sets"
 require_relative "../support/holdings"
 require_relative "../support/market"
 require_relative "../support/singleton_stub"
+require_relative "../../app/domains/market/test/support/market_archive"
+require_relative "../../app/domains/market/test/support/market_wallets"
 
 class WantedCardNoticeJobTest < ActiveJob::TestCase
   include GameSets
   include Holdings
   include MarketSettings
   include SingletonStub
+  include MarketArchive
+  include MarketWallets
 
   setup do
     @seller = accounts_players(:player)
     @wanting = accounts_players(:moderator)
-    @card = catalog_card_seasons(:common_card_one)
+    @card = catalog_card_seasons(:rare_card_one)
     @settings = open_market!
-    Game::Market::Ledger.post(Game::Market::Mint.credit(player_id: @seller.id, amount: 1_000, settings_id: @settings.id))
+    mint!(@seller, 1_000, settings: @settings)
     hold(@seller, @card.id, 2)
     insert_set([ @card.id, *unheld_cards(2) ], { complete: 3 }, key: "roguelike", params: { "theme" => "roguelike" })
-    perform_enqueued_jobs(only: Game::Market::RefreshWantedJob) { Game::AddGoal.new.call(player: @wanting, kind: "theme", key: "roguelike").value! }
+    performing_wanted_refreshes { Game::AddGoal.new.call(player: @wanting, kind: "theme", key: "roguelike").value! }
     @phone = Accounts::RegisterPushDevice.new.call(player: @wanting, platform: "apple", token: "wanting-phone", locale: "en").value!
   end
 
-  def list = Game::Market::ListCard.new.call(player: @seller, card_season_id: @card.id, starting_price: @settings.minimum_price_common,
+  def list = Game::Market::ListCard.new.call(player: @seller, card_season_id: @card.id, starting_price: @settings.minimum_price_rare,
     duration_hours: 24, settings_token: @settings.token).value!
 
   def pushes = enqueued_jobs.select { it[:job] == ApplicationPushNotificationJob }
@@ -43,7 +47,7 @@ class WantedCardNoticeJobTest < ActiveJob::TestCase
   end
 
   test "the listings of a Confier validation each enqueue the wanted notice" do
-    lines = [ { card_season_id: @card.id, copies: 2, choice: "auction", starting_price: @settings.minimum_price_common, duration_hours: 24 } ]
+    lines = [ { card_season_id: @card.id, copies: 2, choice: "auction", starting_price: @settings.minimum_price_rare, duration_hours: 24 } ]
 
     applied = Game::Market::ApplyWantedChoices.new.call(player: @seller, lines:, settings_token: @settings.token).value!
 

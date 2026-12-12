@@ -1,20 +1,28 @@
 require "test_helper"
+require_relative "../support/decks"
 require_relative "../support/steam_sign_in"
 require_relative "../support/game_sets"
 require_relative "../support/custom_sets"
 require_relative "../support/market"
 require_relative "../support/market_auctions"
 require_relative "../support/counting_rate_limit"
+require_relative "../../app/domains/catalog/test/support/catalog_sets"
+require_relative "../../app/domains/game/test/support/capacity_slots"
+require_relative "../../app/domains/market/test/support/market_wallets"
 
-# The slot purchase confirmation and the purchase: the next goal, custom set or deck slot at its price; bought, the goal
-# control redraws with the goal, or the custom set editor or the new deck's editor opens.
+# The slot purchase confirmation and the purchase: the next goal, custom set, deck or sale slot at its price; bought, the goal
+# control redraws with the goal, or the custom set editor, the new deck's editor or the sale form opens.
 class SlotPurchasesControllerTest < ActionDispatch::IntegrationTest
+  include Decks
   include CountingRateLimit
   include CustomSets
   include GameSets
   include MarketAuctions
   include MarketSettings
   include SteamSignIn
+  include CatalogSets
+  include CapacitySlots
+  include MarketWallets
 
   STREAM = { "Accept" => "text/vnd.turbo-stream.html, text/html" }.freeze
 
@@ -41,13 +49,13 @@ class SlotPurchasesControllerTest < ActionDispatch::IntegrationTest
 
   def frame = Nokogiri::HTML5.fragment(css_select("turbo-stream[action=update][target=slot-purchase] template").sole.inner_html)
 
-  def bought(kind) = Game::CapacitySlot.where(player_id: @player.id, kind:).pick(:bought)
+  def bought(kind) = bought_slots(@player, kind)
 
   test "a visitor is refused the confirmation and the purchase" do
     confirmation(**aim)
     assert_redirected_to home_path(locale: :fr)
 
-    assert_no_difference(-> { Game::CapacitySlot.count }) { buy(capacity: "decks", slot: 4) }
+    assert_no_difference(-> { capacity_slot_count }) { buy(capacity: "decks", slot: 4) }
   end
 
   test "the goal confirmation draws the slot's title, the free count, the price, the balance after and the aim" do
@@ -72,7 +80,7 @@ class SlotPurchasesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "English titles name the slot with its ordinal and article" do
-    Game::CapacitySlot.create!(player_id: @player.id, kind: "custom_set", bought: 2)
+    own_slots(@player, kind: :custom_set, bought: 2)
     sign_in(@player)
 
     confirmation(capacity: "custom-sets", slot: 8, locale: :en)
@@ -104,7 +112,7 @@ class SlotPurchasesControllerTest < ActionDispatch::IntegrationTest
     confirmation(capacity: "decks", slot: 5)
     assert_response :not_found
 
-    assert_no_difference(-> { Game::CapacitySlot.count }) { buy(capacity: "decks", slot: 5) }
+    assert_no_difference(-> { capacity_slot_count }) { buy(capacity: "decks", slot: 5) }
     assert_response :not_found
   end
 
@@ -128,7 +136,7 @@ class SlotPurchasesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "a slot bought meanwhile is drawn closed, with the line that says so" do
-    Game::CapacitySlot.create!(player_id: @player.id, kind: "deck", bought: 1)
+    own_slots(@player, kind: :deck, bought: 1)
     sign_in(@player)
 
     confirmation(capacity: "decks", slot: 4)
@@ -136,7 +144,7 @@ class SlotPurchasesControllerTest < ActionDispatch::IntegrationTest
     assert_select ".purchase-confirmation__refusal", "Cet emplacement est déjà acheté."
     assert_select ".purchase-confirmation form", 0
 
-    assert_no_difference(-> { Game::Market::LedgerEntry.count }) { buy(capacity: "decks", slot: 4) }
+    assert_no_difference(-> { ledger_entry_count }) { buy(capacity: "decks", slot: 4) }
     assert_response :unprocessable_content
     assert_equal "Cet emplacement est déjà acheté.", frame.at_css(".purchase-confirmation__refusal").text
   end
@@ -145,7 +153,7 @@ class SlotPurchasesControllerTest < ActionDispatch::IntegrationTest
     sign_in(@player)
     newer = open_market!(first_opened_at: 1.day.ago, slot_price_deck_4: 900)
 
-    assert_no_difference(-> { Game::CapacitySlot.count }) { buy(capacity: "decks", slot: 4, locale: :en) }
+    assert_no_difference(-> { capacity_slot_count }) { buy(capacity: "decks", slot: 4, locale: :en) }
 
     assert_response :unprocessable_content
     assert_includes frame.at_css(".purchase-confirmation__refusal").text, "The amounts changed while you were choosing."
@@ -185,22 +193,135 @@ class SlotPurchasesControllerTest < ActionDispatch::IntegrationTest
     5.times { create_custom_set(@player, name: "Set #{it}") }
     sign_in(@player)
 
-    assert_no_difference(-> { Game::CustomSet.count }) { buy(capacity: "custom-sets") }
+    assert_no_difference(-> { custom_set_count }) { buy(capacity: "custom-sets") }
 
     assert_redirected_to "/fr/library"
     follow_redirect!
     assert_select "dialog#custom-set-editor[open] input#custom-set-name[autofocus]"
   end
 
-  test "a deck slot bought opens the new deck's editor with its name field focused" do
-    3.times { |index| Game::CreateDeck.new.call(player: @player, name: "Deck #{index}").value! }
+  test "a deck slot bought opens the editor on a new deck" do
+    3.times { |index| new_deck(@player, name: "Deck #{index}") }
     sign_in(@player)
 
     assert_no_difference(-> { Game::Deck.count }) { buy(capacity: "decks", slot: 4) }
 
     assert_redirected_to "/fr/duels/decks/new"
     follow_redirect!
-    assert_select "input#deck-name[autofocus]"
+    assert_select "#deck-editor form.deck-save[action='/fr/duels/decks']"
+  end
+
+  test "the sale slot confirmation draws its title, the free count, the price and the copy to come back to, in both languages" do
+    sign_in(@player)
+
+    confirmation(capacity: "sales", slot: 6, ref: "blue-depths:1")
+
+    assert_response :success
+    assert_select "turbo-frame#slot-purchase[target=_top] h2#slot-purchase-title" do
+      assert_select "span[aria-hidden=true]", "UN 6E EMPLACEMENT DE VENTE\u202F?"
+      assert_select "span.visually-hidden", "Un sixième emplacement de vente\u202F?"
+    end
+    assert_select ".purchase-confirmation__lead",
+      "Les 5 premières ventes ouvertes en même temps sont gratuites. Un emplacement de plus, gardé pour toujours, puis votre mise en vente revient."
+    assert_select ".purchase-confirmation__price", /500/
+    assert_select ".purchase-confirmation__fact", text: /Solde après\s+500/
+    assert_select "form[action='/fr/slots/sales/6'] input[name=settings_token][value=?]", @settings.token
+    assert_select "form[action='/fr/slots/sales/6'] input[name=ref][value='blue-depths:1']"
+    assert_select "button[type=submit]", "ACHETER · 500"
+
+    confirmation(capacity: "sales", slot: 6, locale: :en)
+
+    assert_select "#slot-purchase-title span[aria-hidden=true]", "A 6TH SALE SLOT?"
+    assert_select "#slot-purchase-title .visually-hidden", "A sixth sale slot?"
+    assert_select ".purchase-confirmation__lead", "The first 5 sales open at once are free. One more slot, kept for good, then your sale form comes back."
+    assert_select "form[action='/en/slots/sales/6'] input[name=ref]", 0
+  end
+
+  test "a sale slot outside the priced ones or beyond the next one is not found" do
+    sign_in(@player)
+
+    [ 5, 7, 11 ].each do |slot|
+      confirmation(capacity: "sales", slot:)
+      assert_response :not_found
+    end
+
+    assert_no_difference(-> { capacity_slot_count }) { buy(capacity: "sales", slot: 7) }
+    assert_response :not_found
+  end
+
+  test "a visitor is refused the sale slot's confirmation and its purchase" do
+    confirmation(capacity: "sales", slot: 6, ref: "blue-depths:1")
+    assert_redirected_to home_path(locale: :fr)
+
+    assert_no_difference([ -> { capacity_slot_count }, -> { ledger_entry_count } ]) { buy(capacity: "sales", slot: 6, ref: "blue-depths:1") }
+    assert_equal 5, Game::Capacity.limit(@player, :sale)
+  end
+
+  test "a sale slot bought returns to the sale form with the copy chosen carried, its PiCoins gone and the limit raised" do
+    sign_in(@player)
+
+    buy(capacity: "sales", slot: 6, ref: "blue-depths:1")
+
+    assert_redirected_to new_market_sale_path(locale: :fr, ref: "blue-depths:1")
+    assert_response :see_other
+    assert_equal [ 1, 6 ], [ bought("sale"), Game::Capacity.limit(@player, :sale) ]
+    assert_equal 500, Game::Market::Balance.call(@player).available
+  end
+
+  test "a sale slot bought from a card's sale form returns to that card's form with the copy chosen" do
+    sign_in(@player)
+
+    confirmation(capacity: "sales", slot: 6, ref: "blue-depths:1", card: "blue-depths")
+    assert_select "form[action='/fr/slots/sales/6'] input[name=card][value='blue-depths']"
+    assert_select "form[action='/fr/slots/sales/6'] input[name=ref][value='blue-depths:1']"
+
+    buy(capacity: "sales", slot: 6, ref: "blue-depths:1", card: "blue-depths")
+
+    assert_redirected_to new_market_card_sale_path(locale: :fr, slug: "blue-depths", ref: "blue-depths:1")
+    assert_response :see_other
+    assert_equal 6, Game::Capacity.limit(@player, :sale)
+  end
+
+  test "a sale slot bought with a card nobody knows returns to the general sale form" do
+    sign_in(@player)
+
+    buy(capacity: "sales", slot: 6, ref: "blue-depths:1", card: "no-such-card")
+
+    assert_redirected_to new_market_sale_path(locale: :fr, ref: "blue-depths:1")
+  end
+
+  test "a sale slot bought with no copy chosen returns to the bare sale form" do
+    sign_in(@player)
+
+    buy(capacity: "sales", slot: 6)
+
+    assert_redirected_to new_market_sale_path(locale: :fr)
+  end
+
+  test "a sale slot price changed after the confirmation was drawn is refused, nothing bought, and the new price drawn with the copy kept" do
+    sign_in(@player)
+    confirmation(capacity: "sales", slot: 6, locale: :en, ref: "blue-depths:1")
+    drawn = css_select("input[name=settings_token]").sole["value"]
+    newer = open_market!(first_opened_at: 1.day.ago, slot_price_sale_6: 700)
+
+    assert_no_difference([ -> { capacity_slot_count }, -> { ledger_entry_count } ]) do
+      buy(capacity: "sales", slot: 6, locale: :en, settings_token: drawn, ref: "blue-depths:1")
+    end
+
+    assert_response :unprocessable_content
+    assert_includes frame.at_css(".purchase-confirmation__refusal").text, "The amounts changed while you were choosing."
+    assert_equal newer.token, frame.at_css("input[name=settings_token]")["value"]
+    assert_equal "blue-depths:1", frame.at_css("input[name=ref]")["value"]
+    assert_equal "BUY · 700", frame.at_css("button[type=submit]").text.strip
+    assert_equal 5, Game::Capacity.limit(@player, :sale)
+  end
+
+  test "a throttled sale slot purchase returns to its confirmation with the copy kept" do
+    sign_in(@player)
+
+    with_counting_rate_limit(SlotPurchasesController) { 11.times { buy(capacity: "sales", slot: 6, settings_token: "bad", ref: "blue-depths:1") } }
+
+    assert_redirected_to new_slot_purchase_path(locale: :fr, capacity: "sales", slot: 6, ref: "blue-depths:1")
   end
 
   test "the eleventh post of a minute is throttled" do

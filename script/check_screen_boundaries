@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+
+# config/screen_boundaries.txt lists the files that still read the page chrome, one path per line.
+tests='(\.test\.ts|^app/frontend/test/[^:]*):'
+allowed=$(sed 's/$/:/' config/screen_boundaries.txt)
+
+chrome=$(grep -rnIE "(querySelector(All)?|closest|getElementById|matches)\(.*(top-bar|tab-bar|packs-chip)|(CHIP|SELECTOR)[A-Z_]* = .*(top-bar|tab-bar|packs-chip)" app/frontend/controllers app/frontend/lib \
+  | grep -vE "$tests" | grep -vFf <(echo "$allowed") || true)
+storage=$(grep -rnIE "localStorage|sessionStorage" app/frontend | grep -vE "$tests|^app/frontend/lib/storage\.ts:" || true)
+
+if [ -n "$chrome" ]; then
+  echo "A screen reads the page chrome; talk to it through the gameble:* events instead:"
+  echo "$chrome"
+fi
+
+if [ -n "$storage" ]; then
+  echo "Browser storage touched outside app/frontend/lib/storage.ts:"
+  echo "$storage"
+fi
+
+[ -z "$chrome$storage" ]

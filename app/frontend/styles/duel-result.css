@@ -1,4 +1,4 @@
-/* ---- The finished duel: the verdict, the score with one pip per round, the capsule, the rounds as cards. ---- */
+/* ---- The finished alpha duel: the verdict, the score with one pip per round, the rounds as cards. ---- */
 
 .duel-result {
   display: flex;
@@ -123,9 +123,4 @@
 
 .duel-rounds__mark {
   color: var(--color-muted);
-}
-
-.duel-forfeit {
-  display: flex;
-  justify-content: center;
 }

@@ -1,17 +1,23 @@
 require "test_helper"
 require_relative "../support/active_titles"
 require_relative "../support/steam_sign_in"
+require_relative "../../app/domains/catalog/test/support/catalog_sets"
+require_relative "../../app/domains/game/test/support/player_states"
+require_relative "../../app/domains/game/test/support/set_tiers"
 
 class ProfileTitlesControllerTest < ActionDispatch::IntegrationTest
   include ActiveTitles
   include SteamSignIn
+  include CatalogSets
+  include PlayerStates
+  include SetTiers
 
   setup do
     @player = accounts_players(:player)
     wear_post(@player)
   end
 
-  def stored = Game::PlayerState.where(player_id: @player.id).pick(:title_display)
+  def stored = title_display_of(@player)
 
   test "a visitor is sent to sign in" do
     patch personalization_title_path(locale: :en), params: { title: "none" }

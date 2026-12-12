@@ -1,0 +1,1096 @@
+<section id="deck-editor" class="deck-editor page page--wide" aria-labelledby="deck-editor-heading" data-controller="deck-editor" data-action="keydown.esc-&gt;deck-editor#clear click@document-&gt;deck-editor#outside" data-deck-editor-rules-value="{&quot;budget&quot;:85,&quot;places&quot;:12,&quot;required&quot;:8,&quot;turnBudget&quot;:20}" data-deck-editor-strings-value="{&quot;deleteTitle&quot;:&quot;Delete the deck \&quot;%{deck}\&quot;?&quot;,&quot;overBudget&quot;:{&quot;one&quot;:&quot;Over budget: 1 point to remove to get back to %{budget}.&quot;,&quot;other&quot;:&quot;Over budget: %{count} points to remove to get back to %{budget}.&quot;},&quot;placeFilled&quot;:&quot;%{card}, cost %{cost}&quot;,&quot;placeEmptyRequired&quot;:&quot;Empty place, to complete&quot;,&quot;placeEmptyOptional&quot;:&quot;Empty place, optional&quot;,&quot;dockCard&quot;:&quot;%{card} · cost %{cost} · %{outcome}&quot;,&quot;dockTotal&quot;:&quot;cost %{total} of %{budget}&quot;,&quot;entry&quot;:&quot;%{card}, %{season}, cost %{cost}&quot;,&quot;replaceNamed&quot;:&quot;Replace %{old} with %{card}, cost %{total} of %{budget}&quot;,&quot;tooExpensive&quot;:&quot;Too expensive&quot;,&quot;gameInDeck&quot;:&quot;Already in the deck&quot;,&quot;full&quot;:&quot;The deck is full.&quot;,&quot;replaces&quot;:&quot;%{card} replaces %{old}, cost %{total} of %{budget}&quot;,&quot;joins&quot;:&quot;%{card} joins the deck, cost %{total} of %{budget}&quot;,&quot;leaves&quot;:&quot;%{card} leaves the deck, cost %{total} of %{budget}&quot;,&quot;cards&quot;:{&quot;zero&quot;:&quot;%{count} cards · %{required} to %{places}&quot;,&quot;one&quot;:&quot;%{count} card · %{required} to %{places}&quot;,&quot;other&quot;:&quot;%{count} cards · %{required} to %{places}&quot;},&quot;turnOne&quot;:&quot;Turn 1 · budget %{budget}&quot;,&quot;turnPairs&quot;:{&quot;zero&quot;:&quot;no pair of %{all} can be placed together&quot;,&quot;one&quot;:&quot;%{count} pair of %{all} can be placed together&quot;,&quot;other&quot;:&quot;%{count} pairs of %{all} can be placed together&quot;},&quot;turnTrios&quot;:{&quot;zero&quot;:&quot;no trio&quot;,&quot;one&quot;:&quot;%{count} trio&quot;,&quot;other&quot;:&quot;%{count} trios&quot;},&quot;turnAlone&quot;:{&quot;zero&quot;:&quot;no card can only be placed alone&quot;,&quot;one&quot;:&quot;%{count} card can only be placed alone&quot;,&quot;other&quot;:&quot;%{count} cards can only be placed alone&quot;},&quot;leaveUnsaved&quot;:&quot;Leave without saving? Your changes will be lost.&quot;}" data-deck-editor-unsaved-value="false">
+  <h1 id="deck-editor-heading" class="visually-hidden">Deck</h1>
+  <form class="deck-save" data-action="submit-&gt;deck-editor#leave" action="/en/duels/decks/TOKEN" accept-charset="UTF-8" method="post"><input type="hidden" name="_method" value="patch">
+  <label for="deck-name" class="visually-hidden">Deck name</label>
+  <input type="text" name="name" id="deck-name" value="Vieux" class="deck-save__name" autocomplete="off" spellcheck="false" placeholder="Deck name" aria-describedby="deck-save-refusal" data-deck-editor-target="name" data-action="input-&gt;deck-editor#retitle">
+    <input type="hidden" name="places[]" value="board-2-0:2" data-deck-editor-target="placeField">
+    <input type="hidden" name="places[]" value="board-2-1:2" data-deck-editor-target="placeField">
+    <input type="hidden" name="places[]" value="board-2-2:2" data-deck-editor-target="placeField">
+    <input type="hidden" name="places[]" value="board-2-3:2" data-deck-editor-target="placeField">
+    <input type="hidden" name="places[]" value="board-2-4:2" data-deck-editor-target="placeField">
+    <input type="hidden" name="places[]" value="board-2-5:2" data-deck-editor-target="placeField">
+    <input type="hidden" name="places[]" value="board-2-6:2" data-deck-editor-target="placeField">
+    <input type="hidden" name="places[]" value="board-2-7:2" data-deck-editor-target="placeField">
+    <input type="hidden" name="places[]" data-deck-editor-target="placeField">
+    <input type="hidden" name="places[]" data-deck-editor-target="placeField">
+    <input type="hidden" name="places[]" data-deck-editor-target="placeField">
+    <input type="hidden" name="places[]" data-deck-editor-target="placeField">
+  <div class="deck-save__actions">
+    <span data-deck-editor-target="save"><button type="submit" class="button button--primary" aria-describedby="deck-save-over deck-save-refusal">Save</button>
+</span>
+      <button type="button" class="button button--danger" aria-haspopup="dialog" data-controller="dialog-opener" data-action="dialog-opener#open" data-dialog-opener-dialog-value="delete-deck">Delete the deck</button>
+
+  </div>
+  <p id="deck-save-over" class="deck-editor__refusal" data-deck-editor-target="over" hidden="">Too expensive for the budget of 85.</p>
+  <p id="deck-save-refusal" class="deck-editor__refusal" role="alert"></p>
+</form>
+  <div class="deck-editor__hero">
+    <section class="panel deck-sheet" aria-labelledby="deck-sheet-heading">
+  <h2 id="deck-sheet-heading" class="deck-editor__label kicker">Deck sheet</h2>
+  <div class="deck-editor__name">
+    <p class="deck-sheet__name" data-deck-editor-target="title">Vieux</p>
+    <p class="deck-editor__tag" hidden="">Made by the game</p>
+  </div>
+  <section class="deck-spread" aria-labelledby="deck-spread-heading">
+  <h3 id="deck-spread-heading" class="deck-editor__label kicker">Spread</h3>
+  <div class="deck-spread__charts" aria-hidden="true">
+      <figure class="deck-hist" data-spread="attack" hidden="">
+        <figcaption class="deck-hist__caption">Attack</figcaption>
+        <div class="deck-hist__bins">
+            <span class="deck-hist__bin" hidden="">
+              <span class="deck-hist__cells"><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span></span>
+              <span class="deck-hist__label">1</span>
+            </span>
+            <span class="deck-hist__bin" hidden="">
+              <span class="deck-hist__cells"><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span></span>
+              <span class="deck-hist__label">2</span>
+            </span>
+            <span class="deck-hist__bin" hidden="">
+              <span class="deck-hist__cells"><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span></span>
+              <span class="deck-hist__label">3</span>
+            </span>
+            <span class="deck-hist__bin" hidden="">
+              <span class="deck-hist__cells"><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span></span>
+              <span class="deck-hist__label">4</span>
+            </span>
+            <span class="deck-hist__bin" hidden="">
+              <span class="deck-hist__cells"><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span></span>
+              <span class="deck-hist__label">5</span>
+            </span>
+            <span class="deck-hist__bin" hidden="">
+              <span class="deck-hist__cells"><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span></span>
+              <span class="deck-hist__label">6</span>
+            </span>
+            <span class="deck-hist__bin" hidden="">
+              <span class="deck-hist__cells"><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span></span>
+              <span class="deck-hist__label">7</span>
+            </span>
+            <span class="deck-hist__bin" hidden="">
+              <span class="deck-hist__cells"><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span></span>
+              <span class="deck-hist__label">8</span>
+            </span>
+            <span class="deck-hist__bin" hidden="">
+              <span class="deck-hist__cells"><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span></span>
+              <span class="deck-hist__label">9</span>
+            </span>
+            <span class="deck-hist__bin" hidden="">
+              <span class="deck-hist__cells"><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span></span>
+              <span class="deck-hist__label">10</span>
+            </span>
+        </div>
+      </figure>
+      <figure class="deck-hist" data-spread="defence" hidden="">
+        <figcaption class="deck-hist__caption">Defence</figcaption>
+        <div class="deck-hist__bins">
+            <span class="deck-hist__bin" hidden="">
+              <span class="deck-hist__cells"><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span></span>
+              <span class="deck-hist__label">2</span>
+            </span>
+            <span class="deck-hist__bin" hidden="">
+              <span class="deck-hist__cells"><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span></span>
+              <span class="deck-hist__label">4</span>
+            </span>
+            <span class="deck-hist__bin" hidden="">
+              <span class="deck-hist__cells"><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span></span>
+              <span class="deck-hist__label">6</span>
+            </span>
+            <span class="deck-hist__bin" hidden="">
+              <span class="deck-hist__cells"><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span></span>
+              <span class="deck-hist__label">8</span>
+            </span>
+            <span class="deck-hist__bin" hidden="">
+              <span class="deck-hist__cells"><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span></span>
+              <span class="deck-hist__label">10</span>
+            </span>
+        </div>
+      </figure>
+      <figure class="deck-hist" data-spread="cost" hidden="">
+        <figcaption class="deck-hist__caption">Cost</figcaption>
+        <div class="deck-hist__bins">
+            <span class="deck-hist__bin" hidden="">
+              <span class="deck-hist__cells"><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span></span>
+              <span class="deck-hist__label">2</span>
+            </span>
+            <span class="deck-hist__bin" hidden="">
+              <span class="deck-hist__cells"><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span></span>
+              <span class="deck-hist__label">3</span>
+            </span>
+            <span class="deck-hist__bin" hidden="">
+              <span class="deck-hist__cells"><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span></span>
+              <span class="deck-hist__label">4</span>
+            </span>
+            <span class="deck-hist__bin" hidden="">
+              <span class="deck-hist__cells"><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span></span>
+              <span class="deck-hist__label">5</span>
+            </span>
+            <span class="deck-hist__bin" hidden="">
+              <span class="deck-hist__cells"><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span></span>
+              <span class="deck-hist__label">6</span>
+            </span>
+            <span class="deck-hist__bin" hidden="">
+              <span class="deck-hist__cells"><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span></span>
+              <span class="deck-hist__label">7</span>
+            </span>
+            <span class="deck-hist__bin" hidden="">
+              <span class="deck-hist__cells"><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span></span>
+              <span class="deck-hist__label">8</span>
+            </span>
+            <span class="deck-hist__bin" hidden="">
+              <span class="deck-hist__cells"><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span></span>
+              <span class="deck-hist__label">9</span>
+            </span>
+            <span class="deck-hist__bin" hidden="">
+              <span class="deck-hist__cells"><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span></span>
+              <span class="deck-hist__label">10</span>
+            </span>
+            <span class="deck-hist__bin" hidden="">
+              <span class="deck-hist__cells"><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span></span>
+              <span class="deck-hist__label">11</span>
+            </span>
+            <span class="deck-hist__bin" hidden="">
+              <span class="deck-hist__cells"><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span></span>
+              <span class="deck-hist__label">12</span>
+            </span>
+            <span class="deck-hist__bin" hidden="">
+              <span class="deck-hist__cells"><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span></span>
+              <span class="deck-hist__label">13</span>
+            </span>
+            <span class="deck-hist__bin" hidden="">
+              <span class="deck-hist__cells"><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span></span>
+              <span class="deck-hist__label">14</span>
+            </span>
+            <span class="deck-hist__bin" hidden="">
+              <span class="deck-hist__cells"><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span></span>
+              <span class="deck-hist__label">15</span>
+            </span>
+            <span class="deck-hist__bin" hidden="">
+              <span class="deck-hist__cells"><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span><span class="deck-hist__cell"></span></span>
+              <span class="deck-hist__label">16</span>
+            </span>
+        </div>
+      </figure>
+  </div>
+</section>
+
+</section>
+
+    <section class="panel deck-formation" aria-labelledby="deck-formation-heading">
+  <div class="deck-formation__head">
+    <h2 id="deck-formation-heading" class="deck-editor__label kicker">The deck</h2>
+    <p class="deck-formation__count" data-sheet="count"></p>
+  </div>
+  <div class="deck-formation__budget">
+    <p class="deck-formation__credits" data-sheet="credits">Cost <b data-sheet="spent">72</b> / 85</p>
+    <progress class="deck-formation__bar" max="85" value="72" aria-hidden="true" data-sheet="bar"></progress>
+  </div>
+  <p class="deck-formation__status" role="status" data-deck-editor-target="status"></p>
+  <ol class="deck-places" aria-label="Places of the deck" data-deck-editor-target="queue">
+      <li class="deck-places__place" data-deck-editor-target="place" data-filled="" data-empty="required">
+  <button type="button" class="deck-place" aria-pressed="false" aria-label="Game 01, cost 9" data-ref="board-2-0:2" data-game="board-2-0" data-cost="9" data-title="Game 01" data-attack="5" data-defence="3" data-rarity="common" data-action="click-&gt;deck-editor#pick">
+    <span class="deck-place__face"><span class="deck-face"><span class="card card--grid card--rarity-common">
+  <span class="card__body">
+    <span class="card__band">
+      <span class="card__title">Game 01</span>
+    </span>
+    <span class="card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/board-2-0.jpg" data-card-art-width-value="72" data-card-art-height-value="74" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112" data-card-art-fluid-value="true">
+      <canvas class="card__canvas" width="72" height="74" aria-hidden="true" data-card-art-target="canvas"></canvas>
+      <span class="card__missing">
+        <svg class="pixel-icon card__missing-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 8" width="20" height="16" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h10v1h-10zM0 1h1v1h-1zM9 1h1v1h-1zM0 2h1v1h-1zM6 2h2v1h-2zM9 2h1v1h-1zM0 3h1v1h-1zM6 3h2v1h-2zM9 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM9 4h1v1h-1zM0 5h1v1h-1zM3 5h3v1h-3zM7 5h1v1h-1zM9 5h1v1h-1zM0 6h1v1h-1zM2 6h8v1h-8zM0 7h10v1h-10z"></path></svg>
+        <span class="card__missing-text">Image unavailable</span>
+      </span>
+        <span class="card__duel">
+          <span class="card__duel-value card__duel-value--attack"><span class="card__duel-label">ATK</span> <span class="card__duel-number">5</span></span>
+            <span class="card__duel-value card__duel-value--defence"><span class="card__duel-label">DEF</span> <span class="card__duel-number">6</span></span>
+        </span>
+    </span>
+    <span class="card__line">
+      <span class="card__year">2000</span>
+    </span>
+    <span class="card__line card__line--rarity">
+      <svg class="pixel-icon card__rarity-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5 5" width="10" height="10" shape-rendering="crispEdges"><path fill="#dfe6ec" d="M1 0h3v1h-3zM0 1h1v1h-1z"></path><path fill="#8f98a0" d="M1 1h4v1h-4zM0 2h5v1h-5zM0 3h4v1h-4z"></path><path fill="#4d5866" d="M4 3h1v1h-1zM1 4h3v1h-3z"></path></svg>
+      <span class="card__rarity">Common</span>
+      <span class="card__number">#1</span>
+    </span>
+  </span>
+    <span class="card__cost"><span class="visually-hidden">Cost </span>9</span>
+    <span class="card__effects" aria-hidden="true">
+      <span class="card__reflection card__reflection--ceiling"></span>
+      <span class="card__reflection card__reflection--strips"></span>
+    </span>
+</span>
+</span>
+</span>
+</button></li>
+      <li class="deck-places__place" data-deck-editor-target="place" data-filled="" data-empty="required">
+  <button type="button" class="deck-place" aria-pressed="false" aria-label="Game 02, cost 9" data-ref="board-2-1:2" data-game="board-2-1" data-cost="9" data-title="Game 02" data-attack="5" data-defence="3" data-rarity="common" data-action="click-&gt;deck-editor#pick">
+    <span class="deck-place__face"><span class="deck-face"><span class="card card--grid card--rarity-common">
+  <span class="card__body">
+    <span class="card__band">
+      <span class="card__title">Game 02</span>
+    </span>
+    <span class="card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/board-2-1.jpg" data-card-art-width-value="72" data-card-art-height-value="74" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112" data-card-art-fluid-value="true">
+      <canvas class="card__canvas" width="72" height="74" aria-hidden="true" data-card-art-target="canvas"></canvas>
+      <span class="card__missing">
+        <svg class="pixel-icon card__missing-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 8" width="20" height="16" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h10v1h-10zM0 1h1v1h-1zM9 1h1v1h-1zM0 2h1v1h-1zM6 2h2v1h-2zM9 2h1v1h-1zM0 3h1v1h-1zM6 3h2v1h-2zM9 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM9 4h1v1h-1zM0 5h1v1h-1zM3 5h3v1h-3zM7 5h1v1h-1zM9 5h1v1h-1zM0 6h1v1h-1zM2 6h8v1h-8zM0 7h10v1h-10z"></path></svg>
+        <span class="card__missing-text">Image unavailable</span>
+      </span>
+        <span class="card__duel">
+          <span class="card__duel-value card__duel-value--attack"><span class="card__duel-label">ATK</span> <span class="card__duel-number">5</span></span>
+            <span class="card__duel-value card__duel-value--defence"><span class="card__duel-label">DEF</span> <span class="card__duel-number">6</span></span>
+        </span>
+    </span>
+    <span class="card__line">
+      <span class="card__year">2000</span>
+    </span>
+    <span class="card__line card__line--rarity">
+      <svg class="pixel-icon card__rarity-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5 5" width="10" height="10" shape-rendering="crispEdges"><path fill="#dfe6ec" d="M1 0h3v1h-3zM0 1h1v1h-1z"></path><path fill="#8f98a0" d="M1 1h4v1h-4zM0 2h5v1h-5zM0 3h4v1h-4z"></path><path fill="#4d5866" d="M4 3h1v1h-1zM1 4h3v1h-3z"></path></svg>
+      <span class="card__rarity">Common</span>
+      <span class="card__number">#2</span>
+    </span>
+  </span>
+    <span class="card__cost"><span class="visually-hidden">Cost </span>9</span>
+    <span class="card__effects" aria-hidden="true">
+      <span class="card__reflection card__reflection--ceiling"></span>
+      <span class="card__reflection card__reflection--strips"></span>
+    </span>
+</span>
+</span>
+</span>
+</button></li>
+      <li class="deck-places__place" data-deck-editor-target="place" data-filled="" data-empty="required">
+  <button type="button" class="deck-place" aria-pressed="false" aria-label="Game 03, cost 9" data-ref="board-2-2:2" data-game="board-2-2" data-cost="9" data-title="Game 03" data-attack="5" data-defence="3" data-rarity="common" data-action="click-&gt;deck-editor#pick">
+    <span class="deck-place__face"><span class="deck-face"><span class="card card--grid card--rarity-common">
+  <span class="card__body">
+    <span class="card__band">
+      <span class="card__title">Game 03</span>
+    </span>
+    <span class="card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/board-2-2.jpg" data-card-art-width-value="72" data-card-art-height-value="74" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112" data-card-art-fluid-value="true">
+      <canvas class="card__canvas" width="72" height="74" aria-hidden="true" data-card-art-target="canvas"></canvas>
+      <span class="card__missing">
+        <svg class="pixel-icon card__missing-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 8" width="20" height="16" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h10v1h-10zM0 1h1v1h-1zM9 1h1v1h-1zM0 2h1v1h-1zM6 2h2v1h-2zM9 2h1v1h-1zM0 3h1v1h-1zM6 3h2v1h-2zM9 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM9 4h1v1h-1zM0 5h1v1h-1zM3 5h3v1h-3zM7 5h1v1h-1zM9 5h1v1h-1zM0 6h1v1h-1zM2 6h8v1h-8zM0 7h10v1h-10z"></path></svg>
+        <span class="card__missing-text">Image unavailable</span>
+      </span>
+        <span class="card__duel">
+          <span class="card__duel-value card__duel-value--attack"><span class="card__duel-label">ATK</span> <span class="card__duel-number">5</span></span>
+            <span class="card__duel-value card__duel-value--defence"><span class="card__duel-label">DEF</span> <span class="card__duel-number">6</span></span>
+        </span>
+    </span>
+    <span class="card__line">
+      <span class="card__year">2000</span>
+    </span>
+    <span class="card__line card__line--rarity">
+      <svg class="pixel-icon card__rarity-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5 5" width="10" height="10" shape-rendering="crispEdges"><path fill="#dfe6ec" d="M1 0h3v1h-3zM0 1h1v1h-1z"></path><path fill="#8f98a0" d="M1 1h4v1h-4zM0 2h5v1h-5zM0 3h4v1h-4z"></path><path fill="#4d5866" d="M4 3h1v1h-1zM1 4h3v1h-3z"></path></svg>
+      <span class="card__rarity">Common</span>
+      <span class="card__number">#3</span>
+    </span>
+  </span>
+    <span class="card__cost"><span class="visually-hidden">Cost </span>9</span>
+    <span class="card__effects" aria-hidden="true">
+      <span class="card__reflection card__reflection--ceiling"></span>
+      <span class="card__reflection card__reflection--strips"></span>
+    </span>
+</span>
+</span>
+</span>
+</button></li>
+      <li class="deck-places__place" data-deck-editor-target="place" data-filled="" data-empty="required">
+  <button type="button" class="deck-place" aria-pressed="false" aria-label="Game 04, cost 9" data-ref="board-2-3:2" data-game="board-2-3" data-cost="9" data-title="Game 04" data-attack="5" data-defence="3" data-rarity="common" data-action="click-&gt;deck-editor#pick">
+    <span class="deck-place__face"><span class="deck-face"><span class="card card--grid card--rarity-common">
+  <span class="card__body">
+    <span class="card__band">
+      <span class="card__title">Game 04</span>
+    </span>
+    <span class="card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/board-2-3.jpg" data-card-art-width-value="72" data-card-art-height-value="74" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112" data-card-art-fluid-value="true">
+      <canvas class="card__canvas" width="72" height="74" aria-hidden="true" data-card-art-target="canvas"></canvas>
+      <span class="card__missing">
+        <svg class="pixel-icon card__missing-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 8" width="20" height="16" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h10v1h-10zM0 1h1v1h-1zM9 1h1v1h-1zM0 2h1v1h-1zM6 2h2v1h-2zM9 2h1v1h-1zM0 3h1v1h-1zM6 3h2v1h-2zM9 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM9 4h1v1h-1zM0 5h1v1h-1zM3 5h3v1h-3zM7 5h1v1h-1zM9 5h1v1h-1zM0 6h1v1h-1zM2 6h8v1h-8zM0 7h10v1h-10z"></path></svg>
+        <span class="card__missing-text">Image unavailable</span>
+      </span>
+        <span class="card__duel">
+          <span class="card__duel-value card__duel-value--attack"><span class="card__duel-label">ATK</span> <span class="card__duel-number">5</span></span>
+            <span class="card__duel-value card__duel-value--defence"><span class="card__duel-label">DEF</span> <span class="card__duel-number">6</span></span>
+        </span>
+    </span>
+    <span class="card__line">
+      <span class="card__year">2000</span>
+    </span>
+    <span class="card__line card__line--rarity">
+      <svg class="pixel-icon card__rarity-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5 5" width="10" height="10" shape-rendering="crispEdges"><path fill="#dfe6ec" d="M1 0h3v1h-3zM0 1h1v1h-1z"></path><path fill="#8f98a0" d="M1 1h4v1h-4zM0 2h5v1h-5zM0 3h4v1h-4z"></path><path fill="#4d5866" d="M4 3h1v1h-1zM1 4h3v1h-3z"></path></svg>
+      <span class="card__rarity">Common</span>
+      <span class="card__number">#4</span>
+    </span>
+  </span>
+    <span class="card__cost"><span class="visually-hidden">Cost </span>9</span>
+    <span class="card__effects" aria-hidden="true">
+      <span class="card__reflection card__reflection--ceiling"></span>
+      <span class="card__reflection card__reflection--strips"></span>
+    </span>
+</span>
+</span>
+</span>
+</button></li>
+      <li class="deck-places__place" data-deck-editor-target="place" data-filled="" data-empty="required">
+  <button type="button" class="deck-place" aria-pressed="false" aria-label="Game 05, cost 9" data-ref="board-2-4:2" data-game="board-2-4" data-cost="9" data-title="Game 05" data-attack="5" data-defence="3" data-rarity="common" data-action="click-&gt;deck-editor#pick">
+    <span class="deck-place__face"><span class="deck-face"><span class="card card--grid card--rarity-common">
+  <span class="card__body">
+    <span class="card__band">
+      <span class="card__title">Game 05</span>
+    </span>
+    <span class="card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/board-2-4.jpg" data-card-art-width-value="72" data-card-art-height-value="74" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112" data-card-art-fluid-value="true">
+      <canvas class="card__canvas" width="72" height="74" aria-hidden="true" data-card-art-target="canvas"></canvas>
+      <span class="card__missing">
+        <svg class="pixel-icon card__missing-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 8" width="20" height="16" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h10v1h-10zM0 1h1v1h-1zM9 1h1v1h-1zM0 2h1v1h-1zM6 2h2v1h-2zM9 2h1v1h-1zM0 3h1v1h-1zM6 3h2v1h-2zM9 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM9 4h1v1h-1zM0 5h1v1h-1zM3 5h3v1h-3zM7 5h1v1h-1zM9 5h1v1h-1zM0 6h1v1h-1zM2 6h8v1h-8zM0 7h10v1h-10z"></path></svg>
+        <span class="card__missing-text">Image unavailable</span>
+      </span>
+        <span class="card__duel">
+          <span class="card__duel-value card__duel-value--attack"><span class="card__duel-label">ATK</span> <span class="card__duel-number">5</span></span>
+            <span class="card__duel-value card__duel-value--defence"><span class="card__duel-label">DEF</span> <span class="card__duel-number">6</span></span>
+        </span>
+    </span>
+    <span class="card__line">
+      <span class="card__year">2000</span>
+    </span>
+    <span class="card__line card__line--rarity">
+      <svg class="pixel-icon card__rarity-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5 5" width="10" height="10" shape-rendering="crispEdges"><path fill="#dfe6ec" d="M1 0h3v1h-3zM0 1h1v1h-1z"></path><path fill="#8f98a0" d="M1 1h4v1h-4zM0 2h5v1h-5zM0 3h4v1h-4z"></path><path fill="#4d5866" d="M4 3h1v1h-1zM1 4h3v1h-3z"></path></svg>
+      <span class="card__rarity">Common</span>
+      <span class="card__number">#5</span>
+    </span>
+  </span>
+    <span class="card__cost"><span class="visually-hidden">Cost </span>9</span>
+    <span class="card__effects" aria-hidden="true">
+      <span class="card__reflection card__reflection--ceiling"></span>
+      <span class="card__reflection card__reflection--strips"></span>
+    </span>
+</span>
+</span>
+</span>
+</button></li>
+      <li class="deck-places__place" data-deck-editor-target="place" data-filled="" data-empty="required">
+  <button type="button" class="deck-place" aria-pressed="false" aria-label="Game 06, cost 9" data-ref="board-2-5:2" data-game="board-2-5" data-cost="9" data-title="Game 06" data-attack="5" data-defence="3" data-rarity="common" data-action="click-&gt;deck-editor#pick">
+    <span class="deck-place__face"><span class="deck-face"><span class="card card--grid card--rarity-common">
+  <span class="card__body">
+    <span class="card__band">
+      <span class="card__title">Game 06</span>
+    </span>
+    <span class="card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/board-2-5.jpg" data-card-art-width-value="72" data-card-art-height-value="74" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112" data-card-art-fluid-value="true">
+      <canvas class="card__canvas" width="72" height="74" aria-hidden="true" data-card-art-target="canvas"></canvas>
+      <span class="card__missing">
+        <svg class="pixel-icon card__missing-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 8" width="20" height="16" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h10v1h-10zM0 1h1v1h-1zM9 1h1v1h-1zM0 2h1v1h-1zM6 2h2v1h-2zM9 2h1v1h-1zM0 3h1v1h-1zM6 3h2v1h-2zM9 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM9 4h1v1h-1zM0 5h1v1h-1zM3 5h3v1h-3zM7 5h1v1h-1zM9 5h1v1h-1zM0 6h1v1h-1zM2 6h8v1h-8zM0 7h10v1h-10z"></path></svg>
+        <span class="card__missing-text">Image unavailable</span>
+      </span>
+        <span class="card__duel">
+          <span class="card__duel-value card__duel-value--attack"><span class="card__duel-label">ATK</span> <span class="card__duel-number">5</span></span>
+            <span class="card__duel-value card__duel-value--defence"><span class="card__duel-label">DEF</span> <span class="card__duel-number">6</span></span>
+        </span>
+    </span>
+    <span class="card__line">
+      <span class="card__year">2000</span>
+    </span>
+    <span class="card__line card__line--rarity">
+      <svg class="pixel-icon card__rarity-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5 5" width="10" height="10" shape-rendering="crispEdges"><path fill="#dfe6ec" d="M1 0h3v1h-3zM0 1h1v1h-1z"></path><path fill="#8f98a0" d="M1 1h4v1h-4zM0 2h5v1h-5zM0 3h4v1h-4z"></path><path fill="#4d5866" d="M4 3h1v1h-1zM1 4h3v1h-3z"></path></svg>
+      <span class="card__rarity">Common</span>
+      <span class="card__number">#6</span>
+    </span>
+  </span>
+    <span class="card__cost"><span class="visually-hidden">Cost </span>9</span>
+    <span class="card__effects" aria-hidden="true">
+      <span class="card__reflection card__reflection--ceiling"></span>
+      <span class="card__reflection card__reflection--strips"></span>
+    </span>
+</span>
+</span>
+</span>
+</button></li>
+      <li class="deck-places__place" data-deck-editor-target="place" data-filled="" data-empty="required">
+  <button type="button" class="deck-place" aria-pressed="false" aria-label="Game 07, cost 9" data-ref="board-2-6:2" data-game="board-2-6" data-cost="9" data-title="Game 07" data-attack="5" data-defence="3" data-rarity="common" data-action="click-&gt;deck-editor#pick">
+    <span class="deck-place__face"><span class="deck-face"><span class="card card--grid card--rarity-common">
+  <span class="card__body">
+    <span class="card__band">
+      <span class="card__title">Game 07</span>
+    </span>
+    <span class="card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/board-2-6.jpg" data-card-art-width-value="72" data-card-art-height-value="74" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112" data-card-art-fluid-value="true">
+      <canvas class="card__canvas" width="72" height="74" aria-hidden="true" data-card-art-target="canvas"></canvas>
+      <span class="card__missing">
+        <svg class="pixel-icon card__missing-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 8" width="20" height="16" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h10v1h-10zM0 1h1v1h-1zM9 1h1v1h-1zM0 2h1v1h-1zM6 2h2v1h-2zM9 2h1v1h-1zM0 3h1v1h-1zM6 3h2v1h-2zM9 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM9 4h1v1h-1zM0 5h1v1h-1zM3 5h3v1h-3zM7 5h1v1h-1zM9 5h1v1h-1zM0 6h1v1h-1zM2 6h8v1h-8zM0 7h10v1h-10z"></path></svg>
+        <span class="card__missing-text">Image unavailable</span>
+      </span>
+        <span class="card__duel">
+          <span class="card__duel-value card__duel-value--attack"><span class="card__duel-label">ATK</span> <span class="card__duel-number">5</span></span>
+            <span class="card__duel-value card__duel-value--defence"><span class="card__duel-label">DEF</span> <span class="card__duel-number">6</span></span>
+        </span>
+    </span>
+    <span class="card__line">
+      <span class="card__year">2000</span>
+    </span>
+    <span class="card__line card__line--rarity">
+      <svg class="pixel-icon card__rarity-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5 5" width="10" height="10" shape-rendering="crispEdges"><path fill="#dfe6ec" d="M1 0h3v1h-3zM0 1h1v1h-1z"></path><path fill="#8f98a0" d="M1 1h4v1h-4zM0 2h5v1h-5zM0 3h4v1h-4z"></path><path fill="#4d5866" d="M4 3h1v1h-1zM1 4h3v1h-3z"></path></svg>
+      <span class="card__rarity">Common</span>
+      <span class="card__number">#7</span>
+    </span>
+  </span>
+    <span class="card__cost"><span class="visually-hidden">Cost </span>9</span>
+    <span class="card__effects" aria-hidden="true">
+      <span class="card__reflection card__reflection--ceiling"></span>
+      <span class="card__reflection card__reflection--strips"></span>
+    </span>
+</span>
+</span>
+</span>
+</button></li>
+      <li class="deck-places__place" data-deck-editor-target="place" data-filled="" data-empty="required">
+  <button type="button" class="deck-place" aria-pressed="false" aria-label="Game 08, cost 9" data-ref="board-2-7:2" data-game="board-2-7" data-cost="9" data-title="Game 08" data-attack="5" data-defence="3" data-rarity="common" data-action="click-&gt;deck-editor#pick">
+    <span class="deck-place__face"><span class="deck-face"><span class="card card--grid card--rarity-common">
+  <span class="card__body">
+    <span class="card__band">
+      <span class="card__title">Game 08</span>
+    </span>
+    <span class="card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/board-2-7.jpg" data-card-art-width-value="72" data-card-art-height-value="74" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112" data-card-art-fluid-value="true">
+      <canvas class="card__canvas" width="72" height="74" aria-hidden="true" data-card-art-target="canvas"></canvas>
+      <span class="card__missing">
+        <svg class="pixel-icon card__missing-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 8" width="20" height="16" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h10v1h-10zM0 1h1v1h-1zM9 1h1v1h-1zM0 2h1v1h-1zM6 2h2v1h-2zM9 2h1v1h-1zM0 3h1v1h-1zM6 3h2v1h-2zM9 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM9 4h1v1h-1zM0 5h1v1h-1zM3 5h3v1h-3zM7 5h1v1h-1zM9 5h1v1h-1zM0 6h1v1h-1zM2 6h8v1h-8zM0 7h10v1h-10z"></path></svg>
+        <span class="card__missing-text">Image unavailable</span>
+      </span>
+        <span class="card__duel">
+          <span class="card__duel-value card__duel-value--attack"><span class="card__duel-label">ATK</span> <span class="card__duel-number">5</span></span>
+            <span class="card__duel-value card__duel-value--defence"><span class="card__duel-label">DEF</span> <span class="card__duel-number">6</span></span>
+        </span>
+    </span>
+    <span class="card__line">
+      <span class="card__year">2000</span>
+    </span>
+    <span class="card__line card__line--rarity">
+      <svg class="pixel-icon card__rarity-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5 5" width="10" height="10" shape-rendering="crispEdges"><path fill="#dfe6ec" d="M1 0h3v1h-3zM0 1h1v1h-1z"></path><path fill="#8f98a0" d="M1 1h4v1h-4zM0 2h5v1h-5zM0 3h4v1h-4z"></path><path fill="#4d5866" d="M4 3h1v1h-1zM1 4h3v1h-3z"></path></svg>
+      <span class="card__rarity">Common</span>
+      <span class="card__number">#8</span>
+    </span>
+  </span>
+    <span class="card__cost"><span class="visually-hidden">Cost </span>9</span>
+    <span class="card__effects" aria-hidden="true">
+      <span class="card__reflection card__reflection--ceiling"></span>
+      <span class="card__reflection card__reflection--strips"></span>
+    </span>
+</span>
+</span>
+</span>
+</button></li>
+      <li class="deck-places__place" data-deck-editor-target="place" data-empty="optional">
+  <button type="button" class="deck-place" aria-pressed="false" aria-label="Empty place, optional" data-ref="" data-game="" data-cost="" data-title="" data-attack="" data-defence="" data-rarity="" data-action="click-&gt;deck-editor#pick">
+    <span class="deck-place__face"></span>
+</button></li>
+      <li class="deck-places__place" data-deck-editor-target="place" data-empty="optional">
+  <button type="button" class="deck-place" aria-pressed="false" aria-label="Empty place, optional" data-ref="" data-game="" data-cost="" data-title="" data-attack="" data-defence="" data-rarity="" data-action="click-&gt;deck-editor#pick">
+    <span class="deck-place__face"></span>
+</button></li>
+      <li class="deck-places__place" data-deck-editor-target="place" data-empty="optional">
+  <button type="button" class="deck-place" aria-pressed="false" aria-label="Empty place, optional" data-ref="" data-game="" data-cost="" data-title="" data-attack="" data-defence="" data-rarity="" data-action="click-&gt;deck-editor#pick">
+    <span class="deck-place__face"></span>
+</button></li>
+      <li class="deck-places__place" data-deck-editor-target="place" data-empty="optional">
+  <button type="button" class="deck-place" aria-pressed="false" aria-label="Empty place, optional" data-ref="" data-game="" data-cost="" data-title="" data-attack="" data-defence="" data-rarity="" data-action="click-&gt;deck-editor#pick">
+    <span class="deck-place__face"></span>
+</button></li>
+  </ol>
+  <p class="deck-formation__turn" data-sheet="turn"></p>
+</section>
+
+  </div>
+  <section class="deck-collection" aria-labelledby="deck-collection-heading" data-controller="deck-filters">
+    <p class="deck-collection__drop" aria-hidden="true">Drop here to take it out of the deck</p>
+    <form class="filters deck-filters" data-controller="collection-filters" data-turbo-frame="collection-results" data-deck-filters-target="form" data-action="keydown.esc-&gt;deck-filters#keep:stop change-&gt;collection-filters#changed submit-&gt;collection-filters#submitted turbo:frame-load@document-&gt;collection-filters#resultsLoaded" role="search" id="deck-filters" autocomplete="off" action="/en/duels/decks/collection" accept-charset="UTF-8" method="get">
+  <input type="hidden" name="credits" value="13" data-deck-editor-target="credits">
+  <ul class="filter-row" aria-label="Filters">
+      <li>
+        <a href="#filters-rarity" aria-haspopup="dialog" aria-controls="filters-rarity" data-bottom-sheet-opens="filters-rarity" class="filter-chip filter-row__pastille">
+          <span class="filter-chip__text">
+            Rarity
+            <span class="filter-row__count" data-collection-filters-target="pastilleCount" data-groups="rarity" hidden=""><span class="visually-hidden">Active filters:</span> <span data-pastille-number="">0</span></span>
+          </span>
+</a>      </li>
+      <li>
+        <a href="#filters-stats" aria-haspopup="dialog" aria-controls="filters-stats" data-bottom-sheet-opens="filters-stats" class="filter-chip filter-row__pastille">
+          <span class="filter-chip__text">
+            Values
+            <span class="filter-row__count" data-collection-filters-target="pastilleCount" data-groups="stats" hidden=""><span class="visually-hidden">Active filters:</span> <span data-pastille-number="">0</span></span>
+          </span>
+</a>      </li>
+    <li data-collection-filters-target="group" data-group="fits">
+      <label class="filter-chip">
+        <input type="checkbox" name="fits" value="1" class="filter-chip__box">
+        <span class="filter-chip__text">Fits the budget</span>
+      </label>
+    </li>
+  </ul>
+  <dialog id="filters-rarity" class="modal bottom-sheet" aria-labelledby="filters-rarity-title" data-controller="bottom-sheet" data-action="click@document-&gt;bottom-sheet#openFrom click-&gt;bottom-sheet#closeOnScrim keydown-&gt;bottom-sheet#keydown pointermove-&gt;bottom-sheet#move pointerup-&gt;bottom-sheet#release pointercancel-&gt;bottom-sheet#cancelDrag">
+  <div class="panel panel--brackets modal__panel bottom-sheet__panel" data-bottom-sheet-target="panel">
+    <div class="bottom-sheet__grip" data-action="pointerdown-&gt;bottom-sheet#grab">
+      <span class="modal__handle" aria-hidden="true"></span>
+      <div class="modal__head">
+        <p id="filters-rarity-title" class="modal__title kicker">Rarity</p>
+        <button type="button" class="modal__close" aria-label="Close" data-bottom-sheet-target="close" data-action="bottom-sheet#close">
+          <svg class="pixel-icon modal__close-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 7" width="14" height="14" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM5 1h1v1h-1zM2 2h1v1h-1zM4 2h1v1h-1zM3 3h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM1 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM6 6h1v1h-1z"></path></svg>
+        </button>
+      </div>
+    </div>
+    <div class="bottom-sheet__body" data-bottom-sheet-target="body">
+    <div class="filter-sheet">
+      <fieldset class="filters__group" data-collection-filters-target="group" data-group="rarity">
+  <legend class="filters__legend kicker visually-hidden">Rarity</legend>
+    <label class="filter-chip">
+      <input type="checkbox" name="rarity[]" value="common" class="filter-chip__box">
+      <span class="filter-chip__text">Common</span>
+    </label>
+    <label class="filter-chip">
+      <input type="checkbox" name="rarity[]" value="uncommon" class="filter-chip__box">
+      <span class="filter-chip__text">Uncommon</span>
+    </label>
+    <label class="filter-chip">
+      <input type="checkbox" name="rarity[]" value="rare" class="filter-chip__box">
+      <span class="filter-chip__text">Rare</span>
+    </label>
+    <label class="filter-chip">
+      <input type="checkbox" name="rarity[]" value="epic" class="filter-chip__box">
+      <span class="filter-chip__text">Epic</span>
+    </label>
+    <label class="filter-chip">
+      <input type="checkbox" name="rarity[]" value="legendary" class="filter-chip__box">
+      <span class="filter-chip__text">Legendary</span>
+    </label>
+</fieldset>
+
+      <p class="filter-sheet__status" role="status" data-collection-filters-target="sheetStatus">11 cards shown.</p>
+    </div>
+</div>
+</div>
+</dialog>
+  <dialog id="filters-stats" class="modal bottom-sheet" aria-labelledby="filters-stats-title" data-controller="bottom-sheet" data-action="click@document-&gt;bottom-sheet#openFrom click-&gt;bottom-sheet#closeOnScrim keydown-&gt;bottom-sheet#keydown pointermove-&gt;bottom-sheet#move pointerup-&gt;bottom-sheet#release pointercancel-&gt;bottom-sheet#cancelDrag">
+  <div class="panel panel--brackets modal__panel bottom-sheet__panel" data-bottom-sheet-target="panel">
+    <div class="bottom-sheet__grip" data-action="pointerdown-&gt;bottom-sheet#grab">
+      <span class="modal__handle" aria-hidden="true"></span>
+      <div class="modal__head">
+        <p id="filters-stats-title" class="modal__title kicker">Attack, defence, cost</p>
+        <button type="button" class="modal__close" aria-label="Close" data-bottom-sheet-target="close" data-action="bottom-sheet#close">
+          <svg class="pixel-icon modal__close-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 7" width="14" height="14" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM5 1h1v1h-1zM2 2h1v1h-1zM4 2h1v1h-1zM3 3h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM1 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM6 6h1v1h-1z"></path></svg>
+        </button>
+      </div>
+    </div>
+    <div class="bottom-sheet__body" data-bottom-sheet-target="body">
+    <div class="filter-sheet">
+      <div class="filter-sheet" data-collection-filters-target="group" data-group="stats">
+          <fieldset class="filters__group range-slider" data-controller="range-slider" data-action="input-&gt;range-slider#moved change-&gt;range-slider#released">
+  <legend class="filters__legend kicker">Attack</legend>
+  <output class="range-slider__value" aria-hidden="true" data-range-slider-target="output">1 – 10</output>
+  <div class="range-slider__track" data-range-slider-target="track">
+      <input type="range" name="min_attack" value="1" min="1" max="10" step="1" class="range-slider__input range-slider__input--low" data-range-slider-target="low" aria-label="Attack, minimum">
+      <input type="range" name="max_attack" value="10" min="1" max="10" step="1" class="range-slider__input range-slider__input--high" data-range-slider-target="high" aria-label="Attack, maximum">
+  </div>
+</fieldset>
+
+          <fieldset class="filters__group range-slider" data-controller="range-slider" data-action="input-&gt;range-slider#moved change-&gt;range-slider#released">
+  <legend class="filters__legend kicker">Defence</legend>
+  <output class="range-slider__value" aria-hidden="true" data-range-slider-target="output">2 – 10</output>
+  <div class="range-slider__track" data-range-slider-target="track">
+      <input type="range" name="min_defence" value="2" min="2" max="10" step="2" class="range-slider__input range-slider__input--low" data-range-slider-target="low" aria-label="Defence, minimum">
+      <input type="range" name="max_defence" value="10" min="2" max="10" step="2" class="range-slider__input range-slider__input--high" data-range-slider-target="high" aria-label="Defence, maximum">
+  </div>
+</fieldset>
+
+          <fieldset class="filters__group range-slider" data-controller="range-slider" data-action="input-&gt;range-slider#moved change-&gt;range-slider#released">
+  <legend class="filters__legend kicker">Cost</legend>
+  <output class="range-slider__value" aria-hidden="true" data-range-slider-target="output">2 – 16</output>
+  <div class="range-slider__track" data-range-slider-target="track">
+      <input type="range" name="min_cost" value="2" min="2" max="16" step="1" class="range-slider__input range-slider__input--low" data-range-slider-target="low" aria-label="Cost, minimum">
+      <input type="range" name="max_cost" value="16" min="2" max="16" step="1" class="range-slider__input range-slider__input--high" data-range-slider-target="high" aria-label="Cost, maximum">
+  </div>
+</fieldset>
+
+      </div>
+      <p class="filter-sheet__status" role="status" data-collection-filters-target="sheetStatus">11 cards shown.</p>
+    </div>
+</div>
+</div>
+</dialog>
+  <button type="button" class="filters__clear" data-collection-filters-target="clear" data-action="deck-filters#clear" hidden="">Clear all</button>
+</form>
+    <turbo-frame class="deck-collection__page" data-controller="next-page" data-action="focusout-&gt;next-page#focusLeft" id="collection-results">
+  <p id="collection-results-status" class="visually-hidden" role="status">11 cards shown.</p>
+  <div class="deck-collection__head">
+    <h2 id="deck-collection-heading" class="deck-collection__heading kicker">All your cards · 11</h2>
+    <details class="sort" data-controller="sort-menu" data-action="click@window-&gt;sort-menu#closeOutside keydown.esc-&gt;sort-menu#close">
+  <summary class="sort__button">Sort <b class="sort__current">Attack, high first</b></summary>
+  <nav class="sort__menu" aria-label="Sort the collection">
+      <a class="sort__option" aria-current="true" href="/en/duels/decks/collection?dir=desc&amp;sort=attack">Attack, high first</a>
+      <a class="sort__option" href="/en/duels/decks/collection?dir=asc&amp;sort=attack">Attack, low first</a>
+      <a class="sort__option" href="/en/duels/decks/collection?dir=desc&amp;sort=defence">Defence, high first</a>
+      <a class="sort__option" href="/en/duels/decks/collection?dir=asc&amp;sort=defence">Defence, low first</a>
+      <a class="sort__option" href="/en/duels/decks/collection?dir=desc&amp;sort=cost">Cost, high first</a>
+      <a class="sort__option" href="/en/duels/decks/collection?dir=asc&amp;sort=cost">Cost, low first</a>
+  </nav>
+</details>
+
+
+    <input type="hidden" name="sort" value="attack" form="deck-filters">
+    <input type="hidden" name="dir" value="desc" form="deck-filters">
+  </div>
+  <ul id="deck-collection-entries" class="deck-collection__list" data-deck-editor-target="collectionList">
+    <li class="deck-entry">
+  <button type="button" class="deck-entry__button" tabindex="0" aria-pressed="false" aria-label="Game 10, S2, cost 16" data-deck-editor-target="entry" data-ref="board-2-9:2" data-season="S2" data-game="board-2-9" data-cost="16" data-title="Game 10" data-attack="10" data-defence="5" data-rarity="common" data-action="click-&gt;deck-editor#pick keydown-&gt;deck-editor#entryKey focusin-&gt;deck-editor#focusEntry">
+    <span class="deck-face"><span class="card card--grid card--rarity-common">
+  <span class="card__body">
+    <span class="card__band">
+      <span class="card__title">Game 10</span>
+    </span>
+    <span class="card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/board-2-9.jpg" data-card-art-width-value="72" data-card-art-height-value="74" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112" data-card-art-fluid-value="true">
+      <canvas class="card__canvas" width="72" height="74" aria-hidden="true" data-card-art-target="canvas"></canvas>
+      <span class="card__missing">
+        <svg class="pixel-icon card__missing-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 8" width="20" height="16" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h10v1h-10zM0 1h1v1h-1zM9 1h1v1h-1zM0 2h1v1h-1zM6 2h2v1h-2zM9 2h1v1h-1zM0 3h1v1h-1zM6 3h2v1h-2zM9 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM9 4h1v1h-1zM0 5h1v1h-1zM3 5h3v1h-3zM7 5h1v1h-1zM9 5h1v1h-1zM0 6h1v1h-1zM2 6h8v1h-8zM0 7h10v1h-10z"></path></svg>
+        <span class="card__missing-text">Image unavailable</span>
+      </span>
+        <span class="card__duel">
+          <span class="card__duel-value card__duel-value--attack"><span class="card__duel-label">ATK</span> <span class="card__duel-number">10</span></span>
+            <span class="card__duel-value card__duel-value--defence"><span class="card__duel-label">DEF</span> <span class="card__duel-number">10</span></span>
+        </span>
+    </span>
+    <span class="card__line">
+      <span class="card__year">2000</span>
+    </span>
+    <span class="card__line card__line--rarity">
+      <svg class="pixel-icon card__rarity-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5 5" width="10" height="10" shape-rendering="crispEdges"><path fill="#dfe6ec" d="M1 0h3v1h-3zM0 1h1v1h-1z"></path><path fill="#8f98a0" d="M1 1h4v1h-4zM0 2h5v1h-5zM0 3h4v1h-4z"></path><path fill="#4d5866" d="M4 3h1v1h-1zM1 4h3v1h-3z"></path></svg>
+      <span class="card__rarity">Common</span>
+      <span class="card__number">#10</span>
+    </span>
+  </span>
+    <span class="card__cost"><span class="visually-hidden">Cost </span>16</span>
+    <span class="card__effects" aria-hidden="true">
+      <span class="card__reflection card__reflection--ceiling"></span>
+      <span class="card__reflection card__reflection--strips"></span>
+    </span>
+</span>
+</span>
+
+</button>  <span class="deck-entry__stamp" aria-hidden="true"></span>
+</li>
+<li class="deck-entry">
+  <button type="button" class="deck-entry__button" tabindex="-1" aria-pressed="false" aria-label="Game 01, S2, cost 9" data-deck-editor-target="entry" data-ref="board-2-0:2" data-season="S2" data-game="board-2-0" data-cost="9" data-title="Game 01" data-attack="5" data-defence="3" data-rarity="common" data-action="click-&gt;deck-editor#pick keydown-&gt;deck-editor#entryKey focusin-&gt;deck-editor#focusEntry">
+    <span class="deck-face"><span class="card card--grid card--rarity-common">
+  <span class="card__body">
+    <span class="card__band">
+      <span class="card__title">Game 01</span>
+    </span>
+    <span class="card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/board-2-0.jpg" data-card-art-width-value="72" data-card-art-height-value="74" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112" data-card-art-fluid-value="true">
+      <canvas class="card__canvas" width="72" height="74" aria-hidden="true" data-card-art-target="canvas"></canvas>
+      <span class="card__missing">
+        <svg class="pixel-icon card__missing-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 8" width="20" height="16" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h10v1h-10zM0 1h1v1h-1zM9 1h1v1h-1zM0 2h1v1h-1zM6 2h2v1h-2zM9 2h1v1h-1zM0 3h1v1h-1zM6 3h2v1h-2zM9 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM9 4h1v1h-1zM0 5h1v1h-1zM3 5h3v1h-3zM7 5h1v1h-1zM9 5h1v1h-1zM0 6h1v1h-1zM2 6h8v1h-8zM0 7h10v1h-10z"></path></svg>
+        <span class="card__missing-text">Image unavailable</span>
+      </span>
+        <span class="card__duel">
+          <span class="card__duel-value card__duel-value--attack"><span class="card__duel-label">ATK</span> <span class="card__duel-number">5</span></span>
+            <span class="card__duel-value card__duel-value--defence"><span class="card__duel-label">DEF</span> <span class="card__duel-number">6</span></span>
+        </span>
+    </span>
+    <span class="card__line">
+      <span class="card__year">2000</span>
+    </span>
+    <span class="card__line card__line--rarity">
+      <svg class="pixel-icon card__rarity-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5 5" width="10" height="10" shape-rendering="crispEdges"><path fill="#dfe6ec" d="M1 0h3v1h-3zM0 1h1v1h-1z"></path><path fill="#8f98a0" d="M1 1h4v1h-4zM0 2h5v1h-5zM0 3h4v1h-4z"></path><path fill="#4d5866" d="M4 3h1v1h-1zM1 4h3v1h-3z"></path></svg>
+      <span class="card__rarity">Common</span>
+      <span class="card__number">#1</span>
+    </span>
+  </span>
+    <span class="card__cost"><span class="visually-hidden">Cost </span>9</span>
+    <span class="card__effects" aria-hidden="true">
+      <span class="card__reflection card__reflection--ceiling"></span>
+      <span class="card__reflection card__reflection--strips"></span>
+    </span>
+</span>
+</span>
+
+</button>  <span class="deck-entry__stamp" aria-hidden="true"></span>
+</li>
+<li class="deck-entry">
+  <button type="button" class="deck-entry__button" tabindex="-1" aria-pressed="false" aria-label="Game 02, S2, cost 9" data-deck-editor-target="entry" data-ref="board-2-1:2" data-season="S2" data-game="board-2-1" data-cost="9" data-title="Game 02" data-attack="5" data-defence="3" data-rarity="common" data-action="click-&gt;deck-editor#pick keydown-&gt;deck-editor#entryKey focusin-&gt;deck-editor#focusEntry">
+    <span class="deck-face"><span class="card card--grid card--rarity-common">
+  <span class="card__body">
+    <span class="card__band">
+      <span class="card__title">Game 02</span>
+    </span>
+    <span class="card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/board-2-1.jpg" data-card-art-width-value="72" data-card-art-height-value="74" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112" data-card-art-fluid-value="true">
+      <canvas class="card__canvas" width="72" height="74" aria-hidden="true" data-card-art-target="canvas"></canvas>
+      <span class="card__missing">
+        <svg class="pixel-icon card__missing-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 8" width="20" height="16" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h10v1h-10zM0 1h1v1h-1zM9 1h1v1h-1zM0 2h1v1h-1zM6 2h2v1h-2zM9 2h1v1h-1zM0 3h1v1h-1zM6 3h2v1h-2zM9 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM9 4h1v1h-1zM0 5h1v1h-1zM3 5h3v1h-3zM7 5h1v1h-1zM9 5h1v1h-1zM0 6h1v1h-1zM2 6h8v1h-8zM0 7h10v1h-10z"></path></svg>
+        <span class="card__missing-text">Image unavailable</span>
+      </span>
+        <span class="card__duel">
+          <span class="card__duel-value card__duel-value--attack"><span class="card__duel-label">ATK</span> <span class="card__duel-number">5</span></span>
+            <span class="card__duel-value card__duel-value--defence"><span class="card__duel-label">DEF</span> <span class="card__duel-number">6</span></span>
+        </span>
+    </span>
+    <span class="card__line">
+      <span class="card__year">2000</span>
+    </span>
+    <span class="card__line card__line--rarity">
+      <svg class="pixel-icon card__rarity-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5 5" width="10" height="10" shape-rendering="crispEdges"><path fill="#dfe6ec" d="M1 0h3v1h-3zM0 1h1v1h-1z"></path><path fill="#8f98a0" d="M1 1h4v1h-4zM0 2h5v1h-5zM0 3h4v1h-4z"></path><path fill="#4d5866" d="M4 3h1v1h-1zM1 4h3v1h-3z"></path></svg>
+      <span class="card__rarity">Common</span>
+      <span class="card__number">#2</span>
+    </span>
+  </span>
+    <span class="card__cost"><span class="visually-hidden">Cost </span>9</span>
+    <span class="card__effects" aria-hidden="true">
+      <span class="card__reflection card__reflection--ceiling"></span>
+      <span class="card__reflection card__reflection--strips"></span>
+    </span>
+</span>
+</span>
+
+</button>  <span class="deck-entry__stamp" aria-hidden="true"></span>
+</li>
+<li class="deck-entry">
+  <button type="button" class="deck-entry__button" tabindex="-1" aria-pressed="false" aria-label="Game 03, S2, cost 9" data-deck-editor-target="entry" data-ref="board-2-2:2" data-season="S2" data-game="board-2-2" data-cost="9" data-title="Game 03" data-attack="5" data-defence="3" data-rarity="common" data-action="click-&gt;deck-editor#pick keydown-&gt;deck-editor#entryKey focusin-&gt;deck-editor#focusEntry">
+    <span class="deck-face"><span class="card card--grid card--rarity-common">
+  <span class="card__body">
+    <span class="card__band">
+      <span class="card__title">Game 03</span>
+    </span>
+    <span class="card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/board-2-2.jpg" data-card-art-width-value="72" data-card-art-height-value="74" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112" data-card-art-fluid-value="true">
+      <canvas class="card__canvas" width="72" height="74" aria-hidden="true" data-card-art-target="canvas"></canvas>
+      <span class="card__missing">
+        <svg class="pixel-icon card__missing-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 8" width="20" height="16" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h10v1h-10zM0 1h1v1h-1zM9 1h1v1h-1zM0 2h1v1h-1zM6 2h2v1h-2zM9 2h1v1h-1zM0 3h1v1h-1zM6 3h2v1h-2zM9 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM9 4h1v1h-1zM0 5h1v1h-1zM3 5h3v1h-3zM7 5h1v1h-1zM9 5h1v1h-1zM0 6h1v1h-1zM2 6h8v1h-8zM0 7h10v1h-10z"></path></svg>
+        <span class="card__missing-text">Image unavailable</span>
+      </span>
+        <span class="card__duel">
+          <span class="card__duel-value card__duel-value--attack"><span class="card__duel-label">ATK</span> <span class="card__duel-number">5</span></span>
+            <span class="card__duel-value card__duel-value--defence"><span class="card__duel-label">DEF</span> <span class="card__duel-number">6</span></span>
+        </span>
+    </span>
+    <span class="card__line">
+      <span class="card__year">2000</span>
+    </span>
+    <span class="card__line card__line--rarity">
+      <svg class="pixel-icon card__rarity-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5 5" width="10" height="10" shape-rendering="crispEdges"><path fill="#dfe6ec" d="M1 0h3v1h-3zM0 1h1v1h-1z"></path><path fill="#8f98a0" d="M1 1h4v1h-4zM0 2h5v1h-5zM0 3h4v1h-4z"></path><path fill="#4d5866" d="M4 3h1v1h-1zM1 4h3v1h-3z"></path></svg>
+      <span class="card__rarity">Common</span>
+      <span class="card__number">#3</span>
+    </span>
+  </span>
+    <span class="card__cost"><span class="visually-hidden">Cost </span>9</span>
+    <span class="card__effects" aria-hidden="true">
+      <span class="card__reflection card__reflection--ceiling"></span>
+      <span class="card__reflection card__reflection--strips"></span>
+    </span>
+</span>
+</span>
+
+</button>  <span class="deck-entry__stamp" aria-hidden="true"></span>
+</li>
+<li class="deck-entry">
+  <button type="button" class="deck-entry__button" tabindex="-1" aria-pressed="false" aria-label="Game 04, S2, cost 9" data-deck-editor-target="entry" data-ref="board-2-3:2" data-season="S2" data-game="board-2-3" data-cost="9" data-title="Game 04" data-attack="5" data-defence="3" data-rarity="common" data-action="click-&gt;deck-editor#pick keydown-&gt;deck-editor#entryKey focusin-&gt;deck-editor#focusEntry">
+    <span class="deck-face"><span class="card card--grid card--rarity-common">
+  <span class="card__body">
+    <span class="card__band">
+      <span class="card__title">Game 04</span>
+    </span>
+    <span class="card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/board-2-3.jpg" data-card-art-width-value="72" data-card-art-height-value="74" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112" data-card-art-fluid-value="true">
+      <canvas class="card__canvas" width="72" height="74" aria-hidden="true" data-card-art-target="canvas"></canvas>
+      <span class="card__missing">
+        <svg class="pixel-icon card__missing-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 8" width="20" height="16" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h10v1h-10zM0 1h1v1h-1zM9 1h1v1h-1zM0 2h1v1h-1zM6 2h2v1h-2zM9 2h1v1h-1zM0 3h1v1h-1zM6 3h2v1h-2zM9 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM9 4h1v1h-1zM0 5h1v1h-1zM3 5h3v1h-3zM7 5h1v1h-1zM9 5h1v1h-1zM0 6h1v1h-1zM2 6h8v1h-8zM0 7h10v1h-10z"></path></svg>
+        <span class="card__missing-text">Image unavailable</span>
+      </span>
+        <span class="card__duel">
+          <span class="card__duel-value card__duel-value--attack"><span class="card__duel-label">ATK</span> <span class="card__duel-number">5</span></span>
+            <span class="card__duel-value card__duel-value--defence"><span class="card__duel-label">DEF</span> <span class="card__duel-number">6</span></span>
+        </span>
+    </span>
+    <span class="card__line">
+      <span class="card__year">2000</span>
+    </span>
+    <span class="card__line card__line--rarity">
+      <svg class="pixel-icon card__rarity-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5 5" width="10" height="10" shape-rendering="crispEdges"><path fill="#dfe6ec" d="M1 0h3v1h-3zM0 1h1v1h-1z"></path><path fill="#8f98a0" d="M1 1h4v1h-4zM0 2h5v1h-5zM0 3h4v1h-4z"></path><path fill="#4d5866" d="M4 3h1v1h-1zM1 4h3v1h-3z"></path></svg>
+      <span class="card__rarity">Common</span>
+      <span class="card__number">#4</span>
+    </span>
+  </span>
+    <span class="card__cost"><span class="visually-hidden">Cost </span>9</span>
+    <span class="card__effects" aria-hidden="true">
+      <span class="card__reflection card__reflection--ceiling"></span>
+      <span class="card__reflection card__reflection--strips"></span>
+    </span>
+</span>
+</span>
+
+</button>  <span class="deck-entry__stamp" aria-hidden="true"></span>
+</li>
+<li class="deck-entry">
+  <button type="button" class="deck-entry__button" tabindex="-1" aria-pressed="false" aria-label="Game 05, S2, cost 9" data-deck-editor-target="entry" data-ref="board-2-4:2" data-season="S2" data-game="board-2-4" data-cost="9" data-title="Game 05" data-attack="5" data-defence="3" data-rarity="common" data-action="click-&gt;deck-editor#pick keydown-&gt;deck-editor#entryKey focusin-&gt;deck-editor#focusEntry">
+    <span class="deck-face"><span class="card card--grid card--rarity-common">
+  <span class="card__body">
+    <span class="card__band">
+      <span class="card__title">Game 05</span>
+    </span>
+    <span class="card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/board-2-4.jpg" data-card-art-width-value="72" data-card-art-height-value="74" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112" data-card-art-fluid-value="true">
+      <canvas class="card__canvas" width="72" height="74" aria-hidden="true" data-card-art-target="canvas"></canvas>
+      <span class="card__missing">
+        <svg class="pixel-icon card__missing-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 8" width="20" height="16" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h10v1h-10zM0 1h1v1h-1zM9 1h1v1h-1zM0 2h1v1h-1zM6 2h2v1h-2zM9 2h1v1h-1zM0 3h1v1h-1zM6 3h2v1h-2zM9 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM9 4h1v1h-1zM0 5h1v1h-1zM3 5h3v1h-3zM7 5h1v1h-1zM9 5h1v1h-1zM0 6h1v1h-1zM2 6h8v1h-8zM0 7h10v1h-10z"></path></svg>
+        <span class="card__missing-text">Image unavailable</span>
+      </span>
+        <span class="card__duel">
+          <span class="card__duel-value card__duel-value--attack"><span class="card__duel-label">ATK</span> <span class="card__duel-number">5</span></span>
+            <span class="card__duel-value card__duel-value--defence"><span class="card__duel-label">DEF</span> <span class="card__duel-number">6</span></span>
+        </span>
+    </span>
+    <span class="card__line">
+      <span class="card__year">2000</span>
+    </span>
+    <span class="card__line card__line--rarity">
+      <svg class="pixel-icon card__rarity-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5 5" width="10" height="10" shape-rendering="crispEdges"><path fill="#dfe6ec" d="M1 0h3v1h-3zM0 1h1v1h-1z"></path><path fill="#8f98a0" d="M1 1h4v1h-4zM0 2h5v1h-5zM0 3h4v1h-4z"></path><path fill="#4d5866" d="M4 3h1v1h-1zM1 4h3v1h-3z"></path></svg>
+      <span class="card__rarity">Common</span>
+      <span class="card__number">#5</span>
+    </span>
+  </span>
+    <span class="card__cost"><span class="visually-hidden">Cost </span>9</span>
+    <span class="card__effects" aria-hidden="true">
+      <span class="card__reflection card__reflection--ceiling"></span>
+      <span class="card__reflection card__reflection--strips"></span>
+    </span>
+</span>
+</span>
+
+</button>  <span class="deck-entry__stamp" aria-hidden="true"></span>
+</li>
+<li class="deck-entry">
+  <button type="button" class="deck-entry__button" tabindex="-1" aria-pressed="false" aria-label="Game 06, S2, cost 9" data-deck-editor-target="entry" data-ref="board-2-5:2" data-season="S2" data-game="board-2-5" data-cost="9" data-title="Game 06" data-attack="5" data-defence="3" data-rarity="common" data-action="click-&gt;deck-editor#pick keydown-&gt;deck-editor#entryKey focusin-&gt;deck-editor#focusEntry">
+    <span class="deck-face"><span class="card card--grid card--rarity-common">
+  <span class="card__body">
+    <span class="card__band">
+      <span class="card__title">Game 06</span>
+    </span>
+    <span class="card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/board-2-5.jpg" data-card-art-width-value="72" data-card-art-height-value="74" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112" data-card-art-fluid-value="true">
+      <canvas class="card__canvas" width="72" height="74" aria-hidden="true" data-card-art-target="canvas"></canvas>
+      <span class="card__missing">
+        <svg class="pixel-icon card__missing-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 8" width="20" height="16" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h10v1h-10zM0 1h1v1h-1zM9 1h1v1h-1zM0 2h1v1h-1zM6 2h2v1h-2zM9 2h1v1h-1zM0 3h1v1h-1zM6 3h2v1h-2zM9 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM9 4h1v1h-1zM0 5h1v1h-1zM3 5h3v1h-3zM7 5h1v1h-1zM9 5h1v1h-1zM0 6h1v1h-1zM2 6h8v1h-8zM0 7h10v1h-10z"></path></svg>
+        <span class="card__missing-text">Image unavailable</span>
+      </span>
+        <span class="card__duel">
+          <span class="card__duel-value card__duel-value--attack"><span class="card__duel-label">ATK</span> <span class="card__duel-number">5</span></span>
+            <span class="card__duel-value card__duel-value--defence"><span class="card__duel-label">DEF</span> <span class="card__duel-number">6</span></span>
+        </span>
+    </span>
+    <span class="card__line">
+      <span class="card__year">2000</span>
+    </span>
+    <span class="card__line card__line--rarity">
+      <svg class="pixel-icon card__rarity-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5 5" width="10" height="10" shape-rendering="crispEdges"><path fill="#dfe6ec" d="M1 0h3v1h-3zM0 1h1v1h-1z"></path><path fill="#8f98a0" d="M1 1h4v1h-4zM0 2h5v1h-5zM0 3h4v1h-4z"></path><path fill="#4d5866" d="M4 3h1v1h-1zM1 4h3v1h-3z"></path></svg>
+      <span class="card__rarity">Common</span>
+      <span class="card__number">#6</span>
+    </span>
+  </span>
+    <span class="card__cost"><span class="visually-hidden">Cost </span>9</span>
+    <span class="card__effects" aria-hidden="true">
+      <span class="card__reflection card__reflection--ceiling"></span>
+      <span class="card__reflection card__reflection--strips"></span>
+    </span>
+</span>
+</span>
+
+</button>  <span class="deck-entry__stamp" aria-hidden="true"></span>
+</li>
+<li class="deck-entry">
+  <button type="button" class="deck-entry__button" tabindex="-1" aria-pressed="false" aria-label="Game 07, S2, cost 9" data-deck-editor-target="entry" data-ref="board-2-6:2" data-season="S2" data-game="board-2-6" data-cost="9" data-title="Game 07" data-attack="5" data-defence="3" data-rarity="common" data-action="click-&gt;deck-editor#pick keydown-&gt;deck-editor#entryKey focusin-&gt;deck-editor#focusEntry">
+    <span class="deck-face"><span class="card card--grid card--rarity-common">
+  <span class="card__body">
+    <span class="card__band">
+      <span class="card__title">Game 07</span>
+    </span>
+    <span class="card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/board-2-6.jpg" data-card-art-width-value="72" data-card-art-height-value="74" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112" data-card-art-fluid-value="true">
+      <canvas class="card__canvas" width="72" height="74" aria-hidden="true" data-card-art-target="canvas"></canvas>
+      <span class="card__missing">
+        <svg class="pixel-icon card__missing-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 8" width="20" height="16" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h10v1h-10zM0 1h1v1h-1zM9 1h1v1h-1zM0 2h1v1h-1zM6 2h2v1h-2zM9 2h1v1h-1zM0 3h1v1h-1zM6 3h2v1h-2zM9 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM9 4h1v1h-1zM0 5h1v1h-1zM3 5h3v1h-3zM7 5h1v1h-1zM9 5h1v1h-1zM0 6h1v1h-1zM2 6h8v1h-8zM0 7h10v1h-10z"></path></svg>
+        <span class="card__missing-text">Image unavailable</span>
+      </span>
+        <span class="card__duel">
+          <span class="card__duel-value card__duel-value--attack"><span class="card__duel-label">ATK</span> <span class="card__duel-number">5</span></span>
+            <span class="card__duel-value card__duel-value--defence"><span class="card__duel-label">DEF</span> <span class="card__duel-number">6</span></span>
+        </span>
+    </span>
+    <span class="card__line">
+      <span class="card__year">2000</span>
+    </span>
+    <span class="card__line card__line--rarity">
+      <svg class="pixel-icon card__rarity-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5 5" width="10" height="10" shape-rendering="crispEdges"><path fill="#dfe6ec" d="M1 0h3v1h-3zM0 1h1v1h-1z"></path><path fill="#8f98a0" d="M1 1h4v1h-4zM0 2h5v1h-5zM0 3h4v1h-4z"></path><path fill="#4d5866" d="M4 3h1v1h-1zM1 4h3v1h-3z"></path></svg>
+      <span class="card__rarity">Common</span>
+      <span class="card__number">#7</span>
+    </span>
+  </span>
+    <span class="card__cost"><span class="visually-hidden">Cost </span>9</span>
+    <span class="card__effects" aria-hidden="true">
+      <span class="card__reflection card__reflection--ceiling"></span>
+      <span class="card__reflection card__reflection--strips"></span>
+    </span>
+</span>
+</span>
+
+</button>  <span class="deck-entry__stamp" aria-hidden="true"></span>
+</li>
+<li class="deck-entry">
+  <button type="button" class="deck-entry__button" tabindex="-1" aria-pressed="false" aria-label="Game 08, S2, cost 9" data-deck-editor-target="entry" data-ref="board-2-7:2" data-season="S2" data-game="board-2-7" data-cost="9" data-title="Game 08" data-attack="5" data-defence="3" data-rarity="common" data-action="click-&gt;deck-editor#pick keydown-&gt;deck-editor#entryKey focusin-&gt;deck-editor#focusEntry">
+    <span class="deck-face"><span class="card card--grid card--rarity-common">
+  <span class="card__body">
+    <span class="card__band">
+      <span class="card__title">Game 08</span>
+    </span>
+    <span class="card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/board-2-7.jpg" data-card-art-width-value="72" data-card-art-height-value="74" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112" data-card-art-fluid-value="true">
+      <canvas class="card__canvas" width="72" height="74" aria-hidden="true" data-card-art-target="canvas"></canvas>
+      <span class="card__missing">
+        <svg class="pixel-icon card__missing-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 8" width="20" height="16" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h10v1h-10zM0 1h1v1h-1zM9 1h1v1h-1zM0 2h1v1h-1zM6 2h2v1h-2zM9 2h1v1h-1zM0 3h1v1h-1zM6 3h2v1h-2zM9 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM9 4h1v1h-1zM0 5h1v1h-1zM3 5h3v1h-3zM7 5h1v1h-1zM9 5h1v1h-1zM0 6h1v1h-1zM2 6h8v1h-8zM0 7h10v1h-10z"></path></svg>
+        <span class="card__missing-text">Image unavailable</span>
+      </span>
+        <span class="card__duel">
+          <span class="card__duel-value card__duel-value--attack"><span class="card__duel-label">ATK</span> <span class="card__duel-number">5</span></span>
+            <span class="card__duel-value card__duel-value--defence"><span class="card__duel-label">DEF</span> <span class="card__duel-number">6</span></span>
+        </span>
+    </span>
+    <span class="card__line">
+      <span class="card__year">2000</span>
+    </span>
+    <span class="card__line card__line--rarity">
+      <svg class="pixel-icon card__rarity-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5 5" width="10" height="10" shape-rendering="crispEdges"><path fill="#dfe6ec" d="M1 0h3v1h-3zM0 1h1v1h-1z"></path><path fill="#8f98a0" d="M1 1h4v1h-4zM0 2h5v1h-5zM0 3h4v1h-4z"></path><path fill="#4d5866" d="M4 3h1v1h-1zM1 4h3v1h-3z"></path></svg>
+      <span class="card__rarity">Common</span>
+      <span class="card__number">#8</span>
+    </span>
+  </span>
+    <span class="card__cost"><span class="visually-hidden">Cost </span>9</span>
+    <span class="card__effects" aria-hidden="true">
+      <span class="card__reflection card__reflection--ceiling"></span>
+      <span class="card__reflection card__reflection--strips"></span>
+    </span>
+</span>
+</span>
+
+</button>  <span class="deck-entry__stamp" aria-hidden="true"></span>
+</li>
+<li class="deck-entry">
+  <button type="button" class="deck-entry__button" tabindex="-1" aria-pressed="false" aria-label="Game 09, S2, cost 9" data-deck-editor-target="entry" data-ref="board-2-8:2" data-season="S2" data-game="board-2-8" data-cost="9" data-title="Game 09" data-attack="5" data-defence="3" data-rarity="common" data-action="click-&gt;deck-editor#pick keydown-&gt;deck-editor#entryKey focusin-&gt;deck-editor#focusEntry">
+    <span class="deck-face"><span class="card card--grid card--rarity-common">
+  <span class="card__body">
+    <span class="card__band">
+      <span class="card__title">Game 09</span>
+    </span>
+    <span class="card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/board-2-8.jpg" data-card-art-width-value="72" data-card-art-height-value="74" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112" data-card-art-fluid-value="true">
+      <canvas class="card__canvas" width="72" height="74" aria-hidden="true" data-card-art-target="canvas"></canvas>
+      <span class="card__missing">
+        <svg class="pixel-icon card__missing-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 8" width="20" height="16" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h10v1h-10zM0 1h1v1h-1zM9 1h1v1h-1zM0 2h1v1h-1zM6 2h2v1h-2zM9 2h1v1h-1zM0 3h1v1h-1zM6 3h2v1h-2zM9 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM9 4h1v1h-1zM0 5h1v1h-1zM3 5h3v1h-3zM7 5h1v1h-1zM9 5h1v1h-1zM0 6h1v1h-1zM2 6h8v1h-8zM0 7h10v1h-10z"></path></svg>
+        <span class="card__missing-text">Image unavailable</span>
+      </span>
+        <span class="card__duel">
+          <span class="card__duel-value card__duel-value--attack"><span class="card__duel-label">ATK</span> <span class="card__duel-number">5</span></span>
+            <span class="card__duel-value card__duel-value--defence"><span class="card__duel-label">DEF</span> <span class="card__duel-number">6</span></span>
+        </span>
+    </span>
+    <span class="card__line">
+      <span class="card__year">2000</span>
+    </span>
+    <span class="card__line card__line--rarity">
+      <svg class="pixel-icon card__rarity-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5 5" width="10" height="10" shape-rendering="crispEdges"><path fill="#dfe6ec" d="M1 0h3v1h-3zM0 1h1v1h-1z"></path><path fill="#8f98a0" d="M1 1h4v1h-4zM0 2h5v1h-5zM0 3h4v1h-4z"></path><path fill="#4d5866" d="M4 3h1v1h-1zM1 4h3v1h-3z"></path></svg>
+      <span class="card__rarity">Common</span>
+      <span class="card__number">#9</span>
+    </span>
+  </span>
+    <span class="card__cost"><span class="visually-hidden">Cost </span>9</span>
+    <span class="card__effects" aria-hidden="true">
+      <span class="card__reflection card__reflection--ceiling"></span>
+      <span class="card__reflection card__reflection--strips"></span>
+    </span>
+</span>
+</span>
+
+</button>  <span class="deck-entry__stamp" aria-hidden="true"></span>
+</li>
+<li class="deck-entry">
+  <button type="button" class="deck-entry__button" tabindex="-1" aria-pressed="false" aria-label="Game 02, S3, cost 9" data-deck-editor-target="entry" data-ref="board-2-1:3" data-season="S3" data-game="board-2-1" data-cost="9" data-title="Game 02" data-attack="5" data-defence="3" data-rarity="common" data-action="click-&gt;deck-editor#pick keydown-&gt;deck-editor#entryKey focusin-&gt;deck-editor#focusEntry">
+    <span class="deck-face"><span class="card card--grid card--rarity-common">
+  <span class="card__body">
+    <span class="card__band">
+      <span class="card__title">Game 02</span>
+    </span>
+    <span class="card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/board-2-1.jpg" data-card-art-width-value="72" data-card-art-height-value="74" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112" data-card-art-fluid-value="true">
+      <canvas class="card__canvas" width="72" height="74" aria-hidden="true" data-card-art-target="canvas"></canvas>
+      <span class="card__missing">
+        <svg class="pixel-icon card__missing-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 8" width="20" height="16" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h10v1h-10zM0 1h1v1h-1zM9 1h1v1h-1zM0 2h1v1h-1zM6 2h2v1h-2zM9 2h1v1h-1zM0 3h1v1h-1zM6 3h2v1h-2zM9 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM9 4h1v1h-1zM0 5h1v1h-1zM3 5h3v1h-3zM7 5h1v1h-1zM9 5h1v1h-1zM0 6h1v1h-1zM2 6h8v1h-8zM0 7h10v1h-10z"></path></svg>
+        <span class="card__missing-text">Image unavailable</span>
+      </span>
+        <span class="card__duel">
+          <span class="card__duel-value card__duel-value--attack"><span class="card__duel-label">ATK</span> <span class="card__duel-number">5</span></span>
+            <span class="card__duel-value card__duel-value--defence"><span class="card__duel-label">DEF</span> <span class="card__duel-number">6</span></span>
+        </span>
+    </span>
+    <span class="card__line">
+      <span class="card__year">2000</span>
+    </span>
+    <span class="card__line card__line--rarity">
+      <svg class="pixel-icon card__rarity-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5 5" width="10" height="10" shape-rendering="crispEdges"><path fill="#dfe6ec" d="M1 0h3v1h-3zM0 1h1v1h-1z"></path><path fill="#8f98a0" d="M1 1h4v1h-4zM0 2h5v1h-5zM0 3h4v1h-4z"></path><path fill="#4d5866" d="M4 3h1v1h-1zM1 4h3v1h-3z"></path></svg>
+      <span class="card__rarity">Common</span>
+      <span class="card__number">#1</span>
+    </span>
+  </span>
+    <span class="card__cost"><span class="visually-hidden">Cost </span>9</span>
+    <span class="card__effects" aria-hidden="true">
+      <span class="card__reflection card__reflection--ceiling"></span>
+      <span class="card__reflection card__reflection--strips"></span>
+    </span>
+</span>
+</span>
+
+</button>  <span class="deck-entry__stamp" aria-hidden="true"></span>
+</li>
+
+  </ul>
+    <nav id="deck-collection-pages" hidden=""></nav>
+
+
+</turbo-frame>
+  </section>
+  <div class="deck-dock" hidden="hidden" data-deck-editor-target="dock">
+  <p class="deck-dock__line" data-dock-line=""></p>
+  <div class="deck-dock__actions" data-dock="entry">
+    <span data-action="click-&gt;deck-editor#clear"><button type="button" class="button button--secondary">Cancel</button>
+</span>
+    <span data-dock-add="" data-action="click-&gt;deck-editor#add"><button type="button" class="button button--primary">Add</button>
+</span>
+  </div>
+  <div class="deck-dock__actions" data-dock="place">
+    <span data-action="click-&gt;deck-editor#clear"><button type="button" class="button button--secondary">Cancel</button>
+</span>
+    <span data-action="click-&gt;deck-editor#remove"><button type="button" class="button button--danger">Remove</button>
+</span>
+  </div>
+</div>
+    <dialog id="delete-deck" class="modal" aria-labelledby="delete-deck-title" aria-describedby="delete-deck-text" data-controller="dialog" data-action="click-&gt;dialog#closeOnScrim">
+  <div class="panel panel--brackets modal__panel">
+    <span class="modal__handle" aria-hidden="true"></span>
+    <div class="modal__head">
+      <p id="delete-deck-title" class="modal__title kicker" data-deck-editor-target="deleteTitle">Delete the deck "Vieux"?</p>
+      <button type="button" class="modal__close" aria-label="Close" data-action="dialog#close">
+        <svg class="pixel-icon modal__close-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 7" width="14" height="14" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM5 1h1v1h-1zM2 2h1v1h-1zM4 2h1v1h-1zM3 3h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM1 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM6 6h1v1h-1z"></path></svg>
+      </button>
+    </div>
+    <form class="delete-deck__form" data-turbo="false" data-action="submit-&gt;deck-editor#leave" action="/en/duels/decks/TOKEN" accept-charset="UTF-8" method="post"><input type="hidden" name="_method" value="delete">
+      <p id="delete-deck-text" class="delete-deck__text">The cards stay in your collection.</p>
+      <div class="delete-deck__actions">
+        <button type="submit" class="button button--primary">Delete</button>
+
+        <button type="button" class="button button--secondary" data-action="dialog#close">Cancel</button>
+
+      </div>
+</form></div>
+</dialog>
+
+  <template data-deck-editor-target="placeActions">
+    <span class="deck-actions">
+      <span data-action="click-&gt;deck-editor#remove"><button type="button" class="button button--danger button--small">Remove</button>
+</span>
+    </span>
+  </template>
+  <template data-deck-editor-target="entryActions">
+    <span class="deck-actions">
+      <span data-action="click-&gt;deck-editor#add"><button type="button" class="button button--primary button--small">Add</button>
+</span>
+    </span>
+  </template>
+</section>

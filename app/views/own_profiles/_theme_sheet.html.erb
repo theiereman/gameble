@@ -1,0 +1,9 @@
+<%# locals: (shelf:, page: false) %>
+<% unlocked = shelf.count { !it.locked? } %>
+<%= render BottomSheetComponent.new(id: "me-theme-sheet", title: t("personalizations.show.menu_theme.heading"), wide: true, page:) do %>
+  <div class="me-sheet">
+    <p class="me-sheet__intro"><%= t("personalizations.show.menu_theme.intro") %></p>
+    <p class="me-sheet__count"><%= personalization_fraction(unlocked, shelf.size, suffix: t("personalizations.show.menu_theme.unlocked", count: unlocked)) %></p>
+    <%= render "personalizations/theme_picker", shelf:, labelledby: "me-theme-sheet-title", page: %>
+  </div>
+<% end %>

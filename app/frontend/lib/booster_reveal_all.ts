@@ -1,7 +1,7 @@
 import { canRevealAll, revealAllEnded, revealAllPlan, revealAllStarted } from "./booster"
 import { lock, unlock } from "./booster_state"
 import type { BoosterStageHost } from "./booster_host"
-import { ART_POLL, ART_WAIT_ALL_MAX, REVEAL_ALL_GAP, phoneAllHold, revealSummary } from "./booster_motion"
+import { ART_POLL, ART_WAIT_ALL_MAX, PHONE_ALL_PACE, REVEAL_ALL_GAP, revealSummary } from "./booster_motion"
 import type { Rarity } from "./card_types"
 import type { Template } from "./i18n"
 import type { OpeningAnswer } from "./opening"
@@ -13,7 +13,7 @@ export type RevealAllHost = BoosterStageHost &
     summaryTier: string
     delimiter: string
     rarityNames: () => Record<Rarity, string>
-    reveal: (index: number, fromAll: boolean, options?: { artWait?: number }) => Promise<void>
+    reveal: (index: number, fromAll: boolean, options?: { artWait?: number; pace?: number }) => Promise<void>
     store: (index: number, fromAll: boolean) => Promise<void>
     whenIdle: () => void
   }>
@@ -62,16 +62,18 @@ export class RevealAll {
     host.apply(revealAllStarted)
     while (host.current().revealing.length > 0) await host.timers().wait(ART_POLL)
     const shown: Rarity[] = []
+    let stored = Promise.resolve()
     for (let index = 0; index < answer.cards.length; index++) {
       if (host.timers().disposed || host.current().answer !== answer) return
       if (host.current().stored[index]) continue
       if (!host.current().revealed[index]) {
-        await host.reveal(index, true, { artWait: ART_WAIT_ALL_MAX })
+        await host.reveal(index, true, { artWait: ART_WAIT_ALL_MAX, pace: PHONE_ALL_PACE })
         shown.push(answer.cards[index].tier)
       }
-      await host.timers().wait(phoneAllHold(answer.cards[index].tier))
-      await host.store(index, true)
+      await stored
+      stored = host.store(index, true)
     }
+    await stored
     host.apply(revealAllEnded)
     if (shown.length > 0) host.announce(this.summarize(shown))
     host.whenIdle()

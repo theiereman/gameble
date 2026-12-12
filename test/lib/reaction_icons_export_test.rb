@@ -51,10 +51,10 @@ class ReactionIconsExportTest < ActiveSupport::TestCase
   end
 
   test "each feed reaction has its icon, 20 × 20" do
-    Game::FeedReaction::KINDS.each do |kind|
+    Game::ReactionKinds::KINDS.each do |kind|
       assert_equal [ 20, 20 ], png_size("#{kind.dasherize}.png"), kind
     end
-    assert_equal Game::FeedReaction::KINDS.size, Dir.children(ICON_DIR).size
+    assert_equal Game::ReactionKinds::KINDS.size, Dir.children(ICON_DIR).size
   end
 
   private

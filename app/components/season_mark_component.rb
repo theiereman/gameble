@@ -7,6 +7,10 @@ class SeasonMarkComponent < ViewComponent::Base
   end
 
   private
+    def name = t("season_mark.title", season: @season)
+
+    def data = { tip: name }.merge(@html_options.fetch(:data, {}))
+
     def classes
       [ "season-mark", @html_options[:class] ].compact.join(" ")
     end

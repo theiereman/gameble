@@ -6,7 +6,7 @@ module Game
       :variance) do
       include LuckShare
 
-      def label = FortuneIndex.label(index)
+      def label = FortuneScale.label(index)
       def packs_opened = packs.values.sum
       def opened? = packs_opened.positive?
     end
@@ -22,7 +22,7 @@ module Game
     def self.standing(period, fortune, player, now)
       board = Fortune.of_period(period, now).listed
       listed = board.exists?(player_id: player.id)
-      Standing.new(period:, index: FortuneIndex.of(fortune.z_score), z_score: fortune.z_score, rank: (board.ahead_of(fortune).count + 1 if listed),
+      Standing.new(period:, index: FortuneScale.of(fortune.z_score), z_score: fortune.z_score, rank: (board.ahead_of(fortune).count + 1 if listed),
         ranked_count: listed ? board.count : 0, privileged: Privileged.call(player, now:), packs: fortune.packs_by_kind,
         cards: fortune.cards_by_tier, actual_points: fortune.actual_points, expected_points: fortune.expected_points,
         variance: fortune.variance)

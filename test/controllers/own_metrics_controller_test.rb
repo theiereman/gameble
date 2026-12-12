@@ -2,6 +2,8 @@ require "test_helper"
 require_relative "../support/active_titles"
 require_relative "../support/singleton_stub"
 require_relative "../support/steam_sign_in"
+require_relative "../../app/domains/game/test/support/friendships"
+require_relative "../../app/domains/game/test/support/achievement_records"
 
 # The owner's own-metrics panel on their own page and on their own public page, never
 # on anyone else's view of them.
@@ -9,25 +11,27 @@ class OwnMetricsControllerTest < ActionDispatch::IntegrationTest
   include ActiveTitles
   include SingletonStub
   include SteamSignIn
+  include Friendships
+  include AchievementRecords
 
   setup do
     @owner = accounts_players(:player)
     @owner.update_columns(persona_name: "Lea")
     @other = accounts_players(:administrator)
-    @week = Game::WeeklyGoal.week_start(Time.current)
+    @week = current_week
   end
 
   def measure(grade: 3, service: "archives", figure: 160)
     wear_post(@owner, service:, grade:)
     Game::Services::KEYS.each do |key|
-      Game::Services::GRADES.each { |step| Game::ServiceThreshold.create!(service: key, grade: step.grade, value: 100 * step.grade, computed_on: Date.current) }
-      Game::ServiceStanding.create!(player_id: @owner.id, service: key, figure: key == service ? figure : 30, percentile: key == service ? 80 : 40)
+      thresholds!(key)
+      standing!(@owner, key, figure: key == service ? figure : 30, percentile: key == service ? 80 : 40)
     end
   end
 
   def snapshot_weeks(count)
     count.times do |back|
-      Game::Services::KEYS.each { |key| Game::ServiceSnapshot.create!(player_id: @owner.id, week_start: @week - 7 * back, service: key, figure: 1, percentile: key == "archives" ? 80 - back : 40) }
+      Game::Services::KEYS.each { |key| service_snapshot!(@owner, key, week_start: @week - 7 * back, figure: 1, percentile: key == "archives" ? 80 - back : 40) }
     end
   end
 
@@ -38,17 +42,12 @@ class OwnMetricsControllerTest < ActionDispatch::IntegrationTest
     statements
   end
 
-  def count_sets(player, count)
-    first = Game::SetTier.count + 900_000
-    Game::SetTier.insert_all!(Array.new(count) { { player_id: player.id, set_id: first + it, tier: "complete", reached_by: "trade", reached_at: 1.hour.ago } })
-  end
-
   def rival(name, persona, sets:)
     player = accounts_players(name)
     player.update_columns(persona_name: persona)
-    claim_days(player, 1)
-    Game::ServiceGrade.create!(player_id: player.id, service: "archives", grade: 3)
-    count_sets(player, sets)
+    claim_bonus_days(player, 1)
+    give_grade!(player, "archives", 3)
+    complete_sets(player, sets, reached_at: 1.hour.ago)
     player
   end
 
@@ -110,8 +109,7 @@ class OwnMetricsControllerTest < ActionDispatch::IntegrationTest
 
   test "another member's public page and a friend's profile never load the metrics" do
     measure
-    low, high = [ @owner.id, @other.id ].minmax
-    Game::Friendship.create!(low_player_id: low, high_player_id: high)
+    make_friends(@owner, @other)
     sign_in(@other)
     calls = []
 
@@ -162,7 +160,7 @@ class OwnMetricsControllerTest < ActionDispatch::IntegrationTest
 
   test "the grade 5 conditions include the service's top feat" do
     measure(grade: 4, service: "exploration", figure: 700)
-    Game::AchievementUnlock.record(@owner.id, "prospecting_targets_exceeded", Time.utc(2026, 11, 3, 8))
+    record_achievement!(@owner, "prospecting_targets_exceeded", at: Time.utc(2026, 11, 3, 8))
     sign_in(@owner)
 
     get me_path(locale: :fr)
@@ -188,8 +186,8 @@ class OwnMetricsControllerTest < ActionDispatch::IntegrationTest
 
   test "a threshold that rose over four weeks shows its rise on the card and its zone on the gauge" do
     measure
-    Game::ServiceThresholdSnapshot.create!(week_start: @week - 28, service: "archives", grade: 4, value: 360)
-    Game::ServiceThresholdSnapshot.create!(week_start: @week, service: "archives", grade: 4, value: 400)
+    threshold_snapshot!("archives", 4, 360, week_start: @week - 28)
+    threshold_snapshot!("archives", 4, 400, week_start: @week)
     sign_in(@owner)
 
     get me_path(locale: :fr)
@@ -211,7 +209,7 @@ class OwnMetricsControllerTest < ActionDispatch::IntegrationTest
   test "the evolution plots the latest twelve weeks and lists its marks" do
     measure
     snapshot_weeks(14)
-    Game::PromotionNotice.create!(player_id: @owner.id, service: "archives", grade: 3, created_at: Time.current)
+    promotion_notice!(@owner, "archives", 3)
     sign_in(@owner)
 
     get me_path(locale: :fr)
@@ -247,7 +245,7 @@ class OwnMetricsControllerTest < ActionDispatch::IntegrationTest
     measure
     rival(:moderator, "Bo", sets: 5)
     rival(:administrator, "Cy", sets: 2)
-    count_sets(@owner, 3)
+    complete_sets(@owner, 3, reached_at: 1.hour.ago)
     sign_in(@owner)
 
     get me_path(locale: :fr)
@@ -272,7 +270,7 @@ class OwnMetricsControllerTest < ActionDispatch::IntegrationTest
   test "the race carries no database id and no token of another member" do
     measure
     other = rival(:moderator, "Bo", sets: 5)
-    count_sets(@owner, 3)
+    complete_sets(@owner, 3, reached_at: 1.hour.ago)
     sign_in(@owner)
 
     get me_path(locale: :en)
@@ -317,7 +315,7 @@ class OwnMetricsControllerTest < ActionDispatch::IntegrationTest
   test "a member level with the number one reads who wins the tie instead of a gap" do
     measure
     rival(:moderator, "Bo", sets: 3)
-    count_sets(@owner, 3)
+    complete_sets(@owner, 3, reached_at: 1.hour.ago)
     sign_in(@owner)
 
     get me_path(locale: :fr)
@@ -327,7 +325,7 @@ class OwnMetricsControllerTest < ActionDispatch::IntegrationTest
 
   test "a member level with the member behind reads that they win the tie" do
     measure
-    count_sets(@owner, 3)
+    complete_sets(@owner, 3, reached_at: 1.hour.ago)
     rival(:moderator, "Bo", sets: 3)
     sign_in(@owner)
 
@@ -340,7 +338,7 @@ class OwnMetricsControllerTest < ActionDispatch::IntegrationTest
     measure
     other = rival(:moderator, "Bo", sets: 5)
     other.update!(visibility: "private")
-    count_sets(@owner, 3)
+    complete_sets(@owner, 3, reached_at: 1.hour.ago)
     sign_in(@owner)
 
     get me_path(locale: :fr)
@@ -352,13 +350,13 @@ class OwnMetricsControllerTest < ActionDispatch::IntegrationTest
   end
 
   def lapse_bonus
-    Game::DailyBonusClaim.where(player_id: @owner.id).update_all(day: 40.days.ago.utc.to_date)
+    date_claims!(@owner, 40.days.ago.utc.to_date)
   end
 
   test "a member whose post is suspended reads it in the career area and that the race is out of reach for that reason" do
     measure
     rival(:moderator, "Bo", sets: 5)
-    count_sets(@owner, 4)
+    complete_sets(@owner, 4, reached_at: 1.hour.ago)
     lapse_bonus
     sign_in(@owner)
 
@@ -381,8 +379,8 @@ class OwnMetricsControllerTest < ActionDispatch::IntegrationTest
 
   test "the focus stays the stored worn service for a member who chose no title" do
     measure(service: "archives", grade: 3)
-    Game::ServiceStanding.where(player_id: @owner.id, service: "bourse").update_all(percentile: 95)
-    Game::PlayerState.where(player_id: @owner.id).update_all(title_display: "none")
+    change_standing!(@owner, "bourse", percentile: 95)
+    choose_title_display!(@owner, "none")
     sign_in(@owner)
 
     get me_path(locale: :fr)
@@ -392,7 +390,7 @@ class OwnMetricsControllerTest < ActionDispatch::IntegrationTest
 
   test "at grade 5 the race still shows, without next conditions" do
     measure(grade: 5, figure: 900)
-    count_sets(@owner, 2)
+    complete_sets(@owner, 2, reached_at: 1.hour.ago)
     sign_in(@owner)
 
     get me_path(locale: :fr)
@@ -404,7 +402,7 @@ class OwnMetricsControllerTest < ActionDispatch::IntegrationTest
 
   test "the race shows on the owner's own public page and never to others" do
     measure
-    count_sets(@owner, 3)
+    complete_sets(@owner, 3, reached_at: 1.hour.ago)
     sign_in(@owner)
     get brother_path(locale: :fr, token: @owner.token)
     assert_select ".own-metrics__race", 1
@@ -417,7 +415,7 @@ class OwnMetricsControllerTest < ActionDispatch::IntegrationTest
   test "a GET of Moi with a race in progress writes nothing" do
     measure
     rival(:moderator, "Bo", sets: 5)
-    count_sets(@owner, 3)
+    complete_sets(@owner, 3, reached_at: 1.hour.ago)
     sign_in(@owner)
 
     assert_empty written_statements { get me_path(locale: :fr) }

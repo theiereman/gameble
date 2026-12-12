@@ -277,10 +277,6 @@ a.top-bar__home {
 
 .shell-popover__title {
   margin: 0 0 var(--space-3);
-  color: var(--color-accent);
-  font: var(--font-kicker);
-  letter-spacing: var(--tracking-kicker);
-  text-transform: uppercase;
 }
 
 .player-menu__list {

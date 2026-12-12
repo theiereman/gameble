@@ -1,4 +1,4 @@
-/* ---- A decked edition on the trade, sale and entrust screens: its decks and the way to free it ---- */
+/* ---- A decked edition on the trade, sale and entrust screens: the decks it sits in ---- */
 
 .deck-holding {
   display: flex;
@@ -23,32 +23,4 @@
   letter-spacing: var(--tracking-label);
   text-transform: uppercase;
   white-space: nowrap;
-}
-
-/* ---- The removal dialog ---- */
-
-.deck-removal__form {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-5);
-}
-
-.deck-removal__text {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  margin: 0;
-  color: var(--color-text);
-  font: var(--font-body);
-}
-
-.deck-removal__decks {
-  color: var(--color-muted);
-  overflow-wrap: anywhere;
-}
-
-.deck-removal__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-4);
 }

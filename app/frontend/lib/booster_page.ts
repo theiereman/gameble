@@ -33,6 +33,9 @@ export const celebrationMarked = (href: string): boolean => new URL(href).search
 
 export const celebrationRemembered = (): boolean => typeof location !== "undefined" && celebrationMarked(location.href)
 
+export const rememberedPack = (): string | null =>
+  typeof location === "undefined" ? null : new URL(location.href).searchParams.get(PACK_PARAM)
+
 export function rememberPack(token: string | null, celebration = false): void {
   const href = withPack(location.href, token, celebration)
   if (href !== location.href) history.replaceState(history.state, "", href)
@@ -46,10 +49,6 @@ export function newKey(): string {
   bytes[8] = (bytes[8] & 0x3f) | 0x80
   const hex = Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("")
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`
-}
-
-export function csrfToken(): string | null {
-  return document.querySelector<HTMLMetaElement>('meta[name="csrf-token"]')?.content || null
 }
 
 type TurboVisit = { visit(location: string): void }

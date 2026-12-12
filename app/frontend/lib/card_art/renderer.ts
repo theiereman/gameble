@@ -15,7 +15,8 @@ export type RenderResult = "drawn" | "plain"
 
 export type ArtWorker = {
   postMessage(message: JobRequest): void
-  addEventListener(type: "message" | "error", listener: (event: any) => void): void
+  addEventListener(type: "message", listener: (event: MessageEvent<JobResponse>) => void): void
+  addEventListener(type: "error", listener: () => void): void
   terminate(): void
 }
 

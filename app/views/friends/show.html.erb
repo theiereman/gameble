@@ -10,7 +10,7 @@
       <%= render("friends/invite", friend_code: @friend_code, invite_url:) %>
 
       <%= render PanelComponent.new(tag: :section, class: "friends__invitations", aria: { labelledby: "friends-invitations-heading" }) do %>
-        <h2 id="friends-invitations-heading" class="friends__heading"><%= t(".invitations") %></h2>
+        <h2 id="friends-invitations-heading" class="friends__heading kicker"><%= t(".invitations") %></h2>
         <% if @invitations.received.empty? && @invitations.sent.empty? %>
           <p class="friends__empty"><%= t(".no_invitations") %></p>
         <% else %>
@@ -55,7 +55,7 @@
   <% @friends.each do |friend| %>
     <%= render "friends/profile_dialog", friend: friend.player %>
     <%= render "friends/remove_dialog", friend: friend.player, open_trades: @open_trade_counts.fetch(friend.player.id, 0) %>
-    <% unless Game::Visibility.open_to_friends?(friend.player) %>
+    <% unless Game::ProfileAccess.open_to_friends?(friend.player) %>
       <%= render "reports/dialog", owner: friend.player, id: friend_report_dialog_id(friend.player.token), from: "friends" %>
     <% end %>
   <% end %>

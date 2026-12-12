@@ -11,7 +11,7 @@
   <% [ [ :to_earn, to_earn ], [ :earned, earned ] ].each do |group, tiles| %>
     <% next if tiles.empty? %>
     <section class="achievements__group" aria-labelledby="achievements-<%= group %>">
-      <h2 id="achievements-<%= group %>" class="achievements__heading"><%= t(".groups.#{group}", count: tiles.size) %></h2>
+      <h2 id="achievements-<%= group %>" class="achievements__heading kicker"><%= t(".groups.#{group}", count: tiles.size) %></h2>
       <ul class="achievements__grid">
         <%= render partial: "achievements/tile", collection: tiles, as: :tile %>
       </ul>

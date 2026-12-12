@@ -10,6 +10,9 @@
   <%= turbo_stream.update "tab-duels-badge", partial: "shell/tab_duels_badge", locals: { count: duels_active } %>
   <%= turbo_stream.update "menu-duels-badge", partial: "pages/menu_duels_badge", locals: { count: duels_active } %>
 <% end %>
+<% if bank %>
+  <%= turbo_stream_action_tag "gameble-bank", bank: bank_changed_json(bank) %>
+<% end %>
 <% unless invitations.nil? %>
   <%= turbo_stream.update "player-menu-invitations-badge", partial: "pages/menu_invitations_badge", locals: { invitations: } %>
 <% end %>
@@ -36,18 +39,15 @@
         after_reveal: true) %>
 <% end %>
 <% card_backs.each do |key| %>
-  <%= turbo_stream.append "toasts", ToastComponent.new(title: t("card_backs.unlocked.title"), message: card_back_name(Game::CardBacks.find(key)),
+  <%= turbo_stream.append "toasts", ToastComponent.new(title: t("card_backs.unlocked.title"), message: card_back_name(Game::CardBackCatalog.find(key)),
         after_reveal: true) %>
 <% end %>
-<% if duel.received? %>
-  <%= turbo_stream.update "duel-received", partial: "shell/duel_dialog", locals: { player: } %>
-<% end %>
-<% duel.closings.each do |closing| %>
-  <%= turbo_stream.append "toasts", ToastComponent.new(message: t("duels.received.#{closing.kind}", name: duel_plain_name(closing.other))) %>
-<% end %>
-<% if (outcome = duel.outcome) %>
-  <%= turbo_stream.update "duel-sheet-outcome", partial: "duels/sheet_outcome", locals: { outcome: } %>
+<% if received_changed %>
+  <%= turbo_stream.update "challenge-received", partial: "duels/challenge_received", locals: { challenge: received } %>
 <% end %>
 <% signals.each do |signal| %>
   <%= turbo_stream_action_tag "gameble-event", event: signal %>
+<% end %>
+<% if visit %>
+  <%= turbo_stream_action_tag "gameble-visit", location: duel_path(token: visit, locale: I18n.locale) %>
 <% end %>

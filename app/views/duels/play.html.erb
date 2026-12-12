@@ -4,16 +4,30 @@
 <% content_for :back_button, true %>
 <% content_for :no_back, true %>
 <% content_for :no_tab_bar, true %>
-<%= turbo_stream_from(*DuelStream.streamables(@screen.stream_key), channel: DuelSeatChannel) %>
-<section class="duel page page--regular" aria-labelledby="duel-heading" data-controller="duel">
-  <h1 id="duel-heading" class="visually-hidden"><%= t(".title") %></h1>
-  <%= render "duels/alpha" %>
-  <p id="duel-status" class="visually-hidden" role="status" aria-live="polite" data-duel-target="status"></p>
-  <p class="duel-connection__line duel-connection__line--own" role="status" hidden data-controller="duel-link"
-    data-duel-link-template-value="<%= t("duels.connection.own_lost", seconds: "{seconds}") %>">
-    <span aria-hidden="true" data-duel-link-target="text"></span>
-    <span class="visually-hidden"><%= t("duels.connection.own_lost_spoken") %></span>
-  </p>
-  <div id="duel-connection" class="duel-connection" role="status"><%= render "duels/connection", screen: @screen %></div>
-  <%= render "duels/board", screen: @screen %>
-</section>
+<% content_for :phone_back do %><%= phone_back_link t("shell.screens.duels"), duels_path, every_width: true %><% end %>
+<% if @lanes_board %>
+  <section class="page page--wide" aria-labelledby="duel-heading" data-controller="duel-lanes-link"
+           data-action="offline@window->duel-lanes-link#goOffline online@window->duel-lanes-link#goOnline">
+    <%= turbo_stream_from(*DuelStream.streamables(@lanes_board.stream_key), channel: DuelSeatChannel) %>
+    <%= render "duels/lanes/board", board: @lanes_board %>
+    <p id="lanes-announcement" class="visually-hidden" role="status"></p>
+    <p id="lanes-warning-announcement" class="visually-hidden" role="status"></p>
+    <%= render BottomSheetComponent.new(id: "lanes-card-sheet", title: t("duels.lanes.details.title")) do %><% end %>
+  </section>
+<% else %>
+  <section class="duel page page--wide" aria-labelledby="duel-heading">
+    <h1 id="duel-heading" class="visually-hidden"><%= t(".title") %></h1>
+    <% if @shooting_result %>
+      <%= render "duels/shooting/result", result: @shooting_result %>
+    <% elsif @challenge %>
+      <%= render "duels/challenge_waiting", challenge: @challenge %>
+    <% else %>
+      <%= render "duels/beta" %>
+      <% if @screen&.finished? %>
+        <%= render "duels/result", screen: @screen %>
+      <% else %>
+        <p class="duel-board__line"><%= t("duels.board.ended") %></p>
+      <% end %>
+    <% end %>
+  </section>
+<% end %>

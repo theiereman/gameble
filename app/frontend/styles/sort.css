@@ -2,6 +2,7 @@
 .sort {
   position: relative;
   flex: none;
+  width: fit-content;
 }
 
 .sort__button {

@@ -1,0 +1,13 @@
+<%# locals: (avatar:, animated:) %>
+<div class="me-avatar-preview">
+  <% [ 96, 64, 32 ].each do |size| %>
+    <figure class="me-avatar-preview__size">
+      <%= pixel_icon(animated ? avatar.animated_icon : avatar.icon, class: "me-avatar-preview__image me-avatar-preview__image--#{size}") %>
+      <figcaption class="me-avatar-preview__caption"><%= t(".size", size:) %></figcaption>
+    </figure>
+  <% end %>
+  <div class="me-avatar-preview__text">
+    <p class="me-avatar-preview__name"><%= t("avatars.names.#{avatar.key}") %></p>
+    <p class="me-avatar-preview__hint"><%= t(".hint") %></p>
+  </div>
+</div>

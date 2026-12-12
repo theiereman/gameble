@@ -1,9 +1,5 @@
 .trades__title {
   margin: 0;
-  color: var(--color-accent);
-  font: var(--font-kicker);
-  letter-spacing: var(--tracking-kicker);
-  text-transform: uppercase;
 }
 
 .trades__layout {
@@ -83,10 +79,6 @@
 
 .trades__group {
   margin: var(--space-4) 0 var(--space-1);
-  color: var(--color-accent);
-  font: var(--font-kicker);
-  letter-spacing: var(--tracking-kicker);
-  text-transform: uppercase;
 }
 
 .trades__group:first-of-type {
@@ -118,7 +110,6 @@
 }
 
 .trade-row:focus-visible {
-  outline: none;
   box-shadow:
     var(--focus-ring-gap),
     inset 0 0 0 2px var(--color-line-soft);

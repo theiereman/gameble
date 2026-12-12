@@ -1,0 +1,38 @@
+<%# locals: (sheet:, waiting: nil) %>
+<% picked = sheet.picked_friend %>
+<% live = !sheet.days && (picked.nil? || sheet.reachable?(picked)) %>
+<div class="duel-practice">
+  <% if sheet.ready? %>
+    <%= tag.a(t("duels.challenge.button"), **bottom_sheet_opener("challenge-friend-sheet"), class: "button button--primary") %>
+    <%= render BottomSheetComponent.new(id: "challenge-friend-sheet", title: t("duels.challenge.sheet_title"), open: waiting.present? || picked.present?) do %>
+      <div class="duel-challenge-sheet" data-controller="challenge-sheet">
+        <% if waiting %>
+          <%= render "duels/challenge_sent", challenge: waiting, deck: sheet.decks.find { it.token == waiting.deck_token } %>
+        <% end %>
+        <%= form_with url: duel_challenges_path, method: :post, class: "duel-challenge",
+              html: { hidden: waiting.present? }, data: { challenge_sheet_target: "form", action: "change->challenge-sheet#mode" } do %>
+          <fieldset class="duel-challenge__group">
+            <legend class="duel-challenge__legend kicker"><%= t("duels.challenge.friend_legend") %></legend>
+            <% if sheet.friends.empty? %>
+              <p class="duel-sheet__reason"><%= t("duels.challenge.deferred.no_friends") %></p>
+            <% elsif sheet.online.empty? %>
+              <p class="duel-sheet__reason duel-challenge__live-only"><%= t("duels.challenge.no_friends") %></p>
+            <% end %>
+            <ul class="duel-challenge__friends">
+              <% [ *picked, *sheet.friends.partition { sheet.reachable?(it) }.flatten(1) ].uniq.each do |friend| %>
+                <%= render "duels/challenge_friend_choice", sheet:, friend:, checked: friend == picked, live: %>
+              <% end %>
+            </ul>
+          </fieldset>
+          <%= render("duels/challenge_decks", sheet:) %>
+          <%= render "duels/challenge_days", live_allowed: true, live_checked: live, days: sheet.days || 1 %>
+          <p class="duel-lobby__line duel-lobby__line--muted duel-challenge__clockless"><%= t("duels.without_clock") %></p>
+          <%= render ButtonComponent.new(type: :submit) do %><%= t("duels.challenge.send") %><% end %>
+        <% end %>
+      </div>
+    <% end %>
+  <% else %>
+    <%= render ButtonComponent.new(disabled: true, describedby: "duel-challenge-reason") do %><%= t("duels.challenge.button") %><% end %>
+    <p id="duel-challenge-reason" class="duel-lobby__line duel-lobby__line--muted"><%= t("duels.challenge.no_deck") %></p>
+  <% end %>
+</div>

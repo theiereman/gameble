@@ -1,6 +1,6 @@
 <div class="purchase-confirmation">
   <div class="modal__head">
-    <h2 id="archive-purchase-title" class="modal__title" tabindex="-1" data-purchase-dialog-target="title"><%= t("market.archive_purchases.result.title", card: @card.title) %></h2>
+    <h2 id="archive-purchase-title" class="modal__title kicker" tabindex="-1" data-purchase-dialog-target="title"><%= t("market.archive_purchases.result.title", card: @card.title) %></h2>
     <button type="button" class="modal__close" aria-label="<%= t("purchase_confirmation.close") %>" data-action="dialog#close">
       <%= pixel_icon("close", class: "modal__close-icon") %>
     </button>

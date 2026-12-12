@@ -3,7 +3,7 @@
   <p class="landing-module__subtitle"><%= t("landings.show.concept.subtitle") %></p>
   <%= render PanelComponent.new(brackets: true, class: "landing-concept__panel") do %>
     <ul class="landing-rarities" aria-label="<%= t("landings.show.concept.cards_label") %>">
-      <% odds_rows(Game::DrawOdds::REGULAR).each do |row| %>
+      <% odds_rows(Game::PackRules.call.regular_odds).each do |row| %>
         <% view = samples[row.key] %>
         <li class="landing-rarity landing-rarity--<%= row.key %>" data-tier="<%= row.key %>">
           <span class="landing-rarity__slot">

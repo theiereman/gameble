@@ -3,7 +3,9 @@ module Game
     module PlayerBanned
       def self.call(event)
         player = Accounts::PlayerById.call(event.data.fetch(:player_id))
-        DropFriendsAndTrades.new.call(player:).value!
+        TradeLocks.players(*LoseByRemoval.counterpart_ids(player))
+        DropFriendsAndTrades::Silent.new.call(player:).value!
+        LoseByRemoval::Silent.new.call(player:).value!
       end
     end
   end

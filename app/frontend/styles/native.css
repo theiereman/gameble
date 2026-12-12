@@ -98,6 +98,9 @@
 @media (max-width: 719px) {
   :root[data-native-app] .trade-board__actions {
     position: static;
+  }
+
+  :root[data-native-app] .trade-board:not(.trade-board--shown) .trade-board__actions {
     padding: var(--space-4) 0 0;
     background: none;
   }

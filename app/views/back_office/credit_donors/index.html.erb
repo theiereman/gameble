@@ -4,14 +4,14 @@
   <h1><%= t(".heading") %></h1>
 
   <%= render PanelComponent.new(tag: :p) do %>
-    <%= t(".intro", length: Accounts::CreditDonor::NAME_LENGTH) %>
+    <%= t(".intro", length: Accounts::TextLimits::CREDIT_DONOR_NAME) %>
   <% end %>
 
   <%= form_with url: back_office_credit_donors_path, method: :post, class: "announcement-editor" do %>
     <p class="announcement-editor__field">
       <label for="credit-donor-name"><%= t(".name_label") %></label>
       <%= text_field_tag :name, nil, id: "credit-donor-name", class: "ban-form__field", required: true, autocomplete: "off",
-            maxlength: Accounts::CreditDonor::NAME_LENGTH %>
+            maxlength: Accounts::TextLimits::CREDIT_DONOR_NAME %>
     </p>
     <p class="announcement-editor__actions">
       <%= render ButtonComponent.new(type: :submit) do %><%= t(".add") %><% end %>

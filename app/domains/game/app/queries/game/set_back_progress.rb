@@ -4,9 +4,9 @@ module Game
       def missing = required - held
     end
 
-    def self.call(player, keys)
+    def self.call(player, keys = nil)
       season = Catalog::PublishedSeason.call
-      sets = set_ids(season, keys.to_set)
+      sets = set_ids(season, keys)
       return {} if sets.empty?
 
       standings = SetsInProgress.call(player, season:)
@@ -18,15 +18,15 @@ module Game
     end
 
     def self.set_ids(season, keys)
-      return {} if season.nil? || keys.empty?
+      return {} if season.nil? || keys&.empty?
 
-      Catalog::SeasonSets.every_kind(season:).where(kind: EarnedSetBacks::KINDS).pluck(:kind, :key, :id)
-        .to_h { |kind, key, id| [ CardBacks.set_key(kind, key), id ] }
-        .slice(*keys)
+      every_set = Catalog::SeasonSets.every_kind(season:).where(kind: EarnedSetBacks::KINDS).pluck(:kind, :key, :id)
+        .to_h { |kind, key, id| [ CardBackCatalog.set_key(kind, key), id ] }
+      keys ? every_set.slice(*keys) : every_set
     end
 
     def self.back_tier_required(figure)
-      complete = figure.tiers.fetch(Catalog::SetTier::COMPLETE, figure.total)
+      complete = figure.tiers.fetch(Catalog::TierTable::COMPLETE, figure.total)
       figure.tiers.values.select { it * 2 >= complete }.min || complete
     end
 

@@ -1,4 +1,5 @@
 import type { FocusTarget } from "./booster"
+import { askChromeElement } from "./events"
 import type { BoosterStageHost } from "./booster_host"
 import type { BoosterOutlets } from "./booster_render_host"
 import type BoosterActionsController from "../controllers/booster_actions_controller"
@@ -104,7 +105,7 @@ export class OutletAccess {
   focusElement(target: FocusTarget): HTMLElement | null {
     const { actions, tray } = this.outlets()
     if (target === "open") return actions?.openButton ?? null
-    if (target === "home") return document.querySelector<HTMLElement>(".top-bar__home")
+    if (target === "home") return askChromeElement("gameble:home-link-requested")
     if ("slot" in target) return tray?.slotElement(target.slot) ?? null
     return this.part(target.card, "hit")
   }

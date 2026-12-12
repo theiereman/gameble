@@ -1,0 +1,71 @@
+#!/usr/bin/env ruby
+# Usage: script/check_operation_steps [--update]
+# Fails when an operation calls another operation without `step`: `.value!`, `.value_or` or a result left unused
+# swallow its Failure. config/operation_steps.yml allows the calls that do so on purpose.
+
+require "prism"
+require "yaml"
+
+OPERATIONS_GLOB = "app/domains/*/app/operations/**/*.rb".freeze
+ALLOWANCE = "config/operation_steps.yml".freeze
+UNWRAPPERS = %i[value! value_or value failure or].freeze
+OPERATION_PARENT = /(\A|::)(Application)?Operation\z/
+
+def walk(node, parent = nil, &block)
+  block.call(node, parent)
+  node.compact_child_nodes.each { walk(it, node, &block) }
+end
+
+def parsed(file) = Prism.parse_file(file).value
+
+def operation_names
+  Dir.glob("app/domains/*/app/**/*.rb").flat_map do |file|
+    names = []
+    walk(parsed(file)) do |node, _|
+      names << node.constant_path.slice.split("::").last if node.is_a?(Prism::ClassNode) && node.superclass&.slice&.match?(OPERATION_PARENT)
+    end
+    names
+  end.uniq
+end
+
+def operation_call?(node, names)
+  return false unless node.is_a?(Prism::CallNode) && node.name == :call && node.receiver.is_a?(Prism::CallNode) && node.receiver.name == :new
+
+  constant = node.receiver.receiver
+  (constant.is_a?(Prism::ConstantReadNode) || constant.is_a?(Prism::ConstantPathNode)) && names.include?(constant.slice.split("::").last)
+end
+
+def ignored?(node, parent) = parent.is_a?(Prism::StatementsNode) && parent.body.last != node
+
+def offenders(names)
+  Dir.glob(OPERATIONS_GLOB).sort.flat_map do |file|
+    found = []
+    walk(parsed(file)) do |node, parent|
+      next unless operation_call?(node, names)
+
+      reason =
+        if parent.is_a?(Prism::CallNode) && parent.receiver.equal?(node) && UNWRAPPERS.include?(parent.name) then "unwrapped with .#{parent.name}"
+        elsif ignored?(node, parent) then "result ignored"
+        end
+      found << [ file, node.location.start_line, node.receiver.receiver.slice, reason ] if reason
+    end
+    found
+  end
+end
+
+found = offenders(operation_names)
+counts = found.group_by { |file, _, operation, _| "#{file}: #{operation}" }.transform_values(&:size)
+
+if ARGV.include?("--update")
+  File.write(ALLOWANCE, "# Operation calls that skip `step` on purpose, per file and operation; written by script/check_operation_steps --update.\n#{counts.to_yaml}")
+  puts "#{counts.values.sum} allowed calls"
+  exit
+end
+
+allowed = File.exist?(ALLOWANCE) ? YAML.load_file(ALLOWANCE) || {} : {}
+more = found.select { |file, _, operation, _| counts["#{file}: #{operation}"] > allowed.fetch("#{file}: #{operation}", 0) }
+if more.any?
+  puts "Operations called without `step` drop their Failure; write `step Operation.new.call(...)`:"
+  more.each { |file, line, operation, reason| puts "#{file}:#{line}: #{operation} #{reason}" }
+  exit 1
+end

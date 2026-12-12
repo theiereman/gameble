@@ -24,6 +24,16 @@ class FriendSearchesControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "the add form and its results the browser tests are mounted on" do
+    sign_in @alice
+
+    get friends_path(locale: :en)
+    assert_html_fixture "friend_add", ".invite-panel__add"
+
+    get friend_search_path(locale: :en, q: "sa"), headers: { "Turbo-Frame" => "friend-search-results" }
+    assert_html_fixture "friend_search_results", "turbo-frame#friend-search-results"
+  end
+
   test "a friend or an invited player is listed without a button" do
     Game::SendInvitation.new.call(player: @alice, recipient_token: @bob.token)
     sign_in @alice

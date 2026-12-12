@@ -45,6 +45,7 @@ class MarketsController < ApplicationController
     def load_searched
       card_season_id = @filters.searched_card(I18n.locale)
       @searched = Catalog::CardViews.call([ card_season_id ], locale: I18n.locale)[card_season_id] if card_season_id
+      @orderable = @searched.present? && Game::Market::SoldRarities.of_cards([ @searched.card_id ]).any?
     end
 
     def load_wanted_count

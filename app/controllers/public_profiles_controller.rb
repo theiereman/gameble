@@ -16,6 +16,9 @@ class PublicProfilesController < ApplicationController
 
     load_profile(@owner)
     load_own_metrics(@owner)
+    @stage_back = Game::CardBackCatalog.find(Game::CardBackCatalog.active_key(@owner))
+    @duel_record = Game::DuelRecord.call(@owner)
+    @duel_feats = Game::DuelFeats.call(@owner)
     @owner_title = Game::WornTitle.call(@owner)
     load_relation
   end
@@ -60,13 +63,13 @@ class PublicProfilesController < ApplicationController
 
     def load_owner
       @owner = Accounts::PlayerByToken.call(params[:token])
-      return if Game::Visibility.visible?(current_player, @owner)
+      return if Game::ProfileAccess.visible?(current_player, @owner)
 
       render "public_profiles/unavailable", status: :not_found
     end
 
     def load_relation
-      return unless Game::Visibility.visible?(current_player, @owner, staff_sees_all: false)
+      return unless Game::ProfileAccess.visible?(current_player, @owner, staff_sees_all: false)
 
       @relation = Game::ProfileRelation.call(current_player, @owner)
     end

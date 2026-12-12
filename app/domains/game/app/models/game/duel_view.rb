@@ -1,54 +1,69 @@
 module Game
-  class DuelView < Data.define(:token, :state, :move_number, :round, :caller, :mine, :theirs, :hand, :current_call, :rounds, :result,
-    :deadline, :server_time, :away_until)
-    Side = Data.define(:role, :deck, :played, :score, :margin, :stats_left)
+  # The only way a duel reaches a player, a page, a stream or the bot: what one seat may see.
+  class DuelView < Data.define(:token, :practice, :role, :mine, :theirs, :journal, :outcome, :ending)
+    Face = Data.define(:index, :attack, :defence, :card)
+    Side = Data.define(:role, :life, :max_life)
+    Entry = Data.define(:number, :mine, :pass, :card, :target, :hit, :chance_percent, :damage, :riposte, :mine_life, :theirs_life)
 
-    def self.for(duel, seat)
+    def self.for(duel, seat, locale: nil)
       raise ArgumentError, "the seat is not at this duel" unless seat.duel_id == duel.id
+      return VersionOneDuelView.for(duel, seat) if duel.kind == :rounds
+      return ChallengeView.for(duel, seat, locale:) unless duel.started?
+      return LanesDuelView.for(duel, seat, locale:) if duel.lanes?
 
-      role = seat.role.to_sym
-      return unstarted(duel, role) unless duel.started?
-
-      rules = duel.rules
-      new(token: duel.token, state: duel.state.to_sym, move_number: duel.move_number, round: rules.round, caller: rules.caller,
-        mine: side(rules, role), theirs: side(rules, DuelRules.other(role)), hand: rules.hand(role),
-        current_call: current_call(rules, role), rounds: rules.played_rounds, result: duel.result&.to_sym,
-        deadline: deadline(duel), server_time: Time.current, away_until: away_until(duel, seat))
+      shooting(duel, seat.role.to_sym, locale)
     end
 
-    def self.unstarted(duel, role)
-      new(token: duel.token, state: duel.state.to_sym, move_number: duel.move_number, round: nil, caller: nil,
-        mine: empty_side(role), theirs: empty_side(DuelRules.other(role)), hand: [], current_call: nil, rounds: [], result: nil,
-        deadline: deadline(duel), server_time: Time.current, away_until: nil)
+    def self.shooting(duel, role, locale)
+      state = duel.engine_state
+      shots = duel.shots.to_a
+      cards = locale ? Catalog::CardViews.call(shot_card_season_ids(duel, shots), locale:) : {}
+      face = ->(of, index) { snapshot_face(duel.snapshot(of), index, cards) }
+      new(token: duel.token, practice: duel.practice?, role:, mine: side(state, role, duel.first_caller.to_sym),
+        theirs: side(state, DuelRules.other(role), duel.first_caller.to_sym), journal: shots.reverse.map { entry(it, role, face) },
+        outcome: outcome(duel.result, role), ending: state.ending)
     end
 
-    def self.away_until(duel, seat)
-      return unless duel.state == "active"
-
-      lease = duel.seats.find { it.role != seat.role }&.present_until
-      lease + DuelClock::ABSENCE if lease && lease <= Time.current
+    def self.side(state, role, first_shooter)
+      rules = DuelRules.shooting
+      Side.new(role:, life: state.lives.fetch(role), max_life: role == first_shooter ? rules::FIRST_LIFE : rules::SECOND_LIFE)
     end
 
-    def self.deadline(duel)
-      duel.move_deadline_at if DuelClock.new(duel, []).open?
+    def self.entry(shot, viewer, face)
+      shooter = shot.shooter.to_sym
+      lives = { challenger: shot.challenger_life_after, opponent: shot.opponent_life_after }
+      mine_life, theirs_life = lives.values_at(viewer, DuelRules.other(viewer))
+      return Entry.new(number: shot.number, mine: shooter == viewer, pass: true, card: nil, target: nil, hit: nil, chance_percent: nil,
+        damage: nil, riposte: nil, mine_life:, theirs_life:) if shot.passed
+
+      Entry.new(number: shot.number, mine: shooter == viewer, pass: false, card: face.call(shooter, shot.card_index),
+        target: shot.target_index && face.call(DuelRules.other(shooter), shot.target_index), hit: shot.hit, chance_percent: percent(shot),
+        damage: shot.damage, riposte: shot.riposte, mine_life:, theirs_life:)
     end
 
-    def self.empty_side(role) = Side.new(role:, deck: [], played: [], score: 0, margin: BigDecimal(0), stats_left: DuelStat::STATS)
+    def self.percent(shot) = shot.target_index ? (100.0 * shot.attack / (shot.attack + shot.defence)).round : 100
 
-    def self.side(rules, role)
-      Side.new(role:, deck: rules.deck(role), played: rules.played(role), score: rules.scores.fetch(role),
-        margin: rules.margins.fetch(role), stats_left: rules.stats_left(role))
+    def self.outcome(result, role)
+      case result
+      when nil then nil
+      when "draw" then :draw
+      when role.to_s then :win
+      else :loss
+      end
     end
 
-    def self.current_call(rules, role)
-      locked = rules.pending
-      return if locked.nil?
-
-      card = rules.card(locked.caller.to_sym, locked.caller_card_season_id)
-      return DuelRules::Call.new(card:, stat: nil, direction: nil) unless locked.caller.to_sym == role
-
-      DuelRules::Call.new(card:, stat: locked.stat.to_sym, direction: locked.direction.to_sym)
+    def self.snapshot_face(snapshot, index, cards)
+      row = snapshot.fetch(index)
+      Face.new(index:, attack: row[:attack], defence: row[:defence], card: cards[row[:card_season_id]])
     end
-    private_class_method :away_until, :deadline, :unstarted, :empty_side, :side, :current_call
+
+    def self.shot_card_season_ids(duel, shots)
+      shots.reject(&:passed).flat_map do |shot|
+        shooter = shot.shooter.to_sym
+        [ [ shooter, shot.card_index ], [ DuelRules.other(shooter), shot.target_index ] ]
+      end.uniq.filter_map { |of, index| index && duel.snapshot(of).fetch(index)[:card_season_id] }
+    end
+
+    private_class_method :shooting, :side, :entry, :percent, :outcome, :snapshot_face, :shot_card_season_ids
   end
 end

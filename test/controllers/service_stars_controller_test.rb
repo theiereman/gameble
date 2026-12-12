@@ -1,10 +1,12 @@
 require "test_helper"
 require_relative "../support/active_titles"
 require_relative "../support/steam_sign_in"
+require_relative "../../app/domains/game/test/support/friendships"
 
 class ServiceStarsControllerTest < ActionDispatch::IntegrationTest
   include ActiveTitles
   include SteamSignIn
+  include Friendships
 
   setup do
     @owner = accounts_players(:player)
@@ -17,9 +19,9 @@ class ServiceStarsControllerTest < ActionDispatch::IntegrationTest
   def rows = css_select(".service-star__row").map { |row| row.css("th, td").map { it.text.squish } }
 
   def graded_by_the_job
-    claim_days(@owner, 14)
+    claim_bonus_days(@owner, 14)
     complete_sets(@owner, 2)
-    claim_days(@other, 1)
+    claim_bonus_days(@other, 1)
     grade_members
   end
 
@@ -51,7 +53,7 @@ class ServiceStarsControllerTest < ActionDispatch::IntegrationTest
 
   test "a seat shows in place of the post on its service's row, with its season, in both languages" do
     graded_by_the_job
-    Game::ServiceSeat.create!(service: "archives", season_number: 1, player_id: @owner.id)
+    seat!("archives", 1, @owner)
 
     get star_path(locale: :en)
 
@@ -69,8 +71,8 @@ class ServiceStarsControllerTest < ActionDispatch::IntegrationTest
 
   test "a figure reads in words, singular or plural" do
     graded_by_the_job
-    Game::ServiceStanding.where(player_id: @owner.id, service: "exchanges").update_all(figure: 1)
-    Game::ServiceStanding.where(player_id: @owner.id, service: "bourse").update_all(figure: 12_400)
+    change_standing!(@owner, "exchanges", figure: 1)
+    change_standing!(@owner, "bourse", figure: 12_400)
 
     get star_path(locale: :en)
 
@@ -127,8 +129,7 @@ class ServiceStarsControllerTest < ActionDispatch::IntegrationTest
     get star_path
     assert_response :not_found
 
-    low, high = [ @owner.id, friend.id ].minmax
-    Game::Friendship.create!(low_player_id: low, high_player_id: high)
+    make_friends(@owner, friend)
     get star_path
     assert_response :success
   end

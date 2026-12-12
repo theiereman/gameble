@@ -1,0 +1,138 @@
+/* ---- The deck editor's sheet, the name and the spread of the deck, beside the deck: its cost against the budget, its
+   places and the line on what the first turn lets it do. A hovered card shows in lime what it would do to the cost. ---- */
+
+.deck-editor__hero {
+  display: grid;
+  gap: var(--space-7);
+  min-width: 0;
+}
+
+@media (min-width: 1180px) {
+  .deck-editor__hero {
+    grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
+  }
+}
+
+.deck-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.deck-sheet__name {
+  min-height: var(--space-touch-min);
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: var(--color-text-max);
+  font: var(--font-public-title);
+  letter-spacing: var(--tracking-banner-small);
+  text-transform: uppercase;
+}
+
+.deck-spread > h3 {
+  margin: 0;
+}
+
+.deck-formation {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-width: 0;
+}
+
+.deck-formation__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-5);
+}
+
+.deck-formation__head > :is(h2, p),
+.deck-formation__budget > p {
+  margin: 0;
+}
+
+.deck-formation__count {
+  color: var(--color-muted);
+  font: var(--font-label);
+  letter-spacing: var(--tracking-label);
+}
+
+.deck-formation__budget {
+  --bar-colour: var(--color-accent);
+
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+}
+
+.deck-formation__budget:has([data-tone="over"]) {
+  --bar-colour: var(--color-live-red-hi);
+}
+
+.deck-formation__budget:has([data-tone="preview"]) {
+  --bar-colour: var(--color-lime);
+}
+
+.deck-formation__credits {
+  flex: none;
+  color: var(--color-muted);
+  font: var(--font-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.deck-formation__credits > b {
+  color: var(--color-gold);
+  font: 400 2rem / 1 var(--font-family-vt323);
+  letter-spacing: normal;
+}
+
+.deck-formation__credits[data-tone="preview"] > b {
+  color: var(--color-lime);
+}
+
+.deck-formation__credits[data-tone="over"],
+.deck-formation__credits[data-tone="over"] > b {
+  color: var(--color-live-red-hi);
+}
+
+.deck-formation__bar {
+  flex: 1;
+  min-width: 0;
+  height: 8px;
+  border: 0;
+  background: var(--color-panel-raised);
+  box-shadow: inset 0 0 0 1px var(--color-line-deep);
+  color: var(--bar-colour);
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.deck-formation__bar::-webkit-progress-bar {
+  background: var(--color-panel-raised);
+}
+
+.deck-formation__bar::-webkit-progress-value {
+  background: var(--bar-colour);
+}
+
+.deck-formation__bar::-moz-progress-bar {
+  background: var(--bar-colour);
+}
+
+.deck-formation__status {
+  min-height: 1lh;
+  margin: 0;
+  color: var(--color-text);
+  font: var(--font-body-small);
+  letter-spacing: var(--tracking-body-small);
+}
+
+.deck-formation__turn {
+  margin: 0;
+  color: var(--color-muted);
+  font: var(--font-body-small);
+  letter-spacing: var(--tracking-body-small);
+}

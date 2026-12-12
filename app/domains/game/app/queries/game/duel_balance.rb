@@ -1,65 +1,110 @@
 module Game
   module DuelBalance
-    Figures = Data.define(:finished, :forfeited, :first_caller_wins, :decided_on_margin, :with_automatic_move, :stats_called) do
-      def played = finished - forfeited
-    end
-    Recipe = Data.define(:name, :decks, :wins)
-    Practice = Data.define(:archetype, :figures, :bot_wins)
-    Report = Data.define(:rules_version, :live, :recipes, :practice, :practice_total)
-    Call = Data.define(:duel_id, :stat, :direction, :automatic)
+    Figures = Data.define(:finished, :shots, :ko, :own_riposte_ko, :first_shooter_wins, :draws, :passed_turns, :absence_losses, :staked,
+      :long_shots, :long_shots_landed)
+    LanesFigures = Data.define(:finished, :draws, :on_points, :points_scored, :points_gap, :seat_turns, :empty_turns, :absence_losses,
+      :staked, :challenger_wins)
+    Pairs = Data.define(:pairs, :capsules, :most_capsules)
+    Report = Data.define(:rules_version, :kind, :live, :practice, :pairs, :regulars)
 
-    ARCHETYPE_ORDER = (DeckArchetypes::NAMES + [ DeckArchetypes::OTHER ]).freeze
-    COLUMNS = %i[id practice result first_caller forfeited_by challenger_score opponent_score bot_archetype challenger_cards
-      opponent_cards].freeze
+    REGULAR_DUELS = 5
+
+    CHANCE_UNDER_30 = "roll IS NOT NULL AND attack * 100 < 30 * (attack + defence)".freeze
+
+    FIGURES_SQL = <<~SQL.squish.freeze
+      SELECT (duel.mode = 'practice') AS practice, COUNT(*) AS finished,
+             COALESCE(SUM(shot.total), 0)::bigint AS shots,
+             COUNT(*) FILTER (WHERE duel.ending = 'ko') AS ko,
+             COUNT(*) FILTER (WHERE duel.ending = 'own_riposte_ko') AS own_riposte_ko,
+             COUNT(*) FILTER (WHERE duel.result = duel.first_caller) AS first_shooter_wins,
+             COUNT(*) FILTER (WHERE duel.result = 'draw') AS draws,
+             COALESCE(SUM(shot.passes), 0)::bigint AS passed_turns,
+             COUNT(*) FILTER (WHERE duel.ending = 'absence') AS absence_losses,
+             COUNT(*) FILTER (WHERE EXISTS (SELECT 1 FROM game_duel_stakes AS stake WHERE stake.duel_id = duel.id)) AS staked,
+             COALESCE(SUM(shot.long_total), 0)::bigint AS long_shots,
+             COALESCE(SUM(shot.long_landed), 0)::bigint AS long_shots_landed
+        FROM game_duels AS duel
+        LEFT JOIN LATERAL (
+          SELECT COUNT(*) AS total, COUNT(*) FILTER (WHERE passed) AS passes,
+                 COUNT(*) FILTER (WHERE #{CHANCE_UNDER_30}) AS long_total,
+                 COUNT(*) FILTER (WHERE #{CHANCE_UNDER_30} AND hit) AS long_landed
+            FROM game_duel_shots WHERE duel_id = duel.id
+        ) AS shot ON TRUE
+       WHERE duel.state = 'finished' AND duel.rules_version = :rules_version
+       GROUP BY 1
+    SQL
+
+    LANES_FIGURES_SQL = <<~SQL.squish.freeze
+      SELECT (duel.mode = 'practice') AS practice, COUNT(*) AS finished,
+             COUNT(*) FILTER (WHERE duel.result = 'draw') AS draws,
+             COUNT(*) FILTER (WHERE duel.ending = 'points') AS on_points,
+             COALESCE(SUM(duel.challenger_score + duel.opponent_score) FILTER (WHERE duel.ending = 'points'), 0)::bigint AS points_scored,
+             COALESCE(SUM(ABS(duel.challenger_score - duel.opponent_score)) FILTER (WHERE duel.ending = 'points'), 0)::bigint AS points_gap,
+             COALESCE(SUM(2 * duel.revealed_turns), 0)::bigint AS seat_turns,
+             COALESCE(SUM(2 * duel.revealed_turns - placed.seat_turns), 0)::bigint AS empty_turns,
+             COUNT(*) FILTER (WHERE duel.ending = 'absence') AS absence_losses,
+             COUNT(*) FILTER (WHERE EXISTS (SELECT 1 FROM game_duel_stakes AS stake WHERE stake.duel_id = duel.id)) AS staked,
+             COUNT(*) FILTER (WHERE duel.result = 'challenger') AS challenger_wins
+        FROM game_duels AS duel
+        LEFT JOIN LATERAL (
+          SELECT COUNT(DISTINCT (turn, role)) AS seat_turns
+            FROM game_duel_placements WHERE duel_id = duel.id AND turn <= duel.revealed_turns
+        ) AS placed ON TRUE
+       WHERE duel.state = 'finished' AND duel.rules_version = :rules_version
+       GROUP BY 1
+    SQL
+
+    REGULARS_SQL = <<~SQL.squish.freeze
+      SELECT COUNT(*)
+        FROM (
+          SELECT seat.player_id
+            FROM game_duels AS duel
+            JOIN game_duel_seats AS seat ON seat.duel_id = duel.id
+           WHERE duel.state = 'finished' AND duel.mode <> 'practice' AND duel.rules_version = :rules_version
+             AND seat.player_id IS NOT NULL
+           GROUP BY seat.player_id
+          HAVING COUNT(*) >= #{REGULAR_DUELS}
+        ) AS regulars
+    SQL
+
+    PAIRS_SQL = <<~SQL.squish.freeze
+      SELECT COUNT(*) AS pairs, COALESCE(SUM(capsules), 0)::bigint AS capsules, COALESCE(MAX(capsules), 0) AS most_capsules
+        FROM (
+          SELECT COUNT(*) FILTER (WHERE duel.capsule = 'granted') AS capsules
+            FROM game_duels AS duel
+            JOIN game_duel_seats AS challenger ON challenger.duel_id = duel.id AND challenger.role = 'challenger'
+            JOIN game_duel_seats AS opponent ON opponent.duel_id = duel.id AND opponent.role = 'opponent'
+           WHERE duel.state = 'finished' AND duel.mode <> 'practice' AND duel.rules_version = :rules_version
+             AND challenger.player_id IS NOT NULL AND opponent.player_id IS NOT NULL
+           GROUP BY LEAST(challenger.player_id, opponent.player_id), GREATEST(challenger.player_id, opponent.player_id)
+        ) AS pairs
+    SQL
+
+    SHOOTING = [ FIGURES_SQL, Figures ].freeze
+    LANES = [ LANES_FIGURES_SQL, LanesFigures ].freeze
 
     def self.versions
-      (Duel.where(state: "finished").distinct.pluck(:rules_version) | [ DuelRules::VERSION ]).sort.reverse
+      finished = Duel.where(state: "finished", rules_version: DuelRules.shooting::VERSION..).distinct.pluck(:rules_version)
+      (finished | [ DuelRules.shooting::VERSION, DuelRules.current ]).sort.reverse
     end
 
-    # shortcut: aggregates the version's finished duels in Ruby; move the counts to SQL once a version holds thousands of duels.
     def self.call(rules_version)
-      finished = Duel.where(state: "finished", rules_version:)
-      calls = DuelRound.where(duel_id: finished.select(:id))
-        .pluck(:duel_id, :stat, :direction, Arel.sql("caller_automatic OR answer_automatic"))
-        .map { Call.new(*it) }.group_by(&:duel_id)
-      practice, live = finished.select(*COLUMNS).partition(&:practice)
-
-      Report.new(rules_version:, live: figures(live, calls), recipes: recipes(live), practice: practice_rows(practice, calls),
-        practice_total: figures(practice, calls))
+      kind = DuelRules.for(rules_version)::KIND
+      live, practice = figures(rules_version, *(kind == :lanes ? LANES : SHOOTING))
+      pairs = Pairs.new(**select_all(PAIRS_SQL, rules_version).first.symbolize_keys)
+      regulars = select_all(REGULARS_SQL, rules_version).first.fetch("count") if kind == :lanes
+      Report.new(rules_version:, kind:, live:, practice:, pairs:, regulars:)
     end
 
-    def self.figures(duels, calls)
-      played = duels.reject(&:forfeited_by)
-      Figures.new(
-        finished: duels.size,
-        forfeited: duels.size - played.size,
-        first_caller_wins: played.count { it.result == it.first_caller },
-        decided_on_margin: played.count { it.challenger_score == it.opponent_score && it.result != "draw" },
-        with_automatic_move: played.count { calls.fetch(it.id, []).any?(&:automatic) },
-        stats_called: played.flat_map { calls.fetch(it.id, []) }.map { [ it.stat.to_sym, it.direction.to_sym ] }.tally
-      )
+    def self.figures(rules_version, sql, shape)
+      rows = select_all(sql, rules_version).to_h { [ it.delete("practice"), shape.new(**it.symbolize_keys) ] }
+      none = shape.new(**shape.members.index_with { 0 })
+      [ rows.fetch(false, none), rows.fetch(true, none) ]
     end
 
-    def self.recipes(duels)
-      decks = duels.reject(&:forfeited_by).flat_map do |duel|
-        DuelRules::ROLES.map { |role| [ DeckArchetypes.classify(duel.cards(role)), duel.result == role.to_s ] }
-      end
-      by_name = decks.group_by(&:first)
-      ARCHETYPE_ORDER.filter_map do |name|
-        Recipe.new(name:, decks: by_name[name].size, wins: by_name[name].count(&:last)) if by_name.key?(name)
-      end
+    def self.select_all(sql, rules_version)
+      Duel.connection.select_all(Duel.sanitize_sql_array([ sql, { rules_version: } ]), "Game::DuelBalance").to_a
     end
-
-    def self.practice_rows(duels, calls)
-      by_archetype = duels.group_by { it.bot_archetype || DeckArchetypes::OTHER }
-      ARCHETYPE_ORDER.filter_map do |archetype|
-        group = by_archetype[archetype] or next
-        Practice.new(archetype:, figures: figures(group, calls), bot_wins: group.count { bot_won?(it) })
-      end
-    end
-
-    def self.bot_won?(duel) = duel.forfeited_by.nil? && duel.result == PracticeBot::ROLE.to_s
-
-    private_class_method :figures, :recipes, :practice_rows, :bot_won?
+    private_class_method :figures, :select_all
   end
 end

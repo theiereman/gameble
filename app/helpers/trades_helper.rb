@@ -14,8 +14,7 @@ module TradesHelper
 
   BoardPick = Data.define(:key, :view, :owned, :reserved, :max, :copies, :other_copies, :price, :decks) do
     def unavailable? = max < 1
-    def decked? = decks.any?
-    def reserved_elsewhere = reserved - (decked? ? 1 : 0)
+    def decked? = decks.decked?
   end
   BoardLine = Data.define(:pick, :quantity) do
     def key = pick.key
@@ -25,8 +24,8 @@ module TradesHelper
   end
 
   def trades_refusal(friend)
-    if !Game::Visibility.open_to_friends?(current_player) then :own_profile_private
-    elsif !Game::Visibility.open_to_friends?(friend) then :friend_profile_private
+    if !Game::ProfileAccess.open_to_friends?(current_player) then :own_profile_private
+    elsif !Game::ProfileAccess.open_to_friends?(friend) then :friend_profile_private
     end
   end
 
@@ -65,9 +64,12 @@ module TradesHelper
       yours: trade_side_title(row.own_side, cards, open: row.open?))
   end
 
+  CHIP_TONES = { yours: "alert", theirs: "accent", concluded: "lime", closed: "muted", duel_received: "gold", duel_sent: "accent", in_duel: "gold" }.freeze
+
   def trade_chip(row)
-    tone = { yours: "alert", theirs: "accent", concluded: "lime", closed: "muted" }.fetch(row.state)
-    [ tone, t("trades.chip.#{row.state}") ]
+    return [ row.outcome == "won" ? "lime" : "muted", t("trades.chip.duelled.#{row.outcome}") ] if row.state == :duelled
+
+    [ CHIP_TONES.fetch(row.state), t("trades.chip.#{row.state}") ]
   end
 
   def trade_answer_unseen?(row)
@@ -96,6 +98,8 @@ module TradesHelper
     case row.state
     when :concluded then [ t("trades.side.friend_received", name:), t("trades.side.you_received") ]
     when :closed then [ t("trades.side.friend_offered", name:), t("trades.side.you_give") ]
+    when :duel_received, :duel_sent, :in_duel then [ t("trades.side.friend_stake", name:), t("trades.side.your_stake") ]
+    when :duelled then trade_duelled_labels(row, name)
     else [ t("trades.side.friend_gives", name:), t("trades.side.you_give") ]
     end
   end
@@ -109,8 +113,20 @@ module TradesHelper
 
     name = friend_name(row.friend)
     { yours: t("trades.board.yours", name:), theirs: t("trades.board.theirs", name:),
-      concluded: t("trades.board.concluded"), closed: t("trades.board.closed") }.fetch(row.state)
+      concluded: t("trades.board.concluded"), closed: t("trades.board.closed"), duel_received: trade_winner_takes(row),
+      duel_sent: trade_winner_takes(row), in_duel: trade_locked(row), duelled: t("trades.board.duelled") }.fetch(row.state)
   end
+
+  def trade_phone_message(row)
+    case row.state
+    when :duel_sent then t("trades.board.theirs", name: friend_name(row.friend))
+    when :in_duel then trade_winner_takes(row)
+    end
+  end
+
+  def trade_winner_takes(row) = t("trades.board.winner_takes_html", count: trade_stake_count(row))
+
+  def trade_locked(row) = t("trades.board.locked", count: trade_stake_count(row))
 
   def trade_side_count(lines)
     copies = lines.sum(&:quantity)
@@ -121,7 +137,7 @@ module TradesHelper
   def trade_card_limit(side, held_copy)
     return 0 unless held_copy
 
-    side == :own ? held_copy.free : held_copy.offerable
+    side == :own ? held_copy.free : held_copy.quantity
   end
 
   def trade_card_key(view)
@@ -171,8 +187,7 @@ module TradesHelper
       friend: trade_board_side(:friend, held: friend_held, other_held: own_held, picks:, prices:, received: friend_lines),
       own: trade_board_side(:own, held: own_held, other_held: friend_held, picks:, prices:, received: own_lines, decks:),
       faces: (friend_lines + own_lines).filter_map { picks[it.card_season_id] }.uniq,
-      priced: prices.any?,
-      decks:, deck_views: picks.slice(*decks.keys)
+      priced: prices.any?
     }
   end
 
@@ -203,7 +218,7 @@ module TradesHelper
   def trade_pick_label(pick)
     goals = goal_marks.goals_for(pick.view.card_id)
     [ t("trade_board.card_label", title: pick.view.title, owned: trade_pick_text(:owned, pick.owned) { t("trade_board.owned", count: pick.owned) }),
-      (trade_pick_text(:reserved_elsewhere, pick.reserved_elsewhere) { t("trade_board.reserved_elsewhere", count: pick.reserved_elsewhere) } if pick.reserved_elsewhere.positive?),
+      (trade_pick_text(:reserved_elsewhere, pick.reserved) { t("trade_board.reserved_elsewhere", count: pick.reserved) } if pick.reserved.positive?),
       (deck_holding_words(pick.decks) if pick.decked?),
       (t("trade_board.unavailable") if pick.unavailable?),
       (trade_pick_text(:goals, goals.map(&:goal_id)) { goal_card_words(goals) } if goals.any?),
@@ -275,18 +290,18 @@ module TradesHelper
     def trade_pick_decks(pick)
       return unless pick.decked?
 
-      [ deck_holding_names(pick.decks), deck_removal_dialog_id(deck_removal_ref(pick.view)), t("decks.holding.remove_label", card: pick.view.title) ]
+      deck_holding_names(pick.decks)
     end
 
     def trade_board_side(side, held:, other_held:, picks:, prices:, received:, decks: {})
-      copies = trade_game_copies(held, picks, count: side == :own ? :free : :offerable)
+      copies = trade_game_copies(held, picks, count: side == :own ? :free : :quantity)
       other_copies = trade_game_copies(other_held, picks, count: :quantity)
       views = held.keys.filter_map { |id| picks[id] && [ id, picks[id] ] }
       views.sort_by! { |_, view| [ view.season_number, view.number ? 0 : 1, view.number.to_i, view.title ] }
       by_id = views.to_h do |id, view|
         row = held.fetch(id)
         [ id, BoardPick.new(key: trade_card_key(view), view:, owned: row.quantity, reserved: side == :own ? row.reserved : 0,
-          max: trade_card_limit(side, row), copies: copies[view.id], other_copies: other_copies[view.id], price: prices[id], decks: decks.fetch(id, [])) ]
+          max: trade_card_limit(side, row), copies: copies[view.id], other_copies: other_copies[view.id], price: prices[id], decks: decks.fetch(id, Game::DeckTags::NONE)) ]
       end
       { picks: by_id.values, lines: trade_board_initial_lines(received, by_id) }
     end
@@ -294,7 +309,7 @@ module TradesHelper
     def trade_board_initial_lines(received, picks_by_id)
       received.each_with_object([]) do |line, lines|
         pick = picks_by_id[line.card_season_id]
-        next if pick.nil? || pick.unavailable? || lines.any? { it.key == pick.key } || lines.size >= Game::TradeItem::MAX_CARDS_PER_SIDE
+        next if pick.nil? || pick.unavailable? || lines.any? { it.key == pick.key } || lines.size >= Game::TradeRules.max_cards_per_side
 
         lines << BoardLine.new(pick:, quantity: line.quantity.clamp(1, pick.max))
       end

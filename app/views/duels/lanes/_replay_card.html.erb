@@ -1,0 +1,8 @@
+<%# locals: (card:, side:) %>
+<%= tag.span class: "lanes-card", data: { side:, placed: (true if card.placed), out: (true if card.out?) } do %>
+  <%= render "duels/lanes/face", face: card.face %>
+  <% if card.worn? %>
+    <template><%= render "duels/lanes/face", face: card.face.with(defence: card.after) %></template>
+  <% end %>
+  <span class="lanes-card__flash" aria-hidden="true" hidden></span>
+<% end %>

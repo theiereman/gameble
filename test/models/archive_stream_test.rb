@@ -2,6 +2,7 @@ require "test_helper"
 require_relative "../support/market"
 require_relative "../support/market_auctions"
 require_relative "../support/archive_at_reference"
+require_relative "../../app/domains/market/test/support/market_archive"
 
 # A bought copy reaches every open market and shop page: one public stream per locale, sent by a job once the transaction commits.
 class ArchiveStreamTest < ActiveSupport::TestCase
@@ -10,13 +11,14 @@ class ArchiveStreamTest < ActiveSupport::TestCase
   include ActiveJob::TestHelper
   include MarketAuctions
   include MarketSettings
+  include MarketArchive
 
   setup do
     @player = accounts_players(:player)
     @card = catalog_card_seasons(:rare_card_one)
     @settings = open_market!(archive_price_rare: 500)
     fund!(@player, 1_000)
-    @stock = Game::Market::ArchiveStock.create!(card_season_id: @card.id, quantity: 2)
+    @stock = stock!(@card, quantity: 2)
   end
 
   def buy = Game::Market::BuyFromArchives.new.call(player: @player, card_season_id: @card.id, purchase_token: SecureRandom.base58(24), settings_token: @settings.token,

@@ -8,7 +8,7 @@ module Game
 
       announced = FeedEntry.reorganised?
       thresholds = ComputeServiceThresholds.new.call(measures:, now:).value!
-      players = Accounts::Player.where(id: measures.map(&:player_id)).index_by(&:id)
+      players = Accounts::PlayerDirectory.call.where(id: measures.map(&:player_id)).index_by(&:id)
 
       failed = measures.reject { graded?(it, players, thresholds, !announced) }
       AnnounceReorganisation.new.call if !announced && failed.empty? && ServiceGrade.exists?

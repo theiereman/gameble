@@ -1,28 +1,10 @@
+import type { BoosterMarket } from "./booster_market"
 import type { BoosterBank } from "./booster_types"
 import { RARITIES, type Rarity } from "./card_types"
-import {
-  SET_TIERS,
-  type CardBackView,
-  type OpeningAnswer,
-  type OpeningCard,
-  type OpeningSetTier,
-  type SetThreshold,
-  type SetTierName,
-} from "./opening"
+import type { CardBackView, OpeningAnswer, OpeningCard, OpeningSetTier, SetThreshold } from "./opening"
+import { SET_TIERS, type SetTierName } from "./set_tiers"
 
 export type Dataset = Readonly<Record<string, string | undefined>>
-
-export type BankValues = {
-  available: number
-  special: number
-  openable: number
-  reserveFull: boolean
-  nextSpecialKind: string
-  nextAvailableAt: string
-  serverTime: string
-  nextPackSize: number
-  nextSpecialSize: number
-}
 
 export type OpenedMarkup = {
   pack: Dataset | null
@@ -41,51 +23,38 @@ const tierOf = (value: string | undefined): Rarity =>
 const setTierOf = (value: string | undefined): SetTierName | null =>
   SET_TIERS.includes(value as SetTierName) ? (value as SetTierName) : null
 
-export function bankFrom({
-  available,
-  special,
-  openable,
-  reserveFull,
-  nextSpecialKind,
-  nextAvailableAt,
-  serverTime,
-  nextPackSize,
-  nextSpecialSize,
-}: BankValues): BoosterBank {
+export function bankFrom(data: Dataset): BoosterBank {
+  const nextPackSize = whole(data.nextPackSize)
+  const nextSpecialSize = whole(data.nextSpecialSize)
   return {
-    available,
-    special,
-    openable,
-    reserveFull,
-    nextSpecialKind: nextSpecialKind || null,
-    nextAvailableAt: nextAvailableAt || null,
-    serverTime,
+    available: whole(data.available),
+    special: whole(data.special),
+    openable: whole(data.openable),
+    reserveFull: data.reserveFull === "true",
+    nextSpecialKind: data.nextSpecialKind || null,
+    nextAvailableAt: data.nextAvailableAt || null,
+    serverTime: data.serverTime ?? "",
     nextPackSize: nextPackSize > 0 ? nextPackSize : null,
     nextSpecialSize: nextSpecialSize > 0 ? nextSpecialSize : null,
   }
 }
 
-export function bankValuesOf({
-  available,
-  special,
-  openable,
-  reserveFull,
-  nextSpecialKind,
-  nextAvailableAt,
-  serverTime,
-  nextPackSize,
-  nextSpecialSize,
-}: BoosterBank): BankValues {
+export function marketFrom(data: Dataset | null): BoosterMarket {
+  if (!data) return {}
+  const byTier = (prefix: string, tiers: readonly Rarity[]): Partial<Record<Rarity, number>> =>
+    Object.fromEntries(
+      tiers.flatMap((tier) => {
+        const value = data[`${prefix}${tier[0]!.toUpperCase()}${tier.slice(1)}`]
+        return value === undefined ? [] : [[tier, whole(value)]]
+      }),
+    )
   return {
-    available,
-    special,
-    openable,
-    reserveFull,
-    nextSpecialKind: nextSpecialKind ?? "",
-    nextAvailableAt: nextAvailableAt ?? "",
-    serverTime,
-    nextPackSize: nextPackSize ?? 0,
-    nextSpecialSize: nextSpecialSize ?? 0,
+    entrustUrl: data.entrustUrl ?? "",
+    sellUrl: data.sellUrl ?? "",
+    settings: data.settings ?? "",
+    duration: whole(data.duration),
+    entrustment: byTier("entrustment", RARITIES),
+    minimumPrice: byTier("minimumPrice", RARITIES),
   }
 }
 
@@ -128,7 +97,7 @@ export function setTierFrom(data: Dataset): OpeningSetTier | null {
   }
 }
 
-function cardBackFrom(pack: Dataset): CardBackView {
+export function cardBackFrom(pack: Dataset): CardBackView {
   const { cardBackS: s, cardBackM: m, cardBackXl: xl } = pack
   const season = Number(pack.cardBackSeason)
   return {

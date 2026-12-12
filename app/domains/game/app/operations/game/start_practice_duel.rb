@@ -1,37 +1,41 @@
 module Game
   class StartPracticeDuel < Operation
-    include DuelSteps
+    include DuelTurnSteps
 
-    def call(player:, deck_token:)
+    def call(player:, deck_token: nil)
       player = step require_player(player)
 
       transaction do
-        bot = PracticeBot.player_for(player)
-        TradeLocks.players(player.id, bot.id)
-        step idle(player)
-        step idle(bot)
-        deck = step ready_deck(player.id, deck_token)
-        archetype = PracticeBot.archetype_after(player)
-        cards = { challenger: DuelSnapshot.call(deck), opponent: DuelSnapshot.for_cards(PracticeBot.deck_cards(archetype)) }
-        step(cards.values.all? { it.size == PracticeBot::DECK_SIZE } ? Success() : Failure(:deck_not_ready))
-        start(player, bot, deck_token, cards, archetype)
+        TradeLocks.players(player.id)
+        step end_open_practice(player)
+        step begin_practice(player, deck_token)
       end
     end
 
     private
 
-    def start(player, bot, deck_token, cards, archetype)
-      duel = Duel.new(practice: true, bot_archetype: archetype)
-      duel.update!(state: "active", rules_version: DuelRules::VERSION, started_at: Time.current,
-        first_caller: DuelRules::ROLES.sample.to_s, move_number: 1, move_deadline_at: schedule(duel, 1, DuelClock::CALL),
-        **cards.to_h { |role, deck| [ :"#{role}_cards", deck.map(&:to_snapshot) ] },
-        **cards.to_h { |role, deck| [ :"#{role}_draw_order", deck.map(&:card_season_id).shuffle(random: SecureRandom) ] })
-      seats = {
-        challenger: DuelSeat.create!(duel_id: duel.id, role: "challenger", player_id: player.id, deck_token:, status: "seated"),
-        opponent: DuelSeat.create!(duel_id: duel.id, role: "opponent", player_id: bot.id, status: "seated")
-      }
-      step duel_published(DuelChallengeAccepted, player, duel, seats)
-      duel
+    def end_open_practice(player)
+      open = DuelSeat.exists?(player_id: player.id, mode: "practice", status: "seated")
+      open ? EndPracticeDuel.new.call(player:) : Success()
+    end
+
+    def begin_practice(player, deck_token)
+      deck = step FrozenDeck.for(player, deck_token:)
+      bot = PracticeBot.player_for(player)
+      duel = Duel.create!(lanes_duel(deck, BotDeck.build))
+      DuelSeat.create!(duel:, role: "challenger", player_id: player.id, deck_token: deck.deck_token, recipe: deck.recipe, status: "seated", mode: "practice")
+      DuelSeat.create!(duel:, role: "opponent", player_id: bot.id, status: "seated", mode: "practice")
+      step publish(PracticeDuelStarted.new(data: { duel_id: duel.id, challenger_id: player.id, opponent_id: bot.id }),
+        stream_name: Operation.stream_name(player.id))
+      enqueue_bot(duel)
+      Success(duel)
+    end
+
+    def lanes_duel(mine, theirs)
+      challenger_cards = snapshot(mine)
+      opponent_cards = snapshot(theirs)
+      { state: "active", rules_version: DuelRules.current, mode: "practice", started_at: Time.current, move_deadline_at: Time.current + DuelClock::BOT_TURN,
+        challenger_cards:, opponent_cards:, **drawn_orders(challenger_cards, opponent_cards) }
     end
   end
 end

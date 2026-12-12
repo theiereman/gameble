@@ -1,25 +1,21 @@
-<%# locals: (lobby:) %>
+<%# locals: (sheet:) %>
 <%= render PanelComponent.new(tag: :section, class: "duel-online", aria: { labelledby: "duel-online-heading" }) do %>
-  <h2 id="duel-online-heading" class="duel-lobby__heading"><%= t("duels.online.heading", count: lobby.reachable.size) %></h2>
-  <% if lobby.reachable.any? %>
-    <% supporters = Game::SupporterStatus.for_players(lobby.reachable.map(&:player)) %>
+  <h2 id="duel-online-heading" class="duel-lobby__heading"><%= t("duels.online.heading", count: sheet.online.size) %></h2>
+  <% if sheet.online.empty? %>
+    <p class="duel-online__note"><%= t("duels.online.none") %></p>
+  <% else %>
     <ul class="duel-online__list">
-      <% lobby.reachable.each do |row| %>
-        <li class="duel-online__row" data-duel-sheet-friend="<%= row.player.token %>">
-          <%= duel_player_name(row.player, supporters:) %>
-          <% if row.in_duel %>
-            <span class="duel-online__note"><%= t("duels.challenge.in_duel") %></span>
-          <% else %>
-            <%= render ButtonComponent.new(variant: :secondary, size: :small, opens: "duel-sheet",
-                  aria_label: t("duels.challenge.label", name: friend_name(row.player))) do %><%= t("duels.challenge.button") %><% end %>
-          <% end %>
+      <% sheet.online.each do |friend| %>
+        <li class="duel-online__row">
+          <span class="duel-choice">
+            <%= player_avatar(friend, class_name: "duel-choice__avatar") %>
+            <span class="duel-choice__text"><%= friend_name(friend) %></span>
+          </span>
+          <%= tag.a(t("duels.online.challenge"), class: "button button--secondary button--small",
+                **bottom_sheet_opener("challenge-friend-sheet").deep_merge(aria: { label: t("duels.online.challenge_spoken", name: friend_name(friend)) },
+                  data: { controller: "challenge-pick", action: "challenge-pick#pick", challenge_pick_friend_param: friend.token })) %>
         </li>
       <% end %>
     </ul>
-  <% elsif lobby.befriended? %>
-    <p class="duel-lobby__line duel-lobby__line--muted"><%= t("duels.online.none") %></p>
-  <% else %>
-    <p class="duel-lobby__line duel-lobby__line--muted"><%= t("duels.online.no_friends") %></p>
-    <%= render ButtonComponent.new(variant: :secondary, size: :small, href: friends_path) do %><%= t("duels.online.add_friends") %><% end %>
   <% end %>
 <% end %>

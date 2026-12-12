@@ -76,7 +76,8 @@ scope "back-office", module: :back_office, as: :back_office do
   post "market/charts/:kind/unpublish" => "chart_publications#unpublish", as: :unpublish_chart,
     constraints: { kind: /reactor|rarity_prices|edition_sales/ }
 
-  # How duels play, staff only: the finished duels of one rules version, live apart from practice.
+
+  # How duels play, staff only: the finished duels of one rules version, practice apart.
   resource :duels, only: :show
 
   # The card preview, both renderers side by side, administrators only.

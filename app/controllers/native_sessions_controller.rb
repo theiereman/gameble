@@ -6,7 +6,7 @@ class NativeSessionsController < ApplicationController
 
   def create
     authorize :native_session, :create?
-    player = NativeSignIn.player_for(params[:ticket], state: params[:state])
+    player = NativeSignIn.redeem(params[:ticket], state: params[:state])
     return head :unauthorized if player.nil? || player.removed?
 
     open_session_for(player)

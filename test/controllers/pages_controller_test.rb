@@ -7,6 +7,14 @@ require_relative "../support/steam_sign_in"
 require_relative "../support/holdings"
 require_relative "../support/market"
 require_relative "../support/market_listings"
+require_relative "../../app/domains/catalog/test/support/catalog_sets"
+require_relative "../../app/domains/game/test/support/weekly_goals"
+require_relative "../../app/domains/game/test/support/achievement_records"
+require_relative "../../app/domains/game/test/support/set_tiers"
+require_relative "../../app/domains/market/test/support/market_wallets"
+require_relative "../../app/domains/game/test/support/discoveries"
+require_relative "../../app/domains/catalog/test/support/card_seasons"
+require_relative "../../app/domains/game/test/support/player_states"
 
 # The hub, "Pont de commandement", a player's page, as the server renders
 # it; a visitor is sent to the landing.
@@ -19,6 +27,14 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
   include GameSets
   include GameTrades
   include SteamSignIn
+  include CatalogSets
+  include WeeklyGoals
+  include AchievementRecords
+  include SetTiers
+  include MarketWallets
+  include Discoveries
+  include CardSeasons
+  include PlayerStates
 
   COPY = {
     "fr" => {
@@ -32,7 +48,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
       "privacy.retention.market" => "votre portefeuille, vos mouvements de PiCoins, vos annonces, vos enchères, vos ordres d'achat, vos ventes à des ordres, vos achats aux Archives et vos notifications du marché\u202F: tant que le compte existe\u202F; à la suppression du compte, les notifications du marché et les entrées du fil qui annoncent vos ventes sont supprimées, votre nom est effacé des historiques d'enchères et le solde est détruit, mais le registre des PiCoins reste, sans identité, tant que le jeu existe\u202F;",
       "privacy.retention.signals" => "les signaux de comptes multiples\u202F: remplacés chaque jour, ils ne gardent que les faits du dernier calcul\u202F;",
       "privacy.market_deletion" => "Sur le marché, la suppression de votre compte supprime vos notifications du marché et les entrées du fil qui annoncent vos ventes, efface votre nom des historiques d'enchères, retire vos annonces et vos ordres d'achat en cours et libère vos maximums. Les ordres d'achat en cours d'un compte suspendu sont aussi retirés et leurs PiCoins rendus à son solde. Votre solde de PiCoins est détruit sans remboursement, une fois vos annonces, vos enchères en tête et vos ordres d'achat réglés. Le registre des PiCoins est conservé sans identité, pendant la durée indiquée plus haut.",
-      "updated" => "Dernière mise à jour\u202F: 23 novembre 2026"
+      "updated" => "Dernière mise à jour\u202F: 7 décembre 2026"
     },
     "en" => {
       "terms.no_money" => "No real money flows through it: nothing is bought with money, and cards are sold for PiCoins, the game's currency, never for money.",
@@ -45,11 +61,11 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
       "privacy.retention.market" => "your wallet, your PiCoin entries, your listings, your bids, your buy orders, your sales to orders, your Archive purchases and your market notices: as long as the account exists; when the account is deleted, the market notices and the feed entries announcing your sales are deleted, your name is erased from the bid histories and the balance is destroyed, but the PiCoin record stays, without identity, as long as the game exists;",
       "privacy.retention.signals" => "alt-account signals: replaced every day, they keep only the facts of the latest calculation;",
       "privacy.market_deletion" => "On the market, deleting your account deletes your market notices and the feed entries announcing your sales, erases your name from the bid histories, withdraws your open listings and your open buy orders and releases your maximums. A suspended account's open buy orders are withdrawn too and their PiCoins returned to its balance. Your PiCoin balance is destroyed without refund, once your listings, leading bids and buy orders are resolved. The PiCoin record is kept without identity, for the period stated above.",
-      "updated" => "Last updated: 23 November 2026"
+      "updated" => "Last updated: 7 December 2026"
     }
   }.freeze
 
-  PLAYER_HUB_QUERIES = 38
+  PLAYER_HUB_QUERIES = 39
 
   OWNERSHIP_NOTICE = "Toutes les illustrations appartiennent aux éditeurs des jeux et à leurs artistes, que nous respectons."
 
@@ -71,10 +87,10 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
   end
 
   def trade_away_only_copy(card_season_id)
-    Game::Holding.where(player_id: @player.id, card_season_id:).update_all(quantity: 0)
+    set_copies(@player, card_season_id, 0)
     received = fixture_tier_ids.first
     conclude_trade(@player, accounts_players(:moderator), offer: { card_season_id => 1 }, request: { received => 1 })
-    Game::Holding.where(player_id: @player.id, card_season_id: received).update_all(last_gained_at: 1.day.ago)
+    set_last_gained_at(@player, received, 1.day.ago)
   end
 
   def written_statements(&request)
@@ -90,7 +106,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
 
   test "the showcase's line names the card's main theme as its genre" do
     hold(@player, catalog_card_seasons(:portal_one).id, gained_at: 1.hour.ago)
-    Catalog::CardSeason.where(id: catalog_card_seasons(:portal_one).id).update_all(main_theme: "puzzle")
+    set_main_theme(catalog_card_seasons(:portal_one).id, "puzzle")
     sign_in(@player)
 
     get home_path(locale: :fr)
@@ -113,6 +129,15 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select ".hub-showcase h2", "Portal"
     assert_select ".hub-showcase form[action='/en/cards/portal/seasons/1/repost'] button", "Repost"
+  end
+
+  test "the hub's menu is captured for the browser tests" do
+    sign_in(@player)
+
+    get home_path(locale: :en)
+    get home_path(locale: :en)
+
+    assert_html_fixture "hub", ".hub"
   end
 
   test "the hub's extras list, hidden behind its back button: how it works, the release notes, then support, GitHub and Discord in a new tab" do
@@ -153,8 +178,8 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
 
   test "a player's hub: the menu, the latest card held and the daily panel; without a goal, no goals block at all" do
     gained = 1.hour.ago.change(usec: 0)
-    Game::Holding.create!(player_id: @player.id, card_season_id: catalog_card_seasons(:portal_one).id, quantity: 2, last_gained_at: gained)
-    Game::SetTier.insert_all!([ { player_id: @player.id, set_id: catalog_sets(:valve_one).id, tier: "complete", reached_by: "trade",
+    hold(@player, catalog_card_seasons(:portal_one).id, 2, gained_at: gained)
+    insert_reached_tiers!([ { player_id: @player.id, set_id: catalog_sets(:valve_one).id, tier: "complete", reached_by: "trade",
       reached_at: gained, created_at: gained, updated_at: gained } ])
     3.times { create_pack(@player) }
     sign_in(@player)
@@ -194,10 +219,10 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
       assert_select ".menu-item__badge, .visually-hidden", 0
     end
     assert_select ".hub-menu a.menu-item[href='/fr/exchanges']", 0
-    # 05: the duels, tagged alpha, with no badge.
+    # 05: the duels, tagged beta, with no badge.
     assert_select ".hub-menu a.menu-item[href='/fr/duels'][aria-keyshortcuts='5'][data-hub-menu-target=item][data-turbo-prefetch=false]" do
       assert_select ".menu-item__label", "Duels"
-      assert_select ".alpha-tag", "ALPHA"
+      assert_select ".beta-tag", "BÊTA"
       assert_select ".menu-item__badge, .visually-hidden", 0
     end
     # 06: the activity feed.
@@ -208,8 +233,8 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     # 07: the achievements screen, none earned yet.
     assert_select ".hub-menu a.menu-item[href='/fr/achievements'][aria-keyshortcuts='7'][data-hub-menu-target=item][data-turbo-prefetch=false]" do
       assert_select ".menu-item__label", "Succès"
-      assert_select ".menu-item__meta[aria-hidden=true]", "0/#{Game::Achievements.offered.size}"
-      assert_select ".visually-hidden", "0 succès obtenu sur #{Game::Achievements.offered.size}"
+      assert_select ".menu-item__meta[aria-hidden=true]", "0/#{offered_achievement_count}"
+      assert_select ".visually-hidden", "0 succès obtenu sur #{offered_achievement_count}"
     end
     # 08: the extras, a button that swaps the list in place for the hidden one.
     assert_select ".hub-menu button.menu-item[type=button][aria-keyshortcuts='8'][aria-expanded=false][aria-controls=hub-menu-extras][data-hub-menu-target~=extrasEntry][data-action='hub-menu#openExtras']" do
@@ -392,9 +417,9 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
 
   test "the collection's meta counts the games held in any edition, out of the published season's cards" do
     player = accounts_players(:player)
-    Game::Holding.create!(player_id: player.id, card_season_id: catalog_card_seasons(:portal_one).id, quantity: 1)
+    hold(player, catalog_card_seasons(:portal_one).id, 1)
     published = publish_sets_draft
-    Game::PlayerState.where(player_id: player.id).update_all(allocation_seen_season: published.number)
+    mark_allocation_seen!(player, published.number)
     sign_in(player)
 
     get home_path(locale: :en)
@@ -441,9 +466,9 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "the hub shows the goal panel with the Brotherhood line and the real target, in both languages" do
-    Game::WeeklyContribution.create!(player_id: @player.id, week_start: Game::WeeklyGoal.week_start(Time.current) - 7, openings: 1)
-    Game::SumWeeklyGoalJob.new.perform
-    Game::WeeklyGoal.where(week_start: Game::WeeklyGoal.week_start(Time.current)).update_all(total: 100, target: 50_000)
+    weekly_contribution!(@player, week_start: week_of(Time.current) - 7, openings: 1)
+    sum_weekly_goal!
+    change_weekly_goal!(week_of(Time.current), total: 100, target: 50_000)
     sign_in(accounts_players(:moderator))
 
     get home_path(locale: :en)
@@ -461,8 +486,8 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "a reached goal folds behind its title bar and reads Accomplie on its reward line with a full lime gauge, in both languages" do
-    week = Game::WeeklyGoal.week_start(Time.current)
-    Game::WeeklyGoal.create!(week_start: week, total: 210, target: 200)
+    week = week_of(Time.current)
+    weekly_goal!(week_start: week, total: 210, target: 200)
     sign_in(accounts_players(:moderator))
 
     get home_path(locale: :en)
@@ -482,9 +507,9 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "after the rollover the panel shows the new week's empty gauge and target, and last week's final count" do
-    week = Game::WeeklyGoal.week_start(Time.current)
-    Game::WeeklyGoal.create!(week_start: week - 7, total: 180, target: 200)
-    Game::WeeklyGoal.create!(week_start: week, total: 0, target: 250)
+    week = week_of(Time.current)
+    weekly_goal!(week_start: week - 7, total: 180, target: 200)
+    weekly_goal!(week_start: week, total: 0, target: 250)
     sign_in(accounts_players(:moderator))
 
     get home_path(locale: :fr)
@@ -493,22 +518,22 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     assert_select "#community-goal .gauge__segment--lit", count: 0
     assert_select "#community-goal .hub-goal__previous", text: "Semaine dernière\u202F: 180\u00A0/\u00A0200, manquée"
 
-    Game::WeeklyGoal.where(week_start: week - 7).update_all(total: 260)
+    change_weekly_goal!(week - 7, total: 260)
     get home_path(locale: :en)
     assert_select "#community-goal .hub-goal__previous", text: "Last week: 260\u00A0/\u00A0200"
   end
 
   def earn_goal_reward(player = @player)
-    week = Game::WeeklyGoal.week_start(Time.current) - 7
-    Game::WeeklyGoal.find_or_create_by!(week_start: week) { it.assign_attributes(total: 200, target: 200) }
-    Game::WeeklyContribution.create!(player_id: player.id, week_start: week, openings: 1)
+    week = week_of(Time.current) - 7
+    ensure_weekly_goal!(week_start: week, total: 200, target: 200)
+    weekly_contribution!(player, week_start: week, openings: 1)
     Game::GrantGoalReward.new.call(player:, week_start: week).value!
     week
   end
 
   test "a contributor's waiting goal reward shows its claim slot in the goal panel, outside the broadcast part" do
     week = earn_goal_reward
-    Game::WeeklyGoal.create!(week_start: week + 7, total: 0, target: 250)
+    weekly_goal!(week_start: week + 7, total: 0, target: 250)
 
     get home_path(locale: :en)
     assert_select "#goal-reward", false
@@ -545,11 +570,11 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     quiet = accounts_players(:moderator).tap { it.update!(persona_name: "Quiet") }
     open_pack_of(quiet, catalog_card_seasons(:rare_card_one).id)
     open_pack_of(@player, fixture_tier_ids[3])
-    Game::FirstDiscovery.where(card_season_id: fixture_tier_ids[2]).delete_all
+    forget_discoveries!(fixture_tier_ids[2])
     open_pack_of(@player, fixture_tier_ids[2])
     partner = accounts_players(:administrator).tap { it.update!(persona_name: "Léa") }
     conclude_trade(@player, partner, offer: { fixture_tier_ids[2] => 1 }, request: { fixture_tier_ids[1] => 1 })
-    Game::Holding.create!(player_id: @player.id, card_season_id: fixture_tier_ids[4], quantity: 1)
+    hold(@player, fixture_tier_ids[4], 1)
     Game::RepostCard.new.call(player: @player, card_season_id: fixture_tier_ids[4]).value!
     sign_in(@player)
 
@@ -594,10 +619,10 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
 
   test "a hub load costs a fixed number of queries, however long the player's history" do
     travel_to Time.current.utc.next_occurring(:thursday).change(hour: 12)
-    Game::Holding.create!(player_id: @player.id, card_season_id: catalog_card_seasons(:portal_one).id, quantity: 2)
+    hold(@player, catalog_card_seasons(:portal_one).id, 2)
     sign_in(@player)
     earn_goal_reward
-    Game::SumWeeklyGoalJob.new.perform
+    sum_weekly_goal!
 
     # Player lookup, published season, the allocation check (the seen
     # marker), the weekly goal (one read once the job
@@ -616,7 +641,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     assert_select ".hub-showcase .card"
 
     # Many more opened packs add no query.
-    common = Array.new(Game::Pack::SIZE, catalog_card_seasons(:common_card_one).id)
+    common = Array.new(Game::PackRules.call.size, catalog_card_seasons(:common_card_one).id)
     60.times { |index| create_pack(@player, cards: common, opened_at: (index + 1).minutes.ago) }
     assert_hub_queries(PLAYER_HUB_QUERIES)
     assert_select ".hub-showcase .card"
@@ -784,7 +809,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     get legal_path(locale: :fr)
 
     assert_response :success
-    assert_select ".legal__updated", "Dernière mise à jour\u202F: 23 novembre 2026"
+    assert_select ".legal__updated", "Dernière mise à jour\u202F: 7 décembre 2026"
     %w[.legal__moderation .legal__notice .legal__rectification .legal__objection .legal__death .legal__banned].each do |line|
       assert_select "#{line} a.legal__link[href=?]", "mailto:contact@example.test", "contact@example.test"
     end
@@ -818,7 +843,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
 
   test "the terms forbid trading cards or PiCoins for real money and call PiCoins the game's currency, with the market never opened, in both languages" do
     configure_legal
-    Game::Market::Settings.delete_all
+    delete_market_settings!
 
     { fr: "fr", en: "en" }.each do |locale, loc|
       get legal_path(locale:)
@@ -891,9 +916,9 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
   test "the stored data line and the deletion paragraph name the same game data" do
     configure_legal
     game_data = {
-      fr: [ "collection", "vitrine", "paliers de sets", "sets perso", "objectifs", "succès", "dos de carte débloqués", "dos de carte actif", "capsules", "bonus du jour",
+      fr: [ "collection", "vitrine", "paliers de sets", "sets perso", "objectifs", "succès", "dos de carte débloqués", "dos de carte actif", "thème de menu actif", "capsules", "bonus du jour",
             "récompenses de la mission hebdo", "amitiés", "invitations", "code ami", "entrées du fil d'activité", "dernière activité" ],
-      en: [ "collection", "showcase", "set tiers", "custom sets", "goals", "achievements", "card back unlocks", "active card back", "capsules", "daily bonuses",
+      en: [ "collection", "showcase", "set tiers", "custom sets", "goals", "achievements", "card back unlocks", "active card back", "active menu theme", "capsules", "daily bonuses",
             "weekly mission rewards", "friendships", "invitations", "friend code", "activity feed entries", "latest activity" ]
     }
 
@@ -916,12 +941,12 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
             retention: "la liste des jeux de votre bibliothèque Steam\u202F: tant que le compte existe et que la synchronisation est activée\u202F; elle est effacée aussitôt que vous désactivez «\u202FSynchroniser mes jeux Steam\u202F» dans les paramètres ou supprimez votre compte\u202F;",
             list: "la liste de votre bibliothèque Steam", setting: "synchronisation des jeux Steam", objection: "désactivez «\u202FSynchroniser mes jeux Steam\u202F»",
             service: "Steam (Valve) gère la connexion et fournit votre nom de profil et, une fois par jour tant que la synchronisation est activée, les jeux de votre bibliothèque Steam\u202F;",
-            updated: "Dernière mise à jour\u202F: 23 novembre 2026" },
+            updated: "Dernière mise à jour\u202F: 7 décembre 2026" },
       en: { stored: 'if you sign in with Steam and leave "Sync my Steam games" on in the settings: the list of the catalog games your Steam library holds, read from Steam once a day for your "My Steam library" set, with the date of its last sync and, when Steam stops sharing your library, since when;',
             retention: 'the list of your Steam library\'s games: as long as the account exists and the sync is on; it is erased at once when you turn "Sync my Steam games" off in the settings or delete your account;',
             list: "your Steam library list", setting: "Steam games sync", objection: 'turn "Sync my Steam games" off',
             service: "Steam (Valve) handles sign-in and provides your profile name and, once a day while the sync is on, the games of your Steam library;",
-            updated: "Last updated: 23 November 2026" }
+            updated: "Last updated: 7 December 2026" }
     }
 
     library.each do |locale, copy|
@@ -992,7 +1017,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     seller = accounts_players(:moderator)
     soon = listing!(seller:, card_season: catalog_card_seasons(:common_card_one), ends_at: 15.minutes.from_now)
     listing!(seller:, card_season: catalog_card_seasons(:rare_card_one), hours: 24)
-    Game::Market::Ledger.post(Game::Market::Mint.credit(player_id: @player.id, amount: 4_000, settings_id: Game::Market::CurrentSettings.call.id))
+    mint!(@player, 4_000)
     sign_in(@player)
 
     get home_path(locale: :en)

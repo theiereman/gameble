@@ -1,5 +1,20 @@
 import { describe, expect, it } from "vitest"
-import { wear, wornBack } from "./me"
+import { chosenThemeName, wear, wornBack } from "./me"
+
+describe("chosenThemeName", () => {
+  it("reads the name of the theme the picker chose", () => {
+    expect(chosenThemeName({ theme: "rpg", name: "RPG" })).toBe("RPG")
+    expect(chosenThemeName({ theme: null, name: "Original blue" })).toBe("Original blue")
+  })
+
+  it("ignores a detail that names no theme", () => {
+    expect(chosenThemeName(null)).toBeNull()
+    expect(chosenThemeName("RPG")).toBeNull()
+    expect(chosenThemeName({ theme: "rpg" })).toBeNull()
+    expect(chosenThemeName({ name: "" })).toBeNull()
+    expect(chosenThemeName({ name: 3 })).toBeNull()
+  })
+})
 
 describe("wornBack", () => {
   it("starts on the back the page was rendered with, its season unknown", () => {

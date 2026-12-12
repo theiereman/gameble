@@ -1,4 +1,4 @@
-require_relative "service_grades"
+require_relative "../../app/domains/game/test/support/service_grades"
 
 module ActiveTitles
   include ServiceGrades
@@ -6,8 +6,8 @@ module ActiveTitles
   ACTIVE_TITLE_TEXT = "Junior Archivist".freeze
 
   def wear_post(player, service: "archives", grade: 2)
-    claim_days(player, 1)
-    Game::ServiceGrade.insert_all!([ { player_id: player.id, service:, grade: } ])
-    Game::PlayerState.upsert({ player_id: player.id, worn_service: service }, unique_by: :player_id)
+    claim_bonus_days(player, 1)
+    give_grade!(player, service, grade)
+    wear_service!(player, service)
   end
 end

@@ -3,15 +3,29 @@ require_relative "../support/game_packs"
 require_relative "../support/game_trades"
 require_relative "../support/custom_sets"
 require_relative "../support/feed_reactions"
+require_relative "../../app/domains/game/test/support/achievement_records"
+require_relative "../../app/domains/catalog/test/support/catalog_sets"
+require_relative "../../app/domains/accounts/test/support/player_records"
+require_relative "../../app/domains/game/test/support/cosmetics"
+require_relative "../../app/domains/game/test/support/showcases"
+require_relative "../../app/domains/game/test/support/set_tiers"
+require_relative "../../app/domains/game/test/support/feed_entries"
 
 class PlayerExportTest < ActiveSupport::TestCase
   include GamePacks
   include GameTrades
   include CustomSets
   include FeedReactions
+  include AchievementRecords
+  include CatalogSets
+  include PlayerRecords
+  include Cosmetics
+  include Showcases
+  include SetTiers
+  include FeedEntries
 
   SECTIONS = %i[exportedAt profile identities collection showcase packs dailyBonusDays goalRewardWeeks weeklyContributions setTiers
-    firstDiscoveries feedEntries feedReactions achievements cardBacks friends pendingInvitations trades customSets steamLibrary goals goalsCompleted profilesViewed profileVisitsReceived linksOpened codeContributionGrantedAt discordMemberAt supporterGrantedAt decks duels wallet picoinEntries listings bids buyOrders salesToOrders archivePurchases boughtSlots reportsFiled reportsReceived
+    firstDiscoveries feedEntries feedReactions achievements cardBacks menuTheme friends pendingInvitations trades customSets steamLibrary goals goalsCompleted profilesViewed profileVisitsReceived linksOpened codeContributionGrantedAt discordMemberAt supporterGrantedAt decks duels ongoingDuels wallet picoinEntries listings bids buyOrders salesToOrders archivePurchases boughtSlots reportsFiled reportsReceived
     moderationDecisions].freeze
   COUNTING_KEYS = %i[season quantity position openings count received sent available committed goalsCompleted profilesViewed profileVisitsReceived availableDelta committedDelta startingPrice
     currentPrice finalPrice durationHours maximum priceAfter price bought number score opponentScore value opponentValue].freeze
@@ -66,7 +80,7 @@ class PlayerExportTest < ActiveSupport::TestCase
   end
 
   test "the identities are listed by provider and date, with no uid and no hash" do
-    Accounts::Identity.create!(player: @player, provider: "discord", uid: "d-secret-uid", email_hash: "feedbeef")
+    create_identity!(@player, provider: "discord", uid: "d-secret-uid", email_hash: "feedbeef")
 
     hash = export.to_h
 
@@ -80,9 +94,8 @@ class PlayerExportTest < ActiveSupport::TestCase
     opened = create_pack(@player, cards: [ @portal, @portal, @common, @rare, @portal ], available_at: 2.minutes.ago)
     Game::OpenPack.new.call(player: @player).value!
     conclude_trade(@friend, @player, offer: { @rare => 1 }, request: { @common => 1 })
-    Game::AchievementUnlock.record(@player.id, :first_booster, Time.utc(2026, 10, 7))
-    Game::ShowcaseEntry.create!(player_id: @player.id, card_season_id: @portal, position: 1)
-    Game::ShowcaseEntry.create!(player_id: @player.id, card_season_id: @rare, position: 0)
+    record_achievement!(@player, :first_booster, at: Time.utc(2026, 10, 7))
+    fill_showcase(@player, [ @rare, @portal ])
 
     hash = export.to_h
 
@@ -108,7 +121,7 @@ class PlayerExportTest < ActiveSupport::TestCase
     assert_equal({ count: 1 }, hash[:friends])
     trade = hash[:trades].sole
     assert_equal [ "accepted", [ { slug: "tin-soldier", season: 1, quantity: 1 } ] ], trade.values_at(:status, :offered)
-    assert_equal %i[status proposedAt closedAt offered], trade.keys
+    assert_equal %i[status proposedAt closedAt lastOpenedAt offered], trade.keys
     assert_no_database_id(hash)
     assert_names_nobody_else(hash, @friend)
   end
@@ -134,7 +147,7 @@ class PlayerExportTest < ActiveSupport::TestCase
 
     assert_equal SECTIONS, hash.keys
     %i[collection showcase packs dailyBonusDays goalRewardWeeks weeklyContributions setTiers firstDiscoveries feedEntries
-       feedReactions achievements trades customSets goals decks duels picoinEntries listings bids buyOrders salesToOrders archivePurchases boughtSlots
+       feedReactions achievements trades customSets goals decks duels ongoingDuels picoinEntries listings bids buyOrders salesToOrders archivePurchases boughtSlots
        reportsFiled reportsReceived moderationDecisions].each { assert_equal [], hash[it], it }
     assert_equal 0, hash[:goalsCompleted]
     assert_equal [ 0, 0 ], hash.values_at(:profilesViewed, :profileVisitsReceived)
@@ -146,6 +159,7 @@ class PlayerExportTest < ActiveSupport::TestCase
     assert_equal({ count: 0 }, hash[:friends])
     assert_equal({ received: 0, sent: 0 }, hash[:pendingInvitations])
     assert_equal({ active: "standard", activeSeason: nil, unlocked: [] }, hash[:cardBacks])
+    assert_equal "default", hash[:menuTheme]
     assert_nil hash[:steamLibrary]
     assert_no_database_id(hash)
   end
@@ -153,7 +167,7 @@ class PlayerExportTest < ActiveSupport::TestCase
   test "the player's decks are listed by name with their cards by slug and season in slot order, never another player's" do
     deck = Game::Deck.create!(player_id: @player.id, name: "Vieux briscards")
     Game::DeckCard.insert_all!([ [ @rare, 1 ], [ @portal, 2 ] ].map do |card_season_id, slot|
-      { deck_id: deck.id, card_season_id:, card_id: Catalog::CardSeason.where(id: card_season_id).pick(:card_id), slot: }
+      { deck_id: deck.id, card_season_id:, card_id: Catalog::CardSeasonFacts.call.where(id: card_season_id).pick(:card_id), slot: }
     end)
     Game::Deck.create!(player_id: @friend.id, name: "Secret garden")
 
@@ -225,12 +239,24 @@ class PlayerExportTest < ActiveSupport::TestCase
   end
 
   test "the export names the card backs unlocked and the active one" do
-    Game::CardBackUnlock.record(@player.id, "set-theme-rpg", Time.utc(2026, 10, 10, 8))
+    unlock_card_back!(@player, "set-theme-rpg", at: Time.utc(2026, 10, 10, 8))
     Game::ChooseCardBack.new.call(player: @player, back: "set-theme-rpg").value!
 
     hash = export.to_h
 
     assert_equal({ active: "set-theme-rpg", activeSeason: nil, unlocked: [ { back: "set-theme-rpg", unlockedAt: "2026-10-10T08:00:00Z" } ] }, hash[:cardBacks])
+  end
+
+  test "the export names the active menu theme, and the default one once it is taken off" do
+    set_id = insert_set([], {}, key: "rpg")
+    record_set_tier!(@player, set_id, "complete")
+    Game::ChooseMenuTheme.new.call(player: @player, theme: "rpg").value!
+
+    assert_equal "rpg", export.to_h[:menuTheme]
+
+    Game::ChooseMenuTheme.new.call(player: @player, theme: nil).value!
+
+    assert_equal "default", export.to_h[:menuTheme]
   end
 
   test "one player's export holds none of another's cards, packs, name, token or code" do
@@ -290,7 +316,7 @@ class PlayerExportTest < ActiveSupport::TestCase
   end
 
   test "a promotion entry names its service and grade" do
-    Game::FeedEntry.record_promotion(player_id: @player.id, service: "archives", grade: 3, now: Time.utc(2026, 12, 2, 1))
+    promotion_entry!(@player, "archives", 3, now: Time.utc(2026, 12, 2, 1))
 
     promotion = export.to_h[:feedEntries].find { it[:kind] == "promotion" }
 

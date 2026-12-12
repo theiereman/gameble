@@ -30,7 +30,7 @@
           <%= render "library/goal_filter", goals: browser.goals, goals_chosen: browser.chosen_goals, titled: true %>
         <% else %>
           <fieldset class="filters__group" data-collection-filters-target="group" data-group="<%= name %>">
-            <legend class="filters__legend visually-hidden"><%= t("library.sets.filters.#{name}") %></legend>
+            <legend class="filters__legend kicker visually-hidden"><%= t("library.sets.filters.#{name}") %></legend>
             <% chips.each do |chip| %>
               <label class="filter-chip">
                 <%= check_box_tag "#{name}[]", chip.value, chip.chosen, id: nil, class: "filter-chip__box" %>

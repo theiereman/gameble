@@ -1,13 +1,31 @@
 import { defineConfig } from 'vitest/config'
 
-// The root vite.config.ts loads RubyPlugin, which roots Vite in app/frontend.
-// The application's pure TypeScript modules (no DOM, no asset imports) are
-// tested from here, without it.
+// The root vite.config.ts loads RubyPlugin, which roots Vite in app/frontend,
+// so the tests run from here, without it. Vitest empties every stylesheet a
+// test imports, raw ones included, unless it matches the css include.
+const css = { include: [/styles\/[\w-]+\.css/] }
+
 export default defineConfig({
   test: {
-    include: ['app/frontend/**/*.test.ts'],
-    environment: 'node',
-    // Vitest empties every stylesheet a test imports, raw ones included, unless listed here.
-    css: { include: [/styles\/(card|card-tilt-effects|card-detail|card-detail-stepping|card-detail-public|card-rarity-effects|booster|booster-canister|booster-effects|booster-celebration|booster-layouts|booster-layouts-tray|collection|collection-set-tiles|collection-filters|collection-grid|hub|hub-daily-sets|hub-responsive|hub-goal|shell|shell-top-bar|shell-status|shell-controls|shell-screens|tokens)\.css/] },
+    css,
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: 'unit',
+          include: ['app/frontend/lib/**/*.test.ts'],
+          environment: 'node',
+        },
+      },
+      {
+        extends: true,
+        test: {
+          name: 'dom',
+          include: ['app/frontend/controllers/**/*.test.ts', 'app/frontend/test/**/*.test.ts'],
+          environment: 'happy-dom',
+          setupFiles: ['app/frontend/test/setup.ts'],
+        },
+      },
+    ],
   },
 })

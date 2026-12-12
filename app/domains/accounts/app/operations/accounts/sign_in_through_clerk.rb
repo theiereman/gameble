@@ -10,7 +10,7 @@ module Accounts
       transaction do
         player = step existing_player(user, keys) || new_player(user, keys, email_hash)
         step refuse_banned(player)
-        add_missing(player, keys, email_hash)
+        link_unclaimed_identities(player, keys, email_hash)
         ClerkIdentities.stamp(player, user, keys + [ ClerkIdentities.email_key(user) ])
         player.update_columns(last_seen_at: Time.current)
         player
@@ -47,12 +47,16 @@ module Accounts
       player.banned? ? Failure(:banned) : Success(player)
     end
 
-    def add_missing(player, keys, email_hash)
+    def link_unclaimed_identities(player, keys, email_hash)
       keys.each do |provider, uid|
         next if Identity.exists?(provider:, uid:)
 
-        AddIdentity.new.call(player:, provider:, uid:, email_hash:)
+        link_unless_claimed(player, provider, uid, email_hash)
       end
+    end
+
+    def link_unless_claimed(player, provider, uid, email_hash)
+      AddIdentity.new.call(player:, provider:, uid:, email_hash:).value_or(nil)
     end
   end
 end

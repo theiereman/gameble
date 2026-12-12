@@ -1,3 +1,5 @@
+import { postJson } from "./request"
+
 export type StripState = {
   hovered: string | null
   focused: string | null
@@ -60,15 +62,11 @@ export async function sendChoice({
   csrfToken,
   fetch: send = globalThis.fetch,
 }: SendChoice): Promise<ChoiceResult> {
-  const headers: Record<string, string> = { "Content-Type": "application/json", Accept: "application/json" }
-  if (csrfToken) headers["X-CSRF-Token"] = csrfToken
-
   try {
-    const response = await send(url, {
+    const response = await postJson(url, season === null ? { back } : { back, season }, {
       method: "PATCH",
-      headers,
-      body: JSON.stringify(season === null ? { back } : { back, season }),
-      credentials: "same-origin",
+      token: csrfToken,
+      fetch: send,
     })
     if (!response.ok) return { kind: "failed" }
     const body: unknown = await response.json()

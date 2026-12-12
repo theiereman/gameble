@@ -1,0 +1,50 @@
+<turbo-frame class="sale-results" id="sale-results">
+  <input type="hidden" name="filter[query]" value="">
+<input type="hidden" name="filter[doubles]" value="1">
+
+
+
+  <section class="sale-grid" aria-label="Choose the card to sell." data-controller="listing-grid next-page" data-action="focusout-&gt;next-page#focusLeft">
+    
+    <p id="sale-results-status" class="copy-grid__count" role="status">1 edition</p>
+    <ul id="sale-cells" class="sale-grid__list" role="listbox" aria-label="Choose the card to sell." data-action="keydown-&gt;listing-grid#keydown">
+      <li class="sale-cell sale-cell--epic" role="option" tabindex="-1" aria-selected="false" aria-label="Portal, Epic, Season 1, 2 available, minimum 223 PiCoins" data-listing-form-target="cell" data-listing-grid-target="cell" data-action="click-&gt;listing-grid#choose" data-ref="portal:1" data-title="Portal" data-rarity="epic" data-rarity-name="epic" data-season="1" data-free="2" data-minimum="223" data-stamp="50" data-start="">
+  <span class="sale-cell__check" aria-hidden="true" hidden="">✓</span>
+  <span class="sale-cell__art" aria-hidden="true"><span class="card card--s card--rarity-epic">
+  <span class="card__body">
+    <span class="card__band">
+      <span class="card__title">Portal</span>
+    </span>
+    <span class="card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/400.jpg" data-card-art-width-value="50" data-card-art-height-value="51" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112">
+      <canvas class="card__canvas" width="50" height="51" aria-hidden="true" data-card-art-target="canvas"></canvas>
+      <span class="card__missing">
+        <svg class="pixel-icon card__missing-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 8" width="20" height="16" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h10v1h-10zM0 1h1v1h-1zM9 1h1v1h-1zM0 2h1v1h-1zM6 2h2v1h-2zM9 2h1v1h-1zM0 3h1v1h-1zM6 3h2v1h-2zM9 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM9 4h1v1h-1zM0 5h1v1h-1zM3 5h3v1h-3zM7 5h1v1h-1zM9 5h1v1h-1zM0 6h1v1h-1zM2 6h8v1h-8zM0 7h10v1h-10z"></path></svg>
+        <span class="card__missing-text">Image unavailable</span>
+      </span>
+    </span>
+    <span class="card__line">
+      <span class="card__year">2007</span>
+    </span>
+    <span class="card__line card__line--rarity">
+      <svg class="pixel-icon card__rarity-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5 5" width="10" height="10" shape-rendering="crispEdges"><path fill="#ead9ff" d="M2 0h1v1h-1zM1 1h1v1h-1zM0 3h1v1h-1z"></path><path fill="#b47cff" d="M2 1h2v1h-2zM1 2h3v1h-3zM1 3h4v1h-4z"></path><path fill="#55308f" d="M0 4h5v1h-5z"></path></svg>
+      <span class="card__rarity">Epic</span>
+      <span class="card__number">#4</span>
+    </span>
+  </span>
+    <span class="card__effects" aria-hidden="true">
+      <span class="card__reflection card__reflection--ceiling"></span>
+      <span class="card__reflection card__reflection--strips"></span>
+    </span>
+</span>
+</span>
+  <span class="sale-cell__name" aria-hidden="true">Portal</span>
+  <span class="sale-cell__edition" aria-hidden="true">Epic · Season 1</span>
+  <span class="sale-cell__free" aria-hidden="true">2 available</span>
+  <span class="sale-cell__minimum" aria-hidden="true"><span class="picoin-amount" role="img" aria-label="223 PiCoins">
+  <svg class="pixel-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8" width="16" height="16" shape-rendering="crispEdges"><path fill="#ffe58f" d="M2 0h4v1h-4zM1 1h1v1h-1zM6 1h1v1h-1zM0 2h1v1h-1zM7 2h1v1h-1zM0 3h1v1h-1zM0 4h1v1h-1zM0 5h1v1h-1zM1 6h1v1h-1zM2 7h1v1h-1z"></path><path fill="#f4c542" d="M2 1h4v1h-4zM1 3h1v1h-1zM3 3h1v1h-1zM5 3h2v1h-2zM1 4h1v1h-1zM3 4h1v1h-1zM5 4h2v1h-2zM1 5h1v1h-1zM3 5h1v1h-1zM6 5h1v1h-1zM2 6h4v1h-4z"></path><path fill="#120d05" d="M1 2h6v1h-6zM2 3h1v1h-1zM4 3h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM2 5h1v1h-1zM4 5h2v1h-2z"></path><path fill="#b5851a" d="M7 3h1v1h-1zM7 4h1v1h-1zM7 5h1v1h-1zM6 6h1v1h-1zM3 7h3v1h-3z"></path></svg>
+  <span class="picoin-amount__figure">223</span>
+</span></span>
+</li>
+    </ul>
+    <div id="sale-pages" class="copy-pages" data-next-page-target="pages"></div>
+</section></turbo-frame>

@@ -1,0 +1,309 @@
+<div id="market-entrust-region" class="market-entrust__region">
+
+      <form id="entrust" class="market-entrust__form" data-layout="wide" data-controller="entrust" data-action="entrust-grid:toggle-&gt;entrust#toggle entrust-grid:copies-&gt;entrust#copies entrust-grid:bump-&gt;entrust#bump entrust-grid:move-&gt;entrust#move entrust-grid:clear-&gt;entrust#clear entrust-grid:select-&gt;entrust#selectAll entrust-recap:copies-&gt;entrust#copies entrust-result:close-&gt;entrust#resultClosed gameble:sheet-shown@window-&gt;entrust#sheetShown" data-entrust-locale-value="en" data-entrust-cap-left-value="500" data-entrust-open-value="true" data-entrust-daily-cap-value="12000" data-entrust-strings-value="{&quot;more&quot;:{&quot;zero&quot;:&quot;&quot;,&quot;one&quot;:&quot;and %{count} more&quot;,&quot;other&quot;:&quot;and %{count} more&quot;},&quot;amount&quot;:&quot;%{amount} PiCoins&quot;,&quot;barCount&quot;:{&quot;one&quot;:&quot;%{count} copy&quot;,&quot;other&quot;:&quot;%{count} copies&quot;,&quot;zero&quot;:&quot;0 copies&quot;},&quot;capText&quot;:&quot;%{used} of %{cap} today&quot;,&quot;count&quot;:&quot;×%{count}&quot;,&quot;line&quot;:&quot;%{title}, season %{season}&quot;,&quot;max&quot;:&quot;of %{max}&quot;,&quot;maxPhone&quot;:&quot;/%{max}&quot;,&quot;overCap&quot;:{&quot;one&quot;:&quot;%{count} copy will exceed your daily cap and stay in your collection: %{cards}.&quot;,&quot;other&quot;:&quot;%{count} copies will exceed your daily cap and stay in your collection: %{cards}.&quot;,&quot;zero&quot;:&quot;Nothing exceeds your daily cap.&quot;},&quot;quantityLabel&quot;:&quot;Copies of %{title} to entrust&quot;,&quot;rareNote&quot;:&quot;Warning: contains %{rarities} cards&quot;,&quot;stays&quot;:{&quot;one&quot;:&quot;%{count} stays&quot;,&quot;other&quot;:&quot;%{count} stay&quot;,&quot;zero&quot;:&quot;None stays&quot;},&quot;status&quot;:{&quot;one&quot;:&quot;%{count} copy, %{amount}&quot;,&quot;other&quot;:&quot;%{count} copies, %{amount}&quot;,&quot;zero&quot;:&quot;No copy, %{amount}&quot;},&quot;submit&quot;:&quot;Validate (%{count})&quot;,&quot;valueText&quot;:&quot;%{count} of %{max}&quot;,&quot;setApartHeading&quot;:{&quot;zero&quot;:&quot;Players want your cards&quot;,&quot;one&quot;:&quot;Players want your card&quot;,&quot;other&quot;:&quot;Players want your cards&quot;},&quot;setApartStatus&quot;:{&quot;zero&quot;:&quot;%{count} set aside&quot;,&quot;one&quot;:&quot;%{count} set aside&quot;,&quot;other&quot;:&quot;%{count} set aside&quot;},&quot;seekers&quot;:{&quot;zero&quot;:&quot;%{count} players want it&quot;,&quot;one&quot;:&quot;%{count} player wants it&quot;,&quot;other&quot;:&quot;%{count} players want it&quot;},&quot;rareNames&quot;:{&quot;epic&quot;:&quot;Epic&quot;,&quot;legendary&quot;:&quot;Legendary&quot;,&quot;rare&quot;:&quot;Rare&quot;}}" data-entrust-copy-filters-outlet="#entrust [data-controller~='copy-filters']" data-entrust-entrust-grid-outlet="#entrust [data-controller~='entrust-grid']" data-entrust-entrust-recap-outlet="#entrust [data-controller~='entrust-recap']" data-entrust-entrust-result-outlet="#entrust [data-controller~='entrust-result']" action="/en/market/entrust" accept-charset="UTF-8" method="post">
+        <input type="hidden" name="settings" value="TOKEN">
+        
+        <div class="market-entrust__layout" data-controller="entrust-recap" data-entrust-recap-locale-value="en" data-entrust-recap-accessible-value="%{amount} PiCoins">
+          <div class="market-entrust__main">
+            <div class="copy-filters" role="search" data-controller="copy-filters" data-copy-filters-form-value="entrust-filter" data-action="turbo:frame-load@document-&gt;copy-filters#reloaded">
+  <label class="visually-hidden" for="entrust-search">Search your editions</label>
+  <input type="search" name="filter[query]" id="entrust-search" value="" form="entrust-filter" class="filters__search-field" autocomplete="off" maxlength="100" placeholder="Search a game" data-copy-filters-target="search" data-action="input-&gt;copy-filters#typed compositionend-&gt;copy-filters#typed keydown.enter-&gt;copy-filters#submitNow">
+  <fieldset class="filters__group copy-filters__chips">
+    <legend class="visually-hidden">Filter by rarity or by number of copies</legend>
+      <label class="filter-chip">
+        <input type="checkbox" name="filter[rarities][]" value="common" form="entrust-filter" class="filter-chip__box" data-copy-filters-target="rarity" data-action="change-&gt;copy-filters#changed">
+        <span class="filter-chip__text">Common</span>
+      </label>
+      <label class="filter-chip">
+        <input type="checkbox" name="filter[rarities][]" value="uncommon" form="entrust-filter" class="filter-chip__box" data-copy-filters-target="rarity" data-action="change-&gt;copy-filters#changed">
+        <span class="filter-chip__text">Uncommon</span>
+      </label>
+      <label class="filter-chip">
+        <input type="checkbox" name="filter[rarities][]" value="rare" form="entrust-filter" class="filter-chip__box" data-copy-filters-target="rarity" data-action="change-&gt;copy-filters#changed">
+        <span class="filter-chip__text">Rare</span>
+      </label>
+      <label class="filter-chip">
+        <input type="checkbox" name="filter[rarities][]" value="epic" form="entrust-filter" class="filter-chip__box" data-copy-filters-target="rarity" data-action="change-&gt;copy-filters#changed">
+        <span class="filter-chip__text">Epic</span>
+      </label>
+      <label class="filter-chip">
+        <input type="checkbox" name="filter[rarities][]" value="legendary" form="entrust-filter" class="filter-chip__box" data-copy-filters-target="rarity" data-action="change-&gt;copy-filters#changed">
+        <span class="filter-chip__text">Legendary</span>
+      </label>
+    <label class="filter-chip">
+      <input type="checkbox" name="filter[doubles]" value="1" form="entrust-filter" class="filter-chip__box" data-copy-filters-target="doubles" data-action="change-&gt;copy-filters#changed">
+      <span class="filter-chip__text">2+</span>
+    </label>
+    <label class="filter-chip">
+      <input type="checkbox" name="filter[triples]" value="1" form="entrust-filter" class="filter-chip__box" data-copy-filters-target="triples" data-action="change-&gt;copy-filters#changed">
+      <span class="filter-chip__text">3+</span>
+    </label>
+  </fieldset>
+  <div class="copy-filters__foot">
+    <span class="filters__count" data-copy-filters-target="count" hidden=""><span class="visually-hidden">Active filters</span> <span data-copy-filters-target="number">0</span></span>
+    <button type="button" class="filters__clear" data-copy-filters-target="clear" data-action="copy-filters#clear" hidden="">Clear filters</button>
+  </div>
+</div>
+            <turbo-frame class="entrust-results" id="entrust-results">
+  <input type="hidden" name="filter[query]" value="">
+
+
+
+
+  <section class="entrust-grid" aria-label="Your editions to entrust" data-controller="entrust-grid next-page" data-action="focusout-&gt;next-page#focusLeft">
+    <div class="entrust-grid__head">
+      <p class="entrust-grid__step kicker" data-entrust-grid-target="step" hidden="">Step 1 of 2</p>
+      <p id="entrust-results-status" class="copy-grid__count" role="status">3 editions</p>
+        <button type="button" class="button button--secondary button--small entrust-grid__select-all" data-entrust-grid-target="selectAll" data-action="entrust-grid#selectAll" data-url="/en/market/entrust/matching?filter%5Bquery%5D=" data-select-label="Select all (3)" data-clear-label="Deselect all (3)">Select all (3)</button>
+
+      <p class="entrust-grid__hint">Arrow keys move between cards, Space or Enter ticks, + and - change the copies.</p>
+    </div>
+    <p class="entrust-grid__failed" role="alert" data-entrust-grid-target="failed" hidden="">The editions could not be loaded. Nothing was ticked, try again.</p>
+    <ul id="entrust-cells" class="entrust-grid__list" data-entrust-grid-target="list" data-action="keydown-&gt;entrust-grid#keydown">
+      <li class="entrust-cell entrust-cell--legendary" data-entrust-target="cell" data-entrust-grid-target="cell" data-ref="golden-crown:1" data-title="Golden Crown" data-rarity="legendary" data-season="1" data-free="1" data-owned="1" data-value="1000" data-seekers="0" data-ticked="0">
+  <span class="entrust-cell__check" aria-hidden="true" hidden="">✓</span>
+    <span class="entrust-cell__art" aria-hidden="true"><span class="card card--s card--rarity-legendary">
+  <span class="card__body">
+    <span class="card__band">
+      <span class="card__title">Golden Crown</span>
+    </span>
+    <span class="card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/405.jpg" data-card-art-width-value="50" data-card-art-height-value="51" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112">
+      <canvas class="card__canvas" width="50" height="51" aria-hidden="true" data-card-art-target="canvas"></canvas>
+      <span class="card__missing">
+        <svg class="pixel-icon card__missing-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 8" width="20" height="16" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h10v1h-10zM0 1h1v1h-1zM9 1h1v1h-1zM0 2h1v1h-1zM6 2h2v1h-2zM9 2h1v1h-1zM0 3h1v1h-1zM6 3h2v1h-2zM9 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM9 4h1v1h-1zM0 5h1v1h-1zM3 5h3v1h-3zM7 5h1v1h-1zM9 5h1v1h-1zM0 6h1v1h-1zM2 6h8v1h-8zM0 7h10v1h-10z"></path></svg>
+        <span class="card__missing-text">Image unavailable</span>
+      </span>
+    </span>
+    <span class="card__line">
+      <span class="card__year">1998</span>
+    </span>
+    <span class="card__line card__line--rarity">
+      <svg class="pixel-icon card__rarity-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5 5" width="10" height="10" shape-rendering="crispEdges"><path fill="#fff3c4" d="M2 0h1v1h-1zM0 1h2v1h-2zM3 1h2v1h-2z"></path><path fill="#f4c542" d="M2 1h1v1h-1zM1 2h3v1h-3zM1 3h1v1h-1z"></path><path fill="#8f5e0a" d="M3 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1z"></path></svg>
+      <span class="card__rarity">Legendary</span>
+      <span class="card__number">#5</span>
+    </span>
+  </span>
+    <span class="card__effects" aria-hidden="true">
+      <span class="card__reflection card__reflection--ceiling"></span>
+        <span class="card__reflection card__reflection--iridescence"></span>
+      <span class="card__reflection card__reflection--strips"></span>
+    </span>
+</span>
+</span>
+  <span class="entrust-cell__name">Golden Crown</span>
+  <span class="entrust-cell__edition">Legendary · Season 1</span>
+  <span class="entrust-cell__value">
+    <span class="picoin-amount" role="img" aria-label="1,000 PiCoins">
+  <svg class="pixel-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8" width="16" height="16" shape-rendering="crispEdges"><path fill="#ffe58f" d="M2 0h4v1h-4zM1 1h1v1h-1zM6 1h1v1h-1zM0 2h1v1h-1zM7 2h1v1h-1zM0 3h1v1h-1zM0 4h1v1h-1zM0 5h1v1h-1zM1 6h1v1h-1zM2 7h1v1h-1z"></path><path fill="#f4c542" d="M2 1h4v1h-4zM1 3h1v1h-1zM3 3h1v1h-1zM5 3h2v1h-2zM1 4h1v1h-1zM3 4h1v1h-1zM5 4h2v1h-2zM1 5h1v1h-1zM3 5h1v1h-1zM6 5h1v1h-1zM2 6h4v1h-4z"></path><path fill="#120d05" d="M1 2h6v1h-6zM2 3h1v1h-1zM4 3h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM2 5h1v1h-1zM4 5h2v1h-2z"></path><path fill="#b5851a" d="M7 3h1v1h-1zM7 4h1v1h-1zM7 5h1v1h-1zM6 6h1v1h-1zM3 7h3v1h-3z"></path></svg>
+  <span class="picoin-amount__figure">1,000</span>
+</span>
+  </span>
+  <span class="entrust-cell__free">
+    <span class="entrust-cell__copies" aria-hidden="true">x1</span>
+    <span class="visually-hidden">1 free copy</span>
+  </span>
+  <button type="button" class="entrust-cell__toggle" tabindex="0" aria-pressed="false" aria-label="Golden Crown, Legendary, Season 1, 1,000 PiCoins, 1 free copy" data-action="entrust-grid#toggle"></button>
+</li><li class="entrust-cell entrust-cell--uncommon" data-entrust-target="cell" data-entrust-grid-target="cell" data-ref="green-hills:1" data-title="Green Hills" data-rarity="uncommon" data-season="1" data-free="2" data-owned="2" data-value="20" data-seekers="0" data-ticked="0">
+  <span class="entrust-cell__check" aria-hidden="true" hidden="">✓</span>
+    <span class="entrust-cell__art" aria-hidden="true"><span class="card card--s card--rarity-uncommon">
+  <span class="card__body">
+    <span class="card__band">
+      <span class="card__title">Green Hills</span>
+    </span>
+    <span class="card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/402.jpg" data-card-art-width-value="50" data-card-art-height-value="51" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112">
+      <canvas class="card__canvas" width="50" height="51" aria-hidden="true" data-card-art-target="canvas"></canvas>
+      <span class="card__missing">
+        <svg class="pixel-icon card__missing-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 8" width="20" height="16" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h10v1h-10zM0 1h1v1h-1zM9 1h1v1h-1zM0 2h1v1h-1zM6 2h2v1h-2zM9 2h1v1h-1zM0 3h1v1h-1zM6 3h2v1h-2zM9 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM9 4h1v1h-1zM0 5h1v1h-1zM3 5h3v1h-3zM7 5h1v1h-1zM9 5h1v1h-1zM0 6h1v1h-1zM2 6h8v1h-8zM0 7h10v1h-10z"></path></svg>
+        <span class="card__missing-text">Image unavailable</span>
+      </span>
+    </span>
+    <span class="card__line">
+      <span class="card__year">2019</span>
+    </span>
+    <span class="card__line card__line--rarity">
+      <svg class="pixel-icon card__rarity-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5 5" width="10" height="10" shape-rendering="crispEdges"><path fill="#b2f7d4" d="M1 0h3v1h-3zM0 1h1v1h-1z"></path><path fill="#3fcf8e" d="M4 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM4 2h1v1h-1zM0 3h1v1h-1z"></path><path fill="#16684a" d="M4 3h1v1h-1zM1 4h3v1h-3z"></path></svg>
+      <span class="card__rarity">Uncommon</span>
+      <span class="card__number">#2</span>
+    </span>
+  </span>
+    <span class="card__effects" aria-hidden="true">
+      <span class="card__reflection card__reflection--ceiling"></span>
+      <span class="card__reflection card__reflection--strips"></span>
+    </span>
+</span>
+</span>
+  <span class="entrust-cell__name">Green Hills</span>
+  <span class="entrust-cell__edition">Uncommon · Season 1</span>
+  <span class="entrust-cell__value">
+    <span class="picoin-amount" role="img" aria-label="20 PiCoins">
+  <svg class="pixel-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8" width="16" height="16" shape-rendering="crispEdges"><path fill="#ffe58f" d="M2 0h4v1h-4zM1 1h1v1h-1zM6 1h1v1h-1zM0 2h1v1h-1zM7 2h1v1h-1zM0 3h1v1h-1zM0 4h1v1h-1zM0 5h1v1h-1zM1 6h1v1h-1zM2 7h1v1h-1z"></path><path fill="#f4c542" d="M2 1h4v1h-4zM1 3h1v1h-1zM3 3h1v1h-1zM5 3h2v1h-2zM1 4h1v1h-1zM3 4h1v1h-1zM5 4h2v1h-2zM1 5h1v1h-1zM3 5h1v1h-1zM6 5h1v1h-1zM2 6h4v1h-4z"></path><path fill="#120d05" d="M1 2h6v1h-6zM2 3h1v1h-1zM4 3h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM2 5h1v1h-1zM4 5h2v1h-2z"></path><path fill="#b5851a" d="M7 3h1v1h-1zM7 4h1v1h-1zM7 5h1v1h-1zM6 6h1v1h-1zM3 7h3v1h-3z"></path></svg>
+  <span class="picoin-amount__figure">20</span>
+</span>
+  </span>
+  <span class="entrust-cell__free">
+    <span class="entrust-cell__copies" aria-hidden="true">x2</span>
+    <span class="visually-hidden">2 free copies</span>
+  </span>
+  <button type="button" class="entrust-cell__toggle" tabindex="-1" aria-pressed="false" aria-label="Green Hills, Uncommon, Season 1, 20 PiCoins, 2 free copies" data-action="entrust-grid#toggle"></button>
+    <div class="entrust-cell__stepper">
+      <span class="stepper" role="spinbutton" tabindex="0" aria-label="Copies of Green Hills to entrust" aria-valuenow="1" aria-valuemin="1" aria-valuemax="2" aria-valuetext="1 of 2" data-action="keydown-&gt;entrust-grid#stepperKey">
+  <button type="button" class="stepper__button stepper__button--fewer" tabindex="-1" aria-label="One copy fewer" disabled="disabled" data-step="-1" data-action="mousedown-&gt;entrust-grid#keepFocus click-&gt;entrust-grid#step">−</button>
+  <span class="stepper__value" aria-hidden="true">×1</span>
+  <button type="button" class="stepper__button stepper__button--more" tabindex="-1" aria-label="One more copy" data-step="1" data-action="mousedown-&gt;entrust-grid#keepFocus click-&gt;entrust-grid#step">+</button>
+  <small class="stepper__max" aria-hidden="true">of 2</small>
+  <small class="stepper__max-phone" aria-hidden="true">/2</small>
+</span>
+    </div>
+</li><li class="entrust-cell entrust-cell--common" data-entrust-target="cell" data-entrust-grid-target="cell" data-ref="tin-soldier:1" data-title="Tin Soldier" data-rarity="common" data-season="1" data-free="3" data-owned="3" data-value="10" data-seekers="0" data-ticked="0">
+  <span class="entrust-cell__check" aria-hidden="true" hidden="">✓</span>
+    <span class="entrust-cell__art" aria-hidden="true"><span class="card card--s card--rarity-common">
+  <span class="card__body">
+    <span class="card__band">
+      <span class="card__title">Tin Soldier</span>
+    </span>
+    <span class="card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/401.jpg" data-card-art-width-value="50" data-card-art-height-value="51" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112">
+      <canvas class="card__canvas" width="50" height="51" aria-hidden="true" data-card-art-target="canvas"></canvas>
+      <span class="card__missing">
+        <svg class="pixel-icon card__missing-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 8" width="20" height="16" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h10v1h-10zM0 1h1v1h-1zM9 1h1v1h-1zM0 2h1v1h-1zM6 2h2v1h-2zM9 2h1v1h-1zM0 3h1v1h-1zM6 3h2v1h-2zM9 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM9 4h1v1h-1zM0 5h1v1h-1zM3 5h3v1h-3zM7 5h1v1h-1zM9 5h1v1h-1zM0 6h1v1h-1zM2 6h8v1h-8zM0 7h10v1h-10z"></path></svg>
+        <span class="card__missing-text">Image unavailable</span>
+      </span>
+    </span>
+    <span class="card__line">
+      <span class="card__year">2024</span>
+    </span>
+    <span class="card__line card__line--rarity">
+      <svg class="pixel-icon card__rarity-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5 5" width="10" height="10" shape-rendering="crispEdges"><path fill="#dfe6ec" d="M1 0h3v1h-3zM0 1h1v1h-1z"></path><path fill="#8f98a0" d="M1 1h4v1h-4zM0 2h5v1h-5zM0 3h4v1h-4z"></path><path fill="#4d5866" d="M4 3h1v1h-1zM1 4h3v1h-3z"></path></svg>
+      <span class="card__rarity">Common</span>
+      <span class="card__number">#1</span>
+    </span>
+  </span>
+    <span class="card__effects" aria-hidden="true">
+      <span class="card__reflection card__reflection--ceiling"></span>
+      <span class="card__reflection card__reflection--strips"></span>
+    </span>
+</span>
+</span>
+  <span class="entrust-cell__name">Tin Soldier</span>
+  <span class="entrust-cell__edition">Common · Season 1</span>
+  <span class="entrust-cell__value">
+    <span class="picoin-amount" role="img" aria-label="10 PiCoins">
+  <svg class="pixel-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8" width="16" height="16" shape-rendering="crispEdges"><path fill="#ffe58f" d="M2 0h4v1h-4zM1 1h1v1h-1zM6 1h1v1h-1zM0 2h1v1h-1zM7 2h1v1h-1zM0 3h1v1h-1zM0 4h1v1h-1zM0 5h1v1h-1zM1 6h1v1h-1zM2 7h1v1h-1z"></path><path fill="#f4c542" d="M2 1h4v1h-4zM1 3h1v1h-1zM3 3h1v1h-1zM5 3h2v1h-2zM1 4h1v1h-1zM3 4h1v1h-1zM5 4h2v1h-2zM1 5h1v1h-1zM3 5h1v1h-1zM6 5h1v1h-1zM2 6h4v1h-4z"></path><path fill="#120d05" d="M1 2h6v1h-6zM2 3h1v1h-1zM4 3h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM2 5h1v1h-1zM4 5h2v1h-2z"></path><path fill="#b5851a" d="M7 3h1v1h-1zM7 4h1v1h-1zM7 5h1v1h-1zM6 6h1v1h-1zM3 7h3v1h-3z"></path></svg>
+  <span class="picoin-amount__figure">10</span>
+</span>
+  </span>
+  <span class="entrust-cell__free">
+    <span class="entrust-cell__copies" aria-hidden="true">x3</span>
+    <span class="visually-hidden">3 free copies</span>
+  </span>
+  <button type="button" class="entrust-cell__toggle" tabindex="-1" aria-pressed="false" aria-label="Tin Soldier, Common, Season 1, 10 PiCoins, 3 free copies" data-action="entrust-grid#toggle"></button>
+    <div class="entrust-cell__stepper">
+      <span class="stepper" role="spinbutton" tabindex="0" aria-label="Copies of Tin Soldier to entrust" aria-valuenow="1" aria-valuemin="1" aria-valuemax="3" aria-valuetext="1 of 3" data-action="keydown-&gt;entrust-grid#stepperKey">
+  <button type="button" class="stepper__button stepper__button--fewer" tabindex="-1" aria-label="One copy fewer" disabled="disabled" data-step="-1" data-action="mousedown-&gt;entrust-grid#keepFocus click-&gt;entrust-grid#step">−</button>
+  <span class="stepper__value" aria-hidden="true">×1</span>
+  <button type="button" class="stepper__button stepper__button--more" tabindex="-1" aria-label="One more copy" data-step="1" data-action="mousedown-&gt;entrust-grid#keepFocus click-&gt;entrust-grid#step">+</button>
+  <small class="stepper__max" aria-hidden="true">of 3</small>
+  <small class="stepper__max-phone" aria-hidden="true">/3</small>
+</span>
+    </div>
+</li>
+    </ul>
+    <div id="entrust-pages" class="copy-pages" data-next-page-target="pages"></div>
+</section></turbo-frame>
+          </div>
+          <div class="market-entrust__dock">
+            
+            <div class="market-entrust__slot" data-entrust-recap-target="slot">
+              <aside class="panel entrust-recap dock" aria-labelledby="entrust-recap-heading" data-entrust-recap-target="aside">
+  <h2 id="entrust-recap-heading" class="entrust-recap__heading kicker">Summary</h2>
+  <div class="entrust-recap__total">
+    <span class="entrust-recap__total-label">You receive</span>
+    <span class="picoin-amount picoin-amount--large" role="img" aria-label="0 PiCoins" data-entrust-recap-target="total">
+  <svg class="pixel-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 11 11" width="22" height="22" shape-rendering="crispEdges"><path fill="#ffe58f" d="M3 0h5v1h-5zM2 1h1v1h-1zM8 1h1v1h-1zM1 2h1v1h-1zM9 2h1v1h-1zM0 3h1v1h-1zM10 3h1v1h-1zM0 4h1v1h-1zM0 5h1v1h-1zM0 6h1v1h-1zM0 7h1v1h-1zM1 8h1v1h-1zM2 9h1v1h-1zM3 10h1v1h-1z"></path><path fill="#f4c542" d="M3 1h5v1h-5zM2 2h7v1h-7zM1 3h1v1h-1zM9 3h1v1h-1zM1 4h2v1h-2zM4 4h2v1h-2zM7 4h3v1h-3zM1 5h2v1h-2zM4 5h2v1h-2zM7 5h3v1h-3zM1 6h2v1h-2zM4 6h2v1h-2zM7 6h3v1h-3zM1 7h2v1h-2zM4 7h2v1h-2zM8 7h2v1h-2zM2 8h7v1h-7zM3 9h5v1h-5z"></path><path fill="#120d05" d="M2 3h7v1h-7zM3 4h1v1h-1zM6 4h1v1h-1zM3 5h1v1h-1zM6 5h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1zM3 7h1v1h-1zM6 7h2v1h-2z"></path><path fill="#b5851a" d="M10 4h1v1h-1zM10 5h1v1h-1zM10 6h1v1h-1zM10 7h1v1h-1zM9 8h1v1h-1zM8 9h1v1h-1zM4 10h4v1h-4z"></path></svg>
+  <span class="picoin-amount__figure">0</span>
+</span>
+  </div>
+  <div class="entrust-recap__detail">
+    <p class="entrust-recap__prompt" data-entrust-recap-target="prompt">Tick the cards to entrust.</p>
+    <ul class="entrust-recap__lines" data-entrust-recap-target="lines" hidden=""></ul>
+    <p class="entrust-recap__more" data-entrust-recap-target="more" hidden=""></p>
+    <p class="entrust-recap__over" data-entrust-recap-target="over" hidden=""></p>
+    <p class="entrust-recap__full" data-entrust-recap-target="full" hidden="">Your daily cap is reached. It renews at 00:00 UTC.</p>
+    <p id="entrust-rare-note" class="entrust-recap__rare" data-entrust-recap-target="rare" hidden=""></p>
+  </div>
+  <div class="entrust-recap__side">
+    <div class="entrust-recap__cap">
+      <span class="entrust-recap__cap-label">Daily cap</span>
+      <div class="gauge" aria-hidden="true"><span class="gauge__segment gauge__segment--lit" data-entrust-recap-target="segment"></span><span class="gauge__segment gauge__segment--lit" data-entrust-recap-target="segment"></span><span class="gauge__segment gauge__segment--lit" data-entrust-recap-target="segment"></span><span class="gauge__segment gauge__segment--lit" data-entrust-recap-target="segment"></span><span class="gauge__segment gauge__segment--lit" data-entrust-recap-target="segment"></span><span class="gauge__segment gauge__segment--lit" data-entrust-recap-target="segment"></span><span class="gauge__segment gauge__segment--lit" data-entrust-recap-target="segment"></span><span class="gauge__segment gauge__segment--lit" data-entrust-recap-target="segment"></span><span class="gauge__segment gauge__segment--lit" data-entrust-recap-target="segment"></span><span class="gauge__segment gauge__segment--lit" data-entrust-recap-target="segment"></span><span class="gauge__segment gauge__segment--lit" data-entrust-recap-target="segment"></span><span class="gauge__segment gauge__segment--lit" data-entrust-recap-target="segment"></span><span class="gauge__segment gauge__segment--lit" data-entrust-recap-target="segment"></span><span class="gauge__segment gauge__segment--lit" data-entrust-recap-target="segment"></span><span class="gauge__segment gauge__segment--lit" data-entrust-recap-target="segment"></span><span class="gauge__segment gauge__segment--lit" data-entrust-recap-target="segment"></span><span class="gauge__segment gauge__segment--lit" data-entrust-recap-target="segment"></span><span class="gauge__segment gauge__segment--lit" data-entrust-recap-target="segment"></span><span class="gauge__segment gauge__segment--lit" data-entrust-recap-target="segment"></span><span class="gauge__segment gauge__segment--lit" data-entrust-recap-target="segment"></span><span class="gauge__segment gauge__segment--lit" data-entrust-recap-target="segment"></span><span class="gauge__segment gauge__segment--lit" data-entrust-recap-target="segment"></span><span class="gauge__segment gauge__segment--lit" data-entrust-recap-target="segment"></span><span class="gauge__segment" data-entrust-recap-target="segment"></span></div>
+
+      <span class="entrust-recap__cap-text" data-entrust-recap-target="capText"></span>
+    </div>
+    <p id="entrust-not-returned" class="entrust-recap__sentence" data-entrust-recap-target="sentence">Entrusted cards are not given back.</p>
+  </div>
+  <div class="entrust-recap__submit" data-entrust-recap-target="submitSlot">
+    <button type="submit" class="button button--primary" aria-describedby="entrust-not-returned">Validate (0)</button>
+
+  </div>
+  <div class="entrust-recap__set-apart" data-entrust-recap-target="setApart" hidden="">
+    <p class="entrust-recap__set-apart-heading" data-entrust-recap-target="setApartHeading"></p>
+    <ul class="entrust-recap__set-apart-lines" data-entrust-recap-target="setApartLines"></ul>
+    <p class="entrust-recap__more" data-entrust-recap-target="setApartMore" hidden=""></p>
+  </div>
+  <p class="visually-hidden" role="status" aria-live="polite" data-entrust-recap-target="status"></p>
+  <template data-entrust-recap-target="lineTemplate">
+    <li class="entrust-recap__line"><span class="entrust-recap__name"></span><span class="entrust-recap__count"></span><span class="entrust-recap__amount"></span><span class="entrust-recap__stays" hidden=""></span></li>
+  </template>
+  <template data-entrust-recap-target="stepperTemplate">
+    <div class="entrust-recap__stepper"><span class="stepper" role="spinbutton" tabindex="0" aria-label="" aria-valuenow="1" aria-valuemin="1" aria-valuemax="2" aria-valuetext="" data-action="keydown-&gt;entrust-recap#stepperKey">
+  <button type="button" class="stepper__button stepper__button--fewer" tabindex="-1" aria-label="One copy fewer" disabled="disabled" data-step="-1" data-action="mousedown-&gt;entrust-recap#keepFocus click-&gt;entrust-recap#step">−</button>
+  <span class="stepper__value" aria-hidden="true">×1</span>
+  <button type="button" class="stepper__button stepper__button--more" tabindex="-1" aria-label="One more copy" data-step="1" data-action="mousedown-&gt;entrust-recap#keepFocus click-&gt;entrust-recap#step">+</button>
+  <small class="stepper__max" aria-hidden="true"></small>
+  <small class="stepper__max-phone" aria-hidden="true"></small>
+</span></div>
+  </template>
+  <template data-entrust-recap-target="rareTitleTemplate"><span class="entrust-recap__rare-title"></span></template>
+  <template data-entrust-recap-target="setApartTemplate">
+    <li class="entrust-recap__set-apart-line"><span class="entrust-recap__set-apart-name"></span><span class="entrust-recap__set-apart-seekers"></span></li>
+  </template>
+  <template data-entrust-recap-target="amountTemplate"><span class="picoin-amount" role="img" aria-label="0 PiCoins">
+  <svg class="pixel-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8" width="16" height="16" shape-rendering="crispEdges"><path fill="#ffe58f" d="M2 0h4v1h-4zM1 1h1v1h-1zM6 1h1v1h-1zM0 2h1v1h-1zM7 2h1v1h-1zM0 3h1v1h-1zM0 4h1v1h-1zM0 5h1v1h-1zM1 6h1v1h-1zM2 7h1v1h-1z"></path><path fill="#f4c542" d="M2 1h4v1h-4zM1 3h1v1h-1zM3 3h1v1h-1zM5 3h2v1h-2zM1 4h1v1h-1zM3 4h1v1h-1zM5 4h2v1h-2zM1 5h1v1h-1zM3 5h1v1h-1zM6 5h1v1h-1zM2 6h4v1h-4z"></path><path fill="#120d05" d="M1 2h6v1h-6zM2 3h1v1h-1zM4 3h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM2 5h1v1h-1zM4 5h2v1h-2z"></path><path fill="#b5851a" d="M7 3h1v1h-1zM7 4h1v1h-1zM7 5h1v1h-1zM6 6h1v1h-1zM3 7h3v1h-3z"></path></svg>
+  <span class="picoin-amount__figure">0</span>
+</span></template>
+</aside>
+
+            </div>
+            <div class="entrust-bar" role="group" aria-label="Your entrusting selection">
+  <span class="entrust-bar__count" data-entrust-recap-target="barCount">0 copies</span>
+  <span class="picoin-amount" role="img" aria-label="0 PiCoins" data-entrust-recap-target="barTotal">
+  <svg class="pixel-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8" width="16" height="16" shape-rendering="crispEdges"><path fill="#ffe58f" d="M2 0h4v1h-4zM1 1h1v1h-1zM6 1h1v1h-1zM0 2h1v1h-1zM7 2h1v1h-1zM0 3h1v1h-1zM0 4h1v1h-1zM0 5h1v1h-1zM1 6h1v1h-1zM2 7h1v1h-1z"></path><path fill="#f4c542" d="M2 1h4v1h-4zM1 3h1v1h-1zM3 3h1v1h-1zM5 3h2v1h-2zM1 4h1v1h-1zM3 4h1v1h-1zM5 4h2v1h-2zM1 5h1v1h-1zM3 5h1v1h-1zM6 5h1v1h-1zM2 6h4v1h-4z"></path><path fill="#120d05" d="M1 2h6v1h-6zM2 3h1v1h-1zM4 3h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM2 5h1v1h-1zM4 5h2v1h-2z"></path><path fill="#b5851a" d="M7 3h1v1h-1zM7 4h1v1h-1zM7 5h1v1h-1zM6 6h1v1h-1zM3 7h3v1h-3z"></path></svg>
+  <span class="picoin-amount__figure">0</span>
+</span>
+  <a class="entrust-bar__open" href="#entrust-recap-sheet" aria-haspopup="dialog" aria-controls="entrust-recap-sheet" data-bottom-sheet-opens="entrust-recap-sheet">Entrust</a>
+</div>
+
+          </div>
+          <dialog id="entrust-recap-sheet" class="modal bottom-sheet" aria-labelledby="entrust-recap-sheet-title" data-controller="bottom-sheet" data-action="click@document-&gt;bottom-sheet#openFrom click-&gt;bottom-sheet#closeOnScrim keydown-&gt;bottom-sheet#keydown pointermove-&gt;bottom-sheet#move pointerup-&gt;bottom-sheet#release pointercancel-&gt;bottom-sheet#cancelDrag">
+  <div class="panel panel--brackets modal__panel bottom-sheet__panel" data-bottom-sheet-target="panel">
+    <div class="bottom-sheet__grip" data-action="pointerdown-&gt;bottom-sheet#grab">
+      <span class="modal__handle" aria-hidden="true"></span>
+      <div class="modal__head">
+        <p id="entrust-recap-sheet-title" class="modal__title kicker">Entrust</p>
+        <button type="button" class="modal__close" aria-label="Close" data-bottom-sheet-target="close" data-action="bottom-sheet#close">
+          <svg class="pixel-icon modal__close-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 7" width="14" height="14" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM5 1h1v1h-1zM2 2h1v1h-1zM4 2h1v1h-1zM3 3h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM1 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM6 6h1v1h-1z"></path></svg>
+        </button>
+      </div>
+    </div>
+    <div class="bottom-sheet__body" data-bottom-sheet-target="body">
+  <div class="entrust-sheet" data-entrust-recap-target="sheetBody"></div>
+</div>
+</div>
+</dialog>
+
+          <p class="visually-hidden" role="status" aria-live="polite" data-entrust-recap-target="barStatus"></p>
+</div>        <input type="hidden" name="selection" value="" data-entrust-target="selection">
+<div class="entrust-ticks" hidden="" data-entrust-target="ticks">
+</div>
+<template data-entrust-target="tickTemplate"><span></span></template>
+
+</form>      <form id="entrust-filter" action="/en/market/entrust" method="get" hidden="hidden" data-turbo-frame="entrust-results"></form>
+</div>

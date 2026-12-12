@@ -5,12 +5,10 @@
     <%= turbo_stream_from(*ReleaseNoteAssistantStream.streamables(current_player, assistant_page)) %>
     <%= hidden_field_tag :assistant_page, assistant_page, id: nil %>
     <p class="announcement-editor__actions">
-      <button type="submit" class="button button--secondary button--small" formnovalidate
-        formaction="<%= condense_back_office_release_note_path(token: release_note.token) %>"
-        data-turbo-submits-with="<%= t("back_office.release_notes.assistant.condensing") %>"><%= t("back_office.release_notes.assistant.condense") %></button>
-      <button type="submit" class="button button--secondary button--small" formnovalidate
-        formaction="<%= translate_back_office_release_notes_path %>"
-        data-turbo-submits-with="<%= t("back_office.release_notes.assistant.translating") %>"><%= t("back_office.release_notes.assistant.translate") %></button>
+      <%= render ButtonComponent.new(variant: :secondary, size: :small, type: :submit, formnovalidate: true, formaction: condense_back_office_release_note_path(token: release_note.token),
+            data: { turbo_submits_with: t("back_office.release_notes.assistant.condensing") }) do %><%= t("back_office.release_notes.assistant.condense") %><% end %>
+      <%= render ButtonComponent.new(variant: :secondary, size: :small, type: :submit, formnovalidate: true, formaction: translate_back_office_release_notes_path,
+            data: { turbo_submits_with: t("back_office.release_notes.assistant.translating") }) do %><%= t("back_office.release_notes.assistant.translate") %><% end %>
     </p>
     <p class="ban-form__hint"><%= t("back_office.release_notes.assistant.hint") %></p>
   <% else %>

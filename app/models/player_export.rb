@@ -36,6 +36,7 @@ class PlayerExport
       feedReactions: game.reactions.map { { reaction: it.kind, entry: it.entry_token, entryKind: it.entry_kind, reactedAt: time(it.reacted_at) } },
       achievements: game.unlocks.map { { achievement: it.achievement, unlockedAt: time(it.unlocked_at) } },
       cardBacks: card_backs,
+      menuTheme: game.menu_theme || Game::MenuThemes::DEFAULT,
       friends: { count: game.friend_count },
       pendingInvitations: { received: game.invitations.received, sent: game.invitations.sent },
       trades:,
@@ -53,6 +54,7 @@ class PlayerExport
       supporterGrantedAt: time(game.markers.supporter_at),
       decks: game.decks.map { { name: it.name, cards: it.card_season_ids.filter_map { card(it) } } },
       duels:,
+      ongoingDuels: ongoing_duels,
       wallet: { available: game.market.wallet.available, committed: game.market.wallet.committed },
       picoinEntries: game.market.entries.map { picoin_entry(it) },
       listings: game.market.listings.map { listing(it) },
@@ -60,7 +62,7 @@ class PlayerExport
       buyOrders: game.market.orders.map { buy_order(it) },
       salesToOrders: game.market.sales_to_orders.map { { card: card(it.card_season_id), price: it.price, soldAt: time(it.served_at) } },
       archivePurchases: game.market.archive_purchases.map { { card: card(it.card_season_id), price: it.price, boughtAt: time(it.created_at) } },
-      boughtSlots: game.market.bought_slots.map { { kind: it.kind, bought: it.bought } },
+      boughtSlots: game.bought_slots.map { { kind: it.kind, bought: it.bought } },
       reportsFiled: accounts.reports_filed.map { { reason: it.reason, createdAt: time(it.created_at) } },
       reportsReceived: accounts.reports_received.map do
         { reason: it.reason, createdAt: time(it.created_at), handledAt: time(it.handled_at) }
@@ -115,8 +117,41 @@ class PlayerExport
     def duels
       game.duels.map do |duel|
         { endedAt: time(duel.ended_at), score: duel.score, opponentScore: duel.opponent_score, result: duel.result,
-          rounds: duel.rounds.map { duel_round(it) } }
+          rounds: duel.rounds.map { duel_round(it) }, rulesVersion: duel.rules_version, mode: duel.mode, ending: duel.ending,
+          shots: duel.shots.map { duel_shot(it) }, turns: duel.turns.map { duel_turn(it) }, stakes: duel_stakes(duel.stakes) }
       end
+    end
+
+    def duel_shot(shot)
+      { number: shot.number, byYou: shot.by_you, passed: shot.passed, card: card(shot.card_season_id), target: card(shot.target_card_season_id),
+        attack: shot.attack, defence: shot.defence, seum: shot.seum, roll: shot.roll, hit: shot.hit, damage: shot.damage, riposte: shot.riposte,
+        yourLife: shot.your_life, opponentLife: shot.opponent_life }
+    end
+
+    def duel_turn(turn)
+      { number: turn.number, you: placements(turn.yours), opponent: placements(turn.theirs) }
+    end
+
+    def placements(placed)
+      placed&.map { { card: card(it.card_season_id), lane: it.lane } }
+    end
+
+    def duel_stakes(stakes)
+      stakes.map { { byYou: it.by_you, card: card(it.card_season_id), quantity: it.quantity } }
+    end
+
+    def ongoing_duels
+      game.ongoing_duels.map { ongoing_duel(it) }
+    end
+
+    def ongoing_duel(ongoing)
+      view = ongoing.view
+      face = ->(key, it) { { card: card(ongoing.cards.fetch([ key, it.index ])), attack: it.attack, defence: it.defence } }
+      placed = ->(key, placements) { placements&.map { face.call(key, it.card).merge(lane: it.lane) } }
+      side = ->(key, seat) { { score: seat.score, cardsOut: seat.cards_out, hand: seat.hand.map { face.call(key, it) } } }
+      { turn: view.turn, you: side.call(:mine, view.mine).merge(placed: placed.call(:mine, view.committed)), opponent: side.call(:theirs, view.theirs),
+        journal: view.turns.reverse.map { { number: it.number, you: placed.call(:mine, it.mine), opponent: placed.call(:theirs, it.theirs) } },
+        stakes: duel_stakes(ongoing.stakes) }
     end
 
     def duel_round(round)
@@ -132,7 +167,7 @@ class PlayerExport
 
     def trades
       game.trades.map do |trade|
-        { status: trade.status, proposedAt: time(trade.proposed_at), closedAt: time(trade.closed_at),
+        { status: trade.status, proposedAt: time(trade.proposed_at), closedAt: time(trade.closed_at), lastOpenedAt: time(trade.last_opened_at),
           offered: trade.offered.filter_map { |line| card(line.card_season_id)&.merge(quantity: line.quantity) } }
       end
     end

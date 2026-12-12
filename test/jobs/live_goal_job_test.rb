@@ -1,7 +1,9 @@
 require "test_helper"
+require_relative "../../app/domains/game/test/support/weekly_goals"
 
 class LiveGoalJobTest < ActiveSupport::TestCase
   include ActionCable::TestHelper
+  include WeeklyGoals
 
   def received(locale)
     Nokogiri::HTML5.fragment(ActiveSupport::JSON.decode(broadcasts(LiveStream.goal_streamables(locale).join(":")).sole))
@@ -13,7 +15,7 @@ class LiveGoalJobTest < ActiveSupport::TestCase
   end
 
   test "every hub's goal panel is replaced with the figures last summed, once per locale" do
-    Game::WeeklyGoal.create!(week_start: Game::WeeklyGoal.week_start(Time.current), total: 1_250, target: 5_000)
+    weekly_goal!(week_start: week_of(Time.current), total: 1_250, target: 5_000)
 
     LiveGoalJob.perform_now
 
@@ -27,10 +29,10 @@ class LiveGoalJobTest < ActiveSupport::TestCase
   end
 
   test "the broadcast carries the public part only, never a player's reward claim slot" do
-    week = Game::WeeklyGoal.week_start(Time.current) - 7
+    week = week_of(Time.current) - 7
     player = accounts_players(:player)
-    Game::WeeklyGoal.create!(week_start: week, total: 200, target: 200)
-    Game::WeeklyContribution.create!(player_id: player.id, week_start: week, openings: 1)
+    weekly_goal!(week_start: week, total: 200, target: 200)
+    weekly_contribution!(player, week_start: week, openings: 1)
     Game::GrantGoalReward.new.call(player:, week_start: week).value!
 
     LiveGoalJob.perform_now

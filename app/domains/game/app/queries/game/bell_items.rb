@@ -8,18 +8,23 @@ module Game
     UpdateLine = Data.define(:token, :player, :outcome, :closed_at)
     ReactionLine = Data.define(:token, :name, :others, :count, :noticed_at, :kinds, :subject)
     ReactionSubject = Data.define(:card, :partner_card, :set)
-    DuelLine = Data.define(:token, :opponent, :kind, :outcome, :score, :other_score, :ended_at)
+    DuelLine = Data.define(:token, :opponent, :kind, :outcome, :score, :other_score, :ended_at, :noticed_at)
     PromotionLine = Data.define(:service, :grade, :player_token)
     SeatLossLine = Data.define(:season_number, :player_token)
     Result = Data.define(:trades, :updates, :invitations, :reactions, :market, :orders, :wanted, :promotions, :seat_losses, :daily, :goal, :duels)
     FINISHED_FOR = 7.days
+    NOTICE_JOIN = "LEFT JOIN game_duel_notices ON game_duel_notices.duel_id = game_duel_seats.duel_id AND game_duel_notices.player_id = game_duel_seats.player_id"
+    FINISHED_OR_NOTICED = <<~SQL.squish.freeze
+      (game_duels.state = 'finished' AND game_duels.mode = 'live' AND game_duels.ended_at >= ?)
+      OR (game_duel_notices.id IS NOT NULL AND (game_duel_notices.kind NOT IN ('finished', 'lapsed') OR game_duel_notices.noticed_at >= ?))
+    SQL
 
     def self.call(player, now: Time.current, locale: I18n.locale)
       trades = trades_waiting(player, now).to_a
       updates = TradeUpdates.call(player, now:)
       invitations = invitations_waiting(player).to_a
       duels = duel_seats(player, now)
-      senders = Accounts::Player.where(id: trades.map(&:proposer_id) | invitations.map(&:sender_id) | updates.map(&:recipient_id) |
+      senders = Accounts::PlayerDirectory.call.where(id: trades.map(&:proposer_id) | invitations.map(&:sender_id) | updates.map(&:recipient_id) |
         duels.filter_map { |seat| other_seat(seat).player_id }).index_by(&:id)
 
       Result.new(
@@ -27,9 +32,7 @@ module Game
         updates: updates.map { UpdateLine.new(token: it.token, player: senders[it.recipient_id], outcome: it.status, closed_at: it.closed_at) },
         invitations: invitations.map { InvitationLine.new(token: it.token, player: senders[it.sender_id]) },
         reactions: reaction_lines(ReactionUpdates.call(player, now:), locale),
-        market: Market::MarketNotices.call(player:, locale:),
-        orders: Market::OrderNoticeLines.call(player:, locale:),
-        wanted: Market::GroupedWanted.call(player:, locale:),
+        **MarketPort.bell_notices(player, locale:),
         promotions: promotions(player, now),
         seat_losses: seat_losses(player, now),
         daily: daily(player, now),
@@ -40,9 +43,9 @@ module Game
 
     def self.duel_seats(player, now)
       resuming = DuelInProgress.call(player)
-      finished = DuelSeat.joins(:duel).includes(duel: :seats).where(player_id: player.id, game_duels: { state: "finished", practice: false })
-        .where(game_duels: { ended_at: (now - FINISHED_FOR).. }).order("game_duels.ended_at DESC").limit(PER_KIND)
-      [ *resuming, *finished ]
+      lines = DuelSeat.joins(:duel).joins(NOTICE_JOIN).includes(duel: :seats).select("game_duel_seats.*", "game_duel_notices.kind AS notice_kind", "game_duel_notices.noticed_at")
+        .where(player_id: player.id).where(FINISHED_OR_NOTICED, now - FINISHED_FOR, now - FINISHED_FOR).order(Arel.sql("COALESCE(game_duel_notices.noticed_at, game_duels.ended_at) DESC")).limit(PER_KIND)
+      [ *resuming, *lines ]
     end
     private_class_method :duel_seats
 
@@ -51,11 +54,14 @@ module Game
 
     def self.duel_line(seat, senders)
       duel = seat.duel
-      scores = duel.state == "finished" ? [ duel.challenger_score, duel.opponent_score ] : [ 0, 0 ]
+      finished = duel.state == "finished"
+      scores = duel.shooting? ? [ nil, nil ] : [ duel.challenger_score, duel.opponent_score ]
       scores = scores.reverse if seat.role == "opponent"
-      outcome = { seat.role => :win, "draw" => :draw }.fetch(duel.result, :loss) if duel.state == "finished"
-      DuelLine.new(token: duel.token, opponent: senders[other_seat(seat).player_id], kind: duel.state == "finished" ? :finished : :resume,
-        outcome:, score: scores.first, other_score: scores.last, ended_at: duel.ended_at)
+      outcome = { seat.role => :win, "draw" => :draw }.fetch(duel.result, :loss) if finished
+      noticed = seat[:notice_kind]
+      kind = noticed && noticed != "finished" ? noticed.to_sym : (finished ? :finished : :resume)
+      DuelLine.new(token: duel.token, opponent: senders[other_seat(seat).player_id], kind:,
+        outcome:, score: scores.first, other_score: scores.last, ended_at: duel.ended_at, noticed_at: seat[:noticed_at])
     end
     private_class_method :duel_line
 

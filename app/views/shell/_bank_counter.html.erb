@@ -15,7 +15,7 @@
     </span>
   </button>
   <div id="bank-detail" class="bank-detail shell-popover" popover>
-    <p class="shell-popover__title"><%= t("shell.bank.label") %></p>
+    <p class="shell-popover__title kicker"><%= t("shell.bank.label") %></p>
     <ul class="bank-detail__list">
       <li class="bank-detail__row">
         <%= pixel_icon("capsule-standard", class: "bank-counter__icon") %>
@@ -36,6 +36,6 @@
         <span class="bank-detail__clock" data-countdown-target="clock"><%= format_remaining(seconds) %></span>
       </p>
     <% end %>
-    <%= link_to t("shell.bank.open"), booster_path, class: "button button--secondary button--small bank-detail__open", data: { turbo_prefetch: false } %>
+    <%= render ButtonComponent.new(variant: :secondary, size: :small, href: booster_path, class: "bank-detail__open", data: { turbo_prefetch: false }) do %><%= t("shell.bank.open") %><% end %>
   </div>
 <% end %>

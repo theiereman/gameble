@@ -17,6 +17,12 @@ class SettingsDeleteDialogTest < ActionDispatch::IntegrationTest
     sign_in(@player)
   end
 
+  test "the delete dialog is captured for the browser tests" do
+    get settings_path(locale: :fr)
+
+    assert_html_fixture "delete_dialog", "#delete-dialog"
+  end
+
   test "a player with no market activity sees no market paragraph" do
     get settings_path(locale: :en)
 

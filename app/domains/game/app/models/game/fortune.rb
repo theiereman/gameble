@@ -17,7 +17,7 @@ module Game
       else all_time
       end
     end
-    scope :listed, -> { where(player_id: Accounts::Player.in_good_standing.where.not(visibility: :private).select(:id)) }
+    scope :listed, -> { where(player_id: Accounts::PlayerDirectory.call.in_good_standing.where.not(visibility: :private).select(:id)) }
     scope :ranked, -> { listed.order(z_score: :desc, player_id: :asc) }
     scope :ahead_of, ->(fortune) { where("z_score > :z OR (z_score = :z AND player_id < :id)", z: fortune.z_score, id: fortune.player_id) }
 

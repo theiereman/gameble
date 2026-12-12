@@ -1,8 +1,12 @@
 require "test_helper"
 require_relative "../support/steam_sign_in"
+require_relative "../../app/domains/game/test/support/holdings"
+require_relative "../../app/domains/game/test/support/friendships"
 
 class PlayerStreamTagTest < ActionDispatch::IntegrationTest
   include SteamSignIn
+  include Holdings
+  include Friendships
 
   setup do
     @player = accounts_players(:player)
@@ -57,8 +61,8 @@ class PlayerStreamTagTest < ActionDispatch::IntegrationTest
   end
 
   test "menu 04 and the Friends tab hold the invitations badge slots" do
-    Game::Invitation.create!(sender_id: accounts_players(:moderator).id, recipient_id: @player.id)
-    Game::Invitation.create!(sender_id: @player.id, recipient_id: accounts_players(:administrator).id)
+    invite!(accounts_players(:moderator), @player)
+    invite!(@player, accounts_players(:administrator))
     sign_in @player
 
     get home_path(locale: :en)
@@ -69,7 +73,7 @@ class PlayerStreamTagTest < ActionDispatch::IntegrationTest
   end
 
   test "a player with no invitation to answer sees no count in the player menu" do
-    Game::Invitation.create!(sender_id: @player.id, recipient_id: accounts_players(:moderator).id)
+    invite!(@player, accounts_players(:moderator))
     sign_in @player
 
     get home_path(locale: :en)
@@ -87,10 +91,9 @@ class PlayerStreamTagTest < ActionDispatch::IntegrationTest
 
   test "the trades and Friends screens refresh on their signal, held back by a board in edition" do
     friend = accounts_players(:moderator)
-    low, high = [ @player.id, friend.id ].minmax
-    Game::Friendship.create!(low_player_id: low, high_player_id: high)
-    Game::Holding.create!(player_id: friend.id, card_season_id: catalog_card_seasons(:portal_one).id, quantity: 1, reserved: 0)
-    Game::Holding.create!(player_id: @player.id, card_season_id: catalog_card_seasons(:rare_card_one).id, quantity: 1, reserved: 0)
+    make_friends(@player, friend)
+    hold(friend, catalog_card_seasons(:portal_one).id, 1)
+    hold(@player, catalog_card_seasons(:rare_card_one).id, 1)
     trade = Game::ProposeTrade.new.call(player: friend, recipient: @player, offer: { catalog_card_seasons(:portal_one).id => 1 },
       request: { catalog_card_seasons(:rare_card_one).id => 1 }).value!
     sign_in @player

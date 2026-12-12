@@ -16,6 +16,12 @@ recover_stalled_imports: &recover_stalled_imports
   queue: default
   schedule: every 5 minutes
 
+# A connection that died without closing leaves its presence behind; expired rows are dropped within a minute.
+purge_presences: &purge_presences
+  class: Accounts::PurgePresencesJob
+  queue: default
+  schedule: every minute
+
 # The weekly goal's total is summed from the players' own contribution rows;
 # the gauge moves about every ten seconds.
 sum_weekly_goal: &sum_weekly_goal
@@ -35,7 +41,7 @@ expire_trades: &expire_trades
 
 # A due auction closes within seconds of its end; a close stuck for minutes is reported.
 close_due_auctions: &close_due_auctions
-  class: Game::CloseDueAuctionsJob
+  class: Game::Market::CloseDueAuctionsJob
   queue: default
   schedule: every 10 seconds
 
@@ -52,7 +58,7 @@ expire_due_orders: &expire_due_orders
   schedule: every minute
 
 check_market_health: &check_market_health
-  class: Game::CheckMarketHealthJob
+  class: Game::Market::CheckMarketHealthJob
   queue: default
   schedule: every 5 minutes
 
@@ -82,37 +88,31 @@ sync_steam_libraries: &sync_steam_libraries
 
 # Every wallet is checked against its ledger entries, and the circulation against what was minted less destroyed.
 reconcile_wallets: &reconcile_wallets
-  class: Game::ReconcileWalletsJob
+  class: Game::Market::ReconcileWalletsJob
   queue: default
   schedule: every day at 12:10am
 
-# A move whose deadline job was lost, or whose mover left the duel screen, is still played within seconds.
+# A challenge whose deadline job was lost still lapses within seconds.
 sweep_duel_deadlines: &sweep_duel_deadlines
   class: Game::SweepDuelDeadlinesJob
   queue: duels
   schedule: every 10 seconds
 
-# A seat whose lease has lapsed is shown to the other player as disconnected, with the time left to return.
-sweep_duel_absence: &sweep_duel_absence
-  class: DuelAbsenceJob
-  queue: duels
-  schedule: every 10 seconds
-
 # The Archives' stock of each edition is summed from the players' deposits.
 sum_archive_stocks: &sum_archive_stocks
-  class: Game::ArchiveStocksJob
+  class: Game::Market::ArchiveStocksJob
   queue: default
   schedule: every hour
 
 # The Archives put a few Epics and one Legendary up for auction each Monday; a run already done this week opens nothing.
 open_archive_auctions: &open_archive_auctions
-  class: Game::OpenArchiveAuctionsJob
+  class: Game::Market::OpenArchiveAuctionsJob
   queue: default
   schedule: every monday at 00:05 UTC
 
 # Staff's alt-account signals are replaced every night, after the reconciliation.
 refresh_alt_signals: &refresh_alt_signals
-  class: Game::RefreshAltSignalsJob
+  class: Game::Market::RefreshAltSignalsJob
   queue: default
   schedule: every day at 12:40am
 
@@ -126,15 +126,16 @@ snapshot_standings: &snapshot_standings
   queue: default
   schedule: every monday at 2am
 
-# Every card's duel profile is recomputed as the week starts.
-compute_duel_stats: &compute_duel_stats
-  class: Game::ComputeDuelStatsJob
-  queue: default
-  args: [ "weekly" ]
-  schedule: every monday at midnight UTC
+# Steam rotates its CDN addresses: every published card's cover is read again each week, on the import queue.
+refresh_covers: &refresh_covers
+  class: Steam::RefreshCoversJob
+  queue: import
+  schedule: every sunday at 3am
 
 development:
   recover_stalled_imports: *recover_stalled_imports
+  refresh_covers: *refresh_covers
+  purge_presences: *purge_presences
   sum_weekly_goal: *sum_weekly_goal
   broadcast_goal: *broadcast_goal
   expire_trades: *expire_trades
@@ -152,12 +153,12 @@ development:
   name_weekly_pioneer: *name_weekly_pioneer
   apply_retention: *apply_retention
   sync_steam_libraries: *sync_steam_libraries
-  compute_duel_stats: *compute_duel_stats
   sweep_duel_deadlines: *sweep_duel_deadlines
-  sweep_duel_absence: *sweep_duel_absence
 
 production:
   recover_stalled_imports: *recover_stalled_imports
+  refresh_covers: *refresh_covers
+  purge_presences: *purge_presences
   sum_weekly_goal: *sum_weekly_goal
   broadcast_goal: *broadcast_goal
   expire_trades: *expire_trades
@@ -175,9 +176,7 @@ production:
   name_weekly_pioneer: *name_weekly_pioneer
   apply_retention: *apply_retention
   sync_steam_libraries: *sync_steam_libraries
-  compute_duel_stats: *compute_duel_stats
   sweep_duel_deadlines: *sweep_duel_deadlines
-  sweep_duel_absence: *sweep_duel_absence
   clear_solid_queue_finished_jobs:
     command: "SolidQueue::Job.clear_finished_in_batches(sleep_between_batches: 0.3)"
     schedule: every hour at minute 12

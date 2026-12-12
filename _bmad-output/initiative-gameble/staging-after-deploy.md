@@ -13,13 +13,10 @@ Noted from the builds of 2026-10-28. Every task below is idempotent: running it 
 
 2. `bin/rails game:backfill_player_states` (seasonal allocation, tickets 17.1 and 17.2)
    - Gives every player without one a `game_player_states` row, banned included. The migration of ticket 17.1 only sets the received and seen season markers on rows that exist, so a player without a row would be missing the markers.
-3. `bin/rails game:backfill_card_backs` (set backs, ticket 9.2)
-   - Unlocks, without a toast, the back of every set whose back tier a player in good standing already reached. New tiers unlock their back by themselves from the deploy on.
 
 ## To check on staging after the tasks
 
 - A player with an earlier-season card and no state row reaches the hub without an error (ticket 17.2 fix).
-- Number of unlocked backs: `Game::CardBackUnlock.count` is above zero once `backfill_card_backs` has run.
 - Opening a capsule and accepting a trade receive the season allocation once (one `SeasonAllocationReceived` per player and season).
 
 ## Not needed for this release

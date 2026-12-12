@@ -1,0 +1,118 @@
+/*
+ * The menu theme picker: a grid of tiles, each wearing its own theme through
+ * data-menu-theme, so its frame, its sample and its cue take that theme's
+ * colours from the ordinary tokens: the sample is two swatches, the accent
+ * and the primary button, framed by the theme's lines; the name is the
+ * tile's only text beside its state. The checked tile is framed by its accent
+ * and shows the "ACTIF" chip in place of the "Choisir" cue.
+ */
+
+.menu-theme-picker__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: var(--space-4);
+}
+
+.menu-theme-picker__tile {
+  display: flex;
+  min-width: 0;
+}
+
+.menu-theme-picker__option {
+  --menu-theme-picker-frame: var(--panel-border);
+
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-3);
+  border: 0;
+  background: var(--color-panel-sunken);
+  box-shadow: var(--menu-theme-picker-frame);
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.menu-theme-picker__option[aria-checked="true"] {
+  --menu-theme-picker-frame: inset 0 0 0 var(--space-unit) var(--color-accent);
+}
+
+.menu-theme-picker__option[aria-disabled="true"] {
+  --menu-theme-picker-frame: var(--panel-soft-border);
+
+  cursor: default;
+}
+
+.menu-theme-picker__option:focus-visible {
+  box-shadow: var(--focus-ring-gap), var(--menu-theme-picker-frame);
+}
+
+.menu-theme-picker__sample {
+  display: flex;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  background: var(--color-ground);
+  box-shadow: var(--panel-border);
+}
+
+.menu-theme-picker__option[aria-disabled="true"] .menu-theme-picker__sample {
+  opacity: 0.45;
+}
+
+.menu-theme-picker__accent,
+.menu-theme-picker__button {
+  flex: 1;
+  height: var(--space-7);
+}
+
+.menu-theme-picker__accent {
+  background: var(--color-accent);
+}
+
+.menu-theme-picker__button {
+  background: var(--color-primary);
+}
+
+.menu-theme-picker__name {
+  color: var(--color-text-bright);
+  font: var(--font-button);
+  overflow-wrap: anywhere;
+}
+
+.menu-theme-picker__state {
+  display: flex;
+  align-items: center;
+  min-height: var(--space-touch-min);
+}
+
+.menu-theme-picker__state .button {
+  margin: 0;
+}
+
+.menu-theme-picker__option[aria-checked="true"] .menu-theme-picker__choose,
+.menu-theme-picker__option[aria-checked="false"] .back-picker__chip {
+  display: none;
+}
+
+.menu-theme-picker__progress,
+.menu-theme-picker__note {
+  font: var(--font-body-small);
+  letter-spacing: var(--tracking-body-small);
+}
+
+.menu-theme-picker__progress {
+  color: var(--color-muted);
+}
+
+.menu-theme-picker__note--refusal {
+  color: var(--color-alert);
+}
+
+@media (hover: hover) {
+  .menu-theme-picker__option:not([aria-disabled="true"]):hover {
+    background: var(--color-panel-raised);
+  }
+}

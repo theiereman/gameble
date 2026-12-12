@@ -1,0 +1,11 @@
+<%# locals: (pack:, cards:, first_copies:, goals:, card_back:, tier_counts:, reserve: nil) %>
+<%= tag.template data: { booster_target: "held", reserve:, token: pack.token, kind: pack.kind, url: pack_path(pack.token),
+    reveal_url: pack_reveal_path(pack.token), **card_back_data(card_back), **tier_count_data(tier_counts) } do %>
+  <% cards.each_with_index do |card, index| %>
+    <% marks = goals.goals_for(card.card_id) %>
+    <%= tag.template data: { part: "card", index:, **pack_card_fields(card, goals: marks, first_copy: first_copies[index]).transform_keys { it.to_s.underscore } } %>
+    <% PacksHelper::REVEAL_SIZES.each do |size| %>
+      <%= tag.template render(CardComponent.new(card:, size:, booster: true, goals: marks.map(&:position))), data: { part: "face", index:, size: } %>
+    <% end %>
+  <% end %>
+<% end %>

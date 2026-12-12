@@ -3,3 +3,8 @@ export function serverTemplate(html: string, doc: Document = document): HTMLTemp
   template.innerHTML = html
   return template
 }
+
+export const templateMarkup = (template: HTMLTemplateElement): string =>
+  Array.from(template.content.children)
+    .map((element) => element.outerHTML)
+    .join("")

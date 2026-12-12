@@ -1,0 +1,4 @@
+# The references to the market each Game file may still hold, and why.
+# Checked by script/check_core_market_references; a count only goes down. The core asks the market through Game::MarketPort alone.
+---
+{}

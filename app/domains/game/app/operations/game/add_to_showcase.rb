@@ -26,7 +26,7 @@ module Game
     end
 
     def room_left(entries)
-      entries.count < ShowcaseEntry::SIZE ? Success() : Failure(:showcase_full)
+      entries.count < ChosenShowcase::SIZE ? Success() : Failure(:showcase_full)
     end
 
     def next_position(entries)

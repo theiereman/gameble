@@ -2,18 +2,18 @@ require "test_helper"
 
 class SegmentedComponentTest < ViewComponent::TestCase
   def options
-    [ { value: "order", label: "TO THE ORDER", amount: 900, accessible: "To the order, 900 PiCoins", disabled: true },
+    [ { value: "trade", label: "TRADE", amount: 900, accessible: "Trade, 900 PiCoins", disabled: true },
       { value: "auction", label: "AUCTION", describedby: "auction-note", checked: true, data: { choice: "auction" } },
       { value: "entrust", label: "ENTRUST", amount: 50 } ]
   end
 
   test "a named radio group of native radios sharing one name" do
-    render_inline(SegmentedComponent.new(name: "lines[0][choice]", label: "Pyre, rare, season 1: your choice", options:, describedby: "no-order",
+    render_inline(SegmentedComponent.new(name: "lines[0][choice]", label: "Pyre, rare, season 1: your choice", options:, describedby: "choice-note",
       class: "wanted-line__choice", data: { line: "pyre:1" }))
 
-    assert_selector ".segmented.wanted-line__choice[role=radiogroup][aria-label='Pyre, rare, season 1: your choice'][aria-describedby=no-order][data-line='pyre:1']"
+    assert_selector ".segmented.wanted-line__choice[role=radiogroup][aria-label='Pyre, rare, season 1: your choice'][aria-describedby=choice-note][data-line='pyre:1']"
     assert_selector "label.segmented__option input[type=radio][name='lines[0][choice]']", count: 3
-    assert_selector "input[value=order][disabled][aria-label='To the order, 900 PiCoins']"
+    assert_selector "input[value=trade][disabled][aria-label='Trade, 900 PiCoins']"
     assert_selector "input[value=auction][checked][aria-describedby=auction-note][data-choice=auction]"
     assert_no_selector "input[value=entrust][checked], input[value=entrust][disabled], input[value=entrust][aria-label]"
     assert_selector ".segmented__option", text: "AUCTION"

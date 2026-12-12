@@ -24,7 +24,7 @@ module Game
     NONE = Result.new(goals: [], suggestions: []).freeze
 
     def self.call(player, now: Time.current)
-      return NONE unless Visibility.open_to_friends?(player)
+      return NONE unless ProfileAccess.open_to_friends?(player)
 
       goals = GoalNeeds.call(player)
       wanted = goal_positions_by_card(goals)
@@ -76,10 +76,10 @@ module Game
       given = Set.new
       served = Set.new
       ranked.each_with_object([]) do |friend, suggestions|
-        chosen = spares.fetch(friend.player.id).reject { placed.include?(it.card_id) || it.goal_positions.intersect?(served.to_a) }.first(TradeItem::MAX_CARDS_PER_SIDE)
+        chosen = spares.fetch(friend.player.id).reject { placed.include?(it.card_id) || it.goal_positions.intersect?(served.to_a) }.first(TradeRules::MAX_CARDS_PER_SIDE)
         next if chosen.empty?
 
-        offered = gives.fetch(friend.player.id, []).reject { given.include?(it.card_id) }.first(TradeItem::MAX_CARDS_PER_SIDE)
+        offered = gives.fetch(friend.player.id, []).reject { given.include?(it.card_id) }.first(TradeRules::MAX_CARDS_PER_SIDE)
         placed.merge(chosen.map(&:card_id))
         served.merge(chosen.flat_map(&:goal_positions))
         given.merge(offered.map(&:card_id))

@@ -1,6 +1,8 @@
+// @vitest-environment happy-dom
 import { describe, expect, it } from "vitest"
+import heldHtml from "../../../test/frontend_fixtures/booster_held.html?raw"
 import { atZero, fetchBank, handPutAway, heldFrom, owedBankDue, phaseForBank } from "./booster_bank"
-import { heldOf } from "./booster_fixtures"
+import { heldFromHtml } from "./booster_held_markup"
 import type { BoosterPhase } from "./booster_types"
 
 const bank = {
@@ -78,8 +80,8 @@ describe("fetchBank", () => {
 
 describe("the held capsules", () => {
   it("are read from the bank answer, each reserve's on its own", async () => {
-    const standard = heldOf()
-    const { send } = fake(json(200, { bank, held: { standard, special: { pack: {} } } }))
+    const standard = heldFromHtml(heldHtml)
+    const { send } = fake(json(200, { bank, held: { standard: heldHtml, special: "<p>no capsule</p>" } }))
     expect(await fetchBank({ url: "/en/booster.json", fetch: send })).toEqual({
       bank,
       held: { standard, special: null },
@@ -89,7 +91,8 @@ describe("the held capsules", () => {
   it("are none from a value of another shape", () => {
     expect(heldFrom(undefined)).toEqual({ standard: null, special: null })
     expect(heldFrom({})).toEqual({ standard: null, special: null })
-    expect(heldFrom({ standard: "x", special: heldOf() })).toEqual({ standard: null, special: heldOf() })
+    expect(heldFrom({ standard: "x", special: heldHtml })).toEqual({ standard: null, special: heldFromHtml(heldHtml) })
+    expect(heldFrom({ standard: { pack: {} } })).toEqual({ standard: null, special: null })
   })
 })
 

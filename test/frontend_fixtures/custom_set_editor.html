@@ -1,0 +1,83 @@
+<dialog id="custom-set-editor" class="modal modal--wide custom-set-editor" aria-labelledby="custom-set-editor-title" data-controller="dialog custom-set-editor" data-action="click-&gt;custom-set-editor#closeOnScrim cancel-&gt;custom-set-editor#cancel close-&gt;custom-set-editor#closed" data-custom-set-editor-games-url-value="/en/library/custom-sets/games" data-custom-set-editor-max-value="50" data-custom-set-editor-name-limit-value="40" data-custom-set-editor-strings-value="{&quot;games&quot;:{&quot;one&quot;:&quot;%{count} game&quot;,&quot;other&quot;:&quot;%{count} games&quot;,&quot;zero&quot;:&quot;%{count} games&quot;},&quot;inSet&quot;:&quot;, in the set&quot;,&quot;nameCount&quot;:&quot;%{count} / %{max}&quot;,&quot;picked&quot;:&quot;Selected · %{count}&quot;}">
+  <div class="panel panel--brackets modal__panel custom-set-editor__panel">
+    <span class="modal__handle" aria-hidden="true"></span>
+    <div class="modal__head">
+      <p id="custom-set-editor-title" class="modal__title kicker">Edit the set</p>
+      <button type="button" class="modal__close" aria-label="Close" data-action="custom-set-editor#requestClose">
+        <svg class="pixel-icon modal__close-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 7" width="14" height="14" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM5 1h1v1h-1zM2 2h1v1h-1zM4 2h1v1h-1zM3 3h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM1 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM6 6h1v1h-1z"></path></svg>
+      </button>
+    </div>
+    <form id="custom-set-editor-form" class="custom-set-editor__form" action="/en/library/custom-sets/TOKEN" accept-charset="UTF-8" method="post"><input type="hidden" name="_method" value="patch">
+      <div class="custom-set-editor__name">
+        <label for="custom-set-name" class="custom-set-editor__label">Set name</label>
+        <span id="custom-set-name-count" class="custom-set-editor__name-count" data-custom-set-editor-target="nameCount">11 / 40</span>
+        <input type="text" name="name" id="custom-set-name" value="Mes favoris" class="custom-set-editor__input" maxlength="40" autocomplete="off" autofocus="autofocus" aria-describedby="custom-set-name-count" data-custom-set-editor-target="name" data-action="input-&gt;custom-set-editor#named">
+      </div>
+      <div class="custom-set-editor__inputs" data-custom-set-editor-target="inputs">
+          <input type="hidden" name="games[]" value="portal">
+          <input type="hidden" name="games[]" value="tin-soldier">
+          <input type="hidden" name="games[]" value="blue-depths">
+      </div>
+</form>    <div class="custom-set-editor__filters" role="search">
+      <label for="custom-set-search" class="custom-set-editor__label">Search a game</label>
+      <input type="search" name="q" id="custom-set-search" value="" class="filters__search-field custom-set-editor__search" autocomplete="off" maxlength="100" placeholder="Search a game of the catalog" data-custom-set-editor-target="search" data-action="input-&gt;custom-set-editor#typed compositionend-&gt;custom-set-editor#typed">
+      <fieldset class="custom-set-editor__chips">
+        <legend class="visually-hidden">Show</legend>
+          <label class="filter-chip">
+            <input type="radio" name="custom-set-state" value="all" class="filter-chip__box" data-custom-set-editor-target="chip" data-action="change-&gt;custom-set-editor#filtered" checked="checked">
+              <span class="filter-chip__text">All</span>
+          </label>
+          <label class="filter-chip">
+            <input type="radio" name="custom-set-state" value="owned" class="filter-chip__box" data-custom-set-editor-target="chip" data-action="change-&gt;custom-set-editor#filtered">
+              <span class="filter-chip__text">Owned</span>
+          </label>
+          <label class="filter-chip">
+            <input type="radio" name="custom-set-state" value="missing" class="filter-chip__box" data-custom-set-editor-target="chip" data-action="change-&gt;custom-set-editor#filtered">
+              <span class="filter-chip__text">Missing</span>
+          </label>
+          <label class="filter-chip">
+            <input type="radio" name="custom-set-state" value="picked" class="filter-chip__box" data-custom-set-editor-target="chip" data-action="change-&gt;custom-set-editor#filtered">
+              <span class="filter-chip__text" data-custom-set-editor-target="pickedChip">Selected · 3</span>
+          </label>
+      </fieldset>
+    </div>
+    <div class="custom-set-editor__body" data-custom-set-editor-target="body">
+      <turbo-frame loading="lazy" class="custom-set-editor__games" data-custom-set-editor-target="frame" id="custom-set-games" src="/en/library/custom-sets/games">
+        <p class="custom-set-editor__note">Loading the games…</p>
+</turbo-frame>    </div>
+    <div class="custom-set-editor__foot">
+      <p class="custom-set-editor__count" aria-live="polite">
+        <b data-custom-set-editor-target="count">3 games</b>
+        <span class="custom-set-editor__range">3 to 50</span>
+      </p>
+      <p id="custom-set-editor-refusal" class="custom-set-editor__refusal" role="alert" data-custom-set-editor-target="refusal"></p>
+      <div class="custom-set-editor__actions">
+        <button type="button" class="button button--secondary" data-action="dialog#close">Cancel</button>
+
+        <button type="submit" class="button button--primary" form="custom-set-editor-form">Save</button>
+
+      </div>
+    </div>
+  </div>
+  <dialog id="custom-set-discard" class="modal" aria-labelledby="custom-set-discard-title" aria-describedby="custom-set-discard-text" data-controller="dialog" data-action="click-&gt;dialog#closeOnScrim" data-custom-set-editor-target="discard">
+    <div class="panel panel--brackets modal__panel">
+      <div class="modal__head">
+        <p id="custom-set-discard-title" class="modal__title kicker">Leave without saving?</p>
+        <button type="button" class="modal__close" aria-label="Close" data-action="dialog#close">
+          <svg class="pixel-icon modal__close-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 7" width="14" height="14" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM5 1h1v1h-1zM2 2h1v1h-1zM4 2h1v1h-1zM3 3h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM1 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM6 6h1v1h-1z"></path></svg>
+        </button>
+      </div>
+      <div class="custom-set-discard">
+        <p id="custom-set-discard-text" class="custom-set-discard__text">Your changes to this set will be lost.</p>
+        <div class="custom-set-discard__actions">
+          <button type="button" class="button button--primary" autofocus="autofocus" data-action="dialog#close">Keep editing</button>
+
+          <button type="button" class="button button--secondary" data-action="custom-set-editor#discard">Leave without saving</button>
+
+        </div>
+      </div>
+</div>
+  </dialog>
+  <template data-custom-set-editor-target="inputTemplate"><input type="hidden" name="games[]" value=""></template>
+  <template data-custom-set-editor-target="limitTemplate">50 GAMES AT MOST · Remove a game to add another.</template>
+</dialog>

@@ -20,8 +20,7 @@ module Game
         step covered(player, price)
         row = keep_slot(player, kind, row)
         goal = step bought_goal(player, aim || {}) if kind == :goal
-        Market::Ledger.post(Market::Ledger::Entry.new(player_id: player.id, kind: :slot_purchase, available_delta: -price, settings_id: settings.id))
-        step publish(SlotBought.with(player_id: player.id, kind: kind.to_s, goal_id: goal&.id), stream_name: stream_name(player.id))
+        step publish(SlotBought.with(player_id: player.id, kind: kind.to_s, price:, settings_id: settings.id, goal_id: goal&.id), stream_name: stream_name(player.id))
         goal || row
       end
     rescue ActiveRecord::Deadlocked
@@ -38,11 +37,11 @@ module Game
     def next_slot(limit, slot) = slot == limit + 1 ? Success() : Failure(:slot_already_bought)
 
     def current_settings(settings_token)
-      settings = Market::CurrentSettings.call
+      settings = MarketPort.current_settings
       settings&.token == settings_token ? Success(settings) : Failure(:amounts_changed)
     end
 
-    def covered(player, price) = Market::Balance.call(player).available >= price ? Success() : Failure(:more_than_available)
+    def covered(player, price) = MarketPort.available(player) >= price ? Success() : Failure(:more_than_available)
 
     def keep_slot(player, kind, row)
       return CapacitySlot.create!(player_id: player.id, kind: kind.to_s, bought: 1) if row.nil?

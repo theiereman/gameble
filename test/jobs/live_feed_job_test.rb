@@ -1,11 +1,15 @@
 require "test_helper"
 require_relative "../support/game_packs"
 require_relative "../support/game_sets"
+require_relative "../../app/domains/game/test/support/feed_entries"
+require_relative "../../app/domains/game/test/support/discoveries"
 
 class LiveFeedJobTest < ActiveSupport::TestCase
   include ActionCable::TestHelper
   include GamePacks
   include GameSets
+  include FeedEntries
+  include Discoveries
 
   setup do
     @hugo = accounts_players(:player)
@@ -35,13 +39,13 @@ class LiveFeedJobTest < ActiveSupport::TestCase
     feed = template(received(:en), "prepend", "feed-entries")
     frames = feed.css("li.feed__entry turbo-frame.feed__reactions")
     assert_equal 5, frames.size
-    token = Game::FeedEntry.find_by!(pack_id: pack.id, position: 0).token
+    token = feed_entry_token(pack_id: pack.id, position: 0)
     frame = frames.find { it["id"] == "reactions-#{token}" }
     assert_equal "lazy", frame["loading"]
     assert_equal "/en/feed/entries/#{token}/reactions", frame["src"]
-    assert_equal Game::FeedReaction::KINDS.size, frame.css(".feed__reaction--static").size
+    assert_equal Game::ReactionKinds::KINDS.size, frame.css(".feed__reaction--static").size
     assert_empty frame.css("button, form")
-    assert_equal [ "" ] * Game::FeedReaction::KINDS.size, frame.css(".feed__reaction-count").map(&:text)
+    assert_equal [ "" ] * Game::ReactionKinds::KINDS.size, frame.css(".feed__reaction-count").map(&:text)
   end
 
   test "an opening's entries go to the feed, the ticker and the strip, rendered once per locale" do
@@ -75,7 +79,7 @@ class LiveFeedJobTest < ActiveSupport::TestCase
 
   test "a first discovery joins the ticker behind its words" do
     rare = fixture_tier_ids[2]
-    Game::FirstDiscovery.where(card_season_id: rare).delete_all
+    forget_discoveries!(rare)
     pack = open_pack(cards: [ rare ] * 5)
 
     LiveFeedJob.perform_now([ { pack_id: pack.id } ])
@@ -121,10 +125,10 @@ class LiveFeedJobTest < ActiveSupport::TestCase
 
     english = received(:en)
     feed = template(english, "prepend", "feed-entries").css("li.feed__entry").sole
-    assert_equal "Hugo reaches 10 tiers · Souls COMPLETE", feed.at_css(".feed__sentence").text
+    assert_equal "Hugo reaches 10 tiers · Souls Complete", feed.at_css(".feed__sentence").text
     ticker = template(english, "prepend", "live-ticker-queue").css("li.ticker__item").sole
-    assert_equal "Hugo reaches 10 tiers · Souls COMPLETE", ticker.at_css(".ticker__sentence").text
-    assert_equal "Hugo atteint 10 paliers · Souls COMPLET",
+    assert_equal "Hugo reaches 10 tiers · Souls Complete", ticker.at_css(".ticker__sentence").text
+    assert_equal "Hugo atteint 10 paliers · Souls Complet",
       template(received(:fr), "prepend", "live-ticker-queue").at_css(".ticker__sentence").text
   end
 

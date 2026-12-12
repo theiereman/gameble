@@ -12,15 +12,16 @@ module Game
       def choosable_season? = seasons.size > 1
     end
 
-    def self.call(player)
-      active, active_season = CardBacks.active_with_season(player)
+    def self.call(player, progress: nil)
+      active, active_season = CardBackCatalog.active_with_season(player)
       unlocks = CardBackUnlock.where(player_id: player.id).pluck(:back, :unlocked_at).to_h
       earned = EarnedSetBacks.rows(player)
       seasons = CardBackSeasons.of(earned)
       tiers = latest_tiers(earned)
       backs = offered_backs
       states = backs.to_h { [ it.key, state(it, active:, unlocked: unlocks) ] }
-      progress = SetBackProgress.call(player, states.select { |_, state| state == :locked }.keys)
+      locked = states.select { |_, state| state == :locked }.keys
+      progress = (progress || SetBackProgress.call(player, locked)).slice(*locked)
 
       backs.map do |back|
         state = states.fetch(back.key)
@@ -31,12 +32,12 @@ module Game
 
     def self.offered_backs
       achievements = Achievements.offered_keys
-      CardBacks::CATALOGUE.reject { it.unlock.kind == :achievement && !achievements.include?(it.unlock.target) }
+      CardBackCatalog::CATALOGUE.reject { it.unlock.kind == :achievement && !achievements.include?(it.unlock.target) }
     end
 
     def self.state(back, active:, unlocked:)
       if back.key == active then :active
-      elsif CardBacks.held_by_everyone?(back) || unlocked.key?(back.key) then :unlocked
+      elsif CardBackCatalog.held_by_everyone?(back) || unlocked.key?(back.key) then :unlocked
       else :locked
       end
     end
@@ -50,8 +51,8 @@ module Game
     end
 
     def self.latest_tiers(earned)
-      earned.group_by { |kind, key, _, _| CardBacks.set_key(kind, key) }.transform_values do |rows|
-        rows.max_by { |_, _, number, tier| [ number, Catalog::SetTier::TIERS.index(tier) || -1 ] }.last
+      earned.group_by { |kind, key, _, _| CardBackCatalog.set_key(kind, key) }.transform_values do |rows|
+        rows.max_by { |_, _, number, tier| [ number, Catalog::TierTable::ALL.index(tier) || -1 ] }.last
       end
     end
 

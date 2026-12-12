@@ -1,11 +1,13 @@
 require "test_helper"
 require_relative "../support/counting_rate_limit"
 require_relative "../support/steam_sign_in"
+require_relative "../../app/domains/game/test/support/friendships"
 
 # POST /:locale/brothers/:token/visit: 204 when counted or already counted this hour, 404 for a profile the viewer may not see.
 class ProfileVisitsControllerTest < ActionDispatch::IntegrationTest
   include CountingRateLimit
   include SteamSignIn
+  include Friendships
 
   setup do
     @viewer = accounts_players(:player)
@@ -18,7 +20,7 @@ class ProfileVisitsControllerTest < ActionDispatch::IntegrationTest
   test "a visit is written: 204 and no body" do
     sign_in(@viewer)
 
-    assert_difference -> { Game::ProfileVisit.count }, 1 do
+    assert_difference -> { profile_visit_count }, 1 do
       visit
     end
 
@@ -30,7 +32,7 @@ class ProfileVisitsControllerTest < ActionDispatch::IntegrationTest
     sign_in(@viewer)
     visit
 
-    assert_no_difference -> { Game::ProfileVisit.count } do
+    assert_no_difference -> { profile_visit_count } do
       visit
     end
 
@@ -41,7 +43,7 @@ class ProfileVisitsControllerTest < ActionDispatch::IntegrationTest
     @owner.update!(visibility: :private)
     sign_in(@viewer)
 
-    assert_no_difference -> { Game::ProfileVisit.count } do
+    assert_no_difference -> { profile_visit_count } do
       visit
     end
 
@@ -49,7 +51,7 @@ class ProfileVisitsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "a visitor writes nothing" do
-    assert_no_difference -> { Game::ProfileVisit.count } do
+    assert_no_difference -> { profile_visit_count } do
       visit
     end
 

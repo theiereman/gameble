@@ -53,6 +53,13 @@
   color: var(--color-on-lime);
 }
 
+/* The way out of a choice, beside or under the action it declines. */
+.button--quiet {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--color-dim);
+  color: var(--color-text);
+}
+
 .button--danger {
   background: var(--color-danger-bg);
   color: var(--color-danger-text);
@@ -61,6 +68,17 @@
 .button--danger:hover {
   background: var(--color-alert);
   color: var(--color-on-alert);
+}
+
+/* The feedback of a feature under test, in the beta banner's gold. */
+.button--beta {
+  background: var(--color-gold);
+  color: var(--color-on-gold);
+}
+
+.button--beta:hover {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
 }
 
 /* A link, written for the eye: accent text underlined, and a chevron when it goes somewhere. */
@@ -117,6 +135,23 @@ a.button--link::after {
   box-shadow: none;
 }
 
+.button--ready,
+.button--ready:hover,
+.button--ready:active,
+.button--ready[aria-disabled="true"] {
+  background: var(--color-panel-sunken);
+  box-shadow: inset 0 0 0 2px var(--color-lime);
+  color: var(--color-lime);
+  cursor: default;
+  transform: none;
+}
+
+.button--ready:focus-visible {
+  box-shadow:
+    var(--focus-ring-gap),
+    inset 0 0 0 2px var(--color-lime);
+}
+
 /* A one-button form (sign-out, the chest) sits inline like a link button. */
 .button-form {
   display: inline-block;
@@ -132,6 +167,10 @@ a.button--link::after {
   background: var(--color-panel);
   box-shadow: var(--panel-border);
   color: var(--color-text);
+}
+
+.panel--compact {
+  padding: var(--space-4) var(--space-5);
 }
 
 .panel--quiet {
@@ -248,10 +287,6 @@ a.button--link::after {
 
 .modal__title {
   margin: 0;
-  color: var(--color-accent);
-  font: var(--font-kicker);
-  letter-spacing: var(--tracking-kicker);
-  text-transform: uppercase;
 }
 
 .modal__close {
@@ -280,4 +315,24 @@ a.button--link::after {
 .modal__body {
   display: flex;
   justify-content: center;
+}
+
+/* The one confirmation the app asks before an action: the question, then Confirm beside Cancel. */
+.confirm-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  margin: 0;
+}
+
+.confirm-dialog__text {
+  margin: 0;
+  color: var(--color-text);
+  font: var(--font-body);
+}
+
+.confirm-dialog__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
 }

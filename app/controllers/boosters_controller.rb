@@ -11,7 +11,7 @@ class BoostersController < ApplicationController
     @reserve = initial_reserve
     @next_pack_sizes = Game::NextPackSize.call(current_player)
     held = Game::HeldPacks.call(current_player)
-    @held = helpers.held_packs_json(held, player: current_player, goals: held.values.any? ? goal_marks : GoalMarks::NONE)
+    @held = helpers.held_packs_html(held, player: current_player, goals: held.values.any? ? goal_marks : GoalMarks::NONE)
     respond_to do |format|
       format.html do
         @season = Catalog::PublishedSeason.call

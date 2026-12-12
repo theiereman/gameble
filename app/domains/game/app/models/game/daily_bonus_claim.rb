@@ -6,7 +6,7 @@ module Game
 
     scope :of_active_members, ->(now) {
       today = day_of(now)
-      where(day: (today - (ACTIVE_DAYS - 1))..today, player_id: Accounts::Player.in_good_standing.where(bot_of_id: nil).select(:id))
+      where(day: (today - (ACTIVE_DAYS - 1))..today, player_id: Accounts::PlayerDirectory.call.in_good_standing.where(bot_of_id: nil).select(:id))
     }
 
     def self.day_of(now) = now.utc.to_date

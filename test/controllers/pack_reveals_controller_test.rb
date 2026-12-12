@@ -31,7 +31,7 @@ class PackRevealsControllerTest < ActionDispatch::IntegrationTest
     Rails.logger = logger
   end
 
-  def modes = Game::Pack.where(player_id: @player.id).order(:id).pluck(:reveal_mode)
+  def modes = pack_reveal_modes(@player)
 
   def assert_json_error(status, code, message)
     assert_response status

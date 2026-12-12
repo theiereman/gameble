@@ -1,0 +1,90 @@
+# tickets.toml — the epic's agreed children, in build order. tickets.py reads it.
+
+[[entry]]
+id = 1
+type = "story"
+title = "A trade has a thread, and a message appears live"
+description = "Tracer through every layer: the conversations, messages and reads tables, Participants, PostMessage taking the trade FOR SHARE and refusing a closed trade, the thread as a panel under the trade board built from docs/design-system.md, a broadcast to both players' private streams by a job after commit, a Pundit policy and the per-player rate limit."
+verify = "Operation tests for success, closed trade, long body, 500th message, not a participant and no longer connected; a system test sends a message from one session and reads it live in the other; a third player is refused; a squadmate pair can post, and after a departure cancels their trade the thread is read-only; each new failure code has errors.game.<code> in en.yml and fr.yml."
+covers = ["R1", "R2"]
+after = ["54.3", "54.12"]
+hitl = false
+risk = "medium"
+
+[[entry]]
+id = 7
+type = "story"
+title = "The thread's two layouts and its announcements"
+description = "From 900px the 320px thread takes the place of the trade list's column with ◀ LISTE back to the list; on the phone a MESSAGES (n) fold opens a bottom sheet with the messages and the field; one polite live region per thread instance announces arrivals; a rate-limit refusal keeps the text and reads once under the field, tied to it; when the trade closes while the player types, the field gives way to the closed line and the unsent text stays."
+verify = "A system test sends a message from the desktop column and from the phone sheet and asserts the announcement with the sheet open; the Échanges trade list still works in its changed layout (regression test); the closed line keeps the unsent text."
+covers = ["R1", "R2"]
+after = [1]
+hitl = false
+risk = "medium"
+
+[[entry]]
+id = 2
+type = "story"
+title = "An unread message lights the bell until the thread is read"
+description = "MarkConversationRead as a POST the thread screen sends, the computed bell line (count of the other player's visible messages past the pointer) in the bell's union on every device, hidden through MarkBellRead keys, and a conversations notice on the private stream."
+verify = "A message by the other player adds one bell line, reading the thread clears it, a hidden message does not count, and no GET marks anything read."
+covers = ["R2"]
+after = [1, "54.4"]
+hitl = false
+risk = "medium"
+
+[[entry]]
+id = 3
+type = "story"
+title = "A player reports a message, and a ban hides a message"
+description = "Game::Conversations::MessageForReport and the report from a message in the thread (subject_kind trade_message, the text as reported), hidden_at with hidden_by ban on a banned author's messages, and the unban handler clearing them."
+verify = "A report carries the message's text and its author; a reporter outside the thread cannot report it; a banned author's messages vanish for the other player and return on unban."
+covers = ["R3"]
+after = [1, "54.8"]
+hitl = false
+risk = "medium"
+
+[[entry]]
+id = 4
+type = "story"
+title = "Messages in the export and in an account deletion"
+description = "PlayerExport adds the player's messages through Game::ExportOf, and ReleasePlayer deletes the player's messages and read pointers, each as a step beside the squad ones."
+verify = "An export lists the messages the player wrote and none by the other player; a deleted account leaves no message of theirs and the other player's thread still reads."
+covers = ["R4"]
+after = [1, "54.9"]
+hitl = false
+risk = "low"
+
+[[entry]]
+id = 5
+type = "story"
+title = "The staff queue counts what awaits a decision, live"
+description = "Game::Squads::NamesAwaitingReview, the web layer's StaffQueue merging it with Accounts::PendingReports one item per subject, the staff-only slot in the top bar (and in the native top bar wherever the bell shows) with its list (confirm or dismiss a name in one action, other items open their back-office page), its inbox-tray icon exported by script/pixel_art/export.mjs, the count pushed to each staff player's private stream by a job after commit and re-checking the staff role at broadcast, and the design-system row for the slot. The job is enqueued by Accounts::PlayerReported, DismissReports, BanPlayer, SquadRenamed, SquadNameReviewed, SquadNameConfirmed, SquadNameDismissed and the events whose handlers dissolve a squad or change a leader (SquadLeft, SquadMemberRemoved, PlayerBanned, VisibilityChanged, PlayerDeleted); the two name buttons post the name key the staff saw, and a changed name shows as a stale row."
+verify = "A flagged name, a profile report and a message report give a count of three; confirming the name drops it to two on an open staff page without a reload; a non-staff account renders no slot and receives no broadcast, and a demoted staff page stops receiving the count; each action has a Pundit policy and a non-staff player is refused; node script/pixel_art/export.mjs --check passes."
+covers = ["R5"]
+after = ["54.7", "54.8", 3]
+hitl = false
+risk = "medium"
+
+[[entry]]
+id = 8
+type = "story"
+title = "The author ships the social release"
+description = "hitl: assembles the 1.5 social deploy in AD-80's order (expand migrations, then the code, then the validation), sets FIRST_WAR_MONDAY to the first Monday after the deploy, checks that WeeklyWarsJob and SweepJob run hourly in both blocks of config/recurring.yml, runs the post-deploy migration that validates the subject_kind check, publishes the privacy notice entry naming Anthropic, decides whether the screens carry BÊTA, writes the release notes and the 1.5 announcement, and adds the docs/architecture.md and docs/operations.md lines for squads, wars, conversations and their settings."
+verify = "A rehearsal on a restored copy is clean, CI is green with its one full system-suite run, no NOT VALID check is left, and the first Monday after the deploy pairs eligible squads."
+covers = []
+after = [1, 7, 2, 3, 4, 5, "54.10", "54.13", "55.8"]
+hitl = true
+risk = "high"
+unknown = "The 1.5 deploy also carries the job titles' data step (epic 47); the author decides in this entry whether the squad screens ship BÊTA-labelled."
+
+[[entry]]
+id = 6
+type = "story"
+title = "Refactor sweep"
+description = "Cleanup only, scope set when it starts from the build records and the review findings deferred during the epic."
+verify = "bin/ci, npm run test:js, bin/rails zeitwerk:check and the touched system tests are green."
+covers = []
+after = [1, 7, 2, 3, 4, 5, 8]
+hitl = false
+risk = "low"

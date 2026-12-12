@@ -1,8 +1,9 @@
-<%# locals: (group:, rows:, following:, empty:, focus_heading:, suspended:) %>
+<%# locals: (group:, rows:, following:, empty:, focus_heading:, suspended:, count:) %>
 <% ended = group == "ended" %>
 <section class="market-rows" aria-labelledby="my-sales-<%= group %>-heading">
-  <%= tag.h2 ended ? t("market.my_sales.groups.ended.heading") : t("market.my_sales.groups.in_progress.heading"), id: "my-sales-#{group}-heading",
-        class: "market-rows__heading", tabindex: -1, data: { row_focus_target: ("heading" if focus_heading) }.compact %>
+  <%= tag.h2 id: "my-sales-#{group}-heading", class: "market-rows__heading", tabindex: -1, data: { row_focus_target: ("heading" if focus_heading) }.compact do %>
+    <% if ended %><%= t("market.my_sales.groups.ended.heading") %><% else %><%= t("market.my_sales.groups.in_progress.heading") %> <span class="market-rows__count"><%= number_with_delimiter(count) %></span><% end %>
+  <% end %>
   <% if empty %>
     <p class="market-rows__empty"><%= ended ? t("market.my_sales.groups.ended.empty") : t("market.my_sales.groups.in_progress.empty") %></p>
   <% end %>

@@ -43,7 +43,7 @@
       <p class="landing-small"><%= t("#{tiles}.goal.text") %></p>
       <div class="landing-example landing-example--goal" aria-hidden="true">
         <span class="landing-example__head">
-          <span class="landing-kicker"><%= t("#{tiles}.goal.week") %></span>
+          <span class="landing-kicker kicker"><%= t("#{tiles}.goal.week") %></span>
           <span class="landing-chip landing-chip--lime"><%= t("#{tiles}.goal.reached") %></span>
         </span>
         <%= landing_gauge(LandingsHelper::GAUGE_SEGMENTS) %>
@@ -93,7 +93,7 @@
           <span class="landing-thumb landing-thumb--small landing-thumb--empty"></span>
         </span>
         <span class="landing-example__head">
-          <span class="landing-kicker"><%= t("#{tiles}.collection.unique") %></span>
+          <span class="landing-kicker kicker"><%= t("#{tiles}.collection.unique") %></span>
           <span class="landing-figure-small">4 / 6</span>
         </span>
         <span class="landing-bar landing-bar--two-thirds"></span>

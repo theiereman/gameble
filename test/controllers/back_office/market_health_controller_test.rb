@@ -7,9 +7,11 @@ require_relative "../../support/market_orders"
 require_relative "../../support/market_snapshots"
 require_relative "../../support/steam_sign_in"
 require_relative "../../support/singleton_stub"
+require_relative "../../../app/domains/market/test/support/market_archive"
 
 module BackOffice
   class MarketHealthControllerTest < ActionDispatch::IntegrationTest
+    include MarketArchive
     include SingletonStub
     include HiddenBackOffice
     include MarketAuctions
@@ -21,7 +23,7 @@ module BackOffice
 
     setup do
       clear_snapshots
-      Game::Market::Settings.delete_all
+      delete_market_settings!
       @settings = open_market!(first_opened_at: 10.days.ago, alert_destroyed_share_basis_points: 4_000, income_days_target_epic: BigDecimal("1.5"))
       @yesterday = Time.current.utc.to_date - 1
     end
@@ -61,6 +63,20 @@ module BackOffice
 
       get back_office_market_health_path(locale: :en, rarity: "unknown")
       assert_select ".market-health__rarity-chips [aria-current]", "Epic"
+    end
+
+    test "the days of income summary reads the chosen rarity's latest figure" do
+      7.times do |ago|
+        snapshot!(@yesterday - ago, created: 100, destroyed_total: 56, median_daily_earnings: 8_000, average_price_epic: 12_000, average_price_rare: 6_000)
+      end
+      sign_in(accounts_players(:moderator))
+
+      get back_office_market_health_path(locale: :en)
+      assert_select "#health-chart-days-of-income .chart__summary", /1\.5 d/
+
+      get back_office_market_health_path(locale: :en, rarity: "rare")
+      assert_select "#health-chart-days-of-income h3", "PRICE IN DAYS OF INCOME · Rare"
+      assert_select "#health-chart-days-of-income .chart__summary", /0\.8 d/
     end
 
     test "staff read each indicator with its three lines, the reconciliation, the snapshot and the oldest due listing" do
@@ -135,7 +151,7 @@ module BackOffice
       week_of_snapshots
       sign_in(accounts_players(:moderator))
 
-      assert_no_difference -> { Game::Market::DailySnapshot.count + Game::Market::Settings.count } do
+      assert_no_difference -> { daily_snapshot_count + market_settings_count } do
         get back_office_market_health_path(locale: :en)
       end
     end
@@ -166,6 +182,16 @@ module BackOffice
       assert_select "[data-health-indicator=top_share].market-health__tile--alert", false
     end
 
+    test "the alerting indicator's tile the browser tests are mounted on" do
+      travel_to Time.utc(2026, 6, 1, 12)
+      snapshot!(Date.new(2026, 5, 31), created: 100, destroyed_total: 34, picoins_per_active_player: 1)
+      sign_in(accounts_players(:administrator))
+
+      get back_office_market_health_path(locale: :en)
+
+      assert_html_fixture "market_health_alert", "[data-health-indicator=destroyed_share]"
+    end
+
     test "the destroyed share alert says when the Archive shop already sells at its most" do
       alerting_snapshot
       sign_in(accounts_players(:administrator))
@@ -178,7 +204,7 @@ module BackOffice
     end
 
     test "the Archive shop's week reads its sell-through, its coefficient and its prices" do
-      Game::Market::ArchiveStock.create!(card_season_id: catalog_card_seasons(:rare_card_one).id, quantity: 1)
+      stock!(catalog_card_seasons(:rare_card_one))
       sign_in(accounts_players(:moderator))
 
       get back_office_market_health_path(locale: :en)

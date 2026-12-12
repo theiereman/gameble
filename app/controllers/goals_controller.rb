@@ -68,6 +68,6 @@ class GoalsController < ApplicationController
 
     def game_set_aimed?
       key = text_param(:key)
-      Catalog::SetKind::ALL.include?(text_param(:kind)) && key&.match?(Catalog::Set::KEY_FORMAT)
+      Catalog::SetKind::ALL.include?(text_param(:kind)) && key&.match?(Catalog::SetKind::KEY_FORMAT)
     end
 end

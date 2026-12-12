@@ -21,7 +21,7 @@ module Game
     end
 
     def previous_publication(season)
-      Catalog::Season.published.where(number: ...season.number).order(number: :desc).pick(:published_at)
+      Catalog::SeasonFacts.call.published.where(number: ...season.number).order(number: :desc).pick(:published_at)
     end
 
     def dethroned(season_number, holders)

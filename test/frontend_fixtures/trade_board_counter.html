@@ -1,0 +1,476 @@
+<section class="panel panel--brackets trade-board trade-board--shown trade-board--editing" id="trade-board" aria-labelledby="trade-board-heading" data-controller="trade-board" data-trade-board-editing-value="true" data-trade-board-focus-value="side" data-action="trade-board-side:add-&gt;trade-board#openPicker trade-board-side:remove-&gt;trade-board#removeLine trade-board-side:quantity-&gt;trade-board#setLineQuantity trade-board-picker:toggle-&gt;trade-board#togglePick trade-board-picker:quantity-&gt;trade-board#setPickQuantity trade-board-picker:filter-&gt;trade-board#setFilter trade-board-picker:clear-&gt;trade-board#clearFilters trade-board-picker:more-&gt;trade-board#showMore trade-board-picker:move-&gt;trade-board#moveActive trade-board-picker:place-&gt;trade-board#place trade-board-picker:close-&gt;trade-board#closePicker" data-trade-board-draft-key-value="TOKEN:TOKEN:1780920000" data-trade-board-counter-url-value="/en/trades/TOKEN/counter" data-trade-board-board-url-value="/en/trades/TOKEN" data-trade-board-faces-url-value="/en/trades/faces" data-trade-board-faces-batch-value="36" data-trade-board-strings-value="{&quot;cards&quot;:{&quot;one&quot;:&quot;%{count} card&quot;,&quot;other&quot;:&quot;%{count} cards&quot;},&quot;cardsCopies&quot;:{&quot;one&quot;:&quot;%{cards} · %{copies} copies&quot;,&quot;other&quot;:&quot;%{cards} · %{copies} copies&quot;},&quot;max&quot;:&quot;/%{max}&quot;,&quot;maxPhone&quot;:&quot;of %{max}&quot;,&quot;picked&quot;:&quot;%{cards} · %{copies} (4 cards at most)&quot;,&quot;pickedCards&quot;:{&quot;one&quot;:&quot;%{count} card&quot;,&quot;other&quot;:&quot;%{count} cards&quot;},&quot;pickedCopies&quot;:{&quot;one&quot;:&quot;%{count} copy&quot;,&quot;other&quot;:&quot;%{count} copies&quot;},&quot;quantityLabel&quot;:&quot;Copies of %{title}&quot;,&quot;remove&quot;:&quot;Remove %{title}&quot;,&quot;results&quot;:{&quot;one&quot;:&quot;1 card shown.&quot;,&quot;other&quot;:&quot;%{count} cards shown.&quot;,&quot;zero&quot;:&quot;No card shown.&quot;},&quot;valueText&quot;:&quot;%{count} of %{max}&quot;}" data-trade-board-trade-board-side-outlet="#trade-board [data-controller~='trade-board-side']" data-trade-board-trade-board-picker-outlet="#trade-board [data-controller~='trade-board-picker']" data-trade-board-trade-board-send-outlet="#trade-board [data-controller~='trade-board-send']" data-editing="true">
+  <div class="trade-board__form">
+    <header class="trade-board__header">
+      <svg class="pixel-icon trade-board__avatar" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="32" height="32" shape-rendering="crispEdges"><path fill="#1b2838" d="M0 0h16v1h-16zM0 1h16v1h-16zM0 2h6v1h-6zM10 2h6v1h-6zM0 3h5v1h-5zM11 3h5v1h-5zM0 4h4v1h-4zM12 4h4v1h-4zM0 5h4v1h-4zM12 5h4v1h-4zM0 6h4v1h-4zM12 6h4v1h-4zM0 7h4v1h-4zM12 7h4v1h-4zM0 8h5v1h-5zM11 8h5v1h-5zM0 9h6v1h-6zM10 9h6v1h-6zM0 10h7v1h-7zM9 10h7v1h-7zM0 11h4v1h-4zM12 11h4v1h-4zM0 12h3v1h-3zM13 12h3v1h-3zM0 13h2v1h-2zM14 13h2v1h-2zM0 14h1v1h-1zM15 14h1v1h-1zM0 15h1v1h-1zM15 15h1v1h-1z"></path><path fill="#66c0f4" d="M6 2h4v1h-4zM5 3h6v1h-6zM4 4h8v1h-8zM4 5h1v1h-1zM7 5h2v1h-2zM11 5h1v1h-1zM4 6h8v1h-8zM4 7h8v1h-8zM5 8h6v1h-6zM6 9h4v1h-4zM7 10h2v1h-2z"></path><path fill="#0b1520" d="M5 5h2v1h-2zM9 5h2v1h-2z"></path><path fill="#2a6f9a" d="M4 11h8v1h-8zM3 12h10v1h-10zM2 13h12v1h-12zM1 14h14v1h-14zM1 15h14v1h-14z"></path></svg>
+      <h2 id="trade-board-heading" class="trade-board__title" tabindex="-1" data-trade-board-target="heading"><span>Trade with</span> Lea</h2>
+      <span class="trade-chip trade-chip--alert trade-board__read-only">Your turn</span>
+        <span class="trade-chip trade-chip--accent trade-board__edit-only">Editing</span>
+      <p class="trade-board__expiry">
+          <svg class="pixel-icon trade-board__hourglass" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 9" width="14" height="18" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h7v1h-7zM1 1h1v1h-1zM5 1h1v1h-1zM1 2h5v1h-5zM2 3h3v1h-3zM3 4h1v1h-1zM2 5h1v1h-1zM4 5h1v1h-1zM1 6h1v1h-1zM3 6h1v1h-1zM5 6h1v1h-1zM1 7h5v1h-5zM0 8h7v1h-7z"></path></svg>
+          Expires in <b>7 d</b>
+      </p>
+    </header>
+    <div class="trade-side trade-side--friend trade-board__read-only">
+  <p class="trade-side__header">
+    <span class="trade-side__label">Lea gives</span>
+    <span class="trade-side__count">1 card</span>
+  </p>
+  
+    <ul class="trade-side__cards">
+        <li class="trade-card" data-trade-board-target="line" data-side="friend" data-key="blue-depths--s1" data-quantity="1">
+            <a class="card-link" aria-label="Blue Depths, 2014, Rare, season 1" data-turbo-prefetch="false" href="/en/cards/blue-depths/seasons/1?trade=TOKEN"><span class="card card--m card--rarity-rare" data-controller="tilt" data-tilt-max-value="10">
+  <span class="card__body">
+    <span class="card__band">
+      <span class="card__title">Blue Depths</span>
+    </span>
+    <span class="card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/403.jpg" data-card-art-width-value="72" data-card-art-height-value="74" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112">
+      <canvas class="card__canvas" width="72" height="74" aria-hidden="true" data-card-art-target="canvas"></canvas>
+      <span class="card__missing">
+        <svg class="pixel-icon card__missing-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 8" width="20" height="16" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h10v1h-10zM0 1h1v1h-1zM9 1h1v1h-1zM0 2h1v1h-1zM6 2h2v1h-2zM9 2h1v1h-1zM0 3h1v1h-1zM6 3h2v1h-2zM9 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM9 4h1v1h-1zM0 5h1v1h-1zM3 5h3v1h-3zM7 5h1v1h-1zM9 5h1v1h-1zM0 6h1v1h-1zM2 6h8v1h-8zM0 7h10v1h-10z"></path></svg>
+        <span class="card__missing-text">Image unavailable</span>
+      </span>
+    </span>
+    <span class="card__line">
+      <span class="card__year">2014</span>
+    </span>
+    <span class="card__line card__line--rarity">
+      <svg class="pixel-icon card__rarity-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5 5" width="10" height="10" shape-rendering="crispEdges"><path fill="#d2efff" d="M2 0h1v1h-1zM1 1h1v1h-1zM0 2h1v1h-1z"></path><path fill="#66c0f4" d="M2 1h2v1h-2zM1 2h3v1h-3zM1 3h2v1h-2z"></path><path fill="#2a6f9a" d="M4 2h1v1h-1zM3 3h1v1h-1zM2 4h1v1h-1z"></path></svg>
+      <span class="card__rarity">Rare</span>
+      <span class="card__number">#3</span>
+    </span>
+  </span>
+    <span class="card__effects" aria-hidden="true">
+      <span class="card__reflection card__reflection--ceiling"></span>
+      <span class="card__reflection card__reflection--strips"></span>
+    </span>
+</span>
+</a>
+            <span class="trade-card__new">New</span>
+</li>    </ul>
+</div>
+
+      <div class="trade-side trade-side--friend trade-side--editing trade-board__edit-only" data-controller="trade-board-side" data-side="friend" data-field="take">
+  <p class="trade-side__header">
+    <span class="trade-side__label">Lea gives</span>
+    <span class="trade-side__editing">Editing</span>
+    <span class="trade-side__count" data-trade-board-side-target="count">1 card</span>
+  </p>
+  <ul class="trade-side__cards" data-trade-board-side-target="list">
+        <li class="trade-card trade-card--editing" data-key="blue-depths--s1">
+    <div class="trade-card__face"><span class="card card--s card--rarity-rare" data-controller="tilt" data-tilt-max-value="10">
+  <span class="card__body">
+    <span class="card__band">
+      <span class="card__title">Blue Depths</span>
+    </span>
+    <span class="card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/403.jpg" data-card-art-width-value="50" data-card-art-height-value="51" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112">
+      <canvas class="card__canvas" width="50" height="51" aria-hidden="true" data-card-art-target="canvas"></canvas>
+      <span class="card__missing">
+        <svg class="pixel-icon card__missing-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 8" width="20" height="16" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h10v1h-10zM0 1h1v1h-1zM9 1h1v1h-1zM0 2h1v1h-1zM6 2h2v1h-2zM9 2h1v1h-1zM0 3h1v1h-1zM6 3h2v1h-2zM9 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM9 4h1v1h-1zM0 5h1v1h-1zM3 5h3v1h-3zM7 5h1v1h-1zM9 5h1v1h-1zM0 6h1v1h-1zM2 6h8v1h-8zM0 7h10v1h-10z"></path></svg>
+        <span class="card__missing-text">Image unavailable</span>
+      </span>
+    </span>
+    <span class="card__line">
+      <span class="card__year">2014</span>
+    </span>
+    <span class="card__line card__line--rarity">
+      <svg class="pixel-icon card__rarity-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5 5" width="10" height="10" shape-rendering="crispEdges"><path fill="#d2efff" d="M2 0h1v1h-1zM1 1h1v1h-1zM0 2h1v1h-1z"></path><path fill="#66c0f4" d="M2 1h2v1h-2zM1 2h3v1h-3zM1 3h2v1h-2z"></path><path fill="#2a6f9a" d="M4 2h1v1h-1zM3 3h1v1h-1zM2 4h1v1h-1z"></path></svg>
+      <span class="card__rarity">Rare</span>
+      <span class="card__number">#3</span>
+    </span>
+  </span>
+    <span class="card__effects" aria-hidden="true">
+      <span class="card__reflection card__reflection--ceiling"></span>
+      <span class="card__reflection card__reflection--strips"></span>
+    </span>
+</span>
+</div>
+    <span class="stepper" role="spinbutton" tabindex="0" aria-label="Copies of Blue Depths" aria-valuenow="1" aria-valuemin="1" aria-valuemax="2" aria-valuetext="1 of 2" data-action="keydown-&gt;trade-board-side#stepperKey">
+  <button type="button" class="stepper__button stepper__button--fewer" tabindex="-1" aria-label="One copy fewer" disabled="disabled" data-step="-1" data-action="mousedown-&gt;trade-board-side#keepFocus click-&gt;trade-board-side#step">−</button>
+  <span class="stepper__value" aria-hidden="true">×1</span>
+  <button type="button" class="stepper__button stepper__button--more" tabindex="-1" aria-label="One more copy" data-step="1" data-action="mousedown-&gt;trade-board-side#keepFocus click-&gt;trade-board-side#step">+</button>
+  <small class="stepper__max" aria-hidden="true">/2</small>
+  <small class="stepper__max-phone" aria-hidden="true">of 2</small>
+</span>
+  <button type="button" class="trade-card__remove" aria-label="Remove Blue Depths" data-remove="blue-depths--s1" data-action="trade-board-side#remove"><svg class="pixel-icon trade-board__close-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 7" width="14" height="14" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM5 1h1v1h-1zM2 2h1v1h-1zM4 2h1v1h-1zM3 3h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM1 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM6 6h1v1h-1z"></path></svg></button>
+  <input type="hidden" form="trade-counter-form" name="take[blue-depths--s1]" value="1">
+</li>
+    <li class="trade-card" data-trade-board-side-target="addSlot">
+      <button type="button" class="trade-add" aria-haspopup="dialog" data-trade-board-side-target="add" data-action="trade-board-side#add">
+        <span class="trade-add__plus" aria-hidden="true">+</span>
+        <span class="trade-add__label">Choose their cards</span>
+      </button>
+</li>  </ul>
+  <template data-trade-board-side-target="lineTemplate"><li class="trade-card trade-card--editing">
+    <div class="trade-card__face trade-card__face--pending"></div>
+    <span class="stepper" role="spinbutton" tabindex="0" aria-valuenow="1" aria-valuemin="1" aria-valuemax="1" data-action="keydown-&gt;trade-board-side#stepperKey">
+  <button type="button" class="stepper__button stepper__button--fewer" tabindex="-1" aria-label="One copy fewer" disabled="disabled" data-step="-1" data-action="mousedown-&gt;trade-board-side#keepFocus click-&gt;trade-board-side#step">−</button>
+  <span class="stepper__value" aria-hidden="true">×1</span>
+  <button type="button" class="stepper__button stepper__button--more" tabindex="-1" aria-label="One more copy" disabled="disabled" data-step="1" data-action="mousedown-&gt;trade-board-side#keepFocus click-&gt;trade-board-side#step">+</button>
+  <small class="stepper__max" aria-hidden="true"></small>
+  <small class="stepper__max-phone" aria-hidden="true"></small>
+</span>
+  <button type="button" class="trade-card__remove" data-action="trade-board-side#remove"><svg class="pixel-icon trade-board__close-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 7" width="14" height="14" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM5 1h1v1h-1zM2 2h1v1h-1zM4 2h1v1h-1zM3 3h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM1 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM6 6h1v1h-1z"></path></svg></button>
+  <input type="hidden" form="trade-counter-form">
+</li></template>
+</div>
+    <div class="trade-board__middle">
+  <svg class="pixel-icon trade-board__swap" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 7" width="18" height="14" shape-rendering="crispEdges"><path fill="currentColor" d="M6 0h1v1h-1zM0 1h8v1h-8zM6 2h1v1h-1zM2 4h1v1h-1zM1 5h8v1h-8zM2 6h1v1h-1z"></path></svg>
+  <p class="trade-board__message trade-board__read-only" tabindex="-1">Lea proposes this trade to you.</p>
+    <p class="trade-board__message trade-board__edit-only" tabindex="-1">Change what you give and what you ask for, then send it back.</p>
+</div>
+    <div class="trade-side trade-side--own trade-board__read-only">
+  <p class="trade-side__header">
+    <span class="trade-side__label">You give</span>
+    <span class="trade-side__count">1 card · 2 copies</span>
+  </p>
+  
+    <ul class="trade-side__cards">
+        <li class="trade-card trade-card--stack" data-trade-board-target="line" data-side="own" data-key="portal--s1" data-quantity="2">
+            <a class="card-link" aria-label="Portal, 2007, Epic, season 1" data-turbo-prefetch="false" href="/en/cards/portal/seasons/1?trade=TOKEN"><span class="card card--m card--rarity-epic" data-controller="tilt" data-tilt-max-value="10">
+  <span class="card__body">
+    <span class="card__band">
+      <span class="card__title">Portal</span>
+        <span class="card__publisher">Valve</span>
+    </span>
+    <span class="card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/400.jpg" data-card-art-width-value="72" data-card-art-height-value="74" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112">
+      <canvas class="card__canvas" width="72" height="74" aria-hidden="true" data-card-art-target="canvas"></canvas>
+      <span class="card__missing">
+        <svg class="pixel-icon card__missing-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 8" width="20" height="16" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h10v1h-10zM0 1h1v1h-1zM9 1h1v1h-1zM0 2h1v1h-1zM6 2h2v1h-2zM9 2h1v1h-1zM0 3h1v1h-1zM6 3h2v1h-2zM9 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM9 4h1v1h-1zM0 5h1v1h-1zM3 5h3v1h-3zM7 5h1v1h-1zM9 5h1v1h-1zM0 6h1v1h-1zM2 6h8v1h-8zM0 7h10v1h-10z"></path></svg>
+        <span class="card__missing-text">Image unavailable</span>
+      </span>
+    </span>
+    <span class="card__line">
+      <span class="card__year">2007</span>
+    </span>
+    <span class="card__line card__line--rarity">
+      <svg class="pixel-icon card__rarity-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5 5" width="10" height="10" shape-rendering="crispEdges"><path fill="#ead9ff" d="M2 0h1v1h-1zM1 1h1v1h-1zM0 3h1v1h-1z"></path><path fill="#b47cff" d="M2 1h2v1h-2zM1 2h3v1h-3zM1 3h4v1h-4z"></path><path fill="#55308f" d="M0 4h5v1h-5z"></path></svg>
+      <span class="card__rarity">Epic</span>
+      <span class="card__number">#4</span>
+    </span>
+  </span>
+    <span class="card__effects" aria-hidden="true">
+      <span class="card__reflection card__reflection--ceiling"></span>
+      <span class="card__reflection card__reflection--strips"></span>
+    </span>
+</span>
+</a>
+            <span class="trade-card__quantity">
+              <span class="visually-hidden">Copies:</span>×2/3<span class="visually-hidden"> in your collection (3)</span>
+            </span>
+</li>    </ul>
+</div>
+
+      <div class="trade-side trade-side--own trade-side--editing trade-board__edit-only" data-controller="trade-board-side" data-side="own" data-field="give">
+  <p class="trade-side__header">
+    <span class="trade-side__label">You give</span>
+    <span class="trade-side__editing">Editing</span>
+    <span class="trade-side__count" data-trade-board-side-target="count">1 card · 2 copies</span>
+  </p>
+  <ul class="trade-side__cards" data-trade-board-side-target="list">
+        <li class="trade-card trade-card--editing trade-card--stack" data-key="portal--s1">
+    <div class="trade-card__face"><span class="card card--s card--rarity-epic" data-controller="tilt" data-tilt-max-value="10">
+  <span class="card__body">
+    <span class="card__band">
+      <span class="card__title">Portal</span>
+    </span>
+    <span class="card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/400.jpg" data-card-art-width-value="50" data-card-art-height-value="51" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112">
+      <canvas class="card__canvas" width="50" height="51" aria-hidden="true" data-card-art-target="canvas"></canvas>
+      <span class="card__missing">
+        <svg class="pixel-icon card__missing-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 8" width="20" height="16" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h10v1h-10zM0 1h1v1h-1zM9 1h1v1h-1zM0 2h1v1h-1zM6 2h2v1h-2zM9 2h1v1h-1zM0 3h1v1h-1zM6 3h2v1h-2zM9 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM9 4h1v1h-1zM0 5h1v1h-1zM3 5h3v1h-3zM7 5h1v1h-1zM9 5h1v1h-1zM0 6h1v1h-1zM2 6h8v1h-8zM0 7h10v1h-10z"></path></svg>
+        <span class="card__missing-text">Image unavailable</span>
+      </span>
+    </span>
+    <span class="card__line">
+      <span class="card__year">2007</span>
+    </span>
+    <span class="card__line card__line--rarity">
+      <svg class="pixel-icon card__rarity-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5 5" width="10" height="10" shape-rendering="crispEdges"><path fill="#ead9ff" d="M2 0h1v1h-1zM1 1h1v1h-1zM0 3h1v1h-1z"></path><path fill="#b47cff" d="M2 1h2v1h-2zM1 2h3v1h-3zM1 3h4v1h-4z"></path><path fill="#55308f" d="M0 4h5v1h-5z"></path></svg>
+      <span class="card__rarity">Epic</span>
+      <span class="card__number">#4</span>
+    </span>
+  </span>
+    <span class="card__effects" aria-hidden="true">
+      <span class="card__reflection card__reflection--ceiling"></span>
+      <span class="card__reflection card__reflection--strips"></span>
+    </span>
+</span>
+</div>
+    <span class="stepper" role="spinbutton" tabindex="0" aria-label="Copies of Portal" aria-valuenow="2" aria-valuemin="1" aria-valuemax="3" aria-valuetext="2 of 3" data-action="keydown-&gt;trade-board-side#stepperKey">
+  <button type="button" class="stepper__button stepper__button--fewer" tabindex="-1" aria-label="One copy fewer" data-step="-1" data-action="mousedown-&gt;trade-board-side#keepFocus click-&gt;trade-board-side#step">−</button>
+  <span class="stepper__value" aria-hidden="true">×2</span>
+  <button type="button" class="stepper__button stepper__button--more" tabindex="-1" aria-label="One more copy" data-step="1" data-action="mousedown-&gt;trade-board-side#keepFocus click-&gt;trade-board-side#step">+</button>
+  <small class="stepper__max" aria-hidden="true">/3</small>
+  <small class="stepper__max-phone" aria-hidden="true">of 3</small>
+</span>
+  <button type="button" class="trade-card__remove" aria-label="Remove Portal" data-remove="portal--s1" data-action="trade-board-side#remove"><svg class="pixel-icon trade-board__close-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 7" width="14" height="14" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM5 1h1v1h-1zM2 2h1v1h-1zM4 2h1v1h-1zM3 3h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM1 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM6 6h1v1h-1z"></path></svg></button>
+  <input type="hidden" form="trade-counter-form" name="give[portal--s1]" value="2">
+</li>
+    <li class="trade-card" data-trade-board-side-target="addSlot">
+      <button type="button" class="trade-add" aria-haspopup="dialog" data-trade-board-side-target="add" data-action="trade-board-side#add">
+        <span class="trade-add__plus" aria-hidden="true">+</span>
+        <span class="trade-add__label">Place my cards</span>
+      </button>
+</li>  </ul>
+  <template data-trade-board-side-target="lineTemplate"><li class="trade-card trade-card--editing">
+    <div class="trade-card__face trade-card__face--pending"></div>
+    <span class="stepper" role="spinbutton" tabindex="0" aria-valuenow="1" aria-valuemin="1" aria-valuemax="1" data-action="keydown-&gt;trade-board-side#stepperKey">
+  <button type="button" class="stepper__button stepper__button--fewer" tabindex="-1" aria-label="One copy fewer" disabled="disabled" data-step="-1" data-action="mousedown-&gt;trade-board-side#keepFocus click-&gt;trade-board-side#step">−</button>
+  <span class="stepper__value" aria-hidden="true">×1</span>
+  <button type="button" class="stepper__button stepper__button--more" tabindex="-1" aria-label="One more copy" disabled="disabled" data-step="1" data-action="mousedown-&gt;trade-board-side#keepFocus click-&gt;trade-board-side#step">+</button>
+  <small class="stepper__max" aria-hidden="true"></small>
+  <small class="stepper__max-phone" aria-hidden="true"></small>
+</span>
+  <button type="button" class="trade-card__remove" data-action="trade-board-side#remove"><svg class="pixel-icon trade-board__close-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 7" width="14" height="14" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM5 1h1v1h-1zM2 2h1v1h-1zM4 2h1v1h-1zM3 3h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM1 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM6 6h1v1h-1z"></path></svg></button>
+  <input type="hidden" form="trade-counter-form">
+</li></template>
+    <p class="trade-side__help" hidden="hidden" data-trade-board-side-target="help">Leave this side empty: Lea will choose what they want in return.</p>
+</div>
+    <div class="trade-board__actions">
+        <div class="trade-board__action-set trade-board__read-only">
+          <div class="trade-board__pair">
+              <form class="button-form" method="post" action="/en/trades/TOKEN/accept"><button class="button button--primary" type="submit">Accept</button><input type="hidden" name="revision" value="TIME"></form>
+
+            <form class="button-form" method="post" action="/en/trades/TOKEN/decline"><button class="button button--danger" type="submit">Decline</button><input type="hidden" name="revision" value="TIME"></form>
+
+          </div>
+          <div class="trade-board__pair">
+            <span class="trade-board__action" data-trade-board-target="editButton" data-action="click-&gt;trade-board#edit">
+              <a class="button button--secondary" href="/en/trades/TOKEN/counter">Counter</a>
+
+            </span>
+          </div>
+</div>          <form id="trade-counter-form" class="trade-board__action-set trade-board__edit-only" data-controller="trade-board-send" action="/en/trades/TOKEN/counter" accept-charset="UTF-8" method="post">
+            <input type="hidden" name="revision" value="TIME">
+            <button type="submit" class="button button--primary">Send the counter-proposal</button>
+
+            <span class="trade-board__action" data-action="click-&gt;trade-board#undo">
+              <a class="button button--secondary" href="/en/trades/TOKEN">Discard the changes</a>
+
+            </span>
+            <p id="trade-send-reason" class="trade-board__reason" data-trade-board-send-target="reason" hidden="">Place at least one card on Lea's side.</p>
+</form>    </div>
+      <dialog id="trade-undo-dialog" class="modal" aria-labelledby="trade-undo-dialog-title" aria-describedby="trade-undo-dialog-text" data-controller="dialog" data-action="click-&gt;dialog#closeOnScrim" data-trade-board-target="undoDialog">
+  <div class="panel panel--brackets modal__panel">
+    <span class="modal__handle" aria-hidden="true"></span>
+    <div class="modal__head">
+      <p id="trade-undo-dialog-title" class="modal__title kicker">Discard the changes?</p>
+      <button type="button" class="modal__close" aria-label="Close" data-action="dialog#close">
+        <svg class="pixel-icon modal__close-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 7" width="14" height="14" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM5 1h1v1h-1zM2 2h1v1h-1zM4 2h1v1h-1zM3 3h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM1 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM6 6h1v1h-1z"></path></svg>
+      </button>
+    </div>
+    <p id="trade-undo-dialog-text" class="trade-undo__text">What you changed will be lost, and Lea's proposal will come back as it was.</p>
+    <div class="trade-undo__actions">
+      <button type="button" class="button button--primary" data-action="trade-board#restore">Discard the changes</button>
+
+      <button type="button" class="button button--secondary" data-action="dialog#close">Keep editing</button>
+
+    </div>
+</div>
+</dialog>
+
+  </div>
+    <dialog id="trade-picker" class="modal modal--wide trade-picker" aria-labelledby="trade-picker-title" data-controller="trade-board-picker" data-action="click-&gt;trade-board-picker#backdrop close-&gt;trade-board-picker#closed">
+  <div class="panel panel--brackets modal__panel trade-picker__panel">
+    <span class="modal__handle" aria-hidden="true"></span>
+    <div class="modal__head">
+      <h2 id="trade-picker-title" class="modal__title kicker">
+        <span class="trade-picker__title" data-for="friend">Choose from Lea's collection</span>
+        <span class="trade-picker__title" data-for="own">Place my cards</span>
+        <span class="trade-picker__title-short" data-for="friend">Lea's cards</span>
+        <span class="trade-picker__title-short" data-for="own">My cards</span>
+      </h2>
+      <button type="button" class="modal__close" aria-label="Close" data-action="trade-board-picker#cancel">
+        <svg class="pixel-icon trade-board__close-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 7" width="14" height="14" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM5 1h1v1h-1zM2 2h1v1h-1zM4 2h1v1h-1zM3 3h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM1 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM6 6h1v1h-1z"></path></svg>
+      </button>
+    </div>
+    <p class="trade-picker__note" data-for="friend">Choose the cards, then how many copies to ask Lea for.</p>
+    <p class="trade-picker__note" data-for="own">Choose the cards, then the number of copies. A copy you place stays reserved until the answer.</p>
+    <div class="trade-picker__body" data-trade-board-picker-target="body">
+      <div class="trade-picker__filters" role="search" data-trade-board-picker-target="filters">
+        <label class="visually-hidden" for="trade-picker-search">Search by title</label>
+        <input id="trade-picker-search" type="search" class="filters__search-field" autocomplete="off" placeholder="Search a title" data-trade-board-picker-target="search" data-action="input-&gt;trade-board-picker#typed">
+        <div class="trade-picker__filter-foot">
+          <a href="#trade-picker-filter-sheet" aria-haspopup="dialog" aria-controls="trade-picker-filter-sheet" data-bottom-sheet-opens="trade-picker-filter-sheet" class="filter-chip filter-row__pastille">
+            <span class="filter-chip__text">
+              Filters
+              <span class="filter-row__count" data-trade-board-picker-target="filterCount" hidden=""><span class="visually-hidden">Active filters:</span> <span data-trade-board-picker-target="chipCount">0</span></span>
+            </span>
+</a>          <p class="trade-picker__results" aria-live="polite" data-trade-board-picker-target="results"></p>
+          <button type="button" class="filters__clear trade-picker__clear" data-trade-board-picker-target="clear" data-action="trade-board-picker#clear" hidden="">Clear filters</button>
+        </div>
+        <dialog id="trade-picker-filter-sheet" class="modal bottom-sheet" aria-labelledby="trade-picker-filter-sheet-title" data-controller="bottom-sheet" data-action="click@document-&gt;bottom-sheet#openFrom click-&gt;bottom-sheet#closeOnScrim keydown-&gt;bottom-sheet#keydown pointermove-&gt;bottom-sheet#move pointerup-&gt;bottom-sheet#release pointercancel-&gt;bottom-sheet#cancelDrag">
+  <div class="panel panel--brackets modal__panel bottom-sheet__panel" data-bottom-sheet-target="panel">
+    <div class="bottom-sheet__grip" data-action="pointerdown-&gt;bottom-sheet#grab">
+      <span class="modal__handle" aria-hidden="true"></span>
+      <div class="modal__head">
+        <p id="trade-picker-filter-sheet-title" class="modal__title kicker">Filters</p>
+        <button type="button" class="modal__close" aria-label="Close" data-bottom-sheet-target="close" data-action="bottom-sheet#close">
+          <svg class="pixel-icon modal__close-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 7" width="14" height="14" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM5 1h1v1h-1zM2 2h1v1h-1zM4 2h1v1h-1zM3 3h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM1 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM6 6h1v1h-1z"></path></svg>
+        </button>
+      </div>
+    </div>
+    <div class="bottom-sheet__body" data-bottom-sheet-target="body">
+          <div class="filter-sheet">
+            <fieldset class="filters__group trade-picker__rarities">
+              <legend class="filters__legend kicker">Rarity</legend>
+                <label class="filter-chip">
+                  <input type="checkbox" class="filter-chip__box" value="common" data-trade-board-picker-target="rarity" data-action="change-&gt;trade-board-picker#filter">
+                  <span class="filter-chip__text">Common</span>
+                </label>
+                <label class="filter-chip">
+                  <input type="checkbox" class="filter-chip__box" value="uncommon" data-trade-board-picker-target="rarity" data-action="change-&gt;trade-board-picker#filter">
+                  <span class="filter-chip__text">Uncommon</span>
+                </label>
+                <label class="filter-chip">
+                  <input type="checkbox" class="filter-chip__box" value="rare" data-trade-board-picker-target="rarity" data-action="change-&gt;trade-board-picker#filter">
+                  <span class="filter-chip__text">Rare</span>
+                </label>
+                <label class="filter-chip">
+                  <input type="checkbox" class="filter-chip__box" value="epic" data-trade-board-picker-target="rarity" data-action="change-&gt;trade-board-picker#filter">
+                  <span class="filter-chip__text">Epic</span>
+                </label>
+                <label class="filter-chip">
+                  <input type="checkbox" class="filter-chip__box" value="legendary" data-trade-board-picker-target="rarity" data-action="change-&gt;trade-board-picker#filter">
+                  <span class="filter-chip__text">Legendary</span>
+                </label>
+            </fieldset>
+            <fieldset class="filters__group trade-picker__compare">
+              <legend class="filters__legend kicker">Collections</legend>
+                  <label class="filter-chip" data-for="friend">
+                    <input type="checkbox" class="filter-chip__box" value="duplicates" data-for="friend" data-trade-board-picker-target="chip" data-action="change-&gt;trade-board-picker#filter">
+                    <span class="filter-chip__text">Their duplicates</span>
+                  </label>
+                  <label class="filter-chip" data-for="friend">
+                    <input type="checkbox" class="filter-chip__box" value="missing" data-for="friend" data-trade-board-picker-target="chip" data-action="change-&gt;trade-board-picker#filter">
+                    <span class="filter-chip__text">Missing from mine</span>
+                  </label>
+                  <label class="filter-chip" data-for="friend">
+                    <input type="checkbox" class="filter-chip__box" value="shared" data-for="friend" data-trade-board-picker-target="chip" data-action="change-&gt;trade-board-picker#filter">
+                    <span class="filter-chip__text">We both own</span>
+                  </label>
+                  <label class="filter-chip" data-for="own">
+                    <input type="checkbox" class="filter-chip__box" value="duplicates" data-for="own" data-trade-board-picker-target="chip" data-action="change-&gt;trade-board-picker#filter">
+                    <span class="filter-chip__text">My duplicates</span>
+                  </label>
+                  <label class="filter-chip" data-for="own">
+                    <input type="checkbox" class="filter-chip__box" value="missing" data-for="own" data-trade-board-picker-target="chip" data-action="change-&gt;trade-board-picker#filter">
+                    <span class="filter-chip__text">Missing from theirs</span>
+                  </label>
+                  <label class="filter-chip" data-for="own">
+                    <input type="checkbox" class="filter-chip__box" value="available" data-for="own" data-trade-board-picker-target="chip" data-action="change-&gt;trade-board-picker#filter">
+                    <span class="filter-chip__text">Available</span>
+                  </label>
+            </fieldset>
+            
+            <p class="filter-sheet__status" role="status" data-trade-board-picker-target="results"></p>
+          </div>
+</div>
+</div>
+</dialog>
+      </div>
+      <p class="trade-picker__empty" data-trade-board-picker-target="empty" data-reason="none" hidden="">
+        <b class="trade-picker__empty-title">No card available.</b>
+        <span data-for="friend">Lea no longer holds any of these cards.</span><span data-for="own">You no longer hold any of these cards.</span>
+      </p>
+      <p class="trade-picker__empty" data-trade-board-picker-target="empty" data-reason="reserved" hidden="">
+        <b class="trade-picker__empty-title">No card available.</b>
+        <span data-for="friend">Lea has no copy to offer for now.</span><span data-for="own">Your copies are all reserved: in other trades, on sale or in a deck.</span>
+      </p>
+      <p class="trade-picker__empty" data-trade-board-picker-target="empty" data-reason="unmatched" hidden="">No card matches these filters. Clear them to see every card again.</p>
+      <ul class="trade-picker__grid" aria-labelledby="trade-picker-title" data-trade-board-picker-target="grid" data-action="keydown-&gt;trade-board-picker#keydown" hidden=""></ul>
+      <div class="trade-picker__more" aria-hidden="true" data-trade-board-picker-target="more" hidden=""></div>
+        <script type="application/json" data-trade-board-target="index" data-side="friend">[["blue-depths--s1","Blue Depths","rare",null,"",2,0,2,2,0,"Blue Depths, 2 copies",null,"2 available",null,null]]</script>
+        <script type="application/json" data-trade-board-target="index" data-side="own">[["tin-soldier--s1","Tin Soldier","common",null,"",1,0,1,1,0,"Tin Soldier, 1 copy",null,"1 available",null,null],["portal--s1","Portal","epic",null,"",3,0,3,3,0,"Portal, 3 copies",null,"3 available",null,null]]</script>
+      <template data-trade-board-picker-target="pickTemplate"><li class="trade-pick">
+  <div class="trade-pick__card">
+    <div class="trade-pick__face trade-pick__face--pending" aria-hidden="true"></div>
+    <span class="trade-pick__owned" aria-hidden="true"></span>
+    <span class="trade-card__reserved trade-pick__reserved" aria-hidden="true"></span>
+    <span class="trade-pick__check" aria-hidden="true" hidden="">✓</span>
+    <button type="button" class="trade-pick__toggle" tabindex="-1" aria-pressed="false" data-action="trade-board-picker#toggle"></button>
+  </div>
+  <div class="trade-pick__foot">
+    <span class="trade-pick__price" aria-hidden="true"></span>
+    <span class="trade-pick__available"></span>
+    <div class="deck-holding trade-pick__decks">
+  <span class="deck-holding__names">In: </span>
+</div>
+  </div>
+</li>
+</template>
+      
+    </div>
+    <p class="trade-picker__refusal" role="alert"><span data-trade-board-picker-target="refusal" hidden=""><b>4 cards at most</b> · Remove a card before placing another.</span></p>
+    <div class="trade-picker__actions">
+      <p class="trade-picker__count" aria-live="polite" data-trade-board-picker-target="count"></p>
+      <button type="button" class="button button--primary" data-trade-board-picker-target="place" data-action="trade-board-picker#place">Place</button>
+
+      <button type="button" class="button button--secondary" data-action="trade-board-picker#cancel">Cancel</button>
+
+    </div>
+  </div>
+  <template data-trade-board-picker-target="stepperTemplate"><span class="stepper" role="spinbutton" tabindex="0" aria-valuenow="1" aria-valuemin="1" aria-valuemax="1" data-action="keydown-&gt;trade-board-picker#stepperKey">
+  <button type="button" class="stepper__button stepper__button--fewer" tabindex="-1" aria-label="One copy fewer" disabled="disabled" data-step="-1" data-action="mousedown-&gt;trade-board-picker#keepFocus click-&gt;trade-board-picker#step">−</button>
+  <span class="stepper__value" aria-hidden="true">×1</span>
+  <button type="button" class="stepper__button stepper__button--more" tabindex="-1" aria-label="One more copy" disabled="disabled" data-step="1" data-action="mousedown-&gt;trade-board-picker#keepFocus click-&gt;trade-board-picker#step">+</button>
+  <small class="stepper__max" aria-hidden="true"></small>
+  <small class="stepper__max-phone" aria-hidden="true"></small>
+</span></template>
+</dialog>
+
+      <template data-trade-board-target="face" data-key="blue-depths--s1"><span class="card card--s card--rarity-rare" data-controller="tilt" data-tilt-max-value="10">
+  <span class="card__body">
+    <span class="card__band">
+      <span class="card__title">Blue Depths</span>
+    </span>
+    <span class="card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/403.jpg" data-card-art-width-value="50" data-card-art-height-value="51" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112">
+      <canvas class="card__canvas" width="50" height="51" aria-hidden="true" data-card-art-target="canvas"></canvas>
+      <span class="card__missing">
+        <svg class="pixel-icon card__missing-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 8" width="20" height="16" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h10v1h-10zM0 1h1v1h-1zM9 1h1v1h-1zM0 2h1v1h-1zM6 2h2v1h-2zM9 2h1v1h-1zM0 3h1v1h-1zM6 3h2v1h-2zM9 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM9 4h1v1h-1zM0 5h1v1h-1zM3 5h3v1h-3zM7 5h1v1h-1zM9 5h1v1h-1zM0 6h1v1h-1zM2 6h8v1h-8zM0 7h10v1h-10z"></path></svg>
+        <span class="card__missing-text">Image unavailable</span>
+      </span>
+    </span>
+    <span class="card__line">
+      <span class="card__year">2014</span>
+    </span>
+    <span class="card__line card__line--rarity">
+      <svg class="pixel-icon card__rarity-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5 5" width="10" height="10" shape-rendering="crispEdges"><path fill="#d2efff" d="M2 0h1v1h-1zM1 1h1v1h-1zM0 2h1v1h-1z"></path><path fill="#66c0f4" d="M2 1h2v1h-2zM1 2h3v1h-3zM1 3h2v1h-2z"></path><path fill="#2a6f9a" d="M4 2h1v1h-1zM3 3h1v1h-1zM2 4h1v1h-1z"></path></svg>
+      <span class="card__rarity">Rare</span>
+      <span class="card__number">#3</span>
+    </span>
+  </span>
+    <span class="card__effects" aria-hidden="true">
+      <span class="card__reflection card__reflection--ceiling"></span>
+      <span class="card__reflection card__reflection--strips"></span>
+    </span>
+</span>
+</template>
+  <template data-trade-board-target="face" data-key="portal--s1"><span class="card card--s card--rarity-epic" data-controller="tilt" data-tilt-max-value="10">
+  <span class="card__body">
+    <span class="card__band">
+      <span class="card__title">Portal</span>
+    </span>
+    <span class="card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/400.jpg" data-card-art-width-value="50" data-card-art-height-value="51" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112">
+      <canvas class="card__canvas" width="50" height="51" aria-hidden="true" data-card-art-target="canvas"></canvas>
+      <span class="card__missing">
+        <svg class="pixel-icon card__missing-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 8" width="20" height="16" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h10v1h-10zM0 1h1v1h-1zM9 1h1v1h-1zM0 2h1v1h-1zM6 2h2v1h-2zM9 2h1v1h-1zM0 3h1v1h-1zM6 3h2v1h-2zM9 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM9 4h1v1h-1zM0 5h1v1h-1zM3 5h3v1h-3zM7 5h1v1h-1zM9 5h1v1h-1zM0 6h1v1h-1zM2 6h8v1h-8zM0 7h10v1h-10z"></path></svg>
+        <span class="card__missing-text">Image unavailable</span>
+      </span>
+    </span>
+    <span class="card__line">
+      <span class="card__year">2007</span>
+    </span>
+    <span class="card__line card__line--rarity">
+      <svg class="pixel-icon card__rarity-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5 5" width="10" height="10" shape-rendering="crispEdges"><path fill="#ead9ff" d="M2 0h1v1h-1zM1 1h1v1h-1zM0 3h1v1h-1z"></path><path fill="#b47cff" d="M2 1h2v1h-2zM1 2h3v1h-3zM1 3h4v1h-4z"></path><path fill="#55308f" d="M0 4h5v1h-5z"></path></svg>
+      <span class="card__rarity">Epic</span>
+      <span class="card__number">#4</span>
+    </span>
+  </span>
+    <span class="card__effects" aria-hidden="true">
+      <span class="card__reflection card__reflection--ceiling"></span>
+      <span class="card__reflection card__reflection--strips"></span>
+    </span>
+</span>
+</template>
+
+</section>

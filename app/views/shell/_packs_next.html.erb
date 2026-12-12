@@ -7,8 +7,8 @@
   <span class="packs-chip__divider" aria-hidden="true"></span>
   <span class="packs-chip__next" data-controller="countdown" data-countdown-seconds-value="<%= seconds %>"
         data-countdown-refresh-value="<%= refresh %>" data-countdown-refresh-url-value="<%= refresh_url %>"
-        data-countdown-total-value="<%= Game::Pack::INTERVAL.to_i %>">
-    <%= render GaugeComponent.new(lit: GaugeComponent.lit(Game::Pack::INTERVAL.to_i - seconds, Game::Pack::INTERVAL.to_i),
+        data-countdown-total-value="<%= Game::PackRules.call.interval.to_i %>">
+    <%= render GaugeComponent.new(lit: GaugeComponent.lit(Game::PackRules.call.interval.to_i - seconds, Game::PackRules.call.interval.to_i),
           class: "packs-chip__fill", segment_data: { countdown_target: "segment" }) %>
     <span class="packs-chip__wait" aria-hidden="true"><%= t("shell.packs.next_in") %>
       <span class="packs-chip__clock" data-countdown-target="clock"><%= format_remaining(seconds) %></span></span>

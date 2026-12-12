@@ -1,0 +1,28 @@
+#!/usr/bin/env ruby
+# Usage: script/check_core_market_references
+# Refuses a reference to the market (Market::, Game::Market::) from a Game code file, so the core never names it: it asks
+# through Game::MarketPort, which the market answers. config/core_market_references.yml lists, per file, the references
+# still allowed and why; a file with fewer references than allowed fails too, so the allowance only goes down.
+
+require "yaml"
+
+GAME_ROOT = "app/domains/game".freeze
+ALLOWANCE = "config/core_market_references.yml".freeze
+REFERENCE = /\bMarket::/
+
+files = Dir.glob(File.join(GAME_ROOT, "{app,lib}", "**", "*")).select { File.file?(it) }.sort
+found = files.to_h { [ it, File.readlines(it).count { |line| line.match?(REFERENCE) } ] }.select { |_, count| count.positive? }
+allowed = (YAML.load_file(ALLOWANCE) || {}).transform_values { it.fetch("count") }
+
+more = found.filter_map { |file, count| "#{file}: #{count}, allowed #{allowed.fetch(file, 0)}" if count > allowed.fetch(file, 0) }
+fewer = allowed.filter_map { |file, count| "#{file}: #{found.fetch(file, 0)}, allowed #{count}" if found.fetch(file, 0) < count }
+
+if more.any?
+  puts "The Game core names the market; react to its event in a market handler, or ask through Game::MarketPort:", more
+  exit 1
+end
+
+if fewer.any?
+  puts "Fewer market references than config/core_market_references.yml allows; lower the allowance:", fewer
+  exit 1
+end

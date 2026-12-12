@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
+import { askConfirmation } from "../lib/confirm_dialog"
 import {
   applyKeys,
   indexToFocusAfterRemoval,
@@ -68,9 +69,9 @@ export default class RoadmapEditorController extends Controller<HTMLFormElement>
     this.schedulePreview()
   }
 
-  remove(event: Event & { params: { confirm?: unknown } }): void {
+  async remove(event: Event & { params: { confirm?: unknown } }): Promise<void> {
     const row = this.rowOf(event.currentTarget)
-    if (!row || !window.confirm(String(event.params.confirm ?? ""))) return
+    if (!row || !(await askConfirmation(String(event.params.confirm ?? "")))) return
 
     const rows = this.rowsBesides(row)
     const next = indexToFocusAfterRemoval(rows.length, rows.indexOf(row))

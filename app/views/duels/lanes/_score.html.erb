@@ -1,0 +1,21 @@
+<%# locals: (board:, name:) %>
+<div class="lanes-score">
+  <p class="lanes-score__side lanes-score__side--theirs">
+    <span class="lanes-score__name"><%= name %></span>
+    <span class="lanes-score__value"><%= board.opponent_score %></span>
+  </p>
+  <%= render "duels/lanes/score_track", lead: board.lead_segments, trail: board.trail_segments, targets: true %>
+  <p class="lanes-score__side lanes-score__side--mine">
+    <span class="lanes-score__value"><%= board.score %></span>
+    <span class="lanes-score__name"><%= t(".you") %></span>
+  </p>
+  <p class="lanes-score__notice" role="status" data-duel-lanes-target="notice"
+    data-three="<%= t(".three") %>" data-send-failed="<%= t(".send_failed") %>"
+    data-over-zero="<%= t(".over_budget", count: 0, n: "%n%") %>" data-over-one="<%= t(".over_budget", count: 1, n: "%n%") %>" data-over-other="<%= t(".over_budget", count: 2, n: "%n%") %>"></p>
+  <% if board.live? %>
+    <%= render "duels/lanes/connection", board:, name: %>
+  <% end %>
+  <% if board.empty_turn_warning? %>
+    <p class="lanes-score__warning" data-duel-lanes-target="warning"><%= t(".empty_turn") %></p>
+  <% end %>
+</div>

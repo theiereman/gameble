@@ -39,6 +39,24 @@
   text-wrap: pretty;
 }
 
+.announcement__link {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: var(--space-unit);
+  text-underline-offset: 3px;
+}
+
+.announcement__link:hover {
+  background: var(--color-text-max);
+  color: var(--color-live-red-deep);
+  text-decoration: none;
+}
+
+.announcement__link:focus-visible {
+  outline: 0;
+  box-shadow: var(--focus-ring-gap);
+}
+
 .announcement__form {
   flex: none;
   margin: 0;

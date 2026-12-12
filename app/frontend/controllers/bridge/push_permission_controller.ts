@@ -1,6 +1,7 @@
 import { BridgeComponent, type BridgeMessage } from "@hotwired/hotwire-native-bridge"
 
 import { pushGrant, type PushGrant } from "../../lib/native_bridge"
+import { postForm } from "../../lib/request"
 
 export default class extends BridgeComponent {
   static component = "push-permission"
@@ -35,11 +36,7 @@ export default class extends BridgeComponent {
   private async register(grant: PushGrant | null): Promise<void> {
     if (!grant) return this.finish(this.deniedValue)
 
-    const response = await fetch(this.urlValue, {
-      method: "POST",
-      headers: this.headers(),
-      body: new URLSearchParams(grant),
-    }).catch(() => null)
+    const response = await postForm(this.urlValue, new URLSearchParams(grant)).catch(() => null)
     this.finish(response?.ok ? this.grantedValue : this.failedValue)
   }
 
@@ -47,10 +44,5 @@ export default class extends BridgeComponent {
     if (!this.hasButtonTarget) return
     this.buttonTarget.disabled = false
     this.statusTarget.textContent = message
-  }
-
-  private headers(): Record<string, string> {
-    const token = document.querySelector<HTMLMetaElement>('meta[name="csrf-token"]')?.content
-    return token ? { "X-CSRF-Token": token } : {}
   }
 }

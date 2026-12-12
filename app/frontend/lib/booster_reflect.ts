@@ -1,7 +1,7 @@
 import "./turbo"
 import { revealModeReached, revealTimings, revealingOpening, type BoosterState } from "./booster"
 import type { BoosterCountdown } from "./booster_countdown"
-import { csrfToken } from "./booster_page"
+import { csrfToken } from "./request"
 import { dispatchGameble } from "./events"
 import { sendReveal } from "./reveal"
 

@@ -4,6 +4,8 @@ require_relative "../support/game_packs"
 require_relative "../support/game_sets"
 require_relative "../support/library_requests"
 require_relative "../support/steam_sign_in"
+require_relative "../../app/domains/catalog/test/support/catalog_sets"
+require_relative "../../app/domains/game/test/support/holdings"
 
 # The numbered bookmarks of the signed-in player's goals on every card of a
 # goal's set, owned or not, on their own pages only: the grid and its
@@ -17,6 +19,8 @@ class GoalBookmarksPagesTest < ActionDispatch::IntegrationTest
   include GameSets
   include LibraryRequests
   include SteamSignIn
+  include CatalogSets
+  include Holdings
 
   setup do
     @player = accounts_players(:player)
@@ -30,7 +34,7 @@ class GoalBookmarksPagesTest < ActionDispatch::IntegrationTest
 
   def three_games = [ catalog_cards(:portal).id, catalog_cards(:common_card).id, catalog_cards(:uncommon_card).id ]
 
-  def card_title(card_season_id) = Catalog::CardText.find_by!(card_id: Catalog::CardSeason.find(card_season_id).card_id, locale: "en").title
+  def card_title(card_season_id) = Catalog::CardTextFacts.call.find_by!(card_id: Catalog::CardSeasonFacts.call.find(card_season_id).card_id, locale: "en").title
 
   # Each grid slot's card as [ title, its bookmarks' numbers ].
   def marked_slots(selector = ".collection-grid > li.collection-slot")
@@ -96,7 +100,7 @@ class GoalBookmarksPagesTest < ActionDispatch::IntegrationTest
     assert_equal [ "theme:roguelike" ], grid["goals"]
 
     get library_cards_path(locale: :en, goals: [ "studio:valve", custom_set.token ])
-    assert_equal [ "Portal", *Catalog::CardSeason.where(card_id: custom_set_card_ids(custom_set)).order(:number).map { card_title(it.id) } ].sort,
+    assert_equal [ "Portal", *Catalog::CardSeasonFacts.call.where(card_id: custom_set_card_ids(custom_set)).order(:number).map { card_title(it.id) } ].sort,
       marked_slots.map(&:first).sort
     assert_equal "2", filter_count
   end
@@ -277,6 +281,6 @@ class GoalBookmarksPagesTest < ActionDispatch::IntegrationTest
 
   private
     def custom_set_card_ids(custom_set)
-      Game::CustomSetGame.where(custom_set_id: custom_set.id).pluck(:card_id)
+      custom_set_game_ids(custom_set)
     end
 end

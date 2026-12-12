@@ -1,0 +1,2 @@
+<%# locals: (challenge:) %>
+<span class="<%= class_names("duel-sent__mode", "duel-sent__mode--live": !challenge.deferred?) %>"><%= t(challenge.deferred? ? "duels.challenge.mode.deferred" : "duels.challenge.mode.live") %></span>

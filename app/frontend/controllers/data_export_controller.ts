@@ -1,5 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 import { dispatchGameble } from "../lib/events"
+import { postJson } from "../lib/request"
 import {
   type ExportPhase,
   exportButton,
@@ -8,7 +9,7 @@ import {
   failureMessage,
   nextExportAt,
 } from "../lib/data_export"
-import { formatLocalTime } from "../lib/local_time"
+import { formatLocalTime, pagePatterns } from "../lib/local_time"
 
 export default class extends Controller<HTMLFormElement> {
   static targets = ["error", "download", "lastExport", "time", "nextExport", "nextTime"]
@@ -58,11 +59,7 @@ export default class extends Controller<HTMLFormElement> {
     this.running = true
     this.show("preparing")
     try {
-      const response = await fetch(this.element.action, {
-        method: "POST",
-        headers: this.headers(),
-        credentials: "same-origin",
-      })
+      const response = await postJson(this.element.action)
       if (!response.ok) {
         const body: unknown = await response.json().catch(() => null)
         const next = nextExportAt(body)
@@ -89,11 +86,6 @@ export default class extends Controller<HTMLFormElement> {
     } finally {
       this.running = false
     }
-  }
-
-  private headers(): Record<string, string> {
-    const token = document.querySelector<HTMLMetaElement>('meta[name="csrf-token"]')?.content
-    return token ? { Accept: "application/json", "X-CSRF-Token": token } : { Accept: "application/json" }
   }
 
   private fail(message: string): void {
@@ -145,7 +137,9 @@ export default class extends Controller<HTMLFormElement> {
 
   private showTime(line: HTMLElement, time: HTMLTimeElement, at: Date): void {
     time.dateTime = at.toISOString()
-    time.textContent = formatLocalTime(at, "date-time-year", { locale: document.documentElement.lang }) ?? time.dateTime
+    time.textContent =
+      formatLocalTime(at, "date-time-year", { locale: document.documentElement.lang, patterns: pagePatterns() }) ??
+      time.dateTime
     line.hidden = false
   }
 }

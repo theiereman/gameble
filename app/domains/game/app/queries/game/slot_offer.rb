@@ -7,7 +7,7 @@ module Game
     def self.call(kind, limit:, used:)
       return if used < limit || limit >= Capacity::CEILING.fetch(kind)
 
-      settings = Market::CurrentSettings.call
+      settings = MarketPort.current_settings
       Offer.new(kind:, slot: limit + 1, price: settings.slot_price(kind, limit + 1)) if settings
     end
   end

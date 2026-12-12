@@ -15,10 +15,10 @@ class EconomyHistorySeed
     settings = backdate_first_opening
     player_ids = players.map(&:id)
     written = (@first_day..@last_day).count do |day|
-      next false if Game::Market::DailySnapshot.exists?(day:)
+      next false if Game::Market::DailyFigures.written?(day)
 
-      post_day(day, day_index(day), player_ids, settings.id) unless entries_on?(day)
-      Game::Market::WriteDailySnapshot.new.call(day:, circulation: circulation_before(day + 1))
+      post_day(day, day_index(day), player_ids, settings.id) unless Game::Market::DailyFigures.entries_on?(day)
+      Game::Market::WriteDailySnapshot.new.call(day:, circulation: Game::Market::DailyFigures.circulation_before(midnight(day + 1)))
       true
     end
     puts "Seeded #{written} days of economy history."
@@ -37,15 +37,11 @@ class EconomyHistorySeed
     opened_at = @first_day.in_time_zone("UTC")
     return current if current.first_opened_at <= opened_at
 
-    administrator = Accounts::Player.find_by!(role: :administrator)
+    administrator = Accounts::PlayerDirectory.call.find_by!(role: :administrator)
     current.successor(author: administrator, first_opened_at: opened_at).tap(&:save!)
   end
 
   def day_index(day) = (day - @first_day).to_i
-
-  def entries_on?(day) = Game::Market::LedgerEntry.where(created_at: midnight(day)...midnight(day + 1)).exists?
-
-  def circulation_before(day) = Game::Market::LedgerEntry.where(created_at: ...midnight(day)).sum("available_delta + committed_delta")
 
   def midnight(day) = day.in_time_zone("UTC")
 

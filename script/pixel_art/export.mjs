@@ -37,6 +37,7 @@ import { NEBULA_HEIGHT, NEBULA_WIDTH, drawNebula } from "./nebula.mjs"
 import { BACK_OFFICE_ICONS } from "./back_office_icons.mjs"
 import { PICOIN_MARKS } from "./picoin_mark.mjs"
 import { feedDecors } from "./feed_decors.mjs"
+import { AVATAR_ANIMATIONS, avatarOverlays } from "./avatar_animations.mjs"
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "../..")
 const ART_PIXEL = 2
@@ -453,6 +454,14 @@ const ICONS = {
       "ccc",
       "cc.",
       "c..",
+    ],
+  },
+  // ▾, the sign of a value worn down.
+  "arrow-down": {
+    grid: [
+      "ccccc",
+      ".ccc.",
+      "..c..",
     ],
   },
   // ✕
@@ -1161,6 +1170,20 @@ const ICONS = {
       "c.......",
     ],
   },
+  // The showcase's flip button: a card an arrow turns around, coming from behind it and passing in front (11 × 9, text colour).
+  "flip-card": {
+    grid: [
+      "...ccccc...",
+      "...c...c...",
+      ".c.c...c...",
+      "c........c.",
+      ".cccccccccc",
+      ".........c.",
+      "...c...c...",
+      "...c...c...",
+      "...ccccc...",
+    ],
+  },
   // Phone tab bar (11 × 11).
   "tab-hub": {
     grid: [
@@ -1355,6 +1378,18 @@ function pixelSvg(width, height, body) {
 
 function iconSvg(name, { grid, legend = {} }) {
   return pixelSvg(grid[0].length, grid.length, pathsSvg(rowRuns(name, grid, legend)))
+}
+
+// A VIP player's avatar in motion: the still drawing, then one overlay per
+// distinct frame, shown in its turn by a stepped SMIL animation. The
+// stylesheet hides the overlays where motion is reduced (styles/avatar-picker.css).
+// Firefox refuses a SMIL animation of a CSS property (visibility, display) under a style-src without 'unsafe-inline': the loop scales the overlay between 0 and 1.
+function animatedAvatarSvg(name, icon, frames) {
+  const { seconds, overlays } = avatarOverlays(name, icon, frames)
+  const moving = overlays.map(({ grid, legend, values, keyTimes }) =>
+    `<g class="avatar-frame" transform="scale(${values[0]})">${pathsSvg(rowRuns(name, grid, legend))}` +
+    `<animateTransform attributeName="transform" type="scale" calcMode="discrete" dur="${seconds}s" repeatCount="indefinite" values="${values.join(";")}" keyTimes="${keyTimes.join(";")}"/></g>`)
+  return pixelSvg(icon.grid[0].length, icon.grid.length, pathsSvg(rowRuns(name, icon.grid, icon.legend)) + moving.join(""))
 }
 
 // The top bar's wordmark under a hovering mouse: the wordmark without its
@@ -1817,6 +1852,11 @@ const files = new Map(Object.entries(ICONS).map(([name, icon]) => [`${name}.svg`
 for (const [name, icon] of Object.entries(BACK_OFFICE_ICONS)) files.set(`office-${name}.svg`, iconSvg(`office-${name}`, icon))
 for (const [name, icon] of Object.entries(PICOIN_MARKS)) files.set(`${name}.svg`, iconSvg(name, icon))
 files.set("wordmark-sweep.svg", wordmarkSweepSvg())
+for (const [key, { frames }] of Object.entries(AVATAR_ANIMATIONS)) {
+  const icon = ICONS[`avatar-${key}`]
+  if (!icon) throw new Error(`avatar-${key}: an animation without its avatar`)
+  files.set(`avatar-${key}-animated.svg`, animatedAvatarSvg(`avatar-${key}-animated`, icon, frames))
+}
 files.set("starfield.svg", starfieldSvg())
 const FEED_DECORS = feedDecors(random)
 for (const [file, svg] of FEED_DECORS.files) files.set(file, svg)
@@ -1867,6 +1907,7 @@ const DESCRIPTIONS = {
   "arrow-left.svg": "◀ arrow (text colour)",
   "arrow-right.svg": "▶ arrow (text colour)",
   "arrow-small-right.svg": "▸ small arrow for links (text colour)",
+  "arrow-down.svg": "▾ a duel value worn down (text colour)",
   "close.svg": "✕ close and remove (text colour)",
   "check.svg": "✓ check mark (text colour)",
   "plus.svg": "+ add mark, the new set tile's, 8 × 8 (text colour)",
@@ -1908,7 +1949,9 @@ const DESCRIPTIONS = {
   "avatar-alien.svg": "Avatar: the alien, green, tentacled, three eyes, 16 × 16",
   "avatar-slime.svg": "Avatar: the slime, a violet blob with pink cheeks, 16 × 16",
   "avatar-owl.svg": "Avatar: the owl, brown with ear tufts and round yellow eyes, 16 × 16",
+  ...Object.fromEntries(Object.entries(AVATAR_ANIMATIONS).map(([key, { look }]) => [`avatar-${key}-animated.svg`, `Avatar in motion, for a VIP player: ${look}, 16 × 16`])),
   "pencil.svg": "✎ pencil on the player's own portrait, choose an avatar, 8 × 8 (text colour)",
+  "flip-card.svg": "The showcase's flip button: a card an arrow turns around, 11 × 9 (text colour)",
   "capsule-standard.svg": "The merged counter's standard capsule: a blue pill, 7 × 11",
   "capsule-special.svg": "The merged counter's special capsule: a lime pill with a spark, 7 × 11",
   "tab-hub.svg": "Phone tab bar icon: PONT (text colour)",

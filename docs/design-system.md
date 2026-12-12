@@ -32,7 +32,7 @@ The rules sit above the visual identity (console frame, pixel art, VT323 and Jet
 - The top bar shows the same elements on every screen:
   - desktop: rarity counter, capsule counter, PiCoin balance, bell, profile;
   - phone, one system on every screen: a back button when the screen has a parent, then the G, then the screen name, then bell and profile. The back button is an arrow, never the G. The capsule count moves to a badge on the Capsule tab.
-- The duel screen is the one screen with no tab bar and no back button (`content_for :no_tab_bar` and `:no_back`). Its name stays in the top bar.
+- The duel screen is the one screen with no tab bar and no back button (`content_for :no_tab_bar` and `:no_back`). Its name stays in the top bar, except on a phone while a duel is being played: the board hides the top bar and draws its own header (back, opponent, clock) so that it fits one screen.
 - No screen hides, adds or replaces a counter. The Collection does not swap the counters for a unique-cards meter, and a sub-screen does not drop the rarity counter.
 
 ## Headings
@@ -49,8 +49,8 @@ Some forms are plain CSS classes rather than components: use the class as writte
 
 | Component | Status | Rule |
 | --- | --- | --- |
-| `PanelComponent` | exists | The only way to draw a framed box. Use its heading slot and padding option (*to add*: `padding: :compact` for 12px 16px) instead of a hand-made background and border. |
-| `ButtonComponent` | exists | Every button. An action that opens the rest of a preview ("see all") is `variant: :link`: accent text, underlined, and a chevron on a link that goes somewhere (drawn by the stylesheet, never by hand). A link button is never muted grey. |
+| `PanelComponent` | exists | The only way to draw a framed box. Use its heading slot and padding option (`padding: :compact` for 12px 16px) instead of a hand-made background and border. |
+| `ButtonComponent` | exists | Every button. An action that opens the rest of a preview ("see all") is `variant: :link`: accent text, underlined, and a chevron on a link that goes somewhere (drawn by the stylesheet, never by hand). A link button is never muted grey. `class:` positions the button in its layout (grid area, margin, alignment, width) and never changes its look: no colour, border, font or padding. A look that no option offers is a new option or variant, not a class. |
 | `.page` | exists (`page.css`) | Screen root: `.page--wide`, `.page--regular` or `.page--reading`. A sidebar layout (360px column + content, stacked on a phone) stays on the screen's own grid for now. |
 | `SectionComponent` | to build | A group heading above several panels, with a right slot for a count or a see-all link. |
 | `TileComponent` | to build | A clickable tile is one `<a>`: icon + title, a figure, optional art, and no arrow or chevron: the whole tile is the affordance (a chevron belongs only to what folds). It never holds a button or anything that looks like one. Tiles sit in an `auto-fit` grid (280px minimum), so "All my cards" and "All sets" share one row. |
@@ -63,6 +63,7 @@ Some forms are plain CSS classes rather than components: use the class as writte
 | Card grid | exists (`card.css`, `CardComponent size: :grid`) | A list of cards with facts below them draws the fluid card, sized by its slot (a size container capped at `--card-m-width`): two columns on a phone without overlapping, the same card on every screen. A fixed size is only for a card that stands alone. |
 | `EmptyStateComponent` | exists | `line:`, and an `action` slot when there is one: one quiet line in place of a list that is empty. |
 | `.dock` | exists (`dock.css`) | Add `dock` to the summary block. In a pick-then-confirm flow (entrust, sale), the summary and the confirm button float at the bottom of the screen over the grid, above the tab bar on a phone. The grid takes the full width. It is never a side column stuck to the top. It hovers `--dock-lift` above the bottom edge (never flush with it) and stays there while the grid scrolls; every screen with such a summary uses `.dock` or the same lift. The dock is wider than the content column (24px past each side, 8px on a phone) and casts a drop shadow, so it reads as floating over the content. Entrust and sale use the same dock. |
+| `#confirm-dialog` | exists (`shell/_confirm_dialog.html.erb`, `lib/confirm_dialog.ts`) | The one yes-or-no confirmation, the modal of a deck's deletion: a button asks with `confirm:` (`data-turbo-confirm`), a script with `askConfirmation(message)`. Never `window.confirm`; only closing or reloading the tab keeps the browser's own prompt, which a page cannot replace. A confirmation that needs more than one sentence and Confirm / Cancel gets its own dialog built the same way. |
 
 ## Hotwire Native
 

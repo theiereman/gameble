@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="<%= I18n.locale %>"<% if forced_motion %> data-motion="<%= forced_motion %>"<% end %><% if rarity_aura_hidden? %> data-rarity-aura="off"<% end %><% if hotwire_native_app? %> data-native-app<% end %><% if native_top_bar? %> data-native-bar<% end %>>
+<html lang="<%= I18n.locale %>" <%= tag.attributes(data: local_time_patterns) %><% if forced_motion %> data-motion="<%= forced_motion %>"<% end %><% if rarity_aura_hidden? %> data-rarity-aura="off"<% end %><% if active_menu_theme %> data-menu-theme="<%= active_menu_theme %>"<% end %><% if hotwire_native_app? %> data-native-app<% end %><% if native_top_bar? %> data-native-bar<% end %>>
   <head>
     <%= render "layouts/head" %>
   </head>
@@ -20,10 +20,11 @@
 
     <%= render "shell/tab_bar" unless back_office_page? || content_for?(:public_page) || content_for?(:no_tab_bar) || hotwire_native_app? %>
     <%= render "shell/toasts" %>
-    <%= render "shell/duel_received", player: current_player if current_player && !back_office_page? %>
+    <%= render "shell/confirm_dialog" %>
     <%= player_stream_tag %>
+    <% if current_player && !back_office_page? %><div id="challenge-received"><%= render "duels/challenge_received", challenge: shell_received_challenge %></div><% end %>
     <%= render "shell/market_status" if current_player && !back_office_page? %>
     <% if hotwire_native_app? %><div hidden data-controller="bridge--haptics bridge--sheet bridge--screen bridge--pull-to-refresh" data-bridge--screen-label-value="<%= native_screen_label %>"></div><% end %>
-    <% if hotwire_native_app? && current_player && session[PushDevicesController::SESSION_KEY].blank? %><div hidden <%= tag.attributes(data: { controller: "bridge--push-permission", bridge__push_permission_url_value: push_devices_path, bridge__push_permission_ask_once_value: true }) %>></div><% end %>
+    <% if hotwire_native_app? && current_player && push_device_confirmation_due? %><div hidden <%= tag.attributes(data: { controller: "bridge--push-permission", bridge__push_permission_url_value: push_devices_path, bridge__push_permission_ask_once_value: true }) %>></div><% end %>
   </body>
 </html>

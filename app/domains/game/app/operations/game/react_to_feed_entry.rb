@@ -16,7 +16,7 @@ module Game
     private
 
     def known_kind(kind)
-      kind.nil? || FeedReaction::KINDS.include?(kind) ? Success(kind) : Failure(:unknown_reaction)
+      kind.nil? || ReactionKinds::KINDS.include?(kind) ? Success(kind) : Failure(:unknown_reaction)
     end
 
     def visible_entry(player, token)

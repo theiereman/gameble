@@ -1,0 +1,16 @@
+<%# locals: (hand:) %>
+<ul class="lanes-opponent__cards" aria-labelledby="lanes-opponent-title" data-opponent-hand>
+  <% hand.each do |face| %>
+    <li>
+      <%= tag.button type: "button", class: "lanes-opponent__card",
+        aria: { label: t("duels.lanes.player.card", title: face.card.title, attack: face.attack, defence: face.defence, cost: face.cost) },
+        data: { card_key: "theirs:#{face.index}", focus_key: "card:theirs:#{face.index}", action: "duel-lanes#showCard" } do %>
+        <img class="lanes-thumb" src="<%= face.card.image_url %>" alt="" width="28" height="42" loading="lazy" decoding="async">
+        <span class="lanes-opponent__name"><%= face.card.title %></span>
+        <span class="lanes-opponent__figure"><span class="lanes-opponent__label"><%= t("cards.face.attack") %></span> <span class="lanes-opponent__value"><%= face.attack %></span></span>
+        <span class="lanes-opponent__figure"><span class="lanes-opponent__label"><%= t("cards.face.defence") %></span> <span class="lanes-opponent__value"><%= face.defence %></span></span>
+        <span class="lanes-opponent__figure lanes-opponent__figure--cost"><span class="lanes-opponent__label"><%= t("cards.face.cost") %></span> <span class="lanes-opponent__value"><%= face.cost %></span></span>
+      <% end %>
+    </li>
+  <% end %>
+</ul>

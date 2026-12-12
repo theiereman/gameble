@@ -18,6 +18,20 @@
           <span class="card__loader-text"><%= t("cards.face.loading") %></span>
         </span>
       <% end %>
+      <% if duel %>
+        <span class="card__duel">
+          <span class="card__duel-value card__duel-value--attack"><span class="card__duel-label"><%= t("cards.face.attack") %></span> <span class="card__duel-number"><%= card.attack || t("cards.face.no_duel_values") %></span></span>
+          <% if worn? %>
+            <span class="card__duel-value card__duel-value--defence card__duel-value--worn">
+              <span class="card__duel-label" aria-hidden="true"><%= t("cards.face.defence") %></span>
+              <span class="card__duel-number" aria-hidden="true"><%= helpers.pixel_icon("arrow-down", class: "card__duel-worn") %><%= defence %></span>
+              <span class="visually-hidden"><%= t("cards.face.worn_defence", left: defence, full: full_defence) %></span>
+            </span>
+          <% else %>
+            <span class="card__duel-value card__duel-value--defence"><span class="card__duel-label"><%= t("cards.face.defence") %></span> <span class="card__duel-number"><%= defence || t("cards.face.no_duel_values") %></span></span>
+          <% end %>
+        </span>
+      <% end %>
     </span>
     <span class="card__line">
       <% if genre %>
@@ -31,6 +45,9 @@
       <span class="card__number"><%= number_label %></span>
     </span>
   </span>
+  <% if cost %>
+    <span class="card__cost"><span class="visually-hidden"><%= t("cards.face.cost") %> </span><%= cost %></span>
+  <% end %>
   <% if owned %>
     <span class="card__effects" aria-hidden="true">
       <span class="card__reflection card__reflection--ceiling"></span>

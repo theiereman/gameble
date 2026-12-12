@@ -3,14 +3,14 @@
   "cases": [
     { "price": 1, "reached": [] },
     { "price": 12, "reached": [] },
-    { "price": 13, "reached": ["common"] },
-    { "price": 33, "reached": ["common"] },
-    { "price": 34, "reached": ["common", "uncommon"] },
-    { "price": 78, "reached": ["common", "uncommon", "rare"] },
-    { "price": 222, "reached": ["common", "uncommon", "rare"] },
-    { "price": 223, "reached": ["common", "uncommon", "rare", "epic"] },
-    { "price": 69999, "reached": ["common", "uncommon", "rare", "epic"] },
-    { "price": 70000, "reached": ["common", "uncommon", "rare", "epic", "legendary"] },
-    { "price": 1000000, "reached": ["common", "uncommon", "rare", "epic", "legendary"] }
+    { "price": 13, "reached": [] },
+    { "price": 33, "reached": [] },
+    { "price": 34, "reached": [] },
+    { "price": 78, "reached": ["rare"] },
+    { "price": 222, "reached": ["rare"] },
+    { "price": 223, "reached": ["rare", "epic"] },
+    { "price": 69999, "reached": ["rare", "epic"] },
+    { "price": 70000, "reached": ["rare", "epic", "legendary"] },
+    { "price": 1000000, "reached": ["rare", "epic", "legendary"] }
   ]
 }

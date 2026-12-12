@@ -2,7 +2,7 @@ module Accounts
   class CreditDonor < ApplicationRecord
     self.table_name = "accounts_credit_donors"
 
-    NAME_LENGTH = 60
+    NAME_LENGTH = TextLimits::CREDIT_DONOR_NAME
 
     has_secure_token :token, length: 24
 

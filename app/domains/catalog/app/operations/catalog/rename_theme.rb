@@ -8,7 +8,7 @@ module Catalog
       transaction do
         theme.lock!
         theme.update!(names)
-        ThemeNames.reload
+        ThemeName.reload
         step publish_change(ThemeRenamed.new(data: { theme_id: theme.id }))
         theme
       end

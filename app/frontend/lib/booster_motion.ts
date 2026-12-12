@@ -31,6 +31,7 @@ export const LEGENDARY_BANNER_MS = scaled(1500)
 export const LEGENDARY_JUMP_PX = 50
 
 export const REVEAL_ALL_GAP = 180
+export const PHONE_ALL_PACE = 0.55
 export const SINK = 160
 export const SINK_STAGGER = 22
 export const SINK_PX = 80
@@ -190,7 +191,3 @@ export const STORE_MS = 260
 export const SLOT_POP_MS = 260
 export const SPRING_BACK_MS = 260
 export const TRAY_SPARKS = 10
-
-export function phoneAllHold(tier: Rarity): number {
-  return tierIndex(tier) >= 3 ? scaled(320) : scaled(150)
-}

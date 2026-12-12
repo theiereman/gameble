@@ -2,8 +2,9 @@ require "test_helper"
 require_relative "../support/active_titles"
 require_relative "../support/game_packs"
 require_relative "../support/holdings"
-require_relative "../support/service_grades"
 require_relative "../support/steam_sign_in"
+require_relative "../../app/domains/game/test/support/friendships"
+require_relative "../../app/domains/game/test/support/set_tiers"
 
 # The post or staff title a player wears shows beside their name on the
 # profile screens, in the settings, in the feed and on both sides of a trade,
@@ -14,6 +15,8 @@ class ActiveTitleDisplayTest < ActionDispatch::IntegrationTest
   include Holdings
   include ServiceGrades
   include SteamSignIn
+  include Friendships
+  include SetTiers
 
   FRENCH_TEXT = "Archiviste junior".freeze
 
@@ -22,8 +25,7 @@ class ActiveTitleDisplayTest < ActionDispatch::IntegrationTest
     @bob = accounts_players(:moderator)
     @alice.update!(persona_name: "Hugo")
     @bob.update!(persona_name: "Lea")
-    low, high = [ @alice.id, @bob.id ].minmax
-    Game::Friendship.create!(low_player_id: low, high_player_id: high)
+    make_friends(@alice, @bob)
   end
 
   def shown(selector = ".profile-title") = css_select(selector).map { it.text.squish }
@@ -42,9 +44,9 @@ class ActiveTitleDisplayTest < ActionDispatch::IntegrationTest
   end
 
   test "a public profile and its card show the worn post in English and in French, and none for a member without one" do
-    claim_days(@bob, 14)
+    claim_bonus_days(@bob, 14)
     complete_sets(@bob, 1)
-    claim_days(@alice, 1)
+    claim_bonus_days(@alice, 1)
     grade_members
 
     get brother_path(locale: :en, token: @bob.token)
@@ -62,17 +64,17 @@ class ActiveTitleDisplayTest < ActionDispatch::IntegrationTest
   end
 
   test "a member with no daily bonus in 30 days shows no post" do
-    claim_days(@bob, 14, last: 31.days.ago.utc.to_date)
+    claim_bonus_days(@bob, 14, last: 31.days.ago.utc.to_date)
     complete_sets(@bob, 1)
     grade_members(now: 31.days.ago)
-    assert Game::ServiceGrade.exists?(player_id: @bob.id)
+    assert graded_member?(@bob)
 
     get brother_path(locale: :en, token: @bob.token)
     assert_empty shown
   end
 
   test "a player holding only set tiers shows no title anywhere" do
-    Game::SetTier.insert_all!([ { player_id: @bob.id, set_id: catalog_sets(:valve_one).id, tier: "silver", reached_by: "trade", reached_at: Time.current } ])
+    record_set_tier!(@bob, catalog_sets(:valve_one).id, "silver")
     open_epic(@bob)
     propose_trade
     sign_in(@alice)
@@ -208,7 +210,7 @@ class ActiveTitleDisplayTest < ActionDispatch::IntegrationTest
 
   test "a holder of a seat shows their seat in gold on their profile, in the feed and on a trade" do
     wear_post(@bob)
-    Game::ServiceSeat.create!(service: "archives", season_number: 1, player_id: @bob.id)
+    seat!("archives", 1, @bob)
     open_epic(@bob)
     propose_trade
     sign_in(@alice)

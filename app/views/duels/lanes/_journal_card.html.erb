@@ -1,0 +1,6 @@
+<%# locals: (face:) %>
+<% if face %>
+  <img class="lanes-journal__thumb" src="<%= face.card.image_url %>" alt="" width="20" height="30" loading="lazy" decoding="async">
+<% else %>
+  <span class="lanes-journal__thumb"></span>
+<% end %>

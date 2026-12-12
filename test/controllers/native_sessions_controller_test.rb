@@ -36,6 +36,27 @@ class NativeSessionsControllerTest < ActionDispatch::IntegrationTest
     assert_response :bad_request
   end
 
+  test "a ticket opens a session once" do
+    spent = ticket
+    redeem(spent)
+    assert_response :no_content
+    reset!
+
+    redeem(spent)
+
+    assert_response :unauthorized
+    assert_nil session[:player_id]
+  end
+
+  test "an attempt with the wrong state does not spend the ticket" do
+    unspent = ticket
+    redeem(unspent, state: "t" * 43)
+
+    redeem(unspent)
+
+    assert_response :no_content
+  end
+
   test "a ticket with another state, a forged or expired one, or a banned player's opens nothing" do
     redeem(ticket, state: "t" * 43)
     assert_response :unauthorized

@@ -1,5 +1,6 @@
 <% copies = @ticked[copy.ref].to_i %>
 <% wanted = @wanted[copy.ref] %>
+<% decks = @decks_by_ref[copy.ref] %>
 <%= tag.li class: class_names("entrust-cell", "entrust-cell--#{copy.rarity}", "entrust-cell--picked": copies.positive?),
       data: { entrust_target: "cell", entrust_grid_target: "cell", **entrust_copy_data(copy, wanted:), ticked: copies } do %>
   <span class="entrust-cell__check" aria-hidden="true" <%= "hidden" unless copies.positive? %>>✓</span>
@@ -14,12 +15,16 @@
       <span class="entrust-cell__wanted" aria-hidden="true"><%= t("market.sales.new.wanted_badge", count: wanted.seekers) %></span>
     <% end %>
   </span>
+  <% if decks %>
+    <span class="deck-holding__tag entrust-cell__tag" aria-hidden="true"><%= t("decks.holding.tag") %></span>
+    <span class="deck-holding__names" aria-hidden="true"><%= deck_holding_names(decks) %></span>
+  <% end %>
   <span class="entrust-cell__free">
     <span class="entrust-cell__copies" aria-hidden="true">x<%= number_with_delimiter(copy.free) %></span>
     <span class="visually-hidden"><%= t("market.entrustments.new.free", count: copy.free) %></span>
   </span>
   <%= tag.button type: "button", class: "entrust-cell__toggle", tabindex: ((@pagy.offset + copy_counter).zero? ? 0 : -1),
-        aria: { pressed: copies.positive?.to_s, disabled: ("true" if copy.free < 1), label: entrust_cell_label(copy, wanted:) },
+        aria: { pressed: copies.positive?.to_s, disabled: ("true" if copy.free < 1), label: entrust_cell_label(copy, wanted:, decks:) },
         data: { action: "entrust-grid#toggle" } %>
   <% if copy.free > 1 %>
     <div class="entrust-cell__stepper">

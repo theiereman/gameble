@@ -1,8 +1,9 @@
 // @vitest-environment happy-dom
 import { Application, Controller } from "@hotwired/stimulus"
 import { afterEach, describe, expect, it } from "vitest"
+import stimulusPackage from "../../../node_modules/@hotwired/stimulus/package.json?raw"
 import { serverTemplate } from "./server_html"
-import { connectControllersInLinearTime } from "./stimulus_outlets"
+import { assertKnownInternals, connectControllersInLinearTime, PATCHED_STIMULUS_VERSION } from "./stimulus_outlets"
 
 class ChildController extends Controller {
   static values = { label: String }
@@ -77,5 +78,19 @@ describe("connectControllersInLinearTime", () => {
     ) as SpecialParentController
     expect(parent.childOutlets.map((child) => child.labelValue)).toEqual(["b"])
     expect(parent.leafOutlets).toHaveLength(1)
+  })
+})
+
+describe("the patched Stimulus internals", () => {
+  it("belong to the installed version", () => {
+    const installed = JSON.parse(stimulusPackage) as {
+      version: string
+    }
+    expect(installed.version).toBe(PATCHED_STIMULUS_VERSION)
+  })
+
+  it("fail loudly when they are not where the patch expects them", () => {
+    expect(() => assertKnownInternals({})).toThrow(/Stimulus internals changed/)
+    expect(() => assertKnownInternals(undefined)).toThrow(/Stimulus internals changed/)
   })
 })

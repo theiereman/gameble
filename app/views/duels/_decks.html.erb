@@ -1,14 +1,17 @@
-<%# locals: (decks:, landing:) %>
+<%# locals: (decks:, landing:, titled: true) %>
 <% offer = decks.slot_offer %>
 <%= render PanelComponent.new(tag: :section, class: "duel-decks", aria: { labelledby: "duel-decks-heading" },
       data: { controller: class_names("row-focus", "purchase-dialog": offer), row_focus_landing_value: landing }.compact) do %>
   <div class="duel-decks__head">
-    <h2 id="duel-decks-heading" class="duel-decks__heading" tabindex="-1" data-row-focus-target="heading">
-      <span aria-hidden="true"><%= t("duels.decks.heading") %> · <%= t("duels.decks.count", count: decks.count, max: decks.limit) %></span>
+    <h2 id="duel-decks-heading" class="duel-decks__heading kicker" tabindex="-1" data-row-focus-target="heading">
+      <span aria-hidden="true"><%= "#{t("duels.decks.heading")} · " if titled %><%= t("duels.decks.count", count: decks.count, max: decks.limit) %></span>
       <span class="visually-hidden"><%= t("duels.decks.heading_spoken", count: decks.count, max: decks.limit) %></span>
     </h2>
     <%= slot_price_line(offer, id: "deck-slot-price", class: "duel-decks__price") if offer %>
   </div>
+  <% unless decks.fieldable? %>
+    <p class="duel-decks__none"><%= t("duels.decks.no_deck", budget: Game::DeckLimits.budget) %></p>
+  <% end %>
   <ul class="duel-decks__list">
     <% decks.rows.each do |row| %>
       <li class="duel-decks__item"><%= render "duels/deck_row", row: %></li>
@@ -24,7 +27,7 @@
     <% end %>
   </ul>
   <% if !decks.room_left? && !offer %>
-    <p class="duel-decks__full"><%= Game::CreateDeck.failure_message(:too_many_decks) %></p>
+    <p class="duel-decks__full"><%= Game::SaveDeck.failure_message(:too_many_decks) %></p>
   <% end %>
   <%= render "shell/purchase_dialog", frame: "slot-purchase", target: "_top", loading: t("slot_purchases.dialog.loading") if offer %>
 <% end %>
