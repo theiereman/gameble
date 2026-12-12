@@ -5461,38 +5461,28 @@ fr:
     tutorial:
       back: RETOUR
       button: COMMENT JOUER
-      next: J'AI COMPRIS
+      done: J'AI COMPRIS
+      next: CONTINUER
       step: "Étape %{number} sur %{total}"
       steps:
-        deck:
-          budget: "Leurs coûts font %{deck_budget} points au plus."
-          once: "Chaque jeu une seule fois."
-          size: "Un deck contient %{min} à %{max} cartes."
-          title: Composez votre deck
-        place:
-          budget: "Jusqu'à %{most} cartes par tour, dans son budget : %{budgets}."
-          lane: "Une colonne reçoit %{places} de vos cartes, qui y restent."
-          secret: "Chacun pose en secret, depuis une main de %{hand} cartes."
-          title: Posez sur les colonnes
-        reveal:
-          order: "Les cartes sont révélées en même temps, colonne par colonne."
-          score: "Dans chaque colonne, votre ATQ qui dépasse la DEF d'en face marque des points."
-          stay: "Les cartes qui restent frappent à nouveau à chaque tour."
-          title: Révélation
         stats:
-          cost: "Le coût, en haut à droite, monte avec l'ATQ et la DEF."
-          defence: "La DEF bloque. En colonne, elle compte ×%{weight}."
-          values: "L'ATQ est la force de frappe de la carte."
-          title: Lire une carte
+          caption: "Chaque carte possède ses propres statistiques."
+          title: "Les cartes"
+        deck:
+          caption: "Composez un deck de %{min} à %{max} cartes avec un coût total limité à %{deck_budget}."
+          title: "Votre deck"
+        place:
+          caption: "À chaque tour, posez des cartes sur les colonnes sans dépasser le budget du tour."
+          title: "Jouer"
+        reveal:
+          caption: "Les cartes sont dévoilées, et l'attaque qui dépasse la défense marque des points."
+          title: "Le combat"
         wear:
-          block: "Une carte perd autant de DEF qu'elle en bloque, pour de bon."
-          out: "À 0 de DEF, la carte sort du duel."
-          share: "Les cartes d'une même colonne se partagent les coups."
-          title: Usure
+          caption: "Une carte qui défend perd de la DEF et quitte le plateau à 0."
+          title: "L'usure"
         win:
-          empty: "Attention : ne rien poser %{empty} tours de suite fait perdre un duel en direct."
-          points: "Après %{turns} tours, le meilleur score gagne. À égalité, match nul."
-          title: Gagner
+          caption: "Après %{turns} tours, le joueur qui a le plus de points gagne."
+          title: "Gagner"
     without_clock: "Pour jouer sans chrono : le duel différé ou l'entraînement contre le bot."
   exchanges:
     tabs:

@@ -16,7 +16,7 @@ class DuelTutorialTest < ApplicationSystemTestCase
     assert_selector "#duel-tutorial video[src]", count: 1, visible: :all
     assert page.evaluate_script("document.documentElement.scrollWidth <= window.innerWidth")
 
-    5.times { click_button "GOT IT" }
+    5.times { click_button "CONTINUE" }
     assert_selector "#duel-tutorial[open] h3", text: /Win/i
     click_button "GOT IT"
     assert_no_selector "#duel-tutorial[open]"

@@ -13,11 +13,7 @@
           <%= tag.video class: "duel-tutorial__video", muted: true, loop: true, playsinline: true, preload: "none",
                 aria: { label: step.title },
                 data: { src: duel_tutorial_media(step.scene, "mp4"), poster: duel_tutorial_media(step.scene, "jpg") } %>
-          <ul class="duel-tutorial__captions">
-            <% step.captions.each do |caption| %>
-              <li><%= caption %></li>
-            <% end %>
-          </ul>
+          <p class="duel-tutorial__caption"><%= step.caption %></p>
         <% end %>
       <% end %>
     </div>
@@ -29,7 +25,10 @@
       </p>
       <div class="duel-tutorial__actions">
         <%= render ButtonComponent.new(variant: :secondary, hidden: true, data: { tutorial_target: "back", action: "tutorial#back" }) do %><%= t("duels.tutorial.back") %><% end %>
-        <%= render ButtonComponent.new(class: "duel-tutorial__next", data: { tutorial_target: "next", action: "tutorial#next" }) do %><%= t("duels.tutorial.next") %><% end %>
+        <%= render ButtonComponent.new(class: "duel-tutorial__next", data: { tutorial_target: "next", action: "tutorial#next" }) do %>
+          <span data-tutorial-target="nextLabel"><%= t("duels.tutorial.next") %></span>
+          <span data-tutorial-target="doneLabel" hidden><%= t("duels.tutorial.done") %></span>
+        <% end %>
       </div>
     </div>
   <% end %>

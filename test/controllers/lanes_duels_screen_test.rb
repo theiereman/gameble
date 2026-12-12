@@ -58,8 +58,7 @@ class LanesDuelsScreenTest < ActionDispatch::IntegrationTest
       assert_select ".duel-tutorial__opener[href='#duel-tutorial']", I18n.t("duels.tutorial.button", locale:)
       assert_select "#duel-tutorial .duel-tutorial__step", 6
       assert_select "#duel-tutorial video[data-src*=?]", "-#{locale}", 6
-      assert_select "#duel-tutorial .duel-tutorial__captions", text: /85/
-      assert_select "#duel-tutorial .duel-tutorial__captions", text: /20, 20, 21/
+      assert_select "#duel-tutorial .duel-tutorial__caption", text: /85/
     end
     assert_html_fixture "duel_tutorial", ".duel-tutorial"
   end

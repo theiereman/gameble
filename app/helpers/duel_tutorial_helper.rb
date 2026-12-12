@@ -1,22 +1,15 @@
 # The steps of the lanes duel tutorial: each has a video recorded by script/duel_tutorial and the rule figures its
-# captions state.
+# caption states.
 module DuelTutorialHelper
-  DuelTutorialStep = Data.define(:scene, :title, :captions)
+  DuelTutorialStep = Data.define(:scene, :title, :caption)
 
-  CAPTIONS = {
-    "stats" => %i[values defence cost],
-    "deck" => %i[size budget once],
-    "place" => %i[secret budget lane],
-    "reveal" => %i[order score stay],
-    "wear" => %i[block out share],
-    "win" => %i[points empty]
-  }.freeze
+  SCENES = %w[stats deck place reveal wear win].freeze
 
   def duel_tutorial_steps
     figures = duel_tutorial_figures
-    CAPTIONS.map do |scene, captions|
+    SCENES.map do |scene|
       DuelTutorialStep.new(scene:, title: t("duels.tutorial.steps.#{scene}.title"),
-        captions: captions.map { t("duels.tutorial.steps.#{scene}.#{it}", **figures) })
+        caption: t("duels.tutorial.steps.#{scene}.caption", **figures))
     end
   end
 
@@ -25,8 +18,6 @@ module DuelTutorialHelper
   private
     def duel_tutorial_figures
       rules = Game::LanesRules
-      { weight: rules.defence_weight, min: rules.deck_sizes.min, max: rules.deck_sizes.max, deck_budget: rules.deck_budget,
-        hand: rules.hand_size, most: rules.most_cards_a_turn, places: rules.cards_a_lane, turns: rules.turns,
-        empty: rules.empty_turns_to_lose(:live), budgets: rules.turn_budgets.join(", ") }
+      { min: rules.deck_sizes.min, max: rules.deck_sizes.max, deck_budget: rules.deck_budget, turns: rules.turns }
     end
 end

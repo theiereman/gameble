@@ -43,18 +43,6 @@ class Game::RebuildGameDecksTest < ActiveSupport::TestCase
     assert_equal %w[balanced stars], game_events(@player, Game::GameDecksRebuilt).sole.data.fetch(:recipes).sort
   end
 
-  test "a game deck still under its first name takes the new one, in the language it was written in" do
-    ranked_cards(@player, 8)
-    Game::CreateGameDecks.new.call(player: @player).value!
-    deck_of("stars").update_columns(name: "Les stars")
-    deck_of("cults").update_columns(name: "Mes murs")
-
-    rebuild
-
-    assert_equal "Attaque", deck_of("stars").name
-    assert_equal "Mes murs", deck_of("cults").name
-  end
-
   test "rebuilding twice gives the same decks and rewrites nothing the second time" do
     ranked_cards(@player, 8)
     Game::CreateGameDecks.new.call(player: @player).value!

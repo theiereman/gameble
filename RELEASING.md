@@ -132,9 +132,9 @@ Then check:
 
 To refuse a deploy, use **Reject** in the same review. Nothing has changed on the server, `main` and the releases are untouched, and the release image stays in its package. To deploy that candidate later, re-run the rejected run from the same run, or promote it again. A candidate dropped for good is followed by the next one (`v1.0.0-rc.3`), under the same version.
 
-## The switch to the lanes duel (release 1.5.0)
+## The switch to the lanes duel (release 1.4.11)
 
-Release 1.5.0 changes the duel's rules, and one task ends what the shooting duel left. It is run by hand and is not part of the boot: it rebuilds every player's game decks, which would not fit in the 30 s wait for `/up`, and a later boot must not rewrite them.
+Release 1.4.11 changes the duel's rules, and one task ends what the shooting duel left. It is run by hand and is not part of the boot: it rebuilds every player's game decks, which would not fit in the 30 s wait for `/up`, and a later boot must not rewrite them.
 
 Before the release, count what it will end, on a restored copy of production data (production does not run the code yet). The task writes nothing:
 

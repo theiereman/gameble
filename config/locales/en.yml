@@ -2476,38 +2476,28 @@ en:
     tutorial:
       back: BACK
       button: HOW TO PLAY
-      next: GOT IT
+      done: GOT IT
+      next: CONTINUE
       step: "Step %{number} of %{total}"
       steps:
-        deck:
-          budget: "Their costs add up to %{deck_budget} at most."
-          once: "Each game only once."
-          size: "A deck holds %{min} to %{max} cards."
-          title: Build your deck
-        place:
-          budget: "Up to %{most} cards a turn, within its budget: %{budgets}."
-          lane: "A lane takes %{places} of your cards, and they stay there."
-          secret: "Both players place in secret from a hand of %{hand}."
-          title: Place on the lanes
-        reveal:
-          order: "Cards are revealed together, lane by lane."
-          score: "On each lane, your ATK beyond the DEF facing it scores points."
-          stay: "Cards that stay strike again every turn."
-          title: Reveal
         stats:
-          cost: "The cost, top right, rises with ATK and DEF."
-          defence: "DEF blocks. On a lane it counts ×%{weight}."
-          values: "ATK is what the card strikes with."
-          title: Read a card
+          caption: "Each card has its own stats."
+          title: "The cards"
+        deck:
+          caption: "Build a deck of %{min} to %{max} cards within a total cost of %{deck_budget}."
+          title: "Your deck"
+        place:
+          caption: "Each turn, put cards on the columns without going over the turn's budget."
+          title: "Play"
+        reveal:
+          caption: "The cards are revealed, and attack that gets past the defence scores points."
+          title: "The fight"
         wear:
-          block: "Blocking costs a card as much DEF as it blocks, for good."
-          out: "At 0 DEF, the card leaves the duel."
-          share: "Cards on one lane share the blows."
-          title: Wear
+          caption: "A card that defends loses DEF and leaves the board at 0."
+          title: "Wear"
         win:
-          empty: "Careful: placing nothing %{empty} turns in a row loses a live duel."
-          points: "After %{turns} turns, the best score wins. Equal scores draw."
-          title: Win
+          caption: "After %{turns} turns, the player with the most points wins."
+          title: "Winning"
     without_clock: "To play without the clock: a deferred duel or practice against the bot."
   errors:
     accounts:
