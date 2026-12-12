@@ -11,13 +11,13 @@ class DuelTutorialTest < ApplicationSystemTestCase
     resize_to(360, 780)
     visit duels_path(locale: :en)
 
-    assert_selector "#duel-tutorial[open] h3", text: /Read a card/i
+    assert_selector "#duel-tutorial[open] h3", text: /The cards/i
     assert_selector "#duel-tutorial video[src*='stats-en']"
     assert_selector "#duel-tutorial video[src]", count: 1, visible: :all
     assert page.evaluate_script("document.documentElement.scrollWidth <= window.innerWidth")
 
     5.times { click_button "CONTINUE" }
-    assert_selector "#duel-tutorial[open] h3", text: /Win/i
+    assert_selector "#duel-tutorial[open] h3", text: /Winning/i
     click_button "GOT IT"
     assert_no_selector "#duel-tutorial[open]"
 
@@ -26,7 +26,7 @@ class DuelTutorialTest < ApplicationSystemTestCase
     assert_no_selector "#duel-tutorial[open]"
 
     click_link "HOW TO PLAY"
-    assert_selector "#duel-tutorial[open] h3", text: /Read a card/i
+    assert_selector "#duel-tutorial[open] h3", text: /The cards/i
     send_keys(:escape)
     assert_no_selector "#duel-tutorial[open]"
     assert_equal "HOW TO PLAY", evaluate_script("document.activeElement.textContent").strip.upcase
