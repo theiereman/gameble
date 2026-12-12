@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_12_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_12_110001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -278,7 +278,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_100000) do
 
   create_table "catalog_roadmap_milestones", force: :cascade do |t|
     t.string "token", null: false
-    t.string "epic_slug"
     t.string "wording_fr", null: false
     t.string "wording_en", null: false
     t.string "status", default: "to_come", null: false
@@ -1172,12 +1171,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_100000) do
     t.bigint "slot_price_custom_set_10", default: 5000, null: false
     t.bigint "slot_price_deck_4", default: 1000, null: false
     t.bigint "slot_price_deck_5", default: 2000, null: false
-    t.bigint "archive_cap_rare", default: 1, null: false
-    t.bigint "archive_cap_window_days_rare", default: 1, null: false
-    t.bigint "archive_cap_epic", default: 1, null: false
-    t.bigint "archive_cap_window_days_epic", default: 7, null: false
-    t.bigint "archive_cap_legendary", default: 1, null: false
-    t.bigint "archive_cap_window_days_legendary", default: 7, null: false
     t.integer "archive_list_size", default: 20, null: false
     t.bigint "slot_price_sale_6", default: 500, null: false
     t.bigint "slot_price_sale_7", default: 1000, null: false
@@ -1187,12 +1180,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_100000) do
     t.index ["author_id"], name: "index_game_market_settings_on_author_id"
     t.index ["replaces_id"], name: "index_game_market_settings_on_replaces_id", unique: true
     t.index ["token"], name: "index_game_market_settings_on_token", unique: true
-    t.check_constraint "archive_cap_epic >= 1", name: "game_market_settings_archive_cap_epic_check"
-    t.check_constraint "archive_cap_legendary >= 1", name: "game_market_settings_archive_cap_legendary_check"
-    t.check_constraint "archive_cap_rare >= 1", name: "game_market_settings_archive_cap_rare_check"
-    t.check_constraint "archive_cap_window_days_epic >= 1", name: "game_market_settings_archive_cap_window_days_epic_check"
-    t.check_constraint "archive_cap_window_days_legendary >= 1", name: "game_market_settings_archive_cap_window_days_legendary_check"
-    t.check_constraint "archive_cap_window_days_rare >= 1", name: "game_market_settings_archive_cap_window_days_rare_check"
     t.check_constraint "commission_basis_points >= 0 AND commission_basis_points <= 2500", name: "game_market_settings_commission_check"
     t.check_constraint "daily_cap > 0 AND increment_basis_points > 0 AND soft_close_seconds > 0", name: "game_market_settings_positive_check"
     t.check_constraint "preselected_duration_hours = duration_short_hours OR preselected_duration_hours = duration_medium_hours OR preselected_duration_hours = duration_long_hours", name: "game_market_settings_preselected_check"
