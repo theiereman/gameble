@@ -3,7 +3,7 @@ title: 'The version-2 rules engine'
 type: 'feature'
 ticket: '1'
 created: '2026-12-02'
-status: 'built'
+status: done
 baseline_revision: ''
 route: 'oneshot'
 route_source: 'auto'

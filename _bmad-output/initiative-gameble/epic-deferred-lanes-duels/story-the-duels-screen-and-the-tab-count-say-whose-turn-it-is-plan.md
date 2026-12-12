@@ -3,7 +3,7 @@ title: 'The Duels screen and the tab count say whose turn it is'
 type: 'feature'
 ticket: '4'
 created: '2026-12-10'
-status: 'built'
+status: done
 baseline_revision: 'faf0d7e26'
 route: 'oneshot'
 route_source: 'auto'

@@ -3,7 +3,7 @@ title: 'The deck editor builds 8 to 12 cards within 85, without order'
 type: 'feature'
 ticket: '6'
 created: '2026-12-09'
-status: 'built'
+status: done
 baseline_revision: '42cf51f49'
 route: 'full'
 route_source: 'auto'

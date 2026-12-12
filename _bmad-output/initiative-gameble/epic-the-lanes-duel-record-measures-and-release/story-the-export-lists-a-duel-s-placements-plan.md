@@ -3,7 +3,7 @@ title: 'The export lists a duel''s placements'
 type: 'feature'
 ticket: '5'
 created: '2026-12-10'
-status: 'built'
+status: done
 baseline_revision: '58becb6552bf41f2f71ec42ed83f958d1c6c873a'
 route: 'oneshot'
 route_source: 'auto'

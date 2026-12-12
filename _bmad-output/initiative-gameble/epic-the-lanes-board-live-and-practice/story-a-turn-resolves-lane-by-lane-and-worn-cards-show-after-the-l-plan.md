@@ -3,7 +3,7 @@ title: 'A turn resolves lane by lane, and worn cards show after the last lane'
 type: 'feature'
 ticket: '5'
 created: '2026-12-10'
-status: built
+status: done
 baseline_revision: '6c80f4369'
 route: 'full'
 route_source: 'auto'

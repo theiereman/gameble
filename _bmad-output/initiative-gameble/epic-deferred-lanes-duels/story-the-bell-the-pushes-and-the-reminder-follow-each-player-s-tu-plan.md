@@ -3,7 +3,7 @@ title: 'The bell, the pushes and the reminder follow each player''s turn'
 type: 'feature'
 ticket: '5'
 created: '2026-12-10'
-status: 'built'
+status: done
 baseline_revision: 'ae694fe56'
 route: 'oneshot'
 route_source: 'auto'

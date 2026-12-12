@@ -3,7 +3,7 @@ title: 'The back-office shows how lanes duels play'
 type: 'feature'
 ticket: '3'
 created: '2026-12-10'
-status: 'built'
+status: done
 baseline_revision: '26a81f5694d178e98f5ea1149b3b00d9841f7816'
 route: 'oneshot'
 route_source: 'pinned'

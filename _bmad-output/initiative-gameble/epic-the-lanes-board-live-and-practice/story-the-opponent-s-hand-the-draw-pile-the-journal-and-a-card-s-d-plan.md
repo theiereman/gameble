@@ -3,7 +3,7 @@ title: 'The opponent''s hand, the draw pile, the journal and a card''s details'
 type: 'feature'
 ticket: '6'
 created: '2026-12-10'
-status: 'built'
+status: done
 baseline_revision: '63c7e6582'
 route: 'full'
 route_source: 'auto'

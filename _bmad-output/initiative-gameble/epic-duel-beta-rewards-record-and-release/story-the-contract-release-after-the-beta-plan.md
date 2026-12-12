@@ -3,7 +3,7 @@ title: 'The contract release after the beta'
 type: 'chore'
 ticket: '9'
 created: '2026-12-09'
-status: 'built'
+status: done
 baseline_revision: '84653ae3032d693846ad23d6c750f0b64bd77175'
 route: 'full'
 route_source: 'auto'

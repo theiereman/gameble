@@ -3,7 +3,7 @@ title: 'The board shows the turn clock, the wait and an absence'
 type: 'feature'
 ticket: '9'
 created: '2026-12-10'
-status: built
+status: done
 baseline_revision: 'd1a7b6cb9'
 route: 'full'
 route_source: 'auto'

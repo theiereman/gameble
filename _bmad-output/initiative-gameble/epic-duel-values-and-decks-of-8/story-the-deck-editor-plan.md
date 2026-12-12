@@ -1,9 +1,9 @@
 ---
 title: 'The deck editor'
 type: 'feature'
-ticket: '49.6'
+ticket: 6
 created: '2026-12-02'
-status: 'in-review'
+status: done
 baseline_revision: '6c4af46948fd91e6ccc6ece47b1de7a3a874e426'
 route: 'oneshot'
 route_source: 'pinned'

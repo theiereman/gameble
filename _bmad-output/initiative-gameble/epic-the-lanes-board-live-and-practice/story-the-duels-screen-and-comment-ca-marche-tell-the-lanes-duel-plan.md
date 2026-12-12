@@ -3,7 +3,7 @@ title: 'The Duels screen and Comment ça marche tell the lanes duel'
 type: 'feature'
 ticket: '12'
 created: '2026-12-10'
-status: built
+status: done
 baseline_revision: 'ab1d6e19c'
 route: 'oneshot'
 route_source: 'pinned'

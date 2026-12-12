@@ -3,7 +3,7 @@ title: 'A player lays out a turn by drag, two taps or the keyboard, and confirms
 type: 'feature'
 ticket: '4'
 created: '2026-12-10'
-status: 'built'
+status: done
 baseline_revision: 'c1ca641e5'
 route: 'full'
 route_source: 'auto'

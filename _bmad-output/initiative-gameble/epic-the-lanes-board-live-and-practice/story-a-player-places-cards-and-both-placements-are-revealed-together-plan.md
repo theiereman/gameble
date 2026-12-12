@@ -3,7 +3,7 @@ title: 'A player places cards and both placements are revealed together'
 type: 'feature'
 ticket: '3'
 created: '2026-12-10'
-status: 'built'
+status: done
 baseline_revision: '9925ea29a'
 route: 'full'
 route_source: 'auto'

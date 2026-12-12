@@ -3,7 +3,7 @@ title: 'The practice bot plays the lanes duel'
 type: 'feature'
 ticket: '10'
 created: '2026-12-10'
-status: built
+status: done
 baseline_revision: '1681364b2'
 route: 'oneshot'
 route_source: 'pinned'

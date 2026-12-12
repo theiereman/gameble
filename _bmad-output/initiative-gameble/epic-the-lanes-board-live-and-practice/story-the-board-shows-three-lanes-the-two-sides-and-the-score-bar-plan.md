@@ -3,7 +3,7 @@ title: 'The board shows three lanes, the two sides and the score bar'
 type: 'feature'
 ticket: '2'
 created: '2026-12-10'
-status: 'built'
+status: done
 baseline_revision: 'fcac7a54e'
 route: 'full'
 route_source: 'auto'

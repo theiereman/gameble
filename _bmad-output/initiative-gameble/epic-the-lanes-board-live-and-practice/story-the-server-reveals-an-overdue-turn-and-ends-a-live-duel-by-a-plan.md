@@ -3,7 +3,7 @@ title: 'The server reveals an overdue turn and ends a live duel by absence'
 type: 'feature'
 ticket: '8'
 created: '2026-12-10'
-status: 'built'
+status: done
 baseline_revision: '63c7e6582'
 route: 'full'
 route_source: 'auto'

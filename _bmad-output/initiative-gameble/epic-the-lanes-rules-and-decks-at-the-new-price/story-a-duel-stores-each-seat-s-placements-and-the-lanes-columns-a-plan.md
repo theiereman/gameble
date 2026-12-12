@@ -3,7 +3,7 @@ title: 'A duel stores each seat''s placements, and the lanes columns and checks 
 type: 'feature'
 ticket: '5'
 created: '2026-12-09'
-status: 'built'
+status: done
 baseline_revision: '03551a59444475299e0a63b87827299f4645a467'
 route: 'oneshot'
 route_source: 'auto'

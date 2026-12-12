@@ -3,7 +3,7 @@ title: 'Drag to aim, and the impact'
 type: 'feature'
 ticket: '4'
 created: '2026-12-02'
-status: 'built'
+status: done
 baseline_revision: 'a67dc56104d6a9fef913dd65a6186dfb73ac1d76'
 route: 'full'
 route_source: 'auto'

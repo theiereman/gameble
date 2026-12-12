@@ -3,7 +3,7 @@ title: 'A deck that passes the budget cannot enter a duel, and its owner sees wh
 type: 'feature'
 ticket: '7'
 created: '2026-12-09'
-status: 'built'
+status: done
 baseline_revision: '76d5ea930'
 route: 'full'
 route_source: 'auto'

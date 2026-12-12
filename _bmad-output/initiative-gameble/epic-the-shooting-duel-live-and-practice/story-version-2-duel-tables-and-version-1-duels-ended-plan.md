@@ -3,7 +3,7 @@ title: 'Version-2 duel tables, and version-1 duels ended'
 type: 'feature'
 ticket: '2'
 created: '2026-12-02'
-status: 'built'
+status: done
 baseline_revision: 'ec277559b15f545604cf65d76c53c97c9b92c932'
 route: 'full'
 route_source: 'auto'

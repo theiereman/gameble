@@ -3,7 +3,7 @@ title: 'The board is playable with the keyboard and a screen reader'
 type: 'feature'
 ticket: '13'
 created: '2026-12-10'
-status: built
+status: done
 baseline_revision: '30e27884b577e3ddaff6bea7e35b4d361aaf6265'
 route: 'oneshot'
 route_source: 'plan'

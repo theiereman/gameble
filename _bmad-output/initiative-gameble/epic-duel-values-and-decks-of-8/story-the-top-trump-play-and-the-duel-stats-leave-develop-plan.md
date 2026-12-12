@@ -1,9 +1,9 @@
 ---
 title: 'The Top Trump play and the duel stats leave develop'
 type: 'chore'
-ticket: '49.2'
+ticket: 2
 created: '2026-12-02'
-status: 'in-progress'
+status: done
 baseline_revision: '8787f306ed02318d2faf600e943a83a01f058535'
 route: 'oneshot'
 route_source: 'auto'

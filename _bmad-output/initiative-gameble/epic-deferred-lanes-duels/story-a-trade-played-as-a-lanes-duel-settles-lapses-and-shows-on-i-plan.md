@@ -3,7 +3,7 @@ title: 'A trade played as a lanes duel settles, lapses and shows on its trade'
 type: 'feature'
 ticket: '2'
 created: '2026-12-10'
-status: 'built'
+status: done
 baseline_revision: 'faf0d7e265a748cdec033fbf9b7a550bf58d70fa'
 route: 'oneshot'
 route_source: 'auto'

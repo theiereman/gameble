@@ -3,7 +3,7 @@ title: 'The duel ends on points and shows its result'
 type: 'feature'
 ticket: '7'
 created: '2026-12-10'
-status: 'built'
+status: done
 baseline_revision: 'adfc1c470'
 route: 'full'
 route_source: 'auto'

@@ -3,7 +3,7 @@ title: 'Every rules version is reached through one entry, and a duel keeps the v
 type: 'feature'
 ticket: 3
 created: '2026-12-09'
-status: 'built'
+status: done
 baseline_revision: 'b4f12a4a1'
 route: 'oneshot'
 route_source: 'auto'

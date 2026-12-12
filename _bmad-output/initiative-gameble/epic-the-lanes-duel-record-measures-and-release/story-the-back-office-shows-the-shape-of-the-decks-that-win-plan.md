@@ -3,7 +3,7 @@ title: 'The back-office shows the shape of the decks that win'
 type: 'feature'
 ticket: '4'
 created: '2026-12-10'
-status: 'built'
+status: done
 baseline_revision: '5d3b77c60ef0398a6e0cd099501e3286fc4583c1'
 route: 'oneshot'
 route_source: 'pinned'

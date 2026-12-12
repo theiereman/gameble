@@ -3,7 +3,7 @@ title: 'The lanes rules engine plays a duel from its placements'
 type: 'feature'
 ticket: 2
 created: '2026-12-09'
-status: 'built'
+status: done
 baseline_revision: '23d0ba43272eaa0b4757f6a9f5b804debdfd3218'
 route: 'full'
 route_source: 'auto'

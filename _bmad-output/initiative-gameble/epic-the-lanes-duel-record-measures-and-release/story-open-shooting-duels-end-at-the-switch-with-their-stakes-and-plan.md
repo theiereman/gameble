@@ -3,7 +3,7 @@ title: 'Open shooting duels end at the switch with their stakes and trades relea
 type: 'feature'
 ticket: '6'
 created: '2026-12-10'
-status: 'built'
+status: done
 baseline_revision: 'e0bec68c2f46937b4be773ed422dab2f8cdbe3d0'
 route: 'oneshot'
 route_source: 'auto'

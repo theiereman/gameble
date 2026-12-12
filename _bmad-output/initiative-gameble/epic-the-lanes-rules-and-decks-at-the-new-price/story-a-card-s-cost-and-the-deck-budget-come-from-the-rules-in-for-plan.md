@@ -3,7 +3,7 @@ title: 'A card''s cost and the deck budget come from the rules in force'
 type: 'feature'
 ticket: 4
 created: '2026-12-09'
-status: 'built'
+status: done
 baseline_revision: 'a34384c25'
 route: 'full'
 route_source: 'auto'

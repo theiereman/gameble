@@ -1,9 +1,9 @@
 ---
 title: 'Decks reserve nothing'
 type: 'refactor'
-ticket: '49.3'
+ticket: 3
 created: '2026-12-02'
-status: 'built'
+status: done
 baseline_revision: 'ec277559b15f545604cf65d76c53c97c9b92c932'
 route: 'full'
 route_source: 'auto'

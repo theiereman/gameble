@@ -3,7 +3,7 @@ title: 'The record carries over and shows two lanes feats'
 type: 'feature'
 ticket: '1'
 created: '2026-12-10'
-status: 'built'
+status: done
 baseline_revision: '6ba6b3216f4c72c1e6244ecbde9fa0b23c721bed'
 route: 'oneshot'
 route_source: 'auto'

@@ -1,9 +1,9 @@
 ---
 title: 'Decks of 8 and the three game decks'
 type: 'feature'
-ticket: '49.4'
+ticket: 4
 created: '2026-12-02'
-status: 'built'
+status: done
 baseline_revision: '673d402c0fb2ed3330f1303ce6f86603f784bf04'
 route: 'full'
 route_source: 'auto'

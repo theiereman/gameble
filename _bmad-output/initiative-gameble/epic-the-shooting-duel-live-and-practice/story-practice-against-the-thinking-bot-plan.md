@@ -3,7 +3,7 @@ title: 'Practice against the thinking bot'
 type: 'feature'
 ticket: '3'
 created: '2026-12-02'
-status: 'built'
+status: done
 baseline_revision: '32618832bc95dd9e095316c8c1d5a9fb7e000e46'
 route: 'full'
 route_source: 'auto'

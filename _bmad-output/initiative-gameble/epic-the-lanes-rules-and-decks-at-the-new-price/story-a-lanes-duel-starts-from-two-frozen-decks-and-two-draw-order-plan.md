@@ -3,7 +3,7 @@ title: 'A lanes duel starts from two frozen decks and two draw orders drawn by t
 type: 'feature'
 ticket: 9
 created: '2026-12-10'
-status: 'built'
+status: done
 baseline_revision: 'e5a6b4515'
 route: 'oneshot'
 route_source: 'auto'

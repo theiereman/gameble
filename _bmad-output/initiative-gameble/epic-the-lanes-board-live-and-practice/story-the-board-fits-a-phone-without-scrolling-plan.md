@@ -3,7 +3,7 @@ title: 'The board fits a phone without scrolling'
 type: 'feature'
 ticket: '11'
 created: '2026-12-10'
-status: built
+status: done
 baseline_revision: 'ab1d6e19c'
 route: 'oneshot'
 route_source: 'pinned'

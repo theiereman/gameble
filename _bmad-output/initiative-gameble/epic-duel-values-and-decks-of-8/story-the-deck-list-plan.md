@@ -1,9 +1,9 @@
 ---
 title: 'The deck list'
 type: 'feature'
-ticket: '49.5'
+ticket: 5
 created: '2026-12-02'
-status: 'built'
+status: done
 baseline_revision: 'a67dc56104d6a9fef913dd65a6186dfb73ac1d76'
 route: 'full'
 route_source: 'auto'

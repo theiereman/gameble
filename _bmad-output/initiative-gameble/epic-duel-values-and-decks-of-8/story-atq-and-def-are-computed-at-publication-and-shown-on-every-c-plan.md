@@ -3,7 +3,7 @@ title: 'ATQ and DEF are computed at publication and shown on every card face'
 type: 'feature'
 ticket: '1'
 created: '2026-12-02'
-status: 'built'
+status: done
 baseline_revision: 'bb48c6f22efd835f061f933d32139e9217278637'
 route: 'full'
 route_source: 'auto'

@@ -3,7 +3,7 @@ title: 'The switch task ends what the shooting duel left, once, and reports its 
 type: 'feature'
 ticket: '7'
 created: '2026-12-10'
-status: 'built'
+status: done
 baseline_revision: 'b346f802bbd8d7b3434fede41f9573ffe01732fb'
 route: 'oneshot'
 route_source: 'auto'

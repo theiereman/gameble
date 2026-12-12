@@ -3,7 +3,7 @@ title: 'The lanes view gives each seat its duel and nothing of the other seat''s
 type: 'feature'
 ticket: '1'
 created: '2026-12-10'
-status: 'built'
+status: done
 baseline_revision: '53e3d700e'
 route: 'full'
 route_source: 'auto'

@@ -3,7 +3,7 @@ title: 'A lanes duel is told apart wherever the code asked shooting?, and a remo
 type: 'feature'
 ticket: '10'
 created: '2026-12-10'
-status: 'built'
+status: done
 baseline_revision: 'bb9d01ed52d7e8fce36aa5ba7c9ce4af4dbaf530'
 route: 'full'
 route_source: 'auto'

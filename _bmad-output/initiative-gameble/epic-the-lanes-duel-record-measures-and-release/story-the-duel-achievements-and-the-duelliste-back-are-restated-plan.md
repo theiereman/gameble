@@ -3,7 +3,7 @@ title: 'The duel achievements and the Duelliste back are restated for the lanes 
 type: 'feature'
 ticket: '2'
 created: '2026-12-11'
-status: 'built'
+status: done
 baseline_revision: '8fda0d9d848770840f13b4a4ca465ff8b67b3fd4'
 route: 'oneshot'
 route_source: 'pinned'

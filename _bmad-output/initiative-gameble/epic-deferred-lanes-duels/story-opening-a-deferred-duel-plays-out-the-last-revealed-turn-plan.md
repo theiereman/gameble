@@ -3,7 +3,7 @@ title: 'Opening a deferred duel plays out the last revealed turn'
 type: 'feature'
 ticket: '3'
 created: '2026-12-10'
-status: 'built'
+status: done
 baseline_revision: 'f23c8c8d9'
 route: 'oneshot'
 route_source: 'auto'

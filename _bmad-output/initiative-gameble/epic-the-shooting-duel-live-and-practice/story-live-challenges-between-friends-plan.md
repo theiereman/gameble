@@ -3,7 +3,7 @@ title: 'Live challenges between friends'
 type: 'feature'
 ticket: '5'
 created: '2026-12-02'
-status: 'built'
+status: done
 baseline_revision: '65d5b9f493cea76e5df40c0ea76b63d29597b88a'
 route: 'full'
 route_source: 'auto'

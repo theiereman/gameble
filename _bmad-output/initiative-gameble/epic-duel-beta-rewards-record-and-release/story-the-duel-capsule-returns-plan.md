@@ -3,7 +3,7 @@ title: 'The duel capsule returns'
 type: 'feature'
 ticket: '1'
 created: '2026-12-02'
-status: 'built'
+status: done
 baseline_revision: '333694b0de9f577f0e654a896f3eb17e6fdabc3d'
 route: 'oneshot'
 route_source: 'pinned'

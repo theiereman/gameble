@@ -3,7 +3,7 @@ title: 'Stakes on a challenge, reserved and released'
 type: 'feature'
 ticket: '1'
 created: '2026-12-02'
-status: 'built'
+status: done
 baseline_revision: '7954b3f2bc1f3fb325d6b2b5f7e36e42bb2f7ac5'
 route: 'full'
 route_source: 'pinned'

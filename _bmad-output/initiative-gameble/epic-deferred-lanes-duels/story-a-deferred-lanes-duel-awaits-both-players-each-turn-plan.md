@@ -3,7 +3,7 @@ title: 'A deferred lanes duel awaits both players each turn'
 type: 'feature'
 ticket: '1'
 created: '2026-12-10'
-status: 'built'
+status: done
 baseline_revision: '30e27884b577e3ddaff6bea7e35b4d361aaf6265'
 route: 'oneshot'
 route_source: 'auto'
