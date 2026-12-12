@@ -35,11 +35,28 @@ Approved by the author on 2026-12-09. The per-test inventory (class, real need, 
 
 Write a system test only for what needs a real browser: measured layout or CSS, scrolling, focus across a navigation, Turbo Drive visits and back/forward, view transitions, real pointer drags, the service worker or offline, the clipboard, an ActionCable broadcast reaching an open page, and one smoke journey per major screen. Assert server HTML, redirects, flashes and Turbo Stream responses in a controller test; logic in a vitest test of its lib module; a controller's DOM behaviour in a happy-dom vitest test mounted on a fixture from `test/frontend_fixtures/`. Never hand-edit those fixtures; regenerate them with `HTML_FIXTURES=write bin/rails test <file>`.
 
-## Where it stands (2026-12-10)
+## Where it stands (2026-12-13)
 
-Batches 1 to 5 are done outside the duel and deck screens: 258 system tests are down to 105, 37 of them on the duel and deck screens, which wait for the lanes duel branch.
+Batches 1 to 5 are done, the duel and deck screens included: 258 system tests are down to 88, 18 of them on the duel and deck screens (59 before their conversion).
 
-The 68 others stay above the 64 the plan guessed for all screens. Each needs one of the browser behaviours of the rule below, or is the one journey of its screen:
+### Duels and decks
+
+| File | What keeps it in the browser |
+| --- | --- |
+| `live_duel` (1) | The challenge dialog pushed over the friend's screen and both boards opening from the broadcast; the resume link shown on a phone and a desktop |
+| `lanes_duel` (3) | Desktop layout and text size, real drags with a turn laid out by keyboard and pushed to both seats, focus under real keys, the result and rematch in both seats |
+| `lanes_phone_duel` (4) | Fit, target size and text size on phones, the sideways and undersized layouts, a card taken back by a real drag |
+| `lanes_practice_duel` (2) | A duel by the keyboard alone, and a Turbo visit ending it where a reload does not |
+| `lanes_deferred_duel` (1) | No scrolling on a small phone, the unseen turn played once across visits |
+| `duel_counters` (1) | The badge, the bell and the capsule counter moved by broadcasts |
+| `duel_tutorial` (1) | The dialog's focus, the video loading and no horizontal overflow |
+| `duel_record` (1) | The last duels laid out under the record on a phone and a desktop |
+| `duels` (2) | The journey from the DUELS tab through building and deleting a deck; the trades sub-tabs, their focus across a visit and their absence on a desktop |
+| `deck_editor` (2) | Real pointer drags; the warning before a Turbo visit leaves unsaved changes |
+
+### Other screens
+
+The 70 outside them stay above the 64 the plan guessed for all screens. Each needs one of the browser behaviours of the rule below, or is the one journey of its screen:
 
 | What keeps it in the browser | Files |
 | --- | --- |
