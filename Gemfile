@@ -30,7 +30,7 @@ gem "kamal", require: false
 gem "thruster", require: false
 
 # Use Active Storage variants [https://guides.rubyonrails.org/active_storage_overview.html#transforming-images]
-gem "image_processing", "~> 2.2"
+gem "image_processing", "~> 2.3"
 # image_processing 2 no longer pulls its image library in; the card filter uses libvips
 gem "ruby-vips", "~> 2.2", require: false
 
@@ -51,7 +51,7 @@ gem "strong_migrations", "~> 2.8.0"
 gem "dry-operation", "~> 1.2.0"
 
 # Publish domain events inside the operation's transaction [https://railseventstore.org]
-gem "rails_event_store", "~> 3.2.0"
+gem "rails_event_store", "~> 3.3.0"
 
 # Build the shared view parts as tested components [https://viewcomponent.org]
 gem "view_component", "~> 4.25.0"
@@ -60,14 +60,14 @@ gem "view_component", "~> 4.25.0"
 gem "http_accept_language", "~> 2.1.1"
 
 # Page long lists, such as the library's shelves (Consistency Conventions: Pagination) [https://github.com/ddnexus/pagy]
-gem "pagy", "~> 43.8.8"
+gem "pagy", "~> 43.8.9"
 
 # Sign in with Steam over OpenID 2.0, POST-only and CSRF-protected [https://github.com/omniauth/omniauth]
 gem "omniauth", "~> 2.4.1"
 gem "omniauth-openid", "~> 2.0.2"
 gem "omniauth-rails_csrf_protection", "~> 2.0.1"
 # ruby-openid needs REXML, which Ruby 4 no longer bundles
-gem "rexml", "~> 3.4.4"
+gem "rexml", "~> 3.4.6"
 # ruby-openid calls CGI.parse when it checks return_to; Ruby 4 keeps only cgi/escape
 gem "cgi", "~> 0.5.2"
 
@@ -88,7 +88,7 @@ gem "faraday", "~> 2.15.1"
 gem "faraday-retry", "~> 2.4.0"
 
 # Translate and condense release notes in the back office [https://github.com/anthropics/anthropic-sdk-ruby]
-gem "anthropic", "~> 2.15.0"
+gem "anthropic", "~> 2.19.0"
 
 # Read the initiative's epics from its TOML ticket file to create the roadmap milestones [https://github.com/fbernier/tomlrb]
 gem "tomlrb", "~> 3.0.0"
@@ -131,4 +131,4 @@ group :test do
   gem "selenium-webdriver"
 end
 
-gem "jwt", "~> 3.3"
+gem "jwt", "~> 3.4"
