@@ -1,10 +1,8 @@
 require "test_helper"
-require "support/singleton_stub"
 
 # The ten duel achievements read finished duels since the beta; practice and version-1 duels count for none.
 class Game::DuelAchievementsTest < ActiveSupport::TestCase
   include ActiveJob::TestHelper
-  include SingletonStub
 
   setup do
     @lea = accounts_players(:player)
@@ -14,8 +12,6 @@ class Game::DuelAchievementsTest < ActiveSupport::TestCase
   end
 
   def progress(metric, player = @lea) = Game::AchievementProgress.call(player, [ metric ]).fetch(metric)
-
-  def offering_the_duel_achievements(&) = stub_singleton(Game::Achievements, :offered, -> { Game::Achievements::CATALOGUE }, &)
 
   def cards(card_season_ids) = Array.new(8) { { card_season_id: card_season_ids[it % card_season_ids.size], attack: 3, defence: 2 } }
 
@@ -53,7 +49,7 @@ class Game::DuelAchievementsTest < ActiveSupport::TestCase
     %i[humble_deck_duel_wins untouched_duel_wins one_point_duel_wins].map { progress(it, player) }
   end
 
-  test "the catalogue lists the ten duel achievements with their thresholds, none of them offered yet" do
+  test "the catalogue lists the ten duel achievements with their thresholds, all of them offered" do
     expected = [
       [ :first_dispute_settled_amicably, :duels_finished, 1 ], [ :competitive_advantage_observed, :duels_won, 1 ],
       [ :dominant_position, :duels_won, 10 ], [ :abuse_of_dominant_position, :duels_won, 50 ], [ :de_facto_monopoly, :duels_won, 100 ],
@@ -64,7 +60,7 @@ class Game::DuelAchievementsTest < ActiveSupport::TestCase
 
     assert_equal expected, Game::Achievements::CATALOGUE.last(10).map { [ it.key, it.metric, it.threshold ] }
     assert expected.all? { Game::AchievementProgress::METRICS.include?(it[1]) }
-    assert_equal Game::Achievements::CATALOGUE - Game::Achievements::DUELS, Game::Achievements.offered
+    assert_equal Game::Achievements::CATALOGUE, Game::Achievements.offered
     assert_equal expected.map(&:first), Game::Achievements::DUELS.map(&:key)
   end
 
@@ -171,28 +167,23 @@ class Game::DuelAchievementsTest < ActiveSupport::TestCase
     end
   end
 
-  test "the ten are earned from duels once offered, and none while withheld" do
+  test "the ten are earned from duels" do
     friends = Array.new(5) { Accounts::Player.create!(steam_id: "7656119796045#{(9000 + it)}") }
     100.times { lanes_duel(opponent: friends[it % 5], scores: [ 5, 4 ], cards_out: [ 0, 2 ], recipe: %w[stars cults balanced][it % 3]) }
 
     Game::GrantAchievementsJob.grant(@lea)
-    assert_empty unlocked(@lea) & duel_keys
 
-    offering_the_duel_achievements { Game::GrantAchievementsJob.grant(@lea) }
     assert_equal duel_keys.sort, (unlocked(@lea) & duel_keys).sort
   end
 
-  test "the backfill grants what shooting wins hold without a toast, and 50 wins show the Duelliste back" do
+  test "the backfill grants what shooting wins hold without a toast, and 50 wins show the Duelliste back unlocked" do
     50.times { shooting_duel }
-    assert_not_includes Game::CardBackShelf.call(@lea).map(&:key), "duelliste"
 
-    offering_the_duel_achievements do
-      Game::BackfillAchievementsJob.perform_now
+    Game::BackfillAchievementsJob.perform_now
 
-      assert_includes unlocked(@lea), "abuse_of_dominant_position"
-      assert_empty Game::AchievementUnlock.unclaimed.where(player_id: @lea.id)
-      assert_includes Game::CardBackShelf.call(@lea).map(&:key), "duelliste"
-    end
+    assert_includes unlocked(@lea), "abuse_of_dominant_position"
+    assert_empty Game::AchievementUnlock.unclaimed.where(player_id: @lea.id)
+    assert_includes Game::CardBackShelf.call(@lea).map(&:key), "duelliste"
     assert_equal [ :achievement, "abuse_of_dominant_position" ], Game::CardBackCatalog.find("duelliste").unlock.to_h.values_at(:kind, :target)
   end
 

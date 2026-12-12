@@ -26,7 +26,7 @@ class CardBacksControllerTest < ActionDispatch::IntegrationTest
 
   test "the page groups the backs, names the active one in the strip and offers the unlocked ones as forms" do
     sign_in(@player)
-    shelved = Game::CardBackCatalog::KEYS.size - 1
+    shelved = Game::CardBackCatalog::KEYS.size
 
     get me_path(locale: :fr)
 

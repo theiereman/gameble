@@ -28,13 +28,13 @@ class Game::RebuildFortuneTest < ActiveSupport::TestCase
   test "rebuilding twice leaves the same rows, and drops rows no opened pack backs" do
     create_pack(@player, opened_at: Time.utc(2026, 10, 7, 12))
     Game::RebuildFortune.new.call(player: @player).value!
-    rows = Game::Fortune.where(player_id: @player.id).pluck(:week_start, :regular_packs)
+    rows = Game::Fortune.where(player_id: @player.id).order(:week_start).pluck(:week_start, :regular_packs)
 
     Game::Fortune.insert_all!([ { player_id: @player.id, week_start: Date.new(2026, 1, 5), regular_packs: 9, actual_points: 0, expected_points: 0,
       variance: 0, created_at: Time.current, updated_at: Time.current } ], record_timestamps: false)
     Game::RebuildFortune.new.call(player: @player).value!
 
-    assert_equal rows, Game::Fortune.where(player_id: @player.id).pluck(:week_start, :regular_packs)
+    assert_equal rows, Game::Fortune.where(player_id: @player.id).order(:week_start).pluck(:week_start, :regular_packs)
   end
 
   test "a player with no opened pack ends with no row" do

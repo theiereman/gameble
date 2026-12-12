@@ -99,7 +99,7 @@ module Game
 
     BY_KEY = CATALOGUE.index_by { it.key.to_s }.freeze
 
-    OFFERED = ALWAYS_OFFERED
+    OFFERED = CATALOGUE
 
     def self.find(key)
       BY_KEY[key.to_s]
