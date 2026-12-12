@@ -2,6 +2,7 @@ require "test_helper"
 require_relative "../support/steam_sign_in"
 require_relative "../support/counting_rate_limit"
 require_relative "../support/decks"
+require_relative "../../app/domains/game/test/support/friendships"
 
 # The deck editor's addresses: the editor of a deck by its token or of a new deck, the collection page by page, the save
 # of the name and the eight places at once with its refusals, the deletion, the owner alone let in, and sixty saves a minute.
@@ -9,6 +10,7 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
   include SteamSignIn
   include CountingRateLimit
   include Decks
+  include Friendships
 
   FRAME = { "Turbo-Frame" => "collection-results" }.freeze
 
@@ -29,6 +31,84 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
   def save_deck(name: "Deck", cards: [])
     deck = create_deck(name:)
     Game::SaveDeck.new.call(player: @player, token: deck.token, name:, places: cards + [ nil ] * (Game::DeckLimits.places - cards.size)).value!
+  end
+
+  def editor_cards = ranked_cards(@player, 10, titles: Array.new(10) { format("Game %02d", it + 1) })
+
+  test "the editor of a deck of eight ready cards is the markup the script is mounted on" do
+    cards = editor_cards
+    give_duel_values(cards.last, attack: 10, defence: 5)
+    twin = second_editions([ cards.second ]).sole
+    hold(@player, twin)
+    rank([ twin ])
+    deck = save_deck(name: "Vieux", cards: cards.first(8))
+    sign_in(@player)
+
+    get deck_path(locale: :en, token: deck.token)
+
+    assert_select ".deck-formation__credits", "Cost 72 / 85"
+    assert_html_fixture "deck_editor", "#deck-editor"
+  end
+
+  test "a deck over the budget opens with its excess left to the script, and saves once back within it" do
+    cards = editor_cards
+    deck = save_deck(name: "Vieux", cards: cards.first(8))
+    give_duel_values(cards.first(7), attack: 8, defence: 3)
+    give_duel_values(cards[7], attack: 10, defence: 3)
+    give_duel_values(cards.last(2), attack: 2, defence: 1)
+    sign_in(@player)
+
+    get deck_path(locale: :en, token: deck.token)
+
+    assert_select "[data-deck-editor-target=over][hidden]"
+    get decks_path(locale: :en)
+    assert_select ".deck-row__note--over", "Over budget · 98 / 85"
+    assert_select ".deck-row__excess", "13 points to remove"
+    assert_select ".deck-row__cost", 0
+
+    patch deck_path(locale: :en, token: deck.token), params: { name: "Vieux", places: places(cards[9], *cards[1..6], cards[8]) }
+    follow_redirect!
+    get decks_path(locale: :en)
+
+    assert_select ".deck-row__cost", "78 / 85 credits"
+    assert_select ".deck-row__note--over", 0
+  end
+
+  test "a trade that takes a deck's last copy of a game leaves it a card short, unless another edition is held" do
+    cards = editor_cards
+    short = save_deck(name: "Short", cards: cards.first(8))
+    other = second_editions([ cards.second ]).sole
+    rank([ other ])
+    hold(@player, other)
+    friend = accounts_players(:moderator)
+    make_friends(@player, friend)
+    offer = ranked_cards(friend, 1).sole
+    trade = Game::ProposeTrade.new.call(player: friend, recipient: @player, offer: { offer => 1 }, request: { cards.first => 1, cards.second => 1 }).value!
+    Game::AcceptTrade.new.call(player: @player, trade_id: trade.id, revision: trade.revision).value!
+    sign_in(@player)
+
+    get deck_path(locale: :en, token: short.token)
+
+    assert_select ".deck-places__place[data-filled]", 7
+    assert_select ".deck-place[data-ref=?]", ref_of(cards.first), 0
+  end
+
+  test "a save of a game deck takes its tag away from the list" do
+    ranked_cards(@player, 9)
+    Game::CreateGameDecks.new.call(player: @player).value!
+    deck = Game::Deck.where(player_id: @player.id).order(:id).first
+    sign_in(@player)
+    get deck_path(locale: :fr, token: deck.token)
+    fielded = css_select("form.deck-save input[name='places[]']").map { it["value"].to_s }.compact_blank
+
+    patch deck_path(locale: :fr, token: deck.token),
+      params: { name: deck.name, places: fielded.drop(1) + [ "" ] * (Game::DeckLimits.places - fielded.size + 1) }
+    follow_redirect!
+    get decks_path(locale: :fr)
+
+    assert_select ".deck-row", 3
+    assert_select ".deck-row__note", { text: "Créé par le jeu", count: 2 }
+    assert_not_nil deck.reload.edited_at
   end
 
   test "a visitor is sent to sign in, and refused a save" do

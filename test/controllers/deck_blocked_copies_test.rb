@@ -61,6 +61,21 @@ class DeckBlockedCopiesTest < ActionDispatch::IntegrationTest
     assert_select "dialog[id^=deck-removal], .deck-holding button", false
   end
 
+  test "the owner's picker warns of the hole a deck would be left with, unless another edition of the game is held" do
+    cards = ranked_cards(@player, 8)
+    cards.each { put_in(@deck ||= deck(@player, "Vieux briscards"), it) }
+    other = second_editions([ cards.second ]).sole
+    rank([ other ])
+    hold(@player, other)
+    sign_in(@player)
+
+    get new_trade_path(locale: :fr, friend: @friend.token)
+
+    hole = I18n.t("decks.holding.hole", locale: :fr, decks: "Vieux briscards")
+    assert_includes picker_card(:own, key_of(cards.first))[:decks], hole
+    assert_equal names("Vieux briscards"), picker_card(:own, key_of(cards.second))[:decks]
+  end
+
   test "on a trade the friend proposed, the player's counter board names the decks of their decked card" do
     card = ranked_cards(@player, 1, quantity: 2, titles: [ "Portal" ]).sole
     put_in(deck(@player, "Vieux briscards"), card)
