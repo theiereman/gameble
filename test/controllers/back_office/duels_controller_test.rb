@@ -80,6 +80,8 @@ module BackOffice
       assert_empty written
       assert_select "[style]", false
       assert_select "#duel-version option[selected]", text: current_version.to_s
+      assert_select "form[action=?][method=get] select#duel-version[name=version] option[value='2']", back_office_duels_path(locale: :en)
+      assert_select "[data-duel-styles=size] [data-duel-style='8'] [data-duel-figure=duels]"
       shared = %w[finished draws mean_score mean_gap empty_turns absence_losses]
       assert_equal [ "4", "25%", "10.0", "5.0", "20%", "25%", "25%" ], figures("live", [ *shared, "staked" ])
       assert_equal [ "2", "0%", "5.0", "6.0", "0%", "0%", "50%" ], figures("practice", [ *shared, "bot_wins" ])

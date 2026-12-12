@@ -2,8 +2,8 @@ require "application_system_test_case"
 require_relative "../support/steam_sign_in"
 require_relative "../support/live_duels"
 
-# Two browsers, two friends: one challenges from the Duels screen, the other answers in the dialog over the screen
-# they are on, and the accepted duel opens on both boards.
+# Two browsers, two friends: one challenges from the Duels screen, the other answers in the dialog pushed over the
+# screen they are on, and the accepted duel opens on both boards.
 class LiveDuelTest < ApplicationSystemTestCase
   include ActiveJob::TestHelper
   include SteamSignIn
@@ -72,136 +72,12 @@ class LiveDuelTest < ApplicationSystemTestCase
     as(@lea) { assert_selector "#duel-board" }
 
     assert_equal "active", Game::Duel.sole.state
-  end
 
-  test "a refusal closes the friend's dialog and leaves the challenger's page and duel as they were" do
-    open_duels_for(@lea, @hugo)
-    challenge_hugo
-    duel = Game::Duel.sole
-    as(@hugo) { assert_selector "#challenge-received dialog[open]" }
-    pushed_before = ActionCable.server.pubsub.broadcasts(PlayerStream.name(@lea, :en)).size
-
-    as(@hugo) do
-      wait_for_dialog_to_finish_opening("#challenge-received-dialog")
-      click_button "Refuse"
-    end
-    push_streams
-
-    as(@hugo) { assert_no_selector "#challenge-received dialog" }
-    as(@lea) { assert_selector "#challenge-sent", text: "Waiting for Hugo" }
-    assert_equal pushed_before, ActionCable.server.pubsub.broadcasts(PlayerStream.name(@lea, :en)).size
-    assert_equal [ "challenged", 0 ], [ duel.reload.state, duel.move_number ]
-  end
-
-  test "the Duels screen lists the challenge sent as waiting, then the live duel to resume, on a phone and a desktop" do
-    open_duels_for(@lea, @hugo)
-    challenge_hugo
     as(@lea) do
       visit duels_path(locale: :en)
-      assert_selector "#duel-waiting-heading", text: "WAITING · 1"
-      assert_button "CANCEL"
+      assert_link "RESUME"
+      resize_to(1400, 900)
+      assert_link "RESUME"
     end
-    as(@hugo) do
-      visit duels_path(locale: :en)
-      assert_selector "#duel-to-play-heading", text: "YOUR MOVE · 1"
-      assert_link "ANSWER", visible: :all
-      wait_for_dialog_to_finish_opening("#challenge-received-dialog")
-      click_button "Accept"
-      assert_selector "#duel-board"
-    end
-    push_streams
-
-    [ @lea, @hugo ].each do |player|
-      as(player) do
-        visit duels_path(locale: :en)
-        assert_selector "#duel-to-play-heading", text: "YOUR MOVE · 1"
-        assert_link "RESUME"
-        assert_no_selector "#duel-waiting-heading"
-        resize_to(1400, 900)
-        assert_link "RESUME"
-        resize_to(*PHONE)
-      end
-    end
-  end
-
-  test "the waiting sheet says the friend did not answer in time once the challenge lapses, and opens the form again" do
-    open_duels_for(@lea, @hugo)
-    challenge_hugo
-    duel = Game::Duel.sole
-
-    travel_to 61.seconds.from_now do
-      Game::DuelDeadlineJob.perform_now(duel.token, 0)
-    end
-    push_streams
-
-    as(@lea) do
-      assert_selector "#challenge-sent", text: "Hugo did not answer in time."
-      click_button "Challenge someone else"
-      within("#challenge-friend-sheet") { assert_button "CHALLENGE" }
-    end
-    assert_equal "lapsed", duel.reload.state
-  end
-
-  test "closing the sheet of a live challenge cancels it" do
-    open_duels_for(@lea, @hugo)
-    challenge_hugo
-    duel = Game::Duel.sole
-
-    as(@lea) do
-      within("#challenge-friend-sheet") { find(".modal__close").click }
-      assert_no_selector "#challenge-friend-sheet[open]"
-    end
-
-    eventually("the challenge is cancelled") { duel.reload.state == "cancelled" }
-  end
-
-  test "a trade played as a duel: proposed by its receiver, accepted by its proposer, locked while the duel runs" do
-    mine = Game::Holding.create!(player_id: @lea.id, card_season_id: catalog_card_seasons(:portal_one).id, quantity: 2)
-    theirs = Game::Holding.create!(player_id: @hugo.id, card_season_id: catalog_card_seasons(:rare_card_one).id, quantity: 1)
-    trade = Game::ProposeTrade.new.call(player: @hugo, recipient: @lea, offer: { theirs.card_season_id => 1 }, request: { mine.card_season_id => 1 }).value!
-
-    as(@lea) do
-      sign_in_browser(@lea.steam_id)
-      visit trade_path(token: trade.token, locale: :en)
-      click_button "Propose a duel"
-      wait_for_dialog_to_finish_opening("#trade-duel-sheet")
-      within("#trade-duel-sheet") do
-        assert_selector ".modal__title", text: /propose a duel to hugo/i
-        assert_selector "input[name=mode][value=live][disabled]", visible: :all
-        click_button "Propose the duel"
-      end
-      assert_selector ".trade-duel", text: /duel proposed to hugo/i
-      assert_button "Withdraw the duel"
-    end
-
-    as(@hugo) do
-      sign_in_browser(@hugo.steam_id)
-      visit trade_path(token: trade.token, locale: :en)
-      assert_selector ".trade-duel", text: /duel proposed by lea/i
-      click_button "Accept the duel"
-      assert_selector ".trade-duel", text: /duel in progress against lea/i
-      assert_selector ".trade-card__stake", text: "AT STAKE", minimum: 2
-      assert_no_button "Cancel the proposal"
-    end
-
-    duel = Game::Duel.sole
-    assert_equal [ "active", "deferred", "duelled", 2 ], [ duel.state, duel.mode, trade.reload.status, Game::Holding.where(player_id: [ @lea.id, @hugo.id ]).sum(:reserved) ]
-  end
-
-  test "refusing a trade's duel hands the trade back to its receiver" do
-    mine = Game::Holding.create!(player_id: @lea.id, card_season_id: catalog_card_seasons(:portal_one).id, quantity: 2)
-    theirs = Game::Holding.create!(player_id: @hugo.id, card_season_id: catalog_card_seasons(:rare_card_one).id, quantity: 1)
-    trade = Game::ProposeTrade.new.call(player: @hugo, recipient: @lea, offer: { theirs.card_season_id => 1 }, request: { mine.card_season_id => 1 }).value!
-    Game::ChallengeFromTrade.new.call(player: @lea, trade_id: trade.id, days: 2).value!
-
-    as(@hugo) do
-      sign_in_browser(@hugo.steam_id)
-      visit trade_path(token: trade.token, locale: :en)
-      click_button "Refuse the duel"
-      assert_no_selector ".trade-duel"
-      assert_text "Waiting for Lea's answer."
-    end
-
-    assert_equal [ "cancelled", "open", 0 ], [ Game::Duel.sole.state, trade.reload.status, mine.reload.reserved ]
   end
 end

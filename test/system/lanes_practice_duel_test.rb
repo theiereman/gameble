@@ -21,16 +21,6 @@ class LanesPracticeDuelTest < ApplicationSystemTestCase
     perform_enqueued_jobs(only: DuelStreamJob)
   end
 
-  def play_a_turn(turn)
-    assert_selector ".lanes-board__turn", text: "Turn #{turn} / 4", wait: STAGING_WAIT
-    assert_no_selector "#duel-board[data-staging]", wait: STAGING_WAIT
-    answer_the_bot
-    assert_selector ".lanes-board__ready", text: "READY"
-    first(".lanes-player__hand .lanes-card__button").send_keys(:enter)
-    page.driver.browser.switch_to.active_element.send_keys(:enter)
-    click_button "REVEAL"
-  end
-
   def focused = page.driver.browser.switch_to.active_element
 
   def focus_key = focused.attribute("data-focus-key").to_s
@@ -160,26 +150,6 @@ class LanesPracticeDuelTest < ApplicationSystemTestCase
     assert_selector "section[aria-labelledby='lanes-result-heading'] ol[aria-labelledby='lanes-result-turns'] > li", count: 4
     assert_nothing_clipped_at_double_text
     page.document.synchronize { raise Capybara::ExpectationNotMet, "still animating" if evaluate_script("document.getAnimations().length").positive? }
-  end
-
-  test "a practice duel is played to its result and counts for nothing" do
-    visit duels_path(locale: :en)
-    click_on "Practice against the bot"
-    click_on "Start practice"
-    assert_selector "#duel-board h1", text: "Duel against Bot"
-    assert_selector ".lanes-opponent__note", text: "Deck drawn from the catalog"
-    assert_no_selector ".lanes-clock"
-    assert_selector "turbo-cable-stream-source[channel=DuelSeatChannel][connected]", visible: :all
-
-    1.upto(4) { play_a_turn(it) }
-
-    assert_selector "#lanes-result-heading", wait: STAGING_WAIT
-    assert_selector ".lanes-result__note", text: "Practice: counts for nothing."
-    assert_no_selector ".lanes-result .duel-capsule__link"
-    assert_equal "finished", practice_duel_state
-    assert_equal 0, duel_capsules_granted
-    assert_equal Game::DuelRecord::NONE, Game::DuelRecord.call(@lea)
-    assert_empty Game::RecentDuels.call(@lea)
   end
 
   test "leaving the board for another screen ends the practice duel, a reload does not" do

@@ -63,6 +63,7 @@ class FeedbacksControllerTest < ActionDispatch::IntegrationTest
 
     assert_select ".beta-banner .beta-tag", "BETA"
     assert_select ".beta-banner", text: /may contain bugs and balance problems/
+    assert_select ".beta-banner__warning", text: /Your games are analysed to balance the rules\./
     assert_select ".beta-banner a[href=?]", "/en/feedback/new?feature=duels", text: "Send feedback"
   end
 

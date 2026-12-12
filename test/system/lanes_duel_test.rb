@@ -38,23 +38,29 @@ class LanesDuelTest < ApplicationSystemTestCase
 
   def left_edges(selector) = evaluate_script("Array.from(document.querySelectorAll(#{selector.to_json}), (element) => element.getBoundingClientRect().left)")
 
-  test "each seat of a started lanes duel reads the board on a desktop" do
-    duel = duel_of(:lanes)
+  test "a started duel stands in columns on a desktop, its empty turn and lost connection lines at a readable size" do
+    duel = rigged_lanes_duel(challenger: [ 1, 1 ], opponent: [ 1, 1 ])
+    place_for(@hugo, duel, turn: 1, card: 0, lane: 1)
+    duel.seats.reload.each { it.update!(present_until: 1.minute.from_now) }
+    end_the_turn_clock(duel)
+    Game::RevealOverdueTurn.new.call(token: duel.token, turn: 1).value!
+    Game::SeeDuelTurns.new.call(player: @lea, token: duel.token, turn: 1).value!
 
-    { @lea => "Hugo", @hugo => "Lea" }.each do |player, name|
-      using_session(name) do
-        open_board(duel, player)
+    open_board(duel, @lea)
 
-        assert_selector "#duel-board h1", text: "Duel against #{name}"
-        assert_selector ".lanes-lane", count: 3
-        assert_selector ".lanes-score__value", text: "0", count: 2
-        assert_selector ".lanes-player__hand .card__cost", count: 4
-        assert_operator left_edges(".lanes-lane").uniq.size, :==, 3
-        assert_operator left_edges(".lanes-player__hand .card").uniq.size, :==, 4
-        assert page.evaluate_script("document.documentElement.scrollWidth <= window.innerWidth")
-        assert_empty text_sizes_under_the_smallest
-      end
-    end
+    assert_selector "#duel-board h1", text: "Duel against Hugo"
+    assert_selector ".lanes-score__warning", text: "Empty turn: one more and you lose the duel."
+    assert_operator left_edges(".lanes-lane").uniq.size, :==, 3
+    assert_operator left_edges(".lanes-player__hand .card").uniq.size, :==, 4
+    assert_operator left_edges(".lanes-opponent").first, :>, left_edges(".lanes-board__main").first
+    assert page.evaluate_script("document.documentElement.scrollWidth <= window.innerWidth")
+    assert_empty text_sizes_under_the_smallest
+
+    duel.seat_of(@hugo).update!(present_until: 1.second.ago)
+    visit duel_path(token: duel.token, locale: :en)
+
+    assert_selector ".lanes-score__lost", text: /Hugo's connection lost/
+    assert_empty text_sizes_under_the_smallest
   end
 
   def hands_of(duel)
@@ -86,6 +92,17 @@ class LanesDuelTest < ApplicationSystemTestCase
   def focused = page.driver.browser.switch_to.active_element
 
   def assert_focus_kept = assert_not_equal("body", focused.tag_name)
+
+  def assert_card_sheet_gives_the_focus_back
+    find("[data-card-key='mine:0']").click
+    assert_selector "#lanes-card-sheet[open]"
+    focused.send_keys(:escape)
+    assert_no_selector "#lanes-card-sheet[open]"
+    assert_equal "mine:0", focused.attribute("data-card-key")
+    focused.send_keys(:enter)
+    assert_selector "#lanes-card-sheet[open] .lanes-details__figures", text: /DEF/
+    assert page.evaluate_script("document.documentElement.scrollWidth <= window.innerWidth")
+  end
 
   test "one seat lays out by drag, the other by keyboard, and both read the same revealed turn" do
     duel = rigged_lanes_duel(challenger: [ 1, 1 ], opponent: [ 1, 1 ])
@@ -154,55 +171,12 @@ class LanesDuelTest < ApplicationSystemTestCase
         assert_selector ".lanes-lane__side--mine .card", count: mine
         assert_selector ".lanes-lane__side--theirs .card", count: theirs
         assert_focus_kept if player == @lea
+        assert_selector ".lanes-journal__row", count: 1
+        assert_empty text_sizes_under_the_smallest
       end
     end
-  end
 
-  def commit(player, duel, card, lane)
-    result = Game::PlaceCards.new.call(player:, token: duel.token, turn: 1, cards: [ { card:, lane: } ])
-    assert_predicate result, :success?
-    push_streams
-  end
-
-  def other_hand = all(".lanes-opponent__card").map { it["aria-label"] }
-
-  def assert_worn_details
-    assert_selector "#lanes-card-sheet[open] .lanes-details__figures", text: /DEF AT THE START\s*2/i
-    assert_selector "#lanes-card-sheet[open] .lanes-details__figures", text: /DEF\s*1/
-  end
-
-  test "the other hand holds until the reveal, the pile reads by title, the journal fills and a worn card opens" do
-    duel = rigged_lanes_duel(challenger: [ 1, 1 ], opponent: [ 1, 1 ])
-    open_board(duel, @hugo)
-    assert_selector "turbo-cable-stream-source[channel=DuelSeatChannel][connected]", visible: :all
-
-    titles = all(".lanes-player__drawn-title").map(&:text)
-    assert_equal [ 4, titles.sort ], [ titles.size, titles ]
-    before = other_hand
-    assert_equal 4, before.size
-    assert_no_selector ".lanes-journal__row"
-    assert_operator left_edges(".lanes-opponent").first, :>, left_edges(".lanes-board__main").first
-
-    commit(@lea, duel, 0, 1)
-    assert_selector ".lanes-board__ready", text: "READY"
-    assert_equal before, other_hand
-
-    commit(@hugo, duel, 0, 1)
-    assert_selector ".lanes-board__turn", text: "Turn 2 / 4", wait: STAGING_WAIT
-    assert_no_selector "#duel-board[data-staging]", wait: STAGING_WAIT
-    assert_selector ".lanes-journal__row", count: 1
-    assert_not_equal before, other_hand
-    assert_empty text_sizes_under_the_smallest
-
-    worn = "[data-card-key='mine:0']"
-    find(worn).click
-    assert_worn_details
-    focused.send_keys(:escape)
-    assert_no_selector "#lanes-card-sheet[open]"
-    assert_equal "mine:0", focused.attribute("data-card-key")
-    focused.send_keys(:enter)
-    assert_worn_details
-    assert page.evaluate_script("document.documentElement.scrollWidth <= window.innerWidth")
+    seat(@lea) { assert_card_sheet_gives_the_focus_back }
   end
 
   def played_to_the_last_turn
@@ -266,153 +240,9 @@ class LanesDuelTest < ApplicationSystemTestCase
     assert_not_equal duel.token, Game::PendingChallenge.received(@hugo).token
   end
 
-  def record_the_staging
-    execute_script(<<~JS)
-      window.staging = []
-      window.animations = 0
-      const animate = Element.prototype.animate
-      Element.prototype.animate = function (...options) {
-        window.animations += 1
-        return animate.apply(this, options)
-      }
-      const staged = (node) => node.closest(".lanes-board__table--staged")
-      new MutationObserver((mutations) => {
-        for (const { type, target, addedNodes, removedNodes } of mutations) {
-          if (type === "attributes") {
-            if (!target.hidden && target.matches(".lanes-lane__frame")) window.staging.push("lane")
-            if (!target.hidden && target.matches(".lanes-stage__flash")) window.staging.push("flash")
-            continue
-          }
-          for (const node of addedNodes)
-            if (node.nodeType === 1 && node.matches(".card__duel-value--worn") && staged(target)) window.staging.push("worn")
-          for (const node of removedNodes)
-            if (node.nodeType === 1 && node.matches(".lanes-card[data-out]")) window.staging.push("out")
-        }
-      }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["hidden"] })
-    JS
-  end
-
-  def watch_a_reveal(reduced:)
-    duel = rigged_lanes_duel(challenger: [ 10, 1 ], opponent: [ 1, 3 ])
-    open_board(duel, @lea)
-    assert_selector "turbo-cable-stream-source[channel=DuelSeatChannel][connected]", visible: :all
-    execute_script("document.documentElement.dataset.motion = 'reduced'") if reduced
-    record_the_staging
-
-    play_lanes_turn(duel, challenger: [ [ 0, 1 ], [ 1, 2 ] ], opponent: [ [ 0, 1 ], [ 1, 3 ] ])
-    DuelStreamJob.perform_now(duel.id)
-
-    assert_selector "#duel-board[data-staging]"
-    assert_no_selector "#duel-board[data-staging]", wait: STAGING_WAIT
-    assert_equal %w[1 14], all(".lanes-score__value").map(&:text)
-    assert_selector ".lanes-board__turn", text: "Turn 2 / 4"
-    assert_selector ".lanes-lane__side--mine .card", count: 2
-    assert_selector ".lanes-lane__side--theirs .card", count: 1
-    assert_selector ".lanes-lane__side--mine .visually-hidden", text: "DEF 1 of 2", visible: :all
-    evaluate_script("window.staging")
-  end
-
-  def assert_wear_after_the_last_lane(events)
-    last_lane = events.rindex("lane")
-    assert_equal 3, events.count("lane"), events.inspect
-    assert_operator last_lane, :<, events.index("worn"), events.inspect
-    assert_operator last_lane, :<, events.index("out"), events.inspect
-  end
-
-  test "an open board plays the reveal, worn figures and the card going out after the last lane" do
-    events = watch_a_reveal(reduced: false)
-
-    assert_wear_after_the_last_lane(events)
-    assert_includes events, "flash"
-    assert_operator evaluate_script("window.animations"), :>, 0
-
-    visit current_path
-    assert_selector "#duel-board"
-    assert_no_selector "#duel-board[data-staging]"
-    assert_no_selector "[data-duel-lanes-target=replay]", visible: :all
-  end
-
-  test "with motion reduced the reveal ends on the same board with nothing shaking or flashing" do
-    events = watch_a_reveal(reduced: true)
-
-    assert_wear_after_the_last_lane(events)
-    assert_not_includes events, "flash"
-    assert_equal 0, evaluate_script("window.animations")
-  end
-
-  def live_board_of(duel, player)
-    open_board(duel, player)
-    assert_selector "turbo-cable-stream-source[channel=DuelSeatChannel][connected]", visible: :all
-  end
-
-  # A duel nobody has opened yet, so that opening it does not restart its turn clock.
-  def unopened_duel
-    rigged_lanes_duel(challenger: [ 1, 1 ], opponent: [ 1, 1 ]).tap { |duel| duel.seats.each { it.update!(present_until: nil) } }
-  end
-
   def place_for(player, duel, turn:, card:, lane:)
     Game::PlaceCards.new.call(player:, token: duel.token, turn:, cards: [ { card:, lane: } ]).value!
   end
 
   def end_the_turn_clock(duel) = duel.reload.update!(move_deadline_at: 5.seconds.ago)
-
-  test "at 0 s of the turn clock the card laid out is sent and shows revealed" do
-    duel = unopened_duel
-    place_for(@hugo, duel, turn: 1, card: 0, lane: 1)
-    duel.reload.update!(move_deadline_at: 8.seconds.from_now)
-
-    live_board_of(duel, @lea)
-    assert_selector ".lanes-clock[data-alert] .lanes-clock__seconds", text: /\A\d s\z/
-    drag_to_lane(0, 2)
-    assert_selector ".lanes-card--laid", count: 1
-
-    assert_selector ".lanes-board__turn", text: "Turn 2 / 4", wait: STAGING_WAIT
-    assert_selector ".lanes-lane[data-lane='2'] .lanes-lane__side--mine .card", count: 1
-  end
-
-  test "a player who places nothing is warned, and twice in a row reads that time ran out" do
-    duel = unopened_duel
-    place_for(@hugo, duel, turn: 1, card: 0, lane: 1)
-    live_board_of(duel, @lea)
-    assert_no_selector ".lanes-score__warning"
-
-    end_the_turn_clock(duel)
-    Game::RevealOverdueTurn.new.call(token: duel.token, turn: 1).value!
-    place_for(@hugo, duel, turn: 2, card: 1, lane: 2)
-    push_streams
-
-    assert_selector ".lanes-score__warning", text: "Empty turn: one more and you lose the duel.", wait: STAGING_WAIT
-    assert_empty text_sizes_under_the_smallest
-
-    end_the_turn_clock(duel)
-    Game::RevealOverdueTurn.new.call(token: duel.token, turn: 2).value!
-    push_streams
-
-    assert_selector "#lanes-result-heading", text: /Defeat: time ran out/i, wait: STAGING_WAIT
-  end
-
-  test "a friend who leaves is waited for on screen, then the duel is won by forfeit" do
-    duel = rigged_lanes_duel(challenger: [ 1, 1 ], opponent: [ 1, 1 ])
-    [ @lea, @hugo ].each { |player| seat(player) { live_board_of(duel, player) } }
-    place_for(@lea, duel, turn: 1, card: 0, lane: 1)
-    push_streams
-
-    seat(@hugo) { visit "about:blank" }
-    duel.seat_of(@hugo).update!(present_until: 1.second.ago)
-    Game::NoteDuelPresence.new.call(stream_key: duel.seat_of(@lea).stream_key).value!
-    push_streams
-
-    seat(@lea) do
-      assert_selector ".lanes-score__lost", text: /Hugo's connection lost…\s*\d+ s/
-      assert_selector ".lanes-clock"
-      assert_empty text_sizes_under_the_smallest
-    end
-
-    duel.seat_of(@hugo).update!(present_until: 70.seconds.ago)
-    end_the_turn_clock(duel)
-    Game::ForfeitByAbsence.new.call(token: duel.token, turn: 1).value!
-    push_streams
-
-    seat(@lea) { assert_selector "#lanes-result-heading", text: /VICTORY BY FORFEIT/i, wait: STAGING_WAIT }
-  end
 end

@@ -29,11 +29,18 @@ class DeferredDuelsScreenTest < ActionDispatch::IntegrationTest
 
     get duels_path(locale: :en)
     assert_select "#duel-to-play-heading", "YOUR MOVE · 1"
+    assert_select "#tab-duels-badge .tab-bar__badge", "1"
     cards = [ { card: next_hand_card(duel.token), lane: 1 } ]
     Game::PlaceCards.new.call(player: @lea, token: duel.token, turn: duel.awaited_turn, cards:).value!
 
     get duels_path(locale: :en)
     assert_select "#duel-waiting-heading", "WAITING · 1"
     assert_select "#duel-to-play-heading", false
+    assert_select "#tab-duels-badge *", false
+
+    Game::PlaceCards.new.call(player: @hugo, token: duel.token, turn: 1, cards: [ { card: next_hand_card(duel.token, :opponent), lane: 1 } ]).value!
+    get duels_path(locale: :en)
+    assert_select "#duel-to-play-heading", "YOUR MOVE · 1"
+    assert_select "#tab-duels-badge .tab-bar__badge", "1"
   end
 end

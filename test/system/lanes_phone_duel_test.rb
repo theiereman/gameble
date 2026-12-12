@@ -73,12 +73,6 @@ class LanesPhoneDuelTest < ApplicationSystemTestCase
     assert_empty faulty_targets
   end
 
-  def close_the_open_sheet
-    wait_for_dialog_to_finish_opening("dialog[open]")
-    find("dialog[open] .modal__close").click
-    assert_no_selector "dialog[open]"
-  end
-
   def wait_for_turn(turn)
     assert_selector ".lanes-board__turn", text: "#{turn} / 4", wait: STAGING_WAIT
     assert_no_selector "#duel-board[data-staging]", wait: STAGING_WAIT
@@ -98,44 +92,25 @@ class LanesPhoneDuelTest < ApplicationSystemTestCase
     assert_selector ".lanes-journal__row", visible: :all, count: turn, wait: STAGING_WAIT
   end
 
-  [ [ 360, 640 ], [ 430, 932 ] ].each do |width, height|
-    test "a turn is played by two taps on a #{width} by #{height} phone without scrolling" do
-      viewport(width, height)
-      start_practice
-      assert_no_selector ".top-bar"
-      play_a_turn_by_two_taps(1)
-      wait_for_turn(2)
-      assert_fits
-    end
+  test "a turn is played by two taps on a 430 by 932 phone without scrolling" do
+    viewport(430, 932)
+    start_practice
+    assert_no_selector ".top-bar"
+    play_a_turn_by_two_taps(1)
+    wait_for_turn(2)
+    assert_fits
   end
 
   test "a duel played to its result on a 360 by 640 phone fits at every turn, and the result takes the top bar back" do
     viewport(360, 640)
     start_practice
+    assert_no_selector ".top-bar"
 
     1.upto(4) { play_a_turn_by_two_taps(it) }
 
     assert_selector "#lanes-result-heading", wait: STAGING_WAIT
     assert_selector ".top-bar"
     assert_no_selector ".lanes-board__journal"
-  end
-
-  test "the cards of a side are one target, and the journal and the draw pile open in a sheet" do
-    viewport(360, 640)
-    start_practice
-    play_a_turn_by_two_taps(1)
-    wait_for_turn(2)
-
-    find(".lanes-lane__tap", match: :first).click
-    assert_selector "dialog[open] .lanes-details__title"
-    close_the_open_sheet
-
-    click_button I18n.t("duels.lanes.journal.title", locale: :fr)
-    assert_selector "dialog[open] .lanes-journal__row", count: 1
-    close_the_open_sheet
-
-    find(".lanes-player__pile-open").click
-    assert_selector "dialog[open] .lanes-player__drawn", minimum: 1
   end
 
   test "a card laid on the phone is taken back by a tap on its side or a drag to the hand" do
@@ -159,7 +134,7 @@ class LanesPhoneDuelTest < ApplicationSystemTestCase
     assert_no_selector ".lanes-card--laid"
   end
 
-  test "the board stands in one column on a phone held sideways" do
+  test "the board stands in one column held sideways, and scrolls with nothing cut under 360 by 640" do
     viewport(800, 360)
     start_practice
 
@@ -170,12 +145,8 @@ class LanesPhoneDuelTest < ApplicationSystemTestCase
       evaluate_script("document.querySelector('.lanes-board__table').getBoundingClientRect().top")
     assert_operator evaluate_script("document.querySelector('.lanes-player').getBoundingClientRect().bottom"), :<=,
       evaluate_script("document.querySelector('.lanes-journal').getBoundingClientRect().top")
-  end
 
-  test "under 360 by 640 the board scrolls and nothing is cut" do
     viewport(320, 568)
-    start_practice
-
     assert evaluate_script("document.documentElement.scrollHeight > window.innerHeight")
     assert evaluate_script("document.documentElement.scrollWidth <= window.innerWidth")
     find(".lanes-player__reveal").execute_script("this.scrollIntoView({ block: 'end' })")

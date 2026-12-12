@@ -110,6 +110,8 @@ class TradeDuelsControllerTest < ActionDispatch::IntegrationTest
     sign_in(@hugo)
     post refuse_duel_trade_path(token: @trade.token, locale: :en), params: { move_number: 0 }
     assert_equal [ "cancelled", "open" ], [ duel.reload.state, @trade.reload.status ]
+    follow_redirect!
+    assert_select ".trade-duel__kicker", 0
 
     withdrawn = proposed
     sign_in(@lea)

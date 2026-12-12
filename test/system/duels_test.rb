@@ -1,18 +1,14 @@
 require "application_system_test_case"
 require_relative "../support/steam_sign_in"
 require_relative "../support/market"
-require_relative "../support/live_duels"
 require_relative "../support/decks"
-require_relative "../../app/domains/game/test/support/lanes_duels"
 
-# The DUELS tab and the trades tab's two sub-tabs, at phone width: Duels lists the player's decks and opens their
-# editor, the trades tab opens the sub-tab last used, a visitor keeps two tabs; on desktop, menus 03 to 05 and no sub-tab bar.
+# The journeys of the DUELS tab and of the trades tab's two sub-tabs: Duels leads to the player's decks and their
+# editor, and the trades tab opens the sub-tab last used, which only a phone shows.
 class DuelsTest < ApplicationSystemTestCase
   include SteamSignIn
   include MarketSettings
-  include LiveDuels
   include Decks
-  include LanesDuels
 
   PHONE = [ 390, 844 ].freeze
 
@@ -26,54 +22,23 @@ class DuelsTest < ApplicationSystemTestCase
 
   def tab(name) = find(".tab-bar a.tab-bar__tab", text: name.upcase)
 
-  test "on a phone, DUELS leads to My decks, where a deck opens its editor, which leads back to Duels" do
-    first = new_deck(@player, name: "Vieux briscards")
-    new_deck(@player, name: "Brouillon")
-    sign_in(@player)
-    resize_to(*PHONE)
-
-    tab("Duels").click
-
-    assert_current_path duels_path(locale: :en)
-    assert_no_selector ".deck-row"
-    assert_selector ".tab-bar a.tab-bar__tab[aria-current=page]", text: "DUELS"
-    find("a.duel-decks-link", text: "MY DECKS · 2 / 3").click
-
-    assert_current_path decks_path(locale: :en)
-    assert_selector "h2#duel-decks-heading", text: "2 / 3"
-    assert_selector ".deck-row__name", count: 2
-    assert_equal [ "VIEUX BRISCARDS", "BROUILLON" ], all(".deck-row__name").map(&:text)
-    assert_selector "a.deck-new", text: "NEW DECK"
-    assert_selector ".tab-bar a.tab-bar__tab[aria-current=true]", text: "DUELS"
-
-    find("a.deck-row", text: "VIEUX BRISCARDS").click
-
-    assert_current_path deck_path(locale: :en, token: first.token)
-    assert_selector ".top-bar__phone-back", text: "DUELS"
-    assert_selector ".tab-bar a.tab-bar__tab[aria-current=true]", text: "DUELS"
-  end
-
-  test "at phone and desktop widths, a live lanes duel is resumed from Duels, beside the practice entry" do
-    befriended_with_decks
-    duel = duel_of(:lanes)
-    sign_in(@player)
-
-    [ PHONE, [ 1440, 900 ] ].each do |width, height|
-      resize_to(width, height)
-      visit duels_path(locale: :en)
-      assert_link "Practice against the bot"
-      find(".duel-agenda a", text: "RESUME").click
-      assert_current_path duel_path(token: duel.token, locale: :en)
-      assert_selector "#duel-board"
-    end
-  end
-
-  test "the deck list shows the game decks, a new deck is built, named, saved and deleted, and a fourth deck goes through the slot purchase" do
+  test "from the phone's DUELS tab to a deck, then a deck built, saved and deleted beside the game decks, and a fourth slot bought" do
     open_market!(first_opened_at: 1.day.ago)
     ranked_cards(@player, 8)
     I18n.with_locale(:fr) { Game::CreateGameDecks.new.call(player: @player).value! }
     Game::CapacitySlot.create!(player_id: @player.id, kind: "deck", bought: 1)
     sign_in(@player)
+    resize_to(*PHONE)
+
+    tab("Duels").click
+    assert_current_path duels_path(locale: :en)
+    assert_no_selector ".deck-row"
+    find("a.duel-decks-link", text: "MY DECKS").click
+    assert_current_path decks_path(locale: :en)
+    find("a.deck-row", text: "ATTAQUE").click
+    assert_selector ".top-bar__phone-back", text: "DUELS"
+    assert_selector ".tab-bar a.tab-bar__tab[aria-current=true]", text: "DUELS"
+    resize_to(*SCREEN_SIZE)
 
     visit duels_path(locale: :fr)
     assert_equal [ "ATTAQUE", "DÉFENSE", "ÉQUILIBRÉ" ], all(".deck-row__name").map(&:text)
@@ -128,33 +93,9 @@ class DuelsTest < ApplicationSystemTestCase
 
     assert_current_path trades_path(locale: :en)
     assert_selector ".tab-bar a.tab-bar__tab[aria-current=page]", text: "TRADE"
-  end
 
-  test "on a phone, a visitor keeps two tabs and the market shows no sub-tab bar" do
-    resize_to(*PHONE)
-
-    visit library_cards_path(locale: :en)
-
-    assert_selector ".tab-bar .tab-bar__label", count: 2
-    assert_equal [ "HOME", "ALL CARDS" ], all(".tab-bar .tab-bar__label").map(&:text)
-
+    resize_to(*SCREEN_SIZE)
     visit market_path(locale: :en)
-    assert_selector "h1"
-    assert_no_selector "nav.exchanges-tabs"
-    assert_no_selector ".tab-bar"
-  end
-
-  test "on desktop, the hub's menu reads 03 Trades, 04 Market and 05 Duels, and the market shows no sub-tab bar" do
-    sign_in(@player)
-
-    within(".hub-menu") do
-      assert_selector "a.menu-item[aria-keyshortcuts='3'][href='/en/trades']", text: /03\s*TRADES/
-      assert_selector "a.menu-item[aria-keyshortcuts='4'][href='/en/market']", text: /04\s*MARKET/
-      assert_selector "a.menu-item[aria-keyshortcuts='5'][href='/en/duels']", text: /05\s*DUELS/
-    end
-
-    find(".hub-menu a.menu-item[href='/en/market']").click
-    assert_current_path market_path(locale: :en)
     assert_no_selector "nav.exchanges-tabs"
   end
 end

@@ -133,11 +133,6 @@ app/domains/game:
     - privacy
     files:
     - app/channels/duel_seat_channel.rb
-  "::Game::DuelDeadlineJob":
-    violations:
-    - privacy
-    files:
-    - test/system/live_duel_test.rb
   "::Game::DuelReminderJob":
     violations:
     - privacy
@@ -208,7 +203,6 @@ app/domains/game:
     files:
     - test/domains/game/deck_block_market_releases_test.rb
     - test/support/live_duels.rb
-    - test/system/live_duel_test.rb
   "::Game::Trade":
     violations:
     - privacy

@@ -78,12 +78,14 @@ class DuelChallengesControllerTest < ActionDispatch::IntegrationTest
 
   test "sending reopens the Duels screen with the challenge waiting in its sheet, recalling the friend and the deck" do
     sign_in(@lea)
+    freeze_time
 
     post duel_challenges_path(locale: :en), params: { mode: "live", friend_token: @hugo.token }
 
     duel = Game::Duel.sole
     assert_redirected_to duels_path(locale: :en)
     follow_redirect!
+    assert_html_fixture "challenge_sheet_waiting", "#challenge-friend-sheet"
     assert_select "dialog#challenge-friend-sheet[open] turbo-frame#challenge-sent[data-url='#{duel_challenge_path(token: duel.token, locale: :en)}']"
     assert_select "#challenge-sent .duel-sent__deck", "Lea secret deck"
     assert_select "#challenge-sent [role=status]", /Waiting for/
@@ -127,6 +129,7 @@ class DuelChallengesControllerTest < ActionDispatch::IntegrationTest
     get duel_challenge_path(token: refused.token, locale: :en)
     assert_select "turbo-frame#challenge-sent [role=status]", /did not answer in time/
     assert_select "turbo-frame#challenge-sent [data-action='click->challenge-sheet#again']"
+    assert_html_fixture "challenge_sent_lapsed", "turbo-frame#challenge-sent"
   end
 
   test "a refused send goes back to the Duels screen with the reason" do
