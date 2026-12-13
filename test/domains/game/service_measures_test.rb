@@ -34,9 +34,10 @@ class Game::ServiceMeasuresTest < ActiveSupport::TestCase
     create_trade_row!(proposer, recipient, status:, proposed_at: Time.current, expires_at: 1.day.from_now)
   end
 
-  def finish_duel(player, practice: false)
+  def finish_duel(player, practice: false, rules_version: 3)
     duel = active_duel
     duel.update!(state: "finished", result: "draw", ended_at: Time.current, mode: practice ? "practice" : "live")
+    duel.update_columns(rules_version:, ending: ("points" if rules_version > 1))
     seat(duel, player)
   end
 
@@ -61,6 +62,7 @@ class Game::ServiceMeasuresTest < ActiveSupport::TestCase
     reassign_discovery!(catalog_card_seasons(:portal_one).id, @member, at: Time.current)
     finish_duel(@member)
     finish_duel(@member, practice: true)
+    finish_duel(@member, rules_version: 1)
     accept_trade(@member, @other, status: "open")
     seat(active_duel.tap(&:save!), @member)
 

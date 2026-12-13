@@ -5,8 +5,8 @@ module Game
       "exchanges" => [ "SELECT 'exchanges', proposer_id, 1, closed_at FROM game_trades WHERE status = 'accepted'",
         "SELECT 'exchanges', recipient_id, 1, closed_at FROM game_trades WHERE status = 'accepted'" ],
       "exploration" => [ "SELECT 'exploration', player_id, 1, discovered_at FROM game_first_discoveries" ],
-      "strategy" => [ "SELECT 'strategy', game_duel_seats.player_id, 1, game_duels.ended_at FROM game_duel_seats " \
-        "JOIN game_duels ON game_duels.id = game_duel_seats.duel_id AND game_duels.state = 'finished' AND game_duels.mode <> 'practice'" ]
+      "strategy" => [ "SELECT 'strategy', seat.player_id, 1, duel.ended_at FROM #{DuelAchievementMetrics::FINISHED_DUEL} " \
+        "WHERE duel.state = 'finished' AND duel.mode <> 'practice' AND #{DuelAchievementMetrics::SINCE_THE_BETA}" ]
     }.freeze
 
     def self.counted(services = Services::KEYS)

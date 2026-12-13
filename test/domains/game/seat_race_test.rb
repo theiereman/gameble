@@ -40,9 +40,10 @@ class Game::SeatRaceTest < ActiveSupport::TestCase
     create_trade_row!(proposer, recipient, status:, proposed_at: at, closed_at: at, expires_at: at + 1.day)
   end
 
-  def finish_duel(player, at:, practice: false)
+  def finish_duel(player, at:, practice: false, rules_version: 3)
     duel = active_duel
     duel.update!(state: "finished", result: "draw", ended_at: at, mode: practice ? "practice" : "live")
+    duel.update_columns(rules_version:, ending: ("points" if rules_version > 1))
     seat_challenger!(duel, player)
   end
 
@@ -76,6 +77,7 @@ class Game::SeatRaceTest < ActiveSupport::TestCase
     reassign_discovery!(catalog_card_seasons(:rare_card_one).id, @member, at: @from - 1.day)
     finish_duel(@member, at: inside)
     finish_duel(@member, at: inside, practice: true)
+    finish_duel(@member, at: inside, rules_version: 1)
     finish_duel(@member, at: @from - 1.day)
     lapse_duel(@member, at: inside)
   end
