@@ -1284,7 +1284,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_230010) do
     t.index ["player_id"], name: "index_game_player_states_on_player_id", unique: true
     t.check_constraint "(active_title_kind IS NULL) = (active_title_key IS NULL) AND (active_title_key IS NULL) = (active_title_rank IS NULL)", name: "game_player_states_active_title_whole_check"
     t.check_constraint "exchanges_tab::text = 'friends'::text OR exchanges_tab::text = 'market'::text", name: "game_player_states_exchanges_tab_check"
-    t.check_constraint "title_display::text = ANY (ARRAY['post'::character varying, 'none'::character varying, 'staff'::character varying]::text[])", name: "game_player_states_title_display_check"
+    t.check_constraint "title_display::text = 'post'::text OR title_display::text = 'none'::text OR title_display::text = 'staff'::text", name: "game_player_states_title_display_check"
     t.check_constraint "worn_service::text = 'archives'::text OR worn_service::text = 'bourse'::text OR worn_service::text = 'exchanges'::text OR worn_service::text = 'exploration'::text OR worn_service::text = 'strategy'::text", name: "game_player_states_worn_service_check"
   end
 
