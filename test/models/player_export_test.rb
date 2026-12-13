@@ -10,6 +10,7 @@ require_relative "../../app/domains/game/test/support/cosmetics"
 require_relative "../../app/domains/game/test/support/showcases"
 require_relative "../../app/domains/game/test/support/set_tiers"
 require_relative "../../app/domains/game/test/support/feed_entries"
+require_relative "../../app/domains/game/test/support/service_grades"
 
 class PlayerExportTest < ActiveSupport::TestCase
   include GamePacks
@@ -23,12 +24,14 @@ class PlayerExportTest < ActiveSupport::TestCase
   include Showcases
   include SetTiers
   include FeedEntries
+  include ServiceGrades
 
   SECTIONS = %i[exportedAt profile identities collection showcase packs dailyBonusDays goalRewardWeeks weeklyContributions setTiers
-    firstDiscoveries feedEntries feedReactions achievements cardBacks menuTheme friends pendingInvitations trades customSets steamLibrary goals goalsCompleted profilesViewed profileVisitsReceived linksOpened codeContributionGrantedAt discordMemberAt supporterGrantedAt decks duels ongoingDuels wallet picoinEntries listings bids buyOrders salesToOrders archivePurchases boughtSlots reportsFiled reportsReceived
+    firstDiscoveries feedEntries feedReactions achievements serviceGrades serviceStandings
+    serviceSnapshots committeeSeats promotionNotices seatNotices pioneerWeeks cardBacks menuTheme friends pendingInvitations trades customSets steamLibrary goals goalsCompleted profilesViewed profileVisitsReceived linksOpened codeContributionGrantedAt discordMemberAt supporterGrantedAt decks duels ongoingDuels wallet picoinEntries listings bids buyOrders salesToOrders archivePurchases boughtSlots reportsFiled reportsReceived
     moderationDecisions].freeze
   COUNTING_KEYS = %i[season quantity position openings count received sent available committed goalsCompleted profilesViewed profileVisitsReceived availableDelta committedDelta startingPrice
-    currentPrice finalPrice durationHours maximum priceAfter price bought number score opponentScore value opponentValue].freeze
+    currentPrice finalPrice durationHours maximum priceAfter price bought number score opponentScore value opponentValue grade figure percentile].freeze
 
   setup do
     @player = accounts_players(:player)
@@ -147,7 +150,7 @@ class PlayerExportTest < ActiveSupport::TestCase
 
     assert_equal SECTIONS, hash.keys
     %i[collection showcase packs dailyBonusDays goalRewardWeeks weeklyContributions setTiers firstDiscoveries feedEntries
-       feedReactions achievements trades customSets goals decks duels ongoingDuels picoinEntries listings bids buyOrders salesToOrders archivePurchases boughtSlots
+       feedReactions achievements serviceGrades serviceStandings serviceSnapshots committeeSeats promotionNotices seatNotices pioneerWeeks trades customSets goals decks duels ongoingDuels picoinEntries listings bids buyOrders salesToOrders archivePurchases boughtSlots
        reportsFiled reportsReceived moderationDecisions].each { assert_equal [], hash[it], it }
     assert_equal 0, hash[:goalsCompleted]
     assert_equal [ 0, 0 ], hash.values_at(:profilesViewed, :profileVisitsReceived)
@@ -313,6 +316,32 @@ class PlayerExportTest < ActiveSupport::TestCase
   test "the file is named by the UTC day of the export" do
     assert_equal "gameble-export-2026-10-14.json", export.filename
     assert_equal "gameble-export-2026-10-15.json", PlayerExport.new(@player, locale: :en, now: Time.utc(2026, 10, 15, 0, 5)).filename
+  end
+
+  test "the player's grades, standings, snapshots, seats, notices and pioneer weeks are exported, and nobody else's" do
+    [ [ @player, "archives", 3 ], [ @friend, "bourse", 4 ] ].each do |player, service, grade|
+      give_grade!(player, service, grade)
+      standing!(player, service, figure: 30, percentile: 80)
+      service_snapshot!(player, service, week_start: Date.new(2026, 10, 5), figure: 20, percentile: 70)
+      seat!(service, 2, player)
+      promotion_notice!(player, service, grade)
+      seat_notice!(player, 2)
+      weekly_pioneer!(player, Date.new(2026, 9, 28) + (player == @player ? 0 : 7))
+    end
+
+    hash = export.to_h
+
+    assert_equal [ [ "archives", 3 ] ], hash[:serviceGrades].map { it.values_at(:service, :grade) }
+    assert_equal [ [ "archives", 30, 80 ] ], hash[:serviceStandings].map { it.values_at(:service, :figure, :percentile) }
+    assert_equal [ { week: "2026-10-05", service: "archives", figure: 20, percentile: 70 } ], hash[:serviceSnapshots]
+    assert_equal [ { service: "archives", season: 2 } ], hash[:committeeSeats]
+    assert_equal [ [ "archives", 3 ] ], hash[:promotionNotices].map { it.values_at(:service, :grade) }
+    assert_equal [ 2 ], hash[:seatNotices].map { it[:season] }
+    assert_equal [ "2026-09-28" ], hash[:pioneerWeeks]
+    assert [ *hash[:serviceGrades].pluck(:reachedAt), *hash[:serviceStandings].pluck(:updatedAt), *hash[:promotionNotices].pluck(:createdAt), *hash[:seatNotices].pluck(:createdAt) ].all?
+    assert_not_includes hash.to_json, "bourse"
+    assert_no_database_id(hash)
+    assert_names_nobody_else(hash, @friend)
   end
 
   test "a promotion entry names its service and grade" do
