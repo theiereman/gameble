@@ -1,0 +1,114 @@
+# tickets.toml — the stories of epic 61, in build order. tickets.py reads it.
+
+[[entry]]
+id = 1
+type = "story"
+title = "Daily Pixel designed and decided"
+description = "bmad-ux adds to DESIGN.md and EXPERIENCE.md, from the approved mockups, the Pixel capsule origin row (colour and emblem settled), the hub panel's three states, the modal, the phone screen, the motion and the fr and en copy; bmad-architecture rules where the puzzle lives given Catalog's private art code, 8 or 9 stored images as an exception beside AD-39, the pixel kind after AD-76, where the top odds setting lives, how a capsule keeps the odds it was drawn at, and the bag at a season publication; the author checks Steam's terms on derived stored art."
+verify = "The documents name every state and string the mockups show, every unknown of the epic's Notes has a ruling, and neither DESIGN.md, EXPERIENCE.md nor the architecture contradicts the epic."
+covers = ["R2", "R4", "R5", "R6", "R7"]
+after = []
+hitl = true
+risk = "low"
+unknown = "the Pixel capsule's colour and emblem; whether Steam's terms allow stored derived art"
+
+[[entry]]
+id = 2
+type = "story"
+title = "Today's puzzle is drawn and its cover served pixelated"
+description = "Needing only entry 1's architecture rulings, a recurring job draws the next day's game ahead of the reset from the shuffled bag of the published season's Légendaire and Épique games without the Adult theme, renders and stores its pixelated steps with ruby-vips, and reruns harmlessly; a bare phone-route page shows the current step by the Europe/Paris clock under a neutral token."
+verify = "Job tests show no Adult game, no repeat until the bag is empty, an idempotent rerun and correct steps on the 23- and 25-hour Paris days; a controller test shows the page and image responses carry no Steam host, appid or card token, no URL serves a future step, and the image's cache ends at the step change."
+covers = ["R1", "R2"]
+after = [1]
+hitl = false
+risk = "medium"
+unknown = "the pool size per season, not measured on production"
+
+[[entry]]
+id = 3
+type = "story"
+title = "A player answers in five attempts"
+description = "An operation records each attempt server-side for the current player and day, refusing a repeat, a sixth attempt or a card outside the published catalog; the screen's autocomplete searches the whole published catalog through Catalog's face search and no longer offers a tried game, lists the attempts, survives a reload and reveals the game and its cover once the game ends."
+verify = "Operation tests cover a correct answer, five misses, a repeated card and yesterday's puzzle; controller tests show the autocomplete without tried games, progress after a reload and the reveal only after the end, in fr and en."
+covers = ["R3"]
+after = [2]
+hitl = false
+risk = "medium"
+
+[[entry]]
+id = 4
+type = "story"
+title = "The Pixel capsule is a pack kind"
+description = "The pixel kind joins every list of kinds AD-76 names (enum, kind and card-count checks replaced then validated, fortune column, special reserve, luck expectations, booster origin style and canister label, the origin art through script/pixel_art/export.mjs, the player data export, account deletion), with its odds computed per rarity from the gauge between the top setting and the standard odds, and How it works publishes the top and floor odds and the rule between them."
+verify = "A test opens one pack of every Pack.kinds value; odds tests check the top, the floor, mid-day, each miss step and the Paris clock across a daylight-saving change; How it works shows the Pixel odds in fr and en; node script/pixel_art/export.mjs --check passes."
+covers = ["R4", "R8"]
+after = [1, "55.11"]
+hitl = false
+risk = "medium"
+
+[[entry]]
+id = 5
+type = "story"
+title = "A correct answer grants the Pixel capsule"
+description = "The answering operation grants one Pixel capsule per player and day into the special reserve, drawn from the whole published pool at the odds in force at the correct answer (the floor after 21:00 and at the fifth attempt) and keeping those odds; five misses grant nothing."
+verify = "Operation tests show one capsule at the expected odds for a given hour and miss count, the floor after 21:00 and at the fifth attempt, nothing after five misses and nothing on a replay."
+covers = ["R4"]
+after = [3, 4]
+hitl = false
+risk = "medium"
+
+[[entry]]
+id = 6
+type = "story"
+title = "The puzzle screen: modal on desktop, screen on phone"
+description = "The puzzle opens in the wide .modal over the hub on desktop and tablet and as its own screen on a phone, with the hour and next step's time, Récompense actuelle and its five odds, the i tooltip, digits rolling as the hour passes and on a miss, the orange roll down, the shake, the vibration where the browser has it, reduced motion, and the end state with the result, name, cover and the capsule with the Légendaire odds it was drawn at."
+verify = "Vitest covers the digit roll, the miss state, a browser without vibration and reduced motion on a server fixture; one system test plays a miss then a correct answer in the desktop modal and on the phone screen, in fr and en."
+covers = ["R6"]
+after = [5]
+hitl = false
+risk = "medium"
+unknown = "how the modal loads the screen (a lazy Turbo frame as the profile dialog) and keeps the hub under it"
+
+[[entry]]
+id = 7
+type = "story"
+title = "Share and community numbers"
+description = "Once a player's game ends the screen builds the result squares, offers the spoiler-free share text through the share controller and shows the day's community numbers (found at 1 to 5 attempts, failed)."
+verify = "Controller tests show the share text with no game name, cover or capsule and the numbers absent before one's game ends, in fr and en."
+covers = ["R7"]
+after = [6]
+hitl = false
+risk = "low"
+
+[[entry]]
+id = 8
+type = "story"
+title = "The hub panel in three states"
+description = "The Passerelle shows the Daily Pixel panel as one hub-linked link in its not started (Jouer), in progress (Essai n/5) and finished states, reusing the result squares and opening the puzzle."
+verify = "Controller tests render each state in fr and en; the hub GET writes nothing."
+covers = ["R5"]
+after = [7]
+hitl = false
+risk = "low"
+
+[[entry]]
+id = 9
+type = "story"
+title = "The day's figures for the author"
+description = "The back-office shows each day's Daily Pixel players, finders and failures beside the existing Légendaire backlog indicator."
+verify = "A controller test lists a day's figures for staff and refuses a player."
+covers = ["R8"]
+after = [5]
+hitl = false
+risk = "low"
+
+[[entry]]
+id = 10
+type = "story"
+title = "Refactor sweep"
+description = "Cleanup only, scoped when it starts from the build records and the review findings deferred during the epic."
+verify = "The suite, bin/ci and the size and boundary checks pass with no behaviour change."
+covers = []
+after = [2, 3, 4, 5, 6, 7, 8, 9]
+hitl = false
+risk = "low"

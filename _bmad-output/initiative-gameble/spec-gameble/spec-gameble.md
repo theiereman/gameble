@@ -10,6 +10,7 @@ companions:
   - market-economy.md
   - duel-rules.md
   - squad-wars.md
+  - daily-pixel.md
   - ../ux-gameble/DESIGN.md
   - ../ux-gameble/EXPERIENCE.md
   - ../ux-gameble/ux-gameble.md
@@ -25,6 +26,7 @@ sources:
   - ../forge-social-1-5/forge-social-1-5.md
   - ../forge-duel-lanes/forge-duel-lanes.md
   - ../change-lanes-duel/change-lanes-duel.md
+  - ../forge-daily-pixel/forge-daily-pixel.md
 ---
 
 > **Canonical contract.** This SPEC and the files in `companions:` are the complete, preservation-validated contract for what to build, test, and validate. Source documents listed in frontmatter are for traceability — consult them only if you need narrative rationale or prose color this contract intentionally omits.
@@ -62,7 +64,7 @@ gameble is an open-source passion project, and the game its author wants to play
     - No pack promises a rarity. The only guarantee: a new player gets a Rare or better by their 10th pack, with no visible sign.
     - Pack credit is computed server-side. Opening without a banked pack is refused, whatever the client does.
     - Packs accrue while the player is away, up to a cap of 10 standard packs.
-    - Every pack that is not a standard pack (today the daily bonus, the weekly goal reward and, from the duels beta, the duel capsule, CAP-42) waits in a special reserve with no cap, counted as one total apart from the standard reserve; the hub shows both counts, and the pack screen switches between the two reserves. A special pack shows its origin, by name and colour, wherever it is opened; within a reserve the oldest pack opens first, whatever its origin (author, 2026-10-28).
+    - Every pack that is not a standard pack (today the daily bonus, the weekly goal reward, from the duels beta the duel capsule, CAP-42, and the Daily Pixel capsule, CAP-60) waits in a special reserve with no cap, counted as one total apart from the standard reserve; the hub shows both counts, and the pack screen switches between the two reserves. A special pack shows its origin, by name and colour, wherever it is opened; within a reserve the oldest pack opens first, whatever its origin (author, 2026-10-28).
     - Draws pick a rarity tier first, then a card within it.
     - Opened cards are added to the player's collection, each copy carrying its minted rarity and season.
 - **CAP-5**
@@ -480,10 +482,19 @@ gameble is an open-source passion project, and the game its author wants to play
     - The table gives each deck style's win rate against the others, the reading the beta's success signal uses; practice duels are apart, as in CAP-51.
     - A tuning of the price or the budgets raises the rules version, so shapes and results read per price.
 
+- **CAP-60**
+  - **intent:** A player gets a short daily puzzle between capsule openings: recognize a game from its pixelated cover, earn a capsule that rewards knowing games well and answering early, and share the result.
+  - **success:**
+    - One puzzle a day, the same for every player, starts at the daily reset with no hand intervention: a Légendaire or Épique of the published season, never a game of the Adult theme, with no game repeated until the pool is used up.
+    - Only the Paris clock sharpens the cover, from 7:00 to 21:00, the same for everyone; a player has five attempts, each a card picked from an autocomplete over the whole published catalog, and progress survives a reload.
+    - A correct answer gives one Pixel capsule of 3 cards in the special reserve (CAP-4); its odds go from the top (no Commune, about 3 % Légendaire) to standard capsule odds as the clock runs from 7:00 to 21:00 and fall by a further quarter of that range at each wrong answer; five wrong answers give nothing.
+    - The page never receives the cover's address, appid or card id before the player's game ends: the server serves only the current pixelated step.
+    - The hub panel, the modal (desktop) or screen (phone), the share text without spoiler and the community numbers behave as in `daily-pixel.md`, in French and English.
+
 ## Constraints
 
 - **No real money**, anywhere: no purchases, no ads, no cash-out. PiCoins are never purchasable or withdrawable, and nothing touching capsules, PiCoins or auctions is ever sold.
-- **Before the market opens (legal):** the terms of use forbid real-money trading of cards and PiCoins, and the draw odds are published.
+- **Before the market opens (legal):** the terms of use forbid real-money trading of cards and PiCoins, and the draw odds are published, the Pixel capsule's top and floor odds and how the clock and wrong answers move between them included (CAP-60).
 - **An alpha, not a switch:** duels ship to every player labelled ALPHA, then BETA with the shooting duel and the lanes duel that replaces it; no feature is hidden behind a runtime switch (author, 2026-11-20).
 - **Duels move cards only through stakes:** cards change hands in a duel only through the stake of a trade both friends accepted to play (CAP-53), with no stamp or commission; duels never move or mint PiCoins, and the duel capsule is their only minted reward (CAP-42).
 - **Honest odds:** nothing is rolled in a duel: the shuffle of each deck is the only chance, and the server draws it, with no hidden smoothing or help. Balance is tuned through the price of a card and the budgets, each tuning being a new rules version (`duel-rules.md`).
@@ -492,7 +503,7 @@ gameble is an open-source passion project, and the game its author wants to play
 - **Money integrity:** entrustment is the only way PiCoins are created; only the stamp, the commission, PiCoins spent on Archive cards and slots (CAP-48, CAP-49) and a deleted account's balance destroy them. Every PiCoin movement is kept in a permanent record that balances can be rebuilt from. PiCoin amounts are integers. The 100-6-Tron is the Mint in code, since "bank" means the capsule reserve.
 - **Market and personal data:** the export (CAP-14) includes a player's PiCoin history, listings and bids, buy orders and sales to orders, Archive purchases and bought slots, their decks, duel history and stakes, their squad and their trade messages. Deleting the account erases the name from the bid history and destroys its balance, and the money record stays without identity.
 - **French and English UI**, both complete at launch. Card text is available in every UI language. The English copy is translated by AI from the French. All repo text (code, comments, docs) is in English.
-- **Launch scope:** CAP-20, CAP-22 and CAP-23 are built after the public launch; every other capability up to CAP-26 is live at launch. CAP-23 is live before the second season is published in production. Release 1.1.0 ships CAP-27, CAP-28 and the 2026-10-30 changes to CAP-6, CAP-9, CAP-17 and CAP-20; the trade suggestions of CAP-11 may follow in a later release. CAP-29 to CAP-38 are the market release, built after that (V2). Release 1.4 shipped the Top Trump duel as an open alpha (rules version 1). The duels beta replaced it with the shooting duel (rules version 2, in production since 2026-12-04): CAP-39 to CAP-42 and CAP-50 to CAP-53 (author, 2026-12-01). The lanes duel (rules version 3) replaces the shooting duel under the same capabilities and CAP-59, in one switch, with no flag and no release until it is whole, as release 1.5.0 (author, 2026-12-08). The author locked its mode on 2026-12-09, after playing the mockup, so its build may start; until the switch the shooting duel stays the live duel. CAP-54 (seum) is retired with the shooting duel and its id is not reused; CAP-43 is parked. CAP-44 to CAP-49 (market volume) come after; their release order is set when the work is sliced. The social release (CAP-55 to CAP-58) follows the lanes duel on the 1.5 line.
+- **Launch scope:** CAP-20, CAP-22 and CAP-23 are built after the public launch; every other capability up to CAP-26 is live at launch. CAP-23 is live before the second season is published in production. Release 1.1.0 ships CAP-27, CAP-28 and the 2026-10-30 changes to CAP-6, CAP-9, CAP-17 and CAP-20; the trade suggestions of CAP-11 may follow in a later release. CAP-29 to CAP-38 are the market release, built after that (V2). Release 1.4 shipped the Top Trump duel as an open alpha (rules version 1). The duels beta replaced it with the shooting duel (rules version 2, in production since 2026-12-04): CAP-39 to CAP-42 and CAP-50 to CAP-53 (author, 2026-12-01). The lanes duel (rules version 3) replaces the shooting duel under the same capabilities and CAP-59, in one switch, with no flag and no release until it is whole, as release 1.5.0 (author, 2026-12-08). The author locked its mode on 2026-12-09, after playing the mockup, so its build may start; until the switch the shooting duel stays the live duel. CAP-54 (seum) is retired with the shooting duel and its id is not reused; CAP-43 is parked. CAP-44 to CAP-49 (market volume) come after; their release order is set when the work is sliced. CAP-60 (Daily Pixel) ships in release 1.6.x, after squad wars (author, 2026-12-14). The social release (CAP-55 to CAP-58) follows the lanes duel on the 1.5 line.
 - **Landing ship conditions:** CAP-24 and CAP-25 go live only once the lore text exists in French and English (`lore.md`), the pioneer (CAP-13) is built, the repository is public with a license file, the roadmap's milestones are created from the initiative's epics and curated by staff in the back-office, and the app uses JetBrains Mono.
 - **Player-written text:** squad names and trade messages are covered by reports (CAP-15), export and erasure with the account (CAP-14), bans and rate limits.
 - **Steam profile data:** only the persona name is stored, as personal data covered by export, deletion and reports, and, for a player with a Steam identity, the catalog games of their library (CAP-27), covered by export and by account deletion.
@@ -508,7 +519,7 @@ gameble is an open-source passion project, and the game its author wants to play
 - **Separable processes:** the web app, the catalog importer and background workers are parts of one modular monolith that can be deployed separately.
 - **Pack opening:** p95 latency < 200 ms.
 - **Catalog source:** the Steam Web API (keyed, batched), read only by offline import scripts that copy the data into gameble's database, except a player's own library, read by a background job for their Steam library set (CAP-27); the keyless store API is not used. Play never depends on a live Steam API call, and a card keeps its data if Steam changes or removes the game.
-- **Images:** loaded from Steam's CDN, never copied, except the shared link's preview image (CAP-9), rendered from the Steam art and stored by gameble. In the browser, at display time, the vertical cover is cropped to the card's art box, pixelated at 2 CSS px per image pixel and reduced to about 32 colours, with no dithering. The publisher is shown on the card; the ownership notice is on the legal page. There is no fallback art.
+- **Images:** loaded from Steam's CDN, never copied, except the shared link's preview image (CAP-9) and the pixelated steps of the Daily Pixel cover (CAP-60), rendered from the Steam art and stored by gameble; the Daily Pixel page never receives the cover's Steam address before the player's game ends. In the browser, at display time, the vertical cover is cropped to the card's art box, pixelated at 2 CSS px per image pixel and reduced to about 32 colours, with no dithering. The publisher is shown on the card; the ownership notice is on the legal page. There is no fallback art.
 - **Legal:** the notice that gameble has no affiliation with Steam or Valve, the ownership notice (in substance: « Toutes les illustrations appartiennent aux éditeurs des jeux et à leurs artistes, que nous respectons. »), the terms of use and the privacy notice, which names Anthropic as processor of squad names (CAP-55), live on a legal page reached from "Mentions légales" (profile, public page footer and landing footer; author, 2026-10-20).
 - **Look and behaviour** follow `DESIGN.md` and `EXPERIENCE.md`. The back-office is outside them: plain functional style, behaviour unchanged, designed later.
 - **Reduced motion:** an in-app "Animations réduites" setting follows the system preference by default. When on, it also stops the LIVE ticker and every looping or blinking effect. Signed-out visitors get the same switch on the landing (CAP-24).
@@ -518,7 +529,7 @@ gameble is an open-source passion project, and the game its author wants to play
 
 ## Non-goals
 
-- Battle modes other than the duel of CAP-41: PiCoin stakes, duels with non-friends outside a squad war (CAP-56), more than two players, a comeback gauge or handicap (the turn budget is part of the duel, not a gauge), genre abilities. No ranked queue or open matching (CAP-43, parked). Knowledge questions and Daily Pixel are later (`later-roadmap.md`).
+- Battle modes other than the duel of CAP-41: PiCoin stakes, duels with non-friends outside a squad war (CAP-56), more than two players, a comeback gauge or handicap (the turn budget is part of the duel, not a gauge), genre abilities. No ranked queue or open matching (CAP-43, parked). Knowledge questions are later (`later-roadmap.md`).
 - The shooting duel kept beside the lanes duel, or a flag to choose between them: one mode, switched once (author, 2026-12-08).
 - A guide or tutorial.
 - Bulk pack opening.
@@ -529,6 +540,7 @@ gameble is an open-source passion project, and the game its author wants to play
 - Card marks: favourite, to trade, personal categories (later), including a mark that keeps a card out of stakes: refusing is the protection (CAP-53).
 - Comments on feed events (later).
 - Sign-in methods other than Steam.
+- Daily Pixel extras (CAP-60): a capsule themed on the answer's game (later), a leaderboard, an account-age rule on the top odds, the player's local time, a gauge drawn on screen.
 - Catalogs other than Steam.
 - Back-office features beyond moderation and the market economy (CAP-35 to CAP-38); set creation is V3.
 - Squads larger than 5, leagues of all squads, squad-to-squad challenges, stakes on a war, and uploaded crest images (`squad-wars.md`).
@@ -562,6 +574,8 @@ For the duels alpha (release 1.4): the author reads the back-office page of CAP-
 For the duels beta, read on the lanes duel: 30 days after it ships, at least 5 different players have each finished 5 lanes duels against players, live or deferred, practice excluded; and over its first 200 duels the back-office table of CAP-59 shows no deck style winning more than 60 % against the others, else the price is tuned and the rules version raised (author, 2026-12-08).
 
 For squads (the social release): four weeks after it ships, the author reads how many squads were paired each week and how many war duels were played; no threshold is set, the author decides on that reading.
+
+For Daily Pixel (CAP-60): four weeks after it ships, the author reads how many players play each day, the share who find the game and the Légendaire backlog; no threshold is set, the author decides on that reading.
 
 ## Assumptions
 
@@ -601,6 +615,10 @@ For squads (the social release): four weeks after it ships, the author reads how
 - Pairing runs Monday 00:00 UTC, as the Archives shop (CAP-56).
 - A war duel between non-friends carries no stake; between friends it may be staked as usual, through a trade (CAP-56).
 
+- Daily Pixel's 8 sharpness steps, one every 2 hours from 7:00 to 21:00 Paris, and its top odds (no Commune; Peu commune 65 %, Rare 25 %, Épique 7 %, Légendaire 3 %) are the mockup's values, final at balancing; each rarity's odds move linearly with the hidden gauge (CAP-60).
+- On a phone without the Vibration API (iOS Safari) a wrong answer only shakes the screen; native apps would use haptics (CAP-60).
+- The Daily Pixel success signal is the author's usual reading with no threshold; the author set none (CAP-60).
+
 ## Open Questions
 
 - **End of a lanes duel (CAP-41):** with no KO the duel has no high point at its end. The author decides after players have tried the mockup; until then the build draws the last swing of the bar and the result screen.
@@ -609,5 +627,7 @@ For squads (the social release): four weeks after it ships, the author reads how
 - **Deck start and game deck rebuild (CAP-40):** as built, a new deck starts empty in the editor and is saved whole, and the game decks are made once, not rebuilt at each challenge; the spec says a new deck starts from a recipe or a copy and that unedited game decks are rebuilt at each challenge. Which stands?
 - **Duel rating (CAP-43, parked):** the Elo factor and any rating floor are not set.
 - **Card backs (CAP-20):** beyond one back per theme or hall of fame set at its back tier and the achievement backs of `achievements.md`, which goal and event backs ship, and does every successful weekly goal grant one?
-- **Preview image (CAP-9):** do Steam's terms allow its store art in a derived, stored image? The author checks before it ships.
+- **Preview image (CAP-9) and Daily Pixel steps (CAP-60):** do Steam's terms allow its store art in a derived, stored image? The author checks before each ships.
+- **Pixel capsule colour (CAP-60):** the mockup's pink (#ff6ec7) is a proposal; the author asked why pink and has not confirmed it.
+- **Daily Pixel pool (CAP-60):** how many Légendaire and Épique games, Adult excluded, a season holds is not checked on production; it sets how many days pass before a game repeats.
 - **Shared cards and visibility (CAP-8, CAP-9):** `EXPERIENCE.md` assumes a shared card page of a friends-only or private profile shows "not available". Should a share link work for those players? Since 2026-10-03 the shared page shows the card only, with no owner, so it no longer reveals a profile.

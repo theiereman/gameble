@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forge report — Daily Pixel</title>
+<style>
+  :root { --ink:#1d1b26; --paper:#f6f1e6; --wax:#8c1c24; --muted:#6b6577; --line:#d9cfbb; --ok:#2f6b3a; --no:#8c1c24; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.55 Georgia, "Times New Roman", serif; }
+  main { max-width:860px; margin:0 auto; padding:48px 24px 72px; }
+  header { display:flex; gap:28px; align-items:center; border-bottom:2px solid var(--ink); padding-bottom:24px; }
+  header h1 { margin:0; font-size:2.2rem; letter-spacing:.02em; }
+  header p { margin:.3rem 0 0; color:var(--muted); }
+  h2 { font-size:1.15rem; text-transform:uppercase; letter-spacing:.12em; margin:36px 0 12px; border-bottom:1px solid var(--line); padding-bottom:6px; }
+  ul { padding-left:1.2rem; margin:0; }
+  li { margin:.35rem 0; }
+  .lock li::marker { content:"🔒 "; }
+  .kill li::marker { content:"✕ "; color:var(--no); }
+  .watch li::marker { content:"⚠ "; }
+  .cast { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:12px; }
+  .cast div { border:1px solid var(--line); background:#fffaf0; padding:10px 12px; border-radius:6px; }
+  .cast b { display:block; }
+  .cast span { color:var(--muted); font-size:.9rem; }
+  .gauge { display:grid; grid-template-columns:repeat(5,1fr); gap:6px; margin-top:8px; font-size:.85rem; text-align:center; }
+  .gauge div { padding:8px 4px; border-radius:4px; color:#fff; }
+  footer { margin-top:40px; color:var(--muted); font-size:.85rem; }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <svg width="150" height="150" viewBox="0 0 150 150" role="img" aria-label="Seal: hardened">
+    <path d="M75 6 C92 10 98 2 112 14 C126 24 140 26 142 44 C146 60 150 70 142 86 C138 102 144 116 130 128 C116 140 102 136 88 144 C72 150 60 142 46 140 C30 136 18 128 12 112 C4 96 8 84 6 70 C4 52 12 40 22 28 C34 14 52 4 75 6 Z" fill="var(--wax)"/>
+    <circle cx="75" cy="75" r="52" fill="none" stroke="#f3d7c9" stroke-width="2" stroke-dasharray="4 3"/>
+    <circle cx="75" cy="75" r="44" fill="none" stroke="#f3d7c9" stroke-width="1.2"/>
+    <g fill="#f3d7c9">
+      <rect x="57" y="52" width="9" height="9"/><rect x="66" y="52" width="9" height="9" opacity=".6"/><rect x="75" y="52" width="9" height="9"/><rect x="84" y="52" width="9" height="9" opacity=".6"/>
+      <rect x="57" y="61" width="9" height="9" opacity=".6"/><rect x="75" y="61" width="9" height="9" opacity=".6"/><rect x="84" y="61" width="9" height="9"/>
+    </g>
+    <text x="75" y="95" text-anchor="middle" font-family="Georgia, serif" font-size="17" font-weight="bold" fill="#f3d7c9" letter-spacing="2">HARDENED</text>
+    <text x="75" y="111" text-anchor="middle" font-family="Georgia, serif" font-size="9" fill="#f3d7c9" letter-spacing="1">2026 · 12 · 14</text>
+  </svg>
+  <div>
+    <h1>Daily Pixel</h1>
+    <p>Guess a game from its pixelated cover once a day and earn a Pixel capsule. From GitHub issue 62, a player's idea, tested against gameble's code and spec.</p>
+    <p><b>Outcome: hardened.</b> Ready for mockups, then the spec.</p>
+  </div>
+</header>
+
+<h2>The gauge, in one line</h2>
+<p>The clock alone clears the image. The gauge holds until 7:00 Paris, slides to the floor by 21:00, and each miss costs a further quarter of the range.</p>
+<div class="gauge">
+  <div style="background:#2f6b3a">7:00 · 1st try<br>top · about 3% Légendaire</div>
+  <div style="background:#4f7d3a">7:00 · 3rd try<br>50%</div>
+  <div style="background:#4f7d3a">14:00 · 1st try<br>50%</div>
+  <div style="background:#8a7a35">14:00 · 2nd try<br>25%</div>
+  <div style="background:#6b6577">21:00 or 5th try<br>standard capsule</div>
+</div>
+
+<h2>Locked decisions</h2>
+<ul class="lock">
+  <li>One shared puzzle a day, new at the daily reset (the daily bonus's UTC day).</li>
+  <li>Pool: Légendaire and Épique of the published season, from a shuffled bag with no repeat. Adult games are excluded.</li>
+  <li>Only the clock clears the image: everyone sees the same image at the same hour, which brings players back during the day.</li>
+  <li>One gauge shown beside the image. The capsule's odds follow it, and the top is a tunable setting.</li>
+  <li>Reward: one 3-card Pixel capsule from the whole published pool, in the existing special reserve. Five misses give nothing.</li>
+  <li>The answer is picked from an autocomplete over the whole catalog. No free text, and a game already tried is not offered again.</li>
+  <li>The server generates the pixelated steps in a job. No Steam address or id reaches the page before the end.</li>
+  <li>Leaks between players are accepted and watched, as for the duel capsule.</li>
+  <li>Share: date, squares, attempts and Paris time of the find, with no spoiler. Community stats appear after your own game. Bridge panel with three states.</li>
+</ul>
+
+<h2>Rejected, and why</h2>
+<ul class="kill">
+  <li><b>Themed capsule:</b> dropped for now to keep the draw simple.</li>
+  <li><b>Adult answers:</b> a puzzle puts its cover in front of everyone, unasked.</li>
+  <li><b>Wrong answers clear the image:</b> the clock does it instead, so that players come back.</li>
+  <li><b>Per-player local time:</b> a far-west zone plays a puzzle Paris has already solved, so waiting costs nothing.</li>
+  <li><b>5% Légendaire at the top:</b> 5 times the daily bonus makes a leak too valuable.</li>
+  <li><b>Account-age gate:</b> an obscure rule against a risk nobody has measured.</li>
+  <li><b>Pixelating in the browser:</b> the cover's address gives away the answer.</li>
+</ul>
+
+<h2>Weak points that survived</h2>
+<ul class="watch">
+  <li>This is a third free 3-card capsule a day. Its effect on the Légendaire backlog was not simulated.</li>
+  <li>The production pool size is assumed (about 120 Légendaires plus several hundred Épiques), not measured.</li>
+  <li>Pixelation steps and the exact top odds still need visual testing and balancing.</li>
+</ul>
+
+<h2>Who pressure-tested it</h2>
+<div class="cast">
+  <div><b>📋 John · Product Manager</b><span>Found the real job ("something else to do") and made sure a miss always costs something.</span></div>
+  <div><b>🎨 Sally · UX Designer</b><span>Separated the clock from the misses, raised the Adult showcase problem and made the share carry the gauge.</span></div>
+  <div><b>🏗️ Winston · System Architect</b><span>Proposed the shuffled bag, one declared clock and server-side steps.</span></div>
+  <div><b>📊 Mary · Business Analyst</b><span>Weighed the dilution of a broad theme.</span></div>
+  <div><b>🔒 Vex · Security Engineer</b><span>Showed that the appid in a cover address gives the answer away.</span></div>
+  <div><b>😤 Grumbal · The Adversary</b><span>Raised the Discord and alt-account leaks, and the autocomplete that reveals the pool.</span></div>
+  <div><b>📉 Margaux · F2P economist (guest)</b><span>Did the arithmetic: 5% at the top is 5 times the daily bonus.</span></div>
+  <div><b>🛡️ Inès · Discord moderator (guest)</b><span>Pointed out that spoilers can be banned on a server but not in DMs.</span></div>
+  <div><b>🎮 Théo · Casual player (guest)</b><span>Argued for including Épiques and against losing an attempt to a double entry.</span></div>
+</div>
+
+<footer>Forged idea: forge-daily-pixel.md · Session log: .memlog.md</footer>
+</main>
+</body>
+</html>

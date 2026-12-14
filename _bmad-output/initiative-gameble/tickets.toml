@@ -466,3 +466,11 @@ slug = "epic-menu-themes"
 title = "Menu themes"
 covers = ["CAP-22"]
 after = [{ epic = 9, needs = "the back catalogue's theme keys and the two colours of each set back (9.3)" }, { epic = 13, needs = "the complete set-tier rows (13.5)" }, { epic = 26, needs = "the back picker's tiles and its refusal (26.2)" }, { epic = 33, needs = "the Moi screen's customize panel and its bottom sheets (33.12)" }]
+
+[[epic]]
+id = 61
+release = "1.6.x"
+slug = "epic-daily-pixel"
+title = "Daily Pixel"
+covers = ["CAP-60", "CAP-4", "CAP-16", "CAP-14"]
+after = [{ epic = 55, needs = "the war pack kind (55.11), whose kind lists the pixel kind extends" }]
