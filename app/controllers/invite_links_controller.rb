@@ -15,6 +15,7 @@ class InviteLinksController < ApplicationController
   def create
     authorize :invite_link, :create?
 
+    Game::RecordReferral.new.call(player: current_player, referrer_token: params[:token])
     result = Game::SendInvitation.new.call(player: current_player, recipient_token: params[:token])
     report_sent(result)
   end

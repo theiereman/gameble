@@ -2616,6 +2616,8 @@ en:
     game:
       already_granted: "This reward has already been granted."
       already_published: "This week's verdict is already out."
+      already_referred: "This player has already been referred."
+      not_a_newcomer: "Only a new player can be referred."
       already_unlocked: "Everyone already holds this card back."
       goal_not_reached: "The Brotherhood has not reached this week's goal."
       invalid_keys: "Those notifications could not be marked as read."
@@ -3223,13 +3225,18 @@ en:
       see_profile_of: See the profile of %{name}
       trade: Trade
       trade_with: Trade with %{name}
+    referral:
+      earned: "%{earned}/%{cap}"
+      help: "When a new player joins through your link and opens their first capsule, you get a capsule. %{cap} a week at most."
+      help_button: How referral works
+      title: Referral, one capsule each
+      week: This week
     invite:
       add: Add
       add_label: Add a friend
       code_field: Friend code
       code_label: Your friend code
       copied: Link copied ✓ Paste it in a message.
-      hint: "Give your code or send your link: one click and they add you."
       manual: "Could not copy: your link is %{url}"
       or_code: or with their friend code
       search_label: Search for a player by name

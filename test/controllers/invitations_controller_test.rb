@@ -258,6 +258,22 @@ class InvitationsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".friends__invitation", /Envoyée à 8F2D-K9XM/
   end
 
+  test "a newcomer who follows a link and opens a capsule earns its owner a referral capsule, counted on the Friends screen" do
+    Game::FillBank.new.call(player: @alice).value!
+    sign_in @alice
+    post invite_link_path(token: @bob.token, locale: :fr)
+    Game::OpenPack.new.call(player: @alice).value!
+
+    sign_in @bob
+    get friends_path(locale: :fr)
+
+    assert_select ".invite-panel__referral" do
+      assert_select ".referral-slots__capsule", 3
+      assert_select ".referral-slots__count", "1/3"
+      assert_select "button.help-button[data-tip=?]", "Quand un nouveau joueur s'inscrit par votre lien et ouvre sa première capsule\u202f: vous gagnez une capsule. 3 par semaine au plus."
+    end
+  end
+
   test "a link invitation to a player with no usable name shows their code" do
     @bob.update!(persona_name: "\u200B")
     sign_in @alice

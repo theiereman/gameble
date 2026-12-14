@@ -1,0 +1,18 @@
+<%# locals: (referral:) %>
+<% help = t(".help", cap: referral.cap) %>
+<section class="invite-panel__referral" aria-labelledby="referral-label">
+  <div class="invite-panel__referral-head">
+    <p class="friends__label" id="referral-label"><%= t(".title") %></p>
+    <button type="button" class="help-button" data-tip="<%= help %>" aria-label="<%= t(".help_button") %>" aria-describedby="referral-help">i</button>
+    <span id="referral-help" class="visually-hidden"><%= help %></span>
+  </div>
+  <div class="referral-slots">
+    <p class="friends__label"><%= t(".week") %></p>
+    <p class="referral-slots__row" aria-hidden="true">
+      <% referral.cap.times do |index| %>
+        <%= pixel_icon("canister-small-special", class: class_names("referral-slots__capsule", "referral-slots__capsule--empty": index >= referral.earned)) %>
+      <% end %>
+    </p>
+    <p class="referral-slots__count"><%= t(".earned", earned: referral.earned, cap: referral.cap) %></p>
+  </div>
+</section>

@@ -53,3 +53,24 @@
     transition: none;
   }
 }
+
+/* The "i" that carries a help text in its tooltip. */
+.help-button {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: var(--space-6);
+  height: var(--space-6);
+  padding: 0;
+  border: var(--space-unit) solid var(--color-line);
+  border-radius: 50%;
+  background: var(--color-panel-raised);
+  color: var(--color-accent);
+  font: var(--font-label);
+  cursor: pointer;
+}
+
+.help-button:hover,
+.help-button:focus-visible {
+  border-color: var(--color-accent);
+}

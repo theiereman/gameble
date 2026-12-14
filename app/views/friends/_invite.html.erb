@@ -1,4 +1,4 @@
-<%# locals: (friend_code:, invite_url:) %>
+<%# locals: (friend_code:, invite_url:, referral:) %>
 <%= render PanelComponent.new(brackets: true, class: "friends__panel invite-panel", id: "friends-invite") do %>
   <h2 class="friends__heading kicker"><%= t(".title") %></h2>
 
@@ -14,9 +14,10 @@
             data: { action: "bridge--share#share", controller: "bridge--share", bridge__share_url_value: invite_url, bridge__share_text_value: t(".share_text") }) do %><%= t(".send_link") %><% end %>
       <%= render ButtonComponent.new(size: :small, class: "invite-panel__send", data: { action: "share#send" }) do %><%= t(".send_link") %><% end %>
     </div>
-    <p class="invite-panel__hint"><%= t(".hint") %></p>
     <p class="invite-panel__status" role="status" data-share-target="status"></p>
   </section>
+
+  <%= render "friends/referral", referral: %>
 
   <section class="invite-panel__add" aria-labelledby="friend-add-label">
     <p class="friends__label" id="friend-add-label"><%= t(".add_label") %></p>

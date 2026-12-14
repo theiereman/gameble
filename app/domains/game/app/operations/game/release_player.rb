@@ -32,6 +32,8 @@ module Game
         ServiceSeat.where(player_id: player.id).update_all(player_id: nil, updated_at: Time.current)
         SeatNotice.where(player_id: player.id).delete_all
         GoalReward.where(player_id: player.id).delete_all
+        Referral.where(referrer_id: player.id).delete_all
+        Referral.where(referee_id: player.id).update_all(referee_id: nil, updated_at: Time.current)
         FirstDiscovery.where(player_id: player.id).update_all(pack_id: nil, updated_at: Time.current)
         SetTier.where(player_id: player.id).delete_all
         Pack.where(player_id: player.id).delete_all

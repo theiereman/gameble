@@ -3917,12 +3917,17 @@ fr:
       invite_named: "Inviter %{name}"
       accept_from: "Accepter l'invitation de %{name}"
   friends:
+    referral:
+      earned: "%{earned}/%{cap}"
+      help: "Quand un nouveau joueur s'inscrit par votre lien et ouvre sa première capsule : vous gagnez une capsule. %{cap} par semaine au plus."
+      help_button: "Comment marche le parrainage"
+      title: "Parrainage, une capsule par filleul"
+      week: "Cette semaine"
     invite:
       title: "Inviter un ami"
       code_label: "Votre code ami"
       send_link: "Envoyer mon lien"
       share_text: "Rejoins-moi sur Gameble, le jeu de cartes à échanger où chaque carte est un jeu Steam."
-      hint: "Donnez votre code, ou envoyez votre lien : un clic suffit pour vous ajouter."
       copied: "Lien copié ✓ Collez-le dans un message."
       manual: "Copie impossible : votre lien est %{url}"
       add_label: "Ajouter un ami"
@@ -6039,6 +6044,8 @@ fr:
     game:
       already_granted: "Cette récompense a déjà été accordée."
       already_published: "Le verdict de la semaine est déjà tombé."
+      already_referred: "Ce joueur a déjà un parrain."
+      not_a_newcomer: "Seul un nouveau joueur peut être parrainé."
       already_unlocked: "Tout le monde possède déjà ce dos de carte."
       goal_not_reached: "La Confrérie n'a pas atteint l'objectif de la semaine."
       invalid_keys: "Ces notifications n'ont pas pu être marquées comme lues."

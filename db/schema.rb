@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_12_230010) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_14_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -1316,6 +1316,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_230010) do
     t.index ["reactor_id"], name: "index_game_reaction_notices_on_reactor_id"
   end
 
+  create_table "game_referrals", force: :cascade do |t|
+    t.bigint "referrer_id", null: false
+    t.bigint "referee_id"
+    t.bigint "pack_id"
+    t.datetime "settled_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["pack_id"], name: "index_game_referrals_on_pack_id"
+    t.index ["referee_id"], name: "index_game_referrals_on_referee_id", unique: true
+    t.index ["referrer_id"], name: "index_game_referrals_on_referrer_id"
+  end
+
   create_table "game_seat_notices", force: :cascade do |t|
     t.bigint "player_id", null: false
     t.integer "season_number", null: false
@@ -1687,6 +1699,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_230010) do
   add_foreign_key "game_promotion_notices", "accounts_players", column: "player_id"
   add_foreign_key "game_reaction_notices", "accounts_players", column: "reactor_id"
   add_foreign_key "game_reaction_notices", "game_feed_entries", column: "feed_entry_id", on_delete: :cascade
+  add_foreign_key "game_referrals", "accounts_players", column: "referee_id"
+  add_foreign_key "game_referrals", "accounts_players", column: "referrer_id"
+  add_foreign_key "game_referrals", "game_packs", column: "pack_id"
   add_foreign_key "game_seat_notices", "accounts_players", column: "player_id"
   add_foreign_key "game_service_grades", "accounts_players", column: "player_id"
   add_foreign_key "game_service_seats", "accounts_players", column: "player_id"

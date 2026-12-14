@@ -15,6 +15,7 @@ module Game
       play: {
         Handlers::PackOpened => [ Game::PackOpened ],
         Handlers::PackOpenedFeed => [ Game::PackOpened ],
+        Handlers::Referrals => [ Game::PackOpened ],
         Handlers::CardRepostedFeed => [ Game::CardReposted ],
         Handlers::WeeklyVerdictFeed => [ Game::WeeklyVerdictReached ],
         Handlers::Promotions => [ Game::MemberGraded ],
