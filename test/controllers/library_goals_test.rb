@@ -46,7 +46,7 @@ class LibraryGoalsTest < ActionDispatch::IntegrationTest
     queries
   end
 
-  test "OBJECTIFS leads the entry with the goals in number order, each row one link to its album named by its sentence, then the free slot" do
+  test "OBJECTIFS follows the shortcuts with the goals in number order, each row one link to its album named by its sentence, then the free slot" do
     roguelike
     custom_set = create_custom_set(@player)
     hold(@player, @common)
@@ -58,7 +58,7 @@ class LibraryGoalsTest < ActionDispatch::IntegrationTest
 
     get library_path(locale: :fr)
 
-    assert_select ".set-entry > section#goals.goals[aria-labelledby=goals-title]:first-child + div.set-entry__shortcuts + turbo-frame#set-entry-in-progress + section.custom-sets"
+    assert_select ".set-entry > div.set-entry__shortcuts:first-child + section#goals.goals[aria-labelledby=goals-title] + turbo-frame#set-entry-in-progress + section.custom-sets"
     assert_select "#goals h2#goals-title", "Objectifs"
     assert_select "#goals .goals__count", "2 / 5"
     assert_select "#goals .goals__panel.panel--brackets"
