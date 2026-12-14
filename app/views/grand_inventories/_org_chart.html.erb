@@ -6,10 +6,6 @@
 <section class="org-chart" aria-labelledby="org-chart-heading">
   <header class="org-chart__head">
     <h2 id="org-chart-heading" class="kicker"><%= t("grand_inventories.org_chart.heading") %></h2>
-    <p class="org-chart__counts">
-      <%= t("grand_inventories.org_chart.counts", count: chart.active_count, active: number_with_delimiter(chart.active_count),
-        posted: number_with_delimiter(chart.posted_count)) %>
-    </p>
   </header>
   <div class="org-chart__tree">
     <div class="org-chart__direction">

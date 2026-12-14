@@ -3741,16 +3741,11 @@ fr:
           week: "Cette semaine : %{count}"
     org_chart:
       heading: "Organigramme"
-      counts:
-        zero: "%{active} membre actif · %{posted} en poste"
-        one: "%{active} membre actif · %{posted} en poste"
-        other: "%{active} membres actifs · %{posted} en poste"
       direction:
         name: "La Direction"
         line: "Identité secrète"
       committee: "Comité de direction"
       vacant: "Poste vacant"
-      posted: "%{number} en poste"
       group: "%{post} · %{count}"
       you: "Vous"
       member: "%{name}, %{figure}, voir ses services"
@@ -3781,6 +3776,7 @@ fr:
           one: "duel cette saison"
           other: "duels cette saison"
       place:
+        link: "Votre poste, %{post} : voir mes indicateurs"
         heading: "Votre poste"
         no_post: "Sans poste"
         share:
@@ -3790,7 +3786,6 @@ fr:
           exploration: "de l'Exploration cette saison"
           strategy: "de la Stratégie cette saison"
         percent: "%{share}\u202F%"
-        metrics: "Mes indicateurs"
       race:
         rank:
           zero: "%{count}e"

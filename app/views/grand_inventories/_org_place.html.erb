@@ -1,9 +1,9 @@
 <%# locals: (place:) %>
-<section class="org-place" aria-labelledby="org-place-heading">
+<%= link_to me_path(anchor: "own-metrics-heading"), class: "org-place", aria: { label: t("grand_inventories.org_chart.place.link", post: place.title ? profile_title_text(place.title) : t("grand_inventories.org_chart.place.no_post")) } do %>
   <div class="org-place__post">
     <%= player_avatar(current_player, class_name: "org-place__avatar") %>
     <div>
-      <h2 id="org-place-heading" class="org-place__kicker kicker"><%= t("grand_inventories.org_chart.place.heading") %></h2>
+      <h2 class="org-place__kicker kicker"><%= t("grand_inventories.org_chart.place.heading") %><%= chevron_icon(class: "org-place__arrow") %></h2>
       <p class="org-place__title"><%= place.title ? profile_title_text(place.title) : t("grand_inventories.org_chart.place.no_post") %></p>
       <% if place.title %>
         <p class="org-place__service"><%= t("service_stars.service_of.#{place.service}") %></p>
@@ -26,7 +26,4 @@
       </div>
     </dl>
   <% end %>
-  <%= render ButtonComponent.new(variant: :link, href: me_path(anchor: "own-metrics-heading"), class: "org-place__metrics") do %>
-    <%= t("grand_inventories.org_chart.place.metrics") %>
-  <% end %>
-</section>
+<% end %>

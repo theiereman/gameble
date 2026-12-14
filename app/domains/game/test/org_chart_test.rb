@@ -39,7 +39,6 @@ class Game::OrgChartTest < ActiveSupport::TestCase
 
     column = archives
 
-    assert_equal [ 9, 3 ], [ column.total, column.posted ]
     assert_equal [ [ 4, [ [ senior.id, 1 ] ] ], [ 2, [ [ high.id, 5 ], [ low.id, 3 ] ] ] ], grouped(column)
   end
 
@@ -48,7 +47,7 @@ class Game::OrgChartTest < ActiveSupport::TestCase
 
     strategy = chart.columns.find { it.service == "strategy" }
 
-    assert_equal [ 0, [] ], [ strategy.posted, strategy.groups ]
+    assert_equal [], strategy.groups
     assert_equal Game::Services::KEYS, chart.columns.map(&:service)
   end
 
@@ -86,7 +85,7 @@ class Game::OrgChartTest < ActiveSupport::TestCase
 
     assert_equal [ "archives", holder, true ], result.committee.first.then { [ it.service, it.player, it.held ] }
     assert_equal [ false ], result.committee.drop(1).map(&:held).uniq
-    assert_equal [ 1, [] ], archives(result).then { [ it.posted, it.groups ] }
+    assert_equal [], archives(result).groups
     place = Game::OrgChart.place(holder, now: NOW)
     assert_equal [ Game::WornTitle::Seat.new("archives"), 4, :running ], [ place.title, place.figure, place.race.state ]
   end
@@ -139,6 +138,6 @@ class Game::OrgChartTest < ActiveSupport::TestCase
     complete_sets(early, 2, first: 990_000, reached_at: NOW - 400.days)
     unpublish_seasons!
 
-    assert_equal [ 3, [ [ 2, [ [ early.id, 3 ] ] ] ] ], archives.then { [ it.total, grouped(it) ] }
+    assert_equal [ [ 2, [ [ early.id, 3 ] ] ] ], grouped(archives)
   end
 end

@@ -193,9 +193,10 @@ class GrandInventoriesControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ "2", "29\u202F%", "2e" ], css_select(".org-place__value").map { it.text.strip }
     assert_select ".org-place__label", "à 3 sets complétés du 1er"
     assert_select ".org-place__label", "des Archives cette saison"
-    assert_select ".org-place a[href=?]", me_path(locale: :fr, anchor: "own-metrics-heading"), text: /Mes indicateurs/
+    assert_select "a.org-place[href=?][aria-label=?] .org-place__kicker svg", me_path(locale: :fr, anchor: "own-metrics-heading"), "Votre poste, Archiviste : voir mes indicateurs"
+    assert_select "a.org-place a", false
     assert_select ".org-committee .org-seat--vacant", 5
-    assert_select ".org-service__total", text: /7\s+sets complétés cette saison/, count: 1
+    assert_select ".org-service__total, .org-service__posted, .org-chart__counts", false
     assert_select "a.org-member.org-member--me[href=?]", brother_services_path(locale: :fr, token: @player.token) do
       assert_select ".org-member__name", "Vous"
       assert_select ".org-member__figure", "2"
@@ -222,7 +223,6 @@ class GrandInventoriesControllerTest < ActionDispatch::IntegrationTest
     assert_select "a.org-member[href=?]", brother_services_path(locale: :fr, token: shown.token)
     assert_select "span.org-member .org-member__name", "Membre discret"
     assert_select "span.org-member .org-member__figure", "1"
-    assert_select ".org-chart__counts", "3 membres actifs · 3 en poste"
     assert_select ".org-unposted__heading", "Sans poste · 0 membre"
   end
 

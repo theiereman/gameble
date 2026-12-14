@@ -3029,15 +3029,11 @@ en:
           week: "This week: %{count}"
     org_chart:
       heading: Org chart
-      counts:
-        one: "%{active} active member · %{posted} in post"
-        other: "%{active} active members · %{posted} in post"
       direction:
         name: Management
         line: Secret identity
       committee: Executive Committee
       vacant: Vacant post
-      posted: "%{number} in post"
       group: "%{post} · %{count}"
       you: You
       member: "%{name}, %{figure}, see their services"
@@ -3062,6 +3058,7 @@ en:
           one: duel this season
           other: duels this season
       place:
+        link: "Your post, %{post}: see my indicators"
         heading: Your post
         no_post: No post
         share:
@@ -3071,7 +3068,6 @@ en:
           exploration: of Exploration this season
           strategy: of Strategy this season
         percent: "%{share}%"
-        metrics: My indicators
       race:
         rank: "No. %{count}"
         no_rank: "—"

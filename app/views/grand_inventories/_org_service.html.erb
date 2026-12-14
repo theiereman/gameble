@@ -2,12 +2,7 @@
 <section class="org-service" aria-labelledby="org-service-<%= column.service %>">
   <header class="org-service__head">
     <h3 id="org-service-<%= column.service %>" class="kicker"><%= t("service_stars.services.#{column.service}") %></h3>
-    <span class="org-service__posted"><%= t("grand_inventories.org_chart.posted", number: number_with_delimiter(column.posted)) %></span>
   </header>
-  <p class="org-service__total">
-    <span class="org-service__figure"><%= number_with_delimiter(column.total) %></span>
-    <span class="org-service__unit"><%= t("grand_inventories.org_chart.units.#{column.service}", count: column.total) %></span>
-  </p>
   <% column.groups.each do |group| %>
     <div class="org-service__group">
       <p class="org-service__post"><%= org_group_heading(column.service, group) %></p>

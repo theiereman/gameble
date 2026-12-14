@@ -3,7 +3,7 @@ module Game
     Chart = Data.define(:committee, :columns, :unposted, :active_count) do
       def posted_count = active_count - unposted.size
     end
-    Column = Data.define(:service, :total, :posted, :groups)
+    Column = Data.define(:service, :groups)
     Group = Data.define(:grade, :members)
     Member = Data.define(:player, :figure, :shown, :me)
     Post = Data.define(:title, :service, :race)
@@ -19,11 +19,9 @@ module Game
       figures = SeatRace.call(from:, to: now, grade: Services::GRADES.first.grade).transform_values { |standings| standings.to_h { [ it.player_id, it.figure ] } }
       member = ->(player, figure = nil) { Member.new(player, figure, ProfileAccess.visible?(viewer, player, friends:), player == viewer) }
       posts = players.filter_map { |player| [ player, titles[player.id] ] if titles[player.id].is_a?(WornTitle::Post) }
-      seated = titles.values.grep(WornTitle::Seat).map(&:service).tally
-      totals = ServiceFigures.totals(from:, to: now)
       columns = Services::KEYS.map do |service|
         members = posts.select { |_, post| post.service == service }.map { |player, post| [ post.grade, member.call(player, figures[service].fetch(player.id, 0)) ] }
-        Column.new(service, totals.fetch(service), members.size + seated.fetch(service, 0), groups(members))
+        Column.new(service, groups(members))
       end
       Chart.new(committee(viewer), columns, players.reject { titles.key?(it.id) }.map(&member), players.size)
     end
