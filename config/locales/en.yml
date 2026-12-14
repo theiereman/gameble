@@ -5120,10 +5120,13 @@ en:
             market, friends, profile, activity feed): performance of the terms of
             use you accept by signing in (GDPR Article 6(1)(b));'
           intro: 'Why, and on what basis:'
-          moderation: 'moderating the community (reports, bans, moderation history,
+          moderation: 'moderating the community (squad name checks, reports, bans, moderation history,
             alt-account signals): the publisher''s legitimate interest in enforcing
             the rules and protecting players (Article 6(1)(f));'
-          no_automation: No decision about you is made by automated means.
+          no_automation: 'No decision about you is based solely on automated processing:
+            a squad name the check finds suspicious is only hidden from other players,
+            and the squad leader still sees it, until a moderator confirms or restores
+            it.'
           requests: 'answering your messages and your requests about your data: legal
             obligation (Article 6(1)(c)).'
           security: 'securing the site and fixing errors (server logs, abuse limiting,
@@ -5134,6 +5137,9 @@ en:
             the account exists; an account with no signed-in visit for three years
             is deleted as if you had deleted it yourself, except those of moderators
             and administrators;'
+          anthropic: 'a squad name sent to Anthropic for its check: deleted by Anthropic
+            within 30 days of the check; Gameble keeps the result of the check for
+            as long as the name stays the same;'
           backups: 'the database backups, encrypted and kept in France: the last 7
             daily backups, that is 7 days in normal times; a deleted account is gone
             from them after 7 days, a little longer if a backup failed;'
@@ -5195,6 +5201,12 @@ en:
           rectification_html: 'rectification: a Steam profile name is read again at each
             Steam sign-in; for anything else, write to %{contact};'
         services:
+          anthropic: 'Anthropic, PBC checks, as our processor, each squad name when
+            it is chosen or changed: it receives only the text of the name, never your
+            profile name, your Steam id or your player id, and only answers whether
+            the name looks acceptable or suspicious. It processes that text in the
+            United States; this transfer relies on the European Commission''s standard
+            contractual clauses. Anthropic does not use it to train its models;'
           clerk: 'Clerk, Inc. handles sign-in through Apple, Discord, Google or an email code,
             as our processor: it holds the Clerk user created for you (your email address,
             the identifier Apple, Discord or Google gives for you, and your sign-in sessions),

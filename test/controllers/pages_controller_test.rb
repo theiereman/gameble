@@ -825,7 +825,9 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     get legal_path(locale: :fr)
 
     assert_response :success
-    assert_select ".legal__retention li", 13
+    assert_select ".legal__retention li", 14
+    assert_select ".legal__retention li", /\Ale nom d'escouade envoyé à Anthropic/
+    assert_select ".legal__list li", /\AAnthropic, PBC vérifie, en tant que sous-traitant, chaque nom d'escouade/
     retention = css_select(".legal__retention").text
     [ "trois ans", "un an", "30 jours", "tant que la suspension dure" ].each { assert_includes retention, it }
     assert_select ".legal__retention li", "les erreurs techniques reçues par Sentry\u202F: 30 jours\u202F;"
@@ -834,7 +836,9 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
 
     get legal_path(locale: :en)
 
-    assert_select ".legal__retention li", 13
+    assert_select ".legal__retention li", 14
+    assert_select ".legal__retention li", /\Aa squad name sent to Anthropic/
+    assert_select ".legal__list li", /\AAnthropic, PBC checks, as our processor, each squad name/
     retention = css_select(".legal__retention").text
     [ "three years", "one year", "30 days", "as long as the suspension lasts" ].each { assert_includes retention, it }
     assert_select ".legal__retention li", "technical errors received by Sentry: 30 days;"
