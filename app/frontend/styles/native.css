@@ -31,13 +31,16 @@
 }
 
 /* The capsule screen fills the space between the top bar and the native tabs, without a scroll,
-   its canister centred in the stage and its rays running out to the screen's edges. */
-:root[data-native-app] body:has(.booster[data-layout="phone"]) {
-  height: 100dvh;
+   its canister centred in the stage and its rays running out to the screen's edges. Heights follow the
+   web view's frame in percentages: a WKWebView back from the background can keep stale viewport units. */
+:root[data-native-app]:has(.booster[data-layout="phone"]) {
+  height: 100%;
+  overscroll-behavior: none;
 }
 
-:root[data-native-app]:has(.booster[data-layout="phone"]) {
-  overscroll-behavior: none;
+:root[data-native-app] body:has(.booster[data-layout="phone"]) {
+  height: 100%;
+  min-height: 0;
 }
 
 /* Clipped on the main rather than the body, whose overflow passes to the viewport: the WebView
@@ -58,6 +61,13 @@
   align-items: stretch;
   min-height: 0;
   overflow-x: visible;
+}
+
+/* The panel takes the room the page leaves it, not a height counted from the viewport. */
+:root[data-native-app] .booster[data-layout="phone"] .booster__body {
+  flex: 1 1 0;
+  height: auto;
+  min-height: 0;
 }
 
 :root[data-native-app] .booster[data-layout="phone"] .booster__stage {
