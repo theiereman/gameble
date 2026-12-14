@@ -97,6 +97,22 @@ class GrandInventoryTest < ApplicationSystemTestCase
     assert_equal 120, evaluate_script("window.scrollY")
   end
 
+  test "a scope chip half scrolled away re-reads the inventory in place, keeping the scroll" do
+    resize_to(1280, 560)
+    visit grand_inventory_path(locale: :en)
+    half_hidden = evaluate_script("Math.round(document.querySelector('.grand-inventory__chips').getBoundingClientRect().top + scrollY + 8)")
+    execute_script("window.scrollTo(0, #{half_hidden})")
+    eventually("the page should scroll") { evaluate_script("window.scrollY") == half_hidden }
+    execute_script("document.querySelector('.brotherhood-week').dataset.kept = ''")
+
+    find("[role=group] button", text: /\AThis week\z/i).click
+
+    eventually("the address should keep the week") { current_url.include?("seasons=week") }
+    assert_selector "[data-grand-inventory-target=status]", text: /\AThis week:/, visible: :all
+    assert_selector ".brotherhood-week[data-kept]"
+    assert_equal half_hidden, evaluate_script("window.scrollY")
+  end
+
   test "a tab of the screen swaps in place below the week header, keeping the scroll" do
     resize_to(1280, 480)
     visit grand_inventory_path(locale: :en, tab: "chart")

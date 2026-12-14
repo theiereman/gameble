@@ -10,7 +10,7 @@ export function focusCurrent(root: ParentNode, group: string): HTMLElement | nul
   const navs = Array.from(root.querySelectorAll("nav")).filter((nav) => nav.getAttribute("aria-label") === group)
   for (const nav of navs) {
     const current = nav.querySelector<HTMLElement>(CURRENT)
-    current?.focus()
+    current?.focus({ preventScroll: true })
     if (current && document.activeElement === current) return current
   }
   return null

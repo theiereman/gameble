@@ -34,7 +34,7 @@ export default class extends Controller<HTMLElement> {
   }
 
   private announce(frame: HTMLElement): void {
-    this.chipTargets.find((chip) => chip.getAttribute("aria-pressed") === "true")?.focus()
+    this.chipTargets.find((chip) => chip.getAttribute("aria-pressed") === "true")?.focus({ preventScroll: true })
     const status = frame.querySelector<HTMLElement>("[data-grand-inventory-status]")?.textContent?.trim() ?? ""
     this.statusTarget.textContent = status
   }
