@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest"
 import {
   chipsOn,
+  clearedAddress,
+  clearedField,
+  clearScopeOf,
   countOf,
   countsByGroup,
   groupNames,
@@ -139,5 +142,70 @@ describe("priceGroup", () => {
 
     expect(totalOf(counts)).toBe(3)
     expect(countOf(counts, ["price"])).toBe(2)
+  })
+})
+
+describe("clearedField", () => {
+  const field = (type: string, name: string, value = "") => ({ type, name, value })
+  const defaults = { state: "all", setKind: "theme" }
+
+  it("empties the search and the price bounds, unticks every chip and goes back to the default order", () => {
+    expect(clearedField(field("search", "q", "portal"), "all", defaults)).toEqual({ value: "" })
+    expect(clearedField(field("text", "min_price", "100"), "all", defaults)).toEqual({ value: "" })
+    expect(clearedField(field("text", "max_price", "900"), "all", defaults)).toEqual({ value: "" })
+    expect(clearedField(field("checkbox", "rarity[]", "rare"), "all", defaults)).toEqual({ checked: false })
+    expect(clearedField(field("checkbox", "wanted", "1"), "all", defaults)).toEqual({ checked: false })
+    expect(clearedField(field("radio", "sort", "price_asc"), "all", defaults)).toEqual({ checked: false })
+    expect(clearedField(field("radio", "sort", ""), "all", defaults)).toEqual({ checked: true })
+  })
+
+  it("ticks the default state alone", () => {
+    expect(clearedField(field("checkbox", "state[]", "all"), "all", defaults)).toEqual({ checked: true })
+    expect(clearedField(field("checkbox", "state[]", "missing"), "all", defaults)).toEqual({ checked: false })
+  })
+
+  it("drops a chosen list held in hidden fields, such as the shop's seasons", () => {
+    expect(clearedField(field("hidden", "season[]", "3"), "all", defaults)).toBe("removed")
+    expect(clearedField(field("hidden", "season[]", "3"), "query", defaults)).toBeNull()
+  })
+
+  it("brings the set picker back to its first kind with an empty set search", () => {
+    expect(clearedField(field("radio", "set_kind", "theme"), "all", defaults)).toEqual({ checked: true })
+    expect(clearedField(field("radio", "set_kind", "genre"), "all", defaults)).toEqual({ checked: false })
+    expect(clearedField(field("search", "set_q", "hor"), "all", defaults)).toEqual({ value: "" })
+  })
+
+  it("leaves what is not a filter: the hidden order and scope", () => {
+    expect(clearedField(field("hidden", "sort", "ending"), "all", defaults)).toBeNull()
+    expect(clearedField(field("hidden", "seasons", "current"), "all", defaults)).toBeNull()
+  })
+
+  it("empties the search alone when only the search is cleared", () => {
+    expect(clearedField(field("search", "q", "portal"), "query", defaults)).toEqual({ value: "" })
+    expect(clearedField(field("checkbox", "rarity[]", "rare"), "query", defaults)).toBeNull()
+    expect(clearedField(field("text", "min_price", "100"), "query", defaults)).toBeNull()
+  })
+})
+
+describe("clearedAddress", () => {
+  it("carries the order chosen since the page loaded, and drops a default one", () => {
+    expect(clearedAddress("http://localhost/en/market?sort=ending", "price_asc")).toBe(
+      "http://localhost/en/market?sort=price_asc",
+    )
+    expect(clearedAddress("http://localhost/en/market?sort=ending&q=portal", "")).toBe(
+      "http://localhost/en/market?q=portal",
+    )
+  })
+
+  it("keeps the link as it is without an order field", () => {
+    expect(clearedAddress("http://localhost/en/library/cards", undefined)).toBe("http://localhost/en/library/cards")
+  })
+})
+
+describe("clearScopeOf", () => {
+  it("clears the search alone when asked, every filter otherwise", () => {
+    expect(clearScopeOf("query")).toBe("query")
+    expect(clearScopeOf("all")).toBe("all")
+    expect(clearScopeOf(undefined)).toBe("all")
   })
 })

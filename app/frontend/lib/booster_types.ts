@@ -36,9 +36,7 @@ export const CLICK_AFTER_DRAG = 300
 
 export type Layout = "phone" | "narrow" | "wide"
 
-export const PHONE_QUERY = "(max-width: 719px)"
-
-export const NARROW_QUERY = "(max-width: 899px)"
+export { NARROW_QUERY, PHONE_QUERY } from "./breakpoints"
 
 export type RevealAllStep = { index: number; wait: "full" | "gap" }
 

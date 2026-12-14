@@ -1,11 +1,9 @@
 <%# locals: (filters:, rarities:, sort:, results:, wanted_count: nil, caps: {}) %>
-<%= form_with url: market_shop_path, method: :get, class: "filters market-filters market-shop__filters", html: { role: "search" }, data: {
+<%= form_with url: market_shop_path, method: :get, id: "shop-filters", class: "filters market-filters market-shop__filters", html: { role: "search" }, data: {
   controller: "collection-filters", turbo_frame: "collection-results",
   action: "input->collection-filters#typed compositionend->collection-filters#typed change->collection-filters#changed " \
-    "submit->collection-filters#submitted turbo:frame-load@document->collection-filters#resultsLoaded"
+    "submit->collection-filters#submitted turbo:frame-load@document->collection-filters#resultsLoaded click@document->collection-filters#clear"
 } do %>
-  <%= hidden_field_tag :sort, sort, id: nil %>
-  <% filters.seasons.each do |number| %><%= hidden_field_tag "season[]", number, id: nil %><% end %>
   <div class="filters__search">
     <label class="visually-hidden" for="shop-search"><%= t(".search_label") %></label>
     <%= search_field_tag "q", filters.query, id: "shop-search", class: "filters__search-field", autocomplete: "off",
@@ -49,6 +47,6 @@
     <% end %>
   <% end %>
   <%= link_to t("library.filters.clear"), market_shop_path(sort:), class: "filters__clear",
-        data: { turbo_frame: "_top", collection_filters_target: "clear" }, hidden: !filters.any? %>
+        data: { turbo_frame: "_top", collection_filters_target: "clear", clears_filters: "all" }, hidden: !filters.any? %>
   <noscript><%= submit_tag t("library.filters.apply"), name: nil, class: "filters__apply" %></noscript>
 <% end %>

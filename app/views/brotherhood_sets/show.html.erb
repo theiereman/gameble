@@ -25,7 +25,7 @@
     states: @filters.states, states_asked: @filters.states_asked, query: @filters.query, hidden: { seasons: }.compact,
     clear_path: brotherhood_set_path(kind: @set.kind, key: @set.key, seasons:), clear_action: "replace",
     search_label: t("brotherhood_sets.show.search.label"), search_placeholder: t("brotherhood_sets.show.search.placeholder") %>
-  <%= turbo_frame_tag "collection-results", target: "_top", data: { turbo_action: "replace" } do %>
+  <%= turbo_frame_tag "collection-results", target: "_top", autoscroll: true, data: { turbo_action: "replace", autoscroll_block: "nearest" } do %>
     <p class="visually-hidden" role="status"><%= t("library.grid.result", count: @pagy.count) %></p>
     <% if @slots.any? %>
       <ol class="collection-grid collection-grid--fill set-album__grid brotherhood-set__grid" aria-label="<%= t("brotherhood_sets.show.slots") %>"
@@ -35,7 +35,7 @@
     <% else %>
       <p class="collection-grid__empty"><%= @pagy.count.positive? ? t("library.grid.past_the_end") : t("library.grid.empty") %></p>
     <% end %>
-    <%= render "library/pages", pagy: @pagy, empty: @slots.empty? %>
+    <%= render "library/pages", pagy: @pagy, empty: @slots.empty?, frame: "collection-results" %>
   <% end %>
   <% if current_player.nil? %>
     <div class="brotherhood-set__join">

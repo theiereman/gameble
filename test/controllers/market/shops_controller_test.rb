@@ -135,6 +135,14 @@ class Market::ShopsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".sort__option[href*='sort=price_asc'][href*='rarity%5B%5D=rare'][href*='q=blue']"
     assert_select ".sort__option[href*='season%5B%5D=1'][href*='rarity%5B%5D=rare']"
     assert_select ".sort__option[href*='epic']", 0
+    assert_select ".sort__option:not([data-turbo-frame=collection-results][data-turbo-action=advance])", 0
+    assert_select "form#shop-filters input[name=sort]", false
+    assert_select "turbo-frame#collection-results input[type=hidden][name=sort][form=shop-filters][value=price_desc]"
+
+    get market_shop_path(locale: :en, season: [ "1" ])
+
+    assert_select "form#shop-filters input[name='season[]']", false
+    assert_select "turbo-frame#collection-results input[type=hidden][name='season[]'][form=shop-filters][value='1']"
 
     get market_shop_path(locale: :en)
 
@@ -146,6 +154,8 @@ class Market::ShopsControllerTest < ActionDispatch::IntegrationTest
 
     assert_select ".empty-state__line", "Aucune carte des Archives ne correspond à ces filtres."
     assert_select "#archive-offers", 0
+    assert_select "turbo-frame#collection-results a.button--secondary[data-clears-filters=all]"
+    assert_select "form.market-shop__filters[data-action~='click@document->collection-filters#clear'] > a.filters__clear[data-clears-filters=all]"
 
     empty_archive_stock!
     get market_shop_path(locale: :fr)

@@ -22,7 +22,7 @@
   <% end %>
   <%= render "library/filters", filters:, state_choices: SetAlbumFilters::STATES, states: filters.states, states_asked: filters.states_asked,
     query: filters.query, clear_path: request.path, clear_action: "replace", search_label: t("library.album.search.label"), search_placeholder: t("library.album.search.placeholder") %>
-  <%= turbo_frame_tag "collection-results", target: "_top", data: { turbo_action: "replace" } do %>
+  <%= turbo_frame_tag "collection-results", target: "_top", autoscroll: true, data: { turbo_action: "replace", autoscroll_block: "nearest" } do %>
     <p class="visually-hidden" role="status"><%= t("library.grid.result", count: pagy.count) %></p>
     <% if slots.any? %>
       <ol class="collection-grid collection-grid--fill set-album__grid" aria-label="<%= t("library.album.slots") %>"
@@ -51,6 +51,6 @@
     <% else %>
       <p class="collection-grid__empty"><%= pagy.count.positive? ? t("library.grid.past_the_end") : t("library.grid.empty") %></p>
     <% end %>
-    <%= render "library/pages", pagy:, empty: slots.empty? %>
+    <%= render "library/pages", pagy:, empty: slots.empty?, frame: "collection-results" %>
   <% end %>
 </div>

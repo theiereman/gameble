@@ -47,6 +47,10 @@
   box-shadow: var(--focus-ring-gap), var(--control-border);
 }
 
+.grand-inventory__tab-frame {
+  display: contents;
+}
+
 .grand-inventory__frame {
   display: flex;
   flex-direction: column;

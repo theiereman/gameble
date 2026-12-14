@@ -1,12 +1,11 @@
 <%# locals: (filters:, options:, sort:, results:, wanted_count: nil) %>
 <% counts = market_filter_counts(filters) %>
 <% pastilles = market_filter_pastilles(toggles: current_player.present?, sets_offered: @set_kinds.any?, genres: options.genres, seasons: options.seasons) %>
-<%= form_with url: market_path, method: :get, class: "filters market-filters", html: { role: "search" }, data: {
+<%= form_with url: market_path, method: :get, id: "market-filters", class: "filters market-filters", html: { role: "search" }, data: {
   controller: "collection-filters", turbo_frame: "collection-results",
   action: "input->collection-filters#typed compositionend->collection-filters#typed change->collection-filters#changed " \
-    "submit->collection-filters#submitted turbo:frame-load->collection-filters#setsLoaded turbo:frame-load@document->collection-filters#resultsLoaded"
+    "submit->collection-filters#submitted turbo:frame-load->collection-filters#setsLoaded turbo:frame-load@document->collection-filters#resultsLoaded click@document->collection-filters#clear"
 } do %>
-  <%= hidden_field_tag :sort, sort, id: nil %>
   <div class="filters__search">
     <label class="visually-hidden" for="market-search"><%= t("markets.filters.search_label") %></label>
     <%= search_field_tag "q", filters.query, id: "market-search", class: "filters__search-field", autocomplete: "off",
@@ -77,6 +76,6 @@
     <% end %>
   <% end %>
   <%= link_to t("library.filters.clear"), market_path(sort:), class: "filters__clear",
-        data: { turbo_frame: "_top", collection_filters_target: "clear" }, hidden: !filters.any? %>
+        data: { turbo_frame: "_top", collection_filters_target: "clear", clears_filters: "all" }, hidden: !filters.any? %>
   <noscript><%= submit_tag t("library.filters.apply"), name: nil, class: "filters__apply" %></noscript>
 <% end %>

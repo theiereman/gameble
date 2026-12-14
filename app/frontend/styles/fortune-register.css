@@ -3,6 +3,16 @@
   container-type: inline-size;
 }
 
+.register__frame {
+  display: contents;
+}
+
+.register__board-frame {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-stack-page);
+}
+
 /* ---- Overview: the viewer's luck, the gauge, the period's figures ---- */
 
 .register__overview {

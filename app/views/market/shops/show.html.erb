@@ -29,7 +29,7 @@
   <% if @offers.rows.empty? %>
     <%= render EmptyStateComponent.new(line: @filters.any? ? t(".no_match") : t(".empty")) do |empty| %>
       <% if @filters.any? %>
-        <% empty.with_action do %><%= render ButtonComponent.new(variant: :secondary, size: :small, href: market_shop_path(sort: @sort)) do %><%= t("library.filters.clear") %><% end %><% end %>
+        <% empty.with_action do %><%= render ButtonComponent.new(variant: :secondary, size: :small, href: market_shop_path(sort: @sort), data: { clears_filters: "all" }) do %><%= t("library.filters.clear") %><% end %><% end %>
       <% end %>
     <% end %>
   <% else %>

@@ -1,0 +1,113 @@
+<turbo-frame class="grand-inventory__tab-frame" data-controller="frame-focus" data-action="click-&gt;frame-focus#remember turbo:frame-load-&gt;frame-focus#restore" id="brotherhood-tab" target="_top">
+    <nav class="tabs" aria-label="Brotherhood views">
+          <a class="tabs__tab" data-turbo-frame="brotherhood-tab" data-turbo-action="advance" href="/en/inventory">Inventory</a>
+          <span class="tabs__tab tabs__tab--current" aria-current="page" tabindex="-1">Org chart</span>
+    </nav>
+    <div class="tabs__panel">
+        
+<section class="org-chart" aria-labelledby="org-chart-heading">
+  <header class="org-chart__head">
+    <h2 id="org-chart-heading" class="kicker">Org chart</h2>
+  </header>
+  <div class="org-chart__tree">
+    <div class="org-chart__direction">
+      <p class="org-chart__direction-name">Management</p>
+      <p class="org-chart__direction-line">Secret identity</p>
+    </div>
+    <div class="org-committee">
+  <h3 class="org-committee__heading kicker">Executive Committee</h3>
+  <div class="org-committee__branch" aria-hidden="true"></div>
+      <div class="org-seat org-seat--vacant">
+        <span class="org-seat__avatar org-seat__avatar--vacant" aria-hidden="true">?</span>
+        <span class="org-seat__who">
+          <span class="org-seat__name">Vacant post</span>
+          <span class="org-seat__title">Director of the Archives</span>
+        </span>
+      </div>
+      <div class="org-seat org-seat--vacant">
+        <span class="org-seat__avatar org-seat__avatar--vacant" aria-hidden="true">?</span>
+        <span class="org-seat__who">
+          <span class="org-seat__name">Vacant post</span>
+          <span class="org-seat__title">Director of the Exchange</span>
+        </span>
+      </div>
+      <div class="org-seat org-seat--vacant">
+        <span class="org-seat__avatar org-seat__avatar--vacant" aria-hidden="true">?</span>
+        <span class="org-seat__who">
+          <span class="org-seat__name">Vacant post</span>
+          <span class="org-seat__title">Director of Trades</span>
+        </span>
+      </div>
+      <div class="org-seat org-seat--vacant">
+        <span class="org-seat__avatar org-seat__avatar--vacant" aria-hidden="true">?</span>
+        <span class="org-seat__who">
+          <span class="org-seat__name">Vacant post</span>
+          <span class="org-seat__title">Director of Exploration</span>
+        </span>
+      </div>
+      <div class="org-seat org-seat--vacant">
+        <span class="org-seat__avatar org-seat__avatar--vacant" aria-hidden="true">?</span>
+        <span class="org-seat__who">
+          <span class="org-seat__name">Vacant post</span>
+          <span class="org-seat__title">Director of Strategy</span>
+        </span>
+      </div>
+</div>
+
+      <section class="org-service" aria-labelledby="org-service-archives">
+  <header class="org-service__head">
+    <h3 id="org-service-archives" class="kicker">Archives</h3>
+  </header>
+</section>
+
+      <section class="org-service" aria-labelledby="org-service-bourse">
+  <header class="org-service__head">
+    <h3 id="org-service-bourse" class="kicker">Exchange</h3>
+  </header>
+</section>
+
+      <section class="org-service" aria-labelledby="org-service-exchanges">
+  <header class="org-service__head">
+    <h3 id="org-service-exchanges" class="kicker">Trades</h3>
+  </header>
+</section>
+
+      <section class="org-service" aria-labelledby="org-service-exploration">
+  <header class="org-service__head">
+    <h3 id="org-service-exploration" class="kicker">Exploration</h3>
+  </header>
+</section>
+
+      <section class="org-service" aria-labelledby="org-service-strategy">
+  <header class="org-service__head">
+    <h3 id="org-service-strategy" class="kicker">Strategy</h3>
+  </header>
+</section>
+
+  </div>
+</section>
+<section class="org-unposted" aria-labelledby="org-unposted-heading">
+  <h2 id="org-unposted-heading" class="org-unposted__heading kicker">
+    No post · 0 members
+  </h2>
+</section>
+
+    </div>
+    <dialog id="service-star-sheet" class="modal bottom-sheet" aria-labelledby="service-star-sheet-title" data-controller="bottom-sheet" data-action="click@document-&gt;bottom-sheet#openFrom click-&gt;bottom-sheet#closeOnScrim keydown-&gt;bottom-sheet#keydown pointermove-&gt;bottom-sheet#move pointerup-&gt;bottom-sheet#release pointercancel-&gt;bottom-sheet#cancelDrag">
+  <div class="panel panel--brackets modal__panel bottom-sheet__panel" data-bottom-sheet-target="panel">
+    <div class="bottom-sheet__grip" data-action="pointerdown-&gt;bottom-sheet#grab">
+      <span class="modal__handle" aria-hidden="true"></span>
+      <div class="modal__head">
+        <p id="service-star-sheet-title" class="modal__title kicker">Post in the Brotherhood</p>
+        <button type="button" class="modal__close" aria-label="Close" data-bottom-sheet-target="close" data-action="bottom-sheet#close">
+          <svg class="pixel-icon modal__close-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 7" width="14" height="14" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM5 1h1v1h-1zM2 2h1v1h-1zM4 2h1v1h-1zM3 3h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM1 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM6 6h1v1h-1z"></path></svg>
+        </button>
+      </div>
+    </div>
+    <div class="bottom-sheet__body" data-bottom-sheet-target="body">
+  <turbo-frame class="service-star__frame" data-bottom-sheet-target="frame" data-action="turbo:frame-load-&gt;bottom-sheet#arrive" id="service-star"></turbo-frame>
+</div>
+</div>
+</dialog>
+
+</turbo-frame>

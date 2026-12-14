@@ -9,7 +9,7 @@
 <%= form_with url: local_assigns.fetch(:url) { request.path }, method: :get, class: "filters", html: { role: "search", id: local_assigns[:id] }, data: {
   controller: "collection-filters", turbo_frame: "collection-results",
   action: "input->collection-filters#typed compositionend->collection-filters#typed change->collection-filters#changed " \
-    "submit->collection-filters#submitted turbo:frame-load->collection-filters#setsLoaded turbo:frame-load@document->collection-filters#resultsLoaded"
+    "submit->collection-filters#submitted turbo:frame-load->collection-filters#setsLoaded turbo:frame-load@document->collection-filters#resultsLoaded click@document->collection-filters#clear"
 } do %>
   <% local_assigns.fetch(:hidden, {}).each do |name, value| %>
     <%= hidden_field_tag name, value, id: nil %>
@@ -48,6 +48,6 @@
       </div>
     </details>
   <% end %>
-  <%= link_to t("library.filters.clear"), clear_path, class: "filters__clear", data: { turbo_frame: "_top", turbo_action: local_assigns[:clear_action], collection_filters_target: "clear" }, hidden: (count.zero? && query.blank?) %>
+  <%= link_to t("library.filters.clear"), clear_path, class: "filters__clear", data: { turbo_frame: "_top", turbo_action: local_assigns[:clear_action], collection_filters_target: "clear", clears_filters: "all" }, hidden: (count.zero? && query.blank?) %>
   <noscript><%= submit_tag t("library.filters.apply"), name: nil, class: "filters__apply" %></noscript>
 <% end %>

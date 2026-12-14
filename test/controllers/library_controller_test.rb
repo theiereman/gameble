@@ -169,7 +169,9 @@ class LibraryControllerTest < ActionDispatch::IntegrationTest
       assert_select "a[href=?]:not([rel])", "/en/library/cards?state%5B%5D=all&page=2", "Page 2"
       assert_select "a[rel=next][href=?][aria-label=?]", "/en/library/cards?state%5B%5D=all&page=2", "Next page"
       assert_select "a[rel=prev]", false
+      assert_select "a[data-turbo-frame], a[data-turbo-action]", false
     end
+    assert_select "turbo-frame#collection-results[autoscroll]", false
     assert_select "[data-controller=collection-seen]", false
     assert_select "[style]", false
   end

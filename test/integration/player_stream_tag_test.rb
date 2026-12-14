@@ -100,15 +100,15 @@ class PlayerStreamTagTest < ActionDispatch::IntegrationTest
 
     [ trades_path(locale: :en), trade_path(locale: :en, token: trade.token) ].each do |path|
       get path
-      assert_select "section.trades[data-controller='live-refresh'][data-live-refresh-signal-value='trades-updated']", 1
+      assert_select "section.trades[data-controller~='live-refresh'][data-live-refresh-signal-value='trades-updated']", 1
     end
 
     get counter_trade_path(locale: :en, token: trade.token)
     assert_response :success
-    assert_select "section.trades[data-controller='live-refresh'] .trade-board[data-trade-board-editing-value='true']", 1
+    assert_select "section.trades[data-controller~='live-refresh'] .trade-board[data-trade-board-editing-value='true']", 1
     Game::CancelTrade.new.call(player: friend, trade_id: trade.id).value!
     get new_trade_path(locale: :en, friend: friend.token)
-    assert_select "section.trades[data-controller='live-refresh'] .trade-board[data-trade-board-editing-value='true']", 1
+    assert_select "section.trades[data-controller~='live-refresh'] .trade-board[data-trade-board-editing-value='true']", 1
 
     get friends_path(locale: :en)
     assert_select "section.friends[data-controller='live-refresh'][data-live-refresh-signal-value='friends-updated']", 1

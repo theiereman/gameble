@@ -33,12 +33,14 @@ module FeedHelper
 
   def feed_types_sheet_id = "feed-types"
 
+  def feed_frame_id = "feed-screen"
+
   def feed_decor(entry)
     entry.kind == "set" && entry.tier == Catalog::TierTable::COMPLETE ? "set-complete" : entry.kind
   end
 
   def feed_chip_link(label, path, current:, classes:)
-    link_to path, class: [ classes, "filter-chip" ], aria: { current: ("true" if current) } do
+    link_to path, class: [ classes, "filter-chip" ], aria: { current: ("true" if current) }, data: { turbo_frame: feed_frame_id, turbo_action: "advance" } do
       tag.span(label, class: "filter-chip__text")
     end
   end

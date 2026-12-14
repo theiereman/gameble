@@ -1,9 +1,13 @@
 import { Controller } from "@hotwired/stimulus"
 import {
   type ChipGroup,
+  clearedAddress,
+  clearedField,
+  clearScopeOf,
   countOf,
   countsByGroup,
   groupNames,
+  isHiddenList,
   priceGroup,
   PRICE_BOUNDS,
   PRICE_GROUP,
@@ -12,14 +16,19 @@ import {
   RESULTS_FRAME,
   RESULTS_STATUS,
   SEARCH_PAUSE_MS,
+  SET_KIND_FIELD,
   SET_OPTIONS_FRAME,
+  SORT_FIELD,
   submitToFrame,
   totalOf,
 } from "../lib/collection_filters"
 import { isRangeAtBound } from "../lib/range_slider"
+import "../lib/turbo"
+import { opensElsewhere } from "../lib/screen"
 import { Debounce, summaryOf } from "../lib/set_search"
 
 const ALL_STATE = "all"
+const CLEAR_LINK = "a[data-clears-filters]"
 
 export default class extends Controller<HTMLFormElement> {
   static targets = [
@@ -112,11 +121,40 @@ export default class extends Controller<HTMLFormElement> {
     this.setStatusTarget.textContent = summaryOf(frame.querySelector("[data-set-filter-summary]")?.textContent)
   }
 
+  clear(event: Event): void {
+    const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>(CLEAR_LINK) : null
+    if (!link || event.defaultPrevented || opensElsewhere(event)) return
+    event.preventDefault()
+
+    const scope = clearScopeOf(link.dataset.clearsFilters)
+    const fields = this.inputs()
+    const state = this.groupTargets.find((group) => group.dataset.group === "state")
+    const defaults = {
+      state: state?.dataset.default ?? ALL_STATE,
+      setKind: fields.find((field) => field.type === "radio" && field.name === SET_KIND_FIELD)?.value,
+    }
+    for (const field of fields) {
+      const cleared = clearedField(field, scope, defaults)
+      if (cleared === "removed") field.remove()
+      else if (cleared) Object.assign(field, cleared)
+    }
+    window.clearTimeout(this.timer)
+    this.refresh()
+    const sort = fields.find((field) => field.type === "hidden" && field.name === SORT_FIELD)?.value
+    window.Turbo.visit(clearedAddress(link.href, sort), {
+      frame: RESULTS_FRAME,
+      action: link.dataset.turboAction === "replace" ? "replace" : "advance",
+    })
+    if (scope === "all" && this.hasSetQueryTarget) this.submitSets()
+    else this.setsTyping.cancel()
+  }
+
   resultsLoaded(event: Event): void {
     if (!(event.target instanceof HTMLElement) || event.target.id !== RESULTS_FRAME) return
 
     const results = document.getElementById(RESULTS_STATUS)?.textContent ?? ""
     for (const status of this.sheetStatusTargets) status.textContent = results
+    this.refresh()
   }
 
   // A bound changes as its field loses focus, often to the Apply button, whose own submit then cancels this one.
@@ -133,6 +171,10 @@ export default class extends Controller<HTMLFormElement> {
   private submitSets(): void {
     this.setsTyping.cancel()
     submitToFrame(this.element, document.createElement("button"), SET_OPTIONS_FRAME)
+  }
+
+  private inputs(): HTMLInputElement[] {
+    return Array.from(this.element.elements).filter((field) => field instanceof HTMLInputElement)
   }
 
   private boxes(group: HTMLElement): HTMLInputElement[] {
@@ -166,6 +208,6 @@ export default class extends Controller<HTMLFormElement> {
       badge.hidden = chosen === 0
     }
     const searching = this.hasSearchTarget && this.searchTarget.value.trim() !== ""
-    this.clearTarget.hidden = count === 0 && !searching
+    this.clearTarget.hidden = count === 0 && !searching && !this.inputs().some(isHiddenList)
   }
 }

@@ -475,7 +475,7 @@ fr:
         empty: "Aucune carte découverte pour l'instant."
         current_post: "Poste actuel"
         post: "%{post} · %{service}"
-        race_spoken: "Vous : %{figure}, le 1er : %{leader}"
+        race_spoken: "Vous : %{figure}, le 1er : %{leader}"
       welcome:
         title: "Bienvenue sur Gameble"
         founders: "Autrefois bannis de la Terre, les jeux vidéo ont été sauvés grâce aux efforts de nos illustres fondateurs."
@@ -3677,6 +3677,7 @@ fr:
       no_standing: "Aucune capsule ouverte cette semaine."
   fortune_registers:
     show:
+      board: "Classement"
       title: "Le Chattomètre"
       empty:
         week: "Aucun membre n'a encore ouvert de capsule cette semaine."
@@ -3777,7 +3778,7 @@ fr:
           one: "duel cette saison"
           other: "duels cette saison"
       place:
-        link: "Votre poste, %{post} : voir mes indicateurs"
+        link: "Votre poste, %{post} : voir mes indicateurs"
         heading: "Votre poste"
         no_post: "Sans poste"
         share:
@@ -3795,7 +3796,7 @@ fr:
         no_rank: "—"
         ineligible: "course au siège dès le grade 3"
         outside: "pas encore en course pour le siège"
-        vacant: "personne en course : le siège est à prendre"
+        vacant: "personne en course : le siège est à prendre"
         alone: "personne d'autre en course pour le siège"
         ahead: "à %{gap} du 1er"
         behind: "%{gap} d'avance sur le 2e"

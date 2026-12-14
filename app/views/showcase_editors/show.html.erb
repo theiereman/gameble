@@ -11,7 +11,7 @@
   <% else %>
     <%= render "library/filters", filters: @grid, state_choices: [], states: @states, states_asked: false, query: @query,
       clear_path: edit_showcase_path, results_count: @grid_pagy.count %>
-    <%= turbo_frame_tag "collection-results", target: "_top", data: { turbo_action: "replace" } do %>
+    <%= turbo_frame_tag "collection-results", target: "_top", autoscroll: true, data: { turbo_action: "replace", autoscroll_block: "nearest" } do %>
       <p id="collection-results-status" class="visually-hidden" role="status"><%= t("library.grid.result", count: @grid_pagy.count) %></p>
       <% if @slots.empty? %>
         <p class="collection-grid__empty"><%= @grid_pagy.count.positive? ? t("library.grid.past_the_end") : t("library.grid.empty") %></p>
@@ -22,7 +22,7 @@
           <% end %>
         </ol>
       <% end %>
-      <%= render "library/pages", pagy: @grid_pagy, empty: @slots.empty? %>
+      <%= render "library/pages", pagy: @grid_pagy, empty: @slots.empty?, frame: "collection-results" %>
     <% end %>
   <% end %>
   <%= render "showcase_editors/dock", cards: @chosen %>

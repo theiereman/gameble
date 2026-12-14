@@ -5,16 +5,18 @@ import libraryResults from "../../../test/frontend_fixtures/library_results_none
 import marketFilters from "../../../test/frontend_fixtures/market_filters.html?raw"
 import { serverTemplate } from "../lib/server_html"
 import { useFakeTimers } from "../test/fake_timers"
+import { fakeTurbo } from "../test/fake_turbo"
 import { mount } from "../test/mount"
 import CollectionFiltersController from "./collection_filters_controller"
 
 const mountFilters = (html: string) => mount(html, { "collection-filters": CollectionFiltersController })
 
-function submissions(): { count: number } {
-  const seen = { count: 0 }
+function submissions(): { count: number; frames: (string | undefined)[] } {
+  const seen = { count: 0, frames: [] as (string | undefined)[] }
   document.querySelector("form")?.addEventListener("submit", (event) => {
     event.preventDefault()
     seen.count += 1
+    seen.frames.push(event.submitter?.dataset.turboFrame)
   })
   return seen
 }
@@ -115,6 +117,50 @@ describe("the library filter row", () => {
     expect(sent.count).toBe(0)
   })
 
+  it("clears every filter in place: unticks the chips, empties the search, falls back to All and loads the clear link into the grid", () => {
+    const turbo = fakeTurbo()
+    const sent = submissions()
+    toggle(chip("rarity[]", "rare"))
+    toggle(chip("state[]", "missing"))
+    type(document.querySelector<HTMLInputElement>("#collection-search")!, "portal")
+    chip("set_kind", "ufo").checked = true
+    document.querySelector<HTMLInputElement>("#collection-set-search")!.value = "hor"
+    sent.count = 0
+    sent.frames.length = 0
+
+    clear().click()
+
+    expect(chip("rarity[]", "rare").checked).toBe(false)
+    expect(chip("state[]", "missing").checked).toBe(false)
+    expect(chip("state[]", "all").checked).toBe(true)
+    expect(document.querySelector<HTMLInputElement>("#collection-search")!.value).toBe("")
+    expect(pastille("rarity").hidden).toBe(true)
+    expect(pastille("state").hidden).toBe(true)
+    expect(clear().hidden).toBe(true)
+    expect(chip("set_kind", "theme").checked).toBe(true)
+    expect(document.querySelector<HTMLInputElement>("#collection-set-search")!.value).toBe("")
+    vi.advanceTimersByTime(1000)
+    expect(sent.frames).toEqual(["collection-set-options"])
+    expect(turbo.visit).toHaveBeenCalledOnce()
+    expect(turbo.visit).toHaveBeenCalledWith("http://localhost:3000/en/library/cards", {
+      frame: "collection-results",
+      action: "advance",
+    })
+  })
+
+  it("leaves a click that opens the clear link elsewhere to the browser", () => {
+    const turbo = fakeTurbo()
+    const sent = submissions()
+    toggle(chip("rarity[]", "rare"))
+    sent.count = 0
+
+    clear().dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, ctrlKey: true }))
+
+    expect(chip("rarity[]", "rare").checked).toBe(true)
+    expect(sent.count).toBe(0)
+    expect(turbo.visit).not.toHaveBeenCalled()
+  })
+
   it("copies the status of the reloaded grid into every filter sheet", () => {
     document.body.append(serverTemplate(libraryResults).content)
 
@@ -132,9 +178,11 @@ describe("the library filter row", () => {
 })
 
 describe("the market filters", () => {
+  let application: Application
+
   beforeEach(async () => {
     useFakeTimers()
-    await mountFilters(marketFilters)
+    application = await mountFilters(marketFilters)
   })
 
   it("counts hiding one's own sales on More and reloads the listings, then drops the count again", () => {
@@ -159,6 +207,57 @@ describe("the market filters", () => {
     await vi.advanceTimersByTimeAsync(1000)
 
     expect(sent.count).toBe(1)
+  })
+
+  it("clears the chips, the price bounds and the wanted chip, and loads the clear link that keeps the order", () => {
+    const turbo = fakeTurbo()
+    const sent = submissions()
+    toggle(chip("hide_mine", "1"))
+    toggle(chip("wanted", "1"))
+    const max = document.querySelector<HTMLInputElement>("#max_price")!
+    max.value = "10000"
+    sent.frames.length = 0
+
+    clear().click()
+
+    expect(chip("hide_mine", "1").checked).toBe(false)
+    expect(chip("wanted", "1").checked).toBe(false)
+    expect(max.value).toBe("")
+    expect(pastille("mine").hidden).toBe(true)
+    expect(clear().hidden).toBe(true)
+    expect(sent.frames).toEqual(["collection-set-options"])
+    expect(turbo.visit).toHaveBeenCalledWith("http://localhost:3000/en/market?sort=ending", {
+      frame: "collection-results",
+      action: "advance",
+    })
+  })
+
+  it("clears with the order and the seasons chosen in the listings since the page loaded", () => {
+    const turbo = fakeTurbo()
+    document.body.append(
+      serverTemplate(
+        '<turbo-frame id="collection-results">' +
+          '<input type="hidden" name="sort" value="price_asc" form="market-filters">' +
+          '<input type="hidden" name="season[]" value="3" form="market-filters">' +
+          "</turbo-frame>",
+      ).content,
+    )
+    const form = document.querySelector("form")!
+    const controller = application.getControllerForElementAndIdentifier(
+      form,
+      "collection-filters",
+    ) as CollectionFiltersController
+    controller.resultsLoaded(frameLoaded("collection-results"))
+    expect(clear().hidden).toBe(false)
+
+    clear().click()
+
+    expect(document.querySelector('input[type="hidden"][name="season[]"]')).toBeNull()
+    expect(clear().hidden).toBe(true)
+    expect(turbo.visit).toHaveBeenCalledWith("http://localhost:3000/en/market?sort=price_asc", {
+      frame: "collection-results",
+      action: "advance",
+    })
   })
 
   it("counts the wanted chip on More", () => {

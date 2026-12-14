@@ -178,6 +178,8 @@ class MarketShopPanelTest < ActionDispatch::IntegrationTest
 
     assert_select ".market-empty__title", /Personne ne vend/
     assert_select ".market-empty .empty-state__line", 0
+    assert_select ".market-empty a.button--secondary[data-clears-filters=query]"
+    assert_select "form.market-filters[data-action~='click@document->collection-filters#clear'] > a.filters__clear[data-clears-filters=all]"
   end
 
   test "a search naming several games or none keeps the usual empty lines" do

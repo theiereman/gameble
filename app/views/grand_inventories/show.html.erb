@@ -5,31 +5,35 @@
   data-controller="grand-inventory" data-action="turbo:frame-load->grand-inventory#loaded">
   <h1 id="grand-inventory-heading" class="visually-hidden"><%= t(".heading") %></h1>
   <%= render "grand_inventories/week", week: @week %>
-  <nav class="tabs" aria-label="<%= t(".screen_tabs.label") %>">
-    <% GrandInventoriesController::TABS.each do |tab| %>
-      <% if tab == @tab %>
-        <span class="tabs__tab tabs__tab--current" aria-current="page"><%= t(".screen_tabs.#{tab}") %></span>
+  <%= turbo_frame_tag "brotherhood-tab", class: "grand-inventory__tab-frame", target: "_top",
+        data: { controller: "frame-focus", action: "click->frame-focus#remember turbo:frame-load->frame-focus#restore" } do %>
+    <nav class="tabs" aria-label="<%= t(".screen_tabs.label") %>">
+      <% GrandInventoriesController::TABS.each do |tab| %>
+        <% if tab == @tab %>
+          <span class="tabs__tab tabs__tab--current" aria-current="page" tabindex="-1"><%= t(".screen_tabs.#{tab}") %></span>
+        <% else %>
+          <%= link_to t(".screen_tabs.#{tab}"), grand_inventory_path(tab: (tab unless tab == GrandInventoriesController::TABS.first)), class: "tabs__tab",
+            data: { turbo_frame: "brotherhood-tab", turbo_action: "advance" } %>
+        <% end %>
+      <% end %>
+    </nav>
+    <div class="tabs__panel">
+      <% if @tab == "chart" %>
+        <%= render "grand_inventories/org_chart", chart: @org_chart, place: @place %>
+      <% elsif @season.nil? %>
+        <%= render EmptyStateComponent.new(line: t("library.show.no_season")) %>
       <% else %>
-        <%= link_to t(".screen_tabs.#{tab}"), grand_inventory_path(tab: (tab unless tab == GrandInventoriesController::TABS.first)), class: "tabs__tab" %>
+        <%= render "grand_inventories/scopes", inventory: @inventory %>
+        <%= turbo_frame_tag "grand-inventory", class: "grand-inventory__frame", target: "_top", data: { turbo_action: "advance" } do %>
+          <%= render "grand_inventories/head", inventory: @inventory %>
+          <div class="grand-inventory__tiles">
+            <%= render "grand_inventories/sets_tile", inventory: @inventory, complete: @complete_sets, closest: @closest_sets %>
+            <%= render "grand_inventories/pioneers_tile", inventory: @inventory, board: @pioneers, titles: @pioneer_titles %>
+          </div>
+          <%= render "grand_inventories/cards", inventory: @inventory %>
+        <% end %>
       <% end %>
-    <% end %>
-  </nav>
-  <div class="tabs__panel">
-    <% if @tab == "chart" %>
-      <%= render "grand_inventories/org_chart", chart: @org_chart, place: @place %>
-    <% elsif @season.nil? %>
-      <%= render EmptyStateComponent.new(line: t("library.show.no_season")) %>
-    <% else %>
-      <%= render "grand_inventories/scopes", inventory: @inventory %>
-      <%= turbo_frame_tag "grand-inventory", class: "grand-inventory__frame", target: "_top", data: { turbo_action: "advance" } do %>
-        <%= render "grand_inventories/head", inventory: @inventory %>
-        <div class="grand-inventory__tiles">
-          <%= render "grand_inventories/sets_tile", inventory: @inventory, complete: @complete_sets, closest: @closest_sets %>
-          <%= render "grand_inventories/pioneers_tile", inventory: @inventory, board: @pioneers, titles: @pioneer_titles %>
-        </div>
-        <%= render "grand_inventories/cards", inventory: @inventory %>
-      <% end %>
-    <% end %>
-  </div>
-  <%= render "service_stars/sheet" if @tab == "chart" %>
+    </div>
+    <%= render "service_stars/sheet" if @tab == "chart" %>
+  <% end %>
 </section>

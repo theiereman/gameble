@@ -360,3 +360,7 @@
 - source_plan: `_bmad-output/initiative-gameble/plan-brotherhood-inventory-tiles.md`
   summary: Count the pioneers' week (`Game::PioneerBoard.of_period(:week)`) from the first discovery per card, as the Inventory's week scope does, so the Pioneers tile never credits a re-found edition.
   evidence: `of_period(:week)` is `FirstDiscovery.where(discovered_at: monday..)` over every edition, while `GrandInventory#discoveries_sql` for `:week` keeps one first discovery per card; a card found in season 1 and its season 2 edition found today credits the finder in the tile but not in the head.
+
+## Deferred from plan-frames-market-sorts (2026-12-14)
+
+- The sell/entrust "all cards" link is still a full visit. Loading it in a frame would also need, outside the grid, the "Only X" line, the hidden `card` field, the form action and the slot-purchase link to follow it. On entrust the doubles default would need to keep working too.

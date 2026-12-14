@@ -4,7 +4,8 @@ require_relative "../support/steam_sign_in"
 
 # Reacting from the feed through the +: the reaction, its change and its
 # removal update the bar in place, keep the scroll and the focus, and every
-# other open feed sees the counter move without a reload.
+# other open feed sees the counter move without a reload. A type chip
+# re-reads the feed in place too.
 class FeedReactionsTest < ApplicationSystemTestCase
   include ActiveJob::TestHelper
   include FeedReactions
@@ -116,5 +117,21 @@ class FeedReactionsTest < ApplicationSystemTestCase
     assert_selector "#{frame} .feed__reaction--mine[data-reaction-kind=gg][aria-pressed=true]", text: "1"
     assert_selector "#{frame} button", count: 1
     assert_no_selector "#{frame} [data-reaction-toggle]", visible: :all
+  end
+
+  test "a type chip re-reads the feed in place, keeping the scroll and advancing the address" do
+    resize_to(1280, 500)
+    visit feed_path(locale: :en)
+    assert_selector ".feed__controls .feed__filter[aria-current=true]", text: /\Aeverything\z/i
+    page.execute_script("window.scrollTo(0, 40)")
+    eventually("the page should scroll") { scroll_y == 40 }
+    page.execute_script("document.querySelector('section.feed').dataset.kept = ''")
+
+    find(".feed__controls .feed__filter", text: /\Areposts\z/i).click
+
+    assert_selector ".feed__controls .feed__filter[aria-current=true]", text: /\Areposts\z/i
+    eventually("the address should name the type") { current_url.include?("filter=reposts") }
+    assert_selector "section.feed[data-kept]"
+    assert_equal 40, scroll_y
   end
 end

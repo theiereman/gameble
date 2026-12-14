@@ -4,7 +4,7 @@
 <%= form_with url: request.path, method: :get, class: "filters", html: { role: "search" }, data: {
   controller: "collection-filters", turbo_frame: "collection-results",
   action: "input->collection-filters#typed compositionend->collection-filters#typed change->collection-filters#changed " \
-    "submit->collection-filters#submitted turbo:frame-load@document->collection-filters#resultsLoaded"
+    "submit->collection-filters#submitted turbo:frame-load@document->collection-filters#resultsLoaded click@document->collection-filters#clear"
 } do %>
   <div class="filters__search">
     <label class="visually-hidden" for="collection-search"><%= t("library.sets.search.label") %></label>
@@ -43,6 +43,6 @@
       </div>
     <% end %>
   <% end %>
-  <%= link_to t("library.filters.clear"), clear_path, class: "filters__clear", data: { turbo_frame: "_top", collection_filters_target: "clear" }, hidden: (counts.values.sum.zero? && browser.query.blank?) %>
+  <%= link_to t("library.filters.clear"), clear_path, class: "filters__clear", data: { turbo_frame: "_top", collection_filters_target: "clear", clears_filters: "all" }, hidden: (counts.values.sum.zero? && browser.query.blank?) %>
   <noscript><%= submit_tag t("library.filters.apply"), name: nil, class: "filters__apply" %></noscript>
 <% end %>

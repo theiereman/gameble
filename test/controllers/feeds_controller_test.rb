@@ -84,8 +84,8 @@ class FeedsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".feed__entry--epic", 5
     assert_select ".feed__entry--decor-pull, .feed__entry--decor-discovery", 5
     assert_equal %w[live:fr], stream_names
-    assert_select "section.feed[data-controller=feed-announcer]"
-    assert_select "section.feed[data-controller=feed-announcer]" do |section|
+    assert_select ".feed__frame-body[data-controller=feed-announcer]"
+    assert_select ".feed__frame-body[data-controller=feed-announcer]" do |section|
       templates = JSON.parse(section.sole["data-feed-announcer-templates-value"])
       assert_equal "3 nouvelles entrées dans le fil.", templates["other"].sub("%{count}", "3")
       assert_equal "1 nouvelle entrée dans le fil.", templates["one"]
@@ -285,6 +285,18 @@ class FeedsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".feed__tab[aria-current]", count: 1, text: "All"
     assert_select "a.feed__tab[href=?]", feed_path(locale: :en, tab: "friends"), text: "Friends"
     assert_equal %w[Hugo Léa Sam], names
+  end
+
+  test "the tabs and the types reload only the feed's frame, which holds the controls, the types sheet and the list, and advance the address" do
+    get feed_path(locale: :en, filter: "trades")
+
+    assert_select "section.feed > turbo-frame#feed-screen[target=_top][data-controller=frame-focus]" do
+      assert_select ".feed__controls"
+      assert_select "dialog#feed-types"
+      assert_select ".feed__tab[data-turbo-frame=feed-screen][data-turbo-action=advance]", 2
+      assert_select ".feed__filter[data-turbo-frame=feed-screen][data-turbo-action=advance]", 12
+      assert_select "a.feed__tab[href=?]", feed_path(locale: :en, tab: "friends", filter: "trades")
+    end
   end
 
   test "the tabs, the six types inline and one chip naming the type in force share the controls; the types also wait in a bottom sheet" do
@@ -662,7 +674,7 @@ class FeedsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select ".feed__entry", 5
     assert_select ".feed__pages", 0
-    assert_select "section.feed[data-controller=feed-announcer]", 0
+    assert_select ".feed__frame-body[data-controller=feed-announcer]", 0
 
     get href, headers: { "Accept" => Mime[:turbo_stream].to_s }
     assert_equal Mime[:turbo_stream], response.media_type
@@ -685,7 +697,7 @@ class FeedsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#entry-#{target.token}.feed__entry--target[aria-current=true]"
     assert_select ".feed__entry--target", 1
     assert_select "#feed-newer[hidden]"
-    assert_select "section.feed[data-controller=feed-announcer]"
+    assert_select ".feed__frame-body[data-controller=feed-announcer]"
   end
 
   test "an entry deeper down opens the feed around it: a page of newer entries above, the older below, read at render" do
@@ -698,7 +710,7 @@ class FeedsControllerTest < ActionDispatch::IntegrationTest
     expected = ordered[Game::FeedEntries::LIMIT, Game::FeedEntries::LIMIT * 2].map { "entry-#{it.token}" }
     assert_equal expected, entry_ids
     assert_select "#entry-#{target.token}.feed__entry--target"
-    assert_select "section.feed[data-controller=feed-announcer]", 0
+    assert_select ".feed__frame-body[data-controller=feed-announcer]", 0
     assert_select ".feed__newest[hidden] a.feed__newest-pill[href='/en/feed']", text: /Newest/
     assert_includes newer_link["href"], "newer="
     assert_nil next_link
@@ -753,7 +765,7 @@ class FeedsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".feed__reactions .feed__reaction", entries * Game::ReactionKinds::KINDS.size
     assert_select ".feed__reactions button", 0
     assert_select "[data-reaction-count='#{ReactionStream.slot(entry.token, "heart")}']", "1"
-    assert_equal [ "reactions:en", "live:en" ], all_stream_names
+    assert_equal [ "live:en", "reactions:en" ], all_stream_names
     assert_select "#reaction-status[role=status]"
   end
 

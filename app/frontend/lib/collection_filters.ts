@@ -83,3 +83,45 @@ export function submitToFrame<S extends FrameSubmitter>(
     submitter.remove()
   }
 }
+
+export const SEARCH_FIELD = "q"
+export const STATE_FIELD = "state[]"
+export const SET_QUERY_FIELD = "set_q"
+const LIST_SUFFIX = "[]"
+
+export type ClearScope = "all" | "query"
+
+export const clearScopeOf = (asked: string | undefined): ClearScope => (asked === "query" ? "query" : "all")
+
+export type Cleared = { value: string } | { checked: boolean } | "removed" | null
+
+export interface ClearDefaults {
+  state: string
+  setKind: string | undefined
+}
+
+export const isHiddenList = (field: { type: string; name: string }): boolean =>
+  field.type === "hidden" && field.name.endsWith(LIST_SUFFIX)
+
+export function clearedField(
+  field: { type: string; name: string; value: string },
+  scope: ClearScope,
+  defaults: ClearDefaults,
+): Cleared {
+  if (field.name === SEARCH_FIELD) return { value: "" }
+  if (scope === "query") return null
+  if (PRICE_BOUNDS.includes(field.name) || field.name === SET_QUERY_FIELD) return { value: "" }
+  if (field.type === "checkbox") return { checked: field.name === STATE_FIELD && field.value === defaults.state }
+  if (field.type === "radio" && field.name === SORT_FIELD) return { checked: field.value === DEFAULT_SORT }
+  if (field.type === "radio" && field.name === SET_KIND_FIELD) return { checked: field.value === defaults.setKind }
+  if (isHiddenList(field)) return "removed"
+  return null
+}
+
+export function clearedAddress(href: string, currentSort: string | undefined): string {
+  if (currentSort === undefined) return href
+  const address = new URL(href)
+  if (currentSort === "") address.searchParams.delete(SORT_FIELD)
+  else address.searchParams.set(SORT_FIELD, currentSort)
+  return address.toString()
+}

@@ -97,6 +97,24 @@ class GrandInventoryTest < ApplicationSystemTestCase
     assert_equal 120, evaluate_script("window.scrollY")
   end
 
+  test "a tab of the screen swaps in place below the week header, keeping the scroll" do
+    resize_to(1280, 480)
+    visit grand_inventory_path(locale: :en, tab: "chart")
+    assert_selector ".org-service", count: 5
+    execute_script("window.scrollTo(0, 40)")
+    eventually("the page should scroll") { evaluate_script("window.scrollY") == 40 }
+    execute_script("document.querySelector('.brotherhood-week').dataset.kept = ''")
+
+    find("nav.tabs a.tabs__tab", text: /\AInventory\z/i).click
+
+    assert_selector "nav.tabs .tabs__tab--current[aria-current=page]", text: /\AInventory\z/i
+    assert_focused "nav.tabs .tabs__tab--current"
+    assert_selector "#collection-slots"
+    eventually("the address should drop the tab") { !current_url.include?("tab=") }
+    assert_selector ".brotherhood-week[data-kept]"
+    assert_equal 40, evaluate_script("window.scrollY")
+  end
+
   test "the Org chart sets the Committee over five service columns on a desktop, stacks them on a phone, and a row opens the member's star" do
     wear_post(@player, service: "archives", grade: 3)
     sign_in_browser

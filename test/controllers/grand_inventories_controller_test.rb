@@ -193,7 +193,7 @@ class GrandInventoriesControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ "2", "29\u202F%", "2e" ], css_select(".org-place__value").map { it.text.strip }
     assert_select ".org-place__label", "à 3 sets complétés du 1er"
     assert_select ".org-place__label", "des Archives cette saison"
-    assert_select "a.org-place[href=?][aria-label=?] .org-place__kicker svg", me_path(locale: :fr, anchor: "own-metrics-heading"), "Votre poste, Archiviste : voir mes indicateurs"
+    assert_select "a.org-place[href=?][aria-label=?] .org-place__kicker svg", me_path(locale: :fr, anchor: "own-metrics-heading"), "Votre poste, Archiviste : voir mes indicateurs"
     assert_select "a.org-place a", false
     assert_select ".org-committee .org-seat--vacant", 5
     assert_select ".org-service__total, .org-service__posted, .org-chart__counts", false
@@ -232,8 +232,28 @@ class GrandInventoriesControllerTest < ActionDispatch::IntegrationTest
 
     get grand_inventory_path(locale: :fr, tab: "chart")
 
-    assert_select ".org-place__label", "personne en course : le siège est à prendre"
+    assert_select ".org-place__label", "personne en course : le siège est à prendre"
     assert_select ".org-place__value", "—"
+  end
+
+  test "a tab reloads only the tabs' frame, below the week header, and advances the address; the Org chart brings its star sheet" do
+    travel_to Time.utc(2026, 6, 1, 12)
+    get grand_inventory_path(locale: :en)
+
+    assert_select "section.grand-inventory > .brotherhood-week"
+    assert_select "section.grand-inventory > turbo-frame#brotherhood-tab[target=_top]" do
+      assert_select "nav.tabs a.tabs__tab[href=?][data-turbo-frame=brotherhood-tab][data-turbo-action=advance]", grand_inventory_path(locale: :en, tab: "chart")
+      assert_select ".tabs__panel turbo-frame#grand-inventory"
+    end
+
+    get grand_inventory_path(locale: :en, tab: "chart")
+
+    assert_select "turbo-frame#brotherhood-tab[data-controller=frame-focus]" do
+      assert_select "nav.tabs a.tabs__tab[href=?][data-turbo-frame=brotherhood-tab][data-turbo-action=advance]", grand_inventory_path(locale: :en)
+      assert_select "nav.tabs span.tabs__tab--current[aria-current=page][tabindex='-1']", "Org chart"
+      assert_select "dialog#service-star-sheet"
+    end
+    assert_html_fixture "brotherhood_tab_chart", "turbo-frame#brotherhood-tab"
   end
 
   test "an unknown tab is the Inventory" do

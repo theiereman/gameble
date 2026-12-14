@@ -2964,6 +2964,7 @@ en:
       title: The Flukeometer
   fortune_registers:
     show:
+      board: Ranking
       empty:
         all_time: No member has opened a capsule yet.
         week: No member has opened a capsule this week yet.

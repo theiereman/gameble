@@ -18,7 +18,8 @@
         <% tone, chip = trade_chip(row) %>
         <li>
           <%= link_to trade_path(token: row.token), class: "trade-row", aria: { current: ("page" if current&.token == row.token) },
-                data: { turbo_prefetch: false } do %>
+                data: { turbo_prefetch: false, turbo_frame: TradesHelper::BOARD_FRAME, turbo_action: "advance", trade_rows_target: "row",
+                        action: "trade-rows#follow" } do %>
             <%= player_avatar(row.friend, class_name: "trade-row__avatar") %>
             <span class="trade-row__text">
               <span class="trade-row__name"><%= friend_name(row.friend) %></span>

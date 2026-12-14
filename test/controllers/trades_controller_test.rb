@@ -121,6 +121,28 @@ class TradesControllerTest < ActionDispatch::IntegrationTest
     assert_select "[data-controller=beacon]", 0
   end
 
+  test "a row loads its board into the board's frame beside the list, advancing the address; the board's own actions leave the frame" do
+    travel_to Time.utc(2026, 6, 1, 12)
+    trade = from_lea
+    propose(@carol, @alice, offer: { @depths => 1 }, request: { @portal => 1 })
+    sign_in @alice
+
+    get trades_path(locale: :en)
+
+    assert_select "section.trades--list[data-controller~=trade-rows][data-action~='turbo:frame-load->trade-rows#boardShown']"
+    assert_select "nav.trades__list a.trade-row[href=?][data-turbo-frame=trade-board-frame][data-turbo-action=advance][data-action='trade-rows#follow']",
+      trade_path(token: trade.token, locale: :en)
+    assert_select ".trades__layout > nav.trades__list + turbo-frame#trade-board-frame[target=_top] > #trade-board"
+    assert_html_fixture "trades_screen", "section.trades"
+
+    get trade_path(token: trade.token, locale: :en)
+
+    assert_select "turbo-frame#trade-board-frame[target=_top]" do
+      assert_select "span[hidden][data-trade-rows-target=title][data-title=?]", "Trade with Lea"
+      assert_select "#trade-board"
+    end
+  end
+
   test "the board of a trade waiting for the player: its line, expiry, reserved copies and three actions" do
     trade = from_lea
     sign_in @alice

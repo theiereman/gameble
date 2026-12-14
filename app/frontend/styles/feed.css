@@ -12,6 +12,11 @@
   container: feed / inline-size;
 }
 
+.feed__frame,
+.feed__frame-body {
+  display: contents;
+}
+
 .feed__title {
   margin: 0;
 }

@@ -1,5 +1,4 @@
-<form class="filters market-filters" data-controller="collection-filters" data-turbo-frame="collection-results" data-action="input-&gt;collection-filters#typed compositionend-&gt;collection-filters#typed change-&gt;collection-filters#changed submit-&gt;collection-filters#submitted turbo:frame-load-&gt;collection-filters#setsLoaded turbo:frame-load@document-&gt;collection-filters#resultsLoaded" role="search" action="/en/market" accept-charset="UTF-8" method="get">
-  <input type="hidden" name="sort" value="ending">
+<form id="market-filters" class="filters market-filters" data-controller="collection-filters" data-turbo-frame="collection-results" data-action="input-&gt;collection-filters#typed compositionend-&gt;collection-filters#typed change-&gt;collection-filters#changed submit-&gt;collection-filters#submitted turbo:frame-load-&gt;collection-filters#setsLoaded turbo:frame-load@document-&gt;collection-filters#resultsLoaded click@document-&gt;collection-filters#clear" role="search" action="/en/market" accept-charset="UTF-8" method="get">
   <div class="filters__search">
     <label class="visually-hidden" for="market-search">Search a game</label>
     <input type="search" name="q" id="market-search" value="" class="filters__search-field" autocomplete="off" maxlength="100" placeholder="Search a game" data-collection-filters-target="search">
@@ -168,6 +167,6 @@
 </div>
 </div>
 </dialog>
-  <a class="filters__clear" data-turbo-frame="_top" data-collection-filters-target="clear" hidden="hidden" href="/en/market?sort=ending">Clear all</a>
+  <a class="filters__clear" data-turbo-frame="_top" data-collection-filters-target="clear" data-clears-filters="all" hidden="hidden" href="/en/market?sort=ending">Clear all</a>
   <noscript><input type="submit" value="Apply" class="filters__apply" data-disable-with="Apply"></noscript>
 </form>

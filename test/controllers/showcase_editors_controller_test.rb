@@ -37,6 +37,7 @@ class ShowcaseEditorsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "title", /Edit the showcase/
     assert_select "meta[name=turbo-refresh-method][content=morph]"
+    assert_select "turbo-frame#collection-results[autoscroll][data-autoscroll-block=nearest]"
     assert_select "section.showcase-editor[data-layout=wide] h1.visually-hidden", "Edit the showcase"
     assert_select ".showcase-pick", 2
     assert_select toggle("portal"), "input[name=_method][value=delete]"

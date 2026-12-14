@@ -9,6 +9,10 @@
   align-items: start;
 }
 
+.trades__board-frame {
+  display: contents;
+}
+
 .trades__list {
   display: flex;
   flex-direction: column;

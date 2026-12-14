@@ -1,6 +1,7 @@
 module TradesHelper
   COUNTER_FORM_ID = "trade-counter-form"
   DRAFT_FORM_ID = "trade-draft-form"
+  BOARD_FRAME = "trade-board-frame"
   FACES_PER_REQUEST = 36
   CARD_KEY = /\A(.+)--s(\d{1,9})\z/
   PICKER_CHIPS = { friend: %w[duplicates missing shared], own: %w[duplicates missing available] }.freeze
