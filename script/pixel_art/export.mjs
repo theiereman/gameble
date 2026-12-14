@@ -642,6 +642,24 @@ const ICONS = {
       ".oooooo.",
     ],
   },
+  // The special reserve's small canister (8 × 11): the packs chip's canister
+  // with the special capsule's lime label bands and a pale spark.
+  "canister-small-special": {
+    legend: { o: OUTLINE, S: "#dfe6ec", d: "#5d6b7c", b: "#5c7a0c", B: "#3a4d08", a: "#a4d007", g: "#f4ffd6" },
+    grid: [
+      ".oooooo.",
+      "oSSSSSSo",
+      "oddddddo",
+      "obbbbbBo",
+      "oaaaaaao",
+      "obbgbbBo",
+      "oaaaaaao",
+      "obbbbbBo",
+      "oSSSSSSo",
+      "oddddddo",
+      ".oooooo.",
+    ],
+  },
   // The trophy of a won duel (14 × 12): a gold cup with two handles.
   "duel-trophy": {
     legend: { o: OUTLINE, g: "#f4c542", h: "#fff3c4", s: "#8f5e0a" },
@@ -1926,6 +1944,7 @@ const DESCRIPTIONS = {
   "external.svg": "↗ external link (text colour)",
   "hourglass.svg": "⧗ hourglass for expiry and pending (text colour)",
   "canister-small.svg": "The packs chip's small canister, 8 × 11",
+  "canister-small-special.svg": "The special reserve's small canister: the packs chip's canister in the special capsule's lime, 8 × 11",
   "canister-small-duel.svg": "The duel result's small canister: the packs chip's canister in the duel capsule's steel blue, 8 × 11",
   "duel-trophy.svg": "The trophy of a won duel: a gold cup with two handles, 14 × 12",
   "avatar-default.svg": "The player's portrait until they choose an avatar, 16 × 16",

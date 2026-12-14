@@ -43,7 +43,6 @@ a.packs-chip:focus-visible {
 }
 
 .packs-chips > .packs-chip--special {
-  gap: var(--space-2);
   padding-inline: var(--space-3) var(--space-4);
   box-shadow: inset var(--space-unit) 0 0 var(--color-line);
 }
