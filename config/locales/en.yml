@@ -4741,8 +4741,9 @@ en:
           one: "%{number} member"
           other: "%{number} members"
           zero: "%{number} members"
-        org_chart: Org chart
+        current_post: Current post
         post: "%{post} · %{service}"
+        race_spoken: "You: %{figure}, the leader: %{leader}"
         spoken:
           one: "%{found} card discovered out of %{total}"
           other: "%{found} cards discovered out of %{total}"

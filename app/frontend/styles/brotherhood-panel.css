@@ -91,7 +91,12 @@
   color: var(--color-muted);
 }
 
-.brotherhood-panel__age {
+.brotherhood-panel__race-gauge .gauge__segment--lit {
+  background: var(--color-gold);
+}
+
+.brotherhood-panel__age,
+.brotherhood-panel__rank {
   flex: none;
   align-self: flex-start;
   margin-left: auto;
@@ -102,4 +107,8 @@
   margin: 0;
   color: var(--color-muted);
   font: var(--font-body-small);
+}
+
+.brotherhood-panel__rank {
+  color: var(--color-gold);
 }

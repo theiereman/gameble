@@ -62,14 +62,18 @@ a{color:#66c0f4}a:hover{color:#b5e2ff}
 
       <div style="height: 2px; background: #1f3346"></div>
 
-      <a href="Main.dc.html" class="entry"><span style="display: flex; justify-content: space-between; align-items: baseline">
-          <span style="font: 700 12px / 1 &quot;JetBrains Mono&quot;, monospace; color: rgb(143, 152, 160)">Organigramme</span></span>
-        <span style="display: flex; align-items: center; gap: 16px">
-          <span style="width: 32px; height: 32px; flex: 0 0 auto; display: grid; place-items: center; background: rgb(102, 192, 244); color: rgb(11, 21, 32); font: 26px / 1 VT323, monospace">T</span>
-          <span style="display: flex; flex-direction: column; font: 700 12px / 18px &quot;JetBrains Mono&quot;, monospace">
-            <span style="color: rgb(230, 238, 245)">Comptable · Bourse</span>
-            <span style="color: rgb(143, 152, 160)">à 3 900 PiC du 1<sup style="line-height: 0">er</sup></span>
-          </span>
+      <a href="Main.dc.html" class="entry">
+        <span style="display: flex; justify-content: space-between; align-items: baseline">
+          <span style="font: 700 12px/1 'JetBrains Mono', monospace; color: #8f98a0">Poste actuel</span>
+          <span style="color: #e6eef5">5 200 / 9 100 PiC</span>
+        </span>
+        <span style="display: grid; grid-template-columns: repeat(24, minmax(0, 1fr)); gap: 3px">
+          <sc-for list="{{race}}" as="g" hint-placeholder-count="24"><span style="height: 10px; background: {{g}}"></span></sc-for>
+        </span>
+        <span style="display: flex; align-items: center; gap: 16px; font: 700 12px/18px 'JetBrains Mono', monospace">
+          <span style="width: 32px; height: 32px; flex: none; display: grid; place-items: center; background: #66c0f4; color: #0b1520; font: 26px/1 VT323, monospace">T</span>
+          <span style="display: flex; flex-direction: column"><span style="color: #e6eef5">Comptable · Bourse</span><span style="color: #8f98a0">à 3 900 PiC du siège de Direction</span></span>
+          <span style="margin-left: auto; align-self: flex-start; color: #f4c542">3<sup style="line-height: 0">e</sup></span>
         </span>
       </a>
     </section>
@@ -81,7 +85,8 @@ a{color:#66c0f4}a:hover{color:#b5e2ff}
 class Component extends DCLogic {
   renderVals() {
     const lit = 17;
-    return { gauge: Array.from({ length: 24 }, (_, i) => (i < lit ? '#66c0f4' : '#1f3346')) };
+    const race = Math.round(24 * 5200 / 9100);
+    return { gauge: Array.from({ length: 24 }, (_, i) => (i < lit ? '#66c0f4' : '#1f3346')), race: Array.from({ length: 24 }, (_, i) => (i < race ? '#f4c542' : '#1f3346')) };
   }
 }
 </script>

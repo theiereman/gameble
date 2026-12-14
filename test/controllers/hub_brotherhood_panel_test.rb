@@ -42,7 +42,7 @@ class HubBrotherhoodPanelTest < ActionDispatch::IntegrationTest
     assert_select ".hub__aside > section.brotherhood-panel:first-child + #community-goal"
     assert_select "section.panel.brotherhood-panel.hub-linked[aria-labelledby=brotherhood-panel-title]" do
       assert_select "h2#brotherhood-panel-title.hub-section-title a.hub-linked__link[href=?]", grand_inventory_path(locale: :fr), "La Confrérie"
-      assert_equal %w[Inventaire Organigramme], css_select(".brotherhood-panel__entry h3.brotherhood-panel__label").map(&:text)
+      assert_equal [ "Inventaire", "Poste actuel" ], css_select(".brotherhood-panel__entry h3.brotherhood-panel__label").map(&:text)
       assert_select ".brotherhood-panel__count[aria-hidden=true]", "#{found} / #{total}"
       assert_select ".visually-hidden", I18n.t("pages.home.brotherhood.spoken", count: found, found:, total:, locale: :fr)
       assert_select ".gauge[aria-hidden=true] .gauge__segment--lit", GaugeComponent.lit(found, total)
@@ -126,6 +126,9 @@ class HubBrotherhoodPanelTest < ActionDispatch::IntegrationTest
       assert_select ".brotherhood-panel__avatar"
       assert_select ".brotherhood-panel__post", "Archiviste · Archives"
       assert_select ".brotherhood-panel__race", "à 3 sets complétés du 1er"
+      assert_select ".brotherhood-panel__count", "2 / 5"
+      assert_select ".brotherhood-panel__race-gauge .gauge__segment--lit", GaugeComponent.lit(2, 5)
+      assert_select ".brotherhood-panel__rank", "2e"
       assert_select "a", false
     end
   end
@@ -137,6 +140,9 @@ class HubBrotherhoodPanelTest < ActionDispatch::IntegrationTest
     show_hub
 
     assert_select ".brotherhood-panel__race", "3 sets complétés d'avance sur le 2e"
+    assert_select ".brotherhood-panel__org .brotherhood-panel__count", "5 / 5"
+    assert_select ".brotherhood-panel__race-gauge .gauge__segment--lit", GaugeComponent::SEGMENTS
+    assert_select ".brotherhood-panel__rank", "1er"
   end
 
   test "a seat holder reads the seat's title" do
@@ -152,7 +158,7 @@ class HubBrotherhoodPanelTest < ActionDispatch::IntegrationTest
     show_hub
 
     assert_select ".brotherhood-panel__post", "Sans poste"
-    assert_select ".brotherhood-panel__race", false
+    assert_select ".brotherhood-panel__race, .brotherhood-panel__race-gauge, .brotherhood-panel__rank, .brotherhood-panel__org .brotherhood-panel__count", false
   end
 
   test "a player below grade 3 reads their post and no gap" do
@@ -161,7 +167,7 @@ class HubBrotherhoodPanelTest < ActionDispatch::IntegrationTest
     show_hub
 
     assert_select ".brotherhood-panel__post", "Archiviste junior · Archives"
-    assert_select ".brotherhood-panel__race", false
+    assert_select ".brotherhood-panel__race, .brotherhood-panel__race-gauge, .brotherhood-panel__rank", false
   end
 
   test "the head counts the active members, with no trend after a week at zero" do

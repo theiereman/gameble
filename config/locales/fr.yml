@@ -473,8 +473,9 @@ fr:
         latest: "Dernière découverte :"
         by_html: "par %{player}"
         empty: "Aucune carte découverte pour l'instant."
-        org_chart: "Organigramme"
+        current_post: "Poste actuel"
         post: "%{post} · %{service}"
+        race_spoken: "Vous : %{figure}, le 1er : %{leader}"
       welcome:
         title: "Bienvenue sur Gameble"
         founders: "Autrefois bannis de la Terre, les jeux vidéo ont été sauvés grâce aux efforts de nos illustres fondateurs."
