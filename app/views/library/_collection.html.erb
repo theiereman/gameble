@@ -1,6 +1,4 @@
-<% scroll_pages = local_assigns.fetch(:scroll_pages, false) %>
-<% next_page_data = scroll_pages ? { controller: "next-page", action: "focusout->next-page#focusLeft" } : {} %>
-<% pages_frame = ("collection-results" unless scroll_pages) %>
+<% next_page_data = local_assigns.fetch(:scroll_pages, false) ? { controller: "next-page", action: "focusout->next-page#focusLeft" } : {} %>
 <% goals = local_assigns.fetch(:goals, GoalMarks::NONE) %>
 <div class="<%= class_names("collection", "collection--visitor": !set_apart) %>">
   <h1 class="visually-hidden"><%= heading %></h1>
@@ -14,9 +12,9 @@
     <%= render "library/filters", filters: grid, state_choices:, states:, states_asked:, query:, set_filter: set_filter, clear_path: clear_path,
       goals:, goals_chosen: local_assigns.fetch(:goals_chosen, []), filter_row: local_assigns.fetch(:filter_row, false), results_count: pagy.count,
       price: local_assigns[:price] %>
-    <%= turbo_frame_tag "collection-results", target: "_top", autoscroll: (true if pages_frame), data: { turbo_action: "replace", autoscroll_block: ("nearest" if pages_frame), **next_page_data } do %>
+    <%= turbo_frame_tag "collection-results", target: "_top", data: { turbo_action: "replace", **next_page_data } do %>
       <p id="collection-results-status" class="visually-hidden" role="status"><%= t("library.grid.result", count: pagy.count) %></p>
-      <%= render "library/grid", context:, slots:, set_apart:, pagy: pagy, new_badge: !context.key?(:brother), goals:, frame: pages_frame %>
+      <%= render "library/grid", context:, slots:, set_apart:, pagy: pagy, new_badge: !context.key?(:brother), goals: %>
       <% if seen_up_to %>
         <%= render "library/seen", seen_up_to: %>
       <% end %>

@@ -335,7 +335,7 @@ class LibrarySetTest < ActionDispatch::IntegrationTest
     get library_set_path(locale: :en, kind: "theme", key: "roguelike")
     assert_equal cards.first(60).map { title(it) }, slots.map(&:second)
     assert_select ".collection-pages a[rel=next][href=?]", "/en/library/theme/roguelike?page=2"
-    assert_select "turbo-frame#collection-results[autoscroll][data-autoscroll-block=nearest] .collection-pages a[rel=next][data-turbo-frame=collection-results][data-turbo-action=advance]"
+    assert_select ".collection-pages a[rel=next]:not([data-turbo-frame])"
     assert_select "form.filters[data-action~='click@document->collection-filters#clear'] > a.filters__clear[data-clears-filters=all][data-turbo-frame=_top][data-turbo-action=replace]"
 
     get library_set_path(locale: :en, kind: "theme", key: "roguelike", page: 3)

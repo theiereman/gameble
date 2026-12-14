@@ -262,9 +262,7 @@
 }
 
 .set-album > turbo-frame {
-  display: flex;
-  flex-direction: column;
-  gap: inherit;
+  display: contents;
 }
 
 .set-album__header {

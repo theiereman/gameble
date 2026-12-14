@@ -127,7 +127,6 @@ class BrotherhoodSetsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".brotherhood-set__grid .card--not-owned", 16
     assert_select "form.filters input[type=hidden][name=seasons][value=current]"
     assert_select "a.filters__clear[href='/en/inventory/theme/horror?seasons=current'][data-clears-filters=all]"
-    assert_select "turbo-frame#collection-results[autoscroll][data-autoscroll-block=nearest]"
     assert_includes css_select(".brotherhood-set__grid > li > a.card-link").first["href"], "seasons=current"
   end
 

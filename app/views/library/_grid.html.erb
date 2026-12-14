@@ -6,4 +6,4 @@
     <%= render "library/slots", slots:, context:, set_apart:, new_badge:, goals: local_assigns.fetch(:goals, GoalMarks::NONE) %>
   </ol>
 <% end %>
-<%= render "library/pages", pagy:, empty: slots.empty?, frame: local_assigns[:frame] %>
+<%= render "library/pages", pagy:, empty: slots.empty? %>

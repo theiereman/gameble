@@ -189,19 +189,6 @@ class FortuneRegistersControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "the board and its pages sit in their own frame, brought back into view only once its top has gone above the screen" do
-    open_cards(@player, 3)
-    sign_in(@player)
-
-    get fortune_register_path(locale: :en)
-
-    assert_select "turbo-frame#fortune-register > turbo-frame#fortune-register-board[target=_top][autoscroll][data-autoscroll-block=nearest]" do
-      assert_select "> h2.visually-hidden:first-child", "Ranking"
-      assert_select ".register__board"
-    end
-    assert_select "turbo-frame#fortune-register-board", 1
-  end
-
   test "an old last-week link reads this week" do
     travel_to(1.week.ago) { open_cards(@player, 3) }
 

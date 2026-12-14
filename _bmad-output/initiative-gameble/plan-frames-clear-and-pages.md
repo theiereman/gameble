@@ -67,3 +67,4 @@ context:
 - patch: a clear now keeps the current sort (`clearedAddress`), and the shop shows "Clear all" when hidden `season[]` fields are attached.
 - patch: an explanatory comment is removed from `lib/collection_filters.ts`.
 - patch: the design-system rule now names the page-number autoscroll and the context-changing links that stay full visits.
+- author ruling (2026-12-14): a page number goes back to a full visit, because the next page should start at the top. The frame-targeted page links, autoscroll frames and the register's inner board frame are removed.

@@ -429,7 +429,7 @@ class PublicProfilesControllerTest < ActionDispatch::IntegrationTest
     get brother_collection_path(locale: :en, token: @owner.token, page: 2)
     assert_select ".collection-pages [aria-current=page]", /2/
     assert_select ".collection-pages a[href*='/brothers/#{@owner.token}/library']"
-    assert_select "turbo-frame#collection-results[autoscroll][data-autoscroll-block=nearest] .collection-pages a[data-turbo-frame=collection-results][data-turbo-action=advance]"
+    assert_select ".collection-pages a[data-turbo-frame]", false
   end
 
   test "a card opened from the owner's grid carries the grid and the owner's token" do
