@@ -3714,7 +3714,6 @@ fr:
       heading: "La Confrérie"
       season: "Saison %{number} · %{name}"
       back: "La Confrérie"
-      chart_empty: "L'organigramme arrive bientôt."
       screen_tabs:
         label: "Vues de la Confrérie"
         inventory: "Inventaire"
@@ -3746,6 +3745,72 @@ fr:
         cards: "Cartes"
         pioneers: "Pionniers"
         sets: "Sets"
+    org_chart:
+      heading: "Organigramme"
+      counts:
+        zero: "%{active} membre actif · %{posted} en poste"
+        one: "%{active} membre actif · %{posted} en poste"
+        other: "%{active} membres actifs · %{posted} en poste"
+      direction:
+        name: "La Direction"
+        line: "Identité secrète"
+      committee: "Comité de direction"
+      vacant: "Poste vacant"
+      posted: "%{number} en poste"
+      group: "%{post} · %{count}"
+      you: "Vous"
+      member: "%{name}, %{figure}, voir ses services"
+      unposted:
+        zero: "Sans poste · %{number} membre"
+        one: "Sans poste · %{number} membre"
+        other: "Sans poste · %{number} membres"
+      more: "+%{number}"
+      units:
+        archives:
+          zero: "set complété cette saison"
+          one: "set complété cette saison"
+          other: "sets complétés cette saison"
+        bourse:
+          zero: "PiCoin de chiffre d'affaires cette saison"
+          one: "PiCoin de chiffre d'affaires cette saison"
+          other: "PiCoins de chiffre d'affaires cette saison"
+        exchanges:
+          zero: "échange cette saison"
+          one: "échange cette saison"
+          other: "échanges cette saison"
+        exploration:
+          zero: "découverte cette saison"
+          one: "découverte cette saison"
+          other: "découvertes cette saison"
+        strategy:
+          zero: "duel cette saison"
+          one: "duel cette saison"
+          other: "duels cette saison"
+      place:
+        heading: "Votre poste"
+        no_post: "Sans poste"
+        share:
+          archives: "des Archives cette saison"
+          bourse: "de la Bourse cette saison"
+          exchanges: "des échanges cette saison"
+          exploration: "de l'Exploration cette saison"
+          strategy: "de la Stratégie cette saison"
+        percent: "%{share}\u202F%"
+        metrics: "Mes indicateurs"
+      race:
+        rank:
+          zero: "%{count}e"
+          one: "%{count}er"
+          other: "%{count}e"
+        no_rank: "—"
+        ineligible: "course au siège dès le grade 3"
+        outside: "pas encore en course pour le siège"
+        vacant: "personne en course : le siège est à prendre"
+        alone: "personne d'autre en course pour le siège"
+        ahead: "à %{gap} du 1er"
+        behind: "%{gap} d'avance sur le 2e"
+        tied_ahead: "à égalité avec le 1er"
+        tied_behind: "à égalité avec le 2e"
     week:
       title: "La Confrérie cette semaine – semaine %{week}"
       figures:

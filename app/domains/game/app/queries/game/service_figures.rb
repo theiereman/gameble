@@ -9,6 +9,18 @@ module Game
         "WHERE duel.state = 'finished' AND duel.mode <> 'practice' AND #{DuelAchievementMetrics::SINCE_THE_BETA}" ]
     }.freeze
 
+    TOTALS = <<~SQL.squish.freeze
+      WITH counted (service, player_id, amount, counted_at) AS (%<counted>s)
+      SELECT service, SUM(amount)::bigint FROM counted
+       WHERE counted_at >= COALESCE(:from, '-infinity'::timestamp) AND counted_at < :to
+       GROUP BY service
+    SQL
+
+    def self.totals(from:, to:, services: Services::KEYS)
+      sql = format(DailyBonusClaim.sanitize_sql_array([ TOTALS, { from:, to: } ]), counted: counted(services))
+      services.index_with(0).merge(DailyBonusClaim.connection.select_all(sql, "Game::ServiceFigures").cast_values.to_h)
+    end
+
     def self.counted(services = Services::KEYS)
       services.flat_map { it == "bourse" ? [ bourse ] : BRANCHES.fetch(it) }.join(" UNION ALL ")
     end

@@ -3003,7 +3003,6 @@ en:
       heading: The Brotherhood
       season: "Season %{number} · %{name}"
       back: The Brotherhood
-      chart_empty: The org chart is coming soon.
       screen_tabs:
         label: Brotherhood views
         inventory: Inventory
@@ -3035,6 +3034,62 @@ en:
         cards: Cards
         pioneers: Pioneers
         sets: Sets
+    org_chart:
+      heading: Org chart
+      counts:
+        one: "%{active} active member · %{posted} in post"
+        other: "%{active} active members · %{posted} in post"
+      direction:
+        name: Management
+        line: Secret identity
+      committee: Executive Committee
+      vacant: Vacant post
+      posted: "%{number} in post"
+      group: "%{post} · %{count}"
+      you: You
+      member: "%{name}, %{figure}, see their services"
+      unposted:
+        one: "No post · %{number} member"
+        other: "No post · %{number} members"
+      more: "+%{number}"
+      units:
+        archives:
+          one: set completed this season
+          other: sets completed this season
+        bourse:
+          one: PiCoin of turnover this season
+          other: PiCoins of turnover this season
+        exchanges:
+          one: trade this season
+          other: trades this season
+        exploration:
+          one: discovery this season
+          other: discoveries this season
+        strategy:
+          one: duel this season
+          other: duels this season
+      place:
+        heading: Your post
+        no_post: No post
+        share:
+          archives: of the Archives this season
+          bourse: of the Exchange this season
+          exchanges: of Trades this season
+          exploration: of Exploration this season
+          strategy: of Strategy this season
+        percent: "%{share}%"
+        metrics: My indicators
+      race:
+        rank: "No. %{count}"
+        no_rank: "—"
+        ineligible: the seat race opens at grade 3
+        outside: not in the seat race yet
+        vacant: "nobody in the race: the seat is open"
+        alone: nobody else in the seat race
+        ahead: "%{gap} behind the leader"
+        behind: "%{gap} ahead of the runner-up"
+        tied_ahead: tied with the leader
+        tied_behind: tied with the runner-up
     week:
       title: "The Brotherhood this week – week %{week}"
       figures:

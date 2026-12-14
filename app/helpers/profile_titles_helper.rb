@@ -11,6 +11,11 @@ module ProfileTitlesHelper
     t(post.match?(/\A[aeiouyàâéèêëîïôûh]/i) ? "profile_titles.after_de.elided" : "profile_titles.after_de.plain", post:)
   end
 
+  def service_star_link_attributes(label)
+    sheet = ServiceStarsHelper::SERVICE_STAR_SHEET_ID unless hotwire_native_app?
+    { aria: { haspopup: ("dialog" if sheet), label: }, data: { bottom_sheet_opens: sheet, turbo_prefetch: false } }
+  end
+
   def active_title_tag(title, class_name: nil, star: nil)
     return unless title
 
@@ -18,9 +23,7 @@ module ProfileTitlesHelper
     return tag.span(profile_title_text(title), class: classes) unless star
 
     text = profile_title_text(title)
-    sheet = ServiceStarsHelper::SERVICE_STAR_SHEET_ID unless hotwire_native_app?
     link_to text, brother_services_path(token: star.token), class: class_names(classes, "profile-title--link"),
-      aria: { haspopup: ("dialog" if sheet), label: t("service_stars.open", title: text, name: public_profile_title(star)) },
-      data: { bottom_sheet_opens: sheet, turbo_prefetch: false }
+      **service_star_link_attributes(t("service_stars.open", title: text, name: public_profile_title(star)))
   end
 end

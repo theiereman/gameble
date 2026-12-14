@@ -1,0 +1,35 @@
+<%# locals: (committee:) %>
+<div class="org-committee">
+  <h3 class="org-committee__heading kicker"><%= t("grand_inventories.org_chart.committee") %></h3>
+  <div class="org-committee__branch" aria-hidden="true"></div>
+  <% committee.each do |seat| %>
+    <% title = t("titles.#{seat.service}.seat") %>
+    <% if !seat.held %>
+      <div class="org-seat org-seat--vacant">
+        <span class="org-seat__avatar org-seat__avatar--vacant" aria-hidden="true">?</span>
+        <span class="org-seat__who">
+          <span class="org-seat__name"><%= t("grand_inventories.org_chart.vacant") %></span>
+          <span class="org-seat__title"><%= title %></span>
+        </span>
+      </div>
+    <% elsif seat.player %>
+      <% name = org_player_name(seat.player) %>
+      <%= link_to brother_services_path(token: seat.player.token), class: "org-seat",
+        **service_star_link_attributes(t("service_stars.open", title:, name:)) do %>
+        <%= player_avatar(seat.player, class_name: "org-seat__avatar") %>
+        <span class="org-seat__who">
+          <span class="org-seat__name"><%= name %></span>
+          <span class="org-seat__title"><%= title %></span>
+        </span>
+      <% end %>
+    <% else %>
+      <div class="org-seat">
+        <%= player_avatar(nil, class_name: "org-seat__avatar") %>
+        <span class="org-seat__who">
+          <span class="org-seat__name"><%= t("fortune_registers.show.hidden_player") %></span>
+          <span class="org-seat__title"><%= title %></span>
+        </span>
+      </div>
+    <% end %>
+  <% end %>
+</div>

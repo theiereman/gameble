@@ -1,0 +1,32 @@
+<%# locals: (place:) %>
+<section class="org-place" aria-labelledby="org-place-heading">
+  <div class="org-place__post">
+    <%= player_avatar(current_player, class_name: "org-place__avatar") %>
+    <div>
+      <h2 id="org-place-heading" class="org-place__kicker kicker"><%= t("grand_inventories.org_chart.place.heading") %></h2>
+      <p class="org-place__title"><%= place.title ? profile_title_text(place.title) : t("grand_inventories.org_chart.place.no_post") %></p>
+      <% if place.title %>
+        <p class="org-place__service"><%= t("service_stars.service_of.#{place.service}") %></p>
+      <% end %>
+    </div>
+  </div>
+  <% if place.title %>
+    <dl class="org-place__figures">
+      <div class="org-place__figure">
+        <dt class="org-place__label"><%= t("grand_inventories.org_chart.units.#{place.service}", count: place.figure) %></dt>
+        <dd class="org-place__value"><%= number_with_delimiter(place.figure) %></dd>
+      </div>
+      <div class="org-place__figure">
+        <dt class="org-place__label"><%= t("grand_inventories.org_chart.place.share.#{place.service}") %></dt>
+        <dd class="org-place__value"><%= t("grand_inventories.org_chart.place.percent", share: place.share) %></dd>
+      </div>
+      <div class="org-place__figure">
+        <dt class="org-place__label"><%= org_race_line(place.race) %></dt>
+        <dd class="org-place__value"><%= org_race_rank(place.race) %></dd>
+      </div>
+    </dl>
+  <% end %>
+  <%= render ButtonComponent.new(variant: :link, href: me_path(anchor: "own-metrics-heading"), class: "org-place__metrics") do %>
+    <%= t("grand_inventories.org_chart.place.metrics") %>
+  <% end %>
+</section>

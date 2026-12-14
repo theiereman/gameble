@@ -15,9 +15,9 @@ module Game
        ORDER BY counted.service, figure DESC, last_counted_at, counted.player_id
     SQL
 
-    def self.call(from:, to:, service: nil)
+    def self.call(from:, to:, service: nil, grade: Services::SEATED_GRADE)
       services = service ? [ service ] : Services::KEYS
-      sql = format(DailyBonusClaim.sanitize_sql_array([ SQL, { grade: Services::SEATED_GRADE, from:, to: } ]),
+      sql = format(DailyBonusClaim.sanitize_sql_array([ SQL, { grade:, from:, to: } ]),
         counted: ServiceFigures.counted(services), active_members: DailyBonusClaim.of_active_members(to).select(:player_id).to_sql)
       standings = DailyBonusClaim.connection.select_all(sql, "Game::SeatRace").cast_values
         .group_by(&:first).transform_values { |rows| rows.map { |_, player_id, figure, at| Standing.new(player_id:, figure:, last_counted_at: at) } }

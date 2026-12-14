@@ -1,4 +1,5 @@
 require "test_helper"
+require_relative "../support/active_titles"
 require_relative "../support/game_sets"
 require_relative "../support/steam_sign_in"
 require_relative "../support/supporters"
@@ -9,6 +10,7 @@ require_relative "../../app/domains/game/test/support/friendships"
 # La Confrérie, open without an account: the fixture season's five
 # cards, each first found by the banned player long ago.
 class GrandInventoriesControllerTest < ActionDispatch::IntegrationTest
+  include ActiveTitles
   include GameSets
   include SteamSignIn
   include Supporters
@@ -131,15 +133,72 @@ class GrandInventoriesControllerTest < ActionDispatch::IntegrationTest
     assert_select ".grand-inventory__views--sets"
   end
 
-  test "the Org chart tab holds its empty state under the week's header, and an unknown tab is the Inventory" do
+  def wear_archives_post(player, grade:, sets:)
+    wear_post(player, service: "archives", grade:)
+    complete_sets(player, sets, first: 900_000 + 100 * Game::SetTier.count, reached_at: 1.day.ago)
+  end
+
+  test "the Org chart tab shows a graded player their post, season figure, share and race place, and marks their row in the column" do
+    leader = accounts_players(:administrator)
+    wear_archives_post(leader, grade: 3, sets: 5)
+    wear_archives_post(@player, grade: 3, sets: 2)
+    sign_in(@player)
+
     get grand_inventory_path(locale: :fr, tab: "chart")
 
     assert_select ".brotherhood-week"
     assert_select "nav.tabs .tabs__tab--current[aria-current=page]", "Organigramme"
     assert_select "nav.tabs a.tabs__tab[href=?]", grand_inventory_path(locale: :fr), "Inventaire"
-    assert_select ".tabs__panel .empty-state__line", "L'organigramme arrive bientôt."
     assert_select "#collection-slots", false
+    assert_select ".org-place__title", "Archiviste"
+    assert_select ".org-place__service", "Service des Archives"
+    assert_equal [ "2", "29\u202F%", "2e" ], css_select(".org-place__value").map { it.text.strip }
+    assert_select ".org-place__label", "à 3 sets complétés du 1er"
+    assert_select ".org-place__label", "des Archives cette saison"
+    assert_select ".org-place a[href=?]", me_path(locale: :fr, anchor: "own-metrics-heading"), text: /Mes indicateurs/
+    assert_select ".org-committee .org-seat--vacant", 5
+    assert_select ".org-service__total", text: /7\s+sets complétés cette saison/, count: 1
+    assert_select "a.org-member.org-member--me[href=?]", brother_services_path(locale: :fr, token: @player.token) do
+      assert_select ".org-member__name", "Vous"
+      assert_select ".org-member__figure", "2"
+    end
+    assert_select "a.org-member[href=?][data-bottom-sheet-opens=service-star-sheet]", brother_services_path(locale: :fr, token: leader.token)
+    assert_select "#service-star-sheet"
+  end
 
+  test "a visitor reads the chart with no place: a private member is named Membre discret without a link, a seat holder sits in the Committee" do
+    holder = accounts_players(:administrator)
+    wear_archives_post(holder, grade: 3, sets: 4)
+    seat!("archives", 1, holder)
+    @player.update!(visibility: :private)
+    wear_archives_post(@player, grade: 2, sets: 1)
+    shown = accounts_players(:moderator)
+    wear_archives_post(shown, grade: 2, sets: 3)
+
+    get grand_inventory_path(locale: :fr, tab: "chart")
+
+    assert_select ".org-place", false
+    assert_select "a.org-seat[href=?]", brother_services_path(locale: :fr, token: holder.token), text: /Direction des Archives/
+    assert_select ".org-committee .org-seat--vacant", 4
+    assert_select "a.org-member", 1
+    assert_select "a.org-member[href=?]", brother_services_path(locale: :fr, token: shown.token)
+    assert_select "span.org-member .org-member__name", "Membre discret"
+    assert_select "span.org-member .org-member__figure", "1"
+    assert_select ".org-chart__counts", "3 membres actifs · 3 en poste"
+    assert_select ".org-unposted__heading", "Sans poste · 0 membre"
+  end
+
+  test "a grade 3 player in a service where nobody has counted anything reads that the seat is open" do
+    wear_post(@player, service: "archives", grade: 3)
+    sign_in(@player)
+
+    get grand_inventory_path(locale: :fr, tab: "chart")
+
+    assert_select ".org-place__label", "personne en course : le siège est à prendre"
+    assert_select ".org-place__value", "—"
+  end
+
+  test "an unknown tab is the Inventory" do
     get grand_inventory_path(locale: :fr, tab: "nope")
 
     assert_select "nav.tabs .tabs__tab--current", "Inventaire"

@@ -1,0 +1,37 @@
+<%# locals: (column:) %>
+<section class="org-service" aria-labelledby="org-service-<%= column.service %>">
+  <header class="org-service__head">
+    <h3 id="org-service-<%= column.service %>" class="kicker"><%= t("service_stars.services.#{column.service}") %></h3>
+    <span class="org-service__posted"><%= t("grand_inventories.org_chart.posted", number: number_with_delimiter(column.posted)) %></span>
+  </header>
+  <p class="org-service__total">
+    <span class="org-service__figure"><%= number_with_delimiter(column.total) %></span>
+    <span class="org-service__unit"><%= t("grand_inventories.org_chart.units.#{column.service}", count: column.total) %></span>
+  </p>
+  <% column.groups.each do |group| %>
+    <div class="org-service__group">
+      <p class="org-service__post"><%= org_group_heading(column.service, group) %></p>
+      <ul class="org-service__members">
+        <% group.members.each do |member| %>
+          <li>
+            <% name = org_member_name(member) %>
+            <% if member.shown %>
+              <%= link_to brother_services_path(token: member.player.token), class: class_names("org-member", "org-member--me": member.me),
+                **service_star_link_attributes(t("grand_inventories.org_chart.member", name:, figure: race_amount(column.service, member.figure))) do %>
+                <%= player_avatar(member.player, class_name: "org-member__avatar") %>
+                <span class="org-member__name"><%= name %></span>
+                <span class="org-member__figure"><%= number_with_delimiter(member.figure) %></span>
+              <% end %>
+            <% else %>
+              <span class="org-member">
+                <%= player_avatar(nil, class_name: "org-member__avatar") %>
+                <span class="org-member__name"><%= name %></span>
+                <span class="org-member__figure"><%= number_with_delimiter(member.figure) %></span>
+              </span>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+</section>

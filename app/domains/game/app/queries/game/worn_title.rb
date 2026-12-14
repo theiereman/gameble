@@ -24,6 +24,10 @@ module Game
       held_title(*held) unless held.empty?
     end
 
+    def self.held_titles(players, now: Time.current)
+      rows(players, now).to_h { |player_id, _display, *held| [ player_id, held_title(*held) ] }.compact
+    end
+
     def self.held(player, now: Time.current)
       row = rows([ player ], now).first
       return Held.new(nil, nil, nil) unless row

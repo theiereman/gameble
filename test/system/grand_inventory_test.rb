@@ -1,12 +1,16 @@
 require "application_system_test_case"
+require_relative "../support/active_titles"
 require_relative "../support/game_sets"
 require_relative "../support/steam_sign_in"
 
 # La Confrérie's Inventory tab: the scope chip re-reads the screen and keeps
 # the focus, the grid narrows to the cards still to discover, a card opens its
 # detail whose back returns to the screen, and on a phone each choice of the
-# switch shows its view and takes the focus to its heading.
+# switch shows its view and takes the focus to its heading. The Org chart
+# tab lays the services out side by side on a desktop and stacks them on a
+# phone, and a member's row opens their service star in place.
 class GrandInventoryTest < ApplicationSystemTestCase
+  include ActiveTitles
   include GameSets
   include SteamSignIn
 
@@ -66,5 +70,27 @@ class GrandInventoryTest < ApplicationSystemTestCase
     assert_selector ".pioneer-boards", visible: true
     assert_no_selector ".grand-inventory__sets", visible: true
     assert_no_selector "#collection-slots", visible: true
+  end
+
+  def tops(selector) = evaluate_script("[...document.querySelectorAll(#{selector.to_json})].map((node) => Math.round(node.getBoundingClientRect().top))")
+
+  test "the Org chart sets the Committee over five service columns on a desktop, stacks them on a phone, and a row opens the member's star" do
+    wear_post(@player, service: "archives", grade: 3)
+    sign_in_browser
+    visit grand_inventory_path(locale: :en, tab: "chart")
+
+    assert_selector ".org-place__title", text: "Archivist"
+    assert_selector ".org-service", count: 5
+    assert_equal 1, tops(".org-seat").uniq.size
+    assert_equal 1, tops(".org-service").uniq.size
+    assert_operator tops(".org-service").first, :>, tops(".org-seat").first
+
+    resize_to(390, 844)
+    eventually("the service panels should stack") { tops(".org-service").each_cons(2).all? { |above, below| below > above } }
+    assert_operator tops(".org-service").first, :>, tops(".org-seat").last
+
+    find("a.org-member--me").click
+    assert_selector "dialog#service-star-sheet", visible: true
+    within("dialog#service-star-sheet") { assert_selector ".service-star__heading", text: "Archivist" }
   end
 end

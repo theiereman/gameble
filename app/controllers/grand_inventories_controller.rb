@@ -13,7 +13,8 @@ class GrandInventoriesController < ApplicationController
     @week = Game::BrotherhoodWeek.call
     @tab = TABS.include?(params[:tab]) ? params[:tab] : TABS.first
     @season = Catalog::PublishedSeason.call
-    return if @season.nil? || @tab == "chart"
+    return load_org_chart if @tab == "chart"
+    return if @season.nil?
 
     @inventory = Game::GrandInventory.new(seasons: inventory_scope(params), season: @season)
     @filters = inventory_filters(@inventory, params)
@@ -42,6 +43,11 @@ class GrandInventoriesController < ApplicationController
   end
 
   private
+    def load_org_chart
+      @org_chart = Game::OrgChart.call(current_player)
+      @place = Game::OrgChart.place(current_player)
+    end
+
     def load_inventory_grid
       @query = grid_query(params)
       @states = inventory_states(params)

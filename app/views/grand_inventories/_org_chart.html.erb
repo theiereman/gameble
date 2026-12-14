@@ -1,0 +1,39 @@
+<%# locals: (chart:, place:) %>
+<% preload_avatars([ (current_player if place), *chart.committee.map(&:player),
+  *chart.columns.flat_map { |column| column.groups.flat_map { |group| group.members.map(&:player) } },
+  *chart.unposted.first(OrgChartHelper::UNPOSTED_SHOWN).map(&:player) ]) %>
+<%= render "grand_inventories/org_place", place: place if place %>
+<section class="org-chart" aria-labelledby="org-chart-heading">
+  <header class="org-chart__head">
+    <h2 id="org-chart-heading" class="kicker"><%= t("grand_inventories.org_chart.heading") %></h2>
+    <p class="org-chart__counts">
+      <%= t("grand_inventories.org_chart.counts", count: chart.active_count, active: number_with_delimiter(chart.active_count),
+        posted: number_with_delimiter(chart.posted_count)) %>
+    </p>
+  </header>
+  <div class="org-chart__tree">
+    <div class="org-chart__direction">
+      <p class="org-chart__direction-name"><%= t("grand_inventories.org_chart.direction.name") %></p>
+      <p class="org-chart__direction-line"><%= t("grand_inventories.org_chart.direction.line") %></p>
+    </div>
+    <%= render "grand_inventories/org_committee", committee: chart.committee %>
+    <% chart.columns.each do |column| %>
+      <%= render "grand_inventories/org_service", column: %>
+    <% end %>
+  </div>
+</section>
+<section class="org-unposted" aria-labelledby="org-unposted-heading">
+  <h2 id="org-unposted-heading" class="org-unposted__heading kicker">
+    <%= t("grand_inventories.org_chart.unposted", count: chart.unposted.size, number: number_with_delimiter(chart.unposted.size)) %>
+  </h2>
+  <% if chart.unposted.any? %>
+    <ul class="org-unposted__avatars">
+      <% chart.unposted.first(OrgChartHelper::UNPOSTED_SHOWN).each do |member| %>
+        <li><%= player_avatar((member.player if member.shown), class_name: "org-unposted__avatar") %></li>
+      <% end %>
+      <% if chart.unposted.size > OrgChartHelper::UNPOSTED_SHOWN %>
+        <li class="org-unposted__more"><%= t("grand_inventories.org_chart.more", number: number_with_delimiter(chart.unposted.size - OrgChartHelper::UNPOSTED_SHOWN)) %></li>
+      <% end %>
+    </ul>
+  <% end %>
+</section>

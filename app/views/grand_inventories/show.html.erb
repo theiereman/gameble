@@ -16,7 +16,7 @@
   </nav>
   <div class="tabs__panel">
     <% if @tab == "chart" %>
-      <%= render EmptyStateComponent.new(line: t(".chart_empty")) %>
+      <%= render "grand_inventories/org_chart", chart: @org_chart, place: @place %>
     <% elsif @season.nil? %>
       <%= render EmptyStateComponent.new(line: t("library.show.no_season")) %>
     <% else %>
@@ -36,4 +36,5 @@
       <% end %>
     <% end %>
   </div>
+  <%= render "service_stars/sheet" if @tab == "chart" %>
 </section>
