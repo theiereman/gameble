@@ -1,8 +1,8 @@
 module Game
   class AwardSeats < ApplicationOperation
-    def call(season:)
+    def call(season:, from: previous_publication(season), to: season.published_at)
       transaction do
-        seats = step award(season)
+        seats = step award(season, from, to)
         dethroned = dethroned(season.number, seats.values)
         step publish(SeatsAwarded.new(data: { season_number: season.number, seats:, dethroned: }), stream_name: SeatsAwarded::STREAM)
         seats
@@ -11,8 +11,8 @@ module Game
 
     private
 
-    def award(season)
-      race = SeatRace.call(from: previous_publication(season), to: season.published_at)
+    def award(season, from, to)
+      race = SeatRace.call(from:, to:)
       seats = Services::KEYS.to_h { [ it, race.fetch(it).first&.player_id ] }
       now = Time.current
       rows = seats.map { |service, player_id| { service:, season_number: season.number, player_id:, created_at: now, updated_at: now } }

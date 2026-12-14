@@ -2,6 +2,7 @@ require "test_helper"
 require_relative "support/service_grades"
 require_relative "../../../../test/support/catalog_seeds"
 require_relative "../../../../test/support/singleton_stub"
+require_relative "../../../../test/support/rake_tasks"
 require_relative "../../catalog/test/support/season_records"
 
 class Game::AwardSeatsTest < ActiveSupport::TestCase
@@ -10,6 +11,7 @@ class Game::AwardSeatsTest < ActiveSupport::TestCase
   include CatalogSeeds
   include SingletonStub
   include SeasonRecords
+  include RakeTasks
 
   NOON = Time.utc(2026, 12, 9, 12)
 
@@ -165,5 +167,28 @@ class Game::AwardSeatsTest < ActiveSupport::TestCase
 
     assert_equal @a.id, seated(season.number).fetch("archives")
     assert_equal [ season.number ], nominations.pluck(:season_number)
+  end
+
+  def run_first_run_task = capture_io { rake_task("game:award_seats_first_run").execute }.first
+
+  test "the first run seats the Committee of the season under way from its race so far, once" do
+    candidate(@a, "archives")
+    complete_sets_at(@a, 2, at: 30.minutes.ago)
+    complete_sets_at(@b, 9, at: 30.minutes.ago)
+
+    assert_match(/season 2 Committee seated in archives/, run_first_run_task)
+    assert_equal({ "archives" => @a.id, "bourse" => nil, "exchanges" => nil, "exploration" => nil, "strategy" => nil }, seated(2))
+    assert_equal 1, nominations.count
+
+    assert_match(/already seated/, run_first_run_task)
+    assert_equal 1, nominations.count
+  end
+
+  test "the first run seats nobody while no grade-3 member leads a race" do
+    candidate(@a, "archives", grade: 2)
+    complete_sets_at(@a, 2, at: 30.minutes.ago)
+
+    assert_match(/nobody leads a race yet/, run_first_run_task)
+    assert_empty Game::ServiceSeat.all
   end
 end

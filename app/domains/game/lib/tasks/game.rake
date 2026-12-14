@@ -80,6 +80,20 @@ namespace :game do
     end
   end
 
+  desc "Seats a first Committee before the next season is published, from the race of the season under way, when no seat was ever awarded and someone leads a race; idempotent"
+  task award_seats_first_run: :environment do
+    season = Catalog::PublishedSeason.call
+    now = Time.current
+    if Game::ServiceSeat.exists?
+      puts "game:award_seats_first_run: a Committee is already seated; the next season's publication seats the next one"
+    elsif season.nil? || Game::SeatRace.call(from: season.published_at, to: now).values.all?(&:empty?)
+      puts "game:award_seats_first_run: nobody leads a race yet; the next season's publication seats the Committee"
+    else
+      seats = Game::AwardSeats.new.call(season:, from: season.published_at, to: now).value!
+      puts "game:award_seats_first_run: season #{season.number} Committee seated in #{seats.compact.keys.join(", ")}"
+    end
+  end
+
   desc "Runs Game::SnapshotStandingsJob now when standings exist and no week was snapshotted yet, so Mes indicateurs has a first week before the Monday run; idempotent"
   task snapshot_standings_first_run: :environment do
     if Game::ServiceSnapshot.exists?
