@@ -366,34 +366,6 @@
   flex: none;
 }
 
-.grand-inventory__set-rows {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.grand-inventory__set-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: var(--space-3);
-  min-height: var(--space-touch-min);
-  border-top: var(--space-unit) solid var(--color-line-soft);
-  color: var(--color-text-bright);
-}
-
-.grand-inventory__set-count {
-  color: var(--color-text-bright);
-  font: var(--font-number);
-}
-
-.grand-inventory__set-done {
-  color: var(--color-lime);
-  font: var(--font-label);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
-}
-
 .grand-inventory__cards {
   display: flex;
   flex-direction: column;
@@ -452,12 +424,6 @@
 .grand-inventory-slot--mine .grand-inventory-slot__pioneer,
 .grand-inventory__you {
   color: var(--color-gold);
-}
-
-.grand-inventory-sets__panel {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
 }
 
 @media (min-width: 720px) {

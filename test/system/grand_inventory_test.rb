@@ -2,6 +2,8 @@ require "application_system_test_case"
 require_relative "../support/active_titles"
 require_relative "../support/game_sets"
 require_relative "../support/steam_sign_in"
+require_relative "../../app/domains/catalog/test/support/catalog_sets"
+require_relative "../../app/domains/game/test/support/discoveries"
 
 # La Confrérie's Inventory tab: the Sets and Pioneers tiles sit side by side
 # on a desktop and stack on a phone, a scope chip re-reads the screen and
@@ -13,6 +15,8 @@ class GrandInventoryTest < ApplicationSystemTestCase
   include ActiveTitles
   include GameSets
   include SteamSignIn
+  include CatalogSets
+  include Discoveries
 
   setup do
     @player = accounts_players(:player)
@@ -111,6 +115,36 @@ class GrandInventoryTest < ApplicationSystemTestCase
     assert_selector "[data-grand-inventory-target=status]", text: /\AThis week:/, visible: :all
     assert_selector ".brotherhood-week[data-kept]"
     assert_equal half_hidden, evaluate_script("window.scrollY")
+  end
+
+  test "on the sets page, a scope option half scrolled away re-reads the sets in place, keeping the scroll, the search and the focus; on a phone it all stacks" do
+    season, cards = published_cards(2)
+    discover!(@player, cards[0], 1.hour.ago)
+    35.times do |index|
+      key = format("studio-%02d", index)
+      insert_set([ cards[index % 2] ], {}, kind: "studio", key:, params: { "studio" => key }, season:)
+    end
+    resize_to(1280, 560)
+    visit grand_inventory_sets_path(locale: :en, q: "studio")
+    assert_selector ".grand-inventory-sets__module", count: 30
+    half_hidden = evaluate_script("Math.round(document.querySelector('#grand-inventory-sets-scopes').getBoundingClientRect().top + scrollY + 8)")
+    execute_script("window.scrollTo(0, #{half_hidden})")
+    eventually("the page should scroll") { evaluate_script("window.scrollY") == half_hidden }
+    execute_script("document.querySelector('.grand-inventory-sets').dataset.kept = ''")
+
+    find("#grand-inventory-sets-scopes button", text: /\AThis week\z/i).click
+
+    assert_selector "#grand-inventory-sets-scopes button[aria-pressed=true]", text: /\AThis week\z/i
+    eventually("the address should keep the week and the search") { current_url.include?("seasons=week") && current_url.include?("q=studio") }
+    assert_focused "#grand-inventory-sets-scopes button[aria-pressed=true]"
+    assert_selector ".grand-inventory-sets[data-kept]"
+    assert_equal half_hidden, evaluate_script("window.scrollY")
+
+    resize_to(390, 844)
+    stack = "#grand-inventory-sets-scopes, #grand-inventory-sets-search, .grand-inventory-sets__panel"
+    eventually("the switch, the search and the panel should stack") { rects(stack).each_cons(2).all? { |above, below| below["top"] >= above["bottom"] } }
+    assert_equal 1, rects(".grand-inventory-sets__module").map { it["left"] }.uniq.size
+    assert evaluate_script("document.documentElement.scrollWidth <= window.innerWidth"), "the phone screen should not scroll sideways"
   end
 
   test "a tab of the screen swaps in place below the week header, keeping the scroll" do

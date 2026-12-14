@@ -41,4 +41,19 @@ describe("a frame's switch groups", () => {
     expect(document.activeElement?.textContent).toBe("Sales")
     expect(focusCurrent(frame, "Nowhere")).toBeNull()
   })
+
+  it("takes a form of pressed buttons for a group, the pressed one for its current control", () => {
+    document.body.replaceChildren(
+      serverTemplate(`
+      <turbo-frame id="sets-screen">
+        <form role="group" aria-label="Seasons" data-turbo-frame="sets-screen">
+          <button aria-pressed="false">All</button>
+          <button aria-pressed="true">This week</button>
+        </form>
+      </turbo-frame>`).content,
+    )
+    const frame = document.getElementById("sets-screen")!
+    expect(switchGroup(frame.querySelector("button"), "sets-screen")).toBe("Seasons")
+    expect(focusCurrent(frame, "Seasons")?.textContent).toBe("This week")
+  })
 })

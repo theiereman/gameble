@@ -32,6 +32,7 @@ class GrandInventoriesController < ApplicationController
   def sets
     authorize :page, :show?
     @inventory = Game::GrandInventory.new(seasons: inventory_scope(params), season: Catalog::PublishedSeason.call)
+    @sets_query = SetSearch.clean(params[:q])
     respond_to do |format|
       format.turbo_stream { load_set_rows(params[:page]) }
       format.html { load_set_rows(1) }
@@ -78,6 +79,14 @@ class GrandInventoriesController < ApplicationController
 
     def load_set_rows(page)
       load_sets
-      @sets_pagy, @set_rows = list_page(@complete_sets + @closest_sets, page)
+      @complete_sets, @closest_sets = [ @complete_sets, @closest_sets ].map { matching_sets(it) }
+      @sets_pagy, rows = list_page(@complete_sets + @closest_sets, page)
+      @complete_rows, @closest_rows = rows.partition { it.progress.complete? }
+    end
+
+    def matching_sets(rows)
+      return rows if @sets_query.blank?
+      needle = SetSearch.normalize(@sets_query)
+      rows.select { SetSearch.normalize(SetLabel.for(it.set)).include?(needle) }
     end
 end

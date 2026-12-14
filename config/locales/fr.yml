@@ -3845,6 +3845,16 @@ fr:
       empty: "Aucun set cette saison."
       done: "Découvert"
       pages_label: "Autres sets"
+      complete_title: "Sets complets"
+      closest_title: "Les plus proches"
+      closest_spoken:
+        zero: "%{number} set en cours"
+        one: "%{number} set en cours"
+        other: "%{number} sets en cours"
+      search:
+        label: "Rechercher un set par son nom"
+        placeholder: "Rechercher un set…"
+      no_match: "Aucun set ne correspond à cette recherche."
       progress:
         zero: "%{found} carte découverte sur %{total}"
         one: "%{found} carte découverte sur %{total}"

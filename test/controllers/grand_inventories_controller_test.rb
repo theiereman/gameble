@@ -168,7 +168,9 @@ class GrandInventoriesControllerTest < ActionDispatch::IntegrationTest
 
     get grand_inventory_sets_path(locale: :en, seasons: "week")
 
-    assert_select "a.grand-inventory__set-row[href=?]", brotherhood_set_path(locale: :en, kind: "studio", key: "valve")
+    assert_select "form#grand-inventory-sets-scopes[data-turbo-frame=grand-inventory-sets][data-turbo-action=advance] button[aria-pressed=true]", "This week"
+    assert_select "form[role=search][data-turbo-frame=grand-inventory-sets-results] input[type=hidden][name=seasons][value=week]"
+    assert_select ".grand-inventory-sets__panel a.grand-inventory-sets__module[href=?]", brotherhood_set_path(locale: :en, kind: "studio", key: "valve")
   end
 
   def wear_archives_post(player, grade:, sets:)
@@ -307,8 +309,8 @@ class GrandInventoriesControllerTest < ActionDispatch::IntegrationTest
 
     get grand_inventory_sets_path(locale: :en)
 
-    keys = css_select("#grand-inventory-set-rows a.grand-inventory__set-row").map { it["href"].split("/").last }
-    assert_equal %w[epsilon delta beta alpha gamma], keys
+    assert_equal %w[epsilon delta], set_keys("#grand-inventory-complete-sets a.grand-inventory-sets__module")
+    assert_equal %w[beta alpha gamma], set_keys("#grand-inventory-closest-sets a.grand-inventory-sets__module")
 
     get grand_inventory_path(locale: :en)
 
@@ -381,8 +383,15 @@ class GrandInventoriesControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "h1", "The Brotherhood's sets"
     assert_select "p.top-bar__title", "The Brotherhood's sets"
-    assert_select ".grand-inventory-sets .grand-inventory__tile-title", "Current season"
-    assert_equal (0...30).map { format("studio-%02d", it) }, set_keys("#grand-inventory-set-rows a.grand-inventory__set-row")
+    assert_select "turbo-frame#grand-inventory-sets[data-controller=frame-focus] #grand-inventory-sets-scopes[role=group] button[aria-pressed=true]", "Current season"
+    assert_equal [ "Complete sets", "Closest" ], css_select(".grand-inventory-sets__panel .grand-inventory__tile-title").map(&:text)
+    assert_select ".grand-inventory-sets__panel .grand-inventory__tile-figure .visually-hidden", "32 sets fully discovered of 35"
+    assert_select ".grand-inventory-sets__panel .grand-inventory__tile-figure .visually-hidden", "3 sets in progress"
+    assert_equal (0...30).map { format("studio-%02d", it) }, set_keys("#grand-inventory-complete-sets a.grand-inventory-sets__module")
+    assert_select "#grand-inventory-complete-sets .grand-inventory-sets__module", 30 do |modules|
+      assert modules.all? { it.at_css(".grand-inventory__module-done") && it.at_css(".chevron-icon") && it.at_css("progress.set-row__bar") }
+    end
+    assert_select "#grand-inventory-closest-sets > *", 0
     assert_select "[data-controller=next-page] #grand-inventory-sets-pages[data-next-page-target=pages] a[rel=next][data-turbo-stream][href=?]",
       grand_inventory_sets_path(locale: :en, seasons: "current", page: 2), "Load more"
   end
@@ -394,9 +403,11 @@ class GrandInventoriesControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_equal Mime[:turbo_stream], response.media_type
-    rows = "turbo-stream[action=append][target=grand-inventory-set-rows] template a.grand-inventory__set-row"
-    assert_equal %w[studio-30 studio-31 studio-32 studio-33 studio-34], set_keys(rows)
-    assert css_select(rows).all? { it["href"].include?("seasons=current") }
+    complete = "turbo-stream[action=append][target=grand-inventory-complete-sets] template a.grand-inventory-sets__module"
+    closest = "turbo-stream[action=append][target=grand-inventory-closest-sets] template a.grand-inventory-sets__module"
+    assert_equal %w[studio-30 studio-31], set_keys(complete)
+    assert_equal %w[studio-32 studio-33 studio-34], set_keys(closest)
+    assert css_select("#{complete}, #{closest}").all? { it["href"].include?("seasons=current") }
     assert_select "turbo-stream[action=replace][target=grand-inventory-sets-pages] template nav#grand-inventory-sets-pages[hidden]"
     assert_select "a[rel=next]", false
   end
@@ -405,10 +416,55 @@ class GrandInventoriesControllerTest < ActionDispatch::IntegrationTest
     insert_studios
 
     get grand_inventory_sets_path(locale: :en, page: 99), headers: STREAM
-    assert_equal 5, set_keys("turbo-stream[target=grand-inventory-set-rows] template a").size
+    assert_equal 5, set_keys("turbo-stream[action=append] template a").size
 
     get grand_inventory_sets_path(locale: :en, page: "x"), headers: STREAM
-    assert_equal 30, set_keys("turbo-stream[target=grand-inventory-set-rows] template a").size
+    assert_equal 30, set_keys("turbo-stream[action=append] template a").size
     assert_select "turbo-stream[target=grand-inventory-sets-pages] template a[rel=next][href=?]", grand_inventory_sets_path(locale: :en, page: 2)
+  end
+
+  test "a search keeps the sets whose name holds it and counts only them; the scope switch and the next page keep it" do
+    insert_studios
+
+    get grand_inventory_sets_path(locale: :en, seasons: "current", q: "studio-3")
+
+    assert_equal %w[studio-30 studio-31], set_keys("#grand-inventory-complete-sets a")
+    assert_equal %w[studio-32 studio-33 studio-34], set_keys("#grand-inventory-closest-sets a")
+    assert_select ".grand-inventory-sets__panel .grand-inventory__tile-figure .visually-hidden", "2 sets fully discovered of 5"
+    assert_select "input#grand-inventory-sets-search[name=q][value=studio-3][maxlength=?]", SetSearch::MAX_QUERY.to_s
+    assert_select "turbo-frame#grand-inventory-sets-results input[type=hidden][name=q][value=studio-3][form=grand-inventory-sets-scopes]"
+    assert_select "a.filters__clear[data-turbo-frame=grand-inventory-sets]:not([hidden])[href=?]", grand_inventory_sets_path(locale: :en, seasons: "current")
+    assert_select "a[rel=next]", false
+
+    get grand_inventory_sets_path(locale: :en, q: "studio"), headers: STREAM
+
+    assert_select "turbo-stream[target=grand-inventory-sets-pages] template a[rel=next][href=?]", grand_inventory_sets_path(locale: :en, q: "studio", page: 2)
+  end
+
+  test "a search ignores case and accents; one that matches nothing, like a season with no set, still draws both sections at 0 and one line" do
+    season, cards = published_cards(1)
+
+    get grand_inventory_sets_path(locale: :en)
+
+    assert_select ".grand-inventory-sets__panel .grand-inventory__tile-title", 2
+    assert_select ".grand-inventory-sets__panel .grand-inventory__tile-empty", "No set this season."
+    assert_select "a.filters__clear[hidden]"
+
+    discover!(@player, cards[0], 1.hour.ago)
+    insert_set([ cards[0] ], {}, kind: "studio", key: "montreal", params: { "studio" => "Ubisoft Montréal" }, season:)
+
+    get grand_inventory_sets_path(locale: :en, q: "MONTREAL")
+
+    assert_equal %w[montreal], set_keys("#grand-inventory-complete-sets a")
+    assert_select ".grand-inventory-sets__panel .grand-inventory__tile-empty", false
+
+    get grand_inventory_sets_path(locale: :en, q: "x" * (SetSearch::MAX_QUERY + 20))
+
+    assert_select ".grand-inventory-sets__panel .grand-inventory__tile-title", 2
+    assert_select ".grand-inventory-sets__panel .grand-inventory__tile-figure .visually-hidden", "0 sets fully discovered of 0"
+    assert_select ".grand-inventory-sets__panel .grand-inventory__tile-figure .visually-hidden", "0 sets in progress"
+    assert_select ".grand-inventory-sets__panel .grand-inventory__tile-empty", "No set matches this search."
+    assert_select "input#grand-inventory-sets-search[value=?]", "x" * SetSearch::MAX_QUERY
+    assert_select "a.grand-inventory-sets__module", false
   end
 end

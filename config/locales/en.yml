@@ -3121,6 +3121,16 @@ en:
       empty: No set this season.
       done: Discovered
       pages_label: More sets
+      complete_title: Complete sets
+      closest_title: Closest
+      closest_spoken:
+        zero: "%{number} sets in progress"
+        one: "%{number} set in progress"
+        other: "%{number} sets in progress"
+      search:
+        label: Search a set by name
+        placeholder: Search a set…
+      no_match: No set matches this search.
       progress:
         zero: "%{found} cards discovered of %{total}"
         one: "%{found} card discovered of %{total}"

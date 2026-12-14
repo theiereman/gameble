@@ -2,26 +2,57 @@
 <% content_for :title, t(".page_title") %>
 <% content_for :screen_title, t(".heading") %>
 <% seasons = grand_inventory_seasons(@inventory) %>
-<% every = @complete_sets.size + @closest_sets.size %>
+<% complete = @complete_sets.size %>
+<% closest = @closest_sets.size %>
+<% every = complete + closest %>
 <section class="grand-inventory-sets page page--regular" aria-labelledby="grand-inventory-sets-heading">
   <h1 id="grand-inventory-sets-heading" class="visually-hidden"><%= t(".heading") %></h1>
-  <%= render PanelComponent.new(class: "grand-inventory-sets__panel") do %>
-    <div class="grand-inventory__tile-head">
-      <h2 class="grand-inventory__tile-title kicker"><%= t("grand_inventories.show.scopes.#{@inventory.scope}") %></h2>
-      <p class="grand-inventory__tile-figure">
-        <span aria-hidden="true"><span class="grand-inventory__tile-count"><%= number_with_delimiter(@complete_sets.size) %></span> / <%= number_with_delimiter(every) %></span>
-        <span class="visually-hidden"><%= t(".spoken", count: @complete_sets.size, found: number_with_delimiter(@complete_sets.size), total: number_with_delimiter(every)) %></span>
-      </p>
-    </div>
-    <% if every.zero? %>
-      <p class="grand-inventory__tile-empty"><%= t(".empty") %></p>
-    <% else %>
-      <div data-controller="next-page" data-action="focusout->next-page#focusLeft">
-        <ul id="grand-inventory-set-rows" class="grand-inventory__set-rows">
-          <%= render partial: "grand_inventories/set_row", collection: @set_rows, as: :set_row, locals: { seasons: } %>
-        </ul>
-        <%= render "grand_inventories/sets_pages", pagy: @sets_pagy, seasons: %>
+  <%= turbo_frame_tag "grand-inventory-sets", class: "grand-inventory-sets__frame", target: "_top",
+        data: { controller: "frame-focus", action: "click->frame-focus#remember turbo:frame-load->frame-focus#restore" } do %>
+    <%= tag.form id: "grand-inventory-sets-scopes", action: grand_inventory_sets_path, method: :get, class: "segmented grand-inventory-sets__scopes", role: "group",
+          aria: { label: t("grand_inventories.show.scopes.label") }, data: { turbo_frame: "grand-inventory-sets", turbo_action: "advance" } do %>
+      <% Game::GrandInventory::SCOPES.each do |scope| %>
+        <%= tag.button t("grand_inventories.show.scopes.#{scope}"), type: :submit, class: "segmented__option", name: ("seasons" unless scope == :all),
+              value: (scope unless scope == :all), aria: { pressed: (scope == @inventory.scope).to_s } %>
+      <% end %>
+    <% end %>
+    <%= form_with url: grand_inventory_sets_path, method: :get, class: "filters", html: { role: "search" }, data: {
+      controller: "collection-filters", turbo_frame: "grand-inventory-sets-results", turbo_action: "advance",
+      action: "input->collection-filters#typed compositionend->collection-filters#typed submit->collection-filters#submitted"
+    } do %>
+      <%= hidden_field_tag :seasons, seasons, id: nil if seasons %>
+      <div class="filters__search">
+        <label class="visually-hidden" for="grand-inventory-sets-search"><%= t(".search.label") %></label>
+        <%= search_field_tag "q", @sets_query, id: "grand-inventory-sets-search", class: "filters__search-field", autocomplete: "off", maxlength: SetSearch::MAX_QUERY,
+          placeholder: t(".search.placeholder"), data: { collection_filters_target: "search" } %>
       </div>
+      <%= link_to t("library.filters.clear"), grand_inventory_sets_path(seasons:), class: "filters__clear",
+        data: { turbo_frame: "grand-inventory-sets", turbo_action: "advance", collection_filters_target: "clear" }, hidden: @sets_query.blank? %>
+    <% end %>
+    <%= turbo_frame_tag "grand-inventory-sets-results", class: "grand-inventory-sets__results", target: "_top" do %>
+      <%= hidden_field_tag :q, @sets_query, id: nil, form: "grand-inventory-sets-scopes" if @sets_query.present? %>
+      <%= render PanelComponent.new(class: "grand-inventory-sets__panel", data: { controller: "next-page", action: "focusout->next-page#focusLeft" }) do %>
+        <div class="grand-inventory__tile-head">
+          <h2 class="grand-inventory__tile-title kicker"><%= t(".complete_title") %></h2>
+          <p class="grand-inventory__tile-figure">
+            <span aria-hidden="true"><span class="grand-inventory__tile-count"><%= number_with_delimiter(complete) %></span> / <%= number_with_delimiter(every) %></span>
+            <span class="visually-hidden"><%= t(".spoken", count: complete, found: number_with_delimiter(complete), total: number_with_delimiter(every)) %></span>
+          </p>
+        </div>
+        <ul id="grand-inventory-complete-sets" class="grand-inventory-sets__grid"><%= render partial: "grand_inventories/set_module", collection: @complete_rows, as: :set_row, locals: { seasons: } %></ul>
+        <div class="grand-inventory__tile-head">
+          <h2 class="grand-inventory__tile-title kicker"><%= t(".closest_title") %></h2>
+          <p class="grand-inventory__tile-figure">
+            <span class="grand-inventory__tile-count" aria-hidden="true"><%= number_with_delimiter(closest) %></span>
+            <span class="visually-hidden"><%= t(".closest_spoken", count: closest, number: number_with_delimiter(closest)) %></span>
+          </p>
+        </div>
+        <ul id="grand-inventory-closest-sets" class="grand-inventory-sets__grid"><%= render partial: "grand_inventories/set_module", collection: @closest_rows, as: :set_row, locals: { seasons: } %></ul>
+        <% if every.zero? %>
+          <p class="grand-inventory__tile-empty"><%= @sets_query.present? ? t(".no_match") : t(".empty") %></p>
+        <% end %>
+        <%= render "grand_inventories/sets_pages", pagy: @sets_pagy, seasons:, query: @sets_query %>
+      <% end %>
     <% end %>
   <% end %>
 </section>

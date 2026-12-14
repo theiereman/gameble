@@ -1,0 +1,15 @@
+<%# locals: (set_row:, seasons:) %>
+<% progress = set_row.progress %>
+<li class="grand-inventory-sets__item">
+  <%= link_to brotherhood_set_path(kind: set_row.set.kind, key: set_row.set.key, seasons: (seasons if seasons == "current")),
+    class: "grand-inventory__module grand-inventory__set-module grand-inventory-sets__module" do %>
+    <span class="grand-inventory__module-name grand-inventory-sets__name"><span><%= SetLabel.for(set_row.set) %></span><%= chevron_icon %></span>
+    <span class="grand-inventory-sets__figure">
+      <span aria-hidden="true"><span class="grand-inventory__module-found"><%= number_with_delimiter(progress.found) %></span>
+        <span class="grand-inventory__module-total"><%= t("grand_inventories.show.rarity_total", total: number_with_delimiter(progress.total)) %></span></span>
+      <span class="visually-hidden"><%= t("grand_inventories.sets.progress", count: progress.found, found: number_with_delimiter(progress.found), total: number_with_delimiter(progress.total)) %></span>
+      <% if progress.complete? %><span class="grand-inventory__module-done"><%= t("grand_inventories.sets.done") %></span><% end %>
+    </span>
+    <progress class="set-row__bar" value="<%= [ progress.found, progress.total ].min %>" max="<%= [ progress.total, 1 ].max %>" aria-hidden="true"></progress>
+  <% end %>
+</li>

@@ -364,3 +364,6 @@
 ## Deferred from plan-frames-market-sorts (2026-12-14)
 
 - The sell/entrust "all cards" link is still a full visit. Loading it in a frame would also need, outside the grid, the "Only X" line, the hidden `card` field, the form action and the slot-purchase link to follow it. On entrust the doubles default would need to keep working too.
+- source_plan: none
+  summary: The pioneer ranking takes the approved mockup's shape (one period switch, a pioneer search, the Votre place tile, the fortune register's board with podium edges, reading width).
+  evidence: Split from the detail-screens redesign so the sets page and the pioneer ranking each get their own plan; built right after plan-brotherhood-sets-page-redesign.
