@@ -61,10 +61,23 @@ class Game::ServicesTest < ActiveSupport::TestCase
     assert Game::Services::FEATS.values.all? { Game::Achievements.find(it) }
   end
 
-  test "the worn service changes only for a strictly higher grade, the first service in order among equals" do
+  test "the worn service changes only for a strictly higher grade; among equals, the service where the member ranks highest" do
     assert_equal "archives", Game::Services.worn({ "exchanges" => 2, "archives" => 2 }, nil)
+    assert_equal "exchanges", Game::Services.worn({ "exchanges" => 2, "archives" => 2 }, nil, { "archives" => 60, "exchanges" => 92 })
+    assert_equal "archives", Game::Services.worn({ "exchanges" => 2, "archives" => 2 }, nil, { "archives" => 80, "exchanges" => 80 })
+    assert_equal "archives", Game::Services.worn({ "exchanges" => 2, "archives" => 2 }, "archives", { "archives" => 60, "exchanges" => 92 })
     assert_equal "exchanges", Game::Services.worn({ "archives" => 3, "exchanges" => 3 }, "exchanges")
     assert_equal "exchanges", Game::Services.worn({ "archives" => 3, "exchanges" => 4 }, "archives")
     assert_nil Game::Services.worn({}, nil)
+  end
+
+  test "a member's percentile in each service, from the cohort's figures" do
+    measure = ->(player_id, archives) { Game::ServiceMeasures::Measure.new(player_id:, figures: Game::Services::KEYS.to_h { [ it, 0 ] }.merge("archives" => archives), days_of_service: 0, feats: []) }
+
+    standings = Game::Services.standings([ measure.(1, 5), measure.(2, 50) ])
+
+    assert_equal 0, standings[1]["archives"]
+    assert_equal 50, standings[2]["archives"]
+    assert_equal 0, standings[2]["bourse"]
   end
 end

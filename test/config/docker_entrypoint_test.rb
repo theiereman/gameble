@@ -28,14 +28,14 @@ class DockerEntrypointTest < ActiveSupport::TestCase
     status, steps = boot(web_command)
 
     assert status.success?
-    assert_equal [ "rails db:prepare game:backfill_weekly_pioneers game:backfill_achievements game:create_first_market_settings game:grade_members_first_run game:snapshot_standings_first_run", "thrust #{web_command.drop(1).join(" ")}" ], steps
+    assert_equal [ "rails db:prepare game:backfill_weekly_pioneers game:backfill_achievements game:create_first_market_settings game:grade_members_first_run game:rebalance_services_once game:snapshot_standings_first_run", "thrust #{web_command.drop(1).join(" ")}" ], steps
   end
 
   test "a failed database preparation, backfill, first settings, pioneers, first grading or first snapshot keeps the server from starting" do
     status, steps = boot(web_command, rails_exit: 1)
 
     assert_not status.success?
-    assert_equal [ "rails db:prepare game:backfill_weekly_pioneers game:backfill_achievements game:create_first_market_settings game:grade_members_first_run game:snapshot_standings_first_run" ], steps
+    assert_equal [ "rails db:prepare game:backfill_weekly_pioneers game:backfill_achievements game:create_first_market_settings game:grade_members_first_run game:rebalance_services_once game:snapshot_standings_first_run" ], steps
   end
 
   test "the import worker starts without preparing the database or granting achievements" do

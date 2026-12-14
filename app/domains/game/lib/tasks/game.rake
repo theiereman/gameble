@@ -70,6 +70,16 @@ namespace :game do
     end
   end
 
+  desc "Rewears every graded member's service once: the best grade, ties going to the service where the member ranks highest; idempotent"
+  task rebalance_services_once: :environment do
+    if Game::RebalanceServices.done?
+      puts "game:rebalance_services_once: the services were already rebalanced"
+    else
+      worn = Game::RebalanceServices.new.call.value!
+      puts "game:rebalance_services_once: #{worn.sum { it.last }} member(s) rewore their service: #{worn.map { |service, count| "#{service} #{count}" }.join(", ")}"
+    end
+  end
+
   desc "Runs Game::SnapshotStandingsJob now when standings exist and no week was snapshotted yet, so Mes indicateurs has a first week before the Monday run; idempotent"
   task snapshot_standings_first_run: :environment do
     if Game::ServiceSnapshot.exists?

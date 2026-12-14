@@ -41,11 +41,18 @@ module Game
       end
     end
 
-    def self.worn(grades, current)
+    def self.standings(measures)
+      KEYS.each_with_object(Hash.new { |table, player_id| table[player_id] = {} }) do |service, table|
+        figures = measures.map { it.figures.fetch(service) }
+        measures.zip(percentiles(figures)).each { |measure, percentile| table[measure.player_id][service] = percentile }
+      end
+    end
+
+    def self.worn(grades, current, percentiles = {})
       best = grades.values.max
       return current if best.nil? || grades[current] == best
 
-      KEYS.find { grades[it] == best }
+      KEYS.select { grades[it] == best }.max_by { percentiles.fetch(it, -1) }
     end
 
     def self.percentile(sorted, fraction)
