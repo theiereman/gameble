@@ -1,8 +1,8 @@
 #!/bin/bash -e
 
-# If running the rails server then create or migrate existing database, name the pioneers of the past weeks, grant the achievements a release adds from history, give the market its first settings, then grade the members a first time
+# If running the rails server then create or migrate existing database, name the pioneers of the past weeks, grant the achievements a release adds from history, give the market its first settings, then grade the members a first time and snapshot their standings for a first week
 if [ "${@: -2:1}" == "./bin/rails" ] && [ "${@: -1:1}" == "server" ]; then
-  ./bin/rails db:prepare game:backfill_weekly_pioneers game:backfill_achievements game:create_first_market_settings game:grade_members_first_run
+  ./bin/rails db:prepare game:backfill_weekly_pioneers game:backfill_achievements game:create_first_market_settings game:grade_members_first_run game:snapshot_standings_first_run
 fi
 
 exec "${@}"

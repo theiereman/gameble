@@ -24,18 +24,18 @@ class DockerEntrypointTest < ActiveSupport::TestCase
     end
   end
 
-  test "the web server boot prepares the database, then names the pioneers of the past weeks, grants achievements from history, gives the market its first settings and grades the members a first time, before the server starts" do
+  test "the web server boot prepares the database, then names the pioneers of the past weeks, grants achievements from history, gives the market its first settings, grades the members a first time and snapshots their standings, before the server starts" do
     status, steps = boot(web_command)
 
     assert status.success?
-    assert_equal [ "rails db:prepare game:backfill_weekly_pioneers game:backfill_achievements game:create_first_market_settings game:grade_members_first_run", "thrust #{web_command.drop(1).join(" ")}" ], steps
+    assert_equal [ "rails db:prepare game:backfill_weekly_pioneers game:backfill_achievements game:create_first_market_settings game:grade_members_first_run game:snapshot_standings_first_run", "thrust #{web_command.drop(1).join(" ")}" ], steps
   end
 
-  test "a failed database preparation, backfill, first settings, pioneers or first grading keeps the server from starting" do
+  test "a failed database preparation, backfill, first settings, pioneers, first grading or first snapshot keeps the server from starting" do
     status, steps = boot(web_command, rails_exit: 1)
 
     assert_not status.success?
-    assert_equal [ "rails db:prepare game:backfill_weekly_pioneers game:backfill_achievements game:create_first_market_settings game:grade_members_first_run" ], steps
+    assert_equal [ "rails db:prepare game:backfill_weekly_pioneers game:backfill_achievements game:create_first_market_settings game:grade_members_first_run game:snapshot_standings_first_run" ], steps
   end
 
   test "the import worker starts without preparing the database or granting achievements" do

@@ -70,6 +70,18 @@ namespace :game do
     end
   end
 
+  desc "Runs Game::SnapshotStandingsJob now when standings exist and no week was snapshotted yet, so Mes indicateurs has a first week before the Monday run; idempotent"
+  task snapshot_standings_first_run: :environment do
+    if Game::ServiceSnapshot.exists?
+      puts "game:snapshot_standings_first_run: a week is already snapshotted; the Monday run takes the next ones"
+    elsif Game::ServiceStanding.none?
+      puts "game:snapshot_standings_first_run: no standings yet; the first grading writes them"
+    else
+      week_start = Game::SnapshotStandingsJob.perform_now
+      puts "game:snapshot_standings_first_run: the week of #{week_start} snapshotted"
+    end
+  end
+
   desc "Runs Game::BackfillWeeklyPioneers now: the first of the pioneer ranking named for every past week still unnamed, granting the achievement; idempotent, and a failure is reported without stopping the boot"
   task backfill_weekly_pioneers: :environment do
     named = Game::BackfillWeeklyPioneers.new.call.value!
