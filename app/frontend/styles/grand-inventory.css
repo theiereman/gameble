@@ -196,7 +196,7 @@
 
 @media (hover: hover) {
   .grand-inventory__tile:hover {
-    background: var(--color-panel-raised);
+    box-shadow: inset 0 0 0 var(--space-unit) var(--color-accent);
   }
 }
 
