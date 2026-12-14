@@ -6,6 +6,7 @@ module Game
     Column = Data.define(:service, :total, :posted, :groups)
     Group = Data.define(:grade, :members)
     Member = Data.define(:player, :figure, :shown, :me)
+    Post = Data.define(:title, :service, :race)
     Place = Data.define(:title, :service, :figure, :total, :race) do
       def share = total.positive? ? (100 * figure).fdiv(total).round : 0
     end
@@ -27,18 +28,26 @@ module Game
       Chart.new(committee(viewer), columns, players.reject { titles.key?(it.id) }.map(&member), players.size)
     end
 
-    def self.place(player, now: Time.current)
+    def self.post(player, now: Time.current)
       return unless player
 
       title = WornTitle.held(player, now:).post
-      return Place.new(nil, nil, 0, 0, nil) unless title
+      return Post.new(nil, nil, nil) unless title
 
       service = title.service
       grade = title.is_a?(WornTitle::Post) ? title.grade : ServiceGrade.where(player_id: player.id, service:).pick(:grade)
+      Post.new(title, service, OwnMetrics::Race.for(player, WornTitle::Post.new(service, grade), now:, dormant: false))
+    end
+
+    def self.place(player, now: Time.current)
+      post = post(player, now:)
+      return unless post
+      return Place.new(nil, nil, 0, 0, nil) unless post.title
+
+      service = post.service
       from = Catalog::PublishedSeason.call&.published_at
       standing = SeatRace.call(from:, to: now, service:, grade: Services::GRADES.first.grade).fetch(service).find { it.player_id == player.id }
-      Place.new(title, service, standing&.figure || 0, ServiceFigures.totals(from:, to: now, services: [ service ]).fetch(service),
-        OwnMetrics::Race.for(player, WornTitle::Post.new(service, grade), now:, dormant: false))
+      Place.new(post.title, service, standing&.figure || 0, ServiceFigures.totals(from:, to: now, services: [ service ]).fetch(service), post.race)
     end
 
     def self.groups(members)

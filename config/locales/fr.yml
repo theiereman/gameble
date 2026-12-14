@@ -459,8 +459,13 @@ fr:
       goals:
         title: "Objectifs en cours"
         see_all: "Tout voir"
-      grand_inventory:
-        title: "Le Grand Inventaire"
+      brotherhood:
+        title: "La Confrérie"
+        members:
+          zero: "%{number} membre"
+          one: "%{number} membre"
+          other: "%{number} membres"
+        inventory: "Inventaire"
         spoken:
           zero: "%{found} carte découverte sur %{total}"
           one: "%{found} carte découverte sur %{total}"
@@ -468,6 +473,8 @@ fr:
         latest: "Dernière découverte :"
         by_html: "par %{player}"
         empty: "Aucune carte découverte pour l'instant."
+        org_chart: "Organigramme"
+        post: "%{post} · %{service}"
       welcome:
         title: "Bienvenue sur Gameble"
         founders: "Autrefois bannis de la Terre, les jeux vidéo ont été sauvés grâce aux efforts de nos illustres fondateurs."

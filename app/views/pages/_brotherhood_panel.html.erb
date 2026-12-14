@@ -1,0 +1,53 @@
+<%# locals: (inventory:, members:, post:) %>
+<% found = inventory.found_count %>
+<% total = inventory.total %>
+<% latest = inventory.latest_discovery %>
+<%= render PanelComponent.new(tag: :section, class: "brotherhood-panel hub-linked", aria: { labelledby: "brotherhood-panel-title" }) do %>
+  <div class="brotherhood-panel__head">
+    <h2 id="brotherhood-panel-title" class="hub-section-title">
+      <%= link_to grand_inventory_path, class: "hub-linked__link" do %><%= t("pages.home.brotherhood.title") %><%= chevron_icon(class: "hub-linked__arrow") %><% end %>
+    </h2>
+    <span class="brotherhood-panel__members">
+      <%= t("pages.home.brotherhood.members", count: members[:count], number: number_with_delimiter(members[:count])) %>
+      <%= brotherhood_trend(members[:count], members[:last_week]) %>
+    </span>
+  </div>
+  <div class="brotherhood-panel__entry">
+    <div class="brotherhood-panel__entry-head">
+      <h3 class="brotherhood-panel__label"><%= t("pages.home.brotherhood.inventory") %></h3>
+      <span class="brotherhood-panel__count" aria-hidden="true"><%= number_with_delimiter(found) %> / <%= number_with_delimiter(total) %></span>
+      <span class="visually-hidden"><%= t("pages.home.brotherhood.spoken", count: found, found: number_with_delimiter(found), total: number_with_delimiter(total)) %></span>
+    </div>
+    <%= render GaugeComponent.new(lit: GaugeComponent.lit(found, total)) %>
+    <% if latest&.card %>
+      <p class="brotherhood-panel__latest">
+        <img class="brotherhood-panel__thumb" src="<%= latest.card.image_url %>" alt="" width="32" height="32" loading="lazy" decoding="async">
+        <span class="brotherhood-panel__lines">
+          <span class="visually-hidden"><%= t("pages.home.brotherhood.latest") %></span>
+          <span class="brotherhood-panel__main"><%= latest.card.title %></span>
+          <span class="brotherhood-panel__sub brotherhood-panel__by"><%= t("pages.home.brotherhood.by_html", player: render(PlayerNameComponent.new(player: latest.player, viewer: current_player, linked: false,
+            supporters: Game::SupporterStatus.for_players([ latest.player ])))) %></span>
+        </span>
+        <time class="brotherhood-panel__age" datetime="<%= latest.discovered_at.utc.iso8601 %>"><%= set_gained_ago(latest.discovered_at) %></time>
+      </p>
+    <% else %>
+      <p class="brotherhood-panel__empty"><%= t("pages.home.brotherhood.empty") %></p>
+    <% end %>
+  </div>
+  <% if post %>
+    <div class="brotherhood-panel__entry brotherhood-panel__org">
+      <h3 class="brotherhood-panel__label"><%= t("pages.home.brotherhood.org_chart") %></h3>
+      <p class="brotherhood-panel__place">
+        <%= player_avatar(current_player, class_name: "brotherhood-panel__avatar") %>
+        <span class="brotherhood-panel__lines">
+          <span class="brotherhood-panel__main brotherhood-panel__post">
+            <%= post.title ? t("pages.home.brotherhood.post", post: profile_title_text(post.title), service: t("service_stars.services.#{post.service}")) : t("grand_inventories.org_chart.place.no_post") %>
+          </span>
+          <% if post.race&.state == :running %>
+            <span class="brotherhood-panel__sub brotherhood-panel__race"><%= org_race_line(post.race) %></span>
+          <% end %>
+        </span>
+      </p>
+    </div>
+  <% end %>
+<% end %>

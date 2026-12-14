@@ -1,0 +1,105 @@
+/* ---- Hub: La Confrérie, a linked panel like the market's ---- */
+
+.brotherhood-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.brotherhood-panel__head,
+.brotherhood-panel__entry-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-5);
+}
+
+.brotherhood-panel .hub-linked__link {
+  display: inline;
+}
+
+.brotherhood-panel .hub-linked__arrow {
+  margin-inline: var(--space-2) calc(-16px - var(--space-2));
+  vertical-align: middle;
+}
+
+.brotherhood-panel__members,
+.brotherhood-panel__count {
+  color: var(--color-text-bright);
+  font: var(--font-body);
+  letter-spacing: var(--tracking-body);
+  white-space: nowrap;
+}
+
+.brotherhood-panel__entry {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.brotherhood-panel__org {
+  padding-top: var(--space-4);
+  border-top: var(--space-unit) solid var(--color-line-soft);
+}
+
+.brotherhood-panel__label {
+  margin: 0;
+  color: var(--color-muted);
+  font: var(--font-label);
+  letter-spacing: var(--tracking-label);
+}
+
+.brotherhood-panel__latest,
+.brotherhood-panel__place {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin: 0;
+  font: var(--font-body-small);
+}
+
+.brotherhood-panel__thumb,
+.brotherhood-panel__avatar {
+  flex: none;
+  width: 32px;
+  height: 32px;
+}
+
+.brotherhood-panel__thumb {
+  object-fit: cover;
+  image-rendering: pixelated;
+}
+
+.brotherhood-panel__lines {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.brotherhood-panel__main,
+.brotherhood-panel__sub {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.brotherhood-panel__main {
+  color: var(--color-text-bright);
+}
+
+.brotherhood-panel__sub {
+  color: var(--color-muted);
+}
+
+.brotherhood-panel__age {
+  flex: none;
+  align-self: flex-start;
+  margin-left: auto;
+  color: var(--color-muted);
+}
+
+.brotherhood-panel__empty {
+  margin: 0;
+  color: var(--color-muted);
+  font: var(--font-body-small);
+}

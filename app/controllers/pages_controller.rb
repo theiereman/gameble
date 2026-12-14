@@ -25,6 +25,8 @@ class PagesController < ApplicationController
     @live_strip = LiveStream.strip_items
     @fortune_panel = Game::FortunePanel.call(current_player)
     @grand_inventory = Game::GrandInventory.new(seasons: :all)
+    @brotherhood_members = Game::BrotherhoodWeek.call.dig(:figures, :active_members)
+    @post = Game::OrgChart.post(current_player)
     @market_pulse = Game::Market::MarketPulse.call(locale: I18n.locale, limit: 3) if helpers.shell_balance
   end
 

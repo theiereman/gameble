@@ -4739,6 +4739,22 @@ en:
         inspired: The loop of collecting cards and showing them off.
         name: WikiMasters
     home:
+      brotherhood:
+        by_html: "by %{player}"
+        empty: No card discovered yet.
+        inventory: Inventory
+        latest: "Latest discovery:"
+        members:
+          one: "%{number} member"
+          other: "%{number} members"
+          zero: "%{number} members"
+        org_chart: Org chart
+        post: "%{post} · %{service}"
+        spoken:
+          one: "%{found} card discovered out of %{total}"
+          other: "%{found} cards discovered out of %{total}"
+          zero: "%{found} cards discovered out of %{total}"
+        title: The Brotherhood
       daily:
         collect: Collect
         collected: Collected
@@ -4763,15 +4779,6 @@ en:
       goals:
         see_all: See all
         title: Goals in progress
-      grand_inventory:
-        empty: No card discovered yet.
-        latest: "Latest discovery:"
-        by_html: "by %{player}"
-        spoken:
-          one: "%{found} card discovered out of %{total}"
-          other: "%{found} cards discovered out of %{total}"
-          zero: "%{found} cards discovered out of %{total}"
-        title: The Great Inventory
       kicker:
         title: Command bridge
       live:
