@@ -1,7 +1,6 @@
 /* La Confrérie's Inventory tab: the scope chips, the head (count, gauge, a
-   cell per rarity, the latest discovery), then Sets and the pioneer boards
-   side by side, then the grid. On a phone the head stays above a segmented
-   switch, one view at a time. */
+   cell per rarity), then the Sets and Pioneers tiles side by side (stacked
+   on a phone), then the grid. */
 
 .grand-inventory__scopes {
   margin: 0;
@@ -60,8 +59,7 @@
   gap: var(--space-3);
 }
 
-.grand-inventory__kicker,
-.grand-inventory__label {
+.grand-inventory__kicker {
   margin: 0;
   color: var(--color-muted);
   font: var(--font-label);
@@ -97,9 +95,18 @@
   list-style: none;
 }
 
-.grand-inventory__rarity {
+/* The tiles' modules share the rarity cell's look: an edge in a colour, a label, a figure. */
+.grand-inventory__rarity,
+.grand-inventory__module {
   --rarity-edge: var(--color-rarity-commune);
 
+  padding: var(--space-2) var(--space-4);
+  background: var(--color-panel-sunken);
+  box-shadow: inset var(--space-2) 0 0 var(--rarity-edge);
+  text-decoration: none;
+}
+
+.grand-inventory__rarity {
   display: grid;
   grid-template-columns: auto 1fr;
   grid-template-areas:
@@ -108,10 +115,6 @@
   align-items: baseline;
   gap: 0 var(--space-2);
   min-height: var(--space-touch-min);
-  padding: var(--space-2) var(--space-4);
-  background: var(--color-panel-sunken);
-  box-shadow: inset var(--space-2) 0 0 var(--rarity-edge);
-  text-decoration: none;
 }
 
 .grand-inventory__rarity--uncommon {
@@ -130,23 +133,37 @@
   --rarity-edge: var(--color-rarity-legendaire);
 }
 
-.grand-inventory__rarity-name {
-  grid-area: name;
+.grand-inventory__rarity-name,
+.grand-inventory__module-name {
   color: var(--rarity-edge);
   font: var(--font-label);
   letter-spacing: var(--tracking-label);
   text-transform: uppercase;
 }
 
-.grand-inventory__rarity-found {
-  grid-area: found;
+.grand-inventory__rarity-name {
+  grid-area: name;
+}
+
+.grand-inventory__rarity-found,
+.grand-inventory__module-found,
+.grand-inventory__pioneer-count {
   color: var(--color-text-max);
   font: var(--font-number);
 }
 
+.grand-inventory__rarity-found {
+  grid-area: found;
+}
+
+.grand-inventory__rarity-total,
+.grand-inventory__module-total,
+.grand-inventory__module-done {
+  color: var(--color-muted);
+}
+
 .grand-inventory__rarity-total {
   grid-area: total;
-  color: var(--color-muted);
 }
 
 .grand-inventory__rarity:hover .grand-inventory__rarity-name,
@@ -154,45 +171,195 @@
   text-decoration: underline;
 }
 
-.grand-inventory__pace {
-  margin: 0;
-  color: var(--color-text);
-}
-
-.grand-inventory__title,
 .grand-inventory__section-title {
   margin: 0;
 }
 
-.grand-inventory__views {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-5);
+.grand-inventory__tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+  gap: var(--space-6);
 }
 
-/* Inside the tab panel a panel has no border of its own. */
-.grand-inventory__sets.panel,
-.grand-inventory__pioneers .pioneer-board {
+/* A tile is one link, framed and lit on hover like the Collection's All my cards tile. */
+.grand-inventory__tile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+  padding: var(--space-7) var(--space-8);
   background: var(--color-panel-sunken);
-  box-shadow: none;
+  box-shadow: inset 0 0 0 var(--space-unit) var(--color-line-soft);
+  color: var(--color-text);
+  text-decoration: none;
 }
 
-.grand-inventory__sets {
+@media (hover: hover) {
+  .grand-inventory__tile:hover {
+    box-shadow: inset 0 0 0 var(--space-unit) var(--color-accent);
+  }
+}
+
+.grand-inventory__tile-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: var(--space-8);
+  padding-bottom: var(--space-4);
+  box-shadow: inset 0 calc(-1 * var(--space-unit)) 0 var(--color-line);
+}
+
+.grand-inventory__tile-title {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.grand-inventory__tile-figure,
+.grand-inventory__tile-kicker,
+.grand-inventory__tile-empty {
+  margin: 0;
+  color: var(--color-muted);
+}
+
+.grand-inventory__tile-count {
+  color: var(--color-text-max);
+  font: var(--font-number);
+}
+
+.grand-inventory__tile-kicker {
+  font: var(--font-kicker);
+  letter-spacing: var(--tracking-kicker);
+  text-transform: uppercase;
+}
+
+.grand-inventory__tile-empty {
+  font: var(--font-body-small);
+}
+
+/* Both lists fill the tile, so the two rows of sets end on the line of the third pioneer. */
+.grand-inventory__set-modules,
+.grand-inventory__pioneer-rows {
+  display: grid;
+  flex: 1;
+  grid-auto-rows: 1fr;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.grand-inventory__set-modules {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.grand-inventory__module {
+  --rarity-edge: var(--color-alert);
+
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  justify-content: center;
+  gap: var(--space-1);
+  min-width: 0;
+  padding-block: var(--space-3);
+  background: var(--color-panel);
 }
 
-.grand-inventory__sets-preview,
-.grand-inventory__sets-all {
+.grand-inventory__module-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.grand-inventory__module-done {
+  font: var(--font-label);
+  letter-spacing: var(--tracking-label);
+}
+
+.grand-inventory__pioneer-row {
+  --rarity-edge: var(--color-line);
+
+  flex-direction: row;
+  justify-content: flex-start;
+  align-items: center;
+  gap: var(--space-4);
+  padding-block: var(--space-2);
+}
+
+.grand-inventory__pioneer-row--1 {
+  --rarity-edge: var(--color-gold);
+}
+
+.grand-inventory__pioneer-row--2 {
+  --rarity-edge: var(--color-tier-silver);
+}
+
+.grand-inventory__pioneer-row--3 {
+  --rarity-edge: var(--color-tier-bronze);
+}
+
+.grand-inventory__pioneer-row--mine {
+  background: var(--color-panel-raised);
+}
+
+.grand-inventory__pioneer-rank {
+  flex: none;
+  width: var(--space-6);
+  color: var(--rarity-edge);
+  font: var(--font-label);
+  text-align: right;
+}
+
+.grand-inventory__pioneer-avatar {
+  flex: none;
+  width: var(--space-7);
+  height: var(--space-7);
+}
+
+.grand-inventory__pioneer-who {
   display: flex;
-  flex-direction: column;
+  flex: 1;
+  align-items: baseline;
   gap: var(--space-3);
+  min-width: 0;
 }
 
-.grand-inventory__sets-preview[hidden],
-.grand-inventory__sets-all[hidden] {
-  display: none;
+.grand-inventory__pioneer-name {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  color: var(--color-text-bright);
+  font: var(--font-menu);
+  font-weight: var(--font-weight-bold);
+}
+
+.grand-inventory__pioneer-name > :first-child,
+.grand-inventory__pioneer-post {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.grand-inventory__pioneer-you {
+  flex: none;
+  padding: 0 var(--space-2);
+  box-shadow: inset 0 0 0 1px var(--color-accent);
+  color: var(--color-accent);
+  font: var(--font-label);
+  text-transform: uppercase;
+}
+
+.grand-inventory__pioneer-post {
+  color: var(--color-muted);
+  font: var(--font-body-small);
+}
+
+.grand-inventory__pioneer-count {
+  flex: none;
 }
 
 .grand-inventory__set-rows {
@@ -221,18 +388,6 @@
   font: var(--font-label);
   letter-spacing: var(--tracking-label);
   text-transform: uppercase;
-}
-
-.grand-inventory__sets-toggle {
-  display: flex;
-  justify-content: flex-end;
-}
-
-.grand-inventory__pioneers {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-5);
-  min-width: 0;
 }
 
 .grand-inventory__cards {
@@ -295,24 +450,14 @@
   color: var(--color-gold);
 }
 
-/* From 720px every view shows at once: Sets and the two boards in equal
-   thirds, then the grid; the phone switch is gone. */
+.grand-inventory-sets__panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
 @media (min-width: 720px) {
-  .grand-inventory__switch.segmented {
-    display: none;
-  }
-
-  .grand-inventory__views {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .grand-inventory__pioneers {
-    grid-column: span 2;
-  }
-
   .grand-inventory__cards {
-    grid-column: 1 / -1;
     margin-top: var(--space-stack-page);
   }
 }
@@ -331,39 +476,13 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .grand-inventory__switch.segmented {
-    display: flex;
+  .grand-inventory__tile {
+    padding: var(--space-5);
   }
 
-  .grand-inventory__views--cards > :not(.grand-inventory__cards),
-  .grand-inventory__views--pioneers > :not(.grand-inventory__pioneers),
-  .grand-inventory__views--sets > :not(.grand-inventory__sets) {
-    display: none;
-  }
-
-  /* The SETS tab holds the full list, its heading kept for screen readers only. */
-  .grand-inventory__views .grand-inventory__sets-preview,
-  .grand-inventory__views .grand-inventory__sets-toggle {
-    display: none;
-  }
-
-  .grand-inventory__views .grand-inventory__sets-all[hidden] {
-    display: flex;
-  }
-
-  .grand-inventory__sets.panel {
-    padding: 0;
-    background: none;
-    box-shadow: none;
-  }
-
-  .grand-inventory__title,
-  .grand-inventory__section-title {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
+  .grand-inventory__pioneer-who {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-1);
   }
 }

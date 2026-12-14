@@ -3007,8 +3007,6 @@ en:
         label: Brotherhood views
         inventory: Inventory
         chart: Org chart
-      empty: No card discovered yet.
-      everything_found: The Brotherhood has discovered everything.
       count:
         of: "/ %{total} cards discovered by the Brotherhood"
         spoken:
@@ -3020,20 +3018,15 @@ en:
         one: "%{rarity}: %{found} discovered of %{total}, see these cards"
         other: "%{rarity}: %{found} discovered of %{total}, see these cards"
       rarity_total: "/ %{total}"
-      pace:
-        latest_html: "Latest: %{card}, by %{player}, %{age}"
       scopes:
         label: Great Inventory seasons
         all: All seasons
         current: Current season
+        week: This week
         status:
           all: "All seasons: %{count}"
           current: "Current season: %{count}"
-      tabs:
-        label: Inventory views
-        cards: Cards
-        pioneers: Pioneers
-        sets: Sets
+          week: "This week: %{count}"
     org_chart:
       heading: Org chart
       counts:
@@ -3123,18 +3116,22 @@ en:
           spoken: "level with last week"
     sets:
       title: Sets
-      complete:
-        zero: No set fully discovered
-        one: 1 set fully discovered
-        other: "Fully discovered · %{number}"
-      closest: Closest
+      page_title: The Brotherhood's sets · Gameble
+      heading: The Brotherhood's sets
+      spoken:
+        zero: "%{found} sets fully discovered of %{total}"
+        one: "%{found} set fully discovered of %{total}"
+        other: "%{found} sets fully discovered of %{total}"
+      empty: No set this season.
       done: Discovered
-      all: See all
       pages_label: More sets
       progress:
         zero: "%{found} cards discovered of %{total}"
         one: "%{found} card discovered of %{total}"
         other: "%{found} cards discovered of %{total}"
+    pioneers:
+      title: Pioneers
+      kicker: Discoveries
     cards:
       title: Cards
       page_loaded: "Page %{page} loaded"
@@ -5579,12 +5576,6 @@ en:
         season: No discovery this season.
         total: No discovery to your name yet.
         week: No discovery this week.
-      see_all: See the full ranking
-      see_all_label:
-        season: See the season's full ranking
-        total: See the all-time full ranking
-        week: See the week's full ranking
-      title: "Pioneers · %{period}"
     discoveries:
       one: "%{count} discovery"
       other: "%{count} discoveries"

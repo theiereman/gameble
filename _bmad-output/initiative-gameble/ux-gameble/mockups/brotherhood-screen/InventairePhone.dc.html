@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>La Confrérie · Inventaire (téléphone)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&amp;family=VT323&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0b0f15}
+a{color:#66c0f4}a:hover{color:#b5e2ff}
+.k{font:700 11px/1.3 "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:#66c0f4;margin:0}
+.btn{min-height:44px;padding:0 12px;display:inline-flex;align-items:center;font:700 11px/1 "JetBrains Mono",monospace;letter-spacing:.06em;text-transform:uppercase;box-shadow:inset 0 0 0 2px #2a475e;color:#e6eef5;background:#0e141b}
+.tile{cursor:pointer;box-shadow:inset 0 0 0 2px #1f3346}.tile:hover{box-shadow:inset 0 0 0 2px #66c0f4}.tile-title{color:inherit;text-decoration:none}
+.link{font:700 11px/1 "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:#66c0f4;text-decoration:none;box-shadow:inset 0 -2px 0 #66c0f4;padding-bottom:4px}
+.rar{background:#0e141b;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+.rar b{font:700 18px/1.1 "JetBrains Mono",monospace;color:#fff}
+.rar span.of{color:#8f98a0;font-size:13px}
+.card{aspect-ratio:5/7;background:#0e141b;display:flex;flex-direction:column;position:relative}
+.card .t{padding:8px 8px 2px 12px;font:700 11px/1.2 "JetBrains Mono",monospace;color:#fff;text-transform:uppercase}
+.card .p{padding:0 8px 6px 12px;font-size:10px;color:#8a96a2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .img{flex:1;margin:0 8px 8px;background:#1b2838}
+.card .you{position:absolute;top:0;right:0;background:#f4c542;color:#120d05;font:700 9px/1 "JetBrains Mono",monospace;padding:4px 5px;text-transform:uppercase}
+.fig{display:flex;flex-direction:column}
+.fig dt{order:1;margin:2px 0 0;font-size:12px;color:#c7d5e0}
+.fig dd.n{margin:0;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;font:700 26px/1.15 "JetBrains Mono",monospace;color:#fff}
+.fig dd.s{order:2;margin:2px 0 0;font-size:11px;color:#8f98a0}
+.tr{font:700 12px/1 "JetBrains Mono",monospace}
+</style>
+</helmet>
+<div style="width: 390px; min-height: 844px; background: #0b0f15; color: #c7d5e0; font: 400 14px/21px 'JetBrains Mono', monospace">
+  <header style="height: 52px; background: #171a21; display: flex; align-items: center; gap: 12px; padding: 0 16px; box-shadow: inset 0 -2px 0 #1f3346">
+    <span style="font: 700 18px/1 'JetBrains Mono', monospace; color: #8f98a0">‹</span>
+    <span style="font: 400 24px/1 VT323, monospace; color: #e6eef5">La Confrérie</span>
+    <span style="flex: 1"></span>
+    <span style="font: 700 12px/1 'JetBrains Mono', monospace; color: #f4c542">226 PiC</span>
+  </header>
+  <main style="padding: 16px; display: flex; flex-direction: column; gap: 16px">
+
+    <section aria-labelledby="week-phone" style="position: relative; background: #121a24; box-shadow: inset 0 0 0 2px #2a475e; padding: 16px; display: flex; flex-direction: column; gap: 14px">
+      <span aria-hidden="true" style="position: absolute; top: -5px; left: -5px; width: 12px; height: 12px; box-shadow: inset 2px 2px 0 #66c0f4"></span>
+      <span aria-hidden="true" style="position: absolute; bottom: -5px; right: -5px; width: 12px; height: 12px; box-shadow: inset -2px -2px 0 #66c0f4"></span>
+      <h2 id="week-phone" class="k">La Confrérie cette semaine – semaine 51</h2>
+      <dl style="margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px">
+        <div class="fig"><dt>membres actifs</dt><dd class="n">40<span class="tr" style="color: #a4d007">▲ +8 %</span></dd><dd class="s">560 au total</dd></div>
+        <div class="fig"><dt>cartes découvertes</dt><dd class="n">58<span class="tr" style="color: #e8833a">▼ −12 %</span></dd><dd class="s">7 aujourd'hui</dd></div>
+        <div class="fig"><dt>capsules ouvertes</dt><dd class="n">1 204<span class="tr" style="color: #a4d007">▲ +5 %</span></dd><dd class="s">171 aujourd'hui</dd></div>
+        <div class="fig"><dt>échanges conclus</dt><dd class="n">37<span class="tr" style="color: #a4d007">▲ +23 %</span></dd><dd class="s">entre 26 membres</dd></div>
+        <div class="fig"><dt>duels joués</dt><dd class="n">22<span class="tr" style="color: #e8833a">▼ −4 %</span></dd><dd class="s">hors entraînement</dd></div>
+      </dl>
+    </section>
+
+    <div>
+      <nav aria-label="Vues de la Confrérie" style="display: flex; align-items: flex-end; gap: 6px">
+        <a href="InventairePhone.dc.html" aria-current="page" style="position: relative; z-index: 1; min-height: 46px; margin-bottom: -2px; padding: 0 16px; display: inline-flex; align-items: center; background: #121a24; box-shadow: inset 0 3px 0 #66c0f4, inset 2px 0 0 #2a475e, inset -2px 0 0 #2a475e; color: #fff; font: 700 11px/1 'JetBrains Mono', monospace; letter-spacing: 1px; text-transform: uppercase; text-decoration: none">Inventaire</a>
+        <a href="Phone.dc.html" style="min-height: 44px; padding: 0 16px; display: inline-flex; align-items: center; background: #0e141b; box-shadow: inset 0 2px 0 #1f3346, inset 2px 0 0 #1f3346, inset -2px 0 0 #1f3346; color: #8f98a0; font: 700 11px/1 'JetBrains Mono', monospace; letter-spacing: 1px; text-transform: uppercase; text-decoration: none">Organigramme</a>
+      </nav>
+      <div style="background: #121a24; box-shadow: inset 0 0 0 2px #2a475e; padding: 16px; display: flex; flex-direction: column; gap: 16px">
+
+        <div style="display: flex; gap: 8px; flex-wrap: wrap">
+          <span class="btn" style="background: #66c0f4; color: #0b1520; box-shadow: none">✓ Toutes saisons</span>
+          <span class="btn">Saison en cours</span>
+          <span class="btn">Cette semaine</span>
+        </div>
+
+        <header style="display: flex; flex-direction: column; gap: 10px">
+          <p class="k" style="color: #8f98a0">Saison 1 · Grand catalogue</p>
+          <p style="margin: 0"><b style="font: 700 34px/1.1 'JetBrains Mono', monospace; color: #fff">60</b> <span style="color: #c7d5e0">/ 60 cartes découvertes par la Confrérie</span></p>
+          <div style="height: 10px; background: #66c0f4"></div>
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+            <a href="#" class="rar" style="box-shadow: inset 3px 0 0 #8f98a0; text-decoration: none"><span class="k" style="color: #8f98a0">Commune</span><span><b>36</b> <span class="of">/ 36</span></span></a>
+            <a href="#" class="rar" style="box-shadow: inset 3px 0 0 #3fcf8e; text-decoration: none"><span class="k" style="color: #3fcf8e">Peu commune</span><span><b>15</b> <span class="of">/ 15</span></span></a>
+            <a href="#" class="rar" style="box-shadow: inset 3px 0 0 #66c0f4; text-decoration: none"><span class="k" style="color: #66c0f4">Rare</span><span><b>6</b> <span class="of">/ 6</span></span></a>
+            <a href="#" class="rar" style="box-shadow: inset 3px 0 0 #b47cff; text-decoration: none"><span class="k" style="color: #b47cff">Épique</span><span><b>2</b> <span class="of">/ 2</span></span></a>
+            <a href="#" class="rar" style="box-shadow: inset 3px 0 0 #f4c542; text-decoration: none"><span class="k" style="color: #f4c542">Légendaire</span><span><b>1</b> <span class="of">/ 1</span></span></a>
+          </div>
+        </header>
+
+          <section class="tile" style="background: #0e141b; padding: 16px; display: flex; flex-direction: column; gap: 4px">
+            <div style="display: flex; align-items: center; justify-content: space-between; min-height: 32px; padding-bottom: 10px; box-shadow: inset 0 -2px 0 #2a475e">
+              <h3 class="k"><a class="tile-title" href="#">Sets<span aria-hidden="true" style="margin-left: 6px">›</span></a></h3>
+              <p style="margin: 0"><b style="font: 700 22px/1 'JetBrains Mono', monospace; color: #fff">43</b> <span style="color: #8f98a0">/ 58</span></p>
+            </div>
+            <div style="flex: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 12px; margin-top: 8px">
+              <a href="#" class="rar" style="background: #121a24; box-shadow: inset 3px 0 0 #e8833a; text-decoration: none"><span class="k" style="color: #e8833a">Anime</span><span><b>8</b> <span class="of">/ 8</span></span><span style="font-size: 11px; color: #8f98a0">Découvert</span></a>
+              <a href="#" class="rar" style="background: #121a24; box-shadow: inset 3px 0 0 #e8833a; text-decoration: none"><span class="k" style="color: #e8833a">Bac à sable</span><span><b>6</b> <span class="of">/ 6</span></span><span style="font-size: 11px; color: #8f98a0">Découvert</span></a>
+              <a href="#" class="rar" style="background: #121a24; box-shadow: inset 3px 0 0 #e8833a; text-decoration: none"><span class="k" style="color: #e8833a">Roguelike</span><span><b>11</b> <span class="of">/ 11</span></span><span style="font-size: 11px; color: #8f98a0">Découvert</span></a>
+              <a href="#" class="rar" style="background: #121a24; box-shadow: inset 3px 0 0 #e8833a; text-decoration: none"><span class="k" style="color: #e8833a">Stratégie</span><span><b>9</b> <span class="of">/ 9</span></span><span style="font-size: 11px; color: #8f98a0">Découvert</span></a>
+            </div>
+          </section>
+
+          <div style="display: flex; flex-direction: column; gap: 12px">
+            <section class="tile" style="background: #0e141b; padding: 16px; display: flex; flex-direction: column; gap: 8px">
+              <div style="display: flex; align-items: center; justify-content: space-between; min-height: 32px; padding-bottom: 12px; box-shadow: inset 0 -2px 0 #2a475e"><h3 class="k"><a class="tile-title" href="#">Pionniers<span aria-hidden="true" style="margin-left: 6px">›</span></a></h3><span class="k" style="color: #8f98a0">Découvertes</span></div>
+              <div style="flex: 1; display: grid; grid-auto-rows: 1fr; gap: 12px; margin-top: 12px">
+                <a href="#" class="rar" style="background: #121a24; box-shadow: inset 3px 0 0 #f4c542; text-decoration: none; flex-direction: row; align-items: center; gap: 12px; padding: 6px 12px"><span class="k" style="width: 20px; flex: none; color: #f4c542; text-align: right">1</span><span style="width: 24px; height: 24px; flex: none; background: #0e141b; box-shadow: inset 0 0 0 2px #2a475e"></span><span style="display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1"><span style="display: flex; align-items: center; gap: 8px; min-width: 0"><span style="min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 14px/1.2 'JetBrains Mono', monospace; color: #e6eef5">Joueur</span></span><span style="font-size: 12px; color: #8f98a0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Cartographe senior</span></span><b>28</b></a>
+                <a href="#" class="rar" style="background: #121a24; box-shadow: inset 3px 0 0 #bcc8d4; text-decoration: none; flex-direction: row; align-items: center; gap: 12px; padding: 6px 12px"><span class="k" style="width: 20px; flex: none; color: #bcc8d4; text-align: right">2</span><span style="width: 24px; height: 24px; flex: none; background: #0e141b; box-shadow: inset 0 0 0 2px #2a475e"></span><span style="display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1"><span style="display: flex; align-items: center; gap: 8px; min-width: 0"><span style="min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 14px/1.2 'JetBrains Mono', monospace; color: #e6eef5">Elise</span></span><span style="font-size: 12px; color: #8f98a0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Cartographe</span></span><b>11</b></a>
+                <a href="#" class="rar" style="background: #1b2838; box-shadow: inset 3px 0 0 #c4945e; text-decoration: none; flex-direction: row; align-items: center; gap: 12px; padding: 6px 12px"><span class="k" style="width: 20px; flex: none; color: #c4945e; text-align: right">3</span><span style="width: 24px; height: 24px; flex: none; background: #0e141b; box-shadow: inset 0 0 0 2px #2a475e"></span><span style="display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1"><span style="display: flex; align-items: center; gap: 8px; min-width: 0"><span style="min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 14px/1.2 'JetBrains Mono', monospace; color: #e6eef5">Thomas</span><span style="flex: none; padding: 0 6px; box-shadow: inset 0 0 0 1px #66c0f4; color: #66c0f4; font: 700 10px/16px 'JetBrains Mono', monospace; text-transform: uppercase">Vous</span></span><span style="font-size: 12px; color: #8f98a0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Cartographe junior</span></span><b>8</b></a>
+              </div>
+            </section>
+          </div>
+
+          <section style="display: flex; flex-direction: column; gap: 12px; margin-top: 8px">
+            <h3 class="k">Cartes</h3>
+            <div style="min-height: 44px; box-shadow: inset 0 0 0 2px #2a475e; display: flex; align-items: center; padding: 0 12px; color: #8f98a0; background: #0b1015; font-size: 13px">Rechercher un titre ou un éditeur</div>
+            <div style="display: flex; gap: 6px"><span class="btn">Rareté</span><span class="btn">État</span><span class="btn">Plus</span></div>
+            <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+              <sc-for list="{{cards}}" as="c" hint-placeholder-count="6">
+                <div class="card" style="{{c.style}}">
+                  <sc-if value="{{c.you}}" hint-placeholder-val="{{ false }}"><span class="you">Vous</span></sc-if>
+                  <span class="t">{{c.title}}</span>
+                  <span class="p">{{c.publisher}}</span>
+                  <span class="img"></span>
+                </div>
+              </sc-for>
+            </div>
+          </section>
+
+      </div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":2500}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const ring = (c) => `box-shadow: inset 0 0 0 3px ${c}`;
+    return {
+      cards: [
+        { title: "God of War", publisher: "PlayStation Publishing", you: true, style: ring("#f4c542") },
+        { title: "Palworld", publisher: "Pocketpair", you: false, style: ring("#66c0f4") },
+        { title: "Mount & Blade II", publisher: "TaleWorlds", you: false, style: ring("#66c0f4") },
+        { title: "Hearts of Iron IV", publisher: "Paradox Interactive", you: false, style: ring("#3fcf8e") },
+        { title: "Balatro", publisher: "Playstack", you: false, style: ring("#66c0f4") },
+        { title: "Disco Elysium", publisher: "ZA/UM", you: false, style: ring("#b47cff") }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -119,6 +119,33 @@ class Game::GrandInventoryTest < ActiveSupport::TestCase
     assert_equal [ "mine" ], Game::GrandInventory.states(%w[mine], viewer: @player)
   end
 
+  test "this week: a card counts once its first discovery over every edition falls since Monday midnight UTC, in every count and the grid" do
+    now = Time.utc(2031, 1, 15, 12)
+    travel_to now
+    discovery(:portal_one).update!(discovered_at: now.beginning_of_week(:monday))
+    discovery(:common_card_one).update!(player_id: @player.id, discovered_at: now - 1.hour)
+    discovery(:rare_card_one).update!(discovered_at: now.beginning_of_week(:monday) - 1.second)
+    inventory = Game::GrandInventory.new(seasons: :week)
+    cards = Catalog::CardSeasonFacts.call.where(season_id: catalog_seasons(:one).id)
+
+    assert_equal [ 2, 5 ], [ inventory.found_count, inventory.total ]
+    assert_not inventory.found?(catalog_cards(:rare_card))
+    assert_equal({ common: [ 1, 1 ], uncommon: [ 0, 1 ], rare: [ 0, 1 ], epic: [ 1, 1 ], legendary: [ 0, 1 ] }, inventory.per_rarity)
+    assert_equal [ 1, 1 ], inventory.set_progress(catalog_sets(:valve_one))
+    assert_equal %i[common_card_one portal_one].map { catalog_card_seasons(it).id }, inventory.cards_in_order(cards, states: [ "found" ]).map(&:id)
+    assert_equal @player, inventory.latest_discovery.player
+  end
+
+  test "this week: a card first found in an earlier season stays out when its new edition is found today" do
+    publish_second_season
+
+    inventory = Game::GrandInventory.new(seasons: :week)
+
+    assert_equal 0, inventory.found_count
+    assert_not inventory.found?(catalog_cards(:portal))
+    assert_equal 1, Game::GrandInventory.new(seasons: :current).found_count
+  end
+
   test "an unknown scope is refused" do
     assert_raises(ArgumentError) { Game::GrandInventory.new(seasons: :last) }
   end

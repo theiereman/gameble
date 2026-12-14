@@ -3,7 +3,6 @@ class GrandInventoriesController < ApplicationController
   include GrandInventoryGrid
   include ListPages
 
-  VIEWS = %w[cards pioneers sets].freeze
   TABS = %w[inventory chart].freeze
 
   SetRow = Data.define(:set, :progress)
@@ -22,12 +21,9 @@ class GrandInventoriesController < ApplicationController
     load_inventory_grid
     respond_to do |format|
       format.html do
-        @view = VIEWS.include?(params[:view]) ? params[:view] : VIEWS.first
-        @latest = @inventory.latest_discovery
-        load_set_rows(1)
+        load_sets
         load_set_filter(@filters)
-        @pioneer_boards = helpers.pioneer_boards(@inventory.scope, current_player)
-        load_supporters(@latest&.player, *@pioneer_boards.flat_map { it.rows.map(&:player) })
+        load_pioneers
       end
       format.turbo_stream { load_supporters }
     end
@@ -37,8 +33,8 @@ class GrandInventoriesController < ApplicationController
     authorize :page, :show?
     @inventory = Game::GrandInventory.new(seasons: inventory_scope(params), season: Catalog::PublishedSeason.call)
     respond_to do |format|
-      format.turbo_stream { load_set_rows }
-      format.html { redirect_to grand_inventory_path(seasons: helpers.grand_inventory_seasons(@inventory), view: "sets") }
+      format.turbo_stream { load_set_rows(params[:page]) }
+      format.html { load_set_rows(1) }
     end
   end
 
@@ -64,13 +60,24 @@ class GrandInventoriesController < ApplicationController
       @supporters = Game::SupporterStatus.for_players(@slots.map { |_card, discovery| discovery&.player } + players)
     end
 
-    def load_set_rows(page = params[:page])
+    def load_pioneers
+      @pioneers = Game::PioneerBoard.board(helpers.grand_inventory_pioneer_period(@inventory), viewer: nil)
+      players = @pioneers.rows.map(&:player)
+      @pioneer_titles = Game::WornTitle.held_titles(players)
+      load_supporters(*players)
+    end
+
+    def load_sets
       progresses = @inventory.set_progresses
       sets = Catalog::SetsById.call(progresses.map(&:set_id))
       rows = progresses.filter_map { SetRow.new(set: sets[it.set_id], progress: it) if sets.key?(it.set_id) }
       complete, open = rows.partition { it.progress.complete? }
       @complete_sets = complete.sort_by { [ -it.progress.completed_at.to_r, it.set.id ] }
       @closest_sets = open.sort_by { [ it.progress.missing, -it.progress.found.fdiv(it.progress.total), it.set.id ] }
+    end
+
+    def load_set_rows(page)
+      load_sets
       @sets_pagy, @set_rows = list_page(@complete_sets + @closest_sets, page)
     end
 end

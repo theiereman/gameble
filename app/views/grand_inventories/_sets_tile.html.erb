@@ -1,0 +1,27 @@
+<%# locals: (inventory:, complete:, closest:) %>
+<% every = complete.size + closest.size %>
+<%= link_to grand_inventory_sets_path(seasons: grand_inventory_seasons(inventory)), class: "grand-inventory__tile grand-inventory__sets-tile" do %>
+  <div class="grand-inventory__tile-head">
+    <h2 class="grand-inventory__tile-title kicker"><%= t("grand_inventories.sets.title") %><%= chevron_icon(class: "grand-inventory__tile-arrow") %></h2>
+    <p class="grand-inventory__tile-figure">
+      <span aria-hidden="true"><span class="grand-inventory__tile-count"><%= number_with_delimiter(complete.size) %></span> / <%= number_with_delimiter(every) %></span>
+      <span class="visually-hidden"><%= t("grand_inventories.sets.spoken", count: complete.size, found: number_with_delimiter(complete.size), total: number_with_delimiter(every)) %></span>
+    </p>
+  </div>
+  <% if every.zero? %>
+    <p class="grand-inventory__tile-empty"><%= t("grand_inventories.sets.empty") %></p>
+  <% else %>
+    <ul class="grand-inventory__set-modules">
+      <% (complete + closest).first(4).each do |set_row| %>
+        <% progress = set_row.progress %>
+        <li class="grand-inventory__module grand-inventory__set-module">
+          <span class="grand-inventory__module-name"><%= SetLabel.for(set_row.set) %></span>
+          <span aria-hidden="true"><span class="grand-inventory__module-found"><%= number_with_delimiter(progress.found) %></span>
+            <span class="grand-inventory__module-total"><%= t("grand_inventories.show.rarity_total", total: number_with_delimiter(progress.total)) %></span></span>
+          <span class="visually-hidden"><%= t("grand_inventories.sets.progress", count: progress.found, found: number_with_delimiter(progress.found), total: number_with_delimiter(progress.total)) %></span>
+          <% if progress.complete? %><span class="grand-inventory__module-done"><%= t("grand_inventories.sets.done") %></span><% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+<% end %>

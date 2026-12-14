@@ -1,9 +1,0 @@
-<%# locals: (inventory:, view:) %>
-<nav class="segmented grand-inventory__switch" aria-label="<%= t("grand_inventories.show.tabs.label") %>">
-  <% GrandInventoriesController::VIEWS.each do |each_view| %>
-    <%= link_to t("grand_inventories.show.tabs.#{each_view}"),
-      grand_inventory_path(seasons: grand_inventory_seasons(inventory), view: (each_view unless each_view == GrandInventoriesController::VIEWS.first)),
-      class: "segmented__option", aria: { current: ("true" if each_view == view) },
-      data: { turbo_frame: "grand-inventory", action: "grand-inventory#tab", grand_inventory_view_param: each_view } %>
-  <% end %>
-</nav>

@@ -1,0 +1,35 @@
+<%# locals: (inventory:, board:, titles:) %>
+<% preload_avatars(board.rows.map(&:player)) %>
+<%= link_to pioneer_ranking_path(**pioneer_ranking_params(grand_inventory_pioneer_choice(inventory), inventory.scope)),
+  class: "grand-inventory__tile grand-inventory__pioneers-tile" do %>
+  <div class="grand-inventory__tile-head">
+    <h2 class="grand-inventory__tile-title kicker"><%= t("grand_inventories.pioneers.title") %><%= chevron_icon(class: "grand-inventory__tile-arrow") %></h2>
+    <p class="grand-inventory__tile-kicker"><%= t("grand_inventories.pioneers.kicker") %></p>
+  </div>
+  <% if board.rows.empty? %>
+    <p class="grand-inventory__tile-empty"><%= t("pioneer_rankings.boards.empty.#{board.period}") %></p>
+  <% else %>
+    <ol class="grand-inventory__pioneer-rows">
+      <% board.rows.each do |row| %>
+        <% mine = current_player.present? && row.player == current_player %>
+        <% title = titles[row.player.id] %>
+        <li class="<%= class_names("grand-inventory__module grand-inventory__pioneer-row", "grand-inventory__pioneer-row--#{row.rank}": row.rank <= 3, "grand-inventory__pioneer-row--mine": mine) %>">
+          <span class="grand-inventory__pioneer-rank" aria-hidden="true"><%= row.rank %></span>
+          <span class="visually-hidden"><%= pioneer_rank(row.rank) %></span>
+          <%= player_avatar((row.player if Game::ProfileAccess.visible?(current_player, row.player, friends: @friends)), class_name: "grand-inventory__pioneer-avatar") %>
+          <span class="grand-inventory__pioneer-who">
+            <span class="grand-inventory__pioneer-name">
+              <%= render PlayerNameComponent.new(player: row.player, viewer: current_player, friends: @friends, supporters: @supporters, linked: false) %>
+              <% if mine %><span class="grand-inventory__pioneer-you"><%= t("pioneer_rankings.you") %></span><% end %>
+            </span>
+            <% if title %><span class="grand-inventory__pioneer-post"><%= profile_title_text(title) %></span><% end %>
+          </span>
+          <span class="grand-inventory__pioneer-count">
+            <span aria-hidden="true"><%= number_with_delimiter(row.count) %></span>
+            <span class="visually-hidden"><%= t("pioneer_rankings.discoveries", count: row.count) %></span>
+          </span>
+        </li>
+      <% end %>
+    </ol>
+  <% end %>
+<% end %>

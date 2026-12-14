@@ -120,7 +120,7 @@ class PioneerRankingsControllerTest < ActionDispatch::IntegrationTest
       "/en/inventory/pioneers?page=2"
   end
 
-  test "a supporter's row carries the VIP badge after their name, in the ranking and on the Grand Inventaire's boards" do
+  test "a supporter's row carries the VIP badge after their name, in the ranking and on the Brotherhood's Pioneers tile" do
     _season, cards = published_cards(2)
     lea = pioneer(1, "Lea")
     discover(lea, cards[0])
@@ -136,8 +136,8 @@ class PioneerRankingsControllerTest < ActionDispatch::IntegrationTest
       assert_select who, ".supporter-badge", 0
     end
 
-    get grand_inventory_path(locale: :en, view: "pioneers")
+    get grand_inventory_path(locale: :en)
 
-    assert_select ".pioneer-boards .pioneer-row__who .supporter-badge--compact", 2
+    assert_select ".grand-inventory__pioneers-tile .grand-inventory__pioneer-name .supporter-badge--compact", 1
   end
 end

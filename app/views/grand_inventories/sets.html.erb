@@ -1,0 +1,27 @@
+<% content_for :back_button, true %>
+<% content_for :title, t(".page_title") %>
+<% content_for :screen_title, t(".heading") %>
+<% seasons = grand_inventory_seasons(@inventory) %>
+<% every = @complete_sets.size + @closest_sets.size %>
+<section class="grand-inventory-sets page page--regular" aria-labelledby="grand-inventory-sets-heading">
+  <h1 id="grand-inventory-sets-heading" class="visually-hidden"><%= t(".heading") %></h1>
+  <%= render PanelComponent.new(class: "grand-inventory-sets__panel") do %>
+    <div class="grand-inventory__tile-head">
+      <h2 class="grand-inventory__tile-title kicker"><%= t("grand_inventories.show.scopes.#{@inventory.scope}") %></h2>
+      <p class="grand-inventory__tile-figure">
+        <span aria-hidden="true"><span class="grand-inventory__tile-count"><%= number_with_delimiter(@complete_sets.size) %></span> / <%= number_with_delimiter(every) %></span>
+        <span class="visually-hidden"><%= t(".spoken", count: @complete_sets.size, found: number_with_delimiter(@complete_sets.size), total: number_with_delimiter(every)) %></span>
+      </p>
+    </div>
+    <% if every.zero? %>
+      <p class="grand-inventory__tile-empty"><%= t(".empty") %></p>
+    <% else %>
+      <div data-controller="next-page" data-action="focusout->next-page#focusLeft">
+        <ul id="grand-inventory-set-rows" class="grand-inventory__set-rows">
+          <%= render partial: "grand_inventories/set_row", collection: @set_rows, as: :set_row, locals: { seasons: } %>
+        </ul>
+        <%= render "grand_inventories/sets_pages", pagy: @sets_pagy, seasons: %>
+      </div>
+    <% end %>
+  <% end %>
+</section>

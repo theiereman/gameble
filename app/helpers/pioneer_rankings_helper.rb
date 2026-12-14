@@ -1,11 +1,4 @@
 module PioneerRankingsHelper
-  def pioneer_boards(inventory_scope, viewer)
-    now = Time.current
-    [ :week, :season ].map do |choice|
-      Game::PioneerBoard.board(Game::PioneerBoard.period_for(choice, inventory_scope), viewer:, now:)
-    end
-  end
-
   def pioneer_rank(rank)
     t("pioneer_rankings.rank", count: rank)
   end

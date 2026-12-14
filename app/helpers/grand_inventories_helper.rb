@@ -1,5 +1,9 @@
 module GrandInventoriesHelper
-  def grand_inventory_seasons(inventory) = ("current" if inventory.scope == :current)
+  def grand_inventory_seasons(inventory) = (inventory.scope.to_s unless inventory.scope == :all)
+
+  def grand_inventory_pioneer_choice(inventory) = inventory.scope == :week ? :week : :season
+
+  def grand_inventory_pioneer_period(inventory) = Game::PioneerBoard.period_for(grand_inventory_pioneer_choice(inventory), inventory.scope)
 
   def grand_inventory_count_words(inventory)
     t("grand_inventories.show.count.spoken", count: inventory.found_count, found: number_with_delimiter(inventory.found_count),

@@ -1,4 +1,4 @@
-<%# locals: (inventory:, latest:) %>
+<%# locals: (inventory:) %>
 <% seasons = grand_inventory_seasons(inventory) %>
 <% bar_max = [ inventory.total, 1 ].max %>
 <% strings = CardStrings.new %>
@@ -23,21 +23,5 @@
       </li>
     <% end %>
   </ul>
-  <p class="grand-inventory__pace">
-    <% if inventory.found_count.zero? %>
-      <%= t("grand_inventories.show.empty") %>
-    <% else %>
-      <% if inventory.found_count == inventory.total %>
-        <%= t("grand_inventories.show.everything_found") %>
-        <% if latest&.card %>·<% end %>
-      <% end %>
-      <% if latest&.card %>
-        <%= t("grand_inventories.show.pace.latest_html",
-          card: link_to(latest.card.title, card_season_path(slug: latest.card.id, number: latest.card.season_number)),
-          player: render("grand_inventories/pioneer", player: latest.player),
-          age: tag.time(set_gained_ago(latest.discovered_at), datetime: latest.discovered_at.utc.iso8601)) %>
-      <% end %>
-    <% end %>
-  </p>
   <span hidden data-grand-inventory-status><%= grand_inventory_scope_status(inventory) %></span>
 </header>

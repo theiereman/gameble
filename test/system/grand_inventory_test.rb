@@ -3,10 +3,10 @@ require_relative "../support/active_titles"
 require_relative "../support/game_sets"
 require_relative "../support/steam_sign_in"
 
-# La Confrérie's Inventory tab: the scope chip re-reads the screen and keeps
-# the focus, the grid narrows to the cards still to discover, a card opens its
-# detail whose back returns to the screen, and on a phone each choice of the
-# switch shows its view and takes the focus to its heading. The Org chart
+# La Confrérie's Inventory tab: the Sets and Pioneers tiles sit side by side
+# on a desktop and stack on a phone, a scope chip re-reads the screen and
+# keeps the focus, the grid narrows to the cards still to discover, and a
+# card opens its detail whose back returns to the screen. The Org chart
 # tab lays the services out side by side on a desktop and stacks them on a
 # phone, and a member's row opens their service star in place.
 class GrandInventoryTest < ApplicationSystemTestCase
@@ -31,7 +31,12 @@ class GrandInventoryTest < ApplicationSystemTestCase
     wait_for_dialog_to_finish_opening("dialog#filters-state")
   end
 
-  test "a player switches to the current season, narrows the grid to the cards to discover, opens one and comes back; on a phone the tabs switch views" do
+  def rects(selector)
+    evaluate_script("[...document.querySelectorAll(#{selector.to_json})].map((node) => " \
+      "{ const box = node.getBoundingClientRect(); return { top: Math.round(box.top), bottom: Math.round(box.bottom), left: Math.round(box.left) } })")
+  end
+
+  test "a player reads the tiles side by side, chooses this week then the current season, narrows the grid, opens a card and comes back; on a phone everything stacks" do
     sign_in_browser
     visit grand_inventory_path(locale: :en)
 
@@ -39,6 +44,18 @@ class GrandInventoryTest < ApplicationSystemTestCase
     assert_selector "nav.tabs .tabs__tab--current", text: /\AInventory\z/i
     assert_selector ".grand-inventory__found", text: "4"
     assert_selector "#collection-slots li:first-child .grand-inventory-slot__badge", text: "YOU"
+
+    sets, pioneers = rects(".grand-inventory__tiles > a")
+    assert_equal [ sets["top"], sets["bottom"] ], [ pioneers["top"], pioneers["bottom"] ]
+    assert_operator pioneers["left"], :>, sets["left"]
+    assert_equal rects(".grand-inventory__set-module").last["bottom"], rects(".grand-inventory__pioneer-row").last["bottom"]
+    assert_operator rects("#grand-inventory-cards").sole["top"], :>, sets["bottom"]
+
+    find("[role=group] button", text: /\AThis week\z/i).click
+    assert_selector "[role=group] button[aria-pressed=true]", text: /\AThis week\z/i
+    assert_selector "[data-grand-inventory-target=status]", text: "This week: 1 card discovered of 5", visible: :all
+    assert_focused "[role=group] button[aria-pressed=true]"
+    eventually("the address should keep the week") { current_url.include?("seasons=week") }
 
     chip = find("[role=group] button", text: /\ACurrent season\z/i)
     chip.click
@@ -59,17 +76,10 @@ class GrandInventoryTest < ApplicationSystemTestCase
     assert_selector "[role=group] button[aria-pressed=true]", text: /\ACurrent season\z/i
 
     resize_to(390, 844)
-    find("nav.grand-inventory__switch a.segmented__option", text: /\ASets\z/i).click
-    assert_selector "nav.grand-inventory__switch [aria-current=true]", text: /\ASets\z/i
-    assert_focused "#grand-inventory-sets-heading"
-    assert_selector ".grand-inventory__sets-all", visible: true
-    assert_no_selector "#collection-slots", visible: true
-
-    find("nav.grand-inventory__switch a.segmented__option", text: /\APioneers\z/i).click
-    assert_selector "nav.grand-inventory__switch [aria-current=true]", text: /\APioneers\z/i
-    assert_selector ".pioneer-boards", visible: true
-    assert_no_selector ".grand-inventory__sets", visible: true
-    assert_no_selector "#collection-slots", visible: true
+    stack = ".grand-inventory__head, .grand-inventory__sets-tile, .grand-inventory__pioneers-tile, #grand-inventory-cards"
+    eventually("the head, Sets, Pioneers and Cards should stack") { rects(stack).each_cons(2).all? { |above, below| below["top"] >= above["bottom"] } }
+    assert_equal 4, rects(stack).size
+    assert evaluate_script("document.documentElement.scrollWidth <= window.innerWidth"), "the phone screen should not scroll sideways"
   end
 
   def tops(selector) = evaluate_script("[...document.querySelectorAll(#{selector.to_json})].map((node) => Math.round(node.getBoundingClientRect().top))")

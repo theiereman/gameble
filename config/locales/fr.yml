@@ -2326,12 +2326,6 @@ fr:
         season: "Aucune découverte cette saison."
         total: "Aucune découverte à votre nom pour l'instant."
         week: "Aucune découverte cette semaine."
-      see_all: "Voir tout le classement"
-      see_all_label:
-        season: "Voir tout le classement de la saison"
-        total: "Voir tout le classement depuis toujours"
-        week: "Voir tout le classement de la semaine"
-      title: "Pionniers · %{period}"
     discoveries:
       zero: "%{count} découverte"
       one: "%{count} découverte"
@@ -3725,8 +3719,6 @@ fr:
         label: "Vues de la Confrérie"
         inventory: "Inventaire"
         chart: "Organigramme"
-      empty: "Aucune carte découverte pour l'instant."
-      everything_found: "La Confrérie a tout découvert."
       count:
         of: "/ %{total} cartes découvertes par la Confrérie"
         spoken:
@@ -3738,20 +3730,15 @@ fr:
         one: "%{rarity} : %{found} découverte sur %{total}, voir ces cartes"
         other: "%{rarity} : %{found} découvertes sur %{total}, voir ces cartes"
       rarity_total: "/ %{total}"
-      pace:
-        latest_html: "Dernière : %{card}, par %{player}, %{age}"
       scopes:
         label: "Saisons du Grand Inventaire"
         all: "Toutes saisons"
         current: "Saison en cours"
+        week: "Cette semaine"
         status:
           all: "Toutes saisons : %{count}"
           current: "Saison en cours : %{count}"
-      tabs:
-        label: "Vues de l'inventaire"
-        cards: "Cartes"
-        pioneers: "Pionniers"
-        sets: "Sets"
+          week: "Cette semaine : %{count}"
     org_chart:
       heading: "Organigramme"
       counts:
@@ -3851,18 +3838,22 @@ fr:
           spoken: "stable par rapport à la semaine passée"
     sets:
       title: "Sets"
-      complete:
-        zero: "Aucun set entièrement découvert"
-        one: "1 set entièrement découvert"
-        other: "Entièrement découverts · %{number}"
-      closest: "Les plus proches"
+      page_title: "Les sets de la Confrérie · Gameble"
+      heading: "Les sets de la Confrérie"
+      spoken:
+        zero: "%{found} set entièrement découvert sur %{total}"
+        one: "%{found} set entièrement découvert sur %{total}"
+        other: "%{found} sets entièrement découverts sur %{total}"
+      empty: "Aucun set cette saison."
       done: "Découvert"
-      all: "Tout voir"
       pages_label: "Autres sets"
       progress:
         zero: "%{found} carte découverte sur %{total}"
         one: "%{found} carte découverte sur %{total}"
         other: "%{found} cartes découvertes sur %{total}"
+    pioneers:
+      title: "Pionniers"
+      kicker: "Découvertes"
     cards:
       title: "Cartes"
       page_loaded: "Page %{page} chargée"

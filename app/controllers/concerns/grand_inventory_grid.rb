@@ -7,7 +7,7 @@ module GrandInventoryGrid
 
   private
     def inventory_scope(source)
-      source[:seasons] == "current" ? :current : :all
+      { "current" => :current, "week" => :week }.fetch(source[:seasons].to_s, :all)
     end
 
     def inventory_filters(inventory, source)
@@ -26,7 +26,7 @@ module GrandInventoryGrid
     def inventory_context(inventory, source)
       states = inventory_states(source)
       lists = INVENTORY_LISTS.to_h { [ it, grid_list(source, it) ] }
-      { seasons: ("current" if inventory.scope == :current), state: (states unless states == [ Game::GrandInventory::DEFAULT_STATE ]),
+      { seasons: (inventory.scope.to_s unless inventory.scope == :all), state: (states unless states == [ Game::GrandInventory::DEFAULT_STATE ]),
         **lists, q: grid_query(source) }.compact_blank
     end
 end

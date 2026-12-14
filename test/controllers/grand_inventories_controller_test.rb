@@ -33,7 +33,7 @@ class GrandInventoriesControllerTest < ActionDispatch::IntegrationTest
 
   def slot_labels = css_select("#collection-slots .card-link").map { it["aria-label"] }
 
-  test "a visitor reads the whole screen: the count, the rarities, the pace, the sets, every card under its pioneer, and the way to sign in" do
+  test "a visitor reads the whole screen: the count, the rarities, the Sets and Pioneers tiles, every card under its pioneer" do
     get grand_inventory_path(locale: :en)
 
     assert_response :success
@@ -42,26 +42,38 @@ class GrandInventoriesControllerTest < ActionDispatch::IntegrationTest
     assert_select "nav.tabs .tabs__tab--current[aria-current=page]", "Inventory"
     assert_select "[role=group][aria-label='Great Inventory seasons'] button[aria-pressed=true]", "All seasons"
     assert_select "[role=group] button[aria-pressed=false]", "Current season"
+    assert_select "[role=group] button[aria-pressed=false][name=seasons][value=week]", "This week"
     assert_select ".grand-inventory__found", "5"
     assert_select ".grand-inventory__gauge[role=img][aria-label=?]", "5 cards discovered of 5"
     assert_select "a.grand-inventory__rarity--epic[aria-label=?][href=?]", "Epic: 1 discovered of 1, see these cards",
       grand_inventory_path(locale: :en, rarity: [ "epic" ], anchor: "grand-inventory-cards")
-    assert_select ".grand-inventory__pace", /The Brotherhood has discovered everything\./
-    assert_select ".grand-inventory__label", /Fully discovered · 1|1 set fully discovered/
-    assert_select "a.grand-inventory__set-row[href=?]", brotherhood_set_path(locale: :en, kind: "studio", key: "valve"), minimum: 1
-    assert_select ".grand-inventory__set-done", "Discovered"
+    assert_select ".grand-inventory__tiles > a.grand-inventory__sets-tile[href=?]", grand_inventory_sets_path(locale: :en) do
+      assert_select "h2", "Sets"
+      assert_select ".grand-inventory__tile-arrow.chevron-icon"
+      assert_select ".grand-inventory__tile-figure .visually-hidden", "1 set fully discovered of 1"
+      assert_select ".grand-inventory__set-module", 1 do
+        assert_select ".grand-inventory__module-name", "Valve"
+        assert_select ".grand-inventory__module-done", "Discovered"
+      end
+    end
+    assert_select ".grand-inventory__tiles > a.grand-inventory__pioneers-tile[href=?]", pioneer_ranking_path(locale: :en, period: "season") do
+      assert_select "h2", "Pioneers"
+      assert_select ".grand-inventory__tile-kicker", "Discoveries"
+      assert_select ".grand-inventory__tile-empty", "No discovery yet."
+    end
+    assert_select ".grand-inventory__tile a, .grand-inventory__tile button", false
     assert_equal 5, slot_labels.size
     assert_includes slot_labels, "Portal, Valve, 2007, Epic, discovered by anonymous"
     assert_select ".grand-inventory-slot__pioneer", text: "anonymous", count: 5
     assert_select ".grand-inventory-slot__badge", false
     assert_select "input[name='state[]'][value=mine]", false
     assert_select "input[name='state[]'][value=missing]"
-    assert_select ".pioneer-boards__visitor", count: 1, text: /Join the Brotherhood to discover the missing cards\./
-    assert_select "nav.grand-inventory__switch a.segmented__option[aria-current=true]", "Cards"
+    assert_select ".grand-inventory__pace, nav.grand-inventory__switch", false
   end
 
   test "a player's own discoveries read Vous and carry the VOUS badge, first in the grid; MES DÉCOUVERTES keeps them" do
     pioneer(:rare_card_one, @player)
+    wear_post(@player)
     sign_in(@player)
 
     get grand_inventory_path(locale: :en)
@@ -69,8 +81,13 @@ class GrandInventoriesControllerTest < ActionDispatch::IntegrationTest
     assert_equal "Blue Depths, 2014, Rare, discovered by you", slot_labels.first
     assert_select "#collection-slots li:first-child .grand-inventory-slot__badge", "YOU"
     assert_select "#collection-slots li:first-child .grand-inventory-slot__pioneer", "You"
-    assert_select ".pioneer-boards__visitor", false
-    assert_select ".grand-inventory__pace a", "Blue Depths"
+    assert_select ".grand-inventory__pioneers-tile li.grand-inventory__pioneer-row.grand-inventory__pioneer-row--1.grand-inventory__pioneer-row--mine" do
+      assert_select ".grand-inventory__pioneer-rank", "1"
+      assert_select ".grand-inventory__pioneer-name .player-name", "Hugo"
+      assert_select ".grand-inventory__pioneer-you", "You"
+      assert_select ".grand-inventory__pioneer-post", ACTIVE_TITLE_TEXT
+      assert_select ".grand-inventory__pioneer-count .visually-hidden", "1 discovery"
+    end
 
     get grand_inventory_path(locale: :en, state: %w[mine])
     assert_equal [ "Blue Depths, 2014, Rare, discovered by you" ], slot_labels
@@ -88,33 +105,26 @@ class GrandInventoriesControllerTest < ActionDispatch::IntegrationTest
     assert_select "#collection-slots li:last-child .card--not-owned"
     assert_select "#collection-slots li:last-child .grand-inventory-slot__pioneer", "To discover"
     assert_select "input[type=hidden][name=seasons][value=current]"
+    assert_select "a.grand-inventory__pioneers-tile[href=?]", pioneer_ranking_path(locale: :en, period: "season", seasons: "current")
+    assert_select "a.grand-inventory__sets-tile[href=?]", grand_inventory_sets_path(locale: :en, seasons: "current")
 
     get grand_inventory_path(locale: :en, seasons: "current", state: %w[missing])
     assert_equal [ "Golden Crown, 1998, Legendary, to discover" ], slot_labels
   end
 
-  test "with nothing discovered, the count reads 0 and the pace line gives the empty line" do
+  test "with nothing discovered, the count reads 0, the Sets tile 0 of 1 and the Pioneers tile its empty line, still a link" do
     forget_discoveries!
 
     get grand_inventory_path(locale: :fr)
 
     assert_select ".grand-inventory__found", "0"
-    assert_select ".grand-inventory__pace", "Aucune carte découverte pour l'instant."
-    assert_select ".grand-inventory__label", "Aucun set entièrement découvert"
+    assert_select "a.grand-inventory__sets-tile .grand-inventory__tile-figure .visually-hidden", "0 set entièrement découvert sur 1"
+    assert_select "a.grand-inventory__sets-tile .grand-inventory__module-done", false
+    assert_select "a.grand-inventory__pioneers-tile .grand-inventory__tile-empty", "Aucune découverte pour l'instant."
     assert_select "#collection-slots .card--not-owned", 5
   end
 
-  test "a friends-only pioneer is named without a link for a visitor" do
-    @player.update!(visibility: :friends_only)
-    pioneer(:portal_one, @player)
-
-    get grand_inventory_path(locale: :en)
-
-    assert_select ".grand-inventory__pace .player-name", "Hugo"
-    assert_select ".grand-inventory__pace a.player-name", false
-  end
-
-  test "a friends-only pioneer is linked for a signed-in friend" do
+  test "a pioneer is named in plain text in the tile, even for a friend who may open their profile" do
     @player.update!(visibility: :friends_only)
     pioneer(:portal_one, @player)
     friend = accounts_players(:moderator)
@@ -123,16 +133,42 @@ class GrandInventoriesControllerTest < ActionDispatch::IntegrationTest
 
     get grand_inventory_path(locale: :en)
 
-    assert_select ".grand-inventory__pace a.player-name", "Hugo"
+    assert_select "a.grand-inventory__pioneers-tile .grand-inventory__pioneer-name span.player-name", "Hugo"
+    assert_select ".grand-inventory__pioneer-you", false
   end
 
-  test "the phone view chosen is kept in the address and marked current in the switch" do
-    get grand_inventory_path(locale: :en, view: "sets")
+  test "an old address with a view renders the tab as ever, the view ignored" do
+    get grand_inventory_path(locale: :en, view: "pioneers")
 
-    assert_select "nav.grand-inventory__switch a.segmented__option[aria-current=true]", "Sets"
-    assert_select "nav.grand-inventory__switch a.segmented__option[href=?][data-turbo-frame=grand-inventory][data-action='grand-inventory#tab']",
-      grand_inventory_path(locale: :en), "Cards"
-    assert_select ".grand-inventory__views--sets"
+    assert_response :success
+    assert_select ".grand-inventory__tiles > a", 2
+    assert_select "#collection-slots"
+    assert_select "[name=view]", false
+  end
+
+  test "this week counts the cards first discovered since Monday midnight UTC, and its Pioneers tile leads to the week's ranking" do
+    now = Time.utc(2031, 1, 15, 12)
+    travel_to now
+    pioneer(:portal_one, @player, at: now - 1.hour)
+    pioneer(:common_card_one, @player, at: now.beginning_of_week(:monday))
+    pioneer(:rare_card_one, @player, at: now - 1.week)
+
+    get grand_inventory_path(locale: :en, seasons: "week")
+
+    assert_select "[role=group] button[aria-pressed=true]", "This week"
+    assert_select ".grand-inventory__found", "2"
+    assert_select "[data-grand-inventory-status]", "This week: 2 cards discovered of 5"
+    assert_select "a.grand-inventory__rarity--rare[aria-label=?]", "Rare: 0 discovered of 1, see these cards"
+    assert_equal 2, css_select("#collection-slots .grand-inventory-slot:not(.grand-inventory-slot--missing)").size
+    assert_select "a.grand-inventory__pioneers-tile[href=?]", pioneer_ranking_path(locale: :en) do
+      assert_select ".grand-inventory__pioneer-count [aria-hidden=true]", "2"
+    end
+    assert_select "a.grand-inventory__sets-tile[href=?]", grand_inventory_sets_path(locale: :en, seasons: "week")
+    assert_select "input[type=hidden][name=seasons][value=week]"
+
+    get grand_inventory_sets_path(locale: :en, seasons: "week")
+
+    assert_select "a.grand-inventory__set-row[href=?]", brotherhood_set_path(locale: :en, kind: "studio", key: "valve")
   end
 
   def wear_archives_post(player, grade:, sets:)
@@ -220,7 +256,7 @@ class GrandInventoriesControllerTest < ActionDispatch::IntegrationTest
     assert_select "a[href=?]", detail.(:common_card)
   end
 
-  test "the header counts the week since Monday midnight UTC against the same span of last week; the pace line keeps only the latest" do
+  test "the header counts the week since Monday midnight UTC against the same span of last week" do
     now = Time.utc(2031, 1, 15, 12)
     travel_to now
     pioneer(:portal_one, @player, at: now - 1.hour)
@@ -239,8 +275,6 @@ class GrandInventoriesControllerTest < ActionDispatch::IntegrationTest
       assert_select ".brotherhood-week__trend--up .visually-hidden", "en hausse de 100 % par rapport à la semaine passée"
       assert_select ".brotherhood-week__sub", "1 aujourd'hui"
     end
-    assert_select ".grand-inventory__pace", /Dernière.+Portal/
-    assert_select ".grand-inventory__pace b", false
   end
 
   test "complete sets list the latest completed first, the others the fewest missing first, then the larger share" do
@@ -251,10 +285,14 @@ class GrandInventoriesControllerTest < ActionDispatch::IntegrationTest
       discover!(@player, cards[index], age.ago)
     end
 
+    get grand_inventory_sets_path(locale: :en)
+
+    keys = css_select("#grand-inventory-set-rows a.grand-inventory__set-row").map { it["href"].split("/").last }
+    assert_equal %w[epsilon delta beta alpha gamma], keys
+
     get grand_inventory_path(locale: :en)
 
-    keys = css_select(".grand-inventory__sets-preview a.grand-inventory__set-row").map { it["href"].split("/").last }
-    assert_equal %w[epsilon delta beta alpha gamma], keys
+    assert_select ".grand-inventory__set-module", 4
   end
 
   test "the next page of the grid answers as a Turbo Stream: its cards keep the scope, then the status line and the pages" do
@@ -280,14 +318,14 @@ class GrandInventoriesControllerTest < ActionDispatch::IntegrationTest
     assert_equal grand_inventory_path(locale: :en, seasons: "current", page: 2), css_select(".top-bar__phone-back").sole["href"]
   end
 
-  test "a supporter pioneer carries the VIP badge after their name, in the pace line and under their cards" do
+  test "a supporter pioneer carries the VIP badge after their name, in the Pioneers tile and under their cards" do
     grant_supporter(@player)
     pioneer(:portal_one, @player)
     pioneer(:rare_card_one, accounts_players(:moderator).tap { it.update!(persona_name: "Sam") }, at: 1.day.ago)
 
-    assert_queries_match(/supporter_at/, count: 1) { get grand_inventory_path(locale: :en, view: "pioneers") }
+    assert_queries_match(/supporter_at/, count: 1) { get grand_inventory_path(locale: :en) }
 
-    assert_select ".grand-inventory__pace .player-name-group a.player-name + .supporter-badge--compact", "VIP"
+    assert_select ".grand-inventory__pioneers-tile .player-name-group .player-name + .supporter-badge--compact", "VIP"
     assert_select ".grand-inventory-slot__pioneer .supporter-badge", 1
     assert_select ".grand-inventory-slot__pioneer", text: /Sam/ do |pioneer|
       assert_select pioneer, ".supporter-badge", 0
@@ -310,16 +348,22 @@ class GrandInventoriesControllerTest < ActionDispatch::IntegrationTest
 
   def set_keys(selector) = css_select(selector).map { URI(it["href"]).path.split("/").last }
 
-  test "the full sets list sends its first page and a link to the next, while the preview and the complete count read every set" do
+  test "the Sets tile counts every set and shows the first four; the sets page sends its first page and a link to the next" do
     insert_studios
 
-    get grand_inventory_path(locale: :en, seasons: "current", page: 2)
+    get grand_inventory_path(locale: :en, seasons: "current")
 
-    assert_select ".grand-inventory__label", "Fully discovered · 32"
-    assert_equal %w[studio-00 studio-01 studio-32 studio-33 studio-34], set_keys(".grand-inventory__sets-preview a.grand-inventory__set-row")
+    assert_select "a.grand-inventory__sets-tile .grand-inventory__tile-figure .visually-hidden", "32 sets fully discovered of 35"
+    assert_equal %w[studio-00 studio-01 studio-02 studio-03], css_select(".grand-inventory__set-module .grand-inventory__module-name").map(&:text)
+
+    get grand_inventory_sets_path(locale: :en, seasons: "current", page: 2)
+
+    assert_response :success
+    assert_select "h1", "The Brotherhood's sets"
+    assert_select "p.top-bar__title", "The Brotherhood's sets"
+    assert_select ".grand-inventory-sets .grand-inventory__tile-title", "Current season"
     assert_equal (0...30).map { format("studio-%02d", it) }, set_keys("#grand-inventory-set-rows a.grand-inventory__set-row")
-    assert_select "#grand-inventory-sets-all[hidden][data-controller=next-page]"
-    assert_select "#grand-inventory-sets-pages[data-next-page-target=pages] a[rel=next][data-turbo-stream][href=?]",
+    assert_select "[data-controller=next-page] #grand-inventory-sets-pages[data-next-page-target=pages] a[rel=next][data-turbo-stream][href=?]",
       grand_inventory_sets_path(locale: :en, seasons: "current", page: 2), "Load more"
   end
 
@@ -337,7 +381,7 @@ class GrandInventoriesControllerTest < ActionDispatch::IntegrationTest
     assert_select "a[rel=next]", false
   end
 
-  test "a sets page past the end answers the last page, one that is not a number the first; the screen's address leads back to the sets tab" do
+  test "a sets page past the end answers the last page, one that is not a number the first" do
     insert_studios
 
     get grand_inventory_sets_path(locale: :en, page: 99), headers: STREAM
@@ -346,8 +390,5 @@ class GrandInventoriesControllerTest < ActionDispatch::IntegrationTest
     get grand_inventory_sets_path(locale: :en, page: "x"), headers: STREAM
     assert_equal 30, set_keys("turbo-stream[target=grand-inventory-set-rows] template a").size
     assert_select "turbo-stream[target=grand-inventory-sets-pages] template a[rel=next][href=?]", grand_inventory_sets_path(locale: :en, page: 2)
-
-    get grand_inventory_sets_path(locale: :en, seasons: "current", page: 2)
-    assert_redirected_to grand_inventory_path(locale: :en, seasons: "current", view: "sets")
   end
 end

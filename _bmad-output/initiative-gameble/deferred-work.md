@@ -357,3 +357,6 @@
 - source_plan: none
   summary: The hub's Grand Inventaire panel renamed La Confrérie (one link to the screen, members and trend, the inventory gauge and latest discovery, the viewer's post and gap to the seat), from mockups/brotherhood-screen/Hub.
   evidence: split from the La Confrérie build on 2026-12-14 at the author's choice (three chained plans); builds third.
+- source_plan: `_bmad-output/initiative-gameble/plan-brotherhood-inventory-tiles.md`
+  summary: Count the pioneers' week (`Game::PioneerBoard.of_period(:week)`) from the first discovery per card, as the Inventory's week scope does, so the Pioneers tile never credits a re-found edition.
+  evidence: `of_period(:week)` is `FirstDiscovery.where(discovered_at: monday..)` over every edition, while `GrandInventory#discoveries_sql` for `:week` keeps one first discovery per card; a card found in season 1 and its season 2 edition found today credits the finder in the tile but not in the head.

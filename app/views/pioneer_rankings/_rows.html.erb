@@ -1,7 +1,7 @@
-<%# locals: (rows:, viewer:, supporters:, anchored: true) %>
+<%# locals: (rows:, viewer:, supporters:) %>
 <% rows.each do |row| %>
   <% mine = viewer.present? && row.player == viewer %>
-  <% anchor = mine && anchored ? { id: "pioneer-ranking-me", tabindex: -1, data: { pioneer_ranking_target: "mine" } } : {} %>
+  <% anchor = mine ? { id: "pioneer-ranking-me", tabindex: -1, data: { pioneer_ranking_target: "mine" } } : {} %>
   <%= tag.li class: class_names("pioneer-row", "pioneer-row--mine": mine), **anchor do %>
     <span class="pioneer-row__rank"><%= pioneer_rank(row.rank) %></span>
     <span class="pioneer-row__who">

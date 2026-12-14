@@ -1,6 +1,6 @@
 module Game
   class GrandInventory
-    SCOPES = %i[all current].freeze
+    SCOPES = %i[all current week].freeze
     STATES = %w[found all missing mine].freeze
     DEFAULT_STATE = "all"
 
@@ -96,14 +96,22 @@ module Game
     end
 
     def cards_in_order(relation, states:, viewer: nil)
-      relation = relation.left_joined_by_card(FirstDiscovery.sanitize_sql_array([ discoveries_sql, { season_id: season&.id, all_seasons: scope == :all } ]), as: "inventory")
+      relation = relation.left_joined_by_card(FirstDiscovery.sanitize_sql_array([ discoveries_sql, binds ]), as: "inventory")
       chosen = self.class.states(states, viewer:)
       relation = relation.where(chosen.map { "(#{state_condition(it, viewer)})" }.join(" OR ")) unless chosen.include?(DEFAULT_STATE)
       relation.reorder(Arel.sql("inventory.discovered_at DESC NULLS LAST"), :number, :id)
     end
 
     private
-      def discoveries_sql = self.class.discoveries_sql
+      def discoveries_sql
+        return self.class.discoveries_sql unless scope == :week
+
+        "SELECT * FROM (#{self.class.discoveries_sql}) AS discoveries WHERE discoveries.discovered_at >= :week_start"
+      end
+
+      def binds
+        @binds ||= { season_id: season&.id, all_seasons: scope != :current, week_start: Time.current.utc.beginning_of_week(:monday) }
+      end
 
       def cards_sql
         "SELECT card_id, id, rarity FROM (#{Catalog::CardSeasonFacts.call.rated.to_sql}) AS published WHERE published.season_id = :season_id"
@@ -153,14 +161,14 @@ module Game
         @found ||= rows(discoveries_sql).to_h { |card_id, player_id, discovered_at| [ card_id, [ player_id, discovered_at ] ] }
       end
 
-      def count_of(sql, **binds)
-        rows("SELECT COUNT(*) FROM (#{sql}) AS counted", **binds).first || 0
+      def count_of(sql, **extra)
+        rows("SELECT COUNT(*) FROM (#{sql}) AS counted", **extra).first || 0
       end
 
-      def rows(sql, **binds)
+      def rows(sql, **extra)
         return [] if season.nil?
 
-        query = FirstDiscovery.sanitize_sql_array([ sql, { season_id: season.id, all_seasons: scope == :all, **binds } ])
+        query = FirstDiscovery.sanitize_sql_array([ sql, { **binds, **extra } ])
         FirstDiscovery.connection.select_all(query, "Game::GrandInventory").cast_values
       end
   end
