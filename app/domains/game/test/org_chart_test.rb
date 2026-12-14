@@ -1,10 +1,12 @@
 require "test_helper"
 require_relative "../../../../test/support/active_titles"
 require_relative "../../catalog/test/support/season_records"
+require_relative "../../accounts/test/support/player_records"
 
 class Game::OrgChartTest < ActiveSupport::TestCase
   include ActiveTitles
   include SeasonRecords
+  include PlayerRecords
 
   NOW = Time.utc(2026, 12, 9, 12)
 
@@ -15,7 +17,7 @@ class Game::OrgChartTest < ActiveSupport::TestCase
   end
 
   def newcomer(number, **attributes)
-    Accounts::Player.create!(steam_id: "7656119796050#{1000 + number}", persona_name: "Member #{number}", **attributes)
+    create_player(steam_id: "7656119796050#{1000 + number}", persona_name: "Member #{number}", **attributes)
   end
 
   def posted(number, grade: 2, sets: 0, service: "archives", **attributes)

@@ -6,6 +6,7 @@ require_relative "../support/supporters"
 require_relative "../../app/domains/catalog/test/support/catalog_sets"
 require_relative "../../app/domains/game/test/support/discoveries"
 require_relative "../../app/domains/game/test/support/friendships"
+require_relative "../../app/domains/game/test/support/set_tiers"
 
 # La Confrérie, open without an account: the fixture season's five
 # cards, each first found by the banned player long ago.
@@ -17,6 +18,7 @@ class GrandInventoriesControllerTest < ActionDispatch::IntegrationTest
   include CatalogSets
   include Discoveries
   include Friendships
+  include SetTiers
 
   STREAM = { "Accept" => "text/vnd.turbo-stream.html" }.freeze
 
@@ -135,7 +137,7 @@ class GrandInventoriesControllerTest < ActionDispatch::IntegrationTest
 
   def wear_archives_post(player, grade:, sets:)
     wear_post(player, service: "archives", grade:)
-    complete_sets(player, sets, first: 900_000 + 100 * Game::SetTier.count, reached_at: 1.day.ago)
+    complete_sets(player, sets, first: 900_000 + 100 * set_tier_count, reached_at: 1.day.ago)
   end
 
   test "the Org chart tab shows a graded player their post, season figure, share and race place, and marks their row in the column" do
