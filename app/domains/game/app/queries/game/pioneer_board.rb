@@ -7,14 +7,12 @@ module Game
     Row = Data.define(:rank, :player, :count)
     Place = Data.define(:rank, :count, :page)
     Board = Data.define(:period, :rows, :place)
+    Standing = Data.define(:ranked, :to_podium)
+    PERIOD_OF_SCOPE = { all: :total, current: :season, week: :week }.freeze
 
-    def self.period_for(choice, scope)
-      return :week if choice == :week
+    def self.period_for(scope) = PERIOD_OF_SCOPE.fetch(scope)
 
-      scope == :current ? :season : :total
-    end
-
-    def self.ranked(period, now: Time.current)
+    def self.ranked(period, now: Time.current, named: nil)
       counts = of_period(period, now)
         .where(player_id: Accounts::PlayerDirectory.call.in_good_standing.select(:id))
         .group(:player_id)
@@ -22,7 +20,8 @@ module Game
           Arel.sql("RANK() OVER (ORDER BY COUNT(*) DESC) AS pioneer_rank"),
           Arel.sql("ROW_NUMBER() OVER (ORDER BY COUNT(*) DESC, MAX(game_first_discoveries.discovered_at), " \
             "game_first_discoveries.player_id) AS pioneer_position"))
-      FirstDiscovery.from(counts, :game_first_discoveries).order(:pioneer_position)
+      standings = FirstDiscovery.from(counts, :game_first_discoveries).order(:pioneer_position)
+      named.blank? ? standings : standings.where(player_id: Accounts::PlayerDirectory.named(named).select(:id))
     end
 
     def self.rows(standings)
@@ -35,6 +34,12 @@ module Game
       return unless standing
 
       Place.new(rank: standing.pioneer_rank, count: standing.discoveries, page: ((standing.pioneer_position - 1) / PAGE_SIZE) + 1)
+    end
+
+    def self.standing(place, period, now: Time.current)
+      standings = ranked(period, now:)
+      podium = standings.offset(TOP - 1).pick(Arel.sql("discoveries")) if place.rank > TOP
+      Standing.new(ranked: standings.count, to_podium: podium && (podium - place.count))
     end
 
     def self.board(period, viewer:, now: Time.current)

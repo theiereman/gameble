@@ -1,15 +1,17 @@
 // @vitest-environment happy-dom
-import { Application } from "@hotwired/stimulus"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import ranking from "../../../test/frontend_fixtures/pioneer_ranking.html?raw"
+import { mount, stopMounted } from "../test/mount"
 import PioneerRankingController from "./pioneer_ranking_controller"
-import { serverTemplate } from "../lib/server_html"
-
-const GO_AND_FOCUS = "pioneer-ranking#go focusin->pioneer-ranking#barFocused focusout->pioneer-ranking#barLeft"
 
 type Watch = (entries: Array<Pick<IntersectionObserverEntry, "isIntersecting" | "target">>) => void
 
+const status = (): HTMLElement => document.getElementById("pioneer-ranking-status")!
+const frameLoaded = (id: string): void => {
+  document.getElementById(id)!.dispatchEvent(new Event("turbo:frame-load", { bubbles: true }))
+}
+
 describe("the viewer's place on the pioneer ranking", () => {
-  let application: Application
   let watch: Watch | undefined
 
   beforeEach(async () => {
@@ -26,25 +28,11 @@ describe("the viewer's place on the pioneer ranking", () => {
       },
     )
     Element.prototype.scrollIntoView = vi.fn()
-    document.body.replaceChildren(
-      serverTemplate(`
-      <section data-controller="pioneer-ranking">
-        <p data-pioneer-ranking-target="status" role="status"></p>
-        <div class="pioneer-place" data-pioneer-ranking-target="place">
-          <a class="pioneer-place__link" href="/en/inventory/pioneers?page=1#pioneer-ranking-me"
-             data-action="${GO_AND_FOCUS}">Your place</a>
-        </div>
-        <button type="button">Elsewhere</button>
-        <ol><li id="pioneer-ranking-me" tabindex="-1" data-pioneer-ranking-target="mine">Hugo</li></ol>
-      </section>`).content,
-    )
-    application = Application.start()
-    application.register("pioneer-ranking", PioneerRankingController)
-    await Promise.resolve()
+    await mount(ranking, { "pioneer-ranking": PioneerRankingController })
   })
 
   afterEach(() => {
-    application.stop()
+    stopMounted()
     vi.unstubAllGlobals()
   })
 
@@ -65,7 +53,7 @@ describe("the viewer's place on the pioneer ranking", () => {
     rowSeen(true)
     link().focus()
     expect(pinned()).toBe(true)
-    document.querySelector<HTMLButtonElement>("button")!.focus()
+    document.getElementById("pioneer-ranking-search")!.focus()
     expect(pinned()).toBe(false)
   })
 
@@ -75,53 +63,52 @@ describe("the viewer's place on the pioneer ranking", () => {
     expect(pinned()).toBe(true)
   })
 
-  it("moves focus to the viewer's row on this page instead of loading it", () => {
-    const click = new MouseEvent("click", { bubbles: true, cancelable: true })
-    link().dispatchEvent(click)
-    expect(click.defaultPrevented).toBe(true)
-    expect(document.activeElement).toBe(row())
+  it("moves focus to the viewer's row on this page instead of loading it, from the pinned link and from the place tile", () => {
+    for (const opener of [link(), document.querySelector<HTMLAnchorElement>("a.org-place")!]) {
+      document.getElementById("pioneer-ranking-search")!.focus()
+      const click = new MouseEvent("click", { bubbles: true, cancelable: true })
+      opener.dispatchEvent(click)
+      expect(click.defaultPrevented).toBe(true)
+      expect(document.activeElement).toBe(row())
+    }
     expect(row().scrollIntoView).toHaveBeenCalledWith({ block: "center" })
   })
 })
 
-describe("the pioneer ranking after a chip or a streamed page", () => {
-  let application: Application
-
+describe("the pioneer ranking after a period switch or a streamed page", () => {
   beforeEach(async () => {
     vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => {
       callback(0)
       return 1
     })
-    vi.spyOn(history, "replaceState")
-    document.body.replaceChildren(
-      serverTemplate(`
-      <section data-controller="pioneer-ranking" data-action="turbo:frame-load->pioneer-ranking#reloaded">
-        <p data-pioneer-ranking-target="status" role="status"></p>
-        <div id="pioneer-ranking-results">
-          <form data-pioneer-ranking-reading="Season, your place: 4th">
-            <button name="period" value="season" aria-pressed="true" data-action="pioneer-ranking#chose">Season</button>
-          </form>
-        </div>
-      </section>`).content,
+    vi.stubGlobal(
+      "IntersectionObserver",
+      class {
+        observe(): void {}
+        unobserve(): void {}
+        disconnect(): void {}
+      },
     )
-    application = Application.start()
-    application.register("pioneer-ranking", PioneerRankingController)
-    await Promise.resolve()
+    vi.spyOn(history, "replaceState")
+    await mount(ranking, { "pioneer-ranking": PioneerRankingController })
   })
 
   afterEach(() => {
-    application.stop()
+    stopMounted()
     vi.unstubAllGlobals()
     vi.restoreAllMocks()
   })
 
-  it("reads the new period in the status line and keeps focus on the pressed chip", () => {
-    const chip = document.querySelector<HTMLButtonElement>("button[name=period]")!
-    chip.click()
-    document.getElementById("pioneer-ranking-results")!.dispatchEvent(new Event("turbo:frame-load", { bubbles: true }))
+  it("reads the new period in the status line once the switch reloads its frame", () => {
+    frameLoaded("pioneer-ranking")
 
-    expect(document.querySelector("[role=status]")!.textContent).toBe("Season, your place: 4th")
-    expect(document.activeElement).toBe(chip)
+    expect(status().textContent).toBe("All seasons. Your place: #4, 1 discovery")
+  })
+
+  it("stays quiet when only the search results reload", () => {
+    frameLoaded("pioneer-ranking-results")
+
+    expect(status().textContent).toBe("")
   })
 
   it("moves the address to a streamed page", async () => {

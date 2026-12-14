@@ -3,42 +3,55 @@
 <% content_for :screen_title, t(".title") %>
 <% period_label = t("pioneer_rankings.periods.#{@period}") %>
 <% reading = current_player ? t(".reading", period: period_label, place: @place ? pioneer_place_words(@place) : t("pioneer_rankings.boards.none.#{@period}")) : period_label %>
-<section class="pioneer-ranking page page--regular" aria-labelledby="pioneer-ranking-heading"
+<% seasons = pioneer_ranking_params(@scope)[:seasons] %>
+<section class="pioneer-ranking register page page--reading" aria-labelledby="pioneer-ranking-heading"
          data-controller="pioneer-ranking" data-action="turbo:frame-load->pioneer-ranking#reloaded">
   <h1 id="pioneer-ranking-heading" class="visually-hidden"><%= t(".title") %></h1>
   <p id="pioneer-ranking-status" class="visually-hidden" role="status" data-pioneer-ranking-target="status"></p>
-  <%= turbo_frame_tag "pioneer-ranking-results", target: "_top", class: "pioneer-ranking__results",
-        data: { controller: "next-page", action: "focusout->next-page#focusLeft" } do %>
-    <div class="pioneer-ranking__chips">
-      <%= tag.form action: pioneer_ranking_path, method: :get, class: "segmented", role: "group", aria: { label: t("pioneer_rankings.scopes_label") },
-            data: { turbo_frame: "pioneer-ranking-results", turbo_action: "advance" } do %>
-        <%= hidden_field_tag :period, "season", id: nil if @choice == :season %>
-        <% %i[all current].each do |scope| %>
-          <%= tag.button t("pioneer_rankings.scopes.#{scope}"), type: :submit, class: "segmented__option", name: "seasons", value: scope,
-                aria: { pressed: (scope == @scope).to_s }, data: { action: "pioneer-ranking#chose" } %>
-        <% end %>
+  <%= turbo_frame_tag "pioneer-ranking", target: "_top", class: "pioneer-ranking__frame",
+        data: { controller: "frame-focus", action: "click->frame-focus#remember turbo:frame-load->frame-focus#restore" } do %>
+    <%= tag.form id: "pioneer-ranking-periods", action: pioneer_ranking_path, method: :get, class: "segmented grand-inventory-sets__scopes", role: "group",
+          aria: { label: t("pioneer_rankings.periods_label") }, data: { turbo_frame: "pioneer-ranking", turbo_action: "advance", pioneer_ranking_reading: reading } do %>
+      <% Game::GrandInventory::SCOPES.each do |scope| %>
+        <%= tag.button t("pioneer_rankings.periods.#{Game::PioneerBoard.period_for(scope)}"), type: :submit, class: "segmented__option",
+              name: ("seasons" unless scope == :all), value: (scope unless scope == :all), aria: { pressed: (scope == @scope).to_s } %>
       <% end %>
-      <%= tag.form action: pioneer_ranking_path, method: :get, class: "segmented", role: "group", aria: { label: t("pioneer_rankings.periods_label") },
-            data: { turbo_frame: "pioneer-ranking-results", turbo_action: "advance", pioneer_ranking_reading: reading } do %>
-        <%= hidden_field_tag :seasons, "current", id: nil if @scope == :current %>
-        <% %i[week season].each do |choice| %>
-          <%= tag.button t("pioneer_rankings.periods.#{Game::PioneerBoard.period_for(choice, @scope)}"), type: :submit, class: "segmented__option",
-                name: "period", value: choice, aria: { pressed: (choice == @choice).to_s }, data: { action: "pioneer-ranking#chose" } %>
-        <% end %>
-      <% end %>
-    </div>
-    <%= render "pioneer_rankings/place", place: @place, choice: @choice, scope: @scope if @place %>
-    <% if @pagy.count.positive? %>
-      <%= render PanelComponent.new(class: "pioneer-ranking__board") do %>
-        <ol id="pioneer-ranking-rows" class="pioneer-rows">
-          <%= render "pioneer_rankings/rows", rows: @rows, viewer: current_player, supporters: @supporters %>
-        </ol>
-      <% end %>
-    <% else %>
-      <%= render PanelComponent.new(tag: :p, class: "pioneer-ranking__empty") do %><%= t("pioneer_rankings.boards.empty.#{@period}") %><% end %>
     <% end %>
-    <%= tag.span id: "pioneer-ranking-address", hidden: true, data: { pioneer_ranking_target: "address", url: request.fullpath } %>
-    <%= render "library/pages", pagy: @pagy, empty: false, label: t(".pages_label") %>
+    <%= form_with url: pioneer_ranking_path, method: :get, class: "filters", html: { role: "search" }, data: {
+      controller: "collection-filters", turbo_frame: "pioneer-ranking-results", turbo_action: "advance",
+      action: "input->collection-filters#typed compositionend->collection-filters#typed submit->collection-filters#submitted"
+    } do %>
+      <%= hidden_field_tag :seasons, seasons, id: nil if seasons %>
+      <div class="filters__search">
+        <label class="visually-hidden" for="pioneer-ranking-search"><%= t(".search.label") %></label>
+        <%= search_field_tag "q", @query, id: "pioneer-ranking-search", class: "filters__search-field", autocomplete: "off", maxlength: Accounts::PersonaName::LENGTH,
+          placeholder: t(".search.placeholder"), data: { collection_filters_target: "search" } %>
+      </div>
+      <%= link_to t("library.filters.clear"), pioneer_ranking_path(seasons:), class: "filters__clear",
+        data: { turbo_frame: "pioneer-ranking", turbo_action: "advance", collection_filters_target: "clear" }, hidden: @query.blank? %>
+    <% end %>
+    <%= render "pioneer_rankings/place_tile", place: @place, standing: @standing, scope: @scope, period: @period if @place %>
+    <%= turbo_frame_tag "pioneer-ranking-results", target: "_top", class: "pioneer-ranking__results register",
+          data: { controller: "next-page", action: "focusout->next-page#focusLeft" } do %>
+      <%= hidden_field_tag :q, @query, id: nil, form: "pioneer-ranking-periods" if @query.present? %>
+      <% if @pagy.count.positive? %>
+        <%= render PanelComponent.new(class: "register__board") do %>
+          <p class="register__head" aria-hidden="true">
+            <span class="register__head-rank">#</span>
+            <span class="register__head-member"><%= t(".head.pioneer") %></span>
+            <span class="pioneer-ranking__head-count"><%= t(".head.discoveries") %></span>
+          </p>
+          <ol id="pioneer-ranking-rows" class="register__rows">
+            <%= render "pioneer_rankings/rows", rows: @rows, viewer: current_player, supporters: @supporters, titles: @titles %>
+          </ol>
+        <% end %>
+      <% else %>
+        <%= render PanelComponent.new(tag: :p, class: "pioneer-ranking__empty") do %><%= @query.present? ? t(".no_match") : t("pioneer_rankings.boards.empty.#{@period}") %><% end %>
+      <% end %>
+      <%= tag.span id: "pioneer-ranking-address", hidden: true, data: { pioneer_ranking_target: "address", url: request.fullpath } %>
+      <%= render "library/pages", pagy: @pagy, empty: false, label: t(".pages_label") %>
+    <% end %>
+    <%= render "pioneer_rankings/place", place: @place, scope: @scope if @place %>
   <% end %>
   <% unless current_player %>
     <p class="pioneer-ranking__visitor">

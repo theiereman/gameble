@@ -1,14 +1,21 @@
-<%# locals: (rows:, viewer:, supporters:) %>
+<%# locals: (rows:, viewer:, supporters:, titles:) %>
+<% preload_avatars(rows.map(&:player)) %>
 <% rows.each do |row| %>
   <% mine = viewer.present? && row.player == viewer %>
+  <% title = titles[row.player.id] %>
   <% anchor = mine ? { id: "pioneer-ranking-me", tabindex: -1, data: { pioneer_ranking_target: "mine" } } : {} %>
-  <%= tag.li class: class_names("pioneer-row", "pioneer-row--mine": mine), **anchor do %>
-    <span class="pioneer-row__rank"><%= pioneer_rank(row.rank) %></span>
-    <span class="pioneer-row__who">
-      <%= render PlayerNameComponent.new(player: row.player, viewer:, friends: @friends, supporters:) %>
-      <% if mine %><span class="pioneer-row__you"><%= t("pioneer_rankings.you") %></span><% end %>
+  <%= tag.li class: class_names("player-row", "grand-inventory__pioneer-row--#{row.rank}": row.rank <= Game::PioneerBoard::TOP, "player-row--own": mine), **anchor do %>
+    <span class="player-row__rank" aria-hidden="true"><%= number_with_delimiter(row.rank) %></span>
+    <span class="visually-hidden"><%= pioneer_rank(row.rank) %></span>
+    <%= player_avatar((row.player if Game::ProfileAccess.visible?(viewer, row.player, friends: @friends)), class_name: "player-row__avatar") %>
+    <span class="player-row__who">
+      <span class="player-row__line">
+        <%= render PlayerNameComponent.new(player: row.player, viewer:, friends: @friends, supporters:) %>
+        <% if mine %><span class="player-row__you"><%= t("pioneer_rankings.you") %></span><% end %>
+      </span>
+      <% if title %><span class="player-row__label"><%= profile_title_text(title) %></span><% end %>
     </span>
-    <span class="pioneer-row__count">
+    <span class="grand-inventory__pioneer-count">
       <span aria-hidden="true"><%= number_with_delimiter(row.count) %></span>
       <span class="visually-hidden"><%= t("pioneer_rankings.discoveries", count: row.count) %></span>
     </span>

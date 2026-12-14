@@ -7,7 +7,7 @@ module PioneerRankingsHelper
     t("pioneer_rankings.place", rank: pioneer_rank(place.rank), count: place.count)
   end
 
-  def pioneer_ranking_params(period_choice, scope)
-    { period: ("season" unless period_choice == :week), seasons: ("current" if scope == :current) }.compact
+  def pioneer_ranking_params(scope)
+    { seasons: (scope.to_s unless scope == :all) }.compact
   end
 end

@@ -56,7 +56,7 @@ class GrandInventoriesControllerTest < ActionDispatch::IntegrationTest
         assert_select ".grand-inventory__module-done", "Discovered"
       end
     end
-    assert_select ".grand-inventory__tiles > a.grand-inventory__pioneers-tile[href=?]", pioneer_ranking_path(locale: :en, period: "season") do
+    assert_select ".grand-inventory__tiles > a.grand-inventory__pioneers-tile[href=?]", pioneer_ranking_path(locale: :en) do
       assert_select "h2", "Pioneers"
       assert_select ".grand-inventory__tile-kicker", "Discoveries"
       assert_select ".grand-inventory__tile-empty", "No discovery yet."
@@ -105,7 +105,7 @@ class GrandInventoriesControllerTest < ActionDispatch::IntegrationTest
     assert_select "#collection-slots li:last-child .card--not-owned"
     assert_select "#collection-slots li:last-child .grand-inventory-slot__pioneer", "To discover"
     assert_select "input[type=hidden][name=seasons][value=current]"
-    assert_select "a.grand-inventory__pioneers-tile[href=?]", pioneer_ranking_path(locale: :en, period: "season", seasons: "current")
+    assert_select "a.grand-inventory__pioneers-tile[href=?]", pioneer_ranking_path(locale: :en, seasons: "current")
     assert_select "a.grand-inventory__sets-tile[href=?]", grand_inventory_sets_path(locale: :en, seasons: "current")
 
     get grand_inventory_path(locale: :en, seasons: "current", state: %w[missing])
@@ -160,7 +160,7 @@ class GrandInventoriesControllerTest < ActionDispatch::IntegrationTest
     assert_select "[data-grand-inventory-status]", "This week: 2 cards discovered of 5"
     assert_select "a.grand-inventory__rarity--rare[aria-label=?]", "Rare: 0 discovered of 1, see these cards"
     assert_equal 2, css_select("#collection-slots .grand-inventory-slot:not(.grand-inventory-slot--missing)").size
-    assert_select "a.grand-inventory__pioneers-tile[href=?]", pioneer_ranking_path(locale: :en) do
+    assert_select "a.grand-inventory__pioneers-tile[href=?]", pioneer_ranking_path(locale: :en, seasons: "week") do
       assert_select ".grand-inventory__pioneer-count [aria-hidden=true]", "2"
     end
     assert_select "a.grand-inventory__sets-tile[href=?]", grand_inventory_sets_path(locale: :en, seasons: "week")

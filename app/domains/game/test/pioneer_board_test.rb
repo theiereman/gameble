@@ -94,9 +94,29 @@ class Game::PioneerBoardTest < ActiveSupport::TestCase
     assert_equal [ 1, 1, 1 ], board.rows.map(&:rank)
   end
 
-  test "the week stays the week, the second period follows the scope" do
-    assert_equal :week, Game::PioneerBoard.period_for(:week, :current)
-    assert_equal :season, Game::PioneerBoard.period_for(:season, :current)
-    assert_equal :total, Game::PioneerBoard.period_for(:season, :all)
+  test "a name search keeps each match's real rank; the standing counts every ranked pioneer and the gap to the podium" do
+    _season, cards = published_cards(10)
+    kestrel, elodie, moth, arobase = %w[Kestrel Élodie Moth Arobase].each_with_index.map { |name, index| player(index + 1, persona_name: name) }
+    discover(kestrel, cards[0, 4])
+    discover(elodie, cards[4, 3])
+    discover(moth, cards[7, 2])
+    discover(arobase, cards[9])
+
+    named = ->(text) { Game::PioneerBoard.rows(Game::PioneerBoard.ranked(:week, now: NOW, named: text).to_a).map { [ it.player, it.rank ] } }
+    assert_equal [ [ elodie, 2 ] ], named.("ELO")
+    assert_equal [ [ elodie, 2 ] ], named.("élo")
+    assert_equal [ [ elodie, 2 ], [ moth, 3 ], [ arobase, 4 ] ], named.("o")
+    assert_empty named.("zz")
+
+    fourth = Game::PioneerBoard.place(arobase, :week, now: NOW)
+    assert_equal Game::PioneerBoard::Standing.new(ranked: 4, to_podium: 1), Game::PioneerBoard.standing(fourth, :week, now: NOW)
+    third = Game::PioneerBoard.place(moth, :week, now: NOW)
+    assert_equal Game::PioneerBoard::Standing.new(ranked: 4, to_podium: nil), Game::PioneerBoard.standing(third, :week, now: NOW)
+  end
+
+  test "each inventory scope reads one period" do
+    assert_equal :week, Game::PioneerBoard.period_for(:week)
+    assert_equal :season, Game::PioneerBoard.period_for(:current)
+    assert_equal :total, Game::PioneerBoard.period_for(:all)
   end
 end

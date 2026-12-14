@@ -218,7 +218,6 @@ ignore_unused:
   - "pioneer_rankings.boards.none.*"
   - "pioneer_rankings.boards.see_all_label.*"
   - "pioneer_rankings.periods.*"
-  - "pioneer_rankings.scopes.*"
   - "own_metrics.career.step.*"
   - "own_metrics.evolution.legend.*"
   - "own_metrics.figure.*"

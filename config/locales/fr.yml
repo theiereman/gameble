@@ -2334,9 +2334,9 @@ fr:
       one: "%{count} découverte"
       other: "%{count} découvertes"
     periods:
-      season: "Saison"
-      total: "Total"
-      week: "Semaine"
+      season: "Saison en cours"
+      total: "Toutes saisons"
+      week: "Cette semaine"
     periods_label: "Période du classement"
     place:
       zero: "Votre place : %{rank}, %{count} découverte"
@@ -2346,18 +2346,30 @@ fr:
       zero: "Votre place : %{rank}, %{count} découverte, aller à ma ligne"
       one: "Votre place : %{rank}, %{count} découverte, aller à ma ligne"
       other: "Votre place : %{rank}, %{count} découvertes, aller à ma ligne"
+    place_tile:
+      discoveries: "Découvertes"
+      heading: "Votre place · %{period}"
+      ranked: "Pionniers classés"
+      title:
+        zero: "%{count}e place"
+        one: "%{count}re place"
+        other: "%{count}e place"
+      to_podium: "Du podium"
     rank:
       zero: "%{count}e"
       one: "%{count}er"
       other: "%{count}e"
-    scopes:
-      all: "Toutes saisons"
-      current: "Saison en cours"
-    scopes_label: "Saisons du Grand Inventaire"
     show:
+      head:
+        discoveries: "Découvertes"
+        pioneer: "Pionnier"
+      no_match: "Aucun pionnier ne correspond à cette recherche."
       page_loaded: "Page %{page} chargée"
       pages_label: "Pages du classement"
       reading: "%{period}. %{place}"
+      search:
+        label: "Rechercher un pionnier par son nom"
+        placeholder: "Rechercher un pionnier…"
       title: "Classement des pionniers"
     visitor: "Rejoignez la Confrérie pour découvrir les cartes manquantes."
     you: "Vous"

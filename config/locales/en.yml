@@ -5600,9 +5600,9 @@ en:
       one: "%{count} discovery"
       other: "%{count} discoveries"
     periods:
-      season: Season
-      total: Total
-      week: Week
+      season: Current season
+      total: All seasons
+      week: This week
     periods_label: Ranking period
     place:
       one: "Your place: %{rank}, %{count} discovery"
@@ -5610,17 +5610,28 @@ en:
     place_link:
       one: "Your place: %{rank}, %{count} discovery, go to my row"
       other: "Your place: %{rank}, %{count} discoveries, go to my row"
+    place_tile:
+      discoveries: Discoveries
+      heading: "Your place · %{period}"
+      ranked: Ranked pioneers
+      title:
+        one: "%{ordinal} place"
+        other: "%{ordinal} place"
+      to_podium: To the podium
     rank:
       one: "#%{count}"
       other: "#%{count}"
-    scopes:
-      all: All seasons
-      current: Current season
-    scopes_label: Great Inventory seasons
     show:
+      head:
+        discoveries: Discoveries
+        pioneer: Pioneer
+      no_match: No pioneer matches this search.
       page_loaded: Page %{page} loaded
       pages_label: Ranking pages
       reading: "%{period}. %{place}"
+      search:
+        label: Search a pioneer by name
+        placeholder: Search a pioneer…
       title: Pioneer ranking
     visitor: Join the Brotherhood to discover the missing cards.
     you: You

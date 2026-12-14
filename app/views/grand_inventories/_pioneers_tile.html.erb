@@ -1,6 +1,6 @@
 <%# locals: (inventory:, board:, titles:) %>
 <% preload_avatars(board.rows.map(&:player)) %>
-<%= link_to pioneer_ranking_path(**pioneer_ranking_params(grand_inventory_pioneer_choice(inventory), inventory.scope)),
+<%= link_to pioneer_ranking_path(**pioneer_ranking_params(inventory.scope)),
   class: "grand-inventory__tile grand-inventory__pioneers-tile" do %>
   <div class="grand-inventory__tile-head">
     <h2 class="grand-inventory__tile-title kicker"><%= t("grand_inventories.pioneers.title") %><%= chevron_icon(class: "grand-inventory__tile-arrow") %></h2>

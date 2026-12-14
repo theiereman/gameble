@@ -1,69 +1,51 @@
+.pioneer-ranking__frame,
 .pioneer-ranking__results {
   display: flex;
   flex-direction: column;
   gap: var(--space-stack-page);
 }
 
-.pioneer-ranking__chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
+.pioneer-ranking .register__board {
+  grid-template-columns: var(--space-8) var(--space-8) minmax(0, 1fr) auto;
 }
 
-.pioneer-rows {
-  display: flex;
-  flex-direction: column;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+.pioneer-ranking__head-count,
+.pioneer-ranking .grand-inventory__pioneer-count {
+  text-align: right;
 }
 
-.pioneer-row {
-  display: grid;
-  grid-template-columns: var(--space-8) minmax(0, 1fr) auto;
-  align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-2) 0;
-  box-shadow: inset 0 var(--space-unit) 0 0 var(--color-line-soft);
-}
-
-.pioneer-ranking .pioneer-row {
-  grid-template-columns: calc(var(--space-8) * 2) minmax(0, 1fr) auto;
-}
-
-.pioneer-row:focus-visible {
-  outline: none;
-  box-shadow:
-    var(--focus-ring-gap),
-    inset 0 var(--space-unit) 0 0 var(--color-line-soft);
-}
-
-.pioneer-row__rank {
-  color: var(--color-muted);
-  font: var(--font-label);
-}
-
-.pioneer-row__who {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
+.pioneer-ranking .player-row__line > :first-child {
   min-width: 0;
   overflow: hidden;
-  font: var(--font-menu);
+  font: var(--font-card-title-l);
+  letter-spacing: var(--tracking-card-title-l);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.pioneer-row__you {
-  flex: none;
-  color: var(--color-gold);
-  font: var(--font-label);
-  letter-spacing: var(--tracking-label);
+.pioneer-ranking .player-row:focus-visible {
+  outline: var(--space-unit) solid var(--color-accent);
+  outline-offset: calc(-1 * var(--space-unit));
 }
 
-.pioneer-row__count {
-  color: var(--color-text-bright);
-  font: var(--font-number);
+.pioneer-ranking .player-row.grand-inventory__pioneer-row--1,
+.pioneer-ranking .player-row.grand-inventory__pioneer-row--2,
+.pioneer-ranking .player-row.grand-inventory__pioneer-row--3 {
+  box-shadow:
+    inset calc(2 * var(--space-unit)) 0 0 0 var(--rarity-edge),
+    inset 0 calc(-1 * var(--space-unit)) 0 0 var(--color-line-soft);
+}
+
+.pioneer-ranking .player-row.grand-inventory__pioneer-row--1:last-child,
+.pioneer-ranking .player-row.grand-inventory__pioneer-row--2:last-child,
+.pioneer-ranking .player-row.grand-inventory__pioneer-row--3:last-child {
+  box-shadow: inset calc(2 * var(--space-unit)) 0 0 0 var(--rarity-edge);
+}
+
+.pioneer-ranking .grand-inventory__pioneer-row--1 .player-row__rank,
+.pioneer-ranking .grand-inventory__pioneer-row--2 .player-row__rank,
+.pioneer-ranking .grand-inventory__pioneer-row--3 .player-row__rank {
+  color: var(--rarity-edge);
 }
 
 .pioneer-ranking__visitor {
@@ -88,9 +70,13 @@
   font: var(--font-menu);
 }
 
-@media (max-width: 719px) {
-  .pioneer-row {
-    min-height: var(--space-touch-min);
+@container (max-width: 719px) {
+  .pioneer-ranking .register__board {
+    grid-template-columns: var(--space-7) var(--space-8) minmax(0, 1fr) auto;
+  }
+
+  .pioneer-ranking .player-row {
+    grid-template-areas: "rank avatar who count";
   }
 }
 
@@ -99,8 +85,8 @@
     scroll-padding-bottom: calc(var(--space-touch-min) + var(--space-7));
   }
 
-  .pioneer-ranking:has(.pioneer-place) .pioneer-ranking__board {
-    padding-bottom: calc(var(--space-touch-min) + var(--space-7));
+  .pioneer-place:not(.pioneer-place--pinned) .pioneer-place__link {
+    visibility: hidden;
   }
 
   .pioneer-place--pinned .pioneer-place__link {
@@ -109,7 +95,7 @@
     right: 0;
     bottom: 0;
     left: 0;
-    max-width: var(--page-width-regular);
+    max-width: var(--page-width-reading);
     margin-inline: auto;
     padding: var(--space-3) var(--space-5);
     background: var(--color-panel);
@@ -124,5 +110,19 @@
     scroll-padding-bottom: calc(
       var(--space-touch-min) + var(--space-7) + var(--tabbar-height) + env(safe-area-inset-bottom, 0px)
     );
+  }
+}
+
+@media (min-width: 720px) {
+  .pioneer-ranking .org-place__post {
+    flex-basis: auto;
+  }
+
+  .pioneer-ranking .org-place__kicker {
+    white-space: nowrap;
+  }
+
+  .pioneer-ranking .org-place__figures {
+    flex-basis: 280px;
   }
 }

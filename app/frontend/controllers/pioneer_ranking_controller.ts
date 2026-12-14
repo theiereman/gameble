@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 import { writeText } from "../lib/dom_writes"
 
-const RESULTS_FRAME = "pioneer-ranking-results"
+const SWITCH_FRAME = "pioneer-ranking"
 const MINE_HASH = "#pioneer-ranking-me"
 const PINNED = "pioneer-place--pinned"
 const READING = "[data-pioneer-ranking-reading]"
@@ -15,7 +15,6 @@ export default class PioneerRankingController extends Controller<HTMLElement> {
   declare readonly hasPlaceTarget: boolean
   declare readonly hasMineTarget: boolean
 
-  private chosen?: string
   private rowOnScreen = false
   private focusInBar = false
   private observer?: IntersectionObserver
@@ -31,16 +30,9 @@ export default class PioneerRankingController extends Controller<HTMLElement> {
     window.cancelAnimationFrame(this.announcement ?? 0)
   }
 
-  chose(event: Event): void {
-    this.chosen = (event.currentTarget as HTMLButtonElement).name
-  }
-
   reloaded(event: Event): void {
-    if (!(event.target instanceof HTMLElement) || event.target.id !== RESULTS_FRAME) return
+    if (!(event.target instanceof HTMLElement) || event.target.id !== SWITCH_FRAME) return
 
-    const pressed = `button[name="${this.chosen}"][aria-pressed="true"]`
-    if (this.chosen) this.element.querySelector<HTMLElement>(pressed)?.focus()
-    this.chosen = undefined
     const reading = this.element.querySelector<HTMLElement>(READING)?.dataset.pioneerRankingReading ?? ""
     writeText(this.statusTarget, "")
     window.cancelAnimationFrame(this.announcement ?? 0)

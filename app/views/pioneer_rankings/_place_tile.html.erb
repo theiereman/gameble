@@ -1,0 +1,27 @@
+<%# locals: (place:, standing:, scope:, period:) %>
+<%= link_to pioneer_ranking_path(**pioneer_ranking_params(scope), page: place.page, anchor: "pioneer-ranking-me"), class: "org-place",
+      data: { action: "pioneer-ranking#go" } do %>
+  <div class="org-place__post">
+    <%= player_avatar(current_player, class_name: "org-place__avatar") %>
+    <div>
+      <h2 class="org-place__kicker kicker"><%= t("pioneer_rankings.place_tile.heading", period: t("pioneer_rankings.periods.#{period}")) %><%= chevron_icon(class: "org-place__arrow") %></h2>
+      <p class="org-place__title"><%= t("pioneer_rankings.place_tile.title", count: place.rank, ordinal: I18n.with_locale(:en) { place.rank.ordinalize }) %></p>
+    </div>
+  </div>
+  <dl class="org-place__figures">
+    <div class="org-place__figure">
+      <dt class="org-place__label"><%= t("pioneer_rankings.place_tile.discoveries") %></dt>
+      <dd class="org-place__value"><%= number_with_delimiter(place.count) %></dd>
+    </div>
+    <div class="org-place__figure">
+      <dt class="org-place__label"><%= t("pioneer_rankings.place_tile.ranked") %></dt>
+      <dd class="org-place__value"><%= number_with_delimiter(standing.ranked) %></dd>
+    </div>
+    <% if standing.to_podium %>
+      <div class="org-place__figure">
+        <dt class="org-place__label"><%= t("pioneer_rankings.place_tile.to_podium") %></dt>
+        <dd class="org-place__value"><%= number_with_delimiter(standing.to_podium) %></dd>
+      </div>
+    <% end %>
+  </dl>
+<% end %>
