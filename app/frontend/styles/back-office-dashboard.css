@@ -62,7 +62,6 @@
 @media (hover: hover) {
   .office-tile:hover {
     background: var(--color-panel-raised);
-    box-shadow: inset 0 0 0 2px var(--color-accent);
   }
 }
 
