@@ -45,8 +45,8 @@ class GrandInventoriesControllerTest < ActionDispatch::IntegrationTest
     assert_select "[role=group] button[aria-pressed=false][name=seasons][value=week]", "This week"
     assert_select ".grand-inventory__found", "5"
     assert_select ".grand-inventory__gauge[role=img][aria-label=?]", "5 cards discovered of 5"
-    assert_select "a.grand-inventory__rarity--epic[aria-label=?][href=?]", "Epic: 1 discovered of 1, see these cards",
-      grand_inventory_path(locale: :en, rarity: [ "epic" ], anchor: "grand-inventory-cards")
+    assert_select "a.grand-inventory__rarity--epic[aria-label=?][href=?][data-turbo-frame=grand-inventory][data-turbo-action=advance]",
+      "Epic: 1 discovered of 1, see these cards", grand_inventory_path(locale: :en, rarity: [ "epic" ])
     assert_select ".grand-inventory__tiles > a.grand-inventory__sets-tile[href=?]", grand_inventory_sets_path(locale: :en) do
       assert_select "h2", "Sets"
       assert_select ".grand-inventory__tile-arrow.chevron-icon"

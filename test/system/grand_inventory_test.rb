@@ -84,6 +84,19 @@ class GrandInventoryTest < ApplicationSystemTestCase
 
   def tops(selector) = evaluate_script("[...document.querySelectorAll(#{selector.to_json})].map((node) => Math.round(node.getBoundingClientRect().top))")
 
+  test "a rarity of the head narrows the grid in place, keeping the scroll" do
+    resize_to(1280, 560)
+    visit grand_inventory_path(locale: :en)
+    execute_script("window.scrollTo(0, 120)")
+    eventually("the page should scroll") { evaluate_script("window.scrollY") == 120 }
+
+    find(".grand-inventory__rarity--epic").click
+
+    eventually("the address should keep the rarity") { current_url.include?("rarity") }
+    assert_selector "#collection-slots li", count: 1
+    assert_equal 120, evaluate_script("window.scrollY")
+  end
+
   test "the Org chart sets the Committee over five service columns on a desktop, stacks them on a phone, and a row opens the member's star" do
     wear_post(@player, service: "archives", grade: 3)
     sign_in_browser

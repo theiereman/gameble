@@ -14,7 +14,8 @@
   <ul class="grand-inventory__rarities">
     <% inventory.per_rarity.each do |rarity, (found, total)| %>
       <li>
-        <%= link_to grand_inventory_path(seasons:, rarity: [ rarity ], anchor: "grand-inventory-cards"), class: "grand-inventory__rarity grand-inventory__rarity--#{rarity}",
+        <%= link_to grand_inventory_path(seasons:, rarity: [ rarity ]), class: "grand-inventory__rarity grand-inventory__rarity--#{rarity}",
+          data: { turbo_frame: "grand-inventory", turbo_action: "advance" },
           aria: { label: t("grand_inventories.show.rarity", rarity: strings.rarity_name(rarity), count: found, found: number_with_delimiter(found), total: number_with_delimiter(total)) } do %>
           <span class="grand-inventory__rarity-name"><%= strings.rarity_name(rarity) %></span>
           <span class="grand-inventory__rarity-found"><%= number_with_delimiter(found) %></span>
