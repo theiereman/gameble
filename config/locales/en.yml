@@ -1501,9 +1501,9 @@ en:
       title: Capsule opening
   brotherhood_sets:
     show:
-      screen: "The Great Inventory"
-      title: "%{set} · The Great Inventory · Gameble"
-      back: "Great Inventory"
+      screen: "The Brotherhood"
+      title: "%{set} · The Brotherhood · Gameble"
+      back: "The Brotherhood"
       stamp: "Fully discovered"
       progress:
         zero: "%{found} cards discovered out of %{total}"
@@ -2997,10 +2997,15 @@ en:
       title: The Flukeometer
   grand_inventories:
     show:
-      title: The Great Inventory · Gameble
-      heading: The Great Inventory
+      title: The Brotherhood · Gameble
+      heading: The Brotherhood
       season: "Season %{number} · %{name}"
-      back: Great Inventory
+      back: The Brotherhood
+      chart_empty: The org chart is coming soon.
+      screen_tabs:
+        label: Brotherhood views
+        inventory: Inventory
+        chart: Org chart
       empty: No card discovered yet.
       everything_found: The Brotherhood has discovered everything.
       count:
@@ -3015,14 +3020,6 @@ en:
         other: "%{rarity}: %{found} discovered of %{total}, see these cards"
       rarity_total: "/ %{total}"
       pace:
-        week_html:
-          zero: "<b>%{number}</b> this week"
-          one: "<b>%{number}</b> this week"
-          other: "<b>%{number}</b> this week"
-        today_html:
-          zero: "<b>%{number}</b> today"
-          one: "<b>%{number}</b> today"
-          other: "<b>%{number}</b> today"
         latest_html: "Latest: %{card}, by %{player}, %{age}"
       scopes:
         label: Great Inventory seasons
@@ -3032,10 +3029,41 @@ en:
           all: "All seasons: %{count}"
           current: "Current season: %{count}"
       tabs:
-        label: Great Inventory views
+        label: Inventory views
         cards: Cards
         pioneers: Pioneers
         sets: Sets
+    week:
+      title: "The Brotherhood this week – week %{week}"
+      figures:
+        active_members:
+          label: active members
+          sub: "%{number} in total"
+        discoveries:
+          label: cards discovered
+          sub: "%{number} today"
+        packs:
+          label: capsules opened
+          sub: "%{number} today"
+        trades:
+          label: trades accepted
+          sub:
+            zero: no member
+            one: "by %{number} member"
+            other: "between %{number} members"
+        duels:
+          label: duels played
+          sub: practice excluded
+      trend:
+        up:
+          shown: "▲ +%{percent}%"
+          spoken: "up %{percent}% on last week"
+        down:
+          shown: "▼ −%{percent}%"
+          spoken: "down %{percent}% on last week"
+        flat:
+          shown: "= 0%"
+          spoken: "level with last week"
     sets:
       title: Sets
       complete:

@@ -1,4 +1,4 @@
-<%# locals: (inventory:, week_found:, today_found:, latest:) %>
+<%# locals: (inventory:, latest:) %>
 <% seasons = grand_inventory_seasons(inventory) %>
 <% bar_max = [ inventory.total, 1 ].max %>
 <% strings = CardStrings.new %>
@@ -29,12 +29,10 @@
     <% else %>
       <% if inventory.found_count == inventory.total %>
         <%= t("grand_inventories.show.everything_found") %>
-      <% else %>
-        <%= t("grand_inventories.show.pace.week_html", count: week_found, number: number_with_delimiter(week_found)) %> ·
-        <%= t("grand_inventories.show.pace.today_html", count: today_found, number: number_with_delimiter(today_found)) %>
+        <% if latest&.card %>·<% end %>
       <% end %>
       <% if latest&.card %>
-        · <%= t("grand_inventories.show.pace.latest_html",
+        <%= t("grand_inventories.show.pace.latest_html",
           card: link_to(latest.card.title, card_season_path(slug: latest.card.id, number: latest.card.season_number)),
           player: render("grand_inventories/pioneer", player: latest.player),
           age: tag.time(set_gained_ago(latest.discovered_at), datetime: latest.discovered_at.utc.iso8601)) %>

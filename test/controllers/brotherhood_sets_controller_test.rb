@@ -56,8 +56,8 @@ class BrotherhoodSetsControllerTest < ActionDispatch::IntegrationTest
     get brotherhood_set_path(locale: :en, kind: "theme", key: "horror")
 
     assert_response :success
-    assert_select "title", "Horror · The Great Inventory · Gameble"
-    assert_select "p.top-bar__title", "The Great Inventory"
+    assert_select "title", "Horror · The Brotherhood · Gameble"
+    assert_select "p.top-bar__title", "The Brotherhood"
     assert_select "h1#set-album-heading[tabindex='-1'][autofocus]", "Horror"
     assert_equal "2/16", count
     assert_equal "2 cards discovered out of 16", value_text
@@ -137,7 +137,7 @@ class BrotherhoodSetsControllerTest < ActionDispatch::IntegrationTest
     get card_season_path(locale: :en, slug: slug(members[1]), number: season.number, set_kind: "theme", set_key: "horror", from: "inventory")
 
     assert_response :success
-    assert_select ".top-bar__phone-back[href='/en/inventory/theme/horror']", /Great Inventory/
+    assert_select ".top-bar__phone-back[href='/en/inventory/theme/horror']", /The Brotherhood/
     assert_select "a[href*='from=inventory'][href*='set_key=horror']"
 
     get card_season_path(locale: :en, slug: slug(members[1]), number: season.number, set_kind: "theme", set_key: "horror", from: "inventory",

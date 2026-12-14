@@ -6,7 +6,7 @@ require_relative "../../app/domains/catalog/test/support/catalog_sets"
 require_relative "../../app/domains/game/test/support/discoveries"
 require_relative "../../app/domains/game/test/support/friendships"
 
-# Le Grand Inventaire, open without an account: the fixture season's five
+# La Confrérie, open without an account: the fixture season's five
 # cards, each first found by the banned player long ago.
 class GrandInventoriesControllerTest < ActionDispatch::IntegrationTest
   include GameSets
@@ -33,7 +33,9 @@ class GrandInventoriesControllerTest < ActionDispatch::IntegrationTest
     get grand_inventory_path(locale: :en)
 
     assert_response :success
-    assert_select "h1.visually-hidden", "The Great Inventory"
+    assert_select "h1.visually-hidden", "The Brotherhood"
+    assert_select ".brotherhood-week .brotherhood-week__figure", 5
+    assert_select "nav.tabs .tabs__tab--current[aria-current=page]", "Inventory"
     assert_select "[role=group][aria-label='Great Inventory seasons'] button[aria-pressed=true]", "All seasons"
     assert_select "[role=group] button[aria-pressed=false]", "Current season"
     assert_select ".grand-inventory__found", "5"
@@ -51,7 +53,7 @@ class GrandInventoriesControllerTest < ActionDispatch::IntegrationTest
     assert_select "input[name='state[]'][value=mine]", false
     assert_select "input[name='state[]'][value=missing]"
     assert_select ".pioneer-boards__visitor", count: 1, text: /Join the Brotherhood to discover the missing cards\./
-    assert_select "nav.grand-inventory__tabs .tabs__tab--current[aria-current=page]", "Cards"
+    assert_select "nav.grand-inventory__switch a.segmented__option[aria-current=true]", "Cards"
   end
 
   test "a player's own discoveries read Vous and carry the VOUS badge, first in the grid; MES DÉCOUVERTES keeps them" do
@@ -120,15 +122,32 @@ class GrandInventoriesControllerTest < ActionDispatch::IntegrationTest
     assert_select ".grand-inventory__pace a.player-name", "Hugo"
   end
 
-  test "the phone tab chosen is kept in the address and marked current" do
+  test "the phone view chosen is kept in the address and marked current in the switch" do
     get grand_inventory_path(locale: :en, view: "sets")
 
-    assert_select "nav.grand-inventory__tabs .tabs__tab--current", "Sets"
-    assert_select "nav.grand-inventory__tabs a.tabs__tab[href=?]", grand_inventory_path(locale: :en)
+    assert_select "nav.grand-inventory__switch a.segmented__option[aria-current=true]", "Sets"
+    assert_select "nav.grand-inventory__switch a.segmented__option[href=?][data-turbo-frame=grand-inventory][data-action='grand-inventory#tab']",
+      grand_inventory_path(locale: :en), "Cards"
     assert_select ".grand-inventory__views--sets"
   end
 
-  test "a card opened from the grid walks the grid and comes back to the Grand Inventaire" do
+  test "the Org chart tab holds its empty state under the week's header, and an unknown tab is the Inventory" do
+    get grand_inventory_path(locale: :fr, tab: "chart")
+
+    assert_select ".brotherhood-week"
+    assert_select "nav.tabs .tabs__tab--current[aria-current=page]", "Organigramme"
+    assert_select "nav.tabs a.tabs__tab[href=?]", grand_inventory_path(locale: :fr), "Inventaire"
+    assert_select ".tabs__panel .empty-state__line", "L'organigramme arrive bientôt."
+    assert_select "#collection-slots", false
+
+    get grand_inventory_path(locale: :fr, tab: "nope")
+
+    assert_select "nav.tabs .tabs__tab--current", "Inventaire"
+    assert_select "nav.tabs a.tabs__tab[href=?]", grand_inventory_path(locale: :fr, tab: "chart"), "Organigramme"
+    assert_select "#collection-slots"
+  end
+
+  test "a card opened from the grid walks the grid and comes back to La Confrérie" do
     pioneer(:rare_card_one, @player)
     context = { seasons: "current" }
     detail = ->(name) { card_season_path(locale: :en, slug: catalog_cards(name).slug, number: 1, inventory: context) }
@@ -136,22 +155,31 @@ class GrandInventoriesControllerTest < ActionDispatch::IntegrationTest
     get detail.(:rare_card)
 
     back = css_select(".top-bar__phone-back").sole
-    assert_equal [ grand_inventory_path(locale: :en, seasons: "current"), "Great Inventory" ], [ back["href"], back.text.squish ]
+    assert_equal [ grand_inventory_path(locale: :en, seasons: "current"), "The Brotherhood" ], [ back["href"], back.text.squish ]
     assert_select "a[href=?]", detail.(:common_card)
   end
 
-  test "the pace counts the cards credited since Monday midnight UTC and since midnight UTC" do
-    now = Time.current.utc.next_occurring(:wednesday).change(hour: 12)
+  test "the header counts the week since Monday midnight UTC against the same span of last week; the pace line keeps only the latest" do
+    now = Time.utc(2031, 1, 15, 12)
     travel_to now
-    monday = now.beginning_of_week(:monday)
-    pioneer(:portal_one, @player, at: now.beginning_of_day)
-    pioneer(:common_card_one, @player, at: monday)
-    pioneer(:rare_card_one, @player, at: monday - 1.second)
-    game_first_discoveries(:legendary_card_one).destroy!
+    pioneer(:portal_one, @player, at: now - 1.hour)
+    pioneer(:common_card_one, @player, at: now.beginning_of_week(:monday))
+    pioneer(:rare_card_one, @player, at: now - 1.week - 1.hour)
 
-    get grand_inventory_path(locale: :en)
+    get grand_inventory_path(locale: :fr)
 
-    assert_equal %w[2 1], css_select(".grand-inventory__pace b").map(&:text)
+    assert_select "title", "La Confrérie · Gameble"
+    assert_select "p.top-bar__title", "La Confrérie"
+    assert_select "#brotherhood-week-heading", "La Confrérie cette semaine – semaine 3"
+    assert_select ".brotherhood-week__figure:nth-child(2)" do
+      assert_select "dt", "cartes découvertes"
+      assert_select ".brotherhood-week__count", /\A2\b/
+      assert_select ".brotherhood-week__trend--up [aria-hidden=true]", "▲ +100 %"
+      assert_select ".brotherhood-week__trend--up .visually-hidden", "en hausse de 100 % par rapport à la semaine passée"
+      assert_select ".brotherhood-week__sub", "1 aujourd'hui"
+    end
+    assert_select ".grand-inventory__pace", /Dernière.+Portal/
+    assert_select ".grand-inventory__pace b", false
   end
 
   test "complete sets list the latest completed first, the others the fewest missing first, then the larger share" do

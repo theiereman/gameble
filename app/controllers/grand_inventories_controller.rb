@@ -4,13 +4,16 @@ class GrandInventoriesController < ApplicationController
   include ListPages
 
   VIEWS = %w[cards pioneers sets].freeze
+  TABS = %w[inventory chart].freeze
 
   SetRow = Data.define(:set, :progress)
 
   def show
     authorize :page, :show?
+    @week = Game::BrotherhoodWeek.call
+    @tab = TABS.include?(params[:tab]) ? params[:tab] : TABS.first
     @season = Catalog::PublishedSeason.call
-    return if @season.nil?
+    return if @season.nil? || @tab == "chart"
 
     @inventory = Game::GrandInventory.new(seasons: inventory_scope(params), season: @season)
     @filters = inventory_filters(@inventory, params)
@@ -19,7 +22,7 @@ class GrandInventoriesController < ApplicationController
     respond_to do |format|
       format.html do
         @view = VIEWS.include?(params[:view]) ? params[:view] : VIEWS.first
-        load_pace
+        @latest = @inventory.latest_discovery
         load_set_rows(1)
         load_set_filter(@filters)
         @pioneer_boards = helpers.pioneer_boards(@inventory.scope, current_player)
@@ -53,13 +56,6 @@ class GrandInventoriesController < ApplicationController
 
     def load_supporters(*players)
       @supporters = Game::SupporterStatus.for_players(@slots.map { |_card, discovery| discovery&.player } + players)
-    end
-
-    def load_pace
-      now = Time.current.utc
-      @week_found = @inventory.found_since(now.beginning_of_week(:monday))
-      @today_found = @inventory.found_since(now.beginning_of_day)
-      @latest = @inventory.latest_discovery
     end
 
     def load_set_rows(page = params[:page])

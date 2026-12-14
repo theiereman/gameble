@@ -1,0 +1,18 @@
+<%# locals: (week:) %>
+<%= render PanelComponent.new(tag: :section, brackets: true, class: "brotherhood-week", aria: { labelledby: "brotherhood-week-heading" }) do %>
+  <h2 id="brotherhood-week-heading" class="brotherhood-week__title kicker"><%= t("grand_inventories.week.title", week: week[:week]) %></h2>
+  <dl class="brotherhood-week__figures">
+    <% week[:figures].each do |name, figure| %>
+      <div class="brotherhood-week__figure">
+        <dt class="brotherhood-week__label"><%= t("grand_inventories.week.figures.#{name}.label") %></dt>
+        <dd class="brotherhood-week__count">
+          <%= number_with_delimiter(figure[:count]) %>
+          <%= brotherhood_trend(figure[:count], figure[:last_week]) %>
+        </dd>
+        <dd class="brotherhood-week__sub">
+          <%= t("grand_inventories.week.figures.#{name}.sub", count: figure[:sub], number: number_with_delimiter(figure[:sub])) %>
+        </dd>
+      </div>
+    <% end %>
+  </dl>
+<% end %>

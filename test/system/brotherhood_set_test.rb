@@ -36,6 +36,6 @@ class BrotherhoodSetTest < ApplicationSystemTestCase
     assert_selector ".brotherhood-set__grid > li", count: 6, visible: :all
 
     find(".brotherhood-set__grid > li:first-child a.card-link").click
-    assert_selector "a.top-bar__phone-back[href='#{set_path}']", text: /Great Inventory/i, visible: :all
+    assert_selector "a.top-bar__phone-back[href='#{set_path}']", text: /The Brotherhood/i, visible: :all
   end
 end

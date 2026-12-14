@@ -2478,9 +2478,9 @@ fr:
       body: "Ce profil n'est pas disponible. Le lien ne mène nulle part, ou son propriétaire ne le montre plus."
   brotherhood_sets:
     show:
-      screen: "Le Grand Inventaire"
-      title: "%{set} · Le Grand Inventaire · Gameble"
-      back: "Grand Inventaire"
+      screen: "La Confrérie"
+      title: "%{set} · La Confrérie · Gameble"
+      back: "La Confrérie"
       stamp: "Entièrement découvert"
       progress:
         zero: "%{found} carte découverte sur %{total}"
@@ -3712,10 +3712,15 @@ fr:
         hidden: "–"
   grand_inventories:
     show:
-      title: "Le Grand Inventaire · Gameble"
-      heading: "Le Grand Inventaire"
+      title: "La Confrérie · Gameble"
+      heading: "La Confrérie"
       season: "Saison %{number} · %{name}"
-      back: "Grand Inventaire"
+      back: "La Confrérie"
+      chart_empty: "L'organigramme arrive bientôt."
+      screen_tabs:
+        label: "Vues de la Confrérie"
+        inventory: "Inventaire"
+        chart: "Organigramme"
       empty: "Aucune carte découverte pour l'instant."
       everything_found: "La Confrérie a tout découvert."
       count:
@@ -3730,14 +3735,6 @@ fr:
         other: "%{rarity} : %{found} découvertes sur %{total}, voir ces cartes"
       rarity_total: "/ %{total}"
       pace:
-        week_html:
-          zero: "<b>%{number}</b> cette semaine"
-          one: "<b>%{number}</b> cette semaine"
-          other: "<b>%{number}</b> cette semaine"
-        today_html:
-          zero: "<b>%{number}</b> aujourd'hui"
-          one: "<b>%{number}</b> aujourd'hui"
-          other: "<b>%{number}</b> aujourd'hui"
         latest_html: "Dernière : %{card}, par %{player}, %{age}"
       scopes:
         label: "Saisons du Grand Inventaire"
@@ -3747,10 +3744,41 @@ fr:
           all: "Toutes saisons : %{count}"
           current: "Saison en cours : %{count}"
       tabs:
-        label: "Vues du Grand Inventaire"
+        label: "Vues de l'inventaire"
         cards: "Cartes"
         pioneers: "Pionniers"
         sets: "Sets"
+    week:
+      title: "La Confrérie cette semaine – semaine %{week}"
+      figures:
+        active_members:
+          label: "membres actifs"
+          sub: "%{number} au total"
+        discoveries:
+          label: "cartes découvertes"
+          sub: "%{number} aujourd'hui"
+        packs:
+          label: "capsules ouvertes"
+          sub: "%{number} aujourd'hui"
+        trades:
+          label: "échanges conclus"
+          sub:
+            zero: "aucun membre"
+            one: "par %{number} membre"
+            other: "entre %{number} membres"
+        duels:
+          label: "duels joués"
+          sub: "hors entraînement"
+      trend:
+        up:
+          shown: "▲ +%{percent} %"
+          spoken: "en hausse de %{percent} % par rapport à la semaine passée"
+        down:
+          shown: "▼ −%{percent} %"
+          spoken: "en baisse de %{percent} % par rapport à la semaine passée"
+        flat:
+          shown: "= 0 %"
+          spoken: "stable par rapport à la semaine passée"
     sets:
       title: "Sets"
       complete:

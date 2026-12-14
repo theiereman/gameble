@@ -351,3 +351,9 @@
 - source_plan: `_bmad-output/initiative-gameble/epic-duel-beta-rewards-record-and-release/story-the-contract-release-after-the-beta-plan.md`
   summary: Drop `game_duels.practice`, `game_duels.bot_archetype` (with `game_duels_bot_archetype_check`) and `game_feed_entries.moves` in the next contract release, once a release whose `Game::Duel` and `Game::FeedEntry` carry them in `ignored_columns` is deployed; each drop is then a plain `remove_column` under `safety_assured`, and no check needs replacing (`game_duels_version_2_shape_check` already names neither column, and the `duel_stats` checks that named `moves` are gone).
   evidence: `v1.4.9`'s models load every column and, with `partial_inserts` off under `load_defaults 8.1`, `Duel.create!` and `FeedEntry.create!` (`record_repost`) insert them; Kamal boots the new container (`db:prepare` in its entrypoint) while the old one still serves, so dropping the columns in the same release breaks the old container's challenges and reposts until the switch.
+- source_plan: none
+  summary: The Organigramme tab of the La Confrérie screen (your post, the Executive Committee, one column per service, the members without a post), from mockups/brotherhood-screen/Main and Phone.
+  evidence: split from the La Confrérie build on 2026-12-14 at the author's choice (three chained plans); builds second, on the screen and tabs of the first plan.
+- source_plan: none
+  summary: The hub's Grand Inventaire panel renamed La Confrérie (one link to the screen, members and trend, the inventory gauge and latest discovery, the viewer's post and gap to the seat), from mockups/brotherhood-screen/Hub.
+  evidence: split from the La Confrérie build on 2026-12-14 at the author's choice (three chained plans); builds third.

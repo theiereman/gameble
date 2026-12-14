@@ -1,0 +1,78 @@
+/* La Confrérie's week above the screen's tabs: five figures, each a count
+   with its trend, then its label and a muted sub line. */
+
+.brotherhood-week {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.brotherhood-week__title {
+  margin: 0;
+}
+
+.brotherhood-week__figures {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--space-4) var(--space-6);
+  margin: 0;
+}
+
+.brotherhood-week__figure {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.brotherhood-week__count {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin: 0;
+  color: var(--color-text-max);
+  font: var(--font-count-large);
+  letter-spacing: var(--tracking-count-large);
+}
+
+.brotherhood-week__label {
+  order: 1;
+  margin-top: var(--space-1);
+  color: var(--color-text);
+}
+
+.brotherhood-week__sub {
+  order: 2;
+  margin: var(--space-1) 0 0;
+  color: var(--color-muted);
+  font: var(--font-label);
+  letter-spacing: var(--tracking-label);
+}
+
+.brotherhood-week__trend {
+  font: var(--font-body-small);
+  letter-spacing: var(--tracking-body-small);
+}
+
+.brotherhood-week__trend--up {
+  color: var(--color-lime);
+}
+
+.brotherhood-week__trend--down {
+  color: var(--color-alert);
+}
+
+.brotherhood-week__trend--flat {
+  color: var(--color-muted);
+}
+
+@media (max-width: 719px) {
+  .brotherhood-week__figures {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .brotherhood-week__count {
+    font: var(--font-count-large-phone);
+    letter-spacing: var(--tracking-count-large-phone);
+  }
+}

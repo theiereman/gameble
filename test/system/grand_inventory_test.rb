@@ -2,10 +2,10 @@ require "application_system_test_case"
 require_relative "../support/game_sets"
 require_relative "../support/steam_sign_in"
 
-# Le Grand Inventaire's main path: the scope chip re-reads the screen and
-# keeps the focus, the grid narrows to the cards still to discover, a card
-# opens its detail whose back returns to the screen, and on a phone each tab
-# shows its view and takes the focus to its heading.
+# La Confrérie's Inventory tab: the scope chip re-reads the screen and keeps
+# the focus, the grid narrows to the cards still to discover, a card opens its
+# detail whose back returns to the screen, and on a phone each choice of the
+# switch shows its view and takes the focus to its heading.
 class GrandInventoryTest < ApplicationSystemTestCase
   include GameSets
   include SteamSignIn
@@ -31,6 +31,8 @@ class GrandInventoryTest < ApplicationSystemTestCase
     sign_in_browser
     visit grand_inventory_path(locale: :en)
 
+    assert_selector ".brotherhood-week .brotherhood-week__figure", count: 5
+    assert_selector "nav.tabs .tabs__tab--current", text: /\AInventory\z/i
     assert_selector ".grand-inventory__found", text: "4"
     assert_selector "#collection-slots li:first-child .grand-inventory-slot__badge", text: "YOU"
 
@@ -48,15 +50,21 @@ class GrandInventoryTest < ApplicationSystemTestCase
 
     find("#collection-slots .card-link[aria-label='Golden Crown, 1998, Legendary, to discover']").click
     back = find(".top-bar__phone-back", visible: :all)
-    assert_equal "Great Inventory", back.text(:all).squish
+    assert_equal "The Brotherhood", back.text(:all).squish
     visit back[:href]
     assert_selector "[role=group] button[aria-pressed=true]", text: /\ACurrent season\z/i
 
     resize_to(390, 844)
-    find("nav.grand-inventory__tabs a.tabs__tab", text: /\ASets\z/i).click
-    assert_selector "nav.grand-inventory__tabs .tabs__tab--current", text: /\ASets\z/i
+    find("nav.grand-inventory__switch a.segmented__option", text: /\ASets\z/i).click
+    assert_selector "nav.grand-inventory__switch [aria-current=true]", text: /\ASets\z/i
     assert_focused "#grand-inventory-sets-heading"
     assert_selector ".grand-inventory__sets-all", visible: true
+    assert_no_selector "#collection-slots", visible: true
+
+    find("nav.grand-inventory__switch a.segmented__option", text: /\APioneers\z/i).click
+    assert_selector "nav.grand-inventory__switch [aria-current=true]", text: /\APioneers\z/i
+    assert_selector ".pioneer-boards", visible: true
+    assert_no_selector ".grand-inventory__sets", visible: true
     assert_no_selector "#collection-slots", visible: true
   end
 end
