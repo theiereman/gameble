@@ -1986,6 +1986,7 @@ en:
         fits: Fits the budget
         stats: Values
         stats_title: Attack, defence, cost
+        reset_values: Reset values
         min: "%{stat}, minimum"
         max: "%{stat}, maximum"
         empty: No card matches these filters.

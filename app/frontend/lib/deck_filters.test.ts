@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { reloadOnChange } from "./collection_filters"
 import type { Card, Rules } from "./deck_editor"
-import { clearFilters, creditsFor, followCredits } from "./deck_filters"
+import { clearFilters, creditsFor, followCredits, resetValues, valuesMoved } from "./deck_filters"
 
 const card = (ref: string, cost: number): Card => ({
   ref,
@@ -85,5 +85,44 @@ describe("the credits a card must fit in", () => {
     expect(element.querySelector<HTMLInputElement>('[name="fits"]')!.checked).toBe(false)
     expect(element.querySelector<HTMLInputElement>('[name="min_cost"]')!.value).toBe("2")
     expect(changed).toHaveBeenCalledOnce()
+  })
+})
+
+describe("the value sliders' reset", () => {
+  const sliders = () => {
+    const group = document.createElement("div")
+    const slider = (name: string, value: string) =>
+      Object.assign(document.createElement("input"), { type: "range", name, min: "0", max: "10", value })
+    group.append(
+      slider("min_attack", "0"),
+      slider("max_attack", "10"),
+      slider("min_cost", "0"),
+      slider("max_cost", "10"),
+    )
+    document.body.replaceChildren(group)
+    return group
+  }
+
+  it("counts the values as moved once a slider leaves its bound", () => {
+    const group = sliders()
+    expect(valuesMoved(group)).toBe(false)
+
+    group.querySelector<HTMLInputElement>('[name="max_cost"]')!.value = "6"
+
+    expect(valuesMoved(group)).toBe(true)
+  })
+
+  it("puts every slider back to its bound, reloads once and keeps the focus on the first slider", () => {
+    const group = sliders()
+    group.querySelector<HTMLInputElement>('[name="min_attack"]')!.value = "4"
+    group.querySelector<HTMLInputElement>('[name="max_cost"]')!.value = "6"
+    const changed = vi.fn()
+    group.addEventListener("change", changed)
+
+    resetValues(group)
+
+    expect(valuesMoved(group)).toBe(false)
+    expect(changed).toHaveBeenCalledOnce()
+    expect(document.activeElement).toBe(group.querySelector('[name="min_attack"]'))
   })
 })

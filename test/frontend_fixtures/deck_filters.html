@@ -77,7 +77,7 @@
     </div>
     <div class="bottom-sheet__body" data-bottom-sheet-target="body">
     <div class="filter-sheet">
-      <div class="filter-sheet" data-collection-filters-target="group" data-group="stats">
+      <div class="filter-sheet" data-collection-filters-target="group" data-group="stats" data-deck-filters-target="values" data-action="input-&gt;deck-filters#valuesChanged">
           <fieldset class="filters__group range-slider" data-controller="range-slider" data-action="input-&gt;range-slider#moved change-&gt;range-slider#released">
   <legend class="filters__legend kicker">Attack</legend>
   <output class="range-slider__value" aria-hidden="true" data-range-slider-target="output">1 – 10</output>
@@ -106,6 +106,7 @@
 </fieldset>
 
       </div>
+      <button type="button" class="filters__clear" data-deck-filters-target="valuesReset" data-action="deck-filters#resetValues" hidden="">Reset values</button>
       <p class="filter-sheet__status" role="status" data-collection-filters-target="sheetStatus">2 cards shown.</p>
     </div>
 </div>

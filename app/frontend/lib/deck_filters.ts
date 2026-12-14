@@ -1,5 +1,5 @@
 import { costOf, type Formation, type Rules } from "./deck_editor"
-import { resetRange } from "./range_slider"
+import { isRangeAtBound, resetRange } from "./range_slider"
 
 // The dearest card the deck can take: what is left, plus what the replaced card frees. A deck already over the budget
 // also takes any card cheaper than the one it replaces.
@@ -44,4 +44,17 @@ export function clearFilters(form: HTMLFormElement): void {
   for (const field of form.querySelectorAll<HTMLInputElement>('input[type="range"]')) resetRange(field)
   boxes[0]?.dispatchEvent(new Event("change", { bubbles: true }))
   form.querySelector<HTMLElement>(".filter-row__pastille")?.focus()
+}
+
+const rangesOf = (group: ParentNode): HTMLInputElement[] =>
+  Array.from(group.querySelectorAll<HTMLInputElement>('input[type="range"]'))
+
+export const valuesMoved = (group: ParentNode): boolean => rangesOf(group).some((field) => !isRangeAtBound(field))
+
+// Puts every value slider back to its bounds and reloads the list once; the focus stays in the sheet, on the first one.
+export function resetValues(group: ParentNode): void {
+  const ranges = rangesOf(group)
+  for (const field of ranges) resetRange(field)
+  ranges.at(-1)?.dispatchEvent(new Event("change", { bubbles: true }))
+  ranges[0]?.focus()
 }

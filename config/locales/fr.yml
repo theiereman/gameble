@@ -5209,6 +5209,7 @@ fr:
         fits: Dans le budget
         stats: Valeurs
         stats_title: Attaque, défense, coût
+        reset_values: Réinitialiser les valeurs
         min: "%{stat}, minimum"
         max: "%{stat}, maximum"
         empty: Aucune carte ne correspond à ces filtres.
