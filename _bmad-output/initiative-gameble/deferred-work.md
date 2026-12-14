@@ -367,3 +367,7 @@
 - source_plan: none
   summary: The pioneer ranking takes the approved mockup's shape (one period switch, a pioneer search, the Votre place tile, the fortune register's board with podium edges, reading width).
   evidence: Split from the detail-screens redesign so the sets page and the pioneer ranking each get their own plan; built right after plan-brotherhood-sets-page-redesign.
+
+- source_plan: none
+  summary: Redesign the profile's "Mes indicateurs" panel with less information and show a public version on other players' profiles, from the mockup https://claude.ai/artifact/PgcFTfiSaWZzwx1NGEmzio.
+  evidence: Asked by the author on 2026-12-14 ("trop d'informations", "le voir sur le profil des autres aussi"), then set aside the same day; the public/private split and whether the 12-week curve and the race rank are public are still to be ruled on.
