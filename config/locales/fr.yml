@@ -1765,6 +1765,10 @@ fr:
           zero: "Aucun objectif libre · marquez un set depuis son album"
           one: "Un objectif libre · marquez un set depuis son album"
           other: "%{count} objectifs libres · marquez un set depuis son album"
+        more:
+          zero: "Afficher %{count} objectif de plus"
+          one: "Afficher %{count} objectif de plus"
+          other: "Afficher %{count} objectifs de plus"
         empty: "Aucun objectif. Ouvrez l'album d'un set et marquez-le comme objectif."
         suggestions: "Aucun objectif pour l'instant. Les sets que vous êtes le plus près de compléter :"
         suggestion_left:
@@ -1806,12 +1810,6 @@ fr:
           zero: "set"
           one: "set"
           other: "sets"
-      grand_inventory:
-        title: "Le Grand Inventaire"
-        unit:
-          zero: "découverte"
-          one: "découverte"
-          other: "découvertes"
       loading: "Chargement des sets en cours…"
       found:
         zero: "Aucun set trouvé"

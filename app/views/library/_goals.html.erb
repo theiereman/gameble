@@ -7,14 +7,18 @@
       <span class="goals__count"><%= t("library.entry.goals.count_html", count: goals.size, max: slots) %></span>
     </div>
     <% if goals.any? %>
+      <% shown, folded = goals.first(3), goals.drop(3) %>
       <ol class="goals__list">
-        <% goals.each do |need| %>
-          <li>
-            <%= render "goals/row", need:, href: goal_album_path(need), sentence: goal_row_sentence(need), bookmark: true %>
-            <%= goal_orders_line(need, to_order[need.goal_id]) if to_order[need.goal_id].present? %>
-          </li>
-        <% end %>
+        <%= render partial: "library/goal_item", collection: shown, as: :need, locals: { to_order: } %>
       </ol>
+      <% if folded.any? %>
+        <details class="goals__more">
+          <summary class="button button--link goals__more-toggle"><%= t("library.entry.goals.more", count: folded.size) %></summary>
+          <ol class="goals__list" start="<%= shown.size + 1 %>">
+            <%= render partial: "library/goal_item", collection: folded, as: :need, locals: { to_order: } %>
+          </ol>
+        </details>
+      <% end %>
       <% if free %>
         <p class="goals__free"><%= goal_bookmark(free, hollow: true) %><span><%= t("library.entry.goals.free", count: slots - goals.size) %></span></p>
       <% end %>

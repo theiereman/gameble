@@ -25,7 +25,6 @@ class LibraryController < ApplicationController
     @custom_set_slot = Game::SlotOffer.call(:custom_set, limit: @custom_set_slots, used: @custom_set_tiles.size)
     load_unique_cards
     load_latest_cards
-    @grand_inventory = Game::GrandInventory.new(seasons: :all)
   end
 
   def in_progress

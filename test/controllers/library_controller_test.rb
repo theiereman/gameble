@@ -1043,13 +1043,9 @@ class LibraryControllerTest < ActionDispatch::IntegrationTest
       assert_select ".all-cards-tile__count", "5"
       assert_select ".all-cards-tile__unit", "sets"
     end
-    inventory = Game::GrandInventory.new(seasons: :all)
-    assert_select ".set-entry__shortcuts > a.all-cards-tile[href='/en/library/sets'] + a.all-cards-tile[href=?]:last-child", grand_inventory_path(locale: :en) do
-      assert_select ".all-cards-tile__title", "The Great Inventory"
-      assert_select ".all-cards-tile__count", "#{inventory.found_count}/#{inventory.total}"
-      assert_select ".all-cards-tile__unit", I18n.t("library.entry.grand_inventory.unit", count: inventory.found_count, locale: :en)
-    end
-    assert_select ".set-entry > section#goals:first-child + div.set-entry__shortcuts + " \
+    assert_select ".set-entry__shortcuts > a.all-cards-tile[href='/en/library/sets']:last-child"
+    assert_select ".set-entry a[href=?]", grand_inventory_path(locale: :en), false
+    assert_select ".set-entry > div.set-entry__shortcuts:first-child + section#goals + " \
       "turbo-frame#set-entry-in-progress.set-entry__in-progress[src='/en/library/in-progress'][loading=lazy][target=_top] + section.custom-sets"
     assert_select "turbo-frame#set-entry-in-progress p.set-entry__loading", "Loading the sets in progress…"
     assert_select ".set-tile, .set-row, .set-entry__empty", false
@@ -1309,6 +1305,24 @@ class LibraryControllerTest < ActionDispatch::IntegrationTest
     assert_select ".all-cards-tile__count", "4/10"
   end
 
+  test "the entry shows the first three goals and folds the others behind a show-more toggle" do
+    entry_season
+    player = accounts_players(:player)
+    %w[horror pirates cosy roguelike].each do
+      theme(it, 5)
+      Game::AddGoal.new.call(player:, kind: "theme", key: it).value!
+    end
+    sign_in(player)
+
+    get library_path(locale: :en)
+
+    assert_select "#goals .goals__panel > ol.goals__list > li", 3
+    assert_select "#goals details.goals__more:not([open])" do
+      assert_select "summary.goals__more-toggle", "Show 1 more goal"
+      assert_select "ol.goals__list[start='4'] > li", 1
+    end
+  end
+
   test "a player who holds no card sees the ways to all the cards and all the sets and a line pointing to them; a visitor is sent to the landing" do
     entry_season
     %w[horror pirates cosy roguelike rpg].each { theme(it, 20) }
@@ -1322,8 +1336,8 @@ class LibraryControllerTest < ActionDispatch::IntegrationTest
       assert_select ".all-cards-tile__count", "0/300"
       assert_select ".all-cards-tile__fan", false
     end
-    assert_select ".set-entry__shortcuts > a.all-cards-tile[href='/fr/library/cards'] + a.all-cards-tile[href='/fr/library/sets'] + a.all-cards-tile[href='/fr/inventory']:last-child"
-    assert_select "section#goals + div.set-entry__shortcuts + turbo-frame#set-entry-in-progress[src='/fr/library/in-progress'] + section.custom-sets"
+    assert_select ".set-entry__shortcuts > a.all-cards-tile[href='/fr/library/cards'] + a.all-cards-tile[href='/fr/library/sets']:last-child"
+    assert_select "div.set-entry__shortcuts + section#goals + turbo-frame#set-entry-in-progress[src='/fr/library/in-progress'] + section.custom-sets"
     assert_select "#goals p.goals__empty", "Aucun objectif. Ouvrez l'album d'un set et marquez-le comme objectif."
     assert_select "#goals .goal-suggestions, #goals .goals__list", false
 

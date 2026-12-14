@@ -1,0 +1,5 @@
+<%# locals: (need:, to_order:) %>
+<li>
+  <%= render "goals/row", need:, href: goal_album_path(need), sentence: goal_row_sentence(need), bookmark: true %>
+  <%= goal_orders_line(need, to_order[need.goal_id]) if to_order[need.goal_id].present? %>
+</li>

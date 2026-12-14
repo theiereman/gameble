@@ -3644,12 +3644,6 @@ en:
         one: 1 set found
         other: "%{count} sets found"
         zero: No set found
-      grand_inventory:
-        title: The Great Inventory
-        unit:
-          one: discovery
-          other: discoveries
-          zero: discoveries
       goals:
         album: Album
         count_html: "<b>%{count}</b> / %{max}"
@@ -3658,6 +3652,9 @@ en:
         free:
           one: One free goal · mark a set from its album
           other: "%{count} free goals · mark a set from its album"
+        more:
+          one: Show %{count} more goal
+          other: Show %{count} more goals
         next: "%{missing} more for %{tier}"
         next_complete: "%{missing} more for the complete set"
         row: 'Goal %{number}: %{set}, %{kind}, %{count}, %{next}'
