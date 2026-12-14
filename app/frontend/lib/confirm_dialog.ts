@@ -1,3 +1,5 @@
+let openings = 0
+
 // The app's own confirmation dialog in place of the browser's: resolves true when the player confirms.
 export function askConfirmation(message: string): Promise<boolean> {
   const dialog = document.getElementById("confirm-dialog")
@@ -6,7 +8,14 @@ export function askConfirmation(message: string): Promise<boolean> {
   dialog.querySelector("[data-confirm-message]")!.textContent = message
   dialog.returnValue = ""
   dialog.showModal()
+  const opening = ++openings
   return new Promise((resolve) => {
-    dialog.addEventListener("close", () => resolve(dialog.returnValue === "confirm"), { once: true })
+    // The browser fires close in a later task, so a dialog asked again at once still receives the previous close.
+    const closed = (): void => {
+      if (dialog.open && opening === openings) return
+      dialog.removeEventListener("close", closed)
+      resolve(!dialog.open && dialog.returnValue === "confirm")
+    }
+    dialog.addEventListener("close", closed)
   })
 }
