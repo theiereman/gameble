@@ -160,4 +160,35 @@
     font: var(--font-label);
     letter-spacing: var(--tracking-label);
   }
+
+  .service-star__table,
+  .service-star__table tbody,
+  .service-star__bar {
+    display: block;
+  }
+
+  .service-star__row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .service-star__row > * {
+    padding: var(--space-2) 0 0;
+  }
+
+  .service-star__row > .service-star__post {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    max-width: none;
+    padding-top: var(--space-1);
+  }
+
+  .service-star__row > .service-star__share {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .service-star__bar > td {
+    display: block;
+  }
 }
