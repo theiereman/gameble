@@ -20,7 +20,7 @@
     <%= render "pages/brotherhood_panel", inventory: @grand_inventory, members: @brotherhood_members, post: @post %>
     <%= render "pages/goal", goal: @goal, reward: @goal_reward, bank: @bank %>
     <%= render "pages/daily_booster", bank: @bank, primary: @showcase.present? if @bank[:bonus_collectable] || @bank[:bonus_collected] %>
-    <%= render "daily_pixels/entry", game: @daily_pixel_game %>
+    <%= render "daily_pixels/entry", frame: @daily_pixel_frame, game: @daily_pixel_game %>
     <% if @market_pulse %><%= render "pages/market_panel", pulse: @market_pulse, outbid: shell_outbid_count %><% end %>
     <%= render "fortune_panels/panel", panel: @fortune_panel %>
     <div class="hub__phone-feed">

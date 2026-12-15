@@ -14,6 +14,8 @@ module DailyPixelsHelper
 
   def daily_pixel_odds(frame, game, now) = Game::DailyPixel::Reward.call(date: frame.date, misses: daily_pixel_misses(game), now:)
 
+  def daily_pixel_legendary_weight(frame, game, now) = daily_pixel_odds(frame, game, now).find { it.rarity.to_s == "legendary" }.weight
+
   def daily_pixel_share(weight)
     number_to_percentage(weight * 100.0 / Game::PackRules.call.odds_total, precision: 2, strip_insignificant_zeros: true)
   end

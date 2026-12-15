@@ -41,6 +41,15 @@ class HubDailyPixelPanelTest < ActionDispatch::IntegrationTest
 
   def panel_selector = ".hub__aside section.daily-pixel-panel"
 
+  def current_frame = travel_to(NOW) { Game::DailyPixel::Current.call }
+
+  def assert_cover_thumbnail(selector, alt)
+    frame = current_frame
+    assert_select "#{selector} img.daily-pixel-panel__image[src=?][alt=?]", daily_pixel_image_path(puzzle_token: frame.token, token: frame.step_token, locale: nil), alt
+    section = css_select(selector).first.to_s
+    [ answer_view.title, answer_card_slug, @puzzle.card_season_id.to_s ].each { assert_not_includes section, it }
+  end
+
   test "not started: the panel links to the puzzle with Jouer and no square" do
     hub(:fr)
 
@@ -49,7 +58,11 @@ class HubDailyPixelPanelTest < ActionDispatch::IntegrationTest
       assert_select ".panel.hub-linked h2 a.hub-linked__link[href=?][data-controller=daily-pixel-opener]", daily_pixel_path(locale: :fr), "Daily Pixel"
       assert_select ".daily-pixel-panel__state", "Jouer"
       assert_select ".daily-pixel__square", 0
+      assert_select ".daily-pixel-panel__reward-title", "Récompense actuelle"
+      assert_select ".daily-pixel-panel__odds .daily-pixel-panel__rarity", "Légendaire"
+      assert_select ".daily-pixel-panel__note", /\APlus nette à \d+ h\.?\z|\AL'image s'éclaircit dès \d+ h\z/
     end
+    assert_cover_thumbnail panel_selector, "Jaquette du jour, netteté 3 sur 9"
     assert_select "turbo-frame#daily-pixel-panel[data-controller=daily-pixel-panel][data-daily-pixel-panel-url-value=?] section.daily-pixel-panel", daily_pixel_panel_path(locale: :fr)
     assert_select "dialog#daily-pixel-modal"
     assert_html_fixture "daily_pixel_hub_panel", "turbo-frame#daily-pixel-panel"
@@ -65,7 +78,10 @@ class HubDailyPixelPanelTest < ActionDispatch::IntegrationTest
       assert_select ".daily-pixel-panel__state", "Attempt 3/5"
       assert_select ".daily-pixel__square--miss", 2
       assert_select ".daily-pixel__square--hit", 0
+      assert_select ".daily-pixel-panel__odds .daily-pixel-panel__rarity", "Legendary"
+      assert_select ".daily-pixel-panel__capsule", 0
     end
+    assert_cover_thumbnail panel_selector, "Today's cover, sharpness 3 of 9"
   end
 
   test "in progress in French" do
@@ -88,6 +104,9 @@ class HubDailyPixelPanelTest < ActionDispatch::IntegrationTest
       assert_select ".daily-pixel-panel__state", "3/5"
       assert_select "a.hub-linked__link[href=?]", daily_pixel_path(locale: :fr)
       assert_select "img", 0
+      assert_select ".daily-pixel-panel__capsule-name", "Capsule Pixel gagnée"
+      assert_select ".daily-pixel-panel__capsule .daily-pixel-panel__note", "dans vos capsules spéciales"
+      assert_select ".daily-pixel-panel__odds", 0
     end
     section = css_select(panel_selector).first.to_s
     assert_not_includes section, answer_view.title
@@ -102,6 +121,8 @@ class HubDailyPixelPanelTest < ActionDispatch::IntegrationTest
     assert_select panel_selector do
       assert_select ".daily-pixel__square--miss", 5
       assert_select ".daily-pixel-panel__state", "✕/5"
+      assert_select ".daily-pixel-panel__capsule", 0
+      assert_select "img", 0
     end
   end
 

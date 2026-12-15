@@ -1,21 +1,47 @@
-<%# locals: (game:) %>
+<%# locals: (frame:, game:, now: Time.current) %>
 <section class="daily-pixel-panel" aria-labelledby="daily-pixel-panel-title">
   <%= render PanelComponent.new(padding: :compact, class: "daily-pixel-panel__frame hub-linked") do %>
     <% if game %>
-      <h2 id="daily-pixel-panel-title" class="hub-section-title">
-        <%= link_to daily_pixel_path, class: "hub-linked__link",
-              data: { turbo_frame: "_top", controller: "daily-pixel-opener", daily_pixel_opener_dialog_value: "daily-pixel-modal", action: "daily-pixel-opener#open" } do %><%= t("daily_pixels.show.title") %><%= chevron_icon(class: "hub-linked__arrow") %><% end %>
-      </h2>
+      <div class="daily-pixel-panel__head">
+        <h2 id="daily-pixel-panel-title" class="hub-section-title">
+          <%= link_to daily_pixel_path, class: "hub-linked__link",
+                data: { turbo_frame: "_top", controller: "daily-pixel-opener", daily_pixel_opener_dialog_value: "daily-pixel-modal", action: "daily-pixel-opener#open" } do %><%= t("daily_pixels.show.title") %><%= chevron_icon(class: "hub-linked__arrow") %><% end %>
+        </h2>
+        <% if game.finished? %>
+          <p class="daily-pixel-panel__state daily-pixel-panel__state--score"><%= game.found? ? t("daily_pixels.hub.score_found", attempts: game.attempts.size, total: game.slots.size) : t("daily_pixels.hub.score_failed", total: game.slots.size) %></p>
+        <% elsif game.attempts.empty? %>
+          <p class="daily-pixel-panel__state"><%= t("daily_pixels.hub.play") %></p>
+        <% else %>
+          <p class="daily-pixel-panel__state"><%= t("daily_pixels.show.attempt_count", number: daily_pixel_attempt_number(game), total: game.slots.size) %></p>
+        <% end %>
+      </div>
       <% if game.finished? %>
-        <%= render "daily_pixels/squares", game: %>
-        <p class="daily-pixel-panel__state daily-pixel-panel__state--score">
-          <%= game.found? ? t("daily_pixels.hub.score_found", attempts: game.attempts.size, total: game.slots.size) : t("daily_pixels.hub.score_failed", total: game.slots.size) %>
-        </p>
-      <% elsif game.attempts.empty? %>
-        <p class="daily-pixel-panel__state"><%= t("daily_pixels.hub.play") %></p>
+        <div class="daily-pixel-panel__body">
+          <%= render "daily_pixels/squares", game: %>
+          <% if game.capsule_granted? %>
+            <p class="daily-pixel-panel__capsule">
+              <span class="daily-pixel-panel__capsule-name"><%= t("daily_pixels.hub.capsule_won") %></span>
+              <span class="daily-pixel-panel__note"><%= t("daily_pixels.hub.capsule_where") %></span>
+            </p>
+          <% end %>
+        </div>
       <% else %>
-        <%= render "daily_pixels/squares", game: %>
-        <p class="daily-pixel-panel__state"><%= t("daily_pixels.show.attempt_count", number: daily_pixel_attempt_number(game), total: game.slots.size) %></p>
+        <div class="daily-pixel-panel__body">
+          <%= image_tag daily_pixel_image_path(puzzle_token: frame.token, token: frame.step_token, locale: nil), class: "daily-pixel-panel__image", width: 64, height: 64,
+                alt: t("daily_pixels.hub.cover_alt", step: frame.step, count: Catalog::PixelSteps::COUNT) %>
+          <div class="daily-pixel-panel__reward">
+            <p class="daily-pixel-panel__odds" data-rarity="legendary">
+              <span class="daily-pixel-panel__reward-title"><%= t("daily_pixels.show.reward_title") %></span>
+              <span class="daily-pixel-panel__figure"><span class="daily-pixel-panel__rarity"><%= t("daily_pixels.show.odds.legendary") %></span> <%= daily_pixel_share(daily_pixel_legendary_weight(frame, game, now)) %></span>
+            </p>
+            <% if frame.step < Catalog::PixelSteps::COUNT %>
+              <p class="daily-pixel-panel__note"><%= daily_pixel_next_line(frame) %></p>
+            <% end %>
+          </div>
+        </div>
+        <% unless game.attempts.empty? %>
+          <%= render "daily_pixels/squares", game: %>
+        <% end %>
       <% end %>
     <% else %>
       <h2 id="daily-pixel-panel-title" class="hub-section-title"><%= t("daily_pixels.show.title") %></h2>

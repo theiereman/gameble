@@ -131,3 +131,60 @@
   font-weight: 400;
   text-transform: none;
 }
+
+.daily-pixel-panel__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.daily-pixel-panel__body {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.daily-pixel-panel__image {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  image-rendering: pixelated;
+}
+
+.daily-pixel-panel__reward,
+.daily-pixel-panel__capsule {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.daily-pixel-panel__odds {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin: 0;
+  color: var(--color-text);
+}
+
+.daily-pixel-panel__figure {
+  color: var(--color-text-bright);
+  font-weight: 700;
+}
+
+.daily-pixel-panel__rarity {
+  color: var(--color-rarity-legendaire);
+}
+
+.daily-pixel-panel__note {
+  margin: 0;
+  color: var(--color-muted);
+  font: var(--font-body-small);
+}
+
+.daily-pixel-panel__capsule-name {
+  color: var(--color-capsule-pixel);
+  font-weight: 700;
+}

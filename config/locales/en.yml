@@ -1903,6 +1903,9 @@ en:
       sharper_at: Sharper at %{time}
       time: "%{hour}:%{minute}"
     hub:
+      capsule_where: "in your special capsules"
+      capsule_won: "Pixel capsule won"
+      cover_alt: "Today's cover, sharpness %{step} of %{count}"
       play: Play
       score_failed: "✕/%{total}"
       score_found: "%{attempts}/%{total}"
