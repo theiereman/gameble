@@ -4917,6 +4917,12 @@ fr:
     create:
       collected: "Une capsule rejoint votre réserve. La prochaine sera prête le %{time}."
       throttled: "Trop de tentatives en une minute. Réessayez dans un instant."
+  daily_pixels:
+    show:
+      coming: "Le puzzle du jour arrive."
+      image_alt: "Le jeu du jour, pixelisé"
+      step: "Étape %{step} sur %{count}"
+      title: "Pixel du jour"
   goal_rewards:
     create:
       title: "Mission accomplie"
@@ -6116,6 +6122,7 @@ fr:
       duplicate_row: "Cette ligne figure deux fois dans la feuille de route, officier."
       row_not_found: "Une étape ou une histoire de ce formulaire n'est plus sur la feuille de route, officier. Recharge la page et regarde à nouveau."
       card_season_not_published: "Cette carte n'est dans aucune saison publiée : elle n'a pas d'image d'aperçu."
+      invalid_pixel_steps: "Les étapes pixelisées de ce puzzle ne sont pas neuf PNG."
       invalid_share_image: "L'image d'aperçu de cette carte n'est pas un PNG de carte, dans une des langues de la Confrérie."
       stale_render: "Cette carte a changé pendant que son image d'aperçu était dessinée : cette image n'a pas été gardée."
     game:
@@ -6141,6 +6148,7 @@ fr:
       player_not_deleted: "Ce joueur n'a pas supprimé son compte."
       steam_identity_required: "Liez d'abord votre compte Steam."
       unknown_chart: "Ce graphe n'existe pas."
+      empty_pool: "Aucun jeu de la saison publiée ne peut être le puzzle du jour."
       achievement_already_claimed: "Vous avez déjà récupéré cette récompense."
       achievement_not_earned: "Vous n'avez pas obtenu ce succès."
       unknown_achievement: "Ce succès n'existe pas."

@@ -53,11 +53,12 @@ class QueueConfigTest < ActiveSupport::TestCase
 
   test "the share image renders run on their own worker, one process of one thread, in every environment" do
     assert_equal "share_images", CardShareImageJob.new.queue_name
+    assert_equal "pixel_steps", DailyPixelStepsJob.new.queue_name
 
     %w[development test production].each do |env|
       workers = load_config("queue.yml").fetch(env).fetch("workers")
 
-      assert_equal [ { "queues" => [ "share_images", "external" ], "threads" => 1, "processes" => 1, "polling_interval" => 1 } ],
+      assert_equal [ { "queues" => [ "share_images", "pixel_steps", "external" ], "threads" => 1, "processes" => 1, "polling_interval" => 1 } ],
         workers.select { Array(it["queues"]).include?("share_images") }, env
       assert_not_includes workers.find { Array(it["queues"]).include?("default") }.fetch("queues"), "share_images", env
     end
@@ -81,6 +82,15 @@ class QueueConfigTest < ActiveSupport::TestCase
 
       assert_equal [ [ "duels", "duel_bots", "default" ] ], workers.map { Array(it["queues"]) }.select { it.include?("duels") }, env
       assert_equal 0.1, workers.find { Array(it["queues"]).include?("duels") }.fetch("polling_interval"), env
+    end
+  end
+
+  test "the daily pixel job runs every 10 minutes in development and production" do
+    recurring = YAML.safe_load(Rails.root.join("config/recurring.yml").read, aliases: true)
+
+    %w[development production].each do |env|
+      assert_equal({ "class" => "DailyPixelJob", "queue" => "default", "schedule" => "every 10 minutes" },
+        recurring.dig(env, "draw_daily_pixel"), env)
     end
   end
 

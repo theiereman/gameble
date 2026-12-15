@@ -1,0 +1,11 @@
+<% content_for :title, t(".title") %>
+<% content_for :screen_title, t(".title") %>
+<section class="daily-pixel page page--reading" aria-labelledby="daily-pixel-heading">
+  <h1 id="daily-pixel-heading" class="visually-hidden"><%= t(".title") %></h1>
+  <% if @frame %>
+    <%= image_tag daily_pixel_image_path(puzzle_token: @frame.token, token: @frame.step_token, locale: nil), class: "daily-pixel__image", alt: t(".image_alt") %>
+    <p class="daily-pixel__step"><%= t(".step", step: @frame.step, count: Catalog::PixelSteps::COUNT) %></p>
+  <% else %>
+    <p class="empty-state__line"><%= t(".coming") %></p>
+  <% end %>
+</section>

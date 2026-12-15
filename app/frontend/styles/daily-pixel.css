@@ -1,0 +1,15 @@
+.daily-pixel {
+  align-items: center;
+}
+
+.daily-pixel__image {
+  width: min(100%, 360px);
+  aspect-ratio: 1;
+  image-rendering: pixelated;
+}
+
+.daily-pixel__step {
+  margin: 0;
+  color: var(--color-muted);
+  font: var(--font-body);
+}

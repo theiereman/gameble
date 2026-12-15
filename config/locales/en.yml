@@ -1865,6 +1865,12 @@ en:
     create:
       collected: A capsule joins your reserve. The next one will be ready on %{time}.
       throttled: Too many attempts in a minute. Try again in a moment.
+  daily_pixels:
+    show:
+      coming: Today's puzzle is on its way.
+      image_alt: Today's game, pixelated
+      step: Step %{step} of %{count}
+      title: Daily Pixel
   datetime:
     distance_in_words:
       half_a_minute: half a minute
@@ -2577,6 +2583,7 @@ en:
       invalid_roadmap: Some rows of the roadmap need fixing, officer. Nothing was saved.
       invalid_season_name: A season needs a name in French and in English, of 60 characters
         at most, officer.
+      invalid_pixel_steps: The pixelated steps of that puzzle are not nine PNGs.
       invalid_share_image: The preview image of that card is not a PNG of a card, in
         one of the Brotherhood's tongues.
       invalid_status: That status is not one of the roadmap's, officer.
@@ -2637,6 +2644,7 @@ en:
       player_not_deleted: "This player has not deleted their account."
       steam_identity_required: "Link your Steam account first."
       unknown_chart: This chart does not exist.
+      empty_pool: No game of the published season can be the daily puzzle.
       achievement_already_claimed: You have already claimed this reward.
       achievement_not_earned: You have not earned this achievement.
       already_collected: You have already collected today's capsule. The next one

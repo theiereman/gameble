@@ -72,6 +72,8 @@ Rails.application.routes.draw do
     get "market/exchange" => "market/exchanges#show", as: :market_exchange
     # One published chart, cached by version, embedded by the exchange page.
     get "charts/:kind/:version" => "chart_fragments#show", as: :chart_fragment, constraints: { kind: /reactor|rarity_prices|edition_sales/, version: /[\w-]+/ }
+    # The daily puzzle: the page holds the current step's image by token and nothing that names the game.
+    get "daily-pixel" => "daily_pixels#show", as: :daily_pixel
     # The visitor's motion switch, written into the motion cookie.
     post "motion" => "motions#create", as: :motion
 
@@ -322,6 +324,10 @@ Rails.application.routes.draw do
   # every language: outside the locale scope, built with `locale: nil`.
   get "share-images/:token.png" => "share_images#show", as: :share_image, format: false,
     constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
+
+  # A step of today's puzzle, by the puzzle's token and the step's: outside the locale scope, built with `locale: nil`.
+  get "daily-pixel/:puzzle_token/:token.png" => "daily_pixel_images#show", as: :daily_pixel_image, format: false,
+    constraints: { puzzle_token: /[1-9A-HJ-NP-Za-km-z]{24}/, token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
 
   get "robots.txt" => "robots#show", format: false
   get "llms.txt" => "llms#show", format: false

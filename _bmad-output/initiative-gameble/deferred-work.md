@@ -367,3 +367,7 @@
 - source_plan: none
   summary: The pioneer ranking takes the approved mockup's shape (one period switch, a pioneer search, the Votre place tile, the fortune register's board with podium edges, reading width).
   evidence: Split from the detail-screens redesign so the sets page and the pioneer ranking each get their own plan; built right after plan-brotherhood-sets-page-redesign.
+
+- source_plan: `_bmad-output/initiative-gameble/epic-daily-pixel/story-today-s-puzzle-is-drawn-and-its-cover-served-pixelated-plan.md`
+  summary: A Daily Pixel game whose cover is permanently unusable leaves that day's puzzle never playable, so the draw needs a rule to pick another game after the render keeps failing.
+  evidence: `DailyPixelStepsJob#perform` rescues `CardShareImage::Art::Unusable` and `Vips::Error`, reports and returns, and `DailyPixelJob` enqueues the same render every 10 minutes; `Current` stays nil. Medium: one bad cover costs a whole day of puzzle for every player.

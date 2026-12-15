@@ -41,9 +41,16 @@ module CardShareImage
       @url = url
     end
 
+    # The whole cover, as an opaque RGB image, once it passed the same checks as the card's art.
+    def cover
+      image = opaque(decoded)
+      refuse("is Steam's grey placeholder") if flat_grey?(image.thumbnail_image(WIDTH, height: HEIGHT, size: :force).copy_memory)
+
+      image
+    end
+
     def pixels
-      image = decode(download)
-      refuse("is smaller than #{MIN_WIDTH} × #{MIN_HEIGHT}") if image.width < MIN_WIDTH || image.height < MIN_HEIGHT
+      image = decoded
       art = cropped(opaque(image)).thumbnail_image(WIDTH, height: HEIGHT, size: :force).copy_memory
       refuse("is Steam's grey placeholder") if flat_grey?(art)
 
@@ -52,6 +59,12 @@ module CardShareImage
 
     private
       attr_reader :url
+
+      def decoded
+        image = decode(download)
+        refuse("is smaller than #{MIN_WIDTH} × #{MIN_HEIGHT}") if image.width < MIN_WIDTH || image.height < MIN_HEIGHT
+        image
+      end
 
       def refuse(reason)
         raise Unusable, "the art at #{url} #{reason}"

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_14_180000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_15_090001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -276,6 +276,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_180000) do
     t.index ["source_key"], name: "index_catalog_cards_on_source_key", unique: true
   end
 
+  create_table "catalog_pixel_steps", force: :cascade do |t|
+    t.bigint "card_season_id", null: false
+    t.integer "render_version", limit: 2, null: false
+    t.integer "step", limit: 2, null: false
+    t.string "token", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["card_season_id", "render_version", "step"], name: "idx_on_card_season_id_render_version_step_e8fc0dabbe", unique: true
+    t.index ["token"], name: "index_catalog_pixel_steps_on_token", unique: true
+    t.check_constraint "step >= 1 AND step <= 9", name: "catalog_pixel_steps_step_check"
+  end
+
   create_table "catalog_roadmap_milestones", force: :cascade do |t|
     t.string "token", null: false
     t.string "wording_fr", null: false
@@ -508,6 +520,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_180000) do
     t.datetime "updated_at", null: false
     t.index ["pack_id"], name: "index_game_daily_bonus_claims_on_pack_id"
     t.index ["player_id", "day"], name: "index_game_daily_bonus_claims_on_player_id_and_day", unique: true
+  end
+
+  create_table "game_daily_pixels", force: :cascade do |t|
+    t.date "puzzle_date", null: false
+    t.bigint "season_id", null: false
+    t.bigint "card_season_id", null: false
+    t.integer "lap", null: false
+    t.string "token", null: false
+    t.datetime "drawn_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["puzzle_date"], name: "index_game_daily_pixels_on_puzzle_date", unique: true
+    t.index ["season_id", "lap", "card_season_id"], name: "idx_on_season_id_lap_card_season_id_a53f4ad72b", unique: true
+    t.index ["season_id"], name: "index_game_daily_pixels_on_season_id"
+    t.index ["token"], name: "index_game_daily_pixels_on_token", unique: true
+    t.check_constraint "lap >= 1", name: "game_daily_pixels_lap_check"
   end
 
   create_table "game_deck_cards", force: :cascade do |t|
@@ -1595,6 +1623,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_180000) do
   add_foreign_key "catalog_card_seasons", "catalog_cards", column: "card_id"
   add_foreign_key "catalog_card_seasons", "catalog_seasons", column: "season_id"
   add_foreign_key "catalog_card_texts", "catalog_cards", column: "card_id"
+  add_foreign_key "catalog_pixel_steps", "catalog_card_seasons", column: "card_season_id"
   add_foreign_key "catalog_roadmap_stories", "catalog_roadmap_milestones", column: "milestone_id"
   add_foreign_key "catalog_set_memberships", "catalog_card_seasons", column: "card_season_id"
   add_foreign_key "catalog_set_memberships", "catalog_sets", column: "set_id"
@@ -1613,6 +1642,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_180000) do
   add_foreign_key "game_custom_sets", "accounts_players", column: "player_id"
   add_foreign_key "game_daily_bonus_claims", "accounts_players", column: "player_id"
   add_foreign_key "game_daily_bonus_claims", "game_packs", column: "pack_id"
+  add_foreign_key "game_daily_pixels", "catalog_card_seasons", column: "card_season_id"
+  add_foreign_key "game_daily_pixels", "catalog_seasons", column: "season_id"
   add_foreign_key "game_deck_cards", "catalog_card_seasons", column: "card_season_id"
   add_foreign_key "game_deck_cards", "catalog_cards", column: "card_id"
   add_foreign_key "game_deck_cards", "game_decks", column: "deck_id", on_delete: :cascade

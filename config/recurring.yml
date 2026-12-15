@@ -132,7 +132,14 @@ refresh_covers: &refresh_covers
   queue: import
   schedule: every sunday at 3am
 
+# Today's and tomorrow's puzzles are drawn ahead and their steps rendered; a puzzle whose render failed is rendered again.
+draw_daily_pixel: &draw_daily_pixel
+  class: DailyPixelJob
+  queue: default
+  schedule: every 10 minutes
+
 development:
+  draw_daily_pixel: *draw_daily_pixel
   recover_stalled_imports: *recover_stalled_imports
   refresh_covers: *refresh_covers
   purge_presences: *purge_presences
@@ -156,6 +163,7 @@ development:
   sweep_duel_deadlines: *sweep_duel_deadlines
 
 production:
+  draw_daily_pixel: *draw_daily_pixel
   recover_stalled_imports: *recover_stalled_imports
   refresh_covers: *refresh_covers
   purge_presences: *purge_presences

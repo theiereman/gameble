@@ -1,0 +1,89 @@
+require "test_helper"
+require_relative "../support/catalog_seeds"
+require_relative "../support/share_image_art"
+require_relative "../../app/domains/catalog/test/support/pixel_step_records"
+require_relative "../../app/domains/game/test/support/daily_pixel_records"
+
+# DailyPixelJob draws today's and tomorrow's puzzles and enqueues a render for each one not rendered; DailyPixelStepsJob
+# renders the nine steps of a cover at the grid sizes and stores them; a rerun does nothing; an unusable cover is reported
+# and the puzzle stays not ready.
+class DailyPixelJobsTest < ActiveJob::TestCase
+  include CatalogSeeds
+  include ShareImageArt
+  include PixelStepRecords
+  include DailyPixelRecords
+
+  NOW = Time.utc(2026, 12, 15, 10, 0)
+
+  setup do
+    stub_share_image_art
+    [ catalog_card_seasons(:portal_one), catalog_card_seasons(:legendary_card_one) ].each { use_steam_art(it.id) }
+  end
+
+  teardown { unstub_share_image_art }
+
+  def puzzles = daily_pixel_puzzles
+  def render_all = perform_enqueued_jobs(only: DailyPixelStepsJob)
+  def tokens_of(puzzle) = Catalog::PixelStepTokens.call(puzzle.card_season_id)
+
+  test "twice over, today's and tomorrow's puzzles exist once, each with its nine steps at the grid sizes" do
+    2.times { stub_art }
+
+    DailyPixelJob.perform_now(now: NOW)
+    assert_enqueued_jobs 2, only: DailyPixelStepsJob
+    render_all
+    DailyPixelJob.perform_now(now: NOW)
+
+    assert_equal [ NOW.to_date, NOW.to_date + 1 ], puzzles.map(&:puzzle_date)
+    assert_no_enqueued_jobs only: DailyPixelStepsJob
+    puzzles.each do |puzzle|
+      tokens = tokens_of(puzzle)
+      sizes = tokens.values.map { png_size(Catalog::PixelStepImage.call(card_season_id: puzzle.card_season_id, token: it).png) }
+      assert_equal DailyPixelCover::GRIDS.map { [ "pngload_buffer", it, it ] }, sizes
+    end
+    assert_equal 18, pixel_step_count
+  end
+
+  test "a rerun on drawn and rendered puzzles writes and enqueues nothing" do
+    2.times { stub_art }
+    DailyPixelJob.perform_now(now: NOW)
+    render_all
+    stub_share_image_art
+
+    assert_no_difference [ -> { daily_pixel_puzzle_count }, -> { pixel_step_count }, "ActiveStorage::Blob.count" ] do
+      DailyPixelJob.perform_now(now: NOW)
+    end
+    assert_no_enqueued_jobs only: DailyPixelStepsJob
+  end
+
+  test "the steps are stored from the cover cut square, the nine of them different from the first to the last" do
+    stub_art
+    puzzle = Game::DailyPixel::Draw.new.call(date: NOW.to_date).value!
+
+    DailyPixelStepsJob.perform_now(puzzle.card_season_id)
+
+    pngs = tokens_of(puzzle).values.map { Catalog::PixelStepImage.call(card_season_id: puzzle.card_season_id, token: it).png }
+    assert_equal 9, pngs.uniq.size
+  end
+
+  test "an unusable cover stores nothing, is reported, and leaves the puzzle not ready until the next run" do
+    puzzle = Game::DailyPixel::Draw.new.call(date: NOW.to_date).value!
+    [ -> { stub_art(status: 503) }, -> { stub_art(body: "<html>") }, -> { stub_art(body: grey_placeholder_jpeg) } ].each do |arrange|
+      stub_share_image_art
+      arrange.call
+
+      assert_error_reported(CardShareImage::Art::Unusable) { DailyPixelStepsJob.perform_now(puzzle.card_season_id) }
+      assert_nil tokens_of(puzzle)
+    end
+
+    stub_share_image_art
+    stub_art
+    DailyPixelStepsJob.perform_now(puzzle.card_season_id)
+
+    assert_not_nil tokens_of(puzzle)
+  end
+
+  test "the render waits on the pixel steps queue" do
+    assert_equal "pixel_steps", DailyPixelStepsJob.new.queue_name
+  end
+end
