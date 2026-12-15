@@ -6213,6 +6213,7 @@ fr:
       invalid_role: "Ce rôle n'existe pas : player, moderator ou administrator."
     catalog:
       card_not_found: "Cette carte n'est pas au registre, officier."
+      card_season_not_found: "Cette carte n'est pas dans la saison."
       invalid_image_url: "Cette adresse de couverture n'est pas une adresse web sécurisée, officier : la carte garde sa couverture."
       empty_batch: "Le lot en attente ne contient encore aucune carte, officier. Lance d'abord un import."
       stale_batch: "Ce lot n'est plus celui de la prochaine saison, officier. Recharge la page et regarde à nouveau."
@@ -6443,6 +6444,8 @@ fr:
       not_ready: "Le puzzle du jour n'est pas encore prêt."
       not_today: "Ce puzzle n'est plus celui du jour."
       nothing_to_collect: "Aucune capsule Pixel ne vous attend."
+      no_puzzle: "Aucun puzzle Daily Pixel n'est à remplacer."
+      already_played: "Des joueurs ont déjà commencé ce puzzle."
       repeat: "Vous avez déjà tenté ce jeu."
       unknown_card: "Ce jeu n'est pas au catalogue."
     steam:
