@@ -1,3 +1,4 @@
+<%# locals: (frame:, game:, numbers:) %>
 <% reveal = game.reveal %>
 <div class="daily-pixel__picture daily-pixel__picture--cover">
   <%= image_tag reveal.cover, class: "daily-pixel__cover", alt: t("daily_pixels.show.cover_alt", title: reveal.title) %>
@@ -24,4 +25,6 @@
     <p class="daily-pixel__no-capsule"><%= t("daily_pixels.show.no_capsule") %></p>
   <% end %>
   <%= render "daily_pixels/attempts", game: %>
+  <%= render "daily_pixels/share", frame:, game: %>
+  <%= render "daily_pixels/numbers", game:, numbers: %>
 </div>

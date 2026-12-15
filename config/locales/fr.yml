@@ -4944,8 +4944,22 @@ fr:
       sharpens_from: "L'image s'éclaircit dès %{time}"
       sharper_at: "Plus nette à %{time}"
       time: "%{hour} h %{minute}"
+    numbers:
+      heading: "La communauté aujourd'hui"
+      own: "Votre résultat"
+      players:
+        zero: "Aucun joueur"
+        one: "%{count} joueur"
+        other: "%{count} joueurs"
     screen:
       date_format: "%d/%m/%Y"
+    share:
+      copied: "Résultat copié"
+      copy: "Copier le résultat"
+      heading: "Partager"
+      manual: "Sélectionnez le texte et copiez-le."
+      preview_label: "Texte à partager"
+      title: "Daily Pixel · %{date}"
     show:
       answer_label: "Rechercher un jeu"
       answer_placeholder: "Chercher un jeu du catalogue"

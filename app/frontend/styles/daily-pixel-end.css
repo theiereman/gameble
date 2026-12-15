@@ -1,0 +1,113 @@
+.daily-pixel__share,
+.daily-pixel__numbers {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.daily-pixel__squares {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.daily-pixel__squares .daily-pixel__square {
+  width: 16px;
+  height: 16px;
+  background: var(--color-line-soft);
+}
+
+.daily-pixel__squares .daily-pixel__square--miss {
+  background: var(--color-alert);
+}
+
+.daily-pixel__squares .daily-pixel__square--hit {
+  background: var(--color-lime);
+}
+
+.daily-pixel__share-text {
+  width: 100%;
+  padding: var(--space-3);
+  border: 0;
+  background: var(--color-panel-sunken);
+  color: var(--color-text);
+  font: var(--font-body-small);
+  resize: none;
+}
+
+.daily-pixel__share-status {
+  margin: 0;
+  color: var(--color-muted);
+  font: var(--font-body-small);
+}
+
+.daily-pixel__share-status:empty {
+  display: none;
+}
+
+.daily-pixel__numbers-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.daily-pixel__numbers-players {
+  margin: 0;
+  color: var(--color-muted);
+  font: var(--font-body-small);
+}
+
+.daily-pixel__numbers-list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.daily-pixel__number {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--color-text);
+  font: var(--font-body-small);
+}
+
+.daily-pixel__number--own {
+  color: var(--color-lime);
+}
+
+.daily-pixel__number-bar {
+  display: block;
+  width: 100%;
+  height: 12px;
+  border: 0;
+  background: var(--color-panel-sunken);
+  color: var(--color-line-deep);
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.daily-pixel__number-bar::-webkit-progress-bar {
+  background: var(--color-panel-sunken);
+}
+
+.daily-pixel__number-bar::-webkit-progress-value {
+  background: var(--color-line-deep);
+}
+
+.daily-pixel__number-bar::-moz-progress-bar {
+  background: var(--color-line-deep);
+}
+
+.daily-pixel__number--own .daily-pixel__number-bar {
+  color: var(--color-lime);
+}
+
+.daily-pixel__number--own .daily-pixel__number-bar::-webkit-progress-value {
+  background: var(--color-lime);
+}
+
+.daily-pixel__number--own .daily-pixel__number-bar::-moz-progress-bar {
+  background: var(--color-lime);
+}

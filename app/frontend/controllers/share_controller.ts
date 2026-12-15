@@ -4,7 +4,7 @@ export default class extends Controller<HTMLElement> {
   static targets = ["url", "status"]
   static values = { copied: String, manual: String, url: String, text: String }
 
-  declare readonly urlTarget: HTMLInputElement
+  declare readonly urlTarget: HTMLInputElement | HTMLTextAreaElement
   declare readonly statusTarget: HTMLElement
   declare readonly copiedValue: string
   declare readonly manualValue: string

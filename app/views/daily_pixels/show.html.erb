@@ -4,6 +4,6 @@
 <section class="daily-pixel daily-pixel--page page page--regular" aria-labelledby="daily-pixel-heading" <%= tag.attributes(data: daily_pixel_root_data) %>>
   <h1 id="daily-pixel-heading" class="visually-hidden"><%= t(".title") %></h1>
   <%= turbo_frame_tag "daily-pixel" do %>
-    <%= render "daily_pixels/screen", frame: @frame, game: @game, now: @now %>
+    <%= render "daily_pixels/screen", frame: @frame, game: @game, now: @now, numbers: @numbers %>
   <% end %>
 </section>

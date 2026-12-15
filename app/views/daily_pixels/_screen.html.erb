@@ -1,4 +1,4 @@
-<%# locals: (frame:, game:, now:) %>
+<%# locals: (frame:, game:, now:, numbers: nil) %>
 <% if frame.nil? %>
   <header class="daily-pixel__head">
     <p class="daily-pixel__kicker kicker"><%= t("daily_pixels.show.title") %></p>
@@ -15,7 +15,7 @@
   </header>
   <div class="daily-pixel__layout">
     <% if game.finished? %>
-      <%= render "daily_pixels/reveal", game: game %>
+      <%= render "daily_pixels/reveal", frame:, game:, numbers: %>
     <% else %>
       <%= render "daily_pixels/board", frame:, game:, now: %>
       <div class="daily-pixel__side">

@@ -1,0 +1,17 @@
+<%# locals: (game:, numbers:) %>
+<section class="daily-pixel__numbers" aria-labelledby="daily-pixel-numbers-title">
+  <div class="daily-pixel__numbers-head">
+    <h2 id="daily-pixel-numbers-title" class="daily-pixel__label kicker"><%= t("daily_pixels.numbers.heading") %></h2>
+    <p class="daily-pixel__numbers-players"><%= t("daily_pixels.numbers.players", count: numbers.players) %></p>
+  </div>
+  <ol class="daily-pixel__numbers-list">
+    <% daily_pixel_numbers_rows(game, numbers).each do |row| %>
+      <li class="<%= class_names("daily-pixel__number", "daily-pixel__number--own": row[:own]) %>">
+        <span class="daily-pixel__number-label"><%= row[:label] %></span>
+        <progress class="daily-pixel__number-bar" max="<%= [ numbers.peak, 1 ].max %>" value="<%= row[:count] %>" aria-hidden="true"></progress>
+        <span class="daily-pixel__number-count"><%= row[:count] %></span>
+        <% if row[:own] %><span class="visually-hidden"><%= t("daily_pixels.numbers.own") %></span><% end %>
+      </li>
+    <% end %>
+  </ol>
+</section>

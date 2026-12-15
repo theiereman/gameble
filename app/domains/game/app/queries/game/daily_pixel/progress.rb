@@ -8,6 +8,7 @@ module Game
         def finished? = state != :playing
         def left = PixelPlay::ATTEMPTS - attempts.size
         def slots = attempts + [ nil ] * left
+        def result_squares = attempts.map(&:hit)
       end
 
       def self.call(player:, puzzle_token:, locale:)

@@ -2,6 +2,8 @@ require "test_helper"
 require_relative "../support/catalog_seeds"
 require_relative "../support/share_image_art"
 require_relative "../support/steam_sign_in"
+require_relative "../../app/domains/catalog/test/support/card_seasons"
+require_relative "../../app/domains/catalog/test/support/catalog_cards"
 require_relative "../../app/domains/catalog/test/support/pixel_step_records"
 require_relative "../../app/domains/game/test/support/daily_pixel_records"
 require_relative "../../app/domains/accounts/test/support/last_seen_jobs"
@@ -13,6 +15,8 @@ class DailyPixelsControllerTest < ActionDispatch::IntegrationTest
   include CatalogSeeds
   include ShareImageArt
   include SteamSignIn
+  include CardSeasons
+  include CatalogCards
   include PixelStepRecords
   include DailyPixelRecords
   include LastSeenJobs
@@ -22,6 +26,7 @@ class DailyPixelsControllerTest < ActionDispatch::IntegrationTest
 
   setup do
     @player = accounts_players(:player)
+    %w[alpha-game beta-game gamma-game].each { game_in_season!(season_id: catalog_seasons(:one).id, slug: it, title: it.titleize, french_title: it.titleize) }
     @puzzle = Game::DailyPixel::Draw.new.call(date: NOW.to_date).value!
     sides = Catalog::PixelSteps::STEPS.to_a
     @tokens = Catalog::StorePixelSteps.new.call(card_season_id: @puzzle.card_season_id, pngs: sides.map { tiny_png(width: it, height: it) }, sides:).value!
@@ -137,6 +142,92 @@ class DailyPixelsControllerTest < ActionDispatch::IntegrationTest
         get daily_pixel_path(locale: :en)
         get image_path_of(3)
       end
+    end
+  end
+
+  def answer!(slug) = Game::DailyPixel::Answer.new.call(player: @player, puzzle_token: @puzzle.token, slug:, season_number: 1, now: NOW).value!
+  def answer_card = Catalog::CardViews.call([ @puzzle.card_season_id ], locale: "en").fetch(@puzzle.card_season_id)
+  def wrong_slugs = Catalog::CardViews.call(Catalog::CardSeason.pluck(:id), locale: "en").values.map(&:id) - [ answer_card.id ]
+  def page(locale) = travel_to(NOW) { get daily_pixel_path(locale:) }
+
+  test "a game in play shows no share and no numbers anywhere in the page" do
+    sign_in(@player)
+    answer!(wrong_slugs.first)
+
+    page(:en)
+
+    assert_select ".daily-pixel__share", 0
+    assert_select ".daily-pixel__numbers", 0
+    assert_select "textarea", 0
+    assert_select "progress", 0
+  end
+
+  test "a find at the third attempt offers squares, the share text and the day's numbers" do
+    sign_in(@player)
+    wrong_slugs.first(2).each { answer!(it) }
+    answer!(answer_card.id)
+
+    page(:en)
+
+    assert_select ".daily-pixel__squares .daily-pixel__square", 3
+    assert_select ".daily-pixel__squares .daily-pixel__square--miss", 2
+    assert_select ".daily-pixel__squares .daily-pixel__square--hit", 1
+    assert_select "textarea.daily-pixel__share-text", text: "Daily Pixel · 12/15/2026\n🟧🟧🟩 3/5\n#{daily_pixel_url(locale: :en)}"
+    assert_select "[data-controller=share] button[data-action=?]", "share#copy"
+    assert_select ".daily-pixel__numbers-players", "1 player"
+    assert_select ".daily-pixel__number", 6
+    assert_select ".daily-pixel__number--own .daily-pixel__number-label", "3"
+    assert_select ".daily-pixel__number--own .daily-pixel__number-count", "1"
+    assert_select ".daily-pixel__number-bar[style]", 0
+  end
+
+  test "a failure reads X/5, marks the failed row, and the French page carries French copy" do
+    sign_in(@player)
+    wrong_slugs.first(5).each { answer!(it) }
+
+    page(:fr)
+
+    assert_select "textarea.daily-pixel__share-text", text: "Daily Pixel · 15/12/2026\n🟧🟧🟧🟧🟧 X/5\n#{daily_pixel_url(locale: :fr)}"
+    assert_select ".daily-pixel__number--own .daily-pixel__number-label", "✕"
+    assert_select ".daily-pixel__numbers-players", "1 joueur"
+    assert_select "button", text: "Copier le résultat"
+    assert_select ".daily-pixel__label", text: "La communauté aujourd'hui"
+  end
+
+  test "the share text and the numbers name nothing of the game, its cover or the capsule" do
+    sign_in(@player)
+    answer!(answer_card.id)
+
+    page(:en)
+
+    shared = css_select("textarea.daily-pixel__share-text").first.text
+    [ answer_card.title, answer_card.publisher, answer_card.image_url, "apsule", "appid" ].compact_blank.each { assert_not_includes shared, it }
+    assert_equal 3, shared.lines.size
+    assert_select ".daily-pixel__numbers-list", text: /\A[\d✕\sYour result]*\z/
+  end
+
+  test "other days and other players are counted apart, and no identity appears" do
+    sign_in(@player)
+    other = Accounts::Player.create!(steam_id: "76561197960811111", persona_name: "Somebody Else")
+    Game::PixelPlay.create!(player_id: other.id, puzzle_id: @puzzle.id, card_season_ids: [ 1, 2 ], found_at: NOW, finished_at: NOW)
+    yesterday = Game::DailyPixel::Draw.new.call(date: NOW.to_date - 1).value!
+    Game::PixelPlay.create!(player_id: other.id, puzzle_id: yesterday.id, card_season_ids: [ 1 ], found_at: NOW, finished_at: NOW)
+    answer!(answer_card.id)
+
+    page(:en)
+
+    assert_select ".daily-pixel__numbers-players", "2 players"
+    counts = css_select(".daily-pixel__number-count").map(&:text)
+    assert_equal %w[1 1 0 0 0 0], counts
+    assert_not_includes response.body, "Somebody Else"
+  end
+
+  test "the page writes nothing when it shows the end" do
+    sign_in(@player)
+    answer!(answer_card.id)
+
+    assert_no_difference [ -> { daily_pixel_play_count } ] do
+      page(:en)
     end
   end
 end

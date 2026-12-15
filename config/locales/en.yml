@@ -1885,8 +1885,22 @@ en:
       sharpens_from: The image sharpens from %{time}
       sharper_at: Sharper at %{time}
       time: "%{hour}:%{minute}"
+    numbers:
+      heading: The community today
+      own: Your result
+      players:
+        zero: No players
+        one: "%{count} player"
+        other: "%{count} players"
     screen:
       date_format: "%m/%d/%Y"
+    share:
+      copied: Result copied
+      copy: Copy the result
+      heading: Share
+      manual: Select the text and copy it.
+      preview_label: Text to share
+      title: "Daily Pixel · %{date}"
     show:
       answer_label: Search for a game
       answer_placeholder: Search the catalog
