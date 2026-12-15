@@ -41,17 +41,17 @@ class Catalog::CardSearchTest < ActiveSupport::TestCase
     assert_equal [ "Portal" ], titles("port", excluding: [ tin ])
   end
 
-  test "at most six matches, by title" do
+  test "at most three matches, by title" do
     8.times { |index| game_in_season!(season_id: catalog_seasons(:one).id, slug: "zed-#{index}", title: "Zed #{index}") }
 
-    assert_equal (0..5).map { "Zed #{it}" }, titles("zed")
+    assert_equal (0..2).map { "Zed #{it}" }, titles("zed")
   end
 
   test "an exact title comes first, then the titles starting with the needle, then the others" do
     season = catalog_seasons(:one).id
     [ "Aaa Zed Tail", "Zed Cave", "Mid Zed", "Zed" ].each_with_index { |title, index| game_in_season!(season_id: season, slug: "rank-#{index}", title:) }
 
-    assert_equal [ "Zed", "Zed Cave", "Aaa Zed Tail", "Mid Zed" ], titles("zed")
+    assert_equal [ "Zed", "Zed Cave", "Aaa Zed Tail" ], titles("zed")
   end
 
   test "a game is listed once, as its latest published edition, and a draft season is never searched" do

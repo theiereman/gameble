@@ -1,6 +1,6 @@
 module Catalog
   module CardSearch
-    LIMIT = 6
+    LIMIT = 3
     MIN_QUERY = 2
     MAX_QUERY = 100
 

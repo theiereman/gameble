@@ -50,13 +50,13 @@ class DailyPixelAnswersControllerTest < ActionDispatch::IntegrationTest
     assert_html_fixture "daily_pixel_suggestions", "turbo-frame#daily-pixel-suggestions"
   end
 
-  test "a search lists up to six matches, each a button that posts the answer" do
+  test "a search lists up to three matches, each a button that posts the answer" do
     suggestions("or")
 
     assert_response :success
     assert_select "[data-daily-pixel-search-summary]"
     assert_select "form[action=?]", daily_pixel_answers_path(locale: :en)
-    assert_select "button.daily-pixel__pick", maximum: 6
+    assert_select "button.daily-pixel__pick", maximum: 3
 
     suggestions("extra")
     assert_select "form input[name=slug][value=?]", "extra-game"
