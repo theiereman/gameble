@@ -45,8 +45,8 @@ export default class extends Controller<HTMLElement> {
     this.lift(place)
     await this.move(place, modal)
 
-    for (const size of this.sizesValue) {
-      this.draw(context, size)
+    for (const [index, size] of this.sizesValue.entries()) {
+      if (index > 0) this.draw(context, size)
       await this.wait(STEP_MS)
     }
 
