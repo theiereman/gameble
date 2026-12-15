@@ -102,11 +102,16 @@ class Game::DailyPixelAnswerTest < ActiveSupport::TestCase
   end
 
   test "the puzzle's game is found through a newer season's edition of it" do
+    pool = Game::DrawPool.current
+    original = Game::DrawPool.method(:current)
     published = published_season!(number: 2)
     insert_edition!(@puzzle.card_season_id, season_id: published.id)
 
+    Game::DrawPool.define_singleton_method(:current) { pool }
     assert answer(@answer_card.id, season_number: 2).success?
     assert_equal :found, game.state
+  ensure
+    Game::DrawPool.define_singleton_method(:current, original)
   end
 
   test "a slug or season outside the published catalog is refused and writes nothing" do
@@ -174,5 +179,138 @@ class Game::DailyPixelAnswerTest < ActiveSupport::TestCase
     assert_equal :playing, game.state
     assert_equal 0, plays.count
     assert_nil Game::DailyPixel::Progress.call(player: @player, puzzle_token: "z" * 24, locale: "en")
+  end
+
+  def paris(hour, minute = 0, date: NOW.to_date) = ActiveSupport::TimeZone["Europe/Paris"].local(date.year, date.month, date.day, hour, minute).utc
+  def capsules = Game::Pack.where(player_id: @player.id, kind: "pixel")
+  def odds_at(gauge) = Game::PixelOdds.at(gauge)
+
+  def find_after(misses, at)
+    wrong_slugs.first(misses).each { assert answer(it, now: at - 1.minute).success? }
+    assert answer(@answer_card.id, now: at).success?
+  end
+
+  test "a first find before 7:00 Paris grants one Pixel capsule of three cards at the top odds in the special reserve" do
+    find_after(0, paris(6, 30))
+
+    pack = capsules.sole
+    assert_equal [ "pixel", 3, true ], [ pack.kind, pack.card_season_ids.size, pack.available_at <= paris(6, 30) ]
+    assert_equal Game::DrawPool.current.season_id, pack.season_id
+    assert_nil pack.opened_at
+    assert_equal pack.id, plays.sole.capsule_pack_id
+    assert_equal odds_at(10_000), plays.sole.odds
+    assert_equal Game::DrawOdds::PIXEL_TOP.keys.sort, plays.sole.odds.keys.sort
+    assert_includes Game::Reserve::KINDS.fetch("special"), pack.kind
+  end
+
+  test "the capsule's cards come from the whole published pool" do
+    pool = Game::DrawPool.current
+    find_after(0, paris(6, 30))
+
+    assert_empty capsules.sole.card_season_ids - pool.tier_by_id.keys
+  end
+
+  test "the odds follow the Paris clock and the misses before the find" do
+    { [ 0, paris(14) ] => 5_000, [ 2, paris(7) ] => 5_000, [ 0, paris(21) ] => 0, [ 0, paris(23, 30) ] => 0, [ 4, paris(6) ] => 0 }.each do |(misses, at), gauge|
+      Game::PixelPlay.where(player_id: @player.id).delete_all
+      Game::Pack.where(player_id: @player.id).delete_all
+      find_after(misses, at)
+
+      assert_equal odds_at(gauge), plays.sole.odds, "#{misses} misses at #{at}"
+    end
+    assert_equal Game::DrawOdds::REGULAR, odds_at(0)
+  end
+
+  test "an early find in summer time is at the top odds and a find at 21:00 Paris is at the floor" do
+    summer = Date.new(2026, 7, 15)
+    puzzle = Game::DailyPixel::Draw.new.call(date: summer).value!
+    sides = Catalog::PixelSteps::STEPS.to_a
+    Catalog::StorePixelSteps.new.call(card_season_id: puzzle.card_season_id, pngs: sides.map { tiny_png(it) }, sides:).value!
+    slug = Catalog::CardViews.call([ puzzle.card_season_id ], locale: "en").fetch(puzzle.card_season_id).id
+
+    assert answer(slug, token: puzzle.token, now: paris(7, date: summer)).success?
+    assert_equal odds_at(10_000), plays.sole.odds
+    plays.delete_all
+    capsules.delete_all
+    assert answer(slug, token: puzzle.token, now: paris(21, date: summer)).success?
+    assert_equal odds_at(0), plays.sole.odds
+  end
+
+  test "five misses grant nothing" do
+    wrong_slugs.first(5).each { assert answer(it).success? }
+
+    assert_equal 0, capsules.count
+    assert_nil plays.sole.capsule_pack_id
+    assert_nil plays.sole.capsule_odds
+    assert_equal :failed, game.state
+    assert_not game.capsule_granted?
+  end
+
+  test "a replay after the find grants nothing more" do
+    find_after(0, paris(8))
+
+    assert_no_difference -> { Game::Pack.count } do
+      assert_equal :finished, answer(wrong_slugs.first, now: paris(9)).failure
+      assert_equal :finished, right.failure
+    end
+  end
+
+  test "the capsule's odds are kept when the top odds change" do
+    find_after(1, paris(8))
+    kept = plays.sole.odds
+
+    original = Game::DrawOdds::PIXEL_TOP
+    begin
+      Game::DrawOdds.send(:remove_const, :PIXEL_TOP)
+      Game::DrawOdds.const_set(:PIXEL_TOP, { 3 => 10_000 }.freeze)
+      assert_equal kept, plays.sole.reload.odds
+    ensure
+      Game::DrawOdds.send(:remove_const, :PIXEL_TOP)
+      Game::DrawOdds.const_set(:PIXEL_TOP, original)
+    end
+  end
+
+  test "the event carries the pack token and the odds, and a miss carries none" do
+    answer(wrong_slugs.first, now: paris(8))
+    answer(@answer_card.id, now: paris(8, 5))
+
+    data = Rails.configuration.event_store.read.of_type(Game::DailyPixelAnswered).map(&:data)
+    assert_equal [ nil, capsules.sole.token ], data.map { it[:pack_token] }
+    assert_nil data.first[:odds]
+    assert_equal plays.sole.odds.transform_keys(&:to_s), data.last[:odds]
+  end
+
+  test "the progress tells a finished player the capsule's legendary odds" do
+    assert_nil game.capsule_legendary_odds
+    find_after(1, paris(8))
+
+    assert_equal odds_at(10_000 - (480 - 420) * 10_000 / 840 - 2_500).fetch(5), game.capsule_legendary_odds
+    assert game.capsule_granted?
+  end
+
+  test "an unopened capsule of an earlier season is redrawn at its stored odds, keeping its kind and availability" do
+    find_after(0, paris(6))
+    pack = capsules.sole
+    available_at = pack.available_at
+    plays.sole.update!(capsule_odds: { "5" => 10_000 })
+    season = seed_card_seasons(distinct_scores(150))
+    Catalog::PublishSeason.new.call(number: season.number, name_en: "Spring", name_fr: "Printemps").value!
+
+    Game::HealBank.new.call(player: @player).value!
+
+    pack.reload
+    assert_equal [ "pixel", season.id, available_at ], [ pack.kind, pack.season_id, pack.available_at ]
+    assert_equal [ 5 ] * 3, Catalog::CardSeasonTiers.call(pack.card_season_ids).values_at(*pack.card_season_ids)
+  end
+
+  test "the fortune counts the capsule at its odds when it is opened" do
+    find_after(0, paris(6))
+    plays.sole.update!(capsule_odds: { "5" => 10_000 })
+
+    Game::OpenPack.new.call(player: @player).value!
+    fortune = Game::Fortune.find_by!(player_id: @player.id, week_start: nil)
+
+    assert_equal 1, fortune.pixel_packs
+    assert_in_delta Game::LuckOdds.table({ 5 => 10_000 }, 3).points, fortune.expected_points, 1e-9
   end
 end

@@ -1,6 +1,11 @@
 module Game
   module DailyPixel
     class Answer < Operation
+      def initialize(random: SecureRandom)
+        super()
+        @random = random
+      end
+
       def call(player:, puzzle_token:, slug:, season_number:, now: Time.current)
         player = step require_player(player)
         puzzle = step todays_puzzle(puzzle_token, now)
@@ -8,6 +13,7 @@ module Game
         answer_id = step published_card_season(slug, season_number)
 
         transaction do
+          step lock_bank(player)
           play = step locked_play(player, puzzle)
           step playing(play)
           cards = card_ids(play.card_season_ids + [ answer_id, puzzle.card_season_id ])
@@ -51,10 +57,24 @@ module Game
         attempts = play.card_season_ids + [ answer_id ]
         found = cards[answer_id] == cards[puzzle.card_season_id]
         ended = found || attempts.size >= PixelPlay::ATTEMPTS
-        play.update!(card_season_ids: attempts, found_at: (now if found), finished_at: (now if ended))
-        step publish(DailyPixelAnswered.new(data: { player_id: play.player_id, puzzle_id: puzzle.id, attempts: attempts.size, found: }),
-          stream_name: stream_name(play.player_id))
+        capsule = step(grant_capsule(play, puzzle, now)) if found
+        play.update!(card_season_ids: attempts, found_at: (now if found), finished_at: (now if ended),
+          capsule_pack_id: capsule&.pack&.id, capsule_odds: capsule&.odds)
+        step publish(DailyPixelAnswered.new(data: { player_id: play.player_id, puzzle_id: puzzle.id, attempts: attempts.size, found:,
+          pack_token: capsule&.pack&.token, odds: capsule&.odds&.transform_keys(&:to_s) }), stream_name: stream_name(play.player_id))
         play
+      end
+
+      Capsule = Data.define(:pack, :odds)
+
+      def grant_capsule(play, puzzle, now)
+        pool = DrawPool.current
+        return Failure(:no_season) if pool.nil?
+
+        odds = PixelOdds.at(Clock.gauge(now, puzzle.puzzle_date, play.card_season_ids.size))
+        pack = Pack.create!(Pack.row(player_id: play.player_id, kind: :pixel, season_id: pool.season_id, available_at: now,
+          card_season_ids: Game::Draw.pack(odds:, size: Pack::PIXEL_SIZE, random: @random, pool:)))
+        Success(Capsule.new(pack:, odds:))
       end
     end
   end

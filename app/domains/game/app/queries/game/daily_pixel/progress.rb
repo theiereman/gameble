@@ -3,7 +3,8 @@ module Game
     module Progress
       Attempt = Data.define(:title, :hit)
       Reveal = Data.define(:title, :studio, :year, :rarity, :cover)
-      PixelGame = Data.define(:attempts, :state, :found_at, :reveal, :tried_card_ids) do
+      PixelGame = Data.define(:attempts, :state, :found_at, :reveal, :tried_card_ids, :capsule_legendary_odds) do
+        def capsule_granted? = !capsule_legendary_odds.nil?
         def finished? = state != :playing
         def left = PixelPlay::ATTEMPTS - attempts.size
         def slots = attempts + [ nil ] * left
@@ -21,8 +22,14 @@ module Game
         state = state_of(play)
 
         PixelGame.new(attempts:, state:, found_at: play&.found_at, reveal: (reveal_of(answer) if state != :playing),
-          tried_card_ids: tried.filter_map { views[it]&.card_id })
+          tried_card_ids: tried.filter_map { views[it]&.card_id }, capsule_legendary_odds: capsule_legendary_odds(play))
       end
+
+      def self.capsule_legendary_odds(play)
+        odds = play&.finished? && play.odds
+        odds ? odds.fetch(Catalog::Rarity::TIERS.key(:legendary), 0) : nil
+      end
+      private_class_method :capsule_legendary_odds
 
       def self.state_of(play)
         return :playing unless play&.finished?

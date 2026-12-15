@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_15_110001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_15_120002) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -530,6 +530,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_110001) do
     t.datetime "finished_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "capsule_pack_id"
+    t.jsonb "capsule_odds"
+    t.index ["capsule_pack_id"], name: "index_game_daily_pixel_plays_on_capsule_pack_id", unique: true, where: "(capsule_pack_id IS NOT NULL)"
     t.index ["player_id", "puzzle_id"], name: "index_game_daily_pixel_plays_on_player_id_and_puzzle_id", unique: true
     t.index ["puzzle_id"], name: "index_game_daily_pixel_plays_on_puzzle_id"
     t.check_constraint "cardinality(card_season_ids) <= 5", name: "game_daily_pixel_plays_attempts_check"
@@ -1658,6 +1661,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_110001) do
   add_foreign_key "game_daily_bonus_claims", "game_packs", column: "pack_id"
   add_foreign_key "game_daily_pixel_plays", "accounts_players", column: "player_id"
   add_foreign_key "game_daily_pixel_plays", "game_daily_pixels", column: "puzzle_id"
+  add_foreign_key "game_daily_pixel_plays", "game_packs", column: "capsule_pack_id"
   add_foreign_key "game_daily_pixels", "catalog_card_seasons", column: "card_season_id"
   add_foreign_key "game_daily_pixels", "catalog_seasons", column: "season_id"
   add_foreign_key "game_deck_cards", "catalog_card_seasons", column: "card_season_id"
