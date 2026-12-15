@@ -28,6 +28,7 @@ class PagesController < ApplicationController
     @brotherhood_members = Game::BrotherhoodWeek.call.dig(:figures, :active_members)
     @post = Game::OrgChart.post(current_player)
     @market_pulse = Game::Market::MarketPulse.call(locale: I18n.locale, limit: 3) if helpers.shell_balance
+    load_daily_pixel
   end
 
   def legal
@@ -54,6 +55,11 @@ class PagesController < ApplicationController
   end
 
   private
+    def load_daily_pixel
+      @daily_pixel_frame = Game::DailyPixel::Current.call
+      @daily_pixel_game = @daily_pixel_frame && Game::DailyPixel::Progress.call(player: current_player, puzzle_token: @daily_pixel_frame.token, locale: I18n.locale)
+    end
+
     def public_read?
       return false unless request.get? || request.head?
 

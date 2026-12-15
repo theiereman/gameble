@@ -4944,6 +4944,10 @@ fr:
       sharpens_from: "L'image s'éclaircit dès %{time}"
       sharper_at: "Plus nette à %{time}"
       time: "%{hour} h %{minute}"
+    hub:
+      play: "Jouer"
+      score_failed: "✕/%{total}"
+      score_found: "%{attempts}/%{total}"
     numbers:
       heading: "La communauté aujourd'hui"
       own: "Votre résultat"

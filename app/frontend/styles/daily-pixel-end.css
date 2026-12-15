@@ -111,3 +111,23 @@
 .daily-pixel__number--own .daily-pixel__number-bar::-moz-progress-bar {
   background: var(--color-lime);
 }
+
+.daily-pixel-panel__frame {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.daily-pixel-panel__state {
+  margin: 0;
+  color: var(--color-text-bright);
+  font: var(--font-body);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.daily-pixel-panel__state--coming {
+  color: var(--color-muted);
+  font-weight: 400;
+  text-transform: none;
+}

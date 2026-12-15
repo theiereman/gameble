@@ -1885,6 +1885,10 @@ en:
       sharpens_from: The image sharpens from %{time}
       sharper_at: Sharper at %{time}
       time: "%{hour}:%{minute}"
+    hub:
+      play: Play
+      score_failed: "✕/%{total}"
+      score_found: "%{attempts}/%{total}"
     numbers:
       heading: The community today
       own: Your result
