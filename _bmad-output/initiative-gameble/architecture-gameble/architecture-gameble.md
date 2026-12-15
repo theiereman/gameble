@@ -947,6 +947,7 @@ graph TD
 ### AD-65 — Seats are awarded once per season publication
 
 - **Binds:** CAP-22, CAP-23, CAP-13
+- **Amended 2026-12-15:** a member holds at most one seat. `Game::SeatAssignment` ranks each service's members of grade 3 or more, then assigns the seats: a member leading several races keeps the service where their stored percentile is best (tie: the larger lead over the runner-up, then `Services::KEYS` order), and each seat they leave goes to the next candidate of that race; a service left with no candidate stays vacant. `Game::AwardSeats` and `game:award_seats_first_run` both use it; the rule below says number one where the assignment now applies.
 - **Prevents:** a seat held on a rolling window that flickers; two awards for one publication; a dethroned member's grade lost.
 - **Rule:**
   - `game_service_seats` has one row per service and published season (unique), with the holder and the season number; the seat of a service is its latest row. A dethroned member keeps their grade rows, so returning to their grade is the absence of a row, not a write.
@@ -957,6 +958,7 @@ graph TD
 ### AD-66 — The star and the metrics read stored standings
 
 - **Binds:** CAP-22, CAP-8, CAP-11
+- **Amended 2026-12-15:** the seat race of `Game::OwnMetrics` reads the same `Game::SeatAssignment` over the current window, so the number one is the member who would really take the seat; the player's rank and the member behind follow from the assigned order.
 - **Prevents:** a percentile computed per request; a star shown where the profile is private; the owner's figures leaking.
 - **Rule:**
   - `Game::ServiceStar.for(player, viewer)`, on the reading role, returns each service's grade, post key, figure and percentile from `game_service_standings` and `game_service_grades`, and the seat; nothing when the viewer may not see the profile (CAP-8). The dialog is a GET with no write.

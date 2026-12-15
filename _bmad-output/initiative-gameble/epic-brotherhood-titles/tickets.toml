@@ -99,3 +99,14 @@ covers = []
 after = [1, 2, 3, 4, 5, 6, 7, 8]
 hitl = false
 risk = "low"
+
+[[entry]]
+id = 10
+type = "story"
+title = "One seat per member"
+description = "A member holds at most one Committee seat: one shared assignment over the seat race gives a member leading several races the service where their rank is best (tie: the larger lead, then the order of the services) and passes each seat they leave to the next candidate, used by the season award, the first-run task and the race on Mes indicateurs."
+verify = "Two leaders of two races end with one seat each and the second seat goes to the runner-up; a chain of three settles in one run; a service whose only candidate holds another seat stays vacant; the race panel matches the seating."
+covers = ["R10", "R12"]
+after = [7]
+hitl = false
+risk = "medium"

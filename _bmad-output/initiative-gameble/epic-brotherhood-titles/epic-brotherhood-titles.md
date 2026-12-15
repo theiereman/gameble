@@ -33,9 +33,9 @@ For the players: a title says what a member has done for the Brotherhood and for
 - R7 — Clicking a title opens the service star: the member's percentile per service as a five-branch radar rendered on the server, each service's post and raw figure, and any seat; it shows only where the viewer may see the profile. (CAP-22, CAP-8; brotherhood-titles.md, Where titles show; mock section 2)
 - R8 — A weekly snapshot stores each active member's percentile and figure per service and each threshold. (CAP-22; brotherhood-titles.md, Where titles show)
 - R9 — On their own profile the player alone sees Mes indicateurs: the career track, one gauge per condition of the next grade with the current and next thresholds and the threshold's 4-week rise, the nearest possible mutation, and a 12-week evolution of their position per service with promotions and feats marked. (CAP-22; mock section 5)
-- R10 — At each season publication, each service's number one over the season that ended, among members of grade 3 or more in that service, takes the service's seat and wears "Direction de …" until the next publication; a service with no candidate leaves its seat vacant; the dethroned holder returns to their grade with a private bell notice. (CAP-22; brotherhood-titles.md, Seats)
+- R10 — At each season publication, each service's number one over the season that ended, among members of grade 3 or more in that service, takes the service's seat, and one seat per member, and wears "Direction de …" until the next publication; a service with no candidate leaves its seat vacant; the dethroned holder returns to their grade with a private bell notice. (CAP-22; brotherhood-titles.md, Seats)
 - R11 — The season recap screen shows the Comité de direction of the new season, and the Direction publishes one feed entry naming it. (CAP-23, CAP-13; brotherhood-titles.md, Seats)
-- R12 — Mes indicateurs shows the season race for the seat in the member's service: the number one, the member and the member behind, with the gap. (CAP-22; mock section 5)
+- R12 — Mes indicateurs shows the season race for the seat in the member's service: the number one as the seating would assign it (and one per member), the member and the member behind, with the gap. (CAP-22; mock section 5)
 
 ## Done when
 

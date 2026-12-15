@@ -60,10 +60,10 @@ Earned once and kept. They are achievements (CAP-17, `achievements.md`).
 
 ## Seats
 
-- One seat per service, together the Comité de direction of five.
+- One seat per service, together the Comité de direction of five, and one seat per member: a member who leads several races takes the one where their rank is best, and the other seats go to the next member of those races (amended 2026-12-15).
 - At each season publication (about every three months), the seat goes to the service's number one over the season that ended, among members of grade 3 or more in that service. The seat title replaces the post.
 - The holder keeps it until the next publication. A dethroned holder returns to their grade and gets a private notice.
-- A seat with no candidate stays vacant, and the Direction says so.
+- A seat with no candidate stays vacant, and the Direction says so. A service whose only candidate holds another seat is vacant too.
 
 ## Staff titles
 
