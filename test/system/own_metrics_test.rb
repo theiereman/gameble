@@ -48,57 +48,42 @@ class OwnMetricsTest < ApplicationSystemTestCase
     eventually("the page should not scroll sideways") { !evaluate_script("document.documentElement.scrollWidth > window.innerWidth") }
   end
 
-  def race_in_bourse(owner_turnover:, rival_turnover:)
-    [ @owner, @rival ].each { give_grade!(it, "bourse", 3) }
-    wear_service!(@owner, "bourse")
-    settings = open_market!
-    { @owner => owner_turnover, @rival => rival_turnover }.each do |player, amount|
-      ledger_line!(player, "sale", available: amount, settings:, at: 1.hour.ago)
-    end
-  end
-
-  test "on a phone the cards stack in one column with their charts drawn, and nothing overflows the screen" do
+  test "on a phone the condition rows keep their gauge drawn, the tile stacks and nothing overflows the screen" do
     resize_to(*PHONE)
 
     visit me_path(locale: :fr)
 
-    assert_selector ".own-metrics__card", count: 3
-    eventually("the cards should stack in one column") { evaluate_script("getComputedStyle(document.querySelector('.own-metrics__cards')).gridTemplateColumns.split(' ').length") == 1 }
-    assert_box_larger_than ".own-metrics__gauge", width: 100, height: 20
-    assert_box_larger_than ".own-metrics__chart", width: 100, height: 50
+    assert_selector ".own-metrics__condition", count: 2
+    assert_box_larger_than ".own-metrics__gauge", width: 100, height: 2
+    assert_box_larger_than ".own-metrics .org-place__figures", width: 100, height: 20
     assert_no_overflow ".own-metrics"
   end
 
-  test "on a phone the race rows put the bar under the name and nothing overflows" do
-    resize_to(*PHONE)
-
-    visit me_path(locale: :fr)
-
-    assert_selector ".own-metrics__racer", count: 2
-    assert_box_larger_than ".own-metrics__racer--me .own-metrics__bar", width: 50, height: 2
-    eventually("the bar should sit under the name") do
-      evaluate_script("(() => { const row = document.querySelector('.own-metrics__racer'); return row.querySelector('.own-metrics__bar').getBoundingClientRect().top >= row.querySelector('.own-metrics__racer-name').getBoundingClientRect().bottom; })()")
-    end
-    assert_no_overflow ".own-metrics__race"
-  end
-
-  test "at 320 pixels a long turnover figure wraps under the name and neither overflows nor crushes it" do
-    race_in_bourse(owner_turnover: 987_654_321, rival_turnover: 1_234_567_890)
+  test "at 320 pixels the tile and the rows neither overflow nor cut the figures" do
     resize_to(*NARROW_PHONE)
 
     visit me_path(locale: :fr)
 
-    assert_selector ".own-metrics__racer-figure", text: "PiCoins", count: 2
-    eventually("each figure should sit inside its row and under the name") do
-      evaluate_script(<<~JS)
-        [...document.querySelectorAll('.own-metrics__racer')].every((row) => {
-          const box = row.getBoundingClientRect();
-          const figure = row.querySelector('.own-metrics__racer-figure').getBoundingClientRect();
-          const name = row.querySelector('.own-metrics__racer-name').getBoundingClientRect();
-          return figure.right <= box.right + 0.5 && figure.left >= box.left && figure.top >= name.bottom && name.width > 80;
-        })
-      JS
+    assert_selector ".own-metrics .org-place__value", count: 2
+    assert_no_overflow ".own-metrics"
+    assert_no_overflow ".own-metrics .org-place"
+  end
+
+  test "on a desktop the tile puts its two figures beside the post and the gauge is drawn on its row" do
+    visit me_path(locale: :fr)
+
+    assert_box_larger_than ".own-metrics__condition:first-child .own-metrics__gauge", width: 100, height: 2
+    eventually("the figures should sit to the right of the post") do
+      evaluate_script("document.querySelector('.own-metrics .org-place__figures').getBoundingClientRect().left >= document.querySelector('.own-metrics .org-place__post').getBoundingClientRect().right")
     end
-    assert_no_overflow ".own-metrics__race"
+  end
+
+  test "on another member's profile the public panel draws the tile and the track and no gauge" do
+    visit brother_path(locale: :fr, token: @rival.token)
+
+    assert_selector ".own-metrics .org-place__title"
+    assert_selector ".own-metrics__step", count: 6
+    assert_no_selector ".own-metrics__gauge"
+    assert_no_overflow ".own-metrics"
   end
 end

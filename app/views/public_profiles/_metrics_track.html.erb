@@ -1,0 +1,10 @@
+<%# locals: (metrics:) %>
+<ol class="own-metrics__track" aria-label="<%= t("own_metrics.career.title") %>">
+  <% metrics_steps(metrics).each do |step| %>
+    <li class="<%= class_names("own-metrics__step", "own-metrics__step--#{step.state}") %>">
+      <span class="own-metrics__gem" aria-hidden="true"></span>
+      <span class="own-metrics__step-label" aria-hidden="true"><%= step.label %></span>
+      <span class="visually-hidden"><%= step.spoken %></span>
+    </li>
+  <% end %>
+</ol>

@@ -2134,12 +2134,6 @@ fr:
         no_post: "Aucun poste pour l'instant. Montez en grade dans un service pour en obtenir un."
   own_metrics:
     career:
-      conditions:
-        zero: "Aucune condition sur %{total} remplie pour devenir %{post}."
-        one: "%{count} condition sur %{total} remplie pour devenir %{post}."
-        other: "%{count} conditions sur %{total} remplies pour devenir %{post}."
-      grade: "%{service}, grade %{grade} sur %{total}"
-      highest: "Vous avez atteint le plus haut grade de ce service."
       seat_label: "Siège"
       step:
         current: "Grade %{grade}, grade actuel"
@@ -2149,23 +2143,7 @@ fr:
         upcoming: "Grade %{grade}, à atteindre"
       title: "Carrière"
     days:
-      note: "Seuil fixe, un jour par bonus quotidien réclamé."
       title: "Jours de service"
-    evolution:
-      caption: "Position parmi les membres actifs, la meilleure en haut."
-      empty: "L'évolution apparaît après la première mise à jour hebdomadaire."
-      feat: "haut fait obtenu, %{name}"
-      legend:
-        feat: "Haut fait"
-        promotion: "Promotion"
-      promotion: "promotion, %{post}"
-      sentence: "Évolution de votre position par service\u202F: %{parts}."
-      sentence_part: "%{service}\u202F: top %{first}\u202F% puis top %{last}\u202F%"
-      title: "Évolution, %{weeks} dernières semaines"
-      week_of: "Semaine du %{date}"
-    feat:
-      earned: "Obtenu le %{date}."
-      pending: "Pas encore obtenu."
     figure:
       archives: "Sets complétés"
       bourse: "Chiffre d'affaires de la Bourse"
@@ -2174,32 +2152,49 @@ fr:
       strategy: "Duels disputés"
     fresh: "Mis à jour cette nuit"
     gauge_text: "%{value} sur %{target} requis"
-    mutation:
-      note: "Atteindre le grade %{grade} dans ce service vous y ferait muter."
-      progress: "%{figure} sur %{threshold} pour le grade %{grade}"
-      title: "Mutation possible"
     next:
-      title: "Prochain échelon"
-    race:
-      ahead: "%{name} a %{gap} d'avance sur vous."
-      alone: "Aucun autre membre n'est en course."
-      basis: "Chiffres de la saison, membres du grade 3 et plus dans ce service."
-      behind: "%{name} est à %{gap} derrière vous."
-      closing: "Clôture à la publication de la saison %{number}."
-      dormant: "Votre poste est suspendu pour inactivité\u202F: vous êtes hors course tant que vous ne récupérez pas votre bonus quotidien."
-      ineligible: "Le siège de ce service se dispute à partir du grade 3."
-      outside: "Vous n'êtes pas encore en course : rien n'est compté pour vous dans ce service cette saison."
-      rank: "Rang %{rank}"
-      tied_ahead: "À égalité avec %{name}, qui passe devant au plus ancien dernier relevé."
-      tied_behind: "À égalité avec %{name}, mais vous passez devant au plus ancien dernier relevé."
-      title: "Course au Comité, %{service}"
-      vacant: "Personne n'est encore en course : le siège est à prendre."
-      you: "Vous"
-    rise_html: '<span aria-hidden="true">▲</span> %{rise} en %{weeks} semaines'
+      title: "Vers %{post}"
+    post:
+      grade: "%{service} · grade %{grade} sur %{total}"
+      own: "Mon poste"
+      public: "Son poste"
+      race:
+        archives: "course au siège des Archives"
+        bourse: "course au siège de la Bourse"
+        exchanges: "course au siège des Échanges"
+        exploration: "course au siège de l'Exploration"
+        strategy: "course au siège de la Stratégie"
+      race_none: "course au siège"
+      season_figure: "cette saison"
+    public_title: "Indicateurs"
     status:
-      met: "Condition remplie"
-      missing: "En cours, il en manque %{missing}"
-    threshold: "Seuil du grade %{grade}\u202F: %{value}"
+      met: "Remplie"
+      missing:
+        archives:
+          zero: "Encore %{number} set"
+          one: "Encore %{number} set"
+          other: "Encore %{number} sets"
+        bourse:
+          zero: "Encore %{number} PiCoin"
+          one: "Encore %{number} PiCoin"
+          other: "Encore %{number} PiCoins"
+        days:
+          zero: "Encore %{number} jour"
+          one: "Encore %{number} jour"
+          other: "Encore %{number} jours"
+        exchanges:
+          zero: "Encore %{number} échange"
+          one: "Encore %{number} échange"
+          other: "Encore %{number} échanges"
+        exploration:
+          zero: "Encore %{number} découverte"
+          one: "Encore %{number} découverte"
+          other: "Encore %{number} découvertes"
+        feat: "Pas encore obtenu"
+        strategy:
+          zero: "Encore %{number} duel"
+          one: "Encore %{number} duel"
+          other: "Encore %{number} duels"
     title: "Mes indicateurs"
     unmeasured: "Pas encore mesuré\u202F: réclamez votre bonus quotidien, vos indicateurs apparaissent après la mise à jour de la nuit."
   own_profiles:

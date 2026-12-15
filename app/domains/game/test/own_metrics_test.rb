@@ -33,11 +33,18 @@ class Game::OwnMetricsTest < ActiveSupport::TestCase
 
   def metrics = Game::OwnMetrics.for(@member, now: NOW)
 
+  def evolution_chart = Game::OwnMetrics::Evolution.for(@member, now: NOW)
+
+  def mutation_toward(service, grade)
+    rows = Game::ServiceStar.for(@member, @member).rows
+    Game::OwnMetrics::Mutation.nearest(rows, rows.find { it.service == service }, grade)
+  end
+
   test "a member with no standing is not measured" do
     assert_nil metrics
   end
 
-  test "a graded owner reads the focus service, the next grade's two conditions, a mutation and the evolution" do
+  test "a graded owner reads the focus service, the next grade's two conditions and the season figure" do
     wear_post(@member, service: "archives", grade: 3)
     claim_bonus_days(@member, 19, last: Game::DailyBonusClaim.day_of(Time.current) - 1)
     stand("archives" => [ 160, 80 ], "bourse" => [ 150, 40 ], "exploration" => [ 100, 60 ])
@@ -51,11 +58,8 @@ class Game::OwnMetricsTest < ActiveSupport::TestCase
     assert_equal [ 160, 300, 400, nil, false, 240 ], [ figure.figure, figure.current_threshold, figure.next_threshold, figure.rise, figure.met?, figure.missing ]
     assert_equal [ 20, 30, 90, false, 70 ], [ days.days, days.current_floor, days.floor, days.met?, days.missing ]
     assert_equal 0, result.conditions_met
-    assert_equal Game::OwnMetrics::Mutation.new("bourse", 4, 150, 400), result.mutation
-    assert_equal [ THIS_WEEK - 21, THIS_WEEK - 14, THIS_WEEK - 7 ], result.evolution.weeks
-    assert_equal [ 73, 72, 71 ], result.evolution.series["archives"]
-    assert_equal [ 30, 30, 30 ], result.evolution.series["bourse"]
-    assert_equal [ nil, nil, nil ], result.evolution.series["strategy"]
+    assert_equal 0, result.season_figure
+    assert_nil result.rank
   end
 
   test "the focus is the worn service, else the best position, the first service in order on a tie" do
@@ -104,7 +108,7 @@ class Game::OwnMetricsTest < ActiveSupport::TestCase
     assert_not metrics.dormant
   end
 
-  test "a member with no grade has conditions for grade 2 and no mutation" do
+  test "a member with no grade has conditions for grade 2" do
     claim_bonus_days(@member, 14)
     stand("exploration" => [ 90, 70 ], "archives" => [ 4, 10 ])
 
@@ -116,7 +120,6 @@ class Game::OwnMetricsTest < ActiveSupport::TestCase
     assert_equal [ 90, 200, 14, nil, 14 ], [ figure.figure, figure.next_threshold, days.days, days.current_floor, days.floor ]
     assert days.met?
     assert_equal 1, result.conditions_met
-    assert_nil result.mutation
   end
 
   test "the threshold's rise is its value in the latest snapshot minus four weeks before" do
@@ -139,7 +142,7 @@ class Game::OwnMetricsTest < ActiveSupport::TestCase
     assert_nil metrics.conditions.first.rise
   end
 
-  test "grade 5 has no next conditions and no mutation" do
+  test "grade 5 has no next conditions" do
     wear_post(@member, service: "archives", grade: 5)
     stand("archives" => [ 900, 99 ], "bourse" => [ 50, 10 ])
 
@@ -148,7 +151,6 @@ class Game::OwnMetricsTest < ActiveSupport::TestCase
     assert result.highest?
     assert_nil result.next_grade
     assert_empty result.conditions
-    assert_nil result.mutation
   end
 
   test "the next grade 5 adds the service's top feat, earned or not" do
@@ -177,7 +179,7 @@ class Game::OwnMetricsTest < ActiveSupport::TestCase
     Game::ServiceGrade.create!(player_id: @member.id, service: "bourse", grade: 3)
     stand("archives" => [ 100, 80 ], "bourse" => [ 400, 90 ], "exchanges" => [ 250, 50 ], "exploration" => [ 250, 50 ], "strategy" => [ 10, 5 ])
 
-    assert_equal Game::OwnMetrics::Mutation.new("exchanges", 3, 250, 300), metrics.mutation
+    assert_equal Game::OwnMetrics::Mutation.new("exchanges", 3, 250, 300), mutation_toward("archives", 3)
   end
 
   test "the evolution reads the latest twelve snapshot weeks, ascending, with nil where the member has no row" do
@@ -186,7 +188,7 @@ class Game::OwnMetricsTest < ActiveSupport::TestCase
     14.times { |back| snapshot(THIS_WEEK - 7 * back, "archives" => 40 + back) unless back == 3 }
     Game::ServiceSnapshot.insert_all!([ { player_id: accounts_players(:moderator).id, week_start: THIS_WEEK - 21, service: "archives", figure: 1, percentile: 1 } ])
 
-    evolution = metrics.evolution
+    evolution = evolution_chart
 
     assert_equal (0..11).map { THIS_WEEK - 7 * (11 - it) }, evolution.weeks
     assert_equal (0..11).map { |index| 11 - index == 3 ? nil : 40 + 11 - index }, evolution.series["archives"]
@@ -205,7 +207,7 @@ class Game::OwnMetricsTest < ActiveSupport::TestCase
     Game::AchievementUnlock.record(@member.id, "boosters_5000", Time.utc(2026, 12, 4, 9))
     Game::AchievementUnlock.record(@member.id, "friends_25", Time.utc(2026, 11, 2, 9))
 
-    marks = metrics.evolution.marks
+    marks = evolution_chart.marks
 
     assert_equal [ [ :promotion, THIS_WEEK - 14, "archives", 2 ], [ :promotion, THIS_WEEK - 7, "archives", 3 ], [ :feat, THIS_WEEK - 7, "archives", nil ] ],
       marks.map { [ it.kind, it.week_start, it.service, it.grade ] }
@@ -216,7 +218,7 @@ class Game::OwnMetricsTest < ActiveSupport::TestCase
     stand("archives" => [ 160, 80 ])
     Game::PromotionNotice.create!(player_id: @member.id, service: "archives", grade: 3, created_at: Time.utc(2026, 12, 3, 9), updated_at: NOW)
 
-    evolution = metrics.evolution
+    evolution = evolution_chart
 
     assert_empty evolution.weeks
     assert_empty evolution.marks
@@ -253,6 +255,7 @@ class Game::OwnMetricsTest < ActiveSupport::TestCase
 
     assert_equal [ "archives", 2, :running, 2, 1 ], [ race.service, race.closing_season, race.state, race.ahead_gap, race.behind_gap ]
     assert_equal [ [ 1, leader.id, 5, false ], [ 2, @member.id, 3, true ], [ 3, behind.id, 2, false ] ], shown(race)
+    assert_equal [ 2, 3 ], [ metrics.rank, metrics.season_figure ]
   end
 
   test "the number one has no ahead gap and sees the member behind" do
@@ -362,6 +365,12 @@ class Game::OwnMetricsTest < ActiveSupport::TestCase
     stand("archives" => [ 4, 50 ])
 
     assert_equal [ :dormant, [] ], [ metrics.race.state, metrics.race.entries ]
+  end
+
+  test "a member outside the race has no rank" do
+    rival(:moderator, sets: 5)
+
+    assert_nil race_of(sets: 0).rank
   end
 
   test "a member with nothing counted this season is outside and sees only the number one" do

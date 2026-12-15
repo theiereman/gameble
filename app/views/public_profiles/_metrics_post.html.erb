@@ -1,0 +1,23 @@
+<%# locals: (metrics:, owner:, heading:) %>
+<%= link_to metrics_place_path(metrics), class: "org-place" do %>
+  <div class="org-place__post">
+    <%= player_avatar(owner, class_name: "org-place__avatar") %>
+    <div>
+      <h3 class="org-place__kicker kicker"><%= heading %><%= chevron_icon(class: "org-place__arrow") %></h3>
+      <p class="org-place__title"><%= metrics_post(metrics) %></p>
+      <% if metrics.service %>
+        <p class="org-place__service"><%= t("own_metrics.post.grade", service: t("service_stars.service_of.#{metrics.service}"), grade: metrics.grade, total: Game::Services::GRADES.last.grade) %></p>
+      <% end %>
+    </div>
+  </div>
+  <dl class="org-place__figures">
+    <div class="org-place__figure">
+      <dt class="org-place__label"><%= metrics.service ? t("grand_inventories.org_chart.units.#{metrics.service}", count: metrics.season_figure) : t("own_metrics.post.season_figure") %></dt>
+      <dd class="org-place__value"><%= number_with_delimiter(metrics.season_figure) %></dd>
+    </div>
+    <div class="org-place__figure">
+      <dt class="org-place__label"><%= metrics.service ? t("own_metrics.post.race.#{metrics.service}") : t("own_metrics.post.race_none") %></dt>
+      <dd class="org-place__value"><%= metrics_rank(metrics) %></dd>
+    </div>
+  </dl>
+<% end %>

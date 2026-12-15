@@ -7,18 +7,36 @@ module Game
         def met? = figure >= next_threshold
 
         def missing = [ next_threshold - figure, 0 ].max
+
+        def value = figure
+
+        def target = next_threshold
+
+        def unit = service
       end
 
       Days = Data.define(:days, :current_floor, :floor) do
         def met? = days >= floor
 
         def missing = [ floor - days, 0 ].max
+
+        def value = days
+
+        def target = floor
+
+        def unit = "days"
       end
 
       Feat = Data.define(:achievement, :earned_on) do
         def met? = !earned_on.nil?
 
         def missing = met? ? 0 : 1
+
+        def value = missing.zero? ? 1 : 0
+
+        def target = 1
+
+        def unit = "feat"
       end
 
       def self.for(player, focus, next_grade, now:)

@@ -5334,11 +5334,6 @@ en:
       updated: 'Last updated: 7 December 2026'
   own_metrics:
     career:
-      conditions:
-        one: "%{count} of %{total} condition met to become %{post}."
-        other: "%{count} of %{total} conditions met to become %{post}."
-      grade: "%{service}, grade %{grade} of %{total}"
-      highest: You hold the highest grade of this service.
       seat_label: Seat
       step:
         current: "Grade %{grade}, current grade"
@@ -5348,23 +5343,7 @@ en:
         upcoming: "Grade %{grade}, still to reach"
       title: Career
     days:
-      note: Fixed threshold, one day per daily bonus claimed.
       title: Days of service
-    evolution:
-      caption: Position among active members, the best at the top.
-      empty: The evolution appears after the first weekly update.
-      feat: "top feat earned, %{name}"
-      legend:
-        feat: Top feat
-        promotion: Promotion
-      promotion: "promotion, %{post}"
-      sentence: "Evolution of your position by service: %{parts}."
-      sentence_part: "%{service}: top %{first}% then top %{last}%"
-      title: Evolution, last %{weeks} weeks
-      week_of: Week of %{date}
-    feat:
-      earned: Earned on %{date}.
-      pending: Not earned yet.
     figure:
       archives: Sets completed
       bourse: Exchange turnover
@@ -5373,32 +5352,43 @@ en:
       strategy: Duels played
     fresh: Updated overnight
     gauge_text: "%{value} of %{target} required"
-    mutation:
-      note: Reaching grade %{grade} in this service would move you there.
-      progress: "%{figure} of %{threshold} for grade %{grade}"
-      title: Possible mutation
     next:
-      title: Next grade
-    race:
-      ahead: "%{name} is %{gap} ahead of you."
-      alone: You are alone in the race.
-      basis: Season figures, members of grade 3 or more in this service.
-      behind: "%{name} is %{gap} behind you."
-      closing: Closes when season %{number} is published.
-      dormant: "Your post is suspended for inactivity, so you are out of the race until you claim your daily bonus again."
-      ineligible: The seat of this service is contested from grade 3.
-      outside: "You are not in the race yet: nothing counted for you in this service this season."
-      rank: Rank %{rank}
-      tied_ahead: "Level with %{name}, who is ahead on the older last count."
-      tied_behind: "Level with %{name}, but you are ahead on the older last count."
-      title: Race for the Executive Committee, %{service}
-      vacant: "Nobody is in the race yet: the seat is up for grabs."
-      you: You
-    rise_html: '<span aria-hidden="true">▲</span> %{rise} in %{weeks} weeks'
+      title: Towards %{post}
+    post:
+      grade: "%{service} · grade %{grade} of %{total}"
+      own: My post
+      public: Their post
+      race:
+        archives: Archives seat race
+        bourse: Exchange seat race
+        exchanges: Trades seat race
+        exploration: Exploration seat race
+        strategy: Strategy seat race
+      race_none: seat race
+      season_figure: this season
+    public_title: Indicators
     status:
-      met: Condition met
-      missing: "In progress, %{missing} to go"
-    threshold: "Grade %{grade} threshold: %{value}"
+      met: Met
+      missing:
+        archives:
+          one: "%{number} set to go"
+          other: "%{number} sets to go"
+        bourse:
+          one: "%{number} PiCoin to go"
+          other: "%{number} PiCoins to go"
+        days:
+          one: "%{number} day to go"
+          other: "%{number} days to go"
+        exchanges:
+          one: "%{number} trade to go"
+          other: "%{number} trades to go"
+        exploration:
+          one: "%{number} discovery to go"
+          other: "%{number} discoveries to go"
+        feat: Not earned yet
+        strategy:
+          one: "%{number} duel to go"
+          other: "%{number} duels to go"
     title: My indicators
     unmeasured: "Not measured yet: claim your daily bonus and your indicators appear after the overnight update."
   own_profiles:

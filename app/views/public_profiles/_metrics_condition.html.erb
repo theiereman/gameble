@@ -1,0 +1,8 @@
+<%# locals: (condition:) %>
+<% name = metrics_condition_name(condition) %>
+<%= tag.li class: class_names("own-metrics__condition", "own-metrics__condition--met": condition.met?) do %>
+  <span class="own-metrics__condition-name"><%= name %></span>
+  <%= render "public_profiles/metrics_gauge", label: name, value: condition.value, target: condition.target %>
+  <span class="own-metrics__condition-figure"><%= number_with_delimiter(condition.value) %>/<%= number_with_delimiter(condition.target) %></span>
+  <span class="own-metrics__status"><%= metrics_status(condition) %></span>
+<% end %>

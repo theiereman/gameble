@@ -1,6 +1,8 @@
 module Game
   module OwnMetrics
     Race = Data.define(:service, :closing_season, :state, :entries, :ahead_gap, :behind_gap) do
+      def rank = entries.find(&:me)&.rank
+
       def self.for(player, focus, now:, dormant:)
         closing = (Catalog::SeasonFacts.call.published.maximum(:number) || 0) + 1
         return new(focus.service, closing, :ineligible, [], nil, nil) if (focus.grade || 0) < Services::SEATED_GRADE

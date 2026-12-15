@@ -1,24 +1,28 @@
-<%# locals: (metrics:) %>
+<%# locals: (metrics:, owner:) %>
 <%= render PanelComponent.new(tag: :section, class: "own-metrics", aria: { labelledby: "own-metrics-heading" }) do %>
   <header class="own-metrics__head">
     <h2 class="own-metrics__kicker" id="own-metrics-heading"><%= t("own_metrics.title") %></h2>
     <span class="own-metrics__fresh"><%= t("own_metrics.fresh") %></span>
   </header>
   <% if metrics %>
-    <%= render "public_profiles/metrics_career", metrics: %>
+    <%= render "public_profiles/metrics_post", metrics:, owner:, heading: t("own_metrics.post.own") %>
+    <%= render "public_profiles/metrics_track", metrics: %>
+    <% if metrics.dormant %>
+      <p class="own-metrics__note"><%= t("personalizations.show.profile_title.dormant_post") %></p>
+    <% end %>
     <% unless metrics.highest? %>
       <section class="own-metrics__next" aria-labelledby="own-metrics-next-heading">
-        <h3 class="own-metrics__kicker" id="own-metrics-next-heading"><%= t("own_metrics.next.title") %></h3>
-        <div class="own-metrics__cards">
+        <header class="own-metrics__head">
+          <h3 class="own-metrics__kicker" id="own-metrics-next-heading"><%= t("own_metrics.next.title", post: metrics_next_post(metrics)) %></h3>
+          <span class="own-metrics__count"><%= metrics.conditions_met %> / <%= metrics.conditions.size %></span>
+        </header>
+        <ul class="own-metrics__conditions">
           <% metrics.conditions.each do |condition| %>
-            <%= render metrics_condition_partial(condition), condition:, metrics: %>
+            <%= render "public_profiles/metrics_condition", condition: %>
           <% end %>
-          <%= render "public_profiles/metrics_mutation", mutation: metrics.mutation if metrics.mutation %>
-        </div>
+        </ul>
       </section>
     <% end %>
-    <%= render "public_profiles/metrics_race", race: metrics.race %>
-    <%= render "public_profiles/metrics_evolution", chart: metrics.evolution, focus: metrics.service %>
   <% else %>
     <%= render EmptyStateComponent.new(line: t("own_metrics.unmeasured")) %>
   <% end %>

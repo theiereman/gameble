@@ -1,0 +1,9 @@
+<%# locals: (metrics:, owner:) %>
+<%= render PanelComponent.new(tag: :section, class: "own-metrics", aria: { labelledby: "public-metrics-heading" }) do %>
+  <header class="own-metrics__head">
+    <h2 class="own-metrics__kicker" id="public-metrics-heading"><%= t("own_metrics.public_title") %></h2>
+    <span class="own-metrics__fresh"><%= t("own_metrics.fresh") %></span>
+  </header>
+  <%= render "public_profiles/metrics_post", metrics:, owner:, heading: t("own_metrics.post.public") %>
+  <%= render "public_profiles/metrics_track", metrics: %>
+<% end %>

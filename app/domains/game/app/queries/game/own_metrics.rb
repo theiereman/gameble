@@ -1,7 +1,9 @@
 module Game
   module OwnMetrics
-    Metrics = Data.define(:service, :grade, :seat_held, :next_grade, :conditions, :mutation, :race, :evolution, :dormant) do
+    Metrics = Data.define(:service, :grade, :seat_held, :season_figure, :next_grade, :conditions, :race, :dormant) do
       def highest? = next_grade.nil?
+
+      def rank = race.rank
 
       def conditions_met = conditions.count(&:met?)
     end
@@ -13,11 +15,9 @@ module Game
       focus = focus_row(star)
       grade = focus.grade || 1
       next_grade = grade + 1 if grade < Services::GRADES.last.grade
-      Metrics.new(service: focus.service, grade:, seat_held: !focus.seat_season.nil?, next_grade:, dormant: star.suspended,
+      Metrics.new(service: focus.service, grade:, seat_held: !focus.seat_season.nil?, season_figure: Post.season_figure(player, focus.service, now:), next_grade:,
         conditions: next_grade ? Conditions.for(player, focus, next_grade, now:) : [],
-        mutation: (Mutation.nearest(star.rows, focus, next_grade) if next_grade && focus.grade),
-        race: Race.for(player, focus, now:, dormant: star.suspended),
-        evolution: Evolution.for(player, now:))
+        race: Race.for(player, focus, now:, dormant: star.suspended), dormant: star.suspended)
     end
 
     def self.focus_row(star)
