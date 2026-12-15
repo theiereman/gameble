@@ -1,5 +1,6 @@
 <%# locals: (frame:, game:, now:) %>
 <%= turbo_frame_tag "daily-pixel-board", class: "daily-pixel__board", data: { daily_pixel_target: "board" } do %>
+  <%= render "daily_pixels/watch", puzzle: frame.token, finished: false %>
   <div class="daily-pixel__left">
     <div class="daily-pixel__picture">
       <%= image_tag daily_pixel_image_path(puzzle_token: frame.token, token: frame.step_token, locale: nil), class: "daily-pixel__image",

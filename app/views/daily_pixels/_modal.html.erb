@@ -1,7 +1,7 @@
 <dialog id="daily-pixel-modal" class="modal modal--wide daily-pixel-modal" aria-label="<%= t("daily_pixels.show.title") %>" data-turbo-permanent
   data-controller="dialog" data-action="click->dialog#closeOnScrim">
   <%= render PanelComponent.new(brackets: true, class: "modal__panel daily-pixel daily-pixel--modal", data: daily_pixel_root_data) do %>
-    <%= turbo_frame_tag "daily-pixel", src: daily_pixel_path, loading: :lazy do %>
+    <%= turbo_frame_tag "daily-pixel", src: daily_pixel_path, loading: :lazy, data: { daily_pixel_target: "screen" } do %>
       <p class="daily-pixel__loading" role="status"><%= t("daily_pixels.show.loading") %></p>
     <% end %>
   <% end %>

@@ -374,12 +374,6 @@
 
 ## Deferred from: final review of epic-daily-pixel (2026-12-15)
 
-- source_plan: `_bmad-output/initiative-gameble/epic-daily-pixel/story-the-puzzle-screen-modal-on-desktop-screen-on-phone-plan.md`
-  summary: The open puzzle screen refreshes only its board frame each minute, so at the UTC reset it keeps yesterday's attempts and reveal until a reload, and a game finished in another tab leaves the board playable until an answer is refused.
-  evidence: `daily_pixel_controller.ts` reloads `daily-pixel-board` and `keepBoard` swallows `frame-missing`; no timer runs once the board frame is gone. Refresh the whole `daily-pixel` frame (or reload it when the puzzle token or the finished state changes).
-- source_plan: `_bmad-output/initiative-gameble/epic-daily-pixel/story-the-hub-panel-in-three-states-plan.md`
-  summary: The hub panel is rendered once and keeps its old state after the player answers in the modal, until the next navigation.
-  evidence: `daily_pixels/_entry.html.erb` is not in a frame; reload it in a turbo-frame when the dialog closes.
 - source_plan: `_bmad-output/initiative-gameble/epic-daily-pixel/story-today-s-puzzle-is-drawn-and-its-cover-served-pixelated-plan.md`
   summary: `DailyPixelJob` re-enqueues the render every 10 minutes while one is queued or running, so duplicates download and render the cover again; and every hub load, search and answer checks nine stored step files through `Catalog::PixelStepTokens`.
   evidence: no uniqueness on `DailyPixelStepsJob`; `Pending` and `Current` both call `service.exist?` nine times. Add a concurrency limit keyed on the card-season and check the files only in `Pending`.

@@ -19,7 +19,7 @@ class DailyPixelAnswersControllerTest < ActionDispatch::IntegrationTest
   setup do
     @player = accounts_players(:player)
     game_in_season!(season_id: catalog_seasons(:one).id, slug: "extra-game", title: "Extra Game", french_title: "Jeu en plus")
-    @puzzle = Game::DailyPixel::Draw.new.call(date: NOW.to_date).value!
+    @puzzle = Game::DailyPixel::Draw.new(random: Random.new(1)).call(date: NOW.to_date).value!
     store_pixel_steps!(@puzzle.card_season_id)
     @card = Catalog::CardViews.call([ @puzzle.card_season_id ], locale: "en").fetch(@puzzle.card_season_id)
     sign_in(@player)
@@ -212,6 +212,12 @@ class DailyPixelAnswersControllerTest < ActionDispatch::IntegrationTest
     travel_to(NOW) { pick(second) }
     page
     assert_html_fixture "daily_pixel_screen_two_misses", "section.daily-pixel"
+  end
+
+  test "the finished screen the browser tests are mounted on" do
+    travel_to(NOW) { pick(@card.id, season: @card.season_number) }
+    page
+    assert_html_fixture "daily_pixel_screen_finished", "section.daily-pixel"
   end
 
   test "the board alone is a frame of its own, refreshed by the same address" do

@@ -5,7 +5,9 @@ export const VIBRATION_MS = 80
 const REFRESH_PERIOD_MS = 60_000
 const REFRESH_LAG_MS = 250
 
-export type Snapshot = { attempts: number; misses: number; finished: boolean }
+export type Snapshot = { attempts: number; misses: number; finished: boolean; puzzle: string }
+
+export type Watch = { puzzle: string; finished: boolean }
 
 export type Tone = "miss" | "clock"
 
@@ -53,6 +55,10 @@ export function figureShown(
 
 export function untilNextRefresh(nowMs: number): number {
   return REFRESH_PERIOD_MS - (nowMs % REFRESH_PERIOD_MS) + REFRESH_LAG_MS
+}
+
+export function screenStale(snapshot: Snapshot | null, watch: Watch): boolean {
+  return (snapshot?.puzzle ?? "") !== watch.puzzle || (snapshot?.finished ?? false) !== watch.finished
 }
 
 export function rollFrames(): Keyframe[] {

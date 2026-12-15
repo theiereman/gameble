@@ -199,12 +199,15 @@
 
 </section>
 
-    <section class="daily-pixel-panel" aria-labelledby="daily-pixel-panel-title">
+    <turbo-frame data-controller="daily-pixel-panel" data-action="turbo:frame-load-&gt;daily-pixel-panel#restoreFocus" data-daily-pixel-panel-url-value="/en/daily-pixel/panel" data-daily-pixel-panel-dialog-value="daily-pixel-modal" id="daily-pixel-panel">
+  <section class="daily-pixel-panel" aria-labelledby="daily-pixel-panel-title">
   <div class="panel panel--compact daily-pixel-panel__frame hub-linked">
       <h2 id="daily-pixel-panel-title" class="hub-section-title">Daily Pixel</h2>
       <p class="daily-pixel-panel__state daily-pixel-panel__state--coming">Today's puzzle is on its way.</p>
 </div>
 </section>
+
+</turbo-frame>
 
     
     <section class="fortune-panel" aria-labelledby="fortune-panel-title">

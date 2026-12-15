@@ -74,6 +74,7 @@ Rails.application.routes.draw do
     get "charts/:kind/:version" => "chart_fragments#show", as: :chart_fragment, constraints: { kind: /reactor|rarity_prices|edition_sales/, version: /[\w-]+/ }
     # The daily puzzle: the page holds the current step's image by token and nothing that names the game.
     get "daily-pixel" => "daily_pixels#show", as: :daily_pixel
+    get "daily-pixel/panel" => "daily_pixel_panels#show", as: :daily_pixel_panel
     get "daily-pixel/search" => "daily_pixel_searches#show", as: :daily_pixel_search
     post "daily-pixel/answers" => "daily_pixel_answers#create", as: :daily_pixel_answers
     # The visitor's motion switch, written into the motion cookie.

@@ -1,0 +1,129 @@
+<section class="daily-pixel daily-pixel--page page page--regular" aria-labelledby="daily-pixel-heading" data-controller="daily-pixel" data-daily-pixel-url-value="/en/daily-pixel" data-daily-pixel-daily-pixel-figure-outlet=".daily-pixel__figure" data-action="daily-pixel-snapshot:shown-&gt;daily-pixel#snapshotShown turbo:frame-missing-&gt;daily-pixel#boardMissing turbo:frame-load-&gt;daily-pixel#boardLoaded visibilitychange@document-&gt;daily-pixel#resume">
+  <h1 id="daily-pixel-heading" class="visually-hidden">Daily Pixel</h1>
+  <turbo-frame data-daily-pixel-target="screen" id="daily-pixel">
+      <span hidden="" data-controller="daily-pixel-snapshot" data-daily-pixel-snapshot-attempts-value="1" data-daily-pixel-snapshot-misses-value="0" data-daily-pixel-snapshot-finished-value="true" data-daily-pixel-snapshot-puzzle-value="TOKEN"></span>
+  <turbo-frame class="daily-pixel__board" data-daily-pixel-target="board" id="daily-pixel-board">
+  <span hidden="" data-puzzle="TOKEN" data-finished="true"></span>
+
+</turbo-frame>
+  <header class="daily-pixel__head">
+    <p class="daily-pixel__kicker kicker">Daily Pixel · 12/15/2026</p>
+    <p class="daily-pixel__count">Attempt 1/5</p>
+    <button type="button" class="modal__close daily-pixel__close" aria-label="Close" data-action="dialog#close">
+  <svg class="pixel-icon modal__close-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 7" width="14" height="14" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM5 1h1v1h-1zM2 2h1v1h-1zM4 2h1v1h-1zM3 3h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM1 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM6 6h1v1h-1z"></path></svg>
+</button>
+
+  </header>
+  <div class="daily-pixel__layout">
+      <div class="daily-pixel__picture daily-pixel__picture--cover">
+  <img class="daily-pixel__cover" alt="Cover of Portal" src="https://images.example.test/400.jpg">
+  <p class="daily-pixel__revealed">Cover revealed</p>
+</div>
+<div class="daily-pixel__side daily-pixel__end">
+  <p class="daily-pixel__result daily-pixel__result--found">Found!</p>
+  <p class="daily-pixel__score">
+    1/5 · 10:00
+  </p>
+  <p class="daily-pixel__title">Portal</p>
+  <p class="daily-pixel__studio">Valve, 2007
+    <span class="daily-pixel__game-rarity" data-rarity="epic">Epic</span></p>
+    <div class="daily-pixel__capsule">
+      <span class="daily-pixel__emblem" aria-hidden="true"></span>
+      <div class="daily-pixel__capsule-text">
+        <p class="daily-pixel__capsule-name">Pixel capsule · 3 cards</p>
+        <p class="daily-pixel__capsule-odds">Drawn at the odds of your answer: 2.37% Legendary per card.</p>
+      </div>
+      <a class="button button--secondary button--small" data-turbo-frame="_top" href="/en/booster?reserve=special">Open the capsule</a>
+
+    </div>
+  <section class="daily-pixel__attempts" aria-labelledby="daily-pixel-attempts-heading">
+  <h2 id="daily-pixel-attempts-heading" class="visually-hidden">Attempts</h2>
+  <ol class="daily-pixel__attempt-list">
+        <li class="daily-pixel__attempt daily-pixel__attempt--hit" aria-label="Correct: Portal">
+          <span class="daily-pixel__square" aria-hidden="true"></span>
+          <span class="daily-pixel__mark" aria-hidden="true">✓</span>
+          <span class="daily-pixel__attempt-title">Portal</span>
+        </li>
+        <li class="daily-pixel__attempt daily-pixel__attempt--open" aria-label="Attempt 2, not played yet">
+          <span class="daily-pixel__square" aria-hidden="true"></span>
+          <span class="daily-pixel__mark" aria-hidden="true">—</span>
+        </li>
+        <li class="daily-pixel__attempt daily-pixel__attempt--open" aria-label="Attempt 3, not played yet">
+          <span class="daily-pixel__square" aria-hidden="true"></span>
+          <span class="daily-pixel__mark" aria-hidden="true">—</span>
+        </li>
+        <li class="daily-pixel__attempt daily-pixel__attempt--open" aria-label="Attempt 4, not played yet">
+          <span class="daily-pixel__square" aria-hidden="true"></span>
+          <span class="daily-pixel__mark" aria-hidden="true">—</span>
+        </li>
+        <li class="daily-pixel__attempt daily-pixel__attempt--open" aria-label="Attempt 5, not played yet">
+          <span class="daily-pixel__square" aria-hidden="true"></span>
+          <span class="daily-pixel__mark" aria-hidden="true">—</span>
+        </li>
+  </ol>
+</section>
+
+  <section class="daily-pixel__share" aria-labelledby="daily-pixel-share-title" data-controller="share" data-share-copied-value="Result copied" data-share-manual-value="Select the text and copy it.">
+  <h2 id="daily-pixel-share-title" class="daily-pixel__label kicker">Share</h2>
+  <div class="daily-pixel__squares" aria-hidden="true">
+    <span class="daily-pixel__square daily-pixel__square--hit"></span>
+</div>
+
+  <textarea class="daily-pixel__share-text" readonly="" rows="3" aria-label="Text to share" data-share-target="url">Daily Pixel · 12/15/2026
+🟩 1/5 · 10:00
+http://www.example.com/en/daily-pixel</textarea>
+  <button type="button" class="button button--secondary button--small" data-action="share#copy">Copy the result</button>
+
+  <p class="daily-pixel__share-status" role="status" data-share-target="status"></p>
+</section>
+
+  <section class="daily-pixel__numbers" aria-labelledby="daily-pixel-numbers-title">
+  <div class="daily-pixel__numbers-head">
+    <h2 id="daily-pixel-numbers-title" class="daily-pixel__label kicker">The community today</h2>
+    <p class="daily-pixel__numbers-players">1 player</p>
+  </div>
+  <ol class="daily-pixel__numbers-list">
+      <li class="daily-pixel__number daily-pixel__number--own">
+        <span class="daily-pixel__number-label">1</span>
+        <progress class="daily-pixel__number-bar" max="1" value="1" aria-hidden="true"></progress>
+        <span class="daily-pixel__number-count">1</span>
+        <span class="visually-hidden">Your result</span>
+      </li>
+      <li class="daily-pixel__number">
+        <span class="daily-pixel__number-label">2</span>
+        <progress class="daily-pixel__number-bar" max="1" value="0" aria-hidden="true"></progress>
+        <span class="daily-pixel__number-count">0</span>
+        
+      </li>
+      <li class="daily-pixel__number">
+        <span class="daily-pixel__number-label">3</span>
+        <progress class="daily-pixel__number-bar" max="1" value="0" aria-hidden="true"></progress>
+        <span class="daily-pixel__number-count">0</span>
+        
+      </li>
+      <li class="daily-pixel__number">
+        <span class="daily-pixel__number-label">4</span>
+        <progress class="daily-pixel__number-bar" max="1" value="0" aria-hidden="true"></progress>
+        <span class="daily-pixel__number-count">0</span>
+        
+      </li>
+      <li class="daily-pixel__number">
+        <span class="daily-pixel__number-label">5</span>
+        <progress class="daily-pixel__number-bar" max="1" value="0" aria-hidden="true"></progress>
+        <span class="daily-pixel__number-count">0</span>
+        
+      </li>
+      <li class="daily-pixel__number">
+        <span class="daily-pixel__number-label">✕</span>
+        <progress class="daily-pixel__number-bar" max="1" value="0" aria-hidden="true"></progress>
+        <span class="daily-pixel__number-count">0</span>
+        
+      </li>
+  </ol>
+</section>
+
+</div>
+
+  </div>
+
+</turbo-frame></section>

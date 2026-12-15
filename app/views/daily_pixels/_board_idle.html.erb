@@ -1,0 +1,4 @@
+<%# locals: (puzzle:, finished:) %>
+<%= turbo_frame_tag "daily-pixel-board", class: "daily-pixel__board", data: { daily_pixel_target: "board" } do %>
+  <%= render "daily_pixels/watch", puzzle:, finished: %>
+<% end %>

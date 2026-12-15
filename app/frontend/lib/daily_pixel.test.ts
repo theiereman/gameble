@@ -4,6 +4,7 @@ import {
   initialState,
   reactionToMiss,
   receive,
+  screenStale,
   settle,
   untilNextRefresh,
   type Motion,
@@ -11,7 +12,12 @@ import {
 } from "./daily_pixel"
 
 const full: Motion = { reduced: false, canVibrate: true }
-const snapshot = (misses: number, finished = false): Snapshot => ({ attempts: misses, misses, finished })
+const snapshot = (misses: number, finished = false, puzzle = "today"): Snapshot => ({
+  attempts: misses,
+  misses,
+  finished,
+  puzzle,
+})
 
 describe("the daily pixel state", () => {
   it("does not take the first snapshot for a miss", () => {
@@ -94,5 +100,26 @@ describe("the figures", () => {
 describe("the refresh", () => {
   it("waits for the next minute", () => {
     expect(untilNextRefresh(120_000 + 15_000)).toBe(45_250)
+  })
+})
+
+describe("when the open screen is stale", () => {
+  it("is fresh while the puzzle and the finished state are those the server reports", () => {
+    expect(screenStale(snapshot(2), { puzzle: "today", finished: false })).toBe(false)
+    expect(screenStale(snapshot(5, true), { puzzle: "today", finished: true })).toBe(false)
+  })
+
+  it("is stale once the puzzle changed, as at the reset", () => {
+    expect(screenStale(snapshot(2), { puzzle: "tomorrow", finished: false })).toBe(true)
+    expect(screenStale(snapshot(5, true), { puzzle: "tomorrow", finished: false })).toBe(true)
+  })
+
+  it("is stale once the game was finished elsewhere", () => {
+    expect(screenStale(snapshot(2), { puzzle: "today", finished: true })).toBe(true)
+  })
+
+  it("is stale when a puzzle appears on a screen that had none, and fresh while there is still none", () => {
+    expect(screenStale(null, { puzzle: "today", finished: false })).toBe(true)
+    expect(screenStale(null, { puzzle: "", finished: false })).toBe(false)
   })
 })

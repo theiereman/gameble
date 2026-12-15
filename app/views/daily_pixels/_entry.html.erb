@@ -1,26 +1,5 @@
 <%# locals: (game:) %>
-<section class="daily-pixel-panel" aria-labelledby="daily-pixel-panel-title">
-  <%= render PanelComponent.new(padding: :compact, class: "daily-pixel-panel__frame hub-linked") do %>
-    <% if game %>
-      <h2 id="daily-pixel-panel-title" class="hub-section-title">
-        <%= link_to daily_pixel_path, class: "hub-linked__link",
-              data: { controller: "daily-pixel-opener", daily_pixel_opener_dialog_value: "daily-pixel-modal", action: "daily-pixel-opener#open" } do %><%= t("daily_pixels.show.title") %><%= chevron_icon(class: "hub-linked__arrow") %><% end %>
-      </h2>
-      <% if game.finished? %>
-        <%= render "daily_pixels/squares", game: %>
-        <p class="daily-pixel-panel__state daily-pixel-panel__state--score">
-          <%= game.found? ? t("daily_pixels.hub.score_found", attempts: game.attempts.size, total: game.slots.size) : t("daily_pixels.hub.score_failed", total: game.slots.size) %>
-        </p>
-      <% elsif game.attempts.empty? %>
-        <p class="daily-pixel-panel__state"><%= t("daily_pixels.hub.play") %></p>
-      <% else %>
-        <%= render "daily_pixels/squares", game: %>
-        <p class="daily-pixel-panel__state"><%= t("daily_pixels.show.attempt_count", number: daily_pixel_attempt_number(game), total: game.slots.size) %></p>
-      <% end %>
-      <%= render "daily_pixels/modal" %>
-    <% else %>
-      <h2 id="daily-pixel-panel-title" class="hub-section-title"><%= t("daily_pixels.show.title") %></h2>
-      <p class="daily-pixel-panel__state daily-pixel-panel__state--coming"><%= t("daily_pixels.show.coming") %></p>
-    <% end %>
-  <% end %>
-</section>
+<%= turbo_frame_tag "daily-pixel-panel", data: { controller: "daily-pixel-panel", action: "turbo:frame-load->daily-pixel-panel#restoreFocus", daily_pixel_panel_url_value: daily_pixel_panel_path, daily_pixel_panel_dialog_value: "daily-pixel-modal" } do %>
+  <%= render "daily_pixels/panel", game: %>
+<% end %>
+<%= render "daily_pixels/modal" if game %>

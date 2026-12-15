@@ -20,7 +20,7 @@ class HubDailyPixelPanelTest < ActionDispatch::IntegrationTest
     @player = accounts_players(:player)
     @titles = %w[alpha-game beta-game gamma-game delta-game epsilon-game zeta-game]
     @titles.each { game_in_season!(season_id: catalog_seasons(:one).id, slug: it, title: it.titleize, french_title: it.titleize) }
-    @puzzle = Game::DailyPixel::Draw.new.call(date: NOW.to_date).value!
+    @puzzle = Game::DailyPixel::Draw.new(random: Random.new(1)).call(date: NOW.to_date).value!
     store_pixel_steps!(@puzzle.card_season_id)
     sign_in(@player)
   end
@@ -49,8 +49,11 @@ class HubDailyPixelPanelTest < ActionDispatch::IntegrationTest
       assert_select ".panel.hub-linked h2 a.hub-linked__link[href=?][data-controller=daily-pixel-opener]", daily_pixel_path(locale: :fr), "Daily Pixel"
       assert_select ".daily-pixel-panel__state", "Jouer"
       assert_select ".daily-pixel__square", 0
-      assert_select "dialog#daily-pixel-modal"
     end
+    assert_select "turbo-frame#daily-pixel-panel[data-controller=daily-pixel-panel][data-daily-pixel-panel-url-value=?] section.daily-pixel-panel", daily_pixel_panel_path(locale: :fr)
+    assert_select "dialog#daily-pixel-modal"
+    assert_html_fixture "daily_pixel_hub_panel", "turbo-frame#daily-pixel-panel"
+    assert_select "turbo-frame#daily-pixel-panel dialog", 0
   end
 
   test "in progress: the attempt number and the missed squares, in English" do
@@ -127,6 +130,43 @@ class HubDailyPixelPanelTest < ActionDispatch::IntegrationTest
 
     assert_no_difference -> { daily_pixel_attempt_count(@player) + daily_pixel_play_count } do
       assert_no_enqueued_jobs { hub(:fr) }
+    end
+  end
+
+  def panel(locale) = travel_to(NOW) { get daily_pixel_panel_path(locale:), headers: { "Turbo-Frame" => "daily-pixel-panel" } }
+
+  test "the panel endpoint renders the current state alone in its frame, and follows the answers" do
+    panel(:en)
+
+    assert_response :success
+    assert_select "turbo-frame#daily-pixel-panel section.daily-pixel-panel .daily-pixel-panel__state", "Play"
+    assert_select "nav", 0
+    assert_select "dialog", 0
+
+    miss(2)
+    panel(:fr)
+
+    assert_select "turbo-frame#daily-pixel-panel .daily-pixel-panel__state", "Essai 3/5"
+    assert_select "turbo-frame#daily-pixel-panel .daily-pixel__square--miss", 2
+    assert_select "a.hub-linked__link[data-turbo-frame=_top]"
+  end
+
+  test "the panel endpoint says the puzzle is coming before the steps are stored" do
+    delete_pixel_steps!
+
+    panel(:fr)
+
+    assert_select "turbo-frame#daily-pixel-panel .daily-pixel-panel__state", "Le puzzle du jour arrive."
+  end
+
+  test "the panel endpoint refuses a visitor and writes nothing" do
+    visitor = open_session
+    travel_to(NOW) { visitor.get daily_pixel_panel_path(locale: :fr) }
+    assert_equal home_path(locale: :fr), URI(visitor.response.location).path
+
+    miss(1)
+    assert_no_difference -> { daily_pixel_attempt_count(@player) + daily_pixel_play_count } do
+      assert_no_enqueued_jobs { panel(:fr) }
     end
   end
 end

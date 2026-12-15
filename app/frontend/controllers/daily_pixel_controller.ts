@@ -7,6 +7,7 @@ import {
   initialState,
   reactionToMiss,
   receive,
+  screenStale,
   settle,
   untilNextRefresh,
   type Motion,
@@ -18,21 +19,26 @@ import type DailyPixelFigureController from "./daily_pixel_figure_controller"
 type ReloadableFrame = HTMLElement & { reload(): void }
 
 export default class extends Controller<HTMLElement> {
-  static targets = ["board", "help", "note"]
-  static values = { boardUrl: String }
+  static targets = ["board", "screen", "help", "note"]
+  static values = { url: String }
   static outlets = ["daily-pixel-figure"]
 
   declare readonly boardTarget: ReloadableFrame
-  declare readonly boardTargets: ReloadableFrame[]
+  declare readonly hasBoardTarget: boolean
+  declare readonly screenTarget: ReloadableFrame
   declare readonly helpTarget: HTMLElement
   declare readonly noteTarget: HTMLElement
-  declare readonly boardUrlValue: string
+  declare readonly urlValue: string
   declare readonly dailyPixelFigureOutlets: DailyPixelFigureController[]
 
   private state = initialState()
   private refreshTimer = 0
   private settleTimer = 0
   private shakeTimer = 0
+
+  connect(): void {
+    this.scheduleRefresh()
+  }
 
   disconnect(): void {
     window.clearTimeout(this.refreshTimer)
@@ -57,20 +63,22 @@ export default class extends Controller<HTMLElement> {
     if (shown.reaction) figure.show(shown.reaction)
   }
 
-  boardTargetConnected(): void {
-    this.scheduleRefresh()
-  }
-
-  boardTargetDisconnected(): void {
-    window.clearTimeout(this.refreshTimer)
-  }
-
   resume(): void {
-    if (!document.hidden && this.boardTargets.length > 0) this.refresh()
+    if (!document.hidden && this.hasBoardTarget) this.refresh()
   }
 
-  keepBoard(event: Event): void {
-    if (event.target === this.boardTarget) event.preventDefault()
+  boardMissing(event: Event): void {
+    if (!this.hasBoardTarget || event.target !== this.boardTarget) return
+    event.preventDefault()
+    this.reload(this.screenTarget)
+  }
+
+  boardLoaded(event: Event): void {
+    if (!this.hasBoardTarget || event.target !== this.boardTarget) return
+    const mark = this.boardTarget.querySelector<HTMLElement>("[data-puzzle]")
+    if (!mark) return
+    const watch = { puzzle: mark.dataset.puzzle ?? "", finished: mark.dataset.finished === "true" }
+    if (screenStale(this.state.snapshot, watch)) this.reload(this.screenTarget)
   }
 
   toggleHelp(): void {
@@ -82,9 +90,13 @@ export default class extends Controller<HTMLElement> {
   private refresh(): void {
     window.clearTimeout(this.refreshTimer)
     if (this.waiting()) return this.scheduleRefresh()
-    if (this.boardTarget.getAttribute("src")) this.boardTarget.reload()
-    else this.boardTarget.setAttribute("src", this.boardUrlValue)
+    if (this.hasBoardTarget) this.reload(this.boardTarget)
     this.scheduleRefresh()
+  }
+
+  private reload(frame: ReloadableFrame): void {
+    if (frame.getAttribute("src")) frame.reload()
+    else frame.setAttribute("src", this.urlValue)
   }
 
   private scheduleRefresh(): void {

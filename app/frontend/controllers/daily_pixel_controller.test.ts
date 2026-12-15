@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import finished from "../../../test/frontend_fixtures/daily_pixel_screen_finished.html?raw"
 import oneMiss from "../../../test/frontend_fixtures/daily_pixel_screen_one_miss.html?raw"
 import twoMisses from "../../../test/frontend_fixtures/daily_pixel_screen_two_misses.html?raw"
 import { serverTemplate } from "../lib/server_html"
@@ -151,5 +152,88 @@ describe("the daily pixel screen on the server markup", () => {
     } finally {
       vi.useRealTimers()
     }
+  })
+
+  describe("keeping the open screen on today's puzzle and state", () => {
+    const board = () => document.querySelector<HTMLElement>("turbo-frame#daily-pixel-board")!
+    const screen = () => frame()
+    const mark = () => board().querySelector<HTMLElement>("[data-puzzle]")!
+
+    function loaded(puzzle: string, isFinished: boolean) {
+      mark().dataset.puzzle = puzzle
+      mark().dataset.finished = String(isFinished)
+      board().dispatchEvent(new CustomEvent("turbo:frame-load", { bubbles: true }))
+    }
+
+    it("leaves the screen alone while the puzzle and the state are the same, so a typed answer stays", async () => {
+      await mount(oneMiss, controllers)
+      await settled()
+      const puzzle = mark().dataset.puzzle!
+
+      loaded(puzzle, false)
+
+      expect(screen().getAttribute("src")).toBeNull()
+    })
+
+    it("reloads the whole screen when the board answers with another puzzle", async () => {
+      await mount(oneMiss, controllers)
+      await settled()
+
+      loaded("tomorrow", false)
+
+      expect(screen().getAttribute("src")).toBe("/en/daily-pixel")
+    })
+
+    it("reloads the whole screen, from its own address, when the game was finished elsewhere", async () => {
+      await mount(oneMiss, controllers)
+      await settled()
+      const reload = vi.fn()
+      Object.assign(screen(), { reload })
+      screen().setAttribute("src", "/en/daily-pixel")
+
+      loaded(mark().dataset.puzzle!, true)
+
+      expect(reload).toHaveBeenCalledOnce()
+    })
+
+    it("reloads the whole screen when the board refresh finds no frame", async () => {
+      await mount(oneMiss, controllers)
+      await settled()
+
+      board().dispatchEvent(new CustomEvent("turbo:frame-missing", { bubbles: true, cancelable: true }))
+
+      expect(screen().getAttribute("src")).toBe("/en/daily-pixel")
+    })
+
+    it("keeps checking after the game ended, and moves to the next day's screen", async () => {
+      vi.useFakeTimers()
+      try {
+        await mount(finished, controllers)
+        await vi.advanceTimersByTimeAsync(0)
+        expect(board().getAttribute("src")).toBeNull()
+
+        await vi.advanceTimersByTimeAsync(61_000)
+        expect(board().getAttribute("src")).toBe("/en/daily-pixel")
+
+        loaded("tomorrow", false)
+        expect(screen().getAttribute("src")).toBe("/en/daily-pixel")
+      } finally {
+        vi.useRealTimers()
+      }
+    })
+
+    it("does not check while the page is hidden", async () => {
+      vi.useFakeTimers()
+      Object.defineProperty(document, "hidden", { value: true, configurable: true })
+      try {
+        await mount(finished, controllers)
+        await vi.advanceTimersByTimeAsync(61_000)
+
+        expect(board().getAttribute("src")).toBeNull()
+      } finally {
+        Object.defineProperty(document, "hidden", { value: false, configurable: true })
+        vi.useRealTimers()
+      }
+    })
   })
 })

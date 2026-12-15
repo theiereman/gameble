@@ -39,8 +39,8 @@ module DailyPixelsHelper
   end
 
   def daily_pixel_root_data
-    { controller: "daily-pixel", daily_pixel_board_url_value: daily_pixel_path,
+    { controller: "daily-pixel", daily_pixel_url_value: daily_pixel_path,
       daily_pixel_daily_pixel_figure_outlet: ".daily-pixel__figure",
-      action: "daily-pixel-snapshot:shown->daily-pixel#snapshotShown turbo:frame-missing->daily-pixel#keepBoard visibilitychange@document->daily-pixel#resume" }
+      action: "daily-pixel-snapshot:shown->daily-pixel#snapshotShown turbo:frame-missing->daily-pixel#boardMissing turbo:frame-load->daily-pixel#boardLoaded visibilitychange@document->daily-pixel#resume" }
   end
 end

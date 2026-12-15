@@ -24,7 +24,7 @@ class DailyPixelsControllerTest < ActionDispatch::IntegrationTest
   setup do
     @player = accounts_players(:player)
     %w[alpha-game beta-game gamma-game].each { game_in_season!(season_id: catalog_seasons(:one).id, slug: it, title: it.titleize, french_title: it.titleize) }
-    @puzzle = Game::DailyPixel::Draw.new.call(date: NOW.to_date).value!
+    @puzzle = Game::DailyPixel::Draw.new(random: Random.new(1)).call(date: NOW.to_date).value!
     @tokens = store_pixel_steps!(@puzzle.card_season_id)
   end
 
@@ -51,6 +51,25 @@ class DailyPixelsControllerTest < ActionDispatch::IntegrationTest
       assert_not_includes response.body, word
       assert_not_includes response.headers.to_a.flatten.join(" "), word
     end
+  end
+
+  test "the board frame carries the puzzle token and the unfinished state for the open screen to compare" do
+    sign_in(@player)
+
+    travel_to(NOW) { get daily_pixel_path(locale: :en), headers: { "Turbo-Frame" => "daily-pixel-board" } }
+
+    assert_select "turbo-frame#daily-pixel-board span[data-puzzle][data-finished=false]"
+    assert_select "[data-daily-pixel-snapshot-puzzle-value=?]", css_select("[data-puzzle]").first["data-puzzle"]
+  end
+
+  test "a finished game still answers with a board frame holding the puzzle token and the finished state" do
+    sign_in(@player)
+    daily_pixel_play!(@puzzle, @player, attempts: 5, found: false)
+
+    travel_to(NOW) { get daily_pixel_path(locale: :en), headers: { "Turbo-Frame" => "daily-pixel-board" } }
+
+    assert_select "turbo-frame#daily-pixel-board span[data-puzzle][data-finished=true]"
+    assert_select "turbo-frame#daily-pixel-board img", 0
   end
 
   test "the page changes its image at the next step boundary" do
