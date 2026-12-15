@@ -101,7 +101,7 @@ What it does not cover:
 ## Notes
 
 - Decision (2026-12-14, author): release 1.6.x; the 1.5.0 placement of issue 62 (2026-10-30) no longer stands.
-- Decision (2026-12-14): entry 4 comes after the war pack kind (55.11), which changes the same kind check, fortune columns and reserve lists. Daily Pixel ships after squad wars, so the `pixel` kind extends the list that 55.11 leaves.
+- Decision (2026-12-15, author): entry 4 no longer waits for the war pack kind (55.11), which supersedes the 2026-12-14 decision that it come after. The `pixel` kind extends the kind check, fortune columns and reserve lists as they stand, and 55.11 adds `war` beside it when it is built. The order only avoided two stories editing the same lists.
 - Decision (2026-12-14): entry 1 (design and decisions) is kept, because builders need the settled colour and the architecture rulings, not only the mockups.
 - Decision (2026-12-14):
   - The tracer bullet is entry 2: the reset job, the stored steps and the served current step.
@@ -119,4 +119,4 @@ What it does not cover:
   - what happens to the bag when a new season is published.
 - Decision (2026-12-15, author, entry 1): the puzzle lives in Game and its images in Catalog (AD-83); 9 image steps, not the mockup's 8 (AD-84); the top odds are a constant in code, lowered by a release (AD-85); each season has its own bag (AD-83); the Pixel capsule is mint green with a 2 × 2 checker (`DESIGN.md`, Capsule origins). The mockup's pink and its "netteté n/8" are superseded.
 - Open before release (author): Steam's terms on stored derived art; the pool size on production; the grid sides tuned on real covers.
-- Waits on epic 55 because: entry 55.11 adds the war pack kind to the lists entry 4 extends.
+- Waits on epic 55: nothing any more. Story 55.11 must add `war` to lists that already hold `pixel`.

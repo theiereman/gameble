@@ -42,7 +42,7 @@ title = "The Pixel capsule is a pack kind"
 description = "The pixel kind joins every list of kinds AD-76 names (enum, kind and card-count checks replaced then validated, fortune column, special reserve, luck expectations, booster origin style and canister label, the origin art through script/pixel_art/export.mjs, the player data export, account deletion), with its odds computed per rarity from the gauge between the top setting and the standard odds, and How it works publishes the top and floor odds and the rule between them."
 verify = "A test opens one pack of every Pack.kinds value; odds tests check the top, the floor, mid-day, each miss step and the Paris clock across a daylight-saving change; How it works shows the Pixel odds in fr and en; node script/pixel_art/export.mjs --check passes."
 covers = ["R4", "R8"]
-after = [1, "55.11"]
+after = [1]
 hitl = false
 risk = "medium"
 
