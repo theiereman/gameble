@@ -47,12 +47,13 @@ describe("the unveil of a finished game", () => {
 
     expect(picture().classList.contains("is-unveiling")).toBe(true)
     expect(canvas().hidden).toBe(false)
-    expect(victory().hidden).toBe(false)
+    expect(victory().hidden).toBe(true)
 
     const sizes = JSON.parse(picture().dataset.dailyPixelUnveilSizesValue!) as number[]
     await vi.advanceTimersByTimeAsync(STEP_MS * sizes.length)
     expect(draws.filter((draw) => draw[6] !== FULL).map((draw) => draw[6])).toEqual(sizes)
     expect(picture().classList.contains("is-settling")).toBe(true)
+    expect(victory().hidden).toBe(false)
 
     await vi.advanceTimersByTimeAsync(SETTLE_MS + VICTORY_HOLD_MS)
     expect(picture().classList.contains("is-unveiling")).toBe(false)

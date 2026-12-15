@@ -34,7 +34,6 @@ export default class extends Controller<HTMLElement> {
 
     this.element.classList.add("is-unveiling")
     this.canvasTarget.hidden = false
-    if (this.hasVictoryTarget) this.victoryTarget.hidden = false
     this.sizesValue.forEach((size, index) => this.later(() => this.draw(context, size), index * STEP_MS))
     this.later(() => this.settle(), this.sizesValue.length * STEP_MS)
   }
@@ -51,6 +50,7 @@ export default class extends Controller<HTMLElement> {
 
   private settle(): void {
     this.element.classList.add("is-settling")
+    if (this.hasVictoryTarget) this.victoryTarget.hidden = false
     this.later(() => this.finish(), SETTLE_MS + (this.hasVictoryTarget ? VICTORY_HOLD_MS : 0))
   }
 

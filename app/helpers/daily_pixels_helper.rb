@@ -12,7 +12,7 @@ module DailyPixelsHelper
 
   def daily_pixel_attempt_number(game) = game.finished? ? game.attempts.size : game.attempts.size + 1
 
-  def daily_pixel_unveil_sizes(frame) = DailyPixelCover::GRIDS.drop(frame.step - 1)
+  def daily_pixel_unveil_sizes = DailyPixelCover::GRIDS
 
   def daily_pixel_misses(game) = game.attempts.count { !it.hit }
 
