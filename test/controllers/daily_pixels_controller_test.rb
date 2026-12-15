@@ -184,10 +184,10 @@ class DailyPixelsControllerTest < ActionDispatch::IntegrationTest
 
     page(:en)
 
-    assert_select ".daily-pixel__squares .daily-pixel__square", 3
+    assert_select ".daily-pixel__squares .daily-pixel__square", 5
     assert_select ".daily-pixel__squares .daily-pixel__square--miss", 2
     assert_select ".daily-pixel__squares .daily-pixel__square--hit", 1
-    assert_select "textarea.daily-pixel__share-text", text: "Daily Pixel · 12/15/2026\n🟧🟧🟩 3/5 · 10:00\n#{daily_pixel_url(locale: :en)}"
+    assert_select "textarea.daily-pixel__share-text", text: "Gameble — Daily Pixel — 12/15/2026\n🟧🟧🟩⬛⬛\n3/5 · 10:00\n#{daily_pixel_url(locale: :en)}"
     assert_select "[data-controller=share] button[data-action=?]", "share#copy"
     assert_select ".daily-pixel__numbers-players", "1 player"
     assert_select ".daily-pixel__number", 6
@@ -202,7 +202,7 @@ class DailyPixelsControllerTest < ActionDispatch::IntegrationTest
 
     page(:fr)
 
-    assert_select "textarea.daily-pixel__share-text", text: "Daily Pixel · 15/12/2026\n🟧🟧🟧🟧🟧 X/5\n#{daily_pixel_url(locale: :fr)}"
+    assert_select "textarea.daily-pixel__share-text", text: "Gameble — Daily Pixel — 15/12/2026\n🟧🟧🟧🟧🟧\n✕/5\n#{daily_pixel_url(locale: :fr)}"
     assert_select ".daily-pixel__number--own .daily-pixel__number-label", "✕"
     assert_select ".daily-pixel__numbers-players", "1 joueur"
     assert_select "button", text: "Copier le résultat"
@@ -215,7 +215,7 @@ class DailyPixelsControllerTest < ActionDispatch::IntegrationTest
 
     page(:fr)
 
-    assert_select "textarea.daily-pixel__share-text", text: "Daily Pixel · 15/12/2026\n🟩 1/5 · 10 h 00\n#{daily_pixel_url(locale: :fr)}"
+    assert_select "textarea.daily-pixel__share-text", text: "Gameble — Daily Pixel — 15/12/2026\n🟩⬛⬛⬛⬛\n1/5 · 10 h 00\n#{daily_pixel_url(locale: :fr)}"
   end
 
   test "the share text and the numbers name nothing of the game, its cover or the capsule" do
@@ -226,8 +226,8 @@ class DailyPixelsControllerTest < ActionDispatch::IntegrationTest
 
     shared = css_select("textarea.daily-pixel__share-text").first.text
     [ answer_card.title, answer_card.publisher, answer_card.image_url, "apsule", "appid" ].compact_blank.each { assert_not_includes shared, it }
-    assert_equal 3, shared.lines.size
-    assert_includes shared.lines.second, "1/5 · 10:00"
+    assert_equal 4, shared.lines.size
+    assert_includes shared.lines.third, "1/5 · 10:00"
     assert_select ".daily-pixel__numbers-list", text: /\A[\d✕\sYour result]*\z/
   end
 

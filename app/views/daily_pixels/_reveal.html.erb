@@ -1,30 +1,35 @@
 <%# locals: (frame:, game:, numbers:) %>
 <% reveal = game.reveal %>
-<div class="daily-pixel__picture daily-pixel__picture--cover">
-  <%= image_tag reveal.cover, class: "daily-pixel__cover", alt: t("daily_pixels.show.cover_alt", title: reveal.title) %>
-  <p class="daily-pixel__revealed"><%= t("daily_pixels.show.cover_revealed") %></p>
+<div class="daily-pixel__left">
+  <div class="daily-pixel__picture">
+    <%= image_tag reveal.cover, class: "daily-pixel__cover", alt: t("daily_pixels.show.cover_alt", title: reveal.title) %>
+  </div>
+  <p class="daily-pixel__clock">
+    <span class="daily-pixel__now"><%= t("daily_pixels.show.cover_revealed") %></span>
+    <span class="daily-pixel__next"><%= daily_pixel_next_puzzle_line(frame) %></span>
+  </p>
 </div>
 <div class="daily-pixel__side daily-pixel__end">
-  <p class="daily-pixel__result <%= "daily-pixel__result--found" if game.found? %>"><%= game.found? ? t("daily_pixels.show.result_found") : t("daily_pixels.show.result_failed") %></p>
-  <p class="daily-pixel__score">
-    <%= game.found? ? t("daily_pixels.show.score_found", attempts: game.attempts.size, total: game.slots.size, time: daily_pixel_minute_of_day(game.found_at)) : t("daily_pixels.show.score_failed", total: game.slots.size) %>
-  </p>
-  <p class="daily-pixel__title"><%= reveal.title %></p>
-  <p class="daily-pixel__studio"><%= t("daily_pixels.show.studio_line", studio: reveal.studio, year: reveal.year) %>
-    <span class="daily-pixel__game-rarity" data-rarity="<%= reveal.rarity %>"><%= CardStrings.new.rarity_name(reveal.rarity) %></span></p>
-  <% if game.capsule_granted? %>
-    <div class="daily-pixel__capsule">
-      <span class="daily-pixel__emblem" aria-hidden="true"></span>
-      <div class="daily-pixel__capsule-text">
-        <p class="daily-pixel__capsule-name"><%= t("daily_pixels.show.capsule_name", count: Game::PackRules.call.pixel_size) %></p>
-        <p class="daily-pixel__capsule-odds"><%= t("daily_pixels.show.capsule_odds", odds: daily_pixel_share(game.capsule_legendary_odds)) %></p>
+  <div class="daily-pixel__result-block">
+    <p class="daily-pixel__identity">
+      <span class="daily-pixel__result kicker"><%= daily_pixel_result_line(game) %></span>
+      <span class="daily-pixel__title"><%= reveal.title %></span>
+      <span class="daily-pixel__studio"><%= t("daily_pixels.show.studio_line", studio: reveal.studio, year: reveal.year) %>
+        <span class="daily-pixel__game-rarity" data-rarity="<%= reveal.rarity %>"><%= CardStrings.new.rarity_name(reveal.rarity) %></span></span>
+    </p>
+    <% if game.capsule_granted? %>
+      <div class="daily-pixel__capsule">
+        <span class="daily-pixel__emblem" aria-hidden="true"></span>
+        <div class="daily-pixel__capsule-text">
+          <p class="daily-pixel__capsule-name"><%= t("daily_pixels.show.capsule_name", count: Game::PackRules.call.pixel_size) %></p>
+          <p class="daily-pixel__capsule-odds"><%= t("daily_pixels.show.capsule_odds", odds: daily_pixel_percent(game.capsule_legendary_odds)) %></p>
+        </div>
       </div>
-      <%= render ButtonComponent.new(variant: :secondary, size: :small, href: booster_path(reserve: "special"), turbo_frame: "_top") do %><%= t("daily_pixels.show.capsule_open") %><% end %>
-    </div>
-  <% elsif game.failed? %>
-    <p class="daily-pixel__no-capsule"><%= t("daily_pixels.show.no_capsule") %></p>
-  <% end %>
-  <%= render "daily_pixels/attempts", game: %>
+      <%= render ButtonComponent.new(variant: :secondary, href: booster_path(reserve: "special"), turbo_frame: "_top", class: "daily-pixel__open") do %><%= t("daily_pixels.show.capsule_open") %><% end %>
+    <% elsif game.failed? %>
+      <p class="daily-pixel__no-capsule"><%= t("daily_pixels.show.no_capsule") %></p>
+    <% end %>
+  </div>
   <%= render "daily_pixels/share", frame:, game: %>
   <%= render "daily_pixels/numbers", game:, numbers: %>
 </div>

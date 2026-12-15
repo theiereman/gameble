@@ -4961,6 +4961,7 @@ fr:
   daily_pixels:
     clock:
       hour: "%{hour} h"
+      next_puzzle_at: "Prochain puzzle à %{time}"
       sharp: "Image nette"
       sharpens_from: "L'image s'éclaircit dès %{time}"
       sharper_at: "Plus nette à %{time}"
@@ -4976,10 +4977,10 @@ fr:
     numbers:
       heading: "La communauté aujourd'hui"
       own: "Votre résultat"
-      players:
-        zero: "Aucun joueur"
-        one: "%{count} joueur"
-        other: "%{count} joueurs"
+      players_unit:
+        zero: "joueur"
+        one: "joueur"
+        other: "joueurs"
     screen:
       date_format: "%d/%m/%Y"
     share:
@@ -4987,13 +4988,18 @@ fr:
       copy: "Copier le résultat"
       heading: "Partager"
       manual: "Sélectionnez le texte et copiez-le."
-      preview_label: "Texte à partager"
-      title: "Daily Pixel · %{date}"
+      squares_found: ", puis trouvé"
+      squares_misses:
+        zero: "Aucune erreur"
+        one: "%{count} erreur"
+        other: "%{count} erreurs"
+      title: "Gameble — Daily Pixel — %{date}"
     show:
-      answer_label: "Rechercher un jeu"
       answer_placeholder: "Chercher un jeu du catalogue"
       answer_title: "Quel est ce jeu ?"
       attempt_count: "Essai %{number}/%{total}"
+      attempt_count_failed: "Raté · ✕/%{total}"
+      attempt_count_found: "Trouvé · %{attempts}/%{total}"
       attempt_hit: "Juste : %{title}"
       attempt_miss: "Raté : %{title}"
       attempt_open: "Essai %{number}, pas encore joué"
@@ -5006,7 +5012,7 @@ fr:
       capsule_open: "Ouvrir la capsule"
       close: "Fermer"
       coming: "Le puzzle du jour arrive."
-      cover_alt: "Jaquette de %{title}"
+      cover_alt: "Jaquette dévoilée de %{title}"
       cover_revealed: "Jaquette dévoilée"
       image_alt: "Jaquette pixelisée, netteté %{step} sur %{count}"
       kicker: "Daily Pixel · %{date}"
@@ -5021,13 +5027,13 @@ fr:
         uncommon: "Peu com."
       result_failed: "Raté"
       result_found: "Trouvé !"
+      result_line: "%{result} · %{score}"
       reward_help: "Ces chances tiennent jusqu'à 7 h, baissent jusqu'à 21 h, et baissent encore à chaque erreur."
-      reward_help_button: "Comment fonctionne la récompense actuelle"
       reward_title: "Récompense actuelle"
       score_failed: "✕/%{total}"
       score_found: "%{attempts}/%{total} · %{time}"
       search_submit: "Rechercher"
-      studio_line: "%{studio}, %{year}"
+      studio_line: "%{studio} · %{year} ·"
       title: "Daily Pixel"
   goal_rewards:
     create:

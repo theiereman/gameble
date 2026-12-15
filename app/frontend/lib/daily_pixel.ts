@@ -1,4 +1,4 @@
-export const MISS_TONE_MS = 600
+export const MISS_TONE_MS = 700
 export const ROLL_MS = 700
 export const SHAKE_MS = 420
 export const VIBRATION_MS = 80
@@ -21,7 +21,9 @@ export type Motion = { reduced: boolean; canVibrate: boolean }
 
 export type Reaction = { shake: boolean; vibrate: boolean }
 
-export type FigureReaction = { tone: Tone; roll: boolean }
+export type FigureReaction = { tone: Tone; roll: boolean; from: string }
+
+export type DigitRoll = { position: number; from: number; to: number }
 
 export function initialState(): State {
   return { snapshot: null, missed: false, figures: {} }
@@ -50,7 +52,7 @@ export function figureShown(
   const previous = state.figures[key]
   const next = { ...state, figures: { ...state.figures, [key]: text } }
   if (previous === undefined || previous === text) return { state: next, reaction: null }
-  return { state: next, reaction: { tone: state.missed ? "miss" : "clock", roll: !motion.reduced } }
+  return { state: next, reaction: { tone: state.missed ? "miss" : "clock", roll: !motion.reduced, from: previous } }
 }
 
 export function untilNextRefresh(nowMs: number): number {
@@ -65,9 +67,24 @@ export function screenStale(snapshot: Snapshot | null, watch: Watch): boolean {
   return (snapshot?.puzzle ?? "") !== watch.puzzle || (snapshot?.finished ?? false) !== watch.finished
 }
 
-export function rollFrames(): Keyframe[] {
-  return [
-    { transform: "translateY(-100%)", opacity: 0 },
-    { transform: "translateY(0)", opacity: 1 },
-  ]
+export function digitRolls(from: string, to: string): DigitRoll[] {
+  const before = from.padStart(to.length, "0")
+  const rolls: DigitRoll[] = []
+  let position = 0
+  for (let index = 0; index < to.length; index++) {
+    if (!isDigit(to[index])) continue
+    if (isDigit(before[index]) && before[index] !== to[index]) {
+      rolls.push({ position, from: Number(before[index]), to: Number(to[index]) })
+    }
+    position += 1
+  }
+  return rolls
+}
+
+export function rollFrames(from: number, to: number): Keyframe[] {
+  return [{ transform: `translateY(-${from * 10}%)` }, { transform: `translateY(-${to * 10}%)` }]
+}
+
+function isDigit(character: string): boolean {
+  return character >= "0" && character <= "9"
 }

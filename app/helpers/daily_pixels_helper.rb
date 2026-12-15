@@ -20,12 +20,50 @@ module DailyPixelsHelper
     number_to_percentage(weight * 100.0 / Game::PackRules.call.odds_total, precision: 2, strip_insignificant_zeros: true)
   end
 
-  def daily_pixel_result_squares(game) = game.result_squares.map { it ? "🟩" : "🟧" }.join
-
-  def daily_pixel_share_text(frame, game)
-    score = game.found? ? t("daily_pixels.show.score_found", attempts: game.attempts.size, total: game.slots.size, time: daily_pixel_minute_of_day(game.found_at)) : "X/#{game.slots.size}"
-    [ t("daily_pixels.share.title", date: daily_pixel_date(frame.date)), "#{daily_pixel_result_squares(game)} #{score}", daily_pixel_url ].join("\n")
+  def daily_pixel_percent(weight)
+    percent = weight * 100.0 / Game::PackRules.call.odds_total
+    number_to_percentage(percent, precision: percent < 1 ? 2 : (percent < 10 ? 1 : 0))
   end
+
+  def daily_pixel_figure_text(weight)
+    number_with_precision(weight * 100.0 / Game::PackRules.call.odds_total, precision: 2).rjust(5, "0")
+  end
+
+  def daily_pixel_figure_digits = (0..9).to_a.join("\n")
+
+  def daily_pixel_score(game)
+    return t("daily_pixels.show.score_failed", total: game.slots.size) unless game.found?
+
+    t("daily_pixels.show.score_found", attempts: game.attempts.size, total: game.slots.size, time: daily_pixel_minute_of_day(game.found_at))
+  end
+
+  def daily_pixel_result_line(game)
+    t("daily_pixels.show.result_line", result: game.found? ? t("daily_pixels.show.result_found") : t("daily_pixels.show.result_failed"), score: daily_pixel_score(game))
+  end
+
+  def daily_pixel_count_line(game)
+    return t("daily_pixels.show.attempt_count_found", attempts: game.attempts.size, total: game.slots.size) if game.found?
+    return t("daily_pixels.show.attempt_count_failed", total: game.slots.size) if game.failed?
+
+    t("daily_pixels.show.attempt_count", number: daily_pixel_attempt_number(game), total: game.slots.size)
+  end
+
+  def daily_pixel_next_puzzle_line(frame) = t("daily_pixels.clock.next_puzzle_at", time: daily_pixel_hour((frame.date + 1).in_time_zone("UTC")))
+
+  def daily_pixel_squares_label(game)
+    misses = t("daily_pixels.share.squares_misses", count: daily_pixel_misses(game))
+    game.found? ? "#{misses}#{t("daily_pixels.share.squares_found")}" : misses
+  end
+
+  def daily_pixel_result_squares(game)
+    game.result_squares.map { it ? "🟩" : "🟧" }.join + "⬛" * (game.slots.size - game.attempts.size)
+  end
+
+  def daily_pixel_share_lines(frame, game)
+    [ t("daily_pixels.share.title", date: daily_pixel_date(frame.date)), daily_pixel_result_squares(game), daily_pixel_score(game), daily_pixel_url ]
+  end
+
+  def daily_pixel_share_text(frame, game) = daily_pixel_share_lines(frame, game).join("\n")
 
   def daily_pixel_numbers_rows(game, numbers)
     own = game.found? ? game.attempts.size : nil

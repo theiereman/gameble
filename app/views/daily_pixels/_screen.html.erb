@@ -2,7 +2,7 @@
 <% if frame.nil? %>
   <%= render "daily_pixels/board_idle", puzzle: "", finished: false %>
   <header class="daily-pixel__head">
-    <p class="daily-pixel__kicker kicker"><%= t("daily_pixels.show.title") %></p>
+    <h2 class="daily-pixel__kicker kicker"><%= t("daily_pixels.show.title") %></h2>
     <%= render "daily_pixels/close" %>
   </header>
   <p class="empty-state__line"><%= t("daily_pixels.show.coming") %></p>
@@ -12,8 +12,8 @@
     data-daily-pixel-snapshot-puzzle-value="<%= frame.token %>"></span>
   <%= render "daily_pixels/board_idle", puzzle: frame.token, finished: true if game.finished? %>
   <header class="daily-pixel__head">
-    <p class="daily-pixel__kicker kicker"><%= t("daily_pixels.show.kicker", date: daily_pixel_date(frame.date)) %></p>
-    <p class="daily-pixel__count"><%= t("daily_pixels.show.attempt_count", number: daily_pixel_attempt_number(game), total: game.slots.size) %></p>
+    <h2 class="daily-pixel__kicker kicker"><%= t("daily_pixels.show.kicker", date: daily_pixel_date(frame.date)) %></h2>
+    <p class="daily-pixel__count"><%= daily_pixel_count_line(game) %></p>
     <%= render "daily_pixels/close" %>
   </header>
   <div class="daily-pixel__layout">
@@ -22,12 +22,12 @@
     <% else %>
       <%= render "daily_pixels/board", frame:, game:, now: %>
       <div class="daily-pixel__side">
-        <section class="daily-pixel__answer-block" aria-labelledby="daily-pixel-answer-title">
-          <h2 id="daily-pixel-answer-title" class="daily-pixel__label kicker"><%= t("daily_pixels.show.answer_title") %></h2>
+        <div class="daily-pixel__answer-block">
+          <%= label_tag "daily-pixel-field", t("daily_pixels.show.answer_title"), class: "daily-pixel__label kicker" %>
           <p class="daily-pixel__refusal" role="alert"><%= flash[:alert] if turbo_frame_request? %></p>
           <%= render "daily_pixels/answer_field" %>
-        </section>
-        <%= render "daily_pixels/attempts", game: %>
+          <%= render "daily_pixels/attempts", game: %>
+        </div>
       </div>
     <% end %>
   </div>

@@ -1,0 +1,127 @@
+@media (max-width: 719px) {
+  .daily-pixel {
+    font-size: 0.8125rem;
+    line-height: 1.25rem;
+  }
+
+  .daily-pixel > turbo-frame {
+    gap: var(--space-4);
+  }
+
+  .daily-pixel--page {
+    width: calc(100% + 2 * var(--space-3));
+    margin-inline: calc(-1 * var(--space-3));
+  }
+
+  .daily-pixel__head,
+  .daily-pixel__left,
+  .daily-pixel__reward,
+  .daily-pixel__answer-block,
+  .daily-pixel__result-block,
+  .daily-pixel__share,
+  .daily-pixel__numbers {
+    padding: var(--space-5);
+    background: var(--color-panel);
+    box-shadow: var(--panel-border);
+  }
+
+  .daily-pixel__head {
+    align-items: baseline;
+    justify-content: space-between;
+  }
+
+  .daily-pixel__head:has(+ .daily-pixel__layout) {
+    margin-bottom: calc(-1 * var(--space-4));
+    padding-bottom: 0;
+    box-shadow:
+      inset 0 2px 0 var(--color-line),
+      inset 2px 0 0 var(--color-line),
+      inset -2px 0 0 var(--color-line);
+  }
+
+  .daily-pixel__left {
+    padding-top: 10px;
+    box-shadow:
+      inset 2px 0 0 var(--color-line),
+      inset -2px 0 0 var(--color-line),
+      inset 0 -2px 0 var(--color-line);
+  }
+
+  .daily-pixel__layout {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-4);
+  }
+
+  .daily-pixel__reward {
+    gap: var(--space-3);
+  }
+
+  .daily-pixel__answer-block,
+  .daily-pixel__share {
+    gap: 10px;
+  }
+
+  .daily-pixel__end {
+    gap: var(--space-4);
+  }
+
+  .daily-pixel__clock {
+    flex-direction: row;
+    justify-content: space-between;
+    gap: var(--space-3);
+    font-size: 0.6875rem;
+    line-height: 1.25rem;
+  }
+
+  .daily-pixel__number {
+    gap: var(--space-3);
+  }
+
+  .daily-pixel__numbers-unit {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .daily-pixel__title {
+    font: var(--font-public-title-phone);
+  }
+
+  .daily-pixel__capsule {
+    gap: var(--space-4);
+    padding: var(--space-4);
+  }
+
+  .daily-pixel__capsule-name {
+    line-height: 1.25rem;
+  }
+
+  .daily-pixel__capsule-odds {
+    line-height: 1.45;
+  }
+
+  .daily-pixel__preview {
+    padding: var(--space-4);
+    font-size: 0.75rem;
+  }
+
+  .daily-pixel__preview .daily-pixel__square {
+    width: 14px;
+    height: 14px;
+  }
+
+  .daily-pixel .button {
+    min-height: var(--space-touch-min);
+  }
+
+  .daily-pixel__open,
+  .daily-pixel__copy {
+    align-self: stretch;
+    display: flex;
+  }
+}

@@ -2,7 +2,7 @@
 <section class="daily-pixel__numbers" aria-labelledby="daily-pixel-numbers-title">
   <div class="daily-pixel__numbers-head">
     <h2 id="daily-pixel-numbers-title" class="daily-pixel__label kicker"><%= t("daily_pixels.numbers.heading") %></h2>
-    <p class="daily-pixel__numbers-players"><%= t("daily_pixels.numbers.players", count: numbers.players) %></p>
+    <p class="daily-pixel__numbers-players"><span><%= numbers.players %></span> <span class="daily-pixel__numbers-unit"><%= t("daily_pixels.numbers.players_unit", count: numbers.players) %></span></p>
   </div>
   <ol class="daily-pixel__numbers-list">
     <% daily_pixel_numbers_rows(game, numbers).each do |row| %>

@@ -1,10 +1,16 @@
 <%# locals: (frame:, game:) %>
+<% title, _squares, score, link = daily_pixel_share_lines(frame, game) %>
 <section class="daily-pixel__share" aria-labelledby="daily-pixel-share-title" data-controller="share"
   data-share-copied-value="<%= t("daily_pixels.share.copied") %>" data-share-manual-value="<%= t("daily_pixels.share.manual") %>">
   <h2 id="daily-pixel-share-title" class="daily-pixel__label kicker"><%= t("daily_pixels.share.heading") %></h2>
-  <%= render "daily_pixels/squares", game: %>
-  <textarea class="daily-pixel__share-text" readonly rows="3" aria-label="<%= t("daily_pixels.share.preview_label") %>"
+  <div class="daily-pixel__preview">
+    <span><%= title %></span>
+    <%= render "daily_pixels/squares", game:, pad: true, labelled: true %>
+    <span><%= score %></span>
+    <span class="daily-pixel__preview-link"><%= link %></span>
+  </div>
+  <textarea class="daily-pixel__share-text visually-hidden" readonly rows="3" tabindex="-1" aria-hidden="true"
     data-share-target="url"><%= daily_pixel_share_text(frame, game) %></textarea>
-  <%= render ButtonComponent.new(variant: :secondary, size: :small, data: { action: "share#copy" }) do %><%= t("daily_pixels.share.copy") %><% end %>
+  <%= render ButtonComponent.new(variant: :secondary, class: "daily-pixel__copy", data: { action: "share#copy" }) do %><%= t("daily_pixels.share.copy") %><% end %>
   <p class="daily-pixel__share-status" role="status" data-share-target="status"></p>
 </section>

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
 import {
+  digitRolls,
   figureShown,
   initialState,
   justOpened,
@@ -74,13 +75,13 @@ describe("the figures", () => {
     const first = figureShown(initialState(), "legendary", "3 %", full).state
     const missed = receive(receive(first, snapshot(0)), snapshot(1))
 
-    expect(figureShown(missed, "legendary", "2 %", full).reaction).toEqual({ tone: "miss", roll: true })
+    expect(figureShown(missed, "legendary", "2 %", full).reaction).toEqual({ tone: "miss", roll: true, from: "3 %" })
   })
 
   it("rolls with the clock tone when only the clock changed it", () => {
     const first = figureShown(initialState(), "rare", "4 %", full).state
 
-    expect(figureShown(first, "rare", "3,9 %", full).reaction).toEqual({ tone: "clock", roll: true })
+    expect(figureShown(first, "rare", "3,9 %", full).reaction).toEqual({ tone: "clock", roll: true, from: "4 %" })
   })
 
   it("keeps the tone but does not roll under reduced motion", () => {
@@ -88,13 +89,33 @@ describe("the figures", () => {
     const first = figureShown(initialState(), "legendary", "3 %", reduced).state
     const missed = receive(receive(first, snapshot(0)), snapshot(1))
 
-    expect(figureShown(missed, "legendary", "2 %", reduced).reaction).toEqual({ tone: "miss", roll: false })
+    expect(figureShown(missed, "legendary", "2 %", reduced).reaction).toEqual({
+      tone: "miss",
+      roll: false,
+      from: "3 %",
+    })
   })
 
   it("keeps each figure on its own key", () => {
     const first = figureShown(initialState(), "rare", "4 %", full).state
 
     expect(figureShown(first, "epic", "1 %", full).reaction).toBeNull()
+  })
+})
+
+describe("the digits that roll", () => {
+  it("rolls each digit that changed, counted among the digits only", () => {
+    expect(digitRolls("12,50", "09,75")).toEqual([
+      { position: 0, from: 1, to: 0 },
+      { position: 1, from: 2, to: 9 },
+      { position: 2, from: 5, to: 7 },
+      { position: 3, from: 0, to: 5 },
+    ])
+  })
+
+  it("leaves a digit that did not change", () => {
+    expect(digitRolls("76,00", "76,00")).toEqual([])
+    expect(digitRolls("76,00", "75,00")).toEqual([{ position: 1, from: 6, to: 5 }])
   })
 })
 

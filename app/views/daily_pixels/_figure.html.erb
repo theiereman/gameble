@@ -1,0 +1,12 @@
+<%# locals: (line:) %>
+<% text = daily_pixel_figure_text(line.weight) %>
+<dd class="daily-pixel__figure" aria-label="<%= text %> %" data-controller="daily-pixel-figure" data-daily-pixel-figure-key-value="<%= line.rarity %>" data-daily-pixel-figure-text-value="<%= text %>">
+  <% text.each_char.with_index do |char, index| %>
+    <% if char.match?(/\d/) %>
+      <span class="<%= class_names("daily-pixel__digit", "daily-pixel__digit--blank": index.zero? && char == "0") %>" data-digit="<%= char %>" data-daily-pixel-figure-target="digit" aria-hidden="true"><span class="daily-pixel__roll"><%= daily_pixel_figure_digits %></span></span>
+    <% else %>
+      <span aria-hidden="true"><%= char %></span>
+    <% end %>
+  <% end %>
+  <span aria-hidden="true">&nbsp;%</span>
+</dd>

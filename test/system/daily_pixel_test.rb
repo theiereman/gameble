@@ -51,7 +51,7 @@ class DailyPixelTest < ApplicationSystemTestCase
 
     answer = answer_title(locale)
     pick(answer)
-    assert_selector ".daily-pixel__result", text: /\A#{Regexp.escape(I18n.t("daily_pixels.show.result_found", locale:))}\z/i
+    assert_selector ".daily-pixel__result", text: /\A#{Regexp.escape(I18n.t("daily_pixels.show.result_found", locale:))} · /i
     assert_selector ".daily-pixel__title", text: answer
     assert_selector ".daily-pixel__capsule .daily-pixel__capsule-odds"
     assert_no_selector "#daily-pixel-field"

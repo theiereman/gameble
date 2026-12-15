@@ -28,6 +28,7 @@ class DailyPixelAnswersControllerTest < ActionDispatch::IntegrationTest
   def suggestions(query, locale: :en) = get(daily_pixel_search_path(locale:, q: query), headers: { "Turbo-Frame" => "daily-pixel-suggestions" })
   def pick(slug, season: 1, locale: :en) = post(daily_pixel_answers_path(locale:), params: { puzzle: @puzzle.token, slug:, season: })
   def wrong_slug = (%w[tin-soldier green-hills blue-depths extra-game] - [ @card.id ]).first
+  def shown(share) = ActiveSupport::NumberHelper.number_to_percentage(share, precision: share < 1 ? 2 : (share < 10 ? 1 : 0))
   def legendary_weight(misses) = Game::DailyPixel::Reward.call(date: NOW.to_date, misses:, now: NOW).first.weight
   def page(locale: :en) = travel_to(NOW) { get daily_pixel_path(locale:) }
 
@@ -91,7 +92,7 @@ class DailyPixelAnswersControllerTest < ActionDispatch::IntegrationTest
 
     assert_select "li.daily-pixel__attempt--miss", 1
     assert_select "li.daily-pixel__attempt--open", 4
-    assert_select "li.daily-pixel__attempt--miss .daily-pixel__mark", text: "✕"
+    assert_select "li.daily-pixel__attempt--miss .daily-pixel__attempt-text", text: /\A✕ /
     assert_select "input#daily-pixel-field"
     [ @card.title, @card.image_url, "steamstatic", "appid" ].each { assert_not_includes response.body, it }
 
@@ -103,11 +104,11 @@ class DailyPixelAnswersControllerTest < ActionDispatch::IntegrationTest
     travel_to(NOW) { pick(@card.id, season: @card.season_number) }
     follow_redirect!
 
-    assert_select "li.daily-pixel__attempt--hit .daily-pixel__mark", text: "✓"
+    assert_select "li.daily-pixel__attempt", 0
     assert_select "img.daily-pixel__cover[src=?]", @card.image_url
     assert_select ".daily-pixel__title", @card.title
-    assert_select ".daily-pixel__result", "Found!"
-    assert_select ".daily-pixel__score", /\A1\/5 · 10:00\z/
+    assert_select ".daily-pixel__result", "Found! · 1/5 · 10:00"
+    assert_select ".daily-pixel__count", "Found · 1/5"
     assert_select "input#daily-pixel-field", 0
     assert_select "img.daily-pixel__image", 0
     assert_select ".daily-pixel__odds", 0
@@ -124,8 +125,8 @@ class DailyPixelAnswersControllerTest < ActionDispatch::IntegrationTest
 
     legendary = legendary_weight(0)
     assert_select ".daily-pixel__capsule .daily-pixel__capsule-name", "Pixel capsule · 3 cards"
-    assert_select ".daily-pixel__capsule-odds", "Drawn at the odds of your answer: #{legendary / 100.0}% Legendary per card."
-    assert_select ".daily-pixel__capsule a[href=?]", booster_path(locale: :en, reserve: "special")
+    assert_select ".daily-pixel__capsule-odds", "Drawn at the odds of your answer: #{shown(legendary / 100.0)} Legendary per card."
+    assert_select ".daily-pixel__result-block a[href=?]", booster_path(locale: :en, reserve: "special")
     assert_select ".daily-pixel__studio"
   end
 
@@ -138,8 +139,8 @@ class DailyPixelAnswersControllerTest < ActionDispatch::IntegrationTest
     page
 
     legendary = legendary_weight(1)
-    assert_select ".daily-pixel__capsule-odds", /#{Regexp.escape("#{legendary / 100.0}%")}/
-    assert_select ".daily-pixel__score", /\A2\/5/
+    assert_select ".daily-pixel__capsule-odds", /#{Regexp.escape(shown(legendary / 100.0))}/
+    assert_select ".daily-pixel__result", /\AFound! · 2\/5/
   end
 
   test "a failed game shows the result, the game and no capsule" do
@@ -147,8 +148,8 @@ class DailyPixelAnswersControllerTest < ActionDispatch::IntegrationTest
     travel_to(NOW) { slugs.each { pick(it) } }
     page
 
-    assert_select ".daily-pixel__result", "Missed"
-    assert_select ".daily-pixel__score", "✕/5"
+    assert_select ".daily-pixel__result", "Missed · ✕/5"
+    assert_select ".daily-pixel__count", "Missed · ✕/5"
     assert_select ".daily-pixel__title", @card.title
     assert_select ".daily-pixel__capsule", 0
     assert_select ".daily-pixel__no-capsule", "Five wrong answers: no capsule today."
@@ -166,7 +167,7 @@ class DailyPixelAnswersControllerTest < ActionDispatch::IntegrationTest
     assert_select "li.daily-pixel__attempt--open", 3
     assert_select ".daily-pixel__odd", 5
     assert_equal %w[legendary epic rare uncommon common], css_select(".daily-pixel__odd").map { it["data-rarity"] }
-    assert_select ".daily-pixel__odd[data-rarity=legendary] .daily-pixel__digits", "#{legendary_weight(2) / 100.0}%"
+    assert_select ".daily-pixel__odd[data-rarity=legendary] .daily-pixel__figure[data-daily-pixel-figure-text-value=?]", format("%.2f", legendary_weight(2) / 100.0).rjust(5, "0")
     assert_select ".daily-pixel__odd[data-rarity=legendary] .daily-pixel__rarity", "Legendary"
     assert_select "button.help-button[data-tip=?]", "These odds hold until 7:00, fall until 21:00, and fall again with each wrong answer."
     assert_select "[data-controller=daily-pixel-snapshot][data-daily-pixel-snapshot-misses-value=?]", "2"
@@ -233,8 +234,8 @@ class DailyPixelAnswersControllerTest < ActionDispatch::IntegrationTest
 
     page(locale: :fr)
 
-    assert_select "li.daily-pixel__attempt--miss", 5
-    assert_select ".daily-pixel__result", "Raté"
+    assert_select "li.daily-pixel__attempt", 0
+    assert_select ".daily-pixel__result", "Raté · ✕/5"
     assert_select ".daily-pixel__no-capsule", "Cinq erreurs : pas de capsule aujourd'hui."
     assert_select "img.daily-pixel__cover[src=?]", @card.image_url
     assert_select "input#daily-pixel-field", 0

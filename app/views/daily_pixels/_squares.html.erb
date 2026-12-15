@@ -1,5 +1,5 @@
-<%# locals: (game:, pad: false) %>
-<div class="daily-pixel__squares" aria-hidden="true">
+<%# locals: (game:, pad: false, labelled: false) %>
+<div class="daily-pixel__squares" <%= labelled ? tag.attributes(role: "img", aria: { label: daily_pixel_squares_label(game) }) : tag.attributes(aria: { hidden: true }) %>>
   <% game.result_squares.each do |hit| %>
     <span class="<%= class_names("daily-pixel__square", "daily-pixel__square--hit": hit, "daily-pixel__square--miss": !hit) %>"></span>
   <% end %>

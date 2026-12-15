@@ -17,7 +17,7 @@ const controllers = {
 const root = () => document.querySelector<HTMLElement>("section.daily-pixel")!
 const frame = () => document.querySelector<HTMLElement>("turbo-frame#daily-pixel")!
 const figures = () => [...document.querySelectorAll<HTMLElement>(".daily-pixel__figure")]
-const digits = () => figures().map((figure) => figure.textContent!.trim())
+const digits = () => figures().map((figure) => figure.dataset.dailyPixelFigureTextValue)
 
 async function settled() {
   await new Promise((resolve) => setTimeout(resolve, 0))
@@ -83,7 +83,7 @@ describe("the daily pixel screen on the server markup", () => {
       expect(root().classList.contains("daily-pixel--shake")).toBe(false)
       expect(figures().some((figure) => figure.classList.contains("daily-pixel__figure--miss"))).toBe(true)
 
-      await vi.advanceTimersByTimeAsync(200)
+      await vi.advanceTimersByTimeAsync(300)
       expect(figures().some((figure) => figure.classList.contains("daily-pixel__figure--miss"))).toBe(false)
     } finally {
       vi.useRealTimers()

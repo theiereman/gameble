@@ -1898,6 +1898,7 @@ en:
   daily_pixels:
     clock:
       hour: "%{hour}:00"
+      next_puzzle_at: Next puzzle at %{time}
       sharp: Sharp image
       sharpens_from: The image sharpens from %{time}
       sharper_at: Sharper at %{time}
@@ -1913,10 +1914,10 @@ en:
     numbers:
       heading: The community today
       own: Your result
-      players:
-        zero: No players
-        one: "%{count} player"
-        other: "%{count} players"
+      players_unit:
+        zero: players
+        one: player
+        other: players
     screen:
       date_format: "%m/%d/%Y"
     share:
@@ -1924,13 +1925,18 @@ en:
       copy: Copy the result
       heading: Share
       manual: Select the text and copy it.
-      preview_label: Text to share
-      title: "Daily Pixel · %{date}"
+      squares_found: ", then found"
+      squares_misses:
+        zero: No wrong answer
+        one: "%{count} wrong answer"
+        other: "%{count} wrong answers"
+      title: "Gameble — Daily Pixel — %{date}"
     show:
-      answer_label: Search for a game
       answer_placeholder: Search the catalog
       answer_title: Which game is this?
       attempt_count: Attempt %{number}/%{total}
+      attempt_count_failed: Missed · ✕/%{total}
+      attempt_count_found: Found · %{attempts}/%{total}
       attempt_hit: "Correct: %{title}"
       attempt_miss: "Wrong: %{title}"
       attempt_open: Attempt %{number}, not played yet
@@ -1943,7 +1949,7 @@ en:
       capsule_open: Open the capsule
       close: Close
       coming: Today's puzzle is on its way.
-      cover_alt: Cover of %{title}
+      cover_alt: Revealed cover of %{title}
       cover_revealed: Cover revealed
       image_alt: Pixelated cover, sharpness %{step} of %{count}
       kicker: Daily Pixel · %{date}
@@ -1958,13 +1964,13 @@ en:
         uncommon: Uncommon
       result_failed: Missed
       result_found: Found!
+      result_line: "%{result} · %{score}"
       reward_help: These odds hold until 7:00, fall until 21:00, and fall again with each wrong answer.
-      reward_help_button: How the current reward works
       reward_title: Current reward
       score_failed: ✕/%{total}
       score_found: "%{attempts}/%{total} · %{time}"
       search_submit: Search
-      studio_line: "%{studio}, %{year}"
+      studio_line: "%{studio} · %{year} ·"
       title: Daily Pixel
   datetime:
     distance_in_words:
@@ -4570,15 +4576,15 @@ en:
           one: "%{count} available"
           other: "%{count} available"
         heading: Put a card up for sale
+        listed: "%{card} is up for sale."
         received: Sold at the starting price, you receive
         relisting: These amounts are those of your previous sale.
         rules: The card is reserved during the sale. You can cancel as long as no offer is leading.
-        listed: "%{card} is up for sale."
         season: "Season %{number}"
+        see_listing: View the sale
         sign_in: Sign in to put a card up for sale.
         sign_in_action: Sign in
         slot_offer_html: "Your %{limit} sale slots are taken: a sale that ends frees one, and the next slot costs %{price}."
-        see_listing: View the sale
         sold_rarities: "The market sells Rare cards and above: entrust the others or trade them with a friend."
         stamp_name: Gamebler Fiscal Stamp
         stamp_text: paid now, never refunded
