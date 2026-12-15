@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import finished from "../../../test/frontend_fixtures/daily_pixel_screen_finished.html?raw"
-import { SETTLE_MS, STEP_MS, VICTORY_HOLD_MS } from "../lib/daily_pixel_unveil"
+import { LIFT_MS, SETTLE_MS, STEP_MS, VICTORY_HOLD_MS } from "../lib/daily_pixel_unveil"
 import { mount, stopMounted } from "../test/mount"
 import DailyPixelUnveilController from "./daily_pixel_unveil_controller"
 
@@ -8,6 +8,7 @@ const FULL = 336
 const controllers = { "daily-pixel-unveil": DailyPixelUnveilController }
 const picture = () => document.querySelector<HTMLElement>(".daily-pixel__picture")!
 const canvas = () => document.querySelector<HTMLCanvasElement>("canvas")!
+const stage = () => document.querySelector<HTMLElement>(".daily-pixel__stage")!
 const victory = () => document.querySelector<HTMLElement>(".daily-pixel__victory")!
 
 describe("the unveil of a finished game", () => {
@@ -49,13 +50,20 @@ describe("the unveil of a finished game", () => {
     expect(canvas().hidden).toBe(false)
     expect(victory().hidden).toBe(true)
 
+    expect(stage().classList.contains("is-lifted")).toBe(true)
+
     const sizes = JSON.parse(picture().dataset.dailyPixelUnveilSizesValue!) as number[]
-    await vi.advanceTimersByTimeAsync(STEP_MS * sizes.length)
+    await vi.advanceTimersByTimeAsync(LIFT_MS + STEP_MS * sizes.length)
     expect(draws.filter((draw) => draw[6] !== FULL).map((draw) => draw[6])).toEqual(sizes)
     expect(picture().classList.contains("is-settling")).toBe(true)
     expect(victory().hidden).toBe(false)
 
     await vi.advanceTimersByTimeAsync(SETTLE_MS + VICTORY_HOLD_MS)
+    expect(picture().classList.contains("is-returning")).toBe(true)
+    expect(stage().classList.contains("is-lifted")).toBe(true)
+
+    await vi.advanceTimersByTimeAsync(LIFT_MS)
+    expect(stage().classList.contains("is-lifted")).toBe(false)
     expect(picture().classList.contains("is-unveiling")).toBe(false)
     expect(canvas().hidden).toBe(true)
     expect(victory().hidden).toBe(true)
