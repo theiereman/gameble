@@ -20,6 +20,9 @@ module Game
         SELECT editions.id, held.quantity - held.reserved AS free, held.reserved
       SQL
 
+      # A copy already up for sale no longer counts toward the doubles and triples filters.
+      FREE_COPIES = "(held.quantity - held.reserved)".freeze
+
       ORDER = <<~SQL.squish.freeze
         ORDER BY editions.rarity DESC, editions.season_number, localised.title COLLATE "C",
                  (cards.slug || ':' || editions.season_number) COLLATE "C"
@@ -29,7 +32,7 @@ module Game
       def self.call(player, locale: I18n.locale, card_slug: nil, filter: CopyFilter.none, refs: nil, offset: 0, limit: nil)
         return [] if refs&.empty?
 
-        sql = [ SELECT, from_sql, filter.conditions, (refs && "AND editions.id IN (:ids)"), ORDER, (limit && "LIMIT :limit OFFSET :offset") ].compact.join(" ")
+        sql = [ SELECT, from_sql, filter.conditions(copies: FREE_COPIES), (refs && "AND editions.id IN (:ids)"), ORDER, (limit && "LIMIT :limit OFFSET :offset") ].compact.join(" ")
         binds = { player_id: player.id, locale: locale.to_s, card_slug:, sold_tiers: SoldRarities.tiers, ids: refs && EntrustableCopies.resolve(refs).values, limit:, offset:,
           **filter.binds }
         rows = ApplicationRecord.connection.select_rows(ApplicationRecord.sanitize_sql_array([ sql, binds ]), "Game::Market::SellableCopies")
@@ -41,7 +44,7 @@ module Game
       end
 
       def self.count(player, locale: I18n.locale, card_slug: nil, filter: CopyFilter.none)
-        sql = [ "SELECT COUNT(*)", from_sql, filter.conditions ].join(" ")
+        sql = [ "SELECT COUNT(*)", from_sql, filter.conditions(copies: FREE_COPIES) ].join(" ")
         binds = { player_id: player.id, locale: locale.to_s, card_slug:, sold_tiers: SoldRarities.tiers, **filter.binds }
         ApplicationRecord.connection.select_value(ApplicationRecord.sanitize_sql_array([ sql, binds ]), "Game::Market::SellableCopies").to_i
       end

@@ -4573,10 +4573,12 @@ en:
         received: Sold at the starting price, you receive
         relisting: These amounts are those of your previous sale.
         rules: The card is reserved during the sale. You can cancel as long as no offer is leading.
+        listed: "%{card} is up for sale."
         season: "Season %{number}"
         sign_in: Sign in to put a card up for sale.
         sign_in_action: Sign in
         slot_offer_html: "Your %{limit} sale slots are taken: a sale that ends frees one, and the next slot costs %{price}."
+        see_listing: View the sale
         sold_rarities: "The market sells Rare cards and above: entrust the others or trade them with a friend."
         stamp_name: Gamebler Fiscal Stamp
         stamp_text: paid now, never refunded

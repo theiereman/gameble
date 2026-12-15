@@ -3,68 +3,10 @@
 <% content_for :public_page, true unless current_player %>
 <% content_for :back_button, true %>
 <% content_for :phone_back do %><%= phone_back_link t("market.listings.show.back"), market_path %><% end %>
-<% signed_out = current_player.nil? || @signed_out %>
-<%= tag.section class: "market-sale page page--regular", aria: { labelledby: "market-sale-heading" }, data: { controller: ("purchase-dialog" if @sale_slot) } do %>
+<%= tag.section class: "market-sale page page--regular", aria: { labelledby: "market-sale-heading" } do %>
   <header class="market-sale__header">
     <h1 id="market-sale-heading" class="visually-hidden"><%= t(".heading") %></h1>
     <%= render "shell/balance_chip", placement: :header %>
   </header>
-
-  <% if signed_out %>
-    <%= render PanelComponent.new(class: "market-sale__notice") do %>
-      <p><%= t(".sign_in") %></p>
-      <%= render ButtonComponent.new(variant: :link, href: sign_in_path) do %><%= t(".sign_in_action") %><% end %>
-    <% end %>
-  <% else %>
-    <% if @suspended %>
-      <%= render "market/suspended_banner" %>
-    <% elsif !@open %>
-      <%= render PanelComponent.new(class: "market-sale__notice", role: "status") do %>
-        <p><%= t(".closed") %></p>
-        <%= render ButtonComponent.new(variant: :link, href: market_path) do %><%= t(".closed_action") %><% end %>
-      <% end %>
-    <% end %>
-
-    <% if !@holds_copies %>
-      <%= render "market/sales/refusal", slots: %i[grid form] %>
-      <%= render PanelComponent.new(class: "market-sale__notice") do %>
-        <p><%= t(".empty") %> <%= t(".sold_rarities") %></p>
-        <%= render ButtonComponent.new(variant: :link, href: booster_path) do %><%= t(".empty_action") %><% end %>
-      <% end %>
-    <% else %>
-      <%= form_with url: market_sales_path, id: "listing-form", class: "market-sale__form",
-            data: { turbo: false, layout: "wide", chosen: @chosen_ref.present?.to_s, step: (@chosen_ref ? "2" : "1"),
-                    **sale_root_data(open: @open && !@slots_full, available: @available, figures: sale_figures) } do %>
-        <%= hidden_field_tag :settings, @settings.token, id: nil %>
-        <%= hidden_field_tag :card, @card_slug, id: nil if @card_slug %>
-        <%= hidden_field_tag :ref, @chosen_ref.to_s, id: nil, data: { listing_form_target: "ref" } %>
-        <% if @chosen_copy %>
-          <%= tag.span hidden: true, data: { listing_form_target: "edition", **sale_edition_data(@chosen_copy, @settings, orders: @order_prices.fetch(@chosen_ref, [])) } %>
-        <% end %>
-        <p class="market-sale__step" data-listing-form-target="step"><%= t(".step", step: @chosen_ref ? 2 : 1) %></p>
-        <p class="market-sale__sold"><%= t(".sold_rarities") %></p>
-        <% if @card_slug %>
-          <p class="market-sale__card-only">
-            <%= t(".card_only", title: @card_title) %>
-            <%= render ButtonComponent.new(variant: :link, href: new_market_sale_path) do %><%= t(".all_cards") %><% end %>
-          </p>
-        <% end %>
-        <% if @relisting && @chosen_ref %>
-          <p class="market-sale__relisting"><%= t(".relisting") %></p>
-        <% end %>
-        <div class="market-sale__layout">
-          <div class="market-sale__main">
-            <%= render "market/copy_filters", filter: @filter, form: "sale-filter", search_id: "sale-search", wanted: @wanted.size, rarities: Game::Market::SoldRarities::RARITIES %>
-            <%= render "market/sales/grid" %>
-          </div>
-          <div class="sale-form dock">
-            <%= render "market/sales/fields" %>
-            <%= render "market/sales/summary" %>
-          </div>
-        </div>
-      <% end %>
-      <%= tag.form id: "sale-filter", action: @grid_path, method: :get, hidden: true, data: { turbo_frame: "sale-results" } %>
-      <%= render "shell/purchase_dialog", frame: "slot-purchase", target: "_top", loading: t("slot_purchases.dialog.loading") if @sale_slot %>
-    <% end %>
-  <% end %>
+  <%= render "market/sales/region" %>
 <% end %>

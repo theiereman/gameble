@@ -151,7 +151,7 @@ class Market::SalesControllerTest < ActionDispatch::IntegrationTest
     get new_market_sale_path(locale: :en, ref: ref(@rare))
 
     assert_response :success
-    assert_select "section.market-sale[data-controller=purchase-dialog]"
+    assert_select ".market-sale__region[data-controller=purchase-dialog]"
     assert_select "#sale-slots", text: /Your 5 sale slots are taken: a sale that ends frees one, and the next slot costs\s+500/
     assert_select ".sale-summary__submit a.button[aria-haspopup=dialog][aria-describedby=sale-slots][data-action='purchase-dialog#open'][href=?]",
       new_slot_purchase_path(locale: :en, capacity: "sales", slot: 6, ref: ref(@rare)), "GET SLOT 6"
@@ -403,6 +403,24 @@ class Market::SalesControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ 250, 72 ], [ listing.starting_price, listing.duration_hours ]
     assert_equal 1, reserved_copies_of(@player, @epic.id)
     assert_equal 450, Game::Market::Balance.call(@player).available
+  end
+
+  test "a sale posted through Turbo draws the screen again in place without the edition now up for sale" do
+    hold(@player, @epic.id, 2)
+    hold(@player, @rare.id, 2)
+    sign_in(@player)
+
+    assert_difference -> { listing_count }, 1 do
+      post_sale(headers: { "Accept" => "text/vnd.turbo-stream.html" }, filter: { doubles: "1" })
+    end
+
+    assert_response :success
+    assert_equal "text/vnd.turbo-stream.html", response.media_type
+    assert_select "turbo-stream[action=replace][target=market-sale-region]"
+    assert_select "turbo-stream .market-sale__listed", text: /Portal.*is up for sale/m
+    assert_select "turbo-stream [role=option]", 1
+    assert_select "turbo-stream [role=option][data-ref=?]", ref(@rare)
+    assert_select "turbo-stream input[name='filter[doubles]']"
   end
 
   test "a quick sale asked in JSON lists the card and answers created" do

@@ -1,3 +1,7 @@
+.market-sale__region {
+  display: contents;
+}
+
 .market-sale__header,
 .market-sale__form {
   display: flex;

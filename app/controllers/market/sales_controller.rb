@@ -33,6 +33,7 @@ module Market
       result = card_season_id && list(card_season_id)
       if result&.success?
         return head(:created) if request.format.json?
+        return show_listed(result.value!, card_season_id) if request.format.turbo_stream?
 
         return redirect_to market_listing_path(token: result.value!.token), status: :see_other
       end
@@ -41,6 +42,16 @@ module Market
     end
 
     private
+      Listed = Data.define(:title, :token)
+
+      # The sale stays on this screen, drawn again from what the seller still holds, so the next one can follow at once.
+      def show_listed(listing, card_season_id)
+        title = Game::Market::CardNames.call([ card_season_id ])[card_season_id]&.title
+        load_page(card_slug: asked_card_slug(params[:card].presence))
+        @listed = Listed.new(title:, token: listing.token)
+        render :create
+      end
+
       def figures_for(order_prices, typed_start)
         return Game::Market::SalePreview::EMPTY unless @settings
 

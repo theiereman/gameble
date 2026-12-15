@@ -21,11 +21,11 @@ module Game
 
       def narrowing? = count.positive? || query.present?
 
-      # Conditions on a list of holdings joined as Market::EditionJoins lists them.
-      def conditions
+      # Conditions on a list of holdings joined as Market::EditionJoins lists them; `copies` is the count the doubles and triples filters read.
+      def conditions(copies: "held.quantity")
         [ ("AND (#{format(FOLDED, "localised.title")} LIKE :pattern OR #{format(FOLDED, "fallback.title")} LIKE :pattern)" if query.present?),
           ("AND editions.rarity IN (:tiers)" if rarities.any?),
-          ("AND held.quantity >= 2" if doubles), ("AND held.quantity >= 3" if triples),
+          ("AND #{copies} >= 2" if doubles), ("AND #{copies} >= 3" if triples),
           ("AND editions.id IN (:wanted_ids)" if wanted?) ].compact.join(" ")
       end
 

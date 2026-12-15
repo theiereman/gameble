@@ -25,7 +25,7 @@ class MarketListingSystemTest < ApplicationSystemTestCase
     sign_in_browser(@player.steam_id)
   end
 
-  test "a start under the minimum is refused inline and the amount stays, then the player lists a copy from the card detail at 24 H, lands on the Annonce and finds it on the market" do
+  test "a start under the minimum is refused inline and the amount stays, then the player lists a copy from the card detail at 24 H, stays on the sale screen, opens the Annonce and finds it on the market" do
     sign_in_through_the_site
 
     visit new_market_card_sale_path(locale: :en, slug: @rare.card.slug)
@@ -51,8 +51,11 @@ class MarketListingSystemTest < ApplicationSystemTestCase
 
     click_on "PUT UP FOR SALE"
 
-    assert_selector "#market-listing-heading:focus"
+    assert_selector ".market-sale__listed", text: "is up for sale"
     assert_equal 1, listing_count
+    click_on "View the sale"
+
+    assert_selector "#market-listing-heading:focus"
     visit market_path(locale: :en)
     assert_selector ".listing-tile", count: 1
   end

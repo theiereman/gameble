@@ -79,6 +79,16 @@ class Game::Market::SellableCopiesTest < ActiveSupport::TestCase
     assert_equal 2, Game::Market::SellableCopies.count(@player, locale: :en, filter: Game::Market::CopyFilter.new(doubles: true))
   end
 
+  test "the doubles and triples filters count the free copies, so an edition already up for sale drops out" do
+    hold(@player, @epic.id, 2, reserved: 1)
+    hold(@player, @rare.id, 3)
+    refs = ->(filter) { Game::Market::SellableCopies.call(@player, locale: :en, filter:).map(&:ref) }
+
+    assert_equal [ "#{@rare.card.slug}:#{@rare.season.number}" ], refs.(Game::Market::CopyFilter.new(doubles: true))
+    assert_equal [ "#{@rare.card.slug}:#{@rare.season.number}" ], refs.(Game::Market::CopyFilter.new(triples: true))
+    assert_equal 1, Game::Market::SellableCopies.count(@player, locale: :en, filter: Game::Market::CopyFilter.new(doubles: true))
+  end
+
   test "the search ignores accents" do
     hold(@player, @epic.id, 1)
     retitle_card(@epic.card_id, "Éclair")
