@@ -1325,6 +1325,20 @@ class LibraryControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "the entry unfolds the other goals when the hub's see-all link asks for them" do
+    entry_season
+    player = accounts_players(:player)
+    %w[horror pirates cosy roguelike].each do
+      theme(it, 5)
+      Game::AddGoal.new.call(player:, kind: "theme", key: it).value!
+    end
+    sign_in(player)
+
+    get library_path(locale: :en, goals: "all")
+
+    assert_select "#goals details.goals__more[open]"
+  end
+
   test "a player who holds no card sees the ways to all the cards and all the sets and a line pointing to them; a visitor is sent to the landing" do
     entry_season
     %w[horror pirates cosy roguelike rpg].each { theme(it, 20) }

@@ -451,7 +451,23 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ "/en/library/theme/horror", "/en/library/theme/roguelike" ], rows.map { it["href"] }
     assert_equal [ "1", "2" ], rows.map { it.at_css(".goal-bookmark").text.squish }
     assert_equal [ "1/12", "3/12" ], rows.map { it.at_css(".goal-row__count").text.squish }
-    assert_select ".hub-goals a.button--link[href='/en/library#goals']", "See all"
+    assert_select ".hub-goals a.button--link[href=?]", "/en/library?goals=all#goals", text: "See all"
+  end
+
+  test "the hub lists three goals at most, just under the Daily Pixel panel" do
+    season, cards = published_cards(60)
+    cards.each_slice(12).to_a.each_with_index do |slice, index|
+      insert_theme(slice, key: "theme-#{index}", season:)
+      hold_all(@player, slice.first(2))
+      Game::AddGoal.new.call(player: @player, kind: "theme", key: "theme-#{index}").value!
+    end
+    sign_in(@player)
+
+    get home_path(locale: :en)
+
+    assert_select ".hub-goals .goal-row", 3
+    assert_select ".hub__pixel + .hub-goals"
+    assert_select ".hub__pixel #daily-pixel-panel"
   end
 
   test "no published season: no goals block and no collection meta" do

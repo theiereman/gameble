@@ -3,7 +3,7 @@
     <%= render "library/all_cards_tile", **all_cards %>
     <%= render "library/all_sets_tile", **all_sets %>
   </div>
-  <%= render("library/goals", goals:, slots: goal_slots, suggestions: goal_suggestions, to_order: cards_to_order) %>
+  <%= render("library/goals", goals:, slots: goal_slots, suggestions: goal_suggestions, to_order: cards_to_order, unfolded: local_assigns[:goals_unfolded]) %>
   <%= turbo_frame_tag "set-entry-in-progress", src: in_progress_url, loading: :lazy, class: "set-entry__in-progress", target: "_top" do %>
     <p class="set-entry__loading"><%= t("library.entry.loading") %></p>
   <% end %>

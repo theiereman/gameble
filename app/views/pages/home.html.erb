@@ -20,13 +20,16 @@
     <%= render "pages/brotherhood_panel", inventory: @grand_inventory, members: @brotherhood_members, post: @post %>
     <%= render "pages/goal", goal: @goal, reward: @goal_reward, bank: @bank %>
     <%= render "pages/daily_booster", bank: @bank, primary: @showcase.present? if @bank[:bonus_collectable] || @bank[:bonus_collected] %>
-    <%= render "daily_pixels/entry", frame: @daily_pixel_frame, game: @daily_pixel_game %>
     <% if @market_pulse %><%= render "pages/market_panel", pulse: @market_pulse, outbid: shell_outbid_count %><% end %>
     <%= render "fortune_panels/panel", panel: @fortune_panel %>
     <div class="hub__phone-feed">
       <%= render "shell/live_strip", items: @live_strip, title: t(".live.title"), id: "hub-live", stacked: true, subscribe: false,
             open_label: t(".live.open"), title_class: "hub-section-title" %>
     </div>
+  </div>
+
+  <div class="hub__pixel">
+    <%= render "daily_pixels/entry", frame: @daily_pixel_frame, game: @daily_pixel_game %>
   </div>
 
   <%= render "pages/goals_in_progress", goals: @goals if @goals.any? %>

@@ -13,10 +13,11 @@
 .hub {
   display: grid;
   grid-template-columns: 340px minmax(0, 1fr) 340px;
-  grid-template-rows: auto auto auto 1fr;
+  grid-template-rows: auto auto auto auto 1fr;
   grid-template-areas:
     "kicker showcase aside"
     "menu showcase aside"
+    "pixel showcase aside"
     "goals showcase aside"
     ". showcase aside";
   gap: var(--space-6) var(--space-column-gap-wide);
@@ -33,6 +34,11 @@
 
 .hub-showcase {
   grid-area: showcase;
+}
+
+.hub__pixel {
+  grid-area: pixel;
+  min-width: 0;
 }
 
 .hub-goals {

@@ -1,4 +1,4 @@
-<%# locals: (goals:, slots:, suggestions: [], to_order: {}) %>
+<%# locals: (goals:, slots:, suggestions: [], to_order: {}, unfolded: false) %>
 <% free = goal_free_slot(goals, slots) %>
 <section id="goals" class="set-entry__section goals" aria-labelledby="goals-title">
   <%= render PanelComponent.new(brackets: true, class: "goals__panel") do %>
@@ -12,7 +12,7 @@
         <%= render partial: "library/goal_item", collection: shown, as: :need, locals: { to_order: } %>
       </ol>
       <% if folded.any? %>
-        <details class="goals__more">
+        <details class="goals__more" <%= "open" if unfolded %>>
           <summary class="button button--link goals__more-toggle"><%= t("library.entry.goals.more", count: folded.size) %></summary>
           <ol class="goals__list" start="<%= shown.size + 1 %>">
             <%= render partial: "library/goal_item", collection: folded, as: :need, locals: { to_order: } %>
