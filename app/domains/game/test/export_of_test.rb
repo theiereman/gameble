@@ -74,9 +74,8 @@ class Game::ExportOfTest < ActiveSupport::TestCase
     today = Game::DailyPixel::Draw.new.call(date: Date.new(2026, 12, 15)).value!
     yesterday = Game::DailyPixel::Draw.new.call(date: Date.new(2026, 12, 14)).value!
     other = Game::DailyPixel::Draw.new.call(date: Date.new(2026, 12, 13)).value!
-    capsule = create_pack(@player, kind: :pixel, cards: [ @portal, @common, @rare ])
     won = daily_pixel_play!(yesterday, @player, attempts: 2, found: true)
-    won.update!(capsule_pack_id: capsule.id)
+    won.update!(capsule_odds: { "5" => 10_000 })
     daily_pixel_play!(today, @player, attempts: 3, found: false, finished: false)
     daily_pixel_play!(other, @friend, attempts: 1, found: true)
 

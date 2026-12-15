@@ -94,8 +94,8 @@ module Game
 
     def self.daily_pixel_plays(player)
       PixelPlay.where(player_id: player.id).where.not(finished_at: nil).joins(:puzzle).order("game_daily_pixels.puzzle_date")
-        .pluck("game_daily_pixels.puzzle_date", Arel.sql("cardinality(game_daily_pixel_plays.card_season_ids)"), :found_at, :finished_at, :capsule_pack_id)
-        .map { |date, attempts, found_at, finished_at, pack_id| DailyPixelPlayRow.new(puzzle_date: date, attempts:, found_at:, finished_at:, capsule_granted: pack_id.present?) }
+        .pluck("game_daily_pixels.puzzle_date", Arel.sql("cardinality(game_daily_pixel_plays.card_season_ids)"), :found_at, :finished_at, :capsule_odds)
+        .map { |date, attempts, found_at, finished_at, odds| DailyPixelPlayRow.new(puzzle_date: date, attempts:, found_at:, finished_at:, capsule_granted: odds.present?) }
     end
 
     def self.bought_slots(player) = CapacitySlot.where(player_id: player.id).order(:kind).pluck(:kind, :bought).map { SlotRow.new(*it) }

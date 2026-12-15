@@ -1,0 +1,11 @@
+<%= turbo_stream.update "daily-pixel-panel" do %>
+  <%= render "daily_pixels/panel", frame: @frame, game: @game %>
+<% end %>
+<% if @game&.finished? %>
+  <%= turbo_stream.replace "daily-pixel-capsule", partial: "daily_pixels/capsule", locals: { game: @game } %>
+<% end %>
+<%= turbo_stream.replace "booster-daily", partial: "boosters/daily", locals: { bank: @bank } %>
+<%= turbo_stream.replace "packs-chip", partial: "shell/packs_chip", locals: { bank: @bank, refresh: true } %>
+<%= turbo_stream.replace "hub-menu-booster", partial: "pages/menu_booster", locals: { bank: @bank } %>
+<%= turbo_stream.replace "hub-showcase-actions", partial: "pages/showcase_actions", locals: { bank: @bank } %>
+<%= turbo_stream.append "toasts" do %><%= render ToastComponent.new(message: @message, tone: @tone) %><% end %>

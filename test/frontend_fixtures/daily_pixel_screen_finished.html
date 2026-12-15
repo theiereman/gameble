@@ -32,14 +32,17 @@
       <span class="daily-pixel__studio">Valve · 2007 ·
         <span class="daily-pixel__game-rarity" data-rarity="epic">Epic</span></span>
     </p>
-      <div class="daily-pixel__capsule">
-        <span class="daily-pixel__emblem" aria-hidden="true"></span>
-        <div class="daily-pixel__capsule-text">
-          <p class="daily-pixel__capsule-name">Pixel capsule · 3 cards</p>
-          <p class="daily-pixel__capsule-odds">Drawn at the odds of your answer: 2.4% Legendary per card.</p>
-        </div>
+    <div id="daily-pixel-capsule" class="daily-pixel__capsule-block">
+    <div class="daily-pixel__capsule">
+      <span class="daily-pixel__emblem" aria-hidden="true"></span>
+      <div class="daily-pixel__capsule-text">
+        <p class="daily-pixel__capsule-name">Pixel capsule · 3 cards</p>
+        <p class="daily-pixel__capsule-odds">Drawn at the odds of your answer: 2.4% Legendary per card.</p>
       </div>
-      <a class="button button--secondary daily-pixel__open" data-turbo-frame="_top" href="/en/booster?reserve=special">Open the capsule</a>
+    </div>
+      <form data-turbo-frame="_top" class="button-form" method="post" action="/en/daily-pixel/capsule"><button class="button button--primary daily-pixel__open" type="submit">Collect</button></form>
+
+</div>
 
   </div>
   <section class="daily-pixel__share" aria-labelledby="daily-pixel-share-title" data-controller="share" data-share-copied-value="Result copied" data-share-manual-value="Select the text and copy it.">

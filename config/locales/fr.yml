@@ -4951,6 +4951,10 @@ fr:
   daily_pixel_answers:
     create:
       throttled: "Trop de réponses en une minute. Réessayez dans un instant."
+  daily_pixel_capsules:
+    create:
+      collected: "Une capsule Pixel rejoint vos capsules spéciales."
+      throttled: "Trop de tentatives en une minute. Réessayez dans un instant."
   daily_pixel_searches:
     show:
       found:
@@ -4967,6 +4971,7 @@ fr:
       sharper_at: "Plus nette à %{time}"
       time: "%{hour} h %{minute}"
     hub:
+      capsule_ready: "Capsule prête"
       capsule_where: "dans vos capsules spéciales"
       capsule_won: "Capsule Pixel gagnée"
       cover_alt: "Jaquette du jour, netteté %{step} sur %{count}"
@@ -5004,6 +5009,7 @@ fr:
       attempt_miss: "Raté : %{title}"
       attempt_open: "Essai %{number}, pas encore joué"
       attempts_heading: "Essais"
+      capsule_collect: "Récupérer"
       capsule_name:
         zero: "Capsule Pixel"
         one: "Capsule Pixel · %{count} carte"
@@ -6436,6 +6442,7 @@ fr:
       not_ready: "Le puzzle du jour n'est pas encore prêt."
       not_today: "Ce puzzle n'est plus celui du jour."
       repeat: "Vous avez déjà tenté ce jeu."
+      nothing_to_collect: "Aucune capsule Pixel ne vous attend."
       unknown_card: "Ce jeu n'est pas au catalogue."
     steam:
       library_private: "Cette bibliothèque Steam est privée."

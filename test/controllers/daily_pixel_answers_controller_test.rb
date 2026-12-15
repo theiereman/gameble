@@ -126,8 +126,15 @@ class DailyPixelAnswersControllerTest < ActionDispatch::IntegrationTest
     legendary = legendary_weight(0)
     assert_select ".daily-pixel__capsule .daily-pixel__capsule-name", "Pixel capsule · 3 cards"
     assert_select ".daily-pixel__capsule-odds", "Drawn at the odds of your answer: #{shown(legendary / 100.0)} Legendary per card."
-    assert_select ".daily-pixel__result-block a[href=?]", booster_path(locale: :en, reserve: "special")
+    assert_select "#daily-pixel-capsule form[action=?][method=post] button", daily_pixel_capsule_path(locale: :en), "Collect"
+    assert_select ".daily-pixel__result-block a[href=?]", booster_path(locale: :en, reserve: "special"), 0
     assert_select ".daily-pixel__studio"
+
+    travel_to(NOW) { Game::DailyPixel::CollectCapsule.new.call(player: @player, now: NOW).value! }
+    page
+
+    assert_select "#daily-pixel-capsule form", 0
+    assert_select "#daily-pixel-capsule a[href=?]", booster_path(locale: :en, reserve: "special"), "Open the capsule"
   end
 
   test "the odds of the capsule keep the misses before the find" do

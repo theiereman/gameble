@@ -17,18 +17,7 @@
       <span class="daily-pixel__studio"><%= t("daily_pixels.show.studio_line", studio: reveal.studio, year: reveal.year) %>
         <span class="daily-pixel__game-rarity" data-rarity="<%= reveal.rarity %>"><%= CardStrings.new.rarity_name(reveal.rarity) %></span></span>
     </p>
-    <% if game.capsule_granted? %>
-      <div class="daily-pixel__capsule">
-        <span class="daily-pixel__emblem" aria-hidden="true"></span>
-        <div class="daily-pixel__capsule-text">
-          <p class="daily-pixel__capsule-name"><%= t("daily_pixels.show.capsule_name", count: Game::PackRules.call.pixel_size) %></p>
-          <p class="daily-pixel__capsule-odds"><%= t("daily_pixels.show.capsule_odds", odds: daily_pixel_percent(game.capsule_legendary_odds)) %></p>
-        </div>
-      </div>
-      <%= render ButtonComponent.new(variant: :secondary, href: booster_path(reserve: "special"), turbo_frame: "_top", class: "daily-pixel__open") do %><%= t("daily_pixels.show.capsule_open") %><% end %>
-    <% elsif game.failed? %>
-      <p class="daily-pixel__no-capsule"><%= t("daily_pixels.show.no_capsule") %></p>
-    <% end %>
+    <%= render "daily_pixels/capsule", game: %>
   </div>
   <%= render "daily_pixels/share", frame:, game: %>
   <%= render "daily_pixels/numbers", game:, numbers: %>

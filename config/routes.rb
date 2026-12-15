@@ -77,6 +77,7 @@ Rails.application.routes.draw do
     get "daily-pixel/panel" => "daily_pixel_panels#show", as: :daily_pixel_panel
     get "daily-pixel/search" => "daily_pixel_searches#show", as: :daily_pixel_search
     post "daily-pixel/answers" => "daily_pixel_answers#create", as: :daily_pixel_answers
+    post "daily-pixel/capsule" => "daily_pixel_capsules#create", as: :daily_pixel_capsule
     # The visitor's motion switch, written into the motion cookie.
     post "motion" => "motions#create", as: :motion
 

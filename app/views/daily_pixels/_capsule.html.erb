@@ -1,0 +1,19 @@
+<%# locals: (game:) %>
+<div id="daily-pixel-capsule" class="daily-pixel__capsule-block">
+  <% if game.capsule_won? %>
+    <div class="daily-pixel__capsule">
+      <span class="daily-pixel__emblem" aria-hidden="true"></span>
+      <div class="daily-pixel__capsule-text">
+        <p class="daily-pixel__capsule-name"><%= t("daily_pixels.show.capsule_name", count: Game::PackRules.call.pixel_size) %></p>
+        <p class="daily-pixel__capsule-odds"><%= t("daily_pixels.show.capsule_odds", odds: daily_pixel_percent(game.capsule_legendary_odds)) %></p>
+      </div>
+    </div>
+    <% if game.capsule_collected? %>
+      <%= render ButtonComponent.new(variant: :secondary, href: booster_path(reserve: "special"), turbo_frame: "_top", class: "daily-pixel__open") do %><%= t("daily_pixels.show.capsule_open") %><% end %>
+    <% else %>
+      <%= render ButtonComponent.new(variant: :primary, href: daily_pixel_capsule_path, method: :post, turbo_frame: "_top", class: "daily-pixel__open") do %><%= t("daily_pixels.show.capsule_collect") %><% end %>
+    <% end %>
+  <% elsif game.failed? %>
+    <p class="daily-pixel__no-capsule"><%= t("daily_pixels.show.no_capsule") %></p>
+  <% end %>
+</div>

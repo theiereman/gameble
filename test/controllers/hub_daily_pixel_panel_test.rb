@@ -39,7 +39,7 @@ class HubDailyPixelPanelTest < ActionDispatch::IntegrationTest
 
   def hub(locale) = travel_to(NOW) { get home_path(locale:) }
 
-  def panel_selector = ".hub__aside section.daily-pixel-panel"
+  def panel_selector = ".hub__pixel section.daily-pixel-panel"
 
   def current_frame = travel_to(NOW) { Game::DailyPixel::Current.call }
 
@@ -103,20 +103,38 @@ class HubDailyPixelPanelTest < ActionDispatch::IntegrationTest
     assert_select panel_selector do
       assert_select ".daily-pixel__square--miss", 2
       assert_select ".daily-pixel__square--hit", 1
-      assert_select ".daily-pixel-panel__state", "3/5 · 10 h 00"
       assert_select ".daily-pixel__square", 5
       assert_select ".daily-pixel__square:not(.daily-pixel__square--hit):not(.daily-pixel__square--miss)", 2
       assert_select ".daily-pixel-panel__next-label", "Prochain puzzle"
       assert_select ".daily-pixel-panel__next-time", "dans 15 h 00"
       assert_select "a.hub-linked__link[href=?]", daily_pixel_path(locale: :fr)
       assert_select "img", 0
+      assert_select ".daily-pixel-panel__state--ready", "Capsule prête"
+      assert_select ".daily-pixel-panel__frame--ready"
       assert_select ".daily-pixel-panel__capsule-name", "Capsule Pixel gagnée"
-      assert_select ".daily-pixel-panel__capsule .daily-pixel-panel__note", "dans vos capsules spéciales"
+      assert_select ".daily-pixel-panel__capsule form[action=?][method=post] button", daily_pixel_capsule_path(locale: :fr), "Récupérer"
+      assert_select ".daily-pixel-panel__capsule .daily-pixel-panel__note", 0
       assert_select ".daily-pixel-panel__odds", 0
     end
     section = css_select(panel_selector).first.to_s
     assert_not_includes section, answer_view.title
     assert_not_includes section, "%"
+  end
+
+  test "found and collected: the capsule line says where it is, with no button and no ready state" do
+    miss(1)
+    answer(answer_card_slug)
+    travel_to(NOW) { Game::DailyPixel::CollectCapsule.new.call(player: @player, now: NOW).value! }
+
+    hub(:fr)
+
+    assert_select panel_selector do
+      assert_select ".daily-pixel-panel__state--ready", 0
+      assert_select ".daily-pixel-panel__state", "2/5 · 10 h 00"
+      assert_select ".daily-pixel-panel__frame--ready", 0
+      assert_select ".daily-pixel-panel__capsule .daily-pixel-panel__note", "dans vos capsules spéciales"
+      assert_select ".daily-pixel-panel__capsule button", 0
+    end
   end
 
   test "failed: five squares and the cross score, in English" do

@@ -55,6 +55,9 @@ class DailyPixelTest < ApplicationSystemTestCase
     assert_selector ".daily-pixel__title", text: answer
     assert_selector ".daily-pixel__capsule .daily-pixel__capsule-odds"
     assert_no_selector "#daily-pixel-field"
+    find("#daily-pixel-capsule button", text: /#{Regexp.escape(I18n.t("daily_pixels.show.capsule_collect", locale:))}/i).click
+    assert_selector "#daily-pixel-capsule a", text: /#{Regexp.escape(I18n.t("daily_pixels.show.capsule_open", locale:))}/i
+    assert_no_selector "#daily-pixel-capsule button"
   end
 
   %i[en fr].each do |locale|

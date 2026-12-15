@@ -3,8 +3,9 @@ module Game
     module Progress
       Attempt = Data.define(:title, :hit)
       Reveal = Data.define(:title, :studio, :year, :rarity, :cover)
-      PixelGame = Data.define(:attempts, :state, :found_at, :reveal, :tried_card_ids, :capsule_legendary_odds) do
-        def capsule_granted? = !capsule_legendary_odds.nil?
+      PixelGame = Data.define(:attempts, :state, :found_at, :reveal, :tried_card_ids, :capsule_legendary_odds, :capsule_collected) do
+        def capsule_won? = !capsule_legendary_odds.nil?
+        def capsule_collected? = capsule_collected
         def finished? = state != :playing
         def found? = state == :found
         def failed? = state == :failed
@@ -25,7 +26,8 @@ module Game
         state = state_of(play)
 
         PixelGame.new(attempts:, state:, found_at: play&.found_at, reveal: (reveal_of(answer) if state != :playing),
-          tried_card_ids: tried.filter_map { views[it]&.card_id }, capsule_legendary_odds: capsule_legendary_odds(play))
+          tried_card_ids: tried.filter_map { views[it]&.card_id }, capsule_legendary_odds: capsule_legendary_odds(play),
+          capsule_collected: play&.capsule_pack_id.present?)
       end
 
       def self.capsule_legendary_odds(play)
