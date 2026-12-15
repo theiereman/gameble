@@ -5033,6 +5033,7 @@ fr:
         uncommon: "Peu com."
       result_failed: "Raté"
       result_found: "Trouvé !"
+      victory: "Victoire !"
       result_line: "%{result} · %{score}"
       reward_help: "Ces chances tiennent jusqu'à 7 h, baissent jusqu'à 21 h, et baissent encore à chaque erreur."
       reward_title: "Récompense actuelle"
@@ -6441,8 +6442,8 @@ fr:
       finished: "Le jeu du jour est terminé."
       not_ready: "Le puzzle du jour n'est pas encore prêt."
       not_today: "Ce puzzle n'est plus celui du jour."
-      repeat: "Vous avez déjà tenté ce jeu."
       nothing_to_collect: "Aucune capsule Pixel ne vous attend."
+      repeat: "Vous avez déjà tenté ce jeu."
       unknown_card: "Ce jeu n'est pas au catalogue."
     steam:
       library_private: "Cette bibliothèque Steam est privée."

@@ -1,0 +1,69 @@
+.daily-pixel__picture {
+  position: relative;
+  overflow: hidden;
+}
+
+.daily-pixel__unveil {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  image-rendering: pixelated;
+}
+
+.daily-pixel__unveil[hidden],
+.daily-pixel__victory[hidden] {
+  display: none;
+}
+
+.daily-pixel__picture.is-unveiling .daily-pixel__cover {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  opacity: 0;
+}
+
+.daily-pixel__picture.is-settling .daily-pixel__cover {
+  opacity: 1;
+  transition: opacity 420ms ease-out;
+}
+
+.daily-pixel__victory {
+  position: absolute;
+  inset: auto 0 var(--space-5);
+  margin: 0;
+  color: var(--color-text-max);
+  font: 700 1.75rem / 1 var(--font-family-jetbrains-mono);
+  letter-spacing: 0.12em;
+  text-align: center;
+  text-shadow:
+    0 0 18px var(--color-capsule-pixel),
+    0 3px 0 var(--color-outline);
+  text-transform: uppercase;
+  animation: daily-pixel-victory 900ms cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+
+@keyframes daily-pixel-victory {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.daily-pixel__side {
+  transition: opacity 420ms ease-out;
+}
+
+.daily-pixel__layout:has(.is-unveiling) .daily-pixel__side {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .daily-pixel__victory {
+    animation: none;
+  }
+}

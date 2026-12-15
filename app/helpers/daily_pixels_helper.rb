@@ -1,4 +1,6 @@
 module DailyPixelsHelper
+  UNVEIL_CANVAS = 336
+
   def daily_pixel_hour(time) = t("daily_pixels.clock.hour", hour: Game::DailyPixel::ParisTime.call(time).hour)
 
   def daily_pixel_minute_of_day(time)
@@ -9,6 +11,8 @@ module DailyPixelsHelper
   def daily_pixel_date(date) = l(date, format: t("daily_pixels.screen.date_format"))
 
   def daily_pixel_attempt_number(game) = game.finished? ? game.attempts.size : game.attempts.size + 1
+
+  def daily_pixel_unveil_sizes(frame) = DailyPixelCover::GRIDS.drop(frame.step - 1)
 
   def daily_pixel_misses(game) = game.attempts.count { !it.hit }
 

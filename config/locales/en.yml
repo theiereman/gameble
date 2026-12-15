@@ -1970,6 +1970,7 @@ en:
         uncommon: Uncommon
       result_failed: Missed
       result_found: Found!
+      victory: Victory!
       result_line: "%{result} · %{score}"
       reward_help: These odds hold until 7:00, fall until 21:00, and fall again with each wrong answer.
       reward_title: Current reward
@@ -2936,8 +2937,8 @@ en:
       finished: "Today's game is over."
       not_ready: "Today's puzzle is not ready yet."
       not_today: "That puzzle is no longer today's."
-      repeat: "You already tried that game."
       nothing_to_collect: "No Pixel capsule is waiting for you."
+      repeat: "You already tried that game."
       unknown_card: "That game is not in the catalog."
     steam:
       library_private: "That Steam library is private."
