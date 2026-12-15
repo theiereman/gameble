@@ -49,7 +49,8 @@ class HowItWorksTest < ActionDispatch::IntegrationTest
   def odds_tables
     {
       "regular" => Game::PackRules.call.regular_odds, "bonus" => Game::PackRules.call.bonus_odds,
-      "reward" => Game::PackRules.call.reward_odds, "epic_or_better" => Game::PackRules.call.epic_or_better_odds
+      "reward" => Game::PackRules.call.reward_odds, "epic_or_better" => Game::PackRules.call.epic_or_better_odds,
+      "pixel_top" => { 2 => 6_500, 3 => 2_500, 4 => 700, 5 => 300 }, "pixel_floor" => Game::PackRules.call.regular_odds
     }
   end
 
@@ -171,6 +172,8 @@ class HowItWorksTest < ActionDispatch::IntegrationTest
       assert_equal section["aria-labelledby"], section.at_css("h2")["id"]
     end
     assert_every_odds_table(:fr)
+    assert_select ".how-it-works__pixel", /Capsule Pixel|capsule Pixel/
+    assert_select "table[data-odds=pixel_top] tr[data-tier=commune]", 0
     assert_rarity_shares(:fr)
     assert_rarity_rule(:fr)
     assert_numbers(:fr)
@@ -191,6 +194,8 @@ class HowItWorksTest < ActionDispatch::IntegrationTest
     assert_select "main h1", "How it works"
     assert_equal ENGLISH_HEADINGS, css_select("main section.how-it-works__section > h2").map { it.text.strip }
     assert_every_odds_table(:en)
+    assert_select ".how-it-works__pixel", /Pixel capsule/
+    assert_select "table[data-odds=pixel_top] tr[data-tier=common]", 0
     assert_rarity_shares(:en)
     assert_rarity_rule(:en)
     assert_numbers(:en)

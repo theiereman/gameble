@@ -12,6 +12,9 @@ module Game
 
     def self.of(kind) = EXPECTATIONS.fetch(kind.to_s)
 
+    # What a pack of `size` cards drawn from one odds table promises, for a kind whose odds vary with the grant.
+    def self.table(odds, size) = card(odds) * size
+
     def self.card(odds)
       total = odds.values.sum.to_f
       mean = odds.sum { |tier, weight| POINTS.fetch(tier) * weight } / total
@@ -37,6 +40,7 @@ module Game
       "regular" => card(DrawOdds::REGULAR) * Pack::SIZE,
       "bonus" => card(DrawOdds::BONUS) * Pack::BONUS_SIZE,
       "duel" => card(DrawOdds::DUEL) * Pack::DUEL_SIZE,
+      "pixel" => card(DrawOdds::REGULAR) * Pack::PIXEL_SIZE,
       "reward" => with_guarantee(DrawOdds::REWARD, min_tier: RewardDraw::MIN_TIER, floor_odds: DrawOdds::EPIC_OR_BETTER),
       "regular_with_guarantee" => with_guarantee(DrawOdds::REGULAR, min_tier: FirstSessionGuarantee::MIN_TIER, floor_odds: DrawOdds::GUARANTEE)
     }.freeze

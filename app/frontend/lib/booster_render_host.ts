@@ -40,6 +40,7 @@ export type BoosterStrings = {
   originBonus: string
   originDuel: string
   originOpening: string
+  originPixel: string
   originReward: string
   reserveUnit: Template
   sellCard: string

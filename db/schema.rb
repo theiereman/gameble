@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_15_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_15_110001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -871,9 +871,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_100000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.integer "duel_packs", default: 0, null: false
+    t.integer "pixel_packs", default: 0, null: false
     t.index ["player_id", "week_start"], name: "index_game_fortunes_on_player_id_and_week_start", unique: true, nulls_not_distinct: true
     t.index ["week_start", "z_score", "player_id"], name: "index_game_fortunes_on_week_start_and_z_score_and_player_id", order: { z_score: :desc }
-    t.check_constraint "regular_packs >= 0 AND bonus_packs >= 0 AND reward_packs >= 0 AND duel_packs >= 0", name: "game_fortunes_packs_check"
+    t.check_constraint "regular_packs >= 0 AND bonus_packs >= 0 AND reward_packs >= 0 AND duel_packs >= 0 AND pixel_packs >= 0", name: "game_fortunes_packs_check"
     t.check_constraint "variance >= 0::double precision", name: "game_fortunes_variance_check"
     t.check_constraint "week_start IS NULL OR EXTRACT(isodow FROM week_start) = 1::numeric", name: "game_fortunes_week_start_monday_check"
   end
@@ -1290,8 +1291,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_100000) do
     t.index ["season_id"], name: "index_game_packs_on_season_id"
     t.index ["token"], name: "index_game_packs_on_token", unique: true
     t.check_constraint "(kind::text = 'duel'::text) = (duel_day IS NOT NULL)", name: "game_packs_duel_day_check"
-    t.check_constraint "array_ndims(card_season_ids) = 1 AND cardinality(card_season_ids) >= 1 AND array_position(card_season_ids, NULL::bigint) IS NULL AND (kind::text <> 'regular'::text OR cardinality(card_season_ids) = 5) AND (kind::text <> 'bonus'::text OR cardinality(card_season_ids) = 3) AND (kind::text <> 'duel'::text OR cardinality(card_season_ids) = 3)", name: "game_packs_card_season_ids_check"
-    t.check_constraint "kind::text = 'regular'::text OR kind::text = 'bonus'::text OR kind::text = 'reward'::text OR kind::text = 'duel'::text", name: "game_packs_kind_check"
+    t.check_constraint "array_ndims(card_season_ids) = 1 AND cardinality(card_season_ids) >= 1 AND array_position(card_season_ids, NULL::bigint) IS NULL AND (kind::text <> 'regular'::text OR cardinality(card_season_ids) = 5) AND (kind::text <> 'bonus'::text OR cardinality(card_season_ids) = 3) AND (kind::text <> 'duel'::text OR cardinality(card_season_ids) = 3) AND (kind::text <> 'pixel'::text OR cardinality(card_season_ids) = 3)", name: "game_packs_card_season_ids_check"
+    t.check_constraint "kind::text = 'regular'::text OR kind::text = 'bonus'::text OR kind::text = 'reward'::text OR kind::text = 'duel'::text OR kind::text = 'pixel'::text", name: "game_packs_kind_check"
     t.check_constraint "reveal_mode IS NULL OR reveal_mode::text = 'all'::text OR reveal_mode::text = 'one_by_one'::text", name: "game_packs_reveal_mode_values_check"
   end
 

@@ -10,6 +10,8 @@ module Game
 
     DUEL = BONUS
 
+    PIXEL_TOP = { 2 => 6_500, 3 => 2_500, 4 => 700, 5 => 300 }.freeze
+
     REWARD = { 2 => 7_000, 3 => 2_400, 4 => 588, 5 => 12 }.freeze
 
     EPIC_OR_BETTER = { 4 => 9_809, 5 => 191 }.freeze

@@ -57,6 +57,15 @@ class Game::ExportOfTest < ActiveSupport::TestCase
     assert_not_includes export.card_season_ids, nil
   end
 
+  test "a pixel pack is exported with its kind, as any other" do
+    pack = create_pack(@player, kind: :pixel, cards: [ @portal, @common, @rare ], available_at: 2.minutes.ago)
+    Game::OpenPack.new.call(player: @player, reserve: "special").value!
+
+    exported = Game::ExportOf.call(@player).packs.find { it.token == pack.token }
+
+    assert_equal [ "pixel", [ @portal, @common, @rare ] ], [ exported.kind, exported.card_season_ids ]
+  end
+
   test "the bought slots list each kind with how many were bought" do
     Game::CapacitySlot.create!(player_id: @player.id, kind: "goal", bought: 2)
 

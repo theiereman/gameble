@@ -39,6 +39,28 @@ class Game::PackTest < ActiveSupport::TestCase
     assert_equal [ 1, 3, 5, 7 ], Game::Pack.where(player_id: @player_id).map { it.card_season_ids.size }.sort
   end
 
+  test "the database stores a pixel pack of three, from the special reserve like any special pack" do
+    insert(:pixel, [ @card ] * 3)
+
+    assert_equal [ "pixel" ], Game::Pack.where(player_id: @player_id).map(&:kind)
+    assert_includes Game::Reserve::KINDS.fetch("special"), "pixel"
+    assert_equal 3, Game::Pack::PIXEL_SIZE
+  end
+
+  test "the database refuses a pixel pack of two or five" do
+    [ 2, 5 ].each do |count|
+      error = assert_raises(ActiveRecord::StatementInvalid, "a pixel pack of #{count}") do
+        Game::Pack.transaction(requires_new: true) { insert(:pixel, [ @card ] * count) }
+      end
+      assert_match(/game_packs_card_season_ids_check/, error.message)
+    end
+  end
+
+  test "the database refuses a kind it does not know" do
+    error = assert_raises(ActiveRecord::StatementInvalid) { Game::Pack.transaction(requires_new: true) { insert(:war, [ @card ] * 3) } }
+    assert_match(/game_packs_kind_check/, error.message)
+  end
+
   test "the database refuses a pack whose cards are malformed" do
     {
       "a regular pack of four" => [ :regular, [ @card ] * 4 ],

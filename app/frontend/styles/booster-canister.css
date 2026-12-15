@@ -16,6 +16,11 @@
   color: var(--color-capsule-duel);
 }
 
+.booster[data-origin="pixel"] .booster__origin,
+.booster[data-origin="pixel"] .booster__row--origin .booster__value {
+  color: var(--color-capsule-pixel);
+}
+
 /* ---- A dealt card ---- */
 
 .booster-card {

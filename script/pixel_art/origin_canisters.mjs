@@ -65,6 +65,14 @@ const BLADES = [
   ".................",
 ]
 
+const CHECKER = [
+  "ooooooooooooooooo",
+  ...Array(7).fill("opppppppossssssso"),
+  "ooooooooooooooooo",
+  ...Array(7).fill("osssssssopppppppo"),
+  "ooooooooooooooooo",
+]
+
 // The band ramp: [lit top line, second line, body, stripe, dark line, edge].
 export const ORIGIN_LOOKS = [
   {
@@ -90,6 +98,14 @@ export const ORIGIN_LOOKS = [
     band: { top: "#eaf3fb", second: "#c4dcf0", body: "#9ec3e6", stripe: "#92b8dd", dark: "#4a6580", edge: "#3b5167" },
     emblem: BLADES,
     palette: { o: "#06090d", h: "#e8f1f8", l: "#7d9bb8", g: "#f4c542", k: "#5a3d22", w: "#ffffff" },
+  },
+  {
+    key: "pixel",
+    title: "Pixel capsule",
+    emblemName: "checker",
+    band: { top: "#dcf4ee", second: "#8fdcc9", body: "#11a688", stripe: "#0f9a7f", dark: "#095b4b", edge: "#074a3c" },
+    emblem: CHECKER,
+    palette: { o: "#06090d", p: "#11a688", s: "#095b4b" },
   },
 ]
 

@@ -648,6 +648,9 @@ fr:
           other: "Une capsule contient %{count} cartes. Chaque carte est tirée séparément : d'abord sa rareté, avec les chances ci-dessous, puis un jeu de cette rareté. Une même carte peut donc sortir plusieurs fois."
         bonus: "La capsule quotidienne a de meilleures chances et ne contient jamais de carte %{common} :"
         reward: "La capsule de récompense de la mission hebdo :"
+        pixel: "La capsule Pixel, gagnée en trouvant le jeu du Daily Pixel, contient %{size} cartes tirées dans tout le catalogue publié. Au mieux, elle ne contient jamais de carte %{common} :"
+        pixel_floor: "Au pire, elle a les chances de la capsule standard :"
+        pixel_rule: "Entre les deux, les chances dépendent du moment de la bonne réponse, à l'heure de Paris : elles restent au mieux jusqu'à 7 h, baissent jusqu'à 21 h, et baissent encore à chaque mauvaise réponse."
         forced: "Si elle ne contient aucune carte %{rarity} ou mieux, l'une de ses cartes, au hasard, est remplacée par une carte tirée avec ces chances :"
         rarity: "Rareté"
         chance: "Chance par carte"
@@ -656,6 +659,8 @@ fr:
           bonus: "Capsule quotidienne"
           reward: "Capsule de récompense"
           epic_or_better: "Carte de remplacement"
+          pixel_top: "Capsule Pixel, au mieux"
+          pixel_floor: "Capsule Pixel, au pire"
       timing:
         title: "Le rythme des capsules"
         # French keeps the singular for 0, which the plural rule here does not.
@@ -2526,6 +2531,7 @@ fr:
       bonus: "CAPSULE QUOTIDIENNE"
       reward: "RÉCOMPENSE DE MISSION"
       duel: "CAPSULE DE DUEL"
+      pixel: "CAPSULE PIXEL"
     origin_label: "Origine"
     reserves:
       label: "Réserves de capsules"
@@ -2546,6 +2552,7 @@ fr:
       bonus: "QUOTIDIEN"
       reward: "OBJECTIF"
       duel: "CAPSULE DE DUEL"
+      pixel: "CAPSULE PIXEL"
     result: "Résultat de la capsule"
     card_label: "%{title} — %{details}"
     legendary_banner: "%{rarity} !"
@@ -2568,6 +2575,7 @@ fr:
       origin_bonus: "CAPSULE QUOTIDIENNE"
       origin_duel: "CAPSULE DE DUEL"
       origin_opening: "EN OUVERTURE · %{origin}"
+      origin_pixel: "CAPSULE PIXEL"
       origin_reward: "RÉCOMPENSE DE MISSION"
       special_arrived: "Une capsule spéciale est arrivée."
       standard_ready: "Une capsule standard est prête."
@@ -3925,6 +3933,7 @@ fr:
         bonus: "Capsules quotidiennes"
         reward: "Récompenses de mission"
         duel: "Capsules de duel"
+        pixel: "Capsules Pixel"
       empty:
         week: "Aucune capsule ouverte cette semaine."
         all_time: "Aucune capsule ouverte pour l'instant."

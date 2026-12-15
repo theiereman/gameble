@@ -21,6 +21,15 @@ class Game::LuckOddsTest < ActiveSupport::TestCase
     assert_equal Game::Pack::BONUS_SIZE, Game::Pack::DUEL_SIZE
   end
 
+  test "a pixel capsule defaults to the standard odds over its three cards, and any table gives its own expectation" do
+    assert_equal Game::LuckOdds.table(Game::DrawOdds::REGULAR, Game::Pack::PIXEL_SIZE), Game::LuckOdds.of(:pixel)
+    assert_in_delta 2.925 / 5 * 3, Game::LuckOdds.of("pixel").points, 1e-9
+
+    top = Game::LuckOdds.table(Game::DrawOdds::PIXEL_TOP, 3)
+    assert_in_delta 3 * (0.65 * 1 + 0.25 * 5 + 0.07 * 20 + 0.03 * 100), top.points, 1e-9
+    assert_operator top.points, :>, Game::LuckOdds.of(:pixel).points
+  end
+
   test "a reward pack's expectation counts its guaranteed Epic or better, as the draw itself does" do
     pool = Game::DrawPool::Snapshot.new(key: nil, season_id: nil, tiers: (1..5).to_h { [ it, [ it ] ] }, tier_by_id: (1..5).to_h { [ it, it ] })
     random = Random.new(261)

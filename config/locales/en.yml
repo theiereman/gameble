@@ -1361,6 +1361,7 @@ en:
       standard: STANDARD
       bonus: DAILY
       duel: DUEL CAPSULE
+      pixel: PIXEL CAPSULE
       reward: GOAL
     card_label: "%{title} — %{details}"
     close: Close
@@ -1381,6 +1382,7 @@ en:
     origin:
       bonus: DAILY CAPSULE
       duel: DUEL CAPSULE
+      pixel: PIXEL CAPSULE
       reward: MISSION REWARD
     origin_label: Origin
     reserves:
@@ -1473,6 +1475,7 @@ en:
       origin_bonus: DAILY CAPSULE
       origin_duel: DUEL CAPSULE
       origin_opening: 'OPENING · %{origin}'
+      origin_pixel: PIXEL CAPSULE
       origin_reward: MISSION REWARD
       reserve_unit:
         one: capsule in reserve
@@ -3281,6 +3284,7 @@ en:
       packs:
         bonus: Daily capsules
         duel: Duel capsules
+        pixel: Pixel capsules
         regular: Standard capsules
         reward: Mission rewards
       rank: Rank %{rank} of %{count}
@@ -5007,6 +5011,13 @@ en:
         chance: Chance per card
         forced: 'When none of its cards is %{rarity} or better, one of them, at random,
           is replaced by a card drawn with these odds:'
+        pixel: 'The Pixel capsule, won by finding the game of the Daily Pixel, holds
+          %{size} cards drawn from the whole published pool. At best it never holds
+          a %{common} card:'
+        pixel_floor: 'At worst it has the standard capsule''s odds:'
+        pixel_rule: 'Between the two, the odds depend on the moment of the right answer,
+          Paris time: they hold at their best until 7:00, fall until 21:00, and fall
+          again with each wrong answer.'
         rarity: Rarity
         regular:
           one: 'A capsule holds %{count} card. Each card is drawn on its own: first
@@ -5019,6 +5030,8 @@ en:
         tables:
           bonus: Daily capsule
           epic_or_better: Replacement card
+          pixel_floor: Pixel capsule, at worst
+          pixel_top: Pixel capsule, at best
           regular: Standard capsule
           reward: Reward capsule
         title: Capsules and odds

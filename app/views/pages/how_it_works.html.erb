@@ -47,6 +47,11 @@
     <%= render "pages/odds_table", name: "reward", odds: Game::PackRules.call.reward_odds %>
     <p><%= t(".packs.forced", rarity: reward_min) %></p>
     <%= render "pages/odds_table", name: "epic_or_better", odds: Game::PackRules.call.epic_or_better_odds %>
+    <p class="how-it-works__pixel"><%= t(".packs.pixel", size: Game::PackRules.call.pixel_size, common:) %></p>
+    <%= render "pages/odds_table", name: "pixel_top", odds: Game::PackRules.call.pixel_top_odds %>
+    <p><%= t(".packs.pixel_floor") %></p>
+    <%= render "pages/odds_table", name: "pixel_floor", odds: Game::PackRules.call.regular_odds %>
+    <p><%= t(".packs.pixel_rule") %></p>
   <% end %>
 
   <%= render PanelComponent.new(tag: :section, class: "how-it-works__section", aria: { labelledby: "how-it-works-timing" }) do %>
