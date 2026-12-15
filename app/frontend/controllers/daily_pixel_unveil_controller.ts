@@ -1,5 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 import { LIFT_MS, SETTLE_MS, STEP_MS, VICTORY_HOLD_MS, squareCrop, type Frame } from "../lib/daily_pixel_unveil"
+import { PHONE_QUERY } from "../lib/breakpoints"
 import { motionReduced } from "../lib/motion"
 
 const LIFT_EASING = "cubic-bezier(.2, .8, .2, 1)"
@@ -42,8 +43,13 @@ export default class extends Controller<HTMLElement> {
     this.canvasTarget.hidden = false
     this.draw(context, this.sizesValue[0])
     const modal = this.frameOf(this.modal().getBoundingClientRect())
-    this.lift(place)
-    await this.move(place, modal)
+    const lifts = !window.matchMedia(PHONE_QUERY).matches
+    if (lifts) {
+      this.lift(place)
+      await this.move(place, modal)
+    } else {
+      this.element.scrollIntoView?.({ block: "center" })
+    }
 
     for (const [index, size] of this.sizesValue.entries()) {
       if (index > 0) this.draw(context, size)
@@ -56,7 +62,7 @@ export default class extends Controller<HTMLElement> {
 
     if (this.hasVictoryTarget) this.victoryTarget.hidden = true
     this.element.classList.add("is-returning")
-    await this.move(modal, place)
+    await (lifts ? this.move(modal, place) : this.wait(LIFT_MS))
     this.finish()
   }
 

@@ -68,4 +68,16 @@ describe("the unveil of a finished game", () => {
     expect(canvas().hidden).toBe(true)
     expect(victory().hidden).toBe(true)
   })
+
+  it("keeps the cover in place on a phone", async () => {
+    vi.spyOn(window, "matchMedia").mockImplementation(
+      (query) => ({ matches: query.includes("719px"), media: query }) as MediaQueryList,
+    )
+    await mount(unveiled, controllers)
+
+    expect(picture().classList.contains("is-unveiling")).toBe(true)
+    expect(stage().classList.contains("is-lifted")).toBe(false)
+    await vi.advanceTimersByTimeAsync(10000)
+    expect(picture().classList.contains("is-unveiling")).toBe(false)
+  })
 })
