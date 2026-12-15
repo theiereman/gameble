@@ -74,7 +74,7 @@ Outside the ladder, given by role, never earned: administrator "Conservateur des
 - The title shows alone on the profile, in the feed and in trades. The picker offers the post or no title, plus the staff title for staff.
 - Feed (CAP-13): launch assignment is silent, with one Direction announcement of a "reorganisation of services". After that, promotions from grade 3 reach the feed and lower grades notify the player in the bell. Seat nominations make one Direction entry. There is no demotion.
 - Season recap (CAP-23): a section shows the Comité de direction for the new season.
-- Clicking a title opens the service star: a five-branch radar of the player's percentile per service, with each service's post, raw figure and any seat. Visibility follows the profile's (CAP-8).
+- Clicking a title opens the service star: a five-branch radar of the player's percentile per service, with each service's post, its standing and any seat; no raw figure is shown (author, 2026-12-15). Visibility follows the profile's (CAP-8).
 - On their own profile, the player alone sees the next grade's conditions and "Mes indicateurs": a career track, a gauge per condition with the current and next thresholds and the threshold's 4-week rise, the season race for the seat (number one, the player, the member behind and the gap), the nearest possible mutation, and a 12-week evolution of their position per service with promotions marked. The evolution needs a weekly snapshot of each player's percentiles.
 
 ## Calibration
