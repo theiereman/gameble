@@ -10,7 +10,7 @@
       <caption class="visually-hidden"><%= t("service_stars.table.caption") %></caption>
       <thead class="service-star__head">
         <tr>
-          <% %w[service post figure share].each do |header| %>
+          <% %w[service post share].each do |header| %>
             <th scope="col"><span class="visually-hidden"><%= t("service_stars.table.#{header}") %></span></th>
           <% end %>
         </tr>
@@ -23,16 +23,14 @@
             <td class="<%= class_names("service-star__post", "service-star__post--none": row.grade.nil? && row.seat_season.nil?) %>">
               <% if row.seat_season %>
                 <%= active_title_tag(Game::WornTitle::Seat.new(row.service)) %>
-                <span class="service-star__seat"><%= t("service_stars.seat", number: row.seat_season) %></span>
               <% else %>
                 <%= service_star_post(row) %>
               <% end %>
             </td>
-            <td class="service-star__figure"><%= service_star_figure(row) %></td>
             <td class="service-star__share"><%= service_star_share(row) %></td>
           </tr>
           <tr class="<%= class_names("service-star__bar", "service-star__row--worn": worn) %>" aria-hidden="true">
-            <td colspan="4"><%= render GaugeComponent.new(lit: GaugeComponent.lit(row.percentile, 100)) %></td>
+            <td colspan="3"><%= render GaugeComponent.new(lit: GaugeComponent.lit(row.percentile, 100)) %></td>
           </tr>
         <% end %>
       </tbody>

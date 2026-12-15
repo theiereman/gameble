@@ -2693,7 +2693,6 @@ fr:
     no_post: "Aucun poste"
     open: "%{title}, voir les services du membre %{name}"
     radar_part: "%{service}\u202F: top %{share}\u202F%"
-    seat: "Comité de direction, saison %{number}"
     service_of:
       archives: "Service des Archives"
       bourse: "Service de la Bourse"
@@ -2708,7 +2707,6 @@ fr:
       strategy: "Stratégie"
     table:
       caption: "Les cinq services de la Confrérie"
-      figure: "Relevé"
       post: "Poste"
       service: "Service"
       share: "Rang"

@@ -96,15 +96,16 @@
 }
 
 .service-star__row > * {
-  padding: var(--space-3) var(--space-4) var(--space-2) 0;
+  padding: var(--space-2) var(--space-3) var(--space-1) 0;
   text-align: left;
-  vertical-align: top;
+  vertical-align: baseline;
+  white-space: nowrap;
 }
 
 .service-star__bar > td {
   --gauge-segment-height: var(--space-2);
 
-  padding: 0 0 var(--space-3);
+  padding: 0 0 var(--space-2);
   border-bottom: 1px solid var(--color-line-soft);
 }
 
@@ -118,13 +119,12 @@
 }
 
 .service-star__post {
+  width: 100%;
+  max-width: 0;
+  overflow: hidden;
   color: var(--color-text-max);
   font: var(--font-body-small);
-}
-
-.service-star__seat {
-  display: block;
-  color: var(--color-muted);
+  text-overflow: ellipsis;
 }
 
 .service-star__post--none {
@@ -137,16 +137,10 @@
   color: var(--color-gold);
 }
 
-.service-star__figure {
-  color: var(--color-muted);
-  font: var(--font-body-small);
-  font-weight: var(--font-weight-regular);
-}
-
 .service-star__share {
   color: var(--color-text);
   font: var(--font-body-small);
-  white-space: nowrap;
+  text-align: right;
 }
 
 .service-star__row--worn .gauge__segment--lit {
@@ -159,10 +153,11 @@
   }
 
   .service-star__row > * {
-    padding-right: var(--space-3);
+    padding-right: var(--space-2);
   }
 
-  .service-star__share {
-    white-space: normal;
+  .service-star__name {
+    font: var(--font-label);
+    letter-spacing: var(--tracking-label);
   }
 }

@@ -36,8 +36,8 @@ class ServiceStarsControllerTest < ActionDispatch::IntegrationTest
     assert_select "svg.service-star__radar[role=img][aria-label^='Archives : top 50 %, Bourse : top 100 %']"
     assert_select ".service-star__label--worn", "Archives"
     assert_select ".service-star__row--worn .service-star__name", "Archives"
-    assert_equal [ "Archives", "Archiviste junior", "2 sets complétés", "top 50 %" ], rows.first
-    assert_equal [ "Stratégie", "Aucun poste", "0 duel", "top 100 %" ], rows.last
+    assert_equal [ "Archives", "Archiviste junior", "top 50 %" ], rows.first
+    assert_equal [ "Stratégie", "Aucun poste", "top 100 %" ], rows.last
     assert_select "[style]", false
   end
 
@@ -59,24 +59,26 @@ class ServiceStarsControllerTest < ActionDispatch::IntegrationTest
 
     assert_select ".service-star__heading", "Director of the Archives"
     assert_select ".service-star__row--worn .service-star__post .profile-title--seat", "Director of the Archives"
-    assert_select ".service-star__row--worn .service-star__seat", "Executive Committee, season 1"
-    assert_select ".service-star__seat", 1
+    assert_select ".service-star__seat", false
+    assert_select ".service-star__row--worn .service-star__post", text: "Director of the Archives"
     assert_select ".service-star__post .profile-title--link", 0
     assert_select ".service-star__post svg", 0
 
     get star_path(locale: :fr)
 
-    assert_select ".service-star__row--worn .service-star__seat", "Comité de direction, saison 1"
+    assert_select ".service-star__row--worn .service-star__post", text: "Direction des Archives"
+    assert_no_match(/Comité de direction, saison/, response.body)
   end
 
-  test "a figure reads in words, singular or plural" do
+  test "no row carries the raw figure and the table has three columns" do
     graded_by_the_job
-    change_standing!(@owner, "exchanges", figure: 1)
-    change_standing!(@owner, "bourse", figure: 12_400)
 
     get star_path(locale: :en)
 
-    assert_equal [ "2 sets completed", "12,400 PiCoins of turnover", "1 trade", "0 discoveries", "0 duels" ], rows.map { it[2] }
+    assert_select ".service-star__figure", false
+    assert_select ".service-star__table thead th", 3
+    assert_equal [ 3 ] * 5, css_select(".service-star__row").map { it.element_children.size }
+    assert_no_match(/sets completed|PiCoins of turnover/, response.body)
   end
 
   test "a member never measured shows the heading and one line instead of the radar" do

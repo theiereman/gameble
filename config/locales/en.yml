@@ -5859,7 +5859,6 @@ en:
     no_post: No post
     open: "%{title}, see %{name}'s services"
     radar_part: "%{service}: top %{share}%"
-    seat: Executive Committee, season %{number}
     service_of:
       archives: Archives service
       bourse: Exchange service
@@ -5874,7 +5873,6 @@ en:
       strategy: Strategy
     table:
       caption: The Brotherhood's five services
-      figure: Figure
       post: Post
       service: Service
       share: Standing
