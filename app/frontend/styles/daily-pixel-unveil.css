@@ -13,12 +13,6 @@
   position: fixed;
   inset: auto;
   z-index: 100;
-  box-shadow: 0 0 0 100vmax rgb(4 7 10 / 88%);
-}
-
-.daily-pixel__picture.is-returning .daily-pixel__stage {
-  box-shadow: 0 0 0 100vmax rgb(4 7 10 / 0%);
-  transition: box-shadow 420ms ease-out;
 }
 
 .daily-pixel__unveil {
@@ -37,6 +31,7 @@
 .daily-pixel__stage .daily-pixel__unveil {
   height: 100%;
   aspect-ratio: auto;
+  object-fit: cover;
 }
 
 .daily-pixel__picture.is-unveiling .daily-pixel__cover {

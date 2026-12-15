@@ -1,13 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
-import {
-  LIFT_MS,
-  SETTLE_MS,
-  STEP_MS,
-  VICTORY_HOLD_MS,
-  liftedFrame,
-  squareCrop,
-  type Frame,
-} from "../lib/daily_pixel_unveil"
+import { LIFT_MS, SETTLE_MS, STEP_MS, VICTORY_HOLD_MS, squareCrop, type Frame } from "../lib/daily_pixel_unveil"
 import { motionReduced } from "../lib/motion"
 
 const LIFT_EASING = "cubic-bezier(.2, .8, .2, 1)"
@@ -49,8 +41,9 @@ export default class extends Controller<HTMLElement> {
     this.element.classList.add("is-unveiling")
     this.canvasTarget.hidden = false
     this.draw(context, this.sizesValue[0])
+    const modal = this.frameOf(this.modal().getBoundingClientRect())
     this.lift(place)
-    await this.move(place, liftedFrame(window.innerWidth, window.innerHeight))
+    await this.move(place, modal)
 
     for (const size of this.sizesValue) {
       this.draw(context, size)
@@ -63,12 +56,16 @@ export default class extends Controller<HTMLElement> {
 
     if (this.hasVictoryTarget) this.victoryTarget.hidden = true
     this.element.classList.add("is-returning")
-    await this.move(liftedFrame(window.innerWidth, window.innerHeight), place)
+    await this.move(modal, place)
     this.finish()
   }
 
+  private modal(): HTMLElement {
+    return this.element.closest<HTMLElement>(".daily-pixel") ?? this.element
+  }
+
   private frameOf(rect: DOMRect): Frame {
-    return { left: rect.left, top: rect.top, size: rect.width }
+    return { left: rect.left, top: rect.top, width: rect.width, height: rect.height }
   }
 
   private lift(place: Frame): void {
@@ -80,16 +77,16 @@ export default class extends Controller<HTMLElement> {
     const style = this.stageTarget.style
     style.left = `${frame.left}px`
     style.top = `${frame.top}px`
-    style.width = `${frame.size}px`
-    style.height = `${frame.size}px`
+    style.width = `${frame.width}px`
+    style.height = `${frame.height}px`
   }
 
   private async move(from: Frame, to: Frame): Promise<void> {
     const css = (frame: Frame) => ({
       left: `${frame.left}px`,
       top: `${frame.top}px`,
-      width: `${frame.size}px`,
-      height: `${frame.size}px`,
+      width: `${frame.width}px`,
+      height: `${frame.height}px`,
     })
     this.place(to)
     if (typeof this.stageTarget.animate === "function") {
