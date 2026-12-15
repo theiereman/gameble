@@ -2,6 +2,8 @@ require "test_helper"
 require "support/game_packs"
 require "support/game_trades"
 require "support/holdings"
+require "support/catalog_seeds"
+require_relative "support/daily_pixel_records"
 require_relative "../../accounts/test/support/player_records"
 
 class Game::ExportOfTest < ActiveSupport::TestCase
@@ -9,6 +11,8 @@ class Game::ExportOfTest < ActiveSupport::TestCase
   include GamePacks
   include GameTrades
   include PlayerRecords
+  include CatalogSeeds
+  include DailyPixelRecords
 
   setup do
     @player = accounts_players(:player)
@@ -64,6 +68,23 @@ class Game::ExportOfTest < ActiveSupport::TestCase
     exported = Game::ExportOf.call(@player).packs.find { it.token == pack.token }
 
     assert_equal [ "pixel", [ @portal, @common, @rare ] ], [ exported.kind, exported.card_season_ids ]
+  end
+
+  test "the Daily Pixel plays hold the dates and numbers of ended games, and nothing that names a puzzle's card" do
+    today = Game::DailyPixel::Draw.new.call(date: Date.new(2026, 12, 15)).value!
+    yesterday = Game::DailyPixel::Draw.new.call(date: Date.new(2026, 12, 14)).value!
+    other = Game::DailyPixel::Draw.new.call(date: Date.new(2026, 12, 13)).value!
+    capsule = create_pack(@player, kind: :pixel, cards: [ @portal, @common, @rare ])
+    won = daily_pixel_play!(yesterday, @player, attempts: 2, found: true)
+    won.update!(capsule_pack_id: capsule.id)
+    daily_pixel_play!(today, @player, attempts: 3, found: false, finished: false)
+    daily_pixel_play!(other, @friend, attempts: 1, found: true)
+
+    plays = Game::ExportOf.call(@player).daily_pixel_plays
+
+    assert_equal [ [ Date.new(2026, 12, 14), 2, true ] ], plays.map { [ it.puzzle_date, it.attempts, it.capsule_granted ] }
+    assert_equal [ won.found_at, won.finished_at ], [ plays.first.found_at, plays.first.finished_at ]
+    assert_equal %i[puzzle_date attempts found_at finished_at capsule_granted], plays.first.to_h.keys
   end
 
   test "the bought slots list each kind with how many were bought" do

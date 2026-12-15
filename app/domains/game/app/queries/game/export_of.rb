@@ -42,10 +42,12 @@ module Game
       def card_season_ids = cards.values + stakes.map(&:card_season_id)
     end
 
+    DailyPixelPlayRow = Data.define(:puzzle_date, :attempts, :found_at, :finished_at, :capsule_granted)
+
     Markers = Data.define(:profiles_viewed, :profile_visits, :goals_completed, :source_code_opened_at, :support_opened_at, :code_contribution_at, :discord_member_at, :supporter_at)
 
     Result = Data.define(:friend_code, :held_cards, :showcase, :packs, :daily_bonus_days, :goal_reward_weeks, :contributions,
-      :set_tiers, :discoveries, :feed_entries, :reactions, :unlocks, :card_backs, :menu_theme, :friend_count, :invitations, :trades, :custom_sets, :steam_library, :goals, :markers, :decks, :duels, :ongoing_duels, :market, :bought_slots, :services) do
+      :set_tiers, :discoveries, :feed_entries, :reactions, :unlocks, :card_backs, :menu_theme, :friend_count, :invitations, :trades, :custom_sets, :steam_library, :goals, :markers, :decks, :duels, :ongoing_duels, :market, :bought_slots, :services, :daily_pixel_plays) do
       def card_season_ids
         (held_cards.map(&:card_season_id) + showcase.map(&:card_season_id) + packs.flat_map(&:card_season_ids) + discoveries.map(&:card_season_id) +
           feed_entries.filter_map(&:card_season_id) + trades.flat_map { |trade| trade.offered.map(&:card_season_id) } + decks.flat_map(&:card_season_ids) + duels.flat_map(&:card_season_ids) + ongoing_duels.flat_map(&:card_season_ids) +
@@ -85,8 +87,15 @@ module Game
         ongoing_duels: ongoing_duels(player),
         market: MarketPort.export_of(player),
         bought_slots: bought_slots(player),
-        services: ServiceExportOf.call(player)
+        services: ServiceExportOf.call(player),
+        daily_pixel_plays: daily_pixel_plays(player)
       )
+    end
+
+    def self.daily_pixel_plays(player)
+      PixelPlay.where(player_id: player.id).where.not(finished_at: nil).joins(:puzzle).order("game_daily_pixels.puzzle_date")
+        .pluck("game_daily_pixels.puzzle_date", Arel.sql("cardinality(game_daily_pixel_plays.card_season_ids)"), :found_at, :finished_at, :capsule_pack_id)
+        .map { |date, attempts, found_at, finished_at, pack_id| DailyPixelPlayRow.new(puzzle_date: date, attempts:, found_at:, finished_at:, capsule_granted: pack_id.present?) }
     end
 
     def self.bought_slots(player) = CapacitySlot.where(player_id: player.id).order(:kind).pluck(:kind, :bought).map { SlotRow.new(*it) }

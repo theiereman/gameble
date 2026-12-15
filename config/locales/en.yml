@@ -5306,7 +5306,7 @@ en:
             downloads a copy of your data in a reusable file, your sign-in methods
             and your Steam library list, and your market data: your wallet, your PiCoin
             entries, your listings, your bids with your own maximums, your buy orders, your
-            sales to orders, your Archive purchases and your bought slots, included;'
+            sales to orders, your Archive purchases and your bought slots, and your finished Daily Pixel games, included;'
           authority: CNIL
           banned_html: 'suspended account: it can no longer sign in; the reason for
             the suspension is shown when you try to sign in; write to %{contact} to

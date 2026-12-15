@@ -21,7 +21,7 @@ module DailyPixelsHelper
   def daily_pixel_result_squares(game) = game.result_squares.map { it ? "🟩" : "🟧" }.join
 
   def daily_pixel_share_text(frame, game)
-    score = game.found? ? "#{game.attempts.size}/#{game.slots.size}" : "X/#{game.slots.size}"
+    score = game.found? ? t("daily_pixels.show.score_found", attempts: game.attempts.size, total: game.slots.size, time: daily_pixel_minute_of_day(game.found_at)) : "X/#{game.slots.size}"
     [ t("daily_pixels.share.title", date: daily_pixel_date(frame.date)), "#{daily_pixel_result_squares(game)} #{score}", daily_pixel_url ].join("\n")
   end
 

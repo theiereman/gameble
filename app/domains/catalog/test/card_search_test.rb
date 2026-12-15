@@ -47,6 +47,13 @@ class Catalog::CardSearchTest < ActiveSupport::TestCase
     assert_equal (0..5).map { "Zed #{it}" }, titles("zed")
   end
 
+  test "an exact title comes first, then the titles starting with the needle, then the others" do
+    season = catalog_seasons(:one).id
+    [ "Aaa Zed Tail", "Zed Cave", "Mid Zed", "Zed" ].each_with_index { |title, index| game_in_season!(season_id: season, slug: "rank-#{index}", title:) }
+
+    assert_equal [ "Zed", "Zed Cave", "Aaa Zed Tail", "Mid Zed" ], titles("zed")
+  end
+
   test "a game is listed once, as its latest published edition, and a draft season is never searched" do
     published = published_season!(number: 2)
     insert_edition!(catalog_card_seasons(:common_card_one).id, season_id: published.id)

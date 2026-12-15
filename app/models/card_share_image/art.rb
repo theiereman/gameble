@@ -41,7 +41,6 @@ module CardShareImage
       @url = url
     end
 
-    # The whole cover, as an opaque RGB image, once it passed the same checks as the card's art.
     def cover
       image = opaque(decoded)
       refuse("is Steam's grey placeholder") if flat_grey?(image.thumbnail_image(WIDTH, height: HEIGHT, size: :force).copy_memory)

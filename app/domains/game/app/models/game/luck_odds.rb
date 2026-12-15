@@ -12,7 +12,6 @@ module Game
 
     def self.of(kind) = EXPECTATIONS.fetch(kind.to_s)
 
-    # What a pack of `size` cards drawn from one odds table promises, for a kind whose odds vary with the grant.
     def self.table(odds, size) = card(odds) * size
 
     def self.card(odds)

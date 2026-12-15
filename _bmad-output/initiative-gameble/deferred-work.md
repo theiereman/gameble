@@ -371,3 +371,18 @@
 - source_plan: `_bmad-output/initiative-gameble/epic-daily-pixel/story-today-s-puzzle-is-drawn-and-its-cover-served-pixelated-plan.md`
   summary: A Daily Pixel game whose cover is permanently unusable leaves that day's puzzle never playable, so the draw needs a rule to pick another game after the render keeps failing.
   evidence: `DailyPixelStepsJob#perform` rescues `CardShareImage::Art::Unusable` and `Vips::Error`, reports and returns, and `DailyPixelJob` enqueues the same render every 10 minutes; `Current` stays nil. Medium: one bad cover costs a whole day of puzzle for every player.
+
+## Deferred from: final review of epic-daily-pixel (2026-12-15)
+
+- source_plan: `_bmad-output/initiative-gameble/epic-daily-pixel/story-the-puzzle-screen-modal-on-desktop-screen-on-phone-plan.md`
+  summary: The open puzzle screen refreshes only its board frame each minute, so at the UTC reset it keeps yesterday's attempts and reveal until a reload, and a game finished in another tab leaves the board playable until an answer is refused.
+  evidence: `daily_pixel_controller.ts` reloads `daily-pixel-board` and `keepBoard` swallows `frame-missing`; no timer runs once the board frame is gone. Refresh the whole `daily-pixel` frame (or reload it when the puzzle token or the finished state changes).
+- source_plan: `_bmad-output/initiative-gameble/epic-daily-pixel/story-the-hub-panel-in-three-states-plan.md`
+  summary: The hub panel is rendered once and keeps its old state after the player answers in the modal, until the next navigation.
+  evidence: `daily_pixels/_entry.html.erb` is not in a frame; reload it in a turbo-frame when the dialog closes.
+- source_plan: `_bmad-output/initiative-gameble/epic-daily-pixel/story-today-s-puzzle-is-drawn-and-its-cover-served-pixelated-plan.md`
+  summary: `DailyPixelJob` re-enqueues the render every 10 minutes while one is queued or running, so duplicates download and render the cover again; and every hub load, search and answer checks nine stored step files through `Catalog::PixelStepTokens`.
+  evidence: no uniqueness on `DailyPixelStepsJob`; `Pending` and `Current` both call `service.exist?` nine times. Add a concurrency limit keyed on the card-season and check the files only in `Pending`.
+- source_plan: `_bmad-output/initiative-gameble/epic-daily-pixel/story-the-pixel-capsule-is-a-pack-kind-plan.md`
+  summary: The profile odds table shows the `pixel` row at the standard odds while the fortune credits the capsule at its own odds, so the rows no longer add up to the stored expected points.
+  evidence: `LuckOdds::EXPECTATIONS["pixel"]` is `card(DrawOdds::REGULAR) * Pack::PIXEL_SIZE`; `Fortune.contribution_of` uses `LuckOdds.table(odds, 3)`. Show the row as varying or derive it from the stored totals.

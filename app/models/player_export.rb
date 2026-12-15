@@ -70,6 +70,9 @@ class PlayerExport
       salesToOrders: game.market.sales_to_orders.map { { card: card(it.card_season_id), price: it.price, soldAt: time(it.served_at) } },
       archivePurchases: game.market.archive_purchases.map { { card: card(it.card_season_id), price: it.price, boughtAt: time(it.created_at) } },
       boughtSlots: game.bought_slots.map { { kind: it.kind, bought: it.bought } },
+      dailyPixelPlays: game.daily_pixel_plays.map do
+        { puzzleDate: it.puzzle_date.iso8601, attempts: it.attempts, foundAt: time(it.found_at), finishedAt: time(it.finished_at), capsuleGranted: it.capsule_granted }
+      end,
       reportsFiled: accounts.reports_filed.map { { reason: it.reason, createdAt: time(it.created_at) } },
       reportsReceived: accounts.reports_received.map do
         { reason: it.reason, createdAt: time(it.created_at), handledAt: time(it.handled_at) }

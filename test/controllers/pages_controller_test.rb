@@ -790,7 +790,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     assert_select ".legal__contact a[href=?]", "mailto:contact@example.test", "contact@example.test"
     assert_select ".legal__host-name", "Example Hosting"
     assert_select ".legal__host-address", "1 rue de l'Exemple, 75000 Paris"
-    assert_select ".legal__access", 'access: from the settings, with "Export" under "My data", which downloads a copy of your data in a reusable file, your sign-in methods and your Steam library list, and your market data: your wallet, your PiCoin entries, your listings, your bids with your own maximums, your buy orders, your sales to orders, your Archive purchases and your bought slots, included;'
+    assert_select ".legal__access", 'access: from the settings, with "Export" under "My data", which downloads a copy of your data in a reusable file, your sign-in methods and your Steam library list, and your market data: your wallet, your PiCoin entries, your listings, your bids with your own maximums, your buy orders, your sales to orders, your Archive purchases and your bought slots, and your finished Daily Pixel games, included;'
     assert_select ".legal__access a", false
   end
 

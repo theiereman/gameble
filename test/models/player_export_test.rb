@@ -1,5 +1,7 @@
 require "test_helper"
 require_relative "../support/game_packs"
+require_relative "../support/catalog_seeds"
+require_relative "../../app/domains/game/test/support/daily_pixel_records"
 require_relative "../support/game_trades"
 require_relative "../support/custom_sets"
 require_relative "../support/feed_reactions"
@@ -14,6 +16,8 @@ require_relative "../../app/domains/game/test/support/service_grades"
 
 class PlayerExportTest < ActiveSupport::TestCase
   include GamePacks
+  include CatalogSeeds
+  include DailyPixelRecords
   include GameTrades
   include CustomSets
   include FeedReactions
@@ -28,7 +32,7 @@ class PlayerExportTest < ActiveSupport::TestCase
 
   SECTIONS = %i[exportedAt profile identities collection showcase packs dailyBonusDays goalRewardWeeks weeklyContributions setTiers
     firstDiscoveries feedEntries feedReactions achievements serviceGrades serviceStandings
-    serviceSnapshots committeeSeats promotionNotices seatNotices pioneerWeeks cardBacks menuTheme friends pendingInvitations trades customSets steamLibrary goals goalsCompleted profilesViewed profileVisitsReceived linksOpened codeContributionGrantedAt discordMemberAt supporterGrantedAt decks duels ongoingDuels wallet picoinEntries listings bids buyOrders salesToOrders archivePurchases boughtSlots reportsFiled reportsReceived
+    serviceSnapshots committeeSeats promotionNotices seatNotices pioneerWeeks cardBacks menuTheme friends pendingInvitations trades customSets steamLibrary goals goalsCompleted profilesViewed profileVisitsReceived linksOpened codeContributionGrantedAt discordMemberAt supporterGrantedAt decks duels ongoingDuels wallet picoinEntries listings bids buyOrders salesToOrders archivePurchases boughtSlots dailyPixelPlays reportsFiled reportsReceived
     moderationDecisions].freeze
   COUNTING_KEYS = %i[season quantity position openings count received sent available committed goalsCompleted profilesViewed profileVisitsReceived availableDelta committedDelta startingPrice
     currentPrice finalPrice durationHours maximum priceAfter price bought number score opponentScore value opponentValue grade figure percentile].freeze
@@ -44,6 +48,16 @@ class PlayerExportTest < ActiveSupport::TestCase
     @common = catalog_card_seasons(:common_card_one).id
     @rare = catalog_card_seasons(:rare_card_one).id
     @now = Time.utc(2026, 10, 14, 9, 30)
+  end
+
+  test "the Daily Pixel plays are exported with dates and numbers, and name nothing of the puzzle's game" do
+    puzzle = Game::DailyPixel::Draw.new.call(date: Date.new(2026, 10, 13)).value!
+    play = daily_pixel_play!(puzzle, @player, attempts: 2, found: true)
+
+    plays = export.to_h[:dailyPixelPlays]
+
+    assert_equal [ { puzzleDate: "2026-10-13", attempts: 2, foundAt: play.found_at.utc.iso8601, finishedAt: play.finished_at.utc.iso8601, capsuleGranted: false } ], plays
+    refute_includes plays.to_json, puzzle.token
   end
 
   def export(player = @player, locale: :fr)
@@ -150,7 +164,7 @@ class PlayerExportTest < ActiveSupport::TestCase
 
     assert_equal SECTIONS, hash.keys
     %i[collection showcase packs dailyBonusDays goalRewardWeeks weeklyContributions setTiers firstDiscoveries feedEntries
-       feedReactions achievements serviceGrades serviceStandings serviceSnapshots committeeSeats promotionNotices seatNotices pioneerWeeks trades customSets goals decks duels ongoingDuels picoinEntries listings bids buyOrders salesToOrders archivePurchases boughtSlots
+       feedReactions achievements serviceGrades serviceStandings serviceSnapshots committeeSeats promotionNotices seatNotices pioneerWeeks trades customSets goals decks duels ongoingDuels picoinEntries listings bids buyOrders salesToOrders archivePurchases boughtSlots dailyPixelPlays
        reportsFiled reportsReceived moderationDecisions].each { assert_equal [], hash[it], it }
     assert_equal 0, hash[:goalsCompleted]
     assert_equal [ 0, 0 ], hash.values_at(:profilesViewed, :profileVisitsReceived)

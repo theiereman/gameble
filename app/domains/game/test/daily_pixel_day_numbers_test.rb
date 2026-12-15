@@ -63,4 +63,22 @@ class Game::DailyPixelDayNumbersTest < ActiveSupport::TestCase
   test "an unknown puzzle counts zero" do
     assert_equal 0, Game::DailyPixel::DayNumbers.call(puzzle_token: "x" * 24).players
   end
+
+  test "the numbers are kept for a minute, except for the player whose game just ended" do
+    original = Rails.cache
+    Rails.cache = ActiveSupport::Cache::MemoryStore.new
+    play!(@puzzle, attempts: 2, found: true)
+    assert_equal 1, numbers.players
+
+    own = create_player(steam_id: "76561197960899999")
+    daily_pixel_play!(@puzzle, own, attempts: 3, found: true)
+    assert_equal 1, numbers.players
+    assert_equal 2, Game::DailyPixel::DayNumbers.call(puzzle_token: @puzzle.token, player: own).players
+    assert_equal 1, Game::DailyPixel::DayNumbers.call(puzzle_token: @puzzle.token, player: own, now: Time.current + 2.minutes).players
+
+    travel 2.minutes
+    assert_equal 2, numbers.players
+  ensure
+    Rails.cache = original
+  end
 end
