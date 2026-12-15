@@ -13,13 +13,19 @@
         </tr>
       </thead>
       <tbody>
-        <% fortune.packs.each do |kind, count| %>
+        <% odds_packs = fortune.packs.reject { |kind, count| count.zero? && Game::FortuneScale.varying?(kind) } %>
+        <% odds_packs.each do |kind, count| %>
           <% expectation = Game::FortuneScale.expectation(kind) %>
           <tr>
             <th scope="row"><%= t("fortunes.profile.packs.#{kind}") %></th>
             <td><%= number_with_delimiter(count) %></td>
-            <td><%= number_with_precision(expectation.points, precision: 2) %></td>
-            <td><%= number_with_precision(expectation.variance, precision: 1) %></td>
+            <% if expectation %>
+              <td><%= number_with_precision(expectation.points, precision: 2) %></td>
+              <td><%= number_with_precision(expectation.variance, precision: 1) %></td>
+            <% else %>
+              <td><%= t("fortunes.odds.varies") %></td>
+              <td><%= t("fortunes.odds.varies") %></td>
+            <% end %>
           </tr>
         <% end %>
       </tbody>
@@ -33,6 +39,9 @@
       </tfoot>
     </table>
   </div>
+  <% if odds_packs.keys.any? { Game::FortuneScale.varying?(it) } %>
+    <p class="fortune-odds__intro"><%= t("fortunes.odds.varying_note") %></p>
+  <% end %>
   <p class="fortune-odds__formula">
     <%= t("fortunes.odds.formula", actual: number_with_delimiter(fortune.actual_points),
           expected: number_with_precision(fortune.expected_points, precision: 1),

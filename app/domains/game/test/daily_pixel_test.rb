@@ -21,6 +21,8 @@ class Game::DailyPixelTest < ActiveSupport::TestCase
 
   def draw(date) = Game::DailyPixel::Draw.new.call(date:)
   def puzzles = daily_pixel_puzzles
+  def replace(card_season_id) = Game::DailyPixel::Replace.new.call(card_season_id:, now: DAY.in_time_zone("UTC").noon)
+  def flag_unusable(ids) = Array(ids).each { Catalog::FlagUnusablePixelCover.new.call(card_season_id: it).value! }
   def pool = Catalog::DailyPixelPool.call(catalog_seasons(:one).id)
 
   def add_epics(count, season_id: catalog_seasons(:one).id)
@@ -132,6 +134,45 @@ class Game::DailyPixelTest < ActiveSupport::TestCase
     assert_equal tokens(puzzle).fetch(3), frame.step_token
     assert_empty Game::DailyPixel::Pending.call(now:)
     assert_nil Game::DailyPixel::Current.call(now: now + 2.days)
+  end
+
+  test "replacing a puzzle with no play draws another game for the same date, once, and keeps one puzzle per date" do
+    add_epics(2)
+    old = draw(DAY).value!
+    flag_unusable(old.card_season_id)
+
+    assert_equal [ DAY ], replace(old.card_season_id).value!
+
+    assert_equal [ DAY ], puzzles.map(&:puzzle_date)
+    assert_not_equal old.card_season_id, puzzles.first.card_season_id
+    assert_not_equal old.token, puzzles.first.token
+    assert_equal 1, Rails.configuration.event_store.read.of_type(Game::DailyPixelReplaced).count
+  end
+
+  test "replacing never touches a puzzle that has plays" do
+    add_epics(2)
+    old = draw(DAY).value!
+    daily_pixel_play!(old, accounts_players(:player), attempts: 1, found: false)
+
+    assert_equal :already_played, replace(old.card_season_id).failure
+
+    assert_equal [ old.id, old.card_season_id ], [ puzzles.first.id, puzzles.first.card_season_id ]
+    assert_equal 0, Rails.configuration.event_store.read.of_type(Game::DailyPixelReplaced).count
+  end
+
+  test "replacing finds nothing for a game that is not in today's or tomorrow's puzzle" do
+    puzzle = draw(DAY - 1).value!
+
+    assert_equal :no_puzzle, replace(puzzle.card_season_id).failure
+    assert_equal :no_puzzle, replace(0).failure
+  end
+
+  test "a replacement that cannot draw leaves the puzzle as it was" do
+    old = draw(DAY).value!
+    flag_unusable(pool)
+
+    assert_equal :empty_pool, replace(old.card_season_id).failure
+    assert_equal [ old.id ], puzzles.map(&:id)
   end
 
   test "the reward is the five odds of the capsule now, from the top rarity down, falling with the clock and with each miss" do

@@ -235,7 +235,7 @@ class DailyPixelAnswersControllerTest < ActionDispatch::IntegrationTest
 
     assert_select "li.daily-pixel__attempt--miss", 5
     assert_select ".daily-pixel__result", "Raté"
-    assert_select ".daily-pixel__no-capsule", "Cinq erreurs : pas de capsule aujourd'hui."
+    assert_select ".daily-pixel__no-capsule", "Cinq erreurs : pas de capsule aujourd'hui."
     assert_select "img.daily-pixel__cover[src=?]", @card.image_url
     assert_select "input#daily-pixel-field", 0
   end

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_15_120002) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_15_130000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -408,6 +408,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_120002) do
     t.datetime "updated_at", null: false
     t.index ["key"], name: "index_catalog_themes_on_key", unique: true
     t.index ["token"], name: "index_catalog_themes_on_token", unique: true
+  end
+
+  create_table "catalog_unusable_pixel_covers", force: :cascade do |t|
+    t.bigint "card_season_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["card_season_id"], name: "index_catalog_unusable_pixel_covers_on_card_season_id", unique: true
   end
 
   create_table "event_store_events", force: :cascade do |t|
@@ -1649,6 +1656,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_120002) do
   add_foreign_key "catalog_share_images", "catalog_card_seasons", column: "card_season_id"
   add_foreign_key "catalog_staged_card_seasons", "catalog_cards", column: "card_id"
   add_foreign_key "catalog_tag_classifications", "catalog_themes", column: "theme_id"
+  add_foreign_key "catalog_unusable_pixel_covers", "catalog_card_seasons", column: "card_season_id"
   add_foreign_key "event_store_events_in_streams", "event_store_events", column: "event_id", primary_key: "event_id"
   add_foreign_key "game_achievement_unlocks", "accounts_players", column: "player_id"
   add_foreign_key "game_avatar_choices", "accounts_players", column: "player_id"

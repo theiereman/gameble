@@ -5,6 +5,7 @@ import {
   VIBRATION_MS,
   figureShown,
   initialState,
+  justOpened,
   reactionToMiss,
   receive,
   screenStale,
@@ -35,12 +36,17 @@ export default class extends Controller<HTMLElement> {
   private refreshTimer = 0
   private settleTimer = 0
   private shakeTimer = 0
+  private dialogObserver: MutationObserver | null = null
+  private dialogWasOpen = false
 
   connect(): void {
     this.scheduleRefresh()
+    this.refreshWhenDialogOpens()
   }
 
   disconnect(): void {
+    this.dialogObserver?.disconnect()
+    this.dialogObserver = null
     window.clearTimeout(this.refreshTimer)
     window.clearTimeout(this.settleTimer)
     window.clearTimeout(this.shakeTimer)
@@ -92,6 +98,18 @@ export default class extends Controller<HTMLElement> {
     if (this.waiting()) return this.scheduleRefresh()
     if (this.hasBoardTarget) this.reload(this.boardTarget)
     this.scheduleRefresh()
+  }
+
+  private refreshWhenDialogOpens(): void {
+    const dialog = this.element.closest("dialog")
+    if (!dialog) return
+    this.dialogWasOpen = dialog.open
+    this.dialogObserver = new MutationObserver(() => {
+      const opened = justOpened(this.dialogWasOpen, dialog.open)
+      this.dialogWasOpen = dialog.open
+      if (opened) this.refresh()
+    })
+    this.dialogObserver.observe(dialog, { attributes: true, attributeFilter: ["open"] })
   }
 
   private reload(frame: ReloadableFrame): void {

@@ -368,15 +368,3 @@
   summary: The pioneer ranking takes the approved mockup's shape (one period switch, a pioneer search, the Votre place tile, the fortune register's board with podium edges, reading width).
   evidence: Split from the detail-screens redesign so the sets page and the pioneer ranking each get their own plan; built right after plan-brotherhood-sets-page-redesign.
 
-- source_plan: `_bmad-output/initiative-gameble/epic-daily-pixel/story-today-s-puzzle-is-drawn-and-its-cover-served-pixelated-plan.md`
-  summary: A Daily Pixel game whose cover is permanently unusable leaves that day's puzzle never playable, so the draw needs a rule to pick another game after the render keeps failing.
-  evidence: `DailyPixelStepsJob#perform` rescues `CardShareImage::Art::Unusable` and `Vips::Error`, reports and returns, and `DailyPixelJob` enqueues the same render every 10 minutes; `Current` stays nil. Medium: one bad cover costs a whole day of puzzle for every player.
-
-## Deferred from: final review of epic-daily-pixel (2026-12-15)
-
-- source_plan: `_bmad-output/initiative-gameble/epic-daily-pixel/story-today-s-puzzle-is-drawn-and-its-cover-served-pixelated-plan.md`
-  summary: `DailyPixelJob` re-enqueues the render every 10 minutes while one is queued or running, so duplicates download and render the cover again; and every hub load, search and answer checks nine stored step files through `Catalog::PixelStepTokens`.
-  evidence: no uniqueness on `DailyPixelStepsJob`; `Pending` and `Current` both call `service.exist?` nine times. Add a concurrency limit keyed on the card-season and check the files only in `Pending`.
-- source_plan: `_bmad-output/initiative-gameble/epic-daily-pixel/story-the-pixel-capsule-is-a-pack-kind-plan.md`
-  summary: The profile odds table shows the `pixel` row at the standard odds while the fortune credits the capsule at its own odds, so the rows no longer add up to the stored expected points.
-  evidence: `LuckOdds::EXPECTATIONS["pixel"]` is `card(DrawOdds::REGULAR) * Pack::PIXEL_SIZE`; `Fortune.contribution_of` uses `LuckOdds.table(odds, 3)`. Show the row as varying or derive it from the stored totals.

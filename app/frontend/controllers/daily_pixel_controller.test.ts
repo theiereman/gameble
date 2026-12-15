@@ -154,6 +154,44 @@ describe("the daily pixel screen on the server markup", () => {
     }
   })
 
+  describe("when the dialog opens", () => {
+    const board = () => document.querySelector<HTMLElement>("turbo-frame#daily-pixel-board")!
+    const dialog = () => document.querySelector<HTMLDialogElement>("dialog")!
+
+    async function mountInDialog() {
+      await mount(`<dialog>${oneMiss}</dialog>`, controllers)
+      await settled()
+    }
+
+    it("refreshes the board at once, and only the board", async () => {
+      await mountInDialog()
+      expect(board().getAttribute("src")).toBeNull()
+
+      dialog().setAttribute("open", "")
+      await settled()
+
+      expect(board().getAttribute("src")).toBe("/en/daily-pixel")
+      expect(frame().getAttribute("src")).toBeNull()
+    })
+
+    it("reloads the board again each time it opens, and not when it closes", async () => {
+      await mountInDialog()
+      const reload = vi.fn()
+      Object.assign(board(), { reload })
+      board().setAttribute("src", "/en/daily-pixel")
+
+      dialog().setAttribute("open", "")
+      await settled()
+      dialog().removeAttribute("open")
+      await settled()
+      expect(reload).toHaveBeenCalledOnce()
+
+      dialog().setAttribute("open", "")
+      await settled()
+      expect(reload).toHaveBeenCalledTimes(2)
+    })
+  })
+
   describe("keeping the open screen on today's puzzle and state", () => {
     const board = () => document.querySelector<HTMLElement>("turbo-frame#daily-pixel-board")!
     const screen = () => frame()

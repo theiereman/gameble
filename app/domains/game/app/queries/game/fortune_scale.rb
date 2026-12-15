@@ -24,7 +24,11 @@ module Game
 
     LUCKLESS = :saint_of_commons
 
-    def self.expectation(kind) = LuckOdds.of(kind)
+    VARYING_KINDS = %w[pixel].freeze
+
+    def self.expectation(kind) = (LuckOdds.of(kind) unless varying?(kind))
+
+    def self.varying?(kind) = VARYING_KINDS.include?(kind.to_s)
 
     def self.of(z_score) = (LIMIT * Math.tanh(z_score.to_f / 2)).round
 

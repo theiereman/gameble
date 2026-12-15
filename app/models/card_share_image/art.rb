@@ -4,6 +4,7 @@ require "vips"
 module CardShareImage
   class Art
     class Unusable < StandardError; end
+    class Unreachable < Unusable; end
 
     WIDTH = CardComponent::PALETTE.fetch(:width)
     HEIGHT = CardComponent::PALETTE.fetch(:height)
@@ -69,16 +70,21 @@ module CardShareImage
         raise Unusable, "the art at #{url} #{reason}"
       end
 
+      def unreachable(reason)
+        raise Unreachable, "the art at #{url} #{reason}"
+      end
+
       def download
         refuse("is not on Steam's image hosts") unless self.class.steam_image?(url)
 
         response = connection.get(url)
+        unreachable("answered #{response.status}") if response.status >= 500 || [ 408, 429 ].include?(response.status)
         refuse("answered #{response.status}") unless response.status == 200
         body = response.body.to_s
         refuse("is over #{MAX_BYTES} bytes") if body.bytesize > MAX_BYTES
         body
       rescue Faraday::Error => error
-        refuse("could not be fetched: #{error.class}")
+        unreachable("could not be fetched: #{error.class}")
       end
 
       def connection

@@ -41,11 +41,12 @@ class Catalog::PixelStepsTest < ActiveSupport::TestCase
     pixel_step = Catalog::PixelStep.find_by!(card_season_id:, step: 3)
     service.delete(pixel_step.image.blob.key)
 
-    assert_nil Catalog::PixelStepTokens.call(card_season_id)
+    assert_nil Catalog::PixelStepTokens.stored(card_season_id)
+    assert_equal tokens, Catalog::PixelStepTokens.call(card_season_id)
     assert_nil Catalog::PixelStepImage.call(card_season_id:, token: tokens.fetch(3))
 
     renewed = store.value!
-    assert_equal renewed, Catalog::PixelStepTokens.call(card_season_id)
+    assert_equal renewed, Catalog::PixelStepTokens.stored(card_season_id)
     assert_equal 9, Catalog::PixelStep.where(card_season_id:).count
   end
 
@@ -99,5 +100,17 @@ class Catalog::PixelStepsTest < ActiveSupport::TestCase
     catalog_seasons(:one).update_columns(status: "draft")
 
     assert_empty Catalog::DailyPixelPool.call(catalog_seasons(:one).id)
+  end
+
+  test "flagging a cover unusable takes its card-season out of the Daily Pixel pool, once, with one event" do
+    season_id = catalog_seasons(:one).id
+    flagged_id = Catalog::DailyPixelPool.call(season_id).first
+
+    assert_equal :flagged, Catalog::FlagUnusablePixelCover.new.call(card_season_id: flagged_id).value!
+    assert_equal :already_flagged, Catalog::FlagUnusablePixelCover.new.call(card_season_id: flagged_id).value!
+
+    assert_not_includes Catalog::DailyPixelPool.call(season_id), flagged_id
+    assert_equal 1, Rails.configuration.event_store.read.of_type(Catalog::PixelCoverFlaggedUnusable).count
+    assert_equal :card_season_not_found, Catalog::FlagUnusablePixelCover.new.call(card_season_id: 0).failure
   end
 end

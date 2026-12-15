@@ -57,6 +57,10 @@ export function untilNextRefresh(nowMs: number): number {
   return REFRESH_PERIOD_MS - (nowMs % REFRESH_PERIOD_MS) + REFRESH_LAG_MS
 }
 
+export function justOpened(wasOpen: boolean, isOpen: boolean): boolean {
+  return !wasOpen && isOpen
+}
+
 export function screenStale(snapshot: Snapshot | null, watch: Watch): boolean {
   return (snapshot?.puzzle ?? "") !== watch.puzzle || (snapshot?.finished ?? false) !== watch.finished
 }

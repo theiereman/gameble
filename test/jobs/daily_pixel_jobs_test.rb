@@ -21,6 +21,14 @@ class DailyPixelJobsTest < ActiveJob::TestCase
 
   def puzzles = daily_pixel_puzzles
   def render_all = perform_enqueued_jobs(only: DailyPixelStepsJob)
+  def unreadable_cover
+    original = DailyPixelCover.method(:new)
+    DailyPixelCover.define_singleton_method(:new) { |*| raise Vips::Error, "unreadable" }
+    yield
+  ensure
+    DailyPixelCover.define_singleton_method(:new, original)
+  end
+
   def tokens_of(puzzle) = Catalog::PixelStepTokens.call(puzzle.card_season_id)
 
   test "twice over, today's and tomorrow's puzzles exist once, each with its nine steps at the grid sizes" do
@@ -63,21 +71,64 @@ class DailyPixelJobsTest < ActiveJob::TestCase
     assert_equal 9, pngs.uniq.size
   end
 
-  test "an unusable cover stores nothing, is reported, and leaves the puzzle not ready until the next run" do
+  test "a cover that cannot be cut stores nothing, is reported, keeps the puzzle, and leaves it not ready until the next run" do
     puzzle = Game::DailyPixel::Draw.new.call(date: NOW.to_date).value!
-    [ -> { stub_art(status: 503) }, -> { stub_art(body: "<html>") }, -> { stub_art(body: grey_placeholder_jpeg) } ].each do |arrange|
-      stub_share_image_art
-      arrange.call
-
-      assert_error_reported(CardShareImage::Art::Unusable) { DailyPixelStepsJob.perform_now(puzzle.card_season_id) }
-      assert_nil tokens_of(puzzle)
-    end
+    stub_art
+    unreadable_cover { assert_error_reported(Vips::Error) { DailyPixelStepsJob.perform_now(puzzle.card_season_id) } }
+    assert_nil tokens_of(puzzle)
+    assert_equal [ puzzle.id ], puzzles.map(&:id)
 
     stub_share_image_art
     stub_art
     DailyPixelStepsJob.perform_now(puzzle.card_season_id)
 
     assert_not_nil tokens_of(puzzle)
+  end
+
+  test "an unusable cover is reported, flagged, and the unplayed puzzle is redrawn on another game" do
+    travel_to NOW do
+      puzzle = Game::DailyPixel::Draw.new.call(date: NOW.to_date).value!
+      stub_art(status: 404)
+
+      assert_error_reported(CardShareImage::Art::Unusable) { DailyPixelStepsJob.perform_now(puzzle.card_season_id) }
+
+      assert_nil tokens_of(puzzle)
+      assert_not_includes Catalog::DailyPixelPool.call(puzzle.season_id), puzzle.card_season_id
+      assert_equal 1, puzzles.count
+      assert_not_equal puzzle.card_season_id, puzzles.first.card_season_id
+    end
+  end
+
+  test "an unreachable cover is reported and retried, the puzzle and the pool left as they are" do
+    travel_to NOW do
+      puzzle = Game::DailyPixel::Draw.new.call(date: NOW.to_date).value!
+      stub_art(status: 503)
+
+      assert_error_reported(CardShareImage::Art::Unreachable) { DailyPixelStepsJob.perform_now(puzzle.card_season_id) }
+
+      assert_nil tokens_of(puzzle)
+      assert_includes Catalog::DailyPixelPool.call(puzzle.season_id), puzzle.card_season_id
+      assert_equal [ puzzle.card_season_id ], puzzles.map(&:card_season_id)
+    end
+  end
+
+  test "an unusable cover of a puzzle that has plays leaves it as it is and reports that it could not be redrawn" do
+    travel_to NOW do
+      puzzle = Game::DailyPixel::Draw.new.call(date: NOW.to_date).value!
+      daily_pixel_play!(puzzle, accounts_players(:player), attempts: 1, found: false)
+      stub_art(status: 404)
+
+      assert_error_reported(DailyPixelStepsJob::NotRedrawn) do
+        assert_error_reported(CardShareImage::Art::Unusable) { DailyPixelStepsJob.perform_now(puzzle.card_season_id) }
+      end
+
+      assert_equal [ puzzle.card_season_id ], puzzles.map(&:card_season_id)
+    end
+  end
+
+  test "the render of a card-season runs one at a time" do
+    assert_equal 1, DailyPixelStepsJob.concurrency_limit
+    assert_equal "DailyPixelStepsJob/7", DailyPixelStepsJob.new(7).concurrency_key
   end
 
   test "the render waits on the pixel steps queue" do

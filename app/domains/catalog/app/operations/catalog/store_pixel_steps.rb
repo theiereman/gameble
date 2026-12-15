@@ -5,7 +5,7 @@ module Catalog
 
     def call(card_season_id:, pngs:, sides:)
       step validate(pngs:, sides:)
-      stored = PixelStepTokens.call(card_season_id)
+      stored = PixelStepTokens.stored(card_season_id)
       return stored if stored
 
       blobs = pngs.each_with_index.map { |png, index| upload(png, sides[index]) }
@@ -39,7 +39,7 @@ module Catalog
     end
 
     def store(card_season_id, blobs)
-      tokens = PixelStepTokens.call(card_season_id)
+      tokens = PixelStepTokens.stored(card_season_id)
       return Success(tokens) if tokens
 
       PixelStep.current.where(card_season_id:).destroy_all

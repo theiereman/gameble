@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 import {
   figureShown,
   initialState,
+  justOpened,
   reactionToMiss,
   receive,
   screenStale,
@@ -121,5 +122,14 @@ describe("when the open screen is stale", () => {
   it("is stale when a puzzle appears on a screen that had none, and fresh while there is still none", () => {
     expect(screenStale(null, { puzzle: "today", finished: false })).toBe(true)
     expect(screenStale(null, { puzzle: "", finished: false })).toBe(false)
+  })
+})
+
+describe("the dialog opening", () => {
+  it("is an opening only when it was closed and is now open", () => {
+    expect(justOpened(false, true)).toBe(true)
+    expect(justOpened(true, true)).toBe(false)
+    expect(justOpened(true, false)).toBe(false)
+    expect(justOpened(false, false)).toBe(false)
   })
 })

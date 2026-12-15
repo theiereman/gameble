@@ -3327,6 +3327,9 @@ en:
       title: Behind the luck
       total: Total
       variance_each: Swing² each
+      varies: Varies
+      varying_note: Pixel capsules are credited at the odds of the moment they were
+        opened, so their row has no fixed figure; the total adds each one at its own odds.
     periods:
       all_time: All time
       last_week: Last week

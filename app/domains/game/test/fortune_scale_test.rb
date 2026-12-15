@@ -32,4 +32,10 @@ class Game::FortuneScaleTest < ActiveSupport::TestCase
       assert_equal privileged, Game::FortuneScale.privileged_count(active), "#{active} active"
     end
   end
+
+  test "a Pixel capsule has no fixed expectation, every other kind has one" do
+    assert Game::FortuneScale.varying?(:pixel)
+    assert_nil Game::FortuneScale.expectation("pixel")
+    (Game::Pack.kinds.keys - [ "pixel" ]).each { assert_equal Game::LuckOdds.of(it), Game::FortuneScale.expectation(it), it }
+  end
 end
