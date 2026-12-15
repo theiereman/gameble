@@ -31,6 +31,7 @@ class DailyPixelAnswersControllerTest < ActionDispatch::IntegrationTest
   def suggestions(query, locale: :en) = get(daily_pixel_search_path(locale:, q: query), headers: { "Turbo-Frame" => "daily-pixel-suggestions" })
   def pick(slug, season: 1, locale: :en) = post(daily_pixel_answers_path(locale:), params: { puzzle: @puzzle.token, slug:, season: })
   def wrong_slug = (%w[tin-soldier green-hills blue-depths extra-game] - [ @card.id ]).first
+  def legendary_weight(misses) = Game::DailyPixel::Reward.call(date: NOW.to_date, misses:, now: NOW).first.weight
   def page(locale: :en) = travel_to(NOW) { get daily_pixel_path(locale:) }
 
   test "the page holds the field, five empty attempts and no word that names the game" do
@@ -108,9 +109,119 @@ class DailyPixelAnswersControllerTest < ActionDispatch::IntegrationTest
     assert_select "li.daily-pixel__attempt--hit .daily-pixel__mark", text: "✓"
     assert_select "img.daily-pixel__cover[src=?]", @card.image_url
     assert_select ".daily-pixel__title", @card.title
-    assert_select ".daily-pixel__result", "Found in 1 attempt"
+    assert_select ".daily-pixel__result", "Found!"
+    assert_select ".daily-pixel__score", /\A1\/5 · 10:00\z/
     assert_select "input#daily-pixel-field", 0
     assert_select "img.daily-pixel__image", 0
+    assert_select ".daily-pixel__odds", 0
+  end
+
+  test "the end of a found game shows the capsule with the Legendary odds it was drawn at, and nothing of it before" do
+    page
+    assert_select ".daily-pixel__capsule", 0
+    assert_select ".daily-pixel__cover", 0
+    assert_select ".daily-pixel__studio", 0
+
+    travel_to(NOW) { pick(@card.id, season: @card.season_number) }
+    page
+
+    legendary = legendary_weight(0)
+    assert_select ".daily-pixel__capsule .daily-pixel__capsule-name", "Pixel capsule · 3 cards"
+    assert_select ".daily-pixel__capsule-odds", "Drawn at the odds of your answer: #{legendary / 100.0}% Legendary per card."
+    assert_select ".daily-pixel__capsule a[href=?]", booster_path(locale: :en, reserve: "special")
+    assert_select ".daily-pixel__studio"
+  end
+
+  test "the odds of the capsule keep the misses before the find" do
+    slug = wrong_slug
+    travel_to(NOW) do
+      pick(slug)
+      pick(@card.id, season: @card.season_number)
+    end
+    page
+
+    legendary = legendary_weight(1)
+    assert_select ".daily-pixel__capsule-odds", /#{Regexp.escape("#{legendary / 100.0}%")}/
+    assert_select ".daily-pixel__score", /\A2\/5/
+  end
+
+  test "a failed game shows the result, the game and no capsule" do
+    slugs = %w[tin-soldier green-hills blue-depths extra-game portal golden-crown].reject { it == @card.id }.first(5)
+    travel_to(NOW) { slugs.each { pick(it) } }
+    page
+
+    assert_select ".daily-pixel__result", "Missed"
+    assert_select ".daily-pixel__score", "✕/5"
+    assert_select ".daily-pixel__title", @card.title
+    assert_select ".daily-pixel__capsule", 0
+    assert_select ".daily-pixel__no-capsule", "Five wrong answers: no capsule today."
+  end
+
+  test "the page holds the head, the clock lines and the five odds at the gauge now, three lines free after two misses" do
+    slugs = %w[tin-soldier green-hills blue-depths extra-game portal golden-crown].reject { it == @card.id }.first(2)
+    travel_to(NOW) { slugs.each { pick(it) } }
+    page
+
+    assert_select ".daily-pixel__kicker", "Daily Pixel · 12/15/2026"
+    assert_select ".daily-pixel__count", "Attempt 3/5"
+    assert_select ".daily-pixel__now", "It is 10:00 · sharpness 3/9"
+    assert_select ".daily-pixel__next", "Sharper at 11:00"
+    assert_select "li.daily-pixel__attempt--open", 3
+    assert_select ".daily-pixel__odd", 5
+    assert_equal %w[legendary epic rare uncommon common], css_select(".daily-pixel__odd").map { it["data-rarity"] }
+    assert_select ".daily-pixel__odd[data-rarity=legendary] .daily-pixel__digits", "#{legendary_weight(2) / 100.0}%"
+    assert_select ".daily-pixel__odd[data-rarity=legendary] .daily-pixel__rarity", "Legendary"
+    assert_select "button.help-button[data-tip=?]", "These odds hold until 7:00, fall until 21:00, and fall again with each wrong answer."
+    assert_select "[data-controller=daily-pixel-snapshot][data-daily-pixel-snapshot-misses-value=?]", "2"
+  end
+
+  test "the odds fall with the clock and the clock lines follow in French" do
+    travel_to(NOW + 4.hours) { get daily_pixel_path(locale: :fr) }
+
+    assert_select ".daily-pixel__now", "Il est 14 h 00 · netteté 5/9"
+    assert_select ".daily-pixel__next", "Plus nette à 15 h"
+    assert_select ".daily-pixel__count", "Essai 1/5"
+    assert_select ".daily-pixel__kicker", "Daily Pixel · 15/12/2026"
+    assert_select ".daily-pixel__odd[data-rarity=uncommon] .daily-pixel__rarity", "Peu com."
+  end
+
+  test "the clock line says the image sharpens before 7:00 and is sharp after the last step" do
+    travel_to(Time.utc(2026, 12, 15, 5, 0)) { get daily_pixel_path(locale: :en) }
+    assert_select ".daily-pixel__next", "The image sharpens from 7:00"
+
+    travel_to(Time.utc(2026, 12, 15, 20, 30)) { get daily_pixel_path(locale: :en) }
+    assert_select ".daily-pixel__next", "Sharp image"
+  end
+
+  test "a frame request carries the frame the screen loads into, the refusal in its language, and nothing of the page around it" do
+    travel_to(NOW) do
+      pick("extra-game")
+      pick("extra-game", locale: :fr)
+      get daily_pixel_path(locale: :fr), headers: { "Turbo-Frame" => "daily-pixel" }
+    end
+
+    assert_select "turbo-frame#daily-pixel"
+    assert_select "turbo-frame#daily-pixel-board"
+    assert_select "nav", 0
+    assert_select ".daily-pixel__refusal", "Vous avez déjà tenté ce jeu."
+  end
+
+  test "the screen before and after a miss, the browser tests are mounted on" do
+    travel_to(NOW) { pick(wrong_slug) }
+    page
+    assert_html_fixture "daily_pixel_screen_one_miss", "section.daily-pixel"
+
+    second = (%w[tin-soldier green-hills blue-depths extra-game] - [ @card.id, wrong_slug ]).first
+    travel_to(NOW) { pick(second) }
+    page
+    assert_html_fixture "daily_pixel_screen_two_misses", "section.daily-pixel"
+  end
+
+  test "the board alone is a frame of its own, refreshed by the same address" do
+    travel_to(NOW) { get daily_pixel_path(locale: :en), headers: { "Turbo-Frame" => "daily-pixel-board" } }
+
+    assert_select "turbo-frame#daily-pixel-board .daily-pixel__odds"
+    assert_select "turbo-frame#daily-pixel-board img.daily-pixel__image"
   end
 
   test "the fifth miss reveals the game as not found, in French too" do
@@ -120,7 +231,8 @@ class DailyPixelAnswersControllerTest < ActionDispatch::IntegrationTest
     page(locale: :fr)
 
     assert_select "li.daily-pixel__attempt--miss", 5
-    assert_select ".daily-pixel__result", "Pas trouvé. Le jeu était :"
+    assert_select ".daily-pixel__result", "Raté"
+    assert_select ".daily-pixel__no-capsule", "Cinq erreurs : pas de capsule aujourd'hui."
     assert_select "img.daily-pixel__cover[src=?]", @card.image_url
     assert_select "input#daily-pixel-field", 0
   end

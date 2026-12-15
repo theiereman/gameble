@@ -94,7 +94,7 @@ en:
         the time of your last visit, your last data export, the announcements you closed, the release notes you saw and your latest activity,
         your collection, your showcase, your set tiers, your custom sets, your decks, your bought slots, your goals, your achievements, your
         card back unlocks, your active card back and your active menu theme, your capsules, opened or not, your luck scores, your daily bonuses and your weekly mission rewards,
-        your friends, your invitations, your referrals, your friend code, your seum gauges, your feedback, your profile visits, when you last opened each of your trades, the notifications you read, your reactions to feed entries and your activity feed
+        your friends, your invitations, your referrals, your friend code, your seum gauges, your Daily Pixel games, your feedback, your profile visits, when you last opened each of your trades, the notifications you read, your reactions to feed entries and your activity feed
         entries: pulls, discoveries, reposts, purchases announced in the feed and every trade that names you. Your
         open trades will be cancelled.'
       submit: Delete for good
@@ -1879,24 +1879,53 @@ en:
         other: "%{count} games found"
       none: No game named “%{query}” left to try.
   daily_pixels:
+    clock:
+      hour: "%{hour}:00"
+      sharp: Sharp image
+      sharpens_from: The image sharpens from %{time}
+      sharper_at: Sharper at %{time}
+      time: "%{hour}:%{minute}"
+    screen:
+      date_format: "%m/%d/%Y"
     show:
       answer_label: Search for a game
-      answer_placeholder: Type a game's title
+      answer_placeholder: Search the catalog
+      answer_title: Which game is this?
+      attempt_count: Attempt %{number}/%{total}
       attempt_hit: "Correct: %{title}"
       attempt_miss: "Wrong: %{title}"
       attempt_open: Attempt %{number}, not played yet
       attempts_heading: Attempts
+      capsule_name:
+        zero: Pixel capsule
+        one: Pixel capsule · %{count} card
+        other: Pixel capsule · %{count} cards
+      capsule_odds: "Drawn at the odds of your answer: %{odds} Legendary per card."
+      capsule_open: Open the capsule
+      close: Close
       coming: Today's puzzle is on its way.
       cover_alt: Cover of %{title}
-      image_alt: Today's game, pixelated
-      result_failed: "Not found. The game was:"
-      result_found:
-        zero: Found
-        one: Found in %{count} attempt
-        other: Found in %{count} attempts
+      cover_revealed: Cover revealed
+      image_alt: Pixelated cover, sharpness %{step} of %{count}
+      kicker: Daily Pixel · %{date}
+      loading: Loading the puzzle
+      no_capsule: "Five wrong answers: no capsule today."
+      now: It is %{time} · sharpness %{step}/%{count}
+      odds:
+        common: Common
+        epic: Epic
+        legendary: Legendary
+        rare: Rare
+        uncommon: Uncommon
+      result_failed: Missed
+      result_found: Found!
+      reward_help: These odds hold until 7:00, fall until 21:00, and fall again with each wrong answer.
+      reward_help_button: How the current reward works
+      reward_title: Current reward
+      score_failed: ✕/%{total}
+      score_found: "%{attempts}/%{total} · %{time}"
       search_submit: Search
-      step: Step %{step} of %{count}
-      studio_line: "%{studio}, %{year}, %{rarity}"
+      studio_line: "%{studio}, %{year}"
       title: Daily Pixel
   datetime:
     distance_in_words:
@@ -6211,6 +6240,7 @@ en:
       legend: Rarities
       totals: Total
     screens:
+      daily_pixel: Daily Pixel
       achievements: Achievements
       all_sets: All sets
       back_office: Back-office

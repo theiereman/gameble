@@ -10,5 +10,5 @@
     <noscript><%= submit_tag t("daily_pixels.show.search_submit"), name: nil, class: "button button--secondary button--small" %></noscript>
   <% end %>
   <p class="visually-hidden" role="status" data-daily-pixel-search-target="status"></p>
-  <%= turbo_frame_tag "daily-pixel-suggestions", target: "_top", class: "daily-pixel__suggestions" %>
+  <%= turbo_frame_tag "daily-pixel-suggestions", target: "daily-pixel", class: "daily-pixel__suggestions" %>
 </div>

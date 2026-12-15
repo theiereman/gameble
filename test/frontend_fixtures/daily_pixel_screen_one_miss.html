@@ -1,0 +1,109 @@
+<section class="daily-pixel daily-pixel--page page page--regular" aria-labelledby="daily-pixel-heading" data-controller="daily-pixel" data-daily-pixel-board-url-value="/en/daily-pixel" data-daily-pixel-daily-pixel-figure-outlet=".daily-pixel__figure" data-action="daily-pixel-snapshot:shown-&gt;daily-pixel#snapshotShown turbo:frame-missing-&gt;daily-pixel#keepBoard visibilitychange@document-&gt;daily-pixel#resume">
+  <h1 id="daily-pixel-heading" class="visually-hidden">Daily Pixel</h1>
+  <turbo-frame id="daily-pixel">
+      <span hidden="" data-controller="daily-pixel-snapshot" data-daily-pixel-snapshot-attempts-value="1" data-daily-pixel-snapshot-misses-value="1" data-daily-pixel-snapshot-finished-value="false"></span>
+  <header class="daily-pixel__head">
+    <p class="daily-pixel__kicker kicker">Daily Pixel · 12/15/2026</p>
+    <p class="daily-pixel__count">Attempt 2/5</p>
+    <button type="button" class="modal__close daily-pixel__close" aria-label="Close" data-action="dialog#close">
+  <svg class="pixel-icon modal__close-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 7" width="14" height="14" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM5 1h1v1h-1zM2 2h1v1h-1zM4 2h1v1h-1zM3 3h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM1 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM6 6h1v1h-1z"></path></svg>
+</button>
+
+  </header>
+  <div class="daily-pixel__layout">
+      <turbo-frame class="daily-pixel__board" data-daily-pixel-target="board" id="daily-pixel-board">
+  <div class="daily-pixel__left">
+    <div class="daily-pixel__picture">
+      <img class="daily-pixel__image" alt="Pixelated cover, sharpness 3 of 9" src="/daily-pixel/TOKEN/TOKEN.png">
+    </div>
+    <div class="daily-pixel__clock">
+      <p class="daily-pixel__now">It is 10:00 · sharpness 3/9</p>
+      <p class="daily-pixel__next">Sharper at 11:00</p>
+    </div>
+  </div>
+  <section class="daily-pixel__reward" aria-labelledby="daily-pixel-reward-title">
+    <div class="daily-pixel__reward-head">
+      <h2 id="daily-pixel-reward-title" class="daily-pixel__label kicker">Current reward</h2>
+      <button type="button" class="help-button" data-tip="These odds hold until 7:00, fall until 21:00, and fall again with each wrong answer." data-tip-align="start" aria-expanded="false" aria-label="How the current reward works" aria-describedby="daily-pixel-reward-help" data-daily-pixel-target="help" data-action="daily-pixel#toggleHelp">i</button>
+      <span id="daily-pixel-reward-help" class="visually-hidden">These odds hold until 7:00, fall until 21:00, and fall again with each wrong answer.</span>
+    </div>
+    <p class="daily-pixel__note" hidden="" aria-hidden="true" data-daily-pixel-target="note">These odds hold until 7:00, fall until 21:00, and fall again with each wrong answer.</p>
+    <dl class="daily-pixel__odds">
+        <div class="daily-pixel__odd" data-rarity="legendary">
+          <dt class="daily-pixel__rarity">Legendary</dt>
+          <dd class="daily-pixel__figure" data-controller="daily-pixel-figure" data-daily-pixel-figure-key-value="legendary">
+            <span class="daily-pixel__digits" data-daily-pixel-figure-target="digits">1.63%</span>
+          </dd>
+        </div>
+        <div class="daily-pixel__odd" data-rarity="epic">
+          <dt class="daily-pixel__rarity">Epic</dt>
+          <dd class="daily-pixel__figure" data-controller="daily-pixel-figure" data-daily-pixel-figure-key-value="epic">
+            <span class="daily-pixel__digits" data-daily-pixel-figure-target="digits">4.05%</span>
+          </dd>
+        </div>
+        <div class="daily-pixel__odd" data-rarity="rare">
+          <dt class="daily-pixel__rarity">Rare</dt>
+          <dd class="daily-pixel__figure" data-controller="daily-pixel-figure" data-daily-pixel-figure-key-value="rare">
+            <span class="daily-pixel__digits" data-daily-pixel-figure-target="digits">15.39%</span>
+          </dd>
+        </div>
+        <div class="daily-pixel__odd" data-rarity="uncommon">
+          <dt class="daily-pixel__rarity">Uncommon</dt>
+          <dd class="daily-pixel__figure" data-controller="daily-pixel-figure" data-daily-pixel-figure-key-value="uncommon">
+            <span class="daily-pixel__digits" data-daily-pixel-figure-target="digits">43.65%</span>
+          </dd>
+        </div>
+        <div class="daily-pixel__odd" data-rarity="common">
+          <dt class="daily-pixel__rarity">Common</dt>
+          <dd class="daily-pixel__figure" data-controller="daily-pixel-figure" data-daily-pixel-figure-key-value="common">
+            <span class="daily-pixel__digits" data-daily-pixel-figure-target="digits">35.28%</span>
+          </dd>
+        </div>
+    </dl>
+  </section>
+</turbo-frame>
+      <div class="daily-pixel__side">
+        <section class="daily-pixel__answer-block" aria-labelledby="daily-pixel-answer-title">
+          <h2 id="daily-pixel-answer-title" class="daily-pixel__label kicker">Which game is this?</h2>
+          <p class="daily-pixel__refusal" role="alert"></p>
+          <div class="daily-pixel__answer" data-controller="daily-pixel-search" data-daily-pixel-search-frame-value="daily-pixel-suggestions" data-action="turbo:frame-load@document-&gt;daily-pixel-search#loaded">
+  <form class="daily-pixel__search" data-daily-pixel-search-target="form" data-turbo-frame="daily-pixel-suggestions" data-action="input-&gt;daily-pixel-search#typed compositionend-&gt;daily-pixel-search#typed keydown-&gt;daily-pixel-search#keydown submit-&gt;daily-pixel-search#submitted" role="search" action="/en/daily-pixel/search" accept-charset="UTF-8" method="get">
+    <label class="visually-hidden" for="daily-pixel-field">Search for a game</label>
+    <input type="search" name="q" id="daily-pixel-field" value="" class="daily-pixel__field" autocomplete="off" spellcheck="false" maxlength="100" placeholder="Search the catalog" data-daily-pixel-search-target="field">
+    <noscript><input type="submit" value="Search" class="button button--secondary button--small" data-disable-with="Search"></noscript>
+</form>  <p class="visually-hidden" role="status" data-daily-pixel-search-target="status"></p>
+  <turbo-frame class="daily-pixel__suggestions" id="daily-pixel-suggestions" target="daily-pixel"></turbo-frame>
+</div>
+
+        </section>
+        <section class="daily-pixel__attempts" aria-labelledby="daily-pixel-attempts-heading">
+  <h2 id="daily-pixel-attempts-heading" class="visually-hidden">Attempts</h2>
+  <ol class="daily-pixel__attempt-list">
+        <li class="daily-pixel__attempt daily-pixel__attempt--miss" aria-label="Wrong: Tin Soldier">
+          <span class="daily-pixel__square" aria-hidden="true"></span>
+          <span class="daily-pixel__mark" aria-hidden="true">✕</span>
+          <span class="daily-pixel__attempt-title">Tin Soldier</span>
+        </li>
+        <li class="daily-pixel__attempt daily-pixel__attempt--open" aria-label="Attempt 2, not played yet">
+          <span class="daily-pixel__square" aria-hidden="true"></span>
+          <span class="daily-pixel__mark" aria-hidden="true">—</span>
+        </li>
+        <li class="daily-pixel__attempt daily-pixel__attempt--open" aria-label="Attempt 3, not played yet">
+          <span class="daily-pixel__square" aria-hidden="true"></span>
+          <span class="daily-pixel__mark" aria-hidden="true">—</span>
+        </li>
+        <li class="daily-pixel__attempt daily-pixel__attempt--open" aria-label="Attempt 4, not played yet">
+          <span class="daily-pixel__square" aria-hidden="true"></span>
+          <span class="daily-pixel__mark" aria-hidden="true">—</span>
+        </li>
+        <li class="daily-pixel__attempt daily-pixel__attempt--open" aria-label="Attempt 5, not played yet">
+          <span class="daily-pixel__square" aria-hidden="true"></span>
+          <span class="daily-pixel__mark" aria-hidden="true">—</span>
+        </li>
+  </ol>
+</section>
+
+      </div>
+  </div>
+
+</turbo-frame></section>

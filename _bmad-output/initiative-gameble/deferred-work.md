@@ -371,7 +371,3 @@
 - source_plan: `_bmad-output/initiative-gameble/epic-daily-pixel/story-today-s-puzzle-is-drawn-and-its-cover-served-pixelated-plan.md`
   summary: A Daily Pixel game whose cover is permanently unusable leaves that day's puzzle never playable, so the draw needs a rule to pick another game after the render keeps failing.
   evidence: `DailyPixelStepsJob#perform` rescues `CardShareImage::Art::Unusable` and `Vips::Error`, reports and returns, and `DailyPixelJob` enqueues the same render every 10 minutes; `Current` stays nil. Medium: one bad cover costs a whole day of puzzle for every player.
-
-## Deferred from: build of "A correct answer grants the Pixel capsule" (2026-12-15)
-
-- Account deletion: `Game::ReleasePlayer` does not delete a player's `game_daily_pixel_plays`, so the foreign key from the play to the player (and the play's capsule pack, which is deleted wholesale) can block the deletion of a player who has played. Fix in the sweep story: release the plays before the packs, with a test deleting a player who found the puzzle.

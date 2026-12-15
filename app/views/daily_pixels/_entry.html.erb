@@ -1,0 +1,2 @@
+<%= render ButtonComponent.new(variant: :link, href: daily_pixel_path, data: { controller: "daily-pixel-opener", daily_pixel_opener_dialog_value: "daily-pixel-modal", action: "daily-pixel-opener#open" }) do %><%= t("daily_pixels.show.title") %><% end %>
+<%= render "daily_pixels/modal" %>

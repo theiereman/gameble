@@ -1,0 +1,33 @@
+<%# locals: (frame:, game:, now:) %>
+<%= turbo_frame_tag "daily-pixel-board", class: "daily-pixel__board", data: { daily_pixel_target: "board" } do %>
+  <div class="daily-pixel__left">
+    <div class="daily-pixel__picture">
+      <%= image_tag daily_pixel_image_path(puzzle_token: frame.token, token: frame.step_token, locale: nil), class: "daily-pixel__image",
+            alt: t("daily_pixels.show.image_alt", step: frame.step, count: Catalog::PixelSteps::COUNT) %>
+    </div>
+    <div class="daily-pixel__clock">
+      <p class="daily-pixel__now"><%= t("daily_pixels.show.now", time: daily_pixel_minute_of_day(now), step: frame.step, count: Catalog::PixelSteps::COUNT) %></p>
+      <p class="daily-pixel__next"><%= daily_pixel_next_line(frame, now) %></p>
+    </div>
+  </div>
+  <section class="daily-pixel__reward" aria-labelledby="daily-pixel-reward-title">
+    <div class="daily-pixel__reward-head">
+      <h2 id="daily-pixel-reward-title" class="daily-pixel__label kicker"><%= t("daily_pixels.show.reward_title") %></h2>
+      <button type="button" class="help-button" data-tip="<%= t("daily_pixels.show.reward_help") %>" data-tip-align="start" aria-expanded="false"
+        aria-label="<%= t("daily_pixels.show.reward_help_button") %>" aria-describedby="daily-pixel-reward-help"
+        data-daily-pixel-target="help" data-action="daily-pixel#toggleHelp">i</button>
+      <span id="daily-pixel-reward-help" class="visually-hidden"><%= t("daily_pixels.show.reward_help") %></span>
+    </div>
+    <p class="daily-pixel__note" hidden aria-hidden="true" data-daily-pixel-target="note"><%= t("daily_pixels.show.reward_help") %></p>
+    <dl class="daily-pixel__odds">
+      <% daily_pixel_odds(frame, game, now).each do |line| %>
+        <div class="daily-pixel__odd" data-rarity="<%= line.rarity %>">
+          <dt class="daily-pixel__rarity"><%= t("daily_pixels.show.odds.#{line.rarity}") %></dt>
+          <dd class="daily-pixel__figure" data-controller="daily-pixel-figure" data-daily-pixel-figure-key-value="<%= line.rarity %>">
+            <span class="daily-pixel__digits" data-daily-pixel-figure-target="digits"><%= daily_pixel_share(line.weight) %></span>
+          </dd>
+        </div>
+      <% end %>
+    </dl>
+  </section>
+<% end %>

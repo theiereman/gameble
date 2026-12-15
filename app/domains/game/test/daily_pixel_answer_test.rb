@@ -54,6 +54,14 @@ class Game::DailyPixelAnswerTest < ActiveSupport::TestCase
     assert_equal [ @answer_card.title, @answer_card.publisher, @answer_card.year, @answer_card.rarity, @answer_card.image_url ], progress.reveal.deconstruct
   end
 
+  test "a player who found the game and holds its capsule can be released" do
+    assert right.success?
+
+    assert Game::ReleasePlayer.new.call(player: @player).success?
+    assert_equal 0, plays.count
+    assert_equal 0, Game::Pack.where(player_id: @player.id).count
+  end
+
   test "a miss is kept as an attempt and the game goes on, hiding the game" do
     assert answer(wrong_slugs.first).success?
 

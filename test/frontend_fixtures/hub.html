@@ -199,6 +199,17 @@
 
 </section>
 
+    <section class="panel panel--compact"><a class="button button--link" data-controller="daily-pixel-opener" data-daily-pixel-opener-dialog-value="daily-pixel-modal" data-action="daily-pixel-opener#open" href="/en/daily-pixel">Daily Pixel</a>
+
+<dialog id="daily-pixel-modal" class="modal modal--wide daily-pixel-modal" aria-label="Daily Pixel" data-turbo-permanent="" data-controller="dialog" data-action="click-&gt;dialog#closeOnScrim">
+  <div class="panel panel--brackets modal__panel daily-pixel daily-pixel--modal" data-controller="daily-pixel" data-daily-pixel-board-url-value="/en/daily-pixel" data-daily-pixel-daily-pixel-figure-outlet=".daily-pixel__figure" data-action="daily-pixel-snapshot:shown-&gt;daily-pixel#snapshotShown turbo:frame-missing-&gt;daily-pixel#keepBoard visibilitychange@document-&gt;daily-pixel#resume">
+    <turbo-frame loading="lazy" id="daily-pixel" src="/en/daily-pixel">
+      <p class="daily-pixel__loading" role="status">Loading the puzzle</p>
+</turbo-frame></div>
+</dialog>
+
+</section>
+
     
     <section class="fortune-panel" aria-labelledby="fortune-panel-title">
   <div class="panel fortune-panel__frame hub-linked">

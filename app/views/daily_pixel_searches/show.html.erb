@@ -1,4 +1,4 @@
-<%= turbo_frame_tag "daily-pixel-suggestions", target: "_top" do %>
+<%= turbo_frame_tag "daily-pixel-suggestions", target: "daily-pixel" do %>
   <% if @frame && @query.length >= Catalog::CardSearch::MIN_QUERY %>
     <span hidden data-daily-pixel-search-summary><%= t(".found", count: @matches.size) %></span>
     <% if @matches.empty? %>

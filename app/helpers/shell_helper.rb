@@ -86,7 +86,8 @@ module ShellHelper
     "sign_ins" => { label: :sign_in },
     "achievements" => { label: :achievements },
     "pages#legal" => { label: :legal },
-    "pages#how_it_works" => { label: :how_it_works }
+    "pages#how_it_works" => { label: :how_it_works },
+    "daily_pixels" => { label: :daily_pixel, tab: :hub, current: "page" }
   }.freeze
 
   PLAYER_TABS = [

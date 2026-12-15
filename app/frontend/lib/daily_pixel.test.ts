@@ -1,0 +1,98 @@
+import { describe, expect, it } from "vitest"
+import {
+  figureShown,
+  initialState,
+  reactionToMiss,
+  receive,
+  settle,
+  untilNextRefresh,
+  type Motion,
+  type Snapshot,
+} from "./daily_pixel"
+
+const full: Motion = { reduced: false, canVibrate: true }
+const snapshot = (misses: number, finished = false): Snapshot => ({ attempts: misses, misses, finished })
+
+describe("the daily pixel state", () => {
+  it("does not take the first snapshot for a miss", () => {
+    expect(receive(initialState(), snapshot(2)).missed).toBe(false)
+  })
+
+  it("sees a miss when the misses grew, and settles it", () => {
+    const missed = receive(receive(initialState(), snapshot(1)), snapshot(2))
+
+    expect(missed.missed).toBe(true)
+    expect(settle(missed).missed).toBe(false)
+  })
+
+  it("sees no miss when the misses are the same", () => {
+    expect(receive(receive(initialState(), snapshot(1)), snapshot(1)).missed).toBe(false)
+  })
+
+  it("shakes and vibrates on a miss", () => {
+    const missed = receive(receive(initialState(), snapshot(0)), snapshot(1))
+
+    expect(reactionToMiss(missed, full)).toEqual({ shake: true, vibrate: true })
+  })
+
+  it("shakes without vibrating where the browser cannot", () => {
+    const missed = receive(receive(initialState(), snapshot(0)), snapshot(1))
+
+    expect(reactionToMiss(missed, { reduced: false, canVibrate: false })).toEqual({ shake: true, vibrate: false })
+  })
+
+  it("neither shakes nor vibrates under reduced motion", () => {
+    const missed = receive(receive(initialState(), snapshot(0)), snapshot(1))
+
+    expect(reactionToMiss(missed, { reduced: true, canVibrate: true })).toEqual({ shake: false, vibrate: false })
+  })
+
+  it("does not react to a miss that did not happen", () => {
+    expect(reactionToMiss(receive(initialState(), snapshot(0)), full)).toEqual({ shake: false, vibrate: false })
+  })
+})
+
+describe("the figures", () => {
+  it("remembers the first text without rolling", () => {
+    expect(figureShown(initialState(), "legendary", "3 %", full).reaction).toBeNull()
+  })
+
+  it("does not roll a figure that did not change", () => {
+    const first = figureShown(initialState(), "legendary", "3 %", full).state
+
+    expect(figureShown(first, "legendary", "3 %", full).reaction).toBeNull()
+  })
+
+  it("rolls with the miss tone when a miss changed it", () => {
+    const first = figureShown(initialState(), "legendary", "3 %", full).state
+    const missed = receive(receive(first, snapshot(0)), snapshot(1))
+
+    expect(figureShown(missed, "legendary", "2 %", full).reaction).toEqual({ tone: "miss", roll: true })
+  })
+
+  it("rolls with the clock tone when only the clock changed it", () => {
+    const first = figureShown(initialState(), "rare", "4 %", full).state
+
+    expect(figureShown(first, "rare", "3,9 %", full).reaction).toEqual({ tone: "clock", roll: true })
+  })
+
+  it("keeps the tone but does not roll under reduced motion", () => {
+    const reduced: Motion = { reduced: true, canVibrate: true }
+    const first = figureShown(initialState(), "legendary", "3 %", reduced).state
+    const missed = receive(receive(first, snapshot(0)), snapshot(1))
+
+    expect(figureShown(missed, "legendary", "2 %", reduced).reaction).toEqual({ tone: "miss", roll: false })
+  })
+
+  it("keeps each figure on its own key", () => {
+    const first = figureShown(initialState(), "rare", "4 %", full).state
+
+    expect(figureShown(first, "epic", "1 %", full).reaction).toBeNull()
+  })
+})
+
+describe("the refresh", () => {
+  it("waits for the next minute", () => {
+    expect(untilNextRefresh(120_000 + 15_000)).toBe(45_250)
+  })
+})

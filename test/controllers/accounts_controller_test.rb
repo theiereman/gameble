@@ -57,6 +57,7 @@ class AccountsControllerTest < ActionDispatch::IntegrationTest
     "game_friendships" => { fr: [ "vos amis" ], en: [ "your friends" ] },
     "game_invitations" => { fr: [ "vos invitations" ], en: [ "your invitations" ] },
     "game_referrals" => { fr: [ "vos parrainages" ], en: [ "your referrals" ] },
+    "game_daily_pixel_plays" => { fr: [ "vos parties du Daily Pixel" ], en: [ "your Daily Pixel games" ] },
     "game_duel_seum" => { fr: [ "vos jauges de seum" ], en: [ "your seum gauges" ] },
     "game_friend_codes" => { fr: [ "votre code ami" ], en: [ "your friend code" ] },
     "game_feed_entries" => { fr: [ "vos entrées du fil d'activité\u202F: tirages, découvertes, reposts, achats annoncés dans le fil et tous les échanges qui vous nomment" ],

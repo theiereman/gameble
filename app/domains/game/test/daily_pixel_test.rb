@@ -134,6 +134,23 @@ class Game::DailyPixelTest < ActiveSupport::TestCase
     assert_nil Game::DailyPixel::Current.call(now: now + 2.days)
   end
 
+  test "the reward is the five odds of the capsule now, from the top rarity down, falling with the clock and with each miss" do
+    top = Game::DailyPixel::Reward.call(date: DAY, misses: 0, now: paris(2026, 12, 15, 6, 0))
+    later = Game::DailyPixel::Reward.call(date: DAY, misses: 0, now: paris(2026, 12, 15, 14, 0))
+    missed = Game::DailyPixel::Reward.call(date: DAY, misses: 2, now: paris(2026, 12, 15, 14, 0))
+
+    assert_equal %i[legendary epic rare uncommon common], top.map(&:rarity)
+    assert_equal [ 300, 700, 2_500, 6_500, 0 ], top.map(&:weight)
+    assert_equal Game::PackRules.call.odds_total, later.sum(&:weight)
+    assert_operator later.first.weight, :<, top.first.weight
+    assert_operator missed.first.weight, :<, later.first.weight
+  end
+
+  test "the Paris time is the wall clock of the puzzle" do
+    assert_equal [ 10, 0 ], Game::DailyPixel::ParisTime.call(Time.utc(2026, 12, 15, 9, 0)).then { [ it.hour, it.min ] }
+    assert_equal 11, Game::DailyPixel::ParisTime.call(Time.utc(2026, 7, 15, 9, 0)).hour
+  end
+
   test "a step above the clock's, another day's puzzle or an unknown token has no image" do
     now = paris(2026, 12, 15, 10, 0)
     puzzle = draw(DAY).value!
