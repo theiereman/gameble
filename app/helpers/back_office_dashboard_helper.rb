@@ -26,6 +26,9 @@ module BackOfficeDashboardHelper
       duels: [
         back_office_tile(:duels, back_office_duels_path, action: :show?)
       ],
+      daily_pixel: [
+        back_office_tile(:daily_pixel, back_office_daily_pixel_path, action: :show?)
+      ],
       market: [
         back_office_tile(:market, back_office_market_path, action: :show?)
       ],

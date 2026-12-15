@@ -1,0 +1,43 @@
+<% content_for :back_button, true %>
+
+<div class="stack">
+  <h1><%= t(".heading") %></h1>
+
+  <%= render PanelComponent.new(tag: :p) do %><%= t(".intro", count: Game::DailyPixel::RecentDays::DEFAULT_DAYS) %><% end %>
+
+  <% if @days.empty? %>
+    <%= render PanelComponent.new(tag: :p, quiet: true, data: { daily_pixel_empty: true }) do %><%= t(".empty") %><% end %>
+  <% else %>
+    <div class="ledger-scroll">
+      <table class="ledger">
+        <caption class="visually-hidden"><%= t(".caption") %></caption>
+        <thead>
+          <tr>
+            <th scope="col"><%= t(".columns.date") %></th>
+            <th scope="col"><%= t(".columns.players") %></th>
+            <th scope="col"><%= t(".columns.finders") %></th>
+            <th scope="col"><%= t(".columns.failures") %></th>
+            <th scope="col"><%= t(".columns.playing") %></th>
+            <% (1..Game::DailyPixel::RecentDays::ATTEMPTS).each do |attempt| %>
+              <th scope="col"><%= t(".columns.attempt", number: attempt) %></th>
+            <% end %>
+          </tr>
+        </thead>
+        <tbody>
+          <% @days.each do |day| %>
+            <tr data-daily-pixel-day="<%= day.date.iso8601 %>">
+              <th scope="row"><%= l(day.date, format: :long) %></th>
+              <td data-daily-pixel-figure="players"><%= day.players %></td>
+              <td data-daily-pixel-figure="finders"><%= day.finders %></td>
+              <td data-daily-pixel-figure="failures"><%= day.failures %></td>
+              <td data-daily-pixel-figure="playing"><%= day.playing %></td>
+              <% day.found_at.each.with_index(1) do |count, attempt| %>
+                <td data-daily-pixel-figure="found_at_<%= attempt %>"><%= count %></td>
+              <% end %>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% end %>
+</div>

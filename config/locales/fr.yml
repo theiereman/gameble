@@ -901,6 +901,19 @@ fr:
         ready: "La note de %{version} est prête."
         quiet: "La note de %{version} rejoint l'historique sans s'afficher sur le hub."
         skipped: "%{version} n'a pas besoin de note."
+    daily_pixels:
+      show:
+        caption: "Le Pixel du jour, jour par jour"
+        columns:
+          attempt: "Trouvé à l'essai %{number}"
+          date: "Jour"
+          failures: "Échecs"
+          finders: "Trouveurs"
+          playing: "En cours"
+          players: "Joueurs"
+        empty: "Personne n'a encore joué au Pixel du jour."
+        heading: "Le Pixel du jour"
+        intro: "Les %{count} derniers jours, des chiffres seulement. Un joueur qui n'a pas fini compte comme joueur et comme en cours."
     duels:
       no_value: "—"
       show:
@@ -1265,6 +1278,7 @@ fr:
           catalog: "Catalogue"
           communication: "Communication"
           duels: "Duels"
+          daily_pixel: "Pixel du jour"
           market: "Marché"
           technical: "Technique"
         tiles:
@@ -1298,6 +1312,9 @@ fr:
           feedbacks:
             title: "Testing"
             text: "Les retours des joueurs sur les fonctionnalités en test."
+          daily_pixel:
+            title: "Le Pixel du jour"
+            text: "Les joueurs, trouveurs et échecs de chaque jour."
           duels:
             title: "Les duels"
             text: "Comment se jouent les duels, par version des règles."

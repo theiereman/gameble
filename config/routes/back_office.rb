@@ -80,6 +80,9 @@ scope "back-office", module: :back_office, as: :back_office do
   # How duels play, staff only: the finished duels of one rules version, practice apart.
   resource :duels, only: :show
 
+  # The Daily Pixel's recent days, staff only: players, finders and failures per day.
+  resource :daily_pixel, path: "daily-pixel", only: :show
+
   # The card preview, both renderers side by side, administrators only.
   resources :cards, only: :index
 

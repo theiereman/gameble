@@ -440,6 +440,19 @@ en:
         ready: "The note of %{version} is ready."
         quiet: "The note of %{version} joins the history without showing on the hub."
         skipped: "%{version} needs no note."
+    daily_pixels:
+      show:
+        caption: "The Daily Pixel per day"
+        columns:
+          attempt: "Found on try %{number}"
+          date: "Day"
+          failures: "Failures"
+          finders: "Finders"
+          playing: "Still playing"
+          players: "Players"
+        empty: "Nobody has played the Daily Pixel yet."
+        heading: "The Daily Pixel"
+        intro: "The latest %{count} days, counts only. A player who has not finished is counted as a player and as still playing."
     duels:
       no_value: "—"
       show:
@@ -884,6 +897,7 @@ en:
           catalog: Catalog
           communication: Communication
           duels: Duels
+          daily_pixel: Daily Pixel
           market: Market
           technical: Technical
         tiles:
@@ -917,6 +931,9 @@ en:
           feedbacks:
             title: Testing
             text: What players say about the features under test.
+          daily_pixel:
+            title: The Daily Pixel
+            text: Each day's players, finders and failures.
           duels:
             title: The duels
             text: How duels play, per rules version.
