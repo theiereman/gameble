@@ -33,6 +33,17 @@
     display: none;
   }
 
+  .hub__pixel {
+    order: 1;
+  }
+
+  .hub-market,
+  .fortune-panel,
+  .hub__phone-feed,
+  .hub-goals {
+    order: 2;
+  }
+
   .hub__phone-feed {
     display: block;
   }
