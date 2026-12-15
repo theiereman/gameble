@@ -191,4 +191,81 @@ class Game::AwardSeatsTest < ActiveSupport::TestCase
     assert_match(/nobody leads a race yet/, run_first_run_task)
     assert_empty Game::ServiceSeat.all
   end
+
+  def grade_in(player, service) = Game::ServiceGrade.create!(player_id: player.id, service:, grade: 3)
+
+  def discover(player, *fixtures, at: 1.day.ago)
+    Game::FirstDiscovery.where(card_season_id: fixtures.map { catalog_card_seasons(it).id }).update_all(player_id: player.id, discovered_at: at)
+  end
+
+  def stand(player, service, percentile)
+    Game::ServiceStanding.upsert({ player_id: player.id, service:, figure: 1, percentile: }, unique_by: [ :player_id, :service ])
+  end
+
+  def two_races(at: 1.day.ago)
+    candidate(@a, "archives")
+    grade_in(@a, "exploration")
+    candidate(@b, "archives")
+    candidate(@c, "exploration")
+    complete_sets_at(@a, 5, at:)
+    complete_sets_at(@b, 2, at:)
+    discover(@a, :portal_one, :rare_card_one, at:)
+    discover(@c, :common_card_one, at:)
+  end
+
+  test "a member leading two races takes the one where their rank is best, and the seat they leave goes to its runner-up" do
+    two_races
+    stand(@a, "archives", 90)
+    stand(@a, "exploration", 97)
+
+    award
+
+    assert_equal({ "archives" => @b.id, "exploration" => @a.id }, seated(2).compact)
+  end
+
+  test "the best rank is the higher stored percentile, wherever the member leads" do
+    two_races
+    stand(@a, "archives", 97)
+    stand(@a, "exploration", 90)
+
+    award
+
+    assert_equal({ "archives" => @a.id, "exploration" => @c.id }, seated(2).compact)
+  end
+
+  test "a service whose only candidate holds another seat stays vacant" do
+    candidate(@a, "archives")
+    grade_in(@a, "exploration")
+    complete_sets_at(@a, 3)
+    discover(@a, :portal_one)
+    stand(@a, "archives", 60)
+    stand(@a, "exploration", 90)
+
+    award
+
+    assert_equal({ "exploration" => @a.id }, seated(2).compact)
+  end
+
+  test "a holder who moves to another seat gets no dethroned notice" do
+    hold(1, { "exploration" => @a, "bourse" => @b })
+    two_races
+    stand(@a, "archives", 97)
+    stand(@a, "exploration", 90)
+
+    award
+
+    assert_equal({ "archives" => @a.id, "exploration" => @c.id }, seated(2).compact)
+    assert_equal [ @b.id ], awarded_events.sole.data.fetch(:dethroned)
+    assert_equal [ [ @b.id, 2 ] ], Game::SeatNotice.pluck(:player_id, :season_number)
+  end
+
+  test "the first run seats one seat per member" do
+    two_races(at: 30.minutes.ago)
+    stand(@a, "archives", 97)
+    stand(@a, "exploration", 90)
+
+    run_first_run_task
+
+    assert_equal({ "archives" => @a.id, "exploration" => @c.id }, seated(2).compact)
+  end
 end

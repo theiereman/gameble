@@ -5,7 +5,7 @@ module Game
         closing = (Catalog::SeasonFacts.call.published.maximum(:number) || 0) + 1
         return new(focus.service, closing, :ineligible, [], nil, nil) if (focus.grade || 0) < Services::SEATED_GRADE
 
-        standings = SeatRace.call(from: Catalog::PublishedSeason.call&.published_at, to: now, service: focus.service).fetch(focus.service)
+        standings = SeatAssignment.call(SeatRace.call(from: Catalog::PublishedSeason.call&.published_at, to: now)).fetch(focus.service)
         return new(focus.service, closing, (dormant ? :dormant : :vacant), [], nil, nil) if standings.empty?
 
         mine = standings.index { it.player_id == player.id }

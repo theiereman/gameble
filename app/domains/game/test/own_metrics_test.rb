@@ -291,6 +291,20 @@ class Game::OwnMetricsTest < ActiveSupport::TestCase
     assert_equal 0, race.ahead_gap
   end
 
+  test "the number one is the member who really takes the seat: a leader of a better-ranked race is seated there, so the next member leads here" do
+    leader = rival(:moderator, sets: 5)
+    behind = rival(:administrator, sets: 2)
+    Game::ServiceGrade.create!(player_id: leader.id, service: "exploration", grade: 3)
+    Game::FirstDiscovery.where(card_season_id: catalog_card_seasons(:portal_one).id).update_all(player_id: leader.id, discovered_at: NOW - 3.days)
+    Game::ServiceStanding.insert_all!([ { player_id: leader.id, service: "archives", figure: 5, percentile: 80 }, { player_id: leader.id, service: "exploration", figure: 1, percentile: 95 } ])
+
+    race = race_of(sets: 3)
+
+    assert_equal [ [ 1, @member.id, 3, true ], [ 2, behind.id, 2, false ] ], shown(race)
+    assert_nil race.ahead_gap
+    assert_equal 1, race.behind_gap
+  end
+
   test "below grade 3 the race is ineligible and the seat race is not read" do
     rival(:moderator, sets: 5)
 

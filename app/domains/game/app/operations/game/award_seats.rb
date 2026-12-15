@@ -12,8 +12,7 @@ module Game
     private
 
     def award(season, from, to)
-      race = SeatRace.call(from:, to:)
-      seats = Services::KEYS.to_h { [ it, race.fetch(it).first&.player_id ] }
+      seats = SeatAssignment.seats(SeatAssignment.call(SeatRace.call(from:, to:)))
       now = Time.current
       rows = seats.map { |service, player_id| { service:, season_number: season.number, player_id:, created_at: now, updated_at: now } }
       inserted = ServiceSeat.insert_all(rows, unique_by: [ :service, :season_number ], record_timestamps: false).rows
