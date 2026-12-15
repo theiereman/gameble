@@ -7,7 +7,7 @@ module Game
       row = star.rows.find { it.service == star.post_service }
       return OwnMetrics::Post.none if star.suspended || row&.grade.nil?
 
-      OwnMetrics::Post.for(player, row, now:, dormant: star.suspended)
+      OwnMetrics::Post.for(player, row, now:)
     end
   end
 end

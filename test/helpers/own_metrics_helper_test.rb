@@ -11,7 +11,7 @@ class OwnMetricsHelperTest < ActionView::TestCase
   Days = Game::OwnMetrics::Conditions::Days
   Feat = Game::OwnMetrics::Conditions::Feat
 
-  def post(service: "exploration", grade: 3, seat_held: false, race: nil) = Post.new(service, grade, seat_held, 0, race)
+  def post(service: "exploration", grade: 3, seat_held: false, rank: nil) = Post.new(service, grade, seat_held, 0, rank)
 
   test "the gauge fills in proportion to its target and never past it" do
     assert_equal 47.0, metrics_fill(47, 100)
