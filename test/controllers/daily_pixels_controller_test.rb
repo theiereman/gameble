@@ -147,7 +147,7 @@ class DailyPixelsControllerTest < ActionDispatch::IntegrationTest
 
   def answer!(slug) = Game::DailyPixel::Answer.new.call(player: @player, puzzle_token: @puzzle.token, slug:, season_number: 1, now: NOW).value!
   def answer_card = Catalog::CardViews.call([ @puzzle.card_season_id ], locale: "en").fetch(@puzzle.card_season_id)
-  def wrong_slugs = Catalog::CardViews.call(Catalog::CardSeason.pluck(:id), locale: "en").values.map(&:id) - [ answer_card.id ]
+  def wrong_slugs = Catalog::CardViews.call(card_season_ids(catalog_seasons(:one).id), locale: "en").values.map(&:id) - [ answer_card.id ]
   def page(locale) = travel_to(NOW) { get daily_pixel_path(locale:) }
 
   test "a game in play shows no share and no numbers anywhere in the page" do
@@ -208,10 +208,10 @@ class DailyPixelsControllerTest < ActionDispatch::IntegrationTest
 
   test "other days and other players are counted apart, and no identity appears" do
     sign_in(@player)
-    other = Accounts::Player.create!(steam_id: "76561197960811111", persona_name: "Somebody Else")
-    Game::PixelPlay.create!(player_id: other.id, puzzle_id: @puzzle.id, card_season_ids: [ 1, 2 ], found_at: NOW, finished_at: NOW)
+    other = accounts_players(:moderator)
+    daily_pixel_play!(@puzzle, other, attempts: 2, found: true)
     yesterday = Game::DailyPixel::Draw.new.call(date: NOW.to_date - 1).value!
-    Game::PixelPlay.create!(player_id: other.id, puzzle_id: yesterday.id, card_season_ids: [ 1 ], found_at: NOW, finished_at: NOW)
+    daily_pixel_play!(yesterday, other, attempts: 1, found: true)
     answer!(answer_card.id)
 
     page(:en)
@@ -219,7 +219,7 @@ class DailyPixelsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".daily-pixel__numbers-players", "2 players"
     counts = css_select(".daily-pixel__number-count").map(&:text)
     assert_equal %w[1 1 0 0 0 0], counts
-    assert_not_includes response.body, "Somebody Else"
+    assert_not_includes response.body, other.token
   end
 
   test "the page writes nothing when it shows the end" do
