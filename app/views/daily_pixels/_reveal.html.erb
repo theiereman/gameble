@@ -1,0 +1,5 @@
+<% reveal = game.reveal %>
+<%= image_tag reveal.cover, class: "daily-pixel__cover", alt: t("daily_pixels.show.cover_alt", title: reveal.title) %>
+<p class="daily-pixel__result"><%= game.state == :found ? t("daily_pixels.show.result_found", count: game.attempts.size) : t("daily_pixels.show.result_failed") %></p>
+<p class="daily-pixel__title"><%= reveal.title %></p>
+<p class="daily-pixel__step"><%= t("daily_pixels.show.studio_line", studio: reveal.studio, year: reveal.year, rarity: CardStrings.new.rarity_name(reveal.rarity)) %></p>

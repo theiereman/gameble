@@ -43,7 +43,7 @@ class DailyPixelsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "img.daily-pixel__image[src=?]", image_path_of(3)
     assert_select "img", count: 1
-    assert_equal 1, response.body.scan(%r{/daily-pixel/}).size
+    assert_equal 1, response.body.scan(%r{/daily-pixel/[1-9A-HJ-NP-Za-km-z]{24}/}).size
     (@tokens.values - [ @tokens.fetch(3) ]).each { assert_not_includes response.body, it }
     assert_not_includes response.body, "steamstatic"
     hidden_words.each do |word|

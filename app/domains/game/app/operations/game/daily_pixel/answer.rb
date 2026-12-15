@@ -1,0 +1,61 @@
+module Game
+  module DailyPixel
+    class Answer < Operation
+      def call(player:, puzzle_token:, slug:, season_number:, now: Time.current)
+        player = step require_player(player)
+        puzzle = step todays_puzzle(puzzle_token, now)
+        step rendered(puzzle)
+        answer_id = step published_card_season(slug, season_number)
+
+        transaction do
+          play = step locked_play(player, puzzle)
+          step playing(play)
+          cards = card_ids(play.card_season_ids + [ answer_id, puzzle.card_season_id ])
+          step untried(play, cards, answer_id)
+          record(play, puzzle, cards, answer_id, now)
+        end
+      end
+
+      private
+
+      def todays_puzzle(token, now)
+        puzzle = token.is_a?(String) ? PixelPuzzle.find_by(token:) : nil
+        puzzle && puzzle.puzzle_date == now.utc.to_date ? Success(puzzle) : Failure(:not_today)
+      end
+
+      def rendered(puzzle)
+        Catalog::PixelStepTokens.call(puzzle.card_season_id) ? Success() : Failure(:not_ready)
+      end
+
+      def published_card_season(slug, season_number)
+        number = Integer(season_number, exception: false)
+        id = number && Catalog::PublishedCardSeasonId.call(slug:, season_number: number)
+        id ? Success(id) : Failure(:unknown_card)
+      end
+
+      def locked_play(player, puzzle)
+        Success(PixelPlay.create_or_find_by!(player_id: player.id, puzzle_id: puzzle.id).tap(&:lock!))
+      end
+
+      def playing(play) = play.finished? ? Failure(:finished) : Success()
+
+      def card_ids(card_season_ids)
+        Catalog::CardSeasonFacts.call.where(id: card_season_ids).pluck(:id, :card_id).to_h
+      end
+
+      def untried(play, cards, answer_id)
+        play.card_season_ids.any? { cards[it] == cards[answer_id] } ? Failure(:repeat) : Success()
+      end
+
+      def record(play, puzzle, cards, answer_id, now)
+        attempts = play.card_season_ids + [ answer_id ]
+        found = cards[answer_id] == cards[puzzle.card_season_id]
+        ended = found || attempts.size >= PixelPlay::ATTEMPTS
+        play.update!(card_season_ids: attempts, found_at: (now if found), finished_at: (now if ended))
+        step publish(DailyPixelAnswered.new(data: { player_id: play.player_id, puzzle_id: puzzle.id, attempts: attempts.size, found: }),
+          stream_name: stream_name(play.player_id))
+        play
+      end
+    end
+  end
+end

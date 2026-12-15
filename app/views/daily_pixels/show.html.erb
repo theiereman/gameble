@@ -3,8 +3,14 @@
 <section class="daily-pixel page page--reading" aria-labelledby="daily-pixel-heading">
   <h1 id="daily-pixel-heading" class="visually-hidden"><%= t(".title") %></h1>
   <% if @frame %>
-    <%= image_tag daily_pixel_image_path(puzzle_token: @frame.token, token: @frame.step_token, locale: nil), class: "daily-pixel__image", alt: t(".image_alt") %>
-    <p class="daily-pixel__step"><%= t(".step", step: @frame.step, count: Catalog::PixelSteps::COUNT) %></p>
+    <% if @game.finished? %>
+      <%= render "daily_pixels/reveal", game: @game %>
+    <% else %>
+      <%= image_tag daily_pixel_image_path(puzzle_token: @frame.token, token: @frame.step_token, locale: nil), class: "daily-pixel__image", alt: t(".image_alt") %>
+      <p class="daily-pixel__step"><%= t(".step", step: @frame.step, count: Catalog::PixelSteps::COUNT) %></p>
+      <%= render "daily_pixels/answer_field" %>
+    <% end %>
+    <%= render "daily_pixels/attempts", game: @game %>
   <% else %>
     <p class="empty-state__line"><%= t(".coming") %></p>
   <% end %>

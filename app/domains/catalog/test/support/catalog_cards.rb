@@ -21,6 +21,15 @@ module CatalogCards
   end
 
   def card!(**attributes) = Catalog::Card.create!(**attributes)
+
+  # A card with a title in each locale and one common edition in the season; the edition's id.
+  def game_in_season!(season_id:, slug:, title:, french_title: title, release_year: 2020)
+    card = card!(source_key: "src:#{slug}", slug:, release_date: Date.new(release_year, 1, 1), image_url: "https://images.example.test/#{slug}.jpg",
+      store_url: "https://store.example.test/#{slug}")
+    Catalog::CardText.insert_all!([ { card_id: card.id, locale: "en", title: }, { card_id: card.id, locale: "fr", title: french_title } ])
+    number = (Catalog::CardSeason.where(season_id:).maximum(:number) || 0) + 1
+    insert_card_season!(card_id: card.id, season_id:, prestige_score: 0.2, rating: 80.0, rarity: 1, number:)
+  end
   def set_release_date(card_id, date) = Catalog::Card.where(id: card_id).update_all(release_date: date)
   def delete_card_texts(card_id, locale:) = Catalog::CardText.where(card_id:, locale:).delete_all
 

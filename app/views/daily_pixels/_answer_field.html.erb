@@ -1,0 +1,14 @@
+<div class="daily-pixel__answer" data-controller="daily-pixel-search" data-daily-pixel-search-frame-value="daily-pixel-suggestions"
+  data-action="turbo:frame-load@document->daily-pixel-search#loaded">
+  <%= form_with url: daily_pixel_search_path, method: :get, class: "daily-pixel__search", html: { role: "search" }, data: {
+    daily_pixel_search_target: "form", turbo_frame: "daily-pixel-suggestions",
+    action: "input->daily-pixel-search#typed compositionend->daily-pixel-search#typed keydown->daily-pixel-search#keydown submit->daily-pixel-search#submitted"
+  } do %>
+    <%= label_tag "daily-pixel-field", t("daily_pixels.show.answer_label"), class: "visually-hidden" %>
+    <%= search_field_tag "q", "", id: "daily-pixel-field", class: "daily-pixel__field", autocomplete: "off", spellcheck: false,
+          maxlength: Catalog::CardSearch::MAX_QUERY, placeholder: t("daily_pixels.show.answer_placeholder"), data: { daily_pixel_search_target: "field" } %>
+    <noscript><%= submit_tag t("daily_pixels.show.search_submit"), name: nil, class: "button button--secondary button--small" %></noscript>
+  <% end %>
+  <p class="visually-hidden" role="status" data-daily-pixel-search-target="status"></p>
+  <%= turbo_frame_tag "daily-pixel-suggestions", target: "_top", class: "daily-pixel__suggestions" %>
+</div>

@@ -1,0 +1,16 @@
+<section class="daily-pixel__attempts" aria-labelledby="daily-pixel-attempts-heading">
+  <h2 id="daily-pixel-attempts-heading" class="visually-hidden"><%= t("daily_pixels.show.attempts_heading") %></h2>
+  <ol class="daily-pixel__attempt-list">
+    <% game.slots.each_with_index do |attempt, index| %>
+      <% if attempt %>
+        <li class="<%= class_names("daily-pixel__attempt", "daily-pixel__attempt--hit": attempt.hit, "daily-pixel__attempt--miss": !attempt.hit) %>"
+          aria-label="<%= attempt.hit ? t("daily_pixels.show.attempt_hit", title: attempt.title) : t("daily_pixels.show.attempt_miss", title: attempt.title) %>">
+          <span class="daily-pixel__mark" aria-hidden="true"><%= attempt.hit ? "✓" : "✕" %></span>
+          <span class="daily-pixel__attempt-title"><%= attempt.title %></span>
+        </li>
+      <% else %>
+        <li class="daily-pixel__attempt daily-pixel__attempt--open" aria-label="<%= t("daily_pixels.show.attempt_open", number: index + 1) %>"></li>
+      <% end %>
+    <% end %>
+  </ol>
+</section>

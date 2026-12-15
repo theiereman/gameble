@@ -4917,11 +4917,35 @@ fr:
     create:
       collected: "Une capsule rejoint votre réserve. La prochaine sera prête le %{time}."
       throttled: "Trop de tentatives en une minute. Réessayez dans un instant."
+  daily_pixel_answers:
+    create:
+      throttled: "Trop de réponses en une minute. Réessayez dans un instant."
+  daily_pixel_searches:
+    show:
+      found:
+        zero: "Aucun jeu trouvé"
+        one: "%{count} jeu trouvé"
+        other: "%{count} jeux trouvés"
+      none: "Aucun jeu nommé « %{query} » à tenter."
   daily_pixels:
     show:
+      answer_label: "Rechercher un jeu"
+      answer_placeholder: "Tapez le titre d'un jeu"
+      attempt_hit: "Juste : %{title}"
+      attempt_miss: "Raté : %{title}"
+      attempt_open: "Essai %{number}, pas encore joué"
+      attempts_heading: "Essais"
       coming: "Le puzzle du jour arrive."
+      cover_alt: "Jaquette de %{title}"
       image_alt: "Le jeu du jour, pixelisé"
+      result_failed: "Pas trouvé. Le jeu était :"
+      result_found:
+        zero: "Trouvé"
+        one: "Trouvé en %{count} essai"
+        other: "Trouvé en %{count} essais"
+      search_submit: "Rechercher"
       step: "Étape %{step} sur %{count}"
+      studio_line: "%{studio}, %{year}, %{rarity}"
       title: "Pixel du jour"
   goal_rewards:
     create:
@@ -6320,6 +6344,11 @@ fr:
       out_of_stock: "Cette carte n'est plus disponible."
       invalid_purchase_token: "Cet achat n'a pas pu être lu. Rechargez la page."
       already_bought: "Vous avez déjà acheté cette carte aux Archives cette semaine. Elle pourra être rachetée dès lundi."
+      finished: "Le jeu du jour est terminé."
+      not_ready: "Le puzzle du jour n'est pas encore prêt."
+      not_today: "Ce puzzle n'est plus celui du jour."
+      repeat: "Vous avez déjà tenté ce jeu."
+      unknown_card: "Ce jeu n'est pas au catalogue."
     steam:
       library_private: "Cette bibliothèque Steam est privée."
       steam_unavailable: "Steam ne répond pas. Réessayez dans un instant."

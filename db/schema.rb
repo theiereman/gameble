@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_15_090001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_15_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -520,6 +520,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_090001) do
     t.datetime "updated_at", null: false
     t.index ["pack_id"], name: "index_game_daily_bonus_claims_on_pack_id"
     t.index ["player_id", "day"], name: "index_game_daily_bonus_claims_on_player_id_and_day", unique: true
+  end
+
+  create_table "game_daily_pixel_plays", force: :cascade do |t|
+    t.bigint "player_id", null: false
+    t.bigint "puzzle_id", null: false
+    t.bigint "card_season_ids", default: [], null: false, array: true
+    t.datetime "found_at"
+    t.datetime "finished_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["player_id", "puzzle_id"], name: "index_game_daily_pixel_plays_on_player_id_and_puzzle_id", unique: true
+    t.index ["puzzle_id"], name: "index_game_daily_pixel_plays_on_puzzle_id"
+    t.check_constraint "cardinality(card_season_ids) <= 5", name: "game_daily_pixel_plays_attempts_check"
   end
 
   create_table "game_daily_pixels", force: :cascade do |t|
@@ -1642,6 +1655,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_090001) do
   add_foreign_key "game_custom_sets", "accounts_players", column: "player_id"
   add_foreign_key "game_daily_bonus_claims", "accounts_players", column: "player_id"
   add_foreign_key "game_daily_bonus_claims", "game_packs", column: "pack_id"
+  add_foreign_key "game_daily_pixel_plays", "accounts_players", column: "player_id"
+  add_foreign_key "game_daily_pixel_plays", "game_daily_pixels", column: "puzzle_id"
   add_foreign_key "game_daily_pixels", "catalog_card_seasons", column: "card_season_id"
   add_foreign_key "game_daily_pixels", "catalog_seasons", column: "season_id"
   add_foreign_key "game_deck_cards", "catalog_card_seasons", column: "card_season_id"

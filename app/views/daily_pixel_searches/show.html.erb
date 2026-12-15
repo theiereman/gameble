@@ -1,0 +1,21 @@
+<%= turbo_frame_tag "daily-pixel-suggestions", target: "_top" do %>
+  <% if @frame && @query.length >= Catalog::CardSearch::MIN_QUERY %>
+    <span hidden data-daily-pixel-search-summary><%= t(".found", count: @matches.size) %></span>
+    <% if @matches.empty? %>
+      <p class="daily-pixel__none"><%= t(".none", query: @query) %></p>
+    <% else %>
+      <ul class="daily-pixel__matches">
+        <% @matches.each do |match| %>
+          <li class="daily-pixel__match">
+            <%= button_to daily_pixel_answers_path, params: { puzzle: @frame.token, slug: match.slug, season: match.season_number },
+                  class: "daily-pixel__pick", form_class: "daily-pixel__pick-form",
+                  data: { daily_pixel_search_target: "suggestion", action: "keydown->daily-pixel-search#navigate" } do %>
+              <span class="daily-pixel__pick-title"><%= match.title %></span>
+              <span class="daily-pixel__pick-year"><%= match.year %></span>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
+  <% end %>
+<% end %>
