@@ -40,6 +40,13 @@ module DailyPixelsHelper
     frame.step == 1 ? t("daily_pixels.clock.sharpens_from", time:) : t("daily_pixels.clock.sharper_at", time:)
   end
 
+  def daily_pixel_hub_next_line(frame) = t("daily_pixels.hub.sharper_at", time: daily_pixel_hour(frame.next_change))
+
+  def daily_pixel_next_puzzle_in(frame, now)
+    minutes = (((frame.date + 1).in_time_zone("UTC") - now) / 60).ceil.clamp(0, nil)
+    t("daily_pixels.hub.next_puzzle_in", time: t("daily_pixels.clock.time", hour: minutes / 60, minute: format("%02d", minutes % 60)))
+  end
+
   def daily_pixel_root_data
     { controller: "daily-pixel", daily_pixel_url_value: daily_pixel_path,
       daily_pixel_daily_pixel_figure_outlet: ".daily-pixel__figure",

@@ -4967,9 +4967,10 @@ fr:
       capsule_where: "dans vos capsules spéciales"
       capsule_won: "Capsule Pixel gagnée"
       cover_alt: "Jaquette du jour, netteté %{step} sur %{count}"
+      next_puzzle: "Prochain puzzle"
+      next_puzzle_in: "dans %{time}"
       play: "Jouer"
-      score_failed: "✕/%{total}"
-      score_found: "%{attempts}/%{total}"
+      sharper_at: "Plus nette à %{time}."
     numbers:
       heading: "La communauté aujourd'hui"
       own: "Votre résultat"

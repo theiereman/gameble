@@ -1,6 +1,9 @@
-<%# locals: (game:) %>
+<%# locals: (game:, pad: false) %>
 <div class="daily-pixel__squares" aria-hidden="true">
   <% game.result_squares.each do |hit| %>
     <span class="<%= class_names("daily-pixel__square", "daily-pixel__square--hit": hit, "daily-pixel__square--miss": !hit) %>"></span>
   <% end %>
+  <% (game.slots.size - game.attempts.size).times do %>
+    <span class="daily-pixel__square"></span>
+  <% end if pad %>
 </div>

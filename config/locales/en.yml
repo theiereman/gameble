@@ -1906,9 +1906,10 @@ en:
       capsule_where: "in your special capsules"
       capsule_won: "Pixel capsule won"
       cover_alt: "Today's cover, sharpness %{step} of %{count}"
+      next_puzzle: Next puzzle
+      next_puzzle_in: "in %{time}"
       play: Play
-      score_failed: "✕/%{total}"
-      score_found: "%{attempts}/%{total}"
+      sharper_at: "Sharper at %{time}."
     numbers:
       heading: The community today
       own: Your result

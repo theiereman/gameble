@@ -60,7 +60,8 @@ class HubDailyPixelPanelTest < ActionDispatch::IntegrationTest
       assert_select ".daily-pixel__square", 0
       assert_select ".daily-pixel-panel__reward-title", "Récompense actuelle"
       assert_select ".daily-pixel-panel__odds .daily-pixel-panel__rarity", "Légendaire"
-      assert_select ".daily-pixel-panel__note", /\APlus nette à \d+ h\.?\z|\AL'image s'éclaircit dès \d+ h\z/
+      assert_select ".daily-pixel-panel__note", "Plus nette à 11 h."
+      assert_select ".daily-pixel-panel__next-puzzle", 0
     end
     assert_cover_thumbnail panel_selector, "Jaquette du jour, netteté 3 sur 9"
     assert_select "turbo-frame#daily-pixel-panel[data-controller=daily-pixel-panel][data-daily-pixel-panel-url-value=?] section.daily-pixel-panel", daily_pixel_panel_path(locale: :fr)
@@ -69,16 +70,17 @@ class HubDailyPixelPanelTest < ActionDispatch::IntegrationTest
     assert_select "turbo-frame#daily-pixel-panel dialog", 0
   end
 
-  test "in progress: the attempt number and the missed squares, in English" do
+  test "in progress: the attempt number, no square, in English" do
     miss(2)
 
     hub(:en)
 
     assert_select panel_selector do
       assert_select ".daily-pixel-panel__state", "Attempt 3/5"
-      assert_select ".daily-pixel__square--miss", 2
-      assert_select ".daily-pixel__square--hit", 0
+      assert_select ".daily-pixel__square", 0
       assert_select ".daily-pixel-panel__odds .daily-pixel-panel__rarity", "Legendary"
+      assert_select ".daily-pixel-panel__note", "Sharper at 11:00."
+      assert_select ".daily-pixel-panel__next-puzzle", 0
       assert_select ".daily-pixel-panel__capsule", 0
     end
     assert_cover_thumbnail panel_selector, "Today's cover, sharpness 3 of 9"
@@ -101,7 +103,11 @@ class HubDailyPixelPanelTest < ActionDispatch::IntegrationTest
     assert_select panel_selector do
       assert_select ".daily-pixel__square--miss", 2
       assert_select ".daily-pixel__square--hit", 1
-      assert_select ".daily-pixel-panel__state", "3/5"
+      assert_select ".daily-pixel-panel__state", "3/5 · 10 h 00"
+      assert_select ".daily-pixel__square", 5
+      assert_select ".daily-pixel__square:not(.daily-pixel__square--hit):not(.daily-pixel__square--miss)", 2
+      assert_select ".daily-pixel-panel__next-label", "Prochain puzzle"
+      assert_select ".daily-pixel-panel__next-time", "dans 15 h 00"
       assert_select "a.hub-linked__link[href=?]", daily_pixel_path(locale: :fr)
       assert_select "img", 0
       assert_select ".daily-pixel-panel__capsule-name", "Capsule Pixel gagnée"
@@ -122,6 +128,8 @@ class HubDailyPixelPanelTest < ActionDispatch::IntegrationTest
       assert_select ".daily-pixel__square--miss", 5
       assert_select ".daily-pixel-panel__state", "✕/5"
       assert_select ".daily-pixel-panel__capsule", 0
+      assert_select ".daily-pixel-panel__next-label", "Next puzzle"
+      assert_select ".daily-pixel-panel__next-time", "in 15:00"
       assert_select "img", 0
     end
   end
@@ -168,7 +176,7 @@ class HubDailyPixelPanelTest < ActionDispatch::IntegrationTest
     panel(:fr)
 
     assert_select "turbo-frame#daily-pixel-panel .daily-pixel-panel__state", "Essai 3/5"
-    assert_select "turbo-frame#daily-pixel-panel .daily-pixel__square--miss", 2
+    assert_select "turbo-frame#daily-pixel-panel .daily-pixel__square", 0
     assert_select "a.hub-linked__link[data-turbo-frame=_top]"
   end
 

@@ -68,7 +68,7 @@ class DailyPixelTest < ApplicationSystemTestCase
       find("dialog#daily-pixel-modal[open] .daily-pixel__close").click
       assert_no_selector "dialog#daily-pixel-modal[open]"
       assert_current_path home_path(locale:)
-      assert_selector ".daily-pixel-panel__state--score", text: I18n.t("daily_pixels.hub.score_found", attempts: 2, total: 5, locale:)
+      assert_selector ".daily-pixel-panel__state", text: %r{\A2/5}
       assert_selector "a[href='#{daily_pixel_path(locale:)}']:focus"
     end
 
