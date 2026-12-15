@@ -7,8 +7,8 @@ paradigm: 'modular monolith with an operations layer'
 scope: 'gameble as a whole: one Rails application, its five domains, its web layer, the Steam import, the deployment, the market release, the duels release, market volume, the duel beta, the social release and the lanes duel.'
 status: final
 created: '2026-10-02'
-updated: '2026-12-09'
-binds: [CAP-1, CAP-2, CAP-3, CAP-4, CAP-5, CAP-6, CAP-7, CAP-8, CAP-9, CAP-10, CAP-11, CAP-12, CAP-13, CAP-14, CAP-15, CAP-16, CAP-17, CAP-18, CAP-19, CAP-20, CAP-21, CAP-22, CAP-23, CAP-25, CAP-27, CAP-28, CAP-29, CAP-30, CAP-31, CAP-32, CAP-33, CAP-34, CAP-35, CAP-36, CAP-37, CAP-38, CAP-39, CAP-40, CAP-41, CAP-42, CAP-44, CAP-45, CAP-46, CAP-47, CAP-48, CAP-49, CAP-50, CAP-51, CAP-52, CAP-53, CAP-55, CAP-56, CAP-57, CAP-58, CAP-59]
+updated: '2026-12-15'
+binds: [CAP-1, CAP-2, CAP-3, CAP-4, CAP-5, CAP-6, CAP-7, CAP-8, CAP-9, CAP-10, CAP-11, CAP-12, CAP-13, CAP-14, CAP-15, CAP-16, CAP-17, CAP-18, CAP-19, CAP-20, CAP-21, CAP-22, CAP-23, CAP-25, CAP-27, CAP-28, CAP-29, CAP-30, CAP-31, CAP-32, CAP-33, CAP-34, CAP-35, CAP-36, CAP-37, CAP-38, CAP-39, CAP-40, CAP-41, CAP-42, CAP-44, CAP-45, CAP-46, CAP-47, CAP-48, CAP-49, CAP-50, CAP-51, CAP-52, CAP-53, CAP-55, CAP-56, CAP-57, CAP-58, CAP-59, CAP-60]
 sources:
   - ../spec-gameble/spec-gameble.md
   - ../spec-gameble/market-economy.md
@@ -21,6 +21,8 @@ sources:
   - ../ux-gameble/ux-gameble.md
   - ../ux-gameble/review-feasibility.md
   - ../spec-gameble/squad-wars.md
+  - ../spec-gameble/daily-pixel.md
+  - ../forge-daily-pixel/forge-daily-pixel.md
   - ../spec-gameble/duel-rules.md
   - ../change-lanes-duel/change-lanes-duel.md
   - ../forge-duel-lanes/forge-duel-lanes.md
@@ -123,7 +125,7 @@ graph TD
 - **Prevents:** draws at click time, per-player scheduled tasks, several ways of granting a pack, and an earlier edition drawn after a publication.
 - **Rule:**
   - A player's bank holds ten pre-drawn regular packs, each with its cards and an availability time. Pack credit is read from those times; no task runs per player. A new player's ten packs are all available at once.
-  - Each pack kind (regular, daily bonus, weekly reward, duel) fixes its card count and its odds table: 5 cards at the published odds for a regular pack, 3 at the bonus odds for the daily bonus and the duel capsule (AD-57).
+  - Each pack kind (regular, daily bonus, weekly reward, duel, and the war and Pixel capsules of AD-76 and AD-85) fixes its card count and its odds table: 5 cards at the published odds for a regular pack, 3 at the bonus odds for the daily bonus and the duel capsule (AD-57).
   - A new player's bank is filled by a `Game` handler reacting to `Accounts::PlayerRegistered`, with the first-session guarantee of the spec.
   - A replacement pack becomes available ten minutes after the latest availability time in the bank, or ten minutes after the opening when the bank was full.
   - `Game::OpenPack` takes the player's bank lock, consumes the oldest available pack of the requested reserve, credits its cards, publishes its event, and, for a regular pack, draws its one replacement in the same transaction (`Game::TopUpBank`) at once from the in-memory pool. A bank already short of ten, left so by openings while no season was published, stays short: an opening never fills it. The only other drawer is `Game::HealBanksJob`, which, when a season is published, gives every short bank all its missing packs at once, available at once, and redraws every unopened pack of an earlier season in the published one, with the same kind, odds, guarantees and availability time, one player per transaction under the bank lock.
@@ -243,7 +245,7 @@ graph TD
 - **Rule:**
   - Pixelation and reduction to 32 colours by median cut, without dithering, come from `pixelcrush`, the author's npm package (published from github.com/theiereman/pixelcrush), with no dependency on gameble. Cropping to the art box (anchored at 42 %), pixelation at 2 CSS px per art pixel and the card-art worker live in `app/frontend/lib/card_art`.
   - The filter runs in a Web Worker with `OffscreenCanvas`, lazily, with 2 to 4 jobs at once. One palette per game is computed from the largest size needed and reused at every size. A browser without these APIs (public pages are open to older browsers) gets the cover pixelated without palette on the main thread.
-  - Filtered bitmaps are kept in a bounded in-memory cache and closed when evicted. Images are loaded from Steam's CDN, never stored, never in a service worker or browser storage, and no palette or other image-derived data is stored server-side, except the share preview image of AD-39 (amended 2026-10-30).
+  - Filtered bitmaps are kept in a bounded in-memory cache and closed when evicted. Images are loaded from Steam's CDN, never stored, never in a service worker or browser storage, and no palette or other image-derived data is stored server-side, except the share preview image of AD-39 (amended 2026-10-30) and the Daily Pixel steps of AD-83 (amended 2026-12-15).
   - Image requests carry no added header and no referrer. A CORS failure is retried once on the main thread with a plain image and drawn pixelated without palette; a failure is not cached for the session.
   - A decoded image under 300 × 450 or whose grey tones are nearly uniform counts as missing; legitimate grayscale covers remain valid.
 
@@ -1202,6 +1204,54 @@ graph TD
   5. A later release contracts: `game_duel_seum`, `game_duel_seats.seum_ready` and `seen_move_number`, `game_duels.shot_days`, `challenger_life`, `opponent_life`, `shooter` and `clock_restarted_move`, the notice kinds `your_shot` and `to_launch` (after a count shows no such row), and `game_duel_shots` with the version-2 reader, `TradeDuels`' reading of shots included. From then on a version-2 duel reads as its row (date, opponent, result, ending), and the records that count it stand. As in step 1, a check that names a column to drop is replaced first (`game_duels_version_1_check` and `game_duels_version_2_check` name them).
 - **Costs:** three releases; the switch rehearsed on a restored copy of production data, its report read before the release is published; version 2's turn-by-turn history ends with step 5.
 
+### AD-83 — The daily puzzle lives in Game, its images in Catalog
+
+- **Binds:** CAP-60, CAP-16
+- **Prevents:** a domain calling the web layer's image code; `Game` storing derived art; `Catalog` knowing players; a puzzle with no images; a GET that draws or renders; a game repeating before the bag is empty; an Adult game in the puzzle.
+- **Rule:**
+  - `Game` owns `game_daily_pixels`: one row per puzzle, `puzzle_date` (the UTC day of the daily reset, as `Game::DailyBonusClaim.day_of`; unique), `card_season_id`, `season_id`, `lap`, a neutral public `token` and `drawn_at`. `Game::DailyPixel::Draw(date:)` writes it and publishes `Game::DailyPixelDrawn`.
+  - **The bag is derived, never stored.** `Catalog::DailyPixelPool.call(season_id)` returns the published season's card-seasons of Épique and Légendaire whose main theme is not Adult (`Catalog` holds themes, so the exclusion is stated there). The bag is that pool minus the card-seasons of the puzzles of the same `season_id` and `lap`; when it is empty the next puzzle opens `lap + 1`. A card-season is picked with secure randomness; a unique index on `(season_id, lap, card_season_id)` refuses a repeat. A newly published season starts a new bag at `lap` 1; the puzzle already drawn for the next day keeps its season.
+  - **The images are `Catalog`'s.** `catalog_pixel_steps` (`Catalog::PixelStep`): one row per card-season, render version and step (1 to 9), with a public token and its PNG attached through Active Storage (AD-21), written only by `Catalog::StorePixelSteps`, which uploads before its transaction as `StoreShareImage` does (AD-39) and publishes `Catalog::PixelStepsStored`. They are derived data: a cache, never backed up, a row whose file is missing counts as missing. A game that comes round again reuses its rows. `Catalog::PixelStepsReady?(card_season_id)` is true only when all 9 exist for the current render version.
+  - **The render is the web layer's.** `DailyPixelStepsJob` (`app/jobs`, its own queue) renders with ruby-vips through `PixelSteps` (`app/models`, beside `CardShareImage`), fetching the cover through `CardShareImage::Art` (Steam host list, size and placeholder checks) and storing it through `Catalog::StorePixelSteps`. The grid side of each step is a constant of `PixelSteps`, tuned on real covers; the last step is almost sharp, never the original. A domain never calls the job or `PixelSteps`.
+  - **Drawn ahead, never in a GET.** A recurring job (`config/recurring.yml`, every 10 minutes) makes sure a puzzle exists for the current UTC day and the next one: it draws what is missing through `Draw`, whose handler enqueues the render after commit (AD-13), and does nothing when the work is done. A puzzle is playable only once `PixelStepsReady?`; until then every surface says the day's puzzle is coming. A GET never draws, renders or enqueues (`GetEnqueueGuard`).
+  - **Nothing identifying before the end.** The page and every image response carry the puzzle `token` and the step token, never a Steam address, an appid, a card id or a card-season token, before the player's game ends (AD-15). Steps are served at `/daily-pixel/<puzzle token>/<step token>.png`, signed in, `noindex`, 404 for a step above the puzzle's current step (`Clock.step`, AD-84) or for a puzzle that is not today's; a served step is immutable and cacheable, a 404 is never cached. The reveal after the end reads the card through `Catalog::CardViews`.
+- **Supersedes:** AD-17's ban on stored image-derived data, a second exception beside AD-39 (amended 2026-12-15).
+- **Costs:** a new table in each of two domains, a new queue, a job that fetches from Steam's CDN; the steps of a game are stored once, nine small PNGs. The pool's size is not measured (Deferred).
+
+### AD-84 — The puzzle's day is UTC, its clock is Paris
+
+- **Binds:** CAP-60, CAP-16
+- **Prevents:** a puzzle whose odds return to the top in the Paris small hours; a step that moves on a 23- or 25-hour day; a gauge computed in floats; two clocks in two places.
+- **Rule:**
+  - A puzzle is the UTC day's (the daily bonus's day). Its step and its gauge come from one pure value, `Game::DailyPixel::Clock`, taking `now` and the `puzzle_date`: the Paris wall-clock time of day when `now`'s Paris date is the `puzzle_date`, and 24:00 when it is later (the puzzle runs until 01:00 or 02:00 Paris the next day, which counts as after 21:00, never as the small hours of a new day).
+  - **Step:** 1 before 7:00; from 7:00 one more every 2 hours; 9 from 21:00 (7:00 gives 2, 9:00 gives 3, and so on to 21:00, 9). The step is never changed by an answer.
+  - **Gauge**, in basis points of 10 000 with integer minutes: `10 000 − min(10 000, time + 2 500 × misses)`, with `time` rising from 0 at 7:00 to 10 000 at 21:00 and held at both ends, never below 0. The fifth attempt is therefore always at the floor.
+  - The daylight-saving changes fall in the small hours of two Sundays, before 7:00 and before the steps start, so a step is a wall-clock hour on every day; a test sets `now` on both changes and on the 23- and 25-hour days. Nothing else in the application reads the Paris hour.
+  - The page names the next boundary (its UTC timestamp) and a controller reloads the puzzle frame at that time, a GET; the page never computes the step.
+- **Costs:** the 01:00 or 02:00 Paris tail belongs to the previous puzzle's date, which the date label shows as the UTC date.
+
+### AD-85 — The Pixel capsule is a pack kind that keeps the odds it was drawn at
+
+- **Binds:** CAP-60, CAP-4, CAP-16, CAP-14
+- **Prevents:** a capsule that cannot be opened; odds recomputed after a change of the setting; a redraw at the wrong odds; the fortune counting expected luck at the wrong table; a kind added to some lists and not others.
+- **Rule:**
+  - **After AD-76.** `game_packs.kind` gains `pixel`, 3 cards, in the special reserve (AD-7). It extends the lists AD-76's story has just changed, so it ships after the war capsule's story and never alongside it: the `Game::Pack` enum and `game_packs_kind_check` (replaced: the new check, with every kind including `war` and `pixel`, added `NOT VALID`, validated, the old one dropped), the card-count check (`kind <> 'pixel' OR cardinality(card_season_ids) = 3`), `Game::Reserve::KINDS["special"]`, `Fortune::PACK_COLUMNS` with `game_fortunes.pixel_packs` and a replaced `game_fortunes_packs_check`, the profile odds view, the booster origin style (`data-origin="pixel"`) and its token `capsule-pixel` (`DESIGN.md`, Capsule origins: mint green, the checker emblem, the label "CAPSULE PIXEL"), the emblem through `script/pixel_art/export.mjs`, the player's export and the account deletion. A test opens one pack of every `Pack.kinds` value.
+  - **The setting is a constant.** `Game::DrawOdds::PIXEL_TOP = { 2 => 6_500, 3 => 2_500, 4 => 700, 5 => 300 }` sits with the other tables; the floor is `DrawOdds::REGULAR`. `Game::PixelOdds.at(gauge)` interpolates each tier between the two and rounds by the largest remainder so the five figures sum to `DrawOdds::TOTAL`. How it works reads the same constants and publishes the top, the floor and the rule. Lowering the top, as the Légendaire backlog indicator advises, is a release.
+  - **The capsule keeps its odds.** The play row (AD-86) stores `capsule_pack_id` and `capsule_odds`, the five figures, in the transaction that creates the pack. The end state reads them. `HealBanksJob` redraws an unopened Pixel capsule of an earlier season at the figures of its play row, never at the gauge or the current constant (AD-7). The fortune handler takes the expected points from the event's figures: `LuckOdds` computes an expectation from a table, not from the kind.
+- **Costs:** a column and two checks on `game_fortunes`, one more kind in every consumer, a `HealBanksJob` branch.
+
+### AD-86 — A play is one row, answered under its lock
+
+- **Binds:** CAP-60, CAP-14, CAP-15
+- **Prevents:** a sixth attempt; a repeated game; a capsule granted twice or after five misses; a miss that tells how close the answer was; a counter row every player writes; a GET that writes.
+- **Rule:**
+  - `game_daily_pixel_plays`: one row per player and puzzle (unique), the attempts as an array of card ids (at most 5, held by a check), `found_at`, `finished_at`, `capsule_pack_id` (unique, nullable, foreign key) and `capsule_odds`. Written only by the player's own operations (AD-9).
+  - `Game::DailyPixel::Answer(player:, puzzle_token:, card_token:)` runs under the play row's lock (created on the first attempt): it refuses `:finished`, `:repeat`, `:unknown_card` (not in the published catalog, through a `Catalog` query), `:not_today` and `:not_ready`. It compares by card, not by card-season, so an answer in a newer season still matches a puzzle drawn in an older one. A correct answer, in the same transaction, takes the gauge from `Clock` with the misses so far, builds the 3 cards from the whole published pool with `PixelOdds`, creates the pack under the player's bank lock, and sets `found_at`, `finished_at`, `capsule_pack_id` and `capsule_odds`; a fifth miss only sets `finished_at`. It publishes one event, `Game::DailyPixelAnswered`, whose handlers credit the fortune (AD-85) and the feed's none. A miss answers only that it was a miss.
+  - **The numbers are read, not counted.** The community's figures (found at 1 to 5 attempts, failed) and the back office's daily figures (players, finders, failures) are `GROUP BY` queries over the plays of one puzzle, cached for a minute; no row holds a counter. A player gets the community figures only through a query that takes their own finished play.
+  - The hub panel, the puzzle frame, the step image and the figures are GETs on the reading role; only an answer is a POST. The answer is a Pundit-gated action, found through the player's own play (`PlaysOf.find(current_player, token)`).
+  - The plays go into the player's export and are deleted with the account (CAP-14); the capsule is an ordinary pack.
+- **Costs:** a hot-day query per puzzle, bounded by the cache; the plays table grows by one row per player per day played.
+
 ## Consistency Conventions
 
 | Concern | Convention |
@@ -1425,6 +1475,7 @@ gameble/
 | CAP-56 Squad wars | `Game::Squads`, `Game` (duels, packs, ledger), the hourly war job | AD-7, AD-10, AD-14, AD-37, AD-41, AD-54, AD-64, AD-67, AD-71, AD-73, AD-74, AD-75, AD-76 |
 | CAP-57 Trade threads | `Game::Conversations`, bell, private streams, export (CAP-14) | AD-8, AD-13, AD-69, AD-71, AD-77, AD-78, AD-81 |
 | CAP-58 Staff queue | web layer (`StaffQueue` and its two policies), `Accounts`, `Game::Squads` | AD-13, AD-14, AD-77, AD-79, AD-80, AD-81 |
+| CAP-60 Daily Pixel | `Game::DailyPixel` (puzzle, plays, capsule), `Catalog` (pixel steps, pool), the render job and `PixelSteps` (web layer), the draw job, back-office | AD-7, AD-9, AD-13, AD-15, AD-17, AD-83, AD-84, AD-85, AD-86 |
 | CAP-59 Deck shapes and winners per rules version | `Game` (duel snapshots and results), back-office | AD-52, AD-54, AD-57 |
 | Lanes duel release order (1.5.0) | migrations, deploy task | AD-82 |
 | Social release order | migrations, jobs | AD-80 |
@@ -1432,6 +1483,8 @@ gameble/
 
 ## Deferred
 
+- **Daily Pixel pool and grids:** the number of Épique and Légendaire games without Adult in the published season is not measured on production; it sets how many days pass before a game repeats (AD-83). The nine grid sides of `PixelSteps` are tuned on real covers by the story that builds the render, within the UX's rule that the last step is almost sharp.
+- **Steam's terms on stored derived art (the author's check, before the release):** whether a stored pixelated image of store art is allowed (AD-83, AD-39). If it is not, the steps become a short-lived cache rendered on demand behind `Catalog::PixelStep`; the rest of the design holds.
 - **Prestige formula and tier thresholds:** settled: the tier shares in `Catalog::RarityThresholds` were kept on the first real import, and the formula is `review_count + percent_positive / 1000`, the count ranking and the rating only ordering equal counts (author, 2026-10-13; `catalog-and-rarity.md`, Rarity). It replaced `log10(review_count) + 4 × Wilson lower bound` (2026-10-06).
 - **Which card backs ship beyond one per set at its back tier:** the achievement backs are settled in `achievements.md`; goal and event backs stay open in the spec; AD-25's constant holds them all.
 - **Trade suggestion cache:** AD-38 computes suggestions on read; a stored or cached form is designed only if the query is measured past the page budget.

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Capsule Pixel — couleur et emblème</title>
+<meta name="claude:search" content="Planche de comparaison pour choisir la couleur et l'emblème pixel-art d'une capsule de jeu de cartes. Montre quatre couleurs candidates à côté des autres capsules, et trois emblèmes sur une grille de 17 par 17. Fond sombre, style terminal pixel.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body{margin:0;background:#0b0f15;color:#c7d5e0;font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;padding:32px}
+h1{font-size:20px;color:#e6eef5;margin:0 0 4px}
+h2{font:700 12px/1.3 ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:#66c0f4;margin:40px 0 12px}
+p{margin:0 0 12px;color:#8f98a0;max-width:80ch}
+.row{display:flex;flex-wrap:wrap;gap:16px}
+.card{background:#121a24;box-shadow:inset 0 0 0 2px #2a475e;padding:16px;display:flex;flex-direction:column;gap:10px}
+.sw{width:150px;height:56px;display:flex;align-items:center;justify-content:center;font-weight:700;color:#05070a}
+.small{font-size:12px;color:#8f98a0}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:4px 10px;font-weight:700;font-size:12px;color:#05070a}
+.band{width:150px;padding:6px 0;text-align:center;font-weight:700;font-size:11px;letter-spacing:.06em;color:#05070a}
+.em{display:grid;grid-template-columns:repeat(17,6px);image-rendering:pixelated}
+.em i{width:6px;height:6px;display:block}
+.em.s{grid-template-columns:repeat(17,3px)}
+.em.s i{width:3px;height:3px}
+.strip{display:flex;gap:0}
+.strip div{width:92px;height:70px;display:flex;align-items:flex-end;padding:4px;font-size:10px;color:#05070a;font-weight:700;box-sizing:border-box}
+.bad{box-shadow:inset 0 0 0 2px #e8833a}
+</style>
+</head>
+<body>
+<h1>Capsule Pixel — couleur et emblème</h1>
+<p>Le rose du mockup (#ff6ec7) est trop proche de la couleur du goal 2 et de l'iridescence des Légendaires. Voici les candidats qui respectent la règle (ΔE 12 ou plus de toute couleur réservée), à côté des autres capsules.</p>
+
+<h2>1. Les couleurs, dans la fratrie des origines</h2>
+<div id="strips"></div>
+
+<h2>2. Chaque couleur, en contexte</h2>
+<div class="row" id="ctx"></div>
+
+<h2>3. Les trois emblèmes (grille 17 × 17, contour, corps, ombre)</h2>
+<p>Chaque emblème est montré à 6 px par cellule, puis à 3 px, la taille d'une icône d'onglet, dans la couleur de chaque candidat.</p>
+<div id="emblems"></div>
+
+<script>
+const OTHERS=[['Quotidienne','#f4c542'],['Mission','#d6403a'],['Duel','#9ec3e6'],['Guerre','#7b4fd0']];
+const RESERVED=[['goal-2','#ff5ce6'],['iridescence-1','#ff9ad5']];
+const CANDS=[
+ ['Rose poudré','#cc709e','ΔE 13,5 du plus proche (goal-2)','A'],
+ ['Cyan sombre','#298da6','ΔE 13,6','B'],
+ ['Vert menthe','#11a688','ΔE 13,5','C'],
+ ['Mockup (refusé)','#ff6ec7','ΔE 6,8 de goal-2, 8,6 de l\'iridescence','X']
+];
+const O='#06090d';
+function shade(h){const n=parseInt(h.slice(1),16);const f=v=>Math.round(v*.55);return '#'+[(n>>16)&255,(n>>8)&255,n&255].map(f).map(v=>v.toString(16).padStart(2,'0')).join('')}
+function light(h){const n=parseInt(h.slice(1),16);const f=v=>Math.round(v+(255-v)*.55);return '#'+[(n>>16)&255,(n>>8)&255,n&255].map(f).map(v=>v.toString(16).padStart(2,'0')).join('')}
+
+function grid(){return Array.from({length:17},()=>Array(17).fill('.'))}
+function outline(g){const r=g.map(x=>x.slice());for(let y=0;y<17;y++)for(let x=0;x<17;x++){if(g[y][x]!=='.')continue;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const a=g[y+dy]&&g[y+dy][x+dx];if(a&&a!=='.'&&a!=='o'){r[y][x]='o';break}}}return r}
+function checker(){
+  const g=grid();
+  for(let y=0;y<=16;y++)for(let x=0;x<=16;x++){
+    if(y%8===0||x%8===0){g[y][x]='o';continue}
+    const tx=x<8?0:1,ty=y<8?0:1,lit=(tx+ty)%2===0;
+    g[y][x]=lit?((x%8<=2&&y%8<=2&&(x%8===1||y%8===1))?'h':'p'):'s';
+  }
+  return g;
+}
+function single(){
+  const g=grid();
+  for(let y=1;y<=15;y++)for(let x=1;x<=15;x++){g[y][x]=(x>=14||y>=14)?'s':'p'}
+  for(let y=2;y<=4;y++)for(let x=2;x<=4;x++)g[y][x]='h';
+  for(let i=0;i<17;i++){g[0][i]=g[16][i]=g[i][0]=g[i][16]='o'}
+  return g;
+}
+function loupe(){
+  let g=grid();const cx=6.5,cy=6.5;
+  for(let y=0;y<17;y++)for(let x=0;x<17;x++){
+    const d=Math.hypot(x-cx,y-cy);
+    if(d<=5.6){ g[y][x]=d>=4.1?'p':((Math.floor(x/2)+Math.floor(y/2))%2?'s':'h'); }
+  }
+  for(let i=0;i<6;i++){const x=10+i,y=10+i;if(x<17&&y<17){g[y][x]='p';if(x+1<17)g[y][x+1]='p';}}
+  return outline(g);
+}
+const EMS=[['Damier 2×2',checker()],['Pixel unique en relief',single()],['Loupe sur pixels',loupe()]];
+function emHTML(g,col,cls){
+  const m={o:O,p:col,s:shade(col),h:light(col)};
+  return '<div class="em '+cls+'" role="img" aria-label="emblème">'+g.flat().map(c=>'<i style="background:'+(c==='.'?'transparent':m[c])+'"></i>').join('')+'</div>';
+}
+const st=document.getElementById('strips');
+CANDS.forEach(c=>{
+  const all=[...OTHERS,[c[0],c[1]],...RESERVED];
+  st.insertAdjacentHTML('beforeend','<div class="card" style="margin-bottom:12px"><div class="small">'+c[0]+' '+c[1]+' · '+c[2]+'</div><div class="strip">'+all.map((o,i)=>'<div style="background:'+o[1]+(i===4?';box-shadow:inset 0 0 0 3px #fff':'')+'">'+o[0]+'</div>').join('')+'</div><div class="small">Les deux dernières cases sont les couleurs réservées les plus proches: goal-2 et iridescence-1. Le candidat est entouré de blanc.</div></div>');
+});
+const cx=document.getElementById('ctx');
+CANDS.forEach(c=>{
+  cx.insertAdjacentHTML('beforeend','<div class="card'+(c[3]==='X'?' bad':'')+'"><b style="color:'+c[1]+'">'+c[0]+'</b><span class="small">'+c[1]+' · '+c[2]+'</span>'
+   +'<div class="band" style="background:'+c[1]+'">CAPSULE PIXEL</div>'
+   +'<span class="chip" style="background:'+c[1]+'">Capsule Pixel · 3 cartes</span>'
+   +'<div style="box-shadow:inset 0 0 0 2px '+c[1]+';padding:10px;background:#0e141b;color:'+c[1]+';font-weight:700;font-size:13px">Capsule Pixel gagnée</div></div>');
+});
+const em=document.getElementById('emblems');
+EMS.forEach(([name,g])=>{
+  em.insertAdjacentHTML('beforeend','<div class="card" style="margin-bottom:12px"><b style="color:#e6eef5">'+name+'</b><div class="row">'+CANDS.slice(0,3).map(c=>'<div style="display:flex;flex-direction:column;gap:8px;align-items:center">'+emHTML(g,c[1],'')+emHTML(g,c[1],'s')+'<span class="small">'+c[0]+'</span></div>').join('')+'</div></div>');
+});
+</script>
+</body>
+</html>

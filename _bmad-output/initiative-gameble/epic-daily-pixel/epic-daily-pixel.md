@@ -117,4 +117,6 @@ What it does not cover:
   - where the top-odds setting lives;
   - how the capsule stores the odds it was drawn at, which the end state and bank healing need;
   - what happens to the bag when a new season is published.
+- Decision (2026-12-15, author, entry 1): the puzzle lives in Game and its images in Catalog (AD-83); 9 image steps, not the mockup's 8 (AD-84); the top odds are a constant in code, lowered by a release (AD-85); each season has its own bag (AD-83); the Pixel capsule is mint green with a 2 × 2 checker (`DESIGN.md`, Capsule origins). The mockup's pink and its "netteté n/8" are superseded.
+- Open before release (author): Steam's terms on stored derived art; the pool size on production; the grid sides tuned on real covers.
 - Waits on epic 55 because: entry 55.11 adds the war pack kind to the lists entry 4 extends.
