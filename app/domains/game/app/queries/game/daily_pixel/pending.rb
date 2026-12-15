@@ -1,6 +1,5 @@
 module Game
   module DailyPixel
-    # The games of today's and tomorrow's puzzles whose steps are not all rendered yet.
     module Pending
       def self.call(now: Time.current)
         today = now.utc.to_date

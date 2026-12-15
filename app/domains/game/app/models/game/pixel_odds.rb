@@ -1,7 +1,5 @@
 module Game
   module PixelOdds
-    # The Pixel capsule's odds at a gauge (basis points, 10 000 at the top, 0 at the floor): the top table
-    # slid toward the standard capsule's, rounded to whole weights that sum to the draw's total.
     def self.at(gauge)
       share = gauge.clamp(0, DrawOdds::TOTAL)
       tiers = DrawOdds::REGULAR.keys | DrawOdds::PIXEL_TOP.keys
@@ -11,7 +9,6 @@ module Game
       round_to_total(exact).reject { |_, weight| weight.zero? }
     end
 
-    # Largest remainder: whole parts first, the missing units to the biggest fractions, the lower tier on a tie.
     def self.round_to_total(exact)
       weights = exact.transform_values { it / DrawOdds::TOTAL }
       missing = DrawOdds::TOTAL - weights.values.sum

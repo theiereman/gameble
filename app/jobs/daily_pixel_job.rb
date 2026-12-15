@@ -1,4 +1,3 @@
-# Makes sure today's and tomorrow's puzzles exist and are rendered; a run with nothing to do writes and enqueues nothing.
 class DailyPixelJob < ApplicationJob
   queue_as :default
 

@@ -3,8 +3,6 @@ require_relative "support/card_seasons"
 require_relative "support/catalog_cards"
 require_relative "support/season_records"
 
-# Catalog::CardSearch: the published catalog by title in the locale, every rarity, the latest edition of each game,
-# the tried games left out, at most six.
 class Catalog::CardSearchTest < ActiveSupport::TestCase
   include CardSeasons
   include CatalogCards

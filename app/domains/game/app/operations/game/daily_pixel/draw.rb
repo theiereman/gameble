@@ -29,7 +29,6 @@ module Game
         pool.empty? ? Failure(:empty_pool) : Success(pool)
       end
 
-      # Two draws at once can pick the same game; the unique indexes refuse one and it picks again.
       def draw_with_retries(date, season, pool)
         attempts = 0
         begin

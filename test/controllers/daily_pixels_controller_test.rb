@@ -8,9 +8,6 @@ require_relative "../../app/domains/catalog/test/support/pixel_step_records"
 require_relative "../../app/domains/game/test/support/daily_pixel_records"
 require_relative "../../app/domains/accounts/test/support/last_seen_jobs"
 
-# The daily puzzle's page and images: a signed-in player sees the image of the step the Paris clock allows, by token,
-# and nothing that names the game; a step the clock has not reached, another day's puzzle or an unknown token is a 404
-# that is never cached; the image is cached until the step changes.
 class DailyPixelsControllerTest < ActionDispatch::IntegrationTest
   include CatalogSeeds
   include ShareImageArt
@@ -28,8 +25,7 @@ class DailyPixelsControllerTest < ActionDispatch::IntegrationTest
     @player = accounts_players(:player)
     %w[alpha-game beta-game gamma-game].each { game_in_season!(season_id: catalog_seasons(:one).id, slug: it, title: it.titleize, french_title: it.titleize) }
     @puzzle = Game::DailyPixel::Draw.new.call(date: NOW.to_date).value!
-    sides = Catalog::PixelSteps::STEPS.to_a
-    @tokens = Catalog::StorePixelSteps.new.call(card_season_id: @puzzle.card_season_id, pngs: sides.map { tiny_png(width: it, height: it) }, sides:).value!
+    @tokens = store_pixel_steps!(@puzzle.card_season_id)
   end
 
   def image_path_of(step, puzzle_token: @puzzle.token) = daily_pixel_image_path(puzzle_token:, token: @tokens.fetch(step), locale: nil)

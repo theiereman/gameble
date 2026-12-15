@@ -1,17 +1,15 @@
 require "application_system_test_case"
 require_relative "../support/catalog_seeds"
-require_relative "../support/share_image_art"
 require_relative "../support/steam_sign_in"
 require_relative "../../app/domains/catalog/test/support/card_seasons"
 require_relative "../../app/domains/catalog/test/support/catalog_cards"
+require_relative "../../app/domains/catalog/test/support/pixel_step_records"
 
-# The daily puzzle in a real browser: the wide modal over the hub on a desktop, its own screen on a phone, a miss that
-# keeps the game going and the correct answer that ends it, in both languages.
 class DailyPixelTest < ApplicationSystemTestCase
   include CatalogSeeds
   include CardSeasons
   include CatalogCards
-  include ShareImageArt
+  include PixelStepRecords
   include SteamSignIn
 
   PHONE_SIZE = [ 390, 844 ].freeze
@@ -21,8 +19,7 @@ class DailyPixelTest < ApplicationSystemTestCase
     @player = accounts_players(:player)
     DECOYS.each { |title| game_in_season!(season_id: catalog_seasons(:one).id, slug: title.parameterize, title:) }
     puzzle = Game::DailyPixel::Draw.new.call(date: Time.current.utc.to_date).value!
-    sides = Catalog::PixelSteps::STEPS.to_a
-    Catalog::StorePixelSteps.new.call(card_season_id: puzzle.card_season_id, pngs: sides.map { tiny_png(width: it, height: it) }, sides:).value!
+    store_pixel_steps!(puzzle.card_season_id)
     @puzzle_card_season_id = puzzle.card_season_id
     mock_steam_sign_in(@player.steam_id)
   end

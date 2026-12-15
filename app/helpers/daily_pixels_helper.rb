@@ -21,17 +21,17 @@ module DailyPixelsHelper
   def daily_pixel_result_squares(game) = game.result_squares.map { it ? "🟩" : "🟧" }.join
 
   def daily_pixel_share_text(frame, game)
-    score = game.state == :found ? "#{game.attempts.size}/#{game.slots.size}" : "X/#{game.slots.size}"
+    score = game.found? ? "#{game.attempts.size}/#{game.slots.size}" : "X/#{game.slots.size}"
     [ t("daily_pixels.share.title", date: daily_pixel_date(frame.date)), "#{daily_pixel_result_squares(game)} #{score}", daily_pixel_url ].join("\n")
   end
 
   def daily_pixel_numbers_rows(game, numbers)
-    own = game.state == :found ? game.attempts.size : nil
+    own = game.found? ? game.attempts.size : nil
     rows = numbers.found_at.each_with_index.map { |count, index| { label: (index + 1).to_s, count:, own: own == index + 1 } }
-    rows << { label: "✕", count: numbers.failed, own: game.state == :failed }
+    rows << { label: "✕", count: numbers.failed, own: game.failed? }
   end
 
-  def daily_pixel_next_line(frame, now)
+  def daily_pixel_next_line(frame)
     return t("daily_pixels.clock.sharp") if frame.step >= Catalog::PixelSteps::COUNT
 
     time = daily_pixel_hour(frame.next_change)

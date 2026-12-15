@@ -3,7 +3,6 @@ module Catalog
     PNG_SIGNATURE = StoreShareImage::PNG_SIGNATURE
     CONTENT_TYPE = StoreShareImage::CONTENT_TYPE
 
-    # `pngs` and `sides` hold the nine steps in order, the first the most pixelated.
     def call(card_season_id:, pngs:, sides:)
       step validate(pngs:, sides:)
       stored = PixelStepTokens.call(card_season_id)
@@ -52,7 +51,6 @@ module Catalog
       Success(steps.to_h { [ it.step, it.token ] })
     end
 
-    # A blob the transaction did not save (a rollback or a race lost) leaves its uploaded file behind.
     def discard_unsaved(blobs)
       blobs&.each { it.delete unless it.persisted? }
     end

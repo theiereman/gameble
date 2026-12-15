@@ -1,4 +1,4 @@
-<%# locals: (frame:, game:) %>
+<%# locals: (game:) %>
 <section class="daily-pixel-panel" aria-labelledby="daily-pixel-panel-title">
   <%= render PanelComponent.new(padding: :compact, class: "daily-pixel-panel__frame hub-linked") do %>
     <% if game %>
@@ -9,7 +9,7 @@
       <% if game.finished? %>
         <%= render "daily_pixels/squares", game: %>
         <p class="daily-pixel-panel__state daily-pixel-panel__state--score">
-          <%= game.state == :found ? t("daily_pixels.hub.score_found", attempts: game.attempts.size, total: game.slots.size) : t("daily_pixels.hub.score_failed", total: game.slots.size) %>
+          <%= game.found? ? t("daily_pixels.hub.score_found", attempts: game.attempts.size, total: game.slots.size) : t("daily_pixels.hub.score_failed", total: game.slots.size) %>
         </p>
       <% elsif game.attempts.empty? %>
         <p class="daily-pixel-panel__state"><%= t("daily_pixels.hub.play") %></p>

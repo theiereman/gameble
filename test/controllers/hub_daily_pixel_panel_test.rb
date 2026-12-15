@@ -1,6 +1,5 @@
 require "test_helper"
 require_relative "../support/catalog_seeds"
-require_relative "../support/share_image_art"
 require_relative "../support/steam_sign_in"
 require_relative "../../app/domains/catalog/test/support/card_seasons"
 require_relative "../../app/domains/catalog/test/support/catalog_cards"
@@ -9,7 +8,6 @@ require_relative "../../app/domains/game/test/support/daily_pixel_records"
 
 class HubDailyPixelPanelTest < ActionDispatch::IntegrationTest
   include CatalogSeeds
-  include ShareImageArt
   include SteamSignIn
   include CardSeasons
   include CatalogCards
@@ -23,8 +21,7 @@ class HubDailyPixelPanelTest < ActionDispatch::IntegrationTest
     @titles = %w[alpha-game beta-game gamma-game delta-game epsilon-game zeta-game]
     @titles.each { game_in_season!(season_id: catalog_seasons(:one).id, slug: it, title: it.titleize, french_title: it.titleize) }
     @puzzle = Game::DailyPixel::Draw.new.call(date: NOW.to_date).value!
-    sides = Catalog::PixelSteps::STEPS.to_a
-    Catalog::StorePixelSteps.new.call(card_season_id: @puzzle.card_season_id, pngs: sides.map { tiny_png(width: it, height: it) }, sides:).value!
+    store_pixel_steps!(@puzzle.card_season_id)
     sign_in(@player)
   end
 

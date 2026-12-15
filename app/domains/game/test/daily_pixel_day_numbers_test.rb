@@ -6,7 +6,6 @@ require_relative "../../catalog/test/support/catalog_cards"
 require_relative "../../catalog/test/support/season_records"
 require_relative "support/daily_pixel_records"
 
-# Game::DailyPixel::DayNumbers: counts of the day's finished plays by attempts of the find and by failure, with no one named.
 class Game::DailyPixelDayNumbersTest < ActiveSupport::TestCase
   include CatalogSeeds
   include PlayerRecords
@@ -23,8 +22,7 @@ class Game::DailyPixelDayNumbersTest < ActiveSupport::TestCase
   def play!(puzzle, attempts:, found:, finished: true)
     @count += 1
     player = create_player(steam_id: (76561197960800000 + @count).to_s)
-    Game::PixelPlay.create!(player_id: player.id, puzzle_id: puzzle.id, card_season_ids: Array.new(attempts) { 1_000 + it },
-      found_at: (NOW if found), finished_at: (NOW if finished))
+    daily_pixel_play!(puzzle, player, attempts:, found:, finished:)
   end
 
   def numbers(puzzle = @puzzle) = Game::DailyPixel::DayNumbers.call(puzzle_token: puzzle.token)

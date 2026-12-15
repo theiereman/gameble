@@ -1,18 +1,16 @@
 require "test_helper"
 require_relative "../support/catalog_seeds"
-require_relative "../support/share_image_art"
 require_relative "../support/steam_sign_in"
 require_relative "../../app/domains/catalog/test/support/card_seasons"
 require_relative "../../app/domains/catalog/test/support/catalog_cards"
+require_relative "../../app/domains/catalog/test/support/pixel_step_records"
 require_relative "../../app/domains/game/test/support/daily_pixel_records"
 
-# Answering the daily puzzle from the page: the suggestions never offer a tried game, a pick posts the answer and
-# redirects back to the page, the attempts survive a reload, and nothing names the game before the player's game ends.
 class DailyPixelAnswersControllerTest < ActionDispatch::IntegrationTest
   include CatalogSeeds
   include CardSeasons
   include CatalogCards
-  include ShareImageArt
+  include PixelStepRecords
   include SteamSignIn
   include DailyPixelRecords
 
@@ -22,8 +20,7 @@ class DailyPixelAnswersControllerTest < ActionDispatch::IntegrationTest
     @player = accounts_players(:player)
     game_in_season!(season_id: catalog_seasons(:one).id, slug: "extra-game", title: "Extra Game", french_title: "Jeu en plus")
     @puzzle = Game::DailyPixel::Draw.new.call(date: NOW.to_date).value!
-    sides = Catalog::PixelSteps::STEPS.to_a
-    Catalog::StorePixelSteps.new.call(card_season_id: @puzzle.card_season_id, pngs: sides.map { tiny_png(width: it, height: it) }, sides:).value!
+    store_pixel_steps!(@puzzle.card_season_id)
     @card = Catalog::CardViews.call([ @puzzle.card_season_id ], locale: "en").fetch(@puzzle.card_season_id)
     sign_in(@player)
   end

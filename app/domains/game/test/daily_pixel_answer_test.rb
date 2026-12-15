@@ -1,14 +1,11 @@
 require "test_helper"
 require "support/catalog_seeds"
-require "vips"
 require_relative "../../catalog/test/support/card_seasons"
 require_relative "../../catalog/test/support/catalog_cards"
 require_relative "../../catalog/test/support/pixel_step_records"
 require_relative "../../catalog/test/support/season_records"
 require_relative "support/daily_pixel_records"
 
-# Game::DailyPixel::Answer and Progress: five attempts at a card of the published catalog, compared by game, ended by
-# the right game or the fifth miss, refused in every other case, and kept on the server.
 class Game::DailyPixelAnswerTest < ActiveSupport::TestCase
   include CatalogSeeds
   include CardSeasons
@@ -24,12 +21,9 @@ class Game::DailyPixelAnswerTest < ActiveSupport::TestCase
     @season_id = catalog_seasons(:one).id
     game_in_season!(season_id: @season_id, slug: "extra-game", title: "Extra Game", french_title: "Jeu en plus")
     @puzzle = Game::DailyPixel::Draw.new.call(date: NOW.to_date).value!
-    sides = Catalog::PixelSteps::STEPS.to_a
-    Catalog::StorePixelSteps.new.call(card_season_id: @puzzle.card_season_id, pngs: sides.map { tiny_png(it) }, sides:).value!
+    store_pixel_steps!(@puzzle.card_season_id)
     @answer_card = Catalog::CardViews.call([ @puzzle.card_season_id ], locale: "en").fetch(@puzzle.card_season_id)
   end
-
-  def tiny_png(side) = Vips::Image.black(side, side).new_from_image([ 10, 20, 30 ]).cast(:uchar).copy(interpretation: :srgb).pngsave_buffer
 
   def answer(slug, season_number: 1, player: @player, token: @puzzle.token, now: NOW)
     Game::DailyPixel::Answer.new.call(player:, puzzle_token: token, slug:, season_number:, now:)
@@ -232,8 +226,7 @@ class Game::DailyPixelAnswerTest < ActiveSupport::TestCase
   test "an early find in summer time is at the top odds and a find at 21:00 Paris is at the floor" do
     summer = Date.new(2026, 7, 15)
     puzzle = Game::DailyPixel::Draw.new.call(date: summer).value!
-    sides = Catalog::PixelSteps::STEPS.to_a
-    Catalog::StorePixelSteps.new.call(card_season_id: puzzle.card_season_id, pngs: sides.map { tiny_png(it) }, sides:).value!
+    store_pixel_steps!(puzzle.card_season_id)
     slug = Catalog::CardViews.call([ puzzle.card_season_id ], locale: "en").fetch(puzzle.card_season_id).id
 
     assert answer(slug, token: puzzle.token, now: paris(7, date: summer)).success?

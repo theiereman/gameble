@@ -3,8 +3,6 @@ require "support/catalog_seeds"
 require "support/share_image_art"
 require_relative "support/card_seasons"
 
-# Catalog::StorePixelSteps and the pixel step queries: the nine steps of a published card-season stored in one
-# call, together or not at all, once per render version; the daily pool without Adult games, Communes to Rares.
 class Catalog::PixelStepsTest < ActiveSupport::TestCase
   include CatalogSeeds
   include ShareImageArt

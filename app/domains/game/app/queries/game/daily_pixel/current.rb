@@ -1,6 +1,5 @@
 module Game
   module DailyPixel
-    # Today's puzzle as the page shows it: its token, the token of the step the Paris clock allows now, and when it changes.
     module Current
       Frame = Data.define(:token, :date, :step, :step_token, :next_change)
 

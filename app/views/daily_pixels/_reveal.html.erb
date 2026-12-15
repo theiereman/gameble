@@ -5,9 +5,9 @@
   <p class="daily-pixel__revealed"><%= t("daily_pixels.show.cover_revealed") %></p>
 </div>
 <div class="daily-pixel__side daily-pixel__end">
-  <p class="daily-pixel__result <%= "daily-pixel__result--found" if game.state == :found %>"><%= game.state == :found ? t("daily_pixels.show.result_found") : t("daily_pixels.show.result_failed") %></p>
+  <p class="daily-pixel__result <%= "daily-pixel__result--found" if game.found? %>"><%= game.found? ? t("daily_pixels.show.result_found") : t("daily_pixels.show.result_failed") %></p>
   <p class="daily-pixel__score">
-    <%= game.state == :found ? t("daily_pixels.show.score_found", attempts: game.attempts.size, total: game.slots.size, time: daily_pixel_minute_of_day(game.found_at)) : t("daily_pixels.show.score_failed", total: game.slots.size) %>
+    <%= game.found? ? t("daily_pixels.show.score_found", attempts: game.attempts.size, total: game.slots.size, time: daily_pixel_minute_of_day(game.found_at)) : t("daily_pixels.show.score_failed", total: game.slots.size) %>
   </p>
   <p class="daily-pixel__title"><%= reveal.title %></p>
   <p class="daily-pixel__studio"><%= t("daily_pixels.show.studio_line", studio: reveal.studio, year: reveal.year) %>
@@ -21,7 +21,7 @@
       </div>
       <%= render ButtonComponent.new(variant: :secondary, size: :small, href: booster_path(reserve: "special"), turbo_frame: "_top") do %><%= t("daily_pixels.show.capsule_open") %><% end %>
     </div>
-  <% elsif game.state == :failed %>
+  <% elsif game.failed? %>
     <p class="daily-pixel__no-capsule"><%= t("daily_pixels.show.no_capsule") %></p>
   <% end %>
   <%= render "daily_pixels/attempts", game: %>

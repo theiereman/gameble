@@ -1,6 +1,5 @@
 module Game
   module DailyPixel
-    # The sharpness step of a puzzle (1 to 9) from the Paris wall clock, and the instant it next changes.
     module Clock
       ZONE = "Europe/Paris".freeze
       STEP_HOURS = [ 7, 9, 11, 13, 15, 17, 19, 21 ].freeze
@@ -13,8 +12,6 @@ module Game
         1 + step_changes(date).count { it <= now }
       end
 
-      # The hidden odds gauge in basis points: full until 7:00 Paris, falling linearly to nothing at 21:00,
-      # and by a quarter of the range for each miss; a Paris date after the puzzle's counts as past 21:00.
       def self.gauge(now, date, misses)
         zone = ActiveSupport::TimeZone[ZONE]
         local = now.in_time_zone(zone)
@@ -25,7 +22,6 @@ module Game
         [ FULL_GAUGE - elapsed * FULL_GAUGE / SLIDE_MINUTES - MISS_COST * misses, 0 ].max
       end
 
-      # The next step boundary, or the daily reset once the last step is shown.
       def self.next_change(now, date)
         step_changes(date).find { it > now } || reset_after(date)
       end

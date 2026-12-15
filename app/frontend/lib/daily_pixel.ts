@@ -2,7 +2,7 @@ export const MISS_TONE_MS = 600
 export const ROLL_MS = 700
 export const SHAKE_MS = 420
 export const VIBRATION_MS = 80
-export const REFRESH_PERIOD_MS = 60_000
+const REFRESH_PERIOD_MS = 60_000
 const REFRESH_LAG_MS = 250
 
 export type Snapshot = { attempts: number; misses: number; finished: boolean }

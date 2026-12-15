@@ -1,6 +1,5 @@
 require "vips"
 
-# A cover cut square at the card art's anchor and shrunk to each step's grid, the first the most pixelated.
 class DailyPixelCover
   GRIDS = [ 6, 8, 10, 13, 17, 22, 30, 40, 56 ].freeze
 

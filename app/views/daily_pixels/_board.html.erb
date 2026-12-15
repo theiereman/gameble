@@ -7,7 +7,7 @@
     </div>
     <div class="daily-pixel__clock">
       <p class="daily-pixel__now"><%= t("daily_pixels.show.now", time: daily_pixel_minute_of_day(now), step: frame.step, count: Catalog::PixelSteps::COUNT) %></p>
-      <p class="daily-pixel__next"><%= daily_pixel_next_line(frame, now) %></p>
+      <p class="daily-pixel__next"><%= daily_pixel_next_line(frame) %></p>
     </div>
   </div>
   <section class="daily-pixel__reward" aria-labelledby="daily-pixel-reward-title">

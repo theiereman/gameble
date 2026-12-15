@@ -4,7 +4,6 @@ require_relative "../../support/steam_sign_in"
 require_relative "../../../app/domains/game/test/support/daily_pixel_records"
 
 module BackOffice
-  # The Daily Pixel's recent days, staff only: counts of players, finders and failures.
   class DailyPixelsControllerTest < ActionDispatch::IntegrationTest
     include HiddenBackOffice
     include SteamSignIn

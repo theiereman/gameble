@@ -1,6 +1,5 @@
 module Game
   module DailyPixel
-    # The PNG of a step of today's puzzle, or nothing for another puzzle, an unknown token or a step the clock has not reached.
     module StepImage
       Image = Data.define(:png, :next_change)
 

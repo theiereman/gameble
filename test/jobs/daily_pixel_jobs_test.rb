@@ -4,9 +4,6 @@ require_relative "../support/share_image_art"
 require_relative "../../app/domains/catalog/test/support/pixel_step_records"
 require_relative "../../app/domains/game/test/support/daily_pixel_records"
 
-# DailyPixelJob draws today's and tomorrow's puzzles and enqueues a render for each one not rendered; DailyPixelStepsJob
-# renders the nine steps of a cover at the grid sizes and stores them; a rerun does nothing; an unusable cover is reported
-# and the puzzle stays not ready.
 class DailyPixelJobsTest < ActiveJob::TestCase
   include CatalogSeeds
   include ShareImageArt

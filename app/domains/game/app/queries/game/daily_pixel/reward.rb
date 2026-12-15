@@ -1,6 +1,5 @@
 module Game
   module DailyPixel
-    # The odds of the Pixel capsule a correct answer would win now, from the top rarity down, in weights of PackRules' odds total.
     module Reward
       Line = Data.define(:rarity, :weight)
 

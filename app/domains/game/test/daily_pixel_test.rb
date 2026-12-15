@@ -3,15 +3,15 @@ require "support/catalog_seeds"
 require "vips"
 require_relative "../../catalog/test/support/card_seasons"
 require_relative "../../catalog/test/support/catalog_cards"
+require_relative "../../catalog/test/support/pixel_step_records"
 require_relative "../../catalog/test/support/season_records"
 require_relative "support/daily_pixel_records"
 
-# The daily puzzle: the Paris clock's steps, the draw from the season's bag (never Adult, no repeat before the bag is
-# empty, a new lap when it is, a new bag for a new season, a rerun changes nothing) and what the queries serve.
 class Game::DailyPixelTest < ActiveSupport::TestCase
   include CatalogSeeds
   include CardSeasons
   include CatalogCards
+  include PixelStepRecords
   include SeasonRecords
   include DailyPixelRecords
 
@@ -125,7 +125,7 @@ class Game::DailyPixelTest < ActiveSupport::TestCase
     assert_nil Game::DailyPixel::Current.call(now:)
     assert_equal [ puzzle.card_season_id ], Game::DailyPixel::Pending.call(now:)
 
-    store_steps(puzzle.card_season_id)
+    store_pixel_steps!(puzzle.card_season_id)
     frame = Game::DailyPixel::Current.call(now:)
 
     assert_equal [ puzzle.token, 3, paris(2026, 12, 15, 11, 0) ], [ frame.token, frame.step, frame.next_change ]
@@ -154,7 +154,7 @@ class Game::DailyPixelTest < ActiveSupport::TestCase
   test "a step above the clock's, another day's puzzle or an unknown token has no image" do
     now = paris(2026, 12, 15, 10, 0)
     puzzle = draw(DAY).value!
-    store_steps(puzzle.card_season_id)
+    store_pixel_steps!(puzzle.card_season_id)
     tokens = tokens(puzzle)
     image = ->(step_token, at: now, puzzle_token: puzzle.token) { Game::DailyPixel::StepImage.call(puzzle_token:, step_token:, now: at) }
 
@@ -171,16 +171,9 @@ class Game::DailyPixelTest < ActiveSupport::TestCase
 
   private
 
-  def tiny_png(width:, height:) = Vips::Image.black(width, height).new_from_image([ 10, 20, 30 ]).cast(:uchar).copy(interpretation: :srgb).pngsave_buffer
-
   def png_size(png)
     image = Vips::Image.new_from_buffer(png, "")
     [ image.get("vips-loader"), image.width, image.height ]
-  end
-
-  def store_steps(card_season_id)
-    sides = Catalog::PixelSteps::STEPS.to_a
-    Catalog::StorePixelSteps.new.call(card_season_id:, pngs: sides.map { tiny_png(width: it, height: it) }, sides:).value!
   end
 
   def tokens(puzzle) = Catalog::PixelStepTokens.call(puzzle.card_season_id)

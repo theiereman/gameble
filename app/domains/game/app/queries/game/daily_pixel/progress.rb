@@ -6,6 +6,8 @@ module Game
       PixelGame = Data.define(:attempts, :state, :found_at, :reveal, :tried_card_ids, :capsule_legendary_odds) do
         def capsule_granted? = !capsule_legendary_odds.nil?
         def finished? = state != :playing
+        def found? = state == :found
+        def failed? = state == :failed
         def left = PixelPlay::ATTEMPTS - attempts.size
         def slots = attempts + [ nil ] * left
         def result_squares = attempts.map(&:hit)
