@@ -1012,7 +1012,10 @@ fr:
         text_fr: "Texte en français"
       index:
         create: "Enregistrer la communication"
+        awaiting_heading: "Brouillons à relire"
+        awaiting_intro: "Rédigés par le scribe de la Direction à la suite d'un événement du jeu. Relisez-les, corrigez-les au besoin, puis publiez ; rien n'atteint les joueurs avant vous."
         empty: "Aucune communication pour l'instant."
+        generated: "Brouillon généré"
         heading: "Les communications exceptionnelles"
         intro: "Un message qui prend la place du message du jour dans le message de la Direction du hub, dans la langue de chaque joueur, %{length} caractères au plus. Il s'affiche dans les fenêtres de 06h00 et 18h00 UTC tant qu'il est actif, de son premier à son dernier jour, ou à répétition avec un retour. La plus récemment démarrée s'affiche quand plusieurs sont actives."
         list_heading: "Toutes les communications, la plus récente d'abord"
@@ -1376,6 +1379,10 @@ fr:
           import_running: "En cours"
           release_note_missing: "%{version} sans note"
           announcement_shown: "En ligne"
+          drafts_awaiting:
+            zero: "Aucun brouillon à relire"
+            one: "Un brouillon à relire"
+            other: "%{count} brouillons à relire"
     reports:
       index:
         heading: "Les signalements"
@@ -6531,6 +6538,7 @@ fr:
       invalid_communication_schedule: "Ces dates et ce retour ne vont pas ensemble : le dernier jour suit le premier, un retour demande ses deux nombres, un premier jour, aucun dernier jour, et ne dure pas plus que son intervalle."
       communication_already_published: "Cette communication est déjà publiée."
       communication_not_published: "Cette communication n'est pas publiée."
+      draft_unavailable: "Aucun brouillon n'a pu être rédigé pour cet événement."
       communication_not_found: "Cette communication est introuvable."
       invalid_announcement: "Écrivez l'annonce dans les deux langues, 280 caractères au plus chacune."
       invalid_credit_donor: "Écrivez un nom de 60 caractères au plus."

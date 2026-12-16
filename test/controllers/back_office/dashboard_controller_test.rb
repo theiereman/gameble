@@ -3,6 +3,7 @@ require_relative "../../support/hidden_back_office"
 require_relative "../../support/steam_sign_in"
 require_relative "../../../app/domains/accounts/test/support/announcement_records"
 require_relative "../../../app/domains/accounts/test/support/moderation_records"
+require_relative "../../../app/domains/accounts/test/support/exceptional_communication_records"
 
 module BackOffice
   class DashboardControllerTest < ActionDispatch::IntegrationTest
@@ -10,6 +11,7 @@ module BackOffice
     include SteamSignIn
     include AnnouncementRecords
     include ModerationRecords
+    include ExceptionalCommunicationRecords
 
     def sign_in_origin = "/fr"
 
@@ -34,6 +36,18 @@ module BackOffice
         assert_select "#atmosphere", false
         assert_select ".tab-bar", false
       end
+    end
+
+    test "the communications tile counts the generated drafts awaiting a reading" do
+      sign_in(accounts_players(:administrator))
+      get back_office_path(locale: :en)
+      assert_select "a.office-tile[href='/en/back-office/exceptional-communications'] .office-tile__status", false
+
+      2.times { create_generated_draft }
+      create_manual_communication
+      get back_office_path(locale: :en)
+
+      assert_select "a.office-tile[href='/en/back-office/exceptional-communications'] .office-tile__status--count", "2 drafts to read"
     end
 
     test "the back-office counts the reported players awaiting the staff" do

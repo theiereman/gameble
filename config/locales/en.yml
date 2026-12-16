@@ -528,7 +528,10 @@ en:
         text_fr: "Text in French"
       index:
         create: "Save the communication"
+        awaiting_heading: "Drafts to read"
+        awaiting_intro: "Written by the Direction's scribe when a game event happened. Read them, edit them if need be, then publish; nothing reaches the players until you do."
         empty: "No communication yet."
+        generated: "Generated draft"
         heading: "The exceptional communications"
         intro: "A message that takes the place of the daily one in the hub's message from management, in each player's language, %{length} characters at most. It shows in the 06:00 and 18:00 UTC windows while it is active, from its first day to its last, or again and again with a repeat. The most recently started one shows when several are active."
         list_heading: "Every communication, newest first"
@@ -964,6 +967,10 @@ en:
           import_running: Running
           release_note_missing: "%{version} without a note"
           announcement_shown: Live
+          drafts_awaiting:
+            zero: No draft to read
+            one: One draft to read
+            other: "%{count} drafts to read"
     history:
       index:
         action: Action
@@ -2678,6 +2685,7 @@ en:
       invalid_communication_schedule: "Those dates and repeat do not fit: the last day follows the first, a repeat needs both numbers, a first day, no last day, and stays no longer than its interval."
       communication_already_published: "That communication is already published."
       communication_not_published: "That communication is not published."
+      draft_unavailable: "No draft could be written for that event."
       communication_not_found: "That communication could not be found."
       invalid_announcement: "Write the announcement in both languages, 280 characters at most each."
       invalid_credit_donor: "Write a name of 60 characters at most."

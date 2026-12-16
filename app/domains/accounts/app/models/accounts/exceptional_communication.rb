@@ -7,6 +7,7 @@ module Accounts
     has_secure_token :token, length: 24
 
     scope :published, -> { where.not(published_at: nil) }
+    scope :awaiting_validation, -> { where(generated: true, published_at: nil) }
     scope :newest_first, -> { order(created_at: :desc, id: :desc) }
 
     def self.stream_name

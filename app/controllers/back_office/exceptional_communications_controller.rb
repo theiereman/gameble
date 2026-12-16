@@ -4,7 +4,8 @@ module BackOffice
 
     def index
       authorize [ :back_office, :exceptional_communications ], :index?
-      @communications = Accounts::ExceptionalCommunications.newest_first
+      @awaiting = Accounts::ExceptionalCommunications.awaiting_validation
+      @communications = Accounts::ExceptionalCommunications.newest_first - @awaiting
     end
 
     def create

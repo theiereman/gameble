@@ -2,4 +2,6 @@
 module ExceptionalCommunicationRecords
   def exceptional_communication_count = Accounts::ExceptionalCommunication.count
   def sole_exceptional_communication = Accounts::ExceptionalCommunication.sole
+  def create_generated_draft = Accounts::ExceptionalCommunication.create!(text_fr: "Brouillon", text_en: "Draft", generated: true)
+  def create_manual_communication = Accounts::ExceptionalCommunication.create!(text_fr: "Manuel", text_en: "Manual")
 end
