@@ -1,7 +1,7 @@
 name: CI
 
-# A push to develop runs the quick jobs (security scans, lint and the non-system
-# tests), as do pushes to main, pull requests, manual runs (workflow_dispatch)
+# A push to develop runs the quick jobs (security scans, lint, the static checks,
+# the database checks and the non-system tests), as do pushes to main, pull requests, manual runs (workflow_dispatch)
 # and every release candidate, whose staging deploy calls this whole workflow
 # first (workflow_call). The system tests are not part of it: they run once, in
 # system-tests.yml, before a release goes to production.
@@ -74,29 +74,11 @@ jobs:
       - name: Check for unused translations
         run: bundle exec i18n-tasks unused
 
-  test:
+  # The checks that need neither a database nor the Rails tests, so they run beside them.
+  checks:
     runs-on: ubuntu-latest
 
-    services:
-      postgres:
-        image: postgres:18
-        env:
-          POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: postgres
-        ports:
-          - 5432:5432
-        options: --health-cmd="pg_isready" --health-interval=10s --health-timeout=5s --health-retries=3
-
-      # redis:
-      #   image: valkey/valkey:8
-      #   ports:
-      #     - 6379:6379
-      #   options: --health-cmd "redis-cli ping" --health-interval 10s --health-timeout 5s --health-retries 5
-
     steps:
-      - name: Install packages
-        run: sudo apt-get update && sudo apt-get install --no-install-recommends -y libpq-dev libvips
-
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -158,6 +140,33 @@ jobs:
           git fetch --no-tags --depth=1 origin develop:refs/remotes/origin/develop
           script/check_package_todo
 
+  database:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: --health-cmd="pg_isready" --health-interval=10s --health-timeout=5s --health-retries=3
+
+    steps:
+      - name: Install packages
+        # The package index on the runner is usually fresh enough; refresh it only when the install fails.
+        run: |
+          sudo apt-get install --no-install-recommends -y libpq-dev libvips || (sudo apt-get update && sudo apt-get install --no-install-recommends -y libpq-dev libvips)
+
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@7eaac3fe3108dfb746bef3a3c1a21344d57923c7 # v1.348.0
+        with:
+          bundler-cache: true
+
       - name: Check the migrations build db/schema.rb
         env:
           RAILS_ENV: test
@@ -178,10 +187,53 @@ jobs:
           DATABASE_URL: postgres://postgres:postgres@localhost:5432
         run: bin/rails zeitwerk:check
 
+  # The Rails tests, split into shards that run side by side; script/ci_test_shard shares the files out by size.
+  test:
+    name: test (${{ matrix.shard }}/3)
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [ 1, 2, 3 ]
+
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: --health-cmd="pg_isready" --health-interval=10s --health-timeout=5s --health-retries=3
+
+    steps:
+      - name: Install packages
+        # The package index on the runner is usually fresh enough; refresh it only when the install fails.
+        run: |
+          sudo apt-get install --no-install-recommends -y libpq-dev libvips || (sudo apt-get update && sudo apt-get install --no-install-recommends -y libpq-dev libvips)
+
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@7eaac3fe3108dfb746bef3a3c1a21344d57923c7 # v1.348.0
+        with:
+          bundler-cache: true
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .tool-versions
+          cache: npm
+
+      - name: Install JavaScript packages
+        run: npm ci
+
       - name: Run tests
         env:
           RAILS_ENV: test
           DATABASE_URL: postgres://postgres:postgres@localhost:5432
           # RAILS_MASTER_KEY: ${{ secrets.RAILS_MASTER_KEY }}
           # REDIS_URL: redis://localhost:6379/0
-        run: bin/rails db:test:prepare test
+        run: bin/rails db:test:prepare && bin/rails test $(script/ci_test_shard ${{ matrix.shard }} 3)

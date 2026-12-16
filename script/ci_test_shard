@@ -1,0 +1,20 @@
+#!/usr/bin/env ruby
+# Usage: script/ci_test_shard SHARD TOTAL
+# Prints the test files of one of TOTAL CI shards (SHARD counts from 1), the files bin/rails test runs without arguments.
+# Files go biggest first to the lightest shard, so the shards take about as long.
+
+shard, total = ARGV.map(&:to_i)
+abort "Usage: script/ci_test_shard SHARD TOTAL" unless total&.positive? && shard&.between?(1, total)
+
+system_tests = Dir["test/system/**/*_test.rb"]
+files = (Dir["{test,app/domains/*/test}/**/*_test.rb"] - system_tests).sort
+abort "No test file found" if files.empty?
+
+shards = Array.new(total) { { lines: 0, files: [] } }
+files.sort_by { |file| [ -File.foreach(file).count, file ] }.each do |file|
+  lightest = shards.min_by { |candidate| candidate[:lines] }
+  lightest[:lines] += File.foreach(file).count
+  lightest[:files] << file
+end
+
+puts shards[shard - 1][:files].sort
