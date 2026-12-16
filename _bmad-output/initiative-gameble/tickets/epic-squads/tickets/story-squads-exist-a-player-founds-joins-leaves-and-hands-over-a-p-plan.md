@@ -11,7 +11,7 @@ review: 'quick'
 review_source: 'pinned'
 context:
   - '{project-root}/AGENTS.md'
-  - '{project-root}/_bmad-output/initiative-gameble/epic-squads/epic-squads.md'
+  - '{project-root}/_bmad-output/initiative-gameble/tickets/epic-squads/epic-squads.md'
 ---
 
 ## Intent

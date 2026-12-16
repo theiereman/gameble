@@ -13,7 +13,7 @@ lenses_ran: ['blind-hunter', 'edge-case-hunter', 'verification-gap', 'intent-ali
 review_loop_iteration: 0
 context:
   - '{project-root}/AGENTS.md'
-  - '{project-root}/_bmad-output/initiative-gameble/epic-squads/epic-squads.md'
+  - '{project-root}/_bmad-output/initiative-gameble/tickets/epic-squads/epic-squads.md'
 ---
 
 <frozen-after-approval reason="human-owned intent — do not modify unless human renegotiates">
