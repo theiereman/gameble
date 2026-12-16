@@ -1,6 +1,6 @@
 # Retrospective Workflow
 
-**Goal:** Review a completed epic by reading the evidence it left in the ticket tree — the epic file, the initiative's requirements, each ticket's entry, story file, and plan, the diff and commits between plan baselines, and session logs when they exist. An unattended epic run leaves a record; this workflow reads that record, surfaces the defects no single ticket could show, and judges the epic against the criteria it set for itself.
+**Goal:** Review a completed epic by reading the evidence it left in the ticket tree — the epic file, each ticket's entry, story file, and plan, the diff and commits between plan baselines, and session logs when they exist. An unattended epic run leaves a record; this workflow reads that record, surfaces the defects no single ticket could show, and judges the epic against the criteria it set for itself.
 
 Every finding you report carries a source reference (file, line, commit, or log). A claim you cannot point at — an invented root cause, a pattern the diff does not actually show — is not a finding. Drop it.
 
@@ -8,9 +8,8 @@ Every finding you report carries a source reference (file, line, commit, or log)
 
 ## Conventions
 
-- Every operational cross-file reference in this workflow is an absolute snapshot path. Open it directly; do not resolve it relative to a skill directory.
-- `{project-root}` is the nearest folder containing `_bmad/`, starting at the project working directory and moving up through its parents.
-- `{date}` is the current system datetime. Never state time estimates — AI has changed development speed, so hour/day/week predictions are noise.
+- Never state time estimates — AI has changed development speed, so hour/day/week predictions are noise.
+- Pair any ID you cite with a short plain-English handle, leaving the ID out of chat when the user does not need the code, and give named files, headings, and URLs in chat as clickable links in the host's format. In the retrospective document, link local files and headings with relative markdown links and keep external URLs as full links.
 
 ## Modes
 
@@ -45,13 +44,14 @@ Activation is complete after all activation steps have run.
 | Input | Where | Use |
 |-------|-------|-----|
 | epic | invocation argument — an epic folder, or an epic id or slug in the active initiative — or chosen from the offer below | which epic to retro |
-| epic folder | `tickets.toml`, the epic file `epic-<slug>.md` (the folder's name plus `.md`), one `<type>-<slug>-plan.md` per ticket, and a story file where a ticket was refined | the record the epic left |
-| initiative file | the epic folder's parent's same-named file, section Requirements | what each ticket's `covers` points at |
-| architecture / prd | `architecture-*/architecture-*.md` and `prd-*/prd-*.md` in the initiative folder (the epic folder's parent) | context for judging as-built vs intended |
+| epic folder | the epic file `epic-<slug>.md` (the folder's name plus `.md`), and in its `tickets/` folder the `tickets.toml`, one `<type>-<slug>-plan.md` per ticket, and a story file where a ticket was pulled | the record the epic left |
+| initiative file | `<initiative>/<initiative>.md`, the epic folder being `<initiative>/tickets/epic-<slug>/` | opened only for a `covers` id the epic file does not restate |
+| companions | the files the epic file lists in `companions:` | opened only for a section the epic or a ticket cites; requirements come from the ticket |
+| run folders | the `<type>-*/` folders in the epic folder, each with its main document `<type>-*/<type>-*.md` | evidence the epic's runs left, such as a gate decision or test results; read each document and the output it points at |
 | previous retro (optional) | `<folder name>-retrospective.md` in the previous epic's folder: run `status` with no folder for the `epics` order; the previous epic's folder is the sibling folder of that name | check whether last epic's actions landed |
 | session logs (optional) | conversation/session records for the epic's tickets | process lessons; record the gap when absent |
 
-The epic is a folder in the ticket tree, named `epic-<slug>`; the retrospective is `epic-<slug>-retrospective.md` in it — the folder's name plus `-retrospective.md`. Run `tickets.py` as `uv run {project-root}/_bmad/method/scripts/tickets.py --project-root {project-root} <verb>`; a non-zero exit prints an error — show it and stop. A ticket is finished when its `status` is `built` or its `state` is `done` or `dropped`; unfinished is everything else. An epic with no `tickets` rows has nothing to retro: leave it out of the offer, and when it is named, say so and stop. Resolve the reference:
+The epic is a folder in the ticket tree, named `epic-<slug>`; the retrospective is `epic-<slug>-retrospective.md` in it — the folder's name plus `-retrospective.md`. Run `tickets.py` as `uv run "{project-root}/_bmad/method/scripts/tickets.py" --project-root "{project-root}" <verb>`; a non-zero exit prints an error — show it and stop. A ticket is finished when its `status` is `built` or its `state` is `done` or `dropped`; unfinished is everything else. An epic with no `tickets` rows has nothing to retro: leave it out of the offer, and when it is named, say so and stop. Resolve the reference:
 
 - **Folder given**: run `status <folder>`.
 - **Id or slug given** (including `-H <id|slug>`): run `status` with no folder and match the argument against `epics` by `id` or `slug`. No match: list the epics and ask which; headless, stop and report. The folder is the parent of `epic_file` from `find <ref>`, `ref` taken from the first `tickets` row whose `epic` is the slug. Then run `status <folder>`.
@@ -94,8 +94,9 @@ Skip by default; never runs headless. When the user asks to "discuss it as a tea
 ### Phase 4 — Decide
 
 - **Action items** — compile fix-now findings and process lessons into specific, owned action items. Fixes and spec reconciliations are *proposed here*, not auto-applied; the human decides what to execute.
-- **Acceptance verdict** — judge the final state against the epic file's Done when (profile the criteria from the diff and plans if it has none): **accepted**, **accepted-with-open-items**, or **rejected** — one spelling, everywhere a machine reads it. Unfinished tickets in `pending_tickets` force the machine verdict to **rejected**. A human decision always overrides. An epic that fails its criteria with no human decision is recorded as *not accepted* — never as silently accepted. Read fully and follow `{{ rendered("references/acceptance-verdict.md") }}` for the rubric, the finding-routing dispositions, and the previous-retro follow-through record.
+- **Decision records** — apply the test in `{{ rendered("references/acceptance-verdict.md") }}` to each decision in the plans' `<frozen-after-approval>` blocks (`<intent-contract>` in a plan `bmad-build-auto` wrote), Design Notes and Implementation Notes, propose the ones that pass, and write those the user approves.
+- **Acceptance verdict** — judge the final state against the epic file's Requirements, Invariants, OKR measurement coverage, and `Done when` (profile the criteria from the diff and plans if it has neither Requirements nor `Done when`): **accepted**, **accepted-with-open-items**, or **rejected** — one spelling, everywhere a machine reads it. Unfinished tickets in `pending_tickets` force the machine verdict to **rejected**. A human decision always overrides. An epic that fails its criteria with no human decision is recorded as *not accepted* — never as silently accepted. Read fully and follow `{{ rendered("references/acceptance-verdict.md") }}` for the rubric, the finding-routing dispositions, and the previous-retro follow-through record.
 
 ### Phase 5 — Finalize
 
-Finalize the retrospective document and stop. Read fully and follow `{{ rendered("references/retro-document.md") }}` for the document's location, frontmatter, and sections, and the terminal instruction that ends the run. The document is the run's only write: no status change, no `tickets.py mark`, and no edit to the epic file, any plan, or any story file. Closing the epic is `bmad-ticket`'s, confirmed by the user.
+Finalize the retrospective document and stop. Read fully and follow `{{ rendered("references/retro-document.md") }}` for the document's location, frontmatter, and sections, and the terminal instruction that ends the run. Besides the decision records the user approved, the document is the run's only write: no status change, no `tickets.py mark`, and no edit to the epic file, any plan, or any story file. Closing the epic is Sofia's (`bmad-agent-po`), confirmed by the user.

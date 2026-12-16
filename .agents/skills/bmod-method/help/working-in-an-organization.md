@@ -1,64 +1,41 @@
-# Working in an organization
+---
+title: "Working in an Organization"
+when: "Org coding standards, DESIGN.md, Jira, multi-team"
+tags: [organization, enterprise, approvals, jira, confluence, coding-standards, design-md, personas, multi-team, replan]
+related: [method/team-rollout, method/epic-sizing-and-inception, method/multi-engineer-teams, method/ticketing-setup, method/monorepo-and-polyrepo, core-tools/team-adoption]
+---
 
-Use this when the work belongs to a team or enterprise: a PRD already exists, a tracker such as Jira is the record, people must approve, several engineers build in parallel, or requirements change mid-flight.
+# Working in an Organization
 
-## When the full path is warranted
+Use the full path (`prd`, `ux-system` if UI-bearing, `arch-spine`, Epic Inception, tracking) when external stakeholders must approve scope, multiple teams/epics share contracts, or compliance mandates named deliverables. Solo builders or aligned small teams skip straight to Sofia or `bmad-build`.
 
-A single builder, or a small team that already agrees, goes straight to `bmad-spec` and needs no PRD. Recommend the full path (PRD, architecture, one spec per epic, tracking) only when one of these is true:
+## Existing PRDs, trackers & Confluence
 
-- People who did not do the thinking must approve what the product is.
-- Several epics, teams, or agents build against the same decisions and must not diverge.
-- A regulator, steering committee, or company process requires named documents.
+- **Existing PRD / docs:** Pass external PRDs to John (`bmad-agent-pm`) to `validate` read-only or reshape into an altitude-appropriate `prd` (tagging gaps `[ASSUMPTION]`). Never hand-edit generated `prd-*.md` files; update via John so diffs stay consistent.
+- **Sally & Winston:** Both inherit existing design systems, architecture docs, and live code rather than inventing greenfield stacks.
+- **Jira, Linear, GitHub Issues:** Keep your tracker for team visibility and reviews. Markdown files remain the working spec; Sofia syncs via `publication` (`at_inception` or `on_start`) without overwriting local build plans. Teams with custom release/MVP fields can add them via `bmad-customize` on Sofia.
 
-Before any of this, a product manager, designer, or analyst can prototype the idea (`help/prototyping.md`).
+## Roles, personas, and document ownership
 
-## An existing PRD is input
+Each artifact has one owning agent so downstream specs never conflict silently (one person can wear several hats — roles are clean context lenses, not required headcount):
 
-- Point `bmad-prd` at the existing PRD. Validate gives a findings report and changes nothing. Create rewrites the same requirements in the shape later skills read, with `[ASSUMPTION]` tags on what it filled in.
-- When the source PRD changes, run `bmad-prd` update. Tell the user never to hand-edit `prd-<slug>.md`.
-- `bmad-ux` and `bmad-architecture` start from the existing design system, architecture document, or codebase.
-
-## One owner per document
-
-Each document has one skill that writes it, so give it one owner. One person can hold several roles.
-
-| Role | Runs | Owns |
+| Role | Skill | Owns |
 |---|---|---|
-| Product manager | `bmad-prd` | `prd-<slug>.md` and its updates |
-| Designer | `bmad-ux` | `DESIGN.md`, `EXPERIENCE.md` |
-| Tech lead | `bmad-architecture` | The architecture spine |
-| One engineer per epic | `bmad-spec`, `bmad-build`, `bmad-retrospective` | That epic's spec, stories, verdict |
-| Whoever tracks the whole | `bmad-ticket` | the ticket tree |
+| Analyst | `bmad-agent-analyst` | `brief`, `prfaq`, `opportunity`, `business-case`, `narrative`, `brd` |
+| Product manager | `bmad-agent-pm` | `prd-program`, `prd`, `prd-epic`, `srs`, `pitch`, `launch`, `prototype-plan` |
+| Designer | `bmad-agent-ux-designer` | `DESIGN.md`, `EXPERIENCE.md`, `BRAND.md`, mockups |
+| Architect | `bmad-agent-architect` | `arch-enterprise`, `arch-spine`, `arch-epic` (+ `contract.yaml`), RFCs, readiness, ADRs |
+| Epic / Board owner | `bmad-agent-po`, `bmad-build`, `bmad-retrospective` | Container SOTs, ticket tree, stories, local plans, retrospectives |
 
-Several engineers can each take an epic at once. An epic-level spine inherits the parent spine's decisions as binding.
+**Why distinct personas beat one orchestrator:** Separating Mary, John, Sally, Winston, Sofia, and Amelia keeps each session's context focused on one discipline's rubric (product discovery vs. architecture vs. verification) instead of blending conflicting goals in one long prompt.
 
-## Where sign-off happens
+## Enforcing coding standards & `DESIGN.md`
 
-Each moment produces a written result an approval can attach to. Advise placing existing approvals here.
+- **Coding standards:** Keep `AGENTS.md` short for universal repo rules (`bmad-project-context`), and wire team coding standards or doc pointers into `_bmad/custom/bmad-build.toml` / `bmad-code-review.toml` via `persistent_facts` (`core-tools/team-adoption`).
+- **Faithful `DESIGN.md` builds:** Attach `DESIGN.md`, `EXPERIENCE.md`, and mockups as `companions:` on the initiative/epic (via Sofia's reconcile pass). `bmad-build` walks the `Story -> Epic -> Initiative -> Program` parent chain and loads them into plan `context:`.
 
-| Moment | What it holds back |
-|---|---|
-| `bmad-prfaq` verdict | Writing the PRD |
-| `bmad-prd` validate | Design and architecture work |
-| Architecture spine review | Writing epic specs |
-| `bmad-ticket` planning approval | Accepting the breakdown and its dependencies |
-| `bmad-retrospective` verdict | Starting the next epic |
+## Multi-team, multi-app & sign-off gates
 
-`bmad-prfaq` and `bmad-retrospective` accept `-H` to run without a conversation.
-
-## When requirements change
-
-Reviewers ask for changes in whichever document they are reading. Apply the change to the document that owns it, then re-run the later skills.
-
-1. `bmad-prd` update. It surfaces conflicts with earlier decisions before applying anything.
-2. `bmad-architecture` update when a decision shared across epics changes.
-3. `bmad-spec` for each affected epic. Capability ids stay stable, and it says which stories no longer match.
-4. Story breakdown or `bmad-ticket` again. Existing plans retain status.
-
-For a change that threatens the plan itself, run `bmad-correct-course` first. It needs a PRD or a spec.
-
-## Tracker integration
-
-- Nothing syncs with Jira or any tracker automatically, in either direction.
-- Repo-store status lives in each joined plan. Builds stop at `built`; the user or orchestrator marks `done`.
-- `bmad-ticket` can publish tickets to Jira, Linear, or GitHub. When the skill runs, the tracker's status is read into the leaf file as `tracker_status`. The build's own `status` stays in its separate joined plan; tracker status never drives the build (`help/ticketing-and-epics.md`).
+- **Multi-app / multi-team:** Put shared cross-app/API work in a `program-*` container (`prd-program` + `arch-enterprise` for coupled seams, or `narrative`/`charter` + rollup if loose) at the workspace root above repos (`method/monorepo-and-polyrepo`).
+- **Sign-off gates:** Mary's PRFAQ verdict → John's PRD validation → Winston's `arch-spine` review → Sofia's slicing approval at Epic Inception → `bmad-retrospective` verdict.
+- **Mid-flight changes:** Always start with Sofia (`bmad-agent-po` `REPLAN` — "this changed, what now"): she maps story, cross-epic, and companion blast radius, resolves contained changes in one pass, and routes only invalidated product (`John`), UX (`Sally`), or architecture (`Winston`) companions with focused briefs before a final reconcile pass (never rewriting built plans).
