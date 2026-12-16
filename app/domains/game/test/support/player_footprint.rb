@@ -16,6 +16,7 @@ module PlayerFootprint
       achievements: Game::AchievementUnlock.where(mine).count,
       card_backs: Game::CardBackUnlock.where(mine).count,
       avatar_choices: Game::AvatarChoice.where(mine).count,
+      personal_messages: Game::PersonalMessageView.where(mine).count,
       states: Game::PlayerState.where(mine).count }
   end
 

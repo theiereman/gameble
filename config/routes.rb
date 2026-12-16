@@ -101,6 +101,9 @@ Rails.application.routes.draw do
     resource :staff_queue, path: "staff-queue", only: :show
     post "staff-queue/names/:token/keep" => "staff_queue_names#keep", as: :staff_queue_name_keep, constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
     post "staff-queue/names/:token/refuse" => "staff_queue_names#decline", as: :staff_queue_name_decline, constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
+    # The hub says a personal message of the Direction is on screen, which marks its mechanism seen by the player.
+    post "personal-message/:situation/:register/:mechanism/seen" => "personal_message_seens#create", as: :personal_message_seen,
+      constraints: { situation: /[a-z_]+/, register: /[a-z]+/, mechanism: /[a-z0-9_]+/ }
 
     # The collection, reached from the hub's menu: its entry, the player's
     # sets; the grid of every card of the season; every set behind a search.

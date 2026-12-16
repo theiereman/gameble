@@ -44,6 +44,12 @@ class Accounts::DeletePlayerGameReleaseTest < ActiveSupport::TestCase
     Game::AddToShowcase.new.call(player:, card_season_id: held_card_season_id(player)).value!
     Game::CollectDailyBonus.new.call(player:)
     Game::CreateFriendCode.new.call(player:).value!
+    see_personal_message(player)
+  end
+
+  def see_personal_message(player)
+    mechanism = Game::PersonalTemplates.library(:new_player, :direction, locale: :fr).keys.first
+    Game::RecordPersonalMessageSeen.new.call(player:, situation: :new_player, register: :direction, mechanism:).value!
   end
 
   test "the reactions a player made go with the account, and so do those on their entries; others' stay" do
@@ -76,7 +82,7 @@ class Accounts::DeletePlayerGameReleaseTest < ActiveSupport::TestCase
 
     assert delete_account.success?
 
-    assert_equal({ packs: 0, holdings: 0, showcase: 0, feed: 0, claims: 0, codes: 0, rewards: 0, achievements: 0, card_backs: 0, avatar_choices: 0, states: 0 }, game_rows(@player))
+    assert_equal({ packs: 0, holdings: 0, showcase: 0, feed: 0, claims: 0, codes: 0, rewards: 0, achievements: 0, card_backs: 0, avatar_choices: 0, personal_messages: 0, states: 0 }, game_rows(@player))
     assert weekly_contributor?(@player)
     assert_equal before, game_rows(@other)
   end

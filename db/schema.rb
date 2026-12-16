@@ -1376,6 +1376,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_100000) do
     t.check_constraint "reveal_mode IS NULL OR reveal_mode::text = 'all'::text OR reveal_mode::text = 'one_by_one'::text", name: "game_packs_reveal_mode_values_check"
   end
 
+  create_table "game_personal_message_views", force: :cascade do |t|
+    t.bigint "player_id", null: false
+    t.string "situation", null: false
+    t.string "register", null: false
+    t.string "mechanism", null: false
+    t.datetime "seen_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["player_id", "seen_at"], name: "index_game_personal_message_views_on_player_id_and_seen_at"
+    t.index ["seen_at"], name: "index_game_personal_message_views_on_seen_at"
+  end
+
   create_table "game_player_states", force: :cascade do |t|
     t.bigint "player_id", null: false
     t.datetime "created_at", null: false
@@ -1967,6 +1979,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_100000) do
   add_foreign_key "game_messages", "game_conversations", column: "conversation_id"
   add_foreign_key "game_packs", "accounts_players", column: "player_id"
   add_foreign_key "game_packs", "catalog_seasons", column: "season_id"
+  add_foreign_key "game_personal_message_views", "accounts_players", column: "player_id"
   add_foreign_key "game_player_states", "accounts_players", column: "player_id"
   add_foreign_key "game_profile_visits", "accounts_players", column: "viewer_id"
   add_foreign_key "game_profile_visits", "accounts_players", column: "visited_id"
