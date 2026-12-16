@@ -1350,6 +1350,19 @@ const ICONS = {
       "ccccccc",
     ],
   },
+  // The Direction's envelope on the hub's message screen (text colour).
+  envelope: {
+    grid: [
+      "ccccccccccc",
+      "cc.......cc",
+      "c.c.....c.c",
+      "c..c...c..c",
+      "c...c.c...c",
+      "c....c....c",
+      "c.........c",
+      "ccccccccccc",
+    ],
+  },
   // The header's bell, beside the player chip (7 × 8): a dome flaring to its rim, b body, h lit edge, l shaded edge.
   bell: {
     legend: RARITY[5],
@@ -1982,6 +1995,7 @@ const DESCRIPTIONS = {
   "tab-duels.svg": "Phone tab bar icon: DUELS, two crossed blades (text colour)",
   "tab-friends.svg": "Phone tab bar icon: AMIS, two heads and shoulders (text colour)",
   "tab-me.svg": "Phone tab bar icon: ME, one head and shoulders (text colour)",
+  "envelope.svg": "The Direction's envelope on the hub message screen (text colour), 11 × 8",
   "bell.svg": "The header's bell, what is new for the player, 7 × 8",
   ...Object.fromEntries(Object.entries(BACK_OFFICE_ICONS).map(([name, { look }]) => [`office-${name}.svg`, `Back-office tile icon, ${name.replace("-", " ")}: ${look}, 11 × 11 (text colour)`])),
   ...Object.fromEntries(Object.entries(PICOIN_MARKS).map(([name, { look, size }]) => [`${name}.svg`, `PiCoin mark: ${look}, ${size} × ${size}`])),

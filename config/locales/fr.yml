@@ -358,8 +358,8 @@ fr:
   pages:
     home:
       direction:
-        personal: Communication personnelle
-        title: Communiqué de la Direction
+        from: Direction
+        label: Communiqué de la Direction
       live:
         open: "Ouvrir le fil"
         title: "Fil d'activité"

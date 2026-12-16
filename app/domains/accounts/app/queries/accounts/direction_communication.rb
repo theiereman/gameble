@@ -1,6 +1,8 @@
 module Accounts
   module DirectionCommunication
-    Message = Data.define(:key, :text)
+    Message = Data.define(:key, :text) do
+      def exceptional? = key.start_with?("exceptional:")
+    end
 
     EXCEPTIONAL_WINDOWS = [ 1, 3 ].freeze
     PERSONAL_WINDOW = 2
@@ -11,6 +13,10 @@ module Accounts
 
     def self.personal_window?(time = Time.current)
       CommunicationRotation.window_number(time) % 4 == PERSONAL_WINDOW
+    end
+
+    def self.window_start(time = Time.current)
+      Time.at(CommunicationRotation.window_number(time) * CommunicationRotation::WINDOW).utc
     end
 
     def self.keys

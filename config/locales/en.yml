@@ -5328,8 +5328,8 @@ en:
         name: WikiMasters
     home:
       direction:
-        personal: Personal communication
-        title: Message from Management
+        from: Direction
+        label: Message from Management
       brotherhood:
         by_html: "by %{player}"
         empty: No card discovered yet.

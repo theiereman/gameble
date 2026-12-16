@@ -726,7 +726,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     sign_in(@player, origin: "/fr")
     follow_redirect!
 
-    assert_select ".hub[data-hub-menu-focus-first-value=true] > header + #welcome-panel + .hub-menu"
+    assert_select ".hub[data-hub-menu-focus-first-value=true] > header + #direction-communication + #welcome-panel + .hub-menu"
     assert_equal queries_without_welcome, count_hub_queries
   end
 
