@@ -185,6 +185,27 @@ module BackOffice
       assert_match(/dates and repeat/, flash[:alert])
     end
 
+    test "an administrator dismisses a generated draft, which leaves the list and the dashboard count" do
+      draft = create_generated_draft
+      sign_in(@administrator)
+
+      get back_office_exceptional_communications_path(locale: :en)
+      assert_select "[data-communications-awaiting] [data-communication-token='#{draft.token}'] form[action='/en/back-office/exceptional-communications/#{draft.token}/dismiss'] button", "Dismiss"
+      get back_office_path(locale: :en)
+      assert_equal 1, Accounts::ExceptionalCommunications.awaiting_validation_count
+
+      post dismiss_back_office_exceptional_communication_path(locale: :en, token: draft.token)
+
+      assert_redirected_to back_office_exceptional_communications_path(locale: :en)
+      assert_equal "The draft is dismissed.", flash[:notice]
+      assert_equal 0, Accounts::ExceptionalCommunications.awaiting_validation_count
+      get back_office_exceptional_communications_path(locale: :en)
+      assert_select "[data-communications-awaiting]", false
+
+      post dismiss_back_office_exceptional_communication_path(locale: :en, token: draft.token)
+      assert_equal "That communication is already dismissed.", flash[:alert]
+    end
+
     test "a moderator is refused the communications" do
       communication = create_communication
       sign_in(accounts_players(:moderator))
@@ -192,8 +213,10 @@ module BackOffice
       get back_office_exceptional_communications_path(locale: :en)
       assert_response :forbidden
       post withdraw_back_office_exceptional_communication_path(locale: :en, token: communication.token)
+      post dismiss_back_office_exceptional_communication_path(locale: :en, token: communication.token)
 
       assert_predicate communication.reload, :published?
+      assert_nil communication.dismissed_at
     end
   end
 end

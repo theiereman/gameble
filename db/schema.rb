@@ -66,6 +66,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_100000) do
     t.datetime "updated_at", null: false
     t.boolean "generated", default: false, null: false
     t.string "event"
+    t.datetime "dismissed_at"
     t.index ["event"], name: "index_accounts_exceptional_communications_on_event", unique: true, where: "(event IS NOT NULL)"
     t.index ["token"], name: "index_accounts_exceptional_communications_on_token", unique: true
     t.check_constraint "(repeat_every_days IS NULL) = (repeat_for_days IS NULL)", name: "accounts_exceptional_communications_repeat_pair_check"

@@ -518,6 +518,8 @@ en:
     exceptional_communications:
       create:
         created: "The communication is saved."
+      dismiss:
+        dismissed: "The draft is dismissed."
       fallback:
         drafted: "The fallback text is saved as a draft."
       fields:
@@ -532,6 +534,7 @@ en:
         create: "Save the communication"
         awaiting_heading: "Drafts to read"
         awaiting_intro: "Written by the Direction's scribe when a game event happened. Read them, edit them if need be, then publish; nothing reaches the players until you do."
+        dismiss: "Dismiss"
         empty: "No communication yet."
         events:
           season_published: "Season %{subject} is published and no draft exists for it."
@@ -2995,6 +2998,7 @@ en:
       invalid_communication_schedule: "Those dates and repeat do not fit: the last day follows the first, a repeat needs both numbers, a first day, no last day, and stays no longer than its interval."
       communication_already_published: "That communication is already published."
       communication_not_published: "That communication is not published."
+      communication_already_dismissed: "That communication is already dismissed."
       draft_unavailable: "No draft could be written for that event."
       announcement_generation_off: "Writing drafts is switched off."
       announcement_limit_reached: "The day's limit of drafts is reached."
