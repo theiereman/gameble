@@ -1,14 +1,22 @@
-<%# locals: (message:, personal: nil) %>
-<%= render PanelComponent.new(tag: :section, quiet: true, padding: :compact, class: "direction-communication", id: "direction-communication",
-      aria: { labelledby: "direction-communication-title" }) do %>
-  <h2 id="direction-communication-title" class="hub-section-title"><%= t("pages.home.direction.title") %></h2>
-<% if personal %>
-  <span class="direction-communication__kind"><%= t("pages.home.direction.personal") %></span>
-<% end %>
-  <p class="direction-communication__text"><%= personal ? personal.template.text : message.text %></p>
+<%# locals: (message:, window_start:, fresh:, personal: nil) %>
+<% text = personal ? personal.template.text : message.text %>
+<% screen = personal ? "personal:#{personal.template.mechanism}" : message.key %>
+<section id="direction-communication" class="direction-screen" aria-label="<%= t("pages.home.direction.label") %>"
+         data-controller="direction-screen" data-exceptional="<%= !personal && message.exceptional? %>"
+         data-direction-screen-screen-value="<%= screen %>:<%= window_start.to_i %>"
+         data-direction-screen-fresh-value="<%= fresh %>">
+  <span class="direction-screen__bar" aria-hidden="true"></span>
+  <div class="direction-screen__mail">
+    <%= pixel_icon("envelope", class: "direction-screen__icon") %>
+    <span class="direction-screen__from"><%= t("pages.home.direction.from") %></span>
+    <%= local_time_tag(window_start, :time, class: "direction-screen__time") %>
+  </div>
+  <div class="direction-screen__body">
+    <p class="direction-screen__text" data-direction-screen-target="text"><%= text %></p>
+  </div>
 <% if personal %>
   <span hidden data-controller="seen"
         data-seen-url-value="<%= personal_message_seen_path(situation: personal.template.situation, register: personal.template.register,
                                    mechanism: personal.template.mechanism, window: personal.window_start.to_i) %>"></span>
 <% end %>
-<% end %>
+</section>

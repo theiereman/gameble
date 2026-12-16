@@ -12,16 +12,17 @@ class HubDirectionCommunicationTest < ActionDispatch::IntegrationTest
     sign_in(@player)
   end
 
-  test "the hub shows the heading and the message of the current window, in the player's language" do
+  test "the hub shows the screen named for assistive tech and the message of the current window, in the player's language" do
     travel_to Time.utc(2026, 12, 16, 7) do
       key = Accounts::DirectionCommunication.at.key
 
       get home_path(locale: :en)
-      assert_select "#direction-communication h2", "Message from Management"
+      assert_select "#direction-communication[aria-label='Message from Management']"
+      assert_select "#direction-communication h2", false
       assert_select "#direction-communication p", I18n.t("communications.daily.#{key}", locale: :en)
 
       get home_path(locale: :fr)
-      assert_select "#direction-communication h2", "Communiqué de la Direction"
+      assert_select "#direction-communication[aria-label='Communiqué de la Direction']"
       assert_select "#direction-communication p", I18n.t("communications.daily.#{key}", locale: :fr)
     end
   end
@@ -46,7 +47,7 @@ class HubDirectionCommunicationTest < ActionDispatch::IntegrationTest
       travel_to(time) do
         get home_path(locale: :en)
         assert_response :success
-        css_select("#direction-communication p").text
+        css_select("#direction-communication .direction-screen__text").text
       end
     end
 
@@ -62,17 +63,17 @@ class HubDirectionCommunicationTest < ActionDispatch::IntegrationTest
     end
   end
 
-  def area_text = css_select("#direction-communication p").text
+  def area_text = css_select("#direction-communication .direction-screen__text").text
 
   def beacon = css_select("#direction-communication [data-controller=seen]")
 
-  test "in the personal window a player with a situation sees a personal message, its tag and the beacon of the shown day" do
+  test "in the personal window a player with a situation sees a personal message and the beacon of the shown day" do
     travel_to PERSONAL_WINDOW do
       get home_path(locale: :fr)
 
       assert_response :success
-      assert_select "#direction-communication .direction-communication__kind", "Communication personnelle"
-      assert_select "#direction-communication[aria-labelledby] h2", "Communiqué de la Direction"
+      assert_select "#direction-communication .direction-screen__from", "Direction"
+      assert_select "#direction-communication h2", false
       assert_equal 1, beacon.size
       assert_match %r{\A/fr/personal-message/\w+/(direction|family)/\w+/seen\?window=#{Time.utc(2026, 12, 16).to_i}\z}, beacon.first["data-seen-url-value"]
       assert_not_includes area_text, I18n.t("communications.daily.#{Accounts::DirectionCommunication.at(PERSONAL_WINDOW, locale: :fr).key}", locale: :fr)
@@ -93,12 +94,11 @@ class HubDirectionCommunicationTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "the other windows show the daily message with no tag and no beacon" do
+  test "the other windows show the daily message with no beacon" do
     [ 0, 6, 18 ].each do |hour|
       travel_to Time.utc(2026, 12, 16, hour, 30) do
         get home_path(locale: :fr)
 
-        assert_select ".direction-communication__kind", count: 0
         assert_empty beacon, "hour #{hour}"
         assert_equal I18n.t("communications.daily.#{Accounts::DirectionCommunication.at.key}", locale: :fr), area_text
       end
@@ -115,13 +115,69 @@ class HubDirectionCommunicationTest < ActionDispatch::IntegrationTest
     end
   end
 
+  def screen = css_select("#direction-communication").first
+
+  test "the screen carries the start of the window in UTC for the reader's local time" do
+    travel_to Time.utc(2026, 12, 16, 14, 20) do
+      get home_path(locale: :en)
+
+      assert_select "#direction-communication time.direction-screen__time[datetime='2026-12-16T12:00:00Z'][data-controller=local-time]"
+    end
+  end
+
+  test "an exceptional communication is framed in gold and a daily one is not" do
+    travel_to Time.utc(2026, 12, 16, 12, 30) do
+      get home_path(locale: :en)
+      assert_equal "false", screen["data-exceptional"]
+    end
+
+    Accounts::CreateExceptionalCommunication.new.call(staff: accounts_players(:administrator), text_fr: "Tournoi ce soir", text_en: "Tournament tonight", published: true).value!
+    travel_to Time.utc(2026, 12, 16, 18, 30) do
+      get home_path(locale: :en)
+      assert_equal "true", screen["data-exceptional"]
+    end
+  end
+
+  test "the screen is the first block of the hub, before the menu, and not in the right column" do
+    get home_path(locale: :en)
+
+    assert_select ".hub > #direction-communication ~ .hub-menu"
+    assert_select ".hub__aside #direction-communication", false
+  end
+
+  test "the screen markup the frontend tests mount" do
+    travel_to Time.utc(2026, 12, 16, 7) do
+      get home_path(locale: :en)
+
+      assert_html_fixture "direction_screen", "#direction-communication"
+    end
+  end
+
+  test "the daily message is rendered for typing" do
+    travel_to Time.utc(2026, 12, 16, 7) do
+      get home_path(locale: :en)
+
+      assert_equal "true", screen["data-direction-screen-fresh-value"]
+    end
+  end
+
+  test "a personal message is rendered for typing until its view is recorded, then whole" do
+    travel_to PERSONAL_WINDOW do
+      get home_path(locale: :fr)
+      assert_equal "true", screen["data-direction-screen-fresh-value"]
+
+      post beacon.first["data-seen-url-value"], as: :json
+      get home_path(locale: :fr)
+      assert_equal "false", screen["data-direction-screen-fresh-value"]
+    end
+  end
+
   test "a private player sees the daily message with no beacon in the personal window" do
     @player.update!(visibility: :private)
 
     travel_to PERSONAL_WINDOW do
       get home_path(locale: :fr)
 
-      assert_select ".direction-communication__kind", count: 0
       assert_empty beacon
       assert_equal I18n.t("communications.daily.#{Accounts::DirectionCommunication.at.key}", locale: :fr), area_text
     end
@@ -131,7 +187,7 @@ class HubDirectionCommunicationTest < ActionDispatch::IntegrationTest
     travel_to PERSONAL_WINDOW do
       get home_path(locale: :en)
 
-      assert_select "#direction-communication .direction-communication__kind", "Personal communication"
+      assert_select "#direction-communication .direction-screen__from", "Direction"
       assert_equal 1, beacon.size
       assert_match %r{\A/en/personal-message/\w+/(direction|family)/\w+/seen\?window=}, beacon.first["data-seen-url-value"]
       assert_not_includes area_text, I18n.t("communications.daily.#{Accounts::DirectionCommunication.at(PERSONAL_WINDOW, locale: :en).key}", locale: :en)
@@ -142,7 +198,6 @@ class HubDirectionCommunicationTest < ActionDispatch::IntegrationTest
     travel_to PERSONAL_WINDOW do
       stub_singleton(Game::PlayerWeekFacts, :call, ->(*, **) { nil }) { get home_path(locale: :en) }
 
-      assert_select ".direction-communication__kind", count: 0
       assert_empty beacon
       assert_equal I18n.t("communications.daily.#{Accounts::DirectionCommunication.at(PERSONAL_WINDOW, locale: :en).key}", locale: :en), area_text
     end

@@ -14,6 +14,11 @@ class Accounts::DirectionCommunicationTest < ActiveSupport::TestCase
     sequence.each_cons(2) { |before, after| assert_not_equal before, after }
   end
 
+  test "the window starts at the last six-hour boundary of the UTC day" do
+    assert_equal Time.utc(2026, 12, 16, 12), Accounts::DirectionCommunication.window_start(Time.utc(2026, 12, 16, 17, 59, 59))
+    assert_equal Time.utc(2026, 12, 16, 18), Accounts::DirectionCommunication.window_start(Time.utc(2026, 12, 16, 18))
+  end
+
   test "each cycle of the library uses every message once" do
     window = Accounts::CommunicationRotation::WINDOW
     cycles = (0...50).map { |cycle| KEYS.each_index.map { |step| rotation.key_at(Time.at((cycle * KEYS.size + step) * window)) } }

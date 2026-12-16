@@ -8,6 +8,8 @@
     <h1 id="hub-title" class="hub__title" tabindex="-1" data-hub-menu-target="heading"><%= t(".kicker.title") %></h1>
   </header>
 
+  <%= render "pages/direction_communication", message: @direction_communication, window_start: @direction_window_start, fresh: @direction_fresh, personal: @personal_message if @direction_communication %>
+
   <%= render "pages/welcome" if @welcome %>
   <%= render "pages/release_note", note: @release_note if @release_note %>
 
@@ -17,7 +19,6 @@
 
   <%= render "pages/showcase", card: @showcase, bank: @bank %>
   <div class="hub__aside">
-    <%= render "pages/direction_communication", message: @direction_communication, personal: @personal_message if @direction_communication %>
     <%= render "pages/brotherhood_panel", inventory: @grand_inventory, members: @brotherhood_members, post: @post %>
     <%= render "wars/panel", panel: @war_panel, squads_to_join: @squads_to_join || [] %>
     <%= render "pages/goal", goal: @goal, reward: @goal_reward, bank: @bank %>
