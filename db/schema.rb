@@ -52,6 +52,26 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_100000) do
     t.index ["player_id"], name: "index_accounts_data_exports_on_player_id", unique: true
   end
 
+  create_table "accounts_exceptional_communications", force: :cascade do |t|
+    t.string "token", null: false
+    t.text "text_fr", null: false
+    t.text "text_en", null: false
+    t.date "starts_on"
+    t.date "ends_on"
+    t.integer "repeat_every_days"
+    t.integer "repeat_for_days"
+    t.date "repeat_until"
+    t.datetime "published_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["token"], name: "index_accounts_exceptional_communications_on_token", unique: true
+    t.check_constraint "(repeat_every_days IS NULL) = (repeat_for_days IS NULL)", name: "accounts_exceptional_communications_repeat_pair_check"
+    t.check_constraint "char_length(text_fr) >= 1 AND char_length(text_fr) <= 280 AND char_length(text_en) >= 1 AND char_length(text_en) <= 280", name: "accounts_exceptional_communications_text_length_check"
+    t.check_constraint "ends_on IS NULL OR starts_on IS NULL OR ends_on >= starts_on", name: "accounts_exceptional_communications_ends_after_start_check"
+    t.check_constraint "repeat_every_days IS NULL OR starts_on IS NOT NULL AND ends_on IS NULL AND repeat_every_days <= 3650", name: "accounts_exceptional_communications_repeat_schedule_check"
+    t.check_constraint "repeat_for_days IS NULL OR repeat_for_days >= 1 AND repeat_for_days <= repeat_every_days", name: "accounts_exceptional_communications_repeat_span_check"
+  end
+
   create_table "accounts_feedbacks", force: :cascade do |t|
     t.string "token", null: false
     t.bigint "player_id", null: false

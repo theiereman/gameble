@@ -47,6 +47,14 @@ scope "back-office", module: :back_office, as: :back_office do
     post :withdraw, on: :member
   end
 
+  # The communications added to the hub area beside the daily library, administrators
+  # only: written in both languages, shown for a time or on a repeat.
+  resources :exceptional_communications, path: "exceptional-communications", param: :token, only: %i[index create update],
+    constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ } do
+    post :publish, on: :member
+    post :withdraw, on: :member
+  end
+
   # The notes of each production release, administrators only: written in
   # both languages from the release's commits, which Claude can condense and
   # translate, shown once to every player when production runs that release.

@@ -111,6 +111,8 @@ ignore_unused:
   - "achievements.show.groups.*"
   - "avatars.names.*"
   - "back_office.announcements.index.states.*"
+  - "back_office.exceptional_communications.fields.*"
+  - "back_office.exceptional_communications.index.states.*"
   - "back_office.cards.index.samples.*"
   - "back_office.cards.index.sizes.*"
   - "back_office.chart_switches.*"

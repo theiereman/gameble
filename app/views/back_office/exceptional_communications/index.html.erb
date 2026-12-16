@@ -1,0 +1,60 @@
+<% content_for :back_button, true %>
+
+<div class="stack">
+  <h1><%= t(".heading") %></h1>
+
+  <%= render PanelComponent.new(tag: :p) do %>
+    <%= t(".intro", length: Accounts::TextLimits::EXCEPTIONAL_COMMUNICATION_TEXT) %>
+  <% end %>
+
+  <section class="stack" aria-labelledby="communication-new-heading">
+    <h2 id="communication-new-heading"><%= t(".new_heading") %></h2>
+    <%= form_with url: back_office_exceptional_communications_path, method: :post, class: "announcement-editor", data: { communication_new: "" } do %>
+      <%= render "back_office/exceptional_communications/fields", dom: "communication-new" %>
+      <p class="announcement-editor__field announcement-editor__field--inline">
+        <%= hidden_field_tag :published, "0", id: nil %>
+        <%= check_box_tag :published, "1", true, id: "communication-new-published" %>
+        <label for="communication-new-published"><%= t(".publish_now") %></label>
+      </p>
+      <p class="announcement-editor__actions">
+        <%= render ButtonComponent.new(type: :submit) do %><%= t(".create") %><% end %>
+      </p>
+    <% end %>
+  </section>
+
+  <section class="stack" aria-labelledby="communication-list-heading">
+    <h2 id="communication-list-heading"><%= t(".list_heading") %></h2>
+
+    <% if @communications.empty? %>
+      <%= render PanelComponent.new(tag: :p) do %>
+        <%= t(".empty") %>
+      <% end %>
+    <% else %>
+      <ol class="announcement-list">
+        <% @communications.each do |communication| %>
+          <% state = communication.published? ? "published" : "draft" %>
+          <li class="<%= class_names("announcement-editor", "announcement-editor--shown": communication.published?) %>"
+              data-communication-token="<%= communication.token %>" data-communication-state="<%= state %>">
+            <p class="announcement-editor__status">
+              <span class="announcement-editor__state"><%= t(".states.#{state}") %></span>
+              <%= render "back_office/import_runs/time", time: communication.created_at %>
+            </p>
+            <%= form_with url: back_office_exceptional_communication_path(token: communication.token), method: :patch, class: "stack" do %>
+              <%= render "back_office/exceptional_communications/fields", dom: "communication-#{communication.token}", communication: %>
+              <p class="announcement-editor__actions">
+                <%= render ButtonComponent.new(variant: :secondary, size: :small, type: :submit) do %><%= t(".save") %><% end %>
+              </p>
+            <% end %>
+            <p class="announcement-editor__actions">
+              <% if communication.published? %>
+                <%= render ButtonComponent.new(variant: :danger, size: :small, method: :post, href: withdraw_back_office_exceptional_communication_path(token: communication.token)) do %><%= t(".withdraw") %><% end %>
+              <% else %>
+                <%= render ButtonComponent.new(variant: :secondary, size: :small, method: :post, href: publish_back_office_exceptional_communication_path(token: communication.token)) do %><%= t(".publish") %><% end %>
+              <% end %>
+            </p>
+          </li>
+        <% end %>
+      </ol>
+    <% end %>
+  </section>
+</div>

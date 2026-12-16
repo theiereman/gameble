@@ -999,6 +999,37 @@ fr:
           zero: "aucun feedback"
         empty: "Rien pour l'instant."
         heading: "Testing"
+    exceptional_communications:
+      create:
+        created: "La communication est enregistrée."
+      fields:
+        ends_on: "Dernier jour (UTC), vide pour aucune fin"
+        repeat_every_days: "Revient tous les (jours)"
+        repeat_for_days: "Reste pendant (jours)"
+        repeat_until: "Dernier retour au plus tard le (UTC), vide pour toujours"
+        starts_on: "Premier jour (UTC), vide dès la publication"
+        text_en: "Texte en anglais"
+        text_fr: "Texte en français"
+      index:
+        create: "Enregistrer la communication"
+        empty: "Aucune communication pour l'instant."
+        heading: "Les communications exceptionnelles"
+        intro: "Un message qui prend la place du message du jour dans le message de la Direction du hub, dans la langue de chaque joueur, %{length} caractères au plus. Il s'affiche dans les fenêtres de 06h00 et 18h00 UTC tant qu'il est actif, de son premier à son dernier jour, ou à répétition avec un retour. La plus récemment démarrée s'affiche quand plusieurs sont actives."
+        list_heading: "Toutes les communications, la plus récente d'abord"
+        new_heading: "Une nouvelle communication"
+        publish: "Publier"
+        publish_now: "La publier maintenant"
+        save: "Enregistrer la communication"
+        states:
+          draft: "Non publiée"
+          published: "Publiée"
+        withdraw: "Retirer"
+      publish:
+        published: "La communication est publiée."
+      update:
+        updated: "La communication est modifiée."
+      withdraw:
+        withdrawn: "La communication est retirée."
     announcements:
       create:
         created: "L'annonce est enregistrée."
@@ -1319,6 +1350,9 @@ fr:
             title: "Le Pixel du jour"
           duels:
             title: "Les duels"
+          exceptional_communications:
+            title: "Les communications exceptionnelles"
+            text: "Les messages qui prennent la place du message du hub pour un temps."
           announcements:
             title: "Les annonces"
           credit_donors:
@@ -6493,6 +6527,11 @@ fr:
       release_version_taken: "Cette version a déjà une note."
       announcement_not_found: "Cette annonce est introuvable."
       announcement_not_shown: "Cette annonce n'est plus sur le bandeau."
+      invalid_communication_text: "Écrivez la communication dans les deux langues, 280 caractères au plus chacune."
+      invalid_communication_schedule: "Ces dates et ce retour ne vont pas ensemble : le dernier jour suit le premier, un retour demande ses deux nombres, un premier jour, aucun dernier jour, et ne dure pas plus que son intervalle."
+      communication_already_published: "Cette communication est déjà publiée."
+      communication_not_published: "Cette communication n'est pas publiée."
+      communication_not_found: "Cette communication est introuvable."
       invalid_announcement: "Écrivez l'annonce dans les deux langues, 280 caractères au plus chacune."
       invalid_credit_donor: "Écrivez un nom de 60 caractères au plus."
       credit_donor_already_listed: "Ce donateur est déjà sur la page des crédits."
