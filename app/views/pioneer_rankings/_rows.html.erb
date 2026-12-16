@@ -1,4 +1,4 @@
-<%# locals: (rows:, viewer:, supporters:, titles:) %>
+<%# locals: (rows:, viewer:, supporters:, titles:, crests: {}) %>
 <% preload_avatars(rows.map(&:player)) %>
 <% rows.each do |row| %>
   <% mine = viewer.present? && row.player == viewer %>
@@ -10,7 +10,7 @@
     <%= player_avatar((row.player if Game::ProfileAccess.visible?(viewer, row.player, friends: @friends)), class_name: "player-row__avatar") %>
     <span class="player-row__who">
       <span class="player-row__line">
-        <%= render PlayerNameComponent.new(player: row.player, viewer:, friends: @friends, supporters:) %>
+        <%= render PlayerNameComponent.new(player: row.player, viewer:, friends: @friends, supporters:, crests:) %>
         <% if mine %><span class="player-row__you"><%= t("pioneer_rankings.you") %></span><% end %>
       </span>
       <% if title %><span class="player-row__label"><%= profile_title_text(title) %></span><% end %>

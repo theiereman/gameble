@@ -1,8 +1,8 @@
 module Game
   module FeedEntries
-    Entry = Data.define(:entry, :player, :partner, :filler, :player_title, :partner_title, :price, :player_supporter, :partner_supporter) do
+    Entry = Data.define(:entry, :player, :partner, :filler, :player_title, :partner_title, :price, :player_supporter, :partner_supporter, :player_crest, :partner_crest) do
       def initialize(entry:, player:, filler:, partner: nil, player_title: nil, partner_title: nil, price: nil, player_supporter: false,
-        partner_supporter: false) = super
+        partner_supporter: false, player_crest: nil, partner_crest: nil) = super
     end
 
     LIMIT = 30
@@ -80,7 +80,7 @@ module Game
 
     def self.titled(items)
       titles = WornTitle.for_players(items.flat_map { [ it.player, it.partner ] }.compact.uniq)
-      supported(priced(items)).map { it.with(player_title: (titles[it.player.id] if it.player), partner_title: (titles[it.partner.id] if it.partner)) }
+      crested(supported(priced(items))).map { it.with(player_title: (titles[it.player.id] if it.player), partner_title: (titles[it.partner.id] if it.partner)) }
     end
     private_class_method :titled
 
@@ -88,6 +88,12 @@ module Game
       supporters = SupporterStatus.for_players(items.flat_map { [ it.player, it.partner ] })
       items.map { it.with(player_supporter: supporters.include?(it.player&.id), partner_supporter: supporters.include?(it.partner&.id)) }
     end
+
+    def self.crested(items)
+      crests = Squads::CrestsOf.for(items.flat_map { [ it.player, it.partner ] })
+      items.map { it.with(player_crest: crests[it.player&.id], partner_crest: crests[it.partner&.id]) }
+    end
+    private_class_method :crested
 
     def self.visible(scope, viewer, limit, filler:, bound: nil)
       found = []

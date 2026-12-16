@@ -9,6 +9,23 @@
   text-decoration: underline;
 }
 
+.player-name-crested {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  max-width: 100%;
+  vertical-align: bottom;
+}
+
+.player-name-crested > .player-name,
+.player-name-crested > .feed__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 @media (max-width: 719px) {
   .player-name--linked {
     display: inline-flex;

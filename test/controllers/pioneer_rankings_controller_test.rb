@@ -62,6 +62,21 @@ class PioneerRankingsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".pioneer-ranking__visitor a.button--primary"
   end
 
+  test "a squad member's row carries the small crest before the name, the crests asked in one query" do
+    _season, cards = published_cards(4)
+    lea = pioneer(1, "Lea")
+    max = pioneer(2, "Max")
+    discover(lea, cards[0, 2])
+    discover(max, cards[2, 2])
+    squad = Game::Squads::CreateSquad.new.call(player: lea, name: "Night Watch").value!
+    Game::Squads::JoinSquad.new.call(player: max, squad_token: squad.token).value!
+
+    assert_queries_match(/AS member_id/, count: 1) { get pioneer_ranking_path(locale: :en) }
+
+    assert_select "#pioneer-ranking-rows li.player-row", 2
+    assert_select "#pioneer-ranking-rows .player-name-crested svg.crest--size-16 + a.player-name--linked", 2
+  end
+
   test "a signed-in viewer off the podium sees their place tile, their own row raised and the pinned link to their place" do
     _season, cards = published_cards(10)
     discover(pioneer(1, "Lea"), cards[0, 4])

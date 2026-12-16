@@ -1,10 +1,11 @@
 class PlayerNameComponent < ViewComponent::Base
-  def initialize(player:, viewer:, linked: true, friends: nil, supporters: nil)
+  def initialize(player:, viewer:, linked: true, friends: nil, supporters: nil, crests: nil)
     @player = player
     @viewer = viewer
     @linked = linked
     @friends = friends
     @supporters = supporters
+    @crests = crests
   end
 
   def call
@@ -21,6 +22,17 @@ class PlayerNameComponent < ViewComponent::Base
 
   private
     def shown_name
+      crested(plain_name)
+    end
+
+    def crested(name_tag)
+      crest = @crests&.[](@player.id)
+      return name_tag unless crest
+
+      helpers.crested_name(name_tag, crest)
+    end
+
+    def plain_name
       if @linked && Game::ProfileAccess.visible?(@viewer, @player, friends: @friends)
         link_to(name, helpers.brother_path(token: @player.token), class: "player-name player-name--linked")
       else

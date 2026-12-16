@@ -35,6 +35,20 @@ class Game::SquadQueriesTest < ActiveSupport::TestCase
     assert_equal 4, Game::Squads::MembersOf.count(squad)
   end
 
+  test "the crests of a list of players are read in one query, none for a player outside a live squad" do
+    members = @world.public_members + [ @world.private_members.first, @world.former_leader, @world.private_profile ]
+
+    crests = assert_queries_count(1) { Game::Squads::CrestsOf.for(members) }
+
+    assert_equal members.first(5).map(&:id).sort, crests.keys.sort
+    assert_equal [ "Les Veilleurs" ], crests.values_at(*@world.public_members.map(&:id)).map(&:name).uniq
+    assert_equal "Cercle Secret", crests.fetch(@world.private_members.first.id).name
+    assert_equal @world.public_squad.token, crests.fetch(@world.public_members.first.id).token
+    assert_equal @world.public_squad.crest_icon, crests.fetch(@world.public_members.first.id).crest_icon
+    assert_empty Game::Squads::CrestsOf.for([])
+    assert_empty Game::Squads::CrestsOf.for([ nil ])
+  end
+
   test "the name shown is the squad's name" do
     assert_equal "Cercle Secret", Game::Squads::DisplayName.call(@world.private_squad)
   end

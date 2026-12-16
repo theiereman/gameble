@@ -8,4 +8,10 @@ module SquadsHelper
   def squad_name_minimum = Game::Squads::NameRules::LENGTH.min
 
   def squad_dialog_id(kind, token = nil) = [ "squad", kind, token ].compact.join("-")
+
+  def crested_name(name_tag, crest, size: 16)
+    tag.span(safe_join([ render(CrestComponent.new(squad: crest, size:)), name_tag ]), class: "player-name-crested")
+  end
+
+  def squad_crest_of(player) = Game::Squads::CrestsOf.for([ player ])[player.id]
 end
