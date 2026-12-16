@@ -11,9 +11,9 @@ class Accounts::DraftExceptionalCommunicationTest < ActiveSupport::TestCase
 
   setup { with_anthropic_key }
 
-  def draft(answer)
+  def draft(answer, event = EVENT)
     fake = FakeClaude.new(answer)
-    stub_singleton(Accounts::AnnouncementDrafter, :client, -> { fake }) { Accounts::DraftExceptionalCommunication.new.call(facts: FACTS, event: EVENT) }
+    stub_singleton(Accounts::AnnouncementDrafter, :client, -> { fake }) { Accounts::DraftExceptionalCommunication.new.call(facts: FACTS, event:) }
   end
 
   test "the drafter's texts are stored unpublished and generated, publishing the drafted event" do
@@ -66,7 +66,7 @@ class Accounts::DraftExceptionalCommunicationTest < ActiveSupport::TestCase
 
   test "past the day's limit the model is not asked and nothing is stored" do
     with_announcement_daily_limit("2")
-    2.times { draft(ANSWER).value! }
+    2.times { |number| draft(ANSWER, "season_published:#{number + 10}").value! }
 
     fake = FakeClaude.new(ANSWER)
     result = stub_singleton(Accounts::AnnouncementDrafter, :client, -> { fake }) { Accounts::DraftExceptionalCommunication.new.call(facts: FACTS, event: EVENT) }
@@ -80,10 +80,10 @@ class Accounts::DraftExceptionalCommunicationTest < ActiveSupport::TestCase
     with_announcement_daily_limit("1")
     travel_to(Time.utc(2026, 12, 16, 23, 30)) do
       draft(ANSWER).value!
-      assert_equal :announcement_limit_reached, draft(ANSWER).failure
+      assert_equal :announcement_limit_reached, draft(ANSWER, "season_published:3").failure
     end
 
-    travel_to(Time.utc(2026, 12, 17, 0, 5)) { assert draft(ANSWER).success? }
+    travel_to(Time.utc(2026, 12, 17, 0, 5)) { assert draft(ANSWER, "season_published:3").success? }
   end
 
   test "hand-written fallbacks and staff communications do not count against the limit" do
@@ -92,6 +92,24 @@ class Accounts::DraftExceptionalCommunicationTest < ActiveSupport::TestCase
     Accounts::DraftFallbackCommunication.new.call(staff: accounts_players(:administrator), event: "season_published:1").value!
 
     assert draft(ANSWER).success?
+  end
+
+  test "an event that already has a draft is not drafted again and the model is not asked" do
+    draft(ANSWER).value!
+    fake = FakeClaude.new(ANSWER)
+    result = stub_singleton(Accounts::AnnouncementDrafter, :client, -> { fake }) { Accounts::DraftExceptionalCommunication.new.call(facts: FACTS, event: EVENT) }
+
+    assert_equal :announcement_already_drafted, result.failure
+    assert_empty fake.requests
+    assert_equal 1, Accounts::ExceptionalCommunication.count
+  end
+
+  test "a draft that lands between the check and the insert is the same failure" do
+    stub_singleton(Accounts::ExceptionalCommunications, :drafted?, ->(_event) { false }) do
+      draft(ANSWER).value!
+      assert_equal :announcement_already_drafted, draft(ANSWER).failure
+    end
+    assert_equal 1, Accounts::ExceptionalCommunication.count
   end
 
   test "the switch stops generation" do

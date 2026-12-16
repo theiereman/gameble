@@ -10,7 +10,8 @@ module Accounts
 
       Integer(setting.strip, 10).clamp(0, nil)
     rescue ArgumentError
-      DEFAULT_DAILY_LIMIT
+      Rails.logger.warn("ANTHROPIC_ANNOUNCEMENT_DAILY_LIMIT #{setting.inspect} is not a whole number: announcement generation is off")
+      0
     end
 
     def self.refusal(now = Time.current)

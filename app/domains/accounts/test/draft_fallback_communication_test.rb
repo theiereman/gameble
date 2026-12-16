@@ -1,6 +1,9 @@
 require "test_helper"
+require "support/singleton_stub"
 
 class Accounts::DraftFallbackCommunicationTest < ActiveSupport::TestCase
+  include SingletonStub
+
   EVENT = "season_published:3".freeze
 
   def draft_fallback(event = EVENT)
@@ -35,5 +38,17 @@ class Accounts::DraftFallbackCommunicationTest < ActiveSupport::TestCase
   test "an unregistered event is refused" do
     assert_equal :unknown_announcement_event, draft_fallback("market_opened:3").failure
     assert_equal :unknown_announcement_event, draft_fallback("").failure
+  end
+
+  test "a draft that lands between the check and the insert is the same failure" do
+    staff = accounts_players(:administrator)
+    Accounts::DraftFallbackCommunication.new.call(staff:, event: "season_published:1").value!
+
+    result = stub_singleton(Accounts::ExceptionalCommunications, :drafted?, ->(_event) { false }) do
+      Accounts::DraftFallbackCommunication.new.call(staff:, event: "season_published:1")
+    end
+
+    assert_equal :announcement_already_drafted, result.failure
+    assert_equal 1, Accounts::ExceptionalCommunication.count
   end
 end

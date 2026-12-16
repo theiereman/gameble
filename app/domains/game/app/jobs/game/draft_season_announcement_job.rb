@@ -1,5 +1,7 @@
 module Game
   class DraftSeasonAnnouncementJob < ActiveJob::Base
+    QUIET_FAILURES = [ *Accounts::AnnouncementSpendGuard::REFUSALS, :announcement_already_drafted ].freeze
+
     queue_as :default
 
     def perform(season_id)
@@ -9,13 +11,13 @@ module Game
       event = Accounts::AnnouncementEvents.event("season_published", season.number)
 
       result = Accounts::DraftExceptionalCommunication.new.call(facts:, event:)
-      Rails.logger.info("No announcement drafted for #{event}: #{result.failure}") if stopped_by_guard?(result)
+      Rails.logger.info("No announcement drafted for #{event}: #{result.failure}") if stopped_quietly?(result)
     end
 
     private
 
-    def stopped_by_guard?(result)
-      result.failure? && Accounts::AnnouncementSpendGuard::REFUSALS.include?(result.failure)
+    def stopped_quietly?(result)
+      result.failure? && QUIET_FAILURES.include?(result.failure)
     end
   end
 end

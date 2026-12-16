@@ -20,7 +20,6 @@ module Accounts
       ExceptionalCommunication.find_by(token: token.to_s)
     end
 
-    # The most recently activated of those showing at this time; a tie goes to the latest created.
     def self.active_at(time)
       ExceptionalCommunication.published.to_a
         .filter_map { |communication| (activation = communication.activation_at(time)) && [ activation, communication ] }
