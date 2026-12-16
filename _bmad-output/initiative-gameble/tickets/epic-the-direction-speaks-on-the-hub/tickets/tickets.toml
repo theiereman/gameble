@@ -46,3 +46,16 @@ covers = ["R5"]
 after = [1]
 hitl = false
 risk = "low"
+
+[[entry]]
+id = 5
+type = "story"
+title = "The Direction's message is an old CRT screen above the hub menu that types itself on arrival"
+description = "Moves the message from the hub's right column to the first block of the left column, above the menu, as a non-interactive hologram styled as an old CRT screen (scan lines, faint RGB mask, vignette, phosphor glow, a broad interference bar rolling every 7 seconds), headed by a pixel envelope, the word Direction and the time the message's window began in the player's local time, with no title and no kind label. The message types itself only when it is new to the player in its window; when already read it shows at once. When the UTC window changes while the hub is open, a timer with a random delay of up to 30 seconds refreshes the area so the text breaks up and the next message types in. Returning to the tab after a long absence briefly thickens the interference, with no retyping. Everything stops under reduced motion, and the panel keeps its size so the menu never jumps. The exceptional communication keeps the same screen in a gold frame."
+verify = "System tests measure the area above the menu on a desktop and a phone width and that the menu does not move when the text types or the window changes; a controller test shows a new message is rendered for typing and an already read one is rendered whole; the fixture is regenerated; reduced motion shows the final state."
+covers = []
+after = [4]
+hitl = false
+risk = "medium"
+plan_checkpoint = true
+notes = ["The mockup is _bmad-output/initiative-gameble/ux-gameble/mockups/direction-silhouette.html (final design: section 1, the moments in section 0). Decided by the author on 2026-12-16: B (typewriter) kept, the permanent scramble and the rare glitch dropped, effect 2 (rolling bar) pushed to an old CRT look, one signal quality for all messages, the time shown in the player's local time. Script must follow AGENTS.md: the server renders the HTML, the controller only sets classes and clones nothing built in script; the typing may reveal server-rendered text by clipping or by class, not by building markup."]

@@ -34,3 +34,14 @@ after = [2]
 hitl = false
 risk = "low"
 notes = ["The build writes the fallback texts in the Brotherhood voice; the author reviews them afterwards."]
+
+[[entry]]
+id = 4
+type = "story"
+title = "Staff can dismiss a generated draft"
+description = "A staff-only action sets a generated draft aside so it stops counting on the dashboard tile and no longer appears among drafts to read, and a withdrawn generated communication does not return to the drafts to read."
+verify = "A test dismisses a draft and shows the tile count drops and the list no longer shows it; a withdrawn generated communication is not counted as awaiting; dismissal goes through an operation that publishes one event and is refused to non-staff."
+covers = []
+after = [3]
+hitl = false
+risk = "low"
