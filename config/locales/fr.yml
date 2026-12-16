@@ -5025,7 +5025,7 @@ fr:
       image_alt: "Jaquette pixelisée, netteté %{step} sur %{count}"
       kicker: "Daily Pixel · %{date}"
       loading: "Chargement du puzzle"
-      capsule_consolation: "Cinq erreurs, mais la Confrérie ne laisse aucun membre repartir les mains vides. Capsule de consolation, aux chances habituelles."
+      capsule_consolation: "Cinq erreurs, mais la Confrérie ne laisse aucun membre repartir les mains vides."
       now: "Il est %{time} · netteté %{step}/%{count}"
       odds:
         common: "Commune"

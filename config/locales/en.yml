@@ -1962,7 +1962,7 @@ en:
       image_alt: Pixelated cover, sharpness %{step} of %{count}
       kicker: Daily Pixel · %{date}
       loading: Loading the puzzle
-      capsule_consolation: "Five wrong answers, but the Brotherhood lets no member leave empty-handed. Consolation capsule, at the usual odds."
+      capsule_consolation: "Five wrong answers, but the Brotherhood lets no member leave empty-handed."
       now: It is %{time} · sharpness %{step}/%{count}
       odds:
         common: Common

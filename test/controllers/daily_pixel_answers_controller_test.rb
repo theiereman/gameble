@@ -159,7 +159,7 @@ class DailyPixelAnswersControllerTest < ActionDispatch::IntegrationTest
     assert_select ".daily-pixel__result", "Missed · ✕/5"
     assert_select ".daily-pixel__count", "Missed · ✕/5"
     assert_select ".daily-pixel__title", @card.title
-    assert_select "#daily-pixel-capsule .daily-pixel__capsule-odds", /Consolation capsule, at the usual odds/
+    assert_select "#daily-pixel-capsule .daily-pixel__capsule-odds", /the Brotherhood lets no member leave empty-handed/
     assert_select "#daily-pixel-capsule form[action=?]", daily_pixel_capsule_path(locale: :en)
   end
 
@@ -244,7 +244,7 @@ class DailyPixelAnswersControllerTest < ActionDispatch::IntegrationTest
 
     assert_select "li.daily-pixel__attempt", 0
     assert_select ".daily-pixel__result", "Raté · ✕/5"
-    assert_select "#daily-pixel-capsule .daily-pixel__capsule-odds", /Capsule de consolation, aux chances habituelles/
+    assert_select "#daily-pixel-capsule .daily-pixel__capsule-odds", /la Confrérie ne laisse aucun membre repartir les mains vides/
     assert_select "img.daily-pixel__cover[src=?]", @card.image_url
     assert_select "input#daily-pixel-field", 0
   end
