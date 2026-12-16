@@ -11,17 +11,17 @@ module Game
     VeryRareCard = Data.define(:title, :tier)
 
     Facts = Data.define(:capsules_this_week, :capsules_last_week, :index, :rank, :ranked_count, :unlucky_weeks_in_a_row,
-      :daily_bonus_streak, :broken_streak, :days_since_last_seen, :account_age_days, :very_rare_card)
+      :daily_bonus_streak, :broken_streak, :broken_streak_ended_days_ago, :days_since_last_seen, :account_age_days, :very_rare_card)
 
     def self.call(player, locale:, now: Time.current)
       return unless player && listed?(player)
 
       now = now.utc
       standing = FortuneStanding.call(player, period: :week, now:)
-      streak, broken_streak = streak_of(player, now)
+      streak, broken_streak, broken_streak_ended_days_ago = streak_of(player, now)
       Facts.new(capsules_this_week: capsules(player, now), capsules_last_week: capsules(player, now - 1.week),
         index: (standing.index if standing.opened?), rank: standing.rank, ranked_count: (standing.ranked_count if standing.opened?),
-        unlucky_weeks_in_a_row: unlucky_weeks(player, now), daily_bonus_streak: streak, broken_streak:,
+        unlucky_weeks_in_a_row: unlucky_weeks(player, now), daily_bonus_streak: streak, broken_streak:, broken_streak_ended_days_ago:,
         days_since_last_seen: days_since(player.last_seen_at, now),
         account_age_days: days_since(player.created_at, now), very_rare_card: very_rare_card(player, now, locale))
     end
@@ -48,12 +48,12 @@ module Game
       today = DailyBonusClaim.day_of(now)
       runs = runs_of(DailyBonusClaim.where(player_id: player.id, day: ..today).order(day: :desc).pluck(:day))
       latest = runs.first
-      return [ 0, nil ] unless latest
+      return [ 0, nil, nil ] unless latest
 
-      return [ latest.size, nil ] if latest.first >= today - 1
+      return [ latest.size, nil, nil ] if latest.first >= today - 1
 
       broken = latest.size >= LONG_STREAK && latest.first >= today - 2 - BROKEN_STREAK_REMEMBERED_DAYS
-      [ 0, (latest.size if broken) ]
+      [ 0, (latest.size if broken), (today - latest.first if broken) ]
     end
 
     def self.runs_of(days_descending)
