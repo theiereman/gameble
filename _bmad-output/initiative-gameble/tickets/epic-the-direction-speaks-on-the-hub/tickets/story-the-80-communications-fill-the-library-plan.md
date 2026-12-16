@@ -27,7 +27,7 @@ deferred: []
 
 - `config/locales/{en,fr}.yml` -- 80 keys under `communications.daily`, sorted as i18n-tasks normalizes.
 - `app/domains/accounts/test/communication_library_test.rb` -- 80 keys, both languages, same keys, none empty, three simulated cycles.
-- `_bmad-output/initiative-gameble/epic-the-direction-speaks-on-the-hub/library-additions.md` -- deleted; its French copy now lives in `fr.yml`.
+- `_bmad-output/initiative-gameble/tickets/epic-the-direction-speaks-on-the-hub/library-additions.md` -- deleted; its French copy now lives in `fr.yml`.
 
 ## Tasks & Acceptance
 
