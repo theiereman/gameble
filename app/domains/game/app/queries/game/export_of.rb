@@ -44,6 +44,8 @@ module Game
       def card_season_ids = cards.values + stakes.map(&:card_season_id)
     end
 
+    MessageRow = Data.define(:trade_token, :body, :sent_at)
+
     SquadWarRow = Data.define(:starts_at, :ends_at, :squad_name, :left_at, :outcome, :capsule_token)
 
     DailyPixelPlayRow = Data.define(:puzzle_date, :attempts, :found_at, :finished_at, :capsule_granted)
@@ -51,7 +53,7 @@ module Game
     Markers = Data.define(:profiles_viewed, :profile_visits, :goals_completed, :source_code_opened_at, :support_opened_at, :code_contribution_at, :discord_member_at, :supporter_at)
 
     Result = Data.define(:friend_code, :held_cards, :showcase, :packs, :daily_bonus_days, :goal_reward_weeks, :contributions,
-      :set_tiers, :discoveries, :feed_entries, :reactions, :unlocks, :card_backs, :menu_theme, :friend_count, :invitations, :squad, :squad_invitations, :trades, :custom_sets, :steam_library, :goals, :markers, :decks, :duels, :ongoing_duels, :market, :bought_slots, :services, :daily_pixel_plays, :squad_wars) do
+      :set_tiers, :discoveries, :feed_entries, :reactions, :unlocks, :card_backs, :menu_theme, :friend_count, :invitations, :squad, :squad_invitations, :trades, :custom_sets, :steam_library, :goals, :markers, :decks, :duels, :ongoing_duels, :market, :bought_slots, :services, :daily_pixel_plays, :squad_wars, :messages) do
       def card_season_ids
         (held_cards.map(&:card_season_id) + showcase.map(&:card_season_id) + packs.flat_map(&:card_season_ids) + discoveries.map(&:card_season_id) +
           feed_entries.filter_map(&:card_season_id) + trades.flat_map { |trade| trade.offered.map(&:card_season_id) } + decks.flat_map(&:card_season_ids) + duels.flat_map(&:card_season_ids) + ongoing_duels.flat_map(&:card_season_ids) +
@@ -95,7 +97,8 @@ module Game
         bought_slots: bought_slots(player),
         services: ServiceExportOf.call(player),
         daily_pixel_plays: daily_pixel_plays(player),
-        squad_wars: squad_wars(player)
+        squad_wars: squad_wars(player),
+        messages: messages(player)
       )
     end
 
@@ -103,6 +106,12 @@ module Game
       PixelPlay.where(player_id: player.id).where.not(finished_at: nil).joins(:puzzle).order("game_daily_pixels.puzzle_date")
         .pluck("game_daily_pixels.puzzle_date", Arel.sql("cardinality(game_daily_pixel_plays.card_season_ids)"), :found_at, :finished_at, :capsule_odds)
         .map { |date, attempts, found_at, finished_at, odds| DailyPixelPlayRow.new(puzzle_date: date, attempts:, found_at:, finished_at:, capsule_granted: odds.present?) }
+    end
+
+    def self.messages(player)
+      rows = Message.where(author_id: player.id).joins(:conversation).order(:id).pluck("game_conversations.trade_id", :body, :created_at)
+      tokens = Trade.where(id: rows.map(&:first)).pluck(:id, :token).to_h
+      rows.map { |trade_id, body, sent_at| MessageRow.new(trade_token: tokens[trade_id], body:, sent_at:) }
     end
 
     def self.squad_wars(player)
@@ -319,6 +328,6 @@ module Game
         opponent_automatic: round[:"#{theirs}_automatic"])
     end
 
-    private_class_method :duel_row, :duel_round, :markers, :held_cards, :bought_slots, :showcase, :packs, :set_tiers, :card_backs, :feed_entries, :reactions, :squad, :squad_wars, :squad_invitations, :set_refs, :trades, :custom_sets, :steam_library, :goals, :decks, :duels, :ongoing_duels, :ongoing_duel, :snapshot_ids, :stakes, :duel_shot, :duel_turns, :placements_of
+    private_class_method :duel_row, :duel_round, :markers, :held_cards, :bought_slots, :showcase, :packs, :set_tiers, :card_backs, :feed_entries, :reactions, :squad, :squad_wars, :messages, :squad_invitations, :set_refs, :trades, :custom_sets, :steam_library, :goals, :decks, :duels, :ongoing_duels, :ongoing_duel, :snapshot_ids, :stakes, :duel_shot, :duel_turns, :placements_of
   end
 end

@@ -19,6 +19,8 @@ module Game
         SquadInvitation.where(inviter_id: player.id).or(SquadInvitation.where(invitee_id: player.id)).delete_all
         SquadExclusion.where(player_id: player.id).delete_all
         SquadNotice.where(player_id: player.id).delete_all
+        ConversationRead.where(player_id: player.id).delete_all
+        Message.where(author_id: player.id).delete_all
         DuelNotice.where(player_id: player.id).delete_all
         DuelSeum.where(player_id: player.id).or(DuelSeum.where(opponent_id: player.id)).delete_all
         FeedReaction.where(player_id: player.id).delete_all

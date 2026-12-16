@@ -50,6 +50,7 @@ class PlayerExport
       squadWars: game.squad_wars.map do
         { startsAt: time(it.starts_at), endsAt: time(it.ends_at), squad: it.squad_name, leftAt: time(it.left_at), outcome: it.outcome, capsule: it.capsule_token }.compact
       end,
+      messages: game.messages.map { { trade: it.trade_token, body: it.body, sentAt: time(it.sent_at) } },
       squadInvitations: game.squad_invitations.map do
         { direction: it.direction, squad: it.squad_name, status: it.status, sentAt: time(it.sent_at), expiresAt: time(it.expires_at) }
       end,

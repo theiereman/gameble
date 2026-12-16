@@ -59,6 +59,8 @@ class AccountsControllerTest < ActionDispatch::IntegrationTest
     "game_squad_members" => { fr: [ "votre escouade" ], en: [ "your squad" ] },
     "game_squad_exclusions" => { fr: [ "votre escouade" ], en: [ "your squad" ] },
     "game_squad_notices" => { fr: [ "votre escouade" ], en: [ "your squad" ] },
+    "game_messages" => { fr: [ "vos messages d'échange" ], en: [ "your trade messages" ] },
+    "game_conversation_reads" => { fr: [ "vos messages d'échange" ], en: [ "your trade messages" ] },
     "game_squad_invitations" => { fr: [ "vos invitations" ], en: [ "your invitations" ] },
     "game_invitations" => { fr: [ "vos invitations" ], en: [ "your invitations" ] },
     "game_referrals" => { fr: [ "vos parrainages" ], en: [ "your referrals" ] },
