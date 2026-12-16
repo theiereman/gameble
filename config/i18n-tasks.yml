@@ -25,6 +25,9 @@ ignore_unused:
   - "wars.counters.*.*"
   - "wars.front_spoken*"
   - "wars.show.{caption,tiebreak}.*"
+  # A war result is read by the squad that won or lost and by what decided it.
+  - "wars.decided.*"
+  - "squads.record.{won,lost}"
   # The booster canisters' label, looked up by the kind of a capsule.
   - "booster.canister_kind.*"
   - "back_office.duels.show.column_tips.*"

@@ -3,12 +3,16 @@ require_relative "../support/counting_rate_limit"
 require_relative "../support/steam_sign_in"
 require_relative "../support/squad_fixtures"
 require_relative "../../app/domains/game/test/support/friendships"
+require_relative "../../app/domains/game/test/support/squad_wars"
+require_relative "../../app/domains/game/test/support/game_packs"
 
 class SquadsControllerTest < ActionDispatch::IntegrationTest
   include CountingRateLimit
   include SteamSignIn
   include SquadFixtures
   include Friendships
+  include SquadWars
+  include GamePacks
 
   setup do
     @world = build_squad_world
@@ -216,6 +220,28 @@ class SquadsControllerTest < ActionDispatch::IntegrationTest
 
     assert_select "nav.tabs a.tabs__tab--current", "Palmarès"
     assert_select ".tabs__panel", /Aucune guerre pour l'instant\./
+  end
+
+  test "the record tab lists a settled war with the result, the fronts, the tiebreak and the week, and the head counts the win" do
+    build_war(starts_at: Time.utc(2026, 12, 7))
+    finish_war_duel(@ours.first, @theirs.first, at: @monday + 1.day)
+    open_capsules!(@theirs.first, 2, on: @monday + 2.days)
+    Game::Squads::SettleWar.new.call(war: @war, now: @monday + 8.days).value!
+    sign_in(@free)
+
+    get squad_record_path(locale: :fr, token: @their_side.squad.token)
+
+    assert_select ".squad__war", 1
+    assert_select ".squad__war-name", "Escouade 0"
+    assert_select ".squad__war-result--won", "Victoire"
+    assert_select ".squad__war-fronts", "1 – 1"
+    assert_select ".squad__war-week", text: "Départagé aux capsules"
+    assert_select ".squad__war-week", text: "semaine du 7 décembre"
+    assert_select ".visually-hidden", "Victoire contre Escouade 0, 1 front à 1, départagée aux capsules, semaine du 7 décembre"
+    assert_select ".squad__facts", /1 victoire/
+    get squad_record_path(locale: :fr, token: @our_side.squad.token)
+    assert_select ".squad__war-result", "Défaite"
+    assert_select ".squad__facts", /0 victoire/
   end
 
   test "only members open the settings" do

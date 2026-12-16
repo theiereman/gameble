@@ -1,7 +1,8 @@
 module Game
   module Squads
-    # Hourly and idempotent: the first run of a week from its Monday pairs the squads, a later run only catches up what
-    # failed, and a week past its window or before the first war Monday is never paired.
+    # Hourly and idempotent: it first settles every war whose end and grace have passed; the first run of a week from its
+    # Monday then pairs the squads, a later run only catches up what failed, and a week past its window or before the first
+    # war Monday is never paired.
     class WeeklyWarsJob < ActiveJob::Base
       LOCK_NAMESPACE = 0x57415253
 
@@ -9,12 +10,22 @@ module Game
 
       def perform(now: Time.current, first_war_monday: FIRST_WAR_MONDAY)
         starts_at = Squads.week_start(now)
-        return if starts_at < first_war_monday || now >= starts_at + PAIRING_WINDOW
 
-        holding_week_lock(starts_at) { pair(starts_at) }
+        holding_week_lock(starts_at) do
+          settle(now)
+          pair(starts_at) unless starts_at < first_war_monday || now >= starts_at + PAIRING_WINDOW
+        end
       end
 
       private
+
+      def settle(now)
+        SquadWar.running.where(ends_at: ..(now - SETTLEMENT_GRACE)).order(:id).each do |war|
+          SettleWar.new.call(war:, now:).value!
+        rescue StandardError => error
+          Rails.error.report(error, context: { war_token: war.token })
+        end
+      end
 
       def pair(starts_at)
         StartRound.new.call(starts_at:).value!.each do |squad_a, squad_b|

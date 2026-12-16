@@ -176,6 +176,21 @@ class BellHelperTest < ActionView::TestCase
     end
   end
 
+  test "a war result line leads to the record and says who won, by what score and what decided it, with the capsule for a winner" do
+    result = Game::BellItems::WarResult.new(won: true, ours: 2, theirs: 1, decided_by: "fronts", capsule: true)
+    won = Game::BellItems::SquadLine.new(kind: :war_result, token: "w" * 24, squad_token: "s" * 24, squad_name: "Cellule Bêta-Test", inviter: nil, noticed_at: Time.utc(2026, 12, 21), result:)
+    tied = won.with(result: result.with(won: false, ours: 1, theirs: 1, decided_by: "capsules", capsule: false))
+
+    assert_equal squad_record_path(token: "s" * 24), bell_squad_line(won).href
+    assert_equal "War won against Cellule Bêta-Test, 2 fronts to 1. A war capsule joins your reserve.", bell_squad_line(won).sentence
+    assert_equal "War lost against Cellule Bêta-Test, 1 front to 1, decided by capsules.", bell_squad_line(tied).sentence
+    I18n.with_locale(:fr) do
+      assert_equal "Guerre gagnée contre Cellule Bêta-Test, 2 fronts à 1. Une capsule de guerre rejoint votre réserve.", bell_squad_line(won).sentence
+      assert_equal "Guerre perdue contre Cellule Bêta-Test, 1 front à 1, départagée aux capsules.", bell_squad_line(tied).sentence
+      assert_equal "Guerre perdue contre Cellule Bêta-Test, 0 front à 3.", bell_squad_line(tied.with(result: tied.result.with(ours: 0, theirs: 3, decided_by: "fronts"))).sentence
+    end
+  end
+
   TOKEN = "a" * 24
 
   def duel_line(kind:, outcome: nil, score: 0, other_score: 0)

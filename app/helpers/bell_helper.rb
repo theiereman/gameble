@@ -108,9 +108,25 @@ module BellHelper
   end
 
   def bell_squad_line(line)
+    return bell_war_result_line(line) if line.kind == :war_result
+
     path = squad_path(token: line.squad_token)
     sentence = t("shell.bell.squad_#{line.kind}", squad: line.squad_name, name: (friend_name(line.inviter) if line.inviter))
     BellLine.new(key: "squad-#{line.kind.to_s.dasherize}:#{line.token}:#{line.noticed_at.utc.iso8601(6)}", path:, href: path, sentence:, action: t("shell.bell.see"))
+  end
+
+  def bell_war_result_line(line)
+    result = line.result
+    path = squad_record_path(token: line.squad_token)
+    outcome = result.won ? "won" : "lost"
+    fronts = t("wars.fronts_to", count: result.ours, theirs: result.theirs)
+    sentence = if result.decided_by == "fronts"
+      t("shell.bell.squad_war_#{outcome}", squad: line.squad_name, fronts:)
+    else
+      t("shell.bell.squad_war_#{outcome}_tiebreak", squad: line.squad_name, fronts:, tiebreak: t("wars.decided.#{result.decided_by}"))
+    end
+    sentence = "#{sentence} #{t("shell.bell.squad_war_capsule")}" if result.capsule
+    BellLine.new(key: "squad-war-result:#{line.token}:#{line.noticed_at.utc.iso8601(6)}", path:, href: path, sentence:, action: t("shell.bell.see"))
   end
 
   def bell_promotion_sentence(promotion)

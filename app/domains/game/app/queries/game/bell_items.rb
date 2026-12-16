@@ -11,7 +11,10 @@ module Game
     DuelLine = Data.define(:token, :opponent, :kind, :outcome, :score, :other_score, :ended_at, :noticed_at)
     PromotionLine = Data.define(:service, :grade, :player_token)
     SeatLossLine = Data.define(:season_number, :player_token)
-    SquadLine = Data.define(:kind, :token, :squad_token, :squad_name, :inviter, :noticed_at)
+    WarResult = Data.define(:won, :ours, :theirs, :decided_by, :capsule)
+    SquadLine = Data.define(:kind, :token, :squad_token, :squad_name, :inviter, :noticed_at, :result) do
+      def initialize(result: nil, **rest) = super
+    end
     Result = Data.define(:trades, :updates, :invitations, :reactions, :market, :orders, :wanted, :promotions, :seat_losses, :daily, :goal, :duels, :squads)
     FINISHED_FOR = 7.days
     NOTICE_JOIN = "LEFT JOIN game_duel_notices ON game_duel_notices.duel_id = game_duel_seats.duel_id AND game_duel_notices.player_id = game_duel_seats.player_id"

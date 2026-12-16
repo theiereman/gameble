@@ -3,6 +3,23 @@ module SquadsHelper
 
   def squad_wins(squad) = t("squads.wins", count: Game::Squads::WarWins.of(squad))
 
+  def squad_week_label(time)
+    day = time.to_date
+    l(day, format: day.day == 1 ? :day_month_first : :day_month)
+  end
+
+  def squad_war_tiebreak(row) = (t("wars.show.tiebreak.#{row.tiebreak}") if row.tiebreak)
+
+  def squad_war_spoken(row)
+    opponent = squad_name(row.opponent)
+    fronts = t("wars.fronts_to", count: row.ours, theirs: row.theirs)
+    result = t(row.won? ? "squads.record.won" : "squads.record.lost")
+    week = squad_week_label(row.starts_at)
+    return t("squads.record.spoken", result:, squad: opponent, fronts:, week:) unless row.tiebreak
+
+    t("squads.record.spoken_tiebreak", result:, squad: opponent, fronts:, week:, tiebreak: t("wars.decided.#{row.tiebreak}"))
+  end
+
   def squad_name_limit = Game::Squads::NameRules::LENGTH.max
 
   def squad_name_minimum = Game::Squads::NameRules::LENGTH.min

@@ -2779,6 +2779,7 @@ en:
       friend_removed: That player is no longer in the game.
       friend_unreachable: This friend cannot receive a challenge right now.
       war_challenge_pending: You already have a challenge waiting for this opponent in the war.
+      war_not_ended: This war has not ended yet.
       already_in_duel: You already have a duel or a challenge waiting.
       challenge_over: This challenge is over.
       stake_unavailable: This stake is not available right now.
@@ -6186,7 +6187,12 @@ en:
       squad_removed: "You are no longer in %{squad}."
       squad_name_hidden: "Your squad's name is hidden pending review."
       squad_name_refused: "Your squad's name was refused: choose another."
+      squad_war_capsule: A war capsule joins your reserve.
+      squad_war_lost: "War lost against %{squad}, %{fronts}."
+      squad_war_lost_tiebreak: "War lost against %{squad}, %{fronts}, %{tiebreak}."
       squad_war_started: "The Brotherhood has paired your squad with %{squad} for the week."
+      squad_war_won: "War won against %{squad}, %{fronts}."
+      squad_war_won_tiebreak: "War won against %{squad}, %{fronts}, %{tiebreak}."
       label:
         zero: What is new, all seen
         one: What is new, %{count} unseen
@@ -6405,6 +6411,11 @@ en:
       too_short: At least 3 characters.
     record:
       empty: No war played yet.
+      lost: Loss
+      spoken: "%{result} against %{squad}, %{fronts}, week of %{week}"
+      spoken_tiebreak: "%{result} against %{squad}, %{fronts}, %{tiebreak}, week of %{week}"
+      week: "week of %{date}"
+      won: Win
     settings:
       leader: Squad leader
       hand_over: Hand over the role
@@ -6778,10 +6789,17 @@ en:
       sent: Challenge sent
     front_spoken: "%{front}: your squad %{ours}, %{opponent} %{theirs}"
     front_spoken_state: "%{front}, %{state}: your squad %{ours}, %{opponent} %{theirs}"
+    decided:
+      age: decided by the older squad
+      capsules: decided by capsules
+      fees: decided by market fees
     fronts:
       capsules: CAPSULES
       duels: DUELS
       fees: MARKET
+    fronts_to:
+      one: "%{count} front to %{theirs}"
+      other: "%{count} fronts to %{theirs}"
     late_joiner: "You joined after this war began: you play next Monday's war."
     panel:
       against: against
@@ -6816,6 +6834,7 @@ en:
       see_squad: See the squad
       theirs: OPPONENTS
       tiebreak:
+        age: Decided by the older squad
         capsules: Decided by capsules
         fees: Decided by market fees
       won_spoken: "Fronts won: %{ours} %{ours_count}, %{theirs} %{theirs_count}"

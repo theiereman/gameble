@@ -35,6 +35,7 @@ class SquadsController < ApplicationController
 
   def record
     authorize :squad, :show?
+    @wars = Game::Squads::WarRecord.for(@squad)
   end
 
   def settings

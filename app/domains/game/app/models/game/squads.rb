@@ -11,6 +11,7 @@ module Game
     HIDDEN_NAME_REVIEWS = %w[flagged confirmed].freeze
     VISIBILITIES = %w[public private].freeze
     PAIRING_WINDOW = 24.hours
+    SETTLEMENT_GRACE = 5.minutes
     FIRST_WAR_MONDAY = Time.utc(2099, 1, 5)
     ACTIVE_MEMBERS_NEEDED = 2
 
