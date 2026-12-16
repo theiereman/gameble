@@ -13,7 +13,7 @@ module Game
         trade = lock_trade(trade)
         step proposal_open(trade, player)
         friend = Accounts::PlayerDirectory.call.find(trade.proposer_id)
-        step befriended(player, friend)
+        step eligible_opponent(player, friend)
         request = side_of(trade, "request")
         offer = side_of(trade, "offer")
         step(request.empty? || offer.empty? ? Failure(:open_request) : Success())

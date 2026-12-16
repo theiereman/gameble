@@ -2773,6 +2773,7 @@ en:
       friend_busy: This friend is already in a duel or has a challenge waiting.
       friend_removed: That player is no longer in the game.
       friend_unreachable: This friend cannot receive a challenge right now.
+      war_challenge_pending: You already have a challenge waiting for this opponent in the war.
       already_in_duel: You already have a duel or a challenge waiting.
       challenge_over: This challenge is over.
       stake_unavailable: This stake is not available right now.

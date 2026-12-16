@@ -11,12 +11,12 @@ module Game
       DuelClock.new(duel, seats.values).due?(Time.current) ? Failure(:challenge_over) : Success()
     end
 
-    def befriended(player, other)
+    def eligible_opponent(player, other, at: Time.current)
       current = Accounts::Player.where(id: [ player.id, other&.id ].compact).index_by(&:id)
       fresh_other = current[other&.id]
       return Failure(:not_a_friend) unless fresh_other
       return Failure(:friend_removed) if fresh_other.removed?
-      return Failure(:not_a_friend) unless Connections.connected?(player, fresh_other)
+      return Failure(:not_a_friend) unless DuelEligibility.allowed?(player, fresh_other, at:)
 
       if !ProfileAccess.open_to_friends?(current[player.id]) then Failure(:own_duels_closed)
       elsif !ProfileAccess.open_to_friends?(fresh_other) then Failure(:friend_duels_closed)
