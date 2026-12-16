@@ -677,7 +677,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     assert_operator personal, :>, base
 
     Game::PersonalTemplates.library(:new_player, :direction, locale: :fr).each_key.with_index do |mechanism, index|
-      Game::RecordPersonalMessageSeen.new.call(player: @player, situation: :new_player, register: :direction, mechanism:, now: (index + 1).hours.ago).value!
+      Game::RecordPersonalMessageSeen.new.call(player: @player, situation: :new_player, register: :direction, mechanism:, now: Time.current.beginning_of_day - (index % 6 + 1).days).value!
     end
     assert_equal personal, hub_query_count(:fr)
   end

@@ -17,7 +17,11 @@ class PersonalMessageSeensControllerTest < ActionDispatch::IntegrationTest
     post personal_message_seen_path(locale: :en, situation:, register:, mechanism:, window:), as: :json
   end
 
-  def views(*columns) = Game::PersonalMessageView.where(player_id: @hugo.id).pluck(*(columns.presence || %i[situation register mechanism]))
+  def history = Game::PersonalMessageHistory.call(@hugo, from: Time.utc(2000), before: Time.utc(2100))
+
+  def seen_mechanisms = history.keys.map { [ it.situation.to_s, it.register.to_s, it.mechanism ] }
+
+  def seen_times = history.values
 
   test "the message is remembered for the player: 204, no body" do
     sign_in(@hugo)
@@ -26,7 +30,7 @@ class PersonalMessageSeensControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :no_content
     assert_empty response.body
-    assert_equal [ [ "new_player", "direction", @mechanism ] ], views
+    assert_equal [ [ "new_player", "direction", @mechanism ] ], seen_mechanisms
   end
 
   test "a late beacon is recorded inside the day it names" do
@@ -36,13 +40,13 @@ class PersonalMessageSeensControllerTest < ActionDispatch::IntegrationTest
     travel_to(shown + 1.day + 1.minute) { mark(window: shown.to_i) }
 
     assert_response :no_content
-    assert_equal [ shown + 1.day - 1.second ], views(:seen_at)
+    assert_equal [ shown + 1.day - 1.second ], seen_times
   end
 
   test "a window that is not a day start, or that lies in the future, is refused with nothing written" do
     sign_in(@hugo)
 
-    assert_no_difference -> { views.size } do
+    assert_no_difference -> { history.size } do
       [ Time.current.beginning_of_day.utc.to_i + 3600, (Time.current.beginning_of_day.utc + 1.day).to_i, "abc" ].each do |window|
         mark(window:)
         assert_response :unprocessable_content
@@ -55,13 +59,13 @@ class PersonalMessageSeensControllerTest < ActionDispatch::IntegrationTest
 
     2.times { mark and assert_response :no_content }
 
-    assert_equal 1, views.size
+    assert_equal [ [ "new_player", "direction", @mechanism ] ], seen_mechanisms
   end
 
   test "a message the library does not hold is refused and nothing is written" do
     sign_in(@hugo)
 
-    assert_no_difference -> { Game::PersonalMessageView.count } do
+    assert_no_difference -> { history.size } do
       mark(mechanism: "invented")
       assert_response :unprocessable_content
       mark(situation: "nobody")
@@ -83,14 +87,14 @@ class PersonalMessageSeensControllerTest < ActionDispatch::IntegrationTest
     sign_in(@hugo)
 
     assert_raises(ActionController::UrlGenerationError) { mark(mechanism: "../x") }
-    assert_no_difference -> { Game::PersonalMessageView.count } do
+    assert_no_difference -> { history.size } do
       post "/en/personal-message/new_player/direction/Bad-Name/seen", as: :json
     end
     assert_response :not_found
   end
 
   test "a visitor writes nothing" do
-    assert_no_difference -> { Game::PersonalMessageView.count } do
+    assert_no_difference -> { history.size } do
       mark
     end
 
