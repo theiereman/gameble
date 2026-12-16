@@ -39,7 +39,7 @@ class Game::ConnectionsTest < ActiveSupport::TestCase
     assert_empty Game::Connections.among(nil, [ @sam.id ])
   end
 
-  test "ids_for filters by kind, and no squadmate exists yet" do
+  test "ids_for filters by kind" do
     assert_equal [ @sam.id ], Game::Connections.ids_for(@ada)
     assert_equal [ @sam.id ], Game::Connections.ids_for(@ada, kinds: [ :friend ])
     assert_empty Game::Connections.ids_for(@ada, kinds: [ :squadmate ])
@@ -50,17 +50,42 @@ class Game::ConnectionsTest < ActiveSupport::TestCase
   end
 
   test "a squadmate counts as connected, and as both when also a friend" do
-    ada_id = @ada.id
-    squadmates = [ @sam.id, @stranger.id ]
-    original = Game::Connections.method(:squadmate_ids)
-    Game::Connections.define_singleton_method(:squadmate_ids) { |id| id == ada_id ? squadmates : [] }
+    seat(@ada, @sam, @stranger)
 
     assert_equal :both, Game::Connections.kind(@ada, @sam)
     assert_equal :squadmate, Game::Connections.kind(@ada, @stranger)
+    assert_equal :squadmate, Game::Connections.kind(@stranger, @ada)
     assert Game::Connections.connected?(@ada, @stranger)
-    assert_equal squadmates.sort, Game::Connections.ids_for(@ada).sort
-    assert_equal squadmates.sort, Game::Connections.ids_for(@ada, kinds: [ :squadmate ]).sort
-  ensure
-    Game::Connections.define_singleton_method(:squadmate_ids, original)
+    assert_equal [ @sam.id, @stranger.id ].sort, Game::Connections.ids_for(@ada).sort
+    assert_equal [ @sam.id, @stranger.id ].sort, Game::Connections.ids_for(@ada, kinds: [ :squadmate ]).sort
+    assert_equal [ @sam.id ], Game::Connections.ids_for(@ada, kinds: [ :friend ])
+  end
+
+  test "among answers friends and squadmates in one query" do
+    seat(@ada, @stranger)
+
+    assert_queries_count(1) { assert_equal [ @sam.id, @stranger.id ].sort, Game::Connections.among(@ada, [ @sam.id, @stranger.id, @ada.id ]).sort }
+  end
+
+  test "players of different squads are not connected" do
+    seat(@ada, @stranger)
+    other = Game::Squad.create!(name: "Duo", name_key: "duo", leader_id: @sam.id, **Game::Squads::Crest.columns)
+    Game::SquadMember.create!(squad: other, player_id: @sam.id, joined_at: Time.current)
+
+    assert_not Game::Connections.connected?(@stranger, @sam)
+  end
+
+  test "a player who left is no longer a squadmate" do
+    seat(@ada, @stranger)
+    Game::SquadMember.where(player_id: @stranger.id).delete_all
+
+    assert_not Game::Connections.connected?(@ada, @stranger)
+  end
+
+  private
+
+  def seat(*players)
+    squad = Game::Squad.create!(name: "Trio", name_key: "trio", leader_id: players.first.id, **Game::Squads::Crest.columns)
+    players.each { Game::SquadMember.create!(squad:, player_id: it.id, joined_at: Time.current) }
   end
 end

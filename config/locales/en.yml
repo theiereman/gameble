@@ -95,7 +95,7 @@ en:
         the time of your last visit, your last data export, the announcements you closed, the release notes you saw and your latest activity,
         your collection, your showcase, your set tiers, your custom sets, your decks, your bought slots, your goals, your achievements, your
         card back unlocks, your active card back and your active menu theme, your capsules, opened or not, your luck scores, your daily bonuses and your weekly mission rewards,
-        your friends, your invitations, your referrals, your friend code, your seum gauges, your Daily Pixel games, your feedback, your profile visits, when you last opened each of your trades, the notifications you read, your reactions to feed entries and your activity feed
+        your friends, your squad, your invitations, your referrals, your friend code, your seum gauges, your Daily Pixel games, your feedback, your profile visits, when you last opened each of your trades, the notifications you read, your reactions to feed entries and your activity feed
         entries: pulls, discoveries, reposts, purchases announced in the feed and every trade that names you. Your
         open trades will be cancelled.'
       submit: Delete for good
@@ -2679,6 +2679,20 @@ en:
       already_reposted: You reposted this card today. Try again tomorrow.
       already_sent: Invitation already sent.
       back_locked: This card back is still locked.
+      squad_not_found: This squad does not exist.
+      squad_dissolved: This squad has been dissolved.
+      squad_private: This squad is joined by invitation only.
+      squad_full: This squad has no free seat.
+      already_in_squad: You already belong to a squad.
+      profile_private: A private profile cannot join a squad.
+      squad_cooldown: You changed squad a moment ago. Try again in an hour.
+      not_leader: Only the squad leader can do that.
+      not_in_squad: You do not belong to a squad.
+      leader_must_hand_over: Hand the leadership over before leaving.
+      not_a_member: That player is not a member of your squad.
+      invalid_squad_name: A squad name holds 3 to 24 characters, with no hidden ones.
+      invalid_squad_visibility: A squad is either public or private.
+      squad_name_taken: Another squad already has that name.
       theme_locked: This menu theme is still locked.
       avatar_locked: This avatar is still locked.
       supporter_required: Animated avatars are for VIP players.

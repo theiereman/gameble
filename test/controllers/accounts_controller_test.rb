@@ -55,6 +55,8 @@ class AccountsControllerTest < ActionDispatch::IntegrationTest
     "game_daily_bonus_claims" => { fr: [ "vos bonus du jour" ], en: [ "your daily bonuses" ] },
     "game_goal_rewards" => { fr: [ "vos récompenses de la mission hebdo" ], en: [ "your weekly mission rewards" ] },
     "game_friendships" => { fr: [ "vos amis" ], en: [ "your friends" ] },
+    "game_squads" => { fr: [ "votre escouade" ], en: [ "your squad" ] },
+    "game_squad_members" => { fr: [ "votre escouade" ], en: [ "your squad" ] },
     "game_invitations" => { fr: [ "vos invitations" ], en: [ "your invitations" ] },
     "game_referrals" => { fr: [ "vos parrainages" ], en: [ "your referrals" ] },
     "game_daily_pixel_plays" => { fr: [ "vos parties du Daily Pixel" ], en: [ "your Daily Pixel games" ] },

@@ -12,6 +12,7 @@ module Game
       transaction do
         TradeLocks.players(*LoseByRemoval.counterpart_ids(player))
         step @drop_friends_and_trades.call(player:)
+        step Squads::RemovePlayerFromSquad.new.call(player:)
         stake_ids = own_stake_ids(player)
         step @lose_by_removal.call(player:)
         DuelStake.where(id: stake_ids).delete_all
