@@ -3,7 +3,7 @@ title: "Grade 5 needs the service's top feat, and the week's first pioneer earns
 type: 'feature'
 ticket: '4'
 created: '2026-12-02'
-status: 'built'
+status: done
 baseline_revision: '6b9ba36b52ff98ab81531380c489fec59f684e65'
 route: 'full'
 route_source: 'auto'

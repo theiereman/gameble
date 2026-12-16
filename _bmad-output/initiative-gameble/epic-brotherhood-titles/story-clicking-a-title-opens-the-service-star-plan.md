@@ -3,7 +3,7 @@ title: 'Clicking a title opens the service star'
 type: 'feature'
 ticket: '5'
 created: '2026-12-02'
-status: 'built'
+status: done
 baseline_revision: '40c5ca0a697e838024063afac9c4fb18f62e4dee'
 route: 'full'
 route_source: 'auto'

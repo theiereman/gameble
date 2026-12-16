@@ -3,7 +3,7 @@ title: 'The post replaces the per-set titles everywhere, with the staff titles'
 type: 'feature'
 ticket: '2'
 created: '2026-12-02'
-status: 'built'
+status: done
 baseline_revision: '6b9ba36b52ff98ab81531380c489fec59f684e65'
 route: 'full'
 route_source: 'auto'

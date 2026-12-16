@@ -3,7 +3,7 @@ title: 'Promotions reach the feed or the bell, and the first run announces the r
 type: 'feature'
 ticket: '3'
 created: '2026-12-02'
-status: 'built'
+status: done
 baseline_revision: 'd9bc4c267da897f76fdb1c3ef2388c2c66e5c1bc'
 route: 'full'
 route_source: 'auto'

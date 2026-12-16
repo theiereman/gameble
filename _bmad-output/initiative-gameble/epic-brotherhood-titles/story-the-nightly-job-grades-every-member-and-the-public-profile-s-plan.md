@@ -3,7 +3,7 @@ title: 'The nightly job grades every member and the public profile shows the pos
 type: 'feature'
 ticket: '1'
 created: '2026-12-02'
-status: 'built'
+status: done
 baseline_revision: '64be56a210f5c5be2f30e9acbfb0e709781f51d1'
 route: 'full'
 route_source: 'auto'

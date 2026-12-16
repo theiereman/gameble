@@ -7,6 +7,7 @@ parent: initiative-gameble
 covers: ["CAP-22", "CAP-13", "CAP-17", "CAP-23"]
 after: []
 assignee: ""
+status: done
 risk: high
 estimate: ""
 estimate_basis: ""

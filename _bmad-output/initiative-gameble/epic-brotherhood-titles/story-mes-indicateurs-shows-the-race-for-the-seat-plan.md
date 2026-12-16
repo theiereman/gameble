@@ -3,7 +3,7 @@ title: 'Mes indicateurs shows the race for the seat'
 type: 'feature'
 ticket: '8'
 created: '2026-12-02'
-status: 'built'
+status: done
 baseline_revision: 'b5f8c87b032f68c3855f6bd27ee713d9b7ebfc01'
 route: 'full'
 route_source: 'auto'

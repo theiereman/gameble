@@ -3,7 +3,7 @@ title: 'A weekly snapshot feeds Mes indicateurs on the owner''s profile'
 type: 'feature'
 ticket: '6'
 created: '2026-12-02'
-status: 'built'
+status: done
 baseline_revision: '225be183d6054327c1d215d635f5eaa1bc28225c'
 route: 'full'
 route_source: 'auto'
