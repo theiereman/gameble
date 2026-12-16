@@ -303,4 +303,38 @@ class SquadsControllerTest < ActionDispatch::IntegrationTest
 
     assert_select ".squad__war-note", "A squad needs 2 active members to be paired."
   end
+
+  test "a member who joined after the pairing reads that they play next Monday's war, a rostered member does not" do
+    pair_public_and_full_squads
+    Game::Squads::JoinSquad.new.call(player: @free, squad_token: @world.public_squad.token).value!
+
+    sign_in(@free)
+    get squad_path(locale: :en, token: @world.public_squad.token)
+    assert_select ".squad__war-note", "You joined after this war began: you play next Monday's war."
+
+    sign_in(@world.public_members.second)
+    get squad_path(locale: :en, token: @world.public_squad.token)
+    assert_select ".squad__war-note", 0
+  end
+
+  test "the leave dialog names the lost war capsule only for a member on the roster while the war runs" do
+    pair_public_and_full_squads
+    Game::Squads::JoinSquad.new.call(player: @free, squad_token: @world.public_squad.token).value!
+
+    sign_in(@world.public_members.second)
+    get squad_settings_path(locale: :en, token: @world.public_squad.token)
+    assert_select ".squad__dialog-form p", /lose this week's war capsule/
+
+    sign_in(@free)
+    get squad_settings_path(locale: :en, token: @world.public_squad.token)
+    assert_select ".squad__dialog-form p", text: /war capsule/, count: 0
+  end
+
+  private
+
+  def pair_public_and_full_squads
+    monday = Time.current.utc.beginning_of_week
+    Game::Squads::StartRound.new.call(starts_at: monday).value!
+    Game::Squads::PairWar.new.call(squad_a: @world.public_squad, squad_b: @world.full_squad, starts_at: monday).value!
+  end
 end

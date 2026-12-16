@@ -46,5 +46,5 @@
       <%= render "squads/leadership_dialog", squad: @squad, player: row.player %>
     <% end %>
   <% end %>
-  <%= render "squads/leave_dialog", squad: @squad, alone: @members.size == 1 unless leader && others.any? %>
+  <%= render "squads/leave_dialog", squad: @squad, alone: @members.size == 1, war_seat: @war_seat unless leader && others.any? %>
 <% end %>

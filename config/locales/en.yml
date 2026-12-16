@@ -6381,6 +6381,7 @@ en:
       text: You left %{name}.
       text_alone: "You are the only member: leaving dissolves the squad."
       text_for: You leave the squad. You can join another one in an hour.
+      text_for_war: You leave the squad and lose this week's war capsule. What you scored still counts for the squad. You can join another one in an hour.
       throttled: Too many attempts. Try again in a minute.
       title: Squad left
       title_for: Leave %{name}?
@@ -6768,6 +6769,7 @@ en:
       capsules: CAPSULES
       duels: DUELS
       fees: MARKET
+    late_joiner: "You joined after this war began: you play next Monday's war."
     panel:
       against: against
       find_squad: Find a squad

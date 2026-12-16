@@ -30,6 +30,7 @@ class SquadsController < ApplicationController
     @board = Game::Squads::WarBoard.for(@squad)
     @counters = Game::Squads::WarBoard.member_rows(@members, @board)
     @sat_out = Game::Squads::CurrentWar.sat_out_reason(@squad) || :odd unless @board
+    @plays_next_war = @board.present? && @board.figures_of(current_player.id).nil?
   end
 
   def record
@@ -39,6 +40,7 @@ class SquadsController < ApplicationController
   def settings
     authorize @squad, :settings?, policy_class: SquadPolicy
     @members = Game::Squads::MembersOf.call(@squad)
+    @war_seat = Game::Squads::WarSeat.holds?(current_player)
   end
 
   private

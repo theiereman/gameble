@@ -1,4 +1,4 @@
-<%# locals: (squad:, alone:) %>
+<%# locals: (squad:, alone:, war_seat: false) %>
 <% dialog_id = squad_dialog_id("leave") %>
 <dialog id="<%= dialog_id %>" class="modal" aria-labelledby="<%= dialog_id %>-title" aria-describedby="<%= dialog_id %>-text"
         data-controller="dialog" data-action="click->dialog#closeOnScrim">
@@ -11,7 +11,7 @@
       </button>
     </div>
     <%= form_with url: leave_squad_path, class: "squad__dialog-form", data: { turbo: false } do %>
-      <p id="<%= dialog_id %>-text"><%= alone ? t("squads.leave.text_alone") : t("squads.leave.text_for") %></p>
+      <p id="<%= dialog_id %>-text"><%= alone ? t("squads.leave.text_alone") : t(war_seat ? "squads.leave.text_for_war" : "squads.leave.text_for") %></p>
       <div class="squad__dialog-actions">
         <%= render ButtonComponent.new(type: :submit) do %><%= t("squads.leave.confirm") %><% end %>
         <%= render ButtonComponent.new(variant: :secondary, data: { action: "dialog#close" }) do %><%= t("squads.cancel") %><% end %>

@@ -4727,6 +4727,7 @@ fr:
       text: "Vous avez quitté %{name}."
       text_alone: "Vous êtes le seul membre : quitter dissout l'escouade."
       text_for: "Vous quittez l'escouade. Vous pourrez en rejoindre une autre dans une heure."
+      text_for_war: "Vous quittez l'escouade et perdez la capsule de guerre de la semaine. Vos points comptent toujours pour l'escouade. Vous pourrez en rejoindre une autre dans une heure."
       throttled: "Trop de tentatives. Réessayez dans une minute."
       title: "Escouade quittée"
       title_for: "Quitter %{name} ?"
@@ -6576,6 +6577,7 @@ fr:
       capsules: CAPSULES
       duels: DUELS
       fees: MARCHÉ
+    late_joiner: "Vous avez rejoint l'escouade après le début de cette guerre : vous jouerez celle de lundi prochain."
     panel:
       against: contre
       find_squad: Trouver une escouade

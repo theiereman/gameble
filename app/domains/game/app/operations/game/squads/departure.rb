@@ -22,6 +22,7 @@ module Game
         player = step require_account(player)
 
         transaction do
+          leave_war(player)
           partner_ids = lock_partners(player)
           partner_ids.each do |partner_id|
             partner = Accounts::PlayerById.call(partner_id)
@@ -41,6 +42,14 @@ module Game
       end
 
       private
+
+      def leave_war(player)
+        seats = WarSeat.rows_of(player)
+        return if seats.empty?
+
+        SquadWar.where(id: seats.joins(:side).select("game_squad_war_sides.war_id")).order(:id).lock.pluck(:id)
+        seats.update_all(left_at: Time.current)
+      end
 
       def lock_partners(player)
         locked = []
