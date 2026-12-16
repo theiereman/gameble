@@ -135,4 +135,14 @@ class HubDirectionCommunicationTest < ActionDispatch::IntegrationTest
       assert_empty beacon
     end
   end
+
+  test "a French player outside the personal window reads no facts" do
+    [ 0, 6, 18 ].each do |hour|
+      travel_to PERSONAL_WINDOW.change(hour: hour, min: 30) do
+        stub_singleton(Game::PlayerWeekFacts, :call, ->(*, **) { flunk "facts read at #{hour}:30" }) { get home_path(locale: :fr) }
+
+        assert_response :success
+      end
+    end
+  end
 end

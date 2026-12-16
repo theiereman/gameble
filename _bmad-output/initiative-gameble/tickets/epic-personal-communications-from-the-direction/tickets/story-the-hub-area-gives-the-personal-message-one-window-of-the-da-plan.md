@@ -10,14 +10,25 @@ route_source: pinned
 risk: high
 review: thorough
 review_source: pinned
-lenses_ran: []
+lenses_ran:
+  - blind-hunter
+  - edge-case-hunter
+  - verification-gap
+  - intent-alignment
 review_loop_iteration: 0
 followup_review_recommended: false
 context:
   - AGENTS.md
   - docs/design-system.md
 warnings: []
-deferred: []
+deferred:
+  - summary: >-
+      The personal choice reads live week facts, so a state change inside the window (pack opened, trade) can change the shown message on reload.
+    evidence: |-
+      Only the history read is pinned to the day start; PlayerWeekFacts runs at now. Pinning facts to the window would make the quoted rank stale, a product decision.
+    location: >-
+      app/domains/game/app/queries/game/hub_personal_message.rb:9
+    severity: medium
 ---
 
 <intent-contract>
@@ -63,12 +74,12 @@ deferred: []
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `app/domains/game/app/queries/game/hub_personal_message.rb` -- new query `call(player, locale:, now:)` returning `Game::PersonalTemplates::Template` plus its window start (a small Data), or nil: nil unless the locale has personal templates (`I18n.exists?`), facts exist and `PersonalMessageChoice` returns one -- keeps the hub free of the pipeline, one facts read.
-- [ ] `app/domains/accounts/app/queries/accounts/direction_communication.rb` -- add the personal window and `personal_window?(time)`; `at` unchanged.
-- [ ] `app/controllers/pages_controller.rb` -- compute `@personal_message` only when `personal_window?(now)`, use one `now` for both calls.
-- [ ] `app/domains/game/app/operations/game/record_personal_message_seen.rb` and `personal_message_seens_controller.rb` -- accept the shown window; validate (day start, not future, within two days, else `:unknown_window`); `seen_at` is `now` capped to the last second of the shown day; "already seen" looks at the shown day; controller maps `unknown_window` to 422.
-- [ ] `app/views/pages/_direction_communication.html.erb`, `home.html.erb`, `direction-communication.css`, `config/locales/en.yml`, `fr.yml` -- show the personal text with a small muted kind line ("Personal communication" / "Communication personnelle") under the existing h2, and a hidden `seen` beacon element whose url is `personal_message_seen_path(situation:, register:, mechanism:, window:)`; the area keeps its heading and discreet style.
-- [ ] Tests -- hub controller test in every window (personal player, private player, English player, exceptional active at 18:30, reload stable, no write on GET via the read-only guard, beacon URL), operation and endpoint tests for the shown window (late beacon lands in the shown day, bad windows refused), hub query-count tests (move the existing count test out of the personal window; add one in the window with a fixed count independent of history, and assert no extra query at other hours and for English), system test with time travel (12:30 personal, 00:30 daily, beacon records the view, same after reload); fixture test stays frozen at 9:00 (regenerate only with `HTML_FIXTURES=write`).
+- [x] `app/domains/game/app/queries/game/hub_personal_message.rb` -- new query `call(player, locale:, now:)` returning `Game::PersonalTemplates::Template` plus its window start (a small Data), or nil: nil unless the locale has personal templates (`I18n.exists?`), facts exist and `PersonalMessageChoice` returns one -- keeps the hub free of the pipeline, one facts read.
+- [x] `app/domains/accounts/app/queries/accounts/direction_communication.rb` -- add the personal window and `personal_window?(time)`; `at` unchanged.
+- [x] `app/controllers/pages_controller.rb` -- compute `@personal_message` only when `personal_window?(now)`, use one `now` for both calls.
+- [x] `app/domains/game/app/operations/game/record_personal_message_seen.rb` and `personal_message_seens_controller.rb` -- accept the shown window; validate (day start, not future, within two days, else `:unknown_window`); `seen_at` is `now` capped to the last second of the shown day; "already seen" looks at the shown day; controller maps `unknown_window` to 422.
+- [x] `app/views/pages/_direction_communication.html.erb`, `home.html.erb`, `direction-communication.css`, `config/locales/en.yml`, `fr.yml` -- show the personal text with a small muted kind line ("Personal communication" / "Communication personnelle") under the existing h2, and a hidden `seen` beacon element whose url is `personal_message_seen_path(situation:, register:, mechanism:, window:)`; the area keeps its heading and discreet style.
+- [x] Tests -- hub controller test in every window (personal player, private player, English player, exceptional active at 18:30, reload stable, no write on GET via the read-only guard, beacon URL), operation and endpoint tests for the shown window (late beacon lands in the shown day, bad windows refused), hub query-count tests (move the existing count test out of the personal window; add one in the window with a fixed count independent of history, and assert no extra query at other hours and for English), system test with time travel (12:30 personal, 00:30 daily, beacon records the view, same after reload); fixture test stays frozen at 9:00 (regenerate only with `HTML_FIXTURES=write`).
 
 **Acceptance Criteria:**
 - R6: WHEN the hub loads at 12:00 to 17:59 UTC for a player with a personal message, the area shall show that text, the personal-communication tag and the beacon.
@@ -82,6 +93,23 @@ deferred: []
 ## Plan Change Log
 
 ## Review Triage Log
+
+### 2026-12-16 — Review pass (follow-up, four independent lenses)
+- verdicts: 24 findings — high 0, medium 3, low 4, false 7, maybe-false 0 (10 rejected as negligible or settled elsewhere, counted below)
+- findings:
+  - `[medium]` `[defer]` stability: facts read at now can change the pick on reload after a state change (blind, edge) — real but pinning facts makes the quoted rank stale; deferred.
+  - `[medium]` `[patch]` count test recorded views inside the current day, which the history read (before day start) never sees (verification-gap) — views now recorded on earlier days.
+  - `[medium]` `[patch]` no test that a French player reads no facts outside the personal window (verification-gap) — added.
+  - `[low]` `[reject]` huge or negative window raises 500 (blind, edge) — false: Time.at accepts it and the range check returns Failure(:unknown_window), 422.
+  - `[low]` `[reject]` Integer accepts "1_0" or spaces (edge) — only a valid day start passes the range check, harmless.
+  - `[low]` `[reject]` area not rendered but personal computed when no direction communication (edge) — false: the daily message always exists.
+  - `[low]` `[reject]` beacon can record any known template for the last two days (edge) — the endpoint always accepted any known message; not caused by this change.
+  - `[low]` `[reject]` seen_at capped to day end blurs history (blind) — intended by R4.
+  - `[low]` `[reject]` banned, bot, no-situation, no-choice and 06:30 exceptional test gaps, weak system reload assertion, no direct HubPersonalMessage test — covered by 64.1-64.4 tests or negligible.
+  - `[low]` `[reject]` locale key order, French wording, tag accessibility, controller line length — cosmetic.
+  - `[false]` `[reject]` no test asserts no model call (verification-gap, alignment) — the library renders text and the code has no model client.
+  - `[false]` `[reject]` plan hygiene (empty logs, unticked tasks, lenses_ran empty) — settled by this pass; window count and rank quote belong to earlier tickets.
+  - Also fixed outside the review: the four packwerk privacy offenses; the endpoint test now reads through Game::PersonalMessageHistory.
 
 ## Design Notes
 
@@ -98,4 +126,7 @@ The 64.4 history window is one UTC day and the choice reads history strictly bef
 
 Status: done
 
-Implemented by one subagent, verified by the orchestrator (hub, pages, endpoint, operation, accounts and domain tests, hub and exceptional system tests green; packwerk shows the 4 offenses already on the base). Review was a self-review of the diff; no separate reviewer lenses ran. Deferred: the 4 packwerk privacy offenses in the endpoint test (from the previous ticket).
+Follow-up pass with four independent lenses. Patched: 2 medium (history-independent query count test, French no-facts outside the window). Deferred: 1 medium (live facts can change the pick within the window). The rest rejected with reasons in the triage log. Packwerk now clean: the endpoint test reads through Game::PersonalMessageHistory.
+Files changed: test/controllers/pages_controller_test.rb, test/controllers/hub_direction_communication_test.rb, test/controllers/personal_message_seens_controller_test.rb, this plan.
+Verification: touched tests green; packwerk, zeitwerk, rubocop, prettier, eslint, stylelint and script/check_* clean.
+Follow-up review recommended: false (no high patched).
