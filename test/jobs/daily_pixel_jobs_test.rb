@@ -31,6 +31,18 @@ class DailyPixelJobsTest < ActiveJob::TestCase
 
   def tokens_of(puzzle) = Catalog::PixelStepTokens.call(puzzle.card_season_id)
 
+  test "before the launch date nothing is drawn, and from the day before only the launch day is" do
+    original = Rails.configuration.x.daily_pixel.launch_on
+    Rails.configuration.x.daily_pixel.launch_on = NOW.to_date + 1
+    stub_art
+
+    DailyPixelJob.perform_now(now: NOW)
+
+    assert_equal [ NOW.to_date + 1 ], puzzles.map(&:puzzle_date)
+  ensure
+    Rails.configuration.x.daily_pixel.launch_on = original
+  end
+
   test "twice over, today's and tomorrow's puzzles exist once, each with its nine steps at the grid sizes" do
     2.times { stub_art }
 

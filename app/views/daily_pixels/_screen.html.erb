@@ -5,7 +5,7 @@
     <h2 class="daily-pixel__kicker kicker"><%= t("daily_pixels.show.title") %></h2>
     <%= render "daily_pixels/close" %>
   </header>
-  <p class="empty-state__line"><%= t("daily_pixels.show.coming") %></p>
+  <p class="empty-state__line"><%= daily_pixel_coming_line %></p>
 <% else %>
   <span hidden data-controller="daily-pixel-snapshot" data-daily-pixel-snapshot-attempts-value="<%= game.attempts.size %>"
     data-daily-pixel-snapshot-misses-value="<%= daily_pixel_misses(game) %>" data-daily-pixel-snapshot-finished-value="<%= game.finished? %>"

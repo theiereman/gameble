@@ -1955,6 +1955,7 @@ en:
       capsule_open: Open the capsule
       close: Close
       coming: Today's puzzle is on its way.
+      launch: "The Brotherhood will assign your new daily mission from tomorrow, and thanks you for your patience."
       cover_alt: Revealed cover of %{title}
       cover_revealed: Cover revealed
       image_alt: Pixelated cover, sharpness %{step} of %{count}

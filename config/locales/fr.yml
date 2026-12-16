@@ -5018,6 +5018,7 @@ fr:
       capsule_open: "Ouvrir la capsule"
       close: "Fermer"
       coming: "Le puzzle du jour arrive."
+      launch: "La Confrérie vous affectera dès demain votre nouvelle mission du jour, et vous remercie de votre patience."
       cover_alt: "Jaquette dévoilée de %{title}"
       cover_revealed: "Jaquette dévoilée"
       image_alt: "Jaquette pixelisée, netteté %{step} sur %{count}"

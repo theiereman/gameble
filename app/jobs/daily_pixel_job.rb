@@ -3,7 +3,7 @@ class DailyPixelJob < ApplicationJob
 
   def perform(now: Time.current)
     today = now.utc.to_date
-    [ today, today + 1 ].each { draw(it) }
+    [ today, today + 1 ].select { Game::DailyPixel::Launch.open?(it) }.each { draw(it) }
     Game::DailyPixel::Pending.call(now:).each { DailyPixelStepsJob.perform_later(it) }
   end
 

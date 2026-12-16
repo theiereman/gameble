@@ -165,6 +165,21 @@ class HubDailyPixelPanelTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "before the launch date the panel promises the new mission for tomorrow" do
+    original = Rails.configuration.x.daily_pixel.launch_on
+    Rails.configuration.x.daily_pixel.launch_on = Time.current.utc.to_date + 1
+    delete_pixel_steps!
+
+    hub(:fr)
+
+    assert_select panel_selector do
+      assert_select ".daily-pixel-panel__state", "La Confrérie vous affectera dès demain votre nouvelle mission du jour, et vous remercie de votre patience."
+      assert_select "a", 0
+    end
+  ensure
+    Rails.configuration.x.daily_pixel.launch_on = original
+  end
+
   test "a visitor sees no panel" do
     visitor = open_session
     travel_to(NOW) { visitor.get home_path(locale: :fr) }
