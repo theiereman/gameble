@@ -37,4 +37,12 @@ class HubTest < ApplicationSystemTestCase
     assert_selector ".hub-menu"
     assert_nil focused_item
   end
+
+  test "the hub shows the Direction's communiqué, with the menu still in the first screen" do
+    sign_in
+
+    assert_selector "#direction-communication h2", text: /message from management/i
+    assert_selector "#direction-communication p", text: /\S/
+    assert_selector ".hub-menu .menu-item[aria-keyshortcuts='1']", visible: :visible
+  end
 end

@@ -15,6 +15,7 @@ class PagesController < ApplicationController
     @season = Catalog::PublishedSeason.call
     @goal = Game::CurrentGoal.call
     @ticker = LiveStream.ticker_items
+    @direction_communication = Accounts::DirectionCommunication.at
     @bank = Game::BankSummary.call(current_player)
     @goal_reward = Game::GoalRewardStatus.call(current_player)
     @achievements = Game::AchievementBoard.summary(current_player)

@@ -1830,6 +1830,13 @@ en:
         one: "%{number} thousand PiCoins"
         other: "%{number} thousand PiCoins"
         zero: "%{number} thousand PiCoins"
+  communications:
+    daily:
+      duplicates_still_obtained: "We have reviewed your feedback regarding duplicate cards. Management wishes to remind you that a card already owned is still a card obtained. Your satisfaction is therefore statistically justified."
+      founders_legacy: "Once banished from Earth, video games found a new place in the universe thanks to the courage of our founders. The Brotherhood is proud to carry on their legacy."
+      founders_recovered_games: "Every game recovered by our founders bears witness to an era when entertainment was considered unnecessary. The Brotherhood remains committed to this heritage and its preservation for future generations."
+      free_access_administered: "Since its founding, the Brotherhood has worked to guarantee free access to gaming heritage. To preserve its benefits, access remains exclusively managed by our services."
+      random_distribution_impartial: "Our randomized distribution system guarantees complete impartiality. Management considers that accommodating individual preferences would compromise this fundamental equality."
   custom_sets:
     album:
       delete: Delete
@@ -4878,6 +4885,8 @@ en:
         inspired: The loop of collecting cards and showing them off.
         name: WikiMasters
     home:
+      direction:
+        title: Message from Management
       brotherhood:
         by_html: "by %{player}"
         empty: No card discovered yet.
