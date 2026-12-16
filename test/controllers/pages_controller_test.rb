@@ -132,12 +132,14 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "the hub's menu is captured for the browser tests" do
-    sign_in(@player)
+    travel_to(Time.current.utc.change(hour: 9)) do
+      sign_in(@player)
 
-    get home_path(locale: :en)
-    get home_path(locale: :en)
+      get home_path(locale: :en)
+      get home_path(locale: :en)
 
-    assert_html_fixture "hub", ".hub"
+      assert_html_fixture "hub", ".hub"
+    end
   end
 
   test "the hub's extras list, hidden behind its back button: how it works, the release notes, then support, GitHub and Discord in a new tab" do
