@@ -1,4 +1,4 @@
-<%# locals: (friend:, supporters:) %>
+<%# locals: (friend:, supporters:, removable: true) %>
 <% player = friend.player %>
 <% name = friend_name(player) %>
 <li class="friends__row friends__friend">
@@ -22,6 +22,6 @@
             aria_label: t(".collection_of", name:)) do %><%= t(".collection") %><% end %>
     <% end %>
   </div>
-  <%= render "friends/more_actions", player:, menu_id: friend_actions_menu_id(player.token), remove_dialog_id: remove_friend_dialog_id(player.token),
+  <%= render "friends/more_actions", player:, menu_id: friend_actions_menu_id(player.token), remove_dialog_id: (remove_friend_dialog_id(player.token) if removable),
         report_dialog_id: (friend_report_dialog_id(player.token) unless Game::ProfileAccess.open_to_friends?(player)) %>
 </li>

@@ -10,7 +10,9 @@ class FriendProfilesController < ApplicationController
     @presence = Game::FriendsPresence.of(@owner)
     @owner_title = Game::WornTitle.call(@owner)
     @trades_closed = :own_profile_private unless Game::ProfileAccess.open_to_friends?(current_player)
-    @open_trade_count = Game::OpenTradeCountsByFriend.call(current_player).fetch(@owner.id, 0)
+    @friendship = Game::FriendshipBetween.call(current_player, @owner)
+    @kept_by_squad = Game::Connections.kind(current_player, @owner) == :both
+    @open_trade_count = @kept_by_squad ? 0 : Game::OpenTradeCountsByFriend.call(current_player).fetch(@owner.id, 0)
     @head_to_head = Game::DuelRecord.against(current_player, [ @owner ]).fetch(@owner.id)
     @distinct_cards = Game::HeldGames.count(@owner)
   end

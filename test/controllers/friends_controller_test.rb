@@ -158,6 +158,50 @@ class FriendsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  def seat_in_squad(*players)
+    squad = Game::Squad.create!(name: "Duo", name_key: "duo", leader_id: players.first.id, **Game::Squads::Crest.columns)
+    players.each { Game::SquadMember.create!(squad:, player_id: it.id, joined_at: Time.current) }
+    squad
+  end
+
+  test "without a squad the screen links to the directory" do
+    sign_in(@player)
+
+    get friends_path(locale: :en)
+
+    assert_select ".friends__squad a[href=?]", squads_path(locale: :en)
+  end
+
+  test "squadmates are listed apart with no remove, and a squadmate who is also a friend appears once, with a remove that cancels nothing" do
+    sam = befriend_sam
+    lou = accounts_players(:administrator)
+    lou.update!(persona_name: "Lou", visibility: "public")
+    squad = seat_in_squad(@player, sam, lou)
+    sign_in(@player)
+
+    get friends_path(locale: :en)
+
+    assert_select ".friends__squad a[href=?]", squad_path(locale: :en, token: squad.token)
+    assert_select ".friends__squad .friends__friend", 2
+    assert_select ".friends__roster .friends__friend", 2
+    assert_select ".friends__friend .friends__name", text: "Sam", count: 1
+    assert_select "dialog#remove-friend-#{lou.token}", 0
+    assert_select ".friends__menu-item[data-dialog-opener-dialog-value=?]", "remove-friend-#{lou.token}", 0
+    assert_select "dialog#remove-friend-#{sam.token} .remove-friend-dialog__text", /stays in your squad/
+  end
+
+  test "a squadmate who is no friend has no remove in the profile dialog" do
+    lou = accounts_players(:administrator)
+    lou.update!(persona_name: "Lou", visibility: "public")
+    seat_in_squad(@player, lou)
+    sign_in(@player)
+
+    get friend_profile_path(locale: :en, token: lou.token)
+
+    assert_response :success
+    assert_select ".friends__menu-item[data-dialog-opener-dialog-value^=friend-profile-remove]", 0
+  end
+
   def befriend_sam
     sam = accounts_players(:moderator)
     sam.update!(persona_name: "Sam", visibility: "public")

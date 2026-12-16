@@ -39,20 +39,32 @@ module Game
       return if first_id.nil? || second_id.nil? || first_id == second_id
 
       low, high = [ first_id, second_id ].minmax
-      Friendship.where(low_player_id: low, high_player_id: high).pick(:created_at)
+      Friendship.where(low_player_id: low, high_player_id: high).pick(:created_at) || squadmate_since(first_id, second_id)
     end
 
     def self.since_by_id(player)
-      Friendship.of(player.id).pluck(:low_player_id, :high_player_id, :created_at)
+      friends = Friendship.of(player.id).pluck(:low_player_id, :high_player_id, :created_at)
         .to_h { |low, high, created_at| [ low == player.id ? high : low, created_at ] }
+      squadmates_since(player.id).merge(friends)
     end
 
     def self.scope(player)
-      Friendship.of(player.id)
-        .select(Arel.sql(format("CASE WHEN low_player_id = %d THEN high_player_id ELSE low_player_id END", player.id)))
+      Friendship.unscoped.from("(#{ids_for_sql(player.id)}) AS connected(player_id)").select("connected.player_id")
     end
 
     def self.squadmate_ids(player_id) = Friendship.connection.select_values(squadmate_ids_sql(player_id)).map(&:to_i)
+
+    def self.squadmate_since(first_id, second_id) = squadmates_since(first_id)[second_id]
+
+    def self.squadmates_since(player_id)
+      joined = SquadMember.where(player_id:).pick(:squad_id, :joined_at)
+      return {} unless joined
+
+      squad_id, joined_at = joined
+      SquadMember.where(squad_id:).where.not(player_id:).pluck(:player_id, :joined_at).to_h { |id, at| [ id, [ at, joined_at ].max ] }
+    end
+
+    def self.ids_for_sql(player_id) = "#{friend_ids_sql(player_id)} UNION #{squadmate_ids_sql(player_id)}"
 
     def self.friend_ids_sql(player_id)
       id = Integer(player_id)
@@ -76,6 +88,6 @@ module Game
 
     def self.ids_of(*players) = players.map { it.respond_to?(:id) ? it.id : it }
 
-    private_class_method :kinds_sql, :ids_of, :friend_ids_sql, :squadmate_ids_sql
+    private_class_method :squadmates_since, :squadmate_since, :ids_for_sql, :kinds_sql, :ids_of, :friend_ids_sql, :squadmate_ids_sql
   end
 end

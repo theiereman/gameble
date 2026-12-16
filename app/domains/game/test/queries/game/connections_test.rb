@@ -82,10 +82,26 @@ class Game::ConnectionsTest < ActiveSupport::TestCase
     assert_not Game::Connections.connected?(@ada, @stranger)
   end
 
+  test "scope, since and since_by_id include squadmates, dated by the later joining" do
+    seat(@ada, @stranger, joined_at: [ Time.utc(2026, 10, 1), Time.utc(2026, 11, 1) ])
+
+    assert_equal [ @sam.id, @stranger.id ].sort, Accounts::PlayerDirectory.call.where(id: Game::Connections.scope(@ada)).ids.sort
+    assert_equal Time.utc(2026, 11, 1), Game::Connections.since(@ada, @stranger)
+    assert_equal Time.utc(2026, 11, 1), Game::Connections.since(@stranger, @ada)
+    assert_equal({ @sam.id => @since, @stranger.id => Time.utc(2026, 11, 1) }, Game::Connections.since_by_id(@ada))
+  end
+
+  test "a player who is both a friend and a squadmate is dated by the friendship" do
+    seat(@ada, @sam, joined_at: [ Time.utc(2026, 10, 1), Time.utc(2026, 11, 1) ])
+
+    assert_equal @since, Game::Connections.since(@ada, @sam)
+    assert_equal({ @sam.id => @since }, Game::Connections.since_by_id(@ada))
+  end
+
   private
 
-  def seat(*players)
+  def seat(*players, joined_at: [])
     squad = Game::Squad.create!(name: "Trio", name_key: "trio", leader_id: players.first.id, **Game::Squads::Crest.columns)
-    players.each { Game::SquadMember.create!(squad:, player_id: it.id, joined_at: Time.current) }
+    players.each_with_index { |player, index| Game::SquadMember.create!(squad:, player_id: player.id, joined_at: joined_at[index] || Time.current) }
   end
 end

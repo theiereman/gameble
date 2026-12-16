@@ -3381,6 +3381,7 @@ en:
       cancel: Cancel
       close: Close
       confirm: Remove
+      squad: "%{name} stays in your squad: you stay connected and no trade or challenge in progress is cancelled."
       text: "%{name} leaves your friends and you leave theirs. No message is sent;
         either of you can invite the other again."
       title: Remove %{name}?
@@ -3398,12 +3399,14 @@ en:
       cancel_invitation_to: Cancel the invitation to %{name}
       empty: No friends yet.
       empty_invite: Invite one with your link or your code.
+      directory: squad directory
       friends: Friends
       ignore: Ignore
       invitations: Invitations
       invites_you: "%{name} invites you"
       nameless: Nameless player
       no_invitations: No invitation pending.
+      no_squad_html: "You belong to no squad. Look for one in the %{directory}."
       pending: Pending
       presence:
         activities:
@@ -3424,6 +3427,8 @@ en:
         online: Online
         private: Private profile
       sent_to: Sent to %{name}
+      squad: Squad
+      squad_line_html: "You are in the squad %{squad}. Its members are your friends with no invitation."
       title: Friends
     throttled: Too many removals in a minute. Try again in a moment.
   goal_rewards:

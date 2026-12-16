@@ -5,6 +5,7 @@ module PlayerStream
   ].freeze
   INVITATION_EVENTS = [ Game::InvitationSent, Game::InvitationAccepted, Game::InvitationCancelled, Game::InvitationIgnored ].freeze
   FRIENDSHIP_EVENTS = [ Game::FriendRemoved ].freeze
+  SQUAD_EVENTS = [ Game::SquadCreated, Game::SquadJoined, Game::SquadLeft, Game::SquadLeadershipHandedOver ].freeze
   SEEN_EVENTS = [ Game::TradeSeen ].freeze
   BALANCE_EVENTS = [
     Game::Market::CardsEntrusted, Game::Market::CardListed, Game::Market::AuctionSold, Game::Market::AuctionUnsold, Game::Market::ListingWithdrawn,
@@ -19,7 +20,7 @@ module PlayerStream
   DUEL_KINDS_BY_ENDING = { finished: "finished", lapsed: "lapsed", cancelled: "cancelled" }.freeze
   DUEL_EVENTS = DUEL_KINDS.keys.freeze
   DUEL_TURN_EVENTS = [ Game::DuelCardsPlaced, Game::DuelTurnRevealed, Game::DuelTurnReminded ].freeze
-  EVENTS = (TRADE_EVENTS + SEEN_EVENTS + INVITATION_EVENTS + FRIENDSHIP_EVENTS +
+  EVENTS = (TRADE_EVENTS + SEEN_EVENTS + INVITATION_EVENTS + FRIENDSHIP_EVENTS + SQUAD_EVENTS +
     [ Game::AchievementUnlocked, Game::AchievementClaimed, Game::CardBackUnlocked, Game::DailyBonusCollected, Game::DailyPixelCapsuleCollected ] + BALANCE_EVENTS + MARKET_EVENTS +
     DUEL_EVENTS + DUEL_TURN_EVENTS).freeze
   CUT_OFF_EVENTS = [ Accounts::PlayerDeleted, Accounts::PlayerBanned ].freeze
@@ -77,6 +78,8 @@ module PlayerStream
         [ friends_notice(data[:recipient_id]) ]
       when Game::FriendRemoved
         former_friends_notices(data)
+      when *SQUAD_EVENTS
+        data[:player_ids].uniq.map { friends_notice(it) }
       when Game::AchievementUnlocked
         data[:retroactive] ? [] : [ { player_id: data[:player_id], achievement: data[:achievement] } ]
       when Game::AchievementClaimed

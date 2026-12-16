@@ -69,6 +69,16 @@ class Game::TradeSuggestionsTest < ActiveSupport::TestCase
     queries
   end
 
+  test "a squadmate with no friendship is suggested and ranked by the later joining" do
+    squad = Game::Squad.create!(name: "Duo", name_key: "duo", leader_id: @player.id, **Game::Squads::Crest.columns)
+    [ @player, @lea ].each { Game::SquadMember.create!(squad:, player_id: it.id, joined_at: Time.current) }
+    hold(@player, @hills.id)
+    goal(@portal.id, @depths.id, @hills.id)
+    spare(@lea, @portal.id)
+
+    assert_equal [ @lea ], suggestions.map(&:player)
+  end
+
   test "a friend holding a spare of each missing game is suggested with both, the player's side empty" do
     befriend(@lea)
     hold(@player, @hills.id)

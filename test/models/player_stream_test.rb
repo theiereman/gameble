@@ -268,6 +268,13 @@ class PlayerStreamTest < ActiveSupport::TestCase
     assert_equal friends + trades_for(@alice, @bob), PlayerStream.notices(Game::FriendRemoved.new(data: data.merge(trade_ids: [ 1 ])))
   end
 
+  test "each squad event tells the friends topic of every player it concerns" do
+    notices = [ { player_id: @alice.id, topic: "friends" }, { player_id: @bob.id, topic: "friends" } ]
+    [ Game::SquadCreated, Game::SquadJoined, Game::SquadLeft, Game::SquadLeadershipHandedOver ].each do |event|
+      assert_equal notices, PlayerStream.notices(event.new(data: { squad_token: "t", player_ids: [ @alice.id, @bob.id ] }))
+    end
+  end
+
   test "removing a friend enqueues the notices once it commits, with the trades of the cancelled trade" do
     propose.value!
     clear_enqueued_jobs

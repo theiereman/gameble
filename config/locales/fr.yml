@@ -4010,6 +4010,10 @@ fr:
       nameless: "Joueur sans nom"
       invitations: "Invitations"
       friends: "Amis"
+      squad: "Escouade"
+      squad_line_html: "Vous êtes dans l'escouade %{squad}. Ses membres sont vos amis sans invitation."
+      no_squad_html: "Vous n'êtes dans aucune escouade. Cherchez-en une dans l'%{directory}."
+      directory: "Annuaire"
       no_invitations: "Aucune invitation en cours."
       invites_you: "%{name} vous invite"
       sent_to: "Envoyée à %{name}"
@@ -4060,6 +4064,7 @@ fr:
     remove_dialog:
       title: "Retirer %{name} ?"
       text: "%{name} quitte vos amis et vous quittez les siens. Aucun message n'est envoyé ; chacun de vous pourra réinviter l'autre."
+      squad: "%{name} reste dans votre escouade : vous restez connectés et aucun échange ni défi en cours n'est annulé."
       trade:
         zero: "Aucun échange en cours avec %{name} n'est annulé."
         one: "Votre échange en cours avec %{name} est annulé et ses cartes sont libérées."
