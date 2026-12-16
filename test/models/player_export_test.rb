@@ -32,7 +32,7 @@ class PlayerExportTest < ActiveSupport::TestCase
 
   SECTIONS = %i[exportedAt profile identities collection showcase packs dailyBonusDays goalRewardWeeks weeklyContributions setTiers
     firstDiscoveries feedEntries feedReactions achievements serviceGrades serviceStandings
-    serviceSnapshots committeeSeats promotionNotices seatNotices pioneerWeeks cardBacks menuTheme friends pendingInvitations trades customSets steamLibrary goals goalsCompleted profilesViewed profileVisitsReceived linksOpened codeContributionGrantedAt discordMemberAt supporterGrantedAt decks duels ongoingDuels wallet picoinEntries listings bids buyOrders salesToOrders archivePurchases boughtSlots dailyPixelPlays reportsFiled reportsReceived
+    serviceSnapshots committeeSeats promotionNotices seatNotices pioneerWeeks cardBacks menuTheme friends pendingInvitations squad squadInvitations trades customSets steamLibrary goals goalsCompleted profilesViewed profileVisitsReceived linksOpened codeContributionGrantedAt discordMemberAt supporterGrantedAt decks duels ongoingDuels wallet picoinEntries listings bids buyOrders salesToOrders archivePurchases boughtSlots dailyPixelPlays reportsFiled reportsReceived
     moderationDecisions].freeze
   COUNTING_KEYS = %i[season quantity position openings count received sent available committed goalsCompleted profilesViewed profileVisitsReceived availableDelta committedDelta startingPrice
     currentPrice finalPrice durationHours maximum priceAfter price bought number score opponentScore value opponentValue grade figure percentile].freeze
@@ -175,6 +175,8 @@ class PlayerExportTest < ActiveSupport::TestCase
     assert_equal({ available: 0, committed: 0 }, hash[:wallet])
     assert_equal({ count: 0 }, hash[:friends])
     assert_equal({ received: 0, sent: 0 }, hash[:pendingInvitations])
+    assert_nil hash[:squad]
+    assert_equal [], hash[:squadInvitations]
     assert_equal({ active: "standard", activeSeason: nil, unlocked: [] }, hash[:cardBacks])
     assert_equal "default", hash[:menuTheme]
     assert_nil hash[:steamLibrary]
@@ -304,6 +306,7 @@ class PlayerExportTest < ActiveSupport::TestCase
     assert received[:createdAt]
     assert received[:handledAt]
     assert_equal [ "cheating" ], hash[:reportsFiled].map { it[:reason] }
+    assert_equal [ "profile" ], hash[:reportsFiled].map { it[:subject] }
     assert_equal [ [ "ban", "Offensive name" ], [ "unban", nil ] ], hash[:moderationDecisions].map { it.values_at(:kind, :reason) }
     assert hash[:moderationDecisions].all? { it[:createdAt] }
     assert_names_nobody_else(hash, @friend, @staff)

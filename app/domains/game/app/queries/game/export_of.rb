@@ -18,6 +18,8 @@ module Game
     Line = Data.define(:card_season_id, :quantity)
     TradeRow = Data.define(:status, :proposed_at, :closed_at, :last_opened_at, :offered)
     Invitations = Data.define(:received, :sent)
+    SquadRow = Data.define(:name, :role, :joined_at, :visibility, :crest)
+    SquadInvitationRow = Data.define(:direction, :squad_name, :status, :sent_at, :expires_at)
     CustomSetRow = Data.define(:token, :name, :kind, :created_at, :card_ids)
     LibraryRow = Data.define(:token, :created_at, :synced_at, :library_private_since, :card_ids)
     GoalRow = Data.define(:position, :set_kind, :set_key, :custom_set_token, :created_at)
@@ -47,7 +49,7 @@ module Game
     Markers = Data.define(:profiles_viewed, :profile_visits, :goals_completed, :source_code_opened_at, :support_opened_at, :code_contribution_at, :discord_member_at, :supporter_at)
 
     Result = Data.define(:friend_code, :held_cards, :showcase, :packs, :daily_bonus_days, :goal_reward_weeks, :contributions,
-      :set_tiers, :discoveries, :feed_entries, :reactions, :unlocks, :card_backs, :menu_theme, :friend_count, :invitations, :trades, :custom_sets, :steam_library, :goals, :markers, :decks, :duels, :ongoing_duels, :market, :bought_slots, :services, :daily_pixel_plays) do
+      :set_tiers, :discoveries, :feed_entries, :reactions, :unlocks, :card_backs, :menu_theme, :friend_count, :invitations, :squad, :squad_invitations, :trades, :custom_sets, :steam_library, :goals, :markers, :decks, :duels, :ongoing_duels, :market, :bought_slots, :services, :daily_pixel_plays) do
       def card_season_ids
         (held_cards.map(&:card_season_id) + showcase.map(&:card_season_id) + packs.flat_map(&:card_season_ids) + discoveries.map(&:card_season_id) +
           feed_entries.filter_map(&:card_season_id) + trades.flat_map { |trade| trade.offered.map(&:card_season_id) } + decks.flat_map(&:card_season_ids) + duels.flat_map(&:card_season_ids) + ongoing_duels.flat_map(&:card_season_ids) +
@@ -77,6 +79,8 @@ module Game
         menu_theme: MenuThemes.active(player),
         friend_count: FriendsOf.call(player).size,
         invitations: Invitations.new(received: invitations.received.size, sent: invitations.sent.size),
+        squad: squad(player),
+        squad_invitations: squad_invitations(player),
         trades: trades(player, now),
         custom_sets: custom_sets(player),
         steam_library: steam_library(player),
@@ -96,6 +100,23 @@ module Game
       PixelPlay.where(player_id: player.id).where.not(finished_at: nil).joins(:puzzle).order("game_daily_pixels.puzzle_date")
         .pluck("game_daily_pixels.puzzle_date", Arel.sql("cardinality(game_daily_pixel_plays.card_season_ids)"), :found_at, :finished_at, :capsule_odds)
         .map { |date, attempts, found_at, finished_at, odds| DailyPixelPlayRow.new(puzzle_date: date, attempts:, found_at:, finished_at:, capsule_granted: odds.present?) }
+    end
+
+    def self.squad(player)
+      squad = SquadMembership.squad_of(player)
+      return unless squad
+
+      joined_at = SquadMember.where(squad_id: squad.id, player_id: player.id).pick(:joined_at)
+      crest = squad.slice(:crest_shape, :crest_pattern, :crest_color_1, :crest_color_2, :crest_icon).symbolize_keys
+      SquadRow.new(name: Squads::DisplayName.for(squad, player), role: squad.leader_id == player.id ? "leader" : "member", joined_at:,
+        visibility: squad.visibility, crest:)
+    end
+
+    def self.squad_invitations(player)
+      SquadInvitation.where(inviter_id: player.id).or(SquadInvitation.where(invitee_id: player.id)).includes(:squad).order(:created_at, :id).map do |invitation|
+        SquadInvitationRow.new(direction: invitation.inviter_id == player.id ? "sent" : "received", squad_name: Squads::DisplayName.for(invitation.squad, player),
+          status: invitation.status, sent_at: invitation.created_at, expires_at: invitation.expires_at)
+      end
     end
 
     def self.bought_slots(player) = CapacitySlot.where(player_id: player.id).order(:kind).pluck(:kind, :bought).map { SlotRow.new(*it) }
@@ -284,6 +305,6 @@ module Game
         opponent_automatic: round[:"#{theirs}_automatic"])
     end
 
-    private_class_method :duel_row, :duel_round, :markers, :held_cards, :bought_slots, :showcase, :packs, :set_tiers, :card_backs, :feed_entries, :reactions, :set_refs, :trades, :custom_sets, :steam_library, :goals, :decks, :duels, :ongoing_duels, :ongoing_duel, :snapshot_ids, :stakes, :duel_shot, :duel_turns, :placements_of
+    private_class_method :duel_row, :duel_round, :markers, :held_cards, :bought_slots, :showcase, :packs, :set_tiers, :card_backs, :feed_entries, :reactions, :squad, :squad_invitations, :set_refs, :trades, :custom_sets, :steam_library, :goals, :decks, :duels, :ongoing_duels, :ongoing_duel, :snapshot_ids, :stakes, :duel_shot, :duel_turns, :placements_of
   end
 end

@@ -41,10 +41,19 @@ class Accounts::ExportOfTest < ActiveSupport::TestCase
     export = Accounts::ExportOf.call(@player)
 
     assert_equal [ "cheating" ], export.reports_filed.map(&:reason)
-    assert_equal [ :reason, :created_at ], export.reports_filed.first.to_h.keys
+    assert_equal [ :reason, :subject_kind, :subject_text, :created_at ], export.reports_filed.first.to_h.keys
     assert_equal [ "harassment" ], export.reports_received.map(&:reason)
     assert_equal [ :reason, :created_at, :handled_at ], export.reports_received.first.to_h.keys
     assert_nil export.reports_received.first.handled_at
+  end
+
+  test "a report filed about a squad name keeps its subject and the text the player saw" do
+    assert Accounts::ReportPlayer.new.call(reporter: @player, reported: @other, reason: "inappropriate_name", subject_kind: "squad_name",
+      subject_token: "squadtoken", subject_text: "Bad Name").success?
+
+    filed = Accounts::ExportOf.call(@player).reports_filed.sole
+
+    assert_equal [ "squad_name", "Bad Name" ], [ filed.subject_kind, filed.subject_text ]
   end
 
   test "moderation decisions about the player keep their kind, date and reason, never the staff member" do

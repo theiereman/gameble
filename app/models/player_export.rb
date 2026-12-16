@@ -46,6 +46,10 @@ class PlayerExport
       menuTheme: game.menu_theme || Game::MenuThemes::DEFAULT,
       friends: { count: game.friend_count },
       pendingInvitations: { received: game.invitations.received, sent: game.invitations.sent },
+      squad:,
+      squadInvitations: game.squad_invitations.map do
+        { direction: it.direction, squad: it.squad_name, status: it.status, sentAt: time(it.sent_at), expiresAt: time(it.expires_at) }
+      end,
       trades:,
       customSets: custom_sets,
       steamLibrary: steam_library,
@@ -73,7 +77,9 @@ class PlayerExport
       dailyPixelPlays: game.daily_pixel_plays.map do
         { puzzleDate: it.puzzle_date.iso8601, attempts: it.attempts, foundAt: time(it.found_at), finishedAt: time(it.finished_at), capsuleGranted: it.capsule_granted }
       end,
-      reportsFiled: accounts.reports_filed.map { { reason: it.reason, createdAt: time(it.created_at) } },
+      reportsFiled: accounts.reports_filed.map do
+        { reason: it.reason, subject: it.subject_kind, text: it.subject_text, createdAt: time(it.created_at) }.compact
+      end,
       reportsReceived: accounts.reports_received.map do
         { reason: it.reason, createdAt: time(it.created_at), handledAt: time(it.handled_at) }
       end,
@@ -122,6 +128,12 @@ class PlayerExport
           availableAt: time(pack.available_at), openedAt: time(pack.opened_at), revealMode: pack.reveal_mode,
           cards: pack.card_season_ids.filter_map { card(it) } }
       end
+    end
+
+    def squad
+      squad = game.squad
+      squad && { name: squad.name, role: squad.role, joinedAt: time(squad.joined_at), visibility: squad.visibility,
+        crest: squad.crest.transform_keys { it.to_s.delete_prefix("crest_").camelize(:lower) } }
     end
 
     def duels

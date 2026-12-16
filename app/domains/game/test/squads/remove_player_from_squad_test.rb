@@ -46,4 +46,21 @@ class Game::Squads::RemovePlayerFromSquadTest < ActiveSupport::TestCase
 
     assert_not Game::SquadMember.exists?(player_id: member.id)
   end
+
+  test "releasing a leader hands the squad over and leaves no invitation, exclusion or notice of theirs" do
+    leader = @world.private_members.first
+    heir = @world.private_members.second
+    outsider = accounts_players(:player)
+    Game::Friendship.create!(low_player_id: [ leader.id, outsider.id ].min, high_player_id: [ leader.id, outsider.id ].max)
+    Game::Squads::InviteToSquad.new.call(player: leader, invitee_token: outsider.token).value!
+    Game::SquadExclusion.create!(squad: @world.public_squad, player_id: leader.id)
+    Game::SquadNotice.write(leader.id, "removed", @world.public_squad.token)
+
+    Game::ReleasePlayer.new.call(player: leader).value!
+
+    assert_equal heir.id, @world.private_squad.reload.leader_id
+    assert_not Game::SquadInvitation.exists?(inviter_id: leader.id)
+    assert_not Game::SquadExclusion.exists?(player_id: leader.id)
+    assert_not Game::SquadNotice.exists?(player_id: leader.id)
+  end
 end
