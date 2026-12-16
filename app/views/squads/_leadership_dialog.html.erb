@@ -1,0 +1,23 @@
+<%# locals: (squad:, player:) %>
+<% dialog_id = squad_dialog_id("leadership", player.token) %>
+<% name = friend_name(player) %>
+<dialog id="<%= dialog_id %>" class="modal" aria-labelledby="<%= dialog_id %>-title" aria-describedby="<%= dialog_id %>-text"
+        data-controller="dialog" data-action="click->dialog#closeOnScrim">
+  <%= render PanelComponent.new(brackets: true, class: "modal__panel") do %>
+    <span class="modal__handle" aria-hidden="true"></span>
+    <div class="modal__head">
+      <p id="<%= dialog_id %>-title" class="modal__title kicker"><%= t("squads.leadership.title_for", name:) %></p>
+      <button type="button" class="modal__close" aria-label="<%= t("bottom_sheet.close") %>" data-action="dialog#close">
+        <%= pixel_icon("close", class: "modal__close-icon") %>
+      </button>
+    </div>
+    <%= form_with url: squad_leadership_path(token: squad.token), class: "squad__dialog-form", data: { turbo: false } do %>
+      <%= hidden_field_tag :successor, player.token, id: nil %>
+      <p id="<%= dialog_id %>-text"><%= t("squads.leadership.text_for", name:) %></p>
+      <div class="squad__dialog-actions">
+        <%= render ButtonComponent.new(type: :submit) do %><%= t("squads.leadership.confirm") %><% end %>
+        <%= render ButtonComponent.new(variant: :secondary, data: { action: "dialog#close" }) do %><%= t("squads.cancel") %><% end %>
+      </div>
+    <% end %>
+  <% end %>
+</dialog>

@@ -1,0 +1,39 @@
+<%# locals: (squad:, tab:, member_count:, member: false) %>
+<% content_for :back_button, true %>
+<% content_for :title, t("squads.title") %>
+<% content_for :screen_title, t("squads.title") %>
+<section class="squad page page--regular" aria-labelledby="squad-heading">
+  <h1 id="squad-heading" class="visually-hidden"><%= t("squads.title") %></h1>
+  <%= render PanelComponent.new(tag: :header, class: "squad__head") do %>
+    <%= render CrestComponent.new(squad:, size: 96) %>
+    <div class="squad__identity">
+      <h2 class="squad__name"><%= squad_name(squad) %></h2>
+      <p class="squad__facts">
+        <span class="squad__visibility"><%= t("squads.visibility.#{squad.visibility}") %></span>
+        <span><%= t("squads.members_count", count: member_count, max: Game::SquadMembership::SEATS) %></span>
+        <span><%= squad_wins(squad) %></span>
+      </p>
+    </div>
+    <% if !member && SquadPolicy.new(current_player, squad).join? %>
+      <div class="squad__join">
+        <% if Game::ProfileAccess.open_to_friends?(current_player) %>
+          <%= render ButtonComponent.new(variant: :secondary, size: :small, href: squad_join_path(token: squad.token), method: :post, aria_label: t("squads.join.named", name: squad_name(squad))) do %><%= t("squads.join.button") %><% end %>
+        <% else %>
+          <%= render ButtonComponent.new(variant: :secondary, size: :small, aria_disabled: true, describedby: "squad-private-line") do %><%= t("squads.join.button") %><% end %>
+          <p id="squad-private-line" class="squad__note"><%= t("squads.join.private_profile") %></p>
+        <% end %>
+      </div>
+    <% end %>
+  <% end %>
+  <%= turbo_frame_tag "squad-body", class: "squad__frame", target: "_top" do %>
+    <nav class="tabs squad__tabs" aria-label="<%= t("squads.tabs.label") %>">
+      <% tabs = { members: [ t("squads.tabs.members"), squad_path(token: squad.token) ], record: [ t("squads.tabs.record"), squad_record_path(token: squad.token) ] } %>
+      <% tabs[:settings] = [ t("squads.tabs.settings"), squad_settings_path(token: squad.token) ] if member %>
+      <% tabs.each do |key, (label, path)| %>
+        <%= link_to label, path, class: class_names("tabs__tab", "tabs__tab--current": key == tab), aria: { current: ("page" if key == tab) },
+              data: { turbo_frame: "squad-body", turbo_action: "advance" } %>
+      <% end %>
+    </nav>
+    <div class="tabs__panel"><%= yield %></div>
+  <% end %>
+</section>

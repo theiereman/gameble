@@ -1,0 +1,80 @@
+/* A squad's crest: a 16 x 18 pixel drawing at one of a few fixed widths, its two colours set per palette entry. */
+.crest {
+  display: block;
+  flex: none;
+  width: var(--crest-size);
+  height: calc(var(--crest-size) * 9 / 8);
+  shape-rendering: crispEdges;
+}
+
+.crest--size-16 {
+  --crest-size: 16px;
+}
+
+.crest--size-24 {
+  --crest-size: 24px;
+}
+
+.crest--size-32 {
+  --crest-size: 32px;
+}
+
+.crest--size-48 {
+  --crest-size: 48px;
+}
+
+.crest--size-96 {
+  --crest-size: 96px;
+}
+
+.crest--size-128 {
+  --crest-size: 128px;
+}
+
+.crest--size-160 {
+  --crest-size: 160px;
+}
+
+.crest-swatch--icon {
+  color: var(--color-text-max);
+}
+
+.crest-swatch--grey {
+  color: var(--color-rarity-commune);
+}
+
+.crest-swatch--jade {
+  color: var(--color-rarity-peu-commune);
+}
+
+.crest-swatch--sky {
+  color: var(--color-rarity-rare);
+}
+
+.crest-swatch--violet {
+  color: var(--color-rarity-epique);
+}
+
+.crest-swatch--gold {
+  color: var(--color-rarity-legendaire);
+}
+
+.crest-swatch--lime {
+  color: var(--color-lime);
+}
+
+.crest-swatch--orange {
+  color: var(--color-alert);
+}
+
+.crest-swatch--glacier {
+  color: var(--color-capsule-duel);
+}
+
+.crest-swatch--deep {
+  color: var(--color-line-deep);
+}
+
+.crest-swatch--night {
+  color: var(--color-panel-raised);
+}

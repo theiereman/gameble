@@ -1,5 +1,7 @@
 module Game
   module SquadMembership
+    SEATS = Squads::MAX_MEMBERS
+
     def self.squad_of(player)
       return if player.nil?
 

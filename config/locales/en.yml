@@ -6210,6 +6210,7 @@ en:
       profile: My profile
       settings: Settings
       sign_out: Sign out
+      squad: Squad
       support: Support
     rarity:
       columns:
@@ -6301,6 +6302,87 @@ en:
       previous: 'Back:'
     version:
       label: Deployed version
+  squads:
+    cancel: Cancel
+    create:
+      text: "%{name} is yours to lead."
+      throttled: Too many attempts. Try again in a minute.
+      title: Squad founded
+    directory:
+      empty: No public squad yet.
+      found: Found a squad
+      full: Full
+      heading: Public squads
+      in_squad_html: You are in %{name}.
+      screen: Directory
+      settings: Settings
+      title: Squad directory
+    founding:
+      create: Create
+      title: Found a squad
+      visibility: Visibility
+    join:
+      button: Join
+      named: Join %{name}
+      private_profile: "Your profile is private: you cannot join a squad."
+      text: You are in %{name}.
+      throttled: Too many attempts. Try again in a minute.
+      title: Squad joined
+    leadership:
+      confirm: Hand over the role
+      open: Hand over
+      open_for: Hand the role to %{name}
+      text: "%{name} is now Squad leader."
+      text_for: "%{name} becomes Squad leader; you stay a member."
+      throttled: Too many attempts. Try again in a minute.
+      title: Role handed over
+      title_for: Hand the role to %{name}?
+    leave:
+      button: Leave the squad
+      confirm: Leave
+      hand_over_first: Hand over the role before leaving.
+      text: You left %{name}.
+      text_alone: "You are the only member: leaving dissolves the squad."
+      text_for: You leave the squad. You can join another one in an hour.
+      throttled: Too many attempts. Try again in a minute.
+      title: Squad left
+      title_for: Leave %{name}?
+    members:
+      heading: Members %{count} / %{max}
+      leader: Squad leader
+    members_count: "%{count} / %{max} members"
+    name:
+      counter: "%{count} / %{max}"
+      invalid: A squad name holds 3 to 24 characters, with no hidden ones.
+      label: Squad name
+      taken: This name is already taken.
+      too_long: 24 characters at most.
+      too_short: At least 3 characters.
+    record:
+      empty: No war played yet.
+    settings:
+      leader: Squad leader
+      hand_over: Hand over the role
+      leave: Leave the squad
+      name: Squad name
+      visibility: Visibility
+    tabs:
+      label: Squad sections
+      members: Members
+      record: Record
+      settings: Settings
+    title: Squad
+    unavailable:
+      body: It may have been dissolved.
+      directory: Squad directory
+      title: This squad does not exist
+    visibility:
+      private: Private
+      public: Public
+    wins:
+      one: "%{count} win"
+      other: "%{count} wins"
+      zero: "%{count} win"
   showcase_editors:
     show:
       count: "%{chosen}/%{total}"

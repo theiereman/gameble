@@ -1,0 +1,289 @@
+require "test_helper"
+require_relative "../support/counting_rate_limit"
+require_relative "../support/steam_sign_in"
+require_relative "../support/squad_fixtures"
+require_relative "../../app/domains/game/test/support/friendships"
+
+class SquadsControllerTest < ActionDispatch::IntegrationTest
+  include CountingRateLimit
+  include SteamSignIn
+  include SquadFixtures
+  include Friendships
+
+  setup do
+    @world = build_squad_world
+    @free = accounts_players(:player)
+  end
+
+  test "a visitor is sent to the landing" do
+    get squads_path(locale: :fr)
+
+    assert_redirected_to home_path(locale: :fr)
+  end
+
+  test "the player menu sends a player without a squad to the directory and a member to their squad" do
+    sign_in(@free)
+    get own_squad_path(locale: :fr)
+    assert_redirected_to squads_path(locale: :fr)
+
+    sign_in(@world.public_members.first)
+    get own_squad_path(locale: :fr)
+    assert_redirected_to squad_path(locale: :fr, token: @world.public_squad.token)
+  end
+
+  test "the directory lists public squads, free seats first, each with its crest and a join button" do
+    sign_in(@free)
+
+    get squads_path(locale: :fr)
+
+    assert_response :success
+    assert_select "main h1", "Annuaire des escouades"
+    assert_select ".squads__heading", /Escouades publiques\s*2/
+    assert_select ".squads__row", 2
+    assert_select ".squads__row:first-child" do
+      assert_select ".squads__name", "Les Veilleurs"
+      assert_select ".squads__facts", "4 / 5 membres · 0 victoire"
+      assert_select "svg.crest.crest--size-32[aria-hidden=true]"
+      assert_select "form[action=?] button[aria-label='Rejoindre Les Veilleurs']", squad_join_path(locale: :fr, token: @world.public_squad.token)
+    end
+    assert_select ".squads__row:last-child .squads__full", "Complète"
+    assert_select ".squads__row", text: /Cercle Secret/, count: 0
+    assert_select ".squads__row", text: /Ancienne Garde/, count: 0
+    assert_select "dialog#squad-founding-sheet[open]", 0
+  end
+
+  test "an empty directory says so" do
+    [ @world.public_squad, @world.full_squad ].each { it.update!(dissolved_at: Time.current) }
+    sign_in(@free)
+
+    get squads_path(locale: :fr)
+
+    assert_select ".empty-state, .squads__row", text: /Aucune escouade publique pour l'instant\./
+  end
+
+  test "a player in a squad sees the list without join or founding buttons, under a line naming their squad" do
+    sign_in(@world.public_members.first)
+
+    get squads_path(locale: :fr)
+
+    assert_select ".squads__line a[href=?]", squad_path(locale: :fr, token: @world.public_squad.token), "Les Veilleurs"
+    assert_select "form[action*='/join']", 0
+    assert_select "dialog#squad-founding-sheet", 0
+    assert_select "button", text: "Créer une escouade", count: 0
+  end
+
+  test "a private-profile player sees the join buttons disabled beside the private line" do
+    force_visibility(@free, :private)
+    sign_in(@free)
+
+    get squads_path(locale: :fr)
+
+    assert_select ".squads__line", /Votre profil est privé : vous ne pouvez pas rejoindre d'escouade\./
+    assert_select ".squads__row:first-child button[aria-disabled=true]"
+    assert_select "form[action*='/join']", 0
+  end
+
+  test "the founding sheet founds a public squad and opens its page" do
+    sign_in(@free)
+
+    post squads_path(locale: :fr), params: { name: "Les Pixels Errants", visibility: "public" }
+
+    squad = Game::SquadMembership.squad_of(@free)
+    assert_equal "Les Pixels Errants", squad.name
+    assert_redirected_to squad_path(locale: :fr, token: squad.token)
+    assert_equal "Escouade créée", flash[:toast_title]
+  end
+
+  test "a name that is too short, too long or taken is refused inline with the sheet open" do
+    sign_in(@free)
+
+    { "ab" => "3 caractères au moins.", ("x" * 25) => "24 caractères au plus.", "les veilleurs" => "Ce nom est déjà pris." }.each do |name, line|
+      post squads_path(locale: :fr), params: { name:, visibility: "private" }
+
+      assert_response :unprocessable_content
+      assert_select "dialog#squad-founding-sheet[open]" do
+        assert_select ".squad-form__error", line
+        assert_select ".squad-form__input--refused[value=?]", name
+        assert_select "input[name=visibility][value=private][checked]"
+      end
+    end
+    assert_nil Game::SquadMembership.squad_of(@free)
+  end
+
+  test "a player already in a squad cannot found another" do
+    sign_in(@world.public_members.first)
+
+    post squads_path(locale: :fr), params: { name: "Autre Garde", visibility: "public" }
+
+    assert_response :forbidden
+  end
+
+  test "joining a public squad takes one click and lands on its page" do
+    sign_in(@free)
+
+    post squad_join_path(locale: :fr, token: @world.public_squad.token)
+
+    assert_redirected_to squad_path(locale: :fr, token: @world.public_squad.token)
+    assert_equal @world.public_squad, Game::SquadMembership.squad_of(@free)
+    assert_equal "Escouade rejointe", flash[:toast_title]
+  end
+
+  test "a full squad says so and a dissolved squad's join goes back to the directory" do
+    sign_in(@free)
+
+    post squad_join_path(locale: :fr, token: @world.full_squad.token)
+    assert_redirected_to squad_path(locale: :fr, token: @world.full_squad.token)
+    assert_equal I18n.t("errors.game.squad_full", locale: :fr), flash[:alert]
+
+    post squad_join_path(locale: :fr, token: @world.dissolved_squad.token)
+    assert_redirected_to squads_path(locale: :fr)
+    assert_equal I18n.t("errors.game.squad_dissolved", locale: :fr), flash[:alert]
+  end
+
+  test "a private squad cannot be joined from the page" do
+    sign_in(@free)
+
+    post squad_join_path(locale: :fr, token: @world.private_squad.token)
+
+    assert_response :forbidden
+  end
+
+  test "a private-profile player's join is refused with its reason" do
+    force_visibility(@free, :private)
+    sign_in(@free)
+
+    post squad_join_path(locale: :fr, token: @world.public_squad.token)
+
+    assert_equal I18n.t("errors.game.profile_private", locale: :fr), flash[:alert]
+    assert_nil Game::SquadMembership.squad_of(@free)
+  end
+
+  test "the squad page shows the head, the three tabs and the members, the leader first" do
+    sign_in(@world.public_members.second)
+
+    get squad_path(locale: :fr, token: @world.public_squad.token)
+
+    assert_response :success
+    assert_select ".squad__name", "Les Veilleurs"
+    assert_select ".squad__head svg.crest.crest--size-96[aria-hidden=true]"
+    assert_select ".squad__facts", /Publique\s+4 \/ 5 membres\s+0 victoire/
+    assert_select "nav.tabs a.tabs__tab", 3
+    assert_select "nav.tabs a.tabs__tab--current[aria-current=page]", "Membres"
+    assert_select ".squad__member", 4
+    assert_select ".squad__member:first-child .squad__role", "Chef d'escouade"
+    assert_select ".squad__join", 0
+  end
+
+  test "a viewer outside the squad sees a join button and no settings tab" do
+    sign_in(@free)
+
+    get squad_path(locale: :fr, token: @world.public_squad.token)
+
+    assert_select ".squad__join form[action=?]", squad_join_path(locale: :fr, token: @world.public_squad.token)
+    assert_select "nav.tabs a.tabs__tab", 2
+    assert_select "nav.tabs a[href=?]", squad_settings_path(locale: :fr, token: @world.public_squad.token), 0
+  end
+
+  test "a friends-only member's row has no profile link for a viewer outside the squad, and one for a friend" do
+    shy = @world.public_members.third
+    force_visibility(shy, :friends_only)
+    sign_in(@free)
+
+    get squad_path(locale: :fr, token: @world.public_squad.token)
+    assert_select ".squad__member a[href=?]", brother_path(locale: :fr, token: shy.token), 0
+    assert_select ".squad__member", text: /#{Regexp.escape(shy.persona_name)}/
+
+    make_friends(@free, shy)
+    get squad_path(locale: :fr, token: @world.public_squad.token)
+    assert_select ".squad__member a[href=?]", brother_path(locale: :fr, token: shy.token)
+  end
+
+  test "a dissolved squad's token answers 404 at all three addresses" do
+    sign_in(@free)
+
+    [ squad_path(locale: :fr, token: @world.dissolved_squad.token), squad_record_path(locale: :fr, token: @world.dissolved_squad.token),
+      squad_settings_path(locale: :fr, token: @world.dissolved_squad.token), squad_path(locale: :fr, token: "a" * 24) ].each do |path|
+      get path
+      assert_response :not_found
+    end
+  end
+
+  test "the record tab has its empty state" do
+    sign_in(@free)
+
+    get squad_record_path(locale: :fr, token: @world.public_squad.token)
+
+    assert_select "nav.tabs a.tabs__tab--current", "Palmarès"
+    assert_select ".tabs__panel", /Aucune guerre pour l'instant\./
+  end
+
+  test "only members open the settings" do
+    sign_in(@free)
+    get squad_settings_path(locale: :fr, token: @world.public_squad.token)
+    assert_response :forbidden
+
+    sign_in(@world.public_members.second)
+    get squad_settings_path(locale: :fr, token: @world.public_squad.token)
+    assert_response :success
+    assert_select ".squad__setting", text: /Quitter l'escouade/
+    assert_select ".squad__hand-over", 0
+    assert_select "dialog#squad-leave"
+  end
+
+  test "the leader hands over from the settings, then leaves" do
+    leader, successor = @world.public_members.first, @world.public_members.second
+    sign_in(leader)
+
+    get squad_settings_path(locale: :fr, token: @world.public_squad.token)
+    assert_select ".squad__hand-over-row", 3
+    assert_select "dialog#squad-leave", 0, "a leader with members left hands over first"
+    assert_select ".squad__note", "Passez le rôle avant de quitter l'escouade."
+
+    post squad_leadership_path(locale: :fr, token: @world.public_squad.token), params: { successor: successor.token }
+    assert_redirected_to squad_settings_path(locale: :fr, token: @world.public_squad.token)
+    assert_equal "Rôle transmis", flash[:toast_title]
+    assert_equal successor.id, @world.public_squad.reload.leader_id
+
+    post leave_squad_path(locale: :fr)
+    assert_redirected_to squads_path(locale: :fr)
+    assert_nil Game::SquadMembership.squad_of(leader)
+    assert_equal "Escouade quittée", flash[:toast_title]
+  end
+
+  test "a member who is not the leader cannot hand over, and a hand-over to a stranger is refused" do
+    sign_in(@world.public_members.second)
+    post squad_leadership_path(locale: :fr, token: @world.public_squad.token), params: { successor: @world.public_members.third.token }
+    assert_response :forbidden
+
+    sign_in(@world.public_members.first)
+    post squad_leadership_path(locale: :fr, token: @world.public_squad.token), params: { successor: @free.token }
+    assert_equal I18n.t("errors.game.not_a_member", locale: :fr), flash[:alert]
+  end
+
+  test "a leader with members left cannot leave, and a player without a squad is refused" do
+    sign_in(@world.public_members.first)
+    post leave_squad_path(locale: :fr)
+    assert_equal I18n.t("errors.game.leader_must_hand_over", locale: :fr), flash[:alert]
+
+    sign_in(@free)
+    post leave_squad_path(locale: :fr)
+    assert_response :forbidden
+  end
+
+  test "the squad actions are limited per minute" do
+    sign_in(@free)
+    token = "a" * 24
+    limited = [
+      [ SquadsController, "squads.create.throttled", -> { post squads_path(locale: :fr), params: { name: "ab" } } ],
+      [ SquadJoinsController, "squads.join.throttled", -> { post squad_join_path(locale: :fr, token:) } ],
+      [ SquadLeavesController, "squads.leave.throttled", -> { post leave_squad_path(locale: :fr) } ],
+      [ SquadLeadershipsController, "squads.leadership.throttled", -> { post squad_leadership_path(locale: :fr, token:) } ]
+    ]
+
+    limited.each do |controller, key, request|
+      with_counting_rate_limit(controller) { 31.times { instance_exec(&request) } }
+
+      assert_equal I18n.t(key, locale: :fr), flash[:alert], controller.name
+    end
+  end
+end

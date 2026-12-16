@@ -40,4 +40,18 @@ class SquadPolicyTest < ActiveSupport::TestCase
     assert_not policy(@world.public_members.first, @world.full_squad).hand_over?
     assert_not policy(accounts_players(:administrator), @world.public_squad).hand_over?
   end
+
+  test "any signed-in player may read the directory and a squad page, a visitor may not" do
+    assert policy(accounts_players(:player)).index?
+    assert policy(accounts_players(:player), @world.public_squad).show?
+    assert_not policy(nil).index?
+    assert_not policy(nil, @world.public_squad).show?
+  end
+
+  test "only a member opens the settings" do
+    assert policy(@world.public_members.second, @world.public_squad).settings?
+    assert_not policy(accounts_players(:player), @world.public_squad).settings?
+    assert_not policy(@world.public_members.second, @world.full_squad).settings?
+    assert_not policy(nil, @world.public_squad).settings?
+  end
 end

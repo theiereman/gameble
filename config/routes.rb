@@ -240,6 +240,17 @@ Rails.application.routes.draw do
     post "friends/:token/remove" => "friends#remove", as: :remove_friend,
       constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
 
+    # Squads: the player's own squad (or the directory without one), the directory, a squad's page at its three addresses, and what a player does there.
+    get "squad" => "own_squads#show", as: :own_squad
+    get "squads" => "squads#index", as: :squads
+    post "squads" => "squads#create"
+    post "squad/leave" => "squad_leaves#create", as: :leave_squad
+    get "squads/:token" => "squads#show", as: :squad, constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
+    get "squads/:token/record" => "squads#record", as: :squad_record, constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
+    get "squads/:token/settings" => "squads#settings", as: :squad_settings, constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
+    post "squads/:token/join" => "squad_joins#create", as: :squad_join, constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
+    post "squads/:token/leadership" => "squad_leaderships#create", as: :squad_leadership, constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
+
     # The activity feed: public, read only.
     get "feed" => "feeds#show", as: :feed
     # The feed's type choice on its own, which the app opens as a native sheet.

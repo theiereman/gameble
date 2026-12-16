@@ -1,0 +1,50 @@
+<% leader = Game::SquadMembership.leader?(current_player, @squad) %>
+<% others = @members.reject { it.player == current_player } %>
+<%= render layout: "squads/shell", locals: { squad: @squad, tab: :settings, member_count: @member_count, member: true } do %>
+  <dl class="squad__settings">
+    <div class="squad__setting">
+      <dt class="squad__label kicker"><%= t("squads.settings.name") %></dt>
+      <dd class="squad__value"><%= squad_name(@squad) %></dd>
+    </div>
+    <div class="squad__setting">
+      <dt class="squad__label kicker"><%= t("squads.settings.visibility") %></dt>
+      <dd class="squad__value"><%= t("squads.visibility.#{@squad.visibility}") %></dd>
+    </div>
+    <div class="squad__setting">
+      <dt class="squad__label kicker"><%= t("squads.settings.leader") %></dt>
+      <dd class="squad__value"><%= friend_name(@members.find(&:leader?)&.player) %></dd>
+    </div>
+    <% if leader && others.any? %>
+      <div class="squad__setting">
+        <dt class="squad__label kicker"><%= t("squads.settings.hand_over") %></dt>
+        <dd class="squad__value">
+          <ul class="squad__hand-over">
+            <% others.each do |row| %>
+              <% name = friend_name(row.player) %>
+              <li class="squad__hand-over-row">
+                <span><%= name %></span>
+                <%= render ButtonComponent.new(variant: :secondary, size: :small, opens: squad_dialog_id("leadership", row.player.token), aria_label: t("squads.leadership.open_for", name:)) do %><%= t("squads.leadership.open") %><% end %>
+              </li>
+            <% end %>
+          </ul>
+        </dd>
+      </div>
+    <% end %>
+    <div class="squad__setting">
+      <dt class="squad__label kicker"><%= t("squads.settings.leave") %></dt>
+      <dd class="squad__value">
+        <% if leader && others.any? %>
+          <p class="squad__note"><%= t("squads.leave.hand_over_first") %></p>
+        <% else %>
+          <%= render ButtonComponent.new(variant: :secondary, size: :small, opens: squad_dialog_id("leave")) do %><%= t("squads.leave.button") %><% end %>
+        <% end %>
+      </dd>
+    </div>
+  </dl>
+  <% if leader %>
+    <% others.each do |row| %>
+      <%= render "squads/leadership_dialog", squad: @squad, player: row.player %>
+    <% end %>
+  <% end %>
+  <%= render "squads/leave_dialog", squad: @squad, alone: @members.size == 1 unless leader && others.any? %>
+<% end %>

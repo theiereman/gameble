@@ -1,0 +1,3 @@
+<%= render layout: "squads/shell", locals: { squad: @squad, tab: :record, member_count: @member_count, member: @viewer_member } do %>
+  <%= render EmptyStateComponent.new(line: t("squads.record.empty")) %>
+<% end %>

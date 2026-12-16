@@ -311,6 +311,7 @@ fr:
         other: "%{number} éléments en attente de vous"
       profile: "Mon profil"
       friends: "Amis"
+      squad: "Escouade"
       settings: "Paramètres"
       support: "Soutenir"
       back_office: "Back-office"
@@ -4663,6 +4664,87 @@ fr:
     create:
       sent: "Merci. L'équipe de modération examinera ce profil. Le joueur ne verra pas qui l'a signalé."
       throttled: "Trop de tentatives en une minute. Réessayez dans un instant."
+  squads:
+    cancel: "Annuler"
+    create:
+      text: "Vous dirigez %{name}."
+      throttled: "Trop de tentatives. Réessayez dans une minute."
+      title: "Escouade créée"
+    directory:
+      empty: "Aucune escouade publique pour l'instant."
+      found: "Créer une escouade"
+      full: "Complète"
+      heading: "Escouades publiques"
+      in_squad_html: "Vous êtes dans l'escouade %{name}."
+      screen: "Annuaire"
+      settings: "Réglages"
+      title: "Annuaire des escouades"
+    founding:
+      create: "Créer"
+      title: "Créer une escouade"
+      visibility: "Visibilité"
+    join:
+      button: "Rejoindre"
+      named: "Rejoindre %{name}"
+      private_profile: "Votre profil est privé : vous ne pouvez pas rejoindre d'escouade."
+      text: "Vous êtes dans l'escouade %{name}."
+      throttled: "Trop de tentatives. Réessayez dans une minute."
+      title: "Escouade rejointe"
+    leadership:
+      confirm: "Passer le rôle"
+      open: "Passer le rôle"
+      open_for: "Passer le rôle à %{name}"
+      text: "%{name} est maintenant Chef d'escouade."
+      text_for: "%{name} devient Chef d'escouade ; vous restez membre."
+      throttled: "Trop de tentatives. Réessayez dans une minute."
+      title: "Rôle transmis"
+      title_for: "Passer le rôle à %{name} ?"
+    leave:
+      button: "Quitter l'escouade"
+      confirm: "Quitter"
+      hand_over_first: "Passez le rôle avant de quitter l'escouade."
+      text: "Vous avez quitté %{name}."
+      text_alone: "Vous êtes le seul membre : quitter dissout l'escouade."
+      text_for: "Vous quittez l'escouade. Vous pourrez en rejoindre une autre dans une heure."
+      throttled: "Trop de tentatives. Réessayez dans une minute."
+      title: "Escouade quittée"
+      title_for: "Quitter %{name} ?"
+    members:
+      heading: "Membres %{count} / %{max}"
+      leader: "Chef d'escouade"
+    members_count: "%{count} / %{max} membres"
+    name:
+      counter: "%{count} / %{max}"
+      invalid: "Un nom d'escouade compte de 3 à 24 caractères, sans caractère caché."
+      label: "Nom de l'escouade"
+      taken: "Ce nom est déjà pris."
+      too_long: "24 caractères au plus."
+      too_short: "3 caractères au moins."
+    record:
+      empty: "Aucune guerre pour l'instant."
+    settings:
+      leader: "Chef d'escouade"
+      hand_over: "Passer le rôle"
+      leave: "Quitter l'escouade"
+      name: "Nom de l'escouade"
+      visibility: "Visibilité"
+    tabs:
+      label: "Sections de l'escouade"
+      members: "Membres"
+      record: "Palmarès"
+      settings: "Réglages"
+    title: "Escouade"
+    unavailable:
+      body: "Elle a peut-être été dissoute."
+      directory: "Annuaire des escouades"
+      title: "Cette escouade n'existe pas"
+    visibility:
+      private: "Privée"
+      public: "Publique"
+    wins:
+      one: "%{count} victoire"
+      other: "%{count} victoires"
+      zero: "%{count} victoire"
   showcase_editors:
     show:
       title: "Modifier la vitrine"
