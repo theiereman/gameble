@@ -77,7 +77,7 @@ class Game::PlayerWeekFactsTest < ActiveSupport::TestCase
   test "a streak of seven days or more that ended recently is a broken streak" do
     claim_days(@player, days_back(today - 2, 7))
 
-    assert_equal [ 0, 7 ], [ facts.daily_bonus_streak, facts.broken_streak ]
+    assert_equal [ 0, 7, 2 ], [ facts.daily_bonus_streak, facts.broken_streak, facts.broken_streak_ended_days_ago ]
   end
 
   test "a short streak, an old break or no claim is no broken streak" do
