@@ -3,7 +3,7 @@ title: 'A war settles, and the record shows it'
 type: feature
 ticket: '5'
 created: '2026-12-16'
-status: in-review
+status: done
 baseline_revision: '81b4dcdfd71a6ce42a990ab85ac983b7093ad35b'
 route: full
 route_source: auto
