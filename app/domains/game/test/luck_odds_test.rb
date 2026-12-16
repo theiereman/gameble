@@ -44,6 +44,21 @@ class Game::LuckOddsTest < ActiveSupport::TestCase
     assert_in_delta reward.variance, variance, 8
   end
 
+  test "a war capsule promises the reward odds and its guaranteed Epic or better over three cards, as the draw itself does" do
+    pool = Game::DrawPool::Snapshot.new(key: nil, season_id: nil, tiers: (1..5).to_h { [ it, [ it ] ] }, tier_by_id: (1..5).to_h { [ it, it ] })
+    random = Random.new(263)
+    scores = Array.new(60_000) do
+      Game::RewardDraw.cards(pool:, size: Game::Pack::WAR_SIZE, odds: Game::DrawOdds::WAR, random:).sum { Game::LuckOdds.points(it) }
+    end
+    mean = scores.sum.fdiv(scores.size)
+    variance = scores.sum { (it - mean)**2 }.fdiv(scores.size)
+    war = Game::LuckOdds.of(:war)
+
+    assert_equal Game::DrawOdds::REWARD, Game::DrawOdds::WAR
+    assert_in_delta war.points, mean, 0.25
+    assert_in_delta war.variance, variance, 8
+  end
+
   test "the tenth pack after nine without a Rare promises the first session's guarantee, as the draw itself does" do
     pool = Game::DrawPool::Snapshot.new(key: nil, season_id: nil, tiers: (1..5).to_h { [ it, [ it ] ] }, tier_by_id: (1..5).to_h { [ it, it ] })
     random = Random.new(262)

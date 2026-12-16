@@ -1298,6 +1298,7 @@ en:
       duel: DUEL CAPSULE
       pixel: PIXEL CAPSULE
       reward: GOAL
+      war: WAR CAPSULE
     card_label: "%{title} — %{details}"
     close: Close
     continue: Continue
@@ -1319,6 +1320,7 @@ en:
       duel: DUEL CAPSULE
       pixel: PIXEL CAPSULE
       reward: MISSION REWARD
+      war: WAR CAPSULE
     origin_label: Origin
     reserves:
       empty_special: No special capsule yet
@@ -1412,6 +1414,7 @@ en:
       origin_opening: 'OPENING · %{origin}'
       origin_pixel: PIXEL CAPSULE
       origin_reward: MISSION REWARD
+      origin_war: WAR CAPSULE
       reserve_unit:
         one: capsule in reserve
         other: capsules in reserve
@@ -3326,6 +3329,7 @@ en:
         pixel: Pixel capsules
         regular: Standard capsules
         reward: Mission rewards
+        war: War capsules
       rank: Rank %{rank} of %{count}
       title: Fortune
     scale: "/ ±%{limit}"

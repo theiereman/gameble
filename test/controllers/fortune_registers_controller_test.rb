@@ -216,7 +216,7 @@ class FortuneRegistersControllerTest < ActionDispatch::IntegrationTest
       assert_select ".profile-figure--rarity-5 .profile-figure__value", "5"
       assert_select ".fortune__standing", /Top\s*100%/
       assert_select ".fortune-odds h3", "Behind the luck"
-      assert_select ".fortune-odds tbody tr", 4
+      assert_select ".fortune-odds tbody tr", 5
       assert_select ".fortune-odds tfoot td:first-of-type", "1"
       assert_select ".fortune-odds__formula", /\A\s*Luck score: \(500 earned − [\d.]+ expected\) ÷ √[\d.]+ = [\d.]+\s*\z/
     end
@@ -229,14 +229,14 @@ class FortuneRegistersControllerTest < ActionDispatch::IntegrationTest
 
     get brother_path(locale: :en, token: @player.token)
 
-    assert_select ".fortune-odds tbody tr", 5
-    assert_select ".fortune-odds tbody tr:last-of-type" do
+    assert_select ".fortune-odds tbody tr", 6
+    assert_select ".fortune-odds tbody tr:nth-of-type(5)" do
       assert_select "th", "Pixel capsules"
       assert_select "td", text: "Varies", count: 2
     end
     assert_select ".fortune-odds tbody tr:first-of-type td:nth-of-type(2)", /\A\d+\.\d{2}\z/
     assert_select ".fortune-odds .fortune-odds__intro", count: 2
-    assert_select ".fortune-odds tbody tr:nth-of-type(5) th", "Pixel capsules"
+    assert_select ".fortune-odds tbody tr:nth-of-type(6) th", "War capsules"
   end
 
   test "a player's card for the dialog: name, Add friend for a stranger, the week's share and rarities, then a link to the full profile" do

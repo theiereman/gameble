@@ -120,6 +120,21 @@ class BoosterTest < ApplicationSystemTestCase
     opened_pack_count(@player)
   end
 
+  test "a war capsule waits in the special reserve in its violet origin and opens to three cards, one of them Epic or better" do
+    create_pack(@player, kind: :war, cards: card_ids(:common_card_one, :uncommon_card_one, :portal_one), available_at: 1.hour.ago)
+    visit booster_path(locale: :en, reserve: "special")
+    assert_selector ".booster[data-origin=war]"
+    assert_selector ".booster-canister__kind--war", text: "WAR CAPSULE"
+    assert_equal "rgb(123, 79, 208)", page.evaluate_script("getComputedStyle(document.querySelector('.booster-canister__label-head')).backgroundColor")
+
+    open_canister
+
+    assert_dealt(3)
+    pack = sole_opened_pack(@player)
+    assert_equal "war", pack.kind
+    assert_operator Catalog::CardSeasonTiers.call(pack.card_season_ids).values.max, :>=, 4
+  end
+
   test "an opening deals the cards face down; each reveal shows its card, says it, and raises the top bar's count then" do
     open_screen(card_ids(:common_card_one, :uncommon_card_one, :rare_card_one, :portal_one, :common_card_one), more: true)
     commons = Integer(rarity_count("common"))

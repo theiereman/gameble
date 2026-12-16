@@ -14,6 +14,8 @@ module Game
 
     REWARD = { 2 => 7_000, 3 => 2_400, 4 => 588, 5 => 12 }.freeze
 
+    WAR = REWARD
+
     EPIC_OR_BETTER = { 4 => 9_809, 5 => 191 }.freeze
   end
 end

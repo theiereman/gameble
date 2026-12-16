@@ -2520,6 +2520,7 @@ fr:
       reward: "RÉCOMPENSE DE MISSION"
       duel: "CAPSULE DE DUEL"
       pixel: "CAPSULE PIXEL"
+      war: "CAPSULE DE GUERRE"
     origin_label: "Origine"
     reserves:
       label: "Réserves de capsules"
@@ -2541,6 +2542,7 @@ fr:
       reward: "OBJECTIF"
       duel: "CAPSULE DE DUEL"
       pixel: "CAPSULE PIXEL"
+      war: "CAPSULE DE GUERRE"
     result: "Résultat de la capsule"
     card_label: "%{title} — %{details}"
     legendary_banner: "%{rarity} !"
@@ -2565,6 +2567,7 @@ fr:
       origin_opening: "EN OUVERTURE · %{origin}"
       origin_pixel: "CAPSULE PIXEL"
       origin_reward: "RÉCOMPENSE DE MISSION"
+      origin_war: "CAPSULE DE GUERRE"
       special_arrived: "Une capsule spéciale est arrivée."
       standard_ready: "Une capsule standard est prête."
       tab_special: "SPÉCIALES · %{n}"
@@ -3917,6 +3920,7 @@ fr:
         reward: "Récompenses de mission"
         duel: "Capsules de duel"
         pixel: "Capsules Pixel"
+        war: "Capsules de guerre"
       empty:
         week: "Aucune capsule ouverte cette semaine."
         all_time: "Aucune capsule ouverte pour l'instant."

@@ -40,7 +40,7 @@ class Game::FortuneTest < ActiveSupport::TestCase
     2.times { open }
 
     fortune = tally
-    assert_equal({ "regular" => 1, "bonus" => 1, "reward" => 0, "duel" => 0, "pixel" => 0 }, fortune.packs_by_kind)
+    assert_equal({ "regular" => 1, "bonus" => 1, "reward" => 0, "duel" => 0, "pixel" => 0, "war" => 0 }, fortune.packs_by_kind)
     assert_equal 11, fortune.actual_points
     assert_in_delta 2.925 + 11.7, fortune.expected_points, 1e-9
     assert_in_delta 42.613875 + 334.47, fortune.variance, 1e-9
@@ -51,7 +51,7 @@ class Game::FortuneTest < ActiveSupport::TestCase
     open
 
     fortune = tally
-    assert_equal({ "regular" => 0, "bonus" => 0, "reward" => 0, "duel" => 1, "pixel" => 0 }, fortune.packs_by_kind)
+    assert_equal({ "regular" => 0, "bonus" => 0, "reward" => 0, "duel" => 1, "pixel" => 0, "war" => 0 }, fortune.packs_by_kind)
     assert_equal 11, fortune.actual_points
     assert_in_delta Game::LuckOdds.of(:bonus).points, fortune.expected_points, 1e-9
     assert_in_delta Game::LuckOdds.of(:bonus).variance, fortune.variance, 1e-9
@@ -63,12 +63,23 @@ class Game::FortuneTest < ActiveSupport::TestCase
     assert_equal 1, Game::FortuneBoard.summary(:all_time).packs_opened
   end
 
+  test "a war capsule counts in its own column with what a reward pack promises over its three cards" do
+    create_pack(@player, kind: :war, cards: ids(:uncommon_card_one, :rare_card_one, :legendary_card_one), available_at: 2.minutes.ago)
+    open
+
+    fortune = tally
+    assert_equal({ "regular" => 0, "bonus" => 0, "reward" => 0, "duel" => 0, "pixel" => 0, "war" => 1 }, fortune.packs_by_kind)
+    assert_equal 106, fortune.actual_points
+    assert_in_delta Game::LuckOdds.of(:war).points, fortune.expected_points, 1e-9
+    assert_in_delta Game::LuckOdds.of(:war).variance, fortune.variance, 1e-9
+  end
+
   test "a pixel capsule counts in its own column with the standard odds as the default, as an opening and as a rebuild" do
     create_pack(@player, kind: :pixel, cards: ids(:uncommon_card_one, :rare_card_one, :rare_card_one), available_at: 2.minutes.ago)
     open
 
     fortune = tally
-    assert_equal({ "regular" => 0, "bonus" => 0, "reward" => 0, "duel" => 0, "pixel" => 1 }, fortune.packs_by_kind)
+    assert_equal({ "regular" => 0, "bonus" => 0, "reward" => 0, "duel" => 0, "pixel" => 1, "war" => 0 }, fortune.packs_by_kind)
     assert_equal 11, fortune.actual_points
     assert_in_delta Game::LuckOdds.table(Game::DrawOdds::REGULAR, 3).points, fortune.expected_points, 1e-9
 

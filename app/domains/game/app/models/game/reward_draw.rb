@@ -2,8 +2,8 @@ module Game
   module RewardDraw
     MIN_TIER = 4
 
-    def self.cards(pool:, random: SecureRandom)
-      cards = Draw.pack(odds: DrawOdds::REWARD, size: Pack::SIZE, random:, pool:)
+    def self.cards(pool:, size: Pack::SIZE, odds: DrawOdds::REWARD, random: SecureRandom)
+      cards = Draw.pack(odds:, size:, random:, pool:)
       return cards if holds_epic_or_better?(cards, pool)
 
       cards[random.random_number(cards.size)] = Draw.card(tier: Draw.tier(odds: DrawOdds::EPIC_OR_BETTER, random:), random:, pool:)
