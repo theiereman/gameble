@@ -250,6 +250,7 @@ Rails.application.routes.draw do
     get "squads/:token/record" => "squads#record", as: :squad_record, constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
     get "squads/:token/settings" => "squads#settings", as: :squad_settings, constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
     post "squads/:token/report" => "reports#squad", as: :squad_report, constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
+    post "messages/:token/report" => "reports#message", as: :message_report, constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
     post "squads/:token/join" => "squad_joins#create", as: :squad_join, constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
     post "squads/:token/leadership" => "squad_leaderships#create", as: :squad_leadership, constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
 

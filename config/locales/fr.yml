@@ -4426,6 +4426,9 @@ fr:
       field: "Votre message"
       heading: "Messages"
       messages: "Messages"
+      menu: "Plus d'actions sur le message de %{name} de %{time}"
+      report: "Signaler"
+      report_message: "Signaler le message de %{name} de %{time}"
       send: "Envoyer"
       sent: "Message envoyé."
       throttled: "Vous écrivez trop vite. Réessayez dans %{seconds} secondes."
@@ -4697,7 +4700,13 @@ fr:
     create:
       sent: "Merci. L'équipe de modération examinera ce profil. Le joueur ne verra pas qui l'a signalé."
       squad_sent: "Merci. L'équipe de modération examinera ce nom. Le chef d'escouade ne verra pas qui l'a signalé."
+      message_sent: "Merci. L'équipe de modération examinera ce message. %{name} ne verra pas qui l'a signalé."
       throttled: "Trop de tentatives en une minute. Réessayez dans un instant."
+    message_dialog:
+      title: "Signaler ce message"
+      legend: "Pourquoi signalez-vous ce message ?"
+      note: "L'équipe de modération examinera ce message. L'auteur ne verra pas qui l'a signalé."
+      submit: "ENVOYER LE SIGNALEMENT"
     squad_dialog:
       title: "Signaler ce nom d'escouade"
       reason: "Nom d'escouade inapproprié"

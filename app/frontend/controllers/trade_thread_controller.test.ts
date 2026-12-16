@@ -6,7 +6,7 @@ import { mount } from "../test/mount"
 import TradeThreadController from "./trade_thread_controller"
 
 const list = () => document.querySelector<HTMLElement>("[data-trade-thread-target=messages]")!
-const form = () => document.querySelector<HTMLFormElement>("form")!
+const form = () => document.querySelector<HTMLFormElement>("form.trade-thread__form")!
 const field = () => document.querySelector<HTMLTextAreaElement>("textarea")!
 
 function layout(scrollHeight: number, clientHeight: number) {

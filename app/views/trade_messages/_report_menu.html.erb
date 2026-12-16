@@ -1,0 +1,15 @@
+<%# locals: (line:) %>
+<% name = friend_name(line.author) %>
+<% time = local_time_text(line.created_at, :time) %>
+<% menu_id = "message-actions-#{line.token}" %>
+<% dialog_id = "message-report-#{line.token}" %>
+<div class="friends__more trade-thread__more">
+  <button type="button" class="friends__more-button" popovertarget="<%= menu_id %>" aria-label="<%= t("trades.thread.menu", name:, time:) %>">
+    <%= pixel_icon("more", class: "friends__more-icon") %>
+  </button>
+  <div id="<%= menu_id %>" class="friends__menu" popover role="group" aria-label="<%= t("trades.thread.menu", name:, time:) %>">
+    <%= tag.button t("trades.thread.report"), type: :button, class: "friends__menu-item",
+          **dialog_opener_attributes(dialog_id, label: t("trades.thread.report_message", name:, time:)) %>
+  </div>
+</div>
+<%= render "reports/message_dialog", id: dialog_id, token: line.token %>

@@ -5,7 +5,7 @@ module Game
     SECTIONS = {
       registration: { Handlers::PlayerRegistered => [ Accounts::PlayerRegistered ] },
       deletion: { Handlers::PlayerDeleted => [ Accounts::PlayerDeleted ] },
-      ban: { Handlers::PlayerBanned => [ Accounts::PlayerBanned ] },
+      ban: { Handlers::PlayerBanned => [ Accounts::PlayerBanned ], Handlers::PlayerUnbanned => [ Accounts::PlayerUnbanned ] },
       removals: {
         Handlers::VisibilityChanged => [ Accounts::VisibilityChanged ],
         Handlers::RemovalFollowUps => Handlers::RemovalFollowUps::EVENTS

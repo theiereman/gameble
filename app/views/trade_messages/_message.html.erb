@@ -1,8 +1,13 @@
 <%# locals: (line:) %>
 <%= tag.li id: "message-#{line.token}", class: "trade-thread__message" do %>
-  <p class="trade-thread__meta">
-    <b class="trade-thread__author"><%= friend_name(line.author) %></b>
-    <%= local_time_tag(line.created_at, :time, class: "trade-thread__time") %>
-  </p>
+  <div class="trade-thread__row">
+    <p class="trade-thread__meta">
+      <b class="trade-thread__author"><%= friend_name(line.author) %></b>
+      <%= local_time_tag(line.created_at, :time, class: "trade-thread__time") %>
+    </p>
+    <% unless line.own %>
+      <%= render "trade_messages/report_menu", line: %>
+    <% end %>
+  </div>
   <p class="trade-thread__body"><%= line.body %></p>
 <% end %>

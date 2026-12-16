@@ -1,5 +1,5 @@
 class ReportsController < ApplicationController
-  throttle_player to: 10, only: %i[create squad], path: -> { home_path }, alert: "reports.create.throttled"
+  throttle_player to: 10, only: %i[create squad message], path: -> { home_path }, alert: "reports.create.throttled"
 
   def create
     authorize :report, :create?
@@ -28,6 +28,23 @@ class ReportsController < ApplicationController
     back = squad_path(token: named.token)
     if result.success?
       redirect_to back, notice: t("reports.create.squad_sent"), status: :see_other
+    else
+      redirect_refused Accounts::ReportPlayer, result, back
+    end
+  end
+
+  def message
+    authorize :report, :create?
+
+    subject = Game::Conversations::MessageForReport.call(current_player, params[:token])
+    raise ActiveRecord::RecordNotFound if subject.failure?
+
+    written = subject.value!
+    result = Accounts::ReportPlayer.new.call(reporter: current_player, reported: written.player, reason: params[:reason],
+      subject_kind: "trade_message", subject_token: written.token, subject_text: written.text)
+    back = trade_path(token: written.trade_token)
+    if result.success?
+      redirect_to back, notice: t("reports.create.message_sent", name: helpers.friend_name(written.player)), status: :see_other
     else
       redirect_refused Accounts::ReportPlayer, result, back
     end

@@ -5866,6 +5866,8 @@ en:
         other: "%{count} players"
   reports:
     create:
+      message_sent: Thank you. The moderation team will review this message. %{name}
+        will not see who reported it.
       sent: Thank you. The moderation team will review this profile. The player will
         not see who reported them.
       squad_sent: Thank you. The moderation team will review this name. The squad's
@@ -5878,6 +5880,12 @@ en:
         who reported them.
       submit: SEND THE REPORT
       title: Report this profile
+    message_dialog:
+      legend: Why are you reporting this message?
+      note: The moderation team will review this message. The author will not see
+        who reported it.
+      submit: SEND THE REPORT
+      title: Report this message
     open: REPORT
     reasons:
       cheating: Cheating or abuse
@@ -6765,7 +6773,10 @@ en:
       empty: No message yet.
       field: Your message
       heading: Messages
+      menu: "More actions on %{name}'s message from %{time}"
       messages: Messages
+      report: Report
+      report_message: "Report %{name}'s message from %{time}"
       send: Send
       sent: Message sent.
       throttled: "You are writing too fast. Try again in %{seconds} seconds."
