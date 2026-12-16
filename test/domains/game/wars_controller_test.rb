@@ -1,0 +1,153 @@
+require "test_helper"
+require_relative "../../support/steam_sign_in"
+require_relative "../../../app/domains/game/test/support/game_packs"
+require_relative "../../../app/domains/game/test/support/squad_wars"
+require_relative "../../../app/domains/market/test/support/market_fees"
+
+class WarsControllerTest < ActionDispatch::IntegrationTest
+  include SteamSignIn
+  include GamePacks
+  include SquadWars
+  include MarketFees
+
+  setup do
+    build_war
+    travel_to @monday + 4.days + 2.hours
+    finish_war_duel(@ours.first, @theirs.first)
+    finish_war_duel(@ours.last, @theirs.last)
+    finish_war_duel(@theirs.first, @ours.last)
+    open_capsules!(@ours.first, 2, on: @monday + 1.day)
+    open_capsules!(@theirs.last, 5, on: @monday + 2.days)
+    mint_picoins([ @ours.first, @theirs.first ], 500, at: @monday)
+    pay_fee(@ours.first, :stamp, 30, at: @monday + 1.day)
+    pay_fee(@theirs.first, :commission, 10, at: @monday + 1.day)
+    travel_to @monday + 4.days + 2.hours
+  end
+
+  test "the war screen reads the three fronts, the countdown and each roster's counters" do
+    sign_in(@ours.first)
+
+    get war_path(locale: :fr)
+
+    assert_response :success
+    assert_select "h1.visually-hidden", "Guerre : Escouade 0 contre Escouade 1"
+    assert_select ".war__time", "FIN DANS 2 J"
+    assert_select ".war__won", "2 – 1"
+    assert_select ".war__won-label", "FRONTS GAGNÉS"
+    assert_select ".war__front", 3
+    assert_select ".war__front-state", text: "GAGNÉ", count: 2
+    assert_select ".war__front-state", text: "PERDU", count: 1
+    assert_select ".war__front-score", text: "2 – 1"
+    assert_select ".war__front-score", text: "2 – 5"
+    assert_select ".war__front-score", text: "30 – 10"
+    assert_select ".war__front .visually-hidden", "Duels, gagné : votre escouade 2, Escouade 1 1"
+    assert_select ".war__roster--ours table tbody tr", 2
+    assert_select ".war__roster--theirs table tbody tr", 2
+    assert_select ".war__roster--ours table caption", "Votre escouade, 2 membres"
+    assert_select ".war__roster--ours table tbody tr:first-child td", text: "1"
+    assert_select ".war__roster--ours .war-roster__role", "Chef d'escouade"
+    assert_select ".war__roster--ours table tbody tr:first-child td:nth-of-type(3)", "30"
+    assert_select "input[name=war-roster][value=theirs][checked]"
+    assert_select "[style]", 0
+  end
+
+  test "a war whose window ended reads settling" do
+    travel_to @monday + 7.days + 1.hour
+    sign_in(@ours.first)
+
+    get war_path(locale: :fr)
+
+    assert_select ".war__time", "DÉCOMPTE"
+  end
+
+  test "the Pont's panel shows the same figures as the war screen" do
+    sign_in(@ours.first)
+
+    get home_path(locale: :fr)
+
+    assert_select ".war-panel" do
+      assert_select ".hub-section-title", "GUERRE"
+      assert_select ".war-panel__time", "FIN DANS 2 J"
+      assert_select ".war-panel__name", "Escouade 1"
+      assert_select ".war-front", 3
+      assert_select ".war-front__score", text: "2 – 1"
+      assert_select ".war-front__score", text: "2 – 5"
+      assert_select ".war-front__score", text: "30 – 10"
+      assert_select "a[href=?]", war_path(locale: :fr), text: /Voir la guerre/
+      assert_select ".war-front .visually-hidden", "Duels : votre escouade 2, Escouade 1 1"
+    end
+  end
+
+  test "the Pont's panel greys its rows with no squad" do
+    sign_in(accounts_players(:player))
+
+    get home_path(locale: :fr)
+
+    assert_select ".war-panel" do
+      assert_select ".war-panel__quiet", "Vous n'avez pas d'escouade"
+      assert_select ".war-front--idle[aria-hidden=true]", 3
+      assert_select ".war-front__score", text: "0 – 0", count: 3
+      assert_select "a[href=?]", squads_path(locale: :fr), text: /Trouver une escouade/
+    end
+    get war_path(locale: :fr)
+    assert_redirected_to squads_path(locale: :fr)
+  end
+
+  test "an unpaired squad reads its reason on the Pont and the squad page and the war screen opens the squad" do
+    squad = Game::SquadMembership.squad_of(@ours.first)
+    settle_wars!
+    sit_out!(squad, "ineligible")
+    sign_in(@ours.first)
+
+    get home_path(locale: :fr)
+    assert_select ".war-panel__quiet", "Il faut 2 membres actifs pour être appariée."
+    assert_select ".war-panel a[href=?]", squad_path(locale: :fr, token: squad.token), text: /Voir l'escouade/
+
+    get squad_path(locale: :fr, token: squad.token)
+    assert_select ".squad__war-note", "Il faut 2 membres actifs pour être appariée."
+    assert_select ".war-roster__table tbody td", text: "0", minimum: 6
+
+    get war_path(locale: :fr)
+    assert_redirected_to squad_path(locale: :fr, token: squad.token)
+  end
+
+  test "an unpaired squad without a recorded reason reads no opponent" do
+    settle_wars!
+    sign_in(@ours.first)
+
+    get home_path(locale: :fr)
+
+    assert_select ".war-panel__quiet", "Pas d'adversaire cette semaine"
+  end
+
+  test "the squad page counters equal the war screen's and an outsider sees members without counters" do
+    squad = Game::SquadMembership.squad_of(@ours.first)
+    sign_in(@ours.first)
+
+    get squad_path(locale: :fr, token: squad.token)
+
+    assert_select ".squad__war-link a[href=?]", war_path(locale: :fr)
+    assert_select ".war-roster__table tbody tr:first-child td", text: "1"
+    assert_select ".war-roster__table tbody tr:first-child td:nth-of-type(3)", "30"
+    assert_select ".war-roster__table th[scope=col] .visually-hidden", text: "Duels gagnés"
+
+    sign_in(accounts_players(:player))
+    get squad_path(locale: :fr, token: squad.token)
+
+    assert_select ".war-roster__table", 0
+    assert_select ".squad__war-link", 0
+    assert_select ".war-roster__member", 2
+    assert_select ".war-roster__counter", 0
+  end
+
+  test "an opponent with a friends-only profile has no link and the default avatar" do
+    force_visibility(@theirs.first, :friends_only)
+    force_visibility(@theirs.last, :public)
+    sign_in(@ours.first)
+
+    get war_path(locale: :fr)
+
+    assert_select ".war__roster--theirs a[href*='/brothers/']", 2
+    assert_select ".war__roster--theirs .war-roster__member:first-child .player-name--linked", 0
+  end
+end

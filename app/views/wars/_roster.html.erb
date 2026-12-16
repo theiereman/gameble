@@ -1,0 +1,39 @@
+<%# locals: (rows:, caption:, friends:, counters: true) %>
+<%# A squad's members, each with this war's counters: a table on a wide screen, a list with a labelled second line on a phone. %>
+<% visible = rows.to_h { [ it.player.id, Game::ProfileAccess.visible?(current_player, it.player, friends:) ] } %>
+<% preload_avatars(rows.select { visible[it.player.id] }.map(&:player)) %>
+<% if counters %>
+  <table class="war-roster__table">
+    <caption class="visually-hidden"><%= caption %></caption>
+    <thead>
+      <tr>
+        <th scope="col"><span class="visually-hidden"><%= t("wars.roster.member") %></span></th>
+        <% %i[duels capsules fees].each do |kind| %>
+          <th scope="col"><span aria-hidden="true"><%= t("wars.counters.#{kind}.short") %></span><span class="visually-hidden"><%= t("wars.counters.#{kind}.long") %></span></th>
+        <% end %>
+      </tr>
+    </thead>
+    <tbody>
+      <% rows.each do |row| %>
+        <tr class="war-roster__member">
+          <th scope="row"><span class="war-roster__cell"><%= render "wars/member_cell", row:, shown: visible[row.player.id], friends: %></span></th>
+          <% %i[duels capsules fees].each do |kind| %><td class="war-roster__figure"><%= war_figure(row.figures.public_send(kind)) %></td><% end %>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>
+<ul class="<%= class_names("war-roster__list", "war-roster__list--only": !counters) %>" aria-label="<%= caption %>">
+  <% rows.each do |row| %>
+    <li class="war-roster__member">
+      <span class="war-roster__cell"><%= render "wars/member_cell", row:, shown: visible[row.player.id], friends: %></span>
+      <% if counters %>
+        <span class="war-roster__line">
+          <% %i[duels capsules fees].each_with_index do |kind, index| %><%= "·" if index.positive? %>
+            <span class="war-roster__counter"><%= t("wars.counters.#{kind}.short_label") %> <%= war_figure(row.figures.public_send(kind)) %></span>
+          <% end %>
+        </span>
+      <% end %>
+    </li>
+  <% end %>
+</ul>

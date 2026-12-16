@@ -4731,8 +4731,8 @@ fr:
       title: "Escouade quittée"
       title_for: "Quitter %{name} ?"
     members:
+      caption: "Membres, %{count} sur %{max}"
       heading: "Membres %{count} / %{max}"
-      leader: "Chef d'escouade"
     members_count: "%{count} / %{max} membres"
     name:
       counter: "%{count} / %{max}"
@@ -4762,13 +4762,6 @@ fr:
     visibility:
       private: "Privée"
       public: "Publique"
-    war:
-      heading: "Guerre"
-      settling: "La guerre est terminée. La Confrérie décompte les fronts."
-      sit_out:
-        ineligible: "Pas d'adversaire cette semaine. Une escouade doit compter 2 membres actifs pour être appariée."
-        odd: "Pas d'adversaire cette semaine. La Confrérie a apparié toutes les autres escouades et n'en a pas trouvé pour la vôtre."
-      until: "Jusqu'au %{date}"
     wins:
       one: "%{count} victoire"
       other: "%{count} victoires"
@@ -6559,6 +6552,85 @@ fr:
       stale_batch: "La saison sur laquelle cette passe a commencé a été publiée depuis, officier. Ses cartes en réserve sont jetées : lance un nouvel import."
       not_completed: "Seule une passe d'import terminée ou promue peut être recalculée, officier."
       already_published: "Les cartes de cette passe sont déjà publiées dans une saison, officier. Lance un nouvel import pour remplir le prochain brouillon."
+  wars:
+    captions:
+      capsules: capsules standard ouvertes
+      duels: duels gagnés contre l'autre escouade
+      fees: PiCoins payés en frais de marché
+    counters:
+      capsules:
+        long: Capsules ouvertes
+        short: CAPSULES
+        short_label: Capsules
+      duels:
+        long: Duels gagnés
+        short: DUELS
+        short_label: Duels
+      fees:
+        long: Frais de marché payés
+        short: MARCHÉ
+        short_label: Marché
+    front_spoken: "%{front} : votre escouade %{ours}, %{opponent} %{theirs}"
+    front_spoken_state: "%{front}, %{state} : votre escouade %{ours}, %{opponent} %{theirs}"
+    fronts:
+      capsules: CAPSULES
+      duels: DUELS
+      fees: MARCHÉ
+    panel:
+      against: contre
+      find_squad: Trouver une escouade
+      heading: GUERRE
+      no_squad: Vous n'avez pas d'escouade
+      see_squad: Voir l'escouade
+      see_war: Voir la guerre
+    roster:
+      leader: Chef d'escouade
+      member: Membre
+    settling_short: DÉCOMPTE
+    settling_spoken: La guerre est terminée. La Confrérie décompte les fronts.
+    show:
+      caption:
+        ours:
+          one: "Votre escouade, %{count} membre"
+          other: "Votre escouade, %{count} membres"
+          zero: "Votre escouade, %{count} membre"
+        theirs:
+          one: "Adversaires, %{count} membre"
+          other: "Adversaires, %{count} membres"
+          zero: "Adversaires, %{count} membre"
+      fronts_won: FRONTS GAGNÉS
+      heading: "Guerre : %{ours} contre %{theirs}"
+      members:
+        one: "%{count} membre"
+        other: "%{count} membres"
+        zero: "%{count} membre"
+      ours: VOTRE ESCOUADE
+      roster_switch: Escouade à afficher
+      see_squad: Voir l'escouade
+      theirs: ADVERSAIRES
+      tiebreak:
+        capsules: Départagé aux capsules
+        fees: Départagé aux frais de marché
+      won_spoken: "Fronts gagnés : %{ours} %{ours_count}, %{theirs} %{theirs_count}"
+    states:
+      lost: perdu
+      tied: égalité
+      won: gagné
+    time_left:
+      days: FIN DANS %{count} J
+      days_spoken:
+        one: Fin dans %{count} jour
+        other: Fin dans %{count} jours
+        zero: Fin dans %{count} jour
+      hours: FIN DANS %{count} H
+      hours_spoken:
+        one: Fin dans %{count} heure
+        other: Fin dans %{count} heures
+        zero: Fin dans %{count} heure
+    title: Guerre
+    unpaired:
+      ineligible: Il faut 2 membres actifs pour être appariée.
+      no_opponent: Pas d'adversaire cette semaine
   welcomes:
     seen:
       throttled: "Trop de tentatives en une minute. Réessayez dans un instant."

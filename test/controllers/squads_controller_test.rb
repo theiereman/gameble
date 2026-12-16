@@ -170,8 +170,8 @@ class SquadsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".squad__facts", /Publique\s+4 \/ 5 membres\s+0 victoire/
     assert_select "nav.tabs a.tabs__tab", 3
     assert_select "nav.tabs a.tabs__tab--current[aria-current=page]", "Membres"
-    assert_select ".squad__member", 4
-    assert_select ".squad__member:first-child .squad__role", "Chef d'escouade"
+    assert_select ".war-roster__table tbody tr", 4
+    assert_select ".war-roster__table tbody tr:first-child .war-roster__role", "Chef d'escouade"
     assert_select ".squad__join", 0
   end
 
@@ -191,12 +191,12 @@ class SquadsControllerTest < ActionDispatch::IntegrationTest
     sign_in(@free)
 
     get squad_path(locale: :fr, token: @world.public_squad.token)
-    assert_select ".squad__member a[href=?]", brother_path(locale: :fr, token: shy.token), 0
-    assert_select ".squad__member", text: /#{Regexp.escape(shy.persona_name)}/
+    assert_select ".war-roster__member a[href=?]", brother_path(locale: :fr, token: shy.token), 0
+    assert_select ".war-roster__member", text: /#{Regexp.escape(shy.persona_name)}/
 
     make_friends(@free, shy)
     get squad_path(locale: :fr, token: @world.public_squad.token)
-    assert_select ".squad__member a[href=?]", brother_path(locale: :fr, token: shy.token)
+    assert_select ".war-roster__member a[href=?]", brother_path(locale: :fr, token: shy.token)
   end
 
   test "a dissolved squad's token answers 404 at all three addresses" do
@@ -296,11 +296,11 @@ class SquadsControllerTest < ActionDispatch::IntegrationTest
 
     get squad_path(locale: :en, token: @world.public_squad.token)
 
-    assert_select ".squad__war-opponent a", @world.full_squad.name
+    assert_select ".squad__war-link a[href=?]", war_path(locale: :en)
 
     sign_in(@world.private_members.first)
     get squad_path(locale: :en, token: @world.private_squad.token)
 
-    assert_select ".squad__war .squad__note", /2 active members/
+    assert_select ".squad__war-note", "A squad needs 2 active members to be paired."
   end
 end

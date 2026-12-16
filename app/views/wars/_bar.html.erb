@@ -1,0 +1,6 @@
+<%# locals: (front:) %>
+<svg class="war-bar" width="100%" height="8" aria-hidden="true" focusable="false">
+  <rect class="war-bar__ours" x="0" y="0" width="<%= front.share %>%" height="8"/>
+  <rect class="war-bar__theirs" x="<%= front.share %>%" y="0" width="<%= 100 - front.share %>%" height="8"/>
+  <rect class="war-bar__gap" x="<%= front.share %>%" y="0" width="2" height="8"/>
+</svg>

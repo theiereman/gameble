@@ -6385,8 +6385,8 @@ en:
       title: Squad left
       title_for: Leave %{name}?
     members:
+      caption: "Members, %{count} of %{max}"
       heading: Members %{count} / %{max}
-      leader: Squad leader
     members_count: "%{count} / %{max} members"
     name:
       counter: "%{count} / %{max}"
@@ -6416,13 +6416,6 @@ en:
     visibility:
       private: Private
       public: Public
-    war:
-      heading: War
-      settling: The war is over. The Brotherhood is counting the fronts.
-      sit_out:
-        ineligible: No opponent this week. A squad needs 2 active members to be paired.
-        odd: No opponent this week. The Brotherhood paired every other squad and found none left for yours.
-      until: "Until %{date}"
     wins:
       one: "%{count} win"
       other: "%{count} wins"
@@ -6751,6 +6744,85 @@ en:
       text: What you changed will be lost, and %{name}'s proposal will come back as
         it was.
       title: Discard the changes?
+  wars:
+    captions:
+      capsules: standard capsules opened
+      duels: duels won against the other squad
+      fees: PiCoins paid in market fees
+    counters:
+      capsules:
+        long: Capsules opened
+        short: CAPSULES
+        short_label: Capsules
+      duels:
+        long: Duels won
+        short: DUELS
+        short_label: Duels
+      fees:
+        long: Market fees paid
+        short: MARKET
+        short_label: Market
+    front_spoken: "%{front}: your squad %{ours}, %{opponent} %{theirs}"
+    front_spoken_state: "%{front}, %{state}: your squad %{ours}, %{opponent} %{theirs}"
+    fronts:
+      capsules: CAPSULES
+      duels: DUELS
+      fees: MARKET
+    panel:
+      against: against
+      find_squad: Find a squad
+      heading: WAR
+      no_squad: You have no squad
+      see_squad: See the squad
+      see_war: See the war
+    roster:
+      leader: Squad leader
+      member: Member
+    settling_short: COUNTING
+    settling_spoken: The war is over. The Brotherhood is counting the fronts.
+    show:
+      caption:
+        ours:
+          one: "Your squad, %{count} member"
+          other: "Your squad, %{count} members"
+          zero: "Your squad, %{count} members"
+        theirs:
+          one: "Opponents, %{count} member"
+          other: "Opponents, %{count} members"
+          zero: "Opponents, %{count} members"
+      fronts_won: FRONTS WON
+      heading: "War: %{ours} against %{theirs}"
+      members:
+        one: "%{count} member"
+        other: "%{count} members"
+        zero: "%{count} members"
+      ours: YOUR SQUAD
+      roster_switch: Squad to show
+      see_squad: See the squad
+      theirs: OPPONENTS
+      tiebreak:
+        capsules: Decided by capsules
+        fees: Decided by market fees
+      won_spoken: "Fronts won: %{ours} %{ours_count}, %{theirs} %{theirs_count}"
+    states:
+      lost: lost
+      tied: tied
+      won: won
+    time_left:
+      days: ENDS IN %{count} D
+      days_spoken:
+        one: Ends in %{count} day
+        other: Ends in %{count} days
+        zero: Ends in %{count} days
+      hours: ENDS IN %{count} H
+      hours_spoken:
+        one: Ends in %{count} hour
+        other: Ends in %{count} hours
+        zero: Ends in %{count} hours
+    title: War
+    unpaired:
+      ineligible: A squad needs 2 active members to be paired.
+      no_opponent: No opponent this week
   welcomes:
     seen:
       throttled: Too many attempts in a minute. Try again in a moment.

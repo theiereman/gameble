@@ -1,16 +1,5 @@
-<% preload_avatars(@members.map(&:player)) %>
 <%= render layout: "squads/shell", locals: { squad: @squad, tab: :members, member_count: @members.size, member: @viewer_member } do %>
-  <%= render "squads/war", war: @war, sat_out: @sat_out %>
+  <%= render "squads/war", reason: @sat_out if @sat_out %>
   <h3 class="squad__heading kicker"><%= t("squads.members.heading", count: @members.size, max: Game::SquadMembership::SEATS) %></h3>
-  <ul class="squad__members">
-    <% @members.each do |row| %>
-      <li class="squad__member">
-        <%= player_avatar(row.player, class_name: "squad__avatar") %>
-        <span class="squad__member-who">
-          <%= render PlayerNameComponent.new(player: row.player, viewer: current_player, friends: @connected) %>
-          <% if row.leader? %><span class="squad__role"><%= t("squads.members.leader") %></span><% end %>
-        </span>
-      </li>
-    <% end %>
-  </ul>
+  <%= render "wars/roster", rows: @counters || @members, counters: @counters.present?, caption: t("squads.members.caption", count: @members.size, max: Game::SquadMembership::SEATS), friends: @connected %>
 <% end %>

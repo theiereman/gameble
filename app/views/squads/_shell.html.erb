@@ -13,6 +13,9 @@
         <span><%= t("squads.members_count", count: member_count, max: Game::SquadMembership::SEATS) %></span>
         <span><%= squad_wins(squad) %></span>
       </p>
+      <% if @war %>
+        <p class="squad__war-link"><%= render ButtonComponent.new(variant: :link, href: war_path) do %><%= t("wars.panel.see_war") %><% end %></p>
+      <% end %>
     </div>
     <% if !member && SquadPolicy.new(current_player, squad).join? %>
       <div class="squad__join">

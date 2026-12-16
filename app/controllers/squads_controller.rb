@@ -25,8 +25,11 @@ class SquadsController < ApplicationController
     authorize :squad, :show?
     @members = Game::Squads::MembersOf.call(@squad)
     @connected = Game::Connections.among(current_player, @members.map { it.player.id })
-    @war = Game::Squads::CurrentWar.for(@squad)
-    @sat_out = Game::Squads::CurrentWar.sat_out_reason(@squad) if @viewer_member && @war.nil?
+    return unless @viewer_member
+
+    @board = Game::Squads::WarBoard.for(@squad)
+    @counters = Game::Squads::WarBoard.member_rows(@members, @board)
+    @sat_out = Game::Squads::CurrentWar.sat_out_reason(@squad) || :odd unless @board
   end
 
   def record
@@ -48,6 +51,7 @@ class SquadsController < ApplicationController
       if @squad
         @member_count = Game::Squads::MembersOf.count(@squad)
         @viewer_member = Game::SquadMembership.member?(current_player, @squad)
+        @war = Game::Squads::CurrentWar.for(@squad) if @viewer_member
         return
       end
 

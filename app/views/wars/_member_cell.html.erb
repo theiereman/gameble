@@ -1,0 +1,6 @@
+<%# locals: (row:, shown:, friends:) %>
+<%= player_avatar(shown ? row.player : nil, class_name: "war-roster__avatar") %>
+<span class="war-roster__who">
+  <%= render PlayerNameComponent.new(player: row.player, viewer: current_player, friends:) %>
+  <% if row.leader? %><span class="war-roster__role"><%= t("wars.roster.leader") %></span><% end %>
+</span>

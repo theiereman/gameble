@@ -1,0 +1,60 @@
+<% content_for :back_button, true %>
+<% content_for :title, t("wars.title") %>
+<% content_for :screen_title, t("wars.title") %>
+<% ours = @board.ours %>
+<% theirs = @board.theirs %>
+<% short, spoken = war_time_text(@board) %>
+<section class="war page page--regular" aria-labelledby="war-heading">
+  <h1 id="war-heading" class="visually-hidden"><%= t(".heading", ours: squad_name(ours.squad), theirs: squad_name(theirs.squad)) %></h1>
+
+  <%= render PanelComponent.new(class: "war__faceoff") do %>
+    <% [ ours, theirs ].each_with_index do |side, index| %>
+      <div class="<%= class_names("war__side", "war__side--theirs": index == 1) %>">
+        <%= render CrestComponent.new(squad: side.squad, size: 48) %>
+        <span class="war__squad-name"><%= squad_name(side.squad) %></span>
+        <span class="war__squad-size"><%= t(".members", count: side.members.size) %></span>
+      </div>
+      <% if index.zero? %>
+        <div class="war__middle">
+          <span class="war__time" aria-hidden="true"><%= short %></span>
+          <span class="visually-hidden"><%= spoken %></span>
+          <span class="war__won" aria-hidden="true"><b class="war__won-ours"><%= @board.fronts_won %></b> – <b class="war__won-theirs"><%= @board.fronts_lost %></b></span>
+          <span class="visually-hidden"><%= t(".won_spoken", ours: squad_name(ours.squad), ours_count: @board.fronts_won, theirs: squad_name(theirs.squad), theirs_count: @board.fronts_lost) %></span>
+          <span class="war__won-label"><%= t(".fronts_won") %></span>
+          <% if @board.tiebreak %><span class="war__tiebreak"><%= t(".tiebreak.#{@board.tiebreak}") %></span><% end %>
+        </div>
+      <% end %>
+    <% end %>
+  <% end %>
+
+  <div class="war__fronts">
+    <% @board.fronts.each do |front| %>
+      <% state = war_front_state(front) %>
+      <%= render PanelComponent.new(tag: :section, class: "war__front", aria: { labelledby: "war-front-#{front.kind}" }) do %>
+        <div class="war__front-head">
+          <h2 id="war-front-<%= front.kind %>" class="war__front-label"><%= war_front_label(front.kind) %></h2>
+          <span class="<%= class_names("war__front-state", "war__front-state--#{state}") %>" aria-hidden="true"><%= t("wars.states.#{state}").upcase %></span>
+        </div>
+        <span class="visually-hidden"><%= war_spoken_front(front, @board, state:) %></span>
+        <p class="war__front-score" aria-hidden="true"><b class="war-front__ours"><%= war_figure(front.ours) %></b> – <b class="war-front__theirs"><%= war_figure(front.theirs) %></b></p>
+        <%= render "wars/bar", front: %>
+        <p class="war__front-caption"><%= t("wars.captions.#{front.kind}") %></p>
+      <% end %>
+    <% end %>
+  </div>
+
+  <%= render PanelComponent.new(class: "war__rosters") do %>
+    <%= render SegmentedComponent.new(name: "war-roster", label: t(".roster_switch"), class: "war__switch", options: [
+          { value: "ours", label: t(".ours"), checked: false },
+          { value: "theirs", label: t(".theirs"), checked: true }
+        ]) %>
+    <% { ours: ours, theirs: theirs }.each do |key, side| %>
+      <section class="war__roster war__roster--<%= key %>" aria-labelledby="war-roster-<%= key %>">
+        <h2 id="war-roster-<%= key %>" class="war__roster-heading kicker"><%= t(".#{key}") %></h2>
+        <%= render "wars/roster", rows: side.members, caption: t(".caption.#{key}", count: side.members.size), friends: @connected %>
+      </section>
+    <% end %>
+  <% end %>
+
+  <p class="war__more"><%= render ButtonComponent.new(variant: :link, href: squad_path(token: ours.squad.token)) do %><%= t(".see_squad") %><% end %></p>
+</section>

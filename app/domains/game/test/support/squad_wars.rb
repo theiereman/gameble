@@ -34,6 +34,10 @@ module SquadWars
     duel
   end
 
+  def settle_wars! = Game::SquadWar.update_all(status: "settled")
+
+  def sit_out!(squad, reason) = Game::SquadSitOut.create!(squad_id: squad.id, starts_at: Game::Squads.week_start(Time.current), reason:)
+
   def another_war(starts_at)
     Game::SquadWarRound.create!(starts_at:)
     Game::SquadWar.create!(starts_at:, ends_at: starts_at + Game::SquadWar::DURATION)

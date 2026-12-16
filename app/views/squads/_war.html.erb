@@ -1,16 +1,2 @@
-<%# locals: (war:, sat_out:) %>
-<% if war %>
-  <section class="squad__war" aria-labelledby="squad-war-heading">
-    <h3 id="squad-war-heading" class="squad__heading kicker"><%= t("squads.war.heading") %></h3>
-    <p class="squad__war-opponent">
-      <%= render CrestComponent.new(squad: war.opponent, size: 32) %>
-      <%= link_to squad_name(war.opponent), squad_path(token: war.opponent.token) %>
-    </p>
-    <p class="squad__note"><%= war.settling? ? t("squads.war.settling") : t("squads.war.until", date: squad_war_end(war.war)) %></p>
-  </section>
-<% elsif sat_out %>
-  <section class="squad__war" aria-labelledby="squad-war-heading">
-    <h3 id="squad-war-heading" class="squad__heading kicker"><%= t("squads.war.heading") %></h3>
-    <p class="squad__note"><%= t("squads.war.sit_out.#{sat_out}") %></p>
-  </section>
-<% end %>
+<%# locals: (reason:) %>
+<p class="squad__note squad__war-note"><%= t("wars.unpaired.#{reason == :ineligible ? "ineligible" : "no_opponent"}") %></p>

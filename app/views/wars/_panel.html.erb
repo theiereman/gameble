@@ -1,0 +1,43 @@
+<%# locals: (panel:) %>
+<% board = panel.board %>
+<%= render PanelComponent.new(tag: :section, class: "war-panel", aria: { labelledby: "war-panel-title" }) do %>
+  <div class="war-panel__head">
+    <h2 id="war-panel-title" class="hub-section-title"><%= t(".heading") %></h2>
+    <% if board %>
+      <% short, spoken = war_time_text(board) %>
+      <span class="war-panel__time" aria-hidden="true"><%= short %></span>
+      <span class="visually-hidden"><%= spoken %></span>
+    <% end %>
+  </div>
+  <% case panel.state %>
+  <% when :war %>
+    <p class="war-panel__opponent">
+      <%= render CrestComponent.new(squad: board.theirs.squad, size: 16) %>
+      <span class="war-panel__against"><%= t(".against") %></span>
+      <span class="war-panel__name"><%= squad_name(board.theirs.squad) %></span>
+    </p>
+  <% when :unpaired %>
+    <p class="war-panel__opponent">
+      <%= render CrestComponent.new(squad: panel.squad, size: 16) %>
+      <span class="war-panel__name"><%= squad_name(panel.squad) %></span>
+    </p>
+    <p class="war-panel__quiet"><%= t("wars.unpaired.#{panel.reason == :ineligible ? "ineligible" : "no_opponent"}") %></p>
+  <% else %>
+    <p class="war-panel__quiet"><%= t(".no_squad") %></p>
+  <% end %>
+  <div class="war-panel__fronts">
+    <% Game::Squads::WarBoard::FRONTS.each do |kind| %>
+      <%= render "wars/front_row", front: board ? board.front(kind) : war_idle_front(kind), board: %>
+    <% end %>
+  </div>
+  <p class="war-panel__more">
+    <% case panel.state %>
+    <% when :war %>
+      <%= render ButtonComponent.new(variant: :link, href: war_path) do %><%= t(".see_war") %><% end %>
+    <% when :unpaired %>
+      <%= render ButtonComponent.new(variant: :link, href: squad_path(token: panel.squad.token)) do %><%= t(".see_squad") %><% end %>
+    <% else %>
+      <%= render ButtonComponent.new(variant: :link, href: squads_path) do %><%= t(".find_squad") %><% end %>
+    <% end %>
+  </p>
+<% end %>

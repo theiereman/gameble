@@ -27,6 +27,7 @@ class PagesController < ApplicationController
     @grand_inventory = Game::GrandInventory.new(seasons: :all)
     @brotherhood_members = Game::BrotherhoodWeek.call.dig(:figures, :active_members)
     @post = Game::OrgChart.post(current_player)
+    @war_panel = Game::Squads::WarBoard.panel_for(current_player)
     @market_pulse = Game::Market::MarketPulse.call(locale: I18n.locale, limit: 3) if helpers.shell_balance
     load_daily_pixel
   end

@@ -25,7 +25,7 @@ class SquadPageTest < ApplicationSystemTestCase
       click_on "Create"
     end
     assert_selector ".squad__name", text: "Night Watch"
-    assert_selector ".squad__member", count: 1
+    assert_selector ".war-roster__table tbody tr", count: 1
     squad_path_now = current_path
 
     using_session("recruit") do
@@ -33,11 +33,11 @@ class SquadPageTest < ApplicationSystemTestCase
       visit squads_path(locale: :en)
       within(".squads__row", text: "Night Watch") { click_on "Join" }
       assert_selector ".squad__name", text: "Night Watch"
-      assert_selector ".squad__member", count: 2
+      assert_selector ".war-roster__table tbody tr", count: 2
     end
 
     visit squad_path_now
-    assert_selector ".squad__member", count: 2
+    assert_selector ".war-roster__table tbody tr", count: 2
     click_on "Settings"
     within(".squad__hand-over-row", text: "Recruit") { click_on "Hand over" }
     within("dialog[open]") { click_on "Hand over the role" }

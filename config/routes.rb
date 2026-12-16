@@ -243,6 +243,7 @@ Rails.application.routes.draw do
     # Squads: the player's own squad (or the directory without one), the directory, a squad's page at its three addresses, and what a player does there.
     get "squad" => "own_squads#show", as: :own_squad
     get "squads" => "squads#index", as: :squads
+    get "war" => "wars#show", as: :war
     post "squads" => "squads#create"
     post "squad/leave" => "squad_leaves#create", as: :leave_squad
     get "squads/:token" => "squads#show", as: :squad, constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
