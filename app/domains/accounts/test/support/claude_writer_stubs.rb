@@ -5,12 +5,22 @@ module ClaudeWriterStubs
   include SingletonStub
 
   def self.included(test_case)
-    test_case.setup { @anthropic_key_was = Rails.configuration.x.anthropic.api_key }
-    test_case.teardown { Rails.configuration.x.anthropic.api_key = @anthropic_key_was }
+    test_case.setup do
+      @anthropic_key_was = Rails.configuration.x.anthropic.api_key
+      @announcement_limit_was = Rails.configuration.x.anthropic.announcement_daily_limit
+    end
+    test_case.teardown do
+      Rails.configuration.x.anthropic.api_key = @anthropic_key_was
+      Rails.configuration.x.anthropic.announcement_daily_limit = @announcement_limit_was
+    end
   end
 
   def with_anthropic_key(key = "test-key")
     Rails.configuration.x.anthropic.api_key = key
+  end
+
+  def with_announcement_daily_limit(setting)
+    Rails.configuration.x.anthropic.announcement_daily_limit = setting
   end
 
   def without_anthropic_key

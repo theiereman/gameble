@@ -5,5 +5,6 @@ module BackOffice
     def update? = administrator?
     def publish? = administrator?
     def withdraw? = administrator?
+    def fallback? = administrator?
   end
 end

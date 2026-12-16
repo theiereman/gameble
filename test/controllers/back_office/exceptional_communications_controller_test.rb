@@ -36,6 +36,66 @@ module BackOffice
       assert_select "[data-communication-token='#{draft.token}'][data-communication-state=published]"
     end
 
+    def recent_season_event
+      Accounts::AnnouncementEvents.event("season_published", catalog_seasons(:one).number)
+    end
+
+    test "a recent published season with no draft offers its fallback text, and using it saves an unpublished draft" do
+      event = recent_season_event
+      sign_in(@administrator)
+
+      get back_office_exceptional_communications_path(locale: :en)
+
+      assert_select "[data-communication-fallback='#{event}'] button", "Use the fallback text"
+      assert_select "[data-communication-fallback='#{event}'] p[lang=en]", Accounts::AnnouncementEvents.fallback(event)[:english]
+
+      post fallback_back_office_exceptional_communications_path(locale: :en), params: { event: }
+
+      assert_redirected_to back_office_exceptional_communications_path(locale: :en)
+      draft = sole_exceptional_communication
+      assert_equal [ event, false, false ], [ draft.event, draft.published?, draft.generated? ]
+      get back_office_exceptional_communications_path(locale: :en)
+      assert_select "[data-communications-fallbacks]", false
+      assert_select "[data-communication-token='#{draft.token}'][data-communication-state=draft]"
+    end
+
+    test "a generated draft for the season removes the offer" do
+      event = recent_season_event
+      create_generated_draft(event:)
+      sign_in(@administrator)
+
+      get back_office_exceptional_communications_path(locale: :en)
+
+      assert_select "[data-communications-fallbacks]", false
+    end
+
+    test "a season published long ago offers nothing" do
+      catalog_seasons(:one).update_columns(published_at: 30.days.ago)
+      sign_in(@administrator)
+
+      get back_office_exceptional_communications_path(locale: :en)
+
+      assert_select "[data-communications-fallbacks]", false
+    end
+
+    test "an unknown event is refused" do
+      sign_in(@administrator)
+
+      post fallback_back_office_exceptional_communications_path(locale: :en), params: { event: "market_opened:1" }
+
+      assert_redirected_to back_office_exceptional_communications_path(locale: :en)
+      assert_equal 0, exceptional_communication_count
+    end
+
+    test "a moderator cannot use a fallback text" do
+      sign_in(accounts_players(:moderator))
+
+      post fallback_back_office_exceptional_communications_path(locale: :en), params: { event: "season_published:1" }
+
+      assert_response :forbidden
+      assert_equal 0, exceptional_communication_count
+    end
+
     test "an administrator sees every communication, newest first, and the form for a new one" do
       older = create_communication(text_en: "Older")
       newer = create_communication(published: false, text_en: "Newer")

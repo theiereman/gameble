@@ -31,6 +31,8 @@ ignore_unused:
   # The crest editor's piece names, looked up by piece.
   - "squads.crest.{shapes,patterns,palette,icons}.*"
   - "communications.daily.*"
+  - "communications.fallbacks.*"
+  - "back_office.exceptional_communications.index.events.*"
   # The booster canisters' label, looked up by the kind of a capsule.
   - "booster.canister_kind.*"
   - "back_office.duels.show.column_tips.*"

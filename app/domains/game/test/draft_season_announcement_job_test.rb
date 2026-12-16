@@ -9,8 +9,8 @@ class Game::DraftSeasonAnnouncementJobTest < ActiveSupport::TestCase
   include SingletonStub
 
   Drafting = Struct.new(:result, :asked) do
-    def call(facts:)
-      asked << facts
+    def call(facts:, event:)
+      asked << { facts:, event: }
       result
     end
   end
@@ -42,7 +42,7 @@ class Game::DraftSeasonAnnouncementJobTest < ActiveSupport::TestCase
       Game::DraftSeasonAnnouncementJob.perform_now(season.id)
 
       cards = Catalog::CardSeasonFacts.call.where(season_id: season.id).size
-      assert_equal [ { event: "season_published", season_number: season.number, cards: } ], operation.asked
+      assert_equal [ { facts: { event: "season_published", season_number: season.number, cards: }, event: "season_published:#{season.number}" } ], operation.asked
     end
   end
 
@@ -52,5 +52,31 @@ class Game::DraftSeasonAnnouncementJobTest < ActiveSupport::TestCase
     drafting(Dry::Monads::Failure(:draft_unavailable)) do
       assert_nothing_raised { Game::DraftSeasonAnnouncementJob.perform_now(season.id) }
     end
+  end
+
+  test "a day's limit or the switch ends the job quietly with one log line" do
+    season = publish_season
+
+    %i[announcement_limit_reached announcement_generation_off].each do |code|
+      lines = []
+      logger = Object.new.tap { |fake| fake.define_singleton_method(:info) { |line| lines << line } }
+      drafting(Dry::Monads::Failure(code)) do
+        stub_singleton(Rails, :logger, -> { logger }) { Game::DraftSeasonAnnouncementJob.perform_now(season.id) }
+      end
+
+      assert_equal [ "No announcement drafted for season_published:#{season.number}: #{code}" ], lines
+    end
+  end
+
+  test "an unavailable draft logs nothing" do
+    season = publish_season
+    lines = []
+    logger = Object.new.tap { |fake| fake.define_singleton_method(:info) { |line| lines << line } }
+
+    drafting(Dry::Monads::Failure(:draft_unavailable)) do
+      stub_singleton(Rails, :logger, -> { logger }) { Game::DraftSeasonAnnouncementJob.perform_now(season.id) }
+    end
+
+    assert_empty lines
   end
 end

@@ -1002,6 +1002,8 @@ fr:
     exceptional_communications:
       create:
         created: "La communication est enregistrée."
+      fallback:
+        drafted: "Le texte de secours est enregistré comme brouillon."
       fields:
         ends_on: "Dernier jour (UTC), vide pour aucune fin"
         repeat_every_days: "Revient tous les (jours)"
@@ -1015,6 +1017,10 @@ fr:
         awaiting_heading: "Brouillons à relire"
         awaiting_intro: "Rédigés par le scribe de la Direction à la suite d'un événement du jeu. Relisez-les, corrigez-les au besoin, puis publiez ; rien n'atteint les joueurs avant vous."
         empty: "Aucune communication pour l'instant."
+        events:
+          season_published: "La saison %{subject} est publiée et n'a pas de brouillon."
+        fallback_heading: "Textes de secours"
+        fallback_intro: "Écrits à la main, pour le cas où aucun brouillon n'a pu être généré. En utiliser un l'enregistre comme brouillon à relire puis publier."
         generated: "Brouillon généré"
         heading: "Les communications exceptionnelles"
         intro: "Un message qui prend la place du message du jour dans le message de la Direction du hub, dans la langue de chaque joueur, %{length} caractères au plus. Il s'affiche dans les fenêtres de 06h00 et 18h00 UTC tant qu'il est actif, de son premier à son dernier jour, ou à répétition avec un retour. La plus récemment démarrée s'affiche quand plusieurs sont actives."
@@ -1023,6 +1029,7 @@ fr:
         publish: "Publier"
         publish_now: "La publier maintenant"
         save: "Enregistrer la communication"
+        use_fallback: "Utiliser le texte de secours"
         states:
           draft: "Non publiée"
           published: "Publiée"
@@ -5168,6 +5175,8 @@ fr:
         other: "%{number} mille PiCoins"
         zero: "%{number} mille PiCoins"
   communications:
+    fallbacks:
+      season_published: "La Direction a le plaisir d'annoncer qu'une nouvelle saison est ouverte. De nouvelles œuvres rejoignent les archives de la Confrérie, qui remercie ses membres de leur constance et précise que cette saison a été entièrement conçue pour leur bénéfice."
     daily:
       all_gaming_preferences_welcome: "La Confrérie accueille toutes les préférences vidéoludiques, sans distinction de genre, d'époque ou de popularité. Notre ambition est de permettre à chacun de découvrir des œuvres qui lui correspondent."
       appreciating_unplayed_games: "L'un des privilèges de la collection est de pouvoir reconnaître la valeur d'un jeu sans jamais avoir à y jouer. La Confrérie défend pleinement cette liberté."
@@ -6539,6 +6548,10 @@ fr:
       communication_already_published: "Cette communication est déjà publiée."
       communication_not_published: "Cette communication n'est pas publiée."
       draft_unavailable: "Aucun brouillon n'a pu être rédigé pour cet événement."
+      announcement_generation_off: "La rédaction de brouillons est désactivée."
+      announcement_limit_reached: "La limite de brouillons du jour est atteinte."
+      unknown_announcement_event: "Cet événement n'a pas de texte de secours."
+      announcement_already_drafted: "Cet événement a déjà un brouillon."
       communication_not_found: "Cette communication est introuvable."
       invalid_announcement: "Écrivez l'annonce dans les deux langues, 280 caractères au plus chacune."
       invalid_credit_donor: "Écrivez un nom de 60 caractères au plus."

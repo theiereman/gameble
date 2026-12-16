@@ -12,6 +12,10 @@ module Accounts
       ExceptionalCommunication.awaiting_validation.count
     end
 
+    def self.drafted?(event)
+      ExceptionalCommunication.exists?(event:)
+    end
+
     def self.by_token(token)
       ExceptionalCommunication.find_by(token: token.to_s)
     end

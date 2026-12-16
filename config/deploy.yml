@@ -43,6 +43,11 @@ env:
     - FCM_PROJECT_ID
     - FCM_SERVICE_ACCOUNT
   clear:
+    # The model and the daily limit of drafts of the Direction's announcements, read from the
+    # deploying environment when Kamal renders this file; empty keeps the defaults.
+    ANTHROPIC_ANNOUNCEMENT_MODEL: "<%= ENV['ANTHROPIC_ANNOUNCEMENT_MODEL'] %>"
+    ANTHROPIC_ANNOUNCEMENT_DAILY_LIMIT: "<%= ENV['ANTHROPIC_ANNOUNCEMENT_DAILY_LIMIT'] %>"
+
     # Run the Solid Queue Supervisor inside the web server's Puma process to do jobs.
     # When you start using multiple servers, you should split out job processing to a dedicated machine.
     SOLID_QUEUE_IN_PUMA: true

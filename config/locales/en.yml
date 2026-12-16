@@ -518,6 +518,8 @@ en:
     exceptional_communications:
       create:
         created: "The communication is saved."
+      fallback:
+        drafted: "The fallback text is saved as a draft."
       fields:
         ends_on: "Last day (UTC), empty for no end"
         repeat_every_days: "Comes back every (days)"
@@ -531,6 +533,10 @@ en:
         awaiting_heading: "Drafts to read"
         awaiting_intro: "Written by the Direction's scribe when a game event happened. Read them, edit them if need be, then publish; nothing reaches the players until you do."
         empty: "No communication yet."
+        events:
+          season_published: "Season %{subject} is published and no draft exists for it."
+        fallback_heading: "Fallback texts"
+        fallback_intro: "Written by hand, for when no draft could be generated. Using one saves it as a draft to read and publish."
         generated: "Generated draft"
         heading: "The exceptional communications"
         intro: "A message that takes the place of the daily one in the hub's message from management, in each player's language, %{length} characters at most. It shows in the 06:00 and 18:00 UTC windows while it is active, from its first day to its last, or again and again with a repeat. The most recently started one shows when several are active."
@@ -539,6 +545,7 @@ en:
         publish: "Publish"
         publish_now: "Publish it now"
         save: "Save the communication"
+        use_fallback: "Use the fallback text"
         states:
           draft: "Not published"
           published: "Published"
@@ -1791,6 +1798,8 @@ en:
         other: "%{number} thousand PiCoins"
         zero: "%{number} thousand PiCoins"
   communications:
+    fallbacks:
+      season_published: "Management is pleased to announce that a new season is now open. New works join the Brotherhood's archives, and the Brotherhood thanks its members for their perseverance, noting that this season was designed entirely for their benefit."
     daily:
       all_gaming_preferences_welcome: "The Brotherhood welcomes all gaming preferences, regardless of genre, era, or popularity. Our ambition is to help everyone discover games that suit their interests."
       appreciating_unplayed_games: "One of the privileges of collecting is being able to appreciate a game's value without ever having to play it. The Brotherhood fully supports this freedom."
@@ -2686,6 +2695,10 @@ en:
       communication_already_published: "That communication is already published."
       communication_not_published: "That communication is not published."
       draft_unavailable: "No draft could be written for that event."
+      announcement_generation_off: "Writing drafts is switched off."
+      announcement_limit_reached: "The day's limit of drafts is reached."
+      unknown_announcement_event: "That event has no fallback text."
+      announcement_already_drafted: "That event already has a draft."
       communication_not_found: "That communication could not be found."
       invalid_announcement: "Write the announcement in both languages, 280 characters at most each."
       invalid_credit_donor: "Write a name of 60 characters at most."
