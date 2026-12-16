@@ -21,7 +21,7 @@ module PlayerStream
   DUEL_EVENTS = DUEL_KINDS.keys.freeze
   DUEL_TURN_EVENTS = [ Game::DuelCardsPlaced, Game::DuelTurnRevealed, Game::DuelTurnReminded ].freeze
   EVENTS = (TRADE_EVENTS + SEEN_EVENTS + INVITATION_EVENTS + FRIENDSHIP_EVENTS + SQUAD_EVENTS +
-    [ Game::AchievementUnlocked, Game::AchievementClaimed, Game::CardBackUnlocked, Game::DailyBonusCollected, Game::DailyPixelCapsuleCollected ] + BALANCE_EVENTS + MARKET_EVENTS +
+    [ Game::AchievementUnlocked, Game::AchievementClaimed, Game::CardBackUnlocked, Game::DailyBonusCollected, Game::DailyPixelCapsuleCollected, Game::WarCapsuleGranted ] + BALANCE_EVENTS + MARKET_EVENTS +
     DUEL_EVENTS + DUEL_TURN_EVENTS).freeze
   CUT_OFF_EVENTS = [ Accounts::PlayerDeleted, Accounts::PlayerBanned ].freeze
   PRIVACY_EVENTS = [ Accounts::VisibilityChanged ].freeze
@@ -86,7 +86,7 @@ module PlayerStream
         [ { player_id: data[:player_id], claimed: true } ]
       when Game::CardBackUnlocked
         data[:retroactive] ? [] : [ { player_id: data[:player_id], card_back: data[:back] } ]
-      when Game::DailyBonusCollected, Game::DailyPixelCapsuleCollected
+      when Game::DailyBonusCollected, Game::DailyPixelCapsuleCollected, Game::WarCapsuleGranted
         [ { player_id: data[:player_id], topic: "bank" } ]
       when Game::Market::CardListed
         owners = Game::Market::ConvertedOrders.owner_ids(data)

@@ -40,6 +40,7 @@ module Game
         FirstDiscovery.where(player_id: player.id).update_all(pack_id: nil, updated_at: Time.current)
         SetTier.where(player_id: player.id).delete_all
         PixelPlay.where(player_id: player.id).delete_all
+        SquadWarMember.where(player_id: player.id).update_all(capsule_pack_id: nil)
         Pack.where(player_id: player.id).delete_all
         Fortune.where(player_id: player.id).delete_all
         ShowcaseEntry.where(player_id: player.id).delete_all

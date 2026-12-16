@@ -47,6 +47,9 @@ class PlayerExport
       friends: { count: game.friend_count },
       pendingInvitations: { received: game.invitations.received, sent: game.invitations.sent },
       squad:,
+      squadWars: game.squad_wars.map do
+        { startsAt: time(it.starts_at), endsAt: time(it.ends_at), squad: it.squad_name, leftAt: time(it.left_at), outcome: it.outcome, capsule: it.capsule_token }.compact
+      end,
       squadInvitations: game.squad_invitations.map do
         { direction: it.direction, squad: it.squad_name, status: it.status, sentAt: time(it.sent_at), expiresAt: time(it.expires_at) }
       end,
