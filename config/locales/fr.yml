@@ -188,6 +188,7 @@ fr:
       squad_removed: "Vous ne faites plus partie de l'escouade %{squad}."
       squad_name_hidden: "Le nom de votre escouade est masqué en attendant une vérification."
       squad_name_refused: "Le nom de votre escouade a été refusé : choisissez-en un autre."
+      squad_war_started: "La Confrérie a apparié votre escouade à %{squad} pour la semaine."
       reaction_named:
         zero: "%{name} a réagi à votre publication."
         one: "%{name} et %{count} autre ont réagi à votre publication."
@@ -4761,6 +4762,13 @@ fr:
     visibility:
       private: "Privée"
       public: "Publique"
+    war:
+      heading: "Guerre"
+      settling: "La guerre est terminée. La Confrérie décompte les fronts."
+      sit_out:
+        ineligible: "Pas d'adversaire cette semaine. Une escouade doit compter 2 membres actifs pour être appariée."
+        odd: "Pas d'adversaire cette semaine. La Confrérie a apparié toutes les autres escouades et n'en a pas trouvé pour la vôtre."
+      until: "Jusqu'au %{date}"
     wins:
       one: "%{count} victoire"
       other: "%{count} victoires"
@@ -6306,6 +6314,7 @@ fr:
       stale_render: "Cette carte a changé pendant que son image d'aperçu était dessinée : cette image n'a pas été gardée."
     game:
       already_granted: "Cette récompense a déjà été accordée."
+      already_paired: "Une de ces escouades a déjà une guerre cette semaine."
       already_published: "Le verdict de la semaine est déjà tombé."
       already_referred: "Ce joueur a déjà un parrain."
       not_a_newcomer: "Seul un nouveau joueur peut être parrainé."

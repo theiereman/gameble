@@ -144,6 +144,12 @@ sweep_squads: &sweep_squads
   queue: default
   schedule: every hour
 
+# Squads are paired each Monday for a week; every hour catches up a pairing that failed.
+weekly_wars: &weekly_wars
+  class: Game::Squads::WeeklyWarsJob
+  queue: default
+  schedule: every hour
+
 development:
   draw_daily_pixel: *draw_daily_pixel
   recover_stalled_imports: *recover_stalled_imports
@@ -168,6 +174,7 @@ development:
   sync_steam_libraries: *sync_steam_libraries
   sweep_duel_deadlines: *sweep_duel_deadlines
   sweep_squads: *sweep_squads
+  weekly_wars: *weekly_wars
 
 production:
   draw_daily_pixel: *draw_daily_pixel
@@ -193,6 +200,7 @@ production:
   sync_steam_libraries: *sync_steam_libraries
   sweep_duel_deadlines: *sweep_duel_deadlines
   sweep_squads: *sweep_squads
+  weekly_wars: *weekly_wars
   clear_solid_queue_finished_jobs:
     command: "SolidQueue::Job.clear_finished_in_batches(sleep_between_batches: 0.3)"
     schedule: every hour at minute 12

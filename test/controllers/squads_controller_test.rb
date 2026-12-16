@@ -287,4 +287,20 @@ class SquadsControllerTest < ActionDispatch::IntegrationTest
       assert_equal I18n.t(key, locale: :fr), flash[:alert], controller.name
     end
   end
+
+  test "the squad page names the opponent of the week, or why a member has none" do
+    monday = Time.current.utc.beginning_of_week
+    Game::Squads::StartRound.new.call(starts_at: monday).value!
+    Game::Squads::PairWar.new.call(squad_a: @world.public_squad, squad_b: @world.full_squad, starts_at: monday).value!
+    sign_in(@world.public_members.first)
+
+    get squad_path(locale: :en, token: @world.public_squad.token)
+
+    assert_select ".squad__war-opponent a", @world.full_squad.name
+
+    sign_in(@world.private_members.first)
+    get squad_path(locale: :en, token: @world.private_squad.token)
+
+    assert_select ".squad__war .squad__note", /2 active members/
+  end
 end

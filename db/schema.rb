@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_16_110004) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_16_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -1547,6 +1547,71 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_110004) do
     t.check_constraint "kind::text = ANY (ARRAY['war_started'::character varying::text, 'war_result'::character varying::text, 'removed'::character varying::text, 'invitation'::character varying::text, 'name_hidden'::character varying::text])", name: "game_squad_notices_kind_check"
   end
 
+  create_table "game_squad_sit_outs", force: :cascade do |t|
+    t.bigint "squad_id", null: false
+    t.datetime "starts_at", null: false
+    t.string "reason", limit: 10, null: false
+    t.datetime "created_at", null: false
+    t.index ["squad_id", "starts_at"], name: "index_game_squad_sit_outs_on_squad_id_and_starts_at", unique: true
+    t.index ["starts_at"], name: "index_game_squad_sit_outs_on_starts_at"
+    t.check_constraint "reason::text = ANY (ARRAY['ineligible'::character varying::text, 'odd'::character varying::text])", name: "game_squad_sit_outs_reason_check"
+  end
+
+  create_table "game_squad_war_members", force: :cascade do |t|
+    t.bigint "side_id", null: false
+    t.datetime "starts_at", null: false
+    t.bigint "player_id", null: false
+    t.datetime "left_at"
+    t.bigint "capsule_pack_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["capsule_pack_id"], name: "index_game_squad_war_members_on_capsule_pack_id", unique: true
+    t.index ["player_id", "starts_at"], name: "index_game_squad_war_members_on_player_id_and_starts_at", unique: true
+    t.index ["side_id", "starts_at"], name: "index_game_squad_war_members_on_side_id_and_starts_at"
+  end
+
+  create_table "game_squad_war_rounds", force: :cascade do |t|
+    t.datetime "starts_at", null: false
+    t.datetime "created_at", null: false
+    t.index ["starts_at"], name: "index_game_squad_war_rounds_on_starts_at", unique: true
+    t.check_constraint "EXTRACT(isodow FROM starts_at) = 1::numeric", name: "game_squad_war_rounds_monday_check"
+  end
+
+  create_table "game_squad_war_sides", force: :cascade do |t|
+    t.bigint "war_id", null: false
+    t.datetime "starts_at", null: false
+    t.bigint "squad_id", null: false
+    t.integer "duels"
+    t.integer "capsules"
+    t.bigint "fees"
+    t.integer "fronts_won"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["id", "starts_at"], name: "index_game_squad_war_sides_on_id_and_starts_at", unique: true
+    t.index ["squad_id", "starts_at"], name: "index_game_squad_war_sides_on_squad_id_and_starts_at", unique: true
+    t.index ["war_id", "squad_id"], name: "index_game_squad_war_sides_on_war_id_and_squad_id", unique: true
+  end
+
+  create_table "game_squad_wars", force: :cascade do |t|
+    t.string "token", limit: 24, null: false
+    t.datetime "starts_at", null: false
+    t.datetime "ends_at", null: false
+    t.string "status", limit: 10, default: "running", null: false
+    t.bigint "winner_side_id"
+    t.string "decided_by", limit: 10
+    t.datetime "settled_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["id", "starts_at"], name: "index_game_squad_wars_on_id_and_starts_at", unique: true
+    t.index ["starts_at"], name: "index_game_squad_wars_on_starts_at"
+    t.index ["status"], name: "index_game_squad_wars_running", where: "((status)::text = 'running'::text)"
+    t.index ["token"], name: "index_game_squad_wars_on_token", unique: true
+    t.check_constraint "EXTRACT(isodow FROM starts_at) = 1::numeric", name: "game_squad_wars_monday_check"
+    t.check_constraint "decided_by IS NULL OR (decided_by::text = ANY (ARRAY['fronts'::character varying::text, 'capsules'::character varying::text, 'fees'::character varying::text, 'age'::character varying::text]))", name: "game_squad_wars_decided_by_check"
+    t.check_constraint "ends_at = (starts_at + 'P7D'::interval)", name: "game_squad_wars_window_check"
+    t.check_constraint "status::text = ANY (ARRAY['running'::character varying::text, 'settled'::character varying::text])", name: "game_squad_wars_status_check"
+  end
+
   create_table "game_squads", force: :cascade do |t|
     t.string "token", limit: 24, null: false
     t.bigserial "serial", null: false
@@ -1858,6 +1923,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_110004) do
   add_foreign_key "game_squad_members", "accounts_players", column: "player_id"
   add_foreign_key "game_squad_members", "game_squads", column: "squad_id"
   add_foreign_key "game_squad_notices", "accounts_players", column: "player_id"
+  add_foreign_key "game_squad_sit_outs", "game_squads", column: "squad_id"
+  add_foreign_key "game_squad_war_members", "accounts_players", column: "player_id"
+  add_foreign_key "game_squad_war_members", "game_packs", column: "capsule_pack_id"
+  add_foreign_key "game_squad_war_members", "game_squad_war_sides", column: ["side_id", "starts_at"], primary_key: ["id", "starts_at"]
+  add_foreign_key "game_squad_war_sides", "game_squad_wars", column: ["war_id", "starts_at"], primary_key: ["id", "starts_at"]
+  add_foreign_key "game_squad_war_sides", "game_squads", column: "squad_id"
+  add_foreign_key "game_squad_wars", "game_squad_war_rounds", column: "starts_at", primary_key: "starts_at"
+  add_foreign_key "game_squad_wars", "game_squad_war_sides", column: "winner_side_id", validate: false
   add_foreign_key "game_squads", "accounts_players", column: "leader_id"
   add_foreign_key "game_trade_items", "catalog_card_seasons", column: "card_season_id"
   add_foreign_key "game_trade_items", "game_trades", column: "trade_id"

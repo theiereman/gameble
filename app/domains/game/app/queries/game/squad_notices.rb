@@ -1,8 +1,8 @@
 module Game
-  # The squad lines of the bell: an invitation still open, a removal of the last week, the leader's hidden name.
+  # The squad lines of the bell: an invitation still open, a removal of the last week, the leader's hidden name, the war of the week.
   module SquadNotices
     def self.call(player, now: Time.current)
-      notices = SquadNotice.where(player_id: player.id, kind: %w[invitation removed name_hidden]).order(created_at: :desc, id: :desc).limit(BellItems::PER_KIND * 3).to_a
+      notices = SquadNotice.where(player_id: player.id, kind: %w[invitation removed name_hidden war_started]).order(created_at: :desc, id: :desc).limit(BellItems::PER_KIND * 3).to_a
       invitations = SquadInvitation.waiting(now).includes(:squad).where(token: subjects(notices, "invitation")).index_by(&:token)
       squads = Squad.where(token: subjects(notices, "removed", "name_hidden")).index_by(&:token)
       inviters = Accounts::PlayerDirectory.call.where(id: invitations.values.map(&:inviter_id)).index_by(&:id)
@@ -21,12 +21,22 @@ module Game
       when "removed"
         squad = squads[notice.subject_token]
         build(notice, squad, token: squad.token, player:) if squad && notice.created_at >= now - BellItems::FINISHED_FOR
+      when "war_started"
+        war_line(notice, player:, now:)
       when "name_hidden"
         squad = squads[notice.subject_token]
         build(notice, squad, token: squad.token, player:, kind: name_line_kind(squad)) if squad && squad.leader_id == player.id && Squads::DisplayName.hidden?(squad) && !squad.dissolved?
       end
     end
     private_class_method :line
+
+    def self.war_line(notice, player:, now:)
+      war = SquadWar.running.where(ends_at: now..).find_by(token: notice.subject_token) or return
+      own = SquadWarSide.find_by(id: SquadWarMember.where(player_id: player.id, starts_at: war.starts_at).select(:side_id)) or return
+      rival = Squad.find(war.sides.where.not(id: own.id).pick(:squad_id))
+      BellItems::SquadLine.new(kind: :war_started, token: war.token, squad_token: own.squad.token, squad_name: Squads::DisplayName.for(rival, player), inviter: nil, noticed_at: notice.created_at)
+    end
+    private_class_method :war_line
 
     def self.name_line_kind(squad) = squad.name_review == "confirmed" ? :name_refused : :name_hidden
     private_class_method :name_line_kind

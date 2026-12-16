@@ -316,3 +316,18 @@
   flex-direction: column;
   gap: var(--space-stack-page);
 }
+
+.squad__war {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.squad__war-opponent {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0;
+  color: var(--color-text-max);
+  overflow-wrap: anywhere;
+}

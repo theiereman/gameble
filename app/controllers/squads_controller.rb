@@ -25,6 +25,8 @@ class SquadsController < ApplicationController
     authorize :squad, :show?
     @members = Game::Squads::MembersOf.call(@squad)
     @connected = Game::Connections.among(current_player, @members.map { it.player.id })
+    @war = Game::Squads::CurrentWar.for(@squad)
+    @sat_out = Game::Squads::CurrentWar.sat_out_reason(@squad) if @viewer_member && @war.nil?
   end
 
   def record

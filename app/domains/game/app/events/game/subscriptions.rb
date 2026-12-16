@@ -33,7 +33,8 @@ module Game
       activity: { Handlers::PlayerActivity => Handlers::PlayerActivity::EVENTS.keys },
       squads: {
         Handlers::SquadNameCheck => Handlers::SquadNameCheck::EVENTS,
-        Handlers::SquadNameNotices => Handlers::SquadNameNotices::EVENTS
+        Handlers::SquadNameNotices => Handlers::SquadNameNotices::EVENTS,
+        Handlers::SquadWarNotices => Handlers::SquadWarNotices::EVENTS
       },
       metrics: { Handlers::Metrics => Handlers::Metrics::EVENTS }
     }.freeze

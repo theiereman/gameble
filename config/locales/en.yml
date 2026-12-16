@@ -2654,6 +2654,7 @@ en:
         hall of fame sets short, unseen. Run steam:fill_card_sources, then publish.'
     game:
       already_granted: "This reward has already been granted."
+      already_paired: "One of these squads already has a war this week."
       already_published: "This week's verdict is already out."
       already_referred: "This player has already been referred."
       not_a_newcomer: "Only a new player can be referred."
@@ -6178,6 +6179,7 @@ en:
       squad_removed: "You are no longer in %{squad}."
       squad_name_hidden: "Your squad's name is hidden pending review."
       squad_name_refused: "Your squad's name was refused: choose another."
+      squad_war_started: "The Brotherhood has paired your squad with %{squad} for the week."
       label:
         zero: What is new, all seen
         one: What is new, %{count} unseen
@@ -6414,6 +6416,13 @@ en:
     visibility:
       private: Private
       public: Public
+    war:
+      heading: War
+      settling: The war is over. The Brotherhood is counting the fronts.
+      sit_out:
+        ineligible: No opponent this week. A squad needs 2 active members to be paired.
+        odd: No opponent this week. The Brotherhood paired every other squad and found none left for yours.
+      until: "Until %{date}"
     wins:
       one: "%{count} win"
       other: "%{count} wins"

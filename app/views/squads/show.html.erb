@@ -1,5 +1,6 @@
 <% preload_avatars(@members.map(&:player)) %>
 <%= render layout: "squads/shell", locals: { squad: @squad, tab: :members, member_count: @members.size, member: @viewer_member } do %>
+  <%= render "squads/war", war: @war, sat_out: @sat_out %>
   <h3 class="squad__heading kicker"><%= t("squads.members.heading", count: @members.size, max: Game::SquadMembership::SEATS) %></h3>
   <ul class="squad__members">
     <% @members.each do |row| %>

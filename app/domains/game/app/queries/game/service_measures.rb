@@ -20,7 +20,7 @@ module Game
 
     def self.call(now:)
       sql = format(DailyBonusClaim.sanitize_sql_array([ SQL, { feats: Services::FEATS.values } ]),
-        active_members: DailyBonusClaim.of_active_members(now).distinct.select(:player_id).to_sql, counted: ServiceFigures.counted)
+        active_members: ActiveMembers.as_of(now).to_sql, counted: ServiceFigures.counted)
       DailyBonusClaim.connection.select_all(sql, "Game::ServiceMeasures").cast_values.map do |player_id, *figures, days_of_service, feats|
         Measure.new(player_id:, figures: Services::KEYS.zip(figures).to_h, days_of_service:, feats: Services::FEATS.select { |_, feat| feats.include?(feat) }.keys)
       end
