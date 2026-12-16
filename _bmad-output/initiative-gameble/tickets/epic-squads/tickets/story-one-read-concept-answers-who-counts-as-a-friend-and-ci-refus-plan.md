@@ -3,7 +3,7 @@ title: 'One read concept answers who counts as a friend, and CI refuses the rest
 type: 'refactor'
 ticket: '1'
 created: '2026-12-16'
-status: 'built'
+status: done
 baseline_revision: '02584ab8d32eee58f9cc49cde1cdac99dd10e3a2'
 route: 'full'
 route_source: 'auto'

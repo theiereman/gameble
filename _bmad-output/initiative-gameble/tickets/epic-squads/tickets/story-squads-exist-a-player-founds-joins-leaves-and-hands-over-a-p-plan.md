@@ -3,7 +3,7 @@ title: 'Squads exist: a player founds, joins, leaves and hands over a public squ
 type: 'feature'
 ticket: '2'
 created: '2026-12-16'
-status: 'built'
+status: done
 baseline_revision: '16eebed64a73ac2065fc8ac2725caa0025a3367c'
 route: 'full'
 route_source: 'auto'
