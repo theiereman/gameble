@@ -3,7 +3,7 @@ title: 'A player reports a message, and a ban hides a message'
 type: 'feature'
 ticket: '3'
 created: '2026-12-16'
-status: built
+status: done
 baseline_revision: 'c32c3090eba194e870297aa5de2308d3776a3e38'
 route: 'full'
 route_source: 'auto'
