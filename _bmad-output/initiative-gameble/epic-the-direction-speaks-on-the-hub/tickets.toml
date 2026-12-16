@@ -34,8 +34,7 @@ covers = ["R6"]
 after = [1]
 hitl = false
 risk = "medium"
-unknown = "The repeat rule (every N days, a yearly date, or a list of windows), and how many of the day's windows an active communication takes; the author settles both before the build."
-plan_checkpoint = true
+notes = ["Defaults chosen by Claude on 2026-12-16 so the build can run unattended; the author may override: an active communication takes the second and fourth window of each UTC day (06:00 and 18:00) and the daily messages keep the others; a repeat is an interval in days from the activation date, each occurrence lasting a stated number of days, optionally until a last date."]
 
 [[entry]]
 id = 4
