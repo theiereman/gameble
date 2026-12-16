@@ -4418,6 +4418,16 @@ fr:
         other: "%{count} cartes affichées."
   trades:
     title: "Échanges"
+    thread:
+      announcement: "%{name} : %{text}"
+      closed: "Échange terminé : messages en lecture seule"
+      empty: "Aucun message pour l'instant."
+      field: "Votre message"
+      heading: "Messages"
+      messages: "Messages"
+      send: "Envoyer"
+      sent: "Message envoyé."
+      throttled: "Vous écrivez trop vite. Réessayez dans %{seconds} secondes."
     throttled: "Trop d'actions en une minute. Réessayez dans un instant."
     insufficient: "Exemplaires insuffisants"
     undo_dialog:
@@ -6374,6 +6384,10 @@ fr:
       friend_profile_private: "Le profil de %{name} est privé : échanges fermés."
       invalid_offer: "Proposez au plus quatre cartes différentes, avec une quantité d'au moins un chacune."
       invalid_request: "Demandez une à quatre cartes différentes, avec une quantité d'au moins un chacune."
+      message_empty: "Écrivez quelque chose avant d'envoyer."
+      message_too_long: "Un message est limité à 1 000 caractères."
+      not_connected: "Vous ne pouvez écrire qu'à un ami ou à un coéquipier d'escouade."
+      thread_full: "Ce fil est plein : il compte 500 messages."
       trade_already_sent: "Vous avez déjà envoyé cette proposition à %{name}."
       insufficient_copies: "Vous n'avez pas assez d'exemplaires libres d'une carte proposée : certains sont déjà dans un autre échange."
       trade_not_found: "Cet échange est introuvable."

@@ -26,7 +26,8 @@ class PlayerStreamJob < ApplicationJob
         card_backs: own.filter_map { it[:card_back] }.uniq,
         signals: topics.map { "#{it}-updated" },
         received_changed: own.any? { it[:kind] && it[:role] == "opponent" },
-        visit: accepted_duel_token(own)
+        visit: accepted_duel_token(own),
+        messages: own.filter_map { Game::Conversations::TradeThread.message(it[:message], player) if it[:message] }
       }
       outbid_listings = own.filter_map { it[:outbid_listing_id] }.uniq
       I18n.available_locales.each { broadcast(player, it, locals.merge(outbid_lines: outbid_lines(player, it, outbid_listings), player:, received: received(player, locals, it))) }

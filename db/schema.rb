@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_16_140001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_16_150002) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -495,6 +495,28 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_140001) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["player_id", "back"], name: "index_game_card_back_unlocks_on_player_id_and_back", unique: true
+  end
+
+  create_table "game_conversation_reads", force: :cascade do |t|
+    t.bigint "conversation_id", null: false
+    t.bigint "player_id", null: false
+    t.bigint "last_read_message_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["conversation_id", "player_id"], name: "index_game_conversation_reads_on_conversation_and_player", unique: true
+    t.index ["player_id"], name: "index_game_conversation_reads_on_player_id"
+  end
+
+  create_table "game_conversations", force: :cascade do |t|
+    t.string "token", limit: 24, null: false
+    t.string "kind", limit: 10, null: false
+    t.bigint "trade_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["token"], name: "index_game_conversations_on_token", unique: true
+    t.index ["trade_id"], name: "index_game_conversations_on_trade_id", unique: true
+    t.check_constraint "kind::text <> 'trade'::text OR trade_id IS NOT NULL", name: "game_conversations_trade_check"
+    t.check_constraint "kind::text = 'trade'::text", name: "game_conversations_kind_check"
   end
 
   create_table "game_custom_set_games", force: :cascade do |t|
@@ -1285,6 +1307,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_140001) do
     t.check_constraint "reason::text ~ '^(goal|order)$'::text", name: "game_market_wanted_reason_check"
   end
 
+  create_table "game_messages", force: :cascade do |t|
+    t.string "token", limit: 24, null: false
+    t.bigint "conversation_id", null: false
+    t.bigint "author_id", null: false
+    t.text "body", null: false
+    t.datetime "hidden_at"
+    t.string "hidden_by", limit: 5
+    t.datetime "created_at", null: false
+    t.index ["author_id"], name: "index_game_messages_on_author_id"
+    t.index ["conversation_id", "id"], name: "index_game_messages_on_conversation_id_and_id"
+    t.index ["token"], name: "index_game_messages_on_token", unique: true
+    t.check_constraint "(hidden_at IS NULL) = (hidden_by IS NULL)", name: "game_messages_hidden_check"
+    t.check_constraint "char_length(body) >= 1 AND char_length(body) <= 1000", name: "game_messages_body_check"
+    t.check_constraint "hidden_by IS NULL OR (hidden_by::text = ANY (ARRAY['ban'::character varying, 'staff'::character varying]::text[]))", name: "game_messages_hidden_by_check"
+  end
+
   create_table "game_packs", force: :cascade do |t|
     t.bigint "player_id", null: false
     t.string "token", null: false
@@ -1811,6 +1849,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_140001) do
   add_foreign_key "game_avatar_choices", "accounts_players", column: "player_id"
   add_foreign_key "game_bell_reads", "accounts_players", column: "player_id"
   add_foreign_key "game_capacity_slots", "accounts_players", column: "player_id"
+  add_foreign_key "game_conversation_reads", "accounts_players", column: "player_id"
+  add_foreign_key "game_conversation_reads", "game_conversations", column: "conversation_id"
+  add_foreign_key "game_conversations", "game_trades", column: "trade_id"
   add_foreign_key "game_custom_set_games", "catalog_cards", column: "card_id"
   add_foreign_key "game_custom_set_games", "game_custom_sets", column: "custom_set_id", on_delete: :cascade
   add_foreign_key "game_custom_sets", "accounts_players", column: "player_id"
@@ -1900,6 +1941,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_140001) do
   add_foreign_key "game_market_wallets", "accounts_players", column: "player_id"
   add_foreign_key "game_market_wanted", "accounts_players", column: "player_id"
   add_foreign_key "game_market_wanted", "catalog_cards", column: "card_id"
+  add_foreign_key "game_messages", "accounts_players", column: "author_id"
+  add_foreign_key "game_messages", "game_conversations", column: "conversation_id"
   add_foreign_key "game_packs", "accounts_players", column: "player_id"
   add_foreign_key "game_packs", "catalog_seasons", column: "season_id"
   add_foreign_key "game_player_states", "accounts_players", column: "player_id"

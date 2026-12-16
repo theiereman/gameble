@@ -1,0 +1,2 @@
+<%# locals: (line:) %>
+<p><%= t("trades.thread.announcement", name: friend_name(line.author), text: truncate(line.body, length: 100, omission: "…")) %></p>

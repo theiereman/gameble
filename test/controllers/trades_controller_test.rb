@@ -132,7 +132,7 @@ class TradesControllerTest < ActionDispatch::IntegrationTest
     assert_select "section.trades--list[data-controller~=trade-rows][data-action~='turbo:frame-load->trade-rows#boardShown']"
     assert_select "nav.trades__list a.trade-row[href=?][data-turbo-frame=trade-board-frame][data-turbo-action=advance][data-action='trade-rows#follow']",
       trade_path(token: trade.token, locale: :en)
-    assert_select ".trades__layout > nav.trades__list + turbo-frame#trade-board-frame[target=_top] > #trade-board"
+    assert_select ".trades__layout > nav.trades__list + turbo-frame#trade-board-frame[target=_top] > .trades__stage > #trade-board"
     assert_html_fixture "trades_screen", "section.trades"
 
     get trade_path(token: trade.token, locale: :en)

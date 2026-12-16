@@ -1,0 +1,23 @@
+<section class="panel trade-thread" id="trade-thread" aria-labelledby="trade-thread-heading" data-controller="trade-thread">
+  <header class="trade-thread__header">
+    <h2 id="trade-thread-heading" class="kicker">Messages</h2>
+    <span id="thread-count-TOKEN" class="trade-thread__count">1</span>
+  </header>
+  <ul id="thread-messages-TOKEN" class="trade-thread__messages" tabindex="0" aria-label="Messages" data-trade-thread-target="messages">
+    <li id="message-TOKEN" class="trade-thread__message">
+  <p class="trade-thread__meta">
+    <b class="trade-thread__author">Lea</b>
+    <time datetime="TIME" data-controller="local-time" data-local-time-style-value="time" class="trade-thread__time">12:00 UTC</time>
+  </p>
+  <p class="trade-thread__body">Hello Hugo</p>
+</li>
+  </ul>
+  <div id="thread-announcements-TOKEN" class="visually-hidden" role="status" aria-live="polite"></div>
+    <form id="thread-form-TOKEN" class="trade-thread__form" data-trade-thread-target="form" data-action="keydown-&gt;trade-thread#shortcut" action="/en/trades/TOKEN/messages" accept-charset="UTF-8" method="post">
+  <label for="thread-field-TOKEN" class="trade-thread__label">Your message</label>
+  <textarea name="body" id="thread-field-TOKEN" rows="3" required="required" autocomplete="off" class="trade-thread__input"></textarea>
+  
+  <button type="submit" class="button button--secondary trade-thread__send">Send</button>
+
+</form>
+</section>

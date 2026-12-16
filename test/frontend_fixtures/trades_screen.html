@@ -51,7 +51,8 @@
 
     <turbo-frame class="trades__board-frame" id="trade-board-frame" target="_top">
         <span hidden="hidden" data-trade-rows-target="title" data-title="Trades"></span>
-        <section class="panel panel--brackets trade-board trade-board--shown" id="trade-board" aria-labelledby="trade-board-heading" data-controller="trade-board" data-trade-board-editing-value="false" data-trade-board-focus-value="" data-action="trade-board-side:add-&gt;trade-board#openPicker trade-board-side:remove-&gt;trade-board#removeLine trade-board-side:quantity-&gt;trade-board#setLineQuantity trade-board-picker:toggle-&gt;trade-board#togglePick trade-board-picker:quantity-&gt;trade-board#setPickQuantity trade-board-picker:filter-&gt;trade-board#setFilter trade-board-picker:clear-&gt;trade-board#clearFilters trade-board-picker:more-&gt;trade-board#showMore trade-board-picker:move-&gt;trade-board#moveActive trade-board-picker:place-&gt;trade-board#place trade-board-picker:close-&gt;trade-board#closePicker" data-trade-board-draft-key-value="TOKEN:TOKEN:1780920000" data-trade-board-counter-url-value="/en/trades/TOKEN/counter" data-trade-board-board-url-value="/en/trades/TOKEN" data-trade-board-faces-url-value="/en/trades/faces" data-trade-board-faces-batch-value="36" data-trade-board-strings-value="{&quot;cards&quot;:{&quot;one&quot;:&quot;%{count} card&quot;,&quot;other&quot;:&quot;%{count} cards&quot;},&quot;cardsCopies&quot;:{&quot;one&quot;:&quot;%{cards} · %{copies} copies&quot;,&quot;other&quot;:&quot;%{cards} · %{copies} copies&quot;},&quot;max&quot;:&quot;/%{max}&quot;,&quot;maxPhone&quot;:&quot;of %{max}&quot;,&quot;picked&quot;:&quot;%{cards} · %{copies} (4 cards at most)&quot;,&quot;pickedCards&quot;:{&quot;one&quot;:&quot;%{count} card&quot;,&quot;other&quot;:&quot;%{count} cards&quot;},&quot;pickedCopies&quot;:{&quot;one&quot;:&quot;%{count} copy&quot;,&quot;other&quot;:&quot;%{count} copies&quot;},&quot;quantityLabel&quot;:&quot;Copies of %{title}&quot;,&quot;remove&quot;:&quot;Remove %{title}&quot;,&quot;results&quot;:{&quot;one&quot;:&quot;1 card shown.&quot;,&quot;other&quot;:&quot;%{count} cards shown.&quot;,&quot;zero&quot;:&quot;No card shown.&quot;},&quot;valueText&quot;:&quot;%{count} of %{max}&quot;}" data-trade-board-trade-board-side-outlet="#trade-board [data-controller~='trade-board-side']" data-trade-board-trade-board-picker-outlet="#trade-board [data-controller~='trade-board-picker']" data-trade-board-trade-board-send-outlet="#trade-board [data-controller~='trade-board-send']">
+        <div class="trades__stage">
+          <section class="panel panel--brackets trade-board trade-board--shown" id="trade-board" aria-labelledby="trade-board-heading" data-controller="trade-board" data-trade-board-editing-value="false" data-trade-board-focus-value="" data-action="trade-board-side:add-&gt;trade-board#openPicker trade-board-side:remove-&gt;trade-board#removeLine trade-board-side:quantity-&gt;trade-board#setLineQuantity trade-board-picker:toggle-&gt;trade-board#togglePick trade-board-picker:quantity-&gt;trade-board#setPickQuantity trade-board-picker:filter-&gt;trade-board#setFilter trade-board-picker:clear-&gt;trade-board#clearFilters trade-board-picker:more-&gt;trade-board#showMore trade-board-picker:move-&gt;trade-board#moveActive trade-board-picker:place-&gt;trade-board#place trade-board-picker:close-&gt;trade-board#closePicker" data-trade-board-draft-key-value="TOKEN:TOKEN:1780920000" data-trade-board-counter-url-value="/en/trades/TOKEN/counter" data-trade-board-board-url-value="/en/trades/TOKEN" data-trade-board-faces-url-value="/en/trades/faces" data-trade-board-faces-batch-value="36" data-trade-board-strings-value="{&quot;cards&quot;:{&quot;one&quot;:&quot;%{count} card&quot;,&quot;other&quot;:&quot;%{count} cards&quot;},&quot;cardsCopies&quot;:{&quot;one&quot;:&quot;%{cards} · %{copies} copies&quot;,&quot;other&quot;:&quot;%{cards} · %{copies} copies&quot;},&quot;max&quot;:&quot;/%{max}&quot;,&quot;maxPhone&quot;:&quot;of %{max}&quot;,&quot;picked&quot;:&quot;%{cards} · %{copies} (4 cards at most)&quot;,&quot;pickedCards&quot;:{&quot;one&quot;:&quot;%{count} card&quot;,&quot;other&quot;:&quot;%{count} cards&quot;},&quot;pickedCopies&quot;:{&quot;one&quot;:&quot;%{count} copy&quot;,&quot;other&quot;:&quot;%{count} copies&quot;},&quot;quantityLabel&quot;:&quot;Copies of %{title}&quot;,&quot;remove&quot;:&quot;Remove %{title}&quot;,&quot;results&quot;:{&quot;one&quot;:&quot;1 card shown.&quot;,&quot;other&quot;:&quot;%{count} cards shown.&quot;,&quot;zero&quot;:&quot;No card shown.&quot;},&quot;valueText&quot;:&quot;%{count} of %{max}&quot;}" data-trade-board-trade-board-side-outlet="#trade-board [data-controller~='trade-board-side']" data-trade-board-trade-board-picker-outlet="#trade-board [data-controller~='trade-board-picker']" data-trade-board-trade-board-send-outlet="#trade-board [data-controller~='trade-board-send']">
   <div class="trade-board__form">
     <header class="trade-board__header">
       <svg class="pixel-icon trade-board__avatar" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="32" height="32" shape-rendering="crispEdges"><path fill="#1b2838" d="M0 0h16v1h-16zM0 1h16v1h-16zM0 2h6v1h-6zM10 2h6v1h-6zM0 3h5v1h-5zM11 3h5v1h-5zM0 4h4v1h-4zM12 4h4v1h-4zM0 5h4v1h-4zM12 5h4v1h-4zM0 6h4v1h-4zM12 6h4v1h-4zM0 7h4v1h-4zM12 7h4v1h-4zM0 8h5v1h-5zM11 8h5v1h-5zM0 9h6v1h-6zM10 9h6v1h-6zM0 10h7v1h-7zM9 10h7v1h-7zM0 11h4v1h-4zM12 11h4v1h-4zM0 12h3v1h-3zM13 12h3v1h-3zM0 13h2v1h-2zM14 13h2v1h-2zM0 14h1v1h-1zM15 14h1v1h-1zM0 15h1v1h-1zM15 15h1v1h-1z"></path><path fill="#66c0f4" d="M6 2h4v1h-4zM5 3h6v1h-6zM4 4h8v1h-8zM4 5h1v1h-1zM7 5h2v1h-2zM11 5h1v1h-1zM4 6h8v1h-8zM4 7h8v1h-8zM5 8h6v1h-6zM6 9h4v1h-4zM7 10h2v1h-2z"></path><path fill="#0b1520" d="M5 5h2v1h-2zM9 5h2v1h-2z"></path><path fill="#2a6f9a" d="M4 11h8v1h-8zM3 12h10v1h-10zM2 13h12v1h-12zM1 14h14v1h-14zM1 15h14v1h-14z"></path></svg>
@@ -450,5 +451,29 @@
 
 </section>
 
+            <section class="panel trade-thread" id="trade-thread" aria-labelledby="trade-thread-heading" data-controller="trade-thread">
+  <header class="trade-thread__header">
+    <h2 id="trade-thread-heading" class="kicker">Messages</h2>
+    <span id="thread-count-TOKEN" class="trade-thread__count">0</span>
+  </header>
+    <div id="thread-empty-TOKEN"><div class="empty-state">
+  <p class="empty-state__line">No message yet.</p>
+  
+</div>
+</div>
+  <ul id="thread-messages-TOKEN" class="trade-thread__messages" tabindex="0" aria-label="Messages" data-trade-thread-target="messages">
+    
+  </ul>
+  <div id="thread-announcements-TOKEN" class="visually-hidden" role="status" aria-live="polite"></div>
+    <form id="thread-form-TOKEN" class="trade-thread__form" data-trade-thread-target="form" data-action="keydown-&gt;trade-thread#shortcut" action="/en/trades/TOKEN/messages" accept-charset="UTF-8" method="post">
+  <label for="thread-field-TOKEN" class="trade-thread__label">Your message</label>
+  <textarea name="body" id="thread-field-TOKEN" rows="3" required="required" autocomplete="off" class="trade-thread__input"></textarea>
+  
+  <button type="submit" class="button button--secondary trade-thread__send">Send</button>
+
+</form>
+</section>
+
+        </div>
 </turbo-frame>  </div>
 </section>

@@ -1,0 +1,10 @@
+<%# locals: (trade_token:, body:, error:) %>
+<%= form_with url: trade_messages_path(token: trade_token), id: "thread-form-#{trade_token}", class: "trade-thread__form",
+      data: { trade_thread_target: "form", action: "keydown->trade-thread#shortcut" } do %>
+  <label for="thread-field-<%= trade_token %>" class="trade-thread__label"><%= t("trades.thread.field") %></label>
+  <%= text_area_tag :body, body, id: "thread-field-#{trade_token}", rows: 3, required: true, autocomplete: "off",
+        class: class_names("trade-thread__input", "trade-thread__input--refused": error.present?),
+        aria: { describedby: ("thread-error-#{trade_token}" if error.present?), invalid: (true if error.present?) }.compact %>
+  <% if error.present? %><p id="thread-error-<%= trade_token %>" class="trade-thread__error"><%= error %></p><% end %>
+  <%= render ButtonComponent.new(type: :submit, variant: :secondary, class: "trade-thread__send") do %><%= t("trades.thread.send") %><% end %>
+<% end %>

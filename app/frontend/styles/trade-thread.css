@@ -1,0 +1,116 @@
+.trades__stage {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-stack-page);
+  min-width: 0;
+}
+
+.trade-thread {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.trade-thread__header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.trade-thread__header .kicker {
+  margin: 0;
+}
+
+.trade-thread__count {
+  color: var(--color-muted);
+  font: var(--font-label);
+}
+
+.trade-thread__messages {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  max-height: 320px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.trade-thread__messages:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: var(--space-2);
+}
+
+.trade-thread__meta {
+  display: flex;
+  gap: var(--space-3);
+  margin: 0;
+  font: var(--font-label);
+}
+
+.trade-thread__author {
+  color: var(--color-text-max);
+}
+
+.trade-thread__time {
+  color: var(--color-muted);
+}
+
+.trade-thread__body {
+  margin: 0;
+  color: var(--color-text-bright);
+  font: var(--font-body-small);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.trade-thread__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.trade-thread__label {
+  color: var(--color-muted);
+  font: var(--font-label);
+}
+
+.trade-thread__input {
+  min-height: var(--space-touch-min);
+  margin: 0;
+  padding: var(--space-3);
+  border: var(--space-unit) solid var(--color-line);
+  border-radius: 0;
+  background: var(--color-input);
+  color: var(--color-text-bright);
+  font: var(--font-body);
+  resize: vertical;
+}
+
+.trade-thread__input:focus-visible {
+  border-color: var(--color-accent);
+  outline: 2px solid var(--color-accent);
+}
+
+.trade-thread__input--refused {
+  border-color: var(--color-alert);
+}
+
+.trade-thread__error {
+  margin: 0;
+  color: var(--color-alert);
+  font: var(--font-body-small);
+}
+
+.trade-thread__send {
+  align-self: flex-end;
+}
+
+@media (max-width: 719px) {
+  .trades--list .trade-thread {
+    display: none;
+  }
+}

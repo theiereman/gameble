@@ -208,6 +208,7 @@ class TradesController < ApplicationController
 
     def load_board(trade)
       @cards = card_views(trade)
+      @thread = Game::Conversations::TradeThread.for(current_player, trade) if trade
       @duel_sheet = duel_sheet(trade) if trade&.duel_proposable? || %i[duel_received duel_sent].include?(trade&.state)
       case trade&.state
       when :yours then load_holdings(trade.friend)

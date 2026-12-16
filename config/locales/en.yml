@@ -2825,6 +2825,10 @@ en:
       showcase_full: 'Showcase full: remove a card to add another.'
       not_staff: Only staff can wear a staff title.
       unknown_title: That title does not exist.
+      message_empty: Write something before sending.
+      message_too_long: Messages are limited to 1,000 characters.
+      not_connected: You can only write to a friend or a squadmate.
+      thread_full: "This thread is full: it holds 500 messages."
       trade_already_sent: You already sent this proposal to %{name}.
       trade_changed: This trade changed since you opened it. Check its new terms,
         then answer again.
@@ -6754,6 +6758,16 @@ en:
       line: The Brotherhood has identified opportunities for collaboration among its members.
       summary_mutual: "%{cards} against %{given}"
       summary_open: "%{cards} · for %{name} to choose in return"
+    thread:
+      announcement: "%{name}: %{text}"
+      closed: "Trade over: messages read-only"
+      empty: No message yet.
+      field: Your message
+      heading: Messages
+      messages: Messages
+      send: Send
+      sent: Message sent.
+      throttled: "You are writing too fast. Try again in %{seconds} seconds."
     throttled: Too many actions in one minute. Try again in a moment.
     title: Trades
     undo_dialog:

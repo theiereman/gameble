@@ -20,7 +20,12 @@
         <%= render "trades/draft_board", friend: draft, editor:, prefilled: local_assigns[:prefill].present? %>
       <% elsif trade %>
         <%= tag.span hidden: true, data: { trade_rows_target: "title", title: content_for(:title) } %>
-        <%= render "trades/board", trade:, cards:, **local_assigns.fetch(:board, {}) %>
+        <div class="trades__stage">
+          <%= render "trades/board", trade:, cards:, **local_assigns.fetch(:board, {}) %>
+          <% if local_assigns[:thread] %>
+            <%= render "trades/thread", thread: %>
+          <% end %>
+        </div>
       <% end %>
     <% end %>
   </div>
