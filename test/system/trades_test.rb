@@ -148,7 +148,7 @@ class TradesTest < ApplicationSystemTestCase
     [ @lea, @max ].to_h { |friend| [ friend.persona_name, propose(friend, @hugo, offer: { @depths => 1 }, request: { @portal => 1 }) ] }
   end
 
-  test "a row opens its board beside the list in place, keeping the scroll, the row marked, the screen and its title in the board state and the address advanced" do
+  test "a row opens its trade on a page of its own, the board beside its thread, the list one back away" do
     trades = proposals_to_hugo
     resize_to(1280, 600)
     sign_in @hugo
@@ -156,18 +156,19 @@ class TradesTest < ApplicationSystemTestCase
     assert_selector "#trade-board-heading"
     shown = trades.keys.find { |name| find("#trade-board-heading").text.match?(/#{name}/i) }
     other = (trades.keys - [ shown ]).sole
-    page.execute_script("window.scrollTo(0, 40)")
-    eventually("the page should scroll") { page.evaluate_script("window.scrollY") == 40 }
-    page.execute_script("document.querySelector('section.trades').dataset.kept = ''")
 
     find("a.trade-row", text: /#{other}/i).click
 
     assert_selector "#trade-board-heading", text: /#{other}/i
-    assert_selector "a.trade-row[aria-current=page]", count: 1, text: /#{other}/i
     eventually("the address should name the trade") { current_path == trade_path(token: trades[other].token, locale: :en) }
-    assert_selector "section.trades.trades--board[data-kept]"
+    assert_selector "section.trades.trades--board #trade-thread"
+    assert_no_selector "nav.trades__list"
     assert_title "Trade with #{other}"
-    assert_equal 40, page.evaluate_script("window.scrollY")
+
+    click_link "List"
+
+    assert_current_path trades_path(locale: :en)
+    assert_selector "a.trade-row", count: 2
   end
 
   test "on a phone a row opens the board screen in place of the list" do

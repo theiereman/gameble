@@ -121,7 +121,7 @@ class TradesControllerTest < ActionDispatch::IntegrationTest
     assert_select "[data-controller=beacon]", 0
   end
 
-  test "a row loads its board into the board's frame beside the list, advancing the address; the board's own actions leave the frame" do
+  test "a row opens its trade on a page of its own; the board's own actions leave the frame" do
     travel_to Time.utc(2026, 6, 1, 12)
     trade = from_lea
     propose(@carol, @alice, offer: { @depths => 1 }, request: { @portal => 1 })
@@ -130,8 +130,7 @@ class TradesControllerTest < ActionDispatch::IntegrationTest
     get trades_path(locale: :en)
 
     assert_select "section.trades--list[data-controller~=trade-rows][data-action~='turbo:frame-load->trade-rows#boardShown']"
-    assert_select "nav.trades__list a.trade-row[href=?][data-turbo-frame=trade-board-frame][data-turbo-action=advance][data-action='trade-rows#follow']",
-      trade_path(token: trade.token, locale: :en)
+    assert_select "nav.trades__list a.trade-row[href=?][data-turbo-frame=_top]", trade_path(token: trade.token, locale: :en)
     assert_select ".trades__layout > nav.trades__list + turbo-frame#trade-board-frame[target=_top] > .trades__stage > #trade-board"
     assert_html_fixture "trades_screen", "section.trades"
 
@@ -141,6 +140,35 @@ class TradesControllerTest < ActionDispatch::IntegrationTest
       assert_select "span[hidden][data-trade-rows-target=title][data-title=?]", "Trade with Lea"
       assert_select "#trade-board"
     end
+  end
+
+  test "an open trade carries its thread, a fold that opens it in a sheet, and a back to the list at every width" do
+    trade = from_lea
+    Game::Conversations::PostMessage.new.call(player: @bob, trade_token: trade.token, body: "Still there?").value!
+    sign_in @alice
+
+    get trade_path(token: trade.token, locale: :en)
+
+    assert_select ".trades__stage[data-controller=trade-fold][data-action~='trade-thread:arrived->trade-fold#arrived']" do
+      assert_select "#trade-board + #trade-thread[data-trade-fold-target=thread] + button.trade-fold[aria-haspopup=dialog][aria-label=?]", "Messages, 1, 1 new"
+      assert_select "button.trade-fold [data-trade-fold-target=count]", text: "1"
+      assert_select "button.trade-fold [data-trade-fold-target=unread]:not([hidden]) [data-trade-fold-target=unreadCount]", text: "1"
+      assert_select "dialog#trade-thread-sheet [data-trade-fold-target=sheetBody]"
+      assert_select "#thread-fold-status-#{trade.token}[role=status][aria-live=polite]"
+    end
+    assert_select "#thread-announcements-#{trade.token}[role=status][data-trade-thread-target=announcements]"
+    assert_select "a.top-bar__phone-back[data-thread-list-back][href=?]", trades_path(locale: :en)
+  end
+
+  test "a closed trade's thread holds a read-only place for the unsent text" do
+    trade = from_lea
+    Game::CancelTrade.new.call(player: @bob, trade_id: trade.id).value!
+    sign_in @alice
+
+    get trade_path(token: trade.token, locale: :en)
+
+    assert_select "#trade-thread form", 0
+    assert_select "#trade-thread textarea[readonly][hidden][data-trade-thread-target=unsent]"
   end
 
   test "the board of a trade waiting for the player: its line, expiry, reserved copies and three actions" do

@@ -3,7 +3,7 @@
 <% turbo_exempts_page_from_cache %>
 <% if view == :board %>
   <% content_for :phone_back do %>
-    <%= phone_back_link t("trades.list.back"), trades_path %>
+    <%= phone_back_link t("trades.list.back"), trades_path, data: ({ thread_list_back: "" } if local_assigns[:thread]) %>
   <% end %>
 <% end %>
 <%= tag.section class: "trades trades--#{view} page page--regular", aria: { labelledby: "trades-heading" },
@@ -20,12 +20,13 @@
         <%= render "trades/draft_board", friend: draft, editor:, prefilled: local_assigns[:prefill].present? %>
       <% elsif trade %>
         <%= tag.span hidden: true, data: { trade_rows_target: "title", title: content_for(:title) } %>
-        <div class="trades__stage">
+        <%= tag.div class: "trades__stage", data: { controller: ("trade-fold" if local_assigns[:thread]), action: ("trade-thread:arrived->trade-fold#arrived" if local_assigns[:thread]) }.compact do %>
           <%= render "trades/board", trade:, cards:, **local_assigns.fetch(:board, {}) %>
           <% if local_assigns[:thread] %>
             <%= render "trades/thread", thread: %>
+            <%= render "trades/thread_fold", thread: %>
           <% end %>
-        </div>
+        <% end %>
       <% end %>
     <% end %>
   </div>

@@ -84,4 +84,19 @@ class Game::Conversations::MarkConversationReadTest < ActiveSupport::TestCase
     assert Game::MarkBellRead.new.call(player: @hugo, keys: [ key ]).success?
     assert_includes Game::BellReadKeys.call(@hugo).to_a, key
   end
+
+  test "the thread tells its reader how many of the other player's messages are past the pointer" do
+    post(@lea)
+    post(@hugo, "mine")
+    post(@lea, "second")
+    thread = -> { Game::Conversations::TradeThread.for(@hugo, Game::TradesOf.find(@hugo, @trade.token)) }
+
+    assert_equal 2, thread.call.unread
+
+    mark
+    assert_equal 0, thread.call.unread
+
+    post(@lea, "third")
+    assert_equal 1, thread.call.unread
+  end
 end

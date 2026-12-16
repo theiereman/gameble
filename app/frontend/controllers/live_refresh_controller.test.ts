@@ -65,6 +65,17 @@ describe("the live refresh of a screen", () => {
     expect(refresh).toHaveBeenCalledTimes(1)
   })
 
+  it("does not wait for a field whose screen keeps its draft through the refresh", () => {
+    const draft = document.createElement("textarea")
+    draft.dataset.keepsDraft = ""
+    document.querySelector("[data-controller~=live-refresh]")!.append(draft)
+    draft.value = "half a sentence"
+
+    signal()
+
+    expect(refresh).toHaveBeenCalledTimes(1)
+  })
+
   it("waits while a part of the screen holds the refresh back, and catches up when it lets go", async () => {
     const editing = document.querySelector("#annonce-form")!
     holdLiveRefresh(editing, true)

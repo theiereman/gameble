@@ -91,7 +91,7 @@ export default class extends Controller<HTMLElement> {
 
   private unsentText(): boolean {
     const fields = this.element.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(
-      "input:not([type=hidden]):not([readonly]):not([data-turbo-permanent]), textarea:not([readonly]):not([data-turbo-permanent])",
+      "input:not([type=hidden]):not([readonly]):not([data-turbo-permanent]), textarea:not([readonly]):not([data-turbo-permanent]):not([data-keeps-draft])",
     )
     return Array.from(fields).some((field) => field.value !== field.defaultValue)
   }

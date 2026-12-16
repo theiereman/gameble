@@ -1,0 +1,16 @@
+<%# locals: (thread:) %>
+<%= tag.button type: :button, class: "trade-fold", aria: { haspopup: "dialog", label: (thread.unread.zero? ? t("trades.thread.fold_name", count: thread.count) : t("trades.thread.fold_name_unread", count: thread.count, unread: thread.unread)) },
+      data: { trade_fold_target: "fold", action: "trade-fold#open",
+              name_template: t("trades.thread.fold_name", count: "%{count}"),
+              name_unread_template: t("trades.thread.fold_name_unread", count: "%{count}", unread: "%{unread}") } do %>
+  <span class="trade-fold__label">
+    <%= t("trades.thread.fold_label_html", count: tag.span(thread.count, data: { trade_fold_target: "count" })) %>
+    <%= tag.span class: "trade-fold__unread", hidden: thread.unread.zero?, data: { trade_fold_target: "unread" } do %><%= t("trades.thread.fold_unread_html", count: tag.span(thread.unread, data: { trade_fold_target: "unreadCount" })) %><% end %>
+  </span>
+  <%= chevron_icon(class: "trade-fold__chevron") %>
+<% end %>
+<div id="thread-fold-status-<%= thread.trade_token %>" class="visually-hidden" role="status" aria-live="polite" data-trade-fold-target="status"></div>
+<template data-trade-fold-target="notice"><p></p></template>
+<%= render BottomSheetComponent.new(id: "trade-thread-sheet", title: t("trades.thread.heading")) do %>
+  <div data-trade-fold-target="sheetBody"></div>
+<% end %>

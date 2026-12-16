@@ -81,4 +81,50 @@ describe("the thread under a trade on the server markup", () => {
 
     expect(calls).toHaveLength(1)
   })
+
+  it("reads nothing while the thread is not on screen", async () => {
+    await vi.waitFor(() => expect(calls).toHaveLength(1))
+    vi.spyOn(HTMLElement.prototype, "getClientRects").mockReturnValue([] as unknown as DOMRectList)
+
+    await addMessage()
+
+    expect(calls).toHaveLength(1)
+  })
+
+  it("passes on the notice of each announcement that carries one", async () => {
+    const heard: string[] = []
+    document.addEventListener("trade-thread:arrived", (event) => heard.push((event as CustomEvent).detail.notice))
+    const region = document.querySelector<HTMLElement>("[data-trade-thread-target=announcements]")!
+    const line = document.createElement("p")
+    line.dataset.notice = "New message from Lea"
+    region.append(line, document.createElement("p"))
+    await Promise.resolve()
+
+    expect(heard).toEqual(["New message from Lea"])
+  })
+
+  it("keeps the typed text through a refresh", () => {
+    const panel = document.querySelector<HTMLElement>("#trade-thread")!
+    field().value = "Still free?"
+    panel.dispatchEvent(new Event("turbo:before-morph-element", { bubbles: true }))
+    field().value = ""
+    panel.dispatchEvent(new Event("turbo:morph-element", { bubbles: true }))
+
+    expect(field().value).toBe("Still free?")
+  })
+
+  it("leaves the typed text read-only under the closed line when the trade ended meanwhile", () => {
+    const panel = document.querySelector<HTMLElement>("#trade-thread")!
+    field().value = "Another thought"
+    panel.dispatchEvent(new Event("turbo:before-morph-element", { bubbles: true }))
+    const unsent = document.createElement("textarea")
+    unsent.hidden = true
+    unsent.readOnly = true
+    unsent.dataset.tradeThreadTarget = "unsent"
+    form().replaceWith(unsent)
+    panel.dispatchEvent(new Event("turbo:morph-element", { bubbles: true }))
+
+    expect(unsent.hidden).toBe(false)
+    expect(unsent.value).toBe("Another thought")
+  })
 })

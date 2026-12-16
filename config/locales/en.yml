@@ -6792,14 +6792,20 @@ en:
       closed: "Trade over: messages read-only"
       empty: No message yet.
       field: Your message
+      fold_label_html: Messages (%{count})
+      fold_name: "Messages, %{count}"
+      fold_name_unread: "Messages, %{count}, %{unread} new"
+      fold_unread_html: "· %{count} new"
       heading: Messages
       menu: "More actions on %{name}'s message from %{time}"
       messages: Messages
+      new_message: New message from %{name}
       report: Report
       report_message: "Report %{name}'s message from %{time}"
       send: Send
       sent: Message sent.
       throttled: "You are writing too fast. Try again in %{seconds} seconds."
+      unsent: Your unsent message
     throttled: Too many actions in one minute. Try again in a moment.
     title: Trades
     undo_dialog:
