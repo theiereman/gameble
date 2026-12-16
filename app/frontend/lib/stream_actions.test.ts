@@ -28,6 +28,7 @@ describe("streamSignal", () => {
   it("names the listed signals only", () => {
     expect(streamSignal("trades-updated")).toBe("trades-updated")
     expect(streamSignal("friends-updated")).toBe("friends-updated")
+    expect(streamSignal("conversations-updated")).toBe("conversations-updated")
     expect(streamSignal("reactions-updated")).toBe("reactions-updated")
     expect(streamSignal("duels-updated")).toBe("duels-updated")
     expect(streamSignal("toast")).toBeNull()

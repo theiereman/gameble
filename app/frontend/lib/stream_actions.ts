@@ -10,6 +10,7 @@ export const STREAM_BANK_ACTION = "gameble-bank"
 export const STREAM_SIGNALS = [
   "trades-updated",
   "friends-updated",
+  "conversations-updated",
   "reactions-updated",
   "bank-updated",
   "market-updated",
