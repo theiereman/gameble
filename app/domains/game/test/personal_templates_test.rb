@@ -4,7 +4,7 @@ class Game::PersonalTemplatesTest < ActiveSupport::TestCase
   QUIET = {
     capsules_this_week: 10, capsules_last_week: 10, index: 100, rank: 5, ranked_count: 40, unlucky_weeks_in_a_row: 0,
     daily_bonus_streak: 12, broken_streak: nil, broken_streak_ended_days_ago: nil, days_since_last_seen: 9, account_age_days: 3,
-    very_rare_card: Game::PlayerWeekFacts::VeryRareCard.new(title: "Tunic", tier: 4)
+    very_rare_card: Game::PlayerWeekFacts::VeryRareCard.new(title: "Tunic", tier: 4), days_into_week: 3
   }.freeze
 
   Colleague = Struct.new(:id)
@@ -151,6 +151,20 @@ class Game::PersonalTemplatesTest < ActiveSupport::TestCase
     raw_library(locale: :fr).each do |situation, register, mechanism, text|
       english = Game::PersonalTemplates.library(situation, register, locale: :en).fetch(mechanism)
       assert_equal Game::PersonalTemplates.slots_in(text).sort, Game::PersonalTemplates.slots_in(english).sort, "#{situation} #{register} #{mechanism}"
+    end
+  end
+
+  test "a new player's capsules are this week's count, never worded as a total" do
+    claims = { fr: /total|au compteur|depuis votre arrivée/i, en: /total|to date|since you arrived/i }
+
+    claims.each do |locale, claim|
+      %i[direction family].each do |register|
+        Game::PersonalTemplates.library(:new_player, register, locale:).each do |mechanism, text|
+          next unless Game::PersonalTemplates.slots_in(text).include?(:capsules)
+
+          assert_no_match claim, text, "#{locale} #{register} #{mechanism}"
+        end
+      end
     end
   end
 

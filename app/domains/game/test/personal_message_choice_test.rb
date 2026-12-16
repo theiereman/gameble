@@ -5,7 +5,7 @@ class Game::PersonalMessageChoiceTest < ActiveSupport::TestCase
   FACTS = Game::PlayerWeekFacts::Facts.new(
     capsules_this_week: 10, capsules_last_week: 10, index: 100, rank: 5, ranked_count: 40, unlucky_weeks_in_a_row: 0,
     daily_bonus_streak: 12, broken_streak: nil, broken_streak_ended_days_ago: nil, days_since_last_seen: 1, account_age_days: 3,
-    very_rare_card: nil
+    very_rare_card: nil, days_into_week: 3
   )
 
   setup do

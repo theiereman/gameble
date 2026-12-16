@@ -12,11 +12,12 @@ module Game
     ASSIDUOUS_MIN_CAPSULES = 20
     ASSIDUOUS_UNLUCKY_INDEX = -100
     ASSIDUOUS_MIN_STREAK_DAYS = 7
-    LAST_OF_THE_RANKING_MIN_PLAYERS = 3
+    RANKING_MIN_PLAYERS = 3
     TOP_SHARE_PERCENT = 10
     MIDDLE_INDEX_RANGE = (-49..49)
     WEEK_WITHOUT_CAPSULE_LAST_WEEK_RANGE = (5..40)
     HEAVY_OPENER_MIN_CAPSULES = 25
+    WEEK_WITHOUT_CAPSULE_MIN_DAYS_INTO_WEEK = 3
 
     PRECEDENCE = %i[
       new_player return_after_absence broken_streak very_rare_card three_unlucky_weeks_in_a_row assiduous_but_unlucky
@@ -53,11 +54,12 @@ module Game
 
     def self.last_of_the_ranking?(facts)
       ranked?(facts) && facts.rank == facts.ranked_count && facts.index.negative? &&
-        facts.ranked_count >= LAST_OF_THE_RANKING_MIN_PLAYERS
+        facts.ranked_count >= RANKING_MIN_PLAYERS
     end
 
     def self.top_of_the_ranking?(facts)
-      ranked?(facts) && facts.rank <= [ facts.ranked_count / TOP_SHARE_PERCENT, 1 ].max
+      ranked?(facts) && facts.ranked_count >= RANKING_MIN_PLAYERS && facts.index.positive? &&
+        facts.rank <= [ facts.ranked_count / TOP_SHARE_PERCENT, 1 ].max
     end
 
     def self.very_lucky?(facts) = !facts.index.nil? && facts.index >= VERY_LUCKY_INDEX
@@ -67,7 +69,8 @@ module Game
     def self.heavy_opener?(facts) = facts.capsules_this_week >= HEAVY_OPENER_MIN_CAPSULES
 
     def self.week_without_capsule?(facts)
-      facts.capsules_this_week.zero? && WEEK_WITHOUT_CAPSULE_LAST_WEEK_RANGE.cover?(facts.capsules_last_week)
+      facts.days_into_week >= WEEK_WITHOUT_CAPSULE_MIN_DAYS_INTO_WEEK && facts.capsules_this_week.zero? &&
+        WEEK_WITHOUT_CAPSULE_LAST_WEEK_RANGE.cover?(facts.capsules_last_week)
     end
 
     def self.middle_of_the_ranking?(facts)

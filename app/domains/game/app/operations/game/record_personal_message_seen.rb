@@ -10,6 +10,7 @@ module Game
       window_end = window_start + PersonalMessageChoice::WINDOW
 
       transaction do
+        player.lock!
         next :already_seen if seen_in_window?(player, message, window_start...window_end)
 
         PersonalMessageView.create!(player_id: player.id, **message.to_h, seen_at: [ now, window_end - 1.second ].min)

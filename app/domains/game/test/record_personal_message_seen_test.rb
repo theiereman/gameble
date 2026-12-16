@@ -39,6 +39,17 @@ class Game::RecordPersonalMessageSeenTest < ActiveSupport::TestCase
     assert_equal 1, events.size
   end
 
+  test "the player row is locked before the window is checked, so beacons at once write one row and one event" do
+    locked_with_rows = nil
+    @hugo.define_singleton_method(:lock!) { |*| locked_with_rows ||= Game::PersonalMessageView.count; self }
+    record
+    record(@hugo.reload)
+
+    assert_equal 0, locked_with_rows
+    assert_equal 1, Game::PersonalMessageView.count
+    assert_equal 1, events.size
+  end
+
   test "seeing it in a later window is a new sight" do
     record
     record(now: NOW + 1.day)
