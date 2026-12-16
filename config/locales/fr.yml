@@ -5552,9 +5552,14 @@ fr:
           zero: "moins d'un jour"
           one: "%{count} jour"
           other: "%{count} jours"
+        ordinals:
+          one: "%{rank}er"
+          two: "%{rank}e"
+          few: "%{rank}e"
+          other: "%{rank}e"
         rank:
-          one: "%{rank}er sur %{total}"
-          other: "%{rank}e sur %{total}"
+          one: "%{ordinal} sur %{total}"
+          other: "%{ordinal} sur %{total}"
   custom_sets:
     album:
       delete: "Supprimer"

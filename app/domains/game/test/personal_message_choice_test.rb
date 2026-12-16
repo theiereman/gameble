@@ -80,8 +80,11 @@ class Game::PersonalMessageChoiceTest < ActiveSupport::TestCase
     assert_equal all.last, choose(seen:)
   end
 
-  test "without a template for the locale there is no message" do
-    assert_nil choose(locale: :en)
+  test "an English player is offered an English message" do
+    message = choose(locale: :en)
+
+    assert_not_nil message
+    assert_includes Game::PersonalTemplates.library(message.situation, message.register, locale: :en).keys, message.mechanism
   end
 
   test "without facts there is no message" do

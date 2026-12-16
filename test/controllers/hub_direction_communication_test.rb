@@ -127,12 +127,24 @@ class HubDirectionCommunicationTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "an English player sees the daily message and no facts are read" do
+  test "in the personal window an English player with a situation sees an English personal message and the beacon" do
     travel_to PERSONAL_WINDOW do
-      stub_singleton(Game::PlayerWeekFacts, :call, ->(*, **) { flunk "facts read for an English player" }) { get home_path(locale: :en) }
+      get home_path(locale: :en)
+
+      assert_select "#direction-communication .direction-communication__kind", "Personal communication"
+      assert_equal 1, beacon.size
+      assert_match %r{\A/en/personal-message/\w+/(direction|family)/\w+/seen\?window=}, beacon.first["data-seen-url-value"]
+      assert_not_includes area_text, I18n.t("communications.daily.#{Accounts::DirectionCommunication.at(PERSONAL_WINDOW, locale: :en).key}", locale: :en)
+    end
+  end
+
+  test "an English player with no situation to speak of still gets the daily message" do
+    travel_to PERSONAL_WINDOW do
+      stub_singleton(Game::PlayerWeekFacts, :call, ->(*, **) { nil }) { get home_path(locale: :en) }
 
       assert_select ".direction-communication__kind", count: 0
       assert_empty beacon
+      assert_equal I18n.t("communications.daily.#{Accounts::DirectionCommunication.at(PERSONAL_WINDOW, locale: :en).key}", locale: :en), area_text
     end
   end
 
