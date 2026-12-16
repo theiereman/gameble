@@ -25,6 +25,6 @@ Slots are inserted as is, already formatted with their unit and agreement. Never
 Write the requested file with the Write tool: a title, two sections "DIRECTION" and "FAMILLE", each template on one line "N. (mechanism) text". Then reply only "done".
 
 ## Templates already validated by the author
-The validated templates live in the locale files once loaded; until then, in the `pilote-*.md` and `biblio-*.md` files of this folder. Never reuse their punchlines.
+The validated templates live in `config/locales/fr.yml` under `communications.personal.templates`. Never reuse their punchlines.
 
 - Never the word "family" in a template: write "Brotherhood" (the Brotherhood's photo, news from the Brotherhood).
