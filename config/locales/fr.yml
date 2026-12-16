@@ -188,6 +188,7 @@ fr:
       squad_removed: "Vous ne faites plus partie de l'escouade %{squad}."
       squad_name_hidden: "Le nom de votre escouade est masqué en attendant une vérification."
       squad_name_refused: "Le nom de votre escouade a été refusé : choisissez-en un autre."
+      message: "%{name} vous a écrit sur un échange."
       squad_war_capsule: "Une capsule de guerre rejoint votre réserve."
       squad_war_lost: "Guerre perdue contre %{squad}, %{fronts}."
       squad_war_lost_tiebreak: "Guerre perdue contre %{squad}, %{fronts}, %{tiebreak}."

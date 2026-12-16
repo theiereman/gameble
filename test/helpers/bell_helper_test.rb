@@ -151,10 +151,24 @@ class BellHelperTest < ActionView::TestCase
 
   test "the market slot shows the listing lines, then the order lines, then the grouped wanted line, before the daily capsule" do
     items = Game::BellItems::Result.new(trades: [], updates: [], invitations: [], reactions: [], market: [ market_notice ],
-      orders: [ order_notice(kind: :order_expired) ], wanted: grouped(count: 2), promotions: [], seat_losses: [], daily: nil, duels: [], squads: [],
+      orders: [ order_notice(kind: :order_expired) ], wanted: grouped(count: 2), promotions: [], seat_losses: [], daily: nil, duels: [], squads: [], messages: [],
       goal: Game::BellItems::GoalLine.new(week_start: Date.new(2026, 11, 9), reward_ready: false, target: 10, reached: false))
 
     assert_equal [ "market", "order", "wanted", "mission" ], bell_lines(items).map { it.key.split(":").first }
+  end
+
+  test "a message line leads to the trade, speaks both languages and keys on the newest unread message" do
+    lea = accounts_players(:moderator)
+    lea.update!(persona_name: "Léa")
+    message = Game::BellItems::MessageLine.new(trade_token: "t" * 24, player: lea, newest_token: "m" * 24, count: 2)
+
+    line = bell_message_line(message)
+
+    assert_equal "Léa wrote to you on a trade.", line.sentence
+    assert_equal trade_path(token: "t" * 24), line.href
+    assert_equal "message:#{"t" * 24}:#{"m" * 24}", line.key
+    assert_match Game::MarkBellRead::KEY_FORMAT, line.key
+    I18n.with_locale(:fr) { assert_equal "Léa vous a écrit sur un échange.", bell_message_line(message).sentence }
   end
 
   test "a squad line leads to the squad, speaks both languages and carries a key the bell can mark read" do

@@ -6191,6 +6191,7 @@ en:
       squad_removed: "You are no longer in %{squad}."
       squad_name_hidden: "Your squad's name is hidden pending review."
       squad_name_refused: "Your squad's name was refused: choose another."
+      message: "%{name} wrote to you on a trade."
       squad_war_capsule: A war capsule joins your reserve.
       squad_war_lost: "War lost against %{squad}, %{fronts}."
       squad_war_lost_tiebreak: "War lost against %{squad}, %{fronts}, %{tiebreak}."

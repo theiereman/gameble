@@ -70,6 +70,14 @@ class PlayerStreamTest < ActiveSupport::TestCase
     assert_equal [ { player_id: @alice.id, topic: "trades" } ], PlayerStream.notices(Game::TradeSeen.new(data:))
   end
 
+  test "a message tells the other player's bell, and reading a thread tells the reader's other devices" do
+    data = { message_token: "m", author_id: @alice.id, player_ids: [ @alice.id, @bob.id ] }
+
+    assert_equal [ { player_id: @alice.id, message: "m" }, { player_id: @bob.id, message: "m", topic: "conversations" } ], PlayerStream.notices(Game::MessagePosted.new(data:))
+    assert_equal [ { player_id: @alice.id, topic: "conversations" } ], PlayerStream.notices(Game::ThreadRead.new(data: { player_id: @alice.id, conversation_token: "c" }))
+    assert_includes PlayerStream::EVENTS, Game::ThreadRead
+  end
+
   test "an invitation and its cancelling tell both players, and its acceptance names the accepting friend to the sender" do
     data = { invitation_id: 1, sender_id: @alice.id, recipient_id: @bob.id }
 

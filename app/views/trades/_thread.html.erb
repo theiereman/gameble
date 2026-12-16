@@ -1,7 +1,7 @@
 <%# locals: (thread:) %>
 <% token = thread.trade_token %>
 <%= render PanelComponent.new(tag: :section, id: "trade-thread", class: "trade-thread", aria: { labelledby: "trade-thread-heading" },
-      data: { controller: "trade-thread" }) do %>
+      data: { controller: "trade-thread", trade_thread_read_url_value: trade_message_reads_path(token:) }) do %>
   <header class="trade-thread__header">
     <h2 id="trade-thread-heading" class="kicker"><%= t("trades.thread.heading") %></h2>
     <span id="thread-count-<%= token %>" class="trade-thread__count"><%= thread.count %></span>

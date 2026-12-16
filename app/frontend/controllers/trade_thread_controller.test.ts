@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import thread from "../../../test/frontend_fixtures/trade_thread.html?raw"
+import { fakeFetch } from "../test/fake_fetch"
 import { mount } from "../test/mount"
 import TradeThreadController from "./trade_thread_controller"
 
@@ -22,7 +23,10 @@ const addMessage = async () => {
 }
 
 describe("the thread under a trade on the server markup", () => {
+  let calls: Request[]
+
   beforeEach(async () => {
+    ;({ calls } = fakeFetch({ "POST /en/trades/TOKEN/messages/read": { status: 204 } }))
     await mount(thread, { "trade-thread": TradeThreadController })
     form().requestSubmit = vi.fn()
   })
@@ -58,5 +62,23 @@ describe("the thread under a trade on the server markup", () => {
     await addMessage()
 
     expect(list().scrollTop).toBe(40)
+  })
+
+  it("tells the server the thread was read when it opens and when a message arrives", async () => {
+    await vi.waitFor(() => expect(calls).toHaveLength(1))
+    expect(calls[0].method).toBe("POST")
+
+    await addMessage()
+
+    await vi.waitFor(() => expect(calls).toHaveLength(2))
+  })
+
+  it("reads nothing while the page is hidden", async () => {
+    await vi.waitFor(() => expect(calls).toHaveLength(1))
+    vi.spyOn(document, "visibilityState", "get").mockReturnValue("hidden")
+
+    await addMessage()
+
+    expect(calls).toHaveLength(1)
   })
 })

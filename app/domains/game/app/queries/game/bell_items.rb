@@ -15,7 +15,8 @@ module Game
     SquadLine = Data.define(:kind, :token, :squad_token, :squad_name, :inviter, :noticed_at, :result) do
       def initialize(result: nil, **rest) = super
     end
-    Result = Data.define(:trades, :updates, :invitations, :reactions, :market, :orders, :wanted, :promotions, :seat_losses, :daily, :goal, :duels, :squads)
+    MessageLine = Data.define(:trade_token, :player, :newest_token, :count)
+    Result = Data.define(:trades, :updates, :invitations, :reactions, :market, :orders, :wanted, :promotions, :seat_losses, :daily, :goal, :duels, :squads, :messages)
     FINISHED_FOR = 7.days
     NOTICE_JOIN = "LEFT JOIN game_duel_notices ON game_duel_notices.duel_id = game_duel_seats.duel_id AND game_duel_notices.player_id = game_duel_seats.player_id"
     FINISHED_OR_NOTICED = <<~SQL.squish.freeze
@@ -28,8 +29,9 @@ module Game
       updates = TradeUpdates.call(player, now:)
       invitations = invitations_waiting(player).to_a
       duels = duel_seats(player, now)
+      unread = Conversations::UnreadMessages.call(player, limit: PER_KIND)
       senders = Accounts::PlayerDirectory.call.where(id: trades.map(&:proposer_id) | invitations.map(&:sender_id) | updates.map(&:recipient_id) |
-        duels.filter_map { |seat| other_seat(seat).player_id }).index_by(&:id)
+        unread.map(&:author_id) | duels.filter_map { |seat| other_seat(seat).player_id }).index_by(&:id)
 
       Result.new(
         trades: trades.map { TradeLine.new(token: it.token, player: senders[it.proposer_id], revision: it.revision) },
@@ -42,7 +44,8 @@ module Game
         daily: daily(player, now),
         goal: goal(player, now),
         duels: duels.map { duel_line(it, senders) },
-        squads: SquadNotices.call(player, now:)
+        squads: SquadNotices.call(player, now:),
+        messages: unread.filter_map { |row| MessageLine.new(trade_token: row.trade_token, player: senders[row.author_id], newest_token: row.newest_token, count: row.count) if senders[row.author_id] }
       )
     end
 

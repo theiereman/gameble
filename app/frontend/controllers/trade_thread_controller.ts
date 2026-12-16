@@ -1,12 +1,15 @@
 import { Controller } from "@hotwired/stimulus"
+import { sendSeen } from "../lib/seen"
 import { isAtBottom, isSendShortcut } from "../lib/trade_thread"
 
 export default class extends Controller<HTMLElement> {
   static targets = ["messages", "form"]
+  static values = { readUrl: String }
 
   declare readonly messagesTarget: HTMLElement
   declare readonly formTarget: HTMLFormElement
   declare readonly hasFormTarget: boolean
+  declare readonly readUrlValue: string
 
   private following = true
   private watcher?: MutationObserver
@@ -16,6 +19,7 @@ export default class extends Controller<HTMLElement> {
     this.messagesTarget.addEventListener("scroll", this.noteScroll)
     this.watcher = new MutationObserver(this.follow)
     this.watcher.observe(this.messagesTarget, { childList: true })
+    this.markRead()
   }
 
   disconnect(): void {
@@ -36,5 +40,10 @@ export default class extends Controller<HTMLElement> {
 
   private readonly follow = (): void => {
     if (this.following) this.messagesTarget.scrollTop = this.messagesTarget.scrollHeight
+    this.markRead()
+  }
+
+  private markRead(): void {
+    if (document.visibilityState === "visible") void sendSeen(this.readUrlValue)
   }
 }

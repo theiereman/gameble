@@ -8,6 +8,7 @@ module PlayerStream
   SQUAD_EVENTS = [ Game::SquadCreated, Game::SquadJoined, Game::SquadLeft, Game::SquadLeadershipHandedOver ].freeze
   SEEN_EVENTS = [ Game::TradeSeen ].freeze
   MESSAGE_EVENTS = [ Game::MessagePosted ].freeze
+  THREAD_READ_EVENTS = [ Game::ThreadRead ].freeze
   BALANCE_EVENTS = [
     Game::Market::CardsEntrusted, Game::Market::CardListed, Game::Market::AuctionSold, Game::Market::AuctionUnsold, Game::Market::ListingWithdrawn,
     Game::Market::BidPlaced, Game::Market::OrderPlaced, Game::Market::OrderRepriced, Game::Market::OrderCancelled, Game::Market::OrderExpired, Game::Market::OrderWithdrawn,
@@ -21,7 +22,7 @@ module PlayerStream
   DUEL_KINDS_BY_ENDING = { finished: "finished", lapsed: "lapsed", cancelled: "cancelled" }.freeze
   DUEL_EVENTS = DUEL_KINDS.keys.freeze
   DUEL_TURN_EVENTS = [ Game::DuelCardsPlaced, Game::DuelTurnRevealed, Game::DuelTurnReminded ].freeze
-  EVENTS = (TRADE_EVENTS + SEEN_EVENTS + MESSAGE_EVENTS + INVITATION_EVENTS + FRIENDSHIP_EVENTS + SQUAD_EVENTS +
+  EVENTS = (TRADE_EVENTS + SEEN_EVENTS + MESSAGE_EVENTS + THREAD_READ_EVENTS + INVITATION_EVENTS + FRIENDSHIP_EVENTS + SQUAD_EVENTS +
     [ Game::AchievementUnlocked, Game::AchievementClaimed, Game::CardBackUnlocked, Game::DailyBonusCollected, Game::DailyPixelCapsuleCollected, Game::WarCapsuleGranted ] + BALANCE_EVENTS + MARKET_EVENTS +
     DUEL_EVENTS + DUEL_TURN_EVENTS).freeze
   CUT_OFF_EVENTS = [ Accounts::PlayerDeleted, Accounts::PlayerBanned ].freeze
@@ -66,7 +67,9 @@ module PlayerStream
       when *SEEN_EVENTS
         [ trades_notice(data[:player_id]) ]
       when *MESSAGE_EVENTS
-        data[:player_ids].map { { player_id: it, message: data[:message_token] } }
+        data[:player_ids].map { { player_id: it, message: data[:message_token] }.merge(it == data[:author_id] ? {} : { topic: "conversations" }) }
+      when *THREAD_READ_EVENTS
+        [ { player_id: data[:player_id], topic: "conversations" } ]
       when Game::DuelFinished
         duel_notices(event) + capsule_notices(data)
       when *DUEL_EVENTS
