@@ -241,6 +241,7 @@ ignore_unused:
   - "settings.show.summary.visibility.*"
   - "settings.show.visibility.*"
   - "shell.bell.duel_*"
+  - "shell.bell.squad_*"
   - "shell.bell.trade_*"
   - "shell.screens.*"
   - "shell.tabs.*"

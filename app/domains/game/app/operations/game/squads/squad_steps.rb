@@ -33,6 +33,21 @@ module Game
 
       def seat(squad, player)
         SquadMember.create!(squad:, player_id: player.id, joined_at: Time.current)
+        SquadInvitation.pending.where(invitee_id: player.id).update_all(status: "void", updated_at: Time.current)
+        void_invitations(squad) if SquadMember.where(squad_id: squad.id).count >= MAX_MEMBERS
+      end
+
+      def dissolve(squad)
+        squad.update!(dissolved_at: Time.current)
+        void_invitations(squad)
+      end
+
+      def void_invitations(squad) = SquadInvitation.pending.where(squad_id: squad.id).update_all(status: "void", updated_at: Time.current)
+
+      def led_squad(player)
+        squad_id = SquadMember.where(player_id: player.id).pick(:squad_id)
+        squad = squad_id && Squad.lock.find_by(id: squad_id)
+        squad&.leader_id == player.id ? Success(squad) : Failure(squad ? :not_leader : :not_in_squad)
       end
 
       def member_ids(squad) = SquadMember.where(squad_id: squad.id).order(:id).pluck(:player_id)

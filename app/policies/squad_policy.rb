@@ -11,8 +11,18 @@ class SquadPolicy < ApplicationPolicy
 
   def leave? = player? && Game::SquadMembership.squad_of(player).present?
 
-  def hand_over? = standing? && record.present? && !record.dissolved? && Game::SquadMembership.leader?(player, record)
+  def hand_over? = leader?
+
+  def visibility? = leader?
+
+  def invite? = leader? && !record.full?
+
+  def remove? = leader?
+
+  def answer_invitation? = standing? && record.present? && record.invitee_id == player.id && record.status == "pending"
 
   private
+    def leader? = standing? && record.present? && !record.dissolved? && Game::SquadMembership.leader?(player, record)
+
     def standing? = player? && !player.removed?
 end

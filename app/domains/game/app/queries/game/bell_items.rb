@@ -11,7 +11,8 @@ module Game
     DuelLine = Data.define(:token, :opponent, :kind, :outcome, :score, :other_score, :ended_at, :noticed_at)
     PromotionLine = Data.define(:service, :grade, :player_token)
     SeatLossLine = Data.define(:season_number, :player_token)
-    Result = Data.define(:trades, :updates, :invitations, :reactions, :market, :orders, :wanted, :promotions, :seat_losses, :daily, :goal, :duels)
+    SquadLine = Data.define(:kind, :token, :squad_token, :squad_name, :inviter, :noticed_at)
+    Result = Data.define(:trades, :updates, :invitations, :reactions, :market, :orders, :wanted, :promotions, :seat_losses, :daily, :goal, :duels, :squads)
     FINISHED_FOR = 7.days
     NOTICE_JOIN = "LEFT JOIN game_duel_notices ON game_duel_notices.duel_id = game_duel_seats.duel_id AND game_duel_notices.player_id = game_duel_seats.player_id"
     FINISHED_OR_NOTICED = <<~SQL.squish.freeze
@@ -37,7 +38,8 @@ module Game
         seat_losses: seat_losses(player, now),
         daily: daily(player, now),
         goal: goal(player, now),
-        duels: duels.map { duel_line(it, senders) }
+        duels: duels.map { duel_line(it, senders) },
+        squads: SquadNotices.call(player, now:)
       )
     end
 

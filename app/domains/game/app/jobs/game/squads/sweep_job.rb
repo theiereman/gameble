@@ -4,6 +4,7 @@ module Game
       queue_as :default
 
       def perform
+        ExpireInvitations.new.call
         reconcile_members
       end
 

@@ -2,6 +2,7 @@ require "test_helper"
 
 class BellHelperTest < ActionView::TestCase
   include DuelsHelper
+  include FriendsHelper
 
   setup { controller.request.path_parameters[:locale] = "en" }
 
@@ -150,10 +151,29 @@ class BellHelperTest < ActionView::TestCase
 
   test "the market slot shows the listing lines, then the order lines, then the grouped wanted line, before the daily capsule" do
     items = Game::BellItems::Result.new(trades: [], updates: [], invitations: [], reactions: [], market: [ market_notice ],
-      orders: [ order_notice(kind: :order_expired) ], wanted: grouped(count: 2), promotions: [], seat_losses: [], daily: nil, duels: [],
+      orders: [ order_notice(kind: :order_expired) ], wanted: grouped(count: 2), promotions: [], seat_losses: [], daily: nil, duels: [], squads: [],
       goal: Game::BellItems::GoalLine.new(week_start: Date.new(2026, 11, 9), reward_ready: false, target: 10, reached: false))
 
     assert_equal [ "market", "order", "wanted", "mission" ], bell_lines(items).map { it.key.split(":").first }
+  end
+
+  test "a squad line leads to the squad, speaks both languages and carries a key the bell can mark read" do
+    inviter = accounts_players(:moderator)
+    inviter.update!(persona_name: "Thomas")
+    invitation = Game::BellItems::SquadLine.new(kind: :invitation, token: "i" * 24, squad_token: "s" * 24, squad_name: "Les Pixels Errants", inviter:,
+      noticed_at: Time.utc(2026, 12, 16, 9))
+    removal = invitation.with(kind: :removed, inviter: nil)
+    hidden = invitation.with(kind: :name_hidden, inviter: nil)
+
+    line = bell_squad_line(invitation)
+    assert_equal "Thomas invites you to join Les Pixels Errants.", line.sentence
+    assert_equal squad_path(token: "s" * 24), line.href
+    assert_match Game::MarkBellRead::KEY_FORMAT, line.key
+    assert_equal "You are no longer in Les Pixels Errants.", bell_squad_line(removal).sentence
+    I18n.with_locale(:fr) do
+      assert_equal "Thomas vous invite dans l'escouade Les Pixels Errants.", bell_squad_line(invitation).sentence
+      assert_equal "Le nom de votre escouade est masqué en attendant une vérification.", bell_squad_line(hidden).sentence
+    end
   end
 
   TOKEN = "a" * 24

@@ -42,7 +42,8 @@ class Game::Squads::SquadFixturesTest < ActiveSupport::TestCase
 
   test "every squad failure code has a message in each locale" do
     codes = %i[squad_not_found squad_dissolved squad_private squad_full already_in_squad profile_private squad_cooldown not_leader not_in_squad
-      leader_must_hand_over not_a_member invalid_squad_name invalid_squad_visibility squad_name_taken]
+      leader_must_hand_over not_a_member invalid_squad_name invalid_squad_visibility squad_name_taken
+      removed_from_squad not_a_friend invitee_in_squad too_many_invitations already_invited invitation_not_found invitation_closed invalid_answer]
 
     %i[en fr].each do |locale|
       I18n.with_locale(locale) do

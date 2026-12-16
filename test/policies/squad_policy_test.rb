@@ -54,4 +54,31 @@ class SquadPolicyTest < ActiveSupport::TestCase
     assert_not policy(@world.public_members.second, @world.full_squad).settings?
     assert_not policy(nil, @world.public_squad).settings?
   end
+
+  test "only the leader of a live squad sets its visibility, invites and removes" do
+    leader, member = @world.public_members.first, @world.public_members.second
+
+    %i[visibility? remove?].each do |action|
+      assert policy(leader, @world.public_squad).public_send(action)
+      assert_not policy(member, @world.public_squad).public_send(action)
+      assert_not policy(accounts_players(:player), @world.public_squad).public_send(action)
+      assert_not policy(leader, @world.full_squad).public_send(action)
+      assert_not policy(nil, @world.public_squad).public_send(action)
+    end
+    assert policy(leader, @world.public_squad).invite?
+    assert_not policy(member, @world.public_squad).invite?
+    assert_not policy(@world.full_members.first, @world.full_squad).invite?
+  end
+
+  test "only the invitee answers an invitation, while it is pending" do
+    invitee = accounts_players(:player)
+    invitation = Struct.new(:invitee_id, :status).new(invitee.id, "pending")
+
+    assert policy(invitee, invitation).answer_invitation?
+    assert_not policy(@world.private_members.first, invitation).answer_invitation?
+    assert_not policy(accounts_players(:moderator), invitation).answer_invitation?
+    assert_not policy(nil, invitation).answer_invitation?
+    invitation.status = "ignored"
+    assert_not policy(invitee, invitation).answer_invitation?
+  end
 end

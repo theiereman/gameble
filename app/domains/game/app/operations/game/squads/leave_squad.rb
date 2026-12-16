@@ -12,7 +12,7 @@ module Game
           state = lock_state(player)
           remaining = step remaining_members(squad, player)
           SquadMember.where(squad_id: squad.id, player_id: player.id).delete_all
-          squad.update!(dissolved_at: Time.current) if remaining.empty?
+          dissolve(squad) if remaining.empty?
           mark_changed(state)
           step Departure.new.call(player:)
           step publish(SquadLeft.new(data: { squad_token: squad.token, player_ids: [ player.id, *remaining ], dissolved: remaining.empty? }),

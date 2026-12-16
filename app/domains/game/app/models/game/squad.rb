@@ -6,6 +6,8 @@ module Game
 
     has_many :members, class_name: "Game::SquadMember", inverse_of: :squad, dependent: nil
 
+    has_many :invitations, class_name: "Game::SquadInvitation", inverse_of: :squad, dependent: nil
+
     scope :live, -> { where(dissolved_at: nil) }
 
     def dissolved? = dissolved_at.present?

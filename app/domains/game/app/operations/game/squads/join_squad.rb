@@ -24,6 +24,7 @@ module Game
       def open_seat(squad, player)
         return Failure(:squad_dissolved) if squad.dissolved?
         return Failure(:squad_private) unless squad.public?
+        return Failure(:removed_from_squad) if SquadExclusion.exists?(squad_id: squad.id, player_id: player.id)
         return Failure(:already_in_squad) if SquadMember.exists?(player_id: player.id)
 
         squad.full? ? Failure(:squad_full) : Success()

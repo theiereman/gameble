@@ -18,12 +18,6 @@ module Game
 
       private
 
-      def led_squad(player)
-        squad_id = SquadMember.where(player_id: player.id).pick(:squad_id)
-        squad = squad_id && Squad.lock.find_by(id: squad_id)
-        squad&.leader_id == player.id ? Success(squad) : Failure(squad ? :not_leader : :not_in_squad)
-      end
-
       def member_by_token(squad, token, except:)
         candidate = token.is_a?(String) ? Accounts::PlayerDirectory.call.find_by(token:) : nil
         member = candidate && candidate.id != except.id && SquadMember.exists?(squad_id: squad.id, player_id: candidate.id)

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_16_090000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_16_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -1496,6 +1496,32 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_090000) do
     t.check_constraint "\"position\" >= 0", name: "game_showcase_entries_position_check"
   end
 
+  create_table "game_squad_exclusions", force: :cascade do |t|
+    t.bigint "squad_id", null: false
+    t.bigint "player_id", null: false
+    t.datetime "created_at", null: false
+    t.index ["player_id"], name: "index_game_squad_exclusions_on_player_id"
+    t.index ["squad_id", "player_id"], name: "index_game_squad_exclusions_on_squad_id_and_player_id", unique: true
+    t.index ["squad_id"], name: "index_game_squad_exclusions_on_squad_id"
+  end
+
+  create_table "game_squad_invitations", force: :cascade do |t|
+    t.string "token", limit: 24, null: false
+    t.bigint "squad_id", null: false
+    t.bigint "inviter_id", null: false
+    t.bigint "invitee_id", null: false
+    t.string "status", limit: 10, default: "pending", null: false
+    t.datetime "expires_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["invitee_id"], name: "index_game_squad_invitations_on_invitee_id"
+    t.index ["inviter_id"], name: "index_game_squad_invitations_on_inviter_id"
+    t.index ["squad_id", "invitee_id"], name: "index_game_squad_invitations_on_pending_pair", unique: true, where: "((status)::text = 'pending'::text)"
+    t.index ["squad_id"], name: "index_game_squad_invitations_on_squad_id"
+    t.index ["token"], name: "index_game_squad_invitations_on_token", unique: true
+    t.check_constraint "status::text = ANY (ARRAY['pending'::character varying, 'accepted'::character varying, 'ignored'::character varying, 'expired'::character varying, 'void'::character varying]::text[])", name: "game_squad_invitations_status_check"
+  end
+
   create_table "game_squad_members", force: :cascade do |t|
     t.bigint "squad_id", null: false
     t.bigint "player_id", null: false
@@ -1504,6 +1530,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_090000) do
     t.datetime "updated_at", null: false
     t.index ["player_id"], name: "index_game_squad_members_on_player_id", unique: true
     t.index ["squad_id"], name: "index_game_squad_members_on_squad_id"
+  end
+
+  create_table "game_squad_notices", force: :cascade do |t|
+    t.bigint "player_id", null: false
+    t.string "kind", limit: 20, null: false
+    t.string "subject_token", limit: 24, null: false
+    t.datetime "created_at", null: false
+    t.index ["player_id", "kind", "subject_token"], name: "index_game_squad_notices_on_player_kind_subject", unique: true
+    t.index ["player_id"], name: "index_game_squad_notices_on_player_id"
+    t.check_constraint "kind::text = ANY (ARRAY['war_started'::character varying, 'war_result'::character varying, 'removed'::character varying, 'invitation'::character varying, 'name_hidden'::character varying]::text[])", name: "game_squad_notices_kind_check"
   end
 
   create_table "game_squads", force: :cascade do |t|
@@ -1529,8 +1565,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_090000) do
     t.index ["name_key"], name: "index_game_squads_on_live_name_key", unique: true, where: "(dissolved_at IS NULL)"
     t.index ["token"], name: "index_game_squads_on_token", unique: true
     t.check_constraint "char_length(name::text) >= 3 AND char_length(name::text) <= 24", name: "game_squads_name_length_check"
-    t.check_constraint "name_review::text = ANY (ARRAY['pending'::character varying, 'clear'::character varying, 'flagged'::character varying, 'unchecked'::character varying, 'confirmed'::character varying]::text[])", name: "game_squads_name_review_check"
-    t.check_constraint "visibility::text = ANY (ARRAY['public'::character varying, 'private'::character varying]::text[])", name: "game_squads_visibility_check"
+    t.check_constraint "name_review::text = ANY (ARRAY['pending'::character varying::text, 'clear'::character varying::text, 'flagged'::character varying::text, 'unchecked'::character varying::text, 'confirmed'::character varying::text])", name: "game_squads_name_review_check"
+    t.check_constraint "visibility::text = ANY (ARRAY['public'::character varying::text, 'private'::character varying::text])", name: "game_squads_visibility_check"
   end
 
   create_table "game_trade_items", force: :cascade do |t|
@@ -1809,8 +1845,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_090000) do
   add_foreign_key "game_set_tiers", "game_packs", column: "pack_id", on_delete: :cascade
   add_foreign_key "game_showcase_entries", "accounts_players", column: "player_id"
   add_foreign_key "game_showcase_entries", "catalog_card_seasons", column: "card_season_id"
+  add_foreign_key "game_squad_exclusions", "accounts_players", column: "player_id"
+  add_foreign_key "game_squad_exclusions", "game_squads", column: "squad_id"
+  add_foreign_key "game_squad_invitations", "accounts_players", column: "invitee_id"
+  add_foreign_key "game_squad_invitations", "accounts_players", column: "inviter_id"
+  add_foreign_key "game_squad_invitations", "game_squads", column: "squad_id"
   add_foreign_key "game_squad_members", "accounts_players", column: "player_id"
   add_foreign_key "game_squad_members", "game_squads", column: "squad_id"
+  add_foreign_key "game_squad_notices", "accounts_players", column: "player_id"
   add_foreign_key "game_squads", "accounts_players", column: "leader_id"
   add_foreign_key "game_trade_items", "catalog_card_seasons", column: "card_season_id"
   add_foreign_key "game_trade_items", "game_trades", column: "trade_id"

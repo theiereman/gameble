@@ -24,7 +24,7 @@ module Game
       def succeed_or_dissolve(squad, player)
         heir = SquadMember.where(squad_id: squad.id).order(:joined_at, :player_id).pick(:player_id)
         if heir.nil?
-          squad.update!(dissolved_at: Time.current)
+          dissolve(squad)
         elsif squad.leader_id == player.id
           squad.update!(leader_id: heir)
         end

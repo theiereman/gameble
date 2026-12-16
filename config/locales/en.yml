@@ -2693,6 +2693,13 @@ en:
       invalid_squad_name: A squad name holds 3 to 24 characters, with no hidden ones.
       invalid_squad_visibility: A squad is either public or private.
       squad_name_taken: Another squad already has that name.
+      removed_from_squad: "You were removed from this squad. Only a new invitation brings you back."
+      invitee_in_squad: That player already belongs to a squad.
+      too_many_invitations: This squad already has 10 invitations waiting.
+      already_invited: That player already has an invitation to this squad.
+      invitation_not_found: This invitation does not exist.
+      invitation_closed: This invitation is no longer open.
+      invalid_answer: An invitation is accepted or ignored.
       theme_locked: This menu theme is still locked.
       avatar_locked: This avatar is still locked.
       supporter_required: Animated avatars are for VIP players.
@@ -6150,6 +6157,9 @@ en:
       duel_your_shot: "%{name} has shot. It is your turn."
       empty: Nothing new for now.
       invitation: "%{name} invites you to be friends."
+      squad_invitation: "%{name} invites you to join %{squad}."
+      squad_removed: "You are no longer in %{squad}."
+      squad_name_hidden: "Your squad's name is hidden pending review."
       label:
         zero: What is new, all seen
         one: What is new, %{count} unseen
