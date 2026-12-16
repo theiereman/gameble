@@ -78,7 +78,7 @@ class SquadsControllerTest < ActionDispatch::IntegrationTest
 
     get squads_path(locale: :fr)
 
-    assert_select ".squads__line", /Votre profil est privé : vous ne pouvez pas rejoindre d'escouade\./
+    assert_select ".squads__line", /Votre profil est privé\u202F: vous ne pouvez pas rejoindre d'escouade\./
     assert_select ".squads__row:first-child button[aria-disabled=true][aria-describedby=squads-private-line]"
     assert_select "#squads-private-line"
     assert_select "form[action*='/join']", 0
