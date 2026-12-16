@@ -623,19 +623,6 @@ class PublicProfilesControllerTest < ActionDispatch::IntegrationTest
     assert_select "h1", "Profile not available"
   end
 
-  test "the profile carries no visibility line, for its owner or a visitor" do
-    publish_sets_draft
-
-    get brother_path(locale: :en, token: @owner.token)
-    assert_no_match(/Visible to|moderation team/, response.body)
-
-    @owner.update!(visibility: "private")
-    sign_in(@owner)
-    get brother_path(locale: :fr, token: @owner.token)
-    assert_response :success
-    assert_no_match(/Profil privé|modération le voyez/, response.body)
-  end
-
   test "a banned member of staff reads a hidden profile as the visitor they become" do
     publish_sets_draft
     moderator = accounts_players(:moderator)

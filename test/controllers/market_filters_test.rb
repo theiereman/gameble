@@ -35,6 +35,7 @@ class MarketFiltersTest < ActionDispatch::IntegrationTest
     end
     assert_select ".filter-row__count:not([hidden])", 0
     assert_select "turbo-frame#collection-results #market-tiles"
+    assert_select "[style]", false
   end
 
   test "the filters narrow the tiles, open the panel with their count and keep what was typed" do
@@ -100,12 +101,5 @@ class MarketFiltersTest < ActionDispatch::IntegrationTest
     assert_select "fieldset[data-group=price] legend", "Prix"
     assert_select "fieldset[data-group=price] label", text: /Prix minimum/
     assert_select "input[name=q][placeholder=?]", "Rechercher un jeu"
-  end
-
-  test "a GET writes nothing and the markup holds no style attribute" do
-    assert_no_difference -> { listing_count + Rails.configuration.event_store.read.count } do
-      get market_path(locale: :en, rarity: [ "rare" ])
-    end
-    assert_select "[style]", false
   end
 end

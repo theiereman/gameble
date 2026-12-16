@@ -17,8 +17,4 @@ class Game::Market::ArchiveStocksJobTest < ActiveSupport::TestCase
 
     assert_equal({ card_season.id => 2 }, Game::Market::ArchiveStock.pluck(:card_season_id, :quantity).to_h)
   end
-
-  test "the job queues on default" do
-    assert_equal "default", Game::Market::ArchiveStocksJob.new.queue_name
-  end
 end

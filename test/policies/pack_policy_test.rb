@@ -12,10 +12,8 @@ class PackPolicyTest < ActiveSupport::TestCase
     assert_not policy_for(:visitor).create?
   end
 
-  [ :player, :moderator, :administrator ].each do |role|
-    test "a #{role} may open a pack" do
-      assert policy_for(role).create?
-    end
+  test "a player, a moderator and an administrator may open a pack" do
+    %i[player moderator administrator].each { assert policy_for(it).create?, it }
   end
 
   test "only the owner may read an opened pack" do

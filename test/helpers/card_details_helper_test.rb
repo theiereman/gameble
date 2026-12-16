@@ -10,15 +10,12 @@ class CardDetailsHelperTest < ActionView::TestCase
     end
   end
 
-  test "only epic and legendary are top rarities" do
+  test "only epic and legendary are top rarities, and only they render rays with their colour class" do
     assert card_top_rarity?("epic")
     assert card_top_rarity?("legendary")
     assert_not card_top_rarity?("rare")
     assert_not card_top_rarity?("uncommon")
     assert_not card_top_rarity?("common")
-  end
-
-  test "rays render only for top rarities, with their colour class" do
     assert_match(/card-rays card-rays--epic/, card_rays("epic").to_s)
     assert_match(/card-rays card-rays--legendary/, card_rays("legendary").to_s)
     assert_nil card_rays("rare")

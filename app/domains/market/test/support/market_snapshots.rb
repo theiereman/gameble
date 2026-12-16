@@ -5,5 +5,4 @@ module MarketSnapshots
   end
 
   def clear_snapshots = Game::Market::DailySnapshot.connection.execute("DELETE FROM game_market_daily_snapshots")
-  def daily_snapshot_count = Game::Market::DailySnapshot.count
 end

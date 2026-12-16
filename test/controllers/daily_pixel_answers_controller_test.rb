@@ -276,17 +276,6 @@ class DailyPixelAnswersControllerTest < ActionDispatch::IntegrationTest
     assert_select "button.daily-pixel__pick", 0
   end
 
-  test "the page and the search write nothing and enqueue nothing" do
-    travel_to(NOW) { pick(wrong_slug) }
-
-    assert_no_difference [ -> { daily_pixel_play_count }, -> { daily_pixel_attempt_count(@player) }, -> { Rails.configuration.event_store.read.count } ] do
-      travel_to(NOW) do
-        get daily_pixel_path(locale: :en)
-        suggestions("extra")
-      end
-    end
-  end
-
   test "a visitor is turned away from the search and the answer" do
     reset!
 

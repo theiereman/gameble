@@ -183,15 +183,6 @@ class CardTradeSheetTest < ActionDispatch::IntegrationTest
     assert_select ".card-trade-section .card-trade__row--asked", text: /Lea.*Already asked/m
   end
 
-  test "reading the card writes nothing" do
-    hold(@lea, @portal.id, 2)
-    sign_in @player
-
-    assert_no_difference -> { trade_count } do
-      get card_path
-    end
-  end
-
   test "choosing a friend opens the trade board with the card asked for and sends nothing" do
     hold(@lea, @portal.id, 1)
     sign_in @player

@@ -58,6 +58,7 @@ class SettingsControllerTest < ActionDispatch::IntegrationTest
     assert_select "button[name=reduced_motion][value=on][aria-pressed=false]", "Oui"
     assert_select "button[name=reduced_motion][value=off][aria-pressed=false]", "Non"
     assert_select "form[action=?][data-turbo=false] button", "/session?locale=fr", text: "Se déconnecter"
+    assert_select "#settings-support"
     support = css_select("li.settings-row a.settings-row__support").sole
     assert_equal [ "https://fr.tipeee.com/gameble-trading-card-game", "_blank", "Soutenir (nouvel onglet)" ],
       [ support["href"], support["target"], support.text.squish ]
@@ -514,23 +515,6 @@ class SettingsControllerTest < ActionDispatch::IntegrationTest
     assert_predicate cookies[:motion], :blank?
     follow_redirect!
     assert_nil forced_motion
-  end
-
-  test "the player menu and the phone header menu both link to the settings" do
-    sign_in(@player)
-
-    get home_path(locale: :en)
-
-    assert_select "#player-menu a.player-menu__item[href='/en/settings']", "Settings"
-  end
-
-  test "the settings still hold the support link the Me screen let go" do
-    sign_in(@player)
-
-    get settings_path(locale: :fr)
-
-    assert_select "#settings-support"
-    assert_select "a.settings-row__support[href='https://fr.tipeee.com/gameble-trading-card-game'][target=_blank]"
   end
 
   test "the settings screen is under no tab, with a contextual phone back" do

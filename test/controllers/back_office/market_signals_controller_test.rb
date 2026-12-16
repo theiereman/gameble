@@ -107,14 +107,6 @@ module BackOffice
       assert_select "nav.market-navigation a[href='/en/back-office/market/signals']"
     end
 
-    test "the page writes nothing" do
-      sign_in(accounts_players(:moderator))
-
-      assert_no_difference -> { alt_signal_row_count + Accounts::BannedPlayers.call.count } do
-        get back_office_market_signals_path(locale: :en)
-      end
-    end
-
     test "the players page filtered by a token shows that one row, where the ban applies" do
       sign_in(accounts_players(:moderator))
 

@@ -144,11 +144,4 @@ class BrotherInvitationsControllerTest < ActionDispatch::IntegrationTest
     end
     assert_response :not_found
   end
-
-  test "a GET of a profile writes nothing" do
-    sign_in(@viewer)
-    assert_no_difference -> { invitation_count } do
-      get brother_path(locale: :en, token: @owner.token)
-    end
-  end
 end

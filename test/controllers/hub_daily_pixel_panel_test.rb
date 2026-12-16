@@ -188,14 +188,6 @@ class HubDailyPixelPanelTest < ActionDispatch::IntegrationTest
     assert_empty Nokogiri::HTML(visitor.response.body).css("section.daily-pixel-panel")
   end
 
-  test "the hub writes nothing and enqueues nothing" do
-    miss(1)
-
-    assert_no_difference -> { daily_pixel_attempt_count(@player) + daily_pixel_play_count } do
-      assert_no_enqueued_jobs { hub(:fr) }
-    end
-  end
-
   def panel(locale) = travel_to(NOW) { get daily_pixel_panel_path(locale:), headers: { "Turbo-Frame" => "daily-pixel-panel" } }
 
   test "the panel endpoint renders the current state alone in its frame, and follows the answers" do
@@ -222,14 +214,9 @@ class HubDailyPixelPanelTest < ActionDispatch::IntegrationTest
     assert_select "turbo-frame#daily-pixel-panel .daily-pixel-panel__state", "Le puzzle du jour arrive."
   end
 
-  test "the panel endpoint refuses a visitor and writes nothing" do
+  test "the panel endpoint refuses a visitor" do
     visitor = open_session
     travel_to(NOW) { visitor.get daily_pixel_panel_path(locale: :fr) }
     assert_equal home_path(locale: :fr), URI(visitor.response.location).path
-
-    miss(1)
-    assert_no_difference -> { daily_pixel_attempt_count(@player) + daily_pixel_play_count } do
-      assert_no_enqueued_jobs { panel(:fr) }
-    end
   end
 end

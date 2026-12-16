@@ -15,10 +15,8 @@ class DuelPolicyTest < ActiveSupport::TestCase
     assert_not policy_for(:visitor).show?
   end
 
-  [ :player, :moderator, :administrator ].each do |role|
-    test "a #{role} may open the Duels screen" do
-      assert policy_for(role).show?
-    end
+  test "a player, a moderator and an administrator may open the Duels screen" do
+    %i[player moderator administrator].each { assert policy_for(it).show?, it }
   end
 
   test "only a player holding a seat may open a duel" do

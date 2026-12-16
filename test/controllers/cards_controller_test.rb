@@ -266,13 +266,6 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".top-bar__end a[href^='/en/sign-in']"
   end
 
-  test "the public card page's only way into the game is the Steam sign-in: its only link to the landing is the wordmark" do
-    get card_path(locale: :en, slug: "portal")
-
-    assert_select ".public-card a[href=?]", "/en", false
-    assert_select ".public-card__pitch a[href^='/en/sign-in']"
-  end
-
   test "the card's own page browses its first set, themes first: ◀ ▶ carry that set, the position line, the phone's way back to its grid" do
     add_a_theme_set
     sign_in_viewer

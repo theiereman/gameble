@@ -90,6 +90,7 @@ class CardPreviewTagsTest < ActionDispatch::IntegrationTest
     assert_select ".top-bar__end a[href^='/en/sign-in']"
     assert_select "nav.tab-bar", false
     assert_select "main a[href^='/en/sign-in']", 1
+    assert_select ".public-card a[href=?]", "/en", false
     assert_select ".live-strip__title", /Live\s+·\s+Right now on Gameble/
     assert_select "#live-strip .live-strip__empty", "Nothing here yet."
     assert_select ".public-card__footer a.public-card__legal[href=?]", "/en/legal", "Legal notice"

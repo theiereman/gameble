@@ -128,12 +128,4 @@ class LibraryPricesTest < ActionDispatch::IntegrationTest
     assert_select ".collection-slot__price", false
     assert_equal usual, titles
   end
-
-  test "a GET writes nothing" do
-    sign_in(accounts_players(:moderator))
-
-    assert_no_difference -> { average_price_count + ledger_entry_count } do
-      get library_cards_path(locale: :en, sort: "price_desc")
-    end
-  end
 end

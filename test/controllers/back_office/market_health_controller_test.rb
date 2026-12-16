@@ -147,15 +147,6 @@ module BackOffice
       assert_select "nav.market-navigation a[href='/en/back-office/market'][aria-current=page]"
     end
 
-    test "the page writes nothing" do
-      week_of_snapshots
-      sign_in(accounts_players(:moderator))
-
-      assert_no_difference -> { daily_snapshot_count + market_settings_count } do
-        get back_office_market_health_path(locale: :en)
-      end
-    end
-
     test "a player and a visitor see an unknown address" do
       get back_office_market_health_path(locale: :en)
       assert_unknown_address

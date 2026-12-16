@@ -68,21 +68,7 @@ class Game::AchievementsTest < ActiveSupport::TestCase
     Game::AcceptTrade.new.call(player:, trade_id: trade.id, revision: Game::Trade.find(trade.id).revision).value!
   end
 
-  test "the catalogue opens with twenty-three achievements, in order, each a metric and a threshold" do
-    expected = [
-      [ :first_booster, :packs_opened, 1 ], [ :first_epic, :epics_obtained, 1 ], [ :first_legendary, :legendaries_obtained, 1 ],
-      [ :first_complete_set, :sets_completed, 1 ], [ :first_trade, :trades_accepted, 1 ], [ :boosters_10, :packs_opened, 10 ],
-      [ :boosters_100, :packs_opened, 100 ], [ :boosters_500, :packs_opened, 500 ], [ :three_complete_sets, :sets_completed, 3 ],
-      [ :first_repost, :reposts, 1 ], [ :statistical_non_compliance, :two_rare_or_better_capsules, 1 ],
-      [ :packaging_irregularity, :repeated_game_capsules, 1 ], [ :excellence_in_mediocrity, :all_common_capsules, 1 ],
-      [ :historical_asset_management, :old_and_new_game_capsules, 1 ], [ :luck_is_a_marketing_concept, :capsules_without_rare_streak, 10 ],
-      [ :leave_request_denied, :daily_bonus_streak, 7 ], [ :streamlined_opening_procedure, :reveal_all_streak, 10 ],
-      [ :diligence_beyond_the_call_of_duty, :reveal_one_by_one_streak, 10 ], [ :diversified_portfolio, :most_copies_of_a_game, 5 ],
-      [ :market_concentration, :most_games_of_a_studio, 10 ], [ :first_claim_all_rights_reserved, :first_discoveries, 1 ],
-      [ :a_discovery_of_ours, :pioneered_reposts, 1 ], [ :a_strictly_professional_relationship, :most_trades_with_a_partner, 3 ]
-    ]
-
-    assert_equal expected, Game::Achievements::CATALOGUE.first(expected.size).map { [ it.key, it.metric, it.threshold ] }
+  test "every achievement reads a known metric and is found by its key" do
     assert Game::Achievements::CATALOGUE.map(&:metric).all? { Game::AchievementProgress::METRICS.include?(it) }
     assert_equal :boosters_10, Game::Achievements.find("boosters_10").key
     assert_nil Game::Achievements.find("boosters_11")

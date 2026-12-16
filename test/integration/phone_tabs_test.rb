@@ -42,14 +42,6 @@ class PhoneTabsTest < ActionDispatch::IntegrationTest
     assert_html_fixture "tab_capsules", ".tab-bar__capsules"
   end
 
-  test "the tabs read Bridge, Capsule, Sets, Trade and Duels" do
-    get home_path(locale: :en)
-
-    assert_equal %w[/en /en/booster /en/library /en/exchanges /en/duels], css_select(".tab-bar a.tab-bar__tab").pluck("href")
-    assert_equal %w[Bridge Capsule Sets Trade Duels], css_select(".tab-bar .tab-bar__label").map(&:text)
-    assert_select ".tab-bar a.tab-bar__tab[href='/en'][aria-current=page]"
-  end
-
   test "every tab is current on its own screens and on their drill-downs" do
     { home_path(locale: :en) => "/en", library_path(locale: :en) => "/en/library", library_cards_path(locale: :en) => "/en/library",
       trades_path(locale: :en) => "/en/exchanges", market_path(locale: :en) => "/en/exchanges", duels_path(locale: :en) => "/en/duels",

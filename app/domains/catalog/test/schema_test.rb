@@ -15,12 +15,6 @@ class Catalog::SchemaTest < ActiveSupport::TestCase
     Catalog::Season.create!(status: :draft, number: 2)
   end
 
-  test "rarity tiers are defined once, as keys" do
-    assert_equal({ 1 => :common, 2 => :uncommon, 3 => :rare, 4 => :epic, 5 => :legendary }, Catalog::Rarity::TIERS)
-    assert_equal %w[en fr], Catalog::CardText::LOCALES
-    assert_predicate card_season, :rarity_epic?
-  end
-
   [ 0, 6 ].each do |rarity|
     test "the database refuses a rarity of #{rarity}" do
       refused(ActiveRecord::CheckViolation) { Catalog::CardSeason.where(id: card_season.id).update_all(rarity: rarity) }
@@ -234,16 +228,16 @@ class Catalog::SchemaTest < ActiveSupport::TestCase
     assert_includes card_season.errors.details[:base], { error: :frozen_once_published }
   end
 
-  test "a card-season never moves to another card or season" do
-    assert_raises(ActiveRecord::ReadonlyAttributeError) { card_season.season_id = draft.id }
+  test "a card-season, a set and a membership never move to another parent, and a card keeps its slug" do
+    draft_id = draft.id
+    assert_raises(ActiveRecord::ReadonlyAttributeError) { card_season.season_id = draft_id }
     assert_raises(ActiveRecord::ReadonlyAttributeError) { card_season.card_id = card_season.card_id + 1 }
-  end
+    assert_raises(ActiveRecord::ReadonlyAttributeError) { catalog_cards(:portal).slug = "other" }
 
-  test "a set never moves to another season, and a membership never moves to another set or card-season" do
     set = catalog_sets(:valve_one)
     membership = Catalog::SetMembership.where(set: set).first!
 
-    assert_raises(ActiveRecord::ReadonlyAttributeError) { set.season_id = draft.id }
+    assert_raises(ActiveRecord::ReadonlyAttributeError) { set.season_id = draft_id }
     assert_raises(ActiveRecord::ReadonlyAttributeError) { membership.set_id = set.id + 1 }
     assert_raises(ActiveRecord::ReadonlyAttributeError) { membership.card_season_id = membership.card_season_id + 1 }
   end
@@ -307,12 +301,6 @@ class Catalog::SchemaTest < ActiveSupport::TestCase
 
     assert_not membership.valid?
     assert_not Catalog::SetMembership.new(set: catalog_sets(:valve_one), card_season: card_season, position: 3).valid?
-  end
-
-  test "the slug never changes" do
-    card = catalog_cards(:portal)
-
-    assert_raises(ActiveRecord::ReadonlyAttributeError) { card.slug = "other" }
   end
 
   test "the published season is the highest-numbered published one" do

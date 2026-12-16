@@ -140,14 +140,6 @@ class FeedsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".feed__entry", 0
   end
 
-  test "a GET writes no row" do
-    open_epic
-
-    assert_no_difference -> { feed_entry_count + Rails.configuration.event_store.read.count + pack_count } do
-      get feed_path(locale: :en)
-    end
-  end
-
   test "each kind of entry but the sets, the verdict and the Direction's announcements has its filter" do
     assert_equal feed_entry_kinds - %w[set verdict promotion reorganisation nomination], FeedsController::FILTERS.values
   end

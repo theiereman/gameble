@@ -12,9 +12,9 @@ class CustomSetPolicyTest < ActiveSupport::TestCase
     %i[create? games?].each { assert_not policy_for(:visitor).public_send(it) }
   end
 
-  [ :player, :moderator, :administrator ].each do |role|
-    test "a #{role} may make a set and browse its games" do
-      %i[create? games?].each { assert policy_for(role).public_send(it) }
+  test "a player, a moderator and an administrator may make a set and browse its games" do
+    %i[player moderator administrator].each do |role|
+      %i[create? games?].each { assert policy_for(role).public_send(it), "#{role} #{it}" }
     end
   end
 

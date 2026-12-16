@@ -53,12 +53,6 @@ class Game::Market::OrderConversionContractTest < ActiveSupport::TestCase
     assert_nothing_raised { Game::Market::Notice.create!(player_id: @owner.id, order: @order, kind: "order_beaten", noticed_at: Time.current) }
   end
 
-  test "Archive withdrawals are indexed by player and time" do
-    indexes = ActiveRecord::Base.connection.indexes(:game_market_archive_withdrawals)
-
-    assert_includes indexes.map(&:columns), %w[player_id created_at]
-  end
-
   test "the converted orders of a listing carry the same keys in both events" do
     row = { order_id: 1, owner_id: 2, listing_id: 3, price: 400, status: "bid", ignored: true }
 

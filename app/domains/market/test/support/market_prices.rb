@@ -15,6 +15,4 @@ module MarketPrices
     row = Game::Market::EditionPrice.find_or_initialize_by(card_season_id:)
     row.update!(average: prices.sum / prices.size, sales_used: prices.size + row.sales_used, refreshed_at: Time.current)
   end
-
-  def average_price_count = Game::Market::EditionPrice.count
 end

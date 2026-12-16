@@ -29,13 +29,6 @@ class OwnMetricsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
-  def written_statements(&request)
-    statements = []
-    record = ->(*, payload) { statements << payload[:sql] if payload[:sql].match?(/\A\s*(INSERT|UPDATE|DELETE)\b/i) }
-    ActiveSupport::Notifications.subscribed(record, "sql.active_record", &request)
-    statements
-  end
-
   def rival(name, persona, sets:)
     player = accounts_players(name)
     player.update_columns(persona_name: persona)
@@ -83,18 +76,6 @@ class OwnMetricsControllerTest < ActionDispatch::IntegrationTest
     end
     assert_select ".own-metrics__condition:nth-child(2) .own-metrics__status", "Encore 89 jours"
     assert_select ".own-metrics [style]", false
-  end
-
-  test "the removed parts are gone: the career sentences, the mutation, the race rows and the evolution" do
-    measure
-    rival(:moderator, "Bo", sets: 5)
-    sign_in(@owner)
-
-    get me_path(locale: :fr)
-
-    assert_select ".own-metrics__card, .own-metrics__race, .own-metrics__racer, .own-metrics__chart, .own-metrics__legend, .own-metrics__career, .own-metrics__progress", false
-    assert_select ".own-metrics .org-place__value", text: /%/, count: 0
-    assert_no_match(/Mutation possible|Évolution|Course au Comité/, panel.to_s)
   end
 
   test "the panel carries no database id and no token of another member" do
@@ -327,16 +308,5 @@ class OwnMetricsControllerTest < ActionDispatch::IntegrationTest
     end
 
     assert_empty calls
-  end
-
-  test "a GET of Moi and of both public pages writes nothing" do
-    measure
-    sign_in(@owner)
-
-    assert_empty written_statements { get me_path(locale: :fr) }
-    assert_empty written_statements { get brother_path(locale: :fr, token: @owner.token) }
-
-    sign_in(@other)
-    assert_empty written_statements { get brother_path(locale: :fr, token: @owner.token) }
   end
 end

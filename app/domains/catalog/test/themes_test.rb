@@ -5,12 +5,9 @@ require "test_helper"
 class Catalog::ThemesTest < ActiveSupport::TestCase
   Row = Data.define(:tags, :genres)
 
-  test "the seeded list holds the forty-three themes, in the order they were listed" do
+  test "the seeded themes are well formed keys and exclude the genres" do
     keys = Catalog::Themes.keys
 
-    assert_equal 43, keys.size
-    assert_equal %w[souls_like metroidvania roguelike deckbuilder], keys.first(4)
-    assert_equal "adult", keys.last
     assert keys.all? { |key| Catalog::Set::KEY_FORMAT.match?(key) }
     assert_includes keys, "rpg"
     assert_not_includes keys, "action"

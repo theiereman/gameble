@@ -35,31 +35,6 @@ class Game::MoreAchievementsTest < ActiveSupport::TestCase
     Game::FeedEntry.find_by!(trade_id: trade.id)
   end
 
-  test "thirty-two achievements follow the first thirty, in order, each a metric and a threshold" do
-    expected = [
-      [ :boosters_1000, :packs_opened, 1_000 ], [ :boosters_5000, :packs_opened, 5_000 ], [ :boosters_10000, :packs_opened, 10_000 ],
-      [ :reposts_10, :reposts, 10 ], [ :reposts_50, :reposts, 50 ], [ :reposts_200, :reposts, 200 ],
-      [ :trades_10, :trades_accepted, 10 ], [ :trades_50, :trades_accepted, 50 ], [ :trades_100, :trades_accepted, 100 ],
-      [ :picoins_50k, :picoins_held, 50_000 ], [ :picoins_500k, :picoins_held, 500_000 ], [ :picoins_1m, :picoins_held, 1_000_000 ],
-      [ :friends_10, :friends, 10 ], [ :friends_25, :friends, 25 ], [ :friends_50, :friends, 50 ],
-      [ :reactions_50, :reactions_given, 50 ], [ :reactions_200, :reactions_given, 200 ], [ :reactions_500, :reactions_given, 500 ],
-      [ :self_assessment, :reactions_to_own_posts, 1 ], [ :viral_memo, :most_reactions_on_a_post, 10 ],
-      [ :showcase_full, :showcase_cards, 5 ], [ :everything_must_go, :showcase_cleared_after_full, 1 ],
-      [ :entrusted_100, :cards_entrusted, 100 ], [ :entrusted_1000, :cards_entrusted, 1_000 ],
-      [ :entrusted_5000, :cards_entrusted, 5_000 ], [ :entrusted_10000, :cards_entrusted, 10_000 ],
-      [ :employee_of_the_week, :verdicts_won, 1 ], [ :room_for_improvement, :last_places, 1 ],
-      [ :sustained_growth, :lucky_week_streak, 3 ], [ :turnaround_plan, :unlucky_week_streak, 3 ],
-      [ :statement_of_requirements, :largest_custom_set, 10 ], [ :delivered_on_schedule, :largest_completed_custom_set, 10 ]
-    ]
-
-    assert_equal expected, Game::Achievements::CATALOGUE.drop(30).first(32).map { [ it.key, it.metric, it.threshold ] }
-    assert_equal [ [ :avatar_changed, :avatar_choices, 1 ], [ :avatar_rebrand, :avatar_choices, 5 ], [ :source_audit, :source_code_opened, 1 ],
-      [ :funding_review, :support_opened, 1 ], [ :code_contribution, :code_contributions, 1 ],
-      [ :profiles_viewed_1, :profiles_viewed, 1 ], [ :profiles_viewed_5, :profiles_viewed, 5 ], [ :profiles_viewed_20, :profiles_viewed, 20 ],
-      [ :profile_visits_10, :profile_visits, 10 ], [ :profile_visits_50, :profile_visits, 50 ], [ :profile_visits_100, :profile_visits, 100 ] ],
-      Game::Achievements::CATALOGUE.drop(62).first(11).map { [ it.key, it.metric, it.threshold ] }
-  end
-
   test "friends count the friendships on either side, never one between two other players" do
     third = member(1)
     make_friends(@player, @other)

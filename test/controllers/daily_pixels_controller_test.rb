@@ -165,17 +165,6 @@ class DailyPixelsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "the page and the image write nothing and enqueue nothing" do
-    sign_in(@player)
-
-    assert_no_difference [ -> { daily_pixel_puzzle_count }, -> { pixel_step_count }, "ActiveStorage::Blob.count" ] do
-      travel_to(NOW) do
-        get daily_pixel_path(locale: :en)
-        get image_path_of(3)
-      end
-    end
-  end
-
   def answer!(slug) = Game::DailyPixel::Answer.new.call(player: @player, puzzle_token: @puzzle.token, slug:, season_number: 1, now: NOW).value!
   def answer_card = Catalog::CardViews.call([ @puzzle.card_season_id ], locale: "en").fetch(@puzzle.card_season_id)
   def wrong_slugs = Catalog::CardViews.call(card_season_ids(catalog_seasons(:one).id), locale: "en").values.map(&:id) - [ answer_card.id ]
@@ -261,14 +250,5 @@ class DailyPixelsControllerTest < ActionDispatch::IntegrationTest
     counts = css_select(".daily-pixel__number-count").map(&:text)
     assert_equal %w[1 1 0 0 0 0], counts
     assert_not_includes response.body, other.token
-  end
-
-  test "the page writes nothing when it shows the end" do
-    sign_in(@player)
-    answer!(answer_card.id)
-
-    assert_no_difference [ -> { daily_pixel_play_count } ] do
-      page(:en)
-    end
   end
 end

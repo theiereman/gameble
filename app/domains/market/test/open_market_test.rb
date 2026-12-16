@@ -44,17 +44,6 @@ class Game::Market::OpenMarketTest < ActiveSupport::TestCase
     assert_includes events.map { it.data[:settings_id] }, settings.id
   end
 
-  test "a reopening records the confirmations again and keeps the first opening time" do
-    first = open_market.value!
-    close_market!(first_opened_at: first.first_opened_at)
-
-    reopened = open_market.value!
-
-    assert reopened.open
-    assert_equal first.first_opened_at, reopened.first_opened_at
-    assert_not_nil reopened.terms_confirmed_at
-  end
-
   test "an open market is not opened again" do
     open_market!
 

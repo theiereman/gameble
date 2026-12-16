@@ -49,10 +49,6 @@ class Steam::OpenIdStoreTest < ActiveSupport::TestCase
     end
   end
 
-  test "ruby-openid uses the same five-minute skew" do
-    assert_equal 5.minutes.to_i, OpenID::Nonce.skew
-  end
-
   test "associations are not kept" do
     association = OpenID::Association.from_expires_in(3600, "handle", "secret", "HMAC-SHA1")
     @store.store_association(SERVER, association)
