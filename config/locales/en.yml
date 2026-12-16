@@ -517,6 +517,37 @@ en:
         empty: "Nothing yet."
         heading: "Testing"
         intro: "What players wrote about the features you asked them to test, newest first."
+    exceptional_communications:
+      create:
+        created: "The communication is saved."
+      fields:
+        ends_on: "Last day (UTC), empty for no end"
+        repeat_every_days: "Comes back every (days)"
+        repeat_for_days: "Stays for (days)"
+        repeat_until: "Last return on or before (UTC), empty for ever"
+        starts_on: "First day (UTC), empty for as soon as published"
+        text_en: "Text in English"
+        text_fr: "Text in French"
+      index:
+        create: "Save the communication"
+        empty: "No communication yet."
+        heading: "The exceptional communications"
+        intro: "A message that takes the place of the daily one in the hub's message from management, in each player's language, %{length} characters at most. It shows in the 06:00 and 18:00 UTC windows while it is active, from its first day to its last, or again and again with a repeat. The most recently started one shows when several are active."
+        list_heading: "Every communication, newest first"
+        new_heading: "A new communication"
+        publish: "Publish"
+        publish_now: "Publish it now"
+        save: "Save the communication"
+        states:
+          draft: "Not published"
+          published: "Published"
+        withdraw: "Withdraw"
+      publish:
+        published: "The communication is published."
+      update:
+        updated: "The communication is updated."
+      withdraw:
+        withdrawn: "The communication is withdrawn."
     announcements:
       create:
         created: "The announcement is saved."
@@ -937,6 +968,9 @@ en:
           duels:
             title: The duels
             text: How duels play, per rules version.
+          exceptional_communications:
+            title: The exceptional communications
+            text: The messages that take the hub area for a time.
           announcements:
             title: The announcements
             text: The red banner, in English and French.
@@ -2718,6 +2752,11 @@ en:
       release_version_taken: "That release already has a note."
       announcement_not_found: "That announcement could not be found."
       announcement_not_shown: "That announcement is no longer on the banner."
+      invalid_communication_text: "Write the communication in both languages, 280 characters at most each."
+      invalid_communication_schedule: "Those dates and repeat do not fit: the last day follows the first, a repeat needs both numbers, a first day, no last day, and stays no longer than its interval."
+      communication_already_published: "That communication is already published."
+      communication_not_published: "That communication is not published."
+      communication_not_found: "That communication could not be found."
       invalid_announcement: "Write the announcement in both languages, 280 characters at most each."
       invalid_credit_donor: "Write a name of 60 characters at most."
       credit_donor_already_listed: "That donor is already on the credits page."
