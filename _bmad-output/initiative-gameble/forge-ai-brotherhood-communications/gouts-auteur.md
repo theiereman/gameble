@@ -25,7 +25,7 @@ Notes from the comments on the pilot (16 December 2026). Used as a filter for th
 6. No copy gag.
 
 ## Pilot status
-The status of each template is in the `pilote-*.md` files: `[validé]` by the author, `[retiré]`.
+Only the templates validated by the author were loaded into `config/locales/fr.yml` under `communications.personal.templates`; the rejected ones were dropped.
 
 ## The author's clarifications after checking the code
 - An "onboarding target" is clearly different from the game's set goals: judgment is needed, no forbidden word. nouveau_joueur-D7 stays validated.

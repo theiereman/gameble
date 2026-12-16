@@ -20,4 +20,4 @@
 - Fill out the FAMILY register (5 to 8 templates per situation against 7 to 12) with new images.
 - Where the library lives (i18n, file size limits), then split into tickets: staff communications, global announcements, personalization last.
 
-Deliverables: `biblio-*.md` (264 templates, 176 kept for review), `pilote-*.md`, `bibliotheque-consignes.md`.
+Deliverables: the validated templates (239, now loaded in `config/locales/fr.yml` under `communications.personal.templates`; the French drafts were removed from this folder) and `bibliotheque-consignes.md`.

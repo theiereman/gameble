@@ -19,9 +19,13 @@ search:
 
 # Failure keys are built from failure codes at runtime (Steam::ClaimedSteamId.failure_key,
 # Accounts::SignIn.failure_key, Game::Operation), which the static search cannot see.
+ignore_missing:
+  - "communications.personal.templates.**"
+
 ignore_unused:
   - "communications.daily.*"
   - "communications.fallbacks.*"
+  - "communications.personal.*"
   - "back_office.exceptional_communications.index.events.*"
   # The booster canisters' label, looked up by the kind of a capsule.
   - "booster.canister_kind.*"

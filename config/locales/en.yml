@@ -1962,6 +1962,20 @@ en:
       survey_collectors_like_rare_cards: "Our latest survey confirms that collectors particularly appreciate rare cards. Management is therefore exploring ways to make certain cards even harder to obtain."
       trades_fairness_not_ruled_on: "The Brotherhood never rules on the fairness of a trade between two members. It simply notes that each leaves convinced they got the better deal, and is pleased for both."
       weekly_goal_credit: "When the weekly community goal is reached, the credit belongs to all our members. When it is not, Management ensures the responsibility remains just as collective."
+    personal:
+      slots:
+        agent: "Agent %{number}"
+        capsules:
+          zero: "no capsule"
+          one: "%{count} capsule"
+          other: "%{count} capsules"
+        days:
+          zero: "less than a day"
+          one: "%{count} day"
+          other: "%{count} days"
+        rank:
+          one: "%{rank}st of %{total}"
+          other: "number %{rank} of %{total}"
   custom_sets:
     album:
       delete: Delete

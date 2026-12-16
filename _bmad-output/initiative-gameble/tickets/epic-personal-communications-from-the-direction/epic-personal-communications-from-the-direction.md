@@ -46,7 +46,7 @@ The facts, the situations, the library, the selection and the hub placement. Not
 ## References
 
 - input — _bmad-output/initiative-gameble/forge-ai-brotherhood-communications/forge-ai-brotherhood-communications.md
-- input — _bmad-output/initiative-gameble/forge-ai-brotherhood-communications/gouts-auteur.md, bibliotheque-consignes.md and biblio-*.md (the templates and their rules)
+- input — _bmad-output/initiative-gameble/forge-ai-brotherhood-communications/gouts-auteur.md and bibliotheque-consignes.md (the rules); the validated templates are in config/locales/fr.yml under communications.personal.templates
 - constraint — _bmad-output/initiative-gameble/spec-gameble/brotherhood-tone.md
 
 ## Notes
