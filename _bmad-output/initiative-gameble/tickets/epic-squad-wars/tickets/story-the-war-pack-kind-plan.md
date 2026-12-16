@@ -3,7 +3,7 @@ title: 'The war pack kind'
 type: feature
 ticket: '11'
 created: '2026-12-16'
-status: built
+status: done
 baseline_revision: '0e2cb4af48b2dae3d9cdbc53b2eda5e18403cd39'
 route: full
 route_source: auto
