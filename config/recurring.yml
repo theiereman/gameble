@@ -116,6 +116,12 @@ refresh_alt_signals: &refresh_alt_signals
   queue: default
   schedule: every day at 12:40am
 
+# What players saw of the Direction's personal messages is kept for 30 days.
+purge_personal_message_views: &purge_personal_message_views
+  class: Game::PurgePersonalMessageViewsJob
+  queue: default
+  schedule: every day at 4:30am
+
 grade_members: &grade_members
   class: Game::GradeMembersJob
   queue: default
@@ -161,6 +167,7 @@ development:
   apply_retention: *apply_retention
   sync_steam_libraries: *sync_steam_libraries
   sweep_duel_deadlines: *sweep_duel_deadlines
+  purge_personal_message_views: *purge_personal_message_views
 
 production:
   draw_daily_pixel: *draw_daily_pixel
@@ -185,6 +192,7 @@ production:
   apply_retention: *apply_retention
   sync_steam_libraries: *sync_steam_libraries
   sweep_duel_deadlines: *sweep_duel_deadlines
+  purge_personal_message_views: *purge_personal_message_views
   clear_solid_queue_finished_jobs:
     command: "SolidQueue::Job.clear_finished_in_batches(sleep_between_batches: 0.3)"
     schedule: every hour at minute 12

@@ -31,6 +31,11 @@ module Game
       entries.is_a?(Hash) ? entries.transform_keys(&:to_s) : {}
     end
 
+    def self.known?(situation, register, mechanism)
+      PlayerSituation::PRECEDENCE.include?(situation) && REGISTERS.include?(register) &&
+        I18n.available_locales.any? { library(situation, register, locale: it).key?(mechanism) }
+    end
+
     def self.slots_in(text) = text.scan(SLOT_PATTERN).flatten.uniq.map(&:to_sym)
 
     def self.violations(text)

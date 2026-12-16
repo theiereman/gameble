@@ -97,6 +97,9 @@ Rails.application.routes.draw do
     resource :bell, only: :show
     # Bell lines read on one device leave the bell on every other device.
     post "bell/read" => "bell_reads#create", as: :bell_read
+    # The hub says a personal message of the Direction is on screen, which marks its mechanism seen by the player.
+    post "personal-message/:situation/:register/:mechanism/seen" => "personal_message_seens#create", as: :personal_message_seen,
+      constraints: { situation: /[a-z_]+/, register: /[a-z]+/, mechanism: /[a-z0-9_]+/ }
 
     # The collection, reached from the hub's menu: its entry, the player's
     # sets; the grid of every card of the season; every set behind a search.
