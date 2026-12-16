@@ -2136,13 +2136,13 @@ en:
             we_talk_about_you: "You come up a lot around the house, always fondly. Your Flukeometer of %{chattometre} comes up too, but we change the subject quickly."
         new_player:
           direction:
-            audit: "An audit of your onboarding has been scheduled; its purpose will be disclosed once it has concluded. Your total, %{capsules}, is already in the file."
-            derisory_recognition: "For %{capsules} to date, you are awarded the mention “Recruit Identified” on the corridor board. The corridor is closed for works; the mention stands."
+            audit: "An audit of your onboarding has been scheduled; its purpose will be disclosed once it has concluded. What you opened this week, %{capsules}, is already in the file."
+            derisory_recognition: "For %{capsules} this week, you are awarded the mention “Recruit Identified” on the corridor board. The corridor is closed for works; the mention stands."
             equipment_allocation: "Your access badge is being manufactured. Until it arrives, please do not come in, while maintaining your attendance, on record for %{jours} now."
             fictional_colleague: "For reference, %{agent} is said to have completed onboarding before being hired. The file cannot be found, which takes nothing away from the example."
             form: "The welcome form must be filed before your arrival. Since you arrived %{jours} ago, please attach the late-filing form, which is due by the same deadline."
             meeting: "A progress review is set for the end of your trial period. The length of the trial period will be specified at that review."
-            punished_success: "With %{capsules} in %{jours}, you have met the onboarding target, which we had not set. It is set now, slightly higher."
+            punished_success: "With %{capsules} this week and %{jours} with us, you have met the onboarding target, which we had not set. It is set now, slightly higher."
             questionnaire: "After %{jours} with us, please rate the quality of your welcome. Only one answer is offered, to spare you the burden of choice."
             reorganisation: "The Reception service, due to welcome you, has been merged with the Departures unit. Your contact is unchanged and doing their best not to confuse the two."
             retroactive_bonus: "Your welcome bonus was granted, then withdrawn retroactively: it rewarded a seniority that %{jours} of presence cannot establish."
@@ -2154,9 +2154,9 @@ en:
             hung_portrait: "We have already hung your portrait in the entrance hall, after only %{jours}. Taking it down would leave a hole in the wall, and elsewhere."
             inheritance_promise: "One day all this will be yours, we tell every recruit. We mean it every time, which is why we are so tired."
             nickname: "After %{jours}, you already have a nickname here. We will not tell you what it is: it is affectionate, and you might want a different one."
-            punished_success: "%{capsules} in %{jours}: we are so proud that we promised more on your behalf. You would not want to make liars of us."
+            punished_success: "%{capsules} this week, after %{jours}: we are so proud that we promised more on your behalf. You would not want to make liars of us."
             seat_at_the_table: "We saved you a seat at the table. It belonged to someone who dropped by less often. They have not noticed yet."
-            shared_secret: "%{capsules} since you arrived: we are telling no one, it stays between us. Between all of us, that is, and there are a great many of us."
+            shared_secret: "%{capsules} this week: we are telling no one, it stays between us. Between all of us, that is, and there are a great many of us."
             welcome_emotion: "Someone cried on hearing you had arrived. We prefer to believe it was joy, and we are counting on you to prove us right."
             withheld_gift: "We had a welcome gift ready for you. We are holding on to it so you have a reason to stay. It is our way of caring."
         broken_streak:

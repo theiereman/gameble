@@ -101,11 +101,32 @@ class Game::PlayerWeekFactsTest < ActiveSupport::TestCase
     assert_equal [ 2, nil ], [ facts.daily_bonus_streak, facts.broken_streak ]
   end
 
-  test "days since last seen and the account's age are whole UTC days" do
-    @player.update_columns(last_seen_at: NOW - 3.days - 2.hours, created_at: MONDAY - 40.days)
+  test "days since last seen count from the latest pack or bonus claim before today, whatever the last seen time says" do
+    @player.update_columns(last_seen_at: NOW, created_at: MONDAY - 40.days)
+    create_pack(@player, opened_at: NOW - 10.days)
 
-    assert_equal [ 3, 43 ], [ facts.days_since_last_seen, facts.account_age_days ]
+    assert_equal [ 10, 43 ], [ facts.days_since_last_seen, facts.account_age_days ]
     assert_nil facts(create_player(steam_id: "76561197960500004")).days_since_last_seen
+  end
+
+  test "activity today does not move the days since last seen, so it is stable all day" do
+    create_pack(@player, opened_at: NOW - 10.days)
+    create_pack(@player, opened_at: MONDAY + 3.days + 1.hour)
+    claim_days(@player, [ today ])
+
+    assert_equal 10, facts.days_since_last_seen
+    assert_equal 10, facts(now: MONDAY + 3.days + 23.hours).days_since_last_seen
+  end
+
+  test "a bonus claim counts as activity when it is the latest" do
+    create_pack(@player, opened_at: NOW - 10.days)
+    claim_days(@player, [ today - 4 ])
+
+    assert_equal 4, facts.days_since_last_seen
+  end
+
+  test "days into the week count whole UTC days from Monday" do
+    assert_equal [ 0, 3, 6 ], [ facts(now: MONDAY).days_into_week, facts.days_into_week, facts(now: MONDAY + 6.days + 23.hours).days_into_week ]
   end
 
   test "the latest very rare card of the week is named in the player's language, and the best cards of earlier weeks do not count" do
@@ -137,7 +158,7 @@ class Game::PlayerWeekFactsTest < ActiveSupport::TestCase
     claim_days(@player, [ today + 1, today + 2 ])
     @player.update_columns(last_seen_at: NOW + 2.days)
 
-    assert_equal [ 0, nil, 0 ], [ facts.daily_bonus_streak, facts.broken_streak, facts.days_since_last_seen ]
+    assert_equal [ 0, nil, nil ], [ facts.daily_bonus_streak, facts.broken_streak, facts.days_since_last_seen ]
   end
 
   test "no very rare card when the week had none or none is yet opened" do

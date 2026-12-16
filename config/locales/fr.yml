@@ -5496,13 +5496,13 @@ fr:
             we_talk_about_you: "On parle beaucoup de vous à la maison, toujours avec tendresse. Votre %{chattometre} revient souvent, mais nous changeons vite de sujet."
         new_player:
           direction:
-            audit: "Un audit de votre intégration est programmé ; son objet sera communiqué après ses conclusions. Votre total, %{capsules}, y figure déjà."
-            derisory_recognition: "Pour %{capsules} au compteur, vous recevez la mention « Recrue identifiée » au tableau du couloir. Le couloir est fermé pour travaux, la mention demeure."
+            audit: "Un audit de votre intégration est programmé ; son objet sera communiqué après ses conclusions. Ce que vous avez ouvert cette semaine, %{capsules}, y figure déjà."
+            derisory_recognition: "Pour %{capsules} cette semaine, vous recevez la mention « Recrue identifiée » au tableau du couloir. Le couloir est fermé pour travaux, la mention demeure."
             equipment_allocation: "Votre badge d'accès est en cours de fabrication. D'ici là, merci de ne pas entrer, tout en maintenant votre présence, enregistrée depuis %{jours}."
             fictional_colleague: "À titre de repère, %{agent} aurait terminé son intégration avant d'être recruté. Son dossier reste introuvable, ce qui n'enlève rien à l'exemple."
             form: "Le formulaire d'accueil doit être déposé avant votre arrivée. Celle-ci remontant à %{jours}, merci de joindre le formulaire de retard, à déposer dans les mêmes délais."
             meeting: "Un point d'étape est fixé au terme de votre période d'essai. La durée de la période d'essai sera précisée lors de ce point."
-            punished_success: "Avec %{capsules} en %{jours}, vous atteignez l'objectif d'intégration, que nous n'avions pas fixé. Il l'est désormais, un peu plus haut."
+            punished_success: "Avec %{capsules} cette semaine et %{jours} chez nous, vous atteignez l'objectif d'intégration, que nous n'avions pas fixé. Il l'est désormais, un peu plus haut."
             questionnaire: "Après %{jours} parmi nous, merci d'évaluer la qualité de votre accueil. Une seule réponse est proposée, afin de vous épargner l'embarras du choix."
             reorganisation: "Le service Accueil, qui devait vous recevoir, a été fusionné avec le pôle Départs. Votre interlocuteur demeure inchangé et s'efforce de ne pas confondre."
             retroactive_bonus: "Votre prime de bienvenue a été accordée, puis reprise à titre rétroactif : elle récompensait une ancienneté qu'une présence de %{jours} ne permet pas de constater."
@@ -5514,9 +5514,9 @@ fr:
             hung_portrait: "Nous avons déjà accroché votre portrait dans l'entrée, après seulement %{jours}. Le décrocher laisserait un trou dans le mur, et ailleurs."
             inheritance_promise: "Un jour, tout ceci sera à vous, disons-nous à chaque recrue. Nous le pensons chaque fois, c'est ce qui nous épuise tant."
             nickname: "Après %{jours}, vous avez déjà un surnom chez nous. Nous ne vous le dirons pas, il est affectueux et vous pourriez vouloir en changer."
-            punished_success: "%{capsules} en %{jours} : nous sommes si fiers que nous avons promis davantage en votre nom. Vous ne voudriez pas nous faire mentir."
+            punished_success: "%{capsules} cette semaine, après %{jours} : nous sommes si fiers que nous avons promis davantage en votre nom. Vous ne voudriez pas nous faire mentir."
             seat_at_the_table: "Nous vous avons gardé une place à table, celle de quelqu'un qui passait moins souvent. Il ne s'en est pas encore aperçu."
-            shared_secret: "%{capsules} depuis votre arrivée : nous n'en parlons à personne, cela reste entre nous. Entre nous tous, s'entend, et nous sommes nombreux à y penser."
+            shared_secret: "%{capsules} cette semaine : nous n'en parlons à personne, cela reste entre nous. Entre nous tous, s'entend, et nous sommes nombreux à y penser."
             welcome_emotion: "Quelqu'un a pleuré en apprenant votre arrivée. Nous préférons croire que c'était de joie, et comptons sur vous pour nous donner raison."
             withheld_gift: "Nous vous avions préparé un cadeau de bienvenue. Nous le gardons pour que vous ayez une raison de rester, c'est notre façon de tenir à vous."
         broken_streak:

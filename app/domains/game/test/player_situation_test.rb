@@ -4,7 +4,7 @@ class Game::PlayerSituationTest < ActiveSupport::TestCase
   QUIET = {
     capsules_this_week: 10, capsules_last_week: 10, index: 100, rank: 5, ranked_count: 10, unlucky_weeks_in_a_row: 0,
     daily_bonus_streak: 0, broken_streak: nil, broken_streak_ended_days_ago: nil, days_since_last_seen: 0, account_age_days: 100,
-    very_rare_card: nil
+    very_rare_card: nil, days_into_week: 3
   }.freeze
 
   def facts(**overrides) = Game::PlayerWeekFacts::Facts.new(**QUIET, **overrides)
@@ -73,6 +73,13 @@ class Game::PlayerSituationTest < ActiveSupport::TestCase
     assert_nil situation(rank: nil, ranked_count: nil, index: nil)
   end
 
+  test "top_of_the_ranking needs three ranked players and a positive index" do
+    assert_nil situation(rank: 1, ranked_count: 2)
+    assert_equal :top_of_the_ranking, situation(rank: 1, ranked_count: 3)
+    assert_nil situation(rank: 1, ranked_count: 5, index: 0)
+    assert_nil situation(rank: 1, ranked_count: 5, index: -20)
+  end
+
   test "very_lucky" do
     assert_situation :very_lucky, { index: 300 }, { index: 299 }
   end
@@ -91,6 +98,13 @@ class Game::PlayerSituationTest < ActiveSupport::TestCase
     assert_equal :week_without_capsule, situation(**inside, capsules_last_week: 40)
     assert_nil situation(**inside, capsules_last_week: 41)
     assert_nil situation(**inside, capsules_this_week: 1)
+  end
+
+  test "week_without_capsule waits for Thursday" do
+    inside = { capsules_this_week: 0, capsules_last_week: 5, index: nil, rank: nil, ranked_count: nil }
+
+    assert_nil situation(**inside, days_into_week: 2)
+    assert_equal :week_without_capsule, situation(**inside, days_into_week: 3)
   end
 
   test "middle_of_the_ranking" do

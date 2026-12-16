@@ -11,7 +11,8 @@ module Game
     VeryRareCard = Data.define(:title, :tier)
 
     Facts = Data.define(:capsules_this_week, :capsules_last_week, :index, :rank, :ranked_count, :unlucky_weeks_in_a_row,
-      :daily_bonus_streak, :broken_streak, :broken_streak_ended_days_ago, :days_since_last_seen, :account_age_days, :very_rare_card)
+      :daily_bonus_streak, :broken_streak, :broken_streak_ended_days_ago, :days_since_last_seen, :account_age_days, :very_rare_card,
+      :days_into_week)
 
     def self.call(player, locale:, now: Time.current)
       return unless player && listed?(player)
@@ -22,8 +23,9 @@ module Game
       Facts.new(capsules_this_week: capsules(player, now), capsules_last_week: capsules(player, now - 1.week),
         index: (standing.index if standing.opened?), rank: standing.rank, ranked_count: (standing.ranked_count if standing.opened?),
         unlucky_weeks_in_a_row: unlucky_weeks(player, now), daily_bonus_streak: streak, broken_streak:, broken_streak_ended_days_ago:,
-        days_since_last_seen: days_since(player.last_seen_at, now),
-        account_age_days: days_since(player.created_at, now), very_rare_card: very_rare_card(player, now, locale))
+        days_since_last_seen: days_without_activity(player, now),
+        account_age_days: days_since(player.created_at, now), very_rare_card: very_rare_card(player, now, locale),
+        days_into_week: (now.to_date - WeeklyGoal.week_start(now).to_date).to_i)
     end
 
     def self.listed?(player)
@@ -64,6 +66,13 @@ module Game
       [ (now.to_date - time.utc.to_date).to_i, 0 ].max if time
     end
 
+    def self.days_without_activity(player, now)
+      today = now.to_date
+      latest = [ Pack.where(player_id: player.id, opened_at: ...today.in_time_zone("UTC")).maximum(:opened_at)&.to_date,
+        DailyBonusClaim.where(player_id: player.id, day: ...today).maximum(:day) ].compact.max
+      (today - latest).to_i if latest
+    end
+
     def self.very_rare_card(player, now, locale)
       packs = Pack.where(player_id: player.id, opened_at: WeeklyGoal.week_start(now).in_time_zone("UTC")..now)
         .order(opened_at: :desc, id: :desc).pluck(:card_season_ids)
@@ -76,6 +85,6 @@ module Game
       VeryRareCard.new(title: views.fetch(found).title, tier: tiers.fetch(found)) if found
     end
 
-    private_class_method :listed?, :capsules, :unlucky_weeks, :streak_of, :runs_of, :days_since, :very_rare_card
+    private_class_method :listed?, :capsules, :unlucky_weeks, :streak_of, :runs_of, :days_since, :days_without_activity, :very_rare_card
   end
 end
