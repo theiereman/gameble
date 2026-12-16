@@ -8,7 +8,7 @@ module Accounts
       transaction do
         communication.lock!
         step still_published(communication)
-        communication.update!(published_at: nil)
+        communication.update!(published_at: nil, dismissed_at: (Time.current if communication.generated?))
         step publish_change(ExceptionalCommunicationWithdrawn.new(data: { communication_id: communication.id, staff_id: staff.id }))
         communication
       end

@@ -985,6 +985,8 @@ fr:
     exceptional_communications:
       create:
         created: "La communication est enregistrée."
+      dismiss:
+        dismissed: "Le brouillon est écarté."
       fallback:
         drafted: "Le texte de secours est enregistré comme brouillon."
       fields:
@@ -999,6 +1001,7 @@ fr:
         create: "Enregistrer la communication"
         awaiting_heading: "Brouillons à relire"
         awaiting_intro: "Rédigés par le scribe de la Direction à la suite d'un événement du jeu. Relisez-les, corrigez-les au besoin, puis publiez ; rien n'atteint les joueurs avant vous."
+        dismiss: "Écarter"
         empty: "Aucune communication pour l'instant."
         events:
           season_published: "La saison %{subject} est publiée et n'a pas de brouillon."
@@ -6614,6 +6617,7 @@ fr:
       invalid_communication_schedule: "Ces dates et ce retour ne vont pas ensemble : le dernier jour suit le premier, un retour demande ses deux nombres, un premier jour, aucun dernier jour, et ne dure pas plus que son intervalle."
       communication_already_published: "Cette communication est déjà publiée."
       communication_not_published: "Cette communication n'est pas publiée."
+      communication_already_dismissed: "Cette communication est déjà écartée."
       draft_unavailable: "Aucun brouillon n'a pu être rédigé pour cet événement."
       announcement_generation_off: "La rédaction de brouillons est désactivée."
       announcement_limit_reached: "La limite de brouillons du jour est atteinte."

@@ -45,6 +45,7 @@ scope "back-office", module: :back_office, as: :back_office do
     constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ } do
     post :publish, on: :member
     post :withdraw, on: :member
+    post :dismiss, on: :member
   end
 
   # The communications added to the hub area beside the daily library, administrators
@@ -53,6 +54,7 @@ scope "back-office", module: :back_office, as: :back_office do
     constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ } do
     post :publish, on: :member
     post :withdraw, on: :member
+    post :dismiss, on: :member
     post :fallback, on: :collection
   end
 

@@ -20,6 +20,9 @@
       <%= render ButtonComponent.new(variant: :danger, size: :small, method: :post, href: withdraw_back_office_exceptional_communication_path(token: communication.token)) do %><%= t("back_office.exceptional_communications.index.withdraw") %><% end %>
     <% else %>
       <%= render ButtonComponent.new(variant: :secondary, size: :small, method: :post, href: publish_back_office_exceptional_communication_path(token: communication.token)) do %><%= t("back_office.exceptional_communications.index.publish") %><% end %>
+      <% if communication.generated? && communication.dismissed_at.nil? %>
+        <%= render ButtonComponent.new(variant: :danger, size: :small, method: :post, href: dismiss_back_office_exceptional_communication_path(token: communication.token)) do %><%= t("back_office.exceptional_communications.index.dismiss") %><% end %>
+      <% end %>
     <% end %>
   </p>
 </li>

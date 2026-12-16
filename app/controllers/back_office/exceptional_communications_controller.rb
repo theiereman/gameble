@@ -1,6 +1,6 @@
 module BackOffice
   class ExceptionalCommunicationsController < BaseController
-    rate_limit to: 30, within: 1.minute, only: %i[create update publish withdraw fallback]
+    rate_limit to: 30, within: 1.minute, only: %i[create update publish withdraw dismiss fallback]
 
     def index
       authorize [ :back_office, :exceptional_communications ], :index?
@@ -42,6 +42,13 @@ module BackOffice
 
       result = Accounts::WithdrawExceptionalCommunication.new.call(staff: current_player, communication:)
       respond(result, Accounts::WithdrawExceptionalCommunication, t(".withdrawn"))
+    end
+
+    def dismiss
+      authorize [ :back_office, :exceptional_communications ], :dismiss?
+
+      result = Accounts::DismissExceptionalCommunication.new.call(staff: current_player, communication:)
+      respond(result, Accounts::DismissExceptionalCommunication, t(".dismissed"))
     end
 
     private
