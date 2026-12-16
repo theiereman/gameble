@@ -368,3 +368,6 @@
   summary: The pioneer ranking takes the approved mockup's shape (one period switch, a pioneer search, the Votre place tile, the fortune register's board with podium edges, reading width).
   evidence: Split from the detail-screens redesign so the sets page and the pioneer ranking each get their own plan; built right after plan-brotherhood-sets-page-redesign.
 
+- source_plan: `_bmad-output/initiative-gameble/epic-daily-pixel/tickets.toml`
+  summary: Once the Daily Pixel has launched in production (first puzzle drawn on 2026-12-17), delete the launch gate: the `config.x.daily_pixel.launch_on` line in `config/environments/production.rb`, `Game::DailyPixel::Launch` (`app/domains/game/app/queries/game/daily_pixel/launch.rb`) with its test, the `Launch.open?` filter in `DailyPixelJob`, and the `daily_pixels.show.launch` keys in `en.yml` and `fr.yml`, so `daily_pixel_coming_line` always returns the `coming` line.
+  evidence: Added with the launch-day "tomorrow's mission" message; the gate has no purpose after the first puzzle exists.
