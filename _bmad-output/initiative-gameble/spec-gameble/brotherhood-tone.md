@@ -14,14 +14,14 @@ Referenced by Constraints, CAP-11, CAP-12, CAP-13, CAP-17, CAP-23, CAP-24, CAP-2
 - **Not satirical all the time:** it speaks like a genuine institution keeping a positive image. Its hypocrisy shows mostly when it justifies economic decisions, its privileges or its failures, so players first meet a welcoming, passionate organization and discover its profit-driven nature over time.
 - **Writing rules:**
   - Always "vous", never "tu".
-  - Official communications never address a player by name, rank or form of address ("Confrère", "Capitaine"). Achievement titles (CAP-17) never address the player.
+  - Official communications never address a player by name, rank or form of address ("Confrère", "Capitaine"). Achievement titles (CAP-17) never address the player. Exception (author, 2026-12-16): the Direction's personal communications on the hub speak to the player directly ("vous"), quote the player's real figures and rank, and still never use a name or a form of address.
   - Players hold a rank in the Brotherhood's hierarchy: the job titles of CAP-22 (`brotherhood-titles.md`), shown to other members. The Brotherhood ignores that rank when it writes to them; the gap between a displayed hierarchy and an institution that does not respect it is part of the satire (author, 2026-11-23).
   - Short, readable, natural texts. Subtle irony over explicit jokes. No long history, dialogue or characters.
   - Both languages keep the humour and the intent rather than a literal translation.
 - **Presence:**
   - Secondary: never in the way of navigation or of understanding a mechanic. A functional screen stays plain; not every action needs a reference.
   - Light: collection, capsules, navigation, system messages, hub. Stronger possible: communications from Management, events, achievements, economic announcements, trading and crafting.
-  - Text only: no characters, mascots or storylines. An official seal or signature may be considered. A welcome message may come; players start collecting at once.
+  - Text only: no characters, mascots or storylines. One exception (author, 2026-12-16): the Direction's hub communications carry an anonymous, blurred silhouette of a Direction official, never named or drawn in detail. An official seal or signature may be considered. A welcome message may come; players start collecting at once.
   - Each integration in the interface is decided in its own issue; this file changes no screen by itself.
 - **The landing is the exception (CAP-24):** it presents the Brotherhood, its mission (games were lost; the Brotherhood finds them) and its story at length. The rules above still hold there.
 - **Hard limits:**
