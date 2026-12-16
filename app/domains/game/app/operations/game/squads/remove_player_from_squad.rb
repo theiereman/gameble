@@ -7,11 +7,13 @@ module Game
         player = step require_account(player)
 
         transaction do
+          TradeLocks.players(player.id, *Departure.partner_ids(player))
           squad_id = SquadMember.where(player_id: player.id).pick(:squad_id)
           squad = squad_id && Squad.lock.find_by(id: squad_id)
           if squad
             SquadMember.where(squad_id: squad.id, player_id: player.id).delete_all
             succeed_or_dissolve(squad, player)
+            step Departure::Silent.new.call(player:)
           end
           player
         end

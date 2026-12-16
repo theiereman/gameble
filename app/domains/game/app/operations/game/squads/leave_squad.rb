@@ -7,12 +7,14 @@ module Game
         player = step require_account(player)
 
         transaction do
+          TradeLocks.players(player.id, *Departure.partner_ids(player))
           squad = step own_squad(player)
           state = lock_state(player)
           remaining = step remaining_members(squad, player)
           SquadMember.where(squad_id: squad.id, player_id: player.id).delete_all
           squad.update!(dissolved_at: Time.current) if remaining.empty?
           mark_changed(state)
+          step Departure.new.call(player:)
           step publish(SquadLeft.new(data: { squad_token: squad.token, player_ids: [ player.id, *remaining ], dissolved: remaining.empty? }),
             stream_name: stream_name(player.id))
           squad

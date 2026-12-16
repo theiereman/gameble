@@ -12,6 +12,7 @@ module Game
         step @cancel_open_trades.call(player:)
         Invitation.where(sender_id: player.id).or(Invitation.where(recipient_id: player.id)).delete_all
         Friendship.of(player.id).delete_all
+        step Squads::RemovePlayerFromSquad.new.call(player:)
         player
       end
     end

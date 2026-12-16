@@ -138,6 +138,12 @@ draw_daily_pixel: &draw_daily_pixel
   queue: default
   schedule: every 10 minutes
 
+# A member who went private, was banned or deleted in a race with a join leaves the squad within the hour.
+sweep_squads: &sweep_squads
+  class: Game::Squads::SweepJob
+  queue: default
+  schedule: every hour
+
 development:
   draw_daily_pixel: *draw_daily_pixel
   recover_stalled_imports: *recover_stalled_imports
@@ -161,6 +167,7 @@ development:
   apply_retention: *apply_retention
   sync_steam_libraries: *sync_steam_libraries
   sweep_duel_deadlines: *sweep_duel_deadlines
+  sweep_squads: *sweep_squads
 
 production:
   draw_daily_pixel: *draw_daily_pixel
@@ -185,6 +192,7 @@ production:
   apply_retention: *apply_retention
   sync_steam_libraries: *sync_steam_libraries
   sweep_duel_deadlines: *sweep_duel_deadlines
+  sweep_squads: *sweep_squads
   clear_solid_queue_finished_jobs:
     command: "SolidQueue::Job.clear_finished_in_batches(sleep_between_batches: 0.3)"
     schedule: every hour at minute 12
