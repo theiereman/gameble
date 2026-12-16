@@ -18,6 +18,24 @@ module BackOffice
       Accounts::CreateExceptionalCommunication.new.call(staff: @administrator, text_fr: "Maintenance ce soir", text_en:, published:).value!
     end
 
+    test "generated drafts show apart with their mark until published" do
+      draft = create_generated_draft
+      manual = create_communication(published: false)
+      sign_in(@administrator)
+
+      get back_office_exceptional_communications_path(locale: :en)
+
+      assert_select "[data-communications-awaiting] [data-communication-token='#{draft.token}'] [data-communication-generated]", "Generated draft"
+      assert_select "[data-communications-awaiting] [data-communication-token='#{manual.token}']", false
+      assert_select "[data-communication-token='#{manual.token}'] [data-communication-generated]", false
+
+      post publish_back_office_exceptional_communication_path(locale: :en, token: draft.token)
+      get back_office_exceptional_communications_path(locale: :en)
+
+      assert_select "[data-communications-awaiting]", false
+      assert_select "[data-communication-token='#{draft.token}'][data-communication-state=published]"
+    end
+
     test "an administrator sees every communication, newest first, and the form for a new one" do
       older = create_communication(text_en: "Older")
       newer = create_communication(published: false, text_en: "Newer")

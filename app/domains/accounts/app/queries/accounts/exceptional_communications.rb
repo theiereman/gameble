@@ -4,6 +4,14 @@ module Accounts
       ExceptionalCommunication.newest_first.to_a
     end
 
+    def self.awaiting_validation
+      ExceptionalCommunication.awaiting_validation.newest_first.to_a
+    end
+
+    def self.awaiting_validation_count
+      ExceptionalCommunication.awaiting_validation.count
+    end
+
     def self.by_token(token)
       ExceptionalCommunication.find_by(token: token.to_s)
     end
