@@ -1,8 +1,10 @@
 require "test_helper"
+require_relative "../support/singleton_stub"
 require_relative "../support/steam_sign_in"
 
 # The hub's "Communiqué de la Direction" area.
 class HubDirectionCommunicationTest < ActionDispatch::IntegrationTest
+  include SingletonStub
   include SteamSignIn
 
   setup do
@@ -11,7 +13,7 @@ class HubDirectionCommunicationTest < ActionDispatch::IntegrationTest
   end
 
   test "the hub shows the heading and the message of the current window, in the player's language" do
-    travel_to Time.utc(2026, 12, 16, 13) do
+    travel_to Time.utc(2026, 12, 16, 7) do
       key = Accounts::DirectionCommunication.at.key
 
       get home_path(locale: :en)
@@ -50,5 +52,87 @@ class HubDirectionCommunicationTest < ActionDispatch::IntegrationTest
 
     assert_equal shown.(Time.utc(2026, 12, 16, 11, 59)), shown.(Time.utc(2026, 12, 16, 6))
     assert_not_equal shown.(Time.utc(2026, 12, 16, 11, 59)), shown.(Time.utc(2026, 12, 16, 12))
+  end
+
+  PERSONAL_WINDOW = Time.utc(2026, 12, 16, 12, 30)
+
+  def personal_texts(locale = :fr)
+    Game::PersonalTemplates::REGISTERS.flat_map do |register|
+      Game::PlayerSituation::PRECEDENCE.flat_map { |situation| Game::PersonalTemplates.library(situation, register, locale:).values }
+    end
+  end
+
+  def area_text = css_select("#direction-communication p").text
+
+  def beacon = css_select("#direction-communication [data-controller=seen]")
+
+  test "in the personal window a player with a situation sees a personal message, its tag and the beacon of the shown day" do
+    travel_to PERSONAL_WINDOW do
+      get home_path(locale: :fr)
+
+      assert_response :success
+      assert_select "#direction-communication .direction-communication__kind", "Communication personnelle"
+      assert_select "#direction-communication[aria-labelledby] h2", "Communiqué de la Direction"
+      assert_equal 1, beacon.size
+      assert_match %r{\A/fr/personal-message/\w+/(direction|family)/\w+/seen\?window=#{Time.utc(2026, 12, 16).to_i}\z}, beacon.first["data-seen-url-value"]
+      assert_not_includes area_text, I18n.t("communications.daily.#{Accounts::DirectionCommunication.at(PERSONAL_WINDOW, locale: :fr).key}", locale: :fr)
+    end
+  end
+
+  test "a reload in the window shows the same message, before and after the beacon" do
+    travel_to PERSONAL_WINDOW do
+      get home_path(locale: :fr)
+      first = [ area_text, beacon.first["data-seen-url-value"] ]
+
+      post beacon.first["data-seen-url-value"], as: :json
+      assert_response :no_content
+      travel_to(PERSONAL_WINDOW + 4.hours)
+      get home_path(locale: :fr)
+
+      assert_equal first, [ area_text, beacon.first["data-seen-url-value"] ]
+    end
+  end
+
+  test "the other windows show the daily message with no tag and no beacon" do
+    [ 0, 6, 18 ].each do |hour|
+      travel_to Time.utc(2026, 12, 16, hour, 30) do
+        get home_path(locale: :fr)
+
+        assert_select ".direction-communication__kind", count: 0
+        assert_empty beacon, "hour #{hour}"
+        assert_equal I18n.t("communications.daily.#{Accounts::DirectionCommunication.at.key}", locale: :fr), area_text
+      end
+    end
+  end
+
+  test "an exceptional communication at 18:30 still wins and carries no beacon" do
+    Accounts::CreateExceptionalCommunication.new.call(staff: accounts_players(:administrator), text_fr: "Tournoi ce soir", text_en: "Tournament tonight", published: true).value!
+
+    travel_to Time.utc(2026, 12, 16, 18, 30) do
+      get home_path(locale: :fr)
+      assert_equal "Tournoi ce soir", area_text
+      assert_empty beacon
+    end
+  end
+
+  test "a private player sees the daily message with no beacon in the personal window" do
+    @player.update!(visibility: :private)
+
+    travel_to PERSONAL_WINDOW do
+      get home_path(locale: :fr)
+
+      assert_select ".direction-communication__kind", count: 0
+      assert_empty beacon
+      assert_equal I18n.t("communications.daily.#{Accounts::DirectionCommunication.at.key}", locale: :fr), area_text
+    end
+  end
+
+  test "an English player sees the daily message and no facts are read" do
+    travel_to PERSONAL_WINDOW do
+      stub_singleton(Game::PlayerWeekFacts, :call, ->(*, **) { flunk "facts read for an English player" }) { get home_path(locale: :en) }
+
+      assert_select ".direction-communication__kind", count: 0
+      assert_empty beacon
+    end
   end
 end

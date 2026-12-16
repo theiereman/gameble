@@ -17,7 +17,7 @@
 
   <%= render "pages/showcase", card: @showcase, bank: @bank %>
   <div class="hub__aside">
-    <%= render "pages/direction_communication", message: @direction_communication if @direction_communication %>
+    <%= render "pages/direction_communication", message: @direction_communication, personal: @personal_message if @direction_communication %>
     <%= render "pages/brotherhood_panel", inventory: @grand_inventory, members: @brotherhood_members, post: @post %>
     <%= render "pages/goal", goal: @goal, reward: @goal_reward, bank: @bank %>
     <%= render "pages/daily_booster", bank: @bank, primary: @showcase.present? if @bank[:bonus_collectable] || @bank[:bonus_collected] %>

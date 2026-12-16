@@ -55,4 +55,13 @@ class Accounts::DirectionCommunicationTest < ActiveSupport::TestCase
     assert_operator Accounts::DirectionCommunication.keys.size, :>=, 5
     assert_equal Accounts::DirectionCommunication.keys.sort, I18n.t("communications.daily", locale: :fr).keys.map(&:to_s).sort
   end
+
+  test "the personal window is the midday one and only that one" do
+    day = Time.utc(2026, 12, 16)
+
+    assert_equal [ false, false, true, false ], [ 0, 6, 12, 18 ].map { Accounts::DirectionCommunication.personal_window?(day + it.hours + 30.minutes) }
+    assert Accounts::DirectionCommunication.personal_window?(day + 12.hours)
+    assert Accounts::DirectionCommunication.personal_window?(day + 18.hours - 1.second)
+    assert_not Accounts::DirectionCommunication.personal_window?(day + 18.hours)
+  end
 end

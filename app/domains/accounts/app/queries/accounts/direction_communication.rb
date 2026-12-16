@@ -3,9 +3,14 @@ module Accounts
     Message = Data.define(:key, :text)
 
     EXCEPTIONAL_WINDOWS = [ 1, 3 ].freeze
+    PERSONAL_WINDOW = 2
 
     def self.at(time = Time.current, locale: I18n.locale)
       exceptional_at(time, locale:) || daily_at(time, locale:)
+    end
+
+    def self.personal_window?(time = Time.current)
+      CommunicationRotation.window_number(time) % 4 == PERSONAL_WINDOW
     end
 
     def self.keys

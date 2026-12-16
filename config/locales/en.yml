@@ -3044,6 +3044,8 @@ en:
       unknown_back: That card back does not exist.
       unknown_code: No player has that code.
       unknown_direction: Unknown direction.
+      unknown_message: "That message does not exist."
+      unknown_window: "That day is not one this message can be recorded for."
       unknown_reaction: That reaction does not exist.
       already_announced: The reorganisation of services is already announced.
       already_awarded: The Executive Committee of this season is already named.
@@ -5035,6 +5037,7 @@ en:
         name: WikiMasters
     home:
       direction:
+        personal: Personal communication
         title: Message from Management
       brotherhood:
         by_html: "by %{player}"

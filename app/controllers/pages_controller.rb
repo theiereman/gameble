@@ -15,7 +15,9 @@ class PagesController < ApplicationController
     @season = Catalog::PublishedSeason.call
     @goal = Game::CurrentGoal.call
     @ticker = LiveStream.ticker_items
-    @direction_communication = Accounts::DirectionCommunication.at
+    now = Time.current
+    @direction_communication = Accounts::DirectionCommunication.at(now)
+    @personal_message = Game::HubPersonalMessage.call(current_player, locale: I18n.locale, now:) if Accounts::DirectionCommunication.personal_window?(now)
     @bank = Game::BankSummary.call(current_player)
     @goal_reward = Game::GoalRewardStatus.call(current_player)
     @achievements = Game::AchievementBoard.summary(current_player)

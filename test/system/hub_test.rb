@@ -46,6 +46,33 @@ class HubTest < ApplicationSystemTestCase
     assert_selector ".hub-menu .menu-item[aria-keyshortcuts='1']", visible: :visible
   end
 
+  test "the personal window shows a personal message whose view is recorded, the same after a reload, and the daily message otherwise" do
+    sign_in
+    day = Time.current.utc.tomorrow.beginning_of_day
+
+    travel_to(day + 12.hours + 30.minutes)
+    visit home_path(locale: :fr)
+    assert_selector "#direction-communication .direction-communication__kind", text: "Communication personnelle"
+    shown = find("#direction-communication p").text
+    assert_view_recorded
+
+    visit home_path(locale: :fr)
+    assert_selector "#direction-communication p", text: shown
+    assert_view_recorded
+
+    travel_to(day + 30.minutes)
+    visit home_path(locale: :fr)
+    assert_selector "#direction-communication p", text: /\S/
+    assert_no_selector "#direction-communication .direction-communication__kind"
+    assert_no_selector "#direction-communication p", text: shown
+  ensure
+    travel_back
+  end
+
+  def assert_view_recorded
+    page.document.synchronize { raise Capybara::ExpectationNotMet, "no view recorded" unless Game::PersonalMessageHistory.call(@player, from: Time.current.utc.beginning_of_day, before: Time.current.utc.end_of_day).size == 1 }
+  end
+
   def box(selector)
     evaluate_script(<<~JS)
       (() => {

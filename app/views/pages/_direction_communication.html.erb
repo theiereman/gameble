@@ -1,6 +1,14 @@
-<%# locals: (message:) %>
+<%# locals: (message:, personal: nil) %>
 <%= render PanelComponent.new(tag: :section, quiet: true, padding: :compact, class: "direction-communication", id: "direction-communication",
       aria: { labelledby: "direction-communication-title" }) do %>
   <h2 id="direction-communication-title" class="hub-section-title"><%= t("pages.home.direction.title") %></h2>
-  <p class="direction-communication__text"><%= message.text %></p>
+<% if personal %>
+  <span class="direction-communication__kind"><%= t("pages.home.direction.personal") %></span>
+<% end %>
+  <p class="direction-communication__text"><%= personal ? personal.template.text : message.text %></p>
+<% if personal %>
+  <span hidden data-controller="seen"
+        data-seen-url-value="<%= personal_message_seen_path(situation: personal.template.situation, register: personal.template.register,
+                                   mechanism: personal.template.mechanism, window: personal.window_start.to_i) %>"></span>
+<% end %>
 <% end %>
