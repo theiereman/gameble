@@ -644,7 +644,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "a hub load costs a fixed number of queries, however long the player's history" do
-    travel_to Time.current.utc.next_occurring(:thursday).change(hour: 12)
+    travel_to Time.current.utc.next_occurring(:thursday).change(hour: 1)
     hold(@player, catalog_card_seasons(:portal_one).id, 2)
     sign_in(@player)
     earn_goal_reward
@@ -672,6 +672,32 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     60.times { |index| create_pack(@player, cards: common, opened_at: (index + 1).minutes.ago) }
     assert_hub_queries(PLAYER_HUB_QUERIES)
     assert_select ".hub-showcase .card"
+  end
+
+  test "in the personal window a hub load adds a fixed number of queries, however long the history, and none for English or the other hours" do
+    travel_to Time.current.utc.next_occurring(:thursday).change(hour: 1)
+    sign_in(@player)
+    base = hub_query_count(:en)
+
+    travel_to Time.current.utc.change(hour: 12, min: 30)
+    assert_equal base, hub_query_count(:en)
+    personal = hub_query_count(:fr)
+    assert_operator personal, :>, base
+
+    Game::PersonalTemplates.library(:new_player, :direction, locale: :fr).each_key.with_index do |mechanism, index|
+      Game::RecordPersonalMessageSeen.new.call(player: @player, situation: :new_player, register: :direction, mechanism:, now: (index + 1).hours.ago).value!
+    end
+    assert_equal personal, hub_query_count(:fr)
+  end
+
+  def hub_query_count(locale)
+    ActiveRecord::Base.connection.clear_query_cache
+    count = 0
+    subscriber = ActiveSupport::Notifications.subscribe("sql.active_record") { |*, payload| count += 1 unless %w[SCHEMA TRANSACTION].include?(payload[:name]) || payload[:cached] }
+    get home_path(locale:)
+    ActiveSupport::Notifications.unsubscribe(subscriber)
+    assert_response :success
+    count
   end
 
   test "sets and cards are addressed by kind, key and slug, never by database id" do

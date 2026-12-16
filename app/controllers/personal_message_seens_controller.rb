@@ -7,7 +7,7 @@ class PersonalMessageSeensController < ApplicationController
   def create
     authorize :personal_message_seen, :create?
 
-    result = Game::RecordPersonalMessageSeen.new.call(player: current_player, situation: params[:situation], register: params[:register], mechanism: params[:mechanism])
+    result = Game::RecordPersonalMessageSeen.new.call(player: current_player, situation: params[:situation], register: params[:register], mechanism: params[:mechanism], window: params[:window])
     head(result.success? ? :no_content : :unprocessable_content)
   end
 

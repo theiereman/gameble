@@ -12,3 +12,9 @@
   font: var(--font-body);
   letter-spacing: var(--tracking-body);
 }
+
+.direction-communication__kind {
+  color: var(--color-muted);
+  font: var(--font-label);
+  letter-spacing: var(--tracking-body);
+}

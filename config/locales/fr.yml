@@ -375,6 +375,7 @@ fr:
   pages:
     home:
       direction:
+        personal: Communication personnelle
         title: Communiqué de la Direction
       live:
         open: "Ouvrir le fil"
@@ -7109,6 +7110,8 @@ fr:
       unknown_theme: "Ce thème de menu n'existe pas."
       showcase_edge: "Cette carte ne peut pas aller plus loin."
       unknown_direction: "Direction inconnue."
+      unknown_message: "Ce message n'existe pas."
+      unknown_window: "Ce jour ne peut plus recevoir ce message."
       position_out_of_range: "La vitrine n'a pas cette place."
       amounts_changed: "Les montants ont changé pendant votre choix. Ils sont redessinés ci-dessous : vérifiez-les puis validez à nouveau."
       empty_batch: "Choisissez au moins un exemplaire à confier."

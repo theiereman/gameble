@@ -13,11 +13,11 @@ class PersonalMessageSeensControllerTest < ActionDispatch::IntegrationTest
     @mechanism = Game::PersonalTemplates.library(:new_player, :direction, locale: :fr).keys.first
   end
 
-  def mark(mechanism: @mechanism, situation: "new_player", register: "direction")
-    post personal_message_seen_path(locale: :en, situation:, register:, mechanism:), as: :json
+  def mark(mechanism: @mechanism, situation: "new_player", register: "direction", window: nil)
+    post personal_message_seen_path(locale: :en, situation:, register:, mechanism:, window:), as: :json
   end
 
-  def views = Game::PersonalMessageView.where(player_id: @hugo.id).pluck(:situation, :register, :mechanism)
+  def views(*columns) = Game::PersonalMessageView.where(player_id: @hugo.id).pluck(*(columns.presence || %i[situation register mechanism]))
 
   test "the message is remembered for the player: 204, no body" do
     sign_in(@hugo)
@@ -27,6 +27,27 @@ class PersonalMessageSeensControllerTest < ActionDispatch::IntegrationTest
     assert_response :no_content
     assert_empty response.body
     assert_equal [ [ "new_player", "direction", @mechanism ] ], views
+  end
+
+  test "a late beacon is recorded inside the day it names" do
+    sign_in(@hugo)
+    shown = Time.utc(2026, 12, 16)
+
+    travel_to(shown + 1.day + 1.minute) { mark(window: shown.to_i) }
+
+    assert_response :no_content
+    assert_equal [ shown + 1.day - 1.second ], views(:seen_at)
+  end
+
+  test "a window that is not a day start, or that lies in the future, is refused with nothing written" do
+    sign_in(@hugo)
+
+    assert_no_difference -> { views.size } do
+      [ Time.current.beginning_of_day.utc.to_i + 3600, (Time.current.beginning_of_day.utc + 1.day).to_i, "abc" ].each do |window|
+        mark(window:)
+        assert_response :unprocessable_content
+      end
+    end
   end
 
   test "marking it twice in the same window leaves one row" do
