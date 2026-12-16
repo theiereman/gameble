@@ -13,7 +13,7 @@ lenses_ran: [quick]
 review_loop_iteration: 0
 context:
   - '{project-root}/_bmad-output/initiative-gameble/ux-gameble/EXPERIENCE.md'
-  - '{project-root}/_bmad-output/initiative-gameble/epic-space-terminal-redesign/story-booster-island-phone-plan.md'
+  - '{project-root}/_bmad-output/initiative-gameble/tickets/epic-space-terminal-redesign/tickets/story-booster-island-phone-plan.md'
 ---
 
 <frozen-after-approval reason="human-owned intent — do not modify unless human renegotiates">

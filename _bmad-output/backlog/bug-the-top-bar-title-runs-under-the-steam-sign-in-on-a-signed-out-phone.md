@@ -25,7 +25,7 @@ Verify: at 340, 390 and 430 px, signed out, on a public profile, the unavailable
 
 ## References
 
-- plan — _bmad-output/initiative-gameble/epic-screen-walkthrough/story-the-public-profile-shows-a-player-off-plan.md
+- plan — _bmad-output/initiative-gameble/tickets/epic-screen-walkthrough/tickets/story-the-public-profile-shows-a-player-off-plan.md
 
 ## Notes
 

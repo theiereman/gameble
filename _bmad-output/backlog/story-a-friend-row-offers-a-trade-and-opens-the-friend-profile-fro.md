@@ -25,7 +25,7 @@ Verify: a friend row opens the friend profile dialog from one button and a trade
 ## References
 
 - plan — _bmad-output/backlog/story-a-friend-row-offers-a-trade-and-opens-the-friend-profile-fro-plan.md
-- follow-up — _bmad-output/initiative-gameble/epic-public-launch-readiness/story-trade-from-the-friend-row-plan.md
+- follow-up — _bmad-output/initiative-gameble/tickets/epic-public-launch-readiness/tickets/story-trade-from-the-friend-row-plan.md
 
 ## Notes
 

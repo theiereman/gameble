@@ -5,11 +5,11 @@ Targets on `develop`:
 - #199, commit `503b24e`: the identity band offers the viewer's one friendship action
 - #220, commit `156e47c`: the Légendaire iridescence is subdued
 
-Plan files: [the friendship action plan](../epic-screen-walkthrough/story-the-friendship-action-on-a-profile-plan.md) and [the iridescence plan](../epic-screen-walkthrough/bug-the-legendaire-iridescence-lets-the-card-s-content-show-thro-plan.md).
+Plan files: [the friendship action plan](../tickets/epic-screen-walkthrough/tickets/story-the-friendship-action-on-a-profile-plan.md) and [the iridescence plan](../tickets/epic-screen-walkthrough/tickets/bug-the-legendaire-iridescence-lets-the-card-s-content-show-thro-plan.md).
 
 ## #199: the friendship action on a profile
 
-- [x] **Block 1: Intent.** The Intent section of the [friendship action plan](../epic-screen-walkthrough/story-the-friendship-action-on-a-profile-plan.md), pasted verbatim from that file:
+- [x] **Block 1: Intent.** The Intent section of the [friendship action plan](../tickets/epic-screen-walkthrough/tickets/story-the-friendship-action-on-a-profile-plan.md), pasted verbatim from that file:
 
   > **Problem:** A player viewing another player's public profile cannot act on the relation: the identity band shows only a greyed trade button to signed-out visitors and nothing to signed-in viewers, so befriending or trading with someone met on a profile means leaving for Amis and typing a code.
   >
@@ -46,12 +46,12 @@ Plan files: [the friendship action plan](../epic-screen-walkthrough/story-the-fr
   - [public_profiles_controller_test.rb](../../../../test/controllers/public_profiles_controller_test.rb)
 
 - [x] **Block 8: Periphery.** The plan file that the commit adds next to the code, and the selector change in the reports test, which the new second button in the band made necessary.
-  - [friendship action plan](../epic-screen-walkthrough/story-the-friendship-action-on-a-profile-plan.md)
+  - [friendship action plan](../tickets/epic-screen-walkthrough/tickets/story-the-friendship-action-on-a-profile-plan.md)
   - [reports_controller_test.rb](../../../../test/controllers/reports_controller_test.rb)
 
 ## #220: the Légendaire iridescence
 
-- [x] **Block 9: Intent.** The Intent section of the [iridescence plan](../epic-screen-walkthrough/bug-the-legendaire-iridescence-lets-the-card-s-content-show-thro-plan.md), pasted verbatim from that file:
+- [x] **Block 9: Intent.** The Intent section of the [iridescence plan](../tickets/epic-screen-walkthrough/tickets/bug-the-legendaire-iridescence-lets-the-card-s-content-show-thro-plan.md), pasted verbatim from that file:
 
   > **Problem:** The iridescent reflection on Légendaire cards (`.card__reflection--iridescence`) is strong enough that the card's art and text are hard to read (author, 2026-10-20, on staging).
   >

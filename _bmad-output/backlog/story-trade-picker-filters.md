@@ -25,7 +25,7 @@ Verify: typing part of a title or turning on rarity chips narrows the grid; no m
 ## References
 
 - plan — _bmad-output/backlog/story-trade-picker-filters-plan.md
-- follow-up — _bmad-output/initiative-gameble/epic-easier-trades/epic-easier-trades.md
+- follow-up — _bmad-output/initiative-gameble/tickets/epic-easier-trades/epic-easier-trades.md
 
 ## Notes
 

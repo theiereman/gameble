@@ -1,6 +1,6 @@
 # Walkthrough: franchise and studio sets
 
-Target: commit 666f06b (`feat(catalog): publication builds franchise and studio sets, named on every screen that shows sets`). Plan: [story-franchise-and-studio-sets-plan.md](../epic-recognizable-sets/story-franchise-and-studio-sets-plan.md).
+Target: commit 666f06b (`feat(catalog): publication builds franchise and studio sets, named on every screen that shows sets`). Plan: [story-franchise-and-studio-sets-plan.md](../tickets/epic-recognizable-sets/tickets/story-franchise-and-studio-sets-plan.md).
 
 Current block: none — review done
 

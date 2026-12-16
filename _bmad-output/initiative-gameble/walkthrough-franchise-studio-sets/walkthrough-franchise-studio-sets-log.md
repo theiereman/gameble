@@ -8,7 +8,7 @@ Session: unavailable · Timestamp: 2026-10-12T17:48:03+02:00
 
 - Action: built narrative (8 blocks) from the plan and the commit diff.
 - Result: walkthrough starts at block 1 (Intent).
-- Evidence: _bmad-output/initiative-gameble/epic-recognizable-sets/story-franchise-and-studio-sets-plan.md; git show 666f06b
+- Evidence: _bmad-output/initiative-gameble/tickets/epic-recognizable-sets/tickets/story-franchise-and-studio-sets-plan.md; git show 666f06b
 
 ## 2 — Block 1 (Intent) — test on staging draft
 

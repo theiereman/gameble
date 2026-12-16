@@ -25,7 +25,7 @@ Verify: the legal page's stored data line and its deletion paragraph name the sa
 
 ## References
 
-- plan — _bmad-output/initiative-gameble/epic-recognizable-sets/story-the-dead-set-completions-table-dropped-and-the-feed-s-share-plan.md
+- plan — _bmad-output/initiative-gameble/tickets/epic-recognizable-sets/tickets/story-the-dead-set-completions-table-dropped-and-the-feed-s-share-plan.md
 
 ## Notes
 

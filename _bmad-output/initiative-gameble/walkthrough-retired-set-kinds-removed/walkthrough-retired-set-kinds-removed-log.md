@@ -2,7 +2,7 @@
 
 Append-only record of review activities and outcomes.
 
-- 2026-10-15 — Review started. Target: commit 046fb0c ("refactor(sets): the retired tome, publisher and best-of-year sets are deleted with their completions, and the set kind check holds the five kinds") on `develop`. Plan: `_bmad-output/initiative-gameble/epic-recognizable-sets/story-the-published-season-gets-its-new-sets-once-plan.md`. Reviewer: the author.
+- 2026-10-15 — Review started. Target: commit 046fb0c ("refactor(sets): the retired tome, publisher and best-of-year sets are deleted with their completions, and the set kind check holds the five kinds") on `develop`. Plan: `_bmad-output/initiative-gameble/tickets/epic-recognizable-sets/tickets/story-the-published-season-gets-its-new-sets-once-plan.md`. Reviewer: the author.
 
 ## 2 — Block 1 Intent — accepted
 

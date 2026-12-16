@@ -1,6 +1,6 @@
 # Walkthrough: the retired set kinds removed
 
-Target: commit `046fb0c` on `develop`. Plan: [story-the-published-season-gets-its-new-sets-once-plan.md](../epic-recognizable-sets/story-the-published-season-gets-its-new-sets-once-plan.md). Log: [walkthrough-retired-set-kinds-removed-log.md](walkthrough-retired-set-kinds-removed-log.md).
+Target: commit `046fb0c` on `develop`. Plan: [story-the-published-season-gets-its-new-sets-once-plan.md](../tickets/epic-recognizable-sets/tickets/story-the-published-season-gets-its-new-sets-once-plan.md). Log: [walkthrough-retired-set-kinds-removed-log.md](walkthrough-retired-set-kinds-removed-log.md).
 
 Current block: none — every block accepted.
 
@@ -80,5 +80,5 @@ A new migration test widens the check, seeds a retired season 1 and a themed sea
 - [app/frontend/lib/history_trail.test.ts:17](../../../app/frontend/lib/history_trail.test.ts#L17) — a sample URL moved off `tome`.
 - [config/i18n-tasks.yml:23](../../../config/i18n-tasks.yml#L23) — `catalog.genres.*` no longer ignored.
 - [architecture-gameble.md](../architecture-gameble/architecture-gameble.md) — AD-5 and AD-10 amended.
-- [epic-recognizable-sets.md](../epic-recognizable-sets/epic-recognizable-sets.md), [tickets.toml](../epic-recognizable-sets/tickets.toml) — R10, the decision note, entry 4 rewritten.
+- [epic-recognizable-sets.md](../tickets/epic-recognizable-sets/epic-recognizable-sets.md), [tickets.toml](../tickets/epic-recognizable-sets/tickets/tickets.toml) — R10, the decision note, entry 4 rewritten.
 - [deferred-work.md](../deferred-work.md) — the pre-existing `rate_limit.*` unused keys.
