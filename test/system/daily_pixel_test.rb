@@ -87,12 +87,21 @@ class DailyPixelTest < ApplicationSystemTestCase
     end
   end
 
+  def settled
+    page.evaluate_async_script("document.fonts.ready.then(() => arguments[0](true))")
+    page.document.synchronize(5) do
+      first = yield
+      sleep 0.3
+      yield == first ? first : raise(Capybara::ExpectationNotMet, "the layout is still moving")
+    end
+  end
+
   test "the suggestions float over the attempts without moving the screen" do
     open_from_hub(:en)
     assert_selector ".daily-pixel__odd", count: 5
     top = -> { page.evaluate_script("document.querySelector('.daily-pixel__attempts').getBoundingClientRect().top") }
     height = -> { page.evaluate_script("document.querySelector('dialog .daily-pixel').getBoundingClientRect().height") }
-    before = [ top.call, height.call ]
+    before = settled { [ top.call, height.call ] }
     middle = page.evaluate_script("(() => { const r = document.querySelector('dialog .daily-pixel').getBoundingClientRect(); return (r.top + r.bottom) / 2 - window.innerHeight / 2 })()")
     assert_in_delta 0, middle, 2
 

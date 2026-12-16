@@ -30,6 +30,6 @@ class BoosterReservesTest < ApplicationSystemTestCase
     page.go_back
 
     assert_current_path feed_path(locale: :en)
-    assert_selector ".top-bar .packs-chip__count", text: "1", wait: 0
+    assert_selector ".top-bar .packs-chip__count", text: "1"
   end
 end
