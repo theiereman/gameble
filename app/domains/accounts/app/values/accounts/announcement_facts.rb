@@ -2,7 +2,7 @@ module Accounts
   class AnnouncementFacts
     class Rejected < StandardError; end
 
-    PLAYER_WORDS = %w[player members member user users login handle nickname username name email steam token tokens id ids uid uuid owner buyer seller winner author].freeze
+    PLAYER_WORDS = %w[player members member user users login handle nickname username name email steam token tokens id ids uid uuid owner buyer seller winner author players steamid captain].freeze
     MAX_TEXT = 200
     MAX_DEPTH = 3
 

@@ -41,17 +41,21 @@ class Accounts::AnnouncementDrafterTest < ActiveSupport::TestCase
   end
 
   test "the model is Haiku unless the configuration names another" do
-    model_was = Rails.configuration.x.anthropic.announcement_model
-    Rails.configuration.x.anthropic.announcement_model = "claude-haiku-5-5"
+    settings_was = Rails.configuration.x.anthropic.to_h
+    env_was = ENV.delete("ANTHROPIC_ANNOUNCEMENT_MODEL")
+    load Rails.root.join("config/initializers/anthropic.rb")
+    with_anthropic_key
+    default = Rails.configuration.x.anthropic.announcement_model
+    Rails.configuration.x.anthropic.announcement_model = "claude-opus-5-5"
     with_claude(DRAFT) do |claude|
       Accounts::AnnouncementDrafter.draft(FACTS)
-      Rails.configuration.x.anthropic.announcement_model = "claude-opus-5-5"
-      Accounts::AnnouncementDrafter.draft(FACTS)
 
-      assert_equal [ "claude-haiku-5-5", "claude-opus-5-5" ], claude.requests.map { it[:model] }
-    ensure
-      Rails.configuration.x.anthropic.announcement_model = model_was
+      assert_equal "claude-haiku-5-5", default
+      assert_equal [ "claude-opus-5-5" ], claude.requests.map { it[:model] }
     end
+  ensure
+    env_was ? ENV["ANTHROPIC_ANNOUNCEMENT_MODEL"] = env_was : ENV.delete("ANTHROPIC_ANNOUNCEMENT_MODEL")
+    settings_was.each { |name, value| Rails.configuration.x.anthropic[name] = value }
   end
 
   test "nothing without a key, and the API is never called" do
@@ -101,6 +105,13 @@ class Accounts::AnnouncementDrafterTest < ActiveSupport::TestCase
       ].each { assert_nil Accounts::AnnouncementDrafter.draft(it), it.inspect }
 
       assert_empty claude.requests
+    end
+  end
+
+  test "keys naming a player, in any of the forbidden words, are rejected" do
+    %w[players steamid username captain nickname handle].each do |word|
+      assert_raises(Accounts::AnnouncementFacts::Rejected, word) { Accounts::AnnouncementFacts.new(word => 3) }
+      assert_raises(Accounts::AnnouncementFacts::Rejected, word) { Accounts::AnnouncementFacts.new(top_of: { "squad_#{word}" => 3 }) }
     end
   end
 

@@ -11,6 +11,8 @@ module Accounts
         step publish_change(ExceptionalCommunicationCreated.new(data: { communication_id: communication.id, staff_id: staff.id, published: false }))
         communication
       end
+    rescue ActiveRecord::RecordNotUnique
+      step Failure(:announcement_already_drafted)
     end
 
     private

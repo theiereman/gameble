@@ -38,7 +38,6 @@ module Accounts
       repeat_every_days.present?
     end
 
-    # The start of the stretch of days showing it at this time, or nil when it is not showing.
     def activation_at(time)
       return unless published?
 
