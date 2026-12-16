@@ -5,6 +5,8 @@ module Game
 
     has_secure_token :token, length: 24
 
+    belongs_to :squad_war, class_name: "Game::SquadWar", optional: true
+
     has_many :seats, class_name: "Game::DuelSeat", inverse_of: :duel, dependent: nil
     has_many :rounds, -> { order(:number) }, class_name: "Game::DuelRound", inverse_of: :duel, dependent: nil
     has_many :stakes, class_name: "Game::DuelStake", inverse_of: :duel, dependent: nil
