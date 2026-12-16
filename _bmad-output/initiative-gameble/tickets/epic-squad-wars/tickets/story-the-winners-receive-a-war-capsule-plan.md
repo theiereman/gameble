@@ -3,7 +3,7 @@ title: 'The winners receive a war capsule'
 type: feature
 ticket: '6'
 created: '2026-12-16'
-status: in-review
+status: done
 baseline_revision: 'e002ea8130479c253c37f864848344e770033e81'
 route: full
 route_source: auto
