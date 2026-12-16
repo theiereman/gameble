@@ -2164,27 +2164,27 @@ en:
             withheld_gift: "We had a welcome gift ready for you. We are holding on to it so you have a reason to stay. It is our way of caring."
         broken_streak:
           direction:
-            audit: "An audit has been opened into yesterday. Its subject remains confidential, but your streak of %{serie} is attached as an exhibit."
+            audit: "An audit has been opened into your latest day of absence. Its subject remains confidential, but your streak of %{serie} is attached as an exhibit."
             crossed_out_statement: "This week's statement lists %{capsules} and a streak of %{serie}. Only the second line has been struck out, with a ruler and with regret."
-            derisory_recognition: "Your streak of %{serie} earns a mention on the roll of honor. The board was taken down yesterday, for the sake of consistency."
+            derisory_recognition: "Your streak of %{serie} earns a mention on the roll of honor. The board was taken down since, for the sake of consistency."
             fictional_colleague: "According to the file, %{agent} would never have broken a streak of %{serie}. The file is the only thing we have on the subject."
-            form: "To report the loss of a streak of %{serie}, fill in the form “One-Day Absence”. It is available at the counter, which was open yesterday only."
+            form: "To report the loss of a streak of %{serie}, fill in the form “One-Day Absence”. It is at the counter, open on the first day only."
             questionnaire: "Mandatory questionnaire: was the Brotherhood sufficiently present during your %{serie}? Only one answer is available, and we have ticked it for you."
             reorganisation: "With your streak of %{serie} closed, you join the Discontinuous Continuity unit. You are both its head and its entire staff."
-            retroactive_bonus: "The attendance bonus for a streak of %{serie} was due this morning. It required one more day, a criterion added last night."
+            retroactive_bonus: "The attendance bonus for a streak of %{serie} was due when the streak ended. It required one more day, a criterion added after the fact."
             service_memo: "Memo: an interrupted streak is deemed never to have existed. Your %{serie} therefore never took place."
           family:
             attention_reminder: "We kept your seat warm after %{serie} together. It is cooling a little, but we are taking turns blowing on it."
             condolences: "We observed a moment of silence for your streak of %{serie}. It is still going, out of respect for you, and is starting to weigh on morale."
             derisory_recognition: "For your %{serie}, we made you a drawing. It shows you coming back, which is the only subject we know how to draw."
             false_casualness: "Please, do not give us a thought. We took the end of your %{serie} very well, and we say so to anyone who will listen."
-            family_meal: "Yesterday we set your place at the table, as we had throughout your %{serie}. Nobody dared touch it, clear it, or start without you."
-            fictional_colleague: "%{agent} has been asking after you since yesterday, we hear. Nobody here has ever seen %{agent}, but the concern sounded entirely sincere."
+            family_meal: "We still set your place at the table, as we did throughout your %{serie}. Nobody dared touch it, clear it, or start without you."
+            fictional_colleague: "%{agent} has been asking after you since you left, we hear. Nobody here has ever seen %{agent}, but the concern sounded entirely sincere."
             postponed_surprise: "We had a surprise ready for the day after your %{serie}. It is still here; we push it back one day every day."
             punished_success: "You spoiled us for %{serie}. A single day without you now feels long, and we intend to let you know on a regular basis."
-            selective_pride: "%{capsules} this week, and we mention it proudly to everyone. We simply avoid the subject of yesterday, as people who are close do."
-            tender_question: "One small question, asked fondly: yesterday, was it us? Be honest, we have %{serie} of memories to console us."
-            unrequested_apology: "About yesterday: you are forgiven, naturally. It did take a long discussion, after %{serie} without a moment's worry."
+            selective_pride: "%{capsules} this week, and we mention it proudly to everyone. We simply avoid the subject of your absence, as people who are close do."
+            tender_question: "One small question, asked fondly: these past days, was it us? Be honest, we have %{serie} of memories to console us."
+            unrequested_apology: "About your absence: you are forgiven, naturally. It did take a long discussion, after %{serie} without a moment's worry."
   custom_sets:
     album:
       delete: Delete
