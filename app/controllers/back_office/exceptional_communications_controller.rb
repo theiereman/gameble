@@ -1,11 +1,19 @@
 module BackOffice
   class ExceptionalCommunicationsController < BaseController
-    rate_limit to: 30, within: 1.minute, only: %i[create update publish withdraw]
+    rate_limit to: 30, within: 1.minute, only: %i[create update publish withdraw fallback]
 
     def index
       authorize [ :back_office, :exceptional_communications ], :index?
       @awaiting = Accounts::ExceptionalCommunications.awaiting_validation
       @communications = Accounts::ExceptionalCommunications.newest_first - @awaiting
+      @fallbacks = fallback_offers
+    end
+
+    def fallback
+      authorize [ :back_office, :exceptional_communications ], :fallback?
+
+      result = Accounts::DraftFallbackCommunication.new.call(staff: current_player, event: params[:event].to_s)
+      respond(result, Accounts::DraftFallbackCommunication, t(".drafted"))
     end
 
     def create
@@ -37,10 +45,21 @@ module BackOffice
     end
 
     private
+      FALLBACK_WINDOW = 14.days
       WRITING_FIELDS = %i[text_fr text_en starts_on ends_on repeat_every_days repeat_for_days repeat_until].freeze
 
       def writing_params
         WRITING_FIELDS.index_with { params[it] }
+      end
+
+      def fallback_offers
+        recent_season_events.reject { Accounts::ExceptionalCommunications.drafted?(it) }
+          .map { |event| { event:, **Accounts::AnnouncementEvents.fallback(event) } }
+      end
+
+      def recent_season_events
+        season = Catalog::SeasonFacts.call.where(status: "published").where(published_at: FALLBACK_WINDOW.ago..).order(:number).last
+        season ? [ Accounts::AnnouncementEvents.event("season_published", season.number) ] : []
       end
 
       def communication

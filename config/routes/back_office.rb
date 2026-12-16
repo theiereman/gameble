@@ -53,6 +53,7 @@ scope "back-office", module: :back_office, as: :back_office do
     constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ } do
     post :publish, on: :member
     post :withdraw, on: :member
+    post :fallback, on: :collection
   end
 
   # The notes of each production release, administrators only: written in

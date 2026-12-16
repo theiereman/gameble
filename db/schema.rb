@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_16_110000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_16_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -65,6 +65,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_110000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.boolean "generated", default: false, null: false
+    t.string "event"
     t.index ["token"], name: "index_accounts_exceptional_communications_on_token", unique: true
     t.check_constraint "(repeat_every_days IS NULL) = (repeat_for_days IS NULL)", name: "accounts_exceptional_communications_repeat_pair_check"
     t.check_constraint "char_length(text_fr) >= 1 AND char_length(text_fr) <= 280 AND char_length(text_en) >= 1 AND char_length(text_en) <= 280", name: "accounts_exceptional_communications_text_length_check"

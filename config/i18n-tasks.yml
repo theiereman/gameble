@@ -21,6 +21,8 @@ search:
 # Accounts::SignIn.failure_key, Game::Operation), which the static search cannot see.
 ignore_unused:
   - "communications.daily.*"
+  - "communications.fallbacks.*"
+  - "back_office.exceptional_communications.index.events.*"
   # The booster canisters' label, looked up by the kind of a capsule.
   - "booster.canister_kind.*"
   - "back_office.duels.show.intro.*"
