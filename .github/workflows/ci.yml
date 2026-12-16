@@ -135,6 +135,9 @@ jobs:
       - name: Check no write goes through another domain's constants
         run: script/check_cross_domain_writes
 
+      - name: Check friendship is read through Game::Connections
+        run: script/check_friendship_references
+
       - name: Check the Game core does not name the market
         run: script/check_core_market_references
 

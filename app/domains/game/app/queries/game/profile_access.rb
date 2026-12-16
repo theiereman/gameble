@@ -8,7 +8,7 @@ module Game
 
       return false unless owner.visibility_friends_only?
 
-      friends ? friends.include?(owner.id) : FriendshipBetween.call(viewer, owner)
+      friends ? friends.include?(owner.id) : Connections.connected?(viewer, owner)
     end
 
     def self.sale_listed?(buyer) = buyer.present? && !buyer.removed?

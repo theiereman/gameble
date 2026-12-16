@@ -8,6 +8,7 @@ class MechanicalChecksTest < ActiveSupport::TestCase
   FILE_SIZES = Rails.root.join("script/check_file_sizes")
   OPERATION_STEPS = Rails.root.join("script/check_operation_steps")
   CROSS_DOMAIN_WRITES = Rails.root.join("script/check_cross_domain_writes")
+  FRIENDSHIP_REFERENCES = Rails.root.join("script/check_friendship_references")
   PACKAGE_TODO = Rails.root.join("script/check_package_todo")
 
   setup { @dir = Dir.mktmpdir }
@@ -117,6 +118,23 @@ class MechanicalChecksTest < ActiveSupport::TestCase
 
     assert_not status.success?
     assert_equal %w[app/controllers/bad_controller.rb:2 app/controllers/bad_controller.rb:3 app/domains/game/app/queries/game/bad.rb:3], output.scan(%r{^(app/\S+\.rb:\d+):}).flatten.sort
+  end
+
+  test "a file outside the allowlist reading friendships is reported, an allowed file and a test are not" do
+    write("app/controllers/bad_controller.rb", "class BadController\n  def index = Game::Friendship.count\nend\n")
+    write("app/domains/game/app/queries/game/connections.rb", "Friendship.count\n")
+    write("app/domains/game/test/some_test.rb", "Friendship.count\n")
+
+    output, status = run_check(FRIENDSHIP_REFERENCES, @dir)
+
+    assert_not status.success?
+    assert_equal %w[app/controllers/bad_controller.rb:2], output.scan(%r{^(app/\S+\.rb:\d+):}).flatten
+  end
+
+  test "the tree reads friendships only where allowed" do
+    _, status = run_check(FRIENDSHIP_REFERENCES, Rails.root.to_s)
+
+    assert status.success?
   end
 
   test "a package todo that grew since the base is reported, one that shrank or held is not" do

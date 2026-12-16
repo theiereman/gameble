@@ -371,3 +371,7 @@
 - source_plan: `_bmad-output/initiative-gameble/tickets/epic-daily-pixel/tickets/tickets.toml`
   summary: Once the Daily Pixel has launched in production (first puzzle drawn on 2026-12-17), delete the launch gate: the `config.x.daily_pixel.launch_on` line in `config/environments/production.rb`, `Game::DailyPixel::Launch` (`app/domains/game/app/queries/game/daily_pixel/launch.rb`) with its test, the `Launch.open?` filter in `DailyPixelJob`, and the `daily_pixels.show.launch` keys in `en.yml` and `fr.yml`, so `daily_pixel_coming_line` always returns the `coming` line.
   evidence: Added with the launch-day "tomorrow's mission" message; the gate has no purpose after the first puzzle exists.
+
+- source_plan: `_bmad-output/initiative-gameble/epic-squads/story-one-read-concept-answers-who-counts-as-a-friend-and-ci-refus-plan.md`
+  summary: `Connections.scope`, `since` and `since_by_id` read friendship rows only, so squadmates are missing from them once `squadmate_ids` returns rows.
+  evidence: `FriendsPresence.online_count` would undercount against `FriendsOf`, and `TradeSuggestions` calls `befriended_at.fetch(id)` for every id of `FriendsOf`, which raises KeyError for a squadmate with no friendship date. Settle it in the squadmates-are-friends entry: give `scope` the squadmate ids and make `since` return the later `joined_at`.

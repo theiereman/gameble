@@ -16,7 +16,7 @@ module Game
       fresh_other = current[other&.id]
       return Failure(:not_a_friend) unless fresh_other
       return Failure(:friend_removed) if fresh_other.removed?
-      return Failure(:not_a_friend) unless FriendshipBetween.call(player, fresh_other)
+      return Failure(:not_a_friend) unless Connections.connected?(player, fresh_other)
 
       if !ProfileAccess.open_to_friends?(current[player.id]) then Failure(:own_duels_closed)
       elsif !ProfileAccess.open_to_friends?(fresh_other) then Failure(:friend_duels_closed)

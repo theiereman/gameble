@@ -3,7 +3,7 @@ class FriendProfilesController < ApplicationController
     authorize :friend, :show?
 
     @owner = Accounts::PlayerByToken.call(params[:token])
-    unless Game::FriendshipBetween.call(current_player, @owner) && Game::ProfileAccess.visible?(current_player, @owner, staff_sees_all: false)
+    unless Game::Connections.connected?(current_player, @owner) && Game::ProfileAccess.visible?(current_player, @owner, staff_sees_all: false)
       return render :unavailable, status: :not_found
     end
 
