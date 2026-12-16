@@ -26,6 +26,8 @@ module Game
 
       def self.picoin_movements = PicoinMovements.call
 
+      def self.fee_movements = FeeMovements.call
+
       def self.prices(model, column, ids) = ids.empty? ? {} : model.where(id: ids).pluck(:id, column).to_h
       private_class_method :prices
     end

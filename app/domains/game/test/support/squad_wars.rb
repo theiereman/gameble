@@ -1,0 +1,41 @@
+require_relative "squad_fixtures"
+
+# A running war between two squads of two players each, written straight into the tables, with the duels and capsules its figures read.
+module SquadWars
+  include SquadFixtures
+
+  def build_war(starts_at: Time.utc(2026, 12, 14))
+    @monday = starts_at
+    @ours, @theirs = Array.new(2) { |side| Array.new(2) { |index| squad_player(side, index) } }
+    Game::SquadWarRound.create!(starts_at: @monday)
+    @war = Game::SquadWar.create!(starts_at: @monday, ends_at: @monday + Game::SquadWar::DURATION)
+    @our_side, @their_side = [ @ours, @theirs ].each_with_index.map do |members, index|
+      side = Game::SquadWarSide.create!(war: @war, starts_at: @monday, squad: found_squad("Escouade #{index}", members, "public"))
+      members.each { Game::SquadWarMember.create!(side:, starts_at: @monday, player_id: it.id) }
+      side
+    end
+  end
+
+  def war_figures = Game::Squads::WarFigures.for(@war)
+
+  def side_figures(side) = war_figures.find { it.side == side }
+
+  def member_figures(side, player) = side_figures(side).members.find { it.player_id == player.id }
+
+  def counters(figures) = [ figures.duels, figures.capsules, figures.fees ]
+
+  def finish_war_duel(winner, loser, at: @monday + 1.day, war: @war, result: "challenger", mode: "live", ending: "life", state: "finished")
+    finished = state == "finished"
+    duel = Game::Duel.create!(rules_version: 2, state:, result: (result if finished), ending: (ending if finished), mode:, squad_war_id: war&.id,
+      started_at: at - 1.hour, first_caller: "challenger", challenger_life: 3, opponent_life: 0, ended_at: at, shot_days: (1 if mode == "deferred"),
+      challenger_cards: [], opponent_cards: [], challenger_draw_order: [], opponent_draw_order: [])
+    Game::DuelSeat.create!(duel:, role: "challenger", player_id: winner.id, status: "left")
+    Game::DuelSeat.create!(duel:, role: "opponent", player_id: loser.id, status: "left")
+    duel
+  end
+
+  def another_war(starts_at)
+    Game::SquadWarRound.create!(starts_at:)
+    Game::SquadWar.create!(starts_at:, ends_at: starts_at + Game::SquadWar::DURATION)
+  end
+end

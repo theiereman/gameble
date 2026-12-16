@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_16_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_16_130003) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -188,7 +188,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_120000) do
     t.index ["reporter_id", "reported_id"], name: "index_accounts_reports_on_reporter_and_reported_profile", unique: true, where: "((subject_kind)::text = 'profile'::text)"
     t.index ["reporter_id", "subject_kind", "subject_token"], name: "index_accounts_reports_on_reporter_and_subject", unique: true, where: "(subject_token IS NOT NULL)"
     t.check_constraint "reason::text = 'inappropriate_name'::text OR reason::text = 'cheating'::text OR reason::text = 'harassment'::text OR reason::text = 'other'::text", name: "accounts_reports_reason_check"
-    t.check_constraint "subject_kind::text = ANY (ARRAY['profile'::character varying, 'squad_name'::character varying, 'trade_message'::character varying]::text[])", name: "accounts_reports_subject_kind_check"
+    t.check_constraint "subject_kind::text = ANY (ARRAY['profile'::character varying::text, 'squad_name'::character varying::text, 'trade_message'::character varying::text])", name: "accounts_reports_subject_kind_check"
   end
 
   create_table "accounts_spent_sign_in_tickets", force: :cascade do |t|
@@ -773,7 +773,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_120000) do
     t.integer "turn_days", limit: 2
     t.integer "challenger_cards_out", limit: 2, default: 0, null: false
     t.integer "opponent_cards_out", limit: 2, default: 0, null: false
+    t.bigint "squad_war_id"
     t.index ["move_deadline_at"], name: "index_game_duels_on_open_move_deadline_at", where: "(((state)::text = 'challenged'::text) OR ((state)::text = 'accepted'::text) OR ((state)::text = 'active'::text))"
+    t.index ["squad_war_id"], name: "index_game_duels_on_squad_war_id", where: "(squad_war_id IS NOT NULL)"
     t.index ["token"], name: "index_game_duels_on_token", unique: true
     t.index ["trade_id"], name: "index_game_duels_on_trade_id", where: "(trade_id IS NOT NULL)"
     t.check_constraint "(state::text = 'challenged'::text OR state::text = 'accepted'::text OR state::text = 'active'::text) = (ended_at IS NULL)", name: "game_duels_ended_check"
@@ -1086,6 +1088,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_120000) do
     t.bigint "order_id"
     t.index ["listing_id", "player_id", "kind"], name: "index_game_market_ledger_entries_one_settlement", unique: true, where: "(((kind)::text = 'stamp'::text) OR ((kind)::text = 'purchase'::text) OR ((kind)::text = 'sale'::text) OR ((kind)::text = 'commission'::text))"
     t.index ["order_id", "player_id", "kind"], name: "index_game_market_ledger_entries_one_order_entry", unique: true, where: "(order_id IS NOT NULL)"
+    t.index ["player_id", "created_at"], name: "index_game_market_ledger_entries_fees", where: "((kind)::text = ANY ((ARRAY['stamp'::character varying, 'commission'::character varying])::text[]))"
     t.index ["player_id"], name: "index_game_market_ledger_entries_on_player_id"
     t.index ["settings_id"], name: "index_game_market_ledger_entries_on_settings_id"
     t.check_constraint "kind::text ~ '^(mint|stamp|hold|release|purchase|sale|commission|forfeit|archive_purchase|slot_purchase)$'::text", name: "game_market_ledger_entries_kind_check"
@@ -1301,6 +1304,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_120000) do
     t.index ["player_id", "available_at", "id"], name: "index_game_packs_unopened", where: "(opened_at IS NULL)"
     t.index ["player_id", "duel_day"], name: "index_game_packs_one_duel_pack_per_day", unique: true, where: "(duel_day IS NOT NULL)"
     t.index ["player_id", "idempotency_key"], name: "index_game_packs_on_player_id_and_idempotency_key", unique: true, where: "(idempotency_key IS NOT NULL)"
+    t.index ["player_id", "opened_at"], name: "index_game_packs_regular_opened", where: "(((kind)::text = 'regular'::text) AND (opened_at IS NOT NULL))"
     t.index ["player_id", "season_id", "opened_at"], name: "index_game_packs_opened", order: { opened_at: :desc }, where: "(opened_at IS NOT NULL)"
     t.index ["player_id"], name: "index_game_packs_on_player_id"
     t.index ["season_id"], name: "index_game_packs_on_season_id"
