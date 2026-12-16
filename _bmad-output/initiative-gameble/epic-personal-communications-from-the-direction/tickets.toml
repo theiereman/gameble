@@ -1,0 +1,70 @@
+# tickets.toml — the epic's agreed children, in build order. tickets.py reads it.
+
+[[entry]]
+id = 1
+type = "story"
+title = "A player's week facts are read in one place"
+description = "A query returns capsules this week and last week, the Chattomètre index and rank among the ranked, the daily-bonus streak and a broken streak, days since last seen, account age and the latest very rare card, respecting profile privacy."
+verify = "Query tests on fixtures give each fact, and a private or banned player yields none."
+covers = ["R1"]
+after = []
+hitl = false
+risk = "medium"
+
+[[entry]]
+id = 2
+type = "story"
+title = "A situation is deduced from the facts"
+description = "Fixed rules map the facts to one of fourteen situations, with the thresholds the forge settled, and give none when no rule matches."
+verify = "A table test gives, for each situation, a fact set that yields it and one just outside that does not."
+covers = ["R2"]
+after = [1]
+hitl = false
+risk = "medium"
+
+[[entry]]
+id = 3
+type = "story"
+title = "The template library is stored by situation and register"
+description = "Loads the validated French templates by situation and register under stable identifiers into the locale files, with slot checks (no digit, only known slots, at most two slots, length), and fills the slots with pre-formatted figures."
+verify = "A test rejects a template with a digit, an unknown slot, more than two slots or over 28 words, and fills each slot with its unit and agreement."
+covers = ["R3"]
+after = [2]
+hitl = false
+risk = "medium"
+unknown = "How the locale files are split to stay under the file size limit with several hundred templates."
+
+[[entry]]
+id = 4
+type = "story"
+title = "A template is chosen that the player has not seen for 7 days"
+description = "A per-player history of shown mechanisms, written through an operation, makes the choice skip any mechanism seen within 7 days and falls back to a plain line when none is left."
+verify = "A test shows the same player never receives the same mechanism twice inside 7 days, and that two players can see the same one."
+covers = ["R4"]
+after = [3]
+hitl = false
+risk = "medium"
+
+[[entry]]
+id = 5
+type = "story"
+title = "The hub area gives the personal message one window of the day"
+description = "The area keeps the Direction's communications in most windows and gives the personal message one or two, chosen by the UTC time on the server; the personal message quotes the real rank and a staff exceptional communication keeps its own windows."
+verify = "A test over one UTC day shows the personal message in its window and the Direction's communications in the others, an active exceptional communication still takes its windows, and no model call happens on load."
+covers = ["R5", "R6"]
+after = [4, "62.1", "62.3"]
+hitl = false
+risk = "high"
+plan_checkpoint = true
+
+[[entry]]
+id = 6
+type = "story"
+title = "The English library is written natively and the FAMILLE register is completed"
+description = "The author supplies the English versions written natively, not translated, and a second generation fills the thinner FAMILLE register with new images, each template reviewed before it ships."
+verify = "Every template of every situation exists in both languages and carries the author's keep mark."
+covers = ["R3"]
+after = [3]
+hitl = true
+risk = "low"
+notes = ["The author reviews the shortlist; the word famille is not used in the texts."]

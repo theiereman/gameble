@@ -474,3 +474,23 @@ slug = "epic-daily-pixel"
 title = "Daily Pixel"
 covers = ["CAP-60", "CAP-4", "CAP-16", "CAP-14"]
 after = [{ epic = 55, needs = "the war pack kind (55.11), whose kind lists the pixel kind extends" }]
+
+[[epic]]
+id = 62
+slug = "epic-the-direction-speaks-on-the-hub"
+title = "The Direction speaks on the hub"
+covers = []
+
+[[epic]]
+id = 63
+slug = "epic-the-direction-announces-game-events"
+title = "The Direction announces game events"
+covers = []
+after = [{ epic = 62, needs = "the exceptional communication slot and its priority (62.3)" }]
+
+[[epic]]
+id = 64
+slug = "epic-personal-communications-from-the-direction"
+title = "Personal communications from the Direction"
+covers = []
+after = [{ epic = 62, needs = "the hub communication area (62.1) and the exceptional priority (62.3)" }]
