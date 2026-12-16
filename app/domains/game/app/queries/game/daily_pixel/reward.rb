@@ -3,7 +3,7 @@ module Game
     module Reward
       Line = Data.define(:rarity, :weight)
 
-      def self.gauge(date:, misses:, now: Time.current) = Clock.gauge(now, date, misses)
+      def self.gauge_percent(date:, misses:, now: Time.current) = Clock.gauge(now, date, misses) / (Clock::FULL_GAUGE / 100)
 
       def self.call(date:, misses:, now: Time.current)
         odds = PixelOdds.at(Clock.gauge(now, date, misses))

@@ -25,7 +25,7 @@ module DailyPixelsHelper
   GAUGE_SEGMENTS = 20
 
   def daily_pixel_gauge_percent(frame, game, now)
-    Game::DailyPixel::Reward.gauge(date: frame.date, misses: daily_pixel_misses(game), now:) / (Game::DailyPixel::Clock::FULL_GAUGE / 100)
+    Game::DailyPixel::Reward.gauge_percent(date: frame.date, misses: daily_pixel_misses(game), now:)
   end
 
   def daily_pixel_gauge_segments(percent) = Array.new(GAUGE_SEGMENTS) { |index| index < (percent * GAUGE_SEGMENTS / 100.0).ceil }
