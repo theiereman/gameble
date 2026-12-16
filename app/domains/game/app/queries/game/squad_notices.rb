@@ -17,19 +17,22 @@ module Game
       case notice.kind
       when "invitation"
         invitation = invitations[notice.subject_token] or return
-        build(notice, invitation.squad, token: invitation.token, inviter: inviters[invitation.inviter_id])
+        build(notice, invitation.squad, token: invitation.token, player:, inviter: inviters[invitation.inviter_id])
       when "removed"
         squad = squads[notice.subject_token]
-        build(notice, squad, token: squad.token) if squad && notice.created_at >= now - BellItems::FINISHED_FOR
+        build(notice, squad, token: squad.token, player:) if squad && notice.created_at >= now - BellItems::FINISHED_FOR
       when "name_hidden"
         squad = squads[notice.subject_token]
-        build(notice, squad, token: squad.token) if squad && squad.leader_id == player.id && squad.name_review.in?(%w[flagged confirmed]) && !squad.dissolved?
+        build(notice, squad, token: squad.token, player:, kind: name_line_kind(squad)) if squad && squad.leader_id == player.id && Squads::DisplayName.hidden?(squad) && !squad.dissolved?
       end
     end
     private_class_method :line
 
-    def self.build(notice, squad, token:, inviter: nil)
-      BellItems::SquadLine.new(kind: notice.kind.to_sym, token:, squad_token: squad.token, squad_name: Squads::DisplayName.call(squad), inviter:, noticed_at: notice.created_at)
+    def self.name_line_kind(squad) = squad.name_review == "confirmed" ? :name_refused : :name_hidden
+    private_class_method :name_line_kind
+
+    def self.build(notice, squad, token:, player:, inviter: nil, kind: notice.kind.to_sym)
+      BellItems::SquadLine.new(kind:, token:, squad_token: squad.token, squad_name: Squads::DisplayName.for(squad, player), inviter:, noticed_at: notice.created_at)
     end
     private_class_method :build
   end

@@ -50,7 +50,7 @@ class Game::SquadQueriesTest < ActiveSupport::TestCase
   end
 
   test "the name shown is the squad's name" do
-    assert_equal "Cercle Secret", Game::Squads::DisplayName.call(@world.private_squad)
+    assert_equal "Cercle Secret", Game::Squads::DisplayName.for(@world.private_squad, nil)
   end
 
   test "the name rules refuse a short and a long name" do

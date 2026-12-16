@@ -45,4 +45,11 @@ module ClaudeWriterStubs
     fake = FakeClaude.new(answer.is_a?(Hash) ? answer.to_json : answer, **options)
     stub_singleton(Accounts::ClaudeWriter, :client, -> { fake }) { yield fake }
   end
+
+  # Runs the block with Claude's verdict on a squad name replaced by `answer`, the text it replies or an exception to raise.
+  def with_name_screening(answer, **options)
+    with_anthropic_key
+    fake = FakeClaude.new(answer, **options)
+    stub_singleton(Accounts::NameScreener, :client, -> { fake }) { yield fake }
+  end
 end

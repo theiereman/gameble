@@ -64,7 +64,7 @@ class GrandInventoriesController < ApplicationController
     def load_pioneers
       @pioneers = Game::PioneerBoard.board(helpers.grand_inventory_pioneer_period(@inventory), viewer: nil)
       players = @pioneers.rows.map(&:player)
-      @pioneer_crests = Game::Squads::CrestsOf.for(players)
+      @pioneer_crests = Game::Squads::CrestsOf.for(players, viewer: current_player)
       @pioneer_titles = Game::WornTitle.held_titles(players)
       load_supporters(*players)
     end

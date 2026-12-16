@@ -5,6 +5,7 @@ module Game
 
       def perform
         ExpireInvitations.new.call
+        SweepNameReviews.new.call
         reconcile_members
       end
 

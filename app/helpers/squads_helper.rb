@@ -1,5 +1,5 @@
 module SquadsHelper
-  def squad_name(squad) = Game::Squads::DisplayName.call(squad)
+  def squad_name(squad) = Game::Squads::DisplayName.for(squad, current_player)
 
   def squad_wins(squad) = t("squads.wins", count: Game::Squads::WarWins.of(squad))
 
@@ -13,5 +13,5 @@ module SquadsHelper
     tag.span(safe_join([ render(CrestComponent.new(squad: crest, size:)), name_tag ]), class: "player-name-crested")
   end
 
-  def squad_crest_of(player) = Game::Squads::CrestsOf.for([ player ])[player.id]
+  def squad_crest_of(player) = Game::Squads::CrestsOf.for([ player ], viewer: current_player)[player.id]
 end

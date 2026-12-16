@@ -37,7 +37,7 @@ class Game::Squads::CreateSquadTest < ActiveSupport::TestCase
   test "founding is published once, with the squad token and the founder" do
     squad = create.value!
 
-    assert_equal [ { squad_token: squad.token, player_ids: [ @player.id ] } ], game_events(@player, Game::SquadCreated).map(&:data)
+    assert_equal [ { squad_token: squad.token, name_key: squad.name_key, player_ids: [ @player.id ] } ], game_events(@player, Game::SquadCreated).map(&:data)
   end
 
   test "a player already in a squad cannot found another" do

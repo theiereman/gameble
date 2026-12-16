@@ -14,7 +14,7 @@ class SquadsController < ApplicationController
     result = Game::Squads::CreateSquad.new.call(player: current_player, name: params[:name].to_s, visibility: params[:visibility].to_s)
     if result.success?
       flash[:toast_title] = t("squads.create.title")
-      flash[:notice] = t("squads.create.text", name: Game::Squads::DisplayName.call(result.value!))
+      flash[:notice] = t("squads.create.text", name: Game::Squads::DisplayName.for(result.value!, current_player))
       redirect_to squad_path(token: result.value!.token), status: :see_other
     else
       refuse_founding(result.failure)

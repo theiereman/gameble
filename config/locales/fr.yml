@@ -187,6 +187,7 @@ fr:
       squad_invitation: "%{name} vous invite dans l'escouade %{squad}."
       squad_removed: "Vous ne faites plus partie de l'escouade %{squad}."
       squad_name_hidden: "Le nom de votre escouade est masqué en attendant une vérification."
+      squad_name_refused: "Le nom de votre escouade a été refusé : choisissez-en un autre."
       reaction_named:
         zero: "%{name} a réagi à votre publication."
         one: "%{name} et %{count} autre ont réagi à votre publication."
@@ -4691,6 +4692,7 @@ fr:
       create: "Créer"
       title: "Créer une escouade"
       visibility: "Visibilité"
+    hidden_name: "Cellule opérationnelle n° %{serial}"
     join:
       button: "Rejoindre"
       just_full: "Cette escouade vient d'être complétée."
@@ -6203,6 +6205,7 @@ fr:
   errors:
     accounts:
       changes_unavailable: "GitHub n'a donné aucun changement pour cette version."
+      screening_unavailable: "Claude n'a pas pu vérifier le nom. Réessayez dans un instant."
       writing_unavailable: "Claude n'a pas pu répondre. Réessayez dans un instant."
       invalid_time: "Cette heure n'a pas pu être lue."
       invalid_feedback: "Écrivez votre feedback en 1000 caractères au plus."
@@ -6437,6 +6440,10 @@ fr:
       invalid_squad_name: "Le nom d'une escouade compte de 3 à 24 caractères, sans caractère caché."
       invalid_squad_visibility: "Une escouade est publique ou privée."
       squad_name_taken: "Une autre escouade porte déjà ce nom."
+      squad_rename_limit: "Une escouade peut être renommée 3 fois par jour."
+      name_changed: "L'escouade a été renommée depuis votre consultation."
+      name_not_reviewable: "Ce nom n'attend aucune décision."
+      staff_required: "Seule la modération peut faire cela."
       removed_from_squad: "Vous avez été retiré de cette escouade : seule une nouvelle invitation vous y ramène."
       invitee_in_squad: "Ce joueur fait déjà partie d'une escouade."
       too_many_invitations: "Cette escouade a déjà 10 invitations en attente."

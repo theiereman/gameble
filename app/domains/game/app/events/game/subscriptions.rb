@@ -31,6 +31,10 @@ module Game
       decks: { Handlers::GameDecks => Handlers::GameDecks::EVENTS.keys },
       card_backs: { Handlers::CardBacks => Handlers::CardBacks::EVENTS.keys },
       activity: { Handlers::PlayerActivity => Handlers::PlayerActivity::EVENTS.keys },
+      squads: {
+        Handlers::SquadNameCheck => Handlers::SquadNameCheck::EVENTS,
+        Handlers::SquadNameNotices => Handlers::SquadNameNotices::EVENTS
+      },
       metrics: { Handlers::Metrics => Handlers::Metrics::EVENTS }
     }.freeze
     private_constant :SECTIONS

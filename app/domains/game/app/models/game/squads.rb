@@ -5,6 +5,10 @@ module Game
     INVITATION_LIFETIME = 7.days
     MAX_PENDING_INVITATIONS = 10
     NAME_LENGTH = 3..24
+    RENAMES_PER_DAY = 3
+    NAME_REVIEW_TIMEOUT = 15.minutes
+    NAME_RETRIES_PER_RUN = 20
+    HIDDEN_NAME_REVIEWS = %w[flagged confirmed].freeze
     VISIBILITIES = %w[public private].freeze
   end
 end

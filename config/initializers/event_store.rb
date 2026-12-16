@@ -54,6 +54,8 @@ Rails.configuration.to_prepare do
   event_store.subscribe(LiveStream, to: LiveStream::EVENTS)
   event_store.subscribe(ReactionStream, to: ReactionStream::EVENTS)
   Game::Subscriptions.subscribe(event_store, :activity)
+  # A squad name is screened once the commit that set it lands, and its leader hears when it is hidden or refused.
+  Game::Subscriptions.subscribe(event_store, :squads)
   # A player's first reaction to an entry is recorded once, and only then do the entry's owners hear of it.
   Game::Subscriptions.subscribe_reaction_notices(event_store) { PlayerStream.reacted(it) }
 

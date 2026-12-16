@@ -2536,6 +2536,7 @@ en:
   errors:
     accounts:
       changes_unavailable: "GitHub gave no changes for that release."
+      screening_unavailable: "Claude could not check the name. Try again in a moment."
       writing_unavailable: "Claude could not answer. Try again in a moment."
       invalid_time: "That time could not be read."
       invalid_feedback: "Write your feedback in 1000 characters at most."
@@ -2693,6 +2694,10 @@ en:
       invalid_squad_name: A squad name holds 3 to 24 characters, with no hidden ones.
       invalid_squad_visibility: A squad is either public or private.
       squad_name_taken: Another squad already has that name.
+      squad_rename_limit: A squad can be renamed 3 times a day.
+      name_changed: The squad was renamed since you looked at it.
+      name_not_reviewable: This name is not waiting for a decision.
+      staff_required: Only the moderation team can do that.
       removed_from_squad: "You were removed from this squad. Only a new invitation brings you back."
       invitee_in_squad: That player already belongs to a squad.
       too_many_invitations: This squad already has 10 invitations waiting.
@@ -6160,6 +6165,7 @@ en:
       squad_invitation: "%{name} invites you to join %{squad}."
       squad_removed: "You are no longer in %{squad}."
       squad_name_hidden: "Your squad's name is hidden pending review."
+      squad_name_refused: "Your squad's name was refused: choose another."
       label:
         zero: What is new, all seen
         one: What is new, %{count} unseen
@@ -6336,6 +6342,7 @@ en:
       create: Create
       title: Found a squad
       visibility: Visibility
+    hidden_name: Operational cell no. %{serial}
     join:
       button: Join
       just_full: This squad has just filled up.
