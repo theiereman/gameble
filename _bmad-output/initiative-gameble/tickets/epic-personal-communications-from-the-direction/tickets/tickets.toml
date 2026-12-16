@@ -68,3 +68,14 @@ after = [3]
 hitl = true
 risk = "low"
 notes = ["The author reviews the shortlist; the word famille is not used in the texts."]
+
+[[entry]]
+id = 7
+type = "story"
+title = "Streak situations fire for more players"
+description = "A broken streak fires when a run of at least 7 days ended 2 to 4 days ago instead of exactly 2, and a long streak fires from 14 days instead of 30."
+verify = "Tests cover the day before and after each new bound for both situations, and the precedence order is unchanged."
+covers = []
+after = [2]
+hitl = false
+risk = "low"
