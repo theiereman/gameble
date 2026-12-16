@@ -159,8 +159,8 @@ class FriendsControllerTest < ActionDispatch::IntegrationTest
   end
 
   def seat_in_squad(*players)
-    squad = Game::Squad.create!(name: "Duo", name_key: "duo", leader_id: players.first.id, **Game::Squads::Crest.columns)
-    players.each { Game::SquadMember.create!(squad:, player_id: it.id, joined_at: Time.current) }
+    squad = Game::Squads::CreateSquad.new.call(player: players.first, name: "Duo").value!
+    players.drop(1).each { Game::Squads::JoinSquad.new.call(player: it, squad_token: squad.token).value! }
     squad
   end
 
