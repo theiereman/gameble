@@ -72,6 +72,22 @@ class DailyPixelsControllerTest < ActionDispatch::IntegrationTest
     assert_select "turbo-frame#daily-pixel-board img", 0
   end
 
+  test "the capsule gauge shows what is left of its value, and a wrong answer takes a quarter of the full value off" do
+    sign_in(@player)
+
+    page(:en)
+
+    assert_select ".daily-pixel__gauge[aria-label=?]", "Capsule value, 78%"
+    assert_select ".daily-pixel__gauge-segment--filled", 16
+    assert_select ".daily-pixel__gauge-segment", 20
+
+    answer!(wrong_slugs.first)
+    page(:fr)
+
+    assert_select ".daily-pixel__gauge[aria-label=?]", "Valeur de la capsule, 53 %"
+    assert_select ".daily-pixel__gauge-segment--filled", 11
+  end
+
   test "the page changes its image at the next step boundary" do
     sign_in(@player)
 

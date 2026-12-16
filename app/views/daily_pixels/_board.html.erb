@@ -19,6 +19,15 @@
         data-daily-pixel-target="help" data-action="daily-pixel#toggleHelp">i</button>
     </div>
     <p class="daily-pixel__note" hidden aria-hidden="true" data-daily-pixel-target="note"><%= t("daily_pixels.show.reward_help") %></p>
+    <% gauge = daily_pixel_gauge_percent(frame, game, now) %>
+    <div class="daily-pixel__gauge" role="img" aria-label="<%= t("daily_pixels.show.gauge_label", percent: gauge) %>">
+      <p class="daily-pixel__gauge-head"><span class="daily-pixel__gauge-title"><%= t("daily_pixels.show.gauge_title") %></span><span><%= gauge %>&nbsp;%</span></p>
+      <div class="daily-pixel__gauge-bar" aria-hidden="true">
+        <% daily_pixel_gauge_segments(gauge).each do |filled| %>
+          <span class="<%= class_names("daily-pixel__gauge-segment", "daily-pixel__gauge-segment--filled": filled) %>"></span>
+        <% end %>
+      </div>
+    </div>
     <dl class="daily-pixel__odds">
       <% daily_pixel_odds(frame, game, now).each do |line| %>
         <div class="daily-pixel__odd" data-rarity="<%= line.rarity %>">

@@ -22,6 +22,14 @@ module DailyPixelsHelper
 
   def daily_pixel_odds(frame, game, now) = Game::DailyPixel::Reward.call(date: frame.date, misses: daily_pixel_misses(game), now:)
 
+  GAUGE_SEGMENTS = 20
+
+  def daily_pixel_gauge_percent(frame, game, now)
+    Game::DailyPixel::Reward.gauge(date: frame.date, misses: daily_pixel_misses(game), now:) / (Game::DailyPixel::Clock::FULL_GAUGE / 100)
+  end
+
+  def daily_pixel_gauge_segments(percent) = Array.new(GAUGE_SEGMENTS) { |index| index < (percent * GAUGE_SEGMENTS / 100.0).ceil }
+
   def daily_pixel_legendary_weight(frame, game, now) = daily_pixel_odds(frame, game, now).find { it.rarity.to_s == "legendary" }.weight
 
   def daily_pixel_share(weight)

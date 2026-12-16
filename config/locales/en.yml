@@ -1974,7 +1974,9 @@ en:
       result_found: Found!
       victory: Victory!
       result_line: "%{result} · %{score}"
-      reward_help: These odds hold until 7:00, fall until 21:00, and fall again with each wrong answer.
+      gauge_label: Capsule value, %{percent}%
+      gauge_title: Capsule value
+      reward_help: The capsule is worth its full value until 7:00, loses value until 21:00, and loses another quarter with each wrong answer. The bar shows what is left, and the odds below follow it.
       reward_title: Current reward
       score_failed: ✕/%{total}
       score_found: "%{attempts}/%{total} · %{time}"

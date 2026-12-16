@@ -177,7 +177,7 @@ class DailyPixelAnswersControllerTest < ActionDispatch::IntegrationTest
     assert_equal %w[legendary epic rare uncommon common], css_select(".daily-pixel__odd").map { it["data-rarity"] }
     assert_select ".daily-pixel__odd[data-rarity=legendary] .daily-pixel__figure[data-daily-pixel-figure-text-value=?]", format("%.2f", legendary_weight(2) / 100.0).rjust(5, "0")
     assert_select ".daily-pixel__odd[data-rarity=legendary] .daily-pixel__rarity", "Legendary"
-    assert_select "button.help-button[data-tip=?]", "These odds hold until 7:00, fall until 21:00, and fall again with each wrong answer."
+    assert_select "button.help-button[data-tip=?]", "The capsule is worth its full value until 7:00, loses value until 21:00, and loses another quarter with each wrong answer. The bar shows what is left, and the odds below follow it."
     assert_select "[data-controller=daily-pixel-snapshot][data-daily-pixel-snapshot-misses-value=?]", "2"
   end
 
