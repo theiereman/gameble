@@ -1320,7 +1320,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_150002) do
     t.index ["token"], name: "index_game_messages_on_token", unique: true
     t.check_constraint "(hidden_at IS NULL) = (hidden_by IS NULL)", name: "game_messages_hidden_check"
     t.check_constraint "char_length(body) >= 1 AND char_length(body) <= 1000", name: "game_messages_body_check"
-    t.check_constraint "hidden_by IS NULL OR (hidden_by::text = ANY (ARRAY['ban'::character varying, 'staff'::character varying]::text[]))", name: "game_messages_hidden_by_check"
+    t.check_constraint "hidden_by IS NULL OR (hidden_by::text = ANY (ARRAY['ban'::character varying::text, 'staff'::character varying::text]))", name: "game_messages_hidden_by_check"
   end
 
   create_table "game_packs", force: :cascade do |t|
