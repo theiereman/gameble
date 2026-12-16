@@ -144,8 +144,9 @@ class HubDailyPixelPanelTest < ActionDispatch::IntegrationTest
 
     assert_select panel_selector do
       assert_select ".daily-pixel__square--miss", 5
-      assert_select ".daily-pixel-panel__state", "✕/5"
-      assert_select ".daily-pixel-panel__capsule", 0
+      assert_select ".daily-pixel-panel__state", "Capsule ready"
+      assert_select ".daily-pixel-panel__capsule .daily-pixel-panel__capsule-name", "Consolation capsule"
+      assert_select ".daily-pixel-panel__capsule form[action=?]", daily_pixel_capsule_path(locale: :en)
       assert_select ".daily-pixel-panel__next-label", "Next puzzle"
       assert_select ".daily-pixel-panel__next-time", "in 15:00"
       assert_select "img", 0

@@ -49,6 +49,12 @@ module Game
         Catalog::CardSeasonFacts.call.where(id: card_season_ids).pluck(:id, :card_id).to_h
       end
 
+      def capsule_odds(found, ended, puzzle, play, now)
+        return PixelOdds.at(Clock.gauge(now, puzzle.puzzle_date, play.card_season_ids.size)) if found
+
+        PixelOdds.at(0) if ended
+      end
+
       def untried(play, cards, answer_id)
         play.card_season_ids.any? { cards[it] == cards[answer_id] } ? Failure(:repeat) : Success()
       end
@@ -58,7 +64,7 @@ module Game
         found = cards[answer_id] == cards[puzzle.card_season_id]
         ended = found || attempts.size >= PixelPlay::ATTEMPTS
         play.update!(card_season_ids: attempts, found_at: (now if found), finished_at: (now if ended),
-          capsule_odds: (PixelOdds.at(Clock.gauge(now, puzzle.puzzle_date, play.card_season_ids.size)) if found))
+          capsule_odds: capsule_odds(found, ended, puzzle, play, now))
         step publish(DailyPixelAnswered.new(data: { player_id: play.player_id, puzzle_id: puzzle.id, attempts: attempts.size, found:,
           odds: play.odds&.transform_keys(&:to_s) }), stream_name: stream_name(play.player_id))
         play

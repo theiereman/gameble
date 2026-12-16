@@ -14,7 +14,9 @@ module DailyPixelsHelper
 
   def daily_pixel_unveil_sizes = DailyPixelCover::GRIDS
 
-  def daily_pixel_coming_line = t(Game::DailyPixel::Launch.pending? ? "daily_pixels.show.launch" : "daily_pixels.show.coming")
+  def daily_pixel_coming_line = Game::DailyPixel::Launch.pending? ? t("daily_pixels.show.launch") : t("daily_pixels.show.coming")
+
+  def daily_pixel_capsule_label(game) = game.failed? ? t("daily_pixels.hub.capsule_consolation") : t("daily_pixels.hub.capsule_won")
 
   def daily_pixel_misses(game) = game.attempts.count { !it.hit }
 

@@ -22,12 +22,12 @@
           <%= render "daily_pixels/squares", game:, pad: true %>
           <% if game.capsule_collected? %>
             <p class="daily-pixel-panel__capsule">
-              <span class="daily-pixel-panel__capsule-name"><%= t("daily_pixels.hub.capsule_won") %></span>
+              <span class="daily-pixel-panel__capsule-name"><%= daily_pixel_capsule_label(game) %></span>
               <span class="daily-pixel-panel__note"><%= t("daily_pixels.hub.capsule_where") %></span>
             </p>
           <% elsif game.capsule_won? %>
             <div class="daily-pixel-panel__capsule">
-              <span class="daily-pixel-panel__capsule-name"><%= t("daily_pixels.hub.capsule_won") %></span>
+              <span class="daily-pixel-panel__capsule-name"><%= daily_pixel_capsule_label(game) %></span>
               <%= render ButtonComponent.new(variant: :primary, size: :small, href: daily_pixel_capsule_path, method: :post, turbo_frame: "_top", class: "daily-pixel-panel__collect") do %><%= t("daily_pixels.show.capsule_collect") %><% end %>
             </div>
           <% end %>

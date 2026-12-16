@@ -252,15 +252,17 @@ class Game::DailyPixelAnswerTest < ActiveSupport::TestCase
     assert_equal odds_at(0), plays.sole.odds
   end
 
-  test "five misses grant nothing" do
+  test "five misses leave a consolation capsule at the regular odds, to collect like the won one" do
     wrong_slugs.first(5).each { assert answer(it).success? }
 
     assert_equal 0, capsules.count
     assert_nil plays.sole.capsule_pack_id
-    assert_nil plays.sole.capsule_odds
+    assert_equal odds_at(0), plays.sole.odds
+    assert_equal Game::DrawOdds::REGULAR, plays.sole.odds
     assert_equal :failed, game.state
-    assert_not game.capsule_won?
-    assert_equal :nothing_to_collect, collect.failure
+    assert game.capsule_won?
+    assert collect.success?
+    assert_equal 1, capsules.count
   end
 
   test "a replay after the find grants nothing more" do

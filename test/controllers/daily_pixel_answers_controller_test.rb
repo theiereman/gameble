@@ -151,7 +151,7 @@ class DailyPixelAnswersControllerTest < ActionDispatch::IntegrationTest
     assert_select ".daily-pixel__result", /\AFound! · 2\/5/
   end
 
-  test "a failed game shows the result, the game and no capsule" do
+  test "a failed game shows the result, the game and a consolation capsule to collect" do
     slugs = %w[tin-soldier green-hills blue-depths extra-game portal golden-crown].reject { it == @card.id }.first(5)
     travel_to(NOW) { slugs.each { pick(it) } }
     page
@@ -159,8 +159,8 @@ class DailyPixelAnswersControllerTest < ActionDispatch::IntegrationTest
     assert_select ".daily-pixel__result", "Missed · ✕/5"
     assert_select ".daily-pixel__count", "Missed · ✕/5"
     assert_select ".daily-pixel__title", @card.title
-    assert_select ".daily-pixel__capsule", 0
-    assert_select ".daily-pixel__no-capsule", "Five wrong answers: no capsule today."
+    assert_select "#daily-pixel-capsule .daily-pixel__capsule-odds", /Consolation capsule, at the usual odds/
+    assert_select "#daily-pixel-capsule form[action=?]", daily_pixel_capsule_path(locale: :en)
   end
 
   test "the page holds the head, the clock lines and the five odds at the gauge now, three lines free after two misses" do
@@ -244,7 +244,7 @@ class DailyPixelAnswersControllerTest < ActionDispatch::IntegrationTest
 
     assert_select "li.daily-pixel__attempt", 0
     assert_select ".daily-pixel__result", "Raté · ✕/5"
-    assert_select ".daily-pixel__no-capsule", "Cinq erreurs : pas de capsule aujourd'hui."
+    assert_select "#daily-pixel-capsule .daily-pixel__capsule-odds", /Capsule de consolation, aux chances habituelles/
     assert_select "img.daily-pixel__cover[src=?]", @card.image_url
     assert_select "input#daily-pixel-field", 0
   end
