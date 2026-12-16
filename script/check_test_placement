@@ -1,0 +1,36 @@
+#!/usr/bin/env ruby
+# Usage: script/check_test_placement
+# Fails on a test that sits where no test run would pick it up, or in the wrong layer.
+
+PUBLIC_ROOTS = "{test,app/domains/*/test}".freeze
+WEB_TEST_CASES = /<\s*(ActionDispatch::(IntegrationTest|SystemTestCase)|ApplicationSystemTestCase|ActionController::TestCase|ActionView::TestCase|ViewComponent::TestCase)\b/
+SYSTEM_TEST_CASES = /<\s*(ActionDispatch::SystemTestCase|ApplicationSystemTestCase)\b/
+IGNORED = %r{\A(node_modules|tmp|vendor|\.claude|tools)/}
+
+def ruby_tests = Dir["**/*_test.rb"].reject { |path| path.match?(IGNORED) }
+def vitest_includes = File.read("vitest.config.ts").scan(/include:\s*\[([^\]]*)\]/).flatten.flat_map { |list| list.scan(/'([^']+\.test\.ts)'/).flatten }
+def vitest_files = Dir["**/*.test.ts"].reject { |path| path.match?(IGNORED) }
+
+problems = []
+
+ruby_tests.each do |path|
+  next problems << "#{path}: bin/rails test never runs it; move it under test/ or app/domains/<domain>/test/" unless File.fnmatch?("#{PUBLIC_ROOTS}/**/*", path, File::FNM_PATHNAME | File::FNM_EXTGLOB)
+
+  source = File.read(path)
+  in_domain = path.start_with?("app/domains/")
+  in_system = path.start_with?("test/system/")
+  problems << "#{path}: a domain's tests stay off the web layer; put it in test/domains/<domain>/ or test/" if in_domain && source.match?(WEB_TEST_CASES)
+  problems << "#{path}: a browser test belongs in test/system/, where the regular run skips it" if source.match?(SYSTEM_TEST_CASES) && !in_system
+end
+
+vitest_files.each do |path|
+  matched = vitest_includes.any? { |pattern| File.fnmatch?(pattern, path, File::FNM_PATHNAME | File::FNM_EXTGLOB) }
+  problems << "#{path}: no vitest project includes it (see vitest.config.ts); put it under app/frontend/lib, controllers or test" unless matched
+end
+
+Dir["test/domains/*"].select { |path| File.directory?(path) }.each do |path|
+  domain = File.basename(path)
+  problems << "#{path}: not a domain under app/domains" unless Dir.exist?("app/domains/#{domain}")
+end
+
+abort problems.join("\n") unless problems.empty?

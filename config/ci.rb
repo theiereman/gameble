@@ -15,6 +15,7 @@ CI.run do
   step "Lint: TypeScript", "npm run lint:js"
   step "Readability: no planning ids in the code", "script/check_planning_references"
   step "Readability: file sizes", "script/check_file_sizes"
+  step "Tests: placed where a run picks them up", "script/check_test_placement"
   step "Boundaries: raw SQL into another domain's tables", "script/check_cross_domain_sql"
   step "Boundaries: operations call operations through step", "script/check_operation_steps"
   step "Boundaries: the package todos only shrink", "script/check_package_todo"
