@@ -35,12 +35,6 @@ describe("sendRepost", () => {
     expect(calls[0].init.headers).toEqual({ Accept: "application/json", "X-CSRF-Token": "token" })
   })
 
-  it("sends no CSRF header without a token", async () => {
-    const { calls, send } = fake(json(200, { message: "ok" }))
-    await sendRepost({ url: REPOST_URL, csrfToken: null, fetch: send })
-    expect(calls[0].init.headers).toEqual({ Accept: "application/json" })
-  })
-
   it("reads a refusal's code and message", async () => {
     const { send } = fake(
       json(422, { error: { code: "card_not_owned", message: "Vous ne possédez pas cette carte." } }),

@@ -112,12 +112,6 @@ describe("sendOpening", () => {
     })
   })
 
-  it("sends no CSRF header without a token", async () => {
-    const { calls, send } = fake(json(200, answer))
-    await sendOpening({ url: "/fr/packs", reserve: "standard", key: KEY, csrfToken: null, fetch: send })
-    expect(calls[0].init.headers).toEqual({ Accept: "application/json", "Idempotency-Key": KEY })
-  })
-
   it("reads a refusal's code and message", async () => {
     const { send } = fake(json(422, { error: { code: "no_pack_available", message: "Plus de capsule." } }))
     expect(

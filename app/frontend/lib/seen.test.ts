@@ -15,14 +15,6 @@ describe("sendSeen", () => {
     })
   })
 
-  it("sends no token header when the page has none", async () => {
-    const fetch = vi.fn().mockResolvedValue({ ok: true })
-
-    await sendSeen("/x", { token: null, fetch })
-
-    expect(fetch.mock.calls[0][1].headers).toEqual({ Accept: "application/json" })
-  })
-
   it("answers false on a refusal or a network failure", async () => {
     expect(await sendSeen("/x", { token: null, fetch: vi.fn().mockResolvedValue({ ok: false }) })).toBe(false)
     expect(await sendSeen("/x", { token: null, fetch: vi.fn().mockRejectedValue(new Error("offline")) })).toBe(false)

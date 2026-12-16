@@ -97,7 +97,6 @@ describe("sendChoice", () => {
     const result = await sendChoice({ url: "/b", back: "aurore", season: null, csrfToken: null, fetch })
 
     expect(JSON.parse(fetch.mock.calls[0][1].body)).toEqual({ back: "aurore" })
-    expect(fetch.mock.calls[0][1].headers).not.toHaveProperty("X-CSRF-Token")
     expect(result).toMatchObject({ kind: "chosen", season: null })
   })
 

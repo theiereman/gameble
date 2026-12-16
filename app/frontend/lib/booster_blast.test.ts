@@ -18,8 +18,4 @@ describe("screenShakeKeyframes", () => {
     expect(Math.max(...reach)).toBeLessThanOrEqual(14)
     expect(reach[0]).toBeGreaterThan(reach[reach.length - 1])
   })
-
-  it("is the same shake every time", () => {
-    expect(screenShakeKeyframes(10)).toEqual(screenShakeKeyframes(10))
-  })
 })

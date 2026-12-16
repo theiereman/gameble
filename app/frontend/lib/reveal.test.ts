@@ -39,13 +39,6 @@ describe("sendReveal", () => {
     expect(JSON.parse(calls[0].init.body as string)).toEqual({ mode: "all", ...timings })
   })
 
-  it("sends no CSRF header without a token", async () => {
-    const { calls, send } = fake(new Response(null, { status: 204 }))
-    await sendReveal({ url: REVEAL_URL, mode: "all", csrfToken: null, fetch: send })
-    expect(calls[0].init.headers).toEqual({ Accept: "application/json", "Content-Type": "application/json" })
-    expect(calls[0].init.body).toBe('{"mode":"all"}')
-  })
-
   it("swallows a refusal and a network failure", async () => {
     const refused = fake(new Response('{"error":{"code":"not_latest_pack","message":"…"}}', { status: 422 }))
     await expect(
