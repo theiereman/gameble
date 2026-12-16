@@ -3,7 +3,7 @@ title: 'An unread message lights the bell until the thread is read'
 type: 'feature'
 ticket: '2'
 created: '2026-12-16'
-status: in-review
+status: done
 baseline_revision: 'daa920d2f5382cb86b8cf0ee1e3f1df3af55d118'
 route: 'full'
 route_source: 'auto'
