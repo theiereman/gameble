@@ -59,6 +59,8 @@ Rails.configuration.to_prepare do
   # A player's first reaction to an entry is recorded once, and only then do the entry's owners hear of it.
   Game::Subscriptions.subscribe_reaction_notices(event_store) { PlayerStream.reacted(it) }
 
+  # What awaits staff changes with these events: each staff account has the count sent again once the change commits.
+  event_store.subscribe(StaffQueueStream, to: StaffQueueStream::EVENTS)
   event_store.subscribe(PlayerStream, to: PlayerStream::EVENTS)
   event_store.subscribe(DuelStream, to: DuelStream::EVENTS)
   event_store.subscribe(ListingStream, to: ListingStream::EVENTS)

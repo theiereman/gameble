@@ -1,0 +1,2 @@
+<%# locals: (count:) %>
+<%= tag.span (count > 99 ? "99+" : number_with_delimiter(count)), id: "staff-queue-count", class: "staff-queue__count", aria: { hidden: true }, hidden: count.zero? %>

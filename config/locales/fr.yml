@@ -360,6 +360,12 @@ fr:
     toast:
       region: "Notifications"
       close: "Fermer"
+    staff_queue:
+      title: "À traiter"
+      label:
+        zero: "À traiter, rien en attente"
+        one: "À traiter, %{count} élément"
+        other: "À traiter, %{count} éléments"
     steam_sign_in:
       alt: "Se connecter via Steam (ouvre Steam)"
     sign_in:
@@ -4801,6 +4807,20 @@ fr:
       one: "%{count} victoire"
       other: "%{count} victoires"
       zero: "%{count} victoire"
+  staff_queues:
+    age: "il y a %{time}"
+    empty: "Rien à traiter."
+    keep: "GARDER LE NOM"
+    kinds:
+      message_reported: "Message signalé"
+      profile_reported: "Profil signalé"
+      squad_flagged: "Nom d'escouade signalé par Claude"
+      squad_reported: "Nom d'escouade signalé"
+      squad_unchecked: "Nom d'escouade non vérifié"
+      username_reported: "Pseudo signalé"
+    open: "Ouvrir"
+    refuse: "REFUSER LE NOM"
+    stale: "Ce nom a changé depuis votre lecture."
   showcase_editors:
     show:
       title: "Modifier la vitrine"

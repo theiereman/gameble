@@ -1,0 +1,16 @@
+<%# locals: (item:) %>
+<%= tag.li id: "staff-queue-row-#{item.token}", class: "staff-queue__row", data: { staff_queue_target: "row" } do %>
+  <p class="staff-queue__kind"><%= t("staff_queues.kinds.#{item.kind}") %></p>
+  <p class="staff-queue__text"><%= item.player ? public_profile_title(item.player) : item.text %></p>
+  <p class="staff-queue__age"><%= t("staff_queues.age", time: distance_of_time_in_words_to_now(item.at)) if item.at %></p>
+  <% if item.squad_name? %>
+    <div class="staff-queue__actions">
+      <%= render ButtonComponent.new(variant: :secondary, size: :small, href: staff_queue_name_keep_path(token: item.token), method: :post, params: { name_key: item.name_key }) do %><%= t("staff_queues.keep") %><% end %>
+      <%= render ButtonComponent.new(variant: :secondary, size: :small, href: staff_queue_name_decline_path(token: item.token), method: :post, params: { name_key: item.name_key }) do %><%= t("staff_queues.refuse") %><% end %>
+    </div>
+  <% else %>
+    <%= link_to back_office_reports_path, class: "staff-queue__open", data: { turbo_prefetch: false } do %>
+      <%= t("staff_queues.open") %><%= chevron_icon(class: "staff-queue__arrow") %>
+    <% end %>
+  <% end %>
+<% end %>

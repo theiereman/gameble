@@ -15,6 +15,7 @@ export const STREAM_SIGNALS = [
   "market-updated",
   "listing-updated",
   "duels-updated",
+  "staff-queue-updated",
 ] as const
 
 export type StreamSignal = (typeof STREAM_SIGNALS)[number]

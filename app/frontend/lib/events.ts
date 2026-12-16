@@ -61,6 +61,7 @@ export interface GamebleEventMap {
   "gameble:market-updated": StreamUpdatedDetail
   "gameble:listing-updated": StreamUpdatedDetail
   "gameble:duels-updated": StreamUpdatedDetail
+  "gameble:staff-queue-updated": StreamUpdatedDetail
   "gameble:sheet-shown": SheetShownDetail
   "gameble:touch-held": TouchHeldDetail
   "gameble:screen-shown": null

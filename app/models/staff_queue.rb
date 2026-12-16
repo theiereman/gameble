@@ -1,0 +1,48 @@
+# What awaits a staff decision, composed from what each domain exposes: one item per report subject, and one per squad name
+# whether Claude flagged it, a player reported it or both. The count is the number of items of the same call.
+module StaffQueue
+  Item = Data.define(:kind, :token, :text, :at, :name_key, :player) do
+    def squad_name? = name_key.present?
+  end
+  Queue = Data.define(:items) do
+    def count = items.size
+  end
+
+  SQUAD_KINDS = { "flagged" => :squad_flagged, "unchecked" => :squad_unchecked }.freeze
+
+  class << self
+    def call
+      reports = Accounts::PendingReports.rows(Accounts::PendingReports.subjects)
+      reported_squads = reports.select { it.subject_kind == "squad_name" }
+      names = Game::Squads::NamesAwaitingReview.call(reported_tokens: reported_squads.map(&:subject_token)).index_by(&:token)
+
+      items = names.values.map { name_item(it, reports: reported_squads) } + reports.filter_map { report_item(it, names:) }
+      Queue.new(items: items.sort_by { [ it.at, it.token ] })
+    end
+
+    def count = call.count
+
+    private
+
+    def name_item(name, reports:)
+      report_at = reports.find { it.subject_token == name.token }&.latest_at
+      Item.new(kind: SQUAD_KINDS.fetch(name.review, :squad_reported), token: name.token, text: name.name, at: [ name.at, report_at ].compact.min || name.created_at,
+        name_key: name.name_key, player: nil)
+    end
+
+    def report_item(row, names:)
+      case row.subject_kind
+      when "squad_name"
+        item(:squad_reported, row, token: row.subject_token) unless names.key?(row.subject_token)
+      when "trade_message"
+        item(:message_reported, row, token: row.subject_token)
+      else
+        item(row.counts["inappropriate_name"].positive? ? :username_reported : :profile_reported, row, token: row.player.token, player: row.player)
+      end
+    end
+
+    def item(kind, row, token:, player: nil)
+      Item.new(kind:, token:, text: row.subject_text, at: row.latest_at, name_key: nil, player:)
+    end
+  end
+end

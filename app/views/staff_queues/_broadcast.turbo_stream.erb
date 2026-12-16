@@ -1,0 +1,3 @@
+<%# locals: (count:) %>
+<%= render "staff_queues/update", count: %>
+<%= turbo_stream_action_tag "gameble-event", event: "staff-queue-updated" %>

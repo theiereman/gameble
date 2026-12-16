@@ -211,6 +211,10 @@ module ShellHelper
     shell_invitations_waiting + shell_achievements_unclaimed
   end
 
+  def shell_staff_queue_count
+    @shell_staff_queue_count ||= StaffQueue.count
+  end
+
   def shell_received_challenge
     @shell_received_challenge ||= DuelChallenge.received(current_player, locale: I18n.locale)
   end

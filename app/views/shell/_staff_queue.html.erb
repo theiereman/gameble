@@ -1,0 +1,11 @@
+<div class="staff-queue" data-controller="staff-queue" data-staff-queue-url-value="<%= staff_queue_path %>" data-action="turbo:submit-start->staff-queue#remember turbo:submit-end->staff-queue#settle">
+  <button type="button" class="staff-queue__button" popovertarget="staff-queue-panel">
+    <%= pixel_icon("inbox", class: "staff-queue__icon") %>
+    <%= render "staff_queues/label", count: shell_staff_queue_count %>
+    <%= render "staff_queues/count", count: shell_staff_queue_count %>
+  </button>
+  <div id="staff-queue-panel" class="staff-queue__panel shell-popover" popover aria-labelledby="staff-queue-title">
+    <p id="staff-queue-title" class="shell-popover__title kicker" tabindex="-1" data-staff-queue-target="title"><%= t("shell.staff_queue.title") %></p>
+    <turbo-frame id="staff-queue-items" src="<%= staff_queue_path %>" target="_top" loading="lazy" data-staff-queue-target="frame"></turbo-frame>
+  </div>
+</div>

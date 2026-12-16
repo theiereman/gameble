@@ -1365,6 +1365,19 @@ const ICONS = {
       "..hbl..",
     ],
   },
+  // The staff slot's inbox tray, beside the bell (8 × 7): a tray with a sloped rim, h lit edge, b body, l shaded edge.
+  inbox: {
+    legend: RARITY[5],
+    grid: [
+      "........",
+      ".hhhhhh.",
+      "hb....bl",
+      "hb....bl",
+      "hbbl.hbl",
+      "hbbbbbbl",
+      ".llllll.",
+    ],
+  },
 }
 
 // One run-length path per fill: each row's runs of a symbol, `top` rows down.
@@ -1986,6 +1999,7 @@ const DESCRIPTIONS = {
   "tab-friends.svg": "Phone tab bar icon: AMIS, two heads and shoulders (text colour)",
   "tab-me.svg": "Phone tab bar icon: ME, one head and shoulders (text colour)",
   "bell.svg": "The header's bell, what is new for the player, 7 × 8",
+  "inbox.svg": "The staff slot's inbox tray, what awaits a staff decision, 8 × 7",
   ...Object.fromEntries(Object.entries(BACK_OFFICE_ICONS).map(([name, { look }]) => [`office-${name}.svg`, `Back-office tile icon, ${name.replace("-", " ")}: ${look}, 11 × 11 (text colour)`])),
   ...Object.fromEntries(Object.entries(PICOIN_MARKS).map(([name, { look, size }]) => [`${name}.svg`, `PiCoin mark: ${look}, ${size} × ${size}`])),
   "menu.svg": "The phone header's menu: profile, settings and the extras (text colour)",

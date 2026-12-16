@@ -1,0 +1,3 @@
+<%# locals: (count:) %>
+<%= turbo_stream.replace "staff-queue-label", partial: "staff_queues/label", locals: { count: } %>
+<%= turbo_stream.replace "staff-queue-count", partial: "staff_queues/count", locals: { count: } %>

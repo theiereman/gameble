@@ -6318,6 +6318,12 @@ en:
       acceptance_html: By signing in you accept the %{terms} and acknowledge the %{privacy}.
       privacy: privacy notice
       terms: terms of use
+    staff_queue:
+      title: To review
+      label:
+        zero: To review, nothing waiting
+        one: To review, %{count} item
+        other: To review, %{count} items
     steam_sign_in:
       alt: Sign in through Steam (opens Steam)
     duels:
@@ -6452,6 +6458,20 @@ en:
       one: "%{count} win"
       other: "%{count} wins"
       zero: "%{count} win"
+  staff_queues:
+    age: "%{time} ago"
+    empty: Nothing to review.
+    keep: KEEP THE NAME
+    kinds:
+      message_reported: Message reported
+      profile_reported: Profile reported
+      squad_flagged: Squad name flagged by Claude
+      squad_reported: Squad name reported
+      squad_unchecked: Squad name not checked
+      username_reported: Username reported
+    open: Open
+    refuse: REFUSE THE NAME
+    stale: This name changed since you looked at it.
   showcase_editors:
     show:
       count: "%{chosen}/%{total}"

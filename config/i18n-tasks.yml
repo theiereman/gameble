@@ -40,6 +40,8 @@ ignore_unused:
   - "charts.*.words.*"
   - "errors.*"
   - "shell.bell.market.*"
+  # A staff queue row names its kind: flagged, unchecked or reported name, username, profile or message.
+  - "staff_queues.kinds.*"
   - "back_office.markets.settings.groups.*"
   - "back_office.markets.settings.help.*"
   - "back_office.markets.settings.labels.*"
