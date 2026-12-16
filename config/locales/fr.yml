@@ -5731,6 +5731,8 @@ fr:
         lapsed: "%{name} n'a pas répondu à temps."
         again: "Défier quelqu'un d'autre"
       sheet_title: "Défier un ami"
+      sheet_title_opponent: "Défier %{name}"
+      too_late: "Ce duel pourrait se terminer après la fin de la guerre. Il ne compterait pas pour la guerre."
       waiting_html: "En attente de la réponse de <b>%{name}</b>…"
     decks:
       heading: "Mes decks"
@@ -6572,6 +6574,12 @@ fr:
         long: Frais de marché payés
         short: MARCHÉ
         short_label: Marché
+    duel:
+      busy: Duel en cours
+      challenge: DÉFIER
+      challenge_named: "Défier %{name}"
+      heading: Duel
+      sent: Défi envoyé
     front_spoken: "%{front} : votre escouade %{ours}, %{opponent} %{theirs}"
     front_spoken_state: "%{front}, %{state} : votre escouade %{ours}, %{opponent} %{theirs}"
     fronts:

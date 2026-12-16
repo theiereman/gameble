@@ -9,5 +9,6 @@ class WarsController < ApplicationController
     return redirect_to squad_path(token: squad.token) unless @board
 
     @connected = Game::Connections.among(current_player, @board.ours.members.map { it.player.id } + @board.theirs.members.map { it.player.id })
+    @challenges = WarChallenges.new(current_player, @board, friends: @connected)
   end
 end

@@ -1,12 +1,14 @@
 require "application_system_test_case"
 require_relative "../support/exact_viewport"
 require_relative "../support/steam_sign_in"
+require_relative "../support/live_duels"
 require_relative "../../app/domains/game/test/support/game_packs"
 require_relative "../../app/domains/game/test/support/squad_wars"
 
 class WarScreenTest < ApplicationSystemTestCase
   include ExactViewport
   include GamePacks
+  include LiveDuels
   include SquadWars
   include SteamSignIn
 
@@ -54,7 +56,31 @@ class WarScreenTest < ApplicationSystemTestCase
     viewport(*SCREEN_SIZE)
   end
 
+  test "DÉFIER on an opponent opens the sheet titled by their name and it reads at 320 px and at 200 % text" do
+    deck_of(@ours.first, values: Array.new(8) { [ 5, 3 ] })
+    viewport(320, 700)
+    visit war_path(locale: :en)
+
+    find(".war__roster--theirs .war-roster__list a[aria-label='Challenge Bob']").click
+
+    assert_selector "#challenge-friend-sheet", visible: :all
+    wait_for_dialog_to_finish_opening("#challenge-friend-sheet")
+    assert_selector "#challenge-friend-sheet .modal__title", text: "CHALLENGE BOB"
+    assert_selector "#challenge-friend-sheet input[name=friend_token][checked]", visible: :all
+    assert_sheet_fits
+    execute_script("document.documentElement.style.fontSize = '200%'")
+    assert_sheet_fits
+  ensure
+    viewport(*SCREEN_SIZE)
+  end
+
   private
+
+  def assert_sheet_fits
+    eventually("the sheet should not scroll sideways") do
+      evaluate_script("(() => { const body = document.querySelector('#challenge-friend-sheet .bottom-sheet__body'); return body.scrollWidth <= body.clientWidth })()")
+    end
+  end
 
   def assert_no_horizontal_scroll
     eventually("the page should not scroll sideways") { evaluate_script("document.documentElement.scrollWidth <= window.innerWidth") }

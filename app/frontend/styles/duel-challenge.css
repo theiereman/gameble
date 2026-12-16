@@ -40,7 +40,11 @@
 
 .duel-challenge .segmented__option {
   flex-basis: 0;
+  min-width: 0;
   min-height: var(--space-touch-min);
+  overflow-wrap: anywhere;
+  text-align: center;
+  white-space: normal;
 }
 
 .duel-challenge__friends {

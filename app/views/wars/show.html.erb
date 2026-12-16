@@ -51,7 +51,7 @@
     <% { ours: ours, theirs: theirs }.each do |key, side| %>
       <section class="war__roster war__roster--<%= key %>" aria-labelledby="war-roster-<%= key %>">
         <h2 id="war-roster-<%= key %>" class="war__roster-heading kicker"><%= t(".#{key}") %></h2>
-        <%= render "wars/roster", rows: side.members, caption: t(".caption.#{key}", count: side.members.size), friends: @connected %>
+        <%= render "wars/roster", rows: side.members, caption: t(".caption.#{key}", count: side.members.size), friends: @connected, challenges: (@challenges if key == :theirs) %>
       </section>
     <% end %>
   <% end %>

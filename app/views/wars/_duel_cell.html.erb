@@ -1,0 +1,11 @@
+<%# locals: (player:, challenges:) %>
+<% record = challenges.head_to_head(player) %>
+<% if record %><span class="war-roster__record"><%= head_to_head_line(record, player) %></span><% end %>
+<% case challenges.state(player) %>
+<% when :open %>
+  <%= render ButtonComponent.new(variant: :secondary, size: :small, href: duels_path(friend: player.token), aria_label: t("wars.duel.challenge_named", name: friend_name(player)), class: "war-roster__challenge") do %><%= t("wars.duel.challenge") %><% end %>
+<% when :sent %>
+  <span class="war-roster__status"><%= t("wars.duel.sent") %></span>
+<% when :busy %>
+  <span class="war-roster__status"><%= t("wars.duel.busy") %></span>
+<% end %>

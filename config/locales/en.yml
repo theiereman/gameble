@@ -2212,6 +2212,8 @@ en:
         lapsed: "%{name} did not answer in time."
         to_answer: to answer
       sheet_title: Challenge a friend
+      sheet_title_opponent: "Challenge %{name}"
+      too_late: This duel could end after the war does. It would not count for the war.
       waiting_html: "Waiting for <b>%{name}</b> to answer…"
     decks:
       cost: "%{cost} / %{budget} credits"
@@ -6764,6 +6766,12 @@ en:
         long: Market fees paid
         short: MARKET
         short_label: Market
+    duel:
+      busy: Duel in progress
+      challenge: CHALLENGE
+      challenge_named: "Challenge %{name}"
+      heading: Duel
+      sent: Challenge sent
     front_spoken: "%{front}: your squad %{ours}, %{opponent} %{theirs}"
     front_spoken_state: "%{front}, %{state}: your squad %{ours}, %{opponent} %{theirs}"
     fronts:

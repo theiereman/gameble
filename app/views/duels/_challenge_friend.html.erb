@@ -4,7 +4,7 @@
 <div class="duel-practice">
   <% if sheet.ready? %>
     <%= tag.a(t("duels.challenge.button"), **bottom_sheet_opener("challenge-friend-sheet"), class: "button button--primary") %>
-    <%= render BottomSheetComponent.new(id: "challenge-friend-sheet", title: t("duels.challenge.sheet_title"), open: waiting.present? || picked.present?) do %>
+    <%= render BottomSheetComponent.new(id: "challenge-friend-sheet", title: sheet.opponent? ? t("duels.challenge.sheet_title_opponent", name: friend_name(picked)) : t("duels.challenge.sheet_title"), open: waiting.present? || picked.present?) do %>
       <div class="duel-challenge-sheet" data-controller="challenge-sheet">
         <% if waiting %>
           <%= render "duels/challenge_sent", challenge: waiting, deck: sheet.decks.find { it.token == waiting.deck_token } %>
@@ -13,7 +13,7 @@
               html: { hidden: waiting.present? }, data: { challenge_sheet_target: "form", action: "change->challenge-sheet#mode" } do %>
           <fieldset class="duel-challenge__group">
             <legend class="duel-challenge__legend kicker"><%= t("duels.challenge.friend_legend") %></legend>
-            <% if sheet.friends.empty? %>
+            <% if sheet.friends.empty? && picked.nil? %>
               <p class="duel-sheet__reason"><%= t("duels.challenge.deferred.no_friends") %></p>
             <% elsif sheet.online.empty? %>
               <p class="duel-sheet__reason duel-challenge__live-only"><%= t("duels.challenge.no_friends") %></p>
@@ -27,6 +27,11 @@
           <%= render("duels/challenge_decks", sheet:) %>
           <%= render "duels/challenge_days", live_allowed: true, live_checked: live, days: sheet.days || 1 %>
           <p class="duel-lobby__line duel-lobby__line--muted duel-challenge__clockless"><%= t("duels.without_clock") %></p>
+          <% if sheet.war %>
+            <% late_for = sheet.too_late_for %>
+            <p class="duel-sheet__reason duel-challenge__too-late" role="status" data-challenge-sheet-target="late" data-late-friend="<%= picked.token %>" data-late-for="<%= late_for.join(" ") %>"
+               <%= tag.attributes(hidden: late_for.exclude?(live ? "live" : (sheet.days || 1).to_s)) %>><%= t("duels.challenge.too_late") %></p>
+          <% end %>
           <%= render ButtonComponent.new(type: :submit) do %><%= t("duels.challenge.send") %><% end %>
         <% end %>
       </div>

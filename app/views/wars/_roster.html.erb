@@ -1,4 +1,4 @@
-<%# locals: (rows:, caption:, friends:, counters: true) %>
+<%# locals: (rows:, caption:, friends:, counters: true, challenges: nil) %>
 <%# A squad's members, each with this war's counters: a table on a wide screen, a list with a labelled second line on a phone. %>
 <% visible = rows.to_h { [ it.player.id, Game::ProfileAccess.visible?(current_player, it.player, friends:) ] } %>
 <% preload_avatars(rows.select { visible[it.player.id] }.map(&:player)) %>
@@ -11,6 +11,7 @@
         <% %i[duels capsules fees].each do |kind| %>
           <th scope="col"><span aria-hidden="true"><%= t("wars.counters.#{kind}.short") %></span><span class="visually-hidden"><%= t("wars.counters.#{kind}.long") %></span></th>
         <% end %>
+        <% if challenges %><th scope="col"><span class="visually-hidden"><%= t("wars.duel.heading") %></span></th><% end %>
       </tr>
     </thead>
     <tbody>
@@ -18,6 +19,7 @@
         <tr class="war-roster__member">
           <th scope="row"><span class="war-roster__cell"><%= render "wars/member_cell", row:, shown: visible[row.player.id], friends: %></span></th>
           <% %i[duels capsules fees].each do |kind| %><td class="war-roster__figure"><%= war_figure(row.figures.public_send(kind)) %></td><% end %>
+          <% if challenges %><td class="war-roster__duel"><%= render "wars/duel_cell", player: row.player, challenges: %></td><% end %>
         </tr>
       <% end %>
     </tbody>
@@ -34,6 +36,7 @@
           <% end %>
         </span>
       <% end %>
+      <% if challenges %><span class="war-roster__duel"><%= render "wars/duel_cell", player: row.player, challenges: %></span><% end %>
     </li>
   <% end %>
 </ul>
