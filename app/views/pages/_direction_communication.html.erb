@@ -1,0 +1,6 @@
+<%# locals: (message:) %>
+<%= render PanelComponent.new(tag: :section, quiet: true, padding: :compact, class: "direction-communication", id: "direction-communication",
+      aria: { labelledby: "direction-communication-title" }) do %>
+  <h2 id="direction-communication-title" class="hub-section-title"><%= t("pages.home.direction.title") %></h2>
+  <p class="direction-communication__text"><%= message.text %></p>
+<% end %>

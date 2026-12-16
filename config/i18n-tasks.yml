@@ -30,6 +30,7 @@ ignore_unused:
   - "squads.record.{won,lost}"
   # The crest editor's piece names, looked up by piece.
   - "squads.crest.{shapes,patterns,palette,icons}.*"
+  - "communications.daily.*"
   # The booster canisters' label, looked up by the kind of a capsule.
   - "booster.canister_kind.*"
   - "back_office.duels.show.column_tips.*"

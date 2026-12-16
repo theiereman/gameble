@@ -374,6 +374,8 @@ fr:
       label: "Version déployée"
   pages:
     home:
+      direction:
+        title: Communiqué de la Direction
       live:
         open: "Ouvrir le fil"
         title: "Fil d'activité"
@@ -5124,6 +5126,13 @@ fr:
         one: "%{number} mille PiCoins"
         other: "%{number} mille PiCoins"
         zero: "%{number} mille PiCoins"
+  communications:
+    daily:
+      duplicates_still_obtained: "Nous avons pris connaissance de vos remarques concernant les doublons. La Direction tient à rappeler qu'une carte déjà possédée reste une carte obtenue. Votre satisfaction est donc statistiquement justifiée."
+      founders_legacy: "Autrefois bannis de la Terre, les jeux vidéo ont retrouvé une place dans l'univers grâce au courage de nos fondateurs. La Confrérie est fière de poursuivre leur œuvre."
+      founders_recovered_games: "Chaque jeu retrouvé par nos fondateurs témoigne d'une époque où le divertissement était considéré comme superflu. La Confrérie demeure attachée à ce patrimoine et à sa transmission."
+      free_access_administered: "La Confrérie œuvre depuis sa fondation pour garantir un libre accès au patrimoine vidéoludique. Afin d'en préserver les bénéfices, cet accès demeure exclusivement administré par nos services."
+      random_distribution_impartial: "Notre système de distribution aléatoire garantit une parfaite impartialité. La Direction considère que tenir compte des préférences individuelles compromettrait cette égalité fondamentale."
   custom_sets:
     album:
       delete: "Supprimer"

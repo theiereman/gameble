@@ -1,0 +1,14 @@
+/* ---- Hub: the Direction's communiqué, a quiet panel with no interaction ---- */
+
+.direction-communication {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.direction-communication__text {
+  margin: 0;
+  color: var(--color-muted);
+  font: var(--font-body);
+  letter-spacing: var(--tracking-body);
+}
