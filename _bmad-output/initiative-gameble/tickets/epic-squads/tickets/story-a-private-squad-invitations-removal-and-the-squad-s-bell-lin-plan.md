@@ -3,7 +3,7 @@ title: "A private squad, invitations, removal and the squad's bell lines"
 type: 'feature'
 ticket: '4'
 created: '2026-12-16'
-status: built
+status: done
 route: 'full'
 route_source: 'auto'
 review: 'quick'
