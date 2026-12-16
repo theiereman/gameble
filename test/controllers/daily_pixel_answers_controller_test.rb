@@ -25,7 +25,8 @@ class DailyPixelAnswersControllerTest < ActionDispatch::IntegrationTest
     sign_in(@player)
   end
 
-  def suggestions(query, locale: :en) = get(daily_pixel_search_path(locale:, q: query), headers: { "Turbo-Frame" => "daily-pixel-suggestions" })
+  def at_now(&) = Time.current == NOW ? yield : travel_to(NOW, &)
+  def suggestions(query, locale: :en) = at_now { get(daily_pixel_search_path(locale:, q: query), headers: { "Turbo-Frame" => "daily-pixel-suggestions" }) }
   def pick(slug, season: 1, locale: :en) = post(daily_pixel_answers_path(locale:), params: { puzzle: @puzzle.token, slug:, season: })
   def wrong_slug = (%w[tin-soldier green-hills blue-depths extra-game] - [ @card.id ]).first
   def shown(share) = ActiveSupport::NumberHelper.number_to_percentage(share, precision: share < 1 ? 2 : (share < 10 ? 1 : 0))
@@ -88,7 +89,7 @@ class DailyPixelAnswersControllerTest < ActionDispatch::IntegrationTest
   test "a miss shows its line on the page after the redirect and after a reload, the game still hidden" do
     slug = wrong_slug
     travel_to(NOW) { pick(slug) }
-    follow_redirect!
+    at_now { follow_redirect! }
 
     assert_select "li.daily-pixel__attempt--miss", 1
     assert_select "li.daily-pixel__attempt--open", 4
@@ -102,7 +103,7 @@ class DailyPixelAnswersControllerTest < ActionDispatch::IntegrationTest
 
   test "the right game reveals the game and its cover and closes the search" do
     travel_to(NOW) { pick(@card.id, season: @card.season_number) }
-    follow_redirect!
+    at_now { follow_redirect! }
 
     assert_select "li.daily-pixel__attempt", 0
     assert_select "img.daily-pixel__cover[src=?]", @card.image_url
