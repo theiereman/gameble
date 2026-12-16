@@ -83,4 +83,46 @@ class Accounts::ReportPlayerTest < ActiveSupport::TestCase
       end
     end
   end
+
+
+  def report_name(token: "n" * 24, text: "Garde Noire", reporter: @reporter) =
+    Accounts::ReportPlayer.new.call(reporter:, reported: @reported, reason: "inappropriate_name", subject_kind: "squad_name", subject_token: token, subject_text: text)
+
+  test "a player reports a squad name and the same leader's profile the same day, both stored and the event published" do
+    assert report_name.success?
+    assert report("cheating").success?
+
+    assert_equal [ [ "profile", nil, nil ], [ "squad_name", "n" * 24, "Garde Noire" ] ],
+      Accounts::Report.order(:id).map { [ it.subject_kind, it.subject_token, it.subject_text ] }.sort_by(&:first)
+    assert_equal 2, Rails.configuration.event_store.read.of_type(Accounts::PlayerReported).count
+  end
+
+  test "a repeat of the same squad name adds nothing, another squad's name adds a report, and the text is cut at 1000 characters" do
+    first = report_name.value!
+
+    assert_no_difference "Accounts::Report.count" do
+      assert_equal first, report_name(text: "Autre").value!
+    end
+    assert_difference "Accounts::Report.count", 1 do
+      assert report_name(token: "m" * 24, text: "x" * 1200).success?
+    end
+    assert_equal 1000, Accounts::Report.find_by(subject_token: "m" * 24).subject_text.length
+  end
+
+  test "an unknown subject kind, a squad name without token or text and a profile with a token are refused" do
+    call = ->(**subject) { Accounts::ReportPlayer.new.call(reporter: @reporter, reported: @reported, reason: "other", **subject).failure }
+
+    assert_equal :invalid_subject, call.(subject_kind: "wall")
+    assert_equal :invalid_subject, call.(subject_kind: "squad_name", subject_token: nil, subject_text: "x")
+    assert_equal :invalid_subject, call.(subject_kind: "squad_name", subject_token: "t" * 24, subject_text: "")
+    assert_equal :invalid_subject, call.(subject_kind: "profile", subject_token: "t" * 24, subject_text: "x")
+    assert_equal 0, Accounts::Report.count
+  end
+
+  test "the daily limit counts profile and squad name reports together" do
+    4.times { |n| assert report("cheating", reported: player_with_steam_id(n + 1)).success? }
+    assert report_name.success?
+
+    assert_equal :rate_limited, report_name(token: "z" * 24).failure
+  end
 end

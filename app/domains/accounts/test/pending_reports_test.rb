@@ -1,6 +1,6 @@
 require "test_helper"
 
-class Accounts::ReportQueueTest < ActiveSupport::TestCase
+class Accounts::PendingReportsTest < ActiveSupport::TestCase
   setup do
     @alice = accounts_players(:player)
     @bob = accounts_players(:moderator)
@@ -26,12 +26,12 @@ class Accounts::ReportQueueTest < ActiveSupport::TestCase
     report(deleted, reporters[0], "cheating", at: 1.minute.ago)
     Accounts::DeletePlayer.new.call(player: deleted).value!
 
-    players = Accounts::ReportQueue.players
-    rows = Accounts::ReportQueue.rows(players)
+    players = Accounts::PendingReports.subjects
+    rows = Accounts::PendingReports.rows(players)
 
-    assert_equal [ @bob, @alice ], players.to_a
-    assert_equal 2, players.count
-    assert_equal 2, Accounts::ReportQueue.size
+    assert_equal [ @bob.id, @alice.id ], players.map(&:reported_id)
+    assert_equal 2, players.count(:all)
+    assert_equal 2, Accounts::PendingReports.size
     bob, alice = rows
     assert_equal({ "inappropriate_name" => 0, "cheating" => 2, "harassment" => 0, "other" => 1 }, alice.counts)
     assert_equal 3, alice.total
@@ -44,53 +44,66 @@ class Accounts::ReportQueueTest < ActiveSupport::TestCase
     report(@alice, stranger(1), "cheating", at: 2.hours.ago)
     report(@bob, stranger(2), "cheating", at: 1.hour.ago)
 
-    assert_equal [ @alice ], Accounts::ReportQueue.rows(Accounts::ReportQueue.players.offset(1).limit(1)).map(&:player)
+    assert_equal [ @alice ], Accounts::PendingReports.rows(Accounts::PendingReports.subjects.offset(1).limit(1)).map(&:player)
   end
 
   test "a player whose reports were handled after the page was read is skipped" do
     report(@alice, stranger(1), "cheating", at: 2.hours.ago)
     report(@bob, stranger(2), "cheating", at: 1.hour.ago)
-    page = Accounts::ReportQueue.players.to_a
+    page = Accounts::PendingReports.subjects.to_a
 
     Accounts::Report.where(reported: @bob).update_all(handled_at: Time.current)
 
-    assert_equal [ @alice ], Accounts::ReportQueue.rows(page).map(&:player)
+    assert_equal [ @alice ], Accounts::PendingReports.rows(page).map(&:player)
   end
 
   test "a player whose reports were handled then reported anew after the page was read shows the fresh reports only" do
     report(@alice, stranger(1), "cheating", at: 2.hours.ago)
     report(@alice, stranger(2), "other", at: 90.minutes.ago)
-    page = Accounts::ReportQueue.players.to_a
+    page = Accounts::PendingReports.subjects.to_a
 
     Accounts::Report.where(reported: @alice).update_all(handled_at: Time.current)
     fresh = report(@alice, stranger(3), "harassment", at: 1.minute.ago)
 
-    row = Accounts::ReportQueue.rows(page).sole
+    row = Accounts::PendingReports.rows(page).sole
     assert_equal({ "inappropriate_name" => 0, "cheating" => 0, "harassment" => 1, "other" => 0 }, row.counts)
     assert_equal 1, row.total
     assert_equal fresh.created_at, row.latest_at
   end
 
-  test "the counts, the total and the latest time come from one query" do
+  test "a page is read in two queries: the players and the reports, never one per row" do
     report(@alice, stranger(1), "cheating", at: 2.hours.ago)
-    page = Accounts::ReportQueue.players.to_a
+    page = Accounts::PendingReports.subjects.to_a
 
-    assert_queries_count(1) { Accounts::ReportQueue.rows(page) }
+    assert_queries_count(2) { Accounts::PendingReports.rows(page) }
   end
 
   test "an empty queue" do
-    assert_empty Accounts::ReportQueue.players
-    assert_equal 0, Accounts::ReportQueue.size
-    assert_empty Accounts::ReportQueue.rows(Accounts::ReportQueue.players)
+    assert_empty Accounts::PendingReports.subjects
+    assert_equal 0, Accounts::PendingReports.size
+    assert_empty Accounts::PendingReports.rows(Accounts::PendingReports.subjects)
   end
 
-  test "the banned players whose accounts remain, the latest ban first" do
-    banned = accounts_players(:banned)
-    @alice.update!(banned_at: 1.hour.ago)
-    deleted = stranger(6)
-    Accounts::DeletePlayer.new.call(player: deleted).value!
-    deleted.update_columns(banned_at: Time.current)
+  test "reports about different subjects of one player are separate rows, a squad name shown with its text as reported" do
+    leader = @alice
+    report(leader, stranger(1), "cheating", at: 3.hours.ago)
+    Accounts::Report.create!(reporter: stranger(2), reported: leader, reason: "inappropriate_name", subject_kind: "squad_name", subject_token: "a" * 24,
+      subject_text: "Nom abusif", created_at: 1.hour.ago)
+    Accounts::Report.create!(reporter: stranger(3), reported: leader, reason: "inappropriate_name", subject_kind: "squad_name", subject_token: "a" * 24,
+      subject_text: "Nom abusif", created_at: 30.minutes.ago)
 
-    assert_equal [ @alice, banned ], Accounts::BannedPlayers.call.to_a
+    squad, profile = Accounts::PendingReports.rows(Accounts::PendingReports.subjects)
+
+    assert_equal [ "squad_name", "Nom abusif", 2 ], [ squad.subject_kind, squad.subject_text, squad.total ]
+    assert_equal [ "profile", nil, 1 ], [ profile.subject_kind, profile.subject_text, profile.total ]
+    assert_equal 2, Accounts::PendingReports.size
+  end
+
+  test "a squad name reported against a banned leader stays in the queue while a banned player's profile reports do not" do
+    @alice.update!(banned_at: 1.hour.ago)
+    report(@alice, stranger(1), "cheating", at: 1.hour.ago)
+    Accounts::Report.create!(reporter: stranger(2), reported: @alice, reason: "inappropriate_name", subject_kind: "squad_name", subject_token: "b" * 24, subject_text: "x")
+
+    assert_equal [ "squad_name" ], Accounts::PendingReports.rows(Accounts::PendingReports.subjects).map(&:subject_kind)
   end
 end

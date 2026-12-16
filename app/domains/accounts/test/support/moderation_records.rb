@@ -31,4 +31,11 @@ module ModerationRecords
   def report_count = Accounts::Report.count
 
   def report_count_between(reporter:, reported:) = Accounts::Report.where(reporter_id: reporter.id, reported_id: reported.id).count
+
+  def squad_name_report!(reported:, reporter:, token:, text:, created_at: Time.current)
+    Accounts::Report.create!(reporter:, reported:, reason: "inappropriate_name", subject_kind: "squad_name", subject_token: token, subject_text: text, created_at:)
+  end
+
+  def unhandled_squad_name_report_count = Accounts::Report.unhandled.where(subject_kind: "squad_name").count
+  def awaiting_profile_report_against?(player) = Accounts::Report.unhandled.exists?(reported: player, subject_kind: "profile")
 end

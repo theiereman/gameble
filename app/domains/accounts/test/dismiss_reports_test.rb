@@ -26,7 +26,7 @@ class Accounts::DismissReportsTest < ActiveSupport::TestCase
     assert_nil other.reload.handled_at
     assert_not @target.reload.banned?
     published = Rails.configuration.event_store.read.stream("Accounts::Player$#{@target.id}").of_type(Accounts::ReportsDismissed).to_a
-    assert_equal [ { player_id: @target.id, staff_id: @moderator.id } ], published.map(&:data)
+    assert_equal [ { player_id: @target.id, staff_id: @moderator.id, subject_kind: "profile", subject_token: nil } ], published.map(&:data)
   end
 
   test "a player without open reports is refused, without an event" do
@@ -127,5 +127,18 @@ class Accounts::DismissReportsTest < ActiveSupport::TestCase
     assert_equal Dry::Monads::Failure(:outranked), dismiss(administrator)
     assert_equal Dry::Monads::Failure(:staff_required), dismiss(staff: @target)
     assert_equal 0, Accounts::ModerationAction.count
+  end
+
+
+  test "dismissing one subject leaves the player's reports about the others open" do
+    profile = report(@target, 6)
+    name = Accounts::Report.create!(reporter: stranger(7), reported: @target, reason: "inappropriate_name", subject_kind: "squad_name", subject_token: "c" * 24, subject_text: "Nom")
+
+    assert_equal 1, Accounts::DismissReports.new.call(staff: @moderator, player: @target, subject_kind: "squad_name", subject_token: "c" * 24).value!
+    assert_not_nil name.reload.handled_at
+    assert_nil profile.reload.handled_at
+
+    assert_equal 1, dismiss.value!
+    assert_not_nil profile.reload.handled_at
   end
 end

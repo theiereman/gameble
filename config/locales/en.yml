@@ -1097,6 +1097,9 @@ en:
         history: The history
         latest_at: Latest report
         player: Player
+        subject: Reported
+        subject_profile: Profile
+        subject_squad_name: 'Squad name: %{text}'
         total: Total
     roadmaps:
       translate:
@@ -2572,6 +2575,7 @@ en:
       identity_taken: That sign-in already belongs to another account.
       invalid_identity: That sign-in could not be read. Try again.
       invalid_reason: Choose a reason to send the report.
+      invalid_subject: That report could not be sent.
       invalid_role: 'That role does not exist: player, moderator or administrator.'
       invalid_session: That sign-in could not be verified. Try again.
       invalid_name: That name cannot be used. Type at least one visible character.
@@ -5851,6 +5855,8 @@ en:
     create:
       sent: Thank you. The moderation team will review this profile. The player will
         not see who reported them.
+      squad_sent: Thank you. The moderation team will review this name. The squad's
+        leader will not see who reported it.
       throttled: Too many attempts in a minute. Try again in a moment.
     dialog:
       close: Close
@@ -5865,6 +5871,12 @@ en:
       harassment: Harassment
       inappropriate_name: Inappropriate username
       other: Other
+    squad_dialog:
+      note: The moderation team will review this name. The squad's leader will not
+        see who reported it.
+      reason: Inappropriate squad name
+      submit: SEND THE REPORT
+      title: Report this squad name
   reposts:
     button: Repost
     create:

@@ -7,6 +7,12 @@ module Accounts
     belongs_to :reporter, class_name: "Accounts::Player"
     belongs_to :reported, class_name: "Accounts::Player"
 
+    SUBJECT_KINDS = %w[profile squad_name trade_message].freeze
+    TEXT_LENGTH = 1000
+
+    validates :subject_kind, inclusion: { in: SUBJECT_KINDS }
+
     scope :unhandled, -> { where(handled_at: nil) }
+    scope :about, ->(kind, token) { where(subject_kind: kind, subject_token: token) }
   end
 end

@@ -12,6 +12,7 @@ module Game
           step unchanged(squad, name_key)
           step reviewable(squad)
           squad.update!(name_review: outcome)
+          step Accounts::HandleReports.new.call(subject_kind: "squad_name", subject_token: squad.token)
           step publish(event.new(data: { squad_token: squad.token, name_key:, player_ids: [ squad.leader_id ] }), stream_name: Operation.stream_name(staff.id))
           squad
         end

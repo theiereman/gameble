@@ -45,6 +45,11 @@
   gap: var(--space-3);
 }
 
+.squad__report {
+  margin: 0;
+  text-align: end;
+}
+
 .squad__note {
   margin: 0;
   color: var(--color-muted);

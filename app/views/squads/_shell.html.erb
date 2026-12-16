@@ -25,6 +25,12 @@
       </div>
     <% end %>
   <% end %>
+  <% if current_player && Game::Squads::NameForReport.call(current_player, squad.token).success? && squad.leader_id != current_player.id %>
+    <p class="squad__report">
+      <%= render ButtonComponent.new(variant: :link, size: :small, opens: "squad-report-dialog") do %><%= t("reports.open") %><% end %>
+    </p>
+    <%= render "reports/squad_dialog", squad: %>
+  <% end %>
   <%= turbo_frame_tag "squad-body", class: "squad__frame", target: "_top" do %>
     <nav class="tabs squad__tabs" aria-label="<%= t("squads.tabs.label") %>">
       <% tabs = { members: [ t("squads.tabs.members"), squad_path(token: squad.token) ], record: [ t("squads.tabs.record"), squad_record_path(token: squad.token) ] } %>

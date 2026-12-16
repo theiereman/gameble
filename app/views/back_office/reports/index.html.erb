@@ -16,6 +16,7 @@
       <thead>
         <tr>
           <th scope="col"><%= t(".player") %></th>
+          <th scope="col"><%= t(".subject") %></th>
           <% Accounts::ReportReasons::ALL.each do |reason| %>
             <th scope="col"><%= t("reports.reasons.#{reason}") %></th>
           <% end %>
@@ -29,20 +30,21 @@
         <% @rows.each do |row| %>
           <% name = public_profile_title(row.player) %>
           <% dismiss_refusal = Accounts::DismissReports.refusal(staff: current_player, player: row.player) %>
-          <tr data-player-token="<%= row.player.token %>">
+          <tr data-player-token="<%= row.player.token %>" data-subject-kind="<%= row.subject_kind %>">
             <td><%= link_to name, brother_path(token: row.player.token) %></td>
+            <td data-report-subject><%= row.profile? ? t(".subject_profile") : t(".subject_squad_name", text: row.subject_text) %></td>
             <% row.counts.each do |reason, count| %>
               <td data-report-reason="<%= reason %>"><%= number_with_delimiter(count) %></td>
             <% end %>
             <td data-report-total="<%= row.total %>"><%= number_with_delimiter(row.total) %></td>
             <td><%= render "back_office/import_runs/time", time: row.latest_at %></td>
-            <td><%= render "back_office/bans/ban_action", player: row.player, name: %></td>
+            <td><% if row.profile? %><%= render "back_office/bans/ban_action", player: row.player, name: %><% end %></td>
             <td>
               <% if dismiss_refusal == :cannot_dismiss_self %>
               <% elsif dismiss_refusal %>
                 <span data-dismiss-refusal="<%= dismiss_refusal %>"><%= Accounts::DismissReports.failure_message(dismiss_refusal) %></span>
               <% else %>
-                <%= render ButtonComponent.new(variant: :secondary, size: :small, href: back_office_dismiss_reports_path(token: row.player.token),
+                <%= render ButtonComponent.new(variant: :secondary, size: :small, href: back_office_dismiss_reports_path(token: row.player.token, **(row.profile? ? {} : { subject_kind: row.subject_kind, subject_token: row.subject_token })),
                       method: :post, confirm: t(".dismiss_confirm", name:)) do %><%= t(".dismiss") %><% end %>
               <% end %>
             </td>

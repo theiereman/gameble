@@ -56,6 +56,24 @@ module BackOffice
       [ @target, @administrator, moderator ].each { |player| assert_not_includes response.body, player.id.to_s }
     end
 
+    test "a squad name report shows as its own row with the text as reported, no ban, and CLASSER closes that subject only" do
+      squad_name_report!(reporter: @reporters[0], reported: @target, token: "q" * 24, text: "Nom abusif", created_at: 1.minute.ago)
+      sign_in(accounts_players(:moderator))
+
+      get back_office_reports_path(locale: :fr)
+
+      assert_select "tbody tr[data-player-token='#{@target.token}']", 2
+      assert_select "tr[data-subject-kind=squad_name] td[data-report-subject]", "Nom d'escouade\u202f: Nom abusif"
+      assert_select "tr[data-subject-kind=squad_name] form[action*='/bans']", false
+      assert_select "tr[data-subject-kind=squad_name] form[action*='subject_kind=squad_name']"
+
+      post back_office_dismiss_reports_path(locale: :fr, token: @target.token, subject_kind: "squad_name", subject_token: "q" * 24)
+
+      assert_redirected_to back_office_reports_path(locale: :fr)
+      assert awaiting_profile_report_against?(@target)
+      assert_equal 0, unhandled_squad_name_report_count
+    end
+
     test "a moderator sees the refusal on a reported moderator's row; an administrator sees both buttons and bans" do
       moderator = accounts_players(:moderator)
       other_moderator = create_player(steam_id: "76561197960350009", role: :moderator)

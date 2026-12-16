@@ -1,6 +1,7 @@
 require "test_helper"
 require "support/game_packs"
 require "support/squad_fixtures"
+require_relative "../../../accounts/test/support/moderation_records"
 require "support/claude_writer_stubs"
 
 # Claude screens each squad name after commit; a suspicious one is hidden from everyone but the leader.
@@ -8,6 +9,7 @@ class Game::Squads::NameReviewTest < ActiveSupport::TestCase
   include ActiveJob::TestHelper
   include GamePacks
   include SquadFixtures
+  include ModerationRecords
   include ClaudeWriterStubs
 
   setup do
@@ -157,5 +159,30 @@ class Game::Squads::NameReviewTest < ActiveSupport::TestCase
     assert_enqueued_jobs Game::Squads::NAME_RETRIES_PER_RUN, only: Game::Squads::CheckSquadNameJob do
       Game::Squads::SweepJob.perform_now
     end
+  end
+
+  def name_report(number, token: @squad.token)
+    squad_name_report!(reporter: create_player(steam_id: "7656119796080#{number.to_s.rjust(4, "0")}"), reported: @leader, token:, text: @squad.name)
+  end
+
+  test "confirming or dismissing a name closes the reports about it in the same transaction and leaves other squads' alone" do
+    mine = [ name_report(1), name_report(2) ]
+    other = name_report(3, token: @world.full_squad.token)
+    @squad.update_columns(name_review: "flagged")
+
+    assert confirm.success?
+    assert_equal [ true, true ], mine.map { !it.reload.handled_at.nil? }
+    assert_nil other.reload.handled_at
+
+    later = name_report(4)
+    assert dismiss.success?
+    assert_not_nil later.reload.handled_at
+  end
+
+  test "a refused decision closes no report" do
+    report = name_report(5)
+
+    assert_equal :name_changed, confirm(key: "autre").failure
+    assert_nil report.reload.handled_at
   end
 end

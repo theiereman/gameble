@@ -8,16 +8,16 @@ module Accounts
       :outranked unless staff.outranks?(player)
     end
 
-    def call(staff:, player:)
+    def call(staff:, player:, subject_kind: "profile", subject_token: nil)
       step permitted(staff, player)
 
       transaction do
         player.lock!("FOR NO KEY UPDATE")
         step permitted(staff, player)
         now = Time.current
-        handled = Report.unhandled.where(reported: player).update_all(handled_at: now, updated_at: now)
+        handled = Report.unhandled.where(reported: player).about(subject_kind, subject_token).update_all(handled_at: now, updated_at: now)
         step any_handled(handled)
-        step publish(ReportsDismissed.new(data: { player_id: player.id, staff_id: staff.id }), stream_name: "Accounts::Player$#{player.id}")
+        step publish(ReportsDismissed.new(data: { player_id: player.id, staff_id: staff.id, subject_kind:, subject_token: }), stream_name: "Accounts::Player$#{player.id}")
         ModerationAction.create!(kind: :dismissal, player:, staff:, created_at: now)
         handled
       end
