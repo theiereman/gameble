@@ -3,8 +3,8 @@ module Game
     NEW_PLAYER_MAX_AGE_DAYS = 7
     RETURN_AFTER_ABSENCE_DAYS = 7
     BROKEN_STREAK_MIN_DAYS = 7
-    BROKEN_STREAK_ENDED_DAYS_AGO = 2
-    LONG_STREAK_DAYS = 30
+    BROKEN_STREAK_ENDED_DAYS_AGO_RANGE = (2..4)
+    LONG_STREAK_DAYS = 14
     VERY_LUCKY_INDEX = 300
     VERY_UNLUCKY_INDEX = -300
     INACTIVE_MAX_CAPSULES = 3
@@ -36,7 +36,7 @@ module Game
     def self.return_after_absence?(facts) = (facts.days_since_last_seen || 0) >= RETURN_AFTER_ABSENCE_DAYS
 
     def self.broken_streak?(facts)
-      (facts.broken_streak || 0) >= BROKEN_STREAK_MIN_DAYS && facts.broken_streak_ended_days_ago == BROKEN_STREAK_ENDED_DAYS_AGO
+      (facts.broken_streak || 0) >= BROKEN_STREAK_MIN_DAYS && BROKEN_STREAK_ENDED_DAYS_AGO_RANGE.cover?(facts.broken_streak_ended_days_ago)
     end
 
     def self.very_rare_card?(facts) = !facts.very_rare_card.nil?

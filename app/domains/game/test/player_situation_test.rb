@@ -33,7 +33,9 @@ class Game::PlayerSituationTest < ActiveSupport::TestCase
   test "broken_streak" do
     broken = { broken_streak: 7, broken_streak_ended_days_ago: 2 }
     assert_situation :broken_streak, broken, broken.merge(broken_streak: 6)
-    assert_nil situation(**broken, broken_streak_ended_days_ago: 3)
+    assert_situation :broken_streak, broken.merge(broken_streak_ended_days_ago: 4), broken.merge(broken_streak_ended_days_ago: 5)
+    assert_equal :broken_streak, situation(**broken, broken_streak_ended_days_ago: 3)
+    assert_nil situation(broken_streak: 7, broken_streak_ended_days_ago: 1)
   end
 
   test "very_rare_card" do
@@ -85,7 +87,7 @@ class Game::PlayerSituationTest < ActiveSupport::TestCase
   end
 
   test "long_streak" do
-    assert_situation :long_streak, { daily_bonus_streak: 30 }, { daily_bonus_streak: 29 }
+    assert_situation :long_streak, { daily_bonus_streak: 14 }, { daily_bonus_streak: 13 }
   end
 
   test "heavy_opener" do
