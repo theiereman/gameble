@@ -4,6 +4,7 @@ key: ""
 type: epic
 title: "Stakes, double-or-nothing and seum"
 parent: initiative-gameble
+status: done
 covers: ["CAP-53", "CAP-54", "CAP-11"]
 after: []
 assignee: ""

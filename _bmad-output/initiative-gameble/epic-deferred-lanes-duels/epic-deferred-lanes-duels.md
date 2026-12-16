@@ -4,6 +4,7 @@ key: ""
 type: epic
 title: "Deferred lanes duels"
 parent: initiative-gameble
+status: done
 covers: ["CAP-52", "CAP-53"]
 after: []
 assignee: ""

@@ -4,6 +4,7 @@ key: ""
 type: epic
 title: "Duel values on every card and decks of 8"
 parent: initiative-gameble
+status: done
 covers: ["CAP-39", "CAP-40", "CAP-49", "CAP-7"]
 after: []
 assignee: ""

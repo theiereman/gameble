@@ -4,6 +4,7 @@ key: ""
 type: epic
 title: "The shooting duel, live and against the bot"
 parent: initiative-gameble
+status: done
 covers: ["CAP-41", "CAP-50"]
 after: []
 assignee: ""

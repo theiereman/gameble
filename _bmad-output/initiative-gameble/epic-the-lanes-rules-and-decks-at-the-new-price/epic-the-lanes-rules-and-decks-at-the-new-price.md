@@ -4,6 +4,7 @@ key: ""
 type: epic
 title: "The lanes rules, and decks at the new price"
 parent: initiative-gameble
+status: done
 covers: ["CAP-39", "CAP-40", "CAP-41"]
 after: []
 assignee: ""

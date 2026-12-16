@@ -4,6 +4,7 @@ key: ""
 type: epic
 title: "The lanes board, live and against the bot"
 parent: initiative-gameble
+status: done
 covers: ["CAP-41", "CAP-42", "CAP-50"]
 after: []
 assignee: ""

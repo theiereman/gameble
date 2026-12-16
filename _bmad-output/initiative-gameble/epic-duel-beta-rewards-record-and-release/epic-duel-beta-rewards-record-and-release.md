@@ -4,6 +4,7 @@ key: ""
 type: epic
 title: "The duel beta's rewards, record and release"
 parent: initiative-gameble
+status: done
 covers: ["CAP-42", "CAP-51", "CAP-17", "CAP-20", "CAP-14"]
 after: []
 assignee: ""
