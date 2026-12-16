@@ -10,10 +10,13 @@ class SquadJoinsController < ApplicationController
     if result.success?
       flash[:toast_title] = t("squads.join.title")
       flash[:notice] = t("squads.join.text", name: Game::Squads::DisplayName.call(squad))
+      redirect_to squad_path(token: squad.token), status: :see_other
+    elsif result.failure == :squad_full
+      redirect_to squads_path, alert: t("squads.join.just_full"), status: :see_other
     else
       flash[:alert] = Game::Squads::JoinSquad.failure_message(result.failure)
+      redirect_to squad_path(token: squad.token), status: :see_other
     end
-    redirect_to squad_path(token: squad.token), status: :see_other
   end
 
   private

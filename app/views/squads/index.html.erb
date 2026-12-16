@@ -7,7 +7,7 @@
   <% if @own_squad %>
     <p class="squads__line"><%= t("squads.directory.in_squad_html", name: link_to(squad_name(@own_squad), squad_path(token: @own_squad.token))) %></p>
   <% elsif !open_to_friends %>
-    <p class="squads__line"><%= t("squads.join.private_profile") %> <%= link_to t("squads.directory.settings"), settings_path %></p>
+    <p id="squads-private-line" class="squads__line"><%= t("squads.join.private_profile") %> <%= link_to t("squads.directory.settings"), settings_path %></p>
   <% end %>
   <%= render PanelComponent.new(tag: :section, aria: { labelledby: "squads-public-heading" }) do %>
     <div class="squads__head">
@@ -35,7 +35,7 @@
               <% elsif @own_squad.nil? && open_to_friends %>
                 <%= render ButtonComponent.new(variant: :secondary, size: :small, href: squad_join_path(token: squad.token), method: :post, aria_label: t("squads.join.named", name:)) do %><%= t("squads.join.button") %><% end %>
               <% elsif @own_squad.nil? %>
-                <%= render ButtonComponent.new(variant: :secondary, size: :small, aria_disabled: true, aria_label: t("squads.join.named", name:)) do %><%= t("squads.join.button") %><% end %>
+                <%= render ButtonComponent.new(variant: :secondary, size: :small, aria_disabled: true, aria_label: t("squads.join.named", name:), describedby: "squads-private-line") do %><%= t("squads.join.button") %><% end %>
               <% end %>
             </span>
           </li>

@@ -79,7 +79,8 @@ class SquadsControllerTest < ActionDispatch::IntegrationTest
     get squads_path(locale: :fr)
 
     assert_select ".squads__line", /Votre profil est privé : vous ne pouvez pas rejoindre d'escouade\./
-    assert_select ".squads__row:first-child button[aria-disabled=true]"
+    assert_select ".squads__row:first-child button[aria-disabled=true][aria-describedby=squads-private-line]"
+    assert_select "#squads-private-line"
     assert_select "form[action*='/join']", 0
   end
 
@@ -132,8 +133,8 @@ class SquadsControllerTest < ActionDispatch::IntegrationTest
     sign_in(@free)
 
     post squad_join_path(locale: :fr, token: @world.full_squad.token)
-    assert_redirected_to squad_path(locale: :fr, token: @world.full_squad.token)
-    assert_equal I18n.t("errors.game.squad_full", locale: :fr), flash[:alert]
+    assert_redirected_to squads_path(locale: :fr)
+    assert_equal "Cette escouade vient d'être complétée.", flash[:alert]
 
     post squad_join_path(locale: :fr, token: @world.dissolved_squad.token)
     assert_redirected_to squads_path(locale: :fr)

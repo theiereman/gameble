@@ -4693,6 +4693,7 @@ fr:
       visibility: "Visibilité"
     join:
       button: "Rejoindre"
+      just_full: "Cette escouade vient d'être complétée."
       named: "Rejoindre %{name}"
       private_profile: "Votre profil est privé : vous ne pouvez pas rejoindre d'escouade."
       text: "Vous êtes dans l'escouade %{name}."

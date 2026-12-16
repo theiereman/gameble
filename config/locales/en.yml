@@ -6338,6 +6338,7 @@ en:
       visibility: Visibility
     join:
       button: Join
+      just_full: This squad has just filled up.
       named: Join %{name}
       private_profile: "Your profile is private: you cannot join a squad."
       text: You are in %{name}.

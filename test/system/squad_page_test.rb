@@ -58,6 +58,24 @@ class SquadPageTest < ApplicationSystemTestCase
     assert_selector "h1", text: /this squad does not exist/i
   end
 
+  test "the directory lists a free squad before a full one, hides a private one, joins in one click and tells a member their squad" do
+    world = build_squad_world
+    sign_in_browser(@recruit.steam_id)
+    visit squads_path(locale: :en)
+
+    assert_selector ".squads__row", count: 2
+    assert_selector ".squads__row:first-child .squads__name", text: "Les Veilleurs"
+    assert_selector ".squads__row:last-child", text: "Full"
+    assert_no_text "Cercle Secret"
+
+    within(".squads__row", text: "Les Veilleurs") { click_on "Join" }
+    assert_current_path squad_path(locale: :en, token: world.public_squad.token)
+
+    visit squads_path(locale: :en)
+    assert_selector ".squads__line", text: "You are in Les Veilleurs."
+    assert_no_button "Join"
+  end
+
   test "the squad page, the directory and the founding sheet read at 320 px and at 200 % text" do
     world = build_squad_world
     sign_in_browser(@founder.steam_id)
