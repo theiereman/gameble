@@ -666,15 +666,15 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     assert_select ".hub-showcase .card"
   end
 
-  test "in the personal window a hub load adds a fixed number of queries, however long the history, and none for English or the other hours" do
+  test "in the personal window a hub load adds a fixed number of queries, however long the history and the language, and none for the other hours" do
     travel_to Time.current.utc.next_occurring(:thursday).change(hour: 1)
     sign_in(@player)
     base = hub_query_count(:en)
 
     travel_to Time.current.utc.change(hour: 12, min: 30)
-    assert_equal base, hub_query_count(:en)
     personal = hub_query_count(:fr)
     assert_operator personal, :>, base
+    assert_equal personal, hub_query_count(:en)
 
     Game::PersonalTemplates.library(:new_player, :direction, locale: :fr).each_key.with_index do |mechanism, index|
       Game::RecordPersonalMessageSeen.new.call(player: @player, situation: :new_player, register: :direction, mechanism:, now: Time.current.beginning_of_day - (index % 6 + 1).days).value!

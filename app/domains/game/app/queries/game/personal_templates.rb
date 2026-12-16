@@ -56,10 +56,19 @@ module Game
         jours: translate.(:days, count: facts.account_age_days),
         absence: (translate.(:days, count: facts.days_since_last_seen) if facts.days_since_last_seen),
         chattometre: (signed(facts.index) if facts.index),
-        rang: (translate.(:rank, count: facts.rank, rank: facts.rank, total: facts.ranked_count) if facts.rank && facts.ranked_count),
+        rang: (translate.(:rank, count: facts.rank, ordinal: ordinal(facts.rank, locale:), total: facts.ranked_count) if facts.rank && facts.ranked_count),
         carte: facts.very_rare_card&.title,
         agent: (translate.(:agent, number: agent_number(player, now)) if player)
       }
+    end
+
+    def self.ordinal(number, locale:)
+      category = if number % 10 == 1 && number % 100 != 11 then :one
+      elsif number % 10 == 2 && number % 100 != 12 then :two
+      elsif number % 10 == 3 && number % 100 != 13 then :few
+      else :other
+      end
+      I18n.t("#{KEY_PREFIX}.slots.ordinals.#{category}", locale:, rank: number)
     end
 
     def self.signed(number) = number.positive? ? "+#{number}" : number.to_s
@@ -68,6 +77,6 @@ module Game
       AGENT_NUMBERS.begin + (Zlib.crc32("#{player.id}:#{WeeklyGoal.week_start(now)}") % AGENT_NUMBERS.size)
     end
 
-    private_class_method :slots_of, :signed, :agent_number
+    private_class_method :slots_of, :ordinal, :signed, :agent_number
   end
 end

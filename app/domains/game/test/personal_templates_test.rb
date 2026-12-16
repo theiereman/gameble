@@ -114,9 +114,72 @@ class Game::PersonalTemplatesTest < ActiveSupport::TestCase
     situations.each { |situation| offered(situation).each { assert_no_match(/%\{/, it.text) } }
   end
 
-  test "the English library holds no template yet" do
-    situations.each do |situation|
-      assert_empty Game::PersonalTemplates.call(situation, facts, locale: :en, player: Colleague.new(7))
+  def english_offered(situation, **overrides)
+    Game::PersonalTemplates.call(situation, facts(**overrides), locale: :en, player: Colleague.new(7), now: Time.utc(2026, 12, 16))
+  end
+
+  def english_text_with(situation, fragment, **overrides)
+    english_offered(situation, **overrides).find { it.text.include?(fragment) }&.text
+  end
+
+  def flatten_keys(locale)
+    situations.flat_map do |situation|
+      Game::PersonalTemplates::REGISTERS.flat_map do |register|
+        Game::PersonalTemplates.library(situation, register, locale:).keys.map { [ situation, register, it ] }
+      end
     end
+  end
+
+  test "all fourteen situations have English templates in both registers" do
+    situations.each do |situation|
+      Game::PersonalTemplates::REGISTERS.each do |register|
+        assert_not_empty Game::PersonalTemplates.library(situation, register, locale: :en), "#{situation} #{register}"
+      end
+    end
+  end
+
+  test "every template of the English library is valid" do
+    assert_operator raw_library(locale: :en).size, :>=, 239
+    raw_library(locale: :en).each { |situation, register, mechanism, text| assert_empty Game::PersonalTemplates.violations(text), "#{situation} #{register} #{mechanism}" }
+  end
+
+  test "each French template has an English twin and the other way round" do
+    assert_equal flatten_keys(:fr).sort_by(&:to_s), flatten_keys(:en).sort_by(&:to_s)
+  end
+
+  test "an English template uses the same slots as its French twin" do
+    raw_library(locale: :fr).each do |situation, register, mechanism, text|
+      english = Game::PersonalTemplates.library(situation, register, locale: :en).fetch(mechanism)
+      assert_equal Game::PersonalTemplates.slots_in(text).sort, Game::PersonalTemplates.slots_in(english).sort, "#{situation} #{register} #{mechanism}"
+    end
+  end
+
+  test "English capsules are written in the zero, singular and plural forms" do
+    assert_includes english_text_with(:very_rare_card, "capsule", capsules_this_week: 0), "no capsule"
+    assert_includes english_text_with(:very_rare_card, "capsule", capsules_this_week: 1), "1 capsule"
+    assert_includes english_text_with(:very_rare_card, "capsule", capsules_this_week: 22), "22 capsules"
+  end
+
+  test "English days agree with their count" do
+    assert_includes english_text_with(:return_after_absence, "1 day", days_since_last_seen: 1), "1 day"
+    assert_includes english_text_with(:return_after_absence, "9 days"), "9 days"
+    assert_includes english_text_with(:new_player, "1 day", account_age_days: 1), "1 day"
+  end
+
+  test "the English rank is an ordinal against the ranked players" do
+    { 1 => "1st", 2 => "2nd", 3 => "3rd", 4 => "4th", 11 => "11th", 12 => "12th", 13 => "13th", 21 => "21st", 22 => "22nd", 101 => "101st" }.each do |rank, ordinal|
+      assert_includes english_text_with(:very_lucky, "of 40", rank:), "#{ordinal} of 40"
+    end
+  end
+
+  test "the English index is signed and the agent and card fill their slots" do
+    assert_includes english_text_with(:very_lucky, "-312", index: -312), "-312"
+    assert_includes english_text_with(:very_lucky, "+312", index: 312), "+312"
+    assert_match(/Agent \d{4}/, english_text_with(:return_after_absence, "Agent"))
+    assert_includes english_text_with(:very_rare_card, "Tunic"), "Tunic"
+  end
+
+  test "no offered English text keeps a placeholder" do
+    situations.each { |situation| english_offered(situation).each { assert_no_match(/%\{/, it.text) } }
   end
 end
