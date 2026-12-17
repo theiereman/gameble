@@ -1,4 +1,4 @@
-<%# locals: (line:, index:) %>
+<%# locals: (line:, index:, averaged:) %>
 <% name = @names.fetch(line.card_season_id) %>
 <% card = @cards[line.card_season_id] %>
 <% posted = @posted[line.ref] %>
@@ -27,10 +27,9 @@
         <span class="wanted-line__none"><%= t("market.wanted_choices.new.no_order") %></span>
       <% end %>
     </td>
-    <td class="wanted-line__figure">
-      <span class="wanted-line__label"><%= t("market.wanted_choices.new.heads.average") %></span>
-      <%= render AveragePriceComponent.new(price: line.price, compact: true, flag_few_sales: false) %>
-    </td>
+    <% if averaged %>
+      <td class="wanted-line__figure"><% if (price = sold_price(line.price)) %><span class="wanted-line__label"><%= t("market.wanted_choices.new.heads.average") %></span><%= render AveragePriceComponent.new(price:, compact: true, flag_few_sales: false) %><% end %></td>
+    <% end %>
     <td class="wanted-line__choice">
       <%= render SegmentedComponent.new(name: "lines[#{index}][choice]", id: "#{id}-choice", vertical_on_phone: true,
             label: t("market.wanted_choices.new.group", card: name.title, rarity: rarity_name.downcase, season: name.season_number),
@@ -39,7 +38,7 @@
     </td>
   </tr>
   <tr class="wanted-line__more">
-    <td colspan="5">
+    <td colspan="<%= averaged ? 5 : 4 %>">
       <%= hidden_field_tag "lines[#{index}][ref]", line.ref, id: nil %>
       <%= hidden_field_tag "lines[#{index}][copies]", line.copies, id: nil %>
       <%= render "market/wanted_choices/auction_fields", line:, index:, posted:, pick:, shown: pick.choice == "auction", title: name.title, rarity_name: %>

@@ -251,6 +251,10 @@
     padding: 0;
   }
 
+  .wanted-line__figure:empty {
+    display: none;
+  }
+
   .wanted-auction {
     grid-template-columns: minmax(0, 1fr);
     padding: var(--space-4);

@@ -1,4 +1,6 @@
 module AveragePriceHelper
+  def sold_price(price) = (price unless price.nil? || price.no_sale?)
+
   def average_price_basis(price)
     t("average_price.basis", count: price.sales_used) unless price.nil? || price.no_sale?
   end

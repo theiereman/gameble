@@ -493,7 +493,7 @@ class Market::ListingsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".market-listing__facts > .market-listing__fact:first-child.market-listing__fact--price"
   end
 
-  test "an edition with few sales says so, one with none says No sale in French" do
+  test "an edition with few sales says so, and one with none shows no average price" do
     average_price!(catalog_card_seasons(:rare_card_one), average: 90, sales_used: 2)
 
     annonce
@@ -502,9 +502,7 @@ class Market::ListingsControllerTest < ActionDispatch::IntegrationTest
 
     forget_average_prices!
     annonce(locale: :fr)
-    assert_select ".market-listing__fact--price dt", "Prix moyen"
-    assert_select ".market-listing__fact--price .average-price--none", "Sans vente"
-    assert_select ".market-listing__fact--price .average-price__basis", false
+    assert_select ".market-listing__fact--price", false
   end
 
   test "no average price shows before the market's first opening" do

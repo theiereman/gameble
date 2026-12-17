@@ -175,6 +175,16 @@
 @media (min-width: 720px) {
   .order-form__columns {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+  }
+
+  .order-form__side > .order-form__panel,
+  .order-form__panel > .order-form__form {
+    flex: 1;
+  }
+
+  .order-form__form > .market-bid__small {
+    margin-top: auto;
   }
 }
 

@@ -24,7 +24,7 @@
         <%= render CardComponent.new(card: @listing.card, size: :l) %>
       <% end %>
       <dl class="market-listing__facts">
-        <% if @price %>
+        <% if sold_price(@price) %>
           <div class="market-listing__fact market-listing__fact--price">
             <dt><%= t(".average_price") %></dt>
             <dd>

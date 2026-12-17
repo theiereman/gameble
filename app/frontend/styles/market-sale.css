@@ -348,6 +348,10 @@
   font: var(--font-body-small);
 }
 
+.sale-price:empty {
+  display: none;
+}
+
 .sale-price__value {
   display: flex;
   flex-direction: column;

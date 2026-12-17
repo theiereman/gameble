@@ -671,16 +671,16 @@ class Market::SalesControllerTest < ActionDispatch::IntegrationTest
     assert_select ".sale-price .average-price", false
   end
 
-  test "an edition without any sale says so, in the cell and the form" do
+  test "an edition without any sale shows no average price, in the cell or the form" do
     after_the_first_opening
     hold(@player, @epic.id, 1)
     sign_in(@player)
 
     get new_market_sale_path(locale: :en)
 
-    assert_select "[role=option] .sale-cell__price .average-price--none", "No sale"
-    assert_select ".sale-price[data-ref=?] .average-price--none", ref(@epic)
-    assert_select ".sale-price .sale-field__label", "Average price"
+    assert_select "[role=option] .sale-cell__price", false
+    assert_select "template[data-listing-form-target=priceTemplate]", false
+    assert_select ".sale-price:empty[data-ref=?]", ref(@epic)
   end
 
   test "a single free edition opens chosen with its price already in the form, with its sale count" do
