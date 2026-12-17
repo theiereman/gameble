@@ -1,0 +1,8 @@
+<%# locals: (scope:, column:) %>
+<% label = t("back_office.duels.show.columns.#{column}") %>
+<% tip = t("back_office.duels.show.column_tips.#{column}", default: nil) %>
+<% if tip %>
+  <span class="with-help"><%= label %><%= render "back_office/help", id: "duels-#{scope}-#{column}-help", text: tip, label: %></span>
+<% else %>
+  <%= label %>
+<% end %>

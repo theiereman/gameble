@@ -3,10 +3,6 @@
 <div class="stack">
   <h1><%= t(".heading") %></h1>
 
-  <%= render PanelComponent.new(tag: :p) do %>
-    <%= t(".intro") %>
-  <% end %>
-
   <% if @seasons.empty? %>
     <%= render PanelComponent.new(tag: :p) do %>
       <%= t(".empty") %>
@@ -60,7 +56,7 @@
   <% draft = @seasons.find(&:draft?) %>
   <% if draft %>
     <% if @preview %>
-      <%= render "preview", panel: @preview, heading: t("back_office.seasons.preview.heading", number: draft.number), intro: t("back_office.seasons.preview.intro") %>
+      <%= render "preview", panel: @preview, heading: t("back_office.seasons.preview.heading", number: draft.number) %>
     <% end %>
 
     <% if @unfinished_import %>

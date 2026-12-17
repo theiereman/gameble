@@ -18,7 +18,6 @@
 
     <section class="stack roadmap-editor__preview" aria-labelledby="roadmap-preview-heading">
       <h2 id="roadmap-preview-heading"><%= t(".preview_heading") %></h2>
-      <p class="ban-form__hint"><%= t(".preview_hint") %></p>
       <fieldset class="roadmap-editor__locales">
         <legend><%= t(".preview_language") %></legend>
         <% I18n.available_locales.map(&:to_s).each do |locale| %>
@@ -43,7 +42,6 @@
           <%= render ButtonComponent.new(variant: :secondary, size: :small, type: :submit, formnovalidate: true, formaction: translate_back_office_roadmap_path,
                 data: { turbo_submits_with: t(".translating") }) do %><%= t(".translate") %><% end %>
         </p>
-        <p class="ban-form__hint"><%= t(".translate_hint") %></p>
       <% else %>
         <p class="ban-form__hint" data-claude-writer-missing><%= t("back_office.release_notes.assistant.no_key") %></p>
       <% end %>

@@ -49,7 +49,6 @@
       <% if @review %>
         <section class="stack" aria-labelledby="import-run-review" data-import-run-review>
           <h2 id="import-run-review"><%= t(".review_heading") %></h2>
-          <%= render PanelComponent.new(tag: :p) do %><%= t(".review_intro") %><% end %>
           <table class="ledger">
             <caption class="visually-hidden"><%= t(".review_gap_caption") %></caption>
             <tbody>
@@ -82,7 +81,7 @@
               </tbody>
             </table>
           <% end %>
-          <%= render "back_office/seasons/preview", panel: @review.panel, heading: t(".preview_heading"), intro: t(".preview_intro") %>
+          <%= render "back_office/seasons/preview", panel: @review.panel, heading: t(".preview_heading") %>
           <p>
             <%= render ButtonComponent.new(variant: :primary, href: promote_back_office_import_run_path(@import_run), method: :post,
                   confirm: t(".promote_confirm")) do %><%= t(".promote") %><% end %>

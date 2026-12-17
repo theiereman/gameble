@@ -17,7 +17,6 @@
         <%= text_field_tag :version, @suggested_version, id: "release-note-new-version", class: "ban-form__field", required: true,
               placeholder: "v1.3.0", pattern: 'v\d+\.\d+\.\d+', autocomplete: "off" %>
       </p>
-      <p class="ban-form__hint"><%= t(".prefill_hint") %></p>
       <p class="announcement-editor__actions">
         <%= render ButtonComponent.new(type: :submit) do %><%= t(".create") %><% end %>
       </p>

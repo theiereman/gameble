@@ -65,7 +65,7 @@ module BackOffice
       assert_predicate note, :preparing?
       assert_equal [ "", "" ], [ note.body_fr, note.body_en ]
       assert_enqueued_with(job: PrepareReleaseNoteJob, args: [ @administrator, note.token ])
-      assert_match(/Les commits de v1.3.0 arrivent de GitHub/, flash[:notice])
+      assert_match(/Le brouillon de v1.3.0 s'affiche ici/, flash[:notice])
       follow_redirect!
       assert_select "[data-release-note-version='v1.3.0'][data-release-note-state=preparing]", /En préparation/
       assert_select "turbo-cable-stream-source[signed-stream-name]"

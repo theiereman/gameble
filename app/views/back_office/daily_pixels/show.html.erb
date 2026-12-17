@@ -3,7 +3,7 @@
 <div class="stack">
   <h1><%= t(".heading") %></h1>
 
-  <%= render PanelComponent.new(tag: :p) do %><%= t(".intro", count: Game::DailyPixel::RecentDays::DEFAULT_DAYS) %><% end %>
+  <%= render PanelComponent.new(tag: :p) do %><%= t(".intro") %><% end %>
 
   <% if @days.empty? %>
     <%= render PanelComponent.new(tag: :p, quiet: true, data: { daily_pixel_empty: true }) do %><%= t(".empty") %><% end %>

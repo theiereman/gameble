@@ -4,7 +4,7 @@
   <h1><%= t(".heading") %></h1>
 
   <%= render PanelComponent.new(tag: :p) do %>
-    <%= t(".intro", length: Accounts::TextLimits::CREDIT_DONOR_NAME) %>
+    <%= t(".intro") %>
   <% end %>
 
   <%= form_with url: back_office_credit_donors_path, method: :post, class: "announcement-editor" do %>

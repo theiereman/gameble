@@ -3,10 +3,6 @@
 <div class="stack">
   <h1><%= t(".heading") %></h1>
 
-  <%= render PanelComponent.new(tag: :p) do %>
-    <%= t(".intro") %>
-  <% end %>
-
   <% Accounts::FeedbackFeatures::ALL.each do |feature| %>
     <% feedbacks = @by_feature.fetch(feature, []) %>
     <section class="stack" aria-labelledby="feedback-<%= feature %>" data-feedback-feature="<%= feature %>">

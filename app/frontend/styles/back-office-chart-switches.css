@@ -1,6 +1,5 @@
 /* ---- Back-office market: one publication switch per public chart ---- */
 
-.chart-switches__intro,
 .chart-switches__reason {
   margin: 0;
   color: var(--color-muted);

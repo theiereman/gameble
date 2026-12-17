@@ -6,10 +6,6 @@
 
   <%= render "back_office/markets/navigation", current: :health %>
 
-  <%= render PanelComponent.new(tag: :p) do %>
-    <%= t(".intro") %>
-  <% end %>
-
   <section class="stack" aria-labelledby="health-indicators-heading">
     <h2 id="health-indicators-heading"><%= t(".indicators_heading") %></h2>
     <ul class="market-health__indicators">

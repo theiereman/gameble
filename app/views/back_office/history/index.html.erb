@@ -3,10 +3,6 @@
 <div class="stack">
   <h1><%= @player ? t(".heading_player", name: moderation_name(@player)) : t(".heading") %></h1>
 
-  <%= render PanelComponent.new(tag: :p) do %>
-    <%= t(".intro") %>
-  <% end %>
-
   <% if @filtered && @player.nil? %>
     <%= render PanelComponent.new(tag: :p, data: { moderation_history_empty: "unknown_player" }) do %>
       <%= t(".unknown_player") %>

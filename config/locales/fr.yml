@@ -792,11 +792,12 @@ fr:
         reach: "Un ordre n'atteint que les raretés, à partir de Rare, dont il atteint le prix minimum ; le formulaire dit lesquelles. Une carte publiée seulement en Commune ou en Peu commune ne prend aucun ordre."
         title: "Les ordres d'achat"
   back_office:
+    rank_tip: Un officier n'agit que sur un rang inférieur au sien.
+    help_button: "À propos : %{label}"
     chart_switches:
       cancel: "ANNULER"
       confirm: "Publier %{chart} pour tous les joueurs ?"
       heading: "GRAPHES PUBLICS"
-      intro: "Un interrupteur par graphe, rien ne s'ouvre seul."
       names:
         edition_sales: "Ventes d'une édition"
         rarity_prices: "Prix en jours de capsules et indice"
@@ -814,7 +815,6 @@ fr:
         condensing: "Claude relit les commits…"
         translate: "Traduire en anglais"
         translating: "Claude traduit…"
-        hint: "CONDENSER relit les commits de la version et propose une note plus courte, à vérifier commit par commit avant de l'utiliser. TRADUIRE remplit l'anglais depuis le français. Rien n'est enregistré tant que vous n'enregistrez pas."
         no_key: "L'aide de Claude est désactivée : la clé de l'API Claude (ANTHROPIC_API_KEY) n'est pas configurée."
         translated: "L'anglais est rempli depuis le français. Relisez-le, puis enregistrez."
         condensed:
@@ -836,7 +836,6 @@ fr:
         proposal: "Note proposée"
         sources: "Commits de la version"
         apply: "Utiliser cette proposition"
-        apply_hint: "Remplace le titre et le texte français. Traduisez ensuite en anglais, puis enregistrez."
         too_long: "La proposition dépasse %{length} caractères : raccourcissez-la après l'avoir utilisée."
         statuses:
           kept:
@@ -846,7 +845,7 @@ fr:
           dropped: "Écarté : %{reason}"
           forgotten: "Oublié par Claude : à vérifier"
       create:
-        preparing: "Les commits de %{version} arrivent de GitHub, et Claude les condense et les traduit s'il le peut : la note s'affiche ici en brouillon à relire d'ici une minute. Si GitHub ne donne aucun commit, le brouillon part de zéro."
+        preparing: "Le brouillon de %{version} s'affiche ici d'ici une minute."
         skipped: "%{version} n'a pas besoin de note : le rappel a disparu."
       edit:
         body: Texte
@@ -863,7 +862,6 @@ fr:
           fr: Français
         preview_heading: "Aperçu"
         preview_language: "Langue de l'aperçu"
-        ready_hint: "La production montre la note prête la plus récente dont elle tourne la version ou une suivante ; un retour en arrière la retire de lui-même."
         save: "Enregistrer la note"
         state_heading: "Son état"
         title: Titre
@@ -876,11 +874,10 @@ fr:
         edit: Modifier
         empty: "Aucune note pour l'instant."
         heading: "Les notes de version"
-        intro: "Une note par version de production, montrée une fois à chaque joueur sur le hub, dans sa langue, dès que la production la tourne. La production tourne %{running}."
+        intro: "La production tourne %{running}."
         list_heading: "Toutes les notes, de la plus récente version à la plus ancienne"
         new_heading: "Une nouvelle note"
         no_release: "aucune version"
-        prefill_hint: "La note part des commits de la version sur GitHub : ses nouveautés et ses corrections, à réécrire pour les joueurs."
         reads:
           zero: "vue par aucun joueur"
           one: "vue par %{count} joueur"
@@ -913,10 +910,15 @@ fr:
           players: "Joueurs"
         empty: "Personne n'a encore joué au Pixel du jour."
         heading: "Le Pixel du jour"
-        intro: "Les %{count} derniers jours, des chiffres seulement. Un joueur qui n'a pas fini compte comme joueur et comme en cours."
+        intro: Un joueur qui n'a pas fini compte comme en cours.
     duels:
       no_value: "—"
       show:
+        column_tips:
+          mean_score: Sur les duels terminés aux points.
+          mean_gap: Sur les duels terminés aux points.
+          empty_turns: Un joueur qui n'a rien posé ni confirmé à un tour révélé.
+          long_shots: Un tir à moins de 30 % de chances de toucher.
         columns:
           absence_losses: "Perdus par absence"
           bot_wins: "Gagnés par le joueur"
@@ -933,9 +935,6 @@ fr:
           shots_per_duel: "Tirs par duel"
           staked: "Avec mise"
         heading: "Comment se jouent les duels"
-        intro:
-          lanes: "Les duels terminés d'une version des règles. Le score moyen et l'écart moyen portent sur les duels terminés aux points ; un tour vide est un joueur qui n'a rien posé ni confirmé à un tour révélé."
-          shooting: "Les duels terminés d'une version des règles. Chaque part est calculée sur les duels terminés ; un tir long a moins de 30 % de chances de toucher."
         live:
           caption: "Duels contre des joueurs, en direct ou en différé"
           empty: "Aucun duel contre un joueur n'est terminé sous ces règles."
@@ -950,6 +949,7 @@ fr:
           empty: "Aucun duel d'entraînement n'est terminé sous ces règles."
           heading: "Duels d'entraînement"
         styles:
+          tip: "Le taux de victoire de chaque ligne contre chaque autre style, sur les duels contre des joueurs terminés aux points. Un nul n'est pas une victoire ; un duel entre deux decks d'un même style est écarté."
           bands:
             balanced: "Équilibrés"
             leaning_strikers: "Plutôt attaquants"
@@ -962,7 +962,6 @@ fr:
           duels: "Duels"
           empty: "Aucun duel contre un joueur ne s'est terminé aux points sous ces règles."
           heading: "Styles de deck"
-          intro: "Le taux de victoire de chaque ligne contre chaque autre style, avec le nombre de duels derrière, sur les duels contre des joueurs terminés aux points. Un nul n'est pas une victoire, et un duel entre deux decks d'un même style est écarté."
           overall: "Contre les autres"
           size:
             one: "%{count} carte"
@@ -978,7 +977,6 @@ fr:
           zero: "aucun feedback"
         empty: "Rien pour l'instant."
         heading: "Testing"
-        intro: "Ce que les joueurs ont écrit sur les fonctionnalités que vous leur avez demandé de tester, du plus récent au plus ancien."
     announcements:
       create:
         created: "L'annonce est enregistrée."
@@ -993,7 +991,7 @@ fr:
           zero: "fermée par aucun joueur"
         empty: "Aucune annonce pour l'instant."
         heading: "Les annonces"
-        intro: "Un message montré à chaque joueur et visiteur sur un bandeau rouge sous la barre du haut, dans sa langue, %{length} caractères au plus. Une annonce à la fois ; chaque joueur la ferme pour de bon. Une nouvelle annonce réapparaît pour tout le monde."
+        intro: Une annonce à la fois ; chaque joueur la ferme pour de bon.
         list_heading: "Toutes les annonces, la plus récente d'abord"
         new_heading: "Une nouvelle annonce"
         publish: "Afficher sur le bandeau"
@@ -1053,10 +1051,6 @@ fr:
           todo: "Si elle dépasse son seuil, relevez le timbre de la rareté que les plus riches échangent le plus."
           what: "La part de tous les PiCoins détenue par le centième le plus riche des joueurs qui en ont."
           why: "Une part élevée veut dire que quelques joueurs font les prix et que les autres ne peuvent plus suivre."
-      lines:
-        todo: "Que faire"
-        what: "Ce qui se passe"
-        why: "Pourquoi c'est important"
       no_threshold: "Aucun seuil d'alerte n'est réglé."
       no_value: "—"
       not_enough_data: "Pas encore assez de données"
@@ -1070,7 +1064,6 @@ fr:
           prices: "Coefficient %{coefficient} : Commune %{common}, Peu commune %{uncommon}, Rare %{rare}."
         heading: "La santé de l'économie"
         indicators_heading: "Les quatre indicateurs"
-        intro: "Chaque indicateur est calculé depuis les instantanés de la nuit et s'explique lui-même. Rien sur cette page ne modifie le marché."
         oldest_due:
           age: "L'annonce la plus ancienne à clore a %{age} de retard."
           heading: "Clôtures et expirations en retard"
@@ -1117,7 +1110,7 @@ fr:
         empty: "Aucun compte ne correspond à un signal."
         facts: "Faits"
         heading: "Signaux de comptes alternatifs"
-        intro: "Des comptes qui ouvrent des capsules, échangent, vendent, enchérissent ou achètent aux Archives comme le ferait un compte alternatif qui alimente un autre. Un signal est un indice, pas une preuve : il ne change rien au compte, et toute action passe par le bannissement de la page des joueurs. Les signaux sont remplacés chaque nuit et aucun joueur ne les voit."
+        intro: "Un signal est un indice, pas une preuve : il ne change rien au compte."
         other_account: "Autre compte"
         refreshed_at: "Actualisé"
         signal: "Signal"
@@ -1196,7 +1189,6 @@ fr:
           soft_close_seconds: "Une enchère placée dans les dernières secondes repousse la fin à ce nombre de secondes après elle. Les autres enchérisseurs ont ainsi le temps de répondre à une enchère de dernière minute. La monter rend le sniping plus difficile mais les enchères peuvent durer plus longtemps."
           stamp: "Les PiCoins qu'un vendeur paie, et perd, pour mettre en vente une carte de la rareté ; il doit pouvoir les couvrir. Il compte dans le plancher sans perte sous le prix minimum, et une alerte peut proposer de le relever de moitié. Le monter détruit plus de PiCoins et décourage les ventes à bas prix."
           unusual_maximum_multiple: "Quand le maximum d'un enchérisseur atteint ce multiple du prix courant de l'enchère, l'enchère demande d'abord une confirmation. Cela protège d'un montant mal tapé. Le baisser la demande plus souvent."
-        help_button: "À propos : %{label}"
         hints:
           bounds: "De %{min} à %{max}."
           currently: "Actuellement %{value}."
@@ -1264,7 +1256,6 @@ fr:
           preselected_not_a_duration: "La durée présélectionnée doit être l'une des trois durées."
       show:
         heading: "Le marché"
-        intro: "Ouvrir le marché aux joueurs, ou le rouvrir après une suspension. Le teaser reste à l'adresse du marché jusqu'à ce que le marché le remplace."
         state:
           never_opened: "Le marché n'a jamais été ouvert."
           open: "Le marché est ouvert. Première ouverture :"
@@ -1284,55 +1275,38 @@ fr:
         tiles:
           reports:
             title: "Les signalements"
-            text: "Les joueurs signalés qui attendent une décision."
           players:
             title: "Les joueurs"
-            text: "Chercher un joueur, le bannir ou l'effacer."
           bans:
             title: "Les bannis"
-            text: "Les joueurs bannis, et lever un ban."
           history:
             title: "L'historique"
-            text: "Chaque ban, levée, rejet et effacement."
           import_runs:
             title: "L'import Steam"
-            text: "Lancer un import, relire et promouvoir le lot."
           seasons:
             title: "Les saisons"
-            text: "Publier la saison suivante du catalogue."
           themes:
             title: "Les thèmes"
-            text: "Ranger les tags Steam dans les thèmes."
           cards:
             title: "La presse à cartes"
-            text: "Les deux rendus d'une carte côte à côte."
           release_notes:
             title: "Les notes de version"
-            text: "Ce que voit chaque joueur après une mise à jour."
           feedbacks:
             title: "Testing"
-            text: "Les retours des joueurs sur les fonctionnalités en test."
           daily_pixel:
             title: "Le Pixel du jour"
-            text: "Les joueurs, trouveurs et échecs de chaque jour."
           duels:
             title: "Les duels"
-            text: "Comment se jouent les duels, par version des règles."
           announcements:
             title: "Les annonces"
-            text: "Le bandeau rouge, en français et en anglais."
           credit_donors:
             title: "Les donateurs des crédits"
-            text: "Les donateurs remerciés sur la page des crédits."
           roadmap:
             title: "La feuille de route"
-            text: "Les jalons et les histoires de la page d'accueil."
           market:
             title: "Le marché"
-            text: "Ouvrir le marché et l'annoncer."
           jobs:
             title: "La file des tâches"
-            text: "Les tâches en file, en cours et en échec."
         status:
           reports:
             zero: "Aucun en attente"
@@ -1349,7 +1323,6 @@ fr:
     reports:
       index:
         heading: "Les signalements"
-        intro: "Chaque ligne est un joueur signalé, le signalement le plus récent en premier. BANNIR le suspend : il ne peut plus se connecter, son profil disparaît pour les joueurs, ses échanges en cours sont annulés et ses amitiés rompues. CLASSER écarte ses signalements sans toucher au joueur ; un signalement d'un joueur qui ne l'avait pas encore signalé le ramène ici. Un officier n'agit que sur un rang inférieur au sien."
         empty: "Aucun signalement n'attend les officiers."
         caption: "Joueurs signalés, le signalement le plus récent en premier"
         player: "Joueur"
@@ -1365,7 +1338,6 @@ fr:
     bans:
       index:
         heading: "Les bannis"
-        intro: "Les joueurs bannis, le plus récent en premier. LEVER LE BAN leur rend la connexion et leur profil ; les amitiés et les échanges perdus ne reviennent pas. Un officier n'agit que sur un rang inférieur au sien."
         empty: "Aucun joueur n'est banni."
         caption: "Joueurs bannis, le plus récent en premier"
         player: "Joueur"
@@ -1404,7 +1376,7 @@ fr:
         add: "Ajouter le donateur"
         empty: "Aucun donateur pour l'instant."
         heading: "Les donateurs des crédits"
-        intro: "Les noms remerciés dans les crédits, %{length} caractères au plus chacun. Un donateur n'a pas besoin de compte : écrivez le nom comme il souhaite le lire."
+        intro: Un nom par ligne, écrit comme le donateur souhaite le lire.
         list_heading: "Tous les donateurs, par ordre d'arrivée"
         name_label: "Nom du donateur"
         remove: "Retirer"
@@ -1427,7 +1399,6 @@ fr:
         erased: "Le compte de %{name} est effacé."
       index:
         heading: "Les joueurs"
-        intro: "Tous les joueurs de la Confrérie, bannis compris, le compte le plus récent en premier. Cherchez un joueur par une partie de son nom ou par son identifiant Steam complet. BANNIR le suspend sans attendre de signalement ; LEVER LE BAN lui rend la connexion et son profil. Un administrateur peut EFFACER le compte d'un joueur banni, ce qui libère son identifiant Steam : la personne pourrait se réinscrire sans le ban. Un officier n'agit que sur un rang inférieur au sien."
         search_label: "Chercher un joueur"
         search_placeholder: "Nom ou identifiant Steam"
         search_submit: "Chercher"
@@ -1465,7 +1436,6 @@ fr:
       index:
         heading: "L'historique de modération"
         heading_player: "L'historique de %{name}"
-        intro: "Chaque bannissement, levée de ban, classement de signalements et effacement, le plus récent en premier, avec l'officier qui a agi et, pour un bannissement, la raison qu'il a donnée. Chaque ligne s'efface un an après sa fin, comme le dit la notice de confidentialité. Les bannissements faits avant que la raison soit demandée n'en ont pas."
         empty: "Aucune action de modération n'est encore consignée."
         player_empty: "Aucune action de modération ne concerne %{name}."
         unknown_player: "Aucun joueur ne correspond à ce lien."
@@ -1503,7 +1473,6 @@ fr:
         cards: "Inscription des cartes"
       index:
         heading: "L'import Steam"
-        intro: "Chaque passe recopie la liste des jeux Steam dans les registres de la Confrérie, compte leurs évaluations et écarte les jeux qui en ont moins de 500, puis recopie les pages du magasin des jeux retenus, en français et en anglais, avec leurs étiquettes, avant de les mettre en réserve comme cartes à côté de la saison en brouillon, page après page. Le brouillon n'est remplacé que lorsque tu promeus une passe terminée. Une passe à la fois."
         start: "Lancer un import"
         empty: "Aucun import n'a encore tourné. Les registres attendent leur première page."
         caption: "Passes d'import, la plus récente en premier"
@@ -1534,7 +1503,6 @@ fr:
         abandon: "Abandonner cette passe"
         abandon_confirm: "Abandonner cette passe pour de bon ? Elle ne pourra plus jamais être reprise, ses cartes en réserve sont supprimées, et la saison en brouillon reste telle quelle."
         review_heading: "À relire avant la promotion"
-        review_intro: "Les cartes de cette passe attendent à côté de la saison en brouillon. Promeus-les pour remplacer d'un coup les cartes du brouillon par celles-ci, ou jette-les pour laisser le brouillon tel quel."
         review_gap_caption: "L'écart entre les cartes en réserve et la saison en brouillon"
         staged_cards: "Cartes en réserve"
         draft_cards: "Cartes du brouillon"
@@ -1546,7 +1514,6 @@ fr:
         tier: "Rareté"
         cards: "Cartes"
         preview_heading: "La saison, si ces cartes étaient promues puis publiées"
-        preview_intro: "Ce que donnerait la publication une fois les cartes en réserve à la place de celles du brouillon. Les raretés, les thèmes et les collections sont lus sur les cartes en réserve. Rien n'est écrit ici."
         promote: "PROMOUVOIR"
         promote_confirm: "Remplacer les cartes de la saison en brouillon par les cartes en réserve de cette passe ? Le brouillon est alors remplacé d'un seul coup."
         discard: "JETER"
@@ -1568,7 +1535,7 @@ fr:
     cards:
       index:
         heading: "La presse à cartes"
-        intro: "La face de chaque rareté aux quatre tailles, puis chaque rareté en taille M avec les effets de la capsule. Survolez une carte pour l'incliner. L'image est un échantillon du coffre de la Confrérie ; celle de la peu commune manque exprès, pour montrer une carte sans image."
+        intro: L'image de la peu commune manque exprès.
         label: "%{rarity}, %{size}"
         booster_label: "%{rarity}, %{size}, capsule"
         sizes:
@@ -1588,7 +1555,6 @@ fr:
         published: "Publiée"
       index:
         heading: "Les saisons du catalogue"
-        intro: "Les imports remplissent la saison en brouillon. La publier répartit ses cartes entre les cinq raretés, les numérote, les relie en thèmes, franchises, studios, panthéon et OVNI, et l'ouvre au tirage, d'un seul coup. Une saison publiée garde pour toujours ses cartes, ses raretés, leurs numéros et ses collections ; seul son nom peut encore changer."
         empty: "Aucune saison pour l'instant. Le premier import ouvrira le brouillon."
         caption: "Saisons du catalogue, par numéro"
         number: "Saison"
@@ -1622,10 +1588,8 @@ fr:
         score_version: "version %{version}"
         no_score_version: "aucune notée (avant les versions)"
         published_heading: "La saison %{number}, telle que publiée"
-        published_intro: "Ce que la publication a inscrit pour cette saison, lu tel quel : les cartes et le score minimal de chaque rareté, et les collections. Seul le nom de la saison se change ici ; rien d'autre n'est écrit et rien n'est retaillé. Les thèmes et les OVNI sont les collections inscrites à la publication."
       preview:
         heading: "La saison %{number}, si elle était publiée maintenant"
-        intro: "Ce que donnerait la publication du brouillon aujourd'hui, lu sur ses cartes telles qu'elles sont. Rien n'est écrit ici. La formule de prestige et les parts des raretés vivent dans le code ; les thèmes se gèrent sur la page des thèmes. Change l'un ou l'autre, recalcule le dernier import si la formule ou les thèmes ont changé, puis relis ceci."
         rescore_needed: "Les thèmes ont changé depuis le calcul des cartes : recalcule le dernier import pour en voir l'effet ici."
         scores: "Scores de prestige"
         scores_caption: "Scores de prestige de la saison : le plus bas, les centiles, le plus haut"
@@ -1678,11 +1642,9 @@ fr:
       show:
         translate: "Traduire en anglais les lignes vides"
         translating: "Claude traduit…"
-        translate_hint: "Claude remplit l'anglais de chaque ligne qui n'en a pas, depuis le français. Relisez, puis enregistrez."
         heading: "La feuille de route"
-        intro: "Chaque étape de la feuille de route de l'accueil et les histoires dessous, dans un seul formulaire. Modifie, ajoute, déplace et retire des lignes, puis enregistre le tout d'un coup ; rien ne change sur le site avant. L'ordre des lignes est l'ordre sur l'accueil et sur la page de la feuille de route."
+        intro: Rien ne change sur le site avant l'enregistrement.
         preview_heading: "Sur la page d'accueil"
-        preview_hint: "Ce que la feuille de route de l'accueil montrerait avec les lignes telles qu'elles sont ci-dessous, enregistrées ou non. Les lignes masquées n'y figurent pas, et l'accueil ne garde que ses premières étapes et histoires."
         preview_language: "Langue de l'aperçu"
         locales:
           fr: "Français"
@@ -1717,7 +1679,7 @@ fr:
     themes:
       index:
         heading: "Les thèmes"
-        intro: "Les tags que les cartes du brouillon portent parmi leurs cinq plus votés, avec les jeux qui les portent. Rattache un tag à un thème, fais-en un thème (son nom anglais est prérempli, saisis le français) ou écarte-le : ce n'est pas un thème. La publication est refusée tant qu'un tag n'est pas classé. Un changement atteint les cartes quand le dernier import est recalculé."
+        intro: La publication est refusée tant qu'un tag n'est pas classé.
         rescore_needed: "Le classement a changé depuis le calcul des cartes : recalcule le dernier import avant de lire la saison."
         import_runs: "Ouvrir les imports Steam"
         tags_heading: "Les tags du brouillon"

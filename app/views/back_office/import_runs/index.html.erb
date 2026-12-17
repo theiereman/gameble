@@ -3,10 +3,6 @@
 <div class="stack">
   <h1><%= t(".heading") %></h1>
 
-  <%= render PanelComponent.new(tag: :p) do %>
-    <%= t(".intro") %>
-  <% end %>
-
   <p>
     <%= render ButtonComponent.new(variant: :primary, href: back_office_import_runs_path, method: :post) do %><%= t(".start") %><% end %>
   </p>

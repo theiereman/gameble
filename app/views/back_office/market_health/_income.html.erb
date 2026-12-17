@@ -2,7 +2,7 @@
 <% read = days_of_income.values.any? { !it.last.nil? } %>
 <article class="market-health__tile" aria-labelledby="health-days-of-income-title" data-health-indicator="days_of_income"
          data-health-state="<%= read ? "read" : "no-data" %>">
-  <h3 class="market-health__title" id="health-days-of-income-title"><%= t("back_office.market_health.indicators.days_of_income.title") %></h3>
+  <%= render "back_office/market_health/title", key: :days_of_income %>
 
   <% if read %>
     <table class="market-health__income">
@@ -23,7 +23,6 @@
         <% end %>
       </tbody>
     </table>
-    <%= render "back_office/market_health/lines", key: :days_of_income %>
   <% else %>
     <p class="market-health__no-data"><%= t("back_office.market_health.not_enough_data") %></p>
   <% end %>
