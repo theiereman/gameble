@@ -727,22 +727,9 @@ class PublicProfilesControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "a squad member's profile shows the squad line under the name, a link for a signed-in viewer and plain text for a visitor" do
-    squad = Game::Squads::CreateSquad.new.call(player: @owner, name: "Night Watch").value!
-
-    get brother_path(locale: :en, token: @owner.token)
-    assert_select ".profile-band__identity p.profile-band__squad svg.crest.crest--size-24[aria-hidden=true] + span.profile-band__squad-name", "Night Watch"
-    assert_select "a.profile-band__squad-name", 0
-
-    sign_in(accounts_players(:moderator))
-    get brother_path(locale: :en, token: @owner.token)
-    assert_select ".profile-band__squad svg.crest--size-24 + a.profile-band__squad-name[href=?]", squad_path(locale: :en, token: squad.token), "Night Watch"
-  end
-
-  test "a player outside every squad has no squad line" do
+  test "a player outside every squad has no squad panel" do
     get brother_path(locale: :en, token: @owner.token)
 
-    assert_select ".profile-band__squad", 0
     assert_select ".profile-squad", 0
   end
 

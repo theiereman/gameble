@@ -87,8 +87,7 @@ class WarsControllerTest < ActionDispatch::IntegrationTest
     get home_path(locale: :fr)
 
     assert_select ".war-panel" do
-      assert_select ".war-panel__time[aria-hidden=true]", "PROCHAINE LUNDI"
-      assert_select ".visually-hidden", "Prochaine guerre lundi"
+      assert_select ".war-panel__time", 0
       assert_select ".war-front", 0
       assert_equal [ "Escouade 1", "Escouade 0" ], css_select(".squads__row .squads__name").map(&:text)
       assert_select ".squads__row:first-child svg.crest.crest--size-32[aria-hidden=true]"

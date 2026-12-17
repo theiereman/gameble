@@ -6761,8 +6761,6 @@ fr:
     panel:
       against: contre
       heading: GUERRE
-      next_war: PROCHAINE LUNDI
-      next_war_spoken: Prochaine guerre lundi
       no_squad_to_join: "Aucune escouade ouverte pour l'instant."
       see_squad: Voir l'escouade
       see_war: Voir la guerre

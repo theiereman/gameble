@@ -7,9 +7,6 @@
       <% short, spoken = war_time_text(board) %>
       <span class="war-panel__time" aria-hidden="true"><%= short %></span>
       <span class="visually-hidden"><%= spoken %></span>
-    <% elsif panel.state == :no_squad %>
-      <span class="war-panel__time" aria-hidden="true"><%= t(".next_war") %></span>
-      <span class="visually-hidden"><%= t(".next_war_spoken") %></span>
     <% end %>
   </div>
   <% if panel.state == :no_squad %>

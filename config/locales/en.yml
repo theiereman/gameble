@@ -6950,8 +6950,6 @@ en:
     panel:
       against: against
       heading: WAR
-      next_war: NEXT MONDAY
-      next_war_spoken: Next war on Monday
       no_squad_to_join: No open squad for now.
       see_squad: See the squad
       see_war: See the war
