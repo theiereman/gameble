@@ -65,6 +65,13 @@
   flex-wrap: wrap;
   gap: var(--space-2) var(--space-4);
   align-items: baseline;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-danger-text);
+  background: var(--color-danger-bg);
+}
+
+.squad__name-notice .squad__note {
+  color: var(--color-danger-text);
 }
 
 .squad__note,
