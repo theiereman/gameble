@@ -4746,7 +4746,7 @@ fr:
         star: "Étoile"
         swords: "Épées croisées"
         tower: "Tour"
-      leave: "Quitter sans enregistrer le blason ?"
+      leave: "Quitter sans enregistrer le blason ?"
       palette:
         deep: "Bleu profond"
         glacier: "Bleu glacier"
@@ -4767,7 +4767,7 @@ fr:
         plain: "Uni"
         stripes: "Rayures"
       preview: "Aperçu"
-      preview_label: "Blason : %{shape}, %{pattern}, %{color_1} et %{color_2}, %{icon}"
+      preview_label: "Blason : %{shape}, %{pattern}, %{color_1} et %{color_2}, %{icon}"
       save: "Enregistrer"
       saved: "Blason enregistré."
       shape: "Forme"

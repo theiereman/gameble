@@ -54,7 +54,7 @@ describe("the crest editor", () => {
     expect(paths(patternOption("stripes", "pattern"))).toEqual(templatePaths("pattern", "round-stripes"))
     expect(previewLayer("icon").hasAttribute("transform")).toBe(false)
     expect(heading("shape")).toBe("Rond")
-    expect(preview().getAttribute("aria-label")).toBe("Blason : rond, uni, bleu profond et or, étoile")
+    expect(preview().getAttribute("aria-label")).toBe("Blason : rond, uni, bleu profond et or, étoile")
   })
 
   it("draws a chosen pattern on the preview and empties it again for a plain one", async () => {
@@ -104,7 +104,7 @@ describe("the crest editor", () => {
     pick("icon", "crown")
     expect(leaveAttempt()).toBe(true)
     expect(dialog.open).toBe(true)
-    expect(dialog.textContent).toBe("Quitter sans enregistrer le blason ?")
+    expect(dialog.textContent).toBe("Quitter sans enregistrer le blason ?")
     dialog.close("cancel")
 
     document.querySelector("form")!.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }))

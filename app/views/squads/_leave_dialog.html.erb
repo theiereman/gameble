@@ -11,7 +11,7 @@
       </button>
     </div>
     <%= form_with url: leave_squad_path, class: "squad__dialog-form", data: { turbo: false } do %>
-      <p id="<%= dialog_id %>-text"><%= alone ? t("squads.leave.text_alone") : t(war_seat ? "squads.leave.text_for_war" : "squads.leave.text_for") %></p>
+      <p id="<%= dialog_id %>-text"><% if alone %><%= t("squads.leave.text_alone") %><% elsif war_seat %><%= t("squads.leave.text_for_war") %><% else %><%= t("squads.leave.text_for") %><% end %></p>
       <div class="squad__dialog-actions">
         <%= render ButtonComponent.new(type: :submit) do %><%= t("squads.leave.confirm") %><% end %>
         <%= render ButtonComponent.new(variant: :secondary, data: { action: "dialog#close" }) do %><%= t("squads.cancel") %><% end %>

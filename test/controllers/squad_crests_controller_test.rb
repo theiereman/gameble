@@ -32,7 +32,7 @@ class SquadCrestsControllerTest < ActionDispatch::IntegrationTest
     get editor_path
     assert_response :success
     assert_select "h1.visually-hidden", "Blason de Les Veilleurs"
-    assert_select "svg.crest.crest--size-160[role=img][aria-label=?]", "Blason : écu, uni, bleu profond et or, étoile"
+    assert_select "svg.crest.crest--size-160[role=img][aria-label=?]", "Blason : écu, uni, bleu profond et or, étoile"
     assert_select ".crest-editor__name", "Les Veilleurs"
     assert_equal [ [ "shield" ], [ "plain" ], [ "deep" ], [ "gold" ], [ "star" ] ], %i[shape pattern color_1 color_2 icon].map { checked(it) }
     assert_select "[role=radiogroup][aria-labelledby=crest-editor-shape] input[type=radio]", 6
@@ -82,7 +82,7 @@ class SquadCrestsControllerTest < ActionDispatch::IntegrationTest
     assert_select "p#crest-editor-failed[tabindex='-1'][autofocus]", "Le blason n'a pas été enregistré. Réessayez."
     assert_select "button[type=submit][aria-describedby=crest-editor-failed]"
     assert_equal [ [ "banner" ], [ "chevron" ], [ "violet" ], [ "gold" ], [ "star" ] ], %i[shape pattern color_1 color_2 icon].map { checked(it) }
-    assert_select "svg[role=img][aria-label=?]", "Blason : bannière, chevron, violet et or, étoile"
+    assert_select "svg[role=img][aria-label=?]", "Blason : bannière, chevron, violet et or, étoile"
     assert_select "[data-crest-editor-saved-value*=shield]"
   end
 

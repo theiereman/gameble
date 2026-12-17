@@ -55,8 +55,8 @@ describe("what the crest editor shows", () => {
   const choice: Choice = { shape: "banner", pattern: "stripes", color_1: "violet", color_2: "gold", icon: "fleur" }
 
   it("names the preview by a sentence of the choices", () => {
-    expect(previewLabel("Blason : %{shape}, %{pattern}, %{color_1} et %{color_2}, %{icon}", names, choice)).toBe(
-      "Blason : bannière, rayures, violet et or, fleur de lys",
+    expect(previewLabel("Blason : %{shape}, %{pattern}, %{color_1} et %{color_2}, %{icon}", names, choice)).toBe(
+      "Blason : bannière, rayures, violet et or, fleur de lys",
     )
   })
 
