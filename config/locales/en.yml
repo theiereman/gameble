@@ -550,9 +550,8 @@ en:
         ban: BAN
         ban_confirm: Ban %{name}? Their open trades will be cancelled and their friendships
           broken, even if the ban is lifted later.
-        reason_hint: The player will read this reason if they try to sign in.
         reason_label: Reason for banning %{name}
-        reason_placeholder: Reason for the ban
+        reason_placeholder: Reason
         unban: LIFT THE BAN
         unban_confirm: Lift the ban on %{name}?
       create:
@@ -588,9 +587,9 @@ en:
           xl: size XL
     code_contributions:
       actions:
-        grant: GRANT CODE CONTRIBUTION
+        grant: "+ CONTRIBUTION"
         grant_confirm: Grant the code contribution achievement to %{name}?
-        revoke: REVOKE CODE CONTRIBUTION
+        revoke: "− CONTRIBUTION"
         revoke_confirm: Take the code contribution achievement away from %{name}?
       create:
         granted: "%{name} earned the code contribution achievement."
@@ -612,9 +611,9 @@ en:
         remove_confirm: "Take %{name} off the credits page?"
     supporters:
       actions:
-        grant: MARK AS VIP
+        grant: "+ VIP"
         grant_confirm: Mark %{name} as a VIP? The VIP badge shows next to their name.
-        revoke: REMOVE VIP
+        revoke: "− VIP"
         revoke_confirm: Remove the VIP badge from %{name}?
       create:
         granted: "%{name} now shows the VIP badge."
@@ -6319,6 +6318,7 @@ en:
   time:
     formats:
       local_date_time_year: "%b %-d, %Y, %H:%M"
+      local_date_year: "%b %-d, %Y"
       local_datetime: "%b %-d, %H:%M"
       local_time: "%H:%M"
       local_weekday_time: "%A %H:%M"

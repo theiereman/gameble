@@ -26,6 +26,7 @@ class LocalTimeHelperTest < ActionView::TestCase
     I18n.with_locale(:fr) do
       assert_equal "15 oct. à 01h30", local_time_text(Time.utc(2026, 10, 14, 23, 30))
       assert_equal "4 oct. 2026 à 09h05", local_time_text(Time.utc(2026, 10, 4, 7, 5), :date_time_year)
+      assert_equal "5 oct. 2026", local_time_text(Time.utc(2026, 10, 4, 23, 5), :date_year)
       assert_equal "02h00", local_time_text(NEXT_DAY, :time)
       assert_equal "lundi à 02h00", local_time_text(NEXT_WEEK, :weekday_time)
     end
@@ -36,6 +37,7 @@ class LocalTimeHelperTest < ActionView::TestCase
 
     assert_equal "Oct 15, 02:00", local_time_text(NEXT_DAY)
     assert_equal "Oct 4, 2026, 09:05", local_time_text(Time.utc(2026, 10, 4, 7, 5), :date_time_year)
+    assert_equal "Oct 4, 2026", local_time_text(Time.utc(2026, 10, 4, 7, 5), :date_year)
     assert_equal "02:00", local_time_text(NEXT_DAY, :time)
     assert_equal "Monday 02:00", local_time_text(NEXT_WEEK, :weekday_time)
   end

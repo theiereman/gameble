@@ -39,6 +39,10 @@ describe("formatLocalTime", () => {
     expect(
       formatLocalTime(new Date("2026-10-04T07:05:00Z"), "date-time-year", { locale: "en", timeZone: "Europe/Paris" }),
     ).toBe("Oct 4, 2026, 09:05")
+    expect(formatLocalTime("2026-10-04T23:05:00Z", "date-year", paris)).toBe("5 oct. 2026")
+    expect(formatLocalTime("2026-10-04T07:05:00Z", "date-year", { locale: "en", timeZone: "Europe/Paris" })).toBe(
+      "Oct 4, 2026",
+    )
   })
 
   it("gives the day change as a local time and the week start as a local weekday and time", () => {
@@ -84,7 +88,7 @@ describe("formatLocalTime", () => {
 
 describe("isLocalTimeStyle", () => {
   it("knows the four styles", () => {
-    expect(["datetime", "date-time-year", "time", "weekday-time"].every(isLocalTimeStyle)).toBe(true)
+    expect(["datetime", "date-time-year", "date-year", "time", "weekday-time"].every(isLocalTimeStyle)).toBe(true)
     expect(isLocalTimeStyle("relative")).toBe(false)
     expect(isLocalTimeStyle("toString")).toBe(false)
   })

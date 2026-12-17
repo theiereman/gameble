@@ -1351,17 +1351,16 @@ fr:
         unban: "LEVER LE BAN"
         unban_confirm: "Lever le ban de %{name} ?"
         reason_label: "Raison du bannissement de %{name}"
-        reason_placeholder: "Raison du ban"
-        reason_hint: "Le joueur lira cette raison s'il tente de se connecter."
+        reason_placeholder: Raison
       create:
         banned: "%{name} est banni."
       destroy:
         unbanned: "Le ban de %{name} est levé."
     code_contributions:
       actions:
-        grant: "SALUER SA CONTRIBUTION"
+        grant: "+ CONTRIBUTION"
         grant_confirm: "Accorder à %{name} le succès de contribution au code ?"
-        revoke: "RETIRER SA CONTRIBUTION"
+        revoke: "− CONTRIBUTION"
         revoke_confirm: "Retirer à %{name} le succès de contribution au code ?"
       create:
         granted: "%{name} a obtenu le succès de contribution au code."
@@ -1383,9 +1382,9 @@ fr:
         remove_confirm: "Retirer %{name} de la page des crédits ?"
     supporters:
       actions:
-        grant: "MARQUER VIP"
+        grant: "+ VIP"
         grant_confirm: "Marquer %{name} comme VIP ? Le badge VIP s'affichera à côté de son pseudo."
-        revoke: "RETIRER LE VIP"
+        revoke: "− VIP"
         revoke_confirm: "Retirer le badge VIP de %{name} ?"
       create:
         granted: "%{name} affiche maintenant le badge VIP."
@@ -6113,6 +6112,7 @@ fr:
     formats:
       local_datetime: "%-d %b à %Hh%M"
       local_date_time_year: "%-d %b %Y à %Hh%M"
+      local_date_year: "%-d %b %Y"
       local_time: "%Hh%M"
       local_weekday_time: "%A à %Hh%M"
   activerecord:

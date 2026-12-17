@@ -37,10 +37,8 @@
     <% end %>
   <% end %>
 
-  <p>
+  <div class="action-row">
     <%= render ButtonComponent.new(variant: :secondary, href: back_office_reports_path) do %><%= t(".reports") %><% end %>
-  </p>
-  <p>
     <%= render ButtonComponent.new(variant: :secondary, href: back_office_history_path) do %><%= t(".history") %><% end %>
-  </p>
+  </div>
 </div>

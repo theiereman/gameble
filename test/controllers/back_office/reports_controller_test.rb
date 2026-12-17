@@ -87,16 +87,13 @@ module BackOffice
       assert_predicate other_moderator.reload, :banned?
     end
 
-    test "an administrator reads the queue in English, their own row refused" do
+    test "an administrator reads the queue in English, their own row without actions" do
       sign_in(@administrator)
 
       get back_office_reports_path(locale: :en)
 
       assert_select "h1", "The reports"
-      assert_select "#{row(@administrator)} [data-ban-refusal=cannot_ban_self]"
-      assert_select "#{row(@administrator)} [data-dismiss-refusal=cannot_dismiss_self]",
-        I18n.t("errors.accounts.cannot_dismiss_self", locale: :en)
-      assert_select "#{row(@administrator)} form", false
+      assert_select "#{row(@administrator)} form, #{row(@administrator)} [data-ban-refusal], #{row(@administrator)} [data-dismiss-refusal]", false
       assert_select "#{row(@target)} button", "BAN"
       assert_select "#{row(@target)} button", "DISMISS"
     end
