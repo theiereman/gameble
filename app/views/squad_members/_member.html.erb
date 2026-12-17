@@ -12,7 +12,7 @@
       <% if war_figures %>
         <p class="friend-profile__count">
           <% Game::Squads::WarBoard::FRONTS.each_with_index do |kind, index| %><%= "·" if index.positive? %>
-            <span><%= t("wars.counters.#{kind}.short_label") %> <%= war_figure(war_figures.public_send(kind)) %></span>
+            <span class="war-roster__counter"><%= t("wars.counters.#{kind}.short_label") %> <%= war_figure(war_figures.public_send(kind)) %></span>
           <% end %>
         </p>
       <% end %>
