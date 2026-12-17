@@ -33,12 +33,12 @@ class SquadMembersTest < ApplicationSystemTestCase
     assert_selector ".war-roster__table tbody tr", count: 3
 
     click_on successor.persona_name
-    within("dialog#squad-member-#{successor.token}[open]") { click_on "Hand over" }
+    within("dialog#squad-member-#{successor.token}[open]") { click_on "Make leader" }
     within("dialog#squad-leadership-#{successor.token}[open]") do
       assert_equal "Cancel", evaluate_script("document.activeElement.textContent").strip
-      click_on "Hand over the role"
+      click_on "Make leader"
     end
-    assert_selector ".toast", text: /role handed over/i
+    assert_selector ".toast", text: /new leader/i
     assert_selector ".war-roster__table tbody tr:first-child", text: /#{successor.persona_name}\s*Squad leader/
   end
 

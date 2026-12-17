@@ -262,11 +262,11 @@ class SquadsControllerTest < ActionDispatch::IntegrationTest
 
     get squad_settings_path(locale: :fr, token: @world.public_squad.token)
     assert_select "dialog#squad-leave", 0, "a leader with members left hands over first"
-    assert_select ".squad__note", "Passez le rôle avant de quitter l'escouade."
+    assert_select ".squad__note", "Nommez un autre chef avant de quitter l'escouade."
 
     post squad_leadership_path(locale: :fr, token: @world.public_squad.token), params: { successor: successor.token }
     assert_redirected_to squad_path(locale: :fr, token: @world.public_squad.token)
-    assert_equal "Rôle transmis", flash[:toast_title]
+    assert_equal "Nouveau chef", flash[:toast_title]
     assert_equal successor.id, @world.public_squad.reload.leader_id
 
     post leave_squad_path(locale: :fr)

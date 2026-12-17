@@ -39,9 +39,9 @@ class SquadPageTest < ApplicationSystemTestCase
     visit squad_path_now
     assert_selector ".war-roster__table tbody tr", count: 2
     click_on "Recruit"
-    within("dialog#squad-member-#{@recruit.token}[open]") { click_on "Hand over" }
-    within("dialog#squad-leadership-#{@recruit.token}[open]") { click_on "Hand over the role" }
-    assert_selector ".toast", text: /role handed over/i
+    within("dialog#squad-member-#{@recruit.token}[open]") { click_on "Make leader" }
+    within("dialog#squad-leadership-#{@recruit.token}[open]") { click_on "Make leader" }
+    assert_selector ".toast", text: /new leader/i
     open_tab "Settings"
     click_on "Leave the squad"
     within("dialog[open]") { click_on "Leave" }

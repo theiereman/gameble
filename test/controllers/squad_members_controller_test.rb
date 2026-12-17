@@ -67,7 +67,7 @@ class SquadMembersControllerTest < ActionDispatch::IntegrationTest
         assert_select "a.friend-profile__view.friends__profile-link[href=?]", brother_path(locale: :fr, token: @member.token), "Voir le profil"
         assert_select "a.friend-profile__view.friends__collection-link[href=?]", brother_collection_path(locale: :fr, token: @member.token), "Voir la collection"
         assert_select "button.friend-profile__view.squad-member__lead[aria-label=?][data-dialog-opener-dialog-value=?]",
-          "Passer le rôle à #{@member.persona_name}", "squad-leadership-#{@member.token}", "Passer le rôle"
+          "Nommer #{@member.persona_name} Chef d'escouade", "squad-leadership-#{@member.token}", "Nommer chef"
         assert_select "button.friend-profile__view.squad-member__lead[aria-label=?][data-dialog-opener-dialog-value=?]",
           "Exclure #{@member.persona_name}", "squad-removal-#{@member.token}", "Exclure"
       end

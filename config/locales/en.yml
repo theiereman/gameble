@@ -6456,18 +6456,18 @@ en:
       throttled: Too many attempts. Try again in a minute.
       title: Squad joined
     leadership:
-      confirm: Hand over the role
-      open: Hand over
-      open_for: Hand the role to %{name}
+      confirm: Make leader
+      open: Make leader
+      open_for: Make %{name} Squad leader
       text: "%{name} is now Squad leader."
       text_for: "%{name} becomes Squad leader; you stay a member."
       throttled: Too many attempts. Try again in a minute.
-      title: Role handed over
-      title_for: Hand the role to %{name}?
+      title: New leader
+      title_for: Make %{name} Squad leader?
     leave:
       button: Leave the squad
       confirm: Leave
-      hand_over_first: Hand over the role before leaving.
+      hand_over_first: Make another member leader before leaving.
       text: You left %{name}.
       text_alone: "You are the only member: leaving dissolves the squad."
       text_for: You leave the squad.
