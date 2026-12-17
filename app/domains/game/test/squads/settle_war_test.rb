@@ -14,8 +14,8 @@ class Game::Squads::SettleWarTest < ActiveSupport::TestCase
   def settle(now: @after_grace) = Game::Squads::SettleWar.new.call(war: @war, now:)
 
   def verdict_of(ours, theirs)
-    figures = [ [ @our_side, ours ], [ @their_side, theirs ] ].map do |side, (duels, capsules, fees)|
-      Game::Squads::WarFigures::SideFigures.new(side:, members: [ Game::Squads::WarFigures::MemberFigures.new(player_id: 0, duels:, capsules:, fees:) ])
+    figures = [ [ @our_side, ours ], [ @their_side, theirs ] ].map do |side, (duels, capsules, sales)|
+      Game::Squads::WarFigures::SideFigures.new(side:, members: [ Game::Squads::WarFigures::MemberFigures.new(player_id: 0, duels:, capsules:, sales:) ])
     end
     Game::Squads::WarVerdict.of(figures)
   end
@@ -30,8 +30,8 @@ class Game::Squads::SettleWarTest < ActiveSupport::TestCase
     @war.reload
     assert_equal [ "settled", @our_side.id, "fronts" ], [ @war.status, @war.winner_side_id, @war.decided_by ]
     assert_not_nil @war.settled_at
-    assert_equal [ 2, 3, 0, 2 ], @our_side.reload.then { [ it.duels, it.capsules, it.fees, it.fronts_won ] }
-    assert_equal [ 0, 1, 0, 0 ], @their_side.reload.then { [ it.duels, it.capsules, it.fees, it.fronts_won ] }
+    assert_equal [ 2, 3, 0, 2 ], @our_side.reload.then { [ it.duels, it.capsules, it.sales, it.fronts_won ] }
+    assert_equal [ 0, 1, 0, 0 ], @their_side.reload.then { [ it.duels, it.capsules, it.sales, it.fronts_won ] }
   end
 
   test "a war level on fronts goes to the side with more capsules" do
@@ -43,8 +43,8 @@ class Game::Squads::SettleWarTest < ActiveSupport::TestCase
     assert_equal [ @their_side.id, "capsules", 1, 1 ], [ @war.reload.winner_side_id, @war.decided_by, @our_side.reload.fronts_won, @their_side.reload.fronts_won ]
   end
 
-  test "capsules then fees then the older squad break a tie" do
-    assert_equal [ :fees, @their_side ], verdict_of([ 1, 2, 5 ], [ 0, 2, 9 ]).then { [ it.decided_by, it.winner.side ] }
+  test "capsules then sales revenue then the older squad break a tie" do
+    assert_equal [ :sales, @their_side ], verdict_of([ 1, 2, 5 ], [ 0, 2, 9 ]).then { [ it.decided_by, it.winner.side ] }
     assert_equal [ :capsules, @their_side ], verdict_of([ 1, 2, 0 ], [ 0, 3, 0 ]).then { [ it.decided_by, it.winner.side ] }
     assert_equal [ :fronts, @their_side ], verdict_of([ 0, 0, 1 ], [ 0, 0, 2 ]).then { [ it.decided_by, it.winner.side ] }
 

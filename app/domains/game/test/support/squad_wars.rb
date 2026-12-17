@@ -22,7 +22,7 @@ module SquadWars
 
   def member_figures(side, player) = side_figures(side).members.find { it.player_id == player.id }
 
-  def counters(figures) = [ figures.duels, figures.capsules, figures.fees ]
+  def counters(figures) = [ figures.duels, figures.capsules, figures.sales ]
 
   def finish_war_duel(winner, loser, at: @monday + 1.day, war: @war, result: "challenger", mode: "live", ending: "life", state: "finished")
     finished = state == "finished"

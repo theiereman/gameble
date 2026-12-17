@@ -25,7 +25,7 @@ class CreateGameSquadWars < ActiveRecord::Migration[8.1]
       t.check_constraint "ends_at = starts_at + interval '7 days'", name: "game_squad_wars_window_check"
       t.check_constraint "extract(isodow FROM starts_at) = 1", name: "game_squad_wars_monday_check"
       t.check_constraint "status = 'running' OR status = 'settled'", name: "game_squad_wars_status_check"
-      t.check_constraint "decided_by IS NULL OR (decided_by = 'fronts' OR decided_by = 'capsules' OR decided_by = 'fees' OR decided_by = 'age')", name: "game_squad_wars_decided_by_check"
+      t.check_constraint "decided_by IS NULL OR (decided_by = 'fronts' OR decided_by = 'capsules' OR decided_by = 'sales' OR decided_by = 'age')", name: "game_squad_wars_decided_by_check"
       t.foreign_key :game_squad_war_rounds, column: :starts_at, primary_key: :starts_at
     end
 
@@ -35,7 +35,7 @@ class CreateGameSquadWars < ActiveRecord::Migration[8.1]
       t.references :squad, null: false, foreign_key: { to_table: :game_squads }, index: false
       t.integer :duels
       t.integer :capsules
-      t.bigint :fees
+      t.bigint :sales
       t.integer :fronts_won
       t.timestamps
 

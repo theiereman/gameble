@@ -1,14 +1,14 @@
 module Game
   module Squads
-    # The three fronts of a war and each member's own counters, read from the duels, capsules and fees of the war's window.
+    # The three fronts of a war and each member's own counters, read from the duels, capsules and market sales of the war's window.
     module WarFigures
-      FRONTS = %i[duels capsules fees].freeze
+      FRONTS = %i[duels capsules sales].freeze
 
-      MemberFigures = Data.define(:player_id, :duels, :capsules, :fees)
+      MemberFigures = Data.define(:player_id, :duels, :capsules, :sales)
       SideFigures = Data.define(:side, :members) do
         def duels = members.sum(&:duels)
         def capsules = members.sum(&:capsules)
-        def fees = members.sum(&:fees)
+        def sales = members.sum(&:sales)
       end
 
       def self.for(war)
@@ -16,7 +16,7 @@ module Game
         sides = war.sides.includes(:members).order(:id).to_a
         rosters = sides.to_h { |side| [ side, side.members.map(&:player_id) ] }
         present = Accounts::PlayerDirectory.call.where(id: rosters.values.flatten, deleted_at: nil).pluck(:id)
-        counted = present.empty? ? {} : { duels: duels_won(war, present, window), capsules: capsules_opened(present, window), fees: fees_paid(present, window) }
+        counted = present.empty? ? {} : { duels: duels_won(war, present, window), capsules: capsules_opened(present, window), sales: sales_made(rosters, present, window) }
 
         rosters.map do |side, ids|
           members = (ids & present).sort.map { |id| MemberFigures.new(player_id: id, **FRONTS.index_with { |front| counted.dig(front, id) || 0 }) }
@@ -33,11 +33,12 @@ module Game
 
       def self.capsules_opened(player_ids, window) = Pack.where(kind: "regular", player_id: player_ids, opened_at: window).group(:player_id).count
 
-      def self.fees_paid(player_ids, window)
-        MarketPort.fee_movements.where(player_id: player_ids, created_at: window).group(:player_id).sum("ABS(available_delta)")
+      def self.sales_made(rosters, player_ids, window)
+        squadmates = rosters.values.flat_map { |ids| ids.map { [ it, ids ] } }.to_h
+        MarketPort.sale_revenue(seller_ids: player_ids, window:, excluded_buyers: squadmates)
       end
 
-      private_class_method :duels_won, :capsules_opened, :fees_paid
+      private_class_method :duels_won, :capsules_opened, :sales_made
     end
   end
 end

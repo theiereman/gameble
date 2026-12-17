@@ -2,13 +2,13 @@ require "test_helper"
 require_relative "../../support/steam_sign_in"
 require_relative "../../../app/domains/game/test/support/game_packs"
 require_relative "../../../app/domains/game/test/support/squad_wars"
-require_relative "../../../app/domains/market/test/support/market_fees"
+require_relative "../../../app/domains/market/test/support/market_ledger_sales"
 
 class WarsControllerTest < ActionDispatch::IntegrationTest
   include SteamSignIn
   include GamePacks
   include SquadWars
-  include MarketFees
+  include MarketLedgerSales
 
   setup do
     build_war
@@ -18,9 +18,8 @@ class WarsControllerTest < ActionDispatch::IntegrationTest
     finish_war_duel(@theirs.first, @ours.last)
     open_capsules!(@ours.first, 2, on: @monday + 1.day)
     open_capsules!(@theirs.last, 5, on: @monday + 2.days)
-    mint_picoins([ @ours.first, @theirs.first ], 500, at: @monday)
-    pay_fee(@ours.first, :stamp, 30, at: @monday + 1.day)
-    pay_fee(@theirs.first, :commission, 10, at: @monday + 1.day)
+    ledger_sale!(@ours.first, @theirs.last, 30, at: @monday + 1.day)
+    ledger_sale!(@theirs.first, accounts_players(:moderator), 10, at: @monday + 1.day)
     travel_to @monday + 4.days + 2.hours
   end
 

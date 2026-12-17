@@ -203,10 +203,12 @@ class BellHelperTest < ActionView::TestCase
     assert_equal squad_record_path(token: "s" * 24), bell_squad_line(won).href
     assert_equal "Victory against Cellule Bêta-Test, 2 fronts to 1. Management reminds you that merit always pays off in the end. A war capsule joins your reserve.", bell_squad_line(won).sentence
     assert_equal "War lost against Cellule Bêta-Test, 1 front to 1, decided by capsules.", bell_squad_line(tied).sentence
+    assert_equal "War lost against Cellule Bêta-Test, 1 front to 1, decided on sales revenue.", bell_squad_line(tied.with(result: tied.result.with(decided_by: "sales"))).sentence
     I18n.with_locale(:fr) do
       assert_equal "Victoire contre Cellule Bêta-Test, 2 fronts à 1. La Direction rappelle que le mérite finit toujours par payer. Une capsule de guerre rejoint votre réserve.", bell_squad_line(won).sentence
       assert_equal "Victoire contre Cellule Bêta-Test, 1 front à 1, départagée aux capsules. La Direction rappelle que le mérite finit toujours par payer.", bell_squad_line(tied.with(result: tied.result.with(won: true))).sentence
       assert_equal "Guerre perdue contre Cellule Bêta-Test, 1 front à 1, départagée aux capsules.", bell_squad_line(tied).sentence
+      assert_equal "Guerre perdue contre Cellule Bêta-Test, 1 front à 1, départagée au chiffre d'affaires.", bell_squad_line(tied.with(result: tied.result.with(decided_by: "sales"))).sentence
       assert_equal "Guerre perdue contre Cellule Bêta-Test, 0 front à 3.", bell_squad_line(tied.with(result: tied.result.with(ours: 0, theirs: 3, decided_by: "fronts"))).sentence
     end
   end

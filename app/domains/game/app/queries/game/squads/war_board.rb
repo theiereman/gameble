@@ -31,7 +31,7 @@ module Game
 
         def front(kind) = fronts.find { it.kind == kind }
 
-        def tiebreak = (%i[capsules fees].find { !front(it).tied? } if fronts_won == fronts_lost)
+        def tiebreak = (%i[capsules sales].find { !front(it).tied? } if fronts_won == fronts_lost)
 
         def figures_of(player_id) = ours.members.find { it.player.id == player_id }&.figures
       end
@@ -62,7 +62,7 @@ module Game
       # The squad page's members with this war's counters: the roster's own figures, zero for a member who joined after the pairing or in a week without a war.
       def self.member_rows(rows, board)
         rows.map do |row|
-          figures = board&.figures_of(row.player.id) || WarFigures::MemberFigures.new(player_id: row.player.id, duels: 0, capsules: 0, fees: 0)
+          figures = board&.figures_of(row.player.id) || WarFigures::MemberFigures.new(player_id: row.player.id, duels: 0, capsules: 0, sales: 0)
           Member.new(player: row.player, leader: row.leader?, figures:)
         end
       end

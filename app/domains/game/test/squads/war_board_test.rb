@@ -28,13 +28,13 @@ class Game::Squads::WarBoardTest < ActiveSupport::TestCase
     assert_equal 1, board.figures_of(@ours.last.id).duels
   end
 
-  test "a level war has no tiebreak line until the capsules or the fees differ" do
+  test "a level war has no tiebreak line until the capsules or the sales revenue differ" do
     level = Game::Squads::WarBoard::Board.new(war: @war, settling: false, ours: nil, theirs: nil,
-      fronts: [ Front.new(kind: :duels, ours: 1, theirs: 0), Front.new(kind: :capsules, ours: 2, theirs: 2), Front.new(kind: :fees, ours: 0, theirs: 5) ])
-    assert_equal :fees, level.tiebreak
+      fronts: [ Front.new(kind: :duels, ours: 1, theirs: 0), Front.new(kind: :capsules, ours: 2, theirs: 2), Front.new(kind: :sales, ours: 0, theirs: 5) ])
+    assert_equal :sales, level.tiebreak
 
     flat = Game::Squads::WarBoard::Board.new(war: @war, settling: false, ours: nil, theirs: nil,
-      fronts: [ Front.new(kind: :duels, ours: 1, theirs: 0), Front.new(kind: :capsules, ours: 2, theirs: 2), Front.new(kind: :fees, ours: 5, theirs: 5) ])
+      fronts: [ Front.new(kind: :duels, ours: 1, theirs: 0), Front.new(kind: :capsules, ours: 2, theirs: 2), Front.new(kind: :sales, ours: 5, theirs: 5) ])
     assert_nil flat.tiebreak
   end
 
@@ -57,6 +57,6 @@ class Game::Squads::WarBoardTest < ActiveSupport::TestCase
     squad = Game::SquadMembership.squad_of(@ours.first)
     rows = Game::Squads::MembersOf.call(squad)
 
-    assert_equal [ [ 0, 0, 0 ] ] * 2, Game::Squads::WarBoard.member_rows(rows, nil).map { [ it.figures.duels, it.figures.capsules, it.figures.fees ] }
+    assert_equal [ [ 0, 0, 0 ] ] * 2, Game::Squads::WarBoard.member_rows(rows, nil).map { [ it.figures.duels, it.figures.capsules, it.figures.sales ] }
   end
 end

@@ -6905,7 +6905,7 @@ en:
     captions:
       capsules: standard capsules opened
       duels: duels won against the other squad
-      fees: PiCoins paid in market fees
+      sales: sales revenue on the market
     counters:
       capsules:
         long: Capsules opened
@@ -6915,8 +6915,8 @@ en:
         long: Duels won
         short: DUELS
         short_label: Duels
-      fees:
-        long: Market fees paid
+      sales:
+        long: Sales revenue
         short: MARKET
         short_label: Market
     duel:
@@ -6930,11 +6930,11 @@ en:
     decided:
       age: decided by the older squad
       capsules: decided by capsules
-      fees: decided by market fees
+      sales: decided on sales revenue
     fronts:
       capsules: CAPSULES
       duels: DUELS
-      fees: MARKET
+      sales: MARKET
     fronts_to:
       one: "%{count} front to %{theirs}"
       other: "%{count} fronts to %{theirs}"
@@ -6974,7 +6974,7 @@ en:
       tiebreak:
         age: Decided by the older squad
         capsules: Decided by capsules
-        fees: Decided by market fees
+        sales: Decided on sales revenue
       won_spoken: "Fronts won: %{ours} %{ours_count}, %{theirs} %{theirs_count}"
     states:
       lost: lost

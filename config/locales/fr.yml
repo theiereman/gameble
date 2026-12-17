@@ -6712,7 +6712,7 @@ fr:
     captions:
       capsules: capsules standard ouvertes
       duels: duels gagnés contre l'autre escouade
-      fees: PiCoins payés en frais de marché
+      sales: chiffre d'affaires des ventes au marché
     counters:
       capsules:
         long: Capsules ouvertes
@@ -6722,8 +6722,8 @@ fr:
         long: Duels gagnés
         short: DUELS
         short_label: Duels
-      fees:
-        long: Frais de marché payés
+      sales:
+        long: Chiffre d'affaires des ventes
         short: MARCHÉ
         short_label: Marché
     duel:
@@ -6737,11 +6737,11 @@ fr:
     decided:
       age: "départagée à l'ancienneté"
       capsules: "départagée aux capsules"
-      fees: "départagée aux frais de marché"
+      sales: "départagée au chiffre d'affaires"
     fronts:
       capsules: CAPSULES
       duels: DUELS
-      fees: MARCHÉ
+      sales: MARCHÉ
     fronts_to:
       zero: "%{count} front à %{theirs}"
       one: "%{count} front à %{theirs}"
@@ -6782,7 +6782,7 @@ fr:
       tiebreak:
         age: Départagé à l'ancienneté
         capsules: Départagé aux capsules
-        fees: Départagé aux frais de marché
+        sales: Départagé au chiffre d'affaires
       won_spoken: "Fronts gagnés : %{ours} %{ours_count}, %{theirs} %{theirs_count}"
     states:
       lost: perdu
