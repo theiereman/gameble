@@ -4,7 +4,7 @@ module Game
       SHAPES = %w[shield round hexagon diamond banner square].freeze
       PATTERNS = %w[plain stripes chevron checks dots diagonal].freeze
       COLORS = %w[grey jade sky violet gold lime orange glacier deep night].freeze
-      ICONS = %w[star sword crown skull flame bolt tower paw].freeze
+      ICONS = %w[fleur eagle stag tower crown cross swords star].freeze
 
       DEFAULT = { shape: "shield", pattern: "plain", color_1: "deep", color_2: "gold", icon: "star" }.freeze
 

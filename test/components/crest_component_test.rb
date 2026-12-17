@@ -28,6 +28,16 @@ class CrestComponentTest < ViewComponent::TestCase
     assert_no_selector "svg[aria-hidden]"
   end
 
+  test "the shield and the banner, taller than the other shapes, raise the icon to balance it" do
+    %w[shield banner].each do |shape|
+      render_inline(CrestComponent.new(squad: crest(crest_shape: shape)))
+      assert_selector "g.crest-swatch--icon[transform='translate(0 -2)']"
+    end
+
+    render_inline(CrestComponent.new(squad: crest(crest_shape: "round")))
+    assert_no_selector "g.crest-swatch--icon[transform]"
+  end
+
   test "only the supported widths are drawn" do
     assert_raises(ArgumentError) { CrestComponent.new(squad: crest, size: 40) }
   end
