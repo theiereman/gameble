@@ -22,8 +22,8 @@ class CreateGameSquads < ActiveRecord::Migration[8.1]
       t.index :token, unique: true
       t.index :name_key, unique: true, where: "dissolved_at IS NULL", name: "index_game_squads_on_live_name_key"
       t.check_constraint "char_length(name) BETWEEN 3 AND 24", name: "game_squads_name_length_check"
-      t.check_constraint "visibility IN ('public', 'private')", name: "game_squads_visibility_check"
-      t.check_constraint "name_review IN ('pending', 'clear', 'flagged', 'unchecked', 'confirmed')", name: "game_squads_name_review_check"
+      t.check_constraint "visibility = 'public' OR visibility = 'private'", name: "game_squads_visibility_check"
+      t.check_constraint "name_review = 'pending' OR name_review = 'clear' OR name_review = 'flagged' OR name_review = 'unchecked' OR name_review = 'confirmed'", name: "game_squads_name_review_check"
     end
 
     create_table :game_squad_members do |t|

@@ -188,7 +188,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_150002) do
     t.index ["reporter_id", "reported_id"], name: "index_accounts_reports_on_reporter_and_reported_profile", unique: true, where: "((subject_kind)::text = 'profile'::text)"
     t.index ["reporter_id", "subject_kind", "subject_token"], name: "index_accounts_reports_on_reporter_and_subject", unique: true, where: "(subject_token IS NOT NULL)"
     t.check_constraint "reason::text = 'inappropriate_name'::text OR reason::text = 'cheating'::text OR reason::text = 'harassment'::text OR reason::text = 'other'::text", name: "accounts_reports_reason_check"
-    t.check_constraint "subject_kind::text = ANY (ARRAY['profile'::character varying::text, 'squad_name'::character varying::text, 'trade_message'::character varying::text])", name: "accounts_reports_subject_kind_check"
+    t.check_constraint "subject_kind::text = 'profile'::text OR subject_kind::text = 'squad_name'::text OR subject_kind::text = 'trade_message'::text", name: "accounts_reports_subject_kind_check"
   end
 
   create_table "accounts_spent_sign_in_tickets", force: :cascade do |t|
@@ -1111,7 +1111,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_150002) do
     t.bigint "order_id"
     t.index ["listing_id", "player_id", "kind"], name: "index_game_market_ledger_entries_one_settlement", unique: true, where: "(((kind)::text = 'stamp'::text) OR ((kind)::text = 'purchase'::text) OR ((kind)::text = 'sale'::text) OR ((kind)::text = 'commission'::text))"
     t.index ["order_id", "player_id", "kind"], name: "index_game_market_ledger_entries_one_order_entry", unique: true, where: "(order_id IS NOT NULL)"
-    t.index ["player_id", "created_at"], name: "index_game_market_ledger_entries_fees", where: "((kind)::text = ANY (ARRAY[('stamp'::character varying)::text, ('commission'::character varying)::text]))"
+    t.index ["player_id", "created_at"], name: "index_game_market_ledger_entries_fees", where: "(((kind)::text = 'stamp'::text) OR ((kind)::text = 'commission'::text))"
     t.index ["player_id"], name: "index_game_market_ledger_entries_on_player_id"
     t.index ["settings_id"], name: "index_game_market_ledger_entries_on_settings_id"
     t.check_constraint "kind::text ~ '^(mint|stamp|hold|release|purchase|sale|commission|forfeit|archive_purchase|slot_purchase)$'::text", name: "game_market_ledger_entries_kind_check"
@@ -1320,7 +1320,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_150002) do
     t.index ["token"], name: "index_game_messages_on_token", unique: true
     t.check_constraint "(hidden_at IS NULL) = (hidden_by IS NULL)", name: "game_messages_hidden_check"
     t.check_constraint "char_length(body) >= 1 AND char_length(body) <= 1000", name: "game_messages_body_check"
-    t.check_constraint "hidden_by IS NULL OR (hidden_by::text = ANY (ARRAY['ban'::character varying::text, 'staff'::character varying::text]))", name: "game_messages_hidden_by_check"
+    t.check_constraint "hidden_by IS NULL OR hidden_by::text = 'ban'::text OR hidden_by::text = 'staff'::text", name: "game_messages_hidden_by_check"
   end
 
   create_table "game_packs", force: :cascade do |t|
@@ -1567,7 +1567,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_150002) do
     t.index ["squad_id", "invitee_id"], name: "index_game_squad_invitations_on_pending_pair", unique: true, where: "((status)::text = 'pending'::text)"
     t.index ["squad_id"], name: "index_game_squad_invitations_on_squad_id"
     t.index ["token"], name: "index_game_squad_invitations_on_token", unique: true
-    t.check_constraint "status::text = ANY (ARRAY['pending'::character varying::text, 'accepted'::character varying::text, 'ignored'::character varying::text, 'expired'::character varying::text, 'void'::character varying::text])", name: "game_squad_invitations_status_check"
+    t.check_constraint "status::text = 'pending'::text OR status::text = 'accepted'::text OR status::text = 'ignored'::text OR status::text = 'expired'::text OR status::text = 'void'::text", name: "game_squad_invitations_status_check"
   end
 
   create_table "game_squad_members", force: :cascade do |t|
@@ -1587,7 +1587,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_150002) do
     t.datetime "created_at", null: false
     t.index ["player_id", "kind", "subject_token"], name: "index_game_squad_notices_on_player_kind_subject", unique: true
     t.index ["player_id"], name: "index_game_squad_notices_on_player_id"
-    t.check_constraint "kind::text = ANY (ARRAY['war_started'::character varying::text, 'war_result'::character varying::text, 'removed'::character varying::text, 'invitation'::character varying::text, 'name_hidden'::character varying::text])", name: "game_squad_notices_kind_check"
+    t.check_constraint "kind::text = 'war_started'::text OR kind::text = 'war_result'::text OR kind::text = 'removed'::text OR kind::text = 'invitation'::text OR kind::text = 'name_hidden'::text", name: "game_squad_notices_kind_check"
   end
 
   create_table "game_squad_sit_outs", force: :cascade do |t|
@@ -1597,7 +1597,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_150002) do
     t.datetime "created_at", null: false
     t.index ["squad_id", "starts_at"], name: "index_game_squad_sit_outs_on_squad_id_and_starts_at", unique: true
     t.index ["starts_at"], name: "index_game_squad_sit_outs_on_starts_at"
-    t.check_constraint "reason::text = ANY (ARRAY['ineligible'::character varying::text, 'odd'::character varying::text])", name: "game_squad_sit_outs_reason_check"
+    t.check_constraint "reason::text = 'ineligible'::text OR reason::text = 'odd'::text", name: "game_squad_sit_outs_reason_check"
   end
 
   create_table "game_squad_war_members", force: :cascade do |t|
@@ -1650,9 +1650,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_150002) do
     t.index ["status"], name: "index_game_squad_wars_running", where: "((status)::text = 'running'::text)"
     t.index ["token"], name: "index_game_squad_wars_on_token", unique: true
     t.check_constraint "EXTRACT(isodow FROM starts_at) = 1::numeric", name: "game_squad_wars_monday_check"
-    t.check_constraint "decided_by IS NULL OR (decided_by::text = ANY (ARRAY['fronts'::character varying::text, 'capsules'::character varying::text, 'fees'::character varying::text, 'age'::character varying::text]))", name: "game_squad_wars_decided_by_check"
+    t.check_constraint "decided_by IS NULL OR decided_by::text = 'fronts'::text OR decided_by::text = 'capsules'::text OR decided_by::text = 'fees'::text OR decided_by::text = 'age'::text", name: "game_squad_wars_decided_by_check"
     t.check_constraint "ends_at = (starts_at + 'P7D'::interval)", name: "game_squad_wars_window_check"
-    t.check_constraint "status::text = ANY (ARRAY['running'::character varying::text, 'settled'::character varying::text])", name: "game_squad_wars_status_check"
+    t.check_constraint "status::text = 'running'::text OR status::text = 'settled'::text", name: "game_squad_wars_status_check"
   end
 
   create_table "game_squads", force: :cascade do |t|
@@ -1678,8 +1678,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_150002) do
     t.index ["name_key"], name: "index_game_squads_on_live_name_key", unique: true, where: "(dissolved_at IS NULL)"
     t.index ["token"], name: "index_game_squads_on_token", unique: true
     t.check_constraint "char_length(name::text) >= 3 AND char_length(name::text) <= 24", name: "game_squads_name_length_check"
-    t.check_constraint "name_review::text = ANY (ARRAY['pending'::character varying::text, 'clear'::character varying::text, 'flagged'::character varying::text, 'unchecked'::character varying::text, 'confirmed'::character varying::text])", name: "game_squads_name_review_check"
-    t.check_constraint "visibility::text = ANY (ARRAY['public'::character varying::text, 'private'::character varying::text])", name: "game_squads_visibility_check"
+    t.check_constraint "name_review::text = 'pending'::text OR name_review::text = 'clear'::text OR name_review::text = 'flagged'::text OR name_review::text = 'unchecked'::text OR name_review::text = 'confirmed'::text", name: "game_squads_name_review_check"
+    t.check_constraint "visibility::text = 'public'::text OR visibility::text = 'private'::text", name: "game_squads_visibility_check"
   end
 
   create_table "game_trade_items", force: :cascade do |t|
@@ -1978,7 +1978,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_150002) do
   add_foreign_key "game_squad_war_sides", "game_squad_wars", column: ["war_id", "starts_at"], primary_key: ["id", "starts_at"]
   add_foreign_key "game_squad_war_sides", "game_squads", column: "squad_id"
   add_foreign_key "game_squad_wars", "game_squad_war_rounds", column: "starts_at", primary_key: "starts_at"
-  add_foreign_key "game_squad_wars", "game_squad_war_sides", column: "winner_side_id", validate: false
+  add_foreign_key "game_squad_wars", "game_squad_war_sides", column: "winner_side_id"
   add_foreign_key "game_squads", "accounts_players", column: "leader_id"
   add_foreign_key "game_trade_items", "catalog_card_seasons", column: "card_season_id"
   add_foreign_key "game_trade_items", "game_trades", column: "trade_id"

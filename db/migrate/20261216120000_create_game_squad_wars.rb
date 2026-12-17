@@ -24,8 +24,8 @@ class CreateGameSquadWars < ActiveRecord::Migration[8.1]
       t.index :status, where: "status = 'running'", name: "index_game_squad_wars_running"
       t.check_constraint "ends_at = starts_at + interval '7 days'", name: "game_squad_wars_window_check"
       t.check_constraint "extract(isodow FROM starts_at) = 1", name: "game_squad_wars_monday_check"
-      t.check_constraint "status IN ('running', 'settled')", name: "game_squad_wars_status_check"
-      t.check_constraint "decided_by IS NULL OR decided_by IN ('fronts', 'capsules', 'fees', 'age')", name: "game_squad_wars_decided_by_check"
+      t.check_constraint "status = 'running' OR status = 'settled'", name: "game_squad_wars_status_check"
+      t.check_constraint "decided_by IS NULL OR (decided_by = 'fronts' OR decided_by = 'capsules' OR decided_by = 'fees' OR decided_by = 'age')", name: "game_squad_wars_decided_by_check"
       t.foreign_key :game_squad_war_rounds, column: :starts_at, primary_key: :starts_at
     end
 
@@ -45,7 +45,7 @@ class CreateGameSquadWars < ActiveRecord::Migration[8.1]
       t.foreign_key :game_squad_wars, column: %i[war_id starts_at], primary_key: %i[id starts_at]
     end
 
-    add_foreign_key :game_squad_wars, :game_squad_war_sides, column: :winner_side_id
+    safety_assured { add_foreign_key :game_squad_wars, :game_squad_war_sides, column: :winner_side_id }
 
     create_table :game_squad_war_members do |t|
       t.bigint :side_id, null: false
@@ -68,7 +68,7 @@ class CreateGameSquadWars < ActiveRecord::Migration[8.1]
 
       t.index %i[squad_id starts_at], unique: true
       t.index :starts_at
-      t.check_constraint "reason IN ('ineligible', 'odd')", name: "game_squad_sit_outs_reason_check"
+      t.check_constraint "reason = 'ineligible' OR reason = 'odd'", name: "game_squad_sit_outs_reason_check"
     end
   end
 end
