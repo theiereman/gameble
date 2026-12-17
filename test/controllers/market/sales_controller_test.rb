@@ -621,14 +621,6 @@ class Market::SalesControllerTest < ActionDispatch::IntegrationTest
     assert_equal "sign_in_required", response.parsed_body.dig("error", "code")
   end
 
-  test "the eleventh post of a minute is throttled" do
-    sign_in(@player)
-
-    with_counting_rate_limit(Market::SalesController) { 11.times { post_sale } }
-
-    assert_redirected_to new_market_sale_path(locale: :en)
-  end
-
   test "the card-scoped address and a prefilled relist draw the banner with its link back while suspended" do
     close_market!(first_opened_at: 2.days.ago)
     hold(@player, @epic.id, 1)

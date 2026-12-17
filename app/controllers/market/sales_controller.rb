@@ -4,7 +4,6 @@ module Market
     include CopyGrid
     include DeckHoldingLoading
 
-    throttle_player to: 10, only: :create, path: -> { new_market_sale_path }, alert: "market.sales.create.throttled"
     throttle_player to: 240, only: :preview, path: -> { new_market_sale_path }, alert: "market.sales.create.throttled"
 
     def new
