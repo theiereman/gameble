@@ -2078,6 +2078,14 @@ en:
       save: Save
       title: Season deck
     saved: Season deck saved.
+  duel_rankings:
+    show:
+      empty: No season duel has been rated yet. Duels between players move the ladder; practice does not.
+      how: Everyone starts at %{rating}. A won duel against a player takes points from them, more against a stronger one. Practice duels are not rated.
+      rank: "#%{rank} of the season"
+      record: "%{wins} W · %{losses} L · %{draws} D"
+      title: Season %{season} ranking
+      unranked: Not ranked yet, starting at %{rating}
   decks:
     deleted: Deck deleted.
     saved: Deck saved.
@@ -2540,6 +2548,9 @@ en:
         one: Ready, %{count} game
         other: Ready, %{count} games
       unusable: A game is no longer owned
+    season_ranking:
+      link: Season ranking · %{rating}
+      rank: "#%{rank}"
     lanes:
       connection:
         friend_lost: "%{name}'s connection lost…"

@@ -5318,6 +5318,14 @@ fr:
       save: Enregistrer
       title: Deck de saison
     saved: Deck de saison enregistré.
+  duel_rankings:
+    show:
+      empty: Aucun duel de saison n'a encore été classé. Les duels entre joueurs font bouger le classement, pas l'entraînement.
+      how: Tout le monde commence à %{rating}. Un duel gagné contre un joueur lui prend des points, davantage contre un plus fort. Les duels d'entraînement ne comptent pas.
+      rank: "%{rank}e de la saison"
+      record: "%{wins} V · %{losses} D · %{draws} N"
+      title: Classement de la saison %{season}
+      unranked: Pas encore classé, départ à %{rating}
   decks:
     deleted: "Deck supprimé."
     saved: "Deck enregistré."
@@ -5669,6 +5677,9 @@ fr:
         other: Prêt, %{count} jeux
         zero: Prêt
       unusable: Un jeu n'est plus possédé
+    season_ranking:
+      link: Classement de saison · %{rating}
+      rank: "%{rank}e"
     lanes:
       connection:
         friend_lost: "Connexion de %{name} perdue…"

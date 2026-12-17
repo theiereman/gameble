@@ -3,6 +3,10 @@ module Game
   module SeasonDuels
     def self.in_force? = DuelRules.in_force::KIND == rules::KIND
 
+    def self.season = rules::SEASON
+
+    def self.starting_rating = ArenaRating::STARTING
+
     def self.deck_size = rules::DECK_SIZE
 
     def self.slots = rules::SLOTS.size

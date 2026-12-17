@@ -9,10 +9,18 @@ module Game
         def initialize(board, placements)
           @board = board
           @turn = board.turn
-          @sides = Marshal.load(Marshal.dump(board.sides))
+          @sides = copied(board.sides)
           @placements = placements
           @events = []
           @gains = ROLES.index_with { 0 }
+        end
+
+        def copied(value)
+          case value
+          when Hash then value.transform_values { copied(it) }
+          when Array then value.map { copied(it) }
+          else value
+          end
         end
 
         def run

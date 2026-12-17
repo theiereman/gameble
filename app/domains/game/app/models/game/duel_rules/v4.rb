@@ -8,6 +8,7 @@ module Game
       ROLES = %i[challenger opponent].freeze
       SLOTS = 0..4
       OPENS_ON_TURN = [ 3, 2, 1, 2, 3 ].freeze
+      SEASON = 1
       GOAL = 100
       DECK_SIZE = 15
       STARTING_HAND = 4

@@ -13,7 +13,11 @@
         <%= render "duels/challenge_friend", sheet: @challenge, waiting: @waiting %>
         <%= render "duels/practice", sheet: @challenge %>
         <%= render(@decks.is_a?(ArenaDeckList) ? "duels/season_decks_link" : "duels/decks_link", decks: @decks) %>
-        <%= render "duels/tutorial" unless @decks.is_a?(ArenaDeckList) %>
+        <% if @decks.is_a?(ArenaDeckList) %>
+          <%= render "duels/season_ranking_link" %>
+        <% else %>
+          <%= render "duels/tutorial" %>
+        <% end %>
       </div>
       <%= render "duels/waiting", agenda: @agenda %>
       <%= render "duels/online", sheet: @challenge if @challenge.ready? %>
