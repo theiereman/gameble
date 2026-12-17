@@ -793,7 +793,7 @@ fr:
         title: "Les ordres d'achat"
   back_office:
     rank_tip: Un officier n'agit que sur un rang inférieur au sien.
-    help_button: "À propos : %{label}"
+    help_button: "À propos : %{label}"
     chart_switches:
       cancel: "ANNULER"
       confirm: "Publier %{chart} pour tous les joueurs ?"
@@ -949,7 +949,7 @@ fr:
           empty: "Aucun duel d'entraînement n'est terminé sous ces règles."
           heading: "Duels d'entraînement"
         styles:
-          tip: "Le taux de victoire de chaque ligne contre chaque autre style, sur les duels contre des joueurs terminés aux points. Un nul n'est pas une victoire ; un duel entre deux decks d'un même style est écarté."
+          tip: "Le taux de victoire de chaque ligne contre chaque autre style, sur les duels contre des joueurs terminés aux points. Un nul n'est pas une victoire ; un duel entre deux decks d'un même style est écarté."
           bands:
             balanced: "Équilibrés"
             leaning_strikers: "Plutôt attaquants"
@@ -991,7 +991,7 @@ fr:
           zero: "fermée par aucun joueur"
         empty: "Aucune annonce pour l'instant."
         heading: "Les annonces"
-        intro: Une annonce à la fois ; chaque joueur la ferme pour de bon.
+        intro: Une annonce à la fois ; chaque joueur la ferme pour de bon.
         list_heading: "Toutes les annonces, la plus récente d'abord"
         new_heading: "Une nouvelle annonce"
         publish: "Afficher sur le bandeau"
@@ -1110,7 +1110,7 @@ fr:
         empty: "Aucun compte ne correspond à un signal."
         facts: "Faits"
         heading: "Signaux de comptes alternatifs"
-        intro: "Un signal est un indice, pas une preuve : il ne change rien au compte."
+        intro: "Un signal est un indice, pas une preuve : il ne change rien au compte."
         other_account: "Autre compte"
         refreshed_at: "Actualisé"
         signal: "Signal"
