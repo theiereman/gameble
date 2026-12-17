@@ -2,10 +2,10 @@ module Game
   # The best deck a collection can field for one game deck recipe of the lanes rules: pure, the same candidates give the same deck.
   module DeckBuilder
     Candidate = Data.define(:card_season_id, :card_id, :attack, :defence) do
-      def cost = DuelRules.in_force.cost(attack, defence)
+      def cost = DuelRules.of_kind(:lanes).cost(attack, defence)
     end
 
-    def self.budget = DuelRules.in_force.deck_budget
+    def self.budget = DuelRules.of_kind(:lanes).deck_budget
 
     def self.rules = DuelRules.of_kind(:lanes)
 

@@ -7,7 +7,7 @@ class DuelsController < ApplicationController
       return redirect_to duels_path
     end
 
-    @decks = DeckList.new(current_player, locale: I18n.locale)
+    @decks = DuelDecks.for(current_player, locale: I18n.locale)
     @history = DuelHistory.new(current_player)
     @agenda = DuelsAgenda.new(current_player)
     @challenge = DuelChallengeSheet.new(current_player, decks: @decks, picked: flash[:challenge_friend], days: flash[:challenge_days])
@@ -22,6 +22,7 @@ class DuelsController < ApplicationController
     when :rounds then @screen = DuelScreen.new(duel, seat, locale: I18n.locale)
     when :shooting then show_shooting_duel(duel, seat)
     when :lanes then show_lanes_duel(duel, seat)
+    when :arena then show_arena_duel(duel, seat)
     end
   end
 
@@ -38,6 +39,13 @@ class DuelsController < ApplicationController
       return redirect_to(duels_path) unless duel.started?
 
       @lanes_board = LanesBoard.new(duel, seat, locale: I18n.locale)
+    end
+
+    def show_arena_duel(duel, seat)
+      return show_challenge(duel, seat) if challenging?(duel)
+      return redirect_to(duels_path) unless duel.started?
+
+      @arena_board = ArenaBoard.new(duel, seat, locale: I18n.locale)
     end
 
     def challenging?(duel) = Game::DuelClock::CHALLENGE_STATES.include?(duel.state)

@@ -1,0 +1,165 @@
+module Game
+  class DuelRules
+    # The season duel: five slots a side that open over the first turns, a tug of war won by a lead of GOAL points,
+    # families that grow stronger together, and fatigue once a deck runs dry.
+    module V4
+      VERSION = 4
+      KIND = :arena
+      ROLES = %i[challenger opponent].freeze
+      SLOTS = 0..4
+      OPENS_ON_TURN = [ 3, 2, 1, 2, 3 ].freeze
+      SEASON = 1
+      GOAL = 100
+      DECK_SIZE = 15
+      STARTING_HAND = 4
+      HAND_LIMIT = 5
+      FIRST_ENERGY = 2
+      MOST_ENERGY = 8
+      TURN_LIMIT = 200
+      FAMILIES = %i[fps rpg strategy survival management arcade].freeze
+      RARITIES = %i[common uncommon rare epic legendary].freeze
+
+      EmptyTurnRule = V3::EmptyTurnRule
+      EMPTY_TURNS_THAT_LOSE = V3::EMPTY_TURNS_THAT_LOSE
+      ENDINGS = %i[points spent absence removed].freeze
+      LOSING_ENDINGS = %i[absence removed].freeze
+      REFUSALS = %i[card_not_in_hand slot_closed slot_taken over_energy].freeze
+
+      Card = Data.define(:family, :rarity, :cost, :attack, :defence, :power) do
+        def legendary? = rarity == :legendary
+        def token? = rarity == :token
+        def linked? = rarity == :rare
+        def family_weight = legendary? ? 2 : 1
+      end
+
+      Placement = Data.define(:card, :slot)
+      Event = Data.define(:role, :slot, :kind, :amount, :card)
+      Turn = Data.define(:number, :placements, :events, :gains)
+
+      Board = Data.define(:mode, :cards, :sides, :empty_turns, :turns, :ending, :result) do
+        def revealed_turns = turns.size
+        def turn = revealed_turns + 1
+        def over? = !ending.nil?
+        def energy = V4.energy(turn)
+        def side(role) = sides.fetch(role)
+        def card(role, index) = cards.fetch(role).fetch(index)
+        def hand(role) = side(role)[:hand]
+        def deck(role) = side(role)[:deck]
+        def slots(role) = side(role)[:slots]
+        def scores = ROLES.index_with { side(it)[:score] }
+        def lead(role) = scores.fetch(role) - scores.fetch(V4.other(role))
+        def fatigue(role) = side(role)[:fatigue]
+        def unit_card(role, unit) = unit[:token] ? Tokens.card(unit[:token]) : card(role, unit[:card])
+        def placed(role) = turns.flat_map { (it.placements.fetch(role) || []).map(&:card) }
+        def cards_out(role) = DECK_SIZE - deck(role).size - hand(role).size - slots(role).compact.count { it[:card] }
+      end
+
+      class DuelOver < StandardError
+        def initialize(message = "the duel is over") = super
+      end
+
+      module_function
+
+      def other(role) = role == :challenger ? :opponent : :challenger
+
+      def energy(turn) = [ FIRST_ENERGY + turn - 1, MOST_ENERGY ].min
+
+      def open?(slot, turn) = turn >= OPENS_ON_TURN.fetch(slot)
+
+      def target(slot) = { SLOTS.first => SLOTS.first + 1, SLOTS.last => SLOTS.last - 1 }.fetch(slot, slot)
+
+      def edge?(slot) = slot == SLOTS.first || slot == SLOTS.last
+
+      def start(mode:, challenger:, opponent:, decks:)
+        raise ArgumentError, "no duel is played in mode #{mode.inspect}" unless EMPTY_TURNS_THAT_LOSE.key?(mode)
+
+        cards = { challenger: challenger.dup, opponent: opponent.dup }
+        cards.each_value { raise ArgumentError, "a deck holds #{DECK_SIZE} cards, not #{it.size}" unless it.size == DECK_SIZE }
+        sides = ROLES.index_with { |role| new_side(decks.fetch(role)) }
+        frozen(Board.new(mode:, cards:, sides:, empty_turns: ROLES.index_with { [] }, turns: [], ending: nil, result: nil))
+      end
+
+      def new_side(order)
+        raise ArgumentError, "a deck order holds each of #{DECK_SIZE} cards once" unless order.sort == (0...DECK_SIZE).to_a
+
+        { deck: order.drop(STARTING_HAND), hand: order.first(STARTING_HAND), slots: SLOTS.map { nil }, score: 0, fatigue: 0,
+          returned: [], recycled: [], boosts: {} }
+      end
+
+      def hand(board, role) = board.hand(role)
+
+      def free_slots(board, role) = SLOTS.select { open?(it, board.turn) && board.slots(role)[it].nil? }
+
+      def refusal(board, role, placements)
+        raise DuelOver if board.over?
+
+        cards = placements.map(&:card)
+        slots = placements.map(&:slot)
+        return :card_not_in_hand unless cards.uniq.size == cards.size && (cards - board.hand(role)).empty?
+        return :slot_closed unless slots.all? { SLOTS.cover?(it) && open?(it, board.turn) }
+        return :slot_taken unless slots.uniq.size == slots.size && slots.all? { board.slots(role)[it].nil? }
+
+        :over_energy if cards.sum { board.card(role, it).cost } > board.energy
+      end
+
+      def reveal(board, challenger:, opponent:)
+        raise DuelOver if board.over?
+
+        placements = { challenger: challenger&.dup, opponent: opponent&.dup }
+        resolution = Resolution.new(board, placements.transform_values { it || [] })
+        resolution.run
+        turn = Turn.new(number: board.turn, placements:, events: resolution.events, gains: resolution.gains)
+        conclude(board.with(sides: resolution.sides, empty_turns: absences(board, placements), turns: board.turns + [ turn ]))
+      end
+
+      def standing(board, role) = Resolution.new(board, {}).then { |at| SLOTS.map { at.standing(role, it) } }
+
+      def replay(board, turns) = turns.reduce(board) { |played, turn| reveal(played, **turn) }
+
+      def lose(board, roles, ending)
+        losers = Array(roles)
+        raise DuelOver if board.over?
+        raise ArgumentError, "a duel is lost by #{LOSING_ENDINGS.join(' or ')}, not #{ending.inspect}" unless LOSING_ENDINGS.include?(ending)
+        raise ArgumentError, "a duel is lost by one or both of #{ROLES}, not #{roles.inspect}" unless seats?(losers)
+
+        finish(board, ending, result_against(losers))
+      end
+
+      def absences(board, placements)
+        ROLES.index_with do |role|
+          empty_turns = board.empty_turns.fetch(role)
+          placements.fetch(role) ? empty_turns : empty_turns + [ board.turn ]
+        end
+      end
+
+      def conclude(board)
+        rule = EMPTY_TURNS_THAT_LOSE.fetch(board.mode)
+        absent = ROLES.select { rule.loses?(board.empty_turns.fetch(it), board.revealed_turns) }
+        return finish(board, :absence, result_against(absent)) if absent.any?
+        return finish(board, :points, leader(board)) if board.lead(:challenger).abs >= GOAL
+        return finish(board, :spent, leader(board)) if spent?(board) || board.revealed_turns >= TURN_LIMIT
+
+        frozen(board)
+      end
+
+      def spent?(board) = ROLES.all? { board.deck(it).empty? && board.hand(it).empty? && board.slots(it).none? }
+
+      def leader(board)
+        lead = board.lead(:challenger)
+        return :draw if lead.zero?
+
+        lead.positive? ? :challenger : :opponent
+      end
+
+      def seats?(roles) = roles.any? && roles.uniq.size == roles.size && (roles - ROLES).empty?
+
+      def result_against(losers) = losers.one? ? other(losers.first) : :draw
+
+      def finish(board, ending, result) = frozen(board.with(ending:, result:))
+
+      def frozen(board) = Ractor.make_shareable(board)
+
+      private_class_method :new_side, :absences, :conclude, :spent?, :leader, :seats?, :result_against, :finish, :frozen
+    end
+  end
+end

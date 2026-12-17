@@ -1,0 +1,272 @@
+module Game
+  class DuelRules
+    module V4
+      # One revealed turn, worked on copies of the board's sides: the placed cards arrive, their powers fire (legendaries first),
+      # every card strikes the slot facing it, damage lands at once, and both sides draw or tire.
+      class Resolution
+        attr_reader :sides, :events, :gains
+
+        def initialize(board, placements)
+          @board = board
+          @turn = board.turn
+          @sides = copied(board.sides)
+          @placements = placements
+          @events = []
+          @gains = ROLES.index_with { 0 }
+        end
+
+        def copied(value)
+          case value
+          when Hash then value.transform_values { copied(it) }
+          when Array then value.map { copied(it) }
+          else value
+          end
+        end
+
+        def run
+          arrivals = place
+          play_powers(arrivals)
+          damage = strikes(counts_now)
+          score_plans(counts_now)
+          turn_powers
+          land(damage, counts_now)
+          settle
+          ROLES.each { @sides[it][:score] += @gains[it] }
+          ROLES.each { draw_or_tire(it) }
+          self
+        end
+
+        def card_of(role, unit) = @board.unit_card(role, unit)
+
+        def standing(role, slot)
+          unit = slots(role)[slot]
+          return unless unit
+
+          now = counts(role)
+          left = defence_left(role, unit, now)
+          { attack: attack(role, unit, now), defence: left, full: left + unit[:worn] }
+        end
+
+        def slots(role) = @sides.fetch(role)[:slots]
+
+        def side(role) = @sides.fetch(role)
+
+        def counts(role) = Families.counts(slots(role), ->(unit) { card_of(role, unit) })
+
+        def counts_now = ROLES.index_with { counts(it) }
+
+        def units_of(role, family, except: nil)
+          slots(role).compact.select { !it.equal?(except) && card_of(role, it).family == family }
+        end
+
+        def gain(role, points)
+          @gains[role] += points
+        end
+
+        def attack(role, unit, counts)
+          card = card_of(role, unit)
+          attack = card.attack + unit[:attack_bonus] + linked(role, unit)
+          attack += Families.bonus(:fps, counts) if card.family == :fps
+          attack += Families.bonus(:management, counts) * [ @turn - unit[:since], Families::MANAGEMENT_TURNS ].min if card.family == :management
+          attack
+        end
+
+        def defence_left(role, unit, counts)
+          card = card_of(role, unit)
+          defence = card.defence + unit[:defence_bonus] + linked(role, unit)
+          defence += Families.bonus(:rpg, counts) if card.family == :rpg
+          defence - unit[:worn]
+        end
+
+        def linked(role, unit)
+          card = card_of(role, unit)
+          return 0 unless card.linked?
+
+          slot = slots(role).index { it.equal?(unit) }
+          return 0 unless slot
+
+          [ slot - 1, slot + 1 ].count { SLOTS.cover?(it) && slots(role)[it] && card_of(role, slots(role)[it]).family == card.family }
+        end
+
+        def hurt(role, slot, amount, counts)
+          unit = slots(role)[slot]
+          return if unit.nil? || amount <= 0
+
+          unit[:worn] += amount
+          note(role, slot, :hit, amount, unit)
+          fall(role, slot, counts) unless defence_left(role, unit, counts).positive?
+        end
+
+        def summon(role, slot, token, count, everywhere: false)
+          spots = everywhere ? SLOTS.to_a : [ slot - 1, slot + 1 ]
+          spots.select { SLOTS.cover?(it) && slots(role)[it].nil? && V4.open?(it, @turn) }.first(count).each do |spot|
+            slots(role)[spot] = unit(token:)
+            note(role, spot, :summon, nil, slots(role)[spot])
+          end
+        end
+
+        def draw(role, count)
+          count.times do
+            break if side(role)[:deck].empty? || side(role)[:hand].size >= HAND_LIMIT
+
+            side(role)[:hand] << side(role)[:deck].shift
+          end
+        end
+
+        private
+
+        def unit(card: nil, token: nil, attack_bonus: 0)
+          { card:, token:, worn: 0, since: @turn, attack_bonus:, defence_bonus: 0, revived: 0 }
+        end
+
+        def note(role, slot, kind, amount, unit)
+          @events << Event.new(role:, slot:, kind:, amount:, card: unit[:token] || unit[:card])
+        end
+
+        def place
+          ROLES.flat_map do |role|
+            @placements.fetch(role).map do |placement|
+              side(role)[:hand].delete(placement.card)
+              boost = side(role)[:boosts].delete(placement.card) || 0
+              slots(role)[placement.slot] = unit(card: placement.card, attack_bonus: boost)
+              [ role, placement.slot, slots(role)[placement.slot] ]
+            end
+          end
+        end
+
+        def play_powers(arrivals)
+          ranked = arrivals.each_with_index.sort_by { |(role, _, unit), order| [ -RARITIES.index(card_of(role, unit).rarity), order ] }
+          ranked.each do |(role, slot, unit), _|
+            power = card_of(role, unit).power
+            Powers.play(self, role, slot, unit, power) if power && slots(role)[slot].equal?(unit)
+          end
+        end
+
+        def strikes(counts)
+          damage = ROLES.index_with { SLOTS.map { 0 } }
+          SLOTS.each do |slot|
+            ROLES.each do |role|
+              unit = slots(role)[slot]
+              next unless unit
+
+              strike(role, slot, unit, counts, damage)
+            end
+          end
+          damage
+        end
+
+        def strike(role, slot, unit, counts, damage)
+          foe = V4.other(role)
+          aim = V4.target(slot)
+          blow = attack(role, unit, counts.fetch(role)) * (Powers.strikes_twice?(card_of(role, unit).power) ? 2 : 1)
+          if slots(foe)[aim]
+            damage[foe][aim] += blow
+          else
+            gain(role, blow)
+            note(role, slot, :points, blow, unit)
+          end
+          splash = card_of(role, unit).family == :arcade ? Families.bonus(:arcade, counts.fetch(role)) : 0
+          [ aim - 1, aim + 1 ].each do |near|
+            damage[foe][near] += splash if splash.positive? && SLOTS.cover?(near) && !V4.edge?(near) && slots(foe)[near]
+          end
+        end
+
+        def score_plans(counts)
+          ROLES.each do |role|
+            gain(role, Families.bonus(:strategy, counts.fetch(role)) * units_of(role, :strategy).size)
+          end
+        end
+
+        def turn_powers
+          ROLES.each do |role|
+            slots(role).compact.each do |unit|
+              power = card_of(role, unit).power
+              Powers.each_turn(self, role, unit, power) if power
+            end
+          end
+        end
+
+        def land(damage, counts)
+          ROLES.each do |role|
+            SLOTS.each do |slot|
+              unit = slots(role)[slot]
+              blow = damage.fetch(role)[slot]
+              next if unit.nil? || blow.zero?
+
+              overflow = blow - [ defence_left(role, unit, counts.fetch(role)), 0 ].max
+              gain(V4.other(role), overflow) if overflow.positive?
+              hurt(role, slot, blow, counts.fetch(role))
+            end
+          end
+        end
+
+        def settle
+          ROLES.each do |role|
+            now = counts(role)
+            SLOTS.each do |slot|
+              unit = slots(role)[slot]
+              fall(role, slot, now) if unit && !defence_left(role, unit, now).positive?
+            end
+          end
+        end
+
+        def fall(role, slot, counts)
+          unit = slots(role)[slot]
+          card = card_of(role, unit)
+          slots(role)[slot] = nil
+          note(role, slot, :out, nil, unit)
+          return revive(role, slot, unit) if Powers.revives?(card.power) && unit[:revived].zero?
+          return back_to_hand(role, unit, card) if Powers.returns_to_hand?(card.power) && returnable?(role, unit)
+          return if card.token? || card.family != :survival
+
+          back_under_deck(role, unit, Families.bonus(:survival, counts))
+        end
+
+        def revive(role, slot, unit)
+          slots(role)[slot] = unit.merge(worn: 0, revived: unit[:revived] + 1)
+          note(role, slot, :revive, nil, unit)
+        end
+
+        def returnable?(role, unit) = !side(role)[:returned].include?(unit[:card]) && side(role)[:hand].size < HAND_LIMIT
+
+        def back_to_hand(role, unit, card)
+          side(role)[:returned] << unit[:card]
+          side(role)[:hand] << unit[:card]
+          side(role)[:boosts][unit[:card]] = side(role)[:boosts].fetch(unit[:card], 0) + Powers.return_boost(card.power)
+        end
+
+        def back_under_deck(role, unit, points)
+          return if points.zero? || side(role)[:recycled].include?(unit[:card])
+
+          gain(role, points)
+          side(role)[:recycled] << unit[:card]
+          side(role)[:deck] << unit[:card]
+        end
+
+        def draw_or_tire(role)
+          return draw(role, 1) if side(role)[:deck].any?
+
+          side(role)[:fatigue] += 1
+          tired = side(role)[:fatigue]
+          side(role)[:score] -= tired
+          @events << Event.new(role:, slot: nil, kind: :fatigue, amount: tired, card: nil)
+          wear_out(role, tired) unless slots(role).compact.any? { Powers.shields_from_fatigue?(card_of(role, it).power) }
+        end
+
+        def wear_out(role, tired)
+          now = counts(role)
+          SLOTS.each do |slot|
+            unit = slots(role)[slot]
+            next unless unit
+
+            unit[:worn] += tired
+            next if defence_left(role, unit, now).positive?
+
+            slots(role)[slot] = nil
+            note(role, slot, :out, nil, unit)
+          end
+        end
+      end
+    end
+  end
+end

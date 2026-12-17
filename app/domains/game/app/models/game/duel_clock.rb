@@ -58,7 +58,7 @@ module Game
 
     private
 
-    def lanes_turn? = @duel.state == "active" && @duel.lanes?
+    def lanes_turn? = @duel.state == "active" && @duel.turns?
 
     def turn_deadline(now) = absent_seats(now).map { expiry(it) }.min || @duel.move_deadline_at
 

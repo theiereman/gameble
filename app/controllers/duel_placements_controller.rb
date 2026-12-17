@@ -5,7 +5,7 @@ class DuelPlacementsController < ApplicationController
     return redirect_to duel_path(token: duel.token), status: :see_other, alert: Game::PlaceCards.failure_message(result.failure) if result.failure?
 
     respond_to do |format|
-      format.turbo_stream { render turbo_stream: turbo_stream.replace("duel-board", partial: "duels/lanes/board", locals: { board: placed_board(duel) }) }
+      format.turbo_stream { render turbo_stream: turbo_stream.replace("duel-board", **placed_board(duel)) }
       format.html { redirect_to duel_path(token: duel.token), status: :see_other }
     end
   end
@@ -13,11 +13,16 @@ class DuelPlacementsController < ApplicationController
   private
     def placed_board(duel)
       duel = Game::DuelByToken.call(duel.token)
-      LanesBoard.new(duel, duel.seat_of(current_player), locale: I18n.locale)
+      seat = duel.seat_of(current_player)
+      return { partial: "duels/arena/board", locals: { board: ArenaBoard.new(duel, seat, locale: I18n.locale) } } if duel.arena?
+
+      { partial: "duels/lanes/board", locals: { board: LanesBoard.new(duel, seat, locale: I18n.locale) } }
     end
 
     def placed_cards
-      Array(params.permit(cards: %i[card lane])[:cards]).map { { card: integer(it[:card]), lane: integer(it[:lane]) } }
+      Array(params.permit(cards: %i[card lane slot])[:cards]).map do |placed|
+        { card: integer(placed[:card]), lane: integer(placed[:lane]), slot: integer(placed[:slot]) }.compact
+      end
     end
 
     def integer(value) = Integer(value, exception: false)

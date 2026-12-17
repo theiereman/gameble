@@ -12,7 +12,7 @@ class DuelChallengesController < ApplicationController
   def show
     duel = challenged(:wait?)
     challenge = DuelChallenge.new(duel, duel.seat_of(current_player), locale: I18n.locale)
-    deck = DeckList.new(current_player, locale: I18n.locale).rows.find { it.token == challenge.deck_token }
+    deck = DuelDecks.for(current_player, locale: I18n.locale).rows.find { it.token == challenge.deck_token }
     render partial: "duels/challenge_sent", locals: { challenge:, deck: }
   end
 

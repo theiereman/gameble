@@ -15,20 +15,25 @@ module Game
 
     NO_POINT = Outcome.new(winner: nil, decided_on_value: false, margin: BigDecimal(0))
 
-    CURRENT_VERSION = 3
+    CURRENT_VERSION = 4
+    TURN_KINDS = %i[lanes arena].freeze
     KIND = :rounds
 
-    def self.versions = { VERSION => self, V2::VERSION => V2, V3::VERSION => V3 }.freeze
+    def self.versions = { VERSION => self, V2::VERSION => V2, V3::VERSION => V3, V4::VERSION => V4 }.freeze
 
     def self.for(version) = versions.fetch(version)
 
     def self.current = CURRENT_VERSION
+
+    def self.turn_versions = versions.values.select { TURN_KINDS.include?(it::KIND) }.map { it::VERSION }
 
     def self.in_force = self.for(current)
 
     def self.of_kind(kind) = versions.values.find { it::KIND == kind } || raise(KeyError, "no rules of kind #{kind.inspect}")
 
     def self.shooting = of_kind(:shooting)
+
+    def self.arena = of_kind(:arena)
 
     def self.other(role) = role.to_sym == :challenger ? :opponent : :challenger
 

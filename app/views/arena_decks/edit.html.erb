@@ -1,0 +1,31 @@
+<% turbo_exempts_page_from_cache %>
+<% content_for :title, @editor.deck&.name || t(".title") %>
+<% content_for :screen_title, t(".title") %>
+<% content_for :back_button, true %>
+<% content_for :phone_back do %><%= phone_back_link t("shell.tabs.duels"), duels_path %><% end %>
+<% deck = @editor.deck %>
+<section class="arena-deck page page--wide" aria-labelledby="arena-deck-heading" data-controller="arena-deck" data-arena-deck-size-value="<%= @editor.size %>">
+  <%= form_with url: (deck ? arena_deck_path(token: deck.token) : arena_decks_path), method: (deck ? :patch : :post), class: "arena-deck__form" do %>
+    <header class="arena-deck__head">
+      <h1 id="arena-deck-heading" class="arena-deck__title"><%= t(".title") %></h1>
+      <label class="arena-deck__name">
+        <span class="visually-hidden"><%= t(".name") %></span>
+        <%= text_field_tag :name, @editor.name, maxlength: @editor.name_limit, placeholder: t(".name"), class: "arena-deck__name-field", autocomplete: "off" %>
+      </label>
+      <p class="arena-deck__count" aria-live="polite">
+        <span data-arena-deck-target="count"><%= @editor.picked_count %></span> / <%= @editor.size %>
+      </p>
+      <%= render ButtonComponent.new(type: :submit) do %><%= t(".save") %><% end %>
+    </header>
+    <% if @refusal %><p class="arena-deck__refusal" role="alert"><%= @refusal %></p><% end %>
+    <p class="arena-deck__intro"><%= t(".intro", size: @editor.size) %></p>
+    <% @editor.groups.each do |group| %>
+      <%= render "arena_decks/family", group: %>
+    <% end %>
+  <% end %>
+  <% if deck %>
+    <div class="arena-deck__delete">
+      <%= render ButtonComponent.new(variant: :danger, size: :small, href: arena_deck_path(token: deck.token), method: :delete, confirm: t(".delete_confirm", name: deck.name)).with_content(t(".delete")) %>
+    </div>
+  <% end %>
+</section>

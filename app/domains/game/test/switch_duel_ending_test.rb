@@ -31,7 +31,7 @@ class Game::SwitchDuelEndingTest < ActiveSupport::TestCase
     assert_empty Game::DuelNotice.where(duel_id: duel.id)
     assert_equal held, reserved
     assert_empty Game::DuelStake.reserved
-    assert_equal :not_open_version_two, end_duel(duel).failure
+    assert_equal :not_superseded, end_duel(duel).failure
     assert_equal 1, events(Game::DuelSuperseded)
   end
 
@@ -70,8 +70,8 @@ class Game::SwitchDuelEndingTest < ActiveSupport::TestCase
   test "a duel of other rules and an unknown token are refused" do
     duel = challenge_friend
 
-    assert_equal :not_open_version_two, end_duel(duel).failure
-    assert_equal :not_open_version_two, Game::EndSupersededDuel.new.call(token: "nope").failure
+    assert_equal :not_superseded, end_duel(duel).failure
+    assert_equal :not_superseded, Game::EndSupersededDuel.new.call(token: "nope").failure
     assert_equal "challenged", duel.reload.state
   end
 

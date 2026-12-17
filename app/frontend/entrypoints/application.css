@@ -180,6 +180,10 @@
 @import "../styles/card-trade.css";
 @import "../styles/card.css";
 @import "../styles/duel-card-face.css";
+@import "../styles/duel-arena.css";
+@import "../styles/duel-arena-card.css";
+@import "../styles/duel-arena-hand.css";
+@import "../styles/arena-deck.css";
 @import "../styles/card-loader.css";
 @import "../styles/card-tilt-effects.css";
 @import "../styles/card-rarity-effects.css";

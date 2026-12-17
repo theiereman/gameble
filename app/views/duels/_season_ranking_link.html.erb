@@ -1,0 +1,6 @@
+<% mine = Game::SeasonRanking.of(current_player) %>
+<%= link_to duel_ranking_path, class: "duel-decks-link season-ranking-link" do %>
+  <span class="duel-decks-link__title"><%= t("duels.season_ranking.link", rating: mine.rating) %></span>
+  <% if mine.rank %><span class="duel-decks-link__note"><%= t("duels.season_ranking.rank", rank: mine.rank) %></span><% end %>
+  <%= chevron_icon(class: "duel-decks-link__chevron") %>
+<% end %>

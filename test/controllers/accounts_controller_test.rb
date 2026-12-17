@@ -43,6 +43,8 @@ class AccountsControllerTest < ActionDispatch::IntegrationTest
     "game_set_tiers" => { fr: [ "vos paliers de sets" ], en: [ "your set tiers" ] },
     "game_custom_sets" => { fr: [ "vos sets perso" ], en: [ "your custom sets" ] },
     "game_decks" => { fr: [ "vos decks" ], en: [ "your decks" ] },
+    "game_arena_decks" => { fr: [ "vos decks de saison" ], en: [ "your season decks" ] },
+    "game_arena_ratings" => { fr: [ "vos classements Elo de saison" ], en: [ "your season Elo ratings" ] },
     "game_capacity_slots" => { fr: [ "vos emplacements achetés" ], en: [ "your bought slots" ] },
     "game_goals" => { fr: [ "vos objectifs" ], en: [ "your goals" ] },
     "game_market_wanted" => { fr: [ "vos objectifs" ], en: [ "your goals" ] },

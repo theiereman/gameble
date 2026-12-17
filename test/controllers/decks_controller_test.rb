@@ -3,6 +3,7 @@ require_relative "../support/steam_sign_in"
 require_relative "../support/counting_rate_limit"
 require_relative "../support/decks"
 require_relative "../../app/domains/game/test/support/friendships"
+require_relative "../../app/domains/game/test/support/lanes_in_force"
 
 # The deck editor's addresses: the editor of a deck by its token or of a new deck, the collection page by page, the save
 # of the name and the eight places at once with its refusals, the deletion, the owner alone let in, and sixty saves a minute.
@@ -11,6 +12,7 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
   include CountingRateLimit
   include Decks
   include Friendships
+  include LanesInForce
 
   FRAME = { "Turbo-Frame" => "collection-results" }.freeze
 

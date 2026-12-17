@@ -6,7 +6,8 @@ module Game
     end
 
     def self.open_duels
-      duels = Duel.where(rules_version: DuelRules.shooting::VERSION, state: EndSupersededDuel::ENDINGS.keys).order(:id).to_a
+      superseded = [ DuelRules.shooting::VERSION, *DuelRules.turn_versions ] - [ DuelRules.current ]
+      duels = Duel.where(rules_version: superseded, state: EndSupersededDuel::ENDINGS.keys).order(:id).to_a
       staked = DuelStake.reserved.where(duel_id: duels.map(&:id)).distinct.pluck(:duel_id).to_set
       duels.map { OpenDuel.new(token: it.token, state: it.state, mode: it.mode, staked: staked.include?(it.id)) }
     end

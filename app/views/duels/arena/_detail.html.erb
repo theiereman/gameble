@@ -1,0 +1,17 @@
+<%# locals: (face:, key:, attack: face.attack, defence: face.defence, full: face.defence) %>
+<template id="arena-detail-<%= key %>" data-duel-arena-target="detail" data-key="<%= key %>">
+  <div class="arena-detail">
+    <%= render "duels/arena/card", face:, attack:, defence:, full:, place: :hand %>
+    <div class="arena-detail__text">
+      <h2 class="arena-detail__title"><%= arena_card_title(face) %></h2>
+      <p class="arena-detail__meta">
+        <%= arena_family_name(face.family) %> · <%= t("duels.arena.rarities.#{face.rarity}") %><% unless face.token %> · <%= t("duels.arena.cost", count: face.cost) %><% end %>
+      </p>
+      <p class="arena-detail__stats"><%= t("duels.arena.stats", attack:, defence:, full:) %></p>
+      <% if (power = arena_power_text(face)) %>
+        <p class="arena-detail__power"><b><%= arena_power_name(face) %></b> <%= power %></p>
+      <% end %>
+      <p class="arena-detail__family"><%= t("duels.arena.families.#{face.family}.synergy") %></p>
+    </div>
+  </div>
+</template>

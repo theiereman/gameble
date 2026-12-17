@@ -1,0 +1,296 @@
+/* ---- The season deck editor: the pool by family, owned games to tick up to the deck size; and the season decks list. ---- */
+
+.arena-deck__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.arena-deck__head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--color-line);
+  border-radius: 10px;
+  background: var(--color-panel);
+}
+
+.arena-deck__title {
+  margin: 0;
+  color: var(--color-text-max);
+  font: var(--font-screen-title);
+}
+
+.arena-deck__name {
+  flex: 1 1 14rem;
+}
+
+.arena-deck__name-field {
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-line);
+  border-radius: 6px;
+  background: var(--color-panel-sunken);
+  color: var(--color-text-max);
+  font: var(--font-body);
+  box-sizing: border-box;
+}
+
+.arena-deck__count {
+  margin: 0;
+  color: var(--color-text-max);
+  font: 400 1.75rem / 1 var(--font-family-vt323);
+}
+
+.arena-deck--full .arena-deck__count {
+  color: var(--color-lime);
+}
+
+.arena-deck__refusal {
+  margin: 0;
+  color: var(--color-danger-text);
+}
+
+.arena-deck__intro,
+.arena-deck__synergy {
+  margin: 0;
+  color: var(--color-muted);
+  font: var(--font-body-small);
+}
+
+.arena-deck__family {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.arena-deck__family-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  color: var(--arena-family);
+  font: var(--font-label);
+}
+
+.arena-deck__family-head .arena-icon {
+  width: 22px;
+  height: auto;
+}
+
+.arena-deck__owned {
+  color: var(--color-muted);
+  font: var(--font-body-small);
+}
+
+.arena-deck__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(112px, 28vw), 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.arena-pick {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.arena-pick__label {
+  position: relative;
+  display: block;
+  aspect-ratio: 0.78;
+  border-radius: 9px;
+  cursor: pointer;
+}
+
+.arena-pick__box {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  z-index: 1;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  translate: -50% 0;
+  accent-color: var(--color-lime);
+}
+
+.arena-pick__label:has(.arena-pick__box:checked) .arena-card {
+  outline: 3px solid var(--color-lime);
+  outline-offset: 2px;
+}
+
+.arena-pick__label:has(.arena-pick__box:focus-visible) .arena-card {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.arena-pick__label:has(.arena-pick__box:disabled:not(:checked)) {
+  cursor: not-allowed;
+}
+
+.arena-pick--locked .arena-card {
+  filter: grayscale(1) brightness(0.55);
+}
+
+.arena-pick__power,
+.arena-pick__lock {
+  color: var(--color-muted);
+  font: var(--font-body-small);
+}
+
+.arena-pick__power b {
+  color: var(--color-text-max);
+}
+
+.arena-deck__delete {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.season-decks__intro {
+  margin: 0 0 var(--space-3);
+  color: var(--color-muted);
+  font: var(--font-body-small);
+}
+
+.season-deck {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-1) var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--color-line);
+  border-radius: 8px;
+  background: var(--color-panel-sunken);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.season-deck:hover,
+.season-deck:focus-visible {
+  border-color: var(--color-accent);
+}
+
+.season-deck__name {
+  color: var(--color-text-max);
+  font: var(--font-label);
+}
+
+.season-deck__note {
+  color: var(--color-lime);
+  font: var(--font-body-small);
+  text-align: end;
+}
+
+.season-deck--unusable .season-deck__note {
+  color: var(--color-danger-text);
+}
+
+.season-deck__families {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  gap: var(--space-2);
+}
+
+.season-deck__family {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--arena-family);
+  font: 400 1.125rem / 1 var(--font-family-vt323);
+}
+
+.season-deck__family .arena-icon {
+  width: 16px;
+  height: auto;
+}
+
+/* ---- The season ranking: its link on the Duels screen at every width, and its page. ---- */
+
+.season-ranking-link {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-panel);
+  box-shadow: inset 0 0 0 2px var(--color-line);
+  color: var(--color-text-max);
+  font: var(--font-label);
+  text-decoration: none;
+}
+
+.season-ranking-link:focus-visible {
+  outline: 0;
+  box-shadow:
+    var(--focus-ring-gap),
+    inset 0 0 0 var(--space-unit) var(--color-accent);
+}
+
+.season-ranking-link .duel-decks-link__title {
+  flex: 1;
+}
+
+.season-ranking-link .duel-decks-link__chevron {
+  width: var(--space-5);
+  height: var(--space-5);
+  color: var(--color-accent);
+}
+
+.season-ladder__mine {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+  text-align: center;
+}
+
+.season-ladder__rating {
+  margin: 0;
+  color: var(--color-gold);
+  font: 400 3.5rem / 1 var(--font-family-vt323);
+}
+
+.season-ladder__line,
+.season-ladder__how,
+.season-ladder__empty {
+  margin: 0;
+  color: var(--color-muted);
+  font: var(--font-body-small);
+}
+
+.season-ladder__list {
+  display: grid;
+  grid-template-columns: 3ch auto minmax(0, 1fr) auto;
+  column-gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.season-ladder__figures {
+  display: grid;
+  justify-items: end;
+}
+
+.season-ladder__value {
+  color: var(--color-text-max);
+  font: 400 1.5rem / 1 var(--font-family-vt323);
+}
+
+.season-ladder__tally {
+  color: var(--color-muted);
+  font: var(--font-body-small);
+}
+
+.season-ladder__list .player-row__avatar {
+  width: 32px;
+  height: 32px;
+}

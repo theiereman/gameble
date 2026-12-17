@@ -1,0 +1,10 @@
+<%# locals: (board:) %>
+<%= tag.div class: class_names("arena-bar", "arena-bar--ahead": board.lead.positive?, "arena-bar--behind": board.lead.negative?),
+  role: "meter", aria: { label: t("duels.arena.bar.label", goal: board.goal), valuemin: -board.goal, valuemax: board.goal, valuenow: board.lead,
+  valuetext: t("duels.arena.bar.value", lead: board.signed(board.lead), goal: board.goal) } do %>
+  <span class="arena-bar__track">
+    <%= tag.span class: "arena-bar__fill arena-bar__fill--#{board.lead.negative? ? "behind" : "ahead"} arena-bar__fill--w#{(board.lead.abs * 20 / board.goal).clamp(0, 20)}" %>
+    <span class="arena-bar__mid"></span>
+  </span>
+  <span class="arena-bar__lead"><%= board.signed(board.lead) %></span>
+<% end %>

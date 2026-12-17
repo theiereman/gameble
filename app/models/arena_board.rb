@@ -1,0 +1,55 @@
+# What the board of a season duel shows one seat, with both players' names, avatars and card backs. The view keeps the
+# other side's hand and both draw orders to itself.
+class ArenaBoard
+  MINUS = "−"
+  Player = Data.define(:player, :avatar, :back)
+
+  delegate :token, :stream_key, :move_number, :turn, :energy, :goal, :mine, :theirs, :committed, :other_ready, :last_turn, :practice,
+    :deadline, :ending, :outcome, :lead, :finished?, :accepting_cards?, :ready, to: :view
+
+  attr_reader :view
+
+  def initialize(duel, seat, locale:)
+    @duel = duel
+    @seat = seat
+    @view = Game::ArenaSeat.call(duel, seat, locale:)
+  end
+
+  def opponent_player
+    return @opponent_player if defined?(@opponent_player)
+
+    other = @duel.seats.find { it.role != @seat.role }
+    @opponent_player = other&.player_id && Accounts::PlayerById.call(other.player_id)
+  end
+
+  def me = @me ||= Accounts::PlayerById.call(@seat.player_id)
+
+  def players = @players ||= { mine: dressed(me), theirs: dressed(opponent_player) }
+
+  def lead_percent = (lead.clamp(-goal, goal) * 50.0 / goal).round(1)
+
+  def signed(amount)
+    return "0" if amount.zero?
+
+    amount.positive? ? "+#{amount}" : "#{MINUS}#{amount.abs}"
+  end
+
+  def spent = committed.sum { it.face.cost }
+
+  def hand_left = mine.hand.reject { |face| committed.any? { it.face.index == face.index } }
+
+  def most_placements = Game::SeasonDuels.slots
+
+  def events_at(side, slot) = last_turn ? last_turn.events.select { it.side == side && it.slot == slot } : []
+
+  def fatigue_events(side) = last_turn ? last_turn.events.select { it.side == side && it.kind == :fatigue } : []
+
+  private
+
+  def dressed(player)
+    return Player.new(player: nil, avatar: Game::AvatarCatalog.default, back: Game::CardBackCatalog.find(Game::CardBackCatalog::STANDARD)) unless player
+
+    Player.new(player:, avatar: Game::ActiveAvatar.call(player),
+      back: Game::CardBackCatalog.find(Game::CardBackCatalog.active_key(player)))
+  end
+end

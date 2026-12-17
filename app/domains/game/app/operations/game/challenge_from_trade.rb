@@ -17,7 +17,7 @@ module Game
         request = side_of(trade, "request")
         offer = side_of(trade, "offer")
         step(request.empty? || offer.empty? ? Failure(:open_request) : Success())
-        deck = step FrozenDeck.for(player, deck_token:)
+        deck = step frozen_deck(player, deck_token)
         holdings = step stakeable(player, friend, request)
         duel = open_challenge(player, friend, deck, days, trade_id: trade.id, trade_revision: trade.revision)
         stake_both_sides(duel, request, offer, holdings)

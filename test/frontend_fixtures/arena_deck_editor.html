@@ -1,0 +1,401 @@
+<section class="arena-deck page page--wide" aria-labelledby="arena-deck-heading" data-controller="arena-deck" data-arena-deck-size-value="15">
+  <form class="arena-deck__form" action="/en/duels/season-decks/TOKEN" accept-charset="UTF-8" method="post"><input type="hidden" name="_method" value="patch">
+    <header class="arena-deck__head">
+      <h1 id="arena-deck-heading" class="arena-deck__title">Season deck</h1>
+      <label class="arena-deck__name">
+        <span class="visually-hidden">Deck name</span>
+        <input type="text" name="name" id="name" value="Season deck" maxlength="24" placeholder="Deck name" class="arena-deck__name-field" autocomplete="off">
+      </label>
+      <p class="arena-deck__count" aria-live="polite">
+        <span data-arena-deck-target="count">15</span> / 15
+      </p>
+      <button type="submit" class="button button--primary">Save</button>
+
+    </header>
+    
+    <p class="arena-deck__intro">Pick 15 games you own, each once. Families played together on the board unlock their synergy.</p>
+      <section class="arena-deck__family arena-family--fps" aria-labelledby="arena-deck-family-fps">
+  <h2 id="arena-deck-family-fps" class="arena-deck__family-head">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--fps"><circle cx="12" cy="12" r="7"></circle><path d="M12 2v6M12 16v6M2 12h6M16 12h6"></path></svg>
+    <span>FPS</span>
+    <span class="arena-deck__owned">16 of 17 owned</span>
+  </h2>
+  <p class="arena-deck__synergy">Your FPS cards gain attack.</p>
+  <ul class="arena-deck__grid">
+      <li class="arena-pick">
+        <label class="arena-pick__label">
+          <input type="checkbox" name="cards[]" id="arena-pick-board-2-0" value="board-2-0" class="arena-pick__box" data-action="arena-deck#toggle" data-arena-deck-target="box" checked="checked">
+          <span class="arena-card arena-card--fps arena-card--legendary arena-card--deck">
+  <span class="arena-card__cost">6</span>
+  <span class="arena-card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/board-2-0.jpg" data-card-art-width-value="40" data-card-art-height-value="36" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112"><canvas width="40" height="36" class="arena-card__canvas" data-card-art-target="canvas"></canvas></span>
+  <span class="arena-card__name">Seed 0</span>
+  <span class="arena-card__family"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--fps"><circle cx="12" cy="12" r="7"></circle><path d="M12 2v6M12 16v6M2 12h6M16 12h6"></path></svg></span>
+  <span class="arena-card__power" aria-hidden="true">✦</span>
+  <span class="arena-card__stats">
+    <span class="arena-card__stat arena-card__stat--attack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--attack"><path d="M4 20 15 9M13 4h7v7M9 15l-3-3M6 18l-2 2"></path></svg>6</span>
+    <span class="arena-card__stat arena-card__stat--defence"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--defence"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"></path></svg>9</span>
+  </span>
+</span>
+          <span class="visually-hidden">Seed 0, FPS, Legendary, cost 6, attack 6, defence 9</span>
+        </label>
+          <span class="arena-pick__power"><b>Ace</b> Deals 2 damage to every enemy card, edges included. Your FPS cards gain +1 attack for the game.</span>
+        
+      </li>
+      <li class="arena-pick">
+        <label class="arena-pick__label">
+          <input type="checkbox" name="cards[]" id="arena-pick-board-2-1" value="board-2-1" class="arena-pick__box" data-action="arena-deck#toggle" data-arena-deck-target="box" checked="checked">
+          <span class="arena-card arena-card--fps arena-card--epic arena-card--deck">
+  <span class="arena-card__cost">4</span>
+  <span class="arena-card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/board-2-1.jpg" data-card-art-width-value="40" data-card-art-height-value="36" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112"><canvas width="40" height="36" class="arena-card__canvas" data-card-art-target="canvas"></canvas></span>
+  <span class="arena-card__name">Seed 1</span>
+  <span class="arena-card__family"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--fps"><circle cx="12" cy="12" r="7"></circle><path d="M12 2v6M12 16v6M2 12h6M16 12h6"></path></svg></span>
+  <span class="arena-card__power" aria-hidden="true">✦</span>
+  <span class="arena-card__stats">
+    <span class="arena-card__stat arena-card__stat--attack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--attack"><path d="M4 20 15 9M13 4h7v7M9 15l-3-3M6 18l-2 2"></path></svg>5</span>
+    <span class="arena-card__stat arena-card__stat--defence"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--defence"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"></path></svg>5</span>
+  </span>
+</span>
+          <span class="visually-hidden">Seed 1, FPS, Epic, cost 4, attack 5, defence 5</span>
+        </label>
+          <span class="arena-pick__power"><b>Squad</b> Summons 2 Recruits 1/1 next to it.</span>
+        
+      </li>
+      <li class="arena-pick">
+        <label class="arena-pick__label">
+          <input type="checkbox" name="cards[]" id="arena-pick-board-2-2" value="board-2-2" class="arena-pick__box" data-action="arena-deck#toggle" data-arena-deck-target="box" checked="checked">
+          <span class="arena-card arena-card--fps arena-card--epic arena-card--deck">
+  <span class="arena-card__cost">5</span>
+  <span class="arena-card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/board-2-2.jpg" data-card-art-width-value="40" data-card-art-height-value="36" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112"><canvas width="40" height="36" class="arena-card__canvas" data-card-art-target="canvas"></canvas></span>
+  <span class="arena-card__name">Seed 2</span>
+  <span class="arena-card__family"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--fps"><circle cx="12" cy="12" r="7"></circle><path d="M12 2v6M12 16v6M2 12h6M16 12h6"></path></svg></span>
+  <span class="arena-card__power" aria-hidden="true">✦</span>
+  <span class="arena-card__stats">
+    <span class="arena-card__stat arena-card__stat--attack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--attack"><path d="M4 20 15 9M13 4h7v7M9 15l-3-3M6 18l-2 2"></path></svg>4</span>
+    <span class="arena-card__stat arena-card__stat--defence"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--defence"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"></path></svg>8</span>
+  </span>
+</span>
+          <span class="visually-hidden">Seed 2, FPS, Epic, cost 5, attack 4, defence 8</span>
+        </label>
+          <span class="arena-pick__power"><b>Breach</b> Deals 3 damage to the card it aims at.</span>
+        
+      </li>
+      <li class="arena-pick">
+        <label class="arena-pick__label">
+          <input type="checkbox" name="cards[]" id="arena-pick-board-2-3" value="board-2-3" class="arena-pick__box" data-action="arena-deck#toggle" data-arena-deck-target="box" checked="checked">
+          <span class="arena-card arena-card--fps arena-card--epic arena-card--deck">
+  <span class="arena-card__cost">6</span>
+  <span class="arena-card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/board-2-3.jpg" data-card-art-width-value="40" data-card-art-height-value="36" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112"><canvas width="40" height="36" class="arena-card__canvas" data-card-art-target="canvas"></canvas></span>
+  <span class="arena-card__name">Seed 3</span>
+  <span class="arena-card__family"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--fps"><circle cx="12" cy="12" r="7"></circle><path d="M12 2v6M12 16v6M2 12h6M16 12h6"></path></svg></span>
+  <span class="arena-card__power" aria-hidden="true">✦</span>
+  <span class="arena-card__stats">
+    <span class="arena-card__stat arena-card__stat--attack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--attack"><path d="M4 20 15 9M13 4h7v7M9 15l-3-3M6 18l-2 2"></path></svg>5</span>
+    <span class="arena-card__stat arena-card__stat--defence"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--defence"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"></path></svg>9</span>
+  </span>
+</span>
+          <span class="visually-hidden">Seed 3, FPS, Epic, cost 6, attack 5, defence 9</span>
+        </label>
+          <span class="arena-pick__power"><b>Titan</b> Summons BT-7274, a 3/3 Titan, next to it.</span>
+        
+      </li>
+      <li class="arena-pick">
+        <label class="arena-pick__label">
+          <input type="checkbox" name="cards[]" id="arena-pick-board-2-4" value="board-2-4" class="arena-pick__box" data-action="arena-deck#toggle" data-arena-deck-target="box" checked="checked">
+          <span class="arena-card arena-card--fps arena-card--rare arena-card--deck">
+  <span class="arena-card__cost">3</span>
+  <span class="arena-card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/board-2-4.jpg" data-card-art-width-value="40" data-card-art-height-value="36" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112"><canvas width="40" height="36" class="arena-card__canvas" data-card-art-target="canvas"></canvas></span>
+  <span class="arena-card__name">Seed 4</span>
+  <span class="arena-card__family"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--fps"><circle cx="12" cy="12" r="7"></circle><path d="M12 2v6M12 16v6M2 12h6M16 12h6"></path></svg></span>
+  <span class="arena-card__power" aria-hidden="true">✦</span>
+  <span class="arena-card__stats">
+    <span class="arena-card__stat arena-card__stat--attack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--attack"><path d="M4 20 15 9M13 4h7v7M9 15l-3-3M6 18l-2 2"></path></svg>3</span>
+    <span class="arena-card__stat arena-card__stat--defence"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--defence"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"></path></svg>5</span>
+  </span>
+</span>
+          <span class="visually-hidden">Seed 4, FPS, Rare, cost 3, attack 3, defence 5</span>
+        </label>
+          <span class="arena-pick__power"><b>Link</b> +1 attack and +1 defence for each FPS card next to it.</span>
+        
+      </li>
+      <li class="arena-pick">
+        <label class="arena-pick__label">
+          <input type="checkbox" name="cards[]" id="arena-pick-board-2-5" value="board-2-5" class="arena-pick__box" data-action="arena-deck#toggle" data-arena-deck-target="box" checked="checked">
+          <span class="arena-card arena-card--fps arena-card--rare arena-card--deck">
+  <span class="arena-card__cost">4</span>
+  <span class="arena-card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/board-2-5.jpg" data-card-art-width-value="40" data-card-art-height-value="36" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112"><canvas width="40" height="36" class="arena-card__canvas" data-card-art-target="canvas"></canvas></span>
+  <span class="arena-card__name">Seed 5</span>
+  <span class="arena-card__family"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--fps"><circle cx="12" cy="12" r="7"></circle><path d="M12 2v6M12 16v6M2 12h6M16 12h6"></path></svg></span>
+  <span class="arena-card__power" aria-hidden="true">✦</span>
+  <span class="arena-card__stats">
+    <span class="arena-card__stat arena-card__stat--attack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--attack"><path d="M4 20 15 9M13 4h7v7M9 15l-3-3M6 18l-2 2"></path></svg>5</span>
+    <span class="arena-card__stat arena-card__stat--defence"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--defence"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"></path></svg>5</span>
+  </span>
+</span>
+          <span class="visually-hidden">Seed 5, FPS, Rare, cost 4, attack 5, defence 5</span>
+        </label>
+          <span class="arena-pick__power"><b>Link</b> +1 attack and +1 defence for each FPS card next to it.</span>
+        
+      </li>
+      <li class="arena-pick">
+        <label class="arena-pick__label">
+          <input type="checkbox" name="cards[]" id="arena-pick-board-2-6" value="board-2-6" class="arena-pick__box" data-action="arena-deck#toggle" data-arena-deck-target="box" checked="checked">
+          <span class="arena-card arena-card--fps arena-card--rare arena-card--deck">
+  <span class="arena-card__cost">4</span>
+  <span class="arena-card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/board-2-6.jpg" data-card-art-width-value="40" data-card-art-height-value="36" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112"><canvas width="40" height="36" class="arena-card__canvas" data-card-art-target="canvas"></canvas></span>
+  <span class="arena-card__name">Seed 6</span>
+  <span class="arena-card__family"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--fps"><circle cx="12" cy="12" r="7"></circle><path d="M12 2v6M12 16v6M2 12h6M16 12h6"></path></svg></span>
+  <span class="arena-card__power" aria-hidden="true">✦</span>
+  <span class="arena-card__stats">
+    <span class="arena-card__stat arena-card__stat--attack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--attack"><path d="M4 20 15 9M13 4h7v7M9 15l-3-3M6 18l-2 2"></path></svg>3</span>
+    <span class="arena-card__stat arena-card__stat--defence"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--defence"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"></path></svg>7</span>
+  </span>
+</span>
+          <span class="visually-hidden">Seed 6, FPS, Rare, cost 4, attack 3, defence 7</span>
+        </label>
+          <span class="arena-pick__power"><b>Link</b> +1 attack and +1 defence for each FPS card next to it.</span>
+        
+      </li>
+      <li class="arena-pick">
+        <label class="arena-pick__label">
+          <input type="checkbox" name="cards[]" id="arena-pick-board-2-7" value="board-2-7" class="arena-pick__box" data-action="arena-deck#toggle" data-arena-deck-target="box" checked="checked">
+          <span class="arena-card arena-card--fps arena-card--rare arena-card--deck">
+  <span class="arena-card__cost">5</span>
+  <span class="arena-card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/board-2-7.jpg" data-card-art-width-value="40" data-card-art-height-value="36" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112"><canvas width="40" height="36" class="arena-card__canvas" data-card-art-target="canvas"></canvas></span>
+  <span class="arena-card__name">Seed 7</span>
+  <span class="arena-card__family"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--fps"><circle cx="12" cy="12" r="7"></circle><path d="M12 2v6M12 16v6M2 12h6M16 12h6"></path></svg></span>
+  <span class="arena-card__power" aria-hidden="true">✦</span>
+  <span class="arena-card__stats">
+    <span class="arena-card__stat arena-card__stat--attack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--attack"><path d="M4 20 15 9M13 4h7v7M9 15l-3-3M6 18l-2 2"></path></svg>3</span>
+    <span class="arena-card__stat arena-card__stat--defence"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--defence"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"></path></svg>9</span>
+  </span>
+</span>
+          <span class="visually-hidden">Seed 7, FPS, Rare, cost 5, attack 3, defence 9</span>
+        </label>
+          <span class="arena-pick__power"><b>Link</b> +1 attack and +1 defence for each FPS card next to it.</span>
+        
+      </li>
+      <li class="arena-pick">
+        <label class="arena-pick__label">
+          <input type="checkbox" name="cards[]" id="arena-pick-board-2-13" value="board-2-13" class="arena-pick__box" data-action="arena-deck#toggle" data-arena-deck-target="box" checked="checked">
+          <span class="arena-card arena-card--fps arena-card--uncommon arena-card--deck">
+  <span class="arena-card__cost">2</span>
+  <span class="arena-card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/board-2-13.jpg" data-card-art-width-value="40" data-card-art-height-value="36" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112"><canvas width="40" height="36" class="arena-card__canvas" data-card-art-target="canvas"></canvas></span>
+  <span class="arena-card__name">Seed 13</span>
+  <span class="arena-card__family"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--fps"><circle cx="12" cy="12" r="7"></circle><path d="M12 2v6M12 16v6M2 12h6M16 12h6"></path></svg></span>
+  
+  <span class="arena-card__stats">
+    <span class="arena-card__stat arena-card__stat--attack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--attack"><path d="M4 20 15 9M13 4h7v7M9 15l-3-3M6 18l-2 2"></path></svg>2</span>
+    <span class="arena-card__stat arena-card__stat--defence"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--defence"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"></path></svg>3</span>
+  </span>
+</span>
+          <span class="visually-hidden">Seed 13, FPS, Uncommon, cost 2, attack 2, defence 3</span>
+        </label>
+        
+      </li>
+      <li class="arena-pick">
+        <label class="arena-pick__label">
+          <input type="checkbox" name="cards[]" id="arena-pick-board-2-8" value="board-2-8" class="arena-pick__box" data-action="arena-deck#toggle" data-arena-deck-target="box" checked="checked">
+          <span class="arena-card arena-card--fps arena-card--uncommon arena-card--deck">
+  <span class="arena-card__cost">2</span>
+  <span class="arena-card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/board-2-8.jpg" data-card-art-width-value="40" data-card-art-height-value="36" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112"><canvas width="40" height="36" class="arena-card__canvas" data-card-art-target="canvas"></canvas></span>
+  <span class="arena-card__name">Seed 8</span>
+  <span class="arena-card__family"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--fps"><circle cx="12" cy="12" r="7"></circle><path d="M12 2v6M12 16v6M2 12h6M16 12h6"></path></svg></span>
+  
+  <span class="arena-card__stats">
+    <span class="arena-card__stat arena-card__stat--attack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--attack"><path d="M4 20 15 9M13 4h7v7M9 15l-3-3M6 18l-2 2"></path></svg>3</span>
+    <span class="arena-card__stat arena-card__stat--defence"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--defence"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"></path></svg>2</span>
+  </span>
+</span>
+          <span class="visually-hidden">Seed 8, FPS, Uncommon, cost 2, attack 3, defence 2</span>
+        </label>
+        
+      </li>
+      <li class="arena-pick">
+        <label class="arena-pick__label">
+          <input type="checkbox" name="cards[]" id="arena-pick-board-2-10" value="board-2-10" class="arena-pick__box" data-action="arena-deck#toggle" data-arena-deck-target="box" checked="checked">
+          <span class="arena-card arena-card--fps arena-card--uncommon arena-card--deck">
+  <span class="arena-card__cost">3</span>
+  <span class="arena-card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/board-2-10.jpg" data-card-art-width-value="40" data-card-art-height-value="36" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112"><canvas width="40" height="36" class="arena-card__canvas" data-card-art-target="canvas"></canvas></span>
+  <span class="arena-card__name">Seed 10</span>
+  <span class="arena-card__family"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--fps"><circle cx="12" cy="12" r="7"></circle><path d="M12 2v6M12 16v6M2 12h6M16 12h6"></path></svg></span>
+  
+  <span class="arena-card__stats">
+    <span class="arena-card__stat arena-card__stat--attack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--attack"><path d="M4 20 15 9M13 4h7v7M9 15l-3-3M6 18l-2 2"></path></svg>4</span>
+    <span class="arena-card__stat arena-card__stat--defence"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--defence"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"></path></svg>3</span>
+  </span>
+</span>
+          <span class="visually-hidden">Seed 10, FPS, Uncommon, cost 3, attack 4, defence 3</span>
+        </label>
+        
+      </li>
+      <li class="arena-pick">
+        <label class="arena-pick__label">
+          <input type="checkbox" name="cards[]" id="arena-pick-board-2-14" value="board-2-14" class="arena-pick__box" data-action="arena-deck#toggle" data-arena-deck-target="box" checked="checked">
+          <span class="arena-card arena-card--fps arena-card--uncommon arena-card--deck">
+  <span class="arena-card__cost">3</span>
+  <span class="arena-card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/board-2-14.jpg" data-card-art-width-value="40" data-card-art-height-value="36" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112"><canvas width="40" height="36" class="arena-card__canvas" data-card-art-target="canvas"></canvas></span>
+  <span class="arena-card__name">Seed 14</span>
+  <span class="arena-card__family"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--fps"><circle cx="12" cy="12" r="7"></circle><path d="M12 2v6M12 16v6M2 12h6M16 12h6"></path></svg></span>
+  
+  <span class="arena-card__stats">
+    <span class="arena-card__stat arena-card__stat--attack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--attack"><path d="M4 20 15 9M13 4h7v7M9 15l-3-3M6 18l-2 2"></path></svg>3</span>
+    <span class="arena-card__stat arena-card__stat--defence"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--defence"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"></path></svg>4</span>
+  </span>
+</span>
+          <span class="visually-hidden">Seed 14, FPS, Uncommon, cost 3, attack 3, defence 4</span>
+        </label>
+        
+      </li>
+      <li class="arena-pick">
+        <label class="arena-pick__label">
+          <input type="checkbox" name="cards[]" id="arena-pick-board-2-9" value="board-2-9" class="arena-pick__box" data-action="arena-deck#toggle" data-arena-deck-target="box" checked="checked">
+          <span class="arena-card arena-card--fps arena-card--uncommon arena-card--deck">
+  <span class="arena-card__cost">3</span>
+  <span class="arena-card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/board-2-9.jpg" data-card-art-width-value="40" data-card-art-height-value="36" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112"><canvas width="40" height="36" class="arena-card__canvas" data-card-art-target="canvas"></canvas></span>
+  <span class="arena-card__name">Seed 9</span>
+  <span class="arena-card__family"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--fps"><circle cx="12" cy="12" r="7"></circle><path d="M12 2v6M12 16v6M2 12h6M16 12h6"></path></svg></span>
+  
+  <span class="arena-card__stats">
+    <span class="arena-card__stat arena-card__stat--attack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--attack"><path d="M4 20 15 9M13 4h7v7M9 15l-3-3M6 18l-2 2"></path></svg>3</span>
+    <span class="arena-card__stat arena-card__stat--defence"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--defence"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"></path></svg>4</span>
+  </span>
+</span>
+          <span class="visually-hidden">Seed 9, FPS, Uncommon, cost 3, attack 3, defence 4</span>
+        </label>
+        
+      </li>
+      <li class="arena-pick">
+        <label class="arena-pick__label">
+          <input type="checkbox" name="cards[]" id="arena-pick-board-2-11" value="board-2-11" class="arena-pick__box" data-action="arena-deck#toggle" data-arena-deck-target="box" checked="checked">
+          <span class="arena-card arena-card--fps arena-card--uncommon arena-card--deck">
+  <span class="arena-card__cost">4</span>
+  <span class="arena-card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/board-2-11.jpg" data-card-art-width-value="40" data-card-art-height-value="36" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112"><canvas width="40" height="36" class="arena-card__canvas" data-card-art-target="canvas"></canvas></span>
+  <span class="arena-card__name">Seed 11</span>
+  <span class="arena-card__family"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--fps"><circle cx="12" cy="12" r="7"></circle><path d="M12 2v6M12 16v6M2 12h6M16 12h6"></path></svg></span>
+  
+  <span class="arena-card__stats">
+    <span class="arena-card__stat arena-card__stat--attack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--attack"><path d="M4 20 15 9M13 4h7v7M9 15l-3-3M6 18l-2 2"></path></svg>5</span>
+    <span class="arena-card__stat arena-card__stat--defence"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--defence"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"></path></svg>4</span>
+  </span>
+</span>
+          <span class="visually-hidden">Seed 11, FPS, Uncommon, cost 4, attack 5, defence 4</span>
+        </label>
+        
+      </li>
+      <li class="arena-pick">
+        <label class="arena-pick__label">
+          <input type="checkbox" name="cards[]" id="arena-pick-board-2-12" value="board-2-12" class="arena-pick__box" data-action="arena-deck#toggle" data-arena-deck-target="box" checked="checked">
+          <span class="arena-card arena-card--fps arena-card--uncommon arena-card--deck">
+  <span class="arena-card__cost">4</span>
+  <span class="arena-card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/board-2-12.jpg" data-card-art-width-value="40" data-card-art-height-value="36" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112"><canvas width="40" height="36" class="arena-card__canvas" data-card-art-target="canvas"></canvas></span>
+  <span class="arena-card__name">Seed 12</span>
+  <span class="arena-card__family"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--fps"><circle cx="12" cy="12" r="7"></circle><path d="M12 2v6M12 16v6M2 12h6M16 12h6"></path></svg></span>
+  
+  <span class="arena-card__stats">
+    <span class="arena-card__stat arena-card__stat--attack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--attack"><path d="M4 20 15 9M13 4h7v7M9 15l-3-3M6 18l-2 2"></path></svg>4</span>
+    <span class="arena-card__stat arena-card__stat--defence"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--defence"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"></path></svg>5</span>
+  </span>
+</span>
+          <span class="visually-hidden">Seed 12, FPS, Uncommon, cost 4, attack 4, defence 5</span>
+        </label>
+        
+      </li>
+      <li class="arena-pick">
+        <label class="arena-pick__label">
+          <input type="checkbox" name="cards[]" id="arena-pick-board-3-0" value="board-3-0" class="arena-pick__box" data-action="arena-deck#toggle" data-arena-deck-target="box">
+          <span class="arena-card arena-card--fps arena-card--common arena-card--deck">
+  <span class="arena-card__cost">1</span>
+  <span class="arena-card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/board-3-0.jpg" data-card-art-width-value="40" data-card-art-height-value="36" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112"><canvas width="40" height="36" class="arena-card__canvas" data-card-art-target="canvas"></canvas></span>
+  <span class="arena-card__name">Seed 0</span>
+  <span class="arena-card__family"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--fps"><circle cx="12" cy="12" r="7"></circle><path d="M12 2v6M12 16v6M2 12h6M16 12h6"></path></svg></span>
+  
+  <span class="arena-card__stats">
+    <span class="arena-card__stat arena-card__stat--attack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--attack"><path d="M4 20 15 9M13 4h7v7M9 15l-3-3M6 18l-2 2"></path></svg>1</span>
+    <span class="arena-card__stat arena-card__stat--defence"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--defence"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"></path></svg>2</span>
+  </span>
+</span>
+          <span class="visually-hidden">Seed 0, FPS, Common, cost 1, attack 1, defence 2</span>
+        </label>
+        
+      </li>
+      <li class="arena-pick arena-pick--locked">
+        <label class="arena-pick__label">
+          <input type="checkbox" name="cards[]" id="arena-pick-board-3-1" value="board-3-1" disabled="disabled" class="arena-pick__box" data-action="arena-deck#toggle" data-arena-deck-target="box">
+          <span class="arena-card arena-card--fps arena-card--common arena-card--deck">
+  <span class="arena-card__cost">1</span>
+  <span class="arena-card__art" data-controller="card-art" data-card-art-url-value="https://images.example.test/board-3-1.jpg" data-card-art-width-value="40" data-card-art-height-value="36" data-card-art-palette-width-value="109" data-card-art-palette-height-value="112"><canvas width="40" height="36" class="arena-card__canvas" data-card-art-target="canvas"></canvas></span>
+  <span class="arena-card__name">Seed 1</span>
+  <span class="arena-card__family"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--fps"><circle cx="12" cy="12" r="7"></circle><path d="M12 2v6M12 16v6M2 12h6M16 12h6"></path></svg></span>
+  
+  <span class="arena-card__stats">
+    <span class="arena-card__stat arena-card__stat--attack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--attack"><path d="M4 20 15 9M13 4h7v7M9 15l-3-3M6 18l-2 2"></path></svg>1</span>
+    <span class="arena-card__stat arena-card__stat--defence"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--defence"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"></path></svg>2</span>
+  </span>
+</span>
+          <span class="visually-hidden">Seed 1, FPS, Common, cost 1, attack 1, defence 2</span>
+        </label>
+        <span class="arena-pick__lock">Not owned yet</span>
+      </li>
+  </ul>
+</section>
+
+      <section class="arena-deck__family arena-family--rpg" aria-labelledby="arena-deck-family-rpg">
+  <h2 id="arena-deck-family-rpg" class="arena-deck__family-head">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--rpg"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"></path></svg>
+    <span>RPG</span>
+    <span class="arena-deck__owned">0 of 0 owned</span>
+  </h2>
+  <p class="arena-deck__synergy">Your RPG cards gain defence.</p>
+  <ul class="arena-deck__grid">
+  </ul>
+</section>
+
+      <section class="arena-deck__family arena-family--strategy" aria-labelledby="arena-deck-family-strategy">
+  <h2 id="arena-deck-family-strategy" class="arena-deck__family-head">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--strategy"><path d="M5 21h14M7 21l1-6h8l1 6M9 15V9h6v6M8 9l-1-5 3 2 2-3 2 3 3-2-1 5"></path></svg>
+    <span>Strategy</span>
+    <span class="arena-deck__owned">0 of 0 owned</span>
+  </h2>
+  <p class="arena-deck__synergy">Every turn, each of your Strategy cards in play scores points.</p>
+  <ul class="arena-deck__grid">
+  </ul>
+</section>
+
+      <section class="arena-deck__family arena-family--survival" aria-labelledby="arena-deck-family-survival">
+  <h2 id="arena-deck-family-survival" class="arena-deck__family-head">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--survival"><path d="M12 3c3 4 5 6 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z"></path><path d="M4 21h16"></path></svg>
+    <span>Survival</span>
+    <span class="arena-deck__owned">0 of 0 owned</span>
+  </h2>
+  <p class="arena-deck__synergy">A Survival card that falls goes back under your deck once and scores points.</p>
+  <ul class="arena-deck__grid">
+  </ul>
+</section>
+
+      <section class="arena-deck__family arena-family--management" aria-labelledby="arena-deck-family-management">
+  <h2 id="arena-deck-family-management" class="arena-deck__family-head">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--management"><rect x="3" y="14" width="8" height="7"></rect><rect x="13" y="14" width="8" height="7"></rect><rect x="8" y="7" width="8" height="7"></rect><path d="M12 2v5"></path></svg>
+    <span>Management</span>
+    <span class="arena-deck__owned">0 of 0 owned</span>
+  </h2>
+  <p class="arena-deck__synergy">Your Management cards gain attack for each turn they stay in play, up to 3 turns.</p>
+  <ul class="arena-deck__grid">
+  </ul>
+</section>
+
+      <section class="arena-deck__family arena-family--arcade" aria-labelledby="arena-deck-family-arcade">
+  <h2 id="arena-deck-family-arcade" class="arena-deck__family-head">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="arena-icon arena-icon--arcade"><rect x="3" y="9" width="18" height="10" rx="3"></rect><path d="M8 12v4M6 14h4"></path><circle cx="16" cy="13" r="1"></circle><circle cx="18" cy="15" r="1"></circle><path d="M12 9V4"></path></svg>
+    <span>Arcade</span>
+    <span class="arena-deck__owned">0 of 0 owned</span>
+  </h2>
+  <p class="arena-deck__synergy">Your Arcade cards also hurt the cards next to their target, never the edges.</p>
+  <ul class="arena-deck__grid">
+  </ul>
+</section>
+
+</form>    <div class="arena-deck__delete">
+      <form data-turbo-confirm="Delete the deck Season deck?" class="button-form" method="post" action="/en/duels/season-decks/TOKEN"><input type="hidden" name="_method" value="delete"><button class="button button--danger button--small" type="submit">Delete this deck</button></form>
+
+    </div>
+</section>

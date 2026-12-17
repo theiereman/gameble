@@ -1,0 +1,96 @@
+module Game
+  # What one seat of a season duel sees: its own hand, both boards, the other side's hand only as a count, both piles
+  # as counts, and the last revealed turn as events seen from this seat.
+  class ArenaSeatView < Data.define(:token, :stream_key, :state, :practice, :deferred, :move_number, :role, :turn, :energy, :goal,
+    :mine, :theirs, :ready, :committed, :other_ready, :last_turn, :deadline, :ending, :outcome)
+    Face = Data.define(:index, :card_id, :appid, :title, :image_url, :family, :rarity, :cost, :attack, :defence, :power, :token)
+    Slot = Data.define(:number, :open, :opens_on, :edge, :face, :attack, :defence, :full)
+    Family = Data.define(:family, :count, :tier, :tiers, :values)
+    Side = Data.define(:role, :hand, :hand_count, :deck_count, :fatigue, :score, :slots, :families)
+    Event = Data.define(:side, :slot, :kind, :amount)
+    LastTurn = Data.define(:number, :events, :gains)
+    Committed = Data.define(:face, :slot)
+
+    def self.for(duel, seat, locale:)
+      raise ArgumentError, "the seat is not at this duel" unless seat.duel_id == duel.id
+
+      rules = DuelRules.arena
+      board = duel.revealed_board
+      role = seat.role.to_sym
+      foe = rules.other(role)
+      active = duel.state == "active"
+      face = faces(duel, board, locale)
+      own = active ? duel.placements.select { it.turn == board.turn && it.role == role.to_s } : []
+
+      new(token: duel.token, stream_key: seat.stream_key, state: duel.state.to_sym, practice: duel.practice?, deferred: duel.deferred?,
+        move_number: duel.move_number, role:, turn: (board.turn if active), energy: (board.energy if active), goal: rules::GOAL,
+        mine: side(rules, board, role, face, hand: true), theirs: side(rules, board, foe, face, hand: false),
+        ready: own.any?, committed: own.reject(&:no_card?).map { Committed.new(face: face.call(role, it.card_index), slot: it.lane - 1) },
+        other_ready: active && duel.placements.any? { it.turn == board.turn && it.role == foe.to_s },
+        last_turn: last_turn(board, role), deadline: (duel.move_deadline_at if active && !duel.practice?),
+        ending: duel.ending&.to_sym, outcome: outcome(duel.result, role))
+    end
+
+    def self.faces(duel, board, locale)
+      snapshots = DuelRules.arena::ROLES.index_with { duel.snapshot(it) }
+      catalog = Catalog::CardFaces.call(snapshots.values.flatten.filter_map { it[:card_id] }, locale:)
+      lambda do |role, index|
+        entry = snapshots.fetch(role).fetch(index)
+        card = board.card(role, index)
+        shown = catalog[entry[:card_id]]
+        Face.new(index:, card_id: entry[:card_id], appid: entry[:appid], title: shown&.title || DuelRules.arena::Pool.of(entry[:appid])&.title,
+          image_url: shown&.image_url, family: card.family, rarity: card.rarity, cost: card.cost, attack: card.attack, defence: card.defence,
+          power: card.power, token: nil)
+      end
+    end
+
+    def self.token_face(key)
+      card = DuelRules.arena::Tokens.card(key)
+      Face.new(index: nil, card_id: nil, appid: nil, title: nil, image_url: nil, family: card.family, rarity: card.rarity, cost: 0,
+        attack: card.attack, defence: card.defence, power: nil, token: key.to_sym)
+    end
+
+    def self.side(rules, board, role, face, hand:)
+      standing = rules.standing(board, role)
+      slots = rules::SLOTS.map do |number|
+        unit = board.slots(role)[number]
+        shown = unit && (unit[:token] ? token_face(unit[:token]) : face.call(role, unit[:card]))
+        Slot.new(number:, open: board.over? || rules.open?(number, board.turn), opens_on: rules::OPENS_ON_TURN.fetch(number), edge: rules.edge?(number),
+          face: shown, **(standing.fetch(number) || { attack: nil, defence: nil, full: nil }))
+      end
+      Side.new(role:, hand: (hand ? board.hand(role).map { face.call(role, it) } : []), hand_count: board.hand(role).size,
+        deck_count: board.deck(role).size, fatigue: (board.fatigue(role) + 1 if board.deck(role).empty?), score: board.scores.fetch(role),
+        slots:, families: families(rules, board, role))
+    end
+
+    def self.families(rules, board, role)
+      counts = rules::Families.counts(board.slots(role), ->(unit) { board.unit_card(role, unit) })
+      rules::FAMILIES.map do |family|
+        synergy = rules::Families.synergy(family)
+        count = counts.fetch(family, 0)
+        Family.new(family:, count:, tier: rules::Families.tier(family, count), tiers: synergy.tiers, values: synergy.values)
+      end
+    end
+
+    def self.last_turn(board, role)
+      turn = board.turns.last
+      return unless turn
+
+      events = turn.events.map { Event.new(side: it.role == role ? :mine : :theirs, slot: it.slot, kind: it.kind, amount: it.amount) }
+      LastTurn.new(number: turn.number, events:, gains: { mine: turn.gains.fetch(role), theirs: turn.gains.fetch(DuelRules.arena.other(role)) })
+    end
+
+    def self.outcome(result, role)
+      return if result.nil?
+      return :draw if result == "draw"
+
+      result == role.to_s ? :won : :lost
+    end
+
+    def lead = mine.score - theirs.score
+
+    def finished? = state == :finished
+
+    def accepting_cards? = !turn.nil? && !ready
+  end
+end

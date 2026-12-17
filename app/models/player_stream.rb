@@ -136,7 +136,7 @@ module PlayerStream
 
     def turn_notices(event)
       duel = duel_of(event.data)
-      return [] unless duel&.deferred? && duel.lanes?
+      return [] unless duel&.deferred? && duel.turns?
 
       roles = turn_roles(duel, event)
       duel.seats.filter_map { duels_notice(it.player_id) if it.player_id && roles.include?(it.role) }

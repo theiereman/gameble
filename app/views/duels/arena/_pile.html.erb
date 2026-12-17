@@ -1,0 +1,16 @@
+<%# locals: (board:, side:) %>
+<% state = side == :mine ? board.mine : board.theirs %>
+<% tired = board.fatigue_events(side).first %>
+<details class="<%= class_names("arena-pile", "arena-pile--#{side}", "arena-pile--empty": state.deck_count.zero?) %>">
+  <summary class="arena-pile__summary" aria-label="<%= t("duels.arena.pile.label.#{side}", count: state.deck_count) %>">
+    <% if state.deck_count.positive? %>
+      <%= arena_back_image(board.players.fetch(side).back, :m) %>
+    <% else %>
+      <span class="arena-pile__fatigue">−<%= state.fatigue %></span>
+    <% end %>
+    <% if tired %><span class="arena-mark arena-mark--fatigue">−<%= tired.amount %></span><% end %>
+  </summary>
+  <p class="arena-pile__tip">
+    <%= state.deck_count.positive? ? t("duels.arena.pile.count.#{side}", count: state.deck_count) : t("duels.arena.pile.fatigue.#{side}", count: state.fatigue) %>
+  </p>
+</details>
