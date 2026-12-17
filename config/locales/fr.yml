@@ -192,9 +192,9 @@ fr:
       squad_war_capsule: "Une capsule de guerre rejoint votre réserve."
       squad_war_lost: "Guerre perdue contre %{squad}, %{fronts}."
       squad_war_lost_tiebreak: "Guerre perdue contre %{squad}, %{fronts}, %{tiebreak}."
-      squad_war_started: "La Confrérie a apparié votre escouade à %{squad} pour la semaine."
-      squad_war_won: "Guerre gagnée contre %{squad}, %{fronts}."
-      squad_war_won_tiebreak: "Guerre gagnée contre %{squad}, %{fronts}, %{tiebreak}."
+      squad_war_started: "Après une analyse rigoureuse, la Direction oppose votre escouade à %{squad} cette semaine. Que le meilleur contributeur l'emporte."
+      squad_war_won: "Victoire contre %{squad}, %{fronts}. La Direction rappelle que le mérite finit toujours par payer."
+      squad_war_won_tiebreak: "Victoire contre %{squad}, %{fronts}, %{tiebreak}. La Direction rappelle que le mérite finit toujours par payer."
       reaction_named:
         zero: "%{name} a réagi à votre publication."
         one: "%{name} et %{count} autre ont réagi à votre publication."

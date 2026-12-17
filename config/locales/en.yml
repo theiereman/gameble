@@ -6204,9 +6204,9 @@ en:
       squad_war_capsule: A war capsule joins your reserve.
       squad_war_lost: "War lost against %{squad}, %{fronts}."
       squad_war_lost_tiebreak: "War lost against %{squad}, %{fronts}, %{tiebreak}."
-      squad_war_started: "The Brotherhood has paired your squad with %{squad} for the week."
-      squad_war_won: "War won against %{squad}, %{fronts}."
-      squad_war_won_tiebreak: "War won against %{squad}, %{fronts}, %{tiebreak}."
+      squad_war_started: "After careful analysis, Management sets your squad against %{squad} this week. May the best contributor win."
+      squad_war_won: "Victory against %{squad}, %{fronts}. Management reminds you that merit always pays off in the end."
+      squad_war_won_tiebreak: "Victory against %{squad}, %{fronts}, %{tiebreak}. Management reminds you that merit always pays off in the end."
       label:
         zero: What is new, all seen
         one: What is new, %{count} unseen
