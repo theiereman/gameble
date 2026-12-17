@@ -2702,6 +2702,7 @@ en:
       leader_must_hand_over: Hand the leadership over before leaving.
       not_a_member: That player is not a member of your squad.
       invalid_squad_name: A squad name holds 3 to 24 characters, with no hidden ones.
+      invalid_squad_crest: This crest is not made of the offered pieces.
       invalid_squad_visibility: A squad is either public or private.
       squad_name_taken: Another squad already has that name.
       squad_rename_limit: A squad can be renamed 3 times a day.
@@ -6375,6 +6376,56 @@ en:
       text: "%{name} is yours to lead."
       throttled: Too many attempts. Try again in a minute.
       title: Squad founded
+    crest:
+      color_1: Colour 1
+      color_2: Colour 2
+      colors: Colours
+      failed: The crest was not saved. Try again.
+      heading: Crest of %{name}
+      icon: Icon
+      icons:
+        cross: Cross
+        crown: Crown
+        eagle: Eagle
+        fleur: Lys flower
+        stag: Stag
+        star: Star
+        swords: Crossed swords
+        tower: Tower
+      leave: Leave without saving the crest?
+      palette:
+        deep: Deep blue
+        glacier: Ice blue
+        gold: Gold
+        grey: Grey
+        jade: Jade
+        lime: Lime
+        night: Night
+        orange: Orange
+        sky: Sky blue
+        violet: Violet
+      pattern: Pattern
+      patterns:
+        checks: Checks
+        chevron: Chevron
+        diagonal: Diagonal
+        dots: Dots
+        plain: Plain
+        stripes: Stripes
+      preview: Preview
+      preview_label: "Crest: %{shape}, %{pattern}, %{color_1} and %{color_2}, %{icon}"
+      save: Save
+      saved: Crest saved.
+      shape: Shape
+      shapes:
+        banner: Banner
+        diamond: Diamond
+        hexagon: Hexagon
+        round: Round
+        shield: Shield
+        square: Square
+      throttled: Too many attempts. Try again in a minute.
+      title: Crest
     directory:
       empty: No public squad yet.
       found: Found a squad
@@ -6436,6 +6487,8 @@ en:
       week: "week of %{date}"
       won: Win
     settings:
+      crest: Crest
+      edit_crest: Edit the crest
       leader: Squad leader
       hand_over: Hand over the role
       leave: Leave the squad

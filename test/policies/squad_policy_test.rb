@@ -55,10 +55,10 @@ class SquadPolicyTest < ActiveSupport::TestCase
     assert_not policy(nil, @world.public_squad).settings?
   end
 
-  test "only the leader of a live squad sets its visibility, invites and removes" do
+  test "only the leader of a live squad sets its visibility and its crest, invites and removes" do
     leader, member = @world.public_members.first, @world.public_members.second
 
-    %i[visibility? remove?].each do |action|
+    %i[visibility? crest? remove?].each do |action|
       assert policy(leader, @world.public_squad).public_send(action)
       assert_not policy(member, @world.public_squad).public_send(action)
       assert_not policy(accounts_players(:player), @world.public_squad).public_send(action)

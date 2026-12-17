@@ -257,6 +257,8 @@ Rails.application.routes.draw do
     post "messages/:token/report" => "reports#message", as: :message_report, constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
     post "squads/:token/join" => "squad_joins#create", as: :squad_join, constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
     post "squads/:token/leadership" => "squad_leaderships#create", as: :squad_leadership, constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
+    get "squads/:token/crest" => "squad_crests#edit", as: :squad_crest, constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
+    patch "squads/:token/crest" => "squad_crests#update", constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
 
     # The activity feed: public, read only.
     get "feed" => "feeds#show", as: :feed

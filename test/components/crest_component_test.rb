@@ -38,6 +38,15 @@ class CrestComponentTest < ViewComponent::TestCase
     assert_no_selector "g.crest-swatch--icon[transform]"
   end
 
+  test "a crest a script redraws keeps an empty pattern layer and carries each layer's data" do
+    layers = { shape: { layer: "shape" }, pattern: { layer: "pattern" }, icon: { layer: "icon" } }
+    render_inline(CrestComponent.new(squad: crest(crest_pattern: "plain"), layer_data: layers))
+
+    assert_selector "svg > g[data-layer=shape].crest-swatch--deep path", minimum: 1
+    assert_selector "svg > g[data-layer=pattern].crest-swatch--gold:empty"
+    assert_selector "svg > g[data-layer=icon].crest-swatch--icon path", minimum: 1
+  end
+
   test "only the supported widths are drawn" do
     assert_raises(ArgumentError) { CrestComponent.new(squad: crest, size: 40) }
   end

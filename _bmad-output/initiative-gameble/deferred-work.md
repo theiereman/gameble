@@ -375,3 +375,6 @@
 - source_plan: `_bmad-output/initiative-gameble/epic-squads/story-one-read-concept-answers-who-counts-as-a-friend-and-ci-refus-plan.md`
   summary: `Connections.scope`, `since` and `since_by_id` read friendship rows only, so squadmates are missing from them once `squadmate_ids` returns rows.
   evidence: `FriendsPresence.online_count` would undercount against `FriendsOf`, and `TradeSuggestions` calls `befriended_at.fetch(id)` for every id of `FriendsOf`, which raises KeyError for a squadmate with no friendship date. Settle it in the squadmates-are-friends entry: give `scope` the squadmate ids and make `since` return the later `joined_at`.
+- source_plan: `_bmad-output/initiative-gameble/tickets/epic-squads/tickets/story-the-leader-draws-the-crest-plan.md`
+  summary: The shared leave confirmation (`#confirm-dialog`, used by `LeaveGuard` in the crest and deck editors) reads "Confirmer / Annuler" and opens on its close button, where the copy deck asks "QUITTER / RESTER" with focus on RESTER.
+  evidence: `askConfirmation(message)` in app/frontend/lib/confirm_dialog.ts takes only a message and calls `showModal()` without focusing a button; EXPERIENCE.md Copy deck, Blason, and Accessibility "Destructive confirmations".

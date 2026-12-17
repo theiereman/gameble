@@ -15,6 +15,8 @@ class SquadPolicy < ApplicationPolicy
 
   def visibility? = leader?
 
+  def crest? = leader?
+
   def invite? = leader? && !record.full?
 
   def remove? = leader?

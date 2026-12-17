@@ -10,6 +10,14 @@
       <dt class="squad__label kicker"><%= t("squads.settings.visibility") %></dt>
       <dd class="squad__value"><%= t("squads.visibility.#{@squad.visibility}") %></dd>
     </div>
+    <% if leader %>
+      <div class="squad__setting">
+        <dt class="squad__label kicker"><%= t("squads.settings.crest") %></dt>
+        <dd class="squad__value">
+          <%= render ButtonComponent.new(variant: :link, href: squad_crest_path(token: @squad.token)) do %><%= t("squads.settings.edit_crest") %><% end %>
+        </dd>
+      </div>
+    <% end %>
     <div class="squad__setting">
       <dt class="squad__label kicker"><%= t("squads.settings.leader") %></dt>
       <dd class="squad__value"><%= friend_name(@members.find(&:leader?)&.player) %></dd>
