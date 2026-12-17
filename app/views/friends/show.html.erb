@@ -37,6 +37,8 @@
           </ul>
         <% end %>
       <% end %>
+
+      <%= render "friends/friend_squads", rows: @friend_squads, own_squad: @squad %>
     </div>
 
     <div class="friends__main">
@@ -61,7 +63,7 @@
       <% else %>
         <ul class="friends__list friends__roster">
           <% @friends.each do |friend| %>
-            <%= render "friends/friend_row", friend:, supporters: @supporters %>
+            <%= render "friends/friend_row", friend:, supporters: @supporters, crest: @friend_crests[friend.player.id] %>
           <% end %>
         </ul>
       <% end %>

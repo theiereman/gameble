@@ -54,6 +54,9 @@ class SquadsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".squads__row", text: /Cercle Secret/, count: 0
     assert_select ".squads__row", text: /Ancienne Garde/, count: 0
     assert_select "dialog#squad-founding-sheet[open]", 0
+
+    get squads_path(locale: :fr, found: 1)
+    assert_select "dialog#squad-founding-sheet[open]"
   end
 
   test "an empty directory says so" do

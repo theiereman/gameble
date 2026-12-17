@@ -345,7 +345,13 @@
   .squad__value {
     text-align: left;
   }
+}
 
+.squads__list {
+  container: squads-list / inline-size;
+}
+
+@container squads-list (width < 480px) {
   .squads__row {
     min-height: 56px;
     gap: var(--space-4);

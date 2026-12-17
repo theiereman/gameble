@@ -277,3 +277,13 @@ a.profile-band__squad-name:focus-visible {
   font: var(--font-body);
   letter-spacing: var(--tracking-body);
 }
+
+.profile-squad {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.profile-squad__heading {
+  margin: 0;
+}

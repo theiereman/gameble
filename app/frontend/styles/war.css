@@ -55,6 +55,13 @@
   margin: 0;
 }
 
+.war-panel__links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin: 0;
+}
+
 /* One front: the label and both raw counters, then the two-sided bar. */
 .war-front {
   display: flex;

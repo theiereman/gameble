@@ -418,6 +418,7 @@ fr:
         market: "Marché"
         duels: "Duels"
         feed: "Fil d'activité"
+        squad: "Escouade"
         invitations_waiting:
           zero: "%{number} invitation en attente de votre réponse"
           one: "%{number} invitation en attente de votre réponse"
@@ -4036,6 +4037,9 @@ fr:
       squad_line_html: "Vous êtes dans l'escouade %{squad}. Ses membres sont vos amis sans invitation."
       no_squad_html: "Vous n'êtes dans aucune escouade. Cherchez-en une dans l'%{directory}."
       directory: "Annuaire"
+      friend_squads: "Escouades de vos amis"
+      no_friend_squads: "Aucun de vos amis n'est dans une escouade."
+      no_other_friend_squads: "Aucun de vos amis n'est dans une autre escouade."
       no_invitations: "Aucune invitation en cours."
       invites_you: "%{name} vous invite"
       sent_to: "Envoyée à %{name}"
@@ -4422,20 +4426,18 @@ fr:
         one: "1 carte affichée."
         other: "%{count} cartes affichées."
   trades:
+    rail:
+      tip: "%{name} · %{status}"
     title: "Échanges"
     thread:
+      placeholder: "Écrire à %{name}…"
       announcement: "%{name} : %{text}"
       closed: "Échange terminé : messages en lecture seule"
       empty: "Aucun message pour l'instant."
       field: "Votre message"
-      fold_label_html: "Messages (%{count})"
-      fold_name: "Messages, %{count}"
-      fold_name_unread: "Messages, %{count}, dont %{unread} nouveau"
-      fold_unread_html: "· %{count} nouveau"
       heading: "Messages"
       messages: "Messages"
       menu: "Plus d'actions sur le message de %{name} de %{time}"
-      new_message: "Nouveau message de %{name}"
       report: "Signaler"
       report_message: "Signaler le message de %{name} de %{time}"
       send: "Envoyer"
@@ -4451,25 +4453,32 @@ fr:
       keep: "Continuer à modifier"
       close: "Fermer"
     list:
+      ongoing: "En cours"
+      ended: "Terminés"
+      new_suggested:
+        zero: "Nouvel échange, %{count} suggestion"
+        one: "Nouvel échange, %{count} suggestion"
+        other: "Nouvel échange, %{count} suggestions"
       label: "Vos échanges"
       back: "Liste"
       empty: "Aucun échange pour l'instant."
       empty_invite: "Invitez un ami pour échanger des cartes."
-      yours: "En attente de vous"
-      theirs: "En attente de leur réponse"
-      recent: "Terminés récemment"
       new: "Nouvel échange"
     chooser:
       title: "Nouvel échange"
-      line: "Choisissez l'ami avec qui échanger."
       label: "Vos amis"
-      trade: "Échanger"
-      trade_with: "Échange avec %{name}"
       empty: "Aucun ami pour l'instant."
       empty_invite: "Invitez-en un avec votre lien ou votre code."
     row:
-      what_for_what: "%{theirs} contre %{yours}"
-      to_choose: "À choisir"
+      status: "%{state} · %{when}"
+      your_answer: "À vous de répondre"
+      their_answer: "En attente de %{name}"
+      last_own: "Vous : %{text}"
+      no_message: "Aucun message"
+      unread:
+        zero: "%{count} message non lu"
+        one: "%{count} message non lu"
+        other: "%{count} messages non lus"
       expires:
         zero: "expire dans %{count} j"
         one: "expire dans %{count} j"
@@ -4671,11 +4680,7 @@ fr:
       open_text: "%{name} a 7 jours pour choisir ce qui lui plaît en retour."
     suggestions:
       heading: "Suggestions"
-      line: "La Confrérie a identifié des opportunités de collaboration entre ses membres."
-      key: "Pour vos objectifs :"
       goal: "objectif %{number} : %{set}"
-      summary_mutual: "%{cards} contre %{given}"
-      summary_open: "%{cards} · à %{name} de choisir en retour"
       card: "%{title} (%{goals})"
       label_mutual: "Suggestion de %{name} : %{cards} contre %{given}. %{presence}."
       label_open: "Suggestion de %{name} : %{cards}, %{name} choisit en retour. %{presence}."
@@ -4885,6 +4890,12 @@ fr:
       record: "Palmarès"
       settings: "Réglages"
     title: "Escouade"
+    to_join:
+      all: "Toutes les escouades"
+      friends:
+        zero: "%{names} en fait partie"
+        one: "%{names} en fait partie"
+        other: "%{names} en font partie"
     unavailable:
       body: "Elle a peut-être été dissoute."
       directory: "Annuaire des escouades"
@@ -6749,9 +6760,10 @@ fr:
     late_joiner: "Vous avez rejoint l'escouade après le début de cette guerre : vous jouerez celle de lundi prochain."
     panel:
       against: contre
-      find_squad: Trouver une escouade
       heading: GUERRE
-      no_squad: Vous n'avez pas d'escouade
+      next_war: PROCHAINE LUNDI
+      next_war_spoken: Prochaine guerre lundi
+      no_squad_to_join: "Aucune escouade ouverte pour l'instant."
       see_squad: Voir l'escouade
       see_war: Voir la guerre
     roster:

@@ -56,5 +56,24 @@ module SquadsHelper
     tag.span(safe_join([ render(CrestComponent.new(squad: crest, size:)), name_tag ]), class: "player-name-crested")
   end
 
-  def squad_crest_of(player) = Game::Squads::CrestsOf.for([ player ], viewer: current_player)[player.id]
+  def squad_crest_of(player)
+    @squad_crests ||= {}
+    return @squad_crests[player.id] if @squad_crests.key?(player.id)
+
+    @squad_crests[player.id] = Game::Squads::CrestsOf.for([ player ], viewer: current_player)[player.id]
+  end
+
+  def squad_row_of(player)
+    crest = squad_crest_of(player)
+    squad = crest && Game::Squads::SquadByToken.call(crest.token)
+    squad && Game::Squads::SquadsToJoin.of(squad, current_player)
+  end
+
+  def squad_row_facts(row, friends: true)
+    names = friends ? row.friends.map { friend_name(it) } : []
+    facts = names.any? ? [ t("squads.to_join.friends", count: names.size, names: names.join(", ")) ] : []
+    facts << squad_members_count(row.members)
+    facts << squad_wins_count(row.wins) if names.empty?
+    safe_join(facts, " · ")
+  end
 end

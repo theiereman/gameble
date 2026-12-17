@@ -743,6 +743,30 @@ class PublicProfilesControllerTest < ActionDispatch::IntegrationTest
     get brother_path(locale: :en, token: @owner.token)
 
     assert_select ".profile-band__squad", 0
+    assert_select ".profile-squad", 0
+  end
+
+  test "a squad member's profile shows their squad in a panel of its own, with a join for a signed-in viewer in no squad" do
+    squad = Game::Squads::CreateSquad.new.call(player: @owner, name: "Night Watch").value!
+
+    get brother_path(locale: :en, token: @owner.token)
+    assert_select "section.profile-squad[aria-labelledby=profile-squad-heading]" do
+      assert_select "h2#profile-squad-heading.kicker", "Squad"
+      assert_select "svg.crest.crest--size-48[aria-hidden=true] + .squads__who span.squads__name", "Night Watch"
+      assert_select ".squads__facts", "1 / 5 members · 0 win"
+      assert_select ".button", 0
+    end
+
+    sign_in(accounts_players(:moderator))
+    get brother_path(locale: :en, token: @owner.token)
+    assert_select ".profile-squad" do
+      assert_select "a.squads__name[href=?]", squad_path(locale: :en, token: squad.token), "Night Watch"
+      assert_select "form[action=?] button.button--secondary.button--small[aria-label='Join Night Watch']", squad_join_path(locale: :en, token: squad.token), "Join"
+    end
+
+    sign_in(@owner)
+    get brother_path(locale: :en, token: @owner.token)
+    assert_select ".profile-squad .button", 0
   end
 
   test "a visitor's profile costs a fixed number of queries whatever the owner's history, a signed-in viewer's more" do

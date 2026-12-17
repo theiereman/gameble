@@ -3429,12 +3429,15 @@ en:
       empty: No friends yet.
       empty_invite: Invite one with your link or your code.
       directory: squad directory
+      friend_squads: Your friends' squads
       friends: Friends
       ignore: Ignore
       invitations: Invitations
       invites_you: "%{name} invites you"
       nameless: Nameless player
+      no_friend_squads: None of your friends is in a squad.
       no_invitations: No invitation pending.
+      no_other_friend_squads: None of your friends is in another squad.
       no_squad_html: "You belong to no squad. Look for one in the %{directory}."
       pending: Pending
       presence:
@@ -4929,6 +4932,7 @@ en:
           one: "%{number} reward to claim"
           other: "%{number} rewards to claim"
         source_code: GitHub
+        squad: Squad
         special:
           one: "%{number} special capsule"
           other: "%{number} special capsules"
@@ -6529,6 +6533,11 @@ en:
       record: Record
       settings: Settings
     title: Squad
+    to_join:
+      all: All squads
+      friends:
+        one: "%{names} is in it"
+        other: "%{names} are in it"
     unavailable:
       body: It may have been dissolved.
       directory: Squad directory
@@ -6656,6 +6665,8 @@ en:
       value_text: "%{count} of %{max}"
     unavailable: none available
   trades:
+    rail:
+      tip: "%{name} · %{status}"
     accepted:
       text:
         one: "%{cards} joins your collection."
@@ -6729,10 +6740,7 @@ en:
       empty: No friends yet.
       empty_invite: Invite one with your link or your code.
       label: Your friends
-      line: Choose the friend to trade with.
       title: New trade
-      trade: Trade
-      trade_with: Trade with %{name}
     closed:
       settings: SETTINGS
     duel:
@@ -6805,14 +6813,16 @@ en:
       title: Trade declined
     insufficient: Not enough copies
     list:
+      ongoing: In progress
+      ended: Finished
+      new_suggested:
+        one: New trade, %{count} suggestion
+        other: New trade, %{count} suggestions
       back: List
       empty: No trades yet.
       empty_invite: Invite a friend to trade cards.
       label: Your trades
       new: New trade
-      recent: Recently finished
-      theirs: Waiting for their answer
-      yours: Waiting for you
     outcome:
       accepted: done %{age}
       cancelled: cancelled %{age}
@@ -6821,6 +6831,14 @@ en:
       lost: lost in a duel %{age}
       won: won in a duel %{age}
     row:
+      status: "%{state} · %{when}"
+      your_answer: Your turn to answer
+      their_answer: Waiting for %{name}
+      last_own: "You: %{text}"
+      no_message: No message
+      unread:
+        one: "%{count} unread message"
+        other: "%{count} unread messages"
       duel_proposed:
         one: duel proposed · expires in %{count} d
         other: duel proposed · expires in %{count} d
@@ -6829,8 +6847,6 @@ en:
       expires:
         one: expires in %{count} d
         other: expires in %{count} d
-      to_choose: To choose
-      what_for_what: "%{theirs} for %{yours}"
     sent:
       open_text: "%{name} has 7 days to choose what they want in return."
       text: "%{name} has 7 days to answer. Your cards are reserved until then."
@@ -6867,25 +6883,17 @@ en:
       card: "%{title} (%{goals})"
       goal: 'goal %{number}: %{set}'
       heading: Suggestions
-      key: 'For your goals:'
       label_mutual: 'Suggestion from %{name}: %{cards} against %{given}. %{presence}.'
       label_open: 'Suggestion from %{name}: %{cards}, %{name} chooses in return. %{presence}.'
-      line: The Brotherhood has identified opportunities for collaboration among its members.
-      summary_mutual: "%{cards} against %{given}"
-      summary_open: "%{cards} · for %{name} to choose in return"
     thread:
+      placeholder: Write to %{name}…
       announcement: "%{name}: %{text}"
       closed: "Trade over: messages read-only"
       empty: No message yet.
       field: Your message
-      fold_label_html: Messages (%{count})
-      fold_name: "Messages, %{count}"
-      fold_name_unread: "Messages, %{count}, %{unread} new"
-      fold_unread_html: "· %{count} new"
       heading: Messages
       menu: "More actions on %{name}'s message from %{time}"
       messages: Messages
-      new_message: New message from %{name}
       report: Report
       report_message: "Report %{name}'s message from %{time}"
       send: Send
@@ -6941,9 +6949,10 @@ en:
     late_joiner: "You joined after this war began: you play next Monday's war."
     panel:
       against: against
-      find_squad: Find a squad
       heading: WAR
-      no_squad: You have no squad
+      next_war: NEXT MONDAY
+      next_war_spoken: Next war on Monday
+      no_squad_to_join: No open squad for now.
       see_squad: See the squad
       see_war: See the war
     roster:

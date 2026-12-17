@@ -3,6 +3,7 @@
 <section class="profile" aria-labelledby="profile-heading">
   <%= render "public_profiles/summary", owner:, title:, season:, summary:, card_total:, achievements:, relation:, owner_title:, editing: editing, name_editable: %>
   <%= render "public_profiles/stage", cards: stage, chosen: showcase.size, context:, owned: owned, back: stage_back if stage.any? %>
+  <%= render "public_profiles/squad", owner: %>
   <% if editing %>
     <%= render "own_profiles/customize", owner_title:, worn_back: worn_back %>
   <% end %>

@@ -44,6 +44,6 @@
     <% end %>
   <% end %>
   <% unless @own_squad %>
-    <%= render "squads/founding_sheet", name: @founding_name, visibility: @founding_visibility, error: @founding_error %>
+    <%= render "squads/founding_sheet", name: @founding_name, visibility: @founding_visibility, error: @founding_error, open: params[:found].present? %>
   <% end %>
 </section>

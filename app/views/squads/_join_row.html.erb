@@ -1,0 +1,25 @@
+<%# locals: (row:, private_line_id:, crest_size: 32, friends: true) %>
+<% squad = row.squad %>
+<% name = squad_name(squad) %>
+<li class="squads__row">
+  <%= render CrestComponent.new(squad:, size: crest_size) %>
+  <span class="squads__who">
+    <% if current_player %>
+      <%= link_to name, squad_path(token: squad.token), class: "squads__name" %>
+    <% else %>
+      <span class="squads__name"><%= name %></span>
+    <% end %>
+    <span class="squads__facts"><%= squad_row_facts(row, friends:) %></span>
+  </span>
+  <span class="squads__action">
+    <% if row.full? %>
+      <span class="squads__full"><%= t("squads.directory.full") %></span>
+    <% elsif row.joinable? && Game::ProfileAccess.open_to_friends?(current_player) %>
+      <%= render ButtonComponent.new(variant: :secondary, size: :small, href: squad_join_path(token: squad.token), method: :post, aria_label: t("squads.join.named", name:)) do %><%= t("squads.join.button") %><% end %>
+    <% elsif row.joinable? %>
+      <%= render ButtonComponent.new(variant: :secondary, size: :small, aria_disabled: true, aria_label: t("squads.join.named", name:), describedby: private_line_id) do %><%= t("squads.join.button") %><% end %>
+    <% elsif row.private? %>
+      <span class="squads__full"><%= t("squads.visibility.private") %></span>
+    <% end %>
+  </span>
+</li>

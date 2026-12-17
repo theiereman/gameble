@@ -2,6 +2,7 @@ require "test_helper"
 require_relative "../../support/steam_sign_in"
 require_relative "../../../app/domains/game/test/support/game_packs"
 require_relative "../../../app/domains/game/test/support/squad_wars"
+require_relative "../../../app/domains/game/test/support/friendships"
 require_relative "../../../app/domains/market/test/support/market_ledger_sales"
 
 class WarsControllerTest < ActionDispatch::IntegrationTest
@@ -9,6 +10,7 @@ class WarsControllerTest < ActionDispatch::IntegrationTest
   include GamePacks
   include SquadWars
   include MarketLedgerSales
+  include Friendships
 
   setup do
     build_war
@@ -77,19 +79,47 @@ class WarsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "the Pont's panel greys its rows with no squad" do
-    sign_in(accounts_players(:player))
+  test "the Pont's panel recruits a player with no squad, their friend's squad first" do
+    player = accounts_players(:player)
+    make_friends(player, @theirs.first)
+    sign_in(player)
 
     get home_path(locale: :fr)
 
     assert_select ".war-panel" do
-      assert_select ".war-panel__quiet", "Vous n'avez pas d'escouade"
-      assert_select ".war-front--idle[aria-hidden=true]", 3
-      assert_select ".war-front__score", text: "0 – 0", count: 3
-      assert_select "a[href=?]", squads_path(locale: :fr), text: /Trouver une escouade/
+      assert_select ".war-panel__time[aria-hidden=true]", "PROCHAINE LUNDI"
+      assert_select ".visually-hidden", "Prochaine guerre lundi"
+      assert_select ".war-front", 0
+      assert_equal [ "Escouade 1", "Escouade 0" ], css_select(".squads__row .squads__name").map(&:text)
+      assert_select ".squads__row:first-child svg.crest.crest--size-32[aria-hidden=true]"
+      assert_select ".squads__row:first-child .squads__facts", "Squad 1 member 1 en fait partie · 2 / 5 membres"
+      assert_select ".squads__row:last-child .squads__facts", "2 / 5 membres · 0 victoire"
+      squad = Game::SquadMembership.squad_of(@theirs.first)
+      assert_select "form[action=?][method=post] button.button--secondary.button--small[aria-label='Rejoindre Escouade 1']", squad_join_path(locale: :fr, token: squad.token), "Rejoindre"
+      assert_select ".war-panel__links a.button--link[href=?]", squads_path(locale: :fr), "Toutes les escouades"
+      assert_select ".war-panel__links a.button--link[href=?]", squads_path(locale: :fr, found: 1), "Créer une escouade"
+      assert_select "dialog#squad-founding-sheet", false
     end
     get war_path(locale: :fr)
     assert_redirected_to squads_path(locale: :fr)
+  end
+
+  def set_war_squads_visibility(visibility)
+    [ @ours.first, @theirs.first ].each { Game::Squads::SetSquadVisibility.new.call(player: it, visibility:).value! }
+  end
+
+  test "the Pont's recruiting panel says so when no squad is open, and a private profile's join is disabled with its reason" do
+    set_war_squads_visibility("private")
+    sign_in(accounts_players(:player))
+
+    get home_path(locale: :fr)
+    assert_select ".war-panel .empty-state__line", "Aucune escouade ouverte pour l'instant."
+
+    set_war_squads_visibility("public")
+    accounts_players(:player).update!(visibility: :private)
+    get home_path(locale: :fr)
+    assert_select ".war-panel button.button--secondary[aria-disabled=true][aria-describedby=war-panel-private-line]", 2
+    assert_select ".war-panel p#war-panel-private-line", /Votre profil est privé/
   end
 
   test "an unpaired squad reads its reason on the Pont and the squad page and the war screen opens the squad" do

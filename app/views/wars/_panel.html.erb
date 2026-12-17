@@ -1,4 +1,4 @@
-<%# locals: (panel:) %>
+<%# locals: (panel:, squads_to_join: []) %>
 <% board = panel.board %>
 <%= render PanelComponent.new(tag: :section, class: "war-panel", aria: { labelledby: "war-panel-title" }) do %>
   <div class="war-panel__head">
@@ -7,37 +7,38 @@
       <% short, spoken = war_time_text(board) %>
       <span class="war-panel__time" aria-hidden="true"><%= short %></span>
       <span class="visually-hidden"><%= spoken %></span>
+    <% elsif panel.state == :no_squad %>
+      <span class="war-panel__time" aria-hidden="true"><%= t(".next_war") %></span>
+      <span class="visually-hidden"><%= t(".next_war_spoken") %></span>
     <% end %>
   </div>
-  <% case panel.state %>
-  <% when :war %>
-    <p class="war-panel__opponent">
-      <%= render CrestComponent.new(squad: board.theirs.squad, size: 16) %>
-      <span class="war-panel__against"><%= t(".against") %></span>
-      <span class="war-panel__name"><%= squad_name(board.theirs.squad) %></span>
-    </p>
-  <% when :unpaired %>
-    <p class="war-panel__opponent">
-      <%= render CrestComponent.new(squad: panel.squad, size: 16) %>
-      <span class="war-panel__name"><%= squad_name(panel.squad) %></span>
-    </p>
-    <p class="war-panel__quiet"><%= war_unpaired_line(panel.reason) %></p>
+  <% if panel.state == :no_squad %>
+    <%= render "wars/recruit", squads: squads_to_join %>
   <% else %>
-    <p class="war-panel__quiet"><%= t(".no_squad") %></p>
-  <% end %>
-  <div class="war-panel__fronts">
-    <% Game::Squads::WarBoard::FRONTS.each do |kind| %>
-      <%= render "wars/front_row", front: board ? board.front(kind) : war_idle_front(kind), board: %>
-    <% end %>
-  </div>
-  <p class="war-panel__more">
-    <% case panel.state %>
-    <% when :war %>
-      <%= render ButtonComponent.new(variant: :link, href: war_path) do %><%= t(".see_war") %><% end %>
-    <% when :unpaired %>
-      <%= render ButtonComponent.new(variant: :link, href: squad_path(token: panel.squad.token)) do %><%= t(".see_squad") %><% end %>
+    <% if panel.state == :war %>
+      <p class="war-panel__opponent">
+        <%= render CrestComponent.new(squad: board.theirs.squad, size: 16) %>
+        <span class="war-panel__against"><%= t(".against") %></span>
+        <span class="war-panel__name"><%= squad_name(board.theirs.squad) %></span>
+      </p>
     <% else %>
-      <%= render ButtonComponent.new(variant: :link, href: squads_path) do %><%= t(".find_squad") %><% end %>
+      <p class="war-panel__opponent">
+        <%= render CrestComponent.new(squad: panel.squad, size: 16) %>
+        <span class="war-panel__name"><%= squad_name(panel.squad) %></span>
+      </p>
+      <p class="war-panel__quiet"><%= war_unpaired_line(panel.reason) %></p>
     <% end %>
-  </p>
+    <div class="war-panel__fronts">
+      <% Game::Squads::WarBoard::FRONTS.each do |kind| %>
+        <%= render "wars/front_row", front: board ? board.front(kind) : war_idle_front(kind), board: %>
+      <% end %>
+    </div>
+    <p class="war-panel__more">
+      <% if panel.state == :war %>
+        <%= render ButtonComponent.new(variant: :link, href: war_path) do %><%= t(".see_war") %><% end %>
+      <% else %>
+        <%= render ButtonComponent.new(variant: :link, href: squad_path(token: panel.squad.token)) do %><%= t(".see_squad") %><% end %>
+      <% end %>
+    </p>
+  <% end %>
 <% end %>

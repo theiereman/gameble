@@ -1,6 +1,6 @@
-<%# locals: (name:, visibility:, error:) %>
+<%# locals: (name:, visibility:, error:, open: false) %>
 <% visibility = visibility == "private" ? "private" : "public" %>
-<%= render BottomSheetComponent.new(id: "squad-founding-sheet", title: t("squads.founding.title"), open: error.present?) do %>
+<%= render BottomSheetComponent.new(id: "squad-founding-sheet", title: t("squads.founding.title"), open: open || error.present?) do %>
   <%= form_with url: squads_path, class: "squad-form", data: { turbo: false } do %>
     <%= render "squads/name_field", id: "squad-name", name:, error: %>
     <%= render SegmentedComponent.new(name: "visibility", label: t("squads.founding.visibility"), options: [

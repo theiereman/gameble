@@ -61,11 +61,13 @@
   margin: 0;
 }
 
-.friends__heading {
+.friends__heading,
+.friends__all-squads {
   margin: 0;
 }
 
-.friends__squad {
+.friends__squad,
+.friends__friend-squads {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
@@ -206,6 +208,27 @@
   color: var(--color-accent);
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+.friends__squad-line {
+  display: flex;
+  flex-basis: 100%;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.friends__squad-name {
+  min-width: 0;
+  color: var(--color-text-bright);
+  font: var(--font-body-small);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.friends__squad-name:hover,
+.friends__squad-name:focus-visible {
+  text-decoration: underline;
 }
 
 .friends__trade {

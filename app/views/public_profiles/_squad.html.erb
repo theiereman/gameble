@@ -1,0 +1,10 @@
+<%# locals: (owner:) %>
+<% if (row = squad_row_of(owner)) %>
+  <%= render PanelComponent.new(tag: :section, class: "profile-squad", aria: { labelledby: "profile-squad-heading" }) do %>
+    <h2 id="profile-squad-heading" class="profile-squad__heading kicker"><%= t("squads.title") %></h2>
+    <ul class="squads__list">
+      <%= render "squads/join_row", row:, private_line_id: "profile-squad-private-line", crest_size: 48, friends: false %>
+    </ul>
+    <%= render "squads/private_profile_line", id: "profile-squad-private-line", rows: [ row ] %>
+  <% end %>
+<% end %>

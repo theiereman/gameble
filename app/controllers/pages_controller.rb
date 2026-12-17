@@ -3,6 +3,8 @@ class PagesController < ApplicationController
   include MarkdownNegotiation
   include ListPages
 
+  SQUADS_TO_JOIN = 3
+
   negotiates_markdown only: %i[home legal how_it_works credits]
   before_action :lead_to_season_allocation, only: :home
 
@@ -28,6 +30,7 @@ class PagesController < ApplicationController
     @brotherhood_members = Game::BrotherhoodWeek.call.dig(:figures, :active_members)
     @post = Game::OrgChart.post(current_player)
     @war_panel = Game::Squads::WarBoard.panel_for(current_player)
+    @squads_to_join = Game::Squads::SquadsToJoin.open_to(current_player, limit: SQUADS_TO_JOIN) if @war_panel.squad.nil?
     @market_pulse = Game::Market::MarketPulse.call(locale: I18n.locale, limit: 3) if helpers.shell_balance
     load_daily_pixel
   end

@@ -46,15 +46,22 @@
 </a></li>
 
     <li class="hub-menu__entry">
-  <a class="menu-item" aria-keyshortcuts="6" data-hub-menu-target="item" data-action="hub-menu#remember" data-turbo-prefetch="false" href="/en/feed">
+  <a class="menu-item" aria-keyshortcuts="6" data-hub-menu-target="item" data-action="hub-menu#remember" data-turbo-prefetch="false" href="/en/squads">
     <span class="menu-item__number" aria-hidden="true">06</span>
+    <span class="menu-item__label">Squad</span>
+    <svg class="pixel-icon menu-item__arrow" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3 5" width="6" height="10" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h1v1h-1zM0 1h2v1h-2zM0 2h3v1h-3zM0 3h2v1h-2zM0 4h1v1h-1z"></path></svg>
+</a></li>
+
+    <li class="hub-menu__entry">
+  <a class="menu-item" aria-keyshortcuts="7" data-hub-menu-target="item" data-action="hub-menu#remember" data-turbo-prefetch="false" href="/en/feed">
+    <span class="menu-item__number" aria-hidden="true">07</span>
     <span class="menu-item__label">Activity feed</span>
     <svg class="pixel-icon menu-item__arrow" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3 5" width="6" height="10" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h1v1h-1zM0 1h2v1h-2zM0 2h3v1h-3zM0 3h2v1h-2zM0 4h1v1h-1z"></path></svg>
 </a></li>
 
     <li class="hub-menu__entry">
-  <a class="menu-item" aria-keyshortcuts="7" data-hub-menu-target="item" data-action="hub-menu#remember" data-turbo-prefetch="false" href="/en/achievements">
-    <span class="menu-item__number" aria-hidden="true">07</span>
+  <a class="menu-item" aria-keyshortcuts="8" data-hub-menu-target="item" data-action="hub-menu#remember" data-turbo-prefetch="false" href="/en/achievements">
+    <span class="menu-item__number" aria-hidden="true">08</span>
     <span class="menu-item__label">Achievements</span>
     <span class="menu-item__meta" aria-hidden="true">0/84</span>
     <span class="visually-hidden">0 achievements earned out of 84</span>
@@ -63,8 +70,8 @@
 </a></li>
 
     <li class="hub-menu__entry">
-  <button type="button" class="menu-item" aria-keyshortcuts="8" aria-expanded="false" aria-controls="hub-menu-extras" data-hub-menu-target="item extrasEntry" data-action="hub-menu#openExtras">
-    <span class="menu-item__number" aria-hidden="true">08</span>
+  <button type="button" class="menu-item" aria-keyshortcuts="9" aria-expanded="false" aria-controls="hub-menu-extras" data-hub-menu-target="item extrasEntry" data-action="hub-menu#openExtras">
+    <span class="menu-item__number" aria-hidden="true">09</span>
     <span class="menu-item__label">Extras</span>
     <svg class="pixel-icon menu-item__arrow" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3 5" width="6" height="10" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h1v1h-1zM0 1h2v1h-2zM0 2h3v1h-3zM0 3h2v1h-2zM0 4h1v1h-1z"></path></svg>
   </button>
@@ -176,56 +183,21 @@
     <section class="panel war-panel" aria-labelledby="war-panel-title">
   <div class="war-panel__head">
     <h2 id="war-panel-title" class="hub-section-title">WAR</h2>
+      <span class="war-panel__time" aria-hidden="true">NEXT MONDAY</span>
+      <span class="visually-hidden">Next war on Monday</span>
   </div>
-    <p class="war-panel__quiet">You have no squad</p>
-  <div class="war-panel__fronts">
-      <div class="war-front war-front--idle" aria-hidden="true">
-  <div class="war-front__line">
-    <span class="war-front__label">DUELS</span>
-    <span class="war-front__score" aria-hidden="true"><b class="war-front__ours">0</b> – <b class="war-front__theirs">0</b></span>
-  </div>
+      <div class="empty-state">
+  <p class="empty-state__line">No open squad for now.</p>
   
-  <svg class="war-bar" width="100%" height="8" aria-hidden="true" focusable="false">
-  <rect class="war-bar__ours" x="0" y="0" width="50%" height="8"></rect>
-  <rect class="war-bar__theirs" x="50%" y="0" width="50%" height="8"></rect>
-  <rect class="war-bar__gap" x="50%" y="0" width="2" height="8"></rect>
-</svg>
-
 </div>
 
-      <div class="war-front war-front--idle" aria-hidden="true">
-  <div class="war-front__line">
-    <span class="war-front__label">CAPSULES</span>
-    <span class="war-front__score" aria-hidden="true"><b class="war-front__ours">0</b> – <b class="war-front__theirs">0</b></span>
-  </div>
-  
-  <svg class="war-bar" width="100%" height="8" aria-hidden="true" focusable="false">
-  <rect class="war-bar__ours" x="0" y="0" width="50%" height="8"></rect>
-  <rect class="war-bar__theirs" x="50%" y="0" width="50%" height="8"></rect>
-  <rect class="war-bar__gap" x="50%" y="0" width="2" height="8"></rect>
-</svg>
+<p class="war-panel__links">
+  <a class="button button--link" href="/en/squads">All squads</a>
 
-</div>
+  <a class="button button--link" href="/en/squads?found=1">Found a squad</a>
 
-      <div class="war-front war-front--idle" aria-hidden="true">
-  <div class="war-front__line">
-    <span class="war-front__label">MARKET</span>
-    <span class="war-front__score" aria-hidden="true"><b class="war-front__ours">0</b> – <b class="war-front__theirs">0</b></span>
-  </div>
-  
-  <svg class="war-bar" width="100%" height="8" aria-hidden="true" focusable="false">
-  <rect class="war-bar__ours" x="0" y="0" width="50%" height="8"></rect>
-  <rect class="war-bar__theirs" x="50%" y="0" width="50%" height="8"></rect>
-  <rect class="war-bar__gap" x="50%" y="0" width="2" height="8"></rect>
-</svg>
+</p>
 
-</div>
-
-  </div>
-  <p class="war-panel__more">
-      <a class="button button--link" href="/en/squads">Find a squad</a>
-
-  </p>
 </section>
 
     <section class="panel panel--brackets hub-goal" id="community-goal" aria-labelledby="community-goal-title">
