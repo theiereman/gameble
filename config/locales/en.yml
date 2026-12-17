@@ -6272,6 +6272,9 @@ en:
       settings: Settings
       sign_out: Sign out
       squad: Squad
+      staff_queue_waiting:
+        one: "%{number} item to review"
+        other: "%{number} items to review"
       support: Support
     rarity:
       columns:
@@ -6318,12 +6321,6 @@ en:
       acceptance_html: By signing in you accept the %{terms} and acknowledge the %{privacy}.
       privacy: privacy notice
       terms: terms of use
-    staff_queue:
-      title: To review
-      label:
-        zero: To review, nothing waiting
-        one: To review, %{count} item
-        other: To review, %{count} items
     steam_sign_in:
       alt: Sign in through Steam (opens Steam)
     duels:
@@ -6555,6 +6552,7 @@ en:
     open: Open
     refuse: REFUSE THE NAME
     stale: This name changed since you looked at it.
+    title: To review
   showcase_editors:
     show:
       count: "%{chosen}/%{total}"

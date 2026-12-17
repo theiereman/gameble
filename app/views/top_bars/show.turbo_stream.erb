@@ -1,6 +1,9 @@
 <%= turbo_stream.replace "packs-chip", partial: "shell/packs_chip", locals: { bank: @bank, refresh: false } %>
 <%= turbo_stream.replace "rarity-counter", partial: "shell/rarity_counter", locals: { counts: shell_games_by_rarity } %>
 <%= turbo_stream.update "player-menu-badge", partial: "shell/player_menu_badge", locals: { pending: shell_player_pending } %>
+<% if policy(:staff_queue).show? %>
+  <%= turbo_stream.update "player-menu-staff-queue-badge", partial: "shell/menu_staff_queue_badge", locals: { count: shell_staff_queue_waiting } %>
+<% end %>
 <% if native_top_bar? %>
   <%= turbo_stream.update "tab-trades-badge", partial: "shell/tab_trades_badge", locals: { waiting: shell_trades_waiting, outbid: shell_outbid_count } %>
   <%= turbo_stream.update "tab-duels-badge", partial: "shell/tab_duels_badge", locals: { count: shell_duels_in_progress } %>

@@ -23,38 +23,38 @@ class StaffQueuesControllerTest < ActionDispatch::IntegrationTest
     Accounts::DismissReports.new.call(staff: @moderator, player: @player).value!
   end
 
-  test "a staff page carries the slot before the bell with the count, hidden from players" do
+  test "a staff page folds the queue into the player chip's one badge and puts the count on the Back-office line, with no slot of its own" do
     sign_in(@moderator)
     get friends_path(locale: :en)
 
     assert_response :success
-    assert_select ".staff-queue button[popovertarget=staff-queue-panel]" do
-      assert_select "#staff-queue-label", "To review, 2 items"
-      assert_select "#staff-queue-count[aria-hidden=true]:not([hidden])", "2"
+    assert_select ".player-chip__button #player-menu-badge.stream-slot .player-chip__badge[aria-hidden=true]", "2"
+    assert_select "#player-menu-badge .visually-hidden", "2 things waiting for you"
+    assert_select "#player-menu a[href='/en/back-office'] #player-menu-staff-queue-badge.stream-slot" do
+      assert_select ".menu-item__badge.menu-item__badge--alert[aria-hidden=true]", "2"
+      assert_select ".visually-hidden", "2 items to review"
     end
-    assert_operator response.body.index("staff-queue-panel"), :<, response.body.index("bell-panel")
-    assert_select "#staff-queue-items[src=?][loading=lazy]", staff_queue_path(locale: :en)
-    assert_html_fixture "staff_queue", ".staff-queue"
+    assert_select ".top-bar .staff-queue, #staff-queue-items", false
   end
 
-  test "a player's page has no slot" do
+  test "a player's chip counts nothing of the queue and their menu has no Back-office line" do
     sign_in(@player)
     get friends_path(locale: :en)
 
     assert_response :success
-    assert_select ".staff-queue", false
+    assert_select "#player-menu-badge .player-chip__badge", false
+    assert_select "#player-menu-staff-queue-badge, #player-menu a[href='/en/back-office']", false
   end
 
-  test "the slot is not in the back-office and hides its count at zero" do
+  test "an empty queue leaves the chip without a badge and the Back-office line without a count" do
     settle_everything
     sign_in(@moderator)
 
-    get friends_path(locale: :en)
-    assert_select "#staff-queue-count[hidden]"
-    assert_select "#staff-queue-label", "To review, nothing waiting"
+    get friends_path(locale: :fr)
 
-    get back_office_path(locale: :en)
-    assert_select ".staff-queue", false
+    assert_select "#player-menu-badge .player-chip__badge", false
+    assert_select "#player-menu a[href='/fr/back-office'] #player-menu-staff-queue-badge.stream-slot", 1
+    assert_select "#player-menu-staff-queue-badge .menu-item__badge, #player-menu-staff-queue-badge .visually-hidden", false
   end
 
   test "the frame lists the items oldest first, a name with its two actions posting the key and any other with a link to its page" do
@@ -107,8 +107,8 @@ class StaffQueuesControllerTest < ActionDispatch::IntegrationTest
     assert_select "turbo-stream[action=replace][target=staff-queue-items]" do
       assert_select "li.staff-queue__row", 1
     end
-    assert_select "turbo-stream[target=staff-queue-label]", text: /To review, 1 item/
-    assert_select "turbo-stream[target=staff-queue-count]"
+    assert_select "turbo-stream[action=update][target=player-menu-badge] .player-chip__badge", "1"
+    assert_select "turbo-stream[action=update][target=player-menu-staff-queue-badge] .visually-hidden", "1 item to review"
   end
 
   test "refusing the name hides it from everyone but its leader" do
@@ -151,11 +151,12 @@ class StaffQueuesControllerTest < ActionDispatch::IntegrationTest
     assert_equal "flagged", @squad.reload.name_review
   end
 
-  test "a decision with no turbo stream goes back without raising" do
+  test "a decision with no turbo stream goes back to the dashboard without raising" do
     sign_in(@moderator)
 
     post staff_queue_name_keep_path(locale: :en, token: @squad.token), params: { name_key: @squad.name_key }
 
+    assert_redirected_to back_office_path(locale: :en)
     assert_response :see_other
     assert_equal "clear", @squad.reload.name_review
   end
@@ -210,10 +211,5 @@ class StaffQueuesControllerTest < ActionDispatch::IntegrationTest
       assert_select "turbo-stream[target=staff-queue-items]"
       assert_select ".staff-queue__row--stale", false
     end
-  end
-
-  test "the badge stops at 99+ while the label stays exact" do
-    assert_equal "99+", Nokogiri::HTML5.fragment(ApplicationController.render(partial: "staff_queues/count", locals: { count: 120 })).text.strip
-    assert_includes ApplicationController.render(partial: "staff_queues/label", locals: { count: 120 }), "To review, 120 items"
   end
 end

@@ -49,6 +49,23 @@ module BackOffice
       assert_select "a.office-tile--urgent[href='/fr/back-office/reports'] .office-tile__status--count", "2 en attente"
     end
 
+    test "the back-office opens with the staff queue's panel, its list loaded in its frame and kept live by the player's stream" do
+      report(accounts_players(:player), reason: "cheating")
+      sign_in(accounts_players(:moderator))
+
+      get back_office_path(locale: :en)
+
+      assert_response :success
+      assert_select ".stack > h1 + section.panel.staff-queue[aria-labelledby=staff-queue-title][data-controller=staff-queue]" do
+        assert_select "> h2#staff-queue-title.kicker[tabindex='-1']:first-child", "To review"
+        assert_select "turbo-frame#staff-queue-items[src=?][loading=lazy][target=_top]", staff_queue_path(locale: :en)
+      end
+      assert_operator response.body.index("staff-queue-items"), :<, response.body.index("office-group-moderation")
+      assert_select ".player-chip__button #player-menu-badge .player-chip__badge", "1"
+      assert_select "turbo-cable-stream-source[channel=PlayerStreamChannel]", 1
+      assert_html_fixture "staff_queue", ".staff-queue"
+    end
+
     test "a moderator sees the moderation group and the market's" do
       sign_in(accounts_players(:moderator))
 

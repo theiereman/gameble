@@ -1,0 +1,5 @@
+<%# locals: (count:) %>
+<% if count.positive? %>
+  <span class="menu-item__badge menu-item__badge--alert" aria-hidden="true"><%= number_with_delimiter(count) %></span>
+  <span class="visually-hidden"><%= t("shell.player.staff_queue_waiting", count:, number: number_with_delimiter(count)) %></span>
+<% end %>

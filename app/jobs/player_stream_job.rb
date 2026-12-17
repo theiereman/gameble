@@ -21,7 +21,7 @@ class PlayerStreamJob < ApplicationJob
         outbid: (Game::Market::OutbidCount.call(player) if exchanges_changed),
         duels_active: (Game::DuelInProgress.badge(player) if topics.include?("duels")),
         bank: (Game::BankSummary.reserve(player) if own.any? { it[:capsules] }),
-        pending: (pending_for(player) if invitations_changed || rewards_changed),
+        pending: (PlayerMenuPending.call(player) if invitations_changed || rewards_changed),
         achievements: own.filter_map { it[:achievement] }.uniq,
         card_backs: own.filter_map { it[:card_back] }.uniq,
         signals: topics.map { "#{it}-updated" },
@@ -38,10 +38,6 @@ class PlayerStreamJob < ApplicationJob
   end
 
   private
-
-  def pending_for(player)
-    Game::InvitationsWaiting.call(player) + Game::UnclaimedAchievements.count(player)
-  end
 
   def outbid_lines(player, locale, listing_ids)
     return [] if listing_ids.empty?

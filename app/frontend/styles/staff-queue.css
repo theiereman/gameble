@@ -1,76 +1,10 @@
 /*
- * The staff-only slot right before the bell: an inbox tray with the count of
- * what awaits a decision, opening the bell's kind of popover. The count is
- * hidden at zero so the control never moves.
+ * What awaits a staff decision, the panel that opens the back-office
+ * dashboard: one row per item, oldest first, under the panel's heading.
  */
 
-.staff-queue {
-  display: flex;
-}
-
-.staff-queue__button {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: var(--space-chip-height);
-  margin: 0;
-  padding: var(--space-1) var(--space-4);
-  border: 0;
-  background: var(--color-panel-sunken);
-  box-shadow: var(--control-border);
-  color: var(--color-text-bright);
-  cursor: pointer;
-}
-
-.staff-queue__button:hover {
-  box-shadow: inset 0 0 0 var(--space-unit) var(--color-accent);
-}
-
-.staff-queue__button:focus-visible {
-  box-shadow: var(--focus-ring-gap), var(--control-border);
-}
-
-.staff-queue__icon {
-  width: 16px;
-  height: 14px;
-}
-
-.staff-queue__count {
-  position: absolute;
-  top: calc(-1 * var(--space-2));
-  right: calc(-1 * var(--space-2));
-  min-width: 18px;
-  padding: 0 var(--space-1);
-  background: var(--color-alert);
-  color: var(--color-on-alert);
-  font: var(--font-button-sm);
-  letter-spacing: 0;
-  line-height: 16px;
-  text-align: center;
-}
-
-.staff-queue__count[hidden] {
-  display: none;
-}
-
-.staff-queue__panel {
-  width: min(360px, calc(100vw - 2 * var(--space-gutter-phone)));
-  max-height: calc(100dvh - var(--topbar-height) - 2 * var(--space-3));
-  overflow-y: auto;
-}
-
-@supports (position-area: block-end) {
-  .staff-queue__button {
-    anchor-name: --staff-queue;
-  }
-
-  .staff-queue__panel {
-    inset: auto;
-    margin: var(--space-3) 0 0;
-    position-anchor: --staff-queue;
-    position-area: block-end span-inline-start;
-  }
+.staff-queue__title {
+  margin: 0 0 var(--space-4);
 }
 
 .staff-queue__list {
@@ -150,11 +84,6 @@
 }
 
 @media (max-width: 719px) {
-  .staff-queue__button {
-    min-width: var(--space-touch-min);
-    min-height: var(--space-chip-height-touch);
-  }
-
   .staff-queue__actions .button {
     min-height: var(--space-touch-min);
   }

@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { describe, expect, it, vi } from "vitest"
-import slotHtml from "../../../test/frontend_fixtures/staff_queue.html?raw"
+import panelHtml from "../../../test/frontend_fixtures/staff_queue.html?raw"
 import itemsHtml from "../../../test/frontend_fixtures/staff_queue_items.html?raw"
 import { dispatchGameble } from "../lib/events"
 import { serverTemplate } from "../lib/server_html"
@@ -10,8 +10,8 @@ import StaffQueueController from "./staff_queue_controller"
 const element = <T extends HTMLElement = HTMLElement>(selector: string) => document.querySelector<T>(selector)!
 const settled = () => new Promise((resolve) => setTimeout(resolve, 5))
 
-async function mountSlot() {
-  await mount(slotHtml, { "staff-queue": StaffQueueController })
+async function mountPanel() {
+  await mount(panelHtml, { "staff-queue": StaffQueueController })
   const frame = element("turbo-frame#staff-queue-items") as HTMLElement & { reload: () => void }
   frame.reload = vi.fn()
   return frame
@@ -19,7 +19,7 @@ async function mountSlot() {
 
 describe("staff queue controller", () => {
   it("reloads the list when the server says the queue changed", async () => {
-    const frame = await mountSlot()
+    const frame = await mountPanel()
 
     dispatchGameble("gameble:staff-queue-updated", {})
 
@@ -27,7 +27,7 @@ describe("staff queue controller", () => {
   })
 
   it("gives the list its address when a decision's answer swapped in one without", async () => {
-    const frame = await mountSlot()
+    const frame = await mountPanel()
     frame.removeAttribute("src")
 
     dispatchGameble("gameble:staff-queue-updated", {})
@@ -37,7 +37,7 @@ describe("staff queue controller", () => {
   })
 
   it("puts the focus on the next row's first action once a decided row's list is replaced", async () => {
-    const frame = await mountSlot()
+    const frame = await mountPanel()
     const list = serverTemplate(itemsHtml).content.firstElementChild!
     frame.replaceChildren(...list.children)
     await settled()
@@ -54,7 +54,7 @@ describe("staff queue controller", () => {
   })
 
   it("puts the focus on the panel's title when the last row was decided", async () => {
-    const frame = await mountSlot()
+    const frame = await mountPanel()
     frame.replaceChildren(...serverTemplate(itemsHtml).content.firstElementChild!.children)
     await settled()
 
@@ -71,7 +71,7 @@ describe("staff queue controller", () => {
   it("forgets the decided row when the submit ends without the list being replaced", async () => {
     vi.useFakeTimers()
     try {
-      const frame = await mountSlot()
+      const frame = await mountPanel()
       frame.replaceChildren(...serverTemplate(itemsHtml).content.firstElementChild!.children)
       await vi.advanceTimersByTimeAsync(10)
       const form = element("li.staff-queue__row form")

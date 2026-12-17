@@ -240,6 +240,18 @@ class PlayerStreamJobTest < ActiveSupport::TestCase
     assert_nil template(streams(sender, "update", "player-menu-badge").sole).at_css(".player-chip__badge"), "hidden at zero"
   end
 
+  test "a staff account's avatar sum counts what awaits a staff decision as well, a player's does not" do
+    max = accounts_players(:administrator)
+    invite!(max, @lea)
+    invite!(max, @hugo)
+    Accounts::ReportPlayer.new.call(reporter: @hugo, reported: max, reason: "cheating").value!
+
+    PlayerStreamJob.perform_now([ { player_id: @lea.id, topic: "friends" }, { player_id: @hugo.id, topic: "friends" } ])
+
+    assert_equal "2", template(streams(received(@lea, :en), "update", "player-menu-badge").sole).at_css(".player-chip__badge").text
+    assert_equal "1", template(streams(received(@hugo, :en), "update", "player-menu-badge").sole).at_css(".player-chip__badge").text
+  end
+
   test "a trades notice alone leaves the player menu untouched" do
     PlayerStreamJob.perform_now([ { player_id: @hugo.id, topic: "trades" } ])
 

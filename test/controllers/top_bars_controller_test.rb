@@ -14,6 +14,17 @@ class TopBarsControllerTest < ActionDispatch::IntegrationTest
     assert_select "turbo-stream[action=replace][target=packs-chip] template"
     assert_select "turbo-stream[action=replace][target=rarity-counter] template"
     assert_select "turbo-stream[action=update][target=player-menu-badge] template"
+    assert_select "turbo-stream[target=player-menu-staff-queue-badge]", 0
+  end
+
+  test "a staff account reads its Back-office line's count again with the chip's badge" do
+    Accounts::ReportPlayer.new.call(reporter: accounts_players(:administrator), reported: accounts_players(:player), reason: "cheating").value!
+    sign_in accounts_players(:moderator)
+
+    get top_bar_path(locale: :en), as: :turbo_stream
+
+    assert_select "turbo-stream[action=update][target=player-menu-badge] .player-chip__badge", "1"
+    assert_select "turbo-stream[action=update][target=player-menu-staff-queue-badge] .menu-item__badge--alert", "1"
   end
 
   test "an app with the native bar reads the values it reports from the same refresh" do

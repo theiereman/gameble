@@ -12,7 +12,7 @@ class StaffQueueNamesController < ApplicationController
       @token = params[:token]
       respond_to do |format|
         format.turbo_stream { render(result.failure? && result.failure == :name_changed ? :stale : :decided) }
-        format.html { redirect_back_or_to home_path, status: :see_other }
+        format.html { redirect_back_or_to back_office_path, status: :see_other }
       end
     end
 

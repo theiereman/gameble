@@ -326,6 +326,10 @@ fr:
       settings: "Paramètres"
       support: "Soutenir"
       back_office: "Back-office"
+      staff_queue_waiting:
+        zero: "%{number} élément à traiter"
+        one: "%{number} élément à traiter"
+        other: "%{number} éléments à traiter"
       sign_out: "Se déconnecter"
     duels:
       in_progress:
@@ -360,12 +364,6 @@ fr:
     toast:
       region: "Notifications"
       close: "Fermer"
-    staff_queue:
-      title: "À traiter"
-      label:
-        zero: "À traiter, rien en attente"
-        one: "À traiter, %{count} élément"
-        other: "À traiter, %{count} éléments"
     steam_sign_in:
       alt: "Se connecter via Steam (ouvre Steam)"
     sign_in:
@@ -4910,6 +4908,7 @@ fr:
     open: "Ouvrir"
     refuse: "REFUSER LE NOM"
     stale: "Ce nom a changé depuis votre lecture."
+    title: "À traiter"
   showcase_editors:
     show:
       title: "Modifier la vitrine"

@@ -97,7 +97,7 @@ Rails.application.routes.draw do
     resource :bell, only: :show
     # Bell lines read on one device leave the bell on every other device.
     post "bell/read" => "bell_reads#create", as: :bell_read
-    # What awaits staff, the list under the top bar's staff slot, in a frame; a squad name is kept or refused from it.
+    # What awaits staff, the list in the back-office dashboard's panel, in a frame; a squad name is kept or refused from it.
     resource :staff_queue, path: "staff-queue", only: :show
     post "staff-queue/names/:token/keep" => "staff_queue_names#keep", as: :staff_queue_name_keep, constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
     post "staff-queue/names/:token/refuse" => "staff_queue_names#decline", as: :staff_queue_name_decline, constraints: { token: /[1-9A-HJ-NP-Za-km-z]{24}/ }
