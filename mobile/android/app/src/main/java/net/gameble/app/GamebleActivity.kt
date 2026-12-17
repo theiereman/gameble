@@ -1,6 +1,7 @@
 package net.gameble.app
 
 import android.Manifest
+import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
@@ -11,7 +12,10 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
+import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
 import com.google.firebase.messaging.FirebaseMessaging
 import androidx.lifecycle.Lifecycle
@@ -46,6 +50,22 @@ abstract class GamebleActivity : HotwireActivity() {
     protected open fun leaveRoot(): Boolean = false
 
     open fun showTabs(shown: Boolean) = Unit
+
+    // A season duel takes the whole screen on its side: no bars of the app or the system, and the phone held landscape.
+    fun showArena(shown: Boolean) {
+        topBar?.isVisible = !shown
+        pullBeam?.isVisible = !shown
+        findViewById<View>(R.id.status_backdrop).isVisible = !shown
+        showTabs(!shown)
+        val systemBars = WindowCompat.getInsetsController(window, window.decorView)
+        if (shown) {
+            systemBars.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            systemBars.hide(WindowInsetsCompat.Type.systemBars())
+        } else {
+            systemBars.show(WindowInsetsCompat.Type.systemBars())
+        }
+        requestedOrientation = if (shown) ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE else ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+    }
 
     protected fun setUpScreens() {
         topBar = findViewById<TopBarView>(R.id.top_bar).apply {

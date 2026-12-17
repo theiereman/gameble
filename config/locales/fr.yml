@@ -5444,6 +5444,14 @@ fr:
     beta_warning: "Attention, ce mode est en bêta. Il peut contenir des bugs et des problèmes d'équilibrage. Vos parties sont analysées pour équilibrer les règles."
     feedback: "Envoyer un feedback"
     arena:
+      you: Vous
+      energy_most: "max %{count}"
+      rating_label: "Classement de saison %{rating}"
+      menu:
+        open: Menu
+        title: Duel de saison
+        leave: Retour aux duels
+        ranking: Classement de la saison
       announce:
         placed: "%{title} va sur l'emplacement %{slot}."
         removed: "%{title} revient dans votre main."
@@ -5460,6 +5468,7 @@ fr:
       end_turn: Fin du tour
       energy_label: "%{left} énergie restante sur %{total}"
       families:
+        chip: "%{family} : %{count} sur %{goal}, voir la synergie"
         arcade:
           name: Arcade
           synergy: Vos cartes Arcade blessent aussi les cartes voisines de leur cible, jamais les bords.
@@ -5513,10 +5522,6 @@ fr:
         label:
           mine: Votre pioche
           theirs: Pioche adverse
-      points:
-        one: "%{count} point"
-        other: "%{count} points"
-        zero: 0 point
       powers:
         ace:
           name: Ace

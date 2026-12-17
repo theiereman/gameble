@@ -11,30 +11,38 @@
   <% end %>
   <p class="arena__rotate"><%= t("duels.arena.rotate") %></p>
   <h1 id="duel-heading" class="visually-hidden"><%= t("duels.arena.title", name: duel_plain_name(board.opponent_player)) %></h1>
-  <header class="arena__top">
-    <%= render "duels/arena/player", board:, side: :mine %>
-    <%= render "duels/arena/bar", board: %>
-    <%= render "duels/arena/player", board:, side: :theirs %>
-  </header>
-  <div class="arena__field">
-    <div class="arena__families">
-      <%= render "duels/arena/families", board:, side: :theirs %>
-      <%= render "duels/arena/families", board:, side: :mine %>
+  <div class="arena__board">
+    <%= render "duels/arena/side", board:, side: :theirs %>
+    <div class="arena-mat">
+      <div class="arena-foe-hand" data-count="<%= board.theirs.hand_count %>" aria-label="<%= t("duels.arena.foe_hand", count: board.theirs.hand_count) %>">
+        <% board.theirs.hand_count.times do %><%= arena_back_image(board.players.fetch(:theirs).back, :m) %><% end %>
+      </div>
+      <%= render "duels/arena/lane", board:, side: :theirs %>
+      <div class="arena-mid">
+        <span class="arena-mid__name"><%= duel_plain_name(board.opponent_player) %></span>
+        <%= render "duels/arena/bar", board: %>
+        <span class="arena-mid__name arena-mid__name--mine"><%= t("duels.arena.you") %></span>
+      </div>
+      <%= render "duels/arena/lane", board:, side: :mine %>
     </div>
-    <div class="arena__rows">
-      <div class="arena-foe-hand" aria-label="<%= t("duels.arena.foe_hand", count: board.theirs.hand_count) %>">
-        <% board.theirs.hand_count.times do %><%= arena_back_image(board.players.fetch(:theirs).back, :s) %><% end %>
-      </div>
-      <div class="arena-row arena-row--theirs" aria-label="<%= t("duels.arena.rows.theirs") %>">
-        <% board.theirs.slots.each do |slot| %><%= render "duels/arena/slot", board:, side: :theirs, slot: %><% end %>
-      </div>
-      <div class="arena-row arena-row--mine" aria-label="<%= t("duels.arena.rows.mine") %>">
-        <% board.mine.slots.each do |slot| %><%= render "duels/arena/slot", board:, side: :mine, slot: %><% end %>
-      </div>
-    </div>
-    <%= render "duels/arena/side", board: %>
+    <%= render "duels/arena/side", board:, side: :mine %>
   </div>
-  <%= render "duels/arena/hand", board: %>
+  <div class="arena__dock">
+    <div class="arena-dock__menu">
+      <%= render ButtonComponent.new(variant: :secondary, size: :small, class: "arena-dock__menu-button",
+        data: { action: "duel-arena#showDetail", detail_key: "menu" }).with_content(t("duels.arena.menu.open")) %>
+    </div>
+    <%= render "duels/arena/hand", board: %>
+    <div class="arena-dock__turn">
+      <% if board.turn %><span class="arena-dock__turn-number"><%= t("duels.arena.turn", number: board.turn) %></span><% end %>
+      <% if board.accepting_cards? %>
+        <%= render ButtonComponent.new(variant: :primary, class: "arena-dock__end", data: { action: "duel-arena#endTurn", duel_arena_target: "endButton" }).with_content(t("duels.arena.end_turn")) %>
+      <% elsif !board.finished? %>
+        <p class="arena-dock__waiting"><%= t("duels.arena.waiting") %></p>
+      <% end %>
+    </div>
+  </div>
+  <%= render "duels/arena/menu", board: %>
   <% if board.finished? %>
     <%= render "duels/arena/result", board: %>
   <% end %>

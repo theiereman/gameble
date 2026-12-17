@@ -1,18 +1,14 @@
-<%# locals: (board:) %>
-<div class="arena-side">
-  <%= render "duels/arena/pile", board:, side: :theirs %>
-  <div class="arena-side__turn">
-    <% if board.turn %>
-      <span class="arena-side__turn-number"><%= t("duels.arena.turn", number: board.turn) %></span>
-      <span class="arena-energy" aria-label="<%= t("duels.arena.energy_label", left: board.energy, total: board.energy) %>">
-        <span class="arena-energy__gem" data-duel-arena-target="energy"><%= board.energy %></span><span class="arena-energy__total">/<%= board.energy %></span>
-      </span>
-      <% if board.accepting_cards? %>
-        <%= render ButtonComponent.new(variant: :primary, size: :small, class: "arena-side__end", data: { action: "duel-arena#endTurn", duel_arena_target: "endButton" }).with_content(t("duels.arena.end_turn")) %>
-      <% else %>
-        <p class="arena-side__waiting"><%= t("duels.arena.waiting") %></p>
-      <% end %>
+<%# locals: (board:, side:) %>
+<% dressed = board.players.fetch(side) %>
+<aside class="arena-side arena-side--<%= side %>">
+  <div class="arena-player">
+    <%= pixel_icon(dressed.avatar.animated_icon, class: "arena-player__avatar") %>
+    <span class="arena-player__name"><%= side == :mine ? t("duels.arena.you") : duel_plain_name(dressed.player) %></span>
+    <% if side == :theirs && board.other_ready && !board.finished? %>
+      <span class="arena-player__ready"><%= t("duels.arena.ready") %></span>
+    <% elsif (rating = board.rating(side)) %>
+      <span class="arena-player__rating" aria-label="<%= t("duels.arena.rating_label", rating:) %>"><%= rating %></span>
     <% end %>
   </div>
-  <%= render "duels/arena/pile", board:, side: :mine %>
-</div>
+  <%= render "duels/arena/families", board:, side: %>
+</aside>

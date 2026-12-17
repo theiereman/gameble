@@ -1,103 +1,288 @@
-/* ---- The season duel hand, fanned at the foot of the board, and how the board takes a phone's screen. ---- */
+/* ---- The hands: the player's fanned at the foot of the board, the opponent's face down over the top of the mat. ---- */
 
 .arena-hand {
-  display: flex;
-  justify-content: center;
-  min-height: calc(var(--arena-card-h) * 0.62);
+  position: relative;
+  z-index: 6;
+  height: var(--arena-dock);
 }
 
 .arena-hand__fan {
-  display: flex;
-  justify-content: center;
-  align-items: flex-end;
+  position: absolute;
+  inset: 0;
 }
 
-.arena-hand__card,
-.arena-hand__committed {
-  width: var(--arena-card-w);
-  height: var(--arena-card-h);
-  margin-inline: calc(var(--arena-card-w) * -0.08);
+.arena-hand__card {
+  --fan-x: 0;
+  --fan-r: 0deg;
+  --fan-y: 0px;
+
+  position: absolute;
+  bottom: calc(var(--arena-hand-h) * -0.28);
+  left: 50%;
+  height: var(--arena-hand-h);
+  aspect-ratio: 3 / 4;
   padding: 0;
   border: 0;
   background: none;
-  transform-origin: 50% 120%;
-  transition:
-    transform calc(160ms * var(--motion)) ease-out,
-    filter calc(160ms * var(--motion));
-  cursor: pointer;
+  box-shadow: -6px 4px 12px rgba(0, 0, 0, 0.65);
+  cursor: grab;
+  touch-action: none;
+  transform-origin: 50% 100%;
+  transform: translate(calc(-50% + var(--fan-x) * var(--arena-hand-h) * 0.75), var(--fan-y)) rotate(var(--fan-r));
+  transition: transform calc(180ms * var(--motion)) ease-out;
+  user-select: none;
+  -webkit-touch-callout: none;
 }
 
-.arena-hand__committed {
-  filter: grayscale(0.8) brightness(0.7);
+.arena-hand__fan .arena-card__cost {
+  right: auto;
+  left: -6px;
 }
 
-.arena-hand__card:hover,
-.arena-hand__card:focus-visible,
-.arena-hand__card[aria-pressed="true"] {
-  z-index: 2;
-  transform: translateY(-22%) scale(1.06);
+.arena-hand__fan .arena-card__name {
+  padding: 0 2px 0 22px;
 }
 
-.arena-hand__card[aria-pressed="true"] .arena-card {
-  outline: 2px solid var(--color-lime);
-  outline-offset: 2px;
-}
-
-.arena-hand__card--dear .arena-card__cost {
-  background: var(--color-danger-text);
-}
-
-.arena-slot > .arena-hand__card {
-  margin: 0;
+.arena-hand__fan .arena-card__stats {
+  top: 19%;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+  font-size: 17px;
   transform: none;
 }
 
+.arena-hand__fan .arena-card__power {
+  right: 28%;
+}
+
+.arena-hand__card[aria-pressed="true"] {
+  z-index: 20;
+  transform: translate(calc(-50% + var(--fan-x) * var(--arena-hand-h) * 0.75), calc(var(--arena-hand-h) * -0.34))
+    rotate(0deg) scale(1.12);
+}
+
+.arena-hand__card[aria-pressed="true"] .arena-card {
+  border-color: var(--arena-gold);
+}
+
+@media (hover: hover) {
+  .arena-hand__card:hover {
+    z-index: 20;
+    transform: translate(calc(-50% + var(--fan-x) * var(--arena-hand-h) * 0.75), calc(var(--arena-hand-h) * -0.34))
+      rotate(0deg) scale(1.12);
+  }
+}
+
+.arena-hand__card--dear .arena-card {
+  filter: saturate(0.45) brightness(0.8);
+}
+
+.arena-foe-hand {
+  position: absolute;
+  top: calc(var(--arena-foe-h) * -0.6);
+  left: 50%;
+  z-index: 4;
+  width: min(60%, 420px);
+  height: var(--arena-foe-h);
+  pointer-events: none;
+  translate: -50% 0;
+}
+
+.arena-foe-hand > .arena-back {
+  --fan-x: 0;
+  --fan-r: 0deg;
+  --fan-y: 0px;
+
+  position: absolute;
+  top: 0;
+  left: 50%;
+  height: 100%;
+  aspect-ratio: 2 / 3;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.65);
+  image-rendering: pixelated;
+  transform: translate(calc(-50% + var(--fan-x) * var(--arena-foe-h) * 0.67), var(--fan-y)) rotate(var(--fan-r))
+    rotate(180deg);
+}
+
+.arena-hand__fan[data-count="1"] > :nth-child(1) {
+  --fan-x: 0;
+  --fan-r: 0deg;
+  --fan-y: 0px;
+}
+
 .arena-hand__fan[data-count="2"] > :nth-child(1) {
-  rotate: -3deg;
+  --fan-x: -0.31;
+  --fan-r: -3deg;
+  --fan-y: 1.3px;
 }
 
 .arena-hand__fan[data-count="2"] > :nth-child(2) {
-  rotate: 3deg;
+  --fan-x: 0.31;
+  --fan-r: 3deg;
+  --fan-y: 1.3px;
 }
 
 .arena-hand__fan[data-count="3"] > :nth-child(1) {
-  rotate: -6deg;
+  --fan-x: -0.62;
+  --fan-r: -6deg;
+  --fan-y: 4px;
+}
+
+.arena-hand__fan[data-count="3"] > :nth-child(2) {
+  --fan-x: 0;
+  --fan-r: 0deg;
+  --fan-y: 0px;
 }
 
 .arena-hand__fan[data-count="3"] > :nth-child(3) {
-  rotate: 6deg;
+  --fan-x: 0.62;
+  --fan-r: 6deg;
+  --fan-y: 4px;
 }
 
 .arena-hand__fan[data-count="4"] > :nth-child(1) {
-  rotate: -9deg;
+  --fan-x: -0.93;
+  --fan-r: -9deg;
+  --fan-y: 7.7px;
 }
 
 .arena-hand__fan[data-count="4"] > :nth-child(2) {
-  rotate: -3deg;
+  --fan-x: -0.31;
+  --fan-r: -3deg;
+  --fan-y: 1.3px;
 }
 
 .arena-hand__fan[data-count="4"] > :nth-child(3) {
-  rotate: 3deg;
+  --fan-x: 0.31;
+  --fan-r: 3deg;
+  --fan-y: 1.3px;
 }
 
 .arena-hand__fan[data-count="4"] > :nth-child(4) {
-  rotate: 9deg;
+  --fan-x: 0.93;
+  --fan-r: 9deg;
+  --fan-y: 7.7px;
 }
 
 .arena-hand__fan[data-count="5"] > :nth-child(1) {
-  rotate: -12deg;
+  --fan-x: -1.24;
+  --fan-r: -12deg;
+  --fan-y: 12.1px;
 }
 
 .arena-hand__fan[data-count="5"] > :nth-child(2) {
-  rotate: -6deg;
+  --fan-x: -0.62;
+  --fan-r: -6deg;
+  --fan-y: 4px;
+}
+
+.arena-hand__fan[data-count="5"] > :nth-child(3) {
+  --fan-x: 0;
+  --fan-r: 0deg;
+  --fan-y: 0px;
 }
 
 .arena-hand__fan[data-count="5"] > :nth-child(4) {
-  rotate: 6deg;
+  --fan-x: 0.62;
+  --fan-r: 6deg;
+  --fan-y: 4px;
 }
 
 .arena-hand__fan[data-count="5"] > :nth-child(5) {
-  rotate: 12deg;
+  --fan-x: 1.24;
+  --fan-r: 12deg;
+  --fan-y: 12.1px;
+}
+
+.arena-foe-hand[data-count="1"] > :nth-child(1) {
+  --fan-x: 0;
+  --fan-r: -0deg;
+  --fan-y: -0px;
+}
+
+.arena-foe-hand[data-count="2"] > :nth-child(1) {
+  --fan-x: -0.279;
+  --fan-r: 3deg;
+  --fan-y: -1.3px;
+}
+
+.arena-foe-hand[data-count="2"] > :nth-child(2) {
+  --fan-x: 0.279;
+  --fan-r: -3deg;
+  --fan-y: -1.3px;
+}
+
+.arena-foe-hand[data-count="3"] > :nth-child(1) {
+  --fan-x: -0.558;
+  --fan-r: 6deg;
+  --fan-y: -4px;
+}
+
+.arena-foe-hand[data-count="3"] > :nth-child(2) {
+  --fan-x: 0;
+  --fan-r: -0deg;
+  --fan-y: -0px;
+}
+
+.arena-foe-hand[data-count="3"] > :nth-child(3) {
+  --fan-x: 0.558;
+  --fan-r: -6deg;
+  --fan-y: -4px;
+}
+
+.arena-foe-hand[data-count="4"] > :nth-child(1) {
+  --fan-x: -0.837;
+  --fan-r: 9deg;
+  --fan-y: -7.7px;
+}
+
+.arena-foe-hand[data-count="4"] > :nth-child(2) {
+  --fan-x: -0.279;
+  --fan-r: 3deg;
+  --fan-y: -1.3px;
+}
+
+.arena-foe-hand[data-count="4"] > :nth-child(3) {
+  --fan-x: 0.279;
+  --fan-r: -3deg;
+  --fan-y: -1.3px;
+}
+
+.arena-foe-hand[data-count="4"] > :nth-child(4) {
+  --fan-x: 0.837;
+  --fan-r: -9deg;
+  --fan-y: -7.7px;
+}
+
+.arena-foe-hand[data-count="5"] > :nth-child(1) {
+  --fan-x: -1.116;
+  --fan-r: 12deg;
+  --fan-y: -12.1px;
+}
+
+.arena-foe-hand[data-count="5"] > :nth-child(2) {
+  --fan-x: -0.558;
+  --fan-r: 6deg;
+  --fan-y: -4px;
+}
+
+.arena-foe-hand[data-count="5"] > :nth-child(3) {
+  --fan-x: 0;
+  --fan-r: -0deg;
+  --fan-y: -0px;
+}
+
+.arena-foe-hand[data-count="5"] > :nth-child(4) {
+  --fan-x: 0.558;
+  --fan-r: -6deg;
+  --fan-y: -4px;
+}
+
+.arena-foe-hand[data-count="5"] > :nth-child(5) {
+  --fan-x: 1.116;
+  --fan-r: -12deg;
+  --fan-y: -12.1px;
 }
 
 body:has(.arena) .announcement {
@@ -124,33 +309,149 @@ body:has(.arena) .announcement {
   }
 }
 
-@media (orientation: landscape) and (max-height: 540px) {
+@media (max-height: 540px) {
   body:has(.arena) .top-bar {
     display: none;
-  }
-
-  .arena-hand__fan {
-    transform: translateY(22%);
   }
 
   body:has(.arena) .main {
     padding: 0;
   }
 
+  :root[data-native-bar] body:has(.arena-page--immersive) {
+    padding-top: 0;
+  }
+
   .arena {
-    min-height: 100dvh;
-    border: 0;
-    border-radius: 0;
+    --arena-dock: 56px;
+    --arena-side: 116px;
+    --arena-lane-side: 50px;
+    --arena-slot-gap: 7px;
+    --arena-pile-w: 42px;
+    --arena-gem: 32px;
+
+    inset: 0;
+  }
+
+  .arena__dock {
+    grid-template-columns: 120px minmax(0, 1fr) 150px;
+  }
+
+  .arena-mat {
+    padding-right: 4px;
+    padding-left: 4px;
+  }
+
+  .arena-player {
+    padding: 4px 6px;
+  }
+
+  .arena-player__name {
+    font-size: 1rem;
+  }
+
+  .arena-families {
+    gap: 2px;
+  }
+
+  .arena-chip {
+    min-height: 24px;
+    padding: 1px 5px;
+    font-size: 11px;
+  }
+
+  .arena-chip .arena-icon {
+    font-size: 12px;
+  }
+
+  .arena-card__name {
+    font-size: 9.5px;
+  }
+
+  .arena-card__stats {
+    font-size: 14px;
+  }
+
+  .arena-hand__fan .arena-card__stats {
+    top: 21%;
+    font-size: 12px;
+  }
+
+  .arena-dock__menu-button {
+    min-height: 34px;
+    margin-bottom: 4px;
+  }
+
+  .arena-dock__end {
+    min-height: 38px;
+    padding: 4px 6px;
+    font-size: 13px;
+  }
+
+  .arena-mid__name {
+    font-size: 1rem;
   }
 }
 
-@media (min-width: 1180px) {
+@media (min-height: 541px) {
   .arena {
-    --arena-card-h: clamp(120px, 20dvh, 200px);
+    --arena-hand-h: clamp(140px, 33dvh, 240px);
+    --arena-foe-h: var(--arena-hand-h);
+    --arena-lane-side: 150px;
+    --arena-pile-w: 108px;
+    --arena-gem: 48px;
   }
 
-  .arena-hand__card,
-  .arena-hand__committed {
-    --arena-card-h: clamp(140px, 23dvh, 230px);
+  .arena {
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .arena__board {
+    grid-area: 1 / 1;
+  }
+
+  .arena__dock {
+    position: relative;
+    z-index: 5;
+    grid-area: 1 / 1;
+    align-self: end;
+    pointer-events: none;
+  }
+
+  .arena__dock > * {
+    pointer-events: auto;
+  }
+
+  .arena-mat {
+    padding-top: calc(var(--arena-foe-h) * 0.52 + 8px);
+    padding-bottom: calc(var(--arena-hand-h) * 0.64);
+    overflow: hidden;
+  }
+
+  .arena-foe-hand {
+    top: calc(var(--arena-foe-h) * -0.48);
+    width: min(60%, 520px);
+  }
+
+  .arena-card__stats {
+    font-size: 24px;
+  }
+
+  .arena-player__name {
+    font-size: 1.5rem;
+  }
+
+  .arena-chip {
+    min-height: 34px;
+    font-size: 14px;
+  }
+
+  .arena-chip .arena-icon {
+    font-size: 16px;
+  }
+
+  .arena-hand__fan .arena-card__stats {
+    top: 15%;
+    font-size: 20px;
   }
 }

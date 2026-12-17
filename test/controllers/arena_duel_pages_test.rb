@@ -33,6 +33,16 @@ class ArenaDuelPagesTest < ActionDispatch::IntegrationTest
     assert_no_draw_order(response.body, duel)
   end
 
+  test "the app that can give a duel the whole screen is asked to, and an app that cannot keeps its bars" do
+    duel = started
+    sign_in(@lea)
+
+    [ [ "bridge-components: [top-bar arena]", 1 ], [ "bridge-components: [top-bar]", 0 ] ].each do |components, asked|
+      get duel_path(token: duel.token, locale: :en), headers: { "User-Agent" => "Gameble Android; Hotwire Native Android; #{components}" }
+      assert_select ".arena-page--immersive [data-controller='bridge--arena']", asked
+    end
+  end
+
   test "a season duel shows both rows of five slots, the hand, the other hand face down and the turn's energy" do
     duel = started
 
@@ -44,8 +54,9 @@ class ArenaDuelPagesTest < ActionDispatch::IntegrationTest
     assert_select ".arena-row--mine .arena-slot[data-open=true]", 1
     assert_select ".arena-hand__card", 4
     assert_select ".arena-foe-hand .arena-back", 4
-    assert_select "template[data-duel-arena-target=detail]", 4
-    assert_select ".arena-side__end", text: "End turn"
+    assert_select ".arena-hand__fan ~ template[data-duel-arena-target=detail]", 4
+    assert_select ".arena-side--mine .arena-chip", 6
+    assert_select ".arena-dock__end", text: "End turn"
     assert_html_fixture("arena_board", "#duel-board")
   end
 
@@ -58,9 +69,9 @@ class ArenaDuelPagesTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "turbo-stream[action=replace][target=duel-board]"
-    assert_select ".arena-hand__committed", 1
+    assert_select ".arena-slot--committed .arena-card", 1
     assert_select ".arena-hand__card", 3
-    assert_select ".arena-side__end", 0
+    assert_select ".arena-dock__end", 0
   end
 
   test "a card refused by the rules sends the player back to the board with the reason" do
@@ -84,6 +95,6 @@ class ArenaDuelPagesTest < ActionDispatch::IntegrationTest
 
     assert_select ".arena-result h2", text: I18n.t("duels.arena.result.#{{ "challenger" => "won", "opponent" => "lost", "draw" => "draw" }.fetch(duel.result)}", locale: :en)
     assert_select ".arena-result form[action=?]", duel_practice_path(locale: :en)
-    assert_select ".arena-side__end", 0
+    assert_select ".arena-dock__end", 0
   end
 end

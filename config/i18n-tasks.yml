@@ -149,6 +149,7 @@ ignore_unused:
   - "duels.arena.powers.*"
   - "duels.arena.rarities.*"
   - "duels.arena.result.*"
+  - "duels.arena.rows.*"
   - "duels.arena.tokens.*"
   - "duels.board.capsule.*"
   - "duels.board.outcome.*"

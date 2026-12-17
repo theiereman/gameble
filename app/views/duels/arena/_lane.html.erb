@@ -1,0 +1,16 @@
+<%# locals: (board:, side:) %>
+<% state = side == :mine ? board.mine : board.theirs %>
+<div class="arena-lane arena-lane--<%= side %>">
+  <% if board.turn %>
+    <span class="arena-energy arena-energy--<%= side %>" aria-label="<%= t("duels.arena.energy_label", left: board.energy, total: board.energy) %>">
+      <%= tag.span board.energy, class: "arena-energy__gem", data: { duel_arena_target: (side == :mine ? "energy" : nil) } %>
+      <% if side == :mine %><span class="arena-energy__most"><%= t("duels.arena.energy_most", count: board.energy) %></span><% end %>
+    </span>
+  <% else %>
+    <span></span>
+  <% end %>
+  <div class="arena-row arena-row--<%= side %>" aria-label="<%= t("duels.arena.rows.#{side}") %>">
+    <% state.slots.each do |slot| %><%= render "duels/arena/slot", board:, side:, slot: %><% end %>
+  </div>
+  <%= render "duels/arena/pile", board:, side: %>
+</div>

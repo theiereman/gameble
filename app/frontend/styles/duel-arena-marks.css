@@ -1,0 +1,173 @@
+/* ---- The marks a revealed turn leaves on the board, the details of a card and the result of the duel. ---- */
+
+/* ---- What the last revealed turn did, one slot after the other. ---- */
+
+.arena-mark {
+  position: absolute;
+  top: 40%;
+  left: 50%;
+  z-index: 2;
+  padding: 0 4px;
+  border-radius: 4px;
+  font: 400 clamp(1rem, 4.5dvh, 1.5rem) / 1 var(--font-family-vt323);
+  pointer-events: none;
+  opacity: 0;
+  translate: -50% 0;
+  animation: arena-mark calc(1400ms * var(--motion)) ease-out both;
+}
+
+.arena-mark--hit,
+.arena-mark--fatigue {
+  color: var(--color-danger-text);
+}
+
+.arena-mark--points {
+  color: var(--color-lime);
+}
+
+.arena-mark--out {
+  color: var(--color-text-max);
+}
+
+.arena-mark--revive,
+.arena-mark--summon {
+  color: var(--color-rarity-legendaire);
+}
+
+.arena-mark--delay-1 {
+  animation-delay: calc(450ms * var(--motion));
+}
+
+.arena-mark--delay-2 {
+  animation-delay: calc(900ms * var(--motion));
+}
+
+.arena-mark--delay-3 {
+  animation-delay: calc(1350ms * var(--motion));
+}
+
+.arena-mark--delay-4 {
+  animation-delay: calc(1800ms * var(--motion));
+}
+
+.arena-mark--delay-5 {
+  animation-delay: calc(2250ms * var(--motion));
+}
+
+.arena-mark--delay-6 {
+  animation-delay: calc(2700ms * var(--motion));
+}
+
+@keyframes arena-mark {
+  0% {
+    opacity: 0;
+    transform: translateY(30%) scale(0.7);
+  }
+
+  20% {
+    opacity: 1;
+    transform: none;
+  }
+
+  80% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateY(-80%);
+  }
+}
+
+/* ---- Details of one card, and the result. ---- */
+
+.arena-dialog {
+  max-width: min(92vw, 560px);
+  padding: var(--space-3);
+  border: 1px solid var(--color-line);
+  border-radius: 10px;
+  background: var(--color-panel);
+  color: var(--color-text);
+}
+
+.arena-dialog::backdrop {
+  background: rgba(5, 8, 12, 0.7);
+}
+
+.arena-detail {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.arena-detail > .arena-card {
+  height: 154px;
+}
+
+.arena-detail__title {
+  margin: 0;
+  color: var(--color-text-max);
+  font: var(--font-label);
+}
+
+.arena-detail__text p {
+  margin: var(--space-1) 0 0;
+  font: var(--font-body-small);
+}
+
+.arena-detail__meta {
+  color: var(--color-muted);
+}
+
+.arena-result {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 4;
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  min-width: min(80%, 360px);
+  padding: var(--space-4);
+  border: 2px solid var(--color-line);
+  border-radius: 12px;
+  background: var(--color-panel-raised);
+  box-shadow: 0 0 40px rgba(0, 0, 0, 0.6);
+  text-align: center;
+  transform: translate(-50%, -50%);
+  animation: arena-result calc(500ms * var(--motion)) ease-out calc(2600ms * var(--motion)) both;
+}
+
+.arena-result--won {
+  border-color: var(--color-rarity-legendaire);
+}
+
+.arena-result--lost {
+  border-color: var(--color-danger-text);
+}
+
+.arena-result__title {
+  margin: 0;
+  color: var(--color-text-max);
+  font: 400 2.5rem / 1 var(--font-family-vt323);
+}
+
+.arena-result__text {
+  margin: 0;
+}
+
+.arena-result__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+@keyframes arena-result {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -40%);
+  }
+}

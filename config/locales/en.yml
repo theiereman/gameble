@@ -2274,6 +2274,14 @@ en:
         loss: Loss
         win: Win
     arena:
+      you: You
+      energy_most: "max %{count}"
+      rating_label: "Season rating %{rating}"
+      menu:
+        open: Menu
+        title: Season duel
+        leave: Back to duels
+        ranking: Season ranking
       announce:
         placed: "%{title} goes to slot %{slot}."
         removed: "%{title} goes back to your hand."
@@ -2289,6 +2297,7 @@ en:
       end_turn: End turn
       energy_label: "%{left} energy left out of %{total}"
       families:
+        chip: "%{family}: %{count} of %{goal}, see the synergy"
         arcade:
           name: Arcade
           synergy: Your Arcade cards also hurt the cards next to their target, never the edges.
@@ -2340,9 +2349,6 @@ en:
         label:
           mine: Your deck
           theirs: Your opponent's deck
-      points:
-        one: "%{count} point"
-        other: "%{count} points"
       powers:
         ace:
           name: Ace

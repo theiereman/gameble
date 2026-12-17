@@ -10,14 +10,21 @@ module ArenaHelper
     arcade: '<rect x="3" y="9" width="18" height="10" rx="3"/><path d="M8 12v4M6 14h4"/><circle cx="16" cy="13" r="1"/><circle cx="18" cy="15" r="1"/><path d="M12 9V4"/>'
   }.freeze
 
-  STAT_PATHS = {
-    attack: '<path d="M4 20 15 9M13 4h7v7M9 15l-3-3M6 18l-2 2"/>',
-    defence: '<path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/>'
-  }.freeze
+  LOCK_PATH = '<rect x="5" y="11" width="14" height="10"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'
+
+  ARROW_PATHS = { up_right: "M7 17 17 7M9 7h8v8", up_left: "M17 17 7 7M15 7H7v8", down_right: "M7 7l10 10M17 9v8H9", down_left: "M17 7 7 17M7 9v8h8" }.freeze
 
   def arena_family_icon(family, **attrs) = arena_svg(FAMILY_PATHS.fetch(family.to_sym), class: [ "arena-icon", "arena-icon--#{family}", attrs[:class] ])
 
-  def arena_stat_icon(stat) = arena_svg(STAT_PATHS.fetch(stat), class: [ "arena-icon", "arena-icon--#{stat}" ])
+  def arena_lock_icon = arena_svg(LOCK_PATH, class: "arena-icon arena-icon--lock")
+
+  def arena_edge_arrow(side, edge)
+    vertical = side == :mine ? "up" : "down"
+    horizontal = edge == :left ? "right" : "left"
+    arena_svg(%(<path d="#{ARROW_PATHS.fetch(:"#{vertical}_#{horizontal}")}"/>), class: "arena-slot__arrow arena-slot__arrow--#{edge}")
+  end
+
+  def native_arena? = hotwire_native_app? && app_bridge_components.include?("arena")
 
   def arena_card_title(face) = face.token ? t("duels.arena.tokens.#{face.token}") : face.title
 

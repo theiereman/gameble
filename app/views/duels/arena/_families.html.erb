@@ -1,20 +1,28 @@
 <%# locals: (board:, side:) %>
 <% state = side == :mine ? board.mine : board.theirs %>
-<%= tag.div class: "arena-families arena-families--#{side}", aria: { label: t("duels.arena.families.label.#{side}") } do %>
-  <% state.families.select { it.count.positive? }.each do |family| %>
-    <details class="arena-family arena-family--<%= family.family %><%= " arena-family--active" if family.tier.positive? %>">
-      <summary class="arena-family__summary" aria-label="<%= t("duels.arena.families.count", family: arena_family_name(family.family), count: family.count) %>">
-        <%= arena_family_icon(family.family) %><span class="arena-family__count"><%= family.count %></span>
-      </summary>
-      <div class="arena-family__tip">
-        <b><%= arena_family_name(family.family) %></b>
-        <p><%= t("duels.arena.families.#{family.family}.synergy") %></p>
-        <ul class="arena-family__tiers">
-          <% family.tiers.zip(family.values).each_with_index do |(cards, value), index| %>
-            <li class="<%= "arena-family__tier--on" if index < family.tier %>"><%= t("duels.arena.families.#{family.family}.tier", cards:, value:) %></li>
-          <% end %>
-        </ul>
-      </div>
-    </details>
+<ul class="arena-families" aria-label="<%= t("duels.arena.families.label.#{side}") %>">
+  <% state.families.each do |family| %>
+    <% goal = family.tiers.find { it > family.count } || family.tiers.last %>
+    <% key = "family-#{side}-#{family.family}" %>
+    <li>
+      <%= tag.button type: "button", class: class_names("arena-chip", "arena-family--#{family.family}", "arena-chip--on": family.tier.positive?,
+        "arena-chip--full": family.tier == family.tiers.size), data: { action: "duel-arena#showDetail", detail_key: key },
+        aria: { label: t("duels.arena.families.chip", family: arena_family_name(family.family), count: family.count, goal:) } do %>
+        <%= arena_family_icon(family.family) %>
+        <span class="arena-chip__name"><%= arena_family_name(family.family) %></span>
+        <span class="arena-chip__count"><%= family.count %><small>/<%= goal %></small></span>
+      <% end %>
+      <template data-duel-arena-target="detail" data-key="<%= key %>">
+        <div class="arena-synergy arena-family--<%= family.family %>">
+          <h2 class="arena-synergy__title"><%= arena_family_icon(family.family) %><%= arena_family_name(family.family) %></h2>
+          <p class="arena-synergy__text"><%= t("duels.arena.families.#{family.family}.synergy") %></p>
+          <ol class="arena-synergy__tiers">
+            <% family.tiers.zip(family.values).each_with_index do |(cards, value), index| %>
+              <li class="<%= "arena-synergy__tier--on" if index < family.tier %>"><b><%= cards %></b><span><%= t("duels.arena.families.#{family.family}.tier", cards:, value:) %></span></li>
+            <% end %>
+          </ol>
+        </div>
+      </template>
+    </li>
   <% end %>
-<% end %>
+</ul>

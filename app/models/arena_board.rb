@@ -26,6 +26,11 @@ class ArenaBoard
 
   def players = @players ||= { mine: dressed(me), theirs: dressed(opponent_player) }
 
+  def rating(side)
+    player = players.fetch(side).player
+    Game::SeasonRanking.of(player).rating if player
+  end
+
   def lead_percent = (lead.clamp(-goal, goal) * 50.0 / goal).round(1)
 
   def signed(amount)
@@ -35,6 +40,8 @@ class ArenaBoard
   end
 
   def spent = committed.sum { it.face.cost }
+
+  def committed_at(slot) = committed.find { it.slot == slot }
 
   def hand_left = mine.hand.reject { |face| committed.any? { it.face.index == face.index } }
 

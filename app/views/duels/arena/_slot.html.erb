@@ -1,20 +1,22 @@
 <%# locals: (board:, side:, slot:) %>
 <% events = board.events_at(side, slot.number) %>
 <% key = "#{side}-slot-#{slot.number}" %>
-<%= tag.div class: class_names("arena-slot", "arena-slot--edge": slot.edge, "arena-slot--closed": !slot.open, "arena-slot--filled": slot.face,
-  "arena-slot--edge-left": slot.edge && slot.number.zero?, "arena-slot--edge-right": slot.edge && slot.number.positive?),
+<% committed = board.committed_at(slot.number) if side == :mine && slot.face.nil? %>
+<%= tag.div class: class_names("arena-slot", "arena-slot--edge": slot.edge, "arena-slot--closed": !slot.open, "arena-slot--filled": slot.face, "arena-slot--committed": committed),
   data: { slot: slot.number, side:, duel_arena_target: (side == :mine ? "slot" : nil), action: (side == :mine ? "click->duel-arena#placeOnSlot dragover->duel-arena#allowDrop drop->duel-arena#drop" : nil),
     open: (slot.open && slot.face.nil?) } do %>
   <% if !slot.open %>
-    <span class="arena-slot__lock"><%= t("duels.arena.opens_on", turn: slot.opens_on) %></span>
+    <span class="arena-slot__lock" role="img" aria-label="<%= t("duels.arena.opens_on", turn: slot.opens_on) %>"><%= arena_lock_icon %><%= slot.opens_on %></span>
   <% elsif slot.face %>
     <%= tag.button type: "button", class: "arena-slot__card", data: { action: "duel-arena#showDetail:stop", detail_key: key },
       aria: { label: arena_card_label(slot.face, attack: slot.attack, defence: slot.defence) } do %>
       <%= render "duels/arena/card", face: slot.face, attack: slot.attack, defence: slot.defence, full: slot.full, place: :slot %>
     <% end %>
     <%= render "duels/arena/detail", face: slot.face, key:, attack: slot.attack, defence: slot.defence, full: slot.full %>
+  <% elsif committed %>
+    <span class="arena-slot__card"><%= render "duels/arena/card", face: committed.face, place: :slot %></span>
   <% end %>
-  <% if slot.edge %><span class="arena-slot__arrow" aria-hidden="true">➚</span><% end %>
+  <% if slot.edge %><%= arena_edge_arrow(side, slot.number.zero? ? :left : :right) %><% end %>
   <% events.each_with_index do |event, order| %>
     <% next if event.kind == :hit && event.amount.to_i.zero? %>
     <%= tag.span class: "arena-mark arena-mark--#{event.kind} arena-mark--delay-#{[ slot.number + order, 6 ].min}", aria: { hidden: true } do %>

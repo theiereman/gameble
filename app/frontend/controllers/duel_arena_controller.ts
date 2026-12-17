@@ -163,9 +163,7 @@ export default class extends Controller<HTMLElement> {
       slot.classList.toggle("arena-slot--aimed", !!this.selected && slot.dataset.open === "true" && !taken)
     }
     if (this.hasFanTarget)
-      this.fanTarget.dataset.count = String(
-        this.fanTarget.querySelectorAll(".arena-hand__card, .arena-hand__committed").length,
-      )
+      this.fanTarget.dataset.count = String(this.fanTarget.querySelectorAll(".arena-hand__card").length)
   }
 
   private openSlots(): Set<number> {
