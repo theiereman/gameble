@@ -1,9 +1,6 @@
 <%# locals: (switches:, can_switch:, switched: nil) %>
 <section class="stack chart-switches" id="chart-switches" aria-labelledby="chart-switches-heading">
-  <div>
-    <h2 id="chart-switches-heading"><%= t("back_office.chart_switches.heading") %></h2>
-    <p class="chart-switches__intro"><%= t("back_office.chart_switches.intro") %></p>
-  </div>
+  <h2 id="chart-switches-heading"><%= t("back_office.chart_switches.heading") %></h2>
   <% unless can_switch %>
     <p class="chart-switches__reason" id="chart-switches-reason"><%= t("back_office.chart_switches.read_only") %></p>
   <% end %>

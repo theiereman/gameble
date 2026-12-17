@@ -29,8 +29,8 @@
       <% end %>
     </section>
 
-    <%= render "preview", panel: @season.panel, heading: t(".published_heading", number: @season.number), intro: t(".published_intro") %>
+    <%= render "preview", panel: @season.panel, heading: t(".published_heading", number: @season.number) %>
   <% else %>
-    <%= render "preview", panel: @season.panel, heading: t("back_office.seasons.preview.heading", number: @season.number), intro: t("back_office.seasons.preview.intro") %>
+    <%= render "preview", panel: @season.panel, heading: t("back_office.seasons.preview.heading", number: @season.number) %>
   <% end %>
 </div>

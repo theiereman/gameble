@@ -22,7 +22,6 @@
         <%= render "language", locale:, texts: @texts %>
       <% end %>
     </div>
-    <p class="ban-form__hint"><%= t(".format_hint", length: Accounts::ReleaseNoteContent::BODY_LENGTH) %></p>
 
     <section class="stack release-note-editor__preview" aria-labelledby="release-note-preview-heading">
       <h2 id="release-note-preview-heading"><%= t(".preview_heading") %></h2>
@@ -58,6 +57,5 @@
               href: state_back_office_release_note_path(token: @release_note.token), params: { state: }) do %><%= t(".to_#{state}") %><% end %>
       <% end %>
     </p>
-    <p class="ban-form__hint"><%= t(".ready_hint") %></p>
   </section>
 </div>

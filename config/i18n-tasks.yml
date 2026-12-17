@@ -22,7 +22,7 @@ search:
 ignore_unused:
   # The booster canisters' label, looked up by the kind of a capsule.
   - "booster.canister_kind.*"
-  - "back_office.duels.show.intro.*"
+  - "back_office.duels.show.column_tips.*"
   - "back_office.duels.show.styles.bands.*"
   - "back_office.duels.show.styles.captions.*"
   - "daily_pixels.show.odds.*"
@@ -40,7 +40,6 @@ ignore_unused:
   - "back_office.markets.settings.violations.*"
   - "back_office.markets.navigation.*"
   - "back_office.market_health.indicators.*"
-  - "back_office.market_health.lines.*"
   - "back_office.market_health.show.snapshot.facts.*"
   - "market.my_orders.status.*"
   - "slot_purchases.ordinals.*"

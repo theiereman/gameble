@@ -79,7 +79,7 @@ module BackOffice
       assert_select "#health-chart-days-of-income .chart__summary", /0\.8 d/
     end
 
-    test "staff read each indicator with its three lines, the reconciliation, the snapshot and the oldest due listing" do
+    test "staff read each indicator with its explanation in a tip, the reconciliation, the snapshot and the oldest due listing" do
       week_of_snapshots
       listing!(seller: accounts_players(:player), card_season: catalog_card_seasons(:common_card_one), ends_at: 15.minutes.ago)
       fund!(accounts_players(:player), 1_000)
@@ -94,7 +94,7 @@ module BackOffice
       assert_select "[data-health-indicator=destroyed_share][data-health-state=read]" do
         assert_select ".market-health__value", "56%"
         assert_select ".market-health__threshold", /Alert below 40%/
-        assert_select ".market-health__line", 3
+        assert_select ".help-button[data-tip^='Over the last 30 days']"
       end
       assert_select "[data-health-indicator=picoins_per_player] .market-health__value", "12.3k"
       assert_select "[data-health-indicator=top_share] .market-health__value", "25%"

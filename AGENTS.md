@@ -61,4 +61,4 @@ A free web trading card game where every card is a Steam game. Rails 8 with doma
 
 ## Design system
 
-Build and restyle every screen from `docs/design-system.md`: page widths, the top bar, where headings go, and the shared components (panel, tile, tabs, sort, dock). Read it before touching a view or a stylesheet; where a screen disagrees with it, change the screen, not the rule.
+Build and restyle every screen and every mockup from `docs/design-system.md`: page widths, the top bar, where headings go, the shared components (panel, tile, tabs, sort, dock), and its Copy section, which allows no subtitle, lead or hint by default. Read it before touching a view or a stylesheet; where a screen disagrees with it, change the screen, not the rule.

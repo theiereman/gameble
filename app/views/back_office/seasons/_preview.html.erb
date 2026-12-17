@@ -1,10 +1,6 @@
 <section class="stack" aria-labelledby="score-panel" data-preview>
   <h2 id="score-panel"><%= heading %></h2>
 
-  <%= render PanelComponent.new(tag: :p) do %>
-    <%= intro %>
-  <% end %>
-
   <% if panel.empty_season? %>
     <%= render PanelComponent.new(tag: :p) do %>
       <span data-preview-verdict="empty_season"><%= Catalog::PublishSeason.failure_message(:empty_season) %></span>

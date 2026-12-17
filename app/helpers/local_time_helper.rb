@@ -1,5 +1,6 @@
 module LocalTimeHelper
-  STYLES = %i[datetime date_time_year time weekday_time].freeze
+  STYLES = %i[datetime date_time_year date_year time weekday_time].freeze
+  UTC_FORMATS = { time: "%H:%M UTC", date_year: "%Y-%m-%d" }.freeze
   TIME_ZONE_COOKIE = "time_zone"
 
   def local_time_tag(time, style = :datetime, suffix: nil, **attributes)
@@ -12,7 +13,7 @@ module LocalTimeHelper
 
   def local_time_text(time, style = :datetime)
     zone = reader_time_zone
-    return time.utc.strftime(style == :time ? "%H:%M UTC" : "%Y-%m-%d %H:%M UTC") unless zone
+    return time.utc.strftime(UTC_FORMATS.fetch(style, "%Y-%m-%d %H:%M UTC")) unless zone
 
     I18n.l(time.in_time_zone(zone), format: :"local_#{style}")
   end

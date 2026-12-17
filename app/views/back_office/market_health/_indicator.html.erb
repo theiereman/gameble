@@ -4,7 +4,7 @@
       data: { health_indicator: key, health_state: (value.nil? ? "no-data" : "read"), controller: ("alert-ignore" if alert),
               alert_ignore_key_value: (key if alert), alert_ignore_value_value: (alert.value if alert),
               alert_ignore_alerting_class: ("market-health__tile--alert" if alert) } do %>
-  <h3 class="market-health__title" id="health-<%= key.to_s.dasherize %>-title"><%= t("back_office.market_health.indicators.#{key}.title") %></h3>
+  <%= render "back_office/market_health/title", key: %>
 
   <% if value.nil? %>
     <p class="market-health__no-data"><%= t("back_office.market_health.not_enough_data") %></p>
@@ -20,6 +20,5 @@
     <% if alert %>
       <%= render "back_office/market_health/alert", key:, alert:, can_prepare: %>
     <% end %>
-    <%= render "back_office/market_health/lines", key: %>
   <% end %>
 <% end %>

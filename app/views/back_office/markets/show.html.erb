@@ -5,10 +5,6 @@
 
   <%= render "back_office/markets/navigation", current: :settings %>
 
-  <%= render PanelComponent.new(tag: :p) do %>
-    <%= t(".intro") %>
-  <% end %>
-
   <section class="stack" aria-labelledby="market-state-heading">
     <h2 id="market-state-heading"><%= t(".state_heading") %></h2>
     <p class="market-state" data-market-state="<%= @state.open? ? "open" : "closed" %>">

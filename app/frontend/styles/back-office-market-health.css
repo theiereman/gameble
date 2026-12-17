@@ -81,22 +81,6 @@
   color: var(--color-muted);
 }
 
-.market-health__lines {
-  display: grid;
-  gap: var(--space-3);
-  margin: 0;
-}
-
-.market-health__line dt {
-  color: var(--color-muted);
-  font: var(--font-label);
-  letter-spacing: var(--tracking-label);
-}
-
-.market-health__line dd {
-  margin: 0;
-}
-
 .market-health__income {
   border-collapse: collapse;
 }

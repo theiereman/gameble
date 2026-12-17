@@ -7,7 +7,7 @@
     <thead>
       <tr>
         <% [ :finished, :draws, :mean_score, :mean_gap, :empty_turns, :absence_losses, last_column ].each do |column| %>
-          <th scope="col"><%= t("back_office.duels.show.columns.#{column}") %></th>
+          <th scope="col"><%= render "back_office/duels/column_heading", scope:, column: %></th>
         <% end %>
       </tr>
     </thead>

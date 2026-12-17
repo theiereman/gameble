@@ -1,6 +1,7 @@
 <%# locals: (player:, name:, back: {}) %>
 <% refusal = Accounts::BanPlayer.refusal(staff: current_player, player:) %>
-<% if refusal %>
+<% if refusal == :cannot_ban_self %>
+<% elsif refusal %>
   <span data-ban-refusal="<%= refusal %>"><%= Accounts::BanPlayer.failure_message(refusal) %></span>
 <% else %>
   <%= form_with url: back_office_bans_path, method: :post, class: "ban-form",
@@ -10,11 +11,9 @@
       <%= hidden_field_tag key, value, id: nil %>
     <% end %>
     <% field_id = "ban-reason-#{player.token}" %>
-    <% hint_id = "ban-reason-hint-#{player.token}" %>
     <label class="visually-hidden" for="<%= field_id %>"><%= t("back_office.bans.actions.reason_label", name:) %></label>
     <%= text_field_tag :reason, nil, id: field_id, class: "ban-form__field", required: true, maxlength: Accounts::BanReason::LENGTH,
-          autocomplete: "off", placeholder: t("back_office.bans.actions.reason_placeholder"), aria: { describedby: hint_id } %>
+          autocomplete: "off", placeholder: t("back_office.bans.actions.reason_placeholder") %>
     <%= render ButtonComponent.new(variant: :danger, size: :small, type: :submit) do %><%= t("back_office.bans.actions.ban") %><% end %>
-    <p id="<%= hint_id %>" class="ban-form__hint"><%= t("back_office.bans.actions.reason_hint") %></p>
   <% end %>
 <% end %>

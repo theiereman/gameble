@@ -53,7 +53,7 @@ module BackOffice
       assert_select "#{row(@administrator)} form", false
       assert_select "#{row(@administrator)} [data-ban-refusal=outranked]", I18n.t("errors.accounts.outranked", locale: :fr)
       assert_select "#{row(@moderator)} form", false
-      assert_select "#{row(@moderator)} [data-ban-refusal=cannot_ban_self]"
+      assert_select "#{row(@moderator)} form.ban-form, #{row(@moderator)} [data-ban-refusal]", false
       [ @target, @banned, @moderator, @administrator ].each do |player|
         assert_not_includes response.body, player.id.to_s
         assert_not_includes response.body, player.steam_id

@@ -1,11 +1,10 @@
 <% content_for :back_button, true %>
 
 <div class="stack">
-  <h1><%= t(".heading") %></h1>
-
-  <%= render PanelComponent.new(tag: :p) do %>
-    <%= t(".intro") %>
-  <% end %>
+  <div class="with-help">
+    <h1><%= t(".heading") %></h1>
+    <%= render "back_office/help", id: "reports-rank-help", text: t("back_office.rank_tip"), label: t(".heading") %>
+  </div>
 
   <% if @rows.empty? %>
     <%= render PanelComponent.new(tag: :p) do %>
@@ -39,7 +38,8 @@
             <td><%= render "back_office/import_runs/time", time: row.latest_at %></td>
             <td><%= render "back_office/bans/ban_action", player: row.player, name: %></td>
             <td>
-              <% if dismiss_refusal %>
+              <% if dismiss_refusal == :cannot_dismiss_self %>
+              <% elsif dismiss_refusal %>
                 <span data-dismiss-refusal="<%= dismiss_refusal %>"><%= Accounts::DismissReports.failure_message(dismiss_refusal) %></span>
               <% else %>
                 <%= render ButtonComponent.new(variant: :secondary, size: :small, href: back_office_dismiss_reports_path(token: row.player.token),
@@ -56,10 +56,8 @@
     <% end %>
   <% end %>
 
-  <p>
+  <div class="action-row">
     <%= render ButtonComponent.new(variant: :secondary, href: back_office_bans_path) do %><%= t(".banned_players") %><% end %>
-  </p>
-  <p>
     <%= render ButtonComponent.new(variant: :secondary, href: back_office_history_path) do %><%= t(".history") %><% end %>
-  </p>
+  </div>
 </div>

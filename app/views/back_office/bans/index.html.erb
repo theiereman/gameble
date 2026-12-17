@@ -1,11 +1,10 @@
 <% content_for :back_button, true %>
 
 <div class="stack">
-  <h1><%= t(".heading") %></h1>
-
-  <%= render PanelComponent.new(tag: :p) do %>
-    <%= t(".intro") %>
-  <% end %>
+  <div class="with-help">
+    <h1><%= t(".heading") %></h1>
+    <%= render "back_office/help", id: "bans-rank-help", text: t("back_office.rank_tip"), label: t(".heading") %>
+  </div>
 
   <% if @players.empty? %>
     <%= render PanelComponent.new(tag: :p) do %>
@@ -38,10 +37,8 @@
     <% end %>
   <% end %>
 
-  <p>
+  <div class="action-row">
     <%= render ButtonComponent.new(variant: :secondary, href: back_office_reports_path) do %><%= t(".reports") %><% end %>
-  </p>
-  <p>
     <%= render ButtonComponent.new(variant: :secondary, href: back_office_history_path) do %><%= t(".history") %><% end %>
-  </p>
+  </div>
 </div>

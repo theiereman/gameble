@@ -335,11 +335,12 @@ en:
       no_sale: no sale
       priced: average price %{amount}
   back_office:
+    rank_tip: An officer acts only on a lower rank than their own.
+    help_button: "About %{label}"
     chart_switches:
       cancel: CANCEL
       confirm: "Publish %{chart} for every player?"
       heading: PUBLIC CHARTS
-      intro: One switch per chart; nothing opens by itself.
       names:
         edition_sales: An edition's sales
         rarity_prices: Prices in days of capsules and index
@@ -357,7 +358,6 @@ en:
         condensing: "Claude is reading the commits…"
         translate: "Translate into English"
         translating: "Claude is translating…"
-        hint: "CONDENSE reads the version's commits and suggests a shorter note, to check commit by commit before you use it. TRANSLATE fills the English from the French. Nothing is saved until you save."
         no_key: "Claude's help is off: the Claude API key (ANTHROPIC_API_KEY) is not set."
         translated: "The English is filled from the French. Read it over, then save."
         condensed:
@@ -377,7 +377,6 @@ en:
         proposal: "Suggested note"
         sources: "The version's commits"
         apply: "Use this suggestion"
-        apply_hint: "Replaces the French title and text. Then translate into English and save."
         too_long: "The suggestion is over %{length} characters: shorten it once you use it."
         statuses:
           kept:
@@ -386,7 +385,7 @@ en:
           dropped: "Dropped: %{reason}"
           forgotten: "Forgotten by Claude: check it"
       create:
-        preparing: "The commits of %{version} are being fetched from GitHub, and Claude condenses and translates them when it can: the note shows here as a draft to check within a minute. If GitHub gives no commits, the draft starts blank."
+        preparing: "The draft of %{version} shows here within a minute."
         skipped: "%{version} needs no note: the reminder is gone."
       edit:
         body: Text
@@ -403,7 +402,6 @@ en:
           fr: Français
         preview_heading: "Preview"
         preview_language: "Language of the preview"
-        ready_hint: "Production shows the newest ready note whose version it runs or follows; a rollback takes it away by itself."
         save: "Save the note"
         state_heading: "Its state"
         title: Title
@@ -416,11 +414,10 @@ en:
         edit: Edit
         empty: "No note yet."
         heading: "The release notes"
-        intro: "A note per production release, shown once to every player on the hub, in their language, once production runs it. Production runs %{running}."
+        intro: "Production runs %{running}."
         list_heading: "Every note, newest release first"
         new_heading: "A new note"
         no_release: "no release"
-        prefill_hint: "The note starts from the release's commits on GitHub: its new features and fixes, to rewrite for players."
         reads:
           one: "seen by %{count} player"
           other: "seen by %{count} players"
@@ -452,10 +449,15 @@ en:
           players: "Players"
         empty: "Nobody has played the Daily Pixel yet."
         heading: "The Daily Pixel"
-        intro: "The latest %{count} days, counts only. A player who has not finished is counted as a player and as still playing."
+        intro: A player who has not finished counts as still playing.
     duels:
       no_value: "—"
       show:
+        column_tips:
+          mean_score: Over the duels ended on points.
+          mean_gap: Over the duels ended on points.
+          empty_turns: A seat that placed nothing and confirmed nothing on a revealed turn.
+          long_shots: A shot under 30 % to land.
         columns:
           absence_losses: "Lost by absence"
           bot_wins: "Won by the player"
@@ -472,10 +474,6 @@ en:
           shots_per_duel: "Shots per duel"
           staked: "Staked"
         heading: "How duels play"
-        intro:
-          arena: "The finished season duels of one rules version. The mean score and the mean gap are of the duels ended on points; an empty turn is a seat that placed nothing and confirmed nothing on a revealed turn."
-          lanes: "The finished duels of one rules version. The mean score and the mean gap are of the duels ended on points; an empty turn is a seat that placed nothing and confirmed nothing on a revealed turn."
-          shooting: "The finished duels of one rules version. Every share is of the duels finished; a long shot is one under 30 % to land."
         live:
           caption: "Duels against players, live or deferred"
           empty: "No duel against a player has finished under these rules."
@@ -490,6 +488,7 @@ en:
           empty: "No practice duel has finished under these rules."
           heading: "Practice duels"
         styles:
+          tip: "Each row's win rate against each other style, over the duels against players ended on points. A draw is not a win; a duel between two decks of one style is left out."
           bands:
             balanced: "Balanced"
             leaning_strikers: "Leaning strikers"
@@ -502,7 +501,6 @@ en:
           duels: "Duels"
           empty: "No duel against a player has ended on points under these rules."
           heading: "Deck styles"
-          intro: "Each row’s win rate against each other style, with the number of duels behind it, over the duels against players ended on points. A draw is not a win, and a duel between two decks of one style is left out."
           overall: "Against others"
           size:
             one: "%{count} card"
@@ -517,7 +515,6 @@ en:
           zero: "no feedback"
         empty: "Nothing yet."
         heading: "Testing"
-        intro: "What players wrote about the features you asked them to test, newest first."
     announcements:
       create:
         created: "The announcement is saved."
@@ -532,7 +529,7 @@ en:
           zero: "closed by no player"
         empty: "No announcement yet."
         heading: "The announcements"
-        intro: "A message shown to every player and visitor on a red banner under the top bar, in their language, %{length} characters at most. One announcement at a time; each player closes it for good. A new announcement shows again to everyone."
+        intro: One announcement at a time; each player closes it for good.
         list_heading: "Every announcement, newest first"
         new_heading: "A new announcement"
         publish: "Show on the banner"
@@ -553,9 +550,8 @@ en:
         ban: BAN
         ban_confirm: Ban %{name}? Their open trades will be cancelled and their friendships
           broken, even if the ban is lifted later.
-        reason_hint: The player will read this reason if they try to sign in.
         reason_label: Reason for banning %{name}
-        reason_placeholder: Reason for the ban
+        reason_placeholder: Reason
         unban: LIFT THE BAN
         unban_confirm: Lift the ban on %{name}?
       create:
@@ -568,9 +564,6 @@ en:
         empty: No player is banned.
         heading: The banned players
         history: The history
-        intro: The banned players, the latest first. LIFT THE BAN gives them back
-          their sign-in and their profile; the friendships and trades they lost do
-          not come back. An officer acts only on a lower rank than their own.
         player: Player
         reports: The reports
         unban: LIFT THE BAN
@@ -578,10 +571,7 @@ en:
       index:
         booster_label: "%{rarity}, %{size}, capsule"
         heading: The card press
-        intro: Every rarity's face at the four sizes, then each rarity at size M with
-          the capsule's effects. Hover a card to tilt it. The art is a sample from
-          the Brotherhood's own chest; the uncommon's art is missing on purpose, to
-          show a card without it.
+        intro: The uncommon's art is missing on purpose.
         label: "%{rarity}, %{size}"
         samples:
           common: Tin Soldier
@@ -597,9 +587,9 @@ en:
           xl: size XL
     code_contributions:
       actions:
-        grant: GRANT CODE CONTRIBUTION
+        grant: "+ CONTRIBUTION"
         grant_confirm: Grant the code contribution achievement to %{name}?
-        revoke: REVOKE CODE CONTRIBUTION
+        revoke: "− CONTRIBUTION"
         revoke_confirm: Take the code contribution achievement away from %{name}?
       create:
         granted: "%{name} earned the code contribution achievement."
@@ -614,16 +604,16 @@ en:
         add: "Add the donor"
         empty: "No donor listed yet."
         heading: "The credits donors"
-        intro: "The names thanked in the credits, one per line, %{length} characters at most. A donor does not need an account: write the name as they want to read it."
+        intro: One name per line, written as the donor wants to read it.
         list_heading: "Every donor, in order of arrival"
         name_label: "Name of the donor"
         remove: "Remove"
         remove_confirm: "Take %{name} off the credits page?"
     supporters:
       actions:
-        grant: MARK AS VIP
+        grant: "+ VIP"
         grant_confirm: Mark %{name} as a VIP? The VIP badge shows next to their name.
-        revoke: REMOVE VIP
+        revoke: "− VIP"
         revoke_confirm: Remove the VIP badge from %{name}?
       create:
         granted: "%{name} now shows the VIP badge."
@@ -673,10 +663,6 @@ en:
           todo: "If it rises past its threshold, raise the stamp of the rarity the richest trade most."
           what: "The share of all PiCoins held by the richest hundredth of the players who hold any."
           why: "A high share means a few players set the prices and the others cannot follow."
-      lines:
-        todo: "What to do"
-        what: "What is happening"
-        why: "Why it matters"
       no_threshold: "No alert threshold is set."
       no_value: "—"
       not_enough_data: "Not enough data yet"
@@ -690,7 +676,6 @@ en:
           prices: "Coefficient %{coefficient}: Common %{common}, Uncommon %{uncommon}, Rare %{rare}."
         heading: "The economy's health"
         indicators_heading: "The four indicators"
-        intro: "Each indicator is computed from the nightly snapshots and explains itself. Nothing on this page changes the market."
         oldest_due:
           age: "The oldest listing due to close is %{age} overdue."
           heading: "Overdue closes and expiries"
@@ -737,7 +722,7 @@ en:
         empty: "No account matches a signal."
         facts: "Facts"
         heading: "Alt-account signals"
-        intro: "Accounts that open capsules, trade, sell, bid or buy from the Archives the way an alt account feeding another would. A signal is a hint, not proof: it changes nothing on the account, and any action goes through the ban on the players page. The signals are replaced every night and no player sees them."
+        intro: "A signal is a hint, not proof: it changes nothing on the account."
         other_account: "Other account"
         refreshed_at: "Refreshed"
         signal: "Signal"
@@ -816,7 +801,6 @@ en:
           soft_close_seconds: "A bid placed in the last seconds of an auction pushes its end to this many seconds after the bid. It gives the other bidders time to answer a last-moment bid. Raising it makes sniping harder but auctions can run longer."
           stamp: "The PiCoins a seller pays, and loses, to list a card of the rarity; they must cover it to list. It counts in the no-loss floor under the minimum price, and an alert can offer to raise it by half. Raising it destroys more PiCoins and deters cheap listings."
           unusual_maximum_multiple: "When a bidder's maximum reaches this multiple of the auction's current price, the bid asks for a confirmation first. It guards against a mistyped amount. Lowering it asks more often."
-        help_button: "About %{label}"
         hints:
           bounds: "From %{min} to %{max}."
           currently: "Currently %{value}."
@@ -884,7 +868,6 @@ en:
           preselected_not_a_duration: "The preselected duration must be one of the three durations."
       show:
         heading: "The market"
-        intro: "Open the market to the players, or reopen it after a suspension. The teaser stays at the market's address until the market itself replaces it."
         state:
           never_opened: "The market has never been opened."
           open: "The market is open. First opened:"
@@ -904,55 +887,38 @@ en:
         tiles:
           reports:
             title: The reports
-            text: The reported players awaiting a decision.
           players:
             title: The players
-            text: Find a player, ban or erase them.
           bans:
             title: The banned players
-            text: The banned players, and lifting a ban.
           history:
             title: The history
-            text: Every ban, lifted ban, dismissal and erasure.
           import_runs:
             title: The Steam import
-            text: Start an import, review and promote the batch.
           seasons:
             title: The seasons
-            text: Publish the catalog's next season.
           themes:
             title: The themes
-            text: Sort the Steam tags into themes.
           cards:
             title: The card press
-            text: Both renderings of a card side by side.
           release_notes:
             title: The release notes
-            text: What every player sees after an update.
           feedbacks:
             title: Testing
-            text: What players say about the features under test.
           daily_pixel:
             title: The Daily Pixel
-            text: Each day's players, finders and failures.
           duels:
             title: The duels
-            text: How duels play, per rules version.
           announcements:
             title: The announcements
-            text: The red banner, in English and French.
           credit_donors:
             title: The credits donors
-            text: The donors thanked on the credits page.
           roadmap:
             title: The roadmap
-            text: The landing's milestones and stories.
           market:
             title: The market
-            text: Open the market and announce it.
           jobs:
             title: The job queue
-            text: The queued, running and failed jobs.
         status:
           reports:
             one: One waiting
@@ -974,10 +940,6 @@ en:
         empty: No moderation action is recorded yet.
         heading: The moderation history
         heading_player: The history of %{name}
-        intro: Every ban, lifted ban, dismissal of reports and erasure, the latest first,
-          with the officer who acted and, for a ban, the reason they gave. Each row is
-          erased one year after its end, as the privacy notice says. Bans made before
-          a reason was asked for have none.
         kinds:
           ban: Ban
           dismissal: Reports dismissed
@@ -1007,12 +969,6 @@ en:
         caption: Import runs, the latest first
         empty: No import has run yet. The ledgers wait for their first page.
         heading: The Steam import
-        intro: Each run copies the list of Steam games into the Brotherhood's ledgers,
-          counts their reviews and sets aside the games with fewer than 500, then
-          copies the store pages of those kept, in French and English, with their
-          tags, before staging them as cards beside the draft season, page by page.
-          The draft is replaced only when you promote a finished run. One run at a
-          time.
         open: Open
         start: Start an import
         started_at: Started
@@ -1053,9 +1009,6 @@ en:
         finished_at: Finished
         heading: An import run
         preview_heading: The season, if these cards were promoted and published
-        preview_intro: What publishing would give once the staged cards replace the
-          draft's. Rarities, themes and sets are read on the staged cards. Nothing
-          is written here.
         promote: PROMOTE
         promote_confirm: Replace the draft season's cards with this run's staged cards?
           The draft is then replaced in one step.
@@ -1068,9 +1021,6 @@ en:
         resume: Resume from where it stopped
         review_gap_caption: The gap between the staged cards and the draft season
         review_heading: Review before promotion
-        review_intro: This run's cards wait beside the draft season. Promote them
-          to replace the draft's cards with these in one step, or discard them to
-          leave the draft as it stands.
         staged_cards: Cards staged
         started_at: Started
         status: Status
@@ -1111,11 +1061,6 @@ en:
         history: The history
         history_column: The player's history
         history_link: History
-        intro: Every player of the Brotherhood, banned ones included, the newest account
-          first. Search for a player by part of their name or by their full Steam
-          id. BAN suspends them without waiting for a report; LIFT THE BAN gives them
-          back their sign-in and their profile. An administrator can ERASE the account
-          of a banned player, which frees their Steam id, so they could register again without the ban. An officer acts only on a lower rank than their own.
         joined_at: Joined
         last_seen_at: Last seen
         never_seen: Never
@@ -1150,12 +1095,6 @@ en:
         empty: No report awaits the officers.
         heading: The reports
         history: The history
-        intro: 'Each row is a reported player, the latest report first. BAN suspends
-          them: they can no longer sign in, their profile disappears for players,
-          their open trades are cancelled and their friendships broken. DISMISS sets
-          their reports aside without touching the player; a report from a player
-          who had not reported them yet brings them back here. An officer acts only
-          on a lower rank than their own.'
         latest_at: Latest report
         player: Player
         total: Total
@@ -1182,21 +1121,14 @@ en:
       show:
         translate: "Translate the empty lines into English"
         translating: "Claude is translating…"
-        translate_hint: "Claude fills the English of every line without one, from the French. Read them over, then save."
         add_milestone: Add a milestone
         heading: The roadmap
-        intro: Every milestone of the landing's roadmap and the stories under it, in
-          one form. Edit, add, move and remove rows, then save everything at once;
-          nothing changes on the site before that. The order of the rows is the order
-          on the landing and on the roadmap page.
+        intro: Nothing changes on the site before you save.
         locales:
           en: English
           fr: French
         milestones_heading: Milestones and stories
         preview_heading: On the home page
-        preview_hint: What the landing's roadmap would show with the rows as they
-          stand below, saved or not. Hidden rows stay out of it, and the landing keeps
-          only its first milestones and stories.
         preview_language: Language of the preview
         save: Save the roadmap
       statuses:
@@ -1222,11 +1154,6 @@ en:
             numbers will never change again.
         empty: No season yet. The first import will open the draft.
         heading: The catalog seasons
-        intro: Imports fill the draft season. Publishing it cuts its cards into the
-          five rarities, numbers them, binds them into theme, franchise, studio and
-          hall of fame sets and the UFOs, and opens it to the draw, all at once. A
-          published season keeps its cards, rarities, numbers and sets for good; only
-          its name can still change.
         name: Name
         number: Season
         publish: Publish season %{number}
@@ -1250,11 +1177,6 @@ en:
           other: "%{formatted} cards"
         cards: Cards
         heading: Season %{number}, if published now
-        intro: What publishing the draft would give today, read from its cards as
-          they stand. Nothing here is written. The prestige formula and the tier shares
-          live in the code; the themes are curated on the themes page. Change either,
-          rescore the latest import if the formula or the themes changed, then read
-          this again.
         max: Highest
         min: Lowest
         no_themes: 'This season was published before themes: its cards have no theme
@@ -1295,10 +1217,6 @@ en:
         no_score_version: none recorded (scored before versions)
         published_at: Published
         published_heading: Season %{number}, as published
-        published_intro: 'What publication stored for this season, read as it stands:
-          each rarity''s cards and lowest score, and the sets. Only the season''s name
-          can be changed here; nothing else is written and nothing is cut again. The
-          themes and the UFOs are the sets stored at publication.'
         rename: Rename the season
         rename_heading: The season's name
         score_version: version %{version}
@@ -1335,11 +1253,7 @@ en:
         games: Games
         heading: The themes
         import_runs: Open the Steam imports
-        intro: The tags the draft season's cards carry among their five most-voted,
-          with the games that carry each. Attach a tag to a theme, make a theme of
-          it (its English name is filled in, type the French), or dismiss it as no
-          theme. Publishing is refused while a tag is unclassified. A change reaches
-          the cards when the latest import is rescored.
+        intro: Publishing is refused while a tag is unclassified.
         name_en_label: English name of the theme made from %{tag}
         name_fr_label: French name of the theme made from %{tag}
         names: Names
@@ -6627,6 +6541,7 @@ en:
   time:
     formats:
       local_date_time_year: "%b %-d, %Y, %H:%M"
+      local_date_year: "%b %-d, %Y"
       local_datetime: "%b %-d, %H:%M"
       local_time: "%H:%M"
       local_weekday_time: "%A %H:%M"
