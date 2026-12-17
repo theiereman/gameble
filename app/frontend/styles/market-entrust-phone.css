@@ -7,7 +7,7 @@
   gap: var(--space-3);
 }
 
-[data-layout="phone"] .entrust-grid__hint,
+[data-layout="phone"] .entrust-grid__keys,
 [data-layout="phone"] .entrust-cell__free,
 [data-layout="phone"] .entrust-cell__stepper {
   display: none;

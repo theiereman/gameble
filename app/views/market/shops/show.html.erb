@@ -10,7 +10,6 @@
   <%= render "shell/balance_chip", placement: :header %>
   <% if @suspended %><%= render "market/suspended_banner" %><% end %>
   <div class="market-shop__intro">
-    <p class="market-shop__line"><%= t(".line") %></p>
     <details class="market-shop__how">
       <summary class="market-shop__how-heading"><%= pixel_icon("arrow-small-right", class: "market-shop__how-chevron") %><%= t(".how.heading") %></summary>
       <ul class="market-shop__how-list">

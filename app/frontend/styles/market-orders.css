@@ -166,18 +166,6 @@
   letter-spacing: var(--tracking-kicker);
 }
 
-.order-result__body {
-  margin: 0;
-  color: var(--color-text-bright);
-  font: var(--font-body);
-}
-
-.order-result__closing {
-  margin: 0;
-  color: var(--color-muted);
-  font: var(--font-body-small);
-}
-
 .order-form__columns {
   display: grid;
   align-items: start;

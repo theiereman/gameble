@@ -1,4 +1,4 @@
-<%# locals: (listing:, viewer:) %>
+<%# locals: (listing:, viewer:, soft_close_minutes: nil) %>
 <% seconds = listing_seconds_left(listing.ends_at) %>
 <div id="annonce-figures" class="market-listing__figures">
   <div class="market-listing__figure">
@@ -9,7 +9,14 @@
     <% end %>
   </div>
   <%= tag.div class: "market-listing__figure market-listing__figure--time", data: clock_data(seconds) do %>
-    <p class="market-listing__label"><%= t("market.listings.show.time") %></p>
+    <% if soft_close_minutes && listing.status == "open" %>
+      <div class="with-help">
+        <p class="market-listing__label"><%= t("market.listings.show.time") %></p>
+        <%= render "shell/help", id: "annonce-time-help", text: t("market.bids.form.soft_close", minutes: soft_close_minutes), label: t("market.listings.show.time"), align: "end" %>
+      </div>
+    <% else %>
+      <p class="market-listing__label"><%= t("market.listings.show.time") %></p>
+    <% end %>
     <p class="market-listing__time<%= " market-listing__time--soon" if time_left_soon?(seconds) %>" data-listing-clock-target="label"><%= listing_time_left(seconds) %></p>
   <% end %>
   <div class="market-listing__timeline">

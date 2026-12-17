@@ -157,7 +157,6 @@ module Market
         return unless choose(params[:ref].to_s)
 
         fill_start(Game::Market::TypedAmount.price(params[:start]).to_s)
-        @relisting = params[:relisting].to_s == "1"
       end
 
       def posted_ref = params[:ref].to_s

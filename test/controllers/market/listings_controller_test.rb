@@ -197,7 +197,7 @@ class Market::ListingsControllerTest < ActionDispatch::IntegrationTest
     assert_select "input#annonce-maximum[type=text][inputmode=numeric][autocomplete=off][value='']"
     assert_select "#annonce-minimum", /At least\s*78/
     assert_select "input[name=drawn_minimum][value='78']"
-    assert_select ".market-bid__fixed", /the most you accept to pay/
+    assert_select ".with-help .help-button[aria-label='About MY MAXIMUM'][data-tip^='It is the most you accept to pay']"
     assert_select ".market-bid__small", /A bid cannot be cancelled/
     assert_select "[data-annonce-field-minimum-value='78'][data-annonce-field-own-maximum-value='0']"
     assert_select "[style]", false

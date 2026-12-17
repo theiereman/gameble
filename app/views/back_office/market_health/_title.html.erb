@@ -3,5 +3,5 @@
 <% help = %i[what why todo].map { |line| t("back_office.market_health.indicators.#{key}.#{line}") }.join(" ") %>
 <div class="with-help">
   <h3 class="market-health__title" id="health-<%= key.to_s.dasherize %>-title"><%= title %></h3>
-  <%= render "back_office/help", id: "health-#{key.to_s.dasherize}-help", text: help, label: title %>
+  <%= render "shell/help", id: "health-#{key.to_s.dasherize}-help", text: help, label: title %>
 </div>

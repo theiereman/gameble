@@ -1,5 +1,6 @@
 ---
 en:
+  help_button: "About %{label}"
   native_sign_ins:
     show:
       back_to_app: Back to the app
@@ -336,7 +337,6 @@ en:
       priced: average price %{amount}
   back_office:
     rank_tip: An officer acts only on a lower rank than their own.
-    help_button: "About %{label}"
     chart_switches:
       cancel: CANCEL
       confirm: "Publish %{chart} for every player?"
@@ -1697,9 +1697,7 @@ en:
         legend: "%{rarity} · %{index}"
         summary: "%{rarity} cards cost %{days} of capsules; their index is at %{index}, the highest of the five."
         title: PRICE INDEX
-      line: A card is counted in days of capsules, and that measure stays fair when PiCoins multiply.
       regular: "Regular player: 40 to 50 capsules a day, the median income of active players."
-      subtitle: average price in PiCoins, with its worth in days of a regular player's capsules
       tiles: Price of each rarity
       tooltip: "%{series}: %{value}"
       window: Last 90 days
@@ -3977,7 +3975,6 @@ en:
         card: Card
         edition: Edition
         edition_value: "%{rarity} · season %{season}"
-        note: The Brotherhood's fixed price. The card keeps its rarity and season.
         short_line: "%{card} %{rarity} costs %{price}, you have %{available}."
         short_title: YOU ARE %{amount} PICOINS SHORT
         title: BUY FROM THE ARCHIVES?
@@ -4028,7 +4025,6 @@ en:
           other: "%{count} editions"
         empty: No card in the Archives for now.
         heading: The Brotherhood's Shop
-        line: "“The Archives destroy nothing. They give back, for a fair contribution to the 100-6-Tron.”"
         list_label: Archive cards
         no_match: No Archive card matches these filters.
         pages_label: More Archive cards
@@ -4117,7 +4113,7 @@ en:
           title: AUCTION EXTENDED
         outbid:
           action: SEE THE LISTING
-          body_html: "%{name} moved ahead on %{card}. Your %{amount} are available again. The Brotherhood never bids for you."
+          body_html: "%{name} moved ahead on %{card}. Your %{amount} are available again."
           title: YOU WERE OUTBID
       history:
         covered_html: "%{leader} keeps the lead over %{name}: the price goes up to %{amount}"
@@ -4167,7 +4163,7 @@ en:
         no_leader: "Price %{amount}, no bids. Ends at %{time}."
     suspended_banner:
       back: Back to the market
-      body: The Brotherhood is auditing its procedures. Auctions in progress end normally and buy orders stay held until they end. Nothing can be entrusted, sold, bid on or ordered for now.
+      body: "Auctions in progress end normally and buy orders stay held until they end. Nothing can be entrusted, sold, bid on or ordered for now."
       title: THE MARKET IS SUSPENDED
     cancellations:
       create:
@@ -4201,9 +4197,9 @@ en:
       show:
         empty_action: SEE THE LISTINGS
         empty_soon:
-          one: One listing ends within the hour. A bid only binds you if you win.
-          other: "%{number} listings end within the hour. A bid only binds you if you win."
-          zero: A bid only binds you if you win.
+          one: "One listing ends within the hour."
+          other: "%{number} listings end within the hour."
+          zero: "No listing ends within the hour."
         empty_title: No bid in progress
         heading: My bids
         summary:
@@ -4229,7 +4225,6 @@ en:
       relist_name: "Put up for sale again, %{card}"
       show:
         empty_action: PUT UP FOR SALE
-        empty_body: Choose a spare card, set a starting price and a duration. The card stays yours until it sells.
         empty_title: Nothing for sale yet
         heading: My sales
         summary:
@@ -4268,8 +4263,6 @@ en:
       result:
         available: "%{amount} available"
         balance_after: Balance after
-        body: "Your %{amount} PiCoins are held. When a player puts %{card} up for auction at this price or below, your order becomes a bid on it, with this price as its maximum."
-        closing: "Free cancellation. An order never bids on an auction already open."
         heading: "ORDER PLACED ON %{card}"
         reached: Rarities reached
       joins_collection: The card joins your collection.
@@ -4317,9 +4310,9 @@ en:
         rare: R
         uncommon: U
       new:
-        all_editions: "Every Rare or better edition of %{card}. A seller who opens an auction at your price or below makes your order its first bid."
+        free_cancel: "PiCoins returned if the order expires or you cancel it. Free cancellation."
+        tip: "A seller who opens an auction at your price or below makes your order its first bid. An order never bids on an auction already open."
         at_least: "At least %{amount}, the %{rarity} minimum"
-        auctions: "These are auctions: to win one, bid on its listing."
         available_now: AVAILABLE NOW
         best_order: Best current order
         current_price: Current price
@@ -4329,14 +4322,12 @@ en:
         edition_missed: "price too low"
         edition_reached: "included"
         editions_label: "Editions your order can buy"
-        free_cancel_html: "%{amount} PiCoins will be held, then returned if the order expires or if you cancel it. Free cancellation."
         goal: "You are missing this card for %{set}"
         heading: BUY ORDER
         heading_for: "Buy order · %{card}"
         held_now: Held now
         listing_name: "See the listing, %{rarity} season %{season}, sold by %{name}, %{amount} PiCoins"
         no_best_order: none
-        no_player_listing: No player listing for %{card}.
         not_sold: "%{card} exists only below Rare, and the market sells Rare cards and above: no buy order can reach it."
         archives: ARCHIVES
         fixed: fixed price
@@ -4381,6 +4372,7 @@ en:
       create:
         throttled: Slow down, the Archives are counting. Try again in a minute.
       new:
+        keys_label: "Keyboard shortcuts"
         all_cards: All cards
         bar_action: "Entrust"
         bar_label: Your entrusting selection
@@ -4508,8 +4500,7 @@ en:
         heading: Put a card up for sale
         listed: "%{card} is up for sale."
         received: Sold at the starting price, you receive
-        relisting: These amounts are those of your previous sale.
-        rules: The card is reserved during the sale. You can cancel as long as no offer is leading.
+        rules: "Can be cancelled while no offer leads."
         season: "Season %{number}"
         see_listing: View the sale
         sign_in: Sign in to put a card up for sale.
@@ -4553,8 +4544,8 @@ en:
           other: "The %{count} other copies are already entrusted: %{amount} PiCoins minted."
         intro:
           zero: "%{count} cards other players want."
-          one: "1 card other players want. Choose what to do with it, then validate."
-          other: "%{count} cards other players want. Choose what to do with each; a single validation applies everything."
+          one: "1 card other players want."
+          other: "%{count} cards other players want."
         heads:
           card: "CARD"
           seekers: "PLAYERS"
@@ -4578,7 +4569,7 @@ en:
           label: "Your choices"
           listed: "PUT UP FOR SALE"
           all: "ENTRUST ALL ANYWAY"
-          finality: "An entrusted card is not given back and an auction's stamp is not refunded. If you leave without validating, these cards stay in your collection."
+          finality: "An entrusted card is not given back and an auction's stamp is not refunded."
           validate:
             zero: "VALIDATE MY CHOICE"
             one: "VALIDATE MY CHOICE"
@@ -4618,7 +4609,6 @@ en:
       count:
         one: "%{count} card in the Archives"
         other: "%{count} cards in the Archives"
-      line: "Every Monday, a new list of entrusted cards."
       list_label: Featured Archive cards
       see_all: See the whole shop
       see_all_label: See the whole shop of the Brotherhood
@@ -4642,7 +4632,6 @@ en:
       wanted: Wanted cards
       no_match: No listings match these filters.
       nobody: "Nobody is selling “%{query}”"
-      nobody_body: No listing matches for now. Listings arrive all day long.
       search_label: Search a game
       search_placeholder: Search a game
       season_chip: "Season %{number}"

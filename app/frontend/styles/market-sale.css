@@ -10,8 +10,7 @@
 }
 
 .market-sale__notice p,
-.market-sale__card-only,
-.market-sale__relisting {
+.market-sale__card-only {
   margin: 0;
   color: var(--color-text);
   font: var(--font-body);
@@ -31,16 +30,6 @@
   color: var(--color-muted);
   font: var(--font-label);
   text-transform: uppercase;
-}
-
-.market-sale__relisting {
-  color: var(--color-gold);
-}
-
-.market-sale__sold {
-  margin: 0;
-  color: var(--color-muted);
-  font: var(--font-body-small);
 }
 
 .market-sale__refusal,

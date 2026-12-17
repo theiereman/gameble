@@ -73,11 +73,6 @@
   margin-inline-start: auto;
 }
 
-.entrust-grid__head .entrust-grid__hint {
-  flex-basis: 100%;
-}
-
-.entrust-grid__hint,
 .entrust-grid__empty {
   margin: 0;
   color: var(--color-muted);

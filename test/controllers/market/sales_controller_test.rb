@@ -83,7 +83,7 @@ class Market::SalesControllerTest < ActionDispatch::IntegrationTest
     assert_select ".sale-order, .sale-order-slot, template[data-listing-form-target=orderTemplate]", false
   end
 
-  test "a Common or an Uncommon is left out of the grid, which says what the market sells" do
+  test "a Common or an Uncommon is left out of the grid and its rarity filter" do
     hold(@player, @rare.id, 1)
     hold(@player, @common.id, 3)
     hold(@player, catalog_card_seasons(:uncommon_card_one).id, 2)
@@ -93,7 +93,6 @@ class Market::SalesControllerTest < ActionDispatch::IntegrationTest
 
     assert_select "[role=option]", 1
     assert_select "[role=option][data-ref=?]", ref(@rare)
-    assert_select ".market-sale__sold", "Le marché vend les cartes Rares et plus\u202F: confiez les autres ou échangez-les avec un ami."
     assert_equal %w[rare epic legendary], css_select("input[name='filter[rarities][]']").map { it["value"] }
 
     get new_market_sale_path(locale: :en, ref: ref(@common))
@@ -290,16 +289,15 @@ class Market::SalesControllerTest < ActionDispatch::IntegrationTest
     assert_response :not_found
   end
 
-  test "a prefill chooses the edition, fills the amounts and says they are the previous sale's" do
+  test "a prefill chooses the edition and fills the amounts" do
     hold(@player, @rare.id, 2)
     hold(@player, @epic.id, 1)
     sign_in(@player)
 
-    get new_market_sale_path(locale: :en, ref: ref(@epic), start: "15", relisting: "1")
+    get new_market_sale_path(locale: :en, ref: ref(@epic), start: "15")
 
     assert_select "[role=option][aria-selected=true][data-ref=?]", ref(@epic)
     assert_select "input[name=starting_price][value='15']"
-    assert_select ".market-sale__relisting", "These amounts are those of your previous sale."
   end
 
   test "an unknown ref and non-digit amounts in a prefill are ignored" do
@@ -307,10 +305,9 @@ class Market::SalesControllerTest < ActionDispatch::IntegrationTest
     hold(@player, @epic.id, 1)
     sign_in(@player)
 
-    get new_market_sale_path(locale: :en, ref: "nothing:1", start: "15", relisting: "1")
+    get new_market_sale_path(locale: :en, ref: "nothing:1", start: "15")
     assert_select "[role=option][aria-selected=true]", false
     assert_select "input[name=starting_price][value='']"
-    assert_select ".market-sale__relisting", false
 
     get new_market_sale_path(locale: :en, ref: ref(@epic), start: "12x")
     assert_select "[role=option][aria-selected=true][data-ref=?]", ref(@epic)
@@ -642,11 +639,11 @@ class Market::SalesControllerTest < ActionDispatch::IntegrationTest
     assert_select "#market-suspended-banner a[href=?]", market_path(locale: :en)
     assert_select "button[disabled]"
 
-    get new_market_sale_path(locale: :en, ref: ref(@epic), start: "20", relisting: 1)
+    get new_market_sale_path(locale: :en, ref: ref(@epic), start: "20")
     assert_response :success
     assert_select "#market-suspended-banner a[href=?]", market_path(locale: :en)
     assert_select "button[disabled]"
-    assert_select ".market-sale__relisting"
+    assert_select "input[name=starting_price][value='20']"
   end
 
   def after_the_first_opening

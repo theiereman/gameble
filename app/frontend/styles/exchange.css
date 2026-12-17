@@ -34,24 +34,10 @@
   font: var(--font-label);
 }
 
-.exchange__line {
-  max-width: 760px;
-  margin: 0;
-  color: var(--color-text-bright);
-  font: var(--font-body);
-}
-
 .exchange__reactor {
   display: flex;
   flex-direction: column;
   gap: var(--space-6);
-}
-
-.exchange__subtitle,
-.exchange__note {
-  margin: 0;
-  color: var(--color-muted);
-  font: var(--font-label);
 }
 
 .exchange__rarity-prices {

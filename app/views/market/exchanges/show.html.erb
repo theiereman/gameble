@@ -20,12 +20,12 @@
   <% if @charts.visible?(:rarity_prices) %>
     <section class="exchange__panel" aria-labelledby="exchange-rarity-prices-heading" data-exchange-panel="rarity_prices">
       <header class="exchange__panel-header">
-        <h2 class="exchange__panel-title kicker" id="exchange-rarity-prices-heading"><%= t("charts.rarity_prices.heading") %></h2>
+        <div class="with-help">
+          <h2 class="exchange__panel-title kicker" id="exchange-rarity-prices-heading"><%= t("charts.rarity_prices.heading") %></h2>
+          <%= render "shell/help", id: "rarity-prices-help", text: t("charts.rarity_prices.regular"), label: t("charts.rarity_prices.heading"), align: "start" %>
+        </div>
         <p class="exchange__window"><%= t("charts.rarity_prices.window") %></p>
       </header>
-      <p class="exchange__subtitle"><%= t("charts.rarity_prices.subtitle") %></p>
-      <p class="exchange__line"><%= t("charts.rarity_prices.line") %></p>
-      <p class="exchange__note"><%= t("charts.rarity_prices.regular") %></p>
       <% if @rarity_prices %>
         <%= render "market/exchanges/rarity_prices", prices: @rarity_prices, staff_only: true %>
       <% else %>

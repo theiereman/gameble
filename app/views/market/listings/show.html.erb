@@ -42,7 +42,7 @@
       </dl>
     </div>
 
-    <%= render "market/listings/figures", listing: @listing, viewer: current_player %>
+    <%= render "market/listings/figures", listing: @listing, viewer: current_player, soft_close_minutes: @sheet&.soft_close_minutes %>
 
     <%= render "market/bids/region", listing: @listing, sheet: @sheet, outcome: @outcome, viewer: current_player, focus: @focus, suspended: @suspended, events: @events %>
 

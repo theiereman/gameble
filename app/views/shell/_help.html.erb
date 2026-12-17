@@ -1,4 +1,4 @@
 <%# locals: (id:, text:, label:, align: nil, data: {}) %>
 <button type="button" class="help-button" data-tip="<%= text %>" <%= tag.attributes(data: data.merge(tip_align: align)) %>
-        aria-label="<%= t("back_office.help_button", label:) %>" aria-describedby="<%= id %>">i</button>
+        aria-label="<%= t("help_button", label:) %>" aria-describedby="<%= id %>">i</button>
 <span id="<%= id %>" class="visually-hidden"><%= text %></span>
