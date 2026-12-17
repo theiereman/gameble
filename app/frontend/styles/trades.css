@@ -1,135 +1,143 @@
-.trades__title {
-  margin: 0;
-}
+/* ---- The trades screen: the rail of trades, then the open trade (its board and its thread) or the new trade's two panels ---- */
 
 .trades__layout {
   display: grid;
-  grid-template-columns: 316px minmax(0, 1fr);
+  grid-template-columns: var(--trades-rail-width) minmax(0, 1fr);
   gap: var(--space-7);
   align-items: start;
 }
 
-.trades__board-frame {
-  display: contents;
+.trades {
+  --trades-rail-width: 72px;
 }
 
-.trades__list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
+.trades__content {
+  display: block;
   min-width: 0;
 }
 
-.trades__empty {
-  color: var(--color-muted);
-}
-
-.trades__new {
-  display: flex;
-  margin-bottom: var(--space-2);
-}
-
-.trade-chooser {
+.trades__list,
+.trades__chooser {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--space-stack-page);
   min-width: 0;
 }
 
-.trade-chooser__title {
-  margin: 0;
-  color: var(--color-text-max);
-  font: var(--font-screen-title);
-  letter-spacing: var(--tracking-screen-title);
+/* The list is the phone's screen; a wider screen shows it only when there is no trade to open beside the rail. */
+@media (min-width: 720px) {
+  .trades--list:not(.trades--lone-list) .trades__list {
+    display: none;
+  }
 }
 
-.trade-chooser__line,
-.trade-chooser__empty {
-  margin: 0;
-  color: var(--color-muted);
-  font: var(--font-body);
-}
-
-.trade-chooser__friends {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.trade-chooser__friend {
+/* A panel's heading: the kicker at the left, its count or its action at the right. */
+.trades-panel-head,
+.trades-list__head {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-3);
-  padding-top: var(--space-3);
-  box-shadow: inset 0 2px 0 var(--color-line-soft);
+  gap: var(--space-3) var(--space-4);
 }
 
-.trade-chooser__name {
-  overflow-wrap: anywhere;
-  color: var(--color-text);
+.trades-panel-head .kicker,
+.trades-list__head .kicker,
+.trades-list > .kicker {
+  margin: 0;
 }
 
-.trade-chooser__actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-3);
+.trades-list__new {
+  margin: 0;
 }
 
-.trades__group {
-  margin: var(--space-4) 0 var(--space-1);
+.trades-panel-head__count,
+.trades-list__count {
+  color: var(--color-muted);
+  font: var(--font-label);
+  letter-spacing: var(--tracking-label);
 }
 
-.trades__group:first-of-type {
-  margin-top: 0;
+/* The count of suggestions on the new trade's button. */
+.trades-pill {
+  min-width: 16px;
+  padding: 0 var(--space-2);
+  background: var(--color-on-lime);
+  box-shadow: inset 0 0 0 1px var(--color-primary);
+  color: var(--color-lime);
+  font: var(--font-button-sm);
+  letter-spacing: 0;
+  line-height: 16px;
+  text-align: center;
 }
 
-.trades__rows {
+/* On an avatar: the unread messages at its top right, the "your turn to answer" dot at its bottom right. */
+.trades-unread {
+  position: absolute;
+  top: calc(-1 * var(--space-3));
+  right: calc(-1 * var(--space-3));
+  min-width: 16px;
+  padding: 0 var(--space-2);
+  background: var(--color-alert);
+  color: var(--color-on-alert);
+  font: var(--font-button-sm);
+  letter-spacing: 0;
+  line-height: 16px;
+  text-align: center;
+}
+
+.trades-turn {
+  position: absolute;
+  right: calc(-1 * var(--space-2));
+  bottom: calc(-1 * var(--space-2));
+  width: 12px;
+  height: 12px;
+  background: var(--color-lime);
+  box-shadow: inset 0 0 0 2px var(--color-panel);
+}
+
+/* The list: one panel of trades in progress, one of the trades finished; rows parted by a rule, with no frame of their own. */
+.trades-list {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--space-2);
+}
+
+.trades-list__rows {
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+.trades-list__rows > li + li {
+  box-shadow: inset 0 2px 0 var(--color-line-soft);
 }
 
 .trade-row {
   display: flex;
   align-items: center;
   gap: var(--space-4);
-  padding: var(--space-4) var(--space-4);
-  background: var(--color-panel);
-  box-shadow: inset 0 0 0 2px var(--color-line-soft);
+  min-height: var(--space-touch-min);
+  padding: var(--space-4) 0;
   color: var(--color-text);
   text-decoration: none;
 }
 
-.trade-row:hover {
-  box-shadow: inset 0 0 0 2px var(--color-accent);
+.trade-row:hover .trade-row__name {
+  color: var(--color-accent);
 }
 
-.trade-row:focus-visible {
-  box-shadow:
-    var(--focus-ring-gap),
-    inset 0 0 0 2px var(--color-line-soft);
-}
-
-.trade-row[aria-current="page"] {
-  background: var(--color-panel-raised);
-  box-shadow:
-    inset 5px 0 0 0 var(--color-accent),
-    inset 0 0 0 2px var(--color-line);
+.trade-row__face {
+  position: relative;
+  flex: none;
+  width: 40px;
+  height: 40px;
 }
 
 .trade-row__avatar {
-  flex: none;
-  width: 32px;
-  height: 32px;
+  display: block;
+  width: 40px;
+  height: 40px;
 }
 
 .trade-row__text {
@@ -137,27 +145,120 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: var(--space-2);
 }
 
 .trade-row__name {
+  overflow-wrap: anywhere;
   color: var(--color-text-max);
   font: var(--font-label);
   letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
 }
 
-.trade-row__what,
-.trade-row__when {
+.trade-row__last {
   overflow: hidden;
+  color: var(--color-text-bright);
   font: var(--font-body-small);
   letter-spacing: var(--tracking-body-small);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.trade-row__when {
+.trade-row__status {
   color: var(--color-muted);
+  font: var(--font-body-small);
+  letter-spacing: var(--tracking-body-small);
+}
+
+.trades-list--ended .trade-row {
+  color: var(--color-muted);
+}
+
+.trades-list--ended :is(.trade-row__name, .trade-row__last) {
+  color: var(--color-muted);
+}
+
+.trades-list--ended .trade-row__avatar {
+  opacity: 0.55;
+}
+
+/* The new trade: the friends, two columns of rows that each start a trade; a friend closed to trades is greyed with the reason. */
+.trade-chooser {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.trade-chooser__friends {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.trade-chooser__friend {
+  box-shadow: inset 0 2px 0 var(--color-line-soft);
+}
+
+@media (max-width: 719px) {
+  .trade-chooser__friends {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.trade-chooser__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: var(--space-touch-min);
+  padding: var(--space-4) 0;
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+a.trade-chooser__row:hover .trade-chooser__name {
+  color: var(--color-accent);
+}
+
+.trade-chooser__avatar {
+  flex: none;
+  width: 32px;
+  height: 32px;
+}
+
+.trade-chooser__row--closed .trade-chooser__avatar {
+  opacity: 0.55;
+}
+
+.trade-chooser__who {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  font: var(--font-body-small);
+  letter-spacing: var(--tracking-body-small);
+}
+
+.trade-chooser__name {
+  overflow-wrap: anywhere;
+  color: var(--color-text-max);
+  font: var(--font-label);
+  letter-spacing: var(--tracking-label);
+}
+
+.trade-chooser__row--closed .trade-chooser__name {
+  color: var(--color-muted);
+}
+
+.trade-chooser__chevron {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--color-accent);
 }
 
 .trade-chip {

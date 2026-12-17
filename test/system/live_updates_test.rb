@@ -85,7 +85,7 @@ class LiveUpdatesTest < ApplicationSystemTestCase
     assert_selector ".hub-menu a.menu-item .visually-hidden", text: ", 1 trade to see", visible: :all
     assert not_reloaded?
     using_session("lea") do
-      assert_selector ".trade-row", text: /HUGO/i
+      assert_selector "nav.trades-rail a.trades-rail__trade[aria-label^='Hugo,']"
       assert_selector ".trade-board .trade-chip", text: /WAITING/i
       assert not_reloaded?
     end

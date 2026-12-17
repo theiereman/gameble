@@ -3,7 +3,7 @@ import { sendSeen } from "../lib/seen"
 import { isAtBottom, isSendShortcut, isShown } from "../lib/trade_thread"
 
 export default class extends Controller<HTMLElement> {
-  static targets = ["messages", "form", "field", "unsent", "announcements"]
+  static targets = ["messages", "form", "field", "unsent"]
   static values = { readUrl: String }
 
   declare readonly messagesTarget: HTMLElement
@@ -13,12 +13,10 @@ export default class extends Controller<HTMLElement> {
   declare readonly hasFieldTarget: boolean
   declare readonly unsentTarget: HTMLTextAreaElement
   declare readonly hasUnsentTarget: boolean
-  declare readonly announcementsTarget: HTMLElement
   declare readonly readUrlValue: string
 
   private following = true
   private watcher?: MutationObserver
-  private announcements?: MutationObserver
   private draft = ""
 
   connect(): void {
@@ -26,8 +24,6 @@ export default class extends Controller<HTMLElement> {
     this.messagesTarget.addEventListener("scroll", this.noteScroll)
     this.watcher = new MutationObserver(this.follow)
     this.watcher.observe(this.messagesTarget, { childList: true })
-    this.announcements = new MutationObserver(this.announce)
-    this.announcements.observe(this.announcementsTarget, { childList: true })
     this.markRead()
   }
 
@@ -35,8 +31,6 @@ export default class extends Controller<HTMLElement> {
     this.messagesTarget.removeEventListener("scroll", this.noteScroll)
     this.watcher?.disconnect()
     this.watcher = undefined
-    this.announcements?.disconnect()
-    this.announcements = undefined
   }
 
   keepDraft(event: Event): void {
@@ -67,15 +61,6 @@ export default class extends Controller<HTMLElement> {
   private readonly follow = (): void => {
     if (this.following) this.messagesTarget.scrollTop = this.messagesTarget.scrollHeight
     this.markRead()
-  }
-
-  private readonly announce = (records: MutationRecord[]): void => {
-    for (const record of records) {
-      for (const node of Array.from(record.addedNodes)) {
-        const notice = node instanceof HTMLElement ? node.dataset.notice : undefined
-        if (notice) this.dispatch("arrived", { detail: { notice } })
-      }
-    }
   }
 
   private markRead(): void {

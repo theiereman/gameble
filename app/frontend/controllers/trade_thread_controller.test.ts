@@ -91,18 +91,6 @@ describe("the thread under a trade on the server markup", () => {
     expect(calls).toHaveLength(1)
   })
 
-  it("passes on the notice of each announcement that carries one", async () => {
-    const heard: string[] = []
-    document.addEventListener("trade-thread:arrived", (event) => heard.push((event as CustomEvent).detail.notice))
-    const region = document.querySelector<HTMLElement>("[data-trade-thread-target=announcements]")!
-    const line = document.createElement("p")
-    line.dataset.notice = "New message from Lea"
-    region.append(line, document.createElement("p"))
-    await Promise.resolve()
-
-    expect(heard).toEqual(["New message from Lea"])
-  })
-
   it("keeps the typed text through a refresh", () => {
     const panel = document.querySelector<HTMLElement>("#trade-thread")!
     field().value = "Still free?"

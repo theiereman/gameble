@@ -1,8 +1,9 @@
-<%# locals: (trade_token:, body:, error:) %>
+<%# locals: (trade_token:, friend:, body:, error:) %>
 <%= form_with url: trade_messages_path(token: trade_token), id: "thread-form-#{trade_token}", class: "trade-thread__form",
       data: { trade_thread_target: "form", action: "keydown->trade-thread#shortcut" } do %>
-  <label for="thread-field-<%= trade_token %>" class="trade-thread__label"><%= t("trades.thread.field") %></label>
+  <label for="thread-field-<%= trade_token %>" class="visually-hidden"><%= t("trades.thread.field") %></label>
   <%= text_area_tag :body, body, id: "thread-field-#{trade_token}", rows: 3, required: true, autocomplete: "off", autofocus: error.present?,
+        placeholder: t("trades.thread.placeholder", name: friend_name(friend)),
         data: { trade_thread_target: "field", keeps_draft: "" },
         class: class_names("trade-thread__input", "trade-thread__input--refused": error.present?),
         aria: { describedby: ("thread-error-#{trade_token}" if error.present?), invalid: (true if error.present?) }.compact %>

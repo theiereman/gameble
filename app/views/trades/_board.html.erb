@@ -10,12 +10,11 @@
 <% data = trade_board_root_data(focus: local_assigns.fetch(:focus, ""), editing:, editor:, forget: local_assigns[:forget],
           swap: local_assigns[:swap] && trade.state == :concluded, draft_key: (trade_counter_key(current_player, trade) if editor),
           counter_url: (counter_trade_path(token: trade.token) if editor), board_url: (trade_path(token: trade.token) if editor)) %>
-<%= render PanelComponent.new(tag: :section, brackets: true, id: "trade-board", class: class_names("trade-board", "trade-board--shown", "trade-board--editing": editing),
+<%= render PanelComponent.new(tag: :section, id: "trade-board", class: class_names("trade-board", "trade-board--shown", "trade-board--editing": editing),
       aria: { labelledby: "trade-board-heading" }, data: data.merge(editing: (true if editing))) do %>
   <div class="trade-board__form">
     <header class="trade-board__header">
-      <%= player_avatar(trade.friend, class_name: "trade-board__avatar") %>
-      <h2 id="trade-board-heading" class="trade-board__title" tabindex="-1" data-trade-board-target="heading"><%= t("trades.board.shown_heading_html", name: friend_name(trade.friend)) %></h2>
+      <h2 id="trade-board-heading" class="trade-board__title kicker" tabindex="-1" data-trade-board-target="heading"><%= t("trades.board.shown_heading_html", name: friend_name(trade.friend)) %></h2>
       <%= tag.span chip, class: class_names("trade-chip", "trade-chip--#{tone}", "trade-board__read-only": editor) %>
       <% if editor %>
         <span class="trade-chip trade-chip--accent trade-board__edit-only"><%= t("trades.chip.editing") %></span>
@@ -38,6 +37,18 @@
         <%= render "trades/duel", trade:, duel_sheet: local_assigns[:duel_sheet] %>
       <% end %>
     </header>
+    <% if yours %>
+      <%= tag.div class: class_names("trade-board__decision", "trade-board__read-only": editor) do %>
+        <div class="trade-board__pair">
+          <% if trade.friend_side.empty? %>
+            <p class="trade-board__open"><%= t("trades.board.open_request", name: friend_name(trade.friend)) %></p>
+          <% else %>
+            <%= render ButtonComponent.new(href: accept_trade_path(token: trade.token), method: :post, params: { revision: trade.revision }) do %><%= t("trades.actions.accept") %><% end %>
+          <% end %>
+          <%= render ButtonComponent.new(variant: :danger, href: decline_trade_path(token: trade.token), method: :post, params: { revision: trade.revision }) do %><%= t("trades.actions.decline") %><% end %>
+        </div>
+      <% end %>
+    <% end %>
     <% at_stake = trade.state == :in_duel %>
     <% staked = %i[duel_received duel_sent in_duel].include?(trade.state) %>
     <% won = trade.state == :duelled && trade.outcome == "won" %>
@@ -56,14 +67,6 @@
     <div class="trade-board__actions">
       <% if yours %>
         <%= tag.div class: class_names("trade-board__action-set", "trade-board__read-only": editor) do %>
-          <div class="trade-board__pair">
-            <% if trade.friend_side.empty? %>
-              <p class="trade-board__open"><%= t("trades.board.open_request", name: friend_name(trade.friend)) %></p>
-            <% else %>
-              <%= render ButtonComponent.new(href: accept_trade_path(token: trade.token), method: :post, params: { revision: trade.revision }) do %><%= t("trades.actions.accept") %><% end %>
-            <% end %>
-            <%= render ButtonComponent.new(variant: :danger, href: decline_trade_path(token: trade.token), method: :post, params: { revision: trade.revision }) do %><%= t("trades.actions.decline") %><% end %>
-          </div>
           <div class="trade-board__pair">
             <span class="trade-board__action" data-trade-board-target="editButton" data-action="click->trade-board#edit">
               <%= render ButtonComponent.new(variant: :secondary, href: counter_trade_path(token: trade.token)) do %><%= t("trades.actions.counter") %><% end %>

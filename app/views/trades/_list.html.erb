@@ -1,36 +1,25 @@
-<%# locals: (trades:, current:, cards:, suggestions: nil, prefill: nil) %>
-<nav class="trades__list" aria-label="<%= t("trades.list.label") %>">
-  <div class="trades__new">
-    <%= render ButtonComponent.new(variant: :secondary, href: new_trade_path, size: :small) do %><%= t("trades.list.new") %><% end %>
-  </div>
-  <% if suggestions && !suggestions.empty? %>
-    <%= render "trades/suggestions", suggestions:, cards:, prefill: %>
-  <% end %>
-  <% if trades.empty? %>
-    <%= render PanelComponent.new(tag: :p, class: "trades__empty") do %><%= t("trades.list.empty") %> <%= link_to t("trades.list.empty_invite"), friends_path(anchor: "friends-invite") %><% end %>
-  <% end %>
-  <% preload_avatars([ *trades.yours, *trades.theirs, *trades.recent ].map(&:friend)) %>
-  <% trade_groups(trades).each do |group, rows| %>
-    <% next if rows.empty? %>
-    <h2 class="trades__group kicker" id="trades-group-<%= group %>"><%= t("trades.list.#{group}") %></h2>
-    <ul class="trades__rows" aria-labelledby="trades-group-<%= group %>">
-      <% rows.each do |row| %>
-        <% tone, chip = trade_chip(row) %>
-        <li>
-          <%= link_to trade_path(token: row.token), class: "trade-row", aria: { current: ("page" if current&.token == row.token) },
-                data: { turbo_prefetch: false, turbo_frame: "_top" } do %>
-            <%= player_avatar(row.friend, class_name: "trade-row__avatar") %>
-            <span class="trade-row__text">
-              <span class="trade-row__name"><%= friend_name(row.friend) %></span>
-              <span class="trade-row__what"><%= trade_what_for_what(row, cards) %></span>
-              <span class="trade-row__when">
-                <%= trade_row_when(row) %>
-              </span>
-            </span>
-            <span class="trade-chip trade-chip--<%= tone %>"><%= chip %></span>
-          <% end %>
-        </li>
+<%# locals: (trades:, threads:, suggestions:) %>
+<div class="trades__list">
+  <%= render PanelComponent.new(tag: :section, class: "trades-list", aria: { labelledby: "trades-ongoing-heading" }) do %>
+    <header class="trades-list__head">
+      <h2 id="trades-ongoing-heading" class="kicker"><%= t("trades.list.ongoing") %> <span class="trades-list__count">· <%= trades.ongoing.size %></span></h2>
+      <%= render ButtonComponent.new(href: new_trade_path, size: :small, class: "trades-list__new", aria_label: trade_new_label(suggestions),
+            data: { turbo_prefetch: false }) do %>
+        <%= t("trades.list.new") %><%= trade_suggestion_pill(suggestions) %>
       <% end %>
-    </ul>
+    </header>
+    <% if trades.empty? %>
+      <%= render EmptyStateComponent.new(line: t("trades.list.empty")) do |empty| %>
+        <% empty.with_action do %><%= link_to t("trades.list.empty_invite"), friends_path(anchor: "friends-invite") %><% end %>
+      <% end %>
+    <% elsif trades.ongoing.any? %>
+      <%= render "trades/list_rows", rows: trades.ongoing, threads: %>
+    <% end %>
   <% end %>
-</nav>
+  <% if trades.recent.any? %>
+    <%= render PanelComponent.new(tag: :section, class: "trades-list trades-list--ended", aria: { labelledby: "trades-ended-heading" }) do %>
+      <h2 id="trades-ended-heading" class="kicker"><%= t("trades.list.ended") %></h2>
+      <%= render "trades/list_rows", rows: trades.recent, threads: %>
+    <% end %>
+  <% end %>
+</div>

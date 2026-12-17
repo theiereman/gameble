@@ -55,7 +55,7 @@ class TradeSuggestionPrefillsTest < ActionDispatch::IntegrationTest
   end
 
   def opener_href
-    get trades_path(locale: :fr)
+    get new_trade_path(locale: :fr)
     css_select(".trade-suggestion__opener").sole["href"]
   end
 

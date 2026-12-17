@@ -1,8 +1,16 @@
 .trades__stage {
+  --trades-thread-width: 340px;
+
   display: flex;
   flex-direction: column;
   gap: var(--space-stack-page);
   min-width: 0;
+}
+
+@media (max-width: 1179px) {
+  .trades__stage {
+    --trades-thread-width: 280px;
+  }
 }
 
 .trade-thread {
@@ -75,11 +83,6 @@
   gap: var(--space-3);
 }
 
-.trade-thread__label {
-  color: var(--color-muted);
-  font: var(--font-label);
-}
-
 .trade-thread__input {
   min-height: var(--space-touch-min);
   margin: 0;
@@ -111,91 +114,26 @@
   align-self: flex-end;
 }
 
-.trade-fold {
-  display: none;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
-  width: 100%;
-  min-height: 48px;
-  margin: 0;
-  padding: var(--space-3) var(--space-panel-padding);
-  border: 0;
-  background: var(--color-panel);
-  box-shadow: var(--panel-border);
-  color: var(--color-text-max);
-  font: var(--font-label);
-  letter-spacing: var(--tracking-label);
-  text-align: left;
-  text-transform: uppercase;
-  cursor: pointer;
-}
-
-.trade-fold:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: var(--space-1);
-}
-
-.trade-fold__unread {
-  color: var(--color-lime);
-}
-
-.trade-fold__chevron {
-  flex: none;
-  width: 16px;
-  height: 16px;
-}
-
-.bottom-sheet__body .trade-thread {
-  padding: 0;
-  background: none;
-  box-shadow: none;
-}
-
 .trade-thread__input--unsent {
   color: var(--color-muted);
   resize: none;
 }
 
-@media (max-width: 719px) {
-  .trades--board .trade-fold {
-    display: flex;
-  }
-
-  .trades__stage > .trade-thread {
-    display: none;
-  }
-
-  .trades--list .trade-thread {
-    display: none;
-  }
-}
-
-/* From 900px a trade open with its thread gives the list's column to the thread. */
-@media (min-width: 900px) {
-  .trades--board:has(.trades__stage > .trade-thread) .trades__layout {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .trades--board:has(.trades__stage > .trade-thread) .trades__list {
-    display: none;
-  }
-
-  .trades--board .trades__stage:has(> .trade-thread) {
+/* Beside the rail, the thread is a column to the right of the board, as tall as the board; on a phone it is a panel under the board. */
+@media (min-width: 720px) {
+  .trades__stage--threaded {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 320px;
+    grid-template-columns: minmax(0, 1fr) var(--trades-thread-width);
     gap: var(--space-7);
     align-items: stretch;
   }
 
-  .trades--board .trades__stage > .trade-thread {
-    grid-column: 2;
-    grid-row: 1;
+  .trades__stage--threaded > .trade-thread {
     min-height: 360px;
     contain: size;
   }
 
-  .trades--board .trades__stage > .trade-thread .trade-thread__messages {
+  .trades__stage--threaded > .trade-thread .trade-thread__messages {
     flex: 1;
     min-height: 0;
     max-height: none;

@@ -5,7 +5,7 @@ class ButtonComponent < ViewComponent::Base
 
   def initialize(variant: :primary, href: nil, type: :button, method: nil, params: {}, turbo: true, confirm: nil,
     size: :default, icon: nil, disabled: false, opens: nil, aria_label: nil, describedby: nil, rel: nil, name: nil, value: nil, aria_disabled: false, formaction: nil, formmethod: nil, formnovalidate: false, form: nil, turbo_frame: nil,
-    autofocus: false, aria_pressed: nil, hidden: false, form_class: nil, class: nil, data: {})
+    autofocus: false, aria_pressed: nil, aria_current: nil, hidden: false, form_class: nil, class: nil, data: {})
     placement = binding.local_variable_get(:class)
     raise ArgumentError, "unknown button variant: #{variant.inspect}" unless VARIANTS.include?(variant)
     raise ArgumentError, "unknown button size: #{size.inspect}" unless SIZES.include?(size)
@@ -21,6 +21,7 @@ class ButtonComponent < ViewComponent::Base
     raise ArgumentError, "only a form button has a form class" if form_class && method.nil?
     raise ArgumentError, "class only places the button in its layout, it never carries the button's look" if placement.to_s.split.any? { it.start_with?("button") }
     raise ArgumentError, "only a plain or submit button can be aria-disabled" if aria_disabled && (href || method || opens || disabled)
+    raise ArgumentError, "only a link marks the current page" if aria_current && (href.nil? || method)
 
     @variant = variant
     @href = href
@@ -45,6 +46,7 @@ class ButtonComponent < ViewComponent::Base
     @form = form
     @autofocus = autofocus
     @aria_pressed = aria_pressed
+    @aria_current = aria_current
     @hidden = hidden
     @form_class = form_class
     @placement = placement
@@ -87,7 +89,7 @@ class ButtonComponent < ViewComponent::Base
     def form_class = [ "button-form", @form_class ].compact.join(" ")
 
     def aria_options
-      aria = { label: @aria_label, describedby: @describedby, disabled: (true if @aria_disabled), pressed: @aria_pressed&.to_s }.compact
+      aria = { label: @aria_label, describedby: @describedby, disabled: (true if @aria_disabled), pressed: @aria_pressed&.to_s, current: @aria_current }.compact
       aria.empty? ? {} : { aria: }
     end
 

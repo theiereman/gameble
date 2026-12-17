@@ -24,6 +24,10 @@ module Game
         end
       end
 
+      def self.counts(player, conversation_ids)
+        unread(player).where(conversation_id: conversation_ids).group(:conversation_id).count
+      end
+
       def self.unread(player)
         mine = Trade.involving(player).select(:id)
         Message.where(conversation_id: Conversation.where(trade_id: mine).select(:id), hidden_at: nil).where.not(author_id: player.id)

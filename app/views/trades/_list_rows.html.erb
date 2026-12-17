@@ -1,0 +1,21 @@
+<%# locals: (rows:, threads:) %>
+<ul class="trades-list__rows">
+  <% rows.each do |row| %>
+    <% digest = trade_digest(threads, row) %>
+    <li>
+      <%= link_to trade_path(token: row.token), class: "trade-row", data: { turbo_prefetch: false } do %>
+        <span class="trade-row__face">
+          <%= player_avatar(row.friend, class_name: "trade-row__avatar") %>
+          <% if digest.unread.positive? %><span class="trades-unread" aria-hidden="true"><%= number_with_delimiter(digest.unread) %></span><% end %>
+          <% if row.waiting_on_you? %><span class="trades-turn" aria-hidden="true"></span><% end %>
+        </span>
+        <span class="trade-row__text">
+          <span class="trade-row__name"><%= friend_name(row.friend) %></span>
+          <span class="trade-row__last"><%= trade_last_line(row, digest) %></span>
+          <span class="trade-row__status"><%= trade_row_status(row) %></span>
+          <% if (unread = trade_unread_words(digest)) %><span class="visually-hidden"><%= unread %></span><% end %>
+        </span>
+      <% end %>
+    </li>
+  <% end %>
+</ul>

@@ -18,6 +18,8 @@ module Game
     Result = Data.define(:yours, :theirs, :recent) do
       def empty? = yours.empty? && theirs.empty? && recent.empty?
       def first = yours.first || theirs.first || recent.first
+      def ongoing = yours + theirs
+      def all = ongoing + recent
     end
 
     def self.call(player, now: Time.current)

@@ -1,21 +1,13 @@
-<%# locals: (suggestions:, cards:, prefill:) %>
-<%= tag.section class: "trade-suggestions", aria: { labelledby: "trade-suggestions-heading" }, data: { controller: "trade-suggestions" } do %>
-  <h2 class="trades__group kicker trade-suggestions__heading" id="trade-suggestions-heading"><%= t("trades.suggestions.heading") %></h2>
-  <p class="trade-suggestions__line"><%= t("trades.suggestions.line") %></p>
-  <p class="trade-suggestions__key">
-    <span><%= t("trades.suggestions.key") %></span>
-    <% suggestions.goals.each do |goal| %>
-      <span class="trade-suggestions__goal">
-        <%= goal_bookmark(goal.position, size: :small) %>
-        <span class="visually-hidden"><%= trade_suggestion_goal_name(goal) %></span>
-        <span class="trade-suggestions__set" aria-hidden="true"><%= goal_set_name(goal) %></span>
-      </span>
-    <% end %>
-  </p>
+<%# locals: (suggestions:, cards:) %>
+<%= render PanelComponent.new(tag: :section, class: "trade-suggestions", aria: { labelledby: "trade-suggestions-heading" }, data: { controller: "trade-suggestions" }) do %>
+  <header class="trades-panel-head">
+    <h2 id="trade-suggestions-heading" class="kicker"><%= t("trades.suggestions.heading") %></h2>
+    <span class="trades-panel-head__count"><%= number_with_delimiter(suggestions.suggestions.size) %></span>
+  </header>
   <ul class="trade-suggestions__rows">
     <% preload_avatars(suggestions.suggestions.map(&:player)) %>
     <% suggestions.suggestions.each do |suggestion| %>
-      <%= render "trades/suggestion", suggestion:, cards:, goals: suggestions.goals, current: trade_suggestion_current?(suggestion, prefill) %>
+      <%= render "trades/suggestion", suggestion:, cards:, goals: suggestions.goals %>
     <% end %>
   </ul>
 <% end %>

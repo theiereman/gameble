@@ -30,10 +30,6 @@ class TradeThreadTest < ApplicationSystemTestCase
 
   def lea_writes(body) = Game::Conversations::PostMessage.new.call(player: @lea, trade_token: @trade.token, body:).value!
 
-  def geometry(selector)
-    evaluate_script("(() => { const r = document.querySelector(#{selector.to_json}).getBoundingClientRect(); return { left: r.left, right: r.right, width: r.width, height: r.height } })()")
-  end
-
   def overflows_sideways? = evaluate_script("document.documentElement.scrollWidth > document.documentElement.clientWidth")
 
   test "a message sent in one session appears live in the other and a third player has no thread" do
@@ -83,84 +79,63 @@ class TradeThreadTest < ApplicationSystemTestCase
     assert_selector ".trade-thread__message", text: "Hello"
   end
 
-  test "from 900px the thread is a 320px column beside the board and the list is one LISTE away" do
-    open_thread @hugo
-    assert_selector "#trade-thread"
-
-    board = geometry("#trade-board")
-    thread = geometry("#trade-thread")
-    assert_operator thread["left"], :>=, board["right"]
-    assert_in_delta 320, thread["width"], 1
-    assert_operator thread["height"], :>=, board["height"] - 2
-    assert_no_selector "nav.trades__list"
-    assert_no_selector ".trade-fold"
-
-    click_link "List"
-
-    assert_current_path trades_path(locale: :en)
-    assert_selector "nav.trades__list a.trade-row"
+  def geometry(selector)
+    evaluate_script("(() => { const r = document.querySelector(#{selector.to_json}).getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width, height: r.height } })()")
   end
 
-  test "under 900px the thread is a panel under the board with the list below it" do
-    resize_to(800, 900)
-    open_thread @hugo
+  test "beside the rail the thread is a column right of the board and as tall as it: 340px wide on a desktop, 280px on a tablet" do
+    sign_in_browser(@hugo.steam_id)
+    { [ 1280, 900 ] => 340, [ 800, 900 ] => 280 }.each do |(width, height), column|
+      resize_to(width, height)
+      visit trade_path(token: @trade.token, locale: :en)
+      assert_selector "#trade-thread"
+      assert_selector "nav.trades-rail a.trades-rail__trade[aria-current=page]"
 
-    assert_operator geometry("#trade-thread")["left"].to_f, :>=, 0
-    assert_selector "#trade-thread"
-    assert_no_selector ".trade-fold"
-    assert_selector "nav.trades__list a.trade-row"
+      rail = geometry("nav.trades-rail")
+      board = geometry("#trade-board")
+      thread = geometry("#trade-thread")
+      assert_operator board["left"], :>=, rail["right"]
+      assert_operator thread["left"], :>=, board["right"]
+      assert_in_delta column, thread["width"], 1
+      assert_operator thread["height"], :>=, board["height"] - 2
+      assert_no_selector ".trades__list"
+    end
   end
 
-  test "on the phone a fold opens the thread in a sheet, counts what arrived meanwhile and announces inside the sheet" do
+  test "on a phone the thread is a panel under the board on the same screen, and what arrives shows in it" do
     resize_to(390, 844)
     open_thread @hugo
     assert_selector "turbo-cable-stream-source[connected]", visible: :all
-    assert_no_selector "#trade-thread"
-    assert_selector "button.trade-fold", text: /MESSAGES \(0\)/i
+    assert_no_selector "nav.trades-rail"
+
+    board = geometry("#trade-board")
+    thread = geometry("#trade-thread")
+    assert_operator thread["top"], :>=, board["bottom"]
+    assert_in_delta board["left"], thread["left"], 1
+    assert_in_delta board["width"], thread["width"], 1
 
     lea_writes "Is it still free?"
     deliver
 
-    assert_selector "button.trade-fold", text: /MESSAGES \(1\) · 1 NEW/i
-    assert_selector "button.trade-fold[aria-label='Messages, 1, 1 new']"
-    assert_selector "#thread-fold-status-#{@trade.token} p", text: "New message from Lea", visible: :all
-
-    find("button.trade-fold").click
-
-    assert_selector "dialog#trade-thread-sheet[open] #trade-thread"
-    assert_selector "dialog#trade-thread-sheet .trade-thread__message", text: "Is it still free?"
-    assert_equal "thread-messages-#{@trade.token}", evaluate_script("document.activeElement.id")
-    assert_selector ".trade-fold__unread[hidden]", visible: :all
-
-    lea_writes "Take your time"
-    deliver
-    within("dialog#trade-thread-sheet") do
-      assert_selector "#thread-announcements-#{@trade.token} p", text: "Lea: Take your time", visible: :all
-      fill_in "Your message", with: "Thanks"
-      click_button "Send"
-      assert_selector ".trade-thread__message", text: "Thanks"
-      assert_selector "#thread-announcements-#{@trade.token} p", text: "Message sent.", visible: :all
-    end
-
-    find("dialog#trade-thread-sheet .modal__close").click
-    assert_no_selector "dialog#trade-thread-sheet[open]"
-    assert_no_selector "#trade-thread"
-    assert_selector "button.trade-fold", text: /MESSAGES \(3\)/i
+    assert_selector "#trade-thread .trade-thread__message", text: "Is it still free?"
+    assert_selector "#thread-announcements-#{@trade.token} p", text: "Lea: Is it still free?", visible: :all
+    fill_in "Your message", with: "Thanks"
+    click_button "Send"
+    assert_selector ".trade-thread__message", text: "Thanks"
+    assert_selector "#thread-announcements-#{@trade.token} p", text: "Message sent.", visible: :all
+    assert_selector "#thread-count-#{@trade.token}", text: "2"
   end
 
-  test "the thread and its sheet fit 320px wide at 200 percent text" do
+  test "the board and its thread fit 320px wide at 200 percent text" do
     resize_to(320, 700)
     open_thread @hugo
     lea_writes "A long message from Lea that wraps over several lines at this width and at double the text size"
     deliver
     execute_script("document.documentElement.style.fontSize = '200%'")
 
-    assert_selector "button.trade-fold"
+    assert_selector "#trade-thread .trade-thread__message"
     assert_not overflows_sideways?
-    find("button.trade-fold").click
-    assert_selector "dialog#trade-thread-sheet[open] #trade-thread"
-    assert_not overflows_sideways?
-    assert_operator geometry("dialog#trade-thread-sheet .bottom-sheet__panel")["right"], :<=, 320
+    assert_operator geometry("#trade-thread")["right"], :<=, 320
   end
 
   test "a refused send keeps the text and the field carries the reason" do

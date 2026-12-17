@@ -36,20 +36,9 @@ module TradesHelper
     tag.p(safe_join([ text, settings ].compact, " "), class: "trades-closed")
   end
 
-  def trade_groups(trades)
-    { yours: trades.yours, theirs: trades.theirs, recent: trades.recent }
-  end
-
   def trade_line_title(line, cards)
     view = cards[line.card_season_id] or return
     line.quantity > 1 ? "#{view.title} ×#{line.quantity}" : view.title
-  end
-
-  def trade_side_title(lines, cards, open:)
-    titles = lines.filter_map { |line| trade_line_title(line, cards) }
-    return t("trades.row.to_choose") if lines.empty? && open
-
-    titles.empty? ? "—" : titles.join(", ")
   end
 
   def trade_empty_side_label(side, friend)
@@ -58,11 +47,6 @@ module TradesHelper
 
   def trade_open_help(friend)
     t("trades.board.open_help", name: friend_name(friend))
-  end
-
-  def trade_what_for_what(row, cards)
-    t("trades.row.what_for_what", theirs: trade_side_title(row.friend_side, cards, open: row.open?),
-      yours: trade_side_title(row.own_side, cards, open: row.open?))
   end
 
   CHIP_TONES = { yours: "alert", theirs: "accent", concluded: "lime", closed: "muted", duel_received: "gold", duel_sent: "accent", in_duel: "gold" }.freeze

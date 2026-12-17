@@ -1,35 +1,12 @@
-@media (max-width: 1179px) {
-  .trades__layout {
-    grid-template-columns: 250px minmax(0, 1fr);
-    gap: var(--space-6);
-  }
-}
-
-@media (max-width: 899px) {
+@media (max-width: 719px) {
   .trades__layout {
     grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-stack-page);
   }
 
-  .trades__list {
-    order: 1;
-  }
-}
-
-@media (max-width: 719px) {
-  .trades--list .trade-board,
-  .trades--board .exchanges-tabs,
-  .trades--board .trades__list,
-  .trades--board .trades__title {
+  .trades--list .trades__content,
+  .trades--board .exchanges-tabs {
     display: none;
-  }
-
-  .trades__new .button {
-    flex: 1;
-  }
-
-  .trade-chooser__actions {
-    flex-basis: 100%;
-    justify-content: space-between;
   }
 
   .trade-picker {

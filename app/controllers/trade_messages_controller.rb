@@ -23,7 +23,7 @@ class TradeMessagesController < ApplicationController
     def sent(message)
       line, trade_token, count = Game::Conversations::TradeThread.message(message.token, current_player)
       respond_to do |format|
-        format.turbo_stream { render locals: { line:, trade_token:, count: } }
+        format.turbo_stream { render locals: { line:, trade_token:, count:, friend: trade.friend } }
         format.html { redirect_to trade_path(token: trade.token), status: :see_other }
       end
     end

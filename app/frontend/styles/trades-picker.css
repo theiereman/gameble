@@ -221,11 +221,21 @@
   font: var(--font-body-small);
 }
 
-@container (max-width: 699px) {
+@container (max-width: 619px) {
   .trade-board__form {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
       "header"
+      "friend"
+      "middle"
+      "own"
+      "actions";
+  }
+
+  .trade-board:not([data-editing]) .trade-board__form:has(> .trade-board__decision) {
+    grid-template-areas:
+      "header"
+      "decision"
       "friend"
       "middle"
       "own"

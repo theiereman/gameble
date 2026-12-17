@@ -148,7 +148,7 @@ class TradesTest < ApplicationSystemTestCase
     [ @lea, @max ].to_h { |friend| [ friend.persona_name, propose(friend, @hugo, offer: { @depths => 1 }, request: { @portal => 1 }) ] }
   end
 
-  test "a row opens its trade on a page of its own, the board beside its thread, the list one back away" do
+  test "an item of the rail opens its trade on a page of its own, the board beside its thread, the rail still there" do
     trades = proposals_to_hugo
     resize_to(1280, 600)
     sign_in @hugo
@@ -157,31 +157,39 @@ class TradesTest < ApplicationSystemTestCase
     shown = trades.keys.find { |name| find("#trade-board-heading").text.match?(/#{name}/i) }
     other = (trades.keys - [ shown ]).sole
 
-    find("a.trade-row", text: /#{other}/i).click
+    find("nav.trades-rail a.trades-rail__trade[aria-label^='#{other},']").click
 
     assert_selector "#trade-board-heading", text: /#{other}/i
     eventually("the address should name the trade") { current_path == trade_path(token: trades[other].token, locale: :en) }
     assert_selector "section.trades.trades--board #trade-thread"
-    assert_no_selector "nav.trades__list"
+    assert_selector "nav.trades-rail a.trades-rail__trade[aria-current=page][aria-label^='#{other},']"
     assert_title "Trade with #{other}"
 
-    click_link "List"
+    find("nav.trades-rail a.trades-rail__new").click
 
-    assert_current_path trades_path(locale: :en)
-    assert_selector "a.trade-row", count: 2
+    assert_current_path new_trade_path(locale: :en)
+    assert_selector "nav.trades-rail a.trades-rail__new[aria-current=page]"
+    assert_selector ".trade-chooser a.trade-chooser__row", count: 2
   end
 
-  test "on a phone a row opens the board screen in place of the list" do
+  test "on a phone a row of the list opens the board screen in place of the list, and the back arrow returns to it" do
     trades = proposals_to_hugo
     resize_to(390, 844)
     sign_in @hugo
     visit trades_path(locale: :en)
+    assert_no_selector "nav.trades-rail"
+    assert_no_selector "#trade-board"
 
     find("a.trade-row", text: /max/i).click
 
     assert_selector "section.trades--board #trade-board-heading", text: /max/i
-    assert_no_selector ".trades__list", visible: true
-    assert_selector ".top-bar__phone-back[href='/en/trades']"
+    assert_selector "section.trades--board #trade-thread"
+    assert_no_selector ".trades__list"
     assert_equal trade_path(token: trades["Max"].token, locale: :en), current_path
+
+    find(".top-bar__phone-back[href='/en/trades']").click
+
+    assert_current_path trades_path(locale: :en)
+    assert_selector "a.trade-row", count: 2
   end
 end

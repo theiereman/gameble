@@ -1,0 +1,86 @@
+/* ---- The rail of trades beside an open trade: the new trade, the trades in progress, the trades finished. Phone screens list them instead. ---- */
+
+.trades-rail {
+  position: relative;
+  z-index: 1;
+  padding: var(--space-4) 0;
+  background: var(--color-panel);
+  box-shadow: var(--panel-border);
+}
+
+.trades-rail__items {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.trades-rail__item {
+  display: flex;
+}
+
+.trades-rail__rule {
+  width: 32px;
+  height: 2px;
+  background: var(--color-line);
+}
+
+.trades-rail__new {
+  position: relative;
+  width: var(--space-touch-min);
+  height: var(--space-touch-min);
+  margin: 0;
+}
+
+.trades-rail__new .trades-pill {
+  position: absolute;
+  top: calc(-1 * var(--space-3));
+  right: calc(-1 * var(--space-3));
+}
+
+.trades-rail__trade {
+  position: relative;
+  display: block;
+  width: var(--space-touch-min);
+  height: var(--space-touch-min);
+  box-shadow: inset 0 0 0 2px var(--color-line);
+}
+
+.trades-rail__trade:hover {
+  box-shadow: inset 0 0 0 2px var(--color-accent);
+}
+
+.trades-rail__trade[aria-current],
+.trades-rail__new[aria-current] {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.trades-rail__trade:focus-visible,
+.trades-rail__new:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.trades-rail__avatar {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.trades-rail__trade--ended .trades-rail__avatar {
+  opacity: 0.55;
+}
+
+@media (max-width: 719px) {
+  .trades-rail {
+    display: none;
+  }
+}
+
+.trades-rail__new > [aria-hidden] {
+  font: var(--font-number);
+}

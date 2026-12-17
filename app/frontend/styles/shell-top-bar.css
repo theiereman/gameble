@@ -49,17 +49,6 @@
   display: inline-flex;
 }
 
-/* A trade open beside its thread has given up the list's column: from 900px its back reads LISTE in place of the trail's. */
-@media (min-width: 900px) {
-  .top-bar__start > .top-bar__phone-back[data-thread-list-back] {
-    display: inline-flex;
-  }
-
-  .top-bar__start:has(> .top-bar__phone-back[data-thread-list-back]) > .top-bar__previous {
-    display: none;
-  }
-}
-
 .top-bar__start > .top-bar__bridge,
 .top-bar__start > .top-bar__phone-brand,
 .top-bar__start > .top-bar__previous[hidden] {

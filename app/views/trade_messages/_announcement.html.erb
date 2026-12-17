@@ -1,3 +1,2 @@
 <%# locals: (line:) %>
-<%= tag.p t("trades.thread.announcement", name: friend_name(line.author), text: truncate(line.body, length: 100, omission: "…")),
-      data: { notice: t("trades.thread.new_message", name: friend_name(line.author)) } %>
+<%= tag.p t("trades.thread.announcement", name: friend_name(line.author), text: truncate(line.body, length: 100, omission: "…")) %>
