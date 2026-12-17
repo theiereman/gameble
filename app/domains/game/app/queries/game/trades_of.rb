@@ -24,7 +24,7 @@ module Game
       return Result.new(yours: [], theirs: [], recent: []) unless player
 
       since = now - RECENT
-      trades = of(player).where("closed_at IS NULL OR closed_at >= ?", since).to_a
+      trades = Trade.involving(player).where("closed_at IS NULL OR closed_at >= ?", since).to_a
       rows = rows(player, trades, now)
       recent = rows.reject(&:open?).select { |row| row.ended_at >= since }.sort_by { |row| [ -row.ended_at.to_f, -row.id ] }
       yours, theirs = rows.select(&:open?).sort_by { |row| [ row.expires_at, row.id ] }.partition(&:waiting_on_you?)
@@ -34,13 +34,8 @@ module Game
     def self.find(player, token, now: Time.current)
       return unless player && token.is_a?(String)
 
-      rows(player, of(player).where(token:).to_a, now).first
+      rows(player, Trade.involving(player).where(token:).to_a, now).first
     end
-
-    def self.of(player)
-      Trade.where(proposer_id: player.id).or(Trade.where(recipient_id: player.id))
-    end
-    private_class_method :of
 
     def self.rows(player, trades, now)
       return [] if trades.empty?

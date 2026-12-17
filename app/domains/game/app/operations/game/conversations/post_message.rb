@@ -1,6 +1,8 @@
 module Game
   module Conversations
     class PostMessage < Operation
+      include TradeSteps
+
       MAX_LENGTH = 1_000
       MAX_MESSAGES = 500
 
@@ -9,7 +11,8 @@ module Game
         body = step clean(body)
 
         transaction do
-          trade = step lock_open_trade(player, trade_token, now)
+          trade = step find_trade_by_token(player, trade_token)
+          trade = step lock_open(trade, now)
           conversation = Conversation.create_or_find_by!(trade_id: trade.id, kind: "trade")
           conversation.lock!
           other = step connected_participant(player, conversation)
@@ -30,10 +33,7 @@ module Game
         text.length > MAX_LENGTH ? Failure(:message_too_long) : Success(text)
       end
 
-      def lock_open_trade(player, token, now)
-        trade = (Trade.find_by(token:) if token.is_a?(String))
-        return Failure(:trade_not_found) unless trade && [ trade.proposer_id, trade.recipient_id ].include?(player.id)
-
+      def lock_open(trade, now)
         trade = Trade.lock("FOR SHARE").find(trade.id)
         trade.open? && !trade.expired?(now) ? Success(trade) : Failure(:trade_not_open)
       end

@@ -9,7 +9,7 @@ module Game
         return not_found unless message && reporter && message.author_id != reporter.id && message.hidden_at.nil?
 
         trade = Trade.find_by(id: message.conversation.trade_id)
-        return not_found unless trade && [ trade.proposer_id, trade.recipient_id ].include?(reporter.id)
+        return not_found unless trade&.involves?(reporter)
 
         author = Accounts::PlayerDirectory.call.find_by(id: message.author_id)
         author ? Dry::Monads::Success(Subject.new(player: author, token: message.token, text: message.body, trade_token: trade.token)) : not_found

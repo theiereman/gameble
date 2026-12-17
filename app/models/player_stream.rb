@@ -36,6 +36,11 @@ module PlayerStream
       [ player.stream_key, locale.to_s ]
     end
 
+    def broadcast(player, locale, partial:, locals:)
+      content = I18n.with_locale(locale) { ApplicationController.render(partial:, formats: [ :turbo_stream ], locals:) }
+      Turbo::StreamsChannel.broadcast_stream_to(*streamables(player, locale), content:)
+    end
+
     def name(player, locale)
       streamables(player, locale).join(":")
     end

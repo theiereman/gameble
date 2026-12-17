@@ -45,7 +45,12 @@ module Game
 
     def find_trade(player, trade_id)
       trade = Trade.find_by(id: trade_id)
-      trade && [ trade.proposer_id, trade.recipient_id ].include?(player.id) ? Success(trade) : Failure(:trade_not_found)
+      trade&.involves?(player) ? Success(trade) : Failure(:trade_not_found)
+    end
+
+    def find_trade_by_token(player, token)
+      trade = (Trade.find_by(token:) if token.is_a?(String))
+      trade&.involves?(player) ? Success(trade) : Failure(:trade_not_found)
     end
 
     def lock_trade(trade)

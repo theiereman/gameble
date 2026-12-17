@@ -30,7 +30,10 @@ class PlayerStreamJob < ApplicationJob
         messages: own.filter_map { Game::Conversations::TradeThread.message(it[:message], player) if it[:message] }
       }
       outbid_listings = own.filter_map { it[:outbid_listing_id] }.uniq
-      I18n.available_locales.each { broadcast(player, it, locals.merge(outbid_lines: outbid_lines(player, it, outbid_listings), player:, received: received(player, locals, it))) }
+      I18n.available_locales.each do |locale|
+        PlayerStream.broadcast(player, locale, partial: "player_streams/update",
+          locals: locals.merge(outbid_lines: outbid_lines(player, locale, outbid_listings), player:, received: received(player, locals, locale)))
+      end
     end
   end
 
@@ -61,12 +64,5 @@ class PlayerStreamJob < ApplicationJob
     return [] if ids.empty?
 
     Accounts::PlayersInGoodStanding.call(ids)
-  end
-
-  def broadcast(player, locale, locals)
-    content = I18n.with_locale(locale) do
-      ApplicationController.render(partial: "player_streams/update", formats: [ :turbo_stream ], locals:)
-    end
-    Turbo::StreamsChannel.broadcast_stream_to(*PlayerStream.streamables(player, locale), content:)
   end
 end

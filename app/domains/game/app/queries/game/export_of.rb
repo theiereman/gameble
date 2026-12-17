@@ -210,7 +210,7 @@ module Game
     end
 
     def self.trades(player, now)
-      trades = Trade.where(proposer_id: player.id).or(Trade.where(recipient_id: player.id)).order(:proposed_at, :id).to_a
+      trades = Trade.involving(player).order(:proposed_at, :id).to_a
       items = TradeItem.where(trade_id: trades.map(&:id)).order(:card_season_id).group_by(&:trade_id)
       opened_at = TradeView.where(player_id: player.id).pluck(:trade_id, :seen_at).to_h
       trades.map do |trade|

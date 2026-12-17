@@ -2,11 +2,13 @@ module Game
   module Conversations
     # Moves a player's read pointer of a trade's thread to the newest message they can see, so the bell stops counting them.
     class MarkConversationRead < Operation
+      include TradeSteps
+
       def call(player:, trade_token:)
         player = step require_player(player)
 
         transaction do
-          trade = step own_trade(player, trade_token)
+          trade = step find_trade_by_token(player, trade_token)
           conversation = Conversation.find_by(trade_id: trade.id)
           if conversation
             step write(player, conversation)
@@ -17,11 +19,6 @@ module Game
       end
 
       private
-
-      def own_trade(player, token)
-        trade = (Trade.find_by(token:) if token.is_a?(String))
-        trade && [ trade.proposer_id, trade.recipient_id ].include?(player.id) ? Success(trade) : Failure(:trade_not_found)
-      end
 
       def write(player, conversation)
         newest = conversation.messages.shown_to(player).maximum(:id)

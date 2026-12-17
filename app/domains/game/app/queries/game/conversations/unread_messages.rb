@@ -25,7 +25,7 @@ module Game
       end
 
       def self.unread(player)
-        mine = Trade.where(proposer_id: player.id).or(Trade.where(recipient_id: player.id)).select(:id)
+        mine = Trade.involving(player).select(:id)
         Message.where(conversation_id: Conversation.where(trade_id: mine).select(:id), hidden_at: nil).where.not(author_id: player.id)
           .where(PAST_POINTER, player.id)
       end

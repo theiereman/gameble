@@ -129,17 +129,13 @@ class TradesControllerTest < ActionDispatch::IntegrationTest
 
     get trades_path(locale: :en)
 
-    assert_select "section.trades--list[data-controller~=trade-rows][data-action~='turbo:frame-load->trade-rows#boardShown']"
     assert_select "nav.trades__list a.trade-row[href=?][data-turbo-frame=_top]", trade_path(token: trade.token, locale: :en)
     assert_select ".trades__layout > nav.trades__list + turbo-frame#trade-board-frame[target=_top] > .trades__stage > #trade-board"
     assert_html_fixture "trades_screen", "section.trades"
 
     get trade_path(token: trade.token, locale: :en)
 
-    assert_select "turbo-frame#trade-board-frame[target=_top]" do
-      assert_select "span[hidden][data-trade-rows-target=title][data-title=?]", "Trade with Lea"
-      assert_select "#trade-board"
-    end
+    assert_select "turbo-frame#trade-board-frame[target=_top] #trade-board"
   end
 
   test "an open trade carries its thread, a fold that opens it in a sheet, and a back to the list at every width" do

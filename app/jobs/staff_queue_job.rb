@@ -8,16 +8,7 @@ class StaffQueueJob < ApplicationJob
 
     count = StaffQueue.count
     staff.each do |player|
-      I18n.available_locales.each { broadcast(player, it, count) }
+      I18n.available_locales.each { PlayerStream.broadcast(player, it, partial: "staff_queues/broadcast", locals: { count: }) }
     end
-  end
-
-  private
-
-  def broadcast(player, locale, count)
-    content = I18n.with_locale(locale) do
-      ApplicationController.render(partial: "staff_queues/broadcast", formats: [ :turbo_stream ], locals: { count: })
-    end
-    Turbo::StreamsChannel.broadcast_stream_to(*PlayerStream.streamables(player, locale), content:)
   end
 end
