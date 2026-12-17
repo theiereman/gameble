@@ -1111,7 +1111,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_150002) do
     t.bigint "order_id"
     t.index ["listing_id", "player_id", "kind"], name: "index_game_market_ledger_entries_one_settlement", unique: true, where: "(((kind)::text = 'stamp'::text) OR ((kind)::text = 'purchase'::text) OR ((kind)::text = 'sale'::text) OR ((kind)::text = 'commission'::text))"
     t.index ["order_id", "player_id", "kind"], name: "index_game_market_ledger_entries_one_order_entry", unique: true, where: "(order_id IS NOT NULL)"
-    t.index ["player_id", "created_at"], name: "index_game_market_ledger_entries_fees", where: "(((kind)::text = 'stamp'::text) OR ((kind)::text = 'commission'::text))"
+    t.index ["player_id", "created_at"], name: "index_game_market_ledger_entries_sales", where: "((kind)::text = 'sale'::text)"
     t.index ["player_id"], name: "index_game_market_ledger_entries_on_player_id"
     t.index ["settings_id"], name: "index_game_market_ledger_entries_on_settings_id"
     t.check_constraint "kind::text ~ '^(mint|stamp|hold|release|purchase|sale|commission|forfeit|archive_purchase|slot_purchase)$'::text", name: "game_market_ledger_entries_kind_check"
@@ -1625,7 +1625,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_150002) do
     t.bigint "squad_id", null: false
     t.integer "duels"
     t.integer "capsules"
-    t.bigint "fees"
+    t.bigint "sales"
     t.integer "fronts_won"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
@@ -1649,7 +1649,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_150002) do
     t.index ["status"], name: "index_game_squad_wars_running", where: "((status)::text = 'running'::text)"
     t.index ["token"], name: "index_game_squad_wars_on_token", unique: true
     t.check_constraint "EXTRACT(isodow FROM starts_at) = 1::numeric", name: "game_squad_wars_monday_check"
-    t.check_constraint "decided_by IS NULL OR decided_by::text = 'fronts'::text OR decided_by::text = 'capsules'::text OR decided_by::text = 'fees'::text OR decided_by::text = 'age'::text", name: "game_squad_wars_decided_by_check"
+    t.check_constraint "decided_by IS NULL OR decided_by::text = 'fronts'::text OR decided_by::text = 'capsules'::text OR decided_by::text = 'sales'::text OR decided_by::text = 'age'::text", name: "game_squad_wars_decided_by_check"
     t.check_constraint "ends_at = (starts_at + 'P7D'::interval)", name: "game_squad_wars_window_check"
     t.check_constraint "status::text = 'running'::text OR status::text = 'settled'::text", name: "game_squad_wars_status_check"
   end
