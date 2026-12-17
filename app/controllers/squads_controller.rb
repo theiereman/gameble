@@ -31,7 +31,7 @@ class SquadsController < ApplicationController
 
     @board = Game::Squads::WarBoard.for(@squad)
     @counters = Game::Squads::WarBoard.member_rows(@members, @board)
-    @sat_out = Game::Squads::CurrentWar.sat_out_reason(@squad) || :odd unless @board
+    @unpaired_reason = Game::Squads::CurrentWar.unpaired_reason(@squad) unless @board
     @plays_next_war = @board.present? && @board.figures_of(current_player.id).nil?
   end
 

@@ -2,6 +2,8 @@ module Game
   module Squads
     # The three fronts of a war and each member's own counters, read from the duels, capsules and fees of the war's window.
     module WarFigures
+      FRONTS = %i[duels capsules fees].freeze
+
       MemberFigures = Data.define(:player_id, :duels, :capsules, :fees)
       SideFigures = Data.define(:side, :members) do
         def duels = members.sum(&:duels)
@@ -17,7 +19,7 @@ module Game
         counted = present.empty? ? {} : { duels: duels_won(war, present, window), capsules: capsules_opened(present, window), fees: fees_paid(present, window) }
 
         rosters.map do |side, ids|
-          members = (ids & present).sort.map { |id| MemberFigures.new(player_id: id, **%i[duels capsules fees].index_with { |front| counted.dig(front, id) || 0 }) }
+          members = (ids & present).sort.map { |id| MemberFigures.new(player_id: id, **FRONTS.index_with { |front| counted.dig(front, id) || 0 }) }
           SideFigures.new(side:, members:)
         end
       end

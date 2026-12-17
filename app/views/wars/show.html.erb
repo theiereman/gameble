@@ -21,7 +21,7 @@
           <span class="war__won" aria-hidden="true"><b class="war__won-ours"><%= @board.fronts_won %></b> – <b class="war__won-theirs"><%= @board.fronts_lost %></b></span>
           <span class="visually-hidden"><%= t(".won_spoken", ours: squad_name(ours.squad), ours_count: @board.fronts_won, theirs: squad_name(theirs.squad), theirs_count: @board.fronts_lost) %></span>
           <span class="war__won-label"><%= t(".fronts_won") %></span>
-          <% if @board.tiebreak %><span class="war__tiebreak"><%= t(".tiebreak.#{@board.tiebreak}") %></span><% end %>
+          <% if @board.tiebreak %><span class="war__tiebreak"><%= squad_war_tiebreak(@board) %></span><% end %>
         </div>
       <% end %>
     <% end %>

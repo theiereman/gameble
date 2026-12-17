@@ -34,7 +34,7 @@ class DuelChallenge
     DuelChallengeSheet.new(player, decks: DeckList.new(player, locale: @locale))
   end
 
-  def too_late? = @duel.squad_war.present? && Game::Squads::WarDuelTiming.too_late?(@duel.squad_war, live: !deferred?, days: days_per_move, challenged_at: @duel.created_at)
+  def too_late? = Game::Squads::WarDuelTiming.too_late?(@duel.squad_war, live: !deferred?, days: days_per_move, challenged_at: @duel.created_at)
 
   def pending? = @duel.state == "challenged"
 

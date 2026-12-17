@@ -21,7 +21,7 @@
       <%= render CrestComponent.new(squad: panel.squad, size: 16) %>
       <span class="war-panel__name"><%= squad_name(panel.squad) %></span>
     </p>
-    <p class="war-panel__quiet"><%= t("wars.unpaired.#{panel.reason == :ineligible ? "ineligible" : "no_opponent"}") %></p>
+    <p class="war-panel__quiet"><%= war_unpaired_line(panel.reason) %></p>
   <% else %>
     <p class="war-panel__quiet"><%= t(".no_squad") %></p>
   <% end %>

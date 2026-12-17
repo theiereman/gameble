@@ -20,8 +20,8 @@ search:
 # Failure keys are built from failure codes at runtime (Steam::ClaimedSteamId.failure_key,
 # Accounts::SignIn.failure_key, Game::Operation), which the static search cannot see.
 ignore_unused:
-  # The war screen's labels, states and lines, looked up by front kind, front state or unpaired reason.
-  - "wars.{captions,counters,fronts,states,unpaired}.*"
+  # The war screen's labels, states and lines, looked up by front kind or front state.
+  - "wars.{captions,counters,fronts,states}.*"
   - "wars.counters.*.*"
   - "wars.front_spoken*"
   - "wars.show.{caption,tiebreak}.*"

@@ -8,7 +8,7 @@
     <thead>
       <tr>
         <th scope="col"><span class="visually-hidden"><%= t("wars.roster.member") %></span></th>
-        <% %i[duels capsules fees].each do |kind| %>
+        <% Game::Squads::WarBoard::FRONTS.each do |kind| %>
           <th scope="col"><span aria-hidden="true"><%= t("wars.counters.#{kind}.short") %></span><span class="visually-hidden"><%= t("wars.counters.#{kind}.long") %></span></th>
         <% end %>
         <% if challenges %><th scope="col"><span class="visually-hidden"><%= t("wars.duel.heading") %></span></th><% end %>
@@ -18,7 +18,7 @@
       <% rows.each do |row| %>
         <tr class="war-roster__member">
           <th scope="row"><span class="war-roster__cell"><%= render "wars/member_cell", row:, shown: visible[row.player.id], friends: %></span></th>
-          <% %i[duels capsules fees].each do |kind| %><td class="war-roster__figure"><%= war_figure(row.figures.public_send(kind)) %></td><% end %>
+          <% Game::Squads::WarBoard::FRONTS.each do |kind| %><td class="war-roster__figure"><%= war_figure(row.figures.public_send(kind)) %></td><% end %>
           <% if challenges %><td class="war-roster__duel"><%= render "wars/duel_cell", player: row.player, challenges: %></td><% end %>
         </tr>
       <% end %>
@@ -31,7 +31,7 @@
       <span class="war-roster__cell"><%= render "wars/member_cell", row:, shown: visible[row.player.id], friends: %></span>
       <% if counters %>
         <span class="war-roster__line">
-          <% %i[duels capsules fees].each_with_index do |kind, index| %><%= "·" if index.positive? %>
+          <% Game::Squads::WarBoard::FRONTS.each_with_index do |kind, index| %><%= "·" if index.positive? %>
             <span class="war-roster__counter"><%= t("wars.counters.#{kind}.short_label") %> <%= war_figure(row.figures.public_send(kind)) %></span>
           <% end %>
         </span>

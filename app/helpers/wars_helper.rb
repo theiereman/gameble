@@ -24,5 +24,7 @@ module WarsHelper
 
   def war_front_state(front) = front.won? ? :won : (front.lost? ? :lost : :tied)
 
+  def war_unpaired_line(reason) = reason == :ineligible ? t("wars.unpaired.ineligible") : t("wars.unpaired.no_opponent")
+
   def war_idle_front(kind) = Game::Squads::WarBoard::Front.new(kind:, ours: 0, theirs: 0)
 end

@@ -10,10 +10,12 @@ module Game
         war = SquadWar.running.where(starts_at: ..now).joins(:sides).where(game_squad_war_sides: { squad_id: squad.id }).order(starts_at: :desc).first
         return unless war
 
-        Row.new(war:, opponent: Squad.find(war.sides.where.not(squad_id: squad.id).pick(:squad_id)), settling: now >= war.ends_at)
+        Row.new(war:, opponent: war.opponent_of(squad), settling: now >= war.ends_at)
       end
 
       def self.sat_out_reason(squad, now: Time.current) = SquadSitOut.where(squad_id: squad.id, starts_at: Squads.week_start(now)).pick(:reason)&.to_sym
+
+      def self.unpaired_reason(squad, now: Time.current) = sat_out_reason(squad, now:) || :odd
     end
   end
 end

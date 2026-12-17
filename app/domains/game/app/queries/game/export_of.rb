@@ -119,7 +119,7 @@ module Game
       tokens = Pack.where(id: rows.filter_map(&:capsule_pack_id)).pluck(:id, :token).to_h
       rows.map do |row|
         war = row.side.war
-        outcome = war.settled? ? (war.winner_side_id == row.side_id ? "won" : "lost") : "running"
+        outcome = war.settled? ? (row.side.won? ? "won" : "lost") : "running"
         SquadWarRow.new(starts_at: war.starts_at, ends_at: war.ends_at, squad_name: Squads::DisplayName.for(row.side.squad, player),
           left_at: row.left_at, outcome:, capsule_token: tokens[row.capsule_pack_id])
       end

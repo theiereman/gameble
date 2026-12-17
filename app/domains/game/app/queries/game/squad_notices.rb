@@ -35,7 +35,7 @@ module Game
     def self.war_line(notice, player:, now:)
       war = SquadWar.running.where(ends_at: now..).find_by(token: notice.subject_token) or return
       own = SquadWarSide.find_by(id: SquadWarMember.where(player_id: player.id, starts_at: war.starts_at).select(:side_id)) or return
-      rival = Squad.find(war.sides.where.not(id: own.id).pick(:squad_id))
+      rival = war.opponent_of(own.squad)
       BellItems::SquadLine.new(kind: :war_started, token: war.token, squad_token: own.squad.token, squad_name: Squads::DisplayName.for(rival, player), inviter: nil, noticed_at: notice.created_at)
     end
     private_class_method :war_line
@@ -43,10 +43,10 @@ module Game
     def self.result_line(notice, player:, now:)
       return if notice.created_at < now - BellItems::FINISHED_FOR
 
-      war = SquadWar.where(status: "settled").find_by(token: notice.subject_token) or return
+      war = SquadWar.settled.find_by(token: notice.subject_token) or return
       member = SquadWarMember.find_by(player_id: player.id, starts_at: war.starts_at) or return
       own, rival = war.sides.partition { it.id == member.side_id }.map(&:first)
-      won = war.winner_side_id == own.id
+      won = own.won?
       result = BellItems::WarResult.new(won:, ours: own.fronts_won, theirs: rival.fronts_won, decided_by: war.decided_by, capsule: won && member.left_at.nil?)
       BellItems::SquadLine.new(kind: :war_result, token: war.token, squad_token: own.squad.token, squad_name: Squads::DisplayName.for(rival.squad, player), inviter: nil, noticed_at: notice.created_at, result:)
     end

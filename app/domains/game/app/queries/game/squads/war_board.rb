@@ -2,7 +2,7 @@ module Game
   module Squads
     # What the war screen, the Pont's panel and the squad page's counters show: both sides of a war, each roster with its counters, and the three fronts.
     module WarBoard
-      FRONTS = %i[duels capsules fees].freeze
+      FRONTS = WarFigures::FRONTS
 
       Member = Data.define(:player, :leader, :figures) do
         def leader? = leader
@@ -56,7 +56,7 @@ module Game
         board = self.for(squad)
         return Panel.new(state: :war, squad:, board:, reason: nil) if board
 
-        Panel.new(state: :unpaired, squad:, board: nil, reason: CurrentWar.sat_out_reason(squad) || :odd)
+        Panel.new(state: :unpaired, squad:, board: nil, reason: CurrentWar.unpaired_reason(squad))
       end
 
       # The squad page's members with this war's counters: the roster's own figures, zero for a member who joined after the pairing or in a week without a war.

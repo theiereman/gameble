@@ -1,5 +1,5 @@
 <%= render layout: "squads/shell", locals: { squad: @squad, tab: :members, member_count: @members.size, member: @viewer_member } do %>
-  <%= render "squads/war", reason: @sat_out if @sat_out %>
+  <%= render "squads/unpaired", reason: @unpaired_reason if @unpaired_reason %>
   <% if @plays_next_war %>
     <p class="squad__note squad__war-note"><%= t("wars.late_joiner") %></p>
   <% end %>

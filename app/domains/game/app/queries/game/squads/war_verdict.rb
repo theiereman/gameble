@@ -12,7 +12,7 @@ module Game
         Verdict.new(winner:, loser: winner.equal?(first) ? second : first, decided_by: decided_by || :age, fronts_won:)
       end
 
-      def self.fronts_over(side, other) = %i[duels capsules fees].count { side.public_send(it) > other.public_send(it) }
+      def self.fronts_over(side, other) = WarFigures::FRONTS.count { side.public_send(it) > other.public_send(it) }
 
       def self.older(first, second)
         [ first, second ].min_by { [ it.side.squad.created_at, it.side.squad_id ] }
