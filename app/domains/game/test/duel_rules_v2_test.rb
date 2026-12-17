@@ -27,7 +27,8 @@ class Game::DuelRulesV2Test < ActiveSupport::TestCase
     assert_equal Game::DuelRules, Game::DuelRules.for(1)
     assert_equal rules, Game::DuelRules.for(2)
     assert_equal Game::DuelRules::V3, Game::DuelRules.for(3)
-    assert_raises(KeyError) { Game::DuelRules.for(4) }
+    assert_equal Game::DuelRules::V4, Game::DuelRules.for(4)
+    assert_raises(KeyError) { Game::DuelRules.for(5) }
   end
 
   test "a hit destroys the target, hurts the opponent by ATQ - DEF and refills the hands" do

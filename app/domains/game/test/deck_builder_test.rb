@@ -38,8 +38,8 @@ class Game::DeckBuilderTest < ActiveSupport::TestCase
     Game::Deck::RECIPES.each do |recipe|
       ids = Game::DeckBuilder.call(recipe, candidates)
       5.times { |seed| assert_equal ids, Game::DeckBuilder.call(recipe, candidates.shuffle(random: Random.new(seed))) }
-      assert_includes Game::DuelRules.in_force::DECK_SIZES, ids.size
-      assert_operator cost(candidates, ids), :<=, Game::DuelRules.in_force.deck_budget
+      assert_includes Game::DuelRules.of_kind(:lanes)::DECK_SIZES, ids.size
+      assert_operator cost(candidates, ids), :<=, Game::DuelRules.of_kind(:lanes).deck_budget
       assert_equal ids.size, fielded(candidates, ids).map(&:card_id).uniq.size
       assert fielded(candidates, ids).all? { Game::DeckBuilder.rules.game_deck_recipe(recipe).costs.cover?(it.cost) }
     end
@@ -52,7 +52,7 @@ class Game::DeckBuilderTest < ActiveSupport::TestCase
     costs = Game::Deck::RECIPES.map { cost(candidates, Game::DeckBuilder.call(it, candidates)) }
 
     assert_equal({ "stars" => 8, "cults" => 9, "balanced" => 10 }, sizes)
-    assert_equal [ Game::DuelRules.in_force.deck_budget ] * 3, costs
+    assert_equal [ Game::DuelRules.of_kind(:lanes).deck_budget ] * 3, costs
   end
 
   test "a collection holding every pair of values gives three different shapes of attack and defence" do

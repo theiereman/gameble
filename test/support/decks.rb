@@ -1,12 +1,14 @@
 require_relative "game_sets"
 require_relative "holdings"
 require_relative "../../app/domains/game/test/support/deck_of"
+require_relative "../../app/domains/game/test/support/arena_decks"
 
 # Builds what a deck takes: editions a player holds, given duel values, and second editions of their games in a later season.
 module Decks
   include GameSets
   include Holdings
   include DeckOf
+  include ArenaDecks
 
   # `count` editions of a new published season, held by `player` and ranked; their card-season ids.
   def ranked_cards(player, count, quantity: 1, titles: nil)

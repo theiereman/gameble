@@ -22,7 +22,7 @@ module Game
 
     def practice_duel(token)
       duel = DuelByToken.call(token)
-      duel&.practice? && duel.lanes? ? Success(duel) : Failure(:duel_not_found)
+      duel&.practice? && duel.turns? ? Success(duel) : Failure(:duel_not_found)
     end
 
     # Planned before the lock: the planner is slow and must not hold the duel's locks.
@@ -30,6 +30,8 @@ module Game
       return Success([]) if duel.placed?(DuelClock::BOT_ROLE, turn)
 
       step awaiting(duel, turn)
+      return Success(ArenaPlanner.new(board: duel.revealed_board, role: DuelClock::BOT_ROLE).placements.map(&:to_h)) if duel.arena?
+
       seat = duel.seats.find { it.role == DuelClock::BOT_ROLE.to_s }
       Success(LanesPlanner.for(DuelView.for(duel, seat)).placements.map(&:to_h))
     end

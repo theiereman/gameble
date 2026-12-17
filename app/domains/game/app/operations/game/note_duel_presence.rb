@@ -29,14 +29,14 @@ module Game
       restart_turn_clock(duel, mine, at) if lapsed
       mine.update_columns(present_until: at + DuelClock::LEASE, away_noted: false)
       gone.each { it.update_columns(away_noted: true) }
-      return Success() unless (returned || gone.any?) && duel.state == "active" && duel.lanes?
+      return Success() unless (returned || gone.any?) && duel.state == "active" && duel.turns?
 
       duel.update_columns(move_number: duel.move_number + 1)
       publish(DuelPresenceChanged.new(data: { duel_id: duel.id }), stream_name: Operation.stream_name(mine.player_id))
     end
 
     def restart_turn_clock(duel, seat, at)
-      return unless duel.state == "active" && duel.lanes? && duel.current_rules? && seat.present_until
+      return unless duel.state == "active" && duel.turns? && duel.current_rules? && seat.present_until
       return if seat.clock_restarted_turn == duel.awaited_turn || duel.placed?(seat.role)
 
       deadline = [ duel.move_deadline_at, at + DuelClock::TURN ].max

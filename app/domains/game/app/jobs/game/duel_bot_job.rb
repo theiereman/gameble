@@ -6,7 +6,7 @@ module Game
     end
 
     def perform(token, stamp)
-      PlaceBotCards.new.call(token:, turn: stamp) if DuelByToken.call(token)&.lanes?
+      PlaceBotCards.new.call(token:, turn: stamp) if DuelByToken.call(token)&.turns?
     end
   end
 end

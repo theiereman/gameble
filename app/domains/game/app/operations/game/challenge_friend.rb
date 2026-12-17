@@ -11,7 +11,7 @@ module Game
         TradeLocks.players(player.id, friend.id)
         step befriended(player, friend)
         step free(player, friend, days)
-        deck = step FrozenDeck.for(player, deck_token:)
+        deck = step frozen_deck(player, deck_token)
         duel = open_challenge(player, friend, deck, days)
         step duel_published(DuelChallengeSent, player, duel, duel.seats.index_by { it.role.to_sym })
         enqueue_deadline(duel)

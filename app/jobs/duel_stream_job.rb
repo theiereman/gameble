@@ -3,7 +3,7 @@ class DuelStreamJob < ApplicationJob
 
   def perform(duel_id, **)
     duel = Game::DuelForBoard.call(duel_id)
-    return unless duel&.started? && duel.lanes?
+    return unless duel&.started? && duel.turns?
 
     humans = Accounts::PlayersById.call(duel.seats.filter_map(&:player_id)).reject(&:bot?).map(&:id)
     duel.seats.select { humans.include?(it.player_id) }.each do |seat|

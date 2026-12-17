@@ -42,7 +42,7 @@ module Game
     def self.wanted_kinds(duel, seats)
       case duel.state
       when "challenged" then seats[:opponent].status == "invited" ? { "opponent" => "received" } : {}
-      when "active" then duel.lanes? ? DeferredDuels.awaited_roles(duel).index_with("your_turn") : {}
+      when "active" then duel.turns? ? DeferredDuels.awaited_roles(duel).index_with("your_turn") : {}
       when "lapsed" then { "challenger" => "lapsed" }
       when "finished" then { "challenger" => "finished", "opponent" => "finished" }
       else {}

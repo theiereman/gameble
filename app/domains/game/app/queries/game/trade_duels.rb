@@ -34,15 +34,15 @@ module Game
 
       role = seat.role
       other = DuelRules.other(role).to_s
-      tally = duel.lanes? ? "score" : "life"
+      tally = duel.turns? ? "score" : "life"
       Duelled.new(token: duel.token, move_number: duel.move_number, state: duel.state, by_you: role == "challenger", deck_token: seat.deck_token,
-        lanes: duel.lanes?, days_per_move: duel.days_per_move, turn: duel.awaited_turn, your_turn: your_turn?(duel, role), deadline: duel.move_deadline_at,
+        lanes: duel.turns?, days_per_move: duel.days_per_move, turn: duel.awaited_turn, your_turn: your_turn?(duel, role), deadline: duel.move_deadline_at,
         your_tally: duel[:"#{role}_#{tally}"], their_tally: duel[:"#{other}_#{tally}"], shots:, outcome: outcome(duel, role))
     end
     private_class_method :seen
 
     def self.your_turn?(duel, role)
-      return duel.shooter == role unless duel.lanes?
+      return duel.shooter == role unless duel.turns?
 
       duel.state == "active" && !duel.placed?(role)
     end

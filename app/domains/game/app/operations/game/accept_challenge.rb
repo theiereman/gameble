@@ -12,7 +12,7 @@ module Game
         step answerable(duel, seats, player, move_number)
         step(duel.current_rules? ? Success() : Failure(:superseded))
         step befriended(player, Accounts::PlayerDirectory.call.find_by(id: seats[:challenger].player_id))
-        deck = step FrozenDeck.for(player, deck_token:)
+        deck = step frozen_deck(player, deck_token)
         step stake_trade(duel, seats, player) if duel.trade_id
         start(duel, seats, deck:)
         step duel_published(DuelChallengeAccepted, player, duel, seats)

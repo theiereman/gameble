@@ -50,6 +50,7 @@ module Game
         def fatigue(role) = side(role)[:fatigue]
         def unit_card(role, unit) = unit[:token] ? Tokens.card(unit[:token]) : card(role, unit[:card])
         def placed(role) = turns.flat_map { (it.placements.fetch(role) || []).map(&:card) }
+        def cards_out(role) = DECK_SIZE - deck(role).size - hand(role).size - slots(role).compact.count { it[:card] }
       end
 
       class DuelOver < StandardError
