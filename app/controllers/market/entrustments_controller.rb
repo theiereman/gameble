@@ -97,7 +97,7 @@ module Market
         @copies = count.positive? ? Game::Market::EntrustableCopies.call(current_player, settings: @settings, card_slug: @card_slug, filter: @filter,
           offset: @pagy.offset, limit: @pagy.limit) : []
         @holds_copies = count.positive? || (listed? && @filter.narrowing? && Game::Market::EntrustableCopies.count(current_player, card_slug: @card_slug).positive?)
-        @card_title = card_title if @card_slug
+        @card_title = card_title if @card_slug && listed?
       end
 
       def card_title
