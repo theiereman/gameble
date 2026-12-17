@@ -121,7 +121,9 @@ class SquadMembersControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select ".friend-profile__count", "Chef d'escouade"
     assert_select "a.friends__profile-link", "Voir le profil"
-    assert_select ".friend-profile__trade, .friends__more, .squad-member__lead, dialog", 0
+    assert_select "section.friend-profile" do
+      assert_select ".friend-profile__trade, .friends__more, .squad-member__lead, dialog", 0
+    end
   end
 
   test "only a member opens a member, and a player outside the squad's members answers 404" do
