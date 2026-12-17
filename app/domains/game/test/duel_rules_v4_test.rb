@@ -1,0 +1,211 @@
+require "test_helper"
+
+class Game::DuelRulesV4Test < ActiveSupport::TestCase
+  def rules = Game::DuelRules::V4
+
+  def card(attack = 1, defence = 1, family: :rpg, rarity: :common, cost: 1, power: nil)
+    rules::Card.new(family:, rarity:, cost:, attack:, defence:, power:)
+  end
+
+  def deck(*cards) = cards + Array.new(rules::DECK_SIZE - cards.size) { card(0, 1) }
+
+  def start(challenger: deck, opponent: deck, mode: :live)
+    rules.start(mode:, challenger:, opponent:, decks: rules::ROLES.index_with { (0...rules::DECK_SIZE).to_a })
+  end
+
+  def at(*pairs) = pairs.map { |card, slot| rules::Placement.new(card:, slot:) }
+
+  def play(board, challenger: [], opponent: [])
+    { challenger:, opponent: }.each { |role, placements| assert_nil rules.refusal(board, role, placements) if placements }
+    rules.reveal(board, challenger:, opponent:)
+  end
+
+  def skip_turns(board, turns) = turns.times.reduce(board) { |played, _| play(played) }
+
+  def without_deck(board, role) = board.with(sides: board.sides.merge(role => board.side(role).merge(deck: [])))
+
+  def kinds(board, role) = board.turns.last.events.select { it.role == role }.map(&:kind)
+
+  test "each side starts with four cards in hand and the rest in its deck" do
+    board = start
+
+    assert_equal [ 0, 1, 2, 3 ], board.hand(:challenger)
+    assert_equal (4..14).to_a, board.deck(:opponent)
+    assert_equal [ nil ] * 5, board.slots(:challenger)
+    assert_equal 2, board.energy
+  end
+
+  test "a deck holds fifteen cards" do
+    assert_raises(ArgumentError) { start(challenger: deck.first(14)) }
+  end
+
+  test "the centre opens first, then its neighbours, then the edges" do
+    opened = (1..3).map { |turn| rules::SLOTS.select { rules.open?(it, turn) } }
+
+    assert_equal [ [ 2 ], [ 1, 2, 3 ], [ 0, 1, 2, 3, 4 ] ], opened
+  end
+
+  test "energy grows by one a turn up to eight" do
+    assert_equal [ 2, 3, 4, 5, 6, 7, 8, 8 ], (1..8).map { rules.energy(it) }
+  end
+
+  test "a placement is refused for a card not in hand, a closed or taken slot, or too much energy" do
+    board = start(challenger: deck(card, card, card(cost: 3)))
+    cases = {
+      at([ 9, 2 ]) => :card_not_in_hand,
+      at([ 0, 2 ], [ 0, 2 ]) => :card_not_in_hand,
+      at([ 0, 1 ]) => :slot_closed,
+      at([ 0, 2 ], [ 1, 2 ]) => :slot_taken,
+      at([ 4, 2 ]) => :card_not_in_hand,
+      at([ 0, 2 ]) => nil,
+      [] => nil
+    }
+
+    cases.each { |placements, refusal| assert_equal [ refusal ], [ rules.refusal(board, :challenger, placements) ], placements.inspect }
+    assert_equal :over_energy, rules.refusal(board, :challenger, at([ 2, 2 ]))
+  end
+
+  test "a card facing an empty slot scores its attack, and one facing a card wears it down" do
+    board = play(start(challenger: deck(card(3, 2)), opponent: deck(card(1, 5))), challenger: at([ 0, 2 ]))
+
+    assert_equal({ challenger: 3, opponent: 0 }, board.scores)
+
+    board = play(skip_turns(board, 0), opponent: at([ 0, 2 ]))
+
+    assert_equal({ challenger: 3, opponent: 0 }, board.scores)
+    assert_equal 3, board.slots(:opponent)[2][:worn]
+    assert_equal 1, board.slots(:challenger)[2][:worn]
+  end
+
+  test "an edge card strikes the slot one step toward the centre and cannot be struck" do
+    board = skip_turns(start(challenger: deck(card(4, 3)), opponent: deck(card(2, 9))), 2)
+    board = play(board, challenger: at([ 0, 0 ]), opponent: at([ 0, 1 ]))
+
+    assert_equal 4, board.slots(:opponent)[1][:worn]
+    assert_equal 0, board.slots(:challenger)[0][:worn]
+    assert_equal 2, board.scores.fetch(:opponent)
+  end
+
+  test "damage beyond a card's defence scores" do
+    board = play(start(challenger: deck(card(5, 1)), opponent: deck(card(0, 2))), challenger: at([ 0, 2 ]), opponent: at([ 0, 2 ]))
+
+    assert_equal 3, board.scores.fetch(:challenger)
+    assert_nil board.slots(:opponent)[2]
+  end
+
+  test "a lead of a hundred points wins" do
+    giant = card(60, 60, cost: 2)
+    board = play(start(challenger: deck(giant)), challenger: at([ 0, 2 ]))
+
+    assert_not board.over?
+
+    board = play(board)
+
+    assert_equal [ :points, :challenger ], [ board.ending, board.result ]
+  end
+
+  test "an empty deck tires its side more every turn and wears its cards" do
+    board = play(without_deck(start(challenger: deck(card(0, 30))), :challenger), challenger: at([ 0, 2 ]))
+    board = skip_turns(board, 1)
+
+    assert_equal [ 2, -3 ], [ board.fatigue(:challenger), board.scores.fetch(:challenger) ]
+    assert_equal 3, board.slots(:challenger)[2][:worn]
+  end
+
+  test "two sides that run out of cards end the duel on the lead" do
+    board = start(challenger: deck(card(1, 1)))
+    sides = { challenger: board.side(:challenger).merge(deck: [], hand: [ 0 ]), opponent: board.side(:opponent).merge(deck: [], hand: []) }
+    board = play(board.with(sides:), challenger: at([ 0, 2 ]))
+
+    assert_equal [ :spent, :challenger ], [ board.ending, board.result ]
+    assert_equal({ challenger: 0, opponent: -1 }, board.scores)
+  end
+
+  test "a family's synergy grows with its cards in play, and a legendary counts twice" do
+    shooter = card(1, 9, family: :fps)
+    legend = card(1, 9, family: :fps, rarity: :legendary)
+    board = skip_turns(start(challenger: deck(shooter, shooter, legend)), 2)
+    board = play(board, challenger: at([ 0, 1 ], [ 1, 2 ], [ 2, 3 ]))
+
+    assert_equal 3 * 3, board.scores.fetch(:challenger)
+
+    counts = Game::DuelRules::V4::Families.counts(board.slots(:challenger), ->(unit) { board.unit_card(:challenger, unit) })
+
+    assert_equal 4, counts.fetch(:fps)
+  end
+
+  test "a rare gains one attack and one defence for each neighbour of its family" do
+    rare = card(1, 1, family: :arcade, rarity: :rare)
+    board = skip_turns(start(challenger: deck(rare, card(0, 5, family: :arcade))), 1)
+    board = play(board, challenger: at([ 0, 2 ], [ 1, 1 ]))
+
+    assert_equal 2, board.scores.fetch(:challenger)
+  end
+
+  test "a falling survival card returns under its deck once and scores" do
+    survivor = card(0, 1, family: :survival)
+    board = skip_turns(start(challenger: deck(survivor, survivor), opponent: deck(card(1, 9))), 1)
+    board = play(board, challenger: at([ 0, 2 ], [ 1, 1 ]), opponent: at([ 0, 2 ]))
+
+    assert_equal 4, board.scores.fetch(:challenger)
+    assert_equal 0, board.deck(:challenger).last
+  end
+
+  test "powers summon, revive, strike twice, fill the board and return to hand" do
+    powered = ->(power, attack: 2, defence: 2) { card(attack, defence, rarity: :epic, power:) }
+    cases = {
+      squad: ->(board) { assert_equal [ 1, 2, 3 ], rules::SLOTS.select { board.slots(:challenger)[it] } },
+      horde: ->(board) { assert_equal 3, board.slots(:challenger).compact.size },
+      dash: ->(board) { assert_equal 4, board.scores.fetch(:challenger) }
+    }
+    cases.each do |power, check|
+      board = skip_turns(start(challenger: deck(powered.call(power))), 1)
+      check.call(play(board, challenger: at([ 0, 2 ])))
+    end
+
+    board = play(start(challenger: deck(powered.call(:second_life, attack: 0, defence: 1)), opponent: deck(card(1, 9))),
+      challenger: at([ 0, 2 ]), opponent: at([ 0, 2 ]))
+
+    assert_includes kinds(board, :challenger), :revive
+    assert_equal 0, board.slots(:challenger)[2][:worn]
+
+    board = play(start(challenger: deck(powered.call(:death_loop, attack: 0, defence: 1)), opponent: deck(card(1, 9))),
+      challenger: at([ 0, 2 ]), opponent: at([ 0, 2 ]))
+
+    assert_includes board.hand(:challenger), 0
+  end
+
+  test "two turns in a row without placing lose a live duel" do
+    board = rules.reveal(start, challenger: nil, opponent: [])
+    board = rules.reveal(board, challenger: nil, opponent: [])
+
+    assert_equal [ :absence, :opponent ], [ board.ending, board.result ]
+  end
+
+  test "the bot only plays placements the rules accept" do
+    random = Random.new(3)
+    entries = Game::DuelRules::V4::Pool.entries
+    board = rules.start(mode: :practice, **rules::ROLES.index_with { entries.sample(15, random:).map(&:to_card) },
+      decks: rules::ROLES.index_with { (0...15).to_a.shuffle(random:) })
+    until board.over?
+      placements = rules::ROLES.index_with { Game::ArenaPlanner.new(board:, role: it, random:).placements }
+      placements.each { |role, placed| assert_nil rules.refusal(board, role, placed) }
+      board = rules.reveal(board, **placements)
+    end
+
+    assert_includes rules::ENDINGS, board.ending
+  end
+
+  test "the pool holds 150 games, 25 a family in a rarity pyramid, with a power on every epic and legendary" do
+    entries = Game::DuelRules::V4::Pool.entries
+
+    assert_equal 150, entries.map(&:appid).uniq.size
+    rules::FAMILIES.each do |family|
+      tally = entries.select { it.family == family }.map(&:rarity).tally
+
+      assert_equal({ common: 10, uncommon: 7, rare: 4, epic: 3, legendary: 1 }, tally.sort_by { rules::RARITIES.index(it.first) }.to_h)
+    end
+    assert_equal Game::DuelRules::V4::Powers::KEYS.sort, entries.filter_map(&:power).sort
+    assert(entries.all? { (it.power.nil?) == %i[common uncommon rare].include?(it.rarity) })
+  end
+end

@@ -18,7 +18,7 @@ module Game
     CURRENT_VERSION = 3
     KIND = :rounds
 
-    def self.versions = { VERSION => self, V2::VERSION => V2, V3::VERSION => V3 }.freeze
+    def self.versions = { VERSION => self, V2::VERSION => V2, V3::VERSION => V3, V4::VERSION => V4 }.freeze
 
     def self.for(version) = versions.fetch(version)
 
