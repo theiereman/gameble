@@ -1,0 +1,13 @@
+<%# locals: (board:) %>
+<%= tag.div class: "arena-result arena-result--#{board.outcome}", role: "dialog", aria: { modal: false, labelledby: "arena-result-title" } do %>
+  <h2 id="arena-result-title" class="arena-result__title"><%= t("duels.arena.result.#{board.outcome}") %></h2>
+  <p class="arena-result__text"><%= t("duels.arena.result.ending.#{board.ending}", lead: board.signed(board.lead)) %></p>
+  <div class="arena-result__actions">
+    <% if board.practice %>
+      <%= form_with url: duel_practice_path, method: :post, class: "arena-result__form" do %>
+        <%= render ButtonComponent.new(type: :submit, size: :small) do %><%= t("duels.arena.result.again") %><% end %>
+      <% end %>
+    <% end %>
+    <%= render ButtonComponent.new(variant: :link, href: duels_path).with_content(t("duels.arena.result.back")) %>
+  </div>
+<% end %>

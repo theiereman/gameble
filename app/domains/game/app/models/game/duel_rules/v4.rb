@@ -111,6 +111,8 @@ module Game
         conclude(board.with(sides: resolution.sides, empty_turns: absences(board, placements), turns: board.turns + [ turn ]))
       end
 
+      def standing(board, role) = Resolution.new(board, {}).then { |at| SLOTS.map { at.standing(role, it) } }
+
       def replay(board, turns) = turns.reduce(board) { |played, turn| reveal(played, **turn) }
 
       def lose(board, roles, ending)

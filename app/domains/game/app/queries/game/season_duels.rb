@@ -1,0 +1,27 @@
+module Game
+  # The season duel's figures, for the pages that state them and the screens that lay out its board.
+  module SeasonDuels
+    def self.in_force? = DuelRules.in_force::KIND == rules::KIND
+
+    def self.deck_size = rules::DECK_SIZE
+
+    def self.slots = rules::SLOTS.size
+
+    def self.goal = rules::GOAL
+
+    def self.hand_limit = rules::HAND_LIMIT
+
+    def self.starting_hand = rules::STARTING_HAND
+
+    def self.energy = (rules::FIRST_ENERGY..rules::MOST_ENERGY)
+
+    def self.families = rules::FAMILIES
+
+    def self.rarities = rules::RARITIES
+
+    def self.synergy(family) = rules::Families.synergy(family)
+
+    def self.rules = DuelRules.arena
+    private_class_method :rules
+  end
+end

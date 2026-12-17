@@ -1,0 +1,46 @@
+<%# locals: (board:) %>
+<%= tag.div id: "duel-board", class: class_names("arena", "arena--finished": board.finished?), data: {
+  controller: "duel-arena", duel_arena_energy_value: board.energy.to_i, duel_arena_most_value: board.most_placements,
+  duel_arena_open_value: board.accepting_cards?, duel_arena_placed_text_value: t("duels.arena.announce.placed", title: "%{title}", slot: "%{slot}"),
+  duel_arena_removed_text_value: t("duels.arena.announce.removed", title: "%{title}"), duel_arena_expensive_text_value: t("duels.arena.announce.too_expensive"),
+  action: "keydown@window->duel-arena#escape"
+} do %>
+  <% if board.practice && !board.finished? %>
+    <span hidden data-controller="duel-practice-leave" data-action="turbo:visit@document->duel-practice-leave#left"
+          data-duel-practice-leave-url-value="<%= leave_duel_practice_path(token: board.token) %>"></span>
+  <% end %>
+  <p class="arena__rotate"><%= t("duels.arena.rotate") %></p>
+  <h1 id="duel-heading" class="visually-hidden"><%= t("duels.arena.title", name: duel_plain_name(board.opponent_player)) %></h1>
+  <header class="arena__top">
+    <%= render "duels/arena/player", board:, side: :mine %>
+    <%= render "duels/arena/bar", board: %>
+    <%= render "duels/arena/player", board:, side: :theirs %>
+  </header>
+  <div class="arena__field">
+    <div class="arena__families">
+      <%= render "duels/arena/families", board:, side: :theirs %>
+      <%= render "duels/arena/families", board:, side: :mine %>
+    </div>
+    <div class="arena__rows">
+      <div class="arena-foe-hand" aria-label="<%= t("duels.arena.foe_hand", count: board.theirs.hand_count) %>">
+        <% board.theirs.hand_count.times do %><%= arena_back_image(board.players.fetch(:theirs).back, :s) %><% end %>
+      </div>
+      <div class="arena-row arena-row--theirs" aria-label="<%= t("duels.arena.rows.theirs") %>">
+        <% board.theirs.slots.each do |slot| %><%= render "duels/arena/slot", board:, side: :theirs, slot: %><% end %>
+      </div>
+      <div class="arena-row arena-row--mine" aria-label="<%= t("duels.arena.rows.mine") %>">
+        <% board.mine.slots.each do |slot| %><%= render "duels/arena/slot", board:, side: :mine, slot: %><% end %>
+      </div>
+    </div>
+    <%= render "duels/arena/side", board: %>
+  </div>
+  <%= render "duels/arena/hand", board: %>
+  <% if board.finished? %>
+    <%= render "duels/arena/result", board: %>
+  <% end %>
+  <dialog class="arena-dialog" data-duel-arena-target="dialog" data-action="click->duel-arena#closeDetail">
+    <div class="arena-dialog__body" data-duel-arena-target="dialogBody"></div>
+    <%= render ButtonComponent.new(variant: :secondary, size: :small, data: { action: "duel-arena#closeDetail" }).with_content(t("duels.arena.close")) %>
+  </dialog>
+  <p class="visually-hidden" role="status" data-duel-arena-target="announce"></p>
+<% end %>

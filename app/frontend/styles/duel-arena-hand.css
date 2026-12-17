@@ -1,0 +1,156 @@
+/* ---- The season duel hand, fanned at the foot of the board, and how the board takes a phone's screen. ---- */
+
+.arena-hand {
+  display: flex;
+  justify-content: center;
+  min-height: calc(var(--arena-card-h) * 0.62);
+}
+
+.arena-hand__fan {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+}
+
+.arena-hand__card,
+.arena-hand__committed {
+  width: var(--arena-card-w);
+  height: var(--arena-card-h);
+  margin-inline: calc(var(--arena-card-w) * -0.08);
+  padding: 0;
+  border: 0;
+  background: none;
+  transform-origin: 50% 120%;
+  transition:
+    transform calc(160ms * var(--motion)) ease-out,
+    filter calc(160ms * var(--motion));
+  cursor: pointer;
+}
+
+.arena-hand__committed {
+  filter: grayscale(0.8) brightness(0.7);
+}
+
+.arena-hand__card:hover,
+.arena-hand__card:focus-visible,
+.arena-hand__card[aria-pressed="true"] {
+  z-index: 2;
+  transform: translateY(-22%) scale(1.06);
+}
+
+.arena-hand__card[aria-pressed="true"] .arena-card {
+  outline: 2px solid var(--color-lime);
+  outline-offset: 2px;
+}
+
+.arena-hand__card--dear .arena-card__cost {
+  background: var(--color-danger-text);
+}
+
+.arena-slot > .arena-hand__card {
+  margin: 0;
+  transform: none;
+}
+
+.arena-hand__fan[data-count="2"] > :nth-child(1) {
+  rotate: -3deg;
+}
+
+.arena-hand__fan[data-count="2"] > :nth-child(2) {
+  rotate: 3deg;
+}
+
+.arena-hand__fan[data-count="3"] > :nth-child(1) {
+  rotate: -6deg;
+}
+
+.arena-hand__fan[data-count="3"] > :nth-child(3) {
+  rotate: 6deg;
+}
+
+.arena-hand__fan[data-count="4"] > :nth-child(1) {
+  rotate: -9deg;
+}
+
+.arena-hand__fan[data-count="4"] > :nth-child(2) {
+  rotate: -3deg;
+}
+
+.arena-hand__fan[data-count="4"] > :nth-child(3) {
+  rotate: 3deg;
+}
+
+.arena-hand__fan[data-count="4"] > :nth-child(4) {
+  rotate: 9deg;
+}
+
+.arena-hand__fan[data-count="5"] > :nth-child(1) {
+  rotate: -12deg;
+}
+
+.arena-hand__fan[data-count="5"] > :nth-child(2) {
+  rotate: -6deg;
+}
+
+.arena-hand__fan[data-count="5"] > :nth-child(4) {
+  rotate: 6deg;
+}
+
+.arena-hand__fan[data-count="5"] > :nth-child(5) {
+  rotate: 12deg;
+}
+
+body:has(.arena) .announcement {
+  display: none;
+}
+
+/* ---- A phone held upright is asked to turn; a phone on its side gives the board the whole screen. ---- */
+
+@media (orientation: portrait) and (max-width: 719px) {
+  .arena > :not(.arena__rotate, .arena-dialog) {
+    display: none;
+  }
+
+  .arena {
+    display: grid;
+    place-items: center;
+  }
+
+  .arena__rotate {
+    display: block;
+    color: var(--color-text-max);
+    font: var(--font-label);
+    text-align: center;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 540px) {
+  body:has(.arena) .top-bar {
+    display: none;
+  }
+
+  .arena-hand__fan {
+    transform: translateY(22%);
+  }
+
+  body:has(.arena) .main {
+    padding: 0;
+  }
+
+  .arena {
+    min-height: 100dvh;
+    border: 0;
+    border-radius: 0;
+  }
+}
+
+@media (min-width: 1180px) {
+  .arena {
+    --arena-card-h: clamp(120px, 20dvh, 200px);
+  }
+
+  .arena-hand__card,
+  .arena-hand__committed {
+    --arena-card-h: clamp(140px, 23dvh, 230px);
+  }
+}

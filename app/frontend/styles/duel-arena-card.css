@@ -1,0 +1,458 @@
+/* ---- A season duel card, the family badges, the marks a revealed turn leaves, the card details and the result. ---- */
+
+.arena-card--fps {
+  --arena-family: #ff6b4a;
+}
+
+.arena-card--rpg {
+  --arena-family: #ffd34d;
+}
+
+.arena-card--strategy {
+  --arena-family: #4fd1c5;
+}
+
+.arena-card--survival {
+  --arena-family: #9ccc65;
+}
+
+.arena-card--management {
+  --arena-family: #c58b5c;
+}
+
+.arena-card--arcade {
+  --arena-family: #ff5fd2;
+}
+
+.arena-card {
+  --arena-rarity: var(--color-rarity-commune);
+
+  position: relative;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto auto;
+  width: 100%;
+  height: 100%;
+  border: 2px solid var(--arena-rarity);
+  border-radius: 7px;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--arena-family) 30%, var(--color-panel)),
+    var(--color-panel-sunken)
+  );
+  color: var(--color-text-max);
+  box-sizing: border-box;
+  overflow: hidden;
+  text-align: center;
+}
+
+.arena-card--uncommon {
+  --arena-rarity: var(--color-rarity-peu-commune);
+}
+
+.arena-card--rare {
+  --arena-rarity: var(--color-rarity-rare);
+}
+
+.arena-card--epic {
+  --arena-rarity: var(--color-rarity-epique);
+}
+
+.arena-card--token {
+  --arena-rarity: var(--color-line);
+}
+
+.arena-card--legendary {
+  --arena-rarity: var(--color-rarity-legendaire);
+
+  box-shadow: 0 0 10px color-mix(in srgb, var(--color-rarity-legendaire) 60%, transparent);
+}
+
+.arena-card__art {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.arena-card__canvas {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  image-rendering: pixelated;
+}
+
+.arena-card__art--icon {
+  color: var(--arena-family);
+}
+
+.arena-card__art--icon .arena-icon {
+  width: 46%;
+  height: auto;
+}
+
+.arena-card__name {
+  display: -webkit-box;
+  padding-inline: 3px;
+  overflow: hidden;
+  font:
+    600 clamp(0.5rem, 1.9dvh, 0.75rem) / 1.15 system-ui,
+    sans-serif;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.arena-card__family {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  display: grid;
+  place-items: center;
+  width: clamp(14px, 4.2dvh, 22px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--color-ground);
+  color: var(--arena-family);
+}
+
+.arena-card__family .arena-icon {
+  width: 72%;
+  height: auto;
+}
+
+.arena-card__cost {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: clamp(16px, 4.8dvh, 26px);
+  aspect-ratio: 1;
+  background: linear-gradient(160deg, #9ad8ff, var(--color-rarity-rare-lo));
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  font: 400 clamp(0.875rem, 3.4dvh, 1.125rem) / 1 var(--font-family-vt323);
+}
+
+.arena-card__power {
+  position: absolute;
+  top: 3px;
+  right: 4px;
+  color: var(--arena-rarity);
+  font-size: clamp(0.625rem, 2.4dvh, 0.875rem);
+}
+
+.arena-card--hand .arena-card__power {
+  top: auto;
+  bottom: 30%;
+}
+
+.arena-card__stats {
+  display: flex;
+  justify-content: center;
+  gap: 10%;
+  padding-block: 2px 3px;
+  font: 400 clamp(0.875rem, 3.6dvh, 1.25rem) / 1 var(--font-family-vt323);
+}
+
+.arena-card__stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.arena-card__stat .arena-icon {
+  width: clamp(9px, 2.6dvh, 14px);
+  height: auto;
+}
+
+.arena-card__stat--attack {
+  color: #ffb08f;
+}
+
+.arena-card__stat--defence {
+  color: #a7dcff;
+}
+
+.arena-card--worn .arena-card__stat--defence {
+  color: var(--color-danger-text);
+}
+
+.arena-card--boosted .arena-card__stat--attack {
+  color: var(--color-lime);
+}
+
+/* The numbers face the middle of the board: on top for the player's row, at the foot for the opponent's. */
+.arena-row--mine .arena-card {
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+
+.arena-row--mine .arena-card__stats {
+  grid-row: 1;
+  padding-top: 4px;
+}
+
+.arena-row--mine .arena-card__family {
+  top: auto;
+  bottom: 34%;
+}
+
+/* ---- Families beside the board. ---- */
+
+.arena-family {
+  position: relative;
+}
+
+.arena-family--fps {
+  --arena-family: #ff6b4a;
+}
+
+.arena-family--rpg {
+  --arena-family: #ffd34d;
+}
+
+.arena-family--strategy {
+  --arena-family: #4fd1c5;
+}
+
+.arena-family--survival {
+  --arena-family: #9ccc65;
+}
+
+.arena-family--management {
+  --arena-family: #c58b5c;
+}
+
+.arena-family--arcade {
+  --arena-family: #ff5fd2;
+}
+
+.arena-family__summary {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 6px;
+  border: 1px solid var(--color-line-soft);
+  border-radius: 999px;
+  background: var(--color-panel);
+  color: var(--arena-family);
+  list-style: none;
+  cursor: pointer;
+}
+
+.arena-family__summary::-webkit-details-marker {
+  display: none;
+}
+
+.arena-family__summary .arena-icon {
+  width: clamp(14px, 4dvh, 20px);
+  height: auto;
+}
+
+.arena-family--active .arena-family__summary {
+  border-color: var(--arena-family);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--arena-family) 50%, transparent);
+}
+
+.arena-family__count {
+  color: var(--color-text-max);
+  font: 400 1.125rem / 1 var(--font-family-vt323);
+}
+
+.arena-family__tip {
+  position: absolute;
+  top: 0;
+  left: calc(100% + var(--space-2));
+  z-index: 3;
+  width: 26ch;
+  padding: var(--space-2);
+  border: 1px solid var(--arena-family);
+  border-radius: 6px;
+  background: var(--color-panel-raised);
+  font: var(--font-body-small);
+}
+
+.arena-family__tip p,
+.arena-family__tiers {
+  margin: var(--space-1) 0 0;
+}
+
+.arena-family__tiers {
+  padding-left: 1.2em;
+  color: var(--color-muted);
+}
+
+.arena-family__tier--on {
+  color: var(--color-text-max);
+}
+
+/* ---- What the last revealed turn did, one slot after the other. ---- */
+
+.arena-mark {
+  position: absolute;
+  top: 40%;
+  left: 50%;
+  z-index: 2;
+  padding: 0 4px;
+  border-radius: 4px;
+  font: 400 clamp(1rem, 4.5dvh, 1.5rem) / 1 var(--font-family-vt323);
+  pointer-events: none;
+  opacity: 0;
+  translate: -50% 0;
+  animation: arena-mark calc(1400ms * var(--motion)) ease-out both;
+}
+
+.arena-mark--hit,
+.arena-mark--fatigue {
+  color: var(--color-danger-text);
+}
+
+.arena-mark--points {
+  color: var(--color-lime);
+}
+
+.arena-mark--out {
+  color: var(--color-text-max);
+}
+
+.arena-mark--revive,
+.arena-mark--summon {
+  color: var(--color-rarity-legendaire);
+}
+
+.arena-mark--delay-1 {
+  animation-delay: calc(450ms * var(--motion));
+}
+
+.arena-mark--delay-2 {
+  animation-delay: calc(900ms * var(--motion));
+}
+
+.arena-mark--delay-3 {
+  animation-delay: calc(1350ms * var(--motion));
+}
+
+.arena-mark--delay-4 {
+  animation-delay: calc(1800ms * var(--motion));
+}
+
+.arena-mark--delay-5 {
+  animation-delay: calc(2250ms * var(--motion));
+}
+
+.arena-mark--delay-6 {
+  animation-delay: calc(2700ms * var(--motion));
+}
+
+@keyframes arena-mark {
+  0% {
+    opacity: 0;
+    transform: translateY(30%) scale(0.7);
+  }
+
+  20% {
+    opacity: 1;
+    transform: none;
+  }
+
+  80% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateY(-80%);
+  }
+}
+
+/* ---- Details of one card, and the result. ---- */
+
+.arena-dialog {
+  max-width: min(92vw, 560px);
+  padding: var(--space-3);
+  border: 1px solid var(--color-line);
+  border-radius: 10px;
+  background: var(--color-panel);
+  color: var(--color-text);
+}
+
+.arena-dialog::backdrop {
+  background: rgba(5, 8, 12, 0.7);
+}
+
+.arena-detail {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.arena-detail > .arena-card {
+  height: 154px;
+}
+
+.arena-detail__title {
+  margin: 0;
+  color: var(--color-text-max);
+  font: var(--font-label);
+}
+
+.arena-detail__text p {
+  margin: var(--space-1) 0 0;
+  font: var(--font-body-small);
+}
+
+.arena-detail__meta {
+  color: var(--color-muted);
+}
+
+.arena-result {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 4;
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  min-width: min(80%, 360px);
+  padding: var(--space-4);
+  border: 2px solid var(--color-line);
+  border-radius: 12px;
+  background: var(--color-panel-raised);
+  box-shadow: 0 0 40px rgba(0, 0, 0, 0.6);
+  text-align: center;
+  transform: translate(-50%, -50%);
+  animation: arena-result calc(500ms * var(--motion)) ease-out calc(2600ms * var(--motion)) both;
+}
+
+.arena-result--won {
+  border-color: var(--color-rarity-legendaire);
+}
+
+.arena-result--lost {
+  border-color: var(--color-danger-text);
+}
+
+.arena-result__title {
+  margin: 0;
+  color: var(--color-text-max);
+  font: 400 2.5rem / 1 var(--font-family-vt323);
+}
+
+.arena-result__text {
+  margin: 0;
+}
+
+.arena-result__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+@keyframes arena-result {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -40%);
+  }
+}

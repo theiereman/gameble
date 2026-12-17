@@ -5,7 +5,12 @@
 <% content_for :no_back, true %>
 <% content_for :no_tab_bar, true %>
 <% content_for :phone_back do %><%= phone_back_link t("shell.screens.duels"), duels_path, every_width: true %><% end %>
-<% if @lanes_board %>
+<% if @arena_board %>
+  <section class="page page--full arena-page" aria-labelledby="duel-heading">
+    <%= turbo_stream_from(*DuelStream.streamables(@arena_board.stream_key), channel: DuelSeatChannel) %>
+    <%= render "duels/arena/board", board: @arena_board %>
+  </section>
+<% elsif @lanes_board %>
   <section class="page page--wide" aria-labelledby="duel-heading" data-controller="duel-lanes-link"
            data-action="offline@window->duel-lanes-link#goOffline online@window->duel-lanes-link#goOnline">
     <%= turbo_stream_from(*DuelStream.streamables(@lanes_board.stream_key), channel: DuelSeatChannel) %>

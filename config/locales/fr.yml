@@ -5460,6 +5460,191 @@ fr:
     beta: "BÊTA"
     beta_warning: "Attention, ce mode est en bêta. Il peut contenir des bugs et des problèmes d'équilibrage. Vos parties sont analysées pour équilibrer les règles."
     feedback: "Envoyer un feedback"
+    arena:
+      announce:
+        placed: "%{title} va sur l'emplacement %{slot}."
+        removed: "%{title} revient dans votre main."
+        too_expensive: Pas assez d'énergie pour cette carte.
+      bar:
+        label: Avance aux points, le premier à %{goal} gagne
+        value: "%{lead} sur %{goal}"
+      card_label: "%{title}, %{family}, %{rarity}, coût %{cost}, attaque %{attack}, défense %{defence}"
+      close: Fermer
+      cost:
+        one: coûte %{count} énergie
+        other: coûte %{count} énergie
+        zero: ne coûte rien
+      end_turn: Fin du tour
+      energy_label: "%{left} énergie restante sur %{total}"
+      families:
+        arcade:
+          name: Arcade
+          synergy: Vos cartes Arcade blessent aussi les cartes voisines de leur cible, jamais les bords.
+          tier: "%{cards} cartes : %{value} dégâts autour"
+        count: "%{family} : %{count} en jeu"
+        fps:
+          name: FPS
+          synergy: Vos cartes FPS gagnent de l'attaque.
+          tier: "%{cards} cartes : +%{value} ATQ"
+        label:
+          mine: Vos familles en jeu
+          theirs: Les familles adverses en jeu
+        management:
+          name: Gestion
+          synergy: Vos cartes Gestion gagnent de l'attaque pour chaque tour passé en jeu, jusqu'à 3 tours.
+          tier: "%{cards} cartes : +%{value} ATQ par tour"
+        rpg:
+          name: RPG
+          synergy: Vos cartes RPG gagnent de la défense.
+          tier: "%{cards} cartes : +%{value} DÉF"
+        strategy:
+          name: Stratégie
+          synergy: À chaque tour, chacune de vos cartes Stratégie en jeu rapporte des points.
+          tier: "%{cards} cartes : %{value} points par carte"
+        survival:
+          name: Survie
+          synergy: Une carte Survie qui tombe retourne une fois sous votre pioche et rapporte des points.
+          tier: "%{cards} cartes : %{value} points"
+      foe_hand:
+        one: Votre adversaire a %{count} carte en main
+        other: Votre adversaire a %{count} cartes en main
+        zero: Votre adversaire n'a plus de carte en main
+      hand: Votre main
+      link:
+        name: Lien
+        text: "+1 ATQ et +1 DÉF pour chaque carte %{family} voisine."
+      opens_on: S'ouvre au tour %{turn}
+      pile:
+        count:
+          mine:
+            one: "%{count} carte dans votre pioche"
+            other: "%{count} cartes dans votre pioche"
+            zero: Votre pioche est vide
+          theirs:
+            one: "%{count} carte dans la pioche adverse"
+            other: "%{count} cartes dans la pioche adverse"
+            zero: La pioche adverse est vide
+        fatigue:
+          mine: Votre pioche est vide. La fatigue vous coûte %{count} au prochain tour.
+          theirs: La pioche adverse est vide. La fatigue lui coûte %{count} au prochain tour.
+        label:
+          mine: Votre pioche
+          theirs: Pioche adverse
+      points:
+        one: "%{count} point"
+        other: "%{count} points"
+        zero: 0 point
+      powers:
+        ace:
+          name: Ace
+          text: Inflige 2 dégâts à toutes les cartes adverses, bords compris. Vos cartes FPS gagnent +1 ATQ pour la partie.
+        anthill:
+          name: Fourmilière
+          text: Invoque 2 Fourmis 1/2 à côté d'elle.
+        army:
+          name: Armée
+          text: Invoque 2 Régiments 2/2 à côté d'elle.
+        breach:
+          name: Brèche
+          text: Inflige 3 dégâts à la carte qu'elle vise.
+        colony:
+          name: Colonie
+          text: Invoque 2 Duplicants 1/2 à côté d'elle.
+        companions:
+          name: Compagnons
+          text: Invoque 2 Compagnons 1/3 à côté d'elle.
+        cultural_victory:
+          name: Victoire culturelle
+          text: Rapporte 8 points en arrivant, puis 1 point par carte Stratégie en jeu à chaque tour.
+        dash:
+          name: Dash
+          text: Frappe deux fois.
+        death_loop:
+          name: Mort et retour
+          text: La première fois qu'elle tombe, elle revient dans votre main.
+        duo:
+          name: Duo
+          text: Invoque Mugman 2/2 à côté d'elle.
+        elden_lord:
+          name: Seigneur d'Elden
+          text: Invoque 2 Esprits cendrés 2/3. Vos cartes RPG gagnent +1 ATQ et +1 DÉF pour la partie. Elle se relève une fois.
+        endurance:
+          name: Endurance
+          text: Tant qu'elle est en jeu, la fatigue n'use pas vos cartes.
+        escape:
+          name: Fuite des Enfers
+          text: Inflige 3 dégâts à la carte visée et à ses voisines. La première fois qu'elle tombe, elle revient dans votre main avec +2 ATQ.
+        expansion:
+          name: Expansion
+          text: Pioche 2 cartes.
+        harvest:
+          name: Récolte
+          text: À chaque tour, vos autres cartes Gestion gagnent +1 ATQ pour la partie, et elle rapporte 1 point par carte Gestion en jeu.
+        horde:
+          name: La horde
+          text: Remplit tous vos emplacements libres de Zombies 2/1.
+        infirmary:
+          name: Infirmerie
+          text: À chaque tour, rend 1 DÉF à vos cartes Gestion.
+        overwatch:
+          name: Overwatch
+          text: Inflige 2 dégâts aux cartes adverses des 3 emplacements du centre.
+        puppeteer:
+          name: Marionnettiste
+          text: Vos autres cartes RPG gagnent +2 DÉF pour la partie.
+        remedy:
+          name: Remède
+          text: Rend toute leur DÉF à vos cartes Survie.
+        roller_coaster:
+          name: Grand huit
+          text: Rapporte 2 points à chaque tour.
+        second_life:
+          name: Résurrection
+          text: La première fois qu'elle tombe, elle se relève avec toute sa DÉF.
+        squad:
+          name: Escouade
+          text: Invoque 2 Recrues 1/1 à côté d'elle.
+        titan:
+          name: Titan
+          text: Invoque BT-7274, un Titan 3/3, à côté d'elle.
+      rarities:
+        common: Commune
+        epic: Épique
+        legendary: Légendaire
+        rare: Rare
+        token: Invocation
+        uncommon: Peu commune
+      ready: Prêt
+      rotate: Tournez votre téléphone pour jouer.
+      result:
+        again: Rejouer
+        back: Retour aux duels
+        draw: Égalité
+        ending:
+          absence: Le duel s'est terminé parce qu'un joueur ne jouait plus. Avance finale %{lead}.
+          points: La barre est arrivée au bout. Avance finale %{lead}.
+          removed: Le duel s'est terminé avec les nouvelles règles. Avance finale %{lead}.
+          spent: Les deux pioches et les deux plateaux sont vides. Avance finale %{lead}.
+        lost: Défaite
+        won: Victoire
+      rows:
+        mine: Vos emplacements
+        theirs: Emplacements adverses
+      stats: Attaque %{attack}, défense %{defence} sur %{full}
+      title: Duel de saison contre %{name}
+      tokens:
+        ant: Fourmi
+        ashen_spirit: Esprit cendré
+        companion: Compagnon
+        duplicant: Duplicant
+        mugman: Mugman
+        recruit: Recrue
+        regiment: Régiment
+        summoned: Invoquée par un pouvoir.
+        titan: BT-7274
+        zombie: Zombie
+      turn: Tour %{number}
+      waiting: En attente de votre adversaire…
     lanes:
       connection:
         friend_lost: "Connexion de %{name} perdue…"

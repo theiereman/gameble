@@ -2334,6 +2334,187 @@ en:
         draw: Draw
         loss: Loss
         win: Win
+    arena:
+      announce:
+        placed: "%{title} goes to slot %{slot}."
+        removed: "%{title} goes back to your hand."
+        too_expensive: Not enough energy for this card.
+      bar:
+        label: Points lead, first to %{goal} wins
+        value: "%{lead} out of %{goal}"
+      card_label: "%{title}, %{family}, %{rarity}, cost %{cost}, attack %{attack}, defence %{defence}"
+      close: Close
+      cost:
+        one: costs %{count} energy
+        other: costs %{count} energy
+      end_turn: End turn
+      energy_label: "%{left} energy left out of %{total}"
+      families:
+        arcade:
+          name: Arcade
+          synergy: Your Arcade cards also hurt the cards next to their target, never the edges.
+          tier: "%{cards} cards: %{value} splash damage"
+        count: "%{family}: %{count} in play"
+        fps:
+          name: FPS
+          synergy: Your FPS cards gain attack.
+          tier: "%{cards} cards: +%{value} attack"
+        label:
+          mine: Your families in play
+          theirs: Your opponent's families in play
+        management:
+          name: Management
+          synergy: Your Management cards gain attack for each turn they stay in play, up to 3 turns.
+          tier: "%{cards} cards: +%{value} attack per turn"
+        rpg:
+          name: RPG
+          synergy: Your RPG cards gain defence.
+          tier: "%{cards} cards: +%{value} defence"
+        strategy:
+          name: Strategy
+          synergy: Every turn, each of your Strategy cards in play scores points.
+          tier: "%{cards} cards: %{value} points per card"
+        survival:
+          name: Survival
+          synergy: A Survival card that falls goes back under your deck once and scores points.
+          tier: "%{cards} cards: %{value} points"
+      foe_hand:
+        one: Your opponent holds %{count} card
+        other: Your opponent holds %{count} cards
+        zero: Your opponent holds no card
+      hand: Your hand
+      link:
+        name: Link
+        text: "+1 attack and +1 defence for each %{family} card next to it."
+      opens_on: Opens on turn %{turn}
+      pile:
+        count:
+          mine:
+            one: "%{count} card left in your deck"
+            other: "%{count} cards left in your deck"
+          theirs:
+            one: "%{count} card left in your opponent's deck"
+            other: "%{count} cards left in your opponent's deck"
+        fatigue:
+          mine: Your deck is empty. Fatigue costs you %{count} next turn.
+          theirs: Your opponent's deck is empty. Fatigue costs them %{count} next turn.
+        label:
+          mine: Your deck
+          theirs: Your opponent's deck
+      points:
+        one: "%{count} point"
+        other: "%{count} points"
+      powers:
+        ace:
+          name: Ace
+          text: Deals 2 damage to every enemy card, edges included. Your FPS cards gain +1 attack for the game.
+        anthill:
+          name: Anthill
+          text: Summons 2 Ants 1/2 next to it.
+        army:
+          name: Army
+          text: Summons 2 Regiments 2/2 next to it.
+        breach:
+          name: Breach
+          text: Deals 3 damage to the card it aims at.
+        colony:
+          name: Colony
+          text: Summons 2 Duplicants 1/2 next to it.
+        companions:
+          name: Companions
+          text: Summons 2 Companions 1/3 next to it.
+        cultural_victory:
+          name: Cultural victory
+          text: Scores 8 points on arrival, then 1 point per Strategy card in play every turn.
+        dash:
+          name: Dash
+          text: Strikes twice.
+        death_loop:
+          name: Death and return
+          text: The first time it falls, it goes back to your hand.
+        duo:
+          name: Duo
+          text: Summons Mugman 2/2 next to it.
+        elden_lord:
+          name: Elden Lord
+          text: Summons 2 Ashen spirits 2/3. Your RPG cards gain +1 attack and +1 defence for the game. It rises once.
+        endurance:
+          name: Endurance
+          text: While it is in play, fatigue does not wear your cards.
+        escape:
+          name: Escape from the Underworld
+          text: Deals 3 damage to its target and the cards next to it. The first time it falls, it goes back to your hand with +2 attack.
+        expansion:
+          name: Expansion
+          text: Draws 2 cards.
+        harvest:
+          name: Harvest
+          text: Every turn, your other Management cards gain +1 attack for the game, and it scores 1 point per Management card in play.
+        horde:
+          name: The horde
+          text: Fills every free slot of yours with Zombies 2/1.
+        infirmary:
+          name: Infirmary
+          text: Every turn, gives 1 defence back to your Management cards.
+        overwatch:
+          name: Overwatch
+          text: Deals 2 damage to the enemy cards in the 3 centre slots.
+        puppeteer:
+          name: Puppeteer
+          text: Your other RPG cards gain +2 defence for the game.
+        remedy:
+          name: Remedy
+          text: Gives your Survival cards all their defence back.
+        roller_coaster:
+          name: Roller coaster
+          text: Scores 2 points every turn.
+        second_life:
+          name: Second life
+          text: The first time it falls, it rises with all its defence.
+        squad:
+          name: Squad
+          text: Summons 2 Recruits 1/1 next to it.
+        titan:
+          name: Titan
+          text: Summons BT-7274, a 3/3 Titan, next to it.
+      rarities:
+        common: Common
+        epic: Epic
+        legendary: Legendary
+        rare: Rare
+        token: Summoned
+        uncommon: Uncommon
+      ready: Ready
+      rotate: Turn your phone on its side to play.
+      result:
+        again: Play again
+        back: Back to duels
+        draw: Draw
+        ending:
+          absence: The duel ended because a player stayed away. Final lead %{lead}.
+          points: The bar reached its end. Final lead %{lead}.
+          removed: The duel ended with the new rules. Final lead %{lead}.
+          spent: Both decks and boards ran out. Final lead %{lead}.
+        lost: Defeat
+        won: Victory
+      rows:
+        mine: Your slots
+        theirs: Your opponent's slots
+      stats: Attack %{attack}, defence %{defence} out of %{full}
+      title: Season duel against %{name}
+      tokens:
+        ant: Ant
+        ashen_spirit: Ashen spirit
+        companion: Companion
+        duplicant: Duplicant
+        mugman: Mugman
+        recruit: Recruit
+        regiment: Regiment
+        summoned: Summoned by a power.
+        titan: BT-7274
+        zombie: Zombie
+      turn: Turn %{number}
+      waiting: Waiting for your opponent…
     lanes:
       connection:
         friend_lost: "%{name}'s connection lost…"

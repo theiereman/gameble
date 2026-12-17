@@ -1,0 +1,66 @@
+module ArenaHelper
+  ART_SIZE = { hand: [ 44, 40 ], slot: [ 44, 40 ], deck: [ 40, 36 ] }.freeze
+
+  FAMILY_PATHS = {
+    fps: '<circle cx="12" cy="12" r="7"/><path d="M12 2v6M12 16v6M2 12h6M16 12h6"/>',
+    rpg: '<path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/>',
+    strategy: '<path d="M5 21h14M7 21l1-6h8l1 6M9 15V9h6v6M8 9l-1-5 3 2 2-3 2 3 3-2-1 5"/>',
+    survival: '<path d="M12 3c3 4 5 6 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z"/><path d="M4 21h16"/>',
+    management: '<rect x="3" y="14" width="8" height="7"/><rect x="13" y="14" width="8" height="7"/><rect x="8" y="7" width="8" height="7"/><path d="M12 2v5"/>',
+    arcade: '<rect x="3" y="9" width="18" height="10" rx="3"/><path d="M8 12v4M6 14h4"/><circle cx="16" cy="13" r="1"/><circle cx="18" cy="15" r="1"/><path d="M12 9V4"/>'
+  }.freeze
+
+  STAT_PATHS = {
+    attack: '<path d="M4 20 15 9M13 4h7v7M9 15l-3-3M6 18l-2 2"/>',
+    defence: '<path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/>'
+  }.freeze
+
+  def arena_family_icon(family, **attrs) = arena_svg(FAMILY_PATHS.fetch(family.to_sym), class: [ "arena-icon", "arena-icon--#{family}", attrs[:class] ])
+
+  def arena_stat_icon(stat) = arena_svg(STAT_PATHS.fetch(stat), class: [ "arena-icon", "arena-icon--#{stat}" ])
+
+  def arena_card_title(face) = face.token ? t("duels.arena.tokens.#{face.token}") : face.title
+
+  def arena_family_name(family) = t("duels.arena.families.#{family}.name")
+
+  def arena_power_text(face)
+    return t("duels.arena.powers.#{face.power}.text") if face.power
+    return t("duels.arena.link.text", family: arena_family_name(face.family)) if face.rarity == :rare
+    return t("duels.arena.tokens.summoned") if face.token
+
+    nil
+  end
+
+  def arena_power_name(face)
+    return t("duels.arena.powers.#{face.power}.name") if face.power
+
+    t("duels.arena.link.name") if face.rarity == :rare
+  end
+
+  def arena_art(face, size)
+    width, height = ART_SIZE.fetch(size)
+    return tag.span(arena_family_icon(face.family), class: "arena-card__art arena-card__art--icon") if face.image_url.blank?
+
+    tag.span(class: "arena-card__art", data: { controller: "card-art", card_art_url_value: face.image_url, card_art_width_value: width,
+      card_art_height_value: height, card_art_palette_width_value: CardComponent::PALETTE[:width],
+      card_art_palette_height_value: CardComponent::PALETTE[:height] }) do
+      tag.canvas(width:, height:, class: "arena-card__canvas", data: { card_art_target: "canvas" })
+    end
+  end
+
+  def arena_card_label(face, attack:, defence:)
+    t("duels.arena.card_label", title: arena_card_title(face), family: arena_family_name(face.family),
+      rarity: t("duels.arena.rarities.#{face.rarity}"), cost: face.cost, attack:, defence:)
+  end
+
+  def arena_back_image(back, size)
+    image_tag vite_asset_path("images/pixel/#{back.asset}-#{size}.png"), alt: "", class: "arena-back"
+  end
+
+  private
+
+  def arena_svg(paths, **attrs)
+    tag.svg(paths.html_safe, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": 2, "stroke-linecap": "round",
+      "stroke-linejoin": "round", aria: { hidden: true }, focusable: false, **attrs)
+  end
+end

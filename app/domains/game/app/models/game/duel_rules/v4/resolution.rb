@@ -30,6 +30,15 @@ module Game
 
         def card_of(role, unit) = @board.unit_card(role, unit)
 
+        def standing(role, slot)
+          unit = slots(role)[slot]
+          return unless unit
+
+          now = counts(role)
+          left = defence_left(role, unit, now)
+          { attack: attack(role, unit, now), defence: left, full: left + unit[:worn] }
+        end
+
         def slots(role) = @sides.fetch(role)[:slots]
 
         def side(role) = @sides.fetch(role)
