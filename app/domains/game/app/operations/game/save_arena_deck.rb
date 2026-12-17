@@ -1,7 +1,7 @@
 module Game
   # Writes a season duel deck: up to fifteen games of the season pool, each once, every one owned in some edition.
   class SaveArenaDeck < Operation
-    MOST_DECKS = 10
+    MOST_DECKS = 5
     DEFAULT_NAME = "Deck %d".freeze
 
     def call(player:, name:, card_ids:, token: nil)

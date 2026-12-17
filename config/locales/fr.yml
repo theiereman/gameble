@@ -5303,6 +5303,21 @@ fr:
         notice: "Gameble n'est affilié ni à Steam ni à Valve. Les illustrations appartiennent aux éditeurs des jeux et à leurs artistes."
   external_links:
     new_tab: "(nouvel onglet)"
+  arena_decks:
+    deleted: Deck de saison supprimé.
+    edit:
+      delete: Supprimer ce deck
+      delete_confirm: Supprimer le deck %{name} ?
+      intro: Choisissez %{size} jeux que vous possédez, chacun une fois. Les familles jouées ensemble sur le plateau débloquent leur synergie.
+      name: Nom du deck
+      not_owned: Pas encore possédée
+      owned:
+        one: "%{count} sur %{total} possédée"
+        other: "%{count} sur %{total} possédées"
+        zero: "Aucune sur %{total} possédée"
+      save: Enregistrer
+      title: Deck de saison
+    saved: Deck de saison enregistré.
   decks:
     deleted: "Deck supprimé."
     saved: "Deck enregistré."
@@ -5645,6 +5660,15 @@ fr:
         zombie: Zombie
       turn: Tour %{number}
       waiting: En attente de votre adversaire…
+    season_decks:
+      heading: Decks de saison
+      incomplete: "%{count} / %{total} jeux"
+      intro: Les duels de saison se jouent avec %{size} jeux du pool de la saison que vous possédez.
+      ready:
+        one: Prêt, %{count} jeu
+        other: Prêt, %{count} jeux
+        zero: Prêt
+      unusable: Un jeu n'est plus possédé
     lanes:
       connection:
         friend_lost: "Connexion de %{name} perdue…"
@@ -5810,6 +5834,10 @@ fr:
     show:
       title: "Duels"
     challenge:
+      season_deck:
+        one: "%{count} jeu"
+        other: "%{count} jeux"
+        zero: Aucun jeu
       card_stats: "ATQ %{attack} · DEF %{defence}"
       button: "Défier un ami"
       cancel: "Annuler le défi"

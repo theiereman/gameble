@@ -7,7 +7,7 @@ class DuelsController < ApplicationController
       return redirect_to duels_path
     end
 
-    @decks = DeckList.new(current_player, locale: I18n.locale)
+    @decks = DuelDecks.for(current_player, locale: I18n.locale)
     @history = DuelHistory.new(current_player)
     @agenda = DuelsAgenda.new(current_player)
     @challenge = DuelChallengeSheet.new(current_player, decks: @decks, picked: flash[:challenge_friend], days: flash[:challenge_days])

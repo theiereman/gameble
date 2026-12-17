@@ -31,7 +31,7 @@ class DuelChallenge
 
   def deck_sheet
     player = Accounts::PlayerById.call(@seat.player_id)
-    DuelChallengeSheet.new(player, decks: DeckList.new(player, locale: @locale))
+    DuelChallengeSheet.new(player, decks: DuelDecks.for(player, locale: @locale))
   end
 
   def pending? = @duel.state == "challenged"

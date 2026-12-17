@@ -22,7 +22,11 @@ class DuelChallengeSheet
 
   def decks = @decks.rows
 
-  def deck_token = (@deck_token ||= [ Game::FrozenDeck.for(@player).value_or(nil)&.deck_token ]).first
+  def deck_token
+    return @decks.chosen_token if @decks.is_a?(ArenaDeckList)
+
+    (@deck_token ||= [ Game::FrozenDeck.for(@player).value_or(nil)&.deck_token ]).first
+  end
 
   def ready? = decks.any?(&:complete?)
 end

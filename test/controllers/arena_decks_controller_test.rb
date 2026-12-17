@@ -1,0 +1,83 @@
+require "test_helper"
+require_relative "../support/steam_sign_in"
+require_relative "../support/decks"
+
+# The season decks: listed on the Duels screen, built in the pool editor, and played in practice.
+class ArenaDecksControllerTest < ActionDispatch::IntegrationTest
+  include SteamSignIn
+  include Decks
+
+  setup do
+    @lea = accounts_players(:player)
+    @deck = arena_deck_of(@lea, appids: pool_appids(15))
+    @spare = arena_editions(pool_appids(17)).values.last(2)
+    hold_all(@lea, [ @spare.first ])
+    sign_in(@lea)
+  end
+
+  def card_ids = @deck.card_ids
+
+  def spare_card = card_of(@spare.first)
+
+  def unowned_card = card_of(@spare.last)
+
+  test "the Duels screen lists the season decks and practises with them" do
+    get duels_path(locale: :en)
+
+    assert_select ".season-deck[href=?]", edit_arena_deck_path(token: @deck.token, locale: :en), text: /Season deck.*Ready, 15 games/m
+    assert_select "a.deck-new[href=?]", new_arena_deck_path(locale: :en)
+    assert_select "form[action=?] input[type=radio][name=deck_token][value=?][checked]", duel_practice_path(locale: :en), @deck.token
+    assert_select "a.duel-decks-link[href=?]", arena_decks_path(locale: :en)
+
+    post duel_practice_path(locale: :en), params: { deck_token: @deck.token }
+
+    assert_redirected_to %r{/en/duels/\w{24}\z}
+  end
+
+  test "the editor shows the whole pool in the catalog, owned games to pick and the others locked" do
+    get edit_arena_deck_path(token: @deck.token, locale: :en)
+
+    assert_response :success
+    assert_select "[style]", 0
+    assert_select "input[name='card_ids[]']", 17
+    assert_select "input[name='card_ids[]'][checked]", 15
+    assert_select ".arena-pick--locked input[disabled][value=?]", unowned_card.to_s
+    assert_html_fixture("arena_deck_editor", "section.arena-deck")
+  end
+
+  test "saving a deck swaps a game and goes back to the Duels screen" do
+    picked = card_ids.drop(1) + [ spare_card ]
+
+    patch arena_deck_path(token: @deck.token, locale: :en), params: { name: "Swapped", card_ids: picked.map(&:to_s) }
+
+    assert_redirected_to duels_path(locale: :en)
+    assert_equal [ "Swapped", picked ], Game::SeasonDecks.listing(@lea).map { [ it.name, it.card_ids ] }.sole
+  end
+
+  test "a game the player does not own is refused and the editor comes back with the reason and the picks" do
+    post arena_decks_path(locale: :en), params: { name: "Greedy", card_ids: [ unowned_card.to_s ] }
+
+    assert_response :unprocessable_content
+    assert_select ".arena-deck__refusal", Game::SaveArenaDeck.failure_message(:card_not_owned)
+    assert_select "input[name=name][value=Greedy]"
+    assert_equal 1, Game::SeasonDecks.listing(@lea).size
+  end
+
+  test "a new deck starts empty and a deleted one leaves the list" do
+    get new_arena_deck_path(locale: :en)
+    assert_select "input[name='card_ids[]'][checked]", 0
+
+    delete arena_deck_path(token: @deck.token, locale: :en)
+
+    assert_redirected_to duels_path(locale: :en)
+    assert_empty Game::SeasonDecks.listing(@lea)
+  end
+
+  test "another player's deck is not found" do
+    sign_in(accounts_players(:moderator))
+
+    get edit_arena_deck_path(token: @deck.token, locale: :en)
+
+    assert_response :not_found
+  end
+end

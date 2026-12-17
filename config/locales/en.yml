@@ -2064,6 +2064,20 @@ en:
     - October
     - November
     - December
+  arena_decks:
+    deleted: Season deck deleted.
+    edit:
+      delete: Delete this deck
+      delete_confirm: Delete the deck %{name}?
+      intro: Pick %{size} games you own, each once. Families played together on the board unlock their synergy.
+      name: Deck name
+      not_owned: Not owned yet
+      owned:
+        one: "%{count} of %{total} owned"
+        other: "%{count} of %{total} owned"
+      save: Save
+      title: Season deck
+    saved: Season deck saved.
   decks:
     deleted: Deck deleted.
     saved: Deck saved.
@@ -2247,6 +2261,9 @@ en:
       round: "Round %{number} / 10"
       round_line: "Round %{number}, %{name} calls %{direction}: %{card}, against %{other_card}. %{outcome}."
     challenge:
+      season_deck:
+        one: "%{count} game"
+        other: "%{count} games"
       card_stats: "ATK %{attack} · DEF %{defence}"
       button: Challenge a friend
       cancel: Cancel the challenge
@@ -2515,6 +2532,14 @@ en:
         zombie: Zombie
       turn: Turn %{number}
       waiting: Waiting for your opponent…
+    season_decks:
+      heading: Season decks
+      incomplete: "%{count} / %{total} games"
+      intro: Season duels are played with %{size} games of the season pool that you own.
+      ready:
+        one: Ready, %{count} game
+        other: Ready, %{count} games
+      unusable: A game is no longer owned
     lanes:
       connection:
         friend_lost: "%{name}'s connection lost…"
