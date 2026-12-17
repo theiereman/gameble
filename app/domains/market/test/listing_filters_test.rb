@@ -17,12 +17,9 @@ class Game::Market::ListingFiltersTest < ActiveSupport::TestCase
     @hills = listing!(seller: @seller, card_season: catalog_card_seasons(:uncommon_card_one), starting_price: 3_400, hours: 24)
     @blue = listing!(seller: @seller, card_season: catalog_card_seasons(:rare_card_one), starting_price: 8_000, hours: 48)
     @portal = listing!(seller: @seller, card_season: catalog_card_seasons(:portal_one), starting_price: 25_000, hours: 72)
-    catalog_card_seasons(:common_card_one).update_columns(main_theme: "roguelike")
-    catalog_card_seasons(:rare_card_one).update_columns(main_theme: "roguelike")
-    catalog_card_seasons(:uncommon_card_one).update_columns(main_theme: "puzzle")
   end
 
-  def filters(viewer: nil, **params) = Game::Market::ListingFilters.from(params, genres: %w[roguelike puzzle], seasons: [ 1, 2 ], viewer:)
+  def filters(viewer: nil, **params) = Game::Market::ListingFilters.from(params, seasons: [ 1, 2 ], viewer:)
 
   def tokens(sort: "ending", locale: :en, viewer: nil, **params)
     Game::Market::OpenListings.call(sort:, page: 1, locale:, filters: filters(viewer:, **params)).rows.map(&:token)
@@ -43,11 +40,6 @@ class Game::Market::ListingFiltersTest < ActiveSupport::TestCase
   test "rarities are an OR within the group" do
     assert_equal [ @tin, @blue ].map(&:token), tokens(rarity: %w[common rare])
     assert_equal [ @hills.token ], tokens(rarity: [ "uncommon" ])
-  end
-
-  test "genres are an OR within the group" do
-    assert_equal [ @tin, @hills, @blue ].map(&:token), tokens(genre: %w[roguelike puzzle])
-    assert_equal [ @hills.token ], tokens(genre: [ "puzzle" ])
   end
 
   test "a set keeps the listings of its cards" do
@@ -76,28 +68,28 @@ class Game::Market::ListingFiltersTest < ActiveSupport::TestCase
   end
 
   test "groups are an AND across each other" do
-    assert_equal [ @blue.token ], tokens(rarity: %w[common rare], genre: [ "roguelike" ], min_price: "2000")
-    assert_empty tokens(rarity: [ "epic" ], genre: [ "roguelike" ])
+    assert_equal [ @blue.token ], tokens(rarity: %w[common rare], season: [ "1" ], min_price: "2000")
+    assert_empty tokens(rarity: [ "common" ], min_price: "2000")
   end
 
   test "every sort keeps the filters" do
     ordered = { "ending" => [ @tin, @blue ], "price_asc" => [ @tin, @blue ], "price_desc" => [ @blue, @tin ], "newest" => [ @blue, @tin ] }
 
     ordered.each do |sort, listings|
-      assert_equal listings.map(&:token), tokens(sort:, genre: [ "roguelike" ]), sort
+      assert_equal listings.map(&:token), tokens(sort:, rarity: %w[common rare]), sort
     end
   end
 
   test "an invalid parameter is ignored" do
-    assert_equal [ @tin, @hills, @blue, @portal ].map(&:token), tokens(min_price: "abc", max_price: "-5", rarity: %w[nope], genre: %w[unknown], season: %w[x 9], sets: %w[nonsense a:b])
+    assert_equal [ @tin, @hills, @blue, @portal ].map(&:token), tokens(min_price: "abc", max_price: "-5", rarity: %w[nope], season: %w[x 9], sets: %w[nonsense a:b])
     assert_equal [ @tin.token ], tokens(rarity: [ "common", { "x" => "y" } ])
   end
 
   test "the filters count their choices and name them as parameters" do
-    chosen = filters(q: "tin", rarity: %w[common rare], genre: [ "puzzle" ], sets: [ "studio:valve" ], season: [ "1" ], min_price: "10", max_price: "20")
+    chosen = filters(q: "tin", rarity: %w[common rare], sets: [ "studio:valve" ], season: [ "1" ], min_price: "10", max_price: "20")
 
-    assert_equal 7, chosen.count
-    assert_equal({ q: "tin", rarity: %w[common rare], sets: [ "studio:valve" ], genre: [ "puzzle" ], season: [ 1 ], min_price: 10, max_price: 20 }, chosen.to_params)
+    assert_equal 6, chosen.count
+    assert_equal({ q: "tin", rarity: %w[common rare], sets: [ "studio:valve" ], season: [ 1 ], min_price: 10, max_price: 20 }, chosen.to_params)
     assert_not filters.any?
   end
 

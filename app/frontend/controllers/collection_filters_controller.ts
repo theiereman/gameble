@@ -67,7 +67,7 @@ export default class extends Controller<HTMLFormElement> {
   }
 
   changed(event: Event): void {
-    const field = event.target as HTMLInputElement
+    const field = this.mirrored(event.target as HTMLInputElement)
     const reload = reloadOnChange(field)
     if (reload === "sets") this.submitSets()
     if (reload !== "grid") return
@@ -177,6 +177,25 @@ export default class extends Controller<HTMLFormElement> {
     return Array.from(this.element.elements).filter((field) => field instanceof HTMLInputElement)
   }
 
+  private mirrored(field: HTMLInputElement): HTMLInputElement {
+    const original = this.originalOf(field)
+    if (!original) return field
+    original.checked = field.checked
+    return original
+  }
+
+  private originalOf(mirror: HTMLInputElement): HTMLInputElement | undefined {
+    const name = mirror.dataset.mirrors
+    return name ? this.inputs().find((field) => field.name === name) : undefined
+  }
+
+  private syncMirrors(): void {
+    for (const field of this.inputs()) {
+      const original = this.originalOf(field)
+      if (original) field.checked = original.checked
+    }
+  }
+
   private boxes(group: HTMLElement): HTMLInputElement[] {
     return Array.from(group.querySelectorAll<HTMLInputElement>('input[type="checkbox"]'))
   }
@@ -197,6 +216,7 @@ export default class extends Controller<HTMLFormElement> {
   }
 
   private refresh(): void {
+    this.syncMirrors()
     const counts = countsByGroup(this.groupTargets.map((group) => this.chipGroup(group)))
     const count = totalOf(counts)
     if (this.hasNumberTarget) this.numberTarget.textContent = String(count)

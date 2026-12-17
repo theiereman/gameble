@@ -17,7 +17,7 @@ class MarketsController < ApplicationController
     @sort = params[:sort].presence_in(helpers.sort_options) || Game::Market::OpenListings::DEFAULT_SORT
     @page = asked_page
     @options = Game::Market::ListingFilterOptions.call
-    @filters = Game::Market::ListingFilters.from(params, genres: @options.genres, seasons: @options.seasons, viewer: current_player,
+    @filters = Game::Market::ListingFilters.from(params, seasons: @options.seasons, viewer: current_player,
       wanted_card_ids: wanted_card_ids)
     load_set_choices
     @listings = Game::Market::OpenListings.call(sort: @sort, page: @page, locale: I18n.locale, filters: @filters)

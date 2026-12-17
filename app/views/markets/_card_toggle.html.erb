@@ -1,0 +1,15 @@
+<%# locals: (toggle:, filters:, mirror:, wanted_count: nil) %>
+<% if toggle == :wanted %>
+  <label class="filter-chip market-filters__wanted">
+    <%= tag.input type: "checkbox", value: "1", checked: filters.wanted_only?, class: "filter-chip__box", **market_toggle_field("wanted", mirror:) %>
+    <span class="filter-chip__text">
+      <%= pixel_icon("eye", class: "market-filters__wanted-icon") %>
+      <span><%= t("markets.filters.wanted") %> <span class="market-filters__wanted-count"><%= number_with_delimiter(wanted_count) %></span></span>
+    </span>
+  </label>
+<% else %>
+  <label class="filter-chip market-filters__mine">
+    <%= tag.input type: "checkbox", value: "1", checked: filters.hides_mine?, class: "filter-chip__box", **market_toggle_field("hide_mine", mirror:) %>
+    <span class="filter-chip__text"><%= t("markets.filters.hide_mine") %></span>
+  </label>
+<% end %>

@@ -8,16 +8,15 @@ module Game
         def to_param = "#{kind}:#{key}"
       end
 
-      attr_reader :query, :rarities, :sets, :genres, :seasons, :min_price, :max_price, :hidden_seller, :wanted_card_ids
+      attr_reader :query, :rarities, :sets, :seasons, :min_price, :max_price, :hidden_seller, :wanted_card_ids
 
       def self.wanted(card_ids) = none.with(wanted_card_ids: card_ids)
 
-      def self.from(params, genres: [], seasons: [], viewer: nil, wanted_card_ids: [])
+      def self.from(params, seasons: [], viewer: nil, wanted_card_ids: [])
         new(
           query: text(params[:q]).first(MAX_QUERY),
           rarities: Catalog::Rarity::TIERS.values.map(&:to_s) & strings(params[:rarity]),
           sets: set_choices(params[:sets]),
-          genres: genres & strings(params[:genre]),
           seasons: seasons & strings(params[:season]).filter_map { Integer(it, 10, exception: false) },
           min_price: price(params[:min_price]),
           max_price: price(params[:max_price]),
@@ -26,7 +25,7 @@ module Game
         )
       end
 
-      def self.none = new(query: "", rarities: [], sets: [], genres: [], seasons: [], min_price: nil, max_price: nil)
+      def self.none = new(query: "", rarities: [], sets: [], seasons: [], min_price: nil, max_price: nil)
 
       def self.text(value) = value.is_a?(String) ? value.delete("\0").strip : ""
 
@@ -43,11 +42,10 @@ module Game
 
       private_class_method :text, :strings, :set_choices, :price
 
-      def initialize(query:, rarities:, sets:, genres:, seasons:, min_price:, max_price:, hidden_seller: nil, wanted_card_ids: nil)
+      def initialize(query:, rarities:, sets:, seasons:, min_price:, max_price:, hidden_seller: nil, wanted_card_ids: nil)
         @query = query
         @rarities = rarities
         @sets = sets
-        @genres = genres
         @seasons = seasons
         @min_price = min_price
         @max_price = max_price
@@ -57,7 +55,7 @@ module Game
 
       def only_sets(known) = with(sets: sets.select { known.include?([ it.kind, it.key ]) })
 
-      def count = rarities.size + sets.size + genres.size + seasons.size + [ min_price, max_price ].compact.size
+      def count = rarities.size + sets.size + seasons.size + [ min_price, max_price ].compact.size
 
       def hides_mine? = hidden_seller.present?
 
@@ -68,7 +66,7 @@ module Game
       def without_query = with(query: "")
 
       def to_params
-        { q: query, rarity: rarities, sets: sets.map(&:to_param), genre: genres, season: seasons, min_price:, max_price:,
+        { q: query, rarity: rarities, sets: sets.map(&:to_param), season: seasons, min_price:, max_price:,
           hide_mine: ("1" if hides_mine?), wanted: ("1" if wanted_only?) }.compact_blank
       end
 
@@ -92,17 +90,16 @@ module Game
       end
 
       def with(**changes)
-        self.class.new(**{ query:, rarities:, sets:, genres:, seasons:, min_price:, max_price:, hidden_seller:, wanted_card_ids: }.merge(changes))
+        self.class.new(**{ query:, rarities:, sets:, seasons:, min_price:, max_price:, hidden_seller:, wanted_card_ids: }.merge(changes))
       end
 
       private
 
-      def about_cards? = [ rarities, genres, seasons, sets ].any?(&:any?) || query.present?
+      def about_cards? = [ rarities, seasons, sets ].any?(&:any?) || query.present?
 
       def card_seasons(locale)
         cards = Catalog::CardSeasonFacts.call.all
         cards = cards.where(rarity: rarities) if rarities.any?
-        cards = cards.where(main_theme: genres) if genres.any?
         cards = cards.where(season_id: Catalog::SeasonFacts.call.where(number: seasons).reselect(:id)) if seasons.any?
         cards = cards.where(id: Catalog::SetMembershipFacts.call.where(set_id: chosen_sets).reselect(:card_season_id)) if sets.any?
         query.present? ? cards.matching_text(locale, pattern) : cards

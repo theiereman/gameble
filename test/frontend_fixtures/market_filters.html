@@ -9,6 +9,7 @@
           <span class="filter-chip__text">
             Rarity
             <span class="filter-row__count" data-collection-filters-target="pastilleCount" data-groups="rarity" hidden=""><span class="visually-hidden">Active filters:</span> <span data-pastille-number="">0</span></span>
+
           </span>
 </a>      </li>
       <li>
@@ -16,13 +17,30 @@
           <span class="filter-chip__text">
             Price
             <span class="filter-row__count" data-collection-filters-target="pastilleCount" data-groups="price" hidden=""><span class="visually-hidden">Active filters:</span> <span data-pastille-number="">0</span></span>
+
           </span>
 </a>      </li>
+          <li class="market-filters__row-toggle">  <label class="filter-chip market-filters__wanted">
+    <input type="checkbox" value="1" class="filter-chip__box" name="wanted">
+    <span class="filter-chip__text">
+      <svg class="pixel-icon market-filters__wanted-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 11 7" width="22" height="14" shape-rendering="crispEdges"><path fill="currentColor" d="M3 0h5v1h-5zM1 1h2v1h-2zM8 1h2v1h-2zM0 2h1v1h-1zM4 2h3v1h-3zM10 2h1v1h-1zM0 3h1v1h-1zM4 3h3v1h-3zM10 3h1v1h-1zM0 4h1v1h-1zM4 4h3v1h-3zM10 4h1v1h-1zM1 5h2v1h-2zM8 5h2v1h-2zM3 6h5v1h-5z"></path></svg>
+      <span>Wanted cards <span class="market-filters__wanted-count">1</span></span>
+    </span>
+  </label>
+</li>
+          <li class="market-filters__row-toggle">  <label class="filter-chip market-filters__mine">
+    <input type="checkbox" value="1" class="filter-chip__box" name="hide_mine">
+    <span class="filter-chip__text">Hide my sales</span>
+  </label>
+</li>
       <li>
         <a href="#filters-more" aria-haspopup="dialog" aria-controls="filters-more" data-bottom-sheet-opens="filters-more" class="filter-chip filter-row__pastille">
           <span class="filter-chip__text">
             More
-            <span class="filter-row__count" data-collection-filters-target="pastilleCount" data-groups="sets genre season mine" hidden=""><span class="visually-hidden">Active filters:</span> <span data-pastille-number="">0</span></span>
+            <span class="filter-row__count market-filters__count-narrow" data-collection-filters-target="pastilleCount" data-groups="sets season mine" hidden=""><span class="visually-hidden">Active filters:</span> <span data-pastille-number="">0</span></span>
+
+              <span class="filter-row__count market-filters__count-wide" data-collection-filters-target="pastilleCount" data-groups="sets season" hidden=""><span class="visually-hidden">Active filters:</span> <span data-pastille-number="">0</span></span>
+
           </span>
 </a>      </li>
   </ul>
@@ -115,6 +133,22 @@
     </div>
     <div class="bottom-sheet__body" data-bottom-sheet-target="body">
       <div class="filter-sheet">
+            <fieldset class="filters__group market-filters__sheet-toggles" data-collection-filters-target="group" data-group="mine">
+              <legend class="filters__legend kicker">Your cards</legend>
+                  <label class="filter-chip market-filters__wanted">
+    <input type="checkbox" value="1" class="filter-chip__box" data-mirrors="wanted">
+    <span class="filter-chip__text">
+      <svg class="pixel-icon market-filters__wanted-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 11 7" width="22" height="14" shape-rendering="crispEdges"><path fill="currentColor" d="M3 0h5v1h-5zM1 1h2v1h-2zM8 1h2v1h-2zM0 2h1v1h-1zM4 2h3v1h-3zM10 2h1v1h-1zM0 3h1v1h-1zM4 3h3v1h-3zM10 3h1v1h-1zM0 4h1v1h-1zM4 4h3v1h-3zM10 4h1v1h-1zM1 5h2v1h-2zM8 5h2v1h-2zM3 6h5v1h-5z"></path></svg>
+      <span>Wanted cards <span class="market-filters__wanted-count">1</span></span>
+    </span>
+  </label>
+
+                  <label class="filter-chip market-filters__mine">
+    <input type="checkbox" value="1" class="filter-chip__box" data-mirrors="hide_mine">
+    <span class="filter-chip__text">Hide my sales</span>
+  </label>
+
+            </fieldset>
             <fieldset class="filters__group set-filter" data-collection-filters-target="group" data-group="sets">
   <legend class="filters__legend kicker">Set</legend>
   <fieldset class="set-filter__kinds">
@@ -147,20 +181,6 @@
                   <input type="checkbox" name="season[]" value="1" class="filter-chip__box">
                   <span class="filter-chip__text">Season 1</span>
                 </label>
-            </fieldset>
-            <fieldset class="filters__group" data-collection-filters-target="group" data-group="mine">
-              <legend class="filters__legend kicker">Your cards</legend>
-                <label class="filter-chip market-filters__wanted">
-                  <input type="checkbox" name="wanted" value="1" class="filter-chip__box">
-                  <span class="filter-chip__text">
-                    <svg class="pixel-icon market-filters__wanted-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 11 7" width="22" height="14" shape-rendering="crispEdges"><path fill="currentColor" d="M3 0h5v1h-5zM1 1h2v1h-2zM8 1h2v1h-2zM0 2h1v1h-1zM4 2h3v1h-3zM10 2h1v1h-1zM0 3h1v1h-1zM4 3h3v1h-3zM10 3h1v1h-1zM0 4h1v1h-1zM4 4h3v1h-3zM10 4h1v1h-1zM1 5h2v1h-2zM8 5h2v1h-2zM3 6h5v1h-5z"></path></svg>
-                    <span>Wanted cards <span class="market-filters__wanted-count">1</span></span>
-                  </span>
-                </label>
-              <label class="filter-chip market-filters__mine">
-                <input type="checkbox" name="hide_mine" value="1" class="filter-chip__box">
-                <span class="filter-chip__text">Hide my sales</span>
-              </label>
             </fieldset>
         <p class="filter-sheet__status" role="status" data-collection-filters-target="sheetStatus">3 listings</p>
       </div>

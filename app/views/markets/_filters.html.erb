@@ -1,6 +1,7 @@
 <%# locals: (filters:, options:, sort:, results:, wanted_count: nil) %>
 <% counts = market_filter_counts(filters) %>
-<% pastilles = market_filter_pastilles(toggles: current_player.present?, sets_offered: @set_kinds.any?, genres: options.genres, seasons: options.seasons) %>
+<% toggles = current_player ? [ (:wanted if wanted_count), :hide_mine ].compact : [] %>
+<% pastilles = market_filter_pastilles(toggles: current_player.present?, sets_offered: @set_kinds.any?, seasons: options.seasons) %>
 <%= form_with url: market_path, method: :get, id: "market-filters", class: "filters market-filters", html: { role: "search" }, data: {
   controller: "collection-filters", turbo_frame: "collection-results",
   action: "input->collection-filters#typed compositionend->collection-filters#typed change->collection-filters#changed " \
@@ -13,12 +14,22 @@
   </div>
   <ul class="filter-row" aria-label="<%= t("library.filters.title") %>">
     <% pastilles.each do |pastille| %>
-      <% count = market_filter_row_count(counts, pastille) %>
+      <% if pastille == :more %>
+        <% toggles.each do |toggle| %>
+          <li class="market-filters__row-toggle"><%= render "markets/card_toggle", toggle:, filters:, wanted_count:, mirror: false %></li>
+        <% end %>
+      <% end %>
       <li>
         <%= tag.a(**bottom_sheet_opener(filter_sheet_id(pastille)), class: "filter-chip filter-row__pastille") do %>
           <span class="filter-chip__text">
             <%= filter_row_label(pastille) %>
-            <span class="filter-row__count" data-collection-filters-target="pastilleCount" data-groups="<%= MarketHelper::FILTER_ROW.fetch(pastille).join(" ") %>" <%= "hidden" if count.zero? %>><span class="visually-hidden"><%= t("library.filters.active") %></span> <span data-pastille-number><%= count %></span></span>
+            <% beside_toggles = pastille == :more && toggles.any? %>
+            <%= render "markets/pastille_count", count: market_filter_row_count(counts, pastille), groups: MarketHelper::FILTER_ROW.fetch(pastille),
+                  modifier: ("market-filters__count-narrow" if beside_toggles) %>
+            <% if beside_toggles %>
+              <%= render "markets/pastille_count", count: market_more_beside_toggles_count(counts), groups: MarketHelper::MORE_BESIDE_TOGGLES,
+                    modifier: "market-filters__count-wide" %>
+            <% end %>
           </span>
         <% end %>
       </li>
@@ -35,11 +46,16 @@
             <%= render "filters/price", minimum: filters.min_price, maximum: filters.max_price %>
           </div>
         <% when :more %>
+          <% if toggles.any? %>
+            <fieldset class="filters__group market-filters__sheet-toggles" data-collection-filters-target="group" data-group="mine">
+              <legend class="filters__legend kicker"><%= t("markets.filters.groups.mine") %></legend>
+              <% toggles.each do |toggle| %>
+                <%= render "markets/card_toggle", toggle:, filters:, wanted_count:, mirror: true %>
+              <% end %>
+            </fieldset>
+          <% end %>
           <% if @set_kinds.any? %>
             <%= render "library/set_filter", chosen: filters.sets, kinds: @set_kinds, kind: @set_kind, query: @set_query, options: @set_options, found: @set_found %>
-          <% end %>
-          <% if options.genres.any? %>
-            <%= render "library/genre_filter", genres: options.genres, chosen: filters.genres %>
           <% end %>
           <% if options.seasons.any? %>
             <fieldset class="filters__group" data-collection-filters-target="group" data-group="season">
@@ -50,24 +66,6 @@
                   <span class="filter-chip__text"><%= t("markets.filters.season_chip", number:) %></span>
                 </label>
               <% end %>
-            </fieldset>
-          <% end %>
-          <% if current_player %>
-            <fieldset class="filters__group" data-collection-filters-target="group" data-group="mine">
-              <legend class="filters__legend kicker"><%= t("markets.filters.groups.mine") %></legend>
-              <% if wanted_count %>
-                <label class="filter-chip market-filters__wanted">
-                  <%= check_box_tag "wanted", "1", filters.wanted_only?, id: nil, class: "filter-chip__box" %>
-                  <span class="filter-chip__text">
-                    <%= pixel_icon("eye", class: "market-filters__wanted-icon") %>
-                    <span><%= t("markets.filters.wanted") %> <span class="market-filters__wanted-count"><%= number_with_delimiter(wanted_count) %></span></span>
-                  </span>
-                </label>
-              <% end %>
-              <label class="filter-chip market-filters__mine">
-                <%= check_box_tag "hide_mine", "1", filters.hides_mine?, id: nil, class: "filter-chip__box" %>
-                <span class="filter-chip__text"><%= t("markets.filters.hide_mine") %></span>
-              </label>
             </fieldset>
           <% end %>
         <% end %>
