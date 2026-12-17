@@ -7,8 +7,8 @@ require_relative "../../app/domains/game/test/support/friendships"
 require_relative "../../app/domains/game/test/support/set_tiers"
 
 # The post or staff title a player wears shows beside their name on the
-# profile screens, in the settings, in the feed and on both sides of a trade,
-# always through the one markup.
+# profile screens, in the settings and in the feed, always through the one
+# markup; a trade's board shows none.
 class ActiveTitleDisplayTest < ActionDispatch::IntegrationTest
   include ActiveTitles
   include GamePacks
@@ -76,14 +76,11 @@ class ActiveTitleDisplayTest < ActionDispatch::IntegrationTest
   test "a player holding only set tiers shows no title anywhere" do
     record_set_tier!(@bob, catalog_sets(:valve_one).id, "silver")
     open_epic(@bob)
-    propose_trade
     sign_in(@alice)
 
     get friend_profile_path(locale: :en, token: @bob.token)
     assert_empty shown
     get feed_path(locale: :en)
-    assert_empty shown
-    get trades_path(locale: :en)
     assert_empty shown
   end
 
@@ -141,46 +138,16 @@ class ActiveTitleDisplayTest < ActionDispatch::IntegrationTest
     assert_equal [ ACTIVE_TITLE_TEXT ], shown(".feed__sentence .profile-title").uniq
   end
 
-  test "a trade shows the friend's post on their side and the signed-in player's on their own" do
-    wear_post(@alice)
-    wear_post(@bob)
-    propose_trade
-    sign_in(@alice)
-
-    get trades_path(locale: :fr)
-
-    assert_equal [ FRENCH_TEXT ], shown(".trade-side--friend:not(.trade-side--editing) .profile-title")
-    assert_equal [ FRENCH_TEXT ], shown(".trade-side--own:not(.trade-side--editing) .profile-title")
-  end
-
-  test "a trade side shows no title for a player who wears none" do
-    wear_post(@alice)
-    propose_trade
-    sign_in(@alice)
-
-    get trades_path(locale: :en)
-
-    assert_empty shown(".trade-side--friend .profile-title")
-    assert_equal [ ACTIVE_TITLE_TEXT ], shown(".trade-side--own:not(.trade-side--editing) .profile-title")
-  end
-
-  test "a trade's titles open the stars, except a private friend's, which stays plain text" do
+  test "a trade's board shows no title, even when both players wear one" do
     wear_post(@alice)
     wear_post(@bob)
     propose_trade
     sign_in(@alice)
 
     get trades_path(locale: :en)
-    assert_select ".trade-side--friend a.profile-title[href=?]", brother_services_path(locale: :en, token: @bob.token)
-    assert_select ".trade-side--own a.profile-title[href=?]", brother_services_path(locale: :en, token: @alice.token)
-    assert_select "dialog#service-star-sheet turbo-frame#service-star", 1
 
-    @bob.update!(visibility: "private")
-    get trades_path(locale: :en)
-    assert_select ".trade-side--friend span.profile-title", ACTIVE_TITLE_TEXT
-    assert_select ".trade-side--friend a.profile-title", false
-    get brother_services_path(locale: :en, token: @bob.token)
-    assert_response :not_found
+    assert_select ".trade-side"
+    assert_empty shown(".trade-side .profile-title")
   end
 
   test "a feed line's title opens the star in the feed's sheet, and a profile's band title in the profile's" do
@@ -208,11 +175,10 @@ class ActiveTitleDisplayTest < ActionDispatch::IntegrationTest
     assert_select ".profile-band a.profile-title", 1
   end
 
-  test "a holder of a seat shows their seat in gold on their profile, in the feed and on a trade" do
+  test "a holder of a seat shows their seat in gold on their profile and in the feed" do
     wear_post(@bob)
     seat!("archives", 1, @bob)
     open_epic(@bob)
-    propose_trade
     sign_in(@alice)
 
     get brother_path(locale: :fr, token: @bob.token)
@@ -220,8 +186,5 @@ class ActiveTitleDisplayTest < ActionDispatch::IntegrationTest
 
     get feed_path(locale: :fr)
     assert_equal [ "Direction des Archives" ], shown(".feed__sentence .profile-title--seat").uniq
-
-    get trades_path(locale: :en)
-    assert_equal [ "Director of the Archives" ], shown(".trade-side--friend:not(.trade-side--editing) .profile-title--seat")
   end
 end

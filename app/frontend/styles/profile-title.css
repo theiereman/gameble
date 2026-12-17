@@ -18,10 +18,6 @@
   white-space: nowrap;
 }
 
-.trade-side__title {
-  display: block;
-}
-
 .profile-title.profile-title--link {
   width: fit-content;
   color: var(--color-accent);
