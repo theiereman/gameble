@@ -17,7 +17,7 @@
         <dd class="squad__value">
           <%= form_with url: squad_visibility_path(token: @squad.token), method: :patch, data: { turbo: false } do %>
             <div class="segmented" role="group" aria-labelledby="squad-visibility-label">
-              <% Game::Squads::VISIBILITIES.each do |choice| %>
+              <% Game::Squads::VisibilityChoices::ALL.each do |choice| %>
                 <%= tag.button t("squads.visibility.#{choice}"), type: :submit, name: "visibility", value: choice, class: "segmented__option",
                       aria: { pressed: (@squad.visibility == choice).to_s } %>
               <% end %>
