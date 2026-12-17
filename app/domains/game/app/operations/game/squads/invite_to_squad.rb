@@ -24,7 +24,7 @@ module Game
       private
 
       def find_invitee(token)
-        invitee = token.is_a?(String) ? Accounts::PlayerDirectory.call.find_by(token:) : nil
+        invitee = player_by_token(token)
         invitee ? Success(invitee) : Failure(:not_a_friend)
       end
 

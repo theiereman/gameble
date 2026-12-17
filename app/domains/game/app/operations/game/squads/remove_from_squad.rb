@@ -24,7 +24,7 @@ module Game
       private
 
       def find_member(player, token)
-        member = token.is_a?(String) ? Accounts::PlayerDirectory.call.find_by(token:) : nil
+        member = player_by_token(token)
         member && member.id != player.id ? Success(member) : Failure(:not_a_member)
       end
 

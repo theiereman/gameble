@@ -10,7 +10,7 @@
       <h2 class="squad__name"><%= squad_name(squad) %></h2>
       <p class="squad__facts">
         <span class="squad__visibility"><%= t("squads.visibility.#{squad.visibility}") %></span>
-        <span><%= t("squads.members_count", count: member_count, max: Game::SquadMembership::SEATS) %></span>
+        <span><%= squad_members_count(member_count) %></span>
         <span><%= squad_wins(squad) %></span>
       </p>
       <% if @war %>

@@ -1,4 +1,6 @@
 class SquadsController < ApplicationController
+  include SquadLookup
+
   throttle_player to: 5, only: :create, path: -> { squads_path }, alert: "squads.create.throttled"
 
   before_action :load_squad, only: %i[show record settings]
@@ -45,12 +47,8 @@ class SquadsController < ApplicationController
   end
 
   private
-    helper_method :founding_error
-
-    def founding_error = @founding_error
-
     def load_squad
-      @squad = Game::Squads::SquadByToken.call(params[:token])
+      @squad = squad_by_token
       if @squad
         @member_count = Game::Squads::MembersOf.count(@squad)
         @viewer_member = Game::SquadMembership.member?(current_player, @squad)
@@ -58,8 +56,7 @@ class SquadsController < ApplicationController
         return
       end
 
-      authorize :squad, :show?
-      render "squads/unavailable", status: :not_found
+      render_unavailable_squad
     end
 
     def load_directory

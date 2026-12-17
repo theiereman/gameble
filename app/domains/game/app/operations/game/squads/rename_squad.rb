@@ -5,7 +5,7 @@ module Game
 
       def call(player:, name:)
         player = step require_player(player)
-        name = name.is_a?(String) ? name.strip : name
+        name = stripped_name(name)
         step valid_name(name)
 
         transaction do
@@ -20,8 +20,6 @@ module Game
       end
 
       private
-
-      def valid_name(name) = NameKey.valid?(name) ? Success() : Failure(:invalid_squad_name)
 
       def free_name(squad, key) = Squad.live.where(name_key: key).where.not(id: squad.id).exists? ? Failure(:squad_name_taken) : Success()
 

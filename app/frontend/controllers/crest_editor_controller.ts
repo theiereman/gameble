@@ -19,7 +19,7 @@ import {
 } from "../lib/crest"
 import { writeAttribute, writeText } from "../lib/dom_writes"
 import { LeaveGuard } from "../lib/leave_guard"
-import { cloneContent } from "../lib/templates"
+import { cloneFirstElement } from "../lib/templates"
 
 type CrestStrings = { previewLabel: string; leave: string }
 
@@ -45,7 +45,11 @@ export default class CrestEditorController extends Controller<HTMLElement> {
   )
 
   connect(): void {
-    this.templates = new Map(this.templateTargets.map((template) => [this.templateKey(template), template] as const))
+    this.templates = new Map(
+      this.templateTargets.map(
+        (template) => [this.templateKey(template.dataset.layer, template.dataset.key), template] as const,
+      ),
+    )
     this.state = initialState(this.savedValue, this.checkedChoice())
     this.guard.connect()
     if (hasChanges(this.state)) this.guard.changed()
@@ -100,8 +104,8 @@ export default class CrestEditorController extends Controller<HTMLElement> {
     if (kind === "icon") this.raiseIcon(layer, choice)
     const key = pieceKey(choice, kind, layer.dataset.pattern)
     if (layer.dataset.key === key) return
-    const template = this.templates.get(`${kind}:${key}`)
-    const piece = template ? cloneContent(template).firstElementChild : null
+    const template = this.templates.get(this.templateKey(kind, key))
+    const piece = template ? cloneFirstElement<Element>(template) : null
     layer.replaceChildren(...Array.from(piece?.childNodes ?? []))
     writeAttribute(layer, "data-key", key)
   }
@@ -112,7 +116,7 @@ export default class CrestEditorController extends Controller<HTMLElement> {
     else layer.removeAttribute("transform")
   }
 
-  private templateKey(template: HTMLTemplateElement): string {
-    return `${template.dataset.layer}:${template.dataset.key}`
+  private templateKey(layer: string | undefined, key: string | undefined): string {
+    return `${layer}:${key}`
   }
 }

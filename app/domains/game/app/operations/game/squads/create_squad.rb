@@ -5,7 +5,7 @@ module Game
 
       def call(player:, name:, visibility: "public")
         player = step require_player(player)
-        name = name.is_a?(String) ? name.strip : name
+        name = stripped_name(name)
         step valid_name(name)
         step valid_visibility(visibility)
 
@@ -23,10 +23,6 @@ module Game
       end
 
       private
-
-      def valid_name(name) = NameKey.valid?(name) ? Success() : Failure(:invalid_squad_name)
-
-      def valid_visibility(visibility) = VISIBILITIES.include?(visibility) ? Success() : Failure(:invalid_squad_visibility)
 
       def found(player, name, visibility)
         key = NameKey.of(name)

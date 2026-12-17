@@ -193,11 +193,7 @@
     padding: 0;
   }
 
-  .crest-editor__option {
-    width: var(--space-touch-min);
-    height: var(--space-touch-min);
-  }
-
+  .crest-editor__option,
   .crest-editor__swatch {
     width: var(--space-touch-min);
     height: var(--space-touch-min);

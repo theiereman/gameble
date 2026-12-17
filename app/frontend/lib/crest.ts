@@ -8,7 +8,9 @@ export type Choice = Readonly<Record<CrestField, string>>
 
 export type CrestNames = Readonly<Record<CrestField, Readonly<Record<string, string>>>>
 
-export type CrestLayer = "shape" | "pattern" | "icon"
+export const CREST_LAYERS = ["shape", "pattern", "icon"] as const
+
+export type CrestLayer = (typeof CREST_LAYERS)[number]
 
 export type CrestState = { readonly saved: Choice; readonly current: Choice }
 
@@ -19,7 +21,7 @@ export function isCrestField(value: string | undefined): value is CrestField {
 }
 
 export function isCrestLayer(value: string | undefined): value is CrestLayer {
-  return value === "shape" || value === "pattern" || value === "icon"
+  return (CREST_LAYERS as readonly string[]).includes(value ?? "")
 }
 
 export function fieldOf(inputName: string): CrestField | null {

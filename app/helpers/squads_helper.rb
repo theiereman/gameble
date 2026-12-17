@@ -1,7 +1,11 @@
 module SquadsHelper
   def squad_name(squad) = Game::Squads::DisplayName.for(squad, current_player)
 
-  def squad_wins(squad) = t("squads.wins", count: Game::Squads::WarWins.of(squad))
+  def squad_wins(squad) = squad_wins_count(Game::Squads::WarWins.of(squad))
+
+  def squad_wins_count(count) = t("squads.wins", count:)
+
+  def squad_members_count(count) = t("squads.members_count", count:, max: Game::SquadMembership::SEATS)
 
   def squad_week_label(time)
     day = time.to_date
@@ -21,8 +25,6 @@ module SquadsHelper
   end
 
   def squad_name_limit = Game::Squads::NameRules::LENGTH.max
-
-  def squad_name_minimum = Game::Squads::NameRules::LENGTH.min
 
   def squad_dialog_id(kind, token = nil) = [ "squad", kind, token ].compact.join("-")
 

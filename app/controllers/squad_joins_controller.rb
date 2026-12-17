@@ -1,9 +1,11 @@
 class SquadJoinsController < ApplicationController
+  include SquadLookup
+
   throttle_player to: 20, only: :create, path: -> { squads_path }, alert: "squads.join.throttled"
 
   def create
-    squad = Game::Squads::SquadByToken.call(params[:token])
-    return gone_squad if squad.nil?
+    squad = squad_by_token
+    return redirect_gone_squad if squad.nil?
 
     authorize squad, :join?, policy_class: SquadPolicy
     result = Game::Squads::JoinSquad.new.call(player: current_player, squad_token: squad.token)
@@ -18,10 +20,4 @@ class SquadJoinsController < ApplicationController
       redirect_to squad_path(token: squad.token), status: :see_other
     end
   end
-
-  private
-    def gone_squad
-      authorize :squad, :show?
-      redirect_to squads_path, alert: Game::Squads::JoinSquad.failure_message(:squad_dissolved), status: :see_other
-    end
 end

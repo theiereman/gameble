@@ -3,7 +3,7 @@
 <% content_for :title, t("squads.crest.title") %>
 <% content_for :screen_title, t("squads.crest.title") %>
 <% name = squad_name(@squad) %>
-<% pieces = Game::Squads::CrestPieces %>
+<% choices = Game::Squads::CrestPieces::CHOICES %>
 <%= tag.section class: "crest-editor page page--regular", aria: { labelledby: "crest-editor-heading" }, data: {
       controller: "crest-editor", crest_editor_saved_value: @saved.to_h, crest_editor_names_value: crest_choice_names,
       crest_editor_strings_value: { previewLabel: t("squads.crest.preview_label"), leave: t("squads.crest.leave") },
@@ -18,16 +18,16 @@
       <p class="crest-editor__name"><%= name %></p>
     </div>
     <div class="crest-editor__pickers">
-      <%= render "squad_crests/picker", field: :shape, keys: pieces::SHAPES, heading: t("squads.crest.shape") do |key| %>
+      <%= render "squad_crests/picker", field: :shape, keys: choices[:shape], choice: @choice, heading: t("squads.crest.shape") do |key| %>
         <%= crest_drawing(crest_layer(CrestComponent.shape_file(key), @choice.color_1, data: crest_layer_data("swatch", field: "color_1"))) %>
       <% end %>
-      <%= render "squad_crests/picker", field: :pattern, keys: pieces::PATTERNS, heading: t("squads.crest.pattern") do |key| %>
+      <%= render "squad_crests/picker", field: :pattern, keys: choices[:pattern], choice: @choice, heading: t("squads.crest.pattern") do |key| %>
         <%= crest_drawing(
-              crest_layer(CrestComponent.shape_file(@choice.shape), @choice.color_1, data: crest_layer_data("layer swatch", layer: "shape", field: "color_1")),
+              crest_layer(CrestComponent.shape_file(@choice.shape), @choice.color_1, data: crest_preview_layers[:shape]),
               crest_layer(CrestComponent.pattern_file(@choice.shape, key), @choice.color_2, data: crest_layer_data("layer swatch", layer: "pattern", pattern: key, field: "color_2"))) %>
       <% end %>
       <%= render "squad_crests/colors", choice: @choice %>
-      <%= render "squad_crests/picker", field: :icon, keys: pieces::ICONS, heading: t("squads.crest.icon") do |key| %>
+      <%= render "squad_crests/picker", field: :icon, keys: choices[:icon], choice: @choice, heading: t("squads.crest.icon") do |key| %>
         <%= crest_drawing(crest_layer(CrestComponent.icon_file(key), "icon"), icon: true) %>
       <% end %>
     </div>

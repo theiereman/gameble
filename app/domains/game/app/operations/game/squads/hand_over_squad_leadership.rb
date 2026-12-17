@@ -19,7 +19,7 @@ module Game
       private
 
       def member_by_token(squad, token, except:)
-        candidate = token.is_a?(String) ? Accounts::PlayerDirectory.call.find_by(token:) : nil
+        candidate = player_by_token(token)
         member = candidate && candidate.id != except.id && SquadMember.exists?(squad_id: squad.id, player_id: candidate.id)
         member && !candidate.removed? ? Success(candidate) : Failure(:not_a_member)
       end

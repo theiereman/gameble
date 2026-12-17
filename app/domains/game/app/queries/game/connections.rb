@@ -52,8 +52,6 @@ module Game
       Friendship.unscoped.from("(#{ids_for_sql(player.id)}) AS connected(player_id)").select("connected.player_id")
     end
 
-    def self.squadmate_ids(player_id) = Friendship.connection.select_values(squadmate_ids_sql(player_id)).map(&:to_i)
-
     def self.squadmate_since(first_id, second_id) = squadmates_since(first_id)[second_id]
 
     def self.squadmates_since(player_id)

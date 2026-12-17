@@ -130,7 +130,7 @@ module Game
       return unless squad
 
       joined_at = SquadMember.where(squad_id: squad.id, player_id: player.id).pick(:joined_at)
-      crest = squad.slice(:crest_shape, :crest_pattern, :crest_color_1, :crest_color_2, :crest_icon).symbolize_keys
+      crest = squad.slice(*Squads::Crest.columns.keys).symbolize_keys
       SquadRow.new(name: Squads::DisplayName.for(squad, player), role: squad.leader_id == player.id ? "leader" : "member", joined_at:,
         visibility: squad.visibility, crest:)
     end

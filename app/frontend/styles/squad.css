@@ -50,7 +50,8 @@
   text-align: end;
 }
 
-.squad__note {
+.squad__note,
+.squads__line {
   margin: 0;
   color: var(--color-muted);
   font: var(--font-body-small);
@@ -64,7 +65,6 @@
   margin: 0;
 }
 
-.squad__members,
 .squad__hand-over,
 .squads__list {
   display: flex;
@@ -74,7 +74,6 @@
   list-style: none;
 }
 
-.squad__member,
 .squad__hand-over-row,
 .squads__row,
 .squad__setting {
@@ -85,28 +84,9 @@
   border-bottom: var(--space-unit) solid var(--color-line-soft);
 }
 
-.squad__member:last-child,
-.squad__hand-over-row:last-child,
 .squads__row:last-child,
 .squad__setting:last-child {
   border-bottom: 0;
-}
-
-.squad__avatar {
-  flex: none;
-}
-
-.squad__member-who {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-.squad__role {
-  color: var(--color-muted);
-  font: var(--font-label);
-  letter-spacing: var(--tracking-label);
 }
 
 .squad__settings {
@@ -133,7 +113,6 @@
 
 .squad__hand-over-row {
   justify-content: flex-end;
-  gap: var(--space-5);
   border-bottom: 0;
   min-height: var(--space-touch-min);
 }
@@ -155,12 +134,6 @@
   flex-direction: column;
   align-items: flex-start;
   gap: var(--space-5);
-}
-
-.squads__line {
-  margin: 0;
-  color: var(--color-muted);
-  font: var(--font-body-small);
 }
 
 .squads__head {

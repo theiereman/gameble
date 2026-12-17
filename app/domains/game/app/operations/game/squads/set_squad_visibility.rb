@@ -14,10 +14,6 @@ module Game
           squad
         end
       end
-
-      private
-
-      def valid_visibility(visibility) = VISIBILITIES.include?(visibility) ? Success() : Failure(:invalid_squad_visibility)
     end
   end
 end

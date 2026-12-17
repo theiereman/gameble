@@ -27,7 +27,7 @@
             <%= render CrestComponent.new(squad:, size: 32) %>
             <span class="squads__who">
               <%= link_to name, squad_path(token: squad.token), class: "squads__name" %>
-              <span class="squads__facts"><%= t("squads.members_count", count: row.members, max: Game::SquadMembership::SEATS) %> · <%= squad_wins(squad) %></span>
+              <span class="squads__facts"><%= squad_members_count(row.members) %> · <%= squad_wins_count(row.wins) %></span>
             </span>
             <span class="squads__action">
               <% if row.full? %>
@@ -44,6 +44,6 @@
     <% end %>
   <% end %>
   <% unless @own_squad %>
-    <%= render "squads/founding_sheet", name: @founding_name, visibility: @founding_visibility, error: founding_error %>
+    <%= render "squads/founding_sheet", name: @founding_name, visibility: @founding_visibility, error: @founding_error %>
   <% end %>
 </section>

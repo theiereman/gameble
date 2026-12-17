@@ -12,8 +12,7 @@ module Game
       end
 
       def self.crest(squad, viewer)
-        Crest.new(token: squad.token, name: DisplayName.for(squad, viewer), crest_shape: squad.crest_shape, crest_pattern: squad.crest_pattern,
-          crest_color_1: squad.crest_color_1, crest_color_2: squad.crest_color_2, crest_icon: squad.crest_icon)
+        Crest.new(token: squad.token, name: DisplayName.for(squad, viewer), **squad.slice(*Squads::Crest.columns.keys).symbolize_keys)
       end
       private_class_method :crest
     end

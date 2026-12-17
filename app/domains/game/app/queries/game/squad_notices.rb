@@ -20,14 +20,14 @@ module Game
         build(notice, invitation.squad, token: invitation.token, player:, inviter: inviters[invitation.inviter_id])
       when "removed"
         squad = squads[notice.subject_token]
-        build(notice, squad, token: squad.token, player:) if squad && notice.created_at >= now - BellItems::FINISHED_FOR
+        build(notice, squad, player:) if squad && notice.created_at >= now - BellItems::FINISHED_FOR
       when "war_started"
         war_line(notice, player:, now:)
       when "war_result"
         result_line(notice, player:, now:)
       when "name_hidden"
         squad = squads[notice.subject_token]
-        build(notice, squad, token: squad.token, player:, kind: name_line_kind(squad)) if squad && squad.leader_id == player.id && Squads::DisplayName.hidden?(squad) && !squad.dissolved?
+        build(notice, squad, player:, kind: name_line_kind(squad)) if squad && squad.leader_id == player.id && Squads::DisplayName.hidden?(squad) && !squad.dissolved?
       end
     end
     private_class_method :line
@@ -55,7 +55,7 @@ module Game
     def self.name_line_kind(squad) = squad.name_review == "confirmed" ? :name_refused : :name_hidden
     private_class_method :name_line_kind
 
-    def self.build(notice, squad, token:, player:, inviter: nil, kind: notice.kind.to_sym)
+    def self.build(notice, squad, player:, token: squad.token, inviter: nil, kind: notice.kind.to_sym)
       BellItems::SquadLine.new(kind:, token:, squad_token: squad.token, squad_name: Squads::DisplayName.for(squad, player), inviter:, noticed_at: notice.created_at)
     end
     private_class_method :build

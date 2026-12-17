@@ -1,11 +1,8 @@
 module Game
   module Squads
     module CrestPieces
-      SHAPES = Crest::SHAPES
-      PATTERNS = Crest::PATTERNS
       COLORS = Crest::COLORS
-      ICONS = Crest::ICONS
-      CHOICES = { shape: SHAPES, pattern: PATTERNS, color_1: COLORS, color_2: COLORS, icon: ICONS }.freeze
+      CHOICES = { shape: Crest::SHAPES, pattern: Crest::PATTERNS, color_1: COLORS, color_2: COLORS, icon: Crest::ICONS }.freeze
 
       Choice = Data.define(:shape, :pattern, :color_1, :color_2, :icon) do
         def crest_shape = shape

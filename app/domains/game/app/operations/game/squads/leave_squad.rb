@@ -24,8 +24,7 @@ module Game
       private
 
       def own_squad(player)
-        squad_id = SquadMember.where(player_id: player.id).pick(:squad_id)
-        squad = squad_id && Squad.lock.find_by(id: squad_id)
+        squad = squad_of(player)
         squad && SquadMember.exists?(squad_id: squad.id, player_id: player.id) ? Success(squad) : Failure(:not_in_squad)
       end
 

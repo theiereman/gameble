@@ -75,10 +75,6 @@ html[data-motion="reduced"] .supporter-badge__label {
   vertical-align: bottom;
 }
 
-.player-name-group > .player-name-crested {
-  min-width: 0;
-}
-
 .player-name-group > .player-name {
   min-width: 0;
   overflow: hidden;

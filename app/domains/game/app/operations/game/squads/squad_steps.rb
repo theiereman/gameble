@@ -10,6 +10,14 @@ module Game
         ProfileAccess.open_to_friends?(locked) ? Success(locked) : Failure(:profile_private)
       end
 
+      def valid_name(name) = NameKey.valid?(name) ? Success() : Failure(:invalid_squad_name)
+
+      def stripped_name(name) = name.is_a?(String) ? name.strip : name
+
+      def valid_visibility(visibility) = VISIBILITIES.include?(visibility) ? Success() : Failure(:invalid_squad_visibility)
+
+      def player_by_token(token) = token.is_a?(String) ? Accounts::PlayerDirectory.call.find_by(token:) : nil
+
       def lock_squad(token)
         squad = token.is_a?(String) ? Squad.lock.find_by(token:) : nil
         squad ? Success(squad) : Failure(:squad_not_found)
@@ -44,9 +52,13 @@ module Game
 
       def void_invitations(squad) = SquadInvitation.pending.where(squad_id: squad.id).update_all(status: "void", updated_at: Time.current)
 
-      def led_squad(player)
+      def squad_of(player)
         squad_id = SquadMember.where(player_id: player.id).pick(:squad_id)
-        squad = squad_id && Squad.lock.find_by(id: squad_id)
+        squad_id && Squad.lock.find_by(id: squad_id)
+      end
+
+      def led_squad(player)
+        squad = squad_of(player)
         squad&.leader_id == player.id ? Success(squad) : Failure(squad ? :not_leader : :not_in_squad)
       end
 
