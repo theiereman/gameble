@@ -934,7 +934,7 @@ fr:
           staked: "Avec mise"
         heading: "Comment se jouent les duels"
         intro:
-          arena: "Les duels de saison terminés d'une version des règles. Le score moyen et l'écart moyen portent sur les duels terminés aux points ; un tour vide est un joueur qui n'a rien posé ni confirmé à un tour révélé."
+          arena: "Les duels de saison terminés d'une version des règles. Le score moyen et l'écart moyen portent sur les duels terminés aux points ; un tour vide est un joueur qui n'a rien posé ni confirmé à un tour révélé."
           lanes: "Les duels terminés d'une version des règles. Le score moyen et l'écart moyen portent sur les duels terminés aux points ; un tour vide est un joueur qui n'a rien posé ni confirmé à un tour révélé."
           shooting: "Les duels terminés d'une version des règles. Chaque part est calculée sur les duels terminés ; un tir long a moins de 30 % de chances de toucher."
         live:
@@ -5307,7 +5307,7 @@ fr:
     deleted: Deck de saison supprimé.
     edit:
       delete: Supprimer ce deck
-      delete_confirm: Supprimer le deck %{name} ?
+      delete_confirm: Supprimer le deck %{name} ?
       intro: Choisissez %{size} jeux que vous possédez, chacun une fois. Les familles jouées ensemble sur le plateau débloquent leur synergie.
       name: Nom du deck
       not_owned: Pas encore possédée
@@ -5503,31 +5503,31 @@ fr:
         arcade:
           name: Arcade
           synergy: Vos cartes Arcade blessent aussi les cartes voisines de leur cible, jamais les bords.
-          tier: "%{cards} cartes : %{value} dégâts autour"
-        count: "%{family} : %{count} en jeu"
+          tier: "%{cards} cartes : %{value} dégâts autour"
+        count: "%{family} : %{count} en jeu"
         fps:
           name: FPS
           synergy: Vos cartes FPS gagnent de l'attaque.
-          tier: "%{cards} cartes : +%{value} ATQ"
+          tier: "%{cards} cartes : +%{value} ATQ"
         label:
           mine: Vos familles en jeu
           theirs: Les familles adverses en jeu
         management:
           name: Gestion
           synergy: Vos cartes Gestion gagnent de l'attaque pour chaque tour passé en jeu, jusqu'à 3 tours.
-          tier: "%{cards} cartes : +%{value} ATQ par tour"
+          tier: "%{cards} cartes : +%{value} ATQ par tour"
         rpg:
           name: RPG
           synergy: Vos cartes RPG gagnent de la défense.
-          tier: "%{cards} cartes : +%{value} DÉF"
+          tier: "%{cards} cartes : +%{value} DÉF"
         strategy:
           name: Stratégie
           synergy: À chaque tour, chacune de vos cartes Stratégie en jeu rapporte des points.
-          tier: "%{cards} cartes : %{value} points par carte"
+          tier: "%{cards} cartes : %{value} points par carte"
         survival:
           name: Survie
           synergy: Une carte Survie qui tombe retourne une fois sous votre pioche et rapporte des points.
-          tier: "%{cards} cartes : %{value} points"
+          tier: "%{cards} cartes : %{value} points"
       foe_hand:
         one: Votre adversaire a %{count} carte en main
         other: Votre adversaire a %{count} cartes en main
@@ -6582,6 +6582,7 @@ fr:
       not_yet_ranked: "Cette carte n'a pas encore de valeurs de duel."
       deck_too_large: "Un deck de saison tient quinze cartes au plus."
       not_in_pool: "Ce jeu n'est pas dans le pool de duel de cette saison."
+      not_rated: Ce duel ne compte pas pour le classement de la saison.
       game_already_in_deck: "Ce jeu est déjà dans le deck."
       over_budget: "Trop cher pour le budget de %{budget}."
       place_not_found: "Cette place n'existe pas."

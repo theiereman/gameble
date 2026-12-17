@@ -456,3 +456,7 @@
     transform: translate(-50%, -40%);
   }
 }
+
+.arena-slot .arena-card__cost {
+  display: none;
+}

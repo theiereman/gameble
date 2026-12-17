@@ -267,6 +267,9 @@
 }
 
 .season-ladder__list {
+  display: grid;
+  grid-template-columns: 3ch auto minmax(0, 1fr) auto;
+  column-gap: var(--space-3);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -285,4 +288,9 @@
 .season-ladder__tally {
   color: var(--color-muted);
   font: var(--font-body-small);
+}
+
+.season-ladder__list .player-row__avatar {
+  width: 32px;
+  height: 32px;
 }

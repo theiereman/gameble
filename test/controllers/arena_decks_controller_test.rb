@@ -19,6 +19,8 @@ class ArenaDecksControllerTest < ActionDispatch::IntegrationTest
 
   def spare_card = card_of(@spare.first)
 
+  def slugs(card_ids) = card_ids.map { |id| Catalog::Card.find(id).slug }
+
   def unowned_card = card_of(@spare.last)
 
   test "the Duels screen lists the season decks and practises with them" do
@@ -39,23 +41,23 @@ class ArenaDecksControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "[style]", 0
-    assert_select "input[name='card_ids[]']", 17
-    assert_select "input[name='card_ids[]'][checked]", 15
-    assert_select ".arena-pick--locked input[disabled][value=?]", unowned_card.to_s
+    assert_select "input[name='cards[]']", 17
+    assert_select "input[name='cards[]'][checked]", 15
+    assert_select ".arena-pick--locked input[disabled][value=?]", slugs([ unowned_card ]).sole
     assert_html_fixture("arena_deck_editor", "section.arena-deck")
   end
 
   test "saving a deck swaps a game and goes back to the Duels screen" do
     picked = card_ids.drop(1) + [ spare_card ]
 
-    patch arena_deck_path(token: @deck.token, locale: :en), params: { name: "Swapped", card_ids: picked.map(&:to_s) }
+    patch arena_deck_path(token: @deck.token, locale: :en), params: { name: "Swapped", cards: slugs(picked) }
 
     assert_redirected_to duels_path(locale: :en)
     assert_equal [ "Swapped", picked ], Game::SeasonDecks.listing(@lea).map { [ it.name, it.card_ids ] }.sole
   end
 
   test "a game the player does not own is refused and the editor comes back with the reason and the picks" do
-    post arena_decks_path(locale: :en), params: { name: "Greedy", card_ids: [ unowned_card.to_s ] }
+    post arena_decks_path(locale: :en), params: { name: "Greedy", cards: slugs([ unowned_card ]) }
 
     assert_response :unprocessable_content
     assert_select ".arena-deck__refusal", Game::SaveArenaDeck.failure_message(:card_not_owned)
@@ -65,7 +67,7 @@ class ArenaDecksControllerTest < ActionDispatch::IntegrationTest
 
   test "a new deck starts empty and a deleted one leaves the list" do
     get new_arena_deck_path(locale: :en)
-    assert_select "input[name='card_ids[]'][checked]", 0
+    assert_select "input[name='cards[]'][checked]", 0
 
     delete arena_deck_path(token: @deck.token, locale: :en)
 

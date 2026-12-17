@@ -54,7 +54,7 @@ class ArenaDecksController < ApplicationController
     end
 
     def picked_card_ids
-      ids = params[:card_ids].is_a?(Array) ? params[:card_ids] : []
-      ids.filter_map { Integer(it, exception: false) }
+      slugs = params[:cards].is_a?(Array) ? params[:cards].grep(String) : []
+      ArenaDeckEditor.new(current_player, deck: nil, locale: I18n.locale).card_ids_of(slugs)
     end
 end

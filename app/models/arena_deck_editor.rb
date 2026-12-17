@@ -1,6 +1,6 @@
 # The season deck editor: the whole pool by family, the games the player owns ready to pick, the others shown locked.
 class ArenaDeckEditor
-  Item = Data.define(:index, :card_id, :appid, :title, :image_url, :family, :rarity, :cost, :attack, :defence, :power, :token, :owned, :picked)
+  Item = Data.define(:index, :card_id, :slug, :appid, :title, :image_url, :family, :rarity, :cost, :attack, :defence, :power, :token, :owned, :picked)
   Group = Data.define(:family, :items) do
     def owned_count = items.count(&:owned)
   end
@@ -33,6 +33,11 @@ class ArenaDeckEditor
 
   def picked_count = groups.sum { |group| group.items.count(&:picked) }
 
+  def card_ids_of(slugs)
+    by_slug = faces.values.to_h { [ it.slug, it.card_id ] }
+    slugs.filter_map { by_slug[it] }
+  end
+
   private
     def collection = @collection ||= Game::ArenaCollection.call(@player)
 
@@ -40,7 +45,7 @@ class ArenaDeckEditor
 
     def item(entry)
       face = faces[entry.card_id]
-      Item.new(index: nil, card_id: entry.card_id, appid: entry.pool_card.appid, title: face&.title || entry.title, image_url: face&.image_url,
+      Item.new(index: nil, card_id: entry.card_id, slug: face&.slug, appid: entry.pool_card.appid, title: face&.title || entry.title, image_url: face&.image_url,
         family: entry.family, rarity: entry.rarity, cost: entry.cost, attack: entry.attack, defence: entry.defence, power: entry.power, token: nil,
         owned: entry.owned, picked: picked_ids.include?(entry.card_id))
     end

@@ -4,7 +4,7 @@ import editorHtml from "../../../test/frontend_fixtures/arena_deck_editor.html?r
 import { mount } from "../test/mount"
 import ArenaDeckController from "./arena_deck_controller"
 
-const boxes = () => [...document.querySelectorAll<HTMLInputElement>("input[name='card_ids[]']")]
+const boxes = () => [...document.querySelectorAll<HTMLInputElement>("input[name='cards[]']")]
 const locked = () => document.querySelector<HTMLInputElement>(".arena-pick--locked input")!
 const spare = () => boxes().find((box) => !box.checked && box !== locked())!
 const count = () => document.querySelector("[data-arena-deck-target=count]")!.textContent
